@@ -82,6 +82,14 @@ async fn guard_request(
     request: Request<Body>,
     next: Next,
 ) -> Result<Response, StatusCode> {
+    let bounded = validate_request(&guard, request).await?;
+    Ok(next.run(bounded).await)
+}
+
+async fn validate_request(
+    guard: &GuardState,
+    request: Request<Body>,
+) -> Result<Request<Body>, StatusCode> {
     if request.headers().contains_key(header::ORIGIN) {
         return Err(StatusCode::FORBIDDEN);
     }
@@ -116,8 +124,7 @@ async fn guard_request(
     let bytes = to_bytes(body, MAX_MCP_BODY_BYTES)
         .await
         .map_err(|_| StatusCode::PAYLOAD_TOO_LARGE)?;
-    let bounded = Request::from_parts(parts, Body::from(bytes));
-    Ok(next.run(bounded).await)
+    Ok(Request::from_parts(parts, Body::from(bytes)))
 }
 
 /// `ring::hmac::verify` recomputes the tag for the presented credential and compares it
@@ -132,6 +139,8 @@ fn bearer_matches(expected: &str, presented: &str) -> bool {
 mod tests {
     use super::*;
     use axum::routing::post;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::TcpStream;
 
     async fn spawn_guarded_app(token: &str) -> (u16, tokio::task::JoinHandle<()>) {
         let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
@@ -149,6 +158,25 @@ mod tests {
             let _ = axum::serve(listener, app).await;
         });
         (port, handle)
+    }
+
+    async fn send_oversized_content_length_head(port: u16, token: &str) -> String {
+        let mut stream = TcpStream::connect((MCP_HOST, port)).await.unwrap();
+        let request_head = format!(
+            "POST {MCP_PATH} HTTP/1.1\r\n\
+             Host: {MCP_HOST}:{port}\r\n\
+             Authorization: Bearer {token}\r\n\
+             Content-Length: {}\r\n\
+             Expect: 100-continue\r\n\
+             Connection: close\r\n\
+             \r\n",
+            MAX_MCP_BODY_BYTES + 1
+        );
+        stream.write_all(request_head.as_bytes()).await.unwrap();
+        stream.flush().await.unwrap();
+        let mut response = Vec::new();
+        stream.read_to_end(&mut response).await.unwrap();
+        String::from_utf8(response).unwrap()
     }
 
     #[tokio::test]
@@ -183,14 +211,30 @@ mod tests {
             .unwrap();
         assert_eq!(bad_bearer.status(), reqwest::StatusCode::UNAUTHORIZED);
 
-        let oversized = client
-            .post(&url)
+        // RFC 9110 §10.1.1: send only the headers with Expect: 100-continue so the server rejects
+        // on Content-Length without unread request body bytes triggering a TCP RST on Windows.
+        let oversized_head = send_oversized_content_length_head(port, "secret-token").await;
+        assert!(
+            oversized_head.starts_with("HTTP/1.1 413 "),
+            "expected HTTP 413 response, got: {oversized_head}"
+        );
+
+        // Also verify the streaming body cap when Content-Length is absent.
+        let guard = GuardState {
+            expected_host: format!("{MCP_HOST}:{port}"),
+            token: "secret-token".to_owned(),
+        };
+        let oversized_stream = Request::builder()
+            .method("POST")
+            .uri(MCP_PATH)
+            .header(header::HOST, format!("{MCP_HOST}:{port}"))
             .header(header::AUTHORIZATION, "Bearer secret-token")
-            .body(vec![b'x'; MAX_MCP_BODY_BYTES + 1])
-            .send()
-            .await
+            .body(Body::from(vec![b'x'; MAX_MCP_BODY_BYTES + 1]))
             .unwrap();
-        assert_eq!(oversized.status(), reqwest::StatusCode::PAYLOAD_TOO_LARGE);
+        assert_eq!(
+            validate_request(&guard, oversized_stream).await.err(),
+            Some(StatusCode::PAYLOAD_TOO_LARGE)
+        );
 
         let valid = client
             .post(&url)
