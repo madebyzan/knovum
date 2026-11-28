@@ -155,6 +155,7 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         crate::spaces::speech::contracts::SpeechGenerationProgress::export_all,
         crate::spaces::speech::contracts::SpeechPreviewAudioChunk::export_all,
         crate::spaces::speech::contracts::SpeechProjectRenderOutput::export_all,
+        crate::spaces::runs::RunActivity::export_all,
         crate::spaces::runs::RunObservation::export_all,
         crate::spaces::RunControlReceipt::export_all,
         crate::spaces::runs::StepObservation::export_all,
@@ -239,7 +240,9 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         crate::spaces::conversations::queries::runs::ActiveConversationRun::export_all,
         crate::spaces::conversations::upload::InspectedConversationUpload::export_all,
         crate::spaces::actions::SpaceActionDefinition::export_all,
+        crate::ai::providers::registry::ProviderEndpointPreset::export_all,
         crate::ai::providers::registry::ProviderDescriptor::export_all,
+        crate::ai::queries::models::ProviderModelOption::export_all,
     ];
     for export in exporters {
         export(config).map_err(|error| error.to_string())?;

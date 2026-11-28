@@ -16,5 +16,7 @@
     "saveFailed": "Verbindung gespeichert, aber der Schlüssel konnte nicht gespeichert werden. Versuchen Sie es erneut"
   },
   "connectOllama": "Ollama verbinden ({count})",
-  "ollamaConnected": "Lokales Ollama verbunden ({count} Modelle)"
+  "ollamaConnected": "Lokales Ollama verbunden ({count} Modelle)",
+  "endpointPreset": "Endpunkt-Version",
+  "customEndpoint": "Benutzerdefinierter Endpunkt"
 }

@@ -14,8 +14,11 @@ import AiModelDefinitionEditor from "./AiModelDefinitionEditor.vue";
 
 const open = defineModel<boolean>("open", { required: true });
 const props = defineProps<{
+  connectionId?: string | undefined;
+  connectionBaseUrl?: string | undefined;
   connectionName: string;
   builtinAgentSupported: boolean;
+  supportsModelListing?: boolean | undefined;
   model?: AiModelDefinition | undefined;
   allowedCapabilities: readonly ExecutionCapability[];
   protected: boolean;
@@ -66,6 +69,9 @@ function save() {
     <fieldset :disabled="busy" class="border-0 p-0">
       <AiModelDefinitionEditor
         :model-value="draft"
+        :connection-id="connectionId"
+        :connection-base-url="connectionBaseUrl"
+        :supports-model-listing="supportsModelListing"
         :protected="protected"
         :allowed-capabilities="allowedCapabilities"
         :show-errors="attempted"

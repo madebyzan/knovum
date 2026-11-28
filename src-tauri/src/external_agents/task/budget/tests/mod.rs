@@ -86,3 +86,24 @@ async fn active_task_still_stops_at_max_budget() {
     );
     assert!(cancellation.is_cancelled());
 }
+
+#[tokio::test(start_paused = true)]
+async fn hung_task_still_returns_when_cancellation_is_ignored() {
+    let activity = ActivityClock::now();
+    let cancellation = CancellationToken::new();
+    let budget = TimeoutBudget {
+        idle: Duration::from_secs(60),
+        max: Duration::from_secs(300),
+    };
+
+    let outcome = await_with_budget(
+        std::future::pending::<()>(),
+        activity,
+        budget,
+        &cancellation,
+    )
+    .await;
+
+    assert_eq!(outcome, Err(BudgetExceeded::Idle(Duration::from_secs(60))));
+    assert!(cancellation.is_cancelled());
+}

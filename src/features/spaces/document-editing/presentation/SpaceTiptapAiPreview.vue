@@ -4,8 +4,9 @@ import { nextTick, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { EditorContextReference } from "../../../../shared/contracts/generated/EditorContextReference";
-import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import UiMarkdown from "../../../../shared/ui/UiMarkdown.vue";
+import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
+import UiSkeleton from "../../../../shared/ui/UiSkeleton.vue";
 import SpaceTiptapAiThinking from "./SpaceTiptapAiThinking.vue";
 
 const props = defineProps<{
@@ -86,9 +87,10 @@ watch(
         </div>
         <UiMarkdown :content="draftText" class="text-body-lg leading-relaxed text-fg-primary" />
       </div>
-      <div v-if="streaming" class="mt-2 flex items-center gap-1.5 text-caption-sm text-fg-tertiary">
-        <UiKnovumAiIcon class="size-3.5 animate-pulse text-fg-secondary" />
-        <span>{{ t("spaces.richtext.ai.panel.generating") }}</span>
+      <div v-if="streaming" class="mt-2">
+        <UiShimmerText indicator="spark" class="text-caption-sm">
+          {{ t("spaces.richtext.ai.panel.generating") }}
+        </UiShimmerText>
       </div>
     </div>
     <div v-else class="space-y-2.5 px-3.5 py-3">
@@ -99,16 +101,13 @@ watch(
         :duration-ms="thinkingDurationMs"
       />
       <template v-else>
-        <div class="flex items-center gap-2 text-caption text-fg-secondary">
-          <UiKnovumAiIcon class="size-3.5 animate-pulse text-fg-secondary" />
-          <span>{{
-            thinking ? t("spaces.richtext.ai.panel.thinking") : t("spaces.richtext.ai.panel.generating")
-          }}</span>
-        </div>
+        <UiShimmerText indicator="spark" class="text-caption">
+          {{ thinking ? t("spaces.richtext.ai.panel.thinking") : t("spaces.richtext.ai.panel.generating") }}
+        </UiShimmerText>
         <div class="space-y-1.5" aria-hidden="true">
-          <div class="h-2 w-4/5 animate-pulse rounded-full bg-surface-control-hover/85" />
-          <div class="h-2 w-full animate-pulse rounded-full bg-surface-control-hover/65" />
-          <div class="h-2 w-2/5 animate-pulse rounded-full bg-surface-control-hover/50" />
+          <UiSkeleton rounded="full" class="h-2 w-4/5" />
+          <UiSkeleton rounded="full" :delay-ms="80" class="h-2 w-full" />
+          <UiSkeleton rounded="full" :delay-ms="160" class="h-2 w-2/5" />
         </div>
       </template>
     </div>

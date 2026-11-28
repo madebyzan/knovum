@@ -7,6 +7,7 @@ import { toast } from "vue-sonner";
 import { openAiRequirementSettings } from "../../../../foundation/ai/ai-readiness-admission";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import UiButton from "../../../../shared/ui/UiButton.vue";
+import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import type { EnrichmentJobState } from "../../contracts/generated/EnrichmentJobState";
 import { retryEnrichmentJob } from "../enrichment-jobs";
@@ -49,14 +50,13 @@ async function retry() {
 <template>
   <div
     v-if="job?.status === 'pending' || job?.status === 'running'"
-    class="mt-2 flex items-center gap-2 rounded-md bg-surface-control/45 px-2.5 py-1.5 text-caption text-fg-secondary"
+    class="mt-2 flex items-center gap-2 rounded-md border border-stroke-divider/80 bg-surface-muted/70 px-2.5 py-1.5 text-caption"
     role="status"
   >
-    <UiSpinner size="sm" />
-    <span class="min-w-0 truncate">
+    <UiShimmerText indicator class="min-w-0">
       {{ t(`spaces.processing.enrichmentJobType.${job.jobType}`) }} ·
       {{ t(`spaces.processing.jobStatus.${job.status}`) }}
-    </span>
+    </UiShimmerText>
   </div>
   <div
     v-else-if="job?.status === 'awaiting_configuration'"

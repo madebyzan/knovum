@@ -8,6 +8,7 @@ mod desktop_tasks;
 pub(crate) use desktop_tasks::snapshot as desktop_tasks;
 mod events;
 mod intervention;
+pub(crate) mod live_activity;
 pub(crate) mod observation;
 pub(crate) mod observe;
 mod repository;
@@ -24,6 +25,7 @@ pub(crate) use children::{child_settlement, drain_children, wait_for_children};
 pub(crate) use contracts::{RunKind, RunObservation, RunState, StepState, WaitReason};
 pub(crate) use events::append_event;
 pub use events::RunEventKind;
+pub use live_activity::RunActivity;
 pub(crate) use observation::{RunEvent, StepObservation};
 pub(crate) use repository::{
     create_run_in_transaction, load_run, request_cancellation_in_transaction, transition_run,

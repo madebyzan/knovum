@@ -22,6 +22,7 @@ import {
 } from "../draft";
 import { providerOptions } from "../provider-options";
 import AiConnectionCredentialField from "./AiConnectionCredentialField.vue";
+import AiConnectionEndpointPresets from "./AiConnectionEndpointPresets.vue";
 
 const open = defineModel<boolean>("open", { required: true });
 const props = defineProps<{
@@ -110,6 +111,13 @@ function save() {
             t("common.required")
           }}</span>
         </label>
+        <AiConnectionEndpointPresets
+          v-if="provider.endpointPresets.length > 1"
+          :presets="provider.endpointPresets"
+          :base-url="draft.baseUrl"
+          :disabled="busy"
+          @select="draft.baseUrl = $event"
+        />
         <label class="grid min-w-0 gap-1.5 text-caption font-medium text-fg-secondary">
           {{ t("settings.ai.connections.baseUrl") }}
           <UiInput v-model="draft.baseUrl" />

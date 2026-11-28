@@ -55,7 +55,6 @@ const isCropping = computed(
 const presentation = computed(() => spaceCanvasNodePresentation(props.node.data));
 const isText = computed(() => props.node.data.kind === "text");
 const isNote = computed(() => props.node.data.kind === "note");
-const hasCredentialAction = computed(() => props.node.data.kind === "credential");
 const presentationContext = computed(() =>
   canvasNodePresentationContext(props.previewPolicy, props.interactive),
 );
@@ -83,7 +82,7 @@ const textPresentation = computed(() =>
           ? 'rounded-sm shadow-(--knovum-space-node-box-shadow)'
           : 'rounded-lg border border-stroke-default bg-surface-panel shadow-(--knovum-space-node-box-shadow)',
       (isNote || isText) && textPresentation.classes,
-      contentInteractive && !interactiveMedia && !hasCredentialAction && 'pointer-events-auto',
+      contentInteractive && !interactiveMedia && node.data.kind !== 'credential' && 'pointer-events-auto',
     ]"
     :style="(isNote || isText) && textPresentation.style"
     :data-kind="node.data.kind"
@@ -156,7 +155,7 @@ const textPresentation = computed(() =>
       />
       <div
         v-if="visualOnly"
-        class="pointer-events-none absolute top-2 right-2 rounded-md bg-surface-panel/85 p-1 shadow-popover empty:hidden"
+        class="pointer-events-none absolute top-2 right-2 rounded-full border border-stroke-default/80 bg-surface-overlay/88 px-1.5 py-1 shadow-control backdrop-blur-sm empty:hidden"
       >
         <SpaceCanvasNodeStatus :id="node.id" :data="node.data" />
       </div>

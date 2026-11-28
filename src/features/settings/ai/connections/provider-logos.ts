@@ -20,6 +20,7 @@ import ollama from "./assets/provider-logos/ollama.svg?url";
 import openai from "./assets/provider-logos/openai.svg?url";
 import openrouter from "./assets/provider-logos/openrouter.svg?url";
 import perplexity from "./assets/provider-logos/perplexity.svg?url";
+import qianwenai from "./assets/provider-logos/qianwenai.svg?url";
 import qwen from "./assets/provider-logos/qwen.svg?url";
 import sensenova from "./assets/provider-logos/sensenova.svg?url";
 import siliconflow from "./assets/provider-logos/siliconflow.svg?url";
@@ -37,6 +38,7 @@ export const LOGO_BY_PROVIDER: Record<ProviderKind, ProviderLogo> = {
   anthropic: { src: anthropic, monochrome: true },
   gemini: { src: gemini },
   qwen: { src: qwen },
+  qianwenai: { src: qianwenai },
   deepseek: { src: deepseek },
   zhipu: { src: zhipu },
   siliconflow: { src: siliconflow },

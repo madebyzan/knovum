@@ -126,6 +126,17 @@ fn ensure_enabled(
         .ok_or_else(|| AppError::new("agent_unavailable", "Desktop Agent is not enabled"))
 }
 
+pub(crate) fn load_connection<R: Runtime>(
+    app: &AppHandle<R>,
+    connection_id: &str,
+) -> AppResult<contracts::Connection> {
+    load(app)?
+        .connections
+        .into_iter()
+        .find(|connection| connection.id == connection_id)
+        .ok_or_else(|| AppError::invalid("AI connection does not exist"))
+}
+
 fn load<R: Runtime>(app: &AppHandle<R>) -> AppResult<AiSettings> {
     let store = app
         .store(SETTINGS_FILE)

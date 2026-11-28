@@ -109,7 +109,20 @@ async fn execute(
             attachments,
             _files,
         } => {
-            let bytes = crate::external_agents::task::artifact(app, runtime_kind, format!("Create the requested image as PNG with aspect ratio {aspect_ratio}. Use your own available tools/Skills.\n{prompt}"), attachments, crate::external_agents::task::ArtifactFormat::Png, cancellation.clone()).await?;
+            let bytes = crate::external_agents::task::artifact(
+                app,
+                runtime_kind,
+                format!(
+                    "Create the requested image as PNG with aspect ratio {aspect_ratio}. Use your own available tools/Skills.\n{prompt}"
+                ),
+                attachments,
+                crate::external_agents::task::ArtifactFormat::Png,
+                cancellation.clone(),
+                Some(crate::spaces::runs::live_activity::progress_callback(
+                    request.id.clone(),
+                )),
+            )
+            .await?;
             Ok(VisualizationContent {
                 bytes,
                 execution_source: ExecutionSource::Agent { runtime_kind },

@@ -11,6 +11,7 @@ pub mod minimax;
 pub mod moonshot;
 pub mod openai;
 pub mod openrouter;
+pub mod qianwenai;
 pub mod registry;
 pub mod siliconflow;
 pub mod together;
@@ -26,6 +27,7 @@ use minimax::MiniMaxProvider;
 use moonshot::MoonshotProvider;
 use openai::OpenAiProvider;
 use openrouter::OpenRouterProvider;
+use qianwenai::QianwenAiProvider;
 use siliconflow::SiliconFlowProvider;
 use together::TogetherProvider;
 use zhipu::ZhipuProvider;
@@ -42,6 +44,7 @@ pub fn resolve_provider(kind: ProviderKind) -> &'static dyn AiProvider {
     static OPENROUTER: OnceLock<OpenRouterProvider> = OnceLock::new();
     static GEMINI: OnceLock<GeminiProvider> = OnceLock::new();
     static DASHSCOPE: OnceLock<DashScopeProvider> = OnceLock::new();
+    static QIANWENAI: OnceLock<QianwenAiProvider> = OnceLock::new();
     static ZHIPU: OnceLock<ZhipuProvider> = OnceLock::new();
     static SILICONFLOW: OnceLock<SiliconFlowProvider> = OnceLock::new();
     static KLING: OnceLock<KlingProvider> = OnceLock::new();
@@ -65,6 +68,7 @@ pub fn resolve_provider(kind: ProviderKind) -> &'static dyn AiProvider {
         ProviderKind::OpenRouter => OPENROUTER.get_or_init(OpenRouterProvider::new),
         ProviderKind::Gemini => GEMINI.get_or_init(GeminiProvider::new),
         ProviderKind::DashScope => DASHSCOPE.get_or_init(DashScopeProvider::new),
+        ProviderKind::QianwenAi => QIANWENAI.get_or_init(QianwenAiProvider::new),
         ProviderKind::Zhipu => ZHIPU.get_or_init(ZhipuProvider::new),
         ProviderKind::SiliconFlow => SILICONFLOW.get_or_init(SiliconFlowProvider::new),
         ProviderKind::Kling => KLING.get_or_init(KlingProvider::new),

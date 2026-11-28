@@ -105,11 +105,14 @@ async fn execute(
         sources
     };
     stage(stages, "generating")?;
-    let completion = task_completion::complete(
+    let completion = task_completion::complete_with_progress(
         app,
         target.clone(),
         prompt::request(&request.purpose, &sources)?,
         cancellation,
+        Some(crate::spaces::runs::live_activity::progress_callback(
+            request.id.clone(),
+        )),
     )
     .await?;
     let (title, text, citations) =

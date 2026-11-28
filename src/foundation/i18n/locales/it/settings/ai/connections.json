@@ -16,5 +16,7 @@
     "saveFailed": "Connessione salvata, ma non è stato possibile salvare la chiave. Riprova"
   },
   "connectOllama": "Connetti Ollama ({count})",
-  "ollamaConnected": "Ollama locale connesso ({count} modelli)"
+  "ollamaConnected": "Ollama locale connesso ({count} modelli)",
+  "endpointPreset": "Versione endpoint",
+  "customEndpoint": "Endpoint personalizzato"
 }

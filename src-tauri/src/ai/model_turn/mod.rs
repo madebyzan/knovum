@@ -94,7 +94,7 @@ pub(crate) fn genai_adapter(provider: ProviderKind) -> Option<AdapterKind> {
     match provider {
         ProviderKind::Anthropic => Some(AdapterKind::Anthropic),
         ProviderKind::Gemini => Some(AdapterKind::Gemini),
-        ProviderKind::DashScope => Some(AdapterKind::Aliyun),
+        ProviderKind::DashScope | ProviderKind::QianwenAi => Some(AdapterKind::Aliyun),
         ProviderKind::DeepSeek => Some(AdapterKind::DeepSeek),
         ProviderKind::Groq => Some(AdapterKind::Groq),
         ProviderKind::Ollama => Some(AdapterKind::Ollama),

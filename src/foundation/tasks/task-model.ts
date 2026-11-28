@@ -2,6 +2,12 @@ import type { TaskReference } from "../../shared/contracts/task-reference";
 
 export type TaskStatus = "queued" | "running" | "attention" | "succeeded" | "failed" | "cancelled";
 
+export type ActiveTaskStatus = "queued" | "running" | "attention";
+
+export function isUnsettledTaskStatus(status: TaskStatus): status is ActiveTaskStatus {
+  return status === "queued" || status === "running" || status === "attention";
+}
+
 export interface AppTask {
   id: string;
   title: string;

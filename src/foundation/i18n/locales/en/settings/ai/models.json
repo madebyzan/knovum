@@ -22,5 +22,10 @@
   "builtinAgent": {
     "enabled": "Use for the built-in Agent",
     "help": "Only models with tool calling can be enabled. Context and output limits are detected from the model automatically."
-  }
+  },
+  "fetchModels": "Fetch available models",
+  "selectModel": "Choose a model",
+  "fetchingModels": "Loading available models…",
+  "noModelsFound": "No models returned by this endpoint.",
+  "noMatchingModels": "No matching models. You can enter a custom ID directly."
 }

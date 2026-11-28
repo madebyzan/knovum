@@ -1,23 +1,24 @@
 <script setup lang="ts">
 import { ArrowUpRight, CircleStop, RotateCcw, Settings2, X } from "@lucide/vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { AppTask } from "../../foundation/tasks/task-model";
 import UiIconButton from "../../shared/ui/UiIconButton.vue";
 import UiProgress from "../../shared/ui/UiProgress.vue";
+import UiShimmerText from "../../shared/ui/UiShimmerText.vue";
 import UiSpinner from "../../shared/ui/UiSpinner.vue";
 import {
   canCancelTask,
   isActiveTask,
   isTerminalTask,
-  STATUS_LABEL_KEYS,
+  taskActivityRow,
   taskStatusClass,
   taskStatusIcon,
   taskStatusIconClass,
-  taskSubtitle,
 } from "./task-presentation";
 
-defineProps<{ tasks: readonly AppTask[] }>();
+const props = defineProps<{ tasks: readonly AppTask[] }>();
 const emit = defineEmits<{
   cancel: [taskId: string];
   dismiss: [taskId: string];
@@ -26,6 +27,7 @@ const emit = defineEmits<{
   resolve: [taskId: string];
 }>();
 const { t } = useI18n();
+const rows = computed(() => props.tasks.map((task) => taskActivityRow(task, t)));
 </script>
 
 <template>
@@ -34,7 +36,7 @@ const { t } = useI18n();
     aria-live="polite"
   >
     <div
-      v-for="task in tasks"
+      v-for="{ task, badge, subtitle, scope, subject, statusMessage } in rows"
       :key="task.id"
       class="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-start gap-x-2 border-t border-stroke-divider px-3 py-2.5 first:border-t-0"
     >
@@ -60,23 +62,17 @@ const { t } = useI18n();
           <span v-else class="min-w-0 flex-1 truncate text-label" :title="task.title">
             {{ task.title }}
           </span>
-          <span class="shrink-0 text-caption-sm" :class="taskStatusClass(task.status)">
-            {{ t(STATUS_LABEL_KEYS[task.status]) }}
+          <span class="shrink-0 font-mono text-caption-sm tabular-nums" :class="taskStatusClass(task.status)">
+            {{ badge }}
           </span>
         </div>
-        <p
-          v-if="task.scope || task.subject"
-          :title="taskSubtitle(task)"
-          class="mt-0.5 truncate text-caption text-fg-tertiary"
-        >
-          <template v-if="task.scope">
-            <span class="sr-only">{{ t("tasks.scope") }}: </span>{{ task.scope.label }}
+        <p v-if="subtitle" :title="subtitle" class="mt-0.5 truncate text-caption text-fg-tertiary">
+          <template v-if="scope">
+            <span class="sr-only">{{ t("tasks.scope") }}: </span>{{ scope }}
           </template>
-          <span v-if="task.scope && task.subject" aria-hidden="true"> · </span>
-          <template v-if="task.subject">
-            <span class="sr-only">{{ t("tasks.subject") }}: </span>
-            <span v-if="task.subject.typeLabel">{{ task.subject.typeLabel }} · </span>
-            {{ task.subject.label }}
+          <span v-if="scope && subject" aria-hidden="true"> · </span>
+          <template v-if="subject">
+            <span class="sr-only">{{ t("tasks.subject") }}: </span>{{ subject }}
           </template>
         </p>
       </div>
@@ -143,19 +139,20 @@ const { t } = useI18n();
         {{ t("tasks.cancelling") }}
       </p>
       <p
-        v-else-if="task.statusMessage && task.status !== 'failed'"
-        :title="task.statusMessage"
+        v-else-if="statusMessage && task.status !== 'failed'"
+        :title="statusMessage"
         class="col-start-2 col-end-4 mt-1 text-caption text-fg-tertiary"
         :class="isActiveTask(task.status) ? 'truncate' : 'line-clamp-2 wrap-break-word'"
       >
-        {{ task.statusMessage }}
+        <UiShimmerText v-if="task.status === 'running'">{{ statusMessage }}</UiShimmerText>
+        <template v-else>{{ statusMessage }}</template>
       </p>
       <div v-else-if="task.status === 'failed'" class="col-start-2 col-end-4 mt-1 min-w-0">
         <p
-          :title="task.statusMessage ?? t('tasks.failed')"
+          :title="statusMessage ?? t('tasks.failed')"
           class="line-clamp-3 text-caption wrap-break-word text-fg-secondary select-text"
         >
-          {{ task.statusMessage ?? t("tasks.failed") }}
+          {{ statusMessage ?? t("tasks.failed") }}
         </p>
       </div>
       <div

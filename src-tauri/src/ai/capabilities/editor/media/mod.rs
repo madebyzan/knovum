@@ -145,7 +145,9 @@ pub(crate) async fn materialize_generated_media(
                     ),
                 },
             );
-            let url = generate_and_persist(&app_handle, &target, &directive, &token).await?;
+            let url =
+                generate_and_persist(&app_handle, &target, &directive, &events_channel, &token)
+                    .await?;
             Ok((directive, url))
         });
     }
@@ -224,11 +226,12 @@ async fn generate_and_persist(
     app: &AppHandle,
     target: &TaskExecutionTarget,
     directive: &MediaGenerationDirective,
+    events: &Channel<TaskStreamEvent>,
     cancellation: &CancellationToken,
 ) -> AppResult<String> {
     match directive.kind {
         EditorMediaKind::Image => {
-            let bytes = generate_image_bytes(app, target, directive, cancellation).await?;
+            let bytes = generate_image_bytes(app, target, directive, events, cancellation).await?;
             let app_handle = app.clone();
             let managed = crate::foundation::blocking::run(move || {
                 persist_detected_bytes(&app_handle, bytes)
@@ -238,7 +241,7 @@ async fn generate_and_persist(
             to_webview_url(Path::new(&managed)).map_err(AppError::internal)
         }
         EditorMediaKind::Video => {
-            let bytes = generate_video_bytes(app, target, directive, cancellation).await?;
+            let bytes = generate_video_bytes(app, target, directive, events, cancellation).await?;
             let app_handle = app.clone();
             let managed = crate::foundation::blocking::run(move || {
                 persist_detected_video_bytes(&app_handle, bytes)
@@ -250,10 +253,25 @@ async fn generate_and_persist(
     }
 }
 
+fn stream_progress(
+    events: &Channel<TaskStreamEvent>,
+) -> crate::external_agents::task::ProgressCallback {
+    let channel = events.clone();
+    Arc::new(move |message: String| {
+        let _ = send_channel_event(
+            &channel,
+            TaskStreamEvent::ThinkingDelta {
+                text: format!("\n{message}"),
+            },
+        );
+    })
+}
+
 async fn generate_image_bytes(
     app: &AppHandle,
     target: &TaskExecutionTarget,
     directive: &MediaGenerationDirective,
+    events: &Channel<TaskStreamEvent>,
     cancellation: &CancellationToken,
 ) -> AppResult<Vec<u8>> {
     match target {
@@ -281,6 +299,7 @@ async fn generate_image_bytes(
                 Vec::new(),
                 crate::external_agents::task::ArtifactFormat::Png,
                 cancellation.clone(),
+                Some(stream_progress(events)),
             )
             .await
         }
@@ -291,6 +310,7 @@ async fn generate_video_bytes(
     app: &AppHandle,
     target: &TaskExecutionTarget,
     directive: &MediaGenerationDirective,
+    events: &Channel<TaskStreamEvent>,
     cancellation: &CancellationToken,
 ) -> AppResult<Vec<u8>> {
     match target {
@@ -321,6 +341,7 @@ async fn generate_video_bytes(
                 Vec::new(),
                 crate::external_agents::task::ArtifactFormat::Mp4,
                 cancellation.clone(),
+                Some(stream_progress(events)),
             )
             .await
         }
