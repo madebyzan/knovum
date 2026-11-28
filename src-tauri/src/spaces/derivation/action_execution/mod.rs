@@ -55,12 +55,14 @@ pub(crate) async fn execute(
         super::action_request::prepare(app, action_id, space_id, parameters, inputs, &authority)
             .await?;
     let request = request_value(&authority.run_id, space_id, parameters, &prepared)?;
+    let _activity = crate::spaces::runs::live_activity::track(&authority.run_id);
+    let stages = || crate::spaces::runs::live_activity::stage_channel(authority.run_id.clone());
     match handler(action_id) {
         Some(Handler::ImageTransform) => Ok(serialize(
             super::image_operations::derive_for_action(
                 app.clone(),
                 decode(request)?,
-                quiet_channel(),
+                stages(),
                 &authority,
                 cancellation,
             )
@@ -74,7 +76,7 @@ pub(crate) async fn execute(
                 authority.clone(),
                 app.clone(),
                 decode(text_request(action_id, request)?)?,
-                quiet_channel(),
+                stages(),
                 cancellation,
             )
             .await?,
@@ -84,7 +86,7 @@ pub(crate) async fn execute(
                 authority.clone(),
                 app.clone(),
                 decode(image_request(request)?)?,
-                quiet_channel(),
+                stages(),
                 cancellation,
             )
             .await?,
@@ -94,7 +96,7 @@ pub(crate) async fn execute(
                 authority.clone(),
                 app.clone(),
                 decode(request)?,
-                quiet_channel(),
+                stages(),
                 cancellation,
             )
             .await?,
@@ -104,7 +106,7 @@ pub(crate) async fn execute(
                 authority.clone(),
                 app.clone(),
                 decode(request)?,
-                quiet_channel(),
+                subtitle_progress_channel(authority.run_id.clone()),
                 cancellation,
             )
             .await?,
@@ -249,8 +251,24 @@ fn serialize<T: Serialize>(value: T) -> Result<Value, String> {
     serde_json::to_value(value).map_err(crate::spaces::db::json_error)
 }
 
-fn quiet_channel<T: Serialize + Send + Sync + 'static>() -> Channel<T> {
-    Channel::new(|_| Ok(()))
+fn subtitle_progress_channel(run_id: String) -> Channel<subtitled_video::SubtitledVideoProgress> {
+    #[derive(serde::Deserialize)]
+    struct Payload {
+        stage: String,
+        progress: u8,
+    }
+    Channel::new(move |body| {
+        if let tauri::ipc::InvokeResponseBody::Json(raw) = body {
+            if let Ok(payload) = serde_json::from_str::<Payload>(&raw) {
+                crate::spaces::runs::live_activity::set_stage(
+                    &run_id,
+                    &payload.stage,
+                    Some(payload.progress),
+                );
+            }
+        }
+        Ok(())
+    })
 }
 
 #[cfg(test)]

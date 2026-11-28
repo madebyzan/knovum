@@ -3,7 +3,7 @@ import { Check, ChevronRight } from "@lucide/vue";
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
+import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 
 const props = defineProps<{
   text: string;
@@ -55,10 +55,9 @@ watch(
 
 <template>
   <div v-if="active" class="space-y-2" data-testid="tiptap-ai-thinking-live">
-    <div class="flex items-center gap-2 text-caption text-fg-secondary">
-      <UiKnovumAiIcon class="size-3.5 animate-pulse text-fg-secondary" />
-      <span>{{ t("spaces.richtext.ai.panel.thinking") }}</span>
-    </div>
+    <UiShimmerText indicator="spark" class="text-caption">
+      {{ t("spaces.richtext.ai.panel.thinking") }}
+    </UiShimmerText>
     <div
       v-if="trimmed"
       ref="liveBoxRef"

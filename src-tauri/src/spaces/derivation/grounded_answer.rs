@@ -78,7 +78,7 @@ pub(super) async fn answer(
             "no indexed source supports the question",
         ));
     }
-    let completion = completion::complete(
+    let completion = completion::complete_with_progress(
         app,
         target,
         TaskInput {
@@ -90,6 +90,9 @@ pub(super) async fn answer(
             image: None,
         },
         cancellation.clone(),
+        Some(crate::spaces::runs::live_activity::progress_callback(
+            request.id.clone(),
+        )),
     )
     .await?;
     if let Some(usage) = completion.usage.as_ref() {

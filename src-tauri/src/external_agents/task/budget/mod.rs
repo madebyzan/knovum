@@ -1,5 +1,6 @@
 use std::{
     future::Future,
+    pin::Pin,
     sync::{Arc, Mutex},
     time::Duration,
 };
@@ -7,6 +8,8 @@ use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
 
 use crate::foundation::app_error::AppError;
+
+const CANCEL_SETTLE_TIMEOUT: Duration = Duration::from_secs(15);
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct TimeoutBudget {
@@ -99,7 +102,7 @@ where
             outcome = &mut execution => return Ok(outcome),
             _ = &mut max_sleep => {
                 cancellation.cancel();
-                let _ = execution.await;
+                settle_cancelled(execution.as_mut()).await;
                 return Err(BudgetExceeded::Total(budget.max));
             }
             _ = &mut idle_sleep => {
@@ -109,11 +112,15 @@ where
                     continue;
                 }
                 cancellation.cancel();
-                let _ = execution.await;
+                settle_cancelled(execution.as_mut()).await;
                 return Err(BudgetExceeded::Idle(budget.idle));
             }
         }
     }
+}
+
+async fn settle_cancelled<F: Future>(execution: Pin<&mut F>) {
+    let _ = tokio::time::timeout(CANCEL_SETTLE_TIMEOUT, execution).await;
 }
 
 #[cfg(test)]

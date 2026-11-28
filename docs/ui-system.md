@@ -314,15 +314,19 @@ shell and component enter/leave states; do not add a motion runtime for simple o
   the global reduced-motion rule;
 - `prefers-reduced-motion` disables all nonessential transitions globally.
 
-Canvas node work uses one quiet silver-light language. The node payload and feature session own lifecycle
-state; the canvas projects those states into presentation without persisting animation state. An unavailable
-content region remains a plain panel with one broad, slow diffuse light and a centered status capsule.
-Available content stays legible; its chrome uses a three-stroke breathing mark, while an image edit being
-applied shows the same diffuse light only over the edited image region. Completion replaces the placeholder
-after real content is ready; image, media and markdown surfaces fade out the outgoing state. Failure is static
-and keeps a short semantic label. Do not add a dot field,
-spinner, bottom progress bar or percentage unless the operation reports real progress. Reduced motion
-stops the light and mark animations.
+Canvas node work and shared loading states use one quiet luminous-precision language (`UiSkeleton`,
+`UiShimmerText`, `UiActivityMark`, `UiSpinner`, and `UiProgress`). The node payload and feature session
+own lifecycle state; the canvas projects those states into presentation without persisting animation
+state. Asset decoding and rasterization (such as images awaiting worker bitmaps) show a quiet diagonal
+silver-sheen surface without text pills, then cross-fade smoothly once pixels are ready. Active
+generation, derivation, and processing over an unavailable region render an achromatic cool-silver
+ambient aura with a feathered diagonal specular sweep and a container-adaptive frosted status capsule
+(collapsing cleanly to its mark or circular progress ring on compact tiles), keeping accent blue
+reserved strictly for the activity mark and real progress indicators. Available content stays legible; its chrome
+uses the three-stroke breathing mark, while an in-place image edit applies the specular sweep and
+hairline boundary only over the edited region. Failure is static and keeps a short semantic label.
+Progress indicators and percentages appear only when the operation reports real progress. Reduced
+motion stops all sheen, aura, spinner, and mark animations.
 
 ## Typography roles
 

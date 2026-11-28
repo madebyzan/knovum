@@ -90,11 +90,32 @@ async fn execute(
         .map(VideoContent::from),
         TaskExecutionTarget::Agent { runtime_kind } => {
             super::stage(&stages, "generatingVideo")?;
-            crate::external_agents::task::artifact(app, *runtime_kind,
-                format!("Produce an MP4 video, requested duration {} seconds and ratio {}, using your own tools/Skills.\n{}", request.duration_seconds, request.aspect_ratio.as_str(), prepared.provider_prompt),
-                prepared.reference_images.iter().map(std::path::PathBuf::from).collect(),
-                crate::external_agents::task::ArtifactFormat::Mp4, cancellation.clone(),
-            ).await.map(|bytes| VideoContent { bytes, execution_source: target.source(), operation_id: None })
+            crate::external_agents::task::artifact(
+                app,
+                *runtime_kind,
+                format!(
+                    "Produce an MP4 video, requested duration {} seconds and ratio {}, using your own tools/Skills.\n{}",
+                    request.duration_seconds,
+                    request.aspect_ratio.as_str(),
+                    prepared.provider_prompt
+                ),
+                prepared
+                    .reference_images
+                    .iter()
+                    .map(std::path::PathBuf::from)
+                    .collect(),
+                crate::external_agents::task::ArtifactFormat::Mp4,
+                cancellation.clone(),
+                Some(crate::spaces::runs::live_activity::progress_callback(
+                    request.id.clone(),
+                )),
+            )
+            .await
+            .map(|bytes| VideoContent {
+                bytes,
+                execution_source: target.source(),
+                operation_id: None,
+            })
         }
     };
     let generated = match generated {

@@ -37,11 +37,16 @@ pub async fn observe_run(
 ) -> Result<(), AppError> {
     let pool = crate::spaces::db::pool(&app).await?;
     let mut changes = subscribe_to_changes();
+    let mut last_sent = None;
     loop {
         let run = load_run(pool, &run_id).await?;
-        updates
-            .send(run.clone())
-            .map_err(|error| error.to_string())?;
+        let signature = (run.state_version, run.activity.clone());
+        if last_sent.as_ref() != Some(&signature) || run.state.is_terminal() {
+            updates
+                .send(run.clone())
+                .map_err(|error| error.to_string())?;
+            last_sent = Some(signature);
+        }
         if run.state.is_terminal() {
             return Ok(());
         }

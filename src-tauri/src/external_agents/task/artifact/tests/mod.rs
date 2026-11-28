@@ -44,3 +44,38 @@ fn a_symlink_is_not_an_authorized_artifact_file() {
     .unwrap();
     assert!(read(&workspace.0, "artifact.txt", 1024).is_err());
 }
+
+#[test]
+fn read_media_accepts_preferred_or_alternate_format_workspace_deliverables() {
+    let workspace = workspace();
+    fs::write(workspace.0.join("notes.txt"), b"not an image").unwrap();
+    assert!(read_media(&workspace.0, "image.png", &["png", "jpg", "webp"], 1024).is_err());
+
+    fs::write(
+        workspace.0.join("message-abc-generated-cover.webp"),
+        b"webp-bytes",
+    )
+    .unwrap();
+    assert_eq!(
+        read_media(&workspace.0, "image.png", &["png", "jpg", "webp"], 1024).unwrap(),
+        b"webp-bytes"
+    );
+
+    fs::write(workspace.0.join("image.png"), b"preferred-png").unwrap();
+    assert_eq!(
+        read_media(&workspace.0, "image.png", &["png", "jpg", "webp"], 1024).unwrap(),
+        b"preferred-png"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn read_media_ignores_symlinks_and_oversized_files() {
+    let workspace = workspace();
+    let outside = std::env::temp_dir().join(format!("knovum-outside-{}.png", uuid::Uuid::new_v4()));
+    fs::write(&outside, b"secret").unwrap();
+    std::os::unix::fs::symlink(&outside, workspace.0.join("escaped.png")).unwrap();
+    fs::write(workspace.0.join("huge.png"), [1u8; 64]).unwrap();
+    assert!(read_media(&workspace.0, "image.png", &["png"], 32).is_err());
+    let _ = fs::remove_file(&outside);
+}

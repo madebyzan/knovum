@@ -34,6 +34,10 @@
   --knovum-scrollbar-inset: 0.125rem;
   --knovum-scrollbar-thumb-bg: color-mix(in oklch, var(--color-fg-tertiary) 38%, transparent);
   --knovum-scrollbar-thumb-bg-hover: color-mix(in oklch, var(--color-fg-secondary) 58%, transparent);
+  --knovum-shimmer-sheen: oklch(1 0 0 / 0.72);
+  --knovum-work-sheen: oklch(1 0 0 / 0.88);
+  --knovum-work-aura: oklch(0.22 0.005 264 / 0.055);
+  --knovum-work-aura-secondary: oklch(1 0 0 / 0.72);
 }
 
 @theme static {
@@ -249,6 +253,10 @@
   --knovum-sidebar-item-bg-hover: oklch(1 0 0 / 0.05);
   --knovum-sidebar-item-bg-selected: oklch(1 0 0 / 0.085);
   --knovum-tab-bg-inactive: oklch(0.225 0.006 264);
+  --knovum-shimmer-sheen: oklch(1 0 0 / 0.085);
+  --knovum-work-sheen: oklch(1 0 0 / 0.13);
+  --knovum-work-aura: oklch(1 0 0 / 0.06);
+  --knovum-work-aura-secondary: oklch(0.92 0.004 264 / 0.045);
 }
 :root[data-window-active="false"] {
   --knovum-sidebar-item-bg-selected: var(--color-surface-control);

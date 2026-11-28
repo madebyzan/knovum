@@ -16,5 +16,7 @@
     "saveFailed": "连接已保存，但密钥保存失败。请重试"
   },
   "connectOllama": "连接本地 Ollama（{count}）",
-  "ollamaConnected": "已连接本地 Ollama（{count} 个模型）"
+  "ollamaConnected": "已连接本地 Ollama（{count} 个模型）",
+  "endpointPreset": "接入版本",
+  "customEndpoint": "自定义地址"
 }

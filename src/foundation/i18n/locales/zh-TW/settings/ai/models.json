@@ -22,5 +22,10 @@
   "builtinAgent": {
     "enabled": "用於內建 Agent",
     "help": "僅可啟用支援工具呼叫的模型。上下文與輸出上限會依模型自動識別。"
-  }
+  },
+  "fetchModels": "取得可用模型",
+  "selectModel": "選擇模型",
+  "fetchingModels": "正在取得可用模型…",
+  "noModelsFound": "此端點未回傳可用模型。",
+  "noMatchingModels": "無符合的模型，可直接輸入自訂模型識別碼。"
 }

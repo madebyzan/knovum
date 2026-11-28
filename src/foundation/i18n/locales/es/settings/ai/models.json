@@ -22,5 +22,10 @@
   "builtinAgent": {
     "enabled": "Uso para el Agente integrado",
     "help": "Solo se pueden activar modelos con llamadas a herramientas. Los límites de contexto y de salida se detectan automáticamente según el modelo."
-  }
+  },
+  "fetchModels": "Obtener modelos disponibles",
+  "selectModel": "Elegir un modelo",
+  "fetchingModels": "Cargando modelos disponibles…",
+  "noModelsFound": "Este punto de acceso no devolvió modelos.",
+  "noMatchingModels": "Sin coincidencias. Puede escribir un ID personalizado directamente."
 }

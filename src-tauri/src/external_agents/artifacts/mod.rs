@@ -64,6 +64,7 @@ pub fn clear(path: &Path) -> AppResult<()> {
     Ok(())
 }
 
+#[cfg(test)]
 pub fn resolve(root: &Path, relative_path: &str) -> AppResult<PathBuf> {
     if !collect(root)?
         .iter()

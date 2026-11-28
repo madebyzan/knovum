@@ -10,6 +10,7 @@
     "ai:allow-detect-local-ollama-models",
     "ai:allow-list-external-agent-descriptors",
     "ai:allow-list-provider-descriptors",
+    "ai:allow-fetch-provider-models",
     "ai:allow-get-token-usage-report",
     "ai:allow-prepare-narration-script-stream",
     "ai:allow-transform-editor-text-stream",

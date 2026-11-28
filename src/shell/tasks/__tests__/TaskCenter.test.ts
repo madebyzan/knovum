@@ -166,4 +166,21 @@ describe("TaskCenter", () => {
     expect(wrapper.find('[aria-label="common.retry"]').exists()).toBe(true);
     expect(wrapper.find('[aria-label="tasks.dismiss"]').exists()).toBe(false);
   });
+
+  it("omits redundant subtitle and status message text that duplicates title or badge", () => {
+    const wrapper = mountActivity([
+      {
+        id: "dup-1",
+        title: "Resource task",
+        status: "queued",
+        statusMessage: "tasks.status.queued",
+        startedAt: 1,
+        subject: { kind: "node", id: "node-dup", label: "Resource task" },
+      },
+    ]);
+
+    expect(wrapper.text().match(/Resource task/g)).toHaveLength(1);
+    expect(wrapper.text().match(/tasks\.status\.queued/g)).toHaveLength(1);
+    expect(wrapper.find("p.truncate").exists()).toBe(false);
+  });
 });

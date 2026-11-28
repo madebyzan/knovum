@@ -38,7 +38,7 @@ const fn sources(provider: ProviderKind) -> Sources {
         ProviderKind::DeepSeek => &["deepseek"],
         ProviderKind::Groq => &["groq"],
         ProviderKind::OpenRouter => &["openrouter"],
-        ProviderKind::DashScope => &["alibaba-cn", "alibaba"],
+        ProviderKind::DashScope | ProviderKind::QianwenAi => &["alibaba-cn", "alibaba"],
         ProviderKind::Zhipu => &["zhipuai", "zai"],
         ProviderKind::SiliconFlow => &["siliconflow-cn", "siliconflow"],
         ProviderKind::Grok => &["xai"],

@@ -8,7 +8,9 @@ const OLLAMA_PROVIDER: ProviderDescriptor = {
   displayName: "Ollama",
   capabilities: ["text-generation"],
   defaultBaseUrl: "http://127.0.0.1:11434/v1",
+  endpointPresets: [],
   builtinAgentProtocol: "ollama",
+  supportsModelListing: true,
 };
 
 describe("Ollama detected models", () => {

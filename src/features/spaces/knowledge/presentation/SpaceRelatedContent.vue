@@ -5,7 +5,7 @@ import { storeToRefs } from "pinia";
 import { computed, shallowRef, toRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
+import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import { spaceCanvasOverviewSource } from "../../assets/node-preview-source";
 import { nodeIcon } from "../../canvas/presentation/node-icon";
 import { selectAndRevealSpaceNode } from "../../canvas/selection-actions";
@@ -74,8 +74,8 @@ function retry() {
         <button type="button" class="mt-1 underline" @click="retry">{{ t("common.retry") }}</button>
       </div>
     </div>
-    <div v-else-if="pending" class="flex items-center gap-2 py-1 text-caption text-fg-tertiary" role="status">
-      <UiSpinner size="sm" />{{ t("spaces.inspector.related.indexing") }}
+    <div v-else-if="pending" class="py-1 text-caption" role="status">
+      <UiShimmerText indicator>{{ t("spaces.inspector.related.indexing") }}</UiShimmerText>
     </div>
     <div
       v-else-if="query.data.value?.state === 'unindexed'"

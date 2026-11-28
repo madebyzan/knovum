@@ -2,6 +2,7 @@ import { shallowRef, watch, type Ref } from "vue";
 
 import type { ImageCanvasSize } from "../../../image-editing/canvas-image-renderer";
 import type { ImagePixelRect } from "../../../image-editing/image-edit";
+import { drawRemovalMask } from "../../../knowledge-derivations/image-removal-preview";
 import { imageCanvasHit } from "./image-canvas-hit";
 
 interface ImageBrushSession {
@@ -87,5 +88,31 @@ export function useImageRemovalStrokes(input: ImageRemovalStrokeInput) {
     input.redraw();
   });
 
-  return { draftStroke, cursor, begin, move, commit, cancel, leave: () => (cursor.value = undefined) };
+  function drawOverlay(
+    context: CanvasRenderingContext2D,
+    rect: ImagePixelRect,
+    scale: number,
+    strokes: readonly { diameter: number; points: readonly number[] }[],
+  ) {
+    if (!input.enabled.value) return;
+    drawRemovalMask(
+      context,
+      rect,
+      scale,
+      draftStroke.value
+        ? [...strokes, { diameter: session.brushDiameter, points: draftStroke.value }]
+        : strokes,
+    );
+  }
+
+  return {
+    draftStroke,
+    cursor,
+    begin,
+    move,
+    commit,
+    cancel,
+    drawOverlay,
+    leave: () => (cursor.value = undefined),
+  };
 }

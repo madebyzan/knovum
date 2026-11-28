@@ -21,7 +21,9 @@ const props = withDefaults(
 );
 
 const clamped = computed(() => (props.value === null ? null : clamp(props.value, 0, props.max)));
-const fill = computed(() => (clamped.value === null ? undefined : `${(clamped.value / props.max) * 100}%`));
+const ratio = computed(() => (clamped.value === null ? null : clamped.value / props.max));
+const fill = computed(() => (ratio.value === null ? undefined : `${ratio.value * 100}%`));
+const activeDeterminate = computed(() => ratio.value !== null && ratio.value > 0 && ratio.value < 1);
 </script>
 
 <template>
@@ -34,8 +36,11 @@ const fill = computed(() => (clamped.value === null ? undefined : `${(clamped.va
     <ProgressIndicator
       :class="
         cn(
-          'h-full rounded-full bg-surface-accent',
-          clamped === null ? 'ui-progress-sweep w-2/5' : 'transition-[width] duration-150 ease-standard',
+          'relative h-full overflow-hidden rounded-full',
+          clamped === null
+            ? 'ui-progress-beam w-1/2'
+            : 'bg-surface-accent transition-[width] duration-200 ease-standard',
+          activeDeterminate && 'ui-progress-active',
         )
       "
       :style="fill === undefined ? undefined : { width: fill }"
@@ -44,16 +49,51 @@ const fill = computed(() => (clamped.value === null ? undefined : `${(clamped.va
 </template>
 
 <style scoped>
-/* Unknown progress sweeps across the track instead of claiming an amount. */
-.ui-progress-sweep {
-  animation: ui-progress-sweep 1.4s ease-in-out infinite;
+/* Unknown progress glides as a soft tapered light beam instead of a hard-edged bar. */
+.ui-progress-beam {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-surface-accent) 42%,
+    var(--color-surface-accent) 58%,
+    transparent 100%
+  );
+  animation: ui-progress-sweep 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
 }
+
+/* Active determinate transfers carry a quiet specular glint so live work never feels stalled. */
+.ui-progress-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(90deg, transparent 0%, oklch(1 0 0 / 0.36) 50%, transparent 100%);
+  animation: ui-progress-glint 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
 @keyframes ui-progress-sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(210%);
+  }
+}
+
+@keyframes ui-progress-glint {
   from {
     transform: translateX(-100%);
   }
   to {
-    transform: translateX(250%);
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-progress-beam,
+  .ui-progress-active::after {
+    animation: none;
   }
 }
 </style>

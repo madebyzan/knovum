@@ -8,6 +8,7 @@ import UiInput from "../../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
 import AiConnectionCredentialField from "../components/AiConnectionCredentialField.vue";
 import AiConnectionEditor from "../components/AiConnectionEditor.vue";
+import AiConnectionEndpointPresets from "../components/AiConnectionEndpointPresets.vue";
 
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 
@@ -16,15 +17,22 @@ const providers: ProviderDescriptor[] = [
     id: "openai",
     displayName: "OpenAI",
     defaultBaseUrl: "https://api.openai.com/v1",
+    endpointPresets: [],
     capabilities: ["text-generation"],
     builtinAgentProtocol: "open_ai_responses",
+    supportsModelListing: true,
   },
   {
     id: "anthropic",
     displayName: "Anthropic",
     defaultBaseUrl: "https://api.anthropic.com",
+    endpointPresets: [
+      { id: "standard", label: "Standard", baseUrl: "https://api.anthropic.com/" },
+      { id: "plan", label: "Plan", baseUrl: "https://plan.anthropic.com/" },
+    ],
     capabilities: ["text-generation"],
     builtinAgentProtocol: "anthropic",
+    supportsModelListing: true,
   },
 ];
 const connection: AiConnectionSettings = {
@@ -90,6 +98,19 @@ describe("AI connection editor", () => {
     await wrapper.findAllComponents(UiButton).at(-1)!.trigger("click");
     expect(wrapper.emitted("save")![0]![0]).toMatchObject({
       connection: { name: "Anthropic", provider: "anthropic", baseUrl: providers[1]!.defaultBaseUrl },
+    });
+    wrapper.unmount();
+  });
+
+  it("updates the base URL when choosing an endpoint preset", async () => {
+    const wrapper = open(false);
+    wrapper.findComponent(UiSelect).vm.$emit("update:modelValue", "anthropic");
+    await flushPromises();
+    wrapper.findComponent(AiConnectionEndpointPresets).vm.$emit("select", "https://plan.anthropic.com/");
+    await flushPromises();
+    await wrapper.findAllComponents(UiButton).at(-1)!.trigger("click");
+    expect(wrapper.emitted("save")![0]![0]).toMatchObject({
+      connection: { name: "Anthropic", provider: "anthropic", baseUrl: "https://plan.anthropic.com/" },
     });
     wrapper.unmount();
   });

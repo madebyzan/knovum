@@ -20,6 +20,8 @@ pub enum ProviderKind {
     Gemini,
     #[serde(rename = "qwen")]
     DashScope,
+    #[serde(rename = "qianwenai")]
+    QianwenAi,
     #[serde(rename = "deepseek")]
     DeepSeek,
     #[serde(rename = "zhipu")]
@@ -124,6 +126,7 @@ impl ProviderKind {
             "anthropic" => Some(Self::Anthropic),
             "gemini" => Some(Self::Gemini),
             "qwen" => Some(Self::DashScope),
+            "qianwenai" => Some(Self::QianwenAi),
             "deepseek" => Some(Self::DeepSeek),
             "zhipu" => Some(Self::Zhipu),
             "siliconflow" => Some(Self::SiliconFlow),
@@ -159,6 +162,7 @@ impl ProviderKind {
             Self::Anthropic => "anthropic",
             Self::Gemini => "gemini",
             Self::DashScope => "qwen",
+            Self::QianwenAi => "qianwenai",
             Self::DeepSeek => "deepseek",
             Self::Zhipu => "zhipu",
             Self::SiliconFlow => "siliconflow",
@@ -202,7 +206,9 @@ pub trait AiProvider: Send + Sync {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum ChatModelProtocol {
     OpenAiChat,

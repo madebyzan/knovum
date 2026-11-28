@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { LoaderCircle } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiActivityMark from "../../../../../shared/ui/UiActivityMark.vue";
+import UiShimmerText from "../../../../../shared/ui/UiShimmerText.vue";
 import { getCanvasEditorSession } from "../../../canvas/editor-session";
 import { nodeIcon } from "../../../canvas/presentation/node-icon";
+import SpaceCanvasWorkEffect from "../../../canvas/presentation/nodes/SpaceCanvasWorkEffect.vue";
 import { generatorFrame, type CanvasGenerator } from "../canvas-generator";
 import { GENERATOR_KINDS } from "../generator-kinds";
 import { useCanvasGeneratorStore } from "../generator-store";
@@ -98,20 +100,39 @@ function remove(event: KeyboardEvent) {
       <span class="min-w-0 truncate font-medium">{{
         t(`spaces.creation.generator.kinds.${generator.kind}`)
       }}</span>
-      <span v-if="working" class="ml-auto flex shrink-0 items-center gap-1 text-fg-tertiary">
-        <LoaderCircle class="size-3 animate-spin" :stroke-width="2" />
+      <UiShimmerText v-if="working" indicator="spark" class="ml-auto shrink-0 text-caption">
         {{ t("spaces.creation.generator.generating") }}
+      </UiShimmerText>
+      <span
+        v-else-if="outputFormat"
+        class="ml-auto shrink-0 font-mono text-caption-sm text-fg-tertiary tabular-nums"
+      >
+        {{ outputFormat }}
       </span>
-      <span v-else-if="outputFormat" class="ml-auto shrink-0 text-fg-tertiary tabular-nums">{{
-        outputFormat
-      }}</span>
     </div>
     <div
-      class="generator-frame grid size-full place-items-center bg-surface-muted"
-      :class="working && 'animate-pulse'"
+      class="generator-frame relative grid size-full place-items-center overflow-hidden bg-surface-panel/95"
       :data-active="active || undefined"
+      :data-working="working || undefined"
     >
-      <component :is="icon" class="generator-mark size-8 text-fg-tertiary opacity-60" :stroke-width="1.25" />
+      <SpaceCanvasWorkEffect v-if="working" placement="field" />
+      <div
+        v-if="working"
+        class="generator-mark relative inline-flex items-center gap-1.5 rounded-full border border-stroke-strong/75 bg-surface-overlay/88 px-3 py-1.5 text-caption font-medium text-fg-primary shadow-control backdrop-blur-md"
+      >
+        <UiActivityMark variant="spark" size="sm" class="text-fg-accent" />
+        <UiShimmerText>{{ t("spaces.creation.generator.generating") }}</UiShimmerText>
+      </div>
+      <div v-else class="generator-mark flex flex-col items-center gap-2 text-fg-tertiary">
+        <span
+          class="grid size-10 place-items-center rounded-xl border border-stroke-divider bg-surface-muted/85"
+        >
+          <component :is="icon" class="size-4.5 opacity-75" :stroke-width="1.5" />
+        </span>
+        <span v-if="outputFormat" class="font-mono text-caption-sm tabular-nums opacity-75">
+          {{ outputFormat }}
+        </span>
+      </div>
     </div>
   </div>
 </template>
@@ -119,16 +140,20 @@ function remove(event: KeyboardEvent) {
 <style scoped>
 /* `--canvas-zoom` is published by the camera on the world layer: what is divided by it stays screen-sized. */
 .generator-frame {
-  border: calc(1px / var(--canvas-zoom)) solid var(--color-stroke-default);
+  border: calc(1px / var(--canvas-zoom)) solid var(--color-stroke-strong);
   border-radius: calc(12px / var(--canvas-zoom));
-  transition: border-color 120ms ease;
+  box-shadow: var(--knovum-space-node-box-shadow);
+  transition: border-color 140ms ease;
 }
 .generator-frame:hover {
-  border-color: var(--color-stroke-strong);
+  border-color: var(--color-stroke-default-hover);
 }
 .generator-frame[data-active] {
   border-color: var(--color-stroke-accent);
   box-shadow: 0 0 0 calc(1px / var(--canvas-zoom)) var(--color-stroke-accent);
+}
+.generator-frame[data-working] {
+  border-color: var(--color-stroke-default-hover);
 }
 .generator-label {
   position: absolute;

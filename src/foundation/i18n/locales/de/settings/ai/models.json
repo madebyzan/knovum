@@ -22,5 +22,10 @@
   "builtinAgent": {
     "enabled": "Wird für den integrierten Agenten verwendet",
     "help": "Nur Modelle mit Tool-Aufrufen können aktiviert werden. Kontext- und Ausgabelimits werden automatisch anhand des Modells erkannt."
-  }
+  },
+  "fetchModels": "Verfügbare Modelle abrufen",
+  "selectModel": "Modell auswählen",
+  "fetchingModels": "Verfügbare Modelle werden geladen…",
+  "noModelsFound": "Dieser Endpunkt hat keine Modelle zurückgegeben.",
+  "noMatchingModels": "Keine passenden Modelle. Sie können eine eigene ID direkt eingeben."
 }

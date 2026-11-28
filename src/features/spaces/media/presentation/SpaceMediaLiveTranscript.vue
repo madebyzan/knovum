@@ -3,7 +3,8 @@ import { takeRight } from "es-toolkit";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
+import UiProgress from "../../../../shared/ui/UiProgress.vue";
+import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import type { SpaceMediaAnalysisPreview } from "../analysis-preview";
 import { formatDurationMs } from "../format-duration";
 
@@ -13,14 +14,16 @@ const recent = computed(() => takeRight(props.preview.segments, 5));
 </script>
 
 <template>
-  <section class="mt-2.5 overflow-hidden rounded-lg bg-surface-control/40 px-2.5 py-2">
+  <section
+    class="mt-2.5 overflow-hidden rounded-lg border border-stroke-divider/80 bg-surface-muted/65 px-2.5 py-2"
+  >
     <header class="flex items-center gap-2 pb-1.5">
-      <UiSpinner size="sm" />
-      <span class="min-w-0 flex-1 text-caption font-medium text-fg-secondary">
+      <UiShimmerText indicator class="min-w-0 flex-1 text-caption font-medium">
         {{ t("spaces.transcript.text.live.label") }}
-      </span>
-      <span class="text-caption-sm text-fg-tertiary tabular-nums">{{ preview.progress }}%</span>
+      </UiShimmerText>
+      <span class="font-mono text-caption-sm text-fg-tertiary tabular-nums">{{ preview.progress }}%</span>
     </header>
+    <UiProgress :value="preview.progress" :label="t('spaces.transcript.text.live.label')" class="mb-2 h-1" />
     <div class="max-h-52 space-y-1 overflow-hidden">
       <div v-for="segment in recent" :key="`${segment.startMs}:${segment.endMs}`" class="flex gap-2 py-0.5">
         <span class="w-10 shrink-0 pt-0.5 font-mono text-caption-sm text-fg-tertiary tabular-nums">
