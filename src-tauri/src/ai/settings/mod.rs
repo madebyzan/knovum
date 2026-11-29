@@ -173,13 +173,20 @@ fn resolve_model(
         .into_iter()
         .find(|model| model.id == model_id)
         .ok_or_else(|| AppError::invalid("AI model does not exist"))?;
-    if !model.capabilities.contains(&capability) {
-        return Err(AppError::capability_not_supported(
-            connection.provider.as_str(),
-            "requested action",
-        ));
-    }
     let provider = connection.provider;
+    let has_model_spec = match capability {
+        ExecutionCapability::ImageGeneration =>
+            crate::ai::providers::model_spec(provider, &model.model).image.is_some(),
+        ExecutionCapability::VideoGeneration =>
+            crate::ai::providers::model_spec(provider, &model.model).video.is_some(),
+        _ => true,
+    };
+    if !model.capabilities.contains(&capability)
+        || !crate::ai::providers::supports_execution(provider, capability)
+        || !has_model_spec
+    {
+        return Err(AppError::capability_not_supported(provider.as_str(), "requested action"));
+    }
     Ok(ModelExecutionTarget {
         provider: provider.as_str().to_owned(),
         model: model.model,

@@ -83,3 +83,18 @@ pub fn list_external_agent_descriptors() -> Vec<contracts::ExternalAgentDescript
 pub fn list_provider_descriptors() -> Vec<providers::registry::ProviderDescriptor> {
     providers::registry::descriptors().to_vec()
 }
+
+
+#[tauri::command]
+pub fn get_model_spec(
+    provider: contracts::ProviderKind,
+    model: String,
+) -> Result<contracts::ModelSpec, AppError> {
+    if model.trim().is_empty() {
+        return Err(AppError::invalid("AI model identifier is required"));
+    }
+    if providers::registry::descriptor(provider).is_none() {
+        return Err(AppError::unsupported("AI provider is not registered"));
+    }
+    Ok(providers::model_spec(provider, &model))
+}

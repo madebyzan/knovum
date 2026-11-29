@@ -46,7 +46,17 @@ pub(super) fn validate(settings: &AiSettings) -> AppResult<()> {
                 || model
                     .capabilities
                     .iter()
-                    .any(|capability| !descriptor.capabilities.contains(capability))
+                    .any(|capability| {
+                        !descriptor.capabilities.contains(capability)
+                            || !crate::ai::providers::supports_execution(provider, *capability)
+                            || match capability {
+                                crate::ai::contracts::ExecutionCapability::ImageGeneration =>
+                                    crate::ai::providers::model_spec(provider, &model.model).image.is_none(),
+                                crate::ai::contracts::ExecutionCapability::VideoGeneration =>
+                                    crate::ai::providers::model_spec(provider, &model.model).video.is_none(),
+                                _ => false,
+                            }
+                    })
         }) {
             return Err(AppError::invalid("AI model settings are invalid"));
         }

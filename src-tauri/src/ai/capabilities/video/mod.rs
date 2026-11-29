@@ -21,7 +21,26 @@ pub struct VideoGenerationRequest {
     pub prompt: String,
     pub ratio: String,
     pub duration_seconds: u8,
+    pub mode: VideoInputMode,
     pub reference_images: Vec<String>,
+}
+
+pub fn validate_model_selection(
+    target: &ModelExecutionTarget,
+    mode: VideoInputMode,
+    reference_count: usize,
+    duration_seconds: u8,
+    ratio: &str,
+) -> AppResult<()> {
+    let provider = resolve_provider(target.model_provider_kind()?);
+    let adapter = provider.as_video_generation().ok_or_else(|| {
+        AppError::capability_not_supported(target.provider(), "video generation")
+    })?;
+    let spec = adapter.model_spec(target.model()).ok_or_else(|| {
+        AppError::capability_not_supported(target.provider(), "the requested video model")
+    })?;
+    spec.validate_parameters(mode, reference_count, duration_seconds, ratio)
+        .map_err(AppError::invalid)
 }
 
 pub async fn generate(
@@ -47,7 +66,7 @@ pub async fn generate(
         prompt: request.prompt,
         ratio: request.ratio,
         duration_seconds: request.duration_seconds,
-        reference_images: prepared_images,
+        input: VideoTaskInput::from_mode(request.mode, prepared_images)?,
     };
 
     video_generation
