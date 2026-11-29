@@ -14,10 +14,6 @@ use crate::foundation::app_error::{AppError, AppResult};
 
 pub struct GeminiImageAdapter;
 
-/// Gemini accepts inline reference images with a per-file ceiling; the 3.x image
-/// models take more than the 2.5 Flash image model.
-const MAX_REFERENCE_BYTES: usize = 7 * 1024 * 1024;
-
 #[derive(Deserialize)]
 pub(super) struct GeminiResponse {
     candidates: Vec<Candidate>,
@@ -51,10 +47,6 @@ struct ResponsePart {
 #[derive(Deserialize)]
 struct InlineMedia {
     data: String,
-}
-
-fn is_image_model(model: &str) -> bool {
-    crate::ai::providers::image_model_catalog::image("gemini", model).is_some()
 }
 
 impl ImageGenerationCapability for GeminiImageAdapter {
