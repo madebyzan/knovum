@@ -34,7 +34,7 @@ use together::TogetherProvider;
 use zhipu::ZhipuProvider;
 
 use super::contracts::{
-    AiProvider, ExecutionCapability, ImageGenerationCapability, ImageModelSpec, ModelSpec,
+    AiProvider, ExecutionCapability, ImageGenerationCapability, ModelSpec,
     ProviderKind, VideoGenerationCapability,
 };
 
@@ -105,9 +105,9 @@ pub fn resolve_provider(kind: ProviderKind) -> &'static dyn AiProvider {
 /// Effective media behavior is the intersection of a concrete Provider adapter and model ID.
 pub fn model_spec(kind: ProviderKind, model: &str) -> ModelSpec {
     let provider = resolve_provider(kind);
-    let image = provider.as_image_generation().map(|adapter| {
-        ImageModelSpec::from_reference_support(adapter.reference_support(kind.as_str(), model))
-    });
+    let image = provider
+        .as_image_generation()
+        .and_then(|adapter| adapter.model_spec(kind.as_str(), model));
     let video = provider
         .as_video_generation()
         .and_then(|adapter| adapter.model_spec(model));
