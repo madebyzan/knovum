@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { getProductShortcuts } from "../shortcut-catalog";
+
+vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
 
 describe("shortcut catalog", () => {
   it("provides unique command IDs across all entries", () => {

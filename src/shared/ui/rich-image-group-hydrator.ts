@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 import { renderImageGroupHtml } from "./image-group-html";
 import { normalizeImageGroupLayout, type LightboxImageItem } from "./image-group-layout";
 
@@ -11,7 +13,7 @@ function bindCompareSlider(stage: HTMLElement) {
   let rafId: number | null = null;
 
   const applySplit = (next: number) => {
-    split = Math.max(2, Math.min(98, next));
+    split = clamp(next, 2, 98);
     stage.style.setProperty("--compare-split", `${split.toFixed(2)}%`);
     stage.setAttribute("aria-valuenow", String(Math.round(split)));
   };

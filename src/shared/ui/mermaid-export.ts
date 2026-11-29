@@ -39,7 +39,6 @@ function readSvgSize(svg: Element): { readonly width: number; readonly height: n
 }
 
 function normalizeSvgForRaster(svgMarkup: string): SvgGeometry | null {
-  if (typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") return null;
   const doc = new DOMParser().parseFromString(svgMarkup, "image/svg+xml");
   const svg = doc.documentElement;
   if (svg.nodeName.toLowerCase() !== "svg") return null;
@@ -67,7 +66,6 @@ function loadSvgImage(svgMarkup: string): Promise<HTMLImageElement> {
 }
 
 async function rasterizeSvgToPngBase64(geometry: SvgGeometry): Promise<string | null> {
-  if (typeof document === "undefined") return null;
   const img = await loadSvgImage(geometry.markup);
   const rawW = geometry.width + EXPORT_PADDING_PX * 2;
   const rawH = geometry.height + EXPORT_PADDING_PX * 2;
@@ -96,7 +94,7 @@ async function rasterizeSvgToPngBase64(geometry: SvgGeometry): Promise<string | 
  */
 export async function renderMermaidToPngBase64(code: string): Promise<string | null> {
   const source = code.trim();
-  if (!source || typeof document === "undefined") return null;
+  if (!source) return null;
   const id = `knovum-mermaid-export-${++exportCounter}`;
   try {
     const engine = await loadMermaidEngine();

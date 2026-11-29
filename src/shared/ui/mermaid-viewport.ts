@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 export interface DiagramSize {
   readonly width: number;
   readonly height: number;
@@ -28,7 +30,8 @@ export const DEFAULT_MERMAID_LABELS: MermaidViewerLabels = {
   close: "Close",
 };
 
-const FALLBACK_SIZE: DiagramSize = { width: 640, height: 320 };
+/** The diagram size assumed when a rendered SVG reports neither a viewBox nor explicit dimensions. */
+export const UNREPORTED_DIAGRAM_SIZE: DiagramSize = { width: 640, height: 320 };
 
 function parsePositiveNumber(raw: string | null): number | null {
   if (!raw || raw.includes("%")) return null;
@@ -53,11 +56,11 @@ export function parseSvgDimensions(svg: Element): DiagramSize {
   const width = parsePositiveNumber(svg.getAttribute("width"));
   const height = parsePositiveNumber(svg.getAttribute("height"));
   if (width && height) return { width, height };
-  return FALLBACK_SIZE;
+  return UNREPORTED_DIAGRAM_SIZE;
 }
 
 export function clampMermaidZoom(scale: number): number {
-  const bounded = Math.min(MERMAID_MAX_ZOOM, Math.max(MERMAID_MIN_ZOOM, scale));
+  const bounded = clamp(scale, MERMAID_MIN_ZOOM, MERMAID_MAX_ZOOM);
   return Math.round(bounded * 100) / 100;
 }
 

@@ -90,7 +90,6 @@ export function mountMermaidSvg(
   svgMarkup: string,
   options: { readonly fitContainer?: boolean } = {},
 ): DiagramSize | null {
-  if (typeof DOMParser === "undefined") return null;
   const parsed = new DOMParser().parseFromString(svgMarkup, "image/svg+xml");
   const root = parsed.documentElement;
   if (root.nodeName.toLowerCase() !== "svg") return null;
@@ -139,7 +138,7 @@ export async function renderMermaidDiagram(code: string, dark: boolean): Promise
     const rendered = await engine.render(id, source);
     return { ok: true, svg: rendered.svg };
   } catch (caught) {
-    if (typeof document !== "undefined") document.getElementById(`d${id}`)?.remove();
+    document.getElementById(`d${id}`)?.remove();
     const message = caught instanceof Error ? caught.message : String(caught);
     return { ok: false, error: message };
   }

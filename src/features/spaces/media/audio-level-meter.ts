@@ -8,18 +8,11 @@ export interface AudioLevelMeter {
 }
 
 function createAudioLevelMeter(stream: MediaStream, onLevels: (levels: number[]) => void): AudioLevelMeter {
-  const AudioCtx =
-    globalThis.AudioContext ??
-    (globalThis as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!AudioCtx) {
-    onLevels(IDLE_LEVELS);
-    return { stop: () => {} };
-  }
   let context: AudioContext | undefined;
   let rafId = 0;
   let stopped = false;
   try {
-    context = new AudioCtx();
+    context = new AudioContext();
     const source = context.createMediaStreamSource(stream);
     const analyser = context.createAnalyser();
     analyser.fftSize = 256;

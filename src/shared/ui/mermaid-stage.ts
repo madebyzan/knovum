@@ -124,9 +124,8 @@ export function createMermaidStage(host: HTMLElement, options: MermaidStageOptio
   const onDblClick = () => (options.onEdit ? options.onEdit() : openFullscreen());
   viewport.addEventListener("dblclick", onDblClick);
 
-  const resizeObserver =
-    typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => applyLayout());
-  resizeObserver?.observe(viewport);
+  const resizeObserver = new ResizeObserver(() => applyLayout());
+  resizeObserver.observe(viewport);
 
   return {
     update(svgMarkup, dark) {
@@ -154,7 +153,7 @@ export function createMermaidStage(host: HTMLElement, options: MermaidStageOptio
     destroy() {
       unbindDrag();
       viewport.removeEventListener("dblclick", onDblClick);
-      resizeObserver?.disconnect();
+      resizeObserver.disconnect();
     },
   };
 }

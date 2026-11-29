@@ -43,7 +43,7 @@ export function useMarkdownPaint(
   }
 
   function ensureThemeObserver() {
-    if (themeObserver || typeof MutationObserver === "undefined") return;
+    if (themeObserver) return;
     themeObserver = new MutationObserver(() => {
       const element = root.value;
       if (element) void hydrateRichPreviewContainer(element);

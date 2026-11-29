@@ -1,4 +1,4 @@
-import { platform } from "@tauri-apps/plugin-os";
+import { isMac } from "../desktop/host-platform";
 
 const MODIFIER_KEYS = new Set(["Control", "Shift", "Alt", "Meta"]);
 
@@ -19,24 +19,16 @@ const SPECIAL_KEY_MAP: Record<string, string> = {
   ArrowRight: "Right",
 };
 
-export function isModifierOnlyKey(key: string): boolean {
+function isModifierOnlyKey(key: string): boolean {
   return MODIFIER_KEYS.has(key);
 }
 
-function detectIsMac(): boolean {
-  try {
-    return platform() === "macos";
-  } catch {
-    return typeof navigator !== "undefined" && /Mac|iPod|iPhone|iPad/.test(navigator.platform);
-  }
-}
-
-function collectModifiers(event: KeyboardEvent, isMac: boolean): string[] {
+function collectModifiers(event: KeyboardEvent, mac: boolean): string[] {
   const parts: string[] = [];
-  const modPressed = isMac ? event.metaKey : event.ctrlKey;
+  const modPressed = mac ? event.metaKey : event.ctrlKey;
   if (modPressed) parts.push("$mod");
-  if (isMac && event.ctrlKey) parts.push("Control");
-  if (!isMac && event.metaKey) parts.push("Meta");
+  if (mac && event.ctrlKey) parts.push("Control");
+  if (!mac && event.metaKey) parts.push("Meta");
   if (event.altKey) parts.push("Alt");
   if (event.shiftKey) parts.push("Shift");
   return parts;
@@ -48,8 +40,7 @@ function normalizeKey(rawKey: string): string {
 
 export function parseKeyboardEventToChord(event: KeyboardEvent): string | null {
   if (isModifierOnlyKey(event.key)) return null;
-  const isMac = detectIsMac();
-  const parts = collectModifiers(event, isMac);
+  const parts = collectModifiers(event, isMac());
   parts.push(normalizeKey(event.key));
   return parts.join("+");
 }
@@ -62,10 +53,6 @@ export function toGlobalAccelerator(chord: string): string {
     .map((part) => part.trim())
     .filter(Boolean)
     .join("+");
-}
-
-export function fromGlobalAccelerator(accelerator: string): string {
-  return accelerator.replace(/\bCommandOrControl\b/gi, "$mod").replace(/\bCmdOrCtrl\b/gi, "$mod");
 }
 
 export function normalizeChord(chord: string): string {

@@ -23,16 +23,10 @@ function formatTimestamp(ms: number, decimalSeparator: "," | "."): string {
 }
 
 function stripCueMarkup(content: string): string {
-  if (typeof DOMParser !== "undefined") {
-    const document = new DOMParser().parseFromString(content, "text/html");
-    document.querySelectorAll("script,style").forEach((element) => element.remove());
-    document.querySelectorAll("br").forEach((element) => element.replaceWith("\n"));
-    return document.body.textContent?.trim() ?? "";
-  }
-  return content
-    .replace(/<br\s*\/?>/giu, "\n")
-    .replace(/<[^>]+>/gu, "")
-    .trim();
+  const document = new DOMParser().parseFromString(content, "text/html");
+  document.querySelectorAll("script,style").forEach((element) => element.remove());
+  document.querySelectorAll("br").forEach((element) => element.replaceWith("\n"));
+  return document.body.textContent?.trim() ?? "";
 }
 
 function parseBlock(block: string): SubtitleCue {

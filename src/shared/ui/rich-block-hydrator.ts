@@ -1,22 +1,29 @@
-import { render as renderKatex } from "katex";
+import type * as katexModule from "katex";
 
 import { renderMermaidDiagram } from "./mermaid-renderer";
 import { createMermaidStage, type MermaidStageHandle } from "./mermaid-stage";
 import { hydrateContainerImageGroups } from "./rich-image-group-hydrator";
 
 const KATEX_OPTIONS = { throwOnError: false, strict: false } as const;
+const MATH_SELECTOR = '[data-type="block-math"][data-latex], [data-type="inline-math"][data-latex]';
 const mermaidStages = new WeakMap<HTMLElement, MermaidStageHandle>();
 
+let katexLoader: Promise<typeof katexModule> | null = null;
+
+function loadKatex() {
+  katexLoader ??= import("katex");
+  return katexLoader;
+}
+
 function isDarkDocumentTheme(): boolean {
-  return typeof document !== "undefined" && document.documentElement.dataset.theme === "dark";
+  return document.documentElement.dataset.theme === "dark";
 }
 
 /** Hydrates `[data-type="block-math"]` and `[data-type="inline-math"]` elements with KaTeX in place. */
-function hydrateContainerMath(container: HTMLElement): void {
-  const nodes = container.querySelectorAll<HTMLElement>(
-    '[data-type="block-math"][data-latex], [data-type="inline-math"][data-latex]',
-  );
-  for (const el of nodes) {
+async function hydrateContainerMath(container: HTMLElement): Promise<void> {
+  if (container.querySelectorAll(MATH_SELECTOR).length === 0) return;
+  const { render } = await loadKatex();
+  for (const el of container.querySelectorAll<HTMLElement>(MATH_SELECTOR)) {
     const latex = (el.dataset.latex ?? "").trim();
     if (el.dataset.katexRendered === latex && el.childNodes.length > 0) continue;
     el.dataset.katexRendered = latex;
@@ -25,7 +32,7 @@ function hydrateContainerMath(container: HTMLElement): void {
       continue;
     }
     try {
-      renderKatex(latex, el, { ...KATEX_OPTIONS, displayMode: el.dataset.type === "block-math" });
+      render(latex, el, { ...KATEX_OPTIONS, displayMode: el.dataset.type === "block-math" });
     } catch {
       el.textContent = latex;
     }
@@ -107,13 +114,15 @@ async function renderContainerMermaidDiagrams(
   await Promise.all(codeBlocks.map((codeElement) => hydrateMermaidCodeBlock(codeElement, dark, themeKey)));
 }
 
-/** Hydrates KaTeX math immediately and lazily renders Mermaid diagrams when present. */
-export function hydrateRichPreviewContainer(
+/** Hydrates KaTeX math and lazily renders Mermaid diagrams, loading each engine only when present. */
+export async function hydrateRichPreviewContainer(
   container: HTMLElement,
   dark = isDarkDocumentTheme(),
   skipMermaidNodes?: ReadonlySet<Node>,
 ): Promise<void> {
-  hydrateContainerMath(container);
   hydrateContainerImageGroups(container);
-  return renderContainerMermaidDiagrams(container, dark, skipMermaidNodes);
+  await Promise.all([
+    hydrateContainerMath(container),
+    renderContainerMermaidDiagrams(container, dark, skipMermaidNodes),
+  ]);
 }

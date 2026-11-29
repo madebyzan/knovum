@@ -1,6 +1,5 @@
-import { platform } from "@tauri-apps/plugin-os";
-
 import type { CommandCategory } from "../../shared/contracts/app-command";
+import { isMac } from "../desktop/host-platform";
 
 export interface ShortcutItemDefinition {
   readonly id: string;
@@ -26,14 +25,6 @@ function withExtra(
   extra: { keybindings?: readonly string[]; isGlobal?: boolean; descriptionKey?: string },
 ): ShortcutItemDefinition {
   return { ...item, ...extra };
-}
-
-function isMacPlatform(): boolean {
-  try {
-    return platform() === "macos";
-  } catch {
-    return typeof navigator !== "undefined" && /Mac|iPod|iPhone|iPad/.test(navigator.platform);
-  }
 }
 
 const GENERAL_SHORTCUTS: readonly ShortcutItemDefinition[] = [
@@ -87,7 +78,6 @@ const CANVAS_SHORTCUTS: readonly ShortcutItemDefinition[] = [
 ];
 
 function getEditingShortcuts(): readonly ShortcutItemDefinition[] {
-  const isMac = isMacPlatform();
   return [
     def("spaces.group-selection", "spaces.canvas.groups.create", "$mod+G", "editing"),
     def("spaces.dissolve-group", "spaces.canvas.groups.ungroup", "$mod+Shift+G", "editing"),
@@ -97,7 +87,7 @@ function getEditingShortcuts(): readonly ShortcutItemDefinition[] {
     def(
       "spaces.delete-selection",
       "spaces.canvas.selection.delete",
-      isMac ? "Backspace" : "Delete",
+      isMac() ? "Backspace" : "Delete",
       "editing",
     ),
     def("spaces.undo", "common.undo", "$mod+Z", "editing"),

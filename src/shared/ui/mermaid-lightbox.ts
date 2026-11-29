@@ -5,6 +5,7 @@ import {
   computeLightboxFitScale,
   DEFAULT_MERMAID_LABELS,
   MERMAID_ZOOM_STEP,
+  UNREPORTED_DIAGRAM_SIZE,
   zoomAroundAnchor,
   type DiagramSize,
   type MermaidPanZoomState,
@@ -46,12 +47,12 @@ function createLightboxDom(dark: boolean) {
  */
 export function openMermaidLightbox(options: MermaidLightboxOptions): () => void {
   activeClose?.();
-  if (typeof document === "undefined" || !options.svg.trim()) return () => {};
+  if (!options.svg.trim()) return () => {};
   const labels = options.labels ?? DEFAULT_MERMAID_LABELS;
   const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const { overlay, stage, card, svgHost } = createLightboxDom(options.dark);
 
-  const diagram: DiagramSize = mountMermaidSvg(svgHost, options.svg) ?? { width: 640, height: 320 };
+  const diagram: DiagramSize = mountMermaidSvg(svgHost, options.svg) ?? UNREPORTED_DIAGRAM_SIZE;
   const fitScale = () =>
     computeLightboxFitScale(diagram, { width: globalThis.innerWidth, height: globalThis.innerHeight });
 
