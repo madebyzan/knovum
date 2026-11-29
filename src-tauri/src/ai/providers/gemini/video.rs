@@ -7,6 +7,7 @@ use crate::ai::{
     contracts::{
         GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
         VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
+        VideoModelSpec, VideoTaskInput,
     },
     transport::{http_client, response, SecurityContext},
 };
@@ -16,6 +17,10 @@ use crate::foundation::public_network::same_origin;
 pub struct GeminiVideoAdapter;
 
 impl VideoGenerationCapability for GeminiVideoAdapter {
+    fn model_spec(&self, _model: &str) -> Option<VideoModelSpec> {
+        None
+    }
+
     /// Veo only accepts pure base64 pixels, never a URL, so references stay
     /// inline instead of taking an object-storage round trip.
     fn accepts_reference_urls(&self) -> bool {
@@ -41,26 +46,36 @@ impl VideoGenerationCapability for GeminiVideoAdapter {
                 "prompt": req.prompt,
                 "aspectRatio": ratio,
             });
-            if let Some(first_img) = req.reference_images.first() {
-                // Veo only accepts pure base64 pixels, never a URL.
-                let encoded = if let Some((_, payload)) = first_img.split_once(";base64,") {
-                    payload.to_string()
-                } else if first_img.starts_with("http://") || first_img.starts_with("https://") {
-                    let bytes = response::download_image(first_img).await?;
-                    STANDARD.encode(bytes)
-                } else {
-                    return Err(AppError::invalid(
-                        "Veo reference images must be a data URI or an http(s) URL",
+            match &req.input {
+                VideoTaskInput::TextToVideo => {}
+                VideoTaskInput::ImageToVideo { image } => {
+                    // Veo only accepts pure base64 pixels, never a URL.
+                    let encoded = if let Some((_, payload)) = image.split_once(";base64,") {
+                        payload.to_string()
+                    } else if image.starts_with("http://") || image.starts_with("https://") {
+                        let bytes = response::download_image(image).await?;
+                        STANDARD.encode(bytes)
+                    } else {
+                        return Err(AppError::invalid(
+                            "Veo reference images must be a data URI or an http(s) URL",
+                        ));
+                    };
+                    instance["image"] = serde_json::json!({ "bytesBase64Encoded": encoded });
+                }
+                VideoTaskInput::FirstLastFrame { .. }
+                | VideoTaskInput::ReferenceImages { .. } => {
+                    return Err(AppError::capability_not_supported(
+                        ctx.provider(),
+                        "this video input mode",
                     ));
-                };
-                instance["image"] = serde_json::json!({ "bytesBase64Encoded": encoded });
+                }
             }
 
             let payload = serde_json::json!({
                 "instances": [instance],
                 "parameters": {
                     "sampleCount": 1,
-                    "durationSeconds": req.duration_seconds.clamp(5, 8),
+                    "durationSeconds": req.duration_seconds,
                 }
             });
 
