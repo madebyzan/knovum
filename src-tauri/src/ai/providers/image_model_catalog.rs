@@ -134,7 +134,6 @@ fn openrouter(model: &str) -> Option<ImageModelSpec> {
         "google/gemini-3.1-flash-image",
         "google/gemini-3.1-flash-lite-image",
         "google/gemini-3-pro-image",
-        "google/gemini-nano-banana-2.1",
         "bytedance-seed/seedream-5-5-261028",
         "bytedance-seed/seedream-5-0-pro-260628",
         "black-forest-labs/flux.2-pro",
