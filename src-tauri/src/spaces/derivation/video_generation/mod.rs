@@ -13,7 +13,7 @@ use tauri::{ipc::Channel, AppHandle};
 
 use crate::ai::{
     capabilities::video::{self, VideoGenerationRequest},
-    contracts::{ExecutionCapability, GeneratedVideo, VideoInputMode},
+    contracts::{ExecutionCapability, GeneratedVideo, VideoInputMode, VideoTaskInput},
     settings,
     tasks::{ExecutionSource, TaskExecutionTarget, TaskTargetSelection},
 };
@@ -82,8 +82,8 @@ async fn execute(
                 prompt: prepared.provider_prompt,
                 ratio: request.aspect_ratio.as_str().to_owned(),
                 duration_seconds: request.duration_seconds,
-                mode: request.mode,
-                reference_images: prepared.reference_images,
+                input: VideoTaskInput::from_mode(request.mode, prepared.reference_images)
+                    .map_err(|error| error)?,
             },
             cancellation,
             move |stage| stages.send(stage.into()).map_err(|error| error.to_string()),
