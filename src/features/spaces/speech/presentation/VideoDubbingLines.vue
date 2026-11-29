@@ -1,18 +1,10 @@
 <script setup lang="ts">
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/vue-virtual";
 import { useResizeObserver } from "@vueuse/core";
-import {
-  computed,
-  inject,
-  onMounted,
-  onUpdated,
-  shallowRef,
-  useTemplateRef,
-  watch,
-  type ComponentPublicInstance,
-} from "vue";
+import { computed, inject, onMounted, onUpdated, shallowRef, useTemplateRef, watch } from "vue";
 
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
+import { createVirtualizedRowMeasurer } from "../../media/measure-virtualized-row";
 import type { VideoLineDraft } from "../video-dubbing-draft";
 import { SPEECH_EDITOR_VIEWPORT_KEY } from "./speech-editor-viewport";
 import VideoDubbingLineEditor from "./VideoDubbingLineEditor.vue";
@@ -73,10 +65,7 @@ watch(
 );
 const rows = computed(() => virtualizer.value.getVirtualItems());
 const totalHeight = computed(() => virtualizer.value.getTotalSize());
-function measureLine(element: Element | ComponentPublicInstance | null) {
-  const row = element instanceof Element ? element : element?.$el;
-  if (row instanceof Element) virtualizer.value.measureElement(row);
-}
+const measureLine = createVirtualizedRowMeasurer(() => virtualizer.value);
 </script>
 
 <template>

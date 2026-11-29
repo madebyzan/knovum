@@ -50,14 +50,7 @@ export function useMediaPlayback(
   options: UseMediaPlaybackOptions = {},
 ) {
   const loaded = shallowRef(false);
-  const {
-    playing,
-    currentTime,
-    duration: durationSeconds,
-    rate,
-    volume,
-    muted,
-  } = useMediaControls(mediaElement);
+  const { playing, currentTime, duration: durationSeconds, rate, muted } = useMediaControls(mediaElement);
 
   const currentMs = computed(() => Math.round(currentTime.value * 1000));
   const durationMs = computed(() =>
@@ -166,9 +159,7 @@ export function useMediaPlayback(
     currentMs,
     durationMs,
     rate,
-    volume,
     muted,
-    ensureReady,
     togglePlayback,
     pause,
     seekTo,

@@ -4,7 +4,6 @@ import { computed, nextTick, shallowRef, watch, useTemplateRef, watchEffect, typ
 import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import type { SaveSpeechProjectRevisionRequest } from "../../contracts/generated/SaveSpeechProjectRevisionRequest";
 import type { SpeechProjectSnapshot } from "../../contracts/generated/SpeechProjectSnapshot";
 import type { VoiceLibraryRevision } from "../../contracts/generated/VoiceLibraryRevision";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
@@ -16,6 +15,7 @@ import AudiobookChapterEditor from "./AudiobookChapterEditor.vue";
 import AudiobookProductionSettings from "./AudiobookProductionSettings.vue";
 import AudiobookRoleBindings from "./AudiobookRoleBindings.vue";
 import AudiobookScriptImport from "./AudiobookScriptImport.vue";
+import type { SpeechEditorBusyEmits, SpeechEditorEmits } from "./speech-editor-contract";
 import SpeechEditorPage from "./SpeechEditorPage.vue";
 import SpeechEditorTabs from "./SpeechEditorTabs.vue";
 import SpeechNarrationPrepareMenu from "./SpeechNarrationPrepareMenu.vue";
@@ -26,19 +26,7 @@ const props = defineProps<{
   voices: readonly VoiceLibraryRevision[];
   disabled: boolean;
 }>();
-const emit = defineEmits<{
-  preview: [
-    text: string,
-    voiceRevisionId: string,
-    pronunciationLexicon: Record<string, string>,
-    deliveryInstruction?: string,
-  ];
-  busy: [value: boolean];
-  draftState: [
-    value: boolean,
-    input?: Omit<SaveSpeechProjectRevisionRequest, "projectId" | "expectedRevision">,
-  ];
-}>();
+const emit = defineEmits<SpeechEditorEmits & SpeechEditorBusyEmits>();
 const { t } = useI18n();
 const page = shallowRef("script");
 const importing = shallowRef(false);

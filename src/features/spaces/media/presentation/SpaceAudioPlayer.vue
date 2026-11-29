@@ -33,40 +33,29 @@ const analysis = computed(() => {
 });
 const waveform = computed(() => compactWaveform(analysis.value?.waveform));
 
-const {
-  loaded,
-  playing,
-  currentMs,
-  durationMs,
-  rate,
-  muted,
-  togglePlayback,
-  seekTo,
-  seekFromControl,
-  cycleRate,
-  toggleMute,
-  unload,
-} = useMediaPlayback(mediaElement, {
+const playback = useMediaPlayback(mediaElement, {
   sourceRevision: () => props.data.sourceRevision,
   onPlayback: (state) => emit("playback", state),
   onUnload: () => emit("unload"),
 });
 
-const effectiveDurationMs = computed(() => analysis.value?.durationMs || durationMs.value || 0);
+const effectiveDurationMs = computed(() => analysis.value?.durationMs || playback.durationMs.value || 0);
 const durationLabel = computed(() =>
   effectiveDurationMs.value > 0 ? formatDurationMs(effectiveDurationMs.value) : "—",
 );
 const playedRatio = computed(() =>
-  effectiveDurationMs.value > 0 ? Math.min(currentMs.value / effectiveDurationMs.value, 1) : 0,
+  effectiveDurationMs.value > 0 ? Math.min(playback.currentMs.value / effectiveDurationMs.value, 1) : 0,
 );
-const seekable = computed(() => Boolean(props.interactive && loaded.value && effectiveDurationMs.value > 0));
+const seekable = computed(() =>
+  Boolean(props.interactive && playback.loaded.value && effectiveDurationMs.value > 0),
+);
 
 function requestPlayback() {
-  void togglePlayback().catch((error) => emit("playbackError", getErrorMessage(error)));
+  void playback.togglePlayback().catch((error) => emit("playbackError", getErrorMessage(error)));
 }
 
 function seekFromSlider(event: Event) {
-  seekFromControl(Number((event.target as HTMLInputElement).value));
+  playback.seekFromControl(Number((event.target as HTMLInputElement).value));
 }
 
 function compactWaveform(samples?: number[]) {
@@ -85,11 +74,11 @@ function compactWaveform(samples?: number[]) {
 watch(
   () => props.interactive,
   (interactive) => {
-    if (!interactive && (playing.value || loaded.value)) unload();
+    if (!interactive && (playback.playing.value || playback.loaded.value)) playback.unload();
   },
 );
 
-defineExpose({ seekTo, togglePlayback, unload });
+defineExpose({ seekTo: playback.seekTo, togglePlayback: playback.togglePlayback, unload: playback.unload });
 </script>
 
 <template>
@@ -98,46 +87,50 @@ defineExpose({ seekTo, togglePlayback, unload });
   >
     <UiIconButton
       class="nodrag pointer-events-auto row-span-2 size-9 self-center rounded-full border border-stroke-strong bg-surface-raised text-fg-primary shadow-control hover:bg-surface-control-hover"
-      :label="playing ? t('common.pause') : t('spaces.media.player.play')"
+      :label="playback.playing.value ? t('common.pause') : t('spaces.media.player.play')"
       size="sm"
       @click.stop="requestPlayback"
     >
-      <Pause v-if="playing" class="size-3.5" fill="currentColor" />
+      <Pause v-if="playback.playing.value" class="size-3.5" fill="currentColor" />
       <Play v-else class="ml-px size-3.5" fill="currentColor" />
     </UiIconButton>
 
     <div class="flex min-w-0 items-center gap-1.5">
       <strong class="min-w-0 flex-1 truncate text-label font-medium">{{ data.title }}</strong>
-      <span v-if="data.origin && !loaded" class="max-w-16 shrink-0 truncate text-caption-sm text-fg-tertiary">
+      <span
+        v-if="data.origin && !playback.loaded.value"
+        class="max-w-16 shrink-0 truncate text-caption-sm text-fg-tertiary"
+      >
         {{ mediaProviderDisplayName(data.origin.provider) }}
       </span>
       <span class="shrink-0 text-caption-sm text-fg-tertiary tabular-nums">
-        <template v-if="loaded">{{ formatDurationMs(currentMs) }} / </template>{{ durationLabel }}
+        <template v-if="playback.loaded.value">{{ formatDurationMs(playback.currentMs.value) }} / </template
+        >{{ durationLabel }}
       </span>
-      <template v-if="loaded">
+      <template v-if="playback.loaded.value">
         <button
           type="button"
           class="nodrag pointer-events-auto shrink-0 rounded px-1 py-0.5 font-mono text-caption-sm font-medium text-fg-secondary tabular-nums transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
           :aria-label="t('spaces.media.player.speed')"
           :title="t('spaces.media.player.speed')"
-          @click.stop="cycleRate"
+          @click.stop="playback.cycleRate"
         >
-          {{ rate }}×
+          {{ playback.rate.value }}×
         </button>
         <UiIconButton
           class="nodrag pointer-events-auto size-6 shrink-0"
-          :label="muted ? t('spaces.media.player.unmute') : t('spaces.media.player.mute')"
+          :label="playback.muted.value ? t('spaces.media.player.unmute') : t('spaces.media.player.mute')"
           size="sm"
-          @click.stop="toggleMute"
+          @click.stop="playback.toggleMute"
         >
-          <VolumeX v-if="muted" class="size-3" />
+          <VolumeX v-if="playback.muted.value" class="size-3" />
           <Volume2 v-else class="size-3" />
         </UiIconButton>
         <UiIconButton
           class="nodrag pointer-events-auto -mr-1 size-6 shrink-0"
           :label="t('spaces.media.player.closePlayback')"
           size="sm"
-          @click.stop="unload"
+          @click.stop="playback.unload"
         >
           <X class="size-3" />
         </UiIconButton>
@@ -163,25 +156,25 @@ defineExpose({ seekTo, togglePlayback, unload });
           type="range"
           min="0"
           :max="effectiveDurationMs"
-          :value="currentMs"
+          :value="playback.currentMs.value"
           :disabled="!seekable"
           :aria-label="t('spaces.media.player.timeline')"
           @input="seekFromSlider"
         />
       </template>
       <SpaceMediaTimeline
-        v-else-if="loaded && effectiveDurationMs > 0"
+        v-else-if="playback.loaded.value && effectiveDurationMs > 0"
         class="nodrag pointer-events-auto w-full"
         tone="control"
-        :current-ms="currentMs"
+        :current-ms="playback.currentMs.value"
         :duration-ms="effectiveDurationMs"
-        @seek="seekFromControl"
+        @seek="playback.seekFromControl"
       />
       <span v-else class="flex h-full items-center text-caption-sm text-fg-tertiary" role="status">
         {{ t("spaces.media.analysis.unavailable") }}
       </span>
     </div>
 
-    <audio v-if="loaded" ref="mediaElement" :src="source" preload="metadata" class="hidden" />
+    <audio v-if="playback.loaded.value" ref="mediaElement" :src="source" preload="metadata" class="hidden" />
   </div>
 </template>

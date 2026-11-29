@@ -4,13 +4,14 @@ import { observeElementRect, useVirtualizer, type Rect, type Virtualizer } from 
 import { refDebounced } from "@vueuse/core";
 import { sumBy } from "es-toolkit";
 import { search } from "fast-fuzzy";
-import { computed, nextTick, ref, useTemplateRef, watch, type ComponentPublicInstance } from "vue";
+import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { LocalModelId } from "../../../../shared/contracts/generated/LocalModelId";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import UiSearchInput from "../../../../shared/ui/UiSearchInput.vue";
+import { createVirtualizedRowMeasurer } from "../measure-virtualized-row";
 import type { SpaceTranscriptEdit } from "../schema/knowledge";
 import type { SpaceMediaTranscript, SpaceTranscriptSegment } from "../schema/transcript";
 import { buildSpeakerMap } from "../speaker-display";
@@ -101,11 +102,7 @@ function speakerFor(index: number) {
 watch(activeVisibleIndex, (index) => {
   if (autoFollow.value && index >= 0) virtualizer.value.scrollToIndex(index, { align: "center" });
 });
-function measureElement(element: Element | ComponentPublicInstance | null) {
-  const row = element instanceof Element ? element : element?.$el;
-  if (row instanceof HTMLElement && row.offsetHeight === 0) return;
-  if (row instanceof Element) virtualizer.value.measureElement(row);
-}
+const measureElement = createVirtualizedRowMeasurer(() => virtualizer.value, { skipZeroHeightRows: true });
 async function remeasure() {
   await nextTick();
   requestAnimationFrame(() => virtualizer.value.measure());

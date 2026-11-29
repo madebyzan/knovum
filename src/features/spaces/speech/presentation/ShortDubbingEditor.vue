@@ -8,7 +8,6 @@ import type { TaskTarget } from "../../../../shared/contracts/generated/TaskTarg
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
-import type { SaveSpeechProjectRevisionRequest } from "../../contracts/generated/SaveSpeechProjectRevisionRequest";
 import type { SpeechProjectSnapshot } from "../../contracts/generated/SpeechProjectSnapshot";
 import type { VoiceLibraryRevision } from "../../contracts/generated/VoiceLibraryRevision";
 import { formatEstimatedDuration } from "../spoken-duration";
@@ -16,6 +15,7 @@ import { useNarrationScriptPreparation } from "../use-narration-script-preparati
 import { useShortDubbingDraft } from "../use-short-dubbing-draft";
 import { voiceRevisionOptions } from "../voice-options";
 import PronunciationLexiconEditor from "./PronunciationLexiconEditor.vue";
+import type { SpeechEditorBusyEmits, SpeechEditorEmits } from "./speech-editor-contract";
 import SpeechDeliveryInstructionField from "./SpeechDeliveryInstructionField.vue";
 import SpeechNarrationPrepareMenu from "./SpeechNarrationPrepareMenu.vue";
 import SpeechSettingsDisclosure from "./SpeechSettingsDisclosure.vue";
@@ -27,19 +27,7 @@ const props = defineProps<{
   disabled: boolean;
   sourceText: string;
 }>();
-const emit = defineEmits<{
-  preview: [
-    text: string,
-    voiceRevisionId: string,
-    pronunciationLexicon: Record<string, string>,
-    deliveryInstruction?: string,
-  ];
-  busy: [value: boolean];
-  draftState: [
-    value: boolean,
-    input?: Omit<SaveSpeechProjectRevisionRequest, "projectId" | "expectedRevision">,
-  ];
-}>();
+const emit = defineEmits<SpeechEditorEmits & SpeechEditorBusyEmits>();
 const { t } = useI18n();
 const preparation = useNarrationScriptPreparation<string>();
 watch(preparation.preparing, (value) => emit("busy", value), { immediate: true });

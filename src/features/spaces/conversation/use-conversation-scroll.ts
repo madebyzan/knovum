@@ -1,14 +1,7 @@
 import { useVirtualizer } from "@tanstack/vue-virtual";
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  shallowRef,
-  watch,
-  type ComponentPublicInstance,
-  type ShallowRef,
-} from "vue";
+import { computed, nextTick, onBeforeUnmount, shallowRef, watch, type ShallowRef } from "vue";
 
+import { createVirtualizedRowMeasurer } from "../media/measure-virtualized-row";
 import type { LiveTranscript } from "./conversation-transcript";
 
 interface ConversationScrollOptions {
@@ -43,11 +36,7 @@ export function useConversationScroll(
   );
   const rows = computed(() => virtualizer.value.getVirtualItems());
   const totalSize = computed(() => virtualizer.value.getTotalSize());
-
-  function measureElement(element: Element | ComponentPublicInstance | null) {
-    const row = element instanceof Element ? element : element?.$el;
-    if (row instanceof Element) virtualizer.value.measureElement(row);
-  }
+  const measureElement = createVirtualizedRowMeasurer(() => virtualizer.value);
 
   function updateScrollPosition() {
     const element = scroller.value;

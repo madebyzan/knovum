@@ -9,13 +9,13 @@ import {
   type TranslationTarget,
 } from "../../../../foundation/ai/translation";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import type { SaveSpeechProjectRevisionRequest } from "../../contracts/generated/SaveSpeechProjectRevisionRequest";
 import type { SpeechProjectSnapshot } from "../../contracts/generated/SpeechProjectSnapshot";
 import type { VoiceLibraryRevision } from "../../contracts/generated/VoiceLibraryRevision";
 import { useSpeechMediaSources } from "../use-speech-media-sources";
 import { useVideoDubbingDraft } from "../use-video-dubbing-draft";
 import { deliveryInstructionVoiceIds, voiceRevisionOptions } from "../voice-options";
 import PronunciationLexiconEditor from "./PronunciationLexiconEditor.vue";
+import type { SpeechEditorBusyEmits, SpeechEditorEmits } from "./speech-editor-contract";
 import SpeechEditorPage from "./SpeechEditorPage.vue";
 import SpeechEditorTabs from "./SpeechEditorTabs.vue";
 import type { SpeechSegmentedTabItem } from "./SpeechSegmentedTabs.vue";
@@ -32,14 +32,7 @@ const props = defineProps<{
   save: () => Promise<boolean>;
   disabled: boolean;
 }>();
-const emit = defineEmits<{
-  preview: [text: string, voiceId: string, lexicon: Record<string, string>, deliveryInstruction?: string];
-  draftState: [
-    value: boolean,
-    input?: Omit<SaveSpeechProjectRevisionRequest, "projectId" | "expectedRevision">,
-  ];
-  busy: [value: boolean];
-}>();
+const emit = defineEmits<SpeechEditorEmits & SpeechEditorBusyEmits>();
 const { t } = useI18n();
 const page = shallowRef("script");
 const translationOpen = shallowRef(false);

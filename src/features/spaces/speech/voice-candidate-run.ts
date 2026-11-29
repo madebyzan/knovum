@@ -4,9 +4,8 @@ import type { RunObservation } from "../contracts/generated/RunObservation";
 import type { VoiceCandidate } from "../contracts/generated/VoiceCandidate";
 import { observeResourceRun } from "../runs/resource-run-observation";
 import { runStateLabelKey } from "../runs/run-state-label";
+import { isRunTerminal } from "../runs/run-terminal-state";
 import { getVoiceCandidate } from "./voice-candidate-ipc";
-
-const TERMINAL_STATES = new Set(["succeeded", "completed_with_errors", "failed", "cancelled"]);
 
 export function observeVoiceCandidateRun(
   run: RunObservation,
@@ -26,11 +25,11 @@ export function observeVoiceCandidateRun(
         settled(getErrorMessage(cause));
       });
   };
-  if (TERMINAL_STATES.has(run.state)) {
+  if (isRunTerminal(run.state)) {
     finished(run);
     return undefined;
   }
   return observeResourceRun(run, i18n.global.t("spaces.speech.voice.candidate.generate"), (next) => {
-    if (TERMINAL_STATES.has(next.state)) finished(next);
+    if (isRunTerminal(next.state)) finished(next);
   });
 }
