@@ -37,7 +37,7 @@ impl ImageGenerationCapability for KlingImageAdapter {
     ) -> BoxFuture<'a, AppResult<GeneratedImage>> {
         Box::pin(async move {
             let model = ctx.model.as_str();
-            let (path, payload) = match req.references.first() {
+            let (path, payload) = match req.references().first() {
                 Some(reference) => ("images/omni-image", omni_payload(model, req, reference)?),
                 None => (
                     "images/generations",
@@ -90,7 +90,7 @@ impl ImageGenerationCapability for KlingImageAdapter {
                 })?
                 .to_string();
 
-            let task_path = if req.references.is_empty() {
+            let task_path = if req.references().is_empty() {
                 "generations"
             } else {
                 "omni-image"
