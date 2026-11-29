@@ -130,7 +130,10 @@ pub(crate) async fn generate_from_reference(
             serde_json::json!({
                 "model": ctx.model,
                 "prompt": prompt,
-                "image": reference.as_deref().ok_or("Image reference URL was not prepared")?,
+                "image": {
+                    "url": reference.as_deref().ok_or("Image reference URL was not prepared")?,
+                    "type": "image_url",
+                },
             }),
         ),
         ReferenceApi::Doubao => (
