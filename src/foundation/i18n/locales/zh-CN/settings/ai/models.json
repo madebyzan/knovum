@@ -13,6 +13,15 @@
     "image": "图片生成",
     "video": "视频生成"
   },
+  "modelSpec": {
+    "description": "媒体能力会根据服务商适配器和具体模型 ID 自动核验。",
+    "checking": "正在核验此模型的媒体能力…",
+    "imageSupported": "此模型已确认支持图像生成。",
+    "imageUnavailable": "此模型 ID 暂无经过核验的图像生成实现。",
+    "videoSupported": "此模型已确认支持视频生成。",
+    "videoUnavailable": "此模型 ID 暂无经过核验的视频生成实现。",
+    "lookupFailed": "无法获取模型能力，请检查服务商、模型 ID 和连接配置。"
+  },
   "inUse": "此模型正在使用；先更改默认模型，才能取消已选能力或移除模型。",
   "title": "模型",
   "count": "{count} 个模型",
