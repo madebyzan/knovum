@@ -15,6 +15,7 @@ pub mod qianwenai;
 pub mod registry;
 pub mod siliconflow;
 pub mod together;
+pub mod video_model_catalog;
 pub mod zhipu;
 
 use dashscope::DashScopeProvider;
@@ -32,7 +33,10 @@ use siliconflow::SiliconFlowProvider;
 use together::TogetherProvider;
 use zhipu::ZhipuProvider;
 
-use super::contracts::{AiProvider, ProviderKind};
+use super::contracts::{
+    AiProvider, ExecutionCapability, ImageGenerationCapability, ImageModelSpec, ModelSpec,
+    ProviderKind, VideoGenerationCapability,
+};
 
 struct NoMediaProvider;
 impl AiProvider for NoMediaProvider {}
@@ -95,5 +99,47 @@ pub fn resolve_provider(kind: ProviderKind) -> &'static dyn AiProvider {
         | ProviderKind::Cerebras
         | ProviderKind::Fireworks
         | ProviderKind::LmStudio => &NO_MEDIA,
+    }
+}
+
+/// Effective media behavior is the intersection of a concrete Provider adapter and model ID.
+pub fn model_spec(kind: ProviderKind, model: &str) -> ModelSpec {
+    let provider = resolve_provider(kind);
+    let image = provider.as_image_generation().map(|adapter| {
+        ImageModelSpec::from_reference_support(adapter.reference_support(kind.as_str(), model))
+    });
+    let video = provider
+        .as_video_generation()
+        .and_then(|adapter| adapter.model_spec(model));
+    ModelSpec { image, video }
+}
+
+pub fn supports_execution(kind: ProviderKind, capability: ExecutionCapability) -> bool {
+    let provider = resolve_provider(kind);
+    match capability {
+        ExecutionCapability::ImageGeneration => provider.as_image_generation().is_some(),
+        ExecutionCapability::VideoGeneration => provider.as_video_generation().is_some(),
+        other => registry::descriptor(kind)
+            .is_some_and(|descriptor| descriptor.capabilities.contains(&other)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn media_capabilities_require_an_adapter_and_exact_model_spec() {
+        assert!(model_spec(ProviderKind::Anthropic, "claude").image.is_none());
+        assert!(model_spec(ProviderKind::DashScope, "wan2.2-kf2v-flash").video.is_some());
+        assert!(model_spec(ProviderKind::DashScope, "unlisted-video").video.is_none());
+        assert!(supports_execution(
+            ProviderKind::DashScope,
+            ExecutionCapability::VideoGeneration
+        ));
+        assert!(!supports_execution(
+            ProviderKind::Anthropic,
+            ExecutionCapability::VideoGeneration
+        ));
     }
 }

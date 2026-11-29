@@ -3,37 +3,27 @@ use reqwest::header::HeaderMap;
 use serde::{Deserialize, Serialize};
 use tokio_util::sync::CancellationToken;
 
+use super::model_spec::{VideoInputMode, VideoModelSpec};
 use crate::ai::transport::SecurityContext;
-use crate::foundation::app_error::AppResult;
+use crate::foundation::app_error::{AppError, AppResult};
 
 #[derive(Debug, Clone)]
 pub struct ImageGenerationInput {
     pub prompt: String,
-    /// The frame the user asked for. `None` when nobody asked - changing an
-    /// attached picture keeps the picture's frame. An adapter reads it on its
-    /// text-to-image path; on a reference request it applies it only if its API
-    /// has a frame field.
+    /// Requested output frame. Reference-based edits retain their source frame.
     pub aspect_ratio: Option<String>,
-    /// Pixels the model must see. Empty for a pure text-to-image request.
-    /// What to do with them is the prompt's job, not a separate kind of request.
+    /// Rendered pixels the model must see. Empty for pure text-to-image.
     pub references: Vec<ImageReference>,
 }
 
 impl ImageGenerationInput {
-    /// A text-to-image request always carries a frame; the shared layer checks
-    /// that before an adapter is reached.
     pub fn require_aspect_ratio(&self) -> AppResult<&str> {
-        self.aspect_ratio.as_deref().ok_or_else(|| {
-            crate::foundation::app_error::AppError::new(
-                "invalid_request",
-                "A text-to-image request needs an aspect ratio",
-            )
-        })
+        self.aspect_ratio
+            .as_deref()
+            .ok_or_else(|| AppError::invalid("A text-to-image request needs an aspect ratio"))
     }
 }
 
-/// A source rendered as the user currently sees it. References always travel as
-/// PNG, because that is what the Space renders from an asset and its edit.
 #[derive(Debug, Clone)]
 pub struct ImageReference {
     pub png: Vec<u8>,
@@ -41,8 +31,6 @@ pub struct ImageReference {
     pub height: u32,
 }
 
-/// What an adapter accepts alongside the prompt, for one configured model.
-/// Declared by the adapter, never assumed by the caller.
 #[derive(Debug, Clone, Copy)]
 pub struct ImageReferenceSupport {
     pub max_images: u8,
@@ -65,9 +53,102 @@ pub trait ImageGenerationCapability: Send + Sync {
         cancellation: &'a CancellationToken,
     ) -> BoxFuture<'a, AppResult<GeneratedImage>>;
 
-    /// None when the configured model only accepts a text prompt.
+    /// None means this model only accepts a text prompt.
     fn reference_support(&self, _provider: &str, _model: &str) -> Option<ImageReferenceSupport> {
         None
+    }
+}
+
+/// Role-aware video input. A last frame cannot be mistaken for an unordered
+/// reference, and the provider adapter must handle every variant explicitly.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VideoTaskInput {
+    TextToVideo,
+    ImageToVideo {
+        image: String,
+    },
+    FirstLastFrame {
+        first_frame: String,
+        last_frame: String,
+    },
+    ReferenceImages {
+        images: Vec<String>,
+    },
+}
+
+impl VideoTaskInput {
+    pub fn validate_reference_count(mode: VideoInputMode, count: usize) -> AppResult<()> {
+        let valid = match mode {
+            VideoInputMode::TextToVideo => count == 0,
+            VideoInputMode::ImageToVideo => count == 1,
+            VideoInputMode::FirstLastFrame => count == 2,
+            VideoInputMode::ReferenceImages => count > 0,
+        };
+        if valid {
+            Ok(())
+        } else {
+            Err(AppError::invalid(format!(
+                "{mode:?} requires a different number of reference images"
+            )))
+        }
+    }
+
+    pub fn from_mode(mode: VideoInputMode, references: Vec<String>) -> AppResult<Self> {
+        Self::validate_reference_count(mode, references.len())?;
+        match (mode, references.as_slice()) {
+            (VideoInputMode::TextToVideo, []) => Ok(Self::TextToVideo),
+            (VideoInputMode::ImageToVideo, [image]) => Ok(Self::ImageToVideo {
+                image: image.clone(),
+            }),
+            (VideoInputMode::FirstLastFrame, [first_frame, last_frame]) => {
+                Ok(Self::FirstLastFrame {
+                    first_frame: first_frame.clone(),
+                    last_frame: last_frame.clone(),
+                })
+            }
+            (VideoInputMode::ReferenceImages, _) => {
+                Ok(Self::ReferenceImages { images: references })
+            }
+            _ => unreachable!("reference count was validated"),
+        }
+    }
+
+    pub fn mode(&self) -> VideoInputMode {
+        match self {
+            Self::TextToVideo => VideoInputMode::TextToVideo,
+            Self::ImageToVideo { .. } => VideoInputMode::ImageToVideo,
+            Self::FirstLastFrame { .. } => VideoInputMode::FirstLastFrame,
+            Self::ReferenceImages { .. } => VideoInputMode::ReferenceImages,
+        }
+    }
+
+    pub fn reference_count(&self) -> usize {
+        match self {
+            Self::TextToVideo => 0,
+            Self::ImageToVideo { .. } => 1,
+            Self::FirstLastFrame { .. } => 2,
+            Self::ReferenceImages { images } => images.len(),
+        }
+    }
+
+    pub fn map_references(
+        self,
+        mut map: impl FnMut(String) -> AppResult<String>,
+    ) -> AppResult<Self> {
+        match self {
+            Self::TextToVideo => Ok(Self::TextToVideo),
+            Self::ImageToVideo { image } => Ok(Self::ImageToVideo { image: map(image)? }),
+            Self::FirstLastFrame {
+                first_frame,
+                last_frame,
+            } => Ok(Self::FirstLastFrame {
+                first_frame: map(first_frame)?,
+                last_frame: map(last_frame)?,
+            }),
+            Self::ReferenceImages { images } => Ok(Self::ReferenceImages {
+                images: images.into_iter().map(&mut map).collect::<AppResult<Vec<_>>>()?,
+            }),
+        }
     }
 }
 
@@ -76,7 +157,7 @@ pub struct VideoGenerationInput {
     pub prompt: String,
     pub ratio: String,
     pub duration_seconds: u8,
-    pub reference_images: Vec<String>,
+    pub input: VideoTaskInput,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -108,14 +189,12 @@ pub type VideoGenerationStageCallback<'a> =
     Box<dyn Fn(&str) -> Result<(), String> + Send + Sync + 'a>;
 
 pub trait VideoGenerationCapability: Send + Sync {
-    /// False when the API cannot fetch a reference from a public URL and the
-    /// pixels have to travel inline in the request body (Veo).
-    fn accepts_reference_urls(&self) -> bool {
-        true
-    }
+    /// Returns a specification only for concrete model identifiers verified by this adapter.
+    fn model_spec(&self, model: &str) -> Option<VideoModelSpec>;
 
-    /// Auth headers the provider requires on its own result URLs (Gemini's
-    /// file CDN, OpenRouter's unsigned content URL). Public URLs need none.
+    /// Whether the provider can fetch reference media through public URLs.
+    fn accepts_reference_urls(&self) -> bool;
+
     fn result_download_headers(
         &self,
         ctx: &SecurityContext,

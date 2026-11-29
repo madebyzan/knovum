@@ -1,0 +1,203 @@
+use serde::{Deserialize, Serialize};
+
+use super::media::{ImageReferenceSupport, VideoTaskInput};
+
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS,
+)]
+#[serde(rename_all = "kebab-case")]
+pub enum ImageInputMode {
+    TextToImage,
+    ImageToImage,
+    MultiReference,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub struct ImageModelSpec {
+    pub input_modes: Vec<ImageInputMode>,
+    pub max_reference_images: u8,
+    pub max_bytes_per_image: usize,
+}
+
+impl ImageModelSpec {
+    pub fn from_reference_support(support: Option<ImageReferenceSupport>) -> Self {
+        match support {
+            Some(support) => {
+                let mut input_modes = vec![
+                    ImageInputMode::TextToImage,
+                    ImageInputMode::ImageToImage,
+                ];
+                if support.max_images > 1 {
+                    input_modes.push(ImageInputMode::MultiReference);
+                }
+                Self {
+                    input_modes,
+                    max_reference_images: support.max_images,
+                    max_bytes_per_image: support.max_bytes_per_image,
+                }
+            }
+            None => Self {
+                input_modes: vec![ImageInputMode::TextToImage],
+                max_reference_images: 0,
+                max_bytes_per_image: 0,
+            },
+        }
+    }
+}
+
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS,
+)]
+#[serde(rename_all = "kebab-case")]
+pub enum VideoInputMode {
+    TextToVideo,
+    ImageToVideo,
+    FirstLastFrame,
+    ReferenceImages,
+}
+
+impl VideoInputMode {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::TextToVideo => "text-to-video",
+            Self::ImageToVideo => "image-to-video",
+            Self::FirstLastFrame => "first-last-frame",
+            Self::ReferenceImages => "reference-images",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub struct VideoModelSpec {
+    pub input_modes: Vec<VideoInputMode>,
+    pub max_reference_images: u8,
+    pub supported_durations_seconds: Vec<u8>,
+    /// Empty means the model derives the frame from an image input.
+    pub aspect_ratios: Vec<String>,
+}
+
+impl VideoModelSpec {
+    pub fn new(
+        input_modes: Vec<VideoInputMode>,
+        max_reference_images: u8,
+        supported_durations_seconds: Vec<u8>,
+        aspect_ratios: Vec<String>,
+    ) -> Self {
+        Self {
+            input_modes,
+            max_reference_images,
+            supported_durations_seconds,
+            aspect_ratios,
+        }
+    }
+
+    pub fn allows(&self, mode: VideoInputMode) -> bool {
+        self.input_modes.contains(&mode)
+    }
+
+    pub fn validate_input(
+        &self,
+        input: &VideoTaskInput,
+        duration_seconds: u8,
+        aspect_ratio: &str,
+    ) -> Result<(), String> {
+        self.validate_parameters(
+            input.mode(),
+            input.reference_count(),
+            duration_seconds,
+            aspect_ratio,
+        )
+    }
+
+    pub fn validate_parameters(
+        &self,
+        mode: VideoInputMode,
+        reference_count: usize,
+        duration_seconds: u8,
+        aspect_ratio: &str,
+    ) -> Result<(), String> {
+        if !self.allows(mode) {
+            return Err(format!("The selected model does not support {mode:?}"));
+        }
+        let valid_count = match mode {
+            VideoInputMode::TextToVideo => reference_count == 0,
+            VideoInputMode::ImageToVideo => reference_count == 1,
+            VideoInputMode::FirstLastFrame => reference_count == 2,
+            VideoInputMode::ReferenceImages => reference_count > 0,
+        };
+        if !valid_count || reference_count > usize::from(self.max_reference_images) {
+            return Err(format!("{mode:?} is not valid for this model's reference-image limit"));
+        }
+        if !self.supported_durations_seconds.contains(&duration_seconds) {
+            return Err(format!(
+                "The selected model does not support a duration of {duration_seconds} seconds"
+            ));
+        }
+        if !self.aspect_ratios.is_empty()
+            && !self.aspect_ratios.iter().any(|value| value == aspect_ratio)
+        {
+            return Err(format!(
+                "The selected model does not support the {aspect_ratio} aspect ratio"
+            ));
+        }
+        Ok(())
+    }
+}
+
+#[derive(
+    Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS,
+)]
+#[serde(rename_all = "camelCase")]
+pub struct ModelSpec {
+    pub image: Option<ImageModelSpec>,
+    pub video: Option<VideoModelSpec>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ai::contracts::ImageReferenceSupport;
+
+    #[test]
+    fn image_modes_follow_the_adapter_reference_contract() {
+        assert_eq!(
+            ImageModelSpec::from_reference_support(None).input_modes,
+            [ImageInputMode::TextToImage]
+        );
+        let single = ImageModelSpec::from_reference_support(Some(ImageReferenceSupport {
+            max_images: 1,
+            max_bytes_per_image: 1024,
+        }));
+        assert_eq!(
+            single.input_modes,
+            [ImageInputMode::TextToImage, ImageInputMode::ImageToImage]
+        );
+        let multiple = ImageModelSpec::from_reference_support(Some(ImageReferenceSupport {
+            max_images: 3,
+            max_bytes_per_image: 2048,
+        }));
+        assert_eq!(multiple.input_modes.len(), 3);
+    }
+
+    #[test]
+    fn video_specs_validate_mode_cardinality_duration_and_ratio() {
+        let spec = VideoModelSpec::new(
+            vec![VideoInputMode::TextToVideo, VideoInputMode::FirstLastFrame],
+            2,
+            vec![5, 10],
+            vec!["16:9".into()],
+        );
+        let frames = VideoTaskInput::FirstLastFrame {
+            first_frame: "first.png".into(),
+            last_frame: "last.png".into(),
+        };
+        assert!(spec.validate_input(&frames, 5, "16:9").is_ok());
+        assert!(spec.validate_input(&frames, 8, "16:9").is_err());
+        assert!(spec.validate_input(&frames, 5, "9:16").is_err());
+        assert!(spec
+            .validate_parameters(VideoInputMode::ImageToVideo, 0, 5, "16:9")
+            .is_err());
+    }
+}
