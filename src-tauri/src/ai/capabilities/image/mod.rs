@@ -1,7 +1,7 @@
 use tokio_util::sync::CancellationToken;
 
 use crate::ai::{
-    contracts::{GeneratedImage, ImageGenerationInput, ImageReference, ImageReferenceSupport},
+    contracts::{GeneratedImage, ImageGenerationInput, ImageModelSpec, ImageReference, ImageReferenceSupport, ImageTaskInput},
     models::ModelExecutionTarget,
     providers::resolve_provider,
     transport::SecurityContext,
@@ -15,8 +15,8 @@ pub struct ImageGenerationRequest {
     /// The frame the user asked for. A request built from pixels asks for none:
     /// the attached image decides the frame.
     pub aspect_ratio: Option<String>,
-    /// Pixels the model must see, already rendered by the caller.
-    pub references: Vec<ImageReference>,
+    /// Operation-specific pixels already rendered by the caller.
+    pub input: ImageTaskInput,
 }
 
 /// What the configured model accepts alongside the prompt, if anything. Callers
@@ -37,16 +37,16 @@ pub async fn generate(
     let image_generation = provider.as_image_generation().ok_or_else(|| {
         AppError::capability_not_supported(request.target.provider(), "image generation")
     })?;
-    validate(
-        &request,
+    let spec = ImageModelSpec::from_reference_support(
         image_generation.reference_support(request.target.provider(), request.target.model()),
-    )?;
+    );
+    validate(&request, &spec)?;
 
     let ctx = SecurityContext::from_target(&request.target).await?;
     let req = ImageGenerationInput {
         prompt: request.prompt,
         aspect_ratio: request.aspect_ratio,
-        references: request.references,
+        input: request.input,
     };
     // The token lets an adapter abort uploads and polling; the select guarantees
     // the Run stops waiting even for an adapter that cannot interrupt a request.
@@ -58,45 +58,22 @@ pub async fn generate(
 
 /// The request must be one the configured model can answer: words need a frame,
 /// pixels need a model that reads them, and the budget is the model's own.
-fn validate(
-    request: &ImageGenerationRequest,
-    support: Option<ImageReferenceSupport>,
-) -> AppResult<()> {
+fn validate(request: &ImageGenerationRequest, spec: &ImageModelSpec) -> AppResult<()> {
     if request.prompt.trim().is_empty() {
         return Err(AppError::new("invalid_request", "Image prompt is required"));
     }
-    let model = request.target.model();
-    if request.references.is_empty() {
-        return match &request.aspect_ratio {
-            Some(ratio) if !ratio.trim().is_empty() => Ok(()),
-            _ => Err(AppError::new(
-                "invalid_request",
-                "A text-to-image request needs an aspect ratio",
-            )),
-        };
+    spec.validate_input(&request.input, request.aspect_ratio.as_deref())
+        .map_err(AppError::invalid)?;
+
+    for reference in request.input.references() {
+        if reference.png.len() > spec.max_bytes_per_image {
+            return Err(AppError::invalid(format!(
+                "A {} byte reference image exceeds the {} byte limit of {}",
+                reference.png.len(),
+                spec.max_bytes_per_image,
+                request.target.model(),
+            )));
+        }
     }
-    let support = support.ok_or_else(|| {
-        AppError::capability_not_supported(
-            request.target.provider(),
-            "image generation from a reference image",
-        )
-    })?;
-    if request.references.len() > usize::from(support.max_images) {
-        return Err(AppError::invalid(format!(
-            "{model} accepts at most {} reference images",
-            support.max_images
-        )));
-    }
-    match request
-        .references
-        .iter()
-        .find(|reference| reference.png.len() > support.max_bytes_per_image)
-    {
-        Some(oversized) => Err(AppError::invalid(format!(
-            "A {} byte reference image exceeds the {} byte limit of {model}",
-            oversized.png.len(),
-            support.max_bytes_per_image,
-        ))),
-        None => Ok(()),
-    }
+    Ok(())
 }
