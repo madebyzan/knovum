@@ -143,14 +143,18 @@ impl ImageGenerationCapability for HunyuanImageAdapter {
     }
 }
 
-/// The API takes a pixel size instead of a ratio; sides stay within
-/// [512, 2048] and the area within 1024x1024 as the API requires.
+/// Hy-Image-3.5 accepts arbitrary dimensions within its documented pixel budget.
+/// Choose exact or near-exact dimensions for the aspect ratios exposed by Knovum.
 fn size_for_ratio(ratio: &str) -> &'static str {
     match ratio {
-        "16:9" => "1280x720",
-        "9:16" => "720x1280",
-        "4:3" => "1024x768",
-        "3:4" => "768x1024",
+        "3:2" => "1536x1024",
+        "2:3" => "1024x1536",
+        "16:9" => "1792x1008",
+        "9:16" => "1008x1792",
+        "4:3" => "1360x1020",
+        "3:4" => "1020x1360",
+        "21:9" => "1792x768",
+        "5:2" => "2048x819",
         _ => "1024x1024",
     }
 }
