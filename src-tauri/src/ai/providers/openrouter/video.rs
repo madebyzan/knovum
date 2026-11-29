@@ -8,9 +8,11 @@ use tokio_util::sync::CancellationToken;
 use super::endpoint;
 use crate::ai::{
     contracts::{
-        GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
+        GeneratedVideo, ProviderKind, VideoGenerationCapability, VideoGenerationInput,
         VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
+        VideoModelSpec, VideoTaskInput,
     },
+    providers::video_model_catalog,
     transport::{http_client, response, validate_endpoint, SecurityContext},
 };
 use crate::foundation::app_error::{AppError, AppResult};
@@ -35,6 +37,14 @@ struct JobStatusResponse {
 }
 
 impl VideoGenerationCapability for OpenRouterVideoAdapter {
+    fn model_spec(&self, model: &str) -> Option<VideoModelSpec> {
+        video_model_catalog::video(ProviderKind::OpenRouter, model)
+    }
+
+    fn accepts_reference_urls(&self) -> bool {
+        true
+    }
+
     fn submit<'a>(
         &'a self,
         ctx: &'a SecurityContext,
@@ -49,16 +59,26 @@ impl VideoGenerationCapability for OpenRouterVideoAdapter {
                 "duration": req.duration_seconds,
                 "aspect_ratio": req.ratio,
             });
-            if let Some(reference) = req.reference_images.first() {
-                // A pinned first frame takes precedence over loose references.
-                body["frame_images"] = json!([{
-                    "type": "image_url",
-                    "image_url": { "url": reference },
-                    "frame_type": "first_frame",
-                }]);
+            match &req.input {
+                VideoTaskInput::TextToVideo => {}
+                VideoTaskInput::ImageToVideo { image } => {
+                    body["frame_images"] = json!([frame_image(image, "first_frame")]);
+                }
+                VideoTaskInput::FirstLastFrame { first_frame, last_frame } => {
+                    body["frame_images"] = json!([
+                        frame_image(first_frame, "first_frame"),
+                        frame_image(last_frame, "last_frame"),
+                    ]);
+                }
+                VideoTaskInput::ReferenceImages { .. } => {
+                    return Err(AppError::capability_not_supported(
+                        ctx.provider(),
+                        "reference-images video generation",
+                    ));
+                }
             }
 
-            let submission = openrouter_request(Method::POST, url, secret)
+            let response = openrouter_request(Method::POST, url, secret)
                 .json(&body)
                 .send()
                 .await
@@ -66,8 +86,7 @@ impl VideoGenerationCapability for OpenRouterVideoAdapter {
                 .error_for_status()
                 .map_err(response::provider_error)?;
             let submission: SubmissionResponse =
-                response::read_json(submission, response::MAX_CONTROL_JSON_BYTES).await?;
-
+                response::read_json(response, response::MAX_CONTROL_JSON_BYTES).await?;
             Ok(VideoGenerationSubmission {
                 operation_id: submission.id,
                 provider: ctx.provider.clone(),
@@ -84,15 +103,13 @@ impl VideoGenerationCapability for OpenRouterVideoAdapter {
         Box::pin(async move {
             let secret = ctx.require_api_key()?;
             let url = format!("{}/videos/{operation_id}", endpoint(&ctx.endpoint));
-            let query = openrouter_request(Method::GET, url, secret)
+            let response = openrouter_request(Method::GET, url, secret)
                 .send()
                 .await
                 .map_err(response::provider_error)?
                 .error_for_status()
                 .map_err(response::provider_error)?;
-            let job: JobStatusResponse =
-                response::read_json(query, response::MAX_CONTROL_JSON_BYTES).await?;
-            parse_status(job)
+            parse_status(response::read_json(response, response::MAX_CONTROL_JSON_BYTES).await?)
         })
     }
 
@@ -114,18 +131,23 @@ impl VideoGenerationCapability for OpenRouterVideoAdapter {
         url: &reqwest::Url,
     ) -> AppResult<HeaderMap> {
         let mut headers = HeaderMap::new();
-        // Completed jobs may only expose unsigned OpenRouter content URLs,
-        // which are fetched with the same key used for polling.
         if same_origin(url, &validate_endpoint(&ctx.endpoint)?) {
             headers.insert(
                 AUTHORIZATION,
-                HeaderValue::from_str(&format!("Bearer {}", ctx.require_api_key()?)).map_err(
-                    |_| AppError::invalid("OpenRouter API key is not a valid request header"),
-                )?,
+                HeaderValue::from_str(&format!("Bearer {}", ctx.require_api_key()?))
+                    .map_err(|_| AppError::invalid("OpenRouter API key is not a valid request header"))?,
             );
         }
         Ok(headers)
     }
+}
+
+fn frame_image(url: &str, frame_type: &str) -> Value {
+    json!({
+        "type": "image_url",
+        "image_url": { "url": url },
+        "frame_type": frame_type,
+    })
 }
 
 fn parse_status(job: JobStatusResponse) -> AppResult<VideoGenerationStatus> {
@@ -133,30 +155,15 @@ fn parse_status(job: JobStatusResponse) -> AppResult<VideoGenerationStatus> {
         "pending" => Ok(VideoGenerationStatus::Pending { progress_pct: None }),
         "in_progress" => Ok(VideoGenerationStatus::Processing { progress_pct: None }),
         "completed" => {
-            let video_url = job
-                .unsigned_urls
-                .into_iter()
-                .chain(job.urls)
-                .next()
-                .ok_or_else(|| {
-                    AppError::new(
-                        "invalid_response",
-                        "OpenRouter video job completed without an output URL",
-                    )
-                })?;
+            let video_url = job.unsigned_urls.into_iter().chain(job.urls).next().ok_or_else(|| {
+                AppError::new("invalid_response", "OpenRouter completed without an output URL")
+            })?;
             Ok(VideoGenerationStatus::Succeeded { video_url })
         }
         "failed" => {
-            let error_message = job
-                .error
-                .as_ref()
-                .and_then(|error| {
-                    error
-                        .as_str()
-                        .or_else(|| error.get("message").and_then(Value::as_str))
-                })
-                .unwrap_or("OpenRouter video generation failed")
-                .to_string();
+            let error_message = job.error.as_ref().and_then(|error| {
+                error.as_str().or_else(|| error.get("message").and_then(Value::as_str))
+            }).unwrap_or("OpenRouter video generation failed").to_owned();
             Ok(VideoGenerationStatus::Failed { error_message })
         }
         other => Err(AppError::new(
