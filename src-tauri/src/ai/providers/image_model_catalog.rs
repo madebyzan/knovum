@@ -2,8 +2,8 @@ use crate::ai::contracts::{ImageInputMode, ImageModelSpec};
 
 const INLINE_REFERENCE_BYTES: usize = 8 * 1024 * 1024;
 const GEMINI_REFERENCE_BYTES: usize = 7 * 1024 * 1024;
-const DASHSCOPE_REFERENCE_BYTES: usize = 10 * 1024 * 1024;
-const GROK_REFERENCE_BYTES: usize = 10 * 1024 * 1024;
+const DASHSCOPE_REFERENCE_BYTES: usize = INLINE_REFERENCE_BYTES;
+const GROK_REFERENCE_BYTES: usize = INLINE_REFERENCE_BYTES;
 const OPENAI_RATIOS: &[&str] = &["1:1", "3:2", "2:3"];
 const OPENAI_COMPATIBLE_RATIOS: &[&str] = &["1:1", "3:2", "2:3", "16:9", "9:16"];
 
@@ -92,7 +92,10 @@ fn doubao(model: &str) -> Option<ImageModelSpec> {
         "doubao-seedream-4-0-20260415",
     ];
     if MODELS.contains(&model) {
-        Some(text_and_single_edit(INLINE_REFERENCE_BYTES).with_aspect_ratios(ratios(OPENAI_COMPATIBLE_RATIOS)))
+        Some(
+            text_and_single_edit(INLINE_REFERENCE_BYTES)
+                .with_aspect_ratios(ratios(OPENAI_COMPATIBLE_RATIOS)),
+        )
     } else if model == "doubao-seedream-3-0-t2i-250415" {
         Some(text_only())
     } else {
@@ -163,7 +166,10 @@ fn dashscope(model: &str) -> Option<ImageModelSpec> {
     const EDIT_ONLY: &[&str] = &["wan2.5-i2i-preview", "wanx2.1-imageedit"];
 
     if TEXT_AND_EDIT.contains(&model) {
-        Some(text_and_single_edit(DASHSCOPE_REFERENCE_BYTES).with_aspect_ratios(ratios(OPENAI_COMPATIBLE_RATIOS)))
+        Some(
+            text_and_single_edit(DASHSCOPE_REFERENCE_BYTES)
+                .with_aspect_ratios(ratios(OPENAI_COMPATIBLE_RATIOS)),
+        )
     } else if TEXT_ONLY.contains(&model) {
         Some(text_only())
     } else if EDIT_ONLY.contains(&model) {
