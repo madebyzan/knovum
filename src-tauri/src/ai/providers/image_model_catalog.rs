@@ -1,0 +1,156 @@
+use crate::ai::contracts::{ImageInputMode, ImageModelSpec};
+
+const INLINE_REFERENCE_BYTES: usize = 8 * 1024 * 1024;
+const GEMINI_REFERENCE_BYTES: usize = 7 * 1024 * 1024;
+const DASHSCOPE_REFERENCE_BYTES: usize = 10 * 1024 * 1024;
+const GROK_REFERENCE_BYTES: usize = 10 * 1024 * 1024;
+
+fn spec(
+    input_modes: &[ImageInputMode],
+    max_reference_images: u8,
+    max_bytes_per_image: usize,
+) -> ImageModelSpec {
+    ImageModelSpec::new(input_modes.to_vec(), max_reference_images, max_bytes_per_image)
+}
+
+fn text_only() -> ImageModelSpec {
+    spec(&[ImageInputMode::TextToImage], 0, 0)
+}
+
+fn text_and_single_edit(max_bytes: usize) -> ImageModelSpec {
+    spec(
+        &[ImageInputMode::TextToImage, ImageInputMode::ImageToImage],
+        1,
+        max_bytes,
+    )
+}
+
+/// Image capabilities are registered against exact model IDs and the operations
+/// implemented by this repository's adapter. An upstream model supporting more
+/// inputs does not imply that this adapter implements those inputs.
+pub fn image(provider: &str, model: &str) -> Option<ImageModelSpec> {
+    match provider {
+        "openai" | "openai-compatible" => openai(model),
+        "grok" => grok(model),
+        "doubao" => doubao(model),
+        "openrouter" => openrouter(model),
+        "dashscope" => dashscope(model),
+        "gemini" => gemini(model),
+        "kling" => kling(model),
+        // These adapters have no verified exact-model image catalog yet.
+        _ => None,
+    }
+}
+
+fn openai(model: &str) -> Option<ImageModelSpec> {
+    matches!(model, "gpt-image-1.5" | "gpt-image-1" | "gpt-image-1-mini")
+        .then(text_only)
+}
+
+fn grok(model: &str) -> Option<ImageModelSpec> {
+    (model == "grok-imagine-image-2.0").then(|| {
+        text_and_single_edit(GROK_REFERENCE_BYTES)
+    })
+}
+
+fn doubao(model: &str) -> Option<ImageModelSpec> {
+    const MODELS: &[&str] = &[
+        "doubao-seedream-5-5-261028",
+        "doubao-seedream-5-0-pro-260628",
+        "doubao-seedream-5-0-flash-260915",
+        "doubao-seedream-4-5-251128",
+        "doubao-seedream-4-0-260415",
+        "doubao-seedream-4-0-20260415",
+    ];
+    if MODELS.contains(&model) {
+        Some(text_and_single_edit(INLINE_REFERENCE_BYTES))
+    } else if model == "doubao-seedream-3-0-t2i-250415" {
+        Some(text_only())
+    } else {
+        None
+    }
+}
+
+fn openrouter(model: &str) -> Option<ImageModelSpec> {
+    const MODELS: &[&str] = &[
+        "openai/gpt-image-1.5",
+        "openai/gpt-image-1",
+        "google/gemini-3.1-flash-image-preview",
+        "google/gemini-3-pro-image-preview",
+        "bytedance-seed/seedream-5-5-261028",
+        "bytedance-seed/seedream-5-0-pro-260628",
+        "black-forest-labs/flux.2-pro",
+        "black-forest-labs/flux.2-max",
+        "black-forest-labs/flux.2-flex",
+        "black-forest-labs/flux.2-klein-4b",
+    ];
+    MODELS
+        .contains(&model)
+        .then(|| text_and_single_edit(INLINE_REFERENCE_BYTES))
+}
+
+fn dashscope(model: &str) -> Option<ImageModelSpec> {
+    const TEXT_AND_EDIT: &[&str] = &[
+        "qwen-image-3.0-pro",
+        "qwen-image-3.0",
+        "qwen-image-2.0-pro",
+        "qwen-image-2.0-pro-2026-06-22",
+        "qwen-image-2.0-pro-2026-04-22",
+        "qwen-image-2.0-pro-2026-03-03",
+        "qwen-image-2.0",
+        "qwen-image-2.0-2026-03-03",
+        "wan2.7-image-pro",
+        "wan2.7-image",
+        "wan2.6-t2i",
+        "wan2.6-image",
+    ];
+    const TEXT_ONLY: &[&str] = &[
+        "wan2.5-t2i-preview",
+        "wan2.2-t2i-plus",
+        "wan2.2-t2i-flash",
+        "wan2.1-t2i-plus",
+        "wan2.1-t2i-turbo",
+        "z-image-turbo",
+    ];
+    const EDIT_ONLY: &[&str] = &["wan2.5-i2i-preview", "wanx2.1-imageedit"];
+
+    if TEXT_AND_EDIT.contains(&model) {
+        Some(text_and_single_edit(DASHSCOPE_REFERENCE_BYTES))
+    } else if TEXT_ONLY.contains(&model) {
+        Some(text_only())
+    } else if EDIT_ONLY.contains(&model) {
+        Some(spec(
+            &[ImageInputMode::ImageToImage],
+            1,
+            DASHSCOPE_REFERENCE_BYTES,
+        ))
+    } else {
+        None
+    }
+}
+
+fn gemini(model: &str) -> Option<ImageModelSpec> {
+    const MULTIMODAL_IMAGE_MODELS: &[&str] = &[
+        "gemini-3.1-flash-image-preview",
+        "gemini-3.1-flash-image",
+        "gemini-3.1-flash-lite-image",
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview",
+    ];
+    MULTIMODAL_IMAGE_MODELS.contains(&model).then(|| {
+        ImageModelSpec::new(
+            vec![
+                ImageInputMode::TextToImage,
+                ImageInputMode::ImageToImage,
+                ImageInputMode::MultiReference,
+            ],
+            14,
+            GEMINI_REFERENCE_BYTES,
+        )
+    })
+}
+
+fn kling(model: &str) -> Option<ImageModelSpec> {
+    matches!(model, "kling-image-o1" | "kling-v3-omni")
+        .then(|| text_and_single_edit(INLINE_REFERENCE_BYTES))
+}
