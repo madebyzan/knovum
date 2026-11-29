@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { clamp } from "es-toolkit";
 import { computed } from "vue";
 
 export type TaskIndicatorVariant = "waveform" | "orbit" | "pulse" | "ring";
@@ -17,7 +18,7 @@ const props = withDefaults(
 const PROGRESS_RING_CIRCUMFERENCE = 37.7;
 const strokeDashoffset = computed(() => {
   if (props.progress === undefined) return undefined;
-  const clamped = Math.max(0, Math.min(100, props.progress));
+  const clamped = clamp(props.progress, 0, 100);
   return PROGRESS_RING_CIRCUMFERENCE * (1 - clamped / 100);
 });
 </script>

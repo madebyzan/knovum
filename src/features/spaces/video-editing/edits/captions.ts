@@ -1,4 +1,4 @@
-import { clamp, sortBy } from "es-toolkit";
+import { clamp, sortBy, sumBy } from "es-toolkit";
 
 import type { SubtitleCue } from "../../media/subtitle-codec";
 import type { VideoMaterialNode } from "../material";
@@ -78,7 +78,7 @@ function projectClipCaptions(
     const srcEnd = Math.min(segment.endMs, clipOutMs);
     if (srcEnd - srcStart < MIN_CLIP_MS) continue;
     const pieces = splitCaptionText(segment.text);
-    const totalChars = pieces.reduce((sum, piece) => sum + [...piece].length, 0) || 1;
+    const totalChars = sumBy(pieces, (piece) => [...piece].length) || 1;
     let pieceStart = srcStart;
     for (let i = 0; i < pieces.length; i++) {
       const piece = pieces[i]!;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ChevronDown } from "@lucide/vue";
+import { sumBy } from "es-toolkit";
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "reka-ui";
 import { computed, reactive, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
@@ -20,7 +21,7 @@ const { t } = useI18n();
 const expanded = shallowRef(false);
 const preparingModels = reactive(new Set<string>());
 const currentModel = computed(() => props.models.find((model) => model.selected || model.fixed));
-const installedBytes = computed(() => props.models.reduce((bytes, model) => bytes + model.installedBytes, 0));
+const installedBytes = computed(() => sumBy(props.models, (model) => model.installedBytes));
 const visibleModels = computed(() => props.models.filter((model) => props.visibleIds.has(model.id)));
 const open = computed(() => props.filtering || expanded.value);
 const currentStatus = computed(() =>

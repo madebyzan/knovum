@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 export interface PdfNormalizedRect {
   x: number;
   y: number;
@@ -18,7 +20,7 @@ const MIN_SPAN = 0.002;
 const LINE_MERGE_TOLERANCE = 0.008;
 
 function clampUnit(value: number): number {
-  return Math.min(1, Math.max(0, Number(value.toFixed(5))));
+  return clamp(Number(value.toFixed(5)), 0, 1);
 }
 
 /** Converts a client-space box into normalized [0..1] coordinates relative to a PDF page box. */

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isEqual } from "es-toolkit";
 import { computed } from "vue";
 
 import type { PluginInspection } from "../../../../shared/contracts/generated/PluginInspection";
@@ -13,7 +14,7 @@ const changes = computed(() => {
   return {
     added: [...afterByKey.keys()].filter((key) => !beforeByKey.has(key)),
     removed: [...beforeByKey.keys()].filter((key) => !afterByKey.has(key)),
-    connectorsChanged: JSON.stringify(props.before.connectors) !== JSON.stringify(props.after.connectors),
+    connectorsChanged: !isEqual(props.before.connectors, props.after.connectors),
   };
 });
 </script>

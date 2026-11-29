@@ -1,3 +1,4 @@
+import { clamp } from "es-toolkit";
 import { shallowRef } from "vue";
 
 interface ClockOptions {
@@ -42,7 +43,7 @@ export function createPlaybackClock(options: ClockOptions) {
     },
     seek(timelineMs: number) {
       const maxMs = Math.max(0, options.durationMs());
-      anchorMs.value = Math.max(0, Math.min(timelineMs, maxMs));
+      anchorMs.value = clamp(timelineMs, 0, maxMs);
       if (playing.value) anchorContextS = options.context().currentTime;
     },
     endReached() {

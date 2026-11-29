@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { cloneDeep } from "es-toolkit";
+import { cloneDeep, isEqual } from "es-toolkit";
 import { useId } from "reka-ui";
 import { computed, reactive, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -33,8 +33,8 @@ const draft = reactive<AiModelDefinition>(
     ? cloneDeep(props.model)
     : { id: crypto.randomUUID(), name: "", model: "", capabilities: [], builtinAgent: false },
 );
-const initial = JSON.stringify(draft);
-const changed = computed(() => JSON.stringify(draft) !== initial);
+const initial = cloneDeep(draft);
+const changed = computed(() => !isEqual(draft, initial));
 const attempted = shallowRef(false);
 const valid = computed(
   () =>
