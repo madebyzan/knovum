@@ -112,13 +112,19 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
 
             let endpoint = image_endpoint(&ctx.provider, &ctx.endpoint);
             let url = format!("{endpoint}/images/generations");
-            let response = http_client()
+            let send = http_client()
                 .post(url)
                 .bearer_auth(api_key)
                 .json(&payload)
-                .send()
-                .await
-                .map_err(|e| AppError::new("provider_request_failed", e.to_string()))?;
+                .send();
+            let response = tokio::select! {
+                biased;
+                _ = cancellation.cancelled() => {
+                    return Err(AppError::cancelled("Image generation was cancelled"));
+                }
+                response = send => response
+                    .map_err(|error| AppError::new("provider_request_failed", error.to_string()))?,
+            };
 
             let status = response.status();
             if !status.is_success() {
@@ -141,7 +147,13 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
             let bytes = if let Some(b64) = item.b64_json {
                 response::decode_image(&b64)?
             } else if let Some(image_url) = item.url {
-                response::download_image(&image_url).await?
+                tokio::select! {
+                    biased;
+                    _ = cancellation.cancelled() => {
+                        return Err(AppError::cancelled("Image generation was cancelled"));
+                    }
+                    downloaded = response::download_image(&image_url) => downloaded?,
+                }
             } else {
                 return Err(AppError::new(
                     "invalid_response",
