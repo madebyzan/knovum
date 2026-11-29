@@ -6,7 +6,7 @@ use super::endpoint;
 use crate::ai::providers::image_references::{self, ReferenceApi, MAX_INLINE_REFERENCE_BYTES};
 use crate::ai::{
     contracts::{
-        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageReferenceSupport,
+        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageModelSpec, ImageReferenceSupport,
     },
     transport::{http_client, response, SecurityContext},
 };
@@ -31,11 +31,19 @@ struct GeneratedImageSource {
 }
 
 impl ImageGenerationCapability for OpenRouterImageAdapter {
+    fn model_spec(&self, _provider: &str, model: &str) -> Option<ImageModelSpec> {
+        crate::ai::providers::image_model_catalog::image("openrouter", model)
+    }
+
     fn reference_support(&self, provider: &str, model: &str) -> Option<ImageReferenceSupport> {
-        ReferenceApi::for_model(provider, model).map(|_| ImageReferenceSupport {
-            max_images: 1,
-            max_bytes_per_image: MAX_INLINE_REFERENCE_BYTES,
-        })
+        let spec = self.model_spec(provider, model)?;
+        spec.input_modes
+            .iter()
+            .any(|mode| matches!(mode, crate::ai::contracts::ImageInputMode::ImageToImage))
+            .then_some(ImageReferenceSupport {
+                max_images: spec.max_reference_images,
+                max_bytes_per_image: spec.max_bytes_per_image,
+            })
     }
 
     fn generate<'a>(
