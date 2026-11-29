@@ -6,7 +6,7 @@ import { toast } from "vue-sonner";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { getProductShortcuts } from "../../../foundation/shortcuts/shortcut-catalog";
 import { useShortcutsStore } from "../../../foundation/shortcuts/shortcut-store";
-import type { AppCommand, CommandCategory } from "../../../shared/contracts/app-command";
+import type { CommandCategory } from "../../../shared/contracts/app-command";
 import { fuzzySearchThreshold } from "../../../shared/contracts/fuzzy-search-threshold";
 
 const CATEGORIES: readonly CommandCategory[] = ["general", "navigation", "canvas", "editing"];
@@ -39,13 +39,12 @@ export function useShortcutsEditor() {
     isGlobal?: boolean | undefined;
   } | null>(null);
 
-  const allCatalogCommands = computed<AppCommand[]>(() => {
+  const allCatalogCommands = computed<EditorShortcutItem[]>(() => {
     return getProductShortcuts().map((item) => ({
       id: item.id,
       title: t(item.titleKey),
       shortcut: item.defaultShortcut,
       category: item.category,
-      run: () => {},
     }));
   });
 

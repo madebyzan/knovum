@@ -1,12 +1,18 @@
-import type { AppCommand } from "../../shared/contracts/app-command";
 import { normalizeChord } from "./shortcut-chord";
+
+/** The command facts a conflict check reads: identity, display title and default chord. */
+export interface ShortcutConflictCommand {
+  id: string;
+  title: string;
+  shortcut?: string | undefined;
+}
 
 export function findShortcutConflict(
   targetCommandId: string,
   chord: string,
-  commands: readonly AppCommand[],
+  commands: readonly ShortcutConflictCommand[],
   customShortcuts: Readonly<Record<string, string>>,
-): AppCommand | undefined {
+): ShortcutConflictCommand | undefined {
   const normalizedTarget = normalizeChord(chord);
   if (!normalizedTarget) return undefined;
 

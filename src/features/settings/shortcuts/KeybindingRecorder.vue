@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { AlertTriangle, X } from "@lucide/vue";
+import { useEventListener } from "@vueuse/core";
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from "reka-ui";
-import { computed, onMounted, onUnmounted, shallowRef, watch } from "vue";
+import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { parseKeyboardEventToChord } from "../../../foundation/shortcuts/shortcut-chord";
-import { findShortcutConflict } from "../../../foundation/shortcuts/shortcut-conflicts";
+import {
+  findShortcutConflict,
+  type ShortcutConflictCommand,
+} from "../../../foundation/shortcuts/shortcut-conflicts";
 import { useShortcutsStore } from "../../../foundation/shortcuts/shortcut-store";
-import type { AppCommand } from "../../../shared/contracts/app-command";
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../shared/ui/UiIconButton.vue";
 import UiKbd from "../../../shared/ui/UiKbd.vue";
@@ -16,7 +19,7 @@ const props = defineProps<{
   title: string;
   targetCommandId: string;
   currentChord?: string | undefined;
-  commands: readonly AppCommand[];
+  commands: readonly ShortcutConflictCommand[];
 }>();
 
 const emit = defineEmits<{
@@ -61,13 +64,7 @@ function handleKeyDown(event: KeyboardEvent) {
   }
 }
 
-onMounted(() => {
-  globalThis.addEventListener("keydown", handleKeyDown, { capture: true });
-});
-
-onUnmounted(() => {
-  globalThis.removeEventListener("keydown", handleKeyDown, { capture: true });
-});
+useEventListener(globalThis, "keydown", handleKeyDown, { capture: true });
 
 function save() {
   if (recordedChord.value) {
