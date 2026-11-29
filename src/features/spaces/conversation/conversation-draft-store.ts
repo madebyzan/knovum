@@ -1,4 +1,5 @@
 import { cloneDeep } from "es-toolkit";
+import pLimit from "p-limit";
 import { defineStore } from "pinia";
 import { shallowRef } from "vue";
 
@@ -18,18 +19,13 @@ export const useConversationDraftStore = defineStore("spaces-conversation-drafts
   const spaces = useSpaceStore();
   const draftByConversationKey = shallowRef<Record<string, ConversationComposerDraft>>({});
   const saveGenerationByConversationKey = new Map<string, number>();
-  let persistenceTail = Promise.resolve<unknown>(undefined);
+  // One in-flight write at a time; a rejection still settles its own caller and does not stall the queue.
+  const serialize = pLimit(1);
 
   function advanceSaveGeneration(key: string) {
     const generation = (saveGenerationByConversationKey.get(key) ?? 0) + 1;
     saveGenerationByConversationKey.set(key, generation);
     return generation;
-  }
-
-  function persist<T>(operation: () => Promise<T>) {
-    const draftOperation = persistenceTail.then(operation, operation);
-    persistenceTail = draftOperation.catch(() => undefined);
-    return draftOperation;
   }
 
   function read(spaceId: string, conversationId: string): ConversationComposerDraft | undefined {
@@ -50,7 +46,7 @@ export const useConversationDraftStore = defineStore("spaces-conversation-drafts
 
   async function load(spaceId: string, conversationId: string) {
     if (!isStored(spaceId)) return read(spaceId, conversationId);
-    const persisted = await persist(() => loadConversationDraft(spaceId, conversationId));
+    const persisted = await serialize(() => loadConversationDraft(spaceId, conversationId));
     if (!persisted) return undefined;
     const draft: ConversationComposerDraft = {
       prompt: persisted.prompt,
@@ -80,7 +76,7 @@ export const useConversationDraftStore = defineStore("spaces-conversation-drafts
     saveCached(spaceId, conversationId, draft);
     const snapshot = read(spaceId, conversationId);
     if (!snapshot || !isStored(spaceId)) return;
-    const persisted = await persist(() =>
+    const persisted = await serialize(() =>
       saveConversationDraft({
         spaceId,
         conversationId,
@@ -101,7 +97,7 @@ export const useConversationDraftStore = defineStore("spaces-conversation-drafts
     if (!draftByConversationKey.value[`${spaceId}:${fromConversationId}`]) return;
     advanceSaveGeneration(`${spaceId}:${fromConversationId}`);
     advanceSaveGeneration(`${spaceId}:${toConversationId}`);
-    await persist(() => moveConversationDraft(spaceId, fromConversationId, toConversationId));
+    await serialize(() => moveConversationDraft(spaceId, fromConversationId, toConversationId));
     const next = { ...draftByConversationKey.value };
     const draft = next[`${spaceId}:${fromConversationId}`];
     if (!draft) return;
@@ -112,7 +108,7 @@ export const useConversationDraftStore = defineStore("spaces-conversation-drafts
 
   async function remove(spaceId: string, conversationId: string) {
     advanceSaveGeneration(`${spaceId}:${conversationId}`);
-    await persist(() => removeConversationDraft(spaceId, conversationId));
+    await serialize(() => removeConversationDraft(spaceId, conversationId));
     const next = { ...draftByConversationKey.value };
     delete next[`${spaceId}:${conversationId}`];
     draftByConversationKey.value = next;

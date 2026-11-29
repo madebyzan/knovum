@@ -16,19 +16,18 @@ const successfulStates = new Set(["succeeded", "paused", "waiting", "cancelled"]
 
 export async function settleConversationTask(input: ConversationTaskSettlementInput) {
   let projectionError: Error | undefined;
+
+  function fail(primary: Error): never {
+    if (!projectionError) throw primary;
+    throw new AggregateError([primary, projectionError], primary.message, { cause: primary });
+  }
+
   try {
     await input.project(input.accepted, input.spaceId);
   } catch (reason) {
     projectionError = normalizeError(reason);
   }
-  if (input.outcome.error) {
-    const terminalError = normalizeError(input.outcome.error);
-    if (projectionError)
-      throw new AggregateError([terminalError, projectionError], terminalError.message, {
-        cause: terminalError,
-      });
-    throw terminalError;
-  }
+  if (input.outcome.error) fail(normalizeError(input.outcome.error));
   if (successfulStates.has(input.outcome.state)) {
     if (projectionError) throw projectionError;
     return;
@@ -37,17 +36,7 @@ export async function settleConversationTask(input: ConversationTaskSettlementIn
   try {
     reason = await getConversationTaskError(input.accepted.runId);
   } catch (error) {
-    const diagnosticError = normalizeError(error);
-    if (projectionError)
-      throw new AggregateError([diagnosticError, projectionError], diagnosticError.message, {
-        cause: diagnosticError,
-      });
-    throw diagnosticError;
+    fail(normalizeError(error));
   }
-  const terminalError = new Error(reason ?? `Conversation task ended as ${input.outcome.state}`);
-  if (projectionError)
-    throw new AggregateError([terminalError, projectionError], terminalError.message, {
-      cause: terminalError,
-    });
-  throw terminalError;
+  fail(new Error(reason ?? `Conversation task ended as ${input.outcome.state}`));
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Check, History } from "@lucide/vue";
 import { useDebounceFn } from "@vueuse/core";
+import { groupBy } from "es-toolkit";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -23,26 +24,24 @@ const timeFormatter = computed(
 const dateFormatter = computed(
   () => new Intl.DateTimeFormat(locale.value, { year: "numeric", month: "long", day: "numeric" }),
 );
+/** Day sections in first-seen order; a `toDateString()` key is never array-index-like, so `groupBy` keeps it. */
 const groups = computed(() => {
   const today = new Date();
   const yesterday = new Date(today);
   yesterday.setDate(today.getDate() - 1);
-  const todayKey = today.toDateString();
-  const yesterdayKey = yesterday.toDateString();
-  const groupsByDate = new Map<string, { key: string; label: string; items: Conversation[] }>();
-  for (const conversation of props.conversations) {
-    const date = new Date(conversation.updatedAt);
-    const key = date.toDateString();
-    const label =
-      key === todayKey
+  const byDay = groupBy(props.conversations, (conversation) =>
+    new Date(conversation.updatedAt).toDateString(),
+  );
+  return Object.entries(byDay).map(([key, items]) => ({
+    key,
+    label:
+      key === today.toDateString()
         ? t("spaces.conversation.conversations.today")
-        : key === yesterdayKey
+        : key === yesterday.toDateString()
           ? t("spaces.conversation.conversations.yesterday")
-          : dateFormatter.value.format(date);
-    if (!groupsByDate.has(key)) groupsByDate.set(key, { key, label, items: [] });
-    groupsByDate.get(key)?.items.push(conversation);
-  }
-  return [...groupsByDate.values()];
+          : dateFormatter.value.format(new Date(items[0]!.updatedAt)),
+    items,
+  }));
 });
 const emit = defineEmits<{
   select: [conversationId: string];
