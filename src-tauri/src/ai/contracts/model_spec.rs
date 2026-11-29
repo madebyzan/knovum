@@ -44,6 +44,37 @@ impl ImageModelSpec {
             },
         }
     }
+
+    pub fn validate_input(
+        &self,
+        input: &super::media::ImageTaskInput,
+        aspect_ratio: Option<&str>,
+    ) -> Result<(), String> {
+        let mode = input.mode();
+        let count = input.reference_count();
+        if !self.input_modes.contains(&mode) {
+            return Err(format!("The selected image model does not support {mode:?}"));
+        }
+        let valid_count = match mode {
+            ImageInputMode::TextToImage => count == 0,
+            ImageInputMode::ImageToImage => count == 1,
+            ImageInputMode::MultiReference => count > 1,
+        };
+        if !valid_count || count > usize::from(self.max_reference_images) {
+            return Err("The selected image operation exceeds this model's reference-image limit".into());
+        }
+        if mode == ImageInputMode::TextToImage
+            && aspect_ratio.is_none_or(|value| value.trim().is_empty())
+        {
+            return Err("A text-to-image request needs an aspect ratio".into());
+        }
+        if input.references().iter().any(|reference| {
+            reference.png.is_empty() || reference.width == 0 || reference.height == 0
+        }) {
+            return Err("Reference images must contain pixels and valid dimensions".into());
+        }
+        Ok(())
+    }
 }
 
 #[derive(
