@@ -31,7 +31,9 @@ export function useGeneratorModelSpec(
   const selection = computed(() => ({ kind: kind(), identity: identity.value }));
   const videoInputModes = computed<readonly VideoInputMode[]>(() => {
     if (kind() !== "video") return [];
-    if (target()?.type === "agent") return ["text-to-video"];
+    if (target()?.type === "agent") {
+      return ["text-to-video", "image-to-video", "first-last-frame", "reference-images"];
+    }
     return videoSpec.value?.inputModes ?? [];
   });
   const imageInputModes = computed<readonly ImageInputMode[]>(() => {
