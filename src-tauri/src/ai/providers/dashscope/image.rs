@@ -5,7 +5,7 @@ use tokio_util::sync::CancellationToken;
 use super::{endpoint, image_operation::generate_from_reference};
 use crate::ai::{
     contracts::{
-        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageReferenceSupport,
+        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageModelSpec, ImageReferenceSupport,
     },
     transport::{http_client, response, SecurityContext},
 };
@@ -52,11 +52,19 @@ struct ImageArtifact {
 }
 
 impl ImageGenerationCapability for DashScopeImageAdapter {
-    fn reference_support(&self, _provider: &str, _model: &str) -> Option<ImageReferenceSupport> {
-        Some(ImageReferenceSupport {
-            max_images: 1,
-            max_bytes_per_image: MAX_REFERENCE_BYTES,
-        })
+    fn model_spec(&self, _provider: &str, model: &str) -> Option<ImageModelSpec> {
+        crate::ai::providers::image_model_catalog::image("dashscope", model)
+    }
+
+    fn reference_support(&self, _provider: &str, model: &str) -> Option<ImageReferenceSupport> {
+        let spec = crate::ai::providers::image_model_catalog::image("dashscope", model)?;
+        spec.input_modes
+            .iter()
+            .any(|mode| matches!(mode, crate::ai::contracts::ImageInputMode::ImageToImage | crate::ai::contracts::ImageInputMode::MultiReference))
+            .then_some(ImageReferenceSupport {
+                max_images: spec.max_reference_images,
+                max_bytes_per_image: spec.max_bytes_per_image,
+            })
     }
 
     fn generate<'a>(
