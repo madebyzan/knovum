@@ -71,14 +71,18 @@ async fn poll(
             _ = cancellation.cancelled() => return Err("Image generation was cancelled".into()),
             _ = tokio::time::sleep(Duration::from_secs(2)) => {}
         }
-        let response = http_client()
+        let request = http_client()
             .get(format!("{endpoint}/tasks/{task_id}"))
             .bearer_auth(ctx.require_api_key().map_err(|error| error.to_string())?)
-            .send()
-            .await
-            .map_err(provider_error)?
-            .error_for_status()
-            .map_err(provider_error)?;
+            .send();
+        let response = tokio::select! {
+            _ = cancellation.cancelled() => {
+                return Err("Image generation was cancelled".into());
+            }
+            response = request => response.map_err(provider_error)?,
+        }
+        .error_for_status()
+        .map_err(provider_error)?;
         let response: protocol::Response =
             response::read_json(response, response::MAX_CONTROL_JSON_BYTES)
                 .await
