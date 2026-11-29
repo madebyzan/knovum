@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { RefreshCw } from "@lucide/vue";
 import { computed, toRef } from "vue";
+import { useI18n } from "vue-i18n";
 
 import type { LocalModelId } from "../../../../../shared/contracts/generated/LocalModelId";
 import type {
@@ -21,6 +23,7 @@ import SpaceCanvasCredentialActions from "./SpaceCanvasCredentialActions.vue";
 import SpaceCanvasSelectionAiActions from "./SpaceCanvasSelectionAiActions.vue";
 import type { useCanvasSelectionActions } from "./use-canvas-selection-actions";
 import { useNodePrimaryAction } from "./use-node-primary-action";
+import type { NodeWebsiteRefreshAction } from "./use-node-website-refresh";
 
 /**
  * Node-specific tools split by frequency: primary actions (Ask/Create, Preview/Open, Format, Video
@@ -36,6 +39,7 @@ const props = defineProps<{
   minimal?: boolean;
   menuItem?: boolean;
   includePrimary?: boolean;
+  refreshAction?: NodeWebsiteRefreshAction | undefined;
   separating: boolean;
   separationBusy: boolean;
   separationUnavailableReason: string | undefined;
@@ -45,6 +49,7 @@ const emit = defineEmits<{
   beginSpeech: [operation: NodeSpeechOperation];
   separate: [model?: LocalModelId];
 }>();
+const { t } = useI18n();
 const { primary } = useNodePrimaryAction(toRef(props, "node"), props.actions);
 const speechOperations = computed(() => (props.node ? nodeSpeechOperationIds(props.node) : []));
 const isMedia = computed(() => props.node?.data.kind === "audio" || props.node?.data.kind === "video");
@@ -58,6 +63,7 @@ const showPrimary = computed(() => (props.menuItem ? Boolean(props.includePrimar
 const hasNodeTools = computed(
   () =>
     Boolean(primary.value) ||
+    Boolean(props.refreshAction) ||
     Boolean(credentialNode.value) ||
     isText.value ||
     Boolean(props.actions.selectedVideoNode.value),
@@ -88,6 +94,16 @@ const hasNodeTools = computed(
       :compact="compact"
       :menu-item="menuItem"
       @invoke="primary.run"
+    />
+    <SpaceCanvasActionTrigger
+      v-if="refreshAction"
+      :label="t(refreshAction.labelKey)"
+      :icon="RefreshCw"
+      :busy="refreshAction.busy"
+      :disabled="refreshAction.busy"
+      :compact="compact"
+      :menu-item="menuItem"
+      @invoke="void refreshAction.run()"
     />
     <slot />
     <SpaceCanvasVideoActions

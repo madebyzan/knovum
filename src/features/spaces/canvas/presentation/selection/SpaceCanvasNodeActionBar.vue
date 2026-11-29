@@ -4,7 +4,6 @@ import { computed, defineAsyncComponent, nextTick, shallowRef, toRef, useTemplat
 import { useI18n } from "vue-i18n";
 
 import type { LocalModelId } from "../../../../../shared/contracts/generated/LocalModelId";
-import UiActionHelp from "../../../../../shared/ui/UiActionHelp.vue";
 import type {
   CreationIntentDecisions,
   CreationIntentId,
@@ -25,6 +24,7 @@ import SpaceCanvasSelectionMenu from "./SpaceCanvasSelectionMenu.vue";
 import type { useCanvasSelectionActions } from "./use-canvas-selection-actions";
 import { useNodeActionBarDensity } from "./use-node-action-bar-density";
 import { useNodePrimaryAction } from "./use-node-primary-action";
+import { useNodeWebsiteRefresh } from "./use-node-website-refresh";
 
 /** The speech popover and its separation bar only exist once the user opens an operation on a node. */
 const SpaceNodeSpeechControls = defineAsyncComponent(
@@ -54,11 +54,12 @@ function beginSeparation(model?: LocalModelId) {
   if (!separation.activeRunId.value) void startSeparation(model);
 }
 const speechOperations = computed(() => (props.node ? nodeSpeechOperationIds(props.node) : []));
+const refreshAction = useNodeWebsiteRefresh(toRef(props, "node"));
 const hasCreationActions = computed(() => hasVisibleCreationActions(props.derivations));
 const bar = useTemplateRef<HTMLElement>("bar");
 const densityIdentity = computed(
   () =>
-    `${locale.value}:${props.node?.id}:${props.node?.data.kind}:${props.node?.data.kind === "credential" ? props.node.data.credentialKind : ""}:${speechOperations.value.join(",")}:${props.actions.state.value.canAsk}:${hasCreationActions.value}:${props.actions.state.value.canOpen}:${Boolean(props.actions.selectedVideoNode.value)}:${Boolean(props.actions.state.value.section)}`,
+    `${locale.value}:${props.node?.id}:${props.node?.data.kind}:${props.node?.data.kind === "credential" ? props.node.data.credentialKind : ""}:${speechOperations.value.join(",")}:${props.actions.state.value.canAsk}:${hasCreationActions.value}:${props.actions.state.value.canOpen}:${Boolean(props.actions.selectedVideoNode.value)}:${Boolean(props.actions.state.value.section)}:${Boolean(refreshAction.value)}`,
 );
 const { compact, minimal, ready } = useNodeActionBarDensity(
   bar,
@@ -111,6 +112,7 @@ const textKind = computed(() => {
         :derivations="derivations"
         :node="node"
         :compact="compact"
+        :refresh-action="refreshAction"
         :separating="Boolean(separation.activeRunId.value)"
         :separation-busy="separation.isBusy.value"
         :separation-unavailable-reason="unavailableReason"
@@ -126,7 +128,6 @@ const textKind = computed(() => {
           @update="actions.setAppearance"
         />
       </SpaceCanvasNodeTools>
-      <UiActionHelp v-if="separation.error.value" :label="separation.error.value" />
       <SpaceCanvasSelectionMenu
         :actions="actions"
         :node-tools-visible="
@@ -137,6 +138,7 @@ const textKind = computed(() => {
               hasCreationActions ||
               node?.data.kind === 'credential' ||
               Boolean(primary) ||
+              Boolean(refreshAction) ||
               Boolean(actions.selectedVideoNode.value)))
         "
       >
@@ -147,6 +149,7 @@ const textKind = computed(() => {
             :node="node"
             menu-item
             :include-primary="minimal"
+            :refresh-action="refreshAction"
             :separating="Boolean(separation.activeRunId.value)"
             :separation-busy="separation.isBusy.value"
             :separation-unavailable-reason="unavailableReason"

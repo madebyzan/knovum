@@ -1,15 +1,10 @@
 <script setup lang="ts">
-import { RefreshCw } from "@lucide/vue";
 import { camelCase } from "es-toolkit";
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
-import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
 import { formatByteSize } from "../../assets/format-byte-size";
-import { useNodeOperationGate } from "../../canvas/use-node-operation-gate";
 import { mediaProviderDisplayName } from "../../media/provider-display-name";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import {
@@ -18,8 +13,6 @@ import {
   isSpaceWebsitePayload,
 } from "../../model/nodes/capabilities";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
-import { useSpaceStore } from "../../session/space-store";
-import { refreshSavedWebsite } from "../../website/capture";
 
 interface MetadataField {
   label: string;
@@ -30,10 +23,7 @@ interface MetadataField {
 }
 
 const props = defineProps<{ node: SpaceCanvasNode }>();
-const store = useSpaceStore();
-const nodeOperations = useNodeOperationGate();
 const { d, t } = useI18n();
-const refreshing = ref(false);
 
 const fields = computed(() => {
   const data = props.node.data;
@@ -88,35 +78,6 @@ function sourceUrl(data: SpaceNodePayload) {
   if (isSpaceWebsitePayload(data)) return data.url;
   return isSpaceMediaPayload(data) ? data.origin?.url : undefined;
 }
-
-async function refreshWebsite() {
-  if (
-    !nodeOperations.allows("edit") ||
-    props.node.data.kind !== "website" ||
-    !props.node.data.url ||
-    refreshing.value
-  )
-    return;
-  const activeSpaceId = store.activeSpaceId;
-  if (!activeSpaceId) return;
-  refreshing.value = true;
-  try {
-    await refreshSavedWebsite(
-      {
-        activeSpaceId,
-        nodes: store.nodes,
-        addContent: store.addContent,
-        saveNodeContentForSpace: store.saveNodeContentForSpace,
-      },
-      props.node.id,
-      props.node.data.url,
-    );
-  } catch (error) {
-    toast.error(t("spaces.importExport.website.refreshFailed"), { description: getErrorMessage(error) });
-  } finally {
-    refreshing.value = false;
-  }
-}
 </script>
 
 <template>
@@ -145,17 +106,4 @@ async function refreshWebsite() {
       </dd>
     </div>
   </dl>
-  <div v-if="node.data.kind === 'website'" class="mt-2.5">
-    <UiButton
-      size="sm"
-      variant="secondary"
-      :disabled="refreshing || !nodeOperations.allows('edit')"
-      @click="refreshWebsite"
-    >
-      <RefreshCw class="size-3" :class="refreshing && 'animate-spin'" />
-      {{
-        node.data.metadataState === "failed" ? t("common.retry") : t("spaces.importExport.website.refresh")
-      }}
-    </UiButton>
-  </div>
 </template>

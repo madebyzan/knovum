@@ -34,7 +34,7 @@ export function useLibraryViewport(options: LibraryViewportOptions) {
         getScrollElement: () => options.scroll() ?? null,
         estimateSize: () =>
           options.layout.value === "list"
-            ? 86
+            ? 78
             : (Math.min(240, (width.value - (columns.value - 1) * 20) / columns.value) * 9) / 16 + 80,
         overscan: 3,
         scrollMargin: margin.value,

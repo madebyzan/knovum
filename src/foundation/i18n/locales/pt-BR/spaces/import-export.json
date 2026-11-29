@@ -6,7 +6,7 @@
     "add": "Adicionar site",
     "description": "Salve web URL e extraia título e resumo.",
     "previewUnavailable": "Não foi possível obter os detalhes do site. O URL é salvo; tente novamente a partir dos detalhes.",
-    "refresh": "Atualizar conteúdo da web",
+    "refresh": "Atualizar informações da página",
     "loading": "Buscando metadados da web…",
     "refreshFailed": "Falha ao buscar conteúdo da web"
   },
