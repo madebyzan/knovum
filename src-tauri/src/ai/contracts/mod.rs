@@ -23,7 +23,7 @@ pub use chat::{ChatRequest, ChatResponse, StreamFrame, StreamFrameStream, TokenU
 pub use embedding::{EmbeddingCapability, EmbeddingResponse};
 pub use media::{
     GeneratedImage, GeneratedVideo, ImageGenerationCapability, ImageGenerationInput,
-    ImageReference, ImageReferenceSupport, VideoGenerationCapability, VideoGenerationInput,
+    ImageReference, ImageReferenceSupport, ImageTaskInput, VideoGenerationCapability, VideoGenerationInput,
     VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
     VideoTaskInput,
 };
