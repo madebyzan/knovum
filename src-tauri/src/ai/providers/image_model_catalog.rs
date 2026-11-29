@@ -6,6 +6,8 @@ const DASHSCOPE_REFERENCE_BYTES: usize = INLINE_REFERENCE_BYTES;
 const GROK_REFERENCE_BYTES: usize = INLINE_REFERENCE_BYTES;
 const OPENAI_RATIOS: &[&str] = &["1:1", "3:2", "2:3"];
 const OPENAI_COMPATIBLE_RATIOS: &[&str] = &["1:1", "3:2", "2:3", "16:9", "9:16"];
+const DASHSCOPE_IMAGE_RATIOS: &[&str] =
+    &["1:1", "3:2", "2:3", "16:9", "9:16", "4:3", "3:4"];
 
 fn spec(
     input_modes: &[ImageInputMode],
@@ -168,7 +170,7 @@ fn dashscope(model: &str) -> Option<ImageModelSpec> {
     if TEXT_AND_EDIT.contains(&model) {
         Some(
             text_and_single_edit(DASHSCOPE_REFERENCE_BYTES)
-                .with_aspect_ratios(ratios(OPENAI_COMPATIBLE_RATIOS)),
+                .with_aspect_ratios(ratios(DASHSCOPE_IMAGE_RATIOS)),
         )
     } else if TEXT_ONLY.contains(&model) {
         Some(text_only())
