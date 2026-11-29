@@ -82,7 +82,7 @@ impl ImageGenerationCapability for QianwenAiImageAdapter {
         cancellation: &'a CancellationToken,
     ) -> BoxFuture<'a, AppResult<GeneratedImage>> {
         Box::pin(async move {
-            let submission = if let Some(reference) = req.references.first() {
+            let submission = if let Some(reference) = req.references().first() {
                 let reference_url = image_references::deliver_png(&reference.png, cancellation)
                     .await
                     .map_err(map_delivery_error)?;
