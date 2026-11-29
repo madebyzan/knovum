@@ -107,6 +107,7 @@ onMounted(() => {
         v-if="references.length"
         :generator-id="generator.id"
         :references="references"
+        :video-input-mode="generator.kind === 'video' ? generator.videoInputMode : undefined"
       />
       <textarea
         ref="textarea"
