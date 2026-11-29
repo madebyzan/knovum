@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { LoaderCircle, TriangleAlert, X } from "@lucide/vue";
+import { ArrowDown, ArrowUp, LoaderCircle, TriangleAlert, X } from "@lucide/vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiTooltip from "../../../../../shared/ui/UiTooltip.vue";
 import { useCanvasGeneratorStore } from "../generator-store";
+import type { VideoInputMode } from "../../../../../shared/contracts/generated/VideoInputMode";
 import type { ReferenceView } from "./use-reference-readings";
 
 /**
@@ -11,9 +13,36 @@ import type { ReferenceView } from "./use-reference-readings";
  * Each says on itself whether it is still being prepared or cannot be read, so a blocked Generate
  * button is never a mystery.
  */
-defineProps<{ generatorId: string; references: readonly ReferenceView[] }>();
+const props = defineProps<{
+  generatorId: string;
+  references: readonly ReferenceView[];
+  videoInputMode?: VideoInputMode | undefined;
+}>();
 const { t } = useI18n();
 const store = useCanvasGeneratorStore();
+const displayReferences = computed(() => {
+  const imageCount = props.references.filter(({ kind }) => kind === "image").length;
+  let imageOrdinal = 0;
+  return props.references.map((reference) => {
+    const ordinal = reference.kind === "image" ? imageOrdinal++ : -1;
+    const frameRole =
+      props.videoInputMode === "first-last-frame"
+        ? ordinal === 0
+          ? t("spaces.creation.generator.references.firstFrame")
+          : ordinal === 1
+            ? t("spaces.creation.generator.references.lastFrame")
+            : ordinal >= 2
+              ? t("spaces.creation.generator.references.extraFrame")
+              : undefined
+        : undefined;
+    return {
+      ...reference,
+      imageOrdinal: ordinal,
+      imageCount,
+      frameRole,
+    };
+  });
+});
 
 function status(reference: ReferenceView) {
   if (reference.state === "preparing")
@@ -66,6 +95,25 @@ function status(reference: ReferenceView) {
           </span>
         </div>
       </UiTooltip>
+      <div
+        v-if="videoInputMode === 'first-last-frame' && reference.imageOrdinal >= 0"
+        class="flex items-center justify-center gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
+      >
+        <button
+          type="button"
+          class="grid size-5 place-items-center rounded border border-stroke-default bg-surface-raised text-fg-secondary hover:text-fg-primary disabled:opacity-30"
+          :disabled="reference.imageOrdinal === 0"
+          :aria-label="t('spaces.creation.generator.references.moveEarlier', { title: reference.title })"
+          @click="store.moveImageReference(generatorId, reference.nodeId, -1)"
+        ><ArrowUp class="size-3" /></button>
+        <button
+          type="button"
+          class="grid size-5 place-items-center rounded border border-stroke-default bg-surface-raised text-fg-secondary hover:text-fg-primary disabled:opacity-30"
+          :disabled="reference.imageOrdinal === reference.imageCount - 1"
+          :aria-label="t('spaces.creation.generator.references.moveLater', { title: reference.title })"
+          @click="store.moveImageReference(generatorId, reference.nodeId, 1)"
+        ><ArrowDown class="size-3" /></button>
+      </div>
       <button
         type="button"
         class="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full border border-stroke-default bg-surface-raised text-fg-secondary opacity-0 shadow-control transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 hover:text-fg-primary focus-visible:opacity-100"
