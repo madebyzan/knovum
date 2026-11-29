@@ -4,7 +4,11 @@ use serde_json::Value;
 use tauri::AppHandle;
 
 use super::GenerateVideoRequest;
-use crate::ai::tasks::TaskExecutionTarget;
+use crate::ai::{
+    capabilities::video,
+    contracts::VideoTaskInput,
+    tasks::TaskExecutionTarget,
+};
 use crate::foundation::scratch_file::ScratchFile;
 use crate::spaces::derivation::{inputs, pending_output, source_inputs};
 use crate::spaces::{assets::asset_directory, db};

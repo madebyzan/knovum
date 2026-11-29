@@ -6,6 +6,7 @@ import { useNodeOperationGate } from "../../../canvas/use-node-operation-gate";
 import type { VideoInputMode } from "../../../../../shared/contracts/generated/VideoInputMode";
 import type { VideoModelSpec } from "../../../../../shared/contracts/generated/VideoModelSpec";
 import type { TaskTarget } from "../../../../../shared/contracts/generated/TaskTarget";
+import type { ReferenceView } from "./use-reference-readings";
 import { canGenerate, type CanvasGenerator } from "../canvas-generator";
 import { GENERATOR_KINDS, type GeneratorKind } from "../generator-kinds";
 
@@ -14,6 +15,7 @@ interface Options {
   kind: ComputedRef<GeneratorKind>;
   target: ComputedRef<TaskTarget | undefined>;
   prompt: ComputedRef<string>;
+  references: ComputedRef<readonly ReferenceView[]>;
   sourcesReady: ComputedRef<boolean>;
   preparing: ComputedRef<boolean>;
   unreadable: ComputedRef<boolean>;
@@ -30,16 +32,37 @@ export function useGeneratorReadiness(options: Options) {
     purpose: GENERATOR_KINDS[options.kind.value].purpose,
     target: options.target.value,
   }]);
+  const imageReferenceCount = computed(
+    () => options.references.value.filter((reference) => reference.kind === "image").length,
+  );
   const modeSupported = computed(() =>
     options.generator.value.kind !== "video" ||
     options.videoInputModes.value.includes(options.generator.value.videoInputMode));
+  const referenceCountSupported = computed(() => {
+    if (options.generator.value.kind !== "video") return true;
+    const count = imageReferenceCount.value;
+    switch (options.generator.value.videoInputMode) {
+      case "text-to-video":
+        return count === 0;
+      case "image-to-video":
+        return count === 1;
+      case "first-last-frame":
+        return count === 2;
+      case "reference-images":
+        return count > 0 &&
+          (!options.videoSpec.value || count <= options.videoSpec.value.maxReferenceImages);
+    }
+  });
   const parametersSupported = computed(() => {
-    if (options.generator.value.kind !== "video" || options.target.value?.type === "agent") return true;
+    if (options.generator.value.kind !== "video" || options.target.value?.type === "agent") {
+      return true;
+    }
     const spec = options.videoSpec.value;
     const generator = options.generator.value;
     return Boolean(spec &&
       spec.supportedDurationsSeconds.includes(generator.durationSeconds) &&
-      (!spec.aspectRatios.length || spec.aspectRatios.includes(generator.aspectRatio)));
+      (!spec.aspectRatios.length || spec.aspectRatios.includes(generator.aspectRatio)) &&
+      referenceCountSupported.value);
   });
   const blocked = computed(() => {
     if (options.preparing.value) return "spaces.creation.generator.references.blocked.preparing";
@@ -52,6 +75,8 @@ export function useGeneratorReadiness(options: Options) {
       return "spaces.creation.generator.blocked.unavailableModel";
     if (options.generator.value.kind === "video" && !modeSupported.value)
       return "spaces.creation.generator.blocked.unsupportedMode";
+    if (options.generator.value.kind === "video" && !referenceCountSupported.value)
+      return "spaces.creation.generator.blocked.unsupportedReferences";
     if (options.generator.value.kind === "video" && !parametersSupported.value)
       return "spaces.creation.generator.blocked.unsupportedParameters";
     if (!options.prompt.value.trim()) return "spaces.creation.generator.blocked.emptyPrompt";
@@ -61,6 +86,7 @@ export function useGeneratorReadiness(options: Options) {
     canGenerate(options.generator.value) &&
     canStartWith(readiness.value) &&
     modeSupported.value &&
+    referenceCountSupported.value &&
     parametersSupported.value &&
     !options.loadingVideoSpec.value &&
     !options.videoUnavailable.value &&

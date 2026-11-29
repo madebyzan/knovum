@@ -11,6 +11,7 @@ import { pinnedReferences, readReference, type ReferenceReading } from "../gener
 /** One reference as the composer shows it: what it is, how it looks, and whether it can be read. */
 export type ReferenceView = ReferenceReading & {
   nodeId: string;
+  kind: string;
   title: string;
   icon: ReturnType<typeof nodeIcon>;
   preview: string | undefined;
@@ -30,6 +31,7 @@ export function useReferenceReadings(generator: MaybeRefOrGetter<CanvasGenerator
         {
           ...readReference(node, atWork.value.has(nodeId)),
           nodeId,
+          kind: node.data.kind,
           title: node.data.title,
           icon: nodeIcon(node.data.kind),
           preview: spaceNodePreviewSource(node.data),

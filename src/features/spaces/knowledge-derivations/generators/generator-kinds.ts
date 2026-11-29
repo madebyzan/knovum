@@ -5,7 +5,7 @@ import type { VideoAspectRatio } from "../../contracts/generated/VideoAspectRati
 import type { SpaceNodeKind } from "../../model/nodes/node-payload";
 
 const VIDEO_DURATIONS = [5, 10, 15] as const;
-type VideoDuration = (typeof VIDEO_DURATIONS)[number];
+type VideoDuration = number;
 
 /** What a person has asked a generator for. */
 export interface GeneratorRequest {

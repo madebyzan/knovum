@@ -25,6 +25,7 @@ export function useGeneratorModelSpec(
     const model = connection?.models.find((candidate) => candidate.id === selected.modelId);
     return connection && model ? { provider: connection.provider, model: model.model } : null;
   });
+  const selection = computed(() => ({ kind: kind(), identity: identity.value }));
   const inputModes = computed<readonly VideoInputMode[]>(() => {
     if (kind() !== "video") return [];
     if (target()?.type === "agent") return ["text-to-video"];
@@ -32,15 +33,17 @@ export function useGeneratorModelSpec(
   });
 
   watch(
-    identity,
-    async (selected, _previous, onCleanup) => {
+    selection,
+    async ({ kind: currentKind, identity: selected }, _previous, onCleanup) => {
       let active = true;
-      onCleanup(() => { active = false; });
+      onCleanup(() => {
+        active = false;
+      });
       videoSpec.value = null;
       unavailable.value = false;
-      if (kind() !== "video" || !selected) {
+      if (currentKind !== "video" || !selected) {
         loading.value = false;
-        unavailable.value = kind() === "video" && target()?.type === "model";
+        unavailable.value = currentKind === "video" && target()?.type === "model";
         return;
       }
       loading.value = true;

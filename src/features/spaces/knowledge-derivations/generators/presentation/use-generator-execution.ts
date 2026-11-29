@@ -20,6 +20,7 @@ export function useGeneratorExecution(
     kind,
     target: computed(target),
     prompt: computed(prompt),
+    references: computed(() => references.references.value),
     sourcesReady: computed(() => references.sources.value !== undefined),
     preparing: references.preparing,
     unreadable: references.unreadable,
