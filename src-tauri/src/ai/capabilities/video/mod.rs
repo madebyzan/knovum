@@ -64,7 +64,7 @@ pub async fn generate(
     spec.validate_input(&request.input, request.duration_seconds, &request.ratio)
         .map_err(AppError::invalid)?;
 
-    let input = prepare_input(request.input, adapter.accepts_reference_urls()).await?;
+    let input = prepare_input(request.input, adapter.accepts_reference_urls(), cancellation).await?;
     let context = SecurityContext::from_target(&request.target).await?;
     let provider_request = VideoGenerationInput {
         prompt: request.prompt,
@@ -99,14 +99,18 @@ pub fn validate(request: &VideoGenerationRequest) -> AppResult<()> {
 
 /// Convert locally selected references to the transport supported by the Provider.
 /// The enum shape is retained, so frame ordering and reference-image roles survive delivery.
-async fn prepare_input(input: VideoTaskInput, accepts_urls: bool) -> AppResult<VideoTaskInput> {
+async fn prepare_input(
+    input: VideoTaskInput,
+    accepts_urls: bool,
+    cancellation: &CancellationToken,
+) -> AppResult<VideoTaskInput> {
     let storage_available = accepts_urls && crate::object_storage::available().await;
     let mut inline_bytes = 0usize;
 
     match input {
         VideoTaskInput::TextToVideo => Ok(VideoTaskInput::TextToVideo),
         VideoTaskInput::ImageToVideo { image } => Ok(VideoTaskInput::ImageToVideo {
-            image: prepare_reference_image(image, storage_available, &mut inline_bytes).await?,
+            image: prepare_reference_image(image, storage_available, &mut inline_bytes, cancellation).await?,
         }),
         VideoTaskInput::FirstLastFrame {
             first_frame,
@@ -116,12 +120,14 @@ async fn prepare_input(input: VideoTaskInput, accepts_urls: bool) -> AppResult<V
                 first_frame,
                 storage_available,
                 &mut inline_bytes,
+                cancellation,
             )
             .await?,
             last_frame: prepare_reference_image(
                 last_frame,
                 storage_available,
                 &mut inline_bytes,
+                cancellation,
             )
             .await?,
         }),
@@ -129,7 +135,12 @@ async fn prepare_input(input: VideoTaskInput, accepts_urls: bool) -> AppResult<V
             let mut prepared = Vec::with_capacity(images.len());
             for image in images {
                 prepared.push(
-                    prepare_reference_image(image, storage_available, &mut inline_bytes).await?,
+                    prepare_reference_image(
+                        image,
+                        storage_available,
+                        &mut inline_bytes,
+                        cancellation,
+                    ).await?,
                 );
             }
             Ok(VideoTaskInput::ReferenceImages { images: prepared })
@@ -141,7 +152,11 @@ async fn prepare_reference_image(
     item: String,
     storage_available: bool,
     inline_bytes: &mut usize,
+    cancellation: &CancellationToken,
 ) -> AppResult<String> {
+    if cancellation.is_cancelled() {
+        return Err(AppError::cancelled("Video generation was cancelled"));
+    }
     if item.starts_with("http://") || item.starts_with("https://") {
         return Ok(item);
     }
@@ -159,8 +174,13 @@ async fn prepare_reference_image(
         if !path.is_file() {
             return Err(AppError::invalid("Reference image path is unavailable"));
         }
-        let bytes =
-            super::files::read_file_bounded(path, super::files::MAX_UPLOAD_BYTES).await?;
+        let read = super::files::read_file_bounded(path, super::files::MAX_UPLOAD_BYTES);
+        let bytes = tokio::select! {
+            _ = cancellation.cancelled() => {
+                return Err(AppError::cancelled("Video generation was cancelled"));
+            }
+            result = read => result?,
+        };
         let media_type = mime_guess::from_path(path)
             .first_or_octet_stream()
             .to_string();
@@ -168,7 +188,12 @@ async fn prepare_reference_image(
     };
 
     if storage_available {
-        crate::object_storage::upload_media(bytes, &media_type).await
+        tokio::select! {
+            _ = cancellation.cancelled() => {
+                Err(AppError::cancelled("Video generation was cancelled"))
+            }
+            result = crate::object_storage::upload_media(bytes, &media_type) => result,
+        }
     } else {
         use base64::Engine;
         let encoded = base64::engine::general_purpose::STANDARD.encode(bytes);
