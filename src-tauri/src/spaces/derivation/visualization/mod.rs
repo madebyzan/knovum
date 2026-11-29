@@ -13,7 +13,7 @@ use super::source_inputs::SourceInput;
 use super::stage;
 use crate::ai::{
     capabilities::image,
-    contracts::{ExecutionCapability, GeneratedImage},
+    contracts::{ExecutionCapability, GeneratedImage, ImageTaskInput},
     settings,
     tasks::{ExecutionSource, TaskExecutionTarget, TaskTargetSelection},
 };
@@ -98,7 +98,7 @@ async fn execute(
                 target,
                 prompt,
                 aspect_ratio: Some(aspect_ratio.to_owned()),
-                references,
+                input: ImageTaskInput::from_references(references),
             },
             cancellation,
         )
