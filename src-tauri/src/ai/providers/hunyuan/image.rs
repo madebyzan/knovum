@@ -44,7 +44,7 @@ impl ImageGenerationCapability for HunyuanImageAdapter {
                 "prompt": req.prompt,
                 "size": size_for_ratio(req.require_aspect_ratio()?),
             });
-            if !req.references.is_empty() {
+            if !req.references().is_empty() {
                 body["images"] = json!(req
                     .references
                     .iter()
