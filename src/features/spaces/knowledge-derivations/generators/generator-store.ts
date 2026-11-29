@@ -124,6 +124,24 @@ export const useCanvasGeneratorStore = defineStore("spaces-canvas-generators", (
       });
   }
 
+  function moveImageReference(id: string, nodeId: string, direction: -1 | 1) {
+    const generator = find(id);
+    if (!generator) return;
+    const imageIndexes = generator.references.flatMap((reference, index) =>
+      space.nodes.find((node) => node.id === reference)?.data.kind === "image" ? [index] : [],
+    );
+    const sourceIndex = generator.references.indexOf(nodeId);
+    const sourcePosition = imageIndexes.indexOf(sourceIndex);
+    const targetIndex = imageIndexes[sourcePosition + direction];
+    if (sourcePosition < 0 || targetIndex === undefined) return;
+    const references = [...generator.references];
+    [references[sourceIndex], references[targetIndex]] = [
+      references[targetIndex],
+      references[sourceIndex],
+    ];
+    patch(id, { references });
+  }
+
   function removeReference(id: string, nodeId: string) {
     const generator = find(id);
     if (generator)
@@ -193,6 +211,7 @@ export const useCanvasGeneratorStore = defineStore("spaces-canvas-generators", (
     update,
     move,
     addReferences,
+    moveImageReference,
     removeReference,
     discard,
     generate,
