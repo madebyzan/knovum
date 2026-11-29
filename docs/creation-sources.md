@@ -75,6 +75,34 @@ Gemini `fileData`, Grok `file_id`, DashScope's uploaded URL. Inline base64 is us
 API offers nothing else (Doubao, OpenRouter, SiliconFlow, Kling), because it inflates the payload by
 about a third. The choice belongs to the adapter, never to the calling feature.
 
+## Video generation input modes
+
+Video generation intent is part of the task contract, not inferred from the number of selected files.
+Every video request names exactly one input mode:
+
+| Mode | Required references | Meaning |
+| --- | ---: | --- |
+| `text-to-video` | 0 | Generate from the prompt alone |
+| `image-to-video` | 1 | Use one image as the starting frame |
+| `first-last-frame` | 2 | Use the first and second images as the opening and closing frames |
+| `reference-images` | 1 or more | Use the supplied images as unordered visual references |
+
+A model declares the modes, reference limit, allowed durations and aspect ratios it actually supports.
+The declaration is keyed by the exact model identifier and is intersected with the registered Provider
+adapter. Unknown identifiers have no verified video specification and cannot be selected for video
+generation. The UI may guide selection, but Rust validates the task against the exact specification
+again at execution time.
+
+The adapter translates the task's semantic input into its provider protocol. A first frame is never
+silently substituted for an unordered reference, the second frame is never dropped, and unsupported
+modes fail before submission. The delivery mechanism (public URL, inline bytes or provider upload) is
+an adapter concern and does not alter the task's input meaning.
+
+Existing video records and v1 Space packages did not record frame roles. Their one-time migration
+uses only the facts that were persisted: no image means text-to-video, one image means image-to-video,
+and multiple images mean reference-images. It never reconstructs first/last-frame intent from an
+unordered legacy list.
+
 ## Preparing a source
 
 Before bytes leave the process, every source goes through one shared preparation:
