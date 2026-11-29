@@ -5,7 +5,7 @@ use tokio_util::sync::CancellationToken;
 use super::super::image_references::{self, ReferenceApi, MAX_INLINE_REFERENCE_BYTES};
 use crate::ai::{
     contracts::{
-        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageReferenceSupport,
+        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageModelSpec, ImageReferenceSupport,
     },
     transport::{endpoint_with_suffix, http_client, response, SecurityContext},
 };
@@ -29,6 +29,10 @@ struct GeneratedImageSource {
 }
 
 impl ImageGenerationCapability for OpenAiImageAdapter {
+    fn model_spec(&self, provider: &str, model: &str) -> Option<ImageModelSpec> {
+        crate::ai::providers::image_model_catalog::image(provider, model)
+    }
+
     fn reference_support(&self, provider: &str, model: &str) -> Option<ImageReferenceSupport> {
         ReferenceApi::for_model(provider, model).map(|_| ImageReferenceSupport {
             max_images: 1,
