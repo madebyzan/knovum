@@ -11,6 +11,7 @@ import { getErrorMessage } from "../errors/error-format";
 import { availableExecutionTargets, defaultExecutionTarget } from "./ai-execution";
 import { fetchModelSpec } from "./providers";
 import type { ModelSpec } from "../../shared/contracts/generated/ModelSpec";
+import type { ProviderDescriptor } from "../../shared/contracts/generated/ProviderDescriptor";
 import { openAiSettings } from "./ai-settings-navigation";
 import { useAiSettingsStore } from "./ai-settings-store";
 import { useExecutionCatalogQuery } from "./use-execution-catalog-query";
@@ -66,7 +67,7 @@ const mediaSpecsLoading = computed(
 );
 
 const modelSpecRequests = new Map<string, Promise<ModelSpec>>();
-function requestModelSpec(provider: (typeof mediaCandidates.value)[number]["provider"], model: string) {
+function requestModelSpec(provider: ProviderDescriptor["id"], model: string) {
   const key = JSON.stringify([provider, model]);
   let request = modelSpecRequests.get(key);
   if (!request) {
