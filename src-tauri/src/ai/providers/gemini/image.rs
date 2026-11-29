@@ -63,10 +63,14 @@ impl ImageGenerationCapability for GeminiImageAdapter {
     }
 
     fn reference_support(&self, _provider: &str, model: &str) -> Option<ImageReferenceSupport> {
-        is_image_model(model).then(|| ImageReferenceSupport {
-            max_images: if model.starts_with("gemini-3") { 14 } else { 3 },
-            max_bytes_per_image: MAX_REFERENCE_BYTES,
-        })
+        let spec = self.model_spec("gemini", model)?;
+        spec.input_modes
+            .iter()
+            .any(|mode| matches!(mode, crate::ai::contracts::ImageInputMode::ImageToImage))
+            .then_some(ImageReferenceSupport {
+                max_images: spec.max_reference_images,
+                max_bytes_per_image: spec.max_bytes_per_image,
+            })
     }
 
     fn generate<'a>(
