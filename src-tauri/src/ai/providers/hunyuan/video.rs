@@ -7,7 +7,7 @@ use super::endpoint;
 use crate::ai::{
     contracts::{
         GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
-        VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
+        VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission, VideoModelSpec, VideoTaskInput,
     },
     transport::{http_client, response, SecurityContext},
 };
@@ -46,6 +46,14 @@ struct JobError {
 }
 
 impl VideoGenerationCapability for HunyuanVideoAdapter {
+    fn model_spec(&self, _model: &str) -> Option<VideoModelSpec> {
+        None
+    }
+
+    fn accepts_reference_urls(&self) -> bool {
+        true
+    }
+
     fn submit<'a>(
         &'a self,
         ctx: &'a SecurityContext,
@@ -54,25 +62,20 @@ impl VideoGenerationCapability for HunyuanVideoAdapter {
         Box::pin(async move {
             let secret = ctx.require_api_key()?;
             let mut body = json!({ "model": ctx.model, "prompt": req.prompt });
-            match req.reference_images.first() {
-                // Carrying a picture switches the job to image-to-video and
-                // the picture then decides the frame, like the API specifies.
-                // TokenHub splits the two shapes into separate fields: a
-                // public URL goes to `image_url`, inline pixels go to `image`
-                // as bare base64 without the data-URI prefix.
-                Some(reference)
-                    if reference.starts_with("http://") || reference.starts_with("https://") =>
-                {
-                    body["image_url"] = json!(reference);
+            match &req.input {
+                VideoTaskInput::TextToVideo => body["aspect_ratio"] = json!(req.ratio),
+                VideoTaskInput::ImageToVideo { image } => {
+                    if image.starts_with("http://") || image.starts_with("https://") {
+                        body["image_url"] = json!(image);
+                    } else {
+                        let base64 = image.split_once(";base64,").map_or(image.as_str(), |(_, payload)| payload);
+                        body["image"] = json!(base64);
+                    }
                 }
-                Some(reference) => {
-                    let base64 = reference
-                        .split_once(";base64,")
-                        .map_or(reference.as_str(), |(_, payload)| payload);
-                    body["image"] = json!(base64);
+                VideoTaskInput::FirstLastFrame { .. } | VideoTaskInput::ReferenceImages { .. } => {
+                    return Err(AppError::capability_not_supported(ctx.provider(), "this video input mode"));
                 }
-                None => body["aspect_ratio"] = json!(req.ratio),
-            };
+            }
 
             let endpoint = endpoint(&ctx.endpoint);
             let submission = http_client()

@@ -5,7 +5,7 @@ use super::endpoint;
 use crate::ai::{
     contracts::{
         GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
-        VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
+        VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission, VideoModelSpec, VideoTaskInput,
     },
     transport::{http_client, response, SecurityContext},
 };
@@ -14,6 +14,14 @@ use crate::foundation::app_error::{AppError, AppResult};
 pub struct MiniMaxVideoAdapter;
 
 impl VideoGenerationCapability for MiniMaxVideoAdapter {
+    fn model_spec(&self, _model: &str) -> Option<VideoModelSpec> {
+        None
+    }
+
+    fn accepts_reference_urls(&self) -> bool {
+        false
+    }
+
     fn submit<'a>(
         &'a self,
         ctx: &'a SecurityContext,
@@ -23,8 +31,14 @@ impl VideoGenerationCapability for MiniMaxVideoAdapter {
             let api_key = ctx.require_api_key()?;
             let model = ctx.model.as_str();
             let mut payload = serde_json::json!({ "prompt": req.prompt, "model": model });
-            if let Some(first_frame) = req.reference_images.first() {
-                payload["first_frame_image"] = serde_json::json!(first_frame);
+            match &req.input {
+                VideoTaskInput::TextToVideo => {}
+                VideoTaskInput::ImageToVideo { image } => {
+                    payload["first_frame_image"] = serde_json::json!(image);
+                }
+                VideoTaskInput::FirstLastFrame { .. } | VideoTaskInput::ReferenceImages { .. } => {
+                    return Err(AppError::capability_not_supported(ctx.provider(), "this video input mode"));
+                }
             }
 
             let endpoint = endpoint(&ctx.endpoint);

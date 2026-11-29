@@ -4,7 +4,7 @@ use tokio_util::sync::CancellationToken;
 use crate::ai::{
     contracts::{
         GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
-        VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
+        VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission, VideoModelSpec, VideoTaskInput,
     },
     transport::{endpoint_with_suffix, http_client, response, SecurityContext},
 };
@@ -13,6 +13,14 @@ use crate::foundation::app_error::{AppError, AppResult};
 pub struct ZhipuVideoAdapter;
 
 impl VideoGenerationCapability for ZhipuVideoAdapter {
+    fn model_spec(&self, _model: &str) -> Option<VideoModelSpec> {
+        None
+    }
+
+    fn accepts_reference_urls(&self) -> bool {
+        true
+    }
+
     fn submit<'a>(
         &'a self,
         ctx: &'a SecurityContext,
@@ -26,8 +34,14 @@ impl VideoGenerationCapability for ZhipuVideoAdapter {
                 "model": model,
                 "prompt": req.prompt,
             });
-            if let Some(img) = req.reference_images.first() {
-                payload["image_url"] = serde_json::json!(img);
+            match &req.input {
+                VideoTaskInput::TextToVideo => {}
+                VideoTaskInput::ImageToVideo { image } => {
+                    payload["image_url"] = serde_json::json!(image);
+                }
+                VideoTaskInput::FirstLastFrame { .. } | VideoTaskInput::ReferenceImages { .. } => {
+                    return Err(AppError::capability_not_supported(ctx.provider(), "this video input mode"));
+                }
             }
 
             let endpoint = endpoint_with_suffix(&ctx.endpoint, "/api/paas/v4");

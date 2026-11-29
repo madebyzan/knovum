@@ -5,7 +5,7 @@ use tokio_util::sync::CancellationToken;
 use crate::ai::{
     contracts::{
         GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
-        VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
+        VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission, VideoModelSpec, VideoTaskInput,
     },
     transport::{http_client, response, SecurityContext},
 };
@@ -32,6 +32,14 @@ struct TogetherError {
 }
 
 impl VideoGenerationCapability for TogetherVideoAdapter {
+    fn model_spec(&self, _model: &str) -> Option<VideoModelSpec> {
+        None
+    }
+
+    fn accepts_reference_urls(&self) -> bool {
+        true
+    }
+
     fn submit<'a>(
         &'a self,
         ctx: &'a SecurityContext,
@@ -56,10 +64,16 @@ impl VideoGenerationCapability for TogetherVideoAdapter {
                 "height": height,
             });
 
-            if let Some(first_frame) = req.reference_images.first() {
-                body["media"] = serde_json::json!({
-                    "frame_images": [{ "input_image": first_frame }],
-                });
+            match &req.input {
+                VideoTaskInput::TextToVideo => {}
+                VideoTaskInput::ImageToVideo { image } => {
+                    body["media"] = serde_json::json!({
+                        "frame_images": [{ "input_image": image }],
+                    });
+                }
+                VideoTaskInput::FirstLastFrame { .. } | VideoTaskInput::ReferenceImages { .. } => {
+                    return Err(AppError::capability_not_supported(ctx.provider(), "this video input mode"));
+                }
             }
 
             let submission_response = client

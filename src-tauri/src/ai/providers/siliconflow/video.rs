@@ -5,7 +5,7 @@ use tokio_util::sync::CancellationToken;
 use crate::ai::{
     contracts::{
         GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
-        VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
+        VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission, VideoModelSpec, VideoTaskInput,
     },
     transport::{http_client, response, SecurityContext},
 };
@@ -39,6 +39,14 @@ struct GeneratedVideoArtifact {
 }
 
 impl VideoGenerationCapability for SiliconFlowVideoAdapter {
+    fn model_spec(&self, _model: &str) -> Option<VideoModelSpec> {
+        None
+    }
+
+    fn accepts_reference_urls(&self) -> bool {
+        true
+    }
+
     fn submit<'a>(
         &'a self,
         ctx: &'a SecurityContext,
@@ -56,8 +64,14 @@ impl VideoGenerationCapability for SiliconFlowVideoAdapter {
                 "prompt": req.prompt,
             });
 
-            if let Some(first_image) = req.reference_images.first() {
-                body["image"] = serde_json::json!(first_image);
+            match &req.input {
+                VideoTaskInput::TextToVideo => {}
+                VideoTaskInput::ImageToVideo { image } => {
+                    body["image"] = serde_json::json!(image);
+                }
+                VideoTaskInput::FirstLastFrame { .. } | VideoTaskInput::ReferenceImages { .. } => {
+                    return Err(AppError::capability_not_supported(ctx.provider(), "this video input mode"));
+                }
             }
 
             let submission_response = client
