@@ -1279,7 +1279,8 @@
         "title",
         "prompt",
         "aspectRatio",
-        "durationSeconds"
+        "durationSeconds",
+        "mode"
       ],
       "title": "VideoParameters",
       "type": "object",
@@ -1300,12 +1301,10 @@
           "type": "integer",
           "format": "uint16",
           "minimum": 5,
-          "maximum": 15,
-          "enum": [
-            5,
-            10,
-            15
-          ]
+          "maximum": 15
+        },
+        "mode": {
+          "$ref": "#/$defs/VideoInputMode"
         }
       },
       "additionalProperties": false
@@ -1322,6 +1321,15 @@
         }
       },
       "additionalProperties": false
+    },
+    "VideoInputMode": {
+      "type": "string",
+      "enum": [
+        "text-to-video",
+        "image-to-video",
+        "first-last-frame",
+        "reference-images"
+      ]
     }
   },
   "additionalProperties": false
