@@ -1,13 +1,21 @@
 use super::*;
 use crate::ai::contracts::{
     GeneratedVideo, VideoGenerationCapability, VideoGenerationInput, VideoGenerationStageCallback,
-    VideoGenerationStatus, VideoGenerationSubmission,
+    VideoGenerationStatus, VideoGenerationSubmission, VideoModelSpec,
 };
 use futures::future::BoxFuture;
 
 struct PublicResultAdapter;
 
 impl VideoGenerationCapability for PublicResultAdapter {
+    fn model_spec(&self, _model: &str) -> Option<VideoModelSpec> {
+        None
+    }
+
+    fn accepts_reference_urls(&self) -> bool {
+        false
+    }
+
     fn submit<'a>(
         &'a self,
         _ctx: &'a SecurityContext,
