@@ -70,6 +70,7 @@ fn validate(request: &ImageGenerationRequest, spec: &ImageModelSpec) -> AppResul
     spec.validate_input(&request.input, request.aspect_ratio.as_deref())
         .map_err(AppError::invalid)?;
 
+    let mut total_reference_bytes = 0usize;
     for reference in request.input.references() {
         if reference.png.len() > spec.max_bytes_per_image {
             return Err(AppError::invalid(format!(
@@ -79,6 +80,12 @@ fn validate(request: &ImageGenerationRequest, spec: &ImageModelSpec) -> AppResul
                 request.target.model(),
             )));
         }
+        total_reference_bytes = total_reference_bytes
+            .checked_add(reference.png.len())
+            .filter(|total| *total <= 64 * 1024 * 1024)
+            .ok_or_else(|| {
+                AppError::invalid("Reference images exceed the 64 MiB aggregate budget")
+            })?;
     }
     Ok(())
 }
