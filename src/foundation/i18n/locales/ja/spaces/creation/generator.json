@@ -30,7 +30,8 @@
   "generating": "生成中…",
   "blocked": {
     "emptyPrompt": "プロンプトを入力して生成",
-    "noTarget": "生成するには利用可能なモデルを設定してください"
+    "noTarget": "生成するには利用可能なモデルを設定してください",
+    "unsupportedReferences": "選択した画像の数がこの動画モードと一致しません"
   },
   "task": {
     "document": "ドキュメントを生成中",

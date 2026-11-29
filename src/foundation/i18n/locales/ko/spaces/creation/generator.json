@@ -30,7 +30,8 @@
   "generating": "생성 중…",
   "blocked": {
     "emptyPrompt": "프롬프트를 입력한 뒤 생성하세요",
-    "noTarget": "생성하려면 사용 가능한 모델을 설정하세요"
+    "noTarget": "생성하려면 사용 가능한 모델을 설정하세요",
+    "unsupportedReferences": "선택한 이미지 수가 이 동영상 모드와 일치하지 않습니다"
   },
   "task": {
     "document": "문서 생성 중",

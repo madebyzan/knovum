@@ -30,7 +30,8 @@
   "generating": "Wird generiert…",
   "blocked": {
     "emptyPrompt": "Eingabeaufforderung zum Generieren eingeben",
-    "noTarget": "Verfügbares Modell zum Generieren konfigurieren"
+    "noTarget": "Verfügbares Modell zum Generieren konfigurieren",
+    "unsupportedReferences": "Die ausgewählten Bilder passen nicht zum Videomodus"
   },
   "task": {
     "document": "Dokument wird erstellt",

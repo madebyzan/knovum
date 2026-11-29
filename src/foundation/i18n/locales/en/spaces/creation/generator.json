@@ -30,7 +30,8 @@
   "generating": "Generating…",
   "blocked": {
     "emptyPrompt": "Enter a prompt to generate",
-    "noTarget": "Configure an available model to generate"
+    "noTarget": "Configure an available model to generate",
+    "unsupportedReferences": "The selected images do not match this video mode"
   },
   "task": {
     "document": "Generating document",

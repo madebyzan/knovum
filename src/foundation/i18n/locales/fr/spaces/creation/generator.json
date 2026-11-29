@@ -30,7 +30,8 @@
   "generating": "Génération…",
   "blocked": {
     "emptyPrompt": "Saisissez une instruction pour générer",
-    "noTarget": "Configurez un modèle disponible pour générer"
+    "noTarget": "Configurez un modèle disponible pour générer",
+    "unsupportedReferences": "Les images sélectionnées ne correspondent pas à ce mode vidéo"
   },
   "task": {
     "document": "Génération du document",

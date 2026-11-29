@@ -30,7 +30,8 @@
   "generating": "Gerando…",
   "blocked": {
     "emptyPrompt": "Digite um comando para gerar",
-    "noTarget": "Configure um modelo disponível para gerar"
+    "noTarget": "Configure um modelo disponível para gerar",
+    "unsupportedReferences": "As imagens selecionadas não correspondem a este modo de vídeo"
   },
   "task": {
     "document": "Gerando documento",
