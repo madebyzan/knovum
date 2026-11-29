@@ -28,8 +28,8 @@ export function useGeneratorExecution(
     imageSpec: model.imageSpec,
     videoInputModes: model.videoInputModes,
     videoSpec: model.videoSpec,
-    loadingVideoSpec: model.loading,
-    videoUnavailable: model.unavailable,
+    loadingModelSpec: model.loading,
+    modelSpecUnavailable: model.unavailable,
   });
   return { ...references, ...model, ...readiness };
 }
