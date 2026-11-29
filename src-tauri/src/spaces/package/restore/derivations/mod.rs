@@ -62,8 +62,9 @@ pub(super) async fn insert(
                 .execute(&mut **tx).await.map_err(db::sql_error)?;
         }
         if let Some(video) = &row.generated_video {
-            sqlx::query("INSERT INTO spaces_generated_videos(derivation_id,prompt,aspect_ratio,duration_seconds,execution_source,operation_id) VALUES($1,$2,$3,$4,$5,$6)")
+            sqlx::query("INSERT INTO spaces_generated_videos(derivation_id,prompt,aspect_ratio,duration_seconds,input_mode,execution_source,operation_id) VALUES($1,$2,$3,$4,$5,$6,$7)")
                 .bind(&row.id).bind(&video.prompt).bind(&video.aspect_ratio).bind(video.duration_seconds)
+                .bind(video.input_mode.as_str())
                 .bind(sqlx::types::Json(&video.execution_source)).bind(&video.operation_id)
                 .execute(&mut **tx).await.map_err(db::sql_error)?;
         }

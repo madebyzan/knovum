@@ -1,6 +1,8 @@
 use serde::Deserialize;
 use serde_json::Value;
 
+use crate::ai::contracts::VideoInputMode;
+
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PackageDerivation {
@@ -42,6 +44,7 @@ pub struct PackageGeneratedVideo {
     pub prompt: String,
     pub aspect_ratio: String,
     pub duration_seconds: i64,
+    pub input_mode: VideoInputMode,
     pub execution_source: crate::ai::tasks::ExecutionSource,
     pub operation_id: Option<String>,
 }

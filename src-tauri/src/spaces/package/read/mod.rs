@@ -29,6 +29,7 @@ pub fn read_package(
     let mut archive = ZipArchive::new(file).map_err(|error| error.to_string())?;
     let total = validation::validate_archive(&mut archive, cancellation)?;
     let manifest = read_text_entry(&mut archive, "manifest.json", MAX_MANIFEST, cancellation)?;
+    let manifest = validation::upgrade_manifest(&manifest)?;
     validation::validate_manifest_version(&manifest)?;
     let index: Vec<AssetIndex> = serde_json::from_str(&read_text_entry(
         &mut archive,

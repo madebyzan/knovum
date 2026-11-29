@@ -81,7 +81,7 @@ pub(super) async fn load(
                 }),
             );
         }
-        let video = sqlx::query("SELECT prompt,aspect_ratio AS aspectRatio,duration_seconds AS durationSeconds,execution_source AS executionSource,operation_id AS operationId FROM spaces_generated_videos WHERE derivation_id=?")
+        let video = sqlx::query("SELECT prompt,aspect_ratio AS aspectRatio,duration_seconds AS durationSeconds,input_mode AS inputMode,execution_source AS executionSource,operation_id AS operationId FROM spaces_generated_videos WHERE derivation_id=?")
             .bind(&id).fetch_optional(&mut **tx).await.map_err(db::sql_error)?;
         if let Some(row) = video {
             value.as_object_mut().ok_or("Exported derivation must be an object")?.insert(
@@ -89,6 +89,7 @@ pub(super) async fn load(
                     "prompt": row.try_get::<String, _>("prompt").map_err(db::sql_error)?,
                     "aspectRatio": row.try_get::<String, _>("aspectRatio").map_err(db::sql_error)?,
                     "durationSeconds": row.try_get::<i64, _>("durationSeconds").map_err(db::sql_error)?,
+                    "inputMode": row.try_get::<String, _>("inputMode").map_err(db::sql_error)?,
                     "executionSource": super::decode::decode_json(&row, "executionSource")?,
                     "operationId": row.try_get::<Option<String>, _>("operationId").map_err(db::sql_error)?,
                 }),
