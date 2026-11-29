@@ -32,6 +32,9 @@ const { textarea } = useTextareaAutosize();
 
 
 const kind = computed(() => GENERATOR_KINDS[props.generator.kind]);
+const imageReferenceCount = computed(
+  () => references.value.filter((reference) => reference.kind === "image").length,
+);
 const frame = computed(() => generatorFrame(props.generator));
 const prompt = computed({
   get: () => props.generator.prompt,
@@ -136,6 +139,7 @@ onMounted(() => {
         <SpaceCanvasGeneratorShape
           :generator="generator"
           :image-spec="imageSpec"
+          :image-reference-count="imageReferenceCount"
           :video-spec="videoSpec"
           :video-input-modes="videoInputModes"
         />
