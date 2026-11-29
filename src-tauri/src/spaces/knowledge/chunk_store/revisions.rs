@@ -29,7 +29,7 @@ impl NodeChunkRevisions {
 pub(in crate::spaces) async fn load_revision_contracts(
     tx: &mut Transaction<'_, Sqlite>,
     space_id: &str,
-    node_ids: &[String],
+    node_ids: &[&str],
 ) -> Result<HashMap<String, NodeChunkRevisions>, String> {
     if node_ids.is_empty() {
         return Ok(HashMap::new());

@@ -7,11 +7,10 @@ mod recovery;
 mod tests;
 use std::{
     fs,
-    io::{Read, Write},
+    io::Write,
     path::{Path, PathBuf},
 };
 
-use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::contracts::{SpeechAudioOutput, SpeechSegmentRenderOutput};
@@ -165,17 +164,7 @@ fn cleanup_failed_output(path: &Path, mut cause: String) -> String {
 }
 
 pub(super) fn hash_file(path: &Path) -> Result<String, String> {
-    let mut file = fs::File::open(path).map_err(|error| error.to_string())?;
-    let mut digest = Sha256::new();
-    let mut buffer = [0_u8; 1024 * 1024];
-    loop {
-        let read = file.read(&mut buffer).map_err(|error| error.to_string())?;
-        if read == 0 {
-            break;
-        }
-        digest.update(&buffer[..read]);
-    }
-    Ok(hex::encode(digest.finalize()))
+    crate::file_inspection::file_hex_digest(path)
 }
 
 fn validate_audio_payload(

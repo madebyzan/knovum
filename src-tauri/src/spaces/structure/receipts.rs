@@ -2,12 +2,8 @@ use serde::{de::DeserializeOwned, Serialize};
 use sha2::{Digest, Sha256};
 use sqlx::{Row, Sqlite, Transaction};
 
-use super::edit_contract::{ExecuteSpaceEditRequest, SpaceEditReceipt};
+use super::edit_contract::SpaceEditReceipt;
 use crate::spaces::db;
-
-pub(super) fn request_digest(request: &ExecuteSpaceEditRequest) -> Result<String, String> {
-    digest(request)
-}
 
 pub(crate) fn digest<T: Serialize>(request: &T) -> Result<String, String> {
     let encoded = serde_json::to_vec(request).map_err(db::json_error)?;

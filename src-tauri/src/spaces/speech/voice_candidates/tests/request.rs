@@ -26,9 +26,12 @@ fn request() -> DraftVoiceCandidateRequest {
 fn model_identity_is_frozen_and_unsupported_controls_are_rejected() {
     let mut value = request();
     assert!(validate_request(&value).is_ok());
-    let original = request_digest(&value).unwrap();
+    let original = crate::spaces::structure::receipts::digest(&value).unwrap();
     value.model = super::super::VoiceModel::VoxCpm2;
-    assert_ne!(original, request_digest(&value).unwrap());
+    assert_ne!(
+        original,
+        crate::spaces::structure::receipts::digest(&value).unwrap()
+    );
     value.source = VoiceCandidateSource::Designed {
         description: "温暖的女声".into(),
     };

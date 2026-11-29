@@ -1,6 +1,5 @@
 use serde::Deserialize;
 use serde_json::json;
-use sha2::{Digest, Sha256};
 
 use super::{
     DraftVoiceCandidateRequest, ReferenceSourceSnapshot, VoiceCandidateSource,
@@ -19,7 +18,7 @@ pub(super) async fn start(
     super::require_uuid(&request.request_id, "Voice candidate request identity")?;
     validate_and_normalize_request(&mut request)?;
     let (cancellation, _lease) = super::super::cancellation::acquire(&request.request_id)?;
-    let incoming_digest = request_digest(&request)?;
+    let incoming_digest = crate::spaces::structure::receipts::digest(&request)?;
     let pool = db::pool(app).await?;
     if let Some((scope_kind, home_space_id, kind, input)) =
         sqlx::query_as::<_, (String, Option<String>, String, String)>(
@@ -177,11 +176,6 @@ struct VoiceCandidateRunInput {
     workflow: String,
     request_digest: String,
     reference_source: Option<ReferenceSourceSnapshot>,
-}
-
-fn request_digest(request: &DraftVoiceCandidateRequest) -> Result<String, String> {
-    let bytes = serde_json::to_vec(request).map_err(db::json_error)?;
-    Ok(hex::encode(Sha256::digest(bytes)))
 }
 
 pub(super) fn normalize_design_prompt(prompt: &str) -> Result<String, String> {

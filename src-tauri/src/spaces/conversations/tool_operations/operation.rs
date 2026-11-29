@@ -48,7 +48,7 @@ pub(crate) async fn invoke(
     if run.state.is_terminal() || run.state == runs::RunState::Paused {
         return Err("conversation-tool-run-inactive".into());
     }
-    let digest = super::context_digest(&call.arguments)?;
+    let digest = crate::spaces::structure::receipts::digest(&call.arguments)?;
     let id = uuid::Uuid::new_v4().to_string();
     let now = crate::foundation::clock::unix_time_millis()?;
     let mut tx = db::begin_write(pool).await?;
