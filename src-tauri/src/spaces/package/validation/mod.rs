@@ -65,6 +65,65 @@ pub fn validate_relative_path(path: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// One-time v1 to v2 manifest migration. The v1 source list was unordered, so an old
+/// two-image request cannot be reinterpreted as a first/last-frame task.
+pub fn upgrade_manifest(manifest: &str) -> Result<String, String> {
+    let mut value: serde_json::Value = serde_json::from_str(manifest)
+        .map_err(|error| format!("Space package manifest is invalid JSON: {error}"))?;
+    let object = value
+        .as_object_mut()
+        .ok_or_else(|| "Space package manifest must be an object".to_string())?;
+    if object.get("format").and_then(serde_json::Value::as_str) != Some("knovum-space") {
+        return Err("Unsupported Space package format".into());
+    }
+    let version = object
+        .get("version")
+        .and_then(serde_json::Value::as_u64)
+        .ok_or_else(|| "Space package version is required".to_string())?;
+    match version {
+        1 => {
+            let derivations = object
+                .get_mut("derivations")
+                .and_then(serde_json::Value::as_array_mut)
+                .ok_or_else(|| "Space package derivations must be an array".to_string())?;
+            for derivation in derivations {
+                let image_count = derivation
+                    .get("inputs")
+                    .and_then(serde_json::Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter(|input| {
+                        input
+                            .get("sourceSnapshot")
+                            .and_then(|snapshot| snapshot.get("kind"))
+                            .and_then(serde_json::Value::as_str)
+                            == Some("image")
+                    })
+                    .count();
+                let Some(video) = derivation
+                    .get_mut("generatedVideo")
+                    .and_then(serde_json::Value::as_object_mut)
+                else {
+                    continue;
+                };
+                if video.contains_key("inputMode") {
+                    return Err("Space package v1 video unexpectedly contains inputMode".into());
+                }
+                let mode = match image_count {
+                    0 => "text-to-video",
+                    1 => "image-to-video",
+                    _ => "reference-images",
+                };
+                video.insert("inputMode".into(), serde_json::Value::String(mode.into()));
+            }
+            object.insert("version".into(), serde_json::Value::from(2));
+        }
+        2 => {}
+        _ => return Err(format!("Unsupported Space package version; this build accepts v{}", super::PACKAGE_VERSION)),
+    }
+    serde_json::to_string(&value).map_err(|error| error.to_string())
+}
+
 pub fn validate_manifest_version(manifest: &str) -> Result<(), String> {
     let value: serde_json::Value = serde_json::from_str(manifest)
         .map_err(|error| format!("Space package manifest is invalid JSON: {error}"))?;
