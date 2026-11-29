@@ -29,8 +29,11 @@ onMounted(() => {
 async function updateAnalytics(enabled: boolean) {
   try {
     await analytics.setEnabled(enabled);
-    const result = enabled ? await analytics.recordAppStarted() : "disabled";
-    analyticsStatus.value = result === "not_configured" || result === "unavailable" ? result : undefined;
+    const consentPublication = enabled ? await analytics.recordAppStarted() : "disabled";
+    analyticsStatus.value =
+      consentPublication === "not_configured" || consentPublication === "unavailable"
+        ? consentPublication
+        : undefined;
   } catch (error) {
     toast.error(t("settings.general.saveFailed"));
     void logError(`Analytics consent could not be saved: ${formatErrorDiagnostic(error)}`);

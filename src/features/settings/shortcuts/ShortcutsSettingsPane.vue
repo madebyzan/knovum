@@ -6,7 +6,7 @@ import UiButton from "../../../shared/ui/UiButton.vue";
 import UiSearchInput from "../../../shared/ui/UiSearchInput.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
 import KeybindingRecorder from "./KeybindingRecorder.vue";
-import ShortcutItemRow from "./ShortcutItemRow.vue";
+import ShortcutBinding from "./ShortcutBinding.vue";
 import { useShortcutsEditor } from "./use-shortcuts-editor";
 
 const { t } = useI18n();
@@ -47,7 +47,7 @@ const {
         <div class="leading-relaxed">{{ t("settings.shortcuts.conflictWarning") }}</div>
       </div>
 
-      <ShortcutItemRow
+      <ShortcutBinding
         id="dictation"
         :title="t('settings.shortcuts.dictationLabel')"
         :description="t('settings.shortcuts.dictationDescription')"
@@ -75,7 +75,7 @@ const {
       :title="group.title"
       :description="t('settings.shortcuts.inAppDescription')"
     >
-      <ShortcutItemRow
+      <ShortcutBinding
         v-for="cmd in group.commands"
         :id="cmd.id"
         :key="cmd.id"

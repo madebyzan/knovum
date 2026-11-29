@@ -14,10 +14,7 @@ defineProps<{
   customizedLabel: string;
 }>();
 
-defineEmits<{
-  (e: "edit"): void;
-  (e: "reset"): void;
-}>();
+defineEmits<{ edit: []; reset: [] }>();
 </script>
 
 <template>

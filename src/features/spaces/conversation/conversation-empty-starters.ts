@@ -22,103 +22,97 @@ export interface ConversationStarter {
   readonly params?: Readonly<Record<string, string | number>>;
 }
 
-type StarterEntry = readonly [string, Component, string, string, string];
-
-function starter([id, icon, titleKey, descriptionKey, promptKey]: StarterEntry): ConversationStarter {
-  return { id, icon, titleKey, descriptionKey, promptKey };
-}
-
 const POPULATED_STARTERS = {
-  overview: starter([
-    "overview",
-    Map,
-    "spaces.conversation.empty.overview",
-    "spaces.conversation.empty.overviewDesc",
-    "spaces.conversation.empty.overviewPrompt",
-  ]),
-  brief: starter([
-    "brief",
-    FileText,
-    "spaces.conversation.empty.brief",
-    "spaces.conversation.empty.briefDesc",
-    "spaces.conversation.empty.briefPrompt",
-  ]),
-  compare: starter([
-    "compare",
-    Waypoints,
-    "spaces.conversation.empty.compare",
-    "spaces.conversation.empty.compareDesc",
-    "spaces.conversation.empty.comparePrompt",
-  ]),
-  takeaways: starter([
-    "takeaways",
-    ListChecks,
-    "spaces.conversation.empty.takeaways",
-    "spaces.conversation.empty.takeawaysDesc",
-    "spaces.conversation.empty.takeawaysPrompt",
-  ]),
-  gaps: starter([
-    "gaps",
-    Compass,
-    "spaces.conversation.empty.gaps",
-    "spaces.conversation.empty.gapsDesc",
-    "spaces.conversation.empty.gapsPrompt",
-  ]),
-  actions: starter([
-    "actions",
-    ListTodo,
-    "spaces.conversation.empty.actions",
-    "spaces.conversation.empty.actionsDesc",
-    "spaces.conversation.empty.actionsPrompt",
-  ]),
-};
+  overview: {
+    id: "overview",
+    icon: Map,
+    titleKey: "spaces.conversation.empty.overview",
+    descriptionKey: "spaces.conversation.empty.overviewDesc",
+    promptKey: "spaces.conversation.empty.overviewPrompt",
+  },
+  brief: {
+    id: "brief",
+    icon: FileText,
+    titleKey: "spaces.conversation.empty.brief",
+    descriptionKey: "spaces.conversation.empty.briefDesc",
+    promptKey: "spaces.conversation.empty.briefPrompt",
+  },
+  compare: {
+    id: "compare",
+    icon: Waypoints,
+    titleKey: "spaces.conversation.empty.compare",
+    descriptionKey: "spaces.conversation.empty.compareDesc",
+    promptKey: "spaces.conversation.empty.comparePrompt",
+  },
+  takeaways: {
+    id: "takeaways",
+    icon: ListChecks,
+    titleKey: "spaces.conversation.empty.takeaways",
+    descriptionKey: "spaces.conversation.empty.takeawaysDesc",
+    promptKey: "spaces.conversation.empty.takeawaysPrompt",
+  },
+  gaps: {
+    id: "gaps",
+    icon: Compass,
+    titleKey: "spaces.conversation.empty.gaps",
+    descriptionKey: "spaces.conversation.empty.gapsDesc",
+    promptKey: "spaces.conversation.empty.gapsPrompt",
+  },
+  actions: {
+    id: "actions",
+    icon: ListTodo,
+    titleKey: "spaces.conversation.empty.actions",
+    descriptionKey: "spaces.conversation.empty.actionsDesc",
+    promptKey: "spaces.conversation.empty.actionsPrompt",
+  },
+} satisfies Record<string, ConversationStarter>;
 
 const EMPTY_STARTERS: readonly ConversationStarter[] = [
-  starter([
-    "draft",
-    FileText,
-    "spaces.conversation.empty.draft",
-    "spaces.conversation.empty.draftDesc",
-    "spaces.conversation.empty.draftPrompt",
-  ]),
-  starter([
-    "plan",
-    Compass,
-    "spaces.conversation.empty.plan",
-    "spaces.conversation.empty.planDesc",
-    "spaces.conversation.empty.planPrompt",
-  ]),
-  starter([
-    "questions",
-    Lightbulb,
-    "spaces.conversation.empty.questions",
-    "spaces.conversation.empty.questionsDesc",
-    "spaces.conversation.empty.questionsPrompt",
-  ]),
-  starter([
-    "decision",
-    Scale,
-    "spaces.conversation.empty.decision",
-    "spaces.conversation.empty.decisionDesc",
-    "spaces.conversation.empty.decisionPrompt",
-  ]),
+  {
+    id: "draft",
+    icon: FileText,
+    titleKey: "spaces.conversation.empty.draft",
+    descriptionKey: "spaces.conversation.empty.draftDesc",
+    promptKey: "spaces.conversation.empty.draftPrompt",
+  },
+  {
+    id: "plan",
+    icon: Compass,
+    titleKey: "spaces.conversation.empty.plan",
+    descriptionKey: "spaces.conversation.empty.planDesc",
+    promptKey: "spaces.conversation.empty.planPrompt",
+  },
+  {
+    id: "questions",
+    icon: Lightbulb,
+    titleKey: "spaces.conversation.empty.questions",
+    descriptionKey: "spaces.conversation.empty.questionsDesc",
+    promptKey: "spaces.conversation.empty.questionsPrompt",
+  },
+  {
+    id: "decision",
+    icon: Scale,
+    titleKey: "spaces.conversation.empty.decision",
+    descriptionKey: "spaces.conversation.empty.decisionDesc",
+    promptKey: "spaces.conversation.empty.decisionPrompt",
+  },
 ];
 
-const SELECTION_SINGLE = starter([
-  "selection-single",
-  Focus,
-  "spaces.conversation.empty.selectionSingle",
-  "spaces.conversation.empty.selectionSingleDesc",
-  "spaces.conversation.empty.selectionSinglePrompt",
-]);
+const SELECTION_SINGLE: ConversationStarter = {
+  id: "selection-single",
+  icon: Focus,
+  titleKey: "spaces.conversation.empty.selectionSingle",
+  descriptionKey: "spaces.conversation.empty.selectionSingleDesc",
+  promptKey: "spaces.conversation.empty.selectionSinglePrompt",
+};
 
-const SELECTION_MULTI = starter([
-  "selection-multi",
-  Focus,
-  "spaces.conversation.empty.selectionMulti",
-  "spaces.conversation.empty.selectionMultiDesc",
-  "spaces.conversation.empty.selectionMultiPrompt",
-]);
+const SELECTION_MULTI: ConversationStarter = {
+  id: "selection-multi",
+  icon: Focus,
+  titleKey: "spaces.conversation.empty.selectionMulti",
+  descriptionKey: "spaces.conversation.empty.selectionMultiDesc",
+  promptKey: "spaces.conversation.empty.selectionMultiPrompt",
+};
 
 export function buildEmptyConversationStarters(input: {
   sourceCount: number;

@@ -32,12 +32,12 @@ export function useShellController(
     160,
     { immediate: false },
   );
-  function toggleSidebarPanel() {
+  function toggleSidebar() {
     setSidebarPinned(!sidebarPinned.value);
   }
   function toggleSidebarFromControl() {
     if (sidebarPinned.value) sidebarPreviewArmed.value = false;
-    toggleSidebarPanel();
+    toggleSidebar();
   }
   function setSidebarPinned(value: boolean) {
     sidebarPinned.value = value;
@@ -101,7 +101,7 @@ export function useShellController(
     openCommandPalette: () => (commandOpen.value = true),
     openSettings,
     openShortcuts: () => (shortcutsOpen.value = true),
-    toggleSidebar: toggleSidebarPanel,
+    toggleSidebar,
     toggleRightSidebar,
   });
   return {
