@@ -99,6 +99,15 @@ pub(crate) async fn deliver_png(
             url = upload => url.map_err(|error| error.to_string()),
         };
     }
+    if image.len() > MAX_INLINE_REFERENCE_BYTES {
+        return Err(format!(
+            "Reference image exceeds the {} MiB inline limit; configure object storage for larger images",
+            MAX_INLINE_REFERENCE_BYTES / (1024 * 1024),
+        ));
+    }
+    if cancellation.is_cancelled() {
+        return Err("Image generation was cancelled".into());
+    }
     Ok(format!("data:image/png;base64,{}", STANDARD.encode(image)))
 }
 
