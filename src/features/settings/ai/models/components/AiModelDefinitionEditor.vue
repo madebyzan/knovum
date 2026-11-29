@@ -48,7 +48,7 @@ const CAPABILITY_DEFINITIONS: readonly {
 
 function mediaCapabilityAvailable(capability: ExecutionCapability): boolean {
   if (capability === "image-generation") {
-    return props.modelSpec?.image?.inputModes.includes("text-to-image") === true;
+    return (props.modelSpec?.image?.inputModes.length ?? 0) > 0;
   }
   if (capability === "video-generation") {
     return (props.modelSpec?.video?.inputModes.length ?? 0) > 0;
@@ -157,7 +157,7 @@ function toggleCapability(capability: ExecutionCapability) {
     </p>
     <div v-else-if="!modelSpecFailed" class="mt-1 grid gap-1">
       <p
-        v-if="modelSpec?.image?.inputModes.includes('text-to-image')"
+        v-if="(modelSpec?.image?.inputModes.length ?? 0) > 0"
         class="text-caption text-fg-secondary"
       >{{ t("settings.ai.models.modelSpec.imageSupported") }}</p>
       <p
