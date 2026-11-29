@@ -86,11 +86,14 @@ impl ImageModelSpec {
         {
             return Err("A text-to-image request needs an aspect ratio".into());
         }
-        if let Some(ratio) = aspect_ratio {
+        if mode == ImageInputMode::TextToImage {
+            let ratio = aspect_ratio.expect("text-to-image requests require an aspect ratio");
             if !self.aspect_ratios.is_empty()
                 && !self.aspect_ratios.iter().any(|supported| supported == ratio)
             {
-                return Err(format!("The selected image model does not support the {ratio} aspect ratio"));
+                return Err(format!(
+                    "The selected image model does not support the {ratio} aspect ratio"
+                ));
             }
         }
         let total_reference_bytes = input.references().iter().try_fold(
