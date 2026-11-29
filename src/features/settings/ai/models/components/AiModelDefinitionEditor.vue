@@ -6,7 +6,6 @@ import { useI18n } from "vue-i18n";
 import type { AiModelDefinition } from "../../../../../shared/contracts/generated/AiModelDefinition";
 import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ExecutionCapability";
 import type { ModelSpec } from "../../../../../shared/contracts/generated/ModelSpec";
-import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ProviderDescriptor";
 import type { ProviderModelOption } from "../../../../../shared/contracts/generated/ProviderModelOption";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
 import AiModelIdentifierField from "./AiModelIdentifierField.vue";
@@ -16,7 +15,6 @@ const props = defineProps<{
   connectionId?: string | undefined;
   connectionBaseUrl?: string | undefined;
   supportsModelListing?: boolean | undefined;
-  provider: ProviderDescriptor["id"];
   modelSpec: ModelSpec | null;
   modelSpecLoading: boolean;
   modelSpecFailed: boolean;
