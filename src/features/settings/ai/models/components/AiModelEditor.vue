@@ -72,7 +72,7 @@ watch(
 
 const imageCapabilityValid = computed(() =>
   !draft.capabilities.includes("image-generation") ||
-  modelSpec.value?.image?.inputModes.includes("text-to-image") === true,
+  (modelSpec.value?.image?.inputModes.length ?? 0) > 0,
 );
 const videoCapabilityValid = computed(() =>
   !draft.capabilities.includes("video-generation") ||
