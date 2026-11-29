@@ -13,6 +13,15 @@
     "image": "Generazione di immagini",
     "video": "Generazione video"
   },
+  "modelSpec": {
+    "description": "Le funzionalità multimediali vengono verificate in base all’adattatore del provider e all’ID esatto del modello.",
+    "checking": "Verifica del supporto multimediale specifico del modello…",
+    "imageSupported": "Questo modello supporta la generazione di immagini.",
+    "imageUnavailable": "Non è disponibile un’implementazione verificata della generazione di immagini per questo ID modello.",
+    "videoSupported": "Questo modello supporta la generazione di video.",
+    "videoUnavailable": "Non è disponibile un’implementazione verificata della generazione di video per questo ID modello.",
+    "lookupFailed": "Impossibile recuperare le funzionalità del modello. Verifica provider, ID modello e connessione."
+  },
   "inUse": "Questo modello è in uso. Modifica i valori predefiniti delle attività prima di rimuovere le funzionalità selezionate o il modello.",
   "title": "Modelli",
   "count": "Modello {count} | Modelli {count}",
