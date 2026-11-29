@@ -40,7 +40,7 @@ export function useGeneratorReadiness(options: Options) {
     () => options.references.value.filter((reference) => reference.kind === "image").length,
   );
   const imageModeSupported = computed(() => {
-    if (options.generator.value.kind !== "image") return true;
+    if (options.generator.value.kind !== "image" || options.target.value?.type === "agent") return true;
     const count = imageReferenceCount.value;
     const modes = options.imageInputModes.value;
     if (!modes.length) return false;
