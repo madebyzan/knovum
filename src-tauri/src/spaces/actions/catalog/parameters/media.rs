@@ -2,6 +2,8 @@ use std::sync::OnceLock;
 
 use schemars::{schema_for, JsonSchema};
 use serde::Deserialize;
+
+use crate::ai::contracts::VideoInputMode;
 use serde_json::Value;
 
 #[derive(Clone, Copy, Debug, Deserialize, JsonSchema, ts_rs::TS)]
@@ -73,6 +75,7 @@ struct VideoParameters {
     aspect_ratio: VideoAspectRatio,
     #[schemars(range(min = 5, max = 15))]
     duration_seconds: u16,
+    mode: VideoInputMode,
 }
 
 pub(crate) fn image() -> &'static Value {
@@ -88,7 +91,6 @@ pub(crate) fn video() -> &'static Value {
     SCHEMA.get_or_init(|| {
         let mut schema = serde_json::to_value(schema_for!(VideoParameters))
             .expect("Space Action schema must serialize");
-        schema["properties"]["durationSeconds"]["enum"] = serde_json::json!([5, 10, 15]);
         schema
     })
 }

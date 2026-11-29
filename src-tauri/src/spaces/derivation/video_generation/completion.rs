@@ -62,8 +62,9 @@ pub async fn complete(
         .await?;
     crate::spaces::derivation::persist_output_node(&mut tx, &request.output_node_id, &data, now)
         .await?;
-    sqlx::query("INSERT INTO spaces_generated_videos(derivation_id,prompt,aspect_ratio,duration_seconds,execution_source,operation_id) VALUES($1,$2,$3,$4,$5,$6)")
+    sqlx::query("INSERT INTO spaces_generated_videos(derivation_id,prompt,aspect_ratio,duration_seconds,input_mode,execution_source,operation_id) VALUES($1,$2,$3,$4,$5,$6,$7)")
         .bind(&request.id).bind(&request.prompt).bind(request.aspect_ratio.as_str()).bind(request.duration_seconds)
+        .bind(request.mode.as_str())
         .bind(sqlx::types::Json(&generated.execution_source)).bind(generated.operation_id)
         .execute(&mut *tx).await.map_err(db::sql_error)?;
     sqlx::query("UPDATE spaces_knowledge_derivations SET status='completed',completed_at=$1,updated_at=$1 WHERE id=$2")

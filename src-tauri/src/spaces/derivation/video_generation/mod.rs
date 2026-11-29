@@ -13,7 +13,7 @@ use tauri::{ipc::Channel, AppHandle};
 
 use crate::ai::{
     capabilities::video::{self, VideoGenerationRequest},
-    contracts::{ExecutionCapability, GeneratedVideo},
+    contracts::{ExecutionCapability, GeneratedVideo, VideoInputMode},
     settings,
     tasks::{ExecutionSource, TaskExecutionTarget, TaskTargetSelection},
 };
@@ -29,6 +29,7 @@ pub struct GenerateVideoRequest {
     prompt: String,
     aspect_ratio: crate::spaces::actions::catalog::parameters::media::VideoAspectRatio,
     duration_seconds: u8,
+    mode: VideoInputMode,
     target: TaskTargetSelection,
 }
 #[derive(Serialize)]
@@ -81,6 +82,7 @@ async fn execute(
                 prompt: prepared.provider_prompt,
                 ratio: request.aspect_ratio.as_str().to_owned(),
                 duration_seconds: request.duration_seconds,
+                mode: request.mode,
                 reference_images: prepared.reference_images,
             },
             cancellation,
@@ -94,9 +96,10 @@ async fn execute(
                 app,
                 *runtime_kind,
                 format!(
-                    "Produce an MP4 video, requested duration {} seconds and ratio {}, using your own tools/Skills.\n{}",
+                    "Produce an MP4 video, requested duration {} seconds and ratio {}, in {} mode using your own tools/Skills. Preserve the distinct roles and ordering of reference images.\n{}",
                     request.duration_seconds,
                     request.aspect_ratio.as_str(),
+                    request.mode.as_str(),
                     prepared.provider_prompt
                 ),
                 prepared

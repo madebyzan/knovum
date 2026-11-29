@@ -33,6 +33,18 @@ pub async fn start(
     let pool = db::pool(app).await?;
     let asset_directory = asset_directory(app)?;
     let (references, reference_files) = write_references(pool, request, &asset_directory).await?;
+    VideoTaskInput::validate_reference_count(request.mode, references.len())
+        .map_err(|error| error.message)?;
+    if let TaskExecutionTarget::Model(model) = target {
+        video::validate_model_selection(
+            model,
+            request.mode,
+            references.len(),
+            request.duration_seconds,
+            request.aspect_ratio.as_str(),
+        )
+        .map_err(|error| error.message)?;
+    }
     let mut tx = db::begin_write(pool).await?;
     authority.require_active(&mut *tx).await?;
     source_inputs::pin_for_output(
