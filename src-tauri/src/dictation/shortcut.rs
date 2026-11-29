@@ -1,4 +1,4 @@
-use std::sync::RwLock;
+use std::sync::{PoisonError, RwLock};
 use tauri::{AppHandle, Runtime};
 use tauri_plugin_global_shortcut::GlobalShortcutExt;
 
@@ -6,11 +6,11 @@ use super::contracts::DictationShortcutStatus;
 
 pub(crate) const DEFAULT_DICTATION_SHORTCUT: &str = "CommandOrControl+Shift+Space";
 
-pub(crate) struct DictationShortcutManager {
+pub(crate) struct DictationShortcut {
     status: RwLock<DictationShortcutStatus>,
 }
 
-impl DictationShortcutManager {
+impl DictationShortcut {
     pub(crate) fn new() -> Self {
         Self {
             status: RwLock::new(DictationShortcutStatus {
@@ -27,7 +27,8 @@ impl DictationShortcutManager {
         shortcut: &str,
     ) -> DictationShortcutStatus {
         let global = app.global_shortcut();
-        let mut state = self.status.write().unwrap();
+        // A poisoned lock still holds a usable status; a global-shortcut callback must not panic.
+        let mut state = self.status.write().unwrap_or_else(PoisonError::into_inner);
         if state.registered {
             let _ = global.unregister(state.shortcut.as_str());
         }
@@ -57,7 +58,10 @@ impl DictationShortcutManager {
     }
 
     pub(crate) fn current_status(&self) -> DictationShortcutStatus {
-        self.status.read().unwrap().clone()
+        self.status
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
     }
 }
 

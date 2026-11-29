@@ -34,7 +34,7 @@ mod runtime {
         contracts::{DictationShortcutStatus, DictationSnapshot},
         engine::{DictationAction, DictationEngine},
         insertion,
-        shortcut::{DictationShortcutManager, DEFAULT_DICTATION_SHORTCUT},
+        shortcut::{DictationShortcut, DEFAULT_DICTATION_SHORTCUT},
     };
     use crate::foundation::app_error::{AppError, AppResult};
 
@@ -56,7 +56,7 @@ mod runtime {
         tauri::plugin::Builder::new("dictation")
             .setup(|app, _api| {
                 app.manage(Arc::new(DictationEngine::start(app.clone())));
-                let manager = Arc::new(DictationShortcutManager::new());
+                let manager = Arc::new(DictationShortcut::new());
                 manager.register_shortcut(app, DEFAULT_DICTATION_SHORTCUT);
                 app.manage(manager);
                 Ok(())
@@ -109,7 +109,7 @@ mod runtime {
 
     #[tauri::command]
     fn get_dictation_shortcut(
-        manager: State<'_, Arc<DictationShortcutManager>>,
+        manager: State<'_, Arc<DictationShortcut>>,
     ) -> AppResult<DictationShortcutStatus> {
         Ok(manager.current_status())
     }
@@ -117,7 +117,7 @@ mod runtime {
     #[tauri::command]
     fn set_dictation_shortcut<R: Runtime>(
         app: AppHandle<R>,
-        manager: State<'_, Arc<DictationShortcutManager>>,
+        manager: State<'_, Arc<DictationShortcut>>,
         shortcut: String,
     ) -> AppResult<DictationShortcutStatus> {
         if shortcut.trim().is_empty() {
@@ -129,7 +129,7 @@ mod runtime {
     #[tauri::command]
     fn reset_dictation_shortcut<R: Runtime>(
         app: AppHandle<R>,
-        manager: State<'_, Arc<DictationShortcutManager>>,
+        manager: State<'_, Arc<DictationShortcut>>,
     ) -> AppResult<DictationShortcutStatus> {
         Ok(manager.register_shortcut(&app, DEFAULT_DICTATION_SHORTCUT))
     }
