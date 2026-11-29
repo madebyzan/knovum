@@ -39,6 +39,7 @@ pub fn video(provider: ProviderKind, model: &str) -> Option<VideoModelSpec> {
         ProviderKind::Grok => grok(model),
         ProviderKind::Kling => kling(model),
         ProviderKind::OpenRouter => openrouter(model),
+        ProviderKind::Hunyuan => hunyuan(model),
         _ => None,
     }
 }
@@ -247,6 +248,18 @@ fn kling(model: &str) -> Option<VideoModelSpec> {
     }
 }
 
+fn hunyuan(model: &str) -> Option<VideoModelSpec> {
+    use VideoInputMode::{ImageToVideo as Image, TextToVideo as Text};
+
+    match model {
+        "hy-video-v1.5" => Some(spec(vec![
+            operation(Text, 0, &[5], &["16:9", "9:16", "1:1", "4:3", "3:4"]),
+            operation(Image, 1, &[5], &[]),
+        ])),
+        _ => None,
+    }
+}
+
 fn openrouter(model: &str) -> Option<VideoModelSpec> {
     use VideoInputMode::{FirstLastFrame as Frames, ImageToVideo as Image, TextToVideo as Text};
 
@@ -303,6 +316,22 @@ mod tests {
             5
         );
         assert!(references.operation(VideoInputMode::TextToVideo).is_none());
+    }
+
+    #[test]
+    fn hunyuan_hy_video_v1_5_matches_the_tokenhub_contract() {
+        let model = video(ProviderKind::Hunyuan, "hy-video-v1.5").unwrap();
+        let text = model.operation(VideoInputMode::TextToVideo).unwrap();
+        assert_eq!(text.supported_durations_seconds, [5]);
+        assert_eq!(
+            text.aspect_ratios,
+            ["16:9", "9:16", "1:1", "4:3", "3:4"]
+        );
+        let image = model.operation(VideoInputMode::ImageToVideo).unwrap();
+        assert_eq!(image.max_reference_images, 1);
+        assert!(image.aspect_ratios.is_empty());
+        assert!(model.operation(VideoInputMode::FirstLastFrame).is_none());
+        assert!(video(ProviderKind::Hunyuan, "hy-video-v1.4").is_none());
     }
 
     #[test]

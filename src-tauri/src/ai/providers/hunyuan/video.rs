@@ -6,9 +6,10 @@ use tokio_util::sync::CancellationToken;
 use super::endpoint;
 use crate::ai::{
     contracts::{
-        GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
+        GeneratedVideo, ProviderKind, VideoGenerationCapability, VideoGenerationInput,
         VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission, VideoModelSpec, VideoTaskInput,
     },
+    providers::video_model_catalog,
     transport::{http_client, response, SecurityContext},
 };
 use crate::foundation::app_error::{AppError, AppResult};
@@ -46,8 +47,8 @@ struct JobError {
 }
 
 impl VideoGenerationCapability for HunyuanVideoAdapter {
-    fn model_spec(&self, _model: &str) -> Option<VideoModelSpec> {
-        None
+    fn model_spec(&self, model: &str) -> Option<VideoModelSpec> {
+        video_model_catalog::video(ProviderKind::Hunyuan, model)
     }
 
     fn accepts_reference_urls(&self) -> bool {
