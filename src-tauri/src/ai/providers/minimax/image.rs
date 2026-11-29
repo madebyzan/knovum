@@ -3,7 +3,7 @@ use serde::Deserialize;
 
 use super::endpoint;
 use crate::ai::{
-    contracts::{GeneratedImage, ImageGenerationCapability, ImageGenerationInput},
+    contracts::{GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageModelSpec},
     transport::{http_client, response, SecurityContext},
 };
 use crate::foundation::app_error::{AppError, AppResult};
@@ -35,6 +35,10 @@ struct BaseResponse {
 }
 
 impl ImageGenerationCapability for MiniMaxImageAdapter {
+    fn model_spec(&self, _provider: &str, model: &str) -> Option<ImageModelSpec> {
+        crate::ai::providers::image_model_catalog::image("minimax", model)
+    }
+
     fn generate<'a>(
         &'a self,
         ctx: &'a SecurityContext,
@@ -49,7 +53,7 @@ impl ImageGenerationCapability for MiniMaxImageAdapter {
             let model = ctx.model.as_str();
 
             let ratio = match req.require_aspect_ratio()? {
-                requested @ ("16:9" | "9:16" | "4:3" | "3:4") => requested,
+                requested @ ("16:9" | "9:16" | "4:3" | "3:4" | "3:2" | "2:3" | "21:9") => requested,
                 _ => "1:1",
             };
 
