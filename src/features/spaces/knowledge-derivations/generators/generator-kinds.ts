@@ -35,6 +35,9 @@ const IMAGE_ASPECT_RATIOS = [
   "2:3",
   "16:9",
   "9:16",
+  "4:3",
+  "3:4",
+  "21:9",
 ] as const satisfies readonly ImageAspectRatio[];
 const VIDEO_ASPECT_RATIOS = ["16:9", "9:16", "1:1"] as const satisfies readonly VideoAspectRatio[];
 
