@@ -16,7 +16,7 @@ use crate::spaces::{assets::asset_directory, db};
 /// Video providers read references from disk, so the rendered pixels are kept
 /// as files the Run owns until the provider is done with them.
 const MAX_REFERENCE_BYTES: usize = 32 * 1024 * 1024;
-const MAX_REFERENCES: usize = 10;
+const MAX_REFERENCES: usize = 30;
 
 pub struct PreparedVideo {
     pub path: String,
@@ -72,7 +72,7 @@ pub async fn start(
 }
 
 fn validate_request(request: &GenerateVideoRequest) -> Result<(), String> {
-    if !(5..=15).contains(&request.duration_seconds)
+    if !(1..=30).contains(&request.duration_seconds)
         || request.prompt.trim().is_empty()
         || request.prompt.encode_utf16().count() > 16_000
         || request
