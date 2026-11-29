@@ -27,6 +27,7 @@ vi.mock("../../session/space-store", () => ({
   }),
 }));
 
+import { createAppError } from "../../../../foundation/errors/app-error";
 import { createPlaybackClock } from "../playback/playback-clock";
 import { createVideoEditProject, type VideoEditProject } from "../project";
 import { visibleTicks } from "../timeline/scale";
@@ -114,7 +115,9 @@ describe("useVideoProjectSave conflict recovery", () => {
     const freshNode = makeVideoNode("Updated metadata title");
     storeNodes.value = [];
     saveContentMock
-      .mockRejectedValueOnce(new Error("Space node node-1 changed before this edit was saved"))
+      .mockRejectedValueOnce(
+        createAppError("node_content_stale", "Space node node-1 changed before this edit was saved"),
+      )
       .mockResolvedValueOnce({ ...freshNode.data, videoEditProject: project });
     loadProjectionMock.mockResolvedValueOnce({ nodes: [freshNode] });
 
@@ -138,7 +141,9 @@ describe("useVideoProjectSave conflict recovery", () => {
     const initialNode = makeVideoNode("Title", project);
     const divergedNode = makeVideoNode("Title", otherProject);
     storeNodes.value = [];
-    saveContentMock.mockRejectedValueOnce(new Error("Space node node-1 changed before this edit was saved"));
+    saveContentMock.mockRejectedValueOnce(
+      createAppError("node_content_stale", "Space node node-1 changed before this edit was saved"),
+    );
     loadProjectionMock.mockResolvedValueOnce({ nodes: [divergedNode] });
 
     const scope = effectScope();

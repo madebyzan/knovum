@@ -77,7 +77,7 @@ async fn apply_node_change(
     change: &NodeContentChange,
     actor_kind: &str,
     now: i64,
-) -> Result<(), String> {
+) -> Result<(), AppError> {
     let row = sqlx::query("SELECT kind, data FROM spaces_nodes WHERE space_id = $1 AND id = $2 AND deleted_at IS NULL")
         .bind(space_id)
         .bind(&change.id)
@@ -89,9 +89,14 @@ async fn apply_node_change(
     let previous_payload_json: String = row.try_get("data").map_err(db::sql_error)?;
     let before: Value = serde_json::from_str(&previous_payload_json).map_err(db::json_error)?;
     if !json_values_equal(&before, &change.expected_content) {
-        return Err(format!(
-            "Space node {} changed before this edit was saved",
-            change.id
+        // The Renderer recovers from a stale node by re-reading the projection, so it decides on
+        // this stable code rather than on the wording of the message.
+        return Err(AppError::new(
+            "node_content_stale",
+            format!(
+                "Space node {} changed before this edit was saved",
+                change.id
+            ),
         ));
     }
     let object_type_id =
