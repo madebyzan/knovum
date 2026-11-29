@@ -5,6 +5,7 @@ pub mod doubao;
 pub mod gemini;
 pub mod grok;
 pub mod hunyuan;
+pub mod image_model_catalog;
 pub mod image_references;
 pub mod kling;
 pub mod minimax;
