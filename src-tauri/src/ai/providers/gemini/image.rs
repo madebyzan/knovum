@@ -85,13 +85,18 @@ impl ImageGenerationCapability for GeminiImageAdapter {
                         "aspectRatio": req.require_aspect_ratio()?,
                     }
                 });
-                let response = client
+                let send = client
                     .post(url)
                     .header("x-goog-api-key", secret)
                     .json(&payload)
-                    .send()
-                    .await
-                    .map_err(response::provider_error)?;
+                    .send();
+                let response = tokio::select! {
+                    biased;
+                    _ = cancellation.cancelled() => {
+                        return Err(AppError::cancelled("Image generation was cancelled"));
+                    }
+                    response = send => response.map_err(response::provider_error)?,
+                };
                 let data: Value = check_status(response).await?;
                 data["predictions"][0]["bytesBase64Encoded"]
                     .as_str()
@@ -99,13 +104,19 @@ impl ImageGenerationCapability for GeminiImageAdapter {
                     .to_string()
             } else {
                 let url = format!("{endpoint}/models/{}:generateContent", ctx.model);
-                let response = client
+                let body = request_body(ctx, req, cancellation).await?;
+                let send = client
                     .post(url)
                     .header("x-goog-api-key", secret)
-                    .json(&request_body(ctx, req, cancellation).await?)
-                    .send()
-                    .await
-                    .map_err(response::provider_error)?;
+                    .json(&body)
+                    .send();
+                let response = tokio::select! {
+                    biased;
+                    _ = cancellation.cancelled() => {
+                        return Err(AppError::cancelled("Image generation was cancelled"));
+                    }
+                    response = send => response.map_err(response::provider_error)?,
+                };
                 let gemini_response: GeminiResponse = check_status(response).await?;
                 gemini_response
                     .encoded_image()
