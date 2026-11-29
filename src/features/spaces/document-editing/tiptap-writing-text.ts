@@ -1,4 +1,5 @@
 import type { Editor, JSONContent } from "@tiptap/vue-3";
+import { clamp } from "es-toolkit";
 
 import type { EditorTransformAction } from "../../../shared/contracts/generated/EditorTransformAction";
 import { serializeRangeAsMarkdown } from "./tiptap-ai-context";
@@ -80,8 +81,8 @@ export function captureSelectionOrCursor(
   const { doc, selection } = editor.state;
   const rawFrom = explicitRange?.from ?? selection.from;
   const rawTo = explicitRange?.to ?? selection.to;
-  const from = Math.max(0, Math.min(rawFrom, doc.content.size));
-  const to = Math.max(from, Math.min(rawTo, doc.content.size));
+  const from = clamp(rawFrom, 0, doc.content.size);
+  const to = clamp(rawTo, from, doc.content.size);
   const hasSelection = to > from;
   const text = hasSelection ? serializeRangeAsMarkdown(editor, from, to) : "";
   return { from, to, text, hasSelection };
@@ -132,7 +133,7 @@ function insertStructuredAt(
 
 function resolveInsertionTarget(editor: Editor, source: TransformSource, parsed: ParsedMarkdown | undefined) {
   const { doc } = editor.state;
-  const pos = Math.max(0, Math.min(source.to, doc.content.size));
+  const pos = clamp(source.to, 0, doc.content.size);
   if (parsed?.kind !== "blocks") return pos;
   const resolved = doc.resolve(pos);
   if (!source.hasSelection && resolved.depth === 1 && resolved.parent.type.name === "paragraph") {
@@ -173,7 +174,7 @@ export function insertGeneratedTextBelow(
   const normalized = normalizeGeneratedMarkdown(generated);
   if (!normalized) return false;
   const doc = editor.state.doc;
-  const clamped = Math.max(0, Math.min(source.to, doc.content.size));
+  const clamped = clamp(source.to, 0, doc.content.size);
   const resolved = doc.resolve(clamped);
   const insertPos = Math.min(resolved.depth >= 1 ? resolved.after(1) : clamped, doc.content.size);
   return insertStructuredAt(editor, insertPos, normalized, parseMarkdownPayload(editor, normalized));

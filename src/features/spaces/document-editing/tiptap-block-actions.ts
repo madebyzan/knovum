@@ -1,6 +1,7 @@
 import { Extension, type Editor } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { TextSelection } from "@tiptap/pm/state";
+import { clamp } from "es-toolkit";
 
 export type TurnIntoBlockKind =
   | "paragraph"
@@ -24,7 +25,7 @@ function resolveTopLevelBlock(editor: Editor, explicitPos?: number): TopLevelBlo
   const { doc, selection } = editor.state;
   if (doc.childCount === 0) return null;
   const targetPos = explicitPos ?? selection.from;
-  const clamped = Math.max(0, Math.min(targetPos, doc.content.size));
+  const clamped = clamp(targetPos, 0, doc.content.size);
   const resolved = doc.resolve(clamped);
   const index = resolved.depth >= 1 ? resolved.index(0) : Math.min(resolved.index(0), doc.childCount - 1);
   if (index < 0 || index >= doc.childCount) return null;

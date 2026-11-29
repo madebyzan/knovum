@@ -1,4 +1,5 @@
 import type { Editor } from "@tiptap/vue-3";
+import { clamp } from "es-toolkit";
 import { onBeforeUnmount, onMounted, shallowRef, type Ref, type ShallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
@@ -17,7 +18,7 @@ export interface ImageDropIndicator {
 function resolveBlockInsertPos(editor: Editor, targetIndex: number): number {
   const { doc } = editor.state;
   let pos = 0;
-  const clamped = Math.max(0, Math.min(targetIndex, doc.childCount));
+  const clamped = clamp(targetIndex, 0, doc.childCount);
   for (let i = 0; i < clamped; i += 1) pos += doc.child(i).nodeSize;
   return pos;
 }

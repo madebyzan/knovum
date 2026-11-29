@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 export interface ActiveMentionToken {
   readonly start: number;
   readonly end: number;
@@ -7,7 +9,7 @@ export interface ActiveMentionToken {
 const MENTION_PATTERN = /(?:^|\s)@([^\s@]*)$/u;
 
 export function findActiveMentionToken(text: string, caret: number): ActiveMentionToken | null {
-  const clamped = Math.max(0, Math.min(caret, text.length));
+  const clamped = clamp(caret, 0, text.length);
   const prefix = text.slice(0, clamped);
   const match = MENTION_PATTERN.exec(prefix);
   if (!match) return null;

@@ -12,6 +12,11 @@ import type { SpaceState } from "../session/session-state";
 
 const MAX_READING_HISTORY = 20;
 
+/** One nonce rule for every reader request: monotonic, so two actions in one millisecond still differ. */
+function nextNonce(previous: number | undefined): number {
+  return Math.max(Date.now(), (previous ?? 0) + 1);
+}
+
 export interface AskSidebarOptions {
   restart?: boolean;
   nodeIds?: string[];
@@ -63,11 +68,6 @@ export function createRightSidebarActions(
     state.readingHistoryIndex.value = trimmed.length - 1;
   }
 
-  function nextReadingNonce() {
-    const previous = state.readingTarget.value?.nonce ?? 0;
-    return Math.max(Date.now(), previous + 1);
-  }
-
   function openSourceReader(request: SourceReaderRequest) {
     const pane = resolvePane(request.nodeId, request.pane);
     if (!pane) return;
@@ -77,7 +77,7 @@ export function createRightSidebarActions(
       pane,
       locator: request.locator,
       quote: request.quote ?? request.locator?.quote?.exact,
-      nonce: nextReadingNonce(),
+      nonce: nextNonce(state.readingTarget.value?.nonce),
     };
   }
 
@@ -97,7 +97,11 @@ export function createRightSidebarActions(
     const pane = resolvePane(entry.nodeId, entry.pane);
     if (!pane) return;
     state.readingHistoryIndex.value = nextIndex;
-    state.readingTarget.value = { nodeId: entry.nodeId, pane, nonce: Date.now() };
+    state.readingTarget.value = {
+      nodeId: entry.nodeId,
+      pane,
+      nonce: nextNonce(state.readingTarget.value?.nonce),
+    };
   }
 
   function closeSourceReader() {
@@ -146,7 +150,11 @@ export function createRightSidebarActions(
       throw new Error("Source is not editable in Knovum");
     }
     await openDocumentEditor(node.id);
-    state.editorLocateRequest.value = { nodeId: node.id, locator: target.locator, nonce: Date.now() };
+    state.editorLocateRequest.value = {
+      nodeId: node.id,
+      locator: target.locator,
+      nonce: nextNonce(state.editorLocateRequest.value?.nonce),
+    };
   }
 
   return {

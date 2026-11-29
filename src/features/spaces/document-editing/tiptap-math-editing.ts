@@ -1,5 +1,6 @@
 import { TextSelection } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/vue-3";
+import { clamp } from "es-toolkit";
 
 import type { MathEditTarget } from "./tiptap-math";
 
@@ -11,7 +12,7 @@ export interface MathPopoverPosition {
 export function resolveMathNodePos(editor: Editor, target: MathEditTarget): number | null {
   if (editor.isDestroyed) return null;
   const nodeName = target.kind === "block" ? "blockMath" : "inlineMath";
-  const clamped = Math.max(0, Math.min(target.pos, editor.state.doc.content.size));
+  const clamped = clamp(target.pos, 0, editor.state.doc.content.size);
   const atPos = editor.state.doc.nodeAt(clamped);
   return atPos?.type.name === nodeName ? clamped : null;
 }
@@ -32,7 +33,7 @@ export function measureMathPopoverPosition(
         })();
   const width = Math.min(440, globalThis.innerWidth - 24);
   const center = (rect.left + rect.right) / 2 - width / 2;
-  const left = Math.min(Math.max(12, center), Math.max(12, globalThis.innerWidth - width - 12));
+  const left = clamp(center, 12, Math.max(12, globalThis.innerWidth - width - 12));
   const fitsBelow = rect.bottom + 110 <= globalThis.innerHeight - 12;
   const top = fitsBelow ? rect.bottom + 8 : Math.max(12, rect.top - 96);
   return { left: Math.round(left), top: Math.round(top) };

@@ -1,4 +1,5 @@
 import type { Editor } from "@tiptap/vue-3";
+import { clamp } from "es-toolkit";
 
 import type { EditorContextReference } from "../../../shared/contracts/generated/EditorContextReference";
 import type { EditorDocumentContext } from "../../../shared/contracts/generated/EditorDocumentContext";
@@ -47,8 +48,8 @@ function normalizeReferences(references?: readonly EditorContextReference[]): Ed
 
 export function serializeRangeAsMarkdown(editor: Editor, from: number, to: number): string {
   const { doc } = editor.state;
-  const clampedFrom = Math.max(0, Math.min(from, doc.content.size));
-  const clampedTo = Math.max(clampedFrom, Math.min(to, doc.content.size));
+  const clampedFrom = clamp(from, 0, doc.content.size);
+  const clampedTo = clamp(to, clampedFrom, doc.content.size);
   if (clampedTo <= clampedFrom) return "";
   const markdownManager = editor.markdown;
   if (!markdownManager) return doc.textBetween(clampedFrom, clampedTo, "\n\n", "\n");
@@ -74,8 +75,8 @@ export function extractEditorDocumentContext(
   options: ExtractEditorContextOptions = {},
 ): EditorDocumentContext {
   const doc = editor.state.doc;
-  const from = Math.max(0, Math.min(range.from, doc.content.size));
-  const to = Math.max(from, Math.min(range.to, doc.content.size));
+  const from = clamp(range.from, 0, doc.content.size);
+  const to = clamp(range.to, from, doc.content.size);
   const context: EditorDocumentContext = {};
   const documentTitle = options.documentTitle?.trim();
   const sectionHeading = findEnclosingSectionHeading(editor, from);

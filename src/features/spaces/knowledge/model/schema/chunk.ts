@@ -21,6 +21,12 @@ const rectSchema = z
     height: z.number().finite().positive(),
   })
   .strict();
+// Shared location fields: the same text-label limit and offset pair across the text locations.
+const optionalTextLabelSchema = z.string().max(16_000).optional();
+const textOffsetFields = {
+  startOffset: z.number().int().nonnegative().optional(),
+  endOffset: z.number().int().nonnegative().optional(),
+} as const;
 const locationSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("node") }).strict(),
   z
@@ -66,7 +72,7 @@ const locationSchema = z.discriminatedUnion("kind", [
     .object({
       kind: z.literal("sheet"),
       sheet: z.string().min(1).max(16_000),
-      range: z.string().max(16_000).optional(),
+      range: optionalTextLabelSchema,
       drawing: z
         .object({
           xEmu: z.number().int().safe(),
@@ -82,31 +88,28 @@ const locationSchema = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("markdown"),
-      heading: z.string().max(16_000).optional(),
-      startOffset: z.number().int().nonnegative().optional(),
-      endOffset: z.number().int().nonnegative().optional(),
+      heading: optionalTextLabelSchema,
+      ...textOffsetFields,
     })
     .strict(),
   z
     .object({
       kind: z.literal("note"),
-      blockId: z.string().max(16_000).optional(),
-      startOffset: z.number().int().nonnegative().optional(),
-      endOffset: z.number().int().nonnegative().optional(),
+      blockId: optionalTextLabelSchema,
+      ...textOffsetFields,
     })
     .strict(),
   z
     .object({
       kind: z.literal("website"),
-      section: z.string().max(16_000).optional(),
-      startOffset: z.number().int().nonnegative().optional(),
-      endOffset: z.number().int().nonnegative().optional(),
+      section: optionalTextLabelSchema,
+      ...textOffsetFields,
     })
     .strict(),
   z
     .object({
       kind: z.literal("code"),
-      path: z.string().max(16_000).optional(),
+      path: optionalTextLabelSchema,
       lineStart: z.number().int().positive(),
       lineEnd: z.number().int().positive(),
     })

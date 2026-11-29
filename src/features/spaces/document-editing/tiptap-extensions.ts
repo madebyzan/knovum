@@ -35,6 +35,18 @@ export interface SpaceTiptapExtensionExtras {
   readonly mathPlaceholders?: { readonly block?: string; readonly inline?: string };
 }
 
+function createPlaceholderExtension(placeholder: string) {
+  return Placeholder.configure({
+    showOnlyCurrent: true,
+    showOnlyWhenEditable: true,
+    placeholder: ({ node }) => {
+      if (node.type.name === "heading") return `H${String(node.attrs.level ?? 1)}`;
+      if (node.type.name === "paragraph") return placeholder;
+      return "";
+    },
+  });
+}
+
 function createMarkdownExtensions() {
   return [
     Markdown.configure({
@@ -75,15 +87,7 @@ export function createSpaceTiptapExtensions(
     }),
     ...createMarkdownExtensions(),
     FindAndReplace.configure({ searchDebounceMs: 120, injectCSS: false }),
-    Placeholder.configure({
-      showOnlyCurrent: true,
-      showOnlyWhenEditable: true,
-      placeholder: ({ node }) => {
-        if (node.type.name === "heading") return `H${String(node.attrs.level ?? 1)}`;
-        if (node.type.name === "paragraph") return placeholder;
-        return "";
-      },
-    }),
+    createPlaceholderExtension(placeholder),
     ReasoningTrace,
     createGroundedCitationExtension(openCitation),
   ];
@@ -94,14 +98,6 @@ export function createCanvasTextExtensions(placeholder: string, kind: "note" | "
     EditingResponder,
     ...createRichTextSchemaExtensions({ includeColor: kind === "text", interactiveSurface: false }),
     ...createMarkdownExtensions(),
-    Placeholder.configure({
-      showOnlyCurrent: true,
-      showOnlyWhenEditable: true,
-      placeholder: ({ node }) => {
-        if (node.type.name === "heading") return `H${String(node.attrs.level ?? 1)}`;
-        if (node.type.name === "paragraph") return placeholder;
-        return "";
-      },
-    }),
+    createPlaceholderExtension(placeholder),
   ];
 }
