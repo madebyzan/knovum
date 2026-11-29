@@ -7,9 +7,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::api_root;
 use crate::ai::{
-    contracts::{
-        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageReferenceSupport,
-    },
+    contracts::{GeneratedImage, ImageGenerationCapability, ImageGenerationInput},
     providers::image_references,
     transport::{http_client, response, SecurityContext},
 };
@@ -17,7 +15,6 @@ use crate::foundation::app_error::{AppError, AppResult};
 
 pub struct QianwenAiImageAdapter;
 
-const MAX_REFERENCE_BYTES: usize = 10 * 1024 * 1024;
 const IMAGE_TASK_TIMEOUT: Duration = Duration::from_secs(300);
 const INITIAL_POLL_INTERVAL: Duration = Duration::from_millis(1500);
 const POLL_STEP: Duration = Duration::from_millis(750);
