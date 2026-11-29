@@ -31,7 +31,9 @@ impl ReferenceApi {
             (ProviderKind::OpenAi, model)
                 if matches!(
                     model,
-                    "gpt-image-2"
+                    "gpt-image-1-mini"
+                        | "gpt-image-1.5"
+                        | "gpt-image-2"
                         | "gpt-image-2-2026-04-21"
                         | "gpt-image-2.5-sunburst"
                         | "gpt-image-2.5-sunburst-2026-09-08"
