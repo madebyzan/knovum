@@ -37,9 +37,14 @@ pub async fn generate(
     let image_generation = provider.as_image_generation().ok_or_else(|| {
         AppError::capability_not_supported(request.target.provider(), "image generation")
     })?;
-    let spec = ImageModelSpec::from_reference_support(
-        image_generation.reference_support(request.target.provider(), request.target.model()),
-    );
+    let spec = image_generation
+        .model_spec(request.target.provider(), request.target.model())
+        .ok_or_else(|| {
+            AppError::capability_not_supported(
+                request.target.provider(),
+                "the requested image model",
+            )
+        })?;
     validate(&request, &spec)?;
 
     let ctx = SecurityContext::from_target(&request.target).await?;
