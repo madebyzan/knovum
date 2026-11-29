@@ -50,7 +50,7 @@ impl ImageGenerationCapability for HunyuanImageAdapter {
         &'a self,
         ctx: &'a SecurityContext,
         req: &'a ImageGenerationInput,
-        _cancellation: &'a CancellationToken,
+        cancellation: &'a CancellationToken,
     ) -> BoxFuture<'a, AppResult<GeneratedImage>> {
         Box::pin(async move {
             let secret = ctx.require_api_key()?;
@@ -116,7 +116,12 @@ impl ImageGenerationCapability for HunyuanImageAdapter {
                     )
                 })?;
 
-            let bytes = response::download_image(&url).await?;
+            let bytes = tokio::select! {
+                _ = cancellation.cancelled() => {
+                    return Err(AppError::cancelled("Image generation was cancelled"));
+                }
+                downloaded = response::download_image(&url) => downloaded?,
+            };
             Ok(GeneratedImage {
                 bytes,
                 provider: ctx.provider.clone(),
