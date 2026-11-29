@@ -21,6 +21,18 @@ pub struct ImageModelSpec {
 }
 
 impl ImageModelSpec {
+    pub fn new(
+        input_modes: Vec<ImageInputMode>,
+        max_reference_images: u8,
+        max_bytes_per_image: usize,
+    ) -> Self {
+        Self {
+            input_modes,
+            max_reference_images,
+            max_bytes_per_image,
+        }
+    }
+
     pub fn from_reference_support(support: Option<ImageReferenceSupport>) -> Self {
         match support {
             Some(support) => {
