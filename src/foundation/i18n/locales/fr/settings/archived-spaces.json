@@ -5,9 +5,6 @@
     "action": "Restaurer l'espace de travail",
     "failed": "Impossible de restaurer l'espace de travail"
   },
-  "load": {
-    "failed": "Impossible de charger les espaces de travail archivés"
-  },
   "delete": {
     "action": "Supprimer définitivement",
     "title": "Supprimer définitivement « {title} » ?",

@@ -12,7 +12,11 @@
     "dictationPermissionDenied": "Le système d'exploitation a bloqué l'insertion de texte. Le texte reconnu est conservé ci-dessous.",
     "dictationEmptyResult": "Aucun texte insérable n'a été reconnu.",
     "dictationInsertionFailed": "L'insertion du texte a échoué. Le texte reconnu est conservé ci-dessous.",
-    "dictationFailed": "La dictée n'a pas pu être complétée."
+    "dictationFailed": "La dictée n'a pas pu être complétée.",
+    "localResourceUnavailable": "Le modèle de transcription local n'a pas pu être préparé ; l'enregistrement n'a pas démarré. Vérifiez les ressources de dictée et réessayez.",
+    "audioCaptureFailed": "Échec de la capture audio pendant l'enregistrement. Vérifiez le microphone sélectionné et réessayez.",
+    "dictationTargetUnavailable": "L'application de destination de la dictée n'est plus disponible. Ciblez la fenêtre de destination et réessayez.",
+    "dictationAudioCacheFailed": "L'audio enregistré n'a pas pu être mis en cache sur le disque ; rien n'a été transcrit. Vérifiez l'espace disque disponible et réessayez."
   },
   "result": {
     "title": "Résultat de la dictée",

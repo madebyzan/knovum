@@ -5,9 +5,6 @@
     "action": "Speicherplatz wiederherstellen",
     "failed": "Der Arbeitsbereich konnte nicht wiederhergestellt werden"
   },
-  "load": {
-    "failed": "Archivierte Arbeitsbereiche konnten nicht geladen werden"
-  },
   "delete": {
     "action": "Endgültig löschen",
     "title": "„{title}“ dauerhaft löschen?",

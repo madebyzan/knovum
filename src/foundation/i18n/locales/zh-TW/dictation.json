@@ -12,7 +12,11 @@
     "dictationPermissionDenied": "系統阻止了文字插入，識別結果已保留在下方。",
     "dictationEmptyResult": "沒有辨識到可插入的文字。",
     "dictationInsertionFailed": "文字插入失敗，辨識結果已保留在下方。",
-    "dictationFailed": "聽寫未能完成。"
+    "dictationFailed": "聽寫未能完成。",
+    "localResourceUnavailable": "無法準備本機轉錄模型，錄音未開始。請檢查聽寫資源後重試。",
+    "audioCaptureFailed": "錄音期間音訊擷取失敗。請檢查所選麥克風後重試。",
+    "dictationTargetUnavailable": "聽寫目標應用程式已不可用。請聚焦目標視窗後重試。",
+    "dictationAudioCacheFailed": "無法將錄音快取至磁碟，未進行轉錄。請檢查可用磁碟空間後重試。"
   },
   "result": {
     "title": "聽寫結果",

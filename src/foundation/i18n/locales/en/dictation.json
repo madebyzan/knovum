@@ -12,7 +12,11 @@
     "dictationPermissionDenied": "The operating system blocked text insertion. The recognized text is preserved below.",
     "dictationEmptyResult": "No insertable text was recognized.",
     "dictationInsertionFailed": "Text insertion failed. The recognized text is preserved below.",
-    "dictationFailed": "Dictation could not be completed."
+    "dictationFailed": "Dictation could not be completed.",
+    "localResourceUnavailable": "The local transcription model could not be prepared, so recording did not start. Check the dictation resources and try again.",
+    "audioCaptureFailed": "Audio capture failed while recording. Check the selected microphone and try again.",
+    "dictationTargetUnavailable": "The application to dictate into is no longer available. Focus the target window and try again.",
+    "dictationAudioCacheFailed": "The recorded audio could not be cached on disk, so nothing was transcribed. Check the available disk space and try again."
   },
   "result": {
     "title": "Dictation result",

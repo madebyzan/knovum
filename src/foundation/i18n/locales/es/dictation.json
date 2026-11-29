@@ -12,7 +12,11 @@
     "dictationPermissionDenied": "El sistema operativo bloqueó la inserción de texto. El texto reconocido se conserva a continuación.",
     "dictationEmptyResult": "No se reconoció ningún texto insertable.",
     "dictationInsertionFailed": "Error al insertar texto. El texto reconocido se conserva a continuación.",
-    "dictationFailed": "No se pudo completar el dictado."
+    "dictationFailed": "No se pudo completar el dictado.",
+    "localResourceUnavailable": "No se pudo preparar el modelo de transcripción local, por lo que la grabación no comenzó. Revise los recursos de dictado e inténtelo de nuevo.",
+    "audioCaptureFailed": "Error de captura de audio durante la grabación. Revise el micrófono seleccionado e inténtelo de nuevo.",
+    "dictationTargetUnavailable": "La aplicación destino del dictado ya no está disponible. Centre la ventana de destino e inténtelo de nuevo.",
+    "dictationAudioCacheFailed": "El audio grabado no se pudo almacenar en caché en el disco, por lo que no se transcribió nada. Compruebe el espacio libre e inténtelo de nuevo."
   },
   "result": {
     "title": "Resultado del dictado",

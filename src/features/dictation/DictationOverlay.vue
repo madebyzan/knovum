@@ -20,6 +20,10 @@ const MESSAGE_KEY_BY_ERROR_CODE: Record<string, string> = {
   audio_capture_empty: "dictation.errors.audioCaptureEmpty",
   unsupported_audio_format: "dictation.errors.unsupportedAudioFormat",
   unsupported_device: "dictation.errors.unsupportedDevice",
+  local_resource_unavailable: "dictation.errors.localResourceUnavailable",
+  dictation_target_unavailable: "dictation.errors.dictationTargetUnavailable",
+  dictation_audio_cache_failed: "dictation.errors.dictationAudioCacheFailed",
+  audio_capture_failed: "dictation.errors.audioCaptureFailed",
   dictation_focus_changed: "dictation.errors.dictationFocusChanged",
   dictation_permission_denied: "dictation.errors.dictationPermissionDenied",
   dictation_empty_result: "dictation.errors.dictationEmptyResult",
@@ -54,7 +58,9 @@ const resourceProgress = computed(() =>
 const transcriptDescription = computed(() => {
   const value = session.state.value;
   const key = value.errorCode ? MESSAGE_KEY_BY_ERROR_CODE[value.errorCode] : undefined;
-  return t(key ?? "dictation.result.description");
+  if (key) return t(key);
+  // An unmapped failure code must never fall through to the neutral caption: show what Rust reported.
+  return (value.errorCode && value.errorMessage) || t("dictation.result.description");
 });
 
 onMounted(() => {

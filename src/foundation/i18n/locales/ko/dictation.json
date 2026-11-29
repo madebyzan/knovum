@@ -12,7 +12,11 @@
     "dictationPermissionDenied": "운영 체제에서 텍스트 삽입을 차단했습니다. 인식된 텍스트는 아래에 보존됩니다.",
     "dictationEmptyResult": "삽입 가능한 텍스트가 인식되지 않았습니다.",
     "dictationInsertionFailed": "텍스트 삽입에 실패했습니다. 인식된 텍스트는 아래에 보존됩니다.",
-    "dictationFailed": "음성기록을 완료할 수 없습니다."
+    "dictationFailed": "음성기록을 완료할 수 없습니다.",
+    "localResourceUnavailable": "로컬 전사 모델을 준비할 수 없어 녹음이 시작되지 않았습니다. 받아쓰기 리소스를 확인하고 다시 시도하세요.",
+    "audioCaptureFailed": "녹음 중 오디오 캡처에 실패했습니다. 선택한 마이크를 확인하고 다시 시도하세요.",
+    "dictationTargetUnavailable": "받아쓰기 대상 애플리케이션을 더 이상 사용할 수 없습니다. 대상 창에 포커스한 후 다시 시도하세요.",
+    "dictationAudioCacheFailed": "녹음한 오디오를 디스크에 캐시할 수 없어 전사되지 않았습니다. 여유 디스크 공간을 확인하고 다시 시도하세요."
   },
   "result": {
     "title": "받아쓰기 결과",

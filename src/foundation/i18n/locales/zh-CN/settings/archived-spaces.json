@@ -5,9 +5,6 @@
     "action": "恢复空间",
     "failed": "恢复空间失败"
   },
-  "load": {
-    "failed": "无法加载已归档空间"
-  },
   "delete": {
     "action": "永久删除",
     "title": "永久删除“{title}”？",
