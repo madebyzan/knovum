@@ -4,6 +4,7 @@ use crate::ai::contracts::{
 
 const COMMON_RATIOS: &[&str] = &["16:9", "9:16", "1:1"];
 const WAN_RATIOS: &[&str] = &["16:9", "9:16", "1:1", "4:3", "3:4"];
+const WAN_3_RATIOS: &[&str] = &["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"];
 const WIDE_RATIOS: &[&str] = &["16:9", "9:16"];
 const GROK_RATIOS: &[&str] = &[
     "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "5:2",
@@ -139,7 +140,22 @@ fn dashscope(model: &str) -> Option<VideoModelSpec> {
     })
 }
 
+fn wan_3_0() -> VideoModelSpec {
+    use VideoInputMode::{FirstLastFrame as Frames, ImageToVideo as Image, ReferenceImages as Refs, TextToVideo as Text};
+
+    let durations = (2..=30).collect::<Vec<_>>();
+    spec(vec![
+        operation(Text, 0, &durations, WAN_3_RATIOS),
+        operation(Image, 1, &durations, &[]),
+        operation(Frames, 2, &durations, &[]),
+        operation(Refs, 10, &durations, WAN_3_RATIOS),
+    ])
+}
+
 fn qianwen_ai(model: &str) -> Option<VideoModelSpec> {
+    if matches!(model, "wan3.0-video" | "wan3.0-video-prime") {
+        return Some(wan_3_0());
+    }
     match model {
         "wan2.7-t2v"
         | "wan2.7-t2v-2026-06-12"
@@ -287,6 +303,27 @@ mod tests {
             5
         );
         assert!(references.operation(VideoInputMode::TextToVideo).is_none());
+    }
+
+    #[test]
+    fn qianwen_wan_3_0_operations_follow_the_platform_contract() {
+        for model_id in ["wan3.0-video", "wan3.0-video-prime"] {
+            let model = video(ProviderKind::QianwenAi, model_id).unwrap();
+            assert_eq!(
+                model.operation(VideoInputMode::ReferenceImages).unwrap().max_reference_images,
+                10
+            );
+            assert_eq!(
+                model.operation(VideoInputMode::ReferenceImages).unwrap().supported_durations_seconds,
+                (2..=30).collect::<Vec<_>>()
+            );
+            assert!(model.operation(VideoInputMode::TextToVideo).is_some());
+            assert!(model.operation(VideoInputMode::ImageToVideo).is_some());
+            assert!(model.operation(VideoInputMode::FirstLastFrame).is_some());
+        }
+        // DashScope requires a workspace-scoped Wan3.0 endpoint, which its built-in
+        // connection presets do not represent.
+        assert!(video(ProviderKind::DashScope, "wan3.0-video").is_none());
     }
 
     #[test]

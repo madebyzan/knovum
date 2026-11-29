@@ -52,6 +52,13 @@ impl VideoGenerationCapability for QianwenAiVideoAdapter{
 }
 
 fn build_video_payload<'a>(model:&'a str,prompt:&'a str,ratio:&'a str,duration:u8,input:&'a VideoTaskInput)->VideoSynthesisPayload<'a>{
+    let ratio = if model.starts_with("wan3.0-video")
+        && matches!(input, VideoTaskInput::ImageToVideo { .. } | VideoTaskInput::FirstLastFrame { .. })
+    {
+        "adaptive"
+    } else {
+        ratio
+    };
     let media=match input{
         VideoTaskInput::TextToVideo=>Vec::new(),
         VideoTaskInput::ImageToVideo{image}=>vec![VideoMediaReference{kind:"first_frame",url:image}],
