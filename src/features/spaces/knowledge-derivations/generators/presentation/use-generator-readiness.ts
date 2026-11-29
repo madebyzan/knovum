@@ -25,8 +25,8 @@ interface Options {
   imageSpec: ComputedRef<ImageModelSpec | null>;
   videoInputModes: ComputedRef<readonly VideoInputMode[]>;
   videoSpec: ComputedRef<VideoModelSpec | null>;
-  loadingVideoSpec: ComputedRef<boolean>;
-  videoUnavailable: ComputedRef<boolean>;
+  loadingModelSpec: ComputedRef<boolean>;
+  modelSpecUnavailable: ComputedRef<boolean>;
 }
 
 export function useGeneratorReadiness(options: Options) {
@@ -86,17 +86,17 @@ export function useGeneratorReadiness(options: Options) {
     if (options.unreadable.value) return "spaces.creation.generator.references.blocked.unreadable";
     if (!options.target.value || !canStartWith(readiness.value))
       return "spaces.creation.generator.blocked.noTarget";
-    if (options.generator.value.kind === "image" && options.loadingVideoSpec.value)
+    if (options.generator.value.kind === "image" && options.loadingModelSpec.value)
       return "spaces.creation.generator.blocked.loadingCapabilities";
-    if (options.generator.value.kind === "image" && options.videoUnavailable.value)
+    if (options.generator.value.kind === "image" && options.modelSpecUnavailable.value)
       return "spaces.creation.generator.blocked.unavailableModel";
     if (options.generator.value.kind === "image" && !imageModeSupported.value)
       return "spaces.creation.generator.blocked.unsupportedReferences";
     if (options.generator.value.kind === "image" && !parametersSupported.value)
       return "spaces.creation.generator.blocked.unsupportedParameters";
-    if (options.generator.value.kind === "video" && options.loadingVideoSpec.value)
+    if (options.generator.value.kind === "video" && options.loadingModelSpec.value)
       return "spaces.creation.generator.blocked.loadingCapabilities";
-    if (options.generator.value.kind === "video" && options.videoUnavailable.value)
+    if (options.generator.value.kind === "video" && options.modelSpecUnavailable.value)
       return "spaces.creation.generator.blocked.unavailableModel";
     if (options.generator.value.kind === "video" && !modeSupported.value)
       return "spaces.creation.generator.blocked.unsupportedMode";
@@ -114,8 +114,8 @@ export function useGeneratorReadiness(options: Options) {
     imageModeSupported.value &&
     referenceCountSupported.value &&
     parametersSupported.value &&
-    !options.loadingVideoSpec.value &&
-    !options.videoUnavailable.value &&
+    !options.loadingModelSpec.value &&
+    !options.modelSpecUnavailable.value &&
     options.sourcesReady.value &&
     operations.allows("derive"));
   return { readiness, blocked, ready };
