@@ -110,7 +110,10 @@ pub(crate) async fn generate_from_reference(
     cancellation: &CancellationToken,
 ) -> Result<Vec<u8>, String> {
     let endpoint = ctx.endpoint.trim_end_matches('/');
-    let reference = deliver_png(image, cancellation).await?;
+    let reference = match api {
+        ReferenceApi::OpenAi => None,
+        _ => Some(deliver_png(image, cancellation).await?),
+    };
     let (path, body) = match api {
         ReferenceApi::OpenAi => ("images/edits", serde_json::Value::Null),
         ReferenceApi::Grok => (
@@ -118,7 +121,7 @@ pub(crate) async fn generate_from_reference(
             serde_json::json!({
                 "model": ctx.model,
                 "prompt": prompt,
-                "image": reference,
+                "image": reference.as_deref().ok_or("Image reference URL was not prepared")?,
             }),
         ),
         ReferenceApi::Doubao => (
@@ -137,7 +140,7 @@ pub(crate) async fn generate_from_reference(
                 "prompt": prompt,
                 "input_references": [{
                     "type": "image_url",
-                    "image_url": {"url": reference},
+                    "image_url": {"url": reference.as_deref().ok_or("Image reference URL was not prepared")?},
                 }],
             }),
         ),
