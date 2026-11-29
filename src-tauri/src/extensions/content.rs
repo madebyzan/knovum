@@ -1,7 +1,7 @@
 use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeMap,
-    path::{Component, Path, PathBuf},
+    path::{Path, PathBuf},
 };
 use tauri::{AppHandle, Manager};
 use unicode_normalization::UnicodeNormalization;
@@ -27,16 +27,7 @@ pub(super) fn files_digest(files: &PackageFiles) -> String {
 }
 
 pub(super) fn validate_path(path: &str) -> Result<(), String> {
-    let invalid = path.is_empty()
-        || path.contains(['\\', ':', '<', '>', '"', '|', '?', '*'])
-        || path.chars().any(char::is_control)
-        || Path::new(path)
-            .components()
-            .any(|part| !matches!(part, Component::Normal(_)))
-        || path
-            .split('/')
-            .any(|part| part.is_empty() || part.ends_with(['.', ' ']) || windows_reserved(part));
-    if invalid {
+    if crate::foundation::archive_path::rejection(path).is_some() {
         Err(format!("package-path-invalid: {path}"))
     } else {
         Ok(())
@@ -45,14 +36,6 @@ pub(super) fn validate_path(path: &str) -> Result<(), String> {
 
 pub(in crate::extensions) fn filesystem_identity(path: &str) -> String {
     path.nfc().collect::<String>().to_lowercase()
-}
-
-fn windows_reserved(part: &str) -> bool {
-    let stem = part.split('.').next().unwrap_or("").to_ascii_uppercase();
-    matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
-        || (stem.len() == 4
-            && (stem.starts_with("COM") || stem.starts_with("LPT"))
-            && matches!(stem.as_bytes()[3], b'1'..=b'9'))
 }
 
 pub(super) fn validate_files(files: &PackageFiles) -> Result<(), String> {

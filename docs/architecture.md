@@ -78,8 +78,8 @@ exclusively to the retained Deep Agent.
   Desktop task presentation consumes
   neutral snapshots and does not open feature databases or enumerate their work.
 - `src-tauri/src/foundation/` owns independent error envelopes, blocking execution, clocks, job
-  admission, public-network validation, subprocess control and UTF-16 operations. It does not compose
-  product capabilities. Concrete `sqlite`, `preferences` and `secrets` owners remain explicit;
+  admission, public-network validation, the portable-path rules that untrusted archive members are
+  held to, subprocess control and UTF-16 operations. It does not compose product capabilities. Concrete `sqlite`, `preferences` and `secrets` owners remain explicit;
   persistence readiness depends on backup maintenance and is not neutral infrastructure.
 - `src-tauri/src/foundation/job_registry/` owns job leases and atomic maintenance admission. Engines expose
   reservations for their own registries; `backup/admission.rs` holds them while composing

@@ -1,7 +1,6 @@
 use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeSet,
-    fs::File,
     io::{Read, Write},
     path::{Component, Path, PathBuf},
 };
@@ -58,26 +57,12 @@ pub fn collect(root: &Path, archive_root: &str) -> Result<Vec<(ArchiveFile, Path
             ArchiveFile {
                 path,
                 size,
-                sha256: hash(entry.path())?,
+                sha256: crate::file_inspection::file_hex_digest(entry.path())?,
             },
             entry.path().into(),
         ));
     }
     Ok(files)
-}
-
-pub fn hash(path: &Path) -> Result<String, String> {
-    let mut file = File::open(path).map_err(|error| error.to_string())?;
-    let mut digest = Sha256::new();
-    let mut buffer = [0u8; 64 * 1024];
-    loop {
-        let read = file.read(&mut buffer).map_err(|error| error.to_string())?;
-        if read == 0 {
-            break;
-        }
-        digest.update(&buffer[..read]);
-    }
-    Ok(hex::encode(digest.finalize()))
 }
 
 pub fn copy_bounded(
@@ -120,36 +105,17 @@ pub fn copy_hashed(
 }
 
 pub fn validate_archive_path(path: &str) -> Result<(), String> {
-    if path.is_empty()
-        || path.contains('\\')
-        || path.contains(':')
-        || path.contains('\0')
-        || path.contains("//")
-        || Path::new(path).is_absolute()
-        || Path::new(path)
-            .components()
-            .any(|part| !matches!(part, Component::Normal(_)))
-    {
-        return Err(format!("Unsafe archive path: {path}"));
-    }
-    for component in path.split('/') {
-        if component.ends_with('.') || component.ends_with(' ') || windows_reserved(component) {
-            return Err(format!("Archive path is not portable: {path}"));
+    // The shared archive-path owner is the strictest of the two former copies, so a restored
+    // backup is held to the same portability rules as an extension package.
+    match crate::foundation::archive_path::rejection(path) {
+        Some(crate::foundation::archive_path::PathRejection::Structure) => {
+            Err(format!("Unsafe archive path: {path}"))
         }
+        Some(crate::foundation::archive_path::PathRejection::Portability) => {
+            Err(format!("Archive path is not portable: {path}"))
+        }
+        None => Ok(()),
     }
-    Ok(())
-}
-
-fn windows_reserved(component: &str) -> bool {
-    let stem = component
-        .split('.')
-        .next()
-        .unwrap_or_default()
-        .to_ascii_uppercase();
-    matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
-        || (stem.len() == 4
-            && matches!(&stem[..3], "COM" | "LPT")
-            && matches!(stem.as_bytes()[3], b'1'..=b'9'))
 }
 
 fn normalized(path: &Path) -> Result<String, String> {
