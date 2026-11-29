@@ -14,6 +14,7 @@ import { useCanvasGeneratorStore } from "../generator-store";
 const props = defineProps<{
   generator: CanvasGenerator;
   imageSpec: ImageModelSpec | null;
+  imageReferenceCount: number;
   videoSpec: VideoModelSpec | null;
   videoInputModes: readonly VideoInputMode[];
 }>();
@@ -49,6 +50,7 @@ const aspectRatios = computed(() => {
     return props.videoSpec.aspectRatios.map((value) => ({ value, label: value }));
   }
   if (isVideo.value && !props.videoInputModes.length) return [];
+  if (props.generator.kind === "image" && props.imageReferenceCount > 0) return [];
   if (props.generator.kind === "image" && props.imageSpec?.aspectRatios.length) {
     return props.imageSpec.aspectRatios.map((value) => ({ value, label: value }));
   }
