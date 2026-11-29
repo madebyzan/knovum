@@ -18,6 +18,7 @@ pub struct ImageModelSpec {
     pub input_modes: Vec<ImageInputMode>,
     pub max_reference_images: u8,
     pub max_bytes_per_image: usize,
+    pub max_total_reference_bytes: usize,
     /// Empty means the adapter accepts any aspect ratio exposed by the request contract.
     pub aspect_ratios: Vec<String>,
 }
@@ -32,6 +33,7 @@ impl ImageModelSpec {
             input_modes,
             max_reference_images,
             max_bytes_per_image,
+            max_total_reference_bytes: 64 * 1024 * 1024,
             aspect_ratios: Vec::new(),
         }
     }
@@ -90,6 +92,16 @@ impl ImageModelSpec {
             {
                 return Err(format!("The selected image model does not support the {ratio} aspect ratio"));
             }
+        }
+        let total_reference_bytes = input.references().iter().try_fold(
+            0usize,
+            |total, reference| total.checked_add(reference.png.len()),
+        ).ok_or_else(|| "Reference image byte count overflowed".to_owned())?;
+        if total_reference_bytes > self.max_total_reference_bytes {
+            return Err(format!(
+                "Reference images exceed this model's {} byte aggregate limit",
+                self.max_total_reference_bytes
+            ));
         }
         if input.references().iter().any(|reference| {
             reference.png.is_empty() || reference.width == 0 || reference.height == 0
