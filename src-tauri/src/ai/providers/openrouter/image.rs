@@ -3,7 +3,7 @@ use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
 use super::endpoint;
-use crate::ai::providers::image_references::{self, ReferenceApi, MAX_INLINE_REFERENCE_BYTES};
+use crate::ai::providers::image_references::{self, ReferenceApi};
 use crate::ai::{
     contracts::{
         GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageModelSpec, ImageReferenceSupport,
