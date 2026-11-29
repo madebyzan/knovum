@@ -13,6 +13,15 @@
     "image": "Bildgenerierung",
     "video": "Videogenerierung"
   },
+  "modelSpec": {
+    "description": "Medienfunktionen werden anhand des Anbieters und der genauen Modell-ID geprüft.",
+    "checking": "Modellspezifische Medienunterstützung wird geprüft …",
+    "imageSupported": "Bildgenerierung wird von diesem Modell unterstützt.",
+    "imageUnavailable": "Für diese Modell-ID ist keine verifizierte Bildgenerierung verfügbar.",
+    "videoSupported": "Videogenerierung wird von diesem Modell unterstützt.",
+    "videoUnavailable": "Für diese Modell-ID ist keine verifizierte Videogenerierung verfügbar.",
+    "lookupFailed": "Die Modellfunktionen konnten nicht abgerufen werden. Prüfe Anbieter, Modell-ID und Verbindung."
+  },
   "inUse": "Dieses Modell ist im Einsatz. Ändern Sie die Aufgabenstandards, bevor Sie ausgewählte Funktionen oder das Modell entfernen.",
   "title": "Modelle",
   "count": "{count}-Modell | {count}-Modelle",
