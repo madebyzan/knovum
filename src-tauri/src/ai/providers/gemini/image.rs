@@ -132,7 +132,7 @@ async fn request_body(
     cancellation: &CancellationToken,
 ) -> AppResult<Value> {
     let mut parts = vec![json!({ "text": req.prompt })];
-    for reference in &req.references() {
+    for reference in req.references() {
         parts.push(uploaded_part(ctx, reference, cancellation).await?);
     }
     let mut generation_config = json!({ "responseModalities": ["IMAGE"] });
