@@ -46,6 +46,7 @@ const {
   sources,
   preparing,
   unreadable,
+  imageSpec,
   videoSpec,
   videoInputModes,
   readiness,
@@ -134,6 +135,7 @@ onMounted(() => {
         </UiDropdownMenu>
         <SpaceCanvasGeneratorShape
           :generator="generator"
+          :image-spec="imageSpec"
           :video-spec="videoSpec"
           :video-input-modes="videoInputModes"
         />
