@@ -5,6 +5,28 @@ import { viteStaticCopy } from "vite-plugin-static-copy";
 
 const host = process.env.TAURI_DEV_HOST;
 
+// Order matters: "@tiptap/pm" must be matched before the catch-all "@tiptap" entry.
+const VENDOR_CHUNKS = [
+  ["/node_modules/pdfjs-dist/", "vendor-pdfjs"],
+  ["/node_modules/shiki/", "vendor-shiki"],
+  ["/node_modules/@shikijs/", "vendor-shiki"],
+  ["/node_modules/@tiptap/pm/", "vendor-prosemirror"],
+  ["/node_modules/prosemirror-", "vendor-prosemirror"],
+  ["/node_modules/@tiptap/", "vendor-tiptap"],
+  ["/node_modules/katex/", "vendor-katex"],
+  ["/node_modules/konva/", "vendor-konva"],
+  ["/node_modules/vue-konva/", "vendor-konva"],
+  ["/node_modules/mediabunny/", "vendor-mediabunny"],
+] as const;
+
+function vendorChunk(id: string): string | undefined {
+  // Shiki grammars and themes are per-language lazy chunks; grouping them would defeat loadLanguage().
+  if (id.includes("/node_modules/@shikijs/langs/") || id.includes("/node_modules/@shikijs/themes/")) {
+    return undefined;
+  }
+  return VENDOR_CHUNKS.find(([prefix]) => id.includes(prefix))?.[1];
+}
+
 export default defineConfig({
   plugins: [
     vue(),
@@ -25,23 +47,19 @@ export default defineConfig({
       ],
     }),
   ],
+  // Module workers must keep dynamic imports lazy; the IIFE default inlines every Shiki grammar.
+  worker: { format: "es" },
   build: {
+    // Platform floor is macOS 14 (Safari 17 WKWebView) and Windows 10 2004+ (evergreen WebView2).
+    target: "safari17",
+    modulePreload: { polyfill: false },
+    reportCompressedSize: false,
     rollupOptions: {
-      input: ["index.html"],
       output: {
         manualChunks(id) {
           const localeMatch = /\/src\/foundation\/i18n\/locales\/([^/]+)\//.exec(id);
           if (localeMatch) return `locale-${localeMatch[1]}`;
-          if (id.includes("/node_modules/pdfjs-dist/")) return "vendor-pdfjs";
-          if (id.includes("/node_modules/@tiptap/") || id.includes("/node_modules/prosemirror-")) {
-            return "vendor-tiptap";
-          }
-          if (id.includes("/node_modules/konva/") || id.includes("/node_modules/vue-konva/")) {
-            return "vendor-konva";
-          }
-          if (id.includes("/node_modules/shiki/")) return "vendor-shiki";
-          if (id.includes("/node_modules/mediabunny/")) return "vendor-mediabunny";
-          return undefined;
+          return vendorChunk(id);
         },
       },
     },
@@ -49,6 +67,8 @@ export default defineConfig({
   optimizeDeps: {
     include: [
       "@internationalized/date",
+      "@mermaid-js/layout-elk",
+      "@tiptap/vue-3",
       "@tauri-apps/api/app",
       "@tauri-apps/api/core",
       "@tauri-apps/api/dpi",
@@ -65,6 +85,9 @@ export default defineConfig({
       "docx-preview",
       "fast-fuzzy",
       "mediabunny",
+      "mermaid",
+      "pdfjs-dist/legacy/build/pdf.mjs",
+      "pdfjs-dist/legacy/web/pdf_viewer.mjs",
       "shiki",
       "shiki/engine/javascript",
       "tauri-plugin-clipboard-api",
@@ -76,6 +99,9 @@ export default defineConfig({
     port: 1420,
     strictPort: true,
     host: host || false,
+    warmup: {
+      clientFiles: ["./index.html", "./src/features/spaces/SpaceView.vue"],
+    },
     ...(host
       ? {
           hmr: {
