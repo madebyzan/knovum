@@ -14,8 +14,6 @@ use crate::foundation::app_error::{AppError, AppResult};
 
 pub struct KlingImageAdapter;
 
-/// Kling has no file API, so omni-image takes the pixels in the request body.
-const MAX_REFERENCE_BYTES: usize = 8 * 1024 * 1024;
 /// Kling's omni-image models are the ones verified to accept an image list.
 const OMNI_MODELS: [&str; 2] = ["kling-image-o1", "kling-v3-omni"];
 
