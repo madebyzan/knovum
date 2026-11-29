@@ -68,11 +68,14 @@ export function useGeneratorReadiness(options: Options) {
     }
   });
   const parametersSupported = computed(() => {
-    if (options.generator.value.kind !== "video" || options.target.value?.type === "agent") {
-      return true;
-    }
-    const spec = options.videoSpec.value;
     const generator = options.generator.value;
+    if (generator.kind === "image") {
+      if (options.target.value?.type === "agent") return true;
+      const ratios = options.imageSpec.value?.aspectRatios ?? [];
+      return !ratios.length || ratios.includes(generator.aspectRatio);
+    }
+    if (generator.kind !== "video" || options.target.value?.type === "agent") return true;
+    const spec = options.videoSpec.value;
     return Boolean(spec &&
       spec.supportedDurationsSeconds.includes(generator.durationSeconds) &&
       (!spec.aspectRatios.length || spec.aspectRatios.includes(generator.aspectRatio)) &&
@@ -89,6 +92,8 @@ export function useGeneratorReadiness(options: Options) {
       return "spaces.creation.generator.blocked.unavailableModel";
     if (options.generator.value.kind === "image" && !imageModeSupported.value)
       return "spaces.creation.generator.blocked.unsupportedReferences";
+    if (options.generator.value.kind === "image" && !parametersSupported.value)
+      return "spaces.creation.generator.blocked.unsupportedParameters";
     if (options.generator.value.kind === "video" && options.loadingVideoSpec.value)
       return "spaces.creation.generator.blocked.loadingCapabilities";
     if (options.generator.value.kind === "video" && options.videoUnavailable.value)
