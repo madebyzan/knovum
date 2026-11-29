@@ -70,13 +70,22 @@ watch(
   { immediate: true },
 );
 
-const imageCapabilityValid = computed(() =>
-  !draft.capabilities.includes("image-generation") ||
-  (modelSpec.value?.image?.inputModes.length ?? 0) > 0,
+const sameModelAsInitiallyConfigured = computed(
+  () => draft.model.trim() === initial.model.trim(),
 );
-const videoCapabilityValid = computed(() =>
-  !draft.capabilities.includes("video-generation") ||
-  (modelSpec.value?.video?.inputModes.length ?? 0) > 0,
+const imageCapabilityValid = computed(
+  () =>
+    !draft.capabilities.includes("image-generation") ||
+    (modelSpec.value?.image?.inputModes.length ?? 0) > 0 ||
+    (sameModelAsInitiallyConfigured.value &&
+      initial.capabilities.includes("image-generation")),
+);
+const videoCapabilityValid = computed(
+  () =>
+    !draft.capabilities.includes("video-generation") ||
+    (modelSpec.value?.video?.inputModes.length ?? 0) > 0 ||
+    (sameModelAsInitiallyConfigured.value &&
+      initial.capabilities.includes("video-generation")),
 );
 const valid = computed(
   () =>
