@@ -43,7 +43,7 @@ impl ImageGenerationCapability for MiniMaxImageAdapter {
         &'a self,
         ctx: &'a SecurityContext,
         req: &'a ImageGenerationInput,
-        _cancellation: &'a tokio_util::sync::CancellationToken,
+        cancellation: &'a tokio_util::sync::CancellationToken,
     ) -> BoxFuture<'a, AppResult<GeneratedImage>> {
         Box::pin(async move {
             let secret = ctx.require_api_key()?;
@@ -64,15 +64,19 @@ impl ImageGenerationCapability for MiniMaxImageAdapter {
                 "response_format": "url",
             });
 
-            let generation_response = client
+            let send = client
                 .post(format!("{endpoint}/image_generation"))
                 .bearer_auth(secret)
                 .json(&body)
-                .send()
-                .await
-                .map_err(response::provider_error)?
-                .error_for_status()
-                .map_err(response::provider_error)?;
+                .send();
+            let generation_response = tokio::select! {
+                _ = cancellation.cancelled() => {
+                    return Err(AppError::cancelled("Image generation was cancelled"));
+                }
+                response = send => response.map_err(response::provider_error)?
+                    .error_for_status()
+                    .map_err(response::provider_error)?,
+            };
             let generation_response: MiniMaxImageResponse =
                 response::read_json(generation_response, response::MAX_CONTROL_JSON_BYTES).await?;
 
@@ -99,7 +103,12 @@ impl ImageGenerationCapability for MiniMaxImageAdapter {
                     AppError::new("invalid_response", "MiniMax returned no image URL")
                 })?;
 
-            let image_bytes = response::download_image(&image_url).await?;
+            let image_bytes = tokio::select! {
+                _ = cancellation.cancelled() => {
+                    return Err(AppError::cancelled("Image generation was cancelled"));
+                }
+                downloaded = response::download_image(&image_url) => downloaded?,
+            };
 
             Ok(GeneratedImage {
                 bytes: image_bytes,
