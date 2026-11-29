@@ -2,6 +2,8 @@ import { admitAiRequirements } from "../../../foundation/ai/ai-readiness-admissi
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { ConversationTaskUpdate } from "../contracts/generated/ConversationTaskUpdate";
 import type { SubmitConversationTaskRequest } from "../contracts/generated/SubmitConversationTaskRequest";
+import { truncateUtf16 } from "../model/text";
+import { TITLE_UNITS } from "./answer-capture";
 import { restoreConversationDraftAfterFailure } from "./conversation-draft-recovery";
 import { startConversationTask } from "./conversation-ipc";
 import { pendingConversationMessage } from "./conversation-pending-message";
@@ -37,7 +39,7 @@ export function createConversationTaskSubmission(options: ConversationTaskSubmis
   function observe(task: StartedTask, request: SubmitConversationTaskRequest, submitted: number) {
     observeConversationRun({
       run: { id: task.accepted.runId, createdAt: Date.now() },
-      title: input.conversation.value?.title || request.prompt.slice(0, 80),
+      title: input.conversation.value?.title || truncateUtf16(request.prompt, TITLE_UNITS),
       onUpdate: (run) => {
         if (submitted !== generation) return;
         state.activeRun.value = run;
