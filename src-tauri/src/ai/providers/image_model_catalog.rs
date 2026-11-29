@@ -30,7 +30,7 @@ fn text_and_single_edit(max_bytes: usize) -> ImageModelSpec {
 /// inputs does not imply that this adapter implements those inputs.
 pub fn image(provider: &str, model: &str) -> Option<ImageModelSpec> {
     match provider {
-        "openai" | "openai-compatible" => openai(model),
+        "openai" => openai(model),
         "siliconflow" => siliconflow(model),
         "grok" => grok(model),
         "doubao" => doubao(model),
