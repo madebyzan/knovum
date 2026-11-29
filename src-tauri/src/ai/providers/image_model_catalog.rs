@@ -31,6 +31,7 @@ fn text_and_single_edit(max_bytes: usize) -> ImageModelSpec {
 pub fn image(provider: &str, model: &str) -> Option<ImageModelSpec> {
     match provider {
         "openai" | "openai-compatible" => openai(model),
+        "siliconflow" => siliconflow(model),
         "grok" => grok(model),
         "doubao" => doubao(model),
         "openrouter" => openrouter(model),
@@ -43,8 +44,18 @@ pub fn image(provider: &str, model: &str) -> Option<ImageModelSpec> {
 }
 
 fn openai(model: &str) -> Option<ImageModelSpec> {
-    matches!(model, "gpt-image-1.5" | "gpt-image-1" | "gpt-image-1-mini")
-        .then(text_only)
+    const MODELS: &[&str] = &[
+        "gpt-image-1-mini",
+        "gpt-image-2",
+        "gpt-image-2-2026-04-21",
+        "gpt-image-2.5-sunburst",
+        "gpt-image-2.5-sunburst-2026-09-08",
+        "gpt-image-2.5-flare",
+        "gpt-image-2.5-flare-2026-09-08",
+        "gpt-image-2.6-sunburst",
+        "gpt-image-2.6-flare",
+    ];
+    MODELS.contains(&model).then(text_only)
 }
 
 fn grok(model: &str) -> Option<ImageModelSpec> {
@@ -73,10 +84,17 @@ fn doubao(model: &str) -> Option<ImageModelSpec> {
 
 fn openrouter(model: &str) -> Option<ImageModelSpec> {
     const MODELS: &[&str] = &[
-        "openai/gpt-image-1.5",
-        "openai/gpt-image-1",
-        "google/gemini-3.1-flash-image-preview",
-        "google/gemini-3-pro-image-preview",
+        "openai/gpt-image-2",
+        "openai/gpt-image-2-2026-04-21",
+        "openai/gpt-image-2.5-sunburst",
+        "openai/gpt-image-2.5-sunburst-2026-09-08",
+        "openai/gpt-image-2.5-flare",
+        "openai/gpt-image-2.5-flare-2026-09-08",
+        "openai/gpt-image-2.6-sunburst",
+        "openai/gpt-image-2.6-flare",
+        "google/gemini-3.1-flash-image",
+        "google/gemini-3.1-flash-lite-image",
+        "google/gemini-3-pro-image",
         "bytedance-seed/seedream-5-5-261028",
         "bytedance-seed/seedream-5-0-pro-260628",
         "black-forest-labs/flux.2-pro",
@@ -87,6 +105,14 @@ fn openrouter(model: &str) -> Option<ImageModelSpec> {
     MODELS
         .contains(&model)
         .then(|| text_and_single_edit(INLINE_REFERENCE_BYTES))
+}
+
+fn siliconflow(model: &str) -> Option<ImageModelSpec> {
+    matches!(
+        model,
+        "Qwen/Qwen-Image-Edit" | "Qwen/Qwen-Image-Edit-2509"
+    )
+    .then(|| spec(&[ImageInputMode::ImageToImage], 1, INLINE_REFERENCE_BYTES))
 }
 
 fn dashscope(model: &str) -> Option<ImageModelSpec> {
@@ -131,22 +157,16 @@ fn dashscope(model: &str) -> Option<ImageModelSpec> {
 
 fn gemini(model: &str) -> Option<ImageModelSpec> {
     const MULTIMODAL_IMAGE_MODELS: &[&str] = &[
-        "gemini-3.1-flash-image-preview",
         "gemini-3.1-flash-image",
         "gemini-3.1-flash-lite-image",
         "gemini-3-pro-image",
-        "gemini-3-pro-image-preview",
+        "gemini-nano-banana-2.1",
     ];
     MULTIMODAL_IMAGE_MODELS.contains(&model).then(|| {
-        ImageModelSpec::new(
-            vec![
-                ImageInputMode::TextToImage,
-                ImageInputMode::ImageToImage,
-                ImageInputMode::MultiReference,
-            ],
-            14,
-            GEMINI_REFERENCE_BYTES,
-        )
+        // The adapter uploads every image supplied by Knovum. Until the
+        // provider-specific per-model limits are encoded, allow only one
+        // reference image rather than extrapolating a larger upstream limit.
+        text_and_single_edit(GEMINI_REFERENCE_BYTES)
     })
 }
 
