@@ -4,7 +4,7 @@ import { moveTextOverlay, updateTextOverlay } from "../edits/text";
 import { resizeTransition } from "../edits/transition";
 import { trimClip, type TrimEdge } from "../edits/trim";
 import type { VideoEditProject } from "../project";
-import { clipEndMs, clipLengthMs } from "../timing";
+import { clipEndMs } from "../timing";
 
 export type TimelineGesture =
   | { kind: "scrub" }
@@ -32,42 +32,50 @@ export interface GestureApplyContext {
   snapper: GestureSnapper;
 }
 
+type MoveGestureKind = TimelineGesture["kind"] & ("clip-move" | "audio-move" | "text-move");
+
+/** One timeline lane a block can be dragged along: where its items sit, and how to move one. */
+interface MovableLane {
+  span: (project: VideoEditProject, id: string) => { startMs: number; endMs: number } | undefined;
+  moveTo: (project: VideoEditProject, id: string, startMs: number) => VideoEditProject;
+}
+
+const MOVE_LANES: Record<MoveGestureKind, MovableLane> = {
+  "clip-move": {
+    span: (project, id) => {
+      const clip = project.videoTrack.clips.find((candidate) => candidate.id === id);
+      return clip && { startMs: clip.timelineStartMs, endMs: clipEndMs(clip) };
+    },
+    moveTo: moveClip,
+  },
+  "audio-move": {
+    span: (project, id) => {
+      const clip = project.audioTrack.clips.find((candidate) => candidate.id === id);
+      return clip && { startMs: clip.timelineStartMs, endMs: clipEndMs(clip) };
+    },
+    moveTo: moveAudioClip,
+  },
+  "text-move": {
+    span: (project, id) => project.textTrack.items.find((candidate) => candidate.id === id),
+    moveTo: moveTextOverlay,
+  },
+};
+
 function applyMoveGesture(
   ctx: GestureApplyContext,
-  gesture: Extract<TimelineGesture, { kind: "clip-move" | "audio-move" | "text-move" }>,
+  gesture: Extract<TimelineGesture, { kind: MoveGestureKind }>,
 ): VideoEditProject {
   const { project, pointerMs, event, snapper } = ctx;
-  if (gesture.kind === "clip-move") {
-    const clip = project.videoTrack.clips.find((c) => c.id === gesture.id);
-    if (!clip) return project;
-    const start = snapper.snapBlockStart(
-      pointerMs - gesture.grabMs,
-      clipLengthMs(clip),
-      [clip.timelineStartMs, clipEndMs(clip)],
-      event,
-    );
-    return moveClip(project, gesture.id, start);
-  }
-  if (gesture.kind === "audio-move") {
-    const clip = project.audioTrack.clips.find((c) => c.id === gesture.id);
-    if (!clip) return project;
-    const start = snapper.snapBlockStart(
-      pointerMs - gesture.grabMs,
-      clipLengthMs(clip),
-      [clip.timelineStartMs, clipEndMs(clip)],
-      event,
-    );
-    return moveAudioClip(project, gesture.id, start);
-  }
-  const item = project.textTrack.items.find((c) => c.id === gesture.id);
-  if (!item) return project;
+  const lane = MOVE_LANES[gesture.kind];
+  const span = lane.span(project, gesture.id);
+  if (!span) return project;
   const start = snapper.snapBlockStart(
     pointerMs - gesture.grabMs,
-    item.endMs - item.startMs,
-    [item.startMs, item.endMs],
+    span.endMs - span.startMs,
+    [span.startMs, span.endMs],
     event,
   );
-  return moveTextOverlay(project, gesture.id, start);
+  return lane.moveTo(project, gesture.id, start);
 }
 
 function applyTrimGesture(

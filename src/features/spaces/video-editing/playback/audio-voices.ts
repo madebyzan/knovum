@@ -1,5 +1,5 @@
 import type { VideoAudioClip, VideoClip, VideoEditProject } from "../project";
-import { clipHeadroom, clipLengthMs } from "../timing";
+import { clipAudioFades, clipLengthMs } from "../timing";
 import type { AudioVoice } from "./audio-mixer";
 
 /**
@@ -9,7 +9,7 @@ import type { AudioVoice } from "./audio-mixer";
  */
 export function buildVoices(project: VideoEditProject): AudioVoice[] {
   const assetByNodeId = new Map(project.assets.map((asset) => [asset.nodeId, asset]));
-  const voice = (clip: VideoClip | VideoAudioClip, fades: { inMs: number; outMs: number }) => {
+  const voice = (clip: VideoClip | VideoAudioClip, fades: { fadeInMs: number; fadeOutMs: number }) => {
     const asset = assetByNodeId.get(clip.assetId);
     if (!asset || asset.kind === "image") return [];
     return [
@@ -20,20 +20,14 @@ export function buildVoices(project: VideoEditProject): AudioVoice[] {
         lengthMs: clipLengthMs(clip),
         timelineStartMs: clip.timelineStartMs,
         volume: clip.volume,
-        fadeInMs: fades.inMs,
-        fadeOutMs: fades.outMs,
+        fadeInMs: fades.fadeInMs,
+        fadeOutMs: fades.fadeOutMs,
       },
     ];
   };
-  const clips = project.videoTrack.clips.flatMap((clip) => {
-    const { incomingMs, outgoingMs } = clipHeadroom(project, clip);
-    return voice(clip, {
-      inMs: Math.max(clip.fadeInMs, incomingMs),
-      outMs: Math.max(clip.fadeOutMs, outgoingMs),
-    });
-  });
+  const clips = project.videoTrack.clips.flatMap((clip) => voice(clip, clipAudioFades(project, clip)));
   const music = project.audioTrack.clips.flatMap((clip) =>
-    voice(clip, { inMs: clip.fadeInMs, outMs: clip.fadeOutMs }),
+    voice(clip, { fadeInMs: clip.fadeInMs, fadeOutMs: clip.fadeOutMs }),
   );
   return [...clips, ...music];
 }

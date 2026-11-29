@@ -1,3 +1,4 @@
+import { clamp } from "es-toolkit";
 import { computed, nextTick, watch, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
@@ -96,12 +97,10 @@ export function useVideoEditActions(options: ActionOptions) {
     const target =
       frames === 1
         ? stepFrame(current, options.playheadMs(), direction)
-        : Math.max(
+        : clamp(
+            Math.round(options.playheadMs() + direction * frames * frameDurationMs(current)),
             0,
-            Math.min(
-              lastFrameMs(current),
-              Math.round(options.playheadMs() + direction * frames * frameDurationMs(current)),
-            ),
+            lastFrameMs(current),
           );
     seekAndReveal(target);
   }
