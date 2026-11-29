@@ -62,7 +62,16 @@ fn openai(model: &str) -> Option<ImageModelSpec> {
         "gpt-image-2.6-sunburst",
         "gpt-image-2.6-flare",
     ];
-    MODELS.contains(&model).then(|| text_only().with_aspect_ratios(ratios(OPENAI_RATIOS)))
+    if !MODELS.contains(&model) {
+        return None;
+    }
+    if model == "gpt-image-1-mini" {
+        return Some(text_only().with_aspect_ratios(ratios(OPENAI_RATIOS)));
+    }
+    Some(
+        text_and_single_edit(20 * 1024 * 1024)
+            .with_aspect_ratios(ratios(OPENAI_RATIOS)),
+    )
 }
 
 fn grok(model: &str) -> Option<ImageModelSpec> {
