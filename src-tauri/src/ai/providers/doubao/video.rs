@@ -3,158 +3,87 @@ use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
 use crate::ai::{
-    contracts::{
-        GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
-        VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
-    },
+    contracts::{GeneratedVideo, ProviderKind, VideoGenerationCapability, VideoGenerationInput,
+        VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission, VideoModelSpec, VideoTaskInput},
+    providers::video_model_catalog,
     transport::{endpoint_with_suffix, http_client, response, SecurityContext},
 };
 use crate::foundation::app_error::{AppError, AppResult};
 
 pub struct DoubaoVideoAdapter;
-
-#[derive(Deserialize)]
-struct TaskSubmitResponse {
-    id: Option<String>,
-    error: Option<TaskError>,
-}
-#[derive(Deserialize)]
-struct TaskStatusResponse {
-    status: Option<String>,
-    content: Option<TaskContent>,
-    error: Option<TaskError>,
-}
-#[derive(Deserialize)]
-struct TaskContent {
-    video_url: Option<String>,
-}
-#[derive(Deserialize)]
-struct TaskError {
-    message: Option<String>,
-}
+#[derive(Deserialize)] struct TaskSubmitResponse { id: Option<String>, error: Option<TaskError> }
+#[derive(Deserialize)] struct TaskStatusResponse { status: Option<String>, content: Option<TaskContent>, error: Option<TaskError> }
+#[derive(Deserialize)] struct TaskContent { video_url: Option<String> }
+#[derive(Deserialize)] struct TaskError { message: Option<String> }
 
 impl VideoGenerationCapability for DoubaoVideoAdapter {
-    fn submit<'a>(
-        &'a self,
-        ctx: &'a SecurityContext,
-        req: &'a VideoGenerationInput,
-    ) -> BoxFuture<'a, AppResult<VideoGenerationSubmission>> {
+    fn model_spec(&self, model: &str) -> Option<VideoModelSpec> {
+        video_model_catalog::video(ProviderKind::Doubao, model)
+    }
+    fn accepts_reference_urls(&self) -> bool { true }
+
+    fn submit<'a>(&'a self, ctx: &'a SecurityContext, req: &'a VideoGenerationInput)
+        -> BoxFuture<'a, AppResult<VideoGenerationSubmission>>
+    {
         Box::pin(async move {
-            let secret = ctx.require_api_key()?;
             let endpoint = endpoint_with_suffix(&ctx.endpoint, "/api/v3");
-            let client = http_client();
-
-            let model = ctx.model.as_str();
-
-            let mut content = vec![serde_json::json!({
-                "type": "text",
-                "text": req.prompt,
-            })];
-            if let Some(first_image) = req.reference_images.first() {
-                content.push(serde_json::json!({
-                    "type": "image_url",
-                    "image_url": { "url": first_image }
-                }));
+            let mut content = vec![serde_json::json!({"type":"text","text":req.prompt})];
+            match &req.input {
+                VideoTaskInput::TextToVideo => {}
+                VideoTaskInput::ImageToVideo { image } => content.push(image_content(image,"first_frame")),
+                VideoTaskInput::FirstLastFrame { first_frame,last_frame } => {
+                    content.push(image_content(first_frame,"first_frame"));
+                    content.push(image_content(last_frame,"last_frame"));
+                }
+                VideoTaskInput::ReferenceImages { images } => {
+                    content.extend(images.iter().map(|image| image_content(image,"reference_image")));
+                }
             }
-
-            let body = serde_json::json!({
-                "model": model,
-                "content": content,
-            });
-
-            let submission_response = client
-                .post(format!("{endpoint}/contents/generations/tasks"))
-                .bearer_auth(secret)
-                .json(&body)
-                .send()
-                .await
-                .map_err(response::provider_error)?
-                .error_for_status()
+            let response = http_client().post(format!("{endpoint}/contents/generations/tasks"))
+                .bearer_auth(ctx.require_api_key()?)
+                .json(&serde_json::json!({"model":ctx.model,"content":content}))
+                .send().await.map_err(response::provider_error)?.error_for_status()
                 .map_err(response::provider_error)?;
-            let submission_response: TaskSubmitResponse =
-                response::read_json(submission_response, response::MAX_CONTROL_JSON_BYTES).await?;
-
-            if let Some(err) = submission_response.error {
-                let msg = err
-                    .message
-                    .unwrap_or_else(|| "Task submission failed".to_string());
-                return Err(AppError::new("provider_request_failed", msg));
+            let submission: TaskSubmitResponse = response::read_json(response,response::MAX_CONTROL_JSON_BYTES).await?;
+            if let Some(error)=submission.error {
+                return Err(AppError::new("provider_request_failed",error.message.unwrap_or_else(||"Task submission failed".into())));
             }
-
-            let task_id = submission_response
-                .id
-                .ok_or_else(|| AppError::new("invalid_response", "Doubao returned no task ID"))?;
-
             Ok(VideoGenerationSubmission {
-                operation_id: task_id,
-                provider: "doubao".to_string(),
-                model: model.to_string(),
+                operation_id: submission.id.ok_or_else(||AppError::new("invalid_response","Doubao returned no task ID"))?,
+                provider:ctx.provider.clone(), model:ctx.model.clone()
             })
         })
     }
 
-    fn status<'a>(
-        &'a self,
-        ctx: &'a SecurityContext,
-        task_id: &'a str,
-    ) -> BoxFuture<'a, AppResult<VideoGenerationStatus>> {
+    fn status<'a>(&'a self,ctx:&'a SecurityContext,task_id:&'a str)
+        -> BoxFuture<'a,AppResult<VideoGenerationStatus>>
+    {
         Box::pin(async move {
-            let secret = ctx.require_api_key()?;
-            let endpoint = endpoint_with_suffix(&ctx.endpoint, "/api/v3");
-            let client = http_client();
-
-            let query_response = client
-                .get(format!("{endpoint}/contents/generations/tasks/{task_id}"))
-                .bearer_auth(secret)
-                .send()
-                .await
-                .map_err(response::provider_error)?
-                .error_for_status()
-                .map_err(response::provider_error)?;
-            let query_response: TaskStatusResponse =
-                response::read_json(query_response, response::MAX_CONTROL_JSON_BYTES).await?;
-
-            if let Some(err) = query_response.error {
-                let msg = err
-                    .message
-                    .unwrap_or_else(|| "Doubao task error".to_string());
-                return Ok(VideoGenerationStatus::Failed { error_message: msg });
+            let endpoint=endpoint_with_suffix(&ctx.endpoint,"/api/v3");
+            let response=http_client().get(format!("{endpoint}/contents/generations/tasks/{task_id}"))
+                .bearer_auth(ctx.require_api_key()?).send().await.map_err(response::provider_error)?
+                .error_for_status().map_err(response::provider_error)?;
+            let status:TaskStatusResponse=response::read_json(response,response::MAX_CONTROL_JSON_BYTES).await?;
+            if let Some(error)=status.error {
+                return Ok(VideoGenerationStatus::Failed{error_message:error.message.unwrap_or_else(||"Doubao task failed".into())});
             }
-
-            let status = query_response.status.as_deref().unwrap_or("UNKNOWN");
-            match status {
-                "SUCCEEDED" => {
-                    let video_url = query_response
-                        .content
-                        .and_then(|c| c.video_url)
-                        .ok_or_else(|| {
-                            AppError::new(
-                                "invalid_response",
-                                "Doubao task succeeded but returned no video URL",
-                            )
-                        })?;
-                    Ok(VideoGenerationStatus::Succeeded { video_url })
-                }
-                "QUEUED" | "PENDING" => Ok(VideoGenerationStatus::Pending { progress_pct: None }),
-                "RUNNING" | "PROCESSING" => {
-                    Ok(VideoGenerationStatus::Processing { progress_pct: None })
-                }
-                _ => Ok(VideoGenerationStatus::Failed {
-                    error_message: format!("Doubao task terminated with status: {status}"),
-                }),
+            match status.status.as_deref() {
+                Some("SUCCEEDED") => Ok(VideoGenerationStatus::Succeeded{video_url:status.content.and_then(|v|v.video_url)
+                    .ok_or_else(||AppError::new("invalid_response","Doubao returned no video URL"))?}),
+                Some("QUEUED"|"PENDING")=>Ok(VideoGenerationStatus::Pending{progress_pct:None}),
+                Some("RUNNING"|"PROCESSING")=>Ok(VideoGenerationStatus::Processing{progress_pct:None}),
+                other=>Ok(VideoGenerationStatus::Failed{error_message:format!("Doubao task terminated: {}",other.unwrap_or("UNKNOWN"))}),
             }
         })
     }
 
-    fn generate<'a>(
-        &'a self,
-        ctx: &'a SecurityContext,
-        req: &'a VideoGenerationInput,
-        cancellation: &'a CancellationToken,
-        stage: VideoGenerationStageCallback<'a>,
-    ) -> BoxFuture<'a, AppResult<GeneratedVideo>> {
-        Box::pin(async move {
-            crate::ai::capabilities::video::materialize(self, ctx, req, cancellation, stage).await
-        })
+    fn generate<'a>(&'a self,ctx:&'a SecurityContext,req:&'a VideoGenerationInput,cancellation:&'a CancellationToken,
+        stage:VideoGenerationStageCallback<'a>)->BoxFuture<'a,AppResult<GeneratedVideo>>
+    {
+        Box::pin(async move { crate::ai::capabilities::video::materialize(self,ctx,req,cancellation,stage).await })
     }
+}
+
+fn image_content(url:&str,role:&str)->serde_json::Value {
+    serde_json::json!({"type":"image_url","role":role,"image_url":{"url":url}})
 }
