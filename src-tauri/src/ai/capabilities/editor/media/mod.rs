@@ -16,7 +16,7 @@ use crate::{
             video::{self, VideoGenerationRequest},
         },
         channel::send_channel_event,
-        contracts::{ExecutionCapability, RoutingPurpose, VideoTaskInput},
+        contracts::{ExecutionCapability, ImageTaskInput, RoutingPurpose, VideoTaskInput},
         settings,
         tasks::{stream::TaskStreamEvent, TaskExecutionTarget},
     },
@@ -281,7 +281,7 @@ async fn generate_image_bytes(
                     target: model_target.clone(),
                     prompt: directive.prompt.clone(),
                     aspect_ratio: Some(directive.aspect.clone()),
-                    references: Vec::new(),
+                    input: ImageTaskInput::TextToImage,
                 },
                 cancellation,
             )
