@@ -3,7 +3,7 @@ use reqwest::header::HeaderMap;
 use serde::{Deserialize, Serialize};
 use tokio_util::sync::CancellationToken;
 
-use super::model_spec::{ImageInputMode, VideoInputMode, VideoModelSpec};
+use super::model_spec::{ImageInputMode, ImageModelSpec, VideoInputMode, VideoModelSpec};
 use crate::ai::transport::SecurityContext;
 use crate::foundation::app_error::{AppError, AppResult};
 
@@ -18,11 +18,11 @@ pub enum ImageTaskInput {
 }
 
 impl ImageTaskInput {
-    pub fn from_references(references: Vec<ImageReference>) -> Self {
+    pub fn from_references(mut references: Vec<ImageReference>) -> Self {
         match references.len() {
             0 => Self::TextToImage,
             1 => Self::ImageToImage {
-                image: references.into_iter().next().expect("one reference was counted"),
+                image: references.remove(0),
             },
             _ => Self::MultiReference { images: references },
         }
@@ -98,7 +98,15 @@ pub trait ImageGenerationCapability: Send + Sync {
         cancellation: &'a CancellationToken,
     ) -> BoxFuture<'a, AppResult<GeneratedImage>>;
 
-    /// None means this model only accepts a text prompt.
+    /// Returns the operations supported by this exact model identifier.
+    /// Adapters may keep the default text-only spec or reject unknown model IDs.
+    fn model_spec(&self, provider: &str, model: &str) -> Option<ImageModelSpec> {
+        Some(ImageModelSpec::from_reference_support(
+            self.reference_support(provider, model),
+        ))
+    }
+
+    /// Reference-media limits for this exact model. None means text input only.
     fn reference_support(&self, _provider: &str, _model: &str) -> Option<ImageReferenceSupport> {
         None
     }
