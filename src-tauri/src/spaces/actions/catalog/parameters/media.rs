@@ -53,6 +53,18 @@ pub(crate) enum VideoAspectRatio {
     Widescreen,
     #[serde(rename = "9:16")]
     Vertical,
+    #[serde(rename = "4:3")]
+    Classic,
+    #[serde(rename = "3:4")]
+    Portrait,
+    #[serde(rename = "3:2")]
+    Landscape,
+    #[serde(rename = "2:3")]
+    TallPortrait,
+    #[serde(rename = "21:9")]
+    Ultrawide,
+    #[serde(rename = "5:2")]
+    Panoramic,
 }
 
 impl VideoAspectRatio {
@@ -61,6 +73,12 @@ impl VideoAspectRatio {
             Self::Square => "1:1",
             Self::Widescreen => "16:9",
             Self::Vertical => "9:16",
+            Self::Classic => "4:3",
+            Self::Portrait => "3:4",
+            Self::Landscape => "3:2",
+            Self::TallPortrait => "2:3",
+            Self::Ultrawide => "21:9",
+            Self::Panoramic => "5:2",
         }
     }
 }
