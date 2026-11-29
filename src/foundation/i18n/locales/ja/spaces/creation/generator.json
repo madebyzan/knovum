@@ -19,6 +19,11 @@
     "preparing": "{title} · 準備中",
     "unreadable": "{title} · 読み取れません",
     "remove": "{title} を削除",
+    "firstFrame": "最初のフレーム",
+    "lastFrame": "最後のフレーム",
+    "extraFrame": "追加画像",
+    "moveEarlier": "{title}を前に移動",
+    "moveLater": "{title}を後ろに移動",
     "blocked": {
       "preparing": "参考はまだ準備中です",
       "unreadable": "読み取れない参考を先に削除してください"
