@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, defineAsyncComponent } from "vue";
 import { useI18n } from "vue-i18n";
 
 import {
@@ -11,9 +11,10 @@ import {
 } from "../../../foundation/updates/update-presentation";
 import { useUpdateStore } from "../../../foundation/updates/update-store";
 import UiButton from "../../../shared/ui/UiButton.vue";
-import UiMarkdown from "../../../shared/ui/UiMarkdown.vue";
 import UiProgress from "../../../shared/ui/UiProgress.vue";
 import UiScrollArea from "../../../shared/ui/UiScrollArea.vue";
+
+const UiMarkdown = defineAsyncComponent(() => import("../../../shared/ui/UiMarkdown.vue"));
 
 const emit = defineEmits<{ perform: [action: () => Promise<unknown>] }>();
 const { t, locale } = useI18n();

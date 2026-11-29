@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ToolbarRoot } from "reka-ui";
-import { computed, nextTick, shallowRef, toRef, useTemplateRef, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { LocalModelId } from "../../../../../shared/contracts/generated/LocalModelId";
@@ -16,8 +16,6 @@ import {
   nodeSpeechOperationIds,
   type NodeSpeechOperation,
 } from "../../../speech/presentation/node-speech-operations";
-import SpaceNodeSeparationBar from "../../../speech/presentation/SpaceNodeSeparationBar.vue";
-import SpaceNodeSpeechControls from "../../../speech/presentation/SpaceNodeSpeechControls.vue";
 import { useNodeSeparation } from "../../../speech/presentation/use-node-separation";
 import { CANVAS_ACTION_BAR_CLASSES } from "../canvas-action-classes";
 import SpaceCanvasTextFormatBar from "../SpaceCanvasTextFormatBar.vue";
@@ -27,6 +25,14 @@ import SpaceCanvasSelectionMenu from "./SpaceCanvasSelectionMenu.vue";
 import type { useCanvasSelectionActions } from "./use-canvas-selection-actions";
 import { useNodeActionBarDensity } from "./use-node-action-bar-density";
 import { useNodePrimaryAction } from "./use-node-primary-action";
+
+/** The speech popover and its separation bar only exist once the user opens an operation on a node. */
+const SpaceNodeSpeechControls = defineAsyncComponent(
+  () => import("../../../speech/presentation/SpaceNodeSpeechControls.vue"),
+);
+const SpaceNodeSeparationBar = defineAsyncComponent(
+  () => import("../../../speech/presentation/SpaceNodeSeparationBar.vue"),
+);
 
 const props = defineProps<{
   actions: ReturnType<typeof useCanvasSelectionActions>;

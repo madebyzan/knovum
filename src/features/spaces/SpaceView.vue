@@ -2,7 +2,16 @@
 import { AlertTriangle } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { SplitterGroup, SplitterPanel } from "reka-ui";
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, shallowRef } from "vue";
+import {
+  computed,
+  defineAsyncComponent,
+  inject,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  provide,
+  shallowRef,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -19,13 +28,22 @@ import { restoreConversationRuns } from "./conversation/conversation-run-observa
 import { enrichmentProjectionKey } from "./enrichment/enrichment-projection-key";
 import { useEnrichmentTaskProjection } from "./enrichment/use-enrichment-task-projection";
 import SpaceImageEditLeaveDialog from "./image-editing/presentation/SpaceImageEditLeaveDialog.vue";
-import SpaceKnowledgeHealthDialog from "./knowledge/presentation/SpaceKnowledgeHealthDialog.vue";
-import SpaceAudioRecordingDock from "./media/presentation/SpaceAudioRecordingDock.vue";
-import SpaceSourceReader from "./reading/presentation/SpaceSourceReader.vue";
 import { SOURCE_READER_WIDTH_MAX, SOURCE_READER_WIDTH_MIN } from "./reading/source-reader-target";
 import { useSpaceStore } from "./session/space-store";
-import SpaceLibrary from "./workspace/presentation/library/SpaceLibrary.vue";
 import SpaceEditorSurfaces from "./workspace/presentation/SpaceEditorSurfaces.vue";
+
+/**
+ * Surfaces that a Space shows only on demand — a reader pane, the library, the recording dock and
+ * two dialogs — stay out of the eager workspace chunk; each resolves on first use.
+ */
+const SpaceSourceReader = defineAsyncComponent(() => import("./reading/presentation/SpaceSourceReader.vue"));
+const SpaceLibrary = defineAsyncComponent(() => import("./workspace/presentation/library/SpaceLibrary.vue"));
+const SpaceAudioRecordingDock = defineAsyncComponent(
+  () => import("./media/presentation/SpaceAudioRecordingDock.vue"),
+);
+const SpaceKnowledgeHealthDialog = defineAsyncComponent(
+  () => import("./knowledge/presentation/SpaceKnowledgeHealthDialog.vue"),
+);
 
 const store = useSpaceStore();
 const preferences = usePreferencesStore();
