@@ -112,6 +112,7 @@ watch(
       :connection-id="connection.id"
       :connection-base-url="connection.baseUrl"
       :connection-name="connection.name"
+      :provider="connection.provider"
       :builtin-agent-supported="requireProvider(providers, connection.provider).builtinAgentProtocol !== null"
       :supports-model-listing="requireProvider(providers, connection.provider).supportsModelListing"
       :model="editingModel"
