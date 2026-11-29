@@ -38,6 +38,7 @@ pub fn image(provider: &str, model: &str) -> Option<ImageModelSpec> {
         "dashscope" => dashscope(model),
         "gemini" => gemini(model),
         "kling" => kling(model),
+        "minimax" => minimax(model),
         // These adapters have no verified exact-model image catalog yet.
         _ => None,
     }
@@ -167,6 +168,15 @@ fn gemini(model: &str) -> Option<ImageModelSpec> {
         // provider-specific per-model limits are encoded, allow only one
         // reference image rather than extrapolating a larger upstream limit.
         text_and_single_edit(GEMINI_REFERENCE_BYTES)
+    })
+}
+
+fn minimax(model: &str) -> Option<ImageModelSpec> {
+    const RATIOS: &[&str] = &[
+        "1:1", "16:9", "4:3", "3:2", "2:3", "3:4", "9:16", "21:9",
+    ];
+    matches!(model, "image-01" | "image-01-live").then(|| {
+        text_only().with_aspect_ratios(RATIOS.iter().map(|ratio| (*ratio).to_owned()).collect())
     })
 }
 
