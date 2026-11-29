@@ -4,6 +4,8 @@ const INLINE_REFERENCE_BYTES: usize = 8 * 1024 * 1024;
 const GEMINI_REFERENCE_BYTES: usize = 7 * 1024 * 1024;
 const DASHSCOPE_REFERENCE_BYTES: usize = 10 * 1024 * 1024;
 const GROK_REFERENCE_BYTES: usize = 10 * 1024 * 1024;
+const OPENAI_RATIOS: &[&str] = &["1:1", "3:2", "2:3"];
+const OPENAI_COMPATIBLE_RATIOS: &[&str] = &["1:1", "3:2", "2:3", "16:9", "9:16"];
 
 fn spec(
     input_modes: &[ImageInputMode],
@@ -23,6 +25,10 @@ fn text_and_single_edit(max_bytes: usize) -> ImageModelSpec {
         1,
         max_bytes,
     )
+}
+
+fn ratios(values: &[&str]) -> Vec<String> {
+    values.iter().map(|value| (*value).to_owned()).collect()
 }
 
 /// Image capabilities are registered against exact model IDs and the operations
@@ -56,12 +62,14 @@ fn openai(model: &str) -> Option<ImageModelSpec> {
         "gpt-image-2.6-sunburst",
         "gpt-image-2.6-flare",
     ];
-    MODELS.contains(&model).then(text_only)
+    MODELS.contains(&model).then(|| text_only().with_aspect_ratios(ratios(OPENAI_RATIOS)))
 }
 
 fn grok(model: &str) -> Option<ImageModelSpec> {
     (model == "grok-imagine-image-2.0").then(|| {
-        text_and_single_edit(GROK_REFERENCE_BYTES)
+        text_and_single_edit(GROK_REFERENCE_BYTES).with_aspect_ratios(ratios(&[
+            "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "5:2",
+        ]))
     })
 }
 
@@ -75,7 +83,7 @@ fn doubao(model: &str) -> Option<ImageModelSpec> {
         "doubao-seedream-4-0-20260415",
     ];
     if MODELS.contains(&model) {
-        Some(text_and_single_edit(INLINE_REFERENCE_BYTES))
+        Some(text_and_single_edit(INLINE_REFERENCE_BYTES).with_aspect_ratios(ratios(OPENAI_COMPATIBLE_RATIOS)))
     } else if model == "doubao-seedream-3-0-t2i-250415" {
         Some(text_only())
     } else {
@@ -96,6 +104,7 @@ fn openrouter(model: &str) -> Option<ImageModelSpec> {
         "google/gemini-3.1-flash-image",
         "google/gemini-3.1-flash-lite-image",
         "google/gemini-3-pro-image",
+        "google/gemini-nano-banana-2.1",
         "bytedance-seed/seedream-5-5-261028",
         "bytedance-seed/seedream-5-0-pro-260628",
         "black-forest-labs/flux.2-pro",
@@ -113,7 +122,10 @@ fn siliconflow(model: &str) -> Option<ImageModelSpec> {
         model,
         "Qwen/Qwen-Image-Edit" | "Qwen/Qwen-Image-Edit-2509"
     )
-    .then(|| spec(&[ImageInputMode::ImageToImage], 1, INLINE_REFERENCE_BYTES))
+    .then(|| {
+        spec(&[ImageInputMode::ImageToImage], 1, INLINE_REFERENCE_BYTES)
+            .with_aspect_ratios(ratios(OPENAI_COMPATIBLE_RATIOS))
+    })
 }
 
 fn dashscope(model: &str) -> Option<ImageModelSpec> {
@@ -142,7 +154,7 @@ fn dashscope(model: &str) -> Option<ImageModelSpec> {
     const EDIT_ONLY: &[&str] = &["wan2.5-i2i-preview", "wanx2.1-imageedit"];
 
     if TEXT_AND_EDIT.contains(&model) {
-        Some(text_and_single_edit(DASHSCOPE_REFERENCE_BYTES))
+        Some(text_and_single_edit(DASHSCOPE_REFERENCE_BYTES).with_aspect_ratios(ratios(OPENAI_COMPATIBLE_RATIOS)))
     } else if TEXT_ONLY.contains(&model) {
         Some(text_only())
     } else if EDIT_ONLY.contains(&model) {
@@ -161,7 +173,6 @@ fn gemini(model: &str) -> Option<ImageModelSpec> {
         "gemini-3.1-flash-image",
         "gemini-3.1-flash-lite-image",
         "gemini-3-pro-image",
-        "gemini-nano-banana-2.1",
     ];
     MULTIMODAL_IMAGE_MODELS.contains(&model).then(|| {
         // The adapter uploads every image supplied by Knovum. Until the
@@ -182,5 +193,9 @@ fn minimax(model: &str) -> Option<ImageModelSpec> {
 
 fn kling(model: &str) -> Option<ImageModelSpec> {
     matches!(model, "kling-image-o1" | "kling-v3-omni")
-        .then(|| text_and_single_edit(INLINE_REFERENCE_BYTES))
+        .then(|| {
+            text_and_single_edit(INLINE_REFERENCE_BYTES).with_aspect_ratios(ratios(&[
+                "1:1", "9:16", "16:9", "4:3", "3:4", "3:2", "2:3",
+            ]))
+        })
 }
