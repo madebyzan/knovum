@@ -120,11 +120,37 @@ pub(crate) async fn generate_from_reference(
     prompt: &str,
     cancellation: &CancellationToken,
 ) -> Result<Vec<u8>, String> {
+    generate_from_references(api, ctx, &[image], prompt, cancellation).await
+}
+
+/// Dispatches a set of reference images without collapsing their order or
+/// silently dropping any item. Only APIs with documented multi-image payloads
+/// accept more than one reference.
+pub(crate) async fn generate_from_references(
+    api: ReferenceApi,
+    ctx: &SecurityContext,
+    images: &[&[u8]],
+    prompt: &str,
+    cancellation: &CancellationToken,
+) -> Result<Vec<u8>, String> {
+    if images.is_empty() {
+        return Err("At least one reference image is required".into());
+    }
+    if images.len() > 1 && !matches!(api, ReferenceApi::OpenAi | ReferenceApi::Doubao) {
+        return Err("This provider adapter does not support multiple reference images".into());
+    }
+
     let endpoint = ctx.endpoint.trim_end_matches('/');
-    let reference = match api {
-        ReferenceApi::OpenAi => None,
-        _ => Some(deliver_png(image, cancellation).await?),
+    let references = if api == ReferenceApi::OpenAi {
+        Vec::new()
+    } else {
+        let mut delivered = Vec::with_capacity(images.len());
+        for image in images {
+            delivered.push(deliver_png(image, cancellation).await?);
+        }
+        delivered
     };
+    let first_reference = references.first().map(String::as_str);
     let (path, body) = match api {
         ReferenceApi::OpenAi => ("images/edits", serde_json::Value::Null),
         ReferenceApi::Grok => (
@@ -133,7 +159,7 @@ pub(crate) async fn generate_from_reference(
                 "model": ctx.model,
                 "prompt": prompt,
                 "image": {
-                    "url": reference.as_deref().ok_or("Image reference URL was not prepared")?,
+                    "url": first_reference.ok_or("Image reference URL was not prepared")?,
                     "type": "image_url",
                 },
             }),
@@ -143,7 +169,11 @@ pub(crate) async fn generate_from_reference(
             serde_json::json!({
                 "model": ctx.model,
                 "prompt": prompt,
-                "image": reference,
+                "image": if references.len() == 1 {
+                    serde_json::json!(references[0])
+                } else {
+                    serde_json::json!(references)
+                },
                 "response_format": "url",
             }),
         ),
@@ -154,7 +184,7 @@ pub(crate) async fn generate_from_reference(
                 "prompt": prompt,
                 "input_references": [{
                     "type": "image_url",
-                    "image_url": {"url": reference.as_deref().ok_or("Image reference URL was not prepared")?},
+                    "image_url": {"url": first_reference.ok_or("Image reference URL was not prepared")?},
                 }],
             }),
         ),
@@ -163,22 +193,24 @@ pub(crate) async fn generate_from_reference(
             serde_json::json!({
                 "model": ctx.model,
                 "prompt": prompt,
-                "image": reference,
+                "image": first_reference.ok_or("Image reference URL was not prepared")?,
             }),
         ),
     };
     let api_key = ctx.require_api_key().map_err(|error| error.to_string())?;
     let request = match api {
         ReferenceApi::OpenAi => {
-            let image_part = reqwest::multipart::Part::bytes(image.to_vec())
-                .file_name("reference.png")
-                .mime_str("image/png")
-                .map_err(|error| error.to_string())?;
-            let form = reqwest::multipart::Form::new()
+            let mut form = reqwest::multipart::Form::new()
                 .text("model", ctx.model.clone())
                 .text("prompt", prompt.to_owned())
-                .text("n", "1")
-                .part("image", image_part);
+                .text("n", "1");
+            for (index, image) in images.iter().enumerate() {
+                let image_part = reqwest::multipart::Part::bytes(image.to_vec())
+                    .file_name(format!("reference-{}.png", index + 1))
+                    .mime_str("image/png")
+                    .map_err(|error| error.to_string())?;
+                form = form.part("image[]", image_part);
+            }
             http_client()
                 .post(format!("{endpoint}/{path}"))
                 .bearer_auth(api_key)
@@ -191,6 +223,7 @@ pub(crate) async fn generate_from_reference(
     };
     let send = request.send();
     let generated = tokio::select! {
+        biased;
         _ = cancellation.cancelled() => return Err("Image generation was cancelled".into()),
         response = send => response.map_err(|error| error.to_string())?,
     };
