@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Copy, FilePlus2, ListPlus, MessageSquareQuote, StickyNote } from "@lucide/vue";
 import { useElementSize } from "@vueuse/core";
+import { clamp } from "es-toolkit";
 import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -42,7 +43,7 @@ const clampedLeft = computed(() => {
   const half = barWidth.value / 2;
   const minLeft = half + EDGE_MARGIN;
   const maxLeft = Math.max(minLeft, props.containerWidth - half - EDGE_MARGIN);
-  return Math.min(Math.max(props.anchor.left, minLeft), maxLeft);
+  return clamp(props.anchor.left, minLeft, maxLeft);
 });
 
 const barStyle = computed(() => ({

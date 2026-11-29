@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, FileText, GalleryHorizontalEnd, PanelBottom, Rows2 } from "@lucide/vue";
+import { clamp } from "es-toolkit";
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -59,7 +60,7 @@ const NEXT_SLIDE_KEYS = new Set(["ArrowRight", "ArrowDown", "PageDown", " "]);
 const PREV_SLIDE_KEYS = new Set(["ArrowLeft", "ArrowUp", "PageUp"]);
 
 function selectIndex(index: number) {
-  const slide = slides.value[Math.min(Math.max(0, index), slides.value.length - 1)];
+  const slide = slides.value[clamp(index, 0, slides.value.length - 1)];
   if (!slide) return;
   activeSlideNumber.value = slide.slideNumber;
   if (layoutMode.value === "continuous")

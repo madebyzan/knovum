@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 import type { VideoAudioClip, VideoEditProject } from "../project";
 import { MIN_CLIP_MS } from "../project";
 import { clipEndMs, clipLengthMs, projectDurationMs } from "../timing";
@@ -33,7 +35,7 @@ export function moveAudioClip(
   const bounds = audioMoveBounds(project, clipId);
   const clip = audioClipById(project, clipId);
   if (!bounds || !clip || bounds.maxMs < bounds.minMs) return project;
-  const start = Math.round(Math.min(Math.max(timelineStartMs, bounds.minMs), bounds.maxMs));
+  const start = Math.round(clamp(timelineStartMs, bounds.minMs, bounds.maxMs));
   return replace(project, { ...clip, timelineStartMs: start });
 }
 
@@ -67,7 +69,7 @@ export function trimAudioClip(
   const bounds = audioTrimBounds(project, clipId, edge);
   const clip = audioClipById(project, clipId);
   if (!bounds || !clip) return project;
-  const position = Math.round(Math.min(Math.max(timelineMs, bounds.minMs), bounds.maxMs));
+  const position = Math.round(clamp(timelineMs, bounds.minMs, bounds.maxMs));
   if (position === (edge === "start" ? clip.timelineStartMs : clipEndMs(clip))) return project;
   return replace(
     project,

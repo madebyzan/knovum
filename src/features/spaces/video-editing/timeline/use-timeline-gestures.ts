@@ -1,3 +1,4 @@
+import { clamp } from "es-toolkit";
 import { shallowRef } from "vue";
 
 import type { VideoEditProject } from "../project";
@@ -72,9 +73,9 @@ export function useTimelineGestures(options: GestureOptions) {
 
   function scrubAt(event: PointerEvent) {
     const durationMs = projectDurationMs(options.project());
-    const raw = Math.max(0, Math.min(options.timeAt(event), durationMs));
+    const raw = clamp(options.timeAt(event), 0, durationMs);
     const snapped = snapPoint(raw, event, { includePlayhead: false }).timeMs;
-    options.seek(Math.max(0, Math.min(snapped, durationMs)));
+    options.seek(clamp(snapped, 0, durationMs));
   }
 
   function begin(event: PointerEvent, gesture: TimelineGesture) {

@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 import type { VideoClip, VideoEditProject } from "../project";
 import { MIN_CLIP_MS } from "../project";
 import { clipEndMs, clipHeadroom, clipIndexOf, clipLengthMs } from "../timing";
@@ -57,7 +59,7 @@ export function trimClip(
   const bounds = trimBounds(project, clipId, edge);
   const clip = clipById(project, clipId);
   if (!bounds || !clip) return project;
-  const position = Math.round(Math.min(Math.max(timelineMs, bounds.minMs), bounds.maxMs));
+  const position = Math.round(clamp(timelineMs, bounds.minMs, bounds.maxMs));
   if (position === (edge === "start" ? clip.timelineStartMs : clipEndMs(clip))) return project;
   const edited =
     edge === "start"

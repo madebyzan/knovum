@@ -1,4 +1,5 @@
 import type { Editor } from "@tiptap/core";
+import { clamp } from "es-toolkit";
 import { computed, onBeforeUnmount, shallowRef, watch, type ShallowRef } from "vue";
 
 export const IMAGE_WIDTH_PRESETS = [
@@ -38,7 +39,7 @@ interface ActiveDrag {
 }
 
 function resolveSnappedWidth(rawWidth: number, maxWidth: number): { width: number; fraction: number | null } {
-  const clamped = Math.round(Math.min(maxWidth, Math.max(MIN_IMAGE_WIDTH, rawWidth)));
+  const clamped = Math.round(clamp(rawWidth, MIN_IMAGE_WIDTH, maxWidth));
   for (const [, fraction] of IMAGE_WIDTH_PRESETS) {
     const target = Math.round(maxWidth * fraction);
     if (Math.abs(clamped - target) <= SNAP_THRESHOLD_PX) return { width: target, fraction };

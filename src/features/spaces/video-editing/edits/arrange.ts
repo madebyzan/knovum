@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 import type { VideoClip, VideoEditProject } from "../project";
 import { clipEndMs, clipLengthMs, compositionAt, canSplitAt, clipIndexOf } from "../timing";
 import { clipById, commitProject, shiftAfter } from "./commit";
@@ -115,7 +117,7 @@ export function moveClip(
 ): VideoEditProject {
   const bounds = moveBounds(project, clipId);
   if (!bounds) return project;
-  const start = Math.round(Math.min(Math.max(timelineStartMs, bounds.minMs), bounds.maxMs));
+  const start = Math.round(clamp(timelineStartMs, bounds.minMs, bounds.maxMs));
   return commitProject({
     ...project,
     videoTrack: {

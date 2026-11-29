@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { FileText, Maximize2, RotateCw, ZoomIn, ZoomOut } from "@lucide/vue";
 import { convertFileSrc } from "@tauri-apps/api/core";
+import { clamp } from "es-toolkit";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -45,7 +46,7 @@ const ocrPassages = computed(() => {
 
 function stepZoom(delta: number) {
   fitMode.value = false;
-  zoom.value = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number((zoom.value + delta).toFixed(2))));
+  zoom.value = clamp(Number((zoom.value + delta).toFixed(2)), MIN_ZOOM, MAX_ZOOM);
 }
 
 function resetFit() {

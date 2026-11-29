@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 import {
   dispatchPdfFind,
   loadPdfJs,
@@ -91,7 +93,7 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
   );
   eventBus.on("pagesinit", () => {
     viewer.currentScaleValue = "page-width";
-    const page = Math.min(Math.max(opening.page, 1), doc.numPages);
+    const page = clamp(opening.page, 1, doc.numPages);
     viewer.currentPageNumber = page;
     opening.onPageChange(page, doc.numPages);
     opening.onScaleChange?.(Math.round(viewer.currentScale * 100));
@@ -104,17 +106,17 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
 
   return {
     goToPage: (page) => {
-      viewer.currentPageNumber = Math.min(Math.max(page, 1), doc.numPages);
+      viewer.currentPageNumber = clamp(page, 1, doc.numPages);
     },
     navigate(page, nextPassage) {
-      viewer.currentPageNumber = Math.min(Math.max(page, 1), doc.numPages);
+      viewer.currentPageNumber = clamp(page, 1, doc.numPages);
       const normalized = nextPassage?.replace(/\s+/g, " ").trim();
       anchor = normalized ? pdfFindAnchor(normalized) : undefined;
       if (normalized) dispatchPdfFind(eventBus, normalized);
     },
     zoom(direction) {
       const scale = viewer.currentScale * ZOOM_STEP ** direction;
-      viewer.currentScale = Math.min(Math.max(scale, MIN_SCALE), MAX_SCALE);
+      viewer.currentScale = clamp(scale, MIN_SCALE, MAX_SCALE);
     },
     fitWidth: () => {
       viewer.currentScaleValue = "page-width";

@@ -1,4 +1,5 @@
 import { useEventListener, useTextSelection } from "@vueuse/core";
+import { clamp } from "es-toolkit";
 import { computed, onBeforeUnmount, shallowRef, type ShallowRef } from "vue";
 
 import type { KnowledgeLocation } from "../../knowledge/model/schema/chunk";
@@ -32,7 +33,7 @@ function anchorSelectionBar(
   if (box.width === 0 && box.height === 0) return undefined;
   if (box.bottom < frame.top + 8 || box.top > frame.bottom - 8) return undefined;
   const center = box.left - frame.left + box.width / 2;
-  const left = Math.min(Math.max(center, EDGE_MARGIN), Math.max(frame.width - EDGE_MARGIN, EDGE_MARGIN));
+  const left = clamp(center, EDGE_MARGIN, Math.max(frame.width - EDGE_MARGIN, EDGE_MARGIN));
   const relativeTop = box.top - frame.top;
   if (relativeTop >= TOP_CLEARANCE) {
     return { left, top: Math.max(8, relativeTop - 6), placement: "top" };
@@ -40,7 +41,7 @@ function anchorSelectionBar(
   const relativeBottom = box.bottom - frame.top;
   return {
     left,
-    top: Math.min(Math.max(frame.height - 40, 8), relativeBottom + 6),
+    top: clamp(frame.height - 40, 8, relativeBottom + 6),
     placement: "bottom",
   };
 }

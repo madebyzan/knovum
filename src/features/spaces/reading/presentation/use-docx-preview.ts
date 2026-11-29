@@ -1,5 +1,6 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { useResizeObserver } from "@vueuse/core";
+import { clamp } from "es-toolkit";
 import { computed, nextTick, onBeforeUnmount, shallowRef, watch, type Ref, type ShallowRef } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
@@ -44,12 +45,12 @@ export function useDocxPreview(options: {
     const pageWidth = page.offsetWidth;
     const available = scroller.clientWidth - 28;
     if (pageWidth <= 0 || available <= 0) return;
-    zoom.value = Number(Math.min(1, Math.max(0.45, available / pageWidth)).toFixed(3));
+    zoom.value = Number(clamp(available / pageWidth, 0.45, 1).toFixed(3));
   }
 
   function adjustZoom(delta: number) {
     manualZoom.value = true;
-    zoom.value = Math.min(1.6, Math.max(0.45, Number((zoom.value + delta).toFixed(2))));
+    zoom.value = clamp(Number((zoom.value + delta).toFixed(2)), 0.45, 1.6);
   }
 
   function resetFit() {

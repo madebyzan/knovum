@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ChevronsLeftRight, Maximize2 } from "@lucide/vue";
+import { clamp } from "es-toolkit";
 import { onBeforeUnmount, shallowRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -21,7 +22,7 @@ let latestClientX = 0;
 let rafId: number | null = null;
 
 function applySplit(percent: number) {
-  const clamped = Math.max(2, Math.min(98, percent));
+  const clamped = clamp(percent, 2, 98);
   splitPercent.value = Math.round(clamped);
   stageRef.value?.style.setProperty("--compare-split", `${clamped.toFixed(2)}%`);
 }
