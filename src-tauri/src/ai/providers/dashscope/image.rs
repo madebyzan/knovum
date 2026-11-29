@@ -103,13 +103,19 @@ impl ImageGenerationCapability for DashScopeImageAdapter {
 
             let client = http_client();
             let submit_url = format!("{endpoint}/services/aigc/multimodal-generation/generation");
-            let generation_response = client
+            let send = client
                 .post(&submit_url)
                 .bearer_auth(secret)
                 .json(&body)
-                .send()
-                .await
-                .map_err(|e| AppError::new("provider_request_failed", e.to_string()))?;
+                .send();
+            let generation_response = tokio::select! {
+                biased;
+                _ = cancellation.cancelled() => {
+                    return Err(AppError::cancelled("Image generation was cancelled"));
+                }
+                response = send => response
+                    .map_err(|error| AppError::new("provider_request_failed", error.to_string()))?,
+            };
 
             let status = generation_response.status();
             let payload: ResponsePayload =
@@ -131,7 +137,13 @@ impl ImageGenerationCapability for DashScopeImageAdapter {
                 )
             })?;
 
-            let image_bytes = response::download_image(&url).await?;
+            let image_bytes = tokio::select! {
+                biased;
+                _ = cancellation.cancelled() => {
+                    return Err(AppError::cancelled("Image generation was cancelled"));
+                }
+                downloaded = response::download_image(&url) => downloaded?,
+            };
 
             Ok(GeneratedImage {
                 bytes: image_bytes,
