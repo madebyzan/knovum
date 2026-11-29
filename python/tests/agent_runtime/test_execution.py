@@ -15,6 +15,7 @@ from knovum_agent_runtime.budget import ModelBudget
 from knovum_agent_runtime.contracts.generated.control import AgentExecute
 from knovum_agent_runtime.execution import Execution
 from knovum_agent_runtime.projection import reasoning_text, visible_text
+from knovum_agent_runtime.server import parameters
 from knovum_agent_runtime.transport import wire_value
 
 
@@ -41,6 +42,15 @@ def request_value(workspace: Path) -> dict[str, Any]:
         "skillToolBindings": {},
         "workspace": str(workspace),
     }
+
+
+def test_execute_parameters_accept_the_decoded_wire_value(tmp_path: Path) -> None:
+    # The frame decoder hands the server plain Python objects, but the generated contract is only
+    # validatable in JSON mode (StrEnum members arrive as strings), so this boundary must keep
+    # validating in JSON mode instead of switching to python-mode validation.
+    execute = parameters(AgentExecute, request_value(tmp_path))
+    assert execute.identity.run_id == "run-1"
+    assert execute.messages[0].role == "user"
 
 
 @pytest.mark.parametrize("field", ["plan", "research"])

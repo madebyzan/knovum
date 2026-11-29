@@ -31,6 +31,9 @@ Model = TypeVar("Model", bound=BaseModel)
 
 
 def parameters(model: type[Model], value: Any) -> Model:
+    # The wire value arrives as plain Python objects, but the generated contract is validated in
+    # JSON mode: StrEnum members and other JSON coercions are only defined there, so the value is
+    # serialized once to enter that mode. transport.reject_nonfinite has already bounded it.
     try:
         return model.model_validate_json(json.dumps(value, allow_nan=False))
     except (ValidationError, ValueError):
