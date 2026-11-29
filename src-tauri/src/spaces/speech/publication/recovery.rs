@@ -45,15 +45,8 @@ pub async fn reconcile_interrupted<R: Runtime>(app: &AppHandle<R>) -> Result<(),
     for (render_id, segment_id, candidate) in rows {
         if let Some(candidate) = candidate {
             let path = Path::new(&candidate);
-            if path.exists() {
-                let authorized = assets::authorize_spaces_asset(app, path)?;
-                fs::remove_file(authorized).map_err(|error| error.to_string())?;
-            }
-            let part = path.with_extension("wav.part");
-            if part.exists() {
-                let authorized = assets::authorize_spaces_asset(app, &part)?;
-                fs::remove_file(authorized).map_err(|error| error.to_string())?;
-            }
+            discard_temporary(app, path);
+            discard_temporary(app, &path.with_extension("wav.part"));
         }
         let mut tx = db::begin_write(pool).await?;
         sqlx::query(
@@ -77,6 +70,24 @@ pub async fn reconcile_interrupted<R: Runtime>(app: &AppHandle<R>) -> Result<(),
     crate::spaces::speech::video_publication::reconcile_workspaces(app)
 }
 
+/// Leftover render files are cleanup only: one unreadable temp file must not abort recovery for
+/// the remaining rows, because `reconcile_interrupted` runs behind a cached OnceCell and its
+/// failure would latch the Space runtime until restart. The state reconciliation of the row still
+/// runs, so this reports the failure instead of returning it.
+fn discard_temporary<R: Runtime>(app: &AppHandle<R>, path: &Path) {
+    if !path.exists() {
+        return;
+    }
+    let outcome = assets::authorize_spaces_asset(app, path)
+        .and_then(|authorized| fs::remove_file(authorized).map_err(|error| error.to_string()));
+    if let Err(error) = outcome {
+        log::warn!(
+            "failed to discard temporary speech file {}: {error}",
+            path.display()
+        );
+    }
+}
+
 fn reconcile_previews<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
     let directory = app
         .path()
@@ -93,7 +104,7 @@ fn reconcile_previews<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
             Some("wav") | Some("part")
         );
         if managed && path.is_file() {
-            fs::remove_file(path).map_err(|error| error.to_string())?;
+            discard_temporary(app, &path);
         }
     }
     Ok(())
