@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { ImageModelSpec } from "../../../../../shared/contracts/generated/ImageModelSpec";
 import type { VideoInputMode } from "../../../../../shared/contracts/generated/VideoInputMode";
 import type { VideoModelSpec } from "../../../../../shared/contracts/generated/VideoModelSpec";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
@@ -12,6 +13,7 @@ import { useCanvasGeneratorStore } from "../generator-store";
 /** Model-scoped output settings; unsupported values remain visible until the person changes them. */
 const props = defineProps<{
   generator: CanvasGenerator;
+  imageSpec: ImageModelSpec | null;
   videoSpec: VideoModelSpec | null;
   videoInputModes: readonly VideoInputMode[];
 }>();
@@ -47,6 +49,9 @@ const aspectRatios = computed(() => {
     return props.videoSpec.aspectRatios.map((value) => ({ value, label: value }));
   }
   if (isVideo.value && !props.videoInputModes.length) return [];
+  if (props.generator.kind === "image" && props.imageSpec?.aspectRatios.length) {
+    return props.imageSpec.aspectRatios.map((value) => ({ value, label: value }));
+  }
   return kind.value.aspectRatios.map((value) => ({ value, label: value }));
 });
 const durations = computed(() => {
