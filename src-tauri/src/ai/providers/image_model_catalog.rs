@@ -55,6 +55,7 @@ pub fn image(provider: &str, model: &str) -> Option<ImageModelSpec> {
 fn openai(model: &str) -> Option<ImageModelSpec> {
     const MODELS: &[&str] = &[
         "gpt-image-1-mini",
+        "gpt-image-1.5",
         "gpt-image-2",
         "gpt-image-2-2026-04-21",
         "gpt-image-2.5-sunburst",
@@ -66,9 +67,6 @@ fn openai(model: &str) -> Option<ImageModelSpec> {
     ];
     if !MODELS.contains(&model) {
         return None;
-    }
-    if model == "gpt-image-1-mini" {
-        return Some(text_only().with_aspect_ratios(ratios(OPENAI_RATIOS)));
     }
     Some(
         text_and_single_edit(20 * 1024 * 1024)
