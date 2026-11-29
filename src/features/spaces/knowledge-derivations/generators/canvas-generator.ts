@@ -24,7 +24,7 @@ export interface CanvasGenerator extends GeneratorRequest {
 export type GeneratorPlacement = { center: CanvasPoint } | { beside: CanvasRect };
 
 export type GeneratorChanges = Partial<
-  Pick<CanvasGenerator, "prompt" | "aspectRatio" | "durationSeconds" | "target">
+  Pick<CanvasGenerator, "prompt" | "aspectRatio" | "durationSeconds" | "videoInputMode" | "target">
 >;
 
 /** Room between a generator and what stands beside it, in canvas units. */

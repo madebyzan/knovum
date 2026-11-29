@@ -4,10 +4,8 @@ import { useTextareaAutosize } from "@vueuse/core";
 import { computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { canStartWith } from "../../../../../foundation/ai/ai-readiness";
 import AiExecutionTargetField from "../../../../../foundation/ai/AiExecutionTargetField.vue";
 import AiReadinessNotice from "../../../../../foundation/ai/AiReadinessNotice.vue";
-import { useAiReadiness } from "../../../../../foundation/ai/use-ai-readiness";
 import { isComposing } from "../../../../../foundation/dom/composition";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiDropdownMenu from "../../../../../shared/ui/UiDropdownMenu.vue";
@@ -19,7 +17,7 @@ import { GENERATOR_KINDS } from "../generator-kinds";
 import { useCanvasGeneratorStore } from "../generator-store";
 import SpaceCanvasGeneratorReferences from "./SpaceCanvasGeneratorReferences.vue";
 import SpaceCanvasGeneratorShape from "./SpaceCanvasGeneratorShape.vue";
-import { useReferenceReadings } from "./use-reference-readings";
+import { useGeneratorExecution } from "./use-generator-execution";
 
 /**
  * What a generator is asked, written beneath its frame: what it makes from, the prompt, the
@@ -31,7 +29,7 @@ const store = useCanvasGeneratorStore();
 const operations = useNodeOperationGate();
 const importFromPicker = usePickerImport();
 const { textarea } = useTextareaAutosize();
-const { references, sources, preparing, unreadable } = useReferenceReadings(() => props.generator);
+
 
 const kind = computed(() => GENERATOR_KINDS[props.generator.kind]);
 const frame = computed(() => generatorFrame(props.generator));
@@ -43,38 +41,17 @@ const target = computed({
   get: () => props.generator.target,
   set: (value) => store.update(props.generator.id, { target: value }),
 });
-const readiness = useAiReadiness(() => [
-  { kind: "routed", purpose: kind.value.purpose, target: target.value },
-]);
-const referenceMenu = computed(() => [
-  {
-    id: "canvas",
-    label: t("spaces.creation.generator.references.fromCanvas"),
-    icon: MousePointerClick,
-    onSelect: () => store.startPicking(),
-  },
-  {
-    id: "upload",
-    label: t("spaces.creation.generator.references.upload"),
-    icon: Upload,
-    onSelect: () => void upload(),
-  },
-]);
-/** Why Generate cannot run yet, when the reason is not obvious from an empty field. */
-const blocked = computed(() => {
-  if (preparing.value) return t("spaces.creation.generator.references.blocked.preparing");
-  if (unreadable.value) return t("spaces.creation.generator.references.blocked.unreadable");
-  if (!target.value || !canStartWith(readiness.value)) return t("spaces.creation.generator.blocked.noTarget");
-  if (!prompt.value.trim()) return t("spaces.creation.generator.blocked.emptyPrompt");
-  return undefined;
-});
-const ready = computed(
-  () =>
-    canGenerate(props.generator) &&
-    canStartWith(readiness.value) &&
-    sources.value !== undefined &&
-    operations.allows("derive"),
-);
+const {
+  references,
+  sources,
+  preparing,
+  unreadable,
+  videoSpec,
+  inputModes,
+  readiness,
+  blocked,
+  ready,
+} = useGeneratorExecution(() => props.generator, () => target.value, () => prompt.value);
 
 async function upload() {
   if (!operations.allows("create")) return;
@@ -154,7 +131,11 @@ onMounted(() => {
             </UiIconButton>
           </template>
         </UiDropdownMenu>
-        <SpaceCanvasGeneratorShape :generator="generator" />
+        <SpaceCanvasGeneratorShape
+          :generator="generator"
+          :video-spec="videoSpec"
+          :video-input-modes="inputModes"
+        />
         <AiExecutionTargetField
           v-model="target"
           :purpose="kind.purpose"
@@ -162,7 +143,7 @@ onMounted(() => {
           class="ml-auto max-w-56 min-w-0"
         />
         <UiIconButton
-          :label="blocked ?? t('spaces.creation.generator.generate')"
+          :label="blocked ? t(blocked) : t('spaces.creation.generator.generate')"
           tooltip
           size="sm"
           tone="primary"

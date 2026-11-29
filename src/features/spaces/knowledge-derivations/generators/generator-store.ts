@@ -59,6 +59,7 @@ export const useCanvasGeneratorStore = defineStore("spaces-canvas-generators", (
       prompt: "",
       aspectRatio,
       durationSeconds: 5,
+      videoInputMode: "text-to-video",
       references: [...new Set(references)].slice(0, MAX_CREATION_SOURCES),
       target: undefined,
       submission: undefined,
