@@ -55,7 +55,7 @@ function status(reference: ReferenceView) {
 
 <template>
   <ul class="flex flex-wrap gap-2 px-3 pt-3">
-    <li v-for="reference in references" :key="reference.nodeId" class="group relative">
+    <li v-for="reference in displayReferences" :key="reference.nodeId" class="group relative">
       <UiTooltip :text="status(reference)" side="top">
         <div
           class="flex h-11 items-center overflow-hidden rounded-md border bg-surface-control"
