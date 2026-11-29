@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canvasPreviewPolicy, richPreviewZoomThreshold, shouldRenderRichCanvasPreview } from "../policy";
+import { canvasPreviewPolicy, richPreviewZoomThreshold } from "../policy";
 
 describe("spaces preview policy", () => {
   it("raises the rich-preview threshold as the canvas grows", () => {
@@ -11,8 +11,8 @@ describe("spaces preview policy", () => {
   });
 
   it("keeps large zoomed-out canvases lightweight", () => {
-    expect(shouldRenderRichCanvasPreview(99, 900)).toBe(false);
-    expect(shouldRenderRichCanvasPreview(100, 900)).toBe(true);
+    expect(canvasPreviewPolicy(99, 900).level).toBe("standard");
+    expect(canvasPreviewPolicy(100, 900).level).toBe("full");
   });
 
   it("changes information density instead of merely scaling full cards", () => {

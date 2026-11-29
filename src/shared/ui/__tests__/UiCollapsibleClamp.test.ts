@@ -25,10 +25,14 @@ function render(props: Record<string, unknown> = {}, content = "Short message") 
   });
 }
 
+let remeasureCount = 0;
+
+/** `contentKey` is the component's own "the content changed, measure again" signal. */
 async function simulateHeight(wrapper: ReturnType<typeof render>, scrollHeight: number) {
   const inner = wrapper.find("p").element.parentElement!;
   Object.defineProperty(inner, "scrollHeight", { configurable: true, value: scrollHeight });
-  wrapper.vm.measure();
+  remeasureCount += 1;
+  await wrapper.setProps({ contentKey: `measure-${remeasureCount}` });
   await wrapper.vm.$nextTick();
 }
 

@@ -41,8 +41,6 @@ onMounted(async () => {
   await nextTick();
   measure();
 });
-
-defineExpose({ measure });
 </script>
 
 <template>

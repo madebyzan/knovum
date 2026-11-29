@@ -32,10 +32,6 @@ export function canvasNodePresentationContext(
   return { viewport, mode: interactive ? "interactive" : "preview" };
 }
 
-export function shouldRenderRichCanvasPreview(zoomPercent: number, nodeCount: number) {
-  return canvasPreviewPolicy(zoomPercent, nodeCount).level === "full";
-}
-
 export function richPreviewZoomThreshold(nodeCount: number) {
   if (nodeCount >= 1_500) return 115;
   if (nodeCount >= 800) return 100;

@@ -58,15 +58,6 @@ export function reorderGroupImage(
   return true;
 }
 
-export function moveGroupImage(
-  editor: Editor,
-  getPos: () => number | undefined,
-  index: number,
-  delta: -1 | 1,
-): boolean {
-  return reorderGroupImage(editor, getPos, index, index + delta);
-}
-
 export function removeGroupImage(editor: Editor, getPos: () => number | undefined, index: number): boolean {
   const resolved = resolveGroupNode(editor, getPos);
   if (!resolved) return false;

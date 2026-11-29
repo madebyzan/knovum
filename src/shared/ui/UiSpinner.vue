@@ -38,14 +38,7 @@ const accessibleLabel = computed(() => props.label ?? t("common.loading"));
 
 <template>
   <svg
-    :class="
-      cn(
-        'ui-spinner-rotator shrink-0',
-        SIZE_CLASSES[size ?? 'md'],
-        TONE_CLASSES[tone ?? 'muted'],
-        props.class,
-      )
-    "
+    :class="cn('ui-spinner-rotator shrink-0', SIZE_CLASSES[size], TONE_CLASSES[tone], props.class)"
     viewBox="0 0 24 24"
     fill="none"
     role="status"

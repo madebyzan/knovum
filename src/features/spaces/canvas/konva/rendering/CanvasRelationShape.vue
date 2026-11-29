@@ -17,11 +17,7 @@ import "konva/lib/shapes/Text";
 
 import type { CanvasPalette } from "../../use-canvas-palette";
 import type { CanvasSceneRelation } from "../scene/canvas-scene";
-import {
-  canvasRelationArrowheads,
-  connectorLabelPosition,
-  measureRelationLabelWidth,
-} from "./connector-presentation";
+import { canvasRelationArrowheads, measureRelationLabelWidth } from "./connector-presentation";
 
 const LABEL_FONT_SIZE = 11;
 const LABEL_PADDING_X = 6;
@@ -78,7 +74,7 @@ function select(event: Konva.KonvaEventObject<PointerEvent>) {
   />
   <KonvaGroup
     :config="{
-      ...connectorLabelPosition(relation),
+      ...relation.midpoint,
       listening: false,
       perfectDrawEnabled: false,
     }"

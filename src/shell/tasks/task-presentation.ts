@@ -1,8 +1,9 @@
 import { CircleAlert, CircleCheck, CircleStop, CircleX, Clock3 } from "@lucide/vue";
+import { compact } from "es-toolkit";
 
 import type { AppTask, TaskStatus } from "../../foundation/tasks/task-model";
 
-export const STATUS_LABEL_KEYS = {
+const STATUS_LABEL_KEYS = {
   queued: "tasks.status.queued",
   running: "tasks.status.running",
   attention: "tasks.status.attention",
@@ -61,7 +62,7 @@ export function taskStatusIconClass(status: TaskStatus): string {
   }
 }
 
-export interface TaskSubtitleParts {
+interface TaskSubtitleParts {
   scope: string | undefined;
   subjectType: string | undefined;
   subjectLabel: string | undefined;
@@ -74,7 +75,7 @@ function distinctPart(value: string | undefined, seen: Set<string>): string | un
   return trimmed;
 }
 
-export function taskSubtitleParts(task: AppTask): TaskSubtitleParts {
+function taskSubtitleParts(task: AppTask): TaskSubtitleParts {
   const seen = new Set<string>();
   distinctPart(task.title, seen);
   const scope = distinctPart(task.scope?.label, seen);
@@ -85,7 +86,7 @@ export function taskSubtitleParts(task: AppTask): TaskSubtitleParts {
 
 export function taskSubtitle(task: AppTask): string | undefined {
   const { scope, subjectType, subjectLabel } = taskSubtitleParts(task);
-  const parts = [scope, subjectType, subjectLabel].filter((part): part is string => Boolean(part));
+  const parts = compact([scope, subjectType, subjectLabel]);
   return parts.length > 0 ? parts.join(" · ") : undefined;
 }
 
@@ -111,7 +112,7 @@ export function taskActivityRow(task: AppTask, t: (key: string) => string): Task
       ? `${Math.round(task.progress)}%`
       : t(STATUS_LABEL_KEYS[task.status]);
   const parts = taskSubtitleParts(task);
-  const subject = [parts.subjectType, parts.subjectLabel].filter(Boolean).join(" · ");
+  const subject = compact([parts.subjectType, parts.subjectLabel]).join(" · ");
   return {
     task,
     badge,

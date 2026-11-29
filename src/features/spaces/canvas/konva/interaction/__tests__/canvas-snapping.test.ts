@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { CanvasNodeFrame } from "../../../schema/document";
-import { frameSnapCoordinates, nearestCanvasSnap } from "../canvas-snapping";
+import { frameSnapCoordinates } from "../canvas-snapping";
 import { createCanvasTranslationSnapIndex } from "../canvas-translation-snap-index";
 import { createTranslationSnapSession } from "../translation-snap-session";
 
@@ -54,8 +54,6 @@ describe("canvas snapping", () => {
       x: [20, 70, 120],
       y: [30, 70, 110],
     });
-    expect(nearestCanvasSnap(126, [120, 180], 6)).toBe(120);
-    expect(nearestCanvasSnap(127, [120, 180], 6)).toBeUndefined();
   });
 });
 

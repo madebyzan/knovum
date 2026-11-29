@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { answerTitle, markdownFromAnswer, quotedFollowUp, withoutCitationMarkers } from "../answer-capture";
+import { stripCitationMarkers } from "../../knowledge/model/citation-markers";
+import { answerTitle, markdownFromAnswer, quotedFollowUp } from "../answer-capture";
 
 describe("answer capture", () => {
   it("drops citation markers, which mean nothing outside their answer", () => {
-    expect(withoutCitationMarkers("Revenue grew 12% [C1][C2]. Costs fell [C3].")).toBe(
+    expect(stripCitationMarkers("Revenue grew 12% [C1][C2]. Costs fell [C3].")).toBe(
       "Revenue grew 12%. Costs fell.",
     );
-    expect(withoutCitationMarkers("Keep [links](https://a.b) and [C0] and [Cx]")).toBe(
+    expect(stripCitationMarkers("Keep [links](https://a.b) and [C0] and [Cx]")).toBe(
       "Keep [links](https://a.b) and [C0] and [Cx]",
     );
   });

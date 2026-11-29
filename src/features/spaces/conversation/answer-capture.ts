@@ -8,15 +8,11 @@ export interface AnswerPassage {
   citations: readonly number[];
 }
 
-const TITLE_UNITS = 80;
-
-export function withoutCitationMarkers(markdown: string) {
-  return stripCitationMarkers(markdown);
-}
+export const TITLE_UNITS = 80;
 
 /** The first line of an answer as a node title: its words, without Markdown syntax. */
 export function answerTitle(markdown: string, fallback: string) {
-  const line = withoutCitationMarkers(markdown)
+  const line = stripCitationMarkers(markdown)
     .split(/\r?\n/u)
     .map((candidate) => plainLine(candidate))
     .find(Boolean);
@@ -37,7 +33,7 @@ export function markdownFromAnswer(markdown: string, fallbackTitle: string): Spa
   return {
     kind: "markdown",
     title: answerTitle(markdown, fallbackTitle),
-    text: withoutCitationMarkers(markdown).trim(),
+    text: stripCitationMarkers(markdown).trim(),
   };
 }
 

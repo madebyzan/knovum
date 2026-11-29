@@ -18,16 +18,6 @@ export interface CanvasGestureFeedback {
   resize?: CanvasResizeBadge;
 }
 
-export function nearestCanvasSnap(value: number, targets: readonly number[], tolerance: number) {
-  let closest: { distance: number; value: number } | undefined;
-  for (const target of targets) {
-    const distance = Math.abs(target - value);
-    if (distance <= tolerance && (!closest || distance < closest.distance))
-      closest = { distance, value: target };
-  }
-  return closest?.value;
-}
-
 export function nearestSortedCanvasSnap(value: number, targets: readonly number[], tolerance: number) {
   let low = 0;
   let high = targets.length;

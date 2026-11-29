@@ -9,10 +9,6 @@ export function canvasRelationArrowheads(relation: CanvasSceneRelation) {
     : { source: false, target: true };
 }
 
-export function connectorLabelPosition(relation: CanvasSceneRelation) {
-  return relation.midpoint;
-}
-
 export function measureRelationLabelWidth(text: string, fontFamily: string, fontSize: number) {
   if (measureContext === undefined) {
     measureContext =

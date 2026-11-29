@@ -59,7 +59,6 @@ export function useResponsiveSidebarGuard(options: ResponsiveSidebarGuardOptions
 
   return {
     effectiveSidebarPinned,
-    sidebarAutoCollapsed,
     evaluateBudget,
     reclaimLeftSidebar,
   };

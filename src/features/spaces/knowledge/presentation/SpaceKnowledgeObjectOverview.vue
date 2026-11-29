@@ -9,7 +9,7 @@ import UiButton from "../../../../shared/ui/UiButton.vue";
 import { selectAndRevealSpaceNode } from "../../canvas/selection-actions";
 import type { SpaceKnowledgeObjectPayload } from "../../model/nodes/node-payload";
 import { useSpaceStore } from "../../session/space-store";
-import { knowledgeObjectTypeKey } from "../model/object-presentation";
+import { systemKnowledgeObjectKind } from "../model/object-types";
 import { useSpaceObjectTypesQuery } from "../queries/use-space-object-types-query";
 
 const props = withDefaults(
@@ -24,7 +24,7 @@ const store = useSpaceStore();
 const typesQuery = useSpaceObjectTypesQuery(() => store.activeSpaceId);
 const objectType = computed(() => typesQuery.data.value?.find((type) => type.id === props.data.objectTypeId));
 const typeLabel = computed(() => {
-  const key = knowledgeObjectTypeKey(props.data.objectTypeId);
+  const key = systemKnowledgeObjectKind(props.data.objectTypeId);
   return key
     ? t(`spaces.knowledgeObjectTypes.${key}`)
     : (objectType.value?.name ?? t("spaces.knowledge.objects.custom"));

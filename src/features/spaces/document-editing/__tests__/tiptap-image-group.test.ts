@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import { createSpaceTiptapExtensions } from "../tiptap-extensions";
 import {
-  moveGroupImage,
   removeGroupImage,
+  reorderGroupImage,
   splitImageGroupIntoParagraphs,
 } from "../tiptap-image-group-actions";
 
@@ -59,7 +59,7 @@ describe("tiptap imageGroup auto-grouping and directive round-trip", () => {
     const editor = createTestEditor(
       "![First](https://example.com/1.png)\n\n![Second](https://example.com/2.png)",
     );
-    expect(moveGroupImage(editor, () => 0, 0, 1)).toBe(true);
+    expect(reorderGroupImage(editor, () => 0, 0, 1)).toBe(true);
     expect(editor.state.doc.firstChild?.firstChild?.attrs.alt).toBe("Second");
 
     expect(splitImageGroupIntoParagraphs(editor, () => 0)).toBe(true);
