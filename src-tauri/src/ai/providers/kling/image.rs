@@ -5,8 +5,8 @@ use tokio_util::sync::CancellationToken;
 use super::image_task;
 use crate::ai::{
     contracts::{
-        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageReference,
-        ImageReferenceSupport,
+        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageModelSpec,
+        ImageReference, ImageReferenceSupport,
     },
     transport::{http_client, response, SecurityContext},
 };
@@ -20,6 +20,10 @@ const MAX_REFERENCE_BYTES: usize = 8 * 1024 * 1024;
 const OMNI_MODELS: [&str; 2] = ["kling-image-o1", "kling-v3-omni"];
 
 impl ImageGenerationCapability for KlingImageAdapter {
+    fn model_spec(&self, _provider: &str, model: &str) -> Option<ImageModelSpec> {
+        crate::ai::providers::image_model_catalog::image("kling", model)
+    }
+
     fn reference_support(&self, _provider: &str, model: &str) -> Option<ImageReferenceSupport> {
         OMNI_MODELS
             .contains(&model)
