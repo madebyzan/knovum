@@ -66,9 +66,9 @@ impl ImageGenerationCapability for MiniMaxImageAdapter {
                 .json(&body)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let generation_response: MiniMaxImageResponse =
                 response::read_json(generation_response, response::MAX_CONTROL_JSON_BYTES).await?;
 
@@ -105,8 +105,4 @@ impl ImageGenerationCapability for MiniMaxImageAdapter {
             })
         })
     }
-}
-
-fn provider_err(e: impl std::fmt::Display) -> AppError {
-    AppError::new("provider_request_failed", e.to_string())
 }

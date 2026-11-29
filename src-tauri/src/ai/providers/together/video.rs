@@ -68,9 +68,9 @@ impl VideoGenerationCapability for TogetherVideoAdapter {
                 .json(&body)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let job: TogetherVideoJob =
                 response::read_json(submission_response, response::MAX_CONTROL_JSON_BYTES).await?;
 
@@ -106,9 +106,9 @@ impl VideoGenerationCapability for TogetherVideoAdapter {
                 .bearer_auth(secret)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let job: TogetherVideoJob =
                 response::read_json(query_response, response::MAX_CONTROL_JSON_BYTES).await?;
 
@@ -167,8 +167,4 @@ fn together_video_endpoint(raw: &str) -> String {
         .or_else(|| base.strip_suffix("/v1"))
         .unwrap_or(base);
     format!("{root}/v2")
-}
-
-fn provider_err(e: impl std::fmt::Display) -> AppError {
-    AppError::new("provider_request_failed", e.to_string())
 }

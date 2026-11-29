@@ -66,9 +66,9 @@ impl VideoGenerationCapability for SiliconFlowVideoAdapter {
                 .json(&body)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let submission_response: SubmitResponse =
                 response::read_json(submission_response, response::MAX_CONTROL_JSON_BYTES).await?;
 
@@ -103,9 +103,9 @@ impl VideoGenerationCapability for SiliconFlowVideoAdapter {
                 .bearer_auth(secret)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let query_response: StatusResponse =
                 response::read_json(query_response, response::MAX_CONTROL_JSON_BYTES).await?;
 
@@ -160,8 +160,4 @@ fn siliconflow_endpoint(raw: &str) -> String {
     } else {
         format!("{trimmed}/v1")
     }
-}
-
-fn provider_err(e: impl std::fmt::Display) -> AppError {
-    AppError::new("provider_request_failed", e.to_string())
 }

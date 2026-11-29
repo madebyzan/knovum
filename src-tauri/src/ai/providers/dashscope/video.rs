@@ -40,9 +40,9 @@ impl VideoGenerationCapability for DashScopeVideoAdapter {
                 .json(&request_body)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let submission_response: protocol::WanResponse =
                 response::read_json(submission_response, response::MAX_CONTROL_JSON_BYTES).await?;
 
@@ -73,9 +73,9 @@ impl VideoGenerationCapability for DashScopeVideoAdapter {
                 .bearer_auth(secret)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let query_response: protocol::WanResponse =
                 response::read_json(query_response, response::MAX_CONTROL_JSON_BYTES).await?;
 
@@ -119,8 +119,4 @@ fn response_error(code: Option<String>, message: Option<String>) -> AppError {
     let code = code.as_deref().unwrap_or("unknown");
     let message = message.as_deref().unwrap_or("request failed");
     AppError::new("provider_request_failed", format!("{code}: {message}"))
-}
-
-fn provider_err(e: impl std::fmt::Display) -> AppError {
-    AppError::new("provider_request_failed", e.to_string())
 }

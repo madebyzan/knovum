@@ -91,7 +91,7 @@ impl ImageGenerationCapability for GeminiImageAdapter {
                     .json(&payload)
                     .send()
                     .await
-                    .map_err(provider_err)?;
+                    .map_err(response::provider_error)?;
                 let data: Value = check_status(response).await?;
                 data["predictions"][0]["bytesBase64Encoded"]
                     .as_str()
@@ -105,7 +105,7 @@ impl ImageGenerationCapability for GeminiImageAdapter {
                     .json(&request_body(ctx, req, cancellation).await?)
                     .send()
                     .await
-                    .map_err(provider_err)?;
+                    .map_err(response::provider_error)?;
                 let gemini_response: GeminiResponse = check_status(response).await?;
                 gemini_response
                     .encoded_image()
@@ -172,8 +172,4 @@ pub(super) async fn check_status<T: serde::de::DeserializeOwned>(
         return Err(AppError::new("provider_request_failed", text));
     }
     response::read_json(response, response::MAX_IMAGE_JSON_BYTES).await
-}
-
-fn provider_err(e: impl std::fmt::Display) -> AppError {
-    AppError::new("provider_request_failed", e.to_string())
 }

@@ -81,9 +81,9 @@ impl VideoGenerationCapability for HunyuanVideoAdapter {
                 .json(&body)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let submission: SubmissionResponse =
                 response::read_json(submission, response::MAX_CONTROL_JSON_BYTES).await?;
             // A rejected submission still answers 200 with an empty task id.
@@ -116,9 +116,9 @@ impl VideoGenerationCapability for HunyuanVideoAdapter {
                 .bearer_auth(secret)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let job: JobStatusResponse =
                 response::read_json(query, response::MAX_CONTROL_JSON_BYTES).await?;
             parse_status(job)
@@ -181,10 +181,6 @@ fn job_error(error: JobError) -> AppError {
 
 fn parse_err(message: impl Into<String>) -> AppError {
     AppError::new("invalid_response", message)
-}
-
-fn provider_err(error: impl std::fmt::Display) -> AppError {
-    AppError::new("provider_request_failed", error.to_string())
 }
 
 #[cfg(test)]

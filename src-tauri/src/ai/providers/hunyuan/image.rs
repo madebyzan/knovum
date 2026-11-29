@@ -59,9 +59,9 @@ impl ImageGenerationCapability for HunyuanImageAdapter {
                 .json(&body)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let parsed: ImageResponse =
                 response::read_json(generated, response::MAX_CONTROL_JSON_BYTES).await?;
             let item = parsed.data.into_iter().next().ok_or_else(|| {
@@ -99,10 +99,6 @@ fn size_for_ratio(ratio: &str) -> &'static str {
         "3:4" => "768x1024",
         _ => "1024x1024",
     }
-}
-
-fn provider_err(error: impl std::fmt::Display) -> AppError {
-    AppError::new("provider_request_failed", error.to_string())
 }
 
 #[cfg(test)]

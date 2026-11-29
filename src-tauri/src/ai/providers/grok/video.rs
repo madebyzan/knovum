@@ -68,9 +68,9 @@ impl VideoGenerationCapability for GrokVideoAdapter {
                 .json(&body)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let submission: SubmissionResponse =
                 response::read_json(submission, response::MAX_CONTROL_JSON_BYTES).await?;
 
@@ -95,9 +95,9 @@ impl VideoGenerationCapability for GrokVideoAdapter {
                 .bearer_auth(secret)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let job: JobStatusResponse =
                 response::read_json(query, response::MAX_CONTROL_JSON_BYTES).await?;
             parse_status(job)
@@ -140,10 +140,6 @@ fn parse_status(job: JobStatusResponse) -> AppResult<VideoGenerationStatus> {
             format!("Grok returned an unknown video status: {other}"),
         )),
     }
-}
-
-fn provider_err(e: impl std::fmt::Display) -> AppError {
-    AppError::new("provider_request_failed", e.to_string())
 }
 
 #[cfg(test)]

@@ -37,7 +37,7 @@ pub(super) async fn upload_ephemeral_file(
         .json(&metadata_payload)
         .send()
         .await
-        .map_err(|err| AppError::new("provider_request_failed", err.without_url().to_string()))?;
+        .map_err(response::provider_error)?;
 
     if !init_response.status().is_success() {
         let error_text = response::read_text(init_response).await?;
@@ -74,7 +74,7 @@ pub(super) async fn upload_ephemeral_file(
         .body(bytes)
         .send()
         .await
-        .map_err(|err| AppError::new("provider_request_failed", err.without_url().to_string()))?;
+        .map_err(response::provider_error)?;
 
     if !upload_response.status().is_success() {
         let error_text = response::read_text(upload_response).await?;

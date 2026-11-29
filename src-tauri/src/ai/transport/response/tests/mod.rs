@@ -1,7 +1,7 @@
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
 
-use super::{decode_base64, read_bytes, read_json};
+use super::{decode_base64, provider_error, read_bytes, read_json};
 
 #[test]
 fn inline_media_enforces_encoded_and_decoded_size_limits() {
@@ -56,4 +56,34 @@ async fn accepts_the_exact_limit_and_rejects_malformed_json() {
     read_json::<serde_json::Value>(response(malformed).await, 2)
         .await
         .expect_err("malformed JSON");
+}
+
+#[tokio::test]
+async fn transport_errors_keep_the_origin_and_drop_the_path_and_query() {
+    // The listener is dropped, so the connect fails with a request error that carries the URL.
+    let address = {
+        let server = TcpListener::bind("127.0.0.1:0").expect("local port");
+        server.local_addr().expect("local address")
+    };
+    let error = reqwest::Client::new()
+        .get(format!(
+            "http://{address}/files/retrieve?file_id=7&q-signature=not-a-credential"
+        ))
+        .send()
+        .await
+        .expect_err("closed port refuses the connection");
+
+    let envelope = provider_error(error);
+    assert_eq!(envelope.code, "provider_request_failed");
+    assert!(
+        envelope.message.contains(&address.port().to_string()),
+        "endpoint lost: {}",
+        envelope.message
+    );
+    assert!(
+        !envelope.message.contains("not-a-credential")
+            && !envelope.message.contains("files/retrieve"),
+        "path or query survived: {}",
+        envelope.message
+    );
 }

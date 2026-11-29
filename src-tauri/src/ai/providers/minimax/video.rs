@@ -34,7 +34,7 @@ impl VideoGenerationCapability for MiniMaxVideoAdapter {
                 .json(&payload)
                 .send()
                 .await
-                .map_err(req_err)?;
+                .map_err(response::provider_error)?;
 
             if !submission_response.status().is_success() {
                 let error_text = response::read_text(submission_response).await?;
@@ -71,7 +71,7 @@ impl VideoGenerationCapability for MiniMaxVideoAdapter {
                 .bearer_auth(api_key)
                 .send()
                 .await
-                .map_err(req_err)?;
+                .map_err(response::provider_error)?;
 
             if !query_response.status().is_success() {
                 let error_text = response::read_text(query_response).await?;
@@ -151,10 +151,6 @@ fn parse_status(status: &str) -> AppResult<MiniMaxTaskStatus> {
     }
 }
 
-fn req_err(e: impl std::fmt::Display) -> AppError {
-    AppError::new("provider_request_failed", e.to_string())
-}
-
 fn parse_err(e: impl std::fmt::Display) -> AppError {
     AppError::new("invalid_response", e.to_string())
 }
@@ -166,7 +162,7 @@ async fn retrieve_file_url(endpoint: &str, api_key: &str, file_id: &str) -> AppR
         .bearer_auth(api_key)
         .send()
         .await
-        .map_err(req_err)?;
+        .map_err(response::provider_error)?;
 
     let file_response: serde_json::Value =
         response::read_json(retrieval_response, response::MAX_CONTROL_JSON_BYTES).await?;
