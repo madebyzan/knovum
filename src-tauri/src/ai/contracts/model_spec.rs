@@ -137,33 +137,88 @@ impl VideoInputMode {
     }
 }
 
+/// Constraints belong to the concrete operation, not to the model as a whole.
+/// Providers often expose different duration, aspect-ratio and reference limits
+/// for text, first-frame and reference-image requests on the same model.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-pub struct VideoModelSpec {
-    pub input_modes: Vec<VideoInputMode>,
+pub struct VideoInputModeSpec {
+    pub mode: VideoInputMode,
     pub max_reference_images: u8,
     pub supported_durations_seconds: Vec<u8>,
-    /// Empty means the model derives the frame from an image input.
+    /// Empty means the output ratio is derived from the input media or the provider
+    /// accepts any ratio for this operation.
     pub aspect_ratios: Vec<String>,
 }
 
-impl VideoModelSpec {
+impl VideoInputModeSpec {
     pub fn new(
-        input_modes: Vec<VideoInputMode>,
+        mode: VideoInputMode,
         max_reference_images: u8,
         supported_durations_seconds: Vec<u8>,
         aspect_ratios: Vec<String>,
     ) -> Self {
         Self {
-            input_modes,
+            mode,
             max_reference_images,
             supported_durations_seconds,
             aspect_ratios,
         }
     }
 
+    fn validate_parameters(
+        &self,
+        reference_count: usize,
+        duration_seconds: u8,
+        aspect_ratio: &str,
+    ) -> Result<(), String> {
+        let valid_count = match self.mode {
+            VideoInputMode::TextToVideo => reference_count == 0,
+            VideoInputMode::ImageToVideo => reference_count == 1,
+            VideoInputMode::FirstLastFrame => reference_count == 2,
+            VideoInputMode::ReferenceImages => reference_count > 0,
+        };
+        if !valid_count || reference_count > usize::from(self.max_reference_images) {
+            return Err(format!(
+                "{:?} is not valid for this model's reference-image limit",
+                self.mode
+            ));
+        }
+        if !self.supported_durations_seconds.contains(&duration_seconds) {
+            return Err(format!(
+                "The selected model does not support a duration of {duration_seconds} seconds for {:?}",
+                self.mode
+            ));
+        }
+        if !self.aspect_ratios.is_empty()
+            && !self.aspect_ratios.iter().any(|value| value == aspect_ratio)
+        {
+            return Err(format!(
+                "The selected model does not support the {aspect_ratio} aspect ratio for {:?}",
+                self.mode
+            ));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub struct VideoModelSpec {
+    pub input_modes: Vec<VideoInputModeSpec>,
+}
+
+impl VideoModelSpec {
+    pub fn new(input_modes: Vec<VideoInputModeSpec>) -> Self {
+        Self { input_modes }
+    }
+
+    pub fn operation(&self, mode: VideoInputMode) -> Option<&VideoInputModeSpec> {
+        self.input_modes.iter().find(|operation| operation.mode == mode)
+    }
+
     pub fn allows(&self, mode: VideoInputMode) -> bool {
-        self.input_modes.contains(&mode)
+        self.operation(mode).is_some()
     }
 
     pub fn validate_input(
@@ -187,31 +242,10 @@ impl VideoModelSpec {
         duration_seconds: u8,
         aspect_ratio: &str,
     ) -> Result<(), String> {
-        if !self.allows(mode) {
-            return Err(format!("The selected model does not support {mode:?}"));
-        }
-        let valid_count = match mode {
-            VideoInputMode::TextToVideo => reference_count == 0,
-            VideoInputMode::ImageToVideo => reference_count == 1,
-            VideoInputMode::FirstLastFrame => reference_count == 2,
-            VideoInputMode::ReferenceImages => reference_count > 0,
-        };
-        if !valid_count || reference_count > usize::from(self.max_reference_images) {
-            return Err(format!("{mode:?} is not valid for this model's reference-image limit"));
-        }
-        if !self.supported_durations_seconds.contains(&duration_seconds) {
-            return Err(format!(
-                "The selected model does not support a duration of {duration_seconds} seconds"
-            ));
-        }
-        if !self.aspect_ratios.is_empty()
-            && !self.aspect_ratios.iter().any(|value| value == aspect_ratio)
-        {
-            return Err(format!(
-                "The selected model does not support the {aspect_ratio} aspect ratio"
-            ));
-        }
-        Ok(())
+        let operation = self.operation(mode).ok_or_else(|| {
+            format!("The selected model does not support {mode:?}")
+        })?;
+        operation.validate_parameters(reference_count, duration_seconds, aspect_ratio)
     }
 }
 
@@ -251,22 +285,55 @@ mod tests {
     }
 
     #[test]
-    fn video_specs_validate_mode_cardinality_duration_and_ratio() {
-        let spec = VideoModelSpec::new(
-            vec![VideoInputMode::TextToVideo, VideoInputMode::FirstLastFrame],
+    fn video_constraints_are_scoped_to_each_input_mode() {
+        let spec = VideoModelSpec::new(vec![
+            VideoInputModeSpec::new(
+                VideoInputMode::TextToVideo,
+                0,
+                vec![5, 10],
+                vec!["16:9".into()],
+            ),
+            VideoInputModeSpec::new(
+                VideoInputMode::ReferenceImages,
+                5,
+                (2..=15).collect(),
+                vec!["16:9".into(), "9:16".into()],
+            ),
+        ]);
+
+        assert!(spec
+            .validate_parameters(VideoInputMode::TextToVideo, 0, 10, "16:9")
+            .is_ok());
+        assert!(spec
+            .validate_parameters(VideoInputMode::TextToVideo, 0, 8, "16:9")
+            .is_err());
+        assert!(spec
+            .validate_parameters(VideoInputMode::ReferenceImages, 5, 8, "9:16")
+            .is_ok());
+        assert!(spec
+            .validate_parameters(VideoInputMode::ReferenceImages, 6, 8, "9:16")
+            .is_err());
+        assert!(spec
+            .validate_parameters(VideoInputMode::ReferenceImages, 1, 8, "4:3")
+            .is_err());
+    }
+
+    #[test]
+    fn video_input_validation_uses_the_selected_operation() {
+        let spec = VideoModelSpec::new(vec![VideoInputModeSpec::new(
+            VideoInputMode::FirstLastFrame,
             2,
             vec![5, 10],
-            vec!["16:9".into()],
-        );
+            Vec::new(),
+        )]);
         let frames = VideoTaskInput::FirstLastFrame {
             first_frame: "first.png".into(),
             last_frame: "last.png".into(),
         };
-        assert!(spec.validate_input(&frames, 5, "16:9").is_ok());
-        assert!(spec.validate_input(&frames, 8, "16:9").is_err());
-        assert!(spec.validate_input(&frames, 5, "9:16").is_err());
-        assert!(spec
-            .validate_parameters(VideoInputMode::ImageToVideo, 0, 5, "16:9")
-            .is_err());
+        assert!(spec.validate_input(&frames, 5, "9:16").is_ok());
+        assert!(spec.validate_input(&frames, 8, "9:16").is_err());
+
+        let text = VideoTaskInput::TextToVideo;
+        assert!(spec.validate_input(&text, 5, "16:9").is_err());
     }
 }

@@ -1,28 +1,35 @@
-use crate::ai::contracts::{ProviderKind, VideoInputMode, VideoModelSpec};
+use crate::ai::contracts::{
+    ProviderKind, VideoInputMode, VideoInputModeSpec, VideoModelSpec,
+};
 
 const COMMON_RATIOS: &[&str] = &["16:9", "9:16", "1:1"];
+const WAN_RATIOS: &[&str] = &["16:9", "9:16", "1:1", "4:3", "3:4"];
 const WIDE_RATIOS: &[&str] = &["16:9", "9:16"];
-const WAN_T2V_RATIOS: &[&str] = &["16:9", "9:16", "1:1", "4:3", "3:4"];
 const GROK_RATIOS: &[&str] = &[
     "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "5:2",
 ];
 
-fn spec(
-    input_modes: &[VideoInputMode],
+fn operation(
+    mode: VideoInputMode,
     max_reference_images: u8,
     durations: &[u8],
     aspect_ratios: &[&str],
-) -> VideoModelSpec {
-    VideoModelSpec::new(
-        input_modes.to_vec(),
+) -> VideoInputModeSpec {
+    VideoInputModeSpec::new(
+        mode,
         max_reference_images,
         durations.to_vec(),
         aspect_ratios.iter().map(|value| (*value).to_owned()).collect(),
     )
 }
 
-/// Specifications are keyed by concrete model identifiers. Unknown models stay unavailable
-/// until their exact API contract and constraints have been verified.
+fn spec(operations: Vec<VideoInputModeSpec>) -> VideoModelSpec {
+    VideoModelSpec::new(operations)
+}
+
+/// Specifications are keyed by concrete model identifiers and then by the exact input
+/// operation. A provider/model pair is available only where its adapter implements that
+/// operation and the published limits are known.
 pub fn video(provider: ProviderKind, model: &str) -> Option<VideoModelSpec> {
     match provider {
         ProviderKind::DashScope => dashscope(model),
@@ -36,101 +43,205 @@ pub fn video(provider: ProviderKind, model: &str) -> Option<VideoModelSpec> {
 }
 
 fn dashscope(model: &str) -> Option<VideoModelSpec> {
-    use VideoInputMode::{FirstLastFrame as Frames, ImageToVideo as Image, TextToVideo as Text};
-    let text = [Text];
-    let image = [Image];
-    let image_first_last = [Image, Frames];
-    let first_last = [Frames];
-    let wan_2_7_durations = (2..=15).collect::<Vec<_>>();
+    use VideoInputMode::{FirstLastFrame as Frames, ImageToVideo as Image, ReferenceImages as Refs, TextToVideo as Text};
+
+    let wan_2_7_duration = (2..=15).collect::<Vec<_>>();
+    let wan_2_7_text = || {
+        spec(vec![operation(
+            Text,
+            0,
+            &wan_2_7_duration,
+            WAN_RATIOS,
+        )])
+    };
+    let wan_2_7_image = || {
+        spec(vec![
+            operation(Image, 1, &wan_2_7_duration, &[]),
+            operation(Frames, 2, &wan_2_7_duration, &[]),
+        ])
+    };
+    let wan_2_7_reference = || {
+        spec(vec![operation(
+            Refs,
+            5,
+            &wan_2_7_duration,
+            WAN_RATIOS,
+        )])
+    };
+
     Some(match model {
         "wan2.7-t2v"
         | "wan2.7-t2v-2026-06-12"
-        | "wan2.7-t2v-2026-04-25" => {
-            spec(&text, 0, &wan_2_7_durations, WAN_T2V_RATIOS)
-        }
-        "wan2.7-i2v" | "wan2.7-i2v-2026-04-25" => {
-            spec(&image_first_last, 2, &wan_2_7_durations, &[])
-        }
-        "wan2.6-t2v" | "wan2.6-t2v-flash" => spec(&text, 0, &[5, 10, 15], COMMON_RATIOS),
-        "wan2.6-i2v" | "wan2.6-i2v-flash" => spec(&image, 1, &[5, 10, 15], COMMON_RATIOS),
-        "wan2.5-t2v-preview" => spec(&text, 0, &[5, 10], COMMON_RATIOS),
-        "wan2.5-i2v-preview" => spec(&image, 1, &[5, 10], COMMON_RATIOS),
-        "wan2.2-t2v-plus" | "wan2.2-t2v-flash" => spec(&text, 0, &[5, 10], COMMON_RATIOS),
-        "wan2.2-i2v-plus" | "wan2.2-i2v-flash" => spec(&image, 1, &[5, 10], COMMON_RATIOS),
-        "wan2.2-kf2v-flash" => spec(&first_last, 2, &[5], &[]),
-        "wan2.1-t2v-plus" => spec(&text, 0, &[5], COMMON_RATIOS),
-        "wan2.1-i2v-plus" | "wan2.1-i2v-turbo" => spec(&image, 1, &[5], COMMON_RATIOS),
-        "wan2.1-kf2v-plus" | "wanx2.1-kf2v-plus" => spec(&first_last, 2, &[5], &[]),
+        | "wan2.7-t2v-2026-04-25" => wan_2_7_text(),
+        "wan2.7-i2v" | "wan2.7-i2v-2026-04-25" => wan_2_7_image(),
+        "wan2.7-r2v" | "wan2.7-r2v-2026-06-12" => wan_2_7_reference(),
+        "wan2.6-t2v" | "wan2.6-t2v-flash" => spec(vec![operation(
+            Text,
+            0,
+            &[5, 10, 15],
+            COMMON_RATIOS,
+        )]),
+        "wan2.6-i2v" | "wan2.6-i2v-flash" => spec(vec![operation(
+            Image,
+            1,
+            &[5, 10, 15],
+            &[],
+        )]),
+        "wan2.5-t2v-preview" => spec(vec![operation(
+            Text,
+            0,
+            &[5, 10],
+            COMMON_RATIOS,
+        )]),
+        "wan2.5-i2v-preview" => spec(vec![operation(
+            Image,
+            1,
+            &[5, 10],
+            &[],
+        )]),
+        "wan2.2-t2v-plus" | "wan2.2-t2v-flash" => spec(vec![operation(
+            Text,
+            0,
+            &[5, 10],
+            COMMON_RATIOS,
+        )]),
+        "wan2.2-i2v-plus" | "wan2.2-i2v-flash" => spec(vec![operation(
+            Image,
+            1,
+            &[5, 10],
+            &[],
+        )]),
+        "wan2.2-kf2v-flash" => spec(vec![operation(
+            Frames,
+            2,
+            &[5],
+            &[],
+        )]),
+        "wan2.1-t2v-plus" => spec(vec![operation(
+            Text,
+            0,
+            &[5],
+            COMMON_RATIOS,
+        )]),
+        "wan2.1-i2v-plus" | "wan2.1-i2v-turbo" => spec(vec![operation(
+            Image,
+            1,
+            &[5],
+            &[],
+        )]),
+        "wan2.1-kf2v-plus" | "wanx2.1-kf2v-plus" => spec(vec![operation(
+            Frames,
+            2,
+            &[5],
+            &[],
+        )]),
         _ => return None,
     })
 }
 
-fn qianwen_ai(_model: &str) -> Option<VideoModelSpec> {
-    // Qianwen AI uses a distinct API endpoint from Alibaba Cloud Model Studio.
-    // Do not inherit DashScope model contracts without endpoint-specific documentation.
-    None
+fn qianwen_ai(model: &str) -> Option<VideoModelSpec> {
+    match model {
+        "wan2.7-t2v"
+        | "wan2.7-t2v-2026-06-12"
+        | "wan2.7-t2v-2026-04-25"
+        | "wan2.7-i2v"
+        | "wan2.7-i2v-2026-04-25"
+        | "wan2.7-r2v"
+        | "wan2.7-r2v-2026-06-12"
+        | "wan2.6-t2v"
+        | "wan2.6-t2v-flash"
+        | "wan2.6-i2v"
+        | "wan2.6-i2v-flash"
+        | "wan2.5-t2v-preview"
+        | "wan2.5-i2v-preview"
+        | "wan2.2-t2v-plus"
+        | "wan2.2-i2v-plus"
+        | "wan2.2-i2v-flash"
+        | "wan2.1-t2v-plus"
+        | "wan2.1-i2v-plus"
+        | "wan2.1-i2v-turbo" => dashscope(model),
+        _ => None,
+    }
 }
 
 fn doubao(model: &str) -> Option<VideoModelSpec> {
-    use VideoInputMode::{
-        FirstLastFrame as Frames, ImageToVideo as Image, ReferenceImages as References,
-        TextToVideo as Text,
+    use VideoInputMode::{FirstLastFrame as Frames, ImageToVideo as Image, ReferenceImages as Refs, TextToVideo as Text};
+
+    let seedance_2_5_durations = (4..=30).collect::<Vec<_>>();
+    let seedance_2_0_durations = (2..=15).collect::<Vec<_>>();
+
+    let seedance_2_5 = |max_references: u8| {
+        spec(vec![
+            operation(Text, 0, &seedance_2_5_durations, COMMON_RATIOS),
+            operation(Image, 1, &seedance_2_5_durations, &[]),
+            operation(Frames, 2, &seedance_2_5_durations, &[]),
+            operation(Refs, max_references, &seedance_2_5_durations, COMMON_RATIOS),
+        ])
     };
-    let modes = [Text, Image, Frames, References];
-    Some(match model {
-        "doubao-seedance-2-5-260628" => {
-            spec(&modes, 30, &(4..=30).collect::<Vec<_>>(), COMMON_RATIOS)
-        }
-        "doubao-seedance-2-5-flash-261115" => {
-            spec(&modes, 10, &(4..=30).collect::<Vec<_>>(), COMMON_RATIOS)
-        }
+    let seedance_2_0 = || {
+        spec(vec![
+            operation(Text, 0, &seedance_2_0_durations, COMMON_RATIOS),
+            operation(Image, 1, &seedance_2_0_durations, &[]),
+            operation(Frames, 2, &seedance_2_0_durations, &[]),
+            operation(Refs, 9, &seedance_2_0_durations, COMMON_RATIOS),
+        ])
+    };
+
+    match model {
+        "doubao-seedance-2-5-260628" => Some(seedance_2_5(30)),
+        "doubao-seedance-2-5-flash-261115" => Some(seedance_2_5(10)),
         "doubao-seedance-2-0-260128"
         | "doubao-seedance-2-0-mini-260615"
-        | "doubao-seedance-2-0-fast-260128" => {
-            spec(&modes, 9, &(4..=15).collect::<Vec<_>>(), COMMON_RATIOS)
-        }
-        _ => return None,
-    })
+        | "doubao-seedance-2-0-fast-260128" => Some(seedance_2_0()),
+        _ => None,
+    }
 }
 
 fn grok(model: &str) -> Option<VideoModelSpec> {
-    use VideoInputMode::{
-        FirstLastFrame as Frames, ImageToVideo as Image, ReferenceImages as References,
-        TextToVideo as Text,
-    };
-    Some(match model {
-        "grok-imagine-video-1.5" => spec(
-            &[Text, Image, Frames, References],
-            14,
-            &(1..=15).collect::<Vec<_>>(),
-            GROK_RATIOS,
-        ),
-        "grok-imagine-video-1.5-lite" => {
-            spec(&[Text, Image], 1, &(1..=15).collect::<Vec<_>>(), GROK_RATIOS)
-        }
-        "grok-imagine-video" => {
-            spec(&[Text, Image, References], 7, &(1..=10).collect::<Vec<_>>(), GROK_RATIOS)
-        }
-        _ => return None,
-    })
+    use VideoInputMode::{FirstLastFrame as Frames, ImageToVideo as Image, ReferenceImages as Refs, TextToVideo as Text};
+
+    let durations = (1..=15).collect::<Vec<_>>();
+    match model {
+        "grok-imagine-video-1.5" => Some(spec(vec![
+            operation(Text, 0, &durations, GROK_RATIOS),
+            operation(Image, 1, &durations, &[]),
+            operation(Frames, 2, &durations, &[]),
+            operation(Refs, 14, &durations, GROK_RATIOS),
+        ])),
+        "grok-imagine-video-1.5-lite" => Some(spec(vec![
+            operation(Text, 0, &durations, GROK_RATIOS),
+            operation(Image, 1, &durations, &[]),
+        ])),
+        // grok-imagine-video is reserved for video edit/extension endpoints.
+        // Those operations are not VideoTaskInput modes and are not advertised here.
+        _ => None,
+    }
 }
 
 fn kling(model: &str) -> Option<VideoModelSpec> {
     use VideoInputMode::{FirstLastFrame as Frames, ImageToVideo as Image, TextToVideo as Text};
-    Some(match model {
-        "kling-v2-5-turbo-pro" => spec(&[Text, Image, Frames], 2, &[5, 10], COMMON_RATIOS),
-        _ => return None,
-    })
+
+    match model {
+        "kling-v2-5-turbo-pro" => Some(spec(vec![
+            operation(Text, 0, &[5, 10], COMMON_RATIOS),
+            operation(Image, 1, &[5, 10], &[]),
+            operation(Frames, 2, &[5, 10], &[]),
+        ])),
+        _ => None,
+    }
 }
 
 fn openrouter(model: &str) -> Option<VideoModelSpec> {
     use VideoInputMode::{FirstLastFrame as Frames, ImageToVideo as Image, TextToVideo as Text};
-    Some(match model {
-        "google/veo-3.1" | "google/veo-3.1-fast" => {
-            spec(&[Text, Image, Frames], 2, &[4, 6, 8], WIDE_RATIOS)
-        }
-        _ => return None,
-    })
+
+    match model {
+        "google/veo-3.1" | "google/veo-3.1-fast" => Some(spec(vec![
+            operation(Text, 0, &[4, 6, 8], WIDE_RATIOS),
+            operation(Image, 1, &[4, 6, 8], &[]),
+            operation(Frames, 2, &[4, 6, 8], &[]),
+        ])),
+        _ => None,
+    }
 }
 
 #[cfg(test)]
@@ -152,26 +263,71 @@ mod tests {
     }
 
     #[test]
-    fn wan_first_last_frame_has_a_distinct_exact_specification() {
-        let model = video(ProviderKind::DashScope, "wan2.2-kf2v-flash").unwrap();
-        assert_eq!(model.input_modes, [VideoInputMode::FirstLastFrame]);
-        assert_eq!(model.supported_durations_seconds, [5]);
-        assert!(video(ProviderKind::QianwenAi, "wan2.2-kf2v-flash").is_none());
+    fn wan_2_7_models_have_distinct_text_image_and_reference_operations() {
+        let text = video(ProviderKind::DashScope, "wan2.7-t2v").unwrap();
+        let text_operation = text.operation(VideoInputMode::TextToVideo).unwrap();
+        assert_eq!(text_operation.supported_durations_seconds, (2..=15).collect::<Vec<_>>());
+        assert_eq!(text_operation.aspect_ratios.len(), 5);
+        assert!(text.operation(VideoInputMode::ImageToVideo).is_none());
+
+        let image = video(ProviderKind::DashScope, "wan2.7-i2v-2026-04-25").unwrap();
+        assert_eq!(
+            image.operation(VideoInputMode::ImageToVideo).unwrap().max_reference_images,
+            1
+        );
+        assert_eq!(
+            image.operation(VideoInputMode::FirstLastFrame).unwrap().max_reference_images,
+            2
+        );
+        assert!(image.operation(VideoInputMode::TextToVideo).is_none());
+
+        let references = video(ProviderKind::DashScope, "wan2.7-r2v").unwrap();
+        assert_eq!(
+            references.operation(VideoInputMode::ReferenceImages).unwrap().max_reference_images,
+            5
+        );
+        assert!(references.operation(VideoInputMode::TextToVideo).is_none());
     }
 
     #[test]
-    fn provider_reference_image_limits_are_not_interchangeable() {
+    fn seedance_limits_are_specific_to_the_selected_operation() {
+        let model = video(ProviderKind::Doubao, "doubao-seedance-2-5-260628").unwrap();
         assert_eq!(
-            video(ProviderKind::Doubao, "doubao-seedance-2-5-260628")
-                .unwrap()
-                .max_reference_images,
+            model.operation(VideoInputMode::ReferenceImages).unwrap().max_reference_images,
             30
         );
         assert_eq!(
-            video(ProviderKind::Grok, "grok-imagine-video-1.5")
-                .unwrap()
-                .max_reference_images,
+            model.operation(VideoInputMode::FirstLastFrame).unwrap().max_reference_images,
+            2
+        );
+        assert_eq!(
+            model.operation(VideoInputMode::TextToVideo).unwrap().max_reference_images,
+            0
+        );
+        assert_eq!(
+            model.operation(VideoInputMode::TextToVideo).unwrap().supported_durations_seconds,
+            (4..=30).collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn xai_editing_model_is_not_misrepresented_as_generation() {
+        assert!(video(ProviderKind::Grok, "grok-imagine-video").is_none());
+        let model = video(ProviderKind::Grok, "grok-imagine-video-1.5").unwrap();
+        assert_eq!(
+            model.operation(VideoInputMode::ReferenceImages).unwrap().max_reference_images,
             14
         );
+        assert!(model.operation(VideoInputMode::FirstLastFrame).is_some());
+        assert!(video(ProviderKind::Grok, "grok-imagine-video-1.5-lite")
+            .unwrap()
+            .operation(VideoInputMode::ReferenceImages)
+            .is_none());
+    }
+
+    #[test]
+    fn unknown_qianwen_model_ids_do_not_inherit_dashscope_specs() {
+        assert!(video(ProviderKind::QianwenAi, "wan2.7-r2v").is_some());
+        assert!(video(ProviderKind::QianwenAi, "unverified-wan-model").is_none());
     }
 }

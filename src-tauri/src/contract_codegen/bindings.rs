@@ -232,6 +232,7 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         crate::ai::contracts::ExecutionCapability::export_all,
         crate::ai::contracts::model_spec::ImageInputMode::export_all,
         crate::ai::contracts::model_spec::VideoInputMode::export_all,
+        crate::ai::contracts::model_spec::VideoInputModeSpec::export_all,
         crate::ai::contracts::model_spec::ImageModelSpec::export_all,
         crate::ai::contracts::model_spec::VideoModelSpec::export_all,
         crate::ai::contracts::model_spec::ModelSpec::export_all,
