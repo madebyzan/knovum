@@ -628,3 +628,66 @@ async fn upgrading_0_0_7_unfreezes_unfinished_visual_targets() {
         ]
     );
 }
+
+
+#[tokio::test]
+async fn upgrading_0009_records_video_input_mode_from_pinned_source_snapshots() {
+    let pool = shipped(8).await;
+    sqlx::query("INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s','space','S',1,1)")
+        .execute(&pool).await.expect("space");
+
+    for id in ["out-text", "out-image", "out-refs"] {
+        sqlx::query(
+            "INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) \
+             VALUES($1,'s','video',0,0,$2,1,1)",
+        )
+        .bind(id)
+        .bind(serde_json::json!({"kind":"video","title":id}).to_string())
+        .execute(&pool).await.expect("output node");
+    }
+
+    for id in ["text", "image", "refs"] {
+        sqlx::query(
+            "INSERT INTO spaces_knowledge_derivations(id,space_id,output_node_id,action_kind,action_version,engine,status,created_at,updated_at,completed_at) \
+             VALUES($1,'s',$2,'generate-video',1,'provider','completed',1,1,1)",
+        )
+        .bind(id).bind(format!("out-{id}")).execute(&pool).await.expect("derivation");
+        sqlx::query(
+            "INSERT INTO spaces_generated_videos(derivation_id,prompt,aspect_ratio,duration_seconds,execution_source) \
+             VALUES($1,'A scene','16:9',5,'{}')",
+        )
+        .bind(id).execute(&pool).await.expect("generated video");
+    }
+
+    let insert_input = |derivation: &'static str, position: i64, kind: &'static str| {
+        let pool = pool.clone();
+        async move {
+            sqlx::query(
+                "INSERT INTO spaces_knowledge_derivation_inputs( \
+                 derivation_id,position,source_identity,source_snapshot,role,source_revision, \
+                 revision_basis,input_revision,input_snapshot) \
+                 VALUES($1,$2,$3,$4,'source','revision','asset','revision','{}')",
+            )
+            .bind(derivation).bind(position).bind(format!("{derivation}-{position}"))
+            .bind(serde_json::json!({
+                "title": format!("{kind} source"), "kind": kind,
+                "originalUrl": null, "platform": null
+            }).to_string())
+            .execute(&pool).await.expect("derivation input");
+        }
+    };
+    insert_input("image",0,"image").await;
+    insert_input("refs",0,"image").await;
+    insert_input("refs",1,"image").await;
+    insert_input("refs",2,"note").await;
+
+    super::super::migrate(&pool).await.expect("upgrade");
+    let rows: Vec<(String,String)> = sqlx::query_as(
+        "SELECT derivation_id,input_mode FROM spaces_generated_videos ORDER BY derivation_id"
+    ).fetch_all(&pool).await.expect("migrated modes");
+    assert_eq!(rows, [
+        ("image".into(),"image-to-video".into()),
+        ("refs".into(),"reference-images".into()),
+        ("text".into(),"text-to-video".into()),
+    ]);
+}
