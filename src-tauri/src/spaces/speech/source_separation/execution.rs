@@ -41,17 +41,25 @@ pub(crate) async fn execute(
     let output_directory = crate::spaces::assets::asset_directory(app)?
         .join("speech")
         .join("source-separation");
-    fs::create_dir_all(&output_directory).map_err(|error| error.to_string())?;
     let background = output_directory.join(format!("{}-background.wav", claim.run_id));
     let background_part =
         output_directory.join(format!(".{}-background.wav.part", claim.attempt_id));
     let vocals = output_directory.join(format!("{}-vocals.wav", claim.run_id));
     let vocals_part = output_directory.join(format!(".{}-vocals.wav.part", claim.attempt_id));
-    for path in [&background, &background_part, &vocals, &vocals_part] {
-        if path.exists() {
-            return Err("Source separation output path is already occupied".into());
+    let reserved = [
+        background.clone(),
+        background_part.clone(),
+        vocals.clone(),
+        vocals_part.clone(),
+    ];
+    crate::foundation::blocking::run(move || {
+        fs::create_dir_all(&output_directory).map_err(|error| error.to_string())?;
+        if reserved.iter().any(|path| path.exists()) {
+            return Err("Source separation output path is already occupied".to_string());
         }
-    }
+        Ok(())
+    })
+    .await?;
     let workspace = workspace(app, &claim.attempt_id)?;
     let separation = execute_inner(
         app,
@@ -68,9 +76,7 @@ pub(crate) async fn execute(
     let metadata = match separation {
         Ok(metadata) => metadata,
         Err(error) => {
-            let _ = fs::remove_dir_all(&workspace);
-            let _ = fs::remove_file(&background_part);
-            let _ = fs::remove_file(&vocals_part);
+            discard_staging(&workspace, &[&background_part, &vocals_part]).await;
             return Err(error.into());
         }
     };
@@ -93,17 +99,25 @@ pub(crate) async fn execute(
     if let Err(error) =
         super::super::asset_publication::stage_batch_for_attempt(pool, claim, &pending).await
     {
-        let _ = fs::remove_dir_all(&workspace);
-        let _ = fs::remove_file(&background_part);
-        let _ = fs::remove_file(&vocals_part);
+        discard_staging(&workspace, &[&background_part, &vocals_part]).await;
         return Err(error.into());
     }
-    for (part, output) in [(&background_part, &background), (&vocals_part, &vocals)] {
-        if let Err(error) = fs::rename(part, output) {
-            super::super::asset_publication::abandon_attempt(app, pool, claim).await?;
-            let _ = fs::remove_dir_all(&workspace);
-            return Err(error.to_string().into());
+    // Each rename publishes a full uncompressed WAV.
+    let published = [
+        (background_part.clone(), background.clone()),
+        (vocals_part.clone(), vocals.clone()),
+    ];
+    if let Err(error) = crate::foundation::blocking::run(move || {
+        for (part, output) in &published {
+            fs::rename(part, output).map_err(|error| error.to_string())?;
         }
+        Ok::<(), String>(())
+    })
+    .await
+    {
+        super::super::asset_publication::abandon_attempt(app, pool, claim).await?;
+        discard_workspace(&workspace).await;
+        return Err(error.into());
     }
     let duration_ms = metadata
         .background
@@ -121,12 +135,40 @@ pub(crate) async fn execute(
         duration_ms,
     )
     .await;
-    let _ = fs::remove_dir_all(&workspace);
+    discard_workspace(&workspace).await;
     if let Err(error) = publication_commit {
         super::super::asset_publication::abandon_attempt(app, pool, claim).await?;
         return Err(error.into());
     }
     completed(load_publication(pool, &claim.run_id).await?)
+}
+
+/// Removing a separation workspace deletes bulk audio. Neither cleanup failure overwrites the
+/// failure the caller is already returning.
+async fn discard_workspace(workspace: &Path) {
+    let workspace = workspace.to_path_buf();
+    let _ = crate::foundation::blocking::run(move || {
+        let _ = fs::remove_dir_all(&workspace);
+        Ok::<(), String>(())
+    })
+    .await;
+}
+
+/// The staged parts accompany their workspace; both are deleted off the async runtime.
+async fn discard_staging(workspace: &Path, parts: &[&Path]) {
+    let workspace = workspace.to_path_buf();
+    let parts = parts
+        .iter()
+        .map(|path| path.to_path_buf())
+        .collect::<Vec<_>>();
+    let _ = crate::foundation::blocking::run(move || {
+        let _ = fs::remove_dir_all(&workspace);
+        for part in &parts {
+            let _ = fs::remove_file(part);
+        }
+        Ok::<(), String>(())
+    })
+    .await;
 }
 
 fn resume_completed(

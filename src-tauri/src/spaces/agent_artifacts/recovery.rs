@@ -15,7 +15,9 @@ pub async fn discard_orphaned_workspaces(app: &AppHandle) -> Result<(), String> 
     if !root.try_exists().map_err(|error| error.to_string())? {
         return Ok(());
     }
-    sweep(&root, &owners(db::pool(app).await?).await?)
+    let owners = owners(db::pool(app).await?).await?;
+    // The sweep walks and deletes whole directory trees, so it stays off the async runtime.
+    crate::foundation::blocking::run(move || sweep(&root, &owners)).await
 }
 
 /// Live Space ids, each with the conversations allowed to keep a workspace inside it. Both are in

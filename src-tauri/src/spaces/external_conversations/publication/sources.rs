@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use serde_json::Value;
 use sqlx::{Sqlite, Transaction};
 
@@ -49,6 +51,8 @@ pub(super) async fn resolve(
 
     let mut per_output = Vec::with_capacity(outputs.len());
     let mut placement_sources = Vec::new();
+    // Placement lineage is shared by every deliverable of the turn, so its dedup set is too.
+    let mut placement_seen: HashSet<String> = HashSet::new();
     for output in outputs {
         let output_cited = match deliverable_text(&output.node.data) {
             Some(text) => {
@@ -69,17 +73,16 @@ pub(super) async fn resolve(
             &output_cited
         };
         let mut combined = Vec::new();
+        // First-seen order is kept by the vectors; the sets only answer membership.
+        let mut combined_ids = HashSet::<&str>::new();
         for source in attachments.iter().chain(cited.iter()) {
             if source.node_id == output.node.id {
                 continue;
             }
-            if !combined
-                .iter()
-                .any(|existing: &TurnSource| existing.node_id == source.node_id)
-            {
+            if combined_ids.insert(source.node_id.as_str()) {
                 combined.push(source.clone());
             }
-            if !placement_sources.iter().any(|id| id == &source.node_id) {
+            if placement_seen.insert(source.node_id.clone()) {
                 placement_sources.push(source.node_id.clone());
             }
         }
@@ -162,23 +165,24 @@ async fn live_sources(
     candidates: &[String],
     lineage: &'static str,
 ) -> Result<Vec<TurnSource>, AppError> {
+    if candidates.is_empty() {
+        return Ok(Vec::new());
+    }
+    // One membership query for the whole candidate set: the ids that survive are the live ones.
+    let live: Vec<String> = sqlx::query_scalar(
+        "SELECT id FROM spaces_nodes WHERE space_id=$1 AND deleted_at IS NULL \
+         AND id IN (SELECT value FROM json_each($2))",
+    )
+    .bind(space_id)
+    .bind(sqlx::types::Json(candidates))
+    .fetch_all(&mut **tx)
+    .await
+    .map_err(db::sql_error)?;
+    let live = live.into_iter().collect::<HashSet<_>>();
+    let mut seen = HashSet::with_capacity(candidates.len());
     let mut resolved = Vec::new();
     for node_id in candidates {
-        if resolved
-            .iter()
-            .any(|source: &TurnSource| source.node_id == *node_id)
-        {
-            continue;
-        }
-        let present: Option<i64> = sqlx::query_scalar(
-            "SELECT 1 FROM spaces_nodes WHERE id=$1 AND space_id=$2 AND deleted_at IS NULL",
-        )
-        .bind(node_id)
-        .bind(space_id)
-        .fetch_optional(&mut **tx)
-        .await
-        .map_err(db::sql_error)?;
-        if present.is_some() {
+        if live.contains(node_id) && seen.insert(node_id.clone()) {
             resolved.push(TurnSource {
                 node_id: node_id.clone(),
                 lineage,

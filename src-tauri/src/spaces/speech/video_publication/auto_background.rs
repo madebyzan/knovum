@@ -151,13 +151,18 @@ async fn separate_into_cache<R: Runtime>(
         cancellation: ctx.cancellation,
     })
     .await?;
-    fs::remove_file(&vocals).map_err(|error| error.to_string())?;
-    let part = cached.with_extension("wav.part");
-    fs::copy(&background, &part).map_err(|error| error.to_string())?;
-    fs::rename(&part, cached).map_err(|error| {
-        let _ = fs::remove_file(&part);
-        error.to_string()
-    })?;
-    fs::remove_file(&background).map_err(|error| error.to_string())?;
-    Ok(cached.to_owned())
+    // Publishing copies a multi-megabyte decoded WAV, so it stays off the async runtime.
+    let published = cached.to_path_buf();
+    crate::foundation::blocking::run(move || {
+        fs::remove_file(&vocals).map_err(|error| error.to_string())?;
+        let part = published.with_extension("wav.part");
+        fs::copy(&background, &part).map_err(|error| error.to_string())?;
+        fs::rename(&part, &published).map_err(|error| {
+            let _ = fs::remove_file(&part);
+            error.to_string()
+        })?;
+        fs::remove_file(&background).map_err(|error| error.to_string())?;
+        Ok(published)
+    })
+    .await
 }

@@ -55,10 +55,16 @@ pub(super) async fn install_tool<R: Runtime>(
         filesystem::remove_directory(&staging)?;
         return Err(RESOURCE_PREPARATION_CANCELLED.to_string());
     }
-    if destination.exists() {
-        fs::remove_dir_all(&destination).map_err(|error| error.to_string())?;
-    }
-    fs::rename(&staging, &destination).map_err(|error| error.to_string())?;
+    // Replacing an installed tool deletes and moves tens to hundreds of megabytes, so it stays
+    // off the async runtime.
+    let installed = destination.clone();
+    crate::foundation::blocking::run(move || {
+        if installed.exists() {
+            fs::remove_dir_all(&installed).map_err(|error| error.to_string())?;
+        }
+        fs::rename(&staging, &installed).map_err(|error| error.to_string())
+    })
+    .await?;
     super::super::verification::record(
         &destination.join(descriptor.binary_name),
         &descriptor.binary_sha256,

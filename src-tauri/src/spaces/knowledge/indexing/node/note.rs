@@ -13,11 +13,11 @@ pub(super) fn note_chunks(
     let blocks = root
         .get("content")
         .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
+        .into_iter()
+        .flatten();
     let mut chunks = Vec::new();
     let mut headings: Vec<String> = Vec::new();
-    for (index, block) in blocks.iter().enumerate() {
+    for (index, block) in blocks.enumerate() {
         let text = node_text(block).trim().to_owned();
         if text.is_empty() {
             continue;
