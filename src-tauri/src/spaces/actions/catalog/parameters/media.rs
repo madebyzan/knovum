@@ -19,6 +19,12 @@ pub(crate) enum ImageAspectRatio {
     Widescreen,
     #[serde(rename = "9:16")]
     Vertical,
+    #[serde(rename = "4:3")]
+    Classic,
+    #[serde(rename = "3:4")]
+    Tall,
+    #[serde(rename = "21:9")]
+    Ultrawide,
 }
 
 impl ImageAspectRatio {
@@ -29,6 +35,9 @@ impl ImageAspectRatio {
             Self::Portrait => "2:3",
             Self::Widescreen => "16:9",
             Self::Vertical => "9:16",
+            Self::Classic => "4:3",
+            Self::Tall => "3:4",
+            Self::Ultrawide => "21:9",
         }
     }
 }
