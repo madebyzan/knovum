@@ -19,6 +19,11 @@
     "preparing": "{title} · подготовка",
     "unreadable": "{title} · не читается",
     "remove": "Удалить {title}",
+    "firstFrame": "Первый кадр",
+    "lastFrame": "Последний кадр",
+    "extraFrame": "Дополнительное изображение",
+    "moveEarlier": "Переместить {title} выше",
+    "moveLater": "Переместить {title} ниже",
     "blocked": {
       "preparing": "Референсы ещё готовятся",
       "unreadable": "Сначала удалите нечитаемые референсы"
