@@ -19,6 +19,11 @@
     "preparing": "{title} · 正在準備",
     "unreadable": "{title} · 無法讀取",
     "remove": "移除 {title}",
+    "firstFrame": "首格",
+    "lastFrame": "尾格",
+    "extraFrame": "其他圖片",
+    "moveEarlier": "將 {title} 前移",
+    "moveLater": "將 {title} 後移",
     "blocked": {
       "preparing": "參考內容仍在準備",
       "unreadable": "請先移除無法讀取的參考"
