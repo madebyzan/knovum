@@ -14,14 +14,6 @@ import type { AppCommand } from "../../shared/contracts/app-command";
 import type { WorkspaceDefinition } from "../../shared/contracts/workspace-definition";
 import { createShellCommands } from "./commands";
 
-function resolveOptionalStore<T>(loader: () => T): T | undefined {
-  try {
-    return loader();
-  } catch {
-    return undefined;
-  }
-}
-
 interface ShellCommandControllerOptions {
   workspace: WorkspaceDefinition;
   workspaceActive: Readonly<Ref<boolean>>;
@@ -35,12 +27,12 @@ interface ShellCommandControllerOptions {
 
 export function useShellCommands(options: ShellCommandControllerOptions) {
   const { t } = useI18n();
-  const shortcutsStore = resolveOptionalStore(useShortcutsStore);
-  const updateStore = resolveOptionalStore(useUpdateStore);
+  const shortcutsStore = useShortcutsStore();
+  const updateStore = useUpdateStore();
 
   function checkForUpdates() {
     options.openSettings("about");
-    if (updateStore && canCheckForUpdate(updateStore.state) && !updateStore.requestPending) {
+    if (canCheckForUpdate(updateStore.state) && !updateStore.requestPending) {
       void updateStore.check().catch((error) => {
         void logError(`Application update check failed: ${formatErrorDiagnostic(error)}`);
       });
@@ -79,13 +71,13 @@ export function useShellCommands(options: ShellCommandControllerOptions) {
 
   const menuCommandListener = createAsyncDisposer();
   const shortcutSignature = computed(() =>
-    commandShortcutSignature(commands.value, shortcutsStore?.getEffectiveShortcut),
+    commandShortcutSignature(commands.value, shortcutsStore.getEffectiveShortcut),
   );
   watchEffect((cleanup) => cleanup(registerAppCommands(commands.value)));
   watch(
     shortcutSignature,
     (_next, _prev, cleanup) =>
-      cleanup(bindCommandShortcuts(() => commands.value, shortcutsStore?.getEffectiveShortcut)),
+      cleanup(bindCommandShortcuts(() => commands.value, shortcutsStore.getEffectiveShortcut)),
     { immediate: true },
   );
   onMounted(() => {

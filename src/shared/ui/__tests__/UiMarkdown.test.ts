@@ -2,7 +2,7 @@
 // DOMPurify loses the first element of a fragment under happy-dom's parser; markdown output is
 // asserted against a spec-conformant one.
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import UiMarkdown from "../UiMarkdown.vue";
 
@@ -125,7 +125,7 @@ describe("UiMarkdown links", () => {
 });
 
 describe("UiMarkdown rich blocks (KaTeX & Callout)", () => {
-  it("renders inline and block math elements while keeping currency intact", () => {
+  it("renders inline and block math elements while keeping currency intact", async () => {
     const wrapper = mount(UiMarkdown, {
       props: {
         content: "Price is $100$ and energy is $E = mc^2$.\n\n$$\n\\int_0^1 x^2 \\, dx\n$$",
@@ -136,6 +136,11 @@ describe("UiMarkdown rich blocks (KaTeX & Callout)", () => {
     expect(inline.attributes("data-latex")).toBe("E = mc^2");
     expect(block.attributes("data-latex")).toBe("\\int_0^1 x^2 \\, dx");
     expect(wrapper.text()).toContain("$100$");
+
+    await vi.waitFor(() => expect(wrapper.find('[data-type="inline-math"] .katex').exists()).toBe(true));
+    const painted = wrapper.get('[data-type="block-math"]');
+    expect(painted.find(".katex").exists()).toBe(true);
+    expect(painted.attributes("data-katex-rendered")).toBe("\\int_0^1 x^2 \\, dx");
   });
 
   it("transforms GitHub-style alert blockquotes into semantic callout containers", () => {

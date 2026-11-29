@@ -1,4 +1,5 @@
 import { mount } from "@vue/test-utils";
+import { createPinia } from "pinia";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { computed, defineComponent, h, nextTick, shallowRef } from "vue";
 
@@ -48,7 +49,7 @@ it("hides unavailable panel controls while retaining the user's requested layout
     },
     {
       global: {
-        plugins: [i18n],
+        plugins: [createPinia(), i18n],
         stubs: {
           TaskCenter: true,
           WorkspaceNavigationControls: true,

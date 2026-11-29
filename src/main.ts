@@ -7,6 +7,7 @@ import { createApp } from "vue";
 import { installContextMenuPolicy } from "./app/context-menu-policy";
 import { installLinkPolicy } from "./app/link-policy";
 import { formatErrorDiagnostic } from "./foundation/errors/error-format";
+import { i18n } from "./foundation/i18n/instance";
 import { invokeCommand } from "./foundation/ipc/invoke-command";
 
 // oxlint-disable-next-line import/no-unassigned-import
@@ -31,10 +32,9 @@ async function start(): Promise<void> {
     });
   }
 
-  const [{ bootstrap }, { router }, { i18n }, { queryClient }] = await Promise.all([
+  const [{ bootstrap }, { router }, { queryClient }] = await Promise.all([
     import("./app/bootstrap"),
     import("./app/router"),
-    import("./foundation/i18n/instance"),
     import("./foundation/query/query-client"),
   ]);
   const pinia = createPinia();
