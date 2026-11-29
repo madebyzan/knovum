@@ -19,6 +19,11 @@
     "preparing": "{title} · wird vorbereitet",
     "unreadable": "{title} · nicht lesbar",
     "remove": "{title} entfernen",
+    "firstFrame": "Erstes Bild",
+    "lastFrame": "Letztes Bild",
+    "extraFrame": "Zusätzliches Bild",
+    "moveEarlier": "{title} nach vorn verschieben",
+    "moveLater": "{title} nach hinten verschieben",
     "blocked": {
       "preparing": "Referenzen werden noch vorbereitet",
       "unreadable": "Entferne zuerst nicht lesbare Referenzen"
