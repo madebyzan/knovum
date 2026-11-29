@@ -98,12 +98,10 @@ pub trait ImageGenerationCapability: Send + Sync {
         cancellation: &'a CancellationToken,
     ) -> BoxFuture<'a, AppResult<GeneratedImage>>;
 
-    /// Returns the operations supported by this exact model identifier.
-    /// Adapters may keep the default text-only spec or reject unknown model IDs.
-    fn model_spec(&self, provider: &str, model: &str) -> Option<ImageModelSpec> {
-        Some(ImageModelSpec::from_reference_support(
-            self.reference_support(provider, model),
-        ))
+    /// Returns operations supported by this exact model identifier.
+    /// Unknown model IDs are unavailable until the adapter explicitly registers them.
+    fn model_spec(&self, _provider: &str, _model: &str) -> Option<ImageModelSpec> {
+        None
     }
 
     /// Reference-media limits for this exact model. None means text input only.
