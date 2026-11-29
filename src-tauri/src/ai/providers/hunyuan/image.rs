@@ -81,7 +81,7 @@ impl ImageGenerationCapability for HunyuanImageAdapter {
                 .json(&body)
                 .send();
             let generated = tokio::select! {
-                _ = _cancellation.cancelled() => {
+                _ = cancellation.cancelled() => {
                     return Err(AppError::cancelled("Image generation was cancelled"));
                 }
                 response = send => response.map_err(response::provider_error)?,
