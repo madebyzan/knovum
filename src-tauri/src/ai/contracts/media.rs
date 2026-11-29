@@ -3,20 +3,65 @@ use reqwest::header::HeaderMap;
 use serde::{Deserialize, Serialize};
 use tokio_util::sync::CancellationToken;
 
-use super::model_spec::{VideoInputMode, VideoModelSpec};
+use super::model_spec::{ImageInputMode, VideoInputMode, VideoModelSpec};
 use crate::ai::transport::SecurityContext;
 use crate::foundation::app_error::{AppError, AppResult};
+
+/// The operation is explicit at the capability boundary. Adapters receive only
+/// the references belonging to the selected operation and cannot reinterpret
+/// an arbitrary vector as a different generation mode.
+#[derive(Debug, Clone)]
+pub enum ImageTaskInput {
+    TextToImage,
+    ImageToImage { image: ImageReference },
+    MultiReference { images: Vec<ImageReference> },
+}
+
+impl ImageTaskInput {
+    pub fn from_references(references: Vec<ImageReference>) -> Self {
+        match references.len() {
+            0 => Self::TextToImage,
+            1 => Self::ImageToImage {
+                image: references.into_iter().next().expect("one reference was counted"),
+            },
+            _ => Self::MultiReference { images: references },
+        }
+    }
+
+    pub fn mode(&self) -> ImageInputMode {
+        match self {
+            Self::TextToImage => ImageInputMode::TextToImage,
+            Self::ImageToImage { .. } => ImageInputMode::ImageToImage,
+            Self::MultiReference { .. } => ImageInputMode::MultiReference,
+        }
+    }
+
+    pub fn references(&self) -> &[ImageReference] {
+        match self {
+            Self::TextToImage => &[],
+            Self::ImageToImage { image } => std::slice::from_ref(image),
+            Self::MultiReference { images } => images,
+        }
+    }
+
+    pub fn reference_count(&self) -> usize {
+        self.references().len()
+    }
+}
 
 #[derive(Debug, Clone)]
 pub struct ImageGenerationInput {
     pub prompt: String,
-    /// Requested output frame. Reference-based edits retain their source frame.
+    /// Requested output frame. Reference-based edits may retain their source frame.
     pub aspect_ratio: Option<String>,
-    /// Rendered pixels the model must see. Empty for pure text-to-image.
-    pub references: Vec<ImageReference>,
+    pub input: ImageTaskInput,
 }
 
 impl ImageGenerationInput {
+    pub fn references(&self) -> &[ImageReference] {
+        self.input.references()
+    }
+
     pub fn require_aspect_ratio(&self) -> AppResult<&str> {
         self.aspect_ratio
             .as_deref()
