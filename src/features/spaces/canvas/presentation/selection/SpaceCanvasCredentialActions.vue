@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Copy, KeyRound, User } from "@lucide/vue";
-import { writeText } from "tauri-plugin-clipboard-api";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
+import { useClipboardCopy } from "../../../../../shared/ui/use-clipboard-copy";
 import { readSpaceCredentialField, type SpaceCredentialField } from "../../../credentials/credential-actions";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceCredentialPayload } from "../../../model/nodes/node-payload";
@@ -23,6 +23,7 @@ const props = defineProps<{
   menuItem?: boolean | undefined;
 }>();
 const { t } = useI18n();
+const { copy } = useClipboardCopy();
 const copying = shallowRef(false);
 const configured = computed(() => Boolean(props.node.data.credentialConfigured));
 const unavailableReason = computed(() =>
@@ -38,8 +39,7 @@ async function copyField(field: SpaceCredentialField) {
       toast.info(t("spaces.credentials.notConfigured"));
       return;
     }
-    await writeText(value);
-    toast.success(t(COPIED_LABEL_KEY[field]));
+    if (await copy(value)) toast.success(t(COPIED_LABEL_KEY[field]));
   } catch (error) {
     toast.error(getErrorMessage(error));
   } finally {

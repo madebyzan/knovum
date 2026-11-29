@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { Check, Copy } from "@lucide/vue";
-import { useTimeoutFn } from "@vueuse/core";
-import { writeText } from "tauri-plugin-clipboard-api";
-import { shallowRef, type HTMLAttributes } from "vue";
+import { type HTMLAttributes } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import UiIconButton from "./UiIconButton.vue";
+import { useClipboardCopy } from "./use-clipboard-copy";
 
 const props = withDefaults(
   defineProps<{
@@ -25,20 +23,7 @@ const props = withDefaults(
 );
 
 const { t } = useI18n();
-const copied = shallowRef(false);
-const { start: resetCopied } = useTimeoutFn(() => (copied.value = false), 1600, { immediate: false });
-
-async function copy() {
-  try {
-    await writeText(props.text);
-    copied.value = true;
-    resetCopied();
-  } catch (error) {
-    copied.value = false;
-    const description = error instanceof Error ? error.message : String(error);
-    toast.error(props.errorMessage ?? t("common.copy"), { description });
-  }
-}
+const { copied, copy } = useClipboardCopy();
 </script>
 
 <template>
@@ -47,7 +32,7 @@ async function copy() {
     tooltip
     :size="size"
     :class="props.class"
-    @click="copy"
+    @click="copy(text, errorMessage)"
   >
     <Check v-if="copied" :class="[iconClass, 'text-fg-accent']" />
     <Copy v-else :class="iconClass" />

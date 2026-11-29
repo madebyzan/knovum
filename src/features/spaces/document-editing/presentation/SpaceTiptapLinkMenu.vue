@@ -4,7 +4,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import type { Editor as CoreEditor } from "@tiptap/core";
 import type { Editor } from "@tiptap/vue-3";
 import { BubbleMenu } from "@tiptap/vue-3/menus";
-import { computed, onBeforeUnmount, shallowRef } from "vue";
+import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -13,6 +13,7 @@ import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
+import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
 import { normalizeUrl } from "../url-validation";
 import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";
 
@@ -22,8 +23,7 @@ const props = defineProps<{ editor: Editor; writing: SpaceTiptapWritingTools }>(
 const { t } = useI18n();
 const editing = shallowRef(false);
 const draftHref = shallowRef("");
-const copied = shallowRef(false);
-let resetTimer: ReturnType<typeof setTimeout> | undefined;
+const { copied, copy } = useClipboardCopy();
 
 const activeHref = computed(() => String(props.editor.getAttributes("link").href ?? ""));
 const normalizedHref = computed(() => normalizeUrl(draftHref.value, LINK_PROTOCOLS));
@@ -51,17 +51,7 @@ function applyEdit() {
 }
 
 async function copyHref() {
-  if (!activeHref.value) return;
-  try {
-    await navigator.clipboard.writeText(activeHref.value);
-    copied.value = true;
-    clearTimeout(resetTimer);
-    resetTimer = setTimeout(() => {
-      copied.value = false;
-    }, 1400);
-  } catch {
-    copied.value = false;
-  }
+  await copy(activeHref.value);
 }
 
 async function visitHref() {
@@ -73,8 +63,6 @@ async function visitHref() {
     toast.error(t("spaces.richtext.link.openFailed"), { description: getErrorMessage(error) });
   }
 }
-
-onBeforeUnmount(() => clearTimeout(resetTimer));
 </script>
 
 <template>

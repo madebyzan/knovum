@@ -3,6 +3,7 @@ import { computed, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiFindBar from "../../../../shared/ui/UiFindBar.vue";
+import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
 import type { KnowledgeLocator } from "../../knowledge/model/schema/chunk";
 import type { KnowledgeChunk } from "../../knowledge/model/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
@@ -27,7 +28,7 @@ const gridView = useTemplateRef<InstanceType<typeof SpaceSpreadsheetGrid>>("grid
 const selectedSheetName = shallowRef<string>();
 const findOpen = shallowRef(false);
 const findQuery = ref("");
-const copied = shallowRef(false);
+const { copied, copy } = useClipboardCopy();
 
 const sheets = computed(() => projectSpreadsheetSheets(props.chunks, props.node.data));
 const activeSheet = computed(
@@ -74,13 +75,7 @@ const highlightedChunkIndex = computed(() => {
 });
 
 async function copySelection() {
-  const tsv = grid.getTsv();
-  if (!tsv) return;
-  await navigator.clipboard.writeText(tsv);
-  copied.value = true;
-  globalThis.setTimeout(() => {
-    copied.value = false;
-  }, 1400);
+  await copy(grid.getTsv());
 }
 
 function toggleFind() {

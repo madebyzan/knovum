@@ -3,6 +3,7 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
 import { safeExportFileName } from "../../assets/export/naming";
 import { saveSpaceTextFile } from "../../assets/export/text";
 import type { SpaceTranscriptSegment } from "../../media/schema/transcript";
@@ -15,14 +16,11 @@ export function useTranscriptExport(
   speakers: ComputedRef<ReadonlyMap<string, SpeakerBadge>>,
 ) {
   const { t } = useI18n();
+  const { copy } = useClipboardCopy();
 
   async function copyTranscript() {
-    try {
-      await navigator.clipboard.writeText(formatTranscriptPlainText(segments.value, speakers.value));
-      toast.success(t("spaces.transcript.text.copied"));
-    } catch (error) {
-      toast.error(getErrorMessage(error));
-    }
+    const copied = await copy(formatTranscriptPlainText(segments.value, speakers.value));
+    if (copied) toast.success(t("spaces.transcript.text.copied"));
   }
 
   async function exportTranscript(format: "txt" | "srt") {

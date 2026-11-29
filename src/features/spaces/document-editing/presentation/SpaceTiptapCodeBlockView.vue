@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Check, Code2, Columns2, Copy, Eye, Maximize2, WrapText } from "@lucide/vue";
 import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from "@tiptap/vue-3";
-import { computed, onBeforeUnmount, shallowRef, useTemplateRef } from "vue";
+import { computed, shallowRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
 import SpaceTiptapCodeLanguagePicker from "./SpaceTiptapCodeLanguagePicker.vue";
 import SpaceTiptapMermaidPreview from "./SpaceTiptapMermaidPreview.vue";
 
@@ -11,11 +12,10 @@ type MermaidViewMode = "preview" | "split" | "code";
 
 const props = defineProps<NodeViewProps>();
 const { t } = useI18n();
-const copied = shallowRef(false);
+const { copied, copy } = useClipboardCopy();
 const wrapped = shallowRef(false);
 const mermaidMode = shallowRef<MermaidViewMode>(props.node.textContent.trim() ? "preview" : "split");
 const mermaidPreviewRef = useTemplateRef<{ openFullscreen: () => void }>("mermaidPreviewRef");
-let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
 const currentLanguage = computed(() => {
   const raw = props.node.attrs.language;
@@ -29,19 +29,8 @@ function selectLanguage(value: string) {
 }
 
 async function copyCode() {
-  try {
-    await navigator.clipboard.writeText(props.node.textContent);
-    copied.value = true;
-    clearTimeout(resetTimer);
-    resetTimer = setTimeout(() => {
-      copied.value = false;
-    }, 1500);
-  } catch {
-    copied.value = false;
-  }
+  await copy(props.node.textContent);
 }
-
-onBeforeUnmount(() => clearTimeout(resetTimer));
 </script>
 
 <template>

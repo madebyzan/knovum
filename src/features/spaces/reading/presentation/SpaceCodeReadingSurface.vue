@@ -7,6 +7,7 @@ import UiFindBar from "../../../../shared/ui/UiFindBar.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
+import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
 import type { KnowledgeLocator } from "../../knowledge/model/schema/chunk";
 import type { KnowledgeChunk } from "../../knowledge/model/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
@@ -30,7 +31,7 @@ const store = useSpaceStore();
 const { isDark } = useReaderTheme();
 const viewport = useTemplateRef<InstanceType<typeof SpaceCodeViewport>>("viewport");
 const wrapLines = shallowRef(true);
-const copied = shallowRef(false);
+const { copied, copy } = useClipboardCopy();
 
 const previewKind = computed(() =>
   resolveCodePreviewKind(props.node.data.previewLanguage, props.node.data.fileName),
@@ -77,11 +78,7 @@ function onKeyDown(event: KeyboardEvent) {
   reader.findOpen.value = true;
 }
 async function copyAll() {
-  const text = await reader.ensureLoaded();
-  if (!text) return;
-  await navigator.clipboard.writeText(text);
-  copied.value = true;
-  globalThis.setTimeout(() => (copied.value = false), 1500);
+  await copy(await reader.ensureLoaded());
 }
 
 watch([() => props.node.id, canPreview, () => props.locator?.location.kind], ([, previewable, locKind]) => {
