@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { storeToRefs } from "pinia";
-import { computed, onMounted, watch, type HTMLAttributes } from "vue";
+import { computed, onMounted, shallowRef, watch, type HTMLAttributes } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { RoutingPurpose } from "../../shared/contracts/generated/RoutingPurpose";
@@ -9,6 +9,8 @@ import UiButton from "../../shared/ui/UiButton.vue";
 import UiSelect from "../../shared/ui/UiSelect.vue";
 import { getErrorMessage } from "../errors/error-format";
 import { availableExecutionTargets, defaultExecutionTarget } from "./ai-execution";
+import { fetchModelSpec } from "./providers";
+import type { ModelSpec } from "../../shared/contracts/generated/ModelSpec";
 import { openAiSettings } from "./ai-settings-navigation";
 import { useAiSettingsStore } from "./ai-settings-store";
 import { useExecutionCatalogQuery } from "./use-execution-catalog-query";
@@ -25,7 +27,7 @@ const { t } = useI18n();
 const store = useAiSettingsStore();
 const catalog = useExecutionCatalogQuery({ detectInstallations: false });
 const { settings, ready, loadError } = storeToRefs(store);
-const options = computed(() =>
+const baseOptions = computed(() =>
   availableExecutionTargets(settings.value, props.purpose).map((option) =>
     Object.assign({}, option, {
       label:
@@ -37,6 +39,89 @@ const options = computed(() =>
       description: t(option.target.type === "model" ? "ai.target.modelApi" : "ai.target.desktopAgent"),
     }),
   ),
+);
+
+const isMediaPurpose = computed(
+  () => props.purpose === "image-generation" || props.purpose === "video-generation",
+);
+const mediaCandidates = computed(() =>
+  baseOptions.value.flatMap((option) => {
+    if (option.target.type !== "model") return [];
+    const connection = settings.value.connections.find(
+      ({ id }) => id === option.target.connectionId,
+    );
+    const model = connection?.models.find(({ id }) => id === option.target.modelId);
+    return connection && model
+      ? [{ targetKey: option.value, provider: connection.provider, model: model.model }]
+      : [];
+  }),
+);
+const mediaSignature = computed(() =>
+  JSON.stringify([props.purpose, mediaCandidates.value]),
+);
+const compatibleMediaTargets = shallowRef<ReadonlySet<string>>(new Set());
+const loadedMediaSignature = shallowRef<string>();
+const mediaSpecsLoading = computed(
+  () => isMediaPurpose.value && loadedMediaSignature.value !== mediaSignature.value,
+);
+
+const modelSpecRequests = new Map<string, Promise<ModelSpec>>();
+function requestModelSpec(provider: (typeof mediaCandidates.value)[number]["provider"], model: string) {
+  const key = JSON.stringify([provider, model]);
+  let request = modelSpecRequests.get(key);
+  if (!request) {
+    request = fetchModelSpec(provider, model);
+    modelSpecRequests.set(key, request);
+    void request.catch(() => modelSpecRequests.delete(key));
+  }
+  return request;
+}
+
+watch(
+  mediaSignature,
+  async (signature, _previous, onCleanup) => {
+    let active = true;
+    onCleanup(() => {
+      active = false;
+    });
+    if (!isMediaPurpose.value) {
+      compatibleMediaTargets.value = new Set();
+      loadedMediaSignature.value = signature;
+      return;
+    }
+    const purpose = props.purpose;
+    const candidates = [...mediaCandidates.value];
+    const specs = await Promise.all(
+      candidates.map(async (candidate) => {
+        try {
+          return await requestModelSpec(candidate.provider, candidate.model);
+        } catch {
+          return null;
+        }
+      }),
+    );
+    if (!active) return;
+    const compatible = new Set<string>();
+    candidates.forEach((candidate, index) => {
+      const spec = specs[index];
+      const modes =
+        purpose === "image-generation" ? spec?.image?.inputModes : spec?.video?.inputModes;
+      if (modes && modes.length > 0) compatible.add(candidate.targetKey);
+    });
+    compatibleMediaTargets.value = compatible;
+    loadedMediaSignature.value = signature;
+  },
+  { immediate: true },
+);
+
+const options = computed(() =>
+  baseOptions.value.filter((option) => {
+    if (!isMediaPurpose.value || option.target.type === "agent") return true;
+    return (
+      loadedMediaSignature.value === mediaSignature.value &&
+      compatibleMediaTargets.value.has(option.value)
+    );
+  }),
 );
 const value = computed(() => (target.value ? JSON.stringify(target.value) : ""));
 const showSelect = computed(
@@ -70,7 +155,7 @@ function resolveConfiguredTarget(): TaskTarget | undefined {
 }
 
 function synchronizeTarget() {
-  if (!ready.value || currentTargetIsSelectable()) return;
+  if (!ready.value || mediaSpecsLoading.value || currentTargetIsSelectable()) return;
   target.value = resolveConfiguredTarget();
 }
 
@@ -78,7 +163,7 @@ async function load() {
   await store.ensureLoaded();
 }
 
-watch([ready, options, () => props.purpose], synchronizeTarget, { immediate: true });
+watch([ready, options, mediaSpecsLoading, () => props.purpose], synchronizeTarget, { immediate: true });
 
 onMounted(load);
 </script>
@@ -107,7 +192,7 @@ onMounted(load);
         :model-value="value"
         :label="t('ai.target.label')"
         :options="options"
-        :disabled="disabled || !ready || Boolean(loadError) || options.length === 0"
+        :disabled="disabled || !ready || mediaSpecsLoading || Boolean(loadError) || options.length === 0"
         :placeholder="t('ai.target.none')"
         size="sm"
         class="min-w-0 flex-1 border-transparent bg-transparent shadow-none hover:bg-surface-control-hover"
