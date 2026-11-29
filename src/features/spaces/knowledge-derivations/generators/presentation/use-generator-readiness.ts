@@ -53,7 +53,10 @@ export function useGeneratorReadiness(options: Options) {
     options.generator.value.kind !== "video" ||
     options.videoInputModes.value.includes(options.generator.value.videoInputMode));
   const referenceCountSupported = computed(() => {
-    if (options.generator.value.kind !== "video") return true;
+    if (
+      options.generator.value.kind !== "video" ||
+      options.target.value?.type === "agent"
+    ) return true;
     const count = imageReferenceCount.value;
     switch (options.generator.value.videoInputMode) {
       case "text-to-video":
