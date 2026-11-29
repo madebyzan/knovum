@@ -3,6 +3,8 @@ import { computed, type ComputedRef } from "vue";
 import { canStartWith } from "../../../../../foundation/ai/ai-readiness";
 import { useAiReadiness } from "../../../../../foundation/ai/use-ai-readiness";
 import { useNodeOperationGate } from "../../../canvas/use-node-operation-gate";
+import type { ImageInputMode } from "../../../../../shared/contracts/generated/ImageInputMode";
+import type { ImageModelSpec } from "../../../../../shared/contracts/generated/ImageModelSpec";
 import type { VideoInputMode } from "../../../../../shared/contracts/generated/VideoInputMode";
 import type { VideoModelSpec } from "../../../../../shared/contracts/generated/VideoModelSpec";
 import type { TaskTarget } from "../../../../../shared/contracts/generated/TaskTarget";
@@ -19,6 +21,8 @@ interface Options {
   sourcesReady: ComputedRef<boolean>;
   preparing: ComputedRef<boolean>;
   unreadable: ComputedRef<boolean>;
+  imageInputModes: ComputedRef<readonly ImageInputMode[]>;
+  imageSpec: ComputedRef<ImageModelSpec | null>;
   videoInputModes: ComputedRef<readonly VideoInputMode[]>;
   videoSpec: ComputedRef<VideoModelSpec | null>;
   loadingVideoSpec: ComputedRef<boolean>;
@@ -35,6 +39,16 @@ export function useGeneratorReadiness(options: Options) {
   const imageReferenceCount = computed(
     () => options.references.value.filter((reference) => reference.kind === "image").length,
   );
+  const imageModeSupported = computed(() => {
+    if (options.generator.value.kind !== "image") return true;
+    const count = imageReferenceCount.value;
+    const modes = options.imageInputModes.value;
+    if (!modes.length) return false;
+    if (count === 0) return modes.includes("text-to-image");
+    if (count === 1) return modes.includes("image-to-image");
+    return modes.includes("multi-reference") &&
+      count <= (options.imageSpec.value?.maxReferenceImages ?? 0);
+  });
   const modeSupported = computed(() =>
     options.generator.value.kind !== "video" ||
     options.videoInputModes.value.includes(options.generator.value.videoInputMode));
@@ -69,6 +83,12 @@ export function useGeneratorReadiness(options: Options) {
     if (options.unreadable.value) return "spaces.creation.generator.references.blocked.unreadable";
     if (!options.target.value || !canStartWith(readiness.value))
       return "spaces.creation.generator.blocked.noTarget";
+    if (options.generator.value.kind === "image" && options.loadingVideoSpec.value)
+      return "spaces.creation.generator.blocked.loadingCapabilities";
+    if (options.generator.value.kind === "image" && options.videoUnavailable.value)
+      return "spaces.creation.generator.blocked.unavailableModel";
+    if (options.generator.value.kind === "image" && !imageModeSupported.value)
+      return "spaces.creation.generator.blocked.unsupportedReferences";
     if (options.generator.value.kind === "video" && options.loadingVideoSpec.value)
       return "spaces.creation.generator.blocked.loadingCapabilities";
     if (options.generator.value.kind === "video" && options.videoUnavailable.value)
@@ -86,6 +106,7 @@ export function useGeneratorReadiness(options: Options) {
     canGenerate(options.generator.value) &&
     canStartWith(readiness.value) &&
     modeSupported.value &&
+    imageModeSupported.value &&
     referenceCountSupported.value &&
     parametersSupported.value &&
     !options.loadingVideoSpec.value &&
