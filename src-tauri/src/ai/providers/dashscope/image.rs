@@ -13,9 +13,6 @@ use crate::foundation::app_error::{AppError, AppResult};
 
 pub struct DashScopeImageAdapter;
 
-/// The qwen-image protocol takes one uploaded image per request.
-const MAX_REFERENCE_BYTES: usize = 10 * 1024 * 1024;
-
 #[derive(Deserialize)]
 struct ResponsePayload {
     output: OutputPayload,
