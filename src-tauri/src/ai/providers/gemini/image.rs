@@ -5,8 +5,8 @@ use tokio_util::sync::CancellationToken;
 
 use crate::ai::{
     contracts::{
-        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageReference,
-        ImageReferenceSupport,
+        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageModelSpec,
+        ImageReference, ImageReferenceSupport,
     },
     transport::{http_client, response, SecurityContext},
 };
@@ -54,10 +54,14 @@ struct InlineMedia {
 }
 
 fn is_image_model(model: &str) -> bool {
-    model.starts_with("gemini-") && model.contains("-image")
+    crate::ai::providers::image_model_catalog::image("gemini", model).is_some()
 }
 
 impl ImageGenerationCapability for GeminiImageAdapter {
+    fn model_spec(&self, _provider: &str, model: &str) -> Option<ImageModelSpec> {
+        crate::ai::providers::image_model_catalog::image("gemini", model)
+    }
+
     fn reference_support(&self, _provider: &str, model: &str) -> Option<ImageReferenceSupport> {
         is_image_model(model).then(|| ImageReferenceSupport {
             max_images: if model.starts_with("gemini-3") { 14 } else { 3 },
