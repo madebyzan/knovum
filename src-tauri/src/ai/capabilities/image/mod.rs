@@ -8,6 +8,8 @@ use crate::ai::{
 };
 use crate::foundation::app_error::{AppError, AppResult};
 
+const MAX_TOTAL_REFERENCE_BYTES: usize = 64 * 1024 * 1024;
+
 #[derive(Debug)]
 pub struct ImageGenerationRequest {
     pub target: ModelExecutionTarget,
@@ -82,7 +84,7 @@ fn validate(request: &ImageGenerationRequest, spec: &ImageModelSpec) -> AppResul
         }
         total_reference_bytes = total_reference_bytes
             .checked_add(reference.png.len())
-            .filter(|total| *total <= 64 * 1024 * 1024)
+            .filter(|total| *total <= MAX_TOTAL_REFERENCE_BYTES)
             .ok_or_else(|| {
                 AppError::invalid("Reference images exceed the 64 MiB aggregate budget")
             })?;
