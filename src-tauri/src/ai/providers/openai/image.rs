@@ -43,7 +43,7 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
         cancellation: &'a CancellationToken,
     ) -> BoxFuture<'a, AppResult<GeneratedImage>> {
         Box::pin(async move {
-            if let Some(reference) = req.references.first() {
+            if let Some(reference) = req.references().first() {
                 let api = ReferenceApi::for_model(&ctx.provider, &ctx.model).ok_or_else(|| {
                     AppError::capability_not_supported(
                         &ctx.provider,
