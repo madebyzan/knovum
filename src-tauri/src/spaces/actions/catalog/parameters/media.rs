@@ -91,7 +91,7 @@ struct VideoParameters {
     #[schemars(length(min = 1))]
     prompt: String,
     aspect_ratio: VideoAspectRatio,
-    #[schemars(range(min = 5, max = 15))]
+    #[schemars(range(min = 1, max = 30))]
     duration_seconds: u16,
     mode: VideoInputMode,
 }
