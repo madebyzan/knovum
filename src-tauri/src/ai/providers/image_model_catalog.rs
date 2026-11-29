@@ -88,7 +88,7 @@ fn openai(model: &str) -> Option<ImageModelSpec> {
 
 fn grok(model: &str) -> Option<ImageModelSpec> {
     (model == "grok-imagine-image-2.0").then(|| {
-        text_and_single_edit(GROK_REFERENCE_BYTES).with_aspect_ratios(ratios(&[
+        text_and_multi_edit(GROK_REFERENCE_BYTES, 5).with_aspect_ratios(ratios(&[
             "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3",
         ]))
     })

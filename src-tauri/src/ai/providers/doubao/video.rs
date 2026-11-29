@@ -41,7 +41,19 @@ impl VideoGenerationCapability for DoubaoVideoAdapter {
             }
             let response = http_client().post(format!("{endpoint}/contents/generations/tasks"))
                 .bearer_auth(ctx.require_api_key()?)
-                .json(&serde_json::json!({"model":ctx.model,"content":content}))
+                .json(&serde_json::json!({
+                    "model": ctx.model,
+                    "content": content,
+                    "ratio": if matches!(
+                        &req.input,
+                        VideoTaskInput::ImageToVideo { .. } | VideoTaskInput::FirstLastFrame { .. }
+                    ) {
+                        "adaptive"
+                    } else {
+                        req.ratio.as_str()
+                    },
+                    "duration": req.duration_seconds,
+                }))
                 .send().await.map_err(response::provider_error)?.error_for_status()
                 .map_err(response::provider_error)?;
             let submission: TaskSubmitResponse = response::read_json(response,response::MAX_CONTROL_JSON_BYTES).await?;

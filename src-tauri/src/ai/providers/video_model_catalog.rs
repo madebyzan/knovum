@@ -1,7 +1,8 @@
 use crate::ai::contracts::{ProviderKind, VideoInputMode, VideoModelSpec};
 
 const COMMON_RATIOS: &[&str] = &["16:9", "9:16", "1:1"];
-const WIDE_RATIOS: &[&str] = &["16:9"];
+const WIDE_RATIOS: &[&str] = &["16:9", "9:16"];
+const WAN_T2V_RATIOS: &[&str] = &["16:9", "9:16", "1:1", "4:3", "3:4"];
 const GROK_RATIOS: &[&str] = &[
     "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "5:2",
 ];
@@ -37,13 +38,18 @@ pub fn video(provider: ProviderKind, model: &str) -> Option<VideoModelSpec> {
 fn dashscope(model: &str) -> Option<VideoModelSpec> {
     use VideoInputMode::{FirstLastFrame as Frames, ImageToVideo as Image, TextToVideo as Text};
     let text = [Text];
-    let image = [Text, Image];
-    let image_first_last = [Text, Image, Frames];
+    let image = [Image];
+    let image_first_last = [Image, Frames];
     let first_last = [Frames];
+    let wan_2_7_durations = (2..=15).collect::<Vec<_>>();
     Some(match model {
-        "wan2.7-t2v" => spec(&text, 0, &[5, 10, 15], COMMON_RATIOS),
+        "wan2.7-t2v"
+        | "wan2.7-t2v-2026-06-12"
+        | "wan2.7-t2v-2026-04-25" => {
+            spec(&text, 0, &wan_2_7_durations, WAN_T2V_RATIOS)
+        }
         "wan2.7-i2v" | "wan2.7-i2v-2026-04-25" => {
-            spec(&image_first_last, 2, &[5, 10, 15], COMMON_RATIOS)
+            spec(&image_first_last, 2, &wan_2_7_durations, &[])
         }
         "wan2.6-t2v" | "wan2.6-t2v-flash" => spec(&text, 0, &[5, 10, 15], COMMON_RATIOS),
         "wan2.6-i2v" | "wan2.6-i2v-flash" => spec(&image, 1, &[5, 10, 15], COMMON_RATIOS),
@@ -59,25 +65,10 @@ fn dashscope(model: &str) -> Option<VideoModelSpec> {
     })
 }
 
-fn qianwen_ai(model: &str) -> Option<VideoModelSpec> {
-    match model {
-        "wan2.7-t2v"
-        | "wan2.7-i2v"
-        | "wan2.7-i2v-2026-04-25"
-        | "wan2.6-t2v"
-        | "wan2.6-t2v-flash"
-        | "wan2.6-i2v"
-        | "wan2.6-i2v-flash"
-        | "wan2.5-t2v-preview"
-        | "wan2.5-i2v-preview"
-        | "wan2.2-t2v-plus"
-        | "wan2.2-i2v-plus"
-        | "wan2.2-i2v-flash"
-        | "wan2.1-t2v-plus"
-        | "wan2.1-i2v-plus"
-        | "wan2.1-i2v-turbo" => dashscope(model),
-        _ => None,
-    }
+fn qianwen_ai(_model: &str) -> Option<VideoModelSpec> {
+    // Qianwen AI uses a distinct API endpoint from Alibaba Cloud Model Studio.
+    // Do not inherit DashScope model contracts without endpoint-specific documentation.
+    None
 }
 
 fn doubao(model: &str) -> Option<VideoModelSpec> {
@@ -88,12 +79,15 @@ fn doubao(model: &str) -> Option<VideoModelSpec> {
     let modes = [Text, Image, Frames, References];
     Some(match model {
         "doubao-seedance-2-5-260628" => {
-            spec(&modes, 30, &(5..=15).collect::<Vec<_>>(), COMMON_RATIOS)
+            spec(&modes, 30, &(4..=30).collect::<Vec<_>>(), COMMON_RATIOS)
+        }
+        "doubao-seedance-2-5-flash-261115" => {
+            spec(&modes, 10, &(4..=30).collect::<Vec<_>>(), COMMON_RATIOS)
         }
         "doubao-seedance-2-0-260128"
         | "doubao-seedance-2-0-mini-260615"
         | "doubao-seedance-2-0-fast-260128" => {
-            spec(&modes, 9, &(5..=15).collect::<Vec<_>>(), COMMON_RATIOS)
+            spec(&modes, 9, &(4..=15).collect::<Vec<_>>(), COMMON_RATIOS)
         }
         _ => return None,
     })
@@ -108,14 +102,14 @@ fn grok(model: &str) -> Option<VideoModelSpec> {
         "grok-imagine-video-1.5" => spec(
             &[Text, Image, Frames, References],
             14,
-            &(5..=15).collect::<Vec<_>>(),
+            &(1..=15).collect::<Vec<_>>(),
             GROK_RATIOS,
         ),
         "grok-imagine-video-1.5-lite" => {
-            spec(&[Text, Image], 1, &(5..=15).collect::<Vec<_>>(), GROK_RATIOS)
+            spec(&[Text, Image], 1, &(1..=15).collect::<Vec<_>>(), GROK_RATIOS)
         }
         "grok-imagine-video" => {
-            spec(&[Text, Image, References], 7, &(5..=10).collect::<Vec<_>>(), GROK_RATIOS)
+            spec(&[Text, Image, References], 7, &(1..=10).collect::<Vec<_>>(), GROK_RATIOS)
         }
         _ => return None,
     })
@@ -133,7 +127,7 @@ fn openrouter(model: &str) -> Option<VideoModelSpec> {
     use VideoInputMode::{FirstLastFrame as Frames, ImageToVideo as Image, TextToVideo as Text};
     Some(match model {
         "google/veo-3.1" | "google/veo-3.1-fast" => {
-            spec(&[Text, Image, Frames], 2, &[5, 8], WIDE_RATIOS)
+            spec(&[Text, Image, Frames], 2, &[4, 6, 8], WIDE_RATIOS)
         }
         _ => return None,
     })

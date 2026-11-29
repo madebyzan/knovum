@@ -135,7 +135,12 @@ pub(crate) async fn generate_from_references(
     if images.is_empty() {
         return Err("At least one reference image is required".into());
     }
-    if images.len() > 1 && !matches!(api, ReferenceApi::OpenAi | ReferenceApi::Doubao) {
+    if images.len() > 1
+        && !matches!(
+            api,
+            ReferenceApi::OpenAi | ReferenceApi::Grok | ReferenceApi::Doubao
+        )
+    {
         return Err("This provider adapter does not support multiple reference images".into());
     }
 
@@ -152,17 +157,27 @@ pub(crate) async fn generate_from_references(
     let first_reference = references.first().map(String::as_str);
     let (path, body) = match api {
         ReferenceApi::OpenAi => ("images/edits", serde_json::Value::Null),
-        ReferenceApi::Grok => (
-            "images/edits",
-            serde_json::json!({
+        ReferenceApi::Grok => {
+            let image_references = references
+                .iter()
+                .map(|url| {
+                    serde_json::json!({
+                        "type": "image_url",
+                        "url": url,
+                    })
+                })
+                .collect::<Vec<_>>();
+            let mut body = serde_json::json!({
                 "model": ctx.model,
                 "prompt": prompt,
-                "image": {
-                    "url": first_reference.ok_or("Image reference URL was not prepared")?,
-                    "type": "image_url",
-                },
-            }),
-        ),
+            });
+            if image_references.len() == 1 {
+                body["image"] = image_references[0].clone();
+            } else {
+                body["images"] = serde_json::json!(image_references);
+            }
+            ("images/edits", body)
+        },
         ReferenceApi::Doubao => (
             "images/generations",
             serde_json::json!({
