@@ -115,7 +115,6 @@ function save() {
         :model-value="draft"
         :connection-id="connectionId"
         :connection-base-url="connectionBaseUrl"
-        :provider="provider"
         :model-spec="modelSpec"
         :model-spec-loading="modelSpecLoading"
         :model-spec-failed="modelSpecFailed"
