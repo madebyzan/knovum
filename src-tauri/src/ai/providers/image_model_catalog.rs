@@ -29,6 +29,18 @@ fn text_and_single_edit(max_bytes: usize) -> ImageModelSpec {
     )
 }
 
+fn text_and_multi_edit(max_bytes: usize, max_images: u8) -> ImageModelSpec {
+    spec(
+        &[
+            ImageInputMode::TextToImage,
+            ImageInputMode::ImageToImage,
+            ImageInputMode::MultiReference,
+        ],
+        max_images,
+        max_bytes,
+    )
+}
+
 fn ratios(values: &[&str]) -> Vec<String> {
     values.iter().map(|value| (*value).to_owned()).collect()
 }
@@ -69,7 +81,7 @@ fn openai(model: &str) -> Option<ImageModelSpec> {
         return None;
     }
     Some(
-        text_and_single_edit(20 * 1024 * 1024)
+        text_and_multi_edit(20 * 1024 * 1024, 16)
             .with_aspect_ratios(ratios(OPENAI_RATIOS)),
     )
 }
@@ -87,13 +99,19 @@ fn doubao(model: &str) -> Option<ImageModelSpec> {
         "doubao-seedream-5-5-261028",
         "doubao-seedream-5-0-pro-260628",
         "doubao-seedream-5-0-flash-260915",
-        "doubao-seedream-4-5-251128",
         "doubao-seedream-4-0-260415",
         "doubao-seedream-4-0-20260415",
     ];
-    if MODELS.contains(&model) {
+    let max_references = match model {
+        "doubao-seedream-5-5-261028"
+        | "doubao-seedream-5-0-pro-260628"
+        | "doubao-seedream-5-0-flash-260915" => Some(10),
+        "doubao-seedream-4-0-260415" | "doubao-seedream-4-0-20260415" => Some(14),
+        _ => None,
+    };
+    if let Some(max_references) = max_references.filter(|_| MODELS.contains(&model)) {
         Some(
-            text_and_single_edit(INLINE_REFERENCE_BYTES)
+            text_and_multi_edit(INLINE_REFERENCE_BYTES, max_references)
                 .with_aspect_ratios(ratios(OPENAI_COMPATIBLE_RATIOS)),
         )
     } else if model == "doubao-seedream-3-0-t2i-250415" {
