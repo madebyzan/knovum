@@ -51,17 +51,22 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
         cancellation: &'a CancellationToken,
     ) -> BoxFuture<'a, AppResult<GeneratedImage>> {
         Box::pin(async move {
-            if let Some(reference) = req.references().first() {
+            if !req.references().is_empty() {
                 let api = ReferenceApi::for_model(&ctx.provider, &ctx.model).ok_or_else(|| {
                     AppError::capability_not_supported(
                         &ctx.provider,
-                        "image generation from a reference image",
+                        "image generation from reference images",
                     )
                 })?;
-                let bytes = image_references::generate_from_reference(
+                let images = req
+                    .references()
+                    .iter()
+                    .map(|reference| reference.png.as_slice())
+                    .collect::<Vec<_>>();
+                let bytes = image_references::generate_from_references(
                     api,
                     ctx,
-                    &reference.png,
+                    &images,
                     &req.prompt,
                     cancellation,
                 )
