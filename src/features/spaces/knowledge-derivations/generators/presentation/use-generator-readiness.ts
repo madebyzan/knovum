@@ -70,7 +70,7 @@ export function useGeneratorReadiness(options: Options) {
   const parametersSupported = computed(() => {
     const generator = options.generator.value;
     if (generator.kind === "image") {
-      if (options.target.value?.type === "agent") return true;
+      if (options.target.value?.type === "agent" || imageReferenceCount.value > 0) return true;
       const ratios = options.imageSpec.value?.aspectRatios ?? [];
       return !ratios.length || ratios.includes(generator.aspectRatio);
     }
