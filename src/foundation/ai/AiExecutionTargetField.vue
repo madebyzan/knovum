@@ -3,6 +3,8 @@ import { storeToRefs } from "pinia";
 import { computed, onMounted, shallowRef, watch, type HTMLAttributes } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { ModelSpec } from "../../shared/contracts/generated/ModelSpec";
+import type { ProviderDescriptor } from "../../shared/contracts/generated/ProviderDescriptor";
 import type { RoutingPurpose } from "../../shared/contracts/generated/RoutingPurpose";
 import type { TaskTarget } from "../../shared/contracts/generated/TaskTarget";
 import UiButton from "../../shared/ui/UiButton.vue";
@@ -10,8 +12,6 @@ import UiSelect from "../../shared/ui/UiSelect.vue";
 import { getErrorMessage } from "../errors/error-format";
 import { availableExecutionTargets, defaultExecutionTarget } from "./ai-execution";
 import { fetchModelSpec } from "./providers";
-import type { ModelSpec } from "../../shared/contracts/generated/ModelSpec";
-import type { ProviderDescriptor } from "../../shared/contracts/generated/ProviderDescriptor";
 import { openAiSettings } from "./ai-settings-navigation";
 import { useAiSettingsStore } from "./ai-settings-store";
 import { useExecutionCatalogQuery } from "./use-execution-catalog-query";
@@ -222,7 +222,7 @@ onMounted(load);
         :model-value="value"
         :label="t('ai.target.label')"
         :options="options"
-        :disabled="disabled || !ready || Boolean(loadError) || options.length === 0"
+        :disabled="disabled || !ready || mediaSpecsLoading || Boolean(loadError) || options.length === 0"
         :placeholder="t('ai.target.none')"
         @update:model-value="selectTarget"
       />
