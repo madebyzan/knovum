@@ -2,7 +2,7 @@ use futures::future::BoxFuture;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-use super::super::image_references::{self, ReferenceApi, MAX_INLINE_REFERENCE_BYTES};
+use super::super::image_references::{self, ReferenceApi};
 use crate::ai::{
     contracts::{
         GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageModelSpec, ImageReferenceSupport,
