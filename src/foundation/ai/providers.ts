@@ -40,6 +40,7 @@ const imageModelSpecSchema = z
     inputModes: z.array(z.enum(imageInputModes)),
     maxReferenceImages: z.number().int().min(0).max(255),
     maxBytesPerImage: z.number().int().nonnegative(),
+    aspectRatios: z.array(z.string().min(1)),
   })
   .strict();
 
