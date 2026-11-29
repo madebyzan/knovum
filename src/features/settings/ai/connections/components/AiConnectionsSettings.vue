@@ -6,6 +6,7 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { detectLocalOllamaModels, requireProvider } from "../../../../../foundation/ai/providers";
+import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/AiConnectionSettings";
 import { routingCapabilities } from "../../../../../shared/contracts/generated/contract-values";
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ProviderDescriptor";
@@ -132,6 +133,14 @@ watch(
         >
       </div>
     </header>
+    <p
+      v-if="ollamaProbe.isError.value"
+      data-testid="ollama-detect-error"
+      role="alert"
+      class="mb-2.5 px-0.5 text-caption text-fg-danger"
+    >
+      {{ getErrorMessage(ollamaProbe.error.value) }}
+    </p>
     <div v-if="connections.length" class="grid gap-2.5">
       <AiConnectionConfiguration
         v-for="connection in connections"

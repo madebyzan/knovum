@@ -48,13 +48,9 @@ export async function fetchProviderModels(connectionId: string): Promise<Provide
 }
 
 export async function detectLocalOllamaModels(): Promise<string[]> {
-  try {
-    return z
-      .array(z.string().min(1))
-      .parse(await invokeCommand<unknown>("plugin:ai|detect_local_ollama_models"));
-  } catch {
-    return [];
-  }
+  return z
+    .array(z.string().min(1))
+    .parse(await invokeCommand<unknown>("plugin:ai|detect_local_ollama_models"));
 }
 
 export function requireProvider(

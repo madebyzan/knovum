@@ -49,7 +49,9 @@ export function useAudioRecorderController(options: AudioRecorderControllerOptio
       const prepared = await prepareAudioRecording(() => isCurrent(sessionGeneration, spaceId), deviceId);
       if (prepared) {
         activateRecording(prepared, spaceId, sessionGeneration);
-        void devices.refresh();
+        void devices.refresh().catch((error) => {
+          if (sessionGeneration === generation) captureProblem.value = classifyAudioCaptureProblem(error);
+        });
       }
     } catch (error) {
       if (sessionGeneration === generation) {
