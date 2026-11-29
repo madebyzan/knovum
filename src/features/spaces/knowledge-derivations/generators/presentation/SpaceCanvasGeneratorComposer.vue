@@ -47,7 +47,7 @@ const {
   preparing,
   unreadable,
   videoSpec,
-  inputModes,
+  videoInputModes,
   readiness,
   blocked,
   ready,
@@ -134,7 +134,7 @@ onMounted(() => {
         <SpaceCanvasGeneratorShape
           :generator="generator"
           :video-spec="videoSpec"
-          :video-input-modes="inputModes"
+          :video-input-modes="videoInputModes"
         />
         <AiExecutionTargetField
           v-model="target"
