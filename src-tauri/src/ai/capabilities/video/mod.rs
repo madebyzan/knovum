@@ -43,6 +43,24 @@ pub fn validate_model_selection(
         .map_err(AppError::invalid)
 }
 
+pub fn validate_model_selection(
+    target: &ModelExecutionTarget,
+    mode: VideoInputMode,
+    reference_count: usize,
+    duration_seconds: u8,
+    ratio: &str,
+) -> AppResult<()> {
+    let provider = crate::ai::providers::resolve_provider(target.model_provider_kind()?);
+    let adapter = provider.as_video_generation().ok_or_else(|| {
+        AppError::capability_not_supported(target.provider(), "video generation")
+    })?;
+    let spec = adapter.model_spec(target.model()).ok_or_else(|| {
+        AppError::capability_not_supported(target.provider(), "the requested video model")
+    })?;
+    spec.validate_parameters(mode, reference_count, duration_seconds, ratio)
+        .map_err(AppError::invalid)
+}
+
 pub async fn generate(
     _app: &AppHandle,
     request: VideoGenerationRequest,
