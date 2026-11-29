@@ -7,27 +7,42 @@ use tokio_util::sync::CancellationToken;
 use super::endpoint;
 use crate::ai::{
     contracts::{
-        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageModelSpec, ImageReferenceSupport,
+        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageModelSpec,
+        ImageReferenceSupport,
     },
     transport::{http_client, response, SecurityContext},
 };
 use crate::foundation::app_error::{AppError, AppResult};
 
-/// Hy-Image-3.0 on TokenHub: synchronous text-to-image, optionally seeded with
-/// up to three reference images.
+/// Hy-Image-3.5-preview on TokenHub: synchronous multimodal image generation
+/// with text and up to twenty reference images.
 pub struct HunyuanImageAdapter;
 
 #[derive(Deserialize)]
 struct ImageResponse {
-    #[serde(default)]
-    data: Vec<ImageItem>,
+    choices: Option<Vec<ImageChoice>>,
+    error: Option<ApiError>,
 }
 
 #[derive(Deserialize)]
-struct ImageItem {
-    url: Option<String>,
-    #[serde(default)]
-    revised_prompt: Option<String>,
+struct ImageChoice {
+    delta: ImageDelta,
+}
+
+#[derive(Deserialize)]
+struct ImageDelta {
+    image: Option<ImageArtifact>,
+}
+
+#[derive(Deserialize)]
+struct ImageArtifact {
+    url: String,
+}
+
+#[derive(Deserialize)]
+struct ApiError {
+    code: Option<String>,
+    message: Option<String>,
 }
 
 impl ImageGenerationCapability for HunyuanImageAdapter {
@@ -39,93 +54,97 @@ impl ImageGenerationCapability for HunyuanImageAdapter {
     ) -> BoxFuture<'a, AppResult<GeneratedImage>> {
         Box::pin(async move {
             let secret = ctx.require_api_key()?;
+            let mut content = vec![json!({ "type": "text", "text": req.prompt })];
+            for image in req.references() {
+                content.push(json!({
+                    "type": "image_url",
+                    "image_url": {
+                        "url": format!(
+                            "data:image/png;base64,{}",
+                            STANDARD.encode(&image.png)
+                        )
+                    }
+                }));
+            }
             let mut body = json!({
                 "model": ctx.model,
-                "prompt": req.prompt,
-                "size": size_for_request(req)?,
+                "messages": [{ "role": "user", "content": content }],
             });
-            if !req.references().is_empty() {
-                body["images"] = json!(req
-                    .references()
-                    .iter()
-                    .map(|image| format!("data:image/png;base64,{}", STANDARD.encode(&image.png)))
-                    .collect::<Vec<_>>());
+            if let Some(ratio) = req.aspect_ratio.as_deref() {
+                body["size"] = json!(size_for_ratio(ratio));
             }
 
             let endpoint = endpoint(&ctx.endpoint);
-            let generated = http_client()
-                .post(format!("{endpoint}/wand/hunyuan-image/v3-generation"))
+            let send = http_client()
+                .post(format!("{endpoint}/wand/hunyuan-image/v35-generation"))
                 .bearer_auth(secret)
                 .json(&body)
-                .send()
-                .await
-                .map_err(response::provider_error)?
-                .error_for_status()
-                .map_err(response::provider_error)?;
+                .send();
+            let generated = tokio::select! {
+                _ = _cancellation.cancelled() => {
+                    return Err(AppError::cancelled("Image generation was cancelled"));
+                }
+                response = send => response.map_err(response::provider_error)?,
+            };
+            if !generated.status().is_success() {
+                return Err(AppError::new(
+                    "provider_request_failed",
+                    response::read_text(generated).await?,
+                ));
+            }
             let parsed: ImageResponse =
-                response::read_json(generated, response::MAX_CONTROL_JSON_BYTES).await?;
-            let item = parsed.data.into_iter().next().ok_or_else(|| {
-                AppError::new("invalid_response", "TokenHub returned no image URL")
-            })?;
-            let url = item.url.ok_or_else(|| {
-                AppError::new("invalid_response", "TokenHub returned no image URL")
-            })?;
+                response::read_json(generated, response::MAX_IMAGE_JSON_BYTES).await?;
+            if let Some(error) = parsed.error {
+                return Err(AppError::new(
+                    "provider_request_failed",
+                    format!(
+                        "{}: {}",
+                        error.code.as_deref().unwrap_or("Hunyuan image generation failed"),
+                        error.message.as_deref().unwrap_or("unknown provider error")
+                    ),
+                ));
+            }
+            let url = parsed
+                .choices
+                .unwrap_or_default()
+                .into_iter()
+                .find_map(|choice| choice.delta.image.map(|image| image.url))
+                .ok_or_else(|| {
+                    AppError::new(
+                        "invalid_response",
+                        "Hy-Image-3.5 response did not contain a generated image URL",
+                    )
+                })?;
 
             let bytes = response::download_image(&url).await?;
             Ok(GeneratedImage {
                 bytes,
                 provider: ctx.provider.clone(),
                 model: ctx.model.clone(),
-                revised_prompt: item.revised_prompt,
+                revised_prompt: None,
             })
         })
     }
 
     fn model_spec(&self, _provider: &str, model: &str) -> Option<ImageModelSpec> {
-        (model == "hy-image-v3").then(|| {
+        (model == "hy-image-v3.5-preview").then(|| {
             ImageModelSpec::from_reference_support(Some(ImageReferenceSupport {
-                max_images: 3,
-                max_bytes_per_image: 10 * 1024 * 1024,
+                max_images: 20,
+                max_bytes_per_image: 20 * 1024 * 1024,
             }))
         })
     }
 
     fn reference_support(&self, _provider: &str, model: &str) -> Option<ImageReferenceSupport> {
-        (model == "hy-image-v3").then_some(ImageReferenceSupport {
-            max_images: 3,
-            max_bytes_per_image: 10 * 1024 * 1024,
+        (model == "hy-image-v3.5-preview").then_some(ImageReferenceSupport {
+            max_images: 20,
+            max_bytes_per_image: 20 * 1024 * 1024,
         })
     }
 }
 
 /// The API takes a pixel size instead of a ratio; sides stay within
 /// [512, 2048] and the area within 1024x1024 as the API requires.
-fn size_for_request(request: &ImageGenerationInput) -> AppResult<&'static str> {
-    if let Some(ratio) = request.aspect_ratio.as_deref() {
-        return Ok(size_for_ratio(ratio));
-    }
-    let reference = request.references().first().ok_or_else(|| {
-        AppError::invalid("A text-to-image request needs an aspect ratio")
-    })?;
-    let ratio = f64::from(reference.width) / f64::from(reference.height.max(1));
-    let closest = [
-        (1.0, "1:1"),
-        (16.0 / 9.0, "16:9"),
-        (9.0 / 16.0, "9:16"),
-        (4.0 / 3.0, "4:3"),
-        (3.0 / 4.0, "3:4"),
-    ]
-    .into_iter()
-    .min_by(|left, right| {
-        (ratio - left.0)
-            .abs()
-            .total_cmp(&(ratio - right.0).abs())
-    })
-    .map(|(_, value)| value)
-    .unwrap_or("1:1");
-    Ok(size_for_ratio(closest))
-}
-
 fn size_for_ratio(ratio: &str) -> &'static str {
     match ratio {
         "16:9" => "1280x720",
