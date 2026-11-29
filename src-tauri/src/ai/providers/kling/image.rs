@@ -14,20 +14,19 @@ use crate::foundation::app_error::{AppError, AppResult};
 
 pub struct KlingImageAdapter;
 
-/// Kling's omni-image models are the ones verified to accept an image list.
-const OMNI_MODELS: [&str; 2] = ["kling-image-o1", "kling-v3-omni"];
-
 impl ImageGenerationCapability for KlingImageAdapter {
     fn model_spec(&self, _provider: &str, model: &str) -> Option<ImageModelSpec> {
         crate::ai::providers::image_model_catalog::image("kling", model)
     }
 
     fn reference_support(&self, _provider: &str, model: &str) -> Option<ImageReferenceSupport> {
-        OMNI_MODELS
-            .contains(&model)
+        let spec = self.model_spec("kling", model)?;
+        spec.input_modes
+            .iter()
+            .any(|mode| matches!(mode, crate::ai::contracts::ImageInputMode::ImageToImage))
             .then_some(ImageReferenceSupport {
-                max_images: 1,
-                max_bytes_per_image: MAX_REFERENCE_BYTES,
+                max_images: spec.max_reference_images,
+                max_bytes_per_image: spec.max_bytes_per_image,
             })
     }
 
