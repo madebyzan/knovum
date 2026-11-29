@@ -13,6 +13,15 @@
     "image": "Image generation",
     "video": "Video generation"
   },
+  "modelSpec": {
+    "description": "Media capabilities are checked against the provider adapter and exact model ID.",
+    "checking": "Checking model-specific media support…",
+    "imageSupported": "Image generation is supported by this model.",
+    "imageUnavailable": "No verified image-generation implementation is available for this model ID.",
+    "videoSupported": "Video generation is supported by this model.",
+    "videoUnavailable": "No verified video-generation implementation is available for this model ID.",
+    "lookupFailed": "Model capabilities could not be retrieved. Check the provider, model ID, and connection."
+  },
   "inUse": "This model is in use. Change the task defaults before removing selected capabilities or the model.",
   "title": "Models",
   "count": "{count} model | {count} models",
