@@ -66,7 +66,7 @@ impl ImageGenerationCapability for DashScopeImageAdapter {
         cancellation: &'a CancellationToken,
     ) -> BoxFuture<'a, AppResult<GeneratedImage>> {
         Box::pin(async move {
-            if let Some(reference) = req.references.first() {
+            if let Some(reference) = req.references().first() {
                 let bytes =
                     generate_from_reference(ctx, reference.png.clone(), &req.prompt, cancellation)
                         .await
