@@ -1,3 +1,9 @@
+import {
+  headingActivationLine,
+  isScrolledNearBottom,
+  resolveActiveHeadingId,
+} from "../outline/heading-activation";
+
 interface OutlineNode {
   type: { name: string };
   attrs: Record<string, unknown>;
@@ -39,11 +45,16 @@ export function activeHeadingFromScroll(
   scrollRoot: HTMLElement | undefined,
 ): string | undefined {
   if (!editor || !scrollRoot || headings.length === 0) return undefined;
-  const rootTop = scrollRoot.getBoundingClientRect().top;
-  const activationLine = rootTop + Math.min(128, scrollRoot.clientHeight * 0.22);
+  const activationLine = headingActivationLine(
+    scrollRoot.getBoundingClientRect().top,
+    scrollRoot.clientHeight,
+  );
   const active = lastHeadingAbove(editor, headings, activationLine);
-  if (isNearScrollBottom(scrollRoot)) return headings.at(-1)?.id;
-  return active?.id ?? headings[0]?.id;
+  return resolveActiveHeadingId({
+    nearBottom: isScrolledNearBottom(scrollRoot),
+    orderedIds: headings.map((heading) => heading.id),
+    activeId: active?.id,
+  });
 }
 
 function lastHeadingAbove(
@@ -59,8 +70,4 @@ function lastHeadingAbove(
     active = heading;
   }
   return active;
-}
-
-function isNearScrollBottom(scrollRoot: HTMLElement) {
-  return scrollRoot.scrollHeight - scrollRoot.scrollTop - scrollRoot.clientHeight < 8;
 }

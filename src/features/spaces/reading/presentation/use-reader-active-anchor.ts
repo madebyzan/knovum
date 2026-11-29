@@ -1,8 +1,13 @@
 import { useEventListener } from "@vueuse/core";
 import { computed, nextTick, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
+import {
+  headingActivationLine,
+  isScrolledNearBottom,
+  resolveActiveHeadingId,
+} from "../../outline/heading-activation";
+
 const SCROLL_TOP_OFFSET = 24;
-const NEAR_BOTTOM_PX = 8;
 
 interface ReaderActiveAnchorOptions {
   scroller: MaybeRefOrGetter<HTMLElement | null | undefined>;
@@ -14,10 +19,7 @@ interface ReaderActiveAnchorOptions {
 }
 
 function isNearBottom(host: HTMLElement): boolean {
-  return (
-    host.scrollHeight > host.clientHeight &&
-    host.scrollHeight - host.scrollTop - host.clientHeight < NEAR_BOTTOM_PX
-  );
+  return host.scrollHeight > host.clientHeight && isScrolledNearBottom(host);
 }
 
 function resolveActiveId(
@@ -26,16 +28,18 @@ function resolveActiveId(
   validSet: ReadonlySet<string>,
   options: Pick<ReaderActiveAnchorOptions, "selector" | "keyOf">,
 ): string | undefined {
-  if (isNearBottom(host)) return valid.at(-1);
-  const activationLine = host.getBoundingClientRect().top + Math.min(128, host.clientHeight * 0.22);
-  const elements = host.querySelectorAll<HTMLElement>(options.selector);
+  const nearBottom = isNearBottom(host);
   let current: string | undefined;
-  for (let index = 0; index < elements.length; index += 1) {
-    const el = elements[index]!;
-    const key = options.keyOf(el, index);
-    if (key && validSet.has(key) && el.getBoundingClientRect().top <= activationLine) current = key;
+  if (!nearBottom) {
+    const activationLine = headingActivationLine(host.getBoundingClientRect().top, host.clientHeight);
+    const elements = host.querySelectorAll<HTMLElement>(options.selector);
+    for (let index = 0; index < elements.length; index += 1) {
+      const el = elements[index]!;
+      const key = options.keyOf(el, index);
+      if (key && validSet.has(key) && el.getBoundingClientRect().top <= activationLine) current = key;
+    }
   }
-  return current ?? valid[0];
+  return resolveActiveHeadingId({ nearBottom, orderedIds: valid, activeId: current });
 }
 
 /**

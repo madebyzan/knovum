@@ -1,4 +1,5 @@
 import { useEventListener } from "@vueuse/core";
+import { clamp } from "es-toolkit";
 import { computed, ref, shallowRef, type ComputedRef } from "vue";
 
 import {
@@ -25,15 +26,15 @@ export function useSpreadsheetGrid(
   const address = computed(() => selectionAddress(columns.value, rows.value, selection.value));
   const summary = computed(() => summarizeSelection(columns.value, rows.value, selection.value));
 
-  function clamp(row: number, col: number): CellCoord {
+  function clampCoord(row: number, col: number): CellCoord {
     return {
-      row: Math.min(Math.max(0, row), Math.max(0, rows.value.length - 1)),
-      col: Math.min(Math.max(0, col), Math.max(0, columns.value.length - 1)),
+      row: clamp(row, 0, Math.max(0, rows.value.length - 1)),
+      col: clamp(col, 0, Math.max(0, columns.value.length - 1)),
     };
   }
 
   function startCellDrag(row: number, col: number, shiftKey: boolean) {
-    const coord = clamp(row, col);
+    const coord = clampCoord(row, col);
     if (shiftKey && selection.value) {
       selection.value = { anchor: selection.value.anchor, focus: coord };
       return;
@@ -44,7 +45,7 @@ export function useSpreadsheetGrid(
 
   function extendCellDrag(row: number, col: number) {
     if (!dragging.value || !selection.value) return;
-    const next = clamp(row, col);
+    const next = clampCoord(row, col);
     if (selection.value.focus.row === next.row && selection.value.focus.col === next.col) return;
     selection.value = { anchor: selection.value.anchor, focus: next };
   }
@@ -91,7 +92,7 @@ export function useSpreadsheetGrid(
       return;
     }
     const base = extend ? current.focus : current.anchor;
-    const next = clamp(base.row + dRow, base.col + dCol);
+    const next = clampCoord(base.row + dRow, base.col + dCol);
     selection.value = extend ? { anchor: current.anchor, focus: next } : { anchor: next, focus: next };
   }
 
@@ -106,7 +107,7 @@ export function useSpreadsheetGrid(
     const startWidth = columnWidths.value[col] ?? header?.offsetWidth ?? 140;
     const startX = event.clientX;
     const onMove = (moveEvent: MouseEvent) => {
-      const nextWidth = Math.min(640, Math.max(72, Math.round(startWidth + moveEvent.clientX - startX)));
+      const nextWidth = clamp(Math.round(startWidth + moveEvent.clientX - startX), 72, 640);
       columnWidths.value = { ...columnWidths.value, [col]: nextWidth };
     };
     const onUp = () => {

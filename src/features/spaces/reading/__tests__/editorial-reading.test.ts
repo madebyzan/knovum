@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 
+import { canvasTextHtml } from "../../canvas/presentation/nodes/canvas-text-html";
 import { highlightCodeLines, highlightContainerCodeBlocks, normalizeCodeLanguage } from "../code-highlighter";
 import { resolveCodePreviewKind } from "../code-preview";
-import { extractMarkdownHeadings, extractTiptapHeadings, noteReadingHtml } from "../note-reading-html";
+import { extractMarkdownHeadings, extractTiptapHeadings } from "../outline-headings";
 
 describe("editorial reading helpers", () => {
   it("extracts ATX headings from Markdown while ignoring fenced code blocks", () => {
@@ -35,7 +36,7 @@ describe("editorial reading helpers", () => {
       ],
     };
     expect(extractTiptapHeadings(content)).toEqual([{ index: 0, level: 2, text: "Key Point" }]);
-    const html = noteReadingHtml(content);
+    const html = canvasTextHtml(content, "note");
     expect(html).toContain("<h2>Key Point</h2>");
     expect(html).toContain("<p>Retrieval improves accuracy.</p>");
   });

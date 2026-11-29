@@ -1,9 +1,4 @@
-import { getHTMLFromFragment } from "@tiptap/core";
-import { Node } from "@tiptap/pm/model";
-import DOMPurify from "dompurify";
-
 import type { TiptapJsonNode } from "../document-editing/tiptap-document";
-import { getCanvasTextSchema } from "../document-editing/tiptap-schema";
 
 export interface ReaderOutlineHeading {
   index: number;
@@ -11,24 +6,8 @@ export interface ReaderOutlineHeading {
   text: string;
 }
 
-const htmlCache = new WeakMap<TiptapJsonNode, string>();
-const ALLOWED_READER_URI_REGEXP =
-  /^(?:(?:(?:f|ht)tps?|asset|mailto|tel|callto|sms|cid|xmpp):|[^a-z]|[a-z+.-]+(?:[^a-z+.:-]|$))/i;
 const ATX_HEADING = /^(#{1,4})\s+(.+?)\s*#*$/u;
 const FENCE_TOGGLE = /^(?:```|~~~)/u;
-
-/** Renders a Note's TipTap document into sanitized HTML using Knovum's shared note schema. */
-export function noteReadingHtml(content: TiptapJsonNode): string {
-  const cached = htmlCache.get(content);
-  if (cached !== undefined) return cached;
-  const noteSchema = getCanvasTextSchema("note");
-  const rawHtml = getHTMLFromFragment(Node.fromJSON(noteSchema, content).content, noteSchema);
-  const sanitized = DOMPurify.sanitize(rawHtml, {
-    ALLOWED_URI_REGEXP: ALLOWED_READER_URI_REGEXP,
-  });
-  htmlCache.set(content, sanitized);
-  return sanitized;
-}
 
 /** Extracts top-level ATX headings from Markdown source, skipping fenced code blocks. */
 export function extractMarkdownHeadings(markdown: string): readonly ReaderOutlineHeading[] {

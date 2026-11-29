@@ -6,13 +6,14 @@ import { hydrateRichPreviewContainer } from "../../../../shared/ui/rich-block-hy
 import UiMarkdown from "../../../../shared/ui/UiMarkdown.vue";
 import UiOutlineRail, { type UiOutlineItem } from "../../../../shared/ui/UiOutlineRail.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
+import { canvasTextHtml } from "../../canvas/presentation/nodes/canvas-text-html";
 import SpaceCitationPreview from "../../conversation/presentation/SpaceCitationPreview.vue";
 import type { KnowledgeLocator } from "../../knowledge/model/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceMarkdownPayload, SpaceNotePayload } from "../../model/nodes/node-payload";
 import { applyProseCitationHighlight } from "../citation-highlight";
 import { highlightContainerCodeBlocks } from "../code-highlighter";
-import { extractMarkdownHeadings, extractTiptapHeadings, noteReadingHtml } from "../note-reading-html";
+import { extractMarkdownHeadings, extractTiptapHeadings } from "../outline-headings";
 import SpaceReaderProseToolbar from "./SpaceReaderProseToolbar.vue";
 import { useDomBlockFind } from "./use-dom-block-find";
 import { useMarkdownReadingCitations } from "./use-markdown-reading-citations";
@@ -39,7 +40,7 @@ const isMarkdown = computed(() => props.node.data.kind === "markdown");
 const markdownText = computed(() => (props.node.data.kind === "markdown" ? props.node.data.text : ""));
 const readingCitations = useMarkdownReadingCitations(nodeId, isMarkdown);
 const noteHtml = computed(() =>
-  props.node.data.kind === "note" ? noteReadingHtml(props.node.data.tiptapContent) : "",
+  props.node.data.kind === "note" ? canvasTextHtml(props.node.data.tiptapContent, "note") : "",
 );
 const isEmpty = computed(() =>
   props.node.data.kind === "markdown" ? !props.node.data.text.trim() : !props.node.data.plainText.trim(),
@@ -147,7 +148,7 @@ watch(
               class="!text-inherit"
               @cite="readingCitations.openCitationIndex"
             />
-            <!-- eslint-disable-next-line vue/no-v-html -- sanitized with DOMPurify in noteReadingHtml -->
+            <!-- sanitized with DOMPurify in canvasTextHtml -->
             <div v-else v-html="noteHtml" />
           </div>
           <p

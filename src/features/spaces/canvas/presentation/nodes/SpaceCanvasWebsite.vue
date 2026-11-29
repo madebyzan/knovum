@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { spaceAssetSource } from "../../../assets/node-preview-source";
 import type { SpaceWebsitePayload } from "../../../model/nodes/node-payload";
 import type { CanvasNodePresentationContext } from "../../preview/policy";
 import SpaceCanvasGitHubRepository from "./SpaceCanvasGitHubRepository.vue";
 import SpaceCanvasTwitterPost from "./SpaceCanvasTwitterPost.vue";
 import SpaceCanvasWebsiteBookmark from "./SpaceCanvasWebsiteBookmark.vue";
 import SpaceCanvasWebsiteHero from "./SpaceCanvasWebsiteHero.vue";
+import { showsWebsitePreviewImage, websitePreviewSource } from "./website-projection";
 
 const props = defineProps<{
   id: string;
@@ -27,15 +27,8 @@ const host = computed(() => {
 const isTwitter = computed(() => host.value === "x.com" || host.value === "twitter.com");
 const isGitHub = computed(() => host.value === "github.com");
 
-const previewSource = computed(() =>
-  props.data.previewImagePath ? spaceAssetSource(props.data.previewImagePath) : undefined,
-);
-
-const showsPreview = computed(
-  () =>
-    props.presentationContext.mode === "interactive" ||
-    props.presentationContext.viewport.previewItemLimit >= 4,
-);
+const previewSource = computed(() => websitePreviewSource(props.data));
+const showsPreview = computed(() => showsWebsitePreviewImage(props.presentationContext));
 
 const hasHeroPreview = computed(() => Boolean(showsPreview.value && previewSource.value));
 </script>

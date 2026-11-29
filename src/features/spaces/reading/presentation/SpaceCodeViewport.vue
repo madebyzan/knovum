@@ -81,7 +81,7 @@ defineExpose({
           "
           >{{ vLine.index + 1 }}</span
         >
-        <!-- eslint-disable-next-line vue/no-v-html -- escaped Shiki token spans -->
+        <!-- escaped Shiki token spans -->
         <span
           v-if="highlightedLines?.[vLine.index] !== undefined"
           class="min-w-0 flex-1 px-3.5"

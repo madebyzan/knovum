@@ -43,7 +43,7 @@ onBeforeUnmount(() => themeObserver?.disconnect());
     :class="kind === 'note' && 'canvas-text-prose max-h-full leading-normal'"
   >
     <span v-if="empty">{{ placeholder }}</span>
-    <!-- eslint-disable-next-line vue/no-v-html -- sanitized with DOMPurify in canvasTextHtml -->
+    <!-- sanitized with DOMPurify in canvasTextHtml -->
     <div v-else class="contents" v-html="html" />
   </div>
 </template>

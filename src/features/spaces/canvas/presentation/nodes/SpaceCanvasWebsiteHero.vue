@@ -3,12 +3,16 @@ import { Globe2 } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { spaceAssetSource } from "../../../assets/node-preview-source";
 import type { SpaceWebsitePayload } from "../../../model/nodes/node-payload";
-import { truncateUtf16 } from "../../../model/text";
 import type { CanvasNodePresentationContext } from "../../preview/policy";
 import SpaceCanvasNodeStatus from "./SpaceCanvasNodeStatus.vue";
-import { isRedundantWebsiteHost } from "./website-host";
+import {
+  showsWebsiteSummary,
+  websiteFaviconSource,
+  websitePreviewSource,
+  websiteSourceName,
+  websiteSummary,
+} from "./website-projection";
 
 const props = defineProps<{
   id: string;
@@ -19,30 +23,11 @@ const props = defineProps<{
 }>();
 const { t } = useI18n();
 
-const sourceName = computed(() => {
-  const name = props.data.siteName?.trim();
-  if (!name || name === props.data.title) return undefined;
-  if (isRedundantWebsiteHost(name, props.host)) return undefined;
-  return name;
-});
-
-const summary = computed(() => {
-  const value = props.data.description || props.data.contentPreview;
-  return value ? truncateUtf16(value.replace(/\s+/gu, " ").trim(), 600) : undefined;
-});
-
-const faviconSource = computed(() =>
-  props.data.faviconPath ? spaceAssetSource(props.data.faviconPath) : undefined,
-);
-const previewSource = computed(() =>
-  props.data.previewImagePath ? spaceAssetSource(props.data.previewImagePath) : undefined,
-);
-
-const showsSummary = computed(
-  () =>
-    props.presentationContext.mode === "interactive" ||
-    props.presentationContext.viewport.previewItemLimit >= 2,
-);
+const sourceName = computed(() => websiteSourceName(props.data, props.host));
+const summary = computed(() => websiteSummary(props.data));
+const faviconSource = computed(() => websiteFaviconSource(props.data));
+const previewSource = computed(() => websitePreviewSource(props.data));
+const showsSummary = computed(() => showsWebsiteSummary(props.presentationContext));
 
 const height = computed(() => props.frame?.height ?? 208);
 const showsExcerpt = computed(() => showsSummary.value && Boolean(summary.value));
