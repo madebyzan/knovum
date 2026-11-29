@@ -18,6 +18,8 @@ pub struct ImageModelSpec {
     pub input_modes: Vec<ImageInputMode>,
     pub max_reference_images: u8,
     pub max_bytes_per_image: usize,
+    /// Empty means the adapter accepts any aspect ratio exposed by the request contract.
+    pub aspect_ratios: Vec<String>,
 }
 
 impl ImageModelSpec {
@@ -30,7 +32,13 @@ impl ImageModelSpec {
             input_modes,
             max_reference_images,
             max_bytes_per_image,
+            aspect_ratios: Vec::new(),
         }
+    }
+
+    pub fn with_aspect_ratios(mut self, aspect_ratios: Vec<String>) -> Self {
+        self.aspect_ratios = aspect_ratios;
+        self
     }
 
     pub fn from_reference_support(support: Option<ImageReferenceSupport>) -> Self {
@@ -43,17 +51,13 @@ impl ImageModelSpec {
                 if support.max_images > 1 {
                     input_modes.push(ImageInputMode::MultiReference);
                 }
-                Self {
+                Self::new(
                     input_modes,
-                    max_reference_images: support.max_images,
-                    max_bytes_per_image: support.max_bytes_per_image,
-                }
+                    support.max_images,
+                    support.max_bytes_per_image,
+                )
             }
-            None => Self {
-                input_modes: vec![ImageInputMode::TextToImage],
-                max_reference_images: 0,
-                max_bytes_per_image: 0,
-            },
+            None => Self::new(vec![ImageInputMode::TextToImage], 0, 0),
         }
     }
 
@@ -79,6 +83,13 @@ impl ImageModelSpec {
             && aspect_ratio.is_none_or(|value| value.trim().is_empty())
         {
             return Err("A text-to-image request needs an aspect ratio".into());
+        }
+        if let Some(ratio) = aspect_ratio {
+            if !self.aspect_ratios.is_empty()
+                && !self.aspect_ratios.iter().any(|supported| supported == ratio)
+            {
+                return Err(format!("The selected image model does not support the {ratio} aspect ratio"));
+            }
         }
         if input.references().iter().any(|reference| {
             reference.png.is_empty() || reference.width == 0 || reference.height == 0
