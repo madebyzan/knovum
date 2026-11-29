@@ -23,7 +23,9 @@ const form = useObjectStorageEditing();
 
 const fieldMessages = computed(() => {
   const messages: Record<string, string> = {};
-  for (const [field, key] of Object.entries(form.fieldErrors.value)) messages[field] = t(key);
+  for (const [field, issueMessage] of Object.entries(form.fieldErrors.value)) {
+    if (issueMessage) messages[field] = t(issueMessage);
+  }
   return messages;
 });
 

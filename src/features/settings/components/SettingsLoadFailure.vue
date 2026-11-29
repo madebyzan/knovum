@@ -5,7 +5,10 @@ import { useI18n } from "vue-i18n";
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
 
-withDefaults(defineProps<{ message: string; canReset?: boolean }>(), { canReset: true });
+withDefaults(
+  defineProps<{ message: string; canReset?: boolean; retryTestId?: string; retryDisabled?: boolean }>(),
+  { canReset: true, retryDisabled: false },
+);
 const emit = defineEmits<{ retry: []; reset: [] }>();
 const { t } = useI18n();
 </script>
@@ -18,7 +21,14 @@ const { t } = useI18n();
         {{ t("settings.general.load.failure.description") }}
       </p>
       <div class="mt-3 flex gap-2">
-        <UiButton @click="emit('retry')"> <RotateCcw class="size-3.5" />{{ t("common.retry") }} </UiButton>
+        <UiButton
+          :data-testid="retryTestId"
+          :disabled="retryDisabled"
+          :aria-busy="retryDisabled"
+          @click="emit('retry')"
+        >
+          <RotateCcw class="size-3.5" />{{ t("common.retry") }}
+        </UiButton>
         <UiButton v-if="canReset" variant="danger" @click="emit('reset')">
           <Trash2 class="size-3.5" />{{ t("settings.general.reset.action") }}
         </UiButton>

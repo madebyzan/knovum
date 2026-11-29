@@ -59,13 +59,18 @@ watch(error, (cause) => {
   open.value = false;
 });
 
-async function fetchModels() {
-  if (!canFetch.value || isFetching.value) return;
+async function loadOptions(shouldRequest: boolean) {
   errorDismissed.value = false;
-  hasRequested.value = true;
   open.value = true;
+  if (!shouldRequest) return;
+  hasRequested.value = true;
   const response = await refetch();
   if (response.error) open.value = false;
+}
+
+async function fetchModels() {
+  if (!canFetch.value || isFetching.value) return;
+  await loadOptions(true);
 }
 
 async function toggleOpen() {
@@ -74,13 +79,7 @@ async function toggleOpen() {
     open.value = false;
     return;
   }
-  errorDismissed.value = false;
-  open.value = true;
-  if (!hasRequested.value && options.value.length === 0) {
-    hasRequested.value = true;
-    const response = await refetch();
-    if (response.error) open.value = false;
-  }
+  await loadOptions(!hasRequested.value && options.value.length === 0);
 }
 
 function choose(option: ProviderModelOption) {
