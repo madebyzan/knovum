@@ -1,93 +1,49 @@
 import type { RoutingPurpose } from "../../../../shared/contracts/generated/RoutingPurpose";
-import type { ImageAspectRatio } from "../../contracts/generated/ImageAspectRatio";
-import type { VideoAspectRatio } from "../../contracts/generated/VideoAspectRatio";
-import type { SpaceNodeKind } from "../../model/nodes/node-payload";
+import type { VideoInputMode } from "../../../../shared/contracts/generated/VideoInputMode";
 
-const VIDEO_DURATIONS = [5, 10, 15] as const;
-type VideoDuration = (typeof VIDEO_DURATIONS)[number];
+export type GeneratorKind = "image" | "video" | "document";
+export type VideoDuration = 5 | 10 | 15;
 
-/** What a person has asked a generator for. */
-export interface GeneratorRequest {
+export interface GeneratorParameters {
   prompt: string;
   aspectRatio: string;
-  durationSeconds: VideoDuration;
+  durationSeconds: number;
+  videoInputMode: VideoInputMode;
 }
 
-interface GeneratorKindDefinition {
-  /** The Action a generation starts. */
-  actionId: string;
-  /** The kind of node it makes, which is also how it is pictured. */
-  output: SpaceNodeKind;
-  /** Which executors can run it. */
-  purpose: RoutingPurpose;
-  /** The shapes its output can take, the first by default. One shape needs no choice. */
-  aspectRatios: readonly string[];
-  /** The lengths its output can run for; empty when it does not play. */
-  durations: readonly VideoDuration[];
-  parameters(title: string, request: GeneratorRequest): Record<string, unknown>;
-}
+export interface ImageGeneratorParameters extends Omit<GeneratorParameters, "videoInputMode"> {}
+export interface VideoGeneratorParameters extends GeneratorParameters {}
 
-const IMAGE_ASPECT_RATIOS = [
-  "1:1",
-  "3:2",
-  "2:3",
-  "16:9",
-  "9:16",
-] as const satisfies readonly ImageAspectRatio[];
-const VIDEO_ASPECT_RATIOS = ["16:9", "9:16", "1:1"] as const satisfies readonly VideoAspectRatio[];
-
-/**
- * Everything a generator can make. One entry per output: the Action it starts, the executors it
- * needs, and the options that output actually has. Adding an output is adding an entry.
- */
 export const GENERATOR_KINDS = {
   image: {
-    actionId: "generate-visualization",
-    output: "image",
-    purpose: "image-generation",
-    aspectRatios: IMAGE_ASPECT_RATIOS,
+    purpose: "image-generation" satisfies RoutingPurpose,
+    aspectRatios: ["1:1", "3:2", "2:3", "16:9", "9:16"],
     durations: [],
-    parameters: (title, { prompt, aspectRatio }) => ({ title, intent: prompt, aspectRatio }),
+    parameters: (title: string, value: ImageGeneratorParameters) => ({
+      title,
+      prompt: value.prompt,
+      aspectRatio: value.aspectRatio,
+    }),
   },
   video: {
-    actionId: "generate-video",
-    output: "video",
-    purpose: "video-generation",
-    aspectRatios: VIDEO_ASPECT_RATIOS,
-    durations: VIDEO_DURATIONS,
-    parameters: (title, { prompt, aspectRatio, durationSeconds }) => ({
+    purpose: "video-generation" satisfies RoutingPurpose,
+    aspectRatios: ["16:9", "9:16", "1:1"],
+    durations: [5, 10, 15],
+    parameters: (title: string, value: VideoGeneratorParameters) => ({
       title,
-      prompt,
-      aspectRatio,
-      durationSeconds,
+      prompt: value.prompt,
+      aspectRatio: value.aspectRatio,
+      durationSeconds: value.durationSeconds,
+      mode: value.videoInputMode,
     }),
   },
   document: {
-    actionId: "draft-document",
-    output: "markdown",
-    purpose: "knowledge",
-    // A page: documents are read, not framed, so there is nothing to choose.
-    aspectRatios: ["3:4"],
+    purpose: "knowledge" satisfies RoutingPurpose,
+    aspectRatios: [],
     durations: [],
-    parameters: (title, { prompt }) => ({ title, purpose: prompt }),
+    parameters: (title: string, value: ImageGeneratorParameters) => ({
+      title,
+      prompt: value.prompt,
+    }),
   },
-} as const satisfies Record<string, GeneratorKindDefinition>;
-
-export type GeneratorKind = keyof typeof GENERATOR_KINDS;
-export const GENERATOR_KIND_IDS = Object.keys(GENERATOR_KINDS) as GeneratorKind[];
-
-/** The long edge of a generator's frame, in canvas units: large enough to read, small enough to place. */
-const FRAME_LONG_EDGE = 360;
-
-export function generatorFrameSize(aspectRatio: string) {
-  const [width = 1, height = 1] = aspectRatio.split(":").map(Number);
-  const scale = FRAME_LONG_EDGE / Math.max(width, height);
-  return { width: width * scale, height: height * scale };
-}
-
-/** A result is named for what was asked: the prompt's first line, as long as a title reads. */
-export function generatorTitle(prompt: string) {
-  const [line = ""] = prompt.trim().split("\n");
-  const title = line.trim();
-  return title.length > 60 ? `${title.slice(0, 59).trimEnd()}…` : title;
-}
+} as const;
