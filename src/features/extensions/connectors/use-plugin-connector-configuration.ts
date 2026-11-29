@@ -63,25 +63,21 @@ export function usePluginConnectorConfiguration(connector: () => ConnectorDefini
   function save(selection: PluginConnectorConfiguration) {
     if (changes.isPending.value || hasConflict.value) return;
     const definition = connector();
-    void changes
-      .mutateAsync(async () => {
-        const change = await configurePluginConnector(definition, selection);
-        const endpoint = change.value.endpoint;
-        localNetwork.value = endpoint?.type === "streamable_http" && endpoint.allowLocalNetwork;
-        baselineNetwork.value = localNetwork.value;
-        return change;
-      })
-      .catch(() => {});
+    void changes.run(async () => {
+      const change = await configurePluginConnector(definition, selection);
+      const endpoint = change.value.endpoint;
+      localNetwork.value = endpoint?.type === "streamable_http" && endpoint.allowLocalNetwork;
+      baselineNetwork.value = localNetwork.value;
+      return change;
+    });
   }
-  async function chooseExecutable() {
+  function chooseExecutable() {
     const definition = connector();
-    await changes
-      .mutateAsync(async () => {
-        const path = await open({ directory: false, multiple: false });
-        if (typeof path === "string")
-          return configurePluginConnector(definition, { type: "stdio", executable: path });
-      })
-      .catch(() => {});
+    return changes.run(async () => {
+      const path = await open({ directory: false, multiple: false });
+      if (typeof path === "string")
+        return configurePluginConnector(definition, { type: "stdio", executable: path });
+    });
   }
   return { plugins, changes, configuration, localNetwork, hasConflict, save, chooseExecutable };
 }

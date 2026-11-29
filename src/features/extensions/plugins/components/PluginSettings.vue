@@ -13,6 +13,7 @@ import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import ExtensionCleanupNotice from "../../components/ExtensionCleanupNotice.vue";
 import ExtensionEmptyState from "../../components/ExtensionEmptyState.vue";
 import type { ExtensionDestination } from "../../navigation/extension-destination";
+import { matchesExtensionSearch, normalizeExtensionSearch } from "../../navigation/extension-search";
 import { usePluginInstallations } from "../use-plugin-installations";
 import { usePluginLabels } from "../use-plugin-labels";
 import InstalledPlugin from "./InstalledPlugin.vue";
@@ -33,18 +34,18 @@ const props = withDefaults(
 const emit = defineEmits<{ navigate: [destination: ExtensionDestination] }>();
 const isDiscovering = computed(() => props.action === "browse");
 const isSourceOpen = shallowRef(false);
-const { plugins, changes, inspection, review, isBusy, inspect, inspectRelease, commit, mutate, uninstall } =
+const { plugins, changes, inspection, review, isBusy, inspect, inspectRelease, commit, uninstall } =
   usePluginInstallations();
 const { describePlugin } = usePluginLabels();
-const visiblePlugins = computed(() =>
-  (plugins.data.value ?? []).filter((plugin) => {
+const alertError = computed(() => plugins.error.value || changes.error.value || inspection.error.value);
+const visiblePlugins = computed(() => {
+  const query = normalizeExtensionSearch(props.search);
+  return (plugins.data.value ?? []).filter((plugin) => {
     const manifest = plugin.revision.manifest;
     const { name, description } = describePlugin(plugin.source, manifest.name, manifest.description);
-    return `${manifest.name} ${name} ${description ?? ""}`
-      .toLowerCase()
-      .includes(props.search.trim().toLowerCase());
-  }),
-);
+    return matchesExtensionSearch([manifest.name, name, description], query);
+  });
+});
 const selectedPlugin = computed(() => plugins.data.value?.find((plugin) => plugin.id === props.pluginId));
 async function inspectSource(source: Parameters<typeof inspect>[0]) {
   if (await inspect(source)) isSourceOpen.value = false;
@@ -88,12 +89,8 @@ async function uninstallPlugin(plugin: PluginInstallation) {
         ><Compass class="size-4" />{{ $t("extensions.plugins.discovery.title") }}</UiButton
       >
     </UiSettingsHeaderActions>
-    <p
-      v-if="plugins.error.value || changes.error.value || inspection.error.value"
-      role="alert"
-      class="text-body text-fg-danger"
-    >
-      {{ getErrorMessage(plugins.error.value || changes.error.value || inspection.error.value) }}
+    <p v-if="alertError" role="alert" class="text-body text-fg-danger">
+      {{ getErrorMessage(alertError) }}
     </p>
     <ExtensionCleanupNotice :errors="changes.data.value?.cleanupErrors ?? []" />
     <PluginContents
@@ -102,7 +99,7 @@ async function uninstallPlugin(plugin: PluginInstallation) {
       :busy="isBusy"
       @navigate="$emit('navigate', $event)"
       @toggle="
-        mutate(() =>
+        changes.run(() =>
           selectedPlugin!.enabled ? disablePlugin(selectedPlugin!.id) : enablePlugin(selectedPlugin!.id),
         )
       "
@@ -150,7 +147,7 @@ async function uninstallPlugin(plugin: PluginInstallation) {
           :plugin="plugin"
           :busy="isBusy"
           @inspect="$emit('navigate', { tab: 'plugins', id: plugin.id })"
-          @toggle="mutate(() => (plugin.enabled ? disablePlugin(plugin.id) : enablePlugin(plugin.id)))"
+          @toggle="changes.run(() => (plugin.enabled ? disablePlugin(plugin.id) : enablePlugin(plugin.id)))"
           @update="inspect(plugin.source, plugin)"
           @uninstall="uninstallPlugin(plugin)"
         />

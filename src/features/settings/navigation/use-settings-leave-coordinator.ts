@@ -7,20 +7,18 @@ import {
   isApplicationLeaveCancelled,
 } from "../../../shared/contracts/application-leave";
 import {
+  createSettingsLeaveFlow,
   settingsLeaveCoordinatorKey,
   type SettingsLeaveParticipant,
 } from "../../../shared/contracts/settings-leave";
 
 export function useSettingsLeaveCoordinator() {
   const participants = new Set<SettingsLeaveParticipant>();
+  const leave = createSettingsLeaveFlow(participants);
   let pending: Promise<void> | undefined;
   async function decideLeave() {
-    const prepared = [...participants];
-    for (const participant of prepared) {
-      // oxlint-disable-next-line no-await-in-loop -- leave prompts must resolve one at a time.
-      if (!(await participant.prepare())) throw new ApplicationLeaveCancelled();
-    }
-    for (const participant of prepared) participant.finalize?.();
+    if (!(await leave.prepare())) throw new ApplicationLeaveCancelled();
+    leave.finalize();
   }
   function requestLeave() {
     pending ??= decideLeave().finally(() => (pending = undefined));

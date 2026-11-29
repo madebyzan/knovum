@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from "vue";
+
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { ConnectorDefinition } from "../../../../shared/contracts/generated/ConnectorDefinition";
 import UiButton from "../../../../shared/ui/UiButton.vue";
@@ -8,12 +10,13 @@ import { usePluginConnectorConfiguration } from "../use-plugin-connector-configu
 const props = defineProps<{ connector: ConnectorDefinition }>();
 const { plugins, changes, configuration, localNetwork, hasConflict, save, chooseExecutable } =
   usePluginConnectorConfiguration(() => props.connector);
+const alertError = computed(() => plugins.error.value || changes.error.value);
 </script>
 
 <template>
   <section class="space-y-2 border-t border-stroke-divider pt-2" data-testid="plugin-connector-configuration">
-    <p v-if="plugins.error.value || changes.error.value" role="alert" class="text-caption text-fg-danger">
-      {{ getErrorMessage(plugins.error.value || changes.error.value) }}
+    <p v-if="alertError" role="alert" class="text-caption text-fg-danger">
+      {{ getErrorMessage(alertError) }}
     </p>
     <template v-if="configuration?.type === 'stdio'">
       <p class="text-caption text-fg-secondary">

@@ -44,12 +44,10 @@ async function deleteConnection() {
   )
     return;
   if (!(await prepareChange())) return;
-  void changes
-    .mutateAsync(async () => {
-      await deleteMcpConnection(props.connection);
-      emit("navigate", { tab: "mcp" });
-    })
-    .catch(() => {});
+  void changes.run(async () => {
+    await deleteMcpConnection(props.connection);
+    emit("navigate", { tab: "mcp" });
+  });
 }
 </script>
 <template>

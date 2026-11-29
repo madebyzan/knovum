@@ -10,9 +10,10 @@ import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import ExtensionAvailability from "../../components/ExtensionAvailability.vue";
 import ExtensionEmptyState from "../../components/ExtensionEmptyState.vue";
 import ExtensionIdentity from "../../components/ExtensionIdentity.vue";
-import { isAppConnector } from "../../connectors/app-connector";
+import { isAppConnector, ownerPlugin } from "../../connectors/app-connector";
 import { useExtensionInventory } from "../../connectors/use-extension-inventory";
 import type { ExtensionDestination } from "../../navigation/extension-destination";
+import { matchesExtensionSearch, normalizeExtensionSearch } from "../../navigation/extension-search";
 import { usePluginLabels } from "../../plugins/use-plugin-labels";
 import AppInspection from "./AppInspection.vue";
 
@@ -21,16 +22,18 @@ const emit = defineEmits<{ navigate: [destination: ExtensionDestination] }>();
 const { connectors, connections, pluginById, error, isLoading } = useExtensionInventory();
 const apps = computed(() =>
   (connectors.data.value ?? []).filter((connector) =>
-    isAppConnector(connector, pluginById.value.get(connector.pluginId!)),
+    isAppConnector(connector, ownerPlugin(connector, pluginById.value)),
   ),
 );
-const visibleApps = computed(() =>
-  apps.value.filter((connector) =>
-    `${connector.name} ${connector.description} ${descriptionByConnectorId.value.get(connector.id) ?? ""}`
-      .toLowerCase()
-      .includes(props.search.trim().toLowerCase()),
-  ),
-);
+const visibleApps = computed(() => {
+  const query = normalizeExtensionSearch(props.search);
+  return apps.value.filter((connector) =>
+    matchesExtensionSearch(
+      [connector.name, connector.description, descriptionByConnectorId.value.get(connector.id)],
+      query,
+    ),
+  );
+});
 const selectedApp = computed(() => apps.value.find((connector) => connector.id === props.connectorId));
 const connectionByConnectorId = computed(
   () => new Map((connections.data.value ?? []).map((connection) => [connection.connectorId, connection])),
@@ -40,7 +43,7 @@ const descriptionByConnectorId = computed(
   () =>
     new Map(
       apps.value.map((connector) => {
-        const owner = pluginById.value.get(connector.pluginId!);
+        const owner = ownerPlugin(connector, pluginById.value);
         const description =
           owner?.source.type === "bundled"
             ? describePlugin(owner.source, owner.revision.manifest.name, connector.description).description
@@ -99,7 +102,7 @@ const descriptionByConnectorId = computed(
             :description="descriptionByConnectorId.get(connector.id)"
             :icon="Plug"
             :data-testid="`app-${connector.id}`"
-            :muted="!pluginById.get(connector.pluginId!)?.enabled"
+            :muted="!ownerPlugin(connector, pluginById)?.enabled"
             @inspect="emit('navigate', { tab: 'apps', connectorId: connector.id })"
           >
             <template #status
@@ -108,7 +111,7 @@ const descriptionByConnectorId = computed(
                 class="mt-1"
                 kind="connections"
                 :extension-id="connectionByConnectorId.get(connector.id)!.id"
-                :enabled="Boolean(pluginById.get(connector.pluginId!)?.enabled)"
+                :enabled="Boolean(ownerPlugin(connector, pluginById)?.enabled)"
                 :plugin-id="connector.pluginId"
             /></template>
             <UiButton

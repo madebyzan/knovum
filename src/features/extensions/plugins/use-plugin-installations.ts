@@ -10,7 +10,6 @@ import {
   updatePlugin,
   uninstallPlugin,
 } from "../../../foundation/extensions/plugin-operations";
-import type { ExtensionChange } from "../../../shared/contracts/generated/ExtensionChange";
 import type { PluginInspection } from "../../../shared/contracts/generated/PluginInspection";
 import type { PluginInstallation } from "../../../shared/contracts/generated/PluginInstallation";
 import type { PluginPublication } from "../../../shared/contracts/generated/PluginPublication";
@@ -58,20 +57,13 @@ export function usePluginInstallations() {
   async function commit() {
     const reviewed = review.value;
     if (!reviewed) return false;
-    return changes
-      .mutateAsync(() =>
-        reviewed.previous
-          ? updatePlugin(reviewed.previous.id, reviewed.inspection.digest)
-          : installPlugin(reviewed.source, reviewed.inspection.digest, reviewed.publication),
-      )
-      .then(() => {
-        review.value = undefined;
-        return true;
-      })
-      .catch(() => false);
-  }
-  function mutate(operation: () => Promise<ExtensionChange<unknown> | void>) {
-    void changes.mutateAsync(operation).catch(() => {});
+    const committed = await changes.run(() =>
+      reviewed.previous
+        ? updatePlugin(reviewed.previous.id, reviewed.inspection.digest)
+        : installPlugin(reviewed.source, reviewed.inspection.digest, reviewed.publication),
+    );
+    if (committed) review.value = undefined;
+    return committed;
   }
   async function uninstall(plugin: PluginInstallation) {
     const label = describePlugin(plugin.source, plugin.revision.manifest.name);
@@ -82,12 +74,7 @@ export function usePluginInstallations() {
       danger: true,
     });
     if (!isConfirmed) return false;
-    return changes
-      .mutateAsync(() => uninstallPlugin(plugin.id))
-      .then(
-        () => true,
-        () => false,
-      );
+    return changes.run(() => uninstallPlugin(plugin.id));
   }
   const isBusy = computed(() => changes.isPending.value || inspection.isPending.value);
 
@@ -100,7 +87,6 @@ export function usePluginInstallations() {
     inspect,
     inspectRelease,
     commit,
-    mutate,
     uninstall,
   };
 }

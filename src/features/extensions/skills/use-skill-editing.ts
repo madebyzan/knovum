@@ -10,7 +10,6 @@ import {
   deleteSkill,
 } from "../../../foundation/extensions/skill-operations";
 import { useSettingsEditorLeave } from "../../../foundation/lifecycle/use-settings-editor-leave";
-import type { ExtensionChange } from "../../../shared/contracts/generated/ExtensionChange";
 import type { SkillContent } from "../../../shared/contracts/generated/SkillContent";
 import { confirmAction } from "../../../shared/ui/confirm-action";
 import { useExtensionChanges } from "../use-extension-changes";
@@ -39,7 +38,6 @@ export function useSkillEditing() {
   const dirty = computed(
     () => editing.value && (markdown.value !== initialMarkdown.value || name.value !== initialName.value),
   );
-  let pendingMutation: Promise<boolean> | undefined;
   function create() {
     selected.value = undefined;
     name.value = "";
@@ -48,21 +46,17 @@ export function useSkillEditing() {
     initialName.value = name.value;
     editing.value = true;
   }
-  function mutate(operation: () => Promise<ExtensionChange<unknown> | void>) {
-    pendingMutation = trackMutation(operation);
-  }
   async function save() {
-    pendingMutation = trackMutation(async () => {
+    await changes.track(async () => {
       const change = selected.value
         ? await saveSkillRevision(selected.value.skill.id, selected.value.skill.digest, markdown.value)
         : await createSkill(name.value, markdown.value);
       editing.value = false;
       return change;
     });
-    await pendingMutation;
   }
   const closeEditor = useSettingsEditorLeave({
-    pending: () => pendingMutation,
+    pending: changes.pendingChange,
     dirty: () => dirty.value,
     confirmDiscard,
     close() {
@@ -78,7 +72,7 @@ export function useSkillEditing() {
         danger: true,
       })
     )
-      mutate(() => deleteSkill(skillId));
+      changes.track(() => deleteSkill(skillId));
   }
   function confirmDiscard() {
     return confirmAction({
@@ -90,19 +84,6 @@ export function useSkillEditing() {
   }
   const busy = computed(() => changes.isPending.value || reading.isPending.value);
 
-  function trackMutation(operation: () => Promise<ExtensionChange<unknown> | void>) {
-    const completion: Promise<boolean> = changes
-      .mutateAsync(operation)
-      .then(
-        () => true,
-        () => false,
-      )
-      .finally(() => {
-        if (pendingMutation === completion) pendingMutation = undefined;
-      });
-    return completion;
-  }
-
   return {
     query,
     changes,
@@ -113,7 +94,6 @@ export function useSkillEditing() {
     editing,
     busy,
     create,
-    mutate,
     save,
     closeEditor,
     deletePersonalSkill,

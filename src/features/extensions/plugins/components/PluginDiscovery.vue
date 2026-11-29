@@ -13,6 +13,7 @@ import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import ExtensionEmptyState from "../../components/ExtensionEmptyState.vue";
 import ExtensionIdentity from "../../components/ExtensionIdentity.vue";
+import { matchesExtensionSearch, normalizeExtensionSearch } from "../../navigation/extension-search";
 import { usePluginLabels } from "../use-plugin-labels";
 import MarketplaceSources from "./MarketplaceSources.vue";
 const props = defineProps<{ busy: boolean; search: string }>();
@@ -30,8 +31,10 @@ const sourceOptions = computed(() => [
   { value: "all", label: t("extensions.plugins.catalogs.all") },
   ...(marketplaces.data.value ?? []).map((source) => ({ value: source.id, label: source.displayName })),
 ]);
-const releases = computed(() =>
-  (marketplaces.data.value ?? [])
+const catalogError = computed(() => marketplaces.error.value || installations.error.value);
+const releases = computed(() => {
+  const query = normalizeExtensionSearch(props.search);
+  return (marketplaces.data.value ?? [])
     .filter((source) => sourceId.value === "all" || source.id === sourceId.value)
     .flatMap((source) =>
       source.releases.map((release) => ({
@@ -49,11 +52,12 @@ const releases = computed(() =>
       })),
     )
     .filter(({ release, label }) =>
-      `${release.name} ${release.publisherId} ${release.description} ${label.name} ${label.description}`
-        .toLowerCase()
-        .includes(props.search.trim().toLowerCase()),
-    ),
-);
+      matchesExtensionSearch(
+        [release.name, release.publisherId, release.description, label.name, label.description],
+        query,
+      ),
+    );
+});
 function openRelease(item: (typeof releases.value)[number]) {
   if (item.installation) {
     emit("navigate", item.installation.id);
@@ -80,12 +84,8 @@ function openRelease(item: (typeof releases.value)[number]) {
         ><Settings2 class="size-4" />{{ $t("extensions.plugins.catalogs.title") }}</UiButton
       >
     </div>
-    <p
-      v-if="marketplaces.error.value || installations.error.value"
-      role="alert"
-      class="text-body text-fg-danger"
-    >
-      {{ getErrorMessage(marketplaces.error.value || installations.error.value) }}
+    <p v-if="catalogError" role="alert" class="text-body text-fg-danger">
+      {{ getErrorMessage(catalogError) }}
     </p>
     <div
       v-if="marketplaces.isPending.value || installations.isPending.value"
