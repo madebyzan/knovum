@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { nextTick, onMounted, useTemplateRef, watch } from "vue";
+import { useTextareaAutosize } from "@vueuse/core";
+import { useTemplateRef } from "vue";
 
 const model = defineModel<string>({ required: true });
 defineProps<{
@@ -10,15 +11,7 @@ defineProps<{
 const emit = defineEmits<{ enterBody: []; blur: [] }>();
 const textareaRef = useTemplateRef<HTMLTextAreaElement>("textareaRef");
 
-function resize() {
-  const el = textareaRef.value;
-  if (!el) return;
-  el.style.height = "auto";
-  el.style.height = `${el.scrollHeight}px`;
-}
-
-watch(model, () => void nextTick(resize));
-onMounted(() => void nextTick(resize));
+useTextareaAutosize({ element: textareaRef, input: model });
 
 function handleKeydown(event: KeyboardEvent) {
   if (event.isComposing) return;
@@ -56,7 +49,6 @@ defineExpose({
     :aria-label="label"
     :placeholder="placeholder"
     class="block w-full resize-none overflow-hidden bg-transparent text-[2rem] leading-[1.22] font-bold tracking-[-0.025em] text-fg-primary outline-none placeholder:text-fg-tertiary/60"
-    @input="resize"
     @keydown="handleKeydown"
     @blur="emit('blur')"
   />

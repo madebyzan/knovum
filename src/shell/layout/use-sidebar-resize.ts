@@ -1,4 +1,6 @@
-import { getCurrentScope, onScopeDispose, shallowRef } from "vue";
+import { tryOnScopeDispose } from "@vueuse/core";
+import { clamp } from "es-toolkit";
+import { shallowRef } from "vue";
 
 /**
  * One sash: the divider between a sidebar and the work area.
@@ -33,7 +35,7 @@ function setDocumentDragging(active: boolean) {
 }
 
 function clampWidth(value: number, geometry: SidebarResizeGeometry) {
-  return Math.min(geometry.maxSize, Math.max(geometry.minSize, Math.round(value)));
+  return clamp(Math.round(value), geometry.minSize, geometry.maxSize);
 }
 
 function keyboardWidth(key: string, width: number, geometry: SidebarResizeGeometry, grow: number) {
@@ -72,11 +74,9 @@ export function useSidebarResize(options: SidebarResizeOptions) {
     options.onCommit();
   }
 
-  if (getCurrentScope()) {
-    onScopeDispose(() => {
-      if (dragging.value) setDocumentDragging(false);
-    });
-  }
+  tryOnScopeDispose(() => {
+    if (dragging.value) setDocumentDragging(false);
+  });
 
   function keydown(event: KeyboardEvent) {
     const next = keyboardWidth(event.key, options.width(), options.geometry, grow);

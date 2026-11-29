@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/vue-3";
-import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
+import { useTextareaAutosize } from "@vueuse/core";
+import { computed, nextTick, shallowRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { isVideoMediaUrl } from "../../../../shared/ui/markdown-media";
@@ -19,24 +20,18 @@ const captionRef = useTemplateRef<HTMLTextAreaElement>("captionRef");
 const editingCaption = shallowRef(false);
 const lightboxOpen = shallowRef(false);
 
-function syncCaptionHeight() {
-  const el = captionRef.value;
-  if (!el) return;
-  el.style.height = "auto";
-  if (el.scrollHeight > 0) el.style.height = `${el.scrollHeight}px`;
-}
+const altText = computed(() => (typeof props.node.attrs.alt === "string" ? props.node.attrs.alt : ""));
+const { triggerResize: syncCaptionHeight } = useTextareaAutosize({ element: captionRef, input: altText });
 
-const { isEditable, renderedWidth, activePreset, setPresetFraction, startResize } = useSpaceTiptapImageResize(
-  {
-    frameRef,
-    badgeRef,
-    imgRef,
-    getEditor: () => props.editor,
-    getWidthAttr: () => props.node.attrs.width,
-    updateSize: (width) => props.updateAttributes({ width, height: null }),
-    onResizeEnd: () => void nextTick(syncCaptionHeight),
-  },
-);
+const { isEditable, activePreset, setPresetFraction, startResize } = useSpaceTiptapImageResize({
+  frameRef,
+  badgeRef,
+  imgRef,
+  getEditor: () => props.editor,
+  getWidthAttr: () => props.node.attrs.width,
+  updateSize: (width) => props.updateAttributes({ width, height: null }),
+  onResizeEnd: () => void nextTick(syncCaptionHeight),
+});
 
 const resolvedSrc = computed(() => {
   const assetPath = props.node.attrs.assetPath;
@@ -44,13 +39,10 @@ const resolvedSrc = computed(() => {
   return typeof props.node.attrs.src === "string" ? props.node.attrs.src : "";
 });
 const isVideo = computed(() => isVideoMediaUrl(resolvedSrc.value));
-const altText = computed(() => (typeof props.node.attrs.alt === "string" ? props.node.attrs.alt : ""));
 const hasCaption = computed(() => altText.value.trim().length > 0);
 const showCaption = computed(
   () => (isEditable.value && (props.selected || editingCaption.value)) || hasCaption.value,
 );
-
-watch([showCaption, altText, renderedWidth], () => void nextTick(syncCaptionHeight), { immediate: true });
 
 function updateCaption(event: Event) {
   props.updateAttributes({ alt: (event.target as HTMLTextAreaElement).value || null });

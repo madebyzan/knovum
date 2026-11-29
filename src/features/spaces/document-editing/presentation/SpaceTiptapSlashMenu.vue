@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue";
+import { useEventListener } from "@vueuse/core";
+import { clamp } from "es-toolkit";
+import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
@@ -25,7 +27,7 @@ const positionStyle = computed(() => {
   const rect = state.value.rect;
   if (!rect) return undefined;
   const maxLeft = Math.max(VIEWPORT_PADDING, globalThis.innerWidth - MENU_WIDTH - VIEWPORT_PADDING);
-  const left = Math.min(Math.max(VIEWPORT_PADDING, rect.left), maxLeft);
+  const left = clamp(rect.left, VIEWPORT_PADDING, maxLeft);
   const height = Math.min(measuredHeight.value, 336);
   const fitsBelow = rect.bottom + 8 + height <= globalThis.innerHeight - VIEWPORT_PADDING;
   const top = fitsBelow ? rect.bottom + 8 : Math.max(VIEWPORT_PADDING, rect.top - height - 8);
@@ -48,19 +50,16 @@ const sections = computed<readonly GroupedSlashSection[]>(() => {
 });
 
 const handleViewportChange = () => props.controller.refreshPosition();
+const viewportTarget = () => (state.value.open ? globalThis : null);
+useEventListener(viewportTarget, "scroll", handleViewportChange, { capture: true, passive: true });
+useEventListener(viewportTarget, "resize", handleViewportChange, { passive: true });
 
 watch(
   [() => state.value.open, () => state.value.items.length],
   async ([isOpen]) => {
-    if (isOpen) {
-      globalThis.addEventListener("scroll", handleViewportChange, { capture: true, passive: true });
-      globalThis.addEventListener("resize", handleViewportChange, { passive: true });
-      await nextTick();
-      if (listRef.value) measuredHeight.value = listRef.value.offsetHeight || 260;
-    } else {
-      globalThis.removeEventListener("scroll", handleViewportChange, true);
-      globalThis.removeEventListener("resize", handleViewportChange);
-    }
+    if (!isOpen) return;
+    await nextTick();
+    if (listRef.value) measuredHeight.value = listRef.value.offsetHeight || 260;
   },
   { immediate: true },
 );
@@ -75,11 +74,6 @@ watch(
       ?.scrollIntoView({ block: "nearest" });
   },
 );
-
-onBeforeUnmount(() => {
-  globalThis.removeEventListener("scroll", handleViewportChange, true);
-  globalThis.removeEventListener("resize", handleViewportChange);
-});
 </script>
 
 <template>

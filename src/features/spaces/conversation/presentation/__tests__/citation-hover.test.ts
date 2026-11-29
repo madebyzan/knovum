@@ -104,4 +104,29 @@ describe("Inline citation hover preview", () => {
     preview!.click();
     expect(onOpen).toHaveBeenCalledWith(SAMPLE_CITATIONS[0]);
   });
+
+  it("closes after the leave delay, and a re-hover before it elapses keeps the preview open", async () => {
+    const wrapper = mountHarness(vi.fn<(citation: GroundedCitation) => void>());
+    const trigger = wrapper.get("[data-citation-index='2']");
+
+    await trigger.trigger("pointerover");
+    vi.advanceTimersByTime(CITATION_HOVER_OPEN_DELAY_MS);
+    await wrapper.vm.$nextTick();
+    expect(document.body.querySelector("[data-citation-preview]")).not.toBeNull();
+
+    await trigger.trigger("pointerout");
+    vi.advanceTimersByTime(CITATION_HOVER_CLOSE_DELAY_MS);
+    await wrapper.vm.$nextTick();
+    expect(document.body.querySelector("[data-citation-preview]")).toBeNull();
+
+    await trigger.trigger("pointerover");
+    vi.advanceTimersByTime(CITATION_HOVER_OPEN_DELAY_MS);
+    await wrapper.vm.$nextTick();
+    await trigger.trigger("pointerout");
+    vi.advanceTimersByTime(CITATION_HOVER_CLOSE_DELAY_MS - 50);
+    await trigger.trigger("pointerover");
+    vi.advanceTimersByTime(CITATION_HOVER_CLOSE_DELAY_MS + 50);
+    await wrapper.vm.$nextTick();
+    expect(document.body.querySelector("[data-citation-preview]")).not.toBeNull();
+  });
 });

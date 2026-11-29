@@ -1,4 +1,5 @@
 import type { Editor } from "@tiptap/vue-3";
+import { useEventListener } from "@vueuse/core";
 import { onBeforeUnmount, shallowRef, watch } from "vue";
 
 export interface TableEdgeBounds {
@@ -121,24 +122,27 @@ export function useSpaceTiptapTableEdge(getEditor: () => Editor, getHost: () => 
     });
   }
 
+  const onPointerMove = (event: PointerEvent) => {
+    if (event.buttons !== 0) return;
+    const target = event.target instanceof Element ? event.target : null;
+    const table = target?.closest(".tableWrapper table") as HTMLTableElement | null;
+    if (table) {
+      cancelHide();
+      scheduleRun(() => measureTable(table));
+      return;
+    }
+    if (isInsideEdgeZone(event, target, getHost(), box.value)) cancelHide();
+    else if (!getEditor().isActive("table")) scheduleHide();
+  };
+  const onLeave = () => {
+    if (!getEditor().isActive("table")) scheduleHide();
+  };
+  useEventListener(getHost, "pointermove", onPointerMove, { passive: true });
+  useEventListener(getHost, "pointerleave", onLeave, { passive: true });
+
   watch(
-    () => [getHost(), getEditor()] as const,
-    ([host, editor], _prev, cleanup) => {
-      const onPointerMove = (event: PointerEvent) => {
-        if (event.buttons !== 0) return;
-        const target = event.target instanceof Element ? event.target : null;
-        const table = target?.closest(".tableWrapper table") as HTMLTableElement | null;
-        if (table) {
-          cancelHide();
-          scheduleRun(() => measureTable(table));
-          return;
-        }
-        if (isInsideEdgeZone(event, target, host, box.value)) cancelHide();
-        else if (!editor.isActive("table")) scheduleHide();
-      };
-      const onLeave = () => {
-        if (!editor.isActive("table")) scheduleHide();
-      };
+    () => getEditor(),
+    (editor, _previous, cleanup) => {
       const onTransaction = ({
         transaction,
       }: {
@@ -152,14 +156,8 @@ export function useSpaceTiptapTableEdge(getEditor: () => Editor, getHost: () => 
           box.value = null;
         }
       };
-      host?.addEventListener("pointermove", onPointerMove, { passive: true });
-      host?.addEventListener("pointerleave", onLeave, { passive: true });
       editor.on("transaction", onTransaction);
-      cleanup(() => {
-        host?.removeEventListener("pointermove", onPointerMove);
-        host?.removeEventListener("pointerleave", onLeave);
-        editor.off("transaction", onTransaction);
-      });
+      cleanup(() => editor.off("transaction", onTransaction));
     },
     { immediate: true },
   );

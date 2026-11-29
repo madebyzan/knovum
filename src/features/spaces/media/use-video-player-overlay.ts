@@ -1,27 +1,20 @@
-import { onScopeDispose, shallowRef, watch, type Ref } from "vue";
+import { refAutoReset, useTimeoutFn } from "@vueuse/core";
+import { shallowRef, watch, type Ref } from "vue";
 
 const AUTO_HIDE_DELAY_MS = 2000;
+const FLASH_FEEDBACK_MS = 450;
 
 export function useVideoPlayerOverlay(playing: Ref<boolean>) {
   const controlsVisible = shallowRef(true);
-  const flashFeedback = shallowRef<"play" | "pause">();
-
-  let hideTimer: ReturnType<typeof setTimeout> | undefined;
-  let flashTimer: ReturnType<typeof setTimeout> | undefined;
-
-  function clearHideTimer() {
-    if (hideTimer) {
-      clearTimeout(hideTimer);
-      hideTimer = undefined;
-    }
-  }
+  // Both timers clear themselves on scope dispose, and each write restarts the flash countdown.
+  const flashFeedback = refAutoReset<"play" | "pause" | undefined>(undefined, FLASH_FEEDBACK_MS);
+  const autoHide = useTimeoutFn(() => (controlsVisible.value = false), AUTO_HIDE_DELAY_MS, {
+    immediate: false,
+  });
 
   function scheduleAutoHide() {
-    clearHideTimer();
-    if (!playing.value) return;
-    hideTimer = setTimeout(() => {
-      controlsVisible.value = false;
-    }, AUTO_HIDE_DELAY_MS);
+    autoHide.stop();
+    if (playing.value) autoHide.start();
   }
 
   function wakeControls() {
@@ -30,30 +23,21 @@ export function useVideoPlayerOverlay(playing: Ref<boolean>) {
   }
 
   function handlePointerLeave() {
-    clearHideTimer();
+    autoHide.stop();
     if (playing.value) controlsVisible.value = false;
   }
 
   function triggerFlash(action: "play" | "pause") {
-    if (flashTimer) clearTimeout(flashTimer);
     flashFeedback.value = action;
-    flashTimer = setTimeout(() => {
-      flashFeedback.value = undefined;
-    }, 450);
   }
 
   watch(playing, (isPlaying) => {
     if (isPlaying) {
       scheduleAutoHide();
     } else {
-      clearHideTimer();
+      autoHide.stop();
       controlsVisible.value = true;
     }
-  });
-
-  onScopeDispose(() => {
-    clearHideTimer();
-    if (flashTimer) clearTimeout(flashTimer);
   });
 
   return {

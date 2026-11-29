@@ -1,9 +1,12 @@
+import { useTimeoutFn } from "@vueuse/core";
 import { onBeforeUnmount, shallowRef, type CSSProperties, type Ref } from "vue";
 
 import type { GroundedCitation } from "../../knowledge/model/schema/grounded-citation";
 
 export const CITATION_HOVER_OPEN_DELAY_MS = 320;
 export const CITATION_HOVER_CLOSE_DELAY_MS = 180;
+/** Shorter, so moving between pills in one answer reads as one continuous action. */
+const CITATION_HOVER_SWITCH_DELAY_MS = 120;
 const PREVIEW_WIDTH = 304;
 const VIEWPORT_MARGIN = 12;
 const ANCHOR_GAP = 6;
@@ -48,8 +51,6 @@ function citationTriggerFrom(target: EventTarget | null): HTMLElement | null {
  */
 export function useCitationHover(citations: Ref<readonly GroundedCitation[]>) {
   const active = shallowRef<CitationPreviewState>();
-  let openTimer: ReturnType<typeof globalThis.setTimeout> | undefined;
-  let closeTimer: ReturnType<typeof globalThis.setTimeout> | undefined;
   let pendingTrigger: HTMLElement | undefined;
   let listenersAttached = false;
 
@@ -77,19 +78,26 @@ export function useCitationHover(citations: Ref<readonly GroundedCitation[]>) {
     globalThis.removeEventListener("resize", onViewportChange);
   }
 
-  function clearTimers() {
-    if (openTimer !== undefined) {
-      globalThis.clearTimeout(openTimer);
-      openTimer = undefined;
-    }
-    if (closeTimer !== undefined) {
-      globalThis.clearTimeout(closeTimer);
-      closeTimer = undefined;
-    }
-  }
+  const pendingOpen = useTimeoutFn(
+    () => {
+      const trigger = pendingTrigger;
+      if (trigger?.isConnected) showForTrigger(trigger);
+    },
+    () => (active.value ? CITATION_HOVER_SWITCH_DELAY_MS : CITATION_HOVER_OPEN_DELAY_MS),
+    { immediate: false },
+  );
+  const pendingClose = useTimeoutFn(
+    () => {
+      active.value = undefined;
+      detachDismissListeners();
+    },
+    CITATION_HOVER_CLOSE_DELAY_MS,
+    { immediate: false },
+  );
 
   function dismiss() {
-    clearTimers();
+    pendingOpen.stop();
+    pendingClose.stop();
     pendingTrigger = undefined;
     active.value = undefined;
     detachDismissListeners();
@@ -105,39 +113,21 @@ export function useCitationHover(citations: Ref<readonly GroundedCitation[]>) {
   }
 
   function scheduleOpen(trigger: HTMLElement) {
-    if (closeTimer !== undefined) {
-      globalThis.clearTimeout(closeTimer);
-      closeTimer = undefined;
-    }
+    pendingClose.stop();
     const index = Number(trigger.getAttribute("data-citation-index"));
     if (active.value?.citation.index === index) {
       showForTrigger(trigger);
       return;
     }
-    if (pendingTrigger === trigger && openTimer !== undefined) return;
-    if (openTimer !== undefined) globalThis.clearTimeout(openTimer);
+    if (pendingTrigger === trigger && pendingOpen.isPending.value) return;
     pendingTrigger = trigger;
-    const delay = active.value ? 120 : CITATION_HOVER_OPEN_DELAY_MS;
-    openTimer = globalThis.setTimeout(() => {
-      openTimer = undefined;
-      if (pendingTrigger !== trigger || !trigger.isConnected) return;
-      showForTrigger(trigger);
-    }, delay);
+    pendingOpen.start();
   }
 
   function scheduleClose() {
-    if (openTimer !== undefined) {
-      globalThis.clearTimeout(openTimer);
-      openTimer = undefined;
-    }
+    pendingOpen.stop();
     pendingTrigger = undefined;
-    if (!active.value) return;
-    if (closeTimer !== undefined) globalThis.clearTimeout(closeTimer);
-    closeTimer = globalThis.setTimeout(() => {
-      closeTimer = undefined;
-      active.value = undefined;
-      detachDismissListeners();
-    }, CITATION_HOVER_CLOSE_DELAY_MS);
+    if (active.value) pendingClose.start();
   }
 
   function onBodyPointerOver(event: PointerEvent) {
@@ -153,10 +143,7 @@ export function useCitationHover(citations: Ref<readonly GroundedCitation[]>) {
   }
 
   function onPreviewPointerEnter() {
-    if (closeTimer !== undefined) {
-      globalThis.clearTimeout(closeTimer);
-      closeTimer = undefined;
-    }
+    pendingClose.stop();
   }
 
   onBeforeUnmount(dismiss);

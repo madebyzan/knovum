@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Plus } from "@lucide/vue";
 import type { Editor } from "@tiptap/vue-3";
+import { useEventListener } from "@vueuse/core";
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from "reka-ui";
-import { computed, toRef, watch } from "vue";
+import { computed, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { POPOVER_SURFACE_CLASSES, POPUP_ANIMATE_CLASSES } from "../../../../shared/ui/ui-classes";
@@ -39,26 +40,11 @@ const { hovered, locked, menuOpen, dragging, dropSlot, ghost } = drag;
 
 const activeBlock = computed(() => locked.value ?? hovered.value);
 
-watch(
-  () => [props.hoverHost, props.proseHost, props.scrollRoot] as const,
-  ([hoverEl, host, scroller], _prev, cleanup) => {
-    const pointerTarget = hoverEl ?? host;
-    const onKeydown = () => drag.hideHovered();
-    const onLeave = () => drag.hideHovered();
-    const onScroll = () => drag.hideHovered();
-    pointerTarget?.addEventListener("pointermove", drag.onHostPointerMove, { passive: true });
-    pointerTarget?.addEventListener("pointerleave", onLeave, { passive: true });
-    host?.addEventListener("keydown", onKeydown, { passive: true });
-    scroller?.addEventListener("scroll", onScroll, { passive: true });
-    cleanup(() => {
-      pointerTarget?.removeEventListener("pointermove", drag.onHostPointerMove);
-      pointerTarget?.removeEventListener("pointerleave", onLeave);
-      host?.removeEventListener("keydown", onKeydown);
-      scroller?.removeEventListener("scroll", onScroll);
-    });
-  },
-  { immediate: true },
-);
+const pointerHost = () => props.hoverHost ?? props.proseHost;
+useEventListener(pointerHost, "pointermove", drag.onHostPointerMove, { passive: true });
+useEventListener(pointerHost, "pointerleave", drag.hideHovered, { passive: true });
+useEventListener(() => props.proseHost, "keydown", drag.hideHovered, { passive: true });
+useEventListener(() => props.scrollRoot, "scroll", drag.hideHovered, { passive: true });
 
 function withActiveBlock(action: (pos: number | undefined) => void) {
   const pos = activeBlock.value?.pos;

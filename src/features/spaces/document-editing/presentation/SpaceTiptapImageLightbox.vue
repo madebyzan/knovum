@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "@lucide/vue";
-import { computed, onBeforeUnmount, shallowRef, watch } from "vue";
+import { useEventListener } from "@vueuse/core";
+import { clamp } from "es-toolkit";
+import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { LightboxImageItem } from "../../../../shared/ui/image-group-layout";
@@ -28,8 +30,12 @@ const currentItem = computed<LightboxImageItem>(
 );
 const hasMultiple = computed(() => gallery.value.length > 1);
 
+function clampIndex(index: number) {
+  return clamp(index, 0, Math.max(0, gallery.value.length - 1));
+}
+
 function adjustZoom(delta: number) {
-  zoom.value = Math.round(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom.value + delta)) * 100) / 100;
+  zoom.value = Math.round(clamp(zoom.value + delta, MIN_ZOOM, MAX_ZOOM) * 100) / 100;
 }
 
 function stepSlide(delta: number) {
@@ -40,7 +46,7 @@ function stepSlide(delta: number) {
 }
 
 function selectSlide(index: number) {
-  activeIndex.value = Math.max(0, Math.min(index, gallery.value.length - 1));
+  activeIndex.value = clampIndex(index);
   zoom.value = 1;
 }
 
@@ -66,17 +72,15 @@ function handleKeydown(event: KeyboardEvent) {
   run();
 }
 
+useEventListener(() => (props.open ? globalThis : null), "keydown", handleKeydown, { capture: true });
+
 watch(
   () => [props.open, props.initialIndex] as const,
-  ([visible, start]) => {
+  ([, start]) => {
     zoom.value = 1;
-    activeIndex.value = Math.max(0, Math.min(start ?? 0, Math.max(0, gallery.value.length - 1)));
-    if (visible) globalThis.addEventListener("keydown", handleKeydown, true);
-    else globalThis.removeEventListener("keydown", handleKeydown, true);
+    activeIndex.value = clampIndex(start ?? 0);
   },
 );
-
-onBeforeUnmount(() => globalThis.removeEventListener("keydown", handleKeydown, true));
 </script>
 
 <template>
