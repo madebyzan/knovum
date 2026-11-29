@@ -132,11 +132,11 @@ async fn request_body(
     cancellation: &CancellationToken,
 ) -> AppResult<Value> {
     let mut parts = vec![json!({ "text": req.prompt })];
-    for reference in &req.references {
+    for reference in &req.references() {
         parts.push(uploaded_part(ctx, reference, cancellation).await?);
     }
     let mut generation_config = json!({ "responseModalities": ["IMAGE"] });
-    if req.references.is_empty() {
+    if req.references().is_empty() {
         generation_config["imageConfig"] = json!({ "aspectRatio": req.require_aspect_ratio()? });
     }
     Ok(json!({
