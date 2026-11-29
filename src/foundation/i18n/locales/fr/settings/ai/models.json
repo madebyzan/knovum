@@ -13,6 +13,15 @@
     "image": "Génération d'images",
     "video": "Génération vidéo"
   },
+  "modelSpec": {
+    "description": "Les capacités multimédias sont vérifiées selon l’adaptateur du fournisseur et l’identifiant exact du modèle.",
+    "checking": "Vérification de la prise en charge multimédia du modèle…",
+    "imageSupported": "Ce modèle prend en charge la génération d’images.",
+    "imageUnavailable": "Aucune implémentation vérifiée de génération d’images n’est disponible pour cet identifiant de modèle.",
+    "videoSupported": "Ce modèle prend en charge la génération vidéo.",
+    "videoUnavailable": "Aucune implémentation vérifiée de génération vidéo n’est disponible pour cet identifiant de modèle.",
+    "lookupFailed": "Impossible de récupérer les capacités du modèle. Vérifiez le fournisseur, l’identifiant du modèle et la connexion."
+  },
   "inUse": "Ce modèle est utilisé. Modifiez les valeurs par défaut des tâches avant de supprimer les capacités sélectionnées ou le modèle.",
   "title": "Modèles",
   "count": "Modèle {count} | Modèles {count}",
