@@ -69,10 +69,7 @@ struct ImageSubmission {
 
 impl ImageGenerationCapability for QianwenAiImageAdapter {
     fn reference_support(&self, _provider: &str, _model: &str) -> Option<ImageReferenceSupport> {
-        Some(ImageReferenceSupport {
-            max_images: 1,
-            max_bytes_per_image: MAX_REFERENCE_BYTES,
-        })
+        None
     }
 
     fn generate<'a>(
