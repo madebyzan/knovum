@@ -269,7 +269,7 @@ const PROVIDERS: &[ProviderDescriptor] = &[
         "Google Gemini",
         "https://generativelanguage.googleapis.com/v1beta/",
         NO_PRESETS,
-        TEXT_VISION_MEDIA,
+        TEXT_VISION_IMAGE,
     ),
     define_provider(
         ProviderKind::OpenRouter,
