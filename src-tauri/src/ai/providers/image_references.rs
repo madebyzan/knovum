@@ -45,6 +45,7 @@ impl ReferenceApi {
 fn supports_openrouter_references(model: &str) -> bool {
     model.starts_with("openai/gpt-image-")
         || model.starts_with("google/gemini-") && model.contains("-image")
+        || model == "google/gemini-nano-banana-2.1"
         || model.starts_with("bytedance-seed/seedream-")
         || matches!(
             model,
