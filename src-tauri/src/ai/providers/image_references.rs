@@ -17,6 +17,7 @@ pub(crate) const MAX_INLINE_REFERENCE_BYTES: usize = 8 * 1024 * 1024;
 /// generating from text, with the image attached.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ReferenceApi {
+    OpenAi,
     Grok,
     Doubao,
     OpenRouter,
@@ -27,6 +28,18 @@ impl ReferenceApi {
     /// The shape a configured model is verified to speak, if any.
     pub(crate) fn for_model(provider: &str, model: &str) -> Option<Self> {
         match (ProviderKind::parse(provider)?, model) {
+            (ProviderKind::OpenAi, model)
+                if matches!(
+                    model,
+                    "gpt-image-2"
+                        | "gpt-image-2-2026-04-21"
+                        | "gpt-image-2.5-sunburst"
+                        | "gpt-image-2.5-sunburst-2026-09-08"
+                        | "gpt-image-2.5-flare"
+                        | "gpt-image-2.5-flare-2026-09-08"
+                        | "gpt-image-2.6-sunburst"
+                        | "gpt-image-2.6-flare"
+                ) => Some(Self::OpenAi),
             (ProviderKind::Grok, "grok-imagine-image-2.0") => Some(Self::Grok),
             (ProviderKind::Doubao, model) if model.starts_with("doubao-seedream-") => {
                 Some(Self::Doubao)
@@ -99,6 +112,7 @@ pub(crate) async fn generate_from_reference(
     let endpoint = ctx.endpoint.trim_end_matches('/');
     let reference = deliver_png(image, cancellation).await?;
     let (path, body) = match api {
+        ReferenceApi::OpenAi => ("images/edits", serde_json::Value::Null),
         ReferenceApi::Grok => (
             "images/edits",
             serde_json::json!({
@@ -136,11 +150,29 @@ pub(crate) async fn generate_from_reference(
             }),
         ),
     };
-    let send = http_client()
-        .post(format!("{endpoint}/{path}"))
-        .bearer_auth(ctx.require_api_key().map_err(|error| error.to_string())?)
-        .json(&body)
-        .send();
+    let api_key = ctx.require_api_key().map_err(|error| error.to_string())?;
+    let request = match api {
+        ReferenceApi::OpenAi => {
+            let image_part = reqwest::multipart::Part::bytes(image.to_vec())
+                .file_name("reference.png")
+                .mime_str("image/png")
+                .map_err(|error| error.to_string())?;
+            let form = reqwest::multipart::Form::new()
+                .text("model", ctx.model.clone())
+                .text("prompt", prompt.to_owned())
+                .text("n", "1")
+                .part("image", image_part);
+            http_client()
+                .post(format!("{endpoint}/{path}"))
+                .bearer_auth(api_key)
+                .multipart(form)
+        }
+        _ => http_client()
+            .post(format!("{endpoint}/{path}"))
+            .bearer_auth(api_key)
+            .json(&body),
+    };
+    let send = request.send();
     let generated = tokio::select! {
         _ = cancellation.cancelled() => return Err("Image generation was cancelled".into()),
         response = send => response.map_err(|error| error.to_string())?,
@@ -158,7 +190,7 @@ pub(crate) async fn generate_from_reference(
                     .map_err(|error| error.to_string())?;
             response.images.into_iter().next()
         }
-        ReferenceApi::Grok | ReferenceApi::Doubao | ReferenceApi::OpenRouter => {
+        ReferenceApi::OpenAi | ReferenceApi::Grok | ReferenceApi::Doubao | ReferenceApi::OpenRouter => {
             let response: ImageResponse =
                 response::read_json(generated, response::MAX_IMAGE_JSON_BYTES)
                     .await
