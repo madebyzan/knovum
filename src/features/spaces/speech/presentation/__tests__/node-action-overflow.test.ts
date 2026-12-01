@@ -4,7 +4,7 @@ import { expect, it, onTestFinished, vi } from "vitest";
 import { defineComponent, h, shallowRef } from "vue";
 import { createI18n } from "vue-i18n";
 
-import { localeMessages } from "../../../../../foundation/i18n/locales/locale-registry";
+import { enMessages } from "../../../../../foundation/i18n/locales/locale-loader";
 import UiDropdownMenu from "../../../../../shared/ui/UiDropdownMenu.vue";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { NodeSpeechOperation } from "../node-speech-operations";
@@ -18,7 +18,7 @@ vi.mock("../../../../../foundation/runtime/use-local-models-query", () => ({
   localModelsQueryOptions: { queryKey: ["local-resources", "models"] },
   useLocalModelsQuery: () => ({ data: { value: [] } }),
 }));
-const i18n = createI18n({ legacy: false, locale: "en", messages: localeMessages });
+const i18n = createI18n({ legacy: false, locale: "en", messages: { en: enMessages } });
 const node: SpaceCanvasNode = {
   id: "note",
   type: "note",
@@ -67,7 +67,7 @@ it("keeps the node operation editor open after its overflow menu closes", async 
   const wrapper = mount(OperationBar, {
     attachTo: document.body,
     global: {
-      plugins: [createI18n({ legacy: false, locale: "en", messages: localeMessages })],
+      plugins: [createI18n({ legacy: false, locale: "en", messages: { en: enMessages } })],
       stubs: {
         SpaceNodeSpeechEditor: {
           props: ["node", "projectType"],

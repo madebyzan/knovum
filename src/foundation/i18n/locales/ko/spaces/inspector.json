@@ -15,8 +15,6 @@
   },
   "extractedDocumentText": "추출된 텍스트",
   "pdfReader": {
-    "open": "PDF 열기",
-    "openAtPage": "{page}페이지 열기",
     "position": "{page} / {total}페이지",
     "previousPage": "이전 페이지",
     "nextPage": "다음 페이지",

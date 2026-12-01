@@ -15,8 +15,6 @@
   },
   "extractedDocumentText": "Texto extraído",
   "pdfReader": {
-    "open": "Abrir PDF",
-    "openAtPage": "Abrir en la página {page}",
     "position": "Página {page} de {total}",
     "previousPage": "Página anterior",
     "nextPage": "Página siguiente",

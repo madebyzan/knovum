@@ -15,8 +15,6 @@
   },
   "extractedDocumentText": "提取的纯文本",
   "pdfReader": {
-    "open": "打开 PDF",
-    "openAtPage": "打开到第 {page} 页",
     "position": "第 {page} 页，共 {total} 页",
     "previousPage": "上一页",
     "nextPage": "下一页",

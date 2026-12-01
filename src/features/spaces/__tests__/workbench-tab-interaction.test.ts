@@ -2,7 +2,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 
-import { i18n } from "../../../foundation/i18n/instance";
+import { ensureLocaleLoaded, i18n } from "../../../foundation/i18n/instance";
 import { applySpaceNodeContent, createSpaceNode } from "../canvas/node";
 import { useDocumentSessionStore } from "../document-editing/document-session-store";
 import { createSpaceNotePayload } from "../document-editing/tiptap-content";
@@ -147,6 +147,7 @@ it("localizes the Inbox tab title dynamically according to the active locale", a
   onTestFinished(() => {
     i18n.global.locale.value = previousLocale;
   });
+  await ensureLocaleLoaded("zh-CN");
   i18n.global.locale.value = "zh-CN";
   const store = await openWorkbenchWithDocuments();
   const wrapper = mountWorkbenchStrip();
