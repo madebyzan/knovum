@@ -17,7 +17,7 @@
   `builtinAgent`. The standard model message role `assistant` retains its protocol spelling.
 - `Authorization` covers principals, scopes, grants and approvals. Content review is a separate
   concept.
-- Space Action IDs use one imperative verb-object phrase (`draft-document`, `generate-video`,
+- Space Action IDs use one imperative verb-object phrase (`generate-document`, `generate-video`,
   `render-presentation`). Resource type names stay nouns (`video`, `presentation`); do not prefix
   them with `knowledge-` merely because they live in a Space.
 - Durable event types use the CloudEvents reverse-DNS convention; local Run event names are closed Rust enums serialized as `snake_case`.
