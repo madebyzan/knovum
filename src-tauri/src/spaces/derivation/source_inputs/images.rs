@@ -12,8 +12,6 @@ use crate::spaces::db;
 pub struct RenderedImage {
     pub node_id: String,
     pub png: Vec<u8>,
-    pub width: u32,
-    pub height: u32,
 }
 
 const ACCEPTED_MEDIA_TYPES: [&str; 4] = ["image/jpeg", "image/png", "image/webp", "image/bmp"];
@@ -104,7 +102,5 @@ async fn render(
     Ok(RenderedImage {
         node_id: input.node_id.clone(),
         png: output.png,
-        width: output.width,
-        height: output.height,
     })
 }

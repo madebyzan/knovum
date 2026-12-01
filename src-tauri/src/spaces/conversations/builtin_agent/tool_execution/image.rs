@@ -1,6 +1,6 @@
 use serde_json::Value;
 
-use crate::ai::{contracts::ExecutionCapability, models::ModelExecutionTarget};
+use crate::ai::{contracts::ExecutionCapability, contracts::ModelExecutionTarget};
 
 pub(super) async fn read_node(
     app: &tauri::AppHandle,

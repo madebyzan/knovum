@@ -55,7 +55,7 @@ pub(crate) enum KnowledgeChange {
         target_kind: String,
         target_id: String,
         #[schemars(
-            description = "Citation id returned by search_knowledge, get_node, or read_node_chunks in this run (e.g. C12)"
+            description = "Citation id returned by search_knowledge, read_node, or read_node_chunks in this run (e.g. C12)"
         )]
         cite_id: String,
     },

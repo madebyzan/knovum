@@ -54,28 +54,6 @@ pub(super) const fn query_action(
     )
 }
 
-pub(super) const fn durable_query_action(
-    action_id: &'static str,
-    execution_capability: ExecutionCapability,
-    routing_purpose: RoutingPurpose,
-    input_roles: &'static [SpaceActionInputRole],
-    parameters_schema: ParameterSchemaFactory,
-    output_contract: SpaceActionOutputContract,
-) -> SpaceActionDefinition {
-    definition(
-        action_id,
-        SpaceActionImpact::ReadOnly,
-        SpaceActionExecutionMode::Durable,
-        ActionBinding {
-            capability: Some(execution_capability),
-            purpose: Some(routing_purpose),
-        },
-        input_roles,
-        parameters_schema,
-        output_contract,
-    )
-}
-
 pub(super) const fn immediate_action(
     action_id: &'static str,
     input_roles: &'static [SpaceActionInputRole],

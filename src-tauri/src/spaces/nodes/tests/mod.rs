@@ -1,4 +1,4 @@
-mod create_markdown;
+mod create_node;
 
 pub(in crate::spaces) use super::insert::insert_many_in_transaction;
 
@@ -118,7 +118,7 @@ async fn parallel_imports_append_without_a_caller_revision() {
 
 async fn create_note(pool: &sqlx::SqlitePool) -> CreatedNodes {
     let mut tx = db::begin_write(pool).await.unwrap();
-    let request = insert_request("space", "create-note", "note", "note", source_note("Idea"));
+    let request = insert_request("space", "create-node", "note", "note", source_note("Idea"));
     let created = insert_many_in_transaction(&mut tx, request)
         .await
         .expect("a note is created");

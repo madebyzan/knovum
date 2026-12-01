@@ -13,7 +13,7 @@ use super::source_inputs::SourceInput;
 use super::stage;
 use crate::ai::{
     capabilities::image,
-    contracts::{ExecutionCapability, GeneratedImage},
+    contracts::{ExecutionCapability, GeneratedImage, ImageAspectRatio},
     settings,
     tasks::{ExecutionSource, TaskExecutionTarget, TaskTargetSelection},
 };
@@ -26,7 +26,7 @@ pub struct GenerateVisualizationRequest {
     output_node_id: String,
     inputs: Vec<SourceInput>,
     intent: String,
-    aspect_ratio: crate::spaces::actions::catalog::parameters::media::ImageAspectRatio,
+    aspect_ratio: ImageAspectRatio,
     target: TaskTargetSelection,
 }
 
@@ -91,13 +91,12 @@ async fn execute(
         &sources.grounding,
         sources.attached_images(),
     )?;
-    let aspect_ratio = request.aspect_ratio.as_str();
     match sources.delivery {
         sources::Delivery::Model { target, references } => image::generate(
             image::ImageGenerationRequest {
                 target,
                 prompt,
-                aspect_ratio: Some(aspect_ratio.to_owned()),
+                aspect_ratio: Some(request.aspect_ratio),
                 references,
             },
             cancellation,
@@ -113,7 +112,8 @@ async fn execute(
                 app,
                 runtime_kind,
                 format!(
-                    "Create the requested image as PNG with aspect ratio {aspect_ratio}. Use your own available tools/Skills.\n{prompt}"
+                    "Create the requested image as PNG with aspect ratio {}. Use your own available tools/Skills.\n{prompt}",
+                    request.aspect_ratio.as_str()
                 ),
                 attachments,
                 crate::external_agents::task::ArtifactFormat::Png,

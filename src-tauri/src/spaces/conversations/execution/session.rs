@@ -3,7 +3,7 @@ use sqlx::{Row, Sqlite, Transaction};
 
 use crate::{
     agent_runtime::protocol::{self, control::AgentExecutionIdentity},
-    ai::models::{ModelExecutionTarget, ModelTargetSelection},
+    ai::contracts::{ModelExecutionTarget, ModelTargetSelection},
     spaces::{conversations::builtin_agent::identity::TaskIds, db},
 };
 

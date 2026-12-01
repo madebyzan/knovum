@@ -69,17 +69,12 @@ fn accepts_object_removal_without_generation_metadata() {
 fn generated_metadata_matches_the_actual_action_identity() {
     for (actions, field, metadata) in [
         (
-            vec![
-                "draft-document",
-                "draft-script",
-                "summarize-meeting",
-                "draft-social-post",
-            ],
+            vec!["generate-document"],
             "groundedDocument",
             serde_json::json!({"citations":[],"executionSource":{"type":"agent","runtimeKind":"codex"}}),
         ),
         (
-            vec!["generate-visualization", "generate-image"],
+            vec!["generate-image"],
             "generatedImage",
             serde_json::json!({"intent":"Explain","aspectRatio":"1:1","executionSource":{"type":"agent","runtimeKind":"codex"},"revisedPrompt":null}),
         ),
@@ -114,13 +109,13 @@ async fn restores_agent_execution_sources_into_the_current_sql_baseline() {
     for (id, action, field, metadata) in [
         (
             "document",
-            "draft-document",
+            "generate-document",
             "groundedDocument",
             serde_json::json!({"citations":[],"executionSource":source}),
         ),
         (
             "image",
-            "generate-visualization",
+            "generate-image",
             "generatedImage",
             serde_json::json!({"intent":"Explain","aspectRatio":"1:1","executionSource":source,"revisedPrompt":null}),
         ),

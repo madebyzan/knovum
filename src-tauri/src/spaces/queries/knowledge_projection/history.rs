@@ -1,17 +1,15 @@
 use serde_json::{json, Value};
-use sqlx::Row;
-use tauri::AppHandle;
+use sqlx::{Row, SqliteConnection};
 
 use crate::spaces::db;
 
 pub(crate) async fn list_knowledge_events(
-    app: &AppHandle,
+    connection: &mut SqliteConnection,
     space_id: &str,
     entity_kind: Option<&str>,
     entity_id: Option<&str>,
     limit: i64,
 ) -> Result<Value, String> {
-    let pool = db::pool(app).await?;
     let rows = sqlx::query(
         "SELECT e.id,e.entity_kind,e.entity_id,e.event_kind,e.actor_kind,e.actor_id,e.payload,e.created_at \
          FROM spaces_knowledge_events e WHERE e.space_id=$1 \
@@ -23,7 +21,7 @@ pub(crate) async fn list_knowledge_events(
     .bind(entity_kind)
     .bind(entity_id)
     .bind(limit.clamp(1, 200))
-    .fetch_all(pool)
+    .fetch_all(&mut *connection)
     .await
     .map_err(db::sql_error)?;
     let values = rows.into_iter().map(|row| {

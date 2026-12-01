@@ -74,7 +74,10 @@ pub(super) async fn drive(
     let execute = AgentExecute {
         identity: host.session.identity(&host.ids.run_id),
         model,
-        system_prompt: crate::spaces::conversations::prompt_policy::builtin_agent(&space_snapshot),
+        system_prompt: crate::spaces::conversations::prompt_policy::builtin_agent(
+            &space_snapshot,
+            crate::spaces::actions::discovery::ConfiguredMedia::from_app(&host.app),
+        ),
         tools: host
             .catalog
             .tools

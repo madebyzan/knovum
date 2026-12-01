@@ -19,7 +19,7 @@ pub async fn start_conversation_task(
         } => {
             builtin_agent::start(
                 app,
-                request.into_model(crate::ai::models::ModelTargetSelection::Model {
+                request.into_model(crate::ai::contracts::ModelTargetSelection::Model {
                     connection_id,
                     model_id,
                     temperature,

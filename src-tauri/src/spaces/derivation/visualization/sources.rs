@@ -5,10 +5,11 @@ use tauri::AppHandle;
 
 use super::GenerateVisualizationRequest;
 use crate::ai::capabilities::image;
-use crate::ai::contracts::{ExternalAgentKind, ImageReference};
-use crate::ai::models::ModelExecutionTarget;
+use crate::ai::contracts::ModelExecutionTarget;
+use crate::ai::contracts::{ExternalAgentKind, ImageInputMode, ImageReference};
+use crate::ai::models::spec::ImageModelSpec;
 use crate::ai::tasks::TaskExecutionTarget;
-use crate::foundation::app_error::AppError;
+use crate::foundation::app_error::{AppError, AppResult};
 use crate::foundation::scratch_file::ScratchFile;
 use crate::spaces::derivation::source_inputs::{self, RenderedImage};
 use crate::spaces::knowledge::retrieval::hybrid::{self, HybridSearchRequest};
@@ -62,11 +63,7 @@ pub(super) async fn prepare(
             target: target.clone(),
             references: rendered
                 .into_iter()
-                .map(|image| ImageReference {
-                    png: image.png,
-                    width: image.width,
-                    height: image.height,
-                })
+                .map(|image| ImageReference { png: image.png })
                 .collect(),
         },
         TaskExecutionTarget::Agent { runtime_kind } => {
@@ -86,17 +83,20 @@ pub(super) async fn prepare(
     })
 }
 
-/// Render the selected images within the budget the executor declared. A model
-/// that only reads words renders nothing: those sources fall back to the text
-/// the Space has indexed for them.
+/// Render the selected images within the budget the executor reads them with. A
+/// model that only reads words renders nothing: those sources fall back to the
+/// text the Space has indexed for them.
 async fn render(
     app: &AppHandle,
     request: &GenerateVisualizationRequest,
     target: &TaskExecutionTarget,
 ) -> Result<Vec<RenderedImage>, AppError> {
     let (max_images, max_bytes) = match target {
-        TaskExecutionTarget::Model(model) => match image::reference_support(model) {
-            Some(support) => (usize::from(support.max_images), support.max_bytes_per_image),
+        TaskExecutionTarget::Model(model) => match reading_model_spec(model)? {
+            Some(spec) => (
+                usize::from(spec.max_reference_images),
+                usize::try_from(spec.max_bytes_per_image).unwrap_or(usize::MAX),
+            ),
             None => return Ok(Vec::new()),
         },
         // An Agent reads files from disk: the renderer's own ceiling is the limit.
@@ -116,6 +116,14 @@ async fn render(
         )));
     }
     Ok(rendered)
+}
+
+/// The spec of a model that reads an attached picture. `None` when it has no
+/// image spec at all, or its spec takes a prompt only.
+fn reading_model_spec(model: &ModelExecutionTarget) -> AppResult<Option<ImageModelSpec>> {
+    Ok(image::model_spec(model)?
+        .image
+        .filter(|spec| spec.supports(ImageInputMode::ImageToImage)))
 }
 
 /// Retrieve text for the sources that are not travelling as pixels. With no

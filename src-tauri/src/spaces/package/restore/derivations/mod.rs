@@ -85,14 +85,10 @@ fn validate(row: &PackageDerivation) -> Result<(), String> {
             | "generate-image-angle"
             | "extract-image-selection"
             | "generate-image-depth"
-            | "generate-visualization"
             | "generate-image"
             | "add-video-subtitles"
             | "render-video-edit"
-            | "draft-document"
-            | "draft-script"
-            | "summarize-meeting"
-            | "draft-social-post"
+            | "generate-document"
             | "generate-video"
     ) && row.action_version == 1;
     let state = (row.status == "completed" && row.error.is_empty())
@@ -108,23 +104,20 @@ fn validate(row: &PackageDerivation) -> Result<(), String> {
             .first()
             .is_some_and(|input| input.role == "primary");
     let document = match (&row.action_kind[..], &row.grounded_document) {
-        (
-            "draft-document" | "draft-script" | "summarize-meeting" | "draft-social-post",
-            Some(metadata),
-        ) => metadata.citations.is_array() && metadata.execution_source.validate().is_ok(),
-        ("draft-document" | "draft-script" | "summarize-meeting" | "draft-social-post", None) => {
-            row.status == "failed"
+        ("generate-document", Some(metadata)) => {
+            metadata.citations.is_array() && metadata.execution_source.validate().is_ok()
         }
+        ("generate-document", None) => row.status == "failed",
         (_, None) => true,
         (_, Some(_)) => false,
     };
     let image = match (&row.action_kind[..], &row.generated_image) {
-        ("generate-visualization" | "generate-image", Some(metadata)) => {
+        ("generate-image", Some(metadata)) => {
             !metadata.intent.trim().is_empty()
                 && !metadata.aspect_ratio.trim().is_empty()
                 && metadata.execution_source.validate().is_ok()
         }
-        ("generate-visualization" | "generate-image", None) => row.status == "failed",
+        ("generate-image", None) => row.status == "failed",
         (_, None) => true,
         (_, Some(_)) => false,
     };

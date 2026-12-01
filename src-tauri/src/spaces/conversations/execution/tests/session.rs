@@ -1,6 +1,7 @@
 use super::fixture;
 use crate::{
-    ai::models::{profile::ModelProfile, ModelExecutionTarget, ModelTargetSelection},
+    ai::contracts::{ModelExecutionTarget, ModelTargetSelection},
+    ai::models::profile::ModelProfile,
     spaces::conversations::execution::session,
 };
 

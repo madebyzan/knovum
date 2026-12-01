@@ -111,10 +111,10 @@ async fn an_unanalyzed_image_starts_a_creation_run_pinned_on_its_pixels() {
     )
     .await;
     let request = pinned_request(
-        "generate-visualization",
+        "generate-image",
         &[("image", "asset:1")],
         RevisionBasis::Asset,
-        json!({"title":"Variant","intent":"Make it snow","aspectRatio":"1:1"}),
+        json!({"title":"Variant","prompt":"Make it snow","aspectRatio":"1:1"}),
         Some(TaskTarget::Agent {
             runtime_kind: crate::ai::contracts::ExternalAgentKind::Codex,
         }),
@@ -175,7 +175,7 @@ fn local_actions_reject_ai_targets_and_immediate_mutations() {
     );
     assert!(invocation(&request, super::super::require(&request.action_id).unwrap()).is_err());
     let request = StartSpaceActionRequest {
-        action_id: "create-note".into(),
+        action_id: "create-node".into(),
         target: None,
         ..request
     };
@@ -189,9 +189,9 @@ async fn a_generation_starts_from_its_prompt_alone_and_keeps_the_frame_it_was_dr
     let request = StartSpaceActionRequest {
         output_frame: Some(serde_json::from_value(frame.clone()).unwrap()),
         ..request(
-            "generate-visualization",
+            "generate-image",
             &[],
-            json!({"title":"Harbour","intent":"A harbour at dawn","aspectRatio":"16:9"}),
+            json!({"title":"Harbour","prompt":"A harbour at dawn","aspectRatio":"16:9"}),
             Some(TaskTarget::Agent {
                 runtime_kind: crate::ai::contracts::ExternalAgentKind::Codex,
             }),
@@ -224,9 +224,9 @@ fn an_output_frame_must_be_a_real_rectangle() {
             serde_json::from_value(json!({"x":0.0,"y":0.0,"width":0.0,"height":10.0})).unwrap(),
         ),
         ..request(
-            "generate-visualization",
+            "generate-image",
             &[],
-            json!({"title":"T","intent":"I","aspectRatio":"1:1"}),
+            json!({"title":"T","prompt":"I","aspectRatio":"1:1"}),
             None,
         )
     };

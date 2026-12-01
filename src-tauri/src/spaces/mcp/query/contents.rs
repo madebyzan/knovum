@@ -6,7 +6,7 @@ use super::acquire_reader;
 use crate::spaces::mcp::arguments::ContentsArgs;
 use crate::spaces::queries::knowledge_projection;
 
-pub(in crate::spaces::mcp) async fn list_space_contents(
+pub(in crate::spaces::mcp) async fn list_space_resources(
     app: &AppHandle,
     args: ContentsArgs,
 ) -> Result<String, McpError> {

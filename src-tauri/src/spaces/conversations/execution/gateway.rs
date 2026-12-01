@@ -17,7 +17,7 @@ use crate::{
             tools::{AgentToolAdmission, AgentToolInvocation},
         },
     },
-    ai::models::ModelExecutionTarget,
+    ai::contracts::ModelExecutionTarget,
     spaces::{
         conversations::{
             builtin_agent::identity::TaskIds, tools::ToolCatalog, ConversationTaskUpdate,

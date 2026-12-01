@@ -1,10 +1,11 @@
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 use sqlx::{Row, SqliteConnection};
 
-use super::chunks::{query_slice, ChunkReadFilter};
+use super::chunks::{query_heading_outline, query_outline};
 use crate::spaces::db;
 
-const PREVIEW_CHUNK_LIMIT: i64 = 20;
+const OUTLINE_CHUNK_LIMIT: i64 = 12;
+const INLINE_TEXT_CHAR_LIMIT: usize = 1_500;
 const UI_ONLY_FIELDS: &[&str] = &[
     "previewPath",
     "faviconPath",
@@ -13,11 +14,79 @@ const UI_ONLY_FIELDS: &[&str] = &[
     "waveformPeaks",
 ];
 
+struct LoadedNodeRecord {
+    id: String,
+    kind: String,
+    raw_payload: Value,
+    asset_revision: Option<String>,
+    knowledge_revision: Option<Value>,
+    source_revision: Option<Value>,
+    created_at: i64,
+    updated_at: i64,
+}
+
+/// L1 progressive-disclosure node overview for Agents: returns compact semantic metadata,
+/// bounded inline text preview for long documents, structural outline chunks (`summary`/`chapter`),
+/// and `totalChunks`/`chunkRoles`/`nextChunksOffset` for on-demand `read-node-chunks` pagination.
 pub(crate) async fn load_node(
     connection: &mut SqliteConnection,
     space_id: &str,
     node_id: &str,
 ) -> Result<Value, String> {
+    let record = fetch_record(connection, space_id, node_id).await?;
+    let projected_payload = project_agent_payload(record.raw_payload);
+    let outline = query_outline(connection, space_id, node_id, OUTLINE_CHUNK_LIMIT).await?;
+    let headings = query_heading_outline(connection, space_id, node_id).await?;
+
+    let mut response = json!({
+        "id": record.id,
+        "kind": record.kind,
+        "knowledgeRevision": record.knowledge_revision,
+        "sourceRevision": record.source_revision,
+        "assetRevision": record.asset_revision,
+        "data": projected_payload,
+        "totalChunks": outline.total_chunks,
+        "chunks": outline.chunks,
+        "createdAt": record.created_at,
+        "updatedAt": record.updated_at,
+    });
+    if !headings.is_empty() {
+        response["outline"] = Value::Array(headings);
+    }
+    if let Some(next_offset) = outline.next_offset {
+        response["nextChunksOffset"] = Value::from(next_offset);
+    }
+    if !outline.roles.is_empty() {
+        response["chunkRoles"] = Value::Object(outline.roles);
+    }
+    Ok(response)
+}
+
+/// Internal full-record loader for host context resolution and asset access, bypassing
+/// L1 agent truncation and chunk outline queries.
+pub(crate) async fn load_node_record(
+    connection: &mut SqliteConnection,
+    space_id: &str,
+    node_id: &str,
+) -> Result<Value, String> {
+    let record = fetch_record(connection, space_id, node_id).await?;
+    Ok(json!({
+        "id": record.id,
+        "kind": record.kind,
+        "knowledgeRevision": record.knowledge_revision,
+        "sourceRevision": record.source_revision,
+        "assetRevision": record.asset_revision,
+        "data": record.raw_payload,
+        "createdAt": record.created_at,
+        "updatedAt": record.updated_at,
+    }))
+}
+
+async fn fetch_record(
+    connection: &mut SqliteConnection,
+    space_id: &str,
+    node_id: &str,
+) -> Result<LoadedNodeRecord, String> {
     let row = sqlx::query(
         "SELECT id,kind,data,created_at,updated_at FROM spaces_nodes \
          WHERE space_id=$1 AND id=$2 AND deleted_at IS NULL AND kind NOT IN ('credential','portal')",
@@ -32,45 +101,20 @@ pub(crate) async fn load_node(
     let asset_revision = asset_revision(&raw_payload)?;
     let knowledge_revision = raw_payload.get("knowledgeRevision").cloned();
     let source_revision = raw_payload.get("sourceRevision").cloned();
-    let projected_payload = project_agent_payload(raw_payload);
-
-    let slice = query_slice(
-        connection,
-        space_id,
-        node_id,
-        &ChunkReadFilter {
-            role: None,
-            offset: 0,
-            limit: PREVIEW_CHUNK_LIMIT,
-            around_chunk_id: None,
-            context_chunks: None,
-        },
-    )
-    .await?;
-
-    let mut response = json!({
-        "id": row.try_get::<String, _>("id").map_err(db::sql_error)?,
-        "kind": row.try_get::<String, _>("kind").map_err(db::sql_error)?,
-        "knowledgeRevision": knowledge_revision,
-        "sourceRevision": source_revision,
-        "assetRevision": asset_revision,
-        "data": projected_payload,
-        "totalChunks": slice.total_chunks,
-        "chunks": slice.chunks,
-        "createdAt": row.try_get::<i64, _>("created_at").map_err(db::sql_error)?,
-        "updatedAt": row.try_get::<i64, _>("updated_at").map_err(db::sql_error)?,
-    });
-    if let Some(next_offset) = slice.next_offset {
-        response["nextChunksOffset"] = Value::from(next_offset);
-    }
-    if !slice.roles.is_empty() {
-        response["chunkRoles"] = Value::Object(slice.roles);
-    }
-    Ok(response)
+    Ok(LoadedNodeRecord {
+        id: row.try_get("id").map_err(db::sql_error)?,
+        kind: row.try_get("kind").map_err(db::sql_error)?,
+        raw_payload,
+        asset_revision,
+        knowledge_revision,
+        source_revision,
+        created_at: row.try_get("created_at").map_err(db::sql_error)?,
+        updated_at: row.try_get("updated_at").map_err(db::sql_error)?,
+    })
 }
 
-/// Strips redundant editor ASTs, word-level transcript arrays, and UI-only preview fields
-/// so Agents read high-signal semantic content without wasting context tokens.
+/// Strips redundant editor ASTs, word-level transcript arrays, UI-only preview fields, and
+/// oversized inline bodies so Agents inspect L1 structure without dumping full documents.
 fn project_agent_payload(mut payload: Value) -> Value {
     let Some(object) = payload.as_object_mut() else {
         return payload;
@@ -81,6 +125,8 @@ fn project_agent_payload(mut payload: Value) -> Value {
     if object.get("plainText").and_then(Value::as_str).is_some() {
         object.remove("tiptapContent");
     }
+    truncate_oversized_inline_text(object, "plainText");
+    truncate_oversized_inline_text(object, "text");
     if let Some(media) = object
         .get_mut("mediaKnowledge")
         .and_then(Value::as_object_mut)
@@ -107,6 +153,24 @@ fn project_agent_payload(mut payload: Value) -> Value {
         }
     }
     payload
+}
+
+fn truncate_oversized_inline_text(object: &mut Map<String, Value>, field: &str) {
+    let Some(text) = object.get(field).and_then(Value::as_str) else {
+        return;
+    };
+    let char_count = text.chars().count();
+    if char_count <= INLINE_TEXT_CHAR_LIMIT {
+        return;
+    }
+    let preview: String = text.chars().take(INLINE_TEXT_CHAR_LIMIT).collect();
+    object.remove(field);
+    object.insert(
+        "contentPreview".into(),
+        Value::String(format!("{preview}…")),
+    );
+    object.insert("contentLength".into(), Value::from(char_count as u64));
+    object.insert("contentTruncated".into(), Value::Bool(true));
 }
 
 fn asset_revision(payload: &Value) -> Result<Option<String>, String> {

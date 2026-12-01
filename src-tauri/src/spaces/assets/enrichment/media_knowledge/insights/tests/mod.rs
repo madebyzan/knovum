@@ -114,7 +114,7 @@ async fn failed_chunk_cancels_and_drains_started_sessions_without_hiding_the_err
     impl TaskExecutor for FailingExecutor {
         async fn model(
             &self,
-            _: ai::models::ModelExecutionTarget,
+            _: ai::contracts::ModelExecutionTarget,
             _: TaskInput,
             _: CancellationToken,
         ) -> crate::foundation::app_error::AppResult<ai::tasks::completion::TaskCompletionOutput>

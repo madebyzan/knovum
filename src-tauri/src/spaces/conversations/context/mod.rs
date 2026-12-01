@@ -75,7 +75,10 @@ impl ResolvedContext {
         crate::external_agents::prompt::AgentPrompt::from_authorized_assets(
             format!(
                 "{}\n\n{}\n\n{}\n\n{}",
-                crate::spaces::conversations::prompt_policy::desktop_agent(skills_selected),
+                crate::spaces::conversations::prompt_policy::desktop_agent(
+                    skills_selected,
+                    crate::spaces::actions::discovery::ConfiguredMedia::from_app(app),
+                ),
                 crate::spaces::conversations::prompt_policy::CONVERSATION_CITATIONS,
                 crate::spaces::conversations::prompt_policy::space_snapshot(
                     &serde_json::to_string(&self.space).expect("Space snapshot must serialize")

@@ -2,7 +2,6 @@ use std::collections::{HashMap, VecDeque};
 
 use serde_json::{json, Value};
 use sqlx::{Row, SqliteConnection};
-use tauri::AppHandle;
 
 use crate::spaces::db;
 
@@ -63,7 +62,7 @@ pub(crate) async fn list_relations(
 }
 
 pub(crate) async fn find_relation_path(
-    app: &AppHandle,
+    connection: &mut SqliteConnection,
     space_id: &str,
     source_id: &str,
     target_id: &str,
@@ -72,13 +71,12 @@ pub(crate) async fn find_relation_path(
     if source_id == target_id {
         return Ok(vec![json!({"nodeId": source_id})]);
     }
-    let pool = db::pool(app).await?;
     let rows = sqlx::query(
         "SELECT id,source_id,target_id,kind,status,rationale FROM spaces_relations \
          WHERE space_id=$1 AND status IN ('active','contested')",
     )
     .bind(space_id)
-    .fetch_all(pool)
+    .fetch_all(&mut *connection)
     .await
     .map_err(db::sql_error)?;
     let graph = build_graph(rows)?;

@@ -11,7 +11,6 @@ use serde_json::Value;
 
 pub(crate) mod media;
 
-use media::ImageAspectRatio;
 pub(super) use media::{image, video};
 
 macro_rules! schema {
@@ -35,13 +34,22 @@ pub(super) struct PurposeParameters {
     purpose: String,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, JsonSchema, ts_rs::TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+pub(crate) enum CreateNodeKind {
+    Note,
+    Markdown,
+}
+
 #[derive(Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct NoteParameters {
+pub(crate) struct CreateNodeParameters {
+    pub(crate) kind: CreateNodeKind,
     #[schemars(length(min = 1, max = 512))]
-    title: String,
+    pub(crate) title: String,
     #[schemars(length(min = 1, max = 4_194_304))]
-    content: String,
+    pub(crate) content: String,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -124,70 +132,52 @@ fn default_chunk_limit() -> u8 {
     50
 }
 
-#[derive(Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct QuestionParameters {
-    #[schemars(length(min = 1))]
-    question: String,
+fn default_event_limit() -> u8 {
+    30
+}
+
+fn default_path_depth() -> u8 {
+    6
 }
 
 #[derive(Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct ScriptParameters {
-    #[schemars(length(min = 1, max = 512))]
-    title: String,
+pub(crate) struct ProvenanceParameters {
     #[schemars(length(min = 1))]
-    prompt: String,
+    pub(crate) target_kind: String,
+    #[schemars(length(min = 1))]
+    pub(crate) target_id: String,
 }
 
 #[derive(Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct MeetingSummaryParameters {
-    #[schemars(length(min = 1, max = 512))]
-    title: String,
-    #[schemars(length(min = 1))]
-    summary_purpose: String,
-}
-
-#[derive(Deserialize, JsonSchema, ts_rs::TS)]
-#[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
-pub(crate) enum SocialPlatform {
-    Generic,
-    Xiaohongshu,
-    Linkedin,
-}
-
-#[derive(Deserialize, JsonSchema, ts_rs::TS)]
-#[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
-pub(crate) enum SocialTone {
-    Professional,
-    Friendly,
-    Energetic,
+pub(crate) struct KnowledgeEventsParameters {
+    #[serde(default)]
+    pub(crate) entity_kind: Option<String>,
+    #[serde(default)]
+    pub(crate) entity_id: Option<String>,
+    #[serde(default = "default_event_limit")]
+    #[schemars(range(min = 1, max = 200))]
+    pub(crate) limit: u8,
 }
 
 #[derive(Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct SocialCopyParameters {
-    #[schemars(length(min = 1, max = 512))]
-    title: String,
-    platform: SocialPlatform,
+pub(crate) struct RelationPathParameters {
     #[schemars(length(min = 1))]
-    audience: String,
+    pub(crate) source_id: String,
     #[schemars(length(min = 1))]
-    goal: String,
-    tone: SocialTone,
+    pub(crate) target_id: String,
+    #[serde(default = "default_path_depth")]
+    #[schemars(range(min = 1, max = 12))]
+    pub(crate) max_depth: u8,
 }
 
 #[derive(Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct VisualizationParameters {
-    #[schemars(length(min = 1, max = 512))]
-    title: String,
-    #[schemars(length(min = 1))]
-    intent: String,
-    aspect_ratio: ImageAspectRatio,
+pub(crate) struct AiModelsParameters {
+    #[serde(default)]
+    pub(crate) capability: Option<crate::ai::contracts::ExecutionCapability>,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -209,7 +199,7 @@ pub(super) struct SubtitleParameters {
 }
 
 schema!(purpose, PurposeParameters);
-schema!(note, NoteParameters);
+schema!(create_node, CreateNodeParameters);
 schema!(knowledge_changes, KnowledgeChangesParameters);
 schema!(space_edit, SpaceEditParameters);
 schema!(contents, ContentsParameters);
@@ -217,11 +207,10 @@ schema!(search, SearchParameters);
 schema!(node, NodeParameters);
 schema!(node_chunks, NodeChunksParameters);
 schema!(relations, RelationsParameters);
-schema!(question, QuestionParameters);
-schema!(script, ScriptParameters);
-schema!(meeting_summary, MeetingSummaryParameters);
-schema!(social_copy, SocialCopyParameters);
-schema!(visualization, VisualizationParameters);
+schema!(provenance, ProvenanceParameters);
+schema!(knowledge_events, KnowledgeEventsParameters);
+schema!(relation_path, RelationPathParameters);
+schema!(ai_models, AiModelsParameters);
 schema!(empty, EmptyParameters);
 schema!(image_layers, ImageLayersParameters);
 schema!(subtitles, SubtitleParameters);

@@ -6,7 +6,8 @@ use tauri::AppHandle;
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
     actions::catalog::parameters::{
-        ContentsParameters, NodeChunksParameters, NodeParameters, RelationsParameters,
+        AiModelsParameters, ContentsParameters, KnowledgeEventsParameters, NodeChunksParameters,
+        NodeParameters, ProvenanceParameters, RelationPathParameters, RelationsParameters,
         SearchParameters,
     },
     authorization::Principal,
@@ -15,6 +16,7 @@ use crate::spaces::{
 };
 
 pub(crate) struct ImmediateActionRequest<'a> {
+    pub(crate) app: Option<&'a AppHandle>,
     pub(crate) principal: &'a Principal,
     pub(crate) run_id: Option<&'a str>,
     pub(crate) invocation_id: &'a str,
@@ -29,15 +31,19 @@ pub(crate) async fn execute_immediate(
     request: ImmediateActionRequest<'_>,
 ) -> Result<Value, AppError> {
     match request.action_id {
-        "create-note" | "create-markdown" | "commit-knowledge-changes" | "edit-space-structure" => {
+        "create-node" | "commit-knowledge-changes" | "edit-space-structure" => {
             execute_write_action(tx, request).await
         }
-        "list-space-contents"
+        "list-space-resources"
         | "search-knowledge"
         | "read-node"
         | "read-node-chunks"
         | "list-object-types"
-        | "list-relations" => execute_read_action(tx, request).await,
+        | "list-relations"
+        | "list-provenance"
+        | "list-knowledge-events"
+        | "find-relation-path"
+        | "list-ai-models" => execute_read_action(tx, request).await,
         _ => Err("action-executor-unavailable: immediate Action has no registered handler".into()),
     }
 }
@@ -47,6 +53,7 @@ async fn execute_write_action(
     request: ImmediateActionRequest<'_>,
 ) -> Result<Value, AppError> {
     let ImmediateActionRequest {
+        app: _,
         principal,
         run_id,
         invocation_id,
@@ -56,17 +63,9 @@ async fn execute_write_action(
         now,
     } = request;
     match action_id {
-        "create-note" => {
-            crate::spaces::nodes::create_note_action::execute(
-                tx, principal, space_id, parameters, now,
-            )
-            .await
-        }
-        "create-markdown" => {
-            crate::spaces::nodes::create_markdown_action::execute(
-                tx, principal, space_id, parameters, now,
-            )
-            .await
+        "create-node" => {
+            crate::spaces::nodes::create_node::execute(tx, principal, space_id, parameters, now)
+                .await
         }
         "commit-knowledge-changes" => {
             crate::spaces::knowledge::action::commit_changes(
@@ -107,13 +106,14 @@ async fn execute_read_action(
     request: ImmediateActionRequest<'_>,
 ) -> Result<Value, AppError> {
     let ImmediateActionRequest {
+        app,
         space_id,
         action_id,
         parameters,
         ..
     } = request;
     match action_id {
-        "list-space-contents" => {
+        "list-space-resources" => {
             let input: ContentsParameters = parse_parameters(parameters)?;
             let page = knowledge_projection::list_contents(
                 tx,
@@ -170,6 +170,45 @@ async fn execute_read_action(
                 i64::from(input.limit),
             )
             .await?)
+        }
+        "list-provenance" => {
+            let input: ProvenanceParameters = parse_parameters(parameters)?;
+            Ok(knowledge_projection::list_provenance(
+                tx,
+                space_id,
+                &input.target_kind,
+                &input.target_id,
+            )
+            .await?)
+        }
+        "list-knowledge-events" => {
+            let input: KnowledgeEventsParameters = parse_parameters(parameters)?;
+            Ok(knowledge_projection::list_knowledge_events(
+                tx,
+                space_id,
+                input.entity_kind.as_deref(),
+                input.entity_id.as_deref(),
+                i64::from(input.limit),
+            )
+            .await?)
+        }
+        "find-relation-path" => {
+            let input: RelationPathParameters = parse_parameters(parameters)?;
+            let path = knowledge_projection::find_relation_path(
+                tx,
+                space_id,
+                &input.source_id,
+                &input.target_id,
+                usize::from(input.max_depth).clamp(1, 12),
+            )
+            .await?;
+            Ok(serde_json::json!({ "path": path }))
+        }
+        "list-ai-models" => {
+            let app = app.ok_or("action-executor-unavailable: app context is required")?;
+            let input: AiModelsParameters = parse_parameters(parameters)?;
+            let models = crate::ai::settings::list_available_models(app, input.capability)?;
+            Ok(serde_json::json!({ "models": models }))
         }
         _ => Err("action-executor-unavailable: immediate Action has no registered handler".into()),
     }

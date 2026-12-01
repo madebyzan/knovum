@@ -20,22 +20,14 @@ fn prepared() -> Value {
 }
 #[test]
 fn text_action_parameters_project_to_strict_engine_requests() {
-    for (action, parameters) in [
-        ("draft-document", json!({"title":"Doc","purpose":"Explain"})),
-        ("draft-script", json!({"title":"Script","prompt":"Explain"})),
-        ("summarize-meeting", json!({"summaryPurpose":"Explain"})),
-        (
-            "draft-social-post",
-            json!({"platform":"Web","audience":"Readers","goal":"Explain","tone":"Clear"}),
-        ),
-    ] {
-        let value = text_request(
-            action,
-            request_value("run", "space", &parameters, &prepared()).unwrap(),
-        )
-        .unwrap();
-        decode::<grounded_document::GenerateGroundedDocumentRequest>(value).unwrap();
-    }
+    let value = request_value(
+        "run",
+        "space",
+        &json!({"title":"Doc","purpose":"Explain"}),
+        &prepared(),
+    )
+    .unwrap();
+    decode::<grounded_document::GenerateGroundedDocumentRequest>(value).unwrap();
 }
 #[test]
 fn image_and_video_actions_project_to_strict_engine_requests() {
@@ -43,7 +35,7 @@ fn image_and_video_actions_project_to_strict_engine_requests() {
         request_value(
             "run",
             "space",
-            &json!({"title":"Image", "intent":"Explain", "aspectRatio":"1:1"}),
+            &json!({"title":"Image", "prompt":"Explain", "aspectRatio":"1:1"}),
             &prepared(),
         )
         .unwrap(),
@@ -53,7 +45,7 @@ fn image_and_video_actions_project_to_strict_engine_requests() {
     let value = request_value(
         "run",
         "space",
-        &json!({"title":"Video","prompt":"Explain","aspectRatio":"16:9","durationSeconds":5}),
+        &json!({"title":"Video","prompt":"Explain","aspectRatio":"16:9","durationSeconds":5,"inputMode":"text-to-video"}),
         &prepared(),
     )
     .unwrap();

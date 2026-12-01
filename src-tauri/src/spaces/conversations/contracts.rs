@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::ai::{models::ModelTargetSelection, tasks::TaskTargetSelection};
+use crate::ai::{contracts::ModelTargetSelection, tasks::TaskTargetSelection};
 
 #[derive(Clone, Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

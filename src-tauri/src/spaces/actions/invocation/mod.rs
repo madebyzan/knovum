@@ -7,4 +7,6 @@ mod store;
 mod tests;
 
 pub(crate) use contracts::{ActionInvocationOutcome, ActionInvocationRequest};
-pub(crate) use execute::{invoke, invoke_in_transaction};
+#[cfg(test)]
+use execute::invoke;
+pub(crate) use execute::{invoke_in_transaction, invoke_with_app};

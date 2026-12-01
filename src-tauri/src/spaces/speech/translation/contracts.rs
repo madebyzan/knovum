@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::ai::models::ModelTargetSelection;
+use crate::ai::contracts::ModelTargetSelection;
 
 use super::super::video_config::VideoTranslationProvenance;
 

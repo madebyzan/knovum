@@ -1,25 +1,44 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 use tauri::AppHandle;
 
 use super::GenerateVideoRequest;
+use crate::ai::capabilities::video;
+use crate::ai::contracts::ModelExecutionTarget;
+use crate::ai::contracts::{ExternalAgentKind, ImageReference, VideoInputMode, VideoTaskInput};
 use crate::ai::tasks::TaskExecutionTarget;
 use crate::foundation::scratch_file::ScratchFile;
-use crate::spaces::derivation::{inputs, pending_output, source_inputs};
+use crate::spaces::derivation::{
+    inputs, pending_output,
+    source_inputs::{self, RenderedImage},
+};
 use crate::spaces::{assets::asset_directory, db};
 
-/// Video providers read references from disk, so the rendered pixels are kept
-/// as files the Run owns until the provider is done with them.
-const MAX_REFERENCE_BYTES: usize = 32 * 1024 * 1024;
+/// An external Agent reads frames from disk and has no model spec to ask, so
+/// these are its bounds. A model's own bounds come from `video::model_spec`.
 const MAX_REFERENCES: usize = 10;
+const MAX_REFERENCE_BYTES: usize = 32 * 1024 * 1024;
 
 pub struct PreparedVideo {
     pub path: String,
-    pub reference_images: Vec<String>,
     pub provider_prompt: String,
-    // Own temporary rendered references until the provider/Agent finishes consuming them.
-    pub _reference_files: Vec<ScratchFile>,
+    pub delivery: Delivery,
+}
+
+/// The frames travel with the executor that reads them: a model takes rendered
+/// pixels inside the task the person asked for, an Agent takes files on disk.
+pub enum Delivery {
+    Model {
+        target: ModelExecutionTarget,
+        task: VideoTaskInput<ImageReference>,
+    },
+    Agent {
+        runtime_kind: ExternalAgentKind,
+        task: VideoTaskInput<PathBuf>,
+        /// The Run owns the rendered files until the Agent is done with them.
+        _files: Vec<ScratchFile>,
+    },
 }
 
 pub async fn start(
@@ -32,7 +51,7 @@ pub async fn start(
     super::validation::require_decoder(app)?;
     let pool = db::pool(app).await?;
     let asset_directory = asset_directory(app)?;
-    let (references, reference_files) = write_references(pool, request, &asset_directory).await?;
+    let delivery = prepare_delivery(pool, request, target, &asset_directory).await?;
     let mut tx = db::begin_write(pool).await?;
     authority.require_active(&mut *tx).await?;
     source_inputs::pin_for_output(
@@ -49,15 +68,15 @@ pub async fn start(
     tx.commit().await.map_err(db::sql_error)?;
     Ok(PreparedVideo {
         path,
-        reference_images: references,
         provider_prompt,
-        _reference_files: reference_files,
+        delivery,
     })
 }
 
+/// The requested length and frame are the model spec's and the Action schema's
+/// claims; what is checked here is the request this module owns.
 fn validate_request(request: &GenerateVideoRequest) -> Result<(), String> {
-    if !(5..=15).contains(&request.duration_seconds)
-        || request.prompt.trim().is_empty()
+    if request.prompt.trim().is_empty()
         || request.prompt.encode_utf16().count() > 16_000
         || request
             .inputs
@@ -68,6 +87,134 @@ fn validate_request(request: &GenerateVideoRequest) -> Result<(), String> {
         return Err("Video generation inputs are invalid".into());
     }
     source_inputs::require_led(&request.inputs)
+}
+
+/// Render the frames the requested mode names and hand them to the executor
+/// that reads them.
+async fn prepare_delivery(
+    pool: &sqlx::SqlitePool,
+    request: &GenerateVideoRequest,
+    target: &TaskExecutionTarget,
+    directory: &Path,
+) -> Result<Delivery, String> {
+    let mode = request.input_mode;
+    match target {
+        TaskExecutionTarget::Model(model) => {
+            // The frames are rendered inside the model's own budget. A model
+            // that publishes no budget reads no pictures, and the shared video
+            // capability is the one that refuses the mode it was given.
+            let spec = video::model_spec(model).map_err(|error| error.message)?;
+            let rendered = render(
+                pool,
+                request,
+                directory,
+                mode,
+                usize::try_from(spec.max_bytes_per_image).unwrap_or(usize::MAX),
+            )
+            .await?;
+            Ok(Delivery::Model {
+                target: model.clone(),
+                task: task_from_selection(mode, references(rendered))?,
+            })
+        }
+        TaskExecutionTarget::Agent { runtime_kind } => {
+            let rendered = render(pool, request, directory, mode, MAX_REFERENCE_BYTES).await?;
+            if rendered.len() > MAX_REFERENCES {
+                return Err(format!(
+                    "Video generation accepts at most {MAX_REFERENCES} reference images"
+                ));
+            }
+            let (paths, files) =
+                source_inputs::write_png_files(&rendered, directory, "video-reference").await?;
+            Ok(Delivery::Agent {
+                runtime_kind: *runtime_kind,
+                task: task_from_selection(mode, paths)?,
+                _files: files,
+            })
+        }
+    }
+}
+
+/// Render the selected images within the budget the executor reads them with. A
+/// prompt-only task renders nothing: those sources stay on the text path.
+async fn render(
+    pool: &sqlx::SqlitePool,
+    request: &GenerateVideoRequest,
+    directory: &Path,
+    mode: VideoInputMode,
+    max_bytes_per_image: usize,
+) -> Result<Vec<RenderedImage>, String> {
+    if mode == VideoInputMode::TextToVideo {
+        return Ok(Vec::new());
+    }
+    source_inputs::render_images(
+        pool,
+        &request.space_id,
+        &request.inputs,
+        directory,
+        max_bytes_per_image,
+    )
+    .await
+}
+
+fn references(rendered: Vec<RenderedImage>) -> Vec<ImageReference> {
+    rendered
+        .into_iter()
+        .map(|image| ImageReference { png: image.png })
+        .collect()
+}
+
+/// The task the person asked for, carrying the frames that mode names in
+/// selection order. A selection that does not carry them is refused: a mode is
+/// never quietly reduced to a smaller one.
+pub(super) fn task_from_selection<M>(
+    mode: VideoInputMode,
+    selected: Vec<M>,
+) -> Result<VideoTaskInput<M>, String> {
+    Ok(match mode {
+        VideoInputMode::TextToVideo => VideoTaskInput::TextToVideo,
+        VideoInputMode::ImageToVideo => {
+            let [first_frame] = named::<1, M>(mode, selected)?;
+            VideoTaskInput::ImageToVideo { first_frame }
+        }
+        VideoInputMode::FirstLastFrame => {
+            let [first_frame, last_frame] = named::<2, M>(mode, selected)?;
+            VideoTaskInput::FirstLastFrame {
+                first_frame,
+                last_frame,
+            }
+        }
+        VideoInputMode::ReferenceImages if selected.is_empty() => {
+            return Err(format!(
+                "{} takes at least one selected image",
+                mode.label()
+            ))
+        }
+        VideoInputMode::ReferenceImages => VideoTaskInput::ReferenceImages { images: selected },
+    })
+}
+
+/// The frames a mode names, taken from the front of the selection: the first
+/// image is the first frame, and a last frame is the second one. A selection
+/// that carries more pictures than the mode names is not an error - the extra
+/// ones still ground the prompt as sources - but a selection that carries fewer
+/// is refused rather than quietly downgraded to a smaller mode.
+fn named<const FRAMES: usize, M>(
+    mode: VideoInputMode,
+    selected: Vec<M>,
+) -> Result<[M; FRAMES], String> {
+    let carried = selected.len();
+    selected
+        .into_iter()
+        .take(FRAMES)
+        .collect::<Vec<_>>()
+        .try_into()
+        .map_err(|_| {
+            format!(
+                "{} takes {FRAMES} images; the selection carries {carried}",
+                mode.label()
+            )
+        })
 }
 
 async fn load_context(
@@ -105,35 +252,6 @@ async fn load_context(
         }
     }
     Ok(context)
-}
-
-async fn write_references(
-    pool: &sqlx::SqlitePool,
-    request: &GenerateVideoRequest,
-    directory: &Path,
-) -> Result<(Vec<String>, Vec<ScratchFile>), String> {
-    let rendered = source_inputs::render_images(
-        pool,
-        &request.space_id,
-        &request.inputs,
-        directory,
-        MAX_REFERENCE_BYTES,
-    )
-    .await?;
-    if rendered.len() > MAX_REFERENCES {
-        return Err(format!(
-            "Video generation accepts at most {MAX_REFERENCES} reference images"
-        ));
-    }
-    let (paths, files) =
-        source_inputs::write_png_files(&rendered, directory, "video-reference").await?;
-    Ok((
-        paths
-            .iter()
-            .map(|path| path.to_string_lossy().into_owned())
-            .collect(),
-        files,
-    ))
 }
 
 async fn output(
