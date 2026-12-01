@@ -2,7 +2,7 @@ use office_oxide::ir::{
     CodeBlock, Element, Heading, InlineContent, Paragraph, ParagraphAlignment, TextBox, TextSpan,
 };
 
-use super::{inlines, lists, media, model, tables, Context};
+use super::{image, inlines, lists, model, tables, Context};
 use model::Node;
 
 pub(super) fn parse(
@@ -47,7 +47,7 @@ fn block(node: &Node, context: &Context<'_>, depth: usize) -> Result<Element, St
         "blockMath" => block_math(node),
         "horizontalRule" => empty_block(node, Element::ThematicBreak),
         "table" => tables::parse(node, context, depth + 1),
-        "image" => media::image(node, context),
+        "image" => image::image(node, context),
         kind => Err(format!("Unsupported Tiptap block node {kind}")),
     }
 }
@@ -108,7 +108,7 @@ fn image_group_content(node: &Node, context: &Context<'_>) -> Result<Vec<Element
             ));
         }
         reject_block_extras(child)?;
-        elements.push(media::image(child, context)?);
+        elements.push(image::image(child, context)?);
     }
     Ok(elements)
 }

@@ -23,6 +23,4 @@ pub(crate) struct BackgroundRemovalOutput {
 
 pub(crate) struct EditedImageOutput {
     pub png: Vec<u8>,
-    pub width: u32,
-    pub height: u32,
 }
