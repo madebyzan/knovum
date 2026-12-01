@@ -6,8 +6,9 @@ use tokio_util::sync::CancellationToken;
 use super::endpoint;
 use crate::ai::{
     contracts::{
-        GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
+        GeneratedVideo, MediaReference, VideoGenerationCapability, VideoGenerationInput,
         VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
+        VideoTaskInput,
     },
     transport::{http_client, response, SecurityContext},
 };
@@ -54,24 +55,27 @@ impl VideoGenerationCapability for HunyuanVideoAdapter {
         Box::pin(async move {
             let secret = ctx.require_api_key()?;
             let mut body = json!({ "model": ctx.model, "prompt": req.prompt });
-            match req.reference_images.first() {
-                // Carrying a picture switches the job to image-to-video and
-                // the picture then decides the frame, like the API specifies.
-                // TokenHub splits the two shapes into separate fields: a
-                // public URL goes to `image_url`, inline pixels go to `image`
-                // as bare base64 without the data-URI prefix.
-                Some(reference)
-                    if reference.starts_with("http://") || reference.starts_with("https://") =>
-                {
-                    body["image_url"] = json!(reference);
+            // TokenHub Hunyuan video is single-image image-to-video: a public
+            // URL goes to `image_url`, inline pixels go to `image` as bare
+            // base64. A picture decides the frame, so a ratio is only sent when
+            // there is none. Anything past one frame has no field to travel in.
+            match &req.task {
+                VideoTaskInput::TextToVideo => {
+                    body["aspect_ratio"] = json!(req.aspect_ratio.as_str());
                 }
-                Some(reference) => {
-                    let base64 = reference
-                        .split_once(";base64,")
-                        .map_or(reference.as_str(), |(_, payload)| payload);
-                    body["image"] = json!(base64);
+                VideoTaskInput::ImageToVideo { first_frame } => match first_frame {
+                    MediaReference::PublicUrl { url } => body["image_url"] = json!(url),
+                    MediaReference::DataUri { .. } => match first_frame.base64_payload() {
+                        Some(payload) => body["image"] = json!(payload),
+                        None => return Err(malformed_frame()),
+                    },
+                },
+                refused => {
+                    return Err(AppError::capability_not_supported(
+                        &ctx.model,
+                        refused.mode().label(),
+                    ))
                 }
-                None => body["aspect_ratio"] = json!(req.ratio),
             };
 
             let endpoint = endpoint(&ctx.endpoint);
@@ -186,3 +190,9 @@ fn parse_err(message: impl Into<String>) -> AppError {
 #[cfg(test)]
 #[path = "tests/video.rs"]
 mod tests;
+
+/// A delivered frame is a URL or a data URI; anything else is a defect in the
+/// delivery, not something to paper over with an empty field.
+fn malformed_frame() -> AppError {
+    AppError::internal("A delivered video frame carried neither a URL nor base64 pixels")
+}

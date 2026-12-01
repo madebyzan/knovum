@@ -16,7 +16,9 @@ use crate::{
             video::{self, VideoGenerationRequest},
         },
         channel::send_channel_event,
-        contracts::{ExecutionCapability, RoutingPurpose},
+        contracts::{
+            ExecutionCapability, ImageAspectRatio, RoutingPurpose, VideoAspectRatio, VideoTaskInput,
+        },
         settings,
         tasks::{stream::TaskStreamEvent, TaskExecutionTarget},
     },
@@ -73,12 +75,12 @@ impl EditorMediaCapabilities {
         ];
         if self.image {
             lines.push(
-                "- Images: `![descriptive caption](knovum-gen://image?prompt=<URL-encoded detailed visual prompt>&aspect=16:9)` (supported aspect ratios: `1:1`, `3:2`, `2:3`, `4:3`, `3:4`, `16:9`, `9:16`).".to_owned(),
+                "- Images: `![descriptive caption](knovum-gen://image?prompt=<URL-encoded detailed visual prompt>&aspect=16:9)` (supported aspect ratios: `1:1`, `3:2`, `2:3`, `16:9`, `9:16`).".to_owned(),
             );
         }
         if self.video {
             lines.push(
-                "- Videos: `![descriptive caption](knovum-gen://video?prompt=<URL-encoded detailed motion prompt>&aspect=16:9&duration=5)` (duration: `4`–`10` seconds).".to_owned(),
+                "- Videos: `![descriptive caption](knovum-gen://video?prompt=<URL-encoded detailed motion prompt>&aspect=16:9&duration=5)` (supported aspect ratios: `1:1`, `16:9`, `9:16`; duration: `4`–`10` seconds).".to_owned(),
             );
         }
         lines.push(
@@ -110,7 +112,7 @@ pub(crate) async fn materialize_generated_media(
 ) -> AppResult<String> {
     let directives: Vec<MediaGenerationDirective> = collect_directives(markdown)
         .into_iter()
-        .filter(|directive| capabilities.supports(directive.kind))
+        .filter(|directive| capabilities.supports(directive.kind()))
         .collect();
     if directives.is_empty() {
         return Ok(markdown.to_owned());
@@ -123,7 +125,7 @@ pub(crate) async fn materialize_generated_media(
 
     for (index, directive) in directives.into_iter().enumerate() {
         let app_handle = app.clone();
-        let target = targets.target_for(directive.kind)?.clone();
+        let target = targets.target_for(directive.kind())?.clone();
         let events_channel = events.clone();
         let token = cancellation.clone();
         let permits = Arc::clone(&semaphore);
@@ -140,7 +142,7 @@ pub(crate) async fn materialize_generated_media(
                 TaskStreamEvent::ThinkingDelta {
                     text: format!(
                         "\nGenerating {} ({}/{total})...",
-                        directive.kind.progress_label(),
+                        directive.kind().progress_label(),
                         index + 1
                     ),
                 },
@@ -197,8 +199,12 @@ fn resolve_targets(
     app: &AppHandle,
     directives: &[MediaGenerationDirective],
 ) -> AppResult<ResolvedMediaTargets> {
-    let needs_image = directives.iter().any(|d| d.kind == EditorMediaKind::Image);
-    let needs_video = directives.iter().any(|d| d.kind == EditorMediaKind::Video);
+    let needs_image = directives
+        .iter()
+        .any(|directive| directive.kind() == EditorMediaKind::Image);
+    let needs_video = directives
+        .iter()
+        .any(|directive| directive.kind() == EditorMediaKind::Video);
     let image = if needs_image {
         let selection = settings::default_selection(app, RoutingPurpose::ImageGeneration)?;
         Some(settings::resolve_task(
@@ -229,28 +235,37 @@ async fn generate_and_persist(
     events: &Channel<TaskStreamEvent>,
     cancellation: &CancellationToken,
 ) -> AppResult<String> {
-    match directive.kind {
-        EditorMediaKind::Image => {
-            let bytes = generate_image_bytes(app, target, directive, events, cancellation).await?;
-            let app_handle = app.clone();
-            let managed = crate::foundation::blocking::run(move || {
-                persist_detected_bytes(&app_handle, bytes)
-            })
-            .await
-            .map_err(AppError::internal)?;
-            to_webview_url(Path::new(&managed)).map_err(AppError::internal)
+    let kind = directive.kind();
+    let bytes = match directive {
+        MediaGenerationDirective::Image {
+            prompt,
+            aspect_ratio,
+        } => generate_image_bytes(app, target, prompt, *aspect_ratio, events, cancellation).await?,
+        MediaGenerationDirective::Video {
+            prompt,
+            aspect_ratio,
+            duration_seconds,
+        } => {
+            generate_video_bytes(
+                app,
+                target,
+                prompt,
+                *aspect_ratio,
+                *duration_seconds,
+                events,
+                cancellation,
+            )
+            .await?
         }
-        EditorMediaKind::Video => {
-            let bytes = generate_video_bytes(app, target, directive, events, cancellation).await?;
-            let app_handle = app.clone();
-            let managed = crate::foundation::blocking::run(move || {
-                persist_detected_video_bytes(&app_handle, bytes)
-            })
-            .await
-            .map_err(AppError::internal)?;
-            to_webview_url(Path::new(&managed)).map_err(AppError::internal)
-        }
-    }
+    };
+    let app_handle = app.clone();
+    let managed = crate::foundation::blocking::run(move || match kind {
+        EditorMediaKind::Image => persist_detected_bytes(&app_handle, bytes),
+        EditorMediaKind::Video => persist_detected_video_bytes(&app_handle, bytes),
+    })
+    .await
+    .map_err(AppError::internal)?;
+    to_webview_url(Path::new(&managed)).map_err(AppError::internal)
 }
 
 fn stream_progress(
@@ -270,7 +285,8 @@ fn stream_progress(
 async fn generate_image_bytes(
     app: &AppHandle,
     target: &TaskExecutionTarget,
-    directive: &MediaGenerationDirective,
+    prompt: &str,
+    aspect_ratio: ImageAspectRatio,
     events: &Channel<TaskStreamEvent>,
     cancellation: &CancellationToken,
 ) -> AppResult<Vec<u8>> {
@@ -279,8 +295,8 @@ async fn generate_image_bytes(
             let generated = image::generate(
                 ImageGenerationRequest {
                     target: model_target.clone(),
-                    prompt: directive.prompt.clone(),
-                    aspect_ratio: Some(directive.aspect.clone()),
+                    prompt: prompt.to_owned(),
+                    aspect_ratio: Some(aspect_ratio),
                     references: Vec::new(),
                 },
                 cancellation,
@@ -293,8 +309,8 @@ async fn generate_image_bytes(
                 app,
                 *runtime_kind,
                 format!(
-                    "Create the requested illustration as PNG with aspect ratio {}.\n{}",
-                    directive.aspect, directive.prompt
+                    "Create the requested illustration as PNG with aspect ratio {}.\n{prompt}",
+                    aspect_ratio.as_str()
                 ),
                 Vec::new(),
                 crate::external_agents::task::ArtifactFormat::Png,
@@ -306,23 +322,26 @@ async fn generate_image_bytes(
     }
 }
 
+/// A directive in an article describes a clip; it attaches no frames, so the
+/// model path always asks for a video generated from a prompt.
 async fn generate_video_bytes(
     app: &AppHandle,
     target: &TaskExecutionTarget,
-    directive: &MediaGenerationDirective,
+    prompt: &str,
+    aspect_ratio: VideoAspectRatio,
+    duration_seconds: u16,
     events: &Channel<TaskStreamEvent>,
     cancellation: &CancellationToken,
 ) -> AppResult<Vec<u8>> {
     match target {
         TaskExecutionTarget::Model(model_target) => {
             let generated = video::generate(
-                app,
                 VideoGenerationRequest {
                     target: model_target.clone(),
-                    prompt: directive.prompt.clone(),
-                    ratio: directive.aspect.clone(),
-                    duration_seconds: directive.duration_seconds,
-                    reference_images: Vec::new(),
+                    prompt: prompt.to_owned(),
+                    aspect_ratio,
+                    duration_seconds,
+                    task: VideoTaskInput::TextToVideo,
                 },
                 cancellation,
                 |_| Ok(()),
@@ -335,8 +354,8 @@ async fn generate_video_bytes(
                 app,
                 *runtime_kind,
                 format!(
-                    "Create a {} second MP4 video with aspect ratio {}.\n{}",
-                    directive.duration_seconds, directive.aspect, directive.prompt
+                    "Create a {duration_seconds} second MP4 video with aspect ratio {}.\n{prompt}",
+                    aspect_ratio.as_str()
                 ),
                 Vec::new(),
                 crate::external_agents::task::ArtifactFormat::Mp4,

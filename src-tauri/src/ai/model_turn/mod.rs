@@ -3,8 +3,8 @@ mod text_stream;
 mod wire;
 
 use crate::ai::{
+    contracts::ModelExecutionTarget,
     contracts::{ModelTurnCapability, ModelTurnRequest, ModelTurnResponse, ProviderKind},
-    models::ModelExecutionTarget,
     transport::SecurityContext,
 };
 use crate::foundation::app_error::AppResult;

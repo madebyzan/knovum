@@ -78,7 +78,7 @@ impl TaskExecutor for ExecutorSpy {
 pub(crate) fn agent_target(capability: ExecutionCapability) -> TaskExecutionTarget {
     let settings = serde_json::from_value(json!({
         "connections":[], "desktopAgents":[{"kind":"codex","enabled":true}],
-        "defaults":{"defaultTarget":{"type":"agent","runtimeKind":"codex"}, "writing":null,"knowledge":null,"visualUnderstanding":null,"translation":null,"imageGeneration":null,"videoGeneration":null}
+        "defaults":{"defaultTarget":{"type":"agent","runtimeKind":"codex"}, "writing":null,"agent":null,"visualUnderstanding":null,"translation":null,"imageGeneration":null,"videoGeneration":null}
     })).unwrap();
     settings::resolve_task_settings(
         settings,

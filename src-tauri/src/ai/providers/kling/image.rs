@@ -1,32 +1,25 @@
-use base64::{engine::general_purpose::STANDARD, Engine};
 use futures::future::BoxFuture;
+use serde_json::{json, Value};
 use tokio_util::sync::CancellationToken;
 
-use super::image_task;
+use super::{image_task, omni_family, picture_value};
 use crate::ai::{
     contracts::{
-        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageReference,
-        ImageReferenceSupport,
+        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageInputMode, MediaForm,
     },
     transport::{http_client, response, SecurityContext},
 };
 use crate::foundation::app_error::{AppError, AppResult};
 
+/// Kling's `/v1/images` tasks, which are asynchronous: a create returns a task id
+/// that `image_task` polls on the same path.
 pub struct KlingImageAdapter;
 
-/// Kling has no file API, so omni-image takes the pixels in the request body.
-const MAX_REFERENCE_BYTES: usize = 8 * 1024 * 1024;
-/// Kling's omni-image models are the ones verified to accept an image list.
-const OMNI_MODELS: [&str; 2] = ["kling-image-o1", "kling-v3-omni"];
-
 impl ImageGenerationCapability for KlingImageAdapter {
-    fn reference_support(&self, _provider: &str, model: &str) -> Option<ImageReferenceSupport> {
-        OMNI_MODELS
-            .contains(&model)
-            .then_some(ImageReferenceSupport {
-                max_images: 1,
-                max_bytes_per_image: MAX_REFERENCE_BYTES,
-            })
+    fn reference_forms(&self) -> &'static [MediaForm] {
+        // Both picture fields take a URL the vendor fetches, or the pixels as raw
+        // Base64 in the body, so inline is the fallback rather than the only form.
+        &[MediaForm::PublicUrl, MediaForm::InlineBase64]
     }
 
     fn generate<'a>(
@@ -36,51 +29,37 @@ impl ImageGenerationCapability for KlingImageAdapter {
         cancellation: &'a CancellationToken,
     ) -> BoxFuture<'a, AppResult<GeneratedImage>> {
         Box::pin(async move {
-            let model = ctx.model.as_str();
-            let (path, payload) = match req.references.first() {
-                Some(reference) => ("images/omni-image", omni_payload(model, req, reference)?),
-                None => (
-                    "images/generations",
-                    serde_json::json!({
-                        "model": model,
-                        "prompt": req.prompt,
-                        "aspect_ratio": aspect_ratio(req.require_aspect_ratio()?),
-                        "n": 1,
-                    }),
-                ),
-            };
-
+            let (path, body) = create_request(&ctx.model, req)?;
             let submit = http_client()
-                .post(format!("{}/v1/{path}", ctx.endpoint.trim_end_matches('/')))
+                .post(format!(
+                    "{}/v1/images/{path}",
+                    ctx.endpoint.trim_end_matches('/')
+                ))
                 .bearer_auth(super::auth::bearer_token(ctx.require_api_key()?)?)
-                .json(&payload)
+                .json(&body)
                 .send();
             let submission_response = tokio::select! {
-                _ = cancellation.cancelled() => return Err(AppError::cancelled("Image generation was cancelled")),
-                response = submit => response.map_err(|e| AppError::new("provider_request_failed", e.to_string()))?,
+                _ = cancellation.cancelled() => {
+                    return Err(AppError::cancelled("Image generation was cancelled"));
+                }
+                sent = submit => sent.map_err(response::provider_error)?,
             };
-
             if !submission_response.status().is_success() {
                 let error_text = response::read_text(submission_response).await?;
                 return Err(AppError::new("provider_request_failed", error_text));
             }
 
-            let submission_response_body: serde_json::Value =
+            let submission: Value =
                 response::read_json(submission_response, response::MAX_CONTROL_JSON_BYTES).await?;
-            if submission_response_body["code"]
-                .as_i64()
-                .unwrap_or_default()
-                != 0
-            {
+            if submission["code"].as_i64().unwrap_or_default() != 0 {
                 return Err(AppError::new(
                     "provider_request_failed",
-                    submission_response_body["message"]
+                    submission["message"]
                         .as_str()
                         .unwrap_or("Kling image submission failed"),
                 ));
             }
-
-            let task_id = submission_response_body["data"]["task_id"]
+            let task_id = submission["data"]["task_id"]
                 .as_str()
                 .ok_or_else(|| {
                     AppError::new(
@@ -90,51 +69,91 @@ impl ImageGenerationCapability for KlingImageAdapter {
                 })?
                 .to_string();
 
-            let task_path = if req.references.is_empty() {
-                "generations"
-            } else {
-                "omni-image"
-            };
+            // The create path is also the query path, so the same name polls it.
             let image_bytes = tokio::select! {
-                _ = cancellation.cancelled() => return Err(AppError::cancelled("Image generation was cancelled")),
-                generated = image_task::poll(ctx, task_path, &task_id) => generated?,
+                _ = cancellation.cancelled() => {
+                    return Err(AppError::cancelled("Image generation was cancelled"));
+                }
+                generated = image_task::poll(ctx, path, &task_id) => generated?,
             };
             Ok(GeneratedImage {
                 bytes: image_bytes,
                 provider: "kling".to_string(),
-                model: model.to_string(),
+                model: ctx.model.clone(),
                 revised_prompt: None,
             })
         })
     }
 }
 
-/// Omni-image refers to its inputs positionally inside the prompt.
-fn omni_payload(
-    model: &str,
-    req: &ImageGenerationInput,
-    reference: &ImageReference,
-) -> AppResult<serde_json::Value> {
-    if reference.width < 300
-        || reference.height < 300
-        || 5 * u64::from(reference.width) < 2 * u64::from(reference.height)
-        || 2 * u64::from(reference.width) > 5 * u64::from(reference.height)
-    {
-        return Err(AppError::invalid(
-            "Kling image editing requires both sides to be at least 300px and an aspect ratio between 1:2.5 and 2.5:1",
-        ));
+/// The `/v1/images` path that takes this request.
+///
+/// The omni family reads a list of pictures from `omni-image`; the classic image
+/// models take one picture in `image` on `images/generations`. Which identifier
+/// each path accepts is published in its `model_name` enum, so the family selects
+/// the path and the catalog decides what the model can be asked to do.
+fn create_request(model: &str, request: &ImageGenerationInput) -> AppResult<(&'static str, Value)> {
+    if omni_family(model) {
+        return Ok(("omni-image", omni_body(model, request)?));
     }
-    Ok(serde_json::json!({
-        "model_name": model,
-        "prompt": format!("In <<<image_1>>>, {}", req.prompt),
-        "image_list": [{ "image": STANDARD.encode(&reference.png) }],
-        "result_type": "single",
-    }))
+    Ok(("generations", classic_body(model, request)?))
 }
 
-fn aspect_ratio(requested: &str) -> &str {
-    match requested {
-        "1:1" | "9:16" | "16:9" | "4:3" | "3:4" | "3:2" | "2:3" => requested,
-        _ => "16:9",
+fn classic_body(model: &str, request: &ImageGenerationInput) -> AppResult<Value> {
+    let mut body = json!({ "model_name": model, "prompt": request.prompt, "n": 1 });
+    with_frame(request, &mut body);
+    match request.references.as_slice() {
+        [] => {}
+        [reference] => body["image"] = json!(picture_value(reference)?),
+        // `generations` publishes one picture field, so a second reference could
+        // only reach the model by dropping the first.
+        [_, ..] => {
+            let mode = ImageInputMode::of(request.references.len());
+            return Err(AppError::capability_not_supported(model, mode.label()));
+        }
+    }
+    Ok(body)
+}
+
+fn omni_body(model: &str, request: &ImageGenerationInput) -> AppResult<Value> {
+    let mut body = json!({
+        "model_name": model,
+        "prompt": omni_prompt(request),
+        "n": 1,
+        "result_type": "single",
+    });
+    with_frame(request, &mut body);
+    if !request.references.is_empty() {
+        let mut image_list = Vec::with_capacity(request.references.len());
+        for reference in &request.references {
+            image_list.push(json!({ "image": picture_value(reference)? }));
+        }
+        body["image_list"] = json!(image_list);
+    }
+    Ok(body)
+}
+
+/// A requested frame is a field both paths honour; no frame means the attached
+/// picture decides it, which is what the API does when the field is absent.
+fn with_frame(request: &ImageGenerationInput, body: &mut Value) {
+    if let Some(aspect_ratio) = request.aspect_ratio {
+        body["aspect_ratio"] = json!(aspect_ratio.as_str());
     }
 }
+
+/// The omni models address their pictures from inside the prompt, so a request
+/// that carries pictures names each position it is answering from.
+fn omni_prompt(request: &ImageGenerationInput) -> String {
+    if request.references.is_empty() {
+        return request.prompt.clone();
+    }
+    let positions = (1..=request.references.len())
+        .map(|position| format!("<<<image_{position}>>>"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    format!("In {positions}, {}", request.prompt)
+}
+
+#[cfg(test)]
+#[path = "tests/image.rs"]
+mod tests;

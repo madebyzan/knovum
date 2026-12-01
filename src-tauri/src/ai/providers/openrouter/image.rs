@@ -1,22 +1,22 @@
+//! The OpenRouter image route: one synchronous `POST /images`, with or without
+//! a picture beside the prompt.
+//!
+//! Which models read a picture, and how many, is the catalog's answer, and the
+//! shared layer has already refused a request it does not allow and delivered the
+//! picture in a form this route takes. Nothing here re-checks a limit.
+
 use futures::future::BoxFuture;
 use serde::Deserialize;
+use serde_json::{json, Value};
 use tokio_util::sync::CancellationToken;
 
 use super::endpoint;
-use crate::ai::providers::image_references::{self, ReferenceApi, MAX_INLINE_REFERENCE_BYTES};
 use crate::ai::{
-    contracts::{
-        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageReferenceSupport,
-    },
+    contracts::{GeneratedImage, ImageGenerationCapability, ImageGenerationInput, MediaForm},
+    providers::image_references::{self, ReferenceApi},
     transport::{http_client, response, SecurityContext},
 };
 use crate::foundation::app_error::{AppError, AppResult};
-
-/// The ratios OpenRouter's `/images` endpoint accepts; anything else is left
-/// out so the provider applies its own default.
-const ASPECT_RATIOS: [&str; 9] = [
-    "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "9:21",
-];
 
 pub struct OpenRouterImageAdapter;
 
@@ -31,11 +31,10 @@ struct GeneratedImageSource {
 }
 
 impl ImageGenerationCapability for OpenRouterImageAdapter {
-    fn reference_support(&self, provider: &str, model: &str) -> Option<ImageReferenceSupport> {
-        ReferenceApi::for_model(provider, model).map(|_| ImageReferenceSupport {
-            max_images: 1,
-            max_bytes_per_image: MAX_INLINE_REFERENCE_BYTES,
-        })
+    /// `input_references[].image_url.url` takes an https URL as readily as a
+    /// `data:` URI, so a configured object storage keeps the body short.
+    fn reference_forms(&self) -> &'static [MediaForm] {
+        &[MediaForm::PublicUrl, MediaForm::InlineBase64]
     }
 
     fn generate<'a>(
@@ -45,17 +44,14 @@ impl ImageGenerationCapability for OpenRouterImageAdapter {
         cancellation: &'a CancellationToken,
     ) -> BoxFuture<'a, AppResult<GeneratedImage>> {
         Box::pin(async move {
-            if let Some(reference) = req.references.first() {
-                let api = ReferenceApi::for_model(&ctx.provider, &ctx.model).ok_or_else(|| {
-                    AppError::capability_not_supported(
-                        &ctx.provider,
-                        "image generation from a reference image",
-                    )
-                })?;
+            // An edit is the same route with a picture attached, and every
+            // OpenAI-family shape for that lives with `image_references`.
+            if !req.references.is_empty() {
                 let bytes = image_references::generate_from_reference(
-                    api,
+                    ReferenceApi::OpenRouter,
                     ctx,
-                    &reference.png,
+                    &req.references,
+                    req.aspect_ratio,
                     &req.prompt,
                     cancellation,
                 )
@@ -69,19 +65,11 @@ impl ImageGenerationCapability for OpenRouterImageAdapter {
                 });
             }
 
-            let mut payload = serde_json::json!({
-                "model": ctx.model,
-                "prompt": req.prompt,
-            });
-            let ratio = req.require_aspect_ratio()?;
-            if ASPECT_RATIOS.contains(&ratio) {
-                payload["aspect_ratio"] = serde_json::json!(ratio);
-            }
-
+            let body = text_to_image_payload(&ctx.model, req)?;
             let send = http_client()
                 .post(format!("{}/images", endpoint(&ctx.endpoint)))
                 .bearer_auth(ctx.require_api_key()?)
-                .json(&payload)
+                .json(&body)
                 .send();
             let generation_response = tokio::select! {
                 _ = cancellation.cancelled() => {
@@ -101,13 +89,34 @@ impl ImageGenerationCapability for OpenRouterImageAdapter {
             let item = body.data.into_iter().next().ok_or_else(|| {
                 AppError::new("empty_response", "AI image provider returned no image")
             })?;
-            let bytes = response::decode_image(&item.b64_json)?;
+
             Ok(GeneratedImage {
-                bytes,
+                bytes: response::decode_image(&item.b64_json)?,
                 provider: ctx.provider.clone(),
                 model: ctx.model.clone(),
                 revised_prompt: None,
             })
         })
     }
+}
+
+/// The prompt-only request. `/images` answers inline base64 unless
+/// `response_format` asks for a signed URL, so none is sent: Knovum keeps the
+/// bytes either way, and a URL has an expiry the person never asked for.
+pub(super) fn text_to_image_payload(model: &str, req: &ImageGenerationInput) -> AppResult<Value> {
+    let aspect_ratio = match req.aspect_ratio {
+        Some(ratio) => ratio,
+        // Words alone decide the picture, so the words have to carry its frame.
+        None => {
+            return Err(AppError::new(
+                "invalid_request",
+                "A text-to-image request needs an aspect ratio",
+            ));
+        }
+    };
+    Ok(json!({
+        "model": model,
+        "prompt": req.prompt,
+        "aspect_ratio": aspect_ratio.as_str(),
+    }))
 }

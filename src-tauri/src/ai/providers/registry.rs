@@ -388,14 +388,14 @@ const PROVIDERS: &[ProviderDescriptor] = &[
         "Perplexity AI",
         "https://api.perplexity.ai/",
         NO_PRESETS,
-        TEXT,
+        TEXT_VISION,
     ),
     define_provider(
         ProviderKind::Cohere,
         "Cohere",
         "https://api.cohere.ai/compatibility/v1/",
         NO_PRESETS,
-        TEXT,
+        TEXT_VISION,
     ),
     define_provider(
         ProviderKind::Baidu,
@@ -430,7 +430,7 @@ const PROVIDERS: &[ProviderDescriptor] = &[
         "iFlytek Spark",
         "https://spark-api-open.xf-yun.com/v1/",
         NO_PRESETS,
-        TEXT,
+        TEXT_VISION,
     ),
     define_provider(
         ProviderKind::Cerebras,

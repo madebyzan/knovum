@@ -1,5 +1,4 @@
 mod image;
-mod upload;
 mod video;
 
 #[cfg(test)]

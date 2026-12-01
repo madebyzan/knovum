@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
-use super::media::{ImageGenerationCapability, VideoGenerationCapability};
+use super::{ImageGenerationCapability, VideoGenerationCapability};
 
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS, schemars::JsonSchema,
@@ -92,8 +92,8 @@ pub enum ExecutionCapability {
 pub enum RoutingPurpose {
     #[serde(rename = "writing")]
     Writing,
-    #[serde(rename = "knowledge")]
-    Knowledge,
+    #[serde(rename = "agent")]
+    Agent,
     #[serde(rename = "visual-understanding")]
     VisualUnderstanding,
     #[serde(rename = "translation")]
@@ -107,9 +107,7 @@ pub enum RoutingPurpose {
 impl RoutingPurpose {
     pub const fn execution_capability(self) -> ExecutionCapability {
         match self {
-            Self::Writing | Self::Knowledge | Self::Translation => {
-                ExecutionCapability::TextGeneration
-            }
+            Self::Writing | Self::Agent | Self::Translation => ExecutionCapability::TextGeneration,
             Self::VisualUnderstanding => ExecutionCapability::VisionUnderstanding,
             Self::ImageGeneration => ExecutionCapability::ImageGeneration,
             Self::VideoGeneration => ExecutionCapability::VideoGeneration,

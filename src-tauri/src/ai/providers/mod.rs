@@ -12,6 +12,7 @@ pub mod moonshot;
 pub mod openai;
 pub mod openrouter;
 pub mod qianwenai;
+pub mod reference_delivery;
 pub mod registry;
 pub mod siliconflow;
 pub mod together;

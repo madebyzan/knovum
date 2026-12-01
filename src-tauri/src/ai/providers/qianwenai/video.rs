@@ -1,66 +1,32 @@
+//! Video generation through the QianwenAI gateway.
+//!
+//! That gateway mirrors the DashScope native AIGC paths, request bodies and
+//! task polling verbatim behind a single global root, so this adapter posts the
+//! same protocol table instead of keeping a second copy that could drift.
+
 use futures::future::BoxFuture;
-use serde::{Deserialize, Serialize};
 use tokio_util::sync::CancellationToken;
 
 use super::api_root;
 use crate::ai::{
     contracts::{
-        GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
+        GeneratedVideo, MediaForm, VideoGenerationCapability, VideoGenerationInput,
         VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
     },
+    providers::dashscope::protocol::{self, WanOutput},
     transport::{http_client, response, SecurityContext},
 };
 use crate::foundation::app_error::{AppError, AppResult};
 
 pub struct QianwenAiVideoAdapter;
 
-#[derive(Serialize)]
-struct VideoSynthesisPayload<'a> {
-    model: &'a str,
-    input: VideoInput<'a>,
-    parameters: VideoParameters<'a>,
-}
-
-#[derive(Serialize)]
-struct VideoInput<'a> {
-    prompt: &'a str,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    media: Vec<VideoMediaReference<'a>>,
-}
-
-#[derive(Serialize)]
-struct VideoMediaReference<'a> {
-    #[serde(rename = "type")]
-    kind: &'static str,
-    url: &'a str,
-}
-
-#[derive(Serialize)]
-struct VideoParameters<'a> {
-    resolution: &'static str,
-    ratio: &'a str,
-    duration: u8,
-    prompt_extend: bool,
-    watermark: bool,
-}
-
-#[derive(Deserialize)]
-struct VideoEnvelope {
-    output: Option<VideoTaskOutput>,
-    code: Option<String>,
-    message: Option<String>,
-}
-
-#[derive(Deserialize)]
-struct VideoTaskOutput {
-    task_id: String,
-    task_status: String,
-    video_url: Option<String>,
-    code: Option<String>,
-    message: Option<String>,
-}
-
 impl VideoGenerationCapability for QianwenAiVideoAdapter {
+    /// Every Alibaba video field reads a public URL, an `oss://` temporary URL
+    /// or a base64 data URI, so either delivered form is one the API takes.
+    fn reference_forms(&self) -> &'static [MediaForm] {
+        &[MediaForm::PublicUrl, MediaForm::InlineBase64]
+    }
+
     fn submit<'a>(
         &'a self,
         ctx: &'a SecurityContext,
@@ -69,20 +35,12 @@ impl VideoGenerationCapability for QianwenAiVideoAdapter {
         Box::pin(async move {
             let secret = ctx.require_api_key()?;
             let root = api_root(&ctx.endpoint);
-            let payload = build_video_payload(
-                &ctx.model,
-                &req.prompt,
-                &req.ratio,
-                req.duration_seconds,
-                &req.reference_images,
-            );
+            let submission = protocol::create_wan_request(&ctx.model, req)?;
             let raw = http_client()
-                .post(format!(
-                    "{root}/services/aigc/video-generation/video-synthesis"
-                ))
+                .post(format!("{root}/{}", submission.path))
                 .bearer_auth(secret)
                 .header("X-DashScope-Async", "enable")
-                .json(&payload)
+                .json(&submission.request)
                 .send()
                 .await
                 .map_err(transport_error)?;
@@ -127,38 +85,9 @@ impl VideoGenerationCapability for QianwenAiVideoAdapter {
     }
 }
 
-fn build_video_payload<'a>(
-    model: &'a str,
-    prompt: &'a str,
-    ratio: &'a str,
-    duration_seconds: u8,
-    references: &'a [String],
-) -> VideoSynthesisPayload<'a> {
-    VideoSynthesisPayload {
-        model,
-        input: VideoInput {
-            prompt,
-            media: references
-                .iter()
-                .map(|url| VideoMediaReference {
-                    kind: "reference_image",
-                    url,
-                })
-                .collect(),
-        },
-        parameters: VideoParameters {
-            resolution: "720P",
-            ratio,
-            duration: duration_seconds,
-            prompt_extend: true,
-            watermark: false,
-        },
-    }
-}
-
-async fn decode_video_envelope(raw: reqwest::Response) -> AppResult<VideoTaskOutput> {
+async fn decode_video_envelope(raw: reqwest::Response) -> AppResult<WanOutput> {
     let status = raw.status();
-    let envelope: VideoEnvelope =
+    let envelope: protocol::WanResponse =
         response::read_json(raw, response::MAX_CONTROL_JSON_BYTES).await?;
     if !status.is_success() {
         return Err(video_api_error(envelope.code, envelope.message));
@@ -168,7 +97,7 @@ async fn decode_video_envelope(raw: reqwest::Response) -> AppResult<VideoTaskOut
         .ok_or_else(|| video_api_error(envelope.code, envelope.message))
 }
 
-fn parse_video_status(output: VideoTaskOutput) -> AppResult<VideoGenerationStatus> {
+fn parse_video_status(output: WanOutput) -> AppResult<VideoGenerationStatus> {
     match output.task_status.as_str() {
         "SUCCEEDED" => {
             let video_url = output.video_url.ok_or_else(|| {

@@ -5,7 +5,7 @@ use crate::ai::{
         ChatRequest, ChatResponse, ModelContentPart, ModelMessage, ModelRole, ModelToolChoice,
         ModelTurnRequest, StreamFrameStream,
     },
-    models::{CompletionRequest, ModelExecutionTarget},
+    contracts::{CompletionRequest, ModelExecutionTarget},
 };
 use crate::foundation::app_error::{AppError, AppResult};
 

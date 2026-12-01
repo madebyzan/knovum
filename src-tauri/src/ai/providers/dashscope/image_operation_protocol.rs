@@ -1,3 +1,9 @@
+//! The two response shapes the Alibaba image paths answer with, and where each
+//! of them puts the picture.
+//!
+//! The request side of this protocol belongs to `image_protocol` and
+//! `image_request`, which both Alibaba adapters read.
+
 use serde::Deserialize;
 
 #[derive(Deserialize)]
@@ -17,9 +23,12 @@ pub struct Output {
     pub message: Option<String>,
 }
 
+/// A picture of the legacy `output.results[]` shape, which also carries the
+/// prompt the model actually drew from.
 #[derive(Deserialize)]
 pub struct GeneratedImageLocation {
     pub url: String,
+    pub actual_prompt: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -37,37 +46,19 @@ pub struct ChoiceContent {
     pub image: Option<String>,
 }
 
-pub fn request(
-    model: &str,
-    reference_url: &str,
-    prompt: &str,
-) -> (&'static str, serde_json::Value) {
-    (
-        "services/aigc/image-generation/generation",
-        serde_json::json!({
-            "model": model,
-            "input": { "messages": [{
-                "role": "user",
-                "content": [{ "image": reference_url }, { "text": prompt }]
-            }]},
-            "parameters": { "n": 1, "prompt_extend": true, "watermark": false }
-        }),
-    )
-}
-
-pub fn image_url(output: &Output) -> Option<&str> {
-    if let Some(url) = output
-        .results
-        .as_ref()
-        .and_then(|results| results.first())
-        .map(|generated_image| generated_image.url.as_str())
-    {
-        return Some(url);
+/// The picture this answer carries, and the prompt it was drawn from where the
+/// path reports one.
+pub fn image_location(output: &Output) -> Option<(&str, Option<String>)> {
+    if let Some(generated_image) = output.results.as_ref().and_then(|results| results.first()) {
+        return Some((
+            generated_image.url.as_str(),
+            generated_image.actual_prompt.clone(),
+        ));
     }
     output
         .choices
         .as_ref()?
         .iter()
         .flat_map(|choice| &choice.message.content)
-        .find_map(|content| content.image.as_deref())
+        .find_map(|content| content.image.as_deref().map(|url| (url, None)))
 }

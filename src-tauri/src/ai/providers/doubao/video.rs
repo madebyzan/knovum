@@ -45,22 +45,7 @@ impl VideoGenerationCapability for DoubaoVideoAdapter {
             let client = http_client();
 
             let model = ctx.model.as_str();
-
-            let mut content = vec![serde_json::json!({
-                "type": "text",
-                "text": req.prompt,
-            })];
-            if let Some(first_image) = req.reference_images.first() {
-                content.push(serde_json::json!({
-                    "type": "image_url",
-                    "image_url": { "url": first_image }
-                }));
-            }
-
-            let body = serde_json::json!({
-                "model": model,
-                "content": content,
-            });
+            let body = super::request::task_payload(model, req);
 
             let submission_response = client
                 .post(format!("{endpoint}/contents/generations/tasks"))

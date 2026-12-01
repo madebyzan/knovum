@@ -1,86 +1,59 @@
 use futures::future::BoxFuture;
+use serde_json::Value;
 use tokio_util::sync::CancellationToken;
 
+use super::video_task;
 use crate::ai::{
     contracts::{
-        GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
+        GeneratedVideo, MediaForm, VideoGenerationCapability, VideoGenerationInput,
         VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
     },
     transport::{http_client, response, SecurityContext},
 };
 use crate::foundation::app_error::{AppError, AppResult};
 
+/// Kling's `/v1/videos` tasks. The adapter names no limits: a task arrives
+/// already checked against the model's spec, with its pictures delivered in the
+/// form declared here.
 pub struct KlingVideoAdapter;
 
 impl VideoGenerationCapability for KlingVideoAdapter {
+    fn reference_forms(&self) -> &'static [MediaForm] {
+        // Every picture field on these endpoints takes a URL the vendor fetches
+        // or the pixels inline, and Kling has no file API to upload to, so
+        // inline is the fallback rather than the only route.
+        &[MediaForm::PublicUrl, MediaForm::InlineBase64]
+    }
+
     fn submit<'a>(
         &'a self,
         ctx: &'a SecurityContext,
         req: &'a VideoGenerationInput,
     ) -> BoxFuture<'a, AppResult<VideoGenerationSubmission>> {
         Box::pin(async move {
-            let api_key = ctx.require_api_key()?;
-            let model = ctx.model.as_str();
-
-            let ratio = match req.ratio.as_str() {
-                "9:16" | "portrait" => "9:16",
-                "1:1" | "square" => "1:1",
-                _ => "16:9",
-            };
-            let duration_str = if req.duration_seconds >= 10 {
-                "10"
-            } else {
-                "5"
-            };
-
-            let has_image = req.reference_images.first();
-            let action = if has_image.is_some() {
-                "image2video"
-            } else {
-                "text2video"
-            };
-
-            let mut payload = serde_json::json!({
-                "model": model,
-                "prompt": req.prompt,
-                "duration": duration_str,
-            });
-            if let Some(img) = has_image {
-                let pure_payload = img.split_once(";base64,").map(|(_, b)| b).unwrap_or(img);
-                payload["image"] = serde_json::json!(pure_payload);
-            } else {
-                payload["aspect_ratio"] = serde_json::json!(ratio);
-            }
-
-            let endpoint = ctx.endpoint.trim_end_matches('/');
-            let submit_url = format!("{endpoint}/v1/videos/{action}");
-            let client = http_client();
-
-            let submission_response = client
-                .post(&submit_url)
-                .bearer_auth(super::auth::bearer_token(api_key)?)
-                .json(&payload)
+            let (action, body) = video_task::create(&ctx.model, req)?;
+            let url = format!("{}/v1/videos/{action}", ctx.endpoint.trim_end_matches('/'));
+            let submission_response = http_client()
+                .post(&url)
+                .bearer_auth(super::auth::bearer_token(ctx.require_api_key()?)?)
+                .json(&body)
                 .send()
                 .await
-                .map_err(|e| AppError::new("provider_request_failed", e.to_string()))?;
-
+                .map_err(response::provider_error)?;
             if !submission_response.status().is_success() {
-                let error_text = response::read_text(submission_response).await?;
-                return Err(AppError::new("provider_request_failed", error_text));
+                return Err(AppError::new(
+                    "provider_request_failed",
+                    response::read_text(submission_response).await?,
+                ));
             }
 
-            let init_val: serde_json::Value =
+            let submission: Value =
                 response::read_json(submission_response, response::MAX_CONTROL_JSON_BYTES).await?;
-
-            let raw_task_id = init_val["data"]["task_id"]
-                .as_str()
-                .ok_or_else(|| AppError::new("invalid_response", "Missing Kling task_id"))?;
-            let task_id = format!("{action}/{raw_task_id}");
-
+            let task_id = video_task::created_task_id(&submission)?;
             Ok(VideoGenerationSubmission {
-                operation_id: task_id,
+                operation_id: format!("{action}/{task_id}"),
                 provider: "kling".to_string(),
-                model: model.to_string(),
+                model: ctx.model.clone(),
             })
         })
     }
@@ -88,33 +61,47 @@ impl VideoGenerationCapability for KlingVideoAdapter {
     fn status<'a>(
         &'a self,
         ctx: &'a SecurityContext,
-        task_id: &'a str,
+        operation_id: &'a str,
     ) -> BoxFuture<'a, AppResult<VideoGenerationStatus>> {
         Box::pin(async move {
-            let api_key = ctx.require_api_key()?;
-            let endpoint = ctx.endpoint.trim_end_matches('/');
-            let client = http_client();
-
-            let query_path = if task_id.contains('/') {
-                task_id.to_string()
-            } else {
-                format!("text2video/{task_id}")
-            };
-            let query_url = format!("{endpoint}/v1/videos/{query_path}");
-            let query_response = client
+            // The operation id carries the path the task was created on, because
+            // that path is the only one that answers for the task.
+            let (action, task_id) = operation_id.split_once('/').ok_or_else(|| {
+                AppError::invalid(format!(
+                    "Malformed Kling video operation id '{operation_id}'"
+                ))
+            })?;
+            let query_url = format!(
+                "{}/v1/videos/{action}/{task_id}",
+                ctx.endpoint.trim_end_matches('/')
+            );
+            let query_response = http_client()
                 .get(&query_url)
-                .bearer_auth(super::auth::bearer_token(api_key)?)
+                .bearer_auth(super::auth::bearer_token(ctx.require_api_key()?)?)
                 .send()
                 .await
-                .map_err(|e| AppError::new("provider_request_failed", e.to_string()))?
-                .error_for_status()
-                .map_err(|e| AppError::new("provider_request_failed", e.to_string()))?;
+                .map_err(response::provider_error)?;
+            if !query_response.status().is_success() {
+                return Err(AppError::new(
+                    "provider_request_failed",
+                    response::read_text(query_response).await?,
+                ));
+            }
 
-            let payload: serde_json::Value =
+            let payload: Value =
                 response::read_json(query_response, response::MAX_CONTROL_JSON_BYTES).await?;
-
-            let status = payload["data"]["task_status"].as_str().unwrap_or_default();
-            parse_status(status, &payload)
+            if payload["code"].as_i64().unwrap_or_default() != 0 {
+                return Err(AppError::new(
+                    "provider_request_failed",
+                    payload["message"]
+                        .as_str()
+                        .unwrap_or("Kling video task query failed"),
+                ));
+            }
+            parse_status(
+                payload["data"]["task_status"].as_str().unwrap_or_default(),
+                &payload,
+            )
         })
     }
 
@@ -131,7 +118,8 @@ impl VideoGenerationCapability for KlingVideoAdapter {
     }
 }
 
-fn parse_status(status: &str, payload: &serde_json::Value) -> AppResult<VideoGenerationStatus> {
+/// Kling's published task statuses, with the video URL that comes with success.
+fn parse_status(status: &str, payload: &Value) -> AppResult<VideoGenerationStatus> {
     match status {
         "succeed" => {
             let video_url = payload["data"]["task_result"]["videos"][0]["url"]
@@ -140,15 +128,12 @@ fn parse_status(status: &str, payload: &serde_json::Value) -> AppResult<VideoGen
                 .to_string();
             Ok(VideoGenerationStatus::Succeeded { video_url })
         }
-        "failed" => {
-            let message = payload["data"]["task_status_msg"]
+        "failed" => Ok(VideoGenerationStatus::Failed {
+            error_message: payload["data"]["task_status_msg"]
                 .as_str()
                 .unwrap_or("Kling generation failed")
-                .to_string();
-            Ok(VideoGenerationStatus::Failed {
-                error_message: message,
-            })
-        }
+                .to_string(),
+        }),
         "submitted" => Ok(VideoGenerationStatus::Pending { progress_pct: None }),
         "processing" => Ok(VideoGenerationStatus::Processing { progress_pct: None }),
         _ => Err(AppError::new(

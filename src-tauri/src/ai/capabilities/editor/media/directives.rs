@@ -1,13 +1,19 @@
 use percent_encoding::percent_decode_str;
 
+use crate::ai::contracts::{ImageAspectRatio, VideoAspectRatio};
 use crate::spaces::assets::markdown_media;
 
 const MEDIA_DIRECTIVE_SCHEME: &str = "knovum-gen://";
 pub(super) const MAX_GENERATED_MEDIA_PER_TURN: usize = 16;
 const MAX_PROMPT_CHARS: usize = 1_500;
-const DEFAULT_VIDEO_DURATION_SECONDS: u8 = 5;
-const MIN_VIDEO_DURATION_SECONDS: u8 = 4;
-const MAX_VIDEO_DURATION_SECONDS: u8 = 10;
+/// The clip lengths an article may ask for. Which lengths one model generates
+/// is that model's spec, checked when the clip is generated.
+const DEFAULT_VIDEO_DURATION_SECONDS: u16 = 5;
+const MIN_VIDEO_DURATION_SECONDS: u16 = 4;
+const MAX_VIDEO_DURATION_SECONDS: u16 = 10;
+/// The frame a directive keeps when it asks for one the product does not offer.
+const DEFAULT_IMAGE_ASPECT_RATIO: ImageAspectRatio = ImageAspectRatio::Widescreen;
+const DEFAULT_VIDEO_ASPECT_RATIO: VideoAspectRatio = VideoAspectRatio::Widescreen;
 
 /// Modalities supported by Knovum's inline Markdown generation directive protocol
 /// (`knovum-gen://<kind>?prompt=...`). Extending Knovum with future modalities (e.g. audio)
@@ -35,12 +41,29 @@ impl EditorMediaKind {
     }
 }
 
+/// One directive a writing model emitted, with the frame it asked for already
+/// typed: `aspect` and `duration` are untrusted URL query values, so what
+/// survives parsing is a frame and a length the product offers, and nothing else.
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
-pub(crate) struct MediaGenerationDirective {
-    pub(crate) kind: EditorMediaKind,
-    pub(crate) prompt: String,
-    pub(crate) aspect: String,
-    pub(crate) duration_seconds: u8,
+pub(crate) enum MediaGenerationDirective {
+    Image {
+        prompt: String,
+        aspect_ratio: ImageAspectRatio,
+    },
+    Video {
+        prompt: String,
+        aspect_ratio: VideoAspectRatio,
+        duration_seconds: u16,
+    },
+}
+
+impl MediaGenerationDirective {
+    pub(crate) fn kind(&self) -> EditorMediaKind {
+        match self {
+            Self::Image { .. } => EditorMediaKind::Image,
+            Self::Video { .. } => EditorMediaKind::Video,
+        }
+    }
 }
 
 pub(crate) fn collect_directives(markdown: &str) -> Vec<MediaGenerationDirective> {
@@ -64,7 +87,7 @@ pub(crate) fn parse_directive(dest_url: &str) -> Option<MediaGenerationDirective
     let kind = EditorMediaKind::from_host(host)?;
 
     let mut prompt = None;
-    let mut aspect = "16:9".to_owned();
+    let mut aspect = None;
     let mut duration_seconds = DEFAULT_VIDEO_DURATION_SECONDS;
 
     for pair in query.split('&') {
@@ -78,16 +101,9 @@ pub(crate) fn parse_directive(dest_url: &str) -> Option<MediaGenerationDirective
             "prompt" if !trimmed.is_empty() => {
                 prompt = Some(trimmed.chars().take(MAX_PROMPT_CHARS).collect::<String>());
             }
-            "aspect" => {
-                if matches!(
-                    trimmed,
-                    "1:1" | "3:2" | "2:3" | "4:3" | "3:4" | "16:9" | "9:16"
-                ) {
-                    aspect = trimmed.to_owned();
-                }
-            }
+            "aspect" => aspect = Some(trimmed.to_owned()),
             "duration" => {
-                if let Ok(parsed) = trimmed.parse::<u8>() {
+                if let Ok(parsed) = trimmed.parse::<u16>() {
                     duration_seconds =
                         parsed.clamp(MIN_VIDEO_DURATION_SECONDS, MAX_VIDEO_DURATION_SECONDS);
                 }
@@ -96,14 +112,41 @@ pub(crate) fn parse_directive(dest_url: &str) -> Option<MediaGenerationDirective
         }
     }
 
-    Some(MediaGenerationDirective {
-        kind,
-        prompt: prompt?,
-        aspect,
-        duration_seconds: if kind == EditorMediaKind::Video {
-            duration_seconds
-        } else {
-            0
+    let prompt = prompt?;
+    Some(match kind {
+        EditorMediaKind::Image => MediaGenerationDirective::Image {
+            prompt,
+            aspect_ratio: image_aspect_ratio(aspect.as_deref()),
+        },
+        EditorMediaKind::Video => MediaGenerationDirective::Video {
+            prompt,
+            aspect_ratio: video_aspect_ratio(aspect.as_deref()),
+            duration_seconds,
         },
     })
+}
+
+/// The frame an image directive asked for. The value is an untrusted query
+/// string, so one the vocabulary does not have keeps the frame an article is
+/// written in: the picture is still generated, in a frame Knovum offers.
+fn image_aspect_ratio(requested: Option<&str>) -> ImageAspectRatio {
+    requested
+        .and_then(|value| {
+            ImageAspectRatio::ALL
+                .into_iter()
+                .find(|ratio| ratio.as_str() == value)
+        })
+        .unwrap_or(DEFAULT_IMAGE_ASPECT_RATIO)
+}
+
+/// The same for a clip, whose vocabulary is narrower: a video is played, so the
+/// frames a player fills are the only ones on offer.
+fn video_aspect_ratio(requested: Option<&str>) -> VideoAspectRatio {
+    requested
+        .and_then(|value| {
+            VideoAspectRatio::ALL
+                .into_iter()
+                .find(|ratio| ratio.as_str() == value)
+        })
+        .unwrap_or(DEFAULT_VIDEO_ASPECT_RATIO)
 }

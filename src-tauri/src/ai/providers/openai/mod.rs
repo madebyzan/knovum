@@ -1,4 +1,7 @@
-mod image;
+pub(crate) mod image;
+
+#[cfg(test)]
+mod tests;
 
 pub use image::OpenAiImageAdapter;
 

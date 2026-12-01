@@ -1,4 +1,5 @@
 mod image;
+mod image_task;
 mod video;
 
 pub use image::QianwenAiImageAdapter;

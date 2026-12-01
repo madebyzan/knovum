@@ -7,7 +7,7 @@ use tokio_util::sync::CancellationToken;
 use super::{ExecutionSource, TaskExecutionTarget};
 use crate::ai::{
     capabilities::{chat, vision},
-    models::{CompletionOutput, CompletionRequest, ImageAnalysisRequest, ModelExecutionTarget},
+    contracts::{CompletionOutput, CompletionRequest, ImageAnalysisRequest, ModelExecutionTarget},
     usage::UsagePurpose,
 };
 use crate::foundation::app_error::{AppError, AppResult};

@@ -3,7 +3,7 @@ use serde_json::json;
 fn configured() -> serde_json::Value {
     json!({
         "connections":[], "desktopAgents":[{"kind":"codex","enabled":true}],
-        "defaults":{"defaultTarget":{"type":"agent","runtimeKind":"codex"},"writing":null,"knowledge":null,"visualUnderstanding":null,"translation":null,"imageGeneration":null,"videoGeneration":null}
+        "defaults":{"defaultTarget":{"type":"agent","runtimeKind":"codex"},"writing":null,"agent":null,"visualUnderstanding":null,"translation":null,"imageGeneration":null,"videoGeneration":null}
     })
 }
 #[test]
@@ -16,12 +16,12 @@ fn local_model_contract_does_not_accept_an_agent_identity() {
 #[test]
 fn explicit_override_precedes_the_default_execution_method() {
     let mut value = configured();
-    value["defaults"]["knowledge"] = json!({"type":"agent","runtimeKind":"qoder_cli"});
+    value["defaults"]["agent"] = json!({"type":"agent","runtimeKind":"qoder_cli"});
     let settings: AiSettings = serde_json::from_value(value).unwrap();
     assert_eq!(
         settings
             .defaults
-            .target(crate::ai::contracts::RoutingPurpose::Knowledge),
+            .target(crate::ai::contracts::RoutingPurpose::Agent),
         Some(crate::ai::tasks::TaskTarget::Agent {
             runtime_kind: crate::ai::contracts::ExternalAgentKind::QoderCli
         })
@@ -83,4 +83,50 @@ fn settings_reject_url_credentials_without_reflecting_them() {
     assert_eq!(error.code, "invalid_request");
     assert_eq!(error.message, "AI provider Base URL is invalid");
     assert!(!error.message.contains("secret"));
+}
+
+#[test]
+fn available_models_projects_specs_defaults_and_filters_by_capability() {
+    let mut value = configured();
+    value["connections"] = json!([
+        {
+            "id": "dash",
+            "name": "DashScope",
+            "provider": "qwen",
+            "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+            "models": [
+                {
+                    "id": "wan",
+                    "name": "Wan 2.7 I2V",
+                    "model": "wan2.7-i2v",
+                    "capabilities": ["video-generation"],
+                    "builtinAgent": false
+                },
+                {
+                    "id": "qwen-img",
+                    "name": "Qwen Image",
+                    "model": "qwen-image-2.0",
+                    "capabilities": ["image-generation"],
+                    "builtinAgent": false
+                }
+            ]
+        }
+    ]);
+    value["defaults"]["videoGeneration"] =
+        json!({"type": "model", "connectionId": "dash", "modelId": "wan"});
+    let settings: AiSettings = serde_json::from_value(value).unwrap();
+
+    let all = super::available_models::project(&settings, None);
+    assert_eq!(all.len(), 2);
+
+    let video_only =
+        super::available_models::project(&settings, Some(ExecutionCapability::VideoGeneration));
+    assert_eq!(video_only.len(), 1);
+    assert_eq!(video_only[0].model_id, "wan");
+    assert_eq!(
+        video_only[0].default_for,
+        vec![crate::ai::contracts::RoutingPurpose::VideoGeneration]
+    );
+    assert!(video_only[0].video.is_some());
+    assert!(video_only[0].image.is_none());
 }

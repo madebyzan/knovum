@@ -5,7 +5,7 @@ use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
 use crate::ai::{
-    models::{CompletionOutput, ImageAnalysisRequest},
+    contracts::{CompletionOutput, ImageAnalysisRequest},
     transport::SecurityContext,
 };
 use crate::foundation::app_error::{AppError, AppResult};

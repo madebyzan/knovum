@@ -1,10 +1,13 @@
-use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
 use crate::ai::{
-    contracts::{GeneratedVideo, VideoGenerationInput},
-    models::ModelExecutionTarget,
-    providers::resolve_provider,
+    contracts::ModelExecutionTarget,
+    contracts::{
+        GeneratedVideo, ImageReference, VideoAspectRatio, VideoGenerationInput, VideoInputMode,
+        VideoTaskInput,
+    },
+    models::spec::{self, VideoModelSpec},
+    providers::{reference_delivery, resolve_provider},
     transport::SecurityContext,
 };
 use crate::foundation::app_error::{AppError, AppResult};
@@ -13,41 +16,50 @@ pub mod materialize;
 mod output;
 pub use materialize::materialize;
 
-const MAX_INLINE_REFERENCES_BYTES: usize = 64 * 1024 * 1024;
-
 #[derive(Debug)]
 pub struct VideoGenerationRequest {
     pub target: ModelExecutionTarget,
     pub prompt: String,
-    pub ratio: String,
-    pub duration_seconds: u8,
-    pub reference_images: Vec<String>,
+    pub aspect_ratio: VideoAspectRatio,
+    pub duration_seconds: u16,
+    /// What the person asked the model to generate from, with the frames still
+    /// as rendered pixels.
+    pub task: VideoTaskInput<ImageReference>,
+}
+
+/// The spec of the model a request would run on: the input modes, frames and
+/// lengths a caller may offer, and the budget every frame has to fit.
+pub fn model_spec(target: &ModelExecutionTarget) -> AppResult<VideoModelSpec> {
+    spec::of_target(target)?
+        .video
+        .ok_or_else(|| AppError::capability_not_supported(target.model(), "video generation"))
 }
 
 pub async fn generate(
-    _app: &AppHandle,
     request: VideoGenerationRequest,
     cancellation: &CancellationToken,
     stage: impl Fn(&str) -> Result<(), String> + Send + Sync + 'static,
 ) -> AppResult<GeneratedVideo> {
-    validate(&request)?;
     let kind = request.target.model_provider_kind()?;
     let provider = resolve_provider(kind);
     let video_generation = provider.as_video_generation().ok_or_else(|| {
         AppError::capability_not_supported(request.target.provider(), "video generation")
     })?;
+    let spec = model_spec(&request.target)?;
+    validate(&request, &spec)?;
 
-    let prepared_images = prepare_reference_images(
-        request.reference_images,
-        video_generation.accepts_reference_urls(),
+    let task = reference_delivery::deliver_task(
+        request.task,
+        video_generation.reference_forms(),
+        cancellation,
     )
     .await?;
     let ctx = SecurityContext::from_target(&request.target).await?;
     let req = VideoGenerationInput {
         prompt: request.prompt,
-        ratio: request.ratio,
+        aspect_ratio: request.aspect_ratio,
         duration_seconds: request.duration_seconds,
-        reference_images: prepared_images,
+        task,
     };
 
     video_generation
@@ -55,98 +67,59 @@ pub async fn generate(
         .await
 }
 
-/// Reference delivery follows one rule: with user-configured object storage
-/// the pixels are uploaded once and the API fetches them by URL; without it
-/// they travel inline as a data URI, inside the request-size budget.
-async fn prepare_reference_images(
-    images: Vec<String>,
-    accepts_urls: bool,
-) -> AppResult<Vec<String>> {
-    let storage_available = accepts_urls && crate::object_storage::available().await;
-    let mut prepared_images = Vec::with_capacity(images.len());
-    let mut inline_bytes = 0;
-    for item in images {
-        if item.starts_with("http://") || item.starts_with("https://") {
-            prepared_images.push(item);
-            continue;
-        }
-        let (media_type, bytes) = if let Some(encoded_reference) = item.strip_prefix("data:") {
-            let (mime_part, base64_payload) = encoded_reference
-                .split_once(";base64,")
-                .ok_or_else(|| AppError::invalid("Reference image data URI is invalid"))?;
-            let decoded_bytes =
-                decode_reference_image(base64_payload, super::files::MAX_UPLOAD_BYTES)?;
-            (mime_part.to_owned(), decoded_bytes)
-        } else {
-            let path = std::path::Path::new(&item);
-            if !path.is_file() {
-                return Err(AppError::invalid("Reference image path is unavailable"));
-            }
-            let bytes =
-                super::files::read_file_bounded(path, super::files::MAX_UPLOAD_BYTES).await?;
-            let mime = mime_guess::from_path(path)
-                .first_or_octet_stream()
-                .to_string();
-            (mime, bytes)
-        };
-        if storage_available {
-            let url = crate::object_storage::upload_media(bytes, &media_type).await?;
-            prepared_images.push(url);
-        } else {
-            use base64::Engine;
-            let encoded = base64::engine::general_purpose::STANDARD.encode(bytes);
-            push_inline_reference(
-                &mut prepared_images,
-                &mut inline_bytes,
-                format!("data:{media_type};base64,{encoded}"),
-            )?;
-        }
+/// The request must be one the configured model can answer: the mode is one the
+/// model has, the length and frame are inside what it publishes, and every frame
+/// is inside its own budget. Nothing is resized or dropped on the way out.
+fn validate(request: &VideoGenerationRequest, spec: &VideoModelSpec) -> AppResult<VideoInputMode> {
+    if request.prompt.trim().is_empty() {
+        return Err(AppError::new("invalid_request", "Video prompt is required"));
     }
-    Ok(prepared_images)
-}
-
-fn push_inline_reference(
-    prepared: &mut Vec<String>,
-    total_bytes: &mut usize,
-    value: String,
-) -> AppResult<()> {
-    *total_bytes = total_bytes
-        .checked_add(value.len())
-        .filter(|total| *total <= MAX_INLINE_REFERENCES_BYTES)
-        .ok_or_else(|| AppError::invalid("Inline reference images exceed the 64 MiB budget"))?;
-    prepared.push(value);
-    Ok(())
-}
-
-fn decode_reference_image(encoded: &str, maximum_bytes: usize) -> AppResult<Vec<u8>> {
-    use base64::Engine;
-    if encoded.len() > maximum_bytes.div_ceil(3).saturating_mul(4) {
-        return Err(AppError::invalid(
-            "Reference image exceeds the 32 MiB upload limit",
-        ));
+    let model = request.target.model();
+    let mode = request.task.mode();
+    if !spec.supports(mode) {
+        return Err(AppError::capability_not_supported(model, mode.label()));
     }
-    let bytes = base64::engine::general_purpose::STANDARD
-        .decode(encoded)
-        .map_err(|error| AppError::invalid(format!("Invalid reference image: {error}")))?;
-    if bytes.len() > maximum_bytes {
-        return Err(AppError::invalid(
-            "Reference image exceeds the 32 MiB upload limit",
-        ));
+    if !spec.durations_seconds.contains(&request.duration_seconds) {
+        return Err(AppError::invalid(format!(
+            "{model} generates videos of {} seconds, not {}",
+            spec.durations_seconds
+                .iter()
+                .map(u16::to_string)
+                .collect::<Vec<_>>()
+                .join(" or "),
+            request.duration_seconds
+        )));
     }
-    Ok(bytes)
-}
-
-fn validate(request: &VideoGenerationRequest) -> AppResult<()> {
-    if request.prompt.trim().is_empty()
-        || request.ratio.trim().is_empty()
-        || request.duration_seconds == 0
-    {
-        return Err(AppError::new(
-            "invalid_request",
-            "Video generation request is invalid",
-        ));
+    // An empty frame list means the API takes the frame from the picture it is
+    // given, so there is nothing to check against.
+    if !spec.aspect_ratios.is_empty() && !spec.aspect_ratios.contains(&request.aspect_ratio) {
+        return Err(AppError::invalid(format!(
+            "{model} does not generate {} videos",
+            request.aspect_ratio.as_str()
+        )));
     }
-    Ok(())
+    let frames = request.task.media();
+    let budget = spec.reference_budget(mode);
+    let counted = match mode {
+        VideoInputMode::ReferenceImages => (1..=budget).contains(&frames.len()),
+        _ => frames.len() == budget,
+    };
+    if !counted {
+        return Err(AppError::invalid(format!(
+            "{} takes {budget} images; the request carries {}",
+            mode.label(),
+            frames.len()
+        )));
+    }
+    let limit = usize::try_from(spec.max_bytes_per_image).unwrap_or(usize::MAX);
+    match frames.into_iter().find(|frame| frame.png.len() > limit) {
+        Some(oversized) => Err(AppError::invalid(format!(
+            "A {} byte frame exceeds the {} byte limit of {model}",
+            oversized.png.len(),
+            spec.max_bytes_per_image,
+        ))),
+        None => Ok(mode),
+    }
 }
 
 #[cfg(test)]
