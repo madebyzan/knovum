@@ -5,18 +5,18 @@ import { defineComponent, h } from "vue";
 
 import { i18n } from "../../../../../../foundation/i18n/instance";
 import { createSpaceNode } from "../../../../canvas/node";
-import { creationIntentCatalog } from "../../../../knowledge-derivations/catalog/creation-intent-catalog";
-import type { CreationIntentDecisions } from "../../../../knowledge-derivations/catalog/creation-intent-definitions";
+import { creationIntentCatalog } from "../../../../derivation/catalog/creation-intent-catalog";
+import type { CreationIntentDecisions } from "../../../../derivation/catalog/creation-intent-definitions";
 import {
   hasVisibleCreationActions,
   visibleCreationActions,
-} from "../../../../knowledge-derivations/presentation/visible-derivation-actions";
+} from "../../../../derivation/presentation/visible-derivation-actions";
 import SpaceCanvasCreationMenu from "../SpaceCanvasCreationMenu.vue";
 
 function makeDecisions(overrides: Partial<CreationIntentDecisions> = {}): CreationIntentDecisions {
   return {
-    "draft-document": { state: "hidden" },
-    "generate-visualization": { state: "hidden" },
+    "generate-document": { state: "hidden" },
+    "generate-image": { state: "hidden" },
     "generate-video": { state: "hidden" },
     "remove-image-background": { state: "hidden" },
     "split-image-layers": { state: "hidden" },
@@ -36,8 +36,8 @@ describe("SpaceCanvasCreationMenu", () => {
 
   it("includes only generative creation intents and excludes resource utilities such as sticker slicing", () => {
     const decisions = makeDecisions({
-      "draft-document": { state: "ready" },
-      "generate-visualization": { state: "ready" },
+      "generate-document": { state: "ready" },
+      "generate-image": { state: "ready" },
       "generate-video": { state: "blocked", reason: "too-many-video-images" },
       "remove-image-background": { state: "ready" },
       "split-image-layers": { state: "ready" },
@@ -46,8 +46,8 @@ describe("SpaceCanvasCreationMenu", () => {
     });
 
     expect(visibleCreationActions(decisions).map((action) => action.id)).toEqual([
-      "draft-document",
-      "generate-visualization",
+      "generate-document",
+      "generate-image",
       "generate-video",
     ]);
     expect(hasVisibleCreationActions(makeDecisions())).toBe(false);
@@ -112,8 +112,8 @@ describe("SpaceCanvasCreationMenu", () => {
       global: { plugins: [i18n] },
       props: {
         derivations: makeDecisions({
-          "draft-document": { state: "ready" },
-          "generate-visualization": { state: "ready" },
+          "generate-document": { state: "ready" },
+          "generate-image": { state: "ready" },
           "generate-video": { state: "ready" },
         }),
       },

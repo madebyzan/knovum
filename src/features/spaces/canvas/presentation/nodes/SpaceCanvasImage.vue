@@ -2,6 +2,7 @@
 import { useResizeObserver } from "@vueuse/core";
 import { computed, inject, shallowRef, toRef, useTemplateRef, watch } from "vue";
 
+import { useImageRemovalSessionStore } from "../../../derivation/image-removal-session-store";
 import {
   displayedImageRect,
   paintImageBitmap,
@@ -9,7 +10,6 @@ import {
 } from "../../../image-editing/canvas-image-renderer";
 import { imageEditOf, type ImageEdit } from "../../../image-editing/image-edit";
 import { useImageEditSessionStore } from "../../../image-editing/image-edit-session-store";
-import { useImageRemovalSessionStore } from "../../../knowledge-derivations/image-removal-session-store";
 import { versionedMediaSource } from "../../../media/media-element-source";
 import type { SpaceImagePayload } from "../../../model/nodes/node-payload";
 import { canvasPreviewZoomKey } from "../../preview/viewport-zoom";

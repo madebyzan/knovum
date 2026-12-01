@@ -7,8 +7,8 @@ import type { LocalModelId } from "../../../../../shared/contracts/generated/Loc
 import type {
   CreationIntentDecisions,
   CreationIntentId,
-} from "../../../knowledge-derivations/catalog/creation-intent-definitions";
-import { addVideoSubtitles } from "../../../knowledge-derivations/subtitled-video";
+} from "../../../derivation/catalog/creation-intent-definitions";
+import { addVideoSubtitles } from "../../../derivation/subtitled-video";
 import SpaceNodeTranscriptionAction from "../../../media/presentation/SpaceNodeTranscriptionAction.vue";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceCredentialPayload } from "../../../model/nodes/node-payload";

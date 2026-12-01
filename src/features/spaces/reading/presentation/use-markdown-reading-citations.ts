@@ -1,8 +1,8 @@
 import { computed, shallowRef, watch, type Ref } from "vue";
 
 import type { MarkdownCitations } from "../../../../shared/ui/markdown-renderer";
-import { useCitationHover } from "../../conversation/presentation/use-citation-hover";
-import { loadGroundedDocumentMetadata } from "../../knowledge-derivations/document/metadata";
+import { useCitationHover } from "../../conversations/presentation/use-citation-hover";
+import { loadGroundedDocumentMetadata } from "../../derivation/document/metadata";
 import { findGroundedCitation, groundedCitationPeekTarget } from "../../knowledge/model/grounded-citation";
 import type { GroundedCitation } from "../../knowledge/model/schema/grounded-citation";
 import { useSpaceStore } from "../../session/space-store";

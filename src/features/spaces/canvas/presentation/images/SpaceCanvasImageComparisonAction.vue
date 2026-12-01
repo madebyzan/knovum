@@ -6,8 +6,8 @@ import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import { spaceAssetSource } from "../../../assets/node-preview-source";
-import { useDerivationComparison } from "../../../knowledge-derivations/comparison/use-derivation-comparison";
-import SpaceImageComparisonViewer from "../../../knowledge-derivations/presentation/SpaceImageComparisonViewer.vue";
+import { useDerivationComparison } from "../../../derivation/comparison/use-derivation-comparison";
+import SpaceImageComparisonViewer from "../../../derivation/presentation/SpaceImageComparisonViewer.vue";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../../model/nodes/node-payload";
 

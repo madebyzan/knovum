@@ -4,18 +4,18 @@ import { computed, nextTick, shallowRef, toRef, useTemplateRef, watch } from "vu
 import { useI18n } from "vue-i18n";
 
 import type { ImageExecutionTarget } from "../../../contracts/generated/ImageExecutionTarget";
+import type {
+  CreationIntentDecisions,
+  CreationIntentId,
+} from "../../../derivation/catalog/creation-intent-definitions";
+import { useImageSelectionSessionStore } from "../../../derivation/image-selection-session-store";
+import { hasVisibleCreationActions } from "../../../derivation/presentation/visible-derivation-actions";
 import SpaceCanvasImageEditing from "../../../image-editing/presentation/SpaceCanvasImageEditing.vue";
 import SpaceCanvasObjectRemoval from "../../../image-editing/presentation/SpaceCanvasObjectRemoval.vue";
 import SpaceImageAngleInspector from "../../../image-editing/presentation/SpaceImageAngleInspector.vue";
 import SpaceImageLayersPopover from "../../../image-editing/presentation/SpaceImageLayersPopover.vue";
 import SpaceImageSelectionControls from "../../../image-editing/presentation/SpaceImageSelectionControls.vue";
 import SpaceImageUpscalePopover from "../../../image-editing/presentation/SpaceImageUpscalePopover.vue";
-import type {
-  CreationIntentDecisions,
-  CreationIntentId,
-} from "../../../knowledge-derivations/catalog/creation-intent-definitions";
-import { useImageSelectionSessionStore } from "../../../knowledge-derivations/image-selection-session-store";
-import { hasVisibleCreationActions } from "../../../knowledge-derivations/presentation/visible-derivation-actions";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../../model/nodes/node-payload";
 import { useNodeReaderAction } from "../../../reading/use-node-reader-action";

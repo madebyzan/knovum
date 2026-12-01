@@ -22,8 +22,8 @@ import type { ImageExecutionTarget } from "../../../contracts/generated/ImageExe
 import {
   preferredVerifiedImageTarget,
   verifiedImageTargetOptions,
-} from "../../../knowledge-derivations/image-model-targets";
-import { useImageOperationCapabilities } from "../../../knowledge-derivations/use-image-operation-capabilities";
+} from "../../../derivation/image-model-targets";
+import { useImageOperationCapabilities } from "../../../derivation/use-image-operation-capabilities";
 import { CANVAS_ACTION_BUTTON_CLASSES } from "../canvas-action-classes";
 import { NODE_ACTION_LABEL_CLASS, nodeActionLabelState } from "../selection/node-action-label";
 import type { ImageActionAvailability } from "./image-action-availability";

@@ -7,8 +7,8 @@ import type { LocalModelId } from "../../../../../shared/contracts/generated/Loc
 import type {
   CreationIntentDecisions,
   CreationIntentId,
-} from "../../../knowledge-derivations/catalog/creation-intent-definitions";
-import { hasVisibleCreationActions } from "../../../knowledge-derivations/presentation/visible-derivation-actions";
+} from "../../../derivation/catalog/creation-intent-definitions";
+import { hasVisibleCreationActions } from "../../../derivation/presentation/visible-derivation-actions";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import { useNodeReaderAction } from "../../../reading/use-node-reader-action";
 import {

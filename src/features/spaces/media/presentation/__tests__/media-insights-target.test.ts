@@ -102,7 +102,7 @@ function settingsWith(modelIds: string[]) {
       })),
     },
   ];
-  settings.defaults.knowledge = { type: "model", connectionId: "connection-1", modelId: modelIds[0]! };
+  settings.defaults.agent = { type: "model", connectionId: "connection-1", modelId: modelIds[0]! };
   return settings;
 }
 
@@ -158,5 +158,5 @@ it("passes an inline model choice through summary regeneration without changing 
   await flushPromises();
 
   expect(mocks.generate).toHaveBeenCalledWith("media-1", expect.any(Object), TARGET_B);
-  expect(useAiSettingsStore().settings.defaults.knowledge).toEqual(TARGET_A);
+  expect(useAiSettingsStore().settings.defaults.agent).toEqual(TARGET_A);
 });

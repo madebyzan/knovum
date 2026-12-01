@@ -8,12 +8,12 @@ import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useLocalModelsQuery } from "../../../../foundation/runtime/use-local-models-query";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
-import { verifiedImageTargetOptions } from "../../knowledge-derivations/image-model-targets";
+import { verifiedImageTargetOptions } from "../../derivation/image-model-targets";
 import {
   useImageSelectionSessionStore,
   type ImageSelectionTool,
-} from "../../knowledge-derivations/image-selection-session-store";
-import { useImageOperationCapabilities } from "../../knowledge-derivations/use-image-operation-capabilities";
+} from "../../derivation/image-selection-session-store";
+import { useImageOperationCapabilities } from "../../derivation/use-image-operation-capabilities";
 import SpaceImageExecutionSelect from "./SpaceImageExecutionSelect.vue";
 import SpaceImageRangeSlider from "./SpaceImageRangeSlider.vue";
 

@@ -7,7 +7,7 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import { loadGroundedDocumentMetadata } from "../knowledge-derivations/document/metadata";
+import { loadGroundedDocumentMetadata } from "../derivation/document/metadata";
 import { findGroundedCitation, groundedCitationPeekTarget } from "../knowledge/model/grounded-citation";
 import type { GroundedCitation } from "../knowledge/model/schema/grounded-citation";
 import type { SpaceEditorPayload } from "../model/nodes/capabilities";

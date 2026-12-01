@@ -4,7 +4,7 @@ import { ToolbarRoot } from "reka-ui";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { defineComponent, h } from "vue";
 
-import type { prepareDerivationComparison } from "../../knowledge-derivations/comparison/comparison-commands";
+import type { prepareDerivationComparison } from "../../derivation/comparison/comparison-commands";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";
 import SpaceCanvasImageComparisonAction from "../presentation/images/SpaceCanvasImageComparisonAction.vue";
@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   comparable: vi.fn<(nodeId: string) => Promise<boolean>>(),
   prepare: vi.fn<typeof prepareDerivationComparison>(),
 }));
-vi.mock("../../knowledge-derivations/comparison/comparison-commands", () => ({
+vi.mock("../../derivation/comparison/comparison-commands", () => ({
   isDerivationComparable: mocks.comparable,
   prepareDerivationComparison: mocks.prepare,
 }));

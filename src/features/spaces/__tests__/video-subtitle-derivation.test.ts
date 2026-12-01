@@ -15,7 +15,7 @@ vi.mock("../../../foundation/ai/ai-readiness-admission", () => ({ admitAiRequire
 vi.mock("../session/space-store", () => ({ useSpaceStore: () => context.store }));
 vi.mock("../runs/resource-run-observation", () => ({ observeResourceRun: context.observe }));
 vi.mock("../../../foundation/i18n/instance", () => ({ i18n: { global: { t: (key: string) => key } } }));
-import { addVideoSubtitles } from "../knowledge-derivations/subtitled-video";
+import { addVideoSubtitles } from "../derivation/subtitled-video";
 
 afterEach(() => {
   clearMocks();

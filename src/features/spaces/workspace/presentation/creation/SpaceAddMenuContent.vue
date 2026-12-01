@@ -28,7 +28,7 @@ import {
   GENERATOR_KIND_IDS,
   GENERATOR_KINDS,
   type GeneratorKind,
-} from "../../../knowledge-derivations/generators/generator-kinds";
+} from "../../../derivation/generators/generator-kinds";
 import type { SystemKnowledgeObjectKind } from "../../../knowledge/model/object-types";
 
 const emit = defineEmits<{

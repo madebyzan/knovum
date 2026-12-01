@@ -3,12 +3,12 @@ import { toRef } from "vue";
 
 import UiSeparator from "../../../../../shared/ui/UiSeparator.vue";
 import type { ImageExecutionTarget } from "../../../contracts/generated/ImageExecutionTarget";
-import type { ImageEditTool } from "../../../image-editing/image-edit-session-store";
-import SpaceImageDepthAction from "../../../image-editing/presentation/SpaceImageDepthAction.vue";
 import type {
   CreationIntentDecisions,
   CreationIntentId,
-} from "../../../knowledge-derivations/catalog/creation-intent-definitions";
+} from "../../../derivation/catalog/creation-intent-definitions";
+import type { ImageEditTool } from "../../../image-editing/image-edit-session-store";
+import SpaceImageDepthAction from "../../../image-editing/presentation/SpaceImageDepthAction.vue";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../../model/nodes/node-payload";
 import SpaceCanvasSelectionAiActions from "../selection/SpaceCanvasSelectionAiActions.vue";

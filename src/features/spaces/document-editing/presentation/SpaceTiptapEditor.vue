@@ -3,7 +3,7 @@ import { EditorContent } from "@tiptap/vue-3";
 import { shallowRef, toRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { useCitationHover } from "../../conversation/presentation/use-citation-hover";
+import { useCitationHover } from "../../conversations/presentation/use-citation-hover";
 import { useSpaceStore } from "../../session/space-store";
 import type { SpaceEditorTab } from "../../workspace/workbench-tab";
 import { createSpaceSlashCallbacks } from "../slash-commands";

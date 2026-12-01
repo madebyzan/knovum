@@ -24,7 +24,7 @@ import UiButton from "../../shared/ui/UiButton.vue";
 import UiSplitterHandle from "../../shared/ui/UiSplitterHandle.vue";
 import SpaceCanvas from "./canvas/presentation/SpaceCanvas.vue";
 import { selectAndRevealSpaceNode } from "./canvas/selection-actions";
-import { restoreConversationRuns } from "./conversation/conversation-run-observation";
+import { restoreConversationRuns } from "./conversations/conversation-run-observation";
 import { enrichmentProjectionKey } from "./enrichment/enrichment-projection-key";
 import { useEnrichmentTaskProjection } from "./enrichment/use-enrichment-task-projection";
 import SpaceImageEditLeaveDialog from "./image-editing/presentation/SpaceImageEditLeaveDialog.vue";

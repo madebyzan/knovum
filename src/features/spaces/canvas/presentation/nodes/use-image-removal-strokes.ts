@@ -1,8 +1,8 @@
 import { shallowRef, watch, type Ref } from "vue";
 
+import { drawRemovalMask } from "../../../derivation/image-removal-preview";
 import type { ImageCanvasSize } from "../../../image-editing/canvas-image-renderer";
 import type { ImagePixelRect } from "../../../image-editing/image-edit";
-import { drawRemovalMask } from "../../../knowledge-derivations/image-removal-preview";
 import { imageCanvasHit } from "./image-canvas-hit";
 
 interface ImageBrushSession {

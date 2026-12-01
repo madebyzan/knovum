@@ -27,11 +27,8 @@
     "slice-sticker-sheet": {
       "$ref": "#/$defs/EmptyParameters"
     },
-    "create-note": {
-      "$ref": "#/$defs/NoteParameters"
-    },
-    "create-markdown": {
-      "$ref": "#/$defs/NoteParameters"
+    "create-node": {
+      "$ref": "#/$defs/CreateNodeParameters"
     },
     "commit-knowledge-changes": {
       "$ref": "#/$defs/KnowledgeChangesParameters"
@@ -39,7 +36,7 @@
     "edit-space-structure": {
       "$ref": "#/$defs/SpaceEditParameters"
     },
-    "list-space-contents": {
+    "list-space-resources": {
       "$ref": "#/$defs/ContentsParameters"
     },
     "search-knowledge": {
@@ -57,23 +54,20 @@
     "list-relations": {
       "$ref": "#/$defs/RelationsParameters"
     },
-    "answer-question": {
-      "$ref": "#/$defs/QuestionParameters"
+    "list-provenance": {
+      "$ref": "#/$defs/ProvenanceParameters"
     },
-    "draft-document": {
+    "list-knowledge-events": {
+      "$ref": "#/$defs/KnowledgeEventsParameters"
+    },
+    "find-relation-path": {
+      "$ref": "#/$defs/RelationPathParameters"
+    },
+    "list-ai-models": {
+      "$ref": "#/$defs/AiModelsParameters"
+    },
+    "generate-document": {
       "$ref": "#/$defs/PurposeParameters"
-    },
-    "draft-script": {
-      "$ref": "#/$defs/ScriptParameters"
-    },
-    "summarize-meeting": {
-      "$ref": "#/$defs/MeetingSummaryParameters"
-    },
-    "draft-social-post": {
-      "$ref": "#/$defs/SocialCopyParameters"
-    },
-    "generate-visualization": {
-      "$ref": "#/$defs/VisualizationParameters"
     },
     "generate-image": {
       "$ref": "#/$defs/ImageParameters"
@@ -606,14 +600,25 @@
       "title": "EmptyParameters",
       "type": "object"
     },
-    "NoteParameters": {
+    "CreateNodeKind": {
+      "type": "string",
+      "enum": [
+        "note",
+        "markdown"
+      ]
+    },
+    "CreateNodeParameters": {
       "required": [
+        "kind",
         "title",
         "content"
       ],
-      "title": "NoteParameters",
+      "title": "CreateNodeParameters",
       "type": "object",
       "properties": {
+        "kind": {
+          "$ref": "#/$defs/CreateNodeKind"
+        },
         "title": {
           "type": "string",
           "minLength": 1,
@@ -841,7 +846,7 @@
               "type": "string"
             },
             "citeId": {
-              "description": "Citation id returned by search_knowledge, get_node, or read_node_chunks in this run (e.g. C12)",
+              "description": "Citation id returned by search_knowledge, read_node, or read_node_chunks in this run (e.g. C12)",
               "type": "string"
             },
             "op": {
@@ -1081,19 +1086,106 @@
         }
       }
     },
-    "QuestionParameters": {
+    "ProvenanceParameters": {
       "required": [
-        "question"
+        "targetKind",
+        "targetId"
       ],
-      "title": "QuestionParameters",
+      "title": "ProvenanceParameters",
       "type": "object",
       "properties": {
-        "question": {
+        "targetKind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetId": {
           "type": "string",
           "minLength": 1
         }
       },
       "additionalProperties": false
+    },
+    "KnowledgeEventsParameters": {
+      "additionalProperties": false,
+      "title": "KnowledgeEventsParameters",
+      "type": "object",
+      "properties": {
+        "entityKind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "entityId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "limit": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 30
+        }
+      }
+    },
+    "RelationPathParameters": {
+      "required": [
+        "sourceId",
+        "targetId"
+      ],
+      "title": "RelationPathParameters",
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "maxDepth": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 1,
+          "maximum": 12,
+          "default": 6
+        }
+      },
+      "additionalProperties": false
+    },
+    "ExecutionCapability": {
+      "type": "string",
+      "enum": [
+        "text-generation",
+        "vision-understanding",
+        "image-generation",
+        "video-generation",
+        "embedding"
+      ]
+    },
+    "AiModelsParameters": {
+      "additionalProperties": false,
+      "title": "AiModelsParameters",
+      "type": "object",
+      "properties": {
+        "capability": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExecutionCapability"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      }
     },
     "PurposeParameters": {
       "required": [
@@ -1115,96 +1207,8 @@
       },
       "additionalProperties": false
     },
-    "ScriptParameters": {
-      "required": [
-        "title",
-        "prompt"
-      ],
-      "title": "ScriptParameters",
-      "type": "object",
-      "properties": {
-        "title": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 512
-        },
-        "prompt": {
-          "type": "string",
-          "minLength": 1
-        }
-      },
-      "additionalProperties": false
-    },
-    "MeetingSummaryParameters": {
-      "required": [
-        "title",
-        "summaryPurpose"
-      ],
-      "title": "MeetingSummaryParameters",
-      "type": "object",
-      "properties": {
-        "title": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 512
-        },
-        "summaryPurpose": {
-          "type": "string",
-          "minLength": 1
-        }
-      },
-      "additionalProperties": false
-    },
-    "SocialPlatform": {
-      "type": "string",
-      "enum": [
-        "generic",
-        "xiaohongshu",
-        "linkedin"
-      ]
-    },
-    "SocialTone": {
-      "type": "string",
-      "enum": [
-        "professional",
-        "friendly",
-        "energetic"
-      ]
-    },
-    "SocialCopyParameters": {
-      "required": [
-        "title",
-        "platform",
-        "audience",
-        "goal",
-        "tone"
-      ],
-      "title": "SocialCopyParameters",
-      "type": "object",
-      "properties": {
-        "title": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 512
-        },
-        "platform": {
-          "$ref": "#/$defs/SocialPlatform"
-        },
-        "audience": {
-          "type": "string",
-          "minLength": 1
-        },
-        "goal": {
-          "type": "string",
-          "minLength": 1
-        },
-        "tone": {
-          "$ref": "#/$defs/SocialTone"
-        }
-      },
-      "additionalProperties": false
-    },
     "ImageAspectRatio": {
+      "description": "The frame a generated image is asked for. Owned here because it is part of\nwhat a model contract says, and every product surface offers the same five.",
       "type": "string",
       "enum": [
         "1:1",
@@ -1213,30 +1217,6 @@
         "16:9",
         "9:16"
       ]
-    },
-    "VisualizationParameters": {
-      "required": [
-        "title",
-        "intent",
-        "aspectRatio"
-      ],
-      "title": "VisualizationParameters",
-      "type": "object",
-      "properties": {
-        "title": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 512
-        },
-        "intent": {
-          "type": "string",
-          "minLength": 1
-        },
-        "aspectRatio": {
-          "$ref": "#/$defs/ImageAspectRatio"
-        }
-      },
-      "additionalProperties": false
     },
     "ImageParameters": {
       "required": [
@@ -1266,7 +1246,18 @@
       },
       "additionalProperties": false
     },
+    "VideoInputMode": {
+      "description": "What a video model can be asked to generate from. These are distinct API\nrequests, not one request with more pictures attached: a first frame and a\nlast frame travel in fields of their own, and a reference set travels in\nneither.",
+      "type": "string",
+      "enum": [
+        "text-to-video",
+        "image-to-video",
+        "first-last-frame",
+        "reference-images"
+      ]
+    },
     "VideoAspectRatio": {
+      "description": "The frame a generated video is asked for. A narrower vocabulary than an\nimage's, because a video is played: the three frames a player fills.",
       "type": "string",
       "enum": [
         "1:1",
@@ -1278,6 +1269,7 @@
       "required": [
         "title",
         "prompt",
+        "inputMode",
         "aspectRatio",
         "durationSeconds"
       ],
@@ -1293,19 +1285,19 @@
           "type": "string",
           "minLength": 1
         },
+        "inputMode": {
+          "description": "What the model generates from: a prompt, a first frame, both ends of the\nclip, or a set of reference images. Each is a distinct request.",
+          "$ref": "#/$defs/VideoInputMode"
+        },
         "aspectRatio": {
           "$ref": "#/$defs/VideoAspectRatio"
         },
         "durationSeconds": {
+          "description": "The envelope every catalogued model's lengths fall inside. Which lengths\none model generates is that model's own spec, checked before anything is\nuploaded, so the Action does not repeat a per-model list here.",
           "type": "integer",
           "format": "uint16",
-          "minimum": 5,
-          "maximum": 15,
-          "enum": [
-            5,
-            10,
-            15
-          ]
+          "minimum": 2,
+          "maximum": 30
         }
       },
       "additionalProperties": false

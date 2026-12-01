@@ -8,7 +8,7 @@ import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSettingsEmptyState from "../../../../shared/ui/UiSettingsEmptyState.vue";
 import UiSettingsSection from "../../../../shared/ui/UiSettingsSection.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
-import { useDefaultVoiceProfile } from "../default-voice";
+import { useDefaultVoiceProfile } from "../use-default-voice-profile";
 import { useVoiceAudition } from "../use-voice-audition";
 import { useVoiceProfileOperations } from "../use-voice-profile-operations";
 import { activeVoiceProfileRevision } from "../voice-profile";

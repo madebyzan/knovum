@@ -9,13 +9,13 @@ import { canRunAction } from "../../../../../shared/contracts/action-availabilit
 import type { TaskTarget } from "../../../../../shared/contracts/generated/TaskTarget";
 import type { ImageExecutionTarget } from "../../../contracts/generated/ImageExecutionTarget";
 import type { ImageOperation } from "../../../contracts/generated/ImageOperation";
-import { imageEditOf, rotatedImageSize } from "../../../image-editing/image-edit";
 import {
   preferredVerifiedImageTarget,
   verifiedImageTargetOptions,
-} from "../../../knowledge-derivations/image-model-targets";
-import { deriveImage } from "../../../knowledge-derivations/image-operation";
-import { useImageOperationCapabilities } from "../../../knowledge-derivations/use-image-operation-capabilities";
+} from "../../../derivation/image-model-targets";
+import { deriveImage } from "../../../derivation/image-operation";
+import { useImageOperationCapabilities } from "../../../derivation/use-image-operation-capabilities";
+import { imageEditOf, rotatedImageSize } from "../../../image-editing/image-edit";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../../model/nodes/node-payload";
 import { useNodeOperationGate } from "../../use-node-operation-gate";

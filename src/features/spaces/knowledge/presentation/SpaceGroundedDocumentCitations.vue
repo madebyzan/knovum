@@ -2,8 +2,8 @@
 import { useI18n } from "vue-i18n";
 
 import AiExecutionSourceLabel from "../../../../foundation/ai/AiExecutionSourceLabel.vue";
-import type { GroundedDocumentMetadata } from "../../knowledge-derivations/document/metadata";
-import SpaceDerivationSources from "../../knowledge-derivations/presentation/SpaceDerivationSources.vue";
+import type { GroundedDocumentMetadata } from "../../derivation/document/metadata";
+import SpaceDerivationSources from "../../derivation/presentation/SpaceDerivationSources.vue";
 
 defineProps<{ metadata: GroundedDocumentMetadata }>();
 const { d, t } = useI18n();

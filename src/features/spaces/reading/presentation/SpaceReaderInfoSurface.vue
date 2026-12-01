@@ -6,11 +6,11 @@ import { useI18n } from "vue-i18n";
 
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import { formatByteSize } from "../../assets/format-byte-size";
+import SpaceDerivedInspection from "../../derivation/presentation/SpaceDerivedInspection.vue";
 import SpaceInspectorSection from "../../inspection/presentation/SpaceInspectorSection.vue";
 import SpaceNodeCapabilitySections from "../../inspection/presentation/SpaceNodeCapabilitySections.vue";
 import SpaceNodeMetadata from "../../inspection/presentation/SpaceNodeMetadata.vue";
 import SpaceVisualAnalysis from "../../inspection/presentation/SpaceVisualAnalysis.vue";
-import SpaceDerivedInspection from "../../knowledge-derivations/presentation/SpaceDerivedInspection.vue";
 import SpaceNodeKnowledgeSections from "../../knowledge/presentation/SpaceNodeKnowledgeSections.vue";
 import SpaceRelatedContent from "../../knowledge/presentation/SpaceRelatedContent.vue";
 import { formatDurationMs } from "../../media/format-duration";

@@ -4,7 +4,7 @@ import {
   workspaceRightSidebarKey,
   type WorkspaceRightSidebarController,
 } from "../../../shared/contracts/workspace-right-sidebar";
-import type { ConversationScope } from "../conversation/conversation-scope";
+import type { ConversationScope } from "../conversations/conversation-scope";
 import type { KnowledgePeekTarget } from "../knowledge/model/knowledge-peek-target";
 import { useSpaceStore } from "../session/space-store";
 import type { AskSidebarOptions, OpenSourceOptions } from "../workspace/right-sidebar-actions";

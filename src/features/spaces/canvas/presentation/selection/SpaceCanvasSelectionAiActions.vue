@@ -7,8 +7,8 @@ import UiSeparator from "../../../../../shared/ui/UiSeparator.vue";
 import type {
   CreationIntentDecisions,
   CreationIntentId,
-} from "../../../knowledge-derivations/catalog/creation-intent-definitions";
-import { hasVisibleCreationActions } from "../../../knowledge-derivations/presentation/visible-derivation-actions";
+} from "../../../derivation/catalog/creation-intent-definitions";
+import { hasVisibleCreationActions } from "../../../derivation/presentation/visible-derivation-actions";
 import SpaceCanvasActionTrigger from "../SpaceCanvasActionTrigger.vue";
 import SpaceCanvasCreationMenu from "./SpaceCanvasCreationMenu.vue";
 
