@@ -9,7 +9,7 @@ use super::{
     ExecutionSource, TaskExecutionTarget,
 };
 use crate::ai::channel::send_channel_event;
-use crate::ai::models::{CompletionRequest, CompletionStreamEvent};
+use crate::ai::contracts::{CompletionRequest, CompletionStreamEvent};
 use crate::foundation::app_error::AppResult;
 
 #[derive(Debug, Serialize, ts_rs::TS)]

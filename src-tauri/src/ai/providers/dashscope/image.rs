@@ -1,62 +1,30 @@
+//! Image generation through Alibaba Model Studio.
+//!
+//! The path, the asynchronous header and the body fields one identifier gets are
+//! the protocol table's (`image_protocol`); this file owns the synchronous read,
+//! which answers with the picture itself. A submission that opens a task belongs
+//! to `image_operation`, which polls it the way the video models are polled.
+
 use futures::future::BoxFuture;
-use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-use super::{endpoint, image_operation::generate_from_reference};
-use crate::ai::{
-    contracts::{
-        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageReferenceSupport,
-    },
-    transport::{http_client, response, SecurityContext},
+use super::{
+    endpoint, image_operation, image_operation_protocol as protocol, image_protocol,
+    image_request::ImageSubmission,
 };
+use crate::ai::contracts::{
+    GeneratedImage, ImageGenerationCapability, ImageGenerationInput, MediaForm,
+};
+use crate::ai::transport::{http_client, response, SecurityContext};
 use crate::foundation::app_error::{AppError, AppResult};
 
 pub struct DashScopeImageAdapter;
 
-/// The qwen-image protocol takes one uploaded image per request.
-const MAX_REFERENCE_BYTES: usize = 10 * 1024 * 1024;
-
-#[derive(Deserialize)]
-struct ResponsePayload {
-    output: OutputPayload,
-    code: Option<String>,
-    message: Option<String>,
-}
-
-#[derive(Deserialize)]
-struct OutputPayload {
-    choices: Option<Vec<GenerationChoice>>,
-    #[serde(rename = "results")]
-    artifacts: Option<Vec<ImageArtifact>>,
-}
-
-#[derive(Deserialize)]
-struct GenerationChoice {
-    message: GenerationMessage,
-}
-
-#[derive(Deserialize)]
-struct GenerationMessage {
-    content: Vec<ImageContentPart>,
-}
-
-#[derive(Deserialize)]
-struct ImageContentPart {
-    image: Option<String>,
-}
-
-#[derive(Deserialize)]
-struct ImageArtifact {
-    url: String,
-    actual_prompt: Option<String>,
-}
-
 impl ImageGenerationCapability for DashScopeImageAdapter {
-    fn reference_support(&self, _provider: &str, _model: &str) -> Option<ImageReferenceSupport> {
-        Some(ImageReferenceSupport {
-            max_images: 1,
-            max_bytes_per_image: MAX_REFERENCE_BYTES,
-        })
+    /// Every Alibaba image field reads a public URL, an `oss://` temporary URL
+    /// or a base64 data URI, so either delivered form is one the API takes.
+    fn reference_forms(&self) -> &'static [MediaForm] {
+        &[MediaForm::PublicUrl, MediaForm::InlineBase64]
     }
 
     fn generate<'a>(
@@ -66,70 +34,18 @@ impl ImageGenerationCapability for DashScopeImageAdapter {
         cancellation: &'a CancellationToken,
     ) -> BoxFuture<'a, AppResult<GeneratedImage>> {
         Box::pin(async move {
-            if let Some(reference) = req.references.first() {
-                let bytes =
-                    generate_from_reference(ctx, reference.png.clone(), &req.prompt, cancellation)
-                        .await
-                        .map_err(|error| AppError::new("provider_request_failed", error))?;
-                return Ok(GeneratedImage {
-                    bytes,
-                    provider: ctx.provider.clone(),
-                    model: ctx.model.clone(),
-                    revised_prompt: None,
-                });
-            }
-            let secret = ctx.require_api_key()?;
-            let endpoint = endpoint(&ctx.endpoint);
-            let body = serde_json::json!({
-                "model": ctx.model,
-                "input": {
-                    "messages": [{
-                        "role": "user",
-                        "content": [{ "text": req.prompt }]
-                    }]
-                },
-                "parameters": {
-                    "size": image_size(&ctx.model, req.require_aspect_ratio()?),
-                    "n": 1,
-                    "prompt_extend": true,
-                    "watermark": false
-                }
-            });
-
-            let client = http_client();
-            let submit_url = format!("{endpoint}/services/aigc/multimodal-generation/generation");
-            let generation_response = client
-                .post(&submit_url)
-                .bearer_auth(secret)
-                .json(&body)
-                .send()
-                .await
-                .map_err(|e| AppError::new("provider_request_failed", e.to_string()))?;
-
-            let status = generation_response.status();
-            let payload: ResponsePayload =
-                response::read_json(generation_response, response::MAX_CONTROL_JSON_BYTES).await?;
-
-            if !status.is_success() {
-                let code = payload.code.as_deref().unwrap_or("unknown");
-                let msg = payload.message.as_deref().unwrap_or("request failed");
-                return Err(AppError::new(
-                    "provider_request_failed",
-                    format!("DashScope image generation failed: {code} - {msg}"),
-                ));
-            }
-
-            let (url, revised_prompt) = extract_image(payload.output).ok_or_else(|| {
-                AppError::new(
-                    "invalid_response",
-                    "DashScope image response did not contain an image URL",
-                )
-            })?;
-
-            let image_bytes = response::download_image(&url).await?;
-
+            let submission = image_protocol::create_image_request(&ctx.model, req)?;
+            // A task path answers with an ID and the picture only once the task
+            // succeeds, so it needs the round trip the edits already use.
+            let (bytes, revised_prompt) = if submission.async_header {
+                image_operation::submit_and_collect(ctx, submission, cancellation)
+                    .await
+                    .map_err(provider_failure)?
+            } else {
+                synchronous_read(ctx, &submission).await?
+            };
             Ok(GeneratedImage {
-                bytes: image_bytes,
+                bytes,
                 provider: ctx.provider.clone(),
                 model: ctx.model.clone(),
                 revised_prompt,
@@ -138,38 +54,47 @@ impl ImageGenerationCapability for DashScopeImageAdapter {
     }
 }
 
-fn extract_image(output: OutputPayload) -> Option<(String, Option<String>)> {
-    if let Some(image) = output
-        .artifacts
-        .and_then(|artifacts| artifacts.into_iter().next())
-    {
-        return Some((image.url, image.actual_prompt));
+/// The answer of a path that does not open a task, which carries the picture.
+async fn synchronous_read(
+    ctx: &SecurityContext,
+    submission: &ImageSubmission,
+) -> AppResult<(Vec<u8>, Option<String>)> {
+    let secret = ctx.require_api_key()?;
+    let endpoint = endpoint(&ctx.endpoint);
+    let generation_response = http_client()
+        .post(format!("{endpoint}/{}", submission.path))
+        .bearer_auth(secret)
+        .json(&submission.body)
+        .send()
+        .await
+        .map_err(response::provider_error)?;
+
+    let status = generation_response.status();
+    let payload: protocol::Response =
+        response::read_json(generation_response, response::MAX_CONTROL_JSON_BYTES).await?;
+    if !status.is_success() {
+        return Err(provider_failure(image_operation::response_error(
+            payload.code,
+            payload.message,
+        )));
     }
-    output
-        .choices?
-        .into_iter()
-        .flat_map(|c| c.message.content)
-        .find_map(|c| c.image.map(|url| (url, None)))
+
+    let (url, revised_prompt) = payload
+        .output
+        .as_ref()
+        .and_then(protocol::image_location)
+        .ok_or_else(no_picture)?;
+    let image_bytes = response::download_image(url).await?;
+    Ok((image_bytes, revised_prompt))
 }
 
-/// qwen-image-max/plus only accept five fixed sizes; the other qwen-image
-/// models take any size inside their documented range, so the request keeps
-/// the exact frame.
-fn image_size(model: &str, ratio: &str) -> &'static str {
-    if model.starts_with("qwen-image-max") || model.starts_with("qwen-image-plus") {
-        return match ratio {
-            "3:2" | "16:9" => "1664*928",
-            "4:3" => "1472*1104",
-            "3:4" => "1104*1472",
-            "2:3" | "9:16" => "928*1664",
-            _ => "1328*1328",
-        };
-    }
-    match ratio {
-        "3:2" | "4:3" => "1536*1024",
-        "2:3" | "3:4" => "1024*1536",
-        "16:9" => "1920*1080",
-        "9:16" => "1080*1920",
-        _ => "1328*1328",
-    }
+fn no_picture() -> AppError {
+    AppError::new(
+        "invalid_response",
+        "DashScope image response did not contain an image URL",
+    )
+}
+
+fn provider_failure(message: String) -> AppError {
+    AppError::new("provider_request_failed", message)
 }

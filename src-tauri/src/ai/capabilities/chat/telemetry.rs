@@ -1,6 +1,6 @@
 use std::time::Instant;
 
-use crate::ai::models::ModelExecutionTarget;
+use crate::ai::contracts::ModelExecutionTarget;
 
 pub fn stream_request_started(target: &ModelExecutionTarget, prompt_bytes: usize) {
     log::info!(

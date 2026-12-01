@@ -60,6 +60,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
             crate::ai::queries::catalog::detect_external_agent_installations,
             crate::ai::queries::catalog::detect_local_ollama_models,
             crate::ai::queries::catalog::list_external_agent_descriptors,
+            crate::ai::queries::catalog::describe_model_spec,
             crate::ai::queries::catalog::list_provider_descriptors,
             crate::ai::queries::models::fetch_provider_models,
             crate::ai::commands::text::prepare_narration_script_stream,

@@ -56,7 +56,7 @@ pub(crate) struct DesktopAgent {
 pub(crate) struct Defaults {
     pub default_target: Option<TaskTarget>,
     pub writing: Option<TaskTarget>,
-    pub knowledge: Option<TaskTarget>,
+    pub agent: Option<TaskTarget>,
     pub visual_understanding: Option<TaskTarget>,
     pub translation: Option<TaskTarget>,
     pub image_generation: Option<TaskTarget>,
@@ -74,7 +74,7 @@ impl Defaults {
         use crate::ai::contracts::RoutingPurpose;
         let override_target = match purpose {
             RoutingPurpose::Writing => self.writing.clone(),
-            RoutingPurpose::Knowledge => self.knowledge.clone(),
+            RoutingPurpose::Agent => self.agent.clone(),
             RoutingPurpose::VisualUnderstanding => self.visual_understanding.clone(),
             RoutingPurpose::Translation => self.translation.clone(),
             RoutingPurpose::ImageGeneration => self.image_generation.clone(),

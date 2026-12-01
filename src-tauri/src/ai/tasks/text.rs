@@ -1,5 +1,5 @@
 use super::TaskTargetSelection;
-use crate::ai::models::EditorTransformAction;
+use crate::ai::contracts::EditorTransformAction;
 use serde::Deserialize;
 
 #[derive(Debug, Clone, Deserialize, ts_rs::TS)]

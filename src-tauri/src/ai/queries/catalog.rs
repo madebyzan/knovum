@@ -83,3 +83,14 @@ pub fn list_external_agent_descriptors() -> Vec<contracts::ExternalAgentDescript
 pub fn list_provider_descriptors() -> Vec<providers::registry::ProviderDescriptor> {
     providers::registry::descriptors().to_vec()
 }
+
+/// What one model accepts, so a caller offers only the input modes, frames and
+/// lengths that model has instead of discovering a limit through a failed
+/// request. Read-only: the catalog is static data.
+#[tauri::command]
+pub fn describe_model_spec(
+    provider: contracts::ProviderKind,
+    model: String,
+) -> crate::ai::models::spec::ModelSpec {
+    crate::ai::models::spec::resolve(provider, &model)
+}

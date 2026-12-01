@@ -1,7 +1,10 @@
+mod base_resp;
+mod file_api;
 mod image;
 #[cfg(test)]
 mod tests;
 mod video;
+mod video_task;
 
 pub use image::MiniMaxImageAdapter;
 pub use video::MiniMaxVideoAdapter;

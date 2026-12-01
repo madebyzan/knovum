@@ -1,44 +1,39 @@
+//! The task round trip behind an asynchronous Alibaba image path.
+//!
+//! The path, the header and the body are decided by the protocol table
+//! (`image_protocol`); this module owns the submission of one such request, the
+//! polling that follows a task, and the download of its result.
+
 use std::time::{Duration, Instant};
 
 use tokio_util::sync::CancellationToken;
 
-use super::{endpoint, image_operation_protocol as protocol};
-use crate::ai::providers::image_references;
+use super::{endpoint, image_operation_protocol as protocol, image_request::ImageSubmission};
 use crate::ai::transport::{http_client, response, SecurityContext};
 
-/// The qwen-image edit protocol accepts a public URL or an inline data URI,
-/// so the reference follows the shared object-storage-or-inline rule.
-pub async fn generate_from_reference(
+/// Posts one submission and returns the picture, either straight from a
+/// synchronous answer or after polling the task an asynchronous one opens.
+pub async fn submit_and_collect(
     ctx: &SecurityContext,
-    reference_png: Vec<u8>,
-    prompt: &str,
+    submission: ImageSubmission,
     cancellation: &CancellationToken,
-) -> Result<Vec<u8>, String> {
-    let reference = image_references::deliver_png(&reference_png, cancellation).await?;
-    execute(ctx, &reference, prompt, cancellation).await
-}
-
-async fn execute(
-    ctx: &SecurityContext,
-    reference_url: &str,
-    prompt: &str,
-    cancellation: &CancellationToken,
-) -> Result<Vec<u8>, String> {
+) -> Result<(Vec<u8>, Option<String>), String> {
     let secret = ctx.require_api_key().map_err(|error| error.to_string())?;
     let endpoint = endpoint(&ctx.endpoint);
-    let (path, body) = protocol::request(&ctx.model, reference_url, prompt);
     if cancellation.is_cancelled() {
         return Err("Image generation was cancelled".into());
     }
-    let request = http_client()
-        .post(format!("{endpoint}/{path}"))
+    let mut request = http_client()
+        .post(format!("{endpoint}/{}", submission.path))
         .bearer_auth(secret)
-        .header("X-DashScope-Async", "enable")
-        .json(&body)
-        .send();
+        .json(&submission.body);
+    // Only a task path takes the header; the synchronous read rejects it.
+    if submission.async_header {
+        request = request.header("X-DashScope-Async", "enable");
+    }
     let response = tokio::select! {
         _ = cancellation.cancelled() => return Err("Image generation was cancelled".into()),
-        response = request => response.map_err(provider_error)?,
+        response = request.send() => response.map_err(provider_error)?,
     };
     let status = response.status();
     let response: protocol::Response =
@@ -49,8 +44,9 @@ async fn execute(
         return Err(response_error(response.code, response.message));
     }
     let output = response.output.ok_or("DashScope returned no task output")?;
-    if let Some(url) = protocol::image_url(&output) {
-        return download(url, cancellation).await;
+    if let Some((url, revised_prompt)) = protocol::image_location(&output) {
+        let bytes = download(url, cancellation).await?;
+        return Ok((bytes, revised_prompt));
     }
     let task_id = output.task_id.ok_or("DashScope returned no task ID")?;
     poll(ctx, &endpoint, &task_id, cancellation).await
@@ -61,7 +57,7 @@ async fn poll(
     endpoint: &str,
     task_id: &str,
     cancellation: &CancellationToken,
-) -> Result<Vec<u8>, String> {
+) -> Result<(Vec<u8>, Option<String>), String> {
     let deadline = Instant::now() + Duration::from_secs(300);
     loop {
         if Instant::now() >= deadline {
@@ -88,11 +84,10 @@ async fn poll(
             .ok_or_else(|| response_error(response.code, response.message))?;
         match output.task_status.as_deref() {
             Some("SUCCEEDED") => {
-                return download(
-                    protocol::image_url(&output).ok_or("DashScope returned no image URL")?,
-                    cancellation,
-                )
-                .await
+                let (url, revised_prompt) =
+                    protocol::image_location(&output).ok_or("DashScope returned no image URL")?;
+                let bytes = download(url, cancellation).await?;
+                return Ok((bytes, revised_prompt));
             }
             Some("PENDING" | "RUNNING") => continue,
             _ => return Err(response_error(output.code, output.message)),
@@ -109,7 +104,9 @@ async fn download(url: &str, cancellation: &CancellationToken) -> Result<Vec<u8>
     }
 }
 
-fn response_error(code: Option<String>, message: Option<String>) -> String {
+/// The failure a rejected request reports, in the words both image transports
+/// use for one.
+pub(super) fn response_error(code: Option<String>, message: Option<String>) -> String {
     format!(
         "DashScope image generation failed: {} - {}",
         code.as_deref().unwrap_or("unknown"),

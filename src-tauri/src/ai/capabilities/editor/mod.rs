@@ -2,7 +2,7 @@ pub(crate) mod media;
 
 use self::media::EditorMediaCapabilities;
 use crate::ai::{
-    models::EditorTransformAction,
+    contracts::EditorTransformAction,
     tasks::{
         completion::TaskInput,
         text::{EditorDocumentContext, EditorTransformCommandRequest},

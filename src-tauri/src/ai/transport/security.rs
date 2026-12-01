@@ -1,4 +1,4 @@
-use crate::ai::models::ModelExecutionTarget;
+use crate::ai::contracts::ModelExecutionTarget;
 use crate::foundation::app_error::{AppError, AppResult};
 
 #[derive(Debug, Clone)]
