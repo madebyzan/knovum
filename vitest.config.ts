@@ -7,7 +7,8 @@ export default defineConfig({
     environment: "happy-dom",
     setupFiles: ["src/foundation/i18n/test-setup.ts"],
     include: ["src/**/*.test.ts"],
-    maxWorkers: 4,
+    maxWorkers: 10,
     restoreMocks: true,
+    fsModuleCache: true,
   },
 });
