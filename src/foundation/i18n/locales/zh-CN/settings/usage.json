@@ -1,5 +1,5 @@
 {
-  "title": "使用情况",
+  "title": "AI 用量",
   "description": "查看近一年内置 AI 的 Token 用量与活动。",
   "tokens": {
     "total": "Token 总用量",

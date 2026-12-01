@@ -11,9 +11,28 @@
     "text": "Text generation",
     "vision": "Visual understanding",
     "image": "Image generation",
-    "video": "Video generation"
+    "video": "Video generation",
+    "matchCatalog": "Use catalog",
+    "notInCatalog": "The catalog has no {capabilities}; calls may fail.",
+    "notInCatalogHint": "The catalog says this model does not support this capability.",
+    "releasesDefaults": "Saving will clear the default for {purposes}.",
+    "embedding": "Embedding"
   },
-  "inUse": "This model is in use. Change the task defaults before removing selected capabilities or the model.",
+  "spec": {
+    "title": "Model spec",
+    "checking": "Checking model spec…",
+    "referencesLabel": "Reference images",
+    "references": "up to {count}",
+    "perImageSize": "{size} each",
+    "framesLabel": "Aspect ratios",
+    "durationsLabel": "Duration",
+    "durationSeconds": "{seconds} s",
+    "provenance": {
+      "catalog": "Catalog",
+      "protocol": "Provider default"
+    },
+    "provenanceLabel": "Source"
+  },
   "title": "Models",
   "count": "{count} model | {count} models",
   "add": "Add model",

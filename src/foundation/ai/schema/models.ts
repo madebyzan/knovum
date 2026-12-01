@@ -86,7 +86,7 @@ export const aiDefaultsSchema = z
   .object({
     defaultTarget: executionTargetSchema.nullable().default(null),
     writing: executionTargetSchema.nullable().default(null),
-    knowledge: executionTargetSchema.nullable().default(null),
+    agent: executionTargetSchema.nullable().default(null),
     visualUnderstanding: executionTargetSchema.nullable().default(null),
     translation: executionTargetSchema.nullable().default(null),
     imageGeneration: executionTargetSchema.nullable().default(null),

@@ -22,7 +22,7 @@
     }
   },
   "groups": {
-    "intelligence": "Интеллект",
+    "ai": "AI",
     "general": "Общие",
     "data": "Данные и архивы",
     "information": "Информация"

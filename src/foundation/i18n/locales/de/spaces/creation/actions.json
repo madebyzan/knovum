@@ -1,6 +1,5 @@
 {
-  "draftDocument": "Dokument generieren",
-  "generateVisualization": "Bild generieren",
+  "generateDocument": "Dokument generieren",
   "generateVideo": "Video generieren",
   "removeImageBackground": "Hintergrund entfernen",
   "splitImageLayers": "Ebenen trennen",
@@ -11,8 +10,5 @@
   "removeImageObject": "Repariert",
   "extractImageSelection": "Objekt freistellen",
   "generateImageDepth": "Relative Tiefe",
-  "draftScript": "Entwurf eines Videoskripts",
-  "summarizeMeeting": "Besprechung zusammenfassen",
-  "draftSocialPost": "Entwurf eines Social-Media-Beitrags",
   "generateImage": "Bild generieren"
 }

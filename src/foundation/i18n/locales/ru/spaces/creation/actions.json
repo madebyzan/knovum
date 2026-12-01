@@ -1,6 +1,5 @@
 {
-  "draftDocument": "Создать документ",
-  "generateVisualization": "Создать изображение",
+  "generateDocument": "Создать документ",
   "generateVideo": "Создать видео",
   "removeImageBackground": "Удалить фон",
   "splitImageLayers": "Разделить на слои",
@@ -11,8 +10,5 @@
   "removeImageObject": "Восстановлено",
   "extractImageSelection": "Вырезать объект",
   "generateImageDepth": "Относительная глубина",
-  "draftScript": "Черновик сценария видео",
-  "summarizeMeeting": "Подвести итоги совещания",
-  "draftSocialPost": "Черновик публикации в социальной сети",
   "generateImage": "Создать изображение"
 }

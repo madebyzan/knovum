@@ -1,6 +1,5 @@
 {
-  "draftDocument": "生成文档",
-  "generateVisualization": "生成图片",
+  "generateDocument": "生成文档",
   "generateVideo": "生成视频",
   "removeImageBackground": "去背景",
   "splitImageLayers": "拆分图层",
@@ -11,8 +10,5 @@
   "removeImageObject": "修补",
   "extractImageSelection": "抠出对象",
   "generateImageDepth": "相对深度",
-  "draftScript": "编写视频脚本",
-  "summarizeMeeting": "整理会议摘要",
-  "draftSocialPost": "编写社交文案",
   "generateImage": "生成图片"
 }

@@ -11,9 +11,28 @@
     "text": "テキスト生成",
     "vision": "視覚的理解",
     "image": "画像生成",
-    "video": "ビデオ生成"
+    "video": "ビデオ生成",
+    "matchCatalog": "カタログに合わせる",
+    "notInCatalog": "カタログに{capabilities}はなく、呼び出しが失敗する可能性があります。",
+    "notInCatalogHint": "カタログではこのモデルはこの機能に対応していません。",
+    "releasesDefaults": "保存すると{purposes}の既定モデルが解除されます。",
+    "embedding": "埋め込み"
   },
-  "inUse": "このモデルは使用中です。選択した機能またはモデルを削除する前に、タスクのデフォルトを変更してください。",
+  "spec": {
+    "title": "モデル仕様",
+    "checking": "モデル仕様を確認中…",
+    "referencesLabel": "参照画像",
+    "references": "最大 {count} 枚",
+    "perImageSize": "1 枚あたり {size}",
+    "framesLabel": "アスペクト比",
+    "durationsLabel": "長さ",
+    "durationSeconds": "{seconds} 秒",
+    "provenance": {
+      "catalog": "カタログ確認済み",
+      "protocol": "プロバイダー標準"
+    },
+    "provenanceLabel": "ソース"
+  },
   "title": "モデル",
   "count": "{count}モデル",
   "add": "モデルの追加",

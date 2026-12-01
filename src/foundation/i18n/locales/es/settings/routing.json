@@ -9,7 +9,7 @@
       "label": "Escritura",
       "description": "Redacción, reescritura y asistencia editorial."
     },
-    "knowledge": {
+    "agent": {
       "label": "Agente incorporado",
       "description": "Conversaciones, planificación de tareas, uso de herramientas y organización del conocimiento."
     },
@@ -39,6 +39,6 @@
     "title": "Por función",
     "description": "Asigne modelos o Agents específicos a cada función. Si no se asigna, usará el predeterminado global."
   },
-  "title": "Modelos por función",
+  "title": "Enrutamiento de modelos",
   "description": "Asigne modelos o Agents a redacción, asistente, comprensión visual y traducción."
 }

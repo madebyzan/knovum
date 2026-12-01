@@ -1,13 +1,30 @@
 {
   "kinds": {
-    "image": "画像ジェネレーター",
-    "video": "動画ジェネレーター",
-    "document": "ドキュメントジェネレーター"
+    "image": "画像",
+    "video": "動画",
+    "document": "ドキュメント"
   },
   "placeholder": {
-    "document": "ドキュメントの目的、構成、要点を記述",
-    "image": "作りたい画像を記述。参考を追加できます",
-    "video": "シーン、動き、カメラ、スタイルを記述"
+    "document": "目的、構成、要点",
+    "image": "画像を描写",
+    "video": "被写体、動き、カメラ、スタイル"
+  },
+  "inputMode": "生成の入力",
+  "inputModes": {
+    "textToVideo": "テキスト",
+    "imageToVideo": "先頭フレーム",
+    "firstLastFrame": "先頭と最後のフレーム",
+    "referenceImages": "参考画像"
+  },
+  "frames": {
+    "first": {
+      "label": "先頭フレーム",
+      "add": "先頭フレームを追加"
+    },
+    "last": {
+      "label": "最後のフレーム",
+      "add": "最後のフレームを追加"
+    }
   },
   "references": {
     "add": "参考を追加",
@@ -21,11 +38,22 @@
     "remove": "{title} を削除",
     "blocked": {
       "preparing": "参考はまだ準備中です",
-      "unreadable": "読み取れない参考を先に削除してください"
+      "unreadable": "読み取れない参考を先に削除してください",
+      "noPictures": "このモードは画像を使用しません。画像を削除するか、別のモードを選んでください",
+      "onePicture": "先頭フレームとして画像を 1 枚追加してください",
+      "twoPictures": "各フレームに画像を 1 枚ずつ追加してください",
+      "pictureRange": "画像を 1〜{count} 枚追加してください",
+      "pictureLimit": "このモデルは最大 {count} 枚の画像を読み取ります。余分な画像を削除してください"
     }
   },
   "aspectRatio": "アスペクト比",
   "duration": "長さ",
+  "adjusted": "このモデルが公表する仕様に合わせて調整しました：{choices}",
+  "adjustedChoices": {
+    "inputMode": "入力",
+    "aspectRatio": "アスペクト比",
+    "durationSeconds": "長さ"
+  },
   "generate": "生成",
   "generating": "生成中…",
   "blocked": {

@@ -45,7 +45,7 @@ describe("optional AI execution preferences", () => {
     expect(defaultExecutionTarget(decoded, "visual-understanding")).toEqual(
       value.defaults.visualUnderstanding,
     );
-    expect(defaultExecutionTarget(decoded, "knowledge")).toBeNull();
+    expect(defaultExecutionTarget(decoded, "agent")).toBeNull();
     expect(decodeAiModelSettings({ schemaVersion: 1, value: decoded })).toEqual(decoded);
   });
 
@@ -53,7 +53,7 @@ describe("optional AI execution preferences", () => {
     const value = configuredSettings();
     const decoded = decodeAiModelSettings({ schemaVersion: 1, value: { ...value, defaults: {} } });
     expect(decoded).toEqual({ ...value, defaults: DEFAULT_AI_MODEL_SETTINGS.defaults });
-    expect(defaultExecutionTarget(decoded, "knowledge")).toBeNull();
+    expect(defaultExecutionTarget(decoded, "agent")).toBeNull();
   });
 
   it("inherits the selected global executor when a function override is absent", () => {
@@ -63,7 +63,7 @@ describe("optional AI execution preferences", () => {
       schemaVersion: 1,
       value: { ...value, defaults: { defaultTarget: target } },
     });
-    expect(defaultExecutionTarget(decoded, "knowledge")).toEqual(target);
+    expect(defaultExecutionTarget(decoded, "agent")).toEqual(target);
   });
 
   it.each(Object.keys(DEFAULT_AI_MODEL_SETTINGS.defaults))("rejects an invalid explicit %s", (key) => {

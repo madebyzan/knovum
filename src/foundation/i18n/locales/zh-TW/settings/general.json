@@ -22,7 +22,7 @@
     }
   },
   "groups": {
-    "intelligence": "智慧能力",
+    "ai": "AI",
     "general": "一般",
     "data": "數據與歸檔",
     "information": "資訊"

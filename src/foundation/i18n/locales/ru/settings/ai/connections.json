@@ -18,5 +18,5 @@
   "connectOllama": "Подключить Ollama ({count})",
   "ollamaConnected": "Локальный Ollama подключён ({count} мод.)",
   "endpointPreset": "Версия эндпоинта",
-  "customEndpoint": "Пользовательский эндпоинт"
+  "customEndpoint": "Выберите или введите базовый URL"
 }

@@ -1,13 +1,30 @@
 {
   "kinds": {
-    "image": "圖像生成器",
-    "video": "影片生成器",
-    "document": "文件生成器"
+    "image": "圖片",
+    "video": "影片",
+    "document": "文件"
   },
   "placeholder": {
-    "document": "描述文件的目標、結構與重點",
-    "image": "描述你想要的畫面，可加入參考",
-    "video": "描述畫面、主體動作、鏡頭與風格"
+    "document": "文件的目的、結構與重點",
+    "image": "描述想要的畫面",
+    "video": "畫面、動作、鏡頭與風格"
+  },
+  "inputMode": "生成依據",
+  "inputModes": {
+    "textToVideo": "文字",
+    "imageToVideo": "起始影格",
+    "firstLastFrame": "起始與結尾影格",
+    "referenceImages": "參考圖片"
+  },
+  "frames": {
+    "first": {
+      "label": "起始影格",
+      "add": "加入起始影格"
+    },
+    "last": {
+      "label": "結尾影格",
+      "add": "加入結尾影格"
+    }
   },
   "references": {
     "add": "加入參考",
@@ -21,11 +38,22 @@
     "remove": "移除 {title}",
     "blocked": {
       "preparing": "參考內容仍在準備",
-      "unreadable": "請先移除無法讀取的參考"
+      "unreadable": "請先移除無法讀取的參考",
+      "noPictures": "此模式不使用圖片，請移除圖片或選擇其他模式",
+      "onePicture": "請加入一張圖片作為起始影格",
+      "twoPictures": "請為每個影格各加入一張圖片",
+      "pictureRange": "請加入 1 至 {count} 張圖片",
+      "pictureLimit": "此模型最多讀取 {count} 張圖片，請移除多餘的部分"
     }
   },
   "aspectRatio": "畫面比例",
   "duration": "時長",
+  "adjusted": "{choices}已依模型調整",
+  "adjustedChoices": {
+    "inputMode": "生成依據",
+    "aspectRatio": "畫面比例",
+    "durationSeconds": "時長"
+  },
   "generate": "生成",
   "generating": "正在生成…",
   "blocked": {

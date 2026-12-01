@@ -1,13 +1,30 @@
 {
   "kinds": {
-    "image": "Generatore di immagini",
-    "video": "Generatore di video",
-    "document": "Generatore di documenti"
+    "image": "Immagine",
+    "video": "Video",
+    "document": "Documento"
   },
   "placeholder": {
-    "document": "Descrivi obiettivo, struttura e punti chiave del documento",
-    "image": "Descrivi l’immagine che vuoi; aggiungi riferimenti",
-    "video": "Descrivi scena, azione, inquadratura e stile"
+    "document": "Obiettivo, struttura e punti chiave",
+    "image": "Descrivi l’immagine",
+    "video": "Soggetto, azione, camera e stile"
+  },
+  "inputMode": "Genera da",
+  "inputModes": {
+    "textToVideo": "Testo",
+    "imageToVideo": "Un primo fotogramma",
+    "firstLastFrame": "Primo e ultimo fotogramma",
+    "referenceImages": "Immagini di riferimento"
+  },
+  "frames": {
+    "first": {
+      "label": "Primo fotogramma",
+      "add": "Aggiungi il primo fotogramma"
+    },
+    "last": {
+      "label": "Ultimo fotogramma",
+      "add": "Aggiungi l’ultimo fotogramma"
+    }
   },
   "references": {
     "add": "Aggiungi riferimenti",
@@ -21,11 +38,22 @@
     "remove": "Rimuovi {title}",
     "blocked": {
       "preparing": "I riferimenti sono ancora in preparazione",
-      "unreadable": "Rimuovi prima i riferimenti non leggibili"
+      "unreadable": "Rimuovi prima i riferimenti non leggibili",
+      "noPictures": "Questa modalità non usa immagini; rimuovile o scegline un’altra",
+      "onePicture": "Allega un’immagine come primo fotogramma",
+      "twoPictures": "Allega un’immagine per ciascun fotogramma",
+      "pictureRange": "Allega da una a {count} immagini",
+      "pictureLimit": "Questo modello legge al massimo {count} immagini; rimuovi le altre"
     }
   },
   "aspectRatio": "Proporzioni",
   "duration": "Durata",
+  "adjusted": "Adattato a ciò che questo modello pubblica: {choices}",
+  "adjustedChoices": {
+    "inputMode": "la modalità di input",
+    "aspectRatio": "le proporzioni",
+    "durationSeconds": "la durata"
+  },
   "generate": "Genera",
   "generating": "Generazione…",
   "blocked": {

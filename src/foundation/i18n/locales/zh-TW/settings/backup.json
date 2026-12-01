@@ -1,5 +1,5 @@
 {
-  "title": "數據",
+  "title": "備份",
   "description": "建立和還原知生知託管資料的完整備份。",
   "tasksActive": "請先完成或取消活動任務，再開始資料維護。",
   "backup": {

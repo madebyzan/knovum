@@ -11,9 +11,28 @@
     "text": "Textgenerierung",
     "vision": "Visuelles Verständnis",
     "image": "Bildgenerierung",
-    "video": "Videogenerierung"
+    "video": "Videogenerierung",
+    "matchCatalog": "Katalog übernehmen",
+    "notInCatalog": "Der Katalog führt {capabilities} nicht auf; Aufrufe können fehlschlagen.",
+    "notInCatalogHint": "Laut Katalog unterstützt dieses Modell diese Fähigkeit nicht.",
+    "releasesDefaults": "Beim Speichern wird das Standardmodell für {purposes} entfernt.",
+    "embedding": "Embedding"
   },
-  "inUse": "Dieses Modell ist im Einsatz. Ändern Sie die Aufgabenstandards, bevor Sie ausgewählte Funktionen oder das Modell entfernen.",
+  "spec": {
+    "title": "Modellspezifikation",
+    "checking": "Modellspezifikation wird geprüft…",
+    "referencesLabel": "Referenzbilder",
+    "references": "bis zu {count}",
+    "perImageSize": "{size} je Bild",
+    "framesLabel": "Seitenverhältnisse",
+    "durationsLabel": "Dauer",
+    "durationSeconds": "{seconds} s",
+    "provenance": {
+      "catalog": "Katalog",
+      "protocol": "Anbieter-Standard"
+    },
+    "provenanceLabel": "Quelle"
+  },
   "title": "Modelle",
   "count": "{count}-Modell | {count}-Modelle",
   "add": "Modell hinzufügen",

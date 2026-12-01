@@ -14,7 +14,7 @@ function presence(executablePath: string | null) {
 
 describe("desktop Agent readiness", () => {
   const codex = { type: "agent", runtimeKind: "codex" } as const;
-  const requirement = [{ kind: "routed", purpose: "knowledge", target: codex }] as const;
+  const requirement = [{ kind: "routed", purpose: "agent", target: codex }] as const;
   const enabled = settingsWith((value) => value.desktopAgents.push({ kind: "codex", enabled: true }));
 
   it("is ready when the chosen Agent is enabled and its command line is installed", () => {
@@ -39,7 +39,7 @@ describe("desktop Agent readiness", () => {
       requirement,
       sources({ settings: DEFAULT_AI_MODEL_SETTINGS, agents: presence("/bin/codex") }),
     );
-    expect(readiness).toMatchObject({ state: "configure", purpose: "knowledge" });
+    expect(readiness).toMatchObject({ state: "configure", purpose: "agent" });
   });
 
   it("waits for detection, and does not start when it fails", () => {
@@ -55,7 +55,7 @@ describe("desktop Agent detection", () => {
   it("is read only for a route that resolves to a desktop Agent", () => {
     const enabled = settingsWith((value) => value.desktopAgents.push({ kind: "codex", enabled: true }));
     const conversation = [
-      { kind: "routed", purpose: "knowledge", target: { type: "agent", runtimeKind: "codex" } },
+      { kind: "routed", purpose: "agent", target: { type: "agent", runtimeKind: "codex" } },
     ] as const;
     expect([...aiSourcesOf(conversation, undefined)]).toEqual(["settings"]);
     expect([...aiSourcesOf(conversation, enabled)]).toEqual(["settings", "agents"]);

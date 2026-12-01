@@ -18,6 +18,10 @@ const props = defineProps<{
   disabled?: boolean | undefined;
   compact?: boolean | undefined;
   hideWhenSingle?: boolean | undefined;
+  /** Nothing to choose: the surface's own notice already explains what is missing. */
+  hideWhenEmpty?: boolean | undefined;
+  /** `ghost` sits in a composer toolbar: no box of its own, only a hover wash. */
+  ghost?: boolean | undefined;
   class?: HTMLAttributes["class"];
 }>();
 const target = defineModel<TaskTarget | undefined>();
@@ -44,9 +48,10 @@ const showSelect = computed(
 );
 const showField = computed(
   () =>
-    Boolean(loadError.value) ||
-    showSelect.value ||
-    (!props.compact && ready.value && options.value.length === 0),
+    !(props.hideWhenEmpty && ready.value && options.value.length === 0 && !loadError.value) &&
+    (Boolean(loadError.value) ||
+      showSelect.value ||
+      (!props.compact && ready.value && options.value.length === 0)),
 );
 
 function isSelectableExecutionTarget(encodedTarget: string): boolean {
@@ -110,7 +115,11 @@ onMounted(load);
         :disabled="disabled || !ready || Boolean(loadError) || options.length === 0"
         :placeholder="t('ai.target.none')"
         size="sm"
-        class="min-w-0 flex-1 border-transparent bg-transparent shadow-none hover:bg-surface-control-hover"
+        :class="[
+          'min-w-0 flex-1',
+          ghost &&
+            'border-transparent bg-transparent px-1.5 shadow-none hover:border-transparent hover:bg-surface-control-hover',
+        ]"
         @update:model-value="selectTarget"
       />
     </template>

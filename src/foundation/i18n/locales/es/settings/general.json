@@ -22,7 +22,7 @@
     }
   },
   "groups": {
-    "intelligence": "Inteligencia",
+    "ai": "AI",
     "general": "General",
     "data": "Datos y archivos",
     "information": "Información"

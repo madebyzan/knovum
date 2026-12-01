@@ -125,7 +125,7 @@ describe("admitAiRequirements", () => {
 
     await expect(
       admitAiRequirements([
-        { kind: "routed", purpose: "knowledge", target: { type: "agent", runtimeKind: "codex" } },
+        { kind: "routed", purpose: "agent", target: { type: "agent", runtimeKind: "codex" } },
       ]),
     ).resolves.toBe(false);
 
@@ -162,7 +162,7 @@ describe("admitAiRequirements", () => {
       desktopAgents: [{ kind: "codex", enabled: true }],
     };
     const codexTarget = [
-      { kind: "routed", purpose: "knowledge", target: { type: "agent", runtimeKind: "codex" } },
+      { kind: "routed", purpose: "agent", target: { type: "agent", runtimeKind: "codex" } },
     ] as const;
 
     mocks.installations

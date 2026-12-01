@@ -1,6 +1,7 @@
 import type { AiConnectionSettings } from "../../shared/contracts/generated/AiConnectionSettings";
 import type { AiModelDefinition } from "../../shared/contracts/generated/AiModelDefinition";
 import { deleteSecret, persistOptionalSecret } from "../secrets/secret-store";
+import { defaultPurposesOfModel, purposesWithoutCapability, routingDefaultsKey } from "./ai-execution";
 import { useAiSettingsStore } from "./ai-settings-store";
 import { aiConnectionSecretKey } from "./schema/models";
 import { mutateAiSettings } from "./settings-mutations";
@@ -9,7 +10,7 @@ export type AiConnectionSaveOutcome = { status: "saved" } | { status: "credentia
 
 function autoAssignDefaultTarget(connectionId: string, models: readonly AiModelDefinition[]) {
   const defaults = useAiSettingsStore().settings.defaults;
-  if (!defaults || defaults.defaultTarget !== null) return false;
+  if (defaults.defaultTarget !== null) return false;
   const candidate = models.find((model) => model.capabilities.includes("text-generation"));
   if (!candidate) return false;
   defaults.defaultTarget = { type: "model", connectionId, modelId: candidate.id };
@@ -89,12 +90,21 @@ async function saveAiConnectionModelChange(connectionId: string, model: AiModelD
   if (index >= 0) models[index] = model;
   else models.push(model);
   const assignedDefault = autoAssignDefaultTarget(connectionId, [model]);
+  /** A default the model can no longer serve would fail validation, so saving releases it. */
+  const defaults = store.settings.defaults;
+  const releasedFields = purposesWithoutCapability(
+    defaultPurposesOfModel(defaults, connectionId, model.id),
+    model.capabilities,
+  ).map(routingDefaultsKey);
+  const previousDefaults = releasedFields.map((field) => [field, defaults[field]] as const);
+  for (const field of releasedFields) defaults[field] = null;
   try {
     await store.flush();
   } catch (cause) {
     if (previous) models[index] = previous;
     else models.splice(models.indexOf(model), 1);
-    if (assignedDefault && store.settings.defaults) store.settings.defaults.defaultTarget = null;
+    if (assignedDefault) store.settings.defaults.defaultTarget = null;
+    for (const [field, target] of previousDefaults) defaults[field] = target;
     throw cause;
   }
 }
