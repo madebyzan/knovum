@@ -1,22 +1,22 @@
 import { DatabaseBackup } from "@lucide/vue";
 
 export const BACKUP_SETTINGS_DEFINITION = {
-  id: "data",
+  id: "backup",
   group: "data",
-  titleKey: "settings.data.title",
-  descriptionKey: "settings.data.description",
-  searchKeys: ["settings.data.backup.title", "settings.data.restore.title"],
+  titleKey: "settings.backup.title",
+  descriptionKey: "settings.backup.description",
+  searchKeys: ["settings.backup.backup.title", "settings.backup.restore.title"],
   icon: DatabaseBackup,
   locations: [
     {
-      id: "settings-data-backup",
-      labelKey: "settings.data.backup.title",
-      descriptionKey: "settings.data.backup.description",
+      id: "settings-backup",
+      labelKey: "settings.backup.backup.title",
+      descriptionKey: "settings.backup.backup.description",
     },
     {
-      id: "settings-data-restore",
-      labelKey: "settings.data.restore.title",
-      descriptionKey: "settings.data.restore.description",
+      id: "settings-restore",
+      labelKey: "settings.backup.restore.title",
+      descriptionKey: "settings.backup.restore.description",
     },
   ],
 } as const;

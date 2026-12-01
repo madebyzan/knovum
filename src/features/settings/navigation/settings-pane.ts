@@ -11,7 +11,7 @@ const SETTINGS_PANE_IDS = [
   "desktopAgents",
   "extensions",
   "usage",
-  "data",
+  "backup",
   "objectStorage",
   "archivedSpaces",
   "about",

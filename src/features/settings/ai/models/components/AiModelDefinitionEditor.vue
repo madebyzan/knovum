@@ -1,26 +1,42 @@
 <script setup lang="ts">
-import { Check, Image, PenLine, ScanSearch, Video } from "@lucide/vue";
-import { computed, shallowRef, type Component } from "vue";
+import { useQuery } from "@tanstack/vue-query";
+import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { modelSpecQueryOptions } from "../../../../../foundation/ai/model-spec";
 import type { AiModelDefinition } from "../../../../../shared/contracts/generated/AiModelDefinition";
 import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ExecutionCapability";
+import type { ProviderKind } from "../../../../../shared/contracts/generated/ProviderKind";
 import type { ProviderModelOption } from "../../../../../shared/contracts/generated/ProviderModelOption";
+import type { RoutingPurpose } from "../../../../../shared/contracts/generated/RoutingPurpose";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
+import { catalogCapabilities } from "../capability-presentation";
+import AiModelCapabilities from "./AiModelCapabilities.vue";
 import AiModelIdentifierField from "./AiModelIdentifierField.vue";
+import AiModelSpecInspection from "./AiModelSpecInspection.vue";
 
 const model = defineModel<AiModelDefinition>({ required: true });
 const props = defineProps<{
+  provider: ProviderKind;
   connectionId?: string | undefined;
   connectionBaseUrl?: string | undefined;
   supportsModelListing?: boolean | undefined;
-  protected: boolean;
   allowedCapabilities: readonly ExecutionCapability[];
-  showErrors?: boolean;
+  defaultPurposes?: readonly RoutingPurpose[] | undefined;
+  showErrors?: boolean | undefined;
 }>();
 const { t } = useI18n();
-const capabilityTouched = shallowRef(false);
+/** Capabilities a saved definition already carries are the person's own choice. */
+const capabilitiesChosen = shallowRef(model.value.capabilities.length > 0);
 const autoFilledName = shallowRef<string>();
+
+const specIdentifier = computed(() => model.value.model.trim() || undefined);
+const modelSpecQuery = useQuery(modelSpecQueryOptions(() => props.provider, specIdentifier));
+const modelSpec = computed(() => modelSpecQuery.data.value);
+const modelSpecFailure = computed(() => modelSpecQuery.error.value ?? undefined);
+const modelSpecLoading = computed(
+  () => modelSpecQuery.isPending.value && modelSpecQuery.fetchStatus.value === "fetching",
+);
 
 function applySelectedModel(option: ProviderModelOption) {
   const current = model.value.name.trim();
@@ -31,46 +47,43 @@ function applySelectedModel(option: ProviderModelOption) {
   }
 }
 
-const CAPABILITY_DEFINITIONS: readonly {
-  value: ExecutionCapability;
-  labelKey: string;
-  icon: Component;
-}[] = [
-  { value: "text-generation", labelKey: "settings.ai.models.capabilities.text", icon: PenLine },
-  { value: "vision-understanding", labelKey: "settings.ai.models.capabilities.vision", icon: ScanSearch },
-  { value: "image-generation", labelKey: "settings.ai.models.capabilities.image", icon: Image },
-  { value: "video-generation", labelKey: "settings.ai.models.capabilities.video", icon: Video },
-];
-
-const capabilities = computed(() =>
-  CAPABILITY_DEFINITIONS.filter(({ value }) => props.allowedCapabilities.includes(value)).map((item) => ({
-    value: item.value,
-    label: t(item.labelKey),
-    icon: item.icon,
-  })),
+/**
+ * A catalogued model publishes what it does, so a definition nobody has chosen
+ * for yet starts from that instead of from nothing. One toggle by hand ends it:
+ * the chips then hold the person's own choice and are never written over.
+ */
+watch(
+  modelSpec,
+  (spec) => {
+    if (capabilitiesChosen.value) return;
+    const supported = catalogCapabilities(spec, props.allowedCapabilities);
+    if (!supported?.length) return;
+    model.value.capabilities = supported;
+  },
+  { immediate: true },
 );
 
-const gridColsClass = computed(() => {
-  if (capabilities.value.length === 1) return "grid-cols-1 sm:grid-cols-2";
-  if (capabilities.value.length === 2) return "grid-cols-2";
-  if (capabilities.value.length === 4) return "grid-cols-2 sm:grid-cols-4";
-  return "grid-cols-3";
-});
+/** A model that no longer generates text cannot stay the built-in Agent's model. */
+watch(
+  () => model.value.capabilities,
+  (selected) => {
+    if (!selected.includes("text-generation")) model.value.builtinAgent = false;
+  },
+);
 
-function toggleCapability(capability: ExecutionCapability) {
-  const selected = model.value.capabilities.includes(capability);
-  if (selected && props.protected) return;
-  capabilityTouched.value = true;
-  if (selected && capability === "text-generation") model.value.builtinAgent = false;
-  model.value.capabilities = selected
-    ? model.value.capabilities.filter((value) => value !== capability)
-    : [...model.value.capabilities, capability];
+function chooseCapability(value: ExecutionCapability[]) {
+  capabilitiesChosen.value = true;
+  model.value.capabilities = value;
+}
+
+function reloadModelSpec() {
+  void modelSpecQuery.refetch();
 }
 </script>
 
 <template>
-  <div class="pt-2 pb-4">
-    <div class="grid gap-4">
+  <div class="grid gap-5 pb-1">
+    <div class="grid gap-3">
       <label class="grid min-w-0 gap-1 text-caption text-fg-secondary">
         {{ t("settings.ai.models.displayName") }}
         <UiInput v-model="model.name" />
@@ -84,56 +97,21 @@ function toggleCapability(capability: ExecutionCapability) {
         :show-error="showErrors"
         @select="applySelectedModel"
       />
+      <AiModelSpecInspection
+        :capabilities="model.capabilities"
+        :spec="modelSpec"
+        :pending="modelSpecLoading"
+        :failure="modelSpecFailure"
+        @retry="reloadModelSpec"
+      />
     </div>
-    <p class="mt-5 text-caption font-medium text-fg-secondary">
-      {{ t("settings.ai.models.capabilities.label") }}
-    </p>
-    <div
-      class="mt-2 grid gap-2.5"
-      :class="gridColsClass"
-      role="group"
-      :aria-label="t('settings.ai.models.capabilities.label')"
-    >
-      <button
-        v-for="capability in capabilities"
-        :key="capability.value"
-        type="button"
-        :aria-pressed="model.capabilities.includes(capability.value)"
-        :disabled="protected && model.capabilities.includes(capability.value)"
-        class="group relative flex flex-col items-center justify-center gap-2 rounded-lg border px-2 py-3 text-center transition-all duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focus disabled:cursor-not-allowed disabled:opacity-60"
-        :class="
-          model.capabilities.includes(capability.value)
-            ? 'border-stroke-accent bg-surface-accent-subtle text-fg-accent shadow-xs'
-            : 'border-stroke-default bg-surface-raised text-fg-secondary hover:border-stroke-default-hover hover:bg-surface-control-hover hover:text-fg-primary'
-        "
-        @click="toggleCapability(capability.value)"
-      >
-        <div
-          class="flex size-8 items-center justify-center rounded-md transition-colors"
-          :class="
-            model.capabilities.includes(capability.value)
-              ? 'bg-surface-accent/15 text-fg-accent'
-              : 'bg-surface-control text-fg-tertiary group-hover:text-fg-secondary'
-          "
-        >
-          <component :is="capability.icon" class="size-4 shrink-0" />
-        </div>
-        <span class="text-caption leading-snug font-medium">{{ capability.label }}</span>
-        <span
-          v-if="model.capabilities.includes(capability.value)"
-          class="absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full bg-surface-accent text-fg-on-accent"
-        >
-          <Check class="size-2.5 stroke-[3]" />
-        </span>
-      </button>
-    </div>
-    <p v-if="protected" class="mt-2 text-caption text-fg-secondary">{{ t("settings.ai.models.inUse") }}</p>
-    <p
-      v-if="(showErrors || capabilityTouched) && !model.capabilities.length"
-      class="mt-2 text-caption text-fg-danger"
-      role="alert"
-    >
-      {{ t("settings.ai.models.capabilities.required") }}
-    </p>
+    <AiModelCapabilities
+      :model-value="model.capabilities"
+      :allowed-capabilities="allowedCapabilities"
+      :spec="modelSpec"
+      :default-purposes="defaultPurposes"
+      :show-errors="showErrors"
+      @update:model-value="chooseCapability"
+    />
   </div>
 </template>

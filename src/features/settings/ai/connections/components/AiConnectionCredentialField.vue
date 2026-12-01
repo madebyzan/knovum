@@ -39,9 +39,9 @@ function handleInput(value: string) {
 </script>
 
 <template>
-  <div class="grid gap-1.5">
+  <div class="grid min-w-0 gap-1">
     <div class="flex items-center justify-between gap-2">
-      <label :for="`key-${connectionId}`" class="text-caption font-medium text-fg-secondary">
+      <label :for="`key-${connectionId}`" class="text-caption text-fg-secondary">
         {{ t("settings.credentials.apiKey") }}
       </label>
       <button

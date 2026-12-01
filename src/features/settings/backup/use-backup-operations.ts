@@ -56,7 +56,7 @@ export function useBackupOperations() {
   }
 
   function assertTasksSettled() {
-    if (blockedByTasks.value) throw new Error(t("settings.data.tasksActive"));
+    if (blockedByTasks.value) throw new Error(t("settings.backup.tasksActive"));
   }
 
   return { busy, blockedByTasks, backup, restore };

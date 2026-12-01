@@ -23,14 +23,14 @@ export async function showBackupMaintenanceNotice(): Promise<void> {
     const raw = await invokeCommand<unknown>("plugin:backup|get_maintenance_receipt");
     if (raw === null) return;
     const receipt = receiptSchema.parse(raw);
-    const title = i18n.global.t(`settings.data.receipt.${receipt.operation}.${receipt.status}`);
+    const title = i18n.global.t(`settings.backup.receipt.${receipt.operation}.${receipt.status}`);
     const description =
       receipt.status === "failed"
         ? receipt.message
         : [
-            i18n.global.t("settings.data.receipt.exclusions"),
+            i18n.global.t("settings.backup.receipt.exclusions"),
             ...(receipt.credentialsReconfigurationRequired
-              ? [i18n.global.t("settings.data.receipt.credentials")]
+              ? [i18n.global.t("settings.backup.receipt.credentials")]
               : []),
             ...(receipt.cleanupWarning ? [receipt.cleanupWarning] : []),
           ].join("\n");
@@ -54,7 +54,7 @@ async function acknowledgeReceipt() {
   try {
     await invokeCommand("plugin:backup|acknowledge_maintenance_receipt");
   } catch (error) {
-    toast.error(i18n.global.t("settings.data.receipt.acknowledgeFailed"), {
+    toast.error(i18n.global.t("settings.backup.receipt.acknowledgeFailed"), {
       id: "backup-receipt-acknowledge-failed",
       description: getErrorMessage(error),
       duration: Infinity,
@@ -65,7 +65,7 @@ async function acknowledgeReceipt() {
 }
 
 function showReadFailure(error: unknown) {
-  toast.error(i18n.global.t("settings.data.receipt.readFailed"), {
+  toast.error(i18n.global.t("settings.backup.receipt.readFailed"), {
     id: "backup-receipt-read-failed",
     description: getErrorMessage(error),
     duration: Infinity,

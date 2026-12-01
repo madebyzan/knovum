@@ -2,6 +2,7 @@
 import { ChevronDown, ChevronRight, Server, Settings, Trash2 } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
+import type { AiModelSettings } from "../../../../../foundation/ai/schema/model-settings";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/AiConnectionSettings";
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ProviderDescriptor";
 import type { RoutingPurpose } from "../../../../../shared/contracts/generated/RoutingPurpose";
@@ -16,7 +17,7 @@ defineProps<{
   expanded: boolean;
   busy: boolean;
   protected: boolean;
-  protectedModelTargets: readonly string[];
+  defaults: AiModelSettings["defaults"];
   createModelRequest?: { purpose: RoutingPurpose } | undefined;
 }>();
 const emit = defineEmits<{ toggle: []; edit: []; remove: [] }>();
@@ -82,7 +83,7 @@ const { t } = useI18n();
         <AiConnectionModels
           :connection="connection"
           :providers="providers"
-          :protected-model-targets="protectedModelTargets"
+          :defaults="defaults"
           :create-request="createModelRequest"
         />
       </div>

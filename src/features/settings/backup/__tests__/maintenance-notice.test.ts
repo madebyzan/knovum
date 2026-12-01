@@ -31,10 +31,10 @@ describe("backup maintenance notice", () => {
     calls.invoke.mockResolvedValue(receipt);
     await showBackupMaintenanceNotice();
     expect(calls.warning).toHaveBeenCalledWith(
-      "settings.data.receipt.restore.success",
+      "settings.backup.receipt.restore.success",
       expect.objectContaining({
         description:
-          "settings.data.receipt.exclusions\nsettings.data.receipt.credentials\nCleanup needs attention",
+          "settings.backup.receipt.exclusions\nsettings.backup.receipt.credentials\nCleanup needs attention",
         duration: Infinity,
       }),
     );
@@ -51,7 +51,7 @@ describe("backup maintenance notice", () => {
     });
     await showBackupMaintenanceNotice();
     expect(calls.error).toHaveBeenCalledWith(
-      "settings.data.receipt.readFailed",
+      "settings.backup.receipt.readFailed",
       expect.objectContaining({ duration: Infinity }),
     );
     expect(calls.warning).not.toHaveBeenCalled();
@@ -69,7 +69,7 @@ describe("backup maintenance notice", () => {
     } satisfies MaintenanceReceipt);
     await showBackupMaintenanceNotice();
     expect(calls.error).toHaveBeenCalledWith(
-      "settings.data.receipt.backup.failed",
+      "settings.backup.receipt.backup.failed",
       expect.objectContaining({
         description: "Selected destination denied",
         duration: Infinity,

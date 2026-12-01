@@ -2,7 +2,7 @@ import { Boxes } from "@lucide/vue";
 
 export const AI_PROVIDERS_SETTINGS_DEFINITION = {
   id: "aiProviders",
-  group: "intelligence",
+  group: "ai",
   titleKey: "settings.ai.overview.title",
   descriptionKey: "settings.ai.overview.description",
   searchKeys: ["settings.ai.overview.description", "settings.ai.connections.title"],

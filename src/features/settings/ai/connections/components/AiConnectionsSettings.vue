@@ -6,6 +6,7 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { detectLocalOllamaModels, requireProvider } from "../../../../../foundation/ai/providers";
+import type { AiModelSettings } from "../../../../../foundation/ai/schema/model-settings";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/AiConnectionSettings";
 import { routingCapabilities } from "../../../../../shared/contracts/generated/contract-values";
@@ -20,7 +21,7 @@ import AiConnectionEditor from "./AiConnectionEditor.vue";
 const props = defineProps<{
   connections: readonly AiConnectionSettings[];
   protectedConnectionIds: readonly string[];
-  protectedModelTargets: readonly string[];
+  defaults: AiModelSettings["defaults"];
   providers: readonly ProviderDescriptor[];
   createModelRequest?: { purpose: RoutingPurpose } | undefined;
 }>();
@@ -151,7 +152,7 @@ watch(
         :expanded="expandedId === connection.id"
         :busy="busy"
         :protected="protectedConnectionIds.includes(connection.id)"
-        :protected-model-targets="protectedModelTargets"
+        :defaults="defaults"
         :create-model-request="requestedConnectionId === connection.id ? createModelRequest : undefined"
         @toggle="expandedId = expandedId === connection.id ? undefined : connection.id"
         @edit="openConnection(connection.id)"

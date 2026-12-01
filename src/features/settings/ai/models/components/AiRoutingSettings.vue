@@ -30,7 +30,7 @@ const catalog = useExecutionCatalogQuery({ detectInstallations: false });
 const ROUTE_DEFINITIONS = [
   ["defaultTarget", undefined, Bot],
   ["writing", "writing", PenLine],
-  ["knowledge", "knowledge", BookOpen],
+  ["agent", "agent", BookOpen],
   ["visualUnderstanding", "visual-understanding", ScanSearch],
   ["translation", "translation", Languages],
   ["imageGeneration", "image-generation", Image],
@@ -120,7 +120,7 @@ function serializeTarget(target: AiRoutingDefaults[keyof AiRoutingDefaults]) {
           v-else
           size="sm"
           variant="ghost"
-          @click="emit('requestModelCreation', row.purpose ?? 'knowledge')"
+          @click="emit('requestModelCreation', row.purpose ?? 'agent')"
         >
           {{ t(connections.length ? "settings.routing.noCompatibleModel" : "settings.ai.connections.add") }}
         </UiButton>
