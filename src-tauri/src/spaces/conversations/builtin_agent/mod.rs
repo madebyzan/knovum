@@ -27,7 +27,7 @@ pub(super) struct NewBuiltinAgentTask<'a> {
     pub conversation_id: &'a str,
     pub branch_id: &'a str,
     pub grant_id: &'a str,
-    pub model_binding: &'a crate::ai::models::ModelTargetSelection,
+    pub model_binding: &'a crate::ai::contracts::ModelTargetSelection,
     pub catalog_digest: &'a str,
     pub session: &'a crate::spaces::conversations::execution::session::Session,
 }
@@ -72,7 +72,7 @@ pub async fn start(
         let ids = identity::TaskIds::new(&request);
         let history = repository::load_history(pool, &ids.conversation_id, &ids.branch_id).await?;
         let now = crate::foundation::clock::unix_time_millis()?;
-        let grant = identity::grant(&request, &ids, &catalog, now);
+        let grant = identity::grant(&request, &ids, now);
         let messages = vec![
             context
                 .initial_message(ids.input_id(), &request.prompt, None)

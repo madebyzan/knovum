@@ -1,7 +1,7 @@
 use tokio_util::sync::CancellationToken;
 
 use super::{contracts::ImageOperation, source::SourceImage};
-use crate::ai::{capabilities::image, contracts::ImageReference, models::ModelExecutionTarget};
+use crate::ai::{capabilities::image, contracts::ImageReference, contracts::ModelExecutionTarget};
 use crate::foundation::app_error::AppError;
 
 /// Every remote image operation is one request: these pixels, this instruction.
@@ -21,8 +21,6 @@ pub(super) async fn execute(
             aspect_ratio: None,
             references: vec![ImageReference {
                 png: source.bytes.clone(),
-                width: source.width,
-                height: source.height,
             }],
         },
         cancellation,

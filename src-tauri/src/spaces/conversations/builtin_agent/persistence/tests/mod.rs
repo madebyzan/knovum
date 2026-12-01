@@ -15,7 +15,7 @@ async fn frozen_execution_preserves_image_input_and_space_snapshot() {
         conversation_id: None,
         branch_id: None,
         prompt: "Describe this image".into(),
-        target: crate::ai::models::ModelTargetSelection::Model {
+        target: crate::ai::contracts::ModelTargetSelection::Model {
             connection_id: "connection".into(),
             model_id: "vision-model".into(),
             temperature: 0.0,
@@ -28,10 +28,10 @@ async fn frozen_execution_preserves_image_input_and_space_snapshot() {
     };
     let catalog = crate::spaces::conversations::tools::project().unwrap();
     let ids = super::identity::TaskIds::new(&request);
-    let grant = super::identity::grant(&request, &ids, &catalog, 1);
-    assert!(grant.require_action("space", "create-note", 1).is_ok());
+    let grant = super::identity::grant(&request, &ids, 1);
+    assert!(grant.require_action("space", "create-node", 1).is_ok());
     assert!(grant
-        .require_action("other-space", "create-note", 1)
+        .require_action("other-space", "create-node", 1)
         .is_err());
     assert!(grant
         .require_action("space", "unregistered-action", 1)
@@ -52,7 +52,7 @@ async fn frozen_execution_preserves_image_input_and_space_snapshot() {
             },
         ],
     }];
-    let target = crate::ai::models::ModelExecutionTarget {
+    let target = crate::ai::contracts::ModelExecutionTarget {
         provider: "openai".into(),
         model: "frozen-vision-model".into(),
         base_url: "https://api.example/v1".into(),

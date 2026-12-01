@@ -27,7 +27,8 @@ pub(super) async fn resolve(
     } = reference;
     let mut tx = pool.begin().await.map_err(db::sql_error)?;
     let node =
-        crate::spaces::queries::knowledge_projection::load_node(&mut tx, space_id, node_id).await?;
+        crate::spaces::queries::knowledge_projection::load_node_record(&mut tx, space_id, node_id)
+            .await?;
     tx.commit().await.map_err(db::sql_error)?;
     let kind = node["kind"]
         .as_str()

@@ -10,7 +10,7 @@ use crate::spaces::derivation::pending_output::{
 use crate::spaces::derivation::placement::OutputFrame;
 
 mod image;
-mod media;
+mod video;
 
 /// A single-source transform reads one pinned source, so its request is that pin and nothing else.
 pub(super) fn pin_single_source(
@@ -23,7 +23,7 @@ pub(super) fn pin_single_source(
         image::request(inputs, request)?;
     }
     if action_id == "add-video-subtitles" {
-        media::subtitled_video_request(inputs, request)?;
+        video::subtitled_video_request(inputs, request)?;
     }
     Ok(())
 }
@@ -100,19 +100,17 @@ fn build_pending_output_content(
         }));
     }
     let output = match action_id {
-        "draft-document" | "draft-script" | "summarize-meeting" | "draft-social-post" => {
-            PendingOutputContent {
-                kind: "markdown",
-                data: json!({
-                    "kind":"markdown","title":title,"text":"","derivationState":"pending"
-                }),
-                lineage: "Grounded document drafted from selected knowledge",
-            }
-        }
-        "generate-visualization" | "generate-image" => PendingOutputContent {
+        "generate-document" => PendingOutputContent {
+            kind: "markdown",
+            data: json!({
+                "kind":"markdown","title":title,"text":"","derivationState":"pending"
+            }),
+            lineage: "Grounded document generated from selected knowledge",
+        },
+        "generate-image" => PendingOutputContent {
             kind: "image",
             data: generated_image_content(app, &title)?,
-            lineage: "Visualization generated from selected knowledge",
+            lineage: "Image generated from selected knowledge",
         },
         "split-image-layers" => PendingOutputContent {
             kind: "image",
@@ -135,7 +133,7 @@ fn build_pending_output_content(
         },
         "add-video-subtitles" => PendingOutputContent {
             kind: "video",
-            data: media::build_subtitled_video_content(app, &title)?,
+            data: video::build_subtitled_video_content(app, &title)?,
             lineage: "Subtitle video created from source video knowledge",
         },
         _ => return Ok(None),

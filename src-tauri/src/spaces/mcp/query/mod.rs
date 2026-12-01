@@ -1,9 +1,6 @@
 mod chunks;
 mod contents;
-mod graph;
-mod history;
 mod node;
-mod provenance;
 mod search;
 mod spaces;
 
@@ -16,11 +13,8 @@ use super::support::mcp_error;
 use crate::spaces::knowledge::grounding::{number_passages, Reading};
 
 pub(super) use chunks::read_node_chunks;
-pub(super) use contents::list_space_contents;
-pub(super) use graph::{list_object_types, list_relations};
-pub(super) use history::list_knowledge_events;
-pub(super) use node::get_node;
-pub(super) use provenance::list_provenance;
+pub(super) use contents::list_space_resources;
+pub(super) use node::read_node;
 pub(super) use search::search_knowledge;
 pub(super) use spaces::list_spaces;
 

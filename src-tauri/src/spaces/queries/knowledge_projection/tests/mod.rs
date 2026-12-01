@@ -151,6 +151,7 @@ async fn search_actions_and_mcp_share_chinese_search_and_revision_aware_matches(
     let action = crate::spaces::action_execution::execute_immediate(
         &mut tx,
         crate::spaces::action_execution::ImmediateActionRequest {
+            app: None,
             principal: &principal,
             run_id: None,
             invocation_id: "search-action",
@@ -183,6 +184,7 @@ async fn search_actions_and_mcp_share_chinese_search_and_revision_aware_matches(
     let action = crate::spaces::action_execution::execute_immediate(
         &mut tx,
         crate::spaces::action_execution::ImmediateActionRequest {
+            app: None,
             principal: &principal,
             run_id: None,
             invocation_id: "read-action",
@@ -256,13 +258,13 @@ async fn node_projection_compacts_raw_data_and_paginates_chunks_in_natural_order
     let chunk_rows = [
         (
             "c-seg-3",
-            "segment",
+            "transcript",
             "Third line",
             json!({"kind":"media_time","startMs":30000,"endMs":40000}),
         ),
         (
             "c-seg-1",
-            "segment",
+            "transcript",
             "First line",
             json!({"kind":"media_time","startMs":10000,"endMs":20000}),
         ),
@@ -274,7 +276,7 @@ async fn node_projection_compacts_raw_data_and_paginates_chunks_in_natural_order
         ),
         (
             "c-seg-2",
-            "segment",
+            "transcript",
             "Second line",
             json!({"kind":"media_time","startMs":20000,"endMs":30000}),
         ),
@@ -313,17 +315,17 @@ async fn node_projection_compacts_raw_data_and_paginates_chunks_in_natural_order
         2
     );
     assert_eq!(node["totalChunks"], 5);
-    assert_eq!(node["nextChunksOffset"], Value::Null);
+    assert_eq!(node["nextChunksOffset"], 2);
+    assert_eq!(node["chunkRoles"]["summary"], 1);
+    assert_eq!(node["chunkRoles"]["chapter"], 1);
+    assert_eq!(node["chunkRoles"]["transcript"], 3);
     let ordered_ids: Vec<&str> = node["chunks"]
         .as_array()
         .unwrap()
         .iter()
         .map(|chunk| chunk["id"].as_str().unwrap())
         .collect();
-    assert_eq!(
-        ordered_ids,
-        vec!["c-sum", "c-chap", "c-seg-1", "c-seg-2", "c-seg-3"]
-    );
+    assert_eq!(ordered_ids, vec!["c-sum", "c-chap"]);
 
     let first_page = super::load_node_chunks(
         &mut tx,
@@ -351,12 +353,12 @@ async fn node_projection_compacts_raw_data_and_paginates_chunks_in_natural_order
         vec!["c-sum", "c-chap"]
     );
 
-    let segment_page = super::load_node_chunks(
+    let transcript_page = super::load_node_chunks(
         &mut tx,
         "space",
         "vid",
         super::ChunkReadFilter {
-            role: Some("segment".into()),
+            role: Some("transcript".into()),
             offset: 1,
             limit: 2,
             around_chunk_id: None,
@@ -365,10 +367,10 @@ async fn node_projection_compacts_raw_data_and_paginates_chunks_in_natural_order
     )
     .await
     .unwrap();
-    assert_eq!(segment_page["totalChunks"], 3);
-    assert_eq!(segment_page["nextOffset"], Value::Null);
+    assert_eq!(transcript_page["totalChunks"], 3);
+    assert_eq!(transcript_page["nextOffset"], Value::Null);
     assert_eq!(
-        segment_page["chunks"]
+        transcript_page["chunks"]
             .as_array()
             .unwrap()
             .iter()
@@ -579,4 +581,115 @@ async fn scoped_search_and_graph_introspection_filter_by_node_role_and_relation_
     assert_eq!(relation_items.len(), 1);
     assert_eq!(relation_items[0]["sourceTitle"], "Alpha");
     assert_eq!(relation_items[0]["targetTitle"], "Beta");
+}
+
+#[tokio::test]
+async fn load_node_truncates_oversized_inline_text_while_load_node_record_preserves_full_payload() {
+    let pool = database().await;
+    let long_body = "长文档段落内容。".repeat(300);
+    let mut long_data = json!({"kind":"markdown","title":"Long Report","text":long_body});
+    crate::spaces::knowledge::model::revision::apply(&mut long_data).unwrap();
+    sqlx::query("INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) VALUES('long','space','markdown',0,0,$1,1,1)")
+        .bind(long_data.to_string())
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    let mut short_data = json!({"kind":"note","title":"Short Note","plainText":"简短记录"});
+    crate::spaces::knowledge::model::revision::apply(&mut short_data).unwrap();
+    sqlx::query("INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) VALUES('short','space','note',0,0,$1,1,1)")
+        .bind(short_data.to_string())
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    let mut tx = pool.begin().await.unwrap();
+    let overview = super::load_node(&mut tx, "space", "long").await.unwrap();
+    assert!(overview["data"].get("text").is_none());
+    assert_eq!(overview["data"]["contentTruncated"], true);
+    assert_eq!(overview["data"]["contentLength"], 2400);
+    assert!(overview["data"]["contentPreview"]
+        .as_str()
+        .unwrap()
+        .ends_with('…'));
+
+    let full = super::load_node_record(&mut tx, "space", "long")
+        .await
+        .unwrap();
+    assert_eq!(full["data"]["text"].as_str().unwrap(), long_body);
+
+    let short = super::load_node(&mut tx, "space", "short").await.unwrap();
+    assert_eq!(short["data"]["plainText"], "简短记录");
+    assert!(short["data"].get("contentTruncated").is_none());
+}
+
+#[tokio::test]
+async fn load_node_returns_deduplicated_navigable_heading_outline_with_chunk_offsets() {
+    let pool = database().await;
+    let mut doc = json!({"kind":"markdown","title":"Spec","text":"# Architecture\n\nDetails\n\n# Pricing\n\nTiers"});
+    crate::spaces::knowledge::model::revision::apply(&mut doc).unwrap();
+    let revision = doc["knowledgeRevision"].as_str().unwrap().to_owned();
+    sqlx::query("INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) VALUES('doc','space','markdown',0,0,$1,1,1)")
+        .bind(doc.to_string())
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM spaces_knowledge_chunks WHERE node_id='doc'")
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    for (id, heading, line_start, part, text) in [
+        ("c0", "Architecture", 1, 0, "Arch part 1"),
+        ("c1", "Architecture", 12, 1, "Arch part 2"),
+        ("c2", "Pricing", 40, 0, "Pricing details"),
+    ] {
+        let locator = crate::spaces::knowledge::indexing::locator(
+            &revision,
+            json!({"lineStart": line_start, "heading": heading}),
+            text,
+        );
+        let metadata = json!({"heading": heading, "part": part});
+        sqlx::query("INSERT INTO spaces_knowledge_chunks(id,space_id,node_id,origin,kind,source_revision,text,locator,metadata,created_at,updated_at) VALUES($1,'space','doc','derived','heading',$2,$3,$4,$5,1,1)")
+            .bind(id)
+            .bind(&revision)
+            .bind(text)
+            .bind(locator.to_string())
+            .bind(metadata.to_string())
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+
+    let mut tx = pool.begin().await.unwrap();
+    let overview = super::load_node(&mut tx, "space", "doc").await.unwrap();
+    let outline = overview["outline"].as_array().unwrap();
+    assert_eq!(outline.len(), 2);
+    assert_eq!(outline[0]["heading"], "Architecture");
+    assert_eq!(outline[0]["chunkId"], "c0");
+    assert_eq!(outline[0]["offset"], 0);
+    assert_eq!(outline[0]["lineStart"], 1);
+    assert_eq!(outline[1]["heading"], "Pricing");
+    assert_eq!(outline[1]["chunkId"], "c2");
+    assert_eq!(outline[1]["offset"], 2);
+    assert_eq!(outline[1]["lineStart"], 40);
+}
+
+#[test]
+fn only_semantically_symmetric_relations_are_bidirectional() {
+    use crate::spaces::knowledge::relations::is_symmetric_kind;
+    assert!(is_symmetric_kind("related"));
+    assert!(is_symmetric_kind("contradicts"));
+    for kind in [
+        "reference",
+        "supports",
+        "depends-on",
+        "supersedes",
+        "answers",
+        "uses",
+        "derives-from",
+        "caused-by",
+    ] {
+        assert!(!is_symmetric_kind(kind), "{kind} must remain directional");
+    }
 }

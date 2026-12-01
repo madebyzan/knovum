@@ -9,7 +9,6 @@ use crate::foundation::app_error::AppError;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Handler {
-    Answer,
     Text,
     Image,
     Video,
@@ -24,11 +23,8 @@ fn handler(action_id: &str) -> Option<Handler> {
         return Some(Handler::ImageTransform);
     }
     match action_id {
-        "answer-question" => Some(Handler::Answer),
-        "draft-document" | "draft-script" | "summarize-meeting" | "draft-social-post" => {
-            Some(Handler::Text)
-        }
-        "generate-visualization" | "generate-image" => Some(Handler::Image),
+        "generate-document" => Some(Handler::Text),
+        "generate-image" => Some(Handler::Image),
         "generate-video" => Some(Handler::Video),
         "add-video-subtitles" => Some(Handler::Subtitles),
         "split-image-layers" => Some(Handler::ImageLayers),
@@ -68,14 +64,11 @@ pub(crate) async fn execute(
             )
             .await?,
         )?),
-        Some(Handler::Answer) => {
-            super::grounded_answer::answer(app, decode(request)?, &authority, cancellation).await
-        }
         Some(Handler::Text) => Ok(serialize(
             grounded_document::generate_for_action(
                 authority.clone(),
                 app.clone(),
-                decode(text_request(action_id, request)?)?,
+                decode(request)?,
                 stages(),
                 cancellation,
             )
@@ -188,33 +181,6 @@ fn request_value(
     Ok(Value::Object(request))
 }
 
-fn text_request(action_id: &str, mut request: Value) -> Result<Value, String> {
-    let values = request
-        .as_object_mut()
-        .ok_or("action-input-invalid: request must be an object")?;
-    let purpose = match action_id {
-        "draft-document" => values.remove("purpose"),
-        "draft-script" => values.remove("prompt"),
-        "summarize-meeting" => values.remove("summaryPurpose"),
-        "draft-social-post" => Some(Value::String(format!(
-            "Write social copy for platform={}, audience={}, goal={}, tone={}",
-            required_text(values, "platform")?,
-            required_text(values, "audience")?,
-            required_text(values, "goal")?,
-            required_text(values, "tone")?,
-        ))),
-        _ => None,
-    }
-    .ok_or("action-input-invalid: text generation purpose is required")?;
-    if action_id == "draft-social-post" {
-        for key in ["platform", "audience", "goal", "tone"] {
-            values.remove(key);
-        }
-    }
-    values.insert("purpose".into(), purpose);
-    Ok(request)
-}
-
 fn image_request(mut request: Value) -> Result<Value, String> {
     let values = request
         .as_object_mut()
@@ -231,16 +197,6 @@ fn image_request(mut request: Value) -> Result<Value, String> {
         );
     }
     Ok(request)
-}
-
-pub(super) fn required_text<'a>(
-    values: &'a Map<String, Value>,
-    key: &str,
-) -> Result<&'a str, String> {
-    values
-        .get(key)
-        .and_then(Value::as_str)
-        .ok_or_else(|| format!("action-input-invalid: {key} is required"))
 }
 
 fn decode<T: DeserializeOwned>(value: Value) -> Result<T, String> {

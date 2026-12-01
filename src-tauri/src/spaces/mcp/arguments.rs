@@ -55,62 +55,37 @@ pub(super) struct ContentsArgs {
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
-pub(super) struct RelationsArgs {
-    pub(super) space_id: String,
-    #[serde(default)]
-    pub(super) node_id: Option<String>,
-    #[serde(default)]
-    pub(super) kind: Option<String>,
-    #[serde(default = "default_chunk_limit")]
-    pub(super) limit: i64,
-}
-
-#[derive(Debug, Deserialize, JsonSchema)]
-pub(super) struct ProvenanceArgs {
-    pub(super) space_id: String,
-    pub(super) target_kind: String,
-    pub(super) target_id: String,
-}
-
-#[derive(Debug, Deserialize, JsonSchema)]
-pub(super) struct HistoryArgs {
-    pub(super) space_id: String,
-    #[serde(default)]
-    pub(super) entity_kind: Option<String>,
-    #[serde(default)]
-    pub(super) entity_id: Option<String>,
-    #[serde(default = "default_limit")]
-    pub(super) limit: i64,
-}
-
-#[derive(Debug, Deserialize, JsonSchema)]
-pub(super) struct PathArgs {
-    pub(super) space_id: String,
-    pub(super) source_id: String,
-    pub(super) target_id: String,
-    #[serde(default = "default_depth")]
-    pub(super) max_depth: usize,
-}
-
-#[derive(Debug, Deserialize, JsonSchema)]
-pub(super) struct CommitKnowledgeArgs {
-    pub(super) space_id: String,
-    pub(super) idempotency_key: String,
-    // Forwarded verbatim to the Action, which owns validation; the schema states the operations.
-    #[schemars(with = "Vec<crate::spaces::knowledge::change_commit::KnowledgeChange>")]
-    pub(super) operations: Value,
-}
-
-#[derive(Debug, Deserialize, JsonSchema)]
-pub(super) struct SpaceArgs {
-    pub(super) space_id: String,
-}
-
-#[derive(Debug, Deserialize, JsonSchema)]
 pub(super) struct ListActionsArgs {
     pub(super) space_id: String,
     #[serde(default)]
+    pub(super) category: Option<String>,
+    #[serde(default)]
+    pub(super) include_schemas: bool,
+    #[serde(default)]
     pub(super) action_id: Option<String>,
+    #[serde(default)]
+    pub(super) action_ids: Option<Vec<String>>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub(super) struct QueryActionArgs {
+    pub(super) space_id: String,
+    pub(super) action_id: String,
+    #[serde(default)]
+    pub(super) parameters: Map<String, Value>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub(super) struct InvokeActionArgs {
+    pub(super) space_id: String,
+    pub(super) action_id: String,
+    pub(super) parameters: Map<String, Value>,
+    #[serde(default)]
+    pub(super) idempotency_key: Option<String>,
+    #[serde(default)]
+    pub(super) input_snapshot: Map<String, Value>,
+    #[serde(default)]
+    pub(super) expected_revisions: Map<String, Value>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -141,25 +116,9 @@ pub(super) struct ControlRunArgs {
     pub(super) step_ids: Vec<String>,
 }
 
-#[derive(Debug, Deserialize, JsonSchema)]
-pub(super) struct InvokeActionArgs {
-    pub(super) space_id: String,
-    pub(super) action_id: String,
-    pub(super) action_version: u16,
-    pub(super) idempotency_key: String,
-    pub(super) parameters: Map<String, Value>,
-    #[serde(default)]
-    pub(super) input_snapshot: Map<String, Value>,
-    #[serde(default)]
-    pub(super) expected_revisions: Map<String, Value>,
-}
-
 fn default_limit() -> i64 {
     30
 }
 fn default_chunk_limit() -> i64 {
     50
-}
-fn default_depth() -> usize {
-    6
 }

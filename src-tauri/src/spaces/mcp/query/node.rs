@@ -7,7 +7,7 @@ use crate::spaces::knowledge::grounding::Reading;
 use crate::spaces::mcp::arguments::NodeArgs;
 use crate::spaces::queries::knowledge_projection;
 
-pub(in crate::spaces::mcp) async fn get_node(
+pub(in crate::spaces::mcp) async fn read_node(
     app: &AppHandle,
     run_id: &str,
     args: NodeArgs,

@@ -5,7 +5,7 @@ use crate::{
             translation::speech_rate::{estimate_duration_ms, requires_reduction},
         },
         contracts::ExecutionCapability,
-        models::ModelExecutionTarget,
+        contracts::ModelExecutionTarget,
         settings,
         tasks::{self, completion::TaskInput, TaskExecutionTarget},
     },

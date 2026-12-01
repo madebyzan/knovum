@@ -1,6 +1,6 @@
 use crate::{
     agent_runtime::protocol::models::AgentModelBinding,
-    ai::{contracts::ChatModelProtocol, models::ModelExecutionTarget},
+    ai::{contracts::ChatModelProtocol, contracts::ModelExecutionTarget},
 };
 
 pub(in crate::spaces::conversations) async fn resolve(

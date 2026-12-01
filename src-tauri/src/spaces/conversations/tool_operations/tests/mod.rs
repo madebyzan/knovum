@@ -2,7 +2,7 @@ use crate::spaces::{conversations::execution::tests::fixture, db};
 use serde_json::json;
 async fn dispatched(pool: &sqlx::SqlitePool) {
     sqlx::query("INSERT INTO spaces_conversation_tool_operations(id,run_id,provider_call_id,wire_name,source,invocation_id,context,context_digest,read_only,approval,state,created_at) VALUES('operation','run','call','external', $1,'intent','{}','digest',0,'allow','dispatching',1)")
-        .bind(json!({"type":"mcp_tool","connectionId":"connection","accountId":null,"toolName":"publish","schemaDigest":"schema"}).to_string()).execute(pool).await.unwrap();
+        .bind(json!({"type":"mcp_tool","connectionId":"connection","toolName":"publish","schemaDigest":"schema"}).to_string()).execute(pool).await.unwrap();
 }
 #[tokio::test]
 async fn restart_preserves_unknown_write_and_blocks_new_writes() {

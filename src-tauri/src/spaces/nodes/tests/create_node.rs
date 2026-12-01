@@ -3,12 +3,12 @@ use serde_json::json;
 use crate::spaces::{
     authorization::{Principal, PrincipalKind},
     db,
-    nodes::create_markdown_action,
+    nodes::create_node,
     structure,
 };
 
 #[tokio::test]
-async fn resolves_same_space_image_and_video_nodes_and_rejects_cross_space_nodes() {
+async fn creates_note_and_markdown_nodes_and_rejects_cross_space_media() {
     let pool = sqlx::sqlite::SqlitePoolOptions::new()
         .max_connections(1)
         .connect("sqlite::memory:")
@@ -60,15 +60,38 @@ async fn resolves_same_space_image_and_video_nodes_and_rejects_cross_space_nodes
         id: "task-1".into(),
     };
     let mut tx = db::begin_write(&pool).await.unwrap();
-    let receipt = create_markdown_action::execute(
+
+    let note_receipt = create_node::execute(
         &mut tx,
         &principal,
         "s1",
         &json!({
+            "kind": "note",
+            "title": "Quick note",
+            "content": "Line one\nLine two"
+        }),
+        2,
+    )
+    .await
+    .unwrap();
+    let note_id = note_receipt["nodeId"].as_str().unwrap();
+    let note_kind: String = sqlx::query_scalar("SELECT kind FROM spaces_nodes WHERE id=$1")
+        .bind(note_id)
+        .fetch_one(&mut *tx)
+        .await
+        .unwrap();
+    assert_eq!(note_kind, "note");
+
+    let receipt = create_node::execute(
+        &mut tx,
+        &principal,
+        "s1",
+        &json!({
+            "kind": "markdown",
             "title": "补星星的小狐狸",
             "content": "# 补星星的小狐狸\n\n![小狐狸](knovum-node://img1)\n\n![片段](knovum-node://vid1)\n\n正文。"
         }),
-        2,
+        3,
     )
     .await
     .unwrap();
@@ -83,15 +106,16 @@ async fn resolves_same_space_image_and_video_nodes_and_rejects_cross_space_nodes
     assert!(saved_text.contains("%2Fassets%2Fclip.mp4"));
     assert!(!saved_text.contains("knovum-node://"));
 
-    let cross_space = create_markdown_action::execute(
+    let cross_space = create_node::execute(
         &mut tx,
         &principal,
         "s1",
         &json!({
+            "kind": "markdown",
             "title": "Bad",
             "content": "![Other](knovum-node://img2)"
         }),
-        3,
+        4,
     )
     .await;
     assert!(cross_space.is_err());

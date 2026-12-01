@@ -7,6 +7,7 @@ use crate::foundation::app_error::AppError;
 pub(crate) mod canvas;
 mod canvas_inputs;
 pub(crate) mod catalog;
+pub(crate) mod discovery;
 pub(crate) mod input_selection;
 mod invocation;
 
@@ -75,9 +76,7 @@ pub type ParameterSchemaFactory = fn() -> &'static Value;
 #[ts(export_to = "../../../features/spaces/contracts/generated/")]
 pub enum SpaceActionInputRole {
     Image,
-    Document,
     Knowledge,
-    Transcript,
     Video,
 }
 
@@ -85,17 +84,20 @@ pub enum SpaceActionInputRole {
 #[serde(rename_all = "snake_case")]
 #[ts(export_to = "../../../features/spaces/contracts/generated/")]
 pub enum SpaceActionOutputContract {
-    Answer,
+    AiModels,
     Document,
     Image,
     KnowledgeChangeReceipt,
+    KnowledgeEvents,
     KnowledgeNode,
     NodeChunks,
     ObjectTypes,
+    Provenance,
+    RelationPath,
     ResourceReceipt,
     SearchResults,
     SpaceEditReceipt,
-    SpaceContents,
+    SpaceResources,
     SpaceRelations,
     Video,
 }
@@ -155,7 +157,7 @@ where
 }
 
 pub(crate) use invocation::{
-    invoke, invoke_in_transaction, ActionInvocationOutcome, ActionInvocationRequest,
+    invoke_in_transaction, ActionInvocationOutcome, ActionInvocationRequest,
 };
 
 pub(crate) async fn invoke_with_app(
@@ -163,7 +165,7 @@ pub(crate) async fn invoke_with_app(
     mut request: ActionInvocationRequest,
 ) -> Result<ActionInvocationOutcome, AppError> {
     resolve_target(app, &mut request)?;
-    invoke(crate::spaces::db::pool(app).await?, request).await
+    invocation::invoke_with_app(app, crate::spaces::db::pool(app).await?, request).await
 }
 
 fn resolve_target(
@@ -212,4 +214,11 @@ pub(crate) fn is_image_transform(action_id: &str) -> bool {
             | "extract-image-selection"
             | "generate-image-depth"
     )
+}
+
+/// Text-inference Actions (`RoutingPurpose::Agent`) exist for direct canvas derivations.
+/// Conversational Agents perform reasoning in their own runtime and publish results directly
+/// instead of re-entering a nested text-generation Action.
+pub(crate) fn is_agent_inference(definition: &SpaceActionDefinition) -> bool {
+    definition.routing_purpose == Some(RoutingPurpose::Agent)
 }

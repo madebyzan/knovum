@@ -1,8 +1,9 @@
 use sqlx::SqlitePool;
 
 use crate::spaces::{
+    actions,
     authorization::{AuthorizationContext, Principal, PrincipalKind, RunScope},
-    conversations::{tools::ToolCatalog, StartBuiltinAgentTaskRequest},
+    conversations::StartBuiltinAgentTaskRequest,
     db,
 };
 
@@ -40,7 +41,6 @@ impl TaskIds {
 pub(in crate::spaces::conversations) fn grant(
     request: &StartBuiltinAgentTaskRequest,
     task_ids: &TaskIds,
-    catalog: &ToolCatalog,
     now: i64,
 ) -> AuthorizationContext {
     AuthorizationContext {
@@ -54,15 +54,10 @@ pub(in crate::spaces::conversations) fn grant(
         },
         read_space_ids: vec![request.space_id.clone()],
         write_space_ids: vec![request.space_id.clone()],
-        action_ids: catalog
-            .binding_by_wire_name
-            .values()
-            .filter_map(|binding| match &binding.source {
-                crate::extensions::contracts::AgentToolBinding::SpaceAction {
-                    action_id, ..
-                } => Some(action_id.clone()),
-                _ => None,
-            })
+        action_ids: actions::definitions()
+            .iter()
+            .filter(|definition| actions::discovery::is_agent_capable(definition))
+            .map(|definition| definition.id.to_owned())
             .collect(),
         valid_until: now + 2 * 60 * 60 * 1_000,
     }

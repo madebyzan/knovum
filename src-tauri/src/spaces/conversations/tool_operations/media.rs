@@ -1,6 +1,6 @@
 use crate::{
     agent_runtime::protocol::messages::AgentContentPart,
-    ai::{contracts::ExecutionCapability, models::ModelExecutionTarget},
+    ai::{contracts::ExecutionCapability, contracts::ModelExecutionTarget},
 };
 use base64::Engine;
 use serde_json::{json, Value};

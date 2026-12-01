@@ -11,8 +11,8 @@ async fn exports_real_execution_sources_for_document_image_and_video() {
     db::migrate(&pool).await.unwrap();
     sqlx::query("INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('space','space','Space',1,1)").execute(&pool).await.unwrap();
     for (id, action) in [
-        ("document", "draft-document"),
-        ("image", "generate-visualization"),
+        ("document", "generate-document"),
+        ("image", "generate-image"),
         ("video", "generate-video"),
     ] {
         sqlx::query("INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) VALUES($1,'space','markdown',0,0,$2,1,1)")

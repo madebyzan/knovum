@@ -26,14 +26,6 @@ impl SourceInput {
     }
 }
 
-/// The first resource leads, the rest support it.
-pub fn require_single_primary(inputs: &[SourceInput]) -> Result<(), String> {
-    if inputs.is_empty() {
-        return Err(UNLED.into());
-    }
-    require_led(inputs)
-}
-
 /// A generation reads whatever resources it was given, which may be none; any it has are led by
 /// the first.
 pub fn require_led(inputs: &[SourceInput]) -> Result<(), String> {

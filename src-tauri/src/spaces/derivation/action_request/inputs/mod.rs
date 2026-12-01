@@ -170,7 +170,6 @@ fn revision(data: &Value) -> Result<PinnedRevision, String> {
 
 fn order_for_action(action_id: &str, nodes: &mut [ResolvedNode]) -> Result<(), String> {
     let primary_kind = match action_id {
-        "generate-image" => Some("markdown"),
         "add-video-subtitles" => Some("video"),
         _ => None,
     };
