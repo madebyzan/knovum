@@ -65,6 +65,12 @@ pub enum AgentToolBinding {
         action_id: String,
         action_version: u16,
     },
+    /// Progressive discovery meta-tool for inspecting Space Action catalog and schemas on demand.
+    ListSpaceActions,
+    /// Progressive read-only dispatch meta-tool for invoking ReadOnly Space Actions (parallelizable & research-safe).
+    QuerySpaceAction,
+    /// Progressive mutating dispatch meta-tool for invoking state-changing Space Actions by ID.
+    InvokeSpaceAction,
     McpTool {
         connection_id: String,
         tool_name: String,

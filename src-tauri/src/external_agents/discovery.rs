@@ -23,7 +23,7 @@ async fn login_shell_path() -> AppResult<String> {
 
 #[cfg(target_os = "macos")]
 async fn read_login_shell_path() -> AppResult<String> {
-    const SHELL_PATH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(3);
+    const SHELL_PATH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
     let shell = std::env::var("SHELL")
         .map_err(|_| AppError::internal("The macOS login shell is not available to Knovum"))?;
     let mut command = tokio::process::Command::new(shell);

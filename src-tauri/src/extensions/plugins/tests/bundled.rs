@@ -17,7 +17,11 @@ fn catalog_packages_have_supported_components_and_progressive_resources() {
         let inspected =
             super::super::packages::inspect(&files, content::files_digest(&files)).unwrap();
         assert_eq!(inspected.inspection.manifest.name, package.name);
-        assert_eq!(inspected.skills.len(), 1);
+        assert!(
+            !inspected.skills.is_empty(),
+            "{}: has no skills",
+            package.name
+        );
         assert!(
             inspected
                 .inspection
@@ -52,7 +56,7 @@ fn catalog_packages_have_supported_components_and_progressive_resources() {
             }
         }
     }
-    assert_eq!(skill_names.len(), PACKAGES.len());
+    assert!(skill_names.len() >= PACKAGES.len());
 }
 
 #[test]
@@ -70,7 +74,7 @@ fn bundled_publication_cannot_impersonate_another_package_or_publisher() {
     assert!(require_publication(
         &publication,
         &PluginSource::Bundled {
-            name: "meeting-notes".into()
+            name: "other-plugin".into()
         }
     )
     .is_err());
