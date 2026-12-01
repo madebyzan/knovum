@@ -158,6 +158,26 @@ fn export_runtime_values(output: &Path) -> Result<(), String> {
             schema_for!(crate::ai::contracts::ExecutionCapability),
         ),
         (
+            "modelSpecProvenances",
+            schema_for!(crate::ai::models::spec::ModelSpecProvenance),
+        ),
+        (
+            "imageInputModes",
+            schema_for!(crate::ai::contracts::ImageInputMode),
+        ),
+        (
+            "videoInputModes",
+            schema_for!(crate::ai::contracts::VideoInputMode),
+        ),
+        (
+            "imageAspectRatios",
+            schema_for!(crate::ai::contracts::ImageAspectRatio),
+        ),
+        (
+            "videoAspectRatios",
+            schema_for!(crate::ai::contracts::VideoAspectRatio),
+        ),
+        (
             "chatModelProtocols",
             schema_for!(crate::ai::contracts::ChatModelProtocol),
         ),

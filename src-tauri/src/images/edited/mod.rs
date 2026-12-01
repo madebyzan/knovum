@@ -131,7 +131,7 @@ fn fitted(image: image::RgbaImage, max_bytes: usize) -> Result<EditedImageOutput
         let (width, height) = image.dimensions();
         let png = encoded(&image, ImageFormat::Png)?;
         if png.len() <= max_bytes {
-            return Ok(EditedImageOutput { png, width, height });
+            return Ok(EditedImageOutput { png });
         }
         if width.min(height) <= MIN_FITTED_EDGE {
             return Err(format!(

@@ -1,8 +1,8 @@
 mod blocks;
 mod colors;
+mod image;
 mod inlines;
 mod lists;
-mod media;
 mod model;
 mod preflight;
 mod table_cells;
