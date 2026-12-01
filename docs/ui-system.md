@@ -920,8 +920,8 @@ native form submission and dialog behavior.
 Image, video and document generation is an in-canvas surface, never a dialog. A generator is a
 world-space frame sized to the output, with its label and border counter-scaled through
 `--canvas-zoom`, and one composer attached beneath it: references, an auto-growing prompt, then a
-footer with `+` (add references), the output's own options (aspect ratio or duration), a compact
-executor field and one primary _Generate_ action.
+footer with `+` (add references), a video's input mode, the output's own options (aspect ratio or
+duration), a compact executor field and one primary _Generate_ action.
 
 - **It behaves like a canvas object.** Pressing the frame selects it (and puts the canvas selection
   down), dragging moves it, Delete/Backspace removes it, Esc leaves it. There is no close button:
@@ -935,6 +935,21 @@ executor field and one primary _Generate_ action.
   without moving the camera, and is a reference from that moment. A reference shows a thumbnail
   for a picture and a named chip for anything else; one still being prepared shows a spinner, one
   that cannot be read a warning, and either keeps _Generate_ disabled.
+- **What it generates from is a choice, and the choices are the model's own.** A video composer
+  offers exactly the input modes the chosen model publishes — text, a first frame, a first and a
+  last frame, or a set of reference images — and the reference strip means what the chosen mode
+  says: a mode that names frames shows one labelled place per frame, a place still to fill is the
+  way to fill it, and a mode that takes no pictures takes none. A mode the model does not publish
+  is absent rather than disabled behind an explanation, and pictures the mode cannot carry keep
+  _Generate_ disabled with the requirement stated. The frame and duration controls read the same
+  spec: a model that publishes one frame offers no frame choice, and one that takes its frame from
+  the picture it is given shows none — the canvas frame is still drawn at a ratio, which is a
+  drawing fallback and never a claim about the request.
+- **Choosing another executor never changes the ask quietly.** When the newly chosen model does not
+  publish the current mode, frame or duration, the nearest published value the attached pictures
+  still satisfy takes its place — the pictures are kept, and the mode is kept wherever it still
+  carries them — and a quiet one-line notice under the prompt names which choices moved. The notice
+  is about that change of executor, so a choice the person then makes themselves clears it.
 - **Input belongs to the overlay.** `CanvasWorldOverlay` is a sibling of the stage, not inside
   Konva's content element: presses on a generator never start a stage gesture, yet still reach the
   document, so selects and menus inside the composer dismiss on an outside press like everywhere

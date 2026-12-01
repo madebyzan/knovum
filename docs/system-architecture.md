@@ -254,6 +254,29 @@ Model selection, GPU admission, CPU behavior, and model-specific capabilities ar
 [local-models.md](local-models.md). A durable request freezes the chosen model, runtime, and device
 profile before worker startup.
 
+### Remote model contracts
+
+A remote executor is four separate facts, and none of them stands in for another: a `Provider` says
+who serves the API, a `Connection` says how this install reaches it, a model definition says which
+model that connection runs, and a `ModelSpec` says what that model accepts. Routing picks an
+executor per purpose; the spec constrains what the executor may be asked.
+
+`ai::models::spec` owns the catalog. Each entry is read from the vendor's published API
+documentation and names the identifier it covers, so a dated snapshot resolves through its family
+and the most specific entry wins. A model no entry covers is served by its provider's protocol spec,
+and `ModelSpecProvenance` records which of the two answered, so an unverified spec is never
+presented as a verified one. The catalog states facts only; turning a request into a vendor's JSON
+stays with the adapter in `ai::providers`, and tests hold the two to each other.
+
+Generation requests carry their intent explicitly. An image request's mode follows from how many
+pictures it carries; a video request names its mode, because a first frame, a last frame and a set
+of reference images are different API requests rather than one list of pictures. The shared
+capability layer validates mode, frame, length, reference count and per-reference bytes against the
+spec before any media is rendered or uploaded, and refuses what the model does not publish rather
+than resizing, truncating or dropping it. Adapters declare the media forms their API takes; one
+delivery owner resolves the first form it can produce. `describe_model_spec` exposes a spec to the
+Renderer so a control offers only what the selected model accepts.
+
 ## Integrations and Agent execution
 
 The `extensions` owner stores plugins, Skills, external-service definitions, connections, accounts,

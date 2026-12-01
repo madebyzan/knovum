@@ -52,21 +52,45 @@ make an unanalyzed image look unusable.
 
 ## Capability negotiation
 
-An image-generation adapter declares what it accepts instead of the shared layer guessing: how many
-reference images, and how many bytes each may be. The shared layer refuses what the adapter did not
-declare, and the caller renders within the declared budget instead of discovering a provider limit
-through a failed request. No adapter silently drops an attachment.
+What a model accepts is a published fact, not an adapter's opinion. `ai::models::spec` keeps one
+catalog of them, read from each vendor's own API documentation, and the shared layer refuses a
+request the catalogued model cannot answer before anything is uploaded or rendered.
 
-Verified anchors for the adapters that accept references today:
+A spec answers three questions per model, for image and for video separately:
 
-- Gemini image models accept reference images per model (3 for the 2.5 Flash image model, up to 14
-  for the 3.x image models), around 7 MB per file.
-- The OpenAI-family shapes (Grok edits, Doubao Seedream, OpenRouter image references, SiliconFlow
-  Qwen-Image-Edit), DashScope's qwen-image protocol and Kling's omni-image models each accept one
-  image alongside the prompt.
+| Question                     | Carried by                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------------- |
+| What can it do?              | `ModelSpec.capabilities`, `ImageModelSpec.inputModes`, `VideoModelSpec.inputModes` |
+| How much does it take?       | `maxReferenceImages`, `maxBytesPerImage`, `durationsSeconds`                       |
+| Which frames does it honour? | `aspectRatios`; empty when the API takes the frame from the picture it is given    |
 
-A model with no declared reference support is a text-only image model: its sources fall back to
+Input modes are the vocabulary a request is checked against. An image request's mode follows from
+how many pictures it carries — none is `text-to-image`, one is `image-to-image`, several is
+`multi-reference` — and a spec derives its modes from its own reference budget, so it can never
+promise a mode its limits refuse. A video request names its mode outright, because `image-to-video`,
+`first-last-frame` and `reference-images` are different API requests that happen to carry the same
+kind of bytes: a first frame and a last frame travel in fields of their own and never as the first
+two entries of an unlabelled list.
+
+The catalog is the authority for the models it lists. A model it does not list is served by its
+provider's API shape, and `ModelSpecProvenance` says which of the two answered, so the product can
+show an unverified spec as unverified instead of implying a check nobody ran. Tests hold the catalog
+and the adapters to each other: a provider descriptor that advertises image or video generation has
+an adapter that executes it, and a catalogued model that reads a reference reaches an adapter with a
+shape for one.
+
+A model whose spec has no image entry is a text-only model for image work: its sources fall back to
 Text, and the creation entry stays available.
+
+### Transport: one delivery rule, declared per adapter
+
+An adapter declares the media forms its API takes, most preferred first
+(`ImageGenerationCapability::reference_forms`, `VideoGenerationCapability::reference_forms`), and
+`ai::providers::reference_delivery` resolves the first one it can actually produce: a public URL
+when the user has configured object storage, otherwise inline base64 inside a 64 MiB request budget.
+A provider that can only fetch a public URL says so, and a Run that cannot publish one fails with
+that requirement named rather than sending pixels the API cannot read. Adapters never encode, upload
+or downscale anything themselves, so there is one place a delivery decision is made.
 
 ### Transport: a file reference beats base64
 
@@ -94,8 +118,12 @@ Generation happens **in place, on the canvas** — the way Lovart, Figma and tld
 the result will stand instead of asking in a dialog. A generator is a frame sized to the output it
 will produce (the aspect ratio of an image or video, a page for a document) with one composer
 attached beneath it: the references, what you need in words, the few options that output actually
-has (aspect ratio, duration) and the executor. There is no style picker and no per-output dialog —
-the requirement text says what the style is.
+has and the executor. Those options are the chosen model's own, read from the spec the catalog
+publishes for it — what a video generates from (a prompt, a first frame, a first and a last frame,
+or a set of reference images), the frames it honours and the lengths it generates — so a mode or a
+frame it does not have is never offered, and choosing an executor that has less moves the request
+to the nearest value it does publish and says so. There is no style picker and no per-output dialog
+— the requirement text says what the style is.
 
 - **Entry points.** The canvas add menu's _Generate_ group opens an image, video or document
   generator at the centre of the view; _Create from selection_ opens one beside the selection with
