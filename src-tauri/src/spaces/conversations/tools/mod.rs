@@ -244,7 +244,7 @@ fn query_space_action_tool() -> ModelToolDefinition {
 fn invoke_space_action_tool() -> ModelToolDefinition {
     ModelToolDefinition {
         name: "invoke_space_action".into(),
-        description: "Execute a state-changing or generative Space Action (such as commit-knowledge-changes, edit-space-structure, generate-image, or generate-video) through authorization and receipts. Inspect its schema with list_space_actions first.".into(),
+        description: "Execute a state-changing or generative Space Action (such as update-node, delete-nodes, commit-knowledge-changes, edit-space-structure, generate-image, or generate-video) through authorization and receipts. Inspect its schema with list_space_actions first.".into(),
         input_schema: json!({
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "object",

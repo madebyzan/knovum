@@ -1,10 +1,12 @@
-import { computed, shallowRef, watch, type Ref } from "vue";
+import { computed, shallowRef, watch } from "vue";
 
 import type { MarkdownCitations } from "../../../../shared/ui/markdown-renderer";
 import { useCitationHover } from "../../conversations/presentation/use-citation-hover";
 import { loadGroundedDocumentMetadata } from "../../derivation/document/metadata";
 import { findGroundedCitation, groundedCitationPeekTarget } from "../../knowledge/model/grounded-citation";
 import type { GroundedCitation } from "../../knowledge/model/schema/grounded-citation";
+import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
+import type { SpaceMarkdownPayload, SpaceNotePayload } from "../../model/nodes/node-payload";
 import { useSpaceStore } from "../../session/space-store";
 
 const EMPTY_CITATIONS: MarkdownCitations = new Map();
@@ -14,14 +16,19 @@ const EMPTY_CITATIONS: MarkdownCitations = new Map();
  * `[Cn]` markers render as superscript badges with hover previews and click-to-navigate into the
  * Source Reader history stack, while non-grounded documents stay completely untouched.
  */
-export function useMarkdownReadingCitations(nodeId: Ref<string>, isMarkdown: Ref<boolean>) {
+export function useMarkdownReadingCitations(
+  node: () => SpaceCanvasNode<SpaceMarkdownPayload | SpaceNotePayload>,
+) {
   const store = useSpaceStore();
   const citations = shallowRef<readonly GroundedCitation[]>([]);
   const hover = useCitationHover(citations);
   let requestNonce = 0;
 
   watch(
-    [nodeId, isMarkdown],
+    () => {
+      const current = node();
+      return [current.id, current.data.kind === "markdown", current.data.knowledgeRevision] as const;
+    },
     async ([id, markdown]) => {
       hover.dismiss();
       requestNonce += 1;

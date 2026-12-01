@@ -54,6 +54,50 @@ pub(crate) struct CreateNodeParameters {
 
 #[derive(Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct NodeTextEdit {
+    /// Exact text to find in the current body.
+    #[schemars(length(min = 1))]
+    pub(crate) old_text: String,
+    /// Replacement text (may be empty to delete the matched span).
+    pub(crate) new_text: String,
+    /// When false (default), `oldText` must match uniquely; set true to replace all occurrences.
+    #[serde(default)]
+    pub(crate) replace_all: bool,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct UpdateNodeParameters {
+    /// Target editable `markdown` or `note` node ID in the current Space.
+    #[schemars(length(min = 1))]
+    pub(crate) node_id: String,
+    /// Exact `knowledgeRevision` from `read_node`, preventing overwrites of concurrent edits.
+    #[schemars(length(min = 1))]
+    pub(crate) expected_knowledge_revision: String,
+    /// Optional updated plain-text title. Omit to keep the current title.
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 512))]
+    pub(crate) title: Option<String>,
+    /// Full replacement body (Markdown for `markdown`, plain text for `note`). Mutually exclusive with `edits`.
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 4_194_304))]
+    pub(crate) content: Option<String>,
+    /// Ordered exact search-and-replace edits on the current body. Mutually exclusive with `content`.
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 64))]
+    pub(crate) edits: Option<Vec<NodeTextEdit>>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct DeleteNodesParameters {
+    /// Content node IDs in the current Space to remove from the canvas (undoable).
+    #[schemars(length(min = 1, max = 64))]
+    pub(crate) node_ids: Vec<String>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct KnowledgeChangesParameters {
     operations: Vec<crate::spaces::knowledge::change_commit::KnowledgeChange>,
 }
@@ -200,6 +244,8 @@ pub(super) struct SubtitleParameters {
 
 schema!(purpose, PurposeParameters);
 schema!(create_node, CreateNodeParameters);
+schema!(update_node, UpdateNodeParameters);
+schema!(delete_nodes, DeleteNodesParameters);
 schema!(knowledge_changes, KnowledgeChangesParameters);
 schema!(space_edit, SpaceEditParameters);
 schema!(contents, ContentsParameters);

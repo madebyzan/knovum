@@ -32,7 +32,13 @@ pub async fn complete(
     .await?;
     crate::spaces::derivation::persist_output_node(&mut tx, &request.output_node_id, &data, now)
         .await?;
-    persist_generation(&mut tx, &request.id, &generated).await?;
+    super::persistence::insert_grounded_row(
+        &mut tx,
+        &request.id,
+        &generated.citations,
+        &generated.execution_source,
+    )
+    .await?;
     sqlx::query("UPDATE spaces_knowledge_derivations SET status='completed',completed_at=$1,updated_at=$1 WHERE id=$2")
         .bind(now).bind(&request.id).execute(&mut *tx).await.map_err(db::sql_error)?;
     if cancellation.is_cancelled() {
@@ -63,15 +69,4 @@ pub(super) fn apply_document(
     object.insert("text".into(), text.into());
     object.remove("derivationState");
     revision::apply(payload).map(|_| ()).map_err(AppError::from)
-}
-
-async fn persist_generation(
-    tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
-    derivation_id: &str,
-    generated: &GeneratedDocument,
-) -> Result<(), AppError> {
-    sqlx::query("INSERT INTO spaces_grounded_documents(derivation_id,citations,execution_source) VALUES($1,$2,$3)")
-        .bind(derivation_id).bind(sqlx::types::Json(&generated.citations)).bind(sqlx::types::Json(&generated.execution_source))
-        .execute(&mut **tx).await.map_err(db::sql_error)?;
-    Ok(())
 }

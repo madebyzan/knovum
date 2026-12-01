@@ -31,9 +31,11 @@ pub(crate) async fn execute_immediate(
     request: ImmediateActionRequest<'_>,
 ) -> Result<Value, AppError> {
     match request.action_id {
-        "create-node" | "commit-knowledge-changes" | "edit-space-structure" => {
-            execute_write_action(tx, request).await
-        }
+        "create-node"
+        | "update-node"
+        | "delete-nodes"
+        | "commit-knowledge-changes"
+        | "edit-space-structure" => execute_write_action(tx, request).await,
         "list-space-resources"
         | "search-knowledge"
         | "read-node"
@@ -64,8 +66,26 @@ async fn execute_write_action(
     } = request;
     match action_id {
         "create-node" => {
-            crate::spaces::nodes::create_node::execute(tx, principal, space_id, parameters, now)
-                .await
+            crate::spaces::nodes::actions::create::execute(
+                tx, principal, run_id, space_id, parameters, now,
+            )
+            .await
+        }
+        "update-node" => {
+            crate::spaces::nodes::actions::update::execute(
+                tx, principal, run_id, space_id, parameters, now,
+            )
+            .await
+        }
+        "delete-nodes" => {
+            crate::spaces::nodes::actions::delete::execute(
+                tx,
+                principal,
+                invocation_id,
+                space_id,
+                parameters,
+            )
+            .await
         }
         "commit-knowledge-changes" => {
             crate::spaces::knowledge::action::commit_changes(

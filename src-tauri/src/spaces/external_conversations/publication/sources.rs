@@ -20,16 +20,25 @@ pub(super) struct TurnSource {
     pub(super) lineage: &'static str,
 }
 
-pub(super) struct ResolvedSources {
-    pub(super) placement_sources: Vec<String>,
-    pub(super) per_output: Vec<Vec<TurnSource>>,
+pub(super) struct ResolvedOutput {
+    pub(super) sources: Vec<TurnSource>,
+    pub(super) rewritten_text: Option<String>,
+    pub(super) citations: Vec<Value>,
 }
 
-/// Resolves exact `derives-from` sources per deliverable:
+pub(super) struct ResolvedSources {
+    pub(super) placement_sources: Vec<String>,
+    pub(super) per_output: Vec<ResolvedOutput>,
+}
+
+/// Resolves exact `derives-from` sources and finalized Grounded citations per deliverable:
 /// 1. Explicit canvas node attachments apply to every deliverable of the turn.
-/// 2. If a deliverable's own text cites live Space nodes via `[Cn]`, only those cited nodes join
+/// 2. Markdown deliverables finalize `[Cn]` markers against `spaces_run_citations` into compact
+///    `[C1]..[Ck]` markers and Grounded citation snapshots; non-Markdown text deliverables resolve
+///    any `[Cn]` references without rewriting the payload.
+/// 3. If a deliverable's own text cites live Space nodes via `[Cn]`, only those cited nodes join
 ///    its attachments — unrelated nodes mentioned in the chat reply are not mixed in.
-/// 3. If a deliverable carries no `[Cn]` markers (e.g. non-text artifacts or plain prose), it
+/// 4. If a deliverable carries no `[Cn]` markers (e.g. non-text artifacts or visual summaries), it
 ///    falls back to the live Space nodes cited by the completed turn's assistant reply.
 pub(super) async fn resolve(
     tx: &mut Transaction<'_, Sqlite>,
@@ -54,18 +63,39 @@ pub(super) async fn resolve(
     // Placement lineage is shared by every deliverable of the turn, so its dedup set is too.
     let mut placement_seen: HashSet<String> = HashSet::new();
     for output in outputs {
-        let output_cited = match deliverable_text(&output.node.data) {
-            Some(text) => {
-                let citations = grounding::cite_answer(tx, run_id, text).await?;
-                live_sources(
-                    tx,
-                    space_id,
-                    &current_citation_node_ids(&citations),
-                    CITED_LINEAGE,
-                )
-                .await?
+        let (rewritten_text, citations, output_cited) = if output.node.kind == "markdown" {
+            match deliverable_text(&output.node.data) {
+                Some(text) => {
+                    let finalized = grounding::finalize_run_citations(
+                        tx,
+                        space_id,
+                        run_id,
+                        text,
+                        Some(&output.node.id),
+                    )
+                    .await?;
+                    let cited =
+                        live_sources(tx, space_id, &finalized.cited_node_ids, CITED_LINEAGE)
+                            .await?;
+                    (Some(finalized.text), finalized.citations, cited)
+                }
+                None => (None, Vec::new(), Vec::new()),
             }
-            None => Vec::new(),
+        } else {
+            let cited = match deliverable_text(&output.node.data) {
+                Some(text) => {
+                    let citations = grounding::cite_answer(tx, run_id, text).await?;
+                    live_sources(
+                        tx,
+                        space_id,
+                        &current_citation_node_ids(&citations),
+                        CITED_LINEAGE,
+                    )
+                    .await?
+                }
+                None => Vec::new(),
+            };
+            (None, Vec::new(), cited)
         };
         let cited = if output_cited.is_empty() {
             &reply_cited
@@ -86,7 +116,11 @@ pub(super) async fn resolve(
                 placement_sources.push(source.node_id.clone());
             }
         }
-        per_output.push(combined);
+        per_output.push(ResolvedOutput {
+            sources: combined,
+            rewritten_text,
+            citations,
+        });
     }
 
     Ok(ResolvedSources {

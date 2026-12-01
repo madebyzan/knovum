@@ -7,7 +7,10 @@ use std::fmt::Write;
 
 use serde_json::Value;
 
-pub(crate) use markers::{finalize_citations, strip_citation_markers};
+pub(crate) use markers::{
+    collect_citation_ordinals, finalize_citations, rewrite_citation_markers_with,
+    strip_citation_markers,
+};
 
 pub(crate) fn select_sources(candidates: Vec<Value>) -> Result<Vec<Value>, String> {
     for source in &candidates {

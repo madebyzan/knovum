@@ -1,4 +1,4 @@
-mod create_node;
+mod actions;
 
 pub(in crate::spaces) use super::insert::insert_many_in_transaction;
 
@@ -204,7 +204,7 @@ async fn resetting_image_edits_replaces_every_reading_of_the_picture_through_the
             data: after.clone(),
             source_chunks: None,
         }],
-        "human",
+        crate::spaces::knowledge::events::EventActor::new("human", None),
         2,
     )
     .await
@@ -275,7 +275,7 @@ async fn optimistic_lock_matches_float_and_integer_json_numbers_after_js_roundtr
             data: after.clone(),
             source_chunks: None,
         }],
-        "human",
+        crate::spaces::knowledge::events::EventActor::new("human", None),
         2,
     )
     .await
@@ -293,7 +293,7 @@ async fn optimistic_lock_matches_float_and_integer_json_numbers_after_js_roundtr
             data: after,
             source_chunks: None,
         }],
-        "human",
+        crate::spaces::knowledge::events::EventActor::new("human", None),
         3,
     )
     .await;

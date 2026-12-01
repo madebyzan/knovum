@@ -240,26 +240,31 @@ async fn a_deliverable_derives_from_sources_cited_by_the_turn_even_without_attac
     .fetch_one(&pool)
     .await
     .unwrap();
+    let brief_locator =
+        json!({"sourceRevision": brief_rev, "location": {"kind": "node"}}).to_string();
     sqlx::query(
         "INSERT INTO spaces_run_citations(run_id,ordinal,chunk_id,source_revision,node_id,node_title,locator,quote,created_at) \
-         VALUES('run',1,'node:brief',$1,'brief','Report','{}','Findings',1)",
+         VALUES('run',5,'node:brief',$1,'brief','Report',$2,'Findings',1)",
     )
     .bind(&brief_rev)
+    .bind(&brief_locator)
     .execute(&pool)
     .await
     .unwrap();
 
     let mut report = output("report", "markdown");
-    report.node.data["text"] = json!("Detailed report grounded in [C1].");
+    report.node.data["title"] = json!("Report [C5]");
+    report.node.data["text"] = json!("Detailed report grounded in [C5] without ghost [C99].");
     let plain = output("summary", "markdown");
 
     commit(&pool, "session", "run", "space", &[report, plain])
         .await
         .unwrap();
 
-    // `report` carries its own `[C1]` citation to `brief`, so it links strictly to `brief`
-    // without pulling in `video` from the chat reply; `summary` has no inline markers, so it
-    // falls back to the reply's live citation (`video`) and ignores the detached `ghost`.
+    // `report` carries its own `[C5]` citation to `brief`, so it compacts to `[C1]`, drops `[C99]`,
+    // links strictly to `brief` without pulling in `video` from the chat reply, and persists
+    // Grounded document metadata with Codex as execution source; `summary` has no inline markers,
+    // so it falls back to the reply's live citation (`video`) and ignores the detached `ghost`.
     let relations: Vec<(String, String, String)> = sqlx::query_as(
         "SELECT source_id,target_id,kind FROM spaces_relations WHERE space_id='space' ORDER BY source_id,target_id",
     )
@@ -273,6 +278,46 @@ async fn a_deliverable_derives_from_sources_cited_by_the_turn_even_without_attac
             ("summary".into(), "video".into(), "derives-from".into()),
         ]
     );
+
+    let (title, text): (String, String) = sqlx::query_as(
+        "SELECT json_extract(data,'$.title'), json_extract(data,'$.text') FROM spaces_nodes WHERE id='report'",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(title, "Report");
+    assert_eq!(text, "Detailed report grounded in [C1] without ghost.");
+
+    let (action_kind, citations_raw, source_raw): (String, String, String) = sqlx::query_as(
+        "SELECT d.action_kind, g.citations, g.execution_source \
+         FROM spaces_knowledge_derivations d \
+         JOIN spaces_grounded_documents g ON g.derivation_id=d.id \
+         WHERE d.output_node_id='report' AND d.status='completed'",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(action_kind, "generate-document");
+    let citations: Value = serde_json::from_str(&citations_raw).unwrap();
+    crate::spaces::knowledge::grounding::validate_citation_snapshots(&citations).unwrap();
+    assert_eq!(citations.as_array().unwrap().len(), 1);
+    assert_eq!(citations[0]["index"], 1);
+    assert_eq!(citations[0]["nodeId"], "brief");
+    assert_eq!(
+        serde_json::from_str::<Value>(&source_raw).unwrap(),
+        json!({"type": "agent", "runtimeKind": "codex"})
+    );
+
+    let input_roles: Vec<(String, String)> = sqlx::query_as(
+        "SELECT i.node_id, i.role \
+         FROM spaces_knowledge_derivation_inputs i \
+         JOIN spaces_knowledge_derivations d ON d.id=i.derivation_id \
+         WHERE d.output_node_id='report' ORDER BY i.position",
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(input_roles, vec![("brief".into(), "primary".into())]);
 }
 
 #[tokio::test]

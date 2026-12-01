@@ -1,6 +1,6 @@
 mod completion;
 pub(crate) mod metadata;
-mod persistence;
+pub(crate) mod persistence;
 mod prompt;
 #[cfg(test)]
 mod tests;
