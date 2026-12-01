@@ -1,5 +1,5 @@
 {
-  "title": "数据",
+  "title": "备份",
   "description": "创建和恢复知生知托管数据的完整备份。",
   "tasksActive": "请先完成或取消活动任务，再开始数据维护。",
   "backup": {

@@ -1,5 +1,5 @@
 {
-  "title": "Daten",
+  "title": "Backup",
   "description": "Erstellen Sie vollständige Backups der verwalteten Daten von Knovum und stellen Sie sie wieder her.",
   "tasksActive": "Beenden oder brechen Sie aktive Aufgaben ab, bevor Sie mit der Datenpflege beginnen.",
   "backup": {

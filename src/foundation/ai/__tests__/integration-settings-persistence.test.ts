@@ -96,7 +96,7 @@ it("loads optional routing preferences without a reset and saves through the exi
     defaults: {
       defaultTarget: { type: "agent", runtimeKind: "codex" },
       writing: null,
-      knowledge: null,
+      agent: null,
       visualUnderstanding: stored.value.defaults.visualUnderstanding,
       translation: null,
       imageGeneration: null,

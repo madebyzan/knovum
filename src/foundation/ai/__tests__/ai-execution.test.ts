@@ -7,13 +7,13 @@ import { DEFAULT_AI_MODEL_SETTINGS } from "../schema/model-settings";
 describe("execution target options", () => {
   it("returns a plain default target when settings are reactive", () => {
     const settings = reactive(structuredClone(DEFAULT_AI_MODEL_SETTINGS));
-    settings.defaults.knowledge = {
+    settings.defaults.agent = {
       type: "model",
       connectionId: "local-provider",
       modelId: "knowledge-model",
     };
 
-    const target = defaultExecutionTarget(settings, "knowledge");
+    const target = defaultExecutionTarget(settings, "agent");
 
     expect(target).toEqual({
       type: "model",
@@ -86,7 +86,7 @@ it("inherits an explicitly selected desktop Agent across product tasks without m
   settings.defaults.defaultTarget = { type: "agent", runtimeKind: "codex" };
   for (const purpose of [
     "writing",
-    "knowledge",
+    "agent",
     "visual-understanding",
     "translation",
     "image-generation",
@@ -97,12 +97,12 @@ it("inherits an explicitly selected desktop Agent across product tasks without m
       { target: settings.defaults.defaultTarget },
     ]);
   }
-  settings.defaults.knowledge = { type: "agent", runtimeKind: "qoder_cli" };
-  expect(defaultExecutionTarget(settings, "knowledge")).toEqual(settings.defaults.knowledge);
+  settings.defaults.agent = { type: "agent", runtimeKind: "qoder_cli" };
+  expect(defaultExecutionTarget(settings, "agent")).toEqual(settings.defaults.agent);
   expect(settings.connections).toEqual([]);
 });
 it("does not choose an executor just because it was enabled", () => {
   const settings = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
   settings.desktopAgents = [{ kind: "codex", enabled: true }];
-  expect(defaultExecutionTarget(settings, "knowledge")).toBeNull();
+  expect(defaultExecutionTarget(settings, "agent")).toBeNull();
 });

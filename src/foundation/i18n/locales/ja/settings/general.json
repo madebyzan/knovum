@@ -22,7 +22,7 @@
     }
   },
   "groups": {
-    "intelligence": "知能",
+    "ai": "AI",
     "general": "全般",
     "data": "データとアーカイブ",
     "information": "情報"

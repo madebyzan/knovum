@@ -18,5 +18,5 @@
   "connectOllama": "Connetti Ollama ({count})",
   "ollamaConnected": "Ollama locale connesso ({count} modelli)",
   "endpointPreset": "Versione endpoint",
-  "customEndpoint": "Endpoint personalizzato"
+  "customEndpoint": "Seleziona o inserisci un URL di base"
 }

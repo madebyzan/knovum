@@ -70,9 +70,11 @@ const selectedLabel = computed(() => props.options.find((option) => option.value
         )
       "
     >
-      <SelectValue v-bind="placeholder ? { placeholder } : {}" class="min-w-0 flex-1 truncate text-left">{{
-        selectedLabel
-      }}</SelectValue>
+      <SelectValue
+        class="min-w-0 flex-1 truncate text-left"
+        :class="selectedLabel === undefined && 'text-fg-tertiary'"
+        >{{ selectedLabel ?? placeholder ?? "" }}</SelectValue
+      >
       <ChevronDown class="size-3 shrink-0 text-fg-tertiary" />
     </SelectTrigger>
     <SelectPortal>

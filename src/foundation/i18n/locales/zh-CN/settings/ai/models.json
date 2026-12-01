@@ -11,9 +11,28 @@
     "text": "文本生成",
     "vision": "视觉理解",
     "image": "图片生成",
-    "video": "视频生成"
+    "video": "视频生成",
+    "matchCatalog": "按目录设置",
+    "notInCatalog": "目录未收录{capabilities}，调用可能失败。",
+    "notInCatalogHint": "目录显示此模型不支持该能力。",
+    "releasesDefaults": "保存后将解除以下任务的默认模型：{purposes}。",
+    "embedding": "向量嵌入"
   },
-  "inUse": "此模型正在使用；先更改默认模型，才能取消已选能力或移除模型。",
+  "spec": {
+    "title": "模型规格",
+    "checking": "正在核实模型规格…",
+    "referencesLabel": "参考图",
+    "references": "最多 {count} 张",
+    "perImageSize": "每张 {size}",
+    "framesLabel": "画幅",
+    "durationsLabel": "时长",
+    "durationSeconds": "{seconds} 秒",
+    "provenance": {
+      "catalog": "目录已核实",
+      "protocol": "服务商默认协议"
+    },
+    "provenanceLabel": "来源"
+  },
   "title": "模型",
   "count": "{count} 个模型",
   "add": "添加模型",

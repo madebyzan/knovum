@@ -1,6 +1,5 @@
 {
-  "draftDocument": "문서 생성",
-  "generateVisualization": "이미지 생성",
+  "generateDocument": "문서 생성",
   "generateVideo": "비디오 생성",
   "removeImageBackground": "배경 제거",
   "splitImageLayers": "레이어 분리",
@@ -11,8 +10,5 @@
   "removeImageObject": "수리됨",
   "extractImageSelection": "객체 잘라내기",
   "generateImageDepth": "상대 깊이",
-  "draftScript": "초안 비디오 스크립트",
-  "summarizeMeeting": "회의 요약",
-  "draftSocialPost": "초안 소셜 게시물",
   "generateImage": "이미지 생성"
 }

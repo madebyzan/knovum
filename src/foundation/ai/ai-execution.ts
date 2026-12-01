@@ -1,4 +1,5 @@
 import { routingCapabilities } from "../../shared/contracts/generated/contract-values";
+import type { ExecutionCapability } from "../../shared/contracts/generated/ExecutionCapability";
 import type { RoutingPurpose } from "../../shared/contracts/generated/RoutingPurpose";
 import type { TaskTarget } from "../../shared/contracts/generated/TaskTarget";
 import { createAppError } from "../errors/app-error";
@@ -8,7 +9,7 @@ import type { ResolvedAiModelTarget, ResolvedAiTaskTarget } from "./schema/model
 
 const DEFAULT_TARGET_FIELD_BY_PURPOSE: Record<RoutingPurpose, keyof AiModelSettings["defaults"]> = {
   writing: "writing",
-  knowledge: "knowledge",
+  agent: "agent",
   "visual-understanding": "visualUnderstanding",
   translation: "translation",
   "image-generation": "imageGeneration",
@@ -21,9 +22,47 @@ export interface ExecutionTargetOption {
   target: TaskTarget;
 }
 
+/** Every purpose with its own routing default, in the order Settings lists them. */
+const ROUTING_PURPOSES = Object.keys(DEFAULT_TARGET_FIELD_BY_PURPOSE) as readonly RoutingPurpose[];
+
 /** The routing default that assigns an executor to `purpose`; Settings names its route by it. */
 export function routingDefaultsKey(purpose: RoutingPurpose): keyof AiModelSettings["defaults"] {
   return DEFAULT_TARGET_FIELD_BY_PURPOSE[purpose];
+}
+
+function targetNamesModel(target: TaskTarget | null | undefined, connectionId: string, modelId: string) {
+  return target?.type === "model" && target.connectionId === connectionId && target.modelId === modelId;
+}
+
+/** Whether any routing default, the global one included, runs on this model. */
+export function isDefaultModelTarget(
+  defaults: AiModelSettings["defaults"],
+  connectionId: string,
+  modelId: string,
+): boolean {
+  return (
+    targetNamesModel(defaults.defaultTarget, connectionId, modelId) ||
+    defaultPurposesOfModel(defaults, connectionId, modelId).length > 0
+  );
+}
+
+/** The purposes whose own default runs on this model, so saving can say what a change releases. */
+export function defaultPurposesOfModel(
+  defaults: AiModelSettings["defaults"],
+  connectionId: string,
+  modelId: string,
+): RoutingPurpose[] {
+  return ROUTING_PURPOSES.filter((purpose) =>
+    targetNamesModel(defaults[routingDefaultsKey(purpose)], connectionId, modelId),
+  );
+}
+
+/** The purposes whose executor must carry a capability this model no longer has. */
+export function purposesWithoutCapability(
+  purposes: readonly RoutingPurpose[],
+  capabilities: readonly ExecutionCapability[],
+): RoutingPurpose[] {
+  return purposes.filter((purpose) => !capabilities.includes(routingCapabilities[purpose]));
 }
 
 export function defaultExecutionTarget(

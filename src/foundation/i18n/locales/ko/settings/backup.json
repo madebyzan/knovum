@@ -1,5 +1,5 @@
 {
-  "title": "데이터",
+  "title": "백업",
   "description": "Knovum 관리 데이터의 전체 백업을 생성하고 복원합니다.",
   "tasksActive": "데이터 유지 관리를 시작하기 전에 활성 작업을 완료하거나 취소하세요.",
   "backup": {

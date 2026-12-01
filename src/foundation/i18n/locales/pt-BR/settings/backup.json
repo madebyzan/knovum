@@ -1,5 +1,5 @@
 {
-  "title": "Dados",
+  "title": "Backup",
   "description": "Crie e restaure backups completos dos dados gerenciados do Knovum.",
   "tasksActive": "Conclua ou cancele tarefas ativas antes de iniciar a manutenção dos dados.",
   "backup": {

@@ -9,7 +9,7 @@ describe("integration settings persisted contracts", () => {
     expect(DEFAULT_AI_MODEL_SETTINGS.defaults).toEqual({
       defaultTarget: null,
       writing: null,
-      knowledge: null,
+      agent: null,
       visualUnderstanding: null,
       translation: null,
       imageGeneration: null,
@@ -41,7 +41,7 @@ describe("integration settings persisted contracts", () => {
       ],
     });
     value.defaults.writing = { type: "model", connectionId: "custom-qwen", modelId: "qwen-plus" };
-    value.defaults.knowledge = { type: "model", connectionId: "custom-qwen", modelId: "qwen-plus" };
+    value.defaults.agent = { type: "model", connectionId: "custom-qwen", modelId: "qwen-plus" };
     expect(decodeAiModelSettings({ schemaVersion: 1, value })).toEqual(value);
     expect(value.connections[0]).not.toHaveProperty("apiKey");
   });
@@ -62,7 +62,7 @@ describe("integration settings persisted contracts", () => {
     const value = structuredClone(DEFAULT_AI_MODEL_SETTINGS) as unknown as Record<string, unknown>;
     value.defaults = {
       writing: { type: "agent", kind: "codex" },
-      knowledge: null,
+      agent: null,
       visualUnderstanding: null,
       translation: null,
       imageGeneration: null,

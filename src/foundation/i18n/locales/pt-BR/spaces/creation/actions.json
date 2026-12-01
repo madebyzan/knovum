@@ -1,6 +1,5 @@
 {
-  "draftDocument": "Gerar documento",
-  "generateVisualization": "Gerar imagem",
+  "generateDocument": "Gerar documento",
   "generateVideo": "Gerar vídeo",
   "removeImageBackground": "Remover fundo",
   "splitImageLayers": "Separar camadas",
@@ -11,8 +10,5 @@
   "removeImageObject": "Reparado",
   "extractImageSelection": "Recortar objeto",
   "generateImageDepth": "Profundidade relativa",
-  "draftScript": "Rascunho de script de vídeo",
-  "summarizeMeeting": "Resumir reunião",
-  "draftSocialPost": "Rascunho de postagem social",
   "generateImage": "Gerar imagem"
 }

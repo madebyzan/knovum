@@ -18,5 +18,5 @@
   "connectOllama": "Ollama verbinden ({count})",
   "ollamaConnected": "Lokales Ollama verbunden ({count} Modelle)",
   "endpointPreset": "Endpunkt-Version",
-  "customEndpoint": "Benutzerdefinierter Endpunkt"
+  "customEndpoint": "Basis-URL auswählen oder eingeben"
 }

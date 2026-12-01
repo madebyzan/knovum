@@ -1,13 +1,30 @@
 {
   "kinds": {
-    "image": "图像生成器",
-    "video": "视频生成器",
-    "document": "文档生成器"
+    "image": "图片",
+    "video": "视频",
+    "document": "文档"
   },
   "placeholder": {
-    "document": "描述文档的目标、结构与要点",
-    "image": "描述你想要的画面，可添加参考",
-    "video": "描述画面、主体动作、镜头与风格"
+    "document": "文档的目标、结构与要点",
+    "image": "描述想要的画面",
+    "video": "画面、动作、镜头与风格"
+  },
+  "inputMode": "生成依据",
+  "inputModes": {
+    "textToVideo": "文本",
+    "imageToVideo": "首帧图片",
+    "firstLastFrame": "首帧与尾帧",
+    "referenceImages": "参考图片"
+  },
+  "frames": {
+    "first": {
+      "label": "首帧",
+      "add": "添加首帧"
+    },
+    "last": {
+      "label": "尾帧",
+      "add": "添加尾帧"
+    }
   },
   "references": {
     "add": "添加参考",
@@ -21,11 +38,22 @@
     "remove": "移除 {title}",
     "blocked": {
       "preparing": "参考内容仍在准备",
-      "unreadable": "请先移除无法读取的参考"
+      "unreadable": "请先移除无法读取的参考",
+      "noPictures": "此模式不使用图片，请移除图片或选择其他模式",
+      "onePicture": "请添加一张图片作为首帧",
+      "twoPictures": "请为每一帧各添加一张图片",
+      "pictureRange": "请添加 1 至 {count} 张图片",
+      "pictureLimit": "该模型最多读取 {count} 张图片，请移除多余的部分"
     }
   },
   "aspectRatio": "画面比例",
   "duration": "时长",
+  "adjusted": "{choices}已按模型调整",
+  "adjustedChoices": {
+    "inputMode": "生成依据",
+    "aspectRatio": "画面比例",
+    "durationSeconds": "时长"
+  },
   "generate": "生成",
   "generating": "正在生成…",
   "blocked": {

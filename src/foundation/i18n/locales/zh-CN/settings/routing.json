@@ -9,7 +9,7 @@
       "label": "写作",
       "description": "起草、改写与编辑器辅助。"
     },
-    "knowledge": {
+    "agent": {
       "label": "智能助手",
       "description": "用于对话、任务规划、工具调用与知识整理。"
     },
@@ -39,6 +39,6 @@
     "title": "按功能设置",
     "description": "为不同功能单独指定模型或 Agent，未设置时跟随全局默认。"
   },
-  "title": "功能模型",
+  "title": "模型路由",
   "description": "为写作、智能助手、视觉理解与翻译等各项功能分配对应的模型或 Agent。"
 }

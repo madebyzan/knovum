@@ -18,5 +18,5 @@
   "connectOllama": "連線本機 Ollama（{count}）",
   "ollamaConnected": "已連線本機 Ollama（{count} 個模型）",
   "endpointPreset": "接入版本",
-  "customEndpoint": "自訂位址"
+  "customEndpoint": "選擇或輸入接入位址"
 }

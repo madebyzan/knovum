@@ -11,9 +11,28 @@
     "text": "Génération de texte",
     "vision": "Compréhension visuelle",
     "image": "Génération d'images",
-    "video": "Génération vidéo"
+    "video": "Génération vidéo",
+    "matchCatalog": "Utiliser le catalogue",
+    "notInCatalog": "Le catalogue ne mentionne pas {capabilities} ; les appels peuvent échouer.",
+    "notInCatalogHint": "Le catalogue indique que ce modèle ne prend pas en charge cette capacité.",
+    "releasesDefaults": "L'enregistrement effacera le modèle par défaut de {purposes}.",
+    "embedding": "Embedding"
   },
-  "inUse": "Ce modèle est utilisé. Modifiez les valeurs par défaut des tâches avant de supprimer les capacités sélectionnées ou le modèle.",
+  "spec": {
+    "title": "Caractéristiques du modèle",
+    "checking": "Vérification des caractéristiques…",
+    "referencesLabel": "Images de référence",
+    "references": "jusqu’à {count}",
+    "perImageSize": "{size} chacune",
+    "framesLabel": "Ratios d’aspect",
+    "durationsLabel": "Durée",
+    "durationSeconds": "{seconds} s",
+    "provenance": {
+      "catalog": "Catalogue",
+      "protocol": "Protocole fournisseur"
+    },
+    "provenanceLabel": "Source"
+  },
   "title": "Modèles",
   "count": "Modèle {count} | Modèles {count}",
   "add": "Ajouter un modèle",

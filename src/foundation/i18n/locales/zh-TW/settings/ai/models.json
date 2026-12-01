@@ -11,9 +11,28 @@
     "text": "文字生成",
     "vision": "視覺理解",
     "image": "圖片生成",
-    "video": "影片生成"
+    "video": "影片生成",
+    "matchCatalog": "依目錄設定",
+    "notInCatalog": "目錄未收錄{capabilities}，呼叫可能失敗。",
+    "notInCatalogHint": "目錄顯示此模型不支援此能力。",
+    "releasesDefaults": "儲存後將解除以下任務的預設模型：{purposes}。",
+    "embedding": "向量嵌入"
   },
-  "inUse": "此模型正在使用；先更改預設模型，才能取消已選能力或移除模型。",
+  "spec": {
+    "title": "模型規格",
+    "checking": "正在核實模型規格…",
+    "referencesLabel": "參考圖",
+    "references": "最多 {count} 張",
+    "perImageSize": "每張 {size}",
+    "framesLabel": "畫幅",
+    "durationsLabel": "時長",
+    "durationSeconds": "{seconds} 秒",
+    "provenance": {
+      "catalog": "目錄已核實",
+      "protocol": "服務商預設協議"
+    },
+    "provenanceLabel": "來源"
+  },
   "title": "模型",
   "count": "{count} 個模型",
   "add": "新增模型",

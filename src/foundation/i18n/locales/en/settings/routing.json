@@ -9,7 +9,7 @@
       "label": "Writing",
       "description": "Drafting, rewriting, and editor assistance."
     },
-    "knowledge": {
+    "agent": {
       "label": "Builtin Agent",
       "description": "Conversations, task planning, tool use, and knowledge organization."
     },
@@ -39,6 +39,6 @@
     "title": "By feature",
     "description": "Assign dedicated models or Agents to specific features, falling back to the global default."
   },
-  "title": "Feature Models",
+  "title": "Model routing",
   "description": "Assign models or Agents to writing, assistant, visual understanding, and translation."
 }

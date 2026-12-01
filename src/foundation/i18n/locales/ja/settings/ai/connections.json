@@ -18,5 +18,5 @@
   "connectOllama": "Ollama に接続 ({count})",
   "ollamaConnected": "ローカル Ollama に接続しました（{count} 件）",
   "endpointPreset": "エンドポイント版",
-  "customEndpoint": "カスタムエンドポイント"
+  "customEndpoint": "ベース URL を選択または入力"
 }

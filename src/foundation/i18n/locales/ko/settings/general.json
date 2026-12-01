@@ -22,7 +22,7 @@
     }
   },
   "groups": {
-    "intelligence": "지능",
+    "ai": "AI",
     "general": "일반",
     "data": "데이터 및 아카이브",
     "information": "정보"

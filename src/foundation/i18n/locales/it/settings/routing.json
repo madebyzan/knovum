@@ -9,7 +9,7 @@
       "label": "Scrittura",
       "description": "Redazione, riscrittura e assistenza editoriale."
     },
-    "knowledge": {
+    "agent": {
       "label": "Agente integrato",
       "description": "Conversazioni, pianificazione delle attività, utilizzo degli strumenti e organizzazione della conoscenza."
     },
@@ -39,6 +39,6 @@
     "title": "Per funzionalità",
     "description": "Assegna modelli o Agent specifici a ogni funzione, con fallback sul predefinito globale."
   },
-  "title": "Modelli di funzionalità",
+  "title": "Routing dei modelli",
   "description": "Assegna modelli o Agent a scrittura, assistente, comprensione visiva e traduzione."
 }

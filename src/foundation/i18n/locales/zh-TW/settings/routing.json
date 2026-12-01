@@ -9,7 +9,7 @@
       "label": "寫作",
       "description": "起草、改寫與編輯器輔助。"
     },
-    "knowledge": {
+    "agent": {
       "label": "智慧助理",
       "description": "用於對話、任務規劃、工具呼叫與知識整理。"
     },
@@ -39,6 +39,6 @@
     "title": "依功能設定",
     "description": "為不同功能單獨指定模型或 Agent，未設定時跟隨全域預設。"
   },
-  "title": "功能模型",
+  "title": "模型路由",
   "description": "為寫作、智能助手、視覺理解與翻譯等各項功能分配對應的模型或 Agent。"
 }
