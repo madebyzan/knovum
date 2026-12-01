@@ -15,8 +15,6 @@
   },
   "extractedDocumentText": "抽出されたテキスト",
   "pdfReader": {
-    "open": "PDF を開く",
-    "openAtPage": "{page} ページを開く",
     "position": "{page} / {total} ページ",
     "previousPage": "前のページ",
     "nextPage": "次のページ",

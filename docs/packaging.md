@@ -39,13 +39,12 @@ pnpm exec tauri build --no-bundle --debug
 ```
 
 Daily development and tests use Cargo's `dev`/`test` profiles with application line-table
-debug information, no dependency debug information, and packed debug information. Incremental
-compilation remains enabled. This keeps useful application panic locations while avoiding
-macOS's default full-debug, unpacked object-file accumulation. Release profiles are unchanged.
+debug information, no dependency debug information (`[profile.dev.package."*"] debug = false`),
+and Cargo's platform-native `split-debuginfo` default (`unpacked` on macOS, skipping link-time
+`dsymutil`, and `packed` `.pdb` on Windows MSVC). Incremental compilation remains enabled. This
+keeps useful application panic locations while minimizing dev/test link latency and artifact
+size. Release profiles are unchanged.
 The profile split follows [Cargo's build-performance guidance](https://doc.rust-lang.org/cargo/guide/build-performance.html#reduce-amount-of-generated-debug-information).
-Packed symbols use `.dSYM` on macOS and `.pdb` on Windows MSVC; macOS adds a `dsymutil` step
-at link time. Measure whole-project disk usage and link time rather than treating symbol packing
-alone as a guaranteed size reduction.
 
 For deliberate Rust breakpoint and variable debugging, use the separate full-debug profile:
 
@@ -71,8 +70,10 @@ but the next build must rebuild dependencies. Do not clean a target used by a ru
 Cargo does not automatically prune target artifacts. Keep verification builds on the checkout's
 normal target; serialize conflicting builds instead of copying targets to bypass Cargo's lock.
 
-The web unit suite uses four Vitest workers to bound compiler and subprocess pressure; its
-assertions and normal test deadlines remain unchanged. The existing E2E build uses
+The web unit suite runs up to six Vitest workers (`vmThreads` for unit tests and a dedicated
+`forks` project for the Tailwind CSS stylesheet build test) to bound compiler and subprocess
+pressure while preserving per-file isolation; its assertions and normal test deadlines remain
+unchanged. The existing E2E build uses
 `com.zand.knovum.e2e` as a dedicated application identifier, keeping test databases and preferences
 separate from the product's user data.
 

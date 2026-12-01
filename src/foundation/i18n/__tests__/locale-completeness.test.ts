@@ -1,32 +1,38 @@
+// @vitest-environment node
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
 import { difference, isPlainObject } from "es-toolkit";
 import { describe, expect, it } from "vitest";
 
 import { preferenceLocales } from "../../../shared/contracts/generated/contract-values";
 import { DYNAMIC_LOCALE_KEY_PREFIXES, DYNAMIC_LOCALE_KEYS } from "../locales/dynamic-keys";
-import { localeMessages } from "../locales/locale-registry";
+import { readAllLocaleMessages, readLocaleFragments } from "./support/read-locales";
 
 type LocaleTree = { readonly [key: string]: LocaleTree | string };
 
-const sourceModules = import.meta.glob(
-  [
-    "/src/**/*.{ts,vue}",
-    "!/src/foundation/i18n/locales/**",
-    "!/src/**/__tests__/**",
-    "!/src/**/tests/**",
-    "!/src/**/*.test.ts",
-    "!/src/**/*.spec.ts",
-  ],
-  {
-    eager: true,
-    import: "default",
-    query: "?raw",
-  },
-) as Record<string, string>;
+function readProductSources(): readonly string[] {
+  const sources: string[] = [];
+  for (const entry of readdirSync("src", { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || !/\.(?:ts|vue)$/u.test(entry.name)) continue;
+    const normalized = join(entry.parentPath, entry.name).replaceAll("\\", "/");
+    if (
+      normalized.startsWith("src/foundation/i18n/locales/") ||
+      normalized.includes("/__tests__/") ||
+      normalized.includes("/tests/") ||
+      normalized.endsWith(".test.ts") ||
+      normalized.endsWith(".spec.ts")
+    ) {
+      continue;
+    }
+    sources.push(readFileSync(normalized, "utf8"));
+  }
+  return sources;
+}
 
-const localeFragments = import.meta.glob("/src/foundation/i18n/locales/*/**/*.json", {
-  eager: true,
-  import: "default",
-}) as Record<string, Record<string, unknown>>;
+const sourceModules = readProductSources();
+const localeFragments = readLocaleFragments();
+const localeMessages = readAllLocaleMessages(localeFragments);
 
 // These namespaces key their messages by a serialized domain value, so the key carries that value's
 // own casing rather than the naming convention every other message key follows.
@@ -70,7 +76,7 @@ function nonCamelCaseKeys(tree: Record<string, unknown>, parent = "", keys: stri
 function collectStaticTranslationKeys() {
   const keys = new Set<string>();
   const translationCall = /(?:\$t|\bt)\(\s*["'`]([^"'`$]+)["'`]/g;
-  for (const source of Object.values(sourceModules)) {
+  for (const source of sourceModules) {
     for (const match of source.matchAll(translationCall)) keys.add(match[1]!);
   }
   return keys;
@@ -82,7 +88,7 @@ function collectReferencedKeyLiterals() {
   const namespaces = Object.keys(localeMessages.en).join("|");
   const literal = new RegExp(`["'\`]((?:${namespaces})(?:\\.[A-Za-z0-9_-]+)*\\.?)["'\`]`, "g");
   const keys = new Set<string>();
-  for (const source of Object.values(sourceModules)) {
+  for (const source of sourceModules) {
     for (const match of source.matchAll(literal)) keys.add(match[1]!);
   }
   return keys;

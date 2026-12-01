@@ -230,9 +230,12 @@ tauri-plugin-global-shortcut = "=2.4.0"
 [profile.dev]
 opt-level = 0
 incremental = true
-# Keep useful application backtraces without retaining full debug object files.
+# Keep useful application backtraces while omitting dependency debug info and letting Cargo use
+# each platform's fast native split-debuginfo default (unpacked on macOS, avoiding link-time dsymutil).
 debug = "line-tables-only"
-split-debuginfo = "packed"
+
+[profile.dev.package."*"]
+debug = false
 
 [profile.dev.package.knovum-inference-worker]
 opt-level = 3

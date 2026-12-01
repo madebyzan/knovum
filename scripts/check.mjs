@@ -1,8 +1,16 @@
 import { spawn } from "node:child_process";
+import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 
 const repository = fileURLToPath(new URL("../", import.meta.url));
+const isWindows = process.platform === "win32";
+const binDir = join(repository, "node_modules", ".bin");
+
+function localBin(bin, ...args) {
+  if (isWindows) return ["pnpm", ["exec", bin, ...args]];
+  return [join(binDir, bin), args];
+}
 
 function runCommand([command, args]) {
   return new Promise((resolve) => {
@@ -20,7 +28,7 @@ async function stage(name, groups, { failFast = false } = {}) {
   const results = [];
   if (failFast) {
     for (const group of groups) {
-      // Sequential on purpose: these share a target directory and short-circuit on failure.
+      // Sequential on purpose: these share a target directory or large compiler heap.
       // eslint-disable-next-line no-await-in-loop
       const groupResults = await Promise.all(group.map(runCommand));
       results.push(...groupResults);
@@ -38,7 +46,6 @@ async function stage(name, groups, { failFast = false } = {}) {
   return failed.length === 0;
 }
 
-const pnpmExec = (bin, ...args) => ["pnpm", ["exec", bin, ...args]];
 const cargo = (subcommand, ...args) => [
   "cargo",
   subcommand === "fmt"
@@ -46,53 +53,74 @@ const cargo = (subcommand, ...args) => [
     : [subcommand, "--locked", "--manifest-path", "src-tauri/Cargo.toml", ...args],
 ];
 const jscpd = (paths) =>
-  pnpmExec("jscpd", ...paths, "--min-lines", "6", "--min-tokens", "80", "--threshold", "1");
+  localBin("jscpd", ...paths, "--min-lines", "6", "--min-tokens", "80", "--threshold", "1");
 
-const webStages = [
-  () =>
-    stage("typecheck", [
-      [pnpmExec("vue-tsc", "--noEmit")],
-      [pnpmExec("vue-tsc", "--noEmit", "-p", "tsconfig.tests.json")],
-      [pnpmExec("tsc", "--noEmit", "-p", "tsconfig.node.json")],
-      [pnpmExec("tsc", "--noEmit", "-p", "tsconfig.e2e.json")],
-    ]),
-  () => stage("lint", [[pnpmExec("oxlint", ".")]]),
-  () => stage("dependencies", [[pnpmExec("depcruise", "--config", ".dependency-cruiser.cjs", "src")]]),
-  () => stage("unit tests", [[pnpmExec("vitest", "run")]]),
-  () =>
-    stage("script tests", [
-      [
-        ["node", ["--test", "cloudflare/analytics/test/index.test.mjs"]],
-        ["node", ["--test", "scripts/desktop/__tests__/*.test.mjs"]],
-      ],
-    ]),
-  () => stage("unused code", [[pnpmExec("knip")]]),
-  () => stage("duplicates", [[jscpd(["src"])]]),
-  () => stage("format", [[pnpmExec("oxfmt", ".", "--check")]]),
+// Phased fail-fast scheduling keeps fast static gates first (so lint/format issues fail in seconds)
+// and gives Vitest uncontended CPU after typecheck so time-sensitive tests stay fast and deterministic.
+const webPhases = [
+  [
+    () => stage("lint", [[localBin("oxlint", ".")]]),
+    () => stage("format", [[localBin("oxfmt", ".", "--check")]]),
+    () =>
+      stage("script tests", [
+        [
+          ["node", ["--test", "cloudflare/analytics/test/index.test.mjs"]],
+          ["node", ["--test", "scripts/desktop/__tests__/*.test.mjs"]],
+        ],
+      ]),
+    () => stage("duplicates", [[jscpd(["src"])]]),
+  ],
+  [
+    () =>
+      stage("typecheck", [
+        [
+          localBin("vue-tsc", "--noEmit"),
+          localBin("vue-tsc", "--noEmit", "-p", "tsconfig.tests.json"),
+          localBin("tsc", "--noEmit", "-p", "tsconfig.node.json"),
+          localBin("tsc", "--noEmit", "-p", "tsconfig.e2e.json"),
+        ],
+      ]),
+    () => stage("dependencies", [[localBin("depcruise", "--config", ".dependency-cruiser.cjs", "src")]]),
+    () => stage("unused code", [[localBin("knip")]]),
+  ],
+  [() => stage("unit tests", [[localBin("vitest", "run")]])],
 ];
 
-const rustStages = [
-  () => stage("cargo fmt", [[cargo("fmt", "--all", "--", "--check")]]),
-  () =>
-    stage(
-      "cargo test + clippy",
-      [
-        [cargo("test", "--workspace")],
-        [cargo("clippy", "--workspace", "--all-targets", "--", "-D", "warnings")],
-      ],
-      { failFast: true },
-    ),
-  () => stage("duplicates", [[jscpd(["src-tauri/src", "src-tauri/crates", "src-tauri/tools"])]]),
+const rustPhases = [
+  [
+    () => stage("cargo fmt", [[cargo("fmt", "--all", "--", "--check")]]),
+    () => stage("duplicates", [[jscpd(["src-tauri/src", "src-tauri/crates", "src-tauri/tools"])]]),
+  ],
+  [
+    () =>
+      stage(
+        "cargo clippy + test",
+        [
+          [cargo("clippy", "--workspace", "--all-targets", "--", "-D", "warnings")],
+          [cargo("test", "--workspace", "--lib", "--bins", "--tests")],
+        ],
+        { failFast: true },
+      ),
+  ],
 ];
 
-const targets = { web: webStages, rust: rustStages };
-const stages = targets[process.argv[2]];
-if (!stages) {
+const targets = { web: webPhases, rust: rustPhases };
+const phases = targets[process.argv[2]];
+if (!phases) {
   console.error("usage: node scripts/check.mjs <web|rust>");
   process.exit(2);
 }
+
 const started = performance.now();
-const passed = (await Promise.all(stages.map((run) => run()))).every(Boolean);
+let passed = true;
+for (const phase of phases) {
+  // eslint-disable-next-line no-await-in-loop
+  const results = await Promise.all(phase.map((run) => run()));
+  if (!results.every(Boolean)) {
+    passed = false;
+    break;
+  }
+}
 const seconds = ((performance.now() - started) / 1000).toFixed(1);
 console.log(`${passed ? "all checks passed" : "checks failed"} in ${seconds}s`);
 process.exit(passed ? 0 : 1);

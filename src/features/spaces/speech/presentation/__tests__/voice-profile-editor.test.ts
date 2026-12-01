@@ -1,8 +1,12 @@
 import { mount } from "@vue/test-utils";
-import { expect, it, onTestFinished } from "vitest";
+import { beforeAll, expect, it, onTestFinished } from "vitest";
 import { createI18n } from "vue-i18n";
 
-import { localeMessages } from "../../../../../foundation/i18n/locales/locale-registry";
+import {
+  enMessages,
+  loadLocaleMessages,
+  type Messages,
+} from "../../../../../foundation/i18n/locales/locale-loader";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
 import UiNumberField from "../../../../../shared/ui/UiNumberField.vue";
 import type { VoiceProfileHistory } from "../../../contracts/generated/VoiceProfileHistory";
@@ -31,6 +35,12 @@ const profile: VoiceProfileHistory = {
   referencedBindingCount: 0,
   revisions: [firstRevision],
 };
+
+let localeMessages: Record<"en" | "zh-CN", Messages>;
+
+beforeAll(async () => {
+  localeMessages = { en: enMessages, "zh-CN": await loadLocaleMessages("zh-CN") };
+});
 
 function renderEditor() {
   const wrapper = mount(VoiceProfileEditor, {

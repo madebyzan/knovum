@@ -2,7 +2,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
 import { defineComponent, h, shallowRef, type VNode } from "vue";
 
-import { i18n } from "../../../foundation/i18n/instance";
+import { ensureLocaleLoaded, i18n } from "../../../foundation/i18n/instance";
 import UiDropdownMenu from "../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../shared/ui/UiDropdownMenuItem.vue";
 import { getCanvasEditorSession } from "../canvas/editor-session";
@@ -57,6 +57,7 @@ it("uses the current locale for an empty title when saving after a language chan
   try {
     await session.beginEditing();
     session.editor.value!.commands.clearContent();
+    await ensureLocaleLoaded("zh-CN");
     i18n.global.locale.value = "zh-CN";
     await session.save();
     expect(persisted).toEqual([

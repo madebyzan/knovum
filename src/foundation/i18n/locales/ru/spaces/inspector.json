@@ -15,8 +15,6 @@
   },
   "extractedDocumentText": "Извлеченный текст",
   "pdfReader": {
-    "open": "Открыть PDF",
-    "openAtPage": "Открыть на странице {page}",
     "position": "Страница {page} из {total}",
     "previousPage": "Предыдущая страница",
     "nextPage": "Следующая страница",

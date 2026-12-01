@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { i18n } from "../../../../foundation/i18n/instance";
+import { ensureLocaleLoaded, i18n } from "../../../../foundation/i18n/instance";
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
 import type { EnrichmentJobProjection } from "../../contracts/generated/EnrichmentJobProjection";
 import { enrichmentTask } from "../job-tasks";
@@ -57,7 +57,7 @@ describe("enrichment task projection", () => {
     expect(task).toMatchObject({ status: "failed", statusMessage: "Model missing" });
   });
 
-  it("localizes enrichment task titles and node types across locales", () => {
+  it("localizes enrichment task titles and node types across locales", async () => {
     const failedPdf = {
       ...record,
       nodeKind: "file",
@@ -68,6 +68,7 @@ describe("enrichment task projection", () => {
         error: "PDF exceeds the 2000-visual processing budget",
       },
     };
+    await ensureLocaleLoaded("zh-CN");
     i18n.global.locale.value = "zh-CN";
     expect(enrichmentTask(failedPdf)).toMatchObject({
       title: "文档内容提取",
