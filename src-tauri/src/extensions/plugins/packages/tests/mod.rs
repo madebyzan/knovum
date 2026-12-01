@@ -151,16 +151,16 @@ fn invalid_http_secret_fields_are_diagnosed_before_installation() {
 }
 
 #[test]
-fn bundled_knowledge_skills_are_valid_independent_standard_components() {
+fn bundled_evidence_research_plugin_is_valid_standard_package() {
     let directory = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("resources/agent-plugins/knowledge-work");
+        .join("resources/agent-plugins/evidence-research");
     let files = crate::extensions::plugins::sources::directory_files(
         &directory,
         &tokio_util::sync::CancellationToken::new(),
     )
     .unwrap();
     let reviewed = super::inspect(&files, "builtin".into()).unwrap();
-    assert_eq!(reviewed.inspection.manifest.name, "knowledge-work");
+    assert_eq!(reviewed.inspection.manifest.name, "evidence-research");
     assert_eq!(reviewed.skills.len(), 1);
     assert!(reviewed
         .inspection

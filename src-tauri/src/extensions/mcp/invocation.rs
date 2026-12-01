@@ -34,9 +34,11 @@ pub(crate) async fn prepare(
         AgentToolBinding::McpTool { connection_id, .. }
         | AgentToolBinding::McpReadResource { connection_id, .. }
         | AgentToolBinding::McpGetPrompt { connection_id, .. } => connection_id,
-        AgentToolBinding::SpaceAction { .. } | AgentToolBinding::Command => {
-            return Err("mcp-invocation-source-mismatch".into())
-        }
+        AgentToolBinding::SpaceAction { .. }
+        | AgentToolBinding::ListSpaceActions
+        | AgentToolBinding::QuerySpaceAction
+        | AgentToolBinding::InvokeSpaceAction
+        | AgentToolBinding::Command => return Err("mcp-invocation-source-mismatch".into()),
     };
     if !arguments.is_object() {
         return Err("mcp-tool-arguments-must-be-object".into());
@@ -148,7 +150,11 @@ impl PreparedInvocation {
                     let response = self.session.service.get_prompt(params).await?;
                     Ok(serde_json::to_value(response).expect("SDK response serializes"))
                 }
-                AgentToolBinding::SpaceAction { .. } | AgentToolBinding::Command => {
+                AgentToolBinding::SpaceAction { .. }
+                | AgentToolBinding::ListSpaceActions
+                | AgentToolBinding::QuerySpaceAction
+                | AgentToolBinding::InvokeSpaceAction
+                | AgentToolBinding::Command => {
                     unreachable!("prepared MCP binding")
                 }
             }

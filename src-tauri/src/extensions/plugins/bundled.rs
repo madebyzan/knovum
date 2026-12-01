@@ -18,48 +18,11 @@ pub(super) struct BundledPlugin {
     pub manifest: &'static str,
 }
 
-const PACKAGES: &[BundledPlugin] = &[
-    BundledPlugin {
-        id: "421620e0-914f-4e20-a19b-51b9d606b2d6",
-        name: "knowledge-work",
-        manifest: include_str!("../../../resources/agent-plugins/knowledge-work/plugin.json"),
-    },
-    BundledPlugin {
-        id: "b39bd049-006d-4ec6-a16c-548f8086e837",
-        name: "evidence-research",
-        manifest: include_str!("../../../resources/agent-plugins/evidence-research/plugin.json"),
-    },
-    BundledPlugin {
-        id: "f040995e-5161-442f-8baa-c85b076147c4",
-        name: "meeting-notes",
-        manifest: include_str!("../../../resources/agent-plugins/meeting-notes/plugin.json"),
-    },
-    BundledPlugin {
-        id: "a9c64ee2-ae4c-47d8-9b3f-b161918d6c71",
-        name: "document-delivery",
-        manifest: include_str!("../../../resources/agent-plugins/document-delivery/plugin.json"),
-    },
-    BundledPlugin {
-        id: "c84da893-b0c2-401d-ae9b-6eef4f2cf0c7",
-        name: "study-companion",
-        manifest: include_str!("../../../resources/agent-plugins/study-companion/plugin.json"),
-    },
-    BundledPlugin {
-        id: "d736b66e-8d80-4c55-8cdd-c9c25f7bc144",
-        name: "github-work",
-        manifest: include_str!("../../../resources/agent-plugins/github-work/plugin.json"),
-    },
-    BundledPlugin {
-        id: "b6a217a5-00b8-488c-963a-3f2a6deff682",
-        name: "notion-work",
-        manifest: include_str!("../../../resources/agent-plugins/notion-work/plugin.json"),
-    },
-    BundledPlugin {
-        id: "49cc93d1-79b6-459d-a4eb-7d0d6ddcb0c5",
-        name: "linear-work",
-        manifest: include_str!("../../../resources/agent-plugins/linear-work/plugin.json"),
-    },
-];
+const PACKAGES: &[BundledPlugin] = &[BundledPlugin {
+    id: "b39bd049-006d-4ec6-a16c-548f8086e837",
+    name: "evidence-research",
+    manifest: include_str!("../../../resources/agent-plugins/evidence-research/plugin.json"),
+}];
 
 pub(super) fn require(name: &str) -> Result<&'static BundledPlugin, String> {
     PACKAGES
@@ -141,16 +104,23 @@ pub(crate) async fn reconcile_bundled_plugins(app: &AppHandle) -> Result<(), Str
         .into_iter()
         .filter(|plugin| plugin.builtin)
     {
-        let package = require(&plugin.revision.manifest.name)?;
-        if plugin.id != package.id {
-            return Err("bundled-plugin-identity-mismatch".into());
-        }
+        let Some(package) = PACKAGES.iter().find(|package| package.id == plugin.id) else {
+            let change = super::installation::remove_installed(app, &plugin.id).await?;
+            if !change.cleanup_errors.is_empty() {
+                return Err(change.cleanup_errors.join("\n"));
+            }
+            continue;
+        };
         let (files, revision) = read(app, package.name, &state.shutdown)
             .await
             .map_err(|error| error.message)?;
-        if plugin.revision.digest == revision {
+        if plugin.revision.digest == revision && plugin.revision.manifest.name == package.name {
             continue;
         }
+        let publication = plugin.publication.map(|mut publication| {
+            publication.plugin_name = package.name.into();
+            publication
+        });
         let reviewed = super::packages::inspect(&files, revision)?;
         let change = super::installation::commit(
             app,
@@ -161,7 +131,7 @@ pub(crate) async fn reconcile_bundled_plugins(app: &AppHandle) -> Result<(), Str
             reviewed,
             files,
             true,
-            plugin.publication,
+            publication,
         )
         .await?;
         if !change.cleanup_errors.is_empty() {
