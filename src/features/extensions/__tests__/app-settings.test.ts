@@ -15,7 +15,7 @@ const app = {
   revision: "one",
   name: "GitHub",
   description: "Repository knowledge",
-  pluginId: "github-work",
+  pluginId: "github",
   componentName: "github",
   endpoint: {
     type: "streamable_http",
@@ -34,12 +34,12 @@ const connection = {
   tools: [],
 };
 const plugin = {
-  id: "github-work",
+  id: "github",
   enabled: true,
-  source: { type: "bundled", name: "github-work" },
+  source: { type: "bundled", name: "github" },
   revision: {
     components: [{ name: "github", kind: "app", supported: true, diagnostic: null }],
-    manifest: { name: "github-work" },
+    manifest: { name: "github" },
     connectors: [
       { componentName: "github", configuration: { type: "streamable-http", url: app.endpoint.url } },
     ],

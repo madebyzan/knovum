@@ -73,7 +73,7 @@ const componentByPaneId = {
   desktopAgents: DesktopAgentsSettingsPane,
   extensions: toRaw(props.extensionsComponent),
   usage: UsageSettingsPane,
-  data: BackupSettingsPane,
+  backup: BackupSettingsPane,
   objectStorage: ObjectStorageSettingsPane,
   archivedSpaces: ArchivedSpacesSettingsPane,
   about: AboutSettingsPane,

@@ -1,10 +1,12 @@
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { defaultPurposesOfModel, isDefaultModelTarget } from "../../../../foundation/ai/ai-execution";
 import {
   removeAiConnectionModel,
   saveAiConnectionModel,
 } from "../../../../foundation/ai/connection-settings";
+import type { AiModelSettings } from "../../../../foundation/ai/schema/model-settings";
 import { useSettingsEditorLeave } from "../../../../foundation/lifecycle/use-settings-editor-leave";
 import type { AiConnectionSettings } from "../../../../shared/contracts/generated/AiConnectionSettings";
 import type { AiModelDefinition } from "../../../../shared/contracts/generated/AiModelDefinition";
@@ -13,7 +15,7 @@ import { useAiEditorMutation } from "../use-ai-editor-mutation";
 
 interface ModelEditingOptions {
   connection: () => AiConnectionSettings;
-  protectedModelTargets: () => readonly string[];
+  defaults: () => AiModelSettings["defaults"];
 }
 
 export function useAiModelEditing(options: ModelEditingOptions) {
@@ -25,13 +27,11 @@ export function useAiModelEditing(options: ModelEditingOptions) {
   const editingModel = computed(() => options.connection().models.find(({ id }) => id === selected.value));
 
   function modelInUse(modelId: string) {
-    return options.protectedModelTargets().includes(
-      JSON.stringify({
-        type: "model",
-        connectionId: options.connection().id,
-        modelId,
-      }),
-    );
+    return isDefaultModelTarget(options.defaults(), options.connection().id, modelId);
+  }
+
+  function defaultPurposes(modelId: string) {
+    return defaultPurposesOfModel(options.defaults(), options.connection().id, modelId);
   }
 
   function openModel(modelId?: string) {
@@ -103,6 +103,7 @@ export function useAiModelEditing(options: ModelEditingOptions) {
     error,
     editingModel,
     modelInUse,
+    defaultPurposes,
     openModel,
     requestClose,
     saveModel,

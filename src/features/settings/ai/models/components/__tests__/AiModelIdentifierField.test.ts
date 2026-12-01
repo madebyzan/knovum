@@ -54,7 +54,7 @@ describe("AiModelIdentifierField", () => {
     expect(wrapper.text()).toContain("qwen3.8-max");
     expect(wrapper.text()).toContain("wan2.7-image-pro");
 
-    await wrapper.setProps({ modelValue: "wan2.7" });
+    await wrapper.get("input").setValue("wan2.7");
     await flushPromises();
     expect(wrapper.text()).not.toContain("qwen3.8-max");
     expect(wrapper.text()).toContain("wan2.7-image-pro");
@@ -64,6 +64,18 @@ describe("AiModelIdentifierField", () => {
     await optionButton!.trigger("click");
     expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual(["wan2.7-image-pro"]);
     expect(wrapper.emitted("select")?.at(-1)).toEqual([{ id: "wan2.7-image-pro" }]);
+    wrapper.unmount();
+  });
+
+  it("opens an existing identifier with every available model", async () => {
+    mocks.fetchProviderModels.mockResolvedValue([{ id: "qwen-image-3.0-pro" }, { id: "qwen3.8-max" }]);
+    const wrapper = mountField({ modelValue: "qwen-image-3.0-pro" });
+
+    await wrapper.get('button[aria-label="settings.ai.models.selectModel"]').trigger("click");
+    await flushPromises();
+
+    expect(wrapper.text()).toContain("qwen-image-3.0-pro");
+    expect(wrapper.text()).toContain("qwen3.8-max");
     wrapper.unmount();
   });
 

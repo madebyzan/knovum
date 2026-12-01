@@ -94,8 +94,8 @@ function save() {
     :title="t(props.connection ? 'settings.ai.connections.edit' : 'settings.ai.connections.add')"
   >
     <fieldset :disabled="busy" class="min-w-0 border-0 p-0">
-      <div class="grid gap-4">
-        <div v-if="!props.connection" class="grid gap-1.5 text-caption font-medium text-fg-secondary">
+      <div class="grid gap-3">
+        <div v-if="!props.connection" class="grid min-w-0 gap-1 text-caption text-fg-secondary">
           {{ t("settings.ai.connections.provider") }}
           <UiSelect
             :model-value="draft.provider"
@@ -104,7 +104,7 @@ function save() {
             @update:model-value="selectProvider($event)"
           />
         </div>
-        <label class="grid gap-1.5 text-caption font-medium text-fg-secondary">
+        <label class="grid min-w-0 gap-1 text-caption text-fg-secondary">
           {{ t("settings.ai.connections.name") }}
           <UiInput v-model="draft.name" />
           <span v-if="attempted && !draft.name.trim()" class="text-fg-danger">{{
@@ -118,7 +118,7 @@ function save() {
           :disabled="busy"
           @select="draft.baseUrl = $event"
         />
-        <label class="grid min-w-0 gap-1.5 text-caption font-medium text-fg-secondary">
+        <label class="grid min-w-0 gap-1 text-caption text-fg-secondary">
           {{ t("settings.ai.connections.baseUrl") }}
           <UiInput v-model="draft.baseUrl" />
           <span v-if="attempted && !validUrl" class="text-fg-danger">{{

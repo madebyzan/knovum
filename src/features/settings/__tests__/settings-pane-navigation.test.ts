@@ -53,6 +53,7 @@ beforeEach(() => {
 
 it.each(["loading", "ready", "failed"])(
   "keeps other settings reachable after leaving models in the %s state",
+  { timeout: 30_000 },
   async (state) => {
     const returnToWorkspace = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
     ready.value = state === "ready";

@@ -29,38 +29,38 @@ async function perform(operation: "backup" | "restore") {
 
 <template>
   <div class="space-y-6" data-testid="backup-settings-pane">
-    <p class="max-w-2xl text-body text-fg-secondary">{{ t("settings.data.description") }}</p>
+    <p class="max-w-2xl text-body text-fg-secondary">{{ t("settings.backup.description") }}</p>
     <UiSettingsSection
-      id="settings-data-backup"
-      :title="t('settings.data.backup.title')"
-      :description="t('settings.data.backup.description')"
+      id="settings-backup"
+      :title="t('settings.backup.backup.title')"
+      :description="t('settings.backup.backup.description')"
     >
       <PreferenceField
-        :label="t('settings.data.backup.contents.title')"
-        :description="t('settings.data.backup.contents.description')"
+        :label="t('settings.backup.backup.contents.title')"
+        :description="t('settings.backup.backup.contents.description')"
       >
         <UiButton
           variant="primary"
           :disabled="Boolean(operations.busy.value) || operations.blockedByTasks.value"
           @click="perform('backup')"
-          >{{ t("settings.data.backup.action") }}</UiButton
+          >{{ t("settings.backup.backup.action") }}</UiButton
         >
       </PreferenceField>
     </UiSettingsSection>
     <UiSettingsSection
-      id="settings-data-restore"
-      :title="t('settings.data.restore.title')"
-      :description="t('settings.data.restore.description')"
+      id="settings-restore"
+      :title="t('settings.backup.restore.title')"
+      :description="t('settings.backup.restore.description')"
     >
       <PreferenceField
-        :label="t('settings.data.restore.credentials.title')"
-        :description="t('settings.data.restore.credentials.description')"
+        :label="t('settings.backup.restore.credentials.title')"
+        :description="t('settings.backup.restore.credentials.description')"
       >
         <UiButton
           variant="dangerSubtle"
           :disabled="Boolean(operations.busy.value) || operations.blockedByTasks.value"
           @click="perform('restore')"
-          >{{ t("settings.data.restore.action") }}</UiButton
+          >{{ t("settings.backup.restore.action") }}</UiButton
         >
       </PreferenceField>
     </UiSettingsSection>

@@ -21,46 +21,25 @@ const activePreset = computed(() => {
   const current = normalizeUrl(props.baseUrl);
   return props.presets.find((preset) => normalizeUrl(preset.baseUrl) === current);
 });
-
-const selectOptions = computed(() =>
-  props.presets.map((preset) => ({ value: preset.baseUrl, label: preset.label })),
-);
+const options = computed(() => props.presets.map((preset) => ({ value: preset.id, label: preset.label })));
+const selected = computed({
+  get: () => activePreset.value?.id ?? "",
+  set: (id: string) => {
+    const preset = props.presets.find((item) => item.id === id);
+    if (preset) emit("select", preset.baseUrl);
+  },
+});
 </script>
 
 <template>
-  <div v-if="presets.length > 1" class="grid gap-1.5 text-caption font-medium text-fg-secondary">
+  <div v-if="presets.length > 1" class="grid min-w-0 gap-1 text-caption text-fg-secondary">
     <span>{{ t("settings.ai.connections.endpointPreset") }}</span>
-    <div
-      v-if="presets.length <= 3"
-      role="group"
-      :aria-label="t('settings.ai.connections.endpointPreset')"
-      class="rounded-control inline-flex flex-wrap gap-0.5 border border-stroke-default bg-surface-control p-0.5"
-    >
-      <button
-        v-for="preset in presets"
-        :key="preset.id"
-        type="button"
-        :disabled="disabled"
-        :aria-pressed="activePreset?.id === preset.id"
-        class="flex-1 rounded-sm px-2.5 py-1 text-caption font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-stroke-focus disabled:cursor-not-allowed disabled:opacity-60"
-        :class="
-          activePreset?.id === preset.id
-            ? 'bg-surface-raised text-fg-primary shadow-xs'
-            : 'text-fg-secondary hover:text-fg-primary'
-        "
-        @click="emit('select', preset.baseUrl)"
-      >
-        {{ preset.label }}
-      </button>
-    </div>
     <UiSelect
-      v-else
-      :model-value="activePreset?.baseUrl ?? ''"
+      v-model="selected"
       :label="t('settings.ai.connections.endpointPreset')"
       :placeholder="t('settings.ai.connections.customEndpoint')"
-      :options="selectOptions"
+      :options="options"
       :disabled="disabled"
-      @update:model-value="emit('select', $event)"
     />
   </div>
 </template>
