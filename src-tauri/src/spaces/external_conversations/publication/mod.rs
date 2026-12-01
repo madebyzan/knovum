@@ -116,18 +116,17 @@ async fn commit(
     let mut references =
         crate::spaces::conversations::outputs::collect(&mut tx, space_id, &principal).await?;
     if !outputs.is_empty() {
-        insert_outputs(&mut tx, space_id, conversation_id, outputs, &sources, now).await?;
-        for output in outputs {
-            references.push(ConversationMessageOutput {
-                node_id: output.node.id.clone(),
-                title: output.node.data["title"]
-                    .as_str()
-                    .ok_or("Agent output has no node title")?
-                    .to_owned(),
-                kind: output.node.kind.clone(),
-                workspace_path: Some(output.workspace_path.clone()),
-            });
-        }
+        let published = insert_outputs(
+            &mut tx,
+            space_id,
+            conversation_id,
+            run_id,
+            outputs,
+            &sources,
+            now,
+        )
+        .await?;
+        references.extend(published);
     }
     if !references.is_empty() {
         attach_outputs(&mut tx, conversation_id, &references).await?;
@@ -169,10 +168,11 @@ async fn insert_outputs(
     tx: &mut Transaction<'_, Sqlite>,
     space_id: &str,
     principal_id: &str,
+    run_id: &str,
     outputs: &[super::staging::StagedOutput],
     sources: &ResolvedSources,
     now: i64,
-) -> Result<(), AppError> {
+) -> Result<Vec<ConversationMessageOutput>, AppError> {
     let (mut snapshot, revision) = structure::repository::load_in_transaction(tx, space_id).await?;
     let before = structure::history::capture(tx, space_id, &snapshot).await?;
     let cells = placement::plan(
@@ -190,15 +190,17 @@ async fn insert_outputs(
         },
     )
     .await?;
-    for ((output, cell), output_sources) in
-        outputs.iter().zip(&cells).zip(sources.per_output.iter())
-    {
+    let mut references = Vec::with_capacity(outputs.len());
+    for ((output, cell), resolved) in outputs.iter().zip(&cells).zip(sources.per_output.iter()) {
         let mut node = output.node.clone();
         node.initial_x = cell.x;
         node.initial_y = cell.y;
         node.width = cell.size.width;
         node.height = cell.size.height;
         node.sizing_mode = cell.sizing_mode;
+        if node.kind == "markdown" {
+            apply_markdown_grounding(&mut node.data, resolved.rewritten_text.as_deref());
+        }
         crate::spaces::knowledge::validation::normalize_node(
             tx,
             space_id,
@@ -215,7 +217,7 @@ async fn insert_outputs(
             now,
         )
         .await?;
-        for source in output_sources {
+        for source in &resolved.sources {
             crate::spaces::derivation::relations::derives_from(
                 tx,
                 space_id,
@@ -226,11 +228,55 @@ async fn insert_outputs(
             )
             .await?;
         }
+        if node.kind == "markdown" && !resolved.sources.is_empty() {
+            let source_node_ids = resolved
+                .sources
+                .iter()
+                .map(|source| source.node_id.clone())
+                .collect::<Vec<_>>();
+            crate::spaces::derivation::grounded_document::persistence::save_agent_document(
+                tx,
+                crate::spaces::derivation::grounded_document::persistence::AgentGroundedDocument {
+                    space_id,
+                    output_node_id: &node.id,
+                    run_id,
+                    source_node_ids: &source_node_ids,
+                    citations: &resolved.citations,
+                    now,
+                },
+            )
+            .await?;
+        }
+        references.push(ConversationMessageOutput {
+            node_id: node.id,
+            title: node.data["title"]
+                .as_str()
+                .ok_or("Agent output has no node title")?
+                .to_owned(),
+            kind: node.kind,
+            workspace_path: Some(output.workspace_path.clone()),
+        });
     }
     structure::repository::save_in_transaction(tx, space_id, revision, &mut snapshot).await?;
     let after = structure::history::capture(tx, space_id, &snapshot).await?;
     structure::history::record(tx, space_id, &before, &after).await?;
-    Ok(())
+    Ok(references)
+}
+
+fn apply_markdown_grounding(data: &mut serde_json::Value, rewritten_text: Option<&str>) {
+    let Some(object) = data.as_object_mut() else {
+        return;
+    };
+    if let Some(title) = object.get("title").and_then(serde_json::Value::as_str) {
+        let clean = knowledge::grounding::prompt::strip_citation_markers(title);
+        let clean = clean.trim();
+        if !clean.is_empty() {
+            object.insert("title".into(), clean.into());
+        }
+    }
+    if let Some(text) = rewritten_text {
+        object.insert("text".into(), text.into());
+    }
 }
 
 /// One staged output as a member of the set its turn publishes: the footprint its content reports,

@@ -8,9 +8,12 @@
 //! never from the tool payload, and node and chunk ids are stored identities,
 //! not references: deleting or editing a source never rewrites what was read.
 
+use std::collections::{HashMap, HashSet};
+
 use serde_json::{json, Value};
 use sqlx::{Row, SqliteConnection};
 
+use super::prompt::{collect_citation_ordinals, rewrite_citation_markers_with};
 use crate::spaces::db;
 
 /// What a tool returned, and so where its passages are.
@@ -117,6 +120,13 @@ pub(crate) async fn number_passages(
     Ok(())
 }
 
+/// Finalized Markdown text and structured citations resolved against one Run's issued passages.
+pub(crate) struct FinalizedRunCitations {
+    pub(crate) text: String,
+    pub(crate) citations: Vec<Value>,
+    pub(crate) cited_node_ids: Vec<String>,
+}
+
 /// The Grounded citations an answer's `[Cn]` markers refer to, in index
 /// order. A marker the Run never issued is left as plain text.
 pub(crate) async fn cite_answer(
@@ -124,7 +134,7 @@ pub(crate) async fn cite_answer(
     run_id: &str,
     answer: &str,
 ) -> Result<Vec<Value>, String> {
-    let cited = markers(answer);
+    let cited = collect_citation_ordinals(answer);
     if cited.is_empty() {
         return Ok(Vec::new());
     }
@@ -141,7 +151,81 @@ pub(crate) async fn cite_answer(
     .fetch_all(&mut *connection)
     .await
     .map_err(db::sql_error)?;
-    rows.into_iter().map(citation).collect()
+    rows.iter()
+        .map(|row| {
+            let ordinal: i64 = row.try_get("ordinal").map_err(db::sql_error)?;
+            citation_from_row(row, ordinal)
+        })
+        .collect()
+}
+
+/// Rewrites `[Cn]` markers in a Run-authored Markdown document to compact sequential `[C1]..[Ck]`
+/// in order of first appearance, strips unissued markers outside code spans/fences, and builds
+/// matching Grounded citation snapshots plus live cited node IDs belonging to `space_id`.
+///
+/// Pass `exclude_node_id` when updating an existing node so a document never cites itself.
+pub(crate) async fn finalize_run_citations(
+    connection: &mut SqliteConnection,
+    space_id: &str,
+    run_id: &str,
+    text: &str,
+    exclude_node_id: Option<&str>,
+) -> Result<FinalizedRunCitations, String> {
+    let candidates = collect_citation_ordinals(text);
+    if candidates.is_empty() {
+        return Ok(FinalizedRunCitations {
+            text: text.to_owned(),
+            citations: Vec::new(),
+            cited_node_ids: Vec::new(),
+        });
+    }
+    let rows = sqlx::query(
+        "SELECT r.ordinal,r.chunk_id,r.node_id,r.node_title,r.source_revision,r.locator,r.quote,
+           EXISTS(SELECT 1 FROM spaces_current_knowledge_chunks c
+             WHERE c.id=r.chunk_id AND c.source_revision=r.source_revision
+               AND c.space_id=$3) AS current
+         FROM spaces_run_citations r
+         WHERE r.run_id=$1 AND r.ordinal IN (SELECT value FROM json_each($2))
+           AND ($4 IS NULL OR r.node_id<>$4)",
+    )
+    .bind(run_id)
+    .bind(sqlx::types::Json(&candidates))
+    .bind(space_id)
+    .bind(exclude_node_id)
+    .fetch_all(&mut *connection)
+    .await
+    .map_err(db::sql_error)?;
+    let mut rows_by_ordinal = HashMap::with_capacity(rows.len());
+    for row in rows {
+        let ordinal: i64 = row.try_get("ordinal").map_err(db::sql_error)?;
+        if let Ok(key) = usize::try_from(ordinal) {
+            rows_by_ordinal.insert(key, row);
+        }
+    }
+    let (rewritten, ordered) =
+        rewrite_citation_markers_with(text, |ordinal| rows_by_ordinal.contains_key(&ordinal));
+    let mut citations = Vec::with_capacity(ordered.len());
+    let mut cited_node_ids = Vec::new();
+    let mut seen_nodes = HashSet::new();
+    for (compact_index, original_ordinal) in ordered {
+        let Some(row) = rows_by_ordinal.get(&original_ordinal) else {
+            continue;
+        };
+        let citation = citation_from_row(row, compact_index as i64)?;
+        if citation["state"] == "current" {
+            if let Some(node_id) = citation["nodeId"].as_str() {
+                if seen_nodes.insert(node_id.to_owned()) {
+                    cited_node_ids.push(node_id.to_owned());
+                }
+            }
+        }
+        citations.push(citation);
+    }
+    Ok(FinalizedRunCitations {
+        text: rewritten,
+        citations,
+        cited_node_ids,
+    })
 }
 
 async fn ordinal(
@@ -171,10 +255,10 @@ async fn ordinal(
     .map_err(db::sql_error)
 }
 
-fn citation(row: sqlx::sqlite::SqliteRow) -> Result<Value, String> {
+fn citation_from_row(row: &sqlx::sqlite::SqliteRow, index: i64) -> Result<Value, String> {
     let locator: String = row.try_get("locator").map_err(db::sql_error)?;
     let mut citation = json!({
-        "index": row.try_get::<i64, _>("ordinal").map_err(db::sql_error)?,
+        "index": index,
         "nodeTitle": row.try_get::<String, _>("node_title").map_err(db::sql_error)?,
         "sourceRevision": row.try_get::<String, _>("source_revision").map_err(db::sql_error)?,
         "locator": serde_json::from_str::<Value>(&locator).map_err(db::json_error)?,
@@ -195,22 +279,9 @@ fn citation(row: sqlx::sqlite::SqliteRow) -> Result<Value, String> {
     Ok(citation)
 }
 
-/// Distinct indexes of `[Cn]` markers, in order of first appearance.
+#[cfg(test)]
 fn markers(answer: &str) -> Vec<i64> {
-    let mut cited = Vec::new();
-    for (start, _) in answer.match_indices("[C") {
-        let digits = answer[start + 2..]
-            .chars()
-            .take_while(char::is_ascii_digit)
-            .collect::<String>();
-        let closed = answer[start + 2 + digits.len()..].starts_with(']');
-        if let (true, Ok(index)) = (closed, digits.parse::<i64>()) {
-            if index > 0 && !cited.contains(&index) {
-                cited.push(index);
-            }
-        }
-    }
-    cited
+    collect_citation_ordinals(answer)
 }
 
 fn text<'a>(value: &'a Value, key: &str) -> Result<&'a str, String> {

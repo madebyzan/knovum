@@ -40,9 +40,14 @@ pub(in crate::spaces) async fn update_many<R: Runtime>(
         .await?;
     }
     let now = crate::foundation::clock::unix_time_millis()?;
-    let edit_snapshot =
-        update_many_in_transaction(&mut tx, &request.space_id, &request.changes, "human", now)
-            .await?;
+    let edit_snapshot = update_many_in_transaction(
+        &mut tx,
+        &request.space_id,
+        &request.changes,
+        events::EventActor::new("human", None),
+        now,
+    )
+    .await?;
     touch_updated_at(&mut tx, &request.space_id, now).await?;
     tx.commit().await.map_err(db::sql_error)?;
     Ok(UpdateNodesResponse {
@@ -62,11 +67,11 @@ pub(in crate::spaces) async fn update_many_in_transaction(
     tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
     space_id: &str,
     changes: &[NodeContentChange],
-    actor_kind: &str,
+    actor: events::EventActor<'_>,
     now: i64,
 ) -> Result<Option<crate::spaces::structure::SpaceEditSnapshotResponse>, AppError> {
     for change in changes {
-        apply_node_change(tx, space_id, change, actor_kind, now).await?;
+        apply_node_change(tx, space_id, change, actor, now).await?;
     }
     super::content_size::sync_changed_in_transaction(tx, space_id, changes).await
 }
@@ -75,7 +80,7 @@ async fn apply_node_change(
     tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
     space_id: &str,
     change: &NodeContentChange,
-    actor_kind: &str,
+    actor: events::EventActor<'_>,
     now: i64,
 ) -> Result<(), AppError> {
     let row = sqlx::query("SELECT kind, data FROM spaces_nodes WHERE space_id = $1 AND id = $2 AND deleted_at IS NULL")
@@ -145,7 +150,7 @@ async fn apply_node_change(
             space_id,
             events::EventEntity::new("node", &change.id),
             "updated",
-            events::EventActor::new(actor_kind, None),
+            actor,
             &serde_json::json!({
                 "changedFields": changed_top_level_fields(&before, &change.data),
             }),
@@ -159,7 +164,7 @@ async fn apply_node_change(
         &change.id,
         &before,
         &change.data,
-        events::EventActor::new(actor_kind, None),
+        actor,
         now,
     )
     .await?;

@@ -9,9 +9,9 @@ use super::{
 };
 use definition::{action, immediate_action, immediate_mutation_action, query_action};
 use parameters::{
-    ai_models, contents, create_node, empty, image, image_layers, image_transform,
+    ai_models, contents, create_node, delete_nodes, empty, image, image_layers, image_transform,
     knowledge_changes, knowledge_events, node, node_chunks, provenance, purpose, relation_path,
-    relations, search, space_edit, subtitles, video,
+    relations, search, space_edit, subtitles, update_node, video,
 };
 
 pub(super) const ACTIONS: &[SpaceActionDefinition] = &[
@@ -80,6 +80,8 @@ pub(super) const ACTIONS: &[SpaceActionDefinition] = &[
         Output::Image,
     ),
     immediate_action("create-node", &[], create_node, Output::ResourceReceipt),
+    immediate_mutation_action("update-node", update_node, Output::ResourceReceipt),
+    immediate_mutation_action("delete-nodes", delete_nodes, Output::ResourceReceipt),
     immediate_action(
         "commit-knowledge-changes",
         &[],

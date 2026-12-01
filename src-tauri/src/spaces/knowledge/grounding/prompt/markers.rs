@@ -6,9 +6,41 @@ use serde_json::Value;
 /// Strips internal `[Cn]` citation anchors outside fenced code blocks and inline code spans,
 /// cleaning up horizontal whitespace around removed markers so exported prose reads naturally.
 pub(crate) fn strip_citation_markers(text: &str) -> String {
+    rewrite_citation_markers_with(text, |_| false).0
+}
+
+/// Collects distinct positive `[Cn]` (including grouped `[C1, C2]`) ordinals in order of first
+/// appearance, skipping fenced code blocks and inline backtick code spans.
+pub(crate) fn collect_citation_ordinals(input: &str) -> Vec<i64> {
+    let mut ordinals = Vec::new();
+    visit_non_code_lines(input, |line| {
+        scan_line_brackets(line, |indices| {
+            for index in indices {
+                if let Ok(ordinal) = i64::try_from(index) {
+                    if ordinal > 0 && !ordinals.contains(&ordinal) {
+                        ordinals.push(ordinal);
+                    }
+                }
+            }
+        });
+    });
+    ordinals
+}
+
+/// Rewrites `[Cn]` markers outside fenced code blocks and inline code spans to compact sequential
+/// `[C1]..[Ck]` in order of first appearance for every ordinal accepted by `is_valid`, dropping
+/// rejected markers cleanly and returning `(rewritten, ordered_pairs)` of `(compact, original)`.
+pub(crate) fn rewrite_citation_markers_with<F>(
+    input: &str,
+    is_valid: F,
+) -> (String, Vec<(usize, usize)>)
+where
+    F: Fn(usize) -> bool,
+{
     let mut remap = HashMap::new();
     let mut ordered = Vec::new();
-    rewrite_citation_markers(text, 0, &mut remap, &mut ordered)
+    let rewritten = rewrite_citation_markers(input, &is_valid, &mut remap, &mut ordered);
+    (rewritten, ordered)
 }
 
 /// Rewrites `[Cn]` markers in `answer` to compact sequential `[C1]..[Ck]` in order of first
@@ -19,10 +51,8 @@ pub(crate) fn finalize_citations(
     sources: &[Value],
     current_space_id: &str,
 ) -> Result<(String, Value), String> {
-    let mut remap: HashMap<usize, usize> = HashMap::new();
-    let mut ordered_sources: Vec<(usize, usize)> = Vec::new();
-    let rewritten =
-        rewrite_citation_markers(answer, sources.len(), &mut remap, &mut ordered_sources);
+    let (rewritten, ordered_sources) =
+        rewrite_citation_markers_with(answer, |original| original > 0 && original <= sources.len());
     let mut citations = Vec::with_capacity(ordered_sources.len());
     for (compact_index, original_index) in ordered_sources {
         let Some(source) = original_index
@@ -59,12 +89,63 @@ pub(crate) fn finalize_citations(
     Ok((rewritten, Value::Array(citations)))
 }
 
-fn rewrite_citation_markers(
+fn visit_non_code_lines<F>(input: &str, mut on_line: F)
+where
+    F: FnMut(&str),
+{
+    let mut in_fence: Option<(char, usize)> = None;
+    for segment in input.split_inclusive('\n') {
+        let trimmed = segment.trim_start();
+        if let Some((fence_char, fence_len)) = in_fence {
+            if is_closing_fence(trimmed, fence_char, fence_len) {
+                in_fence = None;
+            }
+            continue;
+        }
+        if let Some(fence) = opening_fence(trimmed) {
+            in_fence = Some(fence);
+            continue;
+        }
+        on_line(segment);
+    }
+}
+
+fn scan_line_brackets<F>(line: &str, mut on_indices: F)
+where
+    F: FnMut(Vec<usize>),
+{
+    let bytes = line.as_bytes();
+    let mut cursor = 0;
+    while cursor < bytes.len() {
+        if bytes[cursor] == b'`' {
+            let ticks = count_byte(bytes, cursor, b'`');
+            let rest = &line[cursor + ticks..];
+            cursor += match find_closing_backticks(rest, ticks) {
+                Some(close_offset) => ticks + close_offset + ticks,
+                None => ticks,
+            };
+            continue;
+        }
+        if bytes[cursor] == b'[' {
+            if let Some((consumed, indices)) = parse_citation_bracket(&line[cursor..]) {
+                on_indices(indices);
+                cursor += consumed;
+                continue;
+            }
+        }
+        cursor += line[cursor..].chars().next().unwrap().len_utf8();
+    }
+}
+
+fn rewrite_citation_markers<F>(
     input: &str,
-    source_count: usize,
+    is_valid: &F,
     remap: &mut HashMap<usize, usize>,
     ordered: &mut Vec<(usize, usize)>,
-) -> String {
+) -> String
+where
+    F: Fn(usize) -> bool,
+{
     let mut output = String::with_capacity(input.len());
     let mut in_fence: Option<(char, usize)> = None;
     for segment in input.split_inclusive('\n') {
@@ -81,18 +162,20 @@ fn rewrite_citation_markers(
             output.push_str(segment);
             continue;
         }
-        rewrite_line(segment, source_count, remap, ordered, &mut output);
+        rewrite_line(segment, is_valid, remap, ordered, &mut output);
     }
     output
 }
 
-fn rewrite_line(
+fn rewrite_line<F>(
     line: &str,
-    source_count: usize,
+    is_valid: &F,
     remap: &mut HashMap<usize, usize>,
     ordered: &mut Vec<(usize, usize)>,
     output: &mut String,
-) {
+) where
+    F: Fn(usize) -> bool,
+{
     let bytes = line.as_bytes();
     let mut cursor = 0;
     let mut last_emitted: Option<usize> = None;
@@ -117,7 +200,7 @@ fn rewrite_line(
                 let mut emitted_any = false;
                 seen_in_group.clear();
                 for original in indices {
-                    if original == 0 || original > source_count {
+                    if original == 0 || !is_valid(original) {
                         continue;
                     }
                     let compact = *remap.entry(original).or_insert_with(|| {

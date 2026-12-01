@@ -150,7 +150,7 @@ pub(in crate::spaces) async fn publish_in_transaction(
             data: current.clone(),
             source_chunks: chunks,
         }],
-        "system",
+        crate::spaces::knowledge::events::EventActor::new("system", None),
         now,
     )
     .await?;

@@ -198,7 +198,7 @@ pub(crate) fn category(action_id: &str) -> SpaceActionCategory {
         "list-space-resources" | "search-knowledge" | "read-node" | "read-node-chunks" => {
             SpaceActionCategory::Reading
         }
-        "create-node" => SpaceActionCategory::Content,
+        "create-node" | "update-node" | "delete-nodes" => SpaceActionCategory::Content,
         "list-object-types"
         | "list-relations"
         | "list-provenance"
@@ -238,7 +238,13 @@ pub(crate) fn summary(action_id: &str) -> &'static str {
             "Read a node's indexed passages in natural reading order (time, page, slide, line, or document order), filtered by role, paginated via offset/limit, or windowed around aroundChunkId + contextChunks. Every passage returns its cite id."
         }
         "create-node" => {
-            "Create an editable canvas node (`kind: \"note\"` for a plain editable note, or `kind: \"markdown\"` for a rich Markdown document supporting headings, tables, callouts, KaTeX, Mermaid, and embedding Space image/video nodes via ![caption](knovum-node://<mediaNodeId>))."
+            "Create an editable canvas node (`kind: \"note\"` for a plain editable note, or `kind: \"markdown\"` for a rich grounded Markdown document supporting headings, tables, callouts, KaTeX, Mermaid, trailing [C1] citations from passages read in this task, and embedding Space image/video nodes via ![caption](knovum-node://<mediaNodeId>))."
+        }
+        "update-node" => {
+            "Edit an existing editable canvas node (`markdown` or `note`) with optimistic concurrency (`expectedKnowledgeRevision` from read_node). Use targeted `edits` for wording/structure revisions on a grounded Markdown document (preserving existing citations), or `content` when rewriting a document with newly cited [C1] passages from this task."
+        }
+        "delete-nodes" => {
+            "Delete one or more unlocked canvas content nodes by `nodeIds` in the current Space, preserving full canvas Undo history."
         }
         "edit-space-structure" => {
             "Apply an optimistic-concurrency canvas layout or structure edit command using expectedEditRevision."
@@ -337,6 +343,7 @@ pub(crate) fn capability_index(media: ConfiguredMedia, surface: AgentSurface) ->
             SpaceActionCategory::Generation,
         ],
         AgentSurface::Builtin => &[
+            SpaceActionCategory::Content,
             SpaceActionCategory::Knowledge,
             SpaceActionCategory::Structure,
             SpaceActionCategory::Generation,

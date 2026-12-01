@@ -35,10 +35,9 @@ const scrollerRef = useTemplateRef<HTMLDivElement>("scroller");
 const proseRef = useTemplateRef<HTMLElement>("prose");
 const find = useDomBlockFind(proseRef);
 
-const nodeId = computed(() => props.node.id);
 const isMarkdown = computed(() => props.node.data.kind === "markdown");
 const markdownText = computed(() => (props.node.data.kind === "markdown" ? props.node.data.text : ""));
-const readingCitations = useMarkdownReadingCitations(nodeId, isMarkdown);
+const readingCitations = useMarkdownReadingCitations(() => props.node);
 const noteHtml = computed(() =>
   props.node.data.kind === "note" ? canvasTextHtml(props.node.data.tiptapContent, "note") : "",
 );

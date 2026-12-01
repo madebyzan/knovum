@@ -30,6 +30,12 @@
     "create-node": {
       "$ref": "#/$defs/CreateNodeParameters"
     },
+    "update-node": {
+      "$ref": "#/$defs/UpdateNodeParameters"
+    },
+    "delete-nodes": {
+      "$ref": "#/$defs/DeleteNodesParameters"
+    },
     "commit-knowledge-changes": {
       "$ref": "#/$defs/KnowledgeChangesParameters"
     },
@@ -628,6 +634,102 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 4194304
+        }
+      },
+      "additionalProperties": false
+    },
+    "NodeTextEdit": {
+      "type": "object",
+      "properties": {
+        "oldText": {
+          "description": "Exact text to find in the current body.",
+          "type": "string",
+          "minLength": 1
+        },
+        "newText": {
+          "description": "Replacement text (may be empty to delete the matched span).",
+          "type": "string"
+        },
+        "replaceAll": {
+          "description": "When false (default), `oldText` must match uniquely; set true to replace all occurrences.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "oldText",
+        "newText"
+      ]
+    },
+    "UpdateNodeParameters": {
+      "required": [
+        "nodeId",
+        "expectedKnowledgeRevision"
+      ],
+      "title": "UpdateNodeParameters",
+      "type": "object",
+      "properties": {
+        "nodeId": {
+          "description": "Target editable `markdown` or `note` node ID in the current Space.",
+          "type": "string",
+          "minLength": 1
+        },
+        "expectedKnowledgeRevision": {
+          "description": "Exact `knowledgeRevision` from `read_node`, preventing overwrites of concurrent edits.",
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "description": "Optional updated plain-text title. Omit to keep the current title.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 512,
+          "default": null
+        },
+        "content": {
+          "description": "Full replacement body (Markdown for `markdown`, plain text for `note`). Mutually exclusive with `edits`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 4194304,
+          "default": null
+        },
+        "edits": {
+          "description": "Ordered exact search-and-replace edits on the current body. Mutually exclusive with `content`.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/NodeTextEdit"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        }
+      },
+      "additionalProperties": false
+    },
+    "DeleteNodesParameters": {
+      "required": [
+        "nodeIds"
+      ],
+      "title": "DeleteNodesParameters",
+      "type": "object",
+      "properties": {
+        "nodeIds": {
+          "description": "Content node IDs in the current Space to remove from the canvas (undoable).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 64
         }
       },
       "additionalProperties": false

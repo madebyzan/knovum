@@ -51,12 +51,17 @@ export function useDerivationMetadata(node: Ref<SpaceCanvasNode | undefined>) {
   };
 }
 
-/** Derivation state joins the key so a run that finishes or fails refetches instead of going stale. */
+/** Derivation state and Markdown revision join the key so completions, failures, and in-place updates refetch cleanly. */
 function derivationQueries(node: SpaceCanvasNode | undefined): [DerivationQuery, FailureQuery] {
   const id = node?.id;
   const scope = node
-    ? [node.data.kind, processingState(node), derivationState(node)]
-    : ["none", undefined, undefined];
+    ? [
+        node.data.kind,
+        processingState(node),
+        derivationState(node),
+        node.data.kind === "markdown" ? node.data.knowledgeRevision : undefined,
+      ]
+    : ["none", undefined, undefined, undefined];
   return [
     {
       queryKey: ["spaces", id, "derivation-metadata", ...scope],

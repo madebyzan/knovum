@@ -1,7 +1,7 @@
 use serde_json::{json, Value};
 use sqlx::{sqlite::SqlitePoolOptions, SqlitePool};
 
-use super::{cite_answer, markers, number_passages, Reading};
+use super::{cite_answer, finalize_run_citations, markers, number_passages, Reading};
 
 async fn database() -> SqlitePool {
     let pool = SqlitePoolOptions::new()
@@ -96,6 +96,41 @@ async fn an_answer_resolves_only_issued_markers_and_detaches_changed_sources() {
                 "quote": "First passage"}),
             json!({"index": 2, "state": "detached", "nodeTitle": "Plan.docx",
                 "sourceRevision": "rev", "locator": {"page": 2}, "quote": "Second passage"}),
+        ]
+    );
+}
+
+#[tokio::test]
+async fn finalize_run_citations_compacts_valid_markers_strips_unissued_and_skips_code() {
+    let pool = database().await;
+    let mut connection = pool.acquire().await.unwrap();
+    let mut read = search(&["first", "second"]);
+    number_passages(&mut connection, "run", Reading::Search, &mut read)
+        .await
+        .unwrap();
+    let finalized = finalize_run_citations(
+        &mut connection,
+        "space",
+        "run",
+        "Second [C2], grouped [C1, C2], ghost [C99]. Keep `[C2]`.\n```md\n[C1]\n```\n",
+        None,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        finalized.text,
+        "Second [C1], grouped [C2][C1], ghost. Keep `[C2]`.\n```md\n[C1]\n```\n"
+    );
+    assert_eq!(finalized.cited_node_ids, vec!["node"]);
+    assert_eq!(
+        finalized.citations,
+        vec![
+            json!({"index": 1, "state": "current", "chunkId": "second", "nodeId": "node",
+                "nodeTitle": "Plan.docx", "sourceRevision": "rev", "locator": {"page": 2},
+                "quote": "Second passage"}),
+            json!({"index": 2, "state": "current", "chunkId": "first", "nodeId": "node",
+                "nodeTitle": "Plan.docx", "sourceRevision": "rev", "locator": {"page": 1},
+                "quote": "First passage"}),
         ]
     );
 }

@@ -7,11 +7,7 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import { loadGroundedDocumentMetadata } from "../derivation/document/metadata";
-import { findGroundedCitation, groundedCitationPeekTarget } from "../knowledge/model/grounded-citation";
-import type { GroundedCitation } from "../knowledge/model/schema/grounded-citation";
 import type { SpaceEditorPayload } from "../model/nodes/capabilities";
-import type { SourceReadingTarget } from "../reading/source-reader-target";
 import { useSpaceStore } from "../session/space-store";
 import type { SpaceEditorTab } from "../workspace/workbench-tab";
 import { useDocumentSessionStore } from "./document-session-store";
@@ -21,6 +17,7 @@ import { revealKnowledgeInEditor } from "./tiptap-locator";
 import { spaceTiptapHeadings } from "./tiptap-outline";
 import { createTiptapTextStatistics } from "./tiptap-text-statistics";
 import { useDocumentSave } from "./use-document-save";
+import { useEditorCitations } from "./use-editor-citations";
 import { useHeadingNavigation } from "./use-heading-navigation";
 
 export function useSpaceTiptapEditor(
@@ -35,44 +32,9 @@ export function useSpaceTiptapEditor(
   const session = useDocumentSessionStore().sessions.get(tab.id);
   if (!session) throw new Error("Document session is unavailable");
   const editorNode = session.node;
-  const groundedCitations = shallowRef<readonly GroundedCitation[]>([]);
-  const sourceReadingTarget = shallowRef<SourceReadingTarget>();
+  const citations = useEditorCitations(session, active);
   const statistics = createTiptapTextStatistics();
   const headings = shallowRef<ReturnType<typeof spaceTiptapHeadings>>([]);
-  let citationsNonce = 0;
-
-  async function refreshGroundedCitations() {
-    citationsNonce += 1;
-    const current = citationsNonce;
-    const node = editorNode.value;
-    if (node.data.kind !== "markdown") {
-      groundedCitations.value = [];
-      return;
-    }
-    try {
-      const metadata = await loadGroundedDocumentMetadata(node.id);
-      if (current === citationsNonce) groundedCitations.value = metadata?.citations ?? [];
-    } catch {
-      if (current === citationsNonce) groundedCitations.value = [];
-    }
-  }
-
-  function openGroundedCitation(citation: GroundedCitation) {
-    if (!active.value) return;
-    const target = groundedCitationPeekTarget(citation);
-    if (!target) return;
-    sourceReadingTarget.value = {
-      nodeId: target.nodeId,
-      pane: "read",
-      locator: target.locator,
-      quote: target.text ?? target.locator.quote?.exact,
-      nonce: Math.max(Date.now(), (sourceReadingTarget.value?.nonce ?? 0) + 1),
-    };
-  }
-
-  function closeSourceReading() {
-    sourceReadingTarget.value = undefined;
-  }
 
   const derive = useDebounceFn(() => {
     const instance = editor.value;
@@ -86,18 +48,7 @@ export function useSpaceTiptapEditor(
       t("spaces.editor.placeholder"),
       (error) =>
         toast.error(t("spaces.richtext.image.uploadFailed"), { description: getErrorMessage(error) }),
-      async (index) => {
-        const node = editorNode.value;
-        if (!active.value || node.data.kind !== "markdown") return;
-        const cached = findGroundedCitation(groundedCitations.value, index);
-        if (cached) {
-          openGroundedCitation(cached);
-          return;
-        }
-        await refreshGroundedCitations();
-        const citation = findGroundedCitation(groundedCitations.value, index);
-        if (citation) openGroundedCitation(citation);
-      },
+      citations.openCitationIndex,
       extras,
     ),
     ...editorContent(editorNode.value.data),
@@ -143,19 +94,6 @@ export function useSpaceTiptapEditor(
     () => editor.value,
     () => headings.value,
   );
-  watch(
-    [() => editorNode.value.id, () => editorNode.value.data.kind, session.contentVersion],
-    () => {
-      void refreshGroundedCitations();
-    },
-    { immediate: true },
-  );
-  async function isGroundedMarkdownDocument() {
-    if (editorNode.value.data.kind !== "markdown") return false;
-    const metadata = await loadGroundedDocumentMetadata(editorNode.value.id);
-    groundedCitations.value = metadata?.citations ?? [];
-    return metadata !== null;
-  }
   onBeforeUnmount(() => {
     derive.cancel();
     statistics.dispose();
@@ -165,12 +103,12 @@ export function useSpaceTiptapEditor(
     ...saving,
     editor,
     editorNode,
-    groundedCitations,
+    groundedCitations: citations.groundedCitations,
     headings,
-    isGroundedMarkdownDocument,
-    openGroundedCitation,
-    sourceReadingTarget,
-    closeSourceReading,
+    isGroundedMarkdownDocument: citations.isGroundedMarkdownDocument,
+    openGroundedCitation: citations.openGroundedCitation,
+    sourceReadingTarget: citations.sourceReadingTarget,
+    closeSourceReading: citations.closeSourceReading,
     error: session.error,
     editorLabel: computed(() =>
       t(editorNode.value.data.kind === "note" ? "spaces.nodeTypes.note" : "spaces.nodeTypes.markdown"),

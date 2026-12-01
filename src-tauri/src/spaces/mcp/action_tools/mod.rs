@@ -115,7 +115,7 @@ impl SpaceMcpServer {
     }
 
     #[tool(
-        description = "Execute a state-changing or generative Space Action (such as commit-knowledge-changes, create-node, edit-space-structure, generate-image, or generate-video) through authorization and receipts. Inspect its schema with list_space_actions first."
+        description = "Execute a state-changing or generative Space Action (such as create-node, update-node, delete-nodes, commit-knowledge-changes, edit-space-structure, generate-image, or generate-video) through authorization and receipts. Inspect its schema with list_space_actions first."
     )]
     async fn invoke_space_action(
         &self,

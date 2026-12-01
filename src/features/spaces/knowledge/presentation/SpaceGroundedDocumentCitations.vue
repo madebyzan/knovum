@@ -18,7 +18,7 @@ const { d, t } = useI18n();
       <p class="text-fg-tertiary">{{ d(metadata.createdAt, "short") }}</p>
     </div>
     <SpaceDerivationSources :sources="metadata.sources" />
-    <div>
+    <div v-if="metadata.citations.length">
       <h4 class="mb-1.5 text-caption-sm font-medium text-fg-tertiary">
         {{ t("spaces.creation.shared.citations", { count: metadata.citations.length }) }}
       </h4>

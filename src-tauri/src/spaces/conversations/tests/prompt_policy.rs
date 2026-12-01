@@ -34,8 +34,11 @@ fn the_builtin_agent_is_told_its_working_directory_and_this_computers_shell() {
 }
 
 #[test]
-fn desktop_agents_keep_internal_cite_ids_out_of_deliverable_files() {
+fn agents_cite_markdown_documents_and_keep_internal_cite_ids_out_of_non_markdown_deliverables() {
     let policy = desktop_agent(false, ConfiguredMedia::default());
+    assert!(policy.contains("Markdown deliverables (.md) become grounded Knovum canvas documents"));
     assert!(policy.contains("never put Knovum internal cite IDs"));
-    assert!(CONVERSATION_CITATIONS.contains("never inside deliverable files"));
+    assert!(policy.contains("inside non-Markdown files"));
+    assert!(CONVERSATION_CITATIONS.contains("in Markdown documents published to Knovum"));
+    assert!(CONVERSATION_CITATIONS.contains("never inside non-Markdown deliverable files"));
 }
