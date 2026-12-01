@@ -2,9 +2,9 @@
 import { computed } from "vue";
 
 import { useImageCommentSessionStore } from "../../../comments/image-comment-session-store";
+import { useImageRemovalSessionStore } from "../../../derivation/image-removal-session-store";
+import { useImageSelectionSessionStore } from "../../../derivation/image-selection-session-store";
 import { useImageEditSessionStore } from "../../../image-editing/image-edit-session-store";
-import { useImageRemovalSessionStore } from "../../../knowledge-derivations/image-removal-session-store";
-import { useImageSelectionSessionStore } from "../../../knowledge-derivations/image-selection-session-store";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { CanvasContentHeightMeasurement } from "../../contracts/canvas-editor-port";
 import { CANVAS_NODE_HEADER_HEIGHT, PREVIEW_CAPTION_HEIGHT } from "../../node-size";

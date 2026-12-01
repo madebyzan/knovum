@@ -3,7 +3,7 @@ import { ref, shallowRef } from "vue";
 import type { CanvasBackgroundPattern } from "../../../shared/contracts/generated/CanvasBackgroundPattern";
 import type { RelationKind } from "../contracts/generated/RelationKind";
 import type { RelationStatus } from "../contracts/generated/RelationStatus";
-import type { ConversationScope } from "../conversation/conversation-scope";
+import type { ConversationScope } from "../conversations/conversation-scope";
 import type { SpaceSavedViewFilter } from "../knowledge/model/saved-view-filter";
 import type { KnowledgeLocator } from "../knowledge/model/schema/chunk";
 import {

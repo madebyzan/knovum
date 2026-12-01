@@ -5,7 +5,7 @@ import type { ImageExecutionTarget } from "../../../contracts/generated/ImageExe
 import type {
   CreationIntentDecisions,
   CreationIntentId,
-} from "../../../knowledge-derivations/catalog/creation-intent-definitions";
+} from "../../../derivation/catalog/creation-intent-definitions";
 import type { NodeSpeechOperation } from "../../../speech/presentation/node-speech-operations";
 import SpaceCanvasImageActionBar from "../images/SpaceCanvasImageActionBar.vue";
 import SpaceCanvasMultiSelectionBar from "./SpaceCanvasMultiSelectionBar.vue";

@@ -1,4 +1,4 @@
-import { loadGroundedDocumentMetadata } from "../../knowledge-derivations/document/metadata";
+import { loadGroundedDocumentMetadata } from "../../derivation/document/metadata";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { isSpaceManagedAssetPayload } from "../../model/nodes/capabilities";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";

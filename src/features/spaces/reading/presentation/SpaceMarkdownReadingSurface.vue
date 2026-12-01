@@ -7,7 +7,7 @@ import UiMarkdown from "../../../../shared/ui/UiMarkdown.vue";
 import UiOutlineRail, { type UiOutlineItem } from "../../../../shared/ui/UiOutlineRail.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import { canvasTextHtml } from "../../canvas/presentation/nodes/canvas-text-html";
-import SpaceCitationPreview from "../../conversation/presentation/SpaceCitationPreview.vue";
+import SpaceCitationPreview from "../../conversations/presentation/SpaceCitationPreview.vue";
 import type { KnowledgeLocator } from "../../knowledge/model/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceMarkdownPayload, SpaceNotePayload } from "../../model/nodes/node-payload";

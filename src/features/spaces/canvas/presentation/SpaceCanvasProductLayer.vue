@@ -4,8 +4,8 @@ import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import { useCanvasGeneratorStore } from "../../knowledge-derivations/generators/generator-store";
-import { useSelectionDerivations } from "../../knowledge-derivations/selection/use-selection-derivations";
+import { useCanvasGeneratorStore } from "../../derivation/generators/generator-store";
+import { useSelectionDerivations } from "../../derivation/selection/use-selection-derivations";
 import type { SpaceRelation } from "../../model/relations/relation";
 import SpaceCanvasSceneControls from "../../scenes/presentation/SpaceCanvasSceneControls.vue";
 import SpaceFind from "../../search/presentation/SpaceFind.vue";

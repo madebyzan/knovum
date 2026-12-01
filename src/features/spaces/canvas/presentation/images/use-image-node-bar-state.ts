@@ -3,17 +3,17 @@ import { computed, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
 import { availableWhen, canRunAction } from "../../../../../shared/contracts/action-availability";
 import { useImageCommentSessionStore } from "../../../comments/image-comment-session-store";
 import type { ImageExecutionTarget } from "../../../contracts/generated/ImageExecutionTarget";
+import type {
+  CreationIntentDecisions,
+  CreationIntentId,
+} from "../../../derivation/catalog/creation-intent-definitions";
+import { useImageRemovalSessionStore } from "../../../derivation/image-removal-session-store";
+import { useImageSelectionSessionStore } from "../../../derivation/image-selection-session-store";
+import { deriveImageSet } from "../../../derivation/image-sets";
 import {
   useImageEditSessionStore,
   type ImageEditTool,
 } from "../../../image-editing/image-edit-session-store";
-import type {
-  CreationIntentDecisions,
-  CreationIntentId,
-} from "../../../knowledge-derivations/catalog/creation-intent-definitions";
-import { useImageRemovalSessionStore } from "../../../knowledge-derivations/image-removal-session-store";
-import { useImageSelectionSessionStore } from "../../../knowledge-derivations/image-selection-session-store";
-import { deriveImageSet } from "../../../knowledge-derivations/image-sets";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../../model/nodes/node-payload";
 import { useNodeOperationGate } from "../../use-node-operation-gate";

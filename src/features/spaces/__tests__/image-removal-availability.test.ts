@@ -6,7 +6,7 @@ import type * as VueI18n from "vue-i18n";
 
 import type { LocalModelAvailability } from "../../../shared/contracts/generated/LocalModelAvailability";
 import type { ImageOperationCapabilities } from "../contracts/generated/ImageOperationCapabilities";
-import type { CreationIntentId } from "../knowledge-derivations/catalog/creation-intent-definitions";
+import type { CreationIntentId } from "../derivation/catalog/creation-intent-definitions";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../model/nodes/node-payload";
 import {
@@ -31,8 +31,8 @@ vi.mock("../session/space-store", () => ({ useSpaceStore: () => context.space! }
 vi.mock("../canvas/use-node-operation-gate", () => ({
   useNodeOperationGate: () => ({ allows: () => context.allowed }),
 }));
-vi.mock("../knowledge-derivations/image-operation", () => ({ deriveImage: context.derive }));
-vi.mock("../knowledge-derivations/use-image-operation-capabilities", () => ({
+vi.mock("../derivation/image-operation", () => ({ deriveImage: context.derive }));
+vi.mock("../derivation/use-image-operation-capabilities", () => ({
   useImageOperationCapabilities: () => context.capabilities!,
 }));
 vi.mock("../../../foundation/runtime/use-local-models-query", () => ({
@@ -46,9 +46,9 @@ vi.mock("vue-i18n", async (importOriginal) => ({
   useI18n: () => ({ t: (key: string) => key }),
 }));
 import { useImageNodeBarState } from "../canvas/presentation/images/use-image-node-bar-state";
+import { useImageRemovalSessionStore } from "../derivation/image-removal-session-store";
 import SpaceCanvasObjectRemoval from "../image-editing/presentation/SpaceCanvasObjectRemoval.vue";
 import SpaceImageObjectRemovalControls from "../image-editing/presentation/SpaceImageObjectRemovalControls.vue";
-import { useImageRemovalSessionStore } from "../knowledge-derivations/image-removal-session-store";
 
 let node: SpaceCanvasNode<SpaceImagePayload>;
 beforeEach(() => {

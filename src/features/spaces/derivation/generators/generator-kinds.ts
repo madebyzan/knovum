@@ -1,0 +1,102 @@
+import type { RoutingPurpose } from "../../../../shared/contracts/generated/RoutingPurpose";
+import type { VideoInputMode } from "../../../../shared/contracts/generated/VideoInputMode";
+import type { SpaceNodeKind } from "../../model/nodes/node-payload";
+
+/** What a person has asked a generator for. */
+export interface GeneratorRequest {
+  prompt: string;
+  /** What a video model generates from; the other kinds have no such choice. */
+  inputMode: VideoInputMode;
+  aspectRatio: string;
+  durationSeconds: number;
+}
+
+interface GeneratorKindDefinition {
+  /** The Action a generation starts. */
+  actionId: string;
+  /** The kind of node it makes, which is also how it is pictured. */
+  output: SpaceNodeKind;
+  /** Which executors can run it. */
+  purpose: RoutingPurpose;
+  /**
+   * What a freshly opened generator asks for, before the chosen model narrows it. Its frame is
+   * also the one the canvas rectangle is drawn at, which is all a document's "3:4" ever is.
+   */
+  openingRequest: Omit<GeneratorRequest, "prompt">;
+  parameters(title: string, request: GeneratorRequest): Record<string, unknown>;
+}
+
+/**
+ * The mode and length a generator opens at. Only a video request carries either; the other kinds
+ * hold them because one interface describes every request, and never send them.
+ */
+const OPENING_REQUEST = { inputMode: "text-to-video", durationSeconds: 5 } as const;
+
+/**
+ * Everything a generator can make. One entry per output: the Action it starts, the executors it
+ * needs, and how its request is spelled out. Adding an output is adding an entry.
+ *
+ * The choices an output offers are not here: they belong to the model that runs it, and come from
+ * its spec (`generator-spec.ts`). What an entry carries is only the frame its canvas rectangle is
+ * drawn at before a model says otherwise — a document is a page, which nothing frames.
+ */
+export const GENERATOR_KINDS = {
+  image: {
+    actionId: "generate-image",
+    output: "image",
+    purpose: "image-generation",
+    openingRequest: { ...OPENING_REQUEST, aspectRatio: "1:1" },
+    parameters: (title, { prompt, aspectRatio }) => ({ title, prompt, aspectRatio }),
+  },
+  video: {
+    actionId: "generate-video",
+    output: "video",
+    purpose: "video-generation",
+    openingRequest: { ...OPENING_REQUEST, aspectRatio: "16:9" },
+    parameters: (title, { prompt, inputMode, aspectRatio, durationSeconds }) => ({
+      title,
+      prompt,
+      inputMode,
+      aspectRatio,
+      durationSeconds,
+    }),
+  },
+  document: {
+    actionId: "generate-document",
+    output: "markdown",
+    purpose: "agent",
+    openingRequest: { ...OPENING_REQUEST, aspectRatio: "3:4" },
+    parameters: (title, { prompt }) => ({ title, purpose: prompt }),
+  },
+} as const satisfies Record<string, GeneratorKindDefinition>;
+
+export type GeneratorKind = keyof typeof GENERATOR_KINDS;
+export const GENERATOR_KIND_IDS = Object.keys(GENERATOR_KINDS) as GeneratorKind[];
+
+/** The long edge of a generator's frame, in canvas units: large enough to read, small enough to place. */
+const FRAME_LONG_EDGE = 360;
+
+/** The two numbers a ratio is written as. */
+function ratioSides(aspectRatio: string): [number, number] {
+  const [width = 1, height = 1] = aspectRatio.split(":").map(Number);
+  return [width, height];
+}
+
+/** How wide a frame is against how tall, as the ratio names it. */
+export function aspectRatioValue(aspectRatio: string) {
+  const [width, height] = ratioSides(aspectRatio);
+  return width / height;
+}
+
+export function generatorFrameSize(aspectRatio: string) {
+  const [width, height] = ratioSides(aspectRatio);
+  const scale = FRAME_LONG_EDGE / Math.max(width, height);
+  return { width: width * scale, height: height * scale };
+}
+
+/** A result is named for what was asked: the prompt's first line, as long as a title reads. */
+export function generatorTitle(prompt: string) {
+  const [line = ""] = prompt.trim().split("\n");
+  const title = line.trim();
+  return title.length > 60 ? `${title.slice(0, 59).trimEnd()}…` : title;
+}

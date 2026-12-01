@@ -8,8 +8,8 @@ import type { VideoDubbingOutputConfig } from "../contracts/generated/VideoDubbi
 import type { VideoTranslation } from "../contracts/generated/VideoTranslation";
 import type { VoiceLibraryRevision } from "../contracts/generated/VoiceLibraryRevision";
 import type { SpaceMediaTranscript } from "../media/schema/transcript";
-import { useDefaultVoiceProfile } from "./default-voice";
 import type { DubbingSubtitle } from "./dubbing-subtitles";
+import { useDefaultVoiceProfile } from "./use-default-voice-profile";
 import { usePronunciationLexicon } from "./use-pronunciation-lexicon";
 import { useSpeechDraftChanges } from "./use-speech-draft-changes";
 import {

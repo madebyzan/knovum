@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import SpaceConversation from "../../conversation/presentation/SpaceConversation.vue";
+import SpaceConversation from "../../conversations/presentation/SpaceConversation.vue";
 </script>
 
 <template>

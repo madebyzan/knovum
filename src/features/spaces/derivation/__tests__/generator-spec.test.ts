@@ -1,0 +1,141 @@
+import { describe, expect, it } from "vitest";
+
+import type { ModelSpec } from "../../../../shared/contracts/generated/ModelSpec";
+import type { VideoModelSpec } from "../../../../shared/contracts/generated/VideoModelSpec";
+import { MAX_CREATION_SOURCES } from "../catalog/creation-source";
+import {
+  generatorSpec,
+  modeAcceptsPictures,
+  pictureBudget,
+  referenceCapacity,
+} from "../generators/generator-spec";
+
+function published(video: Partial<VideoModelSpec>, image: ModelSpec["image"] = null): ModelSpec {
+  return {
+    capabilities: ["video-generation", "image-generation"],
+    video: {
+      inputModes: ["text-to-video", "first-last-frame"],
+      aspectRatios: ["16:9", "9:16"],
+      durationsSeconds: [5, 10],
+      maxReferenceImages: 4,
+      maxBytesPerImage: 1024,
+      ...video,
+    },
+    image,
+    provenance: "catalog",
+  };
+}
+
+describe("generatorSpec", () => {
+  it("offers a video model's own modes, frames, lengths and reference budget", () => {
+    expect(generatorSpec("video", published({}))).toEqual({
+      inputModes: ["text-to-video", "first-last-frame"],
+      aspectRatios: ["16:9", "9:16"],
+      durationsSeconds: [5, 10],
+      maxReferenceImages: 4,
+    });
+  });
+
+  it("offers no frame choice for a model that takes its frame from the picture", () => {
+    expect(generatorSpec("video", published({ aspectRatios: [] })).aspectRatios).toEqual([]);
+  });
+
+  it("offers the whole product vocabulary while no model has answered", () => {
+    const spec = generatorSpec("video", undefined);
+    expect(spec.inputModes).toEqual([
+      "text-to-video",
+      "image-to-video",
+      "first-last-frame",
+      "reference-images",
+    ]);
+    expect(spec.aspectRatios).toEqual(["1:1", "16:9", "9:16"]);
+    expect(spec.durationsSeconds).toEqual([5, 10, 15]);
+    expect(spec.maxReferenceImages).toBe(10);
+  });
+
+  it("offers an image model's own frames and nothing else to choose", () => {
+    const spec = generatorSpec(
+      "image",
+      published(
+        {},
+        {
+          inputModes: ["text-to-image", "multi-reference"],
+          aspectRatios: ["3:2", "2:3"],
+          maxReferenceImages: 3,
+          maxBytesPerImage: 1024,
+        },
+      ),
+    );
+    expect(spec).toEqual({
+      inputModes: [],
+      aspectRatios: ["3:2", "2:3"],
+      durationsSeconds: [],
+      maxReferenceImages: 3,
+    });
+  });
+
+  it("offers a document nothing: a page is read, not framed, and does not play", () => {
+    expect(generatorSpec("document", undefined)).toEqual({
+      inputModes: [],
+      aspectRatios: [],
+      durationsSeconds: [],
+      maxReferenceImages: MAX_CREATION_SOURCES,
+    });
+  });
+});
+
+describe("referenceCapacity", () => {
+  it("is the most any published mode carries", () => {
+    expect(referenceCapacity("video", generatorSpec("video", published({})))).toBe(2);
+    expect(
+      referenceCapacity("video", generatorSpec("video", published({ inputModes: ["reference-images"] }))),
+    ).toBe(4);
+  });
+
+  it("is none for a model that reads no pictures", () => {
+    expect(
+      referenceCapacity("video", generatorSpec("video", published({ inputModes: ["text-to-video"] }))),
+    ).toBe(0);
+  });
+
+  it("is the model's own picture budget for an image generator", () => {
+    const spec = generatorSpec(
+      "image",
+      published(
+        {},
+        {
+          inputModes: ["image-to-image"],
+          aspectRatios: ["1:1"],
+          maxReferenceImages: 1,
+          maxBytesPerImage: 1024,
+        },
+      ),
+    );
+    expect(referenceCapacity("image", spec)).toBe(1);
+  });
+
+  it("does not narrow how many sources a document reads", () => {
+    expect(referenceCapacity("document", generatorSpec("document", undefined))).toBe(MAX_CREATION_SOURCES);
+  });
+});
+
+describe("pictureBudget", () => {
+  const spec = generatorSpec("video", published({}));
+
+  it("carries the frames a mode names, and a reference set up to the model's budget", () => {
+    expect(pictureBudget("text-to-video", spec)).toBe(0);
+    expect(pictureBudget("image-to-video", spec)).toBe(1);
+    expect(pictureBudget("first-last-frame", spec)).toBe(2);
+    expect(pictureBudget("reference-images", spec)).toBe(4);
+  });
+
+  it("accepts exactly what a mode carries, and a reference set of one to the budget", () => {
+    expect(modeAcceptsPictures("text-to-video", spec, 0)).toBe(true);
+    expect(modeAcceptsPictures("text-to-video", spec, 1)).toBe(false);
+    expect(modeAcceptsPictures("first-last-frame", spec, 1)).toBe(false);
+    expect(modeAcceptsPictures("first-last-frame", spec, 2)).toBe(true);
+    expect(modeAcceptsPictures("reference-images", spec, 0)).toBe(false);
+    expect(modeAcceptsPictures("reference-images", spec, 4)).toBe(true);
+    expect(modeAcceptsPictures("reference-images", spec, 5)).toBe(false);
+  });
+});

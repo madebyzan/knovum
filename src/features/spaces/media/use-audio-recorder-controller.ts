@@ -2,8 +2,6 @@ import { error as logError } from "@tauri-apps/plugin-log";
 import { onScopeDispose, ref } from "vue";
 
 import { formatErrorDiagnostic } from "../../../foundation/errors/error-format";
-import { useAudioInputDevices } from "./audio-input-devices";
-import { useAudioLevelMeter } from "./audio-level-meter";
 import {
   classifyAudioCaptureProblem,
   requireAudioRecordingSpace,
@@ -17,6 +15,8 @@ import { prepareAudioRecording, type PreparedAudioRecording } from "./audio-reco
 import { createAudioRecordingWriter } from "./audio-recording-writer";
 import { settleAudioRecording } from "./media-recorder-operations";
 import { createRecordingTimer } from "./recording-timer";
+import { useAudioInputDevices } from "./use-audio-input-devices";
+import { useAudioLevelMeter } from "./use-audio-level-meter";
 
 export function useAudioRecorderController(options: AudioRecorderControllerOptions) {
   const isRecording = ref(false);

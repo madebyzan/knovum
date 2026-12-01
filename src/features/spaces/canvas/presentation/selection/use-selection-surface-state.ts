@@ -1,7 +1,7 @@
 import { computed, shallowRef, watch } from "vue";
 
+import { useImageRemovalSessionStore } from "../../../derivation/image-removal-session-store";
 import { useImageEditSessionStore } from "../../../image-editing/image-edit-session-store";
-import { useImageRemovalSessionStore } from "../../../knowledge-derivations/image-removal-session-store";
 import { useSpaceStore } from "../../../session/space-store";
 import {
   NODE_SPEECH_OPERATIONS,

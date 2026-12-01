@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { createSpaceNode } from "../canvas/node";
-import { creationIntentCatalog } from "../knowledge-derivations/catalog/creation-intent-catalog";
-import { CREATION_INTENT_DEFINITIONS } from "../knowledge-derivations/catalog/creation-intent-definitions";
+import { creationIntentCatalog } from "../derivation/catalog/creation-intent-catalog";
+import { CREATION_INTENT_DEFINITIONS } from "../derivation/catalog/creation-intent-definitions";
 import type { SpaceVideoPayload } from "../model/nodes/node-payload";
 import { transcriptFixture } from "./support/media-transcript-fixture";
 
@@ -74,8 +74,8 @@ describe("selection derivation catalog", () => {
   it("offers document, image and video generation from knowledge without requiring Markdown", () => {
     const decisions = creationIntentCatalog([note()]).decisions;
 
-    expect(decisions["draft-document"].state).toBe("ready");
-    expect(decisions["generate-visualization"].state).toBe("ready");
+    expect(decisions["generate-document"].state).toBe("ready");
+    expect(decisions["generate-image"].state).toBe("ready");
     expect(decisions["generate-video"].state).toBe("ready");
   });
 
@@ -94,15 +94,15 @@ describe("selection derivation catalog", () => {
     );
     const decisions = creationIntentCatalog([unanalysed]).decisions;
 
-    expect(decisions["generate-visualization"].state).toBe("ready");
-    expect(decisions["draft-document"].state).toBe("ready");
+    expect(decisions["generate-image"].state).toBe("ready");
+    expect(decisions["generate-document"].state).toBe("ready");
     expect(decisions["generate-video"].state).toBe("ready");
   });
 
   it("blocks a selection larger than the Run can pin", () => {
     const many = Array.from({ length: 33 }, (_, index) => image(index));
 
-    expect(creationIntentCatalog(many).decisions["generate-visualization"]).toEqual({
+    expect(creationIntentCatalog(many).decisions["generate-image"]).toEqual({
       state: "blocked",
       reason: "too-many-sources",
     });
@@ -120,7 +120,7 @@ describe("selection derivation catalog", () => {
       "file",
     );
 
-    expect(creationIntentCatalog([file]).decisions["draft-document"]).toEqual({
+    expect(creationIntentCatalog([file]).decisions["generate-document"]).toEqual({
       state: "blocked",
       reason: "no-usable-source",
     });

@@ -30,7 +30,7 @@ const {
   options: knowledgeTargets,
   defaultTarget: defaultKnowledgeTarget,
   targetForId: knowledgeTargetForId,
-} = useRoutedTargetOptions(() => "knowledge");
+} = useRoutedTargetOptions(() => "agent");
 const { options: transcriptionModels } = useLocalModelOptions(() => "transcription");
 const editLocked = computed(() => media.stale.value || !media.canEdit.value);
 const busy = computed(() => media.stale.value || media.analyzing.value || media.alignmentSubmitting.value);

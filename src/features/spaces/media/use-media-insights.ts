@@ -18,7 +18,7 @@ export function useMediaInsights(
   async function generateInsights(target?: TaskTarget) {
     if (!canGenerate()) return;
     if (!target) {
-      await admitAiRequirements([{ kind: "routed", purpose: "knowledge" }]);
+      await admitAiRequirements([{ kind: "routed", purpose: "agent" }]);
       return;
     }
     try {

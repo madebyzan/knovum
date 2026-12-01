@@ -23,14 +23,14 @@ const deriveImage = vi.hoisted(() =>
   ),
 );
 vi.mock("../session/space-store", () => ({ useSpaceStore: () => context.space! }));
-vi.mock("../knowledge-derivations/image-operation", () => ({ deriveImage }));
+vi.mock("../derivation/image-operation", () => ({ deriveImage }));
 import { useImageSourceDimensionsStore } from "../canvas/presentation/images/image-source-dimensions-store";
 import { useImageCommentSessionStore } from "../comments/image-comment-session-store";
+import { useImageRemovalSessionStore } from "../derivation/image-removal-session-store";
 import { defaultImageEdit } from "../image-editing/image-edit";
 import { useImageEditSessionStore } from "../image-editing/image-edit-session-store";
 import SpaceCanvasImageEditing from "../image-editing/presentation/SpaceCanvasImageEditing.vue";
 import SpaceImageTransformControls from "../image-editing/presentation/SpaceImageTransformControls.vue";
-import { useImageRemovalSessionStore } from "../knowledge-derivations/image-removal-session-store";
 
 beforeEach(() => {
   deriveImage.mockClear();
