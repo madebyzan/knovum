@@ -39,7 +39,6 @@
     "blocked": {
       "preparing": "参考はまだ準備中です",
       "unreadable": "読み取れない参考を先に削除してください",
-      "noPictures": "このモードは画像を使用しません。画像を削除するか、別のモードを選んでください",
       "onePicture": "先頭フレームとして画像を 1 枚追加してください",
       "twoPictures": "各フレームに画像を 1 枚ずつ追加してください",
       "pictureRange": "画像を 1〜{count} 枚追加してください",
@@ -64,5 +63,13 @@
     "document": "ドキュメントを生成中",
     "image": "画像を生成中",
     "video": "動画を生成中"
+  },
+  "outputFormat": "出力形式",
+  "outputFormats": {
+    "markdown": "Markdown",
+    "pdf": "PDF",
+    "docx": "Word (.docx)",
+    "pptx": "スライド (.pptx)",
+    "txt": "プレーンテキスト"
   }
 }

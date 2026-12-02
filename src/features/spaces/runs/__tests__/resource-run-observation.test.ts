@@ -12,8 +12,10 @@ const harness = vi.hoisted(() => ({
   },
   cancelRun: vi.fn<(action: string, runId: string) => Promise<void>>(() => Promise.resolve()),
   refreshActiveSpace: vi.fn<() => Promise<void>>(() => Promise.resolve()),
+  invoke: vi.fn<(command: string, args?: Record<string, unknown>) => Promise<unknown>>(),
 }));
 
+vi.mock("../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: harness.invoke }));
 vi.mock("../run-observation", () => ({
   observeRun: (_runId: string, observer: NonNullable<typeof harness.observer>) => {
     harness.observer = observer;
@@ -63,6 +65,7 @@ describe("observeResourceRun", () => {
     harness.observer = null;
     harness.cancelRun.mockClear();
     harness.refreshActiveSpace.mockClear();
+    harness.invoke.mockReset();
   });
 
   afterEach(() => {
@@ -121,7 +124,7 @@ describe("observeResourceRun", () => {
     expect(task?.scope).toEqual({ kind: "space", id: "space-1", label: "Harry Potter" });
   });
 
-  it("maps waiting and queued runs to non-spinning task statuses and settles cancellation cleanly", () => {
+  it("maps waiting and queued runs to non-spinning task statuses, offers retry for interrupted runs, and settles cancellation cleanly", async () => {
     const tasks = useTaskStore();
     observeResourceRun(
       makeRun({ id: "wait-1", state: "waiting", waitReason: "external_reconciliation" }),
@@ -129,11 +132,27 @@ describe("observeResourceRun", () => {
     );
     const task = tasks.tasks.find((item) => item.id === "wait-1")!;
     expect(task.status).toBe("attention");
+    expect(task.statusMessage).toBe("Execution interrupted — retry or cancel");
     expect(task.durable).toBe(true);
     expect(task.cancellable).toBe(true);
+    expect(task.retryable).toBe(true);
+
+    harness.invoke
+      .mockResolvedValueOnce([
+        { id: "step-1", state: "blocked", waitReason: "external_reconciliation", stateVersion: 4 },
+      ])
+      .mockResolvedValueOnce(undefined);
+    await tasks.retry("wait-1");
+    expect(harness.invoke).toHaveBeenNthCalledWith(1, "plugin:spaces|list_run_steps", { runId: "wait-1" });
+    expect(harness.invoke).toHaveBeenNthCalledWith(2, "plugin:spaces|reconcile_run_step", {
+      stepId: "step-1",
+      expectedVersion: 4,
+      decision: "retry",
+    });
 
     harness.observer!.update(makeRun({ id: "wait-1", state: "queued", stateVersion: 2 }));
     expect(task.status).toBe("queued");
+    expect(task.retryable).toBe(false);
 
     harness.observer!.update(
       makeRun({ id: "wait-1", state: "cancelled", stateVersion: 3, completedAt: 200 }),

@@ -1,5 +1,6 @@
 use crate::foundation::app_error::AppError;
-use std::{future::Future, pin::Pin, sync::Arc, time::Duration};
+use futures::FutureExt;
+use std::{any::Any, future::Future, panic::AssertUnwindSafe, pin::Pin, sync::Arc, time::Duration};
 
 use tauri::AppHandle;
 
@@ -8,6 +9,8 @@ use super::{scheduler, StepOutcome};
 const ERROR_RETRY_MILLIS: i64 = 5_000;
 const MAX_CONCURRENT_STEPS: usize = 4;
 const CANCEL_SETTLE_TIMEOUT: Duration = Duration::from_secs(30);
+const LEASE_HEARTBEAT_INTERVAL: Duration = Duration::from_secs(10);
+const LEASE_HEARTBEAT_RETRY: Duration = Duration::from_secs(2);
 
 pub(crate) type ExecuteStep =
     for<'a> fn(
@@ -131,42 +134,42 @@ async fn execute_attempt(
     if claim.cancellation.is_cancelled() {
         return Err("run-stale: attempt was cancelled before execution".into());
     }
-    let execution = (hooks.execute_step)(app, pool, claim);
+    let stop_heartbeat = tokio_util::sync::CancellationToken::new();
+    let _stop_heartbeat_guard = stop_heartbeat.clone().drop_guard();
+    let heartbeat = spawn_lease_heartbeat(pool.clone(), claim, stop_heartbeat.clone());
+    let execution = AssertUnwindSafe((hooks.execute_step)(app, pool, claim)).catch_unwind();
     tokio::pin!(execution);
-    let outcome = loop {
-        tokio::select! {
-            execution_outcome = &mut execution => break execution_outcome,
-            _ = claim.cancellation.cancelled() => {
-                // Local owners await process-tree termination before releasing compute permits,
-                // bounded so a wedged step cannot permanently occupy a scheduler slot.
-                if tokio::time::timeout(CANCEL_SETTLE_TIMEOUT, &mut execution)
-                    .await
-                    .is_err()
-                {
-                    log::warn!(
-                        "Timed out waiting for cancelled Run attempt {} to settle",
-                        claim.attempt_id
-                    );
-                }
-                return Err("cancelled: Run attempt was interrupted".into());
+    let outcome = tokio::select! {
+        execution_outcome = &mut execution => match execution_outcome {
+            Ok(outcome) => outcome,
+            Err(payload) => {
+                let message = panic_message(payload);
+                log::error!("Space Run step {} panicked: {message}", claim.attempt_id);
+                Err(AppError::internal(format!("Run step panicked: {message}")))
             }
-            _ = tokio::time::sleep(Duration::from_secs(10)) => {
-                if let Err(error) = scheduler::renew_lease(pool, claim).await {
-                    claim.cancellation.cancel();
-                    if tokio::time::timeout(CANCEL_SETTLE_TIMEOUT, &mut execution)
-                        .await
-                        .is_err()
-                    {
-                        log::warn!(
-                            "Timed out waiting for expired Run attempt {} to settle",
-                            claim.attempt_id
-                        );
-                    }
-                    return Err(error.into());
-                }
+        },
+        _ = claim.cancellation.cancelled() => {
+            // Local owners await process-tree termination before releasing compute permits,
+            // bounded so a wedged step cannot permanently occupy a scheduler slot.
+            if tokio::time::timeout(CANCEL_SETTLE_TIMEOUT, &mut execution)
+                .await
+                .is_err()
+            {
+                log::warn!(
+                    "Timed out waiting for cancelled Run attempt {} to settle",
+                    claim.attempt_id
+                );
             }
+            stop_heartbeat.cancel();
+            let _ = heartbeat.await;
+            return Err(AppError::cancelled("Run attempt was interrupted"));
         }
     };
+    stop_heartbeat.cancel();
+    let _ = heartbeat.await;
+    if claim.cancellation.is_cancelled() {
+        return Err(AppError::cancelled("Run attempt was interrupted"));
+    }
     let execution_outcome = match outcome {
         Ok(StepOutcome::Completed {
             output,
@@ -183,4 +186,51 @@ async fn execute_attempt(
     };
     super::signals::announce();
     execution_outcome
+}
+
+fn panic_message(payload: Box<dyn Any + Send>) -> String {
+    if let Some(message) = payload.downcast_ref::<&str>() {
+        (*message).to_owned()
+    } else if let Some(message) = payload.downcast_ref::<String>() {
+        message.clone()
+    } else {
+        "unexpected panic".to_owned()
+    }
+}
+
+/// Renews an executing attempt's lease in an independent task so slow polls inside step execution
+/// never starve renewal, and transient SQLite write contention retries before the lease elapses
+/// instead of abandoning an active generation.
+fn spawn_lease_heartbeat(
+    pool: sqlx::SqlitePool,
+    claim: &super::AttemptClaim,
+    stop: tokio_util::sync::CancellationToken,
+) -> tauri::async_runtime::JoinHandle<()> {
+    let attempt_id = claim.attempt_id.clone();
+    let execution_epoch = claim.execution_epoch;
+    let attempt_cancellation = claim.cancellation.clone();
+    tauri::async_runtime::spawn(async move {
+        let mut wait = LEASE_HEARTBEAT_INTERVAL;
+        loop {
+            tokio::select! {
+                biased;
+                _ = stop.cancelled() => return,
+                _ = attempt_cancellation.cancelled() => return,
+                _ = tokio::time::sleep(wait) => {}
+            }
+            match scheduler::renew_lease(&pool, &attempt_id, execution_epoch).await {
+                scheduler::LeaseRenewal::Renewed => wait = LEASE_HEARTBEAT_INTERVAL,
+                scheduler::LeaseRenewal::Stale => {
+                    attempt_cancellation.cancel();
+                    return;
+                }
+                scheduler::LeaseRenewal::Transient(error) => {
+                    log::warn!(
+                        "Transient lease renewal failure for Run attempt {attempt_id}, retrying: {error}"
+                    );
+                    wait = LEASE_HEARTBEAT_RETRY;
+                }
+            }
+        }
+    })
 }

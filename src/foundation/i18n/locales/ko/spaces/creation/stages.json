@@ -8,5 +8,13 @@
   "preparingSubtitles": "대본 자막 준비 중...",
   "renderingSubtitles": "영상에 자막을 렌더링하는 중…",
   "savingResource": "파생된 비디오 저장 중…",
-  "recognizingSubtitles": "자막 인식 중…"
+  "recognizingSubtitles": "자막 인식 중…",
+  "preparingSources": "참고 자료를 준비하는 중…",
+  "rendering": "문서를 렌더링하는 중…",
+  "renderingSource": "원본 이미지를 준비하는 중…",
+  "preparingResources": "로컬 모델 리소스를 준비하는 중…",
+  "processing": "이미지를 처리하는 중…",
+  "publishing": "결과를 저장하는 중…",
+  "preparingVideoEdit": "비디오 편집 자료를 준비하는 중…",
+  "renderingVideoEdit": "편집된 비디오를 렌더링하는 중…"
 }

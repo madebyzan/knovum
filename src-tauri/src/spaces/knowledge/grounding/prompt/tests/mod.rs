@@ -1,6 +1,9 @@
 use serde_json::json;
 
-use super::{finalize_citations, format_location, format_sources, strip_citation_markers};
+use super::{
+    finalize_citations, format_location, format_sources, retain_valid_citations,
+    strip_citation_markers,
+};
 
 #[test]
 fn formats_media_and_document_locations() {
@@ -67,4 +70,32 @@ fn strips_citation_markers_cleanly_while_preserving_spacing_and_code() {
         strip_citation_markers(input),
         "Claim. Mid next. End\nKeep `[C5]`.\n```md\n[C6]\n```\n"
     );
+}
+
+#[test]
+fn retains_only_valid_citation_markers_for_workspace_inline_rendering() {
+    let stored = json!([
+        {
+            "index": 2,
+            "nodeTitle": "Emma Watson Interview",
+            "locator": {"location": {"kind": "media", "startMs": 70_000, "endMs": 71_000}},
+            "quote": "if you ever hear your voice taped"
+        },
+        {
+            "index": 5,
+            "nodeTitle": "Press Release",
+            "locator": {"location": {"kind": "pdf", "page": 3}},
+            "quote": "Premieres in 2027."
+        }
+    ]);
+    let (markdown, has_citations) = retain_valid_citations(
+        "Quote [C5] and video [C2], missing [C9]. Keep `[C2]`.",
+        &stored,
+    );
+    assert_eq!(markdown, "Quote [C5] and video [C2], missing. Keep `[C2]`.");
+    assert!(has_citations);
+
+    let (empty_md, empty_flag) = retain_valid_citations("Claim [C1].", &json!([]));
+    assert_eq!(empty_md, "Claim.");
+    assert!(!empty_flag);
 }

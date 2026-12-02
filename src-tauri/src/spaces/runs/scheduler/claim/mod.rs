@@ -4,24 +4,41 @@ use crate::spaces::{db, runs::AttemptClaim};
 
 mod parsing;
 
-const LEASE_MILLIS: i64 = 30_000;
+const LEASE_MILLIS: i64 = 60_000;
 
-pub(crate) async fn renew_lease(pool: &SqlitePool, claim: &AttemptClaim) -> Result<(), String> {
-    let now = crate::foundation::clock::unix_time_millis()?;
+/// Outcome of one attempt lease heartbeat. `Stale` means the attempt lost authority in SQLite and
+/// must stop immediately; `Transient` means the database could not be updated right now and the
+/// heartbeat should retry before the lease window elapses.
+#[derive(Debug, Eq, PartialEq)]
+pub(crate) enum LeaseRenewal {
+    Renewed,
+    Stale,
+    Transient(String),
+}
+
+pub(crate) async fn renew_lease(
+    pool: &SqlitePool,
+    attempt_id: &str,
+    execution_epoch: i64,
+) -> LeaseRenewal {
+    let now = match crate::foundation::clock::unix_time_millis() {
+        Ok(now) => now,
+        Err(error) => return LeaseRenewal::Transient(error),
+    };
     let changed = sqlx::query(
         "UPDATE spaces_run_attempts SET lease_until=$1 WHERE id=$2 AND state='executing'
          AND execution_epoch=$3",
     )
     .bind(now + LEASE_MILLIS)
-    .bind(&claim.attempt_id)
-    .bind(claim.execution_epoch)
+    .bind(attempt_id)
+    .bind(execution_epoch)
     .execute(pool)
-    .await
-    .map_err(db::sql_error)?;
-    db::require_one(
-        changed,
-        "attempt-stale: execution lease is no longer active",
-    )
+    .await;
+    match changed {
+        Ok(updated) if updated.rows_affected() == 1 => LeaseRenewal::Renewed,
+        Ok(_) => LeaseRenewal::Stale,
+        Err(error) => LeaseRenewal::Transient(db::sql_error(error)),
+    }
 }
 
 pub(crate) async fn claim_ready_step(

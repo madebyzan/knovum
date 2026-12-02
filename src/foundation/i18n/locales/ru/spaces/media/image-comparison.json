@@ -8,5 +8,11 @@
   "actualSize": "Реальный размер",
   "preparing": "Подготовка оригинала…",
   "zoomIn": "Увеличить",
-  "zoomOut": "Уменьшить"
+  "zoomOut": "Уменьшить",
+  "modeSplit": "Разделить",
+  "modeSideBySide": "Рядом",
+  "holdOriginal": "Удерживать: оригинал",
+  "holdSpaceHint": "Удерживайте Пробел: оригинал",
+  "viewingOriginal": "Просмотр оригинала",
+  "resetDivider": "Двойной клик для центрирования"
 }

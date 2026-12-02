@@ -53,7 +53,6 @@
     "searchPlaceholder": "Find in document…",
     "outline": "Table of contents",
     "highlight": "Highlight",
-    "addText": "Add text",
     "draw": "Draw",
     "wrapLines": "Wrap lines",
     "singleSlide": "Slide view",
@@ -71,6 +70,11 @@
     "preview": "Preview",
     "followSelection": "Auto-switch on select",
     "focusMode": "Focus mode",
-    "exitFocusMode": "Exit focus mode"
+    "exitFocusMode": "Exit focus mode",
+    "annotations": "Annotations",
+    "addComment": "Add comment",
+    "areaAnnotate": "Annotate area",
+    "promoteToNote": "Promote to canvas note",
+    "noAnnotations": "No annotations yet"
   }
 }

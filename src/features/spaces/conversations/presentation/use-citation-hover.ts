@@ -1,6 +1,7 @@
 import { useTimeoutFn } from "@vueuse/core";
 import { onBeforeUnmount, shallowRef, type CSSProperties, type Ref } from "vue";
 
+import { findCitationTrigger } from "../../knowledge/model/citation-trigger";
 import type { GroundedCitation } from "../../knowledge/model/schema/grounded-citation";
 
 export const CITATION_HOVER_OPEN_DELAY_MS = 320;
@@ -42,7 +43,7 @@ function positionForRect(rect: DOMRect): { placement: "top" | "bottom"; style: C
 }
 
 function citationTriggerFrom(target: EventTarget | null): HTMLElement | null {
-  return target instanceof Element ? target.closest<HTMLElement>("[data-citation-index]") : null;
+  return findCitationTrigger(target)?.element ?? null;
 }
 
 /**
@@ -104,8 +105,8 @@ export function useCitationHover(citations: Ref<readonly GroundedCitation[]>) {
   }
 
   function showForTrigger(trigger: HTMLElement) {
-    const index = Number(trigger.getAttribute("data-citation-index"));
-    const citation = citations.value.find((item) => item.index === index);
+    const index = findCitationTrigger(trigger)?.index;
+    const citation = index !== undefined ? citations.value.find((item) => item.index === index) : undefined;
     if (!citation) return;
     const { placement, style } = positionForRect(trigger.getBoundingClientRect());
     active.value = { citation, placement, style };
@@ -114,7 +115,8 @@ export function useCitationHover(citations: Ref<readonly GroundedCitation[]>) {
 
   function scheduleOpen(trigger: HTMLElement) {
     pendingClose.stop();
-    const index = Number(trigger.getAttribute("data-citation-index"));
+    const index = findCitationTrigger(trigger)?.index;
+    if (index === undefined) return;
     if (active.value?.citation.index === index) {
       showForTrigger(trigger);
       return;

@@ -1,7 +1,10 @@
 use serde_json::Value;
 
 use crate::ai::tasks::completion::TaskInput;
-use crate::spaces::knowledge::grounding::prompt as grounding_prompt;
+use crate::spaces::{
+    actions::catalog::parameters::DocumentOutputFormat,
+    knowledge::grounding::prompt as grounding_prompt,
+};
 
 const GROUNDED: &str = "Write a polished, self-contained Markdown document fulfilling the stated purpose, grounded strictly in the supplied <source> passages. Match the language of the document purpose unless asked otherwise.
 
@@ -12,7 +15,7 @@ Writing and evidence rules:
 - Distinguish verbatim quotes, source summaries, and synthesis naturally in prose when helpful. Preserve disagreements, caveats, and gaps plainly using the sources' human titles.
 
 Citation rules:
-- Readers never see internal cite attributes; Knovum renders [C1] markers into subtle footnote badges inside the workspace and strips them cleanly on export so exported documents read as pure standalone prose.
+- Readers never see internal cite attributes; Knovum renders [C1] markers into numbered citations inside workspace documents and strips them cleanly on export so exported files read as pure standalone prose.
 - Golden rule: every sentence, bullet, and table cell must read as completely natural, grammatical prose if all citation badges are hidden. Treat [C1] strictly as a silent trailing footnote marker attached after a complete claim — never as a grammatical noun, subject, list item, table entry, or range endpoint (never write C1-C4, [C1]--[C4]:, or lists of markers separated by commas/顿号).
 - Cite with restraint: place markers concisely at the end of a sentence or complete clause rather than interrupting every item in an inline enumeration, and avoid repeating markers on obvious synthesis.
 - Refer to sources in prose, headings, and tables only by their human-readable title, speaker, timestamp, or publication — never write bare IDs like C1 or C272 in prose.
@@ -27,8 +30,14 @@ Output and safety:
 /// alone and claims no citations.
 const UNGROUNDED: &str = "Write a clear, well-structured Markdown document fulfilling the stated purpose. Match the language of the document purpose unless asked otherwise. Begin with a concise, descriptive `# Title` (level-1 Markdown heading) naming the finished work in plain text — never echo the user's prompt as the title. Do not invent citations, source markers, or reference lists. Return only the finished Markdown document with no preamble and no outer code fence.";
 
-pub fn request(purpose: &str, sources: &[Value]) -> Result<TaskInput, String> {
-    let (system_prompt, text) = if sources.is_empty() {
+const PPTX_GUIDANCE: &str = "\n\nPresentation slide-deck structure (this Markdown will be rendered directly into PowerPoint slides):\n- Start with `# Deck Title` for the cover slide.\n- Put each content slide under its own `## Slide Title` heading (separated cleanly so each `##` section maps to one slide).\n- Keep each slide concise and scannable: 3-5 short bullet points or a compact table per slide rather than dense multi-paragraph essays.";
+
+pub fn request(
+    purpose: &str,
+    sources: &[Value],
+    output_format: DocumentOutputFormat,
+) -> Result<TaskInput, String> {
+    let (base_prompt, text) = if sources.is_empty() {
         (UNGROUNDED, String::new())
     } else {
         (
@@ -39,9 +48,14 @@ pub fn request(purpose: &str, sources: &[Value]) -> Result<TaskInput, String> {
             ),
         )
     };
+    let system_prompt = if matches!(output_format, DocumentOutputFormat::Pptx) {
+        format!("{base_prompt}{PPTX_GUIDANCE}")
+    } else {
+        base_prompt.to_owned()
+    };
     Ok(TaskInput {
         purpose: crate::ai::usage::UsagePurpose::Knowledge,
-        system_prompt: system_prompt.into(),
+        system_prompt,
         instruction: format!("Document purpose:\n{}", purpose.trim()),
         text,
         max_tokens: None,

@@ -42,7 +42,7 @@ const durations = computed(() =>
     :label="t('spaces.creation.generator.aspectRatio')"
     :options="aspectRatios"
     size="sm"
-    class="w-auto min-w-0 shrink-0 gap-1 border-transparent bg-transparent px-1.5 shadow-none hover:border-transparent hover:bg-surface-control-hover"
+    class="w-auto min-w-0 shrink-0 gap-1 border-transparent bg-transparent px-2 text-fg-secondary shadow-none hover:border-transparent hover:bg-surface-control-hover hover:text-fg-primary"
   />
   <UiSelect
     v-if="durations.length > 1"
@@ -51,6 +51,6 @@ const durations = computed(() =>
     :label="t('spaces.creation.generator.duration')"
     :options="durations"
     size="sm"
-    class="w-auto min-w-0 shrink-0 gap-1 border-transparent bg-transparent px-1.5 shadow-none hover:border-transparent hover:bg-surface-control-hover"
+    class="w-auto min-w-0 shrink-0 gap-1 border-transparent bg-transparent px-2 text-fg-secondary shadow-none hover:border-transparent hover:bg-surface-control-hover hover:text-fg-primary"
   />
 </template>

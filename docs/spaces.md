@@ -59,14 +59,17 @@ Document citation previews close on content handoff without discarding the docum
 Source Reading Mode (`reading/presentation/SpaceSourceReader.vue`) opens a resizable split pane
 beside the live canvas for readable source nodes (PDFs, Word `.docx`, Saved Websites, Audio/Video
 transcripts, Spreadsheets, Presentations, Code, Markdown and Notes). PDFs open in an embedded
-`pdfjs-dist` viewer with a 3-tab sidebar (lazy page thumbnails, bookmark outline and linked
-excerpts), bidirectional `SpaceProvenance` highlight overlays painted directly onto pages,
-rectangular area-crop capture (`Alt`+drag or Area tool, persisted as Retina PNG Canvas image nodes
-with `pdf.rects` provenance), spread/rotation/fit view options, in-document find (`⌘F`), lightweight
-native PDF markup (highlight, freetext, ink saved atomically through Rust `save_editable_asset`),
-a rendered-Markdown extracted-text view and page-scoped OCR drawer; `.docx` files render natively
-via `docx-preview` with auto-fit width, in-document search and a structured text toggle; Excel
-workbooks provide a formula/cell inspector bar, live search and bottom worksheet tabs; Presentations
+`pdfjs-dist` viewer with a 3-tab sidebar (lazy page thumbnails, bookmark outline and unified
+annotations + linked excerpts), bidirectional `SpaceProvenance` highlight overlays painted directly
+onto pages, rectangular area-crop capture (`Alt`+drag or Area tool, persisted as Retina PNG Canvas
+image nodes with `pdf.rects` provenance), spread/rotation/fit view options, in-document find (`⌘F`),
+non-destructive persistent reading annotations (`highlight`, `comment`, `area`, and normalized SVG
+`ink` strokes stored in `spaces_node_annotations` without mutating the source PDF binary, with
+one-click Promote to Canvas Note), a rendered-Markdown extracted-text view and page-scoped OCR
+drawer; `.docx` files render natively via `docx-preview` with auto-fit width, in-document search and
+a structured text toggle; Excel workbooks provide a formula/cell inspector bar, cell-range highlight
+tinting, comment corner indicators, a workbook annotations drawer with jump-to-range and Promote to
+Canvas Note, live search and bottom worksheet tabs; Presentations
 provide a full-width single-slide stage with bottom filmstrip, speaker notes/OCR drawer and a
 continuous-scroll toggle; Saved Websites offer an offline editorial Reader view alongside an
 isolated Tauri native child WebView (`"source-reader-web"`, restricted to `http`/`https`/`about`
@@ -75,9 +78,11 @@ full-bleed editorial surface with heading TOC jumps, font-size controls, `shiki`
 and one-click editing; Code files render with line-numbered `shiki` highlighting, word wrap and
 in-file search.
 Selecting a passage in any reader surface resolves a source-revision-bound `KnowledgeLocator` (PDF
-page, Word section, website section and offsets, media time range, Markdown/Note offsets, code lines
-or document chunk location) and exposes a floating toolbar (also reachable via right-click or direct
-pointer drag onto the canvas) to create a Sticky Note, extract a structured Evidence object, append
+page, Word section, website section and offsets, media time range, Markdown/Note offsets, code lines,
+spreadsheet cell range or document chunk location) and exposes a floating toolbar (also reachable via
+right-click or direct pointer drag onto the canvas) to save a persistent non-destructive Highlight or
+Comment (`spaces_node_annotations`, also queryable by Agents/MCP through `list-node-annotations` and
+`read-node`), create a Sticky Note, extract a structured Evidence object, append
 to an existing Note/Markdown item or quote into the conversation. Every captured or appended item
 records a single undoable canvas edit, `derives-from` relation and `SpaceProvenance` record.
 Selecting a captured node's provenance or its node-bar source action navigates the split reader
@@ -286,8 +291,14 @@ like any other derivation. Markdown deliverables (`.md`) and grounded Markdown n
 `create-node` finalize their Run `[Cn]` markers against `spaces_run_citations` into compact sequential
 markers and persist completed `spaces_grounded_documents` derivation metadata (pinned inputs,
 citations, and actual execution source), so they carry the same interactive workspace citations,
-inspector provenance, and clean export stripping as direct `generate-document` outputs; non-Markdown
-deliverables stay standalone external files without internal cite IDs. Conversational Agents revise existing editable `markdown` and `note` nodes in place via `update-node` (fenced by `expectedKnowledgeRevision`, supporting targeted `edits` or full `content`, preserving existing grounded citations on copyedits or binding new Run citations on rewrites, and refusing to overwrite imported source assets or structured Knowledge Objects) and remove unlocked canvas nodes via `delete-nodes` (delegating to `structure.delete-subtrees` so deletions keep full canvas Undo history). Attached local files are not canvas nodes and have no line. In a tool call's content only what the tool embedded (image, audio, resource) is an output: a
+inspector provenance, and clean export stripping as direct `generate-document` outputs.
+`generate-document` accepts an explicit `outputFormat` (`markdown` default, or `pdf`, `docx`,
+`pptx`, `txt`), drafting grounded Markdown first and rendering non-Markdown formats through Knovum's
+shared Rust document rendering pipeline into a managed `file` node while preserving
+`spaces_grounded_documents` provenance metadata; the deterministic non-AI `render-document` Space
+Action exposes that same rendering pipeline (`pdf`, `docx`, `pptx`, `txt`, `html`) to Canvas,
+Builtin Agent, and Desktop MCP from either an existing source node or inline Markdown without
+invoking an LLM. Non-Markdown external deliverables stay standalone external files without internal cite IDs. Conversational Agents revise existing editable `markdown` and `note` nodes in place via `update-node` (fenced by `expectedKnowledgeRevision`, supporting targeted `edits` or full `content`, preserving existing grounded citations on copyedits or binding new Run citations on rewrites, and refusing to overwrite imported source assets or structured Knowledge Objects) and remove unlocked canvas nodes via `delete-nodes` (delegating to `structure.delete-subtrees` so deletions keep full canvas Undo history). Attached local files are not canvas nodes and have no line. In a tool call's content only what the tool embedded (image, audio, resource) is an output: a
 `resource_link` there names a file that lives elsewhere — the source the Agent read, the image it
 looked at — and is shown, never fetched, copied or published.
 

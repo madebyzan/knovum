@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CircleAlert } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -7,6 +8,7 @@ import UiShimmerText from "../../../../../shared/ui/UiShimmerText.vue";
 import { getCanvasEditorSession } from "../../../canvas/editor-session";
 import { nodeIcon } from "../../../canvas/presentation/node-icon";
 import SpaceCanvasWorkEffect from "../../../canvas/presentation/nodes/SpaceCanvasWorkEffect.vue";
+import { runStateLabelKey } from "../../../runs/run-state-label";
 import { generatorFrame, type CanvasGenerator } from "../canvas-generator";
 import { GENERATOR_KINDS } from "../generator-kinds";
 import { useCanvasGeneratorStore } from "../generator-store";
@@ -24,6 +26,9 @@ const editorSession = getCanvasEditorSession();
 const frame = computed(() => generatorFrame(props.generator));
 const icon = computed(() => nodeIcon(GENERATOR_KINDS[props.generator.kind].output));
 const working = computed(() => props.generator.submission !== undefined);
+const suspendedState = computed(() =>
+  typeof props.generator.submission === "object" ? props.generator.submission.state : undefined,
+);
 const outputFormat = computed(() => {
   const { kind, aspectRatio, durationSeconds } = props.generator;
   if (kind === "document") return undefined;
@@ -88,6 +93,7 @@ function remove(event: KeyboardEvent) {
     @pointermove="follow"
     @pointerup="release"
     @pointercancel="release"
+    @lostpointercapture="release"
     @keydown.delete="remove"
     @keydown.escape="store.deactivate()"
     @contextmenu.prevent
@@ -112,9 +118,16 @@ function remove(event: KeyboardEvent) {
       :data-active="active || undefined"
       :data-working="working || undefined"
     >
-      <SpaceCanvasWorkEffect v-if="working" placement="field" />
+      <SpaceCanvasWorkEffect v-if="working && !suspendedState" placement="field" />
       <div
-        v-if="working"
+        v-if="suspendedState"
+        class="generator-mark relative inline-flex items-center gap-1.5 rounded-full border border-stroke-strong/75 bg-surface-overlay/88 px-3 py-1.5 text-caption font-medium text-fg-secondary shadow-control backdrop-blur-md"
+      >
+        <CircleAlert class="size-3.5 shrink-0 text-fg-warning" :stroke-width="1.8" />
+        <span>{{ t(runStateLabelKey(suspendedState)) }}</span>
+      </div>
+      <div
+        v-else-if="working"
         class="generator-mark relative inline-flex items-center gap-1.5 rounded-full border border-stroke-strong/75 bg-surface-overlay/88 px-3 py-1.5 text-caption font-medium text-fg-primary shadow-control backdrop-blur-md"
       >
         <UiActivityMark variant="spark" size="sm" class="text-fg-accent" />

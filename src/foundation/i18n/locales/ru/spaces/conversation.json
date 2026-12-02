@@ -166,12 +166,15 @@
     "thoughtFor": "Обдумывал {seconds} с",
     "generating": "Генерация ответа…",
     "running": "Выполнение · {count} действие | Выполнение · {count} действия | Выполнение · {count} действий",
-    "finished": "Завершено · {count} действие | Завершено · {count} действия | Завершено · {count} действий",
-    "recorded": "Активность · {count} действие | Активность · {count} действия | Активность · {count} действий",
     "tool": "Действие инструмента",
     "invalidResult": "Результаты поиска не удалось отобразить",
     "noSources": "Нет соответствующих источников",
-    "plan": "План"
+    "plan": "План",
+    "thoughtForMinutes": "Размышлял {minutes} мин {seconds} с",
+    "actionsCount": "{count} действие | {count} действия | {count} действий",
+    "runningTool": "Выполняется {title}",
+    "input": "Ввод",
+    "output": "Вывод"
   },
   "askSelection": "Спросить Knovum",
   "extensions": {

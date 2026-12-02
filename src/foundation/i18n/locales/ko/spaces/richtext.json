@@ -132,7 +132,20 @@
       "after": "이후",
       "addImage": "이미지 추가",
       "split": "개별 이미지로 분리",
-      "cardPlaceholder": "제목 | 설명…"
+      "editorial": "이미지+글",
+      "mediaLeft": "왼쪽 이미지 · 오른쪽 글",
+      "mediaRight": "왼쪽 글 · 오른쪽 이미지",
+      "flipSide": "좌우 전환",
+      "unwrapSingle": "단독 이미지로 복원",
+      "addBeside": "나란히 이미지 추가",
+      "mergeAdjacent": "인접한 이미지 {count}장을 그룹으로 병합",
+      "mergeShort": "{count}장 병합",
+      "titlePlaceholder": "제목…",
+      "descriptionPlaceholder": "설명을 입력하세요…",
+      "alignTop": "위쪽 정렬",
+      "alignCenter": "가운데 정렬",
+      "replaceImage": "이미지 교체",
+      "resizeSplit": "드래그하여 비율 조정"
     }
   },
   "link": {

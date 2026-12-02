@@ -39,7 +39,6 @@
     "blocked": {
       "preparing": "As referências ainda estão sendo preparadas",
       "unreadable": "Remova primeiro as referências ilegíveis",
-      "noPictures": "Este modo não usa imagens; remova-as ou escolha outro modo",
       "onePicture": "Anexe uma imagem como primeiro quadro",
       "twoPictures": "Anexe uma imagem para cada quadro",
       "pictureRange": "Anexe entre uma e {count} imagens",
@@ -64,5 +63,13 @@
     "document": "Gerando documento",
     "image": "Gerando imagem",
     "video": "Gerando vídeo"
+  },
+  "outputFormat": "Formato de saída",
+  "outputFormats": {
+    "markdown": "Markdown",
+    "pdf": "PDF",
+    "docx": "Word (.docx)",
+    "pptx": "Slides (.pptx)",
+    "txt": "Texto simples"
   }
 }

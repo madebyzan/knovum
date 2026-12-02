@@ -14,9 +14,17 @@ describe("Konva node presentation", () => {
       url: "https://example.com",
       siteName: "Example",
     });
+    const pdf = spaceCanvasNodePresentation({
+      kind: "file",
+      title: "Emma Watson Late Night Summary",
+      fileName: "Emma Watson Late Night Summary.pdf",
+      assetPath: "/space/summary.pdf",
+    });
 
     expect(note).toMatchObject({ title: "Note", body: "Body", subtitle: "Note" });
     expect(website).toMatchObject({ title: "Knovum", subtitle: "Example" });
+    expect(pdf).toMatchObject({ title: "Emma Watson Late Night Summary" });
+    expect(pdf.subtitle).toBe("File");
   });
 
   it("does not invent direction for symmetric semantic relations", () => {

@@ -53,7 +53,6 @@
     "searchPlaceholder": "문서에서 찾기…",
     "outline": "목차",
     "highlight": "하이라이트",
-    "addText": "텍스트 추가",
     "draw": "그리기",
     "wrapLines": "자동 줄바꿈",
     "singleSlide": "슬라이드 보기",
@@ -71,6 +70,11 @@
     "preview": "미리보기",
     "followSelection": "선택에 따라 자동 전환",
     "focusMode": "집중 모드",
-    "exitFocusMode": "집중 모드 종료"
+    "exitFocusMode": "집중 모드 종료",
+    "annotations": "주석",
+    "addComment": "댓글 추가",
+    "areaAnnotate": "영역 주석",
+    "promoteToNote": "캔버스 노트로 승격",
+    "noAnnotations": "주석이 아직 없습니다"
   }
 }

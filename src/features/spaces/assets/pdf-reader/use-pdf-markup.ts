@@ -1,37 +1,23 @@
-import { shallowRef, type ShallowRef } from "vue";
+import { shallowRef } from "vue";
 
-import {
-  PDF_HIGHLIGHT_SWATCHES,
-  PDF_INK_SWATCHES,
-  type PdfAnnotationTool,
-  type PdfReaderSession,
-} from "./pdf-editor-params";
+import { DEFAULT_HIGHLIGHT_COLOR, DEFAULT_INK_COLOR } from "../../knowledge/annotations/annotation-palette";
+import type { PdfAnnotationTool } from "./pdf-editor-params";
 
-/** Owns PDF Markup bar tool/color/size state and forwards parameter updates to the active pdf.js session. */
-export function usePdfMarkup(session: Readonly<ShallowRef<PdfReaderSession | undefined>>) {
+/** Owns persistent non-destructive PDF annotation bar tool, color, and ink stroke width state. */
+export function usePdfMarkup() {
   const open = shallowRef(false);
   const tool = shallowRef<PdfAnnotationTool>("none");
-  const highlightColor = shallowRef<string>(PDF_HIGHLIGHT_SWATCHES[0]);
-  const inkColor = shallowRef<string>(PDF_INK_SWATCHES[1]);
-  const textSize = shallowRef(14);
+  const highlightColor = shallowRef<string>(DEFAULT_HIGHLIGHT_COLOR);
+  const inkColor = shallowRef<string>(DEFAULT_INK_COLOR);
   const inkWidth = shallowRef(4);
 
   function selectTool(next: PdfAnnotationTool) {
     tool.value = next;
-    session.value?.setAnnotationTool(next);
-    if (next === "highlight") session.value?.setEditorColor("highlight", highlightColor.value);
-    else if (next === "freetext") {
-      session.value?.setEditorColor("freetext", inkColor.value);
-      session.value?.setEditorSize("freetext", textSize.value);
-    } else if (next === "ink") {
-      session.value?.setEditorColor("ink", inkColor.value);
-      session.value?.setEditorSize("ink", inkWidth.value);
-    }
   }
 
   function toggle() {
     open.value = !open.value;
-    selectTool(open.value ? "highlight" : "none");
+    tool.value = open.value ? "highlight" : "none";
   }
 
   function reset() {
@@ -41,22 +27,14 @@ export function usePdfMarkup(session: Readonly<ShallowRef<PdfReaderSession | und
 
   function setHighlightColor(hex: string) {
     highlightColor.value = hex;
-    session.value?.setEditorColor("highlight", hex);
   }
 
   function setInkColor(hex: string) {
     inkColor.value = hex;
-    if (tool.value === "freetext" || tool.value === "ink") session.value?.setEditorColor(tool.value, hex);
-  }
-
-  function setTextSize(size: number) {
-    textSize.value = size;
-    session.value?.setEditorSize("freetext", size);
   }
 
   function setInkWidth(width: number) {
     inkWidth.value = width;
-    session.value?.setEditorSize("ink", width);
   }
 
   return {
@@ -64,14 +42,12 @@ export function usePdfMarkup(session: Readonly<ShallowRef<PdfReaderSession | und
     tool,
     highlightColor,
     inkColor,
-    textSize,
     inkWidth,
     selectTool,
     toggle,
     reset,
     setHighlightColor,
     setInkColor,
-    setTextSize,
     setInkWidth,
   };
 }

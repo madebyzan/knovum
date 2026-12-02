@@ -43,6 +43,7 @@ pub(crate) async fn execute_immediate(
         | "list-object-types"
         | "list-relations"
         | "list-provenance"
+        | "list-node-annotations"
         | "list-knowledge-events"
         | "find-relation-path"
         | "list-ai-models" => execute_read_action(tx, request).await,
@@ -200,6 +201,17 @@ async fn execute_read_action(
                 &input.target_id,
             )
             .await?)
+        }
+        "list-node-annotations" => {
+            let input: NodeParameters = parse_parameters(parameters)?;
+            let annotations = crate::spaces::knowledge::annotations::list_for_node(
+                tx,
+                space_id,
+                &input.node_id,
+                None,
+            )
+            .await?;
+            Ok(serde_json::to_value(annotations).map_err(db::json_error)?)
         }
         "list-knowledge-events" => {
             let input: KnowledgeEventsParameters = parse_parameters(parameters)?;

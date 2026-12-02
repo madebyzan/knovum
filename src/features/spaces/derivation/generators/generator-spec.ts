@@ -75,19 +75,16 @@ function imageSpec(image: ImageModelSpec | null | undefined): GeneratorSpec {
 }
 
 /**
- * How many pictures a generator may attach at all: everything the model reads, across every mode it
- * publishes. A model that reads none is offered no way to attach one, so the composer cannot collect
- * pictures the request would have to refuse. A document reads its sources as text, so how many it may
- * have is the product's own ceiling rather than a model's picture budget.
+ * How many references a generator may attach: every generator (document, image, and video) can
+ * ground its prompt in Space knowledge sources up to the product ceiling. Visual-pixel limits are
+ * enforced only for modes that transmit raw pixels to the executor.
  */
 export function referenceCapacity(kind: GeneratorKind, spec: GeneratorSpec): number {
-  if (kind === "document") return MAX_CREATION_SOURCES;
-  if (kind === "image") return spec.maxReferenceImages;
-  if (spec.inputModes.length === 0) return 0;
-  return Math.max(...spec.inputModes.map((mode) => pictureBudget(mode, spec)));
+  if (kind === "document" || kind === "video") return MAX_CREATION_SOURCES;
+  return spec.maxReferenceImages > 0 ? spec.maxReferenceImages : MAX_CREATION_SOURCES;
 }
 
-/** How many pictures one mode carries: the frames it names, or the model's own reference budget. */
+/** How many visual-pixel frames one video mode transmits directly to the video executor. */
 export function pictureBudget(mode: VideoInputMode, spec: GeneratorSpec) {
   switch (mode) {
     case "text-to-video":
@@ -101,8 +98,17 @@ export function pictureBudget(mode: VideoInputMode, spec: GeneratorSpec) {
   }
 }
 
-/** Whether a number of attached pictures is one this mode carries. */
+/**
+ * Whether a number of attached pictures satisfies a video mode:
+ * - `text-to-video` always accepts attached images (they ground the prompt through indexed visual
+ *   knowledge without sending raw frames);
+ * - `image-to-video` and `first-last-frame` require at least their named frames (extra images
+ *   still ground the prompt as knowledge sources);
+ * - `reference-images` transmits all attached images directly, so it stays within `1..=budget`.
+ */
 export function modeAcceptsPictures(mode: VideoInputMode, spec: GeneratorSpec, pictures: number) {
   const budget = pictureBudget(mode, spec);
-  return mode === "reference-images" ? pictures >= 1 && pictures <= budget : pictures === budget;
+  if (mode === "text-to-video") return true;
+  if (mode === "reference-images") return pictures >= 1 && pictures <= budget;
+  return pictures >= budget;
 }

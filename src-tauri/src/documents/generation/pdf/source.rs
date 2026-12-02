@@ -1,4 +1,6 @@
-use super::super::document::{Alignment, Block, CalloutKind, Document, Inline, Table};
+use super::super::document::{
+    Alignment, Block, CalloutKind, Document, Inline, Table, CITATION_LINK_PREFIX,
+};
 use super::super::images::Images;
 
 pub(super) fn render(document: &Document, images: &Images) -> Result<String, String> {
@@ -128,6 +130,9 @@ fn write_inline(output: &mut String, inline: &Inline, images: &Images) -> Result
             write_image(output, destination, alt, images)?;
             output.push(']');
         }
+        Inline::Citation(index) => output.push_str(&format!(
+            "#h(1.5pt)#link(\"{CITATION_LINK_PREFIX}{index}\")[#box(baseline: 1.5pt, inset: (x: 3.5pt, y: 1.5pt), radius: 2.5pt, fill: rgb(\"#edf3fe\"), text(size: 7.5pt, weight: \"medium\", fill: rgb(\"#2563eb\"))[{index}])]"
+        )),
         Inline::Task(checked) => {
             output.push_str(if *checked {
                 "#text(\"[x] \")"

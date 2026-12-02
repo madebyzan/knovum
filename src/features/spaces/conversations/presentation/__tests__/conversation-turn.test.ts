@@ -7,12 +7,9 @@ import type { RunEvent } from "../../../contracts/generated/RunEvent";
 import { conversationMessage, runEvent } from "../../__tests__/support/conversation-transcripts";
 import type { LiveTranscript } from "../../conversation-transcript";
 import type { ConversationTurn } from "../../conversation-turns";
-import SpaceConversationActivity from "../SpaceConversationActivity.vue";
+import SpaceConversationProcess from "../SpaceConversationProcess.vue";
 import SpaceConversationShimmerText from "../SpaceConversationShimmerText.vue";
 import SpaceConversationTurn from "../SpaceConversationTurn.vue";
-
-const translate = (key: string, params?: Record<string, unknown>) =>
-  params?.count !== undefined ? `${key}:${params.count}` : key;
 
 function createTurn(overrides: Partial<ConversationTurn> = {}): ConversationTurn {
   return {
@@ -26,10 +23,18 @@ function createTurn(overrides: Partial<ConversationTurn> = {}): ConversationTurn
   };
 }
 
-const started = (id: string, sequence: number) =>
-  runEvent("conversation_tool_started", { toolCallId: id, title: `Read ${id}` }, sequence);
-const finished = (id: string, sequence: number) =>
-  runEvent("conversation_tool_finished", { toolCallId: id, status: "completed" }, sequence);
+const started = (id: string, sequence: number, context?: Record<string, string>) =>
+  runEvent(
+    "conversation_tool_started",
+    { toolCallId: id, title: `search_${id}`, ...(context ? { context } : {}) },
+    sequence,
+  );
+const finished = (id: string, sequence: number, output?: Record<string, number | boolean>) =>
+  runEvent(
+    "conversation_tool_finished",
+    { toolCallId: id, status: "completed", ...(output ? { output } : {}) },
+    sequence,
+  );
 
 function live(...steps: LiveTranscript) {
   return createTurn({ live: steps });
@@ -40,9 +45,12 @@ function mountTurn(turn: ConversationTurn, events: readonly RunEvent[] = []) {
     props: { turn, messages: turn.prompt ? [turn.prompt] : [], events, busy: true },
     global: {
       plugins: [createPinia(), i18n],
-      mocks: { $t: translate },
       stubs: {
-        SpaceConversationMessage: true,
+        SpaceConversationMessage: {
+          name: "SpaceConversationMessage",
+          props: ["message"],
+          template: '<div data-test="answer">{{ message.id }}</div>',
+        },
         UiMarkdown: {
           name: "UiMarkdown",
           props: ["content"],
@@ -53,12 +61,6 @@ function mountTurn(turn: ConversationTurn, events: readonly RunEvent[] = []) {
   });
 }
 
-function blocks(wrapper: ReturnType<typeof mountTurn>) {
-  return wrapper
-    .findAll('[data-test="markdown"], details')
-    .map((element) => (element.element.tagName === "DETAILS" ? "tools" : element.text()));
-}
-
 describe("SpaceConversationTurn", () => {
   it("shows one waiting line until the run has something to show", async () => {
     const wrapper = mountTurn(createTurn({ runId: undefined }));
@@ -66,66 +68,89 @@ describe("SpaceConversationTurn", () => {
       const shimmer = wrapper.findComponent(SpaceConversationShimmerText);
       expect(shimmer.props("indicator")).toBe(true);
       expect(shimmer.findAll(".conversation-work-mark")).toHaveLength(3);
-      expect(shimmer.text()).toBe("spaces.conversation.conversations.preparing");
 
       await wrapper.setProps({ turn: createTurn() });
-      expect(wrapper.findComponent(SpaceConversationShimmerText).text()).toBe(
-        "spaces.conversation.activity.generating",
-      );
+      expect(wrapper.findComponent(SpaceConversationShimmerText).exists()).toBe(true);
 
       await wrapper.setProps({ turn: createTurn({ live: [{ kind: "text", text: "Here" }] }) });
-      expect(wrapper.text()).not.toContain("spaces.conversation.activity.generating");
+      expect(wrapper.find('[role="status"]').exists()).toBe(false);
     } finally {
       wrapper.unmount();
     }
   });
 
-  it("keeps tool calls folded where they happened, and never opens or closes them by itself", async () => {
+  it("shows live tools with argument summaries while working, then auto-folds into one summary pill once the answer arrives", async () => {
     const wrapper = mountTurn(live({ kind: "text", text: "Looking." }, { kind: "tool", id: "a" }), [
-      started("a", 1),
+      started("a", 1, { query: "Emma Watson interview" }),
     ]);
     try {
-      const details = () => wrapper.find("details");
-      expect(blocks(wrapper)).toEqual(["Looking.", "tools"]);
-      expect(details().attributes("open")).toBeUndefined();
-      expect(wrapper.findComponent(SpaceConversationActivity).text()).toContain(
-        "spaces.conversation.activity.running:1",
-      );
+      const process = wrapper.findComponent(SpaceConversationProcess);
+      expect(process.exists()).toBe(true);
+      // Expanded live while actively calling tools
+      expect(wrapper.find('[data-testid="conversation-process-timeline"]').exists()).toBe(true);
+      expect(process.text()).toContain("search_a");
+      expect(process.text()).toContain("Emma Watson interview");
 
-      // Between two calls the group still says the run is working there; no second line appears
-      // below it only to vanish when the next call begins.
-      await wrapper.setProps({ events: [started("a", 1), finished("a", 2)] });
-      expect(wrapper.text()).not.toContain("spaces.conversation.activity.generating");
-      expect(wrapper.findComponent(SpaceConversationActivity).text()).toContain(
-        "spaces.conversation.activity.running:1",
-      );
-
-      // Opened by the person, it stays open as the run goes on.
-      (details().element as HTMLDetailsElement).open = true;
+      // Second tool arrives while still working — timeline stays live with both calls
       await wrapper.setProps({
         turn: live({ kind: "text", text: "Looking." }, { kind: "tool", id: "a" }, { kind: "tool", id: "b" }),
-        events: [started("a", 1), finished("a", 2), started("b", 3)],
+        events: [
+          started("a", 1, { query: "Emma Watson interview" }),
+          finished("a", 2, { hits: 4 }),
+          started("b", 3, { path: "brief.md" }),
+        ],
       });
-      expect((details().element as HTMLDetailsElement).open).toBe(true);
-      expect(wrapper.findComponent(SpaceConversationActivity).text()).toContain(
-        "spaces.conversation.activity.running:2",
-      );
+      expect(wrapper.findAll('[data-testid="conversation-tool-item"]')).toHaveLength(2);
 
-      // Words after the calls come after them; the group above settles and keeps its state.
+      // Final answer begins streaming — process trace auto-collapses into a single summary pill
       await wrapper.setProps({
         turn: live(
           { kind: "text", text: "Looking." },
           { kind: "tool", id: "a" },
           { kind: "tool", id: "b" },
-          { kind: "text", text: "Found it." },
+          { kind: "text", text: "Final grounded brief." },
         ),
-        events: [started("a", 1), finished("a", 2), started("b", 3), finished("b", 4)],
+        events: [
+          started("a", 1, { query: "Emma Watson interview" }),
+          finished("a", 2, { hits: 4 }),
+          started("b", 3, { path: "brief.md" }),
+          finished("b", 4, { ok: true }),
+        ],
       });
-      expect(blocks(wrapper)).toEqual(["Looking.", "tools", "Found it."]);
-      expect((details().element as HTMLDetailsElement).open).toBe(true);
-      expect(wrapper.findComponent(SpaceConversationActivity).text()).toContain(
-        "spaces.conversation.activity.finished:2",
+      expect(wrapper.find('[data-testid="conversation-process-timeline"]').exists()).toBe(false);
+      expect(wrapper.find('[data-test="markdown"]').text()).toBe("Final grounded brief.");
+
+      // User can expand the summary pill on demand to inspect all tools and their Input/Output
+      await wrapper.get('[data-testid="conversation-process-toggle"]').trigger("click");
+      expect(wrapper.find('[data-testid="conversation-process-timeline"]').exists()).toBe(true);
+      expect(wrapper.findAll('[data-testid="conversation-tool-item"]')).toHaveLength(2);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("shows a clean single-line excerpt of each collapsed thinking step and hides the duplicate preview when expanded", async () => {
+    const wrapper = mountTurn(
+      live(
+        {
+          kind: "thinking",
+          text: "**Inspecting space sources**\nRead all notes before drafting.",
+          durationMs: 75_000,
+        },
+        { kind: "tool", id: "a" },
+      ),
+      [started("a", 1, { query: "brief" })],
+    );
+    try {
+      const thinking = wrapper.get('[data-testid="conversation-thinking"]');
+      expect(thinking.text()).toContain("1m 15s");
+      expect(thinking.get('[data-testid="conversation-thinking-preview"]').text()).toBe(
+        "Inspecting space sources",
       );
+
+      await thinking.get("button").trigger("click");
+      expect(thinking.find('[data-testid="conversation-thinking-preview"]').exists()).toBe(false);
+      expect(thinking.text()).toContain("Read all notes before drafting.");
     } finally {
       wrapper.unmount();
     }

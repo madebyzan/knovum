@@ -18,6 +18,7 @@ import SpaceDocumentSource from "./SpaceDocumentSource.vue";
 import SpaceEditorProblem from "./SpaceEditorProblem.vue";
 import SpaceTiptapCalloutView from "./SpaceTiptapCalloutView.vue";
 import SpaceTiptapCodeBlockView from "./SpaceTiptapCodeBlockView.vue";
+import SpaceTiptapEditorialSplitView from "./SpaceTiptapEditorialSplitView.vue";
 import SpaceTiptapHeader from "./SpaceTiptapHeader.vue";
 import SpaceTiptapImageGroupView from "./SpaceTiptapImageGroupView.vue";
 import SpaceTiptapImageView from "./SpaceTiptapImageView.vue";
@@ -31,7 +32,7 @@ import { useSpaceTiptapSurface } from "./use-space-tiptap-surface";
 const props = defineProps<{ tab: SpaceEditorTab; active: boolean }>();
 const store = useSpaceStore();
 const { t } = useI18n();
-const activeRef = toRef(props, "active");
+const isActive = toRef(props, "active");
 const scrollRoot = useTemplateRef<HTMLElement>("scrollRoot");
 const articleHost = useTemplateRef<HTMLElement>("articleHost");
 const proseHost = useTemplateRef<HTMLElement>("proseHost");
@@ -43,10 +44,11 @@ const mathTarget = shallowRef<MathEditTarget | null>(null);
 const slashController = createSlashCommandController();
 const openMath = (target: MathEditTarget) => (mathTarget.value = target);
 
-const doc = useSpaceTiptapEditor(props.tab, activeRef, scrollRoot, {
+const doc = useSpaceTiptapEditor(props.tab, isActive, scrollRoot, {
   nodeViews: {
     codeBlock: SpaceTiptapCodeBlockView,
     callout: SpaceTiptapCalloutView,
+    editorialSplit: SpaceTiptapEditorialSplitView,
     image: SpaceTiptapImageView,
     imageGroup: SpaceTiptapImageGroupView,
   },
@@ -63,7 +65,7 @@ const writing = useSpaceTiptapWritingTools(doc.editor, {
   promoteTitle: createUntitledTitlePromoter(doc.title, () => titlePlaceholder.value),
 });
 const surface = useSpaceTiptapSurface({
-  active: activeRef,
+  active: isActive,
   doc,
   writing,
   onFind: () => header.value?.showSearch(),
@@ -72,7 +74,7 @@ const surface = useSpaceTiptapSurface({
 const { showToolbar, fullWidth, sourceMode, sourceDraft, readOnly, titlePlaceholder } = surface;
 slashController.attachCallbacks(createSpaceSlashCallbacks(() => doc.editor.value, writing, openMath));
 const citationHover = useCitationHover(doc.groundedCitations);
-const imageDrop = useSpaceTiptapImageDrop(doc.editor, scrollRoot, proseHost, activeRef);
+const imageDrop = useSpaceTiptapImageDrop(doc.editor, scrollRoot, proseHost, isActive);
 
 function handleScroll() {
   scrolled.value = (scrollRoot.value?.scrollTop ?? 0) > 8;

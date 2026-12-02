@@ -166,12 +166,15 @@
     "thoughtFor": "Pensou por {seconds} s",
     "generating": "Gerando resposta…",
     "running": "Trabalhando · Ação {count} | Trabalhando · Ações {count}",
-    "finished": "Concluída · Ação {count} | Concluída · Ações {count}",
-    "recorded": "Atividade · Ação {count} | Atividade · Ações {count}",
     "tool": "Ação da ferramenta",
     "invalidResult": "Não foi possível exibir os resultados da pesquisa",
     "noSources": "Sem fontes correspondentes",
-    "plan": "Plano"
+    "plan": "Plano",
+    "thoughtForMinutes": "Pensou por {minutes} min {seconds} s",
+    "actionsCount": "{count} ação | {count} ações",
+    "runningTool": "Executando {title}",
+    "input": "Entrada",
+    "output": "Saída"
   },
   "askSelection": "Perguntar ao Knovum",
   "extensions": {

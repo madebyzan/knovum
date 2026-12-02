@@ -39,7 +39,6 @@
     "blocked": {
       "preparing": "References are still being prepared",
       "unreadable": "Remove references that can’t be read first",
-      "noPictures": "This mode takes no pictures; remove them or choose another mode",
       "onePicture": "Attach one picture as the first frame",
       "twoPictures": "Attach one picture for each frame",
       "pictureRange": "Attach between one and {count} pictures",
@@ -64,5 +63,13 @@
     "document": "Generating document",
     "image": "Generating image",
     "video": "Generating video"
+  },
+  "outputFormat": "Output format",
+  "outputFormats": {
+    "markdown": "Markdown",
+    "pdf": "PDF",
+    "docx": "Word (.docx)",
+    "pptx": "Slides (.pptx)",
+    "txt": "Plain text"
   }
 }

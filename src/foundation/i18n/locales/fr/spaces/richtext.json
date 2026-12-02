@@ -132,7 +132,20 @@
       "after": "Après",
       "addImage": "Ajouter une image",
       "split": "Séparer les images",
-      "cardPlaceholder": "Titre | Description…"
+      "editorial": "Image et texte",
+      "mediaLeft": "Image à gauche, texte à droite",
+      "mediaRight": "Texte à gauche, image à droite",
+      "flipSide": "Inverser image et texte",
+      "unwrapSingle": "Revenir à une image seule",
+      "addBeside": "Ajouter une image côte à côte",
+      "mergeAdjacent": "Fusionner {count} images adjacentes en galerie",
+      "mergeShort": "Grouper ({count})",
+      "titlePlaceholder": "Titre…",
+      "descriptionPlaceholder": "Ajouter une description…",
+      "alignTop": "Aligner en haut",
+      "alignCenter": "Centrer",
+      "replaceImage": "Remplacer l’image",
+      "resizeSplit": "Glisser pour ajuster la largeur"
     }
   },
   "link": {

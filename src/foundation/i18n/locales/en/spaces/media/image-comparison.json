@@ -8,5 +8,11 @@
   "actualSize": "Actual size",
   "preparing": "Preparing the original…",
   "zoomIn": "Zoom in",
-  "zoomOut": "Zoom out"
+  "zoomOut": "Zoom out",
+  "modeSplit": "Split",
+  "modeSideBySide": "Side by side",
+  "holdOriginal": "Hold for original",
+  "holdSpaceHint": "Hold Space for original",
+  "viewingOriginal": "Viewing original",
+  "resetDivider": "Double-click to center"
 }

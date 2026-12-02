@@ -1,0 +1,42 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import { useI18n } from "vue-i18n";
+
+import UiSelect from "../../../../../shared/ui/UiSelect.vue";
+import { documentOutputFormats } from "../../../contracts/generated/contract-values";
+import type { DocumentOutputFormat } from "../../../contracts/generated/DocumentOutputFormat";
+import type { CanvasGenerator } from "../canvas-generator";
+import { useCanvasGeneratorStore } from "../generator-store";
+
+/** Deliverable format selector for the canvas document generator (Markdown, PDF, DOCX, PPTX, TXT). */
+const props = defineProps<{ generator: CanvasGenerator }>();
+const { t } = useI18n();
+const store = useCanvasGeneratorStore();
+
+const outputFormat = computed({
+  get: () => props.generator.outputFormat,
+  set: (value: string) => {
+    const matched = documentOutputFormats.find((candidate) => candidate === value);
+    if (matched) store.update(props.generator.id, { outputFormat: matched as DocumentOutputFormat });
+  },
+});
+
+const formatOptions = computed(() =>
+  documentOutputFormats.map((value) => ({
+    value,
+    label: t(`spaces.creation.generator.outputFormats.${value}`),
+  })),
+);
+</script>
+
+<template>
+  <UiSelect
+    v-if="generator.kind === 'document'"
+    v-model="outputFormat"
+    data-generator-output-format
+    :label="t('spaces.creation.generator.outputFormat')"
+    :options="formatOptions"
+    size="sm"
+    class="w-auto min-w-0 shrink-0 gap-1 border-transparent bg-transparent px-2 text-fg-secondary shadow-none hover:border-transparent hover:bg-surface-control-hover hover:text-fg-primary"
+  />
+</template>

@@ -8,5 +8,13 @@
   "preparingSubtitles": "Preparando legendas de transcrição…",
   "renderingSubtitles": "Renderizando legendas no vídeo…",
   "savingResource": "Salvando vídeo derivado…",
-  "recognizingSubtitles": "Reconhecendo legendas…"
+  "recognizingSubtitles": "Reconhecendo legendas…",
+  "preparingSources": "Preparando fontes de referência…",
+  "rendering": "Renderizando documento…",
+  "renderingSource": "Preparando imagem de origem…",
+  "preparingResources": "Preparando recursos do modelo local…",
+  "processing": "Processando imagem…",
+  "publishing": "Salvando resultado…",
+  "preparingVideoEdit": "Preparando edição de vídeo…",
+  "renderingVideoEdit": "Renderizando vídeo editado…"
 }

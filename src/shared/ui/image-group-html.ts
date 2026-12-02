@@ -1,21 +1,16 @@
+import { escapeHtml } from "./escape-html";
 import {
+  formatImagePlainCaption,
+  isRichCaptionLayout,
   parseImageCardCaption,
   resolveImageGroupColumns,
   type ImageGroupLayout,
   type LightboxImageItem,
 } from "./image-group-layout";
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
-}
-
 function renderCompareHtml(before: LightboxImageItem, after: LightboxImageItem): string {
-  const beforeLabel = escapeHtml(before.caption.trim() || "Before");
-  const afterLabel = escapeHtml(after.caption.trim() || "After");
+  const beforeLabel = escapeHtml(formatImagePlainCaption(before.caption) || "Before");
+  const afterLabel = escapeHtml(formatImagePlainCaption(after.caption) || "After");
   return (
     `<div class="ui-image-compare" data-image-compare="true" tabindex="0" role="slider" aria-valuemin="2" aria-valuemax="98" aria-valuenow="50">` +
     `<img src="${escapeHtml(after.src)}" alt="${escapeHtml(after.caption)}" class="ui-image-compare-base" draggable="false" />` +
@@ -39,14 +34,12 @@ function renderCardBodyHtml(caption: string): string {
 }
 
 function renderItemHtml(item: LightboxImageItem, layout: ImageGroupLayout, index: number): string {
-  const media = `<div class="ui-image-group-media" data-gallery-index="${index}"><img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.caption)}" loading="lazy" /></div>`;
-  if (layout === "cards") {
+  const plain = formatImagePlainCaption(item.caption);
+  const media = `<div class="ui-image-group-media" data-gallery-index="${index}"><img src="${escapeHtml(item.src)}" alt="${escapeHtml(plain)}" loading="lazy" /></div>`;
+  if (isRichCaptionLayout(layout)) {
     return `<figure class="ui-image-group-item">${media}${renderCardBodyHtml(item.caption)}</figure>`;
   }
-  const trimmed = item.caption.trim();
-  const caption = trimmed
-    ? `<figcaption class="ui-image-group-caption">${escapeHtml(trimmed)}</figcaption>`
-    : "";
+  const caption = plain ? `<figcaption class="ui-image-group-caption">${escapeHtml(plain)}</figcaption>` : "";
   return `<figure class="ui-image-group-item">${media}${caption}</figure>`;
 }
 

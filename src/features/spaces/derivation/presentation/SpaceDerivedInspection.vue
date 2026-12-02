@@ -105,7 +105,7 @@ async function removeFailedOutput() {
     v-if="documentMetadata"
     :title="$t('spaces.creation.shared.knowledgeDerivation')"
     :icon="Sparkles"
-    :default-expanded="false"
+    :default-expanded="documentMetadata.citations.length > 0"
   >
     <SpaceGroundedDocumentCitations :metadata="documentMetadata" />
   </SpaceInspectorSection>

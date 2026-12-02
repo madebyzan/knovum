@@ -4,7 +4,7 @@ import { clamp } from "es-toolkit";
 import { onBeforeUnmount, shallowRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { LightboxImageItem } from "../../../../shared/ui/image-group-layout";
+import { formatImagePlainCaption, type LightboxImageItem } from "../../../../shared/ui/image-group-layout";
 
 defineProps<{
   before: LightboxImageItem;
@@ -105,10 +105,10 @@ onBeforeUnmount(() => stopDrag());
       <ChevronsLeftRight class="size-4" :stroke-width="2" />
     </div>
     <span class="ui-image-compare-label" data-side="before">
-      {{ before.caption.trim() || t("spaces.richtext.image.group.before") }}
+      {{ formatImagePlainCaption(before.caption) || t("spaces.richtext.image.group.before") }}
     </span>
     <span class="ui-image-compare-label" data-side="after">
-      {{ after.caption.trim() || t("spaces.richtext.image.group.after") }}
+      {{ formatImagePlainCaption(after.caption) || t("spaces.richtext.image.group.after") }}
     </span>
     <button
       type="button"

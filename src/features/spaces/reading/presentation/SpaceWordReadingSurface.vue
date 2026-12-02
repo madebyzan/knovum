@@ -1,15 +1,19 @@
 <script setup lang="ts">
 import { Maximize2, Search, ZoomIn, ZoomOut } from "@lucide/vue";
-import { computed, useTemplateRef, watch } from "vue";
+import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiFindBar from "../../../../shared/ui/UiFindBar.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
+import UiOutlineRail, { type UiOutlineItem } from "../../../../shared/ui/UiOutlineRail.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
+import { sanitizeCitationLinkElements } from "../../knowledge/model/citation-trigger";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceFilePayload } from "../../model/nodes/node-payload";
+import { extractDocxOutline } from "../docx-outline";
 import { useDocxPreview } from "./use-docx-preview";
 import { useDomBlockFind } from "./use-dom-block-find";
+import { useReaderActiveAnchor } from "./use-reader-active-anchor";
 
 const props = defineProps<{
   node: SpaceCanvasNode<SpaceFilePayload>;
@@ -21,6 +25,8 @@ const { t } = useI18n();
 const scrollerRef = useTemplateRef<HTMLDivElement>("scroller");
 const hostRef = useTemplateRef<HTMLDivElement>("host");
 const styleRef = useTemplateRef<HTMLDivElement>("styleHost");
+const outlineItems = shallowRef<readonly UiOutlineItem[]>([]);
+const renderRevision = shallowRef(0);
 
 const find = useDomBlockFind(hostRef, {
   selector: "p, td, li, h1, h2, h3, h4",
@@ -31,10 +37,26 @@ const docx = useDocxPreview({
   styleHost: styleRef,
   assetPath: () => props.node.data.assetPath,
   active: computed(() => true),
-  onRendered: () => {
+  onRendered: (doc) => {
+    sanitizeCitationLinkElements(hostRef.value);
+    outlineItems.value = hostRef.value ? extractDocxOutline(hostRef.value, doc) : [];
+    renderRevision.value += 1;
     if (props.quote?.trim()) find.runFind(props.quote);
   },
 });
+const outlineAnchor = useReaderActiveAnchor({
+  scroller: scrollerRef,
+  selector: "[data-docx-outline-id]",
+  keyOf: (el) => el.dataset.docxOutlineId,
+  validIds: () => outlineItems.value.map((item) => item.id),
+  sourceKey: () => [props.node.id, renderRevision.value, docx.zoom.value],
+  enabled: () => outlineItems.value.length > 0,
+});
+
+function scrollToHeading(id: string) {
+  const el = hostRef.value?.querySelector<HTMLElement>(`[data-docx-outline-id="${id}"]`);
+  outlineAnchor.scrollTo(id, el);
+}
 
 function onKeyDown(event: KeyboardEvent) {
   if (find.onKeyDown(event) || !(event.metaKey || event.ctrlKey)) return;
@@ -50,7 +72,10 @@ function onKeyDown(event: KeyboardEvent) {
 
 watch(
   () => props.node.id,
-  () => find.reset(),
+  () => {
+    find.reset();
+    outlineItems.value = [];
+  },
 );
 watch(
   () => [props.quote, props.locateNonce] as const,
@@ -134,25 +159,14 @@ watch(
         <div ref="host" class="word-preview-host px-3 pt-4 pb-10" :style="{ zoom: docx.zoom.value }" />
       </div>
       <UiScrollEdgeFade surface="muted" top-class="h-5" bottom-class="h-9" />
+      <UiOutlineRail
+        :items="outlineItems"
+        :active-id="outlineAnchor.activeId.value"
+        :label="t('spaces.inspector.reader.outline')"
+        @select="scrollToHeading"
+      />
     </div>
   </div>
 </template>
 
-<style scoped>
-.word-preview-host :deep(.knovum-docx-wrapper) {
-  background: transparent;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-}
-.word-preview-host :deep(section.knovum-docx) {
-  margin-bottom: 0;
-  background: #ffffff;
-  color: #1a1a1a;
-  border: 1px solid rgb(0 0 0 / 0.08);
-  border-radius: 2px;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
-}
-</style>
+<style scoped src="./word-reading-surface.css"></style>

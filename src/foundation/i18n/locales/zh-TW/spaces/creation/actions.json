@@ -10,5 +10,6 @@
   "removeImageObject": "修補",
   "extractImageSelection": "裁出物件",
   "generateImageDepth": "相對深度",
-  "generateImage": "生成圖片"
+  "generateImage": "生成圖片",
+  "renderDocument": "渲染文件"
 }

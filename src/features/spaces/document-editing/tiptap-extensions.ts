@@ -4,10 +4,11 @@ import { FindAndReplace } from "@tiptap/extension-find-and-replace";
 import { Placeholder } from "@tiptap/extensions";
 import { Markdown } from "@tiptap/markdown";
 
-import { BlockKeyboardReorder, createEditorErgonomicsExtension } from "./tiptap-block-actions";
+import { BlockKeyboardReorder } from "./tiptap-block-actions";
 import { BlockMenuHighlight } from "./tiptap-block-highlight";
 import { createGroundedCitationExtension } from "./tiptap-citations";
 import { EditingResponder } from "./tiptap-editing-responder";
+import { createEditorErgonomicsExtension } from "./tiptap-editor-ergonomics";
 import {
   insertSpaceTiptapImages,
   TIPTAP_IMAGE_MIME_TYPES,

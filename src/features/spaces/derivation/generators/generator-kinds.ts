@@ -1,5 +1,7 @@
 import type { RoutingPurpose } from "../../../../shared/contracts/generated/RoutingPurpose";
 import type { VideoInputMode } from "../../../../shared/contracts/generated/VideoInputMode";
+import { contentFootprints } from "../../contracts/generated/contract-values";
+import type { DocumentOutputFormat } from "../../contracts/generated/DocumentOutputFormat";
 import type { SpaceNodeKind } from "../../model/nodes/node-payload";
 
 /** What a person has asked a generator for. */
@@ -9,6 +11,8 @@ export interface GeneratorRequest {
   inputMode: VideoInputMode;
   aspectRatio: string;
   durationSeconds: number;
+  /** Deliverable format for document generation; ignored by image and video generators. */
+  outputFormat: DocumentOutputFormat;
 }
 
 interface GeneratorKindDefinition {
@@ -30,7 +34,11 @@ interface GeneratorKindDefinition {
  * The mode and length a generator opens at. Only a video request carries either; the other kinds
  * hold them because one interface describes every request, and never send them.
  */
-const OPENING_REQUEST = { inputMode: "text-to-video", durationSeconds: 5 } as const;
+const OPENING_REQUEST = {
+  inputMode: "text-to-video",
+  durationSeconds: 5,
+  outputFormat: "markdown",
+} as const;
 
 /**
  * Everything a generator can make. One entry per output: the Action it starts, the executors it
@@ -66,15 +74,19 @@ export const GENERATOR_KINDS = {
     output: "markdown",
     purpose: "agent",
     openingRequest: { ...OPENING_REQUEST, aspectRatio: "3:4" },
-    parameters: (title, { prompt }) => ({ title, purpose: prompt }),
+    parameters: (title, { prompt, outputFormat }) => ({ title, purpose: prompt, outputFormat }),
   },
 } as const satisfies Record<string, GeneratorKindDefinition>;
 
 export type GeneratorKind = keyof typeof GENERATOR_KINDS;
 export const GENERATOR_KIND_IDS = Object.keys(GENERATOR_KINDS) as GeneratorKind[];
 
-/** The long edge of a generator's frame, in canvas units: large enough to read, small enough to place. */
-const FRAME_LONG_EDGE = 360;
+/** Matches each generator's frame to the default canvas footprint its output actually occupies. */
+const FRAME_LONG_EDGE_BY_KIND: Record<GeneratorKind, number> = {
+  image: contentFootprints.image.preferredLongEdge,
+  video: contentFootprints.video.preferredLongEdge,
+  document: contentFootprints.file.preferredLongEdge,
+};
 
 /** The two numbers a ratio is written as. */
 function ratioSides(aspectRatio: string): [number, number] {
@@ -88,9 +100,9 @@ export function aspectRatioValue(aspectRatio: string) {
   return width / height;
 }
 
-export function generatorFrameSize(aspectRatio: string) {
+export function generatorFrameSize(kind: GeneratorKind, aspectRatio: string) {
   const [width, height] = ratioSides(aspectRatio);
-  const scale = FRAME_LONG_EDGE / Math.max(width, height);
+  const scale = FRAME_LONG_EDGE_BY_KIND[kind] / Math.max(width, height);
   return { width: width * scale, height: height * scale };
 }
 

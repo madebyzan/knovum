@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { useTemplateRef } from "vue";
+import { provide, useTemplateRef } from "vue";
 
 import { isScrollableTarget } from "../../../../../foundation/dom/scrollable-target";
+import { canvasOverlayCameraKey } from "../../contracts/canvas-overlay-camera";
 import type { CanvasCamera } from "../viewport/canvas-camera";
 import { useCameraStyle, worldTransform } from "../viewport/use-camera-style";
 
 /**
- * Product surfaces that live in canvas space (a generator's frame and composer) but take their
- * own input. The overlay is a sibling of the stage, never inside it: a press on a control here
- * must not also start a stage gesture, and must still reach the document so menus and popovers
- * dismiss as they do everywhere else. Keys and context menus stay here too, so typing a space is
- * not a pan and a right-click is not the canvas menu. Only the wheel is handed to the stage, so
- * the canvas pans and zooms over these surfaces the way it does over nodes.
+ * Product surfaces attached to canvas space:
+ * - Default slot (`#world`) scales with the canvas camera (frames and world-space objects).
+ * - `#screen` stays in 1:1 viewport pixel space so interactive floating panels (like the generator
+ *   composer) never suffer WebKit nested inverse-scale rasterization jitter while still sharing
+ *   the overlay input boundary (wheel-to-stage forwarding, keyboard/context-menu isolation).
  */
 const props = defineProps<{
   camera: CanvasCamera;
@@ -20,6 +20,10 @@ const props = defineProps<{
 }>();
 const world = useTemplateRef<HTMLElement>("world");
 useCameraStyle(props.camera, world, worldTransform);
+provide(canvasOverlayCameraKey, {
+  get: () => props.camera.get(),
+  observeFrames: (observer) => props.camera.observeFrames(observer),
+});
 
 function forwardWheel(event: WheelEvent) {
   if (!props.stageContent || isScrollableTarget(event.target)) return;
@@ -40,5 +44,6 @@ function forwardWheel(event: WheelEvent) {
     <div ref="world" class="absolute top-0 left-0 origin-top-left will-change-transform">
       <slot />
     </div>
+    <slot name="screen" />
   </div>
 </template>

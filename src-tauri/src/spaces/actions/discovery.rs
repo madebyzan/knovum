@@ -198,10 +198,13 @@ pub(crate) fn category(action_id: &str) -> SpaceActionCategory {
         "list-space-resources" | "search-knowledge" | "read-node" | "read-node-chunks" => {
             SpaceActionCategory::Reading
         }
-        "create-node" | "update-node" | "delete-nodes" => SpaceActionCategory::Content,
+        "create-node" | "update-node" | "delete-nodes" | "render-document" => {
+            SpaceActionCategory::Content
+        }
         "list-object-types"
         | "list-relations"
         | "list-provenance"
+        | "list-node-annotations"
         | "list-knowledge-events"
         | "find-relation-path"
         | "commit-knowledge-changes" => SpaceActionCategory::Knowledge,
@@ -256,6 +259,9 @@ pub(crate) fn summary(action_id: &str) -> &'static str {
             "List active and contested knowledge relations in the Space, optionally filtered by nodeId or relation kind."
         }
         "list-provenance" => "List source provenance records attached to one node or relation.",
+        "list-node-annotations" => {
+            "List user highlights, comments, area marks, and ink annotations attached to one Space node (PDF pages, spreadsheet ranges, or documents)."
+        }
         "list-knowledge-events" => {
             "Read temporal audit history for a Space or a specific knowledge entity."
         }
@@ -290,7 +296,10 @@ pub(crate) fn summary(action_id: &str) -> &'static str {
             "Slice a grid sticker sheet on a plain backdrop into individual 240x240 transparent sticker images without requiring a model."
         }
         "generate-document" => {
-            "Generate a grounded editable document from selected knowledge resources."
+            "Generate a grounded document from selected knowledge resources in editable Markdown or rendered file format (pdf, docx, pptx, txt)."
+        }
+        "render-document" => {
+            "Deterministically render an existing Space document/note node (passed via inputNodeIds) or inline Markdown into a downloadable file asset node (pdf, docx, pptx, txt, or html) on the canvas."
         }
         _ => "Execute a registered Knovum Space Action.",
     }

@@ -53,7 +53,6 @@
     "searchPlaceholder": "ドキュメント内を検索…",
     "outline": "目次",
     "highlight": "ハイライト",
-    "addText": "テキストを追加",
     "draw": "描画",
     "wrapLines": "折り返し",
     "singleSlide": "スライド表示",
@@ -71,6 +70,11 @@
     "preview": "プレビュー",
     "followSelection": "選択に合わせて切替",
     "focusMode": "集中モード",
-    "exitFocusMode": "集中モードを終了"
+    "exitFocusMode": "集中モードを終了",
+    "annotations": "注釈",
+    "addComment": "コメントを追加",
+    "areaAnnotate": "範囲に注釈を付ける",
+    "promoteToNote": "キャンバスノートに昇格",
+    "noAnnotations": "注釈はまだありません"
   }
 }

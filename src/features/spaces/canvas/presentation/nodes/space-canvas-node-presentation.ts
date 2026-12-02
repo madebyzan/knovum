@@ -106,7 +106,7 @@ function mediaIdentity(data: Extract<SpaceNodePayload, { kind: "audio" | "video"
 function fileSubtitle(data: SpaceNodePayload) {
   switch (data.kind) {
     case "file":
-      return data.entries ? `${data.entries.length} entries` : data.fileName;
+      return data.entries ? `${data.entries.length} entries` : undefined;
     case "code":
       return data.previewLanguage;
     default:

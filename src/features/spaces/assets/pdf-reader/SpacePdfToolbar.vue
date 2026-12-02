@@ -14,7 +14,7 @@ defineProps<{
   areaMode: boolean;
   markupOpen: boolean;
   canMarkup: boolean;
-  modified: boolean;
+  annotationCount: number;
   currentPage: number;
   pageCount: number;
   scalePercent: number;
@@ -90,7 +90,10 @@ const { t } = useI18n();
         @click="emit('toggleMarkup')"
       >
         <PenTool class="size-3.5" :stroke-width="1.6" />
-        <span v-if="modified" class="absolute top-1 right-1 size-1.5 rounded-full bg-surface-accent" />
+        <span
+          v-if="annotationCount > 0"
+          class="absolute top-1 right-1 size-1.5 rounded-full bg-surface-accent"
+        />
       </UiIconButton>
       <span class="mx-0.5 h-3.5 w-px bg-stroke-divider" />
       <UiIconButton
@@ -106,7 +109,7 @@ const { t } = useI18n();
         type="button"
         class="min-w-9 rounded-sm px-1 py-0.5 text-center text-caption-sm text-fg-secondary tabular-nums hover:bg-surface-control-hover hover:text-fg-primary"
         :disabled="!session"
-        @click="session?.fitWidth()"
+        @click="session?.resetFit()"
       >
         {{ scalePercent }}%
       </button>

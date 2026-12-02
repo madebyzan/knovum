@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { CANVAS_FIT_MAX_ZOOM } from "../../../canvas-zoom";
 import { canvasPointFromScreen, zoomViewportAt } from "../../../viewport-math";
 import { fitCanvasObjects } from "../canvas-editor-navigation";
 
@@ -31,6 +32,10 @@ describe("Konva canvas viewport", () => {
       },
       [{ x: 2000, y: 1000, width: 400, height: 300 }],
     );
-    expect(viewport).toEqual({ x: -3900, y: -1900, zoom: 2 });
+    expect(viewport).toEqual({
+      x: (1000 - 400 * CANVAS_FIT_MAX_ZOOM) / 2 - 2000 * CANVAS_FIT_MAX_ZOOM,
+      y: (800 - 300 * CANVAS_FIT_MAX_ZOOM) / 2 - 1000 * CANVAS_FIT_MAX_ZOOM,
+      zoom: CANVAS_FIT_MAX_ZOOM,
+    });
   });
 });

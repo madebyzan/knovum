@@ -132,7 +132,20 @@
       "after": "Nachher",
       "addImage": "Bild hinzufügen",
       "split": "In einzelne Bilder trennen",
-      "cardPlaceholder": "Titel | Beschreibung…"
+      "editorial": "Bild & Text",
+      "mediaLeft": "Bild links, Text rechts",
+      "mediaRight": "Text links, Bild rechts",
+      "flipSide": "Bild- und Textseite tauschen",
+      "unwrapSingle": "Zur Einzelgrafik",
+      "addBeside": "Bild daneben hinzufügen",
+      "mergeAdjacent": "{count} benachbarte Bilder zu einer Galerie verbinden",
+      "mergeShort": "{count} verbinden",
+      "titlePlaceholder": "Titel…",
+      "descriptionPlaceholder": "Beschreibung eingeben…",
+      "alignTop": "Oben ausrichten",
+      "alignCenter": "Mittig ausrichten",
+      "replaceImage": "Bild ersetzen",
+      "resizeSplit": "Ziehen, um Breite anzupassen"
     }
   },
   "link": {

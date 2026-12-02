@@ -35,7 +35,11 @@ const props = defineProps<{
   spaceId: string;
 }>();
 const emit = defineEmits<{ exchangeReady: [exchange: CanvasExchangePort] }>();
-defineSlots<{ "node-content"(props: CanvasNodeContentSlotProps): unknown; world(): unknown }>();
+defineSlots<{
+  "node-content"(props: CanvasNodeContentSlotProps): unknown;
+  world(): unknown;
+  "world-screen"(): unknown;
+}>();
 const session = useCanvasDocumentSession({
   snapshot: () => props.sceneInput.editSnapshot,
   persistence: () => props.persistence,
@@ -117,6 +121,9 @@ onBeforeUnmount(() => {
     </template>
     <template #world>
       <slot name="world" />
+    </template>
+    <template #world-screen>
+      <slot name="world-screen" />
     </template>
   </KonvaCanvasSurface>
 </template>

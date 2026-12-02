@@ -1,10 +1,16 @@
+/// Reserved non-routable HTTPS prefix used inside workspace-rendered PDF/DOCX/HTML/PPTX files so
+/// in-app readers recognize citation badges natively for hover previews and click-to-source navigation.
+/// Standalone exports strip all citations before parsing, so this prefix never reaches exported files.
+pub(crate) const CITATION_LINK_PREFIX: &str = "https://knovum.local/cite/";
+
 /// Conversion-only semantic model. Space persistence and asset authorization stay in Spaces.
 #[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct DocumentSource {
     pub title: String,
     pub markdown: String,
-    pub citations: Vec<Citation>,
+    #[serde(default)]
+    pub inline_citations: bool,
     pub images: Vec<ImageSource>,
     #[serde(default)]
     pub rendered_images: Vec<RenderedImage>,
@@ -29,17 +35,9 @@ pub(crate) struct RenderedImage {
 pub(crate) struct NoteSource {
     pub title: String,
     pub content: serde_json::Value,
-    pub citations: Vec<Citation>,
     pub images: Vec<ImageSource>,
     #[serde(default)]
     pub rendered_images: Vec<RenderedImage>,
-}
-
-#[derive(Debug, serde::Serialize, serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct Citation {
-    pub title: String,
-    pub quote: String,
 }
 
 #[derive(Debug, PartialEq)]
@@ -136,6 +134,7 @@ pub(crate) enum Inline {
         destination: String,
         alt: Vec<Inline>,
     },
+    Citation(u32),
     Task(bool),
     SoftBreak,
     HardBreak,

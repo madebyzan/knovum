@@ -39,7 +39,6 @@
     "blocked": {
       "preparing": "Las referencias aún se están preparando",
       "unreadable": "Quita primero las referencias que no se pueden leer",
-      "noPictures": "Este modo no usa imágenes; quítalas o elige otro modo",
       "onePicture": "Adjunta una imagen como primer fotograma",
       "twoPictures": "Adjunta una imagen para cada fotograma",
       "pictureRange": "Adjunta entre una y {count} imágenes",
@@ -64,5 +63,13 @@
     "document": "Generando documento",
     "image": "Generando imagen",
     "video": "Generando vídeo"
+  },
+  "outputFormat": "Formato de salida",
+  "outputFormats": {
+    "markdown": "Markdown",
+    "pdf": "PDF",
+    "docx": "Word (.docx)",
+    "pptx": "Presentación (.pptx)",
+    "txt": "Texto plano"
   }
 }

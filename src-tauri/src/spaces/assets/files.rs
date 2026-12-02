@@ -25,6 +25,20 @@ pub struct RefreshAssetRequest {
     pub known_modified_at: Option<u64>,
 }
 
+pub(crate) fn inspect_managed_asset(
+    app: &tauri::AppHandle,
+    source: &std::path::Path,
+    file_name: &str,
+    cancellation: &tokio_util::sync::CancellationToken,
+) -> Result<PreparedAsset, String> {
+    let canonical = authorize_spaces_asset(app, source)?;
+    let revision = content_revision(&canonical)?;
+    let mut asset = snapshot_to_imported(inspect_file(&canonical, file_name)?, revision.clone())?;
+    previews::enrich_visual(app, &canonical, &mut asset, cancellation)?;
+    super::enrichment::content::extract(app, &canonical, &revision, &mut asset, cancellation)?;
+    Ok(asset)
+}
+
 pub fn refresh_asset(
     app: &tauri::AppHandle,
     request: RefreshAssetRequest,

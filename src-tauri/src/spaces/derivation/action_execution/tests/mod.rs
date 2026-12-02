@@ -21,18 +21,30 @@ fn prepared() -> Value {
 #[test]
 fn text_action_parameters_project_to_strict_engine_requests() {
     let value = request_value(
+        "generate-document",
         "run",
         "space",
-        &json!({"title":"Doc","purpose":"Explain"}),
+        &json!({"title":"Doc","purpose":"Explain","outputFormat":"pdf"}),
         &prepared(),
     )
     .unwrap();
     decode::<grounded_document::GenerateGroundedDocumentRequest>(value).unwrap();
+
+    let render = request_value(
+        "render-document",
+        "run",
+        "space",
+        &json!({"title":"Doc","format":"docx","markdown":"# Hello"}),
+        &json!({"outputNodeId":"output","inputs":[]}),
+    )
+    .unwrap();
+    decode::<document_rendering::RenderDocumentRequest>(render).unwrap();
 }
 #[test]
 fn image_and_video_actions_project_to_strict_engine_requests() {
     let value = image_request(
         request_value(
+            "generate-image",
             "run",
             "space",
             &json!({"title":"Image", "prompt":"Explain", "aspectRatio":"1:1"}),
@@ -43,6 +55,7 @@ fn image_and_video_actions_project_to_strict_engine_requests() {
     .unwrap();
     decode::<visualization::GenerateVisualizationRequest>(value).unwrap();
     let value = request_value(
+        "generate-video",
         "run",
         "space",
         &json!({"title":"Video","prompt":"Explain","aspectRatio":"16:9","durationSeconds":5,"inputMode":"text-to-video"}),

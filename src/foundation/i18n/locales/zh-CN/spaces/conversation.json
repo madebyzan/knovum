@@ -162,16 +162,19 @@
   },
   "activity": {
     "thinking": "正在思考…",
-    "thought": "已思考",
-    "thoughtFor": "已思考 {seconds} 秒",
+    "thought": "思考过程",
+    "thoughtFor": "思考了 {seconds} 秒",
     "generating": "正在生成回复…",
     "running": "正在执行 · {count} 项操作",
-    "finished": "已执行 · {count} 项操作",
-    "recorded": "过程记录 · {count} 项操作",
     "tool": "执行工具",
     "invalidResult": "搜索结果无法显示",
     "noSources": "没有找到相关资料",
-    "plan": "执行计划"
+    "plan": "执行计划",
+    "thoughtForMinutes": "思考了 {minutes} 分 {seconds} 秒",
+    "actionsCount": "{count} 项操作",
+    "runningTool": "正在执行 {title}",
+    "input": "输入",
+    "output": "输出"
   },
   "askSelection": "问 Knovum",
   "extensions": {

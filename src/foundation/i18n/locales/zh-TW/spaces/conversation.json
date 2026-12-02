@@ -162,16 +162,19 @@
   },
   "activity": {
     "thinking": "正在思考…",
-    "thought": "已思考",
-    "thoughtFor": "已思考 {seconds} 秒",
+    "thought": "思考過程",
+    "thoughtFor": "思考了 {seconds} 秒",
     "generating": "正在生成回應…",
     "running": "正在執行 · {count} 項操作",
-    "finished": "已執行 · {count} 項操作",
-    "recorded": "製程記錄 · {count} 項操作",
     "tool": "執行工具",
     "invalidResult": "搜尋結果無法顯示",
     "noSources": "沒有找到相關資料",
-    "plan": "執行計劃"
+    "plan": "執行計劃",
+    "thoughtForMinutes": "思考了 {minutes} 分 {seconds} 秒",
+    "actionsCount": "{count} 項操作",
+    "runningTool": "正在執行 {title}",
+    "input": "輸入",
+    "output": "輸出"
   },
   "askSelection": "問 Knovum",
   "extensions": {

@@ -100,13 +100,50 @@ fn build_pending_output_content(
         }));
     }
     let output = match action_id {
-        "generate-document" => PendingOutputContent {
-            kind: "markdown",
-            data: json!({
-                "kind":"markdown","title":title,"text":"","derivationState":"pending"
-            }),
-            lineage: "Grounded document generated from selected knowledge",
-        },
+        "generate-document" => {
+            let output_format: crate::spaces::actions::catalog::parameters::DocumentOutputFormat =
+                match parameters.get("outputFormat") {
+                    Some(value) => serde_json::from_value(value.clone())
+                        .map_err(crate::spaces::db::json_error)?,
+                    None => Default::default(),
+                };
+            match output_format.render_format() {
+                None => PendingOutputContent {
+                    kind: "markdown",
+                    data: json!({
+                        "kind":"markdown","title":title,"text":"","derivationState":"pending"
+                    }),
+                    lineage: "Grounded document generated from selected knowledge",
+                },
+                Some(render_format) => PendingOutputContent {
+                    kind: "file",
+                    data: super::super::document_rendering::pending_file_payload(
+                        app,
+                        "generated",
+                        &title,
+                        render_format,
+                    )?,
+                    lineage: "Grounded document generated from selected knowledge",
+                },
+            }
+        }
+        "render-document" => {
+            let format: crate::spaces::actions::catalog::parameters::RenderDocumentFormat =
+                serde_json::from_value(
+                    parameters
+                        .get("format")
+                        .cloned()
+                        .ok_or("action-input-invalid: render-document requires format")?,
+                )
+                .map_err(crate::spaces::db::json_error)?;
+            PendingOutputContent {
+                kind: "file",
+                data: super::super::document_rendering::pending_file_payload(
+                    app, "rendered", &title, format,
+                )?,
+                lineage: "Document rendered from selected Space content",
+            }
+        }
         "generate-image" => PendingOutputContent {
             kind: "image",
             data: generated_image_content(app, &title)?,

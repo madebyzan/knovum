@@ -98,6 +98,7 @@ export function createConversationTaskSubmission(options: ConversationTaskSubmis
   function handleUpdate(update: ConversationTaskUpdate, submitted: number) {
     if (submitted !== generation || !state.live.value) return;
     state.live.value = recordLiveUpdate(state.live.value, update);
+    if (update.type === "tool_started") state.activityRevision.value += 1;
   }
 
   function clearPending(messageId: string) {

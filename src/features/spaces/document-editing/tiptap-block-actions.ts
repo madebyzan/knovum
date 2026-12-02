@@ -163,24 +163,3 @@ export const BlockKeyboardReorder = Extension.create({
     };
   },
 });
-
-export function createEditorErgonomicsExtension(onOpenAi?: () => void, onFocusTitle?: () => void) {
-  return Extension.create({
-    name: "spaceEditorErgonomics",
-    addKeyboardShortcuts() {
-      return {
-        "Mod-j": () => (onOpenAi && this.editor.isEditable ? (onOpenAi(), true) : false),
-        ArrowUp: () => {
-          const { empty, from } = this.editor.state.selection;
-          return onFocusTitle && empty && from <= 1 ? (onFocusTitle(), true) : false;
-        },
-        Backspace: () => {
-          const { empty, from, $from } = this.editor.state.selection;
-          if (!onFocusTitle || !empty || from !== 1) return false;
-          if ($from.parent.type.name !== "paragraph" || $from.parent.textContent.length > 0) return false;
-          return (onFocusTitle(), true);
-        },
-      };
-    },
-  });
-}

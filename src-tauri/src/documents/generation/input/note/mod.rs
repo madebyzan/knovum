@@ -8,14 +8,10 @@ mod preflight;
 mod table_cells;
 mod tables;
 
-use office_oxide::ir::{DocumentIR, Element, Heading, InlineContent, Paragraph, TextSpan};
+use office_oxide::ir::{DocumentIR, Element, Heading, InlineContent, TextSpan};
 
 use self::model::Node;
-use super::super::{
-    document::{Citation, NoteSource},
-    images::Images,
-    DocumentFormat,
-};
+use super::super::{document::NoteSource, images::Images, DocumentFormat};
 
 pub(super) fn parse(source: &NoteSource, format: DocumentFormat) -> Result<DocumentIR, String> {
     preflight::validate(source)?;
@@ -39,7 +35,6 @@ pub(super) fn parse(source: &NoteSource, format: DocumentFormat) -> Result<Docum
     if !title.is_empty() && !has_leading_title(&elements, &title) {
         elements.insert(0, heading(1, title.clone()));
     }
-    append_citations(&mut elements, &source.citations);
     Ok(super::super::structured::document(
         (!title.is_empty()).then_some(title),
         elements,
@@ -67,27 +62,6 @@ fn has_leading_title(elements: &[Element], title: &str) -> bool {
         matches!(element, Element::Heading(heading)
             if heading.level == 1 && office_oxide::ir::inline_to_text(&heading.content).trim() == title)
     })
-}
-
-fn append_citations(elements: &mut Vec<Element>, citations: &[Citation]) {
-    if citations.is_empty() {
-        return;
-    }
-    elements.push(heading(2, "Sources".into()));
-    for (index, citation) in citations.iter().enumerate() {
-        elements.push(Element::Paragraph(Paragraph {
-            content: vec![
-                InlineContent::Text(TextSpan::plain(format!("[C{}] ", index + 1))),
-                InlineContent::Text(TextSpan {
-                    text: citation.title.clone(),
-                    bold: true,
-                    ..Default::default()
-                }),
-                InlineContent::Text(TextSpan::plain(format!(" — {}", citation.quote))),
-            ],
-            ..Default::default()
-        }));
-    }
 }
 
 fn heading(level: u8, text: String) -> Element {

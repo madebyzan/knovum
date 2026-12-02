@@ -48,11 +48,14 @@ export function useConversationActivities(
 
   watch(selectedConversationId, () => {
     selection += 1;
-    eventsByRunId.value = {};
+    const activeId = activeRunId.value;
+    const preserved = activeId ? eventsByRunId.value[activeId] : undefined;
+    eventsByRunId.value = activeId && preserved ? { [activeId]: preserved } : {};
     error.value = undefined;
+    if (activeId) void follow(activeId);
   });
-  watch(revision, () => {
-    if (activeRunId.value && eventsByRunId.value[activeRunId.value] !== undefined) refresh(activeRunId.value);
+  watch([revision, activeRunId], () => {
+    if (activeRunId.value) void follow(activeRunId.value);
   });
 
   function inspect(runId: string) {

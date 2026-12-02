@@ -11,6 +11,7 @@ export interface RestoreFailedOptions {
 interface RetryDescriptor {
   run: RetryTask;
   settlement: "automatic" | "external";
+  forStatus: "failed" | "attention";
 }
 
 interface TaskRetryOptions {
@@ -63,16 +64,41 @@ export function createTaskRetryController({
     retryDescriptorByTaskId.set(task.id, {
       run: retryTask,
       settlement: options.settlement ?? "automatic",
+      forStatus: "failed",
     });
     trimHistory();
     return true;
   }
 
-  function setRetry(taskId: string, retryTask: RetryTask) {
+  function setRetry(taskId: string, retryTask: RetryTask, options: RestoreFailedOptions = {}) {
     const task = tasks.value.find((candidate) => candidate.id === taskId);
-    if (!task || task.status !== "failed") return;
-    retryDescriptorByTaskId.set(taskId, { run: retryTask, settlement: "automatic" });
+    if (!task || (task.status !== "failed" && task.status !== "attention")) return;
+    retryDescriptorByTaskId.set(taskId, {
+      run: retryTask,
+      settlement: options.settlement ?? "automatic",
+      forStatus: task.status,
+    });
     task.retryable = true;
+  }
+
+  function settle(task: AppTask, status: Exclude<AppTask["status"], "running">) {
+    observationRetryByTaskId.delete(task.id);
+    if (status !== "failed") {
+      retryDescriptorByTaskId.delete(task.id);
+      task.retryable = false;
+      return;
+    }
+    if (retryDescriptorByTaskId.get(task.id)?.forStatus === "attention") {
+      retryDescriptorByTaskId.delete(task.id);
+    }
+    if (!retryDescriptorByTaskId.has(task.id)) task.retryable = false;
+  }
+
+  function clearRetry(taskId: string) {
+    retryDescriptorByTaskId.delete(taskId);
+    if (observationRetryByTaskId.has(taskId)) return;
+    const task = tasks.value.find((candidate) => candidate.id === taskId);
+    if (task) task.retryable = false;
   }
 
   function markObservationUnavailable(taskId: string, message: string, retryTask: RetryTask) {
@@ -103,24 +129,35 @@ export function createTaskRetryController({
     }
   }
 
-  function failRetry(taskId: string, error: unknown) {
+  function failRetry(
+    taskId: string,
+    error: unknown,
+    previousStatus: "failed" | "attention",
+    settlement: "automatic" | "external",
+  ) {
     const current = tasks.value.find((candidate) => candidate.id === taskId);
     if (current?.status === "failed") {
       current.retryable = true;
       return;
     }
     if (current?.status !== "running") return;
-    externallySettledTaskIds.delete(taskId);
-    current.status = "failed";
+    if (previousStatus === "attention" && settlement === "external") {
+      current.status = "attention";
+    } else {
+      externallySettledTaskIds.delete(taskId);
+      current.status = "failed";
+    }
     current.statusMessage = getErrorMessage(error);
     current.retryable = true;
   }
 
   async function retry(taskId: string) {
     const task = tasks.value.find((candidate) => candidate.id === taskId);
-    if (task?.status === "attention") return retryObservation(taskId, task);
+    if (task?.status === "attention" && observationRetryByTaskId.has(taskId))
+      return retryObservation(taskId, task);
     const retryDescriptor = retryDescriptorByTaskId.get(taskId);
-    if (!task || task.status !== "failed" || !retryDescriptor) return;
+    if (!task || (task.status !== "failed" && task.status !== "attention") || !retryDescriptor) return;
+    const previousStatus = task.status;
     task.status = "running";
     task.retryable = false;
     delete task.progress;
@@ -129,7 +166,7 @@ export function createTaskRetryController({
       await retryDescriptor.run();
       succeed(taskId);
     } catch (error) {
-      failRetry(taskId, error);
+      failRetry(taskId, error, previousStatus, retryDescriptor.settlement);
     }
   }
 
@@ -144,6 +181,8 @@ export function createTaskRetryController({
     },
     restoreFailed,
     setRetry,
+    clearRetry,
+    settle,
     markObservationUnavailable,
     resumeObservation,
     retry,

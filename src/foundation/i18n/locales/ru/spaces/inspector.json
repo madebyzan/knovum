@@ -53,7 +53,6 @@
     "searchPlaceholder": "Поиск в документе…",
     "outline": "Оглавление",
     "highlight": "Выделить",
-    "addText": "Добавить текст",
     "draw": "Рисовать",
     "wrapLines": "Перенос строк",
     "singleSlide": "По слайдам",
@@ -71,6 +70,11 @@
     "preview": "Предпросмотр",
     "followSelection": "Переключать по выбору",
     "focusMode": "Режим фокуса",
-    "exitFocusMode": "Выйти из режима фокуса"
+    "exitFocusMode": "Выйти из режима фокуса",
+    "annotations": "Аннотации",
+    "addComment": "Добавить комментарий",
+    "areaAnnotate": "Аннотировать область",
+    "promoteToNote": "Создать заметку на холсте",
+    "noAnnotations": "Аннотаций пока нет"
   }
 }

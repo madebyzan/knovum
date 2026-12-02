@@ -34,8 +34,8 @@
       "placeholder": "讓 Knovum 寫作、改寫或起草…",
       "followUpPlaceholder": "繼續告訴 Knovum 如何調整…",
       "thinking": "Knovum 正在思考…",
-      "thought": "已思考",
-      "thoughtFor": "已思考 {seconds} 秒",
+      "thought": "思考過程",
+      "thoughtFor": "思考了 {seconds} 秒",
       "generating": "Knovum 正在寫作…",
       "stop": "停止",
       "replace": "取代選取內容",
@@ -132,7 +132,20 @@
       "after": "對比後",
       "addImage": "新增圖片",
       "split": "拆分為獨立圖片",
-      "cardPlaceholder": "標題 | 卡片說明…"
+      "editorial": "圖文",
+      "mediaLeft": "左圖右文",
+      "mediaRight": "右圖左文",
+      "flipSide": "左右互換",
+      "unwrapSingle": "還原為單圖",
+      "addBeside": "新增並排圖片",
+      "mergeAdjacent": "合併相鄰的 {count} 張圖片為圖組",
+      "mergeShort": "合併 {count} 圖",
+      "titlePlaceholder": "輸入標題…",
+      "descriptionPlaceholder": "輸入圖文說明…",
+      "alignTop": "頂部對齊",
+      "alignCenter": "置中對齊",
+      "replaceImage": "更換圖片",
+      "resizeSplit": "拖動調整圖文比例"
     }
   },
   "link": {

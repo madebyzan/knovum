@@ -1,4 +1,4 @@
-import { shallowRef, type Ref, type ShallowRef } from "vue";
+import { onBeforeUnmount, shallowRef, watch, type Ref, type ShallowRef } from "vue";
 
 import { normalizeBoxToPage, type PdfNormalizedRect } from "../../reading/pdf-rect-geometry";
 
@@ -42,6 +42,13 @@ export function usePdfAreaSelect(
     };
   }
 
+  function cancel() {
+    globalThis.removeEventListener("mousemove", onMouseMove);
+    globalThis.removeEventListener("mouseup", finishDrag);
+    origin = undefined;
+    marquee.value = undefined;
+  }
+
   function finishDrag(event: MouseEvent) {
     globalThis.removeEventListener("mousemove", onMouseMove);
     globalThis.removeEventListener("mouseup", finishDrag);
@@ -64,6 +71,7 @@ export function usePdfAreaSelect(
 
   function onMouseDown(event: MouseEvent) {
     if (event.button !== 0 || !(areaMode.value || event.altKey)) return;
+    cancel();
     const target = event.target instanceof Element ? event.target : null;
     const pageElement = target?.closest<HTMLElement>(".page[data-page-number]");
     const host = containerRef.value;
@@ -88,6 +96,11 @@ export function usePdfAreaSelect(
     globalThis.addEventListener("mousemove", onMouseMove);
     globalThis.addEventListener("mouseup", finishDrag);
   }
+
+  watch(areaMode, (enabled) => {
+    if (!enabled) cancel();
+  });
+  onBeforeUnmount(cancel);
 
   return { marquee, onMouseDown };
 }

@@ -1,5 +1,5 @@
 use super::super::{
-    document::{Block, Citation, Inline},
+    document::{Block, Inline},
     markdown, text,
 };
 use super::{fixture, source};
@@ -25,24 +25,6 @@ fn a_distinct_body_heading_is_not_removed() {
         document.blocks[0],
         Block::Heading { level: 1, .. }
     ));
-}
-
-#[test]
-fn citations_are_literal_structured_content() {
-    let mut input = source("Body");
-    input.citations.push(Citation {
-        title: "[title] **not markup**".into(),
-        quote: "*quote*\n# not a heading".into(),
-    });
-    let document = markdown::parse(&input).unwrap();
-    let Block::Paragraph(content) = document.blocks.last().unwrap() else {
-        panic!("expected a source paragraph");
-    };
-    assert_eq!(content.len(), 3);
-    assert_eq!(
-        text::inline_text(content, true),
-        "[C1] [title] **not markup** — *quote*\n# not a heading"
-    );
 }
 
 #[test]
@@ -189,7 +171,7 @@ fn callout_mermaid_and_cjk_inline_math_render_across_all_formats() {
     let input = DocumentSource {
         title: "中国股市研究".into(),
         markdown: md,
-        citations: vec![],
+        inline_citations: false,
         images: vec![],
         rendered_images: vec![RenderedImage {
             destination: diagram_destination(diagram),
@@ -232,4 +214,39 @@ fn callout_mermaid_and_cjk_inline_math_render_across_all_formats() {
         "PDF output too small ({} bytes); CJK font may be missing",
         pdf.len()
     );
+}
+
+#[test]
+fn workspace_inline_citations_render_as_linked_badges_without_appending_sources_section() {
+    use super::super::DocumentFormat;
+    let mut input =
+        source("中文结论 [C1][C2]，[参见 [C2]](https://example.com)，保留代码 `[C3]`。");
+    input.title = "摘要".into();
+    input.inline_citations = true;
+
+    let pdf_source = super::super::pdf::tests::render_source(&input).unwrap();
+    assert!(pdf_source.contains("#link(\"https://knovum.local/cite/1\")"));
+    assert!(pdf_source.contains("#link(\"https://knovum.local/cite/2\")"));
+    assert!(!pdf_source.contains("[C2]"));
+    assert!(!pdf_source.contains("Sources"));
+    assert!(pdf_source.contains("#raw(\"[C3]\")"));
+    assert!(DocumentFormat::Pdf
+        .render(&input)
+        .unwrap()
+        .starts_with(b"%PDF-"));
+
+    let html = String::from_utf8(DocumentFormat::Html.render(&input).unwrap()).unwrap();
+    assert!(html.contains("class=\"knovum-cite\""));
+    assert!(html.contains("href=\"https://knovum.local/cite/1\""));
+    assert!(html.contains("data-citation-index=\"2\""));
+    assert!(html.contains("参见 [2]"));
+    assert!(!html.contains("<h2>Sources</h2>"));
+
+    let docx = DocumentFormat::Docx.render(&input).unwrap();
+    assert!(docx.starts_with(b"PK"));
+    let pptx = DocumentFormat::Pptx.render(&input).unwrap();
+    assert!(pptx.starts_with(b"PK"));
+    let txt = String::from_utf8(DocumentFormat::Text.render(&input).unwrap()).unwrap();
+    assert!(txt.contains("中文结论 [1][2]，参见 [2]"));
+    assert!(!txt.contains("Sources"));
 }

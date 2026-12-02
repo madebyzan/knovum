@@ -1,5 +1,7 @@
 import type { PDFDocumentProxy } from "pdfjs-dist/types/src/display/api";
 
+import type { UiOutlineItem } from "../../../../shared/ui/UiOutlineRail.vue";
+
 export interface PdfBookmark {
   title: string;
   page: number;
@@ -55,4 +57,27 @@ export async function loadPdfOutline(doc: PDFDocumentProxy): Promise<readonly Pd
   } catch {
     return [];
   }
+}
+
+/** Projects PDF bookmarks to the shared floating reader outline rail contract. */
+export function pdfBookmarksToOutlineItems(bookmarks: readonly PdfBookmark[]): readonly UiOutlineItem[] {
+  if (bookmarks.length <= 1) return [];
+  return bookmarks.map((bookmark, index) => ({
+    id: String(index),
+    label: bookmark.title,
+    level: bookmark.level + 1,
+    meta: `p.${bookmark.page}`,
+  }));
+}
+
+/** Resolves the active bookmark index for a 1-based PDF page number. */
+export function resolveActivePdfBookmarkId(
+  bookmarks: readonly PdfBookmark[],
+  currentPage: number,
+): string | undefined {
+  if (bookmarks.length <= 1) return undefined;
+  const exact = bookmarks.findIndex((bookmark) => bookmark.page === currentPage);
+  if (exact >= 0) return String(exact);
+  const previous = bookmarks.findLastIndex((bookmark) => bookmark.page < currentPage);
+  return String(previous >= 0 ? previous : 0);
 }

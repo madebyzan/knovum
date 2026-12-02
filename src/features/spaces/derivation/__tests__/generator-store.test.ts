@@ -48,11 +48,11 @@ it("opens where the person is looking, or beside what they selected with it as r
   const store = useCanvasGeneratorStore();
   store.open("image", { center: { x: 0, y: 0 } });
   const [image] = store.generators;
-  expect(generatorFrame(image!)).toEqual({ x: -180, y: -180, width: 360, height: 360 });
+  expect(generatorFrame(image!)).toEqual({ x: -140, y: -140, width: 280, height: 280 });
   store.update(image!.id, { prompt: "kept" });
   store.open("video", { beside: { x: 0, y: 0, width: 200, height: 100 } }, ["photo", "photo"]);
   const video = store.generators[1]!;
-  expect(generatorFrame(video)).toEqual({ x: 248, y: 0, width: 360, height: 202.5 });
+  expect(generatorFrame(video)).toEqual({ x: 248, y: 0, width: 304, height: 171 });
   expect(video.references).toEqual(["photo"]);
   expect(store.active?.id).toBe(video.id);
   expect([store.takePromptFocus(video.id), store.takePromptFocus(video.id)]).toEqual([true, false]);
@@ -74,7 +74,7 @@ it("asks for the output in its own frame, named by the prompt, from the referenc
         aspectRatio: "1:1",
       },
       target: TARGET,
-      outputFrame: { x: -180, y: -180, width: 360, height: 360 },
+      outputFrame: { x: -140, y: -140, width: 280, height: 280 },
     }),
   );
   expect(store.active).toBeUndefined();
@@ -86,7 +86,7 @@ it("sends the video mode the person chose, with the frame and length they kept",
   const { store, id } = ready("video");
   expect(store.generators[0]).toMatchObject({ inputMode: "text-to-video", durationSeconds: 5 });
   store.update(id, { inputMode: "first-last-frame", aspectRatio: "9:16", durationSeconds: 10 });
-  expect(generatorFrame(store.generators[0]!)).toMatchObject({ x: -101.25, y: -180 });
+  expect(generatorFrame(store.generators[0]!)).toMatchObject({ x: -85.5, y: -152 });
   await store.generate(id, [SOURCE]);
   expect(start).toHaveBeenCalledWith(
     expect.objectContaining({
@@ -195,5 +195,5 @@ it("generates once it is asked for something by someone, and uploads land to its
   expect(canGenerate({ ...generator, prompt: "  " })).toBe(false);
   expect(canGenerate({ ...generator, target: undefined })).toBe(false);
   expect(canGenerate({ ...generator, submission: "starting" })).toBe(false);
-  expect(uploadPosition(generator)).toEqual({ x: -180 - 48 - 360, y: -180 });
+  expect(uploadPosition(generator)).toEqual({ x: -140 - 48 - 280, y: -140 });
 });

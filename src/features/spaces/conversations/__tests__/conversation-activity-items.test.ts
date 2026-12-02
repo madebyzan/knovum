@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ConversationMessage } from "../../contracts/generated/ConversationMessage";
-import { conversationToolItems } from "../conversation-activity-items";
+import { conversationToolItems, formatActivityInline } from "../conversation-activity-items";
 import { runEvent } from "./support/conversation-transcripts";
 
 const labels = { action: (actionId: string) => actionId, default: "Tool" };
@@ -53,7 +53,7 @@ describe("conversation tool activity", () => {
     ]);
   });
 
-  it("projects external tool updates using the owned context field", () => {
+  it("projects external tool updates preserving separate input context and output", () => {
     expect(
       items([
         runEvent(
@@ -63,11 +63,19 @@ describe("conversation tool activity", () => {
         ),
         runEvent(
           "external_agent_tool_updated",
-          { toolCallId: "call", status: "completed", context: "Read 128 bytes" },
+          { toolCallId: "call", status: "completed", output: "Read 128 bytes" },
           2,
         ),
       ]),
-    ).toEqual([{ id: "call", title: "Read file", status: "completed", context: "Read 128 bytes" }]);
+    ).toEqual([
+      {
+        id: "call",
+        title: "Read file",
+        status: "completed",
+        context: "/audio.wav",
+        output: "Read 128 bytes",
+      },
+    ]);
   });
 
   it("attaches MCP progress to the tool it reports on and keeps it across later updates", () => {
@@ -108,5 +116,11 @@ describe("conversation tool activity", () => {
         ),
       ]),
     ).toEqual([]);
+  });
+
+  it("formats tool context inline as-is without rewriting values", () => {
+    expect(formatActivityInline({ query: "audio" })).toBe('{"query":"audio"}');
+    expect(formatActivityInline("  /audio.wav \n")).toBe("/audio.wav");
+    expect(formatActivityInline(undefined)).toBeUndefined();
   });
 });

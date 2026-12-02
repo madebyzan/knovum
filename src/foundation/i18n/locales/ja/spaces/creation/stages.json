@@ -8,5 +8,13 @@
   "preparingSubtitles": "トランスクリプトの字幕を準備中…",
   "renderingSubtitles": "ビデオに字幕をレンダリングしています…",
   "savingResource": "派生ビデオの保存…",
-  "recognizingSubtitles": "字幕を認識中…"
+  "recognizingSubtitles": "字幕を認識中…",
+  "preparingSources": "参照ソースを準備しています…",
+  "rendering": "ドキュメントをレンダリングしています…",
+  "renderingSource": "元画像を準備しています…",
+  "preparingResources": "ローカルモデルリソースを準備しています…",
+  "processing": "画像を処理しています…",
+  "publishing": "結果を保存しています…",
+  "preparingVideoEdit": "動画素材を準備しています…",
+  "renderingVideoEdit": "編集済み動画をレンダリングしています…"
 }

@@ -39,7 +39,6 @@
     "blocked": {
       "preparing": "Les références sont encore en préparation",
       "unreadable": "Retirez d’abord les références illisibles",
-      "noPictures": "Ce mode n’utilise aucune image ; retirez-les ou choisissez un autre mode",
       "onePicture": "Ajoutez une image de début",
       "twoPictures": "Ajoutez une image de début et une image de fin",
       "pictureRange": "Ajoutez entre une et {count} images",
@@ -64,5 +63,13 @@
     "document": "Génération du document",
     "image": "Génération de l’image",
     "video": "Génération de la vidéo"
+  },
+  "outputFormat": "Format de sortie",
+  "outputFormats": {
+    "markdown": "Markdown",
+    "pdf": "PDF",
+    "docx": "Word (.docx)",
+    "pptx": "Diapositives (.pptx)",
+    "txt": "Texte brut"
   }
 }

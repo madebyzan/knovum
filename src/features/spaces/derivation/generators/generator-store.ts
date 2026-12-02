@@ -47,8 +47,8 @@ export const useCanvasGeneratorStore = defineStore("spaces-canvas-generators", (
       if (changes.aspectRatio !== undefined && changes.aspectRatio !== generator.aspectRatio) {
         // A new frame is a new shape, not a new place: resize around the centre so the composer
         // beneath it does not jump sideways when the person or the chosen model changes the ratio.
-        const before = generatorFrameSize(generator.aspectRatio);
-        const after = generatorFrameSize(changes.aspectRatio);
+        const before = generatorFrameSize(generator.kind, generator.aspectRatio);
+        const after = generatorFrameSize(generator.kind, changes.aspectRatio);
         next.x += (before.width - after.width) / 2;
         next.y += (before.height - after.height) / 2;
       }
@@ -61,7 +61,7 @@ export const useCanvasGeneratorStore = defineStore("spaces-canvas-generators", (
     if (!spaceId) return;
     deactivate();
     const openingRequest = GENERATOR_KINDS[kind].openingRequest;
-    const size = generatorFrameSize(openingRequest.aspectRatio);
+    const size = generatorFrameSize(kind, openingRequest.aspectRatio);
     // A draft that is still here keeps its place: a new one opens beside it rather than on top of it,
     // where the two frames' labels would be printed over each other.
     const origin = generatorOriginClearOf(placement, size, generators.value.map(generatorFrame));
@@ -152,24 +152,30 @@ export const useCanvasGeneratorStore = defineStore("spaces-canvas-generators", (
 
   /** `sources` are the generator's references, pinned by the caller at the moment it was asked. */
   async function generate(id: string, sources: readonly CreationSource[]) {
-    const generator = find(id);
-    if (!generator || !canGenerate(generator)) return;
-    const kind = GENERATOR_KINDS[generator.kind];
-    if (!(await admitAiRequirements([{ kind: "routed", purpose: kind.purpose, target: generator.target }])))
+    const initial = find(id);
+    if (!initial || !canGenerate(initial)) return;
+    const kind = GENERATOR_KINDS[initial.kind];
+    if (!(await admitAiRequirements([{ kind: "routed", purpose: kind.purpose, target: initial.target }])))
       return;
-    if (!find(id) || !canGenerate(find(id)!)) return;
+    const current = find(id);
+    if (!current || !canGenerate(current)) return;
     patch(id, { submission: "starting" });
     if (activeId.value === id) putAway();
     const run = await startDerivationAction({
       actionId: kind.actionId,
       sources,
-      parameters: kind.parameters(generatorTitle(generator.prompt), generator),
-      title: i18n.global.t(`spaces.creation.generator.task.${generator.kind}`),
-      target: generator.target,
-      outputFrame: generatorFrame(generator),
-      onUpdate: ({ state }) => {
+      parameters: kind.parameters(generatorTitle(current.prompt), current),
+      title: i18n.global.t(`spaces.creation.generator.task.${current.kind}`),
+      target: current.target,
+      outputFrame: generatorFrame(current),
+      onUpdate: ({ id: runId, state }) => {
+        const latest = find(id);
+        if (!latest) return;
         // The Run ended without publishing: the frame is the person's again, with what they asked.
-        if (UNPUBLISHED.has(state) && find(id)) patch(id, { submission: undefined });
+        if (UNPUBLISHED.has(state)) patch(id, { submission: undefined });
+        else if (state === "waiting" || state === "paused") patch(id, { submission: { runId, state } });
+        else if (typeof latest.submission === "object" && latest.submission.state)
+          patch(id, { submission: { runId } });
       },
     });
     if (find(id)?.submission === "starting") patch(id, { submission: run ? { runId: run.id } : undefined });

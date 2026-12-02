@@ -3,11 +3,7 @@ import { clamp } from "es-toolkit";
 import {
   dispatchPdfFind,
   loadPdfJs,
-  PDF_HIGHLIGHT_COLORS,
   PDF_RESOURCES,
-  resolveColorParam,
-  resolveEditorMode,
-  resolveSizeParam,
   type PdfReaderOpening,
   type PdfReaderSession,
   type PdfSearchMatches,
@@ -15,25 +11,14 @@ import {
 import { pdfFindAnchor } from "./pdf-find-anchor";
 import { loadPdfOutline } from "./pdf-outline";
 import { renderPdfPageThumbnail, renderPdfRegionPng } from "./pdf-region-render";
+import { createPdfScaleController } from "./pdf-scale";
 
-const MIN_SCALE = 0.25;
-const MAX_SCALE = 5;
-const ZOOM_STEP = 1.15;
 const FIND_NOT_FOUND = 1;
 
-interface AnnotationStorageCallbacks {
-  onSetModified: (() => void) | null;
-  onResetModified: (() => void) | null;
-  resetModified(): void;
-}
-
-interface PdfViewerEditorHost {
-  annotationEditorUIManager?: { undo(): void; redo(): void; delete(): void } | null;
-}
-
 /**
- * Opens a PDF with Mozilla pdf.js text layer, find controller, bookmark outline, thumbnail & crop
- * renderers, spread/rotation controls, and native AnnotationEditor + ISO PDF save.
+ * Opens an immutable PDF in Mozilla pdf.js with text layer, find controller, bookmark outline,
+ * thumbnail & crop renderers, and spread/rotation controls. Annotations live in Knovum's SQLite
+ * overlay rather than mutating the PDF binary on disk.
  */
 export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReaderSession> {
   const { pdfjs, viewer: components } = await loadPdfJs();
@@ -48,7 +33,6 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     findController,
     removePageBorders: true,
     annotationEditorMode: pdfjs.AnnotationEditorType.NONE,
-    annotationEditorHighlightColors: PDF_HIGHLIGHT_COLORS,
   });
   linkService.setViewer(viewer);
 
@@ -63,12 +47,10 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
   });
   const doc = await task.promise;
 
-  const storage = doc.annotationStorage as unknown as AnnotationStorageCallbacks;
-  storage.onSetModified = () => opening.onModifiedChange?.(true);
-  storage.onResetModified = () => opening.onModifiedChange?.(false);
-
   const passage = opening.passage?.replace(/\s+/g, " ").trim();
   let anchor = passage ? pdfFindAnchor(passage) : undefined;
+  const scale = createPdfScaleController(opening.container, viewer);
+
   eventBus.on(
     "updatefindcontrolstate",
     ({ state, matchesCount }: { state: number; matchesCount?: PdfSearchMatches }) => {
@@ -88,13 +70,16 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
   eventBus.on("pagerendered", ({ pageNumber }: { pageNumber: number }) =>
     opening.onPageRendered?.(pageNumber),
   );
-  eventBus.on("scalechanging", ({ scale }: { scale: number }) =>
-    opening.onScaleChange?.(Math.round(scale * 100)),
+  eventBus.on("annotationlayerrendered", ({ pageNumber }: { pageNumber: number }) =>
+    opening.onPageRendered?.(pageNumber),
+  );
+  eventBus.on("scalechanging", ({ scale: nextScale }: { scale: number }) =>
+    opening.onScaleChange?.(Math.round(nextScale * 100)),
   );
   eventBus.on("pagesinit", () => {
-    viewer.currentScaleValue = "page-width";
     const page = clamp(opening.page, 1, doc.numPages);
     viewer.currentPageNumber = page;
+    scale.markReady();
     opening.onPageChange(page, doc.numPages);
     opening.onScaleChange?.(Math.round(viewer.currentScale * 100));
     if (passage) dispatchPdfFind(eventBus, passage);
@@ -114,21 +99,17 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
       anchor = normalized ? pdfFindAnchor(normalized) : undefined;
       if (normalized) dispatchPdfFind(eventBus, normalized);
     },
-    zoom(direction) {
-      const scale = viewer.currentScale * ZOOM_STEP ** direction;
-      viewer.currentScale = clamp(scale, MIN_SCALE, MAX_SCALE);
-    },
-    fitWidth: () => {
-      viewer.currentScaleValue = "page-width";
-    },
-    fitPage: () => {
-      viewer.currentScaleValue = "page-fit";
-    },
+    zoom: (direction) => scale.zoom(direction),
+    resetFit: () => scale.resetFit(),
+    fitWidth: () => scale.fitWidth(),
+    fitPage: () => scale.fitPage(),
     setSpreadMode: (mode) => {
       viewer.spreadMode = mode;
+      scale.refit();
     },
     rotate: (delta) => {
       viewer.pagesRotation = (viewer.pagesRotation + delta + 360) % 360;
+      scale.refit();
     },
     find(query, direction) {
       anchor = undefined;
@@ -148,34 +129,10 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
       dispatchPdfFind(eventBus, "");
       opening.onMatches?.({ current: 0, total: 0 });
     },
-    setAnnotationTool: (tool) => {
-      viewer.annotationEditorMode = { mode: resolveEditorMode(pdfjs.AnnotationEditorType, tool) };
-    },
-    setEditorColor: (tool, hex) => {
-      eventBus.dispatch("switchannotationeditorparams", {
-        type: resolveColorParam(pdfjs.AnnotationEditorParamsType, tool),
-        value: hex,
-      });
-    },
-    setEditorSize: (tool, value) => {
-      eventBus.dispatch("switchannotationeditorparams", {
-        type: resolveSizeParam(pdfjs.AnnotationEditorParamsType, tool),
-        value,
-      });
-    },
-    undo: () => (viewer as unknown as PdfViewerEditorHost).annotationEditorUIManager?.undo(),
-    redo: () => (viewer as unknown as PdfViewerEditorHost).annotationEditorUIManager?.redo(),
-    deleteSelected: () => (viewer as unknown as PdfViewerEditorHost).annotationEditorUIManager?.delete(),
     renderThumbnail: (page, canvas, width) => renderPdfPageThumbnail(doc, page, canvas, width),
     renderRegionPng: (page, rect) => renderPdfRegionPng(doc, page, rect, viewer.pagesRotation),
-    async saveDocument() {
-      const bytes = await doc.saveDocument();
-      storage.resetModified();
-      return new Uint8Array(bytes);
-    },
     async close() {
-      storage.onSetModified = null;
-      storage.onResetModified = null;
+      scale.dispose();
       viewer.setDocument(null);
       linkService.setDocument(null);
       await task.destroy();

@@ -16,10 +16,10 @@ import { highlightContainerCodeBlocks } from "../code-highlighter";
 import { extractMarkdownHeadings, extractTiptapHeadings } from "../outline-headings";
 import SpaceReaderProseToolbar from "./SpaceReaderProseToolbar.vue";
 import { useDomBlockFind } from "./use-dom-block-find";
-import { useMarkdownReadingCitations } from "./use-markdown-reading-citations";
 import { useReaderActiveAnchor } from "./use-reader-active-anchor";
 import { useReaderTheme } from "./use-reader-theme";
 import { useReaderTypography } from "./use-reader-typography";
+import { useReadingCitations } from "./use-reading-citations";
 
 const props = defineProps<{
   node: SpaceCanvasNode<SpaceMarkdownPayload | SpaceNotePayload>;
@@ -37,7 +37,7 @@ const find = useDomBlockFind(proseRef);
 
 const isMarkdown = computed(() => props.node.data.kind === "markdown");
 const markdownText = computed(() => (props.node.data.kind === "markdown" ? props.node.data.text : ""));
-const readingCitations = useMarkdownReadingCitations(() => props.node);
+const readingCitations = useReadingCitations(() => props.node);
 const noteHtml = computed(() =>
   props.node.data.kind === "note" ? canvasTextHtml(props.node.data.tiptapContent, "note") : "",
 );

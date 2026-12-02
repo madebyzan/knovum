@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, inject, provide } from "vue";
 
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import { pdfDocumentPath } from "../../assets/file-presentation";
+import SpaceCitationPreview from "../../conversations/presentation/SpaceCitationPreview.vue";
 import type { KnowledgeLocator } from "../../knowledge/model/schema/chunk";
 import type { KnowledgeChunk } from "../../knowledge/model/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
@@ -19,6 +20,7 @@ import type {
 import type { SourceReaderKind } from "../source-reader-target";
 import { isSpreadsheetPayload } from "../spreadsheet-sheet-projection";
 import type { SurfaceSelectionState } from "./use-reader-selection";
+import { useReadingCitations } from "./use-reading-citations";
 
 const SpacePdfReader = defineAsyncComponent(() => import("../../assets/pdf-reader/SpacePdfReader.vue"));
 const SpaceCodeReadingSurface = defineAsyncComponent(() => import("./SpaceCodeReadingSurface.vue"));
@@ -67,6 +69,9 @@ const pdfTargetPage = computed(() =>
   props.locator?.location.kind === "pdf" ? props.locator.location.page : undefined,
 );
 const isSpreadsheet = computed(() => isSpreadsheetPayload(props.node.data));
+const fileReadingCitations = useReadingCitations(() =>
+  props.node.data.kind === "file" ? props.node : undefined,
+);
 </script>
 
 <template>
@@ -75,8 +80,12 @@ const isSpreadsheet = computed(() => isSpreadsheetPayload(props.node.data));
     :node="node"
     :path="pdfPath"
     :page="pdfTargetPage"
+    :locate-nonce="locateNonce"
     :passage="quote"
     :recognized-pages="recognizedPdfPages"
+    @pointerover="fileReadingCitations.hover.onBodyPointerOver"
+    @pointerout="fileReadingCitations.hover.onBodyPointerOut"
+    @click.capture="fileReadingCitations.onCitationLinkClick"
     @page-change="emit('pdfPageChange', $event)"
   />
   <SpaceWordReadingSurface
@@ -84,6 +93,9 @@ const isSpreadsheet = computed(() => isSpreadsheetPayload(props.node.data));
     :node="node as SpaceCanvasNode<SpaceFilePayload>"
     :quote="quote"
     :locate-nonce="locateNonce"
+    @pointerover="fileReadingCitations.hover.onBodyPointerOver"
+    @pointerout="fileReadingCitations.hover.onBodyPointerOut"
+    @click.capture="fileReadingCitations.onCitationLinkClick"
   />
   <SpaceSlidesReadingSurface
     v-else-if="kind === 'slides' && node.data.kind === 'file'"
@@ -140,6 +152,7 @@ const isSpreadsheet = computed(() => isSpreadsheetPayload(props.node.data));
     :chunks="chunks"
     :loading="loading"
     :locator="locator"
+    :locate-nonce="locateNonce"
     :quote="quote"
     @surface-selection="emit('surfaceSelection', $event)"
   />
@@ -151,5 +164,11 @@ const isSpreadsheet = computed(() => isSpreadsheetPayload(props.node.data));
     :locator="locator"
     :locate-nonce="locateNonce"
     :quote="quote"
+  />
+  <SpaceCitationPreview
+    :state="fileReadingCitations.hover.active.value"
+    @open="fileReadingCitations.openCitation"
+    @preview-enter="fileReadingCitations.hover.onPreviewPointerEnter"
+    @preview-leave="fileReadingCitations.hover.onPreviewPointerLeave"
   />
 </template>

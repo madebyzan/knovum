@@ -38,6 +38,16 @@ fn framed_media_keeps_its_area_when_the_ratio_changes() {
     let fitted = fitted_size(&video, &current, SizingMode::Frame).unwrap();
     assert!((fitted.width * fitted.height - 60_000.0).abs() < 0.01);
     assert!((fitted.width / fitted.height - 0.5625).abs() < 0.0001);
+
+    let document = json!({"kind":"file","intrinsicWidth":210,"intrinsicHeight":297});
+    let framed_doc = Size {
+        width: 240.0,
+        height: 320.0,
+    };
+    let fitted_doc = fitted_size(&document, &framed_doc, SizingMode::Frame).unwrap();
+    let preview_height = fitted_doc.height - 48.0;
+    assert!((fitted_doc.width * preview_height - 240.0 * (320.0 - 48.0)).abs() < 0.01);
+    assert!((fitted_doc.width / preview_height - 210.0 / 297.0).abs() < 0.0001);
 }
 
 #[test]

@@ -10,6 +10,7 @@ import type { CanvasContentHeightMeasurement } from "../../contracts/canvas-edit
 import { CANVAS_NODE_HEADER_HEIGHT, PREVIEW_CAPTION_HEIGHT } from "../../node-size";
 import { canvasNodePresentationContext, type CanvasPreviewPolicy } from "../../preview/policy";
 import type { CanvasNodeLayoutV1 } from "../../schema/document";
+import { nodePayloadWork } from "./canvas-node-work";
 import { canvasTextPresentation } from "./canvas-text-appearance";
 import { spaceCanvasNodePresentation } from "./space-canvas-node-presentation";
 import SpaceCanvasCredential from "./SpaceCanvasCredential.vue";
@@ -64,6 +65,9 @@ const interactiveMedia = computed(
 );
 const visualOnly = computed(() => props.node.data.kind === "image" || props.node.data.kind === "video");
 const previewFirst = computed(() => ["audio", "file", "image", "video"].includes(props.node.data.kind));
+const showsFileFooter = computed(
+  () => props.node.data.kind === "file" && nodePayloadWork(props.node.data)?.surface !== "content",
+);
 const textPresentation = computed(() =>
   canvasTextPresentation(isNote.value ? "note" : "text", props.layout.appearance),
 );
@@ -160,20 +164,13 @@ const textPresentation = computed(() =>
         <SpaceCanvasNodeStatus :id="node.id" :data="node.data" />
       </div>
       <footer
-        v-if="node.data.kind === 'file'"
-        class="pointer-events-none flex shrink-0 items-center gap-2 border-t border-stroke-divider px-3 py-1.5"
+        v-if="showsFileFooter"
+        class="pointer-events-none flex shrink-0 items-center gap-2 border-t border-stroke-divider px-3"
         :style="{ height: `${PREVIEW_CAPTION_HEIGHT}px` }"
       >
-        <span class="min-w-0 flex-1">
-          <strong class="line-clamp-2 text-label leading-snug font-medium wrap-break-word">{{
-            presentation.title
-          }}</strong>
-          <span
-            v-if="showsSecondaryChrome && presentation.subtitle"
-            class="mt-0.5 block truncate text-caption-sm text-fg-tertiary"
-            >{{ presentation.subtitle }}</span
-          >
-        </span>
+        <strong class="line-clamp-2 min-w-0 flex-1 text-caption leading-4 font-medium wrap-break-word">{{
+          presentation.title
+        }}</strong>
         <SpaceCanvasNodeStatus :id="node.id" :data="node.data" />
       </footer>
       <div v-if="layout.fileSubpath && !visualOnly" class="shrink-0 px-3 pb-2">

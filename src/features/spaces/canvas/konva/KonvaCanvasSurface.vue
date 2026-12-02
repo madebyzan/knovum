@@ -17,7 +17,11 @@ import { useKonvaCanvasRuntime } from "./use-konva-canvas-runtime";
 
 const props = defineProps<CanvasSurfaceProps>();
 const emit = defineEmits<{ documentChange: [document: CanvasDocumentV1] }>();
-defineSlots<{ "node-content"(props: CanvasNodeContentSlotProps): unknown; world(): unknown }>();
+defineSlots<{
+  "node-content"(props: CanvasNodeContentSlotProps): unknown;
+  world(): unknown;
+  "world-screen"(): unknown;
+}>();
 const runtime = useKonvaCanvasRuntime(props, (document) => emit("documentChange", document));
 const { interactive, selectionChromeVisible, contentInteractionEnabled, cursorClass } =
   useCanvasInteractionModes(props, runtime);
@@ -142,6 +146,9 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
       :stage-content="runtime.stage.value?.getContent()"
     >
       <slot name="world" />
+      <template #screen>
+        <slot name="world-screen" />
+      </template>
     </CanvasWorldOverlay>
     <CanvasStructureHud
       :camera="runtime.viewport.camera"

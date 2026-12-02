@@ -18,13 +18,16 @@ export interface CanvasGenerator extends GeneratorRequest {
   references: readonly string[];
   target: TaskTarget | undefined;
   /** The Run it asked for, until that Run's output takes its place; "starting" until accepted. */
-  submission: "starting" | { runId: string } | undefined;
+  submission: "starting" | { runId: string; state?: "waiting" | "paused" } | undefined;
 }
 
 export type GeneratorPlacement = { center: CanvasPoint } | { beside: CanvasRect };
 
 export type GeneratorChanges = Partial<
-  Pick<CanvasGenerator, "prompt" | "inputMode" | "aspectRatio" | "durationSeconds" | "target">
+  Pick<
+    CanvasGenerator,
+    "prompt" | "inputMode" | "aspectRatio" | "durationSeconds" | "outputFormat" | "target"
+  >
 >;
 
 /** Room between a generator and what stands beside it, in canvas units. */
@@ -66,8 +69,8 @@ export function uploadPosition(generator: CanvasGenerator): CanvasPoint {
   return { x: x - GAP - width, y };
 }
 
-export function generatorFrame({ x, y, aspectRatio }: CanvasGenerator): OutputFrame {
-  return { x, y, ...generatorFrameSize(aspectRatio) };
+export function generatorFrame({ kind, x, y, aspectRatio }: CanvasGenerator): OutputFrame {
+  return { x, y, ...generatorFrameSize(kind, aspectRatio) };
 }
 
 /** Asked for something, by someone, and not already at work on it. */
