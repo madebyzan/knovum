@@ -189,6 +189,12 @@ fn write_inlines(output: &mut String, content: &[Inline], images: &Images) -> Re
                 push_escaped_attr(output, &alt_text);
                 output.push_str("\" />");
             }
+            Inline::Citation(index) => {
+                output.push_str(&format!(
+                    "<a class=\"knovum-cite\" href=\"{}{index}\" data-citation-index=\"{index}\">{index}</a>",
+                    super::document::CITATION_LINK_PREFIX
+                ));
+            }
             Inline::Task(checked) => {
                 if *checked {
                     output.push_str("<input disabled=\"\" type=\"checkbox\" checked=\"\"/> ");

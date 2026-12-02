@@ -10,5 +10,6 @@
   "removeImageObject": "Восстановлено",
   "extractImageSelection": "Вырезать объект",
   "generateImageDepth": "Относительная глубина",
-  "generateImage": "Создать изображение"
+  "generateImage": "Создать изображение",
+  "renderDocument": "Отрендерить документ"
 }

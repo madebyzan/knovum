@@ -63,6 +63,9 @@
     "list-provenance": {
       "$ref": "#/$defs/ProvenanceParameters"
     },
+    "list-node-annotations": {
+      "$ref": "#/$defs/NodeParameters"
+    },
     "list-knowledge-events": {
       "$ref": "#/$defs/KnowledgeEventsParameters"
     },
@@ -74,6 +77,9 @@
     },
     "generate-document": {
       "$ref": "#/$defs/PurposeParameters"
+    },
+    "render-document": {
+      "$ref": "#/$defs/RenderDocumentParameters"
     },
     "generate-image": {
       "$ref": "#/$defs/ImageParameters"
@@ -1289,6 +1295,17 @@
         }
       }
     },
+    "DocumentOutputFormat": {
+      "description": "Output format for `generate-document`: editable Markdown or a rendered document asset.",
+      "type": "string",
+      "enum": [
+        "markdown",
+        "pdf",
+        "docx",
+        "pptx",
+        "txt"
+      ]
+    },
     "PurposeParameters": {
       "required": [
         "title",
@@ -1305,6 +1322,55 @@
         "purpose": {
           "type": "string",
           "minLength": 1
+        },
+        "outputFormat": {
+          "$ref": "#/$defs/DocumentOutputFormat",
+          "default": "markdown"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RenderDocumentFormat": {
+      "description": "Binary or plain-text document format produced by deterministic document rendering.",
+      "type": "string",
+      "enum": [
+        "pdf",
+        "docx",
+        "pptx",
+        "txt",
+        "html"
+      ]
+    },
+    "RenderDocumentParameters": {
+      "required": [
+        "format"
+      ],
+      "title": "RenderDocumentParameters",
+      "type": "object",
+      "properties": {
+        "format": {
+          "description": "Target rendered file format (`pdf`, `docx`, `pptx`, `txt`, or `html`).",
+          "$ref": "#/$defs/RenderDocumentFormat"
+        },
+        "title": {
+          "description": "Output title. Required when rendering inline `markdown`; overrides the source node title when provided.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 512,
+          "default": null
+        },
+        "markdown": {
+          "description": "Inline Markdown to render directly without an existing source node. Mutually exclusive with `inputNodeIds`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 4194304,
+          "default": null
         }
       },
       "additionalProperties": false

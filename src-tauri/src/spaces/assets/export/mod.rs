@@ -1,6 +1,6 @@
 pub mod batch;
 mod capture;
-mod document;
+pub(crate) mod document;
 pub mod document_resource;
 mod files;
 mod image;
@@ -104,6 +104,23 @@ async fn write(
             .await?)
         }
         Export::Managed(managed) => {
+            if matches!(managed, Managed::Original) && payload["kind"] == "file" {
+                if let Some(format) = document_format_for_destination(&destination) {
+                    if let Some(source_markdown) =
+                        document::load_grounded_source_markdown(&app, node_id).await?
+                    {
+                        return document::write_standalone_markdown(
+                            &app,
+                            &payload,
+                            &source_markdown,
+                            format,
+                            &destination,
+                            cancellation,
+                        )
+                        .await;
+                    }
+                }
+            }
             let source = managed_source(&payload)?;
             let edit = payload.get("imageEdit").cloned().unwrap_or(Value::Null);
             write_managed(
@@ -180,6 +197,26 @@ pub async fn export_text(
         }
     })
     .await?)
+}
+
+fn document_format_for_destination(
+    destination: &Path,
+) -> Option<crate::documents::generation::DocumentFormat> {
+    use crate::documents::generation::DocumentFormat;
+    let ext = destination.extension()?.to_str()?;
+    if ext.eq_ignore_ascii_case("pdf") {
+        Some(DocumentFormat::Pdf)
+    } else if ext.eq_ignore_ascii_case("docx") {
+        Some(DocumentFormat::Docx)
+    } else if ext.eq_ignore_ascii_case("pptx") {
+        Some(DocumentFormat::Pptx)
+    } else if ext.eq_ignore_ascii_case("html") {
+        Some(DocumentFormat::Html)
+    } else if ext.eq_ignore_ascii_case("txt") {
+        Some(DocumentFormat::Text)
+    } else {
+        None
+    }
 }
 
 /// A managed asset, as the database records it.

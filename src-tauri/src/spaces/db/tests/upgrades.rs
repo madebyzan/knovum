@@ -628,3 +628,82 @@ async fn upgrading_0_0_7_unfreezes_unfinished_visual_targets() {
         ]
     );
 }
+
+#[tokio::test]
+async fn upgrading_0_0_8_unifies_action_ids_adds_annotations_and_grounded_source() {
+    let pool = shipped(8).await;
+    for statement in [
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s','space','S',1,1)",
+        "INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) \
+         VALUES('doc','s','markdown',0,0,'{\"kind\":\"markdown\",\"title\":\"Doc\",\"markdown\":\"Body\"}',1,1),\
+               ('pic','s','image',0,0,'{\"kind\":\"image\",\"title\":\"Pic\",\"sourceRevision\":\"rev\"}',1,1)",
+        "INSERT INTO spaces_knowledge_derivations(id,space_id,output_node_id,action_kind,action_version,engine,status,created_at,updated_at,completed_at) \
+         VALUES('d-doc','s','doc','draft-document',1,'ai','completed',1,1,2),\
+               ('d-img','s','pic','generate-visualization',1,'ai','completed',1,1,2)",
+        "INSERT INTO spaces_grounded_documents(derivation_id,citations,execution_source) \
+         VALUES('d-doc','[]','{}')",
+    ] {
+        sqlx::query(statement).execute(&pool).await.expect("fixture");
+    }
+    let digest = "a".repeat(64);
+    for (id, action_id, key) in [
+        ("inv-1", "draft-script", "k1"),
+        ("inv-2", "create-note", "k2"),
+        ("inv-3", "list-space-contents", "k3"),
+    ] {
+        sqlx::query(
+            "INSERT INTO spaces_action_invocations(id,principal_kind,principal_id,space_id,action_id,action_version,idempotency_key,request_digest,outcome_kind,outcome,created_at) \
+             VALUES($1,'user','u','s',$2,1,$3,$4,'projection','{}',1)",
+        )
+        .bind(id)
+        .bind(action_id)
+        .bind(key)
+        .bind(&digest)
+        .execute(&pool)
+        .await
+        .expect("invocation");
+    }
+
+    super::super::migrate(&pool).await.expect("upgrade");
+
+    assert_eq!(schema(&pool).await, schema(&super::migrated().await).await);
+    let derivations: Vec<(String, String)> =
+        sqlx::query_as("SELECT id, action_kind FROM spaces_knowledge_derivations ORDER BY id")
+            .fetch_all(&pool)
+            .await
+            .expect("derivations");
+    assert_eq!(
+        derivations,
+        [
+            ("d-doc".into(), "generate-document".into()),
+            ("d-img".into(), "generate-image".into()),
+        ]
+    );
+    let invocations: Vec<(String, String)> =
+        sqlx::query_as("SELECT id, action_id FROM spaces_action_invocations ORDER BY id")
+            .fetch_all(&pool)
+            .await
+            .expect("invocations");
+    assert_eq!(
+        invocations,
+        [
+            ("inv-1".into(), "generate-document".into()),
+            ("inv-2".into(), "create-node".into()),
+            ("inv-3".into(), "list-space-resources".into()),
+        ]
+    );
+    let source_markdown: Option<String> = sqlx::query_scalar(
+        "SELECT source_markdown FROM spaces_grounded_documents WHERE derivation_id='d-doc'",
+    )
+    .fetch_one(&pool)
+    .await
+    .expect("grounded document");
+    assert_eq!(source_markdown, None);
+    sqlx::query(
+        "INSERT INTO spaces_node_annotations(id,space_id,node_id,source_revision,kind,locator,created_at,updated_at) \
+         VALUES('ann-1','s','doc','rev','highlight','{\"sourceRevision\":\"rev\",\"location\":{\"kind\":\"markdown\"}}',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .expect("node annotations table is ready");
+}

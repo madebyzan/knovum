@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleStop, Pause, Play, X } from "@lucide/vue";
+import { CircleStop, Pause, Play } from "@lucide/vue";
 import { error as logError } from "@tauri-apps/plugin-log";
 import { computed, onBeforeUnmount, shallowRef, toRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -7,9 +7,9 @@ import { useI18n } from "vue-i18n";
 import { formatErrorDiagnostic } from "../../../../foundation/errors/error-format";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import type { PersistedAudioSpaceAsset } from "../audio-recording";
 import { useAudioRecorderController } from "../use-audio-recorder-controller";
+import SpaceAudioRecorderHeader from "./SpaceAudioRecorderHeader.vue";
 import SpaceAudioRecorderMeter from "./SpaceAudioRecorderMeter.vue";
 
 const open = defineModel<boolean>("open", { required: true });
@@ -40,13 +40,6 @@ const statusText = computed(() =>
           ? t("spaces.recording.paused")
           : t("spaces.recording.active"),
 );
-const deviceOptions = computed(() => [
-  { value: "", label: t("spaces.recording.microphone.default") },
-  ...controller.inputDevices.value.map((device, index) => ({
-    value: device.deviceId,
-    label: device.label || `${t("spaces.recording.microphone.select")} ${index + 1}`,
-  })),
-]);
 let transition = Promise.resolve();
 let disposed = false;
 onBeforeUnmount(() => {
@@ -64,9 +57,19 @@ function requestClose() {
   confirmingDiscard.value = false;
   open.value = false;
 }
-function onDeviceChange(deviceId: string) {
+function switchDevice(deviceId: string) {
   confirmingDiscard.value = false;
   void controller.switchDevice(deviceId).catch(reportLifecycleError);
+}
+function retryStart() {
+  const spaceId = props.spaceId;
+  transition = transition
+    .then(() =>
+      !disposed && open.value && props.spaceId === spaceId
+        ? controller.start().catch(reportLifecycleError)
+        : undefined,
+    )
+    .catch(reportLifecycleError);
 }
 watch(
   () => [open.value, props.spaceId] as const,
@@ -97,28 +100,13 @@ watch(
       class="w-76 overflow-hidden rounded-md border border-stroke-default bg-surface-overlay shadow-none"
       :aria-label="t('spaces.recording.note')"
     >
-      <header class="flex h-8 items-center gap-1.5 border-b border-stroke-divider px-2.5">
-        <span class="text-label font-medium text-fg-primary">{{ t("spaces.recording.note") }}</span>
-        <UiSelect
-          v-if="controller.inputDevices.value.length > 1 && !controller.isSaving.value"
-          :model-value="controller.selectedDeviceId.value"
-          size="sm"
-          class="ml-auto h-6 max-w-36 border-transparent bg-transparent px-1 text-caption-sm text-fg-secondary shadow-none"
-          :label="t('spaces.recording.microphone.select')"
-          :options="deviceOptions"
-          @update:model-value="onDeviceChange"
-        />
-        <UiIconButton
-          :label="t('common.cancel')"
-          size="sm"
-          class="size-6"
-          :class="controller.inputDevices.value.length <= 1 && 'ml-auto'"
-          :disabled="controller.isSaving.value"
-          @click="requestClose"
-        >
-          <X class="size-3" :stroke-width="1.7" />
-        </UiIconButton>
-      </header>
+      <SpaceAudioRecorderHeader
+        :input-devices="controller.inputDevices.value"
+        :selected-device-id="controller.selectedDeviceId.value"
+        :is-saving="controller.isSaving.value"
+        @switch-device="switchDevice"
+        @close="requestClose"
+      />
       <div class="flex h-14 items-center px-2.5">
         <SpaceAudioRecorderMeter
           :loading="controller.isRequestingPermission.value || controller.isSaving.value"
@@ -161,7 +149,7 @@ watch(
             controller.captureProblem.value === 'unsupported' ||
             !spaceId
           "
-          @click="controller.start().catch(reportLifecycleError)"
+          @click="retryStart"
         >
           {{ t("common.retry") }}
         </UiButton>

@@ -53,7 +53,6 @@
     "searchPlaceholder": "Cerca nel documento…",
     "outline": "Sommario",
     "highlight": "Evidenzia",
-    "addText": "Aggiungi testo",
     "draw": "Disegna",
     "wrapLines": "A capo automatico",
     "singleSlide": "Vista diapositiva",
@@ -71,6 +70,11 @@
     "preview": "Anteprima",
     "followSelection": "Cambia alla selezione",
     "focusMode": "Modalità concentrazione",
-    "exitFocusMode": "Esci dalla modalità concentrazione"
+    "exitFocusMode": "Esci dalla modalità concentrazione",
+    "annotations": "Annotazioni",
+    "addComment": "Aggiungi commento",
+    "areaAnnotate": "Annota area",
+    "promoteToNote": "Promuovi a nota su tela",
+    "noAnnotations": "Nessuna annotazione"
   }
 }

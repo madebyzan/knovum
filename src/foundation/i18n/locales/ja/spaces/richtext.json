@@ -132,7 +132,20 @@
       "after": "変更後",
       "addImage": "画像を追加",
       "split": "個別の画像に分割",
-      "cardPlaceholder": "タイトル | 説明…"
+      "editorial": "画像と文",
+      "mediaLeft": "左に画像・右に文",
+      "mediaRight": "左に文・右に画像",
+      "flipSide": "左右を入れ替え",
+      "unwrapSingle": "単体画像に戻す",
+      "addBeside": "並べて画像を追加",
+      "mergeAdjacent": "隣接する {count} 枚の画像をグループ化",
+      "mergeShort": "{count} 枚を統合",
+      "titlePlaceholder": "タイトル…",
+      "descriptionPlaceholder": "説明を入力…",
+      "alignTop": "上揃え",
+      "alignCenter": "中央揃え",
+      "replaceImage": "画像を差し替え",
+      "resizeSplit": "ドラッグして幅を調整"
     }
   },
   "link": {

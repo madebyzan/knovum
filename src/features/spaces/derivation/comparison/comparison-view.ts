@@ -99,6 +99,38 @@ function bounded(position: number, size: number, stage: number) {
   return size <= stage ? (stage - size) / 2 : clamp(position, stage - size, 0);
 }
 
+export type ComparisonMode = "split" | "sideBySide";
+
+export interface ComparisonSpan {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+const COMPARISON_CHECKERBOARD_STYLE = {
+  backgroundImage:
+    "linear-gradient(45deg, rgb(255 255 255 / 0.05) 25%, transparent 25%), linear-gradient(-45deg, rgb(255 255 255 / 0.05) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgb(255 255 255 / 0.05) 75%), linear-gradient(-45deg, transparent 75%, rgb(255 255 255 / 0.05) 75%)",
+  backgroundSize: "16px 16px",
+  backgroundPosition: "0 0, 0 8px, 8px -8px, -8px 0",
+  backgroundColor: "#1b1c20",
+} as const;
+
+export function formatComparisonDimension(size: ComparisonSize | undefined): string {
+  return size ? `${size.width}×${size.height}` : "";
+}
+
+export function comparisonBackdropStyle(span: ComparisonSpan | undefined) {
+  if (!span) return { display: "none" as const };
+  return {
+    ...COMPARISON_CHECKERBOARD_STYLE,
+    left: `${span.left}px`,
+    top: `${span.top}px`,
+    width: `${span.right - span.left}px`,
+    height: `${span.bottom - span.top}px`,
+  };
+}
+
 /** Whether two views show the picture the same way, as far as anyone could see. */
 export function sameView(a: ComparisonView, b: ComparisonView) {
   return Math.abs(a.scale - b.scale) < EPSILON && Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5;

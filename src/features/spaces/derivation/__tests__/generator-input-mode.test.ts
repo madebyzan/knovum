@@ -40,6 +40,7 @@ function videoGenerator(overrides: Partial<CanvasGenerator> = {}): CanvasGenerat
     inputMode: "text-to-video",
     aspectRatio: "16:9",
     durationSeconds: 5,
+    outputFormat: "markdown",
     references: [],
     target: undefined,
     submission: undefined,

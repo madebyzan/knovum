@@ -166,12 +166,15 @@
     "thoughtFor": "{seconds}초 동안 생각함",
     "generating": "응답 생성 중…",
     "running": "작동 중 · {count} 동작",
-    "finished": "완료됨 · {count} 작업 완료",
-    "recorded": "활동 · {count} 활동",
     "tool": "도구 작업",
     "invalidResult": "검색결과를 표시할 수 없습니다.",
     "noSources": "일치하는 소스 없음",
-    "plan": "계획"
+    "plan": "계획",
+    "thoughtForMinutes": "{minutes}분 {seconds}초 동안 생각함",
+    "actionsCount": "작업 {count}개",
+    "runningTool": "{title} 실행 중",
+    "input": "입력",
+    "output": "출력"
   },
   "askSelection": "Knovum에게 질문",
   "extensions": {

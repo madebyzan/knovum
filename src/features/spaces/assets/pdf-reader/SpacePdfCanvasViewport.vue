@@ -1,26 +1,66 @@
 <script setup lang="ts">
-import { computed, toRef, useTemplateRef } from "vue";
-import { useI18n } from "vue-i18n";
+import { computed, useTemplateRef } from "vue";
 
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
+import type { InkStroke } from "../../contracts/generated/InkStroke";
+import type { KnowledgeLocation } from "../../knowledge/model/schema/chunk";
 import type { PdfNormalizedRect } from "../../reading/pdf-rect-geometry";
+import { extractReaderRangeText, resolvePdfRangeLocation } from "../../reading/reader-location-resolvers";
+import type { PdfAnnotationTool } from "./pdf-editor-params";
 import { usePdfAreaSelect } from "./use-pdf-area-select";
+import { usePdfInkDraw } from "./use-pdf-ink-draw";
 
 const props = defineProps<{
   areaMode: boolean;
   markupOpen: boolean;
+  markupTool: PdfAnnotationTool;
+  inkColor: string;
+  inkWidth: number;
+  currentPage: number;
 }>();
 
-const emit = defineEmits<{ areaCapture: [page: number, rect: PdfNormalizedRect] }>();
-const { t } = useI18n();
+const emit = defineEmits<{
+  areaCapture: [page: number, rect: PdfNormalizedRect];
+  areaAnnotate: [page: number, rect: PdfNormalizedRect];
+  inkComplete: [page: number, strokes: InkStroke[]];
+  textAnnotate: [location: KnowledgeLocation, quote: string];
+}>();
+
 const container = useTemplateRef<HTMLDivElement>("container");
 const viewer = useTemplateRef<HTMLDivElement>("viewer");
-const areaSelect = usePdfAreaSelect(container, toRef(props, "areaMode"), (page, rect) => {
-  emit("areaCapture", page, rect);
+const activeArea = computed(() => props.areaMode || (props.markupOpen && props.markupTool === "area"));
+const activeInk = computed(() => props.markupOpen && props.markupTool === "ink");
+
+const areaSelect = usePdfAreaSelect(container, activeArea, (page, rect) => {
+  const isMarkupArea = props.markupOpen && props.markupTool === "area";
+  if (isMarkupArea) emit("areaAnnotate", page, rect);
+  else emit("areaCapture", page, rect);
 });
-const readerCssVars = computed(() => ({
-  "--pdf-freetext-placeholder": JSON.stringify(t("spaces.inspector.reader.typeHere")),
-}));
+const inkDraw = usePdfInkDraw({
+  containerRef: container,
+  inkMode: activeInk,
+  getColor: () => props.inkColor,
+  getStrokeWidth: () => props.inkWidth,
+  onComplete: (page, strokes) => emit("inkComplete", page, strokes),
+});
+
+function onMouseDown(event: MouseEvent) {
+  if (activeInk.value) inkDraw.onMouseDown(event);
+  else areaSelect.onMouseDown(event);
+}
+
+function onMouseUp() {
+  if (!props.markupOpen || (props.markupTool !== "highlight" && props.markupTool !== "comment")) return;
+  const sel = globalThis.getSelection();
+  if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+  const range = sel.getRangeAt(0);
+  if (!viewer.value?.contains(range.commonAncestorContainer)) return;
+  const quote = extractReaderRangeText(range);
+  if (!quote) return;
+  const location = resolvePdfRangeLocation(range, props.currentPage);
+  sel.removeAllRanges();
+  emit("textAnnotate", location, quote);
+}
 
 defineExpose({ container, viewer });
 </script>
@@ -33,9 +73,9 @@ defineExpose({ container, viewer });
     <div
       ref="container"
       class="pdf-reader absolute inset-0 overflow-auto bg-surface-muted"
-      :class="areaMode && 'area-capture-active'"
-      :style="readerCssVars"
-      @mousedown="areaSelect.onMouseDown"
+      :class="[activeArea && 'area-capture-active', activeInk && 'ink-draw-active']"
+      @mousedown="onMouseDown"
+      @mouseup="onMouseUp"
     >
       <div ref="viewer" class="pdfViewer" />
     </div>

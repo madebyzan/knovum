@@ -7,18 +7,8 @@ const MAX_ELEMENTS: usize = 200_000;
 const MAX_DEPTH: usize = 64;
 
 pub(super) fn validate(source: &NoteSource) -> Result<(), String> {
-    if source.citations.len() > 4096 {
-        return Err("Document export exceeds 4096 citations".into());
-    }
     let mut text_bytes = 0usize;
-    for text in std::iter::once(source.title.as_str()).chain(
-        source
-            .citations
-            .iter()
-            .flat_map(|citation| [citation.title.as_str(), citation.quote.as_str()]),
-    ) {
-        add_text(text, &mut text_bytes)?;
-    }
+    add_text(&source.title, &mut text_bytes)?;
     validate_tree(&source.content, &mut text_bytes)
 }
 

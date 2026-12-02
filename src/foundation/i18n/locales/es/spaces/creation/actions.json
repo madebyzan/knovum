@@ -10,5 +10,6 @@
   "removeImageObject": "Reparado",
   "extractImageSelection": "Recortar objeto",
   "generateImageDepth": "Profundidad relativa",
-  "generateImage": "Generar imagen"
+  "generateImage": "Generar imagen",
+  "renderDocument": "Renderizar documento"
 }

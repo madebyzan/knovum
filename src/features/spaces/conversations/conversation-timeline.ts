@@ -1,5 +1,5 @@
 import type { ConversationMessage } from "../contracts/generated/ConversationMessage";
-import type { ActivityItem } from "./conversation-activity-items";
+import { isRunning, isUnfinished, type ActivityItem } from "./conversation-activity-items";
 import type { TranscriptStep } from "./conversation-transcript";
 
 /**
@@ -59,4 +59,66 @@ function toolBlock({ key, ids }: ToolGroup, tools: ReadonlyMap<string, ActivityI
   const members = new Set(ids);
   const items = [...tools.values()].filter((item) => members.has(item.id));
   return items.length ? [{ kind: "tools", key, items }] : [];
+}
+
+export interface PartitionedTurn {
+  readonly process: readonly TimelineBlock[];
+  readonly finalBlocks: readonly TimelineBlock[];
+  readonly hasFinalAnswer: boolean;
+}
+
+/**
+ * Separates intermediate reasoning, tool calls, and narration from the turn's final answer so
+ * multi-step execution traces fold cleanly into one collapsible pill once the answer arrives.
+ */
+export function partitionTurnTimeline(blocks: readonly TimelineBlock[], active: boolean): PartitionedTurn {
+  const hasProcess = blocks.some((block) => block.kind === "thinking" || block.kind === "tools");
+  if (!hasProcess) {
+    return { process: [], finalBlocks: blocks, hasFinalAnswer: blocks.length > 0 };
+  }
+  const lastAnswerIdx = blocks.findLastIndex((block) => block.kind === "answer");
+  if (lastAnswerIdx !== -1) {
+    return {
+      process: blocks.slice(0, lastAnswerIdx),
+      finalBlocks: blocks.slice(lastAnswerIdx),
+      hasFinalAnswer: true,
+    };
+  }
+  const last = blocks.at(-1);
+  if (active && last?.kind === "text") {
+    return {
+      process: blocks.slice(0, -1),
+      finalBlocks: [last],
+      hasFinalAnswer: true,
+    };
+  }
+  return { process: blocks, finalBlocks: [], hasFinalAnswer: false };
+}
+
+export interface ProcessSummary {
+  readonly thinkingCount: number;
+  readonly totalThinkingSeconds: number;
+  readonly toolCount: number;
+  readonly hasUnfinished: boolean;
+  readonly runningTool: ActivityItem | undefined;
+  readonly isThinkingNow: boolean;
+}
+
+export function summarizeProcessBlocks(blocks: readonly TimelineBlock[], active: boolean): ProcessSummary {
+  const thoughts = blocks.filter(
+    (b): b is Extract<TimelineBlock, { kind: "thinking" }> => b.kind === "thinking",
+  );
+  const allTools = blocks.flatMap((b) => (b.kind === "tools" ? b.items : []));
+  const totalThinkingMs = thoughts.reduce((sum, b) => sum + (b.durationMs ?? 0), 0);
+  const hasUnfinished = allTools.some((item) => isUnfinished(item, active));
+  const runningTool = active ? allTools.findLast((item) => isRunning(item)) : undefined;
+  const tail = blocks.at(-1);
+  return {
+    thinkingCount: thoughts.length,
+    totalThinkingSeconds: Math.round(totalThinkingMs / 1000),
+    toolCount: allTools.length,
+    hasUnfinished,
+    runningTool,
+    isThinkingNow: active && tail?.kind === "thinking",
+  };
 }

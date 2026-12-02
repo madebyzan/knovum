@@ -11,7 +11,7 @@ use definition::{action, immediate_action, immediate_mutation_action, query_acti
 use parameters::{
     ai_models, contents, create_node, delete_nodes, empty, image, image_layers, image_transform,
     knowledge_changes, knowledge_events, node, node_chunks, provenance, purpose, relation_path,
-    relations, search, space_edit, subtitles, update_node, video,
+    relations, render_document, search, space_edit, subtitles, update_node, video,
 };
 
 pub(super) const ACTIONS: &[SpaceActionDefinition] = &[
@@ -139,6 +139,14 @@ pub(super) const ACTIONS: &[SpaceActionDefinition] = &[
         Output::Provenance,
     ),
     query_action(
+        "list-node-annotations",
+        None,
+        None,
+        &[],
+        node,
+        Output::Provenance,
+    ),
+    query_action(
         "list-knowledge-events",
         None,
         None,
@@ -168,6 +176,14 @@ pub(super) const ACTIONS: &[SpaceActionDefinition] = &[
         Some(RoutingPurpose::Agent),
         &[Input::Knowledge],
         purpose,
+        Output::Document,
+    )),
+    optionally_grounded(action(
+        "render-document",
+        None,
+        None,
+        &[Input::Knowledge],
+        render_document,
         Output::Document,
     )),
     optionally_grounded(action(

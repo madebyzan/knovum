@@ -7,14 +7,13 @@ import type { ConversationMessage } from "../../contracts/generated/Conversation
 import type { RunEvent } from "../../contracts/generated/RunEvent";
 import { spaceActionLabel } from "../../derivation/catalog/action-label";
 import { conversationToolItems } from "../conversation-activity-items";
-import { conversationTimeline } from "../conversation-timeline";
+import { conversationTimeline, partitionTurnTimeline } from "../conversation-timeline";
 import { recordedTranscript, type TranscriptStep } from "../conversation-transcript";
 import type { ConversationTurn } from "../conversation-turns";
-import SpaceConversationActivity from "./SpaceConversationActivity.vue";
 import SpaceConversationMessage from "./SpaceConversationMessage.vue";
 import SpaceConversationPlan from "./SpaceConversationPlan.vue";
+import SpaceConversationProcess from "./SpaceConversationProcess.vue";
 import SpaceConversationShimmerText from "./SpaceConversationShimmerText.vue";
-import SpaceConversationThinking from "./SpaceConversationThinking.vue";
 
 const props = defineProps<{
   turn: ConversationTurn;
@@ -52,9 +51,8 @@ const transcript = computed((): readonly TranscriptStep[] => {
   );
 });
 const blocks = computed(() => conversationTimeline(transcript.value, tools.value));
-// Nothing to show yet while the run works. Once there is, the work shows where it happens — a
-// tool group says it is running, words arrive as words — so this line never comes back between
-// two tools or two messages.
+const partitioned = computed(() => partitionTurnTimeline(blocks.value, props.turn.active));
+
 const waiting = computed(() => {
   if (!props.turn.active || blocks.value.length) return undefined;
   return props.turn.runId
@@ -79,21 +77,15 @@ watch(
       <p v-if="waiting" role="status" class="flex items-center py-1 text-caption text-fg-secondary">
         <SpaceConversationShimmerText indicator>{{ $t(waiting) }}</SpaceConversationShimmerText>
       </p>
-      <template v-for="(block, index) in blocks" :key="block.key">
-        <SpaceConversationThinking
-          v-if="block.kind === 'thinking'"
-          :text="block.text"
-          :duration-ms="block.durationMs"
-          :active="turn.active && index === blocks.length - 1"
-        />
-        <SpaceConversationActivity
-          v-else-if="block.kind === 'tools'"
-          :items="block.items"
-          :active="turn.active"
-          :current="turn.active && index === blocks.length - 1"
-        />
+      <SpaceConversationProcess
+        v-if="partitioned.process.length"
+        :blocks="partitioned.process"
+        :active="turn.active"
+        :has-final-answer="partitioned.hasFinalAnswer"
+      />
+      <template v-for="block in partitioned.finalBlocks" :key="block.key">
         <SpaceConversationMessage
-          v-else-if="block.kind === 'answer'"
+          v-if="block.kind === 'answer'"
           :message="block.message"
           :actions="block.final"
           :busy="busy"
@@ -102,7 +94,7 @@ watch(
           @quote="emit('quote', $event)"
         />
         <UiMarkdown
-          v-else
+          v-else-if="block.kind === 'text'"
           :content="block.text"
           class="w-full min-w-0 text-body leading-relaxed wrap-break-word text-fg-primary"
         />

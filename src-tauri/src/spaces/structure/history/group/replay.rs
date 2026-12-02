@@ -165,6 +165,32 @@ async fn follow_nodes(
     .execute(&mut **tx)
     .await
     .map_err(db::sql_error)?;
+    sqlx::query(
+        "UPDATE spaces_node_annotations \
+         SET space_id=(SELECT space_id FROM spaces_nodes WHERE id=node_id), \
+             promoted_node_id=CASE \
+               WHEN promoted_node_id IS NOT NULL \
+                AND (SELECT space_id FROM spaces_nodes WHERE id=promoted_node_id)=(SELECT space_id FROM spaces_nodes WHERE id=node_id) \
+               THEN promoted_node_id ELSE NULL END, \
+             updated_at=$1 \
+         WHERE node_id IN (SELECT value FROM json_each($2))",
+    )
+    .bind(now)
+    .bind(sqlx::types::Json(node_ids))
+    .execute(&mut **tx)
+    .await
+    .map_err(db::sql_error)?;
+    sqlx::query(
+        "UPDATE spaces_node_annotations \
+         SET promoted_node_id=NULL, updated_at=$1 \
+         WHERE promoted_node_id IN (SELECT value FROM json_each($2)) \
+           AND space_id != (SELECT space_id FROM spaces_nodes WHERE id=promoted_node_id)",
+    )
+    .bind(now)
+    .bind(sqlx::types::Json(node_ids))
+    .execute(&mut **tx)
+    .await
+    .map_err(db::sql_error)?;
     derivation::ownership::follow_moved_nodes(tx, node_ids, now).await?;
     Ok(())
 }

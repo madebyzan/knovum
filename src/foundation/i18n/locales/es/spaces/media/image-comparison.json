@@ -8,5 +8,11 @@
   "actualSize": "Tamaño real",
   "preparing": "Preparando el original…",
   "zoomIn": "Acercar",
-  "zoomOut": "Alejar"
+  "zoomOut": "Alejar",
+  "modeSplit": "Dividir",
+  "modeSideBySide": "Lado a lado",
+  "holdOriginal": "Mantener: original",
+  "holdSpaceHint": "Mantén Espacio: original",
+  "viewingOriginal": "Viendo original",
+  "resetDivider": "Doble clic para centrar"
 }

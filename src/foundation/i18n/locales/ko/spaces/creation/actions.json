@@ -10,5 +10,6 @@
   "removeImageObject": "수리됨",
   "extractImageSelection": "객체 잘라내기",
   "generateImageDepth": "상대 깊이",
-  "generateImage": "이미지 생성"
+  "generateImage": "이미지 생성",
+  "renderDocument": "문서 렌더링"
 }

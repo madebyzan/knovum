@@ -11,7 +11,6 @@ fn source(content: Value) -> NoteSource {
     NoteSource {
         title: String::new(),
         content,
-        citations: Vec::new(),
         images: Vec::new(),
         rendered_images: Vec::new(),
     }

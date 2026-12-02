@@ -22,6 +22,7 @@ export function useConversationScroll(
   events: { loadOlder: () => void; remember: (key: string, top: number) => void },
 ) {
   const atTail = shallowRef(true);
+  let lastScrollTop = 0;
   let olderScrollHeight: number | undefined;
   let olderScrollTop = 0;
   let restorePending = true;
@@ -41,12 +42,21 @@ export function useConversationScroll(
   function updateScrollPosition() {
     const element = scroller.value;
     if (!element) return;
-    atTail.value = element.scrollHeight - element.scrollTop - element.clientHeight < 48;
+    const distanceToBottom = element.scrollHeight - element.scrollTop - element.clientHeight;
+    if (distanceToBottom < 48) {
+      atTail.value = true;
+    } else if (element.scrollTop < lastScrollTop) {
+      atTail.value = false;
+    }
+    lastScrollTop = element.scrollTop;
   }
 
   function scrollToTail() {
     const element = scroller.value;
-    element?.scrollTo({ top: element.scrollHeight });
+    if (element) {
+      element.scrollTop = element.scrollHeight;
+      lastScrollTop = element.scrollTop;
+    }
     atTail.value = true;
   }
 
@@ -56,7 +66,8 @@ export function useConversationScroll(
     if (props.savedScrollTop === undefined) scrollToTail();
     else {
       element.scrollTop = props.savedScrollTop;
-      updateScrollPosition();
+      lastScrollTop = element.scrollTop;
+      atTail.value = element.scrollHeight - element.scrollTop - element.clientHeight < 48;
     }
     restorePending = false;
   }
@@ -71,8 +82,16 @@ export function useConversationScroll(
   }
 
   watch(
-    () => [props.rows.length, props.live],
-    async () => {
+    totalSize,
+    () => {
+      if (olderScrollHeight !== undefined || restorePending || !atTail.value) return;
+      scrollToTail();
+    },
+    { flush: "post" },
+  );
+  watch(
+    () => [props.rows.length, props.live] as const,
+    async ([count, live], previous) => {
       if (olderScrollHeight !== undefined) {
         const previousHeight = olderScrollHeight;
         olderScrollHeight = undefined;
@@ -81,12 +100,13 @@ export function useConversationScroll(
         if (element) element.scrollTop = olderScrollTop + element.scrollHeight - previousHeight;
         return;
       }
-      if (restorePending && props.rows.length) {
+      if (restorePending && count) {
         await nextTick();
         restoreScrollPosition();
         return;
       }
-      if (!atTail.value) return;
+      const startedNewTurn = live !== undefined && previous !== undefined && count > previous[0];
+      if (!atTail.value && !startedNewTurn) return;
       await nextTick();
       scrollToTail();
     },

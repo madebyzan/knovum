@@ -132,7 +132,20 @@
       "after": "After",
       "addImage": "Add image",
       "split": "Split into separate images",
-      "cardPlaceholder": "Title | Description…"
+      "editorial": "Side-by-side",
+      "mediaLeft": "Image left, text right",
+      "mediaRight": "Text left, image right",
+      "flipSide": "Swap image and text side",
+      "unwrapSingle": "Back to standalone image",
+      "addBeside": "Add image side by side",
+      "mergeAdjacent": "Combine {count} adjacent images into gallery",
+      "mergeShort": "Group {count}",
+      "titlePlaceholder": "Title…",
+      "descriptionPlaceholder": "Write a description…",
+      "alignTop": "Align top",
+      "alignCenter": "Align center",
+      "replaceImage": "Replace image",
+      "resizeSplit": "Drag to resize split"
     }
   },
   "link": {

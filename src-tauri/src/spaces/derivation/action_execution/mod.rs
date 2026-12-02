@@ -4,12 +4,15 @@ use serde_json::{Map, Value};
 use sqlx::{Executor, Sqlite};
 use tauri::{ipc::Channel, AppHandle};
 
-use super::{grounded_document, subtitled_video, video_generation, visualization};
+use super::{
+    document_rendering, grounded_document, subtitled_video, video_generation, visualization,
+};
 use crate::foundation::app_error::AppError;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Handler {
     Text,
+    DocumentRender,
     Image,
     Video,
     Subtitles,
@@ -24,6 +27,7 @@ fn handler(action_id: &str) -> Option<Handler> {
     }
     match action_id {
         "generate-document" => Some(Handler::Text),
+        "render-document" => Some(Handler::DocumentRender),
         "generate-image" => Some(Handler::Image),
         "generate-video" => Some(Handler::Video),
         "add-video-subtitles" => Some(Handler::Subtitles),
@@ -50,7 +54,13 @@ pub(crate) async fn execute(
     let prepared =
         super::action_request::prepare(app, action_id, space_id, parameters, inputs, &authority)
             .await?;
-    let request = request_value(&authority.run_id, space_id, parameters, &prepared)?;
+    let request = request_value(
+        action_id,
+        &authority.run_id,
+        space_id,
+        parameters,
+        &prepared,
+    )?;
     let _activity = crate::spaces::runs::live_activity::track(&authority.run_id);
     let stages = || crate::spaces::runs::live_activity::stage_channel(authority.run_id.clone());
     match handler(action_id) {
@@ -66,6 +76,16 @@ pub(crate) async fn execute(
         )?),
         Some(Handler::Text) => Ok(serialize(
             grounded_document::generate_for_action(
+                authority.clone(),
+                app.clone(),
+                decode(request)?,
+                stages(),
+                cancellation,
+            )
+            .await?,
+        )?),
+        Some(Handler::DocumentRender) => Ok(serialize(
+            document_rendering::render_for_action(
                 authority.clone(),
                 app.clone(),
                 decode(request)?,
@@ -157,6 +177,7 @@ where
 }
 
 fn request_value(
+    action_id: &str,
     run_id: &str,
     space_id: &str,
     parameters: &Value,
@@ -172,7 +193,7 @@ fn request_value(
         .as_object()
         .ok_or("action-input-invalid: parameters must be an object")?;
     for (key, value) in values {
-        if key != "title" {
+        if key != "title" || action_id == "render-document" {
             request.insert(key.clone(), value.clone());
         }
     }

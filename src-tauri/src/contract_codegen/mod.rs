@@ -89,12 +89,15 @@ pub fn export(project_root: &Path) -> Result<(), String> {
     let spaces_output = project_root.join("src/features/spaces/contracts/generated");
     let relation_kinds = schema_for!(crate::spaces::knowledge::contracts::RelationKind);
     let relation_statuses = schema_for!(crate::spaces::knowledge::contracts::RelationStatus);
+    let document_output_formats =
+        schema_for!(crate::spaces::actions::catalog::parameters::DocumentOutputFormat);
     let source = format!(
         concat!(
             "// Generated from Rust contracts. Do not edit.\n",
             "export const maxKnowledgePassageBytes = {} as const;\n",
             "export const relationKinds = {} as const;\n",
             "export const relationStatuses = {} as const;\n",
+            "export const documentOutputFormats = {} as const;\n",
             "export const visualKnowledgeLimits = {} as const;\n",
             "export const contentFootprints = {} as const;\n",
         ),
@@ -105,6 +108,9 @@ pub fn export(project_root: &Path) -> Result<(), String> {
         relation_statuses
             .get("enum")
             .ok_or("Relation statuses must be an enum")?,
+        document_output_formats
+            .get("enum")
+            .ok_or("Document output formats must be an enum")?,
         serde_json::json!({
             "description": crate::spaces::knowledge::validation::nodes::visual::MAX_DESCRIPTION,
             "detectedText": crate::spaces::knowledge::validation::nodes::visual::MAX_DETECTED_TEXT,

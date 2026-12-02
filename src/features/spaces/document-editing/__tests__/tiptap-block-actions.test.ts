@@ -1,6 +1,6 @@
 import { StarterKit } from "@tiptap/starter-kit";
 import { Editor } from "@tiptap/vue-3";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { filterSlashCommands } from "../slash-commands";
 import {
@@ -16,6 +16,7 @@ import {
 import { hitTestHoveredBlock, resolveBlockDropSlot, type TopLevelBlockMetric } from "../tiptap-block-gutter";
 import { createCalloutExtension } from "../tiptap-callout";
 import { CODE_BLOCK_LANGUAGES, matchCodeLanguage } from "../tiptap-code-block-languages";
+import { createEditorErgonomicsExtension } from "../tiptap-editor-ergonomics";
 
 function createEditor(html: string) {
   return new Editor({
@@ -98,5 +99,41 @@ describe("top-level block actions, pointer drag geometry, and slash command sear
     expect(CODE_BLOCK_LANGUAGES.find((item) => matchCodeLanguage(item, "ts"))?.value).toBe("typescript");
     expect(CODE_BLOCK_LANGUAGES.find((item) => matchCodeLanguage(item, "py"))?.value).toBe("python");
     expect(CODE_BLOCK_LANGUAGES.find((item) => matchCodeLanguage(item, "mmd"))?.value).toBe("mermaid");
+  });
+
+  it("deletes an empty leading line before a callout on Backspace/Delete and focuses title only when empty", () => {
+    const onFocusTitle = vi.fn<() => void>();
+    const sample = '<p></p><div data-type="callout" data-callout-kind="note"><p>Intro</p></div><p>Body</p>';
+    const editor = new Editor({
+      extensions: [
+        StarterKit,
+        createCalloutExtension(false),
+        createEditorErgonomicsExtension(undefined, onFocusTitle),
+      ],
+      content: sample,
+    });
+    editor.commands.setTextSelection(1);
+    editor.view.someProp("handleKeyDown", (fn) =>
+      fn(editor.view, new KeyboardEvent("keydown", { key: "Backspace" })),
+    );
+    expect(editor.state.doc.childCount).toBe(2);
+    expect(editor.state.doc.firstChild?.type.name).toBe("callout");
+    expect(onFocusTitle).not.toHaveBeenCalled();
+
+    editor.commands.setContent(sample);
+    editor.commands.setTextSelection(1);
+    editor.view.someProp("handleKeyDown", (fn) =>
+      fn(editor.view, new KeyboardEvent("keydown", { key: "Delete" })),
+    );
+    expect(editor.state.doc.childCount).toBe(2);
+    expect(editor.state.doc.firstChild?.type.name).toBe("callout");
+
+    editor.commands.setContent("<p></p>");
+    editor.commands.setTextSelection(1);
+    editor.view.someProp("handleKeyDown", (fn) =>
+      fn(editor.view, new KeyboardEvent("keydown", { key: "Backspace" })),
+    );
+    expect(onFocusTitle).toHaveBeenCalledTimes(1);
+    editor.destroy();
   });
 });

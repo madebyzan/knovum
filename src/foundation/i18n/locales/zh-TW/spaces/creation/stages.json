@@ -8,5 +8,13 @@
   "preparingSubtitles": "正在準備字幕…",
   "renderingSubtitles": "正在將字幕渲染到畫面…",
   "savingResource": "正在保存派生影片…",
-  "recognizingSubtitles": "正在辨識字幕…"
+  "recognizingSubtitles": "正在辨識字幕…",
+  "preparingSources": "正在準備參考內容…",
+  "rendering": "正在算繪文件…",
+  "renderingSource": "正在準備來源圖片…",
+  "preparingResources": "正在準備本機模型資源…",
+  "processing": "正在處理圖片…",
+  "publishing": "正在儲存結果…",
+  "preparingVideoEdit": "正在準備影片素材…",
+  "renderingVideoEdit": "正在算繪影片…"
 }

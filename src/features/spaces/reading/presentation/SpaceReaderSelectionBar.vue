@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { Copy, FilePlus2, ListPlus, MessageSquareQuote, StickyNote } from "@lucide/vue";
+import {
+  Copy,
+  FilePlus2,
+  Highlighter,
+  ListPlus,
+  MessageSquarePlus,
+  MessageSquareQuote,
+  StickyNote,
+} from "@lucide/vue";
 import { useElementSize } from "@vueuse/core";
 import { clamp } from "es-toolkit";
 import { computed, shallowRef, useTemplateRef, watch } from "vue";
@@ -8,6 +16,7 @@ import { useI18n } from "vue-i18n";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { useNodeActionBarDensity } from "../../canvas/presentation/selection/use-node-action-bar-density";
+import SpaceReaderAnnotationTray from "./SpaceReaderAnnotationTray.vue";
 import type { AppendNoteTarget } from "./use-reader-capture";
 import type { SourceReaderSelectionAnchor } from "./use-reader-selection";
 
@@ -17,6 +26,7 @@ const props = defineProps<{
   anchor: SourceReaderSelectionAnchor;
   containerWidth: number;
   canSave: boolean;
+  canAnnotate: boolean;
   selectedAppendTarget?: AppendNoteTarget | undefined;
   existingNoteTargets: readonly AppendNoteTarget[];
 }>();
@@ -24,6 +34,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   createNote: [];
   createEvidence: [];
+  highlight: [color: string];
+  comment: [body: string, color: string];
   append: [targetId?: string];
   ask: [];
   copy: [];
@@ -31,10 +43,10 @@ const emit = defineEmits<{
 
 const { locale, t } = useI18n();
 const bar = useTemplateRef<HTMLElement>("bar");
-const pickingNote = shallowRef(false);
+const tray = shallowRef<"note" | "highlight" | "comment" | undefined>();
 const hasAppend = computed(() => Boolean(props.selectedAppendTarget || props.existingNoteTargets.length));
 const availableWidth = computed(() => Math.max(0, props.containerWidth - EDGE_MARGIN * 2));
-const contentIdentity = computed(() => `${locale.value}:${hasAppend.value}`);
+const contentIdentity = computed(() => `${locale.value}:${hasAppend.value}:${props.canAnnotate}`);
 const { compact, ready } = useNodeActionBarDensity(bar, availableWidth, contentIdentity);
 const { width: barWidth } = useElementSize(bar);
 
@@ -55,20 +67,30 @@ const barStyle = computed(() => ({
 watch(
   () => props.selectedAppendTarget,
   () => {
-    pickingNote.value = false;
+    if (tray.value === "note") tray.value = undefined;
   },
 );
+watch(
+  () => props.canAnnotate,
+  (allowed) => {
+    if (!allowed && (tray.value === "highlight" || tray.value === "comment")) tray.value = undefined;
+  },
+);
+
+function toggleTray(next: "highlight" | "comment") {
+  tray.value = tray.value === next ? undefined : next;
+}
 
 function handleAppendTrigger() {
   if (props.selectedAppendTarget) {
     emit("append", props.selectedAppendTarget.id);
     return;
   }
-  pickingNote.value = !pickingNote.value;
+  tray.value = tray.value === "note" ? undefined : "note";
 }
 
 function chooseNote(targetId: string) {
-  pickingNote.value = false;
+  tray.value = undefined;
   emit("append", targetId);
 }
 </script>
@@ -121,6 +143,26 @@ function chooseNote(targetId: string) {
           </button>
         </UiTooltip>
         <span class="mx-1 h-4 w-px shrink-0 bg-stroke-divider" aria-hidden="true" />
+        <template v-if="canAnnotate">
+          <UiIconButton
+            :label="t('spaces.inspector.reader.highlight')"
+            tooltip
+            size="sm"
+            :class="tray === 'highlight' && 'bg-surface-control text-fg-accent'"
+            @click="toggleTray('highlight')"
+          >
+            <Highlighter class="size-3.5" />
+          </UiIconButton>
+          <UiIconButton
+            :label="t('spaces.inspector.reader.addComment')"
+            tooltip
+            size="sm"
+            :class="tray === 'comment' && 'bg-surface-control text-fg-accent'"
+            @click="toggleTray('comment')"
+          >
+            <MessageSquarePlus class="size-3.5" />
+          </UiIconButton>
+        </template>
         <UiIconButton
           v-if="hasAppend"
           :label="
@@ -146,8 +188,14 @@ function chooseNote(targetId: string) {
           <Copy class="size-3.5" />
         </UiIconButton>
       </div>
+      <SpaceReaderAnnotationTray
+        v-if="canAnnotate && (tray === 'highlight' || tray === 'comment')"
+        :mode="tray"
+        @highlight="(color) => ((tray = undefined), emit('highlight', color))"
+        @comment="(body, color) => ((tray = undefined), emit('comment', body, color))"
+      />
       <div
-        v-if="pickingNote && !selectedAppendTarget && existingNoteTargets.length"
+        v-if="tray === 'note' && !selectedAppendTarget && existingNoteTargets.length"
         class="mt-1 max-h-44 min-w-48 overflow-y-auto border-t border-stroke-divider pt-1"
       >
         <button

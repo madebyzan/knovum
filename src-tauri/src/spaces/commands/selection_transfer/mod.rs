@@ -129,6 +129,30 @@ pub async fn transfer_selection<R: Runtime>(
     sqlx::query("UPDATE spaces_knowledge_chunks SET space_id=$1,updated_at=$2 WHERE space_id=$3 AND node_id IN (SELECT value FROM json_each($4))")
         .bind(&request.target_space_id).bind(now).bind(&request.source_space_id).bind(sqlx::types::Json(selected))
         .execute(&mut *tx).await.map_err(db::sql_error)?;
+    sqlx::query(
+        "UPDATE spaces_node_annotations \
+         SET space_id=$1, \
+             promoted_node_id=CASE WHEN promoted_node_id IN (SELECT value FROM json_each($4)) THEN promoted_node_id ELSE NULL END, \
+             updated_at=$2 \
+         WHERE space_id=$3 AND node_id IN (SELECT value FROM json_each($4))",
+    )
+    .bind(&request.target_space_id)
+    .bind(now)
+    .bind(&request.source_space_id)
+    .bind(sqlx::types::Json(selected))
+    .execute(&mut *tx)
+    .await
+    .map_err(db::sql_error)?;
+    sqlx::query(
+        "UPDATE spaces_node_annotations SET promoted_node_id=NULL,updated_at=$1 \
+         WHERE space_id=$2 AND promoted_node_id IN (SELECT value FROM json_each($3))",
+    )
+    .bind(now)
+    .bind(&request.source_space_id)
+    .bind(sqlx::types::Json(selected))
+    .execute(&mut *tx)
+    .await
+    .map_err(db::sql_error)?;
     let transfer_receipt = completion::complete(
         &mut tx,
         completion::TransferCompletion {

@@ -1,11 +1,16 @@
 import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it } from "vitest";
+import { shallowRef } from "vue";
 
 import { i18n } from "../../../../../../foundation/i18n/instance";
 import { useTaskStore } from "../../../../../../foundation/tasks/task-store";
-import type { SpaceImagePayload } from "../../../../model/nodes/node-payload";
+import { enrichmentProjectionKey } from "../../../../enrichment/enrichment-projection-key";
+import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
+import type { SpaceFilePayload, SpaceImagePayload } from "../../../../model/nodes/node-payload";
+import { canvasPreviewPolicy } from "../../../preview/policy";
 import SpaceCanvasImageWorkOverlay from "../SpaceCanvasImageWorkOverlay.vue";
+import SpaceCanvasNodeContent from "../SpaceCanvasNodeContent.vue";
 import SpaceCanvasProcessingState from "../SpaceCanvasProcessingState.vue";
 import SpaceCanvasWorkEffect from "../SpaceCanvasWorkEffect.vue";
 
@@ -17,6 +22,22 @@ function imageData(overrides: Partial<SpaceImagePayload> = {}): SpaceImagePayloa
     fileName: "sticker.png",
     sourceRevision: "rev-1",
     ...overrides,
+  };
+}
+
+function fileNode(overrides: Partial<SpaceFilePayload>): SpaceCanvasNode<SpaceFilePayload> {
+  return {
+    id: "file-1",
+    type: "file",
+    initialPosition: { x: 0, y: 0 },
+    data: {
+      kind: "file",
+      title: "总结",
+      assetPath: "",
+      fileName: "summary.pdf",
+      processingState: "processing",
+      ...overrides,
+    },
   };
 }
 
@@ -68,5 +89,51 @@ describe("canvas work and loading presentation", () => {
     expect(state.findComponent(SpaceCanvasWorkEffect).props("placement")).toBe("field");
     expect(state.text()).toContain("Generating artwork");
     expect(state.text()).toContain("42%");
+  });
+
+  it("hides the file card footer while generating and shows it once content is available", () => {
+    const layout = {
+      nodeId: "file-1",
+      frame: { x: 0, y: 0, width: 320, height: 420, rotation: 0 },
+      sizingMode: "frame" as const,
+      zIndex: 1,
+    };
+    const previewPolicy = canvasPreviewPolicy(100, 1);
+
+    const global = {
+      plugins: [i18n],
+      provide: { [enrichmentProjectionKey as symbol]: shallowRef([]) },
+    };
+    const pendingWrapper = mount(SpaceCanvasNodeContent, {
+      props: {
+        layout,
+        node: fileNode({}),
+        previewPolicy,
+        interactive: false,
+        persist: async () => {},
+        fitContentHeight: () => {},
+      },
+      global,
+    });
+    expect(pendingWrapper.find("footer").exists()).toBe(false);
+    expect(pendingWrapper.findComponent(SpaceCanvasProcessingState).exists()).toBe(true);
+
+    const readyWrapper = mount(SpaceCanvasNodeContent, {
+      props: {
+        layout,
+        node: fileNode({
+          title: "Interview Summary",
+          processingState: undefined,
+          previewText: "Ready summary text",
+        }),
+        previewPolicy,
+        interactive: false,
+        persist: async () => {},
+        fitContentHeight: () => {},
+      },
+      global,
+    });
+    expect(readyWrapper.find("footer").exists()).toBe(true);
+    expect(readyWrapper.find("footer").text()).toContain("Interview Summary");
   });
 });

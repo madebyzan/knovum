@@ -8,5 +8,11 @@
   "actualSize": "실제 크기",
   "preparing": "원본을 준비하는 중…",
   "zoomIn": "확대",
-  "zoomOut": "축소"
+  "zoomOut": "축소",
+  "modeSplit": "슬라이더",
+  "modeSideBySide": "나란히 비교",
+  "holdOriginal": "길게 눌러 원본 보기",
+  "holdSpaceHint": "Space를 눌러 원본 보기",
+  "viewingOriginal": "원본 보는 중",
+  "resetDivider": "더블 클릭하여 중앙 정렬"
 }

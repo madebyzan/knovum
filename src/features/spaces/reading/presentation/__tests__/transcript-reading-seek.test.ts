@@ -1,4 +1,5 @@
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
+import { createPinia } from "pinia";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
@@ -46,7 +47,7 @@ describe("SpaceTranscriptReadingSurface media citation playback", () => {
         locateNonce: 1,
         quote: "I auditioned when I was nine",
       },
-      global: { plugins: [i18n], stubs: { SpaceNodeTranscriptionAction: true } },
+      global: { plugins: [createPinia(), i18n], stubs: { SpaceNodeTranscriptionAction: true } },
     });
 
     const video = wrapper.get("video").element as HTMLVideoElement;
@@ -93,7 +94,7 @@ describe("SpaceTranscriptReadingSurface media citation playback", () => {
 
     const wrapper = mount(SpaceTranscriptReadingSurface, {
       props: { node: longNode },
-      global: { plugins: [i18n], stubs: { SpaceNodeTranscriptionAction: true } },
+      global: { plugins: [createPinia(), i18n], stubs: { SpaceNodeTranscriptionAction: true } },
     });
     await flushPromises();
 
@@ -115,5 +116,19 @@ describe("SpaceTranscriptReadingSurface media citation playback", () => {
     expect(scroller.scrollTop).toBe(0);
     expect(wrapper.text()).toContain("Opening");
     expect(wrapper.text()).toContain("I auditioned when I was nine");
+  });
+
+  it("places responsive split classes on a child of the @container host so wide mode splits video left and transcript right", () => {
+    const wrapper = mount(SpaceTranscriptReadingSurface, {
+      props: { node: videoNode() },
+      global: { plugins: [createPinia(), i18n], stubs: { SpaceNodeTranscriptionAction: true } },
+    });
+
+    const host = wrapper.element;
+    const layout = wrapper.get("[data-transcript-layout]").element;
+    expect(host.className).toContain("@container");
+    expect(host.className).not.toContain("@4xl:flex-row");
+    expect(layout.parentElement).toBe(host);
+    expect(layout.className).toContain("@4xl:flex-row");
   });
 });

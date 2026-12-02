@@ -99,6 +99,7 @@ export const useTaskStore = defineStore("tasks", () => {
     if (!task || !isUnsettledTaskStatus(task.status)) return undefined;
     handlers.deleteCancellation(taskId);
     externallySettledTaskIds.delete(taskId);
+    retryController.settle(task, status);
     task.status = status;
     if (statusMessage !== undefined) task.statusMessage = statusMessage;
     task.cancellable = false;
@@ -126,7 +127,6 @@ export const useTaskStore = defineStore("tasks", () => {
     const task = finish(taskId, "succeeded");
     if (!task) return;
     task.progress = 100;
-    retryController.delete(taskId);
     clearTimer(taskId);
     completionTimerByTaskId.set(
       taskId,
@@ -186,6 +186,7 @@ export const useTaskStore = defineStore("tasks", () => {
     fail,
     cancelled,
     setRetry: retryController.setRetry,
+    clearRetry: retryController.clearRetry,
     markObservationUnavailable: retryController.markObservationUnavailable,
     resumeObservation: retryController.resumeObservation,
     retry,

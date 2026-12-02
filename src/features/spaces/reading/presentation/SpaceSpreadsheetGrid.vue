@@ -3,6 +3,8 @@ import { useVirtualizer } from "@tanstack/vue-virtual";
 import { useEventListener } from "@vueuse/core";
 import { computed, nextTick, onBeforeUnmount, useTemplateRef, watch } from "vue";
 
+import type { SpaceNodeAnnotation } from "../../knowledge/annotations/annotation-operations";
+import { cellDecorationKey, type SheetCellDecoration } from "../spreadsheet-annotations";
 import { spreadsheetCellStyle } from "../spreadsheet-selection";
 import type { SpreadsheetSheetView } from "../spreadsheet-sheet-projection";
 import SpaceSpreadsheetHeader from "./SpaceSpreadsheetHeader.vue";
@@ -16,9 +18,13 @@ const props = defineProps<{
   grid: SpreadsheetGridState;
   highlightedChunkIndex: number;
   hasFilter: boolean;
+  cellDecorations: ReadonlyMap<string, SheetCellDecoration>;
 }>();
 
-const emit = defineEmits<{ surfaceSelection: [state: SurfaceSelectionState | undefined] }>();
+const emit = defineEmits<{
+  surfaceSelection: [state: SurfaceSelectionState | undefined];
+  openAnnotation: [annotation: SpaceNodeAnnotation];
+}>();
 const scroller = useTemplateRef<HTMLDivElement>("scroller");
 let scrollFrameId: number | undefined;
 let measureEpoch = 0;
@@ -41,13 +47,20 @@ const selectedTsv = computed(() =>
   props.grid.bounds.value && !props.grid.dragging.value ? props.grid.getTsv().trim() : "",
 );
 
+function decorationFor(row: number, col: number): SheetCellDecoration | undefined {
+  return props.cellDecorations.get(cellDecorationKey(row, col));
+}
+
 function cellStyle(row: number, col: number, colName: string) {
-  return spreadsheetCellStyle(
+  const base = spreadsheetCellStyle(
     { row, col },
     props.grid.selection.value,
     props.grid.bounds.value,
     props.grid.columnWidths.value[colName],
   );
+  const decoration = decorationFor(row, col);
+  if (!decoration || base.backgroundColor) return base;
+  return { ...base, backgroundColor: decoration.backgroundColor };
 }
 
 function rowClass(index: number) {
@@ -151,12 +164,20 @@ onBeforeUnmount(() => {
             :key="col"
             :data-cell-row="vRow.index"
             :data-cell-col="colIdx"
-            class="cursor-cell border-r border-stroke-divider/60 px-3 py-2 align-top text-fg-primary last:border-r-0"
+            class="relative cursor-cell border-r border-stroke-divider/60 px-3 py-2 align-top text-fg-primary last:border-r-0"
             :style="cellStyle(vRow.index, colIdx, col)"
             :title="cellFormula(vRow.index, col)"
             @mousedown.prevent="grid.startCellDrag(vRow.index, colIdx, $event.shiftKey)"
             @mouseenter="grid.extendCellDrag(vRow.index, colIdx)"
           >
+            <button
+              v-if="decorationFor(vRow.index, colIdx)?.commentAnnotation"
+              type="button"
+              class="absolute top-0 right-0 size-0 border-t-[7px] border-l-[7px] border-t-fg-warning border-l-transparent"
+              :title="decorationFor(vRow.index, colIdx)!.commentAnnotation!.body"
+              @mousedown.stop.prevent
+              @click.stop="emit('openAnnotation', decorationFor(vRow.index, colIdx)!.commentAnnotation!)"
+            />
             <div class="flex items-baseline justify-between gap-2">
               <span class="leading-relaxed break-words whitespace-pre-wrap">{{
                 rows[vRow.index]!.cells.get(col)?.value ?? ""

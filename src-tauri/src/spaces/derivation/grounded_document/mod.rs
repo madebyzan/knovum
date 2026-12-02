@@ -11,6 +11,7 @@ use tauri::{ipc::Channel, AppHandle};
 
 use super::stage;
 use crate::foundation::app_error::AppError;
+use crate::spaces::actions::catalog::parameters::DocumentOutputFormat;
 use crate::spaces::derivation::source_inputs::{self, SourceInput};
 use crate::{
     ai::{
@@ -38,6 +39,8 @@ pub struct GenerateGroundedDocumentRequest {
     output_node_id: String,
     inputs: Vec<SourceInput>,
     purpose: String,
+    #[serde(default)]
+    output_format: DocumentOutputFormat,
     target: TaskTargetSelection,
 }
 
@@ -78,7 +81,10 @@ pub(super) async fn generate_for_action(
                 )
                 .await?;
             }
-            Ok(completion::complete(&app, &request, generated, &authority, cancellation).await?)
+            Ok(
+                completion::complete(&app, &request, generated, &authority, &stages, cancellation)
+                    .await?,
+            )
         }
         Err(error) => {
             let settlement = persistence::fail(&app, &request.id, &error.message).await;
@@ -108,7 +114,7 @@ async fn execute(
     let completion = task_completion::complete_with_progress(
         app,
         target.clone(),
-        prompt::request(&request.purpose, &sources)?,
+        prompt::request(&request.purpose, &sources, request.output_format)?,
         cancellation,
         Some(crate::spaces::runs::live_activity::progress_callback(
             request.id.clone(),

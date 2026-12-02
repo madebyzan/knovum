@@ -53,7 +53,6 @@
     "searchPlaceholder": "Rechercher dans le document…",
     "outline": "Table des matières",
     "highlight": "Surligner",
-    "addText": "Ajouter du texte",
     "draw": "Dessiner",
     "wrapLines": "Retour à la ligne",
     "singleSlide": "Vue diapositive",
@@ -71,6 +70,11 @@
     "preview": "Aperçu",
     "followSelection": "Suivre la sélection",
     "focusMode": "Mode focus",
-    "exitFocusMode": "Quitter le mode focus"
+    "exitFocusMode": "Quitter le mode focus",
+    "annotations": "Annotations",
+    "addComment": "Ajouter un commentaire",
+    "areaAnnotate": "Annoter une zone",
+    "promoteToNote": "Promouvoir en note du canevas",
+    "noAnnotations": "Aucune annotation pour le moment"
   }
 }

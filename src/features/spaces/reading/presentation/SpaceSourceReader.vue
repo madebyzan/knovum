@@ -5,6 +5,7 @@ import { computed, shallowRef, useTemplateRef, watch } from "vue";
 
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
 import { usePointerDrag } from "../../../../shared/ui/use-pointer-drag";
+import { useNodeAnnotations } from "../../knowledge/annotations/use-node-annotations";
 import type { KnowledgeLocation } from "../../knowledge/model/schema/chunk";
 import {
   resolveChunkRangeLocation,
@@ -19,6 +20,7 @@ import {
   type SourceReaderHost,
   type SourceReadingTarget,
 } from "../source-reader-target";
+import { isSpreadsheetPayload } from "../spreadsheet-sheet-projection";
 import { useReadingChunks } from "../use-reading-chunks";
 import SpaceReaderInfoSurface from "./SpaceReaderInfoSurface.vue";
 import SpaceReaderSelectionBar from "./SpaceReaderSelectionBar.vue";
@@ -68,6 +70,12 @@ function resolveLocation(range: Range, host: HTMLElement): KnowledgeLocation | u
 
 const selection = useReaderSelection(body, resolveLocation);
 const capture = useReaderCapture(reader.sourceNode);
+const annotations = useNodeAnnotations(reader.sourceNode);
+const canAnnotate = computed(
+  () =>
+    reader.readerKind.value === "pdf" ||
+    Boolean(reader.sourceNode.value && isSpreadsheetPayload(reader.sourceNode.value.data)),
+);
 const activePassage = computed(() => surfaceSelection.value?.passage ?? selection.passage.value);
 const activeAnchor = computed(() => surfaceSelection.value?.anchor ?? selection.anchor.value);
 
@@ -147,10 +155,34 @@ async function runAction(action: (passage: SourceReaderPassage) => unknown) {
         :anchor="activeAnchor"
         :container-width="bodyWidth"
         :can-save="capture.canSave.value"
+        :can-annotate="canAnnotate"
         :selected-append-target="capture.selectedAppendTarget.value"
         :existing-note-targets="capture.existingNoteTargets.value"
         @create-note="runAction((passage) => capture.createNote(passage))"
         @create-evidence="runAction((passage) => capture.createEvidence(passage))"
+        @highlight="
+          (color) =>
+            runAction((passage) =>
+              annotations.createAnnotation({
+                kind: 'highlight',
+                location: passage.location,
+                quote: passage.text,
+                style: { color },
+              }),
+            )
+        "
+        @comment="
+          (commentText, color) =>
+            runAction((passage) =>
+              annotations.createAnnotation({
+                kind: 'comment',
+                location: passage.location,
+                quote: passage.text,
+                body: commentText,
+                style: { color },
+              }),
+            )
+        "
         @append="(targetId) => runAction((passage) => capture.appendToNode(passage, targetId))"
         @ask="runAction((passage) => capture.askAboutPassage(passage))"
         @copy="runAction((passage) => capture.copyPassage(passage))"

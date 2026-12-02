@@ -30,12 +30,14 @@ pub enum AgentSessionUpdate {
         title: String,
         status: String,
         context: Option<String>,
+        output: Option<String>,
     },
     ToolUpdate {
         id: String,
         title: Option<String>,
         status: Option<String>,
         context: Option<String>,
+        output: Option<String>,
     },
 }
 pub(super) async fn receive_message(
@@ -91,10 +93,8 @@ pub async fn receive(
                 id: call.tool_call_id.0.to_string(),
                 title: call.title,
                 status: tool_status(call.status)?.to_owned(),
-                context: tool_context(
-                    &call.content,
-                    call.raw_output.as_ref().or(call.raw_input.as_ref()),
-                ),
+                context: call.raw_input.as_ref().map(compact_value),
+                output: tool_context(&call.content, call.raw_output.as_ref()),
             }))
         }
         SessionUpdate::ToolCallUpdate(update) => {
@@ -110,28 +110,13 @@ pub async fn receive(
                     .map(tool_status)
                     .transpose()?
                     .map(str::to_owned),
-                context: update
+                context: update.fields.raw_input.as_ref().map(compact_value),
+                output: update
                     .fields
                     .content
                     .as_deref()
-                    .and_then(|content| {
-                        tool_context(
-                            content,
-                            update
-                                .fields
-                                .raw_output
-                                .as_ref()
-                                .or(update.fields.raw_input.as_ref()),
-                        )
-                    })
-                    .or_else(|| {
-                        update
-                            .fields
-                            .raw_output
-                            .as_ref()
-                            .or(update.fields.raw_input.as_ref())
-                            .map(compact_value)
-                    }),
+                    .and_then(|content| tool_context(content, update.fields.raw_output.as_ref()))
+                    .or_else(|| update.fields.raw_output.as_ref().map(compact_value)),
             }))
         }
         _ => Ok(None),

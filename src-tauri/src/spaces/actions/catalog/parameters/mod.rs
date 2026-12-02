@@ -6,7 +6,7 @@ pub(super) use image_transforms::image_transform;
 use std::sync::OnceLock;
 
 use schemars::{schema_for, JsonSchema};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 pub(crate) mod media;
@@ -25,6 +25,62 @@ macro_rules! schema {
     };
 }
 
+/// Binary or plain-text document format produced by deterministic document rendering.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize, JsonSchema, ts_rs::TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+pub(crate) enum RenderDocumentFormat {
+    Pdf,
+    Docx,
+    Pptx,
+    Txt,
+    Html,
+}
+
+impl RenderDocumentFormat {
+    pub(crate) const fn document_format(self) -> crate::documents::generation::DocumentFormat {
+        use crate::documents::generation::DocumentFormat;
+        match self {
+            Self::Pdf => DocumentFormat::Pdf,
+            Self::Docx => DocumentFormat::Docx,
+            Self::Pptx => DocumentFormat::Pptx,
+            Self::Txt => DocumentFormat::Text,
+            Self::Html => DocumentFormat::Html,
+        }
+    }
+
+    pub(crate) const fn extension(self) -> &'static str {
+        self.document_format().extension()
+    }
+}
+
+/// Output format for `generate-document`: editable Markdown or a rendered document asset.
+#[derive(
+    Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize, JsonSchema, ts_rs::TS,
+)]
+#[serde(rename_all = "snake_case")]
+#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+pub(crate) enum DocumentOutputFormat {
+    #[default]
+    Markdown,
+    Pdf,
+    Docx,
+    Pptx,
+    Txt,
+}
+
+impl DocumentOutputFormat {
+    pub(crate) const fn render_format(self) -> Option<RenderDocumentFormat> {
+        match self {
+            Self::Markdown => None,
+            Self::Pdf => Some(RenderDocumentFormat::Pdf),
+            Self::Docx => Some(RenderDocumentFormat::Docx),
+            Self::Pptx => Some(RenderDocumentFormat::Pptx),
+            Self::Txt => Some(RenderDocumentFormat::Txt),
+        }
+    }
+}
+
 #[derive(Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct PurposeParameters {
@@ -32,6 +88,23 @@ pub(super) struct PurposeParameters {
     title: String,
     #[schemars(length(min = 1))]
     purpose: String,
+    #[serde(default)]
+    output_format: DocumentOutputFormat,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct RenderDocumentParameters {
+    /// Target rendered file format (`pdf`, `docx`, `pptx`, `txt`, or `html`).
+    pub(crate) format: RenderDocumentFormat,
+    /// Output title. Required when rendering inline `markdown`; overrides the source node title when provided.
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 512))]
+    pub(crate) title: Option<String>,
+    /// Inline Markdown to render directly without an existing source node. Mutually exclusive with `inputNodeIds`.
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 4_194_304))]
+    pub(crate) markdown: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, JsonSchema, ts_rs::TS)]
@@ -243,6 +316,7 @@ pub(super) struct SubtitleParameters {
 }
 
 schema!(purpose, PurposeParameters);
+schema!(render_document, RenderDocumentParameters);
 schema!(create_node, CreateNodeParameters);
 schema!(update_node, UpdateNodeParameters);
 schema!(delete_nodes, DeleteNodesParameters);

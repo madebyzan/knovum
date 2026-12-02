@@ -36,6 +36,6 @@ const modes = computed(() =>
     :label="t('spaces.creation.generator.inputMode')"
     :options="modes"
     size="sm"
-    class="w-auto max-w-40 min-w-0 gap-1 border-transparent bg-transparent px-1.5 shadow-none hover:border-transparent hover:bg-surface-control-hover"
+    class="w-auto max-w-40 min-w-0 gap-1 border-transparent bg-transparent px-2 text-fg-secondary shadow-none hover:border-transparent hover:bg-surface-control-hover hover:text-fg-primary"
   />
 </template>

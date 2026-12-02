@@ -45,18 +45,20 @@ impl Streamed {
                 title,
                 status,
                 context,
+                output,
             } => (
                 RunEventKind::ExternalAgentToolStarted,
-                serde_json::json!({"toolCallId": id, "title": title, "status": status, "context": context}),
+                serde_json::json!({"toolCallId": id, "title": title, "status": status, "context": context, "output": output}),
             ),
             AgentSessionUpdate::ToolUpdate {
                 id,
                 title,
                 status,
                 context,
+                output,
             } => (
                 RunEventKind::ExternalAgentToolUpdated,
-                serde_json::json!({"toolCallId": id, "title": title, "status": status, "context": context}),
+                serde_json::json!({"toolCallId": id, "title": title, "status": status, "context": context, "output": output}),
             ),
         };
         Self { kind, payload }

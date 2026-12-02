@@ -9,5 +9,9 @@
     "failed": "Ошибка",
     "cancelled": "Отменено",
     "cancelling": "Отмена"
+  },
+  "waitReasons": {
+    "externalReconciliation": "Выполнение прервано — повторите или отмените",
+    "contentReview": "Ожидание проверки содержимого"
   }
 }

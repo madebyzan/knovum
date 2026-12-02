@@ -25,6 +25,8 @@ pub struct PackageDerivation {
 pub struct PackageGroundedDocument {
     pub citations: Value,
     pub execution_source: crate::ai::tasks::ExecutionSource,
+    #[serde(default)]
+    pub source_markdown: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]

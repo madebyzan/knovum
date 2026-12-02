@@ -4,6 +4,7 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use serde_json::Value;
 use tauri::AppHandle;
 
+use super::CitationMode;
 use crate::documents::generation::{
     document::{DocumentSource, NoteSource, RenderedImage},
     input::{DocumentFileSource, DocumentInput, PdfSource},
@@ -12,12 +13,13 @@ use crate::documents::generation::{
 use crate::foundation::app_error::AppError;
 
 /// Reads one resource as the document engine expects it: authorized files and
-/// revision-pinned images.
+/// revision-pinned images, respecting the `Workspace` vs `Standalone` citation boundary.
 pub(super) async fn load(
     app: &AppHandle,
     node_id: &str,
     payload: &Value,
     format: DocumentFormat,
+    citation_mode: CitationMode,
     rendered_diagrams: BTreeMap<String, String>,
 ) -> Result<DocumentInput, AppError> {
     let kind = required(payload, "kind")?;
@@ -25,11 +27,20 @@ pub(super) async fn load(
     match kind {
         // A Note and a text block are the same editable content, presented differently.
         "markdown" | "note" | "text" => {
-            editable(app, node_id, payload, format, title, rendered_diagrams).await
+            editable(
+                app,
+                node_id,
+                payload,
+                format,
+                citation_mode,
+                title,
+                rendered_diagrams,
+            )
+            .await
         }
         "website" => Ok(authored(title, super::super::capture::summary(payload)?)),
         "code" => listing(app, payload, title).await,
-        "file" => file(app, payload, title),
+        "file" => file(app, node_id, payload, citation_mode, title).await,
         _ => Err(format!("A {kind} resource is not a document source").into()),
     }
 }
@@ -40,10 +51,21 @@ fn authored(title: String, markdown: String) -> DocumentInput {
     DocumentInput::Markdown(DocumentSource {
         title,
         markdown,
-        citations: vec![],
+        inline_citations: false,
         images: vec![],
         rendered_images: vec![],
     })
+}
+
+pub(super) fn standalone_file_markdown(
+    payload: &Value,
+    source_markdown: &str,
+) -> Result<DocumentInput, AppError> {
+    let doc_title = title("file", payload)?;
+    Ok(authored(
+        doc_title,
+        crate::spaces::knowledge::grounding::prompt::strip_citation_markers(source_markdown),
+    ))
 }
 
 /// A code resource is set as the listing it is: the characters of the file, fenced so that
@@ -53,7 +75,7 @@ async fn listing(
     payload: &Value,
     title: String,
 ) -> Result<DocumentInput, AppError> {
-    let file = managed_file(app, payload, String::new())?;
+    let file = load_managed_file(app, payload, String::new()).await?;
     let language = language(payload);
     let text = crate::foundation::blocking::run(move || {
         let bytes = crate::documents::generation::input::file::read_snapshot(
@@ -98,26 +120,32 @@ async fn editable(
     node_id: &str,
     payload: &Value,
     format: DocumentFormat,
+    citation_mode: CitationMode,
     title: String,
     rendered_diagrams: BTreeMap<String, String>,
 ) -> Result<DocumentInput, AppError> {
-    let mut tx = crate::spaces::db::pool(app)
-        .await?
-        .begin()
-        .await
-        .map_err(crate::spaces::db::sql_error)?;
-    let is_grounded = super::citations::is_grounded(&mut tx, node_id).await?;
-    tx.commit().await.map_err(crate::spaces::db::sql_error)?;
-    let markdown = match required(payload, "kind")? {
+    let (markdown, inline_citations) = match required(payload, "kind")? {
         "markdown" => {
             let text = required(payload, "text")?;
-            Some(if is_grounded {
-                crate::spaces::knowledge::grounding::prompt::strip_citation_markers(text)
-            } else {
-                text.to_owned()
-            })
+            let pool = crate::spaces::db::pool(app).await?;
+            let grounded = super::citations::load_grounded_source(pool, node_id).await?;
+            match (grounded.as_ref(), citation_mode) {
+                (Some(source), CitationMode::Workspace) => {
+                    let (formatted, has_citations) =
+                        crate::spaces::knowledge::grounding::prompt::retain_valid_citations(
+                            text,
+                            &source.citations,
+                        );
+                    (Some(formatted), has_citations)
+                }
+                (Some(_), CitationMode::Standalone) => (
+                    Some(crate::spaces::knowledge::grounding::prompt::strip_citation_markers(text)),
+                    false,
+                ),
+                (None, _) => (Some(text.to_owned()), false),
+            }
         }
-        _ => None,
+        _ => (None, false),
     };
     // Plain text carries image alternative text, so it never needs the bytes.
     let (images, rendered_images) = if matches!(format, DocumentFormat::Text) {
@@ -137,7 +165,7 @@ async fn editable(
         Some(markdown) => DocumentInput::Markdown(DocumentSource {
             title,
             markdown,
-            citations: vec![],
+            inline_citations,
             images,
             rendered_images,
         }),
@@ -147,7 +175,6 @@ async fn editable(
                 .get("tiptapContent")
                 .ok_or("Note document content is required")?
                 .clone(),
-            citations: vec![],
             images,
             rendered_images,
         }),
@@ -186,8 +213,26 @@ fn decode_rendered_diagrams(
     Ok(output)
 }
 
-fn file(app: &AppHandle, payload: &Value, title: String) -> Result<DocumentInput, AppError> {
-    let file = managed_file(app, payload, title)?;
+async fn file(
+    app: &AppHandle,
+    node_id: &str,
+    payload: &Value,
+    citation_mode: CitationMode,
+    title: String,
+) -> Result<DocumentInput, AppError> {
+    if matches!(citation_mode, CitationMode::Standalone) {
+        let pool = crate::spaces::db::pool(app).await?;
+        if let Some(source_markdown) = super::citations::load_source_markdown(pool, node_id).await?
+        {
+            return Ok(authored(
+                title,
+                crate::spaces::knowledge::grounding::prompt::strip_citation_markers(
+                    &source_markdown,
+                ),
+            ));
+        }
+    }
+    let file = load_managed_file(app, payload, title).await?;
     if file
         .path
         .extension()
@@ -199,23 +244,29 @@ fn file(app: &AppHandle, payload: &Value, title: String) -> Result<DocumentInput
 }
 
 /// The managed file behind a resource, authorized and pinned to the revision it was published at.
-fn managed_file(
+async fn load_managed_file(
     app: &AppHandle,
     payload: &Value,
     title: String,
 ) -> Result<DocumentFileSource, AppError> {
-    let path = required(payload, "assetPath")?;
-    if std::fs::symlink_metadata(path)
-        .map_err(|error| error.to_string())?
-        .file_type()
-        .is_symlink()
-    {
-        return Err("Document source must not be a symbolic link".into());
-    }
+    let path = required(payload, "assetPath")?.to_owned();
+    let source_revision = required(payload, "sourceRevision")?.to_owned();
+    let app = app.clone();
+    let authorized = crate::foundation::blocking::run(move || {
+        if std::fs::symlink_metadata(&path)
+            .map_err(|error| error.to_string())?
+            .file_type()
+            .is_symlink()
+        {
+            return Err("Document source must not be a symbolic link".to_owned());
+        }
+        crate::spaces::assets::authorize_spaces_asset(&app, std::path::Path::new(&path))
+    })
+    .await?;
     Ok(DocumentFileSource {
         title,
-        path: crate::spaces::assets::authorize_spaces_asset(app, std::path::Path::new(path))?,
-        source_revision: required(payload, "sourceRevision")?.to_owned(),
+        path: authorized,
+        source_revision,
     })
 }
 

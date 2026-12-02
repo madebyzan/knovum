@@ -27,7 +27,7 @@ impl ImageFixture {
         Self(DocumentSource {
             title: "图文文档".into(),
             markdown: "# 图文文档\n\n文字 **内容**\n\n![示意图](figure.png)".into(),
-            citations: vec![],
+            inline_citations: false,
             images: vec![ImageSource {
                 destination: "figure.png".into(),
                 file: DocumentFileSource {

@@ -53,7 +53,7 @@ pub(super) async fn load(
             .ok_or("Exported derivation must be an object")?
             .insert("inputs".into(), Value::Array(inputs));
         let grounded = sqlx::query(
-            "SELECT citations,execution_source AS executionSource FROM spaces_grounded_documents WHERE derivation_id=?",
+            "SELECT citations,execution_source AS executionSource,source_markdown AS sourceMarkdown FROM spaces_grounded_documents WHERE derivation_id=?",
         )
         .bind(&id)
         .fetch_optional(&mut **tx)
@@ -61,13 +61,22 @@ pub(super) async fn load(
         .map_err(db::sql_error)?;
         if let Some(row) = grounded {
             let citations: String = row.try_get("citations").map_err(db::sql_error)?;
-            value.as_object_mut().ok_or("Exported derivation must be an object")?.insert(
-                "groundedDocument".into(),
-                serde_json::json!({
-                    "citations": serde_json::from_str::<Value>(&citations).map_err(db::json_error)?,
-                    "executionSource": super::decode::decode_json(&row, "executionSource")?,
-                }),
-            );
+            let source_markdown: Option<String> =
+                row.try_get("sourceMarkdown").map_err(db::sql_error)?;
+            let mut document = serde_json::json!({
+                "citations": serde_json::from_str::<Value>(&citations).map_err(db::json_error)?,
+                "executionSource": super::decode::decode_json(&row, "executionSource")?,
+            });
+            if let Some(source_markdown) = source_markdown {
+                document
+                    .as_object_mut()
+                    .ok_or("Exported grounded document must be an object")?
+                    .insert("sourceMarkdown".into(), source_markdown.into());
+            }
+            value
+                .as_object_mut()
+                .ok_or("Exported derivation must be an object")?
+                .insert("groundedDocument".into(), document);
         }
         let image = sqlx::query("SELECT intent,aspect_ratio AS aspectRatio,execution_source AS executionSource,revised_prompt AS revisedPrompt FROM spaces_generated_images WHERE derivation_id=?")
             .bind(&id).fetch_optional(&mut **tx).await.map_err(db::sql_error)?;

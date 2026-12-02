@@ -5,6 +5,7 @@ import { availableWhen } from "../../../shared/contracts/action-availability";
 import type { AppCommand, CommandCategory } from "../../../shared/contracts/app-command";
 import type { WorkspaceRightSidebarController } from "../../../shared/contracts/workspace-right-sidebar";
 import { useCanvasToolStore } from "../canvas/canvas-tool-store";
+import { CANVAS_REFERENCE_ZOOM } from "../canvas/canvas-zoom";
 import { getCanvasEditorSession } from "../canvas/editor-session";
 import { currentSelectionRoots } from "../canvas/selection/selection-roots";
 import { createContextDock } from "../canvas/use-context-dock";
@@ -71,7 +72,7 @@ export function useCanvasNavigationCommands(rightSidebar: WorkspaceRightSidebarC
     command("spaces.zoom-reset", t("spaces.canvas.shortcuts.zoomReset"), {
       shortcut: SPACE_COMMAND_SHORTCUTS.resetZoom,
       availability: () => availableWhen(store.editSnapshot.structure.length > 0, "selection_not_eligible"),
-      run: () => session.activeEditor.value?.setZoom(1),
+      run: () => session.activeEditor.value?.setZoom(CANVAS_REFERENCE_ZOOM),
     }),
     command("spaces.zoom-to-fit", t("spaces.canvas.zoom.toFitContent"), {
       shortcut: SPACE_COMMAND_SHORTCUTS.zoomToFit,

@@ -1,0 +1,111 @@
+import { clamp } from "es-toolkit";
+
+import type { PdfSpreadMode } from "./pdf-editor-params";
+
+const PDF_MIN_SCALE = 0.25;
+const PDF_MAX_SCALE = 5;
+const PDF_MAX_AUTO_FIT_SCALE = 1;
+const PDF_AUTO_FIT_GUTTER = 24;
+const PDF_ZOOM_STEP = 1.15;
+
+type PdfFitMode = "auto" | "page-width" | "page-fit";
+
+interface PdfScaleViewer {
+  currentPageNumber: number;
+  currentScale: number;
+  currentScaleValue: string;
+  spreadMode: number;
+  getPageView(index: number): { width: number; scale: number } | undefined;
+}
+
+/**
+ * Computes automatic width-fit scale for PDF pages without exceeding 100% (1.0).
+ * Explicit user zoom / fit-width actions remain unrestricted up to `PDF_MAX_SCALE`.
+ */
+export function computePdfAutoFitScale(params: {
+  containerWidth: number;
+  pageWidthAtUnitScale: number;
+  spreadMode: PdfSpreadMode;
+}): number {
+  const spreadFactor = params.spreadMode === 0 ? 1 : 2;
+  const available = Math.max(0, params.containerWidth - PDF_AUTO_FIT_GUTTER);
+  if (available <= 0 || params.pageWidthAtUnitScale <= 0) return PDF_MAX_AUTO_FIT_SCALE;
+  return clamp(
+    available / (params.pageWidthAtUnitScale * spreadFactor),
+    PDF_MIN_SCALE,
+    PDF_MAX_AUTO_FIT_SCALE,
+  );
+}
+
+/** Owns PDF scale transitions and resize-driven re-fitting without exceeding 100% automatically. */
+export function createPdfScaleController(container: HTMLElement, viewer: PdfScaleViewer) {
+  let fitMode: PdfFitMode | undefined = "auto";
+  let pagesReady = false;
+  let resizeFrame: number | undefined;
+  let lastWidth = container.clientWidth;
+  let lastHeight = container.clientHeight;
+
+  function apply() {
+    if (!fitMode) return;
+    if (fitMode !== "auto") {
+      viewer.currentScaleValue = fitMode;
+      return;
+    }
+    const pageView = viewer.getPageView(Math.max(0, viewer.currentPageNumber - 1));
+    const unitWidth = pageView && pageView.scale > 0 ? pageView.width / pageView.scale : 0;
+    viewer.currentScale = computePdfAutoFitScale({
+      containerWidth: container.clientWidth,
+      pageWidthAtUnitScale: unitWidth,
+      spreadMode: viewer.spreadMode as PdfSpreadMode,
+    });
+  }
+
+  function handleResize() {
+    if (!pagesReady || !fitMode) return;
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (width <= 0 || height <= 0) return;
+    const widthChanged = Math.abs(width - lastWidth) >= 1;
+    const heightChanged = fitMode === "page-fit" && Math.abs(height - lastHeight) >= 1;
+    if (!widthChanged && !heightChanged) return;
+    lastWidth = width;
+    lastHeight = height;
+    if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = undefined;
+      apply();
+    });
+  }
+
+  const resizeObserver = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(handleResize);
+  resizeObserver?.observe(container);
+
+  function setFit(mode: PdfFitMode) {
+    fitMode = mode;
+    lastWidth = container.clientWidth;
+    lastHeight = container.clientHeight;
+    apply();
+  }
+
+  return {
+    markReady() {
+      pagesReady = true;
+      setFit("auto");
+    },
+    zoom(direction: 1 | -1) {
+      fitMode = undefined;
+      const scale = viewer.currentScale * PDF_ZOOM_STEP ** direction;
+      viewer.currentScale = clamp(scale, PDF_MIN_SCALE, PDF_MAX_SCALE);
+    },
+    resetFit: () => setFit("auto"),
+    fitWidth: () => setFit("page-width"),
+    fitPage: () => setFit("page-fit"),
+    refit: apply,
+    dispose() {
+      resizeObserver?.disconnect();
+      if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame);
+      resizeFrame = undefined;
+      pagesReady = false;
+    },
+  };
+}

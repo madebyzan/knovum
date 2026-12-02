@@ -80,6 +80,12 @@ export function splitImageGroupIntoParagraphs(editor: Editor, getPos: () => numb
   const paragraphType = editor.state.schema.nodes.paragraph;
   if (!paragraphType) return false;
   const images = collectChildImages(resolved.node);
+  if (images.length === 1) {
+    editor.view.dispatch(
+      editor.state.tr.replaceWith(resolved.pos, resolved.pos + resolved.node.nodeSize, images[0]!),
+    );
+    return true;
+  }
   const separated: ProseMirrorNode[] = [];
   images.forEach((img, idx) => {
     separated.push(img);

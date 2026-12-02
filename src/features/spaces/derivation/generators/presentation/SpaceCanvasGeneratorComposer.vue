@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowUp, CircleAlert, Info, MousePointerClick, Plus } from "@lucide/vue";
 import { useTextareaAutosize } from "@vueuse/core";
-import { computed, onMounted } from "vue";
+import { computed, onMounted, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import AiExecutionTargetField from "../../../../../foundation/ai/AiExecutionTargetField.vue";
@@ -12,18 +12,22 @@ import UiDropdownMenu from "../../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import type { CanvasGenerator } from "../canvas-generator";
 import { useCanvasGeneratorStore } from "../generator-store";
+import SpaceCanvasGeneratorFormat from "./SpaceCanvasGeneratorFormat.vue";
 import SpaceCanvasGeneratorInputMode from "./SpaceCanvasGeneratorInputMode.vue";
 import SpaceCanvasGeneratorReferences from "./SpaceCanvasGeneratorReferences.vue";
 import SpaceCanvasGeneratorShape from "./SpaceCanvasGeneratorShape.vue";
+import { useCanvasScreenAnchor } from "./use-canvas-screen-anchor";
 import { useGeneratorComposer } from "./use-generator-composer";
 
 /**
  * What a generator is asked, written beneath its frame: what it makes from, the prompt, the
- * output's shape, and who makes it. It stays screen-sized under the frame at any zoom.
+ * output's shape, and who makes it. Mounted in 1:1 viewport pixel space and anchored imperatively
+ * to the frame's bottom edge so controls render crisply without nested scale-transform jitter.
  */
 const props = defineProps<{ generator: CanvasGenerator; refused: string | undefined }>();
 const { t } = useI18n();
 const store = useCanvasGeneratorStore();
+const composer = useTemplateRef<HTMLElement>("composer");
 const { textarea } = useTextareaAutosize();
 const {
   kind,
@@ -41,6 +45,12 @@ const {
   submitGeneration,
 } = useGeneratorComposer(computed(() => props.generator));
 
+useCanvasScreenAnchor(
+  composer,
+  () => ({ x: frame.value.x + frame.value.width / 2, y: frame.value.y + frame.value.height }),
+  12,
+);
+
 function submit(event?: KeyboardEvent) {
   if (event && isComposing(event)) return;
   event?.preventDefault();
@@ -53,23 +63,18 @@ onMounted(() => {
 </script>
 
 <template>
-  <div
-    data-canvas-generator
-    class="generator-composer pointer-events-auto absolute"
-    :style="{
-      left: `${frame.x + frame.width / 2}px`,
-      top: `calc(${frame.y + frame.height}px + 12px / var(--canvas-zoom))`,
-    }"
-  >
+  <div ref="composer" data-canvas-generator class="pointer-events-auto absolute top-0 left-0">
     <div
-      class="w-[32rem] rounded-panel border bg-surface-raised shadow-popover transition-[border-color,box-shadow] duration-100 ease-standard"
+      class="w-94 rounded-panel border bg-surface-overlay shadow-popover transition-colors duration-100 ease-standard"
       :class="
-        store.picking ? 'border-stroke-accent' : 'border-stroke-default focus-within:border-stroke-strong'
+        store.picking
+          ? 'border-stroke-accent'
+          : 'border-stroke-strong focus-within:border-stroke-default-hover'
       "
     >
       <div
         v-if="store.picking"
-        class="flex h-9 items-center gap-2 rounded-t-panel border-b border-stroke-divider bg-surface-accent-subtle pr-1.5 pl-3 text-caption"
+        class="flex h-8 items-center gap-2 rounded-t-panel border-b border-stroke-divider bg-surface-accent-subtle pr-1.5 pl-3 text-caption"
         role="status"
       >
         <MousePointerClick class="size-3.5 shrink-0 text-fg-accent" :stroke-width="1.8" />
@@ -89,7 +94,7 @@ onMounted(() => {
         ref="textarea"
         v-model="prompt"
         rows="2"
-        class="block max-h-44 min-h-[52px] w-full resize-none overflow-y-auto border-0 bg-transparent px-3.5 pt-3 pb-1 text-body leading-relaxed text-fg-primary outline-none placeholder:text-fg-tertiary"
+        class="block max-h-36 min-h-10 w-full resize-none overflow-y-auto border-0 bg-transparent px-3 pt-2 pb-1 text-caption leading-relaxed text-fg-primary outline-none placeholder:text-fg-tertiary"
         :aria-label="t(`spaces.creation.generator.placeholder.${generator.kind}`)"
         :placeholder="t(`spaces.creation.generator.placeholder.${generator.kind}`)"
         @focus="store.stopPicking()"
@@ -100,7 +105,7 @@ onMounted(() => {
         v-if="adjusted"
         data-generator-adjusted
         role="status"
-        class="flex items-center gap-1.5 px-3.5 pt-0.5 pb-1 text-caption-sm text-fg-tertiary"
+        class="flex items-center gap-1.5 px-3 pt-0.5 pb-1 text-caption-sm text-fg-tertiary"
       >
         <Info class="size-3.5 shrink-0" :stroke-width="1.7" />
         <span class="min-w-0 truncate">{{ adjusted }}</span>
@@ -109,20 +114,21 @@ onMounted(() => {
         v-if="notice"
         data-generator-notice
         role="status"
-        class="flex items-start gap-1.5 px-3.5 pt-0.5 pb-1 text-caption text-fg-secondary"
+        class="flex items-start gap-1.5 px-3 pt-0.5 pb-1 text-caption text-fg-secondary"
       >
         <CircleAlert class="mt-px size-3.5 shrink-0 text-fg-warning" :stroke-width="1.8" />
         <span class="min-w-0 flex-1">{{ notice }}</span>
       </p>
-      <AiReadinessNotice :readiness="readiness" class="px-3.5 pb-1" />
-      <div class="flex min-w-0 items-center gap-0.5 px-2 pt-0.5 pb-2">
+      <AiReadinessNotice :readiness="readiness" class="px-3 pb-1" />
+      <div class="flex min-w-0 items-center gap-1 px-2 pt-0.5 pb-2">
         <UiDropdownMenu v-if="canAttach" :items="referenceMenu" side="top" align="start" :side-offset="6">
           <template #trigger>
             <UiIconButton :label="t('spaces.creation.generator.references.add')" tooltip size="sm">
-              <Plus class="size-4" :stroke-width="1.8" />
+              <Plus class="size-3.5" :stroke-width="1.8" />
             </UiIconButton>
           </template>
         </UiDropdownMenu>
+        <SpaceCanvasGeneratorFormat :generator="generator" />
         <SpaceCanvasGeneratorInputMode :generator="generator" />
         <SpaceCanvasGeneratorShape :generator="generator" />
         <div class="min-w-0 flex-1" />
@@ -132,7 +138,7 @@ onMounted(() => {
           compact
           ghost
           hide-when-empty
-          class="max-w-56 min-w-0"
+          class="max-w-44 min-w-0"
         />
         <UiIconButton
           :label="blocked ?? t('spaces.creation.generator.generate')"
@@ -146,18 +152,9 @@ onMounted(() => {
           class="ml-0.5"
           @click="submit()"
         >
-          <ArrowUp class="size-4" :stroke-width="2.1" />
+          <ArrowUp class="size-3.5" :stroke-width="2.1" />
         </UiIconButton>
       </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-/* Screen-sized beneath the frame: centred on it, a fixed gap below, whatever the zoom. */
-.generator-composer {
-  transform-origin: 0 0;
-  transform: scale(calc(1 / var(--canvas-zoom))) translate(-50%, 0);
-  will-change: transform;
-}
-</style>

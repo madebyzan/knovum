@@ -13,6 +13,7 @@ import type { Component } from "vue";
 
 import { createCalloutExtension } from "./tiptap-callout";
 import { createSpaceCodeBlockExtension } from "./tiptap-code-block";
+import { createEditorialSplitExtension } from "./tiptap-editorial-split";
 import { createImageGroupExtension } from "./tiptap-image-group";
 import { createSpaceImageExtension } from "./tiptap-images";
 import { createSpaceMathExtensions, type MathEditTarget } from "./tiptap-math";
@@ -20,6 +21,7 @@ import { createSpaceMathExtensions, type MathEditTarget } from "./tiptap-math";
 export interface SpaceTiptapNodeViews {
   readonly codeBlock?: Component;
   readonly callout?: Component;
+  readonly editorialSplit?: Component;
   readonly image?: Component;
   readonly imageGroup?: Component;
 }
@@ -54,6 +56,7 @@ export function createRichTextSchemaExtensions(options: RichTextSchemaOptions) {
     TaskItem.configure({ nested: true }),
     Highlight.configure({ multicolor: true }),
     createSpaceImageExtension(options.interactiveSurface, options.nodeViews?.image),
+    createEditorialSplitExtension(options.interactiveSurface, options.nodeViews?.editorialSplit),
     createImageGroupExtension(options.interactiveSurface, options.nodeViews?.imageGroup),
     Subscript,
     Superscript,

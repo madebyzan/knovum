@@ -1,45 +1,41 @@
 <script setup lang="ts">
-import {
-  Check,
-  Highlighter,
-  MousePointer2,
-  PenTool,
-  Redo2,
-  RotateCcw,
-  Save,
-  Trash2,
-  Type,
-  Undo2,
-} from "@lucide/vue";
+import { Check, Highlighter, MessageSquarePlus, MousePointer2, PenTool, SquareDashed } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import {
-  PDF_HIGHLIGHT_SWATCHES,
-  PDF_INK_SWATCHES,
-  PDF_INK_WIDTHS,
-  PDF_TEXT_SIZES,
-  type PdfReaderSession,
-} from "./pdf-editor-params";
+  ANNOTATION_HIGHLIGHT_SWATCHES,
+  ANNOTATION_INK_SWATCHES,
+  ANNOTATION_INK_WIDTHS,
+} from "../../knowledge/annotations/annotation-palette";
 import type { PdfMarkupState } from "./use-pdf-markup";
 
 const MARKUP_TOOLS = [
-  { id: "none" as const, icon: MousePointer2, labelKey: undefined },
-  { id: "highlight" as const, icon: Highlighter, labelKey: "spaces.inspector.reader.highlight" },
-  { id: "freetext" as const, icon: Type, labelKey: "spaces.inspector.reader.addText" },
-  { id: "ink" as const, icon: PenTool, labelKey: "spaces.inspector.reader.draw" },
+  { id: "none" as const, icon: MousePointer2, labelKey: "spaces.canvas.tools.select", tooltip: false },
+  {
+    id: "highlight" as const,
+    icon: Highlighter,
+    labelKey: "spaces.inspector.reader.highlight",
+    tooltip: true,
+  },
+  {
+    id: "comment" as const,
+    icon: MessageSquarePlus,
+    labelKey: "spaces.inspector.reader.addComment",
+    tooltip: true,
+  },
+  {
+    id: "area" as const,
+    icon: SquareDashed,
+    labelKey: "spaces.inspector.reader.areaAnnotate",
+    tooltip: true,
+  },
+  { id: "ink" as const, icon: PenTool, labelKey: "spaces.inspector.reader.draw", tooltip: true },
 ] as const;
 
-defineProps<{
-  markup: PdfMarkupState;
-  session?: PdfReaderSession | undefined;
-  modified: boolean;
-  saving: boolean;
-}>();
-
-const emit = defineEmits<{ discard: []; save: []; done: [] }>();
-
+defineProps<{ markup: PdfMarkupState }>();
+const emit = defineEmits<{ done: [] }>();
 const { t } = useI18n();
 </script>
 
@@ -53,9 +49,9 @@ const { t } = useI18n();
         <UiIconButton
           v-for="item in MARKUP_TOOLS"
           :key="item.id"
-          :label="item.labelKey ? t(item.labelKey) : 'Select'"
+          :label="t(item.labelKey)"
           size="sm"
-          :tooltip="Boolean(item.labelKey)"
+          :tooltip="item.tooltip"
           :class="
             markup.tool.value === item.id &&
             (item.id === 'none'
@@ -68,11 +64,18 @@ const { t } = useI18n();
         </UiIconButton>
       </div>
 
-      <div v-if="markup.tool.value === 'highlight'" class="flex items-center gap-1">
+      <div
+        v-if="
+          markup.tool.value === 'highlight' || markup.tool.value === 'comment' || markup.tool.value === 'area'
+        "
+        class="flex items-center gap-1"
+      >
         <button
-          v-for="hex in PDF_HIGHLIGHT_SWATCHES"
+          v-for="hex in ANNOTATION_HIGHLIGHT_SWATCHES"
           :key="hex"
           type="button"
+          :aria-label="`${t('spaces.inspector.reader.highlight')} ${hex}`"
+          :aria-pressed="markup.highlightColor.value === hex"
           class="size-4 rounded-full border transition-transform hover:scale-110"
           :class="
             markup.highlightColor.value === hex
@@ -84,12 +87,14 @@ const { t } = useI18n();
         />
       </div>
 
-      <template v-else-if="markup.tool.value === 'freetext' || markup.tool.value === 'ink'">
+      <template v-else-if="markup.tool.value === 'ink'">
         <div class="flex items-center gap-1">
           <button
-            v-for="hex in PDF_INK_SWATCHES"
+            v-for="hex in ANNOTATION_INK_SWATCHES"
             :key="hex"
             type="button"
+            :aria-label="`${t('spaces.inspector.reader.draw')} ${hex}`"
+            :aria-pressed="markup.inkColor.value === hex"
             class="size-3.5 rounded-full border transition-transform hover:scale-110"
             :class="
               markup.inkColor.value === hex
@@ -101,27 +106,13 @@ const { t } = useI18n();
           />
         </div>
         <span class="h-3.5 w-px bg-stroke-divider" />
-        <div v-if="markup.tool.value === 'freetext'" class="inline-flex items-center gap-0.5">
+        <div class="inline-flex items-center gap-0.5">
           <button
-            v-for="size in PDF_TEXT_SIZES"
-            :key="size"
-            type="button"
-            class="rounded-sm px-1 py-0.5 text-[11px] tabular-nums transition-colors"
-            :class="
-              markup.textSize.value === size
-                ? 'bg-surface-control font-semibold text-fg-primary'
-                : 'text-fg-secondary hover:bg-surface-control-hover'
-            "
-            @click="markup.setTextSize(size)"
-          >
-            {{ size }}
-          </button>
-        </div>
-        <div v-else class="inline-flex items-center gap-0.5">
-          <button
-            v-for="width in PDF_INK_WIDTHS"
+            v-for="width in ANNOTATION_INK_WIDTHS"
             :key="width"
             type="button"
+            :aria-label="`${t('spaces.inspector.reader.draw')} ${width}px`"
+            :aria-pressed="markup.inkWidth.value === width"
             class="grid size-5 place-items-center rounded-sm transition-colors"
             :class="
               markup.inkWidth.value === width
@@ -140,32 +131,7 @@ const { t } = useI18n();
     </div>
 
     <div class="ml-auto flex shrink-0 items-center gap-1">
-      <UiIconButton :label="t('common.delete')" size="sm" tooltip @click="session?.deleteSelected()">
-        <Trash2 class="size-3.5" />
-      </UiIconButton>
-      <UiIconButton :label="t('common.undo')" size="sm" tooltip @click="session?.undo()">
-        <Undo2 class="size-3.5" />
-      </UiIconButton>
-      <UiIconButton :label="t('common.redo')" size="sm" tooltip @click="session?.redo()">
-        <Redo2 class="size-3.5" />
-      </UiIconButton>
-      <template v-if="modified">
-        <span class="mx-0.5 h-3.5 w-px bg-stroke-divider" />
-        <UiIconButton
-          :label="t('common.discardChanges')"
-          size="sm"
-          tooltip
-          :disabled="saving"
-          @click="emit('discard')"
-        >
-          <RotateCcw class="size-3.5" />
-        </UiIconButton>
-        <UiButton variant="primary" size="sm" class="gap-1" :disabled="saving" @click="emit('save')">
-          <Save class="size-3" />
-          <span>{{ saving ? t("common.saving") : t("common.save") }}</span>
-        </UiButton>
-      </template>
-      <UiButton v-else variant="secondary" size="sm" class="gap-1" @click="emit('done')">
+      <UiButton variant="secondary" size="sm" class="gap-1" @click="emit('done')">
         <Check class="size-3" />
         <span>{{ t("common.done") }}</span>
       </UiButton>

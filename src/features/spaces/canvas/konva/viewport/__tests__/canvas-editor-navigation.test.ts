@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { CANVAS_FIT_MAX_ZOOM } from "../../../canvas-zoom";
 import { revealCanvasLayouts } from "../canvas-editor-navigation";
 
 describe("canvas editor navigation", () => {
@@ -14,7 +15,7 @@ describe("canvas editor navigation", () => {
     const setViewport = vi.fn<(viewport: { x: number; y: number; zoom: number }) => void>();
     revealCanvasLayouts(navigationContext(0.75, setViewport), ["node"], "focus");
 
-    expect(setViewport).toHaveBeenCalledWith(expect.objectContaining({ zoom: 2 }));
+    expect(setViewport).toHaveBeenCalledWith(expect.objectContaining({ zoom: CANVAS_FIT_MAX_ZOOM }));
   });
 });
 

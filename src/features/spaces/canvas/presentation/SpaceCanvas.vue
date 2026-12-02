@@ -4,6 +4,7 @@ import { computed, provide, useTemplateRef, watch } from "vue";
 import { usePreferencesStore } from "../../../../foundation/preferences/preferences-store";
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import { useCanvasGeneratorStore } from "../../derivation/generators/generator-store";
+import SpaceCanvasGeneratorOverlay from "../../derivation/generators/presentation/SpaceCanvasGeneratorOverlay.vue";
 import SpaceCanvasGenerators from "../../derivation/generators/presentation/SpaceCanvasGenerators.vue";
 import { useSourceUpdateCounts } from "../../knowledge/use-source-updates";
 import { createCanvasSelectionActions } from "../../session/actions/canvas-selection-actions";
@@ -170,6 +171,9 @@ const canvasEvents = createSpaceCanvasEvents({
       </template>
       <template #world>
         <SpaceCanvasGenerators />
+      </template>
+      <template #world-screen>
+        <SpaceCanvasGeneratorOverlay />
       </template>
     </CanvasSurfaceHost>
     <SpaceCanvasProductLayer

@@ -99,7 +99,6 @@ pub(crate) fn admits(content: AuthoringContent<'_>) -> Result<(), String> {
             &super::document::NoteSource {
                 title: String::new(),
                 content: content.clone(),
-                citations: vec![],
                 images: vec![],
                 rendered_images: vec![],
             },

@@ -184,14 +184,14 @@ fn wire_name(definition: &SpaceActionDefinition) -> String {
 fn list_space_actions_tool() -> ModelToolDefinition {
     ModelToolDefinition {
         name: "list_space_actions".into(),
-        description: "Inspect on-demand Space Actions and load their parameter schemas. Filter by category (knowledge, structure, generation) with optional includeSchemas=true, or pass actionId / actionIds to load exact schemas in one call.".into(),
+        description: "Inspect on-demand Space Actions and load their parameter schemas. Filter by category (knowledge, content, structure, generation) with optional includeSchemas=true, or pass actionId / actionIds to load exact schemas in one call.".into(),
         input_schema: json!({
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "object",
             "properties": {
                 "category": {
                     "type": "string",
-                    "enum": ["knowledge", "structure", "generation"],
+                    "enum": ["knowledge", "content", "structure", "generation"],
                     "description": "Optional domain category filter."
                 },
                 "includeSchemas": {
@@ -244,7 +244,7 @@ fn query_space_action_tool() -> ModelToolDefinition {
 fn invoke_space_action_tool() -> ModelToolDefinition {
     ModelToolDefinition {
         name: "invoke_space_action".into(),
-        description: "Execute a state-changing or generative Space Action (such as update-node, delete-nodes, commit-knowledge-changes, edit-space-structure, generate-image, or generate-video) through authorization and receipts. Inspect its schema with list_space_actions first.".into(),
+        description: "Execute a state-changing or generative Space Action (such as update-node, delete-nodes, render-document, commit-knowledge-changes, edit-space-structure, generate-image, or generate-video) through authorization and receipts. Inspect its schema with list_space_actions first.".into(),
         input_schema: json!({
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "object",

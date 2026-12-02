@@ -1,5 +1,6 @@
 import { compact, intersectionBy } from "es-toolkit";
 
+import { CANVAS_FIT_MAX_ZOOM } from "../../canvas-zoom";
 import type { CanvasRect, CanvasViewport } from "../../contracts/canvas-editor-port";
 import type { CanvasNodeLayoutV1 } from "../../schema/document";
 import { screenPointFromCanvas, zoomViewportAt } from "../../viewport-math";
@@ -81,7 +82,7 @@ export function fitCanvasBounds(
   const zoom = Math.min(
     (size.width - padding * 2) / bounds.width,
     (size.height - padding * 2) / bounds.height,
-    2,
+    CANVAS_FIT_MAX_ZOOM,
   );
   context.setViewport({
     x: (size.width - bounds.width * zoom) / 2 - bounds.x * zoom,

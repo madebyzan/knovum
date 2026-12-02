@@ -89,7 +89,7 @@ watch(
     <div class="relative flex min-h-0 flex-1 overflow-hidden">
       <div
         ref="scroller"
-        class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-6"
+        class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pt-4 pb-6"
         @scroll.passive="updateScrollPosition"
       >
         <div v-if="turns.length === 0 && !busy" class="flex min-h-full flex-col">

@@ -1,6 +1,7 @@
 use serde_json::json;
 
 use super::{completion::apply_document, finalize_generated_document, prompt::request};
+use crate::spaces::actions::catalog::parameters::DocumentOutputFormat;
 
 #[test]
 fn a_document_with_sources_is_held_to_them_and_cites_them() {
@@ -13,6 +14,7 @@ fn a_document_with_sources_is_held_to_them_and_cites_them() {
             "locator": {"location": {"kind": "media", "startMs": 65_000, "endMs": 72_000}},
             "text": "Step one."
         })],
+        DocumentOutputFormat::Markdown,
     )
     .unwrap();
     assert!(input.system_prompt.contains("[C1]"));
@@ -26,11 +28,15 @@ fn a_document_with_sources_is_held_to_them_and_cites_them() {
 
 #[test]
 fn a_document_with_nothing_selected_is_written_from_its_purpose_and_cites_nothing() {
-    let input = request("Launch plan", &[]).unwrap();
+    let input = request("Launch plan", &[], DocumentOutputFormat::Markdown).unwrap();
     assert!(input.system_prompt.contains("Do not invent citations"));
     assert!(input.system_prompt.contains("`# Title`"));
     assert!(input.instruction.ends_with("Launch plan"));
     assert!(input.text.is_empty());
+
+    let slides = request("Launch deck", &[], DocumentOutputFormat::Pptx).unwrap();
+    assert!(slides.system_prompt.contains("PowerPoint slides"));
+    assert!(slides.system_prompt.contains("## Slide Title"));
 }
 
 #[test]

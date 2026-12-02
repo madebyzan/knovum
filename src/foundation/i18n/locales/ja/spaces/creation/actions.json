@@ -10,5 +10,6 @@
   "removeImageObject": "修復済み",
   "extractImageSelection": "オブジェクトを切り抜く",
   "generateImageDepth": "相対深度",
-  "generateImage": "画像の生成"
+  "generateImage": "画像の生成",
+  "renderDocument": "ドキュメントをレンダリング"
 }

@@ -1,5 +1,6 @@
 import type { MarkdownIt, StateBlock, StateCore, StateInline } from "markdown-it";
 
+import { registerEditorialSplitMarkdownPlugin } from "./markdown-editorial-split";
 import { registerImageGroupMarkdownPlugin } from "./markdown-image-groups";
 import { renderMarkdownMediaHtml } from "./markdown-media";
 
@@ -153,6 +154,7 @@ export function registerRichMarkdownPlugins(md: MarkdownIt): void {
   md.inline.ruler.before("escape", "math_inline", parseInlineMath);
   md.core.ruler.after("inline", "gfm_callouts", transformCallouts);
   md.core.ruler.after("gfm_callouts", "gfm_task_lists", transformTaskLists);
+  registerEditorialSplitMarkdownPlugin(md);
   registerImageGroupMarkdownPlugin(md);
 
   md.renderer.rules.task_checkbox = (tokens, index) => {

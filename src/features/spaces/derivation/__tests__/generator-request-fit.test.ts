@@ -11,6 +11,7 @@ function request(overrides: Partial<GeneratorRequest> = {}): GeneratorRequest {
     inputMode: "first-last-frame",
     aspectRatio: "16:9",
     durationSeconds: 15,
+    outputFormat: "markdown",
     ...overrides,
   };
 }

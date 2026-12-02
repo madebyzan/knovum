@@ -96,7 +96,7 @@ watch(
     >
       <div
         v-if="hasMultiple"
-        class="fixed top-4 left-5 rounded-lg bg-neutral-900/80 px-2.5 py-1 text-caption-sm font-medium text-white/85 tabular-nums ring-1 ring-white/12 backdrop-blur-md"
+        class="fixed top-4 left-1/2 -translate-x-1/2 rounded-lg bg-neutral-900/80 px-2.5 py-1 text-caption-sm font-medium text-white/85 tabular-nums ring-1 ring-white/12 backdrop-blur-md"
       >
         {{ activeIndex + 1 }} / {{ gallery.length }}
       </div>

@@ -25,9 +25,10 @@ fn worker_uses_one_strict_versioned_frame() {
     trailing.push(0);
     assert!(protocol::read_request(&mut Cursor::new(trailing)).is_err());
     for payload in [
-        br#"{"version":2,"format":"text","source":{"kind":"markdown","data":{"title":"","markdown":"","citations":[]}}}"#.as_slice(),
-        br#"{"version":1,"format":"text","source":{"title":"","markdown":"","citations":[],"path":"secret"}}"#,
-        br#"{"version":1,"format":"unknown","source":{"kind":"markdown","data":{"title":"","markdown":"","citations":[]}}}"#,
+        br#"{"version":2,"format":"text","source":{"kind":"markdown","data":{"title":"","markdown":""}}}"#.as_slice(),
+        br#"{"version":1,"format":"text","source":{"title":"","markdown":"","path":"secret"}}"#,
+        br#"{"version":1,"format":"text","source":{"kind":"markdown","data":{"title":"","markdown":"","citations":[]}}}"#,
+        br#"{"version":1,"format":"unknown","source":{"kind":"markdown","data":{"title":"","markdown":""}}}"#,
     ] {
         let mut frame = Vec::new();
         protocol::write_frame(&mut frame, payload).unwrap();

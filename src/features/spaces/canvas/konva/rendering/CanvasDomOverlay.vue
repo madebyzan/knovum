@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, provide, useTemplateRef } from "vue";
 
+import { canvasDisplayZoomPercent } from "../../canvas-zoom";
 import { canvasPreviewPolicy } from "../../preview/policy";
 import { canvasPreviewZoomKey } from "../../preview/viewport-zoom";
 import type { CanvasNodeLayoutV1 } from "../../schema/document";
@@ -28,7 +29,9 @@ provide(
   canvasPreviewZoomKey,
   computed(() => props.zoom),
 );
-const previewPolicy = computed(() => canvasPreviewPolicy(props.zoom * 100, props.scene.nodes.length));
+const previewPolicy = computed(() =>
+  canvasPreviewPolicy(canvasDisplayZoomPercent(props.zoom), props.scene.nodes.length),
+);
 const visibleNodes = computed(() => sceneNodesInPaintOrder(props.scene, props.visibleNodeIds));
 useCameraStyle(props.camera, world, worldTransform);
 </script>

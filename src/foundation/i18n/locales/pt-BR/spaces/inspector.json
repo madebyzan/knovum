@@ -53,7 +53,6 @@
     "searchPlaceholder": "Localizar no documento…",
     "outline": "Sumário",
     "highlight": "Destacar",
-    "addText": "Adicionar texto",
     "draw": "Desenhar",
     "wrapLines": "Quebra de linha",
     "singleSlide": "Modo slide",
@@ -71,6 +70,11 @@
     "preview": "Visualizar",
     "followSelection": "Alternar ao selecionar",
     "focusMode": "Modo foco",
-    "exitFocusMode": "Sair do modo foco"
+    "exitFocusMode": "Sair do modo foco",
+    "annotations": "Anotações",
+    "addComment": "Adicionar comentário",
+    "areaAnnotate": "Anotar área",
+    "promoteToNote": "Promover para nota na tela",
+    "noAnnotations": "Nenhuma anotação ainda"
   }
 }

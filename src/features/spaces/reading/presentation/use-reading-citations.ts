@@ -3,37 +3,39 @@ import { computed, shallowRef, watch } from "vue";
 import type { MarkdownCitations } from "../../../../shared/ui/markdown-renderer";
 import { useCitationHover } from "../../conversations/presentation/use-citation-hover";
 import { loadGroundedDocumentMetadata } from "../../derivation/document/metadata";
+import { findCitationTrigger, parseCitationLinkIndex } from "../../knowledge/model/citation-trigger";
 import { findGroundedCitation, groundedCitationPeekTarget } from "../../knowledge/model/grounded-citation";
 import type { GroundedCitation } from "../../knowledge/model/schema/grounded-citation";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import type { SpaceMarkdownPayload, SpaceNotePayload } from "../../model/nodes/node-payload";
 import { useSpaceStore } from "../../session/space-store";
 
 const EMPTY_CITATIONS: MarkdownCitations = new Map();
 
+function citationRevisionKey(node: SpaceCanvasNode | undefined) {
+  if (!node) return [undefined, false, undefined] as const;
+  if (node.data.kind === "markdown") return [node.id, true, node.data.knowledgeRevision] as const;
+  if (node.data.kind === "file") return [node.id, true, node.data.sourceRevision] as const;
+  return [node.id, false, undefined] as const;
+}
+
 /**
- * Loads grounded citation provenance for a Markdown document shown in the reader so grounded
- * `[Cn]` markers render as superscript badges with hover previews and click-to-navigate into the
- * Source Reader history stack, while non-grounded documents stay completely untouched.
+ * Unified reading-surface citation controller for grounded Markdown, PDF, DOCX, and HTML documents.
+ * Loads persisted citation metadata once and drives both hover previews (`SpaceCitationPreview`) and
+ * click-to-navigate into the Source Reader history stack.
  */
-export function useMarkdownReadingCitations(
-  node: () => SpaceCanvasNode<SpaceMarkdownPayload | SpaceNotePayload>,
-) {
+export function useReadingCitations(node: () => SpaceCanvasNode | undefined) {
   const store = useSpaceStore();
   const citations = shallowRef<readonly GroundedCitation[]>([]);
   const hover = useCitationHover(citations);
   let requestNonce = 0;
 
   watch(
-    () => {
-      const current = node();
-      return [current.id, current.data.kind === "markdown", current.data.knowledgeRevision] as const;
-    },
-    async ([id, markdown]) => {
+    () => citationRevisionKey(node()),
+    async ([id, supported]) => {
       hover.dismiss();
       requestNonce += 1;
       const current = requestNonce;
-      if (!markdown) {
+      if (!id || !supported) {
         citations.value = [];
         return;
       }
@@ -64,11 +66,21 @@ export function useMarkdownReadingCitations(
     openCitation(findGroundedCitation(citations.value, index));
   }
 
+  /** Intercepts clicks on rendered `https://knovum.local/cite/{n}` links inside PDF/DOCX/HTML viewers. */
+  function onCitationLinkClick(event: MouseEvent) {
+    const match = findCitationTrigger(event.target);
+    if (!match || parseCitationLinkIndex(match.element.getAttribute("href")) === undefined) return;
+    event.preventDefault();
+    event.stopPropagation();
+    openCitationIndex(match.index);
+  }
+
   return {
     citations,
     citationMap,
     hover,
     openCitation,
     openCitationIndex,
+    onCitationLinkClick,
   };
 }

@@ -37,6 +37,29 @@ describe("markdown image groups and compare hydration", () => {
     expect(cardsHtml).toContain('data-layout="cards"');
     expect(cardsHtml).toContain("ui-image-group-card-title");
     expect(cardsHtml).toContain("Under 5ms");
+
+    const editorialHtml = md.render(
+      ':::gallery{layout="media-left"}\n![Architecture | Image beside explanation](https://example.com/a.png)\n:::',
+    );
+    expect(editorialHtml).toContain('data-layout="media-left"');
+    expect(editorialHtml).toContain("ui-image-group-card-title");
+    expect(editorialHtml).toContain("Image beside explanation");
+
+    const splitHtml = md.render(
+      ':::split{side="right" ratio="52" align="center"}\n![Diagram](https://example.com/d.png)\n\n### Editorial Heading\n\nRich **Markdown** body beside the image.\n:::',
+    );
+    expect(splitHtml).toContain('data-type="editorial-split"');
+    expect(splitHtml).toContain('data-side="right"');
+    expect(splitHtml).toContain('data-align="center"');
+    expect(splitHtml).toContain("--split-ratio:52%");
+    expect(splitHtml).toContain("<h3>Editorial Heading</h3>");
+    expect(splitHtml).toContain("<strong>Markdown</strong>");
+
+    const galleryFromRichAlt = md.render(
+      ':::gallery{layout="gallery"}\n![Title | Line 1<br>Line 2](https://example.com/a.png)\n\n![Plain](https://example.com/b.png)\n:::',
+    );
+    expect(galleryFromRichAlt).toContain("Title — Line 1 Line 2");
+    expect(galleryFromRichAlt).not.toContain("&lt;br&gt;");
   });
 
   it("hydrates compare slider keyboard controls inside a container", () => {

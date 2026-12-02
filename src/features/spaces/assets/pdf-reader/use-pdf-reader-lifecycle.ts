@@ -8,7 +8,6 @@ import { getCanvasEditorSession } from "../../canvas/editor-session";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { PdfNormalizedRect } from "../../reading/pdf-rect-geometry";
 import { useSpaceStore } from "../../session/space-store";
-import { saveEditableSpaceAsset } from "../asset-operations";
 import { capturePdfAreaToCanvas } from "./pdf-area-capture";
 import type { PdfReaderSession, PdfSearchMatches, PdfSpreadMode } from "./pdf-editor-params";
 import type { PdfBookmark } from "./pdf-outline";
@@ -20,12 +19,13 @@ export interface PdfLifecycleOptions {
   getNode: () => SpaceCanvasNode | undefined;
   getPath: () => string;
   getInitialPage: () => number | undefined;
+  getLocateNonce?: () => number | undefined;
   getPassage: () => string | undefined;
   onPageChange: (page: number) => void;
   onPageRendered: (page: number) => void;
 }
 
-/** Owns the pdf.js session lifecycle, annotation saving, area cropping, and view/outline/search state. */
+/** Owns the pdf.js session lifecycle, area cropping, and view/outline/search state. */
 export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   const { t } = useI18n();
   const store = useSpaceStore();
@@ -35,16 +35,13 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   const scalePercent = shallowRef(100);
   const spreadMode = shallowRef<PdfSpreadMode>(0);
   const failure = shallowRef<string>();
-  const outlineEntries = shallowRef<readonly PdfBookmark[]>([]);
+  const outlineBookmarks = shallowRef<readonly PdfBookmark[]>([]);
   const findMatches = shallowRef<PdfSearchMatches>({ current: 0, total: 0 });
-  const modified = shallowRef(false);
-  const saving = shallowRef(false);
   let activeToken = 0;
 
   async function closeSession() {
     const active = session.value;
     session.value = undefined;
-    modified.value = false;
     if (active) await active.close();
   }
 
@@ -52,7 +49,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     const token = ++activeToken;
     await closeSession();
     failure.value = undefined;
-    outlineEntries.value = [];
+    outlineBookmarks.value = [];
     try {
       const opened = await openPdfReader({
         container: containerEl,
@@ -61,22 +58,22 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
         page: currentPage.value || (options.getInitialPage() ?? 1),
         passage: options.getPassage(),
         onPageChange(current, total) {
+          if (token !== activeToken) return;
           currentPage.value = current;
           pageCount.value = total;
           options.onPageChange(current);
         },
-        onPageRendered: options.onPageRendered,
-        onScaleChange: (percent) => {
-          scalePercent.value = percent;
+        onPageRendered(page) {
+          if (token === activeToken) options.onPageRendered(page);
         },
-        onOutline: (entries) => {
-          if (token === activeToken) outlineEntries.value = entries;
+        onScaleChange(percent) {
+          if (token === activeToken) scalePercent.value = percent;
         },
-        onMatches: (matches) => {
+        onOutline(bookmarks) {
+          if (token === activeToken) outlineBookmarks.value = bookmarks;
+        },
+        onMatches(matches) {
           if (token === activeToken) findMatches.value = matches;
-        },
-        onModifiedChange: (dirty) => {
-          if (token === activeToken) modified.value = dirty;
         },
       });
       if (token === activeToken) {
@@ -87,25 +84,6 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
       }
     } catch (error) {
       if (token === activeToken) failure.value = getErrorMessage(error);
-    }
-  }
-
-  async function savePdf() {
-    const active = session.value;
-    const spaceId = store.activeSpaceId;
-    const node = options.getNode();
-    if (!active || !spaceId || !node || saving.value) return;
-    saving.value = true;
-    try {
-      const bytes = await active.saveDocument();
-      const refreshed = await saveEditableSpaceAsset(spaceId, node.id, bytes);
-      if (refreshed) store.applyNodeContentForSpace(spaceId, node.id, refreshed);
-      modified.value = false;
-      toast.success(t("common.saved"));
-    } catch (error) {
-      toast.error(getErrorMessage(error));
-    } finally {
-      saving.value = false;
     }
   }
 
@@ -129,13 +107,6 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     }
   }
 
-  async function reload() {
-    const containerEl = options.container.value;
-    const viewerEl = options.viewer.value;
-    const path = options.getPath();
-    if (containerEl && viewerEl && path) await start(containerEl, viewerEl, path);
-  }
-
   function setSpread(mode: PdfSpreadMode) {
     spreadMode.value = mode;
     session.value?.setSpreadMode(mode);
@@ -155,7 +126,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   );
 
   watch(
-    () => [options.getInitialPage(), options.getPassage()] as const,
+    () => [options.getInitialPage(), options.getPassage(), options.getLocateNonce?.()] as const,
     ([page, passage]) => {
       if (page !== undefined && session.value) session.value.navigate(page, passage);
     },
@@ -173,13 +144,9 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     scalePercent,
     spreadMode,
     failure,
-    outlineEntries,
+    outlineBookmarks,
     findMatches,
-    modified,
-    saving,
-    savePdf,
     captureArea,
-    reload,
     setSpread,
   };
 }

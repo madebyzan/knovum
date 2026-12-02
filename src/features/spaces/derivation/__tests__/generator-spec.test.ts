@@ -85,20 +85,14 @@ describe("generatorSpec", () => {
 });
 
 describe("referenceCapacity", () => {
-  it("is the most any published mode carries", () => {
-    expect(referenceCapacity("video", generatorSpec("video", published({})))).toBe(2);
-    expect(
-      referenceCapacity("video", generatorSpec("video", published({ inputModes: ["reference-images"] }))),
-    ).toBe(4);
-  });
-
-  it("is none for a model that reads no pictures", () => {
+  it("allows video generators to attach knowledge sources up to the product ceiling across all modes", () => {
+    expect(referenceCapacity("video", generatorSpec("video", published({})))).toBe(MAX_CREATION_SOURCES);
     expect(
       referenceCapacity("video", generatorSpec("video", published({ inputModes: ["text-to-video"] }))),
-    ).toBe(0);
+    ).toBe(MAX_CREATION_SOURCES);
   });
 
-  it("is the model's own picture budget for an image generator", () => {
+  it("is the model's own picture budget for an image generator that takes pixel references", () => {
     const spec = generatorSpec(
       "image",
       published(
@@ -129,11 +123,15 @@ describe("pictureBudget", () => {
     expect(pictureBudget("reference-images", spec)).toBe(4);
   });
 
-  it("accepts exactly what a mode carries, and a reference set of one to the budget", () => {
+  it("accepts extra pictures as text knowledge in text/frame modes and enforces bounds in reference-images", () => {
     expect(modeAcceptsPictures("text-to-video", spec, 0)).toBe(true);
-    expect(modeAcceptsPictures("text-to-video", spec, 1)).toBe(false);
+    expect(modeAcceptsPictures("text-to-video", spec, 2)).toBe(true);
+    expect(modeAcceptsPictures("image-to-video", spec, 0)).toBe(false);
+    expect(modeAcceptsPictures("image-to-video", spec, 1)).toBe(true);
+    expect(modeAcceptsPictures("image-to-video", spec, 3)).toBe(true);
     expect(modeAcceptsPictures("first-last-frame", spec, 1)).toBe(false);
     expect(modeAcceptsPictures("first-last-frame", spec, 2)).toBe(true);
+    expect(modeAcceptsPictures("first-last-frame", spec, 3)).toBe(true);
     expect(modeAcceptsPictures("reference-images", spec, 0)).toBe(false);
     expect(modeAcceptsPictures("reference-images", spec, 4)).toBe(true);
     expect(modeAcceptsPictures("reference-images", spec, 5)).toBe(false);

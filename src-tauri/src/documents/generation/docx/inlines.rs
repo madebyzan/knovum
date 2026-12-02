@@ -3,7 +3,7 @@ use docx_rs::{
 };
 
 use super::super::{
-    document::Inline,
+    document::{Inline, CITATION_LINK_PREFIX},
     images::Images,
     math::{self, MathScript},
 };
@@ -78,6 +78,15 @@ fn append(
                 for run in runs(content, marks, images)? {
                     link = link.add_run(run.color("0563C1").underline("single"));
                 }
+                paragraph = paragraph.add_hyperlink(link);
+            }
+            Inline::Citation(index) => {
+                let url = format!("{CITATION_LINK_PREFIX}{index}");
+                let run = Run::new()
+                    .add_text(format!("{index}"))
+                    .color("2563EB")
+                    .size(16);
+                let link = Hyperlink::new(url, HyperlinkType::External).add_run(run);
                 paragraph = paragraph.add_hyperlink(link);
             }
             Inline::Math(latex) | Inline::DisplayMath(latex) => {

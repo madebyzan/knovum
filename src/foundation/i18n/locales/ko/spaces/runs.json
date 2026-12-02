@@ -9,5 +9,9 @@
     "failed": "실패",
     "cancelled": "취소됨",
     "cancelling": "취소 중"
+  },
+  "waitReasons": {
+    "externalReconciliation": "실행이 중단되었습니다 — 재시도 또는 취소",
+    "contentReview": "콘텐츠 검토 대기 중"
   }
 }

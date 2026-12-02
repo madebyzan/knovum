@@ -27,7 +27,7 @@ type FailureQuery = {
   queryKey: (string | undefined)[];
 };
 
-const METADATA_KINDS = new Set<string>(["markdown", "image", "video"]);
+const METADATA_KINDS = new Set<string>(["markdown", "file", "image", "video"]);
 
 export function useDerivationMetadata(node: Ref<SpaceCanvasNode | undefined>) {
   const metadataState = useQueries({
@@ -59,7 +59,11 @@ function derivationQueries(node: SpaceCanvasNode | undefined): [DerivationQuery,
         node.data.kind,
         processingState(node),
         derivationState(node),
-        node.data.kind === "markdown" ? node.data.knowledgeRevision : undefined,
+        node.data.kind === "markdown"
+          ? node.data.knowledgeRevision
+          : node.data.kind === "file"
+            ? node.data.sourceRevision
+            : undefined,
       ]
     : ["none", undefined, undefined, undefined];
   return [
@@ -89,7 +93,7 @@ function isFailedDerivation(node: SpaceCanvasNode) {
 }
 
 async function loadMetadata(node: SpaceCanvasNode): Promise<DerivationMetadata> {
-  if (node.data.kind === "markdown")
+  if (node.data.kind === "markdown" || node.data.kind === "file")
     return { kind: "markdown", value: await loadGroundedDocumentMetadata(node.id) };
   if (node.data.kind === "image") return { kind: "image", value: await loadVisualizationMetadata(node.id) };
   return { kind: "video", value: await loadGeneratedVideoMetadata(node.id) };

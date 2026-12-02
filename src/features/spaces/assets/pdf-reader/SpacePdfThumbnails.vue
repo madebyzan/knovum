@@ -32,15 +32,16 @@ function drainRenderQueue() {
     const token = generation;
     inFlight.add(page);
     void session
-      .renderThumbnail(page, canvas, 152)
+      .renderThumbnail(page, canvas, 240)
       .then(() => {
         if (token === generation) rendered.add(page);
         return undefined;
       })
       .catch(() => undefined)
       .finally(() => {
+        if (token !== generation) return;
         inFlight.delete(page);
-        if (token === generation) drainRenderQueue();
+        drainRenderQueue();
       });
   }
 }
@@ -114,7 +115,7 @@ onBeforeUnmount(() => {
       @click="emit('select', page)"
     >
       <div
-        class="relative w-full overflow-hidden rounded-[4px] border bg-white shadow-2xs transition-all"
+        class="relative mx-auto w-full max-w-[132px] overflow-hidden rounded-[4px] border bg-white shadow-2xs transition-all"
         :class="
           page === currentPage
             ? 'border-surface-accent ring-2 ring-surface-accent/35'
@@ -124,7 +125,7 @@ onBeforeUnmount(() => {
         <canvas
           :ref="(el) => registerCanvas(page, el)"
           :data-thumb-page="page"
-          class="block aspect-[3/4] w-full object-contain"
+          class="block h-auto min-h-16 w-full"
         />
         <span
           v-if="highlightedPages.has(page)"

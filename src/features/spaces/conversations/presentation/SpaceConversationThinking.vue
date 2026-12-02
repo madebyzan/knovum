@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Check, ChevronRight } from "@lucide/vue";
+import { Brain, ChevronRight } from "@lucide/vue";
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
+import { useI18n } from "vue-i18n";
 
 import SpaceConversationShimmerText from "./SpaceConversationShimmerText.vue";
 
@@ -12,6 +13,7 @@ const props = defineProps<{
   durationMs?: number | undefined;
 }>();
 
+const { t } = useI18n();
 // null follows automatic lifecycle: compact live preview while active, collapsed when settled.
 // Clicking explicitly pins open or closed until the user toggles again.
 const userExpanded = shallowRef<boolean | null>(null);
@@ -25,6 +27,33 @@ const bodyVisible = computed(() => showFull.value || showLivePreview.value);
 const durationSeconds = computed(() =>
   props.durationMs !== undefined ? Math.round(props.durationMs / 1000) : 0,
 );
+
+const settledLabel = computed(() => {
+  const seconds = durationSeconds.value;
+  if (seconds >= 60) {
+    return t("spaces.conversation.activity.thoughtForMinutes", {
+      minutes: Math.floor(seconds / 60),
+      seconds: seconds % 60,
+    });
+  }
+  return seconds >= 1
+    ? t("spaces.conversation.activity.thoughtFor", { seconds })
+    : t("spaces.conversation.activity.thought");
+});
+
+const collapsedPreview = computed(() => {
+  const firstLine = props.text
+    .split(/\r?\n/u)
+    .map((line) => line.trim())
+    .find(Boolean);
+  if (!firstLine) return "";
+  return firstLine
+    .replace(/^(?:#{1,6}|>|\d+[.)]|[-*+])\s+/u, "")
+    .replace(/[*_`]+/gu, "")
+    .replace(/\s+/gu, " ")
+    .trim()
+    .slice(0, 160);
+});
 
 function toggle() {
   userExpanded.value = !bodyVisible.value;
@@ -59,34 +88,51 @@ watch(
 </script>
 
 <template>
-  <div class="w-full text-caption text-fg-secondary" data-testid="conversation-thinking">
+  <div
+    class="flex w-full min-w-0 flex-col text-caption text-fg-secondary"
+    data-testid="conversation-thinking"
+  >
     <button
       type="button"
-      class="-ml-1.5 flex w-fit max-w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 transition-colors select-none hover:bg-surface-control/70 hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+      class="group/think -mx-1.5 flex min-w-0 cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-left transition-colors select-none hover:bg-surface-control/55 hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
       :aria-expanded="bodyVisible"
       @click="toggle"
     >
-      <SpaceConversationShimmerText v-if="active" indicator>
-        {{ $t("spaces.conversation.activity.thinking") }}
-      </SpaceConversationShimmerText>
+      <template v-if="active">
+        <SpaceConversationShimmerText indicator class="shrink-0">
+          {{ $t("spaces.conversation.activity.thinking") }}
+        </SpaceConversationShimmerText>
+        <span class="flex-1" />
+      </template>
       <template v-else>
-        <Check class="size-3.5 shrink-0 text-fg-tertiary" />
-        <span class="truncate tabular-nums">{{
-          durationSeconds >= 1
-            ? $t("spaces.conversation.activity.thoughtFor", { seconds: durationSeconds })
-            : $t("spaces.conversation.activity.thought")
-        }}</span>
+        <Brain
+          class="size-3.5 shrink-0 text-fg-tertiary/80 transition-colors group-hover/think:text-fg-secondary"
+          :stroke-width="1.65"
+        />
+        <span
+          class="shrink-0 text-fg-tertiary tabular-nums transition-colors group-hover/think:text-fg-secondary"
+        >
+          {{ settledLabel }}
+        </span>
+        <span
+          v-if="!bodyVisible && collapsedPreview"
+          data-testid="conversation-thinking-preview"
+          class="min-w-0 flex-1 truncate text-fg-tertiary/70 transition-colors group-hover/think:text-fg-tertiary"
+        >
+          {{ collapsedPreview }}
+        </span>
+        <span v-else class="flex-1" />
       </template>
       <ChevronRight
-        class="size-3.5 shrink-0 text-fg-tertiary transition-transform duration-150"
-        :class="bodyVisible && 'rotate-90'"
+        class="size-3.5 shrink-0 text-fg-tertiary opacity-40 transition-[opacity,transform] duration-150 group-hover/think:opacity-100"
+        :class="bodyVisible && 'rotate-90 opacity-100'"
       />
     </button>
     <div
       v-if="bodyVisible"
       ref="previewRef"
-      class="mt-1 ml-1.5 overflow-y-auto overscroll-contain border-l-2 border-stroke-divider/80 pl-3 text-caption leading-relaxed wrap-break-word whitespace-pre-wrap text-fg-tertiary"
-      :class="[showFull ? 'max-h-72' : 'max-h-24', showLivePreview && hasOverflow && 'thinking-live-fade']"
+      class="mt-1 mb-1.5 ml-1.5 overflow-y-auto overscroll-contain border-l border-stroke-divider/70 pl-3 text-caption leading-relaxed wrap-break-word whitespace-pre-wrap text-fg-tertiary select-text"
+      :class="[!showFull && 'max-h-24', showLivePreview && hasOverflow && 'thinking-live-fade']"
       @scroll.passive="handleScroll"
     >
       {{ text.trim() }}

@@ -5,6 +5,7 @@ use super::chunks::{query_heading_outline, query_outline};
 use crate::spaces::db;
 
 const OUTLINE_CHUNK_LIMIT: i64 = 12;
+const INLINE_ANNOTATION_LIMIT: i64 = 50;
 const INLINE_TEXT_CHAR_LIMIT: usize = 1_500;
 const UI_ONLY_FIELDS: &[&str] = &[
     "previewPath",
@@ -37,6 +38,20 @@ pub(crate) async fn load_node(
     let projected_payload = project_agent_payload(record.raw_payload);
     let outline = query_outline(connection, space_id, node_id, OUTLINE_CHUNK_LIMIT).await?;
     let headings = query_heading_outline(connection, space_id, node_id).await?;
+    let annotation_count =
+        crate::spaces::knowledge::annotations::count_for_node(connection, space_id, node_id)
+            .await?;
+    let annotations = if annotation_count > 0 {
+        crate::spaces::knowledge::annotations::list_for_node(
+            connection,
+            space_id,
+            node_id,
+            Some(INLINE_ANNOTATION_LIMIT),
+        )
+        .await?
+    } else {
+        Vec::new()
+    };
 
     let mut response = json!({
         "id": record.id,
@@ -50,6 +65,24 @@ pub(crate) async fn load_node(
         "createdAt": record.created_at,
         "updatedAt": record.updated_at,
     });
+    if !annotations.is_empty() {
+        response["annotationCount"] = Value::from(annotation_count);
+        response["annotations"] = Value::Array(
+            annotations
+                .into_iter()
+                .map(|annotation| {
+                    json!({
+                        "id": annotation.id,
+                        "kind": annotation.kind,
+                        "locator": annotation.locator,
+                        "quote": annotation.quote,
+                        "body": annotation.body,
+                        "promotedNodeId": annotation.promoted_node_id,
+                    })
+                })
+                .collect(),
+        );
+    }
     if !headings.is_empty() {
         response["outline"] = Value::Array(headings);
     }

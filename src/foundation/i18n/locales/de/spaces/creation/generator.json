@@ -39,7 +39,6 @@
     "blocked": {
       "preparing": "Referenzen werden noch vorbereitet",
       "unreadable": "Entferne zuerst nicht lesbare Referenzen",
-      "noPictures": "Dieser Modus verwendet keine Bilder; entferne sie oder wähle einen anderen Modus",
       "onePicture": "Hänge ein Bild als erstes Bild an",
       "twoPictures": "Hänge ein Bild für den Anfang und eines für das Ende an",
       "pictureRange": "Hänge zwischen einem und {count} Bildern an",
@@ -64,5 +63,13 @@
     "document": "Dokument wird erstellt",
     "image": "Bild wird erstellt",
     "video": "Video wird erstellt"
+  },
+  "outputFormat": "Ausgabeformat",
+  "outputFormats": {
+    "markdown": "Markdown",
+    "pdf": "PDF",
+    "docx": "Word (.docx)",
+    "pptx": "Folien (.pptx)",
+    "txt": "Klartext"
   }
 }

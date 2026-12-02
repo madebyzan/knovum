@@ -2,10 +2,17 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/vue-3";
 import { useTextareaAutosize } from "@vueuse/core";
-import { computed, nextTick, shallowRef, useTemplateRef } from "vue";
+import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { isVideoMediaUrl } from "../../../../shared/ui/markdown-media";
+import {
+  appendImagesBesideSingleImage,
+  convertImageToEditorialSplit,
+  findMergeableImageRun,
+  mergeAdjacentImagesIntoGroup,
+} from "../tiptap-image-layout-actions";
+import { chooseSpaceTiptapImages } from "../tiptap-images";
 import SpaceTiptapImageLightbox from "./SpaceTiptapImageLightbox.vue";
 import SpaceTiptapImageToolbar from "./SpaceTiptapImageToolbar.vue";
 import { IMAGE_RESIZE_SIDES, useSpaceTiptapImageResize } from "./use-space-tiptap-image-resize";
@@ -19,6 +26,23 @@ const imgRef = useTemplateRef<HTMLImageElement>("imgRef");
 const captionRef = useTemplateRef<HTMLTextAreaElement>("captionRef");
 const editingCaption = shallowRef(false);
 const lightboxOpen = shallowRef(false);
+const mergeCount = shallowRef(0);
+
+function syncMergeCount() {
+  const doc = props.editor.state?.doc;
+  if (isVideo.value || props.editor.isDestroyed || !doc) {
+    mergeCount.value = 0;
+    return;
+  }
+  const pos = props.getPos();
+  mergeCount.value = pos === undefined ? 0 : (findMergeableImageRun(doc, pos)?.images.length ?? 0);
+}
+
+async function handleAddBeside() {
+  await chooseSpaceTiptapImages(props.editor, (items) =>
+    appendImagesBesideSingleImage(props.editor, props.getPos, items),
+  );
+}
 
 const altText = computed(() => (typeof props.node.attrs.alt === "string" ? props.node.attrs.alt : ""));
 const { triggerResize: syncCaptionHeight } = useTextareaAutosize({ element: captionRef, input: altText });
@@ -39,6 +63,15 @@ const resolvedSrc = computed(() => {
   return typeof props.node.attrs.src === "string" ? props.node.attrs.src : "";
 });
 const isVideo = computed(() => isVideoMediaUrl(resolvedSrc.value));
+watch(
+  () => props.editor,
+  (editor, _prev, cleanup) => {
+    syncMergeCount();
+    editor.on("update", syncMergeCount);
+    cleanup(() => editor.off("update", syncMergeCount));
+  },
+  { immediate: true },
+);
 const hasCaption = computed(() => altText.value.trim().length > 0);
 const showCaption = computed(
   () => (isEditable.value && (props.selected || editingCaption.value)) || hasCaption.value,
@@ -59,8 +92,21 @@ function onCaptionKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <NodeViewWrapper as="figure" class="space-image-node group relative my-7 flex flex-col items-center">
+  <NodeViewWrapper as="figure" class="space-image-node group relative mt-10 mb-7 flex flex-col items-center">
     <div ref="frameRef" class="space-image-frame relative max-w-full">
+      <SpaceTiptapImageToolbar
+        :visible="selected"
+        :is-editable="isEditable"
+        :active-preset="activePreset"
+        :allow-preview="!isVideo"
+        :merge-count="mergeCount"
+        @preview="lightboxOpen = true"
+        @select-preset="setPresetFraction"
+        @to-editorial="(side) => convertImageToEditorialSplit(editor, getPos, side)"
+        @add-beside="void handleAddBeside()"
+        @merge-adjacent="mergeAdjacentImagesIntoGroup(editor, getPos)"
+        @remove="deleteNode()"
+      />
       <div
         class="space-image-ring relative overflow-hidden rounded-lg transition-shadow duration-150 ease-standard select-none"
         :class="
@@ -83,16 +129,6 @@ function onCaptionKeydown(event: KeyboardEvent) {
           draggable="false"
           class="block h-auto w-full"
           @dblclick.stop="lightboxOpen = true"
-        />
-        <SpaceTiptapImageToolbar
-          class="space-image-toolbar"
-          :visible="selected"
-          :is-editable="isEditable"
-          :active-preset="activePreset"
-          :allow-preview="!isVideo"
-          @preview="lightboxOpen = true"
-          @select-preset="setPresetFraction"
-          @remove="deleteNode()"
         />
 
         <template v-if="isEditable">

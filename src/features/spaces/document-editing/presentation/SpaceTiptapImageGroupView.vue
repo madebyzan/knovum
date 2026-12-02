@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/vue-3";
-import { computed, onBeforeUnmount, shallowRef, watch } from "vue";
+import { computed, shallowRef, watch } from "vue";
 
 import {
+  formatImagePlainCaption,
   normalizeImageGroupLayout,
   resolveImageGroupColumns,
   type ImageGroupLayout,
@@ -15,23 +16,20 @@ import {
   splitImageGroupIntoParagraphs,
   updateGroupImageAlt,
 } from "../tiptap-image-group-actions";
+import { appendImagesIntoGroup, convertImageToEditorialSplit } from "../tiptap-image-layout-actions";
 import { chooseSpaceTiptapImages } from "../tiptap-images";
 import SpaceTiptapImageCompare from "./SpaceTiptapImageCompare.vue";
 import SpaceTiptapImageGroupBar from "./SpaceTiptapImageGroupBar.vue";
 import SpaceTiptapImageGroupTile from "./SpaceTiptapImageGroupTile.vue";
 import SpaceTiptapImageLightbox from "./SpaceTiptapImageLightbox.vue";
+import { useImageGroupDrag } from "./use-image-group-drag";
 
-const DRAG_THRESHOLD_PX = 6;
 const props = defineProps<NodeViewProps>();
 
 const isEditable = shallowRef(props.editor.isEditable);
 const editingIndex = shallowRef<number | null>(null);
 const lightboxOpen = shallowRef(false);
 const lightboxIndex = shallowRef(0);
-const dragSourceIndex = shallowRef<number | null>(null);
-const dragTargetIndex = shallowRef<number | null>(null);
-let pendingDrag: { index: number; startX: number; startY: number; active: boolean } | null = null;
-let suppressNextClick = false;
 
 watch(
   () => props.editor,
@@ -45,6 +43,12 @@ watch(
 );
 
 const layout = computed<ImageGroupLayout>(() => normalizeImageGroupLayout(props.node.attrs.layout));
+
+watch(layout, () => {
+  editingIndex.value = null;
+  const active = document.activeElement;
+  if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) active.blur();
+});
 
 const images = computed<readonly LightboxImageItem[]>(() => {
   const list: LightboxImageItem[] = [];
@@ -62,67 +66,40 @@ const images = computed<readonly LightboxImageItem[]>(() => {
   return list;
 });
 
+const lightboxItems = computed<readonly LightboxImageItem[]>(() =>
+  images.value.map((item) => ({ src: item.src, caption: formatImagePlainCaption(item.caption) })),
+);
 const columns = computed(() => resolveImageGroupColumns(layout.value, images.value.length));
 const useCompare = computed(() => layout.value === "compare" && images.value.length >= 2);
 const gridItems = computed(() => (useCompare.value ? images.value.slice(2) : images.value));
 const gridOffset = computed(() => (useCompare.value ? 2 : 0));
 
+const { dragSourceIndex, dragTargetIndex, startDrag, consumeSuppressedClick } = useImageGroupDrag({
+  isEditable,
+  getCount: () => images.value.length,
+  onReorder: (from, to) => reorderGroupImage(props.editor, props.getPos, from, to),
+});
+
 function openLightbox(index: number) {
-  if (suppressNextClick) {
-    suppressNextClick = false;
-    return;
-  }
+  if (consumeSuppressedClick()) return;
   lightboxIndex.value = index;
   lightboxOpen.value = true;
 }
 
-function clearTileDrag() {
-  globalThis.removeEventListener("pointermove", onTilePointerMove);
-  globalThis.removeEventListener("pointerup", onTilePointerUp);
-  globalThis.removeEventListener("pointercancel", clearTileDrag);
-  pendingDrag = null;
-  dragSourceIndex.value = null;
-  dragTargetIndex.value = null;
-}
-
-function onTilePointerMove(event: PointerEvent) {
-  if (!pendingDrag) return;
-  if (!pendingDrag.active) {
-    const moved = Math.hypot(event.clientX - pendingDrag.startX, event.clientY - pendingDrag.startY);
-    if (moved < DRAG_THRESHOLD_PX) return;
-    pendingDrag.active = true;
-    dragSourceIndex.value = pendingDrag.index;
-  }
-  const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-image-tile-index]");
-  const rawIdx = hit?.getAttribute("data-image-tile-index");
-  const idx = rawIdx !== null && rawIdx !== undefined ? Number(rawIdx) : null;
-  dragTargetIndex.value = idx !== null && idx !== pendingDrag.index ? idx : null;
-}
-
-function onTilePointerUp() {
-  const active = pendingDrag?.active ? { from: pendingDrag.index, to: dragTargetIndex.value } : null;
-  clearTileDrag();
-  if (!active) return;
-  suppressNextClick = true;
-  if (active.to !== null) reorderGroupImage(props.editor, props.getPos, active.from, active.to);
-}
-
-function startTileDrag(index: number, event: PointerEvent) {
-  if (!isEditable.value || event.button !== 0 || images.value.length < 2) return;
-  pendingDrag = { index, startX: event.clientX, startY: event.clientY, active: false };
-  globalThis.addEventListener("pointermove", onTilePointerMove, { passive: true });
-  globalThis.addEventListener("pointerup", onTilePointerUp);
-  globalThis.addEventListener("pointercancel", clearTileDrag);
-}
-
 async function handleAddImages() {
-  const pos = props.getPos();
-  if (pos === undefined) return;
-  props.editor.commands.setTextSelection(pos + props.node.nodeSize);
-  await chooseSpaceTiptapImages(props.editor);
+  await chooseSpaceTiptapImages(props.editor, (items) =>
+    appendImagesIntoGroup(props.editor, props.getPos, items),
+  );
 }
 
-onBeforeUnmount(clearTileDrag);
+function handleSetLayout(next: ImageGroupLayout) {
+  editingIndex.value = null;
+  if (images.value.length === 1 && (next === "media-left" || next === "media-right")) {
+    convertImageToEditorialSplit(props.editor, props.getPos, next === "media-right" ? "right" : "left");
+    return;
+  }
+  props.updateAttributes({ layout: next });
+}
 </script>
 
 <template>
@@ -141,7 +118,7 @@ onBeforeUnmount(clearTileDrag);
       :layout="layout"
       :image-count="images.length"
       :visible="selected || editingIndex !== null"
-      @set-layout="(next) => updateAttributes({ layout: next })"
+      @set-layout="handleSetLayout"
       @add-images="void handleAddImages()"
       @split-group="splitImageGroupIntoParagraphs(editor, getPos)"
     />
@@ -169,13 +146,13 @@ onBeforeUnmount(clearTileDrag);
         @start-edit="editingIndex = localIdx + gridOffset"
         @stop-edit="editingIndex = null"
         @update-alt="(value) => updateGroupImageAlt(editor, getPos, localIdx + gridOffset, value)"
-        @drag-start="(event) => startTileDrag(localIdx + gridOffset, event)"
+        @drag-start="(event) => startDrag(localIdx + gridOffset, event)"
       />
     </div>
 
     <SpaceTiptapImageLightbox
       :open="lightboxOpen"
-      :items="images"
+      :items="lightboxItems"
       :initial-index="lightboxIndex"
       @close="lightboxOpen = false"
     />

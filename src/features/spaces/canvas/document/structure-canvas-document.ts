@@ -1,10 +1,11 @@
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
 import { createStructureIndex } from "../../model/structure/structure-index";
 import { worldTransformFor } from "../../model/structure/world-transform";
+import { CANVAS_REFERENCE_ZOOM } from "../canvas-zoom";
 import type { CanvasViewport } from "../contracts/canvas-editor-port";
 import type { CanvasDocumentV1 } from "../schema/document";
 
-const DEFAULT_VIEWPORT: CanvasViewport = { x: 0, y: 0, zoom: 1 };
+const DEFAULT_VIEWPORT: CanvasViewport = { x: 0, y: 0, zoom: CANVAS_REFERENCE_ZOOM };
 
 /** Konva adapter document projected from committed Structure/Layout; never persisted. */
 export function projectStructureCanvasDocument(

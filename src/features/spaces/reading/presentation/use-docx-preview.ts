@@ -4,6 +4,7 @@ import { clamp } from "es-toolkit";
 import { computed, nextTick, onBeforeUnmount, shallowRef, watch, type Ref, type ShallowRef } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import type { DocxOutlineDocument } from "../docx-outline";
 
 async function fetchDocxWithRenderer(path: string, signal: AbortSignal) {
   const [response, docx] = await Promise.all([
@@ -21,7 +22,7 @@ export function useDocxPreview(options: {
   styleHost: Readonly<ShallowRef<HTMLDivElement | null>>;
   assetPath: () => string | undefined;
   active: Readonly<Ref<boolean>>;
-  onRendered?: () => void;
+  onRendered?: (doc?: DocxOutlineDocument) => void;
 }) {
   const rendering = shallowRef(false);
   const failure = shallowRef<string>();
@@ -69,19 +70,19 @@ export function useDocxPreview(options: {
     const { buffer, docx } = await fetchDocxWithRenderer(path, controller.signal);
     if (token !== renderToken || !host.isConnected) return;
     clearHosts();
-    await docx.renderAsync(buffer, host, styleHost, {
+    const renderedDoc = (await docx.renderAsync(buffer, host, styleHost, {
       inWrapper: true,
       ignoreWidth: false,
       ignoreHeight: true,
       breakPages: true,
       className: "knovum-docx",
-    });
+    })) as DocxOutlineDocument | undefined;
     if (token !== renderToken) return;
     renderedPath = path;
     manualZoom.value = false;
     await nextTick();
     fitToWidth();
-    options.onRendered?.();
+    options.onRendered?.(renderedDoc);
   }
 
   async function render(path: string) {
@@ -122,6 +123,7 @@ export function useDocxPreview(options: {
   );
 
   onBeforeUnmount(() => {
+    renderToken += 1;
     fetchController?.abort();
     renderedPath = undefined;
     clearHosts();

@@ -19,6 +19,7 @@ const toolPayload = z.strictObject({
   actionId: z.string().nullish(),
   status: z.enum(["pending", "in_progress", "completed", "failed", "outcome_unknown"]).nullish(),
   context: z.unknown().optional(),
+  output: z.unknown().optional(),
 });
 const progressPayload = z.strictObject({
   toolCallId: z.string(),
@@ -37,6 +38,14 @@ const toolEvents = new Set<RunEvent["kind"]>([
   "conversation_tool_started",
   "conversation_tool_finished",
 ]);
+
+/** Formats a tool input or value as-is onto a single line without rewriting or guessing fields. */
+export function formatActivityInline(value: unknown): string | undefined {
+  if (value === undefined || value === null) return undefined;
+  const text = typeof value === "string" ? value : JSON.stringify(value);
+  const single = text.replace(/\s+/gu, " ").trim();
+  return single || undefined;
+}
 
 /** The call is still under way. */
 export function isRunning({ status }: ActivityItem) {
@@ -87,6 +96,7 @@ function nextItem(
   previous: ActivityItem | undefined,
   labels: ToolLabels,
 ): ActivityItem {
+  const output = payload.output == null ? previous?.output : payload.output;
   return {
     id: payload.toolCallId,
     title:
@@ -95,6 +105,7 @@ function nextItem(
       (payload.actionId ? labels.action(payload.actionId) : labels.default),
     status: toolStatus(event, payload, previous),
     context: payload.context == null ? previous?.context : payload.context,
+    ...(output !== undefined ? { output } : {}),
   };
 }
 

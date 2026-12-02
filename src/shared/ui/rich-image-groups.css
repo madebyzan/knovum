@@ -182,6 +182,220 @@
   font-size: 0.78125rem;
   line-height: 1.5;
   color: var(--color-fg-secondary);
+  white-space: pre-line;
+}
+
+/* True two-column rich-Markdown editorial split (:::split) — zero card nesting */
+.ui-editorial-split {
+  display: grid;
+  grid-template-columns: minmax(0, var(--split-ratio, 46%)) minmax(0, 1fr);
+  align-items: start;
+  column-gap: 2rem;
+  row-gap: 1.25rem;
+}
+
+section.ui-editorial-split {
+  margin-block: 1.75rem;
+}
+
+.ui-editorial-split[data-side="right"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--split-ratio, 46%));
+}
+
+.ui-editorial-split[data-align="center"] {
+  align-items: center;
+}
+
+.ui-editorial-split[data-side="right"] .ui-editorial-split-media {
+  order: 2;
+}
+
+.ui-editorial-split-media {
+  margin: 0;
+  min-width: 0;
+}
+
+.ui-editorial-split-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.625rem;
+  background: var(--color-surface-muted);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 0 0 1px color-mix(in oklab, var(--color-fg-primary) 7%, transparent);
+}
+
+.ui-editorial-split-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+}
+
+.ui-editorial-split-caption,
+.ui-editorial-split-caption-wrap {
+  margin-top: 0.5rem;
+  font-size: 0.78125rem;
+  line-height: 1.45;
+  color: var(--color-fg-tertiary);
+  text-align: center;
+}
+
+.ui-editorial-split-caption-input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: center;
+  font-size: 0.78125rem;
+  line-height: 1.45;
+  color: var(--color-fg-tertiary);
+  outline: none;
+}
+
+.ui-editorial-split-caption-input::placeholder {
+  color: color-mix(in oklab, var(--color-fg-tertiary) 55%, transparent);
+}
+
+.ui-editorial-split-caption-input:focus {
+  color: var(--color-fg-secondary);
+}
+
+.ui-editorial-split-gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--split-ratio, 46%) + 1rem);
+  transform: translateX(-50%);
+  width: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  z-index: 10;
+}
+
+.ui-editorial-split[data-side="right"] .ui-editorial-split-gutter {
+  left: auto;
+  right: calc(var(--split-ratio, 46%) + 1rem);
+  transform: translateX(50%);
+}
+
+.ui-editorial-split-pill {
+  width: 3px;
+  height: 2rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-fg-primary) 18%, transparent);
+  opacity: 0;
+  transition:
+    opacity 140ms ease,
+    height 140ms ease,
+    background-color 140ms ease;
+}
+
+.group\/split:hover .ui-editorial-split-pill {
+  opacity: 0.75;
+}
+
+.ui-editorial-split-gutter:hover .ui-editorial-split-pill,
+.ui-editorial-split[data-resizing="true"] .ui-editorial-split-pill {
+  opacity: 1;
+  height: 3rem;
+  background: var(--color-fg-accent);
+}
+
+.ui-editorial-split-prose {
+  min-width: 0;
+}
+
+.ui-editorial-split-prose > :first-child {
+  margin-top: 0 !important;
+}
+
+.ui-editorial-split-prose > * + * {
+  margin-top: 0.55em;
+}
+
+/* Frameless multi-image editorial rows (media-left / media-right) — zero card nesting */
+.ui-image-group[data-layout="media-left"] .ui-image-group-grid,
+.ui-image-group[data-layout="media-right"] .ui-image-group-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.ui-image-group[data-layout="media-left"] .ui-image-group-item,
+.ui-image-group[data-layout="media-right"] .ui-image-group-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 48%) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ui-image-group[data-layout="media-left"] .ui-image-group-item + .ui-image-group-item,
+.ui-image-group[data-layout="media-right"] .ui-image-group-item + .ui-image-group-item {
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--color-stroke-divider);
+}
+
+.ui-image-group[data-layout="media-right"] .ui-image-group-item {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 48%);
+}
+
+.ui-image-group[data-layout="media-right"] .ui-image-group-media {
+  order: 2;
+}
+
+.ui-image-group[data-layout="media-left"] .ui-image-group-media,
+.ui-image-group[data-layout="media-right"] .ui-image-group-media {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 0.625rem;
+  border: 0;
+  background: var(--color-surface-muted);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 0 0 1px color-mix(in oklab, var(--color-fg-primary) 7%, transparent);
+}
+
+.ui-image-group[data-layout="media-left"] .ui-image-group-media img,
+.ui-image-group[data-layout="media-right"] .ui-image-group-media img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+}
+
+.ui-image-group[data-layout="media-left"] .ui-image-group-card-body,
+.ui-image-group[data-layout="media-right"] .ui-image-group-card-body {
+  border-top: 0;
+  padding: 0.125rem 0 0;
+  gap: 0.45rem;
+}
+
+.ui-image-group[data-layout="media-left"] .ui-image-group-card-title,
+.ui-image-group[data-layout="media-right"] .ui-image-group-card-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.38;
+}
+
+.ui-image-group[data-layout="media-left"] .ui-image-group-card-desc,
+.ui-image-group[data-layout="media-right"] .ui-image-group-card-desc {
+  font-size: 0.90625rem;
+  line-height: 1.72;
+  white-space: pre-line;
 }
 
 /* Stack (explicit vertical full-width flow) */
@@ -318,5 +532,21 @@
   .ui-image-group[data-layout="auto"] .ui-image-group-grid,
   .ui-image-group[data-layout="gallery"] .ui-image-group-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ui-image-group[data-layout="media-left"] .ui-image-group-item,
+  .ui-image-group[data-layout="media-right"] .ui-image-group-item,
+  .ui-editorial-split,
+  .ui-editorial-split[data-side="right"] {
+    grid-template-columns: 1fr;
+  }
+
+  .ui-image-group[data-layout="media-right"] .ui-image-group-media,
+  .ui-editorial-split[data-side="right"] .ui-editorial-split-media {
+    order: 0;
+  }
+
+  .ui-editorial-split-gutter {
+    display: none;
   }
 }

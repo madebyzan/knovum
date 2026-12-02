@@ -53,7 +53,6 @@
     "searchPlaceholder": "在文件中尋找…",
     "outline": "目錄",
     "highlight": "螢光標註",
-    "addText": "新增文字",
     "draw": "畫筆批註",
     "wrapLines": "自動換行",
     "singleSlide": "單頁檢視",
@@ -71,6 +70,11 @@
     "preview": "預覽",
     "followSelection": "隨選取自動切換",
     "focusMode": "專注模式",
-    "exitFocusMode": "退出專注模式"
+    "exitFocusMode": "退出專注模式",
+    "annotations": "標註",
+    "addComment": "新增批註",
+    "areaAnnotate": "框選標註",
+    "promoteToNote": "轉為畫布筆記",
+    "noAnnotations": "尚無標註"
   }
 }

@@ -9,7 +9,7 @@ pub(crate) mod preprocess;
 
 use pulldown_cmark::{Event, Options, Parser};
 
-use super::document::{Block, Document, DocumentSource, Inline};
+use super::document::{Block, Document, DocumentSource};
 
 pub(super) const MAX_SOURCE_BYTES: usize = 4 * 1024 * 1024;
 pub(super) const MAX_EVENTS: usize = 200_000;
@@ -27,6 +27,9 @@ pub(crate) fn parse(source: &DocumentSource) -> Result<Document, String> {
         events: 0,
     };
     let mut blocks = reader.blocks(None, 0)?;
+    if source.inline_citations {
+        inlines::promote_citations(&mut blocks);
+    }
     pictures::held(
         &mut blocks,
         &source
@@ -49,19 +52,6 @@ pub(crate) fn parse(source: &DocumentSource) -> Result<Document, String> {
     if leading_title_removed {
         blocks.remove(0);
     }
-    if !source.citations.is_empty() {
-        blocks.push(Block::Heading {
-            level: 2,
-            content: vec![Inline::Text("Sources".into())],
-        });
-        for (index, citation) in source.citations.iter().enumerate() {
-            blocks.push(Block::Paragraph(vec![
-                Inline::Text(format!("[C{}] ", index + 1)),
-                Inline::Strong(vec![Inline::Text(citation.title.clone())]),
-                Inline::Text(format!(" — {}", citation.quote)),
-            ]));
-        }
-    }
     Ok(Document {
         title,
         blocks,
@@ -70,19 +60,8 @@ pub(crate) fn parse(source: &DocumentSource) -> Result<Document, String> {
 }
 
 pub(super) fn validate_source(source: &DocumentSource) -> Result<(), String> {
-    if source.citations.len() > 4096 {
-        return Err("Document export exceeds 4096 citations".into());
-    }
     let mut total = 0usize;
-    for value in std::iter::once(source.title.as_str())
-        .chain(std::iter::once(source.markdown.as_str()))
-        .chain(
-            source
-                .citations
-                .iter()
-                .flat_map(|citation| [citation.title.as_str(), citation.quote.as_str()]),
-        )
-    {
+    for value in [source.title.as_str(), source.markdown.as_str()] {
         total = total.saturating_add(value.len());
         if total > MAX_SOURCE_BYTES {
             return Err("Document export input exceeds 4 MiB".into());

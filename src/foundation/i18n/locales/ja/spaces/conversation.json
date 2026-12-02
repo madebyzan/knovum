@@ -166,12 +166,15 @@
     "thoughtFor": "{seconds} 秒間思考",
     "generating": "Generating response...",
     "running": "動作中・{count}アクション",
-    "finished": "完了した · {count} アクション",
-    "recorded": "アクティビティ · {count} アクション",
     "tool": "ツール アクション",
     "invalidResult": "検索結果が表示されませんでした",
     "noSources": "一致するソースはありません",
-    "plan": "計画"
+    "plan": "計画",
+    "thoughtForMinutes": "{minutes}分{seconds}秒思考しました",
+    "actionsCount": "{count}件の操作",
+    "runningTool": "{title} を実行中",
+    "input": "入力",
+    "output": "出力"
   },
   "askSelection": "Knovumに質問",
   "extensions": {

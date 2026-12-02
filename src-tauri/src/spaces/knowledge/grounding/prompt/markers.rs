@@ -4,9 +4,45 @@ use std::fmt::Write;
 use serde_json::Value;
 
 /// Strips internal `[Cn]` citation anchors outside fenced code blocks and inline code spans,
-/// cleaning up horizontal whitespace around removed markers so exported prose reads naturally.
+/// cleaning up horizontal whitespace around removed markers so prose reads without markers.
 pub(crate) fn strip_citation_markers(text: &str) -> String {
     rewrite_citation_markers_with(text, |_| false).0
+}
+
+/// Retains only `[Cn]` markers whose indices exist in `stored_citations` (skipping code spans and
+/// fenced blocks), preserving each surviving marker's original index so it stays aligned with
+/// `stored_citations`. Workspace document renderers parse those markers directly into typed
+/// `Inline::Citation` pills without appending a `Sources` appendix.
+pub(crate) fn retain_valid_citations(text: &str, stored_citations: &Value) -> (String, bool) {
+    let valid_indices: std::collections::HashSet<usize> = stored_citations
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|item| {
+            let index = item
+                .get("index")
+                .and_then(Value::as_u64)
+                .and_then(|value| usize::try_from(value).ok())?;
+            (index > 0).then_some(index)
+        })
+        .collect();
+    if valid_indices.is_empty() {
+        return (strip_citation_markers(text), false);
+    }
+    let mut remap = HashMap::new();
+    let mut ordered = Vec::new();
+    let rewritten = rewrite_citation_markers(
+        text,
+        &|original| valid_indices.contains(&original),
+        RenumberMode::Preserve,
+        &mut remap,
+        &mut ordered,
+    );
+    if ordered.is_empty() {
+        (strip_citation_markers(text), false)
+    } else {
+        (rewritten, true)
+    }
 }
 
 /// Collects distinct positive `[Cn]` (including grouped `[C1, C2]`) ordinals in order of first
@@ -39,7 +75,13 @@ where
 {
     let mut remap = HashMap::new();
     let mut ordered = Vec::new();
-    let rewritten = rewrite_citation_markers(input, &is_valid, &mut remap, &mut ordered);
+    let rewritten = rewrite_citation_markers(
+        input,
+        &is_valid,
+        RenumberMode::Compact,
+        &mut remap,
+        &mut ordered,
+    );
     (rewritten, ordered)
 }
 
@@ -137,9 +179,16 @@ where
     }
 }
 
+#[derive(Clone, Copy)]
+enum RenumberMode {
+    Compact,
+    Preserve,
+}
+
 fn rewrite_citation_markers<F>(
     input: &str,
     is_valid: &F,
+    mode: RenumberMode,
     remap: &mut HashMap<usize, usize>,
     ordered: &mut Vec<(usize, usize)>,
 ) -> String
@@ -162,7 +211,7 @@ where
             output.push_str(segment);
             continue;
         }
-        rewrite_line(segment, is_valid, remap, ordered, &mut output);
+        rewrite_line(segment, is_valid, mode, remap, ordered, &mut output);
     }
     output
 }
@@ -170,6 +219,7 @@ where
 fn rewrite_line<F>(
     line: &str,
     is_valid: &F,
+    mode: RenumberMode,
     remap: &mut HashMap<usize, usize>,
     ordered: &mut Vec<(usize, usize)>,
     output: &mut String,
@@ -203,18 +253,21 @@ fn rewrite_line<F>(
                     if original == 0 || !is_valid(original) {
                         continue;
                     }
-                    let compact = *remap.entry(original).or_insert_with(|| {
-                        let next = ordered.len() + 1;
-                        ordered.push((next, original));
-                        next
+                    let emitted = *remap.entry(original).or_insert_with(|| {
+                        let target = match mode {
+                            RenumberMode::Compact => ordered.len() + 1,
+                            RenumberMode::Preserve => original,
+                        };
+                        ordered.push((target, original));
+                        target
                     });
-                    if last_emitted == Some(compact) || seen_in_group.contains(&compact) {
+                    if last_emitted == Some(emitted) || seen_in_group.contains(&emitted) {
                         emitted_any = true;
                         continue;
                     }
-                    seen_in_group.push(compact);
-                    let _ = write!(output, "[C{compact}]");
-                    last_emitted = Some(compact);
+                    seen_in_group.push(emitted);
+                    let _ = write!(output, "[C{emitted}]");
+                    last_emitted = Some(emitted);
                     emitted_any = true;
                 }
                 if !emitted_any && should_trim_space_before(&line[cursor + consumed..]) {

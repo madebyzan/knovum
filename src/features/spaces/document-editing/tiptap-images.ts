@@ -55,10 +55,13 @@ export const TIPTAP_IMAGE_MIME_TYPES = Object.keys(TIPTAP_IMAGE_EXTENSIONS);
 const TIPTAP_IMAGE_DIALOG_EXTENSIONS = ["png", "jpg", "jpeg", "gif", "webp"];
 const MAX_EDITOR_IMAGE_BYTES = 20 * 1024 * 1024;
 
-type ImageContent = { type: "image"; attrs: { src: string; alt: string; assetPath: string } };
+export type ImageContent = { type: "image"; attrs: { src: string; alt: string; assetPath: string } };
 export type SpaceTiptapImageEditor = Pick<Editor, "chain" | "isDestroyed">;
 
-export async function chooseSpaceTiptapImages(editor: SpaceTiptapImageEditor) {
+export async function chooseSpaceTiptapImages(
+  editor: SpaceTiptapImageEditor,
+  commit?: (items: readonly ImageContent[]) => boolean,
+): Promise<boolean> {
   const selected = await open({
     multiple: true,
     directory: false,
@@ -66,14 +69,20 @@ export async function chooseSpaceTiptapImages(editor: SpaceTiptapImageEditor) {
   });
   if (!selected || editor.isDestroyed) return false;
   const paths = Array.isArray(selected) ? selected : [selected];
-  await insertSpaceTiptapImagePaths(editor, paths);
-  return true;
+  await importAndCommitImages(editor, paths, (items) => {
+    if (!commit) {
+      insertImages(editor, items);
+      return;
+    }
+    if (!commit(items)) throw new Error("The editor rejected the image insertion");
+  });
+  return paths.length > 0;
 }
 
-export async function insertSpaceTiptapImagePaths(
-  editor: SpaceTiptapImageEditor,
+async function importAndCommitImages(
+  editor: Pick<Editor, "isDestroyed">,
   paths: readonly string[],
-  position?: number,
+  commit: (items: ImageContent[]) => void,
 ) {
   const content: ImageContent[] = [];
   const importedPaths: string[] = [];
@@ -90,19 +99,27 @@ export async function insertSpaceTiptapImagePaths(
       });
     }
     assertEditorAlive(editor);
-    insertImages(editor, content, position);
+    commit(content);
   } catch (error) {
     try {
       await removeSpaceAssets(importedPaths);
     } catch (cleanupError) {
       throw new AggregateError(
         [error, cleanupError],
-        "Image import failed and staged images could not be removed",
+        "Image insertion failed and staged images could not be removed",
         { cause: error },
       );
     }
     throw error;
   }
+}
+
+export async function insertSpaceTiptapImagePaths(
+  editor: SpaceTiptapImageEditor,
+  paths: readonly string[],
+  position?: number,
+) {
+  await importAndCommitImages(editor, paths, (content) => insertImages(editor, content, position));
 }
 
 export async function insertSpaceTiptapImages(
@@ -161,6 +178,6 @@ function insertImages(editor: SpaceTiptapImageEditor, content: ImageContent[], p
   if (!inserted) throw new Error("The editor rejected the image insertion");
 }
 
-function assertEditorAlive(editor: SpaceTiptapImageEditor) {
+function assertEditorAlive(editor: Pick<Editor, "isDestroyed">) {
   if (editor.isDestroyed) throw new Error("The editor was closed before image import completed");
 }

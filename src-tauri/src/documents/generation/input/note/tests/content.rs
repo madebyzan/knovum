@@ -78,8 +78,8 @@ fn merged_table_keeps_headers_spans_color_and_alignment() {
 }
 
 #[test]
-fn structural_blocks_and_literal_citations_remain_typed_ir() {
-    let mut source = source(json!({"type":"doc","content":[
+fn structural_blocks_remain_typed_ir() {
+    let source = source(json!({"type":"doc","content":[
         {"type":"heading","attrs":{"level":6},"content":[{"type":"text","text":"Detail"}]},
         {"type":"orderedList","attrs":{"start":7,"type":null},"content":[
             {"type":"listItem","content":[{"type":"paragraph","content":[{"type":"text","text":"Seventh","marks":[{"type":"code"},{"type":"subscript"}]}]}]}
@@ -88,12 +88,6 @@ fn structural_blocks_and_literal_citations_remain_typed_ir() {
         {"type":"codeBlock","attrs":{"language":"rust"},"content":[{"type":"text","text":"let x = 1;"}]},
         {"type":"horizontalRule"}
     ]}));
-    source
-        .citations
-        .push(crate::documents::generation::document::Citation {
-            title: "**literal**".into(),
-            quote: "<quoted>".into(),
-        });
     let ir = parse(&source, DocumentFormat::Pdf).unwrap();
     let Element::List(list) = &ir.sections[0].elements[1] else {
         panic!()
@@ -116,14 +110,6 @@ fn structural_blocks_and_literal_citations_remain_typed_ir() {
         &ir.sections[0].elements[4],
         Element::ThematicBreak
     ));
-    let Element::Paragraph(citation) = &ir.sections[0].elements[6] else {
-        panic!()
-    };
-    let InlineContent::Text(title) = &citation.content[1] else {
-        panic!()
-    };
-    assert_eq!(title.text, "**literal**");
-    assert!(title.bold);
 }
 
 #[test]

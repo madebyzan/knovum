@@ -331,3 +331,67 @@ fn asset_protocol_urls_decode_to_local_paths_while_remote_urls_are_ignored() {
     assert_eq!(decode_asset_path("https://example.com/a.png"), None);
     assert_eq!(decode_asset_path(""), None);
 }
+
+#[tokio::test]
+async fn grounded_rendered_files_expose_source_markdown_for_citation_free_export() {
+    let pool = sqlx::sqlite::SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect("sqlite::memory:")
+        .await
+        .unwrap();
+    crate::spaces::db::migrate(&pool).await.unwrap();
+    sqlx::query(
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s1','space','Space',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query("INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) VALUES('doc-pdf','s1','file',0,0,$1,1,1)")
+        .bind(json!({"kind":"file","title":"Brief","fileName":"Brief.pdf","assetPath":"/a/b.pdf"}).to_string())
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::query("INSERT INTO spaces_knowledge_derivations(id,space_id,output_node_id,action_kind,action_version,engine,status,error,created_at,updated_at,completed_at) VALUES('d1','s1','doc-pdf','generate-document',1,'knovum-grounded-ai:1','completed','',1,1,1)")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let citations = json!([{"index":1,"nodeTitle":"Interview","quote":"Evidence"}]);
+    sqlx::query("INSERT INTO spaces_grounded_documents(derivation_id,citations,execution_source,source_markdown) VALUES('d1',$1,$2,$3)")
+        .bind(citations.to_string())
+        .bind(json!({"type":"agent","runtimeKind":"codex"}).to_string())
+        .bind("Summary claim [C1].")
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    let source_markdown = super::document::citations::load_source_markdown(&pool, "doc-pdf")
+        .await
+        .unwrap();
+    assert_eq!(source_markdown.as_deref(), Some("Summary claim [C1]."));
+    assert_eq!(
+        super::document::citations::load_source_markdown(&pool, "imported-pdf")
+            .await
+            .unwrap(),
+        None
+    );
+
+    let grounded = super::document::citations::load_grounded_source(&pool, "doc-pdf")
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(grounded.citations, citations);
+    assert_eq!(
+        crate::spaces::knowledge::grounding::prompt::strip_citation_markers(
+            source_markdown.as_deref().unwrap()
+        ),
+        "Summary claim."
+    );
+    assert_eq!(
+        super::document_format_for_destination(Path::new("/out/Brief.PDF")),
+        Some(DocumentFormat::Pdf)
+    );
+    assert_eq!(
+        super::document_format_for_destination(Path::new("/out/archive.zip")),
+        None
+    );
+}

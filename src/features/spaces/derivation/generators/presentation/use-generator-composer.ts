@@ -22,9 +22,8 @@ const CHOICE_LABELS: Record<MovedGeneratorChoice, string> = {
   durationSeconds: "spaces.creation.generator.adjustedChoices.durationSeconds",
 };
 
-/** What the attached pictures are asked for, per mode, when they are not what that mode carries. */
-const PICTURE_REQUIREMENTS: Record<VideoInputMode, string> = {
-  "text-to-video": "spaces.creation.generator.references.blocked.noPictures",
+/** What the attached pictures are asked for, per visual mode, when they are not what that mode carries. */
+const PICTURE_REQUIREMENTS: Partial<Record<VideoInputMode, string>> = {
   "image-to-video": "spaces.creation.generator.references.blocked.onePicture",
   "first-last-frame": "spaces.creation.generator.references.blocked.twoPictures",
   "reference-images": "spaces.creation.generator.references.blocked.pictureRange",
@@ -56,14 +55,13 @@ export function useGeneratorComposer(generator: ComputedRef<CanvasGenerator>) {
   const slots = computed(() => referenceSlots(references.value, generator.value.inputMode));
   /** A model that reads no pictures is offered no way to attach one. */
   const canAttach = computed(() => referenceCapacity(generator.value.kind, spec.value) > 0);
-  /** How many references the composer takes: the model's own picture budget where that is stricter. */
+  /** How many references the composer takes: the model's own pixel budget where all pictures are sent directly. */
   const referenceLimit = computed(() => {
-    const pictureModel =
-      generator.value.kind === "image" ||
-      (generator.value.kind === "video" && generator.value.inputMode === "reference-images");
-    return pictureModel
-      ? Math.min(MAX_CREATION_SOURCES, spec.value.maxReferenceImages)
-      : MAX_CREATION_SOURCES;
+    const pixelBound =
+      spec.value.maxReferenceImages > 0 &&
+      (generator.value.kind === "image" ||
+        (generator.value.kind === "video" && generator.value.inputMode === "reference-images"));
+    return pixelBound ? Math.min(MAX_CREATION_SOURCES, spec.value.maxReferenceImages) : MAX_CREATION_SOURCES;
   });
 
   async function upload() {
@@ -103,7 +101,7 @@ export function useGeneratorComposer(generator: ComputedRef<CanvasGenerator>) {
   /** Why the attached pictures are not what the executor reads, when they are not. */
   const notice = computed(() => {
     if (generator.value.kind === "image") {
-      return pictures.value > spec.value.maxReferenceImages
+      return spec.value.maxReferenceImages > 0 && pictures.value > spec.value.maxReferenceImages
         ? t("spaces.creation.generator.references.blocked.pictureLimit", {
             count: spec.value.maxReferenceImages,
           })
@@ -113,6 +111,7 @@ export function useGeneratorComposer(generator: ComputedRef<CanvasGenerator>) {
     const mode = generator.value.inputMode;
     if (modeAcceptsPictures(mode, spec.value, pictures.value)) return undefined;
     const requirement = PICTURE_REQUIREMENTS[mode];
+    if (!requirement) return undefined;
     return mode === "reference-images"
       ? t(requirement, { count: pictureBudget(mode, spec.value) })
       : t(requirement);

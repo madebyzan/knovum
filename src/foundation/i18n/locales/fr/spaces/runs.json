@@ -9,5 +9,9 @@
     "failed": "Échec",
     "cancelled": "Annulé",
     "cancelling": "Annulation"
+  },
+  "waitReasons": {
+    "externalReconciliation": "Exécution interrompue — réessayer ou annuler",
+    "contentReview": "En attente de révision du contenu"
   }
 }

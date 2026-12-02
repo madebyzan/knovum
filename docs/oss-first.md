@@ -141,9 +141,10 @@ The resulting lifecycle, permissions and interaction contracts are owned by
 - Exact-pinned [shiki](https://github.com/shikijs/shiki) (MIT) owns lazy-loaded VS Code TextMate
   syntax highlighting for Code reading surfaces and fenced code blocks inside Markdown and Note
   reading views, syncing with Knovum's light/dark document theme without custom regex tokenizers.
-- Lightweight PDF annotation markup (highlight, freetext, ink) and ISO PDF serialization reuse the
-  already-pinned `pdfjs-dist` `AnnotationEditor` and `saveDocument()` APIs rather than introducing
-  a second PDF engine; saved bytes pass through Rust's `%PDF-`-validated atomic `save_editable_asset`.
+- Reading annotations across PDFs (highlight, comment, area, normalized SVG ink) and spreadsheets
+  (cell-range highlight tint and comment indicators) render as non-destructive overlays backed by
+  Knovum's `spaces_node_annotations` SQLite table rather than mutating imported source binaries on
+  disk, keeping `pdfjs-dist` strictly read-only for PDF rendering and text/outline extraction.
 - Exact-pinned [docx-preview](https://github.com/VolodymyrBaydalka/docxjs) (Apache-2.0) owns
   client-side `.docx` page rendering in Source Reading Mode directly from managed Space assets,
   paired with `office_oxide` structured text views for chunk-level extraction and citation matching.

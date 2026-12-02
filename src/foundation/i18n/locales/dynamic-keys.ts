@@ -27,6 +27,7 @@ export const DYNAMIC_LOCALE_KEY_PREFIXES = [
   "spaces.canvas.verticalAlignments.",
   "spaces.creation.actions.",
   "spaces.creation.generator.kinds.",
+  "spaces.creation.generator.outputFormats.",
   "spaces.creation.generator.placeholder.",
   "spaces.creation.generator.task.",
   "spaces.creation.stages.",

@@ -89,6 +89,7 @@ pub(super) fn inline_text(content: &[Inline], include_urls: bool) -> String {
             Inline::Image { alt, .. } => {
                 output.push_str(&format!("[Image: {}]", inline_text(alt, false)));
             }
+            Inline::Citation(index) => output.push_str(&format!("[{index}]")),
             Inline::Task(checked) => output.push_str(if *checked { "[x] " } else { "[ ] " }),
             Inline::SoftBreak => output.push(' '),
             Inline::HardBreak => output.push('\n'),

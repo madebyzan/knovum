@@ -72,19 +72,23 @@ pub async fn fail(app: &AppHandle, derivation_id: &str, message: &str) -> Result
     crate::spaces::derivation::failure::fail_message(app, derivation_id, message).await
 }
 
-/// Persists the `spaces_grounded_documents` row for a completed derivation.
+/// Persists the `spaces_grounded_documents` row for a completed derivation. Rendered file outputs
+/// also persist their canonical authored Markdown so external exports can produce a pure standalone
+/// document without workspace citation markers or reference lists.
 pub(super) async fn insert_grounded_row(
     tx: &mut Transaction<'_, Sqlite>,
     derivation_id: &str,
     citations: &Value,
     execution_source: &ExecutionSource,
+    source_markdown: Option<&str>,
 ) -> Result<(), String> {
     sqlx::query(
-        "INSERT INTO spaces_grounded_documents(derivation_id,citations,execution_source) VALUES($1,$2,$3)",
+        "INSERT INTO spaces_grounded_documents(derivation_id,citations,execution_source,source_markdown) VALUES($1,$2,$3,$4)",
     )
     .bind(derivation_id)
     .bind(sqlx::types::Json(citations))
     .bind(sqlx::types::Json(execution_source))
+    .bind(source_markdown)
     .execute(&mut **tx)
     .await
     .map_err(db::sql_error)?;
@@ -148,6 +152,7 @@ pub(crate) async fn save_agent_document(
         &derivation_id,
         &Value::Array(doc.citations.to_vec()),
         &execution_source,
+        None,
     )
     .await?;
     Ok(true)

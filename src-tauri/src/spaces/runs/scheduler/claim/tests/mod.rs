@@ -258,3 +258,19 @@ async fn previously_accepted_child_can_drain_after_parent_failure() {
         "child"
     );
 }
+
+#[tokio::test]
+async fn renew_lease_extends_active_attempts_and_reports_stale_epochs() {
+    let pool = fixture().await;
+    insert_run(&pool, "run", None, "action", "queued", "{}", None).await;
+    insert_step(&pool, "step", "run", "ready").await;
+    let claim = claim_ready_step(&pool, "executor").await.unwrap().unwrap();
+    assert_eq!(
+        super::renew_lease(&pool, &claim.attempt_id, claim.execution_epoch).await,
+        super::LeaseRenewal::Renewed
+    );
+    assert_eq!(
+        super::renew_lease(&pool, &claim.attempt_id, claim.execution_epoch + 1).await,
+        super::LeaseRenewal::Stale
+    );
+}
