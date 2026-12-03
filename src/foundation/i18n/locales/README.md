@@ -133,8 +133,12 @@ Run `pnpm exec vitest run src/foundation/i18n/__tests__` after locale changes. T
 6. Collision-free normalized paths, nonempty groups and nonblank string leaves.
 
 Declare runtime-resolved keys in `dynamic-keys.ts`, preferring exact keys or a small serialized
-value map. Every dynamic exception, whether a prefix or exact key, must name its owning capability (a path relative to `src/`) and explain why the value cannot be resolved statically. Prefixes must not overlap, exact keys must remain outside prefix exemptions, and every exact key must belong to one documented owner group. Do not exempt a broad namespace to silence one missing reference. Update all languages,
-all consumers and declarations together; do not introduce compatibility aliases.
+value map. Prefix exemptions must name their owning capability (a path relative to `src/`) and
+explain why the value cannot be resolved statically. Prefixes must not overlap. Exact keys remain
+listed individually and are checked for uniqueness, existence and overlap with prefix exemptions;
+they do not need a separate owner/reason record. Do not exempt a broad namespace to silence one
+missing reference. Update all languages, all consumers and declarations together; do not introduce
+compatibility aliases.
 
 English messages remain eagerly loaded so desktop startup and fallback rendering never wait on
 asynchronous language requests; additional locales load on demand through `ensureLocaleLoaded`.

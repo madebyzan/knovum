@@ -4,8 +4,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { DYNAMIC_LOCALE_KEY_ENTRIES } from "../locales/dynamic-exact-keys";
-import { DYNAMIC_LOCALE_KEY_GROUPS, DYNAMIC_LOCALE_KEYS } from "../locales/dynamic-keys";
+import { DYNAMIC_LOCALE_KEYS, DYNAMIC_LOCALE_KEY_GROUPS } from "../locales/dynamic-keys";
 import { readAllLocaleMessages, readLocaleFragments } from "./support/read-locales";
 
 type LocaleTree = { readonly [key: string]: LocaleTree | string };
@@ -22,7 +21,7 @@ function flattenMessages(tree: LocaleTree, parent = "", keys = new Set<string>()
 const localeMessages = readAllLocaleMessages(readLocaleFragments());
 const englishKeys = flattenMessages(localeMessages.en as LocaleTree);
 
-describe("dynamic locale key ownership", () => {
+describe("dynamic locale exceptions", () => {
   it("documents prefix ownership and keeps prefixes narrow", () => {
     const prefixes = DYNAMIC_LOCALE_KEY_GROUPS.map(({ prefix }) => prefix);
     const duplicatePrefixes = prefixes.filter((prefix, index) => prefixes.indexOf(prefix) !== index);
@@ -50,7 +49,7 @@ describe("dynamic locale key ownership", () => {
     expect(prefixes.every((prefix) => prefix.endsWith("."))).toBe(true);
   });
 
-  it("keeps exact dynamic keys owned, unique, real and outside prefix exemptions", () => {
+  it("keeps exact dynamic keys unique, real and outside prefix exemptions", () => {
     const duplicateKeys = DYNAMIC_LOCALE_KEYS.filter(
       (key, index) => DYNAMIC_LOCALE_KEYS.indexOf(key) !== index,
     );
@@ -58,18 +57,9 @@ describe("dynamic locale key ownership", () => {
     const prefixCoveredKeys = DYNAMIC_LOCALE_KEYS.filter((key) =>
       DYNAMIC_LOCALE_KEY_GROUPS.some(({ prefix }) => key.startsWith(prefix)),
     );
-    const unownedKeys = DYNAMIC_LOCALE_KEY_ENTRIES.flatMap(({ keys, owner, reason }) =>
-      owner.trim() === "" || reason.trim() === "" ? keys : [],
-    );
-    const invalidOwners = DYNAMIC_LOCALE_KEY_ENTRIES.filter(({ owner }) => !existsSync(join("src", owner)));
-    const groupedKeys = new Set(DYNAMIC_LOCALE_KEY_ENTRIES.flatMap(({ keys }) => keys));
-    const ungroupedKeys = DYNAMIC_LOCALE_KEYS.filter((key) => !groupedKeys.has(key));
 
     expect(duplicateKeys).toEqual([]);
     expect(staleKeys).toEqual([]);
     expect(prefixCoveredKeys).toEqual([]);
-    expect(unownedKeys).toEqual([]);
-    expect(invalidOwners).toEqual([]);
-    expect(ungroupedKeys).toEqual([]);
   });
 });

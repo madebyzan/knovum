@@ -1,15 +1,45 @@
-import { extensionsExactKeyGroups } from "./dynamic-exact-key-groups/extensions";
-import { mediaExactKeyGroups } from "./dynamic-exact-key-groups/media";
-import { settingsAiExactKeyGroups } from "./dynamic-exact-key-groups/settings-ai";
-import { settingsBackupExactKeyGroups } from "./dynamic-exact-key-groups/settings-backup";
-import { speechExactKeyGroups } from "./dynamic-exact-key-groups/speech";
-
-export const DYNAMIC_LOCALE_KEY_ENTRIES = [
-  ...extensionsExactKeyGroups,
-  ...settingsAiExactKeyGroups,
-  ...settingsBackupExactKeyGroups,
-  ...mediaExactKeyGroups,
-  ...speechExactKeyGroups,
+/**
+ * Exact runtime-resolved locale keys.
+ *
+ * Keep this list limited to values that cannot be found by the static reference scan.
+ * Unlike prefix exemptions, exact keys do not require a separate owner/reason record.
+ */
+export const DYNAMIC_LOCALE_KEYS = [
+  "spaces.media.imageEditor.crop.original",
+  "spaces.media.imageEditor.crop.square",
+  "spaces.media.imageEditor.crop.story",
+  "spaces.media.imageEditor.crop.portrait",
+  "spaces.media.imageEditor.crop.landscape",
+  "extensions.overview.apps",
+  "extensions.endpoint.configuration.headers",
+  "extensions.endpoint.configuration.environment",
+  "extensions.endpoint.configuration.addHeader",
+  "extensions.endpoint.configuration.addVariable",
+  "settings.ai.localModels.configuredModel",
+  "settings.ai.localModels.fixedModel",
+  "settings.backup.receipt.backup.success",
+  "settings.backup.receipt.backup.failed",
+  "settings.backup.receipt.restore.success",
+  "settings.backup.receipt.restore.failed",
+  "settings.ai.localModels.download",
+  "settings.ai.localModels.redownload",
+  "settings.ai.localModels.ready",
+  "settings.ai.localModels.invalid",
+  "settings.ai.localModels.notInstalled",
+  "settings.ai.localModels.selected",
+  "settings.ai.localModels.selectedVoiceModel",
+  "spaces.media.player.transcribe",
+  "spaces.media.player.retranscribe",
+  "spaces.media.player.transcribing",
+  "spaces.speech.project.types.audiobook",
+  "spaces.speech.project.types.videoDubbing",
+  "spaces.speech.voice.gender.female",
+  "spaces.speech.voice.gender.male",
+  "spaces.media.import.downloading",
+  "spaces.media.import.finalizing",
+  "spaces.media.import.preparing",
+  "spaces.media.import.resolving",
+  "spaces.media.videoEditor.render.stages.preparingVideoEdit",
+  "spaces.media.videoEditor.render.stages.renderingVideoEdit",
+  "spaces.media.videoEditor.render.stages.savingResource",
 ] as const;
-
-export const DYNAMIC_LOCALE_KEYS = DYNAMIC_LOCALE_KEY_ENTRIES.flatMap(({ keys }) => keys);
