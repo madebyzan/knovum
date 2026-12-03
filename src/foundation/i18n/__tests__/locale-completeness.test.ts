@@ -161,7 +161,8 @@ describe("locale completeness", () => {
     const prefixes = DYNAMIC_LOCALE_KEY_GROUPS.map(({ prefix }) => prefix);
     const duplicatePrefixes = prefixes.filter((prefix, index) => prefixes.indexOf(prefix) !== index);
     const overlappingPrefixes = prefixes.flatMap((prefix, index) =>
-      prefixes.slice(index + 1)
+      prefixes
+        .slice(index + 1)
         .filter((other) => prefix.startsWith(other) || other.startsWith(prefix))
         .map((other) => [prefix, other]),
     );

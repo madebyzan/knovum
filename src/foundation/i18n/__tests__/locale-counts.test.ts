@@ -53,19 +53,22 @@ const localizedTokenCounts = [
 ] as const;
 
 describe("localized token count messages", () => {
-  it.each(localizedTokenCounts)("formats %s token counts correctly at %s", async (locale, count, expected) => {
-    await ensureLocaleLoaded(locale);
-    const previous = appI18n.global.locale.value;
-    appI18n.global.locale.value = locale;
-    try {
-      const formattedCount = new Intl.NumberFormat(locale).format(count);
-      expect(
-        appI18n.global.t("settings.usage.activity.tokenCount", { count: formattedCount }, count),
-      ).toBe(expected);
-    } finally {
-      appI18n.global.locale.value = previous;
-    }
-  });
+  it.each(localizedTokenCounts)(
+    "formats %s token counts correctly at %s",
+    async (locale, count, expected) => {
+      await ensureLocaleLoaded(locale);
+      const previous = appI18n.global.locale.value;
+      appI18n.global.locale.value = locale;
+      try {
+        const formattedCount = new Intl.NumberFormat(locale).format(count);
+        expect(
+          appI18n.global.t("settings.usage.activity.tokenCount", { count: formattedCount }, count),
+        ).toBe(expected);
+      } finally {
+        appI18n.global.locale.value = previous;
+      }
+    },
+  );
 });
 
 describe("Russian count messages", () => {

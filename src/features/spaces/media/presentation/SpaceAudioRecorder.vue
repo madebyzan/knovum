@@ -26,20 +26,18 @@ const controller = useAudioRecorderController({
   save: props.save,
   failed: () => emit("failed"),
 });
-const captureProblemText = computed(() =>
-  controller.captureProblem.value ? t(`spaces.media.recording.problems.${controller.captureProblem.value}`) : "",
-);
-const statusText = computed(() =>
-  controller.isSaving.value
-    ? t("spaces.media.recording.saving")
-    : controller.isRequestingPermission.value
-      ? t("spaces.media.recording.starting")
-      : controller.captureProblem.value
-        ? captureProblemText.value
-        : controller.isPaused.value
-          ? t("spaces.media.recording.paused")
-          : t("spaces.media.recording.active"),
-);
+const captureProblemText = computed(() => {
+  const problem = controller.captureProblem.value;
+  return problem ? t(`spaces.media.recording.problems.${problem}`) : "";
+});
+const statusText = computed(() => {
+  if (controller.isSaving.value) return t("spaces.media.recording.saving");
+  if (controller.isRequestingPermission.value) return t("spaces.media.recording.starting");
+  if (controller.captureProblem.value) return captureProblemText.value;
+  return t(
+    controller.isPaused.value ? "spaces.media.recording.paused" : "spaces.media.recording.active",
+  );
+});
 let transition = Promise.resolve();
 let disposed = false;
 onBeforeUnmount(() => {
@@ -64,11 +62,10 @@ function switchDevice(deviceId: string) {
 function retryStart() {
   const spaceId = props.spaceId;
   transition = transition
-    .then(() =>
-      !disposed && open.value && props.spaceId === spaceId
-        ? controller.start().catch(reportLifecycleError)
-        : undefined,
-    )
+    .then(() => {
+      if (disposed || !open.value || props.spaceId !== spaceId) return undefined;
+      return controller.start().catch(reportLifecycleError);
+    })
     .catch(reportLifecycleError);
 }
 watch(
@@ -78,8 +75,9 @@ watch(
     transition = transition
       .then(async () => {
         await controller.invalidate();
-        if (!disposed && isOpen && open.value && props.spaceId === spaceId)
+        if (!disposed && isOpen && open.value && props.spaceId === spaceId) {
           return controller.start().catch(reportLifecycleError);
+        }
         return undefined;
       })
       .catch(reportLifecycleError);
