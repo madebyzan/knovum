@@ -9,7 +9,6 @@ import { useSelectionDerivations } from "../../derivation/selection/use-selectio
 import type { SpaceRelation } from "../../model/relations/relation";
 import SpaceCanvasSceneControls from "../../scenes/presentation/SpaceCanvasSceneControls.vue";
 import SpaceFind from "../../search/presentation/SpaceFind.vue";
-import SpaceGlobalFind from "../../search/presentation/SpaceGlobalFind.vue";
 import { useSpaceStore } from "../../session/space-store";
 import { useCanvasToolStore } from "../canvas-tool-store";
 import { getCanvasEditorSession } from "../editor-session";
@@ -176,6 +175,5 @@ const selectionBarGap = computed(() => {
       @dismiss-error="emit('dismissError')"
     />
     <SpaceFind v-model:open="store.findOpen" />
-    <SpaceGlobalFind v-model:open="store.globalFindOpen" />
   </div>
 </template>

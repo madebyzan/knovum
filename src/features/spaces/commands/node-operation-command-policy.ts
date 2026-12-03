@@ -3,7 +3,7 @@ import type { NodeOperationEffect } from "../canvas/use-node-operation-gate";
 import { guardNodeOperationCommand } from "./guard-node-operation-command";
 
 type Allows = (effect: NodeOperationEffect) => boolean;
-const readOnlySelectionCommands = new Set(["spaces.focus-outline", "spaces.find", "spaces.find-all"]);
+const readOnlySelectionCommands = new Set(["spaces.focus-outline", "spaces.find"]);
 const readOnlyNavigationCommands = new Set([
   "spaces.cancel-canvas-interaction",
   "spaces.zoom-in",

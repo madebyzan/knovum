@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/vue-query";
 import { refDebounced } from "@vueuse/core";
-import { computed, shallowRef, watch, type Ref } from "vue";
+import { computed, shallowRef, type Ref } from "vue";
 
 import { revealContentNode, revealStructureNode } from "../canvas/structure-navigation";
 import { useContextDock } from "../canvas/use-context-dock";
@@ -16,10 +16,6 @@ export function useGlobalFind(open: Ref<boolean>) {
   const query = shallowRef("");
   const debouncedQuery = refDebounced(query, 240);
   const normalizedQuery = computed(() => debouncedQuery.value.trim());
-
-  watch(open, (isOpen) => {
-    if (!isOpen) query.value = "";
-  });
 
   const searchQuery = useQuery(
     computed(() => ({
