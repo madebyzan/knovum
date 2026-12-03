@@ -15,14 +15,11 @@ const examples = [
 describe("desktop count messages", () => {
   const i18n = createI18n({ legacy: false, locale: "en", messages: { en: enMessages } });
 
-  it.each(examples)(
-    "selects the full singular and plural message for %s",
-    (key, singular, plural) => {
-      expect(i18n.global.t(key, { count: 1 })).toBe(`1 ${singular}`);
-      expect(i18n.global.t(key, { count: 2 })).toBe(`2 ${plural}`);
-      expect(i18n.global.t(key, { count: 0 })).toBe(`0 ${plural}`);
-    },
-  );
+  it.each(examples)("selects the full singular and plural message for %s", (key, singular, plural) => {
+    expect(i18n.global.t(key, { count: 1 })).toBe(`1 ${singular}`);
+    expect(i18n.global.t(key, { count: 2 })).toBe(`2 ${plural}`);
+    expect(i18n.global.t(key, { count: 0 })).toBe(`0 ${plural}`);
+  });
   it("keeps archived deletion and subset counts grammatical at one", () => {
     expect(i18n.global.t("settings.archivedSpaces.deleteAll.description", { count: 1 })).toBe(
       "Permanently delete 1 archived Space and its contents? This cannot be undone.",
@@ -56,22 +53,22 @@ const localizedTokenCounts = [
 ] as const;
 
 describe("localized token count messages", () => {
-  it.each(localizedTokenCounts)(
-    "formats %s token counts correctly at %s",
-    async (locale, count, expected) => {
-      await ensureLocaleLoaded(locale);
-      const previous = appI18n.global.locale.value;
-      appI18n.global.locale.value = locale;
-      try {
-        const formattedCount = new Intl.NumberFormat(locale).format(count);
-        expect(
-          appI18n.global.t("settings.usage.activity.tokenCount", { count: formattedCount }, count),
-        ).toBe(expected);
-      } finally {
-        appI18n.global.locale.value = previous;
-      }
-    },
-  );
+  it.each(localizedTokenCounts)("formats %s tokens at %s", async (locale, count, expected) => {
+    await ensureLocaleLoaded(locale);
+    const previous = appI18n.global.locale.value;
+    appI18n.global.locale.value = locale;
+    try {
+      const formattedCount = new Intl.NumberFormat(locale).format(count);
+      const actual = appI18n.global.t(
+        "settings.usage.activity.tokenCount",
+        { count: formattedCount },
+        count,
+      );
+      expect(actual).toBe(expected);
+    } finally {
+      appI18n.global.locale.value = previous;
+    }
+  });
 });
 
 describe("Russian count messages", () => {
@@ -110,9 +107,7 @@ describe("Russian count messages", () => {
     appI18n.global.locale.value = "ru";
     try {
       expect(appI18n.global.t("spaces.richtext.statistics.words", { count }, count)).toBe(words);
-      expect(
-        appI18n.global.t("spaces.richtext.statistics.characters", { count }, count),
-      ).toBe(characters);
+      expect(appI18n.global.t("spaces.richtext.statistics.characters", { count }, count)).toBe(characters);
     } finally {
       appI18n.global.locale.value = previous;
     }

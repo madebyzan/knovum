@@ -163,15 +163,15 @@ describe("locale completeness", () => {
 
   it("documents dynamic locale prefix ownership and keeps prefixes narrow", () => {
     const prefixes = DYNAMIC_LOCALE_KEY_GROUPS.map(({ prefix }) => prefix);
-    const duplicatePrefixes = prefixes.filter(
-      (prefix, index) => prefixes.indexOf(prefix) !== index,
-    );
-    const overlappingPrefixes = prefixes.flatMap((prefix, index) =>
-      prefixes
-        .slice(index + 1)
-        .filter((other) => prefix.startsWith(other) || other.startsWith(prefix))
-        .map((other) => [prefix, other]),
-    );
+    const duplicatePrefixes = prefixes.filter((prefix, index) => prefixes.indexOf(prefix) !== index);
+    const overlappingPrefixes: string[][] = [];
+    for (const [index, prefix] of prefixes.entries()) {
+      for (const other of prefixes.slice(index + 1)) {
+        if (prefix.startsWith(other) || other.startsWith(prefix)) {
+          overlappingPrefixes.push([prefix, other]);
+        }
+      }
+    }
     const incompleteGroups = DYNAMIC_LOCALE_KEY_GROUPS.filter(
       ({ owner, reason }) => owner.trim() === "" || reason.trim() === "",
     );
