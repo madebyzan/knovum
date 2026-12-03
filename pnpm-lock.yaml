@@ -8,6 +8,7 @@ overrides:
   tauri-plugin-clipboard-api@2.1.11>valibot: 1.4.2
   undici@^6: '>=6.29.1 <7'
   undici@^7: '>=7.30.1 <8'
+  cross-spawn@<7.1.0: '>=7.1.0 <8'
   katex@0.18.11: 0.18.10
   '@tanstack/vue-virtual': 3.13.39
 
@@ -2749,8 +2750,8 @@ packages:
     engines: {node: '>=18.20.0'}
     hasBin: true
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   css-select@5.1.0:
@@ -7521,7 +7522,7 @@ snapshots:
     dependencies:
       chalk: 5.4.1
       commander: 14.0.3
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       ejs: 3.1.10
       execa: 9.6.0
       import-meta-resolve: 4.2.0
@@ -7535,7 +7536,7 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -7993,7 +7994,7 @@ snapshots:
   execa@9.6.0:
     dependencies:
       '@sindresorhus/merge-streams': 4.0.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       figures: 6.1.0
       get-stream: 9.0.1
       human-signals: 8.0.1
@@ -8094,7 +8095,7 @@ snapshots:
 
   foreground-child@3.1.0:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       signal-exit: 4.1.0
 
   formatly@0.12.3:

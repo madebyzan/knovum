@@ -63,12 +63,14 @@ minimumReleaseAgeExclude:
 
 # Clipboard uses Valibot primitives compatible with 1.4.2; remove when upstream updates.
 # Undici overrides stay strictly within existing ^6 / ^7 ranges for wdio/cheerio transitive security patches.
+# cross-spawn <7.1.0 is the Windows batch-file command injection in GHSA-ghv9-86vm-4v8m; drop once dependents require 7.1.
 # katex 0.18.11 is a deprecated accidental breaking publish; drop this once dependents move to ^0.19.
 # One copy only: reka-ui types the app-supplied virtualizer, and 3.13.40+ defers first measurement.
 overrides:
   "tauri-plugin-clipboard-api@2.1.11>valibot": "1.4.2"
   "undici@^6": ">=6.29.1 <7"
   "undici@^7": ">=7.30.1 <8"
+  "cross-spawn@<7.1.0": ">=7.1.0 <8"
   "katex@0.18.11": "0.18.10"
   "@tanstack/vue-virtual": "3.13.39"
 
