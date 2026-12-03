@@ -33,7 +33,7 @@ function setFit(value: string) {
     <div class="flex items-center justify-between">
       <h3 class="text-caption font-semibold">{{ t("spaces.media.videoEditor.framing.title") }}</h3>
       <UiButton size="sm" @click="patch(defaultTransform())">
-        <RotateCcw class="size-3" />{{ t("spaces.media.videoEditor.framing.reset") }}
+        <RotateCcw class="size-3" />{{ t("common.reset") }}
       </UiButton>
     </div>
     <UiSelect

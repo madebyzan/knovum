@@ -33,7 +33,7 @@ function change(name: string, policy: McpToolPolicy, readOnly: boolean) {
       class="flex items-start gap-2.5 rounded-lg border border-stroke-warning/30 bg-surface-warning-subtle p-3 text-caption text-fg-warning"
     >
       <AlertTriangle class="mt-0.5 size-4 shrink-0" />
-      <span class="leading-relaxed">{{ $t("extensions.connections.tools.policyHint") }}</span>
+      <span class="leading-relaxed">{{ $t("extensions.connections.tools.policy.hint") }}</span>
     </div>
 
     <div class="space-y-3">
@@ -65,7 +65,7 @@ function change(name: string, policy: McpToolPolicy, readOnly: boolean) {
                     : 'neutral'
               "
             >
-              {{ $t(`extensions.connections.tools.${permission(tool.name)?.policy ?? "deny"}`) }}
+              {{ $t(`extensions.connections.tools.policy.${permission(tool.name)?.policy ?? "deny"}`) }}
             </UiBadge>
           </div>
         </div>
@@ -82,18 +82,18 @@ function change(name: string, policy: McpToolPolicy, readOnly: boolean) {
         >
           <div class="flex items-center gap-2">
             <span class="text-caption text-fg-secondary">{{
-              $t("extensions.connections.tools.policy")
+              $t("extensions.connections.tools.policy.label")
             }}</span>
             <UiSelect
               :model-value="permission(tool.name)?.policy ?? 'deny'"
-              :label="$t('extensions.connections.tools.policy')"
+              :label="$t('extensions.connections.tools.policy.label')"
               class="w-auto min-w-32"
               size="sm"
               :disabled="busy"
               :options="[
-                { value: 'deny', label: $t('extensions.connections.tools.deny') },
-                { value: 'confirm', label: $t('extensions.connections.tools.confirm') },
-                { value: 'allow', label: $t('extensions.connections.tools.allow') },
+                { value: 'deny', label: $t('extensions.connections.tools.policy.deny') },
+                { value: 'confirm', label: $t('extensions.connections.tools.policy.confirm') },
+                { value: 'allow', label: $t('extensions.connections.tools.policy.allow') },
               ]"
               @update:model-value="change(tool.name, $event, permission(tool.name)?.readOnly ?? false)"
             />

@@ -149,13 +149,11 @@
   },
   "messages": {
     "copy": "Copiar mensagem",
-    "copied": "Copiado",
     "copyFailed": "Não foi possível copiar a mensagem. Tente novamente.",
     "new": "Ir para o mais recente",
     "loadOlder": "Carregar mensagens anteriores"
   },
   "regenerate": "Regenerar",
-  "stop": "Parar",
   "sources": "Fontes · {count}",
   "actions": {
     "viewCreated": "Localizar resultado"

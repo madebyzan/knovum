@@ -6,9 +6,8 @@
   },
   "nodeActions": {
     "label": "ノード アクション",
-    "openOriginal": "リンクを開く",
     "goToTarget": "ターゲットに移動",
-    "export": "エクスポート"
+    "openLink": "リンクを開く"
   },
   "zoom": {
     "out": "ズームアウト",
@@ -30,7 +29,6 @@
   "layerOrder": "レイヤー順序",
   "selection": {
     "label": "選択",
-    "selectAll": "すべて選択",
     "delete": "選択したものを削除",
     "toggleLock": "選択をロックまたはロック解除する"
   },

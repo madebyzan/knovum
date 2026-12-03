@@ -67,8 +67,7 @@
     "cover": "Riempi il fotogramma",
     "scale": "Scala",
     "rotation": "Rotazione",
-    "opacity": "Opacità",
-    "reset": "Reimposta"
+    "opacity": "Opacità"
   },
   "fades": {
     "in": "Dissolvenza in entrata (secondi)",
@@ -105,7 +104,6 @@
     "fromTranscriptEmpty": "Trascrivi prima una clip video sulla timeline per generare i sottotitoli.",
     "importFile": "Importa SRT / VTT",
     "importDone": "Importati {count} sottotitoli",
-    "exportMenu": "Esporta sottotitoli",
     "exportSrt": "Esporta SRT (.srt)",
     "exportVtt": "Esporta WebVTT (.vtt)",
     "applyStyleAll": "Applica stile a tutti i sottotitoli",
@@ -124,7 +122,8 @@
       "softShadow": "Ombra",
       "lightPill": "Chiaro",
       "minimal": "Minimale"
-    }
+    },
+    "export": "Esporta sottotitoli"
   },
   "font": {
     "family": "Font",

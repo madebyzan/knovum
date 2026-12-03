@@ -107,16 +107,14 @@ async function copyCode() {
         <button
           type="button"
           data-testid="code-block-copy"
-          :aria-label="t('spaces.richtext.codeBlock.copy')"
-          :title="copied ? t('spaces.richtext.codeBlock.copied') : t('spaces.richtext.codeBlock.copy')"
+          :aria-label="t('common.copy')"
+          :title="copied ? t('common.copied') : t('common.copy')"
           class="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-caption-sm text-fg-tertiary transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus"
           @click="copyCode"
         >
           <Check v-if="copied" class="size-3 text-fg-success" :stroke-width="1.8" />
           <Copy v-else class="size-3" :stroke-width="1.6" />
-          <span>{{
-            copied ? t("spaces.richtext.codeBlock.copied") : t("spaces.richtext.codeBlock.copy")
-          }}</span>
+          <span>{{ copied ? t("common.copied") : t("common.copy") }}</span>
         </button>
       </div>
     </div>

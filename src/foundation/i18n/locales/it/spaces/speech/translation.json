@@ -6,7 +6,9 @@
   "cancel": "Annulla traduzione",
   "failed": "Traduzione dello script video non riuscita",
   "source": "Origine",
-  "terms": "Non tradurre",
-  "termsPlaceholder": "Nomi, marchi, ecc., separati da virgole",
+  "terms": {
+    "label": "Non tradurre",
+    "placeholder": "Nomi, marchi, ecc., separati da virgole"
+  },
   "start": "Avvia traduzione"
 }

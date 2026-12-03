@@ -66,7 +66,7 @@ defineExpose({ inputEl });
     <UiIconButton
       v-if="isStreaming"
       data-testid="tiptap-ai-stop"
-      :label="t('spaces.richtext.ai.panel.stop')"
+      :label="t('common.stop')"
       tone="primary"
       size="sm"
       @click="emit('cancel')"

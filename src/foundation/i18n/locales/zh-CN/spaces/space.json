@@ -12,7 +12,7 @@
     "loadSample": "载入示例画布",
     "actions": {
       "importTitle": "导入资料",
-      "importDescription": "PDF、图片与音视频，本地自动识别与转写",
+      "importDescription": "PDF、图片与音视频，本地自动识别与转录",
       "askTitle": "问 Knovum",
       "askDescription": "围绕空间资料对话，回答可直达原文出处",
       "noteTitle": "新建便签",

@@ -76,7 +76,6 @@
     "kind": "Tipo de relación",
     "rationale": {
       "label": "¿Por qué están conectados?",
-      "add": "Agregar",
       "placeholder": "Describe cómo están conectados estos elementos..."
     },
     "color": "Color de línea de relación",

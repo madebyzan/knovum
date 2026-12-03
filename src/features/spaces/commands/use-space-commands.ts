@@ -88,7 +88,7 @@ export function useSpaceCommands({ sidebar, rightSidebar }: WorkspaceCommandCont
           duplicate: t("common.duplicate"),
           paste: t("common.paste"),
           redo: t("common.redo"),
-          selectAll: t("spaces.canvas.selection.selectAll"),
+          selectAll: t("common.selectAll"),
           undo: t("common.undo"),
         },
         redo: () => store.redo(),

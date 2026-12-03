@@ -67,8 +67,7 @@
     "cover": "Preencher quadro",
     "scale": "Escala",
     "rotation": "Rotação",
-    "opacity": "Opacidade",
-    "reset": "Redefinir"
+    "opacity": "Opacidade"
   },
   "fades": {
     "in": "Fade-in (segundos)",
@@ -105,7 +104,6 @@
     "fromTranscriptEmpty": "Transcreva primeiro um clipe de vídeo na linha do tempo.",
     "importFile": "Importar SRT / VTT",
     "importDone": "{count} legendas importadas",
-    "exportMenu": "Exportar legendas",
     "exportSrt": "Exportar SRT (.srt)",
     "exportVtt": "Exportar WebVTT (.vtt)",
     "applyStyleAll": "Aplicar estilo a todas as legendas",
@@ -124,7 +122,8 @@
       "softShadow": "Sombra",
       "lightPill": "Claro",
       "minimal": "Minimal"
-    }
+    },
+    "export": "Exportar legendas"
   },
   "font": {
     "family": "Fonte",

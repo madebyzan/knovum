@@ -1,11 +1,13 @@
 {
   "name": "Connection name",
   "tools": {
-    "policyHint": "Tools are denied by default. Verify read-only tools yourself; server labels are only claims. Research can use only tools you mark read-only.",
-    "policy": "Invocation policy",
-    "deny": "Deny",
-    "confirm": "Confirm each invocation",
-    "allow": "Allow",
+    "policy": {
+      "label": "Invocation policy",
+      "hint": "Tools are denied by default. Verify read-only tools yourself; server labels are only claims. Research can use only tools you mark read-only.",
+      "deny": "Deny",
+      "confirm": "Confirm each invocation",
+      "allow": "Allow"
+    },
     "reviewedReadOnly": "Reviewed as read-only",
     "serverReadOnlyHint": "Server claims read-only",
     "savePermissions": "Save tool permissions"

@@ -6,9 +6,8 @@
   },
   "nodeActions": {
     "label": "節點操作",
-    "openOriginal": "開啟網頁",
     "goToTarget": "前往目標",
-    "export": "匯出"
+    "openLink": "開啟網頁"
   },
   "zoom": {
     "out": "縮小",
@@ -30,7 +29,6 @@
   "layerOrder": "層級排序",
   "selection": {
     "label": "目前選取",
-    "selectAll": "全選",
     "delete": "刪除選取項目",
     "toggleLock": "鎖定或解鎖選取項目"
   },

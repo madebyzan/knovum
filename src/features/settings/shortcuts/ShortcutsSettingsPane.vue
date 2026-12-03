@@ -36,8 +36,8 @@ const {
 
     <!-- Global Shortcuts Section -->
     <UiSettingsSection
-      :title="t('settings.shortcuts.globalTitle')"
-      :description="t('settings.shortcuts.globalDescription')"
+      :title="t('settings.shortcuts.global.title')"
+      :description="t('settings.shortcuts.global.description')"
     >
       <div
         v-if="shortcutsStore.dictationStatus && !shortcutsStore.dictationStatus.registered"
@@ -49,8 +49,8 @@ const {
 
       <ShortcutBinding
         id="dictation"
-        :title="t('settings.shortcuts.dictationLabel')"
-        :description="t('settings.shortcuts.dictationDescription')"
+        :title="t('settings.shortcuts.dictation.label')"
+        :description="t('settings.shortcuts.dictation.description')"
         :shortcut="shortcutsStore.getEffectiveShortcut('dictation', '$mod+Shift+Space')"
         :customized="shortcutsStore.isCustomized('dictation')"
         :edit-label="t('settings.shortcuts.edit')"
@@ -59,7 +59,7 @@ const {
         @edit="
           openRecorder(
             'dictation',
-            t('settings.shortcuts.dictationLabel'),
+            t('settings.shortcuts.dictation.label'),
             shortcutsStore.getEffectiveShortcut('dictation', '$mod+Shift+Space'),
             true,
           )
@@ -73,7 +73,7 @@ const {
       v-for="group in groupedCommands"
       :key="group.category"
       :title="group.title"
-      :description="t('settings.shortcuts.inAppDescription')"
+      :description="t('settings.shortcuts.inApp.description')"
     >
       <ShortcutBinding
         v-for="cmd in group.commands"

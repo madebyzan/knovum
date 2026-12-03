@@ -21,17 +21,21 @@
   "spec": {
     "title": "モデル仕様",
     "checking": "モデル仕様を確認中…",
-    "referencesLabel": "参照画像",
-    "references": "最大 {count} 枚",
+    "references": {
+      "label": "参照画像",
+      "count": "最大 {count} 枚"
+    },
     "perImageSize": "1 枚あたり {size}",
-    "framesLabel": "アスペクト比",
-    "durationsLabel": "長さ",
-    "durationSeconds": "{seconds} 秒",
+    "frames": "アスペクト比",
+    "durations": {
+      "label": "長さ",
+      "seconds": "{seconds} 秒"
+    },
     "provenance": {
+      "label": "ソース",
       "catalog": "カタログ確認済み",
       "protocol": "プロバイダー標準"
-    },
-    "provenanceLabel": "ソース"
+    }
   },
   "title": "モデル",
   "count": "{count}モデル",

@@ -6,7 +6,9 @@
   "cancel": "Annuler la traduction",
   "failed": "Échec de la traduction du script vidéo",
   "source": "Source",
-  "terms": "Ne pas traduire",
-  "termsPlaceholder": "Noms, marques, etc., séparés par des virgules",
+  "terms": {
+    "label": "Ne pas traduire",
+    "placeholder": "Noms, marques, etc., séparés par des virgules"
+  },
   "start": "Lancer la traduction"
 }

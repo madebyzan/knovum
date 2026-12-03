@@ -1,11 +1,13 @@
 {
   "name": "连接名称",
   "tools": {
-    "policyHint": "工具默认拒绝。请自行确认工具是否只读，服务端标记仅供参考。研究任务只能使用你标记为只读的工具。",
-    "policy": "调用策略",
-    "deny": "拒绝",
-    "confirm": "每次确认",
-    "allow": "允许",
+    "policy": {
+      "label": "调用策略",
+      "hint": "工具默认拒绝。请自行确认工具是否只读，服务端标记仅供参考。研究任务只能使用你标记为只读的工具。",
+      "deny": "拒绝",
+      "confirm": "每次确认",
+      "allow": "允许"
+    },
     "reviewedReadOnly": "已确认此工具只读",
     "serverReadOnlyHint": "服务端声明只读",
     "savePermissions": "保存工具权限"

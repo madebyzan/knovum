@@ -21,17 +21,21 @@
   "spec": {
     "title": "模型规格",
     "checking": "正在核实模型规格…",
-    "referencesLabel": "参考图",
-    "references": "最多 {count} 张",
+    "references": {
+      "label": "参考图",
+      "count": "最多 {count} 张"
+    },
     "perImageSize": "每张 {size}",
-    "framesLabel": "画幅",
-    "durationsLabel": "时长",
-    "durationSeconds": "{seconds} 秒",
+    "frames": "画幅",
+    "durations": {
+      "label": "时长",
+      "seconds": "{seconds} 秒"
+    },
     "provenance": {
+      "label": "来源",
       "catalog": "目录已核实",
       "protocol": "服务商默认协议"
-    },
-    "provenanceLabel": "来源"
+    }
   },
   "title": "模型",
   "count": "{count} 个模型",

@@ -6,7 +6,9 @@
   "cancel": "Übersetzung abbrechen",
   "failed": "Übersetzung des Videoskripts fehlgeschlagen",
   "source": "Quelle",
-  "terms": "Nicht übersetzen",
-  "termsPlaceholder": "Namen, Marken usw., kommagetrennt",
+  "terms": {
+    "label": "Nicht übersetzen",
+    "placeholder": "Namen, Marken usw., kommagetrennt"
+  },
   "start": "Übersetzung starten"
 }

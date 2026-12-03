@@ -23,8 +23,8 @@ const activeHeading = computed(() =>
       <button
         type="button"
         class="flex h-(--knovum-control-height-sm) min-w-14 items-center justify-center gap-1 rounded-md px-1.5 text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary data-[state=open]:bg-surface-control"
-        :aria-label="t('spaces.richtext.headings.menu')"
-        :title="t('spaces.richtext.headings.menu')"
+        :aria-label="t('spaces.richtext.headings.typography')"
+        :title="t('spaces.richtext.headings.typography')"
       >
         <Heading class="size-3.5" :stroke-width="1.6" />
         <span v-if="activeHeading" class="text-caption font-semibold">{{ activeHeading }}</span>
@@ -53,8 +53,8 @@ const activeHeading = computed(() =>
       <button
         type="button"
         class="flex h-(--knovum-control-height-sm) min-w-12 items-center justify-center gap-0.5 rounded-md px-1.5 text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary data-[state=open]:bg-surface-control"
-        :aria-label="t('spaces.richtext.listMenu')"
-        :title="t('spaces.richtext.listMenu')"
+        :aria-label="t('spaces.richtext.listStyles')"
+        :title="t('spaces.richtext.listStyles')"
       >
         <List class="size-3.5" :stroke-width="1.6" />
         <ChevronDown class="size-3" />

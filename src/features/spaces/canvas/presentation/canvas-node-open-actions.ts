@@ -12,7 +12,7 @@ export interface NodeOpenAction {
 const FIXED_OPEN_ACTION_BY_KIND: Partial<Record<SpaceNodeKind, NodeOpenAction>> = {
   note: { label: "common.edit", icon: Pencil },
   markdown: { label: "common.edit", icon: Pencil },
-  website: { label: "spaces.canvas.nodeActions.openOriginal", icon: ExternalLink },
+  website: { label: "spaces.canvas.nodeActions.openLink", icon: ExternalLink },
   portal: { label: "spaces.canvas.nodeActions.goToTarget", icon: ArrowUpRight },
 };
 

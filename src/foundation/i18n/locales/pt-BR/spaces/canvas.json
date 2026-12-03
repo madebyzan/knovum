@@ -6,9 +6,8 @@
   },
   "nodeActions": {
     "label": "Ações do nó",
-    "openOriginal": "Abrir link",
     "goToTarget": "Ir para o destino",
-    "export": "Exportar"
+    "openLink": "Abrir link"
   },
   "zoom": {
     "out": "Diminuir zoom",
@@ -30,7 +29,6 @@
   "layerOrder": "Ordenação de camadas",
   "selection": {
     "label": "Seleção",
-    "selectAll": "Selecionar tudo",
     "delete": "Excluir selecionados",
     "toggleLock": "Bloquear ou desbloquear seleção"
   },

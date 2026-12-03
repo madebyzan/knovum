@@ -32,7 +32,6 @@
     "upload": "Upload file…",
     "picking": "Click content on the canvas to add it as a reference",
     "refused": "“{title}” has nothing that can be read, so it can’t be a reference",
-    "done": "Done",
     "preparing": "{title} · preparing",
     "unreadable": "{title} · can’t be read",
     "remove": "Remove {title}",

@@ -4,16 +4,24 @@
   "connection": {
     "title": "連接設定",
     "description": "儲存桶的位置與識別。失焦或回車即自動儲存。",
-    "endpoint": "端點",
-    "endpointPlaceholder": "https://cos.ap-guangzhou.myqcloud.com",
-    "endpointDescription": "S3 相容服務端點，須以 https:// 開頭",
-    "region": "區域",
-    "regionPlaceholder": "ap-guangzhou",
-    "regionDescription": "儲存桶所在的地域識別碼",
-    "bucket": "儲存桶",
-    "bucketDescription": "儲存空間唯一名稱識別（3-63 字元）",
-    "publicBaseUrl": "公開存取網域",
-    "publicBaseUrlDescription": "選用：用於公開存取上傳物件的儲存桶網域或 CDN。"
+    "endpoint": {
+      "label": "端點",
+      "placeholder": "https://cos.ap-guangzhou.myqcloud.com",
+      "description": "S3 相容服務端點，須以 https:// 開頭"
+    },
+    "region": {
+      "label": "區域",
+      "placeholder": "ap-guangzhou",
+      "description": "儲存桶所在的地域識別碼"
+    },
+    "bucket": {
+      "label": "儲存桶",
+      "description": "儲存空間唯一名稱識別（3-63 字元）"
+    },
+    "publicBaseUrl": {
+      "label": "公開存取網域",
+      "description": "選用：用於公開存取上傳物件的儲存桶網域或 CDN。"
+    }
   },
   "credentials": {
     "title": "憑證",

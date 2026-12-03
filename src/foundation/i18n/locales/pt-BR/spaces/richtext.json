@@ -37,7 +37,6 @@
       "thought": "Pensou",
       "thoughtFor": "Pensou por {seconds} s",
       "generating": "Knovum está escrevendo…",
-      "stop": "Parar",
       "replace": "Substituir",
       "insert": "Inserir",
       "insertBelow": "Inserir abaixo",
@@ -71,7 +70,7 @@
   "heading5": "Título 5",
   "heading6": "Título 6",
   "headings": {
-    "menu": "Tipografia"
+    "typography": "Tipografia"
   },
   "bold": "Negrito",
   "italic": "Itálico",
@@ -114,8 +113,10 @@
     "dropDocumentHint": "Escolha o arquivo ou arraste a imagem para o editor de documentos.",
     "dropNow": "Solte para inserir a imagem",
     "insertFailed": "Não foi possível inserir a imagem",
-    "caption": "Adicionar legenda",
-    "captionPlaceholder": "Escreva uma legenda…",
+    "caption": {
+      "label": "Adicionar legenda",
+      "placeholder": "Escreva uma legenda…"
+    },
     "preview": "Ver em tela cheia",
     "zoomIn": "Ampliar",
     "zoomOut": "Reduzir",
@@ -168,7 +169,6 @@
   "orderedList": "Lista ordenada",
   "taskList": "Lista de tarefas",
   "blockquote": "Citação em bloco",
-  "listMenu": "Estilos de lista",
   "table": {
     "title": "Tabela",
     "addRow": "Inserir linha abaixo",
@@ -192,8 +192,6 @@
   "codeBlock": {
     "title": "Bloco de código",
     "plainText": "Texto simples",
-    "copy": "Copiar",
-    "copied": "Copiado",
     "toggleWrap": "Alternar quebra de linha",
     "searchLanguage": "Buscar linguagem…"
   },
@@ -279,8 +277,6 @@
     "askInChat": "Enviar para o chat",
     "moveUp": "Mover para cima",
     "moveDown": "Mover para baixo",
-    "duplicate": "Duplicar",
-    "delete": "Excluir",
     "addBelow": "Adicionar bloco abaixo",
     "turnInto": "Transformar em"
   },
@@ -306,5 +302,6 @@
     "code": "Código",
     "empty": "Digite sintaxe Mermaid para visualizar",
     "syntaxError": "Erro de sintaxe no diagrama"
-  }
+  },
+  "listStyles": "Estilos de lista"
 }

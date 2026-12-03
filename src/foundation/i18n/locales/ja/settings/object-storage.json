@@ -4,16 +4,24 @@
   "connection": {
     "title": "接続設定",
     "description": "バケットの場所と識別情報。入力完了時に自動保存されます。",
-    "endpoint": "エンドポイント",
-    "endpointPlaceholder": "https://cos.ap-guangzhou.myqcloud.com",
-    "endpointDescription": "https:// で始まる S3 互換サービスエンドポイント",
-    "region": "リージョン",
-    "regionPlaceholder": "ap-guangzhou",
-    "regionDescription": "バケットがホストされている地域コード",
-    "bucket": "バケット",
-    "bucketDescription": "バケット識別名（3〜63文字）",
-    "publicBaseUrl": "公開ベース URL",
-    "publicBaseUrlDescription": "アップロードしたオブジェクトを配信する公開バケットドメインまたは CDN（任意）。"
+    "endpoint": {
+      "label": "エンドポイント",
+      "placeholder": "https://cos.ap-guangzhou.myqcloud.com",
+      "description": "https:// で始まる S3 互換サービスエンドポイント"
+    },
+    "region": {
+      "label": "リージョン",
+      "placeholder": "ap-guangzhou",
+      "description": "バケットがホストされている地域コード"
+    },
+    "bucket": {
+      "label": "バケット",
+      "description": "バケット識別名（3〜63文字）"
+    },
+    "publicBaseUrl": {
+      "label": "公開ベース URL",
+      "description": "アップロードしたオブジェクトを配信する公開バケットドメインまたは CDN（任意）。"
+    }
   },
   "credentials": {
     "title": "認証情報",

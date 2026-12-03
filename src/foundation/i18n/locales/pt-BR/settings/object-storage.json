@@ -4,16 +4,24 @@
   "connection": {
     "title": "Conexão",
     "description": "Localização e identidade do bucket. As credenciais são guardadas separadamente no banco de dados local de segredos.",
-    "endpoint": "Endpoint",
-    "endpointPlaceholder": "https://cos.ap-guangzhou.myqcloud.com",
-    "region": "Região",
-    "regionPlaceholder": "ap-guangzhou",
-    "bucket": "Bucket",
-    "publicBaseUrl": "URL base pública",
-    "publicBaseUrlDescription": "Domínio público ou CDN opcional que serve os objetos enviados.",
-    "endpointDescription": "Endpoint",
-    "regionDescription": "Região",
-    "bucketDescription": "Bucket"
+    "endpoint": {
+      "label": "Endpoint",
+      "placeholder": "https://cos.ap-guangzhou.myqcloud.com",
+      "description": "Endpoint"
+    },
+    "region": {
+      "label": "Região",
+      "placeholder": "ap-guangzhou",
+      "description": "Região"
+    },
+    "bucket": {
+      "label": "Bucket",
+      "description": "Bucket"
+    },
+    "publicBaseUrl": {
+      "label": "URL base pública",
+      "description": "Domínio público ou CDN opcional que serve os objetos enviados."
+    }
   },
   "credentials": {
     "title": "Credenciais",

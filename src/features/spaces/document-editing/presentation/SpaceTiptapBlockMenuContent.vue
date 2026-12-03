@@ -103,7 +103,7 @@ const ITEM_CLASS = `${MENU_ITEM_BASE_CLASSES} w-full px-2 text-left text-fg-prim
       <UiSeparator class="my-1" />
       <button type="button" :class="ITEM_CLASS" @click="emit('duplicate')">
         <Copy class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
-        <span>{{ t("spaces.richtext.blockMenu.duplicate") }}</span>
+        <span>{{ t("common.duplicate") }}</span>
       </button>
       <button type="button" :class="ITEM_CLASS" @click="emit('moveUp')">
         <ArrowUp class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
@@ -118,7 +118,7 @@ const ITEM_CLASS = `${MENU_ITEM_BASE_CLASSES} w-full px-2 text-left text-fg-prim
       <UiSeparator class="my-1" />
       <button type="button" :class="[ITEM_CLASS, 'text-fg-danger']" @click="emit('remove')">
         <Trash2 class="size-3.5" :stroke-width="1.6" />
-        <span>{{ t("spaces.richtext.blockMenu.delete") }}</span>
+        <span>{{ t("common.delete") }}</span>
       </button>
     </template>
   </div>

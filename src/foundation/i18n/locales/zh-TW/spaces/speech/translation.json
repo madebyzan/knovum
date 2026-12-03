@@ -6,7 +6,9 @@
   "cancel": "取消翻譯",
   "failed": "視訊腳本翻譯失敗",
   "source": "原文",
-  "terms": "保留原詞",
-  "termsPlaceholder": "人名、品牌等，以逗號分隔",
+  "terms": {
+    "label": "保留原詞",
+    "placeholder": "人名、品牌等，以逗號分隔"
+  },
   "start": "開始翻譯"
 }

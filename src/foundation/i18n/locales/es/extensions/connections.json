@@ -1,11 +1,13 @@
 {
   "name": "Nombre de la conexión",
   "tools": {
-    "policyHint": "Las herramientas están denegadas de forma predeterminada. Verifique usted mismo las herramientas de solo lectura; Las etiquetas del servidor son solo afirmaciones. La investigación solo puede utilizar herramientas que usted marque como de solo lectura.",
-    "policy": "Política de invocación",
-    "deny": "Denegar",
-    "confirm": "Confirmar cada invocación",
-    "allow": "Permitir",
+    "policy": {
+      "label": "Política de invocación",
+      "hint": "Las herramientas están denegadas de forma predeterminada. Verifique usted mismo las herramientas de solo lectura; Las etiquetas del servidor son solo afirmaciones. La investigación solo puede utilizar herramientas que usted marque como de solo lectura.",
+      "deny": "Denegar",
+      "confirm": "Confirmar cada invocación",
+      "allow": "Permitir"
+    },
     "reviewedReadOnly": "Revisado como de solo lectura",
     "serverReadOnlyHint": "El servidor afirma que es de solo lectura",
     "savePermissions": "Guardar permisos de herramienta"

@@ -75,8 +75,8 @@ function beginEdit() {
         v-if="isEditable && !isRichCaption && !plainCaption && !editing"
         type="button"
         data-image-group-interactive
-        :aria-label="t('spaces.richtext.image.caption')"
-        :title="t('spaces.richtext.image.caption')"
+        :aria-label="t('spaces.richtext.image.caption.label')"
+        :title="t('spaces.richtext.image.caption.label')"
         class="absolute right-1.5 bottom-1.5 grid size-5.5 place-items-center rounded-full bg-neutral-950/60 text-white/90 opacity-0 backdrop-blur-xs transition-[opacity,background-color] duration-150 group-hover/item:opacity-100 hover:bg-neutral-950/85 hover:text-white"
         @pointerdown.stop
         @mousedown.prevent.stop

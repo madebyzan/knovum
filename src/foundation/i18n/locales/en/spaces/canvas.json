@@ -6,9 +6,8 @@
   },
   "nodeActions": {
     "label": "Node actions",
-    "openOriginal": "Open link",
     "goToTarget": "Go to target",
-    "export": "Export"
+    "openLink": "Open link"
   },
   "zoom": {
     "out": "Zoom out",
@@ -30,7 +29,6 @@
   "layerOrder": "Layer ordering",
   "selection": {
     "label": "Selection",
-    "selectAll": "Select all",
     "delete": "Delete selected",
     "toggleLock": "Lock or unlock selection"
   },

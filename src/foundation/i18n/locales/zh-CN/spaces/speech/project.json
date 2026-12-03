@@ -42,8 +42,6 @@
     "videoDubbing": "视频配音"
   },
   "generateFromNode": "生成语音",
-  "settings": "设置",
-  "editorPages": "配音编辑分区",
   "importManuscript": "导入节点文稿",
   "sourceNotReady": "视频尚未就绪，准备完成后即可配音。",
   "emptyManuscript": "导入文稿，或添加章节开始编辑。",
@@ -56,13 +54,18 @@
   "prepareNarration": {
     "action": "Knovum 整理",
     "actionAll": "Knovum 整理全书",
-    "clean": "清洗口播稿件",
-    "cleanDescription": "去除格式标记、引用编号与噪声，保留原意",
-    "adapt": "改写为自然朗读稿",
-    "adaptDescription": "调整长难句与书面语，更适合自然口播朗读",
+    "clean": {
+      "label": "清洗口播稿件",
+      "description": "去除格式标记、引用编号与噪声，保留原意"
+    },
+    "adapt": {
+      "label": "改写为自然朗读稿",
+      "description": "调整长难句与书面语，更适合自然口播朗读"
+    },
     "restore": "还原整理前稿件",
     "restoreAll": "还原全书整理前稿件",
     "model": "模型",
     "hint": "使用 Knovum 清洗杂乱格式或改写为更自然的口播朗读稿"
-  }
+  },
+  "editorSections": "配音编辑分区"
 }

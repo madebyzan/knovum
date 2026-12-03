@@ -91,7 +91,7 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
     group: "general",
     titleKey: "settings.shortcuts.title",
     descriptionKey: "settings.shortcuts.description",
-    searchKeys: ["settings.shortcuts.globalTitle", "settings.shortcuts.dictationLabel"],
+    searchKeys: ["settings.shortcuts.global.title", "settings.shortcuts.dictation.label"],
     icon: Keyboard,
   },
   AI_ROUTING_SETTINGS_DEFINITION,

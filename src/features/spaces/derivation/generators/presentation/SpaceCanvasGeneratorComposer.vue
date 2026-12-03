@@ -86,7 +86,7 @@ onMounted(() => {
           }}
         </span>
         <UiButton size="sm" variant="ghost" @click="store.stopPicking()">
-          {{ t("spaces.creation.generator.references.done") }}
+          {{ t("common.done") }}
         </UiButton>
       </div>
       <SpaceCanvasGeneratorReferences v-if="slots.length" :generator-id="generator.id" :slots="slots" />

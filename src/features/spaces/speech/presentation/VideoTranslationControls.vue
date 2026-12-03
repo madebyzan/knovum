@@ -151,11 +151,11 @@ function selectLanguage(value: string) {
     </div>
     <div class="flex flex-wrap items-end gap-2">
       <label class="min-w-44 flex-1 space-y-1 text-caption-sm font-medium text-fg-secondary">
-        <span>{{ t("spaces.speech.translation.terms") }}</span>
+        <span>{{ t("spaces.speech.translation.terms.label") }}</span>
         <UiInput
           size="sm"
           v-model="preservedTerms"
-          :placeholder="t('spaces.speech.translation.termsPlaceholder')"
+          :placeholder="t('spaces.speech.translation.terms.placeholder')"
           :disabled="disabled || translating"
         />
       </label>

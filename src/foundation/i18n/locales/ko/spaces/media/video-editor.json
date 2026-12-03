@@ -67,8 +67,7 @@
     "cover": "화면 채우기",
     "scale": "크기",
     "rotation": "회전",
-    "opacity": "불투명도",
-    "reset": "초기화"
+    "opacity": "불투명도"
   },
   "fades": {
     "in": "페이드 인(초)",
@@ -105,7 +104,6 @@
     "fromTranscriptEmpty": "자막을 생성하려면 먼저 타임라인 영상의 전사를 완료하세요.",
     "importFile": "SRT / VTT 가져오기",
     "importDone": "자막 {count}개를 가져왔습니다",
-    "exportMenu": "자막 내보내기",
     "exportSrt": "SRT 내보내기 (.srt)",
     "exportVtt": "WebVTT 내보내기 (.vtt)",
     "applyStyleAll": "모든 자막에 스타일과 위치 적용",
@@ -124,7 +122,8 @@
       "softShadow": "그림자",
       "lightPill": "라이트",
       "minimal": "미니멀"
-    }
+    },
+    "export": "자막 내보내기"
   },
   "font": {
     "family": "글꼴",

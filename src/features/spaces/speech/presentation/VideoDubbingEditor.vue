@@ -114,7 +114,7 @@ function previewLine(text: string, voiceRevisionId: string, instruction?: string
   <SpeechEditorTabs
     v-model="page"
     :items="pages"
-    :label="t('spaces.speech.project.editorPages')"
+    :label="t('spaces.speech.project.editorSections')"
     :invalid-page="!draft.lexicon.isValid.value ? 'mixing' : undefined"
   >
     <SpeechEditorPage value="script" :active="page">

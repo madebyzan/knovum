@@ -39,14 +39,14 @@ const modes = computed(
       {
         mode: "clean" as const,
         icon: Sparkles,
-        label: t("spaces.speech.project.prepareNarration.clean"),
-        description: t("spaces.speech.project.prepareNarration.cleanDescription"),
+        label: t("spaces.speech.project.prepareNarration.clean.label"),
+        description: t("spaces.speech.project.prepareNarration.clean.description"),
       },
       {
         mode: "adapt" as const,
         icon: AudioLines,
-        label: t("spaces.speech.project.prepareNarration.adapt"),
-        description: t("spaces.speech.project.prepareNarration.adaptDescription"),
+        label: t("spaces.speech.project.prepareNarration.adapt.label"),
+        description: t("spaces.speech.project.prepareNarration.adapt.description"),
       },
     ] as const,
 );

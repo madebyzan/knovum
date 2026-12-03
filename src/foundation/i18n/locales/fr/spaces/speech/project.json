@@ -42,8 +42,6 @@
     "videoDubbing": "Doublage vidéo"
   },
   "generateFromNode": "Générer la parole",
-  "settings": "Paramètres",
-  "editorPages": "Sections de l'éditeur vocal",
   "importManuscript": "Importer le manuscrit du nœud",
   "sourceNotReady": "La vidéo n'est pas encore prête pour le doublage.",
   "emptyManuscript": "Importez le manuscrit ou ajoutez un chapitre pour commencer.",
@@ -56,13 +54,18 @@
   "prepareNarration": {
     "action": "Préparer avec Knovum",
     "actionAll": "Tout préparer avec Knovum",
-    "clean": "Nettoyer pour la voix",
-    "cleanDescription": "Supprime balises, citations et bruit tout en gardant le sens",
-    "adapt": "Adapter pour une lecture naturelle",
-    "adaptDescription": "Fluidifie les phrases denses pour la narration orale",
+    "clean": {
+      "label": "Nettoyer pour la voix",
+      "description": "Supprime balises, citations et bruit tout en gardant le sens"
+    },
+    "adapt": {
+      "label": "Adapter pour une lecture naturelle",
+      "description": "Fluidifie les phrases denses pour la narration orale"
+    },
     "restore": "Restaurer le script précédent",
     "restoreAll": "Restaurer tous les chapitres",
     "model": "Modèle",
     "hint": "Utilisez Knovum pour nettoyer le texte ou l’adapter à la lecture orale"
-  }
+  },
+  "editorSections": "Sections de l'éditeur vocal"
 }

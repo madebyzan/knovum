@@ -149,13 +149,11 @@
   },
   "messages": {
     "copy": "复制消息",
-    "copied": "已复制",
     "copyFailed": "复制失败，请重试。",
     "new": "回到最新",
     "loadOlder": "加载更早消息"
   },
   "regenerate": "重新生成",
-  "stop": "停止",
   "sources": "来源 · {count}",
   "actions": {
     "viewCreated": "定位产物"

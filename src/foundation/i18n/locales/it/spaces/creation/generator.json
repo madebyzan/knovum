@@ -32,7 +32,6 @@
     "upload": "Carica file…",
     "picking": "Fai clic su un contenuto della tela per aggiungerlo come riferimento",
     "refused": "«{title}» non contiene nulla di leggibile e non può essere un riferimento",
-    "done": "Fine",
     "preparing": "{title} · in preparazione",
     "unreadable": "{title} · non leggibile",
     "remove": "Rimuovi {title}",

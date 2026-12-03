@@ -21,17 +21,21 @@
   "spec": {
     "title": "模型規格",
     "checking": "正在核實模型規格…",
-    "referencesLabel": "參考圖",
-    "references": "最多 {count} 張",
+    "references": {
+      "label": "參考圖",
+      "count": "最多 {count} 張"
+    },
     "perImageSize": "每張 {size}",
-    "framesLabel": "畫幅",
-    "durationsLabel": "時長",
-    "durationSeconds": "{seconds} 秒",
+    "frames": "畫幅",
+    "durations": {
+      "label": "時長",
+      "seconds": "{seconds} 秒"
+    },
     "provenance": {
+      "label": "來源",
       "catalog": "目錄已核實",
       "protocol": "服務商預設協議"
-    },
-    "provenanceLabel": "來源"
+    }
   },
   "title": "模型",
   "count": "{count} 個模型",

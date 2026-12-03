@@ -21,17 +21,21 @@
   "spec": {
     "title": "모델 사양",
     "checking": "모델 사양 확인 중…",
-    "referencesLabel": "참조 이미지",
-    "references": "최대 {count}장",
+    "references": {
+      "label": "참조 이미지",
+      "count": "최대 {count}장"
+    },
     "perImageSize": "개당 {size}",
-    "framesLabel": "화면 비율",
-    "durationsLabel": "길이",
-    "durationSeconds": "{seconds}초",
+    "frames": "화면 비율",
+    "durations": {
+      "label": "길이",
+      "seconds": "{seconds}초"
+    },
     "provenance": {
+      "label": "출처",
       "catalog": "카탈로그 확인됨",
       "protocol": "제공자 기본 프로토콜"
-    },
-    "provenanceLabel": "출처"
+    }
   },
   "title": "모델",
   "count": "{count} 모델",

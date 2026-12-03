@@ -37,7 +37,6 @@
       "thought": "思考過程",
       "thoughtFor": "思考了 {seconds} 秒",
       "generating": "Knovum 正在寫作…",
-      "stop": "停止",
       "replace": "取代選取內容",
       "insert": "插入",
       "insertBelow": "插入下方",
@@ -71,7 +70,7 @@
   "heading5": "五級標題",
   "heading6": "六級標題",
   "headings": {
-    "menu": "文字排版"
+    "typography": "文字排版"
   },
   "bold": "加粗",
   "italic": "斜體",
@@ -114,8 +113,10 @@
     "dropDocumentHint": "選擇文件或拖曳圖片至文件編輯器。",
     "dropNow": "鬆開即可插入圖片",
     "insertFailed": "插入圖片失敗",
-    "caption": "新增圖片說明",
-    "captionPlaceholder": "新增圖片說明…",
+    "caption": {
+      "label": "新增圖片說明",
+      "placeholder": "新增圖片說明…"
+    },
     "preview": "放大檢視",
     "zoomIn": "放大",
     "zoomOut": "縮小",
@@ -168,11 +169,10 @@
   "orderedList": "有序列表",
   "taskList": "任務清單",
   "blockquote": "引用區塊",
-  "listMenu": "清單樣式",
   "table": {
     "title": "表格",
-    "addRow": "下方插入行",
-    "addColumn": "右側插入列",
+    "addRow": "下方插入列",
+    "addColumn": "右側插入欄",
     "delete": "刪除表格",
     "addRowBefore": "上方插入列",
     "addRowAfter": "下方插入列",
@@ -192,8 +192,6 @@
   "codeBlock": {
     "title": "程式碼區塊",
     "plainText": "純文字",
-    "copy": "複製",
-    "copied": "已複製",
     "toggleWrap": "切換自動換行",
     "searchLanguage": "搜尋語言…"
   },
@@ -279,8 +277,6 @@
     "askInChat": "傳送到空間對話",
     "moveUp": "上移",
     "moveDown": "下移",
-    "duplicate": "複製區塊",
-    "delete": "刪除區塊",
     "addBelow": "在下方新增區塊",
     "turnInto": "轉換為"
   },
@@ -306,5 +302,6 @@
     "code": "程式碼",
     "empty": "輸入 Mermaid 圖表語法即可即時預覽",
     "syntaxError": "圖表語法錯誤"
-  }
+  },
+  "listStyles": "清單樣式"
 }

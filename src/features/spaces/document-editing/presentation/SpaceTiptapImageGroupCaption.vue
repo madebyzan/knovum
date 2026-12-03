@@ -121,7 +121,7 @@ defineExpose({ focusInput: () => inputRef.value?.focus() });
         :placeholder="
           isEditorial
             ? t('spaces.richtext.image.group.titlePlaceholder')
-            : t('spaces.richtext.image.captionPlaceholder')
+            : t('spaces.richtext.image.caption.placeholder')
         "
         class="ui-image-group-card-title w-full cursor-text bg-transparent p-0 caret-fg-accent outline-none select-text placeholder:font-normal placeholder:text-fg-tertiary/45 focus:placeholder:opacity-0"
         @mousedown.stop
@@ -168,7 +168,7 @@ defineExpose({ focusInput: () => inputRef.value?.focus() });
       type="text"
       :value="draftPlain"
       :disabled="!isEditable"
-      :placeholder="t('spaces.richtext.image.captionPlaceholder')"
+      :placeholder="t('spaces.richtext.image.caption.placeholder')"
       class="w-full cursor-text bg-transparent p-0 text-center text-[12.5px] text-fg-secondary caret-fg-accent outline-none select-text placeholder:text-fg-tertiary/55 focus:text-fg-primary"
       @mousedown.stop
       @click.stop

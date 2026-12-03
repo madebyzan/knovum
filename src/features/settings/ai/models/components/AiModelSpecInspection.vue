@@ -24,12 +24,12 @@ const open = shallowRef(false);
 const lines = computed(() => {
   if (!props.spec) return [];
   return buildModelSpecLines(props.spec, props.capabilities, {
-    referencesLabel: t("settings.ai.models.spec.referencesLabel"),
-    references: (count) => t("settings.ai.models.spec.references", { count }),
+    referencesLabel: t("settings.ai.models.spec.references.label"),
+    references: (count) => t("settings.ai.models.spec.references.count", { count }),
     perImageSize: (size) => t("settings.ai.models.spec.perImageSize", { size }),
-    framesLabel: t("settings.ai.models.spec.framesLabel"),
-    durationsLabel: t("settings.ai.models.spec.durationsLabel"),
-    durationSeconds: (seconds) => t("settings.ai.models.spec.durationSeconds", { seconds }),
+    framesLabel: t("settings.ai.models.spec.frames"),
+    durationsLabel: t("settings.ai.models.spec.durations.label"),
+    durationSeconds: (seconds) => t("settings.ai.models.spec.durations.seconds", { seconds }),
   });
 });
 const provenanceLabel = computed(() => (props.spec ? t(PROVENANCE_LABEL_KEYS[props.spec.provenance]) : ""));
@@ -72,7 +72,7 @@ const visible = computed(() => props.pending || Boolean(props.failure) || lines.
       >
         <div v-if="provenanceLabel" class="contents" data-testid="model-spec-provenance">
           <dt class="text-caption-sm whitespace-nowrap text-fg-tertiary">
-            {{ t("settings.ai.models.spec.provenanceLabel") }}
+            {{ t("settings.ai.models.spec.provenance.label") }}
           </dt>
           <dd class="flex min-w-0 items-center gap-1 text-caption-sm text-fg-secondary">
             <span class="min-w-0 truncate" :title="provenanceLabel">{{ provenanceLabel }}</span>

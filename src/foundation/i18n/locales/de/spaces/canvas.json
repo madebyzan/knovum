@@ -6,9 +6,8 @@
   },
   "nodeActions": {
     "label": "Knotenaktionen",
-    "openOriginal": "Link öffnen",
     "goToTarget": "Zum Ziel gehen",
-    "export": "Exportieren"
+    "openLink": "Link öffnen"
   },
   "zoom": {
     "out": "Herauszoomen",
@@ -30,7 +29,6 @@
   "layerOrder": "Ebenenreihenfolge",
   "selection": {
     "label": "Auswahl",
-    "selectAll": "Alle auswählen",
     "delete": "Ausgewählte löschen",
     "toggleLock": "Auswahl sperren oder entsperren"
   },

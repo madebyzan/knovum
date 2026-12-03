@@ -21,17 +21,21 @@
   "spec": {
     "title": "Especificaciones del modelo",
     "checking": "Verificando las especificaciones…",
-    "referencesLabel": "Imágenes de referencia",
-    "references": "hasta {count}",
+    "references": {
+      "label": "Imágenes de referencia",
+      "count": "hasta {count}"
+    },
     "perImageSize": "{size} cada una",
-    "framesLabel": "Relaciones de aspecto",
-    "durationsLabel": "Duración",
-    "durationSeconds": "{seconds} s",
+    "frames": "Relaciones de aspecto",
+    "durations": {
+      "label": "Duración",
+      "seconds": "{seconds} s"
+    },
     "provenance": {
+      "label": "Origen",
       "catalog": "Catálogo",
       "protocol": "Protocolo del proveedor"
-    },
-    "provenanceLabel": "Origen"
+    }
   },
   "title": "Modelos",
   "count": "modelo {count} | Modelos {count}",

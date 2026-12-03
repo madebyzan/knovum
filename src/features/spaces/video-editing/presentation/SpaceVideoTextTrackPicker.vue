@@ -91,7 +91,7 @@ watch(
               size="sm"
               tooltip
               :disabled="!allItems.length"
-              :label="t('spaces.media.videoEditor.captions.exportMenu')"
+              :label="t('spaces.media.videoEditor.captions.export')"
             >
               <Download class="size-3.5" />
             </UiIconButton>

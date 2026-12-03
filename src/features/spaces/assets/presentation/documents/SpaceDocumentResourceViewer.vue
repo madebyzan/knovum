@@ -60,8 +60,8 @@ function cleanContext(context: string, altText: string | null): string {
       <SpaceExportMenu :target="exportTarget" @save="save">
         <template #trigger>
           <UiIconButton
-            :label="t('spaces.canvas.nodeActions.export')"
-            :title="t('spaces.canvas.nodeActions.export')"
+            :label="t('common.export')"
+            :title="t('common.export')"
             size="sm"
             :disabled="!exportTarget"
           >

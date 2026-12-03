@@ -149,13 +149,11 @@
   },
   "messages": {
     "copy": "メッセージをコピー",
-    "copied": "コピー済み",
     "copyFailed": "メッセージをコピーできませんでした。もう一度やり直してください。",
     "new": "最新のページへジャンプ",
     "loadOlder": "以前のメッセージをロード"
   },
   "regenerate": "再生する",
-  "stop": "停止",
   "sources": "ソース · {count}",
   "actions": {
     "viewCreated": "結果の検索"

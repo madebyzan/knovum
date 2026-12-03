@@ -4,16 +4,24 @@
   "connection": {
     "title": "Connexion",
     "description": "Emplacement et identité du bucket. Les identifiants sont conservés séparément dans la base de secrets locale.",
-    "endpoint": "Point de terminaison",
-    "endpointPlaceholder": "https://cos.ap-guangzhou.myqcloud.com",
-    "region": "Région",
-    "regionPlaceholder": "ap-guangzhou",
-    "bucket": "Bucket",
-    "publicBaseUrl": "URL publique de base",
-    "publicBaseUrlDescription": "Domaine public ou CDN optionnel servant les objets téléversés.",
-    "endpointDescription": "Point de terminaison",
-    "regionDescription": "Région",
-    "bucketDescription": "Bucket"
+    "endpoint": {
+      "label": "Point de terminaison",
+      "placeholder": "https://cos.ap-guangzhou.myqcloud.com",
+      "description": "Point de terminaison"
+    },
+    "region": {
+      "label": "Région",
+      "placeholder": "ap-guangzhou",
+      "description": "Région"
+    },
+    "bucket": {
+      "label": "Bucket",
+      "description": "Bucket"
+    },
+    "publicBaseUrl": {
+      "label": "URL publique de base",
+      "description": "Domaine public ou CDN optionnel servant les objets téléversés."
+    }
   },
   "credentials": {
     "title": "Identifiants",

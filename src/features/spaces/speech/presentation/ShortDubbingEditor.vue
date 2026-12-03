@@ -159,7 +159,7 @@ watchEffect(() =>
       :disabled="disabled"
     />
     <SpeechSettingsDisclosure
-      :title="t('spaces.speech.project.settings')"
+      :title="t('common.settings')"
       :summary="settingsSummary"
       :is-invalid="!lexicon.isValid.value"
     >

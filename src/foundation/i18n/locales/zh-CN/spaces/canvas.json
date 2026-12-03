@@ -6,9 +6,8 @@
   },
   "nodeActions": {
     "label": "节点操作",
-    "openOriginal": "访问网页",
     "goToTarget": "前往目标",
-    "export": "导出"
+    "openLink": "访问网页"
   },
   "zoom": {
     "out": "缩小",
@@ -30,7 +29,6 @@
   "layerOrder": "层级排序",
   "selection": {
     "label": "当前选中",
-    "selectAll": "全选",
     "delete": "删除选中项",
     "toggleLock": "锁定或解锁选中项"
   },

@@ -32,7 +32,6 @@
     "upload": "Importer un fichier…",
     "picking": "Cliquez sur un contenu du canevas pour l’ajouter comme référence",
     "refused": "« {title} » ne contient rien de lisible et ne peut pas servir de référence",
-    "done": "Terminé",
     "preparing": "{title} · préparation",
     "unreadable": "{title} · illisible",
     "remove": "Retirer {title}",

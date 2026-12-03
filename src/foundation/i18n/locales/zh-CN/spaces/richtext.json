@@ -37,7 +37,6 @@
       "thought": "思考过程",
       "thoughtFor": "思考了 {seconds} 秒",
       "generating": "Knovum 正在写作…",
-      "stop": "停止",
       "replace": "替换选区",
       "insert": "插入",
       "insertBelow": "插入下方",
@@ -71,7 +70,7 @@
   "heading5": "五级标题",
   "heading6": "六级标题",
   "headings": {
-    "menu": "文本排版"
+    "typography": "文本排版"
   },
   "bold": "加粗",
   "italic": "斜体",
@@ -114,8 +113,10 @@
     "dropDocumentHint": "选择文件或拖拽图片至文档编辑器中。",
     "dropNow": "松开即可插入图片",
     "insertFailed": "插入图片失败",
-    "caption": "添加图片说明",
-    "captionPlaceholder": "添加图片说明…",
+    "caption": {
+      "label": "添加图片说明",
+      "placeholder": "添加图片说明…"
+    },
     "preview": "放大查看",
     "zoomIn": "放大",
     "zoomOut": "缩小",
@@ -168,7 +169,6 @@
   "orderedList": "有序列表",
   "taskList": "任务列表",
   "blockquote": "引用块",
-  "listMenu": "列表样式",
   "table": {
     "title": "表格",
     "addRow": "下方插入行",
@@ -192,8 +192,6 @@
   "codeBlock": {
     "title": "代码块",
     "plainText": "纯文本",
-    "copy": "复制",
-    "copied": "已复制",
     "toggleWrap": "切换自动换行",
     "searchLanguage": "搜索语言…"
   },
@@ -279,8 +277,6 @@
     "askInChat": "发送到空间对话",
     "moveUp": "上移",
     "moveDown": "下移",
-    "duplicate": "复制块",
-    "delete": "删除块",
     "addBelow": "在下方添加块",
     "turnInto": "转换为"
   },
@@ -306,5 +302,6 @@
     "code": "代码",
     "empty": "输入 Mermaid 图表语法即可实时预览",
     "syntaxError": "图表语法错误"
-  }
+  },
+  "listStyles": "列表样式"
 }

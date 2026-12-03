@@ -67,8 +67,7 @@
     "cover": "填滿畫面",
     "scale": "縮放",
     "rotation": "旋轉",
-    "opacity": "不透明度",
-    "reset": "重設"
+    "opacity": "不透明度"
   },
   "fades": {
     "in": "淡入（秒）",
@@ -105,7 +104,6 @@
     "fromTranscriptEmpty": "請先對時間線上的影片進行轉錄，再一鍵產生字幕。",
     "importFile": "匯入 SRT / VTT",
     "importDone": "已匯入 {count} 條字幕",
-    "exportMenu": "匯出字幕",
     "exportSrt": "匯出 SRT 字幕 (.srt)",
     "exportVtt": "匯出 WebVTT 字幕 (.vtt)",
     "applyStyleAll": "將樣式與位置套用至全部字幕",
@@ -124,7 +122,8 @@
       "softShadow": "柔和陰影",
       "lightPill": "黑字白底",
       "minimal": "極簡純白"
-    }
+    },
+    "export": "匯出字幕"
   },
   "font": {
     "family": "字體",

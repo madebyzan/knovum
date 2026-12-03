@@ -67,8 +67,7 @@
     "cover": "填满画幅",
     "scale": "缩放",
     "rotation": "旋转",
-    "opacity": "不透明度",
-    "reset": "重置"
+    "opacity": "不透明度"
   },
   "fades": {
     "in": "淡入（秒）",
@@ -105,7 +104,6 @@
     "fromTranscriptEmpty": "请先对时间线上的视频进行转录，再一键生成字幕。",
     "importFile": "导入 SRT / VTT",
     "importDone": "已导入 {count} 条字幕",
-    "exportMenu": "导出字幕",
     "exportSrt": "导出 SRT 字幕 (.srt)",
     "exportVtt": "导出 WebVTT 字幕 (.vtt)",
     "applyStyleAll": "样式与位置应用到全部字幕",
@@ -124,7 +122,8 @@
       "softShadow": "柔和投影",
       "lightPill": "黑字白底",
       "minimal": "极简纯白"
-    }
+    },
+    "export": "导出字幕"
   },
   "font": {
     "family": "字体",

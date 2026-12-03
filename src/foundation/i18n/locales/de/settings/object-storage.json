@@ -4,16 +4,24 @@
   "connection": {
     "title": "Verbindung",
     "description": "Ort und Identität des Buckets. Zugangsdaten werden getrennt in der lokalen Schlüsseldatenbank gespeichert.",
-    "endpoint": "Endpunkt",
-    "endpointPlaceholder": "https://cos.ap-guangzhou.myqcloud.com",
-    "region": "Region",
-    "regionPlaceholder": "ap-guangzhou",
-    "bucket": "Bucket",
-    "publicBaseUrl": "Öffentliche Basis-URL",
-    "publicBaseUrlDescription": "Optionale öffentliche Bucket-Domain oder CDN, die die hochgeladenen Objekte ausliefert.",
-    "endpointDescription": "Endpunkt",
-    "regionDescription": "Region",
-    "bucketDescription": "Bucket"
+    "endpoint": {
+      "label": "Endpunkt",
+      "placeholder": "https://cos.ap-guangzhou.myqcloud.com",
+      "description": "Endpunkt"
+    },
+    "region": {
+      "label": "Region",
+      "placeholder": "ap-guangzhou",
+      "description": "Region"
+    },
+    "bucket": {
+      "label": "Bucket",
+      "description": "Bucket"
+    },
+    "publicBaseUrl": {
+      "label": "Öffentliche Basis-URL",
+      "description": "Optionale öffentliche Bucket-Domain oder CDN, die die hochgeladenen Objekte ausliefert."
+    }
   },
   "credentials": {
     "title": "Zugangsdaten",

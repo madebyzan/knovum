@@ -154,7 +154,7 @@ onBeforeUnmount(stopSplitResize);
             type="text"
             :value="alt"
             :disabled="!isEditable"
-            :placeholder="t('spaces.richtext.image.captionPlaceholder')"
+            :placeholder="t('spaces.richtext.image.caption.placeholder')"
             class="ui-editorial-split-caption-input"
             @mousedown.stop
             @click.stop

@@ -76,7 +76,6 @@
     "kind": "關係類型",
     "rationale": {
       "label": "關聯說明",
-      "add": "添加",
       "placeholder": "說明這些內容之間的關聯…"
     },
     "color": "關聯線顏色",

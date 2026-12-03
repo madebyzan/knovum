@@ -32,7 +32,6 @@
     "upload": "Enviar arquivo…",
     "picking": "Clique em um conteúdo do canvas para adicioná-lo como referência",
     "refused": "“{title}” não tem nada legível e não pode ser uma referência",
-    "done": "Concluir",
     "preparing": "{title} · preparando",
     "unreadable": "{title} · ilegível",
     "remove": "Remover {title}",

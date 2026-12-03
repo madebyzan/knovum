@@ -32,7 +32,6 @@
     "upload": "Subir archivo…",
     "picking": "Haz clic en contenido del lienzo para añadirlo como referencia",
     "refused": "«{title}» no tiene nada legible y no puede ser una referencia",
-    "done": "Listo",
     "preparing": "{title} · preparando",
     "unreadable": "{title} · no se puede leer",
     "remove": "Quitar {title}",

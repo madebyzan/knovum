@@ -112,7 +112,7 @@ function markAuditionDirty(value: boolean) {
     >
       <template #actions>
         <UiButton size="sm" variant="primary" type="submit" :disabled="disabled || !presets">{{
-          t("spaces.speech.voice.add")
+          t("common.add")
         }}</UiButton>
       </template>
     </VoiceAudition>

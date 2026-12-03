@@ -37,7 +37,6 @@
       "thought": "Thought",
       "thoughtFor": "Thought for {seconds}s",
       "generating": "Knovum is writing…",
-      "stop": "Stop",
       "replace": "Replace",
       "insert": "Insert",
       "insertBelow": "Insert below",
@@ -71,7 +70,7 @@
   "heading5": "Heading 5",
   "heading6": "Heading 6",
   "headings": {
-    "menu": "Typography"
+    "typography": "Typography"
   },
   "bold": "Bold",
   "italic": "Italic",
@@ -114,8 +113,10 @@
     "dropDocumentHint": "Choose file or drag image into document editor.",
     "dropNow": "Drop to insert image",
     "insertFailed": "Could not insert image",
-    "caption": "Add caption",
-    "captionPlaceholder": "Write a caption…",
+    "caption": {
+      "label": "Add caption",
+      "placeholder": "Write a caption…"
+    },
     "preview": "View fullscreen",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
@@ -168,7 +169,6 @@
   "orderedList": "Ordered list",
   "taskList": "Task list",
   "blockquote": "Blockquote",
-  "listMenu": "List styles",
   "table": {
     "title": "Table",
     "addRow": "Insert row below",
@@ -192,8 +192,6 @@
   "codeBlock": {
     "title": "Code block",
     "plainText": "Plain text",
-    "copy": "Copy",
-    "copied": "Copied",
     "toggleWrap": "Toggle word wrap",
     "searchLanguage": "Search language…"
   },
@@ -279,8 +277,6 @@
     "askInChat": "Ask in Space chat",
     "moveUp": "Move up",
     "moveDown": "Move down",
-    "duplicate": "Duplicate",
-    "delete": "Delete",
     "addBelow": "Add block below",
     "turnInto": "Turn into"
   },
@@ -306,5 +302,6 @@
     "code": "Code",
     "empty": "Write Mermaid diagram syntax to preview",
     "syntaxError": "Diagram syntax error"
-  }
+  },
+  "listStyles": "List styles"
 }

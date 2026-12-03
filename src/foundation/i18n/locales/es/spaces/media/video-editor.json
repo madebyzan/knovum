@@ -67,8 +67,7 @@
     "cover": "Rellenar el cuadro",
     "scale": "Escala",
     "rotation": "Rotación",
-    "opacity": "Opacidad",
-    "reset": "Restablecer"
+    "opacity": "Opacidad"
   },
   "fades": {
     "in": "Fundido de entrada (segundos)",
@@ -105,7 +104,6 @@
     "fromTranscriptEmpty": "Transcribe primero un clip de vídeo en la línea de tiempo.",
     "importFile": "Importar SRT / VTT",
     "importDone": "Se importaron {count} subtítulos",
-    "exportMenu": "Exportar subtítulos",
     "exportSrt": "Exportar SRT (.srt)",
     "exportVtt": "Exportar WebVTT (.vtt)",
     "applyStyleAll": "Aplicar estilo a todos los subtítulos",
@@ -124,7 +122,8 @@
       "softShadow": "Sombra",
       "lightPill": "Claro",
       "minimal": "Minimal"
-    }
+    },
+    "export": "Exportar subtítulos"
   },
   "font": {
     "family": "Fuente",

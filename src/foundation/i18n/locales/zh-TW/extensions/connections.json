@@ -1,11 +1,13 @@
 {
   "name": "連接名稱",
   "tools": {
-    "policyHint": "工具預設拒絕。請自行確認工具是否唯讀，服務端標記僅供參考。研究任務只能使用你標記為唯讀的工具。",
-    "policy": "調用策略",
-    "deny": "拒絕",
-    "confirm": "每次確認",
-    "allow": "允許",
+    "policy": {
+      "label": "調用策略",
+      "hint": "工具預設拒絕。請自行確認工具是否唯讀，服務端標記僅供參考。研究任務只能使用你標記為唯讀的工具。",
+      "deny": "拒絕",
+      "confirm": "每次確認",
+      "allow": "允許"
+    },
     "reviewedReadOnly": "已確認此工具唯讀",
     "serverReadOnlyHint": "服務端聲明只讀",
     "savePermissions": "儲存工具權限"

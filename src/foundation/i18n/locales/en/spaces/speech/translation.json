@@ -6,7 +6,9 @@
   "cancel": "Cancel translation",
   "failed": "Video script translation failed",
   "source": "Source",
-  "terms": "Keep untranslated",
-  "termsPlaceholder": "Names, brands, etc., comma-separated",
+  "terms": {
+    "label": "Keep untranslated",
+    "placeholder": "Names, brands, etc., comma-separated"
+  },
   "start": "Start translation"
 }

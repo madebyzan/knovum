@@ -67,8 +67,7 @@
     "cover": "Remplir le cadre",
     "scale": "Échelle",
     "rotation": "Rotation",
-    "opacity": "Opacité",
-    "reset": "Réinitialiser"
+    "opacity": "Opacité"
   },
   "fades": {
     "in": "Fondu entrant (secondes)",
@@ -105,7 +104,6 @@
     "fromTranscriptEmpty": "Transcrivez d’abord un plan vidéo de la timeline pour générer des sous-titres.",
     "importFile": "Importer SRT / VTT",
     "importDone": "{count} sous-titres importés",
-    "exportMenu": "Exporter les sous-titres",
     "exportSrt": "Exporter en SRT (.srt)",
     "exportVtt": "Exporter en WebVTT (.vtt)",
     "applyStyleAll": "Appliquer le style à tous les sous-titres",
@@ -124,7 +122,8 @@
       "softShadow": "Ombre",
       "lightPill": "Clair",
       "minimal": "Minimal"
-    }
+    },
+    "export": "Exporter les sous-titres"
   },
   "font": {
     "family": "Police",

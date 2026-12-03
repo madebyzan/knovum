@@ -86,7 +86,7 @@ async function saveRationale() {
         v-else
         type="button"
         class="group/rationale -mx-1.5 flex w-[calc(100%+0.75rem)] items-start gap-2 rounded-md px-1.5 py-1 text-left transition-colors duration-100 hover:bg-surface-control-hover focus-visible:outline-2 focus-visible:outline-stroke-focus"
-        :aria-label="`${t(relation.rationale.trim() ? 'common.edit' : 'spaces.knowledge.relations.rationale.add')} ${t('spaces.knowledge.relations.rationale.label')}`"
+        :aria-label="`${t(relation.rationale.trim() ? 'common.edit' : 'common.add')} ${t('spaces.knowledge.relations.rationale.label')}`"
         @click="beginEdit"
       >
         <span

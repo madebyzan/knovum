@@ -149,13 +149,11 @@
   },
   "messages": {
     "copy": "Copy message",
-    "copied": "Copied",
     "copyFailed": "Could not copy the message. Try again.",
     "new": "Jump to latest",
     "loadOlder": "Load earlier messages"
   },
   "regenerate": "Regenerate",
-  "stop": "Stop",
   "sources": "Sources · {count}",
   "actions": {
     "viewCreated": "Locate result"

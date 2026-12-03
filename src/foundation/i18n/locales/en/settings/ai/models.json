@@ -21,17 +21,21 @@
   "spec": {
     "title": "Model spec",
     "checking": "Checking model spec…",
-    "referencesLabel": "Reference images",
-    "references": "up to {count}",
+    "references": {
+      "label": "Reference images",
+      "count": "up to {count}"
+    },
     "perImageSize": "{size} each",
-    "framesLabel": "Aspect ratios",
-    "durationsLabel": "Duration",
-    "durationSeconds": "{seconds} s",
+    "frames": "Aspect ratios",
+    "durations": {
+      "label": "Duration",
+      "seconds": "{seconds} s"
+    },
     "provenance": {
+      "label": "Source",
       "catalog": "Catalog",
       "protocol": "Provider default"
-    },
-    "provenanceLabel": "Source"
+    }
   },
   "title": "Models",
   "count": "{count} model | {count} models",

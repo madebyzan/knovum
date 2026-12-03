@@ -6,9 +6,8 @@
   },
   "nodeActions": {
     "label": "Actions du nœud",
-    "openOriginal": "Ouvrir le lien",
     "goToTarget": "Aller à la cible",
-    "export": "Exporter"
+    "openLink": "Ouvrir le lien"
   },
   "zoom": {
     "out": "Zoom arrière",
@@ -30,7 +29,6 @@
   "layerOrder": "Ordre des couches",
   "selection": {
     "label": "Sélection",
-    "selectAll": "Sélectionner tout",
     "delete": "Supprimer la sélection",
     "toggleLock": "Verrouiller ou déverrouiller la sélection"
   },

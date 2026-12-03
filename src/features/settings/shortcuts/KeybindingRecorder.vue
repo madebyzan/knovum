@@ -83,7 +83,7 @@ function save() {
       >
         <div class="flex items-center justify-between">
           <DialogTitle class="text-title-sm font-semibold tracking-tight text-fg-primary">
-            {{ t("settings.shortcuts.recordTitle") }}: {{ props.title }}
+            {{ t("settings.shortcuts.record.title") }}: {{ props.title }}
           </DialogTitle>
           <DialogClose as-child>
             <UiIconButton :label="t('common.close')" size="sm">

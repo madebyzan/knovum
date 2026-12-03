@@ -8,7 +8,6 @@
     "auditions": "Prüfungsergebnisse"
   },
   "name": "Stimmenname",
-  "add": "Hinzufügen",
   "usage": "Referenzierte {count}-Zeit | Referenzierte {count}-Zeiten",
   "revise": "Neue Revision",
   "history": "Revisionsverlauf",

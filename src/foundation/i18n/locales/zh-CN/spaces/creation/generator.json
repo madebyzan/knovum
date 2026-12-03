@@ -32,7 +32,6 @@
     "upload": "上传文件…",
     "picking": "点击画布上的内容，添加为参考",
     "refused": "「{title}」没有可读取的内容，不能作为参考",
-    "done": "完成",
     "preparing": "{title} · 正在准备",
     "unreadable": "{title} · 无法读取",
     "remove": "移除 {title}",

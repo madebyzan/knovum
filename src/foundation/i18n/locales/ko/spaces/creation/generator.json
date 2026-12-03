@@ -32,7 +32,6 @@
     "upload": "파일 업로드…",
     "picking": "캔버스의 콘텐츠를 클릭해 참고로 추가하세요",
     "refused": "“{title}”에는 읽을 수 있는 내용이 없어 참고로 쓸 수 없습니다",
-    "done": "완료",
     "preparing": "{title} · 준비 중",
     "unreadable": "{title} · 읽을 수 없음",
     "remove": "{title} 제거",

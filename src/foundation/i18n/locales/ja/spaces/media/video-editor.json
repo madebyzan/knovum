@@ -67,8 +67,7 @@
     "cover": "画面いっぱいに表示",
     "scale": "拡大率",
     "rotation": "回転",
-    "opacity": "不透明度",
-    "reset": "リセット"
+    "opacity": "不透明度"
   },
   "fades": {
     "in": "フェードイン（秒）",
@@ -105,7 +104,6 @@
     "fromTranscriptEmpty": "字幕を生成するには、タイムライン上の動画を先に文字起こししてください。",
     "importFile": "SRT / VTT を読み込む",
     "importDone": "{count} 件の字幕を読み込みました",
-    "exportMenu": "字幕を書き出す",
     "exportSrt": "SRT で書き出す (.srt)",
     "exportVtt": "WebVTT で書き出す (.vtt)",
     "applyStyleAll": "スタイルと位置を全字幕に適用",
@@ -124,7 +122,8 @@
       "softShadow": "シャドウ",
       "lightPill": "ライト",
       "minimal": "ミニマル"
-    }
+    },
+    "export": "字幕を書き出す"
   },
   "font": {
     "family": "フォント",

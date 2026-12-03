@@ -18,7 +18,7 @@ const { t } = useI18n();
     <UiCopyButton
       :text="text"
       :label="t('spaces.conversation.messages.copy')"
-      :copied-label="t('spaces.conversation.messages.copied')"
+      :copied-label="t('common.copied')"
       :error-message="t('spaces.conversation.messages.copyFailed')"
     />
     <UiIconButton

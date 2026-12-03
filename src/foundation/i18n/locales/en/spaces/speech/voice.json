@@ -8,7 +8,6 @@
     "auditions": "Audition results"
   },
   "name": "Voice name",
-  "add": "Add",
   "usage": "Referenced {count} time | Referenced {count} times",
   "revise": "New revision",
   "history": "Revision history",

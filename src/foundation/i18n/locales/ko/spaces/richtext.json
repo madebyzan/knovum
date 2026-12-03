@@ -37,7 +37,6 @@
       "thought": "생각 완료",
       "thoughtFor": "{seconds}초 동안 생각함",
       "generating": "Knovum이 작성 중…",
-      "stop": "중지",
       "replace": "바꾸기",
       "insert": "삽입",
       "insertBelow": "아래에 삽입",
@@ -71,7 +70,7 @@
   "heading5": "제목 5",
   "heading6": "제목 6",
   "headings": {
-    "menu": "타이포그래피"
+    "typography": "타이포그래피"
   },
   "bold": "용감한",
   "italic": "기울임꼴",
@@ -114,8 +113,10 @@
     "dropDocumentHint": "파일을 선택하거나 이미지를 문서 편집기로 드래그하세요.",
     "dropNow": "이미지를 삽입하려면 드롭하세요.",
     "insertFailed": "이미지를 삽입할 수 없습니다.",
-    "caption": "캡션 추가",
-    "captionPlaceholder": "캡션 입력…",
+    "caption": {
+      "label": "캡션 추가",
+      "placeholder": "캡션 입력…"
+    },
     "preview": "전체 화면 보기",
     "zoomIn": "확대",
     "zoomOut": "축소",
@@ -168,7 +169,6 @@
   "orderedList": "주문 목록",
   "taskList": "작업 목록",
   "blockquote": "인용 블록",
-  "listMenu": "목록 스타일",
   "table": {
     "title": "테이블",
     "addRow": "아래 행 삽입",
@@ -192,8 +192,6 @@
   "codeBlock": {
     "title": "코드 블록",
     "plainText": "일반 텍스트",
-    "copy": "복사",
-    "copied": "복사됨",
     "toggleWrap": "자동 줄바꿈 전환",
     "searchLanguage": "언어 검색…"
   },
@@ -279,8 +277,6 @@
     "askInChat": "공간 대화로 보내기",
     "moveUp": "위로 이동",
     "moveDown": "아래로 이동",
-    "duplicate": "복제",
-    "delete": "삭제",
     "addBelow": "아래에 블록 추가",
     "turnInto": "전환"
   },
@@ -306,5 +302,6 @@
     "code": "코드",
     "empty": "Mermaid 구문을 입력하면 실시간으로 렌더링됩니다",
     "syntaxError": "다이어그램 구문 오류"
-  }
+  },
+  "listStyles": "목록 스타일"
 }

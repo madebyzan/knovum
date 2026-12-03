@@ -146,7 +146,7 @@ function submit(event?: KeyboardEvent) {
         </UiIconButton>
         <UiIconButton
           v-if="running"
-          :label="$t('spaces.conversation.stop')"
+          :label="$t('common.stop')"
           tooltip
           size="sm"
           tone="primary"

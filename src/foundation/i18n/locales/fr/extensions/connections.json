@@ -1,11 +1,13 @@
 {
   "name": "Nom de la connexion",
   "tools": {
-    "policyHint": "Les outils sont refusés par défaut. Vérifiez vous-même les outils en lecture seule ; les étiquettes de serveur ne sont que des réclamations. La recherche ne peut utiliser que les outils que vous marquez en lecture seule.",
-    "policy": "Politique d'appel",
-    "deny": "Refuser",
-    "confirm": "Confirmer chaque invocation",
-    "allow": "Autoriser",
+    "policy": {
+      "label": "Politique d'appel",
+      "hint": "Les outils sont refusés par défaut. Vérifiez vous-même les outils en lecture seule ; les étiquettes de serveur ne sont que des réclamations. La recherche ne peut utiliser que les outils que vous marquez en lecture seule.",
+      "deny": "Refuser",
+      "confirm": "Confirmer chaque invocation",
+      "allow": "Autoriser"
+    },
     "reviewedReadOnly": "Révisé en lecture seule",
     "serverReadOnlyHint": "Le serveur revendique une lecture seule",
     "savePermissions": "Enregistrer les autorisations de l'outil"

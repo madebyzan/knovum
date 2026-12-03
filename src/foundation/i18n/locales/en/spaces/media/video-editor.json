@@ -67,8 +67,7 @@
     "cover": "Fill frame",
     "scale": "Scale",
     "rotation": "Rotation",
-    "opacity": "Opacity",
-    "reset": "Reset"
+    "opacity": "Opacity"
   },
   "fades": {
     "in": "Fade in (seconds)",
@@ -105,7 +104,6 @@
     "fromTranscriptEmpty": "Transcribe a video clip on the timeline first to generate captions.",
     "importFile": "Import SRT / VTT",
     "importDone": "Imported {count} captions",
-    "exportMenu": "Export subtitles",
     "exportSrt": "Export SRT (.srt)",
     "exportVtt": "Export WebVTT (.vtt)",
     "applyStyleAll": "Apply style to all captions",
@@ -124,7 +122,8 @@
       "softShadow": "Shadow",
       "lightPill": "Light",
       "minimal": "Minimal"
-    }
+    },
+    "export": "Export subtitles"
   },
   "font": {
     "family": "Font",

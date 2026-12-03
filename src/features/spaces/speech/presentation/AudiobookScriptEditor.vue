@@ -91,7 +91,7 @@ const pages = computed(() => [
   },
   {
     value: "settings",
-    label: t("spaces.speech.project.settings"),
+    label: t("common.settings"),
     invalid: settingsInvalid.value,
   },
 ]);
@@ -115,7 +115,7 @@ watchEffect(() =>
   <SpeechEditorTabs
     v-model="page"
     :items="pages"
-    :label="t('spaces.speech.project.editorPages')"
+    :label="t('spaces.speech.project.editorSections')"
     :invalid-page="settingsInvalid ? 'settings' : undefined"
   >
     <SpeechEditorPage value="script" :active="page">

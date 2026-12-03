@@ -67,8 +67,7 @@
     "cover": "Bildfläche ausfüllen",
     "scale": "Skalierung",
     "rotation": "Drehung",
-    "opacity": "Deckkraft",
-    "reset": "Zurücksetzen"
+    "opacity": "Deckkraft"
   },
   "fades": {
     "in": "Einblenden (Sekunden)",
@@ -105,7 +104,6 @@
     "fromTranscriptEmpty": "Transkribiere zuerst einen Videoclip auf der Timeline.",
     "importFile": "SRT / VTT importieren",
     "importDone": "{count} Untertitel importiert",
-    "exportMenu": "Untertitel exportieren",
     "exportSrt": "Als SRT exportieren (.srt)",
     "exportVtt": "Als WebVTT exportieren (.vtt)",
     "applyStyleAll": "Stil auf alle Untertitel anwenden",
@@ -124,7 +122,8 @@
       "softShadow": "Schatten",
       "lightPill": "Hell",
       "minimal": "Minimal"
-    }
+    },
+    "export": "Untertitel exportieren"
   },
   "font": {
     "family": "Schriftart",

@@ -6,9 +6,8 @@
   },
   "nodeActions": {
     "label": "노드 작업",
-    "openOriginal": "링크 열기",
     "goToTarget": "대상으로 이동",
-    "export": "내보내기"
+    "openLink": "링크 열기"
   },
   "zoom": {
     "out": "축소",
@@ -30,7 +29,6 @@
   "layerOrder": "레이어 순서",
   "selection": {
     "label": "선택",
-    "selectAll": "모두 선택",
     "delete": "선택 항목 삭제",
     "toggleLock": "선택 항목 잠금 또는 잠금 해제"
   },

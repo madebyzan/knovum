@@ -31,9 +31,9 @@ const GENERAL_SHORTCUTS: readonly ShortcutItemDefinition[] = [
   def("shell.command-palette", "shell.commands.title", "$mod+K", "general"),
   def("navigate.settings", "common.settings", "$mod+,", "general"),
   def("shell.shortcuts", "shell.shortcuts.title", "$mod+/", "general"),
-  withExtra(def("dictation", "settings.shortcuts.dictationLabel", "$mod+Shift+Space", "general"), {
+  withExtra(def("dictation", "settings.shortcuts.dictation.label", "$mod+Shift+Space", "general"), {
     isGlobal: true,
-    descriptionKey: "settings.shortcuts.dictationDescription",
+    descriptionKey: "settings.shortcuts.dictation.description",
   }),
 ];
 
@@ -74,7 +74,7 @@ const CANVAS_SHORTCUTS: readonly ShortcutItemDefinition[] = [
   def("spaces.ask", "spaces.conversation.evidence.ask", "$mod+Enter", "canvas"),
   def("spaces.find", "spaces.search.find.title", "$mod+F", "canvas"),
   def("spaces.focus-outline", "spaces.sidebar.outline.title", "$mod+Shift+O", "canvas"),
-  def("spaces.select-all", "spaces.canvas.selection.selectAll", "$mod+A", "canvas"),
+  def("spaces.select-all", "common.selectAll", "$mod+A", "canvas"),
 ];
 
 function getEditingShortcuts(): readonly ShortcutItemDefinition[] {

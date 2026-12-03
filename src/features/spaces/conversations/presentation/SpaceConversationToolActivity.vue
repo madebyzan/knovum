@@ -120,7 +120,7 @@ function toggleTool(event: Event) {
           <UiCopyButton
             :text="formattedInput"
             :label="$t('spaces.conversation.messages.copy')"
-            :copied-label="$t('spaces.conversation.messages.copied')"
+            :copied-label="$t('common.copied')"
             :error-message="$t('spaces.conversation.messages.copyFailed')"
           />
         </div>
@@ -144,7 +144,7 @@ function toggleTool(event: Event) {
             v-if="item.outputName !== 'search-knowledge' && formattedOutput"
             :text="formattedOutput"
             :label="$t('spaces.conversation.messages.copy')"
-            :copied-label="$t('spaces.conversation.messages.copied')"
+            :copied-label="$t('common.copied')"
             :error-message="$t('spaces.conversation.messages.copyFailed')"
           />
         </div>

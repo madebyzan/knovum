@@ -37,7 +37,6 @@
       "thought": "思考済み",
       "thoughtFor": "{seconds} 秒間思考",
       "generating": "Knovumが生成中…",
-      "stop": "停止",
       "replace": "置換",
       "insert": "挿入",
       "insertBelow": "下に挿入",
@@ -71,7 +70,7 @@
   "heading5": "見出し 5",
   "heading6": "見出し 6",
   "headings": {
-    "menu": "タイポグラフィ"
+    "typography": "タイポグラフィ"
   },
   "bold": "太字",
   "italic": "斜体",
@@ -114,8 +113,10 @@
     "dropDocumentHint": "ファイルを選択するか、画像をドキュメントエディタにドラッグします。",
     "dropNow": "ドロップして画像を挿入",
     "insertFailed": "画像を挿入できませんでした",
-    "caption": "キャプションを追加",
-    "captionPlaceholder": "キャプションを入力…",
+    "caption": {
+      "label": "キャプションを追加",
+      "placeholder": "キャプションを入力…"
+    },
     "preview": "拡大表示",
     "zoomIn": "拡大",
     "zoomOut": "縮小",
@@ -168,7 +169,6 @@
   "orderedList": "順序付きリスト",
   "taskList": "タスク リスト",
   "blockquote": "引用",
-  "listMenu": "リスト スタイル",
   "table": {
     "title": "テーブル",
     "addRow": "下に行を挿入",
@@ -192,8 +192,6 @@
   "codeBlock": {
     "title": "コードブロック",
     "plainText": "プレーンテキスト",
-    "copy": "コピー",
-    "copied": "コピー済み",
     "toggleWrap": "折り返し切替",
     "searchLanguage": "言語を検索…"
   },
@@ -279,8 +277,6 @@
     "askInChat": "スペースチャットに送る",
     "moveUp": "上へ移動",
     "moveDown": "下へ移動",
-    "duplicate": "複製",
-    "delete": "削除",
     "addBelow": "下にブロックを追加",
     "turnInto": "ブロックタイプを変換"
   },
@@ -306,5 +302,6 @@
     "code": "コード",
     "empty": "Mermaid 構文を入力するとプレビューが表示されます",
     "syntaxError": "図の構文エラー"
-  }
+  },
+  "listStyles": "リスト スタイル"
 }

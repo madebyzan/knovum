@@ -21,17 +21,21 @@
   "spec": {
     "title": "Спецификация модели",
     "checking": "Проверка спецификации модели…",
-    "referencesLabel": "Референсные изображения",
-    "references": "до {count}",
+    "references": {
+      "label": "Референсные изображения",
+      "count": "до {count}"
+    },
     "perImageSize": "{size} каждое",
-    "framesLabel": "Соотношения сторон",
-    "durationsLabel": "Длительность",
-    "durationSeconds": "{seconds} с",
+    "frames": "Соотношения сторон",
+    "durations": {
+      "label": "Длительность",
+      "seconds": "{seconds} с"
+    },
     "provenance": {
+      "label": "Источник",
       "catalog": "Каталог",
       "protocol": "По умолчанию провайдера"
-    },
-    "provenanceLabel": "Источник"
+    }
   },
   "title": "Модели",
   "count": "{count} модель | {count} модели | {count} моделей",

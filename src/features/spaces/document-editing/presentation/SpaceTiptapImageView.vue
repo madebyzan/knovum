@@ -166,8 +166,8 @@ function onCaptionKeydown(event: KeyboardEvent) {
           data-testid="image-caption-input"
           :value="altText"
           :disabled="!isEditable"
-          :aria-label="t('spaces.richtext.image.caption')"
-          :placeholder="t('spaces.richtext.image.captionPlaceholder')"
+          :aria-label="t('spaces.richtext.image.caption.label')"
+          :placeholder="t('spaces.richtext.image.caption.placeholder')"
           class="block w-full resize-none overflow-hidden rounded-md bg-transparent px-2 py-1 text-center text-[13px] leading-[1.55] text-fg-secondary caret-fg-accent transition-[background-color,box-shadow,color] duration-150 outline-none select-text placeholder:text-fg-tertiary/65 focus:bg-surface-muted/70 focus:text-fg-primary focus:ring-1 focus:ring-fg-accent/35 focus:placeholder:opacity-0"
           :class="isEditable ? 'cursor-text hover:bg-surface-muted/50' : 'cursor-default'"
           @mousedown.stop

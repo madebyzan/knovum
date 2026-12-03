@@ -32,7 +32,6 @@
     "upload": "ファイルをアップロード…",
     "picking": "キャンバス上のコンテンツをクリックして参考に追加",
     "refused": "「{title}」には読み取れる内容がないため、参考にできません",
-    "done": "完了",
     "preparing": "{title} · 準備中",
     "unreadable": "{title} · 読み取れません",
     "remove": "{title} を削除",
