@@ -43,6 +43,9 @@ catalog is a separate capability and may include languages unavailable in the in
 - `spaces.media.analysis` owns media-enrichment state, visual descriptions and generated image/video
   keywords; `spaces.media.recording` owns the microphone-capture lifecycle and its permission or
   device errors. These are media capabilities, not Space-root or knowledge-object messages.
+- `spaces.knowledge.related` owns semantic related-content lookup, index readiness, retry states and
+  result explanations. It is Knowledge behavior even when the results are rendered in a reader/Inspector
+  surface; generic inspector controls and document-reading controls remain under `spaces.inspector`.
   `spaces.media.transform` owns transformations shared by image and video editing. Editor-specific
   operations stay under their editor; `spaces.media.imageComments` owns image annotations and their
   conversation context. Shared media playback failures belong to `spaces.media.player`.

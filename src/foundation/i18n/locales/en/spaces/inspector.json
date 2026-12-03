@@ -32,18 +32,6 @@
   "none": "Not set",
   "renameHint": "Click to rename",
   "content": "Content",
-  "related": {
-    "title": "Related content",
-    "show": "Show more",
-    "showLess": "Show less",
-    "unavailable": "Related content is temporarily unavailable.",
-    "indexing": "Building the content index. Related content will appear when it is ready.",
-    "notIndexed": "Related content is not prepared for this item yet.",
-    "prepare": "Prepare now",
-    "noContent": "This item has no searchable content yet.",
-    "empty": "No related content in this Space yet.",
-    "explanation": "Discover related content in this Space by meaning. Results do not create connections."
-  },
   "reader": {
     "read": "Read",
     "readerMode": "Reader",

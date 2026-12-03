@@ -174,5 +174,17 @@
     "create": "新類型",
     "none": "暫無自訂 Schema 類型。",
     "loadFailed": "無法載入 Schema 類型"
+  },
+  "related": {
+    "title": "相關內容",
+    "show": "看更多",
+    "showLess": "收起",
+    "unavailable": "相關內容暫時無法檢索。",
+    "indexing": "正在建立內容索引，完成後會顯示相關內容。",
+    "notIndexed": "目前內容尚未準備好相關內容檢索。",
+    "prepare": "開始準備",
+    "noContent": "目前內容尚無可檢索的資訊。",
+    "empty": "當前空間暫無相關內容。",
+    "explanation": "根據內容語義在當前空間中發現關聯；結果不會自動建立連線。"
   }
 }
