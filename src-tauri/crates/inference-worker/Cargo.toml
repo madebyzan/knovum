@@ -35,7 +35,7 @@ tokenizers = { version = "=0.22.2", default-features = false, features = ["onig"
 libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]
-windows-version = "=0.1.7"
+windows-version = "=0.100.0"
 windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem", "Win32_System_LibraryLoader"] }
 
 [target.'cfg(all(target_os = "macos", target_arch = "aarch64"))'.dependencies]
