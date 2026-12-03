@@ -45,6 +45,8 @@ pnpm package --no-bundle --debug
 
 The primary direct-distribution artifact is a signed and notarized `.dmg`. Users open the DMG and drag Knovum to Applications. Production builds distributed outside the Mac App Store must use the organization's Developer ID signing and notarization configuration.
 
+The same DMG artifacts are also served through the `madebyzan/knovum` Homebrew tap (`brew tap madebyzan/knovum && brew install --cask knovum`). The cask pins per-architecture SHA-256 digests, so `Casks/knovum.rb` in `madebyzan/homebrew-knovum` needs a version and digest commit for every released macOS build; `livecheck` follows the latest release but cannot update the digest.
+
 ### Windows
 
 The primary interactive installer is the NSIS `Knovum-setup.exe`. MSI is an explicit stable-release artifact for managed/enterprise deployment because WiX/MSI does not accept prerelease SemVer strings such as `1.0.0-rc.x`. Production installers should be signed with the organization's Windows code-signing mechanism.
