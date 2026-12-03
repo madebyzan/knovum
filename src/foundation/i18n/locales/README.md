@@ -21,9 +21,10 @@ catalog is a separate capability and may include languages unavailable in the in
 - `common.json` owns neutral actions, generic fields and shared interface states. A message is
   common because its meaning is shared, not because its spelling matches another message.
   Permission scope, destructive consequences and feature-specific recovery stay with their owner.
-  Shared search empty states and named enable/disable actions belong here, rather than under one
-  Extensions subtype. Connector-definition and connection-instance discard confirmations remain
-  separate under `extensions.connectors.discard` and `extensions.connections.discard`.
+  Shared search empty states, named enable/disable actions and the neutral `common.configure` action
+  belong here, rather than under one Extensions subtype. Connector-definition and connection-instance
+  discard confirmations remain separate under `extensions.connectors.discard` and
+  `extensions.connections.discard`.
 - `ai`, `errors`, `tasks`, `updates` and `dictation` own foundation capabilities; `shell` owns workbench and
   startup wording. These are domain packages, not extensions of `common`.
 - `settings/*` owns settings and navigation groups. `spaces/*` owns Space behavior.
@@ -39,7 +40,13 @@ catalog is a separate capability and may include languages unavailable in the in
   settings and speech model selection; the settings namespace owns model management controls.
 - `updates` owns updater actions, progress, failures and restart wording across settings, application
   notifications and the Task Center. `errors.windowClose` owns failed close/save outcomes.
-- `spaces.media.transform` owns transformations shared by image and video editing. Editor-specific
+- `spaces.media.analysis` owns media-enrichment state, visual descriptions and generated image/video
+  keywords; `spaces.media.recording` owns the microphone-capture lifecycle and its permission or
+  device errors. These are media capabilities, not Space-root or knowledge-object messages.
+- `spaces.knowledge.related` owns semantic related-content lookup, index readiness, retry states and
+  result explanations. It is Knowledge behavior even when the results are rendered in a reader/Inspector
+  surface; generic inspector controls and document-reading controls remain under `spaces.inspector`.
+  `spaces.media.transform` owns transformations shared by image and video editing. Editor-specific
   operations stay under their editor; `spaces.media.imageComments` owns image annotations and their
   conversation context. Shared media playback failures belong to `spaces.media.player`.
   `extensions.plugins.source` owns plugin package selection; `extensions.catalog` owns MCP resources,
@@ -93,8 +100,9 @@ deletion, uncertain external outcomes and actionable error recovery explicit.
 
 Translate a complete sentence, including counts and units. Count messages use vue-i18n plural forms;
 pass named `{ count }` and an explicit plural count when needed. Chinese, Japanese, and Korean can use
-one form. Russian uses `one | few | many` forms selected through `Intl.PluralRules`; French and Brazilian
-Portuguese use the singular form for zero and one. All languages expose the same unique placeholder names.
+one form. Russian uses `one | few | many` forms selected through `Intl.PluralRules`; French uses the
+singular form for zero and one; Brazilian Portuguese uses it only for one. All languages expose the
+same unique placeholder names.
 
 English uses sentence case, retaining proper names, product terms and acronyms. Simplified Chinese
 uses these terms consistently:
@@ -123,12 +131,15 @@ Run `pnpm exec vitest run src/foundation/i18n/__tests__` after locale changes. T
 2. Existing literal references and matching unique placeholder names.
 3. lowerCamelCase keys and kebab-case module paths.
 4. Product reachability, excluding tests and locale infrastructure from the reference scan.
-5. Narrow dynamic declarations that still resolve to existing keys.
+5. Dynamic declarations: exact keys must exist and be unique; prefixes must resolve to existing keys,
+   be unique and must not overlap.
 6. Collision-free normalized paths, nonempty groups and nonblank string leaves.
 
-Declare runtime-resolved keys in `dynamic-keys.ts`, preferring exact keys or a small serialized
-value map. Do not exempt a broad namespace to silence one missing reference. Update all languages,
-all consumers and declarations together; do not introduce compatibility aliases.
+Declare runtime-resolved keys in `dynamic-keys.ts`. Prefer exact keys; use a prefix only when a
+runtime-selected family cannot be resolved statically. Keep prefixes narrow, end them with a dot,
+and avoid overlap. Exact keys and prefixes are checked against the English catalog. Do not exempt
+a broad namespace to silence one missing reference. Update all languages, consumers and declarations
+together; do not introduce compatibility aliases.
 
 English messages remain eagerly loaded so desktop startup and fallback rendering never wait on
 asynchronous language requests; additional locales load on demand through `ensureLocaleLoaded`.

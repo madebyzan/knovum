@@ -101,7 +101,7 @@ const KNOWLEDGE_OPTIONS = [
     <FileInput class="size-3.5" />{{ t("spaces.canvas.addContent.importFiles") }}
   </UiDropdownMenuItem>
   <UiDropdownMenuItem @select="emit('recordAudio')">
-    <Mic class="size-3.5" />{{ t("spaces.recording.note") }}…
+    <Mic class="size-3.5" />{{ t("spaces.media.recording.note") }}…
   </UiDropdownMenuItem>
   <UiSeparator class="my-1" />
   <UiDropdownMenuItem v-for="kind in GENERATOR_KIND_IDS" :key="kind" @select="emit('generate', kind)">

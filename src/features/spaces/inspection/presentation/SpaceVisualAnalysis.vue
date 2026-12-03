@@ -117,7 +117,7 @@ async function reanalyze(targetId?: string) {
     />
     <SpaceEnrichmentJobStatus :job="visualJob" @retried="refresh" />
     <p v-if="!visualJob && !knowledge && !loading" class="text-caption leading-relaxed text-fg-tertiary">
-      {{ t("spaces.knowledge.visual.empty") }}
+      {{ t("spaces.media.analysis.visual.empty") }}
     </p>
     <SpaceRecognizedText class="mt-3" :text="recognizedText(null)" :job="recognitionJob" @retried="refresh" />
     <SpaceVisualKeywords v-if="knowledge?.tags.length" class="mt-3" :node="node" :keywords="knowledge.tags" />

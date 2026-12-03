@@ -60,7 +60,7 @@ function retry() {
 </script>
 
 <template>
-  <SpaceInspectorSection :title="t('spaces.inspector.related.title')" :icon="Sparkles" :count="items.length">
+  <SpaceInspectorSection :title="t('spaces.knowledge.related.title')" :icon="Sparkles" :count="items.length">
     <div
       v-if="
         !preparing &&
@@ -70,34 +70,34 @@ function retry() {
     >
       <TriangleAlert class="mt-0.5 size-3.5 shrink-0" />
       <div>
-        <p>{{ t("spaces.inspector.related.unavailable") }}</p>
+        <p>{{ t("spaces.knowledge.related.unavailable") }}</p>
         <button type="button" class="mt-1 underline" @click="retry">{{ t("common.retry") }}</button>
       </div>
     </div>
     <div v-else-if="pending" class="py-1 text-caption" role="status">
-      <UiShimmerText indicator>{{ t("spaces.inspector.related.indexing") }}</UiShimmerText>
+      <UiShimmerText indicator>{{ t("spaces.knowledge.related.indexing") }}</UiShimmerText>
     </div>
     <div
       v-else-if="query.data.value?.state === 'unindexed'"
       class="py-1 text-caption leading-relaxed text-fg-tertiary"
     >
-      <p>{{ t("spaces.inspector.related.notIndexed") }}</p>
+      <p>{{ t("spaces.knowledge.related.notIndexed") }}</p>
       <button type="button" class="mt-1 text-fg-secondary underline hover:text-fg-primary" @click="prepare">
-        {{ t("spaces.inspector.related.prepare") }}
+        {{ t("spaces.knowledge.related.prepare") }}
       </button>
     </div>
     <p
       v-else-if="query.data.value?.state === 'no_content'"
       class="py-1 text-caption leading-relaxed text-fg-tertiary"
     >
-      {{ t("spaces.inspector.related.noContent") }}
+      {{ t("spaces.knowledge.related.noContent") }}
     </p>
     <div v-else-if="!items.length" class="flex items-center gap-2 py-1 text-caption text-fg-tertiary">
-      <Search class="size-3.5 shrink-0" :stroke-width="1.5" />{{ t("spaces.inspector.related.empty") }}
+      <Search class="size-3.5 shrink-0" :stroke-width="1.5" />{{ t("spaces.knowledge.related.empty") }}
     </div>
     <div v-else class="space-y-0.5">
       <p v-if="expanded" class="pb-1 text-caption leading-relaxed text-fg-tertiary">
-        {{ t("spaces.inspector.related.explanation") }}
+        {{ t("spaces.knowledge.related.explanation") }}
       </p>
       <button
         v-for="item in visibleItems"
@@ -138,7 +138,7 @@ function retry() {
         :aria-expanded="expanded"
         @click="expanded = !expanded"
       >
-        {{ t(expanded ? "spaces.inspector.related.showLess" : "spaces.inspector.related.show") }}
+        {{ t(expanded ? "spaces.knowledge.related.showLess" : "spaces.knowledge.related.show") }}
       </button>
     </div>
   </SpaceInspectorSection>

@@ -17,7 +17,7 @@
     "title": "Token 活動",
     "insightsTitle": "活動概覽",
     "description": "單日峰值 {peak} Token",
-    "tokenCount": "{tokens} Token",
+    "tokenCount": "{count} 個 Token",
     "less": "較少",
     "more": "較多",
     "weekdays": {

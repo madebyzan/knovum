@@ -16,5 +16,10 @@
     "unavailable": "I dati della trascrizione non sono disponibili; per favore analizza prima i media.",
     "generate": "Genera capitoli e riepilogo",
     "regenerate": "Rigenera capitoli e riepilogo"
+  },
+  "visual": {
+    "empty": "Nessuna analisi dell'immagine ancora",
+    "keywords": "Parole chiave visive",
+    "adoptKeyword": "Aggiungi \"{keyword}\" ai tag"
   }
 }

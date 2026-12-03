@@ -32,18 +32,6 @@
   "none": "Não definido",
   "renameHint": "Clique para renomear",
   "content": "Conteúdo",
-  "related": {
-    "title": "Conteúdo relacionado",
-    "show": "Mostrar mais",
-    "showLess": "Mostrar menos",
-    "unavailable": "O conteúdo relacionado está temporariamente indisponível.",
-    "indexing": "Construindo o índice de conteúdo. O conteúdo relacionado aparecerá quando estiver pronto.",
-    "notIndexed": "O conteúdo relacionado ainda não está preparado para este item.",
-    "prepare": "Prepare agora",
-    "noContent": "Este item ainda não possui conteúdo pesquisável.",
-    "empty": "Ainda não há conteúdo relacionado neste espaço de trabalho.",
-    "explanation": "Descubra conteúdo relacionado neste espaço de trabalho por significado. Os resultados não criam conexões."
-  },
   "reader": {
     "read": "Ler",
     "readerMode": "Modo leitura",

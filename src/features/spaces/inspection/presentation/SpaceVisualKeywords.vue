@@ -49,7 +49,7 @@ async function adoptKeyword(keyword: string) {
 <template>
   <div class="space-y-1.5">
     <h4 class="text-caption font-medium text-fg-tertiary">
-      {{ t("spaces.knowledge.visual.keywords") }}
+      {{ t("spaces.media.analysis.visual.keywords") }}
     </h4>
     <div class="flex flex-wrap gap-1">
       <template v-for="keyword in visibleKeywords" :key="keyword">
@@ -64,8 +64,8 @@ async function adoptKeyword(keyword: string) {
           v-else
           type="button"
           :disabled="!canAdopt"
-          :title="t('spaces.knowledge.visual.adoptKeyword', { keyword })"
-          :aria-label="t('spaces.knowledge.visual.adoptKeyword', { keyword })"
+          :title="t('spaces.media.analysis.visual.adoptKeyword', { keyword })"
+          :aria-label="t('spaces.media.analysis.visual.adoptKeyword', { keyword })"
           class="group inline-flex h-5 cursor-pointer items-center gap-1 rounded-md border border-dashed border-stroke-default px-1.5 text-caption-sm text-fg-secondary transition-colors duration-120 select-none hover:border-stroke-strong hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus disabled:cursor-default disabled:opacity-40"
           @click="adoptKeyword(keyword)"
         >

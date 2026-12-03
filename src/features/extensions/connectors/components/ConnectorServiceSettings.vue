@@ -40,7 +40,7 @@ async function deleteService() {
       v-model="draft"
       v-model:endpoint-fields="endpointFields"
       :busy="changes.isPending.value"
-      :title="$t('extensions.connections.configure')"
+      :title="$t('common.configure')"
       :error="changes.error.value ? getErrorMessage(changes.error.value) : undefined"
       @save="commit"
       @close="close"

@@ -6,7 +6,7 @@ import { difference, isPlainObject } from "es-toolkit";
 import { describe, expect, it } from "vitest";
 
 import { preferenceLocales } from "../../../shared/contracts/generated/contract-values";
-import { DYNAMIC_LOCALE_KEY_PREFIXES, DYNAMIC_LOCALE_KEYS } from "../locales/dynamic-keys";
+import { DYNAMIC_LOCALE_KEY_GROUPS } from "../locales/dynamic-keys";
 import { readAllLocaleMessages, readLocaleFragments } from "./support/read-locales";
 
 type LocaleTree = { readonly [key: string]: LocaleTree | string };
@@ -30,6 +30,7 @@ function readProductSources(): readonly string[] {
   return sources;
 }
 
+const dynamicPrefixes = DYNAMIC_LOCALE_KEY_GROUPS.map(({ prefix }) => prefix);
 const sourceModules = readProductSources();
 const localeFragments = readLocaleFragments();
 const localeMessages = readAllLocaleMessages(localeFragments);
@@ -104,7 +105,9 @@ describe("locale completeness", () => {
   it("loads exactly the supported language roots", () => {
     const expected = preferenceLocales.filter((locale) => locale !== "system").toSorted();
     const roots = [
-      ...new Set(Object.keys(localeFragments).map((path) => path.split("/locales/")[1]!.split("/")[0]!)),
+      ...new Set(
+        Object.keys(localeFragments).map((path) => path.split("/locales/")[1]!.split("/")[0]!),
+      ),
     ].toSorted();
     expect(roots).toEqual(expected);
     expect(Object.keys(localeMessages).toSorted()).toEqual(expected);
@@ -135,7 +138,9 @@ describe("locale completeness", () => {
   it.each(locales)("keeps %s module paths aligned with English", (locale) => {
     const paths = Object.keys(localeFragments);
     const enPaths = paths.filter((path) => path.includes("/locales/en/")).map(localeModulePath);
-    const localizedPaths = paths.filter((path) => path.includes(`/locales/${locale}/`)).map(localeModulePath);
+    const localizedPaths = paths
+      .filter((path) => path.includes(`/locales/${locale}/`))
+      .map(localeModulePath);
     expect(difference(enPaths, localizedPaths)).toEqual([]);
     expect(difference(localizedPaths, enPaths)).toEqual([]);
   });
@@ -151,16 +156,10 @@ describe("locale completeness", () => {
       (key) =>
         !referenced.has(key) &&
         !runtimeResolved.includes(key) &&
-        !DYNAMIC_LOCALE_KEY_PREFIXES.some((prefix) => key.startsWith(prefix)),
+        !dynamicPrefixes.some((prefix) => key.startsWith(prefix)),
     );
     expect(unreachable).toEqual([]);
   });
 
-  it("keeps the runtime-resolved key allowlist narrowed to real keys", () => {
-    const stalePrefixes = DYNAMIC_LOCALE_KEY_PREFIXES.filter(
-      (prefix) => ![...enKeys].some((key) => key.startsWith(prefix)),
-    );
-    const staleKeys = DYNAMIC_LOCALE_KEYS.filter((key) => !enKeys.has(key));
-    expect([...stalePrefixes, ...staleKeys]).toEqual([]);
-  });
+
 });

@@ -16,5 +16,10 @@
     "unavailable": "Transkriptdaten sind nicht verfügbar; Bitte analysieren Sie zuerst die Medien.",
     "generate": "Generieren Sie Kapitel und Zusammenfassungen",
     "regenerate": "Kapitel und Zusammenfassung neu erstellen"
+  },
+  "visual": {
+    "empty": "Noch keine Bildanalyse",
+    "keywords": "Visuelle Schlüsselwörter",
+    "adoptKeyword": "„{keyword}“ zu Schlagwörtern hinzufügen"
   }
 }

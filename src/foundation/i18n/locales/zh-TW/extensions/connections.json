@@ -13,7 +13,6 @@
     "savePermissions": "儲存工具權限"
   },
   "add": "新增連線實例",
-  "configure": "配置",
   "check": "檢查連接並讀取目錄",
   "empty": "該服務尚未新增連線實例",
   "cleanupPending": "更改已儲存，但清理尚未完成。相關帳號仍不可用。",

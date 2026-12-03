@@ -16,5 +16,10 @@
     "unavailable": "Transcript data is unavailable; please analyze the media first.",
     "generate": "Generate chapters & summary",
     "regenerate": "Regenerate chapters & summary"
+  },
+  "visual": {
+    "empty": "No image analysis yet",
+    "keywords": "Visual keywords",
+    "adoptKeyword": "Add \"{keyword}\" to tags"
   }
 }
