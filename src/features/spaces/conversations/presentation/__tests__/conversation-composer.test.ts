@@ -96,19 +96,19 @@ describe("Agent composer", () => {
       // A conversation that is not ready yet disables sending; it must not offer to stop an answer
       // that was never asked for.
       await wrapper.setProps({ disabled: true });
-      expect(labelled("spaces.conversation.stop")).toBeUndefined();
+      expect(labelled("common.stop")).toBeUndefined();
       expect(labelled("spaces.conversation.input.blocked.notReady")?.props("disabled")).toBe(true);
 
       // A request that has not been accepted yet has no run to pull: the control is there, so the
       // button does not move under the pointer, but it cannot lie about being able to stop.
       await wrapper.setProps({ disabled: false, running: true });
       expect(labelled("spaces.conversation.input.send")).toBeUndefined();
-      expect(labelled("spaces.conversation.stop")?.props("disabled")).toBe(true);
+      expect(labelled("common.stop")?.props("disabled")).toBe(true);
       expect(labelled("common.pause")).toBeUndefined();
 
       await wrapper.setProps({ cancellable: true, canPause: true });
-      expect(labelled("spaces.conversation.stop")?.props("disabled")).toBe(false);
-      await labelled("spaces.conversation.stop")!.trigger("click");
+      expect(labelled("common.stop")?.props("disabled")).toBe(false);
+      await labelled("common.stop")!.trigger("click");
       expect(wrapper.emitted("cancel")).toHaveLength(1);
       await labelled("common.pause")!.trigger("click");
       expect(wrapper.emitted("pause")).toHaveLength(1);
