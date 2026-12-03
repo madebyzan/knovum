@@ -10,7 +10,7 @@ Knovum is a free, MIT-licensed, **local-first AI knowledge workspace**. The arc 
 - Canonical description (EN): `Knovum is a local-first AI knowledge workspace that brings your sources, ideas, research, and creative work together. Collect information, connect knowledge, explore with AI, and create with confidence — all in one visual workspace.`
 - 规范描述（ZH）：`Knovum 是一个以本地数据为核心的 AI 知识工作空间。它把笔记、网页、文档、视频和录音汇集到一个视觉空间，让你建立知识之间的联系，利用 AI 深入研究，并将已有知识转化成新的内容与作品。`
 
-Lead with that arc. The canvas is where the work happens, so it may appear inside a sentence about a workflow; it is not the product claim, and neither `infinite canvas` nor the `JSON Canvas` import/export format belongs in a title, hero, or share headline. Citations are the supporting detail, not the whole story.
+Lead with that arc. The canvas is where the work happens, so it may appear inside a sentence about a workflow; it is not the product claim. On the core product pages (`index.html`, `product.html`, `download.html`, `about.html`) neither `infinite canvas` nor the `JSON Canvas` import/export format belongs in a title, hero, or share headline. `guides/infinite-canvas-for-research.html` keeps the phrase because the canvas is that article's own subject, not the product claim. Citations are the supporting detail, not the whole story.
 
 The website should consistently communicate three things:
 
