@@ -69,11 +69,11 @@ describe("model spec inspection", () => {
     await wrapper.get('[data-testid="model-spec-toggle"]').trigger("click");
 
     const references = wrapper.get('[data-testid="model-spec-references-image"]');
-    expect(references.text()).toContain(message("settings.ai.models.spec.referencesLabel"));
-    expect(references.text()).toContain(message("settings.ai.models.spec.references", { count: 3 }));
+    expect(references.text()).toContain(message("settings.ai.models.spec.references.label"));
+    expect(references.text()).toContain(message("settings.ai.models.spec.references.count", { count: 3 }));
     expect(references.text()).toContain(message("settings.ai.models.spec.perImageSize", { size: "10 MiB" }));
     const frames = wrapper.get('[data-testid="model-spec-frames-image"]');
-    expect(frames.text()).toContain(message("settings.ai.models.spec.framesLabel"));
+    expect(frames.text()).toContain(message("settings.ai.models.spec.frames"));
     expect(frames.text()).toContain("1:1");
     expect(frames.text()).not.toContain("文生图");
     expect(wrapper.text()).not.toContain("10485760");
@@ -85,10 +85,10 @@ describe("model spec inspection", () => {
     await wrapper.get('[data-testid="model-spec-toggle"]').trigger("click");
 
     const durations = wrapper.get('[data-testid="model-spec-durations"]');
-    expect(durations.text()).toContain(message("settings.ai.models.spec.durationSeconds", { seconds: 5 }));
-    expect(durations.text()).toContain(message("settings.ai.models.spec.durationSeconds", { seconds: 10 }));
+    expect(durations.text()).toContain(message("settings.ai.models.spec.durations.seconds", { seconds: 5 }));
+    expect(durations.text()).toContain(message("settings.ai.models.spec.durations.seconds", { seconds: 10 }));
     const references = wrapper.get('[data-testid="model-spec-references-video"]');
-    expect(references.text()).toContain(message("settings.ai.models.spec.references", { count: 1 }));
+    expect(references.text()).toContain(message("settings.ai.models.spec.references.count", { count: 1 }));
     expect(references.text()).toContain(message("settings.ai.models.spec.perImageSize", { size: "8.0 MiB" }));
     expect(wrapper.text()).not.toContain("8388608");
     expect(wrapper.get('[data-testid="model-spec-frames-video"]').text()).toContain("16:9");
@@ -108,7 +108,7 @@ describe("model spec inspection", () => {
     expect(wrapper.findAll('[data-testid^="model-spec-references"]')).toHaveLength(1);
     expect(wrapper.find('[data-testid="model-spec-references-image"]').exists()).toBe(false);
     expect(wrapper.get('[data-testid="model-spec-references"]').text()).toContain(
-      message("settings.ai.models.spec.references", { count: 3 }),
+      message("settings.ai.models.spec.references.count", { count: 3 }),
     );
     wrapper.unmount();
   });
