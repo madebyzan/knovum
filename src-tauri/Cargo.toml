@@ -191,7 +191,7 @@ quicklook = "0.2.2"
 
 # Windows Shell owns document thumbnails. Opening content to look at uses the associated app.
 [target.'cfg(target_os = "windows")'.dependencies]
-windows-version = "=0.1.7"
+windows-version = "=0.100.0"
 windows = { version = "0.62.2", features = [
   "Data_Pdf",
   "Foundation",
