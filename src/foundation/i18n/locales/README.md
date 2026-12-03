@@ -127,7 +127,9 @@ Run `pnpm exec vitest run src/foundation/i18n/__tests__` after locale changes. T
 6. Collision-free normalized paths, nonempty groups and nonblank string leaves.
 
 Declare runtime-resolved keys in `dynamic-keys.ts`, preferring exact keys or a small serialized
-value map. Do not exempt a broad namespace to silence one missing reference. Update all languages,
+value map. Every prefix exemption must name its owning capability (a path relative to `src/`) and explain why
+the value cannot be resolved statically. Prefixes must not overlap, and exact declarations must remain outside prefix
+exemptions. Do not exempt a broad namespace to silence one missing reference. Update all languages,
 all consumers and declarations together; do not introduce compatibility aliases.
 
 English messages remain eagerly loaded so desktop startup and fallback rendering never wait on
