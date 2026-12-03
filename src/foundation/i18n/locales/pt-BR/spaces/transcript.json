@@ -23,8 +23,7 @@
     "copied": "Transcrição copiada",
     "export": "Exportar transcrição",
     "exportTxt": "Exportar texto (.txt)",
-    "exportSrt": "Exportar legendas (.srt)",
-    "editClearsInsights": "Salvar edições na transcrição limpa o resumo e os capítulos gerados."
+    "exportSrt": "Exportar legendas (.srt)"
   },
   "speakers": {
     "title": "Faixas de alto-falante",

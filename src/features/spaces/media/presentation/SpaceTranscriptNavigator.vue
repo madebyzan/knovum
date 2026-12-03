@@ -23,7 +23,6 @@ const props = defineProps<{
   segments: SpaceTranscriptSegment[];
   speakerTracks?: readonly SpaceMediaTranscript["speakerTracks"][number][] | undefined;
   transcriptRevision?: number | undefined;
-  hasInsights?: boolean;
   currentMs?: number;
   disabled?: boolean;
   alignmentDisabled?: boolean;
@@ -150,7 +149,6 @@ async function remeasure() {
               :segment="segments[visibleIndices[row.index]!]!"
               :index="visibleIndices[row.index]!"
               :speaker="speakerFor(visibleIndices[row.index]!)"
-              :has-insights="hasInsights"
               :active="visibleIndices[row.index] === activeIndex"
               :selected="selected.includes(segments[visibleIndices[row.index]!]!.id)"
               :selection-active="selected.length > 0"

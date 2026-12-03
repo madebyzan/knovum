@@ -23,8 +23,7 @@
     "copied": "Transkript kopiert",
     "export": "Transkript exportieren",
     "exportTxt": "Als Text exportieren (.txt)",
-    "exportSrt": "Als Untertitel exportieren (.srt)",
-    "editClearsInsights": "Das Speichern von Transkriptänderungen löscht generierte Zusammenfassungen und Kapitel."
+    "exportSrt": "Als Untertitel exportieren (.srt)"
   },
   "speakers": {
     "title": "Sprecherspuren",

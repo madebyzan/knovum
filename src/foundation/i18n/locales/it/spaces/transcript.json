@@ -23,8 +23,7 @@
     "copied": "Trascrizione copiata",
     "export": "Esporta trascrizione",
     "exportTxt": "Esporta testo (.txt)",
-    "exportSrt": "Esporta sottotitoli (.srt)",
-    "editClearsInsights": "Salvare le modifiche alla trascrizione cancellerà riepilogo e capitoli generati."
+    "exportSrt": "Esporta sottotitoli (.srt)"
   },
   "speakers": {
     "title": "Tracce del relatore",

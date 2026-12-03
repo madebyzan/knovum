@@ -23,8 +23,7 @@
     "copied": "已複製轉錄全文",
     "export": "匯出轉錄",
     "exportTxt": "匯出純文字 (.txt)",
-    "exportSrt": "匯出字幕 (.srt)",
-    "editClearsInsights": "儲存轉錄修改將清除已生成的摘要與章節，儲存後可重新生成。"
+    "exportSrt": "匯出字幕 (.srt)"
   },
   "speakers": {
     "title": "說話者軌道",
