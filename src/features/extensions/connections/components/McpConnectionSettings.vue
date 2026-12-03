@@ -34,6 +34,7 @@ const dirty = computed(
 );
 let admittedSave: Promise<boolean> | undefined;
 const checking = useMcpCatalogCheck(() => props.connection, catalog);
+const mutationError = computed(() => changes.error.value || checking.error.value);
 watch(
   () => [props.connection.id, props.connection.revision],
   () => {
@@ -136,9 +137,6 @@ onScopeDispose(unregister);
           @check="checking.mutate(connection)"
         />
       </div>
-      <p v-if="changes.error.value || checking.error.value" role="alert" class="text-caption text-fg-danger">
-        {{ getErrorMessage(changes.error.value || checking.error.value) }}
-      </p>
       <p v-if="hasConflict" role="alert" class="text-caption text-fg-warning">
         {{ $t("extensions.connections.conflict") }}
       </p>
@@ -155,10 +153,10 @@ onScopeDispose(unregister);
         :checking="checking.isPending.value"
         @check="checking.mutate(connection)"
       />
-      <p v-if="changes.error.value || checking.error.value" role="alert" class="text-caption text-fg-danger">
-        {{ getErrorMessage(changes.error.value || checking.error.value) }}
-      </p>
     </div>
+    <p v-if="mutationError" role="alert" class="text-caption text-fg-danger">
+      {{ getErrorMessage(mutationError) }}
+    </p>
     <McpCatalogBrowser
       v-if="catalog"
       :key="connection.revision"

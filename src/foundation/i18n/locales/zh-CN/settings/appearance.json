@@ -46,5 +46,24 @@
       "russian": "Русский",
       "brazilianPortuguese": "巴西葡萄牙语"
     }
+  },
+  "startup": {
+    "title": "启动",
+    "restoreWorkspace": {
+      "label": "启动时恢复上次工作区",
+      "description": "重新打开上次会话中的标签页、画布视图和侧边栏。"
+    }
+  },
+  "canvas": {
+    "title": "画布",
+    "pattern": {
+      "label": "背景图案",
+      "description": "选择点阵、网格或纯净无图案画布。"
+    },
+    "patterns": {
+      "dots": "点阵",
+      "grid": "网格",
+      "none": "纯净"
+    }
   }
 }

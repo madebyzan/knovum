@@ -1,4 +1,5 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { useEventListener } from "@vueuse/core";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../foundation/errors/error-format";
@@ -24,10 +25,5 @@ function follow(event: MouseEvent): void {
 
 export function installLinkPolicy(): () => void {
   // `click` covers modified clicks; a middle click arrives only as `auxclick`.
-  document.addEventListener("click", follow);
-  document.addEventListener("auxclick", follow);
-  return () => {
-    document.removeEventListener("click", follow);
-    document.removeEventListener("auxclick", follow);
-  };
+  return useEventListener(document, ["click", "auxclick"], follow);
 }

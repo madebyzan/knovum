@@ -7,7 +7,7 @@ import UiActionHelp from "../../../../shared/ui/UiActionHelp.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
 import type { ImageActionHelp } from "../../canvas/presentation/images/image-action-help";
-import type { ImageRemovalMode } from "../../knowledge-derivations/image-removal-session-store";
+import type { ImageRemovalMode } from "../../derivation/image-removal-session-store";
 import SpaceImageRangeSlider from "./SpaceImageRangeSlider.vue";
 
 const props = defineProps<{

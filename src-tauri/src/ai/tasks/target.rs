@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::ai::{
     contracts::ExternalAgentKind,
-    models::{ModelExecutionTarget, ModelTargetSelection},
+    contracts::{ModelExecutionTarget, ModelTargetSelection},
 };
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq, schemars::JsonSchema, ts_rs::TS)]

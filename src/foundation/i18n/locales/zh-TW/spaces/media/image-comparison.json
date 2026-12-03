@@ -8,5 +8,11 @@
   "actualSize": "實際尺寸",
   "preparing": "正在準備原圖…",
   "zoomIn": "放大",
-  "zoomOut": "縮小"
+  "zoomOut": "縮小",
+  "modeSplit": "滑桿對比",
+  "modeSideBySide": "並排對比",
+  "holdOriginal": "按住看原圖",
+  "holdSpaceHint": "按住空白鍵看原圖",
+  "viewingOriginal": "正在檢視原圖",
+  "resetDivider": "按兩下置中分割線"
 }

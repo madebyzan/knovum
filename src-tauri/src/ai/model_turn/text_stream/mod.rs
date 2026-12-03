@@ -1,11 +1,11 @@
 use futures::{Stream, StreamExt};
-use genai::{adapter::AdapterKind, chat::ChatStreamEvent, Client};
+use genai::{adapter::AdapterKind, chat::ChatStreamEvent};
 use tokio_util::sync::CancellationToken;
 
 use super::{to_genai_options, to_genai_request, wire::service_target};
 use crate::ai::{
     contracts::{ModelTurnRequest, StreamFrame, StreamFrameStream, TokenUsage},
-    transport::SecurityContext,
+    transport::{response, SecurityContext},
     usage::UsagePurpose,
 };
 use crate::foundation::app_error::{AppError, AppResult};
@@ -26,11 +26,14 @@ pub(super) async fn stream_text(
     let options = to_genai_options(&request)
         .with_capture_usage(true)
         .with_capture_tool_calls(true);
-    let client = Client::default();
+    let client = super::genai_streaming_client();
     let response = tokio::select! {
         biased;
         _ = cancellation.cancelled() => return Err(AppError::cancelled("Text stream was cancelled")),
-        response = client.exec_chat_stream(target, to_genai_request(&request)?, Some(&options)) => response.map_err(provider_error)?,
+        response = client.exec_chat_stream(target, to_genai_request(&request)?, Some(&options)) => {
+            // `response` names the bound value here, so the owner is written by full path.
+            response.map_err(crate::ai::transport::response::provider_failure)?
+        },
     };
     Ok(text_frames(
         response.stream,
@@ -98,7 +101,7 @@ fn text_frames(
                     }
                     Ok(None) if terminal => return None,
                     Ok(None) => {}
-                    Err(error) => return Some((Err(provider_error(error)), None)),
+                    Err(error) => return Some((Err(response::provider_failure(error)), None)),
                 }
             }
         },
@@ -126,10 +129,6 @@ fn map_event(event: ChatStreamEvent) -> genai::Result<Option<StreamFrame>> {
 
 fn token_usage(usage: genai::chat::Usage) -> Option<TokenUsage> {
     crate::ai::usage::from_provider_usage(usage)
-}
-
-fn provider_error(error: genai::Error) -> AppError {
-    AppError::new("provider_request_failed", error.to_string())
 }
 
 #[cfg(test)]

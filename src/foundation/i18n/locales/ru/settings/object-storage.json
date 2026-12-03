@@ -4,16 +4,24 @@
   "connection": {
     "title": "Подключение",
     "description": "Расположение и идентификатор хранилища. Учётные данные хранятся отдельно в локальной базе секретов.",
-    "endpoint": "Эндпоинт",
-    "endpointPlaceholder": "https://cos.ap-guangzhou.myqcloud.com",
-    "region": "Регион",
-    "regionPlaceholder": "ap-guangzhou",
-    "bucket": "Бакет",
-    "publicBaseUrl": "Публичный базовый URL",
-    "publicBaseUrlDescription": "Необязательный публичный домен бакета или CDN для загруженных объектов.",
-    "endpointDescription": "Эндпоинт",
-    "regionDescription": "Регион",
-    "bucketDescription": "Бакет"
+    "endpoint": {
+      "label": "Эндпоинт",
+      "placeholder": "https://cos.ap-guangzhou.myqcloud.com",
+      "description": "Эндпоинт"
+    },
+    "region": {
+      "label": "Регион",
+      "placeholder": "ap-guangzhou",
+      "description": "Регион"
+    },
+    "bucket": {
+      "label": "Бакет",
+      "description": "Бакет"
+    },
+    "publicBaseUrl": {
+      "label": "Публичный базовый URL",
+      "description": "Необязательный публичный домен бакета или CDN для загруженных объектов."
+    }
   },
   "credentials": {
     "title": "Учётные данные",

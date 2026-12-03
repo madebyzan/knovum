@@ -8,5 +8,11 @@
   "actualSize": "Originalgröße",
   "preparing": "Original wird vorbereitet…",
   "zoomIn": "Vergrößern",
-  "zoomOut": "Verkleinern"
+  "zoomOut": "Verkleinern",
+  "modeSplit": "Teilen",
+  "modeSideBySide": "Nebeneinander",
+  "holdOriginal": "Gedrückt halten: Original",
+  "holdSpaceHint": "Leertaste halten: Original",
+  "viewingOriginal": "Originalansicht",
+  "resetDivider": "Doppelklick zum Zentrieren"
 }

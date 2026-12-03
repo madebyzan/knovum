@@ -6,14 +6,8 @@
   },
   "nodeActions": {
     "label": "Knotenaktionen",
-    "openOriginal": "Original öffnen",
     "goToTarget": "Zum Ziel gehen",
-    "viewLarge": "Bild anzeigen",
-    "openVideo": "Video öffnen",
-    "openAudio": "Audio öffnen",
-    "viewCode": "Code anzeigen",
-    "openFile": "Datei öffnen",
-    "export": "Exportieren"
+    "openLink": "Link öffnen"
   },
   "zoom": {
     "out": "Herauszoomen",
@@ -35,7 +29,6 @@
   "layerOrder": "Ebenenreihenfolge",
   "selection": {
     "label": "Auswahl",
-    "selectAll": "Alle auswählen",
     "delete": "Ausgewählte löschen",
     "toggleLock": "Auswahl sperren oder entsperren"
   },
@@ -179,5 +172,9 @@
     "hide": "Minikarte ausblenden",
     "toggle": "Minikarte ein-/ausblenden",
     "viewport": "Aktueller Ansichtsbereich"
+  },
+  "background": {
+    "title": "Leinwandhintergrund",
+    "cyclePattern": "Hintergrundmuster der Leinwand wechseln"
   }
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Languages, Square } from "@lucide/vue";
+import { Square } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed, onMounted, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -120,7 +120,7 @@ function selectLanguage(value: string) {
 </script>
 
 <template>
-  <section class="space-y-2 rounded-md border border-stroke-default bg-surface-raised p-2.5">
+  <section class="space-y-2">
     <p class="text-caption leading-relaxed text-fg-secondary">
       {{ t("spaces.speech.translation.description") }}
     </p>
@@ -151,11 +151,11 @@ function selectLanguage(value: string) {
     </div>
     <div class="flex flex-wrap items-end gap-2">
       <label class="min-w-44 flex-1 space-y-1 text-caption-sm font-medium text-fg-secondary">
-        <span>{{ t("spaces.speech.translation.terms") }}</span>
+        <span>{{ t("spaces.speech.translation.terms.label") }}</span>
         <UiInput
           size="sm"
           v-model="preservedTerms"
-          :placeholder="t('spaces.speech.translation.termsPlaceholder')"
+          :placeholder="t('spaces.speech.translation.terms.placeholder')"
           :disabled="disabled || translating"
         />
       </label>
@@ -165,7 +165,7 @@ function selectLanguage(value: string) {
           variant="secondary"
           :disabled="disabled || translating || !target || lineCount === 0"
           @click="translate"
-          ><Languages class="size-3.5" />{{ t("spaces.speech.translation.translate") }}</UiButton
+          >{{ t("spaces.speech.translation.start") }}</UiButton
         >
         <UiButton v-if="activeRunId" size="sm" variant="dangerSubtle" :disabled="cancelling" @click="cancel">
           <Square class="size-3.5" />{{ t("spaces.speech.translation.cancel") }}

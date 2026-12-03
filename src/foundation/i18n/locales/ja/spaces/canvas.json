@@ -6,14 +6,8 @@
   },
   "nodeActions": {
     "label": "ノード アクション",
-    "openOriginal": "オリジナルを開く",
     "goToTarget": "ターゲットに移動",
-    "viewLarge": "画像を表示",
-    "openVideo": "ビデオを開く",
-    "openAudio": "オープン オーディオ",
-    "viewCode": "コードの表示",
-    "openFile": "ファイルを開く",
-    "export": "エクスポート"
+    "openLink": "リンクを開く"
   },
   "zoom": {
     "out": "ズームアウト",
@@ -35,7 +29,6 @@
   "layerOrder": "レイヤー順序",
   "selection": {
     "label": "選択",
-    "selectAll": "すべて選択",
     "delete": "選択したものを削除",
     "toggleLock": "選択をロックまたはロック解除する"
   },
@@ -179,5 +172,9 @@
     "hide": "ミニマップを非表示",
     "toggle": "ミニマップを切り替え",
     "viewport": "現在の表示範囲"
+  },
+  "background": {
+    "title": "キャンバス背景",
+    "cyclePattern": "キャンバス背景パターンを切り替え"
   }
 }

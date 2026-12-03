@@ -1,43 +1,24 @@
-import { pdfFindAnchor } from "./pdf-find-anchor";
+import { clamp } from "es-toolkit";
 
-/** Directory the build copies the pdf.js worker, decoders and font data into; see `vite.config.ts`. */
-const RESOURCES = "/pdfjs";
-const MIN_SCALE = 0.25;
-const MAX_SCALE = 5;
-const ZOOM_STEP = 1.2;
+import {
+  dispatchPdfFind,
+  loadPdfJs,
+  PDF_RESOURCES,
+  type PdfReaderOpening,
+  type PdfReaderSession,
+  type PdfSearchMatches,
+} from "./pdf-editor-params";
+import { pdfFindAnchor } from "./pdf-find-anchor";
+import { loadPdfOutline } from "./pdf-outline";
+import { renderPdfPageThumbnail, renderPdfRegionPng } from "./pdf-region-render";
+import { createPdfScaleController } from "./pdf-scale";
+
 const FIND_NOT_FOUND = 1;
 
-export interface PdfReaderOpening {
-  container: HTMLDivElement;
-  viewer: HTMLDivElement;
-  url: string;
-  page: number;
-  passage: string | undefined;
-  onPageChange: (page: number, pageCount: number) => void;
-}
-
-export interface PdfReaderSession {
-  goToPage(page: number): void;
-  zoom(direction: 1 | -1): void;
-  fitWidth(): void;
-  close(): Promise<void>;
-}
-
-/** pdf.js is large and only a reader needs it, so it loads with the first document opened. */
-async function loadPdfJs() {
-  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-  // The viewer bundle reads the core library from this global at evaluation time.
-  Object.assign(globalThis, { pdfjsLib: pdfjs });
-  pdfjs.GlobalWorkerOptions.workerSrc = `${RESOURCES}/pdf.worker.min.mjs`;
-  const viewer = await import("pdfjs-dist/legacy/web/pdf_viewer.mjs");
-  await import("pdfjs-dist/legacy/web/pdf_viewer.css");
-  return { pdfjs, viewer };
-}
-
 /**
- * Opens a document at a cited page and marks the cited passage. The view, its text layer and the
- * search are pdf.js's own; this module only says where to look. A page without a text layer, such
- * as an unrecognized scan, has nothing to mark and is simply shown.
+ * Opens an immutable PDF in Mozilla pdf.js with text layer, find controller, bookmark outline,
+ * thumbnail & crop renderers, and spread/rotation controls. Annotations live in Knovum's SQLite
+ * overlay rather than mutating the PDF binary on disk.
  */
 export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReaderSession> {
   const { pdfjs, viewer: components } = await loadPdfJs();
@@ -51,65 +32,107 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     linkService,
     findController,
     removePageBorders: true,
+    annotationEditorMode: pdfjs.AnnotationEditorType.NONE,
   });
   linkService.setViewer(viewer);
 
   const task = pdfjs.getDocument({
     url: opening.url,
-    cMapUrl: `${RESOURCES}/cmaps/`,
+    cMapUrl: `${PDF_RESOURCES}/cmaps/`,
     cMapPacked: true,
-    standardFontDataUrl: `${RESOURCES}/standard_fonts/`,
-    wasmUrl: `${RESOURCES}/wasm/`,
-    iccUrl: `${RESOURCES}/iccs/`,
+    standardFontDataUrl: `${PDF_RESOURCES}/standard_fonts/`,
+    wasmUrl: `${PDF_RESOURCES}/wasm/`,
+    iccUrl: `${PDF_RESOURCES}/iccs/`,
     enableXfa: false,
   });
-  const document = await task.promise;
+  const doc = await task.promise;
 
-  const find = (query: string) => {
-    eventBus.dispatch("find", {
-      source: null,
-      type: "",
-      query,
-      caseSensitive: false,
-      entireWord: false,
-      highlightAll: false,
-      findPrevious: false,
-      matchDiacritics: false,
-    });
-  };
   const passage = opening.passage?.replace(/\s+/g, " ").trim();
   let anchor = passage ? pdfFindAnchor(passage) : undefined;
-  eventBus.on("updatefindcontrolstate", ({ state }: { state: number }) => {
-    if (state !== FIND_NOT_FOUND || !anchor || anchor === passage) return;
-    const query = anchor;
-    anchor = undefined;
-    find(query);
+  const scale = createPdfScaleController(opening.container, viewer);
+
+  eventBus.on(
+    "updatefindcontrolstate",
+    ({ state, matchesCount }: { state: number; matchesCount?: PdfSearchMatches }) => {
+      if (matchesCount) opening.onMatches?.(matchesCount);
+      if (state !== FIND_NOT_FOUND || !anchor || anchor === passage) return;
+      const query = anchor;
+      anchor = undefined;
+      dispatchPdfFind(eventBus, query);
+    },
+  );
+  eventBus.on("updatefindmatchescount", ({ matchesCount }: { matchesCount: PdfSearchMatches }) => {
+    opening.onMatches?.(matchesCount);
   });
-  eventBus.on("pagechanging", ({ pageNumber }: { pageNumber: number }) => {
-    opening.onPageChange(pageNumber, document.numPages);
-  });
+  eventBus.on("pagechanging", ({ pageNumber }: { pageNumber: number }) =>
+    opening.onPageChange(pageNumber, doc.numPages),
+  );
+  eventBus.on("pagerendered", ({ pageNumber }: { pageNumber: number }) =>
+    opening.onPageRendered?.(pageNumber),
+  );
+  eventBus.on("annotationlayerrendered", ({ pageNumber }: { pageNumber: number }) =>
+    opening.onPageRendered?.(pageNumber),
+  );
+  eventBus.on("scalechanging", ({ scale: nextScale }: { scale: number }) =>
+    opening.onScaleChange?.(Math.round(nextScale * 100)),
+  );
   eventBus.on("pagesinit", () => {
-    viewer.currentScaleValue = "page-width";
-    const page = Math.min(Math.max(opening.page, 1), document.numPages);
+    const page = clamp(opening.page, 1, doc.numPages);
     viewer.currentPageNumber = page;
-    opening.onPageChange(page, document.numPages);
-    if (passage) find(passage);
+    scale.markReady();
+    opening.onPageChange(page, doc.numPages);
+    opening.onScaleChange?.(Math.round(viewer.currentScale * 100));
+    if (passage) dispatchPdfFind(eventBus, passage);
   });
-  viewer.setDocument(document);
-  linkService.setDocument(document);
+
+  viewer.setDocument(doc);
+  linkService.setDocument(doc);
+  void loadPdfOutline(doc).then((entries) => opening.onOutline?.(entries));
 
   return {
-    goToPage(page) {
-      viewer.currentPageNumber = Math.min(Math.max(page, 1), document.numPages);
+    goToPage: (page) => {
+      viewer.currentPageNumber = clamp(page, 1, doc.numPages);
     },
-    zoom(direction) {
-      const scale = viewer.currentScale * ZOOM_STEP ** direction;
-      viewer.currentScale = Math.min(Math.max(scale, MIN_SCALE), MAX_SCALE);
+    navigate(page, nextPassage) {
+      viewer.currentPageNumber = clamp(page, 1, doc.numPages);
+      const normalized = nextPassage?.replace(/\s+/g, " ").trim();
+      anchor = normalized ? pdfFindAnchor(normalized) : undefined;
+      if (normalized) dispatchPdfFind(eventBus, normalized);
     },
-    fitWidth() {
-      viewer.currentScaleValue = "page-width";
+    zoom: (direction) => scale.zoom(direction),
+    resetFit: () => scale.resetFit(),
+    fitWidth: () => scale.fitWidth(),
+    fitPage: () => scale.fitPage(),
+    setSpreadMode: (mode) => {
+      viewer.spreadMode = mode;
+      scale.refit();
     },
+    rotate: (delta) => {
+      viewer.pagesRotation = (viewer.pagesRotation + delta + 360) % 360;
+      scale.refit();
+    },
+    find(query, direction) {
+      anchor = undefined;
+      if (!query.trim()) {
+        dispatchPdfFind(eventBus, "");
+        opening.onMatches?.({ current: 0, total: 0 });
+        return;
+      }
+      dispatchPdfFind(eventBus, query, {
+        type: direction ? "again" : "",
+        findPrevious: direction === "prev",
+        highlightAll: true,
+      });
+    },
+    clearFind() {
+      anchor = undefined;
+      dispatchPdfFind(eventBus, "");
+      opening.onMatches?.({ current: 0, total: 0 });
+    },
+    renderThumbnail: (page, canvas, width) => renderPdfPageThumbnail(doc, page, canvas, width),
+    renderRegionPng: (page, rect) => renderPdfRegionPng(doc, page, rect, viewer.pagesRotation),
     async close() {
+      scale.dispose();
       viewer.setDocument(null);
       linkService.setDocument(null);
       await task.destroy();

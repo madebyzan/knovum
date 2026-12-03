@@ -20,11 +20,9 @@ async function toggle() {
     if (!isApplicationLeaveCancelled(cause)) navigationError.value = getErrorMessage(cause);
     return;
   }
-  void changes
-    .mutateAsync(async () => {
-      await updateMcpConnection({ ...props.connection, enabled: !props.connection.enabled });
-    })
-    .catch(() => {});
+  void changes.run(async () => {
+    await updateMcpConnection({ ...props.connection, enabled: !props.connection.enabled });
+  });
 }
 </script>
 <template>

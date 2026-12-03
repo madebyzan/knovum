@@ -108,6 +108,10 @@ When adding or removing an IPC command, review the Rust handler, build-time plug
 
 Editor text transformations use `plugin:ai|transform_editor_text_stream`; translation uses
 `plugin:ai|translate_text_stream`. Both operations stream progress and retain explicit cancellation.
+`plugin:ai|describe_model_spec` answers what one provider model accepts — its input modes, frames,
+lengths and reference budgets — from the verified catalog in [system-architecture.md](system-architecture.md)
+§Remote model contracts. It is a read of static data, so a control offers only what the selected
+model accepts instead of discovering a refusal after a Run started.
 Internal provider completion APIs keep their model terminology. Spaces generation enters `start_space_action` with a concrete versioned Action ID;
 transformations use `derive_image`, and deterministic
 video edits use `render_video_edit`; subtitle burn-in uses the `add-video-subtitles` Action and

@@ -12,16 +12,28 @@ const props = defineProps<{
   id: string;
   data: SpaceImagePayload;
   loadState: "idle" | "loading" | "ready" | "failed";
+  rasterReady?: boolean;
+  rasterError?: boolean;
   imageRect: { left: number; top: number; width: number; height: number } | undefined;
 }>();
 const { t } = useI18n();
 const session = useImageEditSessionStore();
 const work = computed(() => nodePayloadWork(props.data));
-const unavailableWork = computed<Pick<CanvasNodeWork, "phase" | "labelKey"> | undefined>(() => {
-  if (props.loadState === "failed")
-    return { phase: "failed", labelKey: "spaces.processing.imageUnavailable" };
-  if (props.loadState === "loading") return { phase: "active", labelKey: "spaces.processing.loadingImage" };
-  return work.value?.surface === "content" ? work.value : undefined;
+const effectiveLoadState = computed(() =>
+  props.rasterError
+    ? "failed"
+    : props.loadState === "ready" && props.rasterReady === false
+      ? "loading"
+      : props.loadState,
+);
+const unavailableWork = computed<
+  (Pick<CanvasNodeWork, "phase" | "labelKey"> & { appearance: "work" | "loading" }) | undefined
+>(() => {
+  if (effectiveLoadState.value === "failed")
+    return { phase: "failed", labelKey: "spaces.processing.imageUnavailable", appearance: "work" };
+  if (effectiveLoadState.value === "loading")
+    return { phase: "active", labelKey: "spaces.processing.loadingImage", appearance: "loading" };
+  return work.value?.surface === "content" ? { ...work.value, appearance: "work" } : undefined;
 });
 const applyingRegion = computed<CSSProperties | undefined>(() => {
   const active = session.active;
@@ -51,6 +63,7 @@ const applyingRegion = computed<CSSProperties | undefined>(() => {
         :node-id="id"
         :label="t(unavailableWork.labelKey)"
         :phase="unavailableWork.phase"
+        :appearance="unavailableWork.appearance"
       />
     </div>
   </Transition>

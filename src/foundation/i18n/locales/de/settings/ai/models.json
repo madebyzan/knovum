@@ -11,9 +11,32 @@
     "text": "Textgenerierung",
     "vision": "Visuelles Verständnis",
     "image": "Bildgenerierung",
-    "video": "Videogenerierung"
+    "video": "Videogenerierung",
+    "matchCatalog": "Katalog übernehmen",
+    "notInCatalog": "Der Katalog führt {capabilities} nicht auf; Aufrufe können fehlschlagen.",
+    "notInCatalogHint": "Laut Katalog unterstützt dieses Modell diese Fähigkeit nicht.",
+    "releasesDefaults": "Beim Speichern wird das Standardmodell für {purposes} entfernt.",
+    "embedding": "Embedding"
   },
-  "inUse": "Dieses Modell ist im Einsatz. Ändern Sie die Aufgabenstandards, bevor Sie ausgewählte Funktionen oder das Modell entfernen.",
+  "spec": {
+    "title": "Modellspezifikation",
+    "checking": "Modellspezifikation wird geprüft…",
+    "references": {
+      "label": "Referenzbilder",
+      "count": "bis zu {count}"
+    },
+    "perImageSize": "{size} je Bild",
+    "frames": "Seitenverhältnisse",
+    "durations": {
+      "label": "Dauer",
+      "seconds": "{seconds} s"
+    },
+    "provenance": {
+      "label": "Quelle",
+      "catalog": "Katalog",
+      "protocol": "Anbieter-Standard"
+    }
+  },
   "title": "Modelle",
   "count": "{count}-Modell | {count}-Modelle",
   "add": "Modell hinzufügen",
@@ -22,5 +45,10 @@
   "builtinAgent": {
     "enabled": "Wird für den integrierten Agenten verwendet",
     "help": "Nur Modelle mit Tool-Aufrufen können aktiviert werden. Kontext- und Ausgabelimits werden automatisch anhand des Modells erkannt."
-  }
+  },
+  "fetchModels": "Verfügbare Modelle abrufen",
+  "selectModel": "Modell auswählen",
+  "fetchingModels": "Verfügbare Modelle werden geladen…",
+  "noModelsFound": "Dieser Endpunkt hat keine Modelle zurückgegeben.",
+  "noMatchingModels": "Keine passenden Modelle. Sie können eine eigene ID direkt eingeben."
 }

@@ -13,6 +13,7 @@ import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { narrationText } from "../narration-text";
 import AudiobookScriptEditor from "./AudiobookScriptEditor.vue";
 import ShortDubbingEditor from "./ShortDubbingEditor.vue";
+import type { SpeechDraftRevisionInput, SpeechEditorEmits } from "./speech-editor-contract";
 import SpeechMediaPlayer from "./SpeechMediaPlayer.vue";
 import SpeechProjectActions from "./SpeechProjectActions.vue";
 import SpeechSettingsDisclosure from "./SpeechSettingsDisclosure.vue";
@@ -40,26 +41,18 @@ const props = defineProps<{
   /** Persists a draft as a new revision, for operations that run on a saved script. */
   save: (input: Omit<SaveSpeechProjectRevisionRequest, "projectId" | "expectedRevision">) => Promise<boolean>;
 }>();
-const emit = defineEmits<{
-  preview: [
-    text: string,
-    voiceRevisionId: string,
-    pronunciationLexicon: Record<string, string>,
-    deliveryInstruction?: string,
-  ];
-  generate: [input?: Omit<SaveSpeechProjectRevisionRequest, "projectId" | "expectedRevision">];
-  cancel: [];
-  stopListening: [];
-  draftState: [
-    value: boolean,
-    input?: Omit<SaveSpeechProjectRevisionRequest, "projectId" | "expectedRevision">,
-  ];
-}>();
+const emit = defineEmits<
+  SpeechEditorEmits & {
+    generate: [input?: SpeechDraftRevisionInput];
+    cancel: [];
+    stopListening: [];
+  }
+>();
 const { t } = useI18n();
 const scrollerRef = useTemplateRef("scrollerRef");
 useSpeechEditorViewport(scrollerRef);
 const isDirty = shallowRef(false);
-const draftInput = shallowRef<Omit<SaveSpeechProjectRevisionRequest, "projectId" | "expectedRevision">>();
+const draftInput = shallowRef<SpeechDraftRevisionInput>();
 const isOperationBusy = shallowRef(false);
 const hasVideoBackground = computed(
   () =>
@@ -98,10 +91,7 @@ async function saveDraft() {
   return await props.save(input);
 }
 
-function updateDraft(
-  value: boolean,
-  input?: Omit<SaveSpeechProjectRevisionRequest, "projectId" | "expectedRevision">,
-) {
+function updateDraft(value: boolean, input?: SpeechDraftRevisionInput) {
   isDirty.value = value;
   draftInput.value = input;
   emit("draftState", value, input);
@@ -130,6 +120,7 @@ function submitOnShortcut(event: KeyboardEvent) {
           :source-text="narrationText(sourceNode)"
           :voices="voices"
           :disabled="editorDisabled"
+          @busy="isOperationBusy = $event"
           @draft-state="updateDraft"
           @preview="(...args) => emit('preview', ...args)"
         />

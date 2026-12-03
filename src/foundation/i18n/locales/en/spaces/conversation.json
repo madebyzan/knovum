@@ -12,19 +12,66 @@
     "manage": "Configure models and Agents…"
   },
   "empty": {
-    "title": "Try one of these tasks",
-    "topic": "[topic]",
-    "search": "Find sources",
-    "searchPrompt": "Find sources about {topic} in this Space and list where each one came from.",
-    "document": "Create a document",
-    "documentPrompt": "Create an editable overview document from sources about {topic} in this Space.",
-    "compare": "Compare ideas",
-    "comparePrompt": "Compare ideas about {topic} in this Space, including common ground, differences, and evidence."
+    "title": "Start with this Space",
+    "emptySpaceSummary": "This Space is empty — ask anything, or drop webpages, files, and media onto the canvas.",
+    "overview": "Map this Space",
+    "overviewDesc": "Summarize core themes, key findings, and connections across sources",
+    "overviewPrompt": "Review the sources in this Space and summarize the core themes, key findings, and how they connect, citing each source.",
+    "brief": "Draft a research brief",
+    "briefDesc": "Synthesize this Space into an editable document on the canvas",
+    "briefPrompt": "Synthesize the sources in this Space into a clear, editable research brief on the canvas with citations for key claims.",
+    "compare": "Compare perspectives",
+    "compareDesc": "Surface agreements, tensions, and evidence across sources",
+    "comparePrompt": "Compare the main perspectives across the sources in this Space, laying out common ground, disagreements, and cited evidence.",
+    "draft": "Draft a topic outline",
+    "draftDesc": "Create a structured note or research outline on the canvas",
+    "draftPrompt": "Create a structured research outline document on the canvas covering background, key questions, and sources to gather.",
+    "plan": "Plan a research framework",
+    "planDesc": "Break down dimensions, angles, and what evidence to collect",
+    "planPrompt": "Help me design a clear research framework: break down the main dimensions, validation angles, and types of sources worth collecting.",
+    "recentHeading": "Recent",
+    "suggestionsHeading": "Start with",
+    "sources": {
+      "notes": "{count} note | {count} notes",
+      "documents": "{count} file | {count} files",
+      "webpages": "{count} webpage | {count} webpages",
+      "media": "{count} media | {count} media",
+      "objects": "{count} object | {count} objects"
+    },
+    "selectionSingle": "Focus on “{title}”",
+    "selectionSingleDesc": "Distill key points, implications, and follow-up questions for the selected item",
+    "selectionSinglePrompt": "Focus on “{title}” in the attached selection: distill its core points, implications, and key follow-up questions.",
+    "selectionMulti": "Analyze {count} selected items",
+    "selectionMultiDesc": "Connect ideas, compare details, and synthesize what you selected on the canvas",
+    "selectionMultiPrompt": "Analyze the {count} selected items I attached: surface connections, tensions, and a concise synthesis with citations.",
+    "takeaways": "Extract key takeaways",
+    "takeawaysDesc": "Distill main claims, supporting evidence, and open questions from this source",
+    "takeawaysPrompt": "Extract the key takeaways, supporting evidence, and open questions from the source in this Space, citing the relevant parts.",
+    "gaps": "Find gaps & next questions",
+    "gapsDesc": "Spot blind spots, missing evidence, and concrete directions to explore next",
+    "gapsPrompt": "Review the sources in this Space and identify blind spots, missing evidence, and the most valuable questions to investigate next.",
+    "actions": "Turn into an action plan",
+    "actionsDesc": "Extract concrete next steps, decisions, and deliverables from these notes",
+    "actionsPrompt": "Turn the content in this Space into a structured action plan with concrete next steps, open decisions, and suggested deliverables.",
+    "questions": "Explore key questions",
+    "questionsDesc": "Generate sharp questions and hypotheses to investigate first",
+    "questionsPrompt": "Help me generate sharp starting questions, working hypotheses, and angles worth investigating for this topic.",
+    "decision": "Frame a decision memo",
+    "decisionDesc": "Lay out options, tradeoffs, and evaluation criteria in a note on the canvas",
+    "decisionPrompt": "Create a structured decision memo on the canvas laying out the goal, options, tradeoffs, and evaluation criteria.",
+    "contextHeading": "In this Space"
   },
   "input": {
-    "placeholder": "Describe a task for the Agent…",
+    "placeholder": "Ask about this Space, or describe what to build…",
     "send": "Send",
-    "shortcutHint": "Enter"
+    "shortcutHint": "Enter",
+    "blocked": {
+      "emptyPrompt": "Enter a question or instruction to send",
+      "noTarget": "Configure an available model or Agent to send",
+      "notReady": "Preparing conversation…",
+      "pickingFiles": "Finish selecting files first",
+      "unresolvedFiles": "Reattach or remove unavailable external files first"
+    }
   },
   "conversations": {
     "preparing": "Starting conversation…",
@@ -73,7 +120,8 @@
     "search": "Search resources in this Space",
     "none": "No matching resources",
     "remove": "Remove resource: {name}",
-    "preview": "Preview resource: {name}"
+    "preview": "Preview resource: {name}",
+    "addSelectedOne": "Attach selected · {title}"
   },
   "uploads": {
     "sizeError": "Files cannot be empty. Images must be at most 10 MiB; other files at most 20 MiB.",
@@ -101,28 +149,32 @@
   },
   "messages": {
     "copy": "Copy message",
-    "copied": "Copied",
     "copyFailed": "Could not copy the message. Try again.",
     "new": "Jump to latest",
     "loadOlder": "Load earlier messages"
   },
   "regenerate": "Regenerate",
-  "stop": "Stop",
   "sources": "Sources · {count}",
   "actions": {
     "viewCreated": "Locate result"
   },
   "activity": {
+    "thinking": "Thinking…",
+    "thought": "Thought",
+    "thoughtFor": "Thought for {seconds}s",
     "generating": "Generating response…",
     "running": "Working · {count} action | Working · {count} actions",
-    "finished": "Completed · {count} action | Completed · {count} actions",
-    "recorded": "Activity · {count} action | Activity · {count} actions",
     "tool": "Tool action",
     "invalidResult": "Search results could not be displayed",
     "noSources": "No matching sources",
-    "plan": "Plan"
+    "plan": "Plan",
+    "thoughtForMinutes": "Thought for {minutes}m {seconds}s",
+    "actionsCount": "{count} action | {count} actions",
+    "runningTool": "Running {title}",
+    "input": "Input",
+    "output": "Output"
   },
-  "askSelection": "Ask selection",
+  "askSelection": "Ask Knovum",
   "extensions": {
     "label": "Conversation extensions",
     "unavailable": "A selected extension is unavailable. Review the selection.",

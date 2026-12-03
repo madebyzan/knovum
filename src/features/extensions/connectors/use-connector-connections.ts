@@ -10,6 +10,7 @@ import { ApplicationLeaveCancelled } from "../../../shared/contracts/application
 import type { ConnectorDefinition } from "../../../shared/contracts/generated/ConnectorDefinition";
 import type { McpConnection } from "../../../shared/contracts/generated/McpConnection";
 import {
+  createSettingsLeaveFlow,
   settingsLeaveCoordinatorKey,
   type SettingsLeaveParticipant,
 } from "../../../shared/contracts/settings-leave";
@@ -30,29 +31,8 @@ export function useConnectorConnections(options: ConnectorConnectionsOptions) {
   const selected = computed(() => options.connections().find(({ id }) => id === selectedConnectionId.value));
   const outerLeaveCoordinator = useSettingsLeaveContext();
   const childLeaveParticipants = new Set<SettingsLeaveParticipant>();
-  let preparedChildren: SettingsLeaveParticipant[] = [];
-  let pendingMutation: Promise<boolean> | undefined;
+  const childLeave = createSettingsLeaveFlow(childLeaveParticipants);
 
-  async function prepareChildLeave() {
-    preparedChildren = [...childLeaveParticipants];
-    for (const participant of preparedChildren) {
-      // oxlint-disable-next-line no-await-in-loop -- nested editor prompts must resolve in order.
-      if (!(await participant.prepare())) {
-        preparedChildren = [];
-        return false;
-      }
-    }
-    return true;
-  }
-  function finalizeChildLeave() {
-    for (const participant of preparedChildren) participant.finalize?.();
-    preparedChildren = [];
-  }
-  async function allowChildLeave() {
-    if (!(await prepareChildLeave())) return false;
-    finalizeChildLeave();
-    return true;
-  }
   provide(settingsLeaveCoordinatorKey, {
     register(participant) {
       childLeaveParticipants.add(participant);
@@ -63,40 +43,30 @@ export function useConnectorConnections(options: ConnectorConnectionsOptions) {
     },
   });
 
+  async function allowChildLeave() {
+    if (!(await childLeave.prepare())) return false;
+    childLeave.finalize();
+    return true;
+  }
   async function prepareLeave() {
-    if (pendingMutation && !(await pendingMutation)) return false;
+    const admitted = changes.pendingChange();
+    if (admitted && !(await admitted)) return false;
     if (adding.value && name.value.trim() && !(await confirmDiscard())) return false;
-    return prepareChildLeave();
+    return childLeave.prepare();
   }
   const unregister = outerLeaveCoordinator.register({
     prepare: prepareLeave,
     finalize() {
       adding.value = false;
       name.value = "";
-      finalizeChildLeave();
+      childLeave.finalize();
     },
   });
   onScopeDispose(unregister);
 
-  function mutate(operation: () => Promise<unknown>) {
-    const completion: Promise<boolean> = changes
-      .mutateAsync(async () => {
-        await operation();
-      })
-      .then(
-        () => true,
-        () => false,
-      )
-      .finally(() => {
-        if (pendingMutation === completion) pendingMutation = undefined;
-      });
-    pendingMutation = completion;
-    return completion;
-  }
-
   async function create() {
     if (!(await allowChildLeave())) return;
-    await mutate(async () => {
+    await changes.track(async () => {
       const connection = await createMcpConnection(options.connector().id, name.value);
       selectedConnectionId.value = connection.id;
       name.value = "";
@@ -125,7 +95,7 @@ export function useConnectorConnections(options: ConnectorConnectionsOptions) {
       }))
     )
       return;
-    await mutate(() => deleteMcpConnection(connection));
+    await changes.track(() => deleteMcpConnection(connection));
   }
 
   function confirmDiscard() {

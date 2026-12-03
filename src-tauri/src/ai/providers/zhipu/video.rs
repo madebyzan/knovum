@@ -3,8 +3,9 @@ use tokio_util::sync::CancellationToken;
 
 use crate::ai::{
     contracts::{
-        GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
+        GeneratedVideo, VideoAspectRatio, VideoGenerationCapability, VideoGenerationInput,
         VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
+        VideoTaskInput,
     },
     transport::{endpoint_with_suffix, http_client, response, SecurityContext},
 };
@@ -21,14 +22,7 @@ impl VideoGenerationCapability for ZhipuVideoAdapter {
         Box::pin(async move {
             let api_key = ctx.require_api_key()?;
             let model = ctx.model.as_str();
-
-            let mut payload = serde_json::json!({
-                "model": model,
-                "prompt": req.prompt,
-            });
-            if let Some(img) = req.reference_images.first() {
-                payload["image_url"] = serde_json::json!(img);
-            }
+            let payload = build_request(model, req)?;
 
             let endpoint = endpoint_with_suffix(&ctx.endpoint, "/api/paas/v4");
             let submit_url = format!("{endpoint}/videos/generations");
@@ -104,6 +98,47 @@ impl VideoGenerationCapability for ZhipuVideoAdapter {
         Box::pin(async move {
             crate::ai::capabilities::video::materialize(self, ctx, req, cancellation, stage).await
         })
+    }
+}
+
+fn build_request(model: &str, req: &VideoGenerationInput) -> AppResult<serde_json::Value> {
+    let mut payload = serde_json::json!({
+        "model": model,
+        "prompt": req.prompt,
+    });
+    // CogVideoX reads `image_url` as one string for image-to-video and
+    // as an array of exactly two for a pinned first and last frame.
+    match &req.task {
+        VideoTaskInput::TextToVideo => {}
+        VideoTaskInput::ImageToVideo { first_frame } => {
+            payload["image_url"] = serde_json::json!(first_frame.as_location());
+        }
+        VideoTaskInput::FirstLastFrame {
+            first_frame,
+            last_frame,
+        } => {
+            payload["image_url"] =
+                serde_json::json!([first_frame.as_location(), last_frame.as_location()]);
+        }
+        refused => {
+            return Err(AppError::capability_not_supported(
+                model,
+                refused.mode().label(),
+            ));
+        }
+    }
+    payload["size"] = serde_json::json!(size_for_ratio(req.aspect_ratio));
+    if model.starts_with("cogvideox-3") {
+        payload["duration"] = serde_json::json!(req.duration_seconds);
+    }
+    Ok(payload)
+}
+
+fn size_for_ratio(ratio: VideoAspectRatio) -> &'static str {
+    match ratio {
+        VideoAspectRatio::Widescreen => "1280x720",
+        VideoAspectRatio::Vertical => "720x1280",
+        VideoAspectRatio::Square => "1024x1024",
     }
 }
 

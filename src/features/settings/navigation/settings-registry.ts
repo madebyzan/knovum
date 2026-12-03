@@ -18,7 +18,7 @@ import { BACKUP_SETTINGS_DEFINITION } from "../backup/settings-definition";
 import { OBJECT_STORAGE_SETTINGS_DEFINITION } from "../object-storage/settings-definition";
 import type { SettingsPaneId } from "./settings-pane";
 
-export type SettingsGroupId = "general" | "intelligence" | "data" | "information";
+export type SettingsGroupId = "general" | "ai" | "data" | "information";
 
 export interface SettingsDefinition {
   id: SettingsPaneId;
@@ -59,6 +59,16 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
         labelKey: "settings.appearance.language.label",
         descriptionKey: "settings.appearance.language.description",
       },
+      {
+        id: "settings-appearance-canvas-pattern",
+        labelKey: "settings.appearance.canvas.pattern.label",
+        descriptionKey: "settings.appearance.canvas.pattern.description",
+      },
+      {
+        id: "settings-appearance-restore-workspace",
+        labelKey: "settings.appearance.startup.restoreWorkspace.label",
+        descriptionKey: "settings.appearance.startup.restoreWorkspace.description",
+      },
     ],
   },
   {
@@ -81,14 +91,14 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
     group: "general",
     titleKey: "settings.shortcuts.title",
     descriptionKey: "settings.shortcuts.description",
-    searchKeys: ["settings.shortcuts.globalTitle", "settings.shortcuts.dictationLabel"],
+    searchKeys: ["settings.shortcuts.global.title", "settings.shortcuts.dictation.label"],
     icon: Keyboard,
   },
   AI_ROUTING_SETTINGS_DEFINITION,
   AI_PROVIDERS_SETTINGS_DEFINITION,
   {
     id: "localModels",
-    group: "intelligence",
+    group: "ai",
     titleKey: "settings.ai.localModels.title",
     descriptionKey: "settings.ai.localModels.description",
     searchKeys: ["settings.ai.localModels.description"],
@@ -96,7 +106,7 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
   },
   {
     id: "voices",
-    group: "intelligence",
+    group: "ai",
     titleKey: "spaces.speech.library.title",
     descriptionKey: "spaces.speech.library.description",
     searchKeys: [
@@ -108,7 +118,7 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
   },
   {
     id: "desktopAgents",
-    group: "intelligence",
+    group: "ai",
     titleKey: "settings.agents.title",
     descriptionKey: "settings.agents.description",
     searchKeys: ["settings.agents.description"],
@@ -123,19 +133,11 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
   },
   {
     id: "extensions",
-    group: "intelligence",
+    group: "ai",
     titleKey: "extensions.overview.title",
     descriptionKey: "extensions.overview.description",
     searchKeys: ["extensions.overview.plugins", "extensions.overview.skills", "extensions.overview.mcp"],
     icon: Puzzle,
-  },
-  {
-    id: "usage",
-    group: "intelligence",
-    titleKey: "settings.usage.title",
-    descriptionKey: "settings.usage.description",
-    searchKeys: ["settings.usage.activity.title", "settings.usage.tokens.total"],
-    icon: Activity,
   },
   BACKUP_SETTINGS_DEFINITION,
   OBJECT_STORAGE_SETTINGS_DEFINITION,
@@ -148,18 +150,30 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
     icon: Archive,
   },
   {
+    id: "usage",
+    group: "information",
+    titleKey: "settings.usage.title",
+    descriptionKey: "settings.usage.description",
+    searchKeys: ["settings.usage.activity.title", "settings.usage.tokens.total"],
+    icon: Activity,
+  },
+  {
     id: "about",
     group: "information",
     titleKey: "settings.general.about.title",
     descriptionKey: "settings.general.about.description",
-    searchKeys: ["settings.general.about.description"],
+    searchKeys: [
+      "settings.general.about.description",
+      "settings.general.analytics.title",
+      "settings.general.analytics.enabled",
+    ],
     icon: Info,
   },
 ] as const;
 
 export const TITLE_KEY_BY_SETTINGS_GROUP: Record<SettingsGroupId, string> = {
   general: "settings.general.groups.general",
-  intelligence: "settings.general.groups.intelligence",
+  ai: "settings.general.groups.ai",
   data: "settings.general.groups.data",
   information: "settings.general.groups.information",
 };

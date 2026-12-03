@@ -81,9 +81,7 @@ export function editTranscriptSegment(knowledge: SpaceMediaKnowledge, index: num
       text: cueText,
     })),
   };
-  const updated = { ...knowledge, transcript };
-  delete updated.insights;
-  return updated;
+  return { ...knowledge, transcript };
 }
 
 function editInsights(

@@ -4,13 +4,15 @@ use serde_json::{Map, Value};
 use sqlx::{Executor, Sqlite};
 use tauri::{ipc::Channel, AppHandle};
 
-use super::{grounded_document, subtitled_video, video_generation, visualization};
+use super::{
+    document_rendering, grounded_document, subtitled_video, video_generation, visualization,
+};
 use crate::foundation::app_error::AppError;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Handler {
-    Answer,
     Text,
+    DocumentRender,
     Image,
     Video,
     Subtitles,
@@ -24,11 +26,9 @@ fn handler(action_id: &str) -> Option<Handler> {
         return Some(Handler::ImageTransform);
     }
     match action_id {
-        "answer-question" => Some(Handler::Answer),
-        "draft-document" | "draft-script" | "summarize-meeting" | "draft-social-post" => {
-            Some(Handler::Text)
-        }
-        "generate-visualization" | "generate-image" => Some(Handler::Image),
+        "generate-document" => Some(Handler::Text),
+        "render-document" => Some(Handler::DocumentRender),
+        "generate-image" => Some(Handler::Image),
         "generate-video" => Some(Handler::Video),
         "add-video-subtitles" => Some(Handler::Subtitles),
         "split-image-layers" => Some(Handler::ImageLayers),
@@ -54,27 +54,42 @@ pub(crate) async fn execute(
     let prepared =
         super::action_request::prepare(app, action_id, space_id, parameters, inputs, &authority)
             .await?;
-    let request = request_value(&authority.run_id, space_id, parameters, &prepared)?;
+    let request = request_value(
+        action_id,
+        &authority.run_id,
+        space_id,
+        parameters,
+        &prepared,
+    )?;
+    let _activity = crate::spaces::runs::live_activity::track(&authority.run_id);
+    let stages = || crate::spaces::runs::live_activity::stage_channel(authority.run_id.clone());
     match handler(action_id) {
         Some(Handler::ImageTransform) => Ok(serialize(
             super::image_operations::derive_for_action(
                 app.clone(),
                 decode(request)?,
-                quiet_channel(),
+                stages(),
                 &authority,
                 cancellation,
             )
             .await?,
         )?),
-        Some(Handler::Answer) => {
-            super::grounded_answer::answer(app, decode(request)?, &authority, cancellation).await
-        }
         Some(Handler::Text) => Ok(serialize(
             grounded_document::generate_for_action(
                 authority.clone(),
                 app.clone(),
-                decode(text_request(action_id, request)?)?,
-                quiet_channel(),
+                decode(request)?,
+                stages(),
+                cancellation,
+            )
+            .await?,
+        )?),
+        Some(Handler::DocumentRender) => Ok(serialize(
+            document_rendering::render_for_action(
+                authority.clone(),
+                app.clone(),
+                decode(request)?,
+                stages(),
                 cancellation,
             )
             .await?,
@@ -84,7 +99,7 @@ pub(crate) async fn execute(
                 authority.clone(),
                 app.clone(),
                 decode(image_request(request)?)?,
-                quiet_channel(),
+                stages(),
                 cancellation,
             )
             .await?,
@@ -94,7 +109,7 @@ pub(crate) async fn execute(
                 authority.clone(),
                 app.clone(),
                 decode(request)?,
-                quiet_channel(),
+                stages(),
                 cancellation,
             )
             .await?,
@@ -104,7 +119,7 @@ pub(crate) async fn execute(
                 authority.clone(),
                 app.clone(),
                 decode(request)?,
-                quiet_channel(),
+                subtitle_progress_channel(authority.run_id.clone()),
                 cancellation,
             )
             .await?,
@@ -162,6 +177,7 @@ where
 }
 
 fn request_value(
+    action_id: &str,
     run_id: &str,
     space_id: &str,
     parameters: &Value,
@@ -177,7 +193,7 @@ fn request_value(
         .as_object()
         .ok_or("action-input-invalid: parameters must be an object")?;
     for (key, value) in values {
-        if key != "title" {
+        if key != "title" || action_id == "render-document" {
             request.insert(key.clone(), value.clone());
         }
     }
@@ -186,37 +202,15 @@ fn request_value(
     Ok(Value::Object(request))
 }
 
-fn text_request(action_id: &str, mut request: Value) -> Result<Value, String> {
-    let values = request
-        .as_object_mut()
-        .ok_or("action-input-invalid: request must be an object")?;
-    let purpose = match action_id {
-        "draft-document" => values.remove("purpose"),
-        "draft-script" => values.remove("prompt"),
-        "summarize-meeting" => values.remove("summaryPurpose"),
-        "draft-social-post" => Some(Value::String(format!(
-            "Write social copy for platform={}, audience={}, goal={}, tone={}",
-            required_text(values, "platform")?,
-            required_text(values, "audience")?,
-            required_text(values, "goal")?,
-            required_text(values, "tone")?,
-        ))),
-        _ => None,
-    }
-    .ok_or("action-input-invalid: text generation purpose is required")?;
-    if action_id == "draft-social-post" {
-        for key in ["platform", "audience", "goal", "tone"] {
-            values.remove(key);
-        }
-    }
-    values.insert("purpose".into(), purpose);
-    Ok(request)
-}
-
 fn image_request(mut request: Value) -> Result<Value, String> {
     let values = request
         .as_object_mut()
         .ok_or("action-input-invalid: request must be an object")?;
+    if let Some(prompt) = values.remove("prompt") {
+        if !prompt.is_null() && !values.contains_key("intent") {
+            values.insert("intent".into(), prompt);
+        }
+    }
     if !values.contains_key("intent") {
         values.insert(
             "intent".into(),
@@ -224,16 +218,6 @@ fn image_request(mut request: Value) -> Result<Value, String> {
         );
     }
     Ok(request)
-}
-
-pub(super) fn required_text<'a>(
-    values: &'a Map<String, Value>,
-    key: &str,
-) -> Result<&'a str, String> {
-    values
-        .get(key)
-        .and_then(Value::as_str)
-        .ok_or_else(|| format!("action-input-invalid: {key} is required"))
 }
 
 fn decode<T: DeserializeOwned>(value: Value) -> Result<T, String> {
@@ -244,8 +228,24 @@ fn serialize<T: Serialize>(value: T) -> Result<Value, String> {
     serde_json::to_value(value).map_err(crate::spaces::db::json_error)
 }
 
-fn quiet_channel<T: Serialize + Send + Sync + 'static>() -> Channel<T> {
-    Channel::new(|_| Ok(()))
+fn subtitle_progress_channel(run_id: String) -> Channel<subtitled_video::SubtitledVideoProgress> {
+    #[derive(serde::Deserialize)]
+    struct Payload {
+        stage: String,
+        progress: u8,
+    }
+    Channel::new(move |body| {
+        if let tauri::ipc::InvokeResponseBody::Json(raw) = body {
+            if let Ok(payload) = serde_json::from_str::<Payload>(&raw) {
+                crate::spaces::runs::live_activity::set_stage(
+                    &run_id,
+                    &payload.stage,
+                    Some(payload.progress),
+                );
+            }
+        }
+        Ok(())
+    })
 }
 
 #[cfg(test)]

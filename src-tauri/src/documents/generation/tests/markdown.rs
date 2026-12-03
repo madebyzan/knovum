@@ -1,5 +1,5 @@
 use super::super::{
-    document::{Block, Citation, Inline},
+    document::{Block, Inline},
     markdown, text,
 };
 use super::{fixture, source};
@@ -25,24 +25,6 @@ fn a_distinct_body_heading_is_not_removed() {
         document.blocks[0],
         Block::Heading { level: 1, .. }
     ));
-}
-
-#[test]
-fn citations_are_literal_structured_content() {
-    let mut input = source("Body");
-    input.citations.push(Citation {
-        title: "[title] **not markup**".into(),
-        quote: "*quote*\n# not a heading".into(),
-    });
-    let document = markdown::parse(&input).unwrap();
-    let Block::Paragraph(content) = document.blocks.last().unwrap() else {
-        panic!("expected a source paragraph");
-    };
-    assert_eq!(content.len(), 3);
-    assert_eq!(
-        text::inline_text(content, true),
-        "[C1] [title] **not markup** — *quote*\n# not a heading"
-    );
 }
 
 #[test]
@@ -121,4 +103,150 @@ fn invalid_xml_characters_are_rejected_before_rendering() {
     for value in ["hello\0", "hello\u{ffff}", "hello\u{fffe}"] {
         assert!(markdown::parse(&source(value)).is_err());
     }
+}
+
+#[test]
+fn inline_and_block_math_render_across_all_export_formats() {
+    use super::super::DocumentFormat;
+    let md = "收益率为 $R_t = \\frac{P_t - P_{t-1}}{P_{t-1}}$，能量 $E = mc^2$。\n\n$$\n\\sigma = \\sqrt{\\frac{1}{N}\\sum_{i=1}^N (x_i - \\mu)^2}\n$$\n\n:::gallery{layout=\"gallery\"}\n\n&nbsp;\n\n:::";
+    let input = source(md);
+
+    let html = String::from_utf8(DocumentFormat::Html.render(&input).unwrap()).unwrap();
+    assert!(html.contains("<math "));
+    assert!(html.contains("<mfrac>"));
+    assert!(html.contains("<msqrt>"));
+    assert!(html.contains("σ") && html.contains("∑"));
+    assert!(!html.contains(":::gallery"));
+    assert!(!html.contains("&nbsp;"));
+
+    let txt = String::from_utf8(DocumentFormat::Text.render(&input).unwrap()).unwrap();
+    assert!(txt.contains("E = mc²"));
+    assert!(txt.contains("σ = √("));
+    assert!(!txt.contains(":::gallery"));
+
+    let pdf_source = super::super::pdf::tests::render_source(&input).unwrap();
+    assert!(pdf_source.contains("frac("));
+    assert!(pdf_source.contains("sqrt("));
+    assert!(!pdf_source.contains(":::gallery"));
+
+    let pdf = DocumentFormat::Pdf.render(&input).unwrap();
+    assert!(pdf.starts_with(b"%PDF-"));
+
+    let docx = DocumentFormat::Docx.render(&input).unwrap();
+    assert!(docx.starts_with(b"PK"));
+
+    let pptx = DocumentFormat::Pptx.render(&input).unwrap();
+    assert!(pptx.starts_with(b"PK"));
+}
+
+#[test]
+fn typst_math_quotes_untrusted_commands_without_code_execution() {
+    let input = source("Check $#read(\"private\") + \\evil{x}$");
+    let rendered = super::super::pdf::tests::render_source(&input).unwrap();
+    assert!(rendered.contains("\"#\""));
+    assert!(rendered.contains("\"\\\\evil\""));
+}
+
+#[test]
+fn callout_mermaid_and_cjk_inline_math_render_across_all_formats() {
+    use std::io::Cursor;
+
+    use super::super::{
+        document::{DocumentSource, RenderedImage},
+        images::diagram_destination,
+        DocumentFormat,
+    };
+
+    let diagram = "flowchart TD\n  A[\"全球宏观\"] --> B[\"中国宏观\"]";
+    let mut png = Cursor::new(Vec::new());
+    image::DynamicImage::new_rgb8(64, 32)
+        .write_to(&mut png, image::ImageFormat::Png)
+        .unwrap();
+
+    let md = format!(
+        "# 中国股市研究\n\n> [!NOTE]\n> 本文梳理研究路径。\n\n```mermaid\n{diagram}\n```\n\n\
+         | 指标 | 公式 |\n| --- | --- |\n| 市盈率 | $PE = \\frac{{P}}{{EPS}}$ |\n\n\
+         - $SMB$：规模因子；\n- $\\alpha_i$：超额收益；\n- 动量因子 $MOM$；\n- 区间 $[0, 1)$ 与 $P(A|B)$。\n"
+    );
+    let input = DocumentSource {
+        title: "中国股市研究".into(),
+        markdown: md,
+        inline_citations: false,
+        images: vec![],
+        rendered_images: vec![RenderedImage {
+            destination: diagram_destination(diagram),
+            bytes: png.into_inner(),
+        }],
+    };
+
+    let html = String::from_utf8(DocumentFormat::Html.render(&input).unwrap()).unwrap();
+    assert!(html.contains("callout-note") && !html.contains("[!NOTE]"));
+    assert!(html.contains("data:image/png;base64,") && html.contains("Mermaid diagram"));
+    assert!(html.contains("<math ") && html.contains("α") && html.contains("<mfrac>"));
+
+    let docx = DocumentFormat::Docx.render(&input).unwrap();
+    let docx_zip = zip::ZipArchive::new(Cursor::new(docx)).unwrap();
+    assert!(docx_zip
+        .file_names()
+        .any(|name| name.unwrap().starts_with("word/media/")));
+
+    let pptx = DocumentFormat::Pptx.render(&input).unwrap();
+    let pptx_zip = zip::ZipArchive::new(Cursor::new(pptx)).unwrap();
+    assert!(pptx_zip
+        .file_names()
+        .any(|name| name.unwrap().starts_with("ppt/media/")));
+
+    let pdf_source = super::super::pdf::tests::render_source(&input).unwrap();
+    assert!(
+        pdf_source.contains("#align(center)[#image(\"image-0.png\""),
+        "PDF source must emit rendered Mermaid diagrams as standalone centered image blocks"
+    );
+    let pdf = DocumentFormat::Pdf.render(&input).unwrap();
+    assert!(pdf.starts_with(b"%PDF-"));
+    assert!(
+        pdf.windows(b"/Image".len())
+            .any(|window| window == b"/Image"),
+        "PDF output must embed rendered Mermaid diagram image XObjects"
+    );
+    // Verify embedded CJK font glyphs actually landed in the PDF (a Latin-only fallback PDF is tiny).
+    assert!(
+        pdf.len() > 8_000,
+        "PDF output too small ({} bytes); CJK font may be missing",
+        pdf.len()
+    );
+}
+
+#[test]
+fn workspace_inline_citations_render_as_linked_badges_without_appending_sources_section() {
+    use super::super::DocumentFormat;
+    let mut input =
+        source("中文结论 [C1][C2]，[参见 [C2]](https://example.com)，保留代码 `[C3]`。");
+    input.title = "摘要".into();
+    input.inline_citations = true;
+
+    let pdf_source = super::super::pdf::tests::render_source(&input).unwrap();
+    assert!(pdf_source.contains("#link(\"https://knovum.local/cite/1\")"));
+    assert!(pdf_source.contains("#link(\"https://knovum.local/cite/2\")"));
+    assert!(!pdf_source.contains("[C2]"));
+    assert!(!pdf_source.contains("Sources"));
+    assert!(pdf_source.contains("#raw(\"[C3]\")"));
+    assert!(DocumentFormat::Pdf
+        .render(&input)
+        .unwrap()
+        .starts_with(b"%PDF-"));
+
+    let html = String::from_utf8(DocumentFormat::Html.render(&input).unwrap()).unwrap();
+    assert!(html.contains("class=\"knovum-cite\""));
+    assert!(html.contains("href=\"https://knovum.local/cite/1\""));
+    assert!(html.contains("data-citation-index=\"2\""));
+    assert!(html.contains("参见 [2]"));
+    assert!(!html.contains("<h2>Sources</h2>"));
+
+    let docx = DocumentFormat::Docx.render(&input).unwrap();
+    assert!(docx.starts_with(b"PK"));
+    let pptx = DocumentFormat::Pptx.render(&input).unwrap();
+    assert!(pptx.starts_with(b"PK"));
+    let txt = String::from_utf8(DocumentFormat::Text.render(&input).unwrap()).unwrap();
+    assert!(txt.contains("中文结论 [1][2]，参见 [2]"));
+    assert!(!txt.contains("Sources"));
 }

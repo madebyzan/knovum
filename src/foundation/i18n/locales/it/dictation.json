@@ -12,7 +12,11 @@
     "dictationPermissionDenied": "Il sistema operativo ha bloccato l'inserimento del testo. Il testo riconosciuto è conservato di seguito.",
     "dictationEmptyResult": "Nessun testo inseribile è stato riconosciuto.",
     "dictationInsertionFailed": "Inserimento del testo non riuscito. Il testo riconosciuto è conservato di seguito.",
-    "dictationFailed": "Impossibile completare la dettatura."
+    "dictationFailed": "Impossibile completare la dettatura.",
+    "localResourceUnavailable": "Il modello di trascrizione locale non ha potuto essere preparato; la registrazione non è iniziata. Controlla le risorse di dettatura e riprova.",
+    "audioCaptureFailed": "Acquisizione audio non riuscita durante la registrazione. Controlla il microfono selezionato e riprova.",
+    "dictationTargetUnavailable": "L'applicazione di destinazione della dettatura non è più disponibile. Focus sulla finestra di destinazione e riprova.",
+    "dictationAudioCacheFailed": "L'audio registrato non ha potuto essere memorizzato nella cache su disco; nulla è stato trascritto. Controlla lo spazio disponibile e riprova."
   },
   "result": {
     "title": "Risultato della dettatura",

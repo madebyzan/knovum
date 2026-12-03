@@ -1,13 +1,30 @@
 {
   "kinds": {
-    "image": "Generador de imágenes",
-    "video": "Generador de vídeos",
-    "document": "Generador de documentos"
+    "image": "Imagen",
+    "video": "Vídeo",
+    "document": "Documento"
   },
   "placeholder": {
-    "document": "Describe el objetivo, la estructura y los puntos clave del documento",
-    "image": "Describe la imagen que quieres; añade referencias",
-    "video": "Describe la escena, la acción, la cámara y el estilo"
+    "document": "Objetivo, estructura y puntos clave",
+    "image": "Describe la imagen",
+    "video": "Sujeto, acción, cámara y estilo"
+  },
+  "inputMode": "Generar a partir de",
+  "inputModes": {
+    "textToVideo": "Texto",
+    "imageToVideo": "Un primer fotograma",
+    "firstLastFrame": "Primer y último fotograma",
+    "referenceImages": "Imágenes de referencia"
+  },
+  "frames": {
+    "first": {
+      "label": "Primer fotograma",
+      "add": "Añadir el primer fotograma"
+    },
+    "last": {
+      "label": "Último fotograma",
+      "add": "Añadir el último fotograma"
+    }
   },
   "references": {
     "add": "Añadir referencias",
@@ -15,22 +32,43 @@
     "upload": "Subir archivo…",
     "picking": "Haz clic en contenido del lienzo para añadirlo como referencia",
     "refused": "«{title}» no tiene nada legible y no puede ser una referencia",
-    "done": "Listo",
     "preparing": "{title} · preparando",
     "unreadable": "{title} · no se puede leer",
     "remove": "Quitar {title}",
     "blocked": {
       "preparing": "Las referencias aún se están preparando",
-      "unreadable": "Quita primero las referencias que no se pueden leer"
+      "unreadable": "Quita primero las referencias que no se pueden leer",
+      "onePicture": "Adjunta una imagen como primer fotograma",
+      "twoPictures": "Adjunta una imagen para cada fotograma",
+      "pictureRange": "Adjunta entre una y {count} imágenes",
+      "pictureLimit": "Este modelo lee como máximo {count} imágenes; quita las demás"
     }
   },
   "aspectRatio": "Relación de aspecto",
   "duration": "Duración",
+  "adjusted": "Ajustado a lo que publica este modelo: {choices}",
+  "adjustedChoices": {
+    "inputMode": "el modo de entrada",
+    "aspectRatio": "la relación de aspecto",
+    "durationSeconds": "la duración"
+  },
   "generate": "Generar",
   "generating": "Generando…",
+  "blocked": {
+    "emptyPrompt": "Escribe una indicación para generar",
+    "noTarget": "Configura un modelo disponible para generar"
+  },
   "task": {
     "document": "Generando documento",
     "image": "Generando imagen",
     "video": "Generando vídeo"
+  },
+  "outputFormat": "Formato de salida",
+  "outputFormats": {
+    "markdown": "Markdown",
+    "pdf": "PDF",
+    "docx": "Word (.docx)",
+    "pptx": "Presentación (.pptx)",
+    "txt": "Texto plano"
   }
 }

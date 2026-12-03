@@ -4,7 +4,7 @@ import { computed, onScopeDispose, ref } from "vue";
 import { createTaskCancellation } from "./task-cancellation";
 import { TaskExecutionHandlers, type CancelTask, type OpenTask } from "./task-execution-handlers";
 import { trimTaskHistory } from "./task-history";
-import type { AppTask, TaskStatus } from "./task-model";
+import { isUnsettledTaskStatus, type ActiveTaskStatus, type AppTask, type TaskStatus } from "./task-model";
 import { createTaskObservation, type ObservedTask } from "./task-observation";
 import { createTaskProgress } from "./task-progress";
 import { createTaskRetryController } from "./task-retry";
@@ -13,7 +13,8 @@ const SUCCESS_DISMISS_DELAY_MS = 10_000;
 
 export const useTaskStore = defineStore("tasks", () => {
   const tasks = ref<AppTask[]>([]);
-  const { progress, indeterminate, setStatusMessage, title, describeSubject } = createTaskProgress(tasks);
+  const { progress, indeterminate, setStatusMessage, setStatus, title, describeSubject } =
+    createTaskProgress(tasks);
   const completionTimerByTaskId = new Map<string, ReturnType<typeof setTimeout>>();
   const handlers = new TaskExecutionHandlers();
   const externallySettledTaskIds = new Set<string>();
@@ -77,9 +78,16 @@ export const useTaskStore = defineStore("tasks", () => {
     return task.id;
   }
 
-  function restoreRunning(task: Omit<AppTask, "status">, cancelTask?: CancelTask) {
+  function restoreRunning(
+    task: Omit<AppTask, "status"> & { status?: ActiveTaskStatus },
+    cancelTask?: CancelTask,
+  ) {
     if (tasks.value.some(({ id }) => id === task.id)) return false;
-    tasks.value.unshift({ ...task, status: "running", cancellable: Boolean(cancelTask) });
+    tasks.value.unshift({
+      ...task,
+      status: task.status ?? "running",
+      cancellable: Boolean(cancelTask),
+    });
     externallySettledTaskIds.add(task.id);
     if (cancelTask) handlers.setCancellation(task.id, cancelTask);
     trimHistory();
@@ -88,19 +96,21 @@ export const useTaskStore = defineStore("tasks", () => {
 
   function finish(taskId: string, status: Exclude<TaskStatus, "running">, statusMessage?: string) {
     const task = tasks.value.find((candidate) => candidate.id === taskId);
-    if (!task || task.status !== "running") return undefined;
+    if (!task || !isUnsettledTaskStatus(task.status)) return undefined;
     handlers.deleteCancellation(taskId);
     externallySettledTaskIds.delete(taskId);
+    retryController.settle(task, status);
     task.status = status;
     if (statusMessage !== undefined) task.statusMessage = statusMessage;
     task.cancellable = false;
     task.cancelling = false;
+    task.durable = false;
     return task;
   }
 
   function setCancellation(taskId: string, handler?: CancelTask) {
     const task = tasks.value.find((candidate) => candidate.id === taskId);
-    if (!task || task.status !== "running") return;
+    if (!task || !isUnsettledTaskStatus(task.status)) return;
     handlers.setCancellation(taskId, handler);
     task.cancellable = Boolean(handler);
     task.cancelling = false;
@@ -117,7 +127,6 @@ export const useTaskStore = defineStore("tasks", () => {
     const task = finish(taskId, "succeeded");
     if (!task) return;
     task.progress = 100;
-    retryController.delete(taskId);
     clearTimer(taskId);
     completionTimerByTaskId.set(
       taskId,
@@ -165,6 +174,7 @@ export const useTaskStore = defineStore("tasks", () => {
     indeterminate,
     progress,
     setStatusMessage,
+    setStatus,
     title,
     describeSubject,
     cancel,
@@ -176,6 +186,7 @@ export const useTaskStore = defineStore("tasks", () => {
     fail,
     cancelled,
     setRetry: retryController.setRetry,
+    clearRetry: retryController.clearRetry,
     markObservationUnavailable: retryController.markObservationUnavailable,
     resumeObservation: retryController.resumeObservation,
     retry,

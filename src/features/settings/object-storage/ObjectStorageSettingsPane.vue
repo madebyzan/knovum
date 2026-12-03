@@ -23,7 +23,9 @@ const form = useObjectStorageEditing();
 
 const fieldMessages = computed(() => {
   const messages: Record<string, string> = {};
-  for (const [field, key] of Object.entries(form.fieldErrors.value)) messages[field] = t(key);
+  for (const [field, issueMessage] of Object.entries(form.fieldErrors.value)) {
+    if (issueMessage) messages[field] = t(issueMessage);
+  }
   return messages;
 });
 
@@ -32,26 +34,26 @@ const connectionFields = computed(
     [
       {
         key: "endpoint",
-        labelKey: "settings.objectStorage.connection.endpoint",
-        descriptionKey: "settings.objectStorage.connection.endpointDescription",
-        placeholder: t("settings.objectStorage.connection.endpointPlaceholder"),
+        labelKey: "settings.objectStorage.connection.endpoint.label",
+        descriptionKey: "settings.objectStorage.connection.endpoint.description",
+        placeholder: t("settings.objectStorage.connection.endpoint.placeholder"),
       },
       {
         key: "region",
-        labelKey: "settings.objectStorage.connection.region",
-        descriptionKey: "settings.objectStorage.connection.regionDescription",
-        placeholder: t("settings.objectStorage.connection.regionPlaceholder"),
+        labelKey: "settings.objectStorage.connection.region.label",
+        descriptionKey: "settings.objectStorage.connection.region.description",
+        placeholder: t("settings.objectStorage.connection.region.placeholder"),
       },
       {
         key: "bucket",
-        labelKey: "settings.objectStorage.connection.bucket",
-        descriptionKey: "settings.objectStorage.connection.bucketDescription",
+        labelKey: "settings.objectStorage.connection.bucket.label",
+        descriptionKey: "settings.objectStorage.connection.bucket.description",
         placeholder: "knovum-media",
       },
       {
         key: "publicBaseUrl",
-        labelKey: "settings.objectStorage.connection.publicBaseUrl",
-        descriptionKey: "settings.objectStorage.connection.publicBaseUrlDescription",
+        labelKey: "settings.objectStorage.connection.publicBaseUrl.label",
+        descriptionKey: "settings.objectStorage.connection.publicBaseUrl.description",
         placeholder: "https://cdn.example.com",
       },
     ] as const,

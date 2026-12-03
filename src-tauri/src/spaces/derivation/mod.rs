@@ -1,10 +1,11 @@
 pub(crate) mod action_execution;
 pub(crate) mod action_request;
+mod ass_format;
 pub(crate) mod commands;
 pub(crate) mod comparison;
 mod contracts;
+pub(crate) mod document_rendering;
 mod failure;
-mod grounded_answer;
 pub(crate) mod grounded_document;
 pub(crate) mod image_layers;
 pub(crate) mod image_operations;
@@ -63,7 +64,6 @@ pub(crate) async fn persist_output_node(
     node_id: &str,
     payload: &serde_json::Value,
     now: i64,
-    enrichment_target: Option<&crate::ai::tasks::TaskTargetSelection>,
 ) -> Result<(), AppError> {
     let settled = sqlx::query(
         "UPDATE spaces_nodes SET data=$1,updated_at=$2 WHERE id=$3 AND deleted_at IS NULL",
@@ -82,12 +82,7 @@ pub(crate) async fn persist_output_node(
         .await
         .map_err(crate::spaces::db::sql_error)?;
     crate::spaces::assets::enrichment::jobs::intent::synchronize_for_node(
-        tx,
-        &space_id,
-        node_id,
-        payload,
-        now,
-        enrichment_target,
+        tx, &space_id, node_id, payload, now,
     )
     .await?;
     if !matches!(payload["kind"].as_str(), Some("image" | "video" | "file")) {

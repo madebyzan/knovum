@@ -3,6 +3,7 @@ import { AlertTriangle, RotateCcw } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import UiButton from "../shared/ui/UiButton.vue";
+import UiShimmerText from "../shared/ui/UiShimmerText.vue";
 
 defineProps<{ failure?: Error | undefined }>();
 const { t } = useI18n();
@@ -45,9 +46,9 @@ function reload() {
           <div class="shimmer-beam" />
         </div>
       </div>
-      <p class="mt-4 text-label font-medium tracking-tight text-fg-secondary">
+      <UiShimmerText class="mt-4 text-label font-medium tracking-tight">
         {{ t("shell.startup.starting") }}
-      </p>
+      </UiShimmerText>
     </div>
   </main>
 </template>

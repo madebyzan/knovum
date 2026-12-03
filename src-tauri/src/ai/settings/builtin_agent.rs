@@ -3,7 +3,7 @@ use tauri::{AppHandle, Runtime};
 use crate::{
     ai::{
         contracts::{ExecutionCapability, ProviderKind},
-        models::{ModelExecutionTarget, ModelTargetSelection},
+        contracts::{ModelExecutionTarget, ModelTargetSelection},
     },
     foundation::app_error::{AppError, AppResult},
 };

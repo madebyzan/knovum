@@ -1,15 +1,16 @@
 use std::collections::{BTreeSet, HashMap};
 
-use serde_json::{json, Value};
+use serde_json::json;
 use sha2::{Digest, Sha256};
 
 use crate::{
     ai::contracts::ModelToolDefinition,
-    spaces::actions::{self, SpaceActionDefinition},
+    extensions::contracts::AgentToolBinding,
+    spaces::actions::{self, discovery, SpaceActionDefinition},
 };
 
 pub struct CatalogToolBinding {
-    pub source: crate::extensions::contracts::AgentToolBinding,
+    pub source: AgentToolBinding,
     pub read_only: bool,
 }
 
@@ -19,49 +20,109 @@ pub struct ToolCatalog {
     pub digest: String,
 }
 
+/// Projects the built-in Agent's Tier 1 Core tool surface:
+/// - High-frequency progressive reading & publishing Actions (`list_space_resources`,
+///   `search_knowledge`, `read_node`, `read_node_chunks`, `create_node`)
+/// - CQRS progressive discovery & dispatch meta-tools (`list_space_actions`,
+///   `query_space_action` [read-only], `invoke_space_action` [mutating])
+/// - Local workspace command (`shell`)
 pub fn project() -> Result<ToolCatalog, String> {
     let mut binding_by_wire_name = HashMap::new();
     let mut names = BTreeSet::new();
     let mut tools = Vec::new();
-    for definition in actions::definitions() {
+
+    for definition in actions::definitions()
+        .iter()
+        .filter(|definition| !actions::is_agent_inference(definition))
+        .filter(|definition| {
+            discovery::is_tier_one(definition.id, discovery::AgentSurface::Builtin)
+        })
+    {
         let wire_name = wire_name(definition);
-        if !names.insert(wire_name.clone()) {
-            return Err("tool-schema-invalid: deterministic tool name collision".into());
-        }
-        tools.push(ModelToolDefinition {
-            name: wire_name.clone(),
-            description: description(definition),
-            input_schema: schema(definition),
-        });
-        binding_by_wire_name.insert(
-            wire_name,
+        register_tool(
+            &mut names,
+            &mut tools,
+            &mut binding_by_wire_name,
+            ModelToolDefinition {
+                name: wire_name,
+                description: discovery::summary(definition.id).into(),
+                input_schema: discovery::parameter_schema(definition, true),
+            },
             CatalogToolBinding {
-                source: crate::extensions::contracts::AgentToolBinding::SpaceAction {
+                source: AgentToolBinding::SpaceAction {
                     action_id: definition.id.into(),
                     action_version: definition.version,
                 },
                 read_only: definition.impact == actions::SpaceActionImpact::ReadOnly,
             },
-        );
+        )?;
     }
-    let command = super::shell::definition();
-    if !names.insert(command.name.clone()) {
-        return Err("tool-schema-invalid: deterministic tool name collision".into());
-    }
-    binding_by_wire_name.insert(
-        command.name.clone(),
+
+    register_tool(
+        &mut names,
+        &mut tools,
+        &mut binding_by_wire_name,
+        list_space_actions_tool(),
         CatalogToolBinding {
-            source: crate::extensions::contracts::AgentToolBinding::Command,
+            source: AgentToolBinding::ListSpaceActions,
+            read_only: true,
+        },
+    )?;
+
+    register_tool(
+        &mut names,
+        &mut tools,
+        &mut binding_by_wire_name,
+        query_space_action_tool(),
+        CatalogToolBinding {
+            source: AgentToolBinding::QuerySpaceAction,
+            read_only: true,
+        },
+    )?;
+
+    register_tool(
+        &mut names,
+        &mut tools,
+        &mut binding_by_wire_name,
+        invoke_space_action_tool(),
+        CatalogToolBinding {
+            source: AgentToolBinding::InvokeSpaceAction,
             read_only: false,
         },
-    );
-    tools.push(command);
+    )?;
+
+    register_tool(
+        &mut names,
+        &mut tools,
+        &mut binding_by_wire_name,
+        super::shell::definition(),
+        CatalogToolBinding {
+            source: AgentToolBinding::Command,
+            read_only: false,
+        },
+    )?;
+
     let encoded = serde_json::to_vec(&tools).map_err(|error| error.to_string())?;
     Ok(ToolCatalog {
         tools,
         binding_by_wire_name,
         digest: hex::encode(Sha256::digest(encoded)),
     })
+}
+
+fn register_tool(
+    names: &mut BTreeSet<String>,
+    tools: &mut Vec<ModelToolDefinition>,
+    bindings: &mut HashMap<String, CatalogToolBinding>,
+    tool: ModelToolDefinition,
+    binding: CatalogToolBinding,
+) -> Result<(), String> {
+    if !names.insert(tool.name.clone()) {
+        return Err("tool-schema-invalid: deterministic tool name collision".into());
+    }
+    bindings.insert(tool.name.clone(), binding);
+    tools.push(tool);
+    Ok(())
 }
 
 impl ToolCatalog {
@@ -92,6 +153,7 @@ impl ToolCatalog {
         ));
         Ok(())
     }
+
     pub fn action(&self, name: &str) -> Result<&'static SpaceActionDefinition, String> {
         match &self
             .binding_by_wire_name
@@ -99,7 +161,7 @@ impl ToolCatalog {
             .ok_or("agent-tool-not-selected")?
             .source
         {
-            crate::extensions::contracts::AgentToolBinding::SpaceAction {
+            AgentToolBinding::SpaceAction {
                 action_id,
                 action_version,
             } => {
@@ -114,69 +176,109 @@ impl ToolCatalog {
     }
 }
 
+/// Wire name aligned 1:1 with MCP tool naming (`snake_case` of SpaceAction ID).
 fn wire_name(definition: &SpaceActionDefinition) -> String {
-    format!(
-        "knovum_{}_v{}",
-        definition.id.replace('-', "_"),
-        definition.version
-    )
+    definition.id.replace('-', "_")
 }
 
-fn description(definition: &SpaceActionDefinition) -> String {
-    match definition.id {
-        "create-note" => "Create an editable note in the current Space.".into(),
-        "answer-question" => {
-            "Answer a question using selected knowledge sources and return verified citations."
-                .into()
-        }
-        "list-space-contents" => "List current canvas resources, including unindexed images, videos, files and notes. Paginate with nextOffset; this is the authoritative inventory, independent of search indexing.".into(),
-        "search-knowledge" => {
-            "Search indexed content in the current Space using keywords. Returns revision-aware excerpts, locators and each passage's cite id; empty matches do not mean the canvas is empty."
-                .into()
-        }
-        "read-node" => "Read one exact current canvas node by ID, including its content and indexed passages with their cite ids. Images are delivered as actual visual input to vision-capable models, including current crop, rotation and adjustments. A local assetPath alone is not visual evidence; original asset files remain available after output workspace cleanup.".into(),
-        "draft-document" => "Create an editable document from selected knowledge resources.".into(),
-        "draft-script" => "Draft an editable video script from selected resources.".into(),
-        "summarize-meeting" => "Create an editable summary from a meeting transcript.".into(),
-        "draft-social-post" => "Create editable social copy grounded in selected knowledge.".into(),
-        "generate-visualization" => "Generate an image that visualizes selected knowledge.".into(),
-        "generate-image" => "Generate an image from an editable document brief.".into(),
-        "generate-video" => "Generate a video from a document or ordered image sequence.".into(),
-        "add-video-subtitles" => "Add subtitles to one video using existing timed cues or local speech recognition and publish a new video. Does not create an intermediate subtitle resource or require a model account.".into(),
-        "split-image-layers" => "Separate one picture into its depth layers with local models: each subject that stands in it, ordered far to near, and the backdrop behind them with the covered area completed. Each layer is published as its own image. The picture decides how many layers it carries, so the number of published resources is discovered rather than requested. For a sheet of stickers laid out side by side, use slice-sticker-sheet instead.".into(),
-        "slice-sticker-sheet" => "Slice one sticker sheet - a grid of stickers on a plain backdrop, each a character with its caption - into one image per sticker, framed as a 240x240 transparent WeChat sticker album main image. Needs no model. The sheet decides how many stickers it carries, so the number of published resources is discovered rather than requested.".into(),
-        _ => format!("Execute Knovum Space Action {}.", definition.id),
+fn list_space_actions_tool() -> ModelToolDefinition {
+    ModelToolDefinition {
+        name: "list_space_actions".into(),
+        description: "Inspect on-demand Space Actions and load their parameter schemas. Filter by category (knowledge, content, structure, generation) with optional includeSchemas=true, or pass actionId / actionIds to load exact schemas in one call.".into(),
+        input_schema: json!({
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "enum": ["knowledge", "content", "structure", "generation"],
+                    "description": "Optional domain category filter."
+                },
+                "includeSchemas": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "When true with a category filter, returns full parameter schemas in one round-trip."
+                },
+                "actionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Inspect one Action's full parameter schema."
+                },
+                "actionIds": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1},
+                    "maxItems": 16,
+                    "description": "Inspect multiple Actions' full parameter schemas in one call."
+                }
+            },
+            "additionalProperties": false
+        }),
     }
 }
 
-fn schema(definition: &SpaceActionDefinition) -> Value {
-    let mut schema = actions::parameter_schema(definition);
-    let object = schema
-        .as_object_mut()
-        .expect("generated Action schema must be an object");
-    let properties = object.entry("properties").or_insert_with(|| json!({}));
-    let properties = properties
-        .as_object_mut()
-        .expect("generated Action properties must be an object");
-    if !definition.input_roles.is_empty() {
-        properties.insert(
-            "inputNodeIds".into(),
-            json!({
-                "type": "array", "items": {"type": "string", "minLength": 1},
-                "minItems": definition.min_inputs, "maxItems": 64,
-                "description": "Exact source resource IDs in primary-first order."
-            }),
-        );
+fn query_space_action_tool() -> ModelToolDefinition {
+    ModelToolDefinition {
+        name: "query_space_action".into(),
+        description: "Execute a read-only Space Action (such as list-object-types, list-relations, list-provenance, list-knowledge-events, find-relation-path, or list-ai-models). Safe for parallel and read-only research execution.".into(),
+        input_schema: json!({
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+                "actionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Read-only Space Action ID (e.g. list-object-types, list-relations, list-ai-models)."
+                },
+                "parameters": {
+                    "type": "object",
+                    "default": {},
+                    "description": "Action parameters conforming to the schema from list_space_actions."
+                }
+            },
+            "required": ["actionId"],
+            "additionalProperties": false
+        }),
     }
-    if definition.min_inputs > 0 {
-        object
-            .entry("required")
-            .or_insert_with(|| json!([]))
-            .as_array_mut()
-            .expect("generated required must be an array")
-            .push(Value::String("inputNodeIds".into()));
+}
+
+fn invoke_space_action_tool() -> ModelToolDefinition {
+    ModelToolDefinition {
+        name: "invoke_space_action".into(),
+        description: "Execute a state-changing or generative Space Action (such as update-node, delete-nodes, render-document, commit-knowledge-changes, edit-space-structure, generate-image, or generate-video) through authorization and receipts. Inspect its schema with list_space_actions first.".into(),
+        input_schema: json!({
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+                "actionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Mutating or generative Space Action ID."
+                },
+                "parameters": {
+                    "type": "object",
+                    "description": "Action parameters conforming to the schema from list_space_actions."
+                },
+                "inputNodeIds": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1},
+                    "maxItems": 64,
+                    "description": "Optional exact source resource IDs in primary-first order when the Action accepts inputs."
+                },
+                "modelTarget": {
+                    "type": "object",
+                    "description": "Optional non-default model from list-ai-models for routed media generation Actions.",
+                    "properties": {
+                        "connectionId": {"type": "string", "minLength": 1},
+                        "modelId": {"type": "string", "minLength": 1}
+                    },
+                    "required": ["connectionId", "modelId"],
+                    "additionalProperties": false
+                }
+            },
+            "required": ["actionId", "parameters"],
+            "additionalProperties": false
+        }),
     }
-    schema
 }
 
 #[cfg(test)]

@@ -101,7 +101,18 @@ The resulting lifecycle, permissions and interaction contracts are owned by
   stage, where the transformer owns layer and overlay manipulation. Adding another scene graph or
   graph editor would create a second spatial source of truth. Vue owns workbench composition and
   Knovum persists neutral canvas facts.
-- Tiptap and its first-party extensions own rich-text editing, tables, file handling and find/replace.
+- Tiptap and its exact-pinned first-party MIT extensions (`3.31.4`) own rich-text editing, tables,
+  file handling, find/replace, `/` slash command suggestions (`@tiptap/suggestion`), LaTeX math
+  (`@tiptap/extension-mathematics` backed by exact-pinned MIT `katex`), and code blocks
+  (`@tiptap/extension-code-block`). Top-level block drag reordering uses Pointer Events rather than
+  `@tiptap/extension-drag-handle-vue-3` (HTML5 `draggable="true"`), because Tauri 2's native WebView
+  file-drop integration intercepts HTML5 drags on macOS/Windows and emits spurious file-drop hover
+  events. Live editor code-block syntax highlighting reuses the already pinned off-main-thread
+  `shiki` Web Worker rather than adding `lowlight` or `highlight.js`. Fenced `mermaid` code blocks
+  lazy-load exact-pinned MIT `mermaid` (`securityLevel: "strict"`) together with its official
+  `@mermaid-js/layout-elk` layout engine on demand (mounted inside an open Shadow Root so host prose
+  stylesheets cannot distort diagram text or geometry, and using ELK for obstacle-avoiding compound
+  subgraph edge routing), avoiding upfront bundle cost when documents contain no diagrams.
   Markdown text remains canonical only for Markdown items; Notes keep their validated structured
   document. Vendor JSON is not a compatibility model.
 - Browser-native module Worker/OffscreenCanvas own canvas image-preview execution. VueUse owns shared
@@ -121,7 +132,24 @@ The resulting lifecycle, permissions and interaction contracts are owned by
   parser or custom fidelity renderer would duplicate mature parsers without satisfying Office
   preview fidelity.
 - Mozilla Readability owns readable webpage extraction. Knovum retains security-sensitive fetching,
-  normalization and persistence rather than maintaining selector heuristics.
+  normalization and persistence rather than maintaining selector heuristics. In-app live website
+  browsing and HTML/SVG asset preview inside Source Reading Mode share Tauri 2's native child WebView
+  (`Window::add_child`, label `"source-reader-web"`) with zero Tauri IPC capabilities, gated by
+  `desktop/navigation.rs` to `http`/`https`/`about` and the Space-authorized `knovum-preview` custom
+  URI scheme, avoiding `<iframe>` `X-Frame-Options` / main-WebView CSP blocks without broadening
+  main-WebView authority.
+- Exact-pinned [shiki](https://github.com/shikijs/shiki) (MIT) owns lazy-loaded VS Code TextMate
+  syntax highlighting for Code reading surfaces and fenced code blocks inside Markdown and Note
+  reading views, syncing with Knovum's light/dark document theme without custom regex tokenizers.
+- Reading annotations across PDFs (highlight, comment, area, normalized SVG ink) and spreadsheets
+  (cell-range highlight tint and comment indicators) render as non-destructive overlays backed by
+  Knovum's `spaces_node_annotations` SQLite table rather than mutating imported source binaries on
+  disk, keeping `pdfjs-dist` strictly read-only for PDF rendering and text/outline extraction.
+- Exact-pinned [docx-preview](https://github.com/VolodymyrBaydalka/docxjs) (Apache-2.0) owns
+  client-side `.docx` page rendering in Source Reading Mode directly from managed Space assets,
+  paired with `office_oxide` structured text views for chunk-level extraction and citation matching.
+  Heavyweight runtime converters (LibreOffice, server-side rendering) were rejected for desktop
+  footprint and complexity.
 - `docx-rs` owns Markdown Word export; Typst owns content PDF export. `office_oxide` owns
   DOCX serialization from its existing Office/Note IR. This overlap is retained for an explicit
   unmet requirement: the current vendor DOCX writer does not serialize `Image.hyperlink`, while

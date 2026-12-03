@@ -7,7 +7,7 @@ use tokio_util::sync::CancellationToken;
 use super::{ExecutionSource, TaskExecutionTarget};
 use crate::ai::{
     capabilities::{chat, vision},
-    models::{CompletionOutput, CompletionRequest, ImageAnalysisRequest, ModelExecutionTarget},
+    contracts::{CompletionOutput, CompletionRequest, ImageAnalysisRequest, ModelExecutionTarget},
     usage::UsagePurpose,
 };
 use crate::foundation::app_error::{AppError, AppResult};
@@ -86,6 +86,63 @@ pub(crate) async fn execute(
 
 pub(crate) struct ProductExecutor<'a>(pub &'a AppHandle);
 
+struct ProgressProductExecutor<'a> {
+    app: &'a AppHandle,
+    on_progress: Option<crate::external_agents::task::ProgressCallback>,
+}
+
+async fn execute_model_task(
+    app: &AppHandle,
+    target: ModelExecutionTarget,
+    input: TaskInput,
+    cancellation: CancellationToken,
+) -> AppResult<TaskCompletionOutput> {
+    let output = if let Some(path) = input.image {
+        vision::analyze_image(
+            app,
+            ImageAnalysisRequest {
+                target,
+                source: path,
+                system_prompt: input.system_prompt,
+                instruction: format!("{}\n{}", input.instruction, input.text),
+                max_tokens: input.max_tokens,
+            },
+            &cancellation,
+        )
+        .await?
+    } else {
+        chat::complete_cancellable(
+            CompletionRequest {
+                target,
+                purpose: input.purpose,
+                system_prompt: input.system_prompt,
+                instruction: input.instruction,
+                text: input.text,
+                max_tokens: input.max_tokens,
+            },
+            cancellation,
+        )
+        .await?
+    };
+    Ok(output.into())
+}
+
+async fn execute_agent_task(
+    app: &AppHandle,
+    kind: crate::ai::contracts::ExternalAgentKind,
+    input: TaskInput,
+    cancellation: CancellationToken,
+    on_progress: Option<crate::external_agents::task::ProgressCallback>,
+) -> AppResult<TaskCompletionOutput> {
+    let text =
+        crate::external_agents::task::complete(app, kind, input, cancellation, on_progress).await?;
+    Ok(TaskCompletionOutput {
+        text,
+        execution_source: ExecutionSource::Agent { runtime_kind: kind },
+        usage: None,
+    })
+}
+
 impl TaskExecutor for ProductExecutor<'_> {
     async fn model(
         &self,
@@ -93,34 +150,7 @@ impl TaskExecutor for ProductExecutor<'_> {
         input: TaskInput,
         cancellation: CancellationToken,
     ) -> AppResult<TaskCompletionOutput> {
-        let output = if let Some(path) = input.image {
-            vision::analyze_image(
-                self.0,
-                ImageAnalysisRequest {
-                    target,
-                    source: path,
-                    system_prompt: input.system_prompt,
-                    instruction: format!("{}\n{}", input.instruction, input.text),
-                    max_tokens: input.max_tokens,
-                },
-                &cancellation,
-            )
-            .await?
-        } else {
-            chat::complete_cancellable(
-                CompletionRequest {
-                    target,
-                    purpose: input.purpose,
-                    system_prompt: input.system_prompt,
-                    instruction: input.instruction,
-                    text: input.text,
-                    max_tokens: input.max_tokens,
-                },
-                cancellation,
-            )
-            .await?
-        };
-        Ok(output.into())
+        execute_model_task(self.0, target, input, cancellation).await
     }
 
     async fn agent(
@@ -129,13 +159,34 @@ impl TaskExecutor for ProductExecutor<'_> {
         input: TaskInput,
         cancellation: CancellationToken,
     ) -> AppResult<TaskCompletionOutput> {
-        let text =
-            crate::external_agents::task::complete(self.0, kind, input, cancellation).await?;
-        Ok(TaskCompletionOutput {
-            text,
-            execution_source: ExecutionSource::Agent { runtime_kind: kind },
-            usage: None,
-        })
+        execute_agent_task(self.0, kind, input, cancellation, None).await
+    }
+}
+
+impl TaskExecutor for ProgressProductExecutor<'_> {
+    async fn model(
+        &self,
+        target: ModelExecutionTarget,
+        input: TaskInput,
+        cancellation: CancellationToken,
+    ) -> AppResult<TaskCompletionOutput> {
+        execute_model_task(self.app, target, input, cancellation).await
+    }
+
+    async fn agent(
+        &self,
+        kind: crate::ai::contracts::ExternalAgentKind,
+        input: TaskInput,
+        cancellation: CancellationToken,
+    ) -> AppResult<TaskCompletionOutput> {
+        execute_agent_task(
+            self.app,
+            kind,
+            input,
+            cancellation,
+            self.on_progress.clone(),
+        )
+        .await
     }
 }
 
@@ -146,6 +197,22 @@ pub async fn complete(
     cancellation: CancellationToken,
 ) -> AppResult<TaskCompletionOutput> {
     execute(&ProductExecutor(app), target, input, cancellation).await
+}
+
+pub(crate) async fn complete_with_progress(
+    app: &AppHandle,
+    target: TaskExecutionTarget,
+    input: TaskInput,
+    cancellation: CancellationToken,
+    on_progress: Option<crate::external_agents::task::ProgressCallback>,
+) -> AppResult<TaskCompletionOutput> {
+    execute(
+        &ProgressProductExecutor { app, on_progress },
+        target,
+        input,
+        cancellation,
+    )
+    .await
 }
 
 #[cfg(test)]

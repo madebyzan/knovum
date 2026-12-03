@@ -16,7 +16,7 @@ license = "MIT"
 name = "knovum"
 publish = false
 default-run = "knovum"
-version = "0.3.6"
+version = "0.4.1"
 description = "Local-first desktop knowledge space"
 authors = ["Zan"]
 license.workspace = true
@@ -40,7 +40,7 @@ dunce = "1.0.5"
 knovum-media-libraries = { path = "crates/media-libraries" }
 knovum-inference-libraries = { path = "crates/inference-libraries" }
 knovum-inference-contracts = { path = "crates/inference-contracts" }
-tauri = { version = "2.12.1", features = ["protocol-asset", "tray-icon"] }
+tauri = { version = "2.12.1", features = ["protocol-asset", "tray-icon", "unstable"] }
 tauri-plugin-clipboard = "2.1.11"
 clipboard-rs = "0.3.5"
 tauri-plugin-dialog = "2.8.1"
@@ -127,7 +127,7 @@ gix = { version = "=0.90.0", default-features = false, features = [
   "blocking-http-transport-reqwest-rust-tls",
   "sha1",
 ] }
-url = "=2.5.8"
+url = "=2.5.9"
 percent-encoding = "=2.3.2"
 axum = "=0.8.9"
 tokio-util = { version = "=0.7.19", features = ["codec"] }
@@ -230,9 +230,12 @@ tauri-plugin-global-shortcut = "=2.4.0"
 [profile.dev]
 opt-level = 0
 incremental = true
-# Keep useful application backtraces without retaining full debug object files.
+# Keep useful application backtraces while omitting dependency debug info and letting Cargo use
+# each platform's fast native split-debuginfo default (unpacked on macOS, avoiding link-time dsymutil).
 debug = "line-tables-only"
-split-debuginfo = "packed"
+
+[profile.dev.package."*"]
+debug = false
 
 [profile.dev.package.knovum-inference-worker]
 opt-level = 3

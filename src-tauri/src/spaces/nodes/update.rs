@@ -44,9 +44,8 @@ pub(in crate::spaces) async fn update_many<R: Runtime>(
         &mut tx,
         &request.space_id,
         &request.changes,
-        "human",
+        events::EventActor::new("human", None),
         now,
-        jobs::intent::selection(app)?.as_ref(),
     )
     .await?;
     touch_updated_at(&mut tx, &request.space_id, now).await?;
@@ -68,12 +67,11 @@ pub(in crate::spaces) async fn update_many_in_transaction(
     tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
     space_id: &str,
     changes: &[NodeContentChange],
-    actor_kind: &str,
+    actor: events::EventActor<'_>,
     now: i64,
-    enrichment_target: Option<&crate::ai::tasks::TaskTargetSelection>,
 ) -> Result<Option<crate::spaces::structure::SpaceEditSnapshotResponse>, AppError> {
     for change in changes {
-        apply_node_change(tx, space_id, change, actor_kind, now, enrichment_target).await?;
+        apply_node_change(tx, space_id, change, actor, now).await?;
     }
     super::content_size::sync_changed_in_transaction(tx, space_id, changes).await
 }
@@ -82,10 +80,9 @@ async fn apply_node_change(
     tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
     space_id: &str,
     change: &NodeContentChange,
-    actor_kind: &str,
+    actor: events::EventActor<'_>,
     now: i64,
-    enrichment_target: Option<&crate::ai::tasks::TaskTargetSelection>,
-) -> Result<(), String> {
+) -> Result<(), AppError> {
     let row = sqlx::query("SELECT kind, data FROM spaces_nodes WHERE space_id = $1 AND id = $2 AND deleted_at IS NULL")
         .bind(space_id)
         .bind(&change.id)
@@ -96,10 +93,15 @@ async fn apply_node_change(
     let kind: String = row.try_get("kind").map_err(db::sql_error)?;
     let previous_payload_json: String = row.try_get("data").map_err(db::sql_error)?;
     let before: Value = serde_json::from_str(&previous_payload_json).map_err(db::json_error)?;
-    if before != change.expected_content {
-        return Err(format!(
-            "Space node {} changed before this edit was saved",
-            change.id
+    if !json_values_equal(&before, &change.expected_content) {
+        // The Renderer recovers from a stale node by re-reading the projection, so it decides on
+        // this stable code rather than on the wording of the message.
+        return Err(AppError::new(
+            "node_content_stale",
+            format!(
+                "Space node {} changed before this edit was saved",
+                change.id
+            ),
         ));
     }
     let object_type_id =
@@ -148,7 +150,7 @@ async fn apply_node_change(
             space_id,
             events::EventEntity::new("node", &change.id),
             "updated",
-            events::EventActor::new(actor_kind, None),
+            actor,
             &serde_json::json!({
                 "changedFields": changed_top_level_fields(&before, &change.data),
             }),
@@ -162,7 +164,7 @@ async fn apply_node_change(
         &change.id,
         &before,
         &change.data,
-        events::EventActor::new(actor_kind, None),
+        actor,
         now,
     )
     .await?;
@@ -180,15 +182,38 @@ async fn apply_node_change(
         .iter()
         .any(|field| field_changed(&before, &change.data, field));
     if enrichment_changed {
-        jobs::intent::synchronize_for_node(
-            tx,
-            space_id,
-            &change.id,
-            &change.data,
-            now,
-            enrichment_target,
-        )
-        .await?;
+        jobs::intent::synchronize_for_node(tx, space_id, &change.id, &change.data, now).await?;
     }
     Ok(())
+}
+
+/// Compares JSON values by mathematical numeric equality so Rust floats serialized as `0.0` / `1.0`
+/// (e.g. waveform peaks, transcript confidence scores, transform scale/opacity) match JavaScript
+/// IPC round-trips (`0` / `1`) without falsely tripping optimistic-lock conflict checks.
+fn json_values_equal(left: &Value, right: &Value) -> bool {
+    match (left, right) {
+        (Value::Number(a), Value::Number(b)) => json_numbers_equal(a, b),
+        (Value::Array(a), Value::Array(b)) => {
+            a.len() == b.len() && a.iter().zip(b).all(|(x, y)| json_values_equal(x, y))
+        }
+        (Value::Object(a), Value::Object(b)) => {
+            a.len() == b.len()
+                && a.iter()
+                    .all(|(k, v)| b.get(k).is_some_and(|other| json_values_equal(v, other)))
+        }
+        _ => left == right,
+    }
+}
+
+fn json_numbers_equal(left: &serde_json::Number, right: &serde_json::Number) -> bool {
+    if left == right {
+        return true;
+    }
+    if let (Some(a), Some(b)) = (left.as_i64(), right.as_i64()) {
+        return a == b;
+    }
+    if let (Some(a), Some(b)) = (left.as_u64(), right.as_u64()) {
+        return a == b;
+    }
+    matches!((left.as_f64(), right.as_f64()), (Some(a), Some(b)) if a == b)
 }

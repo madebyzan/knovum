@@ -32,7 +32,7 @@ const canvasRelationStyleSchema = z
     color: z.enum(CANVAS_RELATION_OVERRIDE_COLORS),
   })
   .strict();
-const canvasDocumentSchema = z
+export const canvasDocumentSchema = z
   .object({
     version: z.literal(1),
     viewport: z.object({ x: finiteNumber, y: finiteNumber, zoom: finiteNumber.positive() }).strict(),
@@ -53,10 +53,6 @@ export interface CanvasNodeFrameUpdate {
   nodeId: string;
   frame: CanvasNodeFrame;
   sizingMode?: CanvasNodeSizingMode;
-}
-
-export function parseCanvasDocument(source: unknown): CanvasDocumentV1 {
-  return canvasDocumentSchema.parse(source);
 }
 
 function validateCanvasReferences(document: CanvasDocumentV1, context: z.RefinementCtx) {

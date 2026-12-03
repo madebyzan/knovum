@@ -108,7 +108,7 @@ function showSpaceMenu(space: Space) {
           :data-index="row.index"
           :ref="(element) => viewport.measure(element as HTMLElement | null)"
           class="absolute top-0 left-0 w-full"
-          :class="libraryLayout === 'grid' ? 'grid gap-5 pb-5' : 'border-b border-stroke-divider'"
+          :class="libraryLayout === 'grid' ? 'grid gap-5 pb-5' : 'pb-0.5'"
           :style="{
             transform: `translateY(${row.start - viewport.margin.value}px)`,
             gridTemplateColumns:

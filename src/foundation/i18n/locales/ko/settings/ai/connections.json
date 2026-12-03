@@ -14,5 +14,9 @@
   },
   "credentials": {
     "saveFailed": "연결이 저장되었지만 키를 저장할 수 없습니다. 다시 시도하세요"
-  }
+  },
+  "connectOllama": "Ollama 연결 ({count})",
+  "ollamaConnected": "로컬 Ollama에 연결했습니다 ({count}개 모델)",
+  "endpointPreset": "엔드포인트 버전",
+  "customEndpoint": "기본 URL 선택 또는 입력"
 }

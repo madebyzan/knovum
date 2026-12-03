@@ -8,11 +8,15 @@ const current = {
   textSize: "default",
   locale: "system",
   backgroundTaskNotifications: true,
+  restorePreviousWorkspace: true,
   workbench: {
     sidebarVisible: true,
     sidebarWidth: 224,
     rightSidebarVisible: false,
     rightSidebarWidth: 380,
+  },
+  canvas: {
+    backgroundPattern: "dots",
   },
 } as const;
 
@@ -47,30 +51,50 @@ describe("preferences schema", () => {
     );
   });
   it("initializes absent optional preferences without changing saved choices", () => {
-    const { workbench: _workbench, backgroundTaskNotifications: _notifications, ...saved } = current;
+    const {
+      workbench: _workbench,
+      canvas: _canvas,
+      backgroundTaskNotifications: _notifications,
+      restorePreviousWorkspace: _restore,
+      ...saved
+    } = current;
     const raw = { schemaVersion: 1, value: { ...saved, locale: "zh-CN" } };
     expect(decodePreferences(raw)).toEqual({ ...current, locale: "zh-CN" });
     expect(raw.value).not.toHaveProperty("workbench");
+    expect(raw.value).not.toHaveProperty("canvas");
     expect(raw.value).not.toHaveProperty("backgroundTaskNotifications");
+    expect(raw.value).not.toHaveProperty("restorePreviousWorkspace");
   });
 
   it("initializes each absent optional section independently", () => {
     const { workbench: _workbench, ...missingWorkbench } = current;
+    const { canvas: _canvas, ...missingCanvas } = current;
     const { backgroundTaskNotifications: _notifications, ...missingNotifications } = current;
+    const { restorePreviousWorkspace: _restore, ...missingRestore } = current;
     expect(decodePreferences({ schemaVersion: 1, value: missingWorkbench })).toEqual(current);
+    expect(decodePreferences({ schemaVersion: 1, value: missingCanvas })).toEqual(current);
     expect(decodePreferences({ schemaVersion: 1, value: missingNotifications })).toEqual(current);
+    expect(decodePreferences({ schemaVersion: 1, value: missingRestore })).toEqual(current);
   });
 
-  it("keeps explicit false values and fills absent layout fields", () => {
+  it("keeps explicit false values and fills absent layout and canvas fields", () => {
     expect(
       decodePreferences({
         schemaVersion: 1,
-        value: { ...current, backgroundTaskNotifications: false, workbench: { sidebarVisible: false } },
+        value: {
+          ...current,
+          backgroundTaskNotifications: false,
+          restorePreviousWorkspace: false,
+          workbench: { sidebarVisible: false },
+          canvas: { backgroundPattern: "none" },
+        },
       }),
     ).toEqual({
       ...current,
       backgroundTaskNotifications: false,
+      restorePreviousWorkspace: false,
       workbench: { ...current.workbench, sidebarVisible: false },
+      canvas: { ...current.canvas, backgroundPattern: "none" },
     });
   });
 
@@ -84,12 +108,17 @@ describe("preferences schema", () => {
   it.each([
     { backgroundTaskNotifications: null },
     { backgroundTaskNotifications: "true" },
+    { restorePreviousWorkspace: null },
+    { restorePreviousWorkspace: "true" },
     { workbench: null },
     { workbench: { sidebarWidth: 199 } },
     { workbench: { rightSidebarWidth: 481 } },
     { workbench: { sidebarWidth: 224.5 } },
     { workbench: { sidebarVisible: "false" } },
     { workbench: { unknown: true } },
+    { canvas: null },
+    { canvas: { backgroundPattern: "stripes" } },
+    { canvas: { unknown: true } },
   ])("rejects malformed optional preferences: %j", (invalid) => {
     expect(() => decodePreferences({ schemaVersion: 1, value: { ...current, ...invalid } })).toThrow(
       "Persisted preferences use an unsupported or invalid schema.",

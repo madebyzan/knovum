@@ -17,13 +17,18 @@
     },
     "alignSelected": "Allinea selezionato",
     "alignmentLimit": "Fino a 8 segmenti/5 minuti",
-    "selectForAlignment": "Seleziona per allineamento"
+    "selectForAlignment": "Seleziona per allineamento",
+    "seek": "Vai al segmento",
+    "copyAll": "Copia trascrizione",
+    "copied": "Trascrizione copiata",
+    "export": "Esporta trascrizione",
+    "exportTxt": "Esporta testo (.txt)",
+    "exportSrt": "Esporta sottotitoli (.srt)"
   },
   "speakers": {
     "title": "Tracce del relatore",
     "durationLimit": "La diarizzazione dell'altoparlante supporta registrazioni fino a due ore.",
     "generate": "Identifica gli altoparlanti",
-    "count": "Conteggio degli oratori conosciuti (facoltativo)",
-    "automatic": "Automatico"
+    "label": "Speaker {index}"
   }
 }

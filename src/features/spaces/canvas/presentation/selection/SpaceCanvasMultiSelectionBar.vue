@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Group, LayoutGrid, Link2, Sparkles, SquareDashed } from "@lucide/vue";
+import { Group, LayoutGrid, Link2, SquareDashed } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -7,18 +7,20 @@ import UiSeparator from "../../../../../shared/ui/UiSeparator.vue";
 import type {
   CreationIntentDecisions,
   CreationIntentId,
-} from "../../../knowledge-derivations/catalog/creation-intent-definitions";
+} from "../../../derivation/catalog/creation-intent-definitions";
+import { hasVisibleCreationActions } from "../../../derivation/presentation/visible-derivation-actions";
 import SpaceCanvasActionTrigger from "../SpaceCanvasActionTrigger.vue";
 import SpaceCanvasActionToolbar from "./SpaceCanvasActionToolbar.vue";
 import SpaceCanvasAlignmentPalette from "./SpaceCanvasAlignmentPalette.vue";
 import SpaceCanvasNodeAccessActions from "./SpaceCanvasNodeAccessActions.vue";
+import SpaceCanvasSelectionAiActions from "./SpaceCanvasSelectionAiActions.vue";
 import SpaceCanvasSelectionMenu from "./SpaceCanvasSelectionMenu.vue";
 import SpaceSelectionMoveMenu from "./SpaceSelectionMoveMenu.vue";
 import type { useCanvasSelectionActions } from "./use-canvas-selection-actions";
 
 /**
- * Several roots at once. Arranging leads, as it is what a multi-selection is mostly for; then the
- * containers the roots can become; knowledge and transfer actions stay as icons.
+ * Several roots at once. Ask & Create lead alongside spatial arrangement and containers; transfer
+ * and overflow actions stay compact at the end.
  */
 const props = defineProps<{
   actions: ReturnType<typeof useCanvasSelectionActions>;
@@ -28,6 +30,15 @@ const props = defineProps<{
 const emit = defineEmits<{ invokeDerivation: [actionId: CreationIntentId] }>();
 const { t } = useI18n();
 const state = computed(() => props.actions.state.value);
+const hasCreationActions = computed(() => hasVisibleCreationActions(props.derivations));
+const hasSpatialTools = computed(
+  () =>
+    state.value.arrangement.autoLayout ||
+    state.value.arrangement.align ||
+    state.value.canCreateGroup ||
+    state.value.canCreateSection ||
+    state.value.canConnect,
+);
 const identity = computed(() =>
   [
     state.value.structureNodeIds.length,
@@ -37,6 +48,7 @@ const identity = computed(() =>
     state.value.canCreateSection,
     state.value.canConnect,
     state.value.canAsk,
+    hasCreationActions.value,
   ].join(":"),
 );
 </script>
@@ -48,6 +60,14 @@ const identity = computed(() =>
     :available-width="availableWidth"
     :identity="identity"
   >
+    <SpaceCanvasSelectionAiActions
+      :can-ask="state.canAsk"
+      :derivations="derivations"
+      :compact="compact"
+      :separator="hasSpatialTools"
+      @ask="actions.ask"
+      @invoke-derivation="emit('invokeDerivation', $event)"
+    />
     <SpaceCanvasActionTrigger
       v-if="state.arrangement.autoLayout"
       :label="t('spaces.canvas.arrange.tidy')"
@@ -87,27 +107,16 @@ const identity = computed(() =>
       compact
       @invoke="actions.connect"
     />
-    <SpaceCanvasActionTrigger
-      v-if="state.canAsk"
-      :label="t('spaces.conversation.askSelection')"
-      :icon="Sparkles"
-      compact
-      @invoke="actions.ask"
-    />
     <SpaceSelectionMoveMenu
       v-if="state.structureNodeIds.length"
       :disabled="!actions.editorProtection.canTransfer.value"
       @move="actions.moveToSpace"
     />
-    <SpaceCanvasSelectionMenu
-      :actions="actions"
-      :derivations="derivations"
-      node-bar
-      @invoke-derivation="emit('invokeDerivation', $event)"
-    />
+    <SpaceCanvasSelectionMenu :actions="actions" arrange-on-bar />
     <SpaceCanvasNodeAccessActions
+      v-if="actions.exportTarget.value"
       :export-target="actions.exportTarget.value"
-      @inspect="actions.inspect"
+      :show-info="false"
       @save="actions.exportFormat"
     />
   </SpaceCanvasActionToolbar>

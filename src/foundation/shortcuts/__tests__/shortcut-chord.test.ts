@@ -1,27 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  fromGlobalAccelerator,
-  isModifierOnlyKey,
-  normalizeChord,
-  parseKeyboardEventToChord,
-  toGlobalAccelerator,
-} from "../shortcut-chord";
+import { normalizeChord, parseKeyboardEventToChord, toGlobalAccelerator } from "../shortcut-chord";
 
 vi.mock("@tauri-apps/plugin-os", () => ({
   platform: () => "macos",
 }));
 
 describe("shortcut-chord", () => {
-  it("detects modifier-only keys", () => {
-    expect(isModifierOnlyKey("Control")).toBe(true);
-    expect(isModifierOnlyKey("Shift")).toBe(true);
-    expect(isModifierOnlyKey("Alt")).toBe(true);
-    expect(isModifierOnlyKey("Meta")).toBe(true);
-    expect(isModifierOnlyKey("k")).toBe(false);
-    expect(isModifierOnlyKey("Enter")).toBe(false);
-  });
-
   it("normalizes chords into consistent modifier order", () => {
     expect(normalizeChord("k+Mod")).toBe("$mod+K");
     expect(normalizeChord("Shift+Mod+P")).toBe("$mod+Shift+P");
@@ -33,7 +18,6 @@ describe("shortcut-chord", () => {
     expect(toGlobalAccelerator("$mod+Shift+Space")).toBe("CommandOrControl+Shift+Space");
     expect(toGlobalAccelerator("Mod+Shift+Space")).toBe("CommandOrControl+Shift+Space");
     expect(toGlobalAccelerator("$mod+Alt+K")).toBe("CommandOrControl+Alt+K");
-    expect(fromGlobalAccelerator("CommandOrControl+Shift+Space")).toBe("$mod+Shift+Space");
   });
 
   it("parses keyboard events into normalized chords", () => {

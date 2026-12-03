@@ -5,9 +5,6 @@
     "action": "復原空間",
     "failed": "復原空間失敗"
   },
-  "load": {
-    "failed": "無法載入已歸檔空間"
-  },
   "delete": {
     "action": "永久刪除",
     "title": "永久刪除“{title}”？",

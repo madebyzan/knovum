@@ -74,6 +74,7 @@ pub(crate) async fn derive_for_action(
                             *runtime_kind,
                             &request.operation,
                             &source,
+                            &request.id,
                             cancellation,
                         )
                         .await?

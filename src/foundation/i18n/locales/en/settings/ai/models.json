@@ -11,9 +11,32 @@
     "text": "Text generation",
     "vision": "Visual understanding",
     "image": "Image generation",
-    "video": "Video generation"
+    "video": "Video generation",
+    "matchCatalog": "Use catalog",
+    "notInCatalog": "The catalog has no {capabilities}; calls may fail.",
+    "notInCatalogHint": "The catalog says this model does not support this capability.",
+    "releasesDefaults": "Saving will clear the default for {purposes}.",
+    "embedding": "Embedding"
   },
-  "inUse": "This model is in use. Change the task defaults before removing selected capabilities or the model.",
+  "spec": {
+    "title": "Model spec",
+    "checking": "Checking model spec…",
+    "references": {
+      "label": "Reference images",
+      "count": "up to {count}"
+    },
+    "perImageSize": "{size} each",
+    "frames": "Aspect ratios",
+    "durations": {
+      "label": "Duration",
+      "seconds": "{seconds} s"
+    },
+    "provenance": {
+      "label": "Source",
+      "catalog": "Catalog",
+      "protocol": "Provider default"
+    }
+  },
   "title": "Models",
   "count": "{count} model | {count} models",
   "add": "Add model",
@@ -22,5 +45,10 @@
   "builtinAgent": {
     "enabled": "Use for the built-in Agent",
     "help": "Only models with tool calling can be enabled. Context and output limits are detected from the model automatically."
-  }
+  },
+  "fetchModels": "Fetch available models",
+  "selectModel": "Choose a model",
+  "fetchingModels": "Loading available models…",
+  "noModelsFound": "No models returned by this endpoint.",
+  "noMatchingModels": "No matching models. You can enter a custom ID directly."
 }

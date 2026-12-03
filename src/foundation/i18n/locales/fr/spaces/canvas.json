@@ -6,14 +6,8 @@
   },
   "nodeActions": {
     "label": "Actions du nœud",
-    "openOriginal": "Ouvrir l'original",
     "goToTarget": "Aller à la cible",
-    "viewLarge": "Afficher l'image",
-    "openVideo": "Ouvrir la vidéo",
-    "openAudio": "Ouvrir l'audio",
-    "viewCode": "Afficher le code",
-    "openFile": "Ouvrir le fichier",
-    "export": "Exporter"
+    "openLink": "Ouvrir le lien"
   },
   "zoom": {
     "out": "Zoom arrière",
@@ -35,7 +29,6 @@
   "layerOrder": "Ordre des couches",
   "selection": {
     "label": "Sélection",
-    "selectAll": "Sélectionner tout",
     "delete": "Supprimer la sélection",
     "toggleLock": "Verrouiller ou déverrouiller la sélection"
   },
@@ -179,5 +172,9 @@
     "hide": "Masquer la mini-carte",
     "toggle": "Afficher ou masquer la mini-carte",
     "viewport": "Zone visible actuelle"
+  },
+  "background": {
+    "title": "Arrière-plan du canevas",
+    "cyclePattern": "Changer le motif d’arrière-plan du canevas"
   }
 }

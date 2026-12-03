@@ -5,9 +5,6 @@
     "action": "Ripristina spazio",
     "failed": "Impossibile ripristinare l'area di lavoro"
   },
-  "load": {
-    "failed": "Impossibile caricare gli spazi di lavoro archiviati"
-  },
   "delete": {
     "action": "Elimina permanentemente",
     "title": "Eliminare definitivamente \"{title}\"?",

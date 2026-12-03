@@ -1,19 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { createI18n } from "vue-i18n";
 
-import { i18n as appI18n } from "../instance";
-import { localeMessages } from "../locales/locale-registry";
+import { ensureLocaleLoaded, i18n as appI18n } from "../instance";
+import { enMessages } from "../locales/locale-loader";
 
 const examples = [
   ["settings.ai.models.count", "model", "models"],
-  ["spaces.inspector.itemsSelected", "item selected", "items selected"],
   ["spaces.space.nodeCount", "item", "items"],
   ["spaces.richtext.statistics.words", "word", "words"],
   ["spaces.richtext.statistics.characters", "character", "characters"],
 ] as const;
 
 describe("desktop count messages", () => {
-  const i18n = createI18n({ legacy: false, locale: "en", messages: localeMessages });
+  const i18n = createI18n({ legacy: false, locale: "en", messages: { en: enMessages } });
 
   it.each(examples)("selects the full singular and plural message for %s", (key, singular, plural) => {
     expect(i18n.global.t(key, { count: 1 })).toBe(`1 ${singular}`);
@@ -34,6 +33,10 @@ describe("desktop count messages", () => {
 });
 
 describe("Russian count messages", () => {
+  beforeAll(async () => {
+    await ensureLocaleLoaded("ru");
+  });
+
   it.each([
     [0, "0 моделей"],
     [1, "1 модель"],

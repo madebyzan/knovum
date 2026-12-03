@@ -1,7 +1,8 @@
 use serde_json::{json, Value};
 
 pub(in crate::spaces::conversations) mod child;
-mod media;
+mod image;
+mod meta;
 mod recorded;
 mod routing;
 
@@ -9,7 +10,7 @@ use crate::{
     agent_runtime::protocol::tools::{AgentToolInvocation, AgentToolOutcome},
     extensions::contracts::AgentToolBinding,
     spaces::{
-        actions::{self, ActionInvocationOutcome, ActionInvocationRequest},
+        actions::{self, ActionInvocationOutcome, ActionInvocationRequest, SpaceActionDefinition},
         conversations::{
             execution::gateway::{tool_key, Gateway},
             tool_operations::{self, ToolTarget},
@@ -35,7 +36,48 @@ pub(in crate::spaces::conversations) async fn invoke(
         .ok_or("agent-tool-not-selected")?
         .source;
     match source {
-        AgentToolBinding::SpaceAction { .. } => action(context, call).await,
+        AgentToolBinding::SpaceAction { .. } => {
+            let definition = context.catalog.action(&call.name)?;
+            let arguments = call.arguments.clone();
+            execute_space_action(context, call, definition, arguments).await
+        }
+        AgentToolBinding::ListSpaceActions => {
+            let value = match meta::list_space_actions(&context.app, call.arguments) {
+                Ok(result) => json!({ "result": result }),
+                Err(error) => {
+                    json!({ "isError": true, "content": [{ "type": "text", "text": error }] })
+                }
+            };
+            serde_json::to_value(AgentToolOutcome::Completed {
+                value,
+                media: Vec::new(),
+            })
+            .map_err(db::json_error)
+        }
+        AgentToolBinding::QuerySpaceAction => {
+            match meta::resolve_query(&context.app, call.arguments.clone()) {
+                Ok((definition, arguments)) => {
+                    execute_space_action(context, call, definition, arguments).await
+                }
+                Err(error) => serde_json::to_value(AgentToolOutcome::Completed {
+                    value: json!({ "isError": true, "content": [{ "type": "text", "text": error }] }),
+                    media: Vec::new(),
+                })
+                .map_err(db::json_error),
+            }
+        }
+        AgentToolBinding::InvokeSpaceAction => {
+            match meta::resolve_invocation(&context.app, call.arguments.clone()) {
+                Ok((definition, arguments)) => {
+                    execute_space_action(context, call, definition, arguments).await
+                }
+                Err(error) => serde_json::to_value(AgentToolOutcome::Completed {
+                    value: json!({ "isError": true, "content": [{ "type": "text", "text": error }] }),
+                    media: Vec::new(),
+                })
+                .map_err(db::json_error),
+            }
+        }
         AgentToolBinding::Command => {
             let workspace = crate::spaces::agent_artifacts::workspace::builtin_agent_directory(
                 &context.app,
@@ -63,8 +105,12 @@ pub(in crate::spaces::conversations) async fn invoke(
     }
 }
 
-async fn action(context: &Gateway, call: AgentToolInvocation) -> Result<Value, String> {
-    let definition = context.catalog.action(&call.name)?;
+async fn execute_space_action(
+    context: &Gateway,
+    call: AgentToolInvocation,
+    definition: &'static SpaceActionDefinition,
+    arguments: Value,
+) -> Result<Value, String> {
     if call.checkpoint_id.is_empty() {
         return Err("builtin-agent-tool-intent-not-durable".into());
     }
@@ -85,7 +131,9 @@ async fn action(context: &Gateway, call: AgentToolInvocation) -> Result<Value, S
     .await
     .map_err(db::sql_error)?;
     admitted.ok_or("builtin-agent-tool-not-admitted")?;
-    let target_selection = routing::selection(context, definition, &invocation_id).await?;
+    let requested_target = routing::parse_requested_target(&arguments)?;
+    let target_selection =
+        routing::selection(context, definition, &invocation_id, requested_target).await?;
     let operation = tool_operations::local_actions::start_tool_call(
         &context.pool,
         tool_operations::local_actions::LocalActionOperationStart {
@@ -98,7 +146,7 @@ async fn action(context: &Gateway, call: AgentToolInvocation) -> Result<Value, S
             wire_name: &call.name,
             action_id: definition.id,
             invocation_id: &invocation_id,
-            arguments: &call.arguments,
+            arguments: &arguments,
             target_selection,
         },
     )
@@ -106,7 +154,10 @@ async fn action(context: &Gateway, call: AgentToolInvocation) -> Result<Value, S
     let value = if let Some(value) = operation.output {
         value
     } else {
-        let mut parameters = call.arguments;
+        let mut parameters = arguments;
+        if let Some(values) = parameters.as_object_mut() {
+            values.remove("modelTarget");
+        }
         let mut input_snapshot = parameters
             .as_object_mut()
             .and_then(|values| values.remove("inputNodeIds"))
@@ -115,8 +166,8 @@ async fn action(context: &Gateway, call: AgentToolInvocation) -> Result<Value, S
         if let Some(target) = operation.target_selection {
             input_snapshot["targets"] = json!({definition.id: target});
         }
-        let outcome = match actions::invoke(
-            &context.pool,
+        let outcome = match actions::invoke_with_app(
+            &context.app,
             ActionInvocationRequest {
                 invocation_id: invocation_id.clone(),
                 idempotency_key: invocation_id,
@@ -165,6 +216,11 @@ async fn action(context: &Gateway, call: AgentToolInvocation) -> Result<Value, S
             .await?;
         value
     };
-    let media = media::read_node(&context.app, &context.target, definition.id, &value).await?;
-    serde_json::to_value(AgentToolOutcome::Completed { value, media }).map_err(db::json_error)
+    let image_parts =
+        image::read_node(&context.app, &context.target, definition.id, &value).await?;
+    serde_json::to_value(AgentToolOutcome::Completed {
+        value,
+        media: image_parts,
+    })
+    .map_err(db::json_error)
 }

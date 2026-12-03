@@ -26,10 +26,10 @@ const EMPTY_DRAFT: ObjectStorageDraft = {
 };
 
 function extractIssues(issues: readonly ZodIssue[]) {
-  const errors: Record<string, string> = {};
+  const errors: Partial<Record<ObjectStorageField, string>> = {};
   for (const issue of issues) {
-    const key = String(issue.path[0] ?? "");
-    if (key && !errors[key]) errors[key] = issue.message;
+    const field = issue.path[0] as ObjectStorageField;
+    if (!errors[field]) errors[field] = issue.message;
   }
   return errors;
 }
@@ -58,12 +58,13 @@ export function useObjectStorageEditing() {
   const hasAccessKey = shallowRef(false);
   const hasSecretKey = shallowRef(false);
   const touched = ref<Partial<Record<ObjectStorageField, boolean>>>({});
-  const issues = ref<Record<string, string>>({});
+  const issues = ref<Partial<Record<ObjectStorageField, string>>>({});
 
   const fieldErrors = computed(() => {
-    const visible: Record<string, string> = {};
-    for (const [field, message] of Object.entries(issues.value)) {
-      if (touched.value[field as ObjectStorageField]) visible[field] = message;
+    const visible: Partial<Record<ObjectStorageField, string>> = {};
+    for (const field of Object.keys(issues.value) as ObjectStorageField[]) {
+      const message = issues.value[field];
+      if (message && touched.value[field]) visible[field] = message;
     }
     return visible;
   });

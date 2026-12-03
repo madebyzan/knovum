@@ -1,26 +1,23 @@
 <script setup lang="ts">
 import { Plug } from "@lucide/vue";
-import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { connectionQuery, pluginQuery } from "../../../../foundation/extensions/extension-query";
 import type { ConnectorDefinition } from "../../../../shared/contracts/generated/ConnectorDefinition";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import ExtensionInspectionHeader from "../../components/ExtensionInspectionHeader.vue";
 import McpConnectionSettings from "../../connections/components/McpConnectionSettings.vue";
+import { ownerPlugin } from "../../connectors/app-connector";
 import ConnectorAuthorization from "../../connectors/components/ConnectorAuthorization.vue";
 import PluginConnectorConfiguration from "../../connectors/components/PluginConnectorConfiguration.vue";
+import { useExtensionInventory } from "../../connectors/use-extension-inventory";
 import type { ExtensionDestination } from "../../navigation/extension-destination";
 import { usePluginLabels } from "../../plugins/use-plugin-labels";
 
 const props = defineProps<{ connector: ConnectorDefinition }>();
 const emit = defineEmits<{ navigate: [destination: ExtensionDestination] }>();
-const plugins = useQuery(pluginQuery);
-const connections = useQuery(connectionQuery);
-const plugin = computed(() =>
-  plugins.data.value?.find((installation) => installation.id === props.connector.pluginId),
-);
+const { plugins, connections, pluginById } = useExtensionInventory();
+const plugin = computed(() => ownerPlugin(props.connector, pluginById.value));
 const appConnections = computed(() =>
   (connections.data.value ?? []).filter((connection) => connection.connectorId === props.connector.id),
 );

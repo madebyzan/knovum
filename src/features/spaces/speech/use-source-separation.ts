@@ -8,9 +8,8 @@ import type { RunObservation } from "../contracts/generated/RunObservation";
 import type { SpeechMediaSource } from "../contracts/generated/SpeechMediaSource";
 import { cancelResourceRun, observeResourceRun } from "../runs/resource-run-observation";
 import { runStateLabelKey } from "../runs/run-state-label";
+import { isRunTerminal } from "../runs/run-terminal-state";
 import { getLatestSourceSeparationRun, startSpeechSourceSeparation } from "./source-separation-ipc";
-
-const TERMINAL_STATES = new Set(["succeeded", "completed_with_errors", "failed", "cancelled"]);
 
 export function useSourceSeparation() {
   const { t } = useI18n();
@@ -42,7 +41,7 @@ export function useSourceSeparation() {
 
   function observe(run: RunObservation, currentEpoch: number) {
     runState.value = run.state;
-    if (TERMINAL_STATES.has(run.state)) {
+    if (isRunTerminal(run.state)) {
       settle(run);
       return;
     }
@@ -50,7 +49,7 @@ export function useSourceSeparation() {
     stopObservation = observeResourceRun(run, t("spaces.speech.separation.task"), (next) => {
       if (currentEpoch !== observationEpoch) return;
       runState.value = next.state;
-      if (!TERMINAL_STATES.has(next.state)) return;
+      if (!isRunTerminal(next.state)) return;
       stopObservation?.();
       stopObservation = undefined;
       settle(next);
@@ -73,7 +72,7 @@ export function useSourceSeparation() {
 
   function observeStartedRun(run: RunObservation, currentEpoch: number) {
     // The shared observer owns task lifetime and refreshes published nodes even after selection changes.
-    if (currentEpoch !== observationEpoch || TERMINAL_STATES.has(run.state))
+    if (currentEpoch !== observationEpoch || isRunTerminal(run.state))
       observeResourceRun(run, t("spaces.speech.separation.task"));
     if (currentEpoch === observationEpoch) observe(run, currentEpoch);
   }

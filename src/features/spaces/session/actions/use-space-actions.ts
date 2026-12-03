@@ -19,7 +19,7 @@ import { createJsonCanvasImportActions } from "./json-canvas-import-actions";
 import { createSpaceMutations } from "./node-mutations";
 import { createPlacementActions } from "./placement-actions";
 import type { RelationContext } from "./relation-actions";
-import { seedSampleSpace } from "./sample-space";
+import { importSampleCanvas, seedSampleSpace } from "./sample-space";
 import { createStructureActions } from "./structure-actions";
 import { createStructureTransferActions } from "./structure-transfer-actions";
 import { createSpaceViewActions } from "./view-actions";
@@ -90,13 +90,8 @@ export function useSpaceActions(state: SpaceState, placement: SpacePlacement) {
   });
   const editors = createEditorSurfaceActions(spaceContext);
   useEditorSessionProjection(state, (tabId) => closeWorkbenchTab(spaceContext, tabId));
-  useWorkbenchSessionPersistence(state);
-  const context = createRightSidebarActions(
-    state,
-    placement,
-    media.requestMediaSeek,
-    editors.openDocumentEditor,
-  );
+  useWorkbenchSessionPersistence(spaceContext);
+  const context = createRightSidebarActions(state, placement, editors.openDocumentEditor);
   const view = createSpaceViewActions(state, placement);
   const actions = assembleSpaceActions({
     state,
@@ -117,8 +112,8 @@ export function useSpaceActions(state: SpaceState, placement: SpacePlacement) {
   });
   return {
     ...actions,
-    initialize: async (inboxTitle: string) => {
-      if (await actions.initialize(inboxTitle))
+    initialize: async (inboxTitle: string, restorePreviousWorkspace = true) => {
+      if (await actions.initialize(inboxTitle, restorePreviousWorkspace))
         await seedSampleSpace(spaceContext, state, canvasImport.importJsonCanvas).catch((error: unknown) => {
           toast.error(getErrorMessage(error));
         });
@@ -127,6 +122,7 @@ export function useSpaceActions(state: SpaceState, placement: SpacePlacement) {
     ...audioRecording,
     ensureActiveSpacePersisted,
     ...canvasImport,
+    importSampleSpace: () => importSampleCanvas(state, canvasImport.importJsonCanvas),
     ...structure,
   };
 }

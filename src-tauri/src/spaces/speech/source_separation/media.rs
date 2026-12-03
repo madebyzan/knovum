@@ -1,12 +1,10 @@
 use std::{
     fs,
-    io::Read,
     path::{Path, PathBuf},
     process::{Command, Stdio},
     time::Instant,
 };
 
-use sha2::{Digest, Sha256};
 use tauri::Manager;
 use tokio_util::sync::CancellationToken;
 
@@ -125,24 +123,17 @@ pub(super) fn hash_file(
     cancellation: &CancellationToken,
     deadline: Instant,
 ) -> Result<String, String> {
-    let mut source = fs::File::open(path).map_err(|error| error.to_string())?;
-    let mut digest = Sha256::new();
-    let mut buffer = [0_u8; 1024 * 1024];
-    loop {
+    // Both guards run at every read boundary, exactly as the inline loop did.
+    let mut check_budget = || {
         if cancellation.is_cancelled() {
-            return Err("Source separation was cancelled".into());
+            return Err("Source separation was cancelled".to_string());
         }
         if Instant::now() >= deadline {
-            return Err("deadline_exceeded".into());
+            return Err("deadline_exceeded".to_string());
         }
-        let read = source
-            .read(&mut buffer)
-            .map_err(|error| error.to_string())?;
-        if read == 0 {
-            return Ok(hex::encode(digest.finalize()));
-        }
-        digest.update(&buffer[..read]);
-    }
+        Ok(())
+    };
+    crate::file_inspection::file_hex_digest_cancellable(path, &mut check_budget)
 }
 
 pub(in crate::spaces::speech) fn cleanup_stale_workspaces(

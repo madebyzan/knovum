@@ -1,5 +1,4 @@
 {
-  "itemsSelected": "{count} elemento seleccionado | Elementos {count} seleccionados",
   "title": "Detalles",
   "basicInformation": "General",
   "showSource": "Vista de código fuente",
@@ -16,8 +15,6 @@
   },
   "extractedDocumentText": "Texto extraído",
   "pdfReader": {
-    "open": "Abrir PDF",
-    "openAtPage": "Abrir en la página {page}",
     "position": "Página {page} de {total}",
     "previousPage": "Página anterior",
     "nextPage": "Página siguiente",
@@ -28,16 +25,13 @@
   "recognizedText": "Texto reconocido por OCR",
   "excerpts": {
     "title": "Extracto · {title}",
-    "line": "— {title} · {location}",
-    "content": "Extracto de contenido"
+    "line": "— {title} · {location}"
   },
   "openSource": "Ubicar el nodo de origen",
   "targetSpace": "Espacio de trabajo de destino",
   "none": "No establecido",
   "renameHint": "Haga clic para cambiar el nombre",
-  "openContent": "Abrir contenido",
   "content": "Contenido",
-  "playVideo": "Reproducir vídeo",
   "related": {
     "title": "Contenido relacionado",
     "show": "Mostrar más",
@@ -50,5 +44,37 @@
     "empty": "Aún no hay contenido relacionado en este espacio de trabajo.",
     "explanation": "Descubra contenido relacionado en este espacio de trabajo por significado. Los resultados no crean conexiones."
   },
-  "containedItems": "{count} elementos contenidos"
+  "reader": {
+    "read": "Leer",
+    "readerMode": "Modo lectura",
+    "liveWeb": "Vista web",
+    "decreaseFontSize": "Reducir texto",
+    "increaseFontSize": "Aumentar texto",
+    "searchPlaceholder": "Buscar en el documento…",
+    "outline": "Índice",
+    "highlight": "Resaltar",
+    "draw": "Dibujar",
+    "wrapLines": "Ajuste de línea",
+    "singleSlide": "Vista de diapositiva",
+    "continuousSlides": "Vista continua",
+    "markup": "Anotar",
+    "thumbnails": "Miniaturas",
+    "highlights": "Extractos",
+    "areaCapture": "Capturar área",
+    "viewOptions": "Opciones de vista",
+    "singlePage": "Página única",
+    "twoPageSpread": "Dos páginas",
+    "fitPage": "Ajustar página",
+    "rotateClockwise": "Girar 90°",
+    "typeHere": "Escribe aquí…",
+    "preview": "Vista previa",
+    "followSelection": "Cambiar al seleccionar",
+    "focusMode": "Modo enfoque",
+    "exitFocusMode": "Salir del modo enfoque",
+    "annotations": "Anotaciones",
+    "addComment": "Añadir comentario",
+    "areaAnnotate": "Anotar área",
+    "promoteToNote": "Promover a nota en el lienzo",
+    "noAnnotations": "Aún no hay anotaciones"
+  }
 }

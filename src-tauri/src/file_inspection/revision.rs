@@ -26,8 +26,24 @@ where
     if !metadata.is_file() {
         return Err(E::from("Only regular files have Space revisions".into()));
     }
-    let digest = file_digest(path, &mut check_cancelled)?;
-    Ok(format!("sha256:{digest}", digest = hex::encode(digest)))
+    let digest = file_hex_digest_cancellable(path, &mut check_cancelled)?;
+    Ok(format!("sha256:{digest}"))
+}
+
+/// The hex-encoded SHA-256 of a file's content. One owner for every capability that identifies a
+/// file by its bytes, so the streaming read and its buffer size cannot drift per caller.
+pub(crate) fn file_hex_digest(path: &Path) -> Result<String, String> {
+    file_hex_digest_cancellable(path, || Ok(()))
+}
+
+pub(crate) fn file_hex_digest_cancellable<E>(
+    path: &Path,
+    mut check_cancelled: impl FnMut() -> Result<(), E>,
+) -> Result<String, E>
+where
+    E: From<String>,
+{
+    Ok(hex::encode(file_digest(path, &mut check_cancelled)?))
 }
 
 pub fn verify_content_revision(path: &Path, expected: &str) -> Result<(), String> {

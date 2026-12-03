@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 import type { VideoOutput, VideoTransitionKind } from "../project";
 
 interface ClipRect {
@@ -86,7 +88,7 @@ export function transitionStyle(
   transition: { kind: VideoTransitionKind; progress: number },
   output: VideoOutput,
 ): TransitionStyle {
-  const progress = Math.min(1, Math.max(0, transition.progress));
+  const progress = clamp(transition.progress, 0, 1);
   return TRANSITION_STYLE_BY_KIND[transition.kind](progress, output);
 }
 

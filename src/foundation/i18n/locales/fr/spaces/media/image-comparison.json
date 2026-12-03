@@ -8,5 +8,11 @@
   "actualSize": "Taille réelle",
   "preparing": "Préparation de l'original…",
   "zoomIn": "Zoom avant",
-  "zoomOut": "Zoom arrière"
+  "zoomOut": "Zoom arrière",
+  "modeSplit": "Curseur",
+  "modeSideBySide": "Côte à côte",
+  "holdOriginal": "Maintenir pour l’original",
+  "holdSpaceHint": "Maintenir Espace : original",
+  "viewingOriginal": "Affichage de l’original",
+  "resetDivider": "Double-cliquer pour centrer"
 }

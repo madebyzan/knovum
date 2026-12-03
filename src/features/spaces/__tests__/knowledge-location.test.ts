@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { isLocatorCurrent } from "../knowledge/model/location";
+import { knowledgeLocationLabel } from "../knowledge/model/location-label";
 import type { KnowledgeLocator } from "../knowledge/model/schema/chunk";
-import { knowledgeLocationLabel } from "../knowledge/presentation/knowledge-location-label";
 import { highlightedSnippet } from "../search/highlighted-snippet";
 
 function locator(location: KnowledgeLocator["location"], sourceRevision = "sha256:source"): KnowledgeLocator {
@@ -19,20 +18,6 @@ describe("Space knowledge locations", () => {
     expect(knowledgeLocationLabel(locator({ kind: "sheet", sheet: "Revenue", range: "D18:F24" }))).toBe(
       "Sheet · Revenue · D18:F24",
     );
-  });
-
-  it("checks source and editor revisions against the correct authority", () => {
-    const data = {
-      kind: "file",
-      title: "Doc",
-      assetPath: "/managed/doc.pdf",
-      fileName: "doc.pdf",
-      sourceRevision: "sha256:source",
-      knowledgeRevision: "node1:editor",
-    } as const;
-    expect(isLocatorCurrent(locator({ kind: "pdf", page: 1 }), data)).toBe(true);
-    expect(isLocatorCurrent(locator({ kind: "node" }, "node1:editor"), data)).toBe(true);
-    expect(isLocatorCurrent(locator({ kind: "pdf", page: 1 }, "sha256:old"), data)).toBe(false);
   });
 
   it("preserves explicit FTS match segments for rendering", () => {

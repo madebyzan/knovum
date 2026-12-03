@@ -21,7 +21,11 @@ vi.mock("../../../session/space-store", () => ({
   useSpaceStore: () => ({ activeSpaceId: "another-space" }),
 }));
 vi.mock("../../../../../foundation/tasks/task-store", () => ({
-  useTaskStore: () => ({ restoreRunning: vi.fn<() => void>(), setOpen: vi.fn<() => void>() }),
+  useTaskStore: () => ({
+    clearRetry: vi.fn<() => void>(),
+    restoreRunning: vi.fn<() => void>(),
+    setOpen: vi.fn<() => void>(),
+  }),
 }));
 vi.mock("../../../../../foundation/i18n/instance", () => ({
   i18n: { global: { t: (key: string) => key } },

@@ -5,14 +5,19 @@ use super::RunObservation;
 use crate::spaces::{authorization::RunScope, db};
 
 pub(super) fn parse_observation(row: &sqlx::sqlite::SqliteRow) -> Result<RunObservation, String> {
+    let id: String = row.try_get("id").map_err(db::sql_error)?;
+    let state: super::RunState = parse_enum(row, "state")?;
+    let activity = (!state.is_terminal())
+        .then(|| super::live_activity::get(&id))
+        .flatten();
     Ok(RunObservation {
-        id: row.try_get("id").map_err(db::sql_error)?,
+        id,
         scope: parse_scope(row)?,
         parent_run_id: row.try_get("parent_run_id").map_err(db::sql_error)?,
         retry_of_run_id: row.try_get("retry_of_run_id").map_err(db::sql_error)?,
         fork_of_run_id: row.try_get("fork_of_run_id").map_err(db::sql_error)?,
         kind: parse_enum(row, "kind")?,
-        state: parse_enum(row, "state")?,
+        state,
         state_version: row.try_get("state_version").map_err(db::sql_error)?,
         wait_reason: parse_optional_enum(row, "wait_reason")?,
         input_tokens: row.try_get("input_tokens").map_err(db::sql_error)?,
@@ -24,6 +29,7 @@ pub(super) fn parse_observation(row: &sqlx::sqlite::SqliteRow) -> Result<RunObse
         created_at: row.try_get("created_at").map_err(db::sql_error)?,
         updated_at: row.try_get("updated_at").map_err(db::sql_error)?,
         completed_at: row.try_get("completed_at").map_err(db::sql_error)?,
+        activity,
     })
 }
 

@@ -8,5 +8,13 @@
   "preparingSubtitles": "Transkript-Untertitel werden vorbereitet…",
   "renderingSubtitles": "Untertitel in das Video rendern…",
   "savingResource": "Abgeleitetes Video wird gespeichert…",
-  "recognizingSubtitles": "Untertitel werden erkannt…"
+  "recognizingSubtitles": "Untertitel werden erkannt…",
+  "preparingSources": "Referenzquellen werden vorbereitet…",
+  "rendering": "Dokument wird gerendert…",
+  "renderingSource": "Quellbild wird vorbereitet…",
+  "preparingResources": "Lokale Modellressourcen werden vorbereitet…",
+  "processing": "Bild wird verarbeitet…",
+  "publishing": "Ergebnis wird gespeichert…",
+  "preparingVideoEdit": "Videobearbeitung wird vorbereitet…",
+  "renderingVideoEdit": "Bearbeitetes Video wird gerendert…"
 }

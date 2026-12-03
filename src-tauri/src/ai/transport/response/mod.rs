@@ -32,8 +32,22 @@ pub async fn read_json<T: DeserializeOwned>(
         .map_err(|error| AppError::new("invalid_response", error.to_string()))
 }
 
-fn provider_error(error: reqwest::Error) -> AppError {
-    AppError::new("provider_request_failed", error.without_url().to_string())
+/// The single `provider_request_failed` envelope for a transport failure. A `reqwest::Error`
+/// renders the whole request URL into its message, and the path and query are where a file id,
+/// a resumable session id or a signature token live, so only the origin survives: enough to
+/// attribute the failure to an endpoint without carrying that tail into the Renderer or the log.
+pub(crate) fn provider_error(error: reqwest::Error) -> AppError {
+    let endpoint = error.url().map(|url| url.origin().ascii_serialization());
+    provider_failure(match endpoint {
+        Some(origin) => format!("{} ({origin})", error.without_url()),
+        None => error.without_url().to_string(),
+    })
+}
+
+/// The same envelope for a provider failure that is not a `reqwest::Error`. `genai::Error` embeds
+/// the transport message and exposes no redaction hook, so its own rendering is all that remains.
+pub(crate) fn provider_failure(error: impl std::fmt::Display) -> AppError {
+    AppError::new("provider_request_failed", error.to_string())
 }
 fn limit_error() -> AppError {
     AppError::new(

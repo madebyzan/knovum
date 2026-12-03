@@ -6,14 +6,8 @@
   },
   "nodeActions": {
     "label": "노드 작업",
-    "openOriginal": "원본 열기",
     "goToTarget": "대상으로 이동",
-    "viewLarge": "이미지 보기",
-    "openVideo": "비디오 열기",
-    "openAudio": "오디오 열기",
-    "viewCode": "코드 보기",
-    "openFile": "파일 열기",
-    "export": "내보내기"
+    "openLink": "링크 열기"
   },
   "zoom": {
     "out": "축소",
@@ -35,7 +29,6 @@
   "layerOrder": "레이어 순서",
   "selection": {
     "label": "선택",
-    "selectAll": "모두 선택",
     "delete": "선택 항목 삭제",
     "toggleLock": "선택 항목 잠금 또는 잠금 해제"
   },
@@ -179,5 +172,9 @@
     "hide": "미니맵 숨기기",
     "toggle": "미니맵 전환",
     "viewport": "현재 뷰포트"
+  },
+  "background": {
+    "title": "캔버스 배경",
+    "cyclePattern": "캔버스 배경 패턴 전환"
   }
 }

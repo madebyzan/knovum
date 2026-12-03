@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Users } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -12,7 +13,8 @@ import { useLocalModelOptions } from "../../../../foundation/ai/use-model-choice
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { LocalModelId } from "../../../../shared/contracts/generated/LocalModelId";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import UiInput from "../../../../shared/ui/UiInput.vue";
+import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
+import type { EnrichmentJobState } from "../../contracts/generated/EnrichmentJobState";
 import { refreshEnrichmentJobs } from "../../enrichment/enrichment-jobs-query";
 import { useSpaceStore } from "../../session/space-store";
 import { requestMediaDiarization } from "../transcription";
@@ -22,6 +24,7 @@ const props = defineProps<{
   revision: number;
   durationMs: number;
   speakerCount: number;
+  activeJob?: EnrichmentJobState | undefined;
   disabled: boolean;
 }>();
 const { t } = useI18n();
@@ -29,19 +32,14 @@ const store = useSpaceStore();
 const REQUIREMENTS: readonly AiRequirement[] = [{ kind: "localCapability", capability: "speechDiarization" }];
 const readiness = useAiReadiness(REQUIREMENTS);
 const { options: diarizationModels } = useLocalModelOptions(() => "speechDiarization");
-const numSpeakers = shallowRef("");
 const submitting = shallowRef(false);
 const error = shallowRef<string>();
-const countValid = computed(
-  () =>
-    numSpeakers.value === "" ||
-    (Number.isInteger(Number(numSpeakers.value)) &&
-      Number(numSpeakers.value) >= 1 &&
-      Number(numSpeakers.value) <= 32),
+const runningStatus = computed(() =>
+  props.activeJob?.status === "running" || props.activeJob?.status === "pending"
+    ? props.activeJob.status
+    : undefined,
 );
-const canStart = computed(
-  () => countValid.value && props.durationMs <= 7_200_000 && canStartWith(readiness.value),
-);
+const canStart = computed(() => props.durationMs <= 7_200_000 && canStartWith(readiness.value));
 
 async function start(chosenModel?: LocalModelId) {
   const spaceId = store.activeSpaceId;
@@ -56,7 +54,7 @@ async function start(chosenModel?: LocalModelId) {
       spaceId,
       nodeId: props.nodeId,
       expectedRevision: props.revision,
-      numSpeakers: numSpeakers.value ? Number(numSpeakers.value) : null,
+      numSpeakers: null,
       model: selectedModel,
     });
     await refreshEnrichmentJobs();
@@ -69,37 +67,40 @@ async function start(chosenModel?: LocalModelId) {
 </script>
 
 <template>
-  <section class="mt-3 space-y-2 rounded-panel border border-stroke-divider p-2.5">
-    <p class="text-caption font-medium text-fg-secondary">
-      {{ t("spaces.transcript.speakers.title") }}<span v-if="speakerCount > 0"> · {{ speakerCount }}</span>
-    </p>
-    <p v-if="durationMs > 7_200_000" class="text-caption text-fg-tertiary">
+  <section class="mb-2 space-y-1.5">
+    <div class="flex min-h-interaction items-center gap-2">
+      <Users class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
+      <span class="min-w-0 flex-1 truncate text-caption text-fg-secondary">
+        {{ t("spaces.transcript.speakers.title") }}
+        <span v-if="speakerCount > 0" class="text-fg-tertiary tabular-nums">· {{ speakerCount }}</span>
+      </span>
+      <ModelChoiceTrigger
+        :options="diarizationModels"
+        :disabled="disabled || submitting || !canStart || Boolean(runningStatus)"
+        @select="(id) => void start(id as LocalModelId)"
+      >
+        <template #trigger="{ multiple }">
+          <UiButton
+            variant="secondary"
+            size="sm"
+            class="px-2.5 text-caption shadow-none"
+            :disabled="disabled || submitting || !canStart || Boolean(runningStatus)"
+            @click="!multiple && start()"
+          >
+            <UiSpinner v-if="runningStatus" size="sm" />
+            <span>{{
+              runningStatus
+                ? t(`spaces.processing.jobStatus.${runningStatus}`)
+                : t("spaces.transcript.speakers.generate")
+            }}</span>
+          </UiButton>
+        </template>
+      </ModelChoiceTrigger>
+    </div>
+    <p v-if="durationMs > 7_200_000" class="text-caption-sm text-fg-tertiary">
       {{ t("spaces.transcript.speakers.durationLimit") }}
     </p>
-    <label class="block text-caption text-fg-secondary">
-      {{ t("spaces.transcript.speakers.count") }}
-      <UiInput
-        v-model="numSpeakers"
-        type="number"
-        size="sm"
-        min="1"
-        max="32"
-        :placeholder="t('spaces.transcript.speakers.automatic')"
-        :disabled="disabled || submitting"
-      />
-    </label>
-    <ModelChoiceTrigger
-      :options="diarizationModels"
-      :disabled="disabled || submitting || !canStart"
-      @select="(id) => void start(id as LocalModelId)"
-    >
-      <template #trigger="{ multiple }">
-        <UiButton size="sm" :disabled="disabled || submitting || !canStart" @click="!multiple && start()">{{
-          t("spaces.transcript.speakers.generate")
-        }}</UiButton>
-      </template>
-    </ModelChoiceTrigger>
     <AiReadinessNotice :readiness="readiness" />
-    <p v-if="error" class="text-caption text-fg-danger" role="alert">{{ error }}</p>
+    <p v-if="error" class="text-caption-sm text-fg-danger" role="alert">{{ error }}</p>
   </section>
 </template>

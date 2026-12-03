@@ -1,0 +1,119 @@
+/* Knovum native styling for immutable PDF reading, non-destructive annotation overlays,
+   and bidirectional provenance highlights. */
+.pdf-reader.area-capture-active,
+.pdf-reader.ink-draw-active {
+  cursor: crosshair;
+}
+
+.pdf-reader.area-capture-active :deep(.textLayer),
+.pdf-reader.ink-draw-active :deep(.textLayer) {
+  pointer-events: none;
+}
+
+.pdf-reader :deep(.page) {
+  margin: 0.5rem auto 0.75rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+}
+
+.pdf-reader :deep(.annotationLayer .linkAnnotation a[href^="https://knovum.local/cite/"]) {
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background-color 120ms ease;
+}
+
+.pdf-reader :deep(.annotationLayer .linkAnnotation a[href^="https://knovum.local/cite/"]:hover) {
+  background-color: rgb(37 99 235 / 0.14);
+}
+
+.pdf-reader :deep(.knovum-pdf-provenance-layer),
+.pdf-reader :deep(.knovum-pdf-annotation-layer) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pdf-reader :deep(.knovum-pdf-provenance-layer) {
+  z-index: 3;
+}
+
+.pdf-reader :deep(.knovum-pdf-annotation-layer) {
+  z-index: 4;
+}
+
+.pdf-reader :deep(.knovum-pdf-highlight-mark),
+.pdf-reader :deep(.knovum-pdf-annotation-mark) {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  border: 0;
+  border-radius: 2px;
+  mix-blend-mode: multiply;
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.pdf-reader :deep(.knovum-pdf-highlight-mark) {
+  background-color: rgb(250 204 21 / 0.32);
+}
+
+.pdf-reader :deep(.knovum-pdf-highlight-mark:hover),
+.pdf-reader :deep(.knovum-pdf-highlight-mark[data-active="true"]) {
+  background-color: rgb(250 204 21 / 0.52);
+  box-shadow: 0 0 0 1.5px rgb(217 119 6 / 0.65);
+}
+
+.pdf-reader :deep(.knovum-pdf-annotation-mark[data-has-comment="true"]) {
+  border-bottom: 2px solid var(--annotation-accent, rgb(37 99 235 / 0.75));
+}
+
+.pdf-reader :deep(.knovum-pdf-annotation-mark:hover),
+.pdf-reader :deep(.knovum-pdf-annotation-mark[data-active="true"]) {
+  box-shadow: 0 0 0 1.5px var(--color-stroke-focus);
+}
+
+.pdf-reader :deep(.knovum-pdf-crop-mark),
+.pdf-reader :deep(.knovum-pdf-annotation-area) {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 3px;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.pdf-reader :deep(.knovum-pdf-crop-mark) {
+  border: 1.5px dashed rgb(37 99 235 / 0.65);
+  background-color: rgb(37 99 235 / 0.06);
+}
+
+.pdf-reader :deep(.knovum-pdf-crop-mark:hover),
+.pdf-reader :deep(.knovum-pdf-crop-mark[data-active="true"]) {
+  border-style: solid;
+  border-color: rgb(37 99 235 / 0.9);
+  background-color: rgb(37 99 235 / 0.12);
+}
+
+.pdf-reader :deep(.knovum-pdf-annotation-area) {
+  border: 1.5px solid var(--annotation-accent, rgb(37 99 235 / 0.8));
+}
+
+.pdf-reader :deep(.knovum-pdf-annotation-area[data-active="true"]) {
+  box-shadow: 0 0 0 2px var(--color-stroke-focus);
+}
+
+.pdf-reader :deep(.knovum-pdf-ink-svg),
+.pdf-reader :deep(.knovum-pdf-ink-preview) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pdf-reader :deep(.knovum-pdf-ink-hit) {
+  pointer-events: stroke;
+  cursor: pointer;
+}

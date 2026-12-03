@@ -4,16 +4,24 @@
   "connection": {
     "title": "Connection",
     "description": "Bucket location and identity. Changes save automatically when you finish editing.",
-    "endpoint": "Endpoint",
-    "endpointPlaceholder": "https://cos.ap-guangzhou.myqcloud.com",
-    "endpointDescription": "S3-compatible service endpoint, must begin with https://",
-    "region": "Region",
-    "regionPlaceholder": "ap-guangzhou",
-    "regionDescription": "Region code where the bucket is hosted",
-    "bucket": "Bucket",
-    "bucketDescription": "Bucket identifier name (3-63 characters)",
-    "publicBaseUrl": "Public base URL",
-    "publicBaseUrlDescription": "Optional public bucket domain or CDN that serves the uploaded objects."
+    "endpoint": {
+      "label": "Endpoint",
+      "placeholder": "https://cos.ap-guangzhou.myqcloud.com",
+      "description": "S3-compatible service endpoint, must begin with https://"
+    },
+    "region": {
+      "label": "Region",
+      "placeholder": "ap-guangzhou",
+      "description": "Region code where the bucket is hosted"
+    },
+    "bucket": {
+      "label": "Bucket",
+      "description": "Bucket identifier name (3-63 characters)"
+    },
+    "publicBaseUrl": {
+      "label": "Public base URL",
+      "description": "Optional public bucket domain or CDN that serves the uploaded objects."
+    }
   },
   "credentials": {
     "title": "Credentials",

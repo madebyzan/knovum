@@ -136,8 +136,24 @@ fn decode_peaks(
     if streamed.is_err() {
         let _ = child.kill();
     }
-    let status = child.wait().map_err(|error| error.to_string())?;
-    let diagnostics = diagnostics.join().unwrap_or_default();
+    let status = match child.wait() {
+        Ok(status) => status,
+        // The reader is joined here too, so a failed wait cannot detach its thread, while the
+        // person still gets the wait failure.
+        Err(error) => {
+            let _ = child.kill();
+            let _ = diagnostics.join();
+            return Err(error.to_string());
+        }
+    };
+    let diagnostics = diagnostics.join().unwrap_or_else(|panic| {
+        let reason = panic
+            .downcast_ref::<&str>()
+            .copied()
+            .or_else(|| panic.downcast_ref::<String>().map(String::as_str))
+            .unwrap_or("unknown reason");
+        format!("waveform diagnostics reader panicked: {reason}")
+    });
     let decoded = streamed?;
     if !status.success() {
         return Err(failure(&diagnostics));

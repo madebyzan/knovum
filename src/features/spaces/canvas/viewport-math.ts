@@ -1,9 +1,7 @@
 import { clamp } from "es-toolkit";
 
+import { CANVAS_MAX_ZOOM, CANVAS_MIN_ZOOM } from "./canvas-zoom";
 import type { CanvasPoint, CanvasViewport } from "./contracts/canvas-editor-port";
-
-const MIN_CANVAS_ZOOM = 0.1;
-const MAX_CANVAS_ZOOM = 4;
 
 export function canvasPointFromScreen(point: CanvasPoint, viewport: CanvasViewport): CanvasPoint {
   return {
@@ -24,7 +22,7 @@ export function zoomViewportAt(
   screenPoint: CanvasPoint,
   requestedZoom: number,
 ): CanvasViewport {
-  const zoom = clamp(requestedZoom, MIN_CANVAS_ZOOM, MAX_CANVAS_ZOOM);
+  const zoom = clamp(requestedZoom, CANVAS_MIN_ZOOM, CANVAS_MAX_ZOOM);
   const canvasPoint = canvasPointFromScreen(screenPoint, viewport);
   return {
     x: screenPoint.x - canvasPoint.x * zoom,

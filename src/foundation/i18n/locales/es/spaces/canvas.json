@@ -6,14 +6,8 @@
   },
   "nodeActions": {
     "label": "Acciones de nodo",
-    "openOriginal": "Abrir original",
     "goToTarget": "Ir al objetivo",
-    "viewLarge": "Ver imagen",
-    "openVideo": "Abrir vídeo",
-    "openAudio": "Abrir audio",
-    "viewCode": "Ver código",
-    "openFile": "Abrir archivo",
-    "export": "Exportar"
+    "openLink": "Abrir enlace"
   },
   "zoom": {
     "out": "Alejar",
@@ -35,7 +29,6 @@
   "layerOrder": "Ordenamiento de capas",
   "selection": {
     "label": "Selección",
-    "selectAll": "Seleccionar todo",
     "delete": "Eliminar seleccionados",
     "toggleLock": "Bloquear o desbloquear selección"
   },
@@ -179,5 +172,9 @@
     "hide": "Ocultar minimapa",
     "toggle": "Alternar minimapa",
     "viewport": "Vista actual"
+  },
+  "background": {
+    "title": "Fondo del lienzo",
+    "cyclePattern": "Cambiar el patrón de fondo del lienzo"
   }
 }

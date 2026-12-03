@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
-use super::media::{ImageGenerationCapability, VideoGenerationCapability};
+use super::{ImageGenerationCapability, VideoGenerationCapability};
 
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS, schemars::JsonSchema,
@@ -20,6 +20,8 @@ pub enum ProviderKind {
     Gemini,
     #[serde(rename = "qwen")]
     DashScope,
+    #[serde(rename = "qianwenai")]
+    QianwenAi,
     #[serde(rename = "deepseek")]
     DeepSeek,
     #[serde(rename = "zhipu")]
@@ -90,8 +92,8 @@ pub enum ExecutionCapability {
 pub enum RoutingPurpose {
     #[serde(rename = "writing")]
     Writing,
-    #[serde(rename = "knowledge")]
-    Knowledge,
+    #[serde(rename = "agent")]
+    Agent,
     #[serde(rename = "visual-understanding")]
     VisualUnderstanding,
     #[serde(rename = "translation")]
@@ -105,9 +107,7 @@ pub enum RoutingPurpose {
 impl RoutingPurpose {
     pub const fn execution_capability(self) -> ExecutionCapability {
         match self {
-            Self::Writing | Self::Knowledge | Self::Translation => {
-                ExecutionCapability::TextGeneration
-            }
+            Self::Writing | Self::Agent | Self::Translation => ExecutionCapability::TextGeneration,
             Self::VisualUnderstanding => ExecutionCapability::VisionUnderstanding,
             Self::ImageGeneration => ExecutionCapability::ImageGeneration,
             Self::VideoGeneration => ExecutionCapability::VideoGeneration,
@@ -124,6 +124,7 @@ impl ProviderKind {
             "anthropic" => Some(Self::Anthropic),
             "gemini" => Some(Self::Gemini),
             "qwen" => Some(Self::DashScope),
+            "qianwenai" => Some(Self::QianwenAi),
             "deepseek" => Some(Self::DeepSeek),
             "zhipu" => Some(Self::Zhipu),
             "siliconflow" => Some(Self::SiliconFlow),
@@ -159,6 +160,7 @@ impl ProviderKind {
             Self::Anthropic => "anthropic",
             Self::Gemini => "gemini",
             Self::DashScope => "qwen",
+            Self::QianwenAi => "qianwenai",
             Self::DeepSeek => "deepseek",
             Self::Zhipu => "zhipu",
             Self::SiliconFlow => "siliconflow",
@@ -202,7 +204,9 @@ pub trait AiProvider: Send + Sync {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum ChatModelProtocol {
     OpenAiChat,

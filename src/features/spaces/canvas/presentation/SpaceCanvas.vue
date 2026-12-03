@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, provide, useTemplateRef, watch } from "vue";
 
+import { usePreferencesStore } from "../../../../foundation/preferences/preferences-store";
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
-import { useCanvasGeneratorStore } from "../../knowledge-derivations/generators/generator-store";
-import SpaceCanvasGenerators from "../../knowledge-derivations/generators/presentation/SpaceCanvasGenerators.vue";
+import { useCanvasGeneratorStore } from "../../derivation/generators/generator-store";
+import SpaceCanvasGeneratorOverlay from "../../derivation/generators/presentation/SpaceCanvasGeneratorOverlay.vue";
+import SpaceCanvasGenerators from "../../derivation/generators/presentation/SpaceCanvasGenerators.vue";
 import { useSourceUpdateCounts } from "../../knowledge/use-source-updates";
 import { createCanvasSelectionActions } from "../../session/actions/canvas-selection-actions";
 import { useSpaceStore } from "../../session/space-store";
@@ -16,7 +18,6 @@ import {
 } from "../editor-session";
 import CanvasSurfaceHost from "../host/CanvasSurfaceHost.vue";
 import { isSpaceNodeOpenable, openSpaceNode } from "../selection-actions";
-import { useContextDock } from "../use-context-dock";
 import { useNodeOperationGate } from "../use-node-operation-gate";
 import { createCanvasContentLayoutCoordinator } from "./canvas-content-layout-coordinator";
 import { createCanvasNodeContentPersistence } from "./canvas-node-content-persistence";
@@ -36,13 +37,13 @@ provide(
   computed(() => props.renderingEnabled),
 );
 const store = useSpaceStore();
+const preferences = usePreferencesStore();
 const tools = useCanvasToolStore();
 const generators = useCanvasGeneratorStore();
 const createTextNode = useCanvasTextCreation();
 const editorSession = getCanvasEditorSession();
 const operations = useNodeOperationGate();
 const canCommitCanvasGestures = computed(() => operations.allowsGestureCommit());
-const dock = useContextDock();
 const canvasRoot = useTemplateRef<HTMLElement>("canvasRoot");
 const selection = createCanvasSelectionActions();
 const persistNodeContent = createCanvasNodeContentPersistence();
@@ -106,7 +107,7 @@ async function activateNode(nodeId: string) {
     return;
   editorSession.selectNodes([nodeId]);
   if (isSpaceNodeOpenable(node)) await openSpaceNode(node);
-  else dock.openInspect();
+  else store.openSourceReader({ nodeId, pane: "info" });
 }
 
 const canvasEvents = createSpaceCanvasEvents({
@@ -141,6 +142,7 @@ const canvasEvents = createSpaceCanvasEvents({
     </div>
     <CanvasSurfaceHost
       :key="spaceId"
+      :background="{ backgroundPattern: store.backgroundPattern ?? preferences.canvas.backgroundPattern }"
       :rendering-enabled="renderingEnabled"
       :events="canvasEvents"
       :persistence="store.spacePersistence(spaceId)"
@@ -169,6 +171,9 @@ const canvasEvents = createSpaceCanvasEvents({
       </template>
       <template #world>
         <SpaceCanvasGenerators />
+      </template>
+      <template #world-screen>
+        <SpaceCanvasGeneratorOverlay />
       </template>
     </CanvasSurfaceHost>
     <SpaceCanvasProductLayer

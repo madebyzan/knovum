@@ -27,8 +27,14 @@
     "slice-sticker-sheet": {
       "$ref": "#/$defs/EmptyParameters"
     },
-    "create-note": {
-      "$ref": "#/$defs/NoteParameters"
+    "create-node": {
+      "$ref": "#/$defs/CreateNodeParameters"
+    },
+    "update-node": {
+      "$ref": "#/$defs/UpdateNodeParameters"
+    },
+    "delete-nodes": {
+      "$ref": "#/$defs/DeleteNodesParameters"
     },
     "commit-knowledge-changes": {
       "$ref": "#/$defs/KnowledgeChangesParameters"
@@ -36,7 +42,7 @@
     "edit-space-structure": {
       "$ref": "#/$defs/SpaceEditParameters"
     },
-    "list-space-contents": {
+    "list-space-resources": {
       "$ref": "#/$defs/ContentsParameters"
     },
     "search-knowledge": {
@@ -45,23 +51,35 @@
     "read-node": {
       "$ref": "#/$defs/NodeParameters"
     },
-    "answer-question": {
-      "$ref": "#/$defs/QuestionParameters"
+    "read-node-chunks": {
+      "$ref": "#/$defs/NodeChunksParameters"
     },
-    "draft-document": {
+    "list-object-types": {
+      "$ref": "#/$defs/EmptyParameters"
+    },
+    "list-relations": {
+      "$ref": "#/$defs/RelationsParameters"
+    },
+    "list-provenance": {
+      "$ref": "#/$defs/ProvenanceParameters"
+    },
+    "list-node-annotations": {
+      "$ref": "#/$defs/NodeParameters"
+    },
+    "list-knowledge-events": {
+      "$ref": "#/$defs/KnowledgeEventsParameters"
+    },
+    "find-relation-path": {
+      "$ref": "#/$defs/RelationPathParameters"
+    },
+    "list-ai-models": {
+      "$ref": "#/$defs/AiModelsParameters"
+    },
+    "generate-document": {
       "$ref": "#/$defs/PurposeParameters"
     },
-    "draft-script": {
-      "$ref": "#/$defs/ScriptParameters"
-    },
-    "summarize-meeting": {
-      "$ref": "#/$defs/MeetingSummaryParameters"
-    },
-    "draft-social-post": {
-      "$ref": "#/$defs/SocialCopyParameters"
-    },
-    "generate-visualization": {
-      "$ref": "#/$defs/VisualizationParameters"
+    "render-document": {
+      "$ref": "#/$defs/RenderDocumentParameters"
     },
     "generate-image": {
       "$ref": "#/$defs/ImageParameters"
@@ -594,14 +612,25 @@
       "title": "EmptyParameters",
       "type": "object"
     },
-    "NoteParameters": {
+    "CreateNodeKind": {
+      "type": "string",
+      "enum": [
+        "note",
+        "markdown"
+      ]
+    },
+    "CreateNodeParameters": {
       "required": [
+        "kind",
         "title",
         "content"
       ],
-      "title": "NoteParameters",
+      "title": "CreateNodeParameters",
       "type": "object",
       "properties": {
+        "kind": {
+          "$ref": "#/$defs/CreateNodeKind"
+        },
         "title": {
           "type": "string",
           "minLength": 1,
@@ -611,6 +640,102 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 4194304
+        }
+      },
+      "additionalProperties": false
+    },
+    "NodeTextEdit": {
+      "type": "object",
+      "properties": {
+        "oldText": {
+          "description": "Exact text to find in the current body.",
+          "type": "string",
+          "minLength": 1
+        },
+        "newText": {
+          "description": "Replacement text (may be empty to delete the matched span).",
+          "type": "string"
+        },
+        "replaceAll": {
+          "description": "When false (default), `oldText` must match uniquely; set true to replace all occurrences.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "oldText",
+        "newText"
+      ]
+    },
+    "UpdateNodeParameters": {
+      "required": [
+        "nodeId",
+        "expectedKnowledgeRevision"
+      ],
+      "title": "UpdateNodeParameters",
+      "type": "object",
+      "properties": {
+        "nodeId": {
+          "description": "Target editable `markdown` or `note` node ID in the current Space.",
+          "type": "string",
+          "minLength": 1
+        },
+        "expectedKnowledgeRevision": {
+          "description": "Exact `knowledgeRevision` from `read_node`, preventing overwrites of concurrent edits.",
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "description": "Optional updated plain-text title. Omit to keep the current title.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 512,
+          "default": null
+        },
+        "content": {
+          "description": "Full replacement body (Markdown for `markdown`, plain text for `note`). Mutually exclusive with `edits`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 4194304,
+          "default": null
+        },
+        "edits": {
+          "description": "Ordered exact search-and-replace edits on the current body. Mutually exclusive with `content`.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/NodeTextEdit"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        }
+      },
+      "additionalProperties": false
+    },
+    "DeleteNodesParameters": {
+      "required": [
+        "nodeIds"
+      ],
+      "title": "DeleteNodesParameters",
+      "type": "object",
+      "properties": {
+        "nodeIds": {
+          "description": "Content node IDs in the current Space to remove from the canvas (undoable).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 64
         }
       },
       "additionalProperties": false
@@ -749,6 +874,41 @@
         {
           "type": "object",
           "properties": {
+            "relationId": {
+              "type": "string"
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "rationale": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "confidence": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "op": {
+              "type": "string",
+              "const": "update-relation"
+            }
+          },
+          "required": [
+            "op",
+            "relationId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
             "targetKind": {
               "type": "string"
             },
@@ -782,6 +942,31 @@
             "locator",
             "sourceRevision",
             "quote"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "targetKind": {
+              "type": "string"
+            },
+            "targetId": {
+              "type": "string"
+            },
+            "citeId": {
+              "description": "Citation id returned by search_knowledge, read_node, or read_node_chunks in this run (e.g. C12)",
+              "type": "string"
+            },
+            "op": {
+              "type": "string",
+              "const": "add-cited-provenance"
+            }
+          },
+          "required": [
+            "op",
+            "targetKind",
+            "targetId",
+            "citeId"
           ]
         }
       ]
@@ -858,6 +1043,20 @@
       },
       "additionalProperties": false
     },
+    "SearchOutputMode": {
+      "oneOf": [
+        {
+          "description": "Returns individual matched passages with excerpts, locators, and cite ids.",
+          "type": "string",
+          "const": "passages"
+        },
+        {
+          "description": "Aggregates hits per node (hit count + top excerpt) for low-token Space-wide surveys.",
+          "type": "string",
+          "const": "nodes"
+        }
+      ]
+    },
     "SearchParameters": {
       "required": [
         "query",
@@ -875,6 +1074,29 @@
           "format": "uint8",
           "minimum": 1,
           "maximum": 100
+        },
+        "nodeIds": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null
+        },
+        "roles": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null
+        },
+        "mode": {
+          "$ref": "#/$defs/SearchOutputMode"
         }
       },
       "additionalProperties": false
@@ -893,19 +1115,196 @@
       },
       "additionalProperties": false
     },
-    "QuestionParameters": {
+    "NodeChunksParameters": {
       "required": [
-        "question"
+        "nodeId"
       ],
-      "title": "QuestionParameters",
+      "title": "NodeChunksParameters",
       "type": "object",
       "properties": {
-        "question": {
+        "nodeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "offset": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 50
+        },
+        "aroundChunkId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "contextChunks": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 25,
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "RelationsParameters": {
+      "additionalProperties": false,
+      "title": "RelationsParameters",
+      "type": "object",
+      "properties": {
+        "nodeId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "limit": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 50
+        }
+      }
+    },
+    "ProvenanceParameters": {
+      "required": [
+        "targetKind",
+        "targetId"
+      ],
+      "title": "ProvenanceParameters",
+      "type": "object",
+      "properties": {
+        "targetKind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetId": {
           "type": "string",
           "minLength": 1
         }
       },
       "additionalProperties": false
+    },
+    "KnowledgeEventsParameters": {
+      "additionalProperties": false,
+      "title": "KnowledgeEventsParameters",
+      "type": "object",
+      "properties": {
+        "entityKind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "entityId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "limit": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 30
+        }
+      }
+    },
+    "RelationPathParameters": {
+      "required": [
+        "sourceId",
+        "targetId"
+      ],
+      "title": "RelationPathParameters",
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "maxDepth": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 1,
+          "maximum": 12,
+          "default": 6
+        }
+      },
+      "additionalProperties": false
+    },
+    "ExecutionCapability": {
+      "type": "string",
+      "enum": [
+        "text-generation",
+        "vision-understanding",
+        "image-generation",
+        "video-generation",
+        "embedding"
+      ]
+    },
+    "AiModelsParameters": {
+      "additionalProperties": false,
+      "title": "AiModelsParameters",
+      "type": "object",
+      "properties": {
+        "capability": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExecutionCapability"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      }
+    },
+    "DocumentOutputFormat": {
+      "description": "Output format for `generate-document`: editable Markdown or a rendered document asset.",
+      "type": "string",
+      "enum": [
+        "markdown",
+        "pdf",
+        "docx",
+        "pptx",
+        "txt"
+      ]
     },
     "PurposeParameters": {
       "required": [
@@ -923,100 +1322,61 @@
         "purpose": {
           "type": "string",
           "minLength": 1
-        }
-      },
-      "additionalProperties": false
-    },
-    "ScriptParameters": {
-      "required": [
-        "title",
-        "prompt"
-      ],
-      "title": "ScriptParameters",
-      "type": "object",
-      "properties": {
-        "title": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 512
         },
-        "prompt": {
-          "type": "string",
-          "minLength": 1
+        "outputFormat": {
+          "$ref": "#/$defs/DocumentOutputFormat",
+          "default": "markdown"
         }
       },
       "additionalProperties": false
     },
-    "MeetingSummaryParameters": {
-      "required": [
-        "title",
-        "summaryPurpose"
-      ],
-      "title": "MeetingSummaryParameters",
-      "type": "object",
-      "properties": {
-        "title": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 512
-        },
-        "summaryPurpose": {
-          "type": "string",
-          "minLength": 1
-        }
-      },
-      "additionalProperties": false
-    },
-    "SocialPlatform": {
+    "RenderDocumentFormat": {
+      "description": "Binary or plain-text document format produced by deterministic document rendering.",
       "type": "string",
       "enum": [
-        "generic",
-        "xiaohongshu",
-        "linkedin"
+        "pdf",
+        "docx",
+        "pptx",
+        "txt",
+        "html"
       ]
     },
-    "SocialTone": {
-      "type": "string",
-      "enum": [
-        "professional",
-        "friendly",
-        "energetic"
-      ]
-    },
-    "SocialCopyParameters": {
+    "RenderDocumentParameters": {
       "required": [
-        "title",
-        "platform",
-        "audience",
-        "goal",
-        "tone"
+        "format"
       ],
-      "title": "SocialCopyParameters",
+      "title": "RenderDocumentParameters",
       "type": "object",
       "properties": {
+        "format": {
+          "description": "Target rendered file format (`pdf`, `docx`, `pptx`, `txt`, or `html`).",
+          "$ref": "#/$defs/RenderDocumentFormat"
+        },
         "title": {
-          "type": "string",
+          "description": "Output title. Required when rendering inline `markdown`; overrides the source node title when provided.",
+          "type": [
+            "string",
+            "null"
+          ],
           "minLength": 1,
-          "maxLength": 512
+          "maxLength": 512,
+          "default": null
         },
-        "platform": {
-          "$ref": "#/$defs/SocialPlatform"
-        },
-        "audience": {
-          "type": "string",
-          "minLength": 1
-        },
-        "goal": {
-          "type": "string",
-          "minLength": 1
-        },
-        "tone": {
-          "$ref": "#/$defs/SocialTone"
+        "markdown": {
+          "description": "Inline Markdown to render directly without an existing source node. Mutually exclusive with `inputNodeIds`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 4194304,
+          "default": null
         }
       },
       "additionalProperties": false
     },
     "ImageAspectRatio": {
+      "description": "The frame a generated image is asked for. Owned here because it is part of\nwhat a model contract says, and every product surface offers the same five.",
       "type": "string",
       "enum": [
         "1:1",
@@ -1025,30 +1385,6 @@
         "16:9",
         "9:16"
       ]
-    },
-    "VisualizationParameters": {
-      "required": [
-        "title",
-        "intent",
-        "aspectRatio"
-      ],
-      "title": "VisualizationParameters",
-      "type": "object",
-      "properties": {
-        "title": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 512
-        },
-        "intent": {
-          "type": "string",
-          "minLength": 1
-        },
-        "aspectRatio": {
-          "$ref": "#/$defs/ImageAspectRatio"
-        }
-      },
-      "additionalProperties": false
     },
     "ImageParameters": {
       "required": [
@@ -1063,13 +1399,33 @@
           "minLength": 1,
           "maxLength": 512
         },
+        "prompt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 4000,
+          "default": null
+        },
         "aspectRatio": {
           "$ref": "#/$defs/ImageAspectRatio"
         }
       },
       "additionalProperties": false
     },
+    "VideoInputMode": {
+      "description": "What a video model can be asked to generate from. These are distinct API\nrequests, not one request with more pictures attached: a first frame and a\nlast frame travel in fields of their own, and a reference set travels in\nneither.",
+      "type": "string",
+      "enum": [
+        "text-to-video",
+        "image-to-video",
+        "first-last-frame",
+        "reference-images"
+      ]
+    },
     "VideoAspectRatio": {
+      "description": "The frame a generated video is asked for. A narrower vocabulary than an\nimage's, because a video is played: the three frames a player fills.",
       "type": "string",
       "enum": [
         "1:1",
@@ -1081,6 +1437,7 @@
       "required": [
         "title",
         "prompt",
+        "inputMode",
         "aspectRatio",
         "durationSeconds"
       ],
@@ -1096,19 +1453,19 @@
           "type": "string",
           "minLength": 1
         },
+        "inputMode": {
+          "description": "What the model generates from: a prompt, a first frame, both ends of the\nclip, or a set of reference images. Each is a distinct request.",
+          "$ref": "#/$defs/VideoInputMode"
+        },
         "aspectRatio": {
           "$ref": "#/$defs/VideoAspectRatio"
         },
         "durationSeconds": {
+          "description": "The envelope every catalogued model's lengths fall inside. Which lengths\none model generates is that model's own spec, checked before anything is\nuploaded, so the Action does not repeat a per-model list here.",
           "type": "integer",
           "format": "uint16",
-          "minimum": 5,
-          "maximum": 15,
-          "enum": [
-            5,
-            10,
-            15
-          ]
+          "minimum": 2,
+          "maximum": 30
         }
       },
       "additionalProperties": false

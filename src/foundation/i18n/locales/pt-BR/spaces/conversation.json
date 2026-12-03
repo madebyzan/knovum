@@ -12,19 +12,66 @@
     "manage": "Configurar modelos e agentes…"
   },
   "empty": {
-    "title": "Experimente uma destas tarefas",
-    "topic": "[tópico]",
-    "search": "Encontrar fontes",
-    "searchPrompt": "Encontre fontes sobre {topic} neste espaço de trabalho e liste a origem de cada uma delas.",
-    "document": "Criar um documento",
-    "documentPrompt": "Crie um documento de visão geral editável a partir de fontes sobre {topic} nesta área de trabalho.",
-    "compare": "Comparar ideias",
-    "comparePrompt": "Compare ideias sobre {topic} neste espaço de trabalho, incluindo pontos em comum, diferenças e evidências."
+    "title": "Comece por este espaço",
+    "emptySpaceSummary": "Este espaço está vazio — pergunte qualquer coisa ou arraste páginas, arquivos e mídias para a tela.",
+    "overview": "Mapear o espaço",
+    "overviewDesc": "Resuma temas centrais, achados e conexões entre fontes",
+    "overviewPrompt": "Analise as fontes deste espaço e resuma os temas centrais, os principais achados e como se conectam, citando cada fonte.",
+    "brief": "Gerar relatório de pesquisa",
+    "briefDesc": "Sintetize as fontes em um documento editável na tela",
+    "briefPrompt": "Sintetize as fontes deste espaço em um relatório de pesquisa claro e editável na tela, com citações para os pontos principais.",
+    "compare": "Comparar perspectivas",
+    "compareDesc": "Destaque consensos, divergências e evidências entre fontes",
+    "comparePrompt": "Compare as principais perspectivas nas fontes deste espaço, destacando pontos em comum, divergências e evidências citadas.",
+    "draft": "Rascunhar estrutura",
+    "draftDesc": "Crie uma nota estruturada ou roteiro de pesquisa na tela",
+    "draftPrompt": "Crie na tela um roteiro de pesquisa estruturado com contexto, perguntas-chave e fontes a reunir.",
+    "plan": "Planejar estrutura de estudo",
+    "planDesc": "Divida dimensões, ângulos e tipos de fontes para coletar",
+    "planPrompt": "Ajude-me a montar uma estrutura clara de pesquisa: dimensões principais, ângulos de validação e tipos de fontes para coletar.",
+    "recentHeading": "Recentes",
+    "suggestionsHeading": "Começar com",
+    "sources": {
+      "notes": "{count} nota | {count} notas",
+      "documents": "{count} arquivo | {count} arquivos",
+      "webpages": "{count} página web | {count} páginas web",
+      "media": "{count} mídia | {count} mídias",
+      "objects": "{count} objeto | {count} objetos"
+    },
+    "selectionSingle": "Focar em “{title}”",
+    "selectionSingleDesc": "Destacar pontos-chave, implicações e perguntas de aprofundamento do item selecionado",
+    "selectionSinglePrompt": "Foque em “{title}” na seleção anexada: sintetize seus pontos-chave, implicações e principais perguntas de aprofundamento.",
+    "selectionMulti": "Analisar {count} itens selecionados",
+    "selectionMultiDesc": "Conectar ideias, comparar detalhes e sintetizar o que foi selecionado no canvas",
+    "selectionMultiPrompt": "Analise os {count} itens selecionados anexados: aponte conexões, tensões e uma síntese objetiva com citações.",
+    "takeaways": "Extrair principais conclusões",
+    "takeawaysDesc": "Sintetizar teses centrais, evidências e questões em aberto desta fonte",
+    "takeawaysPrompt": "Extraia as principais conclusões, evidências de apoio e questões em aberto da fonte neste Space, citando os trechos relevantes.",
+    "gaps": "Encontrar lacunas e próximas perguntas",
+    "gapsDesc": "Identificar pontos cegos, evidências ausentes e direções concretas para explorar",
+    "gapsPrompt": "Revise as fontes neste Space e identifique pontos cegos, evidências faltantes e as perguntas mais valiosas para investigar a seguir.",
+    "actions": "Transformar em plano de ação",
+    "actionsDesc": "Extrair próximos passos concretos, decisões e entregáveis destas notas",
+    "actionsPrompt": "Transforme o conteúdo deste Space em um plano de ação estruturado com próximos passos, decisões pendentes e entregáveis.",
+    "questions": "Explorar perguntas-chave",
+    "questionsDesc": "Gerar perguntas incisivas e hipóteses iniciais para investigar primeiro",
+    "questionsPrompt": "Ajude-me a formular perguntas iniciais incisivas, hipóteses de trabalho e ângulos prioritários para investigar este tema.",
+    "decision": "Estruturar memorando de decisão",
+    "decisionDesc": "Organizar opções, tradeoffs e critérios de avaliação em uma nota no canvas",
+    "decisionPrompt": "Crie no canvas um memorando de decisão estruturado apresentando objetivo, opções, tradeoffs e critérios de avaliação.",
+    "contextHeading": "Neste Space"
   },
   "input": {
-    "placeholder": "Descreva uma tarefa para o Agente…",
+    "placeholder": "Pergunte sobre este espaço ou descreva o que deseja criar…",
     "send": "Enviar",
-    "shortcutHint": "Digitar"
+    "shortcutHint": "Digitar",
+    "blocked": {
+      "emptyPrompt": "Digite uma pergunta ou instrução para enviar",
+      "noTarget": "Configure um modelo ou agente disponível para enviar",
+      "notReady": "Preparando conversa…",
+      "pickingFiles": "Conclua primeiro a seleção de arquivos",
+      "unresolvedFiles": "Reanexe ou remova primeiro os arquivos externos indisponíveis"
+    }
   },
   "conversations": {
     "preparing": "Iniciando conversa…",
@@ -73,7 +120,8 @@
     "search": "Pesquisar recursos neste espaço de trabalho",
     "none": "Sem recursos correspondentes",
     "remove": "Remover recurso: {name}",
-    "preview": "Recurso de visualização: {name}"
+    "preview": "Recurso de visualização: {name}",
+    "addSelectedOne": "Anexar seleção · {title}"
   },
   "uploads": {
     "sizeError": "Os arquivos não podem estar vazios. As imagens devem ter no máximo 10 MiB; outros arquivos no máximo 20 MiB.",
@@ -101,28 +149,32 @@
   },
   "messages": {
     "copy": "Copiar mensagem",
-    "copied": "Copiado",
     "copyFailed": "Não foi possível copiar a mensagem. Tente novamente.",
     "new": "Ir para o mais recente",
     "loadOlder": "Carregar mensagens anteriores"
   },
   "regenerate": "Regenerar",
-  "stop": "Parar",
   "sources": "Fontes · {count}",
   "actions": {
     "viewCreated": "Localizar resultado"
   },
   "activity": {
+    "thinking": "Pensando…",
+    "thought": "Pensou",
+    "thoughtFor": "Pensou por {seconds} s",
     "generating": "Gerando resposta…",
     "running": "Trabalhando · Ação {count} | Trabalhando · Ações {count}",
-    "finished": "Concluída · Ação {count} | Concluída · Ações {count}",
-    "recorded": "Atividade · Ação {count} | Atividade · Ações {count}",
     "tool": "Ação da ferramenta",
     "invalidResult": "Não foi possível exibir os resultados da pesquisa",
     "noSources": "Sem fontes correspondentes",
-    "plan": "Plano"
+    "plan": "Plano",
+    "thoughtForMinutes": "Pensou por {minutes} min {seconds} s",
+    "actionsCount": "{count} ação | {count} ações",
+    "runningTool": "Executando {title}",
+    "input": "Entrada",
+    "output": "Saída"
   },
-  "askSelection": "Perguntar seleção",
+  "askSelection": "Perguntar ao Knovum",
   "extensions": {
     "label": "Extensões de conversa",
     "unavailable": "Uma extensão selecionada não está disponível. Revise a seleção.",

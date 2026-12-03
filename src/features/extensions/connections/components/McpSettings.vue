@@ -14,6 +14,7 @@ import { isAppConnector } from "../../connectors/app-connector";
 import ConnectorServiceSettings from "../../connectors/components/ConnectorServiceSettings.vue";
 import { useExtensionInventory } from "../../connectors/use-extension-inventory";
 import type { ExtensionDestination } from "../../navigation/extension-destination";
+import { matchesExtensionSearch, normalizeExtensionSearch } from "../../navigation/extension-search";
 import McpConnectionEnablement from "./McpConnectionEnablement.vue";
 import McpConnectionInspection from "./McpConnectionInspection.vue";
 import McpServerCreation from "./McpServerCreation.vue";
@@ -43,15 +44,14 @@ const connectorById = computed(
         .map((connector) => [connector.id, connector]),
     ),
 );
-const visibleConnections = computed(() =>
-  (connections.data.value ?? [])
+const visibleConnections = computed(() => {
+  const query = normalizeExtensionSearch(props.search);
+  return (connections.data.value ?? [])
     .filter((connection) => connectorById.value.has(connection.connectorId))
     .filter((connection) =>
-      `${connection.name} ${connectorById.value.get(connection.connectorId)?.name ?? ""}`
-        .toLowerCase()
-        .includes(props.search.trim().toLowerCase()),
-    ),
-);
+      matchesExtensionSearch([connection.name, connectorById.value.get(connection.connectorId)?.name], query),
+    );
+});
 const selectedConnection = computed(() =>
   connections.data.value?.find(
     (connection) => connection.id === props.connectionId && connectorById.value.has(connection.connectorId),

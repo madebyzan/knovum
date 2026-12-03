@@ -76,7 +76,6 @@
     "kind": "Tipo de relação",
     "rationale": {
       "label": "Por que eles estão conectados",
-      "add": "Adicionar",
       "placeholder": "Descreva como esses itens estão conectados..."
     },
     "color": "Cor da linha de relação",
@@ -177,6 +176,8 @@
     "loadFailed": "Não foi possível carregar os tipos de esquema"
   },
   "visual": {
-    "empty": "Nenhuma análise de imagem ainda"
+    "empty": "Nenhuma análise de imagem ainda",
+    "keywords": "Palavras-chave visuais",
+    "adoptKeyword": "Adicionar \"{keyword}\" às tags"
   }
 }

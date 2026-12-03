@@ -1,13 +1,21 @@
 {
   "title": "Tastaturkürzel",
   "description": "Globale und anwendungsinterne Tastaturkürzel anpassen.",
-  "globalTitle": "Globale Tastenkürzel",
-  "globalDescription": "Tastenkürzel, die systemweit funktionieren, auch wenn Knovum im Hintergrund läuft.",
-  "inAppDescription": "Tastenkürzel, die aktiv sind, während Knovum verwendet wird.",
-  "dictationLabel": "Sprachdiktat",
-  "dictationDescription": "Globales Push-to-Talk: Gedrückt halten zum Sprechen, Loslassen zum Eingeben.",
+  "global": {
+    "title": "Globale Tastenkürzel",
+    "description": "Tastenkürzel, die systemweit funktionieren, auch wenn Knovum im Hintergrund läuft."
+  },
+  "inApp": {
+    "description": "Tastenkürzel, die aktiv sind, während Knovum verwendet wird."
+  },
+  "dictation": {
+    "label": "Sprachdiktat",
+    "description": "Globales Push-to-Talk: Gedrückt halten zum Sprechen, Loslassen zum Eingeben."
+  },
   "conflictWarning": "Dieses globale Tastenkürzel konnte nicht registriert werden, da es von einer anderen Anwendung oder dem System verwendet wird.",
-  "recordTitle": "Tastenkürzel aufnehmen",
+  "record": {
+    "title": "Tastenkürzel aufnehmen"
+  },
   "pressKeys": "Gewünschte Tastenkombination drücken",
   "inAppConflict": "Dieses Tastenkürzel wird bereits von „{command}“ verwendet.",
   "customized": "Benutzerdefiniert",

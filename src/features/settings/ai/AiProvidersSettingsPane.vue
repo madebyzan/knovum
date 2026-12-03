@@ -33,7 +33,7 @@ const failure = computed(() =>
       : undefined,
 );
 const ready = computed(() => aiReady.value && !catalog.isPending.value);
-const { protectedConnectionIds, protectedModelTargets } = useProtectedExecutionTargets();
+const { protectedConnectionIds } = useProtectedExecutionTargets();
 
 async function reload() {
   await Promise.all([aiStore.ensureLoaded(), catalog.refetch()]);
@@ -68,7 +68,7 @@ onMounted(reload);
         :connections="settings.connections"
         :providers="providers"
         :protected-connection-ids="protectedConnectionIds"
-        :protected-model-targets="protectedModelTargets"
+        :defaults="settings.defaults"
       />
     </div>
     <div v-else class="flex items-center gap-2 text-caption text-fg-secondary" role="status">

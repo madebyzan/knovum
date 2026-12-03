@@ -16,8 +16,8 @@ const { t } = useI18n();
   <SpaceExportMenu :target="target" side="top" align="center" @save="emit('save', $event)">
     <template #trigger>
       <ToolbarButton as-child>
-        <UiIconButton :label="t('spaces.canvas.nodeActions.export')" tooltip :disabled="!target">
-          <Download class="size-4.5" :stroke-width="1.6" />
+        <UiIconButton :label="t('common.export')" :title="t('common.export')" :disabled="!target">
+          <Download class="size-4" :stroke-width="1.6" />
         </UiIconButton>
       </ToolbarButton>
     </template>

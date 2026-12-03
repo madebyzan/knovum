@@ -8,7 +8,6 @@
     "auditions": "오디션 결과"
   },
   "name": "음성 이름",
-  "add": "추가",
   "usage": "참조된 {count} 시간",
   "revise": "새 개정판",
   "history": "개정 내역",

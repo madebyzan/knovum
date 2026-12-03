@@ -8,5 +8,13 @@
   "preparingSubtitles": "Preparazione dei sottotitoli della trascrizione…",
   "renderingSubtitles": "Rendering dei sottotitoli nel video…",
   "savingResource": "Salvataggio video derivato...",
-  "recognizingSubtitles": "Riconoscimento sottotitoli..."
+  "recognizingSubtitles": "Riconoscimento sottotitoli...",
+  "preparingSources": "Preparazione delle fonti di riferimento…",
+  "rendering": "Rendering del documento…",
+  "renderingSource": "Preparazione dell’immagine sorgente…",
+  "preparingResources": "Preparazione delle risorse del modello locale…",
+  "processing": "Elaborazione dell’immagine…",
+  "publishing": "Salvataggio del risultato…",
+  "preparingVideoEdit": "Preparazione del montaggio video…",
+  "renderingVideoEdit": "Rendering del video modificato…"
 }

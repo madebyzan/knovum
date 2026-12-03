@@ -12,14 +12,17 @@ import { useNodeDraft } from "../../inspection/presentation/use-node-draft";
 import { formatDurationMs } from "../format-duration";
 import type { SpaceTranscriptEdit } from "../schema/knowledge";
 import type { SpaceTranscriptSegment } from "../schema/transcript";
+import type { SpeakerBadge } from "../speaker-display";
 
 const props = defineProps<{
   nodeId: string;
   segment: SpaceTranscriptSegment;
   index: number;
+  speaker?: SpeakerBadge | undefined;
   active?: boolean;
   disabled?: boolean;
   selected?: boolean;
+  selectionActive?: boolean;
   selectionDisabled?: boolean;
 }>();
 const emit = defineEmits<{
@@ -74,60 +77,79 @@ function save() {
 
 <template>
   <div
-    class="group border-b border-stroke-divider/40 transition-colors duration-100"
-    :class="active ? 'bg-(--knovum-sidebar-item-bg-selected)' : 'hover:bg-surface-control-hover/50'"
+    class="group relative rounded-md transition-colors duration-100"
+    :class="active ? 'bg-(--knovum-sidebar-item-bg-selected)' : 'hover:bg-surface-control-hover/70'"
   >
     <div
       v-if="active"
-      class="absolute top-1 bottom-1 left-0 w-0.5 rounded-r bg-surface-accent"
+      class="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-r bg-surface-accent"
       aria-hidden="true"
     />
-    <div class="flex items-start gap-2 px-2.5 py-1.5">
-      <span class="flex h-5 shrink-0 items-center">
-        <UiCheckbox
-          :model-value="Boolean(selected)"
-          :disabled="selectionDisabled"
-          :label="t('spaces.transcript.text.selectForAlignment')"
-          class="transition-colors group-hover:border-stroke-contrast/70"
-          @update:model-value="emit('select', $event)"
-        />
-      </span>
+    <div class="flex items-start gap-2 px-1.5 py-1.5">
       <button
         type="button"
-        class="flex h-5 w-10 shrink-0 items-center justify-start rounded-xs font-mono text-caption-sm font-medium tabular-nums transition-colors hover:text-fg-primary"
+        class="flex h-5 min-w-11 shrink-0 items-center justify-start rounded-xs font-mono text-caption-sm font-medium tabular-nums transition-colors hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
         :class="active ? 'font-semibold text-fg-accent' : 'text-fg-tertiary'"
-        :title="t('spaces.transcript.chapters.seek')"
+        :title="t('spaces.transcript.text.seek')"
         @click="emit('seek', segment.startMs)"
       >
         {{ formatDurationMs(segment.startMs) }}
       </button>
 
       <div class="min-w-0 flex-1">
+        <span
+          v-if="speaker"
+          class="mb-0.5 inline-flex items-center gap-1 rounded bg-surface-control px-1.5 py-px text-caption-sm font-medium text-fg-secondary"
+        >
+          <span class="size-1.5 rounded-full" :class="speaker.dotClass" aria-hidden="true" />
+          {{ speaker.label }}
+        </span>
         <p
-          class="text-caption leading-5 break-words whitespace-pre-wrap select-text"
+          class="text-caption leading-5 wrap-break-word whitespace-pre-wrap select-text"
           :class="active ? 'font-medium text-fg-primary' : 'text-fg-secondary'"
         >
           {{ segment.text }}
         </p>
       </div>
 
-      <UiIconButton
-        class="size-5 shrink-0 transition-opacity"
-        :class="active ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'"
-        :label="t('common.edit')"
-        size="sm"
-        :disabled="disabled || !nodeDraft.available.value"
-        @click="openEdit"
+      <div
+        class="flex h-5 shrink-0 items-center gap-1 transition-opacity duration-100"
+        :class="
+          selected || selectionActive
+            ? 'opacity-100'
+            : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100'
+        "
       >
-        <Pencil class="size-3 text-fg-tertiary hover:text-fg-primary" />
-      </UiIconButton>
+        <UiIconButton
+          class="size-5"
+          :label="t('common.edit')"
+          tooltip
+          size="sm"
+          :disabled="disabled || !nodeDraft.available.value"
+          @click="openEdit"
+        >
+          <Pencil class="size-3" />
+        </UiIconButton>
+        <UiCheckbox
+          :model-value="Boolean(selected)"
+          :disabled="selectionDisabled"
+          :label="t('spaces.transcript.text.selectForAlignment')"
+          @update:model-value="emit('select', $event)"
+        />
+      </div>
     </div>
 
     <UiDialog v-model:open="dialogOpen" :title="t('spaces.transcript.text.editSegment')">
-      <div class="space-y-4 py-1">
+      <div class="space-y-3 py-1">
         <label class="block text-caption-sm font-medium text-fg-tertiary">
           {{ t("spaces.transcript.text.title") }}
-          <UiTextarea v-model="draft.text" class="mt-1 w-full resize-none" :rows="4" />
+          <UiTextarea
+            v-model="draft.text"
+            class="mt-1 w-full resize-none"
+            :rows="4"
+            @keydown.meta.enter.stop.prevent="save"
+            @keydown.ctrl.enter.stop.prevent="save"
+          />
         </label>
       </div>
       <template #footer>

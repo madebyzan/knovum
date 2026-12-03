@@ -4,19 +4,21 @@ import { computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { requireProvider } from "../../../../../foundation/ai/providers";
+import type { AiModelSettings } from "../../../../../foundation/ai/schema/model-settings";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/AiConnectionSettings";
 import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ExecutionCapability";
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ProviderDescriptor";
 import type { RoutingPurpose } from "../../../../../shared/contracts/generated/RoutingPurpose";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
+import { CAPABILITY_LABEL_KEYS } from "../../models/capability-presentation";
 import AiModelEditor from "../../models/components/AiModelEditor.vue";
 import { useAiModelEditing } from "../../models/use-ai-model-editing";
 
 const props = defineProps<{
   connection: AiConnectionSettings;
   providers: readonly ProviderDescriptor[];
-  protectedModelTargets: readonly string[];
+  defaults: AiModelSettings["defaults"];
   createRequest?: { purpose: RoutingPurpose } | undefined;
 }>();
 const { t } = useI18n();
@@ -27,28 +29,28 @@ const {
   error,
   editingModel,
   modelInUse,
+  defaultPurposes,
   openModel,
   requestClose,
   saveModel,
   removeModel,
 } = useAiModelEditing({
   connection: () => props.connection,
-  protectedModelTargets: () => props.protectedModelTargets,
+  defaults: () => props.defaults,
 });
+const editingDefaultPurposes = computed(() =>
+  editingModel.value ? defaultPurposes(editingModel.value.id) : [],
+);
+
+function formatCapabilityNames(capabilities: readonly ExecutionCapability[]) {
+  return capabilities.map((capability) => t(CAPABILITY_LABEL_KEYS[capability])).join(" · ");
+}
 const dialogOpen = computed({
   get: () => selected.value !== undefined,
   set: (value: boolean) => {
     if (!value) void requestClose();
   },
 });
-const LABEL_KEY_BY_CAPABILITY: Record<ExecutionCapability, string> = {
-  "text-generation": "text",
-  "vision-understanding": "vision",
-  "image-generation": "image",
-  "video-generation": "video",
-  embedding: "embedding",
-};
-
 watch(
   () => props.createRequest,
   (request) => {
@@ -79,14 +81,8 @@ watch(
           <p v-if="model.model !== model.name" class="truncate text-caption text-fg-tertiary">
             {{ model.model }}
           </p>
-          <p class="mt-0.5 truncate text-caption text-fg-secondary">
-            {{
-              model.capabilities
-                .map((capability) =>
-                  t(`settings.ai.models.capabilities.${LABEL_KEY_BY_CAPABILITY[capability]}`),
-                )
-                .join(" · ")
-            }}
+          <p v-if="model.capabilities.length" class="mt-0.5 truncate text-caption text-fg-secondary">
+            {{ formatCapabilityNames(model.capabilities) }}
           </p>
         </div>
         <UiIconButton :label="t('common.edit')" size="sm" :disabled="busy" @click="openModel(model.id)"
@@ -109,11 +105,15 @@ watch(
       v-if="selected !== undefined"
       :key="selected ?? 'new'"
       v-model:open="dialogOpen"
+      :provider="connection.provider"
+      :connection-id="connection.id"
+      :connection-base-url="connection.baseUrl"
       :connection-name="connection.name"
       :builtin-agent-supported="requireProvider(providers, connection.provider).builtinAgentProtocol !== null"
+      :supports-model-listing="requireProvider(providers, connection.provider).supportsModelListing"
       :model="editingModel"
       :allowed-capabilities="requireProvider(providers, connection.provider).capabilities"
-      :protected="Boolean(editingModel && modelInUse(editingModel.id))"
+      :default-purposes="editingDefaultPurposes"
       :busy="busy"
       :error="error"
       @dirty="dirty = $event"

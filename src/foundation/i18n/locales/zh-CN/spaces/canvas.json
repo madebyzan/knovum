@@ -6,14 +6,8 @@
   },
   "nodeActions": {
     "label": "节点操作",
-    "openOriginal": "打开原文",
     "goToTarget": "前往目标",
-    "viewLarge": "查看大图",
-    "openVideo": "打开视频",
-    "openAudio": "打开音频",
-    "viewCode": "查看代码",
-    "openFile": "打开文件",
-    "export": "导出"
+    "openLink": "访问网页"
   },
   "zoom": {
     "out": "缩小",
@@ -35,7 +29,6 @@
   "layerOrder": "层级排序",
   "selection": {
     "label": "当前选中",
-    "selectAll": "全选",
     "delete": "删除选中项",
     "toggleLock": "锁定或解锁选中项"
   },
@@ -179,5 +172,9 @@
     "hide": "隐藏小地图",
     "toggle": "切换小地图",
     "viewport": "当前视口"
+  },
+  "background": {
+    "title": "画布背景",
+    "cyclePattern": "切换画布背景图案"
   }
 }

@@ -76,7 +76,6 @@
     "kind": "관계 유형",
     "rationale": {
       "label": "이것들이 왜 연결되어 있는지",
-      "add": "추가",
       "placeholder": "이 항목들이 어떻게 연결되어 있는지 설명하십시오…"
     },
     "color": "관계선 색상",
@@ -177,6 +176,8 @@
     "loadFailed": "스키마 유형을 로드할 수 없습니다."
   },
   "visual": {
-    "empty": "아직 이미지 분석이 없습니다."
+    "empty": "아직 이미지 분석이 없습니다.",
+    "keywords": "시각 키워드",
+    "adoptKeyword": "\"{keyword}\" 태그에 추가"
   }
 }

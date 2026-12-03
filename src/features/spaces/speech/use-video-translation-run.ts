@@ -7,9 +7,8 @@ import type { TranslateVideoDubbingRequest } from "../contracts/generated/Transl
 import type { VideoTranslation } from "../contracts/generated/VideoTranslation";
 import { cancelResourceRun, observeResourceRun } from "../runs/resource-run-observation";
 import { runStateLabelKey } from "../runs/run-state-label";
+import { isRunTerminal } from "../runs/run-terminal-state";
 import { getVideoTranslation, getVideoTranslationRun, translateVideoDubbing } from "./ipc";
-
-const TERMINAL_STATES = new Set(["succeeded", "completed_with_errors", "failed", "cancelled"]);
 
 export function useVideoTranslationRun(translated: (translation: VideoTranslation) => void) {
   const { t } = useI18n();
@@ -62,7 +61,7 @@ export function useVideoTranslationRun(translated: (translation: VideoTranslatio
   async function attach(run: RunObservation, current: number) {
     stopObservation?.();
     activeRunId.value = run.id;
-    if (TERMINAL_STATES.has(run.state)) {
+    if (isRunTerminal(run.state)) {
       if (run.state === "succeeded") await load(run.id, current);
       else if (run.state === "cancelled") {
         activeRunId.value = undefined;
@@ -73,7 +72,7 @@ export function useVideoTranslationRun(translated: (translation: VideoTranslatio
       return;
     }
     stopObservation = observeResourceRun(run, t("spaces.speech.translation.translate"), (next) => {
-      if (current !== epoch || !TERMINAL_STATES.has(next.state)) return;
+      if (current !== epoch || !isRunTerminal(next.state)) return;
       stopObservation?.();
       stopObservation = undefined;
       if (next.state === "succeeded") void load(next.id, current);

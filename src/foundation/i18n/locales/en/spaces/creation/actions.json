@@ -1,6 +1,5 @@
 {
-  "draftDocument": "Generate document",
-  "generateVisualization": "Generate image",
+  "generateDocument": "Generate document",
   "generateVideo": "Generate video",
   "removeImageBackground": "Remove background",
   "splitImageLayers": "Split layers",
@@ -11,8 +10,6 @@
   "removeImageObject": "Repaired",
   "extractImageSelection": "Cut out object",
   "generateImageDepth": "Relative depth",
-  "draftScript": "Draft video script",
-  "summarizeMeeting": "Summarize meeting",
-  "draftSocialPost": "Draft social post",
-  "generateImage": "Generate image"
+  "generateImage": "Generate image",
+  "renderDocument": "Render document"
 }

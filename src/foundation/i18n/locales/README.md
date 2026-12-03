@@ -3,8 +3,9 @@
 This directory belongs to `foundation/i18n/`; registry code, key declarations and message resources
 share that owner. Namespaces below each language continue to express product capability ownership.
 
-`locale-registry.ts` is the only registry. It eagerly imports `./*/**/*.json` and derives
-namespaces from paths: `spaces/media/image-editor.json` owns `spaces.media.imageEditor.*`.
+`locale-loader.ts` is the only runtime loader. It eagerly bundles English (`./en/**/*.json`),
+lazy-loads other locales on demand, and derives namespaces from paths:
+`spaces/media/image-editor.json` owns `spaces.media.imageEditor.*`.
 Language root directories use the recommended [BCP 47 casing](https://www.rfc-editor.org/rfc/rfc5646.html#section-2.1.1)
 and match application locale identifiers: language lowercase (`en`), script title case (`Hans`),
 and alphabetic region uppercase (`CN`), for example `zh-CN` or `zh-Hans-CN`. A region is optional;
@@ -129,7 +130,8 @@ Declare runtime-resolved keys in `dynamic-keys.ts`, preferring exact keys or a s
 value map. Do not exempt a broad namespace to silence one missing reference. Update all languages,
 all consumers and declarations together; do not introduce compatibility aliases.
 
-Local messages remain eagerly loaded so desktop startup and controls do not depend on asynchronous
-language requests. Adding a business module needs only matching files under every language root.
+English messages remain eagerly loaded so desktop startup and fallback rendering never wait on
+asynchronous language requests; additional locales load on demand through `ensureLocaleLoaded`.
+Adding a business module needs only matching files under every language root.
 Adding another language requires updating the supported locale contract and checks as well as its
 complete module tree. Introduce loading by capability only if measured bundle costs justify it.

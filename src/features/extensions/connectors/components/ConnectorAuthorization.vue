@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useQuery, useQueryClient } from "@tanstack/vue-query";
-import { computed, onBeforeUnmount, onScopeDispose, reactive, shallowRef } from "vue";
+import { useQuery } from "@tanstack/vue-query";
+import { computed, onBeforeUnmount, onScopeDispose, reactive } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
@@ -9,24 +9,25 @@ import {
   connectConnector,
   disconnectConnector,
 } from "../../../../foundation/extensions/connector-operations";
-import { accountQuery, EXTENSION_QUERY_KEY } from "../../../../foundation/extensions/extension-query";
+import { accountQuery } from "../../../../foundation/extensions/extension-query";
 import { useSettingsLeaveContext } from "../../../../foundation/lifecycle/use-settings-leave-context";
 import type { ConnectorDefinition } from "../../../../shared/contracts/generated/ConnectorDefinition";
 import { confirmAction } from "../../../../shared/ui/confirm-action";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSecretInput from "../../../../shared/ui/UiSecretInput.vue";
+import { useExtensionChanges } from "../../use-extension-changes";
 
 /**
  * Connecting a service. A service is connected once, so this is a single action rather than a
  * list: there is nothing to name, nothing to pick and nothing to bind afterwards.
  */
 const props = defineProps<{ connector: ConnectorDefinition }>();
-const client = useQueryClient();
 const { t } = useI18n();
+const changes = useExtensionChanges();
+const busy = changes.isPending;
 const query = useQuery(accountQuery);
 const fields = reactive<Record<string, string>>({});
-const busy = shallowRef(false);
-const error = shallowRef("");
+const error = computed(() => (changes.error.value ? getErrorMessage(changes.error.value) : ""));
 const account = computed(() =>
   (query.data.value ?? []).find(({ connectorId }) => connectorId === props.connector.id),
 );
@@ -58,39 +59,24 @@ function clear() {
 }
 onBeforeUnmount(clear);
 
-async function run(operation: () => Promise<unknown>) {
-  busy.value = true;
-  error.value = "";
-  try {
-    await operation();
-  } catch (cause) {
-    error.value = getErrorMessage(cause);
-  } finally {
-    await client.invalidateQueries({ queryKey: EXTENSION_QUERY_KEY });
-    busy.value = false;
-  }
-}
-
 async function connect() {
   if (!canConnect.value) return;
   const secretFields = Object.fromEntries(names.value.map((name) => [name, fields[name] ?? ""]));
   clear();
-  await run(() => connectConnector(props.connector.id, secretFields));
+  await changes.run(async () => {
+    await connectConnector(props.connector.id, secretFields);
+  });
   for (const name of Object.keys(secretFields)) delete secretFields[name];
 }
 
 async function disconnect() {
   if (busy.value) return;
   clear();
-  await run(() => disconnectConnector(props.connector.id));
+  await changes.run(() => disconnectConnector(props.connector.id));
 }
 
 async function cancel() {
-  try {
-    await cancelConnectorAuthorization(props.connector.id);
-  } catch (cause) {
-    error.value = getErrorMessage(cause);
-  }
+  await changes.run(() => cancelConnectorAuthorization(props.connector.id));
 }
 </script>
 

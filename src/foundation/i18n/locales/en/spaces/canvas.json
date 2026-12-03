@@ -6,14 +6,8 @@
   },
   "nodeActions": {
     "label": "Node actions",
-    "openOriginal": "Open original",
     "goToTarget": "Go to target",
-    "viewLarge": "View image",
-    "openVideo": "Open video",
-    "openAudio": "Open audio",
-    "viewCode": "View code",
-    "openFile": "Open file",
-    "export": "Export"
+    "openLink": "Open link"
   },
   "zoom": {
     "out": "Zoom out",
@@ -35,7 +29,6 @@
   "layerOrder": "Layer ordering",
   "selection": {
     "label": "Selection",
-    "selectAll": "Select all",
     "delete": "Delete selected",
     "toggleLock": "Lock or unlock selection"
   },
@@ -179,5 +172,9 @@
     "hide": "Hide mini map",
     "toggle": "Toggle mini map",
     "viewport": "Current viewport"
+  },
+  "background": {
+    "title": "Canvas background",
+    "cyclePattern": "Cycle canvas background pattern"
   }
 }

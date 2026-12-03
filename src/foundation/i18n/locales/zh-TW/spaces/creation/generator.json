@@ -1,13 +1,30 @@
 {
   "kinds": {
-    "image": "圖像生成器",
-    "video": "影片生成器",
-    "document": "文件生成器"
+    "image": "圖片",
+    "video": "影片",
+    "document": "文件"
   },
   "placeholder": {
-    "document": "描述文件的目標、結構與重點",
-    "image": "描述你想要的畫面，可加入參考",
-    "video": "描述畫面、主體動作、鏡頭與風格"
+    "document": "文件的目的、結構與重點",
+    "image": "描述想要的畫面",
+    "video": "畫面、動作、鏡頭與風格"
+  },
+  "inputMode": "生成依據",
+  "inputModes": {
+    "textToVideo": "文字",
+    "imageToVideo": "起始影格",
+    "firstLastFrame": "起始與結尾影格",
+    "referenceImages": "參考圖片"
+  },
+  "frames": {
+    "first": {
+      "label": "起始影格",
+      "add": "加入起始影格"
+    },
+    "last": {
+      "label": "結尾影格",
+      "add": "加入結尾影格"
+    }
   },
   "references": {
     "add": "加入參考",
@@ -15,22 +32,43 @@
     "upload": "上傳檔案…",
     "picking": "點擊畫布上的內容，加入為參考",
     "refused": "「{title}」沒有可讀取的內容，無法作為參考",
-    "done": "完成",
     "preparing": "{title} · 正在準備",
     "unreadable": "{title} · 無法讀取",
     "remove": "移除 {title}",
     "blocked": {
       "preparing": "參考內容仍在準備",
-      "unreadable": "請先移除無法讀取的參考"
+      "unreadable": "請先移除無法讀取的參考",
+      "onePicture": "請加入一張圖片作為起始影格",
+      "twoPictures": "請為每個影格各加入一張圖片",
+      "pictureRange": "請加入 1 至 {count} 張圖片",
+      "pictureLimit": "此模型最多讀取 {count} 張圖片，請移除多餘的部分"
     }
   },
   "aspectRatio": "畫面比例",
   "duration": "時長",
+  "adjusted": "{choices}已依模型調整",
+  "adjustedChoices": {
+    "inputMode": "生成依據",
+    "aspectRatio": "畫面比例",
+    "durationSeconds": "時長"
+  },
   "generate": "生成",
   "generating": "正在生成…",
+  "blocked": {
+    "emptyPrompt": "輸入提示詞後生成",
+    "noTarget": "請先設定可用的生成模型"
+  },
   "task": {
     "document": "正在產生文件",
     "image": "正在產生圖片",
     "video": "正在產生影片"
+  },
+  "outputFormat": "輸出格式",
+  "outputFormats": {
+    "markdown": "Markdown",
+    "pdf": "PDF",
+    "docx": "Word (.docx)",
+    "pptx": "簡報 (.pptx)",
+    "txt": "純文字"
   }
 }

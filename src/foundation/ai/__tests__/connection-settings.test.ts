@@ -6,7 +6,18 @@ import { removeAiConnection, saveAiConnection } from "../connection-settings";
 import { flushAiSettingsMutations, resetAiSettings } from "../settings-mutations";
 
 const state = vi.hoisted(() => ({
-  settings: { connections: [] as AiConnectionSettings[] },
+  settings: {
+    connections: [] as AiConnectionSettings[],
+    defaults: {
+      defaultTarget: null,
+      writing: null,
+      agent: null,
+      visualUnderstanding: null,
+      translation: null,
+      imageGeneration: null,
+      videoGeneration: null,
+    },
+  },
   flush: vi.fn<() => Promise<void>>(),
   reset: vi.fn<() => Promise<void>>(),
 }));
@@ -27,6 +38,7 @@ const connection: AiConnectionSettings = {
 beforeEach(() => {
   vi.resetAllMocks();
   state.settings.connections = [structuredClone(connection)];
+  state.settings.defaults.defaultTarget = null;
   state.flush.mockResolvedValue(undefined);
   state.reset.mockResolvedValue(undefined);
   secrets.deleteSecret.mockResolvedValue(undefined);

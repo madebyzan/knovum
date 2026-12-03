@@ -42,7 +42,7 @@ impl AgentMcpBinding {
             app,
             &self.space_id,
             actor_id,
-            super::action_tools::external_agent_action_ids(),
+            super::action_tools::external_agent_action_ids(app),
         )
         .await?;
         self.turns.begin(AgentTurn {
@@ -81,6 +81,7 @@ pub(crate) async fn start(
     let turns = AgentTurns::new(extensions);
     let router = super::transport::router(
         app,
+        port,
         token.clone(),
         Some(space_id.clone()),
         turns.clone(),

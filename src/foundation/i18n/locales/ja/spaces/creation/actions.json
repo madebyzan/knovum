@@ -1,6 +1,5 @@
 {
-  "draftDocument": "ドキュメントの生成",
-  "generateVisualization": "画像の生成",
+  "generateDocument": "ドキュメントの生成",
   "generateVideo": "ビデオの生成",
   "removeImageBackground": "背景を削除",
   "splitImageLayers": "レイヤーに分割",
@@ -11,8 +10,6 @@
   "removeImageObject": "修復済み",
   "extractImageSelection": "オブジェクトを切り抜く",
   "generateImageDepth": "相対深度",
-  "draftScript": "ドラフト ビデオ スクリプト",
-  "summarizeMeeting": "会議の要約",
-  "draftSocialPost": "ソーシャル投稿のドラフト",
-  "generateImage": "画像の生成"
+  "generateImage": "画像の生成",
+  "renderDocument": "ドキュメントをレンダリング"
 }

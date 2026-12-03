@@ -8,5 +8,13 @@
   "preparingSubtitles": "Подготовка расшифровки субтитров…",
   "renderingSubtitles": "Вставка субтитров в видео…",
   "savingResource": "Сохранение производного видео…",
-  "recognizingSubtitles": "Распознавание субтитров…"
+  "recognizingSubtitles": "Распознавание субтитров…",
+  "preparingSources": "Подготовка исходных материалов…",
+  "rendering": "Рендеринг документа…",
+  "renderingSource": "Подготовка исходного изображения…",
+  "preparingResources": "Подготовка локальных ресурсов модели…",
+  "processing": "Обработка изображения…",
+  "publishing": "Сохранение результата…",
+  "preparingVideoEdit": "Подготовка видеомонтажа…",
+  "renderingVideoEdit": "Рендеринг смонтированного видео…"
 }

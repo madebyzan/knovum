@@ -9,7 +9,6 @@ mod extensions;
 mod node_asset;
 mod query;
 mod read_tools;
-mod relation_path;
 mod run_tools;
 mod support;
 mod transport;
@@ -130,7 +129,8 @@ impl rmcp::ServerHandler for SpaceMcpServer {
         .with_instructions(format!(
             "Current Space: {scope}. {}",
             super::conversations::prompt_policy::desktop_agent(
-                !self.turns.catalog().skills.is_empty()
+                !self.turns.catalog().skills.is_empty(),
+                super::actions::discovery::ConfiguredMedia::from_app(&self.app),
             )
         ))
     }

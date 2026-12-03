@@ -11,9 +11,32 @@
     "text": "Generación de texto",
     "vision": "Comprensión visual",
     "image": "Generación de imágenes",
-    "video": "Generación de vídeo"
+    "video": "Generación de vídeo",
+    "matchCatalog": "Usar el catálogo",
+    "notInCatalog": "El catálogo no incluye {capabilities}; las llamadas pueden fallar.",
+    "notInCatalogHint": "El catálogo indica que este modelo no admite esta capacidad.",
+    "releasesDefaults": "Al guardar se quitará el modelo predeterminado de {purposes}.",
+    "embedding": "Embedding"
   },
-  "inUse": "Este modelo está en uso. Cambie los valores predeterminados de las tareas antes de eliminar las capacidades seleccionadas o el modelo.",
+  "spec": {
+    "title": "Especificaciones del modelo",
+    "checking": "Verificando las especificaciones…",
+    "references": {
+      "label": "Imágenes de referencia",
+      "count": "hasta {count}"
+    },
+    "perImageSize": "{size} cada una",
+    "frames": "Relaciones de aspecto",
+    "durations": {
+      "label": "Duración",
+      "seconds": "{seconds} s"
+    },
+    "provenance": {
+      "label": "Origen",
+      "catalog": "Catálogo",
+      "protocol": "Protocolo del proveedor"
+    }
+  },
   "title": "Modelos",
   "count": "modelo {count} | Modelos {count}",
   "add": "Agregar modelo",
@@ -22,5 +45,10 @@
   "builtinAgent": {
     "enabled": "Uso para el Agente integrado",
     "help": "Solo se pueden activar modelos con llamadas a herramientas. Los límites de contexto y de salida se detectan automáticamente según el modelo."
-  }
+  },
+  "fetchModels": "Obtener modelos disponibles",
+  "selectModel": "Elegir un modelo",
+  "fetchingModels": "Cargando modelos disponibles…",
+  "noModelsFound": "Este punto de acceso no devolvió modelos.",
+  "noMatchingModels": "Sin coincidencias. Puede escribir un ID personalizado directamente."
 }

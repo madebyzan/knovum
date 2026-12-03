@@ -12,19 +12,66 @@
     "manage": "Modelle und Agenten konfigurieren…"
   },
   "empty": {
-    "title": "Probieren Sie eine dieser Aufgaben aus",
-    "topic": "[Thema]",
-    "search": "Quellen finden",
-    "searchPrompt": "Finden Sie in diesem Arbeitsbereich Quellen zu {topic} und listen Sie auf, woher die einzelnen Quellen stammen.",
-    "document": "Dokument erstellen",
-    "documentPrompt": "Erstellen Sie in diesem Arbeitsbereich ein bearbeitbares Übersichtsdokument aus Quellen zu {topic}.",
-    "compare": "Ideen vergleichen",
-    "comparePrompt": "Vergleichen Sie in diesem Arbeitsbereich Ideen zu {topic}, einschließlich Gemeinsamkeiten, Unterschieden und Beweisen."
+    "title": "Mit diesem Space starten",
+    "emptySpaceSummary": "Dieser Space ist leer – stelle eine Frage oder ziehe Webseiten, Dateien und Medien auf das Canvas.",
+    "overview": "Space überblicken",
+    "overviewDesc": "Kernthemen, Erkenntnisse und Verbindungen zwischen Quellen bündeln",
+    "overviewPrompt": "Werte die Quellen in diesem Space aus und fasse Kernthemen, zentrale Erkenntnisse und Zusammenhänge mit Quellenangaben zusammen.",
+    "brief": "Research-Brief erstellen",
+    "briefDesc": "Quellen zu einem bearbeitbaren Dokument auf dem Canvas verdichten",
+    "briefPrompt": "Fasse die Quellen in diesem Space zu einem klar gegliederten, bearbeitbaren Research-Brief auf dem Canvas mit Quellenbelegen zusammen.",
+    "compare": "Perspektiven vergleichen",
+    "compareDesc": "Gemeinsamkeiten, Widersprüche und Belege herausarbeiten",
+    "comparePrompt": "Vergleiche die wichtigsten Perspektiven aus den Quellen in diesem Space und stelle Gemeinsamkeiten, Unterschiede und Belege gegenüber.",
+    "draft": "Themen-Gliederung entwerfen",
+    "draftDesc": "Strukturierte Notiz oder Recherche-Gliederung auf dem Canvas anlegen",
+    "draftPrompt": "Erstelle eine strukturierte Recherche-Gliederung auf dem Canvas mit Hintergrund, Kernfragen und zu sammelnden Quellen.",
+    "plan": "Recherche-Rahmen planen",
+    "planDesc": "Fragestellungen strukturieren und relevante Quellentypen planen",
+    "planPrompt": "Hilf mir, einen klaren Recherche-Rahmen zu entwerfen: zentrale Dimensionen, Prüfwinkel und sinnvolle Quellentypen.",
+    "recentHeading": "Zuletzt",
+    "suggestionsHeading": "Direkt starten",
+    "sources": {
+      "notes": "{count} Notiz | {count} Notizen",
+      "documents": "{count} Datei | {count} Dateien",
+      "webpages": "{count} Webseite | {count} Webseiten",
+      "media": "{count} Medium | {count} Medien",
+      "objects": "{count} Objekt | {count} Objekte"
+    },
+    "selectionSingle": "Fokus auf „{title}“",
+    "selectionSingleDesc": "Kernpunkte, Auswirkungen und Anschlussfragen für das gewählte Element herausarbeiten",
+    "selectionSinglePrompt": "Konzentriere dich auf „{title}“ aus der Auswahl: fasse Kernpunkte, Auswirkungen und wichtige Anschlussfragen zusammen.",
+    "selectionMulti": "{count} ausgewählte Elemente analysieren",
+    "selectionMultiDesc": "Zusammenhänge verbinden, Details vergleichen und die Auswahl prägnant zusammenführen",
+    "selectionMultiPrompt": "Analysiere die {count} ausgewählten Elemente: zeige Verbindungen, Spannungen und eine prägnante Synthese mit Quellenangaben.",
+    "takeaways": "Wichtigste Erkenntnisse extrahieren",
+    "takeawaysDesc": "Hauptthesen, Belege und offene Fragen aus dieser Quelle verdichten",
+    "takeawaysPrompt": "Extrahiere die wichtigsten Erkenntnisse, stützenden Belege und offenen Fragen aus der Quelle in diesem Space mit Verweisen.",
+    "gaps": "Lücken & nächste Fragen finden",
+    "gapsDesc": "Blinde Flecken, fehlende Belege und konkrete nächste Schritte aufdecken",
+    "gapsPrompt": "Prüfe die Quellen in diesem Space auf blinde Flecken, fehlende Belege und die wichtigsten nächsten Fragen.",
+    "actions": "In einen Aktionsplan umwandeln",
+    "actionsDesc": "Konkrete nächste Schritte, Entscheidungen und Ergebnisse aus den Notizen ableiten",
+    "actionsPrompt": "Verwandle die Inhalte dieses Space in einen strukturierten Aktionsplan mit nächsten Schritten, offenen Entscheidungen und Ergebnissen.",
+    "questions": "Leitfragen erkunden",
+    "questionsDesc": "Präzise Einstiegsfragen und erste Hypothesen für das Thema formulieren",
+    "questionsPrompt": "Hilf mir, präzise Einstiegsfragen, Arbeitshypothesen und lohnende Untersuchungsrichtungen zu diesem Thema zu entwickeln.",
+    "decision": "Entscheidungsvorlage erstellen",
+    "decisionDesc": "Optionen, Abwägungen und Bewertungskriterien auf dem Canvas strukturieren",
+    "decisionPrompt": "Erstelle auf dem Canvas eine strukturierte Entscheidungsvorlage mit Ziel, Optionen, Abwägungen und Bewertungskriterien.",
+    "contextHeading": "In diesem Space"
   },
   "input": {
-    "placeholder": "Beschreiben Sie eine Aufgabe für den Agenten ...",
+    "placeholder": "Frage zu diesem Space stellen oder Inhalt entwerfen…",
     "send": "Senden",
-    "shortcutHint": "Eingeben"
+    "shortcutHint": "Eingeben",
+    "blocked": {
+      "emptyPrompt": "Frage oder Anweisung eingeben, um zu senden",
+      "noTarget": "Verfügbares Modell oder Agenten zum Senden konfigurieren",
+      "notReady": "Konversation wird vorbereitet…",
+      "pickingFiles": "Dateiauswahl zuerst abschließen",
+      "unresolvedFiles": "Nicht verfügbare externe Dateien zuerst erneut verknüpfen oder entfernen"
+    }
   },
   "conversations": {
     "preparing": "Konversation wird gestartet…",
@@ -73,7 +120,8 @@
     "search": "Durchsuchen Sie Ressourcen in diesem Arbeitsbereich",
     "none": "Keine passenden Ressourcen",
     "remove": "Ressource entfernen: {name}",
-    "preview": "Vorschauressource: {name}"
+    "preview": "Vorschauressource: {name}",
+    "addSelectedOne": "Auswahl anhängen · {title}"
   },
   "uploads": {
     "sizeError": "Dateien dürfen nicht leer sein. Bilder dürfen höchstens 10 MiB groß sein; andere Dateien maximal 20 MiB.",
@@ -101,28 +149,32 @@
   },
   "messages": {
     "copy": "Nachricht kopieren",
-    "copied": "Kopiert",
     "copyFailed": "Die Nachricht konnte nicht kopiert werden. Versuchen Sie es erneut.",
     "new": "Zum Neuesten springen",
     "loadOlder": "Frühere Nachrichten laden"
   },
   "regenerate": "Regenerieren",
-  "stop": "Stopp",
   "sources": "Quellen · {count}",
   "actions": {
     "viewCreated": "Ergebnis suchen"
   },
   "activity": {
+    "thinking": "Denkt nach…",
+    "thought": "Nachgedacht",
+    "thoughtFor": "{seconds} s nachgedacht",
     "generating": "Antwort wird generiert…",
     "running": "Funktioniert · {count} Aktion | Arbeiten · {count}-Aktionen",
-    "finished": "Abgeschlossen · {count}-Aktion | Abgeschlossene · {count}-Aktionen",
-    "recorded": "Aktivität · {count} Aktion | Aktivität · {count} Aktionen",
     "tool": "Werkzeugaktion",
     "invalidResult": "Suchergebnisse konnten nicht angezeigt werden",
     "noSources": "Keine passenden Quellen",
-    "plan": "Planen"
+    "plan": "Planen",
+    "thoughtForMinutes": "{minutes} Min. {seconds} Sek. nachgedacht",
+    "actionsCount": "{count} Aktion | {count} Aktionen",
+    "runningTool": "{title} wird ausgeführt",
+    "input": "Eingabe",
+    "output": "Ausgabe"
   },
-  "askSelection": "Auswahl fragen",
+  "askSelection": "Knovum fragen",
   "extensions": {
     "label": "Konversationserweiterungen",
     "unavailable": "Eine ausgewählte Erweiterung ist nicht verfügbar. Überprüfen Sie die Auswahl.",

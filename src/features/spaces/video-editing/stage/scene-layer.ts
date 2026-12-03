@@ -1,4 +1,5 @@
-import Konva from "konva";
+import { Group } from "konva/lib/Group";
+import { Rect } from "konva/lib/shapes/Rect";
 
 import { layerGeometry } from "../geometry";
 import type { VideoOutput } from "../project";
@@ -6,36 +7,27 @@ import type { SceneLayer } from "./scene";
 import type { LayerStyle } from "./scene-transition";
 
 export interface LayerNode {
-  group: Konva.Group;
-  backdrop: Konva.Rect;
-  picture: Konva.Image;
-  curtain: Konva.Rect;
+  group: Group;
+  picture: Rect;
 }
 
 /**
- * One composed clip: the project background, the picture under its own transform, and the fade
- * curtain. Each layer carries its background so a slide or wipe moves a complete frame, exactly
- * like the two inputs of the export's `xfade` filter.
+ * Transparent Konva hit proxy for a hardware-rendered clip layer. Konva handles pointer selection,
+ * drag-to-reposition, resize, and rotation handles without redrawing video pixels on a 2D canvas.
  */
 export function createLayerNode(clipId: string): LayerNode {
-  const group = new Konva.Group({ id: clipId });
-  const backdrop = new Konva.Rect({ listening: false });
-  const picture = new Konva.Image({
-    image: undefined,
+  const group = new Group({ id: clipId });
+  const picture = new Rect({
+    fill: "rgba(0,0,0,0)",
     name: "video-layer",
     id: `picture:${clipId}`,
     draggable: true,
   });
-  const curtain = new Konva.Rect({ listening: false, fill: "#000000", opacity: 0 });
-  group.add(backdrop, picture, curtain);
-  return { group, backdrop, picture, curtain };
+  group.add(picture);
+  return { group, picture };
 }
 
-function frameAttrs(output: VideoOutput) {
-  return { x: 0, y: 0, width: output.width, height: output.height };
-}
-
-export function applyGroupStyle(group: Konva.Group, style: LayerStyle) {
+export function applyGroupStyle(group: Group, style: LayerStyle) {
   if (style.clip) {
     group.setAttrs({
       x: style.dx,
@@ -55,10 +47,14 @@ export function applyGroupStyle(group: Konva.Group, style: LayerStyle) {
   }
 }
 
-function pictureAttrs(layer: SceneLayer, output: VideoOutput) {
-  const geometry = layerGeometry(layer.asset, layer.transform, output);
-  return {
-    image: layer.image,
+export function updateLayerNode(
+  node: LayerNode,
+  layer: SceneLayer,
+  frame: { output: VideoOutput; style: LayerStyle },
+) {
+  applyGroupStyle(node.group, frame.style);
+  const geometry = layerGeometry(layer.asset, layer.transform, frame.output);
+  node.picture.setAttrs({
     x: geometry.centerX,
     y: geometry.centerY,
     offsetX: geometry.width / 2,
@@ -68,17 +64,5 @@ function pictureAttrs(layer: SceneLayer, output: VideoOutput) {
     rotation: layer.transform.rotation,
     scaleX: layer.transform.flipHorizontal ? -1 : 1,
     scaleY: layer.transform.flipVertical ? -1 : 1,
-    opacity: layer.transform.opacity,
-  };
-}
-
-export function updateLayerNode(
-  node: LayerNode,
-  layer: SceneLayer,
-  frame: { output: VideoOutput; style: LayerStyle },
-) {
-  applyGroupStyle(node.group, frame.style);
-  node.backdrop.setAttrs({ ...frameAttrs(frame.output), fill: frame.output.background });
-  node.picture.setAttrs(pictureAttrs(layer, frame.output));
-  node.curtain.setAttrs({ ...frameAttrs(frame.output), opacity: 1 - layer.fade });
+  });
 }

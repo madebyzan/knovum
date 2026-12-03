@@ -80,7 +80,7 @@ function configuredSettings() {
     },
   ];
   settings.desktopAgents = [{ kind: "codex", enabled: true }];
-  settings.defaults.knowledge = TARGET_A;
+  settings.defaults.agent = TARGET_A;
   return settings;
 }
 
@@ -123,7 +123,7 @@ describe("media insights execution target", () => {
       }),
     );
 
-    useAiSettingsStore().settings.defaults.knowledge = AGENT_TARGET;
+    useAiSettingsStore().settings.defaults.agent = AGENT_TARGET;
     mocks.invoke.mockResolvedValueOnce(node.data);
     await tasks.retry(jobId);
 

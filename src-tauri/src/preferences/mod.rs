@@ -57,6 +57,30 @@ pub enum LocalePreference {
     Russian,
 }
 
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum CanvasBackgroundPattern {
+    Dots,
+    Grid,
+    None,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields, default)]
+pub struct CanvasPreferences {
+    pub background_pattern: CanvasBackgroundPattern,
+}
+
+impl Default for CanvasPreferences {
+    fn default() -> Self {
+        Self {
+            background_pattern: CanvasBackgroundPattern::Dots,
+        }
+    }
+}
+
 #[derive(Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields, default)]
 pub struct WorkbenchPreferences {
@@ -86,8 +110,12 @@ pub struct Preferences {
     pub locale: LocalePreference,
     #[serde(default = "Preferences::default_background_task_notifications")]
     pub background_task_notifications: bool,
+    #[serde(default = "Preferences::default_restore_previous_workspace")]
+    pub restore_previous_workspace: bool,
     #[serde(default)]
     pub workbench: WorkbenchPreferences,
+    #[serde(default)]
+    pub canvas: CanvasPreferences,
 }
 
 impl Default for Preferences {
@@ -98,13 +126,19 @@ impl Default for Preferences {
             text_size: TextSizePreference::Default,
             locale: LocalePreference::System,
             background_task_notifications: Self::default_background_task_notifications(),
+            restore_previous_workspace: Self::default_restore_previous_workspace(),
             workbench: WorkbenchPreferences::default(),
+            canvas: CanvasPreferences::default(),
         }
     }
 }
 
 impl Preferences {
     fn default_background_task_notifications() -> bool {
+        true
+    }
+
+    fn default_restore_previous_workspace() -> bool {
         true
     }
 

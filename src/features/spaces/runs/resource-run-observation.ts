@@ -14,6 +14,13 @@ import { createRunAudience, type RunListener } from "./run-audience";
 import { requestRunControl } from "./run-control";
 import { loadLatestRunFailure } from "./run-failure";
 import { observeRun } from "./run-observation";
+import { runOutputNodeId } from "./run-output";
+import {
+  canRecoverResourceRun,
+  recoverResourceRun,
+  runActiveStatus,
+  runStatusMessage,
+} from "./run-reconciliation";
 
 const audience = createRunAudience();
 let openVoiceLibrary: (() => Promise<void>) | undefined;
@@ -27,11 +34,22 @@ export function registerVoiceLibraryRunNavigation(handler: () => Promise<void>) 
 
 async function openResourceRun(run: RunObservation) {
   if (run.scope.kind === "space") {
-    await useSpaceStore().openSpace(run.scope.spaceId);
+    const space = useSpaceStore();
+    await space.openSpace(run.scope.spaceId);
+    const outputId = run.kind === "action" ? runOutputNodeId(run.id) : undefined;
+    if (outputId && space.nodes?.some(({ id }) => id === outputId))
+      space.requestReveal?.([outputId], "focus");
     return;
   }
   if (!openVoiceLibrary) throw new Error("Voice library navigation is unavailable");
   await openVoiceLibrary();
+}
+
+function needsReservedOutputRefresh(run: RunObservation): boolean {
+  if (run.kind !== "action" || run.scope.kind !== "space" || !run.activity) return false;
+  const space = useSpaceStore();
+  if (space.activeSpaceId !== run.scope.spaceId || !Array.isArray(space.nodes)) return false;
+  return !space.nodes.some(({ id }) => id === runOutputNodeId(run.id));
 }
 
 function refreshRunSpace(run: RunObservation) {
@@ -58,19 +76,76 @@ async function reportRunFailure(
   }
 }
 
+function runScope(run: RunObservation) {
+  if (run.scope.kind !== "space") return undefined;
+  const spaceId = run.scope.spaceId;
+  const space = useSpaceStore().spaces?.find((candidate) => candidate.id === spaceId);
+  return space ? { kind: "space" as const, id: space.id, label: space.title } : undefined;
+}
+
+function runSubject(run: RunObservation, label: string) {
+  return run.kind === "action" && run.scope.kind === "space"
+    ? { kind: "node" as const, id: runOutputNodeId(run.id), label }
+    : undefined;
+}
+
+function runProgress(run: RunObservation): number | undefined {
+  return run.activity?.kind === "stage" ? run.activity.progress : undefined;
+}
+
+function syncRunRecovery(tasks: ReturnType<typeof useTaskStore>, run: RunObservation) {
+  if (canRecoverResourceRun(run)) {
+    tasks.setRetry(run.id, () => recoverResourceRun(run), { settlement: "external" });
+  } else {
+    tasks.clearRetry(run.id);
+  }
+}
+
+function syncActiveTask(tasks: ReturnType<typeof useTaskStore>, run: RunObservation) {
+  tasks.setStatus(run.id, runActiveStatus(run));
+  tasks.setStatusMessage(run.id, runStatusMessage(run));
+  syncRunRecovery(tasks, run);
+  const progress = runProgress(run);
+  if (progress !== undefined) tasks.progress(run.id, progress);
+  else tasks.indeterminate(run.id);
+}
+
 export function observeResourceRun(run: RunObservation, title: string, onUpdate?: RunListener) {
   const { listeners, release } = audience.join(run.id, onUpdate);
   if (!listeners) return release;
   const tasks = useTaskStore();
-  tasks.restoreRunning({ id: run.id, title, startedAt: run.createdAt }, () => cancelResourceRun(run.id));
+  const scope = runScope(run);
+  const subject = runSubject(run, title);
+  const initialStatus = runStatusMessage(run);
+  const initialProgress = runProgress(run);
+  tasks.restoreRunning(
+    {
+      id: run.id,
+      title,
+      status: runActiveStatus(run),
+      durable: true,
+      startedAt: run.createdAt,
+      ...(scope ? { scope } : {}),
+      ...(subject ? { subject } : {}),
+      ...(initialStatus !== undefined ? { statusMessage: initialStatus } : {}),
+      ...(initialProgress !== undefined ? { progress: initialProgress } : {}),
+    },
+    () => cancelResourceRun(run.id),
+  );
   tasks.setOpen(run.id, () => openResourceRun(run));
+  syncRunRecovery(tasks, run);
   const refreshCanvas = debounce(() => refreshRunSpace(run), 400);
   let latestStateVersion = run.stateVersion;
+  let syncedReservedOutput = false;
   observeRun(run.id, {
     update: (next) => {
+      const stateChanged = next.stateVersion !== latestStateVersion;
       latestStateVersion = next.stateVersion;
       for (const listener of listeners) listener(next);
-      refreshCanvas();
+      if (stateChanged || (!syncedReservedOutput && needsReservedOutputRefresh(next))) {
+        if (!stateChanged) syncedReservedOutput = true;
+        refreshCanvas();
+      }
       if (next.state === "succeeded") tasks.succeed(next.id);
       else if (next.state === "failed" || next.state === "completed_with_errors") {
         void reportRunFailure(
@@ -80,7 +155,7 @@ export function observeResourceRun(run: RunObservation, title: string, onUpdate?
           (stateVersion) => stateVersion === latestStateVersion,
         );
       } else if (next.state === "cancelled") tasks.cancelled(next.id);
-      else tasks.setStatusMessage(next.id, i18n.global.t(runStateLabelKey(next.state)));
+      else syncActiveTask(tasks, next);
     },
     error: (cause) => tasks.fail(run.id, getErrorMessage(cause)),
     finished: () => {

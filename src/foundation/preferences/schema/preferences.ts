@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import {
+  canvasBackgroundPatterns,
   preferenceDensities,
   preferenceDefaults,
   preferenceLocales,
@@ -18,6 +19,7 @@ const preferencesSchema = z
     textSize: z.enum(preferenceTextSizes),
     locale: z.enum(preferenceLocales),
     backgroundTaskNotifications: z.boolean().default(preferenceDefaults.backgroundTaskNotifications),
+    restorePreviousWorkspace: z.boolean().default(preferenceDefaults.restorePreviousWorkspace),
     workbench: z
       .object({
         sidebarVisible: z.boolean().default(preferenceDefaults.workbench.sidebarVisible),
@@ -37,6 +39,14 @@ const preferencesSchema = z
       })
       .strict()
       .prefault({}),
+    canvas: z
+      .object({
+        backgroundPattern: z
+          .enum(canvasBackgroundPatterns)
+          .default(preferenceDefaults.canvas.backgroundPattern),
+      })
+      .strict()
+      .prefault({}),
   })
   .strict() satisfies z.ZodType<PersistedPreferences>;
 
@@ -53,6 +63,8 @@ export type DensityPreference = Preferences["density"];
 export type TextSizePreference = Preferences["textSize"];
 export type LocalePreference = Preferences["locale"];
 export type WorkbenchPreferences = Preferences["workbench"];
+type CanvasPreferences = Preferences["canvas"];
+export type CanvasBackgroundPattern = CanvasPreferences["backgroundPattern"];
 
 export function decodePreferences(raw: unknown): Preferences {
   const current = persistedSchema.safeParse(raw);

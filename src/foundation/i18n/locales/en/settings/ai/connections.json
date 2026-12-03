@@ -14,5 +14,9 @@
   },
   "credentials": {
     "saveFailed": "Connection saved, but the key could not be saved. Try again"
-  }
+  },
+  "connectOllama": "Connect Ollama ({count})",
+  "ollamaConnected": "Connected local Ollama ({count} models)",
+  "endpointPreset": "Endpoint version",
+  "customEndpoint": "Select or enter a base URL"
 }

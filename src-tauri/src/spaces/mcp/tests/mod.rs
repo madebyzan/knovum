@@ -14,38 +14,69 @@ fn every_listed_tool_schema_is_mcp_conformant() {
 }
 
 #[test]
-fn change_set_tools_publish_the_operations_they_accept() {
+fn progressive_action_meta_tools_publish_cqrs_discovery_and_dispatch_contracts() {
     let tools = super::SpaceMcpServer::tool_router().list_all();
-    let commit = tools
+    let list_actions = tools
         .iter()
-        .find(|tool| tool.name == "commit_knowledge_changes")
-        .expect("registered commit tool");
-    assert_eq!(
-        commit.input_schema["properties"]["operations"]["type"],
-        "array"
-    );
+        .find(|tool| tool.name == "list_space_actions")
+        .expect("registered list_space_actions tool");
+    for field in ["category", "include_schemas", "action_id", "action_ids"] {
+        assert!(
+            list_actions.input_schema["properties"].get(field).is_some(),
+            "list_space_actions missing {field}"
+        );
+    }
+    assert!(list_actions
+        .annotations
+        .as_ref()
+        .unwrap()
+        .read_only_hint
+        .unwrap());
+
+    let query = tools
+        .iter()
+        .find(|tool| tool.name == "query_space_action")
+        .expect("registered query_space_action tool");
+    assert!(query.annotations.as_ref().unwrap().read_only_hint.unwrap());
+    assert!(query.input_schema["properties"].get("action_id").is_some());
+    assert!(query.input_schema["properties"]
+        .get("action_version")
+        .is_none());
+
     let invoke = tools
         .iter()
         .find(|tool| tool.name == "invoke_space_action")
         .expect("registered invoke tool");
+    assert!(
+        invoke.input_schema["properties"]
+            .get("action_version")
+            .is_none(),
+        "action_version must be resolved server-side instead of passed by the LLM"
+    );
+    let required = invoke.input_schema["required"].as_array().unwrap();
+    assert!(
+        !required.iter().any(|field| field == "idempotency_key"),
+        "idempotency_key should be optional and auto-generated when omitted"
+    );
     for field in ["parameters", "input_snapshot", "expected_revisions"] {
         assert_eq!(invoke.input_schema["properties"][field]["type"], "object");
     }
 }
 
 #[test]
-fn canvas_read_tools_are_discoverable_with_space_scoped_arguments() {
+fn tier_one_mcp_tools_are_aligned_and_specialized_actions_stay_progressive() {
     let tools = super::SpaceMcpServer::tool_router().list_all();
     for name in [
-        "list_space_contents",
+        "list_space_resources",
         "search_knowledge",
-        "get_node",
+        "read_node",
+        "read_node_chunks",
         "get_node_asset",
     ] {
         let tool = tools
             .iter()
             .find(|tool| tool.name == name)
-            .expect("registered read tool");
+            .unwrap_or_else(|| panic!("registered read tool {name}"));
         assert!(tool.input_schema["properties"].get("space_id").is_some());
         assert!(tool.annotations.as_ref().unwrap().read_only_hint.unwrap());
         if name == "get_node_asset" {
@@ -55,5 +86,35 @@ fn canvas_read_tools_are_discoverable_with_space_scoped_arguments() {
                 .iter()
                 .any(|field| field == "asset_revision"));
         }
+    }
+    let search = tools
+        .iter()
+        .find(|tool| tool.name == "search_knowledge")
+        .expect("search_knowledge");
+    assert!(search.input_schema["properties"].get("node_ids").is_some());
+    assert!(search.input_schema["properties"].get("roles").is_some());
+    assert!(tools.iter().any(|tool| tool.name == "get_run"));
+    assert!(tools.iter().any(|tool| tool.name == "control_run"));
+
+    // Specialized knowledge-graph Actions and legacy aliases must not bloat Tier 1 top-level tools;
+    // they are discovered progressively through list_space_actions / query_space_action / invoke_space_action.
+    for removed in [
+        "get_node",
+        "list_object_types",
+        "list_relations",
+        "list_provenance",
+        "list_knowledge_events",
+        "find_relation_path",
+        "commit_knowledge_changes",
+        "list_run_events",
+        "pause_run",
+        "resume_run",
+        "cancel_run",
+        "retry_run",
+    ] {
+        assert!(
+            !tools.iter().any(|tool| tool.name == removed),
+            "{removed} should not be exposed as a flat Tier 1 MCP tool"
+        );
     }
 }

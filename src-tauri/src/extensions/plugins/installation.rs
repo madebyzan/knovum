@@ -106,3 +106,41 @@ pub(super) async fn commit(
         ],
     ))
 }
+
+pub(super) async fn remove_installed(
+    app: &AppHandle,
+    plugin_id: &str,
+) -> Result<ExtensionChange<()>, String> {
+    let pool = database::pool(app).await?;
+    load(&pool, plugin_id).await?;
+    let mut tx = pool.begin().await.map_err(|error| error.to_string())?;
+    sqlx::query("DELETE FROM plugins WHERE id=$1")
+        .bind(plugin_id)
+        .execute(&mut *tx)
+        .await
+        .map_err(|error| error.to_string())?;
+    sqlx::query("DELETE FROM skills WHERE json_extract(document,'$.pluginId')=$1")
+        .bind(plugin_id)
+        .execute(&mut *tx)
+        .await
+        .map_err(|error| error.to_string())?;
+    sqlx::query("DELETE FROM connections WHERE json_extract(document,'$.connectorId') IN (SELECT id FROM connectors WHERE json_extract(document,'$.pluginId')=$1)")
+        .bind(plugin_id)
+        .execute(&mut *tx)
+        .await
+        .map_err(|error| error.to_string())?;
+    sqlx::query("DELETE FROM connectors WHERE json_extract(document,'$.pluginId')=$1")
+        .bind(plugin_id)
+        .execute(&mut *tx)
+        .await
+        .map_err(|error| error.to_string())?;
+    tx.commit().await.map_err(|error| error.to_string())?;
+    super::super::mcp::sessions::revoke_plugin(app, plugin_id).await;
+    Ok(ExtensionChange::committed(
+        (),
+        [
+            super::super::connectors::cleanup::collect(app).await,
+            super::super::reclamation::collect(app).await,
+        ],
+    ))
+}

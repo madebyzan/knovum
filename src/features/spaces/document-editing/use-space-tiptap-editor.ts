@@ -7,35 +7,35 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import { useContextDock } from "../canvas/use-context-dock";
-import { loadGroundedDocumentMetadata } from "../knowledge-derivations/document/metadata";
-import { findGroundedCitation } from "../knowledge/model/grounded-citation";
 import type { SpaceEditorPayload } from "../model/nodes/capabilities";
 import { useSpaceStore } from "../session/space-store";
 import type { SpaceEditorTab } from "../workspace/workbench-tab";
 import { useDocumentSessionStore } from "./document-session-store";
 import { isDocumentEdit } from "./tiptap-edits";
-import { createSpaceTiptapExtensions } from "./tiptap-extensions";
+import { createSpaceTiptapExtensions, type SpaceTiptapExtensionExtras } from "./tiptap-extensions";
 import { revealKnowledgeInEditor } from "./tiptap-locator";
 import { spaceTiptapHeadings } from "./tiptap-outline";
 import { createTiptapTextStatistics } from "./tiptap-text-statistics";
 import { useDocumentSave } from "./use-document-save";
+import { useEditorCitations } from "./use-editor-citations";
 import { useHeadingNavigation } from "./use-heading-navigation";
 
 export function useSpaceTiptapEditor(
   tab: SpaceEditorTab,
   active: Ref<boolean>,
   scrollRoot: Readonly<ShallowRef<HTMLElement | null>>,
+  extras: SpaceTiptapExtensionExtras = {},
 ) {
   const store = useSpaceStore();
   const { editorLocateRequest } = storeToRefs(store);
   const { t } = useI18n();
-  const dock = useContextDock();
   const session = useDocumentSessionStore().sessions.get(tab.id);
   if (!session) throw new Error("Document session is unavailable");
   const editorNode = session.node;
+  const citations = useEditorCitations(session, active);
   const statistics = createTiptapTextStatistics();
   const headings = shallowRef<ReturnType<typeof spaceTiptapHeadings>>([]);
+
   const derive = useDebounceFn(() => {
     const instance = editor.value;
     if (!instance || instance.isDestroyed) return;
@@ -48,21 +48,8 @@ export function useSpaceTiptapEditor(
       t("spaces.editor.placeholder"),
       (error) =>
         toast.error(t("spaces.richtext.image.uploadFailed"), { description: getErrorMessage(error) }),
-      async (index) => {
-        const node = editorNode.value;
-        if (!active.value || node.data.kind !== "markdown") return;
-        const metadata = await loadGroundedDocumentMetadata(node.id);
-        if (!active.value) return;
-        const citation = findGroundedCitation(metadata?.citations, index);
-        if (!citation || citation.state !== "current" || !citation.chunkId) return;
-        dock.openSource({
-          nodeId: citation.nodeId,
-          nodeTitle: citation.nodeTitle,
-          chunkId: citation.chunkId,
-          locator: citation.locator,
-          text: citation.quote,
-        });
-      },
+      citations.openCitationIndex,
+      extras,
     ),
     ...editorContent(editorNode.value.data),
     editorProps: { attributes: { class: "space-tiptap-prose", spellcheck: "true" } },
@@ -116,7 +103,12 @@ export function useSpaceTiptapEditor(
     ...saving,
     editor,
     editorNode,
+    groundedCitations: citations.groundedCitations,
     headings,
+    isGroundedMarkdownDocument: citations.isGroundedMarkdownDocument,
+    openGroundedCitation: citations.openGroundedCitation,
+    sourceReadingTarget: citations.sourceReadingTarget,
+    closeSourceReading: citations.closeSourceReading,
     error: session.error,
     editorLabel: computed(() =>
       t(editorNode.value.data.kind === "note" ? "spaces.nodeTypes.note" : "spaces.nodeTypes.markdown"),
@@ -129,6 +121,5 @@ export function useSpaceTiptapEditor(
 
 function editorContent(data: SpaceEditorPayload) {
   if (data.tiptapContent) return { content: data.tiptapContent };
-  if (data.kind === "markdown") return { content: data.text, contentType: "markdown" as const };
-  return { content: data.tiptapContent };
+  return data.kind === "markdown" ? { content: data.text, contentType: "markdown" as const } : {};
 }

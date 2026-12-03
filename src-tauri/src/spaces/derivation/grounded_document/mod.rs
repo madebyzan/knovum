@@ -1,6 +1,6 @@
 mod completion;
 pub(crate) mod metadata;
-mod persistence;
+pub(crate) mod persistence;
 mod prompt;
 #[cfg(test)]
 mod tests;
@@ -11,6 +11,7 @@ use tauri::{ipc::Channel, AppHandle};
 
 use super::stage;
 use crate::foundation::app_error::AppError;
+use crate::spaces::actions::catalog::parameters::DocumentOutputFormat;
 use crate::spaces::derivation::source_inputs::{self, SourceInput};
 use crate::{
     ai::{
@@ -38,6 +39,8 @@ pub struct GenerateGroundedDocumentRequest {
     output_node_id: String,
     inputs: Vec<SourceInput>,
     purpose: String,
+    #[serde(default)]
+    output_format: DocumentOutputFormat,
     target: TaskTargetSelection,
 }
 
@@ -78,7 +81,10 @@ pub(super) async fn generate_for_action(
                 )
                 .await?;
             }
-            Ok(completion::complete(&app, &request, generated, &authority, cancellation).await?)
+            Ok(
+                completion::complete(&app, &request, generated, &authority, &stages, cancellation)
+                    .await?,
+            )
         }
         Err(error) => {
             let settlement = persistence::fail(&app, &request.id, &error.message).await;
@@ -105,20 +111,44 @@ async fn execute(
         sources
     };
     stage(stages, "generating")?;
-    let completion = task_completion::complete(
+    let completion = task_completion::complete_with_progress(
         app,
         target.clone(),
-        prompt::request(&request.purpose, &sources)?,
+        prompt::request(&request.purpose, &sources, request.output_format)?,
         cancellation,
+        Some(crate::spaces::runs::live_activity::progress_callback(
+            request.id.clone(),
+        )),
     )
     .await?;
-    let citations = grounding::prompt::citations(&completion.text, &sources, &request.space_id)?;
+    let (title, text, citations) =
+        finalize_generated_document(&completion.text, &sources, &request.space_id)?;
     Ok(GeneratedDocument {
-        text: completion.text,
+        title,
+        text,
         execution_source: completion.execution_source,
         usage: completion.usage,
         citations,
     })
+}
+
+pub(super) fn finalize_generated_document(
+    raw: &str,
+    sources: &[Value],
+    current_space_id: &str,
+) -> Result<(Option<String>, String, Value), String> {
+    let (title, body) = match crate::spaces::assets::node_payload::extract_markdown_heading(raw) {
+        Some((heading, body)) if !body.trim().is_empty() => {
+            let clean = grounding::prompt::strip_citation_markers(&heading)
+                .trim()
+                .to_owned();
+            ((!clean.is_empty()).then_some(clean), body)
+        }
+        _ => (None, raw.to_owned()),
+    };
+    let (text, citations) =
+        grounding::prompt::finalize_citations(&body, sources, current_space_id)?;
+    Ok((title, text, citations))
 }
 
 /// The passages of the selected resources that serve the document's purpose.
@@ -150,6 +180,7 @@ async fn retrieve(
 }
 
 struct GeneratedDocument {
+    title: Option<String>,
     text: String,
     execution_source: ExecutionSource,
     usage: Option<crate::ai::contracts::TokenUsage>,

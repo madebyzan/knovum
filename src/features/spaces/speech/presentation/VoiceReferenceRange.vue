@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { clamp } from "es-toolkit";
 import { SliderRange, SliderRoot, SliderThumb, SliderTrack } from "reka-ui";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -15,10 +16,7 @@ function change(value: number[] | undefined) {
 <template>
   <SliderRoot
     v-if="Number.isFinite(start) && Number.isFinite(end)"
-    :model-value="[
-      Math.max(0, Math.min(start, durationMs / 1000)),
-      Math.max(0, Math.min(end, durationMs / 1000)),
-    ]"
+    :model-value="[clamp(start, 0, durationMs / 1000), clamp(end, 0, durationMs / 1000)]"
     :min="0"
     :max="Math.max(durationMs / 1000, 0.1)"
     :step="0.1"

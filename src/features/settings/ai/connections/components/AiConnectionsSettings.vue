@@ -1,14 +1,19 @@
 <script setup lang="ts">
-import { Plus } from "@lucide/vue";
+import { Plus, Sparkles } from "@lucide/vue";
+import { useQuery } from "@tanstack/vue-query";
 import { computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { toast } from "vue-sonner";
 
-import { requireProvider } from "../../../../../foundation/ai/providers";
+import { detectLocalOllamaModels, requireProvider } from "../../../../../foundation/ai/providers";
+import type { AiModelSettings } from "../../../../../foundation/ai/schema/model-settings";
+import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/AiConnectionSettings";
 import { routingCapabilities } from "../../../../../shared/contracts/generated/contract-values";
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ProviderDescriptor";
 import type { RoutingPurpose } from "../../../../../shared/contracts/generated/RoutingPurpose";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
+import { buildOllamaDetectedModels, filterOllamaChatModelNames } from "../ollama-detected-models";
 import { useAiConnectionEditing } from "../use-ai-connection-editing";
 import AiConnectionConfiguration from "./AiConnectionConfiguration.vue";
 import AiConnectionEditor from "./AiConnectionEditor.vue";
@@ -16,7 +21,7 @@ import AiConnectionEditor from "./AiConnectionEditor.vue";
 const props = defineProps<{
   connections: readonly AiConnectionSettings[];
   protectedConnectionIds: readonly string[];
-  protectedModelTargets: readonly string[];
+  defaults: AiModelSettings["defaults"];
   providers: readonly ProviderDescriptor[];
   createModelRequest?: { purpose: RoutingPurpose } | undefined;
 }>();
@@ -45,6 +50,37 @@ const requestedConnectionId = computed(() => {
       )?.id
     : undefined;
 });
+const ollamaProvider = computed(() => props.providers.find(({ id }) => id === "ollama"));
+const hasOllamaConnection = computed(() => props.connections.some(({ provider }) => provider === "ollama"));
+const ollamaProbe = useQuery({
+  queryKey: ["integrations", "local-ollama-models"] as const,
+  queryFn: detectLocalOllamaModels,
+  enabled: computed(() => Boolean(ollamaProvider.value) && !hasOllamaConnection.value),
+  staleTime: 30_000,
+  retry: false,
+});
+const detectedOllamaModels = computed(() => filterOllamaChatModelNames(ollamaProbe.data.value ?? []));
+
+async function connectDetectedOllama() {
+  const provider = ollamaProvider.value;
+  if (!provider || !detectedOllamaModels.value.length || busy.value) return;
+  const models = buildOllamaDetectedModels(detectedOllamaModels.value, provider);
+  if (!models.length) return;
+  await saveConnection({
+    connection: {
+      id: crypto.randomUUID(),
+      name: provider.displayName,
+      provider: "ollama",
+      baseUrl: provider.defaultBaseUrl,
+      models,
+    },
+    secret: undefined,
+  });
+  if (!error.value) {
+    toast.success(t("settings.ai.connections.ollamaConnected", { count: models.length }));
+  }
+}
+
 const dialogOpen = computed({
   get: () => selectedId.value !== undefined,
   set: (value: boolean) => {
@@ -78,14 +114,34 @@ watch(
         </h2>
         <p class="mt-1 text-caption text-fg-secondary">{{ t("settings.ai.connections.description") }}</p>
       </div>
-      <UiButton
-        id="settings-ai-create-trigger"
-        variant="secondary"
-        :disabled="busy || !providers.length"
-        @click="openConnection(null)"
-        ><Plus class="size-4" />{{ t("settings.ai.connections.add") }}</UiButton
-      >
+      <div class="flex shrink-0 items-center gap-2">
+        <UiButton
+          v-if="!hasOllamaConnection && detectedOllamaModels.length"
+          variant="secondary"
+          :disabled="busy"
+          @click="connectDetectedOllama"
+        >
+          <Sparkles class="size-3.5 text-fg-accent" />{{
+            t("settings.ai.connections.connectOllama", { count: detectedOllamaModels.length })
+          }}
+        </UiButton>
+        <UiButton
+          id="settings-ai-create-trigger"
+          variant="secondary"
+          :disabled="busy || !providers.length"
+          @click="openConnection(null)"
+          ><Plus class="size-4" />{{ t("settings.ai.connections.add") }}</UiButton
+        >
+      </div>
     </header>
+    <p
+      v-if="ollamaProbe.isError.value"
+      data-testid="ollama-detect-error"
+      role="alert"
+      class="mb-2.5 px-0.5 text-caption text-fg-danger"
+    >
+      {{ getErrorMessage(ollamaProbe.error.value) }}
+    </p>
     <div v-if="connections.length" class="grid gap-2.5">
       <AiConnectionConfiguration
         v-for="connection in connections"
@@ -96,7 +152,7 @@ watch(
         :expanded="expandedId === connection.id"
         :busy="busy"
         :protected="protectedConnectionIds.includes(connection.id)"
-        :protected-model-targets="protectedModelTargets"
+        :defaults="defaults"
         :create-model-request="requestedConnectionId === connection.id ? createModelRequest : undefined"
         @toggle="expandedId = expandedId === connection.id ? undefined : connection.id"
         @edit="openConnection(connection.id)"

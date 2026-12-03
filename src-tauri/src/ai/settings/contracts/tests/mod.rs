@@ -30,7 +30,7 @@ fn absent_global_preference_preserves_accounts_and_explicit_overrides() {
     assert_eq!(settings.desktop_agents[0].kind, ExternalAgentKind::Codex);
     assert!(settings.desktop_agents[0].enabled);
     assert!(settings.defaults.default_target.is_none());
-    assert_eq!(settings.defaults.target(RoutingPurpose::Knowledge), None);
+    assert_eq!(settings.defaults.target(RoutingPurpose::Agent), None);
     assert_eq!(
         settings.defaults.target(RoutingPurpose::Writing),
         Some(TaskTarget::Model {
@@ -54,15 +54,12 @@ fn absent_overrides_inherit_only_an_explicit_global_preference() {
     raw["value"]["defaults"] = json!({});
     let envelope: Envelope<AiSettings> = serde_json::from_value(raw.clone()).unwrap();
     validation::validate(&envelope.value).unwrap();
-    assert_eq!(
-        envelope.value.defaults.target(RoutingPurpose::Knowledge),
-        None
-    );
+    assert_eq!(envelope.value.defaults.target(RoutingPurpose::Agent), None);
     raw["value"]["defaults"] = json!({"defaultTarget": {"type": "agent", "runtimeKind": "codex"}});
     let envelope: Envelope<AiSettings> = serde_json::from_value(raw).unwrap();
     validation::validate(&envelope.value).unwrap();
     assert_eq!(
-        envelope.value.defaults.target(RoutingPurpose::Knowledge),
+        envelope.value.defaults.target(RoutingPurpose::Agent),
         Some(TaskTarget::Agent {
             runtime_kind: ExternalAgentKind::Codex,
         })
@@ -74,7 +71,7 @@ fn invalid_explicit_preferences_are_not_replaced_with_defaults() {
     for field in [
         "defaultTarget",
         "writing",
-        "knowledge",
+        "agent",
         "visualUnderstanding",
         "translation",
         "imageGeneration",

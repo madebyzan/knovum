@@ -12,19 +12,66 @@
     "manage": "配置模型與 Agent…"
   },
   "empty": {
-    "title": "試試這些任務",
-    "topic": "【主題】",
-    "search": "找資料",
-    "searchPrompt": "在這個空間中尋找與{topic}相關的資料，並列出來源。",
-    "document": "建立文檔",
-    "documentPrompt": "結合這個空間中關於{topic}的資料，建立一份可編輯的概覽文件。",
-    "compare": "梳理觀點",
-    "comparePrompt": "比較這個空間中關於{topic}的不同觀點，列出共同點、分歧和依據。"
+    "title": "圍繞目前空間開始",
+    "emptySpaceSummary": "目前空間尚無資料，可直接提問，或將網頁、文件與影音拖入畫布。",
+    "overview": "梳理空間脈絡",
+    "overviewDesc": "總結核心主題、關鍵發現與資料之間的關聯",
+    "overviewPrompt": "梳理目前空間的全部資料，總結核心主題、關鍵發現與資料之間的關聯，並標明來源。",
+    "brief": "建立研究簡報",
+    "briefDesc": "整合空間資料，在畫布建立一份可編輯的溯源文件",
+    "briefPrompt": "整合目前空間的資料，在畫布中建立一份結構清晰、可編輯的研究簡報文件，並附上關鍵依據的來源引用。",
+    "compare": "對比觀點與分歧",
+    "compareDesc": "找出多份資料之間的共識、差異與原始依據",
+    "comparePrompt": "對比目前空間多份資料中的核心觀點，梳理共識、分歧與各自依據，並標註來源。",
+    "draft": "起草主題文件",
+    "draftDesc": "在畫布中快速建立一份結構化筆記或研究大綱",
+    "draftPrompt": "幫我在畫布中起草一份結構化的研究大綱文件，先從背景、核心問題與待收集資料三個部分展開。",
+    "plan": "規劃研究架構",
+    "planDesc": "拆解問題維度，列出值得收集的資料方向",
+    "planPrompt": "幫我規劃一個清晰的研究架構：拆解關鍵問題維度、驗證角度，以及建議收集哪些類型的資料。",
+    "recentHeading": "最近對話",
+    "suggestionsHeading": "快速開始",
+    "sources": {
+      "notes": "{count} 篇筆記",
+      "documents": "{count} 份檔案",
+      "webpages": "{count} 個網頁",
+      "media": "{count} 項媒體",
+      "objects": "{count} 個物件"
+    },
+    "selectionSingle": "聚焦「{title}」",
+    "selectionSingleDesc": "提煉目前選取內容的核心要點、潛在影響與延伸問題",
+    "selectionSinglePrompt": "圍繞已附加的「{title}」，提煉它的核心觀點、關鍵細節，以及最值得追問的問題。",
+    "selectionMulti": "分析選取的 {count} 項內容",
+    "selectionMultiDesc": "串聯所選畫布內容的關聯與差異，輸出精煉綜合結論",
+    "selectionMultiPrompt": "綜合分析我附加的這 {count} 項畫布內容，梳理它們之間的關聯、分歧與核心結論，並註明來源。",
+    "takeaways": "提煉核心要點",
+    "takeawaysDesc": "總結這份資料的主要論點、依據與待進一步驗證的問題",
+    "takeawaysPrompt": "提煉目前空間這份資料的核心要點、支撐依據，以及尚未解答的關鍵問題，並標註對應出處。",
+    "gaps": "發現盲點與追問方向",
+    "gapsDesc": "找出目前資料中缺失的論據、隱含假設與下一步研究方向",
+    "gapsPrompt": "檢視目前空間的全部資料，指出存在的盲點、缺失的關鍵證據，以及最值得繼續深入的 3-5 個問題。",
+    "actions": "轉化為行動計畫",
+    "actionsDesc": "從現有資料中拆解可執行的下一步、關鍵決策與產出物",
+    "actionsPrompt": "把目前空間的內容整理為一份清晰的行動計畫，列出具體下一步、待定決策以及建議產出的文件或交付物。",
+    "questions": "發散核心研究問題",
+    "questionsDesc": "圍繞主題產生犀利的切入問題與初始假設",
+    "questionsPrompt": "圍繞這個主題幫我提出一組高品質的切入問題、初始假設，以及優先驗證的方向。",
+    "decision": "起草決策備忘錄",
+    "decisionDesc": "在畫布中梳理備選方案、利弊權衡與評估標準",
+    "decisionPrompt": "在畫布中幫我建立一份結構化的決策備忘錄，梳理目標背景、備選方案、利弊權衡與關鍵評估標準。",
+    "contextHeading": "目前空間資料"
   },
   "input": {
-    "placeholder": "向 Agent 描述任務…",
+    "placeholder": "圍繞目前空間提問，或描述想整理的內容…",
     "send": "傳送",
-    "shortcutHint": "Enter"
+    "shortcutHint": "Enter",
+    "blocked": {
+      "emptyPrompt": "輸入問題或指令後傳送",
+      "noTarget": "請先設定可用的模型或 Agent",
+      "notReady": "正在準備對話…",
+      "pickingFiles": "請先完成檔案選擇",
+      "unresolvedFiles": "請先重新選擇或移除無法使用的外部檔案"
+    }
   },
   "conversations": {
     "preparing": "正在啟動對話…",
@@ -73,7 +120,8 @@
     "search": "搜尋目前空間的資料",
     "none": "沒有相符的可用資料",
     "remove": "移除資料：{name}",
-    "preview": "預覽資料：{name}"
+    "preview": "預覽資料：{name}",
+    "addSelectedOne": "引用畫布選取 · {title}"
   },
   "uploads": {
     "sizeError": "文件不能為空；圖片不能超過 10 MiB，其他文件不能超過 20 MiB。",
@@ -101,28 +149,32 @@
   },
   "messages": {
     "copy": "複製訊息",
-    "copied": "已複製",
     "copyFailed": "複製失敗，請重試。",
     "new": "回到最新",
     "loadOlder": "載入更早訊息"
   },
   "regenerate": "重新生成",
-  "stop": "停止",
   "sources": "來源 · {count}",
   "actions": {
     "viewCreated": "定位產物"
   },
   "activity": {
+    "thinking": "正在思考…",
+    "thought": "思考過程",
+    "thoughtFor": "思考了 {seconds} 秒",
     "generating": "正在生成回應…",
     "running": "正在執行 · {count} 項操作",
-    "finished": "已執行 · {count} 項操作",
-    "recorded": "製程記錄 · {count} 項操作",
     "tool": "執行工具",
     "invalidResult": "搜尋結果無法顯示",
     "noSources": "沒有找到相關資料",
-    "plan": "執行計劃"
+    "plan": "執行計劃",
+    "thoughtForMinutes": "思考了 {minutes} 分 {seconds} 秒",
+    "actionsCount": "{count} 項操作",
+    "runningTool": "正在執行 {title}",
+    "input": "輸入",
+    "output": "輸出"
   },
-  "askSelection": "詢問選項",
+  "askSelection": "問 Knovum",
   "extensions": {
     "label": "對話擴充",
     "unavailable": "所選擴充已不可用，請重新選擇。",

@@ -7,11 +7,17 @@ pub mod external_agent;
 pub use knovum_inference_contracts::image_compute;
 pub use knovum_inference_contracts::image_spec;
 pub mod image_wire;
-pub mod media;
 pub mod model_turn;
 pub mod provider;
 pub use knovum_inference_contracts::runtime;
 pub use knovum_inference_contracts::speech_wire;
+
+pub mod completion;
+pub mod image;
+pub mod image_analysis;
+pub mod reference;
+pub mod target;
+pub mod video;
 
 pub use external_agent::{
     ExternalAgentConnectionKind, ExternalAgentDescriptor, ExternalAgentHelp,
@@ -19,16 +25,26 @@ pub use external_agent::{
 };
 
 pub use chat::{ChatRequest, ChatResponse, StreamFrame, StreamFrameStream, TokenUsage};
-pub use embedding::{EmbeddingCapability, EmbeddingResponse};
-pub use media::{
-    GeneratedImage, GeneratedVideo, ImageGenerationCapability, ImageGenerationInput,
-    ImageReference, ImageReferenceSupport, VideoGenerationCapability, VideoGenerationInput,
-    VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
+pub use completion::{
+    CompletionOutput, CompletionRequest, CompletionStreamEvent, EditorTransformAction,
 };
+pub use embedding::{EmbeddingCapability, EmbeddingResponse};
+pub use image::{
+    GeneratedImage, ImageAspectRatio, ImageGenerationCapability, ImageGenerationInput,
+    ImageInputMode,
+};
+pub use image_analysis::ImageAnalysisRequest;
 pub use model_turn::{
     ModelBinarySource, ModelContentPart, ModelFinishReason, ModelMessage, ModelRole,
     ModelToolChoice, ModelToolDefinition, ModelTurnCapability, ModelTurnRequest, ModelTurnResponse,
 };
 pub use provider::{
     AiProvider, ChatModelProtocol, ExecutionCapability, ProviderKind, RoutingPurpose,
+};
+pub use reference::{ImageReference, MediaForm, MediaReference};
+pub use target::{ModelExecutionTarget, ModelTargetSelection};
+pub use video::{
+    GeneratedVideo, VideoAspectRatio, VideoGenerationCapability, VideoGenerationInput,
+    VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission, VideoInputMode,
+    VideoTaskInput,
 };

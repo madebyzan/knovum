@@ -12,7 +12,11 @@
     "dictationPermissionDenied": "系统阻止了文字插入，识别结果已保留在下方。",
     "dictationEmptyResult": "没有识别到可插入的文字。",
     "dictationInsertionFailed": "文字插入失败，识别结果已保留在下方。",
-    "dictationFailed": "听写未能完成。"
+    "dictationFailed": "听写未能完成。",
+    "localResourceUnavailable": "无法准备本地转录模型，录音未开始。请检查听写资源后重试。",
+    "audioCaptureFailed": "录音期间音频采集失败。请检查所选麦克风后重试。",
+    "dictationTargetUnavailable": "听写目标应用已不可用。请聚焦目标窗口后重试。",
+    "dictationAudioCacheFailed": "无法将录音缓存到磁盘，未进行转录。请检查可用磁盘空间后重试。"
   },
   "result": {
     "title": "听写结果",

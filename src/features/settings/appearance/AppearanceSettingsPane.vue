@@ -5,21 +5,25 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import { CANVAS_PATTERN_LABEL_KEY } from "../../../foundation/preferences/canvas-options";
 import { usePreferencesStore } from "../../../foundation/preferences/preferences-store";
 import type {
+  CanvasBackgroundPattern,
   DensityPreference,
   LocalePreference,
   TextSizePreference,
   ThemePreference,
 } from "../../../foundation/preferences/schema/preferences";
+import { canvasBackgroundPatterns } from "../../../shared/contracts/generated/contract-values";
 import UiSelect from "../../../shared/ui/UiSelect.vue";
 import type { SelectOption } from "../../../shared/ui/UiSelect.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
+import UiSwitch from "../../../shared/ui/UiSwitch.vue";
 import PreferenceField from "../components/PreferenceField.vue";
 
 const { t } = useI18n();
 const preferences = usePreferencesStore();
-const { theme, density, textSize, locale } = storeToRefs(preferences);
+const { theme, density, textSize, locale, restorePreviousWorkspace, canvas } = storeToRefs(preferences);
 
 async function updatePreference(operation: () => Promise<void>) {
   try {
@@ -57,6 +61,12 @@ const languages = computed<readonly SelectOption<LocalePreference>[]>(() => [
   { value: "it", label: t("settings.appearance.options.language.italian") },
   { value: "ru", label: t("settings.appearance.options.language.russian") },
 ]);
+const canvasPatterns = computed<readonly SelectOption<CanvasBackgroundPattern>[]>(() =>
+  canvasBackgroundPatterns.map((value) => ({
+    value,
+    label: t(CANVAS_PATTERN_LABEL_KEY[value]),
+  })),
+);
 </script>
 
 <template>
@@ -111,6 +121,35 @@ const languages = computed<readonly SelectOption<LocalePreference>[]>(() => [
         :label="t('settings.appearance.language.label')"
         :options="languages"
         @update:model-value="updatePreference(() => preferences.setLocale($event))"
+      />
+    </PreferenceField>
+  </UiSettingsSection>
+  <UiSettingsSection :title="t('settings.appearance.canvas.title')">
+    <PreferenceField
+      id="settings-appearance-canvas-pattern"
+      tabindex="-1"
+      :label="t('settings.appearance.canvas.pattern.label')"
+      :description="t('settings.appearance.canvas.pattern.description')"
+    >
+      <UiSelect
+        :model-value="canvas.backgroundPattern"
+        :label="t('settings.appearance.canvas.pattern.label')"
+        :options="canvasPatterns"
+        @update:model-value="updatePreference(() => preferences.setCanvasBackgroundPattern($event))"
+      />
+    </PreferenceField>
+  </UiSettingsSection>
+  <UiSettingsSection :title="t('settings.appearance.startup.title')">
+    <PreferenceField
+      id="settings-appearance-restore-workspace"
+      tabindex="-1"
+      :label="t('settings.appearance.startup.restoreWorkspace.label')"
+      :description="t('settings.appearance.startup.restoreWorkspace.description')"
+    >
+      <UiSwitch
+        :model-value="restorePreviousWorkspace"
+        :label="t('settings.appearance.startup.restoreWorkspace.label')"
+        @update:model-value="updatePreference(() => preferences.setRestorePreviousWorkspace($event))"
       />
     </PreferenceField>
   </UiSettingsSection>

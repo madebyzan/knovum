@@ -6,12 +6,13 @@
     "add": "Add website",
     "description": "Save web URL and extract title and summary.",
     "previewUnavailable": "Website details couldn't be fetched. The URL is saved; retry from details.",
-    "refresh": "Refresh web content",
+    "refresh": "Update page info",
     "loading": "Fetching web metadata…",
     "refreshFailed": "Failed to fetch web content"
   },
   "preview": {
-    "system": "Preview",
+    "quickLook": "Preview",
+    "system": "Open",
     "show": "Preview view",
     "instantUnavailable": {
       "title": "No instant preview",
@@ -64,6 +65,5 @@
     "resource": "Importing resource",
     "preparing": "Copying and verifying resources…",
     "processing": "Parsing resources…"
-  },
-  "openInEditor": "Open in external editor"
+  }
 }

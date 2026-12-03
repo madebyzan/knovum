@@ -12,7 +12,11 @@
     "dictationPermissionDenied": "O sistema operacional bloqueou a inserção de texto. O texto reconhecido é preservado abaixo.",
     "dictationEmptyResult": "Nenhum texto inserível foi reconhecido.",
     "dictationInsertionFailed": "Falha na inserção de texto. O texto reconhecido é preservado abaixo.",
-    "dictationFailed": "O ditado não pôde ser concluído."
+    "dictationFailed": "O ditado não pôde ser concluído.",
+    "localResourceUnavailable": "O modelo de transcrição local não pôde ser preparado; a gravação não foi iniciada. Verifique os recursos de ditado e tente novamente.",
+    "audioCaptureFailed": "Falha na captura de áudio durante a gravação. Verifique o microfone selecionado e tente novamente.",
+    "dictationTargetUnavailable": "O aplicativo de destino do ditado não está mais disponível. Foque na janela de destino e tente novamente.",
+    "dictationAudioCacheFailed": "O áudio gravado não pôde ser armazenado em cache no disco; nada foi transcrito. Verifique o espaço livre e tente novamente."
   },
   "result": {
     "title": "Resultado do ditado",

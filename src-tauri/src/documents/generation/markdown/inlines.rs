@@ -1,6 +1,6 @@
 use pulldown_cmark::{Event, Tag, TagEnd};
 
-use super::super::document::Inline;
+use super::super::document::{Block, Inline};
 use super::Reader;
 
 impl<'a> Reader<'a> {
@@ -30,6 +30,7 @@ impl<'a> Reader<'a> {
     ) -> Result<(), String> {
         match event {
             Event::Html(value) | Event::InlineHtml(value) => super::html::read(&value, output),
+            Event::Text(value) => push_plain_text(&value, output),
             event => output.push(self.inline(event, depth)?),
         }
         Ok(())
@@ -40,6 +41,8 @@ impl<'a> Reader<'a> {
         Ok(match event {
             Event::Text(value) => Inline::Text(value.into_string()),
             Event::Code(value) => Inline::Code(value.into_string()),
+            Event::InlineMath(value) => Inline::Math(value.into_string()),
+            Event::DisplayMath(value) => Inline::DisplayMath(value.into_string()),
             Event::SoftBreak => Inline::SoftBreak,
             Event::HardBreak => Inline::HardBreak,
             Event::TaskListMarker(checked) => Inline::Task(checked),
@@ -61,4 +64,136 @@ impl<'a> Reader<'a> {
             _ => return Err("Unsupported Markdown element in document export".into()),
         })
     }
+}
+
+/// Walks parsed document blocks after `pulldown_cmark` text events have coalesced and promotes
+/// workspace `[Cn]` tokens inside `Inline::Text` into typed `Inline::Citation(n)` nodes.
+/// Code blocks, inline code spans, and math nodes are untouched by construction.
+pub(super) fn promote_citations(blocks: &mut [Block]) {
+    for block in blocks {
+        match block {
+            Block::Paragraph(content) | Block::Heading { content, .. } => {
+                promote_inline_slice(content);
+            }
+            Block::Quote(children)
+            | Block::Callout {
+                blocks: children, ..
+            } => {
+                promote_citations(children);
+            }
+            Block::List { items, .. } => {
+                for item in items {
+                    promote_citations(item);
+                }
+            }
+            Block::Table(table) => {
+                for cell in &mut table.header {
+                    promote_inline_slice(cell);
+                }
+                for row in &mut table.rows {
+                    for cell in row {
+                        promote_inline_slice(cell);
+                    }
+                }
+            }
+            Block::Code { .. } | Block::Math(_) | Block::Rule => {}
+        }
+    }
+}
+
+fn promote_inline_slice(inlines: &mut Vec<Inline>) {
+    let original = std::mem::take(inlines);
+    inlines.reserve(original.len());
+    for inline in original {
+        match inline {
+            Inline::Text(text) => push_text_with_citations(&text, inlines),
+            Inline::Strong(mut children) => {
+                promote_inline_slice(&mut children);
+                inlines.push(Inline::Strong(children));
+            }
+            Inline::Emphasis(mut children) => {
+                promote_inline_slice(&mut children);
+                inlines.push(Inline::Emphasis(children));
+            }
+            Inline::Strike(mut children) => {
+                promote_inline_slice(&mut children);
+                inlines.push(Inline::Strike(children));
+            }
+            Inline::Link { url, mut content } => {
+                // Hyperlinks cannot nest interactive citation links; format inner `[Cn]` as plain `[n]`.
+                flatten_link_citations(&mut content);
+                inlines.push(Inline::Link { url, content });
+            }
+            other => inlines.push(other),
+        }
+    }
+}
+
+fn flatten_link_citations(inlines: &mut Vec<Inline>) {
+    for inline in inlines {
+        match inline {
+            Inline::Text(text) => {
+                let mut parts = Vec::new();
+                push_text_with_citations(text, &mut parts);
+                if parts.iter().any(|part| matches!(part, Inline::Citation(_))) {
+                    let mut flattened = String::with_capacity(text.len());
+                    for part in parts {
+                        match part {
+                            Inline::Text(chunk) => flattened.push_str(&chunk),
+                            Inline::Citation(index) => {
+                                flattened.push_str(&format!("[{index}]"));
+                            }
+                            _ => {}
+                        }
+                    }
+                    *text = flattened;
+                }
+            }
+            Inline::Strong(children) | Inline::Emphasis(children) | Inline::Strike(children) => {
+                flatten_link_citations(children)
+            }
+            _ => {}
+        }
+    }
+}
+
+fn push_plain_text(value: &str, output: &mut Vec<Inline>) {
+    if value.is_empty() {
+        return;
+    }
+    if let Some(Inline::Text(previous)) = output.last_mut() {
+        previous.push_str(value);
+    } else {
+        output.push(Inline::Text(value.to_owned()));
+    }
+}
+
+fn push_text_with_citations(text: &str, output: &mut Vec<Inline>) {
+    let mut cursor = 0;
+    let bytes = text.as_bytes();
+    while cursor < bytes.len() {
+        if bytes[cursor] == b'[' {
+            if let Some((consumed, index)) = parse_citation_token(&text[cursor..]) {
+                output.push(Inline::Citation(index));
+                cursor += consumed;
+                continue;
+            }
+        }
+        let step = text[cursor..].chars().next().map_or(1, char::len_utf8);
+        let next_bracket = text[cursor + step..]
+            .find('[')
+            .map_or(bytes.len(), |offset| cursor + step + offset);
+        push_plain_text(&text[cursor..next_bracket], output);
+        cursor = next_bracket;
+    }
+}
+
+fn parse_citation_token(slice: &str) -> Option<(usize, u32)> {
+    let close = slice.find(']')?;
+    let digits = slice.get(1..close)?.strip_prefix('C')?;
+    if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    let index = digits.parse::<u32>().ok()?;
+    (index > 0).then_some((close + 1, index))
 }

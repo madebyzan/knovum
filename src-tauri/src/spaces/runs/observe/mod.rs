@@ -29,6 +29,14 @@ async fn active_resource_runs(pool: &SqlitePool) -> Result<Vec<RunObservation>, 
 #[cfg(test)]
 mod tests;
 
+async fn latest_event_sequence(pool: &SqlitePool, run_id: &str) -> Result<i64, String> {
+    sqlx::query_scalar("SELECT COALESCE(MAX(sequence), 0) FROM spaces_run_events WHERE run_id = $1")
+        .bind(run_id)
+        .fetch_one(pool)
+        .await
+        .map_err(db::sql_error)
+}
+
 #[tauri::command]
 pub async fn observe_run(
     app: tauri::AppHandle,
@@ -37,11 +45,17 @@ pub async fn observe_run(
 ) -> Result<(), AppError> {
     let pool = crate::spaces::db::pool(&app).await?;
     let mut changes = subscribe_to_changes();
+    let mut last_sent = None;
     loop {
         let run = load_run(pool, &run_id).await?;
-        updates
-            .send(run.clone())
-            .map_err(|error| error.to_string())?;
+        let event_seq = latest_event_sequence(pool, &run_id).await?;
+        let signature = (run.state_version, run.activity.clone(), event_seq);
+        if last_sent.as_ref() != Some(&signature) || run.state.is_terminal() {
+            updates
+                .send(run.clone())
+                .map_err(|error| error.to_string())?;
+            last_sent = Some(signature);
+        }
         if run.state.is_terminal() {
             return Ok(());
         }

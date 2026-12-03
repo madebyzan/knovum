@@ -1,6 +1,7 @@
 use futures::future::BoxFuture;
 use serde::Deserialize;
-use serde_json::json;
+
+use super::request::generation_payload;
 use tokio_util::sync::CancellationToken;
 
 use crate::ai::{
@@ -47,19 +48,7 @@ impl VideoGenerationCapability for GrokVideoAdapter {
     ) -> BoxFuture<'a, AppResult<VideoGenerationSubmission>> {
         Box::pin(async move {
             let secret = ctx.require_api_key()?;
-            let mut body = json!({
-                "model": ctx.model,
-                "prompt": req.prompt,
-                "duration": req.duration_seconds,
-            });
-            match req.reference_images.first() {
-                // The image field takes a public URL, a base64 data URI, or a
-                // Files API id; Knovum references arrive as data URIs.
-                Some(reference) => body["image"] = json!({ "url": reference }),
-                // With a first frame the image decides the shape, so the ratio
-                // only applies to text-to-video.
-                None => body["aspect_ratio"] = json!(req.ratio),
-            };
+            let body = generation_payload(&ctx.model, req)?;
 
             let endpoint = ctx.endpoint.trim_end_matches('/');
             let submission = http_client()
@@ -68,9 +57,9 @@ impl VideoGenerationCapability for GrokVideoAdapter {
                 .json(&body)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let submission: SubmissionResponse =
                 response::read_json(submission, response::MAX_CONTROL_JSON_BYTES).await?;
 
@@ -95,9 +84,9 @@ impl VideoGenerationCapability for GrokVideoAdapter {
                 .bearer_auth(secret)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let job: JobStatusResponse =
                 response::read_json(query, response::MAX_CONTROL_JSON_BYTES).await?;
             parse_status(job)
@@ -140,10 +129,6 @@ fn parse_status(job: JobStatusResponse) -> AppResult<VideoGenerationStatus> {
             format!("Grok returned an unknown video status: {other}"),
         )),
     }
-}
-
-fn provider_err(e: impl std::fmt::Display) -> AppError {
-    AppError::new("provider_request_failed", e.to_string())
 }
 
 #[cfg(test)]

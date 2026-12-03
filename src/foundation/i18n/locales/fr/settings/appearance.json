@@ -46,5 +46,24 @@
       "russian": "Russe",
       "brazilianPortuguese": "Portugais du Brésil"
     }
+  },
+  "startup": {
+    "title": "Démarrage",
+    "restoreWorkspace": {
+      "label": "Restaurer l’espace de travail précédent au démarrage",
+      "description": "Rouvre vos onglets, vues du canevas et barres latérales de la dernière session."
+    }
+  },
+  "canvas": {
+    "title": "Canevas",
+    "pattern": {
+      "label": "Motif d’arrière-plan",
+      "description": "Choisissez des points, une grille discrète ou un fond uni."
+    },
+    "patterns": {
+      "dots": "Points",
+      "grid": "Grille",
+      "none": "Aucun"
+    }
   }
 }

@@ -102,8 +102,8 @@ async function saveCandidate(candidateId: string, name: string) {
         :rows="2"
         :maxlength="500"
         :disabled="busy || preparingReference"
-        :placeholder="t('spaces.speech.reference.promptPlaceholder')"
-        :aria-label="t('spaces.speech.reference.prompt')"
+        :placeholder="t('spaces.speech.reference.prompt.placeholder')"
+        :aria-label="t('spaces.speech.reference.prompt.label')"
       />
       <UiTextarea
         v-if="referenceTranscript === 'optionalConfirmed'"

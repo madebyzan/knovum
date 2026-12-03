@@ -13,11 +13,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Tag, notes and advisories are platform-independent, so they are decided once on the cheapest
-  # runner. Running them inside the matrix paid for them three times on billed desktop runners and
-  # delayed the first build by their duration.
+  # Tag and reviewed release notes are platform-independent, so validate them once before the
+  # platform matrix. Advisory databases are checked by the scheduled Security workflow instead.
   prepare:
-    name: Validate tag and audit dependencies
+    name: Validate release metadata
     runs-on: ubuntu-latest
     outputs:
       notes: ${{ steps.notes.outputs.body }}
@@ -31,13 +30,6 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
-      - uses: astral-sh/setup-uv@v10.3.3
-        with:
-          version: "0.12.23"
-      - name: Install locked dependencies
-        run: |
-          corepack enable
-          pnpm install --frozen-lockfile
       - name: Validate the tag and read its reviewed release notes
         id: notes
         if: github.event_name == 'push'
@@ -49,23 +41,15 @@ jobs:
             echo
             echo KNOVUM_RELEASE_NOTES
           } >> "$GITHUB_OUTPUT"
-      - name: Audit web and Python dependencies against current advisories
-        run: pnpm security:web && pnpm security:python
-      - name: Audit Rust dependencies and licenses
-        uses: EmbarkStudios/cargo-deny-action@v2
-        with:
-          rust-version: "1.97.1"
-          manifest-path: src-tauri/Cargo.toml
-          command: check advisories licenses
 
   build:
     name: Package ${{ matrix.platform }}
     needs: prepare
     strategy:
       fail-fast: false
-      # Serialized: the Tauri action reads, merges and rewrites one shared `latest.json`, so
-      # parallel platforms would publish an updater manifest missing the platforms they raced.
-      max-parallel: 1
+      # Tag releases serialize only because tauri-action updates one shared latest.json;
+      # QA workflow_dispatch builds do not touch latest.json and run across all 3 platforms in parallel.
+      max-parallel: ${{ github.event_name == 'workflow_dispatch' && 3 || 1 }}
       matrix:
         include:
           - os: macos-15
@@ -90,7 +74,7 @@ jobs:
       # point at it, so this job only produces the packages its gates already admitted.
       - uses: ./.github/actions/setup-rust-build
         with:
-          cache: "false"
+          cache: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
       - name: Add the release target
         shell: bash
         run: rustup target add '${{ matrix.target }}'

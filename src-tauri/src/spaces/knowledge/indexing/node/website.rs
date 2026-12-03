@@ -10,9 +10,9 @@ pub(super) fn website_chunks(
     let sections = payload
         .get("websiteSections")
         .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
-    for (index, section) in sections.iter().enumerate() {
+        .into_iter()
+        .flatten();
+    for (index, section) in sections.enumerate() {
         let text = section
             .get("text")
             .and_then(Value::as_str)

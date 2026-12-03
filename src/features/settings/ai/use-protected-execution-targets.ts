@@ -15,8 +15,5 @@ export function useProtectedExecutionTargets() {
     protectedConnectionIds: computed(() =>
       uniq(targets.value.filter((target) => target.type === "model").map(({ connectionId }) => connectionId)),
     ),
-    protectedModelTargets: computed(() =>
-      targets.value.filter((target) => target.type === "model").map((target) => JSON.stringify(target)),
-    ),
   };
 }

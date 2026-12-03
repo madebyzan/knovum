@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 import type {
   VideoAudioClip,
   VideoClip,
@@ -44,27 +46,31 @@ function fadeGain(clip: VideoClip | VideoAudioClip, offsetMs: number) {
   return rampGain(clipLengthMs(clip), clip.fadeInMs, clip.fadeOutMs, offsetMs);
 }
 
-function rampGain(lengthMs: number, fadeInMs: number, fadeOutMs: number, offsetMs: number) {
+/** Linear fade level of a clip of `lengthMs` at `offsetMs` inside it, before volume. */
+export function rampGain(lengthMs: number, fadeInMs: number, fadeOutMs: number, offsetMs: number) {
   const remaining = lengthMs - offsetMs;
-  return Math.max(0, Math.min(1, fadeInMs ? offsetMs / fadeInMs : 1, fadeOutMs ? remaining / fadeOutMs : 1));
+  const rise = fadeInMs ? offsetMs / fadeInMs : 1;
+  const fall = fadeOutMs ? remaining / fadeOutMs : 1;
+  return clamp(Math.min(rise, fall), 0, 1);
 }
 
 /**
- * Audio gain of a visual clip. A transition overlap crossfades the sound, so the effective fade is
- * the longer of the clip's own fade and the overlap it shares with its neighbour — the same rule
- * the export applies.
+ * A visual clip's fades as sound hears them: a transition overlap crossfades the audio, so each
+ * fade is the longer of the clip's own fade and the overlap it shares with its neighbour. Preview
+ * and export widen them the same way.
  */
-export function clipAudioGain(project: VideoEditProject, clip: VideoClip, offsetMs: number) {
+export function clipAudioFades(project: VideoEditProject, clip: VideoClip) {
   const { incomingMs, outgoingMs } = clipHeadroom(project, clip);
-  return (
-    clip.volume *
-    rampGain(
-      clipLengthMs(clip),
-      Math.max(clip.fadeInMs, incomingMs),
-      Math.max(clip.fadeOutMs, outgoingMs),
-      offsetMs,
-    )
-  );
+  return {
+    fadeInMs: Math.max(clip.fadeInMs, incomingMs),
+    fadeOutMs: Math.max(clip.fadeOutMs, outgoingMs),
+  };
+}
+
+/** Audio gain of a visual clip at `offsetMs` inside it. */
+export function clipAudioGain(project: VideoEditProject, clip: VideoClip, offsetMs: number) {
+  const fades = clipAudioFades(project, clip);
+  return clip.volume * rampGain(clipLengthMs(clip), fades.fadeInMs, fades.fadeOutMs, offsetMs);
 }
 
 interface ActiveClip {
@@ -104,7 +110,7 @@ export function compositionAt(project: VideoEditProject, timeMs: number): Active
   const elapsedMs = timeMs - incoming.clip.timelineStartMs;
   return {
     layers,
-    transition: { transition, progress: Math.min(1, Math.max(0, elapsedMs / transition.durationMs)) },
+    transition: { transition, progress: clamp(elapsedMs / transition.durationMs, 0, 1) },
   };
 }
 
@@ -127,7 +133,7 @@ export function stepFrame(project: VideoEditProject, timeMs: number, direction: 
   const frame = frameDurationMs(project);
   const index =
     direction === 1 ? Math.floor(timeMs / frame + 1e-6) + 1 : Math.ceil(timeMs / frame - 1e-6) - 1;
-  return Math.max(0, Math.min(projectDurationMs(project), index * frame));
+  return clamp(index * frame, 0, projectDurationMs(project));
 }
 
 /** Last displayable position so the playhead can never rest past the final frame. */

@@ -6,6 +6,9 @@
   "cancel": "Cancelar tradução",
   "failed": "Falha ao traduzir o roteiro do vídeo",
   "source": "Fonte",
-  "terms": "Termos preservados",
-  "termsPlaceholder": "Termos ou nomes de marcas para manter inalterados, separados por vírgula (opcional)"
+  "terms": {
+    "label": "Não traduzir",
+    "placeholder": "Nomes, marcas, etc., separados por vírgula"
+  },
+  "start": "Iniciar tradução"
 }

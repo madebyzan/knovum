@@ -1,0 +1,101 @@
+use super::{is_loopback, models_endpoint, parse_models, ProviderModelOption};
+use crate::ai::contracts::ProviderKind;
+
+#[test]
+fn detects_loopback_hosts_for_direct_local_listing() {
+    assert!(is_loopback(
+        &reqwest::Url::parse("http://localhost:11434/").unwrap()
+    ));
+    assert!(is_loopback(
+        &reqwest::Url::parse("http://127.0.0.1:1234/v1/").unwrap()
+    ));
+    assert!(!is_loopback(
+        &reqwest::Url::parse("https://maas.qianwenaiapi.com/compatible-mode/v1/").unwrap()
+    ));
+}
+
+#[test]
+fn derives_models_endpoint_per_provider_protocol() {
+    assert_eq!(
+        models_endpoint(
+            ProviderKind::QianwenAi,
+            "https://maas.qianwenaiapi.com/compatible-mode/v1/"
+        ),
+        "https://maas.qianwenaiapi.com/compatible-mode/v1/models"
+    );
+    assert_eq!(
+        models_endpoint(ProviderKind::Anthropic, "https://api.anthropic.com/"),
+        "https://api.anthropic.com/v1/models"
+    );
+    assert_eq!(
+        models_endpoint(ProviderKind::Anthropic, "https://api.anthropic.com/v1/"),
+        "https://api.anthropic.com/v1/models"
+    );
+    assert_eq!(
+        models_endpoint(
+            ProviderKind::Gemini,
+            "https://generativelanguage.googleapis.com/v1beta/"
+        ),
+        "https://generativelanguage.googleapis.com/v1beta/models"
+    );
+    assert_eq!(
+        models_endpoint(ProviderKind::Ollama, "http://localhost:11434/v1/"),
+        "http://localhost:11434/api/tags"
+    );
+}
+
+#[test]
+fn parses_openai_together_anthropic_gemini_and_ollama_model_payloads() {
+    let openai = parse_models(
+        ProviderKind::QianwenAi,
+        br#"{"data":[{"id":"qwen3.8-max"},{"id":"wan2.7-image-pro"},{"id":"qwen3.8-max"}]}"#,
+    )
+    .unwrap();
+    assert_eq!(
+        openai,
+        vec![
+            ProviderModelOption {
+                id: "qwen3.8-max".into(),
+                display_name: None,
+            },
+            ProviderModelOption {
+                id: "wan2.7-image-pro".into(),
+                display_name: None,
+            },
+        ]
+    );
+
+    let together = parse_models(
+        ProviderKind::Together,
+        br#"[{"id":"meta-llama/Llama-3.3-70B","display_name":"Llama 3.3 70B"}]"#,
+    )
+    .unwrap();
+    assert_eq!(
+        together,
+        vec![ProviderModelOption {
+            id: "meta-llama/Llama-3.3-70B".into(),
+            display_name: Some("Llama 3.3 70B".into()),
+        }]
+    );
+
+    let gemini = parse_models(
+        ProviderKind::Gemini,
+        br#"{"models":[{"name":"models/gemini-2.5-pro","displayName":"Gemini 2.5 Pro"}]}"#,
+    )
+    .unwrap();
+    assert_eq!(
+        gemini,
+        vec![ProviderModelOption {
+            id: "gemini-2.5-pro".into(),
+            display_name: Some("Gemini 2.5 Pro".into()),
+        }]
+    );
+
+    let ollama = parse_models(
+        ProviderKind::Ollama,
+        br#"{"models":[{"name":"qwen3:8b"},{"name":"llama3.3:latest"}]}"#,
+    )
+    .unwrap();
+    assert_eq!(ollama.len(), 2);
+    assert_eq!(ollama[0].id, "llama3.3:latest");
+}

@@ -5,7 +5,18 @@ import type { AiModelDefinition } from "../../../shared/contracts/generated/AiMo
 import { removeAiConnectionModel, saveAiConnectionModel } from "../connection-settings";
 
 const state = vi.hoisted(() => ({
-  settings: { connections: [] as AiConnectionSettings[] },
+  settings: {
+    connections: [] as AiConnectionSettings[],
+    defaults: {
+      defaultTarget: null as unknown,
+      writing: null as unknown,
+      agent: null as unknown,
+      visualUnderstanding: null as unknown,
+      translation: null as unknown,
+      imageGeneration: null as unknown,
+      videoGeneration: null as unknown,
+    },
+  },
   flush: vi.fn<() => Promise<void>>(),
 }));
 vi.mock("../ai-settings-store", () => ({ useAiSettingsStore: () => state }));
@@ -31,15 +42,38 @@ beforeEach(() => {
       models: [structuredClone(model)],
     },
   ];
+  state.settings.defaults.defaultTarget = null;
+  state.settings.defaults.imageGeneration = null;
+  state.settings.defaults.videoGeneration = null;
   state.flush.mockResolvedValue(undefined);
 });
 
-it("persists a model edit and restores the original when saving fails", async () => {
+it("persists a model edit, auto-assigns defaultTarget when unset, and restores on failure", async () => {
   await saveAiConnectionModel("connection", { ...model, name: "Edited" });
+  expect(state.settings.defaults.defaultTarget).toEqual({
+    type: "model",
+    connectionId: "connection",
+    modelId: "model",
+  });
   const failure = new Error("persistence failed");
   state.flush.mockRejectedValueOnce(failure);
   await expect(saveAiConnectionModel("connection", { ...model, name: "Failed" })).rejects.toBe(failure);
   expect(state.settings.connections[0]?.models[0]?.name).toBe("Edited");
+});
+
+it("releases a task default the edited model can no longer serve, restoring it on failure", async () => {
+  const imageTarget = { type: "model", connectionId: "connection", modelId: "model" };
+  state.settings.defaults.imageGeneration = { ...imageTarget };
+
+  await saveAiConnectionModel("connection", { ...model, capabilities: ["text-generation"] });
+  expect(state.settings.defaults.imageGeneration).toBeNull();
+
+  state.settings.defaults.imageGeneration = { ...imageTarget };
+  state.flush.mockRejectedValueOnce(new Error("persistence failed"));
+  await expect(
+    saveAiConnectionModel("connection", { ...model, capabilities: ["text-generation"] }),
+  ).rejects.toThrow("persistence failed");
+  expect(state.settings.defaults.imageGeneration).toEqual(imageTarget);
 });
 
 it("restores a deleted model on failure and allows a later successful removal", async () => {

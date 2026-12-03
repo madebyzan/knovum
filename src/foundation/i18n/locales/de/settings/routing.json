@@ -9,7 +9,7 @@
       "label": "Schreiben",
       "description": "Entwurfs-, Umschreibungs- und Redaktionsunterstützung."
     },
-    "knowledge": {
+    "agent": {
       "label": "Eingebauter Agent",
       "description": "Gespräche, Aufgabenplanung, Werkzeugnutzung und Wissensorganisation."
     },
@@ -39,6 +39,6 @@
     "title": "Nach Funktion",
     "description": "Weisen Sie einzelnen Funktionen Modelle oder Agents zu. Nicht konfigurierte Funktionen folgen dem globalen Standard."
   },
-  "title": "Funktionsmodelle",
+  "title": "Modell-Routing",
   "description": "Weisen Sie dem Schreiben, Assistenten, visuellen Verständnis und der Übersetzung Modelle oder Agents zu."
 }

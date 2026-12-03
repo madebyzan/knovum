@@ -21,8 +21,11 @@ fn registry_definitions_are_coherent() {
             .get("properties")
             .and_then(serde_json::Value::as_object);
         assert!(
-            !definition.input_roles.is_empty()
-                || properties.is_some_and(|properties| !properties.is_empty())
+            definition.impact == super::SpaceActionImpact::ReadOnly
+                || !definition.input_roles.is_empty()
+                || properties.is_some_and(|properties| !properties.is_empty()),
+            "{}",
+            definition.id
         );
         assert_eq!(
             definition.execution_capability.is_some(),
@@ -44,25 +47,32 @@ fn registry_definitions_are_coherent() {
 
 #[test]
 fn parameter_validation_rejects_unknown_and_blank_values() {
-    let definition = super::require("create-note").expect("registered action");
+    let definition = super::require("create-node").expect("registered action");
     assert!(super::validate_parameters(
         definition,
         &serde_json::json!({
-            "title": "Title", "content": "Body",
+            "kind": "note", "title": "Title", "content": "Body",
         })
     )
     .is_ok());
     assert!(super::validate_parameters(
         definition,
         &serde_json::json!({
-            "title": "", "content": "Body",
+            "kind": "markdown", "title": "Title", "content": "Body",
+        })
+    )
+    .is_ok());
+    assert!(super::validate_parameters(
+        definition,
+        &serde_json::json!({
+            "kind": "note", "title": "", "content": "Body",
         })
     )
     .is_err());
     assert!(super::validate_parameters(
         definition,
         &serde_json::json!({
-            "title": "Title", "content": "Body", "unexpected": true,
+            "kind": "note", "title": "Title", "content": "Body", "unexpected": true,
         })
     )
     .is_err());
@@ -97,11 +107,26 @@ fn every_durable_action_reaches_a_handler() {
 #[test]
 fn only_generations_run_without_a_selected_resource() {
     for definition in definitions() {
-        let generation = matches!(
+        let standalone = matches!(
             definition.id,
-            "draft-document" | "generate-visualization" | "generate-video"
+            "generate-document" | "render-document" | "generate-image" | "generate-video"
         );
-        let expected = usize::from(!generation && !definition.input_roles.is_empty());
+        let expected = usize::from(!standalone && !definition.input_roles.is_empty());
         assert_eq!(definition.min_inputs, expected, "{}", definition.id);
+    }
+}
+
+#[test]
+fn every_registered_action_has_explicit_progressive_discovery_metadata() {
+    for definition in definitions() {
+        let summary = super::discovery::summary(definition.id);
+        assert_ne!(
+            summary, "Execute a registered Knovum Space Action.",
+            "Action {} is missing an explicit discovery summary",
+            definition.id
+        );
+        let detail = super::discovery::action_detail(definition, true);
+        assert_eq!(detail["id"], definition.id);
+        assert!(detail["parametersSchema"].is_object());
     }
 }

@@ -3,14 +3,37 @@ mod text_stream;
 mod wire;
 
 use crate::ai::{
+    contracts::ModelExecutionTarget,
     contracts::{ModelTurnCapability, ModelTurnRequest, ModelTurnResponse, ProviderKind},
-    models::ModelExecutionTarget,
     transport::SecurityContext,
 };
 use crate::foundation::app_error::AppResult;
 
-use genai::adapter::AdapterKind;
+use std::sync::OnceLock;
+
+use genai::{adapter::AdapterKind, Client};
 use tokio_util::sync::CancellationToken;
+
+/// Shared genai client backed by Knovum's pooled, timeout-bounded, redirect-hardened HTTP client.
+pub(crate) fn genai_client() -> &'static Client {
+    static CLIENT: OnceLock<Client> = OnceLock::new();
+    CLIENT.get_or_init(|| {
+        Client::builder()
+            .with_reqwest(crate::ai::transport::http_client().clone())
+            .build()
+    })
+}
+
+/// Shared genai client for streaming turns: enforces connect + per-read idle timeouts without
+/// capping total stream duration while tokens keep flowing.
+pub(crate) fn genai_streaming_client() -> &'static Client {
+    static CLIENT: OnceLock<Client> = OnceLock::new();
+    CLIENT.get_or_init(|| {
+        Client::builder()
+            .with_reqwest(crate::ai::transport::streaming_http_client().clone())
+            .build()
+    })
+}
 
 static OPENAI: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::OpenAI);
 static ANTHROPIC: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::Anthropic);
@@ -71,7 +94,7 @@ pub(crate) fn genai_adapter(provider: ProviderKind) -> Option<AdapterKind> {
     match provider {
         ProviderKind::Anthropic => Some(AdapterKind::Anthropic),
         ProviderKind::Gemini => Some(AdapterKind::Gemini),
-        ProviderKind::DashScope => Some(AdapterKind::Aliyun),
+        ProviderKind::DashScope | ProviderKind::QianwenAi => Some(AdapterKind::Aliyun),
         ProviderKind::DeepSeek => Some(AdapterKind::DeepSeek),
         ProviderKind::Groq => Some(AdapterKind::Groq),
         ProviderKind::Ollama => Some(AdapterKind::Ollama),
@@ -110,4 +133,4 @@ fn adapter_kind(provider: ProviderKind) -> AppResult<AdapterKind> {
 }
 
 pub(crate) use wire::GenAiModelTurnAdapter;
-pub(crate) use wire::{to_genai_options, to_genai_request};
+pub(crate) use wire::{service_target, to_genai_options, to_genai_request};

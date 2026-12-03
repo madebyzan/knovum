@@ -14,6 +14,7 @@ pub(super) async fn execute(
     kind: ExternalAgentKind,
     operation: &ImageOperation,
     source: &SourceImage,
+    run_id: &str,
     cancellation: &CancellationToken,
 ) -> Result<Vec<u8>, AppError> {
     let directory = app
@@ -42,6 +43,9 @@ pub(super) async fn execute(
         vec![image.path().to_owned()],
         ArtifactFormat::Png,
         cancellation.clone(),
+        Some(crate::spaces::runs::live_activity::progress_callback(
+            run_id.to_owned(),
+        )),
     )
     .await
 }

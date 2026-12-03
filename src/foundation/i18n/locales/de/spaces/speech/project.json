@@ -42,8 +42,6 @@
     "videoDubbing": "Video-Überspielung"
   },
   "generateFromNode": "Sprache generieren",
-  "settings": "Einstellungen",
-  "editorPages": "Spracheditor-Abschnitte",
   "importManuscript": "Knotenmanuskript importieren",
   "sourceNotReady": "Das Video ist noch nicht zum Überspielen bereit.",
   "emptyManuscript": "Importieren Sie das Manuskript oder fügen Sie ein Kapitel hinzu, um zu beginnen.",
@@ -52,5 +50,22 @@
     "audiobook": "Hörbuch generieren",
     "shortDubbing": "Sprache generieren",
     "videoDubbing": "Synchronisiertes Video generieren"
-  }
+  },
+  "prepareNarration": {
+    "action": "Mit Knovum aufbereiten",
+    "actionAll": "Alle mit Knovum aufbereiten",
+    "clean": {
+      "label": "Für Sprache bereinigen",
+      "description": "Formatierung, Zitate und Störzeichen entfernen, Sinn bewahren"
+    },
+    "adapt": {
+      "label": "Für flüssiges Vorlesen anpassen",
+      "description": "Lange Sätze für natürliches Sprechen glätten"
+    },
+    "restore": "Vorheriges Skript wiederherstellen",
+    "restoreAll": "Alle Kapitel wiederherstellen",
+    "model": "Modell",
+    "hint": "Knovum bereinigt unruhigen Text oder passt ihn für natürliches Vorlesen an"
+  },
+  "editorSections": "Spracheditor-Abschnitte"
 }

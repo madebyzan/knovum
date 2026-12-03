@@ -76,7 +76,6 @@
     "kind": "关系类型",
     "rationale": {
       "label": "关联说明",
-      "add": "添加",
       "placeholder": "说明这些内容之间的关联…"
     },
     "color": "关联线颜色",
@@ -177,6 +176,8 @@
     "loadFailed": "无法加载 Schema 类型"
   },
   "visual": {
-    "empty": "暂无图像分析内容"
+    "empty": "暂无图像分析内容",
+    "keywords": "视觉关键词",
+    "adoptKeyword": "添加“{keyword}”到标签"
   }
 }

@@ -1,13 +1,17 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { nextCanvasBackgroundPattern } from "../../../foundation/preferences/canvas-options";
+import { usePreferencesStore } from "../../../foundation/preferences/preferences-store";
 import type { AppCommand } from "../../../shared/contracts/app-command";
 import type { WorkspaceCommandContext } from "../../../shared/contracts/workspace-definition";
+import { systemPreviewLabelKey } from "../assets/asset-preview";
 import { activeCanvasExchangePort as activeExchange } from "../canvas-exchange/canvas-exchange-session";
 import { getCanvasEditorSession } from "../canvas/editor-session";
 import { currentSelectionRoots } from "../canvas/selection/selection-roots";
 import { useNodeOperationGate } from "../canvas/use-node-operation-gate";
 import { createStructureIndex } from "../model/structure/structure-index";
+import { useGlobalFindCommand } from "../search/use-global-find-command";
 import { useSpaceStore } from "../session/space-store";
 import { useSpaceLibraryCommands } from "../workspace/use-space-library-commands";
 import { useWorkbenchTabCommands } from "../workspace/use-workbench-tab-commands";
@@ -29,9 +33,11 @@ import { videoEditCommands } from "./video-edit-commands";
 export function useSpaceCommands({ sidebar, rightSidebar }: WorkspaceCommandContext) {
   const { t } = useI18n();
   const store = useSpaceStore();
+  const preferences = usePreferencesStore();
   const { activeEditor, selection, transitioning } = getCanvasEditorSession();
   const nodeOperations = useNodeOperationGate();
   const workbenchTabCommands = useWorkbenchTabCommands();
+  const globalFindCommand = useGlobalFindCommand();
   const libraryCommands = useSpaceLibraryCommands();
   const canvasNavigationCommands = useCanvasNavigationCommands(rightSidebar);
   const selectedIds = () => selection.value.nodeIds;
@@ -41,20 +47,12 @@ export function useSpaceCommands({ sidebar, rightSidebar }: WorkspaceCommandCont
   };
   const structureCommands = useSpaceStructureCommands({ selectedStructureNodeIds, sidebar });
   return computed<readonly AppCommand[]>(() => {
-    const searchAllCommand: AppCommand = {
-      id: "spaces.find-all",
-      title: t("spaces.search.allSpaces.title"),
-      shortcut: "$mod+Shift+F",
-      category: "canvas",
-      run: () => {
-        store.globalFindOpen = true;
-      },
-    };
-    if (transitioning.value) return workbenchTabCommands.value;
-    if (store.surface.kind === "library") return [...workbenchTabCommands.value, ...libraryCommands.value];
-    if (!store.activeSpaceId) return [...workbenchTabCommands.value, searchAllCommand];
-    if (store.surface.kind === "video") return [...workbenchTabCommands.value, ...videoEditCommands()];
-    if (store.surface.kind === "document") return [...workbenchTabCommands.value, ...documentEditCommands()];
+    const workbenchCommands = [...workbenchTabCommands.value, ...globalFindCommand.value];
+    if (transitioning.value) return workbenchCommands;
+    if (store.surface.kind === "library") return [...workbenchCommands, ...libraryCommands.value];
+    if (!store.activeSpaceId) return workbenchCommands;
+    if (store.surface.kind === "video") return [...workbenchCommands, ...videoEditCommands()];
+    if (store.surface.kind === "document") return [...workbenchCommands, ...documentEditCommands()];
 
     const hasStructureSelection = selectedStructureNodeIds().length > 0;
     const editingCommands: AppCommand[] = [
@@ -77,7 +75,6 @@ export function useSpaceCommands({ sidebar, rightSidebar }: WorkspaceCommandCont
           store.findOpen = true;
         },
       },
-      searchAllCommand,
       ...createCanvasEditingCommands({
         canRedo: () => store.canRedo,
         canUndo: () => store.canUndo,
@@ -91,7 +88,7 @@ export function useSpaceCommands({ sidebar, rightSidebar }: WorkspaceCommandCont
           duplicate: t("common.duplicate"),
           paste: t("common.paste"),
           redo: t("common.redo"),
-          selectAll: t("spaces.canvas.selection.selectAll"),
+          selectAll: t("common.selectAll"),
           undo: t("common.undo"),
         },
         redo: () => store.redo(),
@@ -122,13 +119,30 @@ export function useSpaceCommands({ sidebar, rightSidebar }: WorkspaceCommandCont
           run: () => activeEditor.value?.nudgeSelection({ x: input.x, y: input.y }),
         }))
       : [];
-    const preview = spacePreviewCommand(store.nodes, selectedIds(), t("spaces.importExport.preview.system"));
+    const preview = spacePreviewCommand(store.nodes, selectedIds(), t(systemPreviewLabelKey()));
+    const canvasBackgroundCommand: AppCommand = {
+      id: "spaces.cycle-canvas-background-pattern",
+      title: t("spaces.canvas.background.cyclePattern"),
+      category: "canvas",
+      run: () =>
+        store.setBackgroundPattern(
+          nextCanvasBackgroundPattern(store.backgroundPattern ?? preferences.canvas.backgroundPattern),
+        ),
+    };
+    const knowledgeHealthCommand: AppCommand = {
+      id: "spaces.knowledge-health",
+      title: t("spaces.knowledge.health.title"),
+      category: "canvas",
+      run: () => store.openKnowledgeHealth(),
+    };
     return [
-      ...workbenchTabCommands.value,
+      ...workbenchCommands,
       ...guardSelectionCommands(editingCommands, nodeOperations.allows),
       ...guardCanvasExchangeCommands(exchangeCommands, nodeOperations.allows),
       ...guardAllCommands(nudgeCommands, "structure", nodeOperations.allows),
       ...guardNavigationCommands(canvasNavigationCommands.value, nodeOperations.allows),
+      canvasBackgroundCommand,
+      knowledgeHealthCommand,
       ...(preview ? [preview] : []),
     ];
   });

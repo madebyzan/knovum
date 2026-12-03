@@ -10,12 +10,16 @@ import type { SpaceNodePayload } from "../../../model/nodes/node-payload";
 import type { SpaceEditorTab } from "../../../workspace/workbench-tab";
 import { useDocumentSessionStore } from "../../document-session-store";
 import { createSpaceNotePayload } from "../../tiptap-content";
+import type * as TiptapExtensions from "../../tiptap-extensions";
 import SpaceTiptapEditor from "../SpaceTiptapEditor.vue";
 
 type ContentChange = { id: string; data: SpaceNodePayload };
 
 const mocks = vi.hoisted(() => ({
   store: {
+    nodes: [] as unknown[],
+    activeSpaceId: "space",
+    openSpace: vi.fn<(spaceId: string) => Promise<void>>(),
     saveNodeContentForSpace:
       vi.fn<(spaceId: string, change: { id: string; data: unknown }) => Promise<unknown>>(),
     discardUnavailableEditorTab: vi.fn<(tabId: string) => Promise<void>>(),
@@ -23,11 +27,10 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 vi.mock("../../../session/space-store", () => ({ useSpaceStore: () => mocks.store }));
-vi.mock("../../../canvas/use-context-dock", () => ({ useContextDock: () => ({}) }));
 vi.mock("../../tiptap-text-statistics", () => ({
   createTiptapTextStatistics: () => ({
-    wordCount: 0,
-    characterCount: 0,
+    wordCount: shallowRef(0),
+    characterCount: shallowRef(0),
     update: () => {},
     dispose: () => {},
   }),
@@ -36,10 +39,11 @@ vi.mock("../../../../../foundation/file-drop/events", () => ({
   isFileDropInside: () => false,
   listenForFileDrops: vi.fn<() => Promise<() => void>>(() => Promise.resolve(() => {})),
 }));
-vi.mock("../../tiptap-extensions", async () => {
+vi.mock("../../tiptap-extensions", async (importOriginal) => {
+  const actual = await importOriginal<typeof TiptapExtensions>();
   const { StarterKit } = await import("@tiptap/starter-kit");
   const { Markdown } = await import("@tiptap/markdown");
-  return { createSpaceTiptapExtensions: () => [StarterKit, Markdown] };
+  return { ...actual, createSpaceTiptapExtensions: () => [StarterKit, Markdown] };
 });
 vi.mock("../../../../../foundation/ai/ai-settings-store", async () => {
   const { DEFAULT_AI_MODEL_SETTINGS } = await import("../../../../../foundation/ai/schema/model-settings");

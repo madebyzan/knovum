@@ -21,6 +21,7 @@ vi.mock("@tauri-apps/api/window", () => ({
 }));
 vi.mock("../../ipc/invoke-command", () => ({ invokeCommand: async () => {} }));
 vi.mock("../../i18n/instance", () => ({
+  ensureLocaleLoaded: async () => {},
   i18n: { global: { locale: { value: "en" } } },
   systemLocale: () => "en",
 }));
@@ -124,12 +125,26 @@ it("loads absent optional preferences without rewriting disk and saves a complet
       textSize: "large",
       locale: "zh-CN",
       backgroundTaskNotifications: true,
+      restorePreviousWorkspace: true,
       workbench: {
         sidebarVisible: true,
         sidebarWidth: 224,
         rightSidebarVisible: false,
         rightSidebarWidth: 380,
       },
+      canvas: {
+        backgroundPattern: "dots",
+      },
     },
+  });
+});
+
+it("persists canvas background pattern updates", async () => {
+  const store = usePreferencesStore();
+  await store.load();
+  await store.setCanvasBackgroundPattern("grid");
+  expect(store.canvas).toEqual({ backgroundPattern: "grid" });
+  expect(calls.stored).toMatchObject({
+    value: { canvas: { backgroundPattern: "grid" } },
   });
 });

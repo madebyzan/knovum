@@ -9,7 +9,7 @@ import type { ImageActionAvailability } from "../../canvas/presentation/images/i
 import SpaceImageDirectAction from "../../canvas/presentation/images/SpaceImageDirectAction.vue";
 import { useNodeOperationGate } from "../../canvas/use-node-operation-gate";
 import type { ImageExecutionTarget } from "../../contracts/generated/ImageExecutionTarget";
-import { deriveImage } from "../../knowledge-derivations/image-operation";
+import { deriveImage } from "../../derivation/image-operation";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";
 

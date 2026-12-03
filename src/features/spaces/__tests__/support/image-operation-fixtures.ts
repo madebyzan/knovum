@@ -4,13 +4,14 @@ import type { LocalModelId } from "../../../../shared/contracts/generated/LocalM
 import { createSpaceNode } from "../../canvas/node";
 import type { ImageOperationCapabilities } from "../../contracts/generated/ImageOperationCapabilities";
 import type { ImageOperationTargetOption } from "../../contracts/generated/ImageOperationTargetOption";
-import { decideCreationIntents } from "../../knowledge-derivations/catalog/creation-intent-definitions";
+import { decideCreationIntents } from "../../derivation/catalog/creation-intent-definitions";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";
 
 /** One selected image with every derivation capability withheld. */
 export function selectedImageIntents() {
   return decideCreationIntents({
     selectionCount: 1,
+    semanticCount: 1,
     sourceCount: 1,
     imageCount: 1,
     canRemoveBackground: false,

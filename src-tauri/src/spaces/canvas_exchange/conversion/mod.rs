@@ -239,6 +239,10 @@ fn memberships(document: &JsonCanvasDocumentV1) -> Result<HashMap<String, String
             }
         })
         .collect();
+    let group_frame_ids = groups
+        .iter()
+        .map(|group| group.frame.id.as_str())
+        .collect::<std::collections::HashSet<_>>();
     let mut parents = HashMap::new();
     for node in &document.nodes {
         let frame = node.frame();
@@ -247,22 +251,19 @@ fn memberships(document: &JsonCanvasDocumentV1) -> Result<HashMap<String, String
                 return Err("JSON Canvas group is too small to become a Section".into());
             }
         } else {
-            let containing: Vec<_> = groups
-                .iter()
-                .filter(|group| contains(&group.frame, frame))
-                .collect();
-            if containing.len() > 1 {
+            let mut containing = groups.iter().filter(|group| contains(&group.frame, frame));
+            let Some(group) = containing.next() else {
+                continue;
+            };
+            if containing.next().is_some() {
                 return Err("JSON Canvas content has ambiguous visual group membership".into());
             }
-            if let Some(group) = containing.first() {
-                parents.insert(frame.id.clone(), group.frame.id.clone());
-            }
+            parents.insert(frame.id.clone(), group.frame.id.clone());
         }
     }
     for edge in &document.edges {
-        if groups
-            .iter()
-            .any(|group| group.frame.id == edge.from_node || group.frame.id == edge.to_node)
+        if group_frame_ids.contains(edge.from_node.as_str())
+            || group_frame_ids.contains(edge.to_node.as_str())
         {
             return Err("JSON Canvas edges cannot target visual groups".into());
         }

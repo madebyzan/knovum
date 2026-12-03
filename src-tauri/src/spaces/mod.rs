@@ -19,6 +19,7 @@ pub(crate) mod nodes;
 pub(crate) mod package;
 mod previews;
 pub(crate) mod queries;
+pub(crate) mod reader_webview;
 mod recovery;
 mod run_control;
 mod run_execution;
@@ -41,7 +42,13 @@ pub fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
         })
         .on_event(|_app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
-                tauri::async_runtime::block_on(external_conversations::shutdown());
+                tauri::async_runtime::block_on(async {
+                    futures::future::join(
+                        external_conversations::shutdown(),
+                        crate::agent_runtime::process::pool::shutdown(),
+                    )
+                    .await;
+                });
             }
         })
         .invoke_handler(command_registry::handler())

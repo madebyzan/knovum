@@ -31,7 +31,7 @@ pub(super) async fn poll(
             .bearer_auth(super::auth::bearer_token(ctx.require_api_key()?)?)
             .send()
             .await
-            .map_err(provider_error)?;
+            .map_err(response::provider_error)?;
         if !image_download.status().is_success() {
             return Err(AppError::new(
                 "provider_request_failed",
@@ -74,8 +74,4 @@ pub(super) async fn poll(
             }
         }
     }
-}
-
-fn provider_error(error: reqwest::Error) -> AppError {
-    AppError::new("provider_request_failed", error.to_string())
 }

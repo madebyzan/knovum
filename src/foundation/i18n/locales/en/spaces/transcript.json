@@ -17,13 +17,18 @@
     },
     "alignSelected": "Align selected",
     "alignmentLimit": "Up to 8 segments / 5 minutes",
-    "selectForAlignment": "Select for alignment"
+    "selectForAlignment": "Select for alignment",
+    "seek": "Jump to segment",
+    "copyAll": "Copy transcript",
+    "copied": "Transcript copied",
+    "export": "Export transcript",
+    "exportTxt": "Export text (.txt)",
+    "exportSrt": "Export subtitles (.srt)"
   },
   "speakers": {
     "title": "Speaker tracks",
     "durationLimit": "Speaker diarization supports recordings up to two hours.",
     "generate": "Identify speakers",
-    "count": "Known speaker count (optional)",
-    "automatic": "Automatic"
+    "label": "Speaker {index}"
   }
 }

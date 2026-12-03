@@ -21,6 +21,7 @@ const selected = computed(() =>
 );
 const { changes, editing, draft, endpointFields, edit, closeEditor, save, deleteConnector } =
   useConnectorEditing();
+const queryError = computed(() => connectors.error.value || connections.error.value);
 async function close() {
   if (await closeEditor()) emit("navigate", { tab: "mcp", connectorId: props.connectorId });
 }
@@ -68,11 +69,11 @@ async function deleteService() {
       <UiButton @click="$emit('navigate', { tab: 'mcp' })">{{ $t("extensions.overview.back") }}</UiButton>
     </ExtensionEmptyState>
     <p
-      v-if="connectors.error.value || connections.error.value || (!editing && changes.error.value)"
+      v-if="queryError || (!editing && changes.error.value)"
       role="alert"
       class="text-caption text-fg-danger"
     >
-      {{ getErrorMessage(connectors.error.value || connections.error.value || changes.error.value) }}
+      {{ getErrorMessage(queryError || changes.error.value) }}
     </p>
   </section>
 </template>

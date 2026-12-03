@@ -8,7 +8,7 @@ import UiDialog from "../../../../../shared/ui/UiDialog.vue";
 import UiExpandableText from "../../../../../shared/ui/UiExpandableText.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import SpaceRecognizedText from "../../../enrichment/presentation/SpaceRecognizedText.vue";
-import { knowledgeLocationLabelFromLocation } from "../../../knowledge/presentation/knowledge-location-label";
+import { knowledgeLocationLabelFromLocation } from "../../../knowledge/model/location-label";
 import type { ExportTarget } from "../../export/target";
 import { useExportRun } from "../../export/use-export-run";
 import { formatByteSize } from "../../format-byte-size";
@@ -60,9 +60,9 @@ function cleanContext(context: string, altText: string | null): string {
       <SpaceExportMenu :target="exportTarget" @save="save">
         <template #trigger>
           <UiIconButton
-            :label="t('spaces.canvas.nodeActions.export')"
+            :label="t('common.export')"
+            :title="t('common.export')"
             size="sm"
-            tooltip
             :disabled="!exportTarget"
           >
             <Download class="size-3.5" />

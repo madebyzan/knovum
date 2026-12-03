@@ -33,12 +33,13 @@ const label = computed(() =>
 const skills = useQuery(skillQuery);
 const changes = useExtensionChanges();
 function copy(skill: SkillRevision) {
-  void changes.mutateAsync(() => duplicateSkill(skill.id)).catch(() => {});
+  void changes.run(() => duplicateSkill(skill.id));
 }
 function exportSkill(skill: SkillRevision) {
-  void changes.mutateAsync(() => exportSkillDirectory(skill.id)).catch(() => {});
+  void changes.run(() => exportSkillDirectory(skill.id));
 }
 const connectors = useQuery(connectorQuery);
+const alertError = computed(() => skills.error.value || connectors.error.value || changes.error.value);
 const ownedSkills = computed(() =>
   (skills.data.value ?? []).filter((skill) => skill.pluginId === props.plugin.id),
 );
@@ -85,12 +86,8 @@ const ownedConnectors = computed(() =>
           @uninstall="$emit('uninstall')"
         />
       </ExtensionInspectionHeader>
-      <p
-        v-if="skills.error.value || connectors.error.value || changes.error.value"
-        role="alert"
-        class="text-caption text-fg-danger"
-      >
-        {{ getErrorMessage(skills.error.value || connectors.error.value || changes.error.value) }}
+      <p v-if="alertError" role="alert" class="text-caption text-fg-danger">
+        {{ getErrorMessage(alertError) }}
       </p>
       <div
         v-if="skills.isPending.value || connectors.isPending.value"

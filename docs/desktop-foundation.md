@@ -68,8 +68,7 @@ Installing a plugin does not grant its commands to a WebView.
 
 Base capabilities cover low-risk lifecycle primitives. Clipboard, filesystem, network, preview, and
 custom commands are feature-scoped. Space databases remain behind Rust commands, and the WebView has no
-SQL capability. Provider and model traffic stays behind validated Rust boundaries; credentials are
-referenced by stable identifiers and never cross into the WebView.
+SQL capability. Provider and model traffic stays behind validated Rust boundaries; integration credentials (AI provider keys, object storage secrets, and agent connector tokens) are referenced by stable identifiers, inspected only for configured state, and never cross back into the WebView (only explicit `spaces.credential:` Space credential nodes may be read back by the renderer when opened for editing).
 
 The window shows the app and nothing else. `desktop::navigation` refuses every navigation that is not
 the app's one page (routing lives in the fragment), its asset protocol, or an `about:`/`blob:`/`data:`
@@ -82,6 +81,16 @@ handles the click and prevents its default first, and a link in editable text be
 Rendered Markdown links external destinations, keeps local ones only for a surface that follows them
 (`UiMarkdown` `local-links`), keeps any other link's label as text, and links bare text only when it
 spells out its scheme, so file names never become hosts.
+
+Source Reading Mode adds one child WebView inside `main` (`desktop::SOURCE_READER_WEBVIEW_LABEL`),
+which requires Tauri's `unstable` Cargo feature for `Window::add_child`. It is the only carrier of
+foreign content in the product, so `desktop::navigation` decides by label: that label may follow
+`http`, `https` and `about` plus the `knovum-preview` scheme, and every other label keeps the rule
+above. No capability grants it anything — no shipped capability declares a `remote` origin, so an
+external page reaches no command or plugin — and its drag-and-drop handler is disabled. Managed
+HTML/SVG preview bytes are served through `knovum-preview` as one token-bound payload that Rust
+authorized for that node, and the scheme handler refuses any other webview label; a live website
+loads in its own origin with no Knovum authority attached.
 
 A conversation follows a local link in a persisted message through `follow_conversation_link`
 (`spaces/conversations/links`): a file opens in its system application, and only one Knovum can vouch
@@ -175,9 +184,11 @@ System preview opens one authorized managed asset through the OS adapter. It doe
 renderer path or filesystem capability. Unsupported preview providers report unavailability explicitly.
 
 Background document rendering for analysis is separate from interactive system preview. It uses bounded
-native resources and produces private analysis input; it does not expose a source-page rendering command
-or custom document reader to the WebView. Original files open through their associated desktop
-application.
+native resources and produces private analysis input; it exposes no source-page rendering command to the
+WebView. Reading is a third path: Source Reading Mode renders managed assets with its own viewers, in the
+product WebView over the Space asset scope and in the child WebView over `knovum-preview`. It reuses no
+analysis command and grants no general filesystem reach. Original files still open through their
+associated desktop application.
 
 ## Local resources
 
@@ -190,9 +201,12 @@ production layout is defined in [packaging.md](packaging.md).
 ## Updater and signing
 
 The updater is registered only when validated release configuration is embedded. Rust owns checks,
-selection, download, verification, and installation. Installation requires explicit user confirmation
-and the registered-save barrier. Endpoint, signing, promotion, and artifact policy belong to
-[release.md](release.md).
+selection, download, verification, and installation. Downloads and installation require explicit user
+confirmation, and installation passes the registered-save barrier. Actionable update states surface
+persistently through the toolbar update control and its in-place popover, inline version indicators on
+the Settings and About navigation rows, transient toasts on discovery and readiness, the Command
+Palette, and the macOS Application Menu's `Check for Updates…` command. Endpoint, signing, promotion,
+and artifact policy belong to [release.md](release.md).
 
 CI compilation on macOS and Windows proves source compatibility only. Lifecycle, menus, shortcuts,
 dialogs, permissions, preview, native input, progress, installation, signing, and updating require the

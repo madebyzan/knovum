@@ -1,6 +1,9 @@
 use office_oxide::ir::{Element, InlineContent, TextSpan};
 
-use super::super::{document::Inline, images::Images};
+use super::super::{
+    document::{Inline, CITATION_LINK_PREFIX},
+    images::Images,
+};
 
 pub(super) fn text(content: &[Inline]) -> Result<Vec<InlineContent>, String> {
     let mut output = Vec::new();
@@ -34,6 +37,9 @@ fn flatten(
                 flatten(content, &span, output)?;
             }
             Inline::HardBreak => output.push(InlineContent::LineBreak),
+            Inline::Math(latex) | Inline::DisplayMath(latex) => {
+                output.extend(super::super::math::to_ir_spans(latex, &span));
+            }
             inline => {
                 span.text = match inline {
                     Inline::Text(value) => value.clone(),
@@ -43,6 +49,11 @@ fn flatten(
                         value.clone()
                     }
                     Inline::Image { alt, .. } => super::super::text::inline_text(alt, false),
+                    Inline::Citation(index) => {
+                        span.color = Some([0x25, 0x63, 0xEB]);
+                        span.hyperlink = Some(format!("{CITATION_LINK_PREFIX}{index}"));
+                        format!("[{index}]")
+                    }
                     Inline::Task(value) => {
                         if *value {
                             "[x] ".into()

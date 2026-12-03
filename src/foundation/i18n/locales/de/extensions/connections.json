@@ -1,11 +1,13 @@
 {
   "name": "Verbindungsname",
   "tools": {
-    "policyHint": "Werkzeuge werden standardmäßig abgelehnt. Überprüfen Sie selbst schreibgeschützte Tools. Serverbezeichnungen sind lediglich Behauptungen. Für die Forschung können nur Tools verwendet werden, die Sie als schreibgeschützt markieren.",
-    "policy": "Aufrufrichtlinie",
-    "deny": "Verweigern",
-    "confirm": "Bestätigen Sie jeden Aufruf",
-    "allow": "Zulassen",
+    "policy": {
+      "label": "Aufrufrichtlinie",
+      "hint": "Werkzeuge werden standardmäßig abgelehnt. Überprüfen Sie selbst schreibgeschützte Tools. Serverbezeichnungen sind lediglich Behauptungen. Für die Forschung können nur Tools verwendet werden, die Sie als schreibgeschützt markieren.",
+      "deny": "Verweigern",
+      "confirm": "Bestätigen Sie jeden Aufruf",
+      "allow": "Zulassen"
+    },
     "reviewedReadOnly": "Als schreibgeschützt überprüft",
     "serverReadOnlyHint": "Server beansprucht schreibgeschützt",
     "savePermissions": "Tool-Berechtigungen speichern"

@@ -6,7 +6,7 @@ use tokio::sync::{Mutex, OnceCell};
 use crate::{
     ai::{
         capabilities::translation::{self, BatchLineInput},
-        models::ModelExecutionTarget,
+        contracts::ModelExecutionTarget,
         tasks::{self, TaskExecutionTarget},
     },
     foundation::app_error::AppError,

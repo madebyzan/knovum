@@ -1,4 +1,5 @@
 import { mount } from "@vue/test-utils";
+import { createPinia } from "pinia";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { computed, defineComponent, h, nextTick, shallowRef } from "vue";
 
@@ -12,6 +13,7 @@ vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
 vi.mock("@tauri-apps/plugin-log", () => ({ error: async () => {} }));
 vi.mock("../../../foundation/preferences/preferences-store", () => ({
   usePreferencesStore: () => ({
+    restorePreviousWorkspace: true,
     workbench: { sidebarVisible: true, sidebarWidth: 260, rightSidebarVisible: true, rightSidebarWidth: 380 },
     setWorkbenchLayout: async () => {},
   }),
@@ -47,8 +49,13 @@ it("hides unavailable panel controls while retaining the user's requested layout
     },
     {
       global: {
-        plugins: [i18n],
-        stubs: { TaskCenter: true, WorkspaceNavigationControls: true, UiIconButton: true },
+        plugins: [createPinia(), i18n],
+        stubs: {
+          TaskCenter: true,
+          WorkspaceNavigationControls: true,
+          WorkspaceUpdateIndicator: true,
+          UiIconButton: true,
+        },
       },
     },
   );

@@ -33,8 +33,13 @@ deleting a Space prepares all its editor owners; cancelling a later decision nev
 drafts or executes a prepared discard. Actual application exit prepares every retained editor
 through the existing window close coordinator. Successful durable writes need not be rolled back
 after a later cancellation. The Inbox canvas tab is permanent, so the workbench always retains one
-tab. Tabs and unsaved memory drafts do not survive application restart. Documents and video
-projects are stored by the same editor autosave, each in its own durable owner.
+tab. When **Restore previous workspace on startup** (`restorePreviousWorkspace`, enabled by default)
+is on, relaunching Knovum restores the saved tab strip, active tab, sidebar and Inspector open
+states, Inspector primary view (`ask` or `inspect`), per-Space Group scope, active Saved View,
+Outline container disclosures, and canvas camera. When disabled, startup opens cleanly at the Inbox
+with default sidebar visibility. Unsaved memory drafts do not survive an unexpected crash; normal
+navigation and application exit flush documents and video projects through the same editor autosave,
+each in its own durable owner.
 
 Document sessions own their drafts; retained Tiptap instances own document history and selection.
 Video sessions own project drafts, history, the selected item, playback position and the rejection
@@ -51,6 +56,37 @@ The retained canvas preserves camera, selection and Group scope during same-Spac
 gestures and inline input suspend; inactive canvas navigation requests wait until canvas is active.
 Canvas Outline and contextual side panes belong only to the canvas; editors own their local controls.
 Document citation previews close on content handoff without discarding the document session.
+Source Reading Mode (`reading/presentation/SpaceSourceReader.vue`) opens a resizable split pane
+beside the live canvas for readable source nodes (PDFs, Word `.docx`, Saved Websites, Audio/Video
+transcripts, Spreadsheets, Presentations, Code, Markdown and Notes). PDFs open in an embedded
+`pdfjs-dist` viewer with a 3-tab sidebar (lazy page thumbnails, bookmark outline and unified
+annotations + linked excerpts), bidirectional `SpaceProvenance` highlight overlays painted directly
+onto pages, rectangular area-crop capture (`Alt`+drag or Area tool, persisted as Retina PNG Canvas
+image nodes with `pdf.rects` provenance), spread/rotation/fit view options, in-document find (`⌘F`),
+non-destructive persistent reading annotations (`highlight`, `comment`, `area`, and normalized SVG
+`ink` strokes stored in `spaces_node_annotations` without mutating the source PDF binary, with
+one-click Promote to Canvas Note), a rendered-Markdown extracted-text view and page-scoped OCR
+drawer; `.docx` files render natively via `docx-preview` with auto-fit width, in-document search and
+a structured text toggle; Excel workbooks provide a formula/cell inspector bar, cell-range highlight
+tinting, comment corner indicators, a workbook annotations drawer with jump-to-range and Promote to
+Canvas Note, live search and bottom worksheet tabs; Presentations
+provide a full-width single-slide stage with bottom filmstrip, speaker notes/OCR drawer and a
+continuous-scroll toggle; Saved Websites offer an offline editorial Reader view alongside an
+isolated Tauri native child WebView (`"source-reader-web"`, restricted to `http`/`https`/`about`
+with no Tauri IPC capabilities) and direct external browser launch; Markdown and Notes render on a
+full-bleed editorial surface with heading TOC jumps, font-size controls, `shiki` code highlighting
+and one-click editing; Code files render with line-numbered `shiki` highlighting, word wrap and
+in-file search.
+Selecting a passage in any reader surface resolves a source-revision-bound `KnowledgeLocator` (PDF
+page, Word section, website section and offsets, media time range, Markdown/Note offsets, code lines,
+spreadsheet cell range or document chunk location) and exposes a floating toolbar (also reachable via
+right-click or direct pointer drag onto the canvas) to save a persistent non-destructive Highlight or
+Comment (`spaces_node_annotations`, also queryable by Agents/MCP through `list-node-annotations` and
+`read-node`), create a Sticky Note, extract a structured Evidence object, append
+to an existing Note/Markdown item or quote into the conversation. Every captured or appended item
+records a single undoable canvas edit, `derives-from` relation and `SpaceProvenance` record.
+Selecting a captured node's provenance or its node-bar source action navigates the split reader
+directly back to the cited page, timestamp or section with the passage highlighted.
 
 An open document/video tab protects its live resource's existence and Space ownership, even while
 inactive or while the library is shown. Deletion, deletion of containing Groups/Sections, and
@@ -247,10 +283,22 @@ grounded-answer threads and messages are moved into the Builtin Agent store by a
 database migration; their verified source snapshots remain attached to the corresponding reply.
 A turn publishes what it left in the conversation's workspace through the existing reviewed import
 path, and publication empties the workspace for the next turn; a new runtime starts from an empty
-one. Each published deliverable `derives-from` every canvas node attached to the turn, written with
-the node in the publication transaction: the turn's attachments are its inputs exactly as a
-selection is an Action's, so the source shows its derived outputs and the lineage line like any
-other derivation. Attached local files are not canvas nodes and have no line. In a tool call's content only what the tool embedded (image, audio, resource) is an output: a
+one. Each published deliverable `derives-from` every canvas node attached to the turn and every live
+source cited by the deliverable (or, when it carries no markers, by the turn reply), written with
+the node in the publication transaction: the turn's attachments and cited passages are its inputs
+exactly as a selection is an Action's, so the source shows its derived outputs and the lineage line
+like any other derivation. Markdown deliverables (`.md`) and grounded Markdown nodes created through
+`create-node` finalize their Run `[Cn]` markers against `spaces_run_citations` into compact sequential
+markers and persist completed `spaces_grounded_documents` derivation metadata (pinned inputs,
+citations, and actual execution source), so they carry the same interactive workspace citations,
+inspector provenance, and clean export stripping as direct `generate-document` outputs.
+`generate-document` accepts an explicit `outputFormat` (`markdown` default, or `pdf`, `docx`,
+`pptx`, `txt`), drafting grounded Markdown first and rendering non-Markdown formats through Knovum's
+shared Rust document rendering pipeline into a managed `file` node while preserving
+`spaces_grounded_documents` provenance metadata; the deterministic non-AI `render-document` Space
+Action exposes that same rendering pipeline (`pdf`, `docx`, `pptx`, `txt`, `html`) to Canvas,
+Builtin Agent, and Desktop MCP from either an existing source node or inline Markdown without
+invoking an LLM. Non-Markdown external deliverables stay standalone external files without internal cite IDs. Conversational Agents revise existing editable `markdown` and `note` nodes in place via `update-node` (fenced by `expectedKnowledgeRevision`, supporting targeted `edits` or full `content`, preserving existing grounded citations on copyedits or binding new Run citations on rewrites, and refusing to overwrite imported source assets or structured Knowledge Objects) and remove unlocked canvas nodes via `delete-nodes` (delegating to `structure.delete-subtrees` so deletions keep full canvas Undo history). Attached local files are not canvas nodes and have no line. In a tool call's content only what the tool embedded (image, audio, resource) is an output: a
 `resource_link` there names a file that lives elsewhere — the source the Agent read, the image it
 looked at — and is shown, never fetched, copied or published.
 
@@ -1030,7 +1078,7 @@ The single `space-store` composes existing owners rather than maintaining parall
 
 Navigation flush failure preserves the current Space and reports the failure. Successful website binding publication is independent of best-effort old-file cleanup. Asset refresh generates a new preview, publishes with a revision guard, then reclaims only explicitly owned candidates. The reference graph is read in one SQLite snapshot and retains soft-deleted references for undo. Filesystem deletion is not a database transaction; it is never reported as an atomic commit of both systems.
 
-Mutation IDs bind the entire request digest. A retry of the identical request returns its committed receipt; a different request using that ID fails with `mutation_id_conflict`. Renderer receipt confirmation is reserved for ambiguous transport errors without a returned failure payload. Command failures (including `operation_failed`), invalid arguments and permission rejections retain their normalized `cause` and are never replaced with an older receipt. Revision conflicts use `space_edit_revision_conflict` and preserve the current committed projection; they report a structural edit raised against a structure that has moved on, so node-scoped creation and pending-content discard, which append or remove against the structure their own write transaction loaded, cannot raise one.
+Mutation IDs bind the entire request digest. A retry of the identical request returns its committed receipt; a different request using that ID fails with `mutation_id_conflict`. Renderer receipt confirmation is reserved for ambiguous transport errors without a returned failure payload. Command failures (including `operation_failed`), invalid arguments and permission rejections retain their normalized `cause` and are never replaced with an older receipt. Revision conflicts use `space_edit_revision_conflict` and preserve the current committed projection; they report a structural edit raised against a structure that has moved on, so node-scoped creation and pending-content discard, which append or remove against the structure their own write transaction loaded, cannot raise one. A node content write carries the `expectedContent` it read; when the committed row has moved on, the write fails with `node_content_stale`, and the owning editor's autosave recovery re-reads the session projection and retries once against the fresh revision instead of surfacing the conflict. Renderer recovery decides on that stable code, never on the wording of the message.
 
 ## Document delivery
 

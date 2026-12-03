@@ -2,7 +2,7 @@ import { Route } from "@lucide/vue";
 
 export const AI_ROUTING_SETTINGS_DEFINITION = {
   id: "aiRouting",
-  group: "intelligence",
+  group: "ai",
   titleKey: "settings.routing.title",
   descriptionKey: "settings.routing.description",
   searchKeys: ["settings.routing.description", "settings.routing.capabilities.title"],

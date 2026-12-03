@@ -6,12 +6,13 @@
     "add": "Web サイトを追加",
     "description": "ウェブ URL を保存し、タイトルと概要を抽出します。",
     "previewUnavailable": "ウェブサイトの詳細を取得できませんでした。 URL は保存されます。詳細から再試行してください。",
-    "refresh": "Web コンテンツを更新",
+    "refresh": "ページ情報を更新",
     "loading": "Web メタデータを取得中…",
     "refreshFailed": "Web コンテンツの取得に失敗しました"
   },
   "preview": {
-    "system": "プレビュー",
+    "quickLook": "プレビュー",
+    "system": "開く",
     "show": "プレビュー ビュー",
     "instantUnavailable": {
       "title": "インスタント プレビューなし",
@@ -64,6 +65,5 @@
     "resource": "リソースのインポート",
     "preparing": "リソースをコピーして検証しています…",
     "processing": "リソースを解析中…"
-  },
-  "openInEditor": "外部エディタで開く"
+  }
 }

@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { AppCommand } from "../../../shared/contracts/app-command";
 import { collectShortcuts } from "../shortcut-modal-items";
+
+vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
 
 function dummyTranslate(key: string): string {
   return `translated_${key}`;

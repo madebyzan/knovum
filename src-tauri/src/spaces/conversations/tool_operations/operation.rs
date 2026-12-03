@@ -48,7 +48,7 @@ pub(crate) async fn invoke(
     if run.state.is_terminal() || run.state == runs::RunState::Paused {
         return Err("conversation-tool-run-inactive".into());
     }
-    let digest = super::context_digest(&call.arguments)?;
+    let digest = crate::spaces::structure::receipts::digest(&call.arguments)?;
     let id = uuid::Uuid::new_v4().to_string();
     let now = crate::foundation::clock::unix_time_millis()?;
     let mut tx = db::begin_write(pool).await?;
@@ -71,6 +71,9 @@ pub(crate) async fn invoke(
         runs::append_event(&mut tx,call.run_id,None,None,runs::RunEventKind::ConversationToolStarted,&serde_json::json!({"toolCallId":call.call_id,"title":name,"context":{"source":binding,"arguments":call.arguments}}),now).await?;
     }
     tx.commit().await.map_err(db::sql_error)?;
+    if existing.is_none() {
+        runs::announce_change();
+    }
     let id = existing.unwrap_or(id);
     let row = sqlx::query("SELECT state,output,approval,context_digest,source,run_id,wire_name FROM spaces_conversation_tool_operations WHERE id=$1").bind(&id).fetch_one(pool).await.map_err(db::sql_error)?;
     if row

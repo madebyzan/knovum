@@ -101,6 +101,22 @@ watch(interactionLayer, syncInteractionCanvas, { flush: "post" });
 </script>
 
 <template>
+  <KonvaCanvasLayer ref="overviewLayer" :config="{ id: 'canvas-overview-layer', listening: false }" />
+  <KonvaCanvasLayer :config="{ id: 'canvas-node-layer', listening: interactive }">
+    <CanvasNodeShape
+      :interactive="interactive"
+      v-for="sceneNode in visibleContentNodes"
+      :key="sceneNode.node.id"
+      :scene-node="sceneNode"
+      :palette="palette"
+      @activate="emit('activate', $event)"
+      @drag-end="emit('dragEnd', $event)"
+      @drag-move="(nodeId, event) => emit('dragMove', nodeId, event)"
+      @drag-start="(id, event) => emit('dragStart', id, event)"
+      @pointer-down="relayPointerDown"
+    />
+  </KonvaCanvasLayer>
+  <KonvaCanvasLayer :config="{ id: 'canvas-drag-layer', listening: false }" />
   <CanvasRelationsLayer
     :interactive="interactive"
     :connector-draft="connectorDraft"
@@ -111,23 +127,6 @@ watch(interactionLayer, syncInteractionCanvas, { flush: "post" });
     :zoom="zoom"
     @pointer-down="(relationIds, event) => emit('relationPointerDown', relationIds, event)"
   />
-  <KonvaCanvasLayer ref="overviewLayer" :config="{ id: 'canvas-overview-layer', listening: false }" />
-  <KonvaCanvasLayer :config="{ id: 'canvas-node-layer', listening: interactive }">
-    <CanvasNodeShape
-      :interactive="interactive"
-      v-for="sceneNode in visibleContentNodes"
-      :key="sceneNode.node.id"
-      :scene-node="sceneNode"
-      :palette="palette"
-      :zoom="zoom"
-      @activate="emit('activate', $event)"
-      @drag-end="emit('dragEnd', $event)"
-      @drag-move="(nodeId, event) => emit('dragMove', nodeId, event)"
-      @drag-start="(id, event) => emit('dragStart', id, event)"
-      @pointer-down="relayPointerDown"
-    />
-  </KonvaCanvasLayer>
-  <KonvaCanvasLayer :config="{ id: 'canvas-drag-layer', listening: false }" />
   <KonvaCanvasLayer v-if="selectedFrames.length || connectorDraft || feedback" ref="interactionLayer">
     <CanvasSelectionTransformer
       v-if="stage && !connectorDraft"

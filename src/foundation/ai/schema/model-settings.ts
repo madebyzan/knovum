@@ -47,7 +47,7 @@ function rejectInvalidDefaultTargets(settings: AiSettings, context: SettingsRefi
   const targets: ReadonlyArray<readonly [TaskTarget | null, RoutingPurpose | undefined]> = [
     [settings.defaults.defaultTarget, undefined],
     [settings.defaults.writing, "writing"],
-    [settings.defaults.knowledge, "knowledge"],
+    [settings.defaults.agent, "agent"],
     [settings.defaults.visualUnderstanding, "visual-understanding"],
     [settings.defaults.translation, "translation"],
     [settings.defaults.imageGeneration, "image-generation"],

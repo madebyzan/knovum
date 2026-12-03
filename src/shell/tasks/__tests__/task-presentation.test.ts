@@ -8,6 +8,7 @@ import {
   taskStatusClass,
   taskStatusIcon,
   taskStatusIconClass,
+  taskStatusMessage,
   taskSubtitle,
 } from "../task-presentation";
 
@@ -82,5 +83,38 @@ describe("task-presentation", () => {
       startedAt: 1,
     };
     expect(taskSubtitle(emptyTask)).toBeUndefined();
+
+    const duplicateSubjectTask: AppTask = {
+      id: "5",
+      title: "Resource task",
+      status: "attention",
+      startedAt: 1,
+      subject: { kind: "node", id: "n5", label: "Resource task" },
+    };
+    expect(taskSubtitle(duplicateSubjectTask)).toBeUndefined();
+
+    const typedDuplicateSubjectTask: AppTask = {
+      id: "6",
+      title: "report.pdf",
+      status: "running",
+      startedAt: 1,
+      subject: { kind: "node", id: "n6", label: "report.pdf", typeLabel: "Document" },
+    };
+    expect(taskSubtitle(typedDuplicateSubjectTask)).toBe("Document");
+  });
+
+  it("suppresses status messages that duplicate the status badge or title", () => {
+    const queuedTask: AppTask = {
+      id: "q1",
+      title: "Generate image",
+      status: "queued",
+      statusMessage: "Queued",
+      startedAt: 1,
+    };
+    expect(taskStatusMessage(queuedTask, "Queued")).toBeUndefined();
+    expect(taskStatusMessage({ ...queuedTask, statusMessage: "Generate image" }, "Queued")).toBeUndefined();
+    expect(taskStatusMessage({ ...queuedTask, statusMessage: "Waiting for worker" }, "Queued")).toBe(
+      "Waiting for worker",
+    );
   });
 });

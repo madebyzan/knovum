@@ -26,36 +26,35 @@ const coverDuration = computed(() =>
   props.data.durationSeconds ? formatDurationMs(props.data.durationSeconds * 1000) : undefined,
 );
 
-const { loaded, playing, currentMs, durationMs, togglePlayback, seekTo, seekFromControl, unload } =
-  useMediaPlayback(mediaElement, {
-    sourceRevision: () => props.data.sourceRevision,
-    onPlayback: (state) => emit("playback", state),
-    onUnload: () => emit("unload"),
-  });
+const playback = useMediaPlayback(mediaElement, {
+  sourceRevision: () => props.data.sourceRevision,
+  onPlayback: (state) => emit("playback", state),
+  onUnload: () => emit("unload"),
+});
 
 const { controlsVisible, flashFeedback, handlePointerLeave, triggerFlash, wakeControls } =
-  useVideoPlayerOverlay(playing);
+  useVideoPlayerOverlay(playback.playing);
 
 const progressRatio = computed(() =>
-  durationMs.value > 0 ? Math.min(currentMs.value / durationMs.value, 1) : 0,
+  playback.durationMs.value > 0 ? Math.min(playback.currentMs.value / playback.durationMs.value, 1) : 0,
 );
 
 function requestPlayback() {
-  void togglePlayback().catch((error) => emit("playbackError", getErrorMessage(error)));
+  void playback.togglePlayback().catch((error) => emit("playbackError", getErrorMessage(error)));
 }
 
 function handleStageClick() {
-  triggerFlash(playing.value ? "pause" : "play");
+  triggerFlash(playback.playing.value ? "pause" : "play");
   requestPlayback();
 }
 
-defineExpose({ seekTo, togglePlayback, unload });
+defineExpose({ seekTo: playback.seekTo, togglePlayback: playback.togglePlayback, unload: playback.unload });
 </script>
 
 <template>
   <div class="relative flex min-h-0 flex-1 overflow-hidden bg-surface-control/25">
     <div
-      v-if="!loaded"
+      v-if="!playback.loaded.value"
       class="relative block size-full overflow-hidden bg-surface-control/20 text-fg-secondary"
     >
       <img
@@ -96,7 +95,7 @@ defineExpose({ seekTo, togglePlayback, unload });
         :src="source"
         preload="metadata"
         class="pointer-events-none block size-full object-contain"
-        @ended="unload"
+        @ended="wakeControls"
       />
       <Transition
         enter-active-class="transition duration-150 ease-out"
@@ -129,11 +128,15 @@ defineExpose({ seekTo, togglePlayback, unload });
         >
           <SpaceMediaControls
             class="w-full max-w-md"
-            :playing="playing"
-            :current-ms="currentMs"
-            :duration-ms="durationMs"
+            :playing="playback.playing.value"
+            :current-ms="playback.currentMs.value"
+            :duration-ms="playback.durationMs.value"
+            :rate="playback.rate.value"
+            :muted="playback.muted.value"
             @toggle="requestPlayback"
-            @seek="seekFromControl"
+            @seek="playback.seekFromControl"
+            @cycle-rate="playback.cycleRate"
+            @toggle-mute="playback.toggleMute"
           />
         </div>
       </Transition>

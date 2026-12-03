@@ -9,7 +9,6 @@ import {
 } from "../../../foundation/extensions/connector-operations";
 import { useSettingsEditorLeave } from "../../../foundation/lifecycle/use-settings-editor-leave";
 import type { ConnectorDefinition } from "../../../shared/contracts/generated/ConnectorDefinition";
-import type { ExtensionChange } from "../../../shared/contracts/generated/ExtensionChange";
 import { confirmAction } from "../../../shared/ui/confirm-action";
 import { buildEndpointFields } from "../connections/endpoint-fields";
 import { useExtensionChanges } from "../use-extension-changes";
@@ -33,8 +32,6 @@ export function useConnectorEditing() {
       endpointFields.value = buildEndpointFields(draft.value.endpoint);
     },
   );
-  let pendingMutation: Promise<boolean> | undefined;
-
   function edit(connector?: ConnectorDefinition) {
     const editable = connector ? cloneDeep(connector) : connectorDraft();
     draft.value = { ...editable, endpoint: editable.endpoint! };
@@ -45,7 +42,7 @@ export function useConnectorEditing() {
   }
 
   const closeEditor = useSettingsEditorLeave({
-    pending: () => pendingMutation,
+    pending: changes.pendingChange,
     dirty: () => dirty.value,
     confirmDiscard,
     close() {
@@ -54,14 +51,13 @@ export function useConnectorEditing() {
   });
 
   function save() {
-    pendingMutation = trackMutation(async () => {
+    return changes.track(async () => {
       const change = draft.value.id
         ? await updateConnectorDefinition(draft.value)
         : await createMcpServer(draft.value);
       editing.value = false;
       return change;
     });
-    return pendingMutation;
   }
 
   async function deleteConnector(connector: ConnectorDefinition) {
@@ -73,21 +69,8 @@ export function useConnectorEditing() {
         danger: true,
       })
     )
-      return (pendingMutation = trackMutation(() => deleteConnectorDefinition(connector)));
+      return changes.track(() => deleteConnectorDefinition(connector));
     return false;
-  }
-
-  function trackMutation(mutation: () => Promise<ExtensionChange<unknown>>) {
-    const completion: Promise<boolean> = changes
-      .mutateAsync(mutation)
-      .then(
-        () => true,
-        () => false,
-      )
-      .finally(() => {
-        if (pendingMutation === completion) pendingMutation = undefined;
-      });
-    return completion;
   }
 
   function confirmDiscard() {

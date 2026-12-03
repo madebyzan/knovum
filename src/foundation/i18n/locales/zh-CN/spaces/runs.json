@@ -9,5 +9,9 @@
     "failed": "失败",
     "cancelled": "已取消",
     "cancelling": "正在取消"
+  },
+  "waitReasons": {
+    "externalReconciliation": "执行中断，可重试继续或取消",
+    "contentReview": "等待内容确认"
   }
 }

@@ -42,8 +42,6 @@
     "videoDubbing": "Video dubbing"
   },
   "generateFromNode": "Generate speech",
-  "settings": "Settings",
-  "editorPages": "Speech editor sections",
   "importManuscript": "Import node manuscript",
   "sourceNotReady": "The video is not ready for dubbing yet.",
   "emptyManuscript": "Import the manuscript or add a chapter to begin.",
@@ -52,5 +50,22 @@
     "audiobook": "Generate audiobook",
     "shortDubbing": "Generate speech",
     "videoDubbing": "Generate dubbed video"
-  }
+  },
+  "prepareNarration": {
+    "action": "Prepare with Knovum",
+    "actionAll": "Prepare all with Knovum",
+    "clean": {
+      "label": "Clean for speech",
+      "description": "Remove markup, citations, and noise while keeping meaning"
+    },
+    "adapt": {
+      "label": "Adapt for natural narration",
+      "description": "Smooth dense prose into natural spoken phrasing"
+    },
+    "restore": "Restore previous script",
+    "restoreAll": "Restore all chapters",
+    "model": "Model",
+    "hint": "Use Knovum to clean noisy text or adapt it for natural speech"
+  },
+  "editorSections": "Speech editor sections"
 }

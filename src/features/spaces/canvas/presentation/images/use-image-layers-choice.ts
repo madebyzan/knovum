@@ -6,8 +6,8 @@ import type { ImageLayersModels } from "../../../contracts/generated/ImageLayers
 import {
   readImageLayersModelChoice,
   type ImageLayersChoiceGroup,
-} from "../../../knowledge-derivations/image-layers-models";
-import { parseImageExecutionTarget } from "../../../knowledge-derivations/image-model-targets";
+} from "../../../derivation/image-layers-models";
+import { parseImageExecutionTarget } from "../../../derivation/image-model-targets";
 
 interface PendingLayersChoice {
   groups: ImageLayersChoiceGroup[];

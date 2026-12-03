@@ -76,7 +76,6 @@
     "kind": "Relation type",
     "rationale": {
       "label": "Why these are connected",
-      "add": "Add",
       "placeholder": "Describe how these items are connected…"
     },
     "color": "Relation line color",
@@ -177,6 +176,8 @@
     "loadFailed": "Could not load schema types"
   },
   "visual": {
-    "empty": "No image analysis yet"
+    "empty": "No image analysis yet",
+    "keywords": "Visual keywords",
+    "adoptKeyword": "Add \"{keyword}\" to tags"
   }
 }

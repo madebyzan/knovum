@@ -12,19 +12,66 @@
     "manage": "配置模型与 Agent…"
   },
   "empty": {
-    "title": "试试这些任务",
-    "topic": "【主题】",
-    "search": "找资料",
-    "searchPrompt": "在这个空间中查找与{topic}相关的资料，并列出来源。",
-    "document": "创建文档",
-    "documentPrompt": "结合这个空间中关于{topic}的资料，创建一份可编辑的概览文档。",
-    "compare": "梳理观点",
-    "comparePrompt": "比较这个空间中关于{topic}的不同观点，列出共同点、分歧和依据。"
+    "title": "围绕当前空间开始",
+    "emptySpaceSummary": "当前空间暂无资料，可直接提问，或往画布拖入网页、文档与音视频。",
+    "overview": "梳理空间脉络",
+    "overviewDesc": "总结核心主题、关键发现与资料之间的关联",
+    "overviewPrompt": "梳理当前空间的全部资料，总结核心主题、关键发现和资料之间的关联，并标明来源。",
+    "brief": "生成研究简报",
+    "briefDesc": "整合空间资料，在画布创建一份可编辑的溯源文档",
+    "briefPrompt": "整合当前空间的资料，在画布中创建一份结构清晰、可编辑的研究简报文档，并附上关键依据的来源引用。",
+    "compare": "对比观点与分歧",
+    "compareDesc": "找出多份资料之间的共识、差异与原始依据",
+    "comparePrompt": "对比当前空间多份资料中的核心观点，梳理共识、分歧与各自依据，并标注来源。",
+    "draft": "起草主题文档",
+    "draftDesc": "在画布中快速创建一份结构化笔记或研究大纲",
+    "draftPrompt": "帮我在画布中起草一份结构化的研究大纲文档，先从背景、核心问题和待收集资料三个部分展开。",
+    "plan": "规划研究框架",
+    "planDesc": "拆解问题维度，列出值得收集的资料方向",
+    "planPrompt": "帮我规划一个清晰的研究框架：拆解关键问题维度、验证角度，以及建议收集哪些类型的资料。",
+    "recentHeading": "最近对话",
+    "suggestionsHeading": "快速开始",
+    "sources": {
+      "notes": "{count} 篇笔记",
+      "documents": "{count} 份文件",
+      "webpages": "{count} 个网页",
+      "media": "{count} 项媒体",
+      "objects": "{count} 个对象"
+    },
+    "selectionSingle": "聚焦「{title}」",
+    "selectionSingleDesc": "提炼当前选中内容的核心要点、潜在影响与延伸问题",
+    "selectionSinglePrompt": "围绕已附加的「{title}」，提炼它的核心观点、关键细节，以及最值得追问的问题。",
+    "selectionMulti": "分析选中的 {count} 项内容",
+    "selectionMultiDesc": "串联所选画布内容的关联与差异，输出精炼综合结论",
+    "selectionMultiPrompt": "综合分析我附加的这 {count} 项画布内容，梳理它们之间的关联、分歧与核心结论，并注明来源。",
+    "takeaways": "提炼核心要点",
+    "takeawaysDesc": "总结这份资料的主要论点、依据与待进一步验证的问题",
+    "takeawaysPrompt": "提炼当前空间这份资料的核心要点、支撑依据，以及尚未解答的关键问题，并标注对应出处。",
+    "gaps": "发现盲区与追问方向",
+    "gapsDesc": "找出当前资料中缺失的论据、隐含假设与下一步研究方向",
+    "gapsPrompt": "审视当前空间的全部资料，指出存在的盲区、缺失的关键证据，以及最值得继续深挖的 3-5 个问题。",
+    "actions": "转化为行动计划",
+    "actionsDesc": "从现有资料中拆解可执行的下一步、关键决策与产出物",
+    "actionsPrompt": "把当前空间的内容整理为一份清晰的行动计划，列出具体下一步、待定决策以及建议产出的文档或交付物。",
+    "questions": "发散核心研究问题",
+    "questionsDesc": "围绕主题生成犀利的切入问题与初始假设",
+    "questionsPrompt": "围绕这个主题帮我提出一组高质量的切入问题、初始假设，以及优先验证的方向。",
+    "decision": "起草决策备忘录",
+    "decisionDesc": "在画布中梳理备选方案、利弊权衡与评估标准",
+    "decisionPrompt": "在画布中帮我创建一份结构化的决策备忘录，梳理目标背景、备选方案、利弊权衡与关键评估标准。",
+    "contextHeading": "当前空间资料"
   },
   "input": {
-    "placeholder": "向 Agent 描述任务…",
+    "placeholder": "围绕当前空间提问，或描述想整理的内容…",
     "send": "发送",
-    "shortcutHint": "Enter"
+    "shortcutHint": "Enter",
+    "blocked": {
+      "emptyPrompt": "输入问题或指令后发送",
+      "noTarget": "请先配置可用的模型或 Agent",
+      "notReady": "正在准备对话…",
+      "pickingFiles": "请先完成文件选择",
+      "unresolvedFiles": "请先重新选择或移除不可用的外部文件"
+    }
   },
   "conversations": {
     "preparing": "正在启动对话…",
@@ -73,7 +120,8 @@
     "search": "搜索当前空间的资料",
     "none": "没有匹配的可用资料",
     "remove": "移除资料：{name}",
-    "preview": "预览资料：{name}"
+    "preview": "预览资料：{name}",
+    "addSelectedOne": "引用画布选中 · {title}"
   },
   "uploads": {
     "sizeError": "文件不能为空；图片不能超过 10 MiB，其他文件不能超过 20 MiB。",
@@ -101,28 +149,32 @@
   },
   "messages": {
     "copy": "复制消息",
-    "copied": "已复制",
     "copyFailed": "复制失败，请重试。",
     "new": "回到最新",
     "loadOlder": "加载更早消息"
   },
   "regenerate": "重新生成",
-  "stop": "停止",
   "sources": "来源 · {count}",
   "actions": {
     "viewCreated": "定位产物"
   },
   "activity": {
+    "thinking": "正在思考…",
+    "thought": "思考过程",
+    "thoughtFor": "思考了 {seconds} 秒",
     "generating": "正在生成回复…",
     "running": "正在执行 · {count} 项操作",
-    "finished": "已执行 · {count} 项操作",
-    "recorded": "过程记录 · {count} 项操作",
     "tool": "执行工具",
     "invalidResult": "搜索结果无法显示",
     "noSources": "没有找到相关资料",
-    "plan": "执行计划"
+    "plan": "执行计划",
+    "thoughtForMinutes": "思考了 {minutes} 分 {seconds} 秒",
+    "actionsCount": "{count} 项操作",
+    "runningTool": "正在执行 {title}",
+    "input": "输入",
+    "output": "输出"
   },
-  "askSelection": "询问选中项",
+  "askSelection": "问 Knovum",
   "extensions": {
     "label": "对话扩展",
     "unavailable": "所选扩展已不可用，请重新选择。",

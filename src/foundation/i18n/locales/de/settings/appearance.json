@@ -46,5 +46,24 @@
       "russian": "Russisch",
       "brazilianPortuguese": "Brasilianisches Portugiesisch"
     }
+  },
+  "startup": {
+    "title": "Start",
+    "restoreWorkspace": {
+      "label": "Vorherigen Arbeitsbereich beim Start wiederherstellen",
+      "description": "Öffnet Tabs, Canvas-Ansichten und Seitenleisten der letzten Sitzung erneut."
+    }
+  },
+  "canvas": {
+    "title": "Leinwand",
+    "pattern": {
+      "label": "Hintergrundmuster",
+      "description": "Wähle Punkte, ein feines Raster oder eine schlichte Fläche."
+    },
+    "patterns": {
+      "dots": "Punkte",
+      "grid": "Raster",
+      "none": "Ohne"
+    }
   }
 }

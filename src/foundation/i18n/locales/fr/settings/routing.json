@@ -9,7 +9,7 @@
       "label": "Écriture",
       "description": "Aide à la rédaction, à la réécriture et à la rédaction."
     },
-    "knowledge": {
+    "agent": {
       "label": "Builtin Agent",
       "description": "Conversations, planification des tâches, utilisation des outils et organisation des connaissances."
     },
@@ -39,6 +39,6 @@
     "title": "Par fonctionnalité",
     "description": "Attribuez des modèles ou des Agents spécifiques à chaque fonction, avec repli sur le défaut global."
   },
-  "title": "Modèles de fonctionnalités",
+  "title": "Routage des modèles",
   "description": "Attribuez des modèles ou des Agents à la rédaction, à l'assistant, à la compréhension visuelle et à la traduction."
 }

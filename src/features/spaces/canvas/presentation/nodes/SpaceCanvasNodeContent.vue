@@ -2,14 +2,15 @@
 import { computed } from "vue";
 
 import { useImageCommentSessionStore } from "../../../comments/image-comment-session-store";
+import { useImageRemovalSessionStore } from "../../../derivation/image-removal-session-store";
+import { useImageSelectionSessionStore } from "../../../derivation/image-selection-session-store";
 import { useImageEditSessionStore } from "../../../image-editing/image-edit-session-store";
-import { useImageRemovalSessionStore } from "../../../knowledge-derivations/image-removal-session-store";
-import { useImageSelectionSessionStore } from "../../../knowledge-derivations/image-selection-session-store";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { CanvasContentHeightMeasurement } from "../../contracts/canvas-editor-port";
 import { CANVAS_NODE_HEADER_HEIGHT, PREVIEW_CAPTION_HEIGHT } from "../../node-size";
 import { canvasNodePresentationContext, type CanvasPreviewPolicy } from "../../preview/policy";
 import type { CanvasNodeLayoutV1 } from "../../schema/document";
+import { nodePayloadWork } from "./canvas-node-work";
 import { canvasTextPresentation } from "./canvas-text-appearance";
 import { spaceCanvasNodePresentation } from "./space-canvas-node-presentation";
 import SpaceCanvasCredential from "./SpaceCanvasCredential.vue";
@@ -36,14 +37,14 @@ const imageSelectionSession = useImageSelectionSessionStore();
 const imageRemovalSession = useImageRemovalSessionStore();
 const imageComments = useImageCommentSessionStore();
 const contentInteractive = computed(() => {
+  if (props.interactive) return true;
+  if (props.node.data.kind !== "image") return false;
   const active = imageEditSession.active;
   return (
-    props.interactive ||
-    (props.node.data.kind === "image" &&
-      (imageComments.activeNodeId === props.node.id ||
-        (active?.nodeId === props.node.id && active.tool === "crop") ||
-        imageRemovalSession.active?.nodeId === props.node.id ||
-        imageSelectionSession.active?.nodeId === props.node.id))
+    imageComments.activeNodeId === props.node.id ||
+    (active?.nodeId === props.node.id && active.tool === "crop") ||
+    imageRemovalSession.active?.nodeId === props.node.id ||
+    imageSelectionSession.active?.nodeId === props.node.id
   );
 });
 const isCropping = computed(
@@ -55,7 +56,6 @@ const isCropping = computed(
 const presentation = computed(() => spaceCanvasNodePresentation(props.node.data));
 const isText = computed(() => props.node.data.kind === "text");
 const isNote = computed(() => props.node.data.kind === "note");
-const hasCredentialAction = computed(() => props.node.data.kind === "credential");
 const presentationContext = computed(() =>
   canvasNodePresentationContext(props.previewPolicy, props.interactive),
 );
@@ -65,6 +65,9 @@ const interactiveMedia = computed(
 );
 const visualOnly = computed(() => props.node.data.kind === "image" || props.node.data.kind === "video");
 const previewFirst = computed(() => ["audio", "file", "image", "video"].includes(props.node.data.kind));
+const showsFileFooter = computed(
+  () => props.node.data.kind === "file" && nodePayloadWork(props.node.data)?.surface !== "content",
+);
 const textPresentation = computed(() =>
   canvasTextPresentation(isNote.value ? "note" : "text", props.layout.appearance),
 );
@@ -83,7 +86,7 @@ const textPresentation = computed(() =>
           ? 'rounded-sm shadow-(--knovum-space-node-box-shadow)'
           : 'rounded-lg border border-stroke-default bg-surface-panel shadow-(--knovum-space-node-box-shadow)',
       (isNote || isText) && textPresentation.classes,
-      contentInteractive && !interactiveMedia && !hasCredentialAction && 'pointer-events-auto',
+      contentInteractive && !interactiveMedia && node.data.kind !== 'credential' && 'pointer-events-auto',
     ]"
     :style="(isNote || isText) && textPresentation.style"
     :data-kind="node.data.kind"
@@ -156,25 +159,18 @@ const textPresentation = computed(() =>
       />
       <div
         v-if="visualOnly"
-        class="pointer-events-none absolute top-2 right-2 rounded-md bg-surface-panel/85 p-1 shadow-popover empty:hidden"
+        class="pointer-events-none absolute top-2 right-2 rounded-full border border-stroke-default/80 bg-surface-overlay/88 px-1.5 py-1 shadow-control backdrop-blur-sm empty:hidden"
       >
         <SpaceCanvasNodeStatus :id="node.id" :data="node.data" />
       </div>
       <footer
-        v-if="node.data.kind === 'file'"
-        class="pointer-events-none flex shrink-0 items-center gap-2 border-t border-stroke-divider px-3 py-1.5"
+        v-if="showsFileFooter"
+        class="pointer-events-none flex shrink-0 items-center gap-2 border-t border-stroke-divider px-3"
         :style="{ height: `${PREVIEW_CAPTION_HEIGHT}px` }"
       >
-        <span class="min-w-0 flex-1">
-          <strong class="line-clamp-2 text-label leading-snug font-medium wrap-break-word">{{
-            presentation.title
-          }}</strong>
-          <span
-            v-if="showsSecondaryChrome && presentation.subtitle"
-            class="mt-0.5 block truncate text-caption-sm text-fg-tertiary"
-            >{{ presentation.subtitle }}</span
-          >
-        </span>
+        <strong class="line-clamp-2 min-w-0 flex-1 text-caption leading-4 font-medium wrap-break-word">{{
+          presentation.title
+        }}</strong>
         <SpaceCanvasNodeStatus :id="node.id" :data="node.data" />
       </footer>
       <div v-if="layout.fileSubpath && !visualOnly" class="shrink-0 px-3 pb-2">

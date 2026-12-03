@@ -9,6 +9,7 @@ import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiSearchInput from "../../../../../shared/ui/UiSearchInput.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
 import UiSettingsSection from "../../../../../shared/ui/UiSettingsSection.vue";
+import SettingsLoadFailure from "../../../components/SettingsLoadFailure.vue";
 import { buildLocalModelGroups } from "../groups";
 import LocalModelCapability from "./LocalModelCapability.vue";
 
@@ -49,18 +50,14 @@ const visibleCapabilities = computed(() => new Set(visibleModels.value.map((mode
     <p class="text-caption leading-normal text-fg-secondary">
       {{ t("settings.ai.localModels.description") }}
     </p>
-    <UiSettingsSection v-if="models.error.value">
-      <div class="flex flex-wrap items-center justify-between gap-4 p-4" role="alert">
-        <p class="text-caption text-fg-danger">{{ getErrorMessage(models.error.value) }}</p>
-        <UiButton
-          size="sm"
-          :disabled="models.isFetching.value"
-          :aria-busy="models.isFetching.value"
-          @click="models.refetch()"
-          >{{ t("common.retry") }}</UiButton
-        >
-      </div>
-    </UiSettingsSection>
+    <SettingsLoadFailure
+      v-if="models.error.value"
+      role="alert"
+      :retry-disabled="models.isFetching.value"
+      :message="getErrorMessage(models.error.value)"
+      :can-reset="false"
+      @retry="models.refetch()"
+    />
     <UiSettingsSection v-if="models.isPending.value">
       <p class="p-4 text-caption text-fg-secondary" role="status">{{ t("common.loading") }}</p>
     </UiSettingsSection>

@@ -1,11 +1,17 @@
 import { ref, shallowRef } from "vue";
 
+import type { CanvasBackgroundPattern } from "../../../shared/contracts/generated/CanvasBackgroundPattern";
 import type { RelationKind } from "../contracts/generated/RelationKind";
 import type { RelationStatus } from "../contracts/generated/RelationStatus";
-import type { ConversationScope } from "../conversation/conversation-scope";
-import type { KnowledgePeekTarget } from "../knowledge/model/knowledge-peek-target";
+import type { ConversationScope } from "../conversations/conversation-scope";
 import type { SpaceSavedViewFilter } from "../knowledge/model/saved-view-filter";
 import type { KnowledgeLocator } from "../knowledge/model/schema/chunk";
+import {
+  SOURCE_READER_WIDTH_DEFAULT,
+  type SourceReadingHistoryEntry,
+  type SourceReadingTarget,
+} from "../reading/source-reader-target";
+import { DEFAULT_RELATION_STATUS_FILTER } from "../workspace/space-view-session";
 
 export interface RevealRequest {
   ids: string[];
@@ -39,31 +45,41 @@ export interface SceneCue {
   nonce: number;
 }
 
-export type RightSidebarView = "ask" | "inspect" | "source";
-export type RightSidebarPrimaryView = Exclude<RightSidebarView, "source">;
-
 export function createSpaceUiState() {
   return {
     findOpen: ref(false),
     globalFindOpen: ref(false),
-    askScopeRequest: ref<{ scope: ConversationScope; restart: boolean; nodeIds: string[]; nonce: number }>(),
+    knowledgeHealthOpen: shallowRef(false),
+    askScopeRequest: ref<{
+      scope: ConversationScope;
+      restart: boolean;
+      nodeIds: string[];
+      quote?: string;
+      nonce: number;
+    }>(),
     askScopeNonce: ref(0),
-    rightSidebarView: ref<RightSidebarView>("ask"),
     insertionPoint: ref({ x: 96, y: 84 }),
     revealRequest: ref<RevealRequest>(),
     viewportRequest: ref<ViewportRequest>(),
     zoomRequest: ref<ZoomRequest>(),
     selectionClearNonce: ref(0),
     sceneCue: ref<SceneCue>(),
-    sourcePeek: ref<KnowledgePeekTarget>(),
-    sourceReturnView: ref<RightSidebarPrimaryView>("ask"),
+    readingTarget: shallowRef<SourceReadingTarget>(),
+    readingHistory: shallowRef<readonly SourceReadingHistoryEntry[]>([]),
+    readingHistoryIndex: shallowRef(-1),
+    readingFollowsSelection: shallowRef(false),
+    readerWidth: shallowRef(SOURCE_READER_WIDTH_DEFAULT),
+    readerFocusMode: shallowRef(false),
+    backgroundPattern: shallowRef<CanvasBackgroundPattern>(),
     editorLocateRequest: ref<EditorLocateRequest>(),
     canvasFocusIds: ref<string[]>([]),
+    activeSceneId: ref<string | undefined>(),
+    outlineExpandedIds: shallowRef<string[]>([]),
     outlineFocusRequest: shallowRef(0),
     outlineRenameStructureNodeId: shallowRef<string | null>(null),
     thumbnailDirty: ref(true),
     relationKindFilter: ref<RelationKind[]>([]),
-    relationStatusFilter: ref<RelationStatus[]>(["active", "contested"]),
+    relationStatusFilter: ref<RelationStatus[]>([...DEFAULT_RELATION_STATUS_FILTER]),
     savedQueryFilter: ref<SpaceSavedViewFilter>({}),
     minimapOpen: ref(false),
   };

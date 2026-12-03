@@ -8,5 +8,11 @@
   "actualSize": "実寸",
   "preparing": "元画像を準備しています…",
   "zoomIn": "拡大",
-  "zoomOut": "縮小"
+  "zoomOut": "縮小",
+  "modeSplit": "スライダー",
+  "modeSideBySide": "並べて比較",
+  "holdOriginal": "長押しで元画像",
+  "holdSpaceHint": "Space長押しで元画像",
+  "viewingOriginal": "元画像を表示中",
+  "resetDivider": "ダブルクリックで中央に戻す"
 }

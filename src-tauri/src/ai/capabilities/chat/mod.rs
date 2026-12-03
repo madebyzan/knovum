@@ -9,7 +9,7 @@ use tokio_util::sync::CancellationToken;
 use crate::ai::channel::send_channel_event;
 use crate::ai::{
     contracts::StreamFrame,
-    models::{CompletionOutput, CompletionRequest, CompletionStreamEvent},
+    contracts::{CompletionOutput, CompletionRequest, CompletionStreamEvent},
 };
 use crate::foundation::app_error::{AppError, AppResult};
 

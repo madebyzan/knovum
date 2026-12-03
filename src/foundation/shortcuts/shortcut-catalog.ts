@@ -1,6 +1,5 @@
-import { platform } from "@tauri-apps/plugin-os";
-
 import type { CommandCategory } from "../../shared/contracts/app-command";
+import { isMac } from "../desktop/host-platform";
 
 export interface ShortcutItemDefinition {
   readonly id: string;
@@ -28,21 +27,13 @@ function withExtra(
   return { ...item, ...extra };
 }
 
-function isMacPlatform(): boolean {
-  try {
-    return platform() === "macos";
-  } catch {
-    return typeof navigator !== "undefined" && /Mac|iPod|iPhone|iPad/.test(navigator.platform);
-  }
-}
-
 const GENERAL_SHORTCUTS: readonly ShortcutItemDefinition[] = [
   def("shell.command-palette", "shell.commands.title", "$mod+K", "general"),
   def("navigate.settings", "common.settings", "$mod+,", "general"),
   def("shell.shortcuts", "shell.shortcuts.title", "$mod+/", "general"),
-  withExtra(def("dictation", "settings.shortcuts.dictationLabel", "$mod+Shift+Space", "general"), {
+  withExtra(def("dictation", "settings.shortcuts.dictation.label", "$mod+Shift+Space", "general"), {
     isGlobal: true,
-    descriptionKey: "settings.shortcuts.dictationDescription",
+    descriptionKey: "settings.shortcuts.dictation.description",
   }),
 ];
 
@@ -58,6 +49,7 @@ const NAVIGATION_SHORTCUTS: readonly ShortcutItemDefinition[] = [
   def("spaces.next-scene", "spaces.scenes.next", "Alt+]", "navigation"),
   def("spaces.navigate-back", "spaces.space.back", "Alt+ArrowLeft", "navigation"),
   def("spaces.navigate-forward", "spaces.space.forward", "Alt+ArrowRight", "navigation"),
+  def("spaces.find-all", "spaces.search.allSpaces.title", "$mod+Shift+F", "navigation"),
 ];
 
 const CANVAS_SHORTCUTS: readonly ShortcutItemDefinition[] = [
@@ -81,13 +73,11 @@ const CANVAS_SHORTCUTS: readonly ShortcutItemDefinition[] = [
   def("spaces.cancel-canvas-interaction", "spaces.canvas.cancelInteraction", "Escape", "canvas"),
   def("spaces.ask", "spaces.conversation.evidence.ask", "$mod+Enter", "canvas"),
   def("spaces.find", "spaces.search.find.title", "$mod+F", "canvas"),
-  def("spaces.find-all", "spaces.search.allSpaces.title", "$mod+Shift+F", "canvas"),
   def("spaces.focus-outline", "spaces.sidebar.outline.title", "$mod+Shift+O", "canvas"),
-  def("spaces.select-all", "spaces.canvas.selection.selectAll", "$mod+A", "canvas"),
+  def("spaces.select-all", "common.selectAll", "$mod+A", "canvas"),
 ];
 
 function getEditingShortcuts(): readonly ShortcutItemDefinition[] {
-  const isMac = isMacPlatform();
   return [
     def("spaces.group-selection", "spaces.canvas.groups.create", "$mod+G", "editing"),
     def("spaces.dissolve-group", "spaces.canvas.groups.ungroup", "$mod+Shift+G", "editing"),
@@ -97,7 +87,7 @@ function getEditingShortcuts(): readonly ShortcutItemDefinition[] {
     def(
       "spaces.delete-selection",
       "spaces.canvas.selection.delete",
-      isMac ? "Backspace" : "Delete",
+      isMac() ? "Backspace" : "Delete",
       "editing",
     ),
     def("spaces.undo", "common.undo", "$mod+Z", "editing"),

@@ -13,13 +13,14 @@ import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
+import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
 
 const props = defineProps<{ connection: McpConnection; catalog: McpConnectionCatalog }>();
+const { copied, copy } = useClipboardCopy();
 const kind = ref<"resource" | "template" | "prompt">("resource");
 const name = ref("");
 const parameters = ref("{}");
 const content = shallowRef<unknown>();
-const copied = shallowRef(false);
 
 const items = computed(() => {
   if (kind.value === "resource")
@@ -77,12 +78,7 @@ function change() {
 }
 
 async function copyOutput() {
-  if (!content.value) return;
-  await navigator.clipboard.writeText(displayContent(content.value));
-  copied.value = true;
-  setTimeout(() => {
-    copied.value = false;
-  }, 1500);
+  if (content.value) await copy(displayContent(content.value));
 }
 </script>
 

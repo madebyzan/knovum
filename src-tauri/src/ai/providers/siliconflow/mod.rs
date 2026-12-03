@@ -1,5 +1,8 @@
 mod video;
 
+#[cfg(test)]
+mod tests;
+
 pub use video::SiliconFlowVideoAdapter;
 
 use crate::ai::{

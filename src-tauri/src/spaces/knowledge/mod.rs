@@ -1,3 +1,4 @@
+pub(crate) mod annotations;
 pub(crate) mod change_commit;
 pub(crate) mod changes;
 pub(crate) mod chunk_store;

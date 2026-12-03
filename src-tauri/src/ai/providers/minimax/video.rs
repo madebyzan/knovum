@@ -1,19 +1,29 @@
 use futures::future::BoxFuture;
+use serde_json::Value;
 use tokio_util::sync::CancellationToken;
 
-use super::endpoint;
+use super::{base_resp, endpoint, file_api, video_task};
 use crate::ai::{
     contracts::{
-        GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
+        GeneratedVideo, MediaForm, VideoGenerationCapability, VideoGenerationInput,
         VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
     },
     transport::{http_client, response, SecurityContext},
 };
 use crate::foundation::app_error::{AppError, AppResult};
 
+/// MiniMax Hailuo video: one path per task, polled by task id, with the finished
+/// clip fetched through the file API.
 pub struct MiniMaxVideoAdapter;
 
 impl VideoGenerationCapability for MiniMaxVideoAdapter {
+    fn reference_forms(&self) -> &'static [MediaForm] {
+        // `first_frame_image` and `last_frame_image` each document a public URL or
+        // a Base64 `data:` URI, which is the form the delivery layer builds inline,
+        // so a person without object storage is not shut out of frame modes.
+        &[MediaForm::PublicUrl, MediaForm::InlineBase64]
+    }
+
     fn submit<'a>(
         &'a self,
         ctx: &'a SecurityContext,
@@ -21,37 +31,37 @@ impl VideoGenerationCapability for MiniMaxVideoAdapter {
     ) -> BoxFuture<'a, AppResult<VideoGenerationSubmission>> {
         Box::pin(async move {
             let api_key = ctx.require_api_key()?;
-            let model = ctx.model.as_str();
-            let mut payload = serde_json::json!({ "prompt": req.prompt, "model": model });
-            if let Some(first_frame) = req.reference_images.first() {
-                payload["first_frame_image"] = serde_json::json!(first_frame);
-            }
-
-            let endpoint = endpoint(&ctx.endpoint);
+            let body = video_task::create(&ctx.model, req)?;
             let submission_response = http_client()
-                .post(format!("{endpoint}/video_generation"))
+                .post(format!(
+                    "{endpoint}/video_generation",
+                    endpoint = endpoint(&ctx.endpoint)
+                ))
                 .bearer_auth(api_key)
-                .json(&payload)
+                .json(&body)
                 .send()
                 .await
-                .map_err(req_err)?;
-
+                .map_err(response::provider_error)?;
             if !submission_response.status().is_success() {
                 let error_text = response::read_text(submission_response).await?;
                 return Err(AppError::new("provider_request_failed", error_text));
             }
 
-            let submission_response_body: serde_json::Value =
+            let submission: Value =
                 response::read_json(submission_response, response::MAX_CONTROL_JSON_BYTES).await?;
-            let task_id = submission_response_body["task_id"]
-                .as_str()
-                .ok_or_else(|| parse_err("Missing task_id in MiniMax video response"))?
-                .to_string();
+            if let Some(rejection) =
+                base_resp::rejection(&submission, "MiniMax video submission failed")
+            {
+                return Err(rejection);
+            }
+            let task_id = submission["task_id"].as_str().ok_or_else(|| {
+                base_resp::unexpected("Missing task_id in MiniMax video response")
+            })?;
 
             Ok(VideoGenerationSubmission {
-                operation_id: task_id,
+                operation_id: task_id.to_string(),
                 provider: "minimax".to_string(),
-                model: model.to_string(),
+                model: ctx.model.clone(),
             })
         })
     }
@@ -59,54 +69,43 @@ impl VideoGenerationCapability for MiniMaxVideoAdapter {
     fn status<'a>(
         &'a self,
         ctx: &'a SecurityContext,
-        task_id: &'a str,
+        operation_id: &'a str,
     ) -> BoxFuture<'a, AppResult<VideoGenerationStatus>> {
         Box::pin(async move {
             let api_key = ctx.require_api_key()?;
-            let endpoint = endpoint(&ctx.endpoint);
-            let query_url = format!("{endpoint}/query/video_generation?task_id={task_id}");
-
             let query_response = http_client()
-                .get(&query_url)
+                .get(format!(
+                    "{endpoint}/query/video_generation?task_id={operation_id}",
+                    endpoint = endpoint(&ctx.endpoint)
+                ))
                 .bearer_auth(api_key)
                 .send()
                 .await
-                .map_err(req_err)?;
-
+                .map_err(response::provider_error)?;
             if !query_response.status().is_success() {
                 let error_text = response::read_text(query_response).await?;
                 return Err(AppError::new("provider_request_failed", error_text));
             }
 
-            let status_response_body: serde_json::Value =
+            let job: Value =
                 response::read_json(query_response, response::MAX_CONTROL_JSON_BYTES).await?;
-            match parse_status(status_response_body["status"].as_str().unwrap_or_default())? {
+            match parse_status(job["status"].as_str().unwrap_or_default())? {
                 MiniMaxTaskStatus::Success => {
-                    if let Some(direct_url) = status_response_body["video_url"]
-                        .as_str()
-                        .or_else(|| status_response_body["download_url"].as_str())
-                    {
-                        return Ok(VideoGenerationStatus::Succeeded {
-                            video_url: direct_url.to_string(),
-                        });
-                    }
-
-                    let file_id = status_response_body["file_id"]
-                        .as_str()
-                        .ok_or_else(|| parse_err("Missing video_url and file_id"))?;
-                    let download_url = retrieve_file_url(&endpoint, api_key, file_id).await?;
+                    // A finished task hands back a file id, and only the file API
+                    // turns that into a URL that can be downloaded.
+                    let file_id = job["file_id"].as_str().ok_or_else(|| {
+                        base_resp::unexpected("Missing file_id in a succeeded MiniMax task")
+                    })?;
                     Ok(VideoGenerationStatus::Succeeded {
-                        video_url: download_url,
+                        video_url: file_api::download_url(ctx, api_key, file_id).await?,
                     })
                 }
-                MiniMaxTaskStatus::Fail => {
-                    let msg = status_response_body["base_resp"]["status_msg"]
+                MiniMaxTaskStatus::Fail => Ok(VideoGenerationStatus::Failed {
+                    error_message: job["base_resp"]["status_msg"]
                         .as_str()
-                        .unwrap_or("MiniMax video generation failed");
-                    Ok(VideoGenerationStatus::Failed {
-                        error_message: msg.to_string(),
-                    })
-                }
+                        .unwrap_or("MiniMax video generation failed")
+                        .to_string(),
+                }),
                 MiniMaxTaskStatus::Processing => {
                     Ok(VideoGenerationStatus::Processing { progress_pct: None })
                 }
@@ -138,6 +137,7 @@ enum MiniMaxTaskStatus {
     Pending,
 }
 
+/// The statuses `/v1/query/video_generation` publishes.
 fn parse_status(status: &str) -> AppResult<MiniMaxTaskStatus> {
     match status {
         "Success" => Ok(MiniMaxTaskStatus::Success),
@@ -149,31 +149,6 @@ fn parse_status(status: &str) -> AppResult<MiniMaxTaskStatus> {
             "MiniMax returned an unknown video task status",
         )),
     }
-}
-
-fn req_err(e: impl std::fmt::Display) -> AppError {
-    AppError::new("provider_request_failed", e.to_string())
-}
-
-fn parse_err(e: impl std::fmt::Display) -> AppError {
-    AppError::new("invalid_response", e.to_string())
-}
-
-async fn retrieve_file_url(endpoint: &str, api_key: &str, file_id: &str) -> AppResult<String> {
-    let file_url = format!("{endpoint}/files/retrieve?file_id={file_id}");
-    let retrieval_response = http_client()
-        .get(&file_url)
-        .bearer_auth(api_key)
-        .send()
-        .await
-        .map_err(req_err)?;
-
-    let file_response: serde_json::Value =
-        response::read_json(retrieval_response, response::MAX_CONTROL_JSON_BYTES).await?;
-    file_response["file"]["download_url"]
-        .as_str()
-        .map(ToString::to_string)
-        .ok_or_else(|| parse_err("Missing download_url in MiniMax file retrieval"))
 }
 
 #[cfg(test)]

@@ -50,10 +50,12 @@ pub(super) async fn insert(
                 .execute(&mut **tx).await.map_err(db::sql_error)?;
         }
         if let Some(document) = &row.grounded_document {
-            sqlx::query("INSERT INTO spaces_grounded_documents(derivation_id,citations,execution_source) VALUES($1,$2,$3)")
+            sqlx::query("INSERT INTO spaces_grounded_documents(derivation_id,citations,execution_source,source_markdown) VALUES($1,$2,$3,$4)")
                 .bind(&row.id)
                 .bind(sqlx::types::Json(&document.citations))
-                .bind(sqlx::types::Json(&document.execution_source)).execute(&mut **tx).await.map_err(db::sql_error)?;
+                .bind(sqlx::types::Json(&document.execution_source))
+                .bind(&document.source_markdown)
+                .execute(&mut **tx).await.map_err(db::sql_error)?;
         }
         if let Some(image) = &row.generated_image {
             sqlx::query("INSERT INTO spaces_generated_images(derivation_id,intent,aspect_ratio,execution_source,revised_prompt) VALUES($1,$2,$3,$4,$5)")
@@ -85,14 +87,11 @@ fn validate(row: &PackageDerivation) -> Result<(), String> {
             | "generate-image-angle"
             | "extract-image-selection"
             | "generate-image-depth"
-            | "generate-visualization"
             | "generate-image"
             | "add-video-subtitles"
             | "render-video-edit"
-            | "draft-document"
-            | "draft-script"
-            | "summarize-meeting"
-            | "draft-social-post"
+            | "generate-document"
+            | "render-document"
             | "generate-video"
     ) && row.action_version == 1;
     let state = (row.status == "completed" && row.error.is_empty())
@@ -102,29 +101,34 @@ fn validate(row: &PackageDerivation) -> Result<(), String> {
         .iter()
         .filter(|input| input.role == "primary")
         .count();
-    let inputs = primary == 1
-        && row
-            .inputs
-            .first()
-            .is_some_and(|input| input.role == "primary");
+    let allows_empty_inputs = matches!(
+        row.action_kind.as_str(),
+        "generate-document" | "render-document"
+    );
+    let inputs = (allows_empty_inputs && row.inputs.is_empty())
+        || (primary == 1
+            && row
+                .inputs
+                .first()
+                .is_some_and(|input| input.role == "primary"));
     let document = match (&row.action_kind[..], &row.grounded_document) {
-        (
-            "draft-document" | "draft-script" | "summarize-meeting" | "draft-social-post",
-            Some(metadata),
-        ) => metadata.citations.is_array() && metadata.execution_source.validate().is_ok(),
-        ("draft-document" | "draft-script" | "summarize-meeting" | "draft-social-post", None) => {
-            row.status == "failed"
+        ("generate-document", Some(metadata)) => {
+            metadata.citations.is_array() && metadata.execution_source.validate().is_ok()
+        }
+        ("generate-document", None) => row.status == "failed",
+        ("render-document", Some(metadata)) => {
+            metadata.citations.is_array() && metadata.execution_source.validate().is_ok()
         }
         (_, None) => true,
         (_, Some(_)) => false,
     };
     let image = match (&row.action_kind[..], &row.generated_image) {
-        ("generate-visualization" | "generate-image", Some(metadata)) => {
+        ("generate-image", Some(metadata)) => {
             !metadata.intent.trim().is_empty()
                 && !metadata.aspect_ratio.trim().is_empty()
                 && metadata.execution_source.validate().is_ok()
         }
-        ("generate-visualization" | "generate-image", None) => row.status == "failed",
+        ("generate-image", None) => row.status == "failed",
         (_, None) => true,
         (_, Some(_)) => false,
     };

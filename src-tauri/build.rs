@@ -88,9 +88,13 @@ fn main() {
                 tauri_build::InlinedPlugin::new().commands(&[
                     "await_ai_runtime",
                     "cancel_job",
+                    "describe_model_spec",
                     "detect_external_agent_installations",
+                    "detect_local_ollama_models",
                     "list_external_agent_descriptors",
                     "list_provider_descriptors",
+                    "fetch_provider_models",
+                    "prepare_narration_script_stream",
                     "transform_editor_text_stream",
                     "translate_text_stream",
                     "validate_model_settings",

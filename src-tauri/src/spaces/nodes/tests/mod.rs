@@ -1,3 +1,5 @@
+mod actions;
+
 pub(in crate::spaces) use super::insert::insert_many_in_transaction;
 
 use serde_json::json;
@@ -34,7 +36,7 @@ pub(in crate::spaces) async fn insert_source_in_transaction(
     data: serde_json::Value,
 ) -> Result<(), String> {
     let request = insert_request(space_id, &format!("{node_id}-create"), node_id, kind, data);
-    insert_many_in_transaction(tx, request, None)
+    insert_many_in_transaction(tx, request)
         .await
         .map(|_| ())
         .map_err(|e| e.to_string())
@@ -83,7 +85,7 @@ async fn parallel_imports_append_without_a_caller_revision() {
         let pool = pool.clone();
         async move {
             let mut tx = db::begin_write(&pool).await.unwrap();
-            let created = insert_many_in_transaction(&mut tx, request, None)
+            let created = insert_many_in_transaction(&mut tx, request)
                 .await
                 .expect("import appends to the Space it is committed against");
             tx.commit().await.unwrap();
@@ -116,8 +118,8 @@ async fn parallel_imports_append_without_a_caller_revision() {
 
 async fn create_note(pool: &sqlx::SqlitePool) -> CreatedNodes {
     let mut tx = db::begin_write(pool).await.unwrap();
-    let request = insert_request("space", "create-note", "note", "note", source_note("Idea"));
-    let created = insert_many_in_transaction(&mut tx, request, None)
+    let request = insert_request("space", "create-node", "note", "note", source_note("Idea"));
+    let created = insert_many_in_transaction(&mut tx, request)
         .await
         .expect("a note is created");
     tx.commit().await.unwrap();
@@ -184,7 +186,7 @@ async fn resetting_image_edits_replaces_every_reading_of_the_picture_through_the
     sqlx::query("INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) VALUES('node','space','image',0,0,$1,1,1)")
         .bind(before.to_string()).execute(&pool).await.unwrap();
     let mut tx = pool.begin().await.unwrap();
-    jobs::intent::synchronize_for_node(&mut tx, "space", "node", &before, 1, None)
+    jobs::intent::synchronize_for_node(&mut tx, "space", "node", &before, 1)
         .await
         .unwrap();
     let edited = jobs::revision::visual_revision(&before).unwrap().unwrap();
@@ -202,9 +204,8 @@ async fn resetting_image_edits_replaces_every_reading_of_the_picture_through_the
             data: after.clone(),
             source_chunks: None,
         }],
-        "human",
+        crate::spaces::knowledge::events::EventActor::new("human", None),
         2,
-        None,
     )
     .await
     .unwrap();
@@ -223,4 +224,79 @@ async fn resetting_image_edits_replaces_every_reading_of_the_picture_through_the
     };
     assert_eq!(jobs_in("cancelled").await, readings(&edited));
     assert_eq!(jobs_in("pending").await, readings(&reset));
+}
+
+#[tokio::test]
+async fn optimistic_lock_matches_float_and_integer_json_numbers_after_js_roundtrip() {
+    use crate::spaces::nodes::contracts::NodeContentChange;
+    let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
+    crate::spaces::db::migrate(&pool).await.unwrap();
+    let mut stored = json!({
+        "kind": "video",
+        "title": "Clip",
+        "assetPath": "/assets/clip.mp4",
+        "fileName": "clip.mp4",
+        "sourceRevision": "rev-1",
+        "durationSeconds": 10,
+        "mediaAnalysis": {
+            "schemaVersion": 1,
+            "sourceRevision": "rev-1",
+            "durationMs": 10_000,
+            "waveform": [0.0, 0.5, 1.0]
+        }
+    });
+    crate::spaces::knowledge::model::revision::apply(&mut stored).unwrap();
+    sqlx::query("INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('space','space','Space',1,1)")
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::query("INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) VALUES('node','space','video',0,0,$1,1,1)")
+        .bind(stored.to_string())
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    // JavaScript JSON.stringify strips `.0` from whole-number floats (`0.0` -> `0`, `1.0` -> `1`).
+    let mut js_roundtripped = stored.clone();
+    js_roundtripped["mediaAnalysis"]["waveform"] = json!([0, 0.5, 1]);
+    let mut after = js_roundtripped.clone();
+    after["title"] = json!("Clip Edited");
+
+    let mut tx = pool.begin().await.unwrap();
+    crate::spaces::knowledge::validation::normalize_node(&mut tx, "space", "video", &mut after)
+        .await
+        .unwrap();
+    super::update_many_in_transaction(
+        &mut tx,
+        "space",
+        &[NodeContentChange {
+            id: "node".into(),
+            expected_content: js_roundtripped,
+            data: after.clone(),
+            source_chunks: None,
+        }],
+        crate::spaces::knowledge::events::EventActor::new("human", None),
+        2,
+    )
+    .await
+    .expect("JS integer representation of 0.0/1.0 must match SQLite float JSON");
+
+    // Genuine mismatch must still fail optimistic locking.
+    let mut stale = after.clone();
+    stale["title"] = json!("Different");
+    let conflict = super::update_many_in_transaction(
+        &mut tx,
+        "space",
+        &[NodeContentChange {
+            id: "node".into(),
+            expected_content: stale,
+            data: after,
+            source_chunks: None,
+        }],
+        crate::spaces::knowledge::events::EventActor::new("human", None),
+        3,
+    )
+    .await;
+    assert!(conflict.is_err());
+    tx.commit().await.unwrap();
 }

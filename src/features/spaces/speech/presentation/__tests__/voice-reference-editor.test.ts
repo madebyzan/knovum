@@ -79,8 +79,11 @@ it("releases parent busy state when a preparing editor is closed", async () => {
   await wrapper.get('[data-testid="reference-prepare"]').trigger("click");
   await flushPromises();
   expect(wrapper.emitted("busy")?.at(-1)).toEqual([true]);
+  const emit = vi.spyOn(wrapper.vm.$, "emit");
   wrapper.unmount();
-  expect(wrapper.emitted("busy")?.at(-1)).toEqual([false]);
+  // @vue/test-utils v2.6.0 clears events emitted during unmount from the
+  // emitted history, so assert the release was emitted via the instance.
+  expect(emit).toHaveBeenCalledWith("busy", false);
   expect(mocks.cancel).toHaveBeenCalledOnce();
   finish({
     sourcePath: "/prepared.wav",

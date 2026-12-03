@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import importlib
 import json
 from contextlib import AsyncExitStack
 from pathlib import Path
@@ -13,6 +14,7 @@ from knovum_agent_runtime.contracts.generated.control import (
     AgentControl,
     AgentControlOperation,
     AgentExecute,
+    AgentExecutionState,
     AgentInitialize,
     AgentPruneThreads,
     AgentReady,
@@ -29,6 +31,9 @@ Model = TypeVar("Model", bound=BaseModel)
 
 
 def parameters(model: type[Model], value: Any) -> Model:
+    # The wire value arrives as plain Python objects, but the generated contract is validated in
+    # JSON mode: StrEnum members and other JSON coercions are only defined there, so the value is
+    # serialized once to enter that mode. transport.reject_nonfinite has already bounded it.
     try:
         return model.model_validate_json(json.dumps(value, allow_nan=False))
     except (ValidationError, ValueError):
@@ -53,7 +58,10 @@ class Server:
                 from knovum_agent_runtime.execution import Execution
 
                 self.execution = Execution(request, self.saver, self.peer)
-                return await self.execution.run()
+                observation = await self.execution.run()
+                if observation.state == AgentExecutionState.completed:
+                    self.execution = None
+                return observation
             case "agentRuntime.control":
                 control = parameters(AgentControl, value)
                 if self.execution is None or control.identity != self.execution.request.identity:
@@ -81,7 +89,7 @@ class Server:
             case "agentRuntime.shutdown":
                 if self.execution is not None:
                     self.execution.cancel()
-                self.peer.close()
+                self.peer.request_shutdown()
                 return None
         raise HostRejected(-32601, "agent-runtime-method-not-found")
 
@@ -96,7 +104,14 @@ class Server:
         path.parent.mkdir(parents=True, exist_ok=True)
         self.saver = await self.lifetime.enter_async_context(AsyncSqliteSaver.from_conn_string(str(path)))
         await self.saver.setup()
+        # Pre-import the execution graph stack in the background so a warmed idle process is
+        # immediately ready for Turn 1 without blocking the initialize handshake.
+        asyncio.get_running_loop().call_soon(self._schedule_warm_imports)
         return AgentReady(protocol_version=PROTOCOL_VERSION, graph_version=GRAPH_VERSION)
+
+    def _schedule_warm_imports(self) -> None:
+        task = asyncio.create_task(asyncio.to_thread(importlib.import_module, "knovum_agent_runtime.execution"))
+        task.add_done_callback(lambda completed: completed.exception() if not completed.cancelled() else None)
 
 
 async def serve() -> None:

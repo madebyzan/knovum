@@ -11,9 +11,32 @@
     "text": "텍스트 생성",
     "vision": "시각적 이해",
     "image": "이미지 생성",
-    "video": "비디오 생성"
+    "video": "비디오 생성",
+    "matchCatalog": "카탈로그에 맞추기",
+    "notInCatalog": "카탈로그에 {capabilities}이(가) 없어 호출이 실패할 수 있습니다.",
+    "notInCatalogHint": "카탈로그에 따르면 이 모델은 이 기능을 지원하지 않습니다.",
+    "releasesDefaults": "저장하면 {purposes}의 기본 모델이 해제됩니다.",
+    "embedding": "임베딩"
   },
-  "inUse": "사용중인 모델입니다. 선택한 기능이나 모델을 제거하기 전에 작업 기본값을 변경하세요.",
+  "spec": {
+    "title": "모델 사양",
+    "checking": "모델 사양 확인 중…",
+    "references": {
+      "label": "참조 이미지",
+      "count": "최대 {count}장"
+    },
+    "perImageSize": "개당 {size}",
+    "frames": "화면 비율",
+    "durations": {
+      "label": "길이",
+      "seconds": "{seconds}초"
+    },
+    "provenance": {
+      "label": "출처",
+      "catalog": "카탈로그 확인됨",
+      "protocol": "제공자 기본 프로토콜"
+    }
+  },
   "title": "모델",
   "count": "{count} 모델",
   "add": "모델 추가",
@@ -22,5 +45,10 @@
   "builtinAgent": {
     "enabled": "내장 Agent에 사용",
     "help": "도구 호출을 지원하는 모델만 사용할 수 있습니다. 컨텍스트 및 출력 한도는 모델에 따라 자동으로 감지됩니다."
-  }
+  },
+  "fetchModels": "사용 가능한 모델 가져오기",
+  "selectModel": "모델 선택",
+  "fetchingModels": "모델 목록을 불러오는 중…",
+  "noModelsFound": "이 엔드포인트에서 반환된 모델이 없습니다.",
+  "noMatchingModels": "일치하는 모델이 없습니다. 사용자 지정 ID를 직접 입력할 수 있습니다."
 }

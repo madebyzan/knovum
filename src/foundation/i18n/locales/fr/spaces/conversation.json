@@ -12,19 +12,66 @@
     "manage": "Configurer les modèles et les agents…"
   },
   "empty": {
-    "title": "Essayez l'une de ces tâches",
-    "topic": "[sujet]",
-    "search": "Rechercher les sources",
-    "searchPrompt": "Recherchez des sources sur {topic} dans cet espace de travail et indiquez la provenance de chacune.",
-    "document": "Créer un document",
-    "documentPrompt": "Créez un document de présentation modifiable à partir de sources sur {topic} dans cet espace de travail.",
-    "compare": "Comparer les idées",
-    "comparePrompt": "Comparez les idées sur {topic} dans cet espace de travail, y compris les points communs, les différences et les preuves."
+    "title": "Commencer dans cet espace",
+    "emptySpaceSummary": "Cet espace est vide — posez une question ou déposez des pages web, fichiers et médias sur le canevas.",
+    "overview": "Cartographier l’espace",
+    "overviewDesc": "Résumer thèmes clés, constats et liens entre les sources",
+    "overviewPrompt": "Analyse les sources de cet espace et résume les thèmes clés, les principaux constats et leurs liens en citant chaque source.",
+    "brief": "Rédiger une note de synthèse",
+    "briefDesc": "Synthétiser les sources dans un document modifiable sur le canevas",
+    "briefPrompt": "Synthétise les sources de cet espace dans une note de recherche claire et modifiable sur le canevas, avec les citations clés.",
+    "compare": "Comparer les points de vue",
+    "compareDesc": "Faire ressortir convergences, divergences et preuves",
+    "comparePrompt": "Compare les principaux points de vue présents dans cet espace en listant les points communs, les divergences et les preuves citées.",
+    "draft": "Ébaucher un plan",
+    "draftDesc": "Créer une note structurée ou un plan de recherche sur le canevas",
+    "draftPrompt": "Crée sur le canevas un plan de recherche structuré couvrant le contexte, les questions clés et les sources à réunir.",
+    "plan": "Structurer un cadre d’étude",
+    "planDesc": "Décomposer les axes d’analyse et les sources à collecter",
+    "planPrompt": "Aide-moi à définir un cadre de recherche clair : axes principaux, angles de vérification et types de sources à rassembler.",
+    "recentHeading": "Récents",
+    "suggestionsHeading": "Commencer par",
+    "sources": {
+      "notes": "{count} note | {count} notes",
+      "documents": "{count} fichier | {count} fichiers",
+      "webpages": "{count} page web | {count} pages web",
+      "media": "{count} média | {count} médias",
+      "objects": "{count} objet | {count} objets"
+    },
+    "selectionSingle": "Analyser « {title} »",
+    "selectionSingleDesc": "Synthétiser les points clés, implications et questions de suivi de l’élément sélectionné",
+    "selectionSinglePrompt": "Concentre-toi sur « {title} » dans la sélection jointe : synthétise ses points clés, ses implications et les questions à creuser.",
+    "selectionMulti": "Analyser {count} éléments sélectionnés",
+    "selectionMultiDesc": "Relier les idées, comparer les détails et synthétiser la sélection du canevas",
+    "selectionMultiPrompt": "Analyse les {count} éléments sélectionnés joints : fais ressortir les liens, les tensions et une synthèse citée.",
+    "takeaways": "Extraire les points clés",
+    "takeawaysDesc": "Dégager les thèses principales, les preuves et les questions ouvertes de cette source",
+    "takeawaysPrompt": "Extrais les points clés, les éléments de preuve et les questions ouvertes de la source de cet espace en citant les passages pertinents.",
+    "gaps": "Identifier les lacunes et pistes",
+    "gapsDesc": "Repérer les angles morts, les preuves manquantes et les prochaines pistes à explorer",
+    "gapsPrompt": "Passe en revue les sources de cet espace pour repérer les angles morts, les preuves manquantes et les questions prioritaires.",
+    "actions": "Transformer en plan d’action",
+    "actionsDesc": "Extraire des étapes concrètes, des décisions et des livrables à partir de ces notes",
+    "actionsPrompt": "Transforme le contenu de cet espace en plan d’action structuré avec étapes concrètes, décisions à prendre et livrables.",
+    "questions": "Explorer les questions clés",
+    "questionsDesc": "Générer des questions ciblées et des hypothèses initiales à étudier",
+    "questionsPrompt": "Aide-moi à formuler des questions de départ pertinentes, des hypothèses de travail et des angles d’analyse sur ce sujet.",
+    "decision": "Rédiger une note de décision",
+    "decisionDesc": "Poser les options, compromis et critères d’évaluation dans une note sur le canevas",
+    "decisionPrompt": "Crée sur le canevas une note de décision structurée présentant l’objectif, les options, les compromis et les critères d’évaluation.",
+    "contextHeading": "Dans cet espace"
   },
   "input": {
-    "placeholder": "Décrire une tâche pour l'agent…",
+    "placeholder": "Posez une question sur cet espace ou décrivez ce qu’il faut créer…",
     "send": "Envoyer",
-    "shortcutHint": "Entrée"
+    "shortcutHint": "Entrée",
+    "blocked": {
+      "emptyPrompt": "Saisissez une question ou une instruction à envoyer",
+      "noTarget": "Configurez un modèle ou un agent disponible pour envoyer",
+      "notReady": "Préparation de la conversation…",
+      "pickingFiles": "Terminez d’abord la sélection de fichiers",
+      "unresolvedFiles": "Rattachez ou retirez d’abord les fichiers externes indisponibles"
+    }
   },
   "conversations": {
     "preparing": "Démarrage de la conversation…",
@@ -73,7 +120,8 @@
     "search": "Rechercher des ressources dans cet espace de travail",
     "none": "Aucune ressource correspondante",
     "remove": "Supprimer la ressource : {name}",
-    "preview": "Ressource d'aperçu : {name}"
+    "preview": "Ressource d'aperçu : {name}",
+    "addSelectedOne": "Joindre la sélection · {title}"
   },
   "uploads": {
     "sizeError": "Les fichiers ne peuvent pas être vides. Les images doivent faire au maximum 10 Mio ; autres fichiers au maximum 20 Mio.",
@@ -101,28 +149,32 @@
   },
   "messages": {
     "copy": "Copier le message",
-    "copied": "Copié",
     "copyFailed": "Impossible de copier le message. Essayer à nouveau.",
     "new": "Aller au dernier",
     "loadOlder": "Charger les messages antérieurs"
   },
   "regenerate": "Régénérer",
-  "stop": "Arrêt",
   "sources": "Sources · {count}",
   "actions": {
     "viewCreated": "Localiser le résultat"
   },
   "activity": {
+    "thinking": "Réflexion…",
+    "thought": "A réfléchi",
+    "thoughtFor": "A réfléchi pendant {seconds} s",
     "generating": "Générer une réponse…",
     "running": "Travail · Action {count} | Travailler · Actions {count}",
-    "finished": "Terminé · Action {count} | Terminé · Actions {count}",
-    "recorded": "Activité · Action {count} | Activité · Actions {count}",
     "tool": "Action de l'outil",
     "invalidResult": "Les résultats de la recherche n'ont pas pu être affichés",
     "noSources": "Aucune source correspondante",
-    "plan": "Plan"
+    "plan": "Plan",
+    "thoughtForMinutes": "Réflexion pendant {minutes} min {seconds} s",
+    "actionsCount": "{count} action | {count} actions",
+    "runningTool": "Exécution de {title}",
+    "input": "Entrée",
+    "output": "Sortie"
   },
-  "askSelection": "Demander la sélection",
+  "askSelection": "Demander à Knovum",
   "extensions": {
     "label": "Extensions de conversation",
     "unavailable": "Une extension sélectionnée n'est pas disponible. Vérifiez la sélection.",

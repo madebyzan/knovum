@@ -12,7 +12,11 @@
     "dictationPermissionDenied": "Das Betriebssystem hat das Einfügen von Text blockiert. Der erkannte Text ist unten erhalten.",
     "dictationEmptyResult": "Es wurde kein einfügbarer Text erkannt.",
     "dictationInsertionFailed": "Das Einfügen des Textes ist fehlgeschlagen. Der erkannte Text ist unten erhalten.",
-    "dictationFailed": "Das Diktat konnte nicht abgeschlossen werden."
+    "dictationFailed": "Das Diktat konnte nicht abgeschlossen werden.",
+    "localResourceUnavailable": "Das lokale Transkriptionsmodell konnte nicht vorbereitet werden; die Aufnahme wurde nicht gestartet. Prüfen Sie die Diktat-Ressourcen und versuchen Sie es erneut.",
+    "audioCaptureFailed": "Die Audioaufnahme war während der Aufnahme fehlerhaft. Prüfen Sie das ausgewählte Mikrofon und versuchen Sie es erneut.",
+    "dictationTargetUnavailable": "Die Anwendung für das Diktat ist nicht mehr verfügbar. Fokussieren Sie das Zielfenster und versuchen Sie es erneut.",
+    "dictationAudioCacheFailed": "Das aufgenommene Audio konnte nicht auf dem Datenträger zwischengespeichert werden; nichts wurde transkribiert. Prüfen Sie den freien Speicherplatz und versuchen Sie es erneut."
   },
   "result": {
     "title": "Diktierergebnis",

@@ -10,7 +10,7 @@ use crate::spaces::derivation::pending_output::{
 use crate::spaces::derivation::placement::OutputFrame;
 
 mod image;
-mod media;
+mod video;
 
 /// A single-source transform reads one pinned source, so its request is that pin and nothing else.
 pub(super) fn pin_single_source(
@@ -23,7 +23,7 @@ pub(super) fn pin_single_source(
         image::request(inputs, request)?;
     }
     if action_id == "add-video-subtitles" {
-        media::subtitled_video_request(inputs, request)?;
+        video::subtitled_video_request(inputs, request)?;
     }
     Ok(())
 }
@@ -100,19 +100,54 @@ fn build_pending_output_content(
         }));
     }
     let output = match action_id {
-        "draft-document" | "draft-script" | "summarize-meeting" | "draft-social-post" => {
-            PendingOutputContent {
-                kind: "markdown",
-                data: json!({
-                    "kind":"markdown","title":title,"text":"","derivationState":"pending"
-                }),
-                lineage: "Grounded document drafted from selected knowledge",
+        "generate-document" => {
+            let output_format: crate::spaces::actions::catalog::parameters::DocumentOutputFormat =
+                match parameters.get("outputFormat") {
+                    Some(value) => serde_json::from_value(value.clone())
+                        .map_err(crate::spaces::db::json_error)?,
+                    None => Default::default(),
+                };
+            match output_format.render_format() {
+                None => PendingOutputContent {
+                    kind: "markdown",
+                    data: json!({
+                        "kind":"markdown","title":title,"text":"","derivationState":"pending"
+                    }),
+                    lineage: "Grounded document generated from selected knowledge",
+                },
+                Some(render_format) => PendingOutputContent {
+                    kind: "file",
+                    data: super::super::document_rendering::pending_file_payload(
+                        app,
+                        "generated",
+                        &title,
+                        render_format,
+                    )?,
+                    lineage: "Grounded document generated from selected knowledge",
+                },
             }
         }
-        "generate-visualization" | "generate-image" => PendingOutputContent {
+        "render-document" => {
+            let format: crate::spaces::actions::catalog::parameters::RenderDocumentFormat =
+                serde_json::from_value(
+                    parameters
+                        .get("format")
+                        .cloned()
+                        .ok_or("action-input-invalid: render-document requires format")?,
+                )
+                .map_err(crate::spaces::db::json_error)?;
+            PendingOutputContent {
+                kind: "file",
+                data: super::super::document_rendering::pending_file_payload(
+                    app, "rendered", &title, format,
+                )?,
+                lineage: "Document rendered from selected Space content",
+            }
+        }
+        "generate-image" => PendingOutputContent {
             kind: "image",
             data: generated_image_content(app, &title)?,
-            lineage: "Visualization generated from selected knowledge",
+            lineage: "Image generated from selected knowledge",
         },
         "split-image-layers" => PendingOutputContent {
             kind: "image",
@@ -135,7 +170,7 @@ fn build_pending_output_content(
         },
         "add-video-subtitles" => PendingOutputContent {
             kind: "video",
-            data: media::build_subtitled_video_content(app, &title)?,
+            data: video::build_subtitled_video_content(app, &title)?,
             lineage: "Subtitle video created from source video knowledge",
         },
         _ => return Ok(None),

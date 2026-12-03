@@ -1,13 +1,30 @@
 {
   "kinds": {
-    "image": "Gerador de imagens",
-    "video": "Gerador de vídeos",
-    "document": "Gerador de documentos"
+    "image": "Imagem",
+    "video": "Vídeo",
+    "document": "Documento"
   },
   "placeholder": {
-    "document": "Descreva o objetivo, a estrutura e os pontos principais do documento",
-    "image": "Descreva a imagem que você quer; adicione referências",
-    "video": "Descreva a cena, a ação, a câmera e o estilo"
+    "document": "Objetivo, estrutura e pontos principais",
+    "image": "Descreva a imagem",
+    "video": "Assunto, ação, câmera e estilo"
+  },
+  "inputMode": "Gerar a partir de",
+  "inputModes": {
+    "textToVideo": "Texto",
+    "imageToVideo": "Um primeiro quadro",
+    "firstLastFrame": "Primeiro e último quadro",
+    "referenceImages": "Imagens de referência"
+  },
+  "frames": {
+    "first": {
+      "label": "Primeiro quadro",
+      "add": "Adicionar o primeiro quadro"
+    },
+    "last": {
+      "label": "Último quadro",
+      "add": "Adicionar o último quadro"
+    }
   },
   "references": {
     "add": "Adicionar referências",
@@ -15,22 +32,43 @@
     "upload": "Enviar arquivo…",
     "picking": "Clique em um conteúdo do canvas para adicioná-lo como referência",
     "refused": "“{title}” não tem nada legível e não pode ser uma referência",
-    "done": "Concluir",
     "preparing": "{title} · preparando",
     "unreadable": "{title} · ilegível",
     "remove": "Remover {title}",
     "blocked": {
       "preparing": "As referências ainda estão sendo preparadas",
-      "unreadable": "Remova primeiro as referências ilegíveis"
+      "unreadable": "Remova primeiro as referências ilegíveis",
+      "onePicture": "Anexe uma imagem como primeiro quadro",
+      "twoPictures": "Anexe uma imagem para cada quadro",
+      "pictureRange": "Anexe entre uma e {count} imagens",
+      "pictureLimit": "Este modelo lê no máximo {count} imagens; remova as demais"
     }
   },
   "aspectRatio": "Proporção",
   "duration": "Duração",
+  "adjusted": "Ajustado para o que este modelo publica: {choices}",
+  "adjustedChoices": {
+    "inputMode": "o modo de entrada",
+    "aspectRatio": "a proporção",
+    "durationSeconds": "a duração"
+  },
   "generate": "Gerar",
   "generating": "Gerando…",
+  "blocked": {
+    "emptyPrompt": "Digite um comando para gerar",
+    "noTarget": "Configure um modelo disponível para gerar"
+  },
   "task": {
     "document": "Gerando documento",
     "image": "Gerando imagem",
     "video": "Gerando vídeo"
+  },
+  "outputFormat": "Formato de saída",
+  "outputFormats": {
+    "markdown": "Markdown",
+    "pdf": "PDF",
+    "docx": "Word (.docx)",
+    "pptx": "Slides (.pptx)",
+    "txt": "Texto simples"
   }
 }

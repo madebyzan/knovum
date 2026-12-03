@@ -5,9 +5,6 @@
     "action": "Restore Space",
     "failed": "Could not restore Space"
   },
-  "load": {
-    "failed": "Could not load archived Spaces"
-  },
   "delete": {
     "action": "Delete permanently",
     "title": "Permanently delete “{title}”?",

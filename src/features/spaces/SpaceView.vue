@@ -1,36 +1,64 @@
 <script setup lang="ts">
 import { AlertTriangle } from "@lucide/vue";
 import { storeToRefs } from "pinia";
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, shallowRef } from "vue";
+import { SplitterGroup, SplitterPanel } from "reka-ui";
+import {
+  computed,
+  defineAsyncComponent,
+  inject,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  provide,
+  shallowRef,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { normalizeError } from "../../foundation/errors/app-error";
 import { getErrorMessage } from "../../foundation/errors/error-format";
 import { registerWindowCloseCommit } from "../../foundation/lifecycle/window-close-coordinator";
+import { usePreferencesStore } from "../../foundation/preferences/preferences-store";
 import { overlayScopeVisibleKey } from "../../shared/contracts/overlay-scope-visibility";
 import UiButton from "../../shared/ui/UiButton.vue";
+import UiSplitterHandle from "../../shared/ui/UiSplitterHandle.vue";
 import SpaceCanvas from "./canvas/presentation/SpaceCanvas.vue";
 import { selectAndRevealSpaceNode } from "./canvas/selection-actions";
-import { useContextDock } from "./canvas/use-context-dock";
-import { restoreConversationRuns } from "./conversation/conversation-run-observation";
+import { restoreConversationRuns } from "./conversations/conversation-run-observation";
 import { enrichmentProjectionKey } from "./enrichment/enrichment-projection-key";
 import { useEnrichmentTaskProjection } from "./enrichment/use-enrichment-task-projection";
 import SpaceImageEditLeaveDialog from "./image-editing/presentation/SpaceImageEditLeaveDialog.vue";
-import SpaceAudioRecordingDock from "./media/presentation/SpaceAudioRecordingDock.vue";
+import { SOURCE_READER_WIDTH_MAX, SOURCE_READER_WIDTH_MIN } from "./reading/source-reader-target";
 import { useSpaceStore } from "./session/space-store";
-import SpaceLibrary from "./workspace/presentation/library/SpaceLibrary.vue";
 import SpaceEditorSurfaces from "./workspace/presentation/SpaceEditorSurfaces.vue";
 
+/**
+ * Surfaces that a Space shows only on demand — a reader pane, the library, the recording dock and
+ * two dialogs — stay out of the eager workspace chunk; each resolves on first use.
+ */
+const SpaceSourceReader = defineAsyncComponent(() => import("./reading/presentation/SpaceSourceReader.vue"));
+const SpaceLibrary = defineAsyncComponent(() => import("./workspace/presentation/library/SpaceLibrary.vue"));
+const SpaceAudioRecordingDock = defineAsyncComponent(
+  () => import("./media/presentation/SpaceAudioRecordingDock.vue"),
+);
+const SpaceKnowledgeHealthDialog = defineAsyncComponent(
+  () => import("./knowledge/presentation/SpaceKnowledgeHealthDialog.vue"),
+);
+const SpaceGlobalFind = defineAsyncComponent(() => import("./search/presentation/SpaceGlobalFind.vue"));
+
 const store = useSpaceStore();
+const preferences = usePreferencesStore();
 const workspaceVisible = inject(overlayScopeVisibleKey)!;
-const canvasVisible = computed(() => workspaceVisible.value && store.workbench.canvas);
+const readerActive = computed(() => Boolean(store.readingTarget && store.workbench.canvas));
+const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
+const canvasVisible = computed(
+  () => workspaceVisible.value && store.workbench.canvas && !readerFocused.value,
+);
 const { ready, surface } = storeToRefs(store);
 const { t } = useI18n();
 const initializationError = shallowRef<Error>();
 const initializing = shallowRef(false);
 onBeforeUnmount(registerWindowCloseCommit(store.commitActiveSession));
-const dock = useContextDock();
 const enrichmentJobs = useEnrichmentTaskProjection({
   ready,
   openNode: async (spaceId, nodeId) => {
@@ -39,7 +67,7 @@ const enrichmentJobs = useEnrichmentTaskProjection({
       throw new Error(t("spaces.processing.nodeUnavailable"));
     await nextTick();
     selectAndRevealSpaceNode(nodeId);
-    dock.openInspect();
+    store.openSourceReader({ nodeId, pane: "read" });
   },
 });
 provide(enrichmentProjectionKey, enrichmentJobs);
@@ -49,7 +77,7 @@ async function initialize() {
   initializing.value = true;
   initializationError.value = undefined;
   try {
-    await store.initialize(t("spaces.space.inbox"));
+    await store.initialize(t("spaces.space.inbox"), preferences.restorePreviousWorkspace);
     void restoreConversationRuns().catch((caught: unknown) => {
       toast.error(getErrorMessage(caught));
     });
@@ -64,7 +92,7 @@ onMounted(() => void initialize());
 </script>
 
 <template>
-  <main class="relative isolate flex h-full min-h-0 flex-col bg-surface-canvas">
+  <div class="relative isolate flex h-full min-h-0 flex-col bg-surface-canvas">
     <div v-if="initializationError" class="grid h-full place-items-center p-8 text-center">
       <div class="max-w-sm">
         <AlertTriangle class="mx-auto size-7 text-fg-warning" />
@@ -78,9 +106,32 @@ onMounted(() => void initialize());
     </div>
     <div v-else-if="store.ready" class="flex min-h-0 flex-1 flex-col">
       <div class="relative min-h-0 flex-1">
-        <section class="absolute inset-0 outline-none">
-          <SpaceCanvas :rendering-enabled="canvasVisible" />
-        </section>
+        <SplitterGroup direction="horizontal" class="absolute inset-0 outline-none">
+          <template v-if="readerActive">
+            <SplitterPanel
+              :key="`source-reader:${store.activeSpaceId ?? ''}:${readerFocused ? 'focus' : 'split'}`"
+              id="source-reader"
+              :order="1"
+              :min-size="readerFocused ? 100 : SOURCE_READER_WIDTH_MIN"
+              :default-size="readerFocused ? 100 : store.readerWidth"
+              :max-size="readerFocused ? 100 : SOURCE_READER_WIDTH_MAX"
+              class="flex min-h-0 flex-col"
+              @resize="(size) => !readerFocused && store.setReaderWidth(size)"
+            >
+              <SpaceSourceReader host="canvas" />
+            </SplitterPanel>
+            <UiSplitterHandle v-if="!readerFocused" />
+          </template>
+          <SplitterPanel
+            v-show="!readerFocused"
+            id="space-canvas"
+            :order="2"
+            :min-size="readerFocused ? 0 : 32"
+            class="relative flex min-h-0 flex-col outline-none"
+          >
+            <SpaceCanvas :rendering-enabled="canvasVisible" />
+          </SplitterPanel>
+        </SplitterGroup>
         <SpaceAudioRecordingDock
           class="pointer-events-auto absolute bottom-3 left-1/2 z-50 -translate-x-1/2"
         />
@@ -89,7 +140,9 @@ onMounted(() => void initialize());
         </section>
         <SpaceEditorSurfaces />
         <SpaceImageEditLeaveDialog />
+        <SpaceKnowledgeHealthDialog v-model:open="store.knowledgeHealthOpen" />
+        <SpaceGlobalFind v-if="store.globalFindOpen" v-model:open="store.globalFindOpen" />
       </div>
     </div>
-  </main>
+  </div>
 </template>

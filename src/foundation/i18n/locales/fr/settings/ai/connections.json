@@ -14,5 +14,9 @@
   },
   "credentials": {
     "saveFailed": "Connexion enregistrée, mais la clé n'a pas pu être enregistrée. Essayer à nouveau"
-  }
+  },
+  "connectOllama": "Connecter Ollama ({count})",
+  "ollamaConnected": "Ollama local connecté ({count} modèles)",
+  "endpointPreset": "Version du point de terminaison",
+  "customEndpoint": "Sélectionner ou saisir une URL de base"
 }

@@ -8,7 +8,6 @@
     "auditions": "Resultados de la audición"
   },
   "name": "Nombre de voz",
-  "add": "Agregar",
   "usage": "Hora referenciada {count} | Horarios de referencia {count}",
   "revise": "Nueva revisión",
   "history": "Historial de revisiones",

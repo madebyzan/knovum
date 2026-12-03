@@ -1,13 +1,30 @@
 {
   "kinds": {
-    "image": "Bildgenerator",
-    "video": "Videogenerator",
-    "document": "Dokumentgenerator"
+    "image": "Bild",
+    "video": "Video",
+    "document": "Dokument"
   },
   "placeholder": {
-    "document": "Beschreibe Ziel, Aufbau und Kernpunkte des Dokuments",
-    "image": "Beschreibe das gewünschte Bild; füge Referenzen hinzu",
-    "video": "Beschreibe Szene, Handlung, Kamera und Stil"
+    "document": "Ziel, Struktur und Kernpunkte",
+    "image": "Beschreibe das Bild",
+    "video": "Motiv, Handlung, Kamera und Stil"
+  },
+  "inputMode": "Erzeugen aus",
+  "inputModes": {
+    "textToVideo": "Text",
+    "imageToVideo": "Ein erstes Bild",
+    "firstLastFrame": "Erstes und letztes Bild",
+    "referenceImages": "Referenzbilder"
+  },
+  "frames": {
+    "first": {
+      "label": "Erstes Bild",
+      "add": "Erstes Bild hinzufügen"
+    },
+    "last": {
+      "label": "Letztes Bild",
+      "add": "Letztes Bild hinzufügen"
+    }
   },
   "references": {
     "add": "Referenzen hinzufügen",
@@ -15,22 +32,43 @@
     "upload": "Datei hochladen…",
     "picking": "Klicke auf Inhalte der Leinwand, um sie als Referenz hinzuzufügen",
     "refused": "„{title}“ enthält nichts Lesbares und kann keine Referenz sein",
-    "done": "Fertig",
     "preparing": "{title} · wird vorbereitet",
     "unreadable": "{title} · nicht lesbar",
     "remove": "{title} entfernen",
     "blocked": {
       "preparing": "Referenzen werden noch vorbereitet",
-      "unreadable": "Entferne zuerst nicht lesbare Referenzen"
+      "unreadable": "Entferne zuerst nicht lesbare Referenzen",
+      "onePicture": "Hänge ein Bild als erstes Bild an",
+      "twoPictures": "Hänge ein Bild für den Anfang und eines für das Ende an",
+      "pictureRange": "Hänge zwischen einem und {count} Bildern an",
+      "pictureLimit": "Dieses Modell liest höchstens {count} Bilder; entferne die übrigen"
     }
   },
   "aspectRatio": "Seitenverhältnis",
   "duration": "Dauer",
+  "adjusted": "An das angepasst, was dieses Modell angibt: {choices}",
+  "adjustedChoices": {
+    "inputMode": "der Eingabemodus",
+    "aspectRatio": "das Seitenverhältnis",
+    "durationSeconds": "die Dauer"
+  },
   "generate": "Generieren",
   "generating": "Wird generiert…",
+  "blocked": {
+    "emptyPrompt": "Eingabeaufforderung zum Generieren eingeben",
+    "noTarget": "Verfügbares Modell zum Generieren konfigurieren"
+  },
   "task": {
     "document": "Dokument wird erstellt",
     "image": "Bild wird erstellt",
     "video": "Video wird erstellt"
+  },
+  "outputFormat": "Ausgabeformat",
+  "outputFormats": {
+    "markdown": "Markdown",
+    "pdf": "PDF",
+    "docx": "Word (.docx)",
+    "pptx": "Folien (.pptx)",
+    "txt": "Klartext"
   }
 }

@@ -45,22 +45,7 @@ impl VideoGenerationCapability for DoubaoVideoAdapter {
             let client = http_client();
 
             let model = ctx.model.as_str();
-
-            let mut content = vec![serde_json::json!({
-                "type": "text",
-                "text": req.prompt,
-            })];
-            if let Some(first_image) = req.reference_images.first() {
-                content.push(serde_json::json!({
-                    "type": "image_url",
-                    "image_url": { "url": first_image }
-                }));
-            }
-
-            let body = serde_json::json!({
-                "model": model,
-                "content": content,
-            });
+            let body = super::request::task_payload(model, req);
 
             let submission_response = client
                 .post(format!("{endpoint}/contents/generations/tasks"))
@@ -68,9 +53,9 @@ impl VideoGenerationCapability for DoubaoVideoAdapter {
                 .json(&body)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let submission_response: TaskSubmitResponse =
                 response::read_json(submission_response, response::MAX_CONTROL_JSON_BYTES).await?;
 
@@ -108,9 +93,9 @@ impl VideoGenerationCapability for DoubaoVideoAdapter {
                 .bearer_auth(secret)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let query_response: TaskStatusResponse =
                 response::read_json(query_response, response::MAX_CONTROL_JSON_BYTES).await?;
 
@@ -157,8 +142,4 @@ impl VideoGenerationCapability for DoubaoVideoAdapter {
             crate::ai::capabilities::video::materialize(self, ctx, req, cancellation, stage).await
         })
     }
-}
-
-fn provider_err(e: impl std::fmt::Display) -> AppError {
-    AppError::new("provider_request_failed", e.to_string())
 }

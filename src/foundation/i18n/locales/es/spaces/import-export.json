@@ -6,12 +6,13 @@
     "add": "Agregar sitio web",
     "description": "Guarde la web URL y extraiga el título y el resumen.",
     "previewUnavailable": "No se pudieron recuperar los detalles del sitio web. El URL se guarda; Vuelva a intentarlo desde los detalles.",
-    "refresh": "Actualizar contenido web",
+    "refresh": "Actualizar información de la página",
     "loading": "Obteniendo metadatos web…",
     "refreshFailed": "No se pudo recuperar el contenido web"
   },
   "preview": {
-    "system": "Vista previa",
+    "quickLook": "Vista previa",
+    "system": "Abrir",
     "show": "Vista previa",
     "instantUnavailable": {
       "title": "Sin vista previa instantánea",
@@ -64,6 +65,5 @@
     "resource": "Importando recurso",
     "preparing": "Copiando y verificando recursos...",
     "processing": "Análisis de recursos…"
-  },
-  "openInEditor": "Abrir en editor externo"
+  }
 }

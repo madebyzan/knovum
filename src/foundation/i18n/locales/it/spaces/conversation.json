@@ -12,19 +12,66 @@
     "manage": "Configura modelli e agenti..."
   },
   "empty": {
-    "title": "Prova una di queste attività",
-    "topic": "[argomento]",
-    "search": "Trova fonti",
-    "searchPrompt": "Trova le fonti su {topic} in quest'area di lavoro ed elenca da dove provengono ciascuna.",
-    "document": "Crea un documento",
-    "documentPrompt": "Crea un documento di panoramica modificabile dalle fonti su {topic} in questa area di lavoro.",
-    "compare": "Confronta idee",
-    "comparePrompt": "Confronta le idee su {topic} in questo spazio di lavoro, compresi i punti comuni, le differenze e le prove."
+    "title": "Inizia da questo spazio",
+    "emptySpaceSummary": "Questo spazio è vuoto — fai una domanda o trascina pagine web, file e media sulla tela.",
+    "overview": "Mappa lo spazio",
+    "overviewDesc": "Riassumi temi principali, risultati chiave e connessioni tra le fonti",
+    "overviewPrompt": "Esamina le fonti in questo spazio e riassumi i temi centrali, i risultati chiave e i collegamenti tra loro citando ogni fonte.",
+    "brief": "Crea un brief di ricerca",
+    "briefDesc": "Sintetizza le fonti in un documento modificabile sulla tela",
+    "briefPrompt": "Sintetizza le fonti in questo spazio in un brief di ricerca chiaro e modificabile sulla tela, con citazioni per i punti principali.",
+    "compare": "Confronta punti di vista",
+    "compareDesc": "Evidenzia convergenze, divergenze e prove tra le fonti",
+    "comparePrompt": "Confronta i principali punti di vista presenti nelle fonti di questo spazio, indicando punti comuni, divergenze e prove citate.",
+    "draft": "Abbozza una scaletta",
+    "draftDesc": "Crea una nota strutturata o una scaletta di ricerca sulla tela",
+    "draftPrompt": "Crea sulla tela una scaletta di ricerca strutturata con contesto, domande chiave e fonti da raccogliere.",
+    "plan": "Imposta un quadro di ricerca",
+    "planDesc": "Scomponi dimensioni, angolazioni e fonti da raccogliere",
+    "planPrompt": "Aiutami a definire un quadro di ricerca chiaro: dimensioni principali, angoli di verifica e tipi di fonti utili.",
+    "recentHeading": "Recenti",
+    "suggestionsHeading": "Inizia con",
+    "sources": {
+      "notes": "{count} nota | {count} note",
+      "documents": "{count} file | {count} file",
+      "webpages": "{count} pagina web | {count} pagine web",
+      "media": "{count} file multimediale | {count} file multimediali",
+      "objects": "{count} oggetto | {count} oggetti"
+    },
+    "selectionSingle": "Approfondisci «{title}»",
+    "selectionSingleDesc": "Estrai punti chiave, implicazioni e domande di approfondimento dall’elemento selezionato",
+    "selectionSinglePrompt": "Concentrati su «{title}» nella selezione allegata: sintetizza punti chiave, implicazioni e domande di approfondimento.",
+    "selectionMulti": "Analizza {count} elementi selezionati",
+    "selectionMultiDesc": "Collega idee, confronta dettagli e sintetizza ciò che hai selezionato sul canvas",
+    "selectionMultiPrompt": "Analizza i {count} elementi selezionati allegati: evidenzia collegamenti, divergenze e una sintesi con citazioni.",
+    "takeaways": "Estrai i punti chiave",
+    "takeawaysDesc": "Sintetizza tesi principali, prove a supporto e domande aperte da questa fonte",
+    "takeawaysPrompt": "Estrai i punti chiave, le prove a supporto e le domande aperte dalla fonte in questo Space citando le parti rilevanti.",
+    "gaps": "Trova lacune e prossime domande",
+    "gapsDesc": "Individua punti ciechi, prove mancanti e direzioni concrete da esplorare",
+    "gapsPrompt": "Esamina le fonti in questo Space per individuare punti ciechi, prove mancanti e le domande più utili da approfondire.",
+    "actions": "Trasforma in piano d’azione",
+    "actionsDesc": "Ricava prossimi passi concreti, decisioni e deliverable da queste note",
+    "actionsPrompt": "Trasforma i contenuti di questo Space in un piano d’azione strutturato con prossimi passi, decisioni aperte e deliverable.",
+    "questions": "Esplora domande chiave",
+    "questionsDesc": "Genera domande mirate e ipotesi iniziali da verificare per prime",
+    "questionsPrompt": "Aiutami a formulare domande iniziali mirate, ipotesi di lavoro e angolazioni utili per indagare questo argomento.",
+    "decision": "Imposta un memo decisionale",
+    "decisionDesc": "Ordina opzioni, compromessi e criteri di valutazione in una nota sul canvas",
+    "decisionPrompt": "Crea sul canvas un memo decisionale strutturato con obiettivo, opzioni, compromessi e criteri di valutazione.",
+    "contextHeading": "In questo Space"
   },
   "input": {
-    "placeholder": "Descrivi un compito per l'agente...",
+    "placeholder": "Fai una domanda su questo spazio o descrivi cosa creare…",
     "send": "Invia",
-    "shortcutHint": "Invio"
+    "shortcutHint": "Invio",
+    "blocked": {
+      "emptyPrompt": "Inserisci una domanda o un’istruzione da inviare",
+      "noTarget": "Configura un modello o un agente disponibile per inviare",
+      "notReady": "Preparazione della conversazione…",
+      "pickingFiles": "Completa prima la selezione dei file",
+      "unresolvedFiles": "Riallega o rimuovi prima i file esterni non disponibili"
+    }
   },
   "conversations": {
     "preparing": "Avvio conversazione…",
@@ -73,7 +120,8 @@
     "search": "Cerca risorse in quest'area di lavoro",
     "none": "Nessuna risorsa corrispondente",
     "remove": "Rimuovi risorsa: {name}",
-    "preview": "Risorsa di anteprima: {name}"
+    "preview": "Risorsa di anteprima: {name}",
+    "addSelectedOne": "Allega selezione · {title}"
   },
   "uploads": {
     "sizeError": "I file non possono essere vuoti. Le immagini devono avere una dimensione massima di 10 MiB; altri file al massimo 20 MiB.",
@@ -101,28 +149,32 @@
   },
   "messages": {
     "copy": "Copia messaggio",
-    "copied": "Copiato",
     "copyFailed": "Impossibile copiare il messaggio. Riprova.",
     "new": "Vai all'ultima",
     "loadOlder": "Carica messaggi precedenti"
   },
   "regenerate": "Rigenera",
-  "stop": "Fermare",
   "sources": "Fonti · {count}",
   "actions": {
     "viewCreated": "Localizza risultato"
   },
   "activity": {
+    "thinking": "Sta ragionando…",
+    "thought": "Ha ragionato",
+    "thoughtFor": "Ha ragionato per {seconds} s",
     "generating": "Generazione di risposta…",
     "running": "Funzionante · Azione {count} | Funzionante · Azioni {count}",
-    "finished": "Completato · Azione {count} | Completato · Azioni {count}",
-    "recorded": "Attività · Azione {count} | Attività · Azioni {count}",
     "tool": "Azione strumento",
     "invalidResult": "Impossibile visualizzare i risultati della ricerca",
     "noSources": "Nessuna fonte corrispondente",
-    "plan": "Piano"
+    "plan": "Piano",
+    "thoughtForMinutes": "Ha riflettuto per {minutes} min {seconds} s",
+    "actionsCount": "{count} azione | {count} azioni",
+    "runningTool": "Esecuzione di {title}",
+    "input": "Input",
+    "output": "Output"
   },
-  "askSelection": "Chiedi selezione",
+  "askSelection": "Chiedi a Knovum",
   "extensions": {
     "label": "Estensioni di conversazione",
     "unavailable": "Un'estensione selezionata non è disponibile. Rivedi la selezione.",

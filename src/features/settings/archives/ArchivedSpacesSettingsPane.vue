@@ -11,6 +11,7 @@ import UiButton from "../../../shared/ui/UiButton.vue";
 import UiSettingsEmptyState from "../../../shared/ui/UiSettingsEmptyState.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
 import UiSpinner from "../../../shared/ui/UiSpinner.vue";
+import SettingsLoadFailure from "../components/SettingsLoadFailure.vue";
 import ArchivedSpacesSettingsAction from "./ArchivedSpacesSettingsAction.vue";
 import { useArchiveSettings } from "./use-archive-settings";
 
@@ -48,7 +49,6 @@ async function initialize() {
     await archive.initialize(t("spaces.space.inbox"));
   } catch (error) {
     loadError.value = getErrorMessage(error);
-    toast.error(t("settings.archivedSpaces.load.failed"), { description: loadError.value });
   } finally {
     initializing.value = false;
   }
@@ -79,55 +79,51 @@ function finishSpaceOperation(spaceId: string) {
 </script>
 
 <template>
-  <UiSettingsSection>
-    <ArchivedSpacesSettingsAction />
-    <div
-      v-if="initializing"
-      class="flex items-center gap-2 px-4 py-6 text-caption text-fg-secondary"
-      role="status"
-    >
+  <ArchivedSpacesSettingsAction />
+  <UiSettingsSection v-if="initializing">
+    <div class="flex items-center gap-2 px-4 py-6 text-caption text-fg-secondary" role="status">
       <UiSpinner size="sm" />{{ t("common.loading") }}
     </div>
-    <div
-      v-else-if="loadError"
-      data-testid="archive-load-error"
-      class="flex items-center gap-3 px-4 py-6 text-label text-fg-secondary"
-      role="alert"
+  </UiSettingsSection>
+  <SettingsLoadFailure
+    v-else-if="loadError"
+    data-testid="archive-load-error"
+    role="alert"
+    :message="loadError"
+    :can-reset="false"
+    retry-test-id="archive-retry"
+    @retry="initialize"
+  />
+  <UiSettingsSection v-else>
+    <article
+      v-for="space in archive.spaces.value"
+      :key="space.id"
+      class="flex min-h-14 items-center gap-3 border-b border-stroke-divider px-4 last:border-b-0"
     >
-      <span class="min-w-0 flex-1">{{ loadError }}</span>
-      <UiButton data-testid="archive-retry" size="sm" @click="initialize">{{ t("common.retry") }}</UiButton>
-    </div>
-    <template v-else>
-      <article
-        v-for="space in archive.spaces.value"
-        :key="space.id"
-        class="flex min-h-14 items-center gap-3 border-b border-stroke-divider px-4 last:border-b-0"
+      <Archive class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.55" />
+      <span class="min-w-0 flex-1 truncate text-label font-medium text-fg-primary">{{ space.title }}</span>
+      <UiButton
+        data-testid="archive-restore-space"
+        size="sm"
+        variant="ghost"
+        :disabled="busySpaceIds.has(space.id)"
+        @click="restore(space.id)"
       >
-        <Archive class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.55" />
-        <span class="min-w-0 flex-1 truncate text-label font-medium text-fg-primary">{{ space.title }}</span>
-        <UiButton
-          data-testid="archive-restore-space"
-          size="sm"
-          variant="ghost"
-          :disabled="busySpaceIds.has(space.id)"
-          @click="restore(space.id)"
-        >
-          <RotateCcw class="size-3" />{{ t("settings.archivedSpaces.restore.action") }}
-        </UiButton>
-        <UiButton
-          size="sm"
-          variant="ghost"
-          :disabled="busySpaceIds.has(space.id)"
-          @click="permanentlyDelete(space)"
-        >
-          <Trash2 class="size-3" />{{ t("settings.archivedSpaces.delete.action") }}
-        </UiButton>
-      </article>
-      <UiSettingsEmptyState
-        v-if="archive.spaces.value.length === 0"
-        :icon="Archive"
-        :message="t('settings.archivedSpaces.empty')"
-      />
-    </template>
+        <RotateCcw class="size-3" />{{ t("settings.archivedSpaces.restore.action") }}
+      </UiButton>
+      <UiButton
+        size="sm"
+        variant="ghost"
+        :disabled="busySpaceIds.has(space.id)"
+        @click="permanentlyDelete(space)"
+      >
+        <Trash2 class="size-3" />{{ t("settings.archivedSpaces.delete.action") }}
+      </UiButton>
+    </article>
+    <UiSettingsEmptyState
+      v-if="archive.spaces.value.length === 0"
+      :icon="Archive"
+      :message="t('settings.archivedSpaces.empty')"
+    />
   </UiSettingsSection>
 </template>

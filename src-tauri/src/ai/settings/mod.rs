@@ -1,9 +1,11 @@
 use tauri::{AppHandle, Runtime};
 use tauri_plugin_store::StoreExt;
 
+mod available_models;
 mod builtin_agent;
 pub(crate) mod contracts;
 mod validation;
+pub use available_models::list_available_models;
 pub(crate) use builtin_agent::resolve as resolve_builtin_agent;
 
 pub use contracts::AiSettings;
@@ -11,7 +13,7 @@ use contracts::Envelope;
 
 use super::{
     contracts::ExecutionCapability,
-    models::{ModelExecutionTarget, ModelTargetSelection},
+    contracts::{ModelExecutionTarget, ModelTargetSelection},
     tasks::{TaskExecutionTarget, TaskTargetSelection},
 };
 use crate::foundation::app_error::{AppError, AppResult};
@@ -124,6 +126,17 @@ fn ensure_enabled(
         .any(|agent| agent.kind == kind && agent.enabled)
         .then_some(())
         .ok_or_else(|| AppError::new("agent_unavailable", "Desktop Agent is not enabled"))
+}
+
+pub(crate) fn load_connection<R: Runtime>(
+    app: &AppHandle<R>,
+    connection_id: &str,
+) -> AppResult<contracts::Connection> {
+    load(app)?
+        .connections
+        .into_iter()
+        .find(|connection| connection.id == connection_id)
+        .ok_or_else(|| AppError::invalid("AI connection does not exist"))
 }
 
 fn load<R: Runtime>(app: &AppHandle<R>) -> AppResult<AiSettings> {

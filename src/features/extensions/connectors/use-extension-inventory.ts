@@ -13,5 +13,5 @@ export function useExtensionInventory() {
   const isLoading = computed(
     () => connectors.isPending.value || connections.isPending.value || plugins.isPending.value,
   );
-  return { connectors, connections, pluginById, error, isLoading };
+  return { plugins, connectors, connections, pluginById, error, isLoading };
 }

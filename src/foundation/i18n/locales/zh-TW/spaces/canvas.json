@@ -6,14 +6,8 @@
   },
   "nodeActions": {
     "label": "節點操作",
-    "openOriginal": "打開原文",
     "goToTarget": "前往目標",
-    "viewLarge": "看大圖",
-    "openVideo": "打開視頻",
-    "openAudio": "打開音訊",
-    "viewCode": "檢視程式碼",
-    "openFile": "開啟文件",
-    "export": "匯出"
+    "openLink": "開啟網頁"
   },
   "zoom": {
     "out": "縮小",
@@ -35,7 +29,6 @@
   "layerOrder": "層級排序",
   "selection": {
     "label": "目前選取",
-    "selectAll": "全選",
     "delete": "刪除選取項目",
     "toggleLock": "鎖定或解鎖選取項目"
   },
@@ -179,5 +172,9 @@
     "hide": "隱藏小地圖",
     "toggle": "切換小地圖",
     "viewport": "目前檢視區"
+  },
+  "background": {
+    "title": "畫布背景",
+    "cyclePattern": "切換畫布背景圖案"
   }
 }

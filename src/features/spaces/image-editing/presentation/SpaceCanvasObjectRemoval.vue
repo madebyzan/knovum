@@ -19,9 +19,9 @@ import type { ImageExecutionTarget } from "../../contracts/generated/ImageExecut
 import {
   preferredVerifiedImageTarget,
   verifiedImageTargetOptions,
-} from "../../knowledge-derivations/image-model-targets";
-import { useImageRemovalSessionStore } from "../../knowledge-derivations/image-removal-session-store";
-import { useImageOperationCapabilities } from "../../knowledge-derivations/use-image-operation-capabilities";
+} from "../../derivation/image-model-targets";
+import { useImageRemovalSessionStore } from "../../derivation/image-removal-session-store";
+import { useImageOperationCapabilities } from "../../derivation/use-image-operation-capabilities";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";
 import SpaceImageExecutionSelect from "./SpaceImageExecutionSelect.vue";

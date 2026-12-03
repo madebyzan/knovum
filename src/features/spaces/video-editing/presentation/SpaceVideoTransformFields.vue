@@ -33,7 +33,7 @@ function setFit(value: string) {
     <div class="flex items-center justify-between">
       <h3 class="text-caption font-semibold">{{ t("spaces.media.videoEditor.framing.title") }}</h3>
       <UiButton size="sm" @click="patch(defaultTransform())">
-        <RotateCcw class="size-3" />{{ t("spaces.media.videoEditor.framing.reset") }}
+        <RotateCcw class="size-3" />{{ t("common.reset") }}
       </UiButton>
     </div>
     <UiSelect
@@ -79,6 +79,7 @@ function setFit(value: string) {
     <div class="grid grid-cols-2 gap-1">
       <UiButton
         size="sm"
+        :class="transform.flipHorizontal && 'border-stroke-accent bg-surface-selected text-fg-accent'"
         :aria-pressed="transform.flipHorizontal"
         @click="patch({ flipHorizontal: !transform.flipHorizontal })"
       >
@@ -86,6 +87,7 @@ function setFit(value: string) {
       </UiButton>
       <UiButton
         size="sm"
+        :class="transform.flipVertical && 'border-stroke-accent bg-surface-selected text-fg-accent'"
         :aria-pressed="transform.flipVertical"
         @click="patch({ flipVertical: !transform.flipVertical })"
       >

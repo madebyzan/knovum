@@ -10,11 +10,12 @@ import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiKbd from "../../../../shared/ui/UiKbd.vue";
 import UiSeparator from "../../../../shared/ui/UiSeparator.vue";
 import { SPACE_COMMAND_SHORTCUTS } from "../../commands/space-command-shortcuts";
+import { CANVAS_REFERENCE_ZOOM, canvasDisplayZoomPercent, canvasWorldZoomFromPercent } from "../canvas-zoom";
 import { getCanvasEditorSession } from "../editor-session";
 
 const { t } = useI18n();
 const session = getCanvasEditorSession();
-const zoom = computed(() => Math.round((session.viewport.value?.zoom ?? 1) * 100));
+const zoom = computed(() => canvasDisplayZoomPercent(session.viewport.value?.zoom ?? CANVAS_REFERENCE_ZOOM));
 const hasSelection = computed(() => Boolean(session.selection.value.nodeIds.length));
 const ZOOM_PRESETS = [25, 50, 75, 100, 125, 200] as const;
 
@@ -27,7 +28,7 @@ function zoomOut() {
 }
 
 function setZoom(percent: number) {
-  session.activeEditor.value?.setZoom(percent / 100);
+  session.activeEditor.value?.setZoom(canvasWorldZoomFromPercent(percent));
 }
 
 function zoomToFit() {
@@ -57,7 +58,7 @@ function zoomToSelection() {
         <Minus class="size-3" :stroke-width="1.55" />
       </UiIconButton>
     </ToolbarButton>
-    <div class="bg-border-default h-4 w-px" />
+    <div class="h-4 w-px bg-stroke-default" />
     <UiDropdownMenu side="top" align="start" :side-offset="6">
       <template #trigger>
         <ToolbarButton as-child>
@@ -86,7 +87,7 @@ function zoomToSelection() {
         <UiKbd :shortcut="SPACE_COMMAND_SHORTCUTS.zoomToFit" class="ml-auto" />
       </UiDropdownMenuItem>
     </UiDropdownMenu>
-    <div class="bg-border-default h-4 w-px" />
+    <div class="h-4 w-px bg-stroke-default" />
     <ToolbarButton as-child>
       <UiIconButton
         :label="t('spaces.canvas.zoom.in')"

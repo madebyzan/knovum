@@ -14,9 +14,13 @@ fn absent_optional_preferences_preserve_saved_choices() {
         json!({
             "theme": "dark", "density": "comfortable", "textSize": "large", "locale": "zh-CN",
             "backgroundTaskNotifications": true,
+            "restorePreviousWorkspace": true,
             "workbench": {
                 "sidebarVisible": true, "sidebarWidth": 224,
                 "rightSidebarVisible": false, "rightSidebarWidth": 380
+            },
+            "canvas": {
+                "backgroundPattern": "dots"
             }
         })
     );
@@ -26,15 +30,22 @@ fn absent_optional_preferences_preserve_saved_choices() {
 fn partial_layout_preserves_explicit_false_values() {
     let preferences: Preferences = serde_json::from_value(json!({
         "theme": "system", "density": "compact", "textSize": "default", "locale": "system",
-        "backgroundTaskNotifications": false, "workbench": { "sidebarVisible": false }
+        "backgroundTaskNotifications": false, "restorePreviousWorkspace": false,
+        "workbench": { "sidebarVisible": false },
+        "canvas": { "backgroundPattern": "none" }
     }))
     .unwrap();
     preferences.validate().unwrap();
     assert!(!preferences.background_task_notifications);
+    assert!(!preferences.restore_previous_workspace);
     assert!(!preferences.workbench.sidebar_visible);
     assert_eq!(preferences.workbench.sidebar_width, 224);
     assert!(!preferences.workbench.right_sidebar_visible);
     assert_eq!(preferences.workbench.right_sidebar_width, 380);
+    assert_eq!(
+        preferences.canvas.background_pattern,
+        super::CanvasBackgroundPattern::None
+    );
 }
 
 #[test]
@@ -45,12 +56,17 @@ fn invalid_preferences_remain_errors() {
     for invalid in [
         json!({ "backgroundTaskNotifications": null }),
         json!({ "backgroundTaskNotifications": "true" }),
+        json!({ "restorePreviousWorkspace": null }),
+        json!({ "restorePreviousWorkspace": "true" }),
         json!({ "workbench": null }),
         json!({ "workbench": { "sidebarWidth": 199 } }),
         json!({ "workbench": { "rightSidebarWidth": 481 } }),
         json!({ "workbench": { "sidebarWidth": 224.5 } }),
         json!({ "workbench": { "sidebarVisible": "false" } }),
         json!({ "workbench": { "unknown": true } }),
+        json!({ "canvas": null }),
+        json!({ "canvas": { "backgroundPattern": "stripes" } }),
+        json!({ "canvas": { "unknown": true } }),
         json!({ "unknown": true }),
     ] {
         let mut raw = current.clone();

@@ -125,7 +125,7 @@ committing an operation. Empty search results retain concise, left-aligned guida
 Empty settings collections use `UiSettingsEmptyState` inside `UiSettingsSection`, with a centered
 icon above the message and generous vertical padding, following the Archived Spaces treatment.
 Avoid repeating the page title as a section title.
-Settings panes keep 24px between peer sections. Appearance owns theme, text size, density and language;
+Settings panes keep 24px between peer sections. Appearance owns theme, text size, density, language, canvas background pattern and startup restoration;
 Notifications is a separate General destination. AI routing separates the application default from
 capability overrides. Local models use one settings surface per capability, with compact name/status,
 download size, installed size and trailing actions; avoid nested panel frames and shaded table headings.
@@ -238,8 +238,8 @@ is not permission to hard-code a new application accent or neutral.
 ## Focus presentation
 
 The global base stylesheet resets WebView default `:focus` outlines. Pointer focus does
-not draw an outline; `:focus-visible` owns keyboard focus presentation using a restrained
-inset hairline. Controls with a dedicated keyboard indicator may override this base role.
+not draw an outline; `:focus-visible` owns keyboard focus presentation using a quiet
+1px inset outline (`--color-stroke-focus`). Controls with a dedicated keyboard indicator may override this base role.
 Do not blur controls, prevent pointer focus, or add input-modality event listeners to hide
 focus. Reka continues to own focus movement and restoration. Editable-field focus borders,
 menu highlighting and canvas-object selection are separate states, not button focus rings.
@@ -290,8 +290,16 @@ shell and component enter/leave states; do not add a motion runtime for simple o
 - the first workspace tab starts exactly on the canvas's leading edge. The toolbar's leading column is
   `minmax(auto, max(gutter, <edge>))`: never narrower than the navigation cluster, otherwise ending where
   the sidebar slot ends - the same expression on the same frame - so the tabs wait for the canvas edge and
-  then ride it. The tab column adds no inset of its own, and the trailing column ends where the canvas ends when the
-  right pane is open. Without a pinned sidebar the work area keeps one gutter of inset on every side;
+  then ride it. The tab column adds no inset of its own and spans across the window up to the compact
+  trailing utility cluster so opening or resizing the right context pane never compresses workspace tabs.
+  Tabs flex smoothly down to a readable minimum before scrolling, keeping the trailing New Space action
+  pinned beside the strip. When an application update is available, downloading, verifying, or ready to
+  install, the trailing utility cluster shows a compact persistent update control beside Task Center in
+  the same borderless `rounded-md` toolbar language (with the shared circular progress ring while
+  transferring, and a primary-neutral restart control once verified) that opens an in-place update
+  popover without leaving the active workspace; Settings navigation rows (`Settings` and `About`) show
+  the available version number inline in accent caption text. Without a pinned sidebar the work area
+  keeps one gutter of inset on every side;
 - a sidebar toggle states its state through `UiPanelToggleIcon`, one geometry shared by both sidebars and
   mirrored to its window edge: a window frame with a solid pane inset from it by the same padding on every
   side and concentric corners, the way a sidebar sits inside its window. Open, the pane is full width;
@@ -306,15 +314,19 @@ shell and component enter/leave states; do not add a motion runtime for simple o
   the global reduced-motion rule;
 - `prefers-reduced-motion` disables all nonessential transitions globally.
 
-Canvas node work uses one quiet silver-light language. The node payload and feature session own lifecycle
-state; the canvas projects those states into presentation without persisting animation state. An unavailable
-content region remains a plain panel with one broad, slow diffuse light and a centered status capsule.
-Available content stays legible; its chrome uses a three-stroke breathing mark, while an image edit being
-applied shows the same diffuse light only over the edited image region. Completion replaces the placeholder
-after real content is ready; image, media and markdown surfaces fade out the outgoing state. Failure is static
-and keeps a short semantic label. Do not add a dot field,
-spinner, bottom progress bar or percentage unless the operation reports real progress. Reduced motion
-stops the light and mark animations.
+Canvas node work and shared loading states use one quiet luminous-precision language (`UiSkeleton`,
+`UiShimmerText`, `UiActivityMark`, `UiSpinner`, and `UiProgress`). The node payload and feature session
+own lifecycle state; the canvas projects those states into presentation without persisting animation
+state. Asset decoding and rasterization (such as images awaiting worker bitmaps) show a quiet diagonal
+silver-sheen surface without text pills, then cross-fade smoothly once pixels are ready. Active
+generation, derivation, and processing over an unavailable region render an achromatic cool-silver
+ambient aura with a feathered diagonal specular sweep and a container-adaptive frosted status capsule
+(collapsing cleanly to its mark or circular progress ring on compact tiles), keeping accent blue
+reserved strictly for the activity mark and real progress indicators. Available content stays legible; its chrome
+uses the three-stroke breathing mark, while an in-place image edit applies the specular sweep and
+hairline boundary only over the edited region. Failure is static and keeps a short semantic label.
+Progress indicators and percentages appear only when the operation reports real progress. Reduced
+motion stops all sheen, aura, spinner, and mark animations.
 
 ## Typography roles
 
@@ -358,8 +370,9 @@ native traffic-light safe area.
 
 Knovum is a single-purpose knowledge-space application. The Spaces sidebar is the leading application
 navigation surface and sits directly against the native window edge; there is no application-module rail.
-Settings is an application preference destination available through the command palette and a system shortcut;
-it is not a persistent row in the Spaces sidebar.
+The sidebar exposes Inbox, Space Library scopes (All, Recent, Favorites, plus quick-access Favorite
+Spaces), the current Space Outline (with an ambient Knowledge Health indicator), and a footer link to
+Settings; Settings is also available through the command palette and a system shortcut.
 
 The window toolbar owns native window chrome and tab navigation. Its compact
 tab strip exposes the Spaces opened in the current desktop session, with back/forward history, an explicitly
@@ -396,11 +409,19 @@ mode selector. A conversation can move from discussion to execution through user
 Task lists are shown only when the Agent uses SDK Todo; simple answers need no plan or approval
 step. Extension choices follow configured tool policies, not an inferred conversation intent.
 
-That toggle opens Conversation as the default view. Explicit object actions open Details;
-the document editor owns its heading Outline locally. Source opens as a temporary drill-in and returns to its originating
-view. Selection alone never changes the active view. The right pane does not change the leading sidebar width.
-Closing it releases workspace width and suspends its content until reopened; it has no hover preview.
-An empty Conversation offers short prompts that fill and focus the composer without sending. Composer
+The right sidebar toggle opens Conversation as the default view. On narrow windows where keeping both sidebars
+open would squeeze the primary work area below 480px, the leading sidebar collapses ephemerally without
+overwriting the user's persisted pinned preference. Source Reading Mode and node Details (`info`) live in the
+canvas-side Source Reader pane; the document editor owns its heading Outline, collapsible Focus mode, Markdown
+source toggle, `/` slash commands, left-gutter block handle (`Alt+Up/Down`), contextual table and link bubble
+bars, off-main-thread Shiki code blocks, GFM callouts, and inline streaming AI co-writing panel (`⌘J`, with
+non-destructive Replace / Insert below / follow-up refinement and `@` Space source grounding) locally.
+Selection alone never changes the active view unless follow-selection is enabled in Source Reader. The right
+pane does not change the leading sidebar width; closing it releases workspace width and suspends its content
+until reopened, with no hover preview.
+An empty Conversation uses the same borderless inspector-section rhythm as the workbench sidebars:
+a Space content summary, compact starter prompt rows that fill and focus the composer without sending,
+quick-attach rows for live Space sources, and recent Space conversations for one-click resumption. Composer
 references stay next to the text they accompany: canvas references identify their Space source and can
 preview visual content, while local files retain a separate file identity. Both can be removed before sending.
 
@@ -613,7 +634,9 @@ The toolbar is part of the knowledge-space workflow. It contains Space navigatio
 task progress and contextual controls; it is not an application switcher. Settings temporarily
 replaces the workspace and returns to the last knowledge-space route with editor sessions retained.
 
-In the Spaces app, one Space is one knowledge context and one infinite canvas; there is no intermediate Board entity. The leading sidebar owns Space navigation and the canvas structure Outline; the latter selects and reveals canvas objects. The current document's heading Outline stays inside the editor: a quiet minibar at the upper right expands on hover or explicit keyboard activation into a compact 288px overlay. The minibar shows at most 16 orientation marks, preferring H1/H2 when at least three exist; the expanded directory includes every heading, highlights the current section and scrolls within a bounded height without a visible scrollbar. It does not resize the document or open the workspace right sidebar. Documents without headings omit the minibar; passive orientation marks appear at the xl breakpoint, while explicit keyboard activation can open the outline at any width. Recents and Favorites are not separate user-facing concepts. Archived Spaces leave the workspace sidebar and are managed from Settings, where they can be restored or permanently deleted. Tags are classification/filtering, not a peer view mode. The right sidebar defaults closed and never opens merely because selection changed. High-frequency selection actions stay in the contextual canvas selection bar.
+In the Spaces app, one Space is one knowledge context and one infinite canvas; there is no intermediate Board entity. The leading sidebar owns Space navigation (Inbox, All Spaces, Recent, Favorites, plus up to six pinned favorite Spaces) and the canvas structure Outline; the latter selects and reveals canvas objects. The current document's heading Outline stays inside the editor: a quiet minibar at the upper right expands on hover or explicit keyboard activation into a compact 288px overlay. The minibar shows at most 16 orientation marks, preferring H1/H2 when at least three exist; the expanded directory includes every heading, highlights the current section and scrolls within a bounded height without a visible scrollbar. It does not resize the document or open the workspace right sidebar. Documents without headings omit the minibar; passive orientation marks appear at the xl breakpoint, while explicit keyboard activation can open the outline at any width. Archived Spaces leave the workspace sidebar and are managed from Settings, where they can be restored or permanently deleted. Tags are classification/filtering, not a peer view mode. The right sidebar starts closed and never opens merely because selection changed. High-frequency selection actions stay in the contextual canvas selection bar. On narrow windows where keeping both sidebars open would leave less than 480px for the main workspace, the shell ephemerally auto-collapses the leading sidebar without mutating the user's persisted preference, restoring it automatically when space returns or closing the right sidebar if the user explicitly reopens the leading sidebar.
+
+Theme modes are `light` (default) and `dark`, plus `system` resolution. Shared overlay surfaces (`UiDialog`, `UiPopover`, `UiDropdownMenu`, `UiSelect`, `UiTooltip`) coordinate stacking order through `OVERLAY_LAYER_CLASSES`.
 
 AI writing actions belong to the selection bubble menu. The document toolbar has no AI writing entry.
 
@@ -897,8 +920,8 @@ native form submission and dialog behavior.
 Image, video and document generation is an in-canvas surface, never a dialog. A generator is a
 world-space frame sized to the output, with its label and border counter-scaled through
 `--canvas-zoom`, and one composer attached beneath it: references, an auto-growing prompt, then a
-footer with `+` (add references), the output's own options (aspect ratio or duration), a compact
-executor field and one primary _Generate_ action.
+footer with `+` (add references), a video's input mode, the output's own options (aspect ratio or
+duration), a compact executor field and one primary _Generate_ action.
 
 - **It behaves like a canvas object.** Pressing the frame selects it (and puts the canvas selection
   down), dragging moves it, Delete/Backspace removes it, Esc leaves it. There is no close button:
@@ -912,6 +935,21 @@ executor field and one primary _Generate_ action.
   without moving the camera, and is a reference from that moment. A reference shows a thumbnail
   for a picture and a named chip for anything else; one still being prepared shows a spinner, one
   that cannot be read a warning, and either keeps _Generate_ disabled.
+- **What it generates from is a choice, and the choices are the model's own.** A video composer
+  offers exactly the input modes the chosen model publishes — text, a first frame, a first and a
+  last frame, or a set of reference images — and the reference strip means what the chosen mode
+  says: a mode that names frames shows one labelled place per frame, a place still to fill is the
+  way to fill it, and a mode that takes no pictures takes none. A mode the model does not publish
+  is absent rather than disabled behind an explanation, and pictures the mode cannot carry keep
+  _Generate_ disabled with the requirement stated. The frame and duration controls read the same
+  spec: a model that publishes one frame offers no frame choice, and one that takes its frame from
+  the picture it is given shows none — the canvas frame is still drawn at a ratio, which is a
+  drawing fallback and never a claim about the request.
+- **Choosing another executor never changes the ask quietly.** When the newly chosen model does not
+  publish the current mode, frame or duration, the nearest published value the attached pictures
+  still satisfy takes its place — the pictures are kept, and the mode is kept wherever it still
+  carries them — and a quiet one-line notice under the prompt names which choices moved. The notice
+  is about that change of executor, so a choice the person then makes themselves clears it.
 - **Input belongs to the overlay.** `CanvasWorldOverlay` is a sibling of the stage, not inside
   Konva's content element: presses on a generator never start a stage gesture, yet still reach the
   document, so selects and menus inside the composer dismiss on an outside press like everywhere

@@ -13,8 +13,6 @@ updates:
         patterns:
           - "webdriverio"
           - "@wdio/*"
-    ignore:
-      - dependency-name: "minimatch"
   - package-ecosystem: cargo
     directory: "/src-tauri"
     schedule:

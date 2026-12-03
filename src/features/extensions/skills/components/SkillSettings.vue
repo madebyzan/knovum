@@ -16,6 +16,7 @@ import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import ExtensionCleanupNotice from "../../components/ExtensionCleanupNotice.vue";
 import ExtensionEmptyState from "../../components/ExtensionEmptyState.vue";
 import type { ExtensionDestination } from "../../navigation/extension-destination";
+import { matchesExtensionSearch, normalizeExtensionSearch } from "../../navigation/extension-search";
 import { importSkillDirectory, exportSkillDirectory } from "../skill-directory";
 import { useSkillEditing } from "../use-skill-editing";
 import SkillContentEditor from "./SkillContentEditor.vue";
@@ -36,18 +37,17 @@ const {
   editing,
   busy,
   create,
-  mutate,
   save,
   closeEditor,
   deletePersonalSkill,
 } = useSkillEditing();
-const skills = computed(() =>
-  (query.data.value ?? []).filter(
-    (skill) =>
-      !skill.pluginId &&
-      `${skill.name} ${skill.description}`.toLowerCase().includes(props.search.trim().toLowerCase()),
-  ),
-);
+const alertError = computed(() => query.error.value || changes.error.value || reading.error.value);
+const skills = computed(() => {
+  const search = normalizeExtensionSearch(props.search);
+  return (query.data.value ?? []).filter(
+    (skill) => !skill.pluginId && matchesExtensionSearch([skill.name, skill.description], search),
+  );
+});
 const inspected = computed(() =>
   query.data.value?.find((skill) => !skill.pluginId && skill.id === props.skillId),
 );
@@ -56,19 +56,19 @@ const inspected = computed(() =>
 <template>
   <section class="min-w-0 space-y-4">
     <UiSettingsHeaderActions v-if="!skillId">
-      <UiButton :disabled="busy" size="sm" data-testid="import-skill" @click="mutate(importSkillDirectory)"
+      <UiButton
+        :disabled="busy"
+        size="sm"
+        data-testid="import-skill"
+        @click="changes.track(importSkillDirectory)"
         ><FolderInput class="size-4" />{{ $t("extensions.skills.import") }}</UiButton
       >
       <UiButton :disabled="busy" size="sm" data-testid="create-skill" @click="create"
         ><Plus class="size-4" />{{ $t("extensions.skills.create") }}</UiButton
       >
     </UiSettingsHeaderActions>
-    <p
-      v-if="query.error.value || changes.error.value || reading.error.value"
-      role="alert"
-      class="text-body text-fg-danger"
-    >
-      {{ getErrorMessage(query.error.value || changes.error.value || reading.error.value) }}
+    <p v-if="alertError" role="alert" class="text-body text-fg-danger">
+      {{ getErrorMessage(alertError) }}
     </p>
     <ExtensionCleanupNotice :errors="changes.data.value?.cleanupErrors ?? []" />
     <SkillContents
@@ -77,9 +77,11 @@ const inspected = computed(() =>
       :busy="busy"
       @back="$emit('navigate', { tab: 'skills' })"
       @edit="reading.mutate(inspected.id)"
-      @toggle="mutate(() => (inspected!.enabled ? disableSkill(inspected!.id) : enableSkill(inspected!.id)))"
-      @copy="mutate(() => duplicateSkill(inspected!.id))"
-      @export="mutate(() => exportSkillDirectory(inspected!.id))"
+      @toggle="
+        changes.track(() => (inspected!.enabled ? disableSkill(inspected!.id) : enableSkill(inspected!.id)))
+      "
+      @copy="changes.track(() => duplicateSkill(inspected!.id))"
+      @export="changes.track(() => exportSkillDirectory(inspected!.id))"
       @delete="deletePersonalSkill(inspected.id, inspected.name)"
     />
     <div
@@ -111,9 +113,9 @@ const inspected = computed(() =>
           :busy="busy"
           @inspect="$emit('navigate', { tab: 'skills', id: skill.id })"
           @edit="reading.mutate(skill.id)"
-          @toggle="mutate(() => (skill.enabled ? disableSkill(skill.id) : enableSkill(skill.id)))"
-          @copy="mutate(() => duplicateSkill(skill.id))"
-          @export="mutate(() => exportSkillDirectory(skill.id))"
+          @toggle="changes.track(() => (skill.enabled ? disableSkill(skill.id) : enableSkill(skill.id)))"
+          @copy="changes.track(() => duplicateSkill(skill.id))"
+          @export="changes.track(() => exportSkillDirectory(skill.id))"
           @delete="deletePersonalSkill(skill.id, skill.name)"
         />
       </div>

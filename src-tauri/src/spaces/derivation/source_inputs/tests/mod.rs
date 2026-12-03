@@ -1,6 +1,6 @@
 use serde_json::json;
 
-use super::{node_ids, records, require_led, require_single_primary, SourceInput};
+use super::{node_ids, records, require_led, SourceInput};
 use crate::spaces::derivation::inputs::RevisionBasis;
 
 fn input(node_id: &str, role: &str, basis: RevisionBasis) -> SourceInput {
@@ -30,20 +30,18 @@ fn an_unindexed_image_is_pinned_on_its_asset() {
 }
 
 #[test]
-fn sources_need_exactly_one_leading_primary() {
-    assert!(require_single_primary(&[]).is_err());
-    assert!(require_single_primary(&[input("a", "source", RevisionBasis::Knowledge)]).is_err());
-    assert!(require_single_primary(&[
+fn a_leading_primary_must_be_the_only_one() {
+    assert!(require_led(&[
         input("a", "source", RevisionBasis::Knowledge),
         input("b", "primary", RevisionBasis::Knowledge),
     ])
     .is_err());
-    assert!(require_single_primary(&[
+    assert!(require_led(&[
         input("a", "primary", RevisionBasis::Knowledge),
         input("b", "primary", RevisionBasis::Knowledge),
     ])
     .is_err());
-    assert!(require_single_primary(&[
+    assert!(require_led(&[
         input("a", "primary", RevisionBasis::Knowledge),
         input("b", "source", RevisionBasis::Asset),
     ])

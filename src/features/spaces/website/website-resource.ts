@@ -1,4 +1,4 @@
-import { Readability } from "@mozilla/readability";
+import type { Readability } from "@mozilla/readability";
 import { take } from "es-toolkit";
 import { z } from "zod";
 
@@ -43,7 +43,7 @@ export async function fetchWebsiteResource(url: string): Promise<WebsiteResource
   if (response.resourceKind === "image") return { kind: "image", finalUrl, assetPath: response.assetPath };
   const metadata =
     response.documentKind === "html"
-      ? htmlMetadata(response.content, finalUrl)
+      ? await htmlMetadata(response.content, finalUrl)
       : textMetadata(response.content, finalUrl, response.documentKind);
   return { kind: "document", metadata };
 }
@@ -52,9 +52,9 @@ export function cacheWebsiteAsset(url: string): Promise<string> {
   return invokeCommand("plugin:spaces|import_web_image", { url });
 }
 
-function htmlMetadata(content: string, finalUrl: string): SpaceWebsiteMetadata {
+async function htmlMetadata(content: string, finalUrl: string): Promise<SpaceWebsiteMetadata> {
   const document = new DOMParser().parseFromString(content, "text/html");
-  const readable = extractReadableContent(document, finalUrl);
+  const readable = await extractReadableContent(document, finalUrl);
   return {
     ...htmlHeadMetadata(document, finalUrl, readable),
     finalUrl,
@@ -78,21 +78,23 @@ function textMetadata(
   };
 }
 
-function extractReadableContent(
+/** Readability is only worth its 54 kB when a captured page is actually an HTML document. */
+async function extractReadableContent(
   document: Document,
   finalUrl: string,
-): {
+): Promise<{
   title?: string;
   siteName?: string;
   excerpt?: string;
   preview?: string;
   sections: SpaceWebsiteSection[];
-} {
+}> {
   const readableDocument = document.cloneNode(true) as Document;
   const base = readableDocument.createElement("base");
   base.href = finalUrl;
   readableDocument.head?.prepend(base);
-  const article = new Readability(readableDocument).parse();
+  const { Readability: ReadabilityParser } = await import("@mozilla/readability");
+  const article = new ReadabilityParser(readableDocument).parse();
   const text = article?.textContent?.replace(/\s+/gu, " ").trim();
   const sections = article?.content ? sectionsFromHtml(article.content) : [];
   return {

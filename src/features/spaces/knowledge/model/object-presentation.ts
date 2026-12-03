@@ -3,10 +3,6 @@ import { isString } from "es-toolkit";
 import type { JsonValue } from "../../../../shared/contracts/generated/serde_json/JsonValue";
 import { SYSTEM_OBJECT_TYPES, systemKnowledgeObjectKind } from "./object-types";
 
-export function knowledgeObjectTypeKey(objectTypeId: string) {
-  return systemKnowledgeObjectKind(objectTypeId);
-}
-
 export function knowledgeObjectPreview(
   objectTypeId: string,
   summary: string | undefined,

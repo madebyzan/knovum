@@ -78,8 +78,8 @@ exclusively to the retained Deep Agent.
   Desktop task presentation consumes
   neutral snapshots and does not open feature databases or enumerate their work.
 - `src-tauri/src/foundation/` owns independent error envelopes, blocking execution, clocks, job
-  admission, public-network validation, subprocess control and UTF-16 operations. It does not compose
-  product capabilities. Concrete `sqlite`, `preferences` and `secrets` owners remain explicit;
+  admission, public-network validation, the portable-path rules that untrusted archive members are
+  held to, subprocess control and UTF-16 operations. It does not compose product capabilities. Concrete `sqlite`, `preferences` and `secrets` owners remain explicit;
   persistence readiness depends on backup maintenance and is not neutral infrastructure.
 - `src-tauri/src/foundation/job_registry/` owns job leases and atomic maintenance admission. Engines expose
   reservations for their own registries; `backup/admission.rs` holds them while composing
@@ -116,17 +116,17 @@ the feature-area organization and colocation principles in the
 file names. UI directories describe a local responsibility, not a second feature hierarchy.
 There is no feature-wide component warehouse or parallel Spaces presentation tree.
 
-| Owner                    | Source organization                                                                                                                                                                                 |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spaces capability        | `<capability>/` holds operations and state; `<capability>/presentation/` holds its view components and UI projections.                                                                              |
-| Spaces workspace         | `workspace/` composes the workbench tab list, work surfaces and sidebar intent; `workspace/presentation/` composes their views, the tab strip, library and creation UI.                             |
-| Spaces canvas            | `canvas/host/` assembles the neutral surface, `canvas/konva/` implements the adapter, and `canvas/presentation/` owns product chrome, selection controls and node views.                            |
-| Settings AI              | `settings/ai/` composes AI settings; `connections/` owns providers, credentials and logos, `models/` owns definitions and routing, and `local-models/` owns installation controls.                  |
-| Other settings           | `desktop-agents/`, `backup/`, `archives/`, `appearance/`, `notifications/`, `usage/` and `about/` own their panes. `navigation/` owns pane registration and leave coordination.                     |
-| Shared settings controls | `settings/components/` holds only controls reused by settings capabilities.                                                                                                                         |
-| Extensions               | Existing `plugins/`, `skills/`, `connectors/`, `connections/` and `apps/` retain their UI and operations; `navigation/` owns destination and leave behavior.                                        |
-| Shell                    | `layout/` owns workbench geometry and containers; `commands/` owns the palette and shortcut UI; `tasks/` owns Task Center UI. Root files compose them or define application error/startup surfaces. |
-| I18n                     | `foundation/i18n/locales/` holds the registry, dynamic-key declarations and translation resources. Locale namespaces continue to identify their semantic capability.                                |
+| Owner                    | Source organization                                                                                                                                                                                               |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spaces capability        | `<capability>/` holds operations and state; `<capability>/presentation/` holds its view components and UI projections.                                                                                            |
+| Spaces workspace         | `workspace/` composes the workbench tab list, work surfaces and sidebar intent; `workspace/presentation/` composes their views, the tab strip, library and creation UI.                                           |
+| Spaces canvas            | `canvas/host/` assembles the neutral surface, `canvas/konva/` and `video-editing/stage/` are the only approved Konva adapters, and `canvas/presentation/` owns product chrome, selection controls and node views. |
+| Settings AI              | `settings/ai/` composes AI settings; `connections/` owns providers, credentials and logos, `models/` owns definitions and routing, and `local-models/` owns installation controls.                                |
+| Other settings           | `desktop-agents/`, `backup/`, `archives/`, `appearance/`, `notifications/`, `usage/` and `about/` own their panes. `navigation/` owns pane registration and leave coordination.                                   |
+| Shared settings controls | `settings/components/` holds only controls reused by settings capabilities.                                                                                                                                       |
+| Extensions               | Existing `plugins/`, `skills/`, `connectors/`, `connections/` and `apps/` retain their UI and operations; `navigation/` owns destination and leave behavior.                                                      |
+| Shell                    | `layout/` owns workbench geometry and containers; `commands/` owns the palette and shortcut UI; `tasks/` owns Task Center UI. Root files compose them or define application error/startup surfaces.               |
+| I18n                     | `foundation/i18n/locales/` holds the registry, dynamic-key declarations and translation resources. Locale namespaces continue to identify their semantic capability.                                              |
 
 Focused tests live in the owning capability's `__tests__/`; tests exercising several capabilities
 stay at their nearest common owner. Shared fixtures remain in that owner's `__tests__/support/`.
@@ -401,7 +401,7 @@ serialized Store mutation path. The TypeScript and Rust decoders must agree wher
 schema.
 
 The preference defaults are owned by `src-tauri/src/preferences/mod.rs` and exported as `preferenceDefaults` for
-the frontend. `backgroundTaskNotifications`, `workbench`, and individual workbench layout fields
+the frontend. `backgroundTaskNotifications`, `restorePreviousWorkspace`, `workbench`, and individual workbench layout fields
 are optional on disk; absence uses their declared product defaults while existing choices remain
 unchanged. The theme, density, text size, and locale remain required. Adding a nonessential preference
 must declare its absence semantics in both decoders; removing or changing a field's meaning is a
@@ -410,10 +410,12 @@ optional in the normalized application state or canonical saved value.
 
 Disposable navigation state uses `localStorage`, so optional session restoration cannot make Store a
 bootstrap dependency: `app/workspace-session.ts` keeps the last workspace route and
-`workspace/workbench-session.ts` keeps the tab strip, which names Spaces and nodes but never holds
-content. Each value is schema-checked and discarded when invalid; the strip is consumed by the one
-restore that reads it. Secrets never enter Store, `localStorage`, Pinia persistence, feature
-databases, logs, or query cache.
+`workspace/workbench-session.ts` keeps the workbench session (tab strip, active tab, Inspector
+primary view, and per-Space view context owned by `workspace/space-view-session.ts`: Group scope,
+active Saved View, and Outline disclosures), which names Spaces and nodes but never holds content.
+Each value is schema-checked and discarded when invalid; the session is consumed by the one restore
+that reads it and skipped when `restorePreviousWorkspace` is disabled. Secrets never enter Store,
+`localStorage`, Pinia persistence, feature databases, logs, or query cache.
 
 ## IPC and schema ownership
 

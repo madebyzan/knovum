@@ -1,14 +1,18 @@
 pub mod batch;
 mod capture;
-mod document;
+pub(crate) mod document;
 pub mod document_resource;
 mod files;
 mod image;
 mod jobs;
+pub(super) mod markdown_file;
 mod media;
 mod targets;
 
-use std::path::{Path, PathBuf};
+use std::{
+    collections::BTreeMap,
+    path::{Path, PathBuf},
+};
 
 use serde_json::Value;
 use tauri::AppHandle;
@@ -52,6 +56,7 @@ pub async fn export_resource(
     node_id: String,
     destination_path: String,
     job_id: String,
+    rendered_diagrams: Option<BTreeMap<String, String>>,
 ) -> Result<(), AppError> {
     let (cancellation, _lease) = jobs::begin(&job_id)?;
     let payload = load(&app, &space_id, &node_id).await?;
@@ -61,6 +66,7 @@ pub async fn export_resource(
         payload,
         PathBuf::from(destination_path),
         &cancellation,
+        rendered_diagrams.unwrap_or_default(),
     )
     .await;
     if cancellation.is_cancelled() {
@@ -75,10 +81,20 @@ async fn write(
     payload: Value,
     destination: PathBuf,
     cancellation: &CancellationToken,
+    rendered_diagrams: BTreeMap<String, String>,
 ) -> Result<(), AppError> {
     match targets::requested(&payload, &destination)? {
         Export::Document(format) => {
-            document::write(&app, node_id, &payload, format, &destination, cancellation).await
+            document::write(
+                &app,
+                node_id,
+                &payload,
+                format,
+                &destination,
+                cancellation,
+                rendered_diagrams,
+            )
+            .await
         }
         Export::Summary => {
             let summary = capture::summary(&payload)?;
@@ -88,6 +104,23 @@ async fn write(
             .await?)
         }
         Export::Managed(managed) => {
+            if matches!(managed, Managed::Original) && payload["kind"] == "file" {
+                if let Some(format) = document_format_for_destination(&destination) {
+                    if let Some(source_markdown) =
+                        document::load_grounded_source_markdown(&app, node_id).await?
+                    {
+                        return document::write_standalone_markdown(
+                            &app,
+                            &payload,
+                            &source_markdown,
+                            format,
+                            &destination,
+                            cancellation,
+                        )
+                        .await;
+                    }
+                }
+            }
             let source = managed_source(&payload)?;
             let edit = payload.get("imageEdit").cloned().unwrap_or(Value::Null);
             write_managed(
@@ -148,7 +181,7 @@ pub async fn export_asset(
 }
 
 /// Saves text the Renderer serialized from content it already holds, such as a
-/// note, a website summary or a section outline.
+/// Markdown document, a website summary or a section outline.
 #[tauri::command]
 pub async fn export_text(
     app: AppHandle,
@@ -156,9 +189,34 @@ pub async fn export_text(
     text: String,
 ) -> Result<(), AppError> {
     Ok(crate::foundation::blocking::run(move || {
-        files::write(&app, Path::new(&destination_path), text.as_bytes())
+        let destination = Path::new(&destination_path);
+        if markdown_file::is_markdown_destination(destination) {
+            markdown_file::write_markdown(&app, destination, &text)
+        } else {
+            files::write(&app, destination, text.as_bytes())
+        }
     })
     .await?)
+}
+
+fn document_format_for_destination(
+    destination: &Path,
+) -> Option<crate::documents::generation::DocumentFormat> {
+    use crate::documents::generation::DocumentFormat;
+    let ext = destination.extension()?.to_str()?;
+    if ext.eq_ignore_ascii_case("pdf") {
+        Some(DocumentFormat::Pdf)
+    } else if ext.eq_ignore_ascii_case("docx") {
+        Some(DocumentFormat::Docx)
+    } else if ext.eq_ignore_ascii_case("pptx") {
+        Some(DocumentFormat::Pptx)
+    } else if ext.eq_ignore_ascii_case("html") {
+        Some(DocumentFormat::Html)
+    } else if ext.eq_ignore_ascii_case("txt") {
+        Some(DocumentFormat::Text)
+    } else {
+        None
+    }
 }
 
 /// A managed asset, as the database records it.

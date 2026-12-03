@@ -8,7 +8,6 @@
     "auditions": "试听结果"
   },
   "name": "音色名称",
-  "add": "添加",
   "usage": "被引用 {count} 次",
   "revise": "新建版本",
   "history": "版本历史",

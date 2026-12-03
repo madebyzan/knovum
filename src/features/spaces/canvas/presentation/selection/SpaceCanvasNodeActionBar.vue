@@ -1,21 +1,20 @@
 <script setup lang="ts">
 import { ToolbarRoot } from "reka-ui";
-import { computed, nextTick, shallowRef, toRef, useTemplateRef, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { LocalModelId } from "../../../../../shared/contracts/generated/LocalModelId";
-import UiActionHelp from "../../../../../shared/ui/UiActionHelp.vue";
 import type {
   CreationIntentDecisions,
   CreationIntentId,
-} from "../../../knowledge-derivations/catalog/creation-intent-definitions";
+} from "../../../derivation/catalog/creation-intent-definitions";
+import { hasVisibleCreationActions } from "../../../derivation/presentation/visible-derivation-actions";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
+import { useNodeReaderAction } from "../../../reading/use-node-reader-action";
 import {
   nodeSpeechOperationIds,
   type NodeSpeechOperation,
 } from "../../../speech/presentation/node-speech-operations";
-import SpaceNodeSeparationBar from "../../../speech/presentation/SpaceNodeSeparationBar.vue";
-import SpaceNodeSpeechControls from "../../../speech/presentation/SpaceNodeSpeechControls.vue";
 import { useNodeSeparation } from "../../../speech/presentation/use-node-separation";
 import { CANVAS_ACTION_BAR_CLASSES } from "../canvas-action-classes";
 import SpaceCanvasTextFormatBar from "../SpaceCanvasTextFormatBar.vue";
@@ -25,6 +24,15 @@ import SpaceCanvasSelectionMenu from "./SpaceCanvasSelectionMenu.vue";
 import type { useCanvasSelectionActions } from "./use-canvas-selection-actions";
 import { useNodeActionBarDensity } from "./use-node-action-bar-density";
 import { useNodePrimaryAction } from "./use-node-primary-action";
+import { useNodeWebsiteRefresh } from "./use-node-website-refresh";
+
+/** The speech popover and its separation bar only exist once the user opens an operation on a node. */
+const SpaceNodeSpeechControls = defineAsyncComponent(
+  () => import("../../../speech/presentation/SpaceNodeSpeechControls.vue"),
+);
+const SpaceNodeSeparationBar = defineAsyncComponent(
+  () => import("../../../speech/presentation/SpaceNodeSeparationBar.vue"),
+);
 
 const props = defineProps<{
   actions: ReturnType<typeof useCanvasSelectionActions>;
@@ -46,17 +54,20 @@ function beginSeparation(model?: LocalModelId) {
   if (!separation.activeRunId.value) void startSeparation(model);
 }
 const speechOperations = computed(() => (props.node ? nodeSpeechOperationIds(props.node) : []));
+const refreshAction = useNodeWebsiteRefresh(toRef(props, "node"));
+const hasCreationActions = computed(() => hasVisibleCreationActions(props.derivations));
 const bar = useTemplateRef<HTMLElement>("bar");
 const densityIdentity = computed(
   () =>
-    `${locale.value}:${props.node?.id}:${props.node?.data.kind}:${speechOperations.value.join(",")}:${props.actions.state.value.canOpen}:${Boolean(props.actions.selectedVideoNode.value)}:${Boolean(props.actions.state.value.section)}`,
+    `${locale.value}:${props.node?.id}:${props.node?.data.kind}:${props.node?.data.kind === "credential" ? props.node.data.credentialKind : ""}:${speechOperations.value.join(",")}:${props.actions.state.value.canAsk}:${hasCreationActions.value}:${props.actions.state.value.canOpen}:${Boolean(props.actions.selectedVideoNode.value)}:${Boolean(props.actions.state.value.section)}:${Boolean(refreshAction.value)}`,
 );
 const { compact, minimal, ready } = useNodeActionBarDensity(
   bar,
   toRef(props, "availableWidth"),
   densityIdentity,
 );
-const { primary, asksInstead } = useNodePrimaryAction(toRef(props, "node"), props.actions);
+const { primary } = useNodePrimaryAction(toRef(props, "node"), props.actions);
+const readerAction = useNodeReaderAction(toRef(props, "node"));
 watch(
   [ready, focusOperation],
   async ([isReady, operation]) => {
@@ -101,6 +112,7 @@ const textKind = computed(() => {
         :derivations="derivations"
         :node="node"
         :compact="compact"
+        :refresh-action="refreshAction"
         :separating="Boolean(separation.activeRunId.value)"
         :separation-busy="separation.isBusy.value"
         :separation-unavailable-reason="unavailableReason"
@@ -116,20 +128,19 @@ const textKind = computed(() => {
           @update="actions.setAppearance"
         />
       </SpaceCanvasNodeTools>
-      <UiActionHelp v-if="separation.error.value" :label="separation.error.value" />
       <SpaceCanvasSelectionMenu
         :actions="actions"
-        :derivations="derivations"
-        node-bar
-        :exclude-ask="asksInstead"
         :node-tools-visible="
-          minimal &&
-          (Boolean(primary) ||
-            Boolean(speechOperations.length) ||
-            isMedia ||
-            Boolean(actions.selectedVideoNode.value))
+          Boolean(speechOperations.length) ||
+          isMedia ||
+          (minimal &&
+            (actions.state.value.canAsk ||
+              hasCreationActions ||
+              node?.data.kind === 'credential' ||
+              Boolean(primary) ||
+              Boolean(refreshAction) ||
+              Boolean(actions.selectedVideoNode.value)))
         "
-        @invoke-derivation="emit('invokeDerivation', $event)"
       >
         <template #node-tools>
           <SpaceCanvasNodeTools
@@ -137,6 +148,8 @@ const textKind = computed(() => {
             :derivations="derivations"
             :node="node"
             menu-item
+            :include-primary="minimal"
+            :refresh-action="refreshAction"
             :separating="Boolean(separation.activeRunId.value)"
             :separation-busy="separation.isBusy.value"
             :separation-unavailable-reason="unavailableReason"
@@ -148,6 +161,7 @@ const textKind = computed(() => {
       </SpaceCanvasSelectionMenu>
       <SpaceCanvasNodeAccessActions
         :export-target="actions.exportTarget.value"
+        :reader-action="readerAction"
         @inspect="actions.inspect"
         @save="actions.exportFormat"
       />

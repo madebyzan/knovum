@@ -1,4 +1,5 @@
 import type { VideoAsset } from "../project";
+import { rampGain } from "../timing";
 
 export interface AudioVoice {
   key: string;
@@ -19,6 +20,11 @@ interface AudioPieces {
   request(asset: VideoAsset, index: number): void;
 }
 
+/** Loudness a voice should hold at `offsetMs` inside it, on the export's own fade ramp. */
+function voiceLevel(voice: AudioVoice, offsetMs: number) {
+  return voice.volume * rampGain(voice.lengthMs, voice.fadeInMs, voice.fadeOutMs, offsetMs);
+}
+
 export interface ScheduleWindow {
   /** The playhead: nothing before it is scheduled. */
   fromMs: number;
@@ -30,13 +36,6 @@ export interface ScheduleWindow {
 interface Sounding {
   gain: GainNode;
   sources: Set<AudioBufferSourceNode>;
-}
-
-function levelAt(voice: AudioVoice, offsetMs: number) {
-  const remaining = voice.lengthMs - offsetMs;
-  const rise = voice.fadeInMs > 0 ? Math.min(1, offsetMs / voice.fadeInMs) : 1;
-  const fall = voice.fadeOutMs > 0 ? Math.min(1, remaining / voice.fadeOutMs) : 1;
-  return voice.volume * Math.max(0, Math.min(rise, fall));
 }
 
 /** The voice's stretch of source audio that falls inside the window, or nothing. */
@@ -64,12 +63,12 @@ export function createAudioMixer(context: () => AudioContext, pieces: AudioPiece
     const gain = context().createGain();
     const endMs = voice.timelineStartMs + voice.lengthMs;
     const offsetMs = Math.max(0, (startAt - contextTimeOf(voice.timelineStartMs)) * 1000);
-    gain.gain.setValueAtTime(levelAt(voice, offsetMs), startAt);
+    gain.gain.setValueAtTime(voiceLevel(voice, offsetMs), startAt);
     const risenAt = Math.max(startAt, contextTimeOf(voice.timelineStartMs + voice.fadeInMs));
     if (voice.fadeInMs > 0 && risenAt > startAt) gain.gain.linearRampToValueAtTime(voice.volume, risenAt);
     if (voice.fadeOutMs > 0) {
       const fallsAt = Math.max(risenAt, contextTimeOf(endMs - voice.fadeOutMs));
-      gain.gain.setValueAtTime(voice.volume, fallsAt);
+      if (fallsAt > startAt) gain.gain.setValueAtTime(voice.volume, fallsAt);
       const endsAt = Math.max(fallsAt, contextTimeOf(endMs));
       if (endsAt > fallsAt) gain.gain.linearRampToValueAtTime(0, endsAt);
     }

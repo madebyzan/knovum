@@ -1,11 +1,13 @@
 {
   "name": "Nome da conexão",
   "tools": {
-    "policyHint": "As ferramentas são negadas por padrão. Verifique você mesmo as ferramentas somente leitura; rótulos de servidor são apenas declarações. A pesquisa pode usar apenas ferramentas marcadas como somente leitura.",
-    "policy": "Política de invocação",
-    "deny": "Negar",
-    "confirm": "Confirme cada invocação",
-    "allow": "Permitir",
+    "policy": {
+      "label": "Política de invocação",
+      "hint": "As ferramentas são negadas por padrão. Verifique você mesmo as ferramentas somente leitura; rótulos de servidor são apenas declarações. A pesquisa pode usar apenas ferramentas marcadas como somente leitura.",
+      "deny": "Negar",
+      "confirm": "Confirme cada invocação",
+      "allow": "Permitir"
+    },
     "reviewedReadOnly": "Revisado como somente leitura",
     "serverReadOnlyHint": "Servidor afirma ser somente leitura",
     "savePermissions": "Salvar permissões da ferramenta"

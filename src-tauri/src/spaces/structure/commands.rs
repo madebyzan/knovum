@@ -32,7 +32,7 @@ pub(crate) async fn execute_in_transaction(
     if request.expected_edit_revision < 0 {
         return Err("Expected edit revision must be nonnegative".into());
     }
-    let digest = receipts::request_digest(&request)?;
+    let digest = receipts::digest(&request)?;
     if let Some(receipt) = receipts::find(tx, &request.mutation_id, &digest).await? {
         return Ok(receipt);
     }

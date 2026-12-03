@@ -76,7 +76,6 @@
     "kind": "Beziehungstyp",
     "rationale": {
       "label": "Warum diese miteinander verbunden sind",
-      "add": "Hinzufügen",
       "placeholder": "Beschreiben Sie, wie diese Elemente miteinander verbunden sind ..."
     },
     "color": "Farbe der Beziehungslinie",
@@ -177,6 +176,8 @@
     "loadFailed": "Schematypen konnten nicht geladen werden"
   },
   "visual": {
-    "empty": "Noch keine Bildanalyse"
+    "empty": "Noch keine Bildanalyse",
+    "keywords": "Visuelle Schlüsselwörter",
+    "adoptKeyword": "„{keyword}“ zu Schlagwörtern hinzufügen"
   }
 }

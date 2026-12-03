@@ -85,6 +85,10 @@ export function refreshSpaceAsset(spaceId: string, nodeId: string): Promise<Spac
   return request;
 }
 
+export function persistSpaceImageBytes(bytes: Uint8Array): Promise<{ path: string; sourceRevision: string }> {
+  return invokeCommand("plugin:spaces|persist_clipboard_image", { bytes: Array.from(bytes) });
+}
+
 export function openSpaceAsset(sourcePath: string): Promise<void> {
   return invokeCommand("plugin:spaces|open_asset", { sourcePath });
 }

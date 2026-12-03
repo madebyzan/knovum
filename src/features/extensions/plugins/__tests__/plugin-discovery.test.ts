@@ -7,14 +7,14 @@ import PluginDiscovery from "../components/PluginDiscovery.vue";
 
 const invoke = vi.hoisted(() => vi.fn<(command: string) => Promise<unknown>>());
 vi.mock("../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: invoke }));
-const source = { type: "bundled", name: "study-companion" };
+const source = { type: "bundled", name: "evidence-research" };
 const releases = [
-  { publisherId: "knovum", name: "study-companion", description: "Study from evidence", source },
+  { publisherId: "knovum", name: "evidence-research", description: "Evidence research", source },
   {
     publisherId: "knovum",
-    name: "meeting-notes",
-    description: "Meeting notes",
-    source: { type: "bundled", name: "meeting-notes" },
+    name: "custom-preview",
+    description: "Custom preview",
+    source: { type: "bundled", name: "custom-preview" },
   },
 ];
 let wrapper: ReturnType<typeof mount>;
@@ -46,16 +46,16 @@ it("offers bundled installation with publication identity and routes installed r
     global: { plugins: [i18n, [VueQueryPlugin, { queryClient: client }]] },
   });
   await flushPromises();
-  expect(wrapper.find('[data-testid="preview-plugin-study-companion"]').exists()).toBe(false);
-  await wrapper.get('[data-testid="installed-plugin-study-companion"]').trigger("click");
+  expect(wrapper.find('[data-testid="preview-plugin-evidence-research"]').exists()).toBe(false);
+  await wrapper.get('[data-testid="installed-plugin-evidence-research"]').trigger("click");
   expect(wrapper.emitted("navigate")).toEqual([["study"]]);
-  await wrapper.get('[data-testid="preview-plugin-meeting-notes"]').trigger("click");
+  await wrapper.get('[data-testid="preview-plugin-custom-preview"]').trigger("click");
   expect(wrapper.emitted("inspect")).toEqual([
     [
-      { type: "bundled", name: "meeting-notes" },
-      { marketplaceId: "knovum-bundled", publisherId: "knovum", pluginName: "meeting-notes" },
+      { type: "bundled", name: "custom-preview" },
+      { marketplaceId: "knovum-bundled", publisherId: "knovum", pluginName: "custom-preview" },
     ],
   ]);
   await wrapper.setProps({ search: "missing" });
-  expect(wrapper.find('[data-testid="preview-plugin-meeting-notes"]').exists()).toBe(false);
+  expect(wrapper.find('[data-testid="preview-plugin-custom-preview"]').exists()).toBe(false);
 });

@@ -21,7 +21,7 @@ pub(super) struct NewBuiltinAgentTaskState<'a> {
     pub context_manifest: &'a serde_json::Value,
     pub space_context: &'a crate::spaces::queries::knowledge_projection::ContentsPage,
     pub message_attachments: &'a [crate::spaces::conversations::ConversationMessageAttachment],
-    pub target: &'a crate::ai::models::ModelExecutionTarget,
+    pub target: &'a crate::ai::contracts::ModelExecutionTarget,
     pub profile: &'a crate::ai::models::profile::ModelProfile,
     pub messages: &'a [crate::agent_runtime::protocol::messages::AgentInputMessage],
     pub history: &'a [crate::agent_runtime::protocol::messages::AgentInputMessage],

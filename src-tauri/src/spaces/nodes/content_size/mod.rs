@@ -117,23 +117,21 @@ pub(in crate::spaces) async fn fit_in_snapshot(
     snapshot: &mut structure::repository::SpaceStructureSnapshot,
     node_ids: &[String],
 ) -> Result<bool, AppError> {
-    let mut payload_by_node_id = HashMap::new();
-    for node_id in node_ids {
-        let encoded: Option<String> = sqlx::query_scalar(
-            "SELECT data FROM spaces_nodes WHERE space_id=$1 AND id=$2 AND deleted_at IS NULL \
-             AND kind IN ('image','video','file')",
-        )
-        .bind(space_id)
-        .bind(node_id)
-        .fetch_optional(&mut **tx)
-        .await
-        .map_err(db::sql_error)?;
-        if let Some(encoded) = encoded {
-            payload_by_node_id.insert(
-                node_id.clone(),
-                serde_json::from_str(&encoded).map_err(db::json_error)?,
-            );
-        }
+    let rows: Vec<(String, String)> = sqlx::query_as(
+        "SELECT id, data FROM spaces_nodes WHERE space_id=$1 AND deleted_at IS NULL \
+         AND kind IN ('image','video','file') AND id IN (SELECT value FROM json_each($2))",
+    )
+    .bind(space_id)
+    .bind(sqlx::types::Json(node_ids))
+    .fetch_all(&mut **tx)
+    .await
+    .map_err(db::sql_error)?;
+    let mut payload_by_node_id = HashMap::with_capacity(rows.len());
+    for (node_id, encoded) in rows {
+        payload_by_node_id.insert(
+            node_id,
+            serde_json::from_str::<Value>(&encoded).map_err(db::json_error)?,
+        );
     }
     let structure_ids = snapshot
         .structure
@@ -181,16 +179,17 @@ pub(in crate::spaces) fn fitted_size(
 ) -> Option<Size> {
     let kind = payload.get("kind")?.as_str()?;
     let extent = display_extent(payload)?;
+    let footprint = footprint(kind)?;
     let ratio = extent.width / extent.height;
     match sizing_mode {
-        SizingMode::Content => Some(default_size(footprint(kind)?, &extent)),
-        SizingMode::Frame if kind == "file" => None,
+        SizingMode::Content => Some(default_size(footprint, &extent)),
         SizingMode::Frame => {
-            let area = current.width * current.height;
+            let preview_height = (current.height - footprint.caption).max(1.0);
+            let area = current.width * preview_height;
             let width = (area * ratio).sqrt();
             Some(Size {
                 width,
-                height: width / ratio,
+                height: width / ratio + footprint.caption,
             })
         }
     }

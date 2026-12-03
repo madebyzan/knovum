@@ -1,13 +1,30 @@
 {
   "kinds": {
-    "image": "Image generator",
-    "video": "Video generator",
-    "document": "Document generator"
+    "image": "Image",
+    "video": "Video",
+    "document": "Document"
   },
   "placeholder": {
-    "document": "Describe the document's goal, structure and key points",
-    "image": "Describe the image you want; add references to work from",
-    "video": "Describe the scene, the action, the camera and the style"
+    "document": "Goal, structure and key points",
+    "image": "Describe the image",
+    "video": "Subject, action, camera and style"
+  },
+  "inputMode": "Generate from",
+  "inputModes": {
+    "textToVideo": "Text",
+    "imageToVideo": "A first frame",
+    "firstLastFrame": "First and last frames",
+    "referenceImages": "Reference images"
+  },
+  "frames": {
+    "first": {
+      "label": "First frame",
+      "add": "Add the first frame"
+    },
+    "last": {
+      "label": "Last frame",
+      "add": "Add the last frame"
+    }
   },
   "references": {
     "add": "Add references",
@@ -15,22 +32,43 @@
     "upload": "Upload file…",
     "picking": "Click content on the canvas to add it as a reference",
     "refused": "“{title}” has nothing that can be read, so it can’t be a reference",
-    "done": "Done",
     "preparing": "{title} · preparing",
     "unreadable": "{title} · can’t be read",
     "remove": "Remove {title}",
     "blocked": {
       "preparing": "References are still being prepared",
-      "unreadable": "Remove references that can’t be read first"
+      "unreadable": "Remove references that can’t be read first",
+      "onePicture": "Attach one picture as the first frame",
+      "twoPictures": "Attach one picture for each frame",
+      "pictureRange": "Attach between one and {count} pictures",
+      "pictureLimit": "This model reads at most {count} pictures; remove the rest"
     }
   },
   "aspectRatio": "Aspect ratio",
   "duration": "Duration",
+  "adjusted": "{choices} adjusted to fit this model",
+  "adjustedChoices": {
+    "inputMode": "Input mode",
+    "aspectRatio": "Aspect ratio",
+    "durationSeconds": "Duration"
+  },
   "generate": "Generate",
   "generating": "Generating…",
+  "blocked": {
+    "emptyPrompt": "Enter a prompt to generate",
+    "noTarget": "Configure an available model to generate"
+  },
   "task": {
     "document": "Generating document",
     "image": "Generating image",
     "video": "Generating video"
+  },
+  "outputFormat": "Output format",
+  "outputFormats": {
+    "markdown": "Markdown",
+    "pdf": "PDF",
+    "docx": "Word (.docx)",
+    "pptx": "Slides (.pptx)",
+    "txt": "Plain text"
   }
 }

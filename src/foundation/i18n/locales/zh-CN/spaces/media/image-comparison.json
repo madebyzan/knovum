@@ -8,5 +8,11 @@
   "actualSize": "实际尺寸",
   "preparing": "正在准备原图…",
   "zoomIn": "放大",
-  "zoomOut": "缩小"
+  "zoomOut": "缩小",
+  "modeSplit": "滑块对比",
+  "modeSideBySide": "并排对比",
+  "holdOriginal": "按住看原图",
+  "holdSpaceHint": "按住空格看原图",
+  "viewingOriginal": "正在查看原图",
+  "resetDivider": "双击居中分割线"
 }

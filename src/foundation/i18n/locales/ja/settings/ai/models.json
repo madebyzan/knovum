@@ -11,9 +11,32 @@
     "text": "テキスト生成",
     "vision": "視覚的理解",
     "image": "画像生成",
-    "video": "ビデオ生成"
+    "video": "ビデオ生成",
+    "matchCatalog": "カタログに合わせる",
+    "notInCatalog": "カタログに{capabilities}はなく、呼び出しが失敗する可能性があります。",
+    "notInCatalogHint": "カタログではこのモデルはこの機能に対応していません。",
+    "releasesDefaults": "保存すると{purposes}の既定モデルが解除されます。",
+    "embedding": "埋め込み"
   },
-  "inUse": "このモデルは使用中です。選択した機能またはモデルを削除する前に、タスクのデフォルトを変更してください。",
+  "spec": {
+    "title": "モデル仕様",
+    "checking": "モデル仕様を確認中…",
+    "references": {
+      "label": "参照画像",
+      "count": "最大 {count} 枚"
+    },
+    "perImageSize": "1 枚あたり {size}",
+    "frames": "アスペクト比",
+    "durations": {
+      "label": "長さ",
+      "seconds": "{seconds} 秒"
+    },
+    "provenance": {
+      "label": "ソース",
+      "catalog": "カタログ確認済み",
+      "protocol": "プロバイダー標準"
+    }
+  },
   "title": "モデル",
   "count": "{count}モデル",
   "add": "モデルの追加",
@@ -22,5 +45,10 @@
   "builtinAgent": {
     "enabled": "組み込みエージェントに使用する",
     "help": "ツール呼び出しに対応したモデルのみ有効にできます。コンテキストと出力の上限はモデルから自動的に判定されます。"
-  }
+  },
+  "fetchModels": "利用可能なモデルを取得",
+  "selectModel": "モデルを選択",
+  "fetchingModels": "モデル一覧を取得中…",
+  "noModelsFound": "このエンドポイントからモデルが返されませんでした。",
+  "noMatchingModels": "一致するモデルがありません。カスタム ID を直接入力できます。"
 }

@@ -71,8 +71,8 @@ fn validate_defaults(settings: &AiSettings) -> AppResult<()> {
     )?;
     validate_default(
         settings,
-        settings.defaults.knowledge.as_ref(),
-        Some(RoutingPurpose::Knowledge),
+        settings.defaults.agent.as_ref(),
+        Some(RoutingPurpose::Agent),
     )?;
     validate_default(
         settings,

@@ -7,6 +7,7 @@ import {
   type Rect,
   type Virtualizer,
 } from "@tanstack/vue-virtual";
+import { clamp } from "es-toolkit";
 import { computed, shallowRef, useTemplateRef, watch, type ComponentPublicInstance } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -64,7 +65,7 @@ const items = computed(() =>
 const totalSize = computed(() => virtualizer.value.getTotalSize());
 const scrollerStyle = computed(() => ({ height: `${Math.min(totalSize.value, 384)}px` }));
 function previewHeight({ resource }: DocumentResourceProjection) {
-  return Math.min(288, Math.max(64, Math.round((columnWidth.value * resource.height) / resource.width)));
+  return clamp(Math.round((columnWidth.value * resource.height) / resource.width), 64, 288);
 }
 function measureItem(element: Element | ComponentPublicInstance | null) {
   virtualizer.value.measureElement(element as HTMLDivElement | null);

@@ -46,5 +46,24 @@
       "russian": "Russian",
       "brazilianPortuguese": "Brazilian Portuguese"
     }
+  },
+  "startup": {
+    "title": "Startup",
+    "restoreWorkspace": {
+      "label": "Restore previous workspace on startup",
+      "description": "Reopen your tabs, canvas views, and sidebars from the last session."
+    }
+  },
+  "canvas": {
+    "title": "Canvas",
+    "pattern": {
+      "label": "Background pattern",
+      "description": "Choose dots, a subtle grid, or a clean canvas."
+    },
+    "patterns": {
+      "dots": "Dots",
+      "grid": "Grid",
+      "none": "None"
+    }
   }
 }

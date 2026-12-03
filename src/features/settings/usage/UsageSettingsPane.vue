@@ -2,6 +2,7 @@
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import UiSkeleton from "../../../shared/ui/UiSkeleton.vue";
 import SettingsLoadFailure from "../components/SettingsLoadFailure.vue";
 import TokenActivityCalendar from "./TokenActivityCalendar.vue";
 import TokenUsageMetrics from "./TokenUsageMetrics.vue";
@@ -30,6 +31,11 @@ const usage = useTokenUsage();
         <UsagePurposeBreakdown :report="usage.data.value" />
       </div>
     </template>
-    <div v-else class="h-52 animate-pulse rounded-xl bg-surface-skeleton" />
+    <div v-else class="grid gap-6">
+      <div class="grid grid-cols-3 gap-4">
+        <UiSkeleton v-for="slot in 3" :key="slot" rounded="lg" :delay-ms="(slot - 1) * 70" class="h-20" />
+      </div>
+      <UiSkeleton rounded="lg" :delay-ms="210" class="h-44 w-full" />
+    </div>
   </div>
 </template>

@@ -6,6 +6,7 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../foundation/errors/error-format";
 import { formatResourceProgressMessage } from "../../foundation/runtime/resource-progress";
+import { OVERLAY_LAYER_CLASSES } from "../../shared/ui/ui-classes";
 import UiButton from "../../shared/ui/UiButton.vue";
 import UiDialog from "../../shared/ui/UiDialog.vue";
 import { useDictationSession } from "./use-dictation-session";
@@ -19,6 +20,10 @@ const MESSAGE_KEY_BY_ERROR_CODE: Record<string, string> = {
   audio_capture_empty: "dictation.errors.audioCaptureEmpty",
   unsupported_audio_format: "dictation.errors.unsupportedAudioFormat",
   unsupported_device: "dictation.errors.unsupportedDevice",
+  local_resource_unavailable: "dictation.errors.localResourceUnavailable",
+  dictation_target_unavailable: "dictation.errors.dictationTargetUnavailable",
+  dictation_audio_cache_failed: "dictation.errors.dictationAudioCacheFailed",
+  audio_capture_failed: "dictation.errors.audioCaptureFailed",
   dictation_focus_changed: "dictation.errors.dictationFocusChanged",
   dictation_permission_denied: "dictation.errors.dictationPermissionDenied",
   dictation_empty_result: "dictation.errors.dictationEmptyResult",
@@ -53,7 +58,9 @@ const resourceProgress = computed(() =>
 const transcriptDescription = computed(() => {
   const value = session.state.value;
   const key = value.errorCode ? MESSAGE_KEY_BY_ERROR_CODE[value.errorCode] : undefined;
-  return t(key ?? "dictation.result.description");
+  if (key) return t(key);
+  // An unmapped failure code must never fall through to the neutral caption: show what Rust reported.
+  return (value.errorCode && value.errorMessage) || t("dictation.result.description");
 });
 
 onMounted(() => {
@@ -94,7 +101,10 @@ function reportFailure(error: unknown) {
 <template>
   <div
     v-if="busy"
-    class="fixed bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-stroke-default bg-surface-overlay px-3 py-2 shadow-dialog"
+    :class="[
+      OVERLAY_LAYER_CLASSES.dictation,
+      'fixed bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-stroke-default bg-surface-overlay px-3 py-2 shadow-dialog',
+    ]"
     role="status"
     aria-live="polite"
   >

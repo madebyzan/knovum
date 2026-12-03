@@ -1,5 +1,8 @@
 mod video;
 
+#[cfg(test)]
+mod tests;
+
 pub use video::TogetherVideoAdapter;
 
 use crate::ai::{

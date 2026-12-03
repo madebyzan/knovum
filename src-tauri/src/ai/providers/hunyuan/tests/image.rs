@@ -2,18 +2,18 @@ use super::*;
 
 #[test]
 fn every_supported_ratio_maps_to_a_size_within_the_api_limits() {
-    for ratio in ["16:9", "9:16", "4:3", "3:4", "1:1"] {
+    for ratio in ImageAspectRatio::ALL {
         let size = size_for_ratio(ratio);
         let (width, height) = size.split_once('x').expect("WxH size");
         let (width, height) = (
             width.parse::<u32>().expect("width"),
             height.parse::<u32>().expect("height"),
         );
+        let ratio = ratio.as_str();
         assert!((512..=2048).contains(&width), "{ratio} -> {size}");
         assert!((512..=2048).contains(&height), "{ratio} -> {size}");
         assert!(width * height <= 1024 * 1024, "{ratio} -> {size}");
     }
-    assert_eq!(size_for_ratio("21:9"), "1024x1024");
 }
 
 #[test]
@@ -37,4 +37,24 @@ fn an_empty_data_list_deserializes_so_the_caller_can_reject_it() {
     assert!(parsed.data.is_empty());
     let missing: ImageResponse = serde_json::from_value(json!({})).expect("absent data");
     assert!(missing.data.is_empty());
+}
+
+#[test]
+fn v35_uses_chat_shaped_endpoint_and_allows_frameless_reference_edit() {
+    let req = ImageGenerationInput {
+        prompt: "restyle".into(),
+        aspect_ratio: None,
+        references: vec![MediaReference::DataUri {
+            uri: "data:image/png;base64,AAA".into(),
+        }],
+    };
+    let (path, body) = build_request("hy-image-v3.5-preview", &req).expect("v35 request");
+    assert_eq!(path, "/wand/hunyuan-image/v35-generation");
+    assert!(body.get("size").is_none());
+    assert_eq!(body["messages"][0]["content"][0]["type"], "image_url");
+    assert_eq!(
+        body["messages"][0]["content"][0]["image_url"]["url"],
+        "data:image/png;base64,AAA"
+    );
+    assert_eq!(body["messages"][0]["content"][1]["text"], "restyle");
 }

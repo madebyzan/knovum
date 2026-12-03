@@ -46,5 +46,24 @@
       "russian": "俄文",
       "brazilianPortuguese": "巴西葡萄牙語"
     }
+  },
+  "startup": {
+    "title": "啟動",
+    "restoreWorkspace": {
+      "label": "啟動時還原上次工作區",
+      "description": "重新開啟上次工作階段中的分頁、畫布檢視與側邊欄。"
+    }
+  },
+  "canvas": {
+    "title": "畫布",
+    "pattern": {
+      "label": "背景圖案",
+      "description": "選擇點陣、網格或純淨無圖案畫布。"
+    },
+    "patterns": {
+      "dots": "點陣",
+      "grid": "網格",
+      "none": "純淨"
+    }
   }
 }

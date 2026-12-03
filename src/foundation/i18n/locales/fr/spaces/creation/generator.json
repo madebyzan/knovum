@@ -1,13 +1,30 @@
 {
   "kinds": {
-    "image": "Générateur d'images",
-    "video": "Générateur de vidéos",
-    "document": "Générateur de documents"
+    "image": "Image",
+    "video": "Vidéo",
+    "document": "Document"
   },
   "placeholder": {
-    "document": "Décrivez l’objectif, la structure et les points clés du document",
-    "image": "Décrivez l’image voulue ; ajoutez des références",
-    "video": "Décrivez la scène, l’action, la caméra et le style"
+    "document": "Objectif, structure et points clés",
+    "image": "Décrivez l’image",
+    "video": "Sujet, action, caméra et style"
+  },
+  "inputMode": "Générer à partir de",
+  "inputModes": {
+    "textToVideo": "Texte",
+    "imageToVideo": "Une image de début",
+    "firstLastFrame": "Images de début et de fin",
+    "referenceImages": "Images de référence"
+  },
+  "frames": {
+    "first": {
+      "label": "Image de début",
+      "add": "Ajouter l’image de début"
+    },
+    "last": {
+      "label": "Image de fin",
+      "add": "Ajouter l’image de fin"
+    }
   },
   "references": {
     "add": "Ajouter des références",
@@ -15,22 +32,43 @@
     "upload": "Importer un fichier…",
     "picking": "Cliquez sur un contenu du canevas pour l’ajouter comme référence",
     "refused": "« {title} » ne contient rien de lisible et ne peut pas servir de référence",
-    "done": "Terminé",
     "preparing": "{title} · préparation",
     "unreadable": "{title} · illisible",
     "remove": "Retirer {title}",
     "blocked": {
       "preparing": "Les références sont encore en préparation",
-      "unreadable": "Retirez d’abord les références illisibles"
+      "unreadable": "Retirez d’abord les références illisibles",
+      "onePicture": "Ajoutez une image de début",
+      "twoPictures": "Ajoutez une image de début et une image de fin",
+      "pictureRange": "Ajoutez entre une et {count} images",
+      "pictureLimit": "Ce modèle lit au plus {count} images ; retire les autres"
     }
   },
   "aspectRatio": "Format d’image",
   "duration": "Durée",
+  "adjusted": "Ajusté selon ce que ce modèle publie : {choices}",
+  "adjustedChoices": {
+    "inputMode": "le mode d’entrée",
+    "aspectRatio": "le format",
+    "durationSeconds": "la durée"
+  },
   "generate": "Générer",
   "generating": "Génération…",
+  "blocked": {
+    "emptyPrompt": "Saisissez une instruction pour générer",
+    "noTarget": "Configurez un modèle disponible pour générer"
+  },
   "task": {
     "document": "Génération du document",
     "image": "Génération de l’image",
     "video": "Génération de la vidéo"
+  },
+  "outputFormat": "Format de sortie",
+  "outputFormats": {
+    "markdown": "Markdown",
+    "pdf": "PDF",
+    "docx": "Word (.docx)",
+    "pptx": "Diapositives (.pptx)",
+    "txt": "Texte brut"
   }
 }

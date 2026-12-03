@@ -2,6 +2,7 @@
 import { useResizeObserver } from "@vueuse/core";
 import { computed, inject, shallowRef, toRef, useTemplateRef, watch } from "vue";
 
+import { useImageRemovalSessionStore } from "../../../derivation/image-removal-session-store";
 import {
   displayedImageRect,
   paintImageBitmap,
@@ -9,8 +10,6 @@ import {
 } from "../../../image-editing/canvas-image-renderer";
 import { imageEditOf, type ImageEdit } from "../../../image-editing/image-edit";
 import { useImageEditSessionStore } from "../../../image-editing/image-edit-session-store";
-import { drawRemovalMask } from "../../../knowledge-derivations/image-removal-preview";
-import { useImageRemovalSessionStore } from "../../../knowledge-derivations/image-removal-session-store";
 import { versionedMediaSource } from "../../../media/media-element-source";
 import type { SpaceImagePayload } from "../../../model/nodes/node-payload";
 import { canvasPreviewZoomKey } from "../../preview/viewport-zoom";
@@ -52,8 +51,7 @@ const { image, naturalSize, loadState } = useCanvasImageSource(source, {
     if (context && canvas.value) context.clearRect(0, 0, canvas.value.width, canvas.value.height);
   },
 });
-const persistedEdit = computed(() => imageEditOf(props.data));
-const edit = computed(() => session.previewFor(props.id) ?? persistedEdit.value);
+const edit = computed(() => session.previewFor(props.id) ?? imageEditOf(props.data));
 const removing = computed(
   () =>
     props.interactive && removalSession.active?.nodeId === props.id && removalSession.active.mode === "mask",
@@ -82,12 +80,11 @@ const removal = useImageRemovalStrokes({
   frameRotation: toRef(props, "frameRotation"),
   redraw: draw,
 });
-const brushCursor = removal.cursor;
+const pixelRatio = () => Math.min(window.devicePixelRatio * zoom.value, 2);
 useResizeObserver(canvas, ([entry]) => {
   const box = entry?.contentRect;
   if (!box) return;
-  const pixelRatio = Math.min(window.devicePixelRatio * zoom.value, 2);
-  size.value = { width: box.width, height: box.height, pixelRatio };
+  size.value = { width: box.width, height: box.height, pixelRatio: pixelRatio() };
   raster.update();
 });
 const raster = useCanvasImageRaster({
@@ -102,39 +99,35 @@ watch(source, () => raster.clear());
 watch(
   [previewEdit, zoom],
   () => {
-    size.value = { ...size.value, pixelRatio: Math.min(window.devicePixelRatio * zoom.value, 2) };
+    size.value = { ...size.value, pixelRatio: pixelRatio() };
     raster.update();
   },
   { deep: true },
 );
 function draw() {
   const context = canvas.value?.getContext("2d");
-  if (!context || !raster.bitmap.value) return;
   const bitmap = raster.bitmap.value;
+  if (!context || !bitmap) return;
   paintImageBitmap(context, bitmap);
   const rect = imageRect.value;
-  if (removing.value && rect) {
-    const strokes = removalSession.active?.strokes ?? [];
-    drawRemovalMask(
-      context,
-      rect,
-      bitmap.width / size.value.width,
-      removal.draftStroke.value
-        ? [...strokes, { diameter: removalSession.brushDiameter, points: removal.draftStroke.value }]
-        : strokes,
-    );
-  }
+  if (!rect) return;
+  removal.drawOverlay(context, rect, bitmap.width / size.value.width, removalSession.active?.strokes ?? []);
 }
-
 watch(() => (removalSession.active?.nodeId === props.id ? removalSession.active.strokes : undefined), draw);
+const imagePainted = computed(
+  () => loadState.value === "ready" && Boolean(raster.bitmap.value) && !raster.error.value,
+);
 </script>
 
 <template>
   <div class="relative min-h-0 w-full flex-1">
     <canvas
       ref="canvas"
-      class="absolute inset-0 size-full"
-      :class="removing ? 'nodrag pointer-events-auto cursor-none touch-none' : 'pointer-events-none'"
+      class="absolute inset-0 size-full transition-opacity duration-220 ease-out motion-reduce:transition-none"
+      :class="[
+        removing ? 'nodrag pointer-events-auto cursor-none touch-none' : 'pointer-events-none',
+        imagePainted ? 'opacity-100' : 'opacity-0',
+      ]"
       :aria-label="data.title"
       @pointerdown.stop="removal.begin"
       @pointermove.stop="removal.move"
@@ -152,12 +145,14 @@ watch(() => (removalSession.active?.nodeId === props.id ? removalSession.active.
     <SpaceCanvasImageWorkOverlay
       :id="id"
       :data="data"
-      :load-state="raster.error.value ? 'failed' : loadState"
+      :load-state="loadState"
+      :raster-ready="Boolean(raster.bitmap.value)"
+      :raster-error="Boolean(raster.error.value)"
       :image-rect="imageRect"
     />
     <SpaceCanvasImageRemovalCursor
       v-if="removing && imageRect"
-      v-bind="brushCursor ? { position: brushCursor } : {}"
+      v-bind="removal.cursor.value ? { position: removal.cursor.value } : {}"
       :rect="imageRect"
       :diameter="removalSession.brushDiameter"
     />

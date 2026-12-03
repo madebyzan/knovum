@@ -10,11 +10,12 @@ import {
   preferenceDefaults,
   preferencesSchemaVersion,
 } from "../../shared/contracts/generated/contract-values";
-import { i18n, systemLocale, type AppLocale } from "../i18n/instance";
+import { ensureLocaleLoaded, i18n, systemLocale, type AppLocale } from "../i18n/instance";
 import { invokeCommand } from "../ipc/invoke-command";
 import { isApplicationTransitioning } from "../lifecycle/application-transition";
 import {
   decodePreferences,
+  type CanvasBackgroundPattern,
   type DensityPreference,
   type LocalePreference,
   type Preferences,
@@ -25,15 +26,27 @@ import {
 
 const SETTINGS_FILE = "settings.json";
 const SETTINGS_KEY = "preferences";
-const currentWindow = getCurrentWindow();
+let cachedWindow: ReturnType<typeof getCurrentWindow> | undefined;
 let systemTheme: Theme = "light";
 let osLocale: AppLocale = "en";
 let stopThemeListener: (() => void) | undefined;
 
+function currentWindow() {
+  return (cachedWindow ??= getCurrentWindow());
+}
+
 function snapshot(state: Preferences): Preferences {
   return {
-    ...pick(state, ["theme", "density", "textSize", "locale", "backgroundTaskNotifications"]),
+    ...pick(state, [
+      "theme",
+      "density",
+      "textSize",
+      "locale",
+      "backgroundTaskNotifications",
+      "restorePreviousWorkspace",
+    ]),
     workbench: { ...state.workbench },
+    canvas: { ...state.canvas },
   };
 }
 
@@ -75,8 +88,9 @@ export const usePreferencesStore = defineStore("preferences", () => {
     return serialize(async () => {
       loaded = false;
       const store = await load(SETTINGS_FILE, { autoSave: false });
+      const window = currentWindow();
       const [theme, locale, raw] = await Promise.all([
-        currentWindow.theme(),
+        window.theme(),
         getOsLocale(),
         store.get<unknown>(SETTINGS_KEY),
       ]);
@@ -88,13 +102,16 @@ export const usePreferencesStore = defineStore("preferences", () => {
         Object.assign(preferences, decodePreferences(raw));
       }
 
-      await currentWindow.setTheme(preferences.theme === "system" ? null : preferences.theme);
-      await syncSystemLocale(preferences.locale);
-      await syncTaskNotifications(preferences.backgroundTaskNotifications);
+      await Promise.all([
+        window.setTheme(preferences.theme === "system" ? null : preferences.theme),
+        syncSystemLocale(preferences.locale),
+        syncTaskNotifications(preferences.backgroundTaskNotifications),
+        ensureLocaleLoaded(activeLocale(preferences.locale)),
+      ]);
       applyPreferences(snapshot(preferences));
 
       if (!stopThemeListener) {
-        stopThemeListener = await currentWindow.onThemeChanged(({ payload }) => {
+        stopThemeListener = await window.onThemeChanged(({ payload }) => {
           systemTheme = payload;
           if (preferences.theme === "system") applyPreferences(snapshot(preferences));
         });
@@ -126,33 +143,24 @@ export const usePreferencesStore = defineStore("preferences", () => {
 
   function setTheme(theme: ThemePreference) {
     return mutate(async () => {
-      await currentWindow.setTheme(theme === "system" ? null : theme);
+      await currentWindow().setTheme(theme === "system" ? null : theme);
       preferences.theme = theme;
     });
   }
 
-  function setDensity(density: DensityPreference) {
-    return mutate(() => {
-      preferences.density = density;
-    });
-  }
-
-  function setTextSize(textSize: TextSizePreference) {
-    return mutate(() => {
-      preferences.textSize = textSize;
-    });
-  }
+  const setDensity = (density: DensityPreference) => mutate(() => void (preferences.density = density));
+  const setTextSize = (textSize: TextSizePreference) => mutate(() => void (preferences.textSize = textSize));
+  const setWorkbenchLayout = (layout: WorkbenchPreferences) =>
+    mutate(() => void Object.assign(preferences.workbench, layout));
+  const setCanvasBackgroundPattern = (pattern: CanvasBackgroundPattern) =>
+    mutate(() => void (preferences.canvas.backgroundPattern = pattern));
+  const setRestorePreviousWorkspace = (enabled: boolean) =>
+    mutate(() => void (preferences.restorePreviousWorkspace = enabled));
 
   function setLocale(locale: LocalePreference) {
     return mutate(async () => {
-      await syncSystemLocale(locale);
+      await Promise.all([syncSystemLocale(locale), ensureLocaleLoaded(activeLocale(locale))]);
       preferences.locale = locale;
-    });
-  }
-
-  function setWorkbenchLayout(layout: WorkbenchPreferences) {
-    return mutate(() => {
-      Object.assign(preferences.workbench, layout);
     });
   }
 
@@ -172,7 +180,9 @@ export const usePreferencesStore = defineStore("preferences", () => {
     setTextSize,
     setLocale,
     setWorkbenchLayout,
+    setCanvasBackgroundPattern,
     setBackgroundTaskNotifications,
+    setRestorePreviousWorkspace,
   };
 });
 

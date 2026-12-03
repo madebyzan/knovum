@@ -47,7 +47,22 @@ impl SpaceMcpServer {
         Self::tool_router().call(call).await
     }
     pub(super) fn tool_listing(&self) -> ListToolsResult {
-        let mut tools = Self::tool_router().list_all();
+        let has_skills = !self.turns.catalog().skills.is_empty();
+        let space_scoped = self.space_scope.is_some();
+        let mut tools: Vec<Tool> = Self::tool_router()
+            .list_all()
+            .into_iter()
+            .filter(|tool| {
+                let name = tool.name.as_ref();
+                if space_scoped && name == "list_spaces" {
+                    return false;
+                }
+                if !has_skills && matches!(name, "list_selected_skills" | "read_selected_skill") {
+                    return false;
+                }
+                true
+            })
+            .collect();
         tools.extend(self.extension_tools());
         ListToolsResult::with_all_items(tools)
     }

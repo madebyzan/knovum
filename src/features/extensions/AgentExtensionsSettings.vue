@@ -3,16 +3,12 @@ import { useQuery } from "@tanstack/vue-query";
 import { TabsRoot, TabsList, TabsTrigger, TabsContent } from "reka-ui";
 import { computed } from "vue";
 
-import {
-  connectorQuery,
-  connectionQuery,
-  pluginQuery,
-  skillQuery,
-} from "../../foundation/extensions/extension-query";
+import { skillQuery } from "../../foundation/extensions/extension-query";
 import UiSearchInput from "../../shared/ui/UiSearchInput.vue";
 import AppSettings from "./apps/components/AppSettings.vue";
 import McpSettings from "./connections/components/McpSettings.vue";
-import { isAppConnector } from "./connectors/app-connector";
+import { isAppConnector, ownerPlugin } from "./connectors/app-connector";
+import { useExtensionInventory } from "./connectors/use-extension-inventory";
 import { EXTENSION_TABS } from "./navigation/extension-destination";
 import { useExtensionNavigation } from "./navigation/use-extension-navigation";
 import PluginSettings from "./plugins/components/PluginSettings.vue";
@@ -20,22 +16,19 @@ import SkillSettings from "./skills/components/SkillSettings.vue";
 
 const { activeTab, extensionId, connectorId, action, isBrowsing, search, error, navigate, selectTab } =
   useExtensionNavigation();
-const plugins = useQuery(pluginQuery);
+const { plugins, connectors, connections, pluginById } = useExtensionInventory();
 const skills = useQuery(skillQuery);
-const connections = useQuery(connectionQuery);
-const connectors = useQuery(connectorQuery);
-const pluginById = computed(() => new Map((plugins.data.value ?? []).map((plugin) => [plugin.id, plugin])));
 const counts = computed(() => ({
   plugins: plugins.data.value?.length,
   apps: connectors.data.value?.filter((connector) =>
-    isAppConnector(connector, pluginById.value.get(connector.pluginId!)),
+    isAppConnector(connector, ownerPlugin(connector, pluginById.value)),
   ).length,
   skills: skills.data.value?.filter((skill) => !skill.pluginId).length,
   mcp: connections.data.value?.filter((connection) =>
     connectors.data.value?.some(
       (connector) =>
         connector.id === connection.connectorId &&
-        !isAppConnector(connector, pluginById.value.get(connector.pluginId!)),
+        !isAppConnector(connector, ownerPlugin(connector, pluginById.value)),
     ),
   ).length,
 }));

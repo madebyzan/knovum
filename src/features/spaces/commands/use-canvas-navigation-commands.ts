@@ -5,6 +5,7 @@ import { availableWhen } from "../../../shared/contracts/action-availability";
 import type { AppCommand, CommandCategory } from "../../../shared/contracts/app-command";
 import type { WorkspaceRightSidebarController } from "../../../shared/contracts/workspace-right-sidebar";
 import { useCanvasToolStore } from "../canvas/canvas-tool-store";
+import { CANVAS_REFERENCE_ZOOM } from "../canvas/canvas-zoom";
 import { getCanvasEditorSession } from "../canvas/editor-session";
 import { currentSelectionRoots } from "../canvas/selection/selection-roots";
 import { createContextDock } from "../canvas/use-context-dock";
@@ -26,15 +27,16 @@ export function useCanvasNavigationCommands(rightSidebar: WorkspaceRightSidebarC
     const selected = new Set(session.selection.value.nodeIds);
     return store.nodes.filter(({ id }) => selected.has(id));
   };
-  const selectedStructureNodeIds = () => {
-    const index = createStructureIndex(store.editSnapshot.structure);
-    return currentSelectionRoots(
+  const selectedStructureNodeIds = () =>
+    currentSelectionRoots(
       session.selection.value.nodeIds,
       session.selection.value.structureNodeIds,
-      index,
+      createStructureIndex(store.editSnapshot.structure),
     ).map(({ id }) => id);
+  const hasSelection = () => {
+    const { nodeIds, structureNodeIds, relationIds } = session.selection.value;
+    return Boolean(nodeIds.length || structureNodeIds.length || relationIds.length);
   };
-
   return computed<readonly AppCommand[]>(() => [
     ...CANVAS_TOOL_COMMANDS.map((toolCommand) =>
       command(`spaces.tool-${toolCommand.tool}`, t(toolCommand.title), {
@@ -49,8 +51,12 @@ export function useCanvasNavigationCommands(rightSidebar: WorkspaceRightSidebarC
     ),
     command("spaces.cancel-canvas-interaction", t("spaces.canvas.cancelInteraction"), {
       shortcut: SPACE_COMMAND_SHORTCUTS.cancelInteraction,
-      run: () =>
-        tools.tool !== "select" ? tools.resetTool() : session.activeEditor.value?.cancelInteraction(),
+      run: () => {
+        if (tools.tool !== "select") tools.resetTool();
+        else if (store.readingTarget && store.readerFocusMode) store.toggleReaderFocusMode();
+        else if (!hasSelection() && store.readingTarget) store.closeSourceReader();
+        else session.activeEditor.value?.cancelInteraction();
+      },
     }),
     command("spaces.zoom-in", t("spaces.canvas.zoom.in"), {
       shortcut: SPACE_COMMAND_SHORTCUTS.zoomIn,
@@ -66,7 +72,7 @@ export function useCanvasNavigationCommands(rightSidebar: WorkspaceRightSidebarC
     command("spaces.zoom-reset", t("spaces.canvas.shortcuts.zoomReset"), {
       shortcut: SPACE_COMMAND_SHORTCUTS.resetZoom,
       availability: () => availableWhen(store.editSnapshot.structure.length > 0, "selection_not_eligible"),
-      run: () => session.activeEditor.value?.setZoom(1),
+      run: () => session.activeEditor.value?.setZoom(CANVAS_REFERENCE_ZOOM),
     }),
     command("spaces.zoom-to-fit", t("spaces.canvas.zoom.toFitContent"), {
       shortcut: SPACE_COMMAND_SHORTCUTS.zoomToFit,
@@ -77,15 +83,7 @@ export function useCanvasNavigationCommands(rightSidebar: WorkspaceRightSidebarC
     command("spaces.zoom-to-selection", t("spaces.canvas.zoom.toSelection"), {
       shortcut: SPACE_COMMAND_SHORTCUTS.zoomToSelection,
       keybindings: SPACE_COMMAND_KEYBINDINGS.zoomToSelection,
-      availability: () => {
-        const selection = session.selection.value;
-        return availableWhen(
-          Boolean(
-            selection.nodeIds.length || selection.structureNodeIds.length || selection.relationIds.length,
-          ),
-          "no_selection",
-        );
-      },
+      availability: () => availableWhen(hasSelection(), "no_selection"),
       run: () => session.activeEditor.value?.zoomToSelection(),
     }),
     command("spaces.toggle-minimap", t("spaces.canvas.minimap.toggle"), {
@@ -95,6 +93,29 @@ export function useCanvasNavigationCommands(rightSidebar: WorkspaceRightSidebarC
         store.minimapOpen = !store.minimapOpen;
       },
     }),
+    command("spaces.toggle-reader", t("spaces.inspector.reader.read"), {
+      shortcut: SPACE_COMMAND_SHORTCUTS.toggleReader,
+      availability: () =>
+        availableWhen(selectedNodes().length === 1 || Boolean(store.readingTarget), "no_selection"),
+      run: () => {
+        const node = selectedNodes()[0];
+        if (!node || (selectedNodes().length === 1 && store.readingTarget?.nodeId === node.id)) {
+          store.closeSourceReader();
+          return;
+        }
+        store.openSourceReader({ nodeId: node.id });
+      },
+    }),
+    command(
+      "spaces.toggle-reader-focus-mode",
+      t(
+        store.readerFocusMode ? "spaces.inspector.reader.exitFocusMode" : "spaces.inspector.reader.focusMode",
+      ),
+      {
+        availability: () => availableWhen(Boolean(store.readingTarget), "no_selection"),
+        run: () => store.toggleReaderFocusMode(),
+      },
+    ),
     command("spaces.previous-scene", t("spaces.scenes.previous"), {
       shortcut: SPACE_COMMAND_SHORTCUTS.previousScene,
       category: "navigation",
@@ -143,13 +164,9 @@ export function useCanvasNavigationCommands(rightSidebar: WorkspaceRightSidebarC
       },
       run: async () => {
         const index = createStructureIndex(store.editSnapshot.structure);
-        const structureNodeIds = selectedStructureNodeIds();
-        const locked = structureNodeIds.every((id) => index.structureById.get(id)?.locked);
-        await store.executeSpaceEdit({
-          kind: "structure.set-lock",
-          rootIds: structureNodeIds,
-          locked: !locked,
-        });
+        const rootIds = selectedStructureNodeIds();
+        const locked = !rootIds.every((id) => index.structureById.get(id)?.locked);
+        await store.executeSpaceEdit({ kind: "structure.set-lock", rootIds, locked });
       },
     }),
   ]);

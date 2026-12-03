@@ -4,16 +4,24 @@
   "connection": {
     "title": "连接配置",
     "description": "存储桶的位置与标识。失焦或回车即自动保存。",
-    "endpoint": "端点",
-    "endpointPlaceholder": "https://cos.ap-guangzhou.myqcloud.com",
-    "endpointDescription": "S3 兼容服务端点，须以 https:// 开头",
-    "region": "区域",
-    "regionPlaceholder": "ap-guangzhou",
-    "regionDescription": "存储桶所在的地域标识代码",
-    "bucket": "存储桶",
-    "bucketDescription": "存储空间唯一名称标识（3-63 字符）",
-    "publicBaseUrl": "公开访问域名",
-    "publicBaseUrlDescription": "可选：用于公开访问上传对象的存储桶域名或 CDN。"
+    "endpoint": {
+      "label": "端点",
+      "placeholder": "https://cos.ap-guangzhou.myqcloud.com",
+      "description": "S3 兼容服务端点，须以 https:// 开头"
+    },
+    "region": {
+      "label": "区域",
+      "placeholder": "ap-guangzhou",
+      "description": "存储桶所在的地域标识代码"
+    },
+    "bucket": {
+      "label": "存储桶",
+      "description": "存储空间唯一名称标识（3-63 字符）"
+    },
+    "publicBaseUrl": {
+      "label": "公开访问域名",
+      "description": "可选：用于公开访问上传对象的存储桶域名或 CDN。"
+    }
   },
   "credentials": {
     "title": "凭据",

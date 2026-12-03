@@ -1,6 +1,9 @@
 mod image;
 mod video;
 
+#[cfg(test)]
+mod tests;
+
 pub use image::OpenRouterImageAdapter;
 pub use video::OpenRouterVideoAdapter;
 

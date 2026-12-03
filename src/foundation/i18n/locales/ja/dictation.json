@@ -12,7 +12,11 @@
     "dictationPermissionDenied": "オペレーティング システムがテキストの挿入をブロックしました。認識されたテキストは以下に保存されます。",
     "dictationEmptyResult": "挿入可能なテキストが認識されませんでした。",
     "dictationInsertionFailed": "テキストの挿入に失敗しました。認識されたテキストは以下に保存されます。",
-    "dictationFailed": "ディクテーションを完了できませんでした。"
+    "dictationFailed": "ディクテーションを完了できませんでした。",
+    "localResourceUnavailable": "ローカルの文字起こしモデルを準備できなかったため、録音は開始されませんでした。音声入力のリソースを確認して再試行してください。",
+    "audioCaptureFailed": "録音中の音声キャプチャに失敗しました。選択したマイクを確認して再試行してください。",
+    "dictationTargetUnavailable": "音声入力の対象アプリが利用できなくなりました。対象ウィンドウにフォーカスして再試行してください。",
+    "dictationAudioCacheFailed": "録音した音声をディスクにキャッシュできなかったため、文字起こしは実行されませんでした。空き容量を確認して再試行してください。"
   },
   "result": {
     "title": "ディクテーション結果",

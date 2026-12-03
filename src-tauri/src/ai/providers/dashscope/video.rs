@@ -4,7 +4,7 @@ use tokio_util::sync::CancellationToken;
 use super::{endpoint, protocol};
 use crate::ai::{
     contracts::{
-        GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
+        GeneratedVideo, MediaForm, VideoGenerationCapability, VideoGenerationInput,
         VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
     },
     transport::{http_client, response, SecurityContext},
@@ -14,6 +14,12 @@ use crate::foundation::app_error::{AppError, AppResult};
 pub struct DashScopeVideoAdapter;
 
 impl VideoGenerationCapability for DashScopeVideoAdapter {
+    /// Every Alibaba video field reads a public URL, an `oss://` temporary URL
+    /// or a base64 data URI, so either delivered form is one the API takes.
+    fn reference_forms(&self) -> &'static [MediaForm] {
+        &[MediaForm::PublicUrl, MediaForm::InlineBase64]
+    }
+
     fn submit<'a>(
         &'a self,
         ctx: &'a SecurityContext,
@@ -22,27 +28,18 @@ impl VideoGenerationCapability for DashScopeVideoAdapter {
         Box::pin(async move {
             let secret = ctx.require_api_key()?;
             let endpoint = endpoint(&ctx.endpoint);
-            let client = http_client();
+            let submission = protocol::create_wan_request(&ctx.model, req)?;
 
-            let request_body = protocol::create_wan_request(
-                &ctx.model,
-                &req.prompt,
-                &req.ratio,
-                req.duration_seconds,
-                &req.reference_images,
-            );
-            let submission_response = client
-                .post(format!(
-                    "{endpoint}/services/aigc/video-generation/video-synthesis"
-                ))
+            let submission_response = http_client()
+                .post(format!("{endpoint}/{}", submission.path))
                 .bearer_auth(secret)
                 .header("X-DashScope-Async", "enable")
-                .json(&request_body)
+                .json(&submission.request)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let submission_response: protocol::WanResponse =
                 response::read_json(submission_response, response::MAX_CONTROL_JSON_BYTES).await?;
 
@@ -73,9 +70,9 @@ impl VideoGenerationCapability for DashScopeVideoAdapter {
                 .bearer_auth(secret)
                 .send()
                 .await
-                .map_err(provider_err)?
+                .map_err(response::provider_error)?
                 .error_for_status()
-                .map_err(provider_err)?;
+                .map_err(response::provider_error)?;
             let query_response: protocol::WanResponse =
                 response::read_json(query_response, response::MAX_CONTROL_JSON_BYTES).await?;
 
@@ -119,8 +116,4 @@ fn response_error(code: Option<String>, message: Option<String>) -> AppError {
     let code = code.as_deref().unwrap_or("unknown");
     let message = message.as_deref().unwrap_or("request failed");
     AppError::new("provider_request_failed", format!("{code}: {message}"))
-}
-
-fn provider_err(e: impl std::fmt::Display) -> AppError {
-    AppError::new("provider_request_failed", e.to_string())
 }

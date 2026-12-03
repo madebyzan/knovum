@@ -14,5 +14,9 @@
   },
   "credentials": {
     "saveFailed": "Соединение сохранено, но ключ сохранить не удалось. Попробуйте еще раз"
-  }
+  },
+  "connectOllama": "Подключить Ollama ({count})",
+  "ollamaConnected": "Локальный Ollama подключён ({count} мод.)",
+  "endpointPreset": "Версия эндпоинта",
+  "customEndpoint": "Выберите или введите базовый URL"
 }

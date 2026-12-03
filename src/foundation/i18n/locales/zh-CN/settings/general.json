@@ -22,7 +22,7 @@
     }
   },
   "groups": {
-    "intelligence": "智能能力",
+    "ai": "AI",
     "general": "通用",
     "data": "数据与归档",
     "information": "信息"

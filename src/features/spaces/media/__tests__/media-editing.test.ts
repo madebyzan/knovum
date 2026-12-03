@@ -74,7 +74,7 @@ describe("Space media editing", () => {
     expect(updated.transcript.segments[1]).toEqual(original.transcript.segments[1]);
   });
 
-  it("invalidates only edited timing while preserving artifact identity and other alignment", () => {
+  it("invalidates only edited timing while preserving artifact identity, other alignment and insights", () => {
     const original = knowledge();
     original.transcript.alignment = {
       engineId: "qwen3",
@@ -96,7 +96,7 @@ describe("Space media editing", () => {
     });
     expect(updated.transcript.segments[0]).toEqual(unchanged);
     expect(updated.transcript.alignment).toEqual(original.transcript.alignment);
-    expect(updated.insights).toBeUndefined();
+    expect(updated.insights).toEqual(original.insights);
     expect(original.transcript.segments[1]!.text).toBe("two");
   });
 

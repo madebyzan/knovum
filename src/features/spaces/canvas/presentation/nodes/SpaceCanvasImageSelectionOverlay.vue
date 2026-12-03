@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, shallowRef, toRef, useTemplateRef, watch } from "vue";
 
+import { drawRemovalMask } from "../../../derivation/image-removal-preview";
+import { useImageSelectionSessionStore } from "../../../derivation/image-selection-session-store";
 import type { ImagePixelRect } from "../../../image-editing/image-edit";
-import { drawRemovalMask } from "../../../knowledge-derivations/image-removal-preview";
-import { useImageSelectionSessionStore } from "../../../knowledge-derivations/image-selection-session-store";
 import { imageCanvasHit } from "./image-canvas-hit";
 import { drawImageSelection } from "./image-selection-rendering";
 import { useCanvasImageSource } from "./use-canvas-image-source";

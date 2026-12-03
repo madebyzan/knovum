@@ -3,6 +3,7 @@ import { ImageOff, Maximize2 } from "@lucide/vue";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiSkeleton from "../../../../../shared/ui/UiSkeleton.vue";
 import { formatByteSize } from "../../format-byte-size";
 import { spaceAssetSource } from "../../node-preview-source";
 import type { DocumentResourceProjection } from "./document-resource-projection";
@@ -16,8 +17,10 @@ const props = defineProps<{
 const emit = defineEmits<{ select: [] }>();
 const { t } = useI18n();
 const source = computed(() => spaceAssetSource(props.item.resource.path, props.sourceRevision));
+const loaded = shallowRef(false);
 const failed = shallowRef(false);
 watch(source, () => {
+  loaded.value = false;
   failed.value = false;
 });
 </script>
@@ -40,16 +43,23 @@ watch(source, () => {
         <span class="text-caption-sm font-medium">{{ t("spaces.processing.imageUnavailable") }}</span>
         <span class="max-w-full truncate text-caption-sm text-fg-tertiary/80">{{ item.locationLabel }}</span>
       </div>
+      <UiSkeleton
+        v-if="!loaded && !failed"
+        rounded="lg"
+        class="pointer-events-none absolute inset-0 size-full"
+      />
       <img
-        v-else
+        v-if="!failed"
         :src="source"
         :width="item.resource.width"
         :height="item.resource.height"
         alt=""
-        class="size-full object-contain"
+        class="size-full object-contain transition-opacity duration-220 ease-out motion-reduce:transition-none"
+        :class="loaded ? 'opacity-100' : 'opacity-0'"
         loading="lazy"
         decoding="async"
         draggable="false"
+        @load="loaded = true"
         @error="failed = true"
       />
       <span
