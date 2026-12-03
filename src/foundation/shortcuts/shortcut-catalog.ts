@@ -49,6 +49,7 @@ const NAVIGATION_SHORTCUTS: readonly ShortcutItemDefinition[] = [
   def("spaces.next-scene", "spaces.scenes.next", "Alt+]", "navigation"),
   def("spaces.navigate-back", "spaces.space.back", "Alt+ArrowLeft", "navigation"),
   def("spaces.navigate-forward", "spaces.space.forward", "Alt+ArrowRight", "navigation"),
+  def("spaces.find-all", "spaces.search.allSpaces.title", "$mod+Shift+F", "navigation"),
 ];
 
 const CANVAS_SHORTCUTS: readonly ShortcutItemDefinition[] = [
@@ -72,7 +73,6 @@ const CANVAS_SHORTCUTS: readonly ShortcutItemDefinition[] = [
   def("spaces.cancel-canvas-interaction", "spaces.canvas.cancelInteraction", "Escape", "canvas"),
   def("spaces.ask", "spaces.conversation.evidence.ask", "$mod+Enter", "canvas"),
   def("spaces.find", "spaces.search.find.title", "$mod+F", "canvas"),
-  def("spaces.find-all", "spaces.search.allSpaces.title", "$mod+Shift+F", "canvas"),
   def("spaces.focus-outline", "spaces.sidebar.outline.title", "$mod+Shift+O", "canvas"),
   def("spaces.select-all", "spaces.canvas.selection.selectAll", "$mod+A", "canvas"),
 ];
