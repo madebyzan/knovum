@@ -100,7 +100,9 @@ deletion, uncertain external outcomes and actionable error recovery explicit.
 
 Translate a complete sentence, including counts and units. Count messages use vue-i18n plural forms;
 pass named `{ count }` and an explicit plural count when needed. Chinese, Japanese, and Korean can use
-one form. Russian uses `one | few | many` forms selected through `Intl.PluralRules`; French uses the singular form for zero and one; Brazilian Portuguese uses it only for one. All languages expose the same unique placeholder names.
+one form. Russian uses `one | few | many` forms selected through `Intl.PluralRules`; French uses the
+singular form for zero and one; Brazilian Portuguese uses it only for one. All languages expose the
+same unique placeholder names.
 
 English uses sentence case, retaining proper names, product terms and acronyms. Simplified Chinese
 uses these terms consistently:
@@ -129,16 +131,15 @@ Run `pnpm exec vitest run src/foundation/i18n/__tests__` after locale changes. T
 2. Existing literal references and matching unique placeholder names.
 3. lowerCamelCase keys and kebab-case module paths.
 4. Product reachability, excluding tests and locale infrastructure from the reference scan.
-5. Narrow dynamic declarations that still resolve to existing keys.
+5. Dynamic declarations: exact keys must exist and be unique; prefixes must resolve to existing keys,
+   be unique and must not overlap.
 6. Collision-free normalized paths, nonempty groups and nonblank string leaves.
 
-Declare runtime-resolved keys in `dynamic-keys.ts`, preferring exact keys or a small serialized
-value map. Prefix exemptions must name their owning capability (a path relative to `src/`) and
-explain why the value cannot be resolved statically. Prefixes must not overlap. Exact keys remain
-listed individually and are checked for uniqueness, existence and overlap with prefix exemptions;
-they do not need a separate owner/reason record. Do not exempt a broad namespace to silence one
-missing reference. Update all languages, all consumers and declarations together; do not introduce
-compatibility aliases.
+Declare runtime-resolved keys in `dynamic-keys.ts`. Prefer exact keys; use a prefix only when a
+runtime-selected family cannot be resolved statically. Keep prefixes narrow, end them with a dot,
+and avoid overlap. Exact keys and prefixes are checked against the English catalog. Do not exempt
+a broad namespace to silence one missing reference. Update all languages, consumers and declarations
+together; do not introduce compatibility aliases.
 
 English messages remain eagerly loaded so desktop startup and fallback rendering never wait on
 asynchronous language requests; additional locales load on demand through `ensureLocaleLoaded`.

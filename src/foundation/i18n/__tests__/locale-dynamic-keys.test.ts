@@ -1,10 +1,7 @@
 // @vitest-environment node
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-
 import { describe, expect, it } from "vitest";
 
-import { DYNAMIC_LOCALE_KEYS, DYNAMIC_LOCALE_KEY_GROUPS } from "../locales/dynamic-keys";
+import { DYNAMIC_LOCALE_KEYS, DYNAMIC_LOCALE_KEY_PREFIXES } from "../locales/dynamic-keys";
 import { readAllLocaleMessages, readLocaleFragments } from "./support/read-locales";
 
 type LocaleTree = { readonly [key: string]: LocaleTree | string };
@@ -22,8 +19,8 @@ const localeMessages = readAllLocaleMessages(readLocaleFragments());
 const englishKeys = flattenMessages(localeMessages.en as LocaleTree);
 
 describe("dynamic locale exceptions", () => {
-  it("documents prefix ownership and keeps prefixes narrow", () => {
-    const prefixes = DYNAMIC_LOCALE_KEY_GROUPS.map(({ prefix }) => prefix);
+  it("keeps prefixes unique, non-overlapping and current", () => {
+    const prefixes = [...DYNAMIC_LOCALE_KEY_PREFIXES];
     const duplicatePrefixes = prefixes.filter((prefix, index) => prefixes.indexOf(prefix) !== index);
     const overlappingPrefixes: string[][] = [];
     for (const [index, prefix] of prefixes.entries()) {
@@ -33,20 +30,13 @@ describe("dynamic locale exceptions", () => {
         }
       }
     }
-    const incompleteGroups = DYNAMIC_LOCALE_KEY_GROUPS.filter(
-      ({ owner, reason }) => owner.trim() === "" || reason.trim() === "",
-    );
-    const invalidOwners = DYNAMIC_LOCALE_KEY_GROUPS.filter(({ owner }) => !existsSync(join("src", owner)));
-    const staleGroups = DYNAMIC_LOCALE_KEY_GROUPS.filter(
-      ({ prefix }) => ![...englishKeys].some((key) => key.startsWith(prefix)),
+    const invalidPrefixes = prefixes.filter(
+      (prefix) => !prefix.endsWith(".") || ![...englishKeys].some((key) => key.startsWith(prefix)),
     );
 
     expect(duplicatePrefixes).toEqual([]);
     expect(overlappingPrefixes).toEqual([]);
-    expect(incompleteGroups).toEqual([]);
-    expect(invalidOwners).toEqual([]);
-    expect(staleGroups).toEqual([]);
-    expect(prefixes.every((prefix) => prefix.endsWith("."))).toBe(true);
+    expect(invalidPrefixes).toEqual([]);
   });
 
   it("keeps exact dynamic keys unique, real and outside prefix exemptions", () => {
@@ -55,7 +45,7 @@ describe("dynamic locale exceptions", () => {
     );
     const staleKeys = DYNAMIC_LOCALE_KEYS.filter((key) => !englishKeys.has(key));
     const prefixCoveredKeys = DYNAMIC_LOCALE_KEYS.filter((key) =>
-      DYNAMIC_LOCALE_KEY_GROUPS.some(({ prefix }) => key.startsWith(prefix)),
+      DYNAMIC_LOCALE_KEY_PREFIXES.some((prefix) => key.startsWith(prefix)),
     );
 
     expect(duplicateKeys).toEqual([]);
