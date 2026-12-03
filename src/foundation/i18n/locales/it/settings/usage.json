@@ -17,7 +17,7 @@
     "title": "Attività token",
     "insightsTitle": "Panoramica attività",
     "description": "Giorno di punta · Gettoni {peak}",
-    "tokenCount": "Gettone {tokens}",
+    "tokenCount": "{count} token",
     "less": "Meno",
     "more": "Altro",
     "weekdays": {

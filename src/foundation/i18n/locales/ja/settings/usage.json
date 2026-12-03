@@ -17,7 +17,7 @@
     "title": "トークン アクティビティ",
     "insightsTitle": "アクティビティの概要",
     "description": "ピーク日 · {peak} トークン",
-    "tokenCount": "{tokens} トークン",
+    "tokenCount": "{count} トークン",
     "less": "少ない",
     "more": "もっと",
     "weekdays": {
