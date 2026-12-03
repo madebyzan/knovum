@@ -2,7 +2,7 @@ export const creationDynamicLocaleKeyGroups = [
   {
     prefix: "spaces.creation.actions.",
     owner: "features/spaces/derivation",
-    reason: "Creation action identifiers select the localized operation name shown in task and action surfaces.",
+    reason: "Creation action IDs select the operation labels shown in tasks and actions.",
   },
   {
     prefix: "spaces.creation.generator.kinds.",

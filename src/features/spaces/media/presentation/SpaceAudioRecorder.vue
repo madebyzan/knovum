@@ -34,9 +34,7 @@ const statusText = computed(() => {
   if (controller.isSaving.value) return t("spaces.media.recording.saving");
   if (controller.isRequestingPermission.value) return t("spaces.media.recording.starting");
   if (controller.captureProblem.value) return captureProblemText.value;
-  return t(
-    controller.isPaused.value ? "spaces.media.recording.paused" : "spaces.media.recording.active",
-  );
+  return t(controller.isPaused.value ? "spaces.media.recording.paused" : "spaces.media.recording.active");
 });
 let transition = Promise.resolve();
 let disposed = false;
@@ -156,7 +154,9 @@ watch(
         v-if="confirmingDiscard"
         class="flex items-center justify-between gap-2 border-t border-stroke-divider bg-surface-control/70 px-2.5 py-1.5"
       >
-        <span class="text-caption-sm text-fg-secondary">{{ t("spaces.media.recording.discard.prompt") }}</span>
+        <span class="text-caption-sm text-fg-secondary">
+          {{ t("spaces.media.recording.discard.prompt") }}
+        </span>
         <div class="flex items-center gap-1">
           <UiButton size="sm" variant="ghost" @click="confirmingDiscard = false">{{
             t("spaces.media.recording.discard.keep")

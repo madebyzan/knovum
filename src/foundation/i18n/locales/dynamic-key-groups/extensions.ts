@@ -2,7 +2,7 @@ export const extensionDynamicLocaleKeyGroups = [
   {
     prefix: "extensions.bundled.",
     owner: "features/extensions/plugins",
-    reason: "A bundled extension manifest supplies the serialized package identifier used to select its name and description.",
+    reason: "A bundled manifest supplies the package ID used to select its name and description.",
   },
   {
     prefix: "extensions.overview.search.",
