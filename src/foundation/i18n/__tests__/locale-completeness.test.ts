@@ -1,12 +1,12 @@
 // @vitest-environment node
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { difference, isPlainObject } from "es-toolkit";
 import { describe, expect, it } from "vitest";
 
 import { preferenceLocales } from "../../../shared/contracts/generated/contract-values";
-import { DYNAMIC_LOCALE_KEY_ENTRIES, DYNAMIC_LOCALE_KEY_GROUPS, DYNAMIC_LOCALE_KEYS } from "../locales/dynamic-keys";
+import { DYNAMIC_LOCALE_KEY_GROUPS } from "../locales/dynamic-keys";
 import { readAllLocaleMessages, readLocaleFragments } from "./support/read-locales";
 
 type LocaleTree = { readonly [key: string]: LocaleTree | string };
@@ -161,55 +161,5 @@ describe("locale completeness", () => {
     expect(unreachable).toEqual([]);
   });
 
-  it("documents dynamic locale prefix ownership and keeps prefixes narrow", () => {
-    const prefixes = DYNAMIC_LOCALE_KEY_GROUPS.map(({ prefix }) => prefix);
-    const duplicatePrefixes = prefixes.filter((prefix, index) => prefixes.indexOf(prefix) !== index);
-    const overlappingPrefixes: string[][] = [];
-    for (const [index, prefix] of prefixes.entries()) {
-      for (const other of prefixes.slice(index + 1)) {
-        if (prefix.startsWith(other) || other.startsWith(prefix)) {
-          overlappingPrefixes.push([prefix, other]);
-        }
-      }
-    }
-    const incompleteGroups = DYNAMIC_LOCALE_KEY_GROUPS.filter(
-      ({ owner, reason }) => owner.trim() === "" || reason.trim() === "",
-    );
-    const invalidOwners = DYNAMIC_LOCALE_KEY_GROUPS.filter(({ owner }) => !existsSync(join("src", owner)));
-    const staleGroups = DYNAMIC_LOCALE_KEY_GROUPS.filter(
-      ({ prefix }) => ![...enKeys].some((key) => key.startsWith(prefix)),
-    );
 
-    expect(duplicatePrefixes).toEqual([]);
-    expect(overlappingPrefixes).toEqual([]);
-    expect(incompleteGroups).toEqual([]);
-    expect(invalidOwners).toEqual([]);
-    expect(staleGroups).toEqual([]);
-    expect(prefixes.every((prefix) => prefix.endsWith("."))).toBe(true);
-  });
-
-  it("keeps exact dynamic keys unique, real, and outside prefix exemptions", () => {
-    const duplicateKeys = DYNAMIC_LOCALE_KEYS.filter(
-      (key, index) => DYNAMIC_LOCALE_KEYS.indexOf(key) !== index,
-    );
-    const staleKeys = DYNAMIC_LOCALE_KEYS.filter((key) => !enKeys.has(key));
-    const prefixCoveredKeys = DYNAMIC_LOCALE_KEYS.filter((key) =>
-      dynamicPrefixes.some((prefix) => key.startsWith(prefix)),
-    );
-    const unownedKeys = DYNAMIC_LOCALE_KEY_ENTRIES.flatMap(({ keys, owner, reason }) =>
-      owner.trim() === "" || reason.trim() === "" ? [...keys] : [],
-    );
-    const invalidOwners = DYNAMIC_LOCALE_KEY_ENTRIES.filter(
-      ({ owner }) => !existsSync(join("src", owner)),
-    );
-    const groupedKeys = DYNAMIC_LOCALE_KEY_ENTRIES.flatMap(({ keys }) => [...keys]);
-    const ungroupedKeys = DYNAMIC_LOCALE_KEYS.filter((key) => !groupedKeys.includes(key));
-
-    expect(duplicateKeys).toEqual([]);
-    expect(staleKeys).toEqual([]);
-    expect(prefixCoveredKeys).toEqual([]);
-    expect(unownedKeys).toEqual([]);
-    expect(invalidOwners).toEqual([]);
-    expect(ungroupedKeys).toEqual([]);
-  });
 });

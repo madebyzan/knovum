@@ -12,4 +12,4 @@ export const DYNAMIC_LOCALE_KEY_ENTRIES = [
   ...speechExactKeyGroups,
 ] as const;
 
-export const DYNAMIC_LOCALE_KEYS = DYNAMIC_LOCALE_KEY_ENTRIES.flatMap(({ keys }) => [...keys]);
+export const DYNAMIC_LOCALE_KEYS = DYNAMIC_LOCALE_KEY_ENTRIES.flatMap(({ keys }) => keys);
