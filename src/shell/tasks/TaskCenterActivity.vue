@@ -67,9 +67,7 @@ const rows = computed(() => props.tasks.map((task) => taskActivityRow(task, t)))
           </span>
         </div>
         <p v-if="subtitle" :title="subtitle" class="mt-0.5 truncate text-caption text-fg-tertiary">
-          <template v-if="scope">
-            <span class="sr-only">{{ t("tasks.scope") }}: </span>{{ scope }}
-          </template>
+          <template v-if="scope"> <span class="sr-only">{{ t("tasks.scope") }}: </span>{{ scope }} </template>
           <span v-if="scope && subject" aria-hidden="true"> · </span>
           <template v-if="subject">
             <span class="sr-only">{{ t("tasks.subject") }}: </span>{{ subject }}

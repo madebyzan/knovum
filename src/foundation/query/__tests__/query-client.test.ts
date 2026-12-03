@@ -1,4 +1,5 @@
 import { onlineManager } from "@tanstack/vue-query";
+import type { MutationCache } from "@tanstack/vue-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { queryClient } from "../query-client";
@@ -22,7 +23,10 @@ describe("local query execution while the network is offline", () => {
   it("runs a mutation while the browser reports offline", async () => {
     onlineManager.setOnline(false);
     const save = vi.fn<(value: string) => Promise<string>>(async (value) => value);
-    const mutation = queryClient.getMutationCache().build(queryClient, { mutationFn: save });
+    // vue-query narrows isMutating() below the core signature its client extends, so the cache
+    // builder only accepts the core-side view of the same instance.
+    const coreClient = queryClient as unknown as Parameters<MutationCache["build"]>[0];
+    const mutation = queryClient.getMutationCache().build(coreClient, { mutationFn: save });
 
     const value = await mutation.execute("saved locally");
 

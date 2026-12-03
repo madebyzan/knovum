@@ -57,7 +57,7 @@ describe("token activity calendar", () => {
       },
     });
 
-    expect(wrapper.get('[data-text*="400 Token"]').attributes("data-text")).toContain("Sep 22, 2026");
+    expect(wrapper.get('[data-text*="400 tokens"]').attributes("data-text")).toContain("Sep 22, 2026");
     wrapper.unmount();
   });
 });

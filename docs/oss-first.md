@@ -101,7 +101,7 @@ The resulting lifecycle, permissions and interaction contracts are owned by
   stage, where the transformer owns layer and overlay manipulation. Adding another scene graph or
   graph editor would create a second spatial source of truth. Vue owns workbench composition and
   Knovum persists neutral canvas facts.
-- Tiptap and its exact-pinned first-party MIT extensions (`3.31.4`) own rich-text editing, tables,
+- Tiptap and its exact-pinned first-party MIT extensions (`3.35.1`) own rich-text editing, tables,
   file handling, find/replace, `/` slash command suggestions (`@tiptap/suggestion`), LaTeX math
   (`@tiptap/extension-mathematics` backed by exact-pinned MIT `katex`), and code blocks
   (`@tiptap/extension-code-block`). Top-level block drag reordering uses Pointer Events rather than

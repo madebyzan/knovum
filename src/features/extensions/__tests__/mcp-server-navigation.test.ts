@@ -41,6 +41,8 @@ it("opens an inline MCP editor and preserves dirty input when Back is cancelled,
             },
             async requestLeave() {
               for (const participant of participants)
+                // Sequential on purpose: the first refusal cancels the leave.
+                // eslint-disable-next-line no-await-in-loop
                 if (!(await participant.prepare())) throw new ApplicationLeaveCancelled();
               for (const participant of participants) participant.finalize?.();
             },
