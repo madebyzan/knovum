@@ -4,9 +4,9 @@
   </a>
 
   <p>
-    <strong>Bring your knowledge together. Make it useful.</strong>
+    <strong>Knovum — Connect what you know. Create what's next.</strong>
     <br />
-    A local-first AI workspace for research, learning, and creation.
+    A local-first AI knowledge workspace that brings your sources, ideas, research, and creative work into one visual space.
   </p>
 
   <p>
@@ -30,7 +30,7 @@
 
 ## What is Knovum?
 
-Knovum is a **local-first desktop workspace for gathering, exploring, and creating with your own knowledge**.
+Knovum is a **local-first AI knowledge workspace** that brings your sources, ideas, research, and creative work together.
 
 Bring your notes, saved webpages and videos, meeting recordings, PDFs, Office documents, images, and code into one visual space. Organize them on an infinite canvas, discover connections, search across your library, and ask questions with answers that link back to the source passage, page, or timestamp.
 
@@ -164,7 +164,7 @@ No account is needed to use Knovum or its local editing, organization, search, t
 <details>
 <summary><strong>How is Knovum different from NotebookLM, Obsidian Canvas, or Heptabase?</strong></summary>
 
-Knovum brings source-grounded AI answers, a visual canvas for thinking, and structured knowledge into one local-first desktop workspace. It also works with audio and video, supports on-device AI capabilities, and keeps track of the sources and revisions behind generated results.
+Knovum brings source-grounded AI answers, a visual canvas for thinking, and structured knowledge into one local-first AI knowledge workspace. It also works with audio and video, supports on-device AI capabilities, and keeps track of the sources and revisions behind generated results.
 
 </details>
 
