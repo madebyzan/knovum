@@ -68,8 +68,8 @@
       "icons/icon.ico"
     ],
     "category": "Productivity",
-    "shortDescription": "Local-first spatial knowledge workspace with on-device AI creation.",
-    "longDescription": "Knovum is a local-first desktop knowledge space for capturing sources, organizing ideas, creating derived resources with AI, and preserving their provenance.",
+    "shortDescription": "A local-first AI knowledge workspace — connect what you know, create what's next.",
+    "longDescription": "Knovum is a local-first AI knowledge workspace that brings your sources, ideas, research and creative work together. Collect information, connect knowledge, explore with AI, and create with confidence — all in one visual workspace. Answers cite the exact page, paragraph or timestamp they came from, and when a source is edited the citation is marked stale instead of quietly pointing somewhere else.",
     "resources": ["resources/agent-plugins/**/*", "resources/sample-space/**/*"]
   }
 }
