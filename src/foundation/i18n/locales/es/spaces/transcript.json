@@ -23,8 +23,7 @@
     "copied": "Transcripción copiada",
     "export": "Exportar transcripción",
     "exportTxt": "Exportar texto (.txt)",
-    "exportSrt": "Exportar subtítulos (.srt)",
-    "editClearsInsights": "Guardar cambios en la transcripción borrará el resumen y los capítulos generados."
+    "exportSrt": "Exportar subtítulos (.srt)"
   },
   "speakers": {
     "title": "Pistas de altavoz",

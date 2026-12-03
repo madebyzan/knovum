@@ -19,7 +19,6 @@ const props = defineProps<{
   segment: SpaceTranscriptSegment;
   index: number;
   speaker?: SpeakerBadge | undefined;
-  hasInsights?: boolean;
   active?: boolean;
   disabled?: boolean;
   selected?: boolean;
@@ -152,12 +151,6 @@ function save() {
             @keydown.ctrl.enter.stop.prevent="save"
           />
         </label>
-        <p
-          v-if="hasInsights"
-          class="rounded-md border border-stroke-warning/35 bg-surface-warning-subtle px-2.5 py-2 text-caption-sm leading-relaxed text-fg-warning"
-        >
-          {{ t("spaces.transcript.text.editClearsInsights") }}
-        </p>
       </div>
       <template #footer>
         <UiButton size="sm" variant="ghost" @click="cancel">{{ t("common.cancel") }}</UiButton>

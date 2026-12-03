@@ -23,8 +23,7 @@
     "copied": "Transcription copiée",
     "export": "Exporter la transcription",
     "exportTxt": "Exporter en texte (.txt)",
-    "exportSrt": "Exporter en sous-titres (.srt)",
-    "editClearsInsights": "Enregistrer les modifications effacera le résumé et les chapitres générés."
+    "exportSrt": "Exporter en sous-titres (.srt)"
   },
   "speakers": {
     "title": "Pistes d'enceintes",

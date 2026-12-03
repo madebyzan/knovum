@@ -23,8 +23,7 @@
     "copied": "文字起こしをコピーしました",
     "export": "文字起こしを書き出す",
     "exportTxt": "テキストで書き出す (.txt)",
-    "exportSrt": "字幕で書き出す (.srt)",
-    "editClearsInsights": "文字起こしの編集を保存すると、生成済みの要約とチャプターはクリアされます。"
+    "exportSrt": "字幕で書き出す (.srt)"
   },
   "speakers": {
     "title": "スピーカー トラック",
