@@ -174,10 +174,5 @@
     "create": "New type",
     "none": "No custom schema types.",
     "loadFailed": "Could not load schema types"
-  },
-  "visual": {
-    "empty": "No image analysis yet",
-    "keywords": "Visual keywords",
-    "adoptKeyword": "Add \"{keyword}\" to tags"
   }
 }

@@ -13,7 +13,6 @@
     "savePermissions": "Guardar permisos de herramienta"
   },
   "add": "Agregar conexión",
-  "configure": "Configurar",
   "check": "Comprobar conexión y leer catálogo.",
   "empty": "No hay conexiones para este servicio.",
   "cleanupPending": "Los cambios se guardaron, pero la limpieza está incompleta. Las cuentas afectadas siguen no disponibles.",

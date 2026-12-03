@@ -13,7 +13,6 @@
     "savePermissions": "Save tool permissions"
   },
   "add": "Add connection",
-  "configure": "Configure",
   "check": "Check connection and read catalog",
   "empty": "No connections for this service",
   "cleanupPending": "Changes saved, but cleanup is incomplete. Affected accounts remain unavailable.",

@@ -253,7 +253,7 @@ export const DYNAMIC_LOCALE_KEY_GROUPS = [
     reason: "Enrichment job status values select their localized status label.",
   },
   {
-    prefix: "spaces.recording.problems.",
+    prefix: "spaces.media.recording.problems.",
     owner: "features/spaces/media",
     reason: "Recording failure codes select the actionable problem explanation.",
   },

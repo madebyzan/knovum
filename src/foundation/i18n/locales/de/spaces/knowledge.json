@@ -174,10 +174,5 @@
     "create": "Neuer Typ",
     "none": "Keine benutzerdefinierten Schematypen.",
     "loadFailed": "Schematypen konnten nicht geladen werden"
-  },
-  "visual": {
-    "empty": "Noch keine Bildanalyse",
-    "keywords": "Visuelle Schlüsselwörter",
-    "adoptKeyword": "„{keyword}“ zu Schlagwörtern hinzufügen"
   }
 }

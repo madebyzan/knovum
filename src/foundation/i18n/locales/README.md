@@ -21,9 +21,10 @@ catalog is a separate capability and may include languages unavailable in the in
 - `common.json` owns neutral actions, generic fields and shared interface states. A message is
   common because its meaning is shared, not because its spelling matches another message.
   Permission scope, destructive consequences and feature-specific recovery stay with their owner.
-  Shared search empty states and named enable/disable actions belong here, rather than under one
-  Extensions subtype. Connector-definition and connection-instance discard confirmations remain
-  separate under `extensions.connectors.discard` and `extensions.connections.discard`.
+  Shared search empty states, named enable/disable actions and the neutral `common.configure` action
+  belong here, rather than under one Extensions subtype. Connector-definition and connection-instance
+  discard confirmations remain separate under `extensions.connectors.discard` and
+  `extensions.connections.discard`.
 - `ai`, `errors`, `tasks`, `updates` and `dictation` own foundation capabilities; `shell` owns workbench and
   startup wording. These are domain packages, not extensions of `common`.
 - `settings/*` owns settings and navigation groups. `spaces/*` owns Space behavior.
@@ -39,7 +40,10 @@ catalog is a separate capability and may include languages unavailable in the in
   settings and speech model selection; the settings namespace owns model management controls.
 - `updates` owns updater actions, progress, failures and restart wording across settings, application
   notifications and the Task Center. `errors.windowClose` owns failed close/save outcomes.
-- `spaces.media.transform` owns transformations shared by image and video editing. Editor-specific
+- `spaces.media.analysis` owns media-enrichment state, visual descriptions and generated image/video
+  keywords; `spaces.media.recording` owns the microphone-capture lifecycle and its permission or
+  device errors. These are media capabilities, not Space-root or knowledge-object messages.
+  `spaces.media.transform` owns transformations shared by image and video editing. Editor-specific
   operations stay under their editor; `spaces.media.imageComments` owns image annotations and their
   conversation context. Shared media playback failures belong to `spaces.media.player`.
   `extensions.plugins.source` owns plugin package selection; `extensions.catalog` owns MCP resources,

@@ -13,7 +13,6 @@
     "savePermissions": "Tool-Berechtigungen speichern"
   },
   "add": "Verbindung hinzufügen",
-  "configure": "Konfigurieren",
   "check": "Verbindung prüfen und Katalog lesen",
   "empty": "Keine Verbindungen für diesen Dienst",
   "cleanupPending": "Änderungen gespeichert, aber die Bereinigung ist unvollständig. Betroffene Konten sind weiterhin nicht verfügbar.",

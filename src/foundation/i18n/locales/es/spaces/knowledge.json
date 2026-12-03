@@ -174,10 +174,5 @@
     "create": "Nuevo tipo",
     "none": "No hay tipos de esquemas personalizados.",
     "loadFailed": "No se pudieron cargar los tipos de esquema"
-  },
-  "visual": {
-    "empty": "Aún no hay análisis de imagen",
-    "keywords": "Palabras clave visuales",
-    "adoptKeyword": "Añadir «{keyword}» a etiquetas"
   }
 }

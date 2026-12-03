@@ -174,10 +174,5 @@
     "create": "新建类型",
     "none": "暂无自定义 Schema 类型。",
     "loadFailed": "无法加载 Schema 类型"
-  },
-  "visual": {
-    "empty": "暂无图像分析内容",
-    "keywords": "视觉关键词",
-    "adoptKeyword": "添加“{keyword}”到标签"
   }
 }

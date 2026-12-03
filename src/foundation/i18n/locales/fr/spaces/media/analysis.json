@@ -16,5 +16,10 @@
     "unavailable": "Les données de transcription ne sont pas disponibles ; veuillez d'abord analyser les médias.",
     "generate": "Générer des chapitres et un résumé",
     "regenerate": "Régénérer les chapitres et le résumé"
+  },
+  "visual": {
+    "empty": "Aucune analyse d'image pour l'instant",
+    "keywords": "Mots-clés visuels",
+    "adoptKeyword": "Ajouter « {keyword} » aux étiquettes"
   }
 }

@@ -13,7 +13,6 @@
     "savePermissions": "Salvar permissões da ferramenta"
   },
   "add": "Adicionar conexão",
-  "configure": "Configurar",
   "check": "Verifique a conexão e leia o catálogo",
   "empty": "Nenhuma conexão para este serviço",
   "cleanupPending": "As alterações foram salvas, mas a limpeza está incompleta. As contas afetadas permanecem indisponíveis.",
