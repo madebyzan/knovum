@@ -5,6 +5,7 @@ on:
     branches:
       - "dependabot/cargo/src-tauri/tokenizers-0.23.2"
       - "dependabot/cargo/src-tauri/libloading-0.9.0"
+      - "dependabot/cargo/src-tauri/candle-*"
 
 permissions:
   contents: write
@@ -29,6 +30,11 @@ jobs:
               ;;
             *libloading-0.9.0)
               cargo update --manifest-path src-tauri/Cargo.toml -p libloading@0.8.9 --precise 0.9.0
+              ;;
+            *candle-*)
+              cargo update --manifest-path src-tauri/Cargo.toml -p candle-core --precise 0.11.1
+              cargo update --manifest-path src-tauri/Cargo.toml -p candle-nn --precise 0.11.1
+              cargo update --manifest-path src-tauri/Cargo.toml -p candle-transformers --precise 0.11.1
               ;;
             *)
               echo "Unexpected Dependabot branch: $GITHUB_REF_NAME"
