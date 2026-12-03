@@ -6,9 +6,10 @@ import { fileURLToPath } from "node:url";
 const repository = fileURLToPath(new URL("../", import.meta.url));
 const isWindows = process.platform === "win32";
 const binDir = join(repository, "node_modules", ".bin");
+const windowsShell = process.env.ComSpec || "cmd.exe";
 
 function localBin(bin, ...args) {
-  if (isWindows) return ["pnpm", ["exec", bin, ...args]];
+  if (isWindows) return [windowsShell, ["/d", "/c", join("node_modules", ".bin", `${bin}.cmd`), ...args]];
   return [join(binDir, bin), args];
 }
 
@@ -64,8 +65,8 @@ const webPhases = [
     () =>
       stage("script tests", [
         [
-          ["node", ["--test", "cloudflare/analytics/test/index.test.mjs"]],
-          ["node", ["--test", "scripts/desktop/__tests__/*.test.mjs"]],
+          [process.execPath, ["--test", "cloudflare/analytics/test/index.test.mjs"]],
+          [process.execPath, ["--test", "scripts/desktop/__tests__/*.test.mjs"]],
         ],
       ]),
     () => stage("duplicates", [[jscpd(["src"])]]),

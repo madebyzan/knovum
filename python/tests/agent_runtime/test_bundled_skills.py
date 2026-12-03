@@ -19,11 +19,7 @@ from knovum_agent_runtime.execution import Execution
 @pytest.mark.parametrize(
     "skill_name",
     [
-        "knovum-knowledge-work",
-        "knovum-evidence-brief",
-        "knovum-meeting-notes",
-        "knovum-document-delivery",
-        "knovum-study-companion",
+        "evidence-research",
     ],
 )
 def test_bundled_skills_are_discovered_and_read_by_the_production_graph(
@@ -38,7 +34,7 @@ def test_bundled_skills_are_discovered_and_read_by_the_production_graph(
             if path.is_file()
         ]
         instructions = [file for file in files if file.path.endswith("/SKILL.md")]
-        assert len(instructions) == 8
+        assert len(instructions) == 1
         selected = next(file for file in instructions if file.path == f"/skills/{skill_name}/SKILL.md")
         reference = next(file for file in files if file.path.startswith(f"/skills/{skill_name}/references/"))
         models = bind_script(
@@ -69,7 +65,6 @@ def test_bundled_skills_are_discovered_and_read_by_the_production_graph(
         )
         request = request_value(tmp_path)
         request["skills"] = [file.model_dump(mode="json", by_alias=True) for file in files]
-        request["skillToolBindings"] = {"github": [], "notion": [], "linear": []}
         host = LedgerHost()
         async with AsyncSqliteSaver.from_conn_string(str(tmp_path / "checkpoint.sqlite")) as saver:
             observation = await Execution(AgentExecute.model_validate_json(json.dumps(request)), saver, host).run()
