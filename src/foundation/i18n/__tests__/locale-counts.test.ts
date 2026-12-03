@@ -59,11 +59,7 @@ describe("localized token count messages", () => {
     appI18n.global.locale.value = locale;
     try {
       const formattedCount = new Intl.NumberFormat(locale).format(count);
-      const actual = appI18n.global.t(
-        "settings.usage.activity.tokenCount",
-        { count: formattedCount },
-        count,
-      );
+      const actual = appI18n.global.t("settings.usage.activity.tokenCount", { count: formattedCount }, count);
       expect(actual).toBe(expected);
     } finally {
       appI18n.global.locale.value = previous;

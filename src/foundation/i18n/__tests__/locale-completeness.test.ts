@@ -175,9 +175,7 @@ describe("locale completeness", () => {
     const incompleteGroups = DYNAMIC_LOCALE_KEY_GROUPS.filter(
       ({ owner, reason }) => owner.trim() === "" || reason.trim() === "",
     );
-    const invalidOwners = DYNAMIC_LOCALE_KEY_GROUPS.filter(
-      ({ owner }) => !existsSync(join("src", owner)),
-    );
+    const invalidOwners = DYNAMIC_LOCALE_KEY_GROUPS.filter(({ owner }) => !existsSync(join("src", owner)));
     const staleGroups = DYNAMIC_LOCALE_KEY_GROUPS.filter(
       ({ prefix }) => ![...enKeys].some((key) => key.startsWith(prefix)),
     );
