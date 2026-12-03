@@ -130,9 +130,9 @@ def configure_html(base_url: str, pages: list[Path]) -> None:
         image_name = "social-card-zh.png" if is_chinese_page(path) else "social-card.png"
         image_url = f"{base_url}/assets/{image_name}"
         image_alt = (
-            "Knovum 中文分享预览图：本地优先的知识工作空间，连接资料、研究与创作。"
+            "Knovum 中文分享预览图：以本地数据为核心的 AI 知识工作空间。"
             if is_chinese_page(path)
-            else "Knovum social preview: a local-first workspace for connected knowledge, research, and creation."
+            else "Knovum social preview: a local-first AI knowledge workspace."
         )
         locale = "zh_CN" if is_chinese_page(path) else "en_US"
         article_relative = path.relative_to(ROOT).as_posix().split("/")

@@ -4,11 +4,17 @@ This file documents the search intent owned by each page. It is a content-mainte
 
 ## Positioning
 
-Knovum is a free, MIT-licensed, local-first desktop knowledge workspace for research, learning, and creation. It combines Spaces and an infinite canvas, mixed-media source material, local keyword and semantic search, source-linked answers, structured knowledge, and traceable creation.
+Knovum is a free, MIT-licensed, **local-first AI knowledge workspace**. The arc is the product: collect notes, webpages, documents, video and recordings, connect them into knowledge, explore with AI, and turn that knowledge into new content and finished work.
+
+- Brand line: `Knovum — Connect what you know. Create what's next.` / `Knovum — 把零散的资料，连接成知识；把知识，转化为创造。`
+- Canonical description (EN): `Knovum is a local-first AI knowledge workspace that brings your sources, ideas, research, and creative work together. Collect information, connect knowledge, explore with AI, and create with confidence — all in one visual workspace.`
+- 规范描述（ZH）：`Knovum 是一个以本地数据为核心的 AI 知识工作空间。它把笔记、网页、文档、视频和录音汇集到一个视觉空间，让你建立知识之间的联系，利用 AI 深入研究，并将已有知识转化成新的内容与作品。`
+
+Lead with that arc. The canvas is where the work happens, so it may appear inside a sentence about a workflow; it is not the product claim. On the core product pages (`index.html`, `product.html`, `download.html`, `about.html`) neither `infinite canvas` nor the `JSON Canvas` import/export format belongs in a title, hero, or share headline. `guides/infinite-canvas-for-research.html` keeps the phrase because the canvas is that article's own subject, not the product claim. Citations are the supporting detail, not the whole story.
 
 The website should consistently communicate three things:
 
-1. The product is a desktop knowledge workspace, not a hosted note-taking SaaS.
+1. The product is a local-first desktop AI knowledge workspace, not a hosted note-taking SaaS.
 2. The knowledge library is local-first; cloud AI is optional and task-scoped.
 3. Answers and derived work should remain connected to the sources and revisions that shaped them.
 

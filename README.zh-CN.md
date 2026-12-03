@@ -1,12 +1,12 @@
 <div align="center">
   <a href="https://github.com/madebyzan/knovum/releases/latest">
-    <img src="docs/assets/readme/banner.png" width="100%" alt="Knovum — 本地优先的 AI 知识工作空间" />
+    <img src="docs/assets/readme/banner.png" width="100%" alt="Knovum — 以本地数据为核心的 AI 知识工作空间" />
   </a>
 
   <p>
-    <strong>把分散的资料，变成可以探索、验证和使用的知识。</strong>
+    <strong>Knovum — 把零散的资料，连接成知识；把知识，转化为创造。</strong>
     <br />
-    面向研究、学习与创作的本地优先 AI 工作空间。
+    以本地数据为核心的 AI 知识工作空间，把笔记、网页、文档、视频和录音汇集到同一个视觉空间。
   </p>
 
   <p>
@@ -30,7 +30,7 @@
 
 ## Knovum 是什么？
 
-Knovum 是一个**本地优先的桌面知识工作空间**，帮助你收集、整理、理解并使用自己的资料。
+Knovum 是一个**以本地数据为核心的 AI 知识工作空间**，把资料、想法、研究与创作放进同一个可视化空间。
 
 把笔记、收藏的网页与视频、会议录音、PDF、Office 文档、图片和代码放进同一个可视化空间。你可以在无限画布上组织资料、发现内容之间的联系、搜索整个资料库，也可以向 AI 提问，并从回答中的引用直接回到原文段落、PDF 页码或录音时间点。
 
@@ -164,7 +164,7 @@ Knovum 通过仅限本机回环的 MCP 服务器，向兼容的桌面 Agent 提�
 <details>
 <summary><strong>它和 NotebookLM、Obsidian Canvas、Heptabase 有什么不同？</strong></summary>
 
-Knovum 将基于资料的 AI 回答、用于思考的空间画布和结构化知识放进同一个本地优先的桌面工作空间。它还支持音视频处理、端侧 AI，并记录生成结果背后的来源和版本。
+Knovum 将基于资料的 AI 回答、用于思考的空间画布和结构化知识放进同一个以本地数据为核心的 AI 知识工作空间。它还支持音视频处理、端侧 AI，并记录生成结果背后的来源和版本。
 
 </details>
 
