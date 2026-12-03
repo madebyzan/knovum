@@ -100,8 +100,7 @@ deletion, uncertain external outcomes and actionable error recovery explicit.
 
 Translate a complete sentence, including counts and units. Count messages use vue-i18n plural forms;
 pass named `{ count }` and an explicit plural count when needed. Chinese, Japanese, and Korean can use
-one form. Russian uses `one | few | many` forms selected through `Intl.PluralRules`; French and Brazilian
-Portuguese use the singular form for zero and one. All languages expose the same unique placeholder names.
+one form. Russian uses `one | few | many` forms selected through `Intl.PluralRules`; French uses the singular form for zero and one; Brazilian Portuguese uses it only for one. All languages expose the same unique placeholder names.
 
 English uses sentence case, retaining proper names, product terms and acronyms. Simplified Chinese
 uses these terms consistently:
@@ -134,9 +133,7 @@ Run `pnpm exec vitest run src/foundation/i18n/__tests__` after locale changes. T
 6. Collision-free normalized paths, nonempty groups and nonblank string leaves.
 
 Declare runtime-resolved keys in `dynamic-keys.ts`, preferring exact keys or a small serialized
-value map. Every prefix exemption must name its owning capability (a path relative to `src/`) and explain why
-the value cannot be resolved statically. Prefixes must not overlap, and exact declarations must remain outside prefix
-exemptions. Do not exempt a broad namespace to silence one missing reference. Update all languages,
+value map. Every dynamic exception, whether a prefix or exact key, must name its owning capability (a path relative to `src/`) and explain why the value cannot be resolved statically. Prefixes must not overlap, exact keys must remain outside prefix exemptions, and every exact key must belong to one documented owner group. Do not exempt a broad namespace to silence one missing reference. Update all languages,
 all consumers and declarations together; do not introduce compatibility aliases.
 
 English messages remain eagerly loaded so desktop startup and fallback rendering never wait on

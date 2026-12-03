@@ -6,7 +6,7 @@ import { difference, isPlainObject } from "es-toolkit";
 import { describe, expect, it } from "vitest";
 
 import { preferenceLocales } from "../../../shared/contracts/generated/contract-values";
-import { DYNAMIC_LOCALE_KEY_GROUPS, DYNAMIC_LOCALE_KEYS } from "../locales/dynamic-keys";
+import { DYNAMIC_LOCALE_KEY_ENTRIES, DYNAMIC_LOCALE_KEY_GROUPS, DYNAMIC_LOCALE_KEYS } from "../locales/dynamic-keys";
 import { readAllLocaleMessages, readLocaleFragments } from "./support/read-locales";
 
 type LocaleTree = { readonly [key: string]: LocaleTree | string };
@@ -196,9 +196,20 @@ describe("locale completeness", () => {
     const prefixCoveredKeys = DYNAMIC_LOCALE_KEYS.filter((key) =>
       dynamicPrefixes.some((prefix) => key.startsWith(prefix)),
     );
+    const unownedKeys = DYNAMIC_LOCALE_KEY_ENTRIES.flatMap(({ keys, owner, reason }) =>
+      owner.trim() === "" || reason.trim() === "" ? [...keys] : [],
+    );
+    const invalidOwners = DYNAMIC_LOCALE_KEY_ENTRIES.filter(
+      ({ owner }) => !existsSync(join("src", owner)),
+    );
+    const groupedKeys = DYNAMIC_LOCALE_KEY_ENTRIES.flatMap(({ keys }) => [...keys]);
+    const ungroupedKeys = DYNAMIC_LOCALE_KEYS.filter((key) => !groupedKeys.includes(key));
 
     expect(duplicateKeys).toEqual([]);
     expect(staleKeys).toEqual([]);
     expect(prefixCoveredKeys).toEqual([]);
+    expect(unownedKeys).toEqual([]);
+    expect(invalidOwners).toEqual([]);
+    expect(ungroupedKeys).toEqual([]);
   });
 });
