@@ -1,6 +1,6 @@
 # Knovum agent instructions
 
-Knovum is a Tauri 2 + Vue 3 local-first desktop knowledge space: one desktop product, not a browser dashboard or a container for peer apps. Product work belongs to the owning capability in `src/features/*`.
+Knovum is a Tauri 2 + Vue 3 local-first AI knowledge workspace. It is one desktop product, not a browser dashboard or a container for peer apps. Product work belongs to the owning capability in `src/features/*`.
 
 ## Working in this repository
 
