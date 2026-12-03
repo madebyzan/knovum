@@ -42,7 +42,7 @@ const LEVEL_CLASSES = [
 
 function label(date: string, tokens: number) {
   const formattedDate = dateFormatter.value.format(parseDate(date).toDate(timeZone));
-  return `${formattedDate} · ${t("settings.usage.activity.tokenCount", { tokens: n(tokens) })}`;
+  return `${formattedDate} · ${t("settings.usage.activity.tokenCount", { count: n(tokens) }, tokens)}`;
 }
 </script>
 

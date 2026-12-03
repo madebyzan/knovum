@@ -57,7 +57,7 @@ async function beginAudioRecording() {
   try {
     await store.beginAudioRecording();
   } catch (error) {
-    toast.error(t("spaces.recording.startFailed"), { description: getErrorMessage(error) });
+    toast.error(t("spaces.media.recording.startFailed"), { description: getErrorMessage(error) });
   }
 }
 </script>

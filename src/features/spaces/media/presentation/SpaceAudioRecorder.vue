@@ -26,20 +26,16 @@ const controller = useAudioRecorderController({
   save: props.save,
   failed: () => emit("failed"),
 });
-const captureProblemText = computed(() =>
-  controller.captureProblem.value ? t(`spaces.recording.problems.${controller.captureProblem.value}`) : "",
-);
-const statusText = computed(() =>
-  controller.isSaving.value
-    ? t("spaces.recording.saving")
-    : controller.isRequestingPermission.value
-      ? t("spaces.recording.starting")
-      : controller.captureProblem.value
-        ? captureProblemText.value
-        : controller.isPaused.value
-          ? t("spaces.recording.paused")
-          : t("spaces.recording.active"),
-);
+const captureProblemText = computed(() => {
+  const problem = controller.captureProblem.value;
+  return problem ? t(`spaces.media.recording.problems.${problem}`) : "";
+});
+const statusText = computed(() => {
+  if (controller.isSaving.value) return t("spaces.media.recording.saving");
+  if (controller.isRequestingPermission.value) return t("spaces.media.recording.starting");
+  if (controller.captureProblem.value) return captureProblemText.value;
+  return t(controller.isPaused.value ? "spaces.media.recording.paused" : "spaces.media.recording.active");
+});
 let transition = Promise.resolve();
 let disposed = false;
 onBeforeUnmount(() => {
@@ -64,11 +60,10 @@ function switchDevice(deviceId: string) {
 function retryStart() {
   const spaceId = props.spaceId;
   transition = transition
-    .then(() =>
-      !disposed && open.value && props.spaceId === spaceId
-        ? controller.start().catch(reportLifecycleError)
-        : undefined,
-    )
+    .then(() => {
+      if (disposed || !open.value || props.spaceId !== spaceId) return undefined;
+      return controller.start().catch(reportLifecycleError);
+    })
     .catch(reportLifecycleError);
 }
 watch(
@@ -78,8 +73,9 @@ watch(
     transition = transition
       .then(async () => {
         await controller.invalidate();
-        if (!disposed && isOpen && open.value && props.spaceId === spaceId)
+        if (!disposed && isOpen && open.value && props.spaceId === spaceId) {
           return controller.start().catch(reportLifecycleError);
+        }
         return undefined;
       })
       .catch(reportLifecycleError);
@@ -98,7 +94,7 @@ watch(
     <section
       v-if="open"
       class="w-76 overflow-hidden rounded-md border border-stroke-default bg-surface-overlay shadow-none"
-      :aria-label="t('spaces.recording.note')"
+      :aria-label="t('spaces.media.recording.note')"
     >
       <SpaceAudioRecorderHeader
         :input-devices="controller.inputDevices.value"
@@ -136,7 +132,7 @@ watch(
             :disabled="controller.isSaving.value"
             @click="controller.stop"
           >
-            <CircleStop class="size-3.5 text-fg-danger" />{{ t("spaces.recording.stopAndSave") }}
+            <CircleStop class="size-3.5 text-fg-danger" />{{ t("spaces.media.recording.stopAndSave") }}
           </UiButton>
         </template>
         <UiButton
@@ -158,13 +154,15 @@ watch(
         v-if="confirmingDiscard"
         class="flex items-center justify-between gap-2 border-t border-stroke-divider bg-surface-control/70 px-2.5 py-1.5"
       >
-        <span class="text-caption-sm text-fg-secondary">{{ t("spaces.recording.discard.prompt") }}</span>
+        <span class="text-caption-sm text-fg-secondary">
+          {{ t("spaces.media.recording.discard.prompt") }}
+        </span>
         <div class="flex items-center gap-1">
           <UiButton size="sm" variant="ghost" @click="confirmingDiscard = false">{{
-            t("spaces.recording.discard.keep")
+            t("spaces.media.recording.discard.keep")
           }}</UiButton>
           <UiButton size="sm" variant="danger" @click="open = false">{{
-            t("spaces.recording.discard.confirm")
+            t("spaces.media.recording.discard.confirm")
           }}</UiButton>
         </div>
       </div>
@@ -172,7 +170,7 @@ watch(
         v-if="controller.captureProblem.value === 'denied'"
         class="border-t border-stroke-divider px-2.5 py-2 text-caption-sm leading-4 text-fg-secondary"
       >
-        {{ t("spaces.recording.microphone.settingsHint") }}
+        {{ t("spaces.media.recording.microphone.settingsHint") }}
       </p>
     </section>
   </Transition>

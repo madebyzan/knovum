@@ -17,7 +17,7 @@
     "title": "Активность токена",
     "insightsTitle": "Обзор активности",
     "description": "Пиковый день · Токены {peak}",
-    "tokenCount": "Токен {tokens}",
+    "tokenCount": "{count} токен | {count} токена | {count} токенов",
     "less": "Меньше",
     "more": "Еще",
     "weekdays": {

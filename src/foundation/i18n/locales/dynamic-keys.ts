@@ -1,21 +1,16 @@
-/**
- * Locale keys resolved at runtime from a domain value, so no translation call names them literally.
- * Every entry must stay narrow: a prefix here exempts all keys beneath it from the dead-key gate.
- */
+// Keep exact keys where possible; use prefixes only for runtime-selected key families.
 export const DYNAMIC_LOCALE_KEY_PREFIXES = [
   "extensions.bundled.",
   "extensions.overview.search.",
   "extensions.overview.status.",
+  "settings.agents.connections.",
   "settings.ai.localModels.capabilities.",
-  "settings.ai.localModels.groups.",
-  "settings.ai.localModels.modelDescriptions.",
   "settings.ai.localModels.categoryLabels.",
   "settings.ai.localModels.filters.",
-  "spaces.speech.models.descriptions.",
-  "spaces.speech.voice.origins.",
-  "settings.agents.connections.",
-  "settings.routing.routes.",
+  "settings.ai.localModels.groups.",
+  "settings.ai.localModels.modelDescriptions.",
   "settings.objectStorage.validation.",
+  "settings.routing.routes.",
   "shell.commandUnavailable.",
   "spaces.canvas.align.",
   "spaces.canvas.distribute.",
@@ -32,7 +27,6 @@ export const DYNAMIC_LOCALE_KEY_PREFIXES = [
   "spaces.creation.generator.task.",
   "spaces.creation.stages.",
   "spaces.importExport.export.formats.",
-  "spaces.runs.states.",
   "spaces.knowledge.fields.kindLabels.",
   "spaces.knowledge.health.issues.",
   "spaces.knowledge.history.events.",
@@ -49,16 +43,18 @@ export const DYNAMIC_LOCALE_KEY_PREFIXES = [
   "spaces.media.videoEditor.text.alignments.",
   "spaces.media.videoEditor.text.presets.",
   "spaces.media.videoEditor.transitions.kinds.",
+  "spaces.media.recording.problems.",
   "spaces.nodeTypes.",
   "spaces.processing.enrichmentJobType.",
   "spaces.processing.jobStatus.",
-  "spaces.recording.problems.",
   "spaces.richtext.align.",
   "spaces.richtext.highlightColor.",
+  "spaces.runs.states.",
+  "spaces.speech.models.descriptions.",
   "spaces.speech.signal.issues.",
+  "spaces.speech.voice.origins.",
 ] as const;
 
-/** Runtime-resolved keys that sit directly in a namespace too large to exempt as a prefix. */
 export const DYNAMIC_LOCALE_KEYS = [
   "spaces.media.imageEditor.crop.original",
   "spaces.media.imageEditor.crop.square",
@@ -76,7 +72,6 @@ export const DYNAMIC_LOCALE_KEYS = [
   "settings.backup.receipt.backup.failed",
   "settings.backup.receipt.restore.success",
   "settings.backup.receipt.restore.failed",
-
   "settings.ai.localModels.download",
   "settings.ai.localModels.redownload",
   "settings.ai.localModels.ready",

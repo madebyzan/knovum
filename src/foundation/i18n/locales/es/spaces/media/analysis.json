@@ -16,5 +16,10 @@
     "unavailable": "Los datos de la transcripción no están disponibles; Por favor analice los medios primero.",
     "generate": "Generar capítulos y resumen",
     "regenerate": "Regenerar capítulos y resumen"
+  },
+  "visual": {
+    "empty": "Aún no hay análisis de imagen",
+    "keywords": "Palabras clave visuales",
+    "adoptKeyword": "Añadir «{keyword}» a etiquetas"
   }
 }

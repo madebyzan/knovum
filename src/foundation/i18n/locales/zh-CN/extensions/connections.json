@@ -13,7 +13,6 @@
     "savePermissions": "保存工具权限"
   },
   "add": "添加连接实例",
-  "configure": "配置",
   "check": "检查连接并读取目录",
   "empty": "该服务尚未添加连接实例",
   "cleanupPending": "更改已保存，但清理尚未完成。相关账号仍不可用。",

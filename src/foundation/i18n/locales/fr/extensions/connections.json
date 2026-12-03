@@ -13,7 +13,6 @@
     "savePermissions": "Enregistrer les autorisations de l'outil"
   },
   "add": "Ajouter une connexion",
-  "configure": "Configurer",
   "check": "Vérifier la connexion et lire le catalogue",
   "empty": "Aucune connexion pour ce service",
   "cleanupPending": "Modifications enregistrées, mais le nettoyage est incomplet. Les comptes concernés restent indisponibles.",

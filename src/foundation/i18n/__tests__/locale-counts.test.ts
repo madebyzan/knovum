@@ -6,6 +6,7 @@ import { enMessages } from "../locales/locale-loader";
 
 const examples = [
   ["settings.ai.models.count", "model", "models"],
+  ["settings.usage.activity.tokenCount", "token", "tokens"],
   ["spaces.space.nodeCount", "item", "items"],
   ["spaces.richtext.statistics.words", "word", "words"],
   ["spaces.richtext.statistics.characters", "character", "characters"],
@@ -29,6 +30,40 @@ describe("desktop count messages", () => {
     expect(i18n.global.t("spaces.processing.document.resources.occurrences", { count: 1 }, 1)).toBe(
       "Used 1 time",
     );
+  });
+});
+
+const localizedTokenCounts = [
+  ["zh-CN", 5, "5 个 Token"],
+  ["zh-TW", 5, "5 個 Token"],
+  ["ja", 5, "5 トークン"],
+  ["ko", 5, "5 토큰"],
+  ["fr", 0, "0 jeton"],
+  ["fr", 1, "1 jeton"],
+  ["fr", 2, "2 jetons"],
+  ["de", 2, "2 Token"],
+  ["es", 2, "2 tokens"],
+  ["pt-BR", 0, "0 tokens"],
+  ["pt-BR", 1, "1 token"],
+  ["pt-BR", 2, "2 tokens"],
+  ["it", 2, "2 token"],
+  ["ru", 1, "1 токен"],
+  ["ru", 2, "2 токена"],
+  ["ru", 5, "5 токенов"],
+] as const;
+
+describe("localized token count messages", () => {
+  it.each(localizedTokenCounts)("formats %s tokens at %s", async (locale, count, expected) => {
+    await ensureLocaleLoaded(locale);
+    const previous = appI18n.global.locale.value;
+    appI18n.global.locale.value = locale;
+    try {
+      const formattedCount = new Intl.NumberFormat(locale).format(count);
+      const actual = appI18n.global.t("settings.usage.activity.tokenCount", { count: formattedCount }, count);
+      expect(actual).toBe(expected);
+    } finally {
+      appI18n.global.locale.value = previous;
+    }
   });
 });
 

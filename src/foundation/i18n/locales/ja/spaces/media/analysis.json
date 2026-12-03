@@ -16,5 +16,10 @@
     "unavailable": "転写データは利用できません。まずはメディアを分析してください。",
     "generate": "章と要約を生成する",
     "regenerate": "チャプターと要約を再生成"
+  },
+  "visual": {
+    "empty": "画像解析はまだ行われていません",
+    "keywords": "視覚キーワード",
+    "adoptKeyword": "「{keyword}」をタグに追加"
   }
 }

@@ -17,7 +17,7 @@
     "title": "Activité du jeton",
     "insightsTitle": "Aperçu de l'activité",
     "description": "Jour de pointe · Jetons {peak}",
-    "tokenCount": "Jeton {tokens}",
+    "tokenCount": "{count} jeton | {count} jetons",
     "less": "Moins",
     "more": "Plus",
     "weekdays": {

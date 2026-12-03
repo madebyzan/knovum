@@ -17,7 +17,7 @@
     "title": "Actividad del token",
     "insightsTitle": "Descripción general de la actividad",
     "description": "Día pico · Tokens {peak}",
-    "tokenCount": "Ficha {tokens}",
+    "tokenCount": "{count} token | {count} tokens",
     "less": "Menos",
     "more": "Más",
     "weekdays": {

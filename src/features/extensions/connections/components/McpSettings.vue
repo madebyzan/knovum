@@ -136,7 +136,7 @@ function isConnectionEnabled(connectorId: string, enabled: boolean) {
               size="sm"
               variant="ghost"
               @click="$emit('navigate', { tab: 'mcp', id: connection.id })"
-              >{{ $t("extensions.connections.configure") }}</UiButton
+              >{{ $t("common.configure") }}</UiButton
             >
             <McpConnectionEnablement
               v-if="!connectorById.get(connection.connectorId)?.pluginId"

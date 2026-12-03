@@ -13,7 +13,6 @@
     "savePermissions": "Salva permessi dello strumento"
   },
   "add": "Aggiungi connessione",
-  "configure": "Configura",
   "check": "Controllare la connessione e leggere il catalogo",
   "empty": "Nessuna connessione per questo servizio",
   "cleanupPending": "Modifiche salvate, ma la pulizia è incompleta. Gli account interessati rimangono non disponibili.",

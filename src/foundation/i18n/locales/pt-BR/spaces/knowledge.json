@@ -175,9 +175,16 @@
     "none": "Nenhum tipo de esquema personalizado.",
     "loadFailed": "Não foi possível carregar os tipos de esquema"
   },
-  "visual": {
-    "empty": "Nenhuma análise de imagem ainda",
-    "keywords": "Palavras-chave visuais",
-    "adoptKeyword": "Adicionar \"{keyword}\" às tags"
+  "related": {
+    "title": "Conteúdo relacionado",
+    "show": "Mostrar mais",
+    "showLess": "Mostrar menos",
+    "unavailable": "O conteúdo relacionado está temporariamente indisponível.",
+    "indexing": "Construindo o índice de conteúdo. O conteúdo relacionado aparecerá quando estiver pronto.",
+    "notIndexed": "O conteúdo relacionado ainda não está preparado para este item.",
+    "prepare": "Prepare agora",
+    "noContent": "Este item ainda não possui conteúdo pesquisável.",
+    "empty": "Ainda não há conteúdo relacionado neste espaço de trabalho.",
+    "explanation": "Descubra conteúdo relacionado neste espaço de trabalho por significado. Os resultados não criam conexões."
   }
 }

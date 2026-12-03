@@ -28,7 +28,7 @@ const connectorConnections = computed(() =>
     >
       <template v-if="!connector.pluginId"
         ><UiButton size="sm" :disabled="busy" data-testid="edit-connector" @click="$emit('edit')">{{
-          $t("extensions.connections.configure")
+          $t("common.configure")
         }}</UiButton
         ><UiButton
           size="sm"

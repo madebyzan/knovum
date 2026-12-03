@@ -31,7 +31,7 @@ export const i18n = createI18n({
   datetimeFormats: Object.fromEntries(SUPPORTED_LOCALES.map((locale) => [locale, DATE_TIME_FORMATS])),
   pluralRules: {
     fr: (count) => (count === 0 || count === 1 ? 0 : 1),
-    "pt-BR": (count) => (count === 0 || count === 1 ? 0 : 1),
+    "pt-BR": (count) => (count === 1 ? 0 : 1),
     ru: (count, length) => {
       if (length === 1) return 0;
       const category = russianPlurals.select(count);

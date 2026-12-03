@@ -32,18 +32,6 @@
   "none": "Nicht festgelegt",
   "renameHint": "Zum Umbenennen klicken",
   "content": "Inhalt",
-  "related": {
-    "title": "Verwandter Inhalt",
-    "show": "Mehr anzeigen",
-    "showLess": "Weniger anzeigen",
-    "unavailable": "Verwandte Inhalte sind vorübergehend nicht verfügbar.",
-    "indexing": "Erstellen des Inhaltsindex. Verwandte Inhalte werden angezeigt, sobald sie fertig sind.",
-    "notIndexed": "Für diesen Artikel sind noch keine zugehörigen Inhalte vorbereitet.",
-    "prepare": "Jetzt vorbereiten",
-    "noContent": "Dieser Artikel hat noch keinen durchsuchbaren Inhalt.",
-    "empty": "Noch kein verwandter Inhalt in diesem Arbeitsbereich.",
-    "explanation": "Entdecken Sie verwandte Inhalte in diesem Arbeitsbereich nach Bedeutung. Ergebnisse schaffen keine Verbindungen."
-  },
   "reader": {
     "read": "Lesen",
     "readerMode": "Lesemodus",
