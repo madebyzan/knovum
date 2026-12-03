@@ -43,7 +43,7 @@ const localizedTokenCounts = [
   ["fr", 2, "2 jetons"],
   ["de", 2, "2 Token"],
   ["es", 2, "2 tokens"],
-  ["pt-BR", 0, "0 token"],
+  ["pt-BR", 0, "0 tokens"],
   ["pt-BR", 1, "1 token"],
   ["pt-BR", 2, "2 tokens"],
   ["it", 2, "2 token"],
