@@ -5,6 +5,10 @@ on:
     branches:
       - chore/dependabot-security-overrides
 
+concurrency:
+  group: refresh-security-lockfile
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
