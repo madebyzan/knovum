@@ -1,3 +1,4 @@
+import { importJsonCanvasPaths, isJsonCanvasPath } from "../canvas-exchange/transfer";
 import { useSpaceStore } from "../session/space-store";
 import { chooseSpaceSourcePath } from "./asset-operations";
 import { spaceImportContext } from "./import-context";
@@ -21,6 +22,11 @@ export async function importSpaceFromPicker(
   if (!source) return [];
   const spaceId = store.activeSpaceId;
   if (!spaceId) throw new Error("A Space must be active to import files");
+  if (isJsonCanvasPath(source)) {
+    const [error] = await importJsonCanvasPaths([source]);
+    if (error) throw error;
+    return [];
+  }
   return importSpaceSource({
     context,
     spaceId,
