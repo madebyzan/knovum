@@ -2,7 +2,7 @@ import Konva from "konva";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { effectScope, nextTick, shallowRef } from "vue";
 
-import { createSpaceNotePayload } from "../../../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../../../model/tiptap-content";
 import { createSpaceNode } from "../../core/node";
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";

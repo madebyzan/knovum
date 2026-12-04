@@ -34,7 +34,7 @@ beforeEach(async () => {
   mocks.invoke.mockReset();
   mocks.invoke.mockImplementation(async (command) => {
     if (command === "plugin:extensions|list_plugin_installations") return [];
-    if (command === "plugin:extensions|get_agent_extension_availability")
+    if (command === "plugin:extensions|get_availability")
       return {
         plugins: [],
         skills: [skill],
@@ -89,7 +89,7 @@ it("disables and re-enables the selected skill through explicit IPC intents", as
   let skillEnabled = true;
   mocks.invoke.mockImplementation(async (command) => {
     if (command === "plugin:extensions|list_plugin_installations") return [];
-    if (command === "plugin:extensions|get_agent_extension_availability")
+    if (command === "plugin:extensions|get_availability")
       return {
         plugins: [],
         skills: skillEnabled ? [skill] : [],

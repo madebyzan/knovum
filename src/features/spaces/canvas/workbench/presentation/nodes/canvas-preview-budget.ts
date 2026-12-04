@@ -1,4 +1,4 @@
-import type { CanvasNodePresentationContext } from "../../../core/preview/policy";
+import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 
 export function projectPreviewItems<T>(
   items: readonly T[],

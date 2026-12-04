@@ -5,7 +5,7 @@ import { createSpaceNode } from "../canvas/core/node";
 import { useCanvasSceneLayerProjection } from "../canvas/konva/rendering/use-canvas-scene-layer-projection";
 import { projectCanvasScene } from "../canvas/konva/scene/scene-projection";
 import type { SpaceRelation } from "../model/relations/relation";
-import { createSpaceTextPayload } from "../model/text/tiptap-content";
+import { createSpaceTextPayload } from "../model/tiptap-content";
 
 function scene() {
   const ids = ["first", "second", "third"];

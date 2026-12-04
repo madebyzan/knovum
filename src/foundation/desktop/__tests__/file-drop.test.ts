@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizeDragPosition } from "../events";
+import { normalizeDragPosition } from "../file-drop";
 
 describe("normalizeDragPosition", () => {
   it("preserves AppKit logical webview coordinates on macOS", () => {

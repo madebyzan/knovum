@@ -3,7 +3,7 @@ import { File, Folder } from "@lucide/vue";
 import { computed } from "vue";
 
 import type { SpaceArchiveMember } from "../../../../model/nodes/node-payload";
-import type { CanvasNodePresentationContext } from "../../../core/preview/policy";
+import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import { projectPreviewItems, remainingPreviewItemCount } from "./canvas-preview-budget";
 
 const props = defineProps<{

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { TiptapJsonNode } from "../../../../../model/tiptap-document";
-import type { CanvasNodePresentationContext } from "../../../../core/preview/policy";
+import type { CanvasNodePresentationContext } from "../../../../core/preview-policy";
 import { projectPreviewItems } from "../canvas-preview-budget";
 import { projectMarkdownPreview } from "../markdown-preview-projection";
 import { projectTiptapPreview } from "../tiptap-preview-projection";

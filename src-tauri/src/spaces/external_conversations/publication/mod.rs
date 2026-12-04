@@ -53,7 +53,7 @@ pub(super) async fn publish(
                     "Agent output publication failed: {error:?}; cleanup failed: {cleanup}"
                 );
                 Err(AppError::new(
-                    crate::foundation::app_error::AppErrorCode::ArtifactCleanupFailed,
+                    crate::foundation::app_error::AppErrorCode::OperationFailed,
                     format!("{}; staged output cleanup failed: {cleanup}", error.message),
                 ))
             }

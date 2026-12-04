@@ -2,19 +2,19 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { reactive, ref } from "vue";
 
-import DesktopAgentsSettingsPane from "../ExternalAgentsSettingsPane.vue";
+import ExternalAgentsSettingsPane from "../ExternalAgentsSettingsPane.vue";
 
 const calls = vi.hoisted(() => ({
   loadAi: vi.fn<() => Promise<void>>(),
-  enableDesktopAgent: vi.fn<() => Promise<void>>(),
-  disableDesktopAgent: vi.fn<() => Promise<void>>(),
+  enableExternalAgent: vi.fn<() => Promise<void>>(),
+  disableExternalAgent: vi.fn<() => Promise<void>>(),
 }));
 vi.mock("vue-sonner", () => ({
   toast: { success: vi.fn<(msg: string) => void>(), error: vi.fn<(msg: string) => void>() },
 }));
 vi.mock("../../ai/execution-settings", () => ({
-  enableDesktopAgent: calls.enableDesktopAgent,
-  disableDesktopAgent: calls.disableDesktopAgent,
+  enableExternalAgent: calls.enableExternalAgent,
+  disableExternalAgent: calls.disableExternalAgent,
 }));
 vi.mock("../../../../foundation/ai/ai-settings-store", () => ({ useAiSettingsStore: () => aiStore }));
 vi.mock("../../../../foundation/ai/use-execution-catalog-query", () => ({
@@ -87,11 +87,11 @@ describe("desktop Agent settings ownership", () => {
     vi.clearAllMocks();
     loadError.value = undefined;
     calls.loadAi.mockResolvedValue();
-    calls.enableDesktopAgent.mockResolvedValue();
-    calls.disableDesktopAgent.mockResolvedValue();
+    calls.enableExternalAgent.mockResolvedValue();
+    calls.disableExternalAgent.mockResolvedValue();
   });
   it("renders once the owning AI settings are ready", async () => {
-    const wrapper = mount(DesktopAgentsSettingsPane, { global });
+    const wrapper = mount(ExternalAgentsSettingsPane, { global });
     await flushPromises();
     expect(wrapper.find('[data-testid="agent-settings"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="settings-failure"]').exists()).toBe(false);
@@ -100,14 +100,14 @@ describe("desktop Agent settings ownership", () => {
   });
   it("still surfaces the owning AI settings failure", async () => {
     loadError.value = new Error("AI preferences are malformed");
-    const wrapper = mount(DesktopAgentsSettingsPane, { global });
+    const wrapper = mount(ExternalAgentsSettingsPane, { global });
     await flushPromises();
     expect(wrapper.find('[data-testid="settings-failure"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="agent-settings"]').exists()).toBe(false);
     wrapper.unmount();
   });
-  it("disables an enabled Agent through disableDesktopAgent", async () => {
-    const wrapper = mount(DesktopAgentsSettingsPane, { global });
+  it("disables an enabled Agent through disableExternalAgent", async () => {
+    const wrapper = mount(ExternalAgentsSettingsPane, { global });
     await flushPromises();
     const toggleButton = wrapper
       .findAll("button")
@@ -115,12 +115,12 @@ describe("desktop Agent settings ownership", () => {
     expect(toggleButton?.exists()).toBe(true);
     await toggleButton!.trigger("click");
     await flushPromises();
-    expect(calls.disableDesktopAgent).toHaveBeenCalledWith("claude_code");
-    expect(calls.enableDesktopAgent).not.toHaveBeenCalled();
+    expect(calls.disableExternalAgent).toHaveBeenCalledWith("claude_code");
+    expect(calls.enableExternalAgent).not.toHaveBeenCalled();
     wrapper.unmount();
   });
-  it("enables an unavailable Agent through enableDesktopAgent", async () => {
-    const wrapper = mount(DesktopAgentsSettingsPane, { global });
+  it("enables an unavailable Agent through enableExternalAgent", async () => {
+    const wrapper = mount(ExternalAgentsSettingsPane, { global });
     await flushPromises();
     const toggleButton = wrapper
       .findAll("button")
@@ -128,8 +128,8 @@ describe("desktop Agent settings ownership", () => {
     expect(toggleButton?.exists()).toBe(true);
     await toggleButton!.trigger("click");
     await flushPromises();
-    expect(calls.enableDesktopAgent).toHaveBeenCalledWith("codex");
-    expect(calls.disableDesktopAgent).not.toHaveBeenCalled();
+    expect(calls.enableExternalAgent).toHaveBeenCalledWith("codex");
+    expect(calls.disableExternalAgent).not.toHaveBeenCalled();
     wrapper.unmount();
   });
 });

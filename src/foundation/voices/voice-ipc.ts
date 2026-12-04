@@ -70,7 +70,7 @@ export function cancelSpeechGeneration(jobId: string) {
 }
 
 export function discardSpeechPreview(path: string) {
-  return invokeCommand<void>("plugin:voices|discard_speech_preview", { path });
+  return invokeCommand<void>("plugin:voices|discard_voice_preview", { path });
 }
 
 export function createPresetVoice(request: CreatePresetVoiceRequest) {

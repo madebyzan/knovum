@@ -78,7 +78,7 @@ Space persistence is entirely Rust-owned. Reads and writes cross typed Rust comm
 
 ## Governed execution commands
 
-- `plugin:spaces|list_space_actions` projects the single versioned Action catalog. `plugin:spaces|start_space_action` accepts canvas resource creation with source IDs/revisions and an optional explicit target; Rust owns authorization, target resolution and the Action Run. Builtin Agent and MCP reuse the same invocation/execution boundary.
+- `plugin:spaces|start_space_action` accepts canvas resource creation with source IDs/revisions and an optional explicit target; Rust owns authorization, target resolution and the Action Run. Builtin Agent and MCP discover the single versioned Action catalog (`list_space_actions`) and reuse the same invocation/execution boundary.
 - A desktop Agent turn is submitted like any conversation task; Rust continues the conversation's ACP runtime when it still holds that conversation and starts a new one from the stored history otherwise ([spaces.md](spaces.md)). Cancelling the turn's Run stops the Agent's turn, not its runtime; deleting the conversation closes the runtime and removes its workspace.
 - Run commands list Runs, steps and ordered events; request pause/resume/cancel; resolve a resource review; reconcile unknown external outcomes; retry failed Run steps into a new Run; and produce a content-redacted diagnostic bundle.
 - Conversation drafts use `load_conversation_draft`, `save_conversation_draft`,

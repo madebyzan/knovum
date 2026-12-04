@@ -37,7 +37,7 @@ fn workspace(
     space_id: &str,
     conversation_id: &str,
 ) -> Result<std::path::PathBuf, String> {
-    crate::spaces::agent_artifacts::workspace::desktop_agent_directory(
+    crate::spaces::agent_artifacts::workspace::external_agent_directory(
         app,
         space_id,
         conversation_id,

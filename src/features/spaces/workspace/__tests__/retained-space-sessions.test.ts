@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { deferred } from "../../../../shared/__tests__/support/deferred";
 import { createTestSessionContext, createTestSpace } from "../../__tests__/support/session-context";
 import { createSpaceNode } from "../../canvas/core/node";
-import { createSpaceNotePayload } from "../../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../../model/tiptap-content";
 import type { SpaceSessionContent } from "../../session/space-projection";
 import { closeWorkbenchTab } from "../../session/workbench-close-actions";
 import { openSpace } from "../../session/workbench-navigation-actions";

@@ -1,7 +1,7 @@
 mod catalog;
 
 pub(crate) use catalog::{
-    action_detail, capability_index, catalog_entries, parameter_schema, summary,
+    action_specification, capability_index, catalog_entries, parameter_schema, summary,
 };
 
 use schemars::JsonSchema;

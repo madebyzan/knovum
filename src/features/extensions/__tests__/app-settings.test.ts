@@ -67,7 +67,7 @@ async function render(connectorId?: string, tab = "apps") {
         return [plugin];
       case "plugin:extensions|list_connector_accounts":
         return [];
-      case "plugin:extensions|get_agent_extension_availability":
+      case "plugin:extensions|get_availability":
         return {
           plugins: [plugin],
           connections: [],

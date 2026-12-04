@@ -64,7 +64,7 @@ it("inspects packaged instructions within the plugin with no child switch and ca
         return [];
       case "plugin:extensions|list_plugin_installations":
         return [plugin];
-      case "plugin:extensions|get_agent_extension_availability":
+      case "plugin:extensions|get_availability":
         return {
           plugins: [],
           skills: [skill],

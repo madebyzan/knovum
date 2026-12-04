@@ -4,7 +4,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { SpaceWebsitePayload } from "../../../../model/nodes/node-payload";
-import type { CanvasNodePresentationContext } from "../../../core/preview/policy";
+import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import SpaceCanvasNodeStatus from "./SpaceCanvasNodeStatus.vue";
 import {
   showsWebsiteSummary,

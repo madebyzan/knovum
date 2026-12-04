@@ -3,14 +3,14 @@ import { shallowRef } from "vue";
 
 import {
   SOURCE_READER_WIDTH_DEFAULT,
-  type SourceReadingHistoryEntry,
+  type SourceReadingVisit,
   type SourceReadingTarget,
 } from "./source-reader-target";
 
 export function createSpaceReaderState() {
   return {
     readingTarget: shallowRef<SourceReadingTarget>(),
-    readingHistory: shallowRef<readonly SourceReadingHistoryEntry[]>([]),
+    readingHistory: shallowRef<readonly SourceReadingVisit[]>([]),
     readingHistoryIndex: shallowRef(-1),
     readingFollowsSelection: shallowRef(false),
     readerWidth: shallowRef(SOURCE_READER_WIDTH_DEFAULT),

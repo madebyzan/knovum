@@ -57,7 +57,7 @@ pub(crate) struct Credentials {
 }
 
 #[tauri::command]
-pub(crate) fn validate_object_storage_settings(settings: ObjectStorageSettings) -> AppResult<()> {
+pub(crate) fn validate_settings(settings: ObjectStorageSettings) -> AppResult<()> {
     validate(&settings)
 }
 

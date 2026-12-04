@@ -60,5 +60,5 @@ export function removeLocalModel(model: LocalModelId): Promise<void> {
 }
 
 export function selectLocalModel(model: LocalModelId): Promise<void> {
-  return invokeCommand("plugin:local-resources|select_local_model", { model });
+  return invokeCommand("plugin:local-resources|select_model", { model });
 }

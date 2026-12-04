@@ -10,6 +10,6 @@
     "local-resources:allow-list-resource-preparations",
     "local-resources:allow-get-model-catalog",
     "local-resources:allow-remove-model",
-    "local-resources:allow-select-local-model"
+    "local-resources:allow-select-model"
   ]
 }

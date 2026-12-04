@@ -4,7 +4,7 @@
   "description": "Main-window access to the Rust AI runtime and its persistent workbench state.",
   "webviews": ["main"],
   "permissions": [
-    "ai:allow-await-ai-runtime",
+    "ai:allow-await-runtime",
     "ai:allow-cancel-job",
     "ai:allow-describe-model-spec",
     "ai:allow-detect-external-agent-installations",

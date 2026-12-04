@@ -11,9 +11,9 @@ import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { ExternalAgentKind } from "../../../shared/contracts/generated/ai/ExternalAgentKind";
 import { confirmAction } from "../../../shared/ui/confirm-action";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
-import { disableDesktopAgent, enableDesktopAgent } from "../ai/execution-settings";
+import { disableExternalAgent, enableExternalAgent } from "../ai/execution-settings";
 import SettingsLoadFailure from "../presentation/SettingsLoadFailure.vue";
-import DesktopAgentsSettingsAction from "./ExternalAgentsSettingsAction.vue";
+import ExternalAgentsSettingsAction from "./ExternalAgentsSettingsAction.vue";
 import ExternalAgentAvailability from "./presentation/ExternalAgentAvailability.vue";
 
 const { t } = useI18n();
@@ -50,8 +50,8 @@ async function setEnabled(kind: ExternalAgentKind, enabled: boolean) {
   if (!ready.value || saving.value) return;
   saving.value = true;
   try {
-    if (enabled) await enableDesktopAgent(kind);
-    else await disableDesktopAgent(kind);
+    if (enabled) await enableExternalAgent(kind);
+    else await disableExternalAgent(kind);
   } catch (error) {
     toast.error(`${t("settings.general.saveFailed")}: ${getErrorMessage(error)}`);
   } finally {
@@ -80,7 +80,7 @@ onMounted(load);
 
 <template>
   <div>
-    <DesktopAgentsSettingsAction />
+    <ExternalAgentsSettingsAction />
     <SettingsLoadFailure
       v-if="failure"
       :message="getErrorMessage(failure.cause)"

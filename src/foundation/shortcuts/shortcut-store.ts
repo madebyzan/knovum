@@ -46,12 +46,12 @@ export const useShortcutsStore = defineStore("shortcuts", () => {
         if (customShortcuts["dictation"]) {
           const accelerator = toGlobalAccelerator(customShortcuts["dictation"]);
           dictationStatus.value = await invokeCommand<DictationShortcutStatus>(
-            "plugin:dictation|set_dictation_shortcut",
+            "plugin:dictation|set_shortcut",
             { shortcut: accelerator },
           );
         } else {
           dictationStatus.value = await invokeCommand<DictationShortcutStatus>(
-            "plugin:dictation|get_dictation_shortcut",
+            "plugin:dictation|get_shortcut",
           );
         }
       } catch (error) {
@@ -89,7 +89,7 @@ export const useShortcutsStore = defineStore("shortcuts", () => {
 
   async function setDictationShortcut(chord: string) {
     const accelerator = toGlobalAccelerator(chord);
-    const status = await invokeCommand<DictationShortcutStatus>("plugin:dictation|set_dictation_shortcut", {
+    const status = await invokeCommand<DictationShortcutStatus>("plugin:dictation|set_shortcut", {
       shortcut: accelerator,
     });
     dictationStatus.value = status;
@@ -98,7 +98,7 @@ export const useShortcutsStore = defineStore("shortcuts", () => {
   }
 
   async function resetDictationShortcut() {
-    const status = await invokeCommand<DictationShortcutStatus>("plugin:dictation|reset_dictation_shortcut");
+    const status = await invokeCommand<DictationShortcutStatus>("plugin:dictation|reset_shortcut");
     dictationStatus.value = status;
     delete customShortcuts["dictation"];
     await persist();
@@ -108,9 +108,7 @@ export const useShortcutsStore = defineStore("shortcuts", () => {
     for (const key of Object.keys(customShortcuts)) delete customShortcuts[key];
     await persist();
     try {
-      dictationStatus.value = await invokeCommand<DictationShortcutStatus>(
-        "plugin:dictation|reset_dictation_shortcut",
-      );
+      dictationStatus.value = await invokeCommand<DictationShortcutStatus>("plugin:dictation|reset_shortcut");
     } catch {
       // Best-effort reset on unsupported platforms
     }

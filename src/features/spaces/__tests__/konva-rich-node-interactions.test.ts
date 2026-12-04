@@ -13,7 +13,7 @@ import SpaceCanvasNote from "../canvas/workbench/presentation/nodes/SpaceCanvasN
 import { enrichmentProjectionKey } from "../enrichment/enrichment-projection-key";
 import type { SpaceCanvasTextPayload } from "../model/nodes/capabilities";
 import type { SpaceVideoPayload } from "../model/nodes/node-payload";
-import { createSpaceNotePayload } from "../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../model/tiptap-content";
 import { useSpaceStore } from "../session/space-store";
 import { openStoreSpaceTab } from "./support/session-context";
 

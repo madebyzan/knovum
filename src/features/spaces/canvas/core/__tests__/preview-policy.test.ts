@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canvasPreviewPolicy, richPreviewZoomThreshold } from "../policy";
+import { canvasPreviewPolicy, richPreviewZoomThreshold } from "../preview-policy";
 
 describe("spaces preview policy", () => {
   it("raises the rich-preview threshold as the canvas grows", () => {

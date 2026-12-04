@@ -3,7 +3,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { error as logError } from "@tauri-apps/plugin-log";
 import { platform, type Platform } from "@tauri-apps/plugin-os";
 
-import { formatErrorDiagnostic } from "../../errors/error-format";
+import { formatErrorDiagnostic } from "../errors/error-format";
 
 export interface DragDropPosition {
   x: number;

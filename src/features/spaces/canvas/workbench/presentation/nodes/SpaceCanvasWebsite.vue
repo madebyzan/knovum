@@ -2,7 +2,7 @@
 import { computed } from "vue";
 
 import type { SpaceWebsitePayload } from "../../../../model/nodes/node-payload";
-import type { CanvasNodePresentationContext } from "../../../core/preview/policy";
+import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import SpaceCanvasGitHubRepository from "./SpaceCanvasGitHubRepository.vue";
 import SpaceCanvasTwitterPost from "./SpaceCanvasTwitterPost.vue";
 import SpaceCanvasWebsiteBookmark from "./SpaceCanvasWebsiteBookmark.vue";

@@ -106,11 +106,6 @@ pub fn definitions() -> &'static [SpaceActionDefinition] {
     catalog::ACTIONS
 }
 
-#[tauri::command]
-pub fn list_space_actions() -> Vec<SpaceActionDefinition> {
-    definitions().to_vec()
-}
-
 pub fn require(action_id: &str) -> Result<&'static SpaceActionDefinition, String> {
     catalog::ACTIONS
         .iter()

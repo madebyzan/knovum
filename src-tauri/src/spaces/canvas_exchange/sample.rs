@@ -16,7 +16,7 @@ fn relative_path(locale: LocalePreference) -> Result<String, String> {
 /// document reaches that import only through a path the user granted; here the application grants
 /// its own read-only resource, and the locale's closed type keeps the path inside that directory.
 #[tauri::command]
-pub(crate) fn sample_space_source(
+pub(crate) fn read_sample_space_source(
     app: AppHandle,
     locale: LocalePreference,
 ) -> Result<String, AppError> {

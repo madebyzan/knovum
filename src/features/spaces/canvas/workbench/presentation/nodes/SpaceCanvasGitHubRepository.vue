@@ -3,7 +3,7 @@ import { computed } from "vue";
 
 import { spaceAssetSource } from "../../../../assets/node-preview-source";
 import type { SpaceWebsitePayload } from "../../../../model/nodes/node-payload";
-import type { CanvasNodePresentationContext } from "../../../core/preview/policy";
+import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import SpaceCanvasNodeStatus from "./SpaceCanvasNodeStatus.vue";
 
 const props = defineProps<{

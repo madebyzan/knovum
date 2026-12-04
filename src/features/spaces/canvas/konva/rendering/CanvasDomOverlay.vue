@@ -2,7 +2,7 @@
 import { computed, provide, useTemplateRef } from "vue";
 
 import { canvasDisplayZoomPercent } from "../../core/canvas-zoom";
-import { canvasPreviewPolicy } from "../../core/preview/policy";
+import { canvasPreviewPolicy } from "../../core/preview-policy";
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasScene } from "../scene/canvas-scene";
 import { canvasPreviewZoomKey } from "../viewport-zoom";

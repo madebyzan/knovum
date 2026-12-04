@@ -19,8 +19,8 @@ import {
   type SourceReaderHost,
   type SourceReadingTarget,
 } from "../../session/source-reader-target";
-import { useNodeAnnotations } from "../annotations/use-node-annotations";
 import { isSpreadsheetPayload } from "../spreadsheet-sheet-projection";
+import { useNodeAnnotations } from "../use-node-annotations";
 import { useReadingChunks } from "../use-reading-chunks";
 import SpaceReaderInfoSurface from "./SpaceReaderInfoSurface.vue";
 import SpaceReaderSelectionBar from "./SpaceReaderSelectionBar.vue";

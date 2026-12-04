@@ -18,7 +18,7 @@ import {
   groupAvailability,
   type StructureArrangementAvailability,
 } from "../../../../structure/action-availability";
-import { currentSelectionRoots } from "../../../core/selection/selection-roots";
+import { currentSelectionRoots } from "../../../core/selection-roots";
 
 export interface CanvasSelectionProductState {
   allLocked: boolean;

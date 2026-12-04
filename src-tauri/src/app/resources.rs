@@ -29,7 +29,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
             get_status,
             get_model_catalog,
             crate::local_resources::model_commands::remove_model,
-            select_local_model,
+            select_model,
             crate::local_resources::preparation::commands::prepare_resources,
             crate::local_resources::preparation::commands::cancel_resource_preparation,
             crate::local_resources::preparation::commands::list_resource_preparations,
@@ -60,6 +60,6 @@ async fn get_model_catalog(app: AppHandle) -> Result<Vec<LocalModelAvailability>
 }
 
 #[tauri::command]
-async fn select_local_model(app: AppHandle, model: LocalModelId) -> Result<(), AppError> {
+async fn select_model(app: AppHandle, model: LocalModelId) -> Result<(), AppError> {
     crate::local_resources::model_selection::select_local_model(app, model).await
 }

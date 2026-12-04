@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { CanvasGestureUpdate } from "../canvas/konva/interaction/canvas-gesture-update";
 import { NodeGestureController } from "../canvas/konva/interaction/node-gesture-controller";
-import { createSpaceNotePayload } from "../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../model/tiptap-content";
 
 describe("Konva node gesture callbacks", () => {
   it("keeps event callbacks bound to their gesture controller", () => {

@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { expect, it } from "vitest";
 import { h } from "vue";
 
-import { createSpaceNotePayload } from "../../../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../../../model/tiptap-content";
 import { createSpaceNode } from "../../core/node";
 import CanvasDomOverlay from "../rendering/CanvasDomOverlay.vue";
 import { projectCanvasScene } from "../scene/scene-projection";

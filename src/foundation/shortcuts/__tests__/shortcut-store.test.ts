@@ -72,7 +72,7 @@ describe("useShortcutsStore", () => {
     await store.load();
 
     expect(store.customShortcuts["dictation"]).toBe("Control+Shift+Space");
-    expect(mockInvoke).toHaveBeenCalledWith("plugin:dictation|set_dictation_shortcut", {
+    expect(mockInvoke).toHaveBeenCalledWith("plugin:dictation|set_shortcut", {
       shortcut: "Control+Shift+Space",
     });
   });

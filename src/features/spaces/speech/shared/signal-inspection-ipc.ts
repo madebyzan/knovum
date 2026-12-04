@@ -7,7 +7,7 @@ export function inspectSpeechSignal(
   request: { projectId: string; revisionId: string; jobId: string },
   progress: (milliseconds: number) => void,
 ) {
-  return invokeCommand<SpeechSignalReport>("plugin:voices|inspect_speech_audio", {
+  return invokeCommand<SpeechSignalReport>("plugin:voices|inspect_audio_signal", {
     ...request,
     onProgress: new Channel<number>(progress),
   });

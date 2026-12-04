@@ -9,7 +9,7 @@ import UiDropdownMenuItem from "../../../../../shared/ui/UiDropdownMenuItem.vue"
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import UiKbd from "../../../../../shared/ui/UiKbd.vue";
 import UiSeparator from "../../../../../shared/ui/UiSeparator.vue";
-import { SPACE_COMMAND_SHORTCUTS } from "../../../model/commands/space-command-shortcuts";
+import { SPACE_COMMAND_SHORTCUTS } from "../../../model/space-command-shortcuts";
 import { getCanvasEditorSession } from "../../../session/canvas/editor-session";
 import {
   CANVAS_REFERENCE_ZOOM,

@@ -5,7 +5,7 @@ import { attachProvenance } from "../../knowledge/provenance-actions";
 import type { ProvenanceSource } from "../../model/knowledge/provenance";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
-import { appendPlainText } from "../../model/text/tiptap-content";
+import { appendPlainText } from "../../model/tiptap-content";
 import { currentCanvasEditor } from "../../session/canvas/editor-session";
 import { useSpaceStore } from "../../session/space-store";
 

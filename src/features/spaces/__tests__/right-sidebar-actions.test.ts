@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createSpaceNode } from "../canvas/core/node";
-import { createSpaceNotePayload } from "../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../model/tiptap-content";
 import { createSpacePlacement } from "../session/canvas/navigation-requests";
 import { createRightSidebarActions } from "../session/right-sidebar-actions";
 import { createSpaceState } from "../session/session-state";

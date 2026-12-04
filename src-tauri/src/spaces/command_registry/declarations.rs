@@ -58,7 +58,7 @@ macro_rules! knovum_workspace_commands {
             crate::spaces::canvas_exchange::export_json_canvas_file,
             crate::spaces::canvas_exchange::import_json_canvas_file,
             crate::spaces::canvas_exchange::cancel_json_canvas_import,
-            crate::spaces::canvas_exchange::sample::sample_space_source,
+            crate::spaces::canvas_exchange::sample::read_sample_space_source,
             crate::spaces::nodes::commands::create_nodes,
             crate::spaces::nodes::commands::update_nodes,
             crate::spaces::speech_studio::book_import::read_audiobook_source,
@@ -115,7 +115,7 @@ macro_rules! knovum_knowledge_commands {
             crate::spaces::commands::scenes::update_scene_orders,
             crate::spaces::commands::scenes::delete_scene,
             crate::spaces::commands::retrieval::index_knowledge,
-            crate::spaces::commands::retrieval::knowledge_index_state,
+            crate::spaces::commands::retrieval::get_knowledge_index_state,
             crate::spaces::queries::catalog::list_spaces,
             crate::spaces::queries::catalog::list_credential_node_ids,
             crate::spaces::queries::session::load_space_session_projection,
@@ -137,7 +137,6 @@ macro_rules! knovum_knowledge_commands {
             crate::spaces::knowledge::provenance::revoke_provenance,
             crate::spaces::knowledge::provenance::list_knowledge_events,
             crate::spaces::knowledge::health::list_knowledge_health_issues,
-            crate::spaces::actions::list_space_actions,
         )
     };
 }

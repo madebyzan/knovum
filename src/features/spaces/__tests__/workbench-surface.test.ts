@@ -3,7 +3,7 @@ import { expect, it, onTestFinished } from "vitest";
 
 import { ApplicationLeaveCancelled } from "../../../shared/contracts/application-leave";
 import { createSpaceNode } from "../canvas/core/node";
-import { createSpaceNotePayload } from "../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../model/tiptap-content";
 import { showSpaceLibrary } from "../session/library-actions";
 import { registerSpaceSessionParticipant } from "../session/session-participants";
 import { openEditorTab } from "../session/workbench-navigation-actions";

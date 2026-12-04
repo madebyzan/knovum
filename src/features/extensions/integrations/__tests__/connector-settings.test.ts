@@ -29,7 +29,7 @@ beforeEach(() => {
     switch (command) {
       case "plugin:extensions|list_plugin_installations":
         return [];
-      case "plugin:extensions|get_agent_extension_availability":
+      case "plugin:extensions|get_availability":
         return {
           plugins: [],
           skills: [],

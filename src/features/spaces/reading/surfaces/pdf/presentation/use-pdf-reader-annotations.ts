@@ -6,7 +6,7 @@ import type { KnowledgeLocation } from "../../../../model/knowledge/schema/chunk
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import type { PdfNormalizedRect } from "../../../../model/reading/pdf-rect-geometry";
 import { selectAndRevealSpaceNode } from "../../../../session/canvas/selection-actions";
-import { useNodeAnnotations } from "../../../annotations/use-node-annotations";
+import { useNodeAnnotations } from "../../../use-node-annotations";
 import type { PdfReaderSession } from "../pdf-editor-params";
 import { usePdfAnnotationOverlay } from "./use-pdf-annotation-overlay";
 import type { PdfMarkupState } from "./use-pdf-markup";

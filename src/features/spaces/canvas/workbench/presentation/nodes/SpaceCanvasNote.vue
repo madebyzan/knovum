@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 
 import type { SpaceCanvasTextPayload } from "../../../../model/nodes/capabilities";
 import type { SpaceNotePayload } from "../../../../model/nodes/node-payload";
-import type { CanvasNodePresentationContext } from "../../../core/preview/policy";
+import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import { CANVAS_TEXT_SURFACE_ATTRIBUTE } from "./canvas-text-surface";
 import SpaceCanvasEditorIndicator from "./SpaceCanvasEditorIndicator.vue";
 import SpaceCanvasRichText from "./SpaceCanvasRichText.vue";

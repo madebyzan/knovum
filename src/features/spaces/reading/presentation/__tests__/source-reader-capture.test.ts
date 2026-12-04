@@ -8,7 +8,7 @@ import { i18n } from "../../../../../foundation/i18n/instance";
 import { createTestSpace } from "../../../__tests__/support/session-context";
 import { createSpaceNode } from "../../../canvas/core/node";
 import type { SpaceNodePayload } from "../../../model/nodes/node-payload";
-import { createSpaceNotePayload } from "../../../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../../../model/tiptap-content";
 import { useSpaceStore } from "../../../session/space-store";
 import { createSpaceCanvasTab } from "../../../session/workbench-tab";
 import SpaceSourceReader from "../SpaceSourceReader.vue";

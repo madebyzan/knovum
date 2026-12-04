@@ -9,7 +9,7 @@ import { enrichmentProjectionKey } from "../../../../../enrichment/enrichment-pr
 import SpaceCanvasImageWorkOverlay from "../../../../../image-editing/presentation/canvas/SpaceCanvasImageWorkOverlay.vue";
 import type { SpaceCanvasNode } from "../../../../../model/nodes/canvas-node";
 import type { SpaceFilePayload, SpaceImagePayload } from "../../../../../model/nodes/node-payload";
-import { canvasPreviewPolicy } from "../../../../core/preview/policy";
+import { canvasPreviewPolicy } from "../../../../core/preview-policy";
 import SpaceCanvasProcessingState from "../../../../host/presentation/nodes/SpaceCanvasProcessingState.vue";
 import SpaceCanvasWorkEffect from "../../../../host/presentation/nodes/SpaceCanvasWorkEffect.vue";
 import SpaceCanvasNodeContent from "../SpaceCanvasNodeContent.vue";

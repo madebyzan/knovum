@@ -2,9 +2,9 @@ import { computed, nextTick, shallowRef, type ComputedRef, type Ref } from "vue"
 
 import type { SpaceNodeAnnotation } from "../../knowledge/annotations/annotation-operations";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import { useNodeAnnotations } from "../annotations/use-node-annotations";
 import { indexSheetAnnotations, parseSpreadsheetRange } from "../spreadsheet-annotations";
 import type { SpreadsheetSheetView } from "../spreadsheet-sheet-projection";
+import { useNodeAnnotations } from "../use-node-annotations";
 import type { SheetCommentDraft } from "./SpaceSpreadsheetAnnotationDrawer.vue";
 import type { useSpreadsheetGrid } from "./use-spreadsheet-grid";
 

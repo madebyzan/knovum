@@ -4,7 +4,7 @@ import { canvasNodeInteraction } from "../canvas/core/canvas-node-interaction";
 import { createSpaceNode } from "../canvas/core/node";
 import { projectSelectionTransformPolicy } from "../canvas/konva/selection/selection-transform-policy";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
-import { createSpaceNotePayload, createSpaceTextPayload } from "../model/text/tiptap-content";
+import { createSpaceNotePayload, createSpaceTextPayload } from "../model/tiptap-content";
 
 describe("canvas node interaction policy", () => {
   it("distinguishes media controls on selection from embedded editing on activation", () => {

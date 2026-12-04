@@ -7,7 +7,7 @@ import type { AppCommand } from "../../../shared/contracts/app-command";
 import type { WorkspaceCommandContext } from "../../../shared/contracts/workspace-definition";
 import { systemPreviewLabelKey } from "../assets/asset-preview";
 import { activeCanvasExchangePort as activeExchange } from "../canvas-exchange/canvas-exchange-session";
-import { currentSelectionRoots } from "../canvas/core/selection/selection-roots";
+import { currentSelectionRoots } from "../canvas/core/selection-roots";
 import { useNodeOperationGate } from "../canvas/host/use-node-operation-gate";
 import { documentEditCommands } from "../document-editing/document-edit-commands";
 import { createStructureIndex } from "../model/structure/structure-index";

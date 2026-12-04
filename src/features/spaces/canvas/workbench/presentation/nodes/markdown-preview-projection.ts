@@ -1,7 +1,7 @@
 import type { Token } from "markdown-it";
 
 import { createMarkdownRenderer } from "../../../../../../shared/rich-content/markdown-renderer";
-import { CANVAS_PREVIEW_CHARACTERS_PER_ITEM } from "../../../core/preview/policy";
+import { CANVAS_PREVIEW_CHARACTERS_PER_ITEM } from "../../../core/preview-policy";
 
 const markdown = createMarkdownRenderer();
 const parsedMarkdownBySource = new WeakMap<

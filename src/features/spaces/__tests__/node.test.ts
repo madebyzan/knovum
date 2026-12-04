@@ -3,7 +3,7 @@ import { reactive } from "vue";
 
 import { createSpaceNode } from "../canvas/core/node";
 import { validateSpaceNodePayload } from "../model/nodes/node-validation";
-import { createSpaceNotePayload } from "../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../model/tiptap-content";
 import { transcriptFixture } from "./support/media-transcript-fixture";
 
 describe("createSpaceNode", () => {

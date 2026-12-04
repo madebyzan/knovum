@@ -1,4 +1,4 @@
-import type { FileDrop } from "../../../../foundation/desktop/file-drop/events";
+import type { FileDrop } from "../../../../foundation/desktop/file-drop";
 import { i18n } from "../../../../foundation/i18n/instance";
 import type { CanvasPoint } from "../../canvas/core/contracts/canvas-editor-port";
 import { useSpaceStore } from "../../session/space-store";

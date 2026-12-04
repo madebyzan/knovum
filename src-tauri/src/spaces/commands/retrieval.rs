@@ -14,7 +14,7 @@ pub struct KnowledgeRetrievalIndexOutput {
 
 /// What a search can reach in this Space today, and what indexing it would still have to do.
 #[tauri::command]
-pub async fn knowledge_index_state<R: Runtime>(
+pub async fn get_knowledge_index_state<R: Runtime>(
     app: AppHandle<R>,
     space_id: String,
 ) -> Result<KnowledgeIndexState, AppError> {

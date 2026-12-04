@@ -142,7 +142,7 @@ On the first launch of a library — the moment the permanent Inbox is created, 
 fall out of step — Knovum also opens a sample Space in the interface language. It is an ordinary
 JSON Canvas document bundled under `src-tauri/resources/sample-space/` and brought in by the ordinary
 import: a fictional market brief whose third page is a scan, a whiteboard photo, and notes that walk
-through the in-app PDF reader, local text recognition and cited answers. `sample_space_source`
+through the in-app PDF reader, local text recognition and cited answers. `read_sample_space_source`
 resolves the bundled file for a closed `LocalePreference` and grants the import read access to it.
 The sample behaves, edits and deletes like any other Space and is never recreated.
 

@@ -9,7 +9,7 @@ import { CANVAS_TEXT_SURFACE_ATTRIBUTE } from "../canvas/workbench/presentation/
 import SpaceCanvasTextSelectionBar from "../canvas/workbench/presentation/nodes/SpaceCanvasTextSelectionBar.vue";
 import { useCanvasTextEditor } from "../canvas/workbench/presentation/nodes/use-canvas-text-editor";
 import type { SpaceCanvasTextPayload } from "../model/nodes/capabilities";
-import { createSpaceTextPayload } from "../model/text/tiptap-content";
+import { createSpaceTextPayload } from "../model/tiptap-content";
 import { getCanvasEditorSession } from "../session/canvas/editor-session";
 
 const notices = vi.hoisted(() => ({ error: vi.fn<(message: string) => void>() }));

@@ -9,7 +9,7 @@ import { projectCanvasScene } from "../canvas/konva/scene/scene-projection";
 import { useSceneVisibility } from "../canvas/konva/scene/use-scene-visibility";
 import { createCanvasCamera } from "../canvas/konva/viewport/canvas-camera";
 import type { SpaceRelation } from "../model/relations/relation";
-import { createSpaceTextPayload } from "../model/text/tiptap-content";
+import { createSpaceTextPayload } from "../model/tiptap-content";
 
 function section(sectionId: string, top: number, collapsed = false): ProjectedSection {
   return {

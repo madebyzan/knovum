@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
 import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
-import { createSpaceNotePayload } from "../../../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../../../model/tiptap-content";
 import { createSpaceNode } from "../../core/node";
 import { projectMinimapScene } from "../minimap-scene";
 import {

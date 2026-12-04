@@ -10,7 +10,7 @@ import { createContextDock } from "../canvas/host/use-context-dock";
 import { useSpaceCommands } from "../commands/use-space-commands";
 import { registerDocumentEditCommands } from "../document-editing/document-edit-commands";
 import { registerDocumentSessionAdapter } from "../document-editing/document-session-store";
-import { createSpaceNotePayload } from "../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../model/tiptap-content";
 import { registerSpaceSessionParticipant } from "../session/session-participants";
 import { useSpaceStore } from "../session/space-store";
 import { registerVideoSessionAdapter } from "../video-editing/video-session-store";

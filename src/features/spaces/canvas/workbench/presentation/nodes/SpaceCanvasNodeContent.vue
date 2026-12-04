@@ -4,7 +4,7 @@ import { computed } from "vue";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import type { CanvasContentHeightMeasurement } from "../../../core/contracts/canvas-editor-port";
 import { CANVAS_NODE_HEADER_HEIGHT, PREVIEW_CAPTION_HEIGHT } from "../../../core/node-size";
-import { canvasNodePresentationContext, type CanvasPreviewPolicy } from "../../../core/preview/policy";
+import { canvasNodePresentationContext, type CanvasPreviewPolicy } from "../../../core/preview-policy";
 import type { CanvasNodeLayoutV1 } from "../../../core/schema/document";
 import {
   isCanvasNodeClipDisabled,

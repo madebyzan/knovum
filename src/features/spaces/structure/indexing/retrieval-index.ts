@@ -12,7 +12,7 @@ export interface KnowledgeIndexingInput {
 
 /** What semantic search can reach in this Space today, and what a pass would still have to do. */
 export function readKnowledgeIndexState(spaceId: string): Promise<KnowledgeIndexState> {
-  return invokeCommand("plugin:spaces|knowledge_index_state", { spaceId });
+  return invokeCommand("plugin:spaces|get_knowledge_index_state", { spaceId });
 }
 
 export function indexKnowledgeRetrieval({

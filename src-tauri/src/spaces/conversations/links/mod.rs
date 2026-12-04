@@ -47,7 +47,7 @@ pub(crate) async fn follow(
 ) -> Result<ConversationLink, AppError> {
     let pool = db::pool(app).await?;
     let message = linking_message(pool, message_id).await?;
-    let workspace = crate::spaces::agent_artifacts::workspace::desktop_agent_directory(
+    let workspace = crate::spaces::agent_artifacts::workspace::external_agent_directory(
         app,
         &message.space_id,
         &message.conversation_id,

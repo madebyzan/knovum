@@ -23,15 +23,15 @@ export function setDefaultExecutionTarget(
   });
 }
 
-export function enableDesktopAgent(kind: ExternalAgentKind): Promise<void> {
-  return setDesktopAgentEnabled(kind, true);
+export function enableExternalAgent(kind: ExternalAgentKind): Promise<void> {
+  return setExternalAgentEnabled(kind, true);
 }
 
-export function disableDesktopAgent(kind: ExternalAgentKind): Promise<void> {
-  return setDesktopAgentEnabled(kind, false);
+export function disableExternalAgent(kind: ExternalAgentKind): Promise<void> {
+  return setExternalAgentEnabled(kind, false);
 }
 
-function setDesktopAgentEnabled(kind: ExternalAgentKind, enabled: boolean): Promise<void> {
+function setExternalAgentEnabled(kind: ExternalAgentKind, enabled: boolean): Promise<void> {
   return mutateAiSettings(async () => {
     const store = useAiSettingsStore();
     const previousAgents = cloneDeep(store.settings.desktopAgents);

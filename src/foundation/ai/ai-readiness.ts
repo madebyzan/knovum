@@ -43,21 +43,21 @@ export type AiReadiness =
       readonly purpose: RoutingPurpose;
       readonly pane: Extract<AiSettingsPane, "aiProviders" | "aiRouting">;
     }
-  | { readonly state: "install"; readonly agent: DesktopAgentPresence }
+  | { readonly state: "install"; readonly agent: ExternalAgentPresence }
   | { readonly state: "unavailable"; readonly source: AiReadinessSource | "platform" };
 
 /** A desktop Agent as this computer has it: launchable only through its command-line entry. */
-export interface DesktopAgentPresence {
+export interface ExternalAgentPresence {
   readonly kind: ExternalAgentKind;
   readonly name: string;
   readonly installed: boolean;
 }
 
 /** A desktop Agent launches through the command-line entry its detection found, never its app. */
-export function desktopAgentPresence(
+export function externalAgentPresence(
   descriptors: readonly ExternalAgentDescriptor[],
   installations: readonly ExternalAgentInstallation[],
-): DesktopAgentPresence[] {
+): ExternalAgentPresence[] {
   return descriptors.map(({ kind, displayName }) => ({
     kind,
     name: displayName,
@@ -76,7 +76,7 @@ export interface AiReadinessSources {
   readonly models: readonly LocalModelAvailability[] | undefined;
   readonly modelsFailed: boolean;
   /** Absent until the desktop Agents of this computer have been detected. */
-  readonly agents: readonly DesktopAgentPresence[] | undefined;
+  readonly agents: readonly ExternalAgentPresence[] | undefined;
   readonly agentsFailed: boolean;
 }
 

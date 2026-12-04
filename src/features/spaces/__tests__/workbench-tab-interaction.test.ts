@@ -7,7 +7,7 @@ import { applySpaceNodeContent, createSpaceNode } from "../canvas/core/node";
 import { useWorkbenchTabCommands } from "../commands/use-workbench-tab-commands";
 import { useDocumentSessionStore } from "../document-editing/document-session-store";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
-import { createSpaceNotePayload } from "../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../model/tiptap-content";
 import type { loadSpaceSessionProjection } from "../session/space-projection";
 import { createTestSpace } from "./support/session-context";
 import { mountWorkbenchStrip, openWorkbenchWithDocuments } from "./support/workbench-strip-harness";

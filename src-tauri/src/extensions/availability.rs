@@ -3,9 +3,7 @@ use crate::foundation::app_error::AppResult;
 use tauri::AppHandle;
 
 #[tauri::command]
-pub async fn get_agent_extension_availability(
-    app: AppHandle,
-) -> AppResult<AgentExtensionAvailability> {
+pub async fn get_availability(app: AppHandle) -> AppResult<AgentExtensionAvailability> {
     get_agent_extension_availability_impl(app).await
 }
 

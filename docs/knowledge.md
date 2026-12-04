@@ -240,7 +240,7 @@ exactly where it stopped. The command reports that as an outcome (`cancelled`), 
 
 ### Reading the index before changing it
 
-`knowledge_index_state` answers what a search issued right now can reach: how many of the Space's
+`get_knowledge_index_state` answers what a search issued right now can reach: how many of the Space's
 chunks the generation that answers searches holds, how many are new or edited since they were
 encoded, whether the Space is searchable at all, and whether a pass holds it. It makes the same
 decision `rebuild::index_with_generation` makes — reuse the live generation, or start a new one —

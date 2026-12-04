@@ -6,7 +6,7 @@ import { projectStructureScene } from "../canvas/core/document/structure-scene-p
 import { createSpaceNode } from "../canvas/core/node";
 import { useSectionDropPreview } from "../canvas/konva/use-section-drop-preview";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
-import { createSpaceNotePayload } from "../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../model/tiptap-content";
 import {
   sectionDropMoveCommand,
   sectionDropPreview,

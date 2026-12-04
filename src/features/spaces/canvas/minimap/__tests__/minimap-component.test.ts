@@ -5,7 +5,7 @@ import { nextTick, shallowRef } from "vue";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
 import { openStoreSpaceTab } from "../../../__tests__/support/session-context";
-import { createSpaceNotePayload } from "../../../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../../../model/tiptap-content";
 import { registerCanvasEditor, updateCanvasViewportProjection } from "../../../session/canvas/editor-session";
 import { useSpaceStore } from "../../../session/space-store";
 import type { CanvasEditorPort, CanvasViewport } from "../../core/contracts/canvas-editor-port";

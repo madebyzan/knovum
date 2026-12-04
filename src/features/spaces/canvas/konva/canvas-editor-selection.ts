@@ -1,6 +1,6 @@
 import { createStructureIndex } from "../../model/structure/structure-index";
 import { createCanvasSelectionSnapshot } from "../core/document/canvas-selection-snapshot";
-import { currentSelectionRoots } from "../core/selection/selection-roots";
+import { currentSelectionRoots } from "../core/selection-roots";
 import type { KonvaEditorPortOptions } from "./canvas-editor-port-options";
 
 export function createCanvasEditorSelection(options: KonvaEditorPortOptions) {

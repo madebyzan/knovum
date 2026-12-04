@@ -10,7 +10,7 @@ import { useCanvasToolStore } from "../canvas/host/canvas-tool-store";
 import CanvasSurfaceHost from "../canvas/konva/host/CanvasSurfaceHost.vue";
 import SpaceCanvas from "../canvas/workbench/presentation/SpaceCanvas.vue";
 import SpaceCanvasProductLayer from "../canvas/workbench/presentation/SpaceCanvasProductLayer.vue";
-import { createSpaceNotePayload } from "../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../model/tiptap-content";
 import { registerCanvasEditor } from "../session/canvas/editor-session";
 import { useSpaceStore } from "../session/space-store";
 import { openStoreSpaceTab } from "./support/session-context";

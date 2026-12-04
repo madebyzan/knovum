@@ -5,14 +5,11 @@ import { availableWhen } from "../../../shared/contracts/action-availability";
 import type { AppCommand, CommandCategory } from "../../../shared/contracts/app-command";
 import type { WorkspaceRightSidebarController } from "../../../shared/contracts/workspace-right-sidebar";
 import { CANVAS_REFERENCE_ZOOM } from "../canvas/core/canvas-zoom";
-import { currentSelectionRoots } from "../canvas/core/selection/selection-roots";
+import { currentSelectionRoots } from "../canvas/core/selection-roots";
 import { useCanvasToolStore } from "../canvas/host/canvas-tool-store";
 import { createContextDock } from "../canvas/host/use-context-dock";
-import {
-  SPACE_COMMAND_KEYBINDINGS,
-  SPACE_COMMAND_SHORTCUTS,
-} from "../model/commands/space-command-shortcuts";
 import { isSpaceSemanticNode } from "../model/knowledge/semantic-node";
+import { SPACE_COMMAND_KEYBINDINGS, SPACE_COMMAND_SHORTCUTS } from "../model/space-command-shortcuts";
 import { ancestorsOf, createStructureIndex } from "../model/structure/structure-index";
 import { useSceneNavigation } from "../scenes/use-scene-navigation";
 import { getCanvasEditorSession } from "../session/canvas/editor-session";

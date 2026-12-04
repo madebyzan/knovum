@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import type { CanvasPreviewPolicy } from "../../core/preview/policy";
+import type { CanvasPreviewPolicy } from "../../core/preview-policy";
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasSceneNode } from "../scene/canvas-scene";
 import CanvasNodeBadges from "./CanvasNodeBadges.vue";

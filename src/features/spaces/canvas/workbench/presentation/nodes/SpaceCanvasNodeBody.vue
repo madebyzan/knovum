@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import { classifyFilePresentation, usesDocumentPreview } from "../../../../assets/file-presentation";
 import type { SpaceNodePayload } from "../../../../model/nodes/node-payload";
 import SpaceDocumentPreview from "../../../../reading/host/info/presentation/SpaceDocumentPreview.vue";
-import type { CanvasNodePresentationContext } from "../../../core/preview/policy";
+import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import { nodePayloadWork } from "../../../host/presentation/nodes/canvas-node-work";
 import SpaceCanvasProcessingState from "../../../host/presentation/nodes/SpaceCanvasProcessingState.vue";
 import { spaceNodePreviewText } from "./space-canvas-node-content";

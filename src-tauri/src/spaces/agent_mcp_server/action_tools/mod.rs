@@ -35,7 +35,7 @@ impl SpaceMcpServer {
                 media,
             )
             .map_err(mcp_error)?;
-            return json_text(discovery::action_detail(definition, false));
+            return json_text(discovery::action_specification(definition, false));
         }
         if let Some(action_ids) = args.action_ids.filter(|ids| !ids.is_empty()) {
             let mut details = Vec::with_capacity(action_ids.len());
@@ -46,7 +46,7 @@ impl SpaceMcpServer {
                     media,
                 )
                 .map_err(mcp_error)?;
-                details.push(discovery::action_detail(definition, false));
+                details.push(discovery::action_specification(definition, false));
             }
             return json_text(json!({ "actions": details }));
         }

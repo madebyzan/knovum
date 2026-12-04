@@ -7,7 +7,7 @@ import { i18n } from "../../../../../foundation/i18n/instance";
 import { workspaceRightSidebarKey } from "../../../../../shared/contracts/workspace-right-sidebar";
 import { createSpaceNode } from "../../../canvas/core/node";
 import type { SpaceNodePayload } from "../../../model/nodes/node-payload";
-import { createSpaceNotePayload } from "../../../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../../../model/tiptap-content";
 import type { SpaceEditorTab } from "../../../session/workbench-tab";
 import { useDocumentSessionStore } from "../../document-session-store";
 import type * as TiptapExtensions from "../../tiptap-extensions";
@@ -35,7 +35,7 @@ vi.mock("../../tiptap-text-statistics", () => ({
     dispose: () => {},
   }),
 }));
-vi.mock("../../../../../foundation/desktop/file-drop/events", () => ({
+vi.mock("../../../../../foundation/desktop/file-drop", () => ({
   isFileDropInside: () => false,
   listenForFileDrops: vi.fn<() => Promise<() => void>>(() => Promise.resolve(() => {})),
 }));

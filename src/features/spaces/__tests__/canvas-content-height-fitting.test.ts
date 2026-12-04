@@ -6,7 +6,7 @@ import { createSpaceNode } from "../canvas/core/node";
 import { createCanvasContentHeightFitting } from "../canvas/konva/content-height-fitting";
 import type { CanvasScene, CanvasSceneNode } from "../canvas/konva/scene/canvas-scene";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
-import { createSpaceTextPayload } from "../model/text/tiptap-content";
+import { createSpaceTextPayload } from "../model/tiptap-content";
 
 function fixture(count: number) {
   const snapshot: SpaceEditSnapshot = { editRevision: 0, structure: [], layouts: [], relationStyles: [] };

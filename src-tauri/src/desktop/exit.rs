@@ -194,14 +194,14 @@ fn show_state_error<R: Runtime>(app: &AppHandle<R>) {
 
 fn state_unavailable() -> AppError {
     AppError::new(
-        crate::foundation::app_error::AppErrorCode::AppExitStateUnavailable,
+        crate::foundation::app_error::AppErrorCode::Internal,
         "Application exit state is unavailable",
     )
 }
 
 fn stale_request() -> AppError {
     AppError::new(
-        crate::foundation::app_error::AppErrorCode::AppExitRequestStale,
+        crate::foundation::app_error::AppErrorCode::InvalidRequest,
         "Application exit request is no longer pending",
     )
 }

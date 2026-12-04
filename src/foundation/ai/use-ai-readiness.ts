@@ -4,7 +4,7 @@ import { computed, toValue, watchEffect, type MaybeRefOrGetter } from "vue";
 import { useLocalModelsQuery } from "../runtime/use-local-models-query";
 import {
   aiSourcesOf,
-  desktopAgentPresence,
+  externalAgentPresence,
   resolveAiReadiness,
   type AiReadiness,
   type AiRequirement,
@@ -29,7 +29,7 @@ export function useAiReadiness(requirements: MaybeRefOrGetter<readonly AiRequire
   });
   const agents = computed(() =>
     descriptors.data.value && installations.data.value
-      ? desktopAgentPresence(descriptors.data.value, installations.data.value)
+      ? externalAgentPresence(descriptors.data.value, installations.data.value)
       : undefined,
   );
   return computed<AiReadiness>(() =>

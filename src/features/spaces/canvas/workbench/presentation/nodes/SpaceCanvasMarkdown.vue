@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 
 import UiMarkdown from "../../../../../../shared/rich-content/UiMarkdown.vue";
 import type { SpaceMarkdownPayload } from "../../../../model/nodes/node-payload";
-import type { CanvasNodePresentationContext } from "../../../core/preview/policy";
+import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import { nodePayloadWork } from "../../../host/presentation/nodes/canvas-node-work";
 import SpaceCanvasProcessingState from "../../../host/presentation/nodes/SpaceCanvasProcessingState.vue";
 import { projectMarkdownPreview } from "./markdown-preview-projection";

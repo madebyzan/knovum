@@ -113,9 +113,16 @@ module.exports = {
     },
     {
       name: "spaces-model-is-pure-leaf",
-      comment: "Space domain models are pure L0 leaves and cannot depend on any other Space subdomain.",
+      comment:
+        "Space domain models are pure L0 leaves: zero other Space subdomains, zero IPC, and zero store/query state.",
       from: { path: "^src/features/spaces/model(?:/|$)", pathNot: "(?:^|/)__tests__/" },
-      to: { path: "^src/features/spaces/(?!model(?:/|$))" },
+      to: {
+        path: [
+          "^src/features/spaces/(?!model(?:/|$))",
+          "^src/foundation/ipc(?:/|$)",
+          "^node_modules/(?:pinia|@tanstack)(?:/|$)",
+        ],
+      },
     },
     {
       name: "canvas-core-is-headless",

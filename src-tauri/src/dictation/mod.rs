@@ -75,9 +75,9 @@ mod runtime {
                 cancel,
                 dismiss_transcription,
                 copy_transcription,
-                get_dictation_shortcut,
-                set_dictation_shortcut,
-                reset_dictation_shortcut
+                get_shortcut,
+                set_shortcut,
+                reset_shortcut
             ])
             .build()
     }
@@ -110,14 +110,14 @@ mod runtime {
     }
 
     #[tauri::command]
-    fn get_dictation_shortcut(
+    fn get_shortcut(
         manager: State<'_, Arc<DictationShortcut>>,
     ) -> AppResult<DictationShortcutStatus> {
         Ok(manager.current_status())
     }
 
     #[tauri::command]
-    fn set_dictation_shortcut<R: Runtime>(
+    fn set_shortcut<R: Runtime>(
         app: AppHandle<R>,
         manager: State<'_, Arc<DictationShortcut>>,
         shortcut: String,
@@ -129,7 +129,7 @@ mod runtime {
     }
 
     #[tauri::command]
-    fn reset_dictation_shortcut<R: Runtime>(
+    fn reset_shortcut<R: Runtime>(
         app: AppHandle<R>,
         manager: State<'_, Arc<DictationShortcut>>,
     ) -> AppResult<DictationShortcutStatus> {

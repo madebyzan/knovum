@@ -50,7 +50,7 @@ beforeEach(async () => {
       case "plugin:extensions|list_connector_definitions":
       case "plugin:extensions|list_mcp_connections":
         return [];
-      case "plugin:extensions|get_agent_extension_availability":
+      case "plugin:extensions|get_availability":
         return {
           plugins: [],
           skills: [skill],

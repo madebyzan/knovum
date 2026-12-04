@@ -47,7 +47,7 @@ export interface SourceReaderRequest {
   quote?: string | undefined;
 }
 
-export interface SourceReadingHistoryEntry {
+export interface SourceReadingVisit {
   nodeId: string;
   pane: SourceReaderPane;
 }
@@ -136,7 +136,7 @@ export interface SavedSourceReaderState {
 
 export interface SourceReaderSession {
   readingTarget: SourceReadingTarget | undefined;
-  readingHistory: readonly SourceReadingHistoryEntry[];
+  readingHistory: readonly SourceReadingVisit[];
   readingHistoryIndex: number;
   readerWidth: number;
   readerFocusMode: boolean;

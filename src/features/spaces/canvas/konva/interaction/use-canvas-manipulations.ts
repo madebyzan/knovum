@@ -4,7 +4,7 @@ import { computed, type Ref } from "vue";
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
 import { createStructureIndex } from "../../../model/structure/structure-index";
 import type { CanvasSurfaceProps } from "../../core/contracts/canvas-surface";
-import { currentSelectionRoots } from "../../core/selection/selection-roots";
+import { currentSelectionRoots } from "../../core/selection-roots";
 import type { CanvasDocumentModel } from "../document/canvas-document-model";
 import type { useCanvasSelection } from "../selection/use-canvas-selection";
 import type { useCanvasSceneProjections } from "../use-canvas-scene-projections";

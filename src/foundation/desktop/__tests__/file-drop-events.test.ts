@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { listenForFileDrops } from "../events";
+import { listenForFileDrops } from "../file-drop";
 
 type DragPayload =
   | { type: "enter"; paths: string[]; position: { x: number; y: number } }

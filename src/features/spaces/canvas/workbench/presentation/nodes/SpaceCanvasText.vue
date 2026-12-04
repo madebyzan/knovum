@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import type { SpaceCanvasTextPayload } from "../../../../model/nodes/capabilities";
 import type { SpaceTextPayload } from "../../../../model/nodes/node-payload";
 import type { CanvasContentHeightMeasurement } from "../../../core/contracts/canvas-editor-port";
-import type { CanvasNodePresentationContext } from "../../../core/preview/policy";
+import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import type { CanvasNodeSizingMode } from "../../../core/schema/document";
 import { CANVAS_TEXT_SURFACE_ATTRIBUTE } from "./canvas-text-surface";
 import SpaceCanvasRichText from "./SpaceCanvasRichText.vue";

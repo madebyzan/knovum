@@ -28,13 +28,13 @@ pub(crate) async fn execute_editing_command<R: Runtime>(
         })
         .map_err(|error| {
             AppError::new(
-                crate::foundation::app_error::AppErrorCode::EditingDispatchFailed,
+                crate::foundation::app_error::AppErrorCode::OperationFailed,
                 format!("Editing command could not reach the main thread: {error}"),
             )
         })?;
         receiver.await.map_err(|_| {
             AppError::new(
-                crate::foundation::app_error::AppErrorCode::EditingDispatchCancelled,
+                crate::foundation::app_error::AppErrorCode::Cancelled,
                 "Editing command did not finish on the main thread",
             )
         })?
@@ -44,7 +44,7 @@ pub(crate) async fn execute_editing_command<R: Runtime>(
     {
         let _ = (app, command);
         Err(AppError::new(
-            crate::foundation::app_error::AppErrorCode::EditingUnavailable,
+            crate::foundation::app_error::AppErrorCode::OperationFailed,
             "Application-menu text editing is unavailable on this platform",
         ))
     }
@@ -57,7 +57,7 @@ fn perform_macos(command: EditingCommand) -> Result<bool, AppError> {
 
     let marker = MainThreadMarker::new().ok_or_else(|| {
         AppError::new(
-            crate::foundation::app_error::AppErrorCode::EditingMainThreadUnavailable,
+            crate::foundation::app_error::AppErrorCode::Internal,
             "Editing command is not running on the AppKit main thread",
         )
     })?;

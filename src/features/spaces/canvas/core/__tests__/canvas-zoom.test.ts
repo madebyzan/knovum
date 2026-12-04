@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { showsNodeContent } from "../../konva/scene/content-legibility";
 import { CANVAS_REFERENCE_ZOOM, canvasDisplayZoomPercent, canvasWorldZoomFromPercent } from "../canvas-zoom";
-import { canvasPreviewPolicy } from "../preview/policy";
+import { canvasPreviewPolicy } from "../preview-policy";
 
 describe("canvas reference zoom scale", () => {
   it("maps 100% display zoom to the spatial reference world scale and round-trips presets", () => {

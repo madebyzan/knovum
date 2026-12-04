@@ -5,7 +5,7 @@ import type { CanvasNodeLayoutV1 } from "../../../canvas/core/schema/document";
 import type { ProvenanceSource } from "../../../model/knowledge/provenance";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../../model/nodes/node-payload";
-import { createSpaceNotePayload } from "../../../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../../../model/tiptap-content";
 import { addPassageNode, appendPassage, besideNodes, withPassage } from "../passage-capture";
 
 const mocks = vi.hoisted(() => ({

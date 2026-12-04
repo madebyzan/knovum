@@ -2,7 +2,7 @@ import { onBeforeUnmount, shallowRef, watch, type Ref, type ShallowRef } from "v
 
 import { normalizeBoxToPage, type PdfNormalizedRect } from "../../../../model/reading/pdf-rect-geometry";
 
-export interface AreaMarqueeBox {
+export interface AreaMarqueeRect {
   left: number;
   top: number;
   width: number;
@@ -25,7 +25,7 @@ export function usePdfAreaSelect(
   areaMode: Readonly<Ref<boolean>>,
   onCapture: (page: number, rect: PdfNormalizedRect) => void,
 ) {
-  const marquee = shallowRef<AreaMarqueeBox>();
+  const marquee = shallowRef<AreaMarqueeRect>();
   let origin: DragOrigin | undefined;
 
   function onMouseMove(event: MouseEvent) {

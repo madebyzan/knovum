@@ -12,7 +12,7 @@ import { useStructureGestureSession } from "../../canvas/konva/interaction/use-s
 import { projectCanvasScene } from "../../canvas/konva/scene/scene-projection";
 import type { SpaceRelation } from "../../model/relations/relation";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
-import { createSpaceNotePayload } from "../../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../../model/tiptap-content";
 
 export function structureGestureFixture() {
   const scope = effectScope();

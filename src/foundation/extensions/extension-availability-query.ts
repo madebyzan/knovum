@@ -7,6 +7,5 @@ export const EXTENSION_QUERY_KEY = ["agent-extensions"] as const;
 
 export const extensionAvailabilityQuery = queryOptions({
   queryKey: [...EXTENSION_QUERY_KEY, "availability"],
-  queryFn: () =>
-    invokeCommand<AgentExtensionAvailability>("plugin:extensions|get_agent_extension_availability"),
+  queryFn: () => invokeCommand<AgentExtensionAvailability>("plugin:extensions|get_availability"),
 });

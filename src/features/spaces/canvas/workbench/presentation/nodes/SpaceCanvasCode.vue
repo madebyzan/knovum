@@ -7,7 +7,7 @@ import { useI18n } from "vue-i18n";
 import UiIconButton from "../../../../../../shared/ui/UiIconButton.vue";
 import SpaceHtmlPreview from "../../../../assets/presentation/previews/SpaceHtmlPreview.vue";
 import type { SpaceCodePayload } from "../../../../model/nodes/node-payload";
-import type { CanvasNodePresentationContext } from "../../../core/preview/policy";
+import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import { projectPreviewItems } from "./canvas-preview-budget";
 
 const props = defineProps<{

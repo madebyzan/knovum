@@ -217,7 +217,7 @@ pub async fn cancel_speech_generation(
 }
 
 #[tauri::command]
-pub fn discard_speech_preview(app: tauri::AppHandle, path: String) -> Result<(), AppError> {
+pub fn discard_voice_preview(app: tauri::AppHandle, path: String) -> Result<(), AppError> {
     Ok(publication::discard_preview(&app, &path)?)
 }
 

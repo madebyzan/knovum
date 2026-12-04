@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { validateSpaceNodePayload } from "../../model/nodes/node-validation";
-import { createSpaceNotePayload } from "../../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../../model/tiptap-content";
 
 describe("spaces resource content validation", () => {
   it("validates audio as a private opaque asset", () => {

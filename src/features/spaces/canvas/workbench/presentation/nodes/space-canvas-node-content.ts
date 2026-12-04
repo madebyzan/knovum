@@ -1,6 +1,6 @@
 import { describeSpaceNode } from "../../../../model/nodes/node-description";
 import type { SpaceNodePayload } from "../../../../model/nodes/node-payload";
-import type { CanvasNodePresentationContext } from "../../../core/preview/policy";
+import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import { projectPreviewItems } from "./canvas-preview-budget";
 
 export function spaceNodePreviewText(

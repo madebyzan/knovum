@@ -162,7 +162,7 @@ as a category for TypeScript declarations. A business capability concerning know
 uses `object-types/` to distinguish the actual entity.
 
 Contract directories do not own preview thresholds, visual budgeting or business state policy.
-`canvas/core/contracts/` holds editor/surface interfaces, `canvas/core/preview/` owns pure preview policy,
+`canvas/core/contracts/` holds editor/surface interfaces, `canvas/core/preview-policy.ts` owns pure preview policy,
 and `session/persistence-state.ts` defines the workspace persistence state. Avoid a global
 `models/`, `types/` or `schemas/` container spanning unrelated capabilities. Source ownership remains
 business-first; model/schema/contracts describe responsibility inside an existing owner.

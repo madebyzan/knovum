@@ -2,7 +2,7 @@ import type { CanvasPreferences } from "../../../../../shared/contracts/generate
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceRelation } from "../../../model/relations/relation";
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
-import type { CanvasPreviewPolicy } from "../preview/policy";
+import type { CanvasPreviewPolicy } from "../preview-policy";
 import type { CanvasDocumentV1, CanvasNodeLayoutV1 } from "../schema/document";
 import type { CanvasHostEvents } from "./canvas-editor";
 import type { CanvasTool } from "./canvas-tool";

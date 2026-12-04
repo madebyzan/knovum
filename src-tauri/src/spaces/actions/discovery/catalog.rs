@@ -111,7 +111,7 @@ pub(crate) fn catalog_entries<'a>(
         })
         .map(|definition| {
             if include_schemas {
-                action_detail(definition, include_agent_envelope)
+                action_specification(definition, include_agent_envelope)
             } else {
                 compact_descriptor(definition)
             }
@@ -201,19 +201,19 @@ pub(crate) fn parameter_schema(
     schema
 }
 
-/// Full on-demand Action detail returned when an Agent inspects specific Action(s).
-pub(crate) fn action_detail(
+/// Full on-demand Action specification returned when an Agent inspects specific Action(s).
+pub(crate) fn action_specification(
     definition: &SpaceActionDefinition,
     include_agent_envelope: bool,
 ) -> Value {
-    let mut detail = compact_descriptor(definition);
-    detail["parametersSchema"] = parameter_schema(definition, include_agent_envelope);
+    let mut specification = compact_descriptor(definition);
+    specification["parametersSchema"] = parameter_schema(definition, include_agent_envelope);
     if let Some(collection) = definition.collection_input {
-        detail["collectionInput"] = json!({
+        specification["collectionInput"] = json!({
             "kind": collection.kind,
             "role": collection.role,
             "maxItems": collection.max_items,
         });
     }
-    detail
+    specification
 }

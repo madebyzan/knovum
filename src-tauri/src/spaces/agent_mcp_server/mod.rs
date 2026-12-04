@@ -128,7 +128,7 @@ impl rmcp::ServerHandler for SpaceMcpServer {
         ))
         .with_instructions(format!(
             "Current Space: {scope}. {}",
-            super::conversations::prompt_policy::desktop_agent(
+            super::conversations::prompt_policy::external_agent(
                 !self.turns.catalog().skills.is_empty(),
                 super::actions::discovery::ConfiguredMedia::from_app(&self.app),
             )

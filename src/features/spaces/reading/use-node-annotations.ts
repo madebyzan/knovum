@@ -3,11 +3,11 @@ import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
-import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import type { AnnotationKind } from "../../../../shared/contracts/generated/spaces/AnnotationKind";
-import type { AnnotationStyle } from "../../../../shared/contracts/generated/spaces/AnnotationStyle";
-import { addPassageNode } from "../../ingestion/files/passage-capture";
-import { noteFromPlainText } from "../../ingestion/files/text-import";
+import { getErrorMessage } from "../../../foundation/errors/error-format";
+import type { AnnotationKind } from "../../../shared/contracts/generated/spaces/AnnotationKind";
+import type { AnnotationStyle } from "../../../shared/contracts/generated/spaces/AnnotationStyle";
+import { addPassageNode } from "../ingestion/files/passage-capture";
+import { noteFromPlainText } from "../ingestion/files/text-import";
 import {
   createNodeAnnotation,
   deleteNodeAnnotation,
@@ -15,13 +15,13 @@ import {
   updateNodeAnnotation,
   type SpaceNodeAnnotation,
   type UpdateSpaceAnnotationInput,
-} from "../../knowledge/annotations/annotation-operations";
-import { currentSourceRevision } from "../../model/knowledge/provenance";
-import type { KnowledgeLocation } from "../../model/knowledge/schema/chunk";
-import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import { getCanvasEditorSession } from "../../session/canvas/editor-session";
-import { buildSourceReaderLocator } from "../../session/source-reader-target";
-import { useSpaceStore } from "../../session/space-store";
+} from "../knowledge/annotations/annotation-operations";
+import { currentSourceRevision } from "../model/knowledge/provenance";
+import type { KnowledgeLocation } from "../model/knowledge/schema/chunk";
+import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
+import { getCanvasEditorSession } from "../session/canvas/editor-session";
+import { buildSourceReaderLocator } from "../session/source-reader-target";
+import { useSpaceStore } from "../session/space-store";
 
 export interface CreateAnnotationDraft {
   kind: AnnotationKind;

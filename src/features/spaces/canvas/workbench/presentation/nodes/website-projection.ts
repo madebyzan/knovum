@@ -1,7 +1,7 @@
 import { spaceAssetSource } from "../../../../assets/node-preview-source";
 import type { SpaceWebsitePayload } from "../../../../model/nodes/node-payload";
 import { truncateUtf16 } from "../../../../model/text";
-import type { CanvasNodePresentationContext } from "../../../core/preview/policy";
+import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import { isRedundantWebsiteHost } from "./website-host";
 
 const WEBSITE_SUMMARY_CHARACTERS = 600;

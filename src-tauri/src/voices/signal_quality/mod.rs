@@ -49,7 +49,7 @@ pub struct SpeechSignalReport {
 }
 
 #[tauri::command]
-pub async fn inspect_speech_audio(
+pub async fn inspect_audio_signal(
     app: AppHandle,
     project_id: String,
     revision_id: String,

@@ -3,7 +3,7 @@ import { beforeEach, expect, it } from "vitest";
 
 import { createSpaceNode } from "../canvas/core/node";
 import { useDocumentSessionStore } from "../document-editing/document-session-store";
-import { createSpaceNotePayload } from "../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../model/tiptap-content";
 import { createVideoEditProject } from "../video-editing/project";
 import { useVideoSessionStore } from "../video-editing/video-session-store";
 

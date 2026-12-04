@@ -5,8 +5,8 @@ import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
-import { SPACE_COMMAND_SHORTCUTS } from "../../../model/commands/space-command-shortcuts";
 import type { SpaceRelation } from "../../../model/relations/relation";
+import { SPACE_COMMAND_SHORTCUTS } from "../../../model/space-command-shortcuts";
 import { getCanvasEditorSession } from "../../../session/canvas/editor-session";
 import { useSpaceStore } from "../../../session/space-store";
 import { useCanvasPalette } from "../../host/use-canvas-palette";

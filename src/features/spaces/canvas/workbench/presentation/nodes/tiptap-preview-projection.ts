@@ -2,7 +2,7 @@ import type { TiptapJsonNode } from "../../../../model/tiptap-document";
 import {
   CANVAS_PREVIEW_CHARACTERS_PER_ITEM,
   type CanvasNodePresentationContext,
-} from "../../../core/preview/policy";
+} from "../../../core/preview-policy";
 
 export function projectTiptapPreview(
   document: TiptapJsonNode,

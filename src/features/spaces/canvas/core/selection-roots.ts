@@ -1,4 +1,4 @@
-import { effectiveOperationRoots, type StructureIndex } from "../../../model/structure/structure-index";
+import { effectiveOperationRoots, type StructureIndex } from "../../model/structure/structure-index";
 
 /** Interpret a transient canvas selection against the current structure snapshot. */
 export function currentSelectionRoots(

@@ -125,7 +125,7 @@ fn every_registered_action_has_explicit_progressive_discovery_metadata() {
             "Action {} is missing an explicit discovery summary",
             definition.id
         );
-        let detail = super::discovery::action_detail(definition, true);
+        let detail = super::discovery::action_specification(definition, true);
         assert_eq!(detail["id"], definition.id);
         assert!(detail["parametersSchema"].is_object());
     }

@@ -3,7 +3,7 @@ import { Util } from "konva/lib/Util";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Group as KonvaGroup } from "vue-konva/core";
 
-import { createSpaceNotePayload } from "../../../model/text/tiptap-content";
+import { createSpaceNotePayload } from "../../../model/tiptap-content";
 import { createSpaceNode } from "../../core/node";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import CanvasNodeShape from "../../konva/rendering/CanvasNodeShape.vue";
