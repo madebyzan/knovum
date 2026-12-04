@@ -38,7 +38,7 @@ pub async fn upload_media(bytes: Vec<u8>, media_type: &str) -> AppResult<String>
 }
 
 pub fn plugin() -> TauriPlugin<Wry> {
-    tauri::plugin::Builder::new("storage")
+    tauri::plugin::Builder::new("object-storage")
         .invoke_handler(tauri::generate_handler![
             settings::validate_object_storage_settings,
             transfer::test_object_storage_connection,

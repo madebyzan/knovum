@@ -34,7 +34,7 @@ pub(crate) async fn ready(app: &AppHandle) -> Result<(), String> {
 }
 
 async fn recover(app: &AppHandle) -> Result<(), String> {
-    crate::backup::ready(app).await?;
+    crate::foundation::maintenance_gate::ready(app).await?;
     crate::ai::await_runtime(app).await?;
     crate::extensions::recovery::ready(app).await?;
     super::derivation::image_operations::discard_interrupted(app)?;

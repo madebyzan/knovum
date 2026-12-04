@@ -10,7 +10,6 @@ pub mod image_wire;
 pub mod model_turn;
 pub mod provider;
 pub use knovum_inference_contracts::runtime;
-pub use knovum_inference_contracts::speech_wire;
 
 pub mod completion;
 pub mod image;

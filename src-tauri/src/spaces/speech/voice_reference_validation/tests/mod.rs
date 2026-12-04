@@ -1,5 +1,5 @@
 use super::*;
-use crate::ai::contracts::speech_wire::SpeechTranscriptSegment;
+use knovum_inference_contracts::speech_wire::SpeechTranscriptSegment;
 
 fn artifact(
     language: &str,

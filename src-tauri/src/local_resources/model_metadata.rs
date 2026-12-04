@@ -372,13 +372,13 @@ pub(crate) fn metadata(model: LocalModelId) -> LocalModelMetadata {
     };
     let reference_duration = match model {
         LocalModelId::MossNano => Some(LocalModelReferenceDuration {
-            min_ms: crate::ai::contracts::speech_wire::VOICE_REFERENCE_MIN_DURATION_MS,
-            max_ms: crate::ai::contracts::speech_wire::MOSS_NANO_MAX_REFERENCE_DURATION_MS,
+            min_ms: knovum_inference_contracts::speech_wire::VOICE_REFERENCE_MIN_DURATION_MS,
+            max_ms: knovum_inference_contracts::speech_wire::MOSS_NANO_MAX_REFERENCE_DURATION_MS,
         }),
         _ => model
             .voice_engine()
             .map(|engine| LocalModelReferenceDuration {
-                min_ms: crate::ai::contracts::speech_wire::VOICE_REFERENCE_MIN_DURATION_MS,
+                min_ms: knovum_inference_contracts::speech_wire::VOICE_REFERENCE_MIN_DURATION_MS,
                 max_ms: engine.max_reference_duration_ms(),
             }),
     };

@@ -91,8 +91,9 @@ pub(in crate::spaces::speech) enum DurationFit {
 
 impl DurationFit {
     pub(in crate::spaces::speech) fn of(engine_id: &str) -> Result<Self, String> {
-        let engine = crate::ai::contracts::speech_wire::SpeechSynthesisEngine::from_id(engine_id)
-            .ok_or("Voice revision engine is unsupported")?;
+        let engine =
+            knovum_inference_contracts::speech_wire::SpeechSynthesisEngine::from_id(engine_id)
+                .ok_or("Voice revision engine is unsupported")?;
         Ok(if engine.controls_duration() {
             Self::Scale
         } else {
@@ -135,7 +136,7 @@ pub(in crate::spaces::speech) fn input_digest(
             DurationFit::Scale => serde_json::json!({
                 "targetStartMs": start_ms,
                 "targetEndMs": end_ms,
-                "minimumScale": crate::ai::contracts::speech_wire::MIN_DURATION_SCALE,
+                "minimumScale": knovum_inference_contracts::speech_wire::MIN_DURATION_SCALE,
             }),
         };
     }

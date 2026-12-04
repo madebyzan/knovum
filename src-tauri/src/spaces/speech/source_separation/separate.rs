@@ -12,19 +12,17 @@ use tokio_util::sync::CancellationToken;
 
 use super::media::{budget_ms, extract_audio, hash_file, pcm_wav_metadata, SAMPLE_RATE};
 use crate::{
-    ai::{
-        contracts::speech_wire::{
-            AudioFileReference, InferenceRequestIdentity, SpeechSeparateParams,
-        },
-        local_runtime::{
-            admission::Priority,
-            device_profiles,
-            separation::{self, SeparatedAudio, SeparationTargets},
-        },
+    ai::local_runtime::{
+        admission::Priority,
+        device_profiles,
+        separation::{self, SeparatedAudio, SeparationTargets},
     },
     file_inspection::verify_content_revision,
     local_resources::{model_catalog::LocalModelId, preparation, runtimes, tools},
     spaces::speech::video_config::SpeechMediaSource,
+};
+use knovum_inference_contracts::speech_wire::{
+    AudioFileReference, InferenceRequestIdentity, SpeechSeparateParams,
 };
 
 /// Who asked for a separation, as its inference request records it.

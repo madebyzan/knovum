@@ -1,7 +1,7 @@
 use serde_json::{json, Value};
 
 use super::{TranscriptProvenance, TranscriptSegment};
-use crate::ai::contracts::speech_wire::{SpeechTranscriptArtifact, SpeechTranscriptSegment};
+use knovum_inference_contracts::speech_wire::{SpeechTranscriptArtifact, SpeechTranscriptSegment};
 
 pub(crate) fn knowledge_fixture(source_revision: &str, segments: Vec<TranscriptSegment>) -> Value {
     let duration_ms = segments.last().map_or(0, |segment| segment.end_ms);

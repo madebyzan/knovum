@@ -46,7 +46,7 @@ describe("application update ownership", () => {
     mocks.invoke.mockReturnValue(initial.promise);
     const updates = useUpdateStore();
     const connecting = updates.initialize();
-    await vi.waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("get_update_state"));
+    await vi.waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("plugin:desktop|get_update_state"));
     expect(mocks.listen).toHaveBeenCalledWith("knovum://update-state", expect.any(Function));
     emit(3, { status: "available", release });
     initial.resolve({ revision: 1, state: { status: "current" } });
@@ -79,7 +79,7 @@ describe("application update ownership", () => {
     mocks.invoke.mockReturnValue(downloaded.promise);
     const operation = updates.download();
     await vi.waitFor(() =>
-      expect(mocks.invoke).toHaveBeenCalledWith("download_update", { version: "1.2.3" }),
+      expect(mocks.invoke).toHaveBeenCalledWith("plugin:desktop|download_update", { version: "1.2.3" }),
     );
     expect(useUpdateStore()).toBe(updates);
     await expect(useUpdateStore().download()).rejects.toThrow("already running");
@@ -103,7 +103,7 @@ describe("application update ownership", () => {
     emit(1, { status: "ready", release });
     mocks.flush.mockRejectedValue(new Error("Save failed"));
     await expect(updates.install()).rejects.toThrow("Save failed");
-    expect(mocks.invoke).not.toHaveBeenCalledWith("install_update", expect.anything());
+    expect(mocks.invoke).not.toHaveBeenCalledWith("plugin:desktop|install_update", expect.anything());
     expect(updates.installing).toBe(false);
     expect(isApplicationTransitioning()).toBe(false);
     expect(updates.state?.status).toBe("ready");
@@ -141,7 +141,7 @@ describe("application update ownership", () => {
     useTaskStore().start("Import");
     saving.resolve(undefined);
     await expect(operation).rejects.toThrow("started while preparing");
-    expect(mocks.invoke).not.toHaveBeenCalledWith("install_update", expect.anything());
+    expect(mocks.invoke).not.toHaveBeenCalledWith("plugin:desktop|install_update", expect.anything());
   });
 
   it("installs the verified version after saving and releases the modal on installer failure", async () => {
@@ -151,7 +151,7 @@ describe("application update ownership", () => {
     mocks.invoke.mockResolvedValue({ revision: 3, state: { status: "failed", reason: "install" } });
     await updates.install();
     expect(mocks.flush).toHaveBeenCalledOnce();
-    expect(mocks.invoke).toHaveBeenLastCalledWith("install_update", { version: "1.2.3" });
+    expect(mocks.invoke).toHaveBeenLastCalledWith("plugin:desktop|install_update", { version: "1.2.3" });
     expect(updates.state).toEqual({ status: "failed", reason: "install" });
     expect(updates.installing).toBe(false);
     expect(isApplicationTransitioning()).toBe(false);

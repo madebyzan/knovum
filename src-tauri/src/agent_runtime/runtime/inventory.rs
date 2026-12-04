@@ -28,7 +28,7 @@ pub(super) fn verify(root: &Path, trusted: &[u8]) -> Result<(), String> {
     }
     let manifest: Manifest = serde_json::from_slice(trusted).map_err(|e| e.to_string())?;
     if manifest.schema_version != 1
-        || manifest.target != crate::local_resources::tools::platform_directory()
+        || manifest.target != crate::foundation::platform_dir::platform_directory()
         || manifest.files.is_empty()
         || manifest.files.len() > 16384
     {

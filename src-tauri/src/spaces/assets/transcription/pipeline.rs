@@ -10,13 +10,7 @@ use tokio_util::sync::CancellationToken;
 use super::{send_partial_progress, send_progress, MediaTranscriptionProgress};
 use crate::{
     ai::{
-        contracts::{
-            runtime::RuntimeDeviceProfile,
-            speech_wire::{
-                AsrProfile, AudioFileReference, InferenceRequestIdentity, LanguagePolicy,
-                SpeechTranscribeParams,
-            },
-        },
+        contracts::runtime::RuntimeDeviceProfile,
         local_runtime::{admission::Priority, speech},
     },
     file_inspection,
@@ -26,6 +20,10 @@ use crate::{
         prepared_audio::PreparedMediaAudio,
         transcript::{from_speech, MediaTranscript, TranscriptProvenance},
     },
+};
+use knovum_inference_contracts::speech_wire::{
+    AsrProfile, AudioFileReference, InferenceRequestIdentity, LanguagePolicy,
+    SpeechTranscribeParams,
 };
 
 pub struct TranscriptionPipeline<'a> {

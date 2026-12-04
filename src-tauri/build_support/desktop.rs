@@ -14,4 +14,9 @@ pub(crate) const COMMANDS: &[&str] = &[
     "acknowledge_window_close",
     "complete_window_close",
     "decide_app_exit_request",
+    "get_update_state",
+    "check_for_update",
+    "download_update",
+    "cancel_update_download",
+    "install_update",
 ];

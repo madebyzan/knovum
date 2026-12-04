@@ -2,10 +2,8 @@ use super::{
     contracts::NormalizedTranscriptSegment, units, MediaTranscript, SubtitleCue,
     TranscriptProvenance,
 };
-use crate::{
-    ai::contracts::speech_wire::SpeechTranscriptArtifact,
-    media::subtitle_timing::{self, TimedToken},
-};
+use crate::media::subtitle_timing::{self, TimedToken};
+use knovum_inference_contracts::speech_wire::SpeechTranscriptArtifact;
 
 /// Builds word-accurate subtitle cues from normalized segments while preserving the original
 /// inter-word spacing and punctuation from each segment's text.

@@ -26,11 +26,11 @@ export async function loadObjectStorageSettings(): Promise<ObjectStorageSettings
 
 export async function saveObjectStorageSettings(settings: ObjectStorageSettings): Promise<void> {
   const parsed = objectStorageSettingsSchema.parse(settings);
-  await invokeCommand("plugin:storage|validate_object_storage_settings", { settings: parsed });
+  await invokeCommand("plugin:object-storage|validate_object_storage_settings", { settings: parsed });
   await settingsStore.set(SETTINGS_KEY, { schemaVersion: SETTINGS_SCHEMA_VERSION, value: parsed });
   await settingsStore.save();
 }
 
 export function testObjectStorageConnection(): Promise<void> {
-  return invokeCommand("plugin:storage|test_object_storage_connection");
+  return invokeCommand("plugin:object-storage|test_object_storage_connection");
 }

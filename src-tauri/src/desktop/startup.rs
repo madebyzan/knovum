@@ -16,7 +16,7 @@ pub(crate) fn begin<R: Runtime>(app: &AppHandle<R>) {
             if GENERATION.load(Ordering::SeqCst) != generation || SETTLED.load(Ordering::SeqCst) {
                 return;
             }
-            if crate::backup::is_running(&app) {
+            if crate::foundation::maintenance_gate::is_running(&app) {
                 continue;
             }
             fail(

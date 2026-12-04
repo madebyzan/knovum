@@ -12,7 +12,6 @@ mod menu;
 mod navigation;
 pub(crate) use navigation::{READER_PREVIEW_SCHEME, SOURCE_READER_WEBVIEW_LABEL};
 mod startup;
-pub(crate) mod system_font;
 pub(crate) mod system_preview;
 pub(crate) mod tasks;
 #[cfg(any(target_os = "macos", target_os = "windows"))]
@@ -119,7 +118,12 @@ pub fn plugin() -> TauriPlugin<Wry> {
             editing::execute_editing_command,
             window_close::start_window_close,
             window_close::acknowledge_window_close,
-            window_close::complete_window_close
+            window_close::complete_window_close,
+            updater::get_update_state,
+            updater::check_for_update,
+            updater::download::download_update,
+            updater::download::cancel_update_download,
+            updater::install_update
         ])
         .on_navigation(navigation::allows)
         .build()

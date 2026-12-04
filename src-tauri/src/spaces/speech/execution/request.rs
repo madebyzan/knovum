@@ -1,12 +1,12 @@
 use super::parse_config;
-use crate::ai::contracts::speech_wire::{
-    AudioFileReference, InferenceRequestIdentity, SpeechSynthesisEngine, SpeechSynthesizeParams,
-    SynthesisProfile, VoiceRevisionReference, VoiceSourceKind,
-    DESIGNED_VOICE_REFERENCE_MIN_DURATION_MS, VOICE_REFERENCE_MIN_DURATION_MS,
-};
 use crate::spaces::{
     assets,
     speech::{contracts::VoiceExecution, publication},
+};
+use knovum_inference_contracts::speech_wire::{
+    AudioFileReference, InferenceRequestIdentity, SpeechSynthesisEngine, SpeechSynthesizeParams,
+    SynthesisProfile, VoiceRevisionReference, VoiceSourceKind,
+    DESIGNED_VOICE_REFERENCE_MIN_DURATION_MS, VOICE_REFERENCE_MIN_DURATION_MS,
 };
 use std::path::Path;
 

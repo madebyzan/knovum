@@ -2,11 +2,8 @@ use sqlx::{Row, SqlitePool};
 use std::{collections::BTreeSet, path::Path};
 
 use super::{VoiceCandidate, VoiceCandidateStatus, VoiceCandidateStepConfiguration, VoiceModel};
-use crate::{
-    ai::contracts::speech_wire::AudioFileReference,
-    spaces::speech::contracts::SpeechAudioOutput,
-    spaces::{db, runs::AttemptClaim},
-};
+use crate::spaces::{db, runs::AttemptClaim, speech::contracts::SpeechAudioOutput};
+use knovum_inference_contracts::speech_wire::AudioFileReference;
 
 pub(crate) struct StoredVoiceCandidate {
     pub candidate: VoiceCandidate,

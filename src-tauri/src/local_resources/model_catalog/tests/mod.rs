@@ -323,7 +323,7 @@ fn a_hardware_figure_describes_the_machine_and_never_withholds_a_model() {
 
 #[test]
 fn cloning_voices_resolve_by_specification_to_one_weights_file_and_its_licence() {
-    use crate::ai::contracts::speech_wire::SpeechSynthesisEngine as E;
+    use knovum_inference_contracts::speech_wire::SpeechSynthesisEngine as E;
     for (model, engine) in [
         (LocalModelId::IndexTts2, E::IndexTts2),
         (LocalModelId::IndexTts2F16, E::IndexTts2),

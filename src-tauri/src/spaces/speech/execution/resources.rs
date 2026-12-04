@@ -1,12 +1,13 @@
 use crate::{
     ai::{
-        contracts::{runtime::RuntimeDeviceProfile, speech_wire::SpeechSynthesizeParams},
+        contracts::runtime::RuntimeDeviceProfile,
         local_runtime::{device_profiles, speech},
     },
     local_resources::preparation::{
         self, contracts::ResourcePreparationProgress, PreparedModels, PreparedVoiceModel,
     },
 };
+use knovum_inference_contracts::speech_wire::SpeechSynthesizeParams;
 use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 

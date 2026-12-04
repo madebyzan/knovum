@@ -1,5 +1,6 @@
-use crate::ai::contracts::{execution_profile, speech_wire::AsrEngine};
+use crate::ai::contracts::execution_profile;
 use crate::local_resources::model_catalog::LocalModelId;
+use knovum_inference_contracts::speech_wire::AsrEngine;
 
 pub(crate) struct TranscriptionProfile {
     pub engine: AsrEngine,

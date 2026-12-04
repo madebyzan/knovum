@@ -2,7 +2,7 @@
 /// style, and VoxCPM2 takes one only when it clones from the recording alone — with the exact
 /// transcript it continues the reference as spoken.
 pub(in crate::spaces) fn supports(engine: &str, source: &str, transcript: Option<&str>) -> bool {
-    use crate::ai::contracts::speech_wire::SpeechSynthesisEngine as Engine;
+    use knovum_inference_contracts::speech_wire::SpeechSynthesisEngine as Engine;
     Engine::from_id(engine).is_some_and(|engine| {
         source == "reference"
             && engine.accepts_style()

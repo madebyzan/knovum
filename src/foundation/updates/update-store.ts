@@ -43,7 +43,7 @@ export const useUpdateStore = defineStore("application-update", () => {
       }
     });
     try {
-      const initial = await invokeCommand<unknown>("get_update_state");
+      const initial = await invokeCommand<unknown>("plugin:desktop|get_update_state");
       if (disposed) {
         stop();
         return;
@@ -78,7 +78,7 @@ export const useUpdateStore = defineStore("application-update", () => {
 
   async function download() {
     if (state.value?.status !== "available") throw new Error("No selected update is available.");
-    await request("download_update", { version: state.value.release.version });
+    await request("plugin:desktop|download_update", { version: state.value.release.version });
   }
 
   async function install() {
@@ -90,7 +90,7 @@ export const useUpdateStore = defineStore("application-update", () => {
       try {
         await flushWindowCloseCommits();
         if (blockedByTasks.value) throw new Error("A background task started while preparing the update.");
-        accept(await invokeCommand<unknown>("install_update", { version }));
+        accept(await invokeCommand<unknown>("plugin:desktop|install_update", { version }));
       } finally {
         preparingInstall.value = false;
       }
@@ -112,7 +112,7 @@ export const useUpdateStore = defineStore("application-update", () => {
     initialize,
     download,
     install,
-    check: () => request("check_for_update"),
-    cancelDownload: () => invokeCommand<void>("cancel_update_download"),
+    check: () => request("plugin:desktop|check_for_update"),
+    cancelDownload: () => invokeCommand<void>("plugin:desktop|cancel_update_download"),
   };
 });

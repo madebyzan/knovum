@@ -10,12 +10,12 @@ use super::super::{
     process::WorkerSpecification,
 };
 use super::stream::{consume_synthesis_chunk, SynthesisChunkCallback, SynthesisStream};
-use crate::ai::contracts::{
-    runtime::{RuntimeAckChunkParams, RuntimeCapability, RuntimeDeviceProfile, RuntimeModel},
-    speech_wire::{
-        InferenceRequestIdentity, SpeechProgressEvent, SpeechProgressEventType,
-        SpeechSynthesisChunkEvent,
-    },
+use crate::ai::contracts::runtime::{
+    RuntimeAckChunkParams, RuntimeCapability, RuntimeDeviceProfile, RuntimeModel,
+};
+use knovum_inference_contracts::speech_wire::{
+    InferenceRequestIdentity, SpeechProgressEvent, SpeechProgressEventType,
+    SpeechSynthesisChunkEvent,
 };
 
 pub(in crate::ai::local_runtime) struct Execution<'a, R: Runtime> {

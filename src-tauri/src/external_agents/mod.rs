@@ -38,7 +38,7 @@ pub(crate) async fn ready(app: &AppHandle) -> Result<(), String> {
     state
         .0
         .get_or_init(|| async {
-            crate::backup::ready(app).await?;
+            crate::foundation::maintenance_gate::ready(app).await?;
             task::discard_interrupted(app).map_err(|error| error.to_string())
         })
         .await

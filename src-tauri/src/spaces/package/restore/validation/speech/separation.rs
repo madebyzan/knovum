@@ -1,6 +1,6 @@
 use super::{hex64, reference, valid_revision, SpeechIndex};
-use crate::ai::contracts::speech_wire::SEPARATION_MAX_DURATION_MS as MAX_DURATION_MS;
 use crate::spaces::package::restore::contracts::RestorePackageRequest;
+use knovum_inference_contracts::speech_wire::SEPARATION_MAX_DURATION_MS as MAX_DURATION_MS;
 
 pub(super) fn validate(
     request: &RestorePackageRequest,

@@ -178,11 +178,11 @@ async fn isolate(
     app: &tauri::AppHandle,
     request: &DraftVoiceCandidateRequest,
     part: &std::path::Path,
-    clip: &crate::ai::contracts::speech_wire::AudioFileReference,
+    clip: &knovum_inference_contracts::speech_wire::AudioFileReference,
     workspace: &std::path::Path,
     duration_ms: u64,
     cancellation: &tokio_util::sync::CancellationToken,
-) -> Result<crate::ai::contracts::speech_wire::AudioFileReference, String> {
+) -> Result<knovum_inference_contracts::speech_wire::AudioFileReference, String> {
     use super::super::source_separation::separate::{self, Requester, Separation};
     let request_id = request.request_id.as_str();
     let bounds = request.model.reference_duration();

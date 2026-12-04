@@ -10,15 +10,11 @@ use sha2::{Digest, Sha256};
 use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
-use crate::{
-    ai::contracts::speech_wire::{
-        voice_reference_sample_bounds, AudioFileReference,
-        DESIGNED_VOICE_REFERENCE_MIN_DURATION_MS, MOSS_NANO_MAX_REFERENCE_DURATION_MS,
-        VOICE_REFERENCE_MIN_DURATION_MS, VOICE_REFERENCE_SAMPLE_RATE,
-        VOXCPM2_MAX_REFERENCE_DURATION_MS,
-    },
-    local_resources::tools,
-    spaces::assets,
+use crate::{local_resources::tools, spaces::assets};
+use knovum_inference_contracts::speech_wire::{
+    voice_reference_sample_bounds, AudioFileReference, DESIGNED_VOICE_REFERENCE_MIN_DURATION_MS,
+    MOSS_NANO_MAX_REFERENCE_DURATION_MS, VOICE_REFERENCE_MIN_DURATION_MS,
+    VOICE_REFERENCE_SAMPLE_RATE, VOXCPM2_MAX_REFERENCE_DURATION_MS,
 };
 
 mod conversion;

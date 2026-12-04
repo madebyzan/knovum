@@ -1,6 +1,5 @@
-use crate::{
-    ai::contracts::speech_wire::AudioFileReference, foundation::app_error::AppError, spaces::db,
-};
+use crate::{foundation::app_error::AppError, spaces::db};
+use knovum_inference_contracts::speech_wire::AudioFileReference;
 
 use super::{
     contracts::{CreateCandidateVoiceRequest, VoiceLibraryRevision},

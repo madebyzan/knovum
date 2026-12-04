@@ -23,7 +23,7 @@ pub(crate) async fn await_runtime(app: &AppHandle) -> Result<(), String> {
     state
         .0
         .get_or_init(|| async {
-            crate::backup::ready(app).await?;
+            crate::foundation::maintenance_gate::ready(app).await?;
             usage::initialize(app).await
         })
         .await

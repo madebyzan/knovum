@@ -47,10 +47,12 @@ impl VoiceModel {
             Self::CosyVoice3 => M::CosyVoice3,
         }
     }
-    pub(crate) fn wire_engine(self) -> crate::ai::contracts::speech_wire::SpeechSynthesisEngine {
+    pub(crate) fn wire_engine(
+        self,
+    ) -> knovum_inference_contracts::speech_wire::SpeechSynthesisEngine {
         self.local_model_id()
             .voice_engine()
-            .unwrap_or(crate::ai::contracts::speech_wire::SpeechSynthesisEngine::MossNano)
+            .unwrap_or(knovum_inference_contracts::speech_wire::SpeechSynthesisEngine::MossNano)
     }
     pub(crate) fn engine(self) -> &'static str {
         self.wire_engine().id()
@@ -73,12 +75,13 @@ impl VoiceModel {
     }
     /// Only VoxCPM2 designs a voice from a description.
     pub(crate) fn supports_design(self) -> bool {
-        self.wire_engine() == crate::ai::contracts::speech_wire::SpeechSynthesisEngine::VoxCpm2
+        self.wire_engine()
+            == knovum_inference_contracts::speech_wire::SpeechSynthesisEngine::VoxCpm2
     }
     /// Whether a confirmed transcript of the reference conditions the clone. MOSS-TTS-Nano and
     /// IndexTTS2 clone from the recording alone.
     pub(crate) fn accepts_transcript(self) -> bool {
-        use crate::ai::contracts::speech_wire::SpeechSynthesisEngine as E;
+        use knovum_inference_contracts::speech_wire::SpeechSynthesisEngine as E;
         !matches!(self.wire_engine(), E::MossNano | E::IndexTts2)
     }
     pub(crate) fn from_specification(value: &str) -> Result<Self, String> {

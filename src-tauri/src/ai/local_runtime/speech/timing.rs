@@ -1,15 +1,10 @@
 use super::{co_located_model_directory, execute, validate_identity, Execution};
 use crate::{
-    ai::{
-        contracts::{
-            runtime::RuntimeDeviceProfile,
-            speech_wire::{
-                SpeechAlignParams, SpeechAlignment, SpeechDiarization, SpeechDiarizeParams,
-            },
-        },
-        local_runtime::admission::Priority,
-    },
+    ai::{contracts::runtime::RuntimeDeviceProfile, local_runtime::admission::Priority},
     local_resources::preparation::{PreparedDiarizationModel, PreparedModels},
+};
+use knovum_inference_contracts::speech_wire::{
+    SpeechAlignParams, SpeechAlignment, SpeechDiarization, SpeechDiarizeParams,
 };
 use tauri::{AppHandle, Runtime};
 use tokio_util::sync::CancellationToken;

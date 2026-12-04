@@ -193,7 +193,7 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         crate::ai::tasks::completion::TaskCompletionOutput::export_all,
         crate::ai::tasks::stream::TaskStreamEvent::export_all,
         crate::ai::contracts::ModelTargetSelection::export_all,
-        crate::local_resources::LocalResourcesStatus::export_all,
+        crate::app::resources::LocalResourcesStatus::export_all,
         crate::local_resources::model_catalog::LocalModelAvailability::export_all,
         crate::local_resources::preparation::contracts::ResourcePreparationProgress::export_all,
         crate::local_resources::preparation::contracts::ResourcePreparationSnapshot::export_all,

@@ -151,7 +151,7 @@ fn revision_config(
     seed: u32,
 ) -> Result<super::contracts::VoiceSynthesisConfig, String> {
     // Every engine renders at 48 kHz and normal speed; pace is the mix's job, never the voice's.
-    crate::ai::contracts::speech_wire::SpeechSynthesisEngine::from_id(engine_id)
+    knovum_inference_contracts::speech_wire::SpeechSynthesisEngine::from_id(engine_id)
         .ok_or("Voice engine is unsupported")?;
     if speed != 1.0 {
         return Err("Voice revisions speak at normal speed".into());

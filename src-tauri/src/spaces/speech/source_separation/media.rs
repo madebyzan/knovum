@@ -8,7 +8,7 @@ use std::{
 use tauri::Manager;
 use tokio_util::sync::CancellationToken;
 
-pub(super) use crate::ai::contracts::speech_wire::{
+pub(super) use knovum_inference_contracts::speech_wire::{
     SEPARATION_MAX_DURATION_MS as MAX_DURATION_MS, SEPARATION_SAMPLE_RATE as SAMPLE_RATE,
 };
 pub(super) const MAX_SAMPLE_COUNT: u64 = SAMPLE_RATE as u64 * (MAX_DURATION_MS / 1_000);

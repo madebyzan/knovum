@@ -1,8 +1,5 @@
 use crate::{
-    ai::{
-        contracts::speech_wire::MIN_DURATION_SCALE,
-        local_runtime::{admission::Priority, speech},
-    },
+    ai::local_runtime::{admission::Priority, speech},
     spaces::{
         runs::AttemptClaim,
         speech::{
@@ -14,6 +11,7 @@ use crate::{
         },
     },
 };
+use knovum_inference_contracts::speech_wire::MIN_DURATION_SCALE;
 
 /// Synthesizes one line. A line without a physical video window renders once at the voice
 /// revision's frozen seed. A line with one is brought to its window the way its engine allows

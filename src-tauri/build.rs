@@ -27,13 +27,6 @@ fn main() {
     let spaces_commands = build_support::spaces::commands();
     tauri_build::try_build(
         tauri_build::Attributes::new()
-            .app_manifest(tauri_build::AppManifest::new().commands(&[
-                "get_update_state",
-                "check_for_update",
-                "download_update",
-                "cancel_update_download",
-                "install_update",
-            ]))
             .plugin(
                 "desktop",
                 tauri_build::InlinedPlugin::new().commands(build_support::desktop::COMMANDS),
@@ -77,7 +70,7 @@ fn main() {
                 tauri_build::InlinedPlugin::new().commands(&["get", "inspect", "set", "delete"]),
             )
             .plugin(
-                "storage",
+                "object-storage",
                 tauri_build::InlinedPlugin::new().commands(&[
                     "validate_object_storage_settings",
                     "test_object_storage_connection",

@@ -200,7 +200,7 @@ pub async fn save_speech_project_revision(
             };
             let normalized = text::apply_lexicon(&text_segment, &pronunciations);
             if normalized.chars().count()
-                > crate::ai::contracts::speech_wire::MAX_SYNTHESIS_TEXT_CHARACTERS
+                > knovum_inference_contracts::speech_wire::MAX_SYNTHESIS_TEXT_CHARACTERS
             {
                 return Err(
                     "Pronunciation substitutions exceed the synthesis segment limit".into(),
