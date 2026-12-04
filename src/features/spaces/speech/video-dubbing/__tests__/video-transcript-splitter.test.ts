@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { SpaceMediaTranscript, SpaceTranscriptSegment } from "../../../media/schema/transcript";
+import type { SpaceMediaTranscript, SpaceTranscriptSegment } from "../../../model/media/transcript";
 import { DIALOGUE_PAUSE_SPLIT_THRESHOLD_MS, linesFromTranscript } from "../video-transcript-splitter";
 
 function makeUnit(params: {

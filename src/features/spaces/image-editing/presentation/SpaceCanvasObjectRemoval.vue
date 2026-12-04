@@ -9,13 +9,6 @@ import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useLocalModelsQuery } from "../../../../foundation/runtime/use-local-models-query";
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import type { ImageExecutionTarget } from "../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
-import { imageActionAvailability } from "../../canvas/presentation/images/image-action-availability";
-import { imageActionHelp } from "../../canvas/presentation/images/image-action-help";
-import {
-  imageRemovalSize,
-  imageRemovalSizeValid,
-  useImageSourceDimensionsStore,
-} from "../../canvas/presentation/images/image-source-dimensions-store";
 import {
   preferredVerifiedImageTarget,
   verifiedImageTargetOptions,
@@ -24,6 +17,13 @@ import { useImageRemovalSessionStore } from "../../derivation/image-removal-sess
 import { useImageOperationCapabilities } from "../../derivation/use-image-operation-capabilities";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";
+import { imageActionAvailability } from "./canvas/image-action-availability";
+import { imageActionHelp } from "./canvas/image-action-help";
+import {
+  imageRemovalSize,
+  imageRemovalSizeValid,
+  useImageSourceDimensionsStore,
+} from "./canvas/image-source-dimensions-store";
 import SpaceImageExecutionSelect from "./SpaceImageExecutionSelect.vue";
 import SpaceImageObjectRemovalControls from "./SpaceImageObjectRemovalControls.vue";
 

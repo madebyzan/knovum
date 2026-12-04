@@ -13,7 +13,7 @@ import SpaceRecognizedText from "../../../../enrichment/presentation/SpaceRecogn
 import SpaceExportMenu from "../../../../export/presentation/SpaceExportMenu.vue";
 import type { ExportTarget } from "../../../../export/target";
 import { useExportRun } from "../../../../export/use-export-run";
-import { knowledgeLocationLabelFromLocation } from "../../../../knowledge/model/location-label";
+import { knowledgeLocationLabelFromLocation } from "../../../../model/knowledge/location-label";
 import type { DocumentResourceProjection } from "./document-resource-projection";
 
 const open = defineModel<boolean>("open", { required: true });

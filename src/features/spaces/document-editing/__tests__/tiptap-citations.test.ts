@@ -3,7 +3,7 @@
 import { Editor } from "@tiptap/core";
 import { describe, expect, it, vi } from "vitest";
 
-import { unescapeCitationMarkers } from "../../knowledge/model/citation-markers";
+import { unescapeCitationMarkers } from "../../model/knowledge/citation-markers";
 import { createSpaceTiptapExtensions } from "../tiptap-extensions";
 
 function createEditor(content: string, openCitation = vi.fn<(index: number) => void>()) {

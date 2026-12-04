@@ -3,7 +3,7 @@ import { Check } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import { MENU_ITEM_BASE_CLASSES } from "../../../../shared/ui/ui-classes";
-import { nodeIcon } from "../../canvas/presentation/node-icon";
+import { nodeIcon } from "../../canvas/workbench/presentation/node-icon";
 import type { SpaceAiReferenceCandidate } from "../tiptap-space-references";
 
 defineProps<{

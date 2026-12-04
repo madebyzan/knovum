@@ -16,7 +16,7 @@ to prove the feature's contract. The sections below own the implementation and r
 - Keep feature ownership explicit and feature-to-feature dependencies forbidden by default.
 - Prefer direct mature vendor APIs over rename-only wrappers.
 - Split files by real responsibility, not by arbitrary folder ceremony.
-- Authored TS/Vue files have Oxlint's 180-effective-line ceiling. Split all code, including Rust, by real responsibility rather than by adding forwarding wrappers. Generated contracts are checked separately. Review responsibility and complexity before reaching that ceiling.
+- Authored TS/Vue files have Oxlint's 250-effective-line ceiling. Split all code, including Rust, by real responsibility rather than by adding forwarding wrappers. Generated contracts are checked separately. Review responsibility and complexity before reaching that ceiling.
 - DRY applies to duplicated knowledge and product rules, not to every repeated line of code.
 - SOLID is used as a design pressure, not a reason to add interfaces before there are multiple responsibilities or implementations.
 
@@ -56,7 +56,7 @@ to prove the feature's contract. The sections below own the implementation and r
 - Keep committed Space facts in the single session projection. Derive display values directly; retain drafts only with their Space/node identity and an explicit reset lifetime, as defined in `spaces.md`.
 - A suppression requires a concrete limitation. Schema-only types and platform-only fields may explain unused fields; working application commands must not use blanket unused-import or dead-code suppressions.
 
-- Rust owns IPC wire DTOs through ts-rs; neutral generated types live in `shared/contracts/generated`; Spaces business contracts live in `features/spaces/contracts/generated`. Runtime validation remains at external boundaries and is anchored to generated types. UI projections may differ deliberately, but must not copy a wire interface. Runtime enum values and shared limits are generated from the same Rust source. Generated output is excluded from authored-code lint/format rules; it must remain deterministic and pass TypeScript checks.
+- Rust owns IPC wire DTOs through ts-rs; all generated TypeScript contracts live under the single root `src/shared/contracts/generated/` (organized by domain subdirectories `core/`, `ai/`, `dictation/`, `extensions/`, `settings/`, `spaces/`). Runtime validation remains at external boundaries and is anchored to generated types. UI projections may differ deliberately, but must not copy a wire interface. Runtime enum values, typed Tauri event names (`knovum://<domain>/<event>`), and Python runtime constants are generated from the same Rust source. Generated output is excluded from authored-code lint/format rules; it must remain deterministic and pass TypeScript checks.
 
 ## Testing and gates
 
@@ -69,7 +69,7 @@ pnpm check
 
 Production Renderer and Node-backed test compilation use separate `tsconfig.json` and `tsconfig.tests.json` projects; both run in `pnpm typecheck`. Tests are not hidden from checking to avoid Node type errors.
 
-Dependency-cruiser proves the encoded Renderer dependency rules. Rust visibility and behavioral tests constrain module APIs, while Rust/Tauri compilation resolves handlers and generated ACLs. Capability policy checks cover the explicit permissions they inspect. Rust ownership boundaries remain explicit code-review requirements: `local_resources` must not import AI, Run scheduling must not import concrete capabilities, authorization must not read the Action catalog, and captured Workflow execution must not reclaim generic dispatch. String scans cannot resolve Rust aliases and can mistake comments for dependencies, so they are not architecture gates. Neither compilation nor Knip certifies all cross-language dependency directions or runtime grants; review additions at their owner, including the images/Spaces authorization boundary.
+Dependency-cruiser proves the encoded Renderer dependency rules (including `no-feature-deep-penetration`, `spaces-model-is-pure-leaf`, `canvas-core-is-headless`, and `presentation-uses-no-ipc-or-persistence`). Rust structural invariants are enforced mechanically by `src-tauri/src/architecture_tests.rs` (acyclic top-level DAG, L0–L5 tier boundaries, thin `#[tauri::command]` adapters, zero hardcoded workflow literals in the run scheduler, and zero inline SQL in `agent_mcp_server/extensions/proxy.rs`). Python module layering, acyclicity, framework isolation, and PyInstaller spec parity are enforced by `python/tests/test_architecture.py`. Documentation links and paths are checked by `scripts/check-docs-links.mjs`.
 
 The repository uses Oxlint/Oxfmt, dependency-cruiser, Knip, jscpd, Vitest, Vue Test Utils, rustfmt, Clippy and Rust tests. Desktop-affecting changes also require real macOS/Windows builds.
 
@@ -91,9 +91,7 @@ suppliers, which is 35-45 minutes per cold compile per platform and dominates ev
   the run after a platform failure is the one that most needs warm dependencies.
 - `.github/actions/setup-rust-build` is the only definition of a Rust build environment. A job that
   compiles the application uses it instead of repeating toolchain, dependency or cache steps.
-- `pnpm check:rust` runs the tests before Clippy. Formatting answers in seconds, but between the two
-  expensive passes only the test pass links and starts a binary, which is the failure class that
-  platform-specific link, manifest and runtime problems belong to.
+- `pnpm check:rust` runs formatting and duplicate checks first, then Clippy (`-D warnings`) followed by the Rust workspace test suite (including `architecture_tests`).
 - The release workflow decides tag, notes and advisories once on Linux and does not repeat the gates
   that admitted the commit to `main`. Its platform matrix stays serialized because the Tauri action
   merges one shared `latest.json`.

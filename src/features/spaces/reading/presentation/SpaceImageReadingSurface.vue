@@ -6,8 +6,8 @@ import { useI18n } from "vue-i18n";
 
 import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import type { KnowledgeChunk } from "../../knowledge/model/schema/persisted-chunk";
 import SpaceTextQuote from "../../knowledge/presentation/SpaceTextQuote.vue";
+import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";
 

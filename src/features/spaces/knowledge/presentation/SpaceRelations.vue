@@ -9,12 +9,12 @@ import { toast } from "vue-sonner";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { confirmAction } from "../../../../shared/ui/confirm-action";
 import { spaceCanvasOverviewSource } from "../../assets/node-preview-source";
-import { selectAndRevealSpaceNode } from "../../canvas/selection-actions";
-import { useCanvasSelectionProjection } from "../../canvas/use-canvas-selection-projection";
+import { selectAndRevealSpaceNode } from "../../canvas/workbench/selection-actions";
+import { useCanvasSelectionProjection } from "../../canvas/workbench/use-canvas-selection-projection";
+import { isSpaceSemanticNode } from "../../model/knowledge/semantic-node";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { isSymmetricRelationKind } from "../../model/relations/relation";
 import { useSpaceStore } from "../../session/space-store";
-import { isSpaceSemanticNode } from "../model/semantic-node";
 import { showSpaceRelationKindMenu } from "./relation-kind-menu";
 import SpaceRelationGroup from "./SpaceRelationGroup.vue";
 

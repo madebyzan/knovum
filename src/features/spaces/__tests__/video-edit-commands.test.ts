@@ -5,7 +5,7 @@ import { nextTick, shallowRef } from "vue";
 
 import { i18n } from "../../../foundation/i18n/instance";
 import { deferred } from "../../../shared/__tests__/support/deferred";
-import { createSpaceNode } from "../canvas/node";
+import { createSpaceNode } from "../canvas/core/node";
 import { videoEditCommands } from "../commands/video-edit-commands";
 import { useVideoEditActions } from "../video-editing/presentation/use-video-edit-actions";
 import { useVideoSelection } from "../video-editing/presentation/use-video-selection";

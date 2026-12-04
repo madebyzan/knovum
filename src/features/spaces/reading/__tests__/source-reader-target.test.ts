@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createSpaceNode } from "../../canvas/node";
+import { createSpaceNode } from "../../canvas/core/node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import {
   buildSourceReaderLocator,

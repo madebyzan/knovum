@@ -4,9 +4,9 @@ import type { DiscardPendingContentRequest } from "../../../../shared/contracts/
 import type { DiscardPendingContentResponse } from "../../../../shared/contracts/generated/spaces/DiscardPendingContentResponse";
 import type { SpaceNodeProjection } from "../../../../shared/contracts/generated/spaces/SpaceNodeProjection";
 import type { UpdateNodesResponse } from "../../../../shared/contracts/generated/spaces/UpdateNodesResponse";
-import { createSpaceNode } from "../../canvas/node";
-import { spaceNodeDefaultDimensions, spaceNodeSupportsContentSizing } from "../../canvas/node-size";
-import type { KnowledgeChunkSeed } from "../../knowledge/model/schema/chunk";
+import { createSpaceNode } from "../../canvas/core/node";
+import { spaceNodeDefaultDimensions, spaceNodeSupportsContentSizing } from "../../canvas/core/node-size";
+import type { KnowledgeChunkSeed } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import { validateSpaceNodePayload } from "../../model/nodes/node-validation";

@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { queryClient } from "../../../../foundation/query/query-client";
-import type { SpaceProvenance } from "../model/provenance";
+import type { SpaceProvenance } from "../../model/knowledge/provenance";
 import { attachProvenanceFromPeek, reviewProvenance } from "../provenance-actions";
 import { SPACE_KNOWLEDGE_QUERY_KEYS } from "../queries/query-options";
 

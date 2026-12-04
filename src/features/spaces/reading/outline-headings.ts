@@ -1,4 +1,4 @@
-import type { TiptapJsonNode } from "../document-editing/tiptap-document";
+import type { TiptapJsonNode } from "../model/tiptap-document";
 
 export interface ReaderOutlineHeading {
   index: number;

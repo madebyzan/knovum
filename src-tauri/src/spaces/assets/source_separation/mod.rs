@@ -9,6 +9,7 @@ pub(in crate::spaces) mod separate;
 #[cfg(test)]
 mod tests;
 
+#[cfg(any(test, feature = "contract-codegen"))]
 pub use contracts::{SpeechSourceSeparationPublication, StartSpeechSourceSeparationRequest};
 pub(crate) use execution::execute;
 pub(crate) use media::cleanup_stale_workspaces;

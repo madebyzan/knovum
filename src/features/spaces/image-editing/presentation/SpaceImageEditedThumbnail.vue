@@ -3,7 +3,7 @@ import { useEventListener, useResizeObserver } from "@vueuse/core";
 import { onMounted, useTemplateRef, watch } from "vue";
 
 import { versionedMediaSource } from "../../../../foundation/media/media-element-source";
-import { useCanvasImageRaster } from "../../canvas/presentation/nodes/use-canvas-image-raster";
+import { useCanvasImageRaster } from "../../canvas/workbench/presentation/nodes/use-canvas-image-raster";
 import { paintImageBitmap } from "../canvas-image-renderer";
 import type { ImageEdit } from "../image-edit";
 

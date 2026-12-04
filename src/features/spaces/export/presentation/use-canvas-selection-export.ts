@@ -1,6 +1,6 @@
 import { computed, type Ref } from "vue";
 
-import type { CanvasSelectionProductState } from "../../canvas/presentation/selection/selection-product-state";
+import type { CanvasSelectionProductState } from "../../canvas/workbench/presentation/selection/selection-product-state";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../session/space-store";
 import { selectionExportTarget } from "../batch";

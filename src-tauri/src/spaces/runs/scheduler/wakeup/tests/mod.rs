@@ -119,7 +119,7 @@ async fn idle_maintenance_does_not_wait_for_an_unrelated_sqlite_writer() {
     crate::spaces::db::migrate(&pool).await.unwrap();
     let writer = crate::spaces::db::begin_write(&pool).await.unwrap();
     tokio::time::timeout(std::time::Duration::from_secs(2), async {
-        assert!(!super::super::controls::recover_expired_leases(&pool).await?);
+        assert!(!super::super::controls::recover_expired_leases(&pool, None).await?);
         assert!(!super::super::controls::apply(&pool).await?);
         assert!(super::super::claim::claim_ready_step(&pool, "executor")
             .await?

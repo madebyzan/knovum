@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createSpaceNode } from "../../../canvas/node";
+import { createSpaceNode } from "../../../canvas/core/node";
 import { importDroppedFiles } from "../drop";
 import type { importSpaceBatch } from "../import-batch";
 

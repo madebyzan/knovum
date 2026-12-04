@@ -7,6 +7,7 @@ use tauri::{plugin::TauriPlugin, AppHandle, Wry};
 
 use crate::foundation::app_error::{AppError, AppResult};
 
+#[cfg(any(test, feature = "contract-codegen"))]
 pub use settings::ObjectStorageSettings;
 
 static APP: OnceLock<AppHandle> = OnceLock::new();

@@ -3,9 +3,9 @@ import { computed } from "vue";
 
 import { formatDurationMs } from "../../../../foundation/media/format-duration";
 import SpaceTextQuote from "../../knowledge/presentation/SpaceTextQuote.vue";
-import type { SpaceTranscriptSegment } from "../../media/schema/transcript";
 import type { SpeakerBadge } from "../../media/speaker-display";
 import { buildTranscriptWordRuns } from "../../media/transcript-word-runs";
+import type { SpaceTranscriptSegment } from "../../model/media/transcript";
 
 const props = defineProps<{
   segment: SpaceTranscriptSegment;

@@ -1,4 +1,4 @@
-import { findNormalizedTextRange } from "../knowledge/model/quote-match";
+import { findNormalizedTextRange } from "../model/knowledge/quote-match";
 
 const BLOCK_SELECTOR = "h1, h2, h3, h4, p, li, blockquote, pre, td, th";
 const MARK_ATTR = "data-citation-mark";

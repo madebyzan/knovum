@@ -29,6 +29,7 @@ pub(crate) mod speech_studio;
 pub(crate) mod structure;
 
 pub(crate) use recovery::ready as await_runtime;
+#[cfg(any(test, feature = "contract-codegen"))]
 pub(crate) use run_control::RunControlReceipt;
 
 pub fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {

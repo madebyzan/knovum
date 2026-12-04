@@ -4,9 +4,9 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
-import type { SpaceTranscriptSegment } from "../../media/schema/transcript";
 import type { SpeakerBadge } from "../../media/speaker-display";
 import { formatTranscriptPlainText, formatTranscriptSrt } from "../../media/transcript-export";
+import type { SpaceTranscriptSegment } from "../../model/media/transcript";
 import { safeExportFileName } from "../naming";
 import { saveSpaceTextFile } from "../text";
 

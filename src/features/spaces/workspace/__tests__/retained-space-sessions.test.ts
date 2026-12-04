@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 import { deferred } from "../../../../shared/__tests__/support/deferred";
 import { createTestSessionContext, createTestSpace } from "../../__tests__/support/session-context";
-import { createSpaceNode } from "../../canvas/node";
+import { createSpaceNode } from "../../canvas/core/node";
 import { createSpaceNotePayload } from "../../document-editing/tiptap-content";
 import type { SpaceSessionContent } from "../../session/space-projection";
 import { beginSpaceMutation } from "../../structure/history/mutation-barrier";

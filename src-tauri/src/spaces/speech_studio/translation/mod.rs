@@ -7,7 +7,9 @@ mod repository;
 #[cfg(test)]
 mod tests;
 
-pub(crate) use contracts::{TranslateVideoDubbingRequest, VideoTranslation};
+#[cfg(any(test, feature = "contract-codegen"))]
+pub(crate) use contracts::TranslateVideoDubbingRequest;
+pub(crate) use contracts::VideoTranslation;
 pub(crate) use execution::execute;
 pub(crate) use provenance::{validate_saved_provenance, SaveContext};
 

@@ -2,9 +2,9 @@ import type { Ref } from "vue";
 
 import type { RelationKind } from "../../../shared/contracts/generated/spaces/RelationKind";
 import type { RelationStatus } from "../../../shared/contracts/generated/spaces/RelationStatus";
-import { snapshotSpaceQueryFilter } from "../knowledge/model/query-filter";
-import { queryMatchingNodes } from "../knowledge/model/relation-graph";
-import type { SpaceSavedViewFilter } from "../knowledge/model/saved-view-filter";
+import { snapshotSpaceQueryFilter } from "../model/knowledge/query-filter";
+import { queryMatchingNodes } from "../model/knowledge/relation-graph";
+import type { SpaceSavedViewFilter } from "../model/knowledge/saved-view-filter";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceRelation } from "../model/relations/relation";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";

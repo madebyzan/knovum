@@ -1,6 +1,6 @@
 import type { Ref } from "vue";
 
-import { applySpaceNodeContent } from "../../canvas/node";
+import { applySpaceNodeContent } from "../../canvas/core/node";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";

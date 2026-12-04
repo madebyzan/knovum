@@ -16,7 +16,7 @@ import { useI18n } from "vue-i18n";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiKbd from "../../../../shared/ui/UiKbd.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
-import { nodeIcon } from "../../canvas/presentation/node-icon";
+import { nodeIcon } from "../../canvas/workbench/presentation/node-icon";
 import { useFind } from "../use-find";
 import SpaceFindKnowledgeMatch from "./SpaceFindKnowledgeMatch.vue";
 

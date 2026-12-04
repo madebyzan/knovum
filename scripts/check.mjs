@@ -67,6 +67,7 @@ const webPhases = [
         [
           [process.execPath, ["--test", "cloudflare/analytics/test/index.test.mjs"]],
           [process.execPath, ["--test", "scripts/desktop/__tests__/*.test.mjs"]],
+          [process.execPath, ["scripts/check-docs-links.mjs"]],
         ],
       ]),
     () => stage("duplicates", [[jscpd(["src"])]]),

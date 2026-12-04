@@ -3,7 +3,7 @@ import { computed, useTemplateRef } from "vue";
 
 import type { InkStroke } from "../../../../../../shared/contracts/generated/spaces/InkStroke";
 import UiScrollEdgeFade from "../../../../../../shared/ui/UiScrollEdgeFade.vue";
-import type { KnowledgeLocation } from "../../../../knowledge/model/schema/chunk";
+import type { KnowledgeLocation } from "../../../../model/knowledge/schema/chunk";
 import type { PdfNormalizedRect } from "../../../pdf-rect-geometry";
 import { extractReaderRangeText, resolvePdfRangeLocation } from "../../../reader-location-resolvers";
 import type { PdfAnnotationTool } from "../pdf-editor-params";

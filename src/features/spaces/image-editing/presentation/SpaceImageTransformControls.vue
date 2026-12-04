@@ -7,7 +7,7 @@ import { useI18n } from "vue-i18n";
 import { cn } from "../../../../shared/ui/cn";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import { CANVAS_ACTION_BAR_CLASSES } from "../../canvas/presentation/canvas-action-classes";
+import { CANVAS_ACTION_BAR_CLASSES } from "../../canvas/workbench/presentation/canvas-action-classes";
 import type { ImageEdit } from "../image-edit";
 import { nextQuarterTurn } from "../image-edit";
 

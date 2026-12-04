@@ -76,9 +76,7 @@ class Execution:
             snapshot = await self.graph.aget_state(config)
             await self.publisher.commit()
             interrupts = [
-                AgentInterrupt.model_validate(item.value)
-                for task in snapshot.tasks
-                for item in task.interrupts
+                AgentInterrupt.model_validate(item.value) for task in snapshot.tasks for item in task.interrupts
             ]
             return AgentExecutionObservation(
                 identity=self.request.identity,

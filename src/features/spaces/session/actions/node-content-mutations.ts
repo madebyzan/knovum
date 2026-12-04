@@ -1,8 +1,8 @@
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
 import { cleanupDeletedSpaceAssets } from "../../assets/asset-operations";
-import { applySpaceNodeContent } from "../../canvas/node";
-import { spaceNodeSizePolicy, spaceNodeSupportsContentSizing } from "../../canvas/node-size";
+import { applySpaceNodeContent } from "../../canvas/core/node";
+import { spaceNodeSizePolicy, spaceNodeSupportsContentSizing } from "../../canvas/core/node-size";
 import { refreshEnrichmentJobs } from "../../enrichment/enrichment-jobs-query";
 import { scheduleKnowledgeIndex } from "../../knowledge/indexing/index-scheduler";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";

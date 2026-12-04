@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { shallowReactive } from "vue";
 
-import { useCanvasSceneLayerProjection } from "../canvas/konva/rendering/use-canvas-scene-layer-projection";
-import { projectCanvasScene } from "../canvas/konva/scene/scene-projection";
-import { createSpaceNode } from "../canvas/node";
+import { createSpaceNode } from "../canvas/core/node";
+import { useCanvasSceneLayerProjection } from "../canvas/engine-konva/rendering/use-canvas-scene-layer-projection";
+import { projectCanvasScene } from "../canvas/engine-konva/scene/scene-projection";
 import { createSpaceTextPayload } from "../document-editing/tiptap-content";
 import type { SpaceRelation } from "../model/relations/relation";
 

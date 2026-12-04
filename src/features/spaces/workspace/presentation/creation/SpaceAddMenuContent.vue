@@ -23,13 +23,13 @@ import { useI18n } from "vue-i18n";
 import { SUBMENU_CONTENT_CLASSES } from "../../../../../shared/ui/ui-classes";
 import UiDropdownMenuItem from "../../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiSeparator from "../../../../../shared/ui/UiSeparator.vue";
-import { nodeIcon } from "../../../canvas/presentation/node-icon";
+import { nodeIcon } from "../../../canvas/workbench/presentation/node-icon";
 import {
   GENERATOR_KIND_IDS,
   GENERATOR_KINDS,
   type GeneratorKind,
 } from "../../../derivation/generators/generator-kinds";
-import type { SystemKnowledgeObjectKind } from "../../../knowledge/model/object-types";
+import type { SystemKnowledgeObjectKind } from "../../../model/knowledge/object-types";
 
 const emit = defineEmits<{
   markdown: [];

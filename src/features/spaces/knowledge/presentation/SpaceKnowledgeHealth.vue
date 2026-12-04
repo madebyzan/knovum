@@ -11,9 +11,9 @@ import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
-import { selectAndRevealSpaceNode } from "../../canvas/selection-actions";
+import { selectAndRevealSpaceNode } from "../../canvas/workbench/selection-actions";
+import type { SpaceKnowledgeHealthIssue } from "../../model/knowledge/health";
 import { useSpaceStore } from "../../session/space-store";
-import type { SpaceKnowledgeHealthIssue } from "../model/health";
 import { useSpaceKnowledgeHealthQuery } from "../queries/use-space-knowledge-health-query";
 
 const props = defineProps<{ compact?: boolean; inDialog?: boolean }>();

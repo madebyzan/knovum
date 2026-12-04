@@ -1,7 +1,7 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { createSpaceNode } from "../canvas/node";
+import { createSpaceNode } from "../canvas/core/node";
 import type { SpaceVideoPayload } from "../model/nodes/node-payload";
 import { localModelAvailability } from "./support/image-operation-fixtures";
 import { transcriptFixture } from "./support/media-transcript-fixture";

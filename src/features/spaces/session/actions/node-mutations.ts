@@ -1,7 +1,7 @@
-import { applySpaceNodeContent, createSpaceNode } from "../../canvas/node";
+import { applySpaceNodeContent, createSpaceNode } from "../../canvas/core/node";
 import { refreshEnrichmentJobs } from "../../enrichment/enrichment-jobs-query";
 import { scheduleKnowledgeIndex } from "../../knowledge/indexing/index-scheduler";
-import type { KnowledgeChunkSeed } from "../../knowledge/model/schema/chunk";
+import type { KnowledgeChunkSeed } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import { validateSpaceNodePayload } from "../../model/nodes/node-validation";

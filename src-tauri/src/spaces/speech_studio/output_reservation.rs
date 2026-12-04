@@ -37,7 +37,7 @@ impl OutputContext {
     }
 
     #[cfg(test)]
-    pub(super) fn for_tests(asset_directory: PathBuf) -> Self {
+    pub(in crate::spaces) fn for_tests(asset_directory: PathBuf) -> Self {
         Self { asset_directory }
     }
 

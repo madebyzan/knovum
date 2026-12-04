@@ -6,7 +6,7 @@ import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
 import { usePointerDrag } from "../../../../shared/ui/use-pointer-drag";
 import { useNodeAnnotations } from "../../knowledge/annotations/use-node-annotations";
-import type { KnowledgeLocation } from "../../knowledge/model/schema/chunk";
+import type { KnowledgeLocation } from "../../model/knowledge/schema/chunk";
 import {
   resolveChunkRangeLocation,
   resolveMediaRangeLocation,

@@ -1,4 +1,4 @@
-import { captureActiveCanvasThumbnail } from "../canvas/thumbnail-scheduler";
+import { captureActiveCanvasThumbnail } from "../canvas/workbench/thumbnail-scheduler";
 import type { SpaceSessionContext } from "../workspace/space-session-context";
 import type { SpaceState } from "./session-state";
 

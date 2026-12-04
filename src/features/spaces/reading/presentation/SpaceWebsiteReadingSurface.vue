@@ -6,7 +6,7 @@ import { useI18n } from "vue-i18n";
 import UiOutlineRail, { type UiOutlineItem } from "../../../../shared/ui/UiOutlineRail.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
-import type { KnowledgeLocator } from "../../knowledge/model/schema/chunk";
+import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceWebsitePayload } from "../../model/nodes/node-payload";
 import SpaceReaderProseToolbar from "./SpaceReaderProseToolbar.vue";

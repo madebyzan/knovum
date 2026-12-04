@@ -1,5 +1,5 @@
-import type { SpacePlacement } from "../../canvas/navigation-requests";
-import { findSemanticRelationPath, relationNeighborhood } from "../../knowledge/model/relation-graph";
+import type { SpacePlacement } from "../../canvas/workbench/navigation-requests";
+import { findSemanticRelationPath, relationNeighborhood } from "../../model/knowledge/relation-graph";
 import { createStructureIndex } from "../../model/structure/structure-index";
 import { contentNodeIdsWithin } from "../../model/structure/structure-queries";
 import { applySceneProjection, buildSceneViewProjection } from "../../scenes/scene-view-projection";

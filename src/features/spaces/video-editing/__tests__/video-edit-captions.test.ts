@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { transcriptFixture } from "../../__tests__/support/media-transcript-fixture";
-import { createSpaceNode } from "../../canvas/node";
+import { createSpaceNode } from "../../canvas/core/node";
 import { formatSubtitleSrt, formatSubtitleVtt, parseSubtitleCues } from "../../media/subtitle-codec";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceVideoPayload } from "../../model/nodes/node-payload";

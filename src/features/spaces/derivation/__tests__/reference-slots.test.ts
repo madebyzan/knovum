@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@tauri-apps/api/core", () => ({ convertFileSrc: (path: string) => path }));
 
-import { nodeIcon } from "../../canvas/presentation/node-icon";
+import { nodeIcon } from "../../canvas/workbench/presentation/node-icon";
 import { referenceSlots, type ReferenceView } from "../generators/presentation/use-reference-readings";
 
 function picture(nodeId: string): ReferenceView {

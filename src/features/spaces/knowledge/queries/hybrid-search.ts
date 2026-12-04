@@ -2,7 +2,10 @@ import { error as logError } from "@tauri-apps/plugin-log";
 
 import { formatErrorDiagnostic } from "../../../../foundation/errors/error-format";
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
-import { knowledgeSearchResponseSchema, type KnowledgeSearchResponse } from "../model/schema/search-response";
+import {
+  knowledgeSearchResponseSchema,
+  type KnowledgeSearchResponse,
+} from "../../model/knowledge/schema/search-response";
 
 interface HybridSearchOptions {
   nodeIds?: readonly string[];

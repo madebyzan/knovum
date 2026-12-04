@@ -1,11 +1,11 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { useNodeOperationGate } from "../../../canvas/use-node-operation-gate";
+import { useNodeOperationGate } from "../../../canvas/workbench/use-node-operation-gate";
 import { usePickerImport } from "../../../ingestion/files/use-picker-import";
 import { addSavedWebsite } from "../../../ingestion/websites/capture";
 import { normalizeSpaceUrl } from "../../../ingestion/websites/url";
-import { createSystemKnowledgeObjectPayload } from "../../../knowledge/model/object-factory";
+import { createSystemKnowledgeObjectPayload } from "../../../model/knowledge/object-factory";
 import { useSpaceStore } from "../../../session/space-store";
 
 export function useAddMenu() {

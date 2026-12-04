@@ -6,7 +6,7 @@ import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { CanvasExchangePort } from "../canvas-exchange/canvas-exchange-port";
 import { activeCanvasExchangePort as activePort } from "../canvas-exchange/canvas-exchange-session";
 import { exportJsonCanvasFile } from "../canvas-exchange/transfer";
-import { useContextDock } from "../canvas/use-context-dock";
+import { useContextDock } from "../canvas/workbench/use-context-dock";
 import type { Space } from "../model/space";
 import { useSpacePackageTransfer } from "../package/use-space-package-transfer";
 import { useSpaceStore } from "../session/space-store";

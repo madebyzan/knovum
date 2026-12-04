@@ -1,6 +1,6 @@
 import { renderMermaidToPngBase64 } from "../../../shared/rich-content/mermaid-export";
-import type { TiptapJsonNode } from "../document-editing/tiptap-document";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
+import type { TiptapJsonNode } from "../model/tiptap-document";
 
 const VISUAL_EXPORT_FORMATS = new Set(["html", "docx", "pdf", "pptx"]);
 const FENCE_OPEN_PATTERN = /^[ \t]{0,3}(`{3,}|~{3,})[ \t]*([^\s`~]*)/u;

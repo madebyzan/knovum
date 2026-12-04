@@ -1,7 +1,7 @@
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import type { SpacePlacement } from "../../canvas/navigation-requests";
+import type { SpacePlacement } from "../../canvas/workbench/navigation-requests";
 import { useEnrichmentJobObservation } from "../../enrichment/use-enrichment-job-observation";
 import { createSpaceMediaActions } from "../../media/actions";
 import { createSpaceAudioRecordingActions } from "../../media/audio-recording-actions";

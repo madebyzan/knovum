@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { createSpaceNode } from "../canvas/core/node";
+import type { CanvasNodeLayoutV1 } from "../canvas/core/schema/document";
 import {
   createNodeContentHeightBatch,
   type FittedContentHeight,
-} from "../canvas/konva/node-content-height-batch";
-import { createSpaceNode } from "../canvas/node";
-import type { CanvasNodeLayoutV1 } from "../canvas/schema/document";
+} from "../canvas/engine-konva/node-content-height-batch";
 import { createSpaceTextPayload } from "../document-editing/tiptap-content";
 
 const node = createSpaceNode(createSpaceTextPayload("Text"), { x: 0, y: 0 }, "text");

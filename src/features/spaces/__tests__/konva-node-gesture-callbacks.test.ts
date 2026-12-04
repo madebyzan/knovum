@@ -1,8 +1,8 @@
 import type Konva from "konva";
 import { describe, expect, it, vi } from "vitest";
 
-import type { CanvasGestureUpdate } from "../canvas/konva/interaction/canvas-gesture-update";
-import { NodeGestureController } from "../canvas/konva/interaction/node-gesture-controller";
+import type { CanvasGestureUpdate } from "../canvas/engine-konva/interaction/canvas-gesture-update";
+import { NodeGestureController } from "../canvas/engine-konva/interaction/node-gesture-controller";
 import { createSpaceNotePayload } from "../document-editing/tiptap-content";
 
 describe("Konva node gesture callbacks", () => {

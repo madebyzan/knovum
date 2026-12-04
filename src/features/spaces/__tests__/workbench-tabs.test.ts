@@ -1,7 +1,7 @@
 import { expect, it, onTestFinished, vi } from "vitest";
 
 import { ApplicationLeaveCancelled } from "../../../shared/contracts/application-leave";
-import { createSpaceNode } from "../canvas/node";
+import { createSpaceNode } from "../canvas/core/node";
 import { createSpaceNotePayload } from "../document-editing/tiptap-content";
 import {
   prepareEditorSessionClose,

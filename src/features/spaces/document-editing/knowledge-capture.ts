@@ -1,6 +1,6 @@
 import { addPassageNode } from "../ingestion/files/passage-capture";
-import type { KnowledgePeekTarget } from "../knowledge/model/knowledge-peek-target";
-import { SYSTEM_OBJECT_TYPE_IDS } from "../knowledge/model/object-types";
+import type { KnowledgePeekTarget } from "../model/knowledge/knowledge-peek-target";
+import { SYSTEM_OBJECT_TYPE_IDS } from "../model/knowledge/object-types";
 
 interface SourceEvidenceInput {
   target: KnowledgePeekTarget;

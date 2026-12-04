@@ -280,8 +280,10 @@ pub enum VoicePreviewSource {
     },
 }
 
+pub use super::voice_candidates::CreateCandidateVoiceRequest;
+#[cfg(any(test, feature = "contract-codegen"))]
 pub use super::voice_candidates::{
-    CreateCandidateVoiceRequest, DraftVoiceCandidateRequest, VoiceCandidate, VoiceCandidateStatus,
+    DraftVoiceCandidateRequest, VoiceCandidate, VoiceCandidateStatus,
 };
 
 #[derive(Clone, Debug, Serialize, ts_rs::TS)]

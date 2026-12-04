@@ -5,10 +5,10 @@ import { useI18n } from "vue-i18n";
 
 import { formatDurationMs } from "../../../../foundation/media/format-duration";
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
-import { nodeIcon } from "../../canvas/presentation/node-icon";
-import { knowledgeLocationLabel } from "../../knowledge/model/location-label";
-import { matchLocatorFor, type SpaceMatchLocator } from "../../knowledge/model/match-locator";
-import type { KnowledgeSearchMatch } from "../../knowledge/model/schema/search-match";
+import { nodeIcon } from "../../canvas/workbench/presentation/node-icon";
+import { knowledgeLocationLabel } from "../../model/knowledge/location-label";
+import { matchLocatorFor, type SpaceMatchLocator } from "../../model/knowledge/match-locator";
+import type { KnowledgeSearchMatch } from "../../model/knowledge/schema/search-match";
 import { highlightedSnippet } from "../highlighted-snippet";
 
 const props = defineProps<{

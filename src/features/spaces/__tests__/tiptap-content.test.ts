@@ -1,13 +1,13 @@
 import { Editor } from "@tiptap/core";
 import { describe, expect, it } from "vitest";
 
-import { canvasTextAppearanceStyle } from "../canvas/presentation/nodes/canvas-text-appearance";
-import { canvasTextHtml } from "../canvas/presentation/nodes/canvas-text-html";
+import { canvasTextAppearanceStyle } from "../canvas/workbench/presentation/nodes/canvas-text-appearance";
+import { canvasTextHtml } from "../canvas/workbench/presentation/nodes/canvas-text-html";
 import { createSpaceNotePayload, createSpaceTextPayload } from "../document-editing/tiptap-content";
-import type { TiptapJsonNode } from "../document-editing/tiptap-document";
 import { createCanvasTextExtensions } from "../document-editing/tiptap-extensions";
 import { validateSpaceNodePayload } from "../model/nodes/node-validation";
 import { tiptapContentSchema } from "../model/nodes/schema/content";
+import type { TiptapJsonNode } from "../model/tiptap-document";
 
 describe("spaces Tiptap content", () => {
   it("uses black note text regardless of the requested text color", () => {

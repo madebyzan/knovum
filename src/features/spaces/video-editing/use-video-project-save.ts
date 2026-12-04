@@ -2,7 +2,7 @@ import { isEqual } from "es-toolkit";
 import type { Ref } from "vue";
 
 import { decodeAppError } from "../../../foundation/errors/app-error";
-import { applySpaceNodeContent } from "../canvas/node";
+import { applySpaceNodeContent } from "../canvas/core/node";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceVideoPayload } from "../model/nodes/node-payload";
 import { loadSpaceSessionProjection } from "../session/space-projection";

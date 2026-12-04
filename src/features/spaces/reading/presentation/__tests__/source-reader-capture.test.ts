@@ -6,7 +6,7 @@ import { nextTick } from "vue";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
 import { createTestSpace } from "../../../__tests__/support/session-context";
-import { createSpaceNode } from "../../../canvas/node";
+import { createSpaceNode } from "../../../canvas/core/node";
 import { createSpaceNotePayload } from "../../../document-editing/tiptap-content";
 import type { SpaceNodePayload } from "../../../model/nodes/node-payload";
 import { useSpaceStore } from "../../../session/space-store";
@@ -29,7 +29,7 @@ vi.mock("../../../../../foundation/ipc/invoke-command", () => ({
   },
 }));
 
-vi.mock("../../../canvas/editor-session", async (importOriginal) => ({
+vi.mock("../../../canvas/workbench/editor-session", async (importOriginal) => ({
   ...(await importOriginal()),
   currentCanvasEditor: () => ({
     // oxfmt-ignore
@@ -46,7 +46,7 @@ vi.mock("../../../canvas/editor-session", async (importOriginal) => ({
   }),
 }));
 
-vi.mock("../../../canvas/use-context-dock", () => ({
+vi.mock("../../../canvas/workbench/use-context-dock", () => ({
   useContextDock: () => ({
     openAsk: () => {},
     openNodeInfo: () => {},

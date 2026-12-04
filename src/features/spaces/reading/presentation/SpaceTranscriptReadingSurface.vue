@@ -7,8 +7,8 @@ import type { SpaceMediaPlaybackState } from "../../../../foundation/media/playb
 import UiOutlineRail from "../../../../shared/ui/UiOutlineRail.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import { useTranscriptExport } from "../../export/presentation/use-transcript-export";
-import type { KnowledgeLocator } from "../../knowledge/model/schema/chunk";
 import SpaceNodeTranscriptionAction from "../../media/presentation/SpaceNodeTranscriptionAction.vue";
+import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceAudioPayload, SpaceVideoPayload } from "../../model/nodes/node-payload";
 import { useSpaceStore } from "../../session/space-store";

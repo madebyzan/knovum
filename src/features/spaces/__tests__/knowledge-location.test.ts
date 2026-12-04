@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { knowledgeLocationLabel } from "../knowledge/model/location-label";
-import type { KnowledgeLocator } from "../knowledge/model/schema/chunk";
+import { knowledgeLocationLabel } from "../model/knowledge/location-label";
+import type { KnowledgeLocator } from "../model/knowledge/schema/chunk";
 import { highlightedSnippet } from "../search/highlighted-snippet";
 
 function locator(location: KnowledgeLocator["location"], sourceRevision = "sha256:source"): KnowledgeLocator {

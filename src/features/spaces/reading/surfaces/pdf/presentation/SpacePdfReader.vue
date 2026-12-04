@@ -5,8 +5,8 @@ import { useI18n } from "vue-i18n";
 
 import UiFindBar from "../../../../../../shared/ui/UiFindBar.vue";
 import UiOutlineRail from "../../../../../../shared/ui/UiOutlineRail.vue";
-import { selectAndRevealSpaceNode } from "../../../../canvas/selection-actions";
-import { sanitizeCitationLinkElements } from "../../../../knowledge/model/citation-trigger";
+import { selectAndRevealSpaceNode } from "../../../../canvas/workbench/selection-actions";
+import { sanitizeCitationLinkElements } from "../../../../model/knowledge/citation-trigger";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../../../session/space-store";
 import { pdfBookmarksToOutlineItems, resolveActivePdfBookmarkId } from "../pdf-outline";

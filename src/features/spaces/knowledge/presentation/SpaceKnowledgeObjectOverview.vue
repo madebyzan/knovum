@@ -6,10 +6,10 @@ import { useI18n } from "vue-i18n";
 
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import { selectAndRevealSpaceNode } from "../../canvas/selection-actions";
+import { selectAndRevealSpaceNode } from "../../canvas/workbench/selection-actions";
+import { systemKnowledgeObjectKind } from "../../model/knowledge/object-types";
 import type { SpaceKnowledgeObjectPayload } from "../../model/nodes/node-payload";
 import { useSpaceStore } from "../../session/space-store";
-import { systemKnowledgeObjectKind } from "../model/object-types";
 import { useSpaceObjectTypesQuery } from "../queries/use-space-object-types-query";
 
 const props = withDefaults(

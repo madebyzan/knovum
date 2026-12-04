@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, ref } from "vue";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
-import type { GroundedCitation } from "../../../knowledge/model/schema/grounded-citation";
+import type { GroundedCitation } from "../../../model/knowledge/schema/grounded-citation";
 import SpaceCitationPreview from "../SpaceCitationPreview.vue";
 import {
   CITATION_HOVER_CLOSE_DELAY_MS,

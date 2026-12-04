@@ -10,11 +10,11 @@ import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
 import UiCollapsibleClamp from "../../../../shared/ui/UiCollapsibleClamp.vue";
 import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
-import { groundedCitationPeekTarget } from "../../knowledge/model/grounded-citation";
+import { groundedCitationPeekTarget } from "../../model/knowledge/grounded-citation";
 import {
   groundedCitationSchema,
   type GroundedCitation,
-} from "../../knowledge/model/schema/grounded-citation";
+} from "../../model/knowledge/schema/grounded-citation";
 import { useSpaceStore } from "../../session/space-store";
 import { followConversationLink } from "../conversation-links";
 import { useAnswerCapture } from "../use-answer-capture";

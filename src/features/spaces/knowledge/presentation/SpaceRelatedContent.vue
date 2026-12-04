@@ -7,8 +7,8 @@ import { useI18n } from "vue-i18n";
 
 import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import { spaceCanvasOverviewSource } from "../../assets/node-preview-source";
-import { nodeIcon } from "../../canvas/presentation/node-icon";
-import { selectAndRevealSpaceNode } from "../../canvas/selection-actions";
+import { nodeIcon } from "../../canvas/workbench/presentation/node-icon";
+import { selectAndRevealSpaceNode } from "../../canvas/workbench/selection-actions";
 import SpaceInspectorSection from "../../reading/host/info/presentation/SpaceInspectorSection.vue";
 import { useSpaceStore } from "../../session/space-store";
 import { useRelatedContent } from "../queries/use-related-content";

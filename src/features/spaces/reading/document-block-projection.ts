@@ -1,5 +1,5 @@
-import type { KnowledgeLocation } from "../knowledge/model/schema/chunk";
-import type { KnowledgeChunk } from "../knowledge/model/schema/persisted-chunk";
+import type { KnowledgeLocation } from "../model/knowledge/schema/chunk";
+import type { KnowledgeChunk } from "../model/knowledge/schema/persisted-chunk";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import { defaultSourceLocation } from "./source-reader-target";
 

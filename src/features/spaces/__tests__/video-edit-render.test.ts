@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../shared/__tests__/support/deferred";
 import type { RenderVideoEditRequest } from "../../../shared/contracts/generated/spaces/RenderVideoEditRequest";
 import type { VideoEditProgress } from "../../../shared/contracts/generated/spaces/VideoEditProgress";
-import { isSpaceNodeOpenable } from "../canvas/selection-actions";
+import { isSpaceNodeOpenable } from "../canvas/workbench/selection-actions";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceVideoPayload } from "../model/nodes/node-payload";
 import type { useSpaceStore } from "../session/space-store";

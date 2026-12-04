@@ -7,7 +7,7 @@ import type { EditorContextReference } from "../../../../shared/contracts/genera
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import UiSearchInput from "../../../../shared/ui/UiSearchInput.vue";
-import { nodeIcon } from "../../canvas/presentation/node-icon";
+import { nodeIcon } from "../../canvas/workbench/presentation/node-icon";
 import { filterSpaceAiReferences, type SpaceAiReferenceCandidate } from "../tiptap-space-references";
 
 const props = defineProps<{

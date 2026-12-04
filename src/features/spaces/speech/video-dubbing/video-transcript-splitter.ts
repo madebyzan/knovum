@@ -1,4 +1,4 @@
-import type { SpaceMediaTranscript, SpaceTranscriptSegment } from "../../media/schema/transcript";
+import type { SpaceMediaTranscript, SpaceTranscriptSegment } from "../../model/media/transcript";
 import type { VideoLineDraft } from "./video-dubbing-draft";
 
 export const DIALOGUE_PAUSE_SPLIT_THRESHOLD_MS = 1200;

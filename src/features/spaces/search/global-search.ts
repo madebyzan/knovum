@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import { knowledgeSearchMatchSchema } from "../knowledge/model/schema/search-match";
 import { searchSpaceKnowledgeHybrid } from "../knowledge/queries/hybrid-search";
+import { knowledgeSearchMatchSchema } from "../model/knowledge/schema/search-match";
 import type { GlobalSearchMatch } from "./search-match";
 import { markSpaceSubstring, searchTerms } from "./search-snippet";
 

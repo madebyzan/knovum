@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../../foundation/errors/error-format";
-import { getCanvasEditorSession } from "../../../../canvas/editor-session";
+import { getCanvasEditorSession } from "../../../../canvas/workbench/editor-session";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../../../session/space-store";
 import type { PdfNormalizedRect } from "../../../pdf-rect-geometry";

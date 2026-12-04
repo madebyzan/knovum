@@ -3,7 +3,7 @@ import type { LocalModelCapability } from "../../../../shared/contracts/generate
 import type { LocalModelId } from "../../../../shared/contracts/generated/ai/LocalModelId";
 import type { ImageOperationCapabilities } from "../../../../shared/contracts/generated/spaces/ImageOperationCapabilities";
 import type { ImageOperationTargetOption } from "../../../../shared/contracts/generated/spaces/ImageOperationTargetOption";
-import { createSpaceNode } from "../../canvas/node";
+import { createSpaceNode } from "../../canvas/core/node";
 import { decideCreationIntents } from "../../derivation/catalog/creation-intent-definitions";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";
 

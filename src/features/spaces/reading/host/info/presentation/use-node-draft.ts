@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
 
-import { useNodeOperationGate } from "../../../../canvas/use-node-operation-gate";
+import { useNodeOperationGate } from "../../../../canvas/workbench/use-node-operation-gate";
 import { useNodeOperationDraftsStore } from "../../../../session/node-operation-drafts-store";
 
 export function useNodeDraft(nodeId: Readonly<Ref<string>>) {

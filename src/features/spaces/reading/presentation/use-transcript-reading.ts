@@ -5,8 +5,8 @@ import { useI18n } from "vue-i18n";
 
 import { formatDurationMs } from "../../../../foundation/media/format-duration";
 import type { UiOutlineItem } from "../../../../shared/ui/UiOutlineRail.vue";
-import type { KnowledgeLocator } from "../../knowledge/model/schema/chunk";
 import { buildSpeakerMap } from "../../media/speaker-display";
+import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceAudioPayload, SpaceVideoPayload } from "../../model/nodes/node-payload";
 import { useTranscriptVirtualizer } from "./use-transcript-virtualizer";

@@ -1,4 +1,4 @@
-import type { SpaceMediaTranscript } from "./schema/transcript";
+import type { SpaceMediaTranscript } from "../model/media/transcript";
 
 const SPEAKER_DOT_CLASSES = [
   "bg-blue-500",

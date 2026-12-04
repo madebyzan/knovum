@@ -7,7 +7,7 @@ import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
-import type { SpaceObjectFieldDefinition, SpaceObjectFieldKind } from "../model/object-types";
+import type { SpaceObjectFieldDefinition, SpaceObjectFieldKind } from "../../model/knowledge/object-types";
 
 const props = defineProps<{
   field: SpaceObjectFieldDefinition;

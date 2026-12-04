@@ -1,6 +1,6 @@
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import type { OutputFrame } from "../../../../shared/contracts/generated/spaces/OutputFrame";
-import type { CanvasPoint, CanvasRect } from "../../canvas/contracts/canvas-editor-port";
+import type { CanvasPoint, CanvasRect } from "../../canvas/core/contracts/canvas-editor-port";
 import { generatorFrameSize, type GeneratorKind, type GeneratorRequest } from "./generator-kinds";
 
 /**

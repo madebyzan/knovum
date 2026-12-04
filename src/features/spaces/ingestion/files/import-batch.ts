@@ -1,7 +1,7 @@
 import pLimit from "p-limit";
 
 import type { SpaceImportSourceAccess } from "../../assets/asset-operations";
-import { spaceNodeDimensions } from "../../canvas/node-size";
+import { spaceNodeDimensions } from "../../canvas/core/node-size";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type {
   PreparedSpaceImportOperation,

@@ -1,8 +1,8 @@
 import type { Editor } from "@tiptap/vue-3";
 import type { Ref } from "vue";
 
-import { applySpaceNodeContent } from "../canvas/node";
-import { isSpaceEditorNode } from "../canvas/node-capabilities";
+import { applySpaceNodeContent } from "../canvas/core/node";
+import { isSpaceEditorNode } from "../canvas/core/node-capabilities";
 import { useSpaceStore } from "../session/space-store";
 import { useEditorAutosave } from "../workspace/use-editor-autosave";
 import type { DocumentSession } from "./document-session-store";

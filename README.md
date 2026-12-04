@@ -268,7 +268,7 @@ A Rust core owns data, inference, and OS integration; a Vue 3 renderer owns inte
 
 **Tauri 2 · Rust · Vue 3 · TypeScript · SQLite (sqlx) · LanceDB · Candle · ONNX Runtime · whisper.cpp · Konva · Tailwind CSS v4**
 
-Read more in [docs/system-architecture.md](docs/system-architecture.md), the [documentation map](docs/README.md), and the product design contract in [DESIGN.md](DESIGN.md).
+Read more in [docs/system-architecture.md](docs/system-architecture.md), the [documentation map](docs/README.md), [docs/ui-system.md](docs/ui-system.md), and [docs/spaces.md](docs/spaces.md).
 
 ## Contributing
 

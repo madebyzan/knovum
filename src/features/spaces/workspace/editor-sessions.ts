@@ -1,4 +1,4 @@
-import { isSpaceEditorNode, type SpaceEditorNode } from "../canvas/node-capabilities";
+import { isSpaceEditorNode, type SpaceEditorNode } from "../canvas/core/node-capabilities";
 import { useDocumentSessionStore } from "../document-editing/document-session-store";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceVideoPayload } from "../model/nodes/node-payload";

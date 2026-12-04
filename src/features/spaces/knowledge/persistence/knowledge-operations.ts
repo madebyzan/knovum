@@ -1,8 +1,8 @@
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
-import type { SpaceKnowledgeHealthIssue } from "../model/health";
-import type { SpaceKnowledgeObjectType } from "../model/object-types";
-import type { SpaceKnowledgeEvent, SpaceProvenance } from "../model/provenance";
-import type { KnowledgeLocator } from "../model/schema/chunk";
+import type { SpaceKnowledgeHealthIssue } from "../../model/knowledge/health";
+import type { SpaceKnowledgeObjectType } from "../../model/knowledge/object-types";
+import type { SpaceKnowledgeEvent, SpaceProvenance } from "../../model/knowledge/provenance";
+import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 
 export interface ObjectTypeWriteInput {
   id: string;

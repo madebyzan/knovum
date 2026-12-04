@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
 import { transcriptFixture } from "../../../__tests__/support/media-transcript-fixture";
-import { createSpaceNode } from "../../../canvas/node";
+import { createSpaceNode } from "../../../canvas/core/node";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceVideoPayload } from "../../../model/nodes/node-payload";
 import SpaceTranscriptReadingSurface from "../SpaceTranscriptReadingSurface.vue";

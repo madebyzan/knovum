@@ -7,9 +7,13 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
+import {
+  changedSources,
+  currentSourceRevision,
+  type SpaceProvenance,
+} from "../../model/knowledge/provenance";
 import SpaceInspectorSection from "../../reading/host/info/presentation/SpaceInspectorSection.vue";
 import { useSpaceStore } from "../../session/space-store";
-import { changedSources, currentSourceRevision, type SpaceProvenance } from "../model/provenance";
 import { reviewProvenance } from "../provenance-actions";
 import { useSpaceProvenanceQuery } from "../queries/use-space-provenance-query";
 

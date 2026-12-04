@@ -5,7 +5,7 @@ import type { GroundedDocumentMetadata as WireMetadata } from "../../../../share
 import {
   groundedCitationSchema,
   type GroundedCitation,
-} from "../../knowledge/model/schema/grounded-citation";
+} from "../../model/knowledge/schema/grounded-citation";
 
 export type GroundedDocumentMetadata = Omit<WireMetadata, "citations"> & { citations: GroundedCitation[] };
 

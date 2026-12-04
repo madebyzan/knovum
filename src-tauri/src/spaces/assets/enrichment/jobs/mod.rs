@@ -12,7 +12,9 @@ pub(crate) mod scheduler;
 #[cfg(test)]
 mod tests;
 
-pub use job::{EnqueueEnrichmentJobRequest, EnrichmentJobProjection, EnrichmentJobState};
+#[cfg(any(test, feature = "contract-codegen"))]
+pub use job::EnrichmentJobState;
+pub use job::{EnqueueEnrichmentJobRequest, EnrichmentJobProjection};
 
 use tauri::{AppHandle, Runtime};
 

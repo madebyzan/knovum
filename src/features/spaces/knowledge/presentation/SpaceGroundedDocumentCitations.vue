@@ -4,9 +4,9 @@ import { useI18n } from "vue-i18n";
 import AiExecutionSourceLabel from "../../../../foundation/ai/AiExecutionSourceLabel.vue";
 import type { GroundedDocumentMetadata } from "../../derivation/document/metadata";
 import SpaceDerivationSources from "../../derivation/presentation/SpaceDerivationSources.vue";
+import { groundedCitationPeekTarget } from "../../model/knowledge/grounded-citation";
+import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 import { useSpaceStore } from "../../session/space-store";
-import { groundedCitationPeekTarget } from "../model/grounded-citation";
-import type { GroundedCitation } from "../model/schema/grounded-citation";
 
 defineProps<{ metadata: GroundedDocumentMetadata }>();
 const { d, t } = useI18n();

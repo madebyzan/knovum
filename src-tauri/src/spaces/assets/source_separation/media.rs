@@ -98,9 +98,7 @@ pub(super) fn workspace(app: &tauri::AppHandle, attempt_id: &str) -> Result<Path
     Ok(path)
 }
 
-pub(in crate::spaces) fn pcm_wav_metadata(
-    path: &Path,
-) -> Result<(u64, u64), String> {
+pub(in crate::spaces) fn pcm_wav_metadata(path: &Path) -> Result<(u64, u64), String> {
     let metadata = crate::media::wav::metadata(path)?;
     let expected =
         crate::spaces::speech_studio::audio_format::WavPrecision::Pcm16.spec(SAMPLE_RATE, 2);
@@ -139,9 +137,7 @@ pub(super) fn hash_file(
     crate::file_inspection::file_hex_digest_cancellable(path, &mut check_budget)
 }
 
-pub(crate) fn cleanup_stale_workspaces(
-    app: &tauri::AppHandle,
-) -> Result<(), String> {
+pub(crate) fn cleanup_stale_workspaces(app: &tauri::AppHandle) -> Result<(), String> {
     let root = app
         .path()
         .app_cache_dir()

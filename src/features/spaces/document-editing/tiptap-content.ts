@@ -1,4 +1,4 @@
-import type { TiptapJsonNode } from "./tiptap-document";
+import type { TiptapJsonNode } from "../model/tiptap-document";
 
 function plainTextTiptapContent(text: string): TiptapJsonNode {
   const lines = text.split(/\r?\n/u);

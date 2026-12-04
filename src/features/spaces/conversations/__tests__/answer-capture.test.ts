@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { stripCitationMarkers } from "../../knowledge/model/citation-markers";
+import { stripCitationMarkers } from "../../model/knowledge/citation-markers";
 import { answerTitle, markdownFromAnswer, quotedFollowUp } from "../answer-capture";
 
 describe("answer capture", () => {

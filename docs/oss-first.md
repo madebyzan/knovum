@@ -338,7 +338,7 @@ Upstream references: [Rust MCP SDK](https://github.com/modelcontextprotocol/rust
 [Agent Plugins](https://agent-plugins.org/) and [Skills](https://skills.sh/).
 
 Protocol and authority boundaries are defined in [system-architecture.md](system-architecture.md)
-and [secrets.md](secrets.md). Exact package versions and license gates remain lockfile- and
+and [data-ownership.md](data-ownership.md#credentials-and-secretsdb). Exact package versions and license gates remain lockfile- and
 [dependency-policy.md](dependency-policy.md)-owned.
 
 ### Bundled extension workflows

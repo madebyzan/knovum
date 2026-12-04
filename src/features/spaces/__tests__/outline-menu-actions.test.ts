@@ -25,8 +25,8 @@ vi.mock("@tauri-apps/api/menu", () => ({
 vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => ({ label: "main" }) }));
 vi.mock("@tauri-apps/plugin-log", () => ({ error: vi.fn<(message: string) => Promise<void>>() }));
 vi.mock("../session/space-store", () => ({ useSpaceStore: () => store }));
-vi.mock("../canvas/editor-session", () => ({ getCanvasEditorSession: () => editor }));
-vi.mock("../canvas/use-node-operation-gate", () => ({
+vi.mock("../canvas/workbench/editor-session", () => ({ getCanvasEditorSession: () => editor }));
+vi.mock("../canvas/workbench/use-node-operation-gate", () => ({
   useNodeOperationGate: () => ({ allows: () => true }),
 }));
 vi.mock("reka-ui", async (importOriginal) => ({

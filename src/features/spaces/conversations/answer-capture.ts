@@ -1,4 +1,4 @@
-import { stripCitationMarkers } from "../knowledge/model/citation-markers";
+import { stripCitationMarkers } from "../model/knowledge/citation-markers";
 import type { SpaceMarkdownPayload } from "../model/nodes/node-payload";
 import { truncateUtf16 } from "../model/text";
 

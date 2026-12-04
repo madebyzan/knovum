@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { createSpaceNode } from "../canvas/node";
-import { canvasSelectionProductState } from "../canvas/presentation/selection/selection-product-state";
+import { createSpaceNode } from "../canvas/core/node";
+import { canvasSelectionProductState } from "../canvas/workbench/presentation/selection/selection-product-state";
 import { createSpaceNotePayload } from "../document-editing/tiptap-content";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
 

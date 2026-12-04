@@ -4,7 +4,7 @@ import {
   relationKinds,
   relationStatuses,
 } from "../../../../shared/contracts/generated/spaces/contract-values";
-import { savedViewFilterSchema } from "../../knowledge/model/schema/saved-view-filter";
+import { savedViewFilterSchema } from "../../model/knowledge/schema/saved-view-filter";
 
 export const sceneSchema = z
   .object({

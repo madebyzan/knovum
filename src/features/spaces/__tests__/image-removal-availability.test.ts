@@ -28,7 +28,7 @@ const context = vi.hoisted(() => ({
   derive: vi.fn<(...args: unknown[]) => Promise<void>>(),
 }));
 vi.mock("../session/space-store", () => ({ useSpaceStore: () => context.space! }));
-vi.mock("../canvas/use-node-operation-gate", () => ({
+vi.mock("../canvas/workbench/use-node-operation-gate", () => ({
   useNodeOperationGate: () => ({ allows: () => context.allowed }),
 }));
 vi.mock("../derivation/image-operation", () => ({ deriveImage: context.derive }));
@@ -45,8 +45,8 @@ vi.mock("vue-i18n", async (importOriginal) => ({
   ...(await importOriginal<typeof VueI18n>()),
   useI18n: () => ({ t: (key: string) => key }),
 }));
-import { useImageNodeBarState } from "../canvas/presentation/images/use-image-node-bar-state";
 import { useImageRemovalSessionStore } from "../derivation/image-removal-session-store";
+import { useImageNodeBarState } from "../image-editing/presentation/canvas/use-image-node-bar-state";
 import SpaceCanvasObjectRemoval from "../image-editing/presentation/SpaceCanvasObjectRemoval.vue";
 import SpaceImageObjectRemovalControls from "../image-editing/presentation/SpaceImageObjectRemovalControls.vue";
 

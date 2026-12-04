@@ -1,4 +1,4 @@
-import type { CanvasPalette } from "../use-canvas-palette";
+import type { CanvasPalette } from "../workbench/use-canvas-palette";
 import type { MinimapNode, MinimapRelation, MinimapScene, MinimapSection } from "./minimap-scene";
 import type { MinimapDimensions, MinimapTransform } from "./minimap-transform";
 

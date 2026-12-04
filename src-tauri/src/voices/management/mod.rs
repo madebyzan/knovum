@@ -3,9 +3,11 @@ mod contracts;
 mod delete;
 mod repository;
 
+#[cfg(any(test, feature = "contract-codegen"))]
+pub use contracts::VoiceRevision;
 pub use contracts::{
     ArchiveVoiceProfileRequest, DeleteVoiceProfileRequest, RenameVoiceProfileRequest,
-    ReviseVoiceProfileRequest, UnarchiveVoiceProfileRequest, VoiceProfileHistory, VoiceRevision,
+    ReviseVoiceProfileRequest, UnarchiveVoiceProfileRequest, VoiceProfileHistory,
 };
 
 use crate::{foundation::app_error::AppError, spaces::db};

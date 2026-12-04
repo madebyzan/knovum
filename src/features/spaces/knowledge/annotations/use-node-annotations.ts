@@ -6,14 +6,14 @@ import { toast } from "vue-sonner";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { AnnotationKind } from "../../../../shared/contracts/generated/spaces/AnnotationKind";
 import type { AnnotationStyle } from "../../../../shared/contracts/generated/spaces/AnnotationStyle";
-import { getCanvasEditorSession } from "../../canvas/editor-session";
+import { getCanvasEditorSession } from "../../canvas/workbench/editor-session";
 import { addPassageNode } from "../../ingestion/files/passage-capture";
 import { noteFromPlainText } from "../../ingestion/files/text-import";
+import { currentSourceRevision } from "../../model/knowledge/provenance";
+import type { KnowledgeLocation } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { buildSourceReaderLocator } from "../../reading/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
-import { currentSourceRevision } from "../model/provenance";
-import type { KnowledgeLocation } from "../model/schema/chunk";
 import {
   createNodeAnnotation,
   deleteNodeAnnotation,

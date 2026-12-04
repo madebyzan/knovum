@@ -13,9 +13,9 @@ Before adding a non-trivial capability or custom subsystem, follow `docs/oss-fir
 `docs/architecture.md` and `.dependency-cruiser.cjs` own dependency rules:
 
 - `app/` composes the product and sets application-wide policy; `foundation/` owns cross-cutting infrastructure; `shell/` owns desktop workbench chrome.
-- `features/<name>/` owns business behavior; `shared/contracts/` holds stable neutral contracts; `shared/ui/` holds durable Knovum visual compositions.
-- Features do not import other features, `app/`, or `shell/`. Avoid catch-all `services`, `utils`, `helpers`, `composables`, or `platform` directories, barrel `index.ts` files, rename-only vendor wrappers, and universal services/composables spanning unrelated responsibilities.
-- Keep files focused. Existing gates cap TS/Vue files at 180 lines and complexity at 10; review function size by responsibility and complexity.
+- `features/<name>/` owns business behavior (`spaces`, `voices`, `settings`, `extensions`, `dictation`); `shared/contracts/generated/` is the single generated contract root; `shared/ui/` holds durable Knovum visual compositions; `shared/rich-content/` owns Markdown/Mermaid rendering.
+- Features do not import other features, `app/`, or `shell/`, and `app/` may only import top-level public feature entrypoints. Avoid catch-all `services`, `utils`, `helpers`, `composables`, or `platform` directories, barrel `index.ts` files, rename-only vendor wrappers, and universal services/composables spanning unrelated responsibilities.
+- Keep files focused. Existing gates cap TS/Vue files at 250 lines and complexity at 10; Vue components and `presentation/` modules may not import `@tauri-apps/*`, raw IPC modules, or persistence adapters directly (`src/foundation/desktop/` owns WebView desktop integration). Review function size by responsibility and complexity.
 
 ## Vue, data, and security
 
@@ -36,7 +36,7 @@ For UI work, use `docs/ui-system.md` and its token source, `src/styles/tokens.cs
 
 ## Verification and documentation
 
-Use Oxc tooling; do not add ESLint or Prettier. Run focused checks for the changed behavior and fix failures caused by the change. For substantial web or Rust changes, use `pnpm check:web` or `pnpm check:rust` respectively; `pnpm check` covers both. Release and desktop-lifecycle changes also need real Tauri builds on macOS and Windows. E2E selectors must not depend on translated visible strings.
+Use Oxc tooling; do not add ESLint or Prettier. Run focused checks for the changed behavior and fix failures caused by the change. For substantial web or Rust changes, use `pnpm check:web` (which also runs `scripts/check-docs-links.mjs`) or `pnpm check:rust` (which includes `src-tauri/src/architecture_tests.rs`) respectively; `pnpm check` covers web, Rust, Python, and `pnpm contracts:check`. Release and desktop-lifecycle changes also need real Tauri builds on macOS and Windows. E2E selectors must not depend on translated visible strings.
 
 For routine Rust verification, use the manifest's default profiles and the checkout's normal target directory. Serialize builds that share a target instead of copying/cloning target directories to bypass Cargo locks. Avoid ad hoc `RUSTFLAGS`, `CARGO_INCREMENTAL`, or profile overrides that create separate artifact sets; use the documented `debugging` profile only when full debugger information is required. Never clean a target while a build or desktop development process is using it. Development build and cache-reclamation guidance lives in `docs/packaging.md`.
 

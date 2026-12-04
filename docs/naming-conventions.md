@@ -378,7 +378,7 @@ An app command has four touch points, and missing any one of them makes it unrea
 
 1. the `#[tauri::command]` function itself;
 2. the `tauri::generate_handler![...]` list in `src-tauri/src/app/mod.rs`;
-3. a manual `commands.allow` entry in `src-tauri/permissions/<feature>.toml` and a capability grant
+3. a plugin permission grant in `src-tauri/capabilities/<feature>.json` (registered in `src-tauri/tauri.conf.json` and `src-tauri/build.rs`)
    naming that permission;
 4. a Renderer `invoke("<verb>_<entity>")` literal.
 

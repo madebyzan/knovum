@@ -2,8 +2,8 @@ import { watchDebounced } from "@vueuse/core";
 import { computed } from "vue";
 
 import { queryClient } from "../../../foundation/query/query-client";
+import { sourceUpdateCounts } from "../model/knowledge/health";
 import { useSpaceStore } from "../session/space-store";
-import { sourceUpdateCounts } from "./model/health";
 import { SPACE_KNOWLEDGE_QUERY_KEYS } from "./queries/query-options";
 import { useSpaceKnowledgeHealthQuery } from "./queries/use-space-knowledge-health-query";
 

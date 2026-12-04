@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { canvasNodeInteraction } from "../canvas/canvas-node-interaction";
-import { projectSelectionTransformPolicy } from "../canvas/konva/selection/selection-transform-policy";
-import { createSpaceNode } from "../canvas/node";
+import { canvasNodeInteraction } from "../canvas/core/canvas-node-interaction";
+import { createSpaceNode } from "../canvas/core/node";
+import { projectSelectionTransformPolicy } from "../canvas/engine-konva/selection/selection-transform-policy";
 import { createSpaceNotePayload, createSpaceTextPayload } from "../document-editing/tiptap-content";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 

@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 vi.mock("../session/space-store", () => ({ useSpaceStore: () => mocks.store }));
-vi.mock("../canvas/use-context-dock", () => ({ useContextDock: () => ({}) }));
+vi.mock("../canvas/workbench/use-context-dock", () => ({ useContextDock: () => ({}) }));
 vi.mock("../document-editing/tiptap-text-statistics", () => ({
   createTiptapTextStatistics: () => ({
     wordCount: 0,

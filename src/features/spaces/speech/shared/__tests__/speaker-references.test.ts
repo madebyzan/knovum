@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { SpaceMediaTranscript } from "../../../media/schema/transcript";
+import type { SpaceMediaTranscript } from "../../../model/media/transcript";
 import { speakerReferences } from "../speaker-references";
 
 function transcript(segments: Array<[speakerId: string | null, startMs: number, endMs: number]>) {

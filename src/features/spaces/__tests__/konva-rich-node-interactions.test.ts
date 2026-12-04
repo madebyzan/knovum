@@ -7,9 +7,9 @@ import { defineComponent, nextTick, shallowRef } from "vue";
 
 import { i18n } from "../../../foundation/i18n/instance";
 import type { EnrichmentJobProjection } from "../../../shared/contracts/generated/spaces/EnrichmentJobProjection";
-import SpaceCanvasMedia from "../canvas/presentation/nodes/SpaceCanvasMedia.vue";
-import SpaceCanvasNodeStatus from "../canvas/presentation/nodes/SpaceCanvasNodeStatus.vue";
-import SpaceCanvasNote from "../canvas/presentation/nodes/SpaceCanvasNote.vue";
+import SpaceCanvasMedia from "../canvas/workbench/presentation/nodes/SpaceCanvasMedia.vue";
+import SpaceCanvasNodeStatus from "../canvas/workbench/presentation/nodes/SpaceCanvasNodeStatus.vue";
+import SpaceCanvasNote from "../canvas/workbench/presentation/nodes/SpaceCanvasNote.vue";
 import { createSpaceNotePayload } from "../document-editing/tiptap-content";
 import { enrichmentProjectionKey } from "../enrichment/enrichment-projection-key";
 import type { SpaceCanvasTextPayload } from "../model/nodes/capabilities";

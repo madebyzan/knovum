@@ -1,8 +1,8 @@
 import { inject, onScopeDispose, watch, type Ref } from "vue";
 
-import type { CanvasPoint, CanvasViewport } from "../../../canvas/contracts/canvas-editor-port";
-import { canvasOverlayCameraKey } from "../../../canvas/contracts/canvas-overlay-camera";
-import { getCanvasEditorSession } from "../../../canvas/editor-session";
+import type { CanvasPoint, CanvasViewport } from "../../../canvas/core/contracts/canvas-editor-port";
+import { canvasOverlayCameraKey } from "../../../canvas/engine-konva/canvas-overlay-camera";
+import { getCanvasEditorSession } from "../../../canvas/workbench/editor-session";
 
 /**
  * Anchors a 1:1 viewport-space floating surface directly beneath a canvas world point using

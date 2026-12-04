@@ -3,7 +3,7 @@ import { StarterKit } from "@tiptap/starter-kit";
 import { Editor } from "@tiptap/vue-3";
 import { describe, expect, it } from "vitest";
 
-import { createSpaceNode } from "../../canvas/node";
+import { createSpaceNode } from "../../canvas/core/node";
 import { extractEditorDocumentContext } from "../tiptap-ai-context";
 import { findActiveMentionToken, stripMentionToken } from "../tiptap-ai-mention";
 import { createSpaceNotePayload } from "../tiptap-content";

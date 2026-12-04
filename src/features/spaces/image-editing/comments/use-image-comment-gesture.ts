@@ -1,7 +1,7 @@
 import { clamp } from "es-toolkit";
 import { shallowRef } from "vue";
 
-import { viewportToLocalPoint } from "../../canvas/viewport-to-local-point";
+import { viewportToLocalPoint } from "../../canvas/core/viewport-to-local-point";
 import type { SpaceImageComment } from "../../model/nodes/node-payload";
 import { useImageCommentSessionStore } from "./image-comment-session-store";
 

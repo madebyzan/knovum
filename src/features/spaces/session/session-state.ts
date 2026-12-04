@@ -1,6 +1,8 @@
+import { getActivePinia, storeToRefs } from "pinia";
 import { computed } from "vue";
 
 import { createSpaceMediaState } from "../media/media-state";
+import { useSpacePlaybackStore } from "../media/playback-store";
 import { createSpaceHistoryState } from "../structure/history/history-state";
 import { createWorkbenchNavigationState } from "../workspace/navigation-history";
 import { spaceWorkbenchCapabilities } from "../workspace/space-surface";
@@ -12,6 +14,7 @@ export function createSpaceState() {
   const ui = createSpaceUiState();
   const content = createSpaceContentState();
   const workbench = createSpaceWorkbenchTabs(content);
+  const playback = getActivePinia() ? storeToRefs(useSpacePlaybackStore()) : createSpaceMediaState();
   return {
     ...content,
     ...workbench,
@@ -19,7 +22,7 @@ export function createSpaceState() {
     workbench: computed(() =>
       spaceWorkbenchCapabilities(workbench.surface.value, Boolean(workbench.activeSpaceId.value)),
     ),
-    ...createSpaceMediaState(),
+    ...playback,
     ...createSpaceHistoryState(),
     ...createWorkbenchNavigationState(),
   };
@@ -27,17 +30,6 @@ export function createSpaceState() {
 
 export type SpaceState = ReturnType<typeof createSpaceState>;
 
-/**
- * Public store bindings exposed to the rest of the app.
- *
- * A handful of fields are deliberately kept out of the public surface
- * because they must only be mutated through a dedicated action rather than
- * assigned directly from a template/component (e.g. `thumbnailDirty` is
- * only toggled via `markCanvasOverviewDirty()`, navigation history only via
- * `recordWorkbenchNavigation()`). Everything else in `SpaceState` is
- * exposed automatically, so adding a new state field never requires a
- * second manual edit here to actually make it reachable from the store.
- */
 const INTERNAL_ONLY_STATE_KEYS = [
   "thumbnailDirty",
   "workspaceDestination",

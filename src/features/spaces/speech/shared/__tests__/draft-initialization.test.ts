@@ -3,7 +3,7 @@ import { effectScope, nextTick, shallowRef } from "vue";
 
 import type { SpeechProjectSnapshot } from "../../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import type { VoiceLibraryRevision } from "../../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
-import type { SpaceMediaTranscript } from "../../../media/schema/transcript";
+import type { SpaceMediaTranscript } from "../../../model/media/transcript";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import { useAudiobookDraft } from "../../audiobook/use-audiobook-draft";
 import { useVideoDubbingDraft } from "../../video-dubbing/use-video-dubbing-draft";

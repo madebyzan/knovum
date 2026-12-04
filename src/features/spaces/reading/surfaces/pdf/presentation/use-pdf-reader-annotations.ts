@@ -1,10 +1,10 @@
 import { computed, shallowRef, type ComputedRef, type Ref, type ShallowRef } from "vue";
 
 import type { InkStroke } from "../../../../../../shared/contracts/generated/spaces/InkStroke";
-import { selectAndRevealSpaceNode } from "../../../../canvas/selection-actions";
+import { selectAndRevealSpaceNode } from "../../../../canvas/workbench/selection-actions";
 import type { SpaceNodeAnnotation } from "../../../../knowledge/annotations/annotation-operations";
 import { useNodeAnnotations } from "../../../../knowledge/annotations/use-node-annotations";
-import type { KnowledgeLocation } from "../../../../knowledge/model/schema/chunk";
+import type { KnowledgeLocation } from "../../../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import type { PdfNormalizedRect } from "../../../pdf-rect-geometry";
 import type { PdfReaderSession } from "../pdf-editor-params";

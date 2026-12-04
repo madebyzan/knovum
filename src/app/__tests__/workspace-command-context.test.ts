@@ -3,7 +3,7 @@ import { createPinia } from "pinia";
 import { expect, it, vi } from "vitest";
 import { defineComponent, h, reactive, shallowRef } from "vue";
 
-import { useContextDock } from "../../features/spaces/canvas/use-context-dock";
+import { useContextDock } from "../../features/spaces/canvas/workbench/use-context-dock";
 import { useSpacesWorkspace } from "../../features/spaces/use-spaces-workspace";
 import { i18n } from "../../foundation/i18n/instance";
 import type { WorkspaceDefinition } from "../../shared/contracts/workspace-definition";

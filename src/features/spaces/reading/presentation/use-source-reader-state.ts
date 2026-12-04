@@ -1,7 +1,7 @@
 import { computed, inject, shallowRef, watch, type Ref } from "vue";
 
 import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
-import { useCanvasSelectionProjection } from "../../canvas/use-canvas-selection-projection";
+import { useCanvasSelectionProjection } from "../../canvas/workbench/use-canvas-selection-projection";
 import { useSpaceStore } from "../../session/space-store";
 import {
   classifyReadableSource,

@@ -1,6 +1,6 @@
 import type { FileDrop } from "../../../../foundation/desktop/file-drop/events";
 import { i18n } from "../../../../foundation/i18n/instance";
-import type { CanvasPoint } from "../../canvas/contracts/canvas-editor-port";
+import type { CanvasPoint } from "../../canvas/core/contracts/canvas-editor-port";
 import { useSpaceStore } from "../../session/space-store";
 import { importSpaceBatch } from "./import-batch";
 import { spaceImportContext } from "./import-context";

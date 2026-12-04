@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import { watch } from "vue";
 
 import { i18n } from "../../../foundation/i18n/instance";
-import { createSpacePlacement } from "../canvas/navigation-requests";
+import { createSpacePlacement } from "../canvas/workbench/navigation-requests";
 import type { SpacePersistenceState } from "../workspace/persistence-state";
 import { syncInboxTitle } from "../workspace/space-title-actions";
 import { reconcileSpaceViewStructure } from "../workspace/space-view-session";

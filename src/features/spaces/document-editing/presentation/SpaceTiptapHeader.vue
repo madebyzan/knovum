@@ -10,7 +10,7 @@ import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiKbd from "../../../../shared/ui/UiKbd.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import UiSeparator from "../../../../shared/ui/UiSeparator.vue";
-import { nodeIcon } from "../../canvas/presentation/node-icon";
+import { nodeIcon } from "../../canvas/workbench/presentation/node-icon";
 import SpaceEditorSaveStatus from "../../workspace/presentation/SpaceEditorSaveStatus.vue";
 import type { EditorSaveStatus } from "../../workspace/use-editor-autosave";
 import { FormatToolbarIcon, PageWidthIcon } from "../editor-icons";

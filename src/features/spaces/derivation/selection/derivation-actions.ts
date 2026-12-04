@@ -1,7 +1,7 @@
 import type { Ref } from "vue";
 
 import type { ImageExecutionTarget } from "../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
-import type { CanvasRect } from "../../canvas/contracts/canvas-editor-port";
+import type { CanvasRect } from "../../canvas/core/contracts/canvas-editor-port";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { CreationIntentId } from "../catalog/creation-intent-definitions";
 import type { CreationSource } from "../catalog/creation-source";

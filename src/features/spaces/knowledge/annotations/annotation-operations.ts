@@ -6,7 +6,7 @@ import type { DeleteNodeAnnotationRequest } from "../../../../shared/contracts/g
 import type { ListNodeAnnotationsRequest } from "../../../../shared/contracts/generated/spaces/ListNodeAnnotationsRequest";
 import type { NodeAnnotation } from "../../../../shared/contracts/generated/spaces/NodeAnnotation";
 import type { UpdateNodeAnnotationRequest } from "../../../../shared/contracts/generated/spaces/UpdateNodeAnnotationRequest";
-import type { KnowledgeLocator } from "../model/schema/chunk";
+import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 
 export type SpaceNodeAnnotation = Omit<NodeAnnotation, "locator"> & {
   locator: KnowledgeLocator;

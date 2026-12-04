@@ -1,6 +1,6 @@
 import type { RelationKind } from "../../../shared/contracts/generated/spaces/RelationKind";
 import type { RelationStatus } from "../../../shared/contracts/generated/spaces/RelationStatus";
-import type { SpaceSavedViewFilter } from "../knowledge/model/saved-view-filter";
+import type { SpaceSavedViewFilter } from "../model/knowledge/saved-view-filter";
 
 export interface SpaceScene {
   id: string;

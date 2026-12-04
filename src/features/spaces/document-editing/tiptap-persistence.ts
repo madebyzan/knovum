@@ -1,6 +1,6 @@
 import { createKeyedSerialQueue } from "../../../shared/async/keyed-serial-queue";
 import { cleanSerializedMarkdown } from "../assets/markdown-document";
-import { unescapeCitationMarkers } from "../knowledge/model/citation-markers";
+import { unescapeCitationMarkers } from "../model/knowledge/citation-markers";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceMarkdownPayload, SpaceNotePayload, SpaceNodePayload } from "../model/nodes/node-payload";
 import { tiptapContentSchema } from "../model/nodes/schema/content";

@@ -1,8 +1,8 @@
 import { useTimeoutFn } from "@vueuse/core";
 import { onBeforeUnmount, shallowRef, type CSSProperties, type Ref } from "vue";
 
-import { findCitationTrigger } from "../../knowledge/model/citation-trigger";
-import type { GroundedCitation } from "../../knowledge/model/schema/grounded-citation";
+import { findCitationTrigger } from "../../model/knowledge/citation-trigger";
+import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 
 export const CITATION_HOVER_OPEN_DELAY_MS = 320;
 export const CITATION_HOVER_CLOSE_DELAY_MS = 180;

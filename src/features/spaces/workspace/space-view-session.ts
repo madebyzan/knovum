@@ -5,8 +5,8 @@ import type { CanvasBackgroundPattern } from "../../../shared/contracts/generate
 import { canvasBackgroundPatterns } from "../../../shared/contracts/generated/core/contract-values";
 import type { RelationKind } from "../../../shared/contracts/generated/spaces/RelationKind";
 import type { RelationStatus } from "../../../shared/contracts/generated/spaces/RelationStatus";
-import { snapshotSpaceQueryFilter } from "../knowledge/model/query-filter";
-import type { SpaceSavedViewFilter } from "../knowledge/model/saved-view-filter";
+import { snapshotSpaceQueryFilter } from "../model/knowledge/query-filter";
+import type { SpaceSavedViewFilter } from "../model/knowledge/saved-view-filter";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
 import { createStructureIndex, type StructureIndex } from "../model/structure/structure-index";
 import { reconcileGroupScopePath, sameGroupScopePath } from "../model/structure/structure-queries";

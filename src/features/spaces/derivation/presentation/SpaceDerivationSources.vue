@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 
 import type { DerivationSource } from "../../../../shared/contracts/generated/spaces/DerivationSource";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import { selectAndRevealSpaceNode } from "../../canvas/selection-actions";
+import { selectAndRevealSpaceNode } from "../../canvas/workbench/selection-actions";
 
 const props = defineProps<{ sources: readonly DerivationSource[] }>();
 const { t } = useI18n();

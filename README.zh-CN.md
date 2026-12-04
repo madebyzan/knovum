@@ -268,7 +268,7 @@ Rust 核心负责数据、推理和系统集成，Vue 3 渲染层负责交互，
 
 **Tauri 2 · Rust · Vue 3 · TypeScript · SQLite (sqlx) · LanceDB · Candle · ONNX Runtime · whisper.cpp · Konva · Tailwind CSS v4**
 
-更多内容见 [docs/system-architecture.md](docs/system-architecture.md)、[文档地图](docs/README.md) 和产品设计约定 [DESIGN.md](DESIGN.md)。
+更多内容见 [docs/system-architecture.md](docs/system-architecture.md)、[文档地图](docs/README.md)、[docs/ui-system.md](docs/ui-system.md) 和 [docs/spaces.md](docs/spaces.md)。
 
 ## 参与贡献
 

@@ -2,8 +2,8 @@
 import { ChevronRight } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
-import { knowledgeLocationLabel } from "../../knowledge/model/location-label";
-import type { GroundedCitation } from "../../knowledge/model/schema/grounded-citation";
+import { knowledgeLocationLabel } from "../../model/knowledge/location-label";
+import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 
 /** The sources an answer cites, each opening its passage while it is still current. */
 defineProps<{ citations: readonly GroundedCitation[] }>();

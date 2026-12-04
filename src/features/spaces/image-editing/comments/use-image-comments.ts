@@ -3,7 +3,7 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { useContextDock } from "../../canvas/use-context-dock";
+import { useContextDock } from "../../canvas/workbench/use-context-dock";
 import type { SpaceImageComment, SpaceImagePayload } from "../../model/nodes/node-payload";
 import { useSpaceStore } from "../../session/space-store";
 import { useImageCommentSessionStore } from "./image-comment-session-store";

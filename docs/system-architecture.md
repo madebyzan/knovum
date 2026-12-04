@@ -345,11 +345,7 @@ Connection configuration saves name and tool permission drafts together against 
 revision. A concurrent revision change retains the draft and requires explicit discard and
 reload; it never silently overwrites unsaved permissions.
 
-The application ships an offline, optional plugin catalog using the first-class `bundled` source.
-It offers knowledge-work, evidence-research, meeting-notes, document-delivery, study-companion,
-github-work, notion-work and linear-work. Users review and install chosen packages, then enable,
-disable or uninstall them as complete units. Catalog identities are stable and metadata comes from
-the package manifest. External marketplace releases cannot impersonate bundled packages.
+The application ships an offline, optional bundled skill package (`src-tauri/resources/agent-plugins/evidence-research`) using the first-class `bundled` source. Users review and install chosen packages, then enable, disable or uninstall them as complete units. Catalog identities are stable and metadata comes from the package manifest. External marketplace releases cannot impersonate bundled packages.
 Already-installed bundled content updates through the normal inspected revision publication path,
 retaining installation identity and enablement. Absent packages are never automatically reinstalled.
 GitHub uses its official remote MCP endpoint with a user-provided bearer credential; Notion and Linear
@@ -464,3 +460,12 @@ Model weights load lazily on the first admitted computation, under that computat
 Worker initialization validates the sealed runtime and capability identity within its startup budget;
 it does not spend that budget parsing model graphs or allocating model weights. The worker retains
 only its owning capability’s loaded engine until shutdown.
+
+## Long-running work and Task Center
+
+Task Center is a user-visible projection of long-running work and drives OS taskbar/Dock progress. It does not execute jobs, persist durable Run state or provide a universal runner.
+
+- **Enrichment and local compute permits:** Spaces enrichment runs in Rust independently of an open Space view. Before local model execution, the owning enrichment job or Run obtains a shared Rust compute permit. Cancelling revokes the owner Attempt's right to publish and notifies the private Rust `knovum-inference-worker` process; the permit is released only after that calculation ends or exits. [enrichment/use-enrichment-job-observation.ts](../src/features/spaces/enrichment/use-enrichment-job-observation.ts) observes `knovum://enrichment/updated` and `knovum://enrichment/failed` through `src/foundation/ipc/listen-event.ts`.
+- **Durable Run projection:** Spaces and global voice operations (`plugin:voices|*`) persist Builtin Agent and long media generation as durable Runs. [foundation/runs/run-observation.ts](../src/foundation/runs/run-observation.ts) observes `Channel<RunObservation>` via `plugin:spaces|observe_run`, while [foundation/runs/resource-run-observation.ts](../src/foundation/runs/resource-run-observation.ts) projects active Runs into Task Center and restores them after reload.
+- **Policy-driven step recovery:** Run step scheduling uses the persisted `recovery_policy` column on `spaces_run_steps` (migration `0012_run_step_recovery_policy.sql`) and registered `SchedulerHooks`, never hardcoded workflow or step-kind string literals. Speech workflows ([spaces/speech_studio/steps.rs](../src-tauri/src/spaces/speech_studio/steps.rs)) plan each step with the same Rust type its executor reads, using epoch-aware compare-and-swap writes for segment completion, output reservation, and publication.
+- **Task Center presentation:** [foundation/tasks/task-store.ts](../src/foundation/tasks/task-store.ts) owns presentation state, cancellation/open handlers, retry presentation and history trimming; feature executions own terminal outcomes and cleanup. Application composition restores active resource Runs on bootstrap ready, opening Spaces for Space-scoped Runs and the top-level Settings voice library (`src/features/voices/VoiceLibrarySettings.vue`) for Application-scoped voice Runs.

@@ -1,4 +1,4 @@
-import { runCanvasSessionTransition } from "../canvas/editor-session";
+import { runCanvasSessionTransition } from "../canvas/workbench/editor-session";
 import { releaseEditorTabs } from "./editor-tab-lifecycle";
 import { removeWorkbenchNavigation } from "./navigation-history";
 import { prepareEditorSessionClose } from "./session-participants";

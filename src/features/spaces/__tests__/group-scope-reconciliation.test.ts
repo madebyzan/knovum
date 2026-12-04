@@ -2,10 +2,10 @@ import { shallowMount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { shallowRef } from "vue";
 
-import CanvasGroupChrome from "../canvas/konva/rendering/CanvasGroupChrome.vue";
-import CanvasStructureInteractionLayer from "../canvas/konva/rendering/CanvasStructureInteractionLayer.vue";
-import { useCanvasMarqueeSelection } from "../canvas/konva/selection/use-canvas-marquee-selection";
-import type { CanvasPalette } from "../canvas/use-canvas-palette";
+import CanvasGroupChrome from "../canvas/engine-konva/rendering/CanvasGroupChrome.vue";
+import CanvasStructureInteractionLayer from "../canvas/engine-konva/rendering/CanvasStructureInteractionLayer.vue";
+import { useCanvasMarqueeSelection } from "../canvas/engine-konva/selection/use-canvas-marquee-selection";
+import type { CanvasPalette } from "../canvas/workbench/use-canvas-palette";
 import { createStructureIndex } from "../model/structure/structure-index";
 import { reconcileGroupScopePath } from "../model/structure/structure-queries";
 

@@ -4,13 +4,13 @@ import { computed, inject, provide } from "vue";
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import { pdfDocumentPath } from "../../assets/file-presentation";
 import SpaceCitationPreview from "../../conversations/presentation/SpaceCitationPreview.vue";
-import type { KnowledgeLocator } from "../../knowledge/model/schema/chunk";
-import type { KnowledgeChunk } from "../../knowledge/model/schema/persisted-chunk";
 import {
   CONTENT_KIND_DESCRIPTORS,
   resolveReadingSurfaceKey,
   type ReadingSurfaceKey,
 } from "../../model/content-kind-registry";
+import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
+import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SourceReaderKind } from "../source-reader-target";
 import { isSpreadsheetPayload } from "../spreadsheet-sheet-projection";

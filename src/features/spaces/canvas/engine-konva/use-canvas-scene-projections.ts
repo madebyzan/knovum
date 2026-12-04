@@ -1,0 +1,123 @@
+import { computed, type Ref } from "vue";
+
+import { derivedOutputCounts } from "../../model/relations/lineage";
+import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
+import { SECTION_HEADER_HEIGHT } from "../../model/structure/section-metrics";
+import { ancestorsOf, createStructureIndex } from "../../model/structure/structure-index";
+import { isStructureNodeEffectivelyLocked } from "../../model/structure/structure-queries";
+import type { WorldBounds } from "../../model/structure/world-bounds";
+import type { CanvasSurfaceProps } from "../core/contracts/canvas-surface";
+import { projectStructureCanvasDocument } from "../core/document/structure-canvas-document";
+import { projectStructureScene } from "../core/document/structure-scene-projection";
+import type { CanvasDocumentV1 } from "../core/schema/document";
+import { createCanvasScenePreviewIndex } from "./scene/scene-preview";
+import { projectCanvasScene } from "./scene/scene-projection";
+
+export function useCanvasSceneProjections(
+  props: CanvasSurfaceProps,
+  document: Readonly<Ref<CanvasDocumentV1>>,
+  temporarilyExpandedSectionId: Readonly<Ref<string | undefined>>,
+  previewSnapshot: Readonly<Ref<SpaceEditSnapshot | undefined>>,
+) {
+  const snapshot = computed(() => previewSnapshot.value ?? props.sceneInput.editSnapshot);
+  const structure = computed(() => snapshot.value.structure);
+  const nodes = computed(() => props.sceneInput.nodes);
+  const structureIndex = computed(() => createStructureIndex(structure.value));
+  const lockedNodeIds = computed(() => {
+    const index = structureIndex.value;
+    return new Set(
+      nodes.value.flatMap(({ id }) => {
+        const structureNodeId = index.structureNodeIdByNodeId.get(id);
+        if (!structureNodeId) return [];
+        return isStructureNodeEffectivelyLocked(structureNodeId, index) ? [id] : [];
+      }),
+    );
+  });
+  const structureScene = computed(() =>
+    projectStructureScene({
+      snapshot: snapshot.value,
+      nodes: props.sceneInput.nodes,
+      relations: props.sceneInput.relations,
+      temporarilyExpandedSectionIds: temporarilyExpandedSectionId.value
+        ? new Set([temporarilyExpandedSectionId.value])
+        : new Set(),
+    }),
+  );
+  const scene = computed(() =>
+    projectCanvasScene({
+      document: previewSnapshot.value
+        ? projectStructureCanvasDocument(snapshot.value, document.value.viewport)
+        : document.value,
+      nodes: props.sceneInput.nodes,
+      relations: props.sceneInput.relations,
+      lockedNodeIds: lockedNodeIds.value,
+      structure: structureScene.value,
+    }),
+  );
+  const relationBoundsById = computed(
+    () =>
+      new Map(
+        scene.value.relations.flatMap(({ midpoint, relations }) =>
+          relations.map(({ id }) => [id, { x: midpoint.x, y: midpoint.y, width: 0, height: 0 }] as const),
+        ),
+      ),
+  );
+  const structureBoundsById = computed(
+    () =>
+      new Map([
+        ...structureScene.value.content.map(
+          ({ bounds, structureNode }) => [structureNode.id, canvasBounds(bounds)] as const,
+        ),
+        ...structureScene.value.groups.map(({ bounds, group }) => [group.id, canvasBounds(bounds)] as const),
+        ...structureScene.value.sections.map(
+          ({ bounds, section, layout }) =>
+            [
+              section.id,
+              canvasBounds(
+                layout.collapsed && temporarilyExpandedSectionId.value !== section.id
+                  ? { ...bounds, bottom: bounds.top + SECTION_HEADER_HEIGHT }
+                  : bounds,
+              ),
+            ] as const,
+        ),
+      ]),
+  );
+  const groupScopeTitles = computed(() => {
+    const index = structureIndex.value;
+    return props.groupScopePath.map((structureNodeId) => {
+      const group = index.structureById.get(structureNodeId);
+      if (group?.kind !== "group") throw new Error(`Group scope is unavailable: ${structureNodeId}`);
+      return group.title;
+    });
+  });
+  function structureSelectionForNode(nodeId: string) {
+    const index = structureIndex.value;
+    const structureNodeId = index.structureNodeIdByNodeId.get(nodeId);
+    if (!structureNodeId) throw new Error(`Content structure is unavailable: ${nodeId}`);
+    const ancestors = ancestorsOf(structureNodeId, index);
+    const scopeId = props.groupScopePath.at(-1);
+    const scopeIndex = scopeId ? ancestors.findIndex(({ id }) => id === scopeId) : -1;
+    return ancestors.slice(scopeIndex + 1).find(({ kind }) => kind === "group")?.id;
+  }
+  return {
+    derivedOutputCountByNodeId: computed(() => derivedOutputCounts(props.sceneInput.relations)),
+    previewIndex: computed(() => createCanvasScenePreviewIndex(scene.value)),
+    groupScopeTitles,
+    lockedNodeIds,
+    relationBoundsById,
+    scene,
+    structureBoundsById,
+    structureIndex,
+    structureScene,
+    structureSelectionForNode,
+  };
+}
+
+function canvasBounds(bounds: WorldBounds) {
+  return {
+    x: bounds.left,
+    y: bounds.top,
+    width: bounds.right - bounds.left,
+    height: bounds.bottom - bounds.top,
+  };
+}

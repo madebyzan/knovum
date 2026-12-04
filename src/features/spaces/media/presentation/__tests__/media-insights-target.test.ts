@@ -45,10 +45,10 @@ vi.mock("../../../session/space-store", () => ({
     requestMediaSeek: vi.fn<() => void>(),
   }),
 }));
-vi.mock("../../../canvas/use-node-operation-gate", () => ({
+vi.mock("../../../canvas/workbench/use-node-operation-gate", () => ({
   useNodeOperationGate: () => ({ allows: () => true }),
 }));
-vi.mock("../../../canvas/editor-session", () => ({
+vi.mock("../../../canvas/workbench/editor-session", () => ({
   getCanvasEditorSession: () => ({ reveal: vi.fn<() => void>() }),
 }));
 

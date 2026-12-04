@@ -6,9 +6,9 @@ import { computed, inject, nextTick, onBeforeUnmount, shallowRef, watch } from "
 import { useI18n } from "vue-i18n";
 
 import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
-import { getCanvasEditorSession } from "../../canvas/editor-session";
-import { openSpaceNode } from "../../canvas/selection-actions";
-import { useNodeOperationGate } from "../../canvas/use-node-operation-gate";
+import { getCanvasEditorSession } from "../../canvas/workbench/editor-session";
+import { openSpaceNode } from "../../canvas/workbench/selection-actions";
+import { useNodeOperationGate } from "../../canvas/workbench/use-node-operation-gate";
 import { ancestorsOf, createStructureIndex } from "../../model/structure/structure-index";
 import { groupScopePathFor } from "../../model/structure/structure-queries";
 import { useNodeOperationDraftsStore } from "../../session/node-operation-drafts-store";

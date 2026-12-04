@@ -2,8 +2,8 @@ import { clamp } from "es-toolkit";
 import type { Ref } from "vue";
 
 import { classifyFilePresentation, fileExtension, usesDocumentPreview } from "../assets/file-presentation";
-import { currentSourceRevision } from "../knowledge/model/provenance";
-import type { KnowledgeLocation, KnowledgeLocator } from "../knowledge/model/schema/chunk";
+import { currentSourceRevision } from "../model/knowledge/provenance";
+import type { KnowledgeLocation, KnowledgeLocator } from "../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import { truncateUtf16 } from "../model/text";

@@ -2,10 +2,12 @@ use crate::foundation::app_error::AppError;
 pub(crate) mod associated_app;
 mod exit;
 pub(crate) mod file_drop;
+#[cfg(any(test, feature = "contract-codegen"))]
 pub(crate) use exit::AppExitRequest;
 mod analytics;
 mod editing;
 mod locale;
+#[cfg(any(test, feature = "contract-codegen"))]
 pub(crate) use editing::EditingCommand;
 #[cfg(target_os = "macos")]
 mod menu;

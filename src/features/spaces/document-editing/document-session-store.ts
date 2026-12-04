@@ -2,7 +2,7 @@ import { isEqual } from "es-toolkit";
 import { defineStore } from "pinia";
 import { computed, markRaw, shallowRef, type Ref, type ComputedRef } from "vue";
 
-import { isSpaceEditorNode, type SpaceEditorNode } from "../canvas/node-capabilities";
+import { isSpaceEditorNode, type SpaceEditorNode } from "../canvas/core/node-capabilities";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceEditorTab } from "../workspace/workbench-tab";
 import { createEditingState } from "./editing-state";

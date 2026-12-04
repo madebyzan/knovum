@@ -11,10 +11,10 @@ import UiDialog from "../../../../shared/ui/UiDialog.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
-import { useNodeOperationGate } from "../../canvas/use-node-operation-gate";
+import { useNodeOperationGate } from "../../canvas/workbench/use-node-operation-gate";
+import { isSpaceSemanticNode } from "../../model/knowledge/semantic-node";
 import type { SpaceKnowledgeObjectPropertyValue } from "../../model/nodes/node-payload";
 import { useSpaceStore } from "../../session/space-store";
-import { isSpaceSemanticNode } from "../model/semantic-node";
 import { useSpaceObjectTypesQuery } from "../queries/use-space-object-types-query";
 import SpaceKnowledgeFieldEditor from "./SpaceKnowledgeFieldEditor.vue";
 

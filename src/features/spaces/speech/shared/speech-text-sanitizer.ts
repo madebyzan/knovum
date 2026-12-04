@@ -1,4 +1,4 @@
-import { stripCitationMarkers, unescapeCitationMarkers } from "../../knowledge/model/citation-markers";
+import { stripCitationMarkers, unescapeCitationMarkers } from "../../model/knowledge/citation-markers";
 
 const FOOTNOTE_DEFINITION_PATTERN = /^\[\^[^\]]+\]:.*(?:\n(?:[ \t]{2,}|\t).*)*$/gmu;
 const FOOTNOTE_REF_PATTERN = /[ \t]*\[\^[^\]]+\]/gu;

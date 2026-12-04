@@ -340,3 +340,12 @@ validated roots only during exclusive startup maintenance and reconciles its pub
 before any feature storage opens. The credential database and its sidecars are excluded from archives
 and cleared on successful restore so restored identifiers cannot inherit current credentials.
 Agent SDK checkpoints, models, runtimes, caches, logs and disposable UI sessions are outside the archive.
+
+## Credentials and `secrets.db`
+
+Never put npm tokens, Git credentials, AI API keys or other secrets in Pinia, Tauri Store, localStorage or feature data tables. Store product credentials only in the dedicated `secrets.db` database through the foundation secret commands (`plugin:secrets|*`).
+
+- `secrets.db` lives under the application's configuration directory and uses `DELETE` journal mode (never WAL) with `0600` file permissions on Unix. It is protected by the user's local OS account and disk security, not application-level encryption; a copy exposes its credentials.
+- `src/foundation/secrets/secret-store.ts` is the sole WebView entry point. AI provider keys, object storage secrets, and agent connector tokens are write-only from the WebView; `get` is allowlisted strictly to `spaces.credential:` Space credential nodes.
+- Never log secret values, auth headers, credential URLs or environment dumps; remove credentials when an account/integration is disconnected or a Space is permanently deleted.
+- Spaces credential nodes store only title, credential type and configured status in `spaces.db`, never plaintext secrets. Connector account metadata lives in `extensions.db` while tokens live in `secrets.db` under `agent-extension:<connector id>`, with per-account revision locking and explicit revocation cleanup.

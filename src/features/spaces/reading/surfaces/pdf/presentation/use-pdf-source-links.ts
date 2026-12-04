@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/vue-query";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
-import type { SpaceProvenance } from "../../../../knowledge/model/provenance";
 import { listProvenance } from "../../../../knowledge/provenance-query";
+import type { SpaceProvenance } from "../../../../model/knowledge/provenance";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import type { SpaceNodeKind } from "../../../../model/nodes/node-payload";
 import { useSpaceStore } from "../../../../session/space-store";

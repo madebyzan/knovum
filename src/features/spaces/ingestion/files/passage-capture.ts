@@ -1,10 +1,10 @@
-import type { CanvasPoint } from "../../canvas/contracts/canvas-editor-port";
-import { canvasLayoutBounds } from "../../canvas/document/canvas-layout-bounds";
-import { currentCanvasEditor } from "../../canvas/editor-session";
-import type { CanvasNodeLayoutV1 } from "../../canvas/schema/document";
+import type { CanvasPoint } from "../../canvas/core/contracts/canvas-editor-port";
+import { canvasLayoutBounds } from "../../canvas/core/document/canvas-layout-bounds";
+import type { CanvasNodeLayoutV1 } from "../../canvas/core/schema/document";
+import { currentCanvasEditor } from "../../canvas/workbench/editor-session";
 import { appendPlainText } from "../../document-editing/tiptap-content";
-import type { ProvenanceSource } from "../../knowledge/model/provenance";
 import { attachProvenance } from "../../knowledge/provenance-actions";
+import type { ProvenanceSource } from "../../model/knowledge/provenance";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import { useSpaceStore } from "../../session/space-store";

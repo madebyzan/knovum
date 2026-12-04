@@ -5,8 +5,8 @@ import { ref } from "vue";
 
 import { i18n } from "../../../foundation/i18n/instance";
 import { deferred } from "../../../shared/__tests__/support/deferred";
-import { createSpaceNode } from "../canvas/node";
-import { createContextDock } from "../canvas/use-context-dock";
+import { createSpaceNode } from "../canvas/core/node";
+import { createContextDock } from "../canvas/workbench/use-context-dock";
 import { registerDocumentEditCommands } from "../commands/document-edit-commands";
 import { useSpaceCommands } from "../commands/use-space-commands";
 import { createSpaceNotePayload } from "../document-editing/tiptap-content";

@@ -302,7 +302,7 @@ Every Space can pin their revisions without copying or assigning them to a Space
 Audio/video nodes own transcription, alignment, speaker recognition, separation and reference-voice
 creation; text nodes own speech/audiobooks, and video nodes own dubbing. Operation/project and
 asset-review contracts belong to [spaces.md](spaces.md). Download presentation belongs to
-[ui-system.md](ui-system.md), and task lifetime to [background-tasks.md](background-tasks.md).
+[ui-system.md](ui-system.md), and task lifetime to [system-architecture.md](system-architecture.md#long-running-work-and-task-center).
 
 ## Voice identity and delivery instructions
 

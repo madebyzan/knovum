@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 
 import { ensureLocaleLoaded, i18n } from "../../../foundation/i18n/instance";
-import { applySpaceNodeContent, createSpaceNode } from "../canvas/node";
+import { applySpaceNodeContent, createSpaceNode } from "../canvas/core/node";
 import { useDocumentSessionStore } from "../document-editing/document-session-store";
 import { createSpaceNotePayload } from "../document-editing/tiptap-content";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
@@ -30,7 +30,7 @@ vi.mock("../../../foundation/desktop/workspace-menu", () => ({
 }));
 vi.mock("vue-router", () => ({ useRoute: () => ({ name: "spaces" }) }));
 vi.mock("../enrichment/use-enrichment-job-observation", () => ({ useEnrichmentJobObservation: () => {} }));
-vi.mock("../canvas/thumbnail-scheduler", () => ({ captureActiveCanvasThumbnail: () => {} }));
+vi.mock("../canvas/workbench/thumbnail-scheduler", () => ({ captureActiveCanvasThumbnail: () => {} }));
 const menu = vi.hoisted(() => ({ popup: vi.fn<() => Promise<void>>(() => Promise.resolve()) }));
 vi.mock("../workspace/space-menu", () => ({
   popupSpaceContextMenu: menu.popup,

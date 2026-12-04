@@ -3,9 +3,9 @@ import { computed, shallowRef, watch } from "vue";
 import type { MarkdownCitations } from "../../../../shared/rich-content/markdown-renderer";
 import { useCitationHover } from "../../conversations/presentation/use-citation-hover";
 import { loadGroundedDocumentMetadata } from "../../derivation/document/metadata";
-import { findCitationTrigger, parseCitationLinkIndex } from "../../knowledge/model/citation-trigger";
-import { findGroundedCitation, groundedCitationPeekTarget } from "../../knowledge/model/grounded-citation";
-import type { GroundedCitation } from "../../knowledge/model/schema/grounded-citation";
+import { findCitationTrigger, parseCitationLinkIndex } from "../../model/knowledge/citation-trigger";
+import { findGroundedCitation, groundedCitationPeekTarget } from "../../model/knowledge/grounded-citation";
+import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../session/space-store";
 

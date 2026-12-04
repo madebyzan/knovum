@@ -24,7 +24,9 @@ pub(crate) use children::{child_settlement, drain_children, wait_for_children};
 pub(crate) use contracts::{RunKind, RunObservation, RunState, StepState, WaitReason};
 pub(crate) use events::append_event;
 pub use events::RunEventKind;
+#[cfg(any(test, feature = "contract-codegen"))]
 pub use live_activity::RunActivity;
+#[cfg(any(test, feature = "contract-codegen"))]
 pub(crate) use observation::{RunEvent, StepObservation};
 pub(crate) use repository::{
     create_run_in_transaction, load_run, request_cancellation_in_transaction, transition_run,

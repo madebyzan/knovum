@@ -6,12 +6,12 @@ import { toast } from "vue-sonner";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { availableWhen } from "../../../../shared/contracts/action-availability";
 import type { ImageExecutionTarget } from "../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
-import type { ImageActionAvailability } from "../../canvas/presentation/images/image-action-availability";
-import SpaceImageDirectAction from "../../canvas/presentation/images/SpaceImageDirectAction.vue";
-import { useNodeOperationGate } from "../../canvas/use-node-operation-gate";
+import { useNodeOperationGate } from "../../canvas/workbench/use-node-operation-gate";
 import { deriveImage } from "../../derivation/image-operation";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";
+import type { ImageActionAvailability } from "./canvas/image-action-availability";
+import SpaceImageDirectAction from "./canvas/SpaceImageDirectAction.vue";
 
 const props = defineProps<{ node: SpaceCanvasNode<SpaceImagePayload> }>();
 const gate = useNodeOperationGate();

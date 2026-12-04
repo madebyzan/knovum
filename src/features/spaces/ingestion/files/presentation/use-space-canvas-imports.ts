@@ -8,10 +8,10 @@ import type { SpaceImportSourceAccess } from "../../../assets/asset-operations";
 import type {
   CanvasFileImportRequest,
   CanvasFileImportReceipt,
-} from "../../../canvas/contracts/canvas-editor";
-import { getCanvasEditorSession } from "../../../canvas/editor-session";
-import { pasteSpaceClipboardAt } from "../../../canvas/selection-actions";
-import { useNodeOperationGate } from "../../../canvas/use-node-operation-gate";
+} from "../../../canvas/core/contracts/canvas-editor";
+import { getCanvasEditorSession } from "../../../canvas/workbench/editor-session";
+import { pasteSpaceClipboardAt } from "../../../canvas/workbench/selection-actions";
+import { useNodeOperationGate } from "../../../canvas/workbench/use-node-operation-gate";
 import { pasteSpaceClipboard } from "../../../clipboard/paste";
 import { useSpaceStore } from "../../../session/space-store";
 import { captureSpaceUrl } from "../../urls/capture-url";

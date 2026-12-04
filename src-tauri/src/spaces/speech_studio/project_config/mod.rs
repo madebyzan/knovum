@@ -4,8 +4,10 @@ use serde::{Deserialize, Serialize};
 
 pub(crate) use audiobook::{
     parse as parse_audiobook, role_voice, validate_chapter_order, validate_role_bindings,
-    AudiobookCover, AudiobookMetadata, AudiobookOutputConfig, AudiobookRoleBinding,
+    AudiobookCover, AudiobookOutputConfig,
 };
+#[cfg(any(test, feature = "contract-codegen"))]
+pub(crate) use audiobook::{AudiobookMetadata, AudiobookRoleBinding};
 
 #[derive(Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

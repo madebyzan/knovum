@@ -1,9 +1,9 @@
 import type { ComputedRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { getCanvasEditorSession } from "../../canvas/editor-session";
-import { revealStructureNode } from "../../canvas/structure-navigation";
-import { useNodeOperationGate } from "../../canvas/use-node-operation-gate";
+import { getCanvasEditorSession } from "../../canvas/workbench/editor-session";
+import { revealStructureNode } from "../../canvas/workbench/structure-navigation";
+import { useNodeOperationGate } from "../../canvas/workbench/use-node-operation-gate";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
 import { ancestorsOf, type StructureIndex } from "../../model/structure/structure-index";
 import { isStructureNodeEffectivelyLocked } from "../../model/structure/structure-queries";

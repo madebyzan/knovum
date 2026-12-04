@@ -1,4 +1,4 @@
-import type { SpaceMediaTranscript } from "../../media/schema/transcript";
+import type { SpaceMediaTranscript } from "../../model/media/transcript";
 import { DIALOGUE_PAUSE_SPLIT_THRESHOLD_MS } from "../video-dubbing/video-transcript-splitter";
 
 /** The shortest recording a voice can be cloned from. */

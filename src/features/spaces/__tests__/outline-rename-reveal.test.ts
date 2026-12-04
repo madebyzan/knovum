@@ -7,12 +7,12 @@ import { workspaceSidebarKey } from "../../../shared/contracts/workspace-sidebar
 import SpaceOutline from "../outline/presentation/SpaceOutline.vue";
 
 vi.mock("../session/space-store", () => ({ useSpaceStore: () => store }));
-vi.mock("../canvas/editor-session", () => ({
+vi.mock("../canvas/workbench/editor-session", () => ({
   getCanvasEditorSession: () => ({
     selection: shallowRef({ nodeIds: [], structureNodeIds: [] }),
   }),
 }));
-vi.mock("../canvas/use-node-operation-gate", () => ({
+vi.mock("../canvas/workbench/use-node-operation-gate", () => ({
   useNodeOperationGate: () => ({ allows: () => true }),
 }));
 vi.mock("../session/node-operation-drafts-store", () => ({
