@@ -273,7 +273,9 @@ changed extension selection or a lost process all close it, and a new runtime is
 history instead. Cancelling a turn sends `session/cancel` and waits for the Agent to stop; the
 runtime stays. Idle runtimes close after 15 minutes and all of them when the app exits. Tool
 activity is recorded as Run events, while Space changes still require Knovum MCP receipts; the
-MCP server answers only during a turn, under that turn's grant and Run. A desktop Agent reaches the Space
+MCP server answers only during a turn, under that turn's grant and Run. MCP clients Knovum did not
+start use the same tools through the opt-in MCP client listener, each authorization under its own
+grant and Run (`system-architecture.md`). A desktop Agent reaches the Space
 through that server but reads source files itself: attachments arrive as local paths and
 `get_node_asset` resolves a node's current file, and when indexed text is missing or thin — slides or
 scans kept as pictures — it opens the file with its own tools rather than reporting metadata. The

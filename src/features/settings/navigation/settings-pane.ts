@@ -9,6 +9,7 @@ const SETTINGS_PANE_IDS = [
   "localModels",
   "voices",
   "desktopAgents",
+  "mcpAccess",
   "extensions",
   "usage",
   "backup",

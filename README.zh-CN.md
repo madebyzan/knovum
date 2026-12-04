@@ -102,6 +102,14 @@ Knovum 内置 Agent，可以用待办规划任务，只读地研究你的 Space�
 
 Knovum 通过仅限本机回环的 MCP 服务器，向兼容的桌面 Agent 提供 Space 内容；同时也可以连接外部 MCP 服务器作为 Agent 扩展。技能、插件、连接器和应用可以集中管理。
 
+在 **设置 › MCP 客户端** 中开启后，在 Knovum 之外运行的编程 Agent（例如 Claude Code）也可以使用 Space：
+
+```bash
+claude mcp add --transport http knovum http://127.0.0.1:47821/mcp
+```
+
+然后在 Claude Code 中运行 `/mcp` 完成认证。Knovum 会询问该客户端可以使用哪个 Space；除非你允许更改，否则访问为只读。
+
 ## 本地优先的设计
 
 你的知识库保存在自己的设备上：Space、文件、提取的文本、搜索索引和备份都存放在本地应用数据目录中。Knovum 不需要账号，也没有 Knovum 云服务。

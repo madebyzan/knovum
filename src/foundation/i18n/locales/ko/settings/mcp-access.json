@@ -1,0 +1,45 @@
+{
+  "title": "MCP 클라이언트",
+  "description": "이 컴퓨터의 코딩 에이전트(예: Claude Code)가 MCP를 통해 공간을 검색하고 읽을 수 있게 합니다. 각 클라이언트는 한 번만 요청하며, 사용할 공간은 사용자가 선택합니다.",
+  "enabled": {
+    "label": "MCP 클라이언트 허용",
+    "description": "Knovum은 이 컴퓨터에서 오는 연결만 받습니다."
+  },
+  "port": {
+    "label": "포트",
+    "description": "포트를 변경하면 모든 클라이언트가 로그아웃됩니다."
+  },
+  "listenFailed": "Knovum이 이 포트에서 수신하지 못했습니다: {error}",
+  "connect": {
+    "label": "Claude Code 연결",
+    "description": "이 명령을 실행한 다음 Claude Code에서 /mcp를 사용해 로그인하세요."
+  },
+  "clients": {
+    "title": "연결된 클라이언트",
+    "empty": "연결된 클라이언트가 없습니다.",
+    "lastUsed": "마지막 사용: {date}",
+    "unavailableSpace": "사용할 수 없는 공간",
+    "readOnly": "읽기 전용",
+    "readWrite": "읽기 및 쓰기"
+  },
+  "revoke": {
+    "action": "취소",
+    "title": "{client}의 접근 권한을 취소할까요?",
+    "description": "이 클라이언트는 {space}에 대한 접근 권한을 즉시 잃으며, 다시 연결하려면 새로 요청해야 합니다.",
+    "failed": "클라이언트 접근 권한을 취소하지 못했습니다"
+  },
+  "consent": {
+    "title": "{client}이(가) Knovum을 사용하도록 허용할까요?",
+    "description": "이 컴퓨터의 프로그램이 공간 하나를 사용하려고 요청합니다. Knovum은 응답을 {host}(으)로 보냅니다.",
+    "space": "공간",
+    "write": {
+      "label": "변경 허용",
+      "description": "이 클라이언트가 이 공간에서 항목을 만들고 편집하도록 요청했습니다."
+    },
+    "readOnly": "이 클라이언트는 이 공간을 검색하고 읽을 수 있지만 변경할 수는 없습니다.",
+    "allow": "허용",
+    "deny": "거부",
+    "failed": "요청에 응답하지 못했습니다"
+  },
+  "saveFailed": "MCP 클라이언트 설정을 저장하지 못했습니다"
+}

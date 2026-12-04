@@ -1,0 +1,45 @@
+{
+  "title": "MCP クライアント",
+  "description": "このコンピューター上のコーディング エージェント（Claude Code など）が MCP 経由でワークスペースを検索・閲覧できるようにします。各クライアントは一度だけ許可を求め、使用できるワークスペースはあなたが選びます。",
+  "enabled": {
+    "label": "MCP クライアントを許可",
+    "description": "Knovum はこのコンピューターからの接続のみを受け付けます。"
+  },
+  "port": {
+    "label": "ポート",
+    "description": "ポートを変更すると、すべてのクライアントがサインアウトされます。"
+  },
+  "listenFailed": "Knovum はこのポートで待ち受けできませんでした: {error}",
+  "connect": {
+    "label": "Claude Code を接続",
+    "description": "このコマンドを実行してから、Claude Code で /mcp を使ってサインインします。"
+  },
+  "clients": {
+    "title": "接続中のクライアント",
+    "empty": "接続中のクライアントはありません。",
+    "lastUsed": "最終使用: {date}",
+    "unavailableSpace": "利用できないワークスペース",
+    "readOnly": "読み取り専用",
+    "readWrite": "読み取りと書き込み"
+  },
+  "revoke": {
+    "action": "取り消す",
+    "title": "{client} のアクセスを取り消しますか？",
+    "description": "このクライアントは {space} へのアクセスをすぐに失い、再接続するには改めて許可を求める必要があります。",
+    "failed": "クライアントのアクセスを取り消せませんでした"
+  },
+  "consent": {
+    "title": "{client} に Knovum の使用を許可しますか？",
+    "description": "このコンピューター上のプログラムが 1 つのワークスペースの使用を求めています。Knovum は応答を {host} に送信します。",
+    "space": "ワークスペース",
+    "write": {
+      "label": "変更を許可",
+      "description": "このクライアントは、このワークスペースで項目の作成と編集を求めています。"
+    },
+    "readOnly": "このクライアントはこのワークスペースを検索・閲覧できますが、変更はできません。",
+    "allow": "許可",
+    "deny": "拒否",
+    "failed": "リクエストに応答できませんでした"
+  },
+  "saveFailed": "MCP クライアントの設定を保存できませんでした"
+}

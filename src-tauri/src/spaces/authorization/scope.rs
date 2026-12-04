@@ -148,6 +148,35 @@ pub(crate) fn external_agent_grant(
     }
 }
 
+/// An MCP client authorized from outside Knovum reads one Space; `write_actions` also lets it run
+/// those Space Actions there.
+pub(crate) fn mcp_client_grant(
+    grant_id: String,
+    space_id: String,
+    authorization_id: String,
+    write_actions: Option<Vec<String>>,
+    now: i64,
+) -> AuthorizationContext {
+    let (write_space_ids, action_ids) = match write_actions {
+        Some(action_ids) => (vec![space_id.clone()], action_ids),
+        None => (Vec::new(), Vec::new()),
+    };
+    AuthorizationContext {
+        principal: Principal {
+            kind: PrincipalKind::ExternalAgent,
+            id: authorization_id,
+        },
+        grant_id,
+        scope: RunScope::Space {
+            space_id: space_id.clone(),
+        },
+        read_space_ids: vec![space_id],
+        write_space_ids,
+        action_ids,
+        valid_until: now + EXTERNAL_AGENT_GRANT_TTL_MS,
+    }
+}
+
 impl AuthorizationContext {
     pub fn require_read(&self, space_id: &str, now: i64) -> Result<(), String> {
         self.require_active(now)?;

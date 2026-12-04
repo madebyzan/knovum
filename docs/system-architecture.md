@@ -25,6 +25,7 @@ Tauri 2 Rust host
       +-- durable feature engines and Run scheduler
       +-- verified compiled tools, Rust inference workers, bundled frozen Agent
       +-- private MCP/ACP integration boundary
+      +-- opt-in loopback MCP endpoint for outside MCP clients (OAuth 2.1)
       |
 typed Tauri IPC and Channel events
       |
@@ -300,6 +301,24 @@ session without the tools. Each turn starts with a frozen context and deadline. 
 and atomically settles accepted updates; transport EOF or disconnect cannot overwrite cancellation or
 committed publication.
 
+MCP clients that Knovum did not start, such as Claude Code, reach the Space tools through one
+opt-in listener (`spaces/mcp/client_access`). Settings turns it on; it binds `127.0.0.1` on a
+configurable port (default 47821) and keeps the Origin/Host checks of the private endpoint. The
+listener is both the OAuth 2.1 authorization server and the protected resource `/mcp`. Clients find
+it through RFC 9728 resource metadata (root and `/mcp`-suffixed) and RFC 8414 server metadata,
+register as public clients through RFC 7591 with loopback redirect URIs only, and authorize with PKCE
+S256 and an RFC 8707 `resource` that must name this server. Consent is asked inside Knovum: the
+browser only long-polls `/authorize/wait/{id}` and is redirected with `code`, `state` and `iss`
+(RFC 9207), so no page a site could frame carries an approve control. One authorization is one
+Space, one `external_agent` Run and the tool surface its scope allows. `space:read` offers
+`list_space_resources`, `search_knowledge`, `read_node` and `read_node_chunks`; `space:write` adds
+the Space Action tools and `get_run`, and the person must approve it separately. Every issued access
+token (one hour) carries its own 8-hour external-agent grant, and refresh tokens (30 days) rotate on
+each use. Tokens are bound to the resource URI including the port, so changing the port signs
+clients out. Revoking deletes the tokens, revokes the grants and settles the Run; cancelling that Run
+in the Task Center revokes it too. Client ID Metadata Documents are not offered, because they would
+make Knovum fetch client-chosen URLs.
+
 Extension processes and resources are leased until their runtime settles and accepted descendant
 Actions finish. Shutdown failure remains visible and retains those resources. Application exit cancels
 pending reads and authorization flows, revokes sessions, terminates owned process trees, and clears
@@ -426,6 +445,8 @@ Web capture decodes a recognized BOM or declared HTTP charset through `encoding_
   owner; the WebView has no wildcard system HTTP authority.
 - External callbacks, tool results, files, runtime manifests, and worker messages are untrusted inputs
   and must pass schema, identity, size, and authorization checks before publication.
+- The MCP client listener is off by default, binds loopback only, refuses any request with an
+  `Origin` or a foreign `Host`, and stores only SHA-256 digests of the tokens it issues.
 - Commit admission and cancellation share an ordering boundary. Once a commit is admitted, it reaches
   its atomic result and reports that result; cancellation cannot leave an ambiguous half-commit.
 

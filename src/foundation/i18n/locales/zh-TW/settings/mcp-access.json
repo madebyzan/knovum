@@ -1,0 +1,45 @@
+{
+  "title": "MCP 用戶端",
+  "description": "允許這台電腦上的程式設計 Agent（例如 Claude Code）透過 MCP 搜尋和讀取一個空間。每個用戶端只需請求一次，由你選擇它可以使用的空間。",
+  "enabled": {
+    "label": "允許 MCP 用戶端",
+    "description": "Knovum 只接受來自這台電腦的連線。"
+  },
+  "port": {
+    "label": "連接埠",
+    "description": "變更連接埠會讓所有用戶端登出。"
+  },
+  "listenFailed": "Knovum 無法監聽此連接埠：{error}",
+  "connect": {
+    "label": "連接 Claude Code",
+    "description": "執行此指令，然後在 Claude Code 中使用 /mcp 登入。"
+  },
+  "clients": {
+    "title": "已連線的用戶端",
+    "empty": "沒有已連線的用戶端。",
+    "lastUsed": "上次使用於 {date}",
+    "unavailableSpace": "無法使用的空間",
+    "readOnly": "唯讀",
+    "readWrite": "讀寫"
+  },
+  "revoke": {
+    "action": "撤銷",
+    "title": "撤銷 {client}？",
+    "description": "該用戶端會立即失去對 {space} 的存取權，需要重新請求才能連線。",
+    "failed": "無法撤銷該用戶端"
+  },
+  "consent": {
+    "title": "允許 {client} 使用 Knovum？",
+    "description": "這台電腦上的一個程式請求使用一個空間。Knovum 會將結果傳送到 {host}。",
+    "space": "空間",
+    "write": {
+      "label": "允許變更",
+      "description": "該用戶端請求在此空間中建立和編輯內容。"
+    },
+    "readOnly": "該用戶端可以搜尋和讀取此空間，但無法變更它。",
+    "allow": "允許",
+    "deny": "拒絕",
+    "failed": "無法回應該請求"
+  },
+  "saveFailed": "無法儲存 MCP 用戶端設定"
+}

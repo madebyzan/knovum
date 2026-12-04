@@ -1,0 +1,45 @@
+{
+  "title": "Clients MCP",
+  "description": "Permettez aux agents de code de cet ordinateur, comme Claude Code, de rechercher et lire un Espace via MCP. Chaque client demande une seule fois, et vous choisissez l’Espace qu’il peut utiliser.",
+  "enabled": {
+    "label": "Autoriser les clients MCP",
+    "description": "Knovum n’accepte que les connexions provenant de cet ordinateur."
+  },
+  "port": {
+    "label": "Port",
+    "description": "Changer de port déconnecte tous les clients."
+  },
+  "listenFailed": "Knovum n’a pas pu écouter sur ce port : {error}",
+  "connect": {
+    "label": "Connecter Claude Code",
+    "description": "Exécutez cette commande, puis utilisez /mcp dans Claude Code pour vous connecter."
+  },
+  "clients": {
+    "title": "Clients connectés",
+    "empty": "Aucun client n’est connecté.",
+    "lastUsed": "Dernière utilisation : {date}",
+    "unavailableSpace": "Espace indisponible",
+    "readOnly": "Lecture seule",
+    "readWrite": "Lecture et écriture"
+  },
+  "revoke": {
+    "action": "Révoquer",
+    "title": "Révoquer {client} ?",
+    "description": "Le client perd immédiatement l’accès à {space} et devra redemander l’accès pour se reconnecter.",
+    "failed": "Le client n’a pas pu être révoqué"
+  },
+  "consent": {
+    "title": "Autoriser {client} à utiliser Knovum ?",
+    "description": "Un programme de cet ordinateur demande à utiliser un Espace. Knovum enverra la réponse à {host}.",
+    "space": "Espace",
+    "write": {
+      "label": "Autoriser les modifications",
+      "description": "Le client a demandé à créer et modifier des éléments dans cet Espace."
+    },
+    "readOnly": "Le client peut rechercher et lire cet Espace, mais pas le modifier.",
+    "allow": "Autoriser",
+    "deny": "Refuser",
+    "failed": "Impossible de répondre à la demande"
+  },
+  "saveFailed": "Les réglages des clients MCP n’ont pas pu être enregistrés"
+}

@@ -1,0 +1,45 @@
+{
+  "title": "MCP 客户端",
+  "description": "允许这台电脑上的编程 Agent（例如 Claude Code）通过 MCP 搜索和读取一个空间。每个客户端只需请求一次，由你选择它可以使用的空间。",
+  "enabled": {
+    "label": "允许 MCP 客户端",
+    "description": "Knovum 只接受来自这台电脑的连接。"
+  },
+  "port": {
+    "label": "端口",
+    "description": "更改端口会让所有客户端退出登录。"
+  },
+  "listenFailed": "Knovum 无法监听此端口：{error}",
+  "connect": {
+    "label": "连接 Claude Code",
+    "description": "运行此命令，然后在 Claude Code 中使用 /mcp 登录。"
+  },
+  "clients": {
+    "title": "已连接的客户端",
+    "empty": "没有已连接的客户端。",
+    "lastUsed": "上次使用于 {date}",
+    "unavailableSpace": "不可用的空间",
+    "readOnly": "只读",
+    "readWrite": "读写"
+  },
+  "revoke": {
+    "action": "撤销",
+    "title": "撤销 {client}？",
+    "description": "该客户端会立即失去对 {space} 的访问权限，需要重新请求才能连接。",
+    "failed": "无法撤销该客户端"
+  },
+  "consent": {
+    "title": "允许 {client} 使用 Knovum？",
+    "description": "这台电脑上的一个程序请求使用一个空间。Knovum 会将结果发送到 {host}。",
+    "space": "空间",
+    "write": {
+      "label": "允许更改",
+      "description": "该客户端请求在此空间中创建和编辑内容。"
+    },
+    "readOnly": "该客户端可以搜索和读取此空间，但不能更改它。",
+    "allow": "允许",
+    "deny": "拒绝",
+    "failed": "无法回应该请求"
+  },
+  "saveFailed": "无法保存 MCP 客户端设置"
+}
