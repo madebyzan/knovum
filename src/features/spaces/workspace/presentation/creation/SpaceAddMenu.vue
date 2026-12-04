@@ -4,6 +4,7 @@ import { ToolbarButton } from "reka-ui";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { runAppCommandById } from "../../../../../foundation/commands/run-app-command";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import UiDropdownMenu from "../../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
@@ -91,6 +92,7 @@ async function beginAudioRecording() {
       @manage-types="typeEditorOpen = true"
       @website="websiteOpen = true"
       @import-file="importFromPicker()"
+      @import-json-canvas="runAppCommandById('spaces.import-json-canvas')"
       @record-audio="beginAudioRecording"
       @credential="addCredential"
       @generate="openGenerator"

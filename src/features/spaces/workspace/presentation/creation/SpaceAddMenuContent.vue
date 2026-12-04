@@ -5,6 +5,7 @@ import {
   CircleHelp,
   FileText,
   FileInput,
+  FileSymlink,
   FlaskConical,
   GitBranch,
   Globe2,
@@ -39,6 +40,7 @@ const emit = defineEmits<{
   manageTypes: [];
   website: [];
   importFile: [];
+  importJsonCanvas: [];
   recordAudio: [];
   credential: [kind: "api-key" | "account-password"];
   generate: [kind: GeneratorKind];
@@ -99,6 +101,9 @@ const KNOWLEDGE_OPTIONS = [
   </UiDropdownMenuItem>
   <UiDropdownMenuItem @select="emit('importFile')">
     <FileInput class="size-3.5" />{{ t("spaces.canvas.addContent.importFiles") }}
+  </UiDropdownMenuItem>
+  <UiDropdownMenuItem @select="emit('importJsonCanvas')">
+    <FileSymlink class="size-3.5" />{{ t("spaces.importExport.jsonCanvas.import") }}
   </UiDropdownMenuItem>
   <UiDropdownMenuItem @select="emit('recordAudio')">
     <Mic class="size-3.5" />{{ t("spaces.media.recording.note") }}…
