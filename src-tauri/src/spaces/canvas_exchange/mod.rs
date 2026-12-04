@@ -1,6 +1,7 @@
 pub(crate) mod contracts;
 mod export;
 pub(crate) mod import;
+mod mirror;
 mod validation;
 
 mod acquisition;
@@ -28,6 +29,17 @@ pub(crate) async fn export_json_canvas_file(
     request: export::ExportRequest,
 ) -> Result<(), AppError> {
     Ok(crate::foundation::blocking::run(move || export::write(&app, request)).await?)
+}
+
+#[tauri::command]
+pub(crate) async fn mirror_space_to_folder(
+    app: tauri::AppHandle,
+    request: mirror::MirrorRequest,
+) -> Result<(), AppError> {
+    let knowledge =
+        crate::spaces::queries::package_snapshot::collect_knowledge(&app, request.space_id())
+            .await?;
+    Ok(crate::foundation::blocking::run(move || mirror::write(&app, request, knowledge)).await?)
 }
 
 #[tauri::command]

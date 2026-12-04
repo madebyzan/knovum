@@ -59,6 +59,7 @@ macro_rules! knovum_workspace_commands {
         crate::spaces::canvas_view_state::load_canvas_view_state,
         crate::spaces::canvas_view_state::save_canvas_view_state,
         crate::spaces::canvas_exchange::export_json_canvas_file,
+        crate::spaces::canvas_exchange::mirror_space_to_folder,
         crate::spaces::canvas_exchange::import_json_canvas_file,
         crate::spaces::canvas_exchange::cancel_json_canvas_import,
         crate::spaces::canvas_exchange::sample::sample_space_source,

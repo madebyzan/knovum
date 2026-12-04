@@ -106,6 +106,37 @@ pub(crate) async fn collect<R: Runtime>(
     })
 }
 
+pub(crate) struct SpaceKnowledgeSnapshot {
+    pub(crate) title: String,
+    pub(crate) relations: Vec<Value>,
+    pub(crate) object_types: Vec<Value>,
+    pub(crate) provenance: Vec<Value>,
+}
+
+pub(crate) async fn collect_knowledge<R: Runtime>(
+    app: &AppHandle<R>,
+    space_id: &str,
+) -> Result<SpaceKnowledgeSnapshot, String> {
+    let pool = db::pool(app).await?;
+    let mut tx = pool.begin().await.map_err(db::sql_error)?;
+    let space = content::load_space(&mut tx, space_id).await?;
+    let title = space
+        .get("title")
+        .and_then(Value::as_str)
+        .ok_or("Space title is unavailable")?
+        .to_owned();
+    let relations = content::list_relations(&mut tx, space_id).await?;
+    let object_types = knowledge::list_object_types(&mut tx, space_id).await?;
+    let provenance = knowledge::list_provenance(&mut tx, space_id).await?;
+    tx.commit().await.map_err(db::sql_error)?;
+    Ok(SpaceKnowledgeSnapshot {
+        title,
+        relations,
+        object_types,
+        provenance,
+    })
+}
+
 async fn reject_active_runs(
     tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
     space_id: &str,

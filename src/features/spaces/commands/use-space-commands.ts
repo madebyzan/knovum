@@ -97,9 +97,12 @@ export function useSpaceCommands({ sidebar, rightSidebar }: WorkspaceCommandCont
     ];
     const exchangeCommands = createCanvasExchangeCommands({
       exchange: () => activeExchange.value,
+      spaceId: () => store.activeSpaceId,
       spaceTitle: () => store.activeSpace?.title,
+      commitSession: () => store.commitActiveSession(),
       importTitle: t("spaces.importExport.jsonCanvas.import"),
       exportTitle: t("spaces.importExport.jsonCanvas.export"),
+      mirrorTitle: t("spaces.importExport.mirror.export"),
     });
     const nudgeCommands = hasStructureSelection
       ? NUDGE_COMMANDS.map<AppCommand>((input) => ({

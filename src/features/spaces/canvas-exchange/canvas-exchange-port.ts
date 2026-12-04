@@ -10,7 +10,20 @@ export interface CanvasExchangeExport {
   resources: readonly CanvasExchangeResource[];
 }
 
+export interface CanvasMirrorNote {
+  id: string;
+  kind: string;
+  title: string;
+  tags: readonly string[];
+  text: string;
+}
+
+export interface CanvasMirrorExport extends CanvasExchangeExport {
+  notes: readonly CanvasMirrorNote[];
+}
+
 export interface CanvasExchangePort {
   importJsonCanvas(sourcePath: string): Promise<void>;
   exportJsonCanvas(): Promise<CanvasExchangeExport>;
+  exportMirror(): Promise<CanvasMirrorExport>;
 }

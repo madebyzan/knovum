@@ -32,6 +32,20 @@ pub(super) fn write(app: &AppHandle, request: ExportRequest) -> Result<(), Strin
     }
     let mut document = request.document;
     super::validation::validate(&document)?;
+    let plans = plan_resources(app, &document, &request.resources)?;
+    let parent = destination
+        .parent()
+        .ok_or("JSON Canvas destination has no parent")?
+        .canonicalize()
+        .map_err(|error| error.to_string())?;
+    publish(&destination, &parent, &mut document, &plans)
+}
+
+pub(super) fn plan_resources(
+    app: &AppHandle,
+    document: &JsonCanvasDocumentV1,
+    resources: &[ExportResource],
+) -> Result<Vec<(PathBuf, String)>, String> {
     let expected: HashSet<&str> = document
         .nodes
         .iter()
@@ -41,14 +55,9 @@ pub(super) fn write(app: &AppHandle, request: ExportRequest) -> Result<(), Strin
             _ => None,
         })
         .collect();
-    let parent = destination
-        .parent()
-        .ok_or("JSON Canvas destination has no parent")?
-        .canonicalize()
-        .map_err(|error| error.to_string())?;
     let mut seen = HashSet::new();
     let mut plans = Vec::new();
-    for resource in &request.resources {
+    for resource in resources {
         let parts: Vec<_> = Path::new(&resource.relative_path).components().collect();
         if parts.len() != 2
             || parts[0] != Component::Normal("assets".as_ref())
@@ -69,7 +78,7 @@ pub(super) fn write(app: &AppHandle, request: ExportRequest) -> Result<(), Strin
     if seen != expected {
         return Err("JSON Canvas resources do not match its file and background references".into());
     }
-    publish(&destination, &parent, &mut document, &plans)
+    Ok(plans)
 }
 
 fn publish(
