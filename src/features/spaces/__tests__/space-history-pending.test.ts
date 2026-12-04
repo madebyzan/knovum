@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createSpaceHistoryState } from "../history/history-state";
+import { createSpaceHistoryState } from "../structure/history/history-state";
 import {
   beginSpaceMutation,
   closeSpaceMutationAdmission,
   waitForSpaceMutations,
-} from "../history/mutation-barrier";
-import { recordSpaceHistory, redoSpaceHistory, undoSpaceHistory } from "../history/stack";
+} from "../structure/history/mutation-barrier";
+import { recordSpaceHistory, redoSpaceHistory, undoSpaceHistory } from "../structure/history/stack";
 import { emptySpaceContent, switchSpaceSession } from "../workspace/retained-space-sessions";
 import { findSpaceCanvasTab } from "../workspace/workbench-tab";
 import { selectWorkbenchTab } from "../workspace/workbench-tab-state";

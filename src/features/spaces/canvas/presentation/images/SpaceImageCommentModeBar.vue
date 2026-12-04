@@ -3,7 +3,7 @@ import { MessageCircle, Pencil, ScanLine, X } from "@lucide/vue";
 import { ToolbarButton, ToolbarRoot, ToolbarSeparator } from "reka-ui";
 
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
-import { useImageCommentSessionStore } from "../../../comments/image-comment-session-store";
+import { useImageCommentSessionStore } from "../../../image-editing/comments/image-comment-session-store";
 import { CANVAS_ACTION_BAR_CLASSES } from "../canvas-action-classes";
 
 const session = useImageCommentSessionStore();

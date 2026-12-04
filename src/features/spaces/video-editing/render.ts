@@ -15,8 +15,8 @@ import type { VideoEditProgress } from "../../../shared/contracts/generated/spac
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceVideoPayload } from "../model/nodes/node-payload";
 import { validateSpaceNodePayload } from "../model/nodes/node-validation";
-import { nodeTaskSubject } from "../nodes/node-task-subject";
 import { useSpaceStore } from "../session/space-store";
+import { nodeTaskSubject } from "../structure/nodes/node-task-subject";
 import type { VideoEditProject } from "./project";
 
 const videoEditProgressSchema: z.ZodType<VideoEditProgress> = z

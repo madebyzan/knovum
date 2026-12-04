@@ -1,4 +1,4 @@
-import { beginSpaceMutation } from "../history/mutation-barrier";
+import { beginSpaceMutation } from "../structure/history/mutation-barrier";
 import { createSpaceDraft, persistAndTrackSpace } from "./space-creation";
 import type { SpaceSessionContext } from "./space-session-context";
 

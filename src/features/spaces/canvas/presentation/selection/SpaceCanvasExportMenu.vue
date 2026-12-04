@@ -4,8 +4,8 @@ import { ToolbarButton } from "reka-ui";
 import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
-import type { ExportTarget } from "../../../assets/export/target";
-import SpaceExportMenu from "../../../assets/presentation/export/SpaceExportMenu.vue";
+import SpaceExportMenu from "../../../export/presentation/SpaceExportMenu.vue";
+import type { ExportTarget } from "../../../export/target";
 
 defineProps<{ target: ExportTarget | undefined }>();
 const emit = defineEmits<{ save: [format: string] }>();

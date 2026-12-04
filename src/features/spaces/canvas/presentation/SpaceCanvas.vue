@@ -6,6 +6,7 @@ import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-sco
 import { useCanvasGeneratorStore } from "../../derivation/generators/generator-store";
 import SpaceCanvasGeneratorOverlay from "../../derivation/generators/presentation/SpaceCanvasGeneratorOverlay.vue";
 import SpaceCanvasGenerators from "../../derivation/generators/presentation/SpaceCanvasGenerators.vue";
+import { useSpaceCanvasImports } from "../../ingestion/files/presentation/use-space-canvas-imports";
 import { useSourceUpdateCounts } from "../../knowledge/use-source-updates";
 import { createCanvasSelectionActions } from "../../session/actions/canvas-selection-actions";
 import { useSpaceStore } from "../../session/space-store";
@@ -27,7 +28,6 @@ import SpaceCanvasProductLayer from "./SpaceCanvasProductLayer.vue";
 import { useCanvasContentLayoutSession } from "./use-canvas-content-layout-session";
 import { useCanvasNavigationRequests } from "./use-canvas-navigation-requests";
 import { useCanvasTextCreation } from "./use-canvas-text-creation";
-import { useSpaceCanvasImports } from "./use-space-canvas-imports";
 import { useSpaceCanvasLifecycle } from "./use-space-canvas-lifecycle";
 import { useVisibleCanvasContent } from "./use-visible-canvas-content";
 

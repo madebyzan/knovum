@@ -4,7 +4,7 @@ import { nextTick, shallowRef } from "vue";
 
 import { deferred } from "../../../shared/__tests__/support/deferred";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
-import type { NodePayloadChangeInput } from "../nodes/node-operations";
+import type { NodePayloadChangeInput } from "../structure/nodes/node-operations";
 import { flushSpaceSessionCommits, prepareEditorSessionClose } from "../workspace/session-participants";
 import { openDocument } from "./support/document-editor-harness";
 

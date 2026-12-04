@@ -4,8 +4,8 @@ import { toast } from "vue-sonner";
 
 import { openDesktopFileDialog as open } from "../../../../foundation/desktop/dialogs";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { importSpaceBatch } from "../../assets/import-batch";
-import { spaceImportContext } from "../../assets/import-context";
+import { importSpaceBatch } from "../../ingestion/files/import-batch";
+import { spaceImportContext } from "../../ingestion/files/import-context";
 import { useSpaceStore } from "../../session/space-store";
 import { insertMaterial } from "../edits/material";
 import { isVideoMaterial, materialMatches, type VideoMaterialNode } from "../material";

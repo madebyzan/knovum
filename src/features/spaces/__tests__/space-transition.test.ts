@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { createSpaceHistoryState } from "../history/history-state";
-import { beginSpaceMutation } from "../history/mutation-barrier";
+import { createSpaceHistoryState } from "../structure/history/history-state";
+import { beginSpaceMutation } from "../structure/history/mutation-barrier";
 import { registerSpaceSessionParticipant } from "../workspace/session-participants";
 import { transitionActiveSpaceSession } from "../workspace/space-transition";
 import { createTestSessionContext } from "./support/session-context";

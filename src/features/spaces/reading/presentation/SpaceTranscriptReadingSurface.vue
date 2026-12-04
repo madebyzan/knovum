@@ -6,6 +6,7 @@ import { useI18n } from "vue-i18n";
 import type { SpaceMediaPlaybackState } from "../../../../foundation/media/playback";
 import UiOutlineRail from "../../../../shared/ui/UiOutlineRail.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
+import { useTranscriptExport } from "../../export/presentation/use-transcript-export";
 import type { KnowledgeLocator } from "../../knowledge/model/schema/chunk";
 import SpaceNodeTranscriptionAction from "../../media/presentation/SpaceNodeTranscriptionAction.vue";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
@@ -14,7 +15,6 @@ import { useSpaceStore } from "../../session/space-store";
 import SpaceTranscriptCue from "./SpaceTranscriptCue.vue";
 import SpaceTranscriptPlayer from "./SpaceTranscriptPlayer.vue";
 import SpaceTranscriptToolbar from "./SpaceTranscriptToolbar.vue";
-import { useTranscriptExport } from "./use-transcript-export";
 import { useTranscriptReading } from "./use-transcript-reading";
 
 const props = withDefaults(

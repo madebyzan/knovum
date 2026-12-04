@@ -1,8 +1,6 @@
 import type { Ref } from "vue";
 
 import type { RelationKind } from "../../../../shared/contracts/generated/spaces/RelationKind";
-import { beginSpaceMutation } from "../../history/mutation-barrier";
-import { recordSpaceHistory, type SpaceHistoryState } from "../../history/stack";
 import {
   createRelation as persistRelation,
   revokeRelation,
@@ -19,6 +17,8 @@ import {
   type RelationPatch,
 } from "../../knowledge/relations/relation-policy";
 import type { SpaceRelation } from "../../model/relations/relation";
+import { beginSpaceMutation } from "../../structure/history/mutation-barrier";
+import { recordSpaceHistory, type SpaceHistoryState } from "../../structure/history/stack";
 
 export interface RelationContext {
   activeSpaceId: Ref<string | undefined>;

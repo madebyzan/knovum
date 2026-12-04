@@ -1,10 +1,10 @@
 import { isEqual } from "es-toolkit";
 import type { Ref } from "vue";
 
-import { spaceMutationAdmissions, waitForSpaceMutations } from "../history/mutation-barrier";
 import { releaseKnowledgeIndex, scheduleSpaceKnowledgeIndex } from "../knowledge/indexing/index-scheduler";
 import type { Space } from "../model/space";
 import { loadSpaceSessionProjection, type SpaceSessionContent } from "../session/space-projection";
+import { spaceMutationAdmissions, waitForSpaceMutations } from "../structure/history/mutation-barrier";
 import { emptySpaceContent, switchSpaceSession } from "./retained-space-sessions";
 import { markSpaceOpenedAndTrack } from "./space-creation";
 import type { SpaceSessionContext } from "./space-session-context";

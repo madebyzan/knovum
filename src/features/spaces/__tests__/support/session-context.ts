@@ -1,7 +1,7 @@
-import type { SpaceHistoryState } from "../../history/stack";
 import type { Space } from "../../model/space";
 import { createSpaceState } from "../../session/session-state";
 import { createSpaceSessionContext } from "../../session/space-session-composition";
+import type { SpaceHistoryState } from "../../structure/history/stack";
 import type { SpaceSessionContext } from "../../workspace/space-session-context";
 import {
   createSpaceCanvasTab,

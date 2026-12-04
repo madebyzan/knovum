@@ -1,4 +1,5 @@
 import { i18n } from "../../../../foundation/i18n/instance";
+import type { useSpaceCanvasImports } from "../../ingestion/files/presentation/use-space-canvas-imports";
 import { createStructureIndex } from "../../model/structure/structure-index";
 import {
   groupScopePathFor,
@@ -14,7 +15,6 @@ import type { CanvasEditorPort } from "../contracts/canvas-editor-port";
 import { updateCanvasSelectionProjection, updateCanvasViewportProjection } from "../editor-session";
 import type { useNodeOperationGate } from "../use-node-operation-gate";
 import type { CanvasContentLayoutCoordinator } from "./canvas-content-layout-coordinator";
-import type { useSpaceCanvasImports } from "./use-space-canvas-imports";
 
 interface SpaceCanvasEventOptions {
   activateNode(nodeId: string): Promise<void>;

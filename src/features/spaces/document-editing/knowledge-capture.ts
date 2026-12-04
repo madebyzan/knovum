@@ -1,4 +1,4 @@
-import { addPassageNode } from "../canvas/passage-capture";
+import { addPassageNode } from "../ingestion/files/passage-capture";
 import type { KnowledgePeekTarget } from "../knowledge/model/knowledge-peek-target";
 import { SYSTEM_OBJECT_TYPE_IDS } from "../knowledge/model/object-types";
 

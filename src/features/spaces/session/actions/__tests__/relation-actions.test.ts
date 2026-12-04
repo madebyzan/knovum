@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ref, shallowReactive } from "vue";
 
+import type { SpaceRelation } from "../../../model/relations/relation";
 import {
   combineRecentSpaceHistory,
   recordSpaceHistory,
   undoSpaceHistory,
   type SpaceHistoryState,
-} from "../../../history/stack";
-import type { SpaceRelation } from "../../../model/relations/relation";
+} from "../../../structure/history/stack";
 import { removeSpaceRelations, type RelationContext } from "../relation-actions";
 
 const mocks = vi.hoisted(() => ({

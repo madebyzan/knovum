@@ -1,12 +1,12 @@
 import type { Ref } from "vue";
 
-import type { ReversibleSpaceChange, SpaceHistoryState } from "../history/stack";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceRelation } from "../model/relations/relation";
 import type { Space } from "../model/space";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
 import type { SpaceScene } from "../scenes/scene";
 import type { SpaceSessionContent } from "../session/space-projection";
+import type { ReversibleSpaceChange, SpaceHistoryState } from "../structure/history/stack";
 import type { createEditorSessions } from "./editor-sessions";
 import type { SpaceViewRefs, SpaceViewSession } from "./space-view-session";
 import type { SpaceWorkbenchTabState } from "./workbench-tab-state";

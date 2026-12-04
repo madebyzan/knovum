@@ -1,7 +1,7 @@
 import { nextTick } from "vue";
 
 import { runCanvasSessionTransition } from "../canvas/editor-session";
-import { closeSpaceMutationAdmission, waitForSpaceMutations } from "../history/mutation-barrier";
+import { closeSpaceMutationAdmission, waitForSpaceMutations } from "../structure/history/mutation-barrier";
 import { flushSpaceSessionCommits } from "./session-participants";
 import type { SpaceSessionContext } from "./space-session-context";
 

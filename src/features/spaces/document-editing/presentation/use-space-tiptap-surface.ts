@@ -6,10 +6,10 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
-import { exportSpaceMarkdown } from "../../assets/export/text";
 import { cleanSerializedMarkdown } from "../../assets/markdown-document";
 import { createContextDock } from "../../canvas/use-context-dock";
 import { registerDocumentEditCommands } from "../../commands/document-edit-commands";
+import { exportSpaceMarkdown } from "../../export/text";
 import { unescapeCitationMarkers } from "../../knowledge/model/citation-markers";
 import { useSpaceStore } from "../../session/space-store";
 import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";

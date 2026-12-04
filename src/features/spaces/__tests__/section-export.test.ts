@@ -7,7 +7,7 @@ import { canvasNode, exportHost } from "./support/export-host";
 vi.mock("@tauri-apps/api/core", async () => (await import("./support/export-host")).tauriCore);
 vi.mock("@tauri-apps/plugin-dialog", async () => (await import("./support/export-host")).tauriDialog);
 
-import { exportSpaceSection } from "../assets/export/section";
+import { exportSpaceSection } from "../export/section";
 
 describe("Space section export", () => {
   beforeEach(() => {

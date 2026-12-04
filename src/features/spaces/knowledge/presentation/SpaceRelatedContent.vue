@@ -9,7 +9,7 @@ import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import { spaceCanvasOverviewSource } from "../../assets/node-preview-source";
 import { nodeIcon } from "../../canvas/presentation/node-icon";
 import { selectAndRevealSpaceNode } from "../../canvas/selection-actions";
-import SpaceInspectorSection from "../../inspection/presentation/SpaceInspectorSection.vue";
+import SpaceInspectorSection from "../../reading/host/info/presentation/SpaceInspectorSection.vue";
 import { useSpaceStore } from "../../session/space-store";
 import { useRelatedContent } from "../queries/use-related-content";
 

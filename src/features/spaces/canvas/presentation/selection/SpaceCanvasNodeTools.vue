@@ -15,8 +15,8 @@ import type { SpaceCredentialPayload } from "../../../model/nodes/node-payload";
 import {
   nodeSpeechOperationIds,
   type NodeSpeechOperation,
-} from "../../../speech/presentation/node-speech-operations";
-import SpaceNodeSpeechActions from "../../../speech/presentation/SpaceNodeSpeechActions.vue";
+} from "../../../speech/shared/presentation/node-speech-operations";
+import SpaceNodeSpeechActions from "../../../speech/shared/presentation/SpaceNodeSpeechActions.vue";
 import SpaceCanvasActionTrigger from "../SpaceCanvasActionTrigger.vue";
 import SpaceCanvasVideoActions from "../SpaceCanvasVideoActions.vue";
 import SpaceCanvasCredentialActions from "./SpaceCanvasCredentialActions.vue";

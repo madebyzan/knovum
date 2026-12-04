@@ -1,18 +1,18 @@
 import { applySpaceNodeContent, createSpaceNode } from "../../canvas/node";
 import { refreshEnrichmentJobs } from "../../enrichment/enrichment-jobs-query";
-import { createSpaceHistoryMutations } from "../../history/mutation-actions";
-import { beginSpaceMutation } from "../../history/mutation-barrier";
-import {
-  assertSpacePosition,
-  requireActiveSpaceId,
-  type SpaceMutationContext,
-} from "../../history/mutation-context";
 import { scheduleKnowledgeIndex } from "../../knowledge/indexing/index-scheduler";
 import type { KnowledgeChunkSeed } from "../../knowledge/model/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import { validateSpaceNodePayload } from "../../model/nodes/node-validation";
-import { createNodes, type CreatedSpaceNodes } from "../../nodes/node-operations";
+import { createSpaceHistoryMutations } from "../../structure/history/mutation-actions";
+import { beginSpaceMutation } from "../../structure/history/mutation-barrier";
+import {
+  assertSpacePosition,
+  requireActiveSpaceId,
+  type SpaceMutationContext,
+} from "../../structure/history/mutation-context";
+import { createNodes, type CreatedSpaceNodes } from "../../structure/nodes/node-operations";
 import { spaceEditOperations } from "../../structure/space-edit-operations";
 import { createNodeContentMutations } from "./node-content-mutations";
 

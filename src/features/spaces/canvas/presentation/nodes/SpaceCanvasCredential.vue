@@ -9,8 +9,8 @@ import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
 import UiSecretInput from "../../../../../shared/ui/UiSecretInput.vue";
 import { useCredentialEditor } from "../../../credentials/use-credential-editor";
-import { useNodeDraft } from "../../../inspection/presentation/use-node-draft";
 import type { SpaceCredentialPayload } from "../../../model/nodes/node-payload";
+import { useNodeDraft } from "../../../reading/host/info/presentation/use-node-draft";
 
 const props = defineProps<{
   id: string;

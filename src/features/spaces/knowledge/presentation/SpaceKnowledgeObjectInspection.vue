@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from "vue";
 
-import { useNodeDraft } from "../../inspection/presentation/use-node-draft";
 import type { SpaceKnowledgeObjectPayload } from "../../model/nodes/node-payload";
+import { useNodeDraft } from "../../reading/host/info/presentation/use-node-draft";
 import SpaceKnowledgeObjectEditor from "./SpaceKnowledgeObjectEditor.vue";
 import SpaceKnowledgeObjectOverview from "./SpaceKnowledgeObjectOverview.vue";
 import SpaceProvenanceSources from "./SpaceProvenanceSources.vue";

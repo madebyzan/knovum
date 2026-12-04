@@ -1,8 +1,8 @@
 import { computed } from "vue";
 
-import { useImageCommentSessionStore } from "../comments/image-comment-session-store";
 import { useImageRemovalSessionStore } from "../derivation/image-removal-session-store";
 import { useImageSelectionSessionStore } from "../derivation/image-selection-session-store";
+import { useImageCommentSessionStore } from "../image-editing/comments/image-comment-session-store";
 import { useImageEditSessionStore } from "../image-editing/image-edit-session-store";
 import { useNodeOperationDraftsStore } from "../session/node-operation-drafts-store";
 import { useSpaceStore } from "../session/space-store";

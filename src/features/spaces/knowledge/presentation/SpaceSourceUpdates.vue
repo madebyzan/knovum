@@ -7,7 +7,7 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import SpaceInspectorSection from "../../inspection/presentation/SpaceInspectorSection.vue";
+import SpaceInspectorSection from "../../reading/host/info/presentation/SpaceInspectorSection.vue";
 import { useSpaceStore } from "../../session/space-store";
 import { changedSources, currentSourceRevision, type SpaceProvenance } from "../model/provenance";
 import { reviewProvenance } from "../provenance-actions";

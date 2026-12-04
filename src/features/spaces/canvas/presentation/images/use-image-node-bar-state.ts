@@ -2,7 +2,6 @@ import { computed, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
 
 import { availableWhen, canRunAction } from "../../../../../shared/contracts/action-availability";
 import type { ImageExecutionTarget } from "../../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
-import { useImageCommentSessionStore } from "../../../comments/image-comment-session-store";
 import type {
   CreationIntentDecisions,
   CreationIntentId,
@@ -10,6 +9,7 @@ import type {
 import { useImageRemovalSessionStore } from "../../../derivation/image-removal-session-store";
 import { useImageSelectionSessionStore } from "../../../derivation/image-selection-session-store";
 import { deriveImageSet } from "../../../derivation/image-sets";
+import { useImageCommentSessionStore } from "../../../image-editing/comments/image-comment-session-store";
 import {
   useImageEditSessionStore,
   type ImageEditTool,

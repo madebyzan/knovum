@@ -4,7 +4,7 @@ import { ToolbarButton } from "reka-ui";
 import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
-import type { ExportTarget } from "../../../assets/export/target";
+import type { ExportTarget } from "../../../export/target";
 import type { NodeReaderAction } from "../../../reading/use-node-reader-action";
 import SpaceCanvasExportMenu from "./SpaceCanvasExportMenu.vue";
 

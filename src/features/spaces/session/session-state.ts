@@ -1,7 +1,7 @@
 import { computed } from "vue";
 
-import { createSpaceHistoryState } from "../history/history-state";
 import { createSpaceMediaState } from "../media/media-state";
+import { createSpaceHistoryState } from "../structure/history/history-state";
 import { createWorkbenchNavigationState } from "../workspace/navigation-history";
 import { spaceWorkbenchCapabilities } from "../workspace/space-surface";
 import { createSpaceWorkbenchTabs } from "../workspace/workbench-tab-state";

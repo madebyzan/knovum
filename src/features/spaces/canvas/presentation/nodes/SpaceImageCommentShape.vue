@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import type { CommentMark } from "../../../comments/use-image-comment-gesture";
+import type { CommentMark } from "../../../image-editing/comments/use-image-comment-gesture";
 
 const props = defineProps<{ mark: CommentMark }>();
 const points = computed(() => {

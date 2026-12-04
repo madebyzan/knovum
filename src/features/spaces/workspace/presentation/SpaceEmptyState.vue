@@ -8,12 +8,12 @@ import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import UiKbd from "../../../../shared/ui/UiKbd.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
-import { usePickerImport } from "../../assets/use-picker-import";
 import { useCanvasToolStore } from "../../canvas/canvas-tool-store";
 import { getCanvasEditorSession } from "../../canvas/editor-session";
 import { useCanvasTextCreation } from "../../canvas/presentation/use-canvas-text-creation";
 import { createContextDock } from "../../canvas/use-context-dock";
 import { useNodeOperationGate } from "../../canvas/use-node-operation-gate";
+import { usePickerImport } from "../../ingestion/files/use-picker-import";
 import { useSpaceStore } from "../../session/space-store";
 import elfImage from "./assets/canvas-knowledge-elf.png";
 

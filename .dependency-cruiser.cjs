@@ -97,7 +97,7 @@ module.exports = {
       comment: "Space presentation consumes capability and query contracts, never persistence adapters.",
       from: { path: spacesPresentation },
       to: {
-        path: "^src/features/spaces/(?:canvas/persistence|structure/(?:space-edit-operations|structure-transfer-operations)|credentials/credential-storage|knowledge/(?:persistence|relations/relation-operations)|nodes/node-operations|scenes/scene-operations|search/global-search|workspace/space-operations)(?:/|$|\\.ts$)",
+        path: "^src/features/spaces/(?:canvas/persistence|structure/(?:space-edit-operations|structure-transfer-operations|nodes/node-operations)|credentials/credential-storage|knowledge/(?:persistence|relations/relation-operations)|scenes/scene-operations|search/global-search|workspace/space-operations)(?:/|$|\\.ts$)",
       },
     },
     {
@@ -115,7 +115,7 @@ module.exports = {
       from: { path: "^src/features/spaces/(?:model|knowledge/model)(?:/|$)" },
       to: {
         path: [
-          "^src/features/spaces/(?:session|history|package|canvas/persistence|knowledge/persistence)(?:/|$)",
+          "^src/features/spaces/(?:session|structure/history|package|canvas/persistence|knowledge/persistence)(?:/|$)",
           spacesPresentation,
         ],
       },
@@ -124,7 +124,7 @@ module.exports = {
       name: "spaces-infrastructure-does-not-depend-on-presentation",
       comment: "Capability-owned repositories and persistence adapters cannot depend on Space UI.",
       from: {
-        path: "^src/features/spaces/(?:canvas/persistence|structure/(?:space-edit-operations|structure-transfer-operations)|credentials/credential-storage|knowledge/(?:persistence|relations/relation-operations)|nodes/node-operations|scenes/scene-operations|search/global-search|workspace/space-operations)(?:/|$|\\.ts$)",
+        path: "^src/features/spaces/(?:canvas/persistence|structure/(?:space-edit-operations|structure-transfer-operations|nodes/node-operations)|credentials/credential-storage|knowledge/(?:persistence|relations/relation-operations)|scenes/scene-operations|search/global-search|workspace/space-operations)(?:/|$|\\.ts$)",
       },
       to: { path: spacesPresentation },
     },
@@ -172,7 +172,7 @@ module.exports = {
     {
       name: "spaces-capability-budgets-do-not-depend-on-session",
       from: {
-        path: "^src/features/spaces/(?:assets/(?:concurrency-budget|import-transfer|processing-scheduler)|media/(?:inference-budget|actions))[.]ts$",
+        path: "^src/features/spaces/(?:ingestion/files/(?:concurrency-budget|import-transfer|processing-scheduler)|media/(?:inference-budget|actions))[.]ts$",
       },
       to: { path: "^src/features/spaces/session/" },
     },

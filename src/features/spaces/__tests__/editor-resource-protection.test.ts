@@ -1,10 +1,10 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { createAppError } from "../../../foundation/errors/app-error";
-import { undoSpaceHistory, redoSpaceHistory } from "../history/stack";
 import { createStructureActions } from "../session/actions/structure-actions";
 import { createStructureTransferActions } from "../session/actions/structure-transfer-actions";
 import type { loadSpaceSessionProjection } from "../session/space-projection";
+import { undoSpaceHistory, redoSpaceHistory } from "../structure/history/stack";
 import type { spaceEditOperations } from "../structure/space-edit-operations";
 import type { moveStructureSelectionBetweenSpaces } from "../structure/structure-transfer-operations";
 import {

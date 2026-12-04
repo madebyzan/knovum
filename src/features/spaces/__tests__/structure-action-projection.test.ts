@@ -3,11 +3,11 @@ import { shallowRef } from "vue";
 
 import { createSpaceNode } from "../canvas/node";
 import { createSpaceTextPayload } from "../document-editing/tiptap-content";
-import { createSpaceHistoryState } from "../history/history-state";
-import { redoSpaceHistory, undoSpaceHistory } from "../history/stack";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
 import { createStructureActions } from "../session/actions/structure-actions";
 import type { loadSpaceSessionProjection } from "../session/space-projection";
+import { createSpaceHistoryState } from "../structure/history/history-state";
+import { redoSpaceHistory, undoSpaceHistory } from "../structure/history/stack";
 import type { spaceEditOperations } from "../structure/space-edit-operations";
 
 const operations = vi.hoisted(() => ({

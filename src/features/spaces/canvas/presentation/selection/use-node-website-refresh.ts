@@ -3,9 +3,9 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
+import { refreshSavedWebsite } from "../../../ingestion/websites/capture";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../../session/space-store";
-import { refreshSavedWebsite } from "../../../website/capture";
 import { useNodeOperationGate } from "../../use-node-operation-gate";
 
 export interface NodeWebsiteRefreshAction {

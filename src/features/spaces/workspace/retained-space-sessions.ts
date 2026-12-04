@@ -1,5 +1,5 @@
-import { clearSpaceHistory } from "../history/stack";
 import type { SpaceSessionContent } from "../session/space-projection";
+import { clearSpaceHistory } from "../structure/history/stack";
 import type { SpaceSessionContext } from "./space-session-context";
 import {
   applySpaceViewSession,

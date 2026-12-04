@@ -6,7 +6,7 @@ import { useSpaceStore } from "../../../session/space-store";
 import {
   NODE_SPEECH_OPERATIONS,
   type NodeSpeechOperation,
-} from "../../../speech/presentation/node-speech-operations";
+} from "../../../speech/shared/presentation/node-speech-operations";
 import { getCanvasEditorSession } from "../../editor-session";
 import { useNodeOperationGate } from "../../use-node-operation-gate";
 

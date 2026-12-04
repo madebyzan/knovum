@@ -9,7 +9,7 @@ import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import UiDialog from "../../../../shared/ui/UiDialog.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
-import { useNodeDraft } from "../../inspection/presentation/use-node-draft";
+import { useNodeDraft } from "../../reading/host/info/presentation/use-node-draft";
 import type { SpaceTranscriptEdit } from "../schema/knowledge";
 import type { SpaceTranscriptSegment } from "../schema/transcript";
 import type { SpeakerBadge } from "../speaker-display";

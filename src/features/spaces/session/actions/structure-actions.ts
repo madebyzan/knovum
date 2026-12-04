@@ -3,11 +3,11 @@ import type { Ref } from "vue";
 
 import { decodeAppError } from "../../../../foundation/errors/app-error";
 import type { SpaceEditCommand } from "../../../../shared/contracts/generated/spaces/SpaceEditCommand";
-import { beginSpaceMutation } from "../../history/mutation-barrier";
-import { recordSpaceHistory, type SpaceHistoryState } from "../../history/stack";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceRelation } from "../../model/relations/relation";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
+import { beginSpaceMutation } from "../../structure/history/mutation-barrier";
+import { recordSpaceHistory, type SpaceHistoryState } from "../../structure/history/stack";
 import {
   spaceEditCommandProjection,
   spaceEditCommandRecordsHistory,

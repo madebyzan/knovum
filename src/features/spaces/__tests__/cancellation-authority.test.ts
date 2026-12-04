@@ -19,7 +19,7 @@ vi.mock(
   async () => (await import("./support/producer-cancellation")).assetOperations,
 );
 vi.mock(
-  "../assets/concurrency-budget",
+  "../ingestion/files/concurrency-budget",
   async () => (await import("./support/producer-cancellation")).unboundedConcurrency,
 );
 vi.mock(
@@ -34,8 +34,8 @@ vi.mock("@tauri-apps/plugin-log", () => ({ info: vi.fn<(message: string) => void
 
 import { useTaskStore } from "../../../foundation/tasks/task-store";
 import { deferred } from "../../../shared/__tests__/support/deferred";
-import { commitManagedImport } from "../assets/import-transfer";
-import { scheduleSpaceAssetProcessing } from "../assets/processing-scheduler";
+import { commitManagedImport } from "../ingestion/files/import-transfer";
+import { scheduleSpaceAssetProcessing } from "../ingestion/files/processing-scheduler";
 import { acquireMediaSource } from "../media/import/acquisition";
 
 beforeEach(() => {

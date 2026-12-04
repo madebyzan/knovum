@@ -1,6 +1,6 @@
 import type { Ref } from "vue";
 
-import { addImportedSpaceAsset } from "../assets/import";
+import { addImportedSpaceAsset } from "../ingestion/files/import";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import type { PersistedAudioSpaceAsset } from "./audio-recording";

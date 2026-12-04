@@ -6,9 +6,9 @@ import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceRelation } from "../model/relations/relation";
 import { relationSchema, toSpaceRelation } from "../model/relations/schema/relation";
 import { parseSpaceEditSnapshot, type SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
-import { parseSpaceNodes } from "../nodes/node-operations";
 import type { SpaceScene } from "../scenes/scene";
 import { sceneSchema } from "../scenes/schema/scene";
+import { parseSpaceNodes } from "../structure/nodes/node-operations";
 
 const sessionSceneSchema = sceneSchema.extend({ thumbnailPath: z.string().nullable() });
 

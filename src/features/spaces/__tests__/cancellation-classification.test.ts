@@ -14,7 +14,7 @@ vi.mock(
   async () => (await import("./support/producer-cancellation")).assetOperations,
 );
 vi.mock(
-  "../assets/concurrency-budget",
+  "../ingestion/files/concurrency-budget",
   async () => (await import("./support/producer-cancellation")).unboundedConcurrency,
 );
 vi.mock(
@@ -23,8 +23,8 @@ vi.mock(
 );
 
 import { useTaskStore } from "../../../foundation/tasks/task-store";
-import { commitManagedImport } from "../assets/import-transfer";
-import { scheduleSpaceAssetProcessing } from "../assets/processing-scheduler";
+import { commitManagedImport } from "../ingestion/files/import-transfer";
+import { scheduleSpaceAssetProcessing } from "../ingestion/files/processing-scheduler";
 
 beforeEach(() => {
   setActivePinia(createPinia());

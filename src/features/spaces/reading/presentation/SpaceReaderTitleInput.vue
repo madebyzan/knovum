@@ -6,9 +6,9 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import UiInput from "../../../../shared/ui/UiInput.vue";
-import { useNodeDraft } from "../../inspection/presentation/use-node-draft";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../session/space-store";
+import { useNodeDraft } from "../host/info/presentation/use-node-draft";
 
 const props = defineProps<{ node: SpaceCanvasNode }>();
 const { t } = useI18n();

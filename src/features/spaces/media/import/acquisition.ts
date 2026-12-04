@@ -6,7 +6,7 @@ import { i18n } from "../../../../foundation/i18n/instance";
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
 import { formatBytes } from "../../../../shared/format/bytes";
 import type { SpaceMediaPayload } from "../../model/nodes/capabilities";
-import { nodeTaskSubject } from "../../nodes/node-task-subject";
+import { nodeTaskSubject } from "../../structure/nodes/node-task-subject";
 import { cancelMediaImport, requestMediaImport } from "./ipc";
 import type { ImportedMedia, MediaImportProgress } from "./schema/import";
 

@@ -1,6 +1,7 @@
 import { computed } from "vue";
 
 import type { AutoLayoutFlow } from "../../../../../shared/contracts/generated/spaces/AutoLayoutFlow";
+import { useCanvasSelectionExport } from "../../../export/presentation/use-canvas-selection-export";
 import { isSpaceSemanticNode } from "../../../knowledge/model/semantic-node";
 import { useSpaceStore } from "../../../session/space-store";
 import type {
@@ -15,7 +16,6 @@ import { useCanvasSelectionProjection } from "../../use-canvas-selection-project
 import { useContextDock } from "../../use-context-dock";
 import { useCanvasEditorProtection } from "../use-canvas-editor-protection";
 import { useCanvasOperationRunner } from "../use-canvas-operation-runner";
-import { useCanvasSelectionExport } from "../use-canvas-selection-export";
 import { createCanvasStructureSelectionActions } from "./canvas-structure-selection-actions";
 import { canvasSelectionProductState } from "./selection-product-state";
 import { useCanvasReparentActions } from "./use-canvas-reparent-actions";

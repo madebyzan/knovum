@@ -6,8 +6,8 @@ import { i18n } from "../../../foundation/i18n/instance";
 import type { Conversation } from "../../../shared/contracts/generated/spaces/Conversation";
 import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
 import { confirmAction } from "../../../shared/ui/confirm-action";
-import { exportFilter, safeExportFileName } from "../assets/export/naming";
-import { saveSpaceTextFile } from "../assets/export/text";
+import { exportFilter, safeExportFileName } from "../export/naming";
+import { saveSpaceTextFile } from "../export/text";
 import {
   archiveConversation,
   unarchiveConversation,

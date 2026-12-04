@@ -3,8 +3,8 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { classifyFilePresentation, usesDocumentPreview } from "../../../assets/file-presentation";
-import SpaceDocumentPreview from "../../../assets/presentation/documents/SpaceDocumentPreview.vue";
 import type { SpaceNodePayload } from "../../../model/nodes/node-payload";
+import SpaceDocumentPreview from "../../../reading/host/info/presentation/SpaceDocumentPreview.vue";
 import type { CanvasNodePresentationContext } from "../../preview/policy";
 import { nodePayloadWork } from "./canvas-node-work";
 import { spaceNodePreviewText } from "./space-canvas-node-content";
