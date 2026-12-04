@@ -31,9 +31,17 @@ Name components for their concrete responsibility, such as `ConnectorInspection`
 Use `Summary` only for actual summarized content, not an arbitrary reduced DTO; name read models
 after their purpose (`RunObservation`, `Conversation`, `UsageMetrics`).
 
-Avoid `core-*`, `base-*` or `common-*` as catch-all module identities. Name validation boundaries
-(`scalar-schema`, `content-schema`) and place reusable policy in its real owner. Third-party package
-names and protocol identifiers keep their external spelling. A rename-only wrapper is not an owner.
+Avoid `core-*`, `base-*` or `common-*` as catch-all module identities, and never create an
+unguarded `core/` junk drawer. `core/` is permitted only in two mechanically enforced roles:
+(1) a zero-framework, zero-UI headless kernel locked by `.dependency-cruiser.cjs` (such as
+`src/features/spaces/canvas/core/`), or (2) the cross-feature generated wire-contract root
+(`src/shared/contracts/generated/core/`). Likewise, `engine` is valid for a module owning an actual
+execution state machine or runtime engine (`src-tauri/src/dictation/engine.rs`,
+`src/shared/rich-content/code-highlighter-engine.ts`), but concrete vendor/adapter directories name
+their mechanism directly (`src/features/spaces/canvas/konva/`, `src/features/spaces/video-editing/stage/`)
+without an extra `engine-` prefix. Name validation boundaries (`scalar-schema`, `content-schema`)
+and place reusable policy in its real owner. Third-party package names and protocol identifiers
+keep their external spelling (`base_resp.rs`). A rename-only wrapper is not an owner.
 
 Do not use generic `result`, `*Data` or `*application` as project-owned file, type, function or local
 variable identities. Name the concrete content, observation, receipt, response, publication or
@@ -512,15 +520,15 @@ Short local names such as `row`, `value`, `save`, `start`, `busy`, and `editing`
 
 ## Tests
 
-Keep Rust unit tests close to the owning module, in dedicated directories. Test suites, fixtures
-and helpers belong under the owner's `tests/` directory, with `tests/mod.rs`
-as the test module entry. Split suites use concrete subject names inside that directory.
-The business module contains only the `#[cfg(test)] mod tests;` declaration; do not embed test
-bodies in business files. A module that gains test submodules follows the same `<name>/mod.rs`
-layout as other split modules. Leaf modules may declare a test module with an explicit path into
-their owner's `tests/` directory; the module remains a child of the tested implementation.
-Test-only helpers remain behind `#[cfg(test)]`. Child unit-test
-modules can exercise private implementation without widening the production API. Use
+Keep Rust unit tests close to the owning module without forcing unnecessary directory nesting.
+Small leaf unit tests (roughly ≤ 80 lines) may live inline in a `#[cfg(test)] mod tests { ... }`
+block at the bottom of the leaf `<name>.rs` file, or in the parent directory's shared `tests/`
+folder via `#[cfg(test)] #[path = "tests/<stem>.rs"] mod tests;`. Reserve dedicated `tests/mod.rs`
+directories for multi-file test suites, shared fixtures, and helpers. Do not wrap a single leaf
+module into `<name>/mod.rs` + `<name>/tests/mod.rs` merely to host a small unit test, and never
+keep sibling `<name>.rs` + `<name>/` or non-test `#[path]` indirection (both are rejected by
+`src-tauri/src/architecture_tests.rs`). Test-only helpers remain behind `#[cfg(test)]`. Child
+unit-test modules can exercise private implementation without widening the production API. Use
 `src-tauri/tests/` for integration tests through the crate's public interface; tests requiring
 private interfaces remain unit tests within their owning module.
 
@@ -542,8 +550,9 @@ Do not build a directory/name scanner alongside the language linters. What remai
 
 - the capability policy check and `src-tauri/src/architecture_tests.rs` reject WebView SQL,
   `fs:default` on the main window, missing command capability grants, Rust top-level cycles, upward
-  engine edges, non-test Rust files over 350 non-blank lines or nesting depth > 5, and bloated
-  `#[tauri::command]` handlers;
+  engine edges, non-test Rust files over 350 non-blank lines or nesting depth > 5, bloated
+  `#[tauri::command]` handlers, sibling `<name>.rs` + `<name>/` pairs, single-file `mod.rs` leaf
+  directories, and non-test `#[path]` indirection;
 - Oxlint's Renderer ceilings, including 250 non-blank/non-comment script lines, complexity 10, four
   parameters, and zero `@tauri-apps/*` imports in `.vue` or `presentation/` modules, plus
   `scripts/check-vue-sfc-size.mjs` (280 non-blank lines for complete Vue SFCs);

@@ -4,7 +4,7 @@ import { effectScope, shallowRef } from "vue";
 import { projectStructureCanvasDocument } from "../canvas/core/document/structure-canvas-document";
 import { projectStructureScene } from "../canvas/core/document/structure-scene-projection";
 import { createSpaceNode } from "../canvas/core/node";
-import { useSectionDropPreview } from "../canvas/engine-konva/use-section-drop-preview";
+import { useSectionDropPreview } from "../canvas/konva/use-section-drop-preview";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
 import { createSpaceNotePayload } from "../model/text/tiptap-content";
 import {

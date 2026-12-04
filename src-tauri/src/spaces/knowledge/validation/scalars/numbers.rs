@@ -62,4 +62,5 @@ fn safe_nonnegative_integer(value: &Value, key: &str) -> Result<i64, String> {
 }
 
 #[cfg(test)]
+#[path = "tests/numbers.rs"]
 mod tests;

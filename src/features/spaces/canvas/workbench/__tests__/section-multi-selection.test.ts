@@ -4,9 +4,9 @@ import { shallowRef } from "vue";
 
 import { createStructureIndex } from "../../../model/structure/structure-index";
 import { arrangementAvailability } from "../../../structure/action-availability";
-import { captureStructureGesture } from "../../engine-konva/interaction/structure-gesture-capture";
-import { normalizeCanvasSelection } from "../../engine-konva/selection/normalize-selection";
-import { useCanvasMarqueeSelection } from "../../engine-konva/selection/use-canvas-marquee-selection";
+import { captureStructureGesture } from "../../konva/interaction/structure-gesture-capture";
+import { normalizeCanvasSelection } from "../../konva/selection/normalize-selection";
+import { useCanvasMarqueeSelection } from "../../konva/selection/use-canvas-marquee-selection";
 
 const index = createStructureIndex([
   { id: "first", kind: "section", parentId: null, order: 0, locked: false, title: "First" },

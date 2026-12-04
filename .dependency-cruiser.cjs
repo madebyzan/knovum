@@ -18,7 +18,7 @@ const spacesPresentation = "^src/features/spaces/.+/presentation(?:/|$)";
 const spacesL3 =
   "commands|conversations|derivation|document-editing|export|image-editing|ingestion|knowledge|media|outline|package|reading|scenes|search|speech|video-editing";
 const spacesPersistence =
-  "^src/features/spaces/(?:canvas/engine-konva/persistence|structure/(?:space-edit-operations|structure-transfer-operations|nodes/node-operations|relations/relation-operations)|credentials/credential-storage|knowledge/persistence|session/(?:scenes/scene-operations|space-operations)|search/global-search)(?:/|$|\\.ts$)";
+  "^src/features/spaces/(?:canvas/konva/persistence|structure/(?:space-edit-operations|structure-transfer-operations|nodes/node-operations|relations/relation-operations)|credentials/credential-storage|knowledge/persistence|session/(?:scenes/scene-operations|space-operations)|search/global-search)(?:/|$|\\.ts$)";
 
 module.exports = {
   forbidden: [
@@ -126,7 +126,7 @@ module.exports = {
         path: [
           "^node_modules/(?:vue|pinia|konva|vue-konva|@vueuse)(?:/|$)",
           "^src/features/spaces/session(?:/|$)",
-          "^src/features/spaces/canvas/(?:host|engine-konva|minimap|workbench)(?:/|$)",
+          "^src/features/spaces/canvas/(?:host|konva|minimap|workbench)(?:/|$)",
           spacesPresentation,
         ],
       },
@@ -139,7 +139,7 @@ module.exports = {
         pathNot: "(?:^|/)__tests__/",
       },
       to: {
-        path: `^src/features/spaces/(?:session|canvas/(?:host|engine-konva|minimap|workbench)|workspace|${spacesL3})(?:/|$)`,
+        path: `^src/features/spaces/(?:session|canvas/(?:host|konva|minimap|workbench)|workspace|${spacesL3})(?:/|$)`,
       },
     },
     {
@@ -147,14 +147,14 @@ module.exports = {
       comment: "Spaces L2 session store cannot depend on canvas UI host, L3 features, or L4 composition.",
       from: { path: "^src/features/spaces/session(?:/|$)", pathNot: "(?:^|/)__tests__/" },
       to: {
-        path: `^src/features/spaces/(?:canvas/(?:host|engine-konva|minimap|workbench)|workspace|${spacesL3})(?:/|$)`,
+        path: `^src/features/spaces/(?:canvas/(?:host|konva|minimap|workbench)|workspace|${spacesL3})(?:/|$)`,
       },
     },
     {
       name: "spaces-l2-canvas-host-does-not-depend-on-features-or-workbench",
       comment: "Spaces L2 canvas host, Konva engine, and minimap cannot depend on L3 features or L4.",
       from: {
-        path: "^src/features/spaces/canvas/(?:host|engine-konva|minimap)(?:/|$)",
+        path: "^src/features/spaces/canvas/(?:host|konva|minimap)(?:/|$)",
         pathNot: "(?:^|/)__tests__/",
       },
       to: { path: `^src/features/spaces/(?:canvas/workbench|workspace|${spacesL3})(?:/|$)` },
@@ -180,9 +180,9 @@ module.exports = {
     {
       name: "konva-is-confined-to-the-spaces-adapter",
       comment:
-        "Only the Spaces Konva adapters (canvas/engine-konva and video-editing/stage) may depend on Konva packages.",
+        "Only the Spaces Konva adapters (canvas/konva and video-editing/stage) may depend on Konva packages.",
       from: {
-        path: "^src/(?!features/spaces/(?:canvas/engine-konva|video-editing/stage)(?:/|$))",
+        path: "^src/(?!features/spaces/(?:canvas/konva|video-editing/stage)(?:/|$))",
         pathNot: "(?:^|/)__tests__/",
       },
       to: {
@@ -191,21 +191,21 @@ module.exports = {
     },
     {
       name: "spaces-business-does-not-depend-on-konva-implementation",
-      comment: "Only the neutral canvas host inside engine-konva may assemble the Konva implementation.",
+      comment: "Only the neutral canvas host inside konva may assemble the Konva implementation.",
       from: {
-        path: "^src/features/spaces/(?!canvas/engine-konva(?:/|$))",
+        path: "^src/features/spaces/(?!canvas/konva(?:/|$))",
         pathNot: "(?:^|/)__tests__/",
       },
       to: {
-        path: "^src/features/spaces/canvas/engine-konva/(?!host/CanvasSurfaceHost[.]vue$|canvas-overlay-camera[.]ts$|viewport-zoom[.]ts$|persistence/)",
+        path: "^src/features/spaces/canvas/konva/(?!host/CanvasSurfaceHost[.]vue$|canvas-overlay-camera[.]ts$|viewport-zoom[.]ts$|persistence/)",
       },
     },
     {
       name: "canvas-host-only-assembles-the-konva-surface",
       comment: "The neutral host may assemble the adapter entry component, never its internals.",
-      from: { path: "^src/features/spaces/canvas/engine-konva/host(?:/|$)" },
+      from: { path: "^src/features/spaces/canvas/konva/host(?:/|$)" },
       to: {
-        path: "^src/features/spaces/canvas/engine-konva/(?!KonvaCanvasSurface[.]vue$|host/|canvas-overlay-camera[.]ts$|persistence/)",
+        path: "^src/features/spaces/canvas/konva/(?!KonvaCanvasSurface[.]vue$|host/|canvas-overlay-camera[.]ts$|persistence/)",
       },
     },
     {
@@ -213,8 +213,8 @@ module.exports = {
       comment:
         "The Konva adapter implements neutral canvas editing and never parses or serializes exchange formats.",
       from: {
-        path: "^src/features/spaces/canvas/engine-konva(?:/|$)",
-        pathNot: "^src/features/spaces/canvas/engine-konva/host(?:/|$)",
+        path: "^src/features/spaces/canvas/konva(?:/|$)",
+        pathNot: "^src/features/spaces/canvas/konva/host(?:/|$)",
       },
       to: { path: "^src/features/spaces/canvas-exchange(?:/|$)" },
     },

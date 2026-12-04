@@ -5,9 +5,9 @@ import { Group as KonvaGroup } from "vue-konva/core";
 
 import { createSpaceNotePayload } from "../../../model/text/tiptap-content";
 import { createSpaceNode } from "../../core/node";
-import CanvasNodeShape from "../../engine-konva/rendering/CanvasNodeShape.vue";
-import type { CanvasSceneNode } from "../../engine-konva/scene/canvas-scene";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
+import CanvasNodeShape from "../../konva/rendering/CanvasNodeShape.vue";
+import type { CanvasSceneNode } from "../../konva/scene/canvas-scene";
 
 const sceneNode = {
   node: createSpaceNode(createSpaceNotePayload("Note"), { x: 0, y: 0 }, "note"),

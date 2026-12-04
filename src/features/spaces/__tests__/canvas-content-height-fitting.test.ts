@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { SpaceEditCommand } from "../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import { canvasNodeInteraction } from "../canvas/core/canvas-node-interaction";
 import { createSpaceNode } from "../canvas/core/node";
-import { createCanvasContentHeightFitting } from "../canvas/engine-konva/content-height-fitting";
-import type { CanvasScene, CanvasSceneNode } from "../canvas/engine-konva/scene/canvas-scene";
+import { createCanvasContentHeightFitting } from "../canvas/konva/content-height-fitting";
+import type { CanvasScene, CanvasSceneNode } from "../canvas/konva/scene/canvas-scene";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
 import { createSpaceTextPayload } from "../model/text/tiptap-content";
 

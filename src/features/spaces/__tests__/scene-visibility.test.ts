@@ -3,11 +3,11 @@ import { effectScope, shallowRef } from "vue";
 
 import type { ProjectedSection } from "../canvas/core/document/structure-scene";
 import { createSpaceNode } from "../canvas/core/node";
-import type { CanvasScene } from "../canvas/engine-konva/scene/canvas-scene";
-import { NODE_CONTENT_MIN_ZOOM } from "../canvas/engine-konva/scene/content-legibility";
-import { projectCanvasScene } from "../canvas/engine-konva/scene/scene-projection";
-import { useSceneVisibility } from "../canvas/engine-konva/scene/use-scene-visibility";
-import { createCanvasCamera } from "../canvas/engine-konva/viewport/canvas-camera";
+import type { CanvasScene } from "../canvas/konva/scene/canvas-scene";
+import { NODE_CONTENT_MIN_ZOOM } from "../canvas/konva/scene/content-legibility";
+import { projectCanvasScene } from "../canvas/konva/scene/scene-projection";
+import { useSceneVisibility } from "../canvas/konva/scene/use-scene-visibility";
+import { createCanvasCamera } from "../canvas/konva/viewport/canvas-camera";
 import type { SpaceRelation } from "../model/relations/relation";
 import { createSpaceTextPayload } from "../model/text/tiptap-content";
 

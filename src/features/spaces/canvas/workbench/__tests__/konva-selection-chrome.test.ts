@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { canvasChromeMetrics } from "../../core/canvas-chrome-metrics";
-import { connectorControlCenter } from "../../engine-konva/scene/connector-geometry";
+import { connectorControlCenter } from "../../konva/scene/connector-geometry";
 import {
   CANVAS_FREE_RESIZE_ANCHORS,
   CANVAS_PROPORTIONAL_RESIZE_ANCHORS,
   CANVAS_TEXT_RESIZE_ANCHORS,
   isProportionalResizeAnchor,
-} from "../../engine-konva/selection/canvas-resize-anchors";
+} from "../../konva/selection/canvas-resize-anchors";
 
 describe("Konva selection chrome", () => {
   it("projects resize handles from each semantic resize mode", () => {

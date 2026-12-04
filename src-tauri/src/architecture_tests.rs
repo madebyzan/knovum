@@ -8,6 +8,7 @@
 //! 5. Zero inline SQL in `spaces/agent_mcp_server/extensions/proxy.rs`.
 //! 6. Non-test Rust nesting depth <= 5 and non-test Rust file size <= 350 non-blank lines.
 //! 7. Every registered Tauri command is granted by a capability in `src-tauri/capabilities/`.
+//! 8. No sibling `foo.rs` + `foo/` pairs, no single-file `mod.rs` leaf directories, and no non-test `#[path]` indirection.
 
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -514,5 +515,107 @@ fn all_registered_tauri_commands_granted_in_capabilities() {
     assert!(
         missing.is_empty(),
         "Registered Tauri commands missing capability grants: {missing:?}"
+    );
+}
+
+#[test]
+fn rust_no_sibling_file_and_directory_or_single_file_mod_dirs() {
+    fn walk_dirs(
+        dir: &Path,
+        root: &Path,
+        sibling_violations: &mut Vec<String>,
+        single_mod: &mut Vec<String>,
+    ) {
+        let Ok(entries) = fs::read_dir(dir) else {
+            return;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if !path.is_dir() {
+                continue;
+            }
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if name.starts_with('.') || name == "migrations" {
+                continue;
+            }
+            if path
+                .parent()
+                .is_some_and(|p| p.join(format!("{name}.rs")).is_file())
+            {
+                sibling_violations.push(
+                    path.strip_prefix(root)
+                        .unwrap_or(&path)
+                        .display()
+                        .to_string(),
+                );
+            }
+            if name != "tests" {
+                let children: Vec<_> = fs::read_dir(&path)
+                    .ok()
+                    .into_iter()
+                    .flatten()
+                    .flatten()
+                    .filter(|e| !e.file_name().to_string_lossy().starts_with('.'))
+                    .collect();
+                if children.len() == 1 && children[0].file_name() == "mod.rs" {
+                    single_mod.push(
+                        path.strip_prefix(root)
+                            .unwrap_or(&path)
+                            .display()
+                            .to_string(),
+                    );
+                }
+            }
+            walk_dirs(&path, root, sibling_violations, single_mod);
+        }
+    }
+    let root = src_root();
+    let mut sibling_violations = Vec::new();
+    let mut single_mod = Vec::new();
+    walk_dirs(&root, &root, &mut sibling_violations, &mut single_mod);
+    assert!(
+        sibling_violations.is_empty(),
+        "Sibling <name>.rs and <name>/ directories are forbidden: {sibling_violations:?}"
+    );
+    assert!(
+        single_mod.is_empty(),
+        "Single-file mod.rs leaf directories are forbidden (flatten to <name>.rs): {single_mod:?}"
+    );
+}
+
+#[test]
+fn rust_no_non_test_path_indirection() {
+    let root = src_root();
+    let mut files = Vec::new();
+    collect_rs_files(&root, &mut files);
+    let mut violations = Vec::new();
+    for file in files {
+        let rel = file.strip_prefix(&root).unwrap_or(&file);
+        let rel_str = rel.to_string_lossy();
+        if rel_str.contains("/tests/") || rel_str.ends_with("tests.rs") {
+            continue;
+        }
+        let Ok(content) = fs::read_to_string(&file) else {
+            continue;
+        };
+        let lines: Vec<&str> = content.lines().collect();
+        let is_cfg_test = |l: &str| {
+            let trimmed = l.trim();
+            trimmed.starts_with("#[cfg(test") || trimmed.starts_with("#[cfg(all(test,")
+        };
+        for (i, line) in lines.iter().enumerate() {
+            if !line.trim().starts_with("#[path") {
+                continue;
+            }
+            let prev_is_cfg_test = i > 0 && is_cfg_test(lines[i - 1]);
+            let next_is_cfg_test = i + 1 < lines.len() && is_cfg_test(lines[i + 1]);
+            if !prev_is_cfg_test && !next_is_cfg_test {
+                violations.push(format!("{rel_str}:{} ({})", i + 1, line.trim()));
+            }
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "Non-test #[path] indirection is forbidden: {violations:?}"
     );
 }

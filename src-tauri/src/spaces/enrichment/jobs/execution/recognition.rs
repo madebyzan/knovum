@@ -1,6 +1,3 @@
-#[path = "recognition_reading.rs"]
-mod reading;
-
 use std::path::Path;
 
 use image::{imageops::FilterType, DynamicImage, ImageReader, Limits, RgbaImage};
@@ -68,7 +65,11 @@ pub(super) async fn run(
         let lines =
             text_recognition::recognize(app, job_id, revision, tensor, &prepared, cancellation)
                 .await?;
-        chunks.extend(passages(source, &reading::text(&lines), passage_revision));
+        chunks.extend(passages(
+            source,
+            &super::recognition_reading::text(&lines),
+            passage_revision,
+        ));
         let done = (index + 1) * 100 / sources.len();
         send_progress(progress, "recognizingText", done as u8);
     }

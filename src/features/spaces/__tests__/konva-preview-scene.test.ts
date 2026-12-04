@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { canvasNodeInteraction } from "../canvas/core/canvas-node-interaction";
-import type { CanvasScene, CanvasSceneRelation } from "../canvas/engine-konva/scene/canvas-scene";
+import type { CanvasScene, CanvasSceneRelation } from "../canvas/konva/scene/canvas-scene";
 import {
   createCanvasScenePreviewIndex,
   projectCanvasScenePreview,
-} from "../canvas/engine-konva/scene/scene-preview";
+} from "../canvas/konva/scene/scene-preview";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { createSpaceTextPayload } from "../model/text/tiptap-content";
 

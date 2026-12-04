@@ -4,7 +4,7 @@ import { shallowRef } from "vue";
 
 import { registerCanvasEditor, runCanvasSessionTransition } from "../../../session/canvas/editor-session";
 import type { CanvasEditorPort } from "../../core/contracts/canvas-editor-port";
-import { useCanvasInteractionCancellation } from "../../engine-konva/interaction/use-canvas-interaction-cancellation";
+import { useCanvasInteractionCancellation } from "../../konva/interaction/use-canvas-interaction-cancellation";
 
 it("cancels transient gestures without deselecting or exiting the current Group on a cancelled switch", async () => {
   const selected = shallowRef(["node"]);

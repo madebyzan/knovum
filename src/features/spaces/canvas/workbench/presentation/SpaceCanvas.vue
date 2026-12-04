@@ -17,9 +17,9 @@ import {
 import { isSpaceNodeOpenable, openSpaceNode } from "../../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../../session/space-store";
 import type { CanvasSceneInput } from "../../core/contracts/canvas-surface";
-import CanvasSurfaceHost from "../../engine-konva/host/CanvasSurfaceHost.vue";
 import { useCanvasToolStore } from "../../host/canvas-tool-store";
 import { useNodeOperationGate } from "../../host/use-node-operation-gate";
+import CanvasSurfaceHost from "../../konva/host/CanvasSurfaceHost.vue";
 import { createCanvasContentLayoutCoordinator } from "./canvas-content-layout-coordinator";
 import { createCanvasNodeContentPersistence } from "./canvas-node-content-persistence";
 import SpaceCanvasNodeContent from "./nodes/SpaceCanvasNodeContent.vue";

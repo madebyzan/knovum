@@ -4,7 +4,7 @@ import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-sna
 import {
   projectStructureGesture,
   resizedSectionFrame,
-} from "../../engine-konva/interaction/structure-gesture-preview";
+} from "../../konva/interaction/structure-gesture-preview";
 import { projectStructureCanvasDocument } from "../document/structure-canvas-document";
 
 describe("structure gesture preview", () => {

@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { deferred } from "../../../../../shared/__tests__/support/deferred";
-import { canvasViewStateOperations } from "../../engine-konva/persistence/canvas-view-state";
+import { canvasViewStateOperations } from "../../konva/persistence/canvas-view-state";
 
 const ipc = vi.hoisted(() => ({ invoke: vi.fn<(command: string, args: unknown) => Promise<unknown>>() }));
 vi.mock("../../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: ipc.invoke }));

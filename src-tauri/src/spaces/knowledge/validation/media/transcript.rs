@@ -1,6 +1,6 @@
-use provenance::{validate_optional_provenance, validate_provenance, validate_speaker_tracks};
-#[path = "transcript_provenance.rs"]
-mod provenance;
+use super::transcript_provenance::{
+    validate_optional_provenance, validate_provenance, validate_speaker_tracks,
+};
 use std::collections::HashSet;
 
 use serde_json::{Map, Value};
@@ -11,8 +11,8 @@ const MAX_TEXT: usize = 4 * 1024 * 1024;
 const MAX_SEGMENTS: usize = 100_000;
 const MAX_UNITS: usize = 16_000;
 const MAX_CUES: usize = 100_000;
-const MAX_SPEAKER_TRACKS: usize = 1_024;
-const MAX_SPEAKER_TURNS: usize = 100_000;
+pub(super) const MAX_SPEAKER_TRACKS: usize = 1_024;
+pub(super) const MAX_SPEAKER_TURNS: usize = 100_000;
 const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
 
 pub(super) struct TranscriptContract {
@@ -274,14 +274,14 @@ fn require_sha256(value: &str, label: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn require_safe_timestamp(value: u64, label: &str) -> Result<(), String> {
+pub(super) fn require_safe_timestamp(value: u64, label: &str) -> Result<(), String> {
     if value > MAX_SAFE_INTEGER {
         return Err(format!("{label} exceeds the safe integer range"));
     }
     Ok(())
 }
 
-fn require_bounded_text(value: &str, maximum: usize, label: &str) -> Result<(), String> {
+pub(super) fn require_bounded_text(value: &str, maximum: usize, label: &str) -> Result<(), String> {
     if value.trim().is_empty() || value.encode_utf16().count() > maximum {
         return Err(format!("{label} is invalid"));
     }

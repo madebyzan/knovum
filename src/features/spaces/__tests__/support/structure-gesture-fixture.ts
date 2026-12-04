@@ -7,9 +7,9 @@ import type { SpaceEditCommand } from "../../../../shared/contracts/generated/sp
 import { projectStructureCanvasDocument } from "../../canvas/core/document/structure-canvas-document";
 import { projectStructureScene } from "../../canvas/core/document/structure-scene-projection";
 import { createSpaceNode } from "../../canvas/core/node";
-import { projectStructureGesture } from "../../canvas/engine-konva/interaction/structure-gesture-preview";
-import { useStructureGestureSession } from "../../canvas/engine-konva/interaction/use-structure-gesture-session";
-import { projectCanvasScene } from "../../canvas/engine-konva/scene/scene-projection";
+import { projectStructureGesture } from "../../canvas/konva/interaction/structure-gesture-preview";
+import { useStructureGestureSession } from "../../canvas/konva/interaction/use-structure-gesture-session";
+import { projectCanvasScene } from "../../canvas/konva/scene/scene-projection";
 import type { SpaceRelation } from "../../model/relations/relation";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
 import { createSpaceNotePayload } from "../../model/text/tiptap-content";

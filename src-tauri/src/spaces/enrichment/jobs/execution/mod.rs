@@ -2,6 +2,7 @@ mod media;
 mod node;
 mod picture;
 mod recognition;
+mod recognition_reading;
 mod visual;
 
 use std::sync::{Arc, OnceLock};

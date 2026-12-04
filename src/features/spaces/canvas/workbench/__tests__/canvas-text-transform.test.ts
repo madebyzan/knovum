@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { canvasBaseFontSize, effectiveCanvasFontSize } from "../../core/document/canvas-typography";
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
-import { scaledCanvasTextAppearance } from "../../engine-konva/interaction/canvas-text-transform";
+import { scaledCanvasTextAppearance } from "../../konva/interaction/canvas-text-transform";
 
 const layout: CanvasNodeLayoutV1 = {
   nodeId: "text",

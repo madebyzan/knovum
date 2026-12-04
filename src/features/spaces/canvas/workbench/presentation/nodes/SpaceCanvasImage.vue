@@ -20,8 +20,8 @@ import { useImageRemovalStrokes } from "../../../../image-editing/presentation/c
 import { useCanvasImageRaster } from "../../../../image-editing/use-canvas-image-raster";
 import { imageEditOf, type ImageEdit } from "../../../../model/media/image-edit";
 import type { SpaceImagePayload } from "../../../../model/nodes/node-payload";
-import { canvasPreviewZoomKey } from "../../../engine-konva/viewport-zoom";
 import { useCanvasImageSource } from "../../../host/presentation/nodes/use-canvas-image-source";
+import { canvasPreviewZoomKey } from "../../../konva/viewport-zoom";
 const props = defineProps<{
   id: string;
   data: SpaceImagePayload;

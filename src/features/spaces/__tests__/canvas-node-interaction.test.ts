@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { canvasNodeInteraction } from "../canvas/core/canvas-node-interaction";
 import { createSpaceNode } from "../canvas/core/node";
-import { projectSelectionTransformPolicy } from "../canvas/engine-konva/selection/selection-transform-policy";
+import { projectSelectionTransformPolicy } from "../canvas/konva/selection/selection-transform-policy";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { createSpaceNotePayload, createSpaceTextPayload } from "../model/text/tiptap-content";
 

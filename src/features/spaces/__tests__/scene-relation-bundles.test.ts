@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { projectSceneRelations, type PlacedRelation } from "../canvas/engine-konva/scene/scene-relations";
+import { projectSceneRelations, type PlacedRelation } from "../canvas/konva/scene/scene-relations";
 import type { SpaceRelation } from "../model/relations/relation";
 
 function placed(

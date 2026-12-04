@@ -1,6 +1,7 @@
 pub(super) mod analysis;
 mod insights;
 mod transcript;
+mod transcript_provenance;
 
 #[cfg(test)]
 mod tests;
