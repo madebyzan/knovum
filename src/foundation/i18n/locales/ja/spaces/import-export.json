@@ -61,6 +61,10 @@
     "export": "JSON キャンバスをエクスポート…",
     "exported": "JSON Canvas がエクスポートされました"
   },
+  "mirror": {
+    "export": "フォルダにミラー…",
+    "exported": "スペースをフォルダにミラーしました"
+  },
   "progress": {
     "resource": "リソースのインポート",
     "preparing": "リソースをコピーして検証しています…",

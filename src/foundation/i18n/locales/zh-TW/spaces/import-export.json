@@ -61,6 +61,10 @@
     "export": "導出 JSON Canvas…",
     "exported": "JSON Canvas 已匯出"
   },
+  "mirror": {
+    "export": "鏡像到資料夾…",
+    "exported": "已將空間鏡像到資料夾"
+  },
   "progress": {
     "resource": "正在導入資源",
     "preparing": "正在複製併校驗資源…",

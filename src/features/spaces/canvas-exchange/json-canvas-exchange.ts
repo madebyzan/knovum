@@ -12,6 +12,7 @@ import type {
   CanvasExchangeExport,
   CanvasExchangePort,
   CanvasExchangeResource,
+  CanvasMirrorExport,
 } from "./canvas-exchange-port";
 import {
   assertJsonCanvasExportable,
@@ -23,6 +24,7 @@ import type {
   JsonCanvasNodeContentV1,
 } from "./json-canvas-import-contract";
 import { exportJsonCanvasDocument, type JsonCanvasExportNodeV1 } from "./json-canvas-mapping";
+import { mirrorNotes } from "./mirror-notes";
 
 interface JsonCanvasExchangeOptions {
   snapshot(): SpaceEditSnapshot;
@@ -42,6 +44,20 @@ export function createJsonCanvasExchangePort(options: JsonCanvasExchangeOptions)
       }
     },
     exportJsonCanvas: () => exportDocument(options.snapshot(), options.nodes(), options.relations()),
+    exportMirror: () => exportMirror(options.snapshot(), options.nodes(), options.relations()),
+  };
+}
+
+async function exportMirror(
+  snapshot: SpaceEditSnapshot,
+  nodes: readonly SpaceCanvasNode[],
+  relations: readonly SpaceRelation[],
+): Promise<CanvasMirrorExport> {
+  const exported = await exportDocument(snapshot, nodes, relations);
+  return {
+    document: exported.document,
+    resources: exported.resources,
+    notes: mirrorNotes(exported.document, nodes),
   };
 }
 

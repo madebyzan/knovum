@@ -61,6 +61,10 @@
     "export": "JSON Canvas exportieren…",
     "exported": "JSON Canvas exportiert"
   },
+  "mirror": {
+    "export": "In Ordner spiegeln…",
+    "exported": "Space in Ordner gespiegelt"
+  },
   "progress": {
     "resource": "Ressource wird importiert",
     "preparing": "Ressourcen kopieren und überprüfen…",

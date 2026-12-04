@@ -5,7 +5,7 @@ import type { ContextMenuItem } from "../../../foundation/context-menu/popup";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { CanvasExchangePort } from "../canvas-exchange/canvas-exchange-port";
 import { activeCanvasExchangePort as activePort } from "../canvas-exchange/canvas-exchange-session";
-import { exportJsonCanvasFile } from "../canvas-exchange/transfer";
+import { exportJsonCanvasFile, mirrorSpaceToFolder } from "../canvas-exchange/transfer";
 import { useContextDock } from "../canvas/use-context-dock";
 import type { Space } from "../model/space";
 import { useSpacePackageTransfer } from "../package/use-space-package-transfer";
@@ -26,12 +26,22 @@ export function useSpaceContextMenu() {
   const packages = useSpacePackageTransfer();
   const { t } = useI18n();
 
-  async function exportCanvas(space: Space, port: CanvasExchangePort | undefined) {
+  async function activeExchange(space: Space, port: CanvasExchangePort | undefined) {
     await store.commitActiveSession();
     if (!port || store.activeSpaceId !== space.id || activePort.value !== port) {
-      throw new Error("The Space selected for JSON Canvas export is no longer active");
+      throw new Error("The Space selected for export is no longer active");
     }
-    return exportJsonCanvasFile(port, space.kind === "inbox" ? t("spaces.space.inbox") : space.title);
+    return port;
+  }
+
+  async function exportCanvas(space: Space, port: CanvasExchangePort | undefined) {
+    const exchange = await activeExchange(space, port);
+    return exportJsonCanvasFile(exchange, space.kind === "inbox" ? t("spaces.space.inbox") : space.title);
+  }
+
+  async function mirrorSpace(space: Space, port: CanvasExchangePort | undefined) {
+    const exchange = await activeExchange(space, port);
+    return mirrorSpaceToFolder(exchange, space.id);
   }
 
   function groups(space: Space): readonly ContextMenuItem[][] {
@@ -54,6 +64,11 @@ export function useSpaceContextMenu() {
               t("spaces.importExport.jsonCanvas.export"),
               () =>
                 reportExchange(() => exportCanvas(space, port), t("spaces.importExport.jsonCanvas.exported")),
+              { enabled: Boolean(port) },
+            ),
+            spaceMenuItem(
+              t("spaces.importExport.mirror.export"),
+              () => reportExchange(() => mirrorSpace(space, port), t("spaces.importExport.mirror.exported")),
               { enabled: Boolean(port) },
             ),
           ],

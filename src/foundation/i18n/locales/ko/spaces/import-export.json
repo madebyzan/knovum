@@ -61,6 +61,10 @@
     "export": "JSON 캔버스 내보내기...",
     "exported": "JSON Canvas 내보냄"
   },
+  "mirror": {
+    "export": "폴더에 미러링…",
+    "exported": "작업 공간을 폴더에 미러링했습니다"
+  },
   "progress": {
     "resource": "리소스 가져오기",
     "preparing": "리소스 복사 및 확인 중…",

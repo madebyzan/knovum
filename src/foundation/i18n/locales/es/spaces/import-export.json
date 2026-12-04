@@ -61,6 +61,10 @@
     "export": "Exportar JSON Canvas…",
     "exported": "JSON Canvas exportado"
   },
+  "mirror": {
+    "export": "Reflejar en carpeta…",
+    "exported": "Espacio reflejado en la carpeta"
+  },
   "progress": {
     "resource": "Importando recurso",
     "preparing": "Copiando y verificando recursos...",

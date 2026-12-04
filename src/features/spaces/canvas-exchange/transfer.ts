@@ -26,6 +26,22 @@ export async function exportJsonCanvasFile(exchange: CanvasExchangePort, title: 
   return true;
 }
 
+export async function mirrorSpaceToFolder(exchange: CanvasExchangePort, spaceId: string) {
+  const exported = await exchange.exportMirror();
+  const directoryPath = await open({ directory: true, multiple: false, recursive: true });
+  if (!isString(directoryPath)) return false;
+  await invokeCommand("plugin:spaces|mirror_space_to_folder", {
+    request: {
+      directoryPath,
+      spaceId,
+      document: exported.document,
+      resources: exported.resources,
+      notes: exported.notes,
+    },
+  });
+  return true;
+}
+
 function canvasFileName(title: string) {
   const name = title
     .trim()

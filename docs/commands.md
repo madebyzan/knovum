@@ -72,6 +72,7 @@ Space persistence is entirely Rust-owned. Reads and writes cross typed Rust comm
 - `plugin:spaces|import_json_canvas_file` — read the selected file, acquire bounded relative resources, map domain content and commit against the expected Space edit revision;
 - `plugin:spaces|cancel_json_canvas_import` — request cancellation of the complete import by mutation ID; copied assets are cleaned up before the operation settles; a committed receipt wins a late cancellation;
 - `plugin:spaces|export_json_canvas_file` — validate the projected visual document and publish the document and its exact managed resources;
+- `plugin:spaces|mirror_space_to_folder` — write the projected canvas, its notes and managed resources and the Space's knowledge rows into a dialog-granted folder as a deterministic mirror, replacing and removing only files that mirror owns;
 - `plugin:spaces|request_media_transcription`, `plugin:spaces|retry_enrichment_job`, `plugin:spaces|cancel_enrichment_job` — submit control intents to the Rust processing owner;
 - `plugin:spaces|generate_media_insights` — generate and publish insights against the captured current media knowledge;
 - `plugin:spaces|await_space_runtime` — await the Rust-owned startup recovery gate without rerunning recovery.
