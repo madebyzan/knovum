@@ -172,8 +172,13 @@ product code. Model provider imports occur at execution, not control initializat
 ### Desktop orchestration and verification
 
 The small desktop helper consumes Cargo's JSON artifact records, builds the frozen Agent,
-assembles resources, signs compiled libraries, seals inventories and invokes Tauri. Worker profiles
-follow Tauri debug/custom profiles. Frozen builds require the matching target host; cross-host
+assembles resources, signs compiled libraries, seals inventories and invokes Tauri. Production
+desktop builds compile `knovum` without the `contract-codegen` Cargo feature (enabled only by
+`src-tauri/tools/contract-exporter`), keeping `ts-rs`/`schemars` export logic out of shipped
+binaries. The PyInstaller spec (`python/packaging/agent.spec`) derives bundled runtime packages
+dynamically from `python/pyproject.toml` through `python/packaging/policy.py` (`bundled_packages`),
+enforced by `python/tests/test_architecture.py` so packaging cannot drift from runtime dependencies.
+Worker profiles follow Tauri debug/custom profiles. Frozen builds require the matching target host; cross-host
 packaging is rejected explicitly. `--no-bundle` assembles resources beside the Cargo executable.
 
 Final macOS app and extracted Windows NSIS/MSI inventories are compared with trusted build

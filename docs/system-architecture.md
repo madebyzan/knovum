@@ -60,9 +60,9 @@ thread. Vue's long-document statistics Worker remains separate.
 
 Local inference runs in the private Rust `knovum-inference-worker` process over bounded JSON-RPC stdio.
 The host owns downloads, model identity, resource verification, admission, cancellation and publication.
-The Rust worker owns model execution only; it has no database or secret authority. Stable DTOs live in
-`src-tauri/crates/inference-contracts` and generate TypeScript contracts. Deep Agents/LangGraph is the
-only retained Python business runtime. Compiled libraries and the release worker are bundled, signed
+The Rust worker owns model execution only; it has no database or secret authority. Stable worker wire DTOs live in
+`src-tauri/crates/inference-contracts` (Rust-to-Rust only; never exported as dead TypeScript files). Deep Agents/LangGraph is the
+only retained Python business runtime, exchanging strongly typed JSON-RPC messages generated from Rust (`python/schemas/agent_runtime.schema.json` → `AgentInterrupt` tagged enum, `AgentRpcMethod`, `AgentDiagnostic`, explicit `request_timeout_seconds`, shared `RESEARCH_EXCLUDED_TOOLS`, and graceful `agentRuntime.shutdown` before termination fallback). Compiled libraries and the release worker are bundled, signed
 and sealed in one manifest; model weights remain on demand. Fixed development and installed paths
 replace executable discovery. Required resources fail visibly. Local IPC queries and mutations use TanStack
 `networkMode: always`. Only Renderer-owned network requests use browser connectivity admission.
@@ -98,8 +98,9 @@ There is no splash WebView. Dock or taskbar feedback covers startup until the ma
 usable or recoverable state. Rust starts Space recovery once; every consumer awaits that same result.
 Schedulers cannot dispatch before recovery succeeds, and a recovery failure cannot be reported as
 ready. Explicit backup/restore maintenance runs at the next process start before SQLite pools,
-Tauri Store reads or interrupted-job recovery. Every storage consumer awaits one retained maintenance
-result. Unreconciled restore publication blocks initialization; ordinary operation failure is reported
+Tauri Store reads or interrupted-job recovery. Every storage and engine consumer awaits the L0
+`src-tauri/src/foundation/maintenance_gate.rs` readiness barrier (which `backup/` fulfills at startup,
+keeping `backup/` strictly above storage with zero cycles). Unreconciled restore publication blocks initialization; ordinary operation failure is reported
 with the original data preserved. The native launch progress remains active during maintenance.
 
 Extension account cleanup and External Agent task workspace cleanup start independently after the

@@ -62,29 +62,100 @@ exclusively to the retained Deep Agent.
 
 - `app/` owns the router, application-wide policy, workspace-session wiring, diagnostics, bootstrap
   orchestration, and composition between otherwise isolated owners.
-- `foundation/` owns cross-cutting infrastructure used by several product capabilities: bootstrap,
-  application commands, i18n, preferences, secrets, AI connection settings, runtime-resource
-  presentation, and the Task Center bridge.
+- `foundation/` owns cross-cutting infrastructure used by several product capabilities:
+  application commands, desktop OS/WebView wrappers (`foundation/desktop/`), typed IPC
+  (`foundation/ipc/`), typed error decoding (`foundation/errors/`), i18n runtime, preferences,
+  secrets, cross-feature AI readiness/selection/routing contracts (provider connections and token
+  usage live in `features/settings/ai/`), read-only extension availability queries, generic Run
+  observation (`foundation/runs/`), runtime-resource presentation, and the Task Center bridge.
+  Single-feature helpers and UI belong in their owning feature, never in `foundation/`.
 - `shell/` owns stable desktop workbench chrome: workspace layout, sidebar, inspector, command
   surface, Task Center, and application/feature error boundaries.
-- `features/<name>/` owns one product capability and its presentation, state, operations, validation,
-  and persistence adapters.
-- `shared/contracts/` owns stable neutral contracts with several consumers.
-- `shared/ui/` owns durable Knovum visual compositions. Reka remains the primitive behavior owner.
-- `src-tauri/src/desktop/` owns desktop lifecycle, window activation, system fonts, system previews
-  and application updates. Lifecycle remains correct while the WebView is hidden or unavailable.
-  `desktop/tasks/contracts.rs` defines the neutral task projections consumed by desktop presentation.
-- `src-tauri/src/app/` composes plugins, resource facts with AI policy, and producer task observation.
-  Desktop task presentation consumes
-  neutral snapshots and does not open feature databases or enumerate their work.
-- `src-tauri/src/foundation/` owns independent error envelopes, blocking execution, clocks, job
-  admission, public-network validation, the portable-path rules that untrusted archive members are
-  held to, subprocess control and UTF-16 operations. It does not compose product capabilities. Concrete `sqlite`, `preferences` and `secrets` owners remain explicit;
-  persistence readiness depends on backup maintenance and is not neutral infrastructure.
+- `features/<name>/` owns one product capability (`spaces`, `voices`, `settings`, `extensions`,
+  `dictation`) and its presentation, state, operations, validation, and persistence adapters.
+- `shared/contracts/` owns stable neutral contracts with several consumers, including the single
+  generated Rust-to-TypeScript wire root `shared/contracts/generated/<domain>/`.
+- `shared/ui/` owns durable Knovum visual compositions (Reka remains the primitive behavior owner);
+  `shared/rich-content/` owns Markdown, Mermaid, and rich-image-group rendering separately from UI
+  primitives.
+- `src-tauri/src/desktop/` owns desktop lifecycle, window activation, system previews, and signed
+  application updates (`plugin:desktop|*`). Lifecycle remains correct while the WebView is hidden
+  or unavailable. `desktop/tasks/contracts.rs` defines the neutral task projections consumed by
+  desktop presentation.
+- `src-tauri/src/app/` composes plugins, resource facts with AI policy, cross-capability hooks,
+  process shutdown, and producer task observation. Desktop task presentation consumes neutral
+  snapshots and does not open feature databases or enumerate their work.
+- `src-tauri/src/foundation/` is the strict L0 leaf owning independent primitives with zero peer
+  imports: typed `app_error::AppErrorCode`, `maintenance_gate` (readiness/lock inversion breaking
+  all `backup <-> storage` cycles), `system_font`, `platform_dir`, `loopback_mcp` (generic loopback
+  HTTP security transport), `tauri_commands` (single command-ACL declaration), `tauri_events`
+  (`knovum://<domain>/<event>` registry), `blocking`, `clock`, `http`, `job_registry`,
+  `public_network`, `archive_path`, `subprocess`, and `utf16`. Concrete `sqlite`, `preferences`,
+  and `secrets` owners stay at L1 and await `foundation::maintenance_gate` without importing
+  `backup/`.
 - `src-tauri/src/foundation/job_registry/` owns job leases and atomic maintenance admission. Engines expose
   reservations for their own registries; `backup/admission.rs` holds them while composing
   reconciliation, durable checks and restart scheduling. Resource preparation retains its own
   registry because it also owns completed task snapshots.
+
+## Rust L0–L5 layering and cycle-prevention rules
+
+`src-tauri/src/` is a strict acyclic DAG enforced mechanically by `src-tauri/src/architecture_tests.rs`
+(Tarjan SCC max size == 1):
+
+```text
+L5  app/               composition root, plugin registration, task projection, process shutdown
+     |
+L4  desktop/, backup/  OS shell (window, tray, updater), whole-app backup/restore orchestrator
+     |
+L3  spaces/, voices/,  product capabilities (`voices -> spaces` unidirectional; zero reverse edges)
+    dictation/
+     |
+L2  ai/, documents/,   reusable engines (`documents/markdown_media`, `documents/extraction/coverage`,
+    external_agents/,  `media/{dsp,mixing,muxing,wav}`, `local_resources/manifest.rs`, `images/`,
+    extensions/,       `agent_runtime/`). Never import L3–L5 (`spaces`, `voices`, `desktop`, `backup`, `app`).
+    local_resources/,
+    media/, images/,
+    agent_runtime/
+     |
+L1  sqlite.rs, secrets/, preferences/, file_inspection/, web_capture/, object_storage/
+     |
+L0  foundation/        strict leaf: zero `crate::` imports to any peer module
+```
+
+Preventing architectural drift in Rust relies on four structural rules:
+
+- **Break cycles by extracting L0 primitives or inverting via hooks, never by adding upward imports.**
+  Storage and engine modules depend on `foundation::maintenance_gate`, `foundation::system_font`,
+  `foundation::platform_dir`, and `foundation::loopback_mcp`; L4/L5 wires concrete handlers at startup.
+- **Import `knovum_inference_contracts` directly.** `local_resources`, `media`, `images`, `voices`,
+  and `spaces` depend on `knovum_inference_contracts` directly rather than through re-exports in `ai/`.
+- **Keep run recovery policy-driven.** `spaces/runs/scheduler/` reads the persisted `recovery_policy`
+  column and invokes `SchedulerHooks`; it never hardcodes feature workflow IDs or table names.
+- **Keep `#[tauri::command]` handlers thin (≤ 40 lines).** IPC handlers parse input, delegate to
+  testable domain operations, and return `AppResult<T>`; every registered command is declared once in
+  `foundation/tauri_commands.rs` or `spaces/command_registry/declarations.rs` and verified against
+  `src-tauri/capabilities/*.json`.
+
+## Extension registries and anti-fragmentation rules
+
+To avoid shotgun surgery and cyclic UI hubs when adding models, AI providers, or content kinds,
+extend declarative descriptors and registries instead of adding multi-file `match` or `v-if` trees:
+
+- **Local models:** declare metadata, capability, and qualification in `src-tauri/src/local_resources/manifest.rs`
+  and `src-tauri/src/local_resources/manifest_extra.rs` (`LocalModelManifest`) alongside speech bounds in
+  `src-tauri/crates/inference-contracts/src/speech_limits.rs`.
+- **AI providers:** declare provider capability flags on `ProviderDescriptor` in
+  `src-tauri/src/ai/providers/descriptors.rs`.
+- **Frontend content kinds, reading surfaces, and canvas contributions:** extend
+  `src/features/spaces/model/content-kind-registry.ts`,
+  `src/features/spaces/reading/presentation/reading-surface-registry.ts`, and
+  `src/features/spaces/canvas/host/canvas-node-renderer-registry.ts` (registered once in
+  `src/features/spaces/workspace/register-canvas-contributions.ts`).
+- **Keep `foundation/` and `shared/` lean:** promote code to `foundation/` only when 2+ isolated
+  features consume it or when it owns the sole OS/WebView boundary (`foundation/desktop/`,
+  `foundation/ipc/`, `foundation/secrets/`). Demote single-feature helpers back into their owning
+  feature. Keep `src/locales/` separate from runtime code in `src/foundation/i18n/`.
 
 Application routes and the remembered workspace destination belong to `app/`. The shell receives
 workspace visibility and emits navigation intent; feature views receive explicit navigation

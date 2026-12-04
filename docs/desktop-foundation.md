@@ -66,6 +66,16 @@ Register only plugins used by current product flows. Shell, arbitrary process ex
 and broad system HTTP access remain absent until an owning feature has a concrete, scoped need.
 Installing a plugin does not grant its commands to a WebView.
 
+All custom Rust commands are registered through ten in-process Tauri plugins (`desktop`, which also
+absorbs the signed updater commands `plugin:desktop|*`; `spaces`; `voices`; `extensions`; `ai`;
+`local-resources`; `object-storage`; `dictation`; `backup`; and `secrets`), declared once in
+`src-tauri/src/foundation/tauri_commands.rs` and `src-tauri/src/spaces/command_registry/declarations.rs`.
+There are no root `invoke_handler` commands and no hand-written `permissions/*.toml` files. Window
+capabilities live under `src-tauri/capabilities/` (`default.json`, `spaces.json`, `voices.json`,
+`extensions.json`, `ai.json`, `local-resources.json`, `object-storage.json`, `dictation.json`,
+`backup.json`, `updater.json`, and `integrations.json`), and
+`src-tauri/src/architecture_tests.rs` verifies that every registered command is explicitly granted.
+
 Base capabilities cover low-risk lifecycle primitives. Clipboard, filesystem, network, preview, and
 custom commands are feature-scoped. Space databases remain behind Rust commands, and the WebView has no
 SQL capability. Provider and model traffic stays behind validated Rust boundaries; integration credentials (AI provider keys, object storage secrets, and agent connector tokens) are referenced by stable identifiers, inspected only for configured state, and never cross back into the WebView (only explicit `spaces.credential:` Space credential nodes may be read back by the renderer when opened for editing).

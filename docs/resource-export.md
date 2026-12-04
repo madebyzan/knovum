@@ -1,8 +1,11 @@
 # Resource export
 
 This document owns how a resource leaves Knovum: the formats each resource admits, the content
-guarantees of each serialization and renderer acceptance. Spaces owns source authorization,
-revisions and destination authorization; packaging owns runtime distribution.
+guarantees of each serialization and renderer acceptance. Export orchestration lives in
+`src-tauri/src/spaces/export/` and `src/features/spaces/export/`; Spaces owns source authorization,
+revisions and destination authorization; packaging owns runtime distribution. External exports
+deliver standalone content with citation blocks appended as literal structured paragraphs when
+requested, while interactive in-app citation anchors remain inside Knovum's reading surfaces.
 
 ## One export, chosen in the bar and named by its destination
 

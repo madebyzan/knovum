@@ -110,7 +110,7 @@ The resulting lifecycle, permissions and interaction contracts are owned by
   events. Live editor code-block syntax highlighting reuses the already pinned off-main-thread
   `shiki` Web Worker rather than adding `lowlight` or `highlight.js`. Fenced `mermaid` code blocks
   lazy-load exact-pinned MIT `mermaid` (`securityLevel: "strict"`) together with its official
-  `@mermaid-js/layout-elk` layout engine on demand (mounted inside an open Shadow Root so host prose
+  `@mermaid-js/layout-elk` layout engine on demand inside `src/shared/rich-content/` (mounted inside an open Shadow Root so host prose
   stylesheets cannot distort diagram text or geometry, and using ELK for obstacle-avoiding compound
   subgraph edge routing), avoiding upfront bundle cost when documents contain no diagrams.
   Markdown text remains canonical only for Markdown items; Notes keep their validated structured
@@ -144,7 +144,8 @@ The resulting lifecycle, permissions and interaction contracts are owned by
 - Reading annotations across PDFs (highlight, comment, area, normalized SVG ink) and spreadsheets
   (cell-range highlight tint and comment indicators) render as non-destructive overlays backed by
   Knovum's `spaces_node_annotations` SQLite table rather than mutating imported source binaries on
-  disk, keeping `pdfjs-dist` strictly read-only for PDF rendering and text/outline extraction.
+  disk, keeping `pdfjs-dist` strictly read-only for PDF rendering and text/outline extraction under
+  `src/features/spaces/reading/surfaces/pdf/`.
 - Exact-pinned [docx-preview](https://github.com/VolodymyrBaydalka/docxjs) (Apache-2.0) owns
   client-side `.docx` page rendering in Source Reading Mode directly from managed Space assets,
   paired with `office_oxide` structured text views for chunk-level extraction and citation matching.

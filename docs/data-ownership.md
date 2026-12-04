@@ -11,6 +11,11 @@ The application database is `spaces.db`. SQLx owns its migration history in
 
 The database resolves from Tauri's AppConfig directory through the connection policy in `src-tauri/src/sqlite.rs`. Spaces repositories own their SQL and domain rules.
 
+Two shipped-schema boundaries are explicit so future changes never violate migration immutability or introduce module cycles:
+
+- **Policy-driven run recovery (`recovery_policy`):** `src-tauri/src/spaces/db/migrations/0012_run_step_recovery_policy.sql` attaches an explicit `recovery_policy` column to run steps so `spaces/runs/scheduler/` executes lease-expiry recovery generically via `SchedulerHooks` without hardcoding workflow names or capability tables.
+- **Global voices ownership over frozen `0001_spaces.sql` tables:** because immutable `0001_spaces.sql` defines `FOREIGN KEY (voice_revision_id) REFERENCES spaces_voice_revisions(id) ON DELETE RESTRICT`, the global voice tables remain physically in `spaces.db` while the top-level `src-tauri/src/voices/` plugin (`plugin:voices|*`) owns voice library commands and queries with strictly unidirectional `voices -> spaces` access (zero `spaces -> voices` imports). Never edit `0001_spaces.sql` to move these tables retroactively.
+
 ## Migration policy
 
 Knovum-owned data formats, packages, private protocols, runtime manifests/descriptors and the Agent

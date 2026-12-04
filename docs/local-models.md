@@ -31,6 +31,13 @@ left to download, and where to follow it — and prepares it when started; see
 
 ## Local model preparation
 
+Model metadata, capability mapping, reference-transcript policy, and device qualification live in
+the single declarative `LocalModelManifest` table across
+`src-tauri/src/local_resources/manifest.rs` and `src-tauri/src/local_resources/manifest_extra.rs`,
+paired with speech/engine limits in `src-tauri/crates/inference-contracts/src/speech_limits.rs`.
+Add or adjust local models in those tables rather than scattering duplicate `match` tables across
+multiple modules.
+
 Knovum does not download model weights during application installation or first launch. A capability
 that needs a missing model prepares it after the user starts that capability and reports the work in
 the shared Task Center. The Models settings page lists local models alongside generative provider connections. Local entries show their function, download size, installed bytes, verification state, download progress and cancellation. Qwen3 embeddings and platform-matched transcription are essential; the embedding identity is fixed. Optional models can be removed while idle without deleting generated content. A corrupt essential snapshot can be downloaded again through its existing atomic installer.

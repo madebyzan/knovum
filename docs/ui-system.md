@@ -20,6 +20,14 @@ Tailwind class detection is scoped to the frontend `src/` tree through the style
 `source()` option. Native build inputs, packaging evidence and repository tooling are not UI class
 sources; they must not affect CSS output or frontend compilation cost.
 
+Reusable design primitives stay in `src/shared/ui/` (Reka + Tailwind compositions), while the
+Markdown, Mermaid, editorial-split, and rich-image-group renderer stays separated in
+`src/shared/rich-content/`. Spaces content kinds, reading surfaces, and canvas node overlays
+register declaratively through `src/features/spaces/model/content-kind-registry.ts`,
+`src/features/spaces/reading/presentation/reading-surface-registry.ts`, and
+`src/features/spaces/canvas/host/canvas-node-renderer-registry.ts` rather than monolithic UI
+switches inside `canvas/` or `reading/`.
+
 ## Product language
 
 Knovum is a desktop workbench. The target is Apple-like platform sensibility plus Linear-like information density, not a web dashboard and not a visual clone of either product.

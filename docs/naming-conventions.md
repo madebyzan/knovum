@@ -44,6 +44,24 @@ means actual descriptive attributes and is not a synonym for an arbitrary payloa
 
 Names are part of the architecture contract. Prefer domain language over implementation details and keep one term for one concept.
 
+## Canonical cross-language glossary
+
+Keep one canonical domain identifier across Rust, TypeScript, Tauri plugin IDs, and capability files. Do not reintroduce retired aliases:
+
+| Canonical concept                   | Canonical paths / identifiers                                                                                                | Retired aliases (do not reintroduce)                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| External ACP CLI agents             | `src-tauri/src/external_agents/`, `src/features/settings/external-agents/`, `ExternalAgent*`                                 | `desktop-agents`, `DesktopAgent*`                                                          |
+| Global voice library                | `src-tauri/src/voices/`, `src/features/voices/`, `plugin:voices\|*`, `src-tauri/capabilities/voices.json`                    | `spaces/speech/voice_*`                                                                    |
+| Space speech projects               | `src-tauri/src/spaces/speech_studio/`, `src/features/spaces/speech/{audiobook,video-dubbing,source-separation,shared}/`      | flat `spaces/speech/*`                                                                     |
+| Inbound local Space MCP server      | `src-tauri/src/spaces/agent_mcp_server/` (transport in `src-tauri/src/foundation/loopback_mcp.rs`)                           | `src-tauri/src/spaces/mcp/`                                                                |
+| Outbound MCP servers & integrations | `src-tauri/src/extensions/`, `src/features/extensions/{mcp-servers,integrations}/`, `src-tauri/capabilities/extensions.json` | `extensions/connections/`, `extensions/apps/`, legacy `agent-extensions` capability        |
+| Object storage plugin               | `src-tauri/src/object_storage/`, `plugin:object-storage\|*`, `src-tauri/capabilities/object-storage.json`                    | plugin `"storage"`, `storage.json`                                                         |
+| Content source ingestion            | `src/features/spaces/ingestion/{files,urls,websites}/`                                                                       | `spaces/sources/`, `spaces/website/`, `spaces/assets/import*`                              |
+| Source reading & info surfaces      | `src/features/spaces/reading/{host,surfaces/*}/`                                                                             | `spaces/assets/pdf-reader/`, `spaces/inspection/`, `spaces/assets/presentation/documents/` |
+| Content export                      | `src-tauri/src/spaces/export/`, `src/features/spaces/export/`                                                                | `spaces/assets/export/`                                                                    |
+| Feature UI presentation directory   | `presentation/` across all features (`spaces`, `voices`, `settings`, `extensions`, `dictation`)                              | `components/` inside features                                                              |
+| Tauri event namespace               | `knovum://<domain>/<event>` (`src-tauri/src/foundation/tauri_events.rs`, `src/foundation/ipc/listen-event.ts`)               | bare `space-enrichment-*`, `knovum-run-command`                                            |
+
 ## Source paths and files
 
 The retained Python package is `knovum_agent_runtime` under `python/src/`; `knovum-agent` names
@@ -74,7 +92,12 @@ the named owner directly. Prefer conventional Rust module paths over `#[path]` i
 module ownership obvious when choosing between a file module and a directory module.
 An unsplit Rust module uses `<name>.rs`. Once `<name>/` exists for its submodules, its entry must
 move to `<name>/mod.rs`; do not keep both `<name>.rs` and `<name>/` as siblings. Do not create an
-empty directory for a file-only module or use `#[path]` to preserve the old physical layout.
+empty or single-file `mod.rs` directory for a leaf module, and do not use `#[path]` to preserve an
+old physical layout. Keep non-test Rust modules at nesting depth ≤ 5 under `src-tauri/src/` and
+≤ 350 non-blank lines (both mechanically enforced by `src-tauri/src/architecture_tests.rs`). On the
+frontend, avoid trivial 1–15 line micro-files and single-file `src/foundation/` wrapper directories;
+keep cohesive modules within Oxlint's 250-line script ceiling and `scripts/check-vue-sfc-size.mjs`'s
+280-line SFC ceiling.
 
 Feature roots contain only the module entry, primary view and genuine top-level owners. Non-route UI
 belongs to its capability's `presentation/` directory across all features; secondary routed pages belong in `views/`. Composables stay beside their
