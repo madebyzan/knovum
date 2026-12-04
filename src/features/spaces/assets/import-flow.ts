@@ -15,6 +15,7 @@ export interface SpaceImportPlacement {
 export async function importSpaceFromPicker(
   labels: SpaceImportSessionLabels,
   placement: SpaceImportPlacement = {},
+  options: { importJsonCanvas?: boolean } = {},
 ) {
   const store = useSpaceStore();
   const context = spaceImportContext();
@@ -22,7 +23,7 @@ export async function importSpaceFromPicker(
   if (!source) return [];
   const spaceId = store.activeSpaceId;
   if (!spaceId) throw new Error("A Space must be active to import files");
-  if (isJsonCanvasPath(source)) {
+  if (options.importJsonCanvas && isJsonCanvasPath(source)) {
     const [error] = await importJsonCanvasPaths([source]);
     if (error) throw error;
     return [];

@@ -23,19 +23,21 @@ const labels = { title: "Resource", preparing: "Preparing" };
 describe("picker import", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("imports a picked JSON Canvas file through the canvas exchange", async () => {
+  it("imports a picked JSON Canvas file through the canvas exchange when the entry asks for it", async () => {
     mocks.chooseSpaceSourcePath.mockResolvedValue("/board.canvas");
 
-    await expect(importSpaceFromPicker(labels)).resolves.toEqual([]);
+    await expect(importSpaceFromPicker(labels, {}, { importJsonCanvas: true })).resolves.toEqual([]);
     expect(mocks.port.importJsonCanvas).toHaveBeenCalledWith("/board.canvas");
     expect(mocks.importSpaceSource).not.toHaveBeenCalled();
   });
 
-  it("imports any other picked file as a Space resource", async () => {
-    mocks.chooseSpaceSourcePath.mockResolvedValue("/notes.pdf");
+  it("keeps a picked JSON Canvas file as a Space resource otherwise", async () => {
+    mocks.chooseSpaceSourcePath.mockResolvedValue("/board.canvas");
 
     await importSpaceFromPicker(labels);
-    expect(mocks.importSpaceSource).toHaveBeenCalledWith(expect.objectContaining({ source: "/notes.pdf" }));
+    expect(mocks.importSpaceSource).toHaveBeenCalledWith(
+      expect.objectContaining({ source: "/board.canvas" }),
+    );
     expect(mocks.port.importJsonCanvas).not.toHaveBeenCalled();
   });
 });

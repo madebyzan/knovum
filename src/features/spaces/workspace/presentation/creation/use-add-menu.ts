@@ -12,7 +12,7 @@ export function useAddMenu() {
   const store = useSpaceStore();
   const operations = useNodeOperationGate();
   const { t } = useI18n();
-  const importPicked = usePickerImport();
+  const importPicked = usePickerImport({ importJsonCanvas: true });
   const websiteOpen = ref(false);
   const customObjectOpen = ref(false);
   const typeEditorOpen = ref(false);
