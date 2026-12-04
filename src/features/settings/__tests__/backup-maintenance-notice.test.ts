@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { MaintenanceReceipt } from "../../../../shared/contracts/generated/settings/MaintenanceReceipt";
-import { showBackupMaintenanceNotice } from "../maintenance-notice";
+import type { MaintenanceReceipt } from "../../../shared/contracts/generated/settings/MaintenanceReceipt";
+import { showBackupMaintenanceNotice } from "../backup-maintenance-notice";
 
 const calls = vi.hoisted(() => ({
   invoke: vi.fn<(command: string) => Promise<unknown>>(),
@@ -10,10 +10,10 @@ const calls = vi.hoisted(() => ({
   error: vi.fn<(...args: unknown[]) => void>(),
   log: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
 }));
-vi.mock("../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: calls.invoke }));
+vi.mock("../../../foundation/ipc/invoke-command", () => ({ invokeCommand: calls.invoke }));
 vi.mock("@tauri-apps/plugin-log", () => ({ error: calls.log }));
 vi.mock("vue-sonner", () => ({ toast: calls }));
-vi.mock("../../../../foundation/i18n/instance", () => ({
+vi.mock("../../../foundation/i18n/instance", () => ({
   i18n: { global: { t: (key: string) => key } },
 }));
 

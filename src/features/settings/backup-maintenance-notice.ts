@@ -2,14 +2,14 @@ import { error as logError } from "@tauri-apps/plugin-log";
 import { toast } from "vue-sonner";
 import { z } from "zod";
 
-import { formatErrorDiagnostic, getErrorMessage } from "../../../foundation/errors/error-format";
-import { i18n } from "../../../foundation/i18n/instance";
-import { invokeCommand } from "../../../foundation/ipc/invoke-command";
+import { formatErrorDiagnostic, getErrorMessage } from "../../foundation/errors/error-format";
+import { i18n } from "../../foundation/i18n/instance";
+import { invokeCommand } from "../../foundation/ipc/invoke-command";
 import {
   maintenanceOperations,
   maintenanceStatuses,
-} from "../../../shared/contracts/generated/settings/contract-values";
-import type { MaintenanceReceipt } from "../../../shared/contracts/generated/settings/MaintenanceReceipt";
+} from "../../shared/contracts/generated/settings/contract-values";
+import type { MaintenanceReceipt } from "../../shared/contracts/generated/settings/MaintenanceReceipt";
 
 const receiptSchema: z.ZodType<MaintenanceReceipt> = z
   .object({

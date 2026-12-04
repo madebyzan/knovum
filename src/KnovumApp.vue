@@ -11,8 +11,9 @@ import ApplicationUpdates from "./app/ApplicationUpdates.vue";
 import "vue-sonner/style.css";
 
 import DictationOverlay from "./features/dictation/DictationOverlay.vue";
-import { showBackupMaintenanceNotice } from "./features/settings/settings-startup";
-import { registerSpacesRunHost, useSpaceArchiveSettings } from "./features/spaces/space-startup";
+import { showBackupMaintenanceNotice } from "./features/settings/backup-maintenance-notice";
+import { registerSpacesRunHost } from "./features/spaces/space-startup";
+import { useSpaceArchiveSettings } from "./features/spaces/use-space-archive-settings";
 import { useSpacesWorkspace } from "./features/spaces/use-spaces-workspace";
 import { useBootstrapStore } from "./foundation/desktop/bootstrap-store";
 import { hostArch as arch, hostPlatform as platform } from "./foundation/desktop/host-platform";

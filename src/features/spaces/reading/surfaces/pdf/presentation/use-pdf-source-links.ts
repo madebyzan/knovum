@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/vue-query";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
-import { listProvenance } from "../../../../knowledge/provenance-query";
+import { fetchSpaceProvenance } from "../../../../knowledge/queries/use-space-provenance-query";
 import type { SpaceProvenance } from "../../../../model/knowledge/provenance";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import type { SpaceNodeKind } from "../../../../model/nodes/node-payload";
@@ -71,7 +71,7 @@ export function usePdfSourceLinks(pdfNodeId: MaybeRefOrGetter<string | undefined
         enabled: Boolean(spaceId && sourceId && targets.length),
         queryFn: async (): Promise<readonly PdfProvenanceLink[]> => {
           if (!spaceId || !sourceId || !targets.length) return [];
-          const lists = await Promise.all(targets.map((id) => listProvenance(spaceId, "node", id)));
+          const lists = await Promise.all(targets.map((id) => fetchSpaceProvenance(spaceId, "node", id)));
           const nodesById = new Map(store.nodes.map((node) => [node.id, node]));
           const results = lists
             .flat()

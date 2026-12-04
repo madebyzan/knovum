@@ -2,8 +2,8 @@ import pLimit from "p-limit";
 import { storeToRefs } from "pinia";
 import { computed } from "vue";
 
-import type { ArchiveSettingsContract } from "../../../shared/contracts/archive-settings";
-import { useSpaceStore } from "../session/space-store";
+import type { ArchiveSettingsContract } from "../../shared/contracts/archive-settings";
+import { useSpaceStore } from "./session/space-store";
 
 const permanentDeletions = pLimit(2);
 
