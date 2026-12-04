@@ -24,27 +24,28 @@ pub async fn remove_model(app: AppHandle, model: LocalModelId) -> Result<(), App
             "Select another transcription model before removing the active model",
         ));
     }
-    crate::foundation::blocking::run(move || {
-        let snapshot = model.snapshot().ok_or("Model snapshot is unavailable")?;
-        let target = super::models::snapshot_directory(&app, snapshot)?;
-        let parent = target
-            .parent()
-            .ok_or("Model snapshot root is unavailable")?;
-        if !parent.exists() {
-            return Ok(());
-        }
-        filesystem::verify_managed_root(
-            &app,
-            parent
-                .parent()
-                .ok_or("Model resource root is unavailable")?,
-        )?;
-        filesystem::verify_regular_directory(parent)?;
-        filesystem::remove_owned_directory(&target, parent)
-    })
-    .await?;
+    crate::foundation::blocking::run(move || remove_snapshot(&app, model)).await?;
     drop(usage);
     Ok(())
+}
+
+fn remove_snapshot(app: &AppHandle, model: LocalModelId) -> Result<(), String> {
+    let snapshot = model.snapshot().ok_or("Model snapshot is unavailable")?;
+    let target = super::models::snapshot_directory(app, snapshot)?;
+    let parent = target
+        .parent()
+        .ok_or("Model snapshot root is unavailable")?;
+    if !parent.exists() {
+        return Ok(());
+    }
+    filesystem::verify_managed_root(
+        app,
+        parent
+            .parent()
+            .ok_or("Model resource root is unavailable")?,
+    )?;
+    filesystem::verify_regular_directory(parent)?;
+    filesystem::remove_owned_directory(&target, parent)
 }
 
 fn in_use() -> AppError {

@@ -41,7 +41,7 @@ export const aiModelDefinitionSchema = z
     capabilities: z.array(aiCapabilitySchema).min(1),
     builtinAgent: z.boolean(),
   })
-  .strict();
+  .strict() satisfies z.ZodType<AiModelDefinition>;
 
 export const aiConnectionSettingsSchema = z
   .object({
@@ -63,7 +63,7 @@ export const aiConnectionSettingsSchema = z
         message: "Duplicate AI provider model identifier",
       });
     }
-  });
+  }) satisfies z.ZodType<AiConnectionSettings>;
 
 const modelTargetSchema = z
   .object({ type: z.literal("model"), connectionId: z.string().min(1), modelId: z.string().min(1) })

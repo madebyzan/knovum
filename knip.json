@@ -18,5 +18,5 @@
     "dynamicImports": true
   },
   "ignoreBinaries": ["cmake", "uv"],
-  "ignoreDependencies": ["@wdio/local-runner", "dependency-cruiser", "jscpd"]
+  "ignoreDependencies": ["dependency-cruiser", "jscpd"]
 }

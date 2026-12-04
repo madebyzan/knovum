@@ -27,6 +27,7 @@
     "security:python": "uv audit --project python --locked",
     "contracts:check": "node scripts/contracts.mjs --check",
     "check:docs": "node scripts/check-docs-links.mjs",
+    "check:sfc": "node scripts/check-vue-sfc-size.mjs",
     "check:analytics": "node --test cloudflare/analytics/test/index.test.mjs"
   },
   "dependencies": {

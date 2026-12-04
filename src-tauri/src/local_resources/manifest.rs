@@ -15,14 +15,14 @@ pub(crate) struct LocalModelManifest {
     pub memory: LocalModelMemory,
 }
 
-const NONE: &[LocalModelOperation] = &[];
-const CLONING: &[LocalModelOperation] = &[LocalModelOperation::VoiceCloning];
-const VOX: &[LocalModelOperation] = &[
+pub(super) const NONE: &[LocalModelOperation] = &[];
+pub(super) const CLONING: &[LocalModelOperation] = &[LocalModelOperation::VoiceCloning];
+pub(super) const VOX: &[LocalModelOperation] = &[
     LocalModelOperation::VoiceCloning,
     LocalModelOperation::VoiceDesign,
 ];
 
-const fn entry(
+pub(super) const fn entry(
     id: LocalModelId,
     name: &'static str,
     capability: LocalModelCapability,
@@ -40,7 +40,7 @@ const fn entry(
     }
 }
 
-pub(crate) const MANIFESTS: &[LocalModelManifest] = {
+pub(crate) const MANIFESTS_CORE: &[LocalModelManifest] = {
     use LocalModelCapability as C;
     use LocalModelId as M;
     use LocalModelMemory::{Any, QualifiedOnGib};
@@ -206,181 +206,13 @@ pub(crate) const MANIFESTS: &[LocalModelManifest] = {
             OptionalConfirmed,
             QualifiedOnGib(8),
         ),
-        entry(
-            M::CosyVoice3,
-            "Fun-CosyVoice3 · 0.5B / Q8",
-            C::SpeechSynthesis,
-            CLONING,
-            OptionalConfirmed,
-            QualifiedOnGib(16),
-        ),
-        entry(
-            M::Qwen3Aligner,
-            "Qwen3 Forced Aligner · 0.6B / F16",
-            C::SpeechAlignment,
-            NONE,
-            Unused,
-            Any,
-        ),
-        entry(
-            M::Qwen3AlignerQ8,
-            "Qwen3 Forced Aligner · 0.6B / Q8",
-            C::SpeechAlignment,
-            NONE,
-            Unused,
-            Any,
-        ),
-        entry(
-            M::SherpaDiarization,
-            "Sherpa-ONNX · Segmentation 3.0 / INT8 + ERes2Net",
-            C::SpeechDiarization,
-            NONE,
-            Unused,
-            Any,
-        ),
-        entry(
-            M::SherpaDiarizationCampplus,
-            "Sherpa-ONNX · Segmentation 3.0 / INT8 + CAM++",
-            C::SpeechDiarization,
-            NONE,
-            Unused,
-            Any,
-        ),
-        entry(
-            M::SherpaDiarizationFull,
-            "Sherpa-ONNX · Segmentation 3.0 / FP32 + ERes2Net",
-            C::SpeechDiarization,
-            NONE,
-            Unused,
-            Any,
-        ),
-        entry(
-            M::SherpaDiarizationEres2netLarge,
-            "Sherpa-ONNX · Segmentation 3.0 / FP32 + ERes2Net Large",
-            C::SpeechDiarization,
-            NONE,
-            Unused,
-            Any,
-        ),
-        entry(
-            M::HtDemucs,
-            "HTDemucs · Q8",
-            C::SpeechSeparation,
-            NONE,
-            Unused,
-            Any,
-        ),
-        entry(
-            M::HtDemucsF16,
-            "HTDemucs · F16",
-            C::SpeechSeparation,
-            NONE,
-            Unused,
-            Any,
-        ),
-        entry(
-            M::BirefnetLite,
-            "BiRefNet · Lite",
-            C::ImageSegmentation,
-            NONE,
-            Unused,
-            QualifiedOnGib(16),
-        ),
-        entry(
-            M::BirefnetGeneral,
-            "BiRefNet · General",
-            C::ImageSegmentation,
-            NONE,
-            Unused,
-            QualifiedOnGib(24),
-        ),
-        entry(
-            M::BirefnetPortrait,
-            "BiRefNet · Portrait",
-            C::ImageSegmentation,
-            NONE,
-            Unused,
-            QualifiedOnGib(24),
-        ),
-        entry(
-            M::Ben2Base,
-            "BEN2 · Base",
-            C::ImageSegmentation,
-            NONE,
-            Unused,
-            QualifiedOnGib(16),
-        ),
-        entry(
-            M::IsnetAnime,
-            "IS-Net · Anime",
-            C::ImageSegmentation,
-            NONE,
-            Unused,
-            Any,
-        ),
-        entry(
-            M::RealEsrganGeneralX4v3,
-            "Real-ESRGAN · General x4v3",
-            C::ImageUpscaling,
-            NONE,
-            Unused,
-            Any,
-        ),
-        entry(
-            M::RealEsrganX4plus,
-            "Real-ESRGAN · x4plus",
-            C::ImageUpscaling,
-            NONE,
-            Unused,
-            Any,
-        ),
-        entry(M::Lama, "Big LaMa", C::ImageInpainting, NONE, Unused, Any),
-        entry(
-            M::MobileSam,
-            "MobileSAM",
-            C::ImageSelection,
-            NONE,
-            Unused,
-            Any,
-        ),
-        entry(
-            M::Sam2HieraTiny,
-            "SAM 2.1 · Hiera-Tiny",
-            C::ImageSelection,
-            NONE,
-            Unused,
-            Any,
-        ),
-        entry(
-            M::DepthAnythingV2SmallUint8,
-            "Depth Anything V2 · Small / UINT8",
-            C::ImageDepth,
-            NONE,
-            Unused,
-            Any,
-        ),
-        entry(
-            M::DepthAnythingV2Small,
-            "Depth Anything V2 · Small / FP32",
-            C::ImageDepth,
-            NONE,
-            Unused,
-            Any,
-        ),
-        entry(
-            M::PpOcrV6Small,
-            "PP-OCRv6 · Small",
-            C::TextRecognition,
-            NONE,
-            Unused,
-            Any,
-        ),
     ]
 };
 
 pub(crate) fn metadata_for(model: LocalModelId) -> LocalModelMetadata {
-    let manifest = MANIFESTS
+    let manifest = MANIFESTS_CORE
         .iter()
+        .chain(super::manifest_extra::MANIFESTS_EXTRA)
         .find(|entry| entry.id == model)
         .expect("Every LocalModelId must have a LocalModelManifest entry");
     let reference_duration = match model {

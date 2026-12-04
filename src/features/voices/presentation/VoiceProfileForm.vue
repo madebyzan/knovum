@@ -2,11 +2,11 @@
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { usePresetVoices } from "../../../foundation/voices/use-preset-voices";
 import type { CreatePresetVoiceRequest } from "../../../shared/contracts/generated/spaces/CreatePresetVoiceRequest";
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiInput from "../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../shared/ui/UiSelect.vue";
+import { usePresetVoices } from "../use-preset-voices";
 import VoiceAudition from "./VoiceAudition.vue";
 
 const emit = defineEmits<{

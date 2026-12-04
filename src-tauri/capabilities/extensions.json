@@ -1,6 +1,6 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
-  "identifier": "agent-extensions",
+  "identifier": "extensions",
   "description": "Typed Agent extension lifecycle and connector authorization commands.",
   "webviews": ["main"],
   "permissions": ["extensions:default"]

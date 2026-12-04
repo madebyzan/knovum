@@ -357,44 +357,27 @@ wrapper still represents a collection. Preserve idiomatic mass nouns (`list_prov
 [AIP-132](https://google.aip.dev/132) supports verb-first plural resource names for List RPCs;
 its resource API rules are guidance rather than a mandatory REST model for all local commands.
 
-Custom in-process plugins currently registered in `src-tauri/build.rs` are `spaces`, `ai`,
-`secrets`, `desktop`, `backup`, `dictation`, `local-resources` and `extensions`. Official plugins such as Store remain vendor-owned;
-there are no custom `preferences` or `database` namespaces. A business capability does not
-automatically require a separate plugin.
+Custom in-process plugins registered in `src-tauri/build.rs` are `spaces`, `ai`, `secrets`,
+`desktop` (which also owns the signed updater commands `get_update_state`, `check_for_update`,
+`download_update`, `cancel_update_download`, and `install_update`), `backup`, `dictation`,
+`local-resources`, `object-storage`, `extensions`, and `voices`. Official plugins such as Store
+remain vendor-owned; there are no custom `preferences` or `database` namespaces, and no root
+application `invoke_handler` commands or hand-written `permissions/*.toml` files. A business
+capability does not automatically require a separate plugin.
 
-App commands registered through the application `invoke_handler` share one flat namespace, so the
-owner has to be part of the name:
-
-```text
-<verb>_<entity>             get_update_state, check_for_update, install_update
-```
-
-The flat namespace uses explicit entities to prevent collisions. The updater wrappers remain app
-commands because `updater` is the official plugin key; they do not need object-first prefixes to
-identify their owning module. In-process plugin registration cannot claim that vendor key.
-
-An app command has four touch points, and missing any one of them makes it unreachable or ungranted:
-
-1. the `#[tauri::command]` function itself;
-2. the `tauri::generate_handler![...]` list in `src-tauri/src/app/mod.rs`;
-3. a plugin permission grant in `src-tauri/capabilities/<feature>.json` (registered in `src-tauri/tauri.conf.json` and `src-tauri/build.rs`)
-   naming that permission;
-4. a Renderer `invoke("<verb>_<entity>")` literal.
-
-A plugin command has four: the `#[tauri::command]` function; its name in
-`tauri_build::InlinedPlugin::commands(&[...])` in `src-tauri/build.rs`, which generates the
-`<key>:allow-<command>` and `<key>:deny-<command>` ACL at build time; its path in the
-`generate_handler![...]` inside `tauri::plugin::Builder::new("<key>")`; and a capability grant,
+A plugin command has four synchronized touch points (verified by `src-tauri/src/foundation/tauri_commands.rs`,
+`src-tauri/src/spaces/command_registry/`, `src-tauri/src/architecture_tests.rs`, and generated
+`TauriCommandName`): the `#[tauri::command]` function; its name in the single-source command
+registry consumed by `src-tauri/build.rs`, which generates the `<key>:allow-<command>` and
+`<key>:deny-<command>` ACL at build time; its path in `generate_handler![...]` inside
+`tauri::plugin::Builder::new("<key>")`; and a capability grant in `src-tauri/capabilities/<feature>.json`,
 either as `"<key>:allow-<command>"` or, where the plugin declares
-`DefaultPermissionRule::AllowAllCommands`, as `"<key>:default"`. A plugin command has no entry in
-the application invoke handler and no hand-written block in `permissions/*.toml`.
+`DefaultPermissionRule::AllowAllCommands`, as `"<key>:default"`.
 
-Keep these touch points synchronized through Rust/Tauri compilation and review. Review the generated
-plugin permissions, each capability file and the windows named by that capability whenever a command
-is added or removed. A grant in one capability says nothing about another window, and a
-`<plugin>:default` grant must be reviewed against the plugin's generated default permission. Command
-names and Renderer call sites are also review responsibilities; no source scanner infers their
-correctness.
+Keep these touch points synchronized through Rust/Tauri compilation, `architecture_tests`, and review.
+Review the generated plugin permissions, each capability file and the windows named by that capability
+whenever a command is added or removed. A grant in one capability says nothing about another window,
+and a `<plugin>:default` grant must be reviewed against the plugin's generated default permission.
 
 ## Frontend file suffixes
 
@@ -523,7 +506,7 @@ the `.test.ts` suffix. A unit test should make its tested owner obvious, for exa
 and `UiButton.test.ts`. Name a cross-owner integration scenario for the user capability it covers
 rather than pretending it maps to one source file. Shared test fixtures and mocks belong under that
 owner's `__tests__/support/`, so they remain outside production typechecking and business imports.
-Production source must not import test files, Vitest or Vue Test Utils. Complete Vue SFCs, including template and style, are limited to 180 nonblank lines; review the complete component alongside the Oxc script limits.
+Production source must not import test files, Vitest or Vue Test Utils. Complete Vue SFCs, including template and style, are limited to 280 nonblank lines (enforced by `scripts/check-vue-sfc-size.mjs`) alongside Oxlint's 250-line script ceiling.
 Python worker tests live in `python/tests/`, repository tooling policy tests (Python
 and Node) in each tooling owner's `__tests__/` (the standalone generator uses `scripts/__tests__/`), and desktop E2E
 scenarios in `tests/e2e/`. Test-specific imports belong in test files, not business modules.
@@ -534,13 +517,16 @@ A repository-specific check earns its maintenance cost only when it reads author
 configuration or exercises a concrete product boundary not already covered by established tools.
 Do not build a directory/name scanner alongside the language linters. What remains:
 
-- the capability policy check rejects WebView SQL, `fs:default` on the main window and persistent
-  filesystem mutation in the Spaces capability by reading the capability JSON directly;
-- Oxlint's Renderer ceilings, including 180 non-blank/non-comment script lines, complexity 10 and four
-  parameters;
-- Knip reports dead code and unused dependencies;
+- the capability policy check and `src-tauri/src/architecture_tests.rs` reject WebView SQL,
+  `fs:default` on the main window, missing command capability grants, Rust top-level cycles, upward
+  engine edges, non-test Rust files over 350 non-blank lines or nesting depth > 5, and bloated
+  `#[tauri::command]` handlers;
+- Oxlint's Renderer ceilings, including 250 non-blank/non-comment script lines, complexity 10, four
+  parameters, and zero `@tauri-apps/*` imports in `.vue` or `presentation/` modules, plus
+  `scripts/check-vue-sfc-size.mjs` (280 non-blank lines for complete Vue SFCs);
+- Knip reports dead code (including dead generated contracts) and unused dependencies;
 
-Path names, test placement, sibling stems, complete-component size and descriptive naming remain
+Path names, test placement, sibling stems, and descriptive naming remain
 code-review responsibilities. Use language tooling for syntax/complexity and dependency-cruiser for
 production/test dependency boundaries.
 

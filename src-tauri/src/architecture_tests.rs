@@ -6,6 +6,8 @@
 //! 3. Zero hardcoded feature workflow/step literals in `spaces/runs/scheduler/`.
 //! 4. Every `#[tauri::command]` entrypoint stays thin (<= 40 lines).
 //! 5. Zero inline SQL in `spaces/agent_mcp_server/extensions/proxy.rs`.
+//! 6. Non-test Rust nesting depth <= 5 and non-test Rust file size <= 350 non-blank lines.
+//! 7. Every registered Tauri command is granted by a capability in `src-tauri/capabilities/`.
 
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -310,21 +312,32 @@ fn top_level_rust_tier_boundaries_hold() {
 
 #[test]
 fn run_scheduler_contains_no_hardcoded_speech_workflow_literals() {
-    let controls = fs::read_to_string(src_root().join("spaces/runs/scheduler/controls/mod.rs"))
-        .expect("read scheduler controls");
-    for forbidden in [
-        "speech_project_generation_v1",
-        "speech_source_separation_v1",
-        "speech_voice_candidate_v1",
-        "speech_video_translation_v1",
-        "spaces_speech_segments",
-        "spaces_speech_renders",
-    ] {
-        assert!(
-            !controls.contains(forbidden),
-            "Run scheduler controls must not hardcode `{forbidden}`"
-        );
+    let mut files = Vec::new();
+    collect_rs_files(&src_root().join("spaces/runs/scheduler"), &mut files);
+    let mut violations = Vec::new();
+    for file in files {
+        let rel = file.to_string_lossy();
+        if rel.contains("/tests/") || rel.ends_with("tests.rs") {
+            continue;
+        }
+        let content = fs::read_to_string(&file).expect("read scheduler source");
+        for forbidden in [
+            "speech_project_generation_v1",
+            "speech_source_separation_v1",
+            "speech_voice_candidate_v1",
+            "speech_video_translation_v1",
+            "spaces_speech_segments",
+            "spaces_speech_renders",
+        ] {
+            if content.contains(forbidden) {
+                violations.push(format!("{rel}: `{forbidden}`"));
+            }
+        }
     }
+    assert!(
+        violations.is_empty(),
+        "Run scheduler must not hardcode capability workflow literals: {violations:?}"
+    );
 }
 
 #[test]
@@ -412,5 +425,94 @@ fn rust_non_test_nesting_depth_within_limit() {
     assert!(
         violations.is_empty(),
         "Non-test Rust files exceeding nesting depth 5: {violations:?}"
+    );
+}
+
+#[test]
+fn rust_non_test_file_size_within_limit() {
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let roots = [
+        manifest_dir.join("src"),
+        manifest_dir.join("crates/inference-contracts/src"),
+        manifest_dir.join("crates/inference-worker/src"),
+    ];
+    let mut violations = Vec::new();
+    for root in roots {
+        let mut files = Vec::new();
+        collect_rs_files(&root, &mut files);
+        for file in files {
+            let rel = file.strip_prefix(manifest_dir).unwrap_or(&file);
+            let rel_str = rel.to_string_lossy();
+            if rel_str.contains("/migrations/")
+                || rel_str.contains("/tests/")
+                || rel_str.ends_with("tests.rs")
+                || rel_str.ends_with("architecture_tests.rs")
+            {
+                continue;
+            }
+            let Ok(content) = fs::read_to_string(&file) else {
+                continue;
+            };
+            let non_blank = content.lines().filter(|l| !l.trim().is_empty()).count();
+            if non_blank > 350 {
+                violations.push(format!("{rel_str} ({non_blank} non-blank lines)"));
+            }
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "Non-test Rust files exceeding 350 non-blank lines: {violations:?}"
+    );
+}
+
+#[test]
+fn all_registered_tauri_commands_granted_in_capabilities() {
+    let cap_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("capabilities");
+    let mut granted = BTreeSet::new();
+    for entry in fs::read_dir(&cap_dir)
+        .expect("read capabilities dir")
+        .flatten()
+    {
+        let path = entry.path();
+        if path.extension().and_then(|e| e.to_str()) != Some("json") {
+            continue;
+        }
+        let json: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(&path).expect("read capability"))
+                .expect("parse capability json");
+        if let Some(perms) = json.get("permissions").and_then(|v| v.as_array()) {
+            for perm in perms {
+                if let Some(s) = perm.as_str() {
+                    granted.insert(s.to_owned());
+                } else if let Some(id) = perm.get("identifier").and_then(|v| v.as_str()) {
+                    granted.insert(id.to_owned());
+                }
+            }
+        }
+    }
+    let mut missing = Vec::new();
+    for plugin in crate::foundation::tauri_commands::NON_SPACES_PLUGINS {
+        let default_perm = format!("{}:default", plugin.name);
+        if plugin.allow_all_default && granted.contains(&default_perm) {
+            continue;
+        }
+        for cmd in plugin.commands {
+            let allow_perm = format!("{}:allow-{}", plugin.name, cmd.replace('_', "-"));
+            if !granted.contains(&allow_perm) {
+                missing.push(format!("plugin:{}|{cmd} (need {allow_perm})", plugin.name));
+            }
+        }
+    }
+    if !granted.contains("spaces:default") {
+        for cmd in crate::spaces::command_registry::all_command_names() {
+            let allow_perm = format!("spaces:allow-{}", cmd.replace('_', "-"));
+            if !granted.contains(&allow_perm) {
+                missing.push(format!("plugin:spaces|{cmd} (need {allow_perm})"));
+            }
+        }
+    }
+    assert!(
+        missing.is_empty(),
+        "Registered Tauri commands missing capability grants: {missing:?}"
     );
 }

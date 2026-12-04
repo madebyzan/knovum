@@ -7,6 +7,7 @@ mod contracts;
 mod desktop_tasks;
 pub(crate) use desktop_tasks::snapshot as desktop_tasks;
 mod events;
+pub(super) mod execution;
 mod intervention;
 pub(crate) mod live_activity;
 pub(crate) mod observation;

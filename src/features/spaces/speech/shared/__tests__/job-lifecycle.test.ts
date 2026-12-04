@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@tauri-apps/plugin-log", () => ({ error: mocks.logError }));
 vi.mock("../../../../../foundation/voices/voice-ipc", () => ({ cancelSpeechGeneration: mocks.cancel }));
-vi.mock("../../../../../foundation/voices/signal-inspection-ipc", () => ({
+vi.mock("../signal-inspection-ipc", () => ({
   inspectSpeechSignal: mocks.inspect,
 }));
 vi.mock("../../audiobook/audiobook-script-import", () => ({ readNodeAudiobookScript: mocks.readScript }));

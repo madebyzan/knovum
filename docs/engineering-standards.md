@@ -16,7 +16,7 @@ to prove the feature's contract. The sections below own the implementation and r
 - Keep feature ownership explicit and feature-to-feature dependencies forbidden by default.
 - Prefer direct mature vendor APIs over rename-only wrappers.
 - Split files by real responsibility, not by arbitrary folder ceremony.
-- Authored TS/Vue files have Oxlint's 250-effective-line ceiling. Split all code, including Rust, by real responsibility rather than by adding forwarding wrappers. Generated contracts are checked separately. Review responsibility and complexity before reaching that ceiling.
+- Authored TS/Vue files have Oxlint's 250-effective-line ceiling for TS/Vue `<script>` blocks and a 280-non-blank-line ceiling for complete Vue SFCs (`scripts/check-vue-sfc-size.mjs`). Split all code, including Rust (350 non-blank lines), by real responsibility rather than by adding forwarding wrappers. Generated contracts are checked separately. Review responsibility and complexity before reaching that ceiling.
 - DRY applies to duplicated knowledge and product rules, not to every repeated line of code.
 - SOLID is used as a design pressure, not a reason to add interfaces before there are multiple responsibilities or implementations.
 

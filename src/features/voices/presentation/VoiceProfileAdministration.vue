@@ -5,13 +5,13 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { useDefaultVoiceProfile } from "../../../foundation/voices/use-default-voice-profile";
-import { activeVoiceProfileRevision } from "../../../foundation/voices/voice-profile";
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiSettingsEmptyState from "../../../shared/ui/UiSettingsEmptyState.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
 import UiSpinner from "../../../shared/ui/UiSpinner.vue";
 import { useVoiceAudition } from "../use-voice-audition";
 import { useVoiceProfileOperations } from "../use-voice-profile-operations";
+import { activeVoiceProfileRevision } from "../voice-profile";
 import VoiceProfileConfiguration from "./VoiceProfileConfiguration.vue";
 
 const props = defineProps<{ expandedId?: string | undefined; creating?: boolean | undefined }>();

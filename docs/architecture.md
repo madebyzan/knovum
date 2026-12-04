@@ -242,7 +242,7 @@ The Rust boundary is divided by business responsibility:
   capability owner.
 - `package/` owns package validation, snapshots, restore, and failed-import cleanup.
 - `agent_artifacts/` owns the per-conversation directories Agents work in — one per Space conversation, deleted with it, holding a directory per kind of Agent: a desktop Agent runtime's working directory, which publication drains every turn, and the built-in Agent's, which keeps its files across turns — and the startup sweep that drops every workspace no conversation of a live Space owns.
-- `run_execution/` composes finite Action, captured Workflow and speech step routing and capability-owned terminal maintenance. `run_control/` composes durable Run control with capability interruption. The scheduler receives policy-driven recovery (`recovery_policy`) and concrete lifecycle hooks at startup; it never hardcodes capability workflow IDs.
+- `runs/execution.rs` composes finite Action, captured Workflow and speech step routing and capability-owned terminal maintenance. `run_control/` composes durable Run control with capability interruption. The scheduler receives policy-driven recovery (`recovery_policy`) and concrete lifecycle hooks at startup; it never hardcodes capability workflow IDs.
 - `recovery/` owns ordered reconciliation of interrupted Space Runs during bootstrap.
 
 Space agent workspace roots and conversation paths are defined in `spaces/agent_artifacts/workspace`.
@@ -486,10 +486,10 @@ Rust module uses `<name>.rs`; a module with children uses `<name>/mod.rs` and ne
 suffix, and test-layout rules.
 
 Rust and Python source files are limited to 350 nonblank lines, including generated Python
-contracts. TypeScript files and Vue scripts are limited to 180 nonblank, non-comment lines; complete
-Vue SFCs are limited to 180 nonblank lines. Oxlint complexity is capped at 10. These are ceilings,
-not targets; split by responsibility. Declarative schemas, static fixtures, and documentation follow
-their own contracts.
+contracts. TypeScript files and Vue scripts are limited to 250 nonblank, non-comment lines; complete
+Vue SFCs are limited to 280 nonblank lines (enforced by `scripts/check-vue-sfc-size.mjs`). Oxlint
+complexity is capped at 10. These are ceilings, not targets; split by responsibility. Declarative
+schemas, static fixtures, and documentation follow their own contracts.
 
 No source path alias is configured. Relative imports intentionally expose ownership and dependency
 direction.
@@ -497,10 +497,10 @@ direction.
 The repository enforces these boundaries through:
 
 - `pnpm check:web`: TypeScript checks, Oxlint, dependency-cruiser,
-  frontend tests, Knip, frontend duplication checks, and Oxfmt;
-- `pnpm check:rust`: structured capability policy, rustfmt, Clippy, Rust tests and Rust duplication checks;
+  frontend tests, Knip, frontend duplication checks, Vue SFC size check, docs-link check, and Oxfmt;
+- `pnpm check:rust`: structured capability policy, `src-tauri/src/architecture_tests.rs`, rustfmt, Clippy, Rust tests and Rust duplication checks;
 - `pnpm check:python`: Ruff, Mypy and retained Agent/tooling tests;
-- `pnpm check`: all four groups;
+- `pnpm check`: `pnpm contracts:check` plus `check:web`, `check:rust`, and `check:python`;
 - `pnpm contracts:generate`: reproducible Rust-to-TypeScript/Python wire generation;
 - `pnpm contracts:check`: regeneration plus committed/untracked drift checks over the generator-owned output list, including the Rust worker schema and retained Agent contracts.
 

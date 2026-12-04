@@ -24,6 +24,9 @@ const bannedStaleTokens = [
   "agent-plugins/knowledge-work",
   "spaces/nodes/content_size.rs",
   "knovum-inference`",
+  "agent-extensions.json",
+  "180 non-blank",
+  "180 nonblank",
 ];
 
 const failures = [];

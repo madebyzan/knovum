@@ -38,7 +38,7 @@
         "integrations",
         "ai-runtime",
         "object-storage",
-        "agent-extensions",
+        "extensions",
         "app-updater",
         "dictation"
       ],

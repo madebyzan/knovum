@@ -10,9 +10,9 @@ import {
   reviseVoiceProfile,
   unarchiveVoiceProfile,
 } from "../../foundation/voices/voice-ipc";
-import { activeVoiceProfileRevision } from "../../foundation/voices/voice-profile";
 import { VOICE_QUERY_KEYS } from "../../foundation/voices/voice-query-keys";
 import type { VoiceProfileHistory } from "../../shared/contracts/generated/spaces/VoiceProfileHistory";
+import { activeVoiceProfileRevision } from "./voice-profile";
 
 interface ProfileOperation {
   profileId: string;

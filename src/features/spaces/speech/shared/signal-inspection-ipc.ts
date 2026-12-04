@@ -1,7 +1,7 @@
 import { Channel } from "@tauri-apps/api/core";
 
-import type { SpeechSignalReport } from "../../shared/contracts/generated/spaces/SpeechSignalReport";
-import { invokeCommand } from "../ipc/invoke-command";
+import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
+import type { SpeechSignalReport } from "../../../../shared/contracts/generated/spaces/SpeechSignalReport";
 
 export function inspectSpeechSignal(
   request: { projectId: string; revisionId: string; jobId: string },
