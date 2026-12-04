@@ -3,20 +3,19 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
-import { importSpaceFromPicker, type SpaceImportPlacement } from "./import-flow";
+import { importSpaceFromPicker, type SpacePickerImport, type SpaceImportPlacement } from "./import-flow";
 
 /** Importing a file the person picks, with the progress and failure every entry point shows. */
-export function usePickerImport(options: { importJsonCanvas?: boolean } = {}) {
+export function usePickerImport(pickerImport: SpacePickerImport = importSpaceFromPicker) {
   const { t } = useI18n();
   return async function importFromPicker(placement?: SpaceImportPlacement): Promise<SpaceCanvasNode[]> {
     try {
-      return await importSpaceFromPicker(
+      return await pickerImport(
         {
           title: t("spaces.importExport.progress.resource"),
           preparing: t("spaces.importExport.progress.preparing"),
         },
         placement,
-        options,
       );
     } catch (error) {
       toast.error(t("spaces.importExport.import.failed"), { description: getErrorMessage(error) });

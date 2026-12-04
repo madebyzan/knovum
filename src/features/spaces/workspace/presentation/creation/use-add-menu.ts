@@ -1,6 +1,7 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { importFileFromPicker } from "../../../assets/import-flow";
 import { usePickerImport } from "../../../assets/use-picker-import";
 import { useNodeOperationGate } from "../../../canvas/use-node-operation-gate";
 import { createSystemKnowledgeObjectPayload } from "../../../knowledge/model/object-factory";
@@ -12,7 +13,7 @@ export function useAddMenu() {
   const store = useSpaceStore();
   const operations = useNodeOperationGate();
   const { t } = useI18n();
-  const importPicked = usePickerImport({ importJsonCanvas: true });
+  const importPicked = usePickerImport(importFileFromPicker);
   const websiteOpen = ref(false);
   const customObjectOpen = ref(false);
   const typeEditorOpen = ref(false);

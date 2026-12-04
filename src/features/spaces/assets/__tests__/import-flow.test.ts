@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { importSpaceFromPicker } from "../import-flow";
+import { importFileFromPicker, importSpaceFromPicker } from "../import-flow";
 
 const mocks = vi.hoisted(() => ({
   chooseSpaceSourcePath: vi.fn<() => Promise<string | undefined>>(),
@@ -23,15 +23,15 @@ const labels = { title: "Resource", preparing: "Preparing" };
 describe("picker import", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("imports a picked JSON Canvas file through the canvas exchange when the entry asks for it", async () => {
+  it("imports a picked JSON Canvas file through the canvas exchange from Import Files", async () => {
     mocks.chooseSpaceSourcePath.mockResolvedValue("/board.canvas");
 
-    await expect(importSpaceFromPicker(labels, {}, { importJsonCanvas: true })).resolves.toEqual([]);
+    await expect(importFileFromPicker(labels)).resolves.toEqual([]);
     expect(mocks.port.importJsonCanvas).toHaveBeenCalledWith("/board.canvas");
     expect(mocks.importSpaceSource).not.toHaveBeenCalled();
   });
 
-  it("keeps a picked JSON Canvas file as a Space resource otherwise", async () => {
+  it("keeps a picked JSON Canvas file as a Space resource for other entry points", async () => {
     mocks.chooseSpaceSourcePath.mockResolvedValue("/board.canvas");
 
     await importSpaceFromPicker(labels);
