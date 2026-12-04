@@ -9,9 +9,9 @@ import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import UiDialog from "../../../../shared/ui/UiDialog.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
+import { useNodeDraft } from "../../canvas/host/use-node-draft";
 import type { SpaceTranscriptEdit } from "../../model/media/knowledge";
 import type { SpaceTranscriptSegment } from "../../model/media/transcript";
-import { useNodeDraft } from "../../reading/host/info/presentation/use-node-draft";
 import type { SpeakerBadge } from "../speaker-display";
 
 const props = defineProps<{

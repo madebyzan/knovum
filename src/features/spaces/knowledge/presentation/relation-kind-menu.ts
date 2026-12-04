@@ -1,6 +1,6 @@
 import { i18n } from "../../../../foundation/i18n/instance";
 import type { RelationKind } from "../../../../shared/contracts/generated/spaces/RelationKind";
-import { popupSpaceContextMenu, spaceCheckItem } from "../../workspace/space-menu";
+import { popupSpaceContextMenu, spaceCheckItem } from "../../session/space-menu";
 
 const RELATION_KINDS: readonly RelationKind[] = [
   "reference",

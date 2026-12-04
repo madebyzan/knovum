@@ -9,13 +9,13 @@ import { useSelectionDerivations } from "../../../derivation/selection/use-selec
 import type { SpaceRelation } from "../../../model/relations/relation";
 import SpaceCanvasSceneControls from "../../../scenes/presentation/SpaceCanvasSceneControls.vue";
 import SpaceFind from "../../../search/presentation/SpaceFind.vue";
+import { getCanvasEditorSession } from "../../../session/canvas/editor-session";
 import { useSpaceStore } from "../../../session/space-store";
+import { useCanvasToolStore } from "../../host/canvas-tool-store";
+import { selectedContentNodes } from "../../host/presentation/selection/selection-product-state";
+import { useCanvasSelectionProjection } from "../../host/use-canvas-selection-projection";
 import SpaceCanvasMinimap from "../../minimap/presentation/SpaceCanvasMinimap.vue";
-import { useCanvasToolStore } from "../canvas-tool-store";
-import { getCanvasEditorSession } from "../editor-session";
-import { useCanvasSelectionProjection } from "../use-canvas-selection-projection";
 import { canvasSelectionGap } from "./selection/canvas-selection-gap";
-import { selectedContentNodes } from "./selection/selection-product-state";
 import SpaceCanvasRelationBar from "./selection/SpaceCanvasRelationBar.vue";
 import SpaceCanvasSelectionAnchor from "./selection/SpaceCanvasSelectionAnchor.vue";
 import SpaceCanvasSelectionBar from "./selection/SpaceCanvasSelectionBar.vue";

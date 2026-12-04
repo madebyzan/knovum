@@ -1,6 +1,6 @@
 import type { PDFDocumentProxy } from "pdfjs-dist/types/src/display/api";
 
-import type { PdfNormalizedRect } from "../../pdf-rect-geometry";
+import type { PdfNormalizedRect } from "../../../model/reading/pdf-rect-geometry";
 
 export interface RenderedPdfCrop {
   bytes: Uint8Array;

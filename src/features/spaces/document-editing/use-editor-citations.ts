@@ -1,9 +1,9 @@
 import { shallowRef, watch, type Ref } from "vue";
 
-import { loadGroundedDocumentMetadata } from "../derivation/document/metadata";
+import { loadGroundedDocumentMetadata } from "../model/knowledge/derivation-metadata";
 import { findGroundedCitation, groundedCitationPeekTarget } from "../model/knowledge/grounded-citation";
 import type { GroundedCitation } from "../model/knowledge/schema/grounded-citation";
-import type { SourceReadingTarget } from "../reading/source-reader-target";
+import type { SourceReadingTarget } from "../session/source-reader-target";
 import type { DocumentSession } from "./document-session-store";
 
 /**

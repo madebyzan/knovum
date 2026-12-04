@@ -6,7 +6,7 @@ import { useI18n } from "vue-i18n";
 import { formatDurationMs } from "../../../../foundation/media/format-duration";
 import UiProgress from "../../../../shared/ui/UiProgress.vue";
 import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
-import type { SpaceMediaAnalysisPreview } from "../analysis-preview";
+import type { SpaceMediaAnalysisPreview } from "../../model/media/analysis-preview";
 
 const props = defineProps<{ preview: SpaceMediaAnalysisPreview }>();
 const { t } = useI18n();

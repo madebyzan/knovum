@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { createSpaceNode } from "../canvas/core/node";
-import { createSpacePlacement } from "../canvas/workbench/navigation-requests";
-import { createSpaceNotePayload } from "../document-editing/tiptap-content";
+import { createSpaceNotePayload } from "../model/text/tiptap-content";
+import { createSpacePlacement } from "../session/canvas/navigation-requests";
+import { createRightSidebarActions } from "../session/right-sidebar-actions";
 import { createSpaceState } from "../session/session-state";
-import { createRightSidebarActions } from "../workspace/right-sidebar-actions";
 import { openTestSpaceTab } from "./support/session-context";
 
 function setup() {

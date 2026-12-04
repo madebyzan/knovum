@@ -2,10 +2,10 @@ import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type * as PluginOperations from "../../../../foundation/extensions/plugin-operations";
 import { i18n } from "../../../../foundation/i18n/instance";
 import type { PluginInspection } from "../../../../shared/contracts/generated/extensions/PluginInspection";
 import type { PluginInstallation } from "../../../../shared/contracts/generated/extensions/PluginInstallation";
+import type * as PluginOperations from "../plugin-operations";
 import PluginSettings from "../presentation/PluginSettings.vue";
 
 const mocks = vi.hoisted(() => ({
@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
   install: vi.fn<typeof PluginOperations.installPlugin>(),
   update: vi.fn<typeof PluginOperations.updatePlugin>(),
 }));
-vi.mock("../../../../foundation/extensions/plugin-operations", () => ({
+vi.mock("../plugin-operations", () => ({
   listPluginInstallations: mocks.list,
   inspectPluginSource: mocks.inspectSource,
   inspectPluginUpdate: mocks.inspectUpdate,

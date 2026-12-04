@@ -6,16 +6,16 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { refreshSpaceAsset } from "../../assets/asset-operations";
-import { useNodeOperationGate } from "../../canvas/workbench/use-node-operation-gate";
-import SpaceGroundedDocumentCitations from "../../knowledge/presentation/SpaceGroundedDocumentCitations.vue";
+import { useNodeOperationGate } from "../../canvas/host/use-node-operation-gate";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { isSpaceManagedAssetPayload } from "../../model/nodes/capabilities";
 import { createStructureIndex } from "../../model/structure/structure-index";
-import SpaceInspectorSection from "../../reading/host/info/presentation/SpaceInspectorSection.vue";
+import SpaceInspectorSection from "../../session/presentation/SpaceInspectorSection.vue";
 import { useSpaceStore } from "../../session/space-store";
 import { useDerivationMetadata } from "../use-derivation-metadata";
 import SpaceDerivationFailureRecovery from "./SpaceDerivationFailureRecovery.vue";
 import SpaceDerivationMetadataView from "./SpaceDerivationMetadataView.vue";
+import SpaceGroundedDocumentCitations from "./SpaceGroundedDocumentCitations.vue";
 
 const props = defineProps<{ node: SpaceCanvasNode }>();
 const { t } = useI18n();

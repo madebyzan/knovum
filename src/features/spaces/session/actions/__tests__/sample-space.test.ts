@@ -1,19 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { invokeCommand } from "../../../../../foundation/ipc/invoke-command";
-import { createAndTrackSpace } from "../../../workspace/space-creation";
-import type { SpaceSessionContext } from "../../../workspace/space-session-context";
-import { openSpace } from "../../../workspace/workbench-navigation-actions";
 import type { SpaceState } from "../../session-state";
+import { createAndTrackSpace } from "../../space-creation";
+import type { SpaceSessionContext } from "../../space-session-context";
+import { openSpace } from "../../workbench-navigation-actions";
 import { seedSampleSpace } from "../sample-space";
 
 vi.mock("../../../../../foundation/ipc/invoke-command", () => ({
   invokeCommand: vi.fn<() => Promise<string>>(),
 }));
-vi.mock("../../../workspace/space-creation", () => ({
+vi.mock("../../space-creation", () => ({
   createAndTrackSpace: vi.fn<() => Promise<unknown>>(),
 }));
-vi.mock("../../../workspace/workbench-navigation-actions", () => ({
+vi.mock("../../workbench-navigation-actions", () => ({
   openSpace: vi.fn<() => Promise<unknown>>(),
 }));
 

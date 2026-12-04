@@ -1,7 +1,7 @@
 import type { KnowledgeLocation } from "../model/knowledge/schema/chunk";
 import type { KnowledgeChunk } from "../model/knowledge/schema/persisted-chunk";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
-import { defaultSourceLocation } from "./source-reader-target";
+import { defaultSourceLocation } from "../session/source-reader-target";
 
 export interface DocumentRenderBlock {
   id: string;

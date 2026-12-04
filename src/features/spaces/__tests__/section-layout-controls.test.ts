@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import { defineComponent, h } from "vue";
 
 import { i18n } from "../../../foundation/i18n/instance";
-import type { SelectedSection } from "../canvas/workbench/presentation/selection/selection-product-state";
+import type { SelectedSection } from "../canvas/host/presentation/selection/selection-product-state";
 import SpaceCanvasSectionLayoutControls from "../canvas/workbench/presentation/selection/SpaceCanvasSectionLayoutControls.vue";
 
 let unmount: (() => void) | undefined;

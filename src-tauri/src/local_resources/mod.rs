@@ -7,6 +7,7 @@ use models::{catalog::ModelKind, ModelStatus};
 
 mod download;
 mod filesystem;
+pub(crate) mod manifest;
 pub(crate) mod model_catalog;
 pub(crate) mod model_commands;
 pub(crate) mod model_metadata;

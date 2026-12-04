@@ -3,13 +3,13 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { computed, onScopeDispose, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { configurePluginConnector } from "../../../foundation/extensions/connector-operations";
-import { pluginQuery } from "../../../foundation/extensions/extension-query";
 import { useSettingsLeaveContext } from "../../../foundation/lifecycle/use-settings-leave-context";
 import type { ConnectorDefinition } from "../../../shared/contracts/generated/extensions/ConnectorDefinition";
 import type { PluginConnectorConfiguration } from "../../../shared/contracts/generated/extensions/PluginConnectorConfiguration";
 import { confirmAction } from "../../../shared/ui/confirm-action";
+import { pluginQuery } from "../extension-queries";
 import { useExtensionChanges } from "../use-extension-changes";
+import { configurePluginConnector } from "./connector-operations";
 
 interface DeclaredTransport {
   type: string;

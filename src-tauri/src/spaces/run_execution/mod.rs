@@ -115,7 +115,7 @@ async fn execute_action(app: &AppHandle, claim: &AttemptClaim) -> Result<StepOut
     let parameters = claim
         .resolved_input
         .get("parameters")
-        .ok_or("action-input-invalid: parameters are required")?;
+        .ok_or_else(|| AppError::action_input_invalid("parameters are required"))?;
     let inputs = claim.resolved_input.get("inputs").unwrap_or(&Value::Null);
     let output =
         crate::spaces::action_execution::execute_durable(app, action_id, claim, parameters, inputs)
@@ -147,11 +147,11 @@ fn route(node_kind: &str, configuration: &Value) -> Route {
     }
 }
 
-fn required_str<'a>(value: &'a Value, key: &str) -> Result<&'a str, String> {
+fn required_str<'a>(value: &'a Value, key: &str) -> Result<&'a str, AppError> {
     value
         .get(key)
         .and_then(Value::as_str)
-        .ok_or_else(|| format!("action-input-invalid: {key} is required"))
+        .ok_or_else(|| AppError::action_input_invalid(format!("{key} is required")))
 }
 
 #[cfg(test)]

@@ -33,7 +33,13 @@ pub(crate) fn inspect_managed_asset(
     let revision = content_revision(&canonical)?;
     let mut asset = snapshot_to_imported(inspect_file(&canonical, file_name)?, revision.clone())?;
     previews::enrich_visual(app, &canonical, &mut asset, cancellation)?;
-    super::enrichment::content::extract(app, &canonical, &revision, &mut asset, cancellation)?;
+    crate::spaces::enrichment::content::extract(
+        app,
+        &canonical,
+        &revision,
+        &mut asset,
+        cancellation,
+    )?;
     Ok(asset)
 }
 
@@ -56,7 +62,13 @@ pub fn refresh_asset(
     )?;
     let cancellation = tokio_util::sync::CancellationToken::new();
     previews::enrich_visual(app, &canonical, &mut asset, &cancellation)?;
-    super::enrichment::content::extract(app, &canonical, &revision, &mut asset, &cancellation)?;
+    crate::spaces::enrichment::content::extract(
+        app,
+        &canonical,
+        &revision,
+        &mut asset,
+        &cancellation,
+    )?;
     Ok(RefreshedAsset {
         size: asset.size,
         modified_at: asset.modified_at,

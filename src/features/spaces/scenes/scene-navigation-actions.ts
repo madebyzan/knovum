@@ -2,9 +2,9 @@ import type { Ref } from "vue";
 
 import { i18n } from "../../../foundation/i18n/instance";
 import type { CanvasViewport } from "../canvas/core/contracts/canvas-editor-port";
+import type { SpaceScene } from "../model/scenes/scene";
 import type { Space } from "../model/space";
 import { useSpaceStore } from "../session/space-store";
-import type { SpaceScene } from "./scene";
 
 export interface SceneNavigationContext {
   scenes: Ref<SpaceScene[]>;

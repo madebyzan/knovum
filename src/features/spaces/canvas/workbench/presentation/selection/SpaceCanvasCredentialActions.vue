@@ -12,7 +12,7 @@ import {
 } from "../../../../credentials/credential-actions";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import type { SpaceCredentialPayload } from "../../../../model/nodes/node-payload";
-import SpaceCanvasActionTrigger from "../SpaceCanvasActionTrigger.vue";
+import SpaceCanvasActionTrigger from "../../../host/presentation/SpaceCanvasActionTrigger.vue";
 
 const COPIED_LABEL_KEY: Record<SpaceCredentialField, string> = {
   "api-key": "spaces.credentials.copiedApiKey",

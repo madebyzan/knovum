@@ -5,20 +5,20 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { CanvasPoint } from "../../canvas/core/contracts/canvas-editor-port";
-import { currentCanvasEditor, getCanvasEditorSession } from "../../canvas/workbench/editor-session";
-import { useCanvasSelectionProjection } from "../../canvas/workbench/use-canvas-selection-projection";
-import { useContextDock } from "../../canvas/workbench/use-context-dock";
-import { useNodeOperationGate } from "../../canvas/workbench/use-node-operation-gate";
-import { quotedFollowUp } from "../../conversations/answer-capture";
+import { useCanvasSelectionProjection } from "../../canvas/host/use-canvas-selection-projection";
+import { useContextDock } from "../../canvas/host/use-context-dock";
+import { useNodeOperationGate } from "../../canvas/host/use-node-operation-gate";
 import { useConversationSessionStore } from "../../conversations/conversation-session-store";
-import { createSourceEvidence } from "../../document-editing/knowledge-capture";
+import { createSourceEvidence } from "../../ingestion/files/knowledge-capture";
 import { acceptsPassage, addPassageNode, appendPassage } from "../../ingestion/files/passage-capture";
 import { noteFromPlainText } from "../../ingestion/files/text-import";
+import { quotedFollowUp } from "../../model/conversations/answer-capture";
 import { knowledgeLocationLabel } from "../../model/knowledge/location-label";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { truncateUtf16 } from "../../model/text";
+import { currentCanvasEditor, getCanvasEditorSession } from "../../session/canvas/editor-session";
+import { buildSourceReaderLocator } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
-import { buildSourceReaderLocator } from "../source-reader-target";
 import type { SourceReaderPassage } from "./use-reader-selection";
 
 const TITLE_UNITS = 40;

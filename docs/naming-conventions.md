@@ -77,14 +77,14 @@ move to `<name>/mod.rs`; do not keep both `<name>.rs` and `<name>/` as siblings.
 empty directory for a file-only module or use `#[path]` to preserve the old physical layout.
 
 Feature roots contain only the module entry, primary view and genuine top-level owners. Non-route UI
-belongs to its capability's `components/` or, for Spaces, `<capability>/presentation/`; secondary routed pages belong in `views/`. Composables stay beside their
+belongs to its capability's `presentation/` directory across all features; secondary routed pages belong in `views/`. Composables stay beside their
 owning capability rather than in a catch-all directory. Small features do not create empty layering
 directories. Renderer directories name product capabilities or concrete technical ownership;
 `model/` is reserved for shared typed contracts and pure transforms. Generic
 `application/`, `domain/` and `infrastructure/` directories are not Renderer ownership names.
 
 Settings pane files stay with the capability they configure. Assets such as provider logos stay
-with their sole consumer. Shared controls retain a feature-local `components/` owner only when
+with their sole consumer. Shared controls retain a feature-local `presentation/` owner only when
 several capabilities consume them. Tests follow the nearest common implementation owner rather
 than a parallel feature-wide test tree. Ownership and dependency direction are specified in
 [architecture.md](architecture.md).
@@ -117,9 +117,8 @@ lifetimes, not reasons to add context wrappers or fallback parameters.
 
 `model/` is an optional owner for pure data models, invariants and projections shared by several
 operations within the same capability. It is not the default destination for every interface.
-`spaces/model` owns shared Space node, relation and structure models; `knowledge/model` owns the
-knowledge sub-capability's models. Keep their separate scopes and dependency restrictions; do not
-create duplicate definitions of the same entity in both. No Pinia store, Vue composable, IPC,
+`spaces/model/` owns all pure Space node, relation, structure, media, reading, scene and knowledge
+models as an L0 leaf with zero outbound imports into other Space subdomains. No Pinia store, Vue composable, IPC,
 persistence or UI lifecycle belongs in these model directories. Pure formatting/projection logic
 may belong here; an operation that performs IO may not.
 
@@ -132,8 +131,8 @@ as a category for TypeScript declarations. A business capability concerning know
 uses `object-types/` to distinguish the actual entity.
 
 Contract directories do not own preview thresholds, visual budgeting or business state policy.
-`canvas/contracts` holds editor/surface interfaces, `canvas/preview` owns pure preview policy,
-and `workspace/persistence-state.ts` defines the workspace persistence state. Avoid a global
+`canvas/core/contracts/` holds editor/surface interfaces, `canvas/core/preview/` owns pure preview policy,
+and `session/persistence-state.ts` defines the workspace persistence state. Avoid a global
 `models/`, `types/` or `schemas/` container spanning unrelated capabilities. Source ownership remains
 business-first; model/schema/contracts describe responsibility inside an existing owner.
 
@@ -151,7 +150,7 @@ to provide a second frontend vocabulary. Local derived types still belong beside
 
 A local schema used solely to validate one IO response may stay private beside that operation.
 Importing Zod does not turn an IO adapter, a projection or a type-only consumer into a schema module.
-Generated wire contracts remain in the owning `contracts/generated` directory; database DDL remains
+Generated wire contracts remain in the single `src/shared/contracts/generated/` root; database DDL remains
 in feature-owned SQL baselines. Rust Arrow schemas stay with the retrieval index and query-vector
 validation lives in `validation.rs`. These boundaries have different responsibilities.
 

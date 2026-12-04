@@ -3,10 +3,10 @@ import { onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { CanvasExchangePort } from "../../../canvas-exchange/canvas-exchange-port";
 import { registerCanvasExchangePort } from "../../../canvas-exchange/canvas-exchange-session";
+import { registerCanvasEditor } from "../../../session/canvas/editor-session";
 import { useSpaceStore } from "../../../session/space-store";
 import type { CanvasEditorPort } from "../../core/contracts/canvas-editor-port";
-import { useCanvasToolStore } from "../canvas-tool-store";
-import { registerCanvasEditor } from "../editor-session";
+import { useCanvasToolStore } from "../../host/canvas-tool-store";
 import type { CanvasContentLayoutCoordinator } from "./canvas-content-layout-coordinator";
 import type { useCanvasNavigationRequests } from "./use-canvas-navigation-requests";
 

@@ -5,7 +5,10 @@ import { computed } from "vue";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import UiPopover from "../../../../../shared/ui/UiPopover.vue";
-import { NODE_ACTION_LABEL_CLASS, nodeActionLabelState } from "./selection/node-action-label";
+import {
+  NODE_ACTION_LABEL_CLASS,
+  nodeActionLabelState,
+} from "../../host/presentation/selection/node-action-label";
 
 interface CanvasColorOption {
   value: string;

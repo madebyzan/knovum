@@ -17,7 +17,7 @@ reopening that target activates its existing tab instead of creating a second on
 surface is a readonly projection of the active tab and the navigation destination, never a second
 writable editor selector. A Space session stays loaded while at least one tab references it, and is
 released once the last one closes. While another Space is active, an open Space retains the content
-it last showed and its undo history (`workspace/retained-space-sessions.ts`), so returning to it
+it last showed and its undo history (`session/retained-space-sessions.ts`), so returning to it
 shows that content without a projection read. Work may have published into it meanwhile, so the
 return then revalidates it in the background through the same reload as a publication: a read that
 a local edit overlapped is read again once the session is idle, and only changed content is

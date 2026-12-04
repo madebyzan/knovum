@@ -2,9 +2,9 @@
 import { useElementSize } from "@vueuse/core";
 import { computed, shallowRef, useTemplateRef, watch } from "vue";
 
+import { getCanvasEditorSession } from "../../../../session/canvas/editor-session";
 import type { CanvasPoint, CanvasRect } from "../../../core/contracts/canvas-editor-port";
-import { getCanvasEditorSession } from "../../editor-session";
-import { useSurfaceTriggerOpen } from "../use-surface-trigger-open";
+import { useSurfaceTriggerOpen } from "../../../host/presentation/use-surface-trigger-open";
 import { type SurfaceRect, type SurfaceSide } from "./selection-surface-geometry";
 import { placeSelectionSurface } from "./selection-surface-placement";
 

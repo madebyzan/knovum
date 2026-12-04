@@ -9,8 +9,8 @@ use super::{
     space_timestamp::touch_updated_at,
 };
 use crate::spaces::{
-    assets::enrichment::jobs,
     db,
+    enrichment::jobs,
     knowledge::{chunk_store, events},
 };
 

@@ -3,7 +3,7 @@ import { cloneDeep } from "es-toolkit";
 import { computed, shallowRef, watch, type Ref } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import { extensionAvailabilityQuery } from "../../../foundation/extensions/extension-query";
+import { extensionAvailabilityQuery } from "../../../foundation/extensions/extension-availability-query";
 import type { AgentExtensionSelection } from "../../../shared/contracts/generated/extensions/AgentExtensionSelection";
 import { useConversationDraftStore } from "./conversation-draft-store";
 

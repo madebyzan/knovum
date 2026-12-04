@@ -8,7 +8,7 @@ import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapsh
 import type { CanvasHostEvents } from "../core/contracts/canvas-editor";
 import type { CanvasPoint, CanvasRect } from "../core/contracts/canvas-editor-port";
 import type { CanvasNodeLayoutV1 } from "../core/schema/document";
-import type { CanvasPalette } from "../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../host/use-canvas-palette";
 import type { CanvasFrameMutation } from "./canvas-editor-port-options";
 import { createKonvaEditorPort } from "./create-canvas-editor-port";
 import type { CanvasDocumentModel } from "./document/canvas-document-model";

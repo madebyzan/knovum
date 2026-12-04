@@ -18,7 +18,7 @@ import {
   type NodeSpeechOperation,
 } from "../../../../speech/shared/presentation/node-speech-operations";
 import SpaceNodeSpeechActions from "../../../../speech/shared/presentation/SpaceNodeSpeechActions.vue";
-import SpaceCanvasActionTrigger from "../SpaceCanvasActionTrigger.vue";
+import SpaceCanvasActionTrigger from "../../../host/presentation/SpaceCanvasActionTrigger.vue";
 import SpaceCanvasVideoActions from "../SpaceCanvasVideoActions.vue";
 import SpaceCanvasCredentialActions from "./SpaceCanvasCredentialActions.vue";
 import type { useCanvasSelectionActions } from "./use-canvas-selection-actions";

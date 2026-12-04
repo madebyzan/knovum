@@ -2,12 +2,12 @@ import { Editor } from "@tiptap/core";
 import { describe, expect, it } from "vitest";
 
 import { canvasTextAppearanceStyle } from "../canvas/workbench/presentation/nodes/canvas-text-appearance";
-import { canvasTextHtml } from "../canvas/workbench/presentation/nodes/canvas-text-html";
-import { createSpaceNotePayload, createSpaceTextPayload } from "../document-editing/tiptap-content";
 import { createCanvasTextExtensions } from "../document-editing/tiptap-extensions";
 import { validateSpaceNodePayload } from "../model/nodes/node-validation";
 import { tiptapContentSchema } from "../model/nodes/schema/content";
+import { createSpaceNotePayload, createSpaceTextPayload } from "../model/text/tiptap-content";
 import type { TiptapJsonNode } from "../model/tiptap-document";
+import { canvasTextHtml } from "../rich-text/canvas-text-html";
 
 describe("spaces Tiptap content", () => {
   it("uses black note text regardless of the requested text color", () => {

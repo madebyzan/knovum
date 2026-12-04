@@ -13,10 +13,14 @@ import {
   type ContentFillPreset,
 } from "../../../../model/structure/schema/content-appearance";
 import { SECTION_MINIMUM_SIZE } from "../../../../model/structure/section-metrics";
+import {
+  NODE_ACTION_LABEL_CLASS,
+  nodeActionLabelState,
+} from "../../../host/presentation/selection/node-action-label";
+import type { SelectedSection } from "../../../host/presentation/selection/selection-product-state";
+import SpaceCanvasMenuTrigger from "../../../host/presentation/SpaceCanvasMenuTrigger.vue";
 import { CONTENT_FILL_COLORS } from "../canvas-content-colors";
 import SpaceCanvasColorSwatches from "../SpaceCanvasColorSwatches.vue";
-import SpaceCanvasMenuTrigger from "../SpaceCanvasMenuTrigger.vue";
-import { NODE_ACTION_LABEL_CLASS, nodeActionLabelState } from "./node-action-label";
 import {
   SECTION_SIZE_PRESETS,
   editedSectionSize,
@@ -24,7 +28,6 @@ import {
   type SectionSize,
   type SectionSizePreset,
 } from "./section-frame-size";
-import type { SelectedSection } from "./selection-product-state";
 import SpaceCanvasAspectGlyph from "./SpaceCanvasAspectGlyph.vue";
 import SpaceCanvasFrameDimension from "./SpaceCanvasFrameDimension.vue";
 

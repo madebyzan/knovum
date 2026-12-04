@@ -388,3 +388,29 @@ fn tauri_commands_stay_within_thin_line_budget() {
         "#[tauri::command] handlers exceeding 40 lines: {violations:?}"
     );
 }
+
+#[test]
+fn rust_non_test_nesting_depth_within_limit() {
+    let root = src_root();
+    let mut files = Vec::new();
+    collect_rs_files(&root, &mut files);
+    let mut violations = Vec::new();
+    for file in files {
+        let rel = file.strip_prefix(&root).unwrap_or(&file);
+        let rel_str = rel.to_string_lossy();
+        if rel_str.contains("/migrations/")
+            || rel_str.contains("/tests/")
+            || rel_str.ends_with("tests.rs")
+        {
+            continue;
+        }
+        let depth = rel.components().count();
+        if depth > 5 {
+            violations.push(format!("{rel_str} (depth {depth})"));
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "Non-test Rust files exceeding nesting depth 5: {violations:?}"
+    );
+}

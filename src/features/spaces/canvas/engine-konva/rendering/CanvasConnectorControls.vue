@@ -8,7 +8,7 @@ import "konva/lib/shapes/Arrow";
 import "konva/lib/shapes/Circle";
 
 import { canvasChromeMetrics } from "../../core/canvas-chrome-metrics";
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasSceneNode } from "../scene/canvas-scene";
 import { connectorControlCenter, type CanvasConnectorSide } from "../scene/connector-geometry";
 

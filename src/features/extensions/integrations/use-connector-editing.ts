@@ -3,16 +3,13 @@ import { computed, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { createMcpServer } from "../../../foundation/extensions/connection-operations";
-import {
-  deleteConnectorDefinition,
-  updateConnectorDefinition,
-} from "../../../foundation/extensions/connector-operations";
 import { useSettingsEditorLeave } from "../../../foundation/lifecycle/use-settings-editor-leave";
 import type { ConnectorDefinition } from "../../../shared/contracts/generated/extensions/ConnectorDefinition";
 import { confirmAction } from "../../../shared/ui/confirm-action";
 import { buildEndpointFields } from "../mcp-servers/endpoint-fields";
 import { useExtensionChanges } from "../use-extension-changes";
 import { connectorDraft } from "./connector-draft";
+import { deleteConnectorDefinition, updateConnectorDefinition } from "./connector-operations";
 export function useConnectorEditing() {
   const { t } = useI18n();
   const changes = useExtensionChanges();

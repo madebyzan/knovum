@@ -3,11 +3,11 @@ import { Util } from "konva/lib/Util";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Group as KonvaGroup } from "vue-konva/core";
 
-import { createSpaceNotePayload } from "../../../document-editing/tiptap-content";
+import { createSpaceNotePayload } from "../../../model/text/tiptap-content";
 import { createSpaceNode } from "../../core/node";
 import CanvasNodeShape from "../../engine-konva/rendering/CanvasNodeShape.vue";
 import type { CanvasSceneNode } from "../../engine-konva/scene/canvas-scene";
-import type { CanvasPalette } from "../use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 
 const sceneNode = {
   node: createSpaceNode(createSpaceNotePayload("Note"), { x: 0, y: 0 }, "note"),

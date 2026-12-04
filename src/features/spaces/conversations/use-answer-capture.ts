@@ -4,17 +4,17 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { CanvasPoint } from "../canvas/core/contracts/canvas-editor-port";
-import { currentCanvasEditor, getCanvasEditorSession } from "../canvas/workbench/editor-session";
-import { useCanvasSelectionProjection } from "../canvas/workbench/use-canvas-selection-projection";
-import { useNodeOperationGate } from "../canvas/workbench/use-node-operation-gate";
+import { useCanvasSelectionProjection } from "../canvas/host/use-canvas-selection-projection";
+import { useNodeOperationGate } from "../canvas/host/use-node-operation-gate";
 import { acceptsPassage, addPassageNode, appendPassage } from "../ingestion/files/passage-capture";
 import { noteFromPlainText } from "../ingestion/files/text-import";
+import { markdownFromAnswer, type AnswerPassage } from "../model/conversations/answer-capture";
 import type { ProvenanceSource } from "../model/knowledge/provenance";
 import type { GroundedCitation } from "../model/knowledge/schema/grounded-citation";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { truncateUtf16 } from "../model/text";
+import { currentCanvasEditor, getCanvasEditorSession } from "../session/canvas/editor-session";
 import { useSpaceStore } from "../session/space-store";
-import { markdownFromAnswer, type AnswerPassage } from "./answer-capture";
 
 const TITLE_UNITS = 40;
 

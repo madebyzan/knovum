@@ -2,8 +2,8 @@
 import { useMutation } from "@tanstack/vue-query";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { readSkillFile } from "../../../../foundation/extensions/skill-operations";
 import UiButton from "../../../../shared/ui/UiButton.vue";
+import { readSkillFile } from "../skill-operations";
 const props = defineProps<{ skillId: string; files: string[] }>();
 const reading = useMutation({ mutationFn: (path: string) => readSkillFile(props.skillId, path) });
 </script>

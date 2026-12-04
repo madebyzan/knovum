@@ -1,9 +1,9 @@
 import { useI18n } from "vue-i18n";
 
-import { createSpaceNotePayload, createSpaceTextPayload } from "../../../document-editing/tiptap-content";
+import { createSpaceNotePayload, createSpaceTextPayload } from "../../../model/text/tiptap-content";
 import { useSpaceStore } from "../../../session/space-store";
 import type { CanvasPoint } from "../../core/contracts/canvas-editor-port";
-import { useCanvasToolStore } from "../canvas-tool-store";
+import { useCanvasToolStore } from "../../host/canvas-tool-store";
 
 export function useCanvasTextCreation() {
   const store = useSpaceStore();

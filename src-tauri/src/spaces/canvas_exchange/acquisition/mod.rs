@@ -1,8 +1,11 @@
 use crate::foundation::app_error::AppError;
-use crate::spaces::assets::{
-    self,
-    import::{commit::AssetImportProgress, prepare::PreparedSpaceImport},
-    PreparedAsset,
+use crate::spaces::{
+    assets::{
+        self,
+        import::{commit::AssetImportProgress, prepare::PreparedSpaceImport},
+        PreparedAsset,
+    },
+    enrichment,
 };
 use std::path::{Component, Path, PathBuf};
 use tauri::{ipc::Channel, AppHandle};
@@ -29,7 +32,7 @@ impl ImportResources<'_> {
         };
         let copied = assets::import::commit::copy_pending_import(&job_id, self.progress).map_err(
             |error| {
-                if error == assets::enrichment::ASSET_PROCESSING_CANCELLED {
+                if error == enrichment::ASSET_PROCESSING_CANCELLED {
                     AppError::new(
                         crate::foundation::app_error::AppErrorCode::JsonCanvasImportCancelled,
                         "Canvas import cancelled",

@@ -2,7 +2,6 @@
 import { computed, reactive, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { requireProvider } from "../../../../../foundation/ai/providers";
 import {
   aiConnectionBaseUrlSchema,
   aiConnectionSettingsSchema,
@@ -14,6 +13,7 @@ import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiDialog from "../../../../../shared/ui/UiDialog.vue";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
+import { requireProvider } from "../../providers";
 import {
   createAiConnectionDraft,
   finalizeAiConnectionDraft,

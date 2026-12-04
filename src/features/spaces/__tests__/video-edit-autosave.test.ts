@@ -6,11 +6,11 @@ import { shallowRef } from "vue";
 import { i18n } from "../../../foundation/i18n/instance";
 import { createSpaceNode } from "../canvas/core/node";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
+import { flushSpaceSessionCommits } from "../session/session-participants";
 import type { NodePayloadChangeInput } from "../structure/nodes/node-operations";
 import { createVideoEditProject } from "../video-editing/project";
 import { useVideoProjectSave } from "../video-editing/use-video-project-save";
 import { useVideoSessionStore } from "../video-editing/video-session-store";
-import { flushSpaceSessionCommits } from "../workspace/session-participants";
 
 const store = vi.hoisted(() => ({
   saveNodeContentForSpace:

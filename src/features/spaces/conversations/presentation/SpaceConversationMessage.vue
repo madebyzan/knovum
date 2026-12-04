@@ -10,6 +10,8 @@ import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
 import UiCollapsibleClamp from "../../../../shared/ui/UiCollapsibleClamp.vue";
 import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
+import SpaceCitationPreview from "../../knowledge/presentation/SpaceCitationPreview.vue";
+import { useCitationHover } from "../../knowledge/presentation/use-citation-hover";
 import { groundedCitationPeekTarget } from "../../model/knowledge/grounded-citation";
 import {
   groundedCitationSchema,
@@ -18,14 +20,12 @@ import {
 import { useSpaceStore } from "../../session/space-store";
 import { followConversationLink } from "../conversation-links";
 import { useAnswerCapture } from "../use-answer-capture";
-import SpaceCitationPreview from "./SpaceCitationPreview.vue";
 import SpaceConversationCitations from "./SpaceConversationCitations.vue";
 import SpaceConversationMessageActions from "./SpaceConversationMessageActions.vue";
 import SpaceConversationMessageAttachments from "./SpaceConversationMessageAttachments.vue";
 import SpaceConversationOutputs from "./SpaceConversationOutputs.vue";
 import SpaceConversationSelectionBar from "./SpaceConversationSelectionBar.vue";
 import { useAnswerPassage } from "./use-answer-passage";
-import { useCitationHover } from "./use-citation-hover";
 
 const props = defineProps<{ message: ConversationMessage; actions?: boolean; busy: boolean }>();
 const emit = defineEmits<{ branch: []; regenerate: []; quote: [text: string] }>();

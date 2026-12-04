@@ -80,7 +80,7 @@ pub(crate) async fn persist_output_node(
         .fetch_one(&mut **tx)
         .await
         .map_err(crate::spaces::db::sql_error)?;
-    crate::spaces::assets::enrichment::jobs::intent::synchronize_for_node(
+    crate::spaces::enrichment::jobs::intent::synchronize_for_node(
         tx, &space_id, node_id, payload, now,
     )
     .await?;

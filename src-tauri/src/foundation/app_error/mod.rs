@@ -32,6 +32,10 @@ impl AppError {
         Self::new(AppErrorCode::InvalidRequest, message)
     }
 
+    pub fn action_input_invalid(message: impl Into<String>) -> Self {
+        Self::new(AppErrorCode::ActionInputInvalid, message)
+    }
+
     pub fn not_configured(message: impl Into<String>) -> Self {
         Self::new(AppErrorCode::NotConfigured, message)
     }

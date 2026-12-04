@@ -3,10 +3,10 @@ import { expect, it, onTestFinished } from "vitest";
 
 import { ApplicationLeaveCancelled } from "../../../shared/contracts/application-leave";
 import { createSpaceNode } from "../canvas/core/node";
-import { createSpaceNotePayload } from "../document-editing/tiptap-content";
-import { showSpaceLibrary } from "../workspace/library-actions";
-import { registerSpaceSessionParticipant } from "../workspace/session-participants";
-import { openEditorTab } from "../workspace/workbench-navigation-actions";
+import { createSpaceNotePayload } from "../model/text/tiptap-content";
+import { showSpaceLibrary } from "../session/library-actions";
+import { registerSpaceSessionParticipant } from "../session/session-participants";
+import { openEditorTab } from "../session/workbench-navigation-actions";
 import { activateTestEditor, createTestSessionState, createTestSpace } from "./support/session-context";
 
 function setup() {

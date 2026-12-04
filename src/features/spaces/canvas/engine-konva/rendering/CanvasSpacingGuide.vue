@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { Group as KonvaGroup, Line as KonvaLine, Text as KonvaText } from "vue-konva/core";
 
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasSnapGuide } from "../interaction/canvas-snapping";
 
 const props = defineProps<{ guide: CanvasSnapGuide; zoom: number; palette: CanvasPalette }>();

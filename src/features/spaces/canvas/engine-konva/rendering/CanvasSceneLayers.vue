@@ -4,7 +4,7 @@ import { computed, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import type { VueKonvaRef } from "vue-konva/core";
 
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasGestureFeedback, CanvasSnapGuide } from "../interaction/canvas-snapping";
 import type { CanvasConnectorDraft } from "../interaction/connector-gesture-controller";
 import type { CanvasScene, CanvasSceneRelation } from "../scene/canvas-scene";

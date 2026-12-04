@@ -15,7 +15,7 @@ import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
-import { useNodeActionBarDensity } from "../../canvas/workbench/presentation/selection/use-node-action-bar-density";
+import { useNodeActionBarDensity } from "../../canvas/host/presentation/selection/use-node-action-bar-density";
 import SpaceReaderAnnotationTray from "./SpaceReaderAnnotationTray.vue";
 import type { AppendNoteTarget } from "./use-reader-capture";
 import type { SourceReaderSelectionAnchor } from "./use-reader-selection";

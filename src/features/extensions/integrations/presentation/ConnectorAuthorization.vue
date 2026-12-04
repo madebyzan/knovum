@@ -4,18 +4,14 @@ import { computed, onBeforeUnmount, onScopeDispose, reactive } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import {
-  cancelConnectorAuthorization,
-  connectConnector,
-  disconnectConnector,
-} from "../../../../foundation/extensions/connector-operations";
-import { accountQuery } from "../../../../foundation/extensions/extension-query";
 import { useSettingsLeaveContext } from "../../../../foundation/lifecycle/use-settings-leave-context";
 import type { ConnectorDefinition } from "../../../../shared/contracts/generated/extensions/ConnectorDefinition";
 import { confirmAction } from "../../../../shared/ui/confirm-action";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSecretInput from "../../../../shared/ui/UiSecretInput.vue";
+import { accountQuery } from "../../extension-queries";
 import { useExtensionChanges } from "../../use-extension-changes";
+import { cancelConnectorAuthorization, connectConnector, disconnectConnector } from "../connector-operations";
 
 /**
  * Connecting a service. A service is connected once, so this is a single action rather than a

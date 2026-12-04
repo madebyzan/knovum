@@ -129,12 +129,9 @@ fn build_pending_output_content(
         }
         "render-document" => {
             let format: crate::spaces::actions::catalog::parameters::RenderDocumentFormat =
-                serde_json::from_value(
-                    parameters
-                        .get("format")
-                        .cloned()
-                        .ok_or("action-input-invalid: render-document requires format")?,
-                )
+                serde_json::from_value(parameters.get("format").cloned().ok_or_else(|| {
+                    AppError::action_input_invalid("render-document requires format")
+                })?)
                 .map_err(crate::spaces::db::json_error)?;
             PendingOutputContent {
                 kind: "file",
@@ -214,5 +211,5 @@ fn title(parameters: &Value, inputs: &ResolvedInputs) -> Result<String, AppError
         })
         .filter(|title| !title.trim().is_empty())
         .map(str::to_owned)
-        .ok_or_else(|| "action-input-invalid: output title is required".into())
+        .ok_or_else(|| AppError::action_input_invalid("output title is required"))
 }

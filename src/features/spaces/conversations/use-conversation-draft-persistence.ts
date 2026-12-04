@@ -4,7 +4,7 @@ import { onScopeDispose, shallowRef, watch, type Ref } from "vue";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { AgentExtensionSelection } from "../../../shared/contracts/generated/extensions/AgentExtensionSelection";
 import type { ConversationAttachment } from "../../../shared/contracts/generated/spaces/ConversationAttachment";
-import { registerSpaceSessionParticipant } from "../workspace/session-participants";
+import { registerSpaceSessionParticipant } from "../session/session-participants";
 import { createConversationDraftSession } from "./conversation-draft-session";
 
 interface ConversationDraftPersistenceInput {

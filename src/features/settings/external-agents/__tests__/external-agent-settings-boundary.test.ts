@@ -12,7 +12,7 @@ const calls = vi.hoisted(() => ({
 vi.mock("vue-sonner", () => ({
   toast: { success: vi.fn<(msg: string) => void>(), error: vi.fn<(msg: string) => void>() },
 }));
-vi.mock("../../../../foundation/ai/execution-settings", () => ({
+vi.mock("../../ai/execution-settings", () => ({
   enableDesktopAgent: calls.enableDesktopAgent,
   disableDesktopAgent: calls.disableDesktopAgent,
 }));

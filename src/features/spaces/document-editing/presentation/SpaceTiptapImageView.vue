@@ -6,13 +6,13 @@ import { useI18n } from "vue-i18n";
 
 import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
 import { isVideoMediaUrl } from "../../../../shared/rich-content/markdown-media";
+import { chooseSpaceTiptapImages } from "../../rich-text/tiptap-images";
 import {
   appendImagesBesideSingleImage,
   convertImageToEditorialSplit,
   findMergeableImageRun,
   mergeAdjacentImagesIntoGroup,
 } from "../tiptap-image-layout-actions";
-import { chooseSpaceTiptapImages } from "../tiptap-images";
 import SpaceTiptapImageLightbox from "./SpaceTiptapImageLightbox.vue";
 import SpaceTiptapImageToolbar from "./SpaceTiptapImageToolbar.vue";
 import { IMAGE_RESIZE_SIDES, useSpaceTiptapImageResize } from "./use-space-tiptap-image-resize";

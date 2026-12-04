@@ -8,14 +8,14 @@ import {
   copyStagedSpaceAsset,
   removeSpaceAsset,
 } from "../../assets/asset-operations";
+import { importedSpaceNodePayload } from "../../assets/imported-asset-payload";
+import { runSpaceAssetTransfer } from "../../enrichment/concurrency-budget";
+import { scheduleSpaceAssetProcessing } from "../../enrichment/processing-scheduler";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { isSpaceManagedAssetPayload } from "../../model/nodes/capabilities";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import { nodeTaskSubject } from "../../structure/nodes/node-task-subject";
-import { runSpaceAssetTransfer } from "./concurrency-budget";
 import type { SpaceImportContext, SpaceImportSource } from "./import-contract";
-import { importedSpaceNodePayload } from "./imported-asset-payload";
-import { scheduleSpaceAssetProcessing } from "./processing-scheduler";
 
 export interface CommitManagedImportOptions {
   context: SpaceImportContext;

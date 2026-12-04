@@ -15,6 +15,11 @@ import { updateSnapshotSchema } from "./schema/snapshot";
 
 export const UPDATE_TASK_ID = "application-update";
 
+type UpdateRequestCommand =
+  | "plugin:desktop|check_for_update"
+  | "plugin:desktop|download_update"
+  | "plugin:desktop|cancel_update_download";
+
 export const useUpdateStore = defineStore("application-update", () => {
   const snapshot = shallowRef<UpdateSnapshot | null>(null);
   const requestPending = shallowRef(false);
@@ -45,7 +50,7 @@ export const useUpdateStore = defineStore("application-update", () => {
       }
     });
     try {
-      const initial = await invokeCommand<unknown>("plugin:desktop|get_update_state");
+      const initial = await invokeCommand<UpdateSnapshot>("plugin:desktop|get_update_state");
       if (disposed) {
         stop();
         return;
@@ -66,12 +71,12 @@ export const useUpdateStore = defineStore("application-update", () => {
     return initialization;
   }
 
-  async function request(command: string, payload?: Record<string, unknown>) {
+  async function request(command: UpdateRequestCommand, payload?: Record<string, unknown>) {
     if (requestPending.value || installing.value) throw new Error("An updater request is already running.");
     requestPending.value = true;
     try {
       await initialize();
-      const response = await invokeCommand<unknown>(command, payload);
+      const response = await invokeCommand<UpdateSnapshot>(command, payload);
       accept(response);
     } finally {
       requestPending.value = false;
@@ -92,7 +97,7 @@ export const useUpdateStore = defineStore("application-update", () => {
       try {
         await flushWindowCloseCommits();
         if (blockedByTasks.value) throw new Error("A background task started while preparing the update.");
-        accept(await invokeCommand<unknown>("plugin:desktop|install_update", { version }));
+        accept(await invokeCommand<UpdateSnapshot>("plugin:desktop|install_update", { version }));
       } finally {
         preparingInstall.value = false;
       }

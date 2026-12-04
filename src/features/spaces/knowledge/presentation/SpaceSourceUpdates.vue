@@ -12,7 +12,7 @@ import {
   currentSourceRevision,
   type SpaceProvenance,
 } from "../../model/knowledge/provenance";
-import SpaceInspectorSection from "../../reading/host/info/presentation/SpaceInspectorSection.vue";
+import SpaceInspectorSection from "../../session/presentation/SpaceInspectorSection.vue";
 import { useSpaceStore } from "../../session/space-store";
 import { reviewProvenance } from "../provenance-actions";
 import { useSpaceProvenanceQuery } from "../queries/use-space-provenance-query";

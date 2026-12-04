@@ -1,4 +1,4 @@
-import type { PdfNormalizedRect } from "../../pdf-rect-geometry";
+import type { PdfNormalizedRect } from "../../../model/reading/pdf-rect-geometry";
 import type { PdfBookmark } from "./pdf-outline";
 import type { RenderedPdfCrop } from "./pdf-region-render";
 

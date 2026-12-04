@@ -11,11 +11,11 @@ import VoiceCandidateOptions from "../../../../../foundation/voices/VoiceCandida
 import VoiceReferenceSelection from "../../../../../foundation/voices/VoiceReferenceSelection.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import UiPopover from "../../../../../shared/ui/UiPopover.vue";
-import { CANVAS_ACTION_BUTTON_CLASSES } from "../../../canvas/workbench/presentation/canvas-action-classes";
+import { CANVAS_ACTION_BUTTON_CLASSES } from "../../../canvas/host/presentation/canvas-action-classes";
 import {
   NODE_ACTION_LABEL_CLASS,
   nodeActionLabelState,
-} from "../../../canvas/workbench/presentation/selection/node-action-label";
+} from "../../../canvas/host/presentation/selection/node-action-label";
 import type { SpeakerReference } from "../speaker-references";
 import type { useCanvasVoiceClone } from "./use-canvas-voice-clone";
 import VoiceReferenceSpeakers from "./VoiceReferenceSpeakers.vue";

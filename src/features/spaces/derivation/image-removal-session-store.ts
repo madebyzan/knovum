@@ -5,6 +5,7 @@ import { computed, readonly, shallowRef, watch } from "vue";
 import type { ImageExecutionTarget } from "../../../shared/contracts/generated/spaces/ImageExecutionTarget";
 import type { ImageOperation } from "../../../shared/contracts/generated/spaces/ImageOperation";
 import type { MaskStroke } from "../../../shared/contracts/generated/spaces/MaskStroke";
+import { registerActiveNodeOperationProvider } from "../canvas/host/use-node-operation-gate";
 import { useSpaceStore } from "../session/space-store";
 import { deriveImage } from "./image-operation";
 
@@ -139,4 +140,9 @@ export const useImageRemovalSessionStore = defineStore("spaces-image-removal-ses
     generate,
     setBrushDiameter: (diameter: number) => (brushDiameter.value = diameter),
   };
+});
+
+registerActiveNodeOperationProvider("image-removal", () => {
+  const active = useImageRemovalSessionStore().active;
+  return active ? { kind: "image-removal", nodeId: active.nodeId } : undefined;
 });

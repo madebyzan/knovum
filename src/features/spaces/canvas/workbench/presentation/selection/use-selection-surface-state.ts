@@ -2,13 +2,13 @@ import { computed, shallowRef, watch } from "vue";
 
 import { useImageRemovalSessionStore } from "../../../../derivation/image-removal-session-store";
 import { useImageEditSessionStore } from "../../../../image-editing/image-edit-session-store";
+import { getCanvasEditorSession } from "../../../../session/canvas/editor-session";
 import { useSpaceStore } from "../../../../session/space-store";
 import {
   NODE_SPEECH_OPERATIONS,
   type NodeSpeechOperation,
 } from "../../../../speech/shared/presentation/node-speech-operations";
-import { getCanvasEditorSession } from "../../editor-session";
-import { useNodeOperationGate } from "../../use-node-operation-gate";
+import { useNodeOperationGate } from "../../../host/use-node-operation-gate";
 
 /** Keeps selection controls attached to the owning capability interaction. */
 export function useSelectionSurfaceState() {

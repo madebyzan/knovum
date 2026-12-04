@@ -8,7 +8,7 @@ import { canRunAction } from "../../../../shared/contracts/action-availability";
 import type { ImageOperation } from "../../../../shared/contracts/generated/spaces/ImageOperation";
 import UiActionHelp from "../../../../shared/ui/UiActionHelp.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import type { ImageEdit } from "../image-edit";
+import type { ImageEdit } from "../../model/media/image-edit";
 import type { ImageActionAvailability } from "./canvas/image-action-availability";
 import { IMAGE_ANGLE_PITCH, IMAGE_ANGLE_YAW } from "./image-angle-range";
 import SpaceImageAnglePreview from "./SpaceImageAnglePreview.vue";

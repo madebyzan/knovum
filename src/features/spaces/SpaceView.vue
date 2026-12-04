@@ -23,12 +23,12 @@ import { overlayScopeVisibleKey } from "../../shared/contracts/overlay-scope-vis
 import UiButton from "../../shared/ui/UiButton.vue";
 import UiSplitterHandle from "../../shared/ui/UiSplitterHandle.vue";
 import SpaceCanvas from "./canvas/workbench/presentation/SpaceCanvas.vue";
-import { selectAndRevealSpaceNode } from "./canvas/workbench/selection-actions";
 import { restoreConversationRuns } from "./conversations/conversation-run-observation";
 import { enrichmentProjectionKey } from "./enrichment/enrichment-projection-key";
 import { useEnrichmentTaskProjection } from "./enrichment/use-enrichment-task-projection";
 import SpaceImageEditLeaveDialog from "./image-editing/presentation/SpaceImageEditLeaveDialog.vue";
-import { SOURCE_READER_WIDTH_MAX, SOURCE_READER_WIDTH_MIN } from "./reading/source-reader-target";
+import { selectAndRevealSpaceNode } from "./session/canvas/selection-actions";
+import { SOURCE_READER_WIDTH_MAX, SOURCE_READER_WIDTH_MIN } from "./session/source-reader-target";
 import { useSpaceStore } from "./session/space-store";
 import SpaceEditorSurfaces from "./workspace/presentation/SpaceEditorSurfaces.vue";
 import { registerCanvasContributions } from "./workspace/register-canvas-contributions";

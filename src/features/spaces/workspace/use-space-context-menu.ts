@@ -6,11 +6,11 @@ import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { CanvasExchangePort } from "../canvas-exchange/canvas-exchange-port";
 import { activeCanvasExchangePort as activePort } from "../canvas-exchange/canvas-exchange-session";
 import { exportJsonCanvasFile } from "../canvas-exchange/transfer";
-import { useContextDock } from "../canvas/workbench/use-context-dock";
+import { useContextDock } from "../canvas/host/use-context-dock";
 import type { Space } from "../model/space";
 import { useSpacePackageTransfer } from "../package/use-space-package-transfer";
+import { popupSpaceContextMenu, spaceMenuItem } from "../session/space-menu";
 import { useSpaceStore } from "../session/space-store";
-import { popupSpaceContextMenu, spaceMenuItem } from "./space-menu";
 
 async function reportExchange(operation: () => Promise<boolean>, success: string) {
   try {

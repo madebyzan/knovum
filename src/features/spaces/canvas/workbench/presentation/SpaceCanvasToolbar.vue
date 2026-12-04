@@ -6,9 +6,9 @@ import { useI18n } from "vue-i18n";
 import { runAppCommandById } from "../../../../../foundation/commands/run-app-command";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import { CANVAS_TOOL_COMMANDS } from "../../../commands/canvas-tool-commands";
-import SpaceAddMenu from "../../../workspace/presentation/creation/SpaceAddMenu.vue";
-import { useCanvasToolStore } from "../canvas-tool-store";
-import { useNodeOperationGate, type NodeOperationEffect } from "../use-node-operation-gate";
+import { useCanvasToolStore } from "../../host/canvas-tool-store";
+import { useNodeOperationGate, type NodeOperationEffect } from "../../host/use-node-operation-gate";
+import SpaceAddMenu from "./creation/SpaceAddMenu.vue";
 
 const props = defineProps<{ navigationEnabled: boolean }>();
 const tools = useCanvasToolStore();

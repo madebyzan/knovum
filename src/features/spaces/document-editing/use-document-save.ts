@@ -4,7 +4,7 @@ import type { Ref } from "vue";
 import { applySpaceNodeContent } from "../canvas/core/node";
 import { isSpaceEditorNode } from "../canvas/core/node-capabilities";
 import { useSpaceStore } from "../session/space-store";
-import { useEditorAutosave } from "../workspace/use-editor-autosave";
+import { useEditorAutosave } from "../session/use-editor-autosave";
 import type { DocumentSession } from "./document-session-store";
 import { persistSpaceTiptapContent } from "./tiptap-persistence";
 

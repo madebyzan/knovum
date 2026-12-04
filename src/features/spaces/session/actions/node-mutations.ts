@@ -1,6 +1,5 @@
 import { applySpaceNodeContent, createSpaceNode } from "../../canvas/core/node";
 import { refreshEnrichmentJobs } from "../../enrichment/enrichment-jobs-query";
-import { scheduleKnowledgeIndex } from "../../knowledge/indexing/index-scheduler";
 import type { KnowledgeChunkSeed } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
@@ -12,6 +11,7 @@ import {
   requireActiveSpaceId,
   type SpaceMutationContext,
 } from "../../structure/history/mutation-context";
+import { scheduleKnowledgeIndex } from "../../structure/indexing/index-scheduler";
 import { createNodes, type CreatedSpaceNodes } from "../../structure/nodes/node-operations";
 import { spaceEditOperations } from "../../structure/space-edit-operations";
 import { createNodeContentMutations } from "./node-content-mutations";

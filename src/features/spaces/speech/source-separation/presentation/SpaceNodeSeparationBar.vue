@@ -9,7 +9,7 @@ import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import {
   CANVAS_ACTION_BAR_CLASSES,
   CANVAS_ACTION_BUTTON_CLASSES,
-} from "../../../canvas/workbench/presentation/canvas-action-classes";
+} from "../../../canvas/host/presentation/canvas-action-classes";
 import type { useSourceSeparation } from "../use-source-separation";
 
 const props = defineProps<{ separation: ReturnType<typeof useSourceSeparation> }>();

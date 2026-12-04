@@ -5,7 +5,7 @@ import { AccordionContent, AccordionItem, AccordionTrigger } from "reka-ui";
 import type { Component } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { nodeIcon } from "../../canvas/workbench/presentation/node-icon";
+import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceRelation } from "../../model/relations/relation";
 import SpaceRelationEvidenceEditor from "./SpaceRelationEvidenceEditor.vue";

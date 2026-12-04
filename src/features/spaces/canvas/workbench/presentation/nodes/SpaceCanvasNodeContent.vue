@@ -6,8 +6,11 @@ import type { CanvasContentHeightMeasurement } from "../../../core/contracts/can
 import { CANVAS_NODE_HEADER_HEIGHT, PREVIEW_CAPTION_HEIGHT } from "../../../core/node-size";
 import { canvasNodePresentationContext, type CanvasPreviewPolicy } from "../../../core/preview/policy";
 import type { CanvasNodeLayoutV1 } from "../../../core/schema/document";
-import { isCanvasNodeClipDisabled, isCanvasNodeForceInteractive } from "../../canvas-node-renderer-registry";
-import { nodePayloadWork } from "./canvas-node-work";
+import {
+  isCanvasNodeClipDisabled,
+  isCanvasNodeForceInteractive,
+} from "../../../host/canvas-node-renderer-registry";
+import { nodePayloadWork } from "../../../host/presentation/nodes/canvas-node-work";
 import { canvasTextPresentation } from "./canvas-text-appearance";
 import { spaceCanvasNodePresentation } from "./space-canvas-node-presentation";
 import SpaceCanvasCredential from "./SpaceCanvasCredential.vue";

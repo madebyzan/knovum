@@ -54,7 +54,7 @@ pub(super) fn install(app: &AppHandle) {
             let projection = async {
                 let pool = crate::spaces::db::pool(&app).await?;
                 let mut tasks = crate::spaces::runs::desktop_tasks(pool).await?;
-                tasks.extend(crate::spaces::assets::enrichment::jobs::desktop_tasks(pool).await?);
+                tasks.extend(crate::spaces::enrichment::jobs::desktop_tasks(pool).await?);
                 crate::desktop::tasks::publish(&app, "spaces", tasks)
             }
             .await;

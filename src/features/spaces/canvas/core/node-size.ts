@@ -1,7 +1,7 @@
 import { pick } from "es-toolkit";
 
 import { contentFootprints } from "../../../../shared/contracts/generated/spaces/contract-values";
-import { rotatedImageSize } from "../../image-editing/image-edit";
+import { rotatedImageSize } from "../../model/media/image-edit";
 import type { SpaceNodePayload, SpaceNodeKind } from "../../model/nodes/node-payload";
 
 export type SpaceNodeResizeMode = "fixed" | "free" | "proportional" | "width-and-proportional";

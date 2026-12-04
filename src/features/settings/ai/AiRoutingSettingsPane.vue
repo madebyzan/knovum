@@ -6,7 +6,6 @@ import { useRoute, useRouter } from "vue-router";
 import { toast } from "vue-sonner";
 
 import { useAiSettingsStore } from "../../../foundation/ai/ai-settings-store";
-import { setDefaultExecutionTarget } from "../../../foundation/ai/execution-settings";
 import { resetAiSettings } from "../../../foundation/ai/settings-mutations";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { AiRoutingDefaults } from "../../../shared/contracts/generated/ai/AiRoutingDefaults";
@@ -14,6 +13,7 @@ import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarg
 import { confirmAction } from "../../../shared/ui/confirm-action";
 import UiSpinner from "../../../shared/ui/UiSpinner.vue";
 import SettingsLoadFailure from "../presentation/SettingsLoadFailure.vue";
+import { setDefaultExecutionTarget } from "./execution-settings";
 import AiRoutingSettings from "./models/presentation/AiRoutingSettings.vue";
 
 const { t } = useI18n();

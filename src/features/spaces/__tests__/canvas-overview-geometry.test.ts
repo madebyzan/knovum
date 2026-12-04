@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { CanvasDocumentV1 } from "../canvas/core/schema/document";
 import { canvasOverviewViewport } from "../canvas/engine-konva/overview/geometry";
 import { projectCanvasScene } from "../canvas/engine-konva/scene/scene-projection";
-import { createSpaceNotePayload } from "../document-editing/tiptap-content";
+import { createSpaceNotePayload } from "../model/text/tiptap-content";
 
 function sceneAt(frame: { x: number; y: number; width: number; height: number; rotation?: number }) {
   const { x, y, width, height, rotation = 0 } = frame;

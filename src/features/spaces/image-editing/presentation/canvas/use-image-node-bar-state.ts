@@ -2,7 +2,7 @@ import { computed, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
 
 import { availableWhen, canRunAction } from "../../../../../shared/contracts/action-availability";
 import type { ImageExecutionTarget } from "../../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
-import { useNodeOperationGate } from "../../../canvas/workbench/use-node-operation-gate";
+import { useNodeOperationGate } from "../../../canvas/host/use-node-operation-gate";
 import type {
   CreationIntentDecisions,
   CreationIntentId,

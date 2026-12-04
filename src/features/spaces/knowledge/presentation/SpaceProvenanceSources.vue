@@ -8,7 +8,7 @@ import { toast } from "vue-sonner";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import { spaceCanvasOverviewSource } from "../../assets/node-preview-source";
-import { nodeIcon } from "../../canvas/workbench/presentation/node-icon";
+import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import { knowledgeLocationLabel } from "../../model/knowledge/location-label";
 import type { SpaceProvenanceTargetKind } from "../../model/knowledge/provenance";
 import { useSpaceStore } from "../../session/space-store";

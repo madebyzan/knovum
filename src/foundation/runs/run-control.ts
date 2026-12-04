@@ -1,12 +1,13 @@
 import { toast } from "vue-sonner";
 
+import type { TauriCommandName } from "../../shared/contracts/generated/core/tauri-commands";
 import type { RunControlReceipt } from "../../shared/contracts/generated/spaces/RunControlReceipt";
 import { getErrorMessage } from "../errors/error-format";
 import { invokeCommand } from "../ipc/invoke-command";
 
 type RunControlCommand = "cancel" | "pause";
 
-const IPC_COMMAND_BY_RUN_CONTROL: Record<RunControlCommand, string> = {
+const IPC_COMMAND_BY_RUN_CONTROL: Record<RunControlCommand, TauriCommandName> = {
   cancel: "plugin:spaces|cancel_run",
   pause: "plugin:spaces|pause_run",
 };

@@ -5,7 +5,7 @@ import { TextSelection } from "@tiptap/pm/state";
 import type { EditorialSplitSide } from "../../../shared/rich-content/editorial-split";
 import { parseImageCardCaption } from "../../../shared/rich-content/image-group-layout";
 import { isVideoMediaUrl } from "../../../shared/rich-content/markdown-media";
-import type { ImageContent } from "./tiptap-images";
+import type { ImageContent } from "../rich-text/tiptap-images";
 
 interface TopLevelBlock {
   readonly node: ProseMirrorNode;

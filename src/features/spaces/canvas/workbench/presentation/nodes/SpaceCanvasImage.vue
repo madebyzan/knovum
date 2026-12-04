@@ -9,7 +9,6 @@ import {
   paintImageBitmap,
   type ImageCanvasSize,
 } from "../../../../image-editing/canvas-image-renderer";
-import { imageEditOf, type ImageEdit } from "../../../../image-editing/image-edit";
 import { useImageEditSessionStore } from "../../../../image-editing/image-edit-session-store";
 import { useImageSourceDimensionsStore } from "../../../../image-editing/presentation/canvas/image-source-dimensions-store";
 import SpaceCanvasImageComments from "../../../../image-editing/presentation/canvas/SpaceCanvasImageComments.vue";
@@ -18,10 +17,11 @@ import SpaceCanvasImageRemovalCursor from "../../../../image-editing/presentatio
 import SpaceCanvasImageSelectionOverlay from "../../../../image-editing/presentation/canvas/SpaceCanvasImageSelectionOverlay.vue";
 import SpaceCanvasImageWorkOverlay from "../../../../image-editing/presentation/canvas/SpaceCanvasImageWorkOverlay.vue";
 import { useImageRemovalStrokes } from "../../../../image-editing/presentation/canvas/use-image-removal-strokes";
+import { useCanvasImageRaster } from "../../../../image-editing/use-canvas-image-raster";
+import { imageEditOf, type ImageEdit } from "../../../../model/media/image-edit";
 import type { SpaceImagePayload } from "../../../../model/nodes/node-payload";
 import { canvasPreviewZoomKey } from "../../../engine-konva/viewport-zoom";
-import { useCanvasImageRaster } from "./use-canvas-image-raster";
-import { useCanvasImageSource } from "./use-canvas-image-source";
+import { useCanvasImageSource } from "../../../host/presentation/nodes/use-canvas-image-source";
 const props = defineProps<{
   id: string;
   data: SpaceImagePayload;

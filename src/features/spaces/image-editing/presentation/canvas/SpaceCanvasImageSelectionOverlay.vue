@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, shallowRef, toRef, useTemplateRef, watch } from "vue";
 
-import { useCanvasImageSource } from "../../../canvas/workbench/presentation/nodes/use-canvas-image-source";
+import { useCanvasImageSource } from "../../../canvas/host/presentation/nodes/use-canvas-image-source";
 import { drawRemovalMask } from "../../../derivation/image-removal-preview";
 import { useImageSelectionSessionStore } from "../../../derivation/image-selection-session-store";
-import type { ImagePixelRect } from "../../image-edit";
+import type { ImagePixelRect } from "../../../model/media/image-edit";
 import { imageCanvasHit } from "./image-canvas-hit";
 import { drawImageSelection } from "./image-selection-rendering";
 import { useImageRemovalStrokes } from "./use-image-removal-strokes";

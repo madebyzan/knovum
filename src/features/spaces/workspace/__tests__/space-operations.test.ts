@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { deleteSpacePermanently } from "../space-operations";
+import { deleteSpacePermanently } from "../../session/space-operations";
 
 const persistence = vi.hoisted(() => ({
   invoke: vi.fn<(command: string, args?: unknown) => Promise<unknown>>(),

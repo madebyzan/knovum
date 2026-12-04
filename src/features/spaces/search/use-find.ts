@@ -3,8 +3,8 @@ import { refDebounced } from "@vueuse/core";
 import { take } from "es-toolkit";
 import { computed, ref, watch, type Ref } from "vue";
 
-import { revealContentNode, revealStructureNode } from "../canvas/workbench/structure-navigation";
-import { useContextDock } from "../canvas/workbench/use-context-dock";
+import { revealContentNode, revealStructureNode } from "../canvas/host/structure-navigation";
+import { useContextDock } from "../canvas/host/use-context-dock";
 import { useSpaceStore } from "../session/space-store";
 import { useSemanticSearch } from "./use-semantic-search";
 

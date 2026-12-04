@@ -7,13 +7,16 @@ import {
   sameGroupScopePath,
 } from "../../../model/structure/structure-queries";
 import type { createCanvasSelectionActions } from "../../../session/actions/canvas-selection-actions";
+import {
+  updateCanvasSelectionProjection,
+  updateCanvasViewportProjection,
+} from "../../../session/canvas/editor-session";
 import { useSpaceStore } from "../../../session/space-store";
 import { sectionDrawCandidateIds } from "../../../structure/section-draw-candidates";
 import type { CanvasHostEvents } from "../../core/contracts/canvas-editor";
 import type { CanvasEditorPort } from "../../core/contracts/canvas-editor-port";
-import { useCanvasToolStore } from "../canvas-tool-store";
-import { updateCanvasSelectionProjection, updateCanvasViewportProjection } from "../editor-session";
-import type { useNodeOperationGate } from "../use-node-operation-gate";
+import { useCanvasToolStore } from "../../host/canvas-tool-store";
+import type { useNodeOperationGate } from "../../host/use-node-operation-gate";
 import type { CanvasContentLayoutCoordinator } from "./canvas-content-layout-coordinator";
 
 interface SpaceCanvasEventOptions {

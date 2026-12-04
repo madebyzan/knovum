@@ -4,7 +4,7 @@ import { useResizeObserver } from "@vueuse/core";
 import { computed, inject, onMounted, onUpdated, shallowRef, useTemplateRef, watch } from "vue";
 
 import { overlayScopeVisibleKey } from "../../../../../shared/contracts/overlay-scope-visibility";
-import { createVirtualizedRowMeasurer } from "../../../media/measure-virtualized-row";
+import { createVirtualizedRowMeasurer } from "../../../model/media/measure-virtualized-row";
 import { SPEECH_EDITOR_VIEWPORT_KEY } from "../../shared/presentation/speech-editor-viewport";
 import type { VideoLineDraft } from "../video-dubbing-draft";
 import VideoDubbingLineEditor from "./VideoDubbingLineEditor.vue";

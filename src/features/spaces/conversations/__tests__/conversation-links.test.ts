@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   nodes: [] as { id: string; data: { kind: string } }[],
 }));
 vi.mock("../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: mocks.invokeCommand }));
-vi.mock("../../canvas/workbench/selection-actions", () => ({
+vi.mock("../../session/canvas/selection-actions", () => ({
   isSpaceNodeOpenable: (node?: { data: { kind: string } }) => node?.data.kind === "markdown",
   openSpaceNode: mocks.openSpaceNode,
 }));

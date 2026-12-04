@@ -8,8 +8,11 @@ import { isDocumentEdit } from "../../../../document-editing/tiptap-edits";
 import type { SpaceCanvasTextPayload } from "../../../../model/nodes/capabilities";
 import { tiptapContentSchema } from "../../../../model/nodes/schema/content";
 import { truncateUtf16 } from "../../../../model/text";
-import { registerSpaceSessionParticipant } from "../../../../workspace/session-participants";
-import { activateCanvasTextEditor, deactivateCanvasTextEditor } from "../../editor-session";
+import {
+  activateCanvasTextEditor,
+  deactivateCanvasTextEditor,
+} from "../../../../session/canvas/editor-session";
+import { registerSpaceSessionParticipant } from "../../../../session/session-participants";
 import { isWithinCanvasTextSurface } from "./canvas-text-surface";
 
 interface CanvasTextEditorOptions {

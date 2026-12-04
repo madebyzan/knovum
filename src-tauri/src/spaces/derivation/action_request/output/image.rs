@@ -1,16 +1,19 @@
 use super::super::inputs::ResolvedInputs;
+use crate::foundation::app_error::AppError;
 use serde_json::{Map, Value};
 
 pub(super) fn request(
     inputs: &ResolvedInputs,
     request: &mut Map<String, Value>,
-) -> Result<(), String> {
+) -> Result<(), AppError> {
     let source = inputs
         .nodes
         .first()
-        .ok_or("action-input-invalid: image is required")?;
+        .ok_or_else(|| AppError::action_input_invalid("image is required"))?;
     if inputs.nodes.len() != 1 || source.kind != "image" {
-        return Err("action-input-invalid: this Action requires one image".into());
+        return Err(AppError::action_input_invalid(
+            "this Action requires one image",
+        ));
     }
     let revision = source
         .data

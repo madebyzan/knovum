@@ -112,14 +112,19 @@ def test_transport_and_contracts_never_import_agent_frameworks() -> None:
 
 
 def test_agent_spec_covers_all_declared_provider_packages() -> None:
-    pyproject = tomllib.loads((SOURCE.parent / "pyproject.toml").read_text())
+    from policy import bundled_packages
+
+    pyproject_path = SOURCE.parent / "pyproject.toml"
+    pyproject = tomllib.loads(pyproject_path.read_text())
     deps = pyproject["project"]["dependencies"]
     spec_source = (SOURCE.parent / "packaging" / "agent.spec").read_text()
+    assert "bundled_packages(" in spec_source, "agent.spec must derive packages dynamically from pyproject.toml"
+    derived = set(bundled_packages(pyproject_path))
     for raw in deps:
         dist = raw.split(">=")[0].split("==")[0].split("[")[0].strip().lower()
         if dist.startswith("langchain-") and dist != "langchain-core":
             import_name = dist.replace("-", "_")
-            assert f'"{import_name}"' in spec_source, f"agent.spec missing provider package {import_name}"
+            assert import_name in derived, f"bundled_packages missing provider package {import_name}"
 
 
 @pytest.mark.parametrize(

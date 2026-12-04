@@ -23,7 +23,7 @@
 - `runAppCommand` is the single execution decision for palette, tinykeys, native application-menu and native context-menu entry points. An open modal dialog suppresses commands unless that dialog explicitly lists allowed command ids; closing the command palette completes before its selected command enters the dispatcher.
 - Canvas right-click and Shift+F10/Menu-key invocation use a native Tauri Menu composed from the registered `AppCommand` objects. Invoking a menu on an unselected hit target selects that target first, while invoking it inside an existing multi-selection preserves the selection.
 
-On macOS, Settings follows the conventional application submenu and Command Palette is exposed under Navigate; the application menu emits `knovum-run-command` with an existing command id. The Shell resolves that id against the same command list used by the palette. Windows uses the same command ids through WebView shortcuts and keeps desktop integration in Tray/Taskbar rather than adding a classic menu bar.
+On macOS, Settings follows the conventional application submenu and Command Palette is exposed under Navigate; the application menu emits `knovum://commands/run` with an existing command id. The Shell resolves that id against the same command list used by the palette. Windows uses the same command ids through WebView shortcuts and keeps desktop integration in Tray/Taskbar rather than adding a classic menu bar.
 
 ## Application command namespaces
 

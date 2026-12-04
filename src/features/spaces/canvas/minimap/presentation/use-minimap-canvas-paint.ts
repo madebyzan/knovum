@@ -1,6 +1,6 @@
 import { watch, type Ref } from "vue";
 
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import { renderMinimapCanvas } from "../minimap-renderer";
 import type { MinimapScene } from "../minimap-scene";
 import { MINIMAP_DIMENSIONS, type MinimapTransform } from "../minimap-transform";

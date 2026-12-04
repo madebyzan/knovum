@@ -4,7 +4,7 @@ import { platform } from "@tauri-apps/plugin-os";
 import { availableWhen } from "../../../shared/contracts/action-availability";
 import type { AppCommand } from "../../../shared/contracts/app-command";
 import type { CanvasEditorPort } from "../canvas/core/contracts/canvas-editor-port";
-import { runEditorMutation } from "../workspace/editor-protection-feedback";
+import { runEditorMutation } from "../session/editor-protection-feedback";
 
 interface CanvasEditingCommandLabels {
   copy: string;

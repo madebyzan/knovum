@@ -8,8 +8,8 @@ import { NODE_CONTENT_MIN_ZOOM } from "../canvas/engine-konva/scene/content-legi
 import { projectCanvasScene } from "../canvas/engine-konva/scene/scene-projection";
 import { useSceneVisibility } from "../canvas/engine-konva/scene/use-scene-visibility";
 import { createCanvasCamera } from "../canvas/engine-konva/viewport/canvas-camera";
-import { createSpaceTextPayload } from "../document-editing/tiptap-content";
 import type { SpaceRelation } from "../model/relations/relation";
+import { createSpaceTextPayload } from "../model/text/tiptap-content";
 
 function section(sectionId: string, top: number, collapsed = false): ProjectedSection {
   return {

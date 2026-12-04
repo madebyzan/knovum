@@ -2,7 +2,9 @@ use std::collections::HashSet;
 
 use serde_json::Value;
 
-pub(crate) fn source_node_ids(value: &Value) -> Result<Vec<String>, String> {
+use crate::foundation::app_error::AppError;
+
+pub(crate) fn source_node_ids(value: &Value) -> Result<Vec<String>, AppError> {
     fn push(node_id: &str, node_ids: &mut Vec<String>, seen: &mut HashSet<String>) {
         if seen.insert(node_id.to_owned()) {
             node_ids.push(node_id.to_owned());
@@ -39,7 +41,9 @@ pub(crate) fn source_node_ids(value: &Value) -> Result<Vec<String>, String> {
     let mut seen = HashSet::new();
     visit(value, &mut ids, &mut seen);
     if ids.len() > 64 {
-        return Err("action-input-invalid: at most 64 source resources are supported".into());
+        return Err(AppError::action_input_invalid(
+            "at most 64 source resources are supported",
+        ));
     }
     Ok(ids)
 }

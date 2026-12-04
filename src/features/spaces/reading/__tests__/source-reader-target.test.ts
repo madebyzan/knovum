@@ -7,7 +7,7 @@ import {
   classifyReadableSource,
   defaultSourceLocation,
   isReadableSourceNode,
-} from "../source-reader-target";
+} from "../../session/source-reader-target";
 
 function makeNode(id: string, data: SpaceNodePayload) {
   return createSpaceNode(data, { x: 0, y: 0 }, id);

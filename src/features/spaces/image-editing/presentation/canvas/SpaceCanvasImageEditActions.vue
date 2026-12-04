@@ -3,7 +3,7 @@ import { MessageCircle } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import UiSeparator from "../../../../../shared/ui/UiSeparator.vue";
-import SpaceCanvasActionTrigger from "../../../canvas/workbench/presentation/SpaceCanvasActionTrigger.vue";
+import SpaceCanvasActionTrigger from "../../../canvas/host/presentation/SpaceCanvasActionTrigger.vue";
 import type { ImageEditTool } from "../../image-edit-session-store";
 import { PRIMARY_IMAGE_EDIT_TOOLS } from "./image-edit-tool-order";
 import SpaceCanvasImageToolTrigger from "./SpaceCanvasImageToolTrigger.vue";

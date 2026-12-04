@@ -2,7 +2,7 @@ import { Extension, type Editor, type JSONContent } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
 
-import { TIPTAP_IMAGE_MIME_TYPES } from "./tiptap-images";
+import { TIPTAP_IMAGE_MIME_TYPES } from "../rich-text/tiptap-images";
 import { normalizeUrl } from "./url-validation";
 
 const STRUCTURAL_HTML_SELECTOR = "h1, h2, h3, h4, h5, h6, ul, ol, blockquote, img, hr";

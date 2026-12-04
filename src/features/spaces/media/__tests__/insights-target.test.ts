@@ -15,10 +15,10 @@ import type {
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import { transcriptFixture } from "../../__tests__/support/media-transcript-fixture";
+import type { SpaceMediaAnalysisPreview } from "../../model/media/analysis-preview";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
-import { createSpaceMediaActions, type SpaceMediaAnalysisLabels } from "../actions";
-import type { SpaceMediaAnalysisPreview } from "../analysis-preview";
+import { createSpaceMediaActions, type SpaceMediaAnalysisLabels } from "../../session/media/actions";
 
 const mocks = vi.hoisted(() => ({
   invoke: vi.fn<(command: string, args?: unknown) => Promise<unknown>>(),

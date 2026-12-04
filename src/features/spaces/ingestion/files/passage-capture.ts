@@ -1,12 +1,12 @@
 import type { CanvasPoint } from "../../canvas/core/contracts/canvas-editor-port";
 import { canvasLayoutBounds } from "../../canvas/core/document/canvas-layout-bounds";
 import type { CanvasNodeLayoutV1 } from "../../canvas/core/schema/document";
-import { currentCanvasEditor } from "../../canvas/workbench/editor-session";
-import { appendPlainText } from "../../document-editing/tiptap-content";
 import { attachProvenance } from "../../knowledge/provenance-actions";
 import type { ProvenanceSource } from "../../model/knowledge/provenance";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
+import { appendPlainText } from "../../model/text/tiptap-content";
+import { currentCanvasEditor } from "../../session/canvas/editor-session";
 import { useSpaceStore } from "../../session/space-store";
 
 /** Room between a passage and the items it came from, in canvas units. */

@@ -5,12 +5,12 @@ import { defineComponent, h, shallowRef, type VNode } from "vue";
 import { ensureLocaleLoaded, i18n } from "../../../foundation/i18n/instance";
 import UiDropdownMenu from "../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../shared/ui/UiDropdownMenuItem.vue";
-import { getCanvasEditorSession } from "../canvas/workbench/editor-session";
 import { CANVAS_TEXT_SURFACE_ATTRIBUTE } from "../canvas/workbench/presentation/nodes/canvas-text-surface";
 import SpaceCanvasTextSelectionBar from "../canvas/workbench/presentation/nodes/SpaceCanvasTextSelectionBar.vue";
 import { useCanvasTextEditor } from "../canvas/workbench/presentation/nodes/use-canvas-text-editor";
-import { createSpaceTextPayload } from "../document-editing/tiptap-content";
 import type { SpaceCanvasTextPayload } from "../model/nodes/capabilities";
+import { createSpaceTextPayload } from "../model/text/tiptap-content";
+import { getCanvasEditorSession } from "../session/canvas/editor-session";
 
 const notices = vi.hoisted(() => ({ error: vi.fn<(message: string) => void>() }));
 vi.mock("vue-sonner", () => ({ toast: notices }));

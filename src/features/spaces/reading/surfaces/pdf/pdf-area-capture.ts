@@ -2,8 +2,8 @@ import { persistSpaceImageBytes } from "../../../assets/asset-operations";
 import { addPassageNode } from "../../../ingestion/files/passage-capture";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../../model/nodes/node-payload";
-import type { PdfNormalizedRect } from "../../pdf-rect-geometry";
-import { buildSourceReaderLocator } from "../../source-reader-target";
+import type { PdfNormalizedRect } from "../../../model/reading/pdf-rect-geometry";
+import { buildSourceReaderLocator } from "../../../session/source-reader-target";
 import type { PdfReaderSession } from "./pdf-editor-params";
 
 /** Renders a PDF rectangular crop at Retina DPI and adds it as a Canvas Image Node with provenance. */

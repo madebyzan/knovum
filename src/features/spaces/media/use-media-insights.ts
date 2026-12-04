@@ -5,7 +5,7 @@ import { admitAiRequirements } from "../../../foundation/ai/ai-readiness-admissi
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
-import type { SpaceMediaAnalysisLabels } from "./actions";
+import type { SpaceMediaAnalysisLabels } from "../session/media/actions";
 import { spaceMediaAnalysisLabels } from "./analysis-labels";
 
 export function useMediaInsights(

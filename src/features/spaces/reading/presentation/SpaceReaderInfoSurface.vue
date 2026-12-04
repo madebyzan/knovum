@@ -16,7 +16,7 @@ import {
   isSpaceMediaPayload,
   isSpaceWebsitePayload,
 } from "../../model/nodes/capabilities";
-import SpaceInspectorSection from "../host/info/presentation/SpaceInspectorSection.vue";
+import SpaceInspectorSection from "../../session/presentation/SpaceInspectorSection.vue";
 import SpaceNodeCapabilitySections from "../host/info/presentation/SpaceNodeCapabilitySections.vue";
 import SpaceNodeMetadata from "../host/info/presentation/SpaceNodeMetadata.vue";
 import SpaceVisualAnalysis from "../host/info/presentation/SpaceVisualAnalysis.vue";

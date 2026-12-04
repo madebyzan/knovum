@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { registerSpaceSessionParticipant } from "../session/session-participants";
+import { transitionActiveSpaceSession } from "../session/space-transition";
 import { createSpaceHistoryState } from "../structure/history/history-state";
 import { beginSpaceMutation } from "../structure/history/mutation-barrier";
-import { registerSpaceSessionParticipant } from "../workspace/session-participants";
-import { transitionActiveSpaceSession } from "../workspace/space-transition";
 import { createTestSessionContext } from "./support/session-context";
 
 describe("space transition", () => {

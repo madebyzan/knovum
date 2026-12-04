@@ -7,7 +7,7 @@ import { isApplicationLeaveCancelled } from "../../../../../shared/contracts/app
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiSpinner from "../../../../../shared/ui/UiSpinner.vue";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
-import SpaceUnsavedChangesDialog from "../../../workspace/presentation/SpaceUnsavedChangesDialog.vue";
+import SpaceUnsavedChangesDialog from "../../../session/presentation/SpaceUnsavedChangesDialog.vue";
 import type { NodeSpeechProjectType } from "../node-speech";
 import { publishedSpeechOutput } from "../published-speech-output";
 import { speechProjectInput } from "../speech-project-input";

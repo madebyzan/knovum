@@ -4,18 +4,18 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { deferred } from "../../../../shared/__tests__/support/deferred";
 import { createTestSessionContext, createTestSpace } from "../../__tests__/support/session-context";
 import { createSpaceNode } from "../../canvas/core/node";
-import { createSpaceNotePayload } from "../../document-editing/tiptap-content";
+import { createSpaceNotePayload } from "../../model/text/tiptap-content";
 import type { SpaceSessionContent } from "../../session/space-projection";
+import { closeWorkbenchTab } from "../../session/workbench-close-actions";
+import { openSpace } from "../../session/workbench-navigation-actions";
+import { findSpaceCanvasTab } from "../../session/workbench-tab";
 import { beginSpaceMutation } from "../../structure/history/mutation-barrier";
-import { closeWorkbenchTab } from "../workbench-close-actions";
-import { openSpace } from "../workbench-navigation-actions";
-import { findSpaceCanvasTab } from "../workbench-tab";
 
 const repository = vi.hoisted(() => ({
   load: vi.fn<(spaceId: string) => Promise<SpaceSessionContent>>(),
 }));
 vi.mock("../../session/space-projection", () => ({ loadSpaceSessionProjection: repository.load }));
-vi.mock("../space-operations", () => ({
+vi.mock("../../session/space-operations", () => ({
   markSpaceOpened: vi.fn<() => Promise<void>>().mockResolvedValue(),
 }));
 

@@ -7,17 +7,17 @@ import { useI18n } from "vue-i18n";
 import { availableModelTargets } from "../../../../../foundation/ai/ai-execution";
 import { useAiSettingsStore } from "../../../../../foundation/ai/ai-settings-store";
 import AiReadinessNotice from "../../../../../foundation/ai/AiReadinessNotice.vue";
-import {
-  LABEL_KEY_BY_TRANSLATION_TARGET,
-  TRANSLATION_TARGETS,
-  type TranslationTarget,
-} from "../../../../../foundation/ai/translation";
 import { useAiReadiness } from "../../../../../foundation/ai/use-ai-readiness";
 import type { VideoTranslation } from "../../../../../shared/contracts/generated/spaces/VideoTranslation";
 import type { VideoTranslationProvenance } from "../../../../../shared/contracts/generated/spaces/VideoTranslationProvenance";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
+import {
+  LABEL_KEY_BY_TRANSLATION_TARGET,
+  TRANSLATION_TARGETS,
+  type TranslationTarget,
+} from "../../../ai/translation";
 import { useVideoTranslationRun } from "../use-video-translation-run";
 import {
   parseTranslationTerms,

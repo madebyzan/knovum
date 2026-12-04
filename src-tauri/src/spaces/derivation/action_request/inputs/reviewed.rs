@@ -2,19 +2,24 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
-pub(super) fn reviewed_revisions(snapshot: &Value) -> Result<HashMap<String, String>, String> {
-    fn visit(value: &Value, revisions: &mut HashMap<String, String>) -> Result<(), String> {
+use crate::foundation::app_error::AppError;
+
+pub(super) fn reviewed_revisions(snapshot: &Value) -> Result<HashMap<String, String>, AppError> {
+    fn visit(value: &Value, revisions: &mut HashMap<String, String>) -> Result<(), AppError> {
         match value {
             Value::Object(fields) => {
                 if let Some(approved) = fields.get("approvedRevision").and_then(Value::as_str) {
-                    let node_id = fields
-                        .get("nodeId")
-                        .and_then(Value::as_str)
-                        .ok_or("action-input-invalid: reviewed resource is missing")?;
+                    let node_id =
+                        fields
+                            .get("nodeId")
+                            .and_then(Value::as_str)
+                            .ok_or_else(|| {
+                                AppError::action_input_invalid("reviewed resource is missing")
+                            })?;
                     if revisions.insert(node_id.into(), approved.into()).is_some() {
-                        return Err(
-                            "action-input-invalid: resource has multiple review decisions".into(),
-                        );
+                        return Err(AppError::action_input_invalid(
+                            "resource has multiple review decisions",
+                        ));
                     }
                 }
                 for nested in fields.values() {

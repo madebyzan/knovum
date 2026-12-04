@@ -5,12 +5,12 @@ import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { marketplaceQuery, pluginQuery } from "../../../../foundation/extensions/extension-query";
 import type { PluginPublication } from "../../../../shared/contracts/generated/extensions/PluginPublication";
 import type { PluginSource } from "../../../../shared/contracts/generated/extensions/PluginSource";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
+import { marketplaceQuery, pluginQuery } from "../../extension-queries";
 import { matchesExtensionSearch, normalizeExtensionSearch } from "../../navigation/extension-search";
 import ExtensionEmptyState from "../../presentation/ExtensionEmptyState.vue";
 import ExtensionIdentity from "../../presentation/ExtensionIdentity.vue";

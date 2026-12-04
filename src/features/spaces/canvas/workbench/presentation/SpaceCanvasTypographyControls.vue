@@ -22,8 +22,11 @@ import UiSeparator from "../../../../../shared/ui/UiSeparator.vue";
 import { canvasBaseFontSize, effectiveCanvasFontSize } from "../../core/document/canvas-typography";
 import { DEFAULT_CANVAS_TEXT_FONT_SIZE } from "../../core/node-size";
 import type { CanvasNodeAppearance } from "../../core/schema/document";
+import {
+  NODE_ACTION_LABEL_CLASS,
+  nodeActionLabelState,
+} from "../../host/presentation/selection/node-action-label";
 import { CANVAS_FONT_SIZES } from "./canvas-typography-options";
-import { NODE_ACTION_LABEL_CLASS, nodeActionLabelState } from "./selection/node-action-label";
 
 const props = defineProps<{ kind: "note" | "text"; appearance?: CanvasNodeAppearance; compact: boolean }>();
 const emit = defineEmits<{ update: [patch: Partial<CanvasNodeAppearance>] }>();

@@ -4,11 +4,11 @@ import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 
 import { ensureLocaleLoaded, i18n } from "../../../foundation/i18n/instance";
 import { applySpaceNodeContent, createSpaceNode } from "../canvas/core/node";
+import { useWorkbenchTabCommands } from "../commands/use-workbench-tab-commands";
 import { useDocumentSessionStore } from "../document-editing/document-session-store";
-import { createSpaceNotePayload } from "../document-editing/tiptap-content";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
+import { createSpaceNotePayload } from "../model/text/tiptap-content";
 import type { loadSpaceSessionProjection } from "../session/space-projection";
-import { useWorkbenchTabCommands } from "../workspace/use-workbench-tab-commands";
 import { createTestSpace } from "./support/session-context";
 import { mountWorkbenchStrip, openWorkbenchWithDocuments } from "./support/workbench-strip-harness";
 
@@ -18,7 +18,7 @@ const repository = vi.hoisted(() => ({
   projection: vi.fn<typeof loadSpaceSessionProjection>(),
 }));
 vi.mock("../session/space-projection", () => ({ loadSpaceSessionProjection: repository.projection }));
-vi.mock("../workspace/space-operations", () => ({
+vi.mock("../session/space-operations", () => ({
   createSpace: vi.fn<() => Promise<void>>(),
   listSpaces: repository.listSpaces,
   markSpaceOpened: repository.markSpaceOpened,
@@ -30,9 +30,9 @@ vi.mock("../../../foundation/desktop/workspace-menu", () => ({
 }));
 vi.mock("vue-router", () => ({ useRoute: () => ({ name: "spaces" }) }));
 vi.mock("../enrichment/use-enrichment-job-observation", () => ({ useEnrichmentJobObservation: () => {} }));
-vi.mock("../canvas/workbench/thumbnail-scheduler", () => ({ captureActiveCanvasThumbnail: () => {} }));
+vi.mock("../session/canvas/thumbnail-scheduler", () => ({ captureActiveCanvasThumbnail: () => {} }));
 const menu = vi.hoisted(() => ({ popup: vi.fn<() => Promise<void>>(() => Promise.resolve()) }));
-vi.mock("../workspace/space-menu", () => ({
+vi.mock("../session/space-menu", () => ({
   popupSpaceContextMenu: menu.popup,
   spaceMenuItem: (text: string) => ({ text }),
 }));

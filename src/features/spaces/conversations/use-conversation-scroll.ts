@@ -1,7 +1,7 @@
 import { useVirtualizer } from "@tanstack/vue-virtual";
 import { computed, nextTick, onBeforeUnmount, shallowRef, watch, type ShallowRef } from "vue";
 
-import { createVirtualizedRowMeasurer } from "../media/measure-virtualized-row";
+import { createVirtualizedRowMeasurer } from "../model/media/measure-virtualized-row";
 import type { LiveTranscript } from "./conversation-transcript";
 
 interface ConversationScrollOptions {

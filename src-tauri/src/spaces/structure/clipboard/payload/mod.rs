@@ -94,5 +94,4 @@ fn validate_relations(payload: &ClipboardPayload, nodes: &HashSet<&str>) -> Resu
     Ok(())
 }
 
-mod remap;
-pub(super) use remap::{remap, RemappedPayload};
+pub(super) use super::remap::{remap, RemappedPayload};

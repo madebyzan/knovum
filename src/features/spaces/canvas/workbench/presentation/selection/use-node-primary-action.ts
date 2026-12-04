@@ -2,7 +2,7 @@ import { computed, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
-import { resolveNodeOpenAction } from "../canvas-node-open-actions";
+import { resolveNodeOpenAction } from "../../../host/presentation/canvas-node-open-actions";
 import type { useCanvasSelectionActions } from "./use-canvas-selection-actions";
 
 /** Resolves the node kind's primary open/edit/preview action for its floating action bar. */

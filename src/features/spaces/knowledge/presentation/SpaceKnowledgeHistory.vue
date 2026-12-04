@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import SpaceInspectorSection from "../../reading/host/info/presentation/SpaceInspectorSection.vue";
+import SpaceInspectorSection from "../../session/presentation/SpaceInspectorSection.vue";
 import { useSpaceStore } from "../../session/space-store";
 import { useSpaceKnowledgeHistoryQuery } from "../queries/use-space-knowledge-history-query";
 

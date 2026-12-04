@@ -4,18 +4,18 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { marketplaceQuery } from "../../../../foundation/extensions/extension-query";
-import {
-  createPluginMarketplace,
-  refreshPluginMarketplace,
-  deletePluginMarketplace,
-} from "../../../../foundation/extensions/plugin-operations";
 import type { MarketplaceSource } from "../../../../shared/contracts/generated/extensions/MarketplaceSource";
 import type { PluginMarketplace } from "../../../../shared/contracts/generated/extensions/PluginMarketplace";
 import { confirmAction } from "../../../../shared/ui/confirm-action";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDialog from "../../../../shared/ui/UiDialog.vue";
+import { marketplaceQuery } from "../../extension-queries";
 import { useExtensionChanges } from "../../use-extension-changes";
+import {
+  createPluginMarketplace,
+  refreshPluginMarketplace,
+  deletePluginMarketplace,
+} from "../plugin-operations";
 import MarketplaceSourceForm from "./MarketplaceSourceForm.vue";
 const open = defineModel<boolean>("open", { required: true });
 const emit = defineEmits<{ removed: [marketplaceId: string] }>();

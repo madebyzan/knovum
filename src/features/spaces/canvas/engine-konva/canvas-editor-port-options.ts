@@ -4,7 +4,7 @@ import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapsh
 import type { CanvasHostEvents } from "../core/contracts/canvas-editor";
 import type { CanvasPoint, CanvasRect, CanvasViewport } from "../core/contracts/canvas-editor-port";
 import type { CanvasNodeFrameUpdate, CanvasNodeLayoutV1 } from "../core/schema/document";
-import type { CanvasPalette } from "../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../host/use-canvas-palette";
 import type { CanvasDocumentModel } from "./document/canvas-document-model";
 import type { CanvasScene } from "./scene/canvas-scene";
 

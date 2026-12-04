@@ -3,8 +3,8 @@ import { useQuery } from "@tanstack/vue-query";
 import { TabsRoot, TabsList, TabsTrigger, TabsContent } from "reka-ui";
 import { computed } from "vue";
 
-import { skillQuery } from "../../foundation/extensions/extension-query";
 import UiSearchInput from "../../shared/ui/UiSearchInput.vue";
+import { skillQuery } from "./extension-queries";
 import { isAppConnector, ownerPlugin } from "./integrations/app-connector";
 import AppSettings from "./integrations/presentation/AppSettings.vue";
 import { useExtensionInventory } from "./integrations/use-extension-inventory";

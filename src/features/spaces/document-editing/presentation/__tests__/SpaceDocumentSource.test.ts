@@ -8,8 +8,8 @@ import { i18n } from "../../../../../foundation/i18n/instance";
 import { workspaceRightSidebarKey } from "../../../../../shared/contracts/workspace-right-sidebar";
 import { createSpaceNode } from "../../../canvas/core/node";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
-import type { SourceReadingTarget } from "../../../reading/source-reader-target";
-import { createSpaceNotePayload } from "../../tiptap-content";
+import { createSpaceNotePayload } from "../../../model/text/tiptap-content";
+import type { SourceReadingTarget } from "../../../session/source-reader-target";
 import SpaceDocumentSource from "../SpaceDocumentSource.vue";
 
 const mocks = vi.hoisted(() => ({

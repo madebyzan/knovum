@@ -10,9 +10,9 @@ import SpaceCanvasImageWorkOverlay from "../../../../../image-editing/presentati
 import type { SpaceCanvasNode } from "../../../../../model/nodes/canvas-node";
 import type { SpaceFilePayload, SpaceImagePayload } from "../../../../../model/nodes/node-payload";
 import { canvasPreviewPolicy } from "../../../../core/preview/policy";
+import SpaceCanvasProcessingState from "../../../../host/presentation/nodes/SpaceCanvasProcessingState.vue";
+import SpaceCanvasWorkEffect from "../../../../host/presentation/nodes/SpaceCanvasWorkEffect.vue";
 import SpaceCanvasNodeContent from "../SpaceCanvasNodeContent.vue";
-import SpaceCanvasProcessingState from "../SpaceCanvasProcessingState.vue";
-import SpaceCanvasWorkEffect from "../SpaceCanvasWorkEffect.vue";
 
 function imageData(overrides: Partial<SpaceImagePayload> = {}): SpaceImagePayload {
   return {

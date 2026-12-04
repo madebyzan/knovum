@@ -3,7 +3,6 @@ import { Pencil, Plus, Trash2 } from "@lucide/vue";
 import { computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { requireProvider } from "../../../../../foundation/ai/providers";
 import type { AiModelSettings } from "../../../../../foundation/ai/schema/model-settings";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
 import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ai/ExecutionCapability";
@@ -14,6 +13,7 @@ import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import { CAPABILITY_LABEL_KEYS } from "../../models/capability-presentation";
 import AiModelEditor from "../../models/presentation/AiModelEditor.vue";
 import { useAiModelEditing } from "../../models/use-ai-model-editing";
+import { requireProvider } from "../../providers";
 
 const props = defineProps<{
   connection: AiConnectionSettings;

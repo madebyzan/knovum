@@ -2,6 +2,7 @@
 import { computed, shallowRef, useTemplateRef, type CSSProperties } from "vue";
 
 import { viewportToLocalPoint } from "../../../canvas/core/viewport-to-local-point";
+import type { ImageCrop, ImagePixelRect } from "../../../model/media/image-edit";
 import {
   cropFromPointer,
   drawCropFromPointer,
@@ -9,7 +10,6 @@ import {
   type CropDragOrigin,
   type CropDrawOrigin,
 } from "../../crop-geometry";
-import type { ImageCrop, ImagePixelRect } from "../../image-edit";
 const props = defineProps<{
   crop: ImageCrop;
   imageRect: ImagePixelRect;

@@ -1,4 +1,5 @@
 mod chunks;
+mod chunks_outline;
 pub(crate) mod contents;
 mod excerpt;
 mod history;
@@ -7,6 +8,7 @@ mod object_types;
 mod provenance;
 mod relations;
 mod search;
+mod search_fusion;
 mod spaces;
 
 pub(crate) use chunks::{load_node_chunks, ChunkReadFilter};

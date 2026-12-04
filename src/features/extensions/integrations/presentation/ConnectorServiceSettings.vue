@@ -3,9 +3,9 @@ import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { connectorQuery, connectionQuery } from "../../../../foundation/extensions/extension-query";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
+import { connectorQuery, connectionQuery } from "../../extension-queries";
 import type { ExtensionDestination } from "../../navigation/extension-destination";
 import ExtensionCleanupNotice from "../../presentation/ExtensionCleanupNotice.vue";
 import ExtensionEmptyState from "../../presentation/ExtensionEmptyState.vue";

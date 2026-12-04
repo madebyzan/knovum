@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { readonly, shallowRef, watch } from "vue";
 
+import { registerActiveNodeOperationProvider } from "../../canvas/host/use-node-operation-gate";
 import type { SpaceImageComment } from "../../model/nodes/node-payload";
 import { useSpaceStore } from "../../session/space-store";
 
@@ -60,4 +61,9 @@ export const useImageCommentSessionStore = defineStore("spaces-image-comments", 
     addToConversation,
     takeConversationDraft,
   };
+});
+
+registerActiveNodeOperationProvider("image-comment", () => {
+  const nodeId = useImageCommentSessionStore().activeNodeId;
+  return nodeId ? { kind: "image-comment", nodeId } : undefined;
 });

@@ -2,8 +2,8 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { shallowRef } from "vue";
 
 import { createSpaceNode } from "../canvas/core/node";
-import { createSpaceTextPayload } from "../document-editing/tiptap-content";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
+import { createSpaceTextPayload } from "../model/text/tiptap-content";
 import { createStructureActions } from "../session/actions/structure-actions";
 import type { loadSpaceSessionProjection } from "../session/space-projection";
 import { createSpaceHistoryState } from "../structure/history/history-state";

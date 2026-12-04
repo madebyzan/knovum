@@ -10,6 +10,7 @@ use crate::spaces::db;
 mod payload;
 mod persistence;
 mod placement;
+mod remap;
 
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

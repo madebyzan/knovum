@@ -14,9 +14,9 @@ import {
   type SpaceEditProjection,
 } from "../../structure/space-edit-command";
 import { spaceEditOperations } from "../../structure/space-edit-operations";
-import { assertEditorResourcesRemovable, editorResources } from "../../workspace/editor-resource-protection";
-import type { SpaceEditorTab } from "../../workspace/workbench-tab";
+import { assertEditorResourcesRemovable, editorResources } from "../editor-resource-protection";
 import { loadSpaceSessionProjection } from "../space-projection";
+import type { SpaceEditorTab } from "../workbench-tab";
 
 interface StructureActionContext {
   activeSpaceId: Ref<string | undefined>;

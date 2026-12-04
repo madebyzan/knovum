@@ -7,11 +7,11 @@ import { workspaceRightSidebarKey } from "../../../shared/contracts/workspace-ri
 import type { CanvasEditorPort } from "../canvas/core/contracts/canvas-editor-port";
 import { createSpaceNode } from "../canvas/core/node";
 import CanvasSurfaceHost from "../canvas/engine-konva/host/CanvasSurfaceHost.vue";
-import { useCanvasToolStore } from "../canvas/workbench/canvas-tool-store";
-import { registerCanvasEditor } from "../canvas/workbench/editor-session";
+import { useCanvasToolStore } from "../canvas/host/canvas-tool-store";
 import SpaceCanvas from "../canvas/workbench/presentation/SpaceCanvas.vue";
 import SpaceCanvasProductLayer from "../canvas/workbench/presentation/SpaceCanvasProductLayer.vue";
-import { createSpaceNotePayload } from "../document-editing/tiptap-content";
+import { createSpaceNotePayload } from "../model/text/tiptap-content";
+import { registerCanvasEditor } from "../session/canvas/editor-session";
 import { useSpaceStore } from "../session/space-store";
 import { openStoreSpaceTab } from "./support/session-context";
 

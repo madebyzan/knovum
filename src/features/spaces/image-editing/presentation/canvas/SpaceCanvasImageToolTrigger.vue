@@ -2,7 +2,7 @@
 import { Crop, RotateCw, SlidersHorizontal } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
-import SpaceCanvasActionTrigger from "../../../canvas/workbench/presentation/SpaceCanvasActionTrigger.vue";
+import SpaceCanvasActionTrigger from "../../../canvas/host/presentation/SpaceCanvasActionTrigger.vue";
 import type { ImageEditTool } from "../../image-edit-session-store";
 
 const props = withDefaults(

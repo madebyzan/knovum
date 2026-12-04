@@ -7,11 +7,11 @@ import { toast } from "vue-sonner";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import { cleanSerializedMarkdown } from "../../assets/markdown-document";
-import { createContextDock } from "../../canvas/workbench/use-context-dock";
-import { registerDocumentEditCommands } from "../../commands/document-edit-commands";
+import { createContextDock } from "../../canvas/host/use-context-dock";
 import { exportSpaceMarkdown } from "../../export/text";
 import { unescapeCitationMarkers } from "../../model/knowledge/citation-markers";
 import { useSpaceStore } from "../../session/space-store";
+import { registerDocumentEditCommands } from "../document-edit-commands";
 import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";
 
 const VIEW_PREFS_KEY = "knovum.editor.viewPreferences";

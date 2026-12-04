@@ -1,6 +1,6 @@
 import type { CanvasNodePlacement } from "../../canvas/core/contracts/canvas-editor-port";
-import { copySpaceSelectionToClipboard } from "../../canvas/workbench/selection-actions";
 import { createSpaceClipboardPayload } from "../../clipboard/payload";
+import { copySpaceSelectionToClipboard } from "../canvas/selection-actions";
 import { useSpaceStore } from "../space-store";
 
 export function createCanvasSelectionActions() {

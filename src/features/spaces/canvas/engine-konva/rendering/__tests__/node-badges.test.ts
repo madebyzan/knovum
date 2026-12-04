@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 
-import { createSpaceTextPayload } from "../../../../document-editing/tiptap-content";
+import { createSpaceTextPayload } from "../../../../model/text/tiptap-content";
 import { canvasNodeInteraction } from "../../../core/canvas-node-interaction";
 import { createSpaceNode } from "../../../core/node";
 import { canvasPreviewPolicy } from "../../../core/preview/policy";

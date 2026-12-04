@@ -10,10 +10,10 @@ import type { EnrichmentJobProjection } from "../../../shared/contracts/generate
 import SpaceCanvasMedia from "../canvas/workbench/presentation/nodes/SpaceCanvasMedia.vue";
 import SpaceCanvasNodeStatus from "../canvas/workbench/presentation/nodes/SpaceCanvasNodeStatus.vue";
 import SpaceCanvasNote from "../canvas/workbench/presentation/nodes/SpaceCanvasNote.vue";
-import { createSpaceNotePayload } from "../document-editing/tiptap-content";
 import { enrichmentProjectionKey } from "../enrichment/enrichment-projection-key";
 import type { SpaceCanvasTextPayload } from "../model/nodes/capabilities";
 import type { SpaceVideoPayload } from "../model/nodes/node-payload";
+import { createSpaceNotePayload } from "../model/text/tiptap-content";
 import { useSpaceStore } from "../session/space-store";
 import { openStoreSpaceTab } from "./support/session-context";
 

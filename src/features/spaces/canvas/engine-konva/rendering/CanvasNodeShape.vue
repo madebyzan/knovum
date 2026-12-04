@@ -5,7 +5,7 @@ import { Group as KonvaGroup, Rect as KonvaRect } from "vue-konva/core";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Rect";
 
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasSceneNode } from "../scene/canvas-scene";
 
 const props = defineProps<{

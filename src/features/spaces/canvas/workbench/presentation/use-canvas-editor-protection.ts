@@ -2,8 +2,8 @@ import { computed, type Ref } from "vue";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
+import { editorsWithinStructure } from "../../../session/editor-resource-protection";
 import { useSpaceStore } from "../../../session/space-store";
-import { editorsWithinStructure } from "../../../workspace/editor-resource-protection";
 import type { CanvasSelectionSnapshot } from "../../core/contracts/canvas-editor-port";
 
 export function useCanvasEditorProtection(

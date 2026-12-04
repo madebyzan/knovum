@@ -24,7 +24,7 @@ export function getMcpPrompt(
   name: string,
   promptArguments: Record<string, string>,
 ) {
-  return invokeCommand<unknown>("plugin:extensions|get_mcp_prompt", {
+  return invokeCommand<Record<string, unknown>>("plugin:extensions|get_mcp_prompt", {
     connectionId: connection.id,
     revision: connection.revision,
     catalogDigest,

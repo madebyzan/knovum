@@ -8,7 +8,7 @@ import UiPopover from "../../../../../../shared/ui/UiPopover.vue";
 import UiSeparator from "../../../../../../shared/ui/UiSeparator.vue";
 import type { StructureArrangementAvailability } from "../../../../structure/action-availability";
 import type { CanvasAlignMode, CanvasDistributeMode } from "../../../core/contracts/canvas-editor-port";
-import SpaceCanvasMenuTrigger from "../SpaceCanvasMenuTrigger.vue";
+import SpaceCanvasMenuTrigger from "../../../host/presentation/SpaceCanvasMenuTrigger.vue";
 import { CANVAS_ALIGN_ACTIONS, CANVAS_DISTRIBUTE_ACTIONS } from "./canvas-alignment-actions";
 
 /**

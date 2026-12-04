@@ -9,7 +9,7 @@ import {
   createSpaceTiptapExtensions,
 } from "../../../document-editing/tiptap-extensions";
 import { tiptapContentSchema } from "../../../model/nodes/schema/content";
-import { canvasTextHtml } from "../presentation/nodes/canvas-text-html";
+import { canvasTextHtml } from "../../../rich-text/canvas-text-html";
 import SpaceCanvasRichText from "../presentation/nodes/SpaceCanvasRichText.vue";
 
 vi.mock("@tauri-apps/api/core", () => ({

@@ -5,7 +5,7 @@ import { Circle as KonvaCircle } from "vue-konva/core";
 
 import { canvasChromeMetrics } from "../../core/canvas-chrome-metrics";
 import type { ProjectedSection } from "../../core/document/structure-scene";
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { SectionResizeCorner } from "../interaction/structure-gesture-preview";
 
 const CORNERS = ["north-west", "north-east", "south-west", "south-east"] as const;

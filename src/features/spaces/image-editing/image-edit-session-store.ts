@@ -2,8 +2,9 @@ import { isEqual } from "es-toolkit";
 import { defineStore } from "pinia";
 import { computed, readonly, shallowRef, watch } from "vue";
 
+import { registerActiveNodeOperationProvider } from "../canvas/host/use-node-operation-gate";
+import { imageEditOf, type ImageEdit } from "../model/media/image-edit";
 import { useSpaceStore } from "../session/space-store";
-import { imageEditOf, type ImageEdit } from "./image-edit";
 
 export type ImageEditTool = "adjust" | "crop" | "transform";
 
@@ -110,4 +111,9 @@ export const useImageEditSessionStore = defineStore("spaces-image-edit-session",
     apply,
     settleApply: () => applyPromise ?? Promise.resolve(),
   };
+});
+
+registerActiveNodeOperationProvider("image-edit", () => {
+  const active = useImageEditSessionStore().active;
+  return active ? { kind: "image-edit", nodeId: active.nodeId } : undefined;
 });

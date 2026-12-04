@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { loadGroundedDocumentMetadata } from "../metadata";
+import { loadGroundedDocumentMetadata } from "../../../model/knowledge/derivation-metadata";
 
 const ipc = vi.hoisted(() => ({ invoke: vi.fn<(command: string, args?: unknown) => Promise<unknown>>() }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke: ipc.invoke }));

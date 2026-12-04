@@ -67,7 +67,7 @@ Text that exists only as pixels — scanned and rendered PDF pages, pictures ins
 screenshots and photos on the canvas — is read on this computer by a durable `recognize_text`
 job (PP-OCRv6 small through `oar-ocr`, ONNX Runtime in the inference worker, CPU, background
 priority). It never uses a cloud model and runs whether or not vision analysis is configured.
-[`recognition_source`](../src-tauri/src/spaces/assets/enrichment/jobs/recognition_source.rs) is
+[`recognition_source`](../src-tauri/src/spaces/enrichment/jobs/recognition_source.rs) is
 the one decision of which pictures a node owes: the picture an image shows (its rendered edits) or
 a video's cover, or a document's coverage resources de-duplicated by content address. The same
 function decides both whether a job is queued and what it reads, so the two cannot disagree. A

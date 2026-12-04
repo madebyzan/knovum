@@ -6,8 +6,8 @@ import { canRunAction } from "../../../../../shared/contracts/action-availabilit
 import type { AppCommand } from "../../../../../shared/contracts/app-command";
 import { isEditableTarget } from "../../../../../shared/dom/editable-target";
 import { prefersSystemContextMenu } from "../../../../../shared/dom/text-selection";
-import { popupSpaceContextMenu, spaceMenuItem } from "../../../workspace/space-menu";
-import { currentCanvasEditor } from "../../workbench/editor-session";
+import { currentCanvasEditor } from "../../../session/canvas/editor-session";
+import { popupSpaceContextMenu, spaceMenuItem } from "../../../session/space-menu";
 import type { useCanvasSelection } from "../selection/use-canvas-selection";
 
 type ContextTarget =

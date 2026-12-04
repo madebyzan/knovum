@@ -9,9 +9,9 @@ import { enrichmentJobTitle } from "../../../../enrichment/job-tasks";
 import { useImageEditSessionStore } from "../../../../image-editing/image-edit-session-store";
 import type { SpaceNodePayload } from "../../../../model/nodes/node-payload";
 import { useSpaceStore } from "../../../../session/space-store";
-import { canvasNodeWork } from "./canvas-node-work";
+import { canvasNodeWork } from "../../../host/presentation/nodes/canvas-node-work";
+import SpaceCanvasWorkEffect from "../../../host/presentation/nodes/SpaceCanvasWorkEffect.vue";
 import SpaceCanvasEditorIndicator from "./SpaceCanvasEditorIndicator.vue";
-import SpaceCanvasWorkEffect from "./SpaceCanvasWorkEffect.vue";
 
 const props = defineProps<{ id: string; data: SpaceNodePayload }>();
 const { t } = useI18n();

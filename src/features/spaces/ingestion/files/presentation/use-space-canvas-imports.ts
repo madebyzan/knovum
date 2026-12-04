@@ -5,23 +5,23 @@ import { isFileDropInside, listenForFileDrops } from "../../../../../foundation/
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import { createAsyncDisposer } from "../../../../../foundation/lifecycle/async-disposer";
 import type { SpaceImportSourceAccess } from "../../../assets/asset-operations";
+import { addImportedSpaceAsset } from "../../../assets/import-asset";
 import type {
   CanvasFileImportRequest,
   CanvasFileImportReceipt,
 } from "../../../canvas/core/contracts/canvas-editor";
-import { getCanvasEditorSession } from "../../../canvas/workbench/editor-session";
-import { pasteSpaceClipboardAt } from "../../../canvas/workbench/selection-actions";
-import { useNodeOperationGate } from "../../../canvas/workbench/use-node-operation-gate";
+import { useNodeOperationGate } from "../../../canvas/host/use-node-operation-gate";
 import { pasteSpaceClipboard } from "../../../clipboard/paste";
+import { scheduleSpaceAssetProcessing } from "../../../enrichment/processing-scheduler";
+import { getCanvasEditorSession } from "../../../session/canvas/editor-session";
+import { pasteSpaceClipboardAt } from "../../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../../session/space-store";
 import { captureSpaceUrl } from "../../urls/capture-url";
 import { classifySpaceUrl } from "../../urls/classify-url";
 import { urlCaptureContext } from "../../urls/url-capture-context";
 import { importDroppedFiles } from "../drop";
-import { addImportedSpaceAsset } from "../import";
 import { importSpaceBatch, type SpaceImportBatchOutcome } from "../import-batch";
 import { spaceImportContext } from "../import-context";
-import { scheduleSpaceAssetProcessing } from "../processing-scheduler";
 import { noteFromPlainText } from "../text-import";
 
 export function useSpaceCanvasImports(dropTarget: Readonly<Ref<HTMLElement | null>>) {

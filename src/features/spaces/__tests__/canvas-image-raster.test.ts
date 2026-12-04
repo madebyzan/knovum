@@ -2,8 +2,8 @@ import { mount } from "@vue/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
 import { defineComponent, readonly } from "vue";
 
-import { defaultImageEdit } from "../image-editing/image-edit";
 import type { ImageRenderRequest } from "../image-editing/image-render-worker";
+import { defaultImageEdit } from "../model/media/image-edit";
 
 const rendering = vi.hoisted(() => ({
   render:
@@ -20,7 +20,7 @@ vi.mock("../image-editing/use-image-render-worker", () => ({ useImageRenderWorke
 vi.mock("@tauri-apps/plugin-log", () => ({
   error: vi.fn<(message: string) => Promise<void>>().mockResolvedValue(undefined),
 }));
-import { useCanvasImageRaster } from "../canvas/workbench/presentation/nodes/use-canvas-image-raster";
+import { useCanvasImageRaster } from "../image-editing/use-canvas-image-raster";
 
 afterEach(() => vi.unstubAllGlobals());
 it("captures a transferable edit snapshot even when a crop view contains nested readonly proxies", async () => {

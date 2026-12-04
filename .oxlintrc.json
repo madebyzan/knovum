@@ -92,7 +92,7 @@
           {
             "patterns": [
               {
-                "group": ["@tauri-apps/*"],
+                "group": ["@tauri-apps/*", "@tauri-apps/*/*"],
                 "message": "Vue components and presentation modules must use src/foundation/desktop/* or src/foundation/ipc/* instead of importing @tauri-apps/* directly."
               }
             ]

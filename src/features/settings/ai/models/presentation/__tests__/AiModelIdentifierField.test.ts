@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
-vi.mock("../../../../../../foundation/ai/providers", () => ({
+vi.mock("../../../providers", () => ({
   fetchProviderModels: mocks.fetchProviderModels,
 }));
 

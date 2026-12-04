@@ -1,7 +1,7 @@
 import Konva from "konva";
 
 import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasScene } from "../scene/canvas-scene";
 import { restingRelations } from "../scene/scene-relations";
 import { loadCanvasOverviewImages, releaseCanvasOverviewImage } from "./assets";

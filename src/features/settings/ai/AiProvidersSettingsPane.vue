@@ -5,13 +5,13 @@ import { computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { useAiSettingsStore } from "../../../foundation/ai/ai-settings-store";
-import { loadProviderDescriptors } from "../../../foundation/ai/providers";
 import { resetAiSettings } from "../../../foundation/ai/settings-mutations";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { confirmAction } from "../../../shared/ui/confirm-action";
 import UiSpinner from "../../../shared/ui/UiSpinner.vue";
 import SettingsLoadFailure from "../presentation/SettingsLoadFailure.vue";
 import AiConnectionsSettings from "./connections/presentation/AiConnectionsSettings.vue";
+import { loadProviderDescriptors } from "./providers";
 import { useProtectedExecutionTargets } from "./use-protected-execution-targets";
 
 const PROVIDER_CATALOG_KEY = ["integrations", "provider-descriptors"] as const;

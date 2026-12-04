@@ -9,16 +9,16 @@ import { canRunAction } from "../../../../../shared/contracts/action-availabilit
 import type { TaskTarget } from "../../../../../shared/contracts/generated/ai/TaskTarget";
 import type { ImageExecutionTarget } from "../../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
 import type { ImageOperation } from "../../../../../shared/contracts/generated/spaces/ImageOperation";
-import { useNodeOperationGate } from "../../../canvas/workbench/use-node-operation-gate";
+import { useNodeOperationGate } from "../../../canvas/host/use-node-operation-gate";
 import {
   preferredVerifiedImageTarget,
   verifiedImageTargetOptions,
 } from "../../../derivation/image-model-targets";
 import { deriveImage } from "../../../derivation/image-operation";
 import { useImageOperationCapabilities } from "../../../derivation/use-image-operation-capabilities";
+import { imageEditOf, rotatedImageSize } from "../../../model/media/image-edit";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../../model/nodes/node-payload";
-import { imageEditOf, rotatedImageSize } from "../../image-edit";
 import { imageActionAvailability, upscaleAvailability } from "./image-action-availability";
 import { imageActionHelp } from "./image-action-help";
 import { useImageSourceDimensionsStore } from "./image-source-dimensions-store";

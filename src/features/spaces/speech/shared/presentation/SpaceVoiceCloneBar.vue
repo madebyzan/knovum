@@ -6,12 +6,12 @@ import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
-import { CANVAS_ACTION_BAR_CLASSES } from "../../../canvas/workbench/presentation/canvas-action-classes";
+import { CANVAS_ACTION_BAR_CLASSES } from "../../../canvas/host/presentation/canvas-action-classes";
 import {
   NODE_ACTION_LABEL_CLASS,
   nodeActionLabelState,
-} from "../../../canvas/workbench/presentation/selection/node-action-label";
-import { useNodeActionBarDensity } from "../../../canvas/workbench/presentation/selection/use-node-action-bar-density";
+} from "../../../canvas/host/presentation/selection/node-action-label";
+import { useNodeActionBarDensity } from "../../../canvas/host/presentation/selection/use-node-action-bar-density";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import SpaceVoiceCloneAuditionControls from "./SpaceVoiceCloneAuditionControls.vue";
 import SpaceVoiceCloneSourceControls from "./SpaceVoiceCloneSourceControls.vue";

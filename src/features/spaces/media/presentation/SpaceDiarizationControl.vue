@@ -16,8 +16,8 @@ import type { EnrichmentJobState } from "../../../../shared/contracts/generated/
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import { refreshEnrichmentJobs } from "../../enrichment/enrichment-jobs-query";
+import { requestMediaDiarization } from "../../session/media/transcription";
 import { useSpaceStore } from "../../session/space-store";
-import { requestMediaDiarization } from "../transcription";
 
 const props = defineProps<{
   nodeId: string;

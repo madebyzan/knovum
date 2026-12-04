@@ -4,8 +4,8 @@ import { shallowReactive } from "vue";
 import { createSpaceNode } from "../canvas/core/node";
 import { useCanvasSceneLayerProjection } from "../canvas/engine-konva/rendering/use-canvas-scene-layer-projection";
 import { projectCanvasScene } from "../canvas/engine-konva/scene/scene-projection";
-import { createSpaceTextPayload } from "../document-editing/tiptap-content";
 import type { SpaceRelation } from "../model/relations/relation";
+import { createSpaceTextPayload } from "../model/text/tiptap-content";
 
 function scene() {
   const ids = ["first", "second", "third"];

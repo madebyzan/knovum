@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import CanvasGridSurface from "../rendering/CanvasGridSurface.vue";
 import { createCanvasCamera } from "../viewport/canvas-camera";
 

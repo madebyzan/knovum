@@ -10,7 +10,9 @@ import { invokeConfirmedMutation } from "./confirmed-mutation";
 /** Typed IPC boundary. Rust owns revision checks, mutations and committed snapshots. */
 export const spaceEditOperations = {
   async load(spaceId: string): Promise<SpaceEditSnapshot> {
-    const snapshot = await invokeCommand<unknown>("plugin:spaces|load_space_edit_snapshot", { spaceId });
+    const snapshot = await invokeCommand<SpaceEditSnapshot>("plugin:spaces|load_space_edit_snapshot", {
+      spaceId,
+    });
     return parseSpaceEditSnapshot(snapshot);
   },
   execute(

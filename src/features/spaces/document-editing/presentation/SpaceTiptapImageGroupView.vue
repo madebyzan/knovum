@@ -10,6 +10,7 @@ import {
   type ImageGroupLayout,
   type LightboxImageItem,
 } from "../../../../shared/rich-content/image-group-layout";
+import { chooseSpaceTiptapImages } from "../../rich-text/tiptap-images";
 import {
   removeGroupImage,
   reorderGroupImage,
@@ -17,7 +18,6 @@ import {
   updateGroupImageAlt,
 } from "../tiptap-image-group-actions";
 import { appendImagesIntoGroup, convertImageToEditorialSplit } from "../tiptap-image-layout-actions";
-import { chooseSpaceTiptapImages } from "../tiptap-images";
 import SpaceTiptapImageCompare from "./SpaceTiptapImageCompare.vue";
 import SpaceTiptapImageGroupBar from "./SpaceTiptapImageGroupBar.vue";
 import SpaceTiptapImageGroupTile from "./SpaceTiptapImageGroupTile.vue";

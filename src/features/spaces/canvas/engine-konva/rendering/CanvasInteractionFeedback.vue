@@ -12,7 +12,7 @@ import "konva/lib/shapes/Rect";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Text";
 
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasGestureFeedback } from "../interaction/canvas-snapping";
 import CanvasSpacingGuide from "./CanvasSpacingGuide.vue";
 

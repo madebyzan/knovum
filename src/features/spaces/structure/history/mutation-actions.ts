@@ -1,7 +1,7 @@
 import { decodeAppError } from "../../../../foundation/errors/app-error";
-import { scheduleKnowledgeIndex } from "../../knowledge/indexing/index-scheduler";
 import { validateSpaceNodePayload } from "../../model/nodes/node-validation";
 import type { NodePayloadChange } from "../../model/nodes/payload-change";
+import { scheduleKnowledgeIndex } from "../indexing/index-scheduler";
 import { beginSpaceMutation } from "./mutation-barrier";
 import { requireActiveSpaceId, type SpaceMutationContext } from "./mutation-context";
 import { replayNodeContent } from "./node-content-replay";

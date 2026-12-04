@@ -6,11 +6,11 @@ import { computed, inject, nextTick, onBeforeUnmount, shallowRef, watch } from "
 import { useI18n } from "vue-i18n";
 
 import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
-import { getCanvasEditorSession } from "../../canvas/workbench/editor-session";
-import { openSpaceNode } from "../../canvas/workbench/selection-actions";
-import { useNodeOperationGate } from "../../canvas/workbench/use-node-operation-gate";
+import { useNodeOperationGate } from "../../canvas/host/use-node-operation-gate";
 import { ancestorsOf, createStructureIndex } from "../../model/structure/structure-index";
 import { groupScopePathFor } from "../../model/structure/structure-queries";
+import { getCanvasEditorSession } from "../../session/canvas/editor-session";
+import { openSpaceNode } from "../../session/canvas/selection-actions";
 import { useNodeOperationDraftsStore } from "../../session/node-operation-drafts-store";
 import { useSpaceStore } from "../../session/space-store";
 import { buildOutlineTreeItems, type OutlineTreeItem } from "./outline-tree-items";

@@ -1,10 +1,10 @@
 import { defineStore } from "pinia";
 import { shallowRef, watch } from "vue";
 
+import { imageEditOf, rotatedImageSize } from "../../../model/media/image-edit";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../../model/nodes/node-payload";
 import { useSpaceStore } from "../../../session/space-store";
-import { imageEditOf, rotatedImageSize } from "../../image-edit";
 
 export function imageRemovalSize(
   node: SpaceCanvasNode<SpaceImagePayload>,

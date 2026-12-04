@@ -5,14 +5,14 @@ import { nextTick, shallowRef } from "vue";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
 import { openStoreSpaceTab } from "../../../__tests__/support/session-context";
-import { createSpaceNotePayload } from "../../../document-editing/tiptap-content";
+import { createSpaceNotePayload } from "../../../model/text/tiptap-content";
+import { registerCanvasEditor, updateCanvasViewportProjection } from "../../../session/canvas/editor-session";
 import { useSpaceStore } from "../../../session/space-store";
 import type { CanvasEditorPort, CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import { createSpaceNode } from "../../core/node";
-import { registerCanvasEditor, updateCanvasViewportProjection } from "../../workbench/editor-session";
 import SpaceCanvasMinimap from "../presentation/SpaceCanvasMinimap.vue";
 
-vi.mock("../../workbench/use-canvas-palette", () => ({
+vi.mock("../../host/use-canvas-palette", () => ({
   useCanvasPalette: () =>
     shallowRef({
       typography: { fontFamily: "system-ui", labelSize: 13, captionSize: 12 },

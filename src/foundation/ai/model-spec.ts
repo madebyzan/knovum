@@ -51,7 +51,7 @@ const modelSpecSchema: z.ZodType<ModelSpec> = z
  */
 async function describeModelSpec(provider: ProviderKind, model: string): Promise<ModelSpec> {
   return modelSpecSchema.parse(
-    await invokeCommand<unknown>("plugin:ai|describe_model_spec", { provider, model }),
+    await invokeCommand<ModelSpec>("plugin:ai|describe_model_spec", { provider, model }),
   );
 }
 

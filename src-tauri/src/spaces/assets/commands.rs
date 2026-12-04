@@ -1,10 +1,13 @@
 use std::{collections::BTreeSet, path::PathBuf};
 
 use crate::foundation::app_error::AppError;
-use crate::spaces::assets::{
-    access, enrichment, external_open, files,
-    image::{document, preview},
-    reclamation,
+use crate::spaces::{
+    assets::{
+        access, external_open, files,
+        image::{document, preview},
+        reclamation,
+    },
+    enrichment,
 };
 
 #[tauri::command]

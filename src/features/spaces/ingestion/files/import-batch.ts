@@ -1,6 +1,7 @@
 import pLimit from "p-limit";
 
 import type { SpaceImportSourceAccess } from "../../assets/asset-operations";
+import { importedSpaceNodePayload } from "../../assets/imported-asset-payload";
 import { spaceNodeDimensions } from "../../canvas/core/node-size";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type {
@@ -10,7 +11,6 @@ import type {
 } from "./import-contract";
 import { layoutImportGrid } from "./import-placement";
 import { commitPreparedSpaceImport, prepareSpaceImportSource } from "./import-session";
-import { importedSpaceNodePayload } from "./imported-asset-payload";
 
 const importConcurrency = pLimit(3);
 

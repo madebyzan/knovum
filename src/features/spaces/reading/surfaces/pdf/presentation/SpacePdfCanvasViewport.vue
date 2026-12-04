@@ -4,8 +4,11 @@ import { computed, useTemplateRef } from "vue";
 import type { InkStroke } from "../../../../../../shared/contracts/generated/spaces/InkStroke";
 import UiScrollEdgeFade from "../../../../../../shared/ui/UiScrollEdgeFade.vue";
 import type { KnowledgeLocation } from "../../../../model/knowledge/schema/chunk";
-import type { PdfNormalizedRect } from "../../../pdf-rect-geometry";
-import { extractReaderRangeText, resolvePdfRangeLocation } from "../../../reader-location-resolvers";
+import type { PdfNormalizedRect } from "../../../../model/reading/pdf-rect-geometry";
+import {
+  extractReaderRangeText,
+  resolvePdfRangeLocation,
+} from "../../../../model/reading/reader-location-resolvers";
 import type { PdfAnnotationTool } from "../pdf-editor-params";
 import { usePdfAreaSelect } from "./use-pdf-area-select";
 import { usePdfInkDraw } from "./use-pdf-ink-draw";

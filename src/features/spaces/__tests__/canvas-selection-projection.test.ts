@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { createSpaceNode } from "../canvas/core/node";
-import { selectedCanvasNodesInOrder } from "../canvas/workbench/editor-session";
 import { creationSources } from "../derivation/catalog/creation-source";
+import { selectedCanvasNodesInOrder } from "../session/canvas/editor-session";
 
 describe("canvas selection projection", () => {
   it("preserves user selection order when pinning creation sources", () => {

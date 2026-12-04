@@ -1,8 +1,8 @@
 import { storeToRefs } from "pinia";
 import { watch } from "vue";
 
+import { getCanvasEditorSession } from "../../../session/canvas/editor-session";
 import { useSpaceStore } from "../../../session/space-store";
-import { getCanvasEditorSession } from "../editor-session";
 
 export function useCanvasNavigationRequests() {
   const store = useSpaceStore();

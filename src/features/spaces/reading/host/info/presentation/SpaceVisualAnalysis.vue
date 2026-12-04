@@ -19,8 +19,8 @@ import SpaceRecognizedText from "../../../../enrichment/presentation/SpaceRecogn
 import { useNodeEnrichmentStatus } from "../../../../enrichment/use-node-enrichment-status";
 import { useRecognizedText } from "../../../../enrichment/use-recognized-text";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
+import SpaceInspectorSection from "../../../../session/presentation/SpaceInspectorSection.vue";
 import { useSpaceStore } from "../../../../session/space-store";
-import SpaceInspectorSection from "./SpaceInspectorSection.vue";
 import SpaceVisualKeywords from "./SpaceVisualKeywords.vue";
 
 const props = defineProps<{ node: SpaceCanvasNode }>();

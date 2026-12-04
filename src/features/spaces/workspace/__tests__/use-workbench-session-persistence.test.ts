@@ -4,10 +4,14 @@ import { nextTick, ref, shallowRef } from "vue";
 
 import { createTestSpace } from "../../__tests__/support/session-context";
 import type { Space } from "../../model/space";
-import { SOURCE_READER_WIDTH_DEFAULT, type SourceReadingTarget } from "../../reading/source-reader-target";
-import { defaultSpaceViewSession, type SpaceViewSession } from "../space-view-session";
-import { useWorkbenchSessionPersistence } from "../use-workbench-session-persistence";
-import { createSpaceCanvasTab, createSpaceEditorTab, type SpaceWorkbenchTab } from "../workbench-tab";
+import { SOURCE_READER_WIDTH_DEFAULT, type SourceReadingTarget } from "../../session/source-reader-target";
+import { defaultSpaceViewSession, type SpaceViewSession } from "../../session/space-view-session";
+import { useWorkbenchSessionPersistence } from "../../session/use-workbench-session-persistence";
+import {
+  createSpaceCanvasTab,
+  createSpaceEditorTab,
+  type SpaceWorkbenchTab,
+} from "../../session/workbench-tab";
 
 const SESSION_KEY = "knovum.workspace.workbench";
 

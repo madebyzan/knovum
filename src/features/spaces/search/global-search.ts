@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import { searchSpaceKnowledgeHybrid } from "../knowledge/queries/hybrid-search";
 import { knowledgeSearchMatchSchema } from "../model/knowledge/schema/search-match";
+import { searchSpaceKnowledgeHybrid } from "../structure/indexing/hybrid-search";
 import type { GlobalSearchMatch } from "./search-match";
 import { markSpaceSubstring, searchTerms } from "./search-snippet";
 
@@ -36,7 +36,12 @@ export async function searchAcrossSpaces(
       semantic,
       ...(signal ? { signal } : {}),
     }),
-    invokeCommand<unknown>("plugin:spaces|search_structure_global", { request: { query: value } }),
+    invokeCommand<z.infer<typeof globalStructureSearchMatchSchema>[]>(
+      "plugin:spaces|search_structure_global",
+      {
+        request: { query: value },
+      },
+    ),
   ]);
   const knowledge = z.array(globalKnowledgeSearchMatchSchema).parse(knowledgeResponse.matches);
   const structure = z.array(globalStructureSearchMatchSchema).parse(structureSource);

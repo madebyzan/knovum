@@ -7,7 +7,7 @@ import { nextTick } from "vue";
 import { i18n } from "../../../../../../foundation/i18n/instance";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../../../session/space-store";
-import { createSpaceCanvasTab } from "../../../../workspace/workbench-tab";
+import { createSpaceCanvasTab } from "../../../../session/workbench-tab";
 import SpaceDocumentCoverage from "../presentation/SpaceDocumentCoverage.vue";
 
 const invoke = vi.hoisted(() => vi.fn<(command: string, args?: unknown) => Promise<unknown>>());

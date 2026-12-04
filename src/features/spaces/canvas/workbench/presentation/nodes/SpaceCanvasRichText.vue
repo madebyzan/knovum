@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch }
 
 import { hydrateRichPreviewContainer } from "../../../../../../shared/rich-content/rich-block-hydrator";
 import type { TiptapJsonNode } from "../../../../model/tiptap-document";
-import { canvasTextHtml } from "./canvas-text-html";
+import { canvasTextHtml } from "../../../../rich-text/canvas-text-html";
 
 const props = defineProps<{
   content: TiptapJsonNode;

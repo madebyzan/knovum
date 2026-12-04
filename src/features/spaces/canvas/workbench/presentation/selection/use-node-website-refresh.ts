@@ -6,7 +6,7 @@ import { getErrorMessage } from "../../../../../../foundation/errors/error-forma
 import { refreshSavedWebsite } from "../../../../ingestion/websites/capture";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../../../session/space-store";
-import { useNodeOperationGate } from "../../use-node-operation-gate";
+import { useNodeOperationGate } from "../../../host/use-node-operation-gate";
 
 export interface NodeWebsiteRefreshAction {
   labelKey: "spaces.importExport.website.refresh" | "common.retry";

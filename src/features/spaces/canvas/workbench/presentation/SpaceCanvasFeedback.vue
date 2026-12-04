@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import SpaceCanvasSceneFeedback from "../../../scenes/presentation/SpaceCanvasSceneFeedback.vue";
-import SpaceEmptyState from "../../../workspace/presentation/SpaceEmptyState.vue";
+import SpaceEmptyState from "./SpaceEmptyState.vue";
 
 defineProps<{
   empty: boolean;

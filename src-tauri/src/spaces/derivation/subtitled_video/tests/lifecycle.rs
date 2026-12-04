@@ -6,9 +6,9 @@ use super::super::{
     persistence, preparation::PreparedSubtitles, start, RenderSubtitledVideoRequest,
 };
 use crate::spaces::{
-    assets::enrichment::jobs::revision::visual_revision,
     db,
     derivation::{action_execution::ExecutionAuthority, video_output::RenderedVideo},
+    enrichment::jobs::revision::visual_revision,
     knowledge::model::revision,
     nodes::contracts::InsertNodesRequest,
     previews::GeneratedPreview,

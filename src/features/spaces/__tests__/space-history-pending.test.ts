@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { emptySpaceContent, switchSpaceSession } from "../session/retained-space-sessions";
+import { findSpaceCanvasTab } from "../session/workbench-tab";
+import { selectWorkbenchTab } from "../session/workbench-tab-state";
 import { createSpaceHistoryState } from "../structure/history/history-state";
 import {
   beginSpaceMutation,
@@ -7,9 +10,6 @@ import {
   waitForSpaceMutations,
 } from "../structure/history/mutation-barrier";
 import { recordSpaceHistory, redoSpaceHistory, undoSpaceHistory } from "../structure/history/stack";
-import { emptySpaceContent, switchSpaceSession } from "../workspace/retained-space-sessions";
-import { findSpaceCanvasTab } from "../workspace/workbench-tab";
-import { selectWorkbenchTab } from "../workspace/workbench-tab-state";
 import { createTestSessionContext, openTestSpaceTab } from "./support/session-context";
 
 describe("space history pending mutations", () => {

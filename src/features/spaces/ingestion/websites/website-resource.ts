@@ -36,7 +36,7 @@ export type WebsiteResource =
 
 export async function fetchWebsiteResource(url: string): Promise<WebsiteResource> {
   const response = webpageResponseSchema.parse(
-    await invokeCommand<unknown>("plugin:spaces|capture_web_resource", { url }),
+    await invokeCommand<z.infer<typeof webpageResponseSchema>>("plugin:spaces|capture_web_resource", { url }),
   );
   const finalUrl = normalizeSpaceUrl(response.finalUrl);
   if (!finalUrl) throw new Error("The webpage response returned an invalid final URL");

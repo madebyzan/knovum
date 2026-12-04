@@ -22,7 +22,7 @@ vi.mock("../../../../../foundation/runtime/local-resources", () => ({
   getLocalResourcesStatus: mocks.getLocalResourcesStatus,
   textEmbeddingReady: mocks.textEmbeddingReady,
 }));
-vi.mock("../../persistence/retrieval-index", () => ({
+vi.mock("../../../structure/indexing/retrieval-index", () => ({
   indexKnowledgeRetrieval: mocks.indexKnowledgeRetrieval,
 }));
 
@@ -31,7 +31,7 @@ import {
   releaseKnowledgeIndex,
   scheduleKnowledgeIndex,
   scheduleSpaceKnowledgeIndex,
-} from "../index-scheduler";
+} from "../../../structure/indexing/index-scheduler";
 
 describe("spaces knowledge index scheduler", () => {
   beforeEach(() => {

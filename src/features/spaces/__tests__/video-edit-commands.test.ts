@@ -6,11 +6,11 @@ import { nextTick, shallowRef } from "vue";
 import { i18n } from "../../../foundation/i18n/instance";
 import { deferred } from "../../../shared/__tests__/support/deferred";
 import { createSpaceNode } from "../canvas/core/node";
-import { videoEditCommands } from "../commands/video-edit-commands";
 import { useVideoEditActions } from "../video-editing/presentation/use-video-edit-actions";
 import { useVideoSelection } from "../video-editing/presentation/use-video-selection";
 import { createVideoEditProject } from "../video-editing/project";
 import type { VideoSelection } from "../video-editing/selection";
+import { videoEditCommands } from "../video-editing/video-edit-commands";
 import { useVideoSessionStore } from "../video-editing/video-session-store";
 
 const context = vi.hoisted(() => ({

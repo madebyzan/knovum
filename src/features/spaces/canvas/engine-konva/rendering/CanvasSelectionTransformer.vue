@@ -8,7 +8,7 @@ import "konva/lib/shapes/Transformer";
 
 import { canvasChromeMetrics } from "../../core/canvas-chrome-metrics";
 import type { CanvasNodeFrame } from "../../core/schema/document";
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import { captureCanvasNodeRefs } from "../interaction/canvas-node-access";
 import type { CanvasSnapGuide } from "../interaction/canvas-snapping";
 import {

@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { CanvasPoint } from "../../../canvas/core/contracts/canvas-editor-port";
 import type { CanvasNodeLayoutV1 } from "../../../canvas/core/schema/document";
-import { createSpaceNotePayload } from "../../../document-editing/tiptap-content";
 import type { ProvenanceSource } from "../../../model/knowledge/provenance";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../../model/nodes/node-payload";
+import { createSpaceNotePayload } from "../../../model/text/tiptap-content";
 import { addPassageNode, appendPassage, besideNodes, withPassage } from "../passage-capture";
 
 const mocks = vi.hoisted(() => ({
@@ -20,7 +20,7 @@ const attachProvenance = vi.hoisted(() =>
 );
 vi.mock("../../../knowledge/provenance-actions", () => ({ attachProvenance }));
 vi.mock("../../../session/space-store", () => ({ useSpaceStore: () => mocks.current }));
-vi.mock("../../../canvas/workbench/editor-session", () => ({
+vi.mock("../../../session/canvas/editor-session", () => ({
   currentCanvasEditor: () => ({ getDocument: () => ({ nodes: mocks.layouts }) }),
 }));
 

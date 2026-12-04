@@ -1,8 +1,8 @@
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
-import { reportEditorProtection } from "../../../workspace/editor-protection-feedback";
-import { useNodeOperationGate, type NodeOperationEffect } from "../use-node-operation-gate";
+import { reportEditorProtection } from "../../../session/editor-protection-feedback";
+import { useNodeOperationGate, type NodeOperationEffect } from "../../host/use-node-operation-gate";
 
 export function useCanvasOperationRunner() {
   const gate = useNodeOperationGate();

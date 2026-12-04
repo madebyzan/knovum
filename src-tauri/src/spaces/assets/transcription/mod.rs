@@ -76,7 +76,7 @@ pub(crate) struct MediaTranscriptionPartial {
     segments: Vec<TranscriptSegment>,
 }
 
-pub(in crate::spaces::assets) async fn start_transcription(
+pub(crate) async fn start_transcription(
     app: tauri::AppHandle,
     job_id: String,
     source_path: String,
@@ -259,4 +259,4 @@ fn observe(channel: &Channel<MediaTranscriptionProgress>, progress: MediaTranscr
 
 mod pipeline;
 mod registry;
-pub(in crate::spaces::assets) use registry::cancel as cancel_transcription;
+pub(crate) use registry::cancel as cancel_transcription;

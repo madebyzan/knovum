@@ -2,10 +2,10 @@ import { computed, onScopeDispose, shallowRef } from "vue";
 import { toast } from "vue-sonner";
 
 import { cancelAiJob } from "../../../../foundation/ai/ai-runtime";
-import { prepareNarrationScriptStream } from "../../../../foundation/ai/narration-preparation";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { NarrationPreparationMode } from "../../../../shared/contracts/generated/ai/NarrationPreparationMode";
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
+import { prepareNarrationScriptStream } from "../../ai/narration-preparation";
 import { sanitizeSpokenText } from "./speech-text-sanitizer";
 
 function isAbortException(error: unknown) {

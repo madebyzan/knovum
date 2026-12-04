@@ -6,7 +6,7 @@ import {
   createNodeContentHeightBatch,
   type FittedContentHeight,
 } from "../canvas/engine-konva/node-content-height-batch";
-import { createSpaceTextPayload } from "../document-editing/tiptap-content";
+import { createSpaceTextPayload } from "../model/text/tiptap-content";
 
 const node = createSpaceNode(createSpaceTextPayload("Text"), { x: 0, y: 0 }, "text");
 const layout: CanvasNodeLayoutV1 = {

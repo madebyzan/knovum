@@ -9,8 +9,8 @@ import UiDropdownMenu from "../../../../../shared/ui/UiDropdownMenu.vue";
 import {
   NODE_ACTION_LABEL_CLASS,
   nodeActionLabelState,
-} from "../../../canvas/workbench/presentation/selection/node-action-label";
-import SpaceCanvasMenuTrigger from "../../../canvas/workbench/presentation/SpaceCanvasMenuTrigger.vue";
+} from "../../../canvas/host/presentation/selection/node-action-label";
+import SpaceCanvasMenuTrigger from "../../../canvas/host/presentation/SpaceCanvasMenuTrigger.vue";
 import type { CreationIntentDecisions, CreationIntentId } from "../../catalog/creation-intent-definitions";
 import SpaceDerivationMenuItems from "../SpaceDerivationMenuItems.vue";
 import { hasVisibleCreationActions } from "../visible-derivation-actions";

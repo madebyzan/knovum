@@ -1,14 +1,14 @@
 import { getActivePinia, storeToRefs } from "pinia";
 import { computed } from "vue";
 
-import { createSpaceMediaState } from "../media/media-state";
-import { useSpacePlaybackStore } from "../media/playback-store";
 import { createSpaceHistoryState } from "../structure/history/history-state";
-import { createWorkbenchNavigationState } from "../workspace/navigation-history";
-import { spaceWorkbenchCapabilities } from "../workspace/space-surface";
-import { createSpaceWorkbenchTabs } from "../workspace/workbench-tab-state";
 import { createSpaceContentState } from "./content-state";
+import { createSpaceMediaState } from "./media/media-state";
+import { useSpacePlaybackStore } from "./media/playback-store";
+import { createWorkbenchNavigationState } from "./navigation-history";
+import { spaceWorkbenchCapabilities } from "./space-surface";
 import { createSpaceUiState } from "./workbench-state";
+import { createSpaceWorkbenchTabs } from "./workbench-tab-state";
 
 export function createSpaceState() {
   const ui = createSpaceUiState();

@@ -8,7 +8,7 @@ import {
   resolvePdfRangeLocation,
   resolveProseRangeLocation,
   resolveWebsiteRangeLocation,
-} from "../reader-location-resolvers";
+} from "../../model/reading/reader-location-resolvers";
 
 describe("reader-location-resolvers", () => {
   it("resolves PDF page number from the enclosing data-page-number container", () => {

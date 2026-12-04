@@ -5,7 +5,6 @@ import { computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
-import { detectLocalOllamaModels, requireProvider } from "../../../../../foundation/ai/providers";
 import type { AiModelSettings } from "../../../../../foundation/ai/schema/model-settings";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
@@ -13,6 +12,7 @@ import type { ProviderDescriptor } from "../../../../../shared/contracts/generat
 import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
 import { routingCapabilities } from "../../../../../shared/contracts/generated/core/contract-values";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
+import { detectLocalOllamaModels, requireProvider } from "../../providers";
 import { buildOllamaDetectedModels, filterOllamaChatModelNames } from "../ollama-detected-models";
 import { useAiConnectionEditing } from "../use-ai-connection-editing";
 import AiConnectionConfiguration from "./AiConnectionConfiguration.vue";

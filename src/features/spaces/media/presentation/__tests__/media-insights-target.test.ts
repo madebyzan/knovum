@@ -15,7 +15,7 @@ import UiSelect from "../../../../../shared/ui/UiSelect.vue";
 import { transcriptFixture } from "../../../__tests__/support/media-transcript-fixture";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceAudioPayload } from "../../../model/nodes/node-payload";
-import type { SpaceMediaAnalysisLabels } from "../../actions";
+import type { SpaceMediaAnalysisLabels } from "../../../session/media/actions";
 import SpaceMediaKnowledge from "../SpaceMediaKnowledge.vue";
 
 const mocks = vi.hoisted(() => ({
@@ -45,10 +45,10 @@ vi.mock("../../../session/space-store", () => ({
     requestMediaSeek: vi.fn<() => void>(),
   }),
 }));
-vi.mock("../../../canvas/workbench/use-node-operation-gate", () => ({
+vi.mock("../../../canvas/host/use-node-operation-gate", () => ({
   useNodeOperationGate: () => ({ allows: () => true }),
 }));
-vi.mock("../../../canvas/workbench/editor-session", () => ({
+vi.mock("../../../session/canvas/editor-session", () => ({
   getCanvasEditorSession: () => ({ reveal: vi.fn<() => void>() }),
 }));
 

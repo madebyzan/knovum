@@ -1,9 +1,9 @@
 import { useEventListener } from "@vueuse/core";
 import { shallowRef, watch } from "vue";
 
-import { getCanvasEditorSession } from "../../../canvas/workbench/editor-session";
-import { useNodesAtWork } from "../../../canvas/workbench/presentation/nodes/use-node-work-task";
-import { useCanvasSelectionProjection } from "../../../canvas/workbench/use-canvas-selection-projection";
+import { useNodesAtWork } from "../../../canvas/host/presentation/nodes/use-node-work-task";
+import { useCanvasSelectionProjection } from "../../../canvas/host/use-canvas-selection-projection";
+import { getCanvasEditorSession } from "../../../session/canvas/editor-session";
 import { useSpaceStore } from "../../../session/space-store";
 import { readReference } from "../generator-references";
 import { useCanvasGeneratorStore } from "../generator-store";

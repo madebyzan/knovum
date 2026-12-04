@@ -3,8 +3,8 @@ import { toRef } from "vue";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import SpaceUnsavedChangesDialog from "../../workspace/presentation/SpaceUnsavedChangesDialog.vue";
-import { useUnsavedSessionParticipant } from "../../workspace/use-unsaved-session-participant";
+import SpaceUnsavedChangesDialog from "../../session/presentation/SpaceUnsavedChangesDialog.vue";
+import { useUnsavedSessionParticipant } from "../../session/use-unsaved-session-participant";
 import { useImageEditSessionStore } from "../image-edit-session-store";
 
 const session = useImageEditSessionStore();

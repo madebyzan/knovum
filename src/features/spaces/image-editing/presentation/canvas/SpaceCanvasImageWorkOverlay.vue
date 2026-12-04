@@ -5,9 +5,9 @@ import { useI18n } from "vue-i18n";
 import {
   nodePayloadWork,
   type CanvasNodeWork,
-} from "../../../canvas/workbench/presentation/nodes/canvas-node-work";
-import SpaceCanvasProcessingState from "../../../canvas/workbench/presentation/nodes/SpaceCanvasProcessingState.vue";
-import SpaceCanvasWorkEffect from "../../../canvas/workbench/presentation/nodes/SpaceCanvasWorkEffect.vue";
+} from "../../../canvas/host/presentation/nodes/canvas-node-work";
+import SpaceCanvasProcessingState from "../../../canvas/host/presentation/nodes/SpaceCanvasProcessingState.vue";
+import SpaceCanvasWorkEffect from "../../../canvas/host/presentation/nodes/SpaceCanvasWorkEffect.vue";
 import type { SpaceImagePayload } from "../../../model/nodes/node-payload";
 import { useImageEditSessionStore } from "../../image-edit-session-store";
 

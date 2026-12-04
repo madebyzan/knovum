@@ -1,10 +1,10 @@
 import type { ExternalContentSource } from "../../../../shared/contracts/generated/spaces/ExternalContentSource";
 import type { PreparedSpaceImport } from "../../../../shared/contracts/generated/spaces/PreparedSpaceImport";
+import type { SpaceAssetProcessingContext } from "../../enrichment/processing-scheduler";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import type { FinalizePendingContentOptions } from "../../session/actions/placement-actions";
 import type { NodePayloadChangeInput } from "../../structure/nodes/node-operations";
-import type { SpaceAssetProcessingContext } from "./processing-scheduler";
 
 export interface PendingContentContext {
   createPendingContentForSpace(

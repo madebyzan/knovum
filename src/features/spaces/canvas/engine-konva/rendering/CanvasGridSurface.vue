@@ -3,7 +3,7 @@ import { onScopeDispose, useId, useTemplateRef, watch } from "vue";
 
 import type { CanvasBackgroundPattern } from "../../../../../shared/contracts/generated/core/CanvasBackgroundPattern";
 import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasCamera } from "../viewport/canvas-camera";
 
 const GRID_SPACING = 25;

@@ -19,11 +19,11 @@ import UiBadge from "../../../../../shared/ui/UiBadge.vue";
 import UiDropdownMenuItem from "../../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiPopover from "../../../../../shared/ui/UiPopover.vue";
 import UiTooltip from "../../../../../shared/ui/UiTooltip.vue";
-import { CANVAS_ACTION_BUTTON_CLASSES } from "../../../canvas/workbench/presentation/canvas-action-classes";
+import { CANVAS_ACTION_BUTTON_CLASSES } from "../../../canvas/host/presentation/canvas-action-classes";
 import {
   NODE_ACTION_LABEL_CLASS,
   nodeActionLabelState,
-} from "../../../canvas/workbench/presentation/selection/node-action-label";
+} from "../../../canvas/host/presentation/selection/node-action-label";
 import {
   preferredVerifiedImageTarget,
   verifiedImageTargetOptions,

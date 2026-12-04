@@ -1,6 +1,6 @@
+import type { ImageEdit } from "../model/media/image-edit";
 /* oxlint-disable unicorn/require-post-message-target-origin -- DedicatedWorkerGlobalScope.postMessage transfers ImageBitmap, not a Window message. */
 import { renderEditedImage, type ImageCanvasSize } from "./canvas-image-renderer";
-import type { ImageEdit } from "./image-edit";
 
 export interface ImageRenderRequest {
   image: ImageBitmap;

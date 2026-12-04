@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { createSpaceNotePayload } from "../../../document-editing/tiptap-content";
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
 import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
+import { createSpaceNotePayload } from "../../../model/text/tiptap-content";
 import { createSpaceNode } from "../../core/node";
 import { projectMinimapScene } from "../minimap-scene";
 import {

@@ -1,5 +1,5 @@
 import { formatExportMarkdown } from "../assets/markdown-document";
-import { loadGroundedDocumentMetadata } from "../derivation/document/metadata";
+import { loadGroundedDocumentMetadata } from "../model/knowledge/derivation-metadata";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { isSpaceManagedAssetPayload } from "../model/nodes/capabilities";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";

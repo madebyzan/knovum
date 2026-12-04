@@ -8,10 +8,10 @@ import { getErrorMessage } from "../../../../../../foundation/errors/error-forma
 import type { SpaceMediaPlaybackState } from "../../../../../../foundation/media/playback";
 import SpaceMediaPlayer from "../../../../media/presentation/SpaceMediaPlayer.vue";
 import type { SpaceMediaPayload } from "../../../../model/nodes/capabilities";
+import { getCanvasEditorSession } from "../../../../session/canvas/editor-session";
 import { useSpaceStore } from "../../../../session/space-store";
-import { getCanvasEditorSession } from "../../editor-session";
-import { nodePayloadWork } from "./canvas-node-work";
-import SpaceCanvasProcessingState from "./SpaceCanvasProcessingState.vue";
+import { nodePayloadWork } from "../../../host/presentation/nodes/canvas-node-work";
+import SpaceCanvasProcessingState from "../../../host/presentation/nodes/SpaceCanvasProcessingState.vue";
 
 const props = withDefaults(defineProps<{ id: string; data: SpaceMediaPayload; interactive?: boolean }>(), {
   interactive: false,

@@ -3,7 +3,7 @@ import Konva from "konva";
 import { onScopeDispose, watch, type Ref } from "vue";
 
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import {
   canvasOverviewImageSource,
   loadCanvasOverviewImage,

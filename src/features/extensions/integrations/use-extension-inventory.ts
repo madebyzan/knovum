@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 
-import { connectionQuery, connectorQuery, pluginQuery } from "../../../foundation/extensions/extension-query";
+import { connectionQuery, connectorQuery, pluginQuery } from "../extension-queries";
 
 /** The installed connectors, their connections and owning plugins, observed as one inventory. */
 export function useExtensionInventory() {

@@ -4,9 +4,12 @@ import { computed, type Ref } from "vue";
 import type { DerivationFailure } from "../../../shared/contracts/generated/spaces/DerivationFailure";
 import type { GeneratedVideoMetadata } from "../../../shared/contracts/generated/spaces/GeneratedVideoMetadata";
 import type { VisualizationMetadata } from "../../../shared/contracts/generated/spaces/VisualizationMetadata";
+import {
+  loadGroundedDocumentMetadata,
+  type GroundedDocumentMetadata,
+} from "../model/knowledge/derivation-metadata";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { loadDerivationFailure } from "./derivation-failure";
-import { loadGroundedDocumentMetadata, type GroundedDocumentMetadata } from "./document/metadata";
 import { loadVisualizationMetadata } from "./image/metadata";
 import { loadGeneratedVideoMetadata } from "./video/metadata";
 

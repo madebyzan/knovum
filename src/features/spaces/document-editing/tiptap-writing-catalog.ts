@@ -1,8 +1,8 @@
 import { ListCollapse, ListPlus, ScanText, SpellCheck2 } from "@lucide/vue";
 import type { Component } from "vue";
 
-import type { TranslationTarget } from "../../../foundation/ai/translation";
 import type { EditorTransformAction } from "../../../shared/contracts/generated/ai/EditorTransformAction";
+import type { TranslationTarget } from "../ai/translation";
 import { ContinueTextIcon, PolishTextIcon } from "./editor-icons";
 
 export type RunningAction = EditorTransformAction | `translate:${TranslationTarget}`;

@@ -19,15 +19,15 @@ vi.mock("../../../assets/asset-operations", () => ({
   removeSpaceAsset: assets.remove,
 }));
 vi.mock("../../../assets/canvas-thumbnail-file", () => ({ saveCanvasThumbnailBlob: assets.save }));
-vi.mock("../../../workspace/space-operations", () => ({ updateSpaceThumbnail: repository.update }));
-vi.mock("../editor-session", () => ({
+vi.mock("../../../session/space-operations", () => ({ updateSpaceThumbnail: repository.update }));
+vi.mock("../../../session/canvas/editor-session", () => ({
   currentCanvasEditor: () => ({
     captureCanvasOverview: vi.fn<() => Promise<Blob>>().mockResolvedValue(new Blob(["canvas"])),
   }),
 }));
 
+import { captureActiveCanvasThumbnail } from "../../../session/canvas/thumbnail-scheduler";
 import type { SpaceState } from "../../../session/session-state";
-import { captureActiveCanvasThumbnail } from "../thumbnail-scheduler";
 
 beforeEach(() => vi.resetAllMocks());
 

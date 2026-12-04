@@ -6,7 +6,8 @@ import { classifyFilePresentation, usesDocumentPreview } from "../../../../asset
 import type { SpaceNodePayload } from "../../../../model/nodes/node-payload";
 import SpaceDocumentPreview from "../../../../reading/host/info/presentation/SpaceDocumentPreview.vue";
 import type { CanvasNodePresentationContext } from "../../../core/preview/policy";
-import { nodePayloadWork } from "./canvas-node-work";
+import { nodePayloadWork } from "../../../host/presentation/nodes/canvas-node-work";
+import SpaceCanvasProcessingState from "../../../host/presentation/nodes/SpaceCanvasProcessingState.vue";
 import { spaceNodePreviewText } from "./space-canvas-node-content";
 import { spaceCanvasNodePresentation } from "./space-canvas-node-presentation";
 import SpaceCanvasArchiveMembers from "./SpaceCanvasArchiveMembers.vue";
@@ -14,7 +15,6 @@ import SpaceCanvasCode from "./SpaceCanvasCode.vue";
 import SpaceCanvasImage from "./SpaceCanvasImage.vue";
 import SpaceCanvasMarkdown from "./SpaceCanvasMarkdown.vue";
 import SpaceCanvasMedia from "./SpaceCanvasMedia.vue";
-import SpaceCanvasProcessingState from "./SpaceCanvasProcessingState.vue";
 
 const props = defineProps<{
   id: string;

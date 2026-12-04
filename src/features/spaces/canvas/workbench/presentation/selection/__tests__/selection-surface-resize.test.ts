@@ -13,10 +13,10 @@ vi.mock("@vueuse/core", () => ({
     }),
   }),
 }));
-vi.mock("../../../editor-session", () => ({
+vi.mock("../../../../../session/canvas/editor-session", () => ({
   getCanvasEditorSession: () => ({ viewport: shallowRef({}) }),
 }));
-vi.mock("../../use-surface-trigger-open", () => ({
+vi.mock("../../../../host/presentation/use-surface-trigger-open", () => ({
   useSurfaceTriggerOpen: () => shallowRef(false),
 }));
 import SpaceCanvasSelectionAnchor from "../SpaceCanvasSelectionAnchor.vue";

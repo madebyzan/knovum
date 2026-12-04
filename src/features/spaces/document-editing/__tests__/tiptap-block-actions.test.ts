@@ -2,6 +2,7 @@ import { StarterKit } from "@tiptap/starter-kit";
 import { Editor } from "@tiptap/vue-3";
 import { describe, expect, it, vi } from "vitest";
 
+import { createCalloutExtension } from "../../rich-text/tiptap-callout";
 import { filterSlashCommands } from "../slash-commands";
 import {
   BlockKeyboardReorder,
@@ -14,7 +15,6 @@ import {
   turnTopLevelBlockInto,
 } from "../tiptap-block-actions";
 import { hitTestHoveredBlock, resolveBlockDropSlot, type TopLevelBlockMetric } from "../tiptap-block-gutter";
-import { createCalloutExtension } from "../tiptap-callout";
 import { CODE_BLOCK_LANGUAGES, matchCodeLanguage } from "../tiptap-code-block-languages";
 import { createEditorErgonomicsExtension } from "../tiptap-editor-ergonomics";
 

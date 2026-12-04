@@ -6,6 +6,7 @@ use ts_rs::Config;
 #[cfg(test)]
 mod action_schemas;
 mod bindings;
+mod commands;
 
 pub fn export(project_root: &Path) -> Result<(), String> {
     let output = project_root.join("src/shared/contracts/generated");
@@ -24,6 +25,7 @@ pub fn export(project_root: &Path) -> Result<(), String> {
     }
     let config = Config::new().with_out_dir(&output).with_large_int("number");
     bindings::export(&config)?;
+    commands::export(&output.join("core"))?;
     export_tauri_events(&output.join("core"))?;
     export_runtime_values(&output.join("core"))?;
     let settings_values = enum_values_source(&[
@@ -133,10 +135,10 @@ fn export_spaces_values(spaces_output: &Path) -> Result<(), String> {
             .get("enum")
             .ok_or("Document output formats must be an enum")?,
         serde_json::json!({
-            "description": crate::spaces::knowledge::validation::nodes::visual::MAX_DESCRIPTION,
-            "detectedText": crate::spaces::knowledge::validation::nodes::visual::MAX_DETECTED_TEXT,
-            "tags": crate::spaces::knowledge::validation::nodes::visual::MAX_TAGS,
-            "tag": crate::spaces::knowledge::validation::nodes::visual::MAX_TAG,
+            "description": crate::spaces::knowledge::validation::visual::MAX_DESCRIPTION,
+            "detectedText": crate::spaces::knowledge::validation::visual::MAX_DETECTED_TEXT,
+            "tags": crate::spaces::knowledge::validation::visual::MAX_TAGS,
+            "tag": crate::spaces::knowledge::validation::visual::MAX_TAG,
         }),
         serde_json::to_value(
             crate::spaces::nodes::CONTENT_FOOTPRINTS

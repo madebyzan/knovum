@@ -10,9 +10,9 @@ import { createSpaceNode } from "../../canvas/core/node";
 import { projectStructureGesture } from "../../canvas/engine-konva/interaction/structure-gesture-preview";
 import { useStructureGestureSession } from "../../canvas/engine-konva/interaction/use-structure-gesture-session";
 import { projectCanvasScene } from "../../canvas/engine-konva/scene/scene-projection";
-import { createSpaceNotePayload } from "../../document-editing/tiptap-content";
 import type { SpaceRelation } from "../../model/relations/relation";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
+import { createSpaceNotePayload } from "../../model/text/tiptap-content";
 
 export function structureGestureFixture() {
   const scope = effectScope();

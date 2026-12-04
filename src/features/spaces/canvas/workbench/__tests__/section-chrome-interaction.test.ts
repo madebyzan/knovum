@@ -12,7 +12,7 @@ import { i18n } from "../../../../../foundation/i18n/instance";
 import type { ProjectedSection } from "../../core/document/structure-scene";
 import CanvasSectionChrome from "../../engine-konva/rendering/CanvasSectionChrome.vue";
 import CanvasSectionResizeHandles from "../../engine-konva/rendering/CanvasSectionResizeHandles.vue";
-import type { CanvasPalette } from "../use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 
 type KonvaPointerHandlers = {
   onPointerenter(event: Konva.KonvaEventObject<PointerEvent>): void;

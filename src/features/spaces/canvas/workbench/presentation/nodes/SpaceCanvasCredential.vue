@@ -10,7 +10,7 @@ import UiInput from "../../../../../../shared/ui/UiInput.vue";
 import UiSecretInput from "../../../../../../shared/ui/UiSecretInput.vue";
 import { useCredentialEditor } from "../../../../credentials/use-credential-editor";
 import type { SpaceCredentialPayload } from "../../../../model/nodes/node-payload";
-import { useNodeDraft } from "../../../../reading/host/info/presentation/use-node-draft";
+import { useNodeDraft } from "../../../host/use-node-draft";
 
 const props = defineProps<{
   id: string;

@@ -3,6 +3,7 @@ import { warn as logWarn } from "@tauri-apps/plugin-log";
 import { formatErrorDiagnostic, getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
 import { prepareSpaceAssetImport, type SpaceImportSourceAccess } from "../../assets/asset-operations";
+import { importedSpaceNodePayload } from "../../assets/imported-asset-payload";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type {
   PreparedSpaceImportOperation,
@@ -11,7 +12,6 @@ import type {
   SpaceImportSource,
 } from "./import-contract";
 import { commitManagedImport, type CommitManagedImportOptions } from "./import-transfer";
-import { importedSpaceNodePayload } from "./imported-asset-payload";
 
 interface SpaceImportSourceInput {
   context: SpaceImportContext;

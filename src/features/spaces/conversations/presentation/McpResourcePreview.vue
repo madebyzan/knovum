@@ -7,7 +7,7 @@ import { readMcpResource } from "../../../../foundation/extensions/connection-op
 import type { McpConnection } from "../../../../shared/contracts/generated/extensions/McpConnection";
 import type { McpResourceSelection } from "../../../../shared/contracts/generated/extensions/McpResourceSelection";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import { useNodeOperationGate } from "../../canvas/workbench/use-node-operation-gate";
+import { useNodeOperationGate } from "../../canvas/host/use-node-operation-gate";
 import { importMcpResource } from "../../ingestion/files/mcp-resource-import";
 const props = defineProps<{
   connection: McpConnection;

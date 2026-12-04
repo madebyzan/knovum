@@ -3,7 +3,6 @@ import { Compass, FolderInput, ArrowLeft } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { enablePlugin, disablePlugin } from "../../../../foundation/extensions/plugin-operations";
 import type { PluginInstallation } from "../../../../shared/contracts/generated/extensions/PluginInstallation";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDialog from "../../../../shared/ui/UiDialog.vue";
@@ -14,6 +13,7 @@ import type { ExtensionDestination } from "../../navigation/extension-destinatio
 import { matchesExtensionSearch, normalizeExtensionSearch } from "../../navigation/extension-search";
 import ExtensionCleanupNotice from "../../presentation/ExtensionCleanupNotice.vue";
 import ExtensionEmptyState from "../../presentation/ExtensionEmptyState.vue";
+import { enablePlugin, disablePlugin } from "../plugin-operations";
 import { usePluginInstallations } from "../use-plugin-installations";
 import { usePluginLabels } from "../use-plugin-labels";
 import InstalledPlugin from "./InstalledPlugin.vue";

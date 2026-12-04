@@ -2,10 +2,10 @@ import { watchDebounced } from "@vueuse/core";
 import { computed, onBeforeUnmount, ref, shallowRef, watch, type ComputedRef, type Ref } from "vue";
 
 import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
+import { highlightCodeLines, normalizeCodeLanguage } from "../../../../shared/rich-content/code-highlighter";
 import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceCodePayload } from "../../model/nodes/node-payload";
-import { highlightCodeLines, normalizeCodeLanguage } from "../code-highlighter";
 
 const MAX_SHIKI_BYTES = 200_000;
 const MAX_SHIKI_LINES = 3_000;

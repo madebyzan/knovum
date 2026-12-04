@@ -7,7 +7,7 @@ import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceVideoPayload } from "../model/nodes/node-payload";
 import { loadSpaceSessionProjection } from "../session/space-projection";
 import { useSpaceStore } from "../session/space-store";
-import { useEditorAutosave } from "../workspace/use-editor-autosave";
+import { useEditorAutosave } from "../session/use-editor-autosave";
 import type { VideoSession } from "./video-session-store";
 
 function isStaleNodeConflict(error: unknown): boolean {

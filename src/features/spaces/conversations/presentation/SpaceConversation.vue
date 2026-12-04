@@ -6,7 +6,7 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
-import { quotedFollowUp } from "../answer-capture";
+import { quotedFollowUp } from "../../model/conversations/answer-capture";
 import { warmBuiltinAgentRuntime } from "../conversation-runtime";
 import { useConversationSessionStore } from "../conversation-session-store";
 import AgentExtensionPicker from "./AgentExtensionPicker.vue";

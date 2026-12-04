@@ -14,7 +14,7 @@ import SettingsSidebar from "../navigation/SettingsSidebar.vue";
 import SettingsView from "../SettingsView.vue";
 
 vi.mock("../../../foundation/ai/ai-settings-store", () => ({ useAiSettingsStore: () => aiStore }));
-vi.mock("../../../foundation/ai/providers", () => ({ loadProviderDescriptors: async () => [] }));
+vi.mock("../ai/providers", () => ({ loadProviderDescriptors: async () => [] }));
 vi.mock("../../../foundation/ai/use-execution-catalog-query", () => ({
   useExecutionCatalogQuery: () => ({
     data: shallowRef({ agents: [], installations: [] }),

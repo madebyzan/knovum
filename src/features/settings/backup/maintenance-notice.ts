@@ -23,7 +23,7 @@ const receiptSchema: z.ZodType<MaintenanceReceipt> = z
 
 export async function showBackupMaintenanceNotice(): Promise<void> {
   try {
-    const raw = await invokeCommand<unknown>("plugin:backup|get_maintenance_receipt");
+    const raw = await invokeCommand<MaintenanceReceipt | null>("plugin:backup|get_maintenance_receipt");
     if (raw === null) return;
     const receipt = receiptSchema.parse(raw);
     const title = i18n.global.t(`settings.backup.receipt.${receipt.operation}.${receipt.status}`);

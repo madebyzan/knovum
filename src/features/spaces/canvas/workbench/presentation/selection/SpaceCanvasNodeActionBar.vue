@@ -16,13 +16,13 @@ import {
   type NodeSpeechOperation,
 } from "../../../../speech/shared/presentation/node-speech-operations";
 import { useNodeSeparation } from "../../../../speech/source-separation/presentation/use-node-separation";
-import { CANVAS_ACTION_BAR_CLASSES } from "../canvas-action-classes";
+import { CANVAS_ACTION_BAR_CLASSES } from "../../../host/presentation/canvas-action-classes";
+import { useNodeActionBarDensity } from "../../../host/presentation/selection/use-node-action-bar-density";
 import SpaceCanvasTextFormatBar from "../SpaceCanvasTextFormatBar.vue";
 import SpaceCanvasNodeAccessActions from "./SpaceCanvasNodeAccessActions.vue";
 import SpaceCanvasNodeTools from "./SpaceCanvasNodeTools.vue";
 import SpaceCanvasSelectionMenu from "./SpaceCanvasSelectionMenu.vue";
 import type { useCanvasSelectionActions } from "./use-canvas-selection-actions";
-import { useNodeActionBarDensity } from "./use-node-action-bar-density";
 import { useNodePrimaryAction } from "./use-node-primary-action";
 import { useNodeWebsiteRefresh } from "./use-node-website-refresh";
 

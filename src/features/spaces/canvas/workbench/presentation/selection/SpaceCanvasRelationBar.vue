@@ -14,10 +14,10 @@ import UiDropdownMenuItem from "../../../../../../shared/ui/UiDropdownMenuItem.v
 import UiIconButton from "../../../../../../shared/ui/UiIconButton.vue";
 import UiPopover from "../../../../../../shared/ui/UiPopover.vue";
 import UiTextarea from "../../../../../../shared/ui/UiTextarea.vue";
+import { getCanvasEditorSession } from "../../../../session/canvas/editor-session";
 import { useSpaceStore } from "../../../../session/space-store";
 import { CANVAS_RELATION_COLORS, type CanvasRelationColor } from "../../../core/schema/document";
-import { getCanvasEditorSession } from "../../editor-session";
-import { CANVAS_ACTION_BAR_CLASSES } from "../canvas-action-classes";
+import { CANVAS_ACTION_BAR_CLASSES } from "../../../host/presentation/canvas-action-classes";
 import SpaceCanvasColorSwatches from "../SpaceCanvasColorSwatches.vue";
 import SpaceCanvasRelationKindIcon from "./SpaceCanvasRelationKindIcon.vue";
 

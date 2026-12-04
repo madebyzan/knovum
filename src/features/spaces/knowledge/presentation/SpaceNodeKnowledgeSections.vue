@@ -3,7 +3,7 @@ import { Layers, Tag } from "@lucide/vue";
 import { computed } from "vue";
 
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import SpaceInspectorSection from "../../reading/host/info/presentation/SpaceInspectorSection.vue";
+import SpaceInspectorSection from "../../session/presentation/SpaceInspectorSection.vue";
 import { useSpaceStore } from "../../session/space-store";
 import SpaceKnowledgeHistory from "./SpaceKnowledgeHistory.vue";
 import SpaceProvenanceSources from "./SpaceProvenanceSources.vue";

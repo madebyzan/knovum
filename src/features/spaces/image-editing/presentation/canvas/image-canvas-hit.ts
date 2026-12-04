@@ -1,6 +1,6 @@
 import { viewportToLocalPoint } from "../../../canvas/core/viewport-to-local-point";
+import type { ImagePixelRect } from "../../../model/media/image-edit";
 import type { ImageCanvasSize } from "../../canvas-image-renderer";
-import type { ImagePixelRect } from "../../image-edit";
 
 interface ImageCanvasHitInput {
   canvas: HTMLCanvasElement | null;

@@ -6,7 +6,7 @@ import { toast } from "vue-sonner";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { availableWhen } from "../../../../shared/contracts/action-availability";
 import type { ImageExecutionTarget } from "../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
-import { useNodeOperationGate } from "../../canvas/workbench/use-node-operation-gate";
+import { useNodeOperationGate } from "../../canvas/host/use-node-operation-gate";
 import { deriveImage } from "../../derivation/image-operation";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";

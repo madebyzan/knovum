@@ -3,8 +3,8 @@ import { ToolbarRoot } from "reka-ui";
 import { computed, toRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { CANVAS_ACTION_BAR_CLASSES } from "../canvas-action-classes";
-import { useNodeActionBarDensity } from "./use-node-action-bar-density";
+import { CANVAS_ACTION_BAR_CLASSES } from "../../../host/presentation/canvas-action-classes";
+import { useNodeActionBarDensity } from "../../../host/presentation/selection/use-node-action-bar-density";
 
 /**
  * The floating bar a selection's actions sit in. It measures its content and hands the slot the

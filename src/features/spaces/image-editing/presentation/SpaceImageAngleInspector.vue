@@ -2,9 +2,9 @@
 import { nextTick, onMounted, toRef, useTemplateRef } from "vue";
 
 import AiExecutionTargetField from "../../../../foundation/ai/AiExecutionTargetField.vue";
+import { imageEditOf } from "../../model/media/image-edit";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";
-import { imageEditOf } from "../image-edit";
 import { useImageDerivationActions } from "./canvas/use-image-derivation-actions";
 import SpaceImageViewpointEditor from "./SpaceImageViewpointEditor.vue";
 

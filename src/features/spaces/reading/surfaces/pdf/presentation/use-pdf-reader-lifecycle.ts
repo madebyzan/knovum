@@ -1,13 +1,13 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { toDesktopAssetUrl as convertFileSrc } from "../../../../../../foundation/desktop/asset-url";
 import { getErrorMessage } from "../../../../../../foundation/errors/error-format";
-import { getCanvasEditorSession } from "../../../../canvas/workbench/editor-session";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
+import type { PdfNormalizedRect } from "../../../../model/reading/pdf-rect-geometry";
+import { getCanvasEditorSession } from "../../../../session/canvas/editor-session";
 import { useSpaceStore } from "../../../../session/space-store";
-import type { PdfNormalizedRect } from "../../../pdf-rect-geometry";
 import { capturePdfAreaToCanvas } from "../pdf-area-capture";
 import type { PdfReaderSession, PdfSearchMatches, PdfSpreadMode } from "../pdf-editor-params";
 import type { PdfBookmark } from "../pdf-outline";

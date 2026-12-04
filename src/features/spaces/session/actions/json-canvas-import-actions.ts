@@ -10,9 +10,9 @@ import {
   cancelJsonCanvasImport,
   importJsonCanvas as persistJsonCanvas,
 } from "../../canvas-exchange/json-canvas-import-operations";
-import type { SpacePlacement } from "../../canvas/workbench/navigation-requests";
-import { scheduleSpaceAssetProcessing } from "../../ingestion/files/processing-scheduler";
+import { scheduleSpaceAssetProcessing } from "../../enrichment/processing-scheduler";
 import { isSpaceManagedAssetPayload } from "../../model/nodes/capabilities";
+import type { SpacePlacement } from "../canvas/navigation-requests";
 import type { SpaceState } from "../session-state";
 import { loadSpaceSessionProjection } from "../space-projection";
 import type { createSpaceMutations } from "./node-mutations";

@@ -4,7 +4,7 @@ import type { Editor } from "@tiptap/vue-3";
 import { useI18n } from "vue-i18n";
 
 import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
-import type { MathEditTarget } from "../tiptap-math";
+import type { MathEditTarget } from "../../rich-text/tiptap-math";
 import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";
 import SpaceTiptapBubbleMenu from "./SpaceTiptapBubbleMenu.vue";
 import SpaceTiptapDragHandle from "./SpaceTiptapDragHandle.vue";

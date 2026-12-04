@@ -11,7 +11,7 @@ import {
   appendSpaceMediaAnalysisPreview,
   clearSpaceMediaAnalysisPreview,
   type SpaceMediaAnalysisPreviews,
-} from "../media/analysis-preview";
+} from "../model/media/analysis-preview";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import { validateSpaceNodePayload } from "../model/nodes/node-validation";
 import { refreshEnrichmentJobs } from "./enrichment-jobs-query";

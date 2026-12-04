@@ -6,9 +6,9 @@ import { decodeAppError } from "../../../foundation/errors/app-error";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { ConversationAttachment } from "../../../shared/contracts/generated/spaces/ConversationAttachment";
 import { currentSelectionRoots } from "../canvas/core/selection/selection-roots";
-import { getCanvasEditorSession } from "../canvas/workbench/editor-session";
 import { createStructureIndex } from "../model/structure/structure-index";
 import { contentNodeIdsWithin } from "../model/structure/structure-queries";
+import { getCanvasEditorSession } from "../session/canvas/editor-session";
 import { useSpaceStore } from "../session/space-store";
 import {
   attachmentKey,

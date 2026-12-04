@@ -28,7 +28,8 @@ const context = vi.hoisted(() => ({
   derive: vi.fn<(...args: unknown[]) => Promise<void>>(),
 }));
 vi.mock("../session/space-store", () => ({ useSpaceStore: () => context.space! }));
-vi.mock("../canvas/workbench/use-node-operation-gate", () => ({
+vi.mock("../canvas/host/use-node-operation-gate", () => ({
+  registerActiveNodeOperationProvider: vi.fn<() => void>(),
   useNodeOperationGate: () => ({ allows: () => context.allowed }),
 }));
 vi.mock("../derivation/image-operation", () => ({ deriveImage: context.derive }));

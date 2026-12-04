@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { ArrowRightLeft, MessageSquareQuote, ScanText } from "@lucide/vue";
 
-import SpacePortalEditor from "../../../../canvas/workbench/presentation/SpacePortalEditor.vue";
 import SpaceKnowledgeObjectInspection from "../../../../knowledge/presentation/SpaceKnowledgeObjectInspection.vue";
 import SpaceMediaKnowledge from "../../../../media/presentation/SpaceMediaKnowledge.vue";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
+import SpaceInspectorSection from "../../../../session/presentation/SpaceInspectorSection.vue";
 import SpaceDocumentCoverage from "./SpaceDocumentCoverage.vue";
-import SpaceInspectorSection from "./SpaceInspectorSection.vue";
+import SpacePortalEditor from "./SpacePortalEditor.vue";
 
 defineProps<{ node: SpaceCanvasNode }>();
 </script>

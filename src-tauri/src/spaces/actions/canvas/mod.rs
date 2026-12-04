@@ -55,13 +55,13 @@ fn invocation(
     definition: &super::SpaceActionDefinition,
 ) -> Result<ActionInvocationRequest, AppError> {
     uuid::Uuid::parse_str(&request.request_id)
-        .map_err(|_| "action-input-invalid: request ID must be a UUID")?;
+        .map_err(|_| AppError::action_input_invalid("request ID must be a UUID"))?;
     if !matches!(definition.execution_mode, SpaceActionExecutionMode::Durable)
         || definition.impact != SpaceActionImpact::CreatesResource
     {
-        return Err(
-            "action-input-invalid: canvas execution requires a resource-creating Action".into(),
-        );
+        return Err(AppError::action_input_invalid(
+            "canvas execution requires a resource-creating Action",
+        ));
     }
     if definition.routing_purpose.is_none() && request.target.is_some() {
         return Err("action-target-invalid: local Action does not accept an AI target".into());

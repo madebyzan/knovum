@@ -5,8 +5,8 @@ import { listProvenance } from "../../../../knowledge/provenance-query";
 import type { SpaceProvenance } from "../../../../model/knowledge/provenance";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import type { SpaceNodeKind } from "../../../../model/nodes/node-payload";
+import type { PdfNormalizedRect } from "../../../../model/reading/pdf-rect-geometry";
 import { useSpaceStore } from "../../../../session/space-store";
-import type { PdfNormalizedRect } from "../../../pdf-rect-geometry";
 
 export interface PdfProvenanceLink {
   id: string;

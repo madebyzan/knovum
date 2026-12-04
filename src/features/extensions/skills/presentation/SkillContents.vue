@@ -4,10 +4,10 @@ import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { skillContentQuery } from "../../../../foundation/extensions/extension-query";
 import type { SkillRevision } from "../../../../shared/contracts/generated/extensions/SkillRevision";
 import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
+import { skillContentQuery } from "../../extension-queries";
 import ExtensionAvailability from "../../presentation/ExtensionAvailability.vue";
 import ExtensionInspectionHeader from "../../presentation/ExtensionInspectionHeader.vue";
 import SkillActions from "./SkillActions.vue";

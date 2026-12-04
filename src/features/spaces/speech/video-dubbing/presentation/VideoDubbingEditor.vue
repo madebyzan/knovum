@@ -4,11 +4,6 @@ import { computed, shallowRef, useTemplateRef, watch, watchEffect, type DeepRead
 import { useI18n } from "vue-i18n";
 
 import {
-  LABEL_KEY_BY_TRANSLATION_TARGET,
-  TRANSLATION_TARGETS,
-  type TranslationTarget,
-} from "../../../../../foundation/ai/translation";
-import {
   deliveryInstructionVoiceIds,
   voiceRevisionOptions,
 } from "../../../../../foundation/voices/voice-options";
@@ -16,6 +11,11 @@ import type { SpeechProjectSnapshot } from "../../../../../shared/contracts/gene
 import type { VoiceLibraryRevision } from "../../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import type { SpeechSegmentedTabItem } from "../../../../../shared/ui/UiSegmentedTabs.vue";
+import {
+  LABEL_KEY_BY_TRANSLATION_TARGET,
+  TRANSLATION_TARGETS,
+  type TranslationTarget,
+} from "../../../ai/translation";
 import PronunciationLexiconEditor from "../../shared/presentation/PronunciationLexiconEditor.vue";
 import type {
   SpeechEditorBusyEmits,

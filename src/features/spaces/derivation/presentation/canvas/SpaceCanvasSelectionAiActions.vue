@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 
 import UiKnovumAiIcon from "../../../../../shared/ui/UiKnovumAiIcon.vue";
 import UiSeparator from "../../../../../shared/ui/UiSeparator.vue";
-import SpaceCanvasActionTrigger from "../../../canvas/workbench/presentation/SpaceCanvasActionTrigger.vue";
+import SpaceCanvasActionTrigger from "../../../canvas/host/presentation/SpaceCanvasActionTrigger.vue";
 import type { CreationIntentDecisions, CreationIntentId } from "../../catalog/creation-intent-definitions";
 import { hasVisibleCreationActions } from "../visible-derivation-actions";
 import SpaceCanvasCreationMenu from "./SpaceCanvasCreationMenu.vue";

@@ -10,7 +10,7 @@ import type {
 } from "../../../../derivation/catalog/creation-intent-definitions";
 import SpaceCanvasSelectionAiActions from "../../../../derivation/presentation/canvas/SpaceCanvasSelectionAiActions.vue";
 import { hasVisibleCreationActions } from "../../../../derivation/presentation/visible-derivation-actions";
-import SpaceCanvasActionTrigger from "../SpaceCanvasActionTrigger.vue";
+import SpaceCanvasActionTrigger from "../../../host/presentation/SpaceCanvasActionTrigger.vue";
 import SpaceCanvasActionToolbar from "./SpaceCanvasActionToolbar.vue";
 import SpaceCanvasNodeAccessActions from "./SpaceCanvasNodeAccessActions.vue";
 import SpaceCanvasSectionLayoutControls from "./SpaceCanvasSectionLayoutControls.vue";

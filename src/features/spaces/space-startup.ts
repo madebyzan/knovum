@@ -1,6 +1,6 @@
 import { registerSpaceRunHost } from "../../foundation/runs/resource-run-observation";
-import { useSpaceArchiveSettings } from "./assets/use-space-archive-settings";
 import { useSpaceStore } from "./session/space-store";
+import { useSpaceArchiveSettings } from "./workspace/use-space-archive-settings";
 
 export { useSpaceArchiveSettings };
 

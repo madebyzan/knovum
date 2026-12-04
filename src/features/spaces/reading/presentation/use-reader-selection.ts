@@ -3,7 +3,7 @@ import { clamp } from "es-toolkit";
 import { computed, onBeforeUnmount, shallowRef, type ShallowRef } from "vue";
 
 import type { KnowledgeLocation } from "../../model/knowledge/schema/chunk";
-import { extractReaderRangeText, rangeCoversPoint } from "../reader-location-resolvers";
+import { extractReaderRangeText, rangeCoversPoint } from "../../model/reading/reader-location-resolvers";
 
 const EDGE_MARGIN = 8;
 const TOP_CLEARANCE = 44;

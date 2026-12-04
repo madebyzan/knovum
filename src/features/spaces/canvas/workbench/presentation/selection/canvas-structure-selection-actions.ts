@@ -5,8 +5,11 @@ import { i18n } from "../../../../../../foundation/i18n/instance";
 import type { ContentFillPreset } from "../../../../model/structure/schema/content-appearance";
 import { useSpaceStore } from "../../../../session/space-store";
 import { canvasAppearanceUpdate } from "../../../core/schema/document";
+import type {
+  CanvasSelectionProductState,
+  SelectedSection,
+} from "../../../host/presentation/selection/selection-product-state";
 import type { SectionSize } from "./section-frame-size";
-import type { CanvasSelectionProductState, SelectedSection } from "./selection-product-state";
 
 type SectionLayoutSwitches = Partial<Pick<SelectedSection, "autoLayout" | "aspectLocked">>;
 

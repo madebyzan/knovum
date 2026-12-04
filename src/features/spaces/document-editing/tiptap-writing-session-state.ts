@@ -1,11 +1,11 @@
 import type { Editor } from "@tiptap/vue-3";
 import { shallowRef } from "vue";
 
-import type { TranslationTarget } from "../../../foundation/ai/translation";
 import type { EditorContextReference } from "../../../shared/contracts/generated/ai/EditorContextReference";
 import type { EditorTransformAction } from "../../../shared/contracts/generated/ai/EditorTransformAction";
 import type { TaskStreamEvent } from "../../../shared/contracts/generated/ai/TaskStreamEvent";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
+import type { TranslationTarget } from "../ai/translation";
 import { clearReasoningTrace } from "./tiptap-reasoning-trace";
 import type { RunningAction } from "./tiptap-writing-catalog";
 import { captureSelectionOrCursor, markReasoning, type TransformSource } from "./tiptap-writing-text";

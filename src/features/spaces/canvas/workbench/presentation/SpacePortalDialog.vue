@@ -10,7 +10,7 @@ import UiInput from "../../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
 import { spaceTargetOptions } from "../../../model/space";
 import { useSpaceStore } from "../../../session/space-store";
-import { useNodeOperationGate } from "../use-node-operation-gate";
+import { useNodeOperationGate } from "../../host/use-node-operation-gate";
 
 const open = defineModel<boolean>("open", { required: true });
 const store = useSpaceStore();

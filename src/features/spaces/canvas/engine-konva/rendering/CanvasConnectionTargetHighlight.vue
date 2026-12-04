@@ -5,7 +5,7 @@ import "konva/lib/shapes/Circle";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Rect";
 
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasConnectorTarget } from "../interaction/connector-gesture-controller";
 import type { CanvasSceneNode } from "../scene/canvas-scene";
 

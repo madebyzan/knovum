@@ -4,11 +4,11 @@ import { cleanupDeletedSpaceAssets } from "../../assets/asset-operations";
 import { applySpaceNodeContent } from "../../canvas/core/node";
 import { spaceNodeSizePolicy, spaceNodeSupportsContentSizing } from "../../canvas/core/node-size";
 import { refreshEnrichmentJobs } from "../../enrichment/enrichment-jobs-query";
-import { scheduleKnowledgeIndex } from "../../knowledge/indexing/index-scheduler";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import { validateSpaceNodePayload } from "../../model/nodes/node-validation";
 import { beginSpaceMutation } from "../../structure/history/mutation-barrier";
 import { requireActiveSpaceId, type SpaceMutationContext } from "../../structure/history/mutation-context";
+import { scheduleKnowledgeIndex } from "../../structure/indexing/index-scheduler";
 import {
   discardPendingContent as persistPendingContentDiscard,
   updateNodePayload,

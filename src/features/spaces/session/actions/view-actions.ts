@@ -1,10 +1,10 @@
-import type { SpacePlacement } from "../../canvas/workbench/navigation-requests";
 import { findSemanticRelationPath, relationNeighborhood } from "../../model/knowledge/relation-graph";
+import { applySceneProjection, buildSceneViewProjection } from "../../model/scenes/scene-view-projection";
 import { createStructureIndex } from "../../model/structure/structure-index";
 import { contentNodeIdsWithin } from "../../model/structure/structure-queries";
-import { applySceneProjection, buildSceneViewProjection } from "../../scenes/scene-view-projection";
-import { clearSceneProjection } from "../../workspace/space-view-session";
+import type { SpacePlacement } from "../canvas/navigation-requests";
 import type { SpaceState } from "../session-state";
+import { clearSceneProjection } from "../space-view-session";
 
 export function createSpaceViewActions(state: SpaceState, placement: SpacePlacement) {
   function focusSection(sectionId: string) {

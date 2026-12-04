@@ -8,12 +8,12 @@ import { useImageEditSessionStore } from "../image-editing/image-edit-session-st
 import SpaceImageEditLeaveDialog from "../image-editing/presentation/SpaceImageEditLeaveDialog.vue";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { validateSpaceNodePayload } from "../model/nodes/node-validation";
-import SpaceUnsavedChangesDialog from "../workspace/presentation/SpaceUnsavedChangesDialog.vue";
+import SpaceUnsavedChangesDialog from "../session/presentation/SpaceUnsavedChangesDialog.vue";
 import {
   flushSpaceSessionCommits,
   flushSpaceSessionContent,
   registerSpaceSessionParticipant,
-} from "../workspace/session-participants";
+} from "../session/session-participants";
 
 const context = vi.hoisted(() => ({
   space: null as null | {

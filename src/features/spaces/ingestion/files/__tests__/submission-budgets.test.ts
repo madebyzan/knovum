@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { runSpaceAssetProcessing, runSpaceAssetTransfer } from "../concurrency-budget";
+import { runSpaceAssetProcessing, runSpaceAssetTransfer } from "../../../enrichment/concurrency-budget";
 
 async function exerciseBudget(submit: <T>(operation: () => Promise<T>) => Promise<T>, limit: number) {
   const releases: Array<() => void> = [];

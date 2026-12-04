@@ -6,8 +6,8 @@ import {
   createCanvasScenePreviewIndex,
   projectCanvasScenePreview,
 } from "../canvas/engine-konva/scene/scene-preview";
-import { createSpaceTextPayload } from "../document-editing/tiptap-content";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
+import { createSpaceTextPayload } from "../model/text/tiptap-content";
 
 describe("Konva scene preview", () => {
   it("projects only changed layouts and their adjacent relations", () => {

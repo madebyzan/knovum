@@ -2,7 +2,7 @@ import { useDebounceFn } from "@vueuse/core";
 import { shallowRef } from "vue";
 
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
-import { registerSpaceSessionParticipant } from "../../../workspace/session-participants";
+import { registerSpaceSessionParticipant } from "../../../session/session-participants";
 import { projectStructureCanvasDocument } from "../../core/document/structure-canvas-document";
 import type { CanvasDocumentV1 } from "../../core/schema/document";
 import { canvasViewStateOperations } from "../persistence/canvas-view-state";

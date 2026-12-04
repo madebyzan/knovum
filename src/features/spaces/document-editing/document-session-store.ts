@@ -4,7 +4,8 @@ import { computed, markRaw, shallowRef, type Ref, type ComputedRef } from "vue";
 
 import { isSpaceEditorNode, type SpaceEditorNode } from "../canvas/core/node-capabilities";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
-import type { SpaceEditorTab } from "../workspace/workbench-tab";
+import { registerEditorSessionAdapter } from "../session/editor-sessions";
+import type { SpaceEditorTab } from "../session/workbench-tab";
 import { createEditingState } from "./editing-state";
 
 export const useDocumentSessionStore = defineStore("spaces-document-sessions", () => {
@@ -72,3 +73,22 @@ function documentContentChanged(before: SpaceEditorNode, after: SpaceEditorNode)
     before.data.kind === "markdown" && after.data.kind === "markdown" && before.data.text !== after.data.text
   );
 }
+
+export function registerDocumentSessionAdapter() {
+  registerEditorSessionAdapter("document", () => {
+    const store = useDocumentSessionStore();
+    return {
+      open: (tab, node) => store.open(tab, node as SpaceEditorNode),
+      synchronize: (tabId, node) => store.synchronize(tabId, node),
+      snapshot: (tabId) => {
+        const session = store.sessions.get(tabId);
+        return session
+          ? { error: session.error.value, dirty: session.dirty.value, saving: session.saving.value }
+          : undefined;
+      },
+      release: (tabId) => store.release(tabId),
+    };
+  });
+}
+
+registerDocumentSessionAdapter();

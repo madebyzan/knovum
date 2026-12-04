@@ -22,7 +22,7 @@ vi.mock("../../../../../foundation/ai/local-model-choice", async (importOriginal
   ...(await importOriginal<typeof LocalModelChoice>()),
   preferredLocalModel: async () => "sherpaDiarization" as const,
 }));
-vi.mock("../../transcription", () => ({ requestMediaDiarization: mocks.request }));
+vi.mock("../../../session/media/transcription", () => ({ requestMediaDiarization: mocks.request }));
 vi.mock("../../../enrichment/enrichment-jobs-query", () => ({ refreshEnrichmentJobs: mocks.refresh }));
 vi.mock("../../../session/space-store", () => ({ useSpaceStore: () => ({ activeSpaceId: "space" }) }));
 vi.mock("vue-i18n", async (importOriginal) => ({

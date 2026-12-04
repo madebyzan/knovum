@@ -1,8 +1,9 @@
 use std::path::PathBuf;
 
-use super::super::{enrichment, PreparedAsset};
+use super::super::PreparedAsset;
 use super::{commit, prepare, registry};
 use crate::foundation::app_error::AppError;
+use crate::spaces::enrichment;
 
 #[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase")]

@@ -4,10 +4,10 @@ import { useI18n } from "vue-i18n";
 
 import UiFindBar from "../../../../shared/ui/UiFindBar.vue";
 import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
-import { selectAndRevealSpaceNode } from "../../canvas/workbench/selection-actions";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
+import { selectAndRevealSpaceNode } from "../../session/canvas/selection-actions";
 import { projectSpreadsheetSheets } from "../spreadsheet-sheet-projection";
 import SpaceSpreadsheetAnnotationDrawer from "./SpaceSpreadsheetAnnotationDrawer.vue";
 import SpaceSpreadsheetFormulaBar from "./SpaceSpreadsheetFormulaBar.vue";

@@ -6,7 +6,7 @@ import type { VueKonvaRef } from "vue-konva/core";
 
 import type { SectionDropPreview } from "../../../structure/section-drop-reparent";
 import type { ProjectedGroup, ProjectedSection } from "../../core/document/structure-scene";
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { GroupHandleTransform } from "../interaction/group-handle-transform";
 import type { SectionResizeCorner } from "../interaction/structure-gesture-preview";
 import CanvasGroupChrome from "./CanvasGroupChrome.vue";

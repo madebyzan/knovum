@@ -4,7 +4,7 @@ import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
 
-import { useCanvasPalette } from "../use-canvas-palette";
+import { useCanvasPalette } from "../../host/use-canvas-palette";
 
 const source =
   readFileSync("src/styles/tokens.css", "utf8") +

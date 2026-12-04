@@ -368,7 +368,7 @@ resampled once to 48 kHz; every voice revision renders at 48 kHz and normal spee
 
 The engine table lives in `speech_wire::SpeechSynthesisEngine` (`accepts_style`,
 `controls_duration`, `max_reference_duration_ms`); the stored-revision admission rule is one
-function, `spaces/speech/execution/voice.rs::admit`, used by production and by project
+function, `spaces/speech_studio/execution/voice.rs::admit`, used by production and by project
 validation alike; `delivery_instruction::supports` derives the library's instruction flag.
 
 **Fitting a dub line to its window** (`run_execution/segment/synthesis.rs`, `DurationFit`): an

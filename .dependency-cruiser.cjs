@@ -15,6 +15,10 @@ const featureIsolationRules = featureNames.map((featureName) => ({
 }));
 
 const spacesPresentation = "^src/features/spaces/.+/presentation(?:/|$)";
+const spacesL3 =
+  "commands|conversations|derivation|document-editing|export|image-editing|ingestion|knowledge|media|outline|package|reading|scenes|search|speech|video-editing";
+const spacesPersistence =
+  "^src/features/spaces/(?:canvas/engine-konva/persistence|structure/(?:space-edit-operations|structure-transfer-operations|nodes/node-operations|relations/relation-operations)|credentials/credential-storage|knowledge/persistence|session/(?:scenes/scene-operations|space-operations)|search/global-search)(?:/|$|\\.ts$)";
 
 module.exports = {
   forbidden: [
@@ -96,9 +100,7 @@ module.exports = {
       name: "spaces-presentation-does-not-own-persistence",
       comment: "Space presentation consumes capability and query contracts, never persistence adapters.",
       from: { path: spacesPresentation },
-      to: {
-        path: "^src/features/spaces/(?:canvas/engine-konva/persistence|structure/(?:space-edit-operations|structure-transfer-operations|nodes/node-operations)|credentials/credential-storage|knowledge/(?:persistence|relations/relation-operations)|scenes/scene-operations|search/global-search|workspace/space-operations)(?:/|$|\\.ts$)",
-      },
+      to: { path: spacesPersistence },
     },
     {
       name: "spaces-core-does-not-depend-on-presentation",
@@ -124,17 +126,55 @@ module.exports = {
         path: [
           "^node_modules/(?:vue|pinia|konva|vue-konva|@vueuse)(?:/|$)",
           "^src/features/spaces/session(?:/|$)",
-          "^src/features/spaces/canvas/(?:engine-konva|minimap|workbench)(?:/|$)",
+          "^src/features/spaces/canvas/(?:host|engine-konva|minimap|workbench)(?:/|$)",
           spacesPresentation,
         ],
       },
     },
     {
+      name: "spaces-l1-does-not-depend-on-upper-layers",
+      comment: "Spaces L1 engines cannot depend on L2-L4 session, canvas UI, features, or workspace.",
+      from: {
+        path: "^src/features/spaces/(?:canvas/core|assets|enrichment|rich-text|structure|clipboard|canvas-exchange)(?:/|$)",
+        pathNot: "(?:^|/)__tests__/",
+      },
+      to: {
+        path: `^src/features/spaces/(?:session|canvas/(?:host|engine-konva|minimap|workbench)|workspace|${spacesL3})(?:/|$)`,
+      },
+    },
+    {
+      name: "spaces-l2-session-does-not-depend-on-features-or-workbench",
+      comment: "Spaces L2 session store cannot depend on canvas UI host, L3 features, or L4 composition.",
+      from: { path: "^src/features/spaces/session(?:/|$)", pathNot: "(?:^|/)__tests__/" },
+      to: {
+        path: `^src/features/spaces/(?:canvas/(?:host|engine-konva|minimap|workbench)|workspace|${spacesL3})(?:/|$)`,
+      },
+    },
+    {
+      name: "spaces-l2-canvas-host-does-not-depend-on-features-or-workbench",
+      comment: "Spaces L2 canvas host, Konva engine, and minimap cannot depend on L3 features or L4.",
+      from: {
+        path: "^src/features/spaces/canvas/(?:host|engine-konva|minimap)(?:/|$)",
+        pathNot: "(?:^|/)__tests__/",
+      },
+      to: { path: `^src/features/spaces/(?:canvas/workbench|workspace|${spacesL3})(?:/|$)` },
+    },
+    {
+      name: "spaces-l3-features-do-not-depend-on-l4-composition",
+      comment: "Spaces L3 vertical feature slices cannot depend on L4 canvas/workbench or workspace.",
+      from: { path: `^src/features/spaces/(?:${spacesL3})(?:/|$)`, pathNot: "(?:^|/)__tests__/" },
+      to: { path: "^src/features/spaces/(?:canvas/workbench|workspace)(?:/|$)" },
+    },
+    {
+      name: "spaces-canvas-workbench-does-not-depend-on-workspace",
+      comment: "Spaces canvas/workbench cannot depend on top-level workspace composition.",
+      from: { path: "^src/features/spaces/canvas/workbench(?:/|$)", pathNot: "(?:^|/)__tests__/" },
+      to: { path: "^src/features/spaces/workspace(?:/|$)" },
+    },
+    {
       name: "spaces-infrastructure-does-not-depend-on-presentation",
       comment: "Capability-owned repositories and persistence adapters cannot depend on Space UI.",
-      from: {
-        path: "^src/features/spaces/(?:canvas/engine-konva/persistence|structure/(?:space-edit-operations|structure-transfer-operations|nodes/node-operations)|credentials/credential-storage|knowledge/(?:persistence|relations/relation-operations)|scenes/scene-operations|search/global-search|workspace/space-operations)(?:/|$|\\.ts$)",
-      },
+      from: { path: spacesPersistence },
       to: { path: spacesPresentation },
     },
     {

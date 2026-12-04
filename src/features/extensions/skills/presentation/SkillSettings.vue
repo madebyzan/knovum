@@ -3,11 +3,6 @@ import { Plus, FolderInput } from "@lucide/vue";
 import { computed } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import {
-  duplicateSkill,
-  enableSkill,
-  disableSkill,
-} from "../../../../foundation/extensions/skill-operations";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDialog from "../../../../shared/ui/UiDialog.vue";
 import UiSettingsHeaderActions from "../../../../shared/ui/UiSettingsHeaderActions.vue";
@@ -18,6 +13,7 @@ import { matchesExtensionSearch, normalizeExtensionSearch } from "../../navigati
 import ExtensionCleanupNotice from "../../presentation/ExtensionCleanupNotice.vue";
 import ExtensionEmptyState from "../../presentation/ExtensionEmptyState.vue";
 import { importSkillDirectory, exportSkillDirectory } from "../skill-directory";
+import { duplicateSkill, enableSkill, disableSkill } from "../skill-operations";
 import { useSkillEditing } from "../use-skill-editing";
 import SkillContentEditor from "./SkillContentEditor.vue";
 import SkillContents from "./SkillContents.vue";

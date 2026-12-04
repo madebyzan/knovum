@@ -6,7 +6,7 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../../foundation/errors/error-format";
-import { useNodeOperationGate } from "../../../../canvas/workbench/use-node-operation-gate";
+import { useNodeOperationGate } from "../../../../canvas/host/use-node-operation-gate";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import { createTagChanges } from "../../../../model/nodes/tag-changes";
 import { useSpaceStore } from "../../../../session/space-store";

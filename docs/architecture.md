@@ -116,17 +116,18 @@ the feature-area organization and colocation principles in the
 file names. UI directories describe a local responsibility, not a second feature hierarchy.
 There is no feature-wide component warehouse or parallel Spaces presentation tree.
 
-| Owner                    | Source organization                                                                                                                                                                                               |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spaces capability        | `<capability>/` holds operations and state; `<capability>/presentation/` holds its view components and UI projections.                                                                                            |
-| Spaces workspace         | `workspace/` composes the workbench tab list, work surfaces and sidebar intent; `workspace/presentation/` composes their views, the tab strip, library and creation UI.                                           |
-| Spaces canvas            | `canvas/host/` assembles the neutral surface, `canvas/konva/` and `video-editing/stage/` are the only approved Konva adapters, and `canvas/presentation/` owns product chrome, selection controls and node views. |
-| Settings AI              | `settings/ai/` composes AI settings; `connections/` owns providers, credentials and logos, `models/` owns definitions and routing, and `local-models/` owns installation controls.                                |
-| Other settings           | `desktop-agents/`, `backup/`, `archives/`, `appearance/`, `notifications/`, `usage/` and `about/` own their panes. `navigation/` owns pane registration and leave coordination.                                   |
-| Shared settings controls | `settings/components/` holds only controls reused by settings capabilities.                                                                                                                                       |
-| Extensions               | Existing `plugins/`, `skills/`, `connectors/`, `connections/` and `apps/` retain their UI and operations; `navigation/` owns destination and leave behavior.                                                      |
-| Shell                    | `layout/` owns workbench geometry and containers; `commands/` owns the palette and shortcut UI; `tasks/` owns Task Center UI. Root files compose them or define application error/startup surfaces.               |
-| I18n                     | `src/locales/` holds the registry, dynamic-key declarations and translation resources. Locale namespaces continue to identify their semantic capability.                                                          |
+| Owner                      | Source organization                                                                                                                                                                                                                                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Spaces capability          | `<capability>/` holds operations and state; `<capability>/presentation/` holds its view components and UI projections. `spaces/` enforces a strict 5-layer DAG (`L0 model/ai/credentials` ← `L1 engines` ← `L2 session & canvas host` ← `L3 slices` ← `L4 workbench/workspace`).                                                     |
+| Spaces session & workspace | `session/` owns the Pinia Space store, workbench tabs, editor session adapters, persistence/protection primitives and shared workbench chrome; `workspace/` composes top-level views, sidebar, library and contribution registration.                                                                                                |
+| Spaces canvas              | `canvas/core/` is strictly headless, `canvas/host/` owns shared canvas primitives and operation gates, `canvas/engine-konva/` and `video-editing/stage/` are the only approved Konva adapters, `canvas/minimap/` owns the minimap, and `canvas/workbench/` composes canvas chrome, creation menu, selection controls and node views. |
+| Voices                     | `features/voices/` and Rust plugin `src-tauri/src/voices/` (`plugin:voices\|*`) own the global voice library, profiles, presets, previews and candidate auditioning.                                                                                                                                                                 |
+| Settings AI                | `settings/ai/` composes AI settings; `connections/` owns providers, credentials and logos, `models/` owns definitions and routing, and `local-models/` owns installation controls.                                                                                                                                                   |
+| Other settings             | `external-agents/`, `backup/`, `archives/`, `appearance/`, `notifications/`, `usage/` and `about/` own their panes. `navigation/` owns pane registration and leave coordination.                                                                                                                                                     |
+| Shared settings controls   | `settings/presentation/` holds only controls reused by settings capabilities.                                                                                                                                                                                                                                                        |
+| Extensions                 | `plugins/`, `skills/`, `mcp-servers/` and `integrations/` own their UI and operations; `navigation/` owns destination and leave behavior.                                                                                                                                                                                            |
+| Shell                      | `layout/` owns workbench geometry and containers; `commands/` owns the palette and shortcut UI; `tasks/` owns Task Center UI. Root files compose them or define application error/startup surfaces.                                                                                                                                  |
+| I18n                       | `src/locales/` holds the registry, dynamic-key declarations and translation resources. Locale namespaces continue to identify their semantic capability.                                                                                                                                                                             |
 
 Focused tests live in the owning capability's `__tests__/`; tests exercising several capabilities
 stay at their nearest common owner. Shared fixtures remain in that owner's `__tests__/support/`.
@@ -137,9 +138,10 @@ Global style tokens stay in `src/styles/`; Space-wide visual tokens stay in
 Rust SQLite baselines stay with their persistence owner: `spaces/db/migrations/`,
 `extensions/migrations/`, `ai/usage/migrations/` and `secrets/migrations/` under
 `src-tauri/src/`. Moving a baseline does not change its version, SQL or checksum.
-`spaces/command_registry/declarations.rs` owns the single command declaration consumed by both
-the runtime handlers and Tauri ACL generation. Platform-specific modules, including unsupported
-platform rejection, stay within their capability rather than at the host root.
+`foundation/tauri_commands.rs` and `spaces/command_registry/declarations.rs` own the single command
+declaration consumed by Tauri ACL generation (`build.rs`), runtime handlers, and generated
+`TauriCommandName` contracts (`src/shared/contracts/generated/core/tauri-commands.ts`). Platform-specific
+modules, including unsupported platform rejection, stay within their capability rather than at the host root.
 
 Do not create catch-all feature directories such as `application`, `domain`, `infrastructure`,
 `services`, `utils`, `helpers`, `composables`, `common`, `misc`, or `platform`. A feature's
@@ -179,27 +181,28 @@ Space. The Spaces Browser is application navigation rather than a second domain 
 database tables, commands, types, and UI use `spaces` for the bounded context and `space` for one
 aggregate; aliases and dual command registrations are forbidden.
 
-Renderer `workspace/workbench-tab.ts` owns one tab identity per opened thing — a Space canvas, a
+Renderer `session/workbench-tab.ts` owns one tab identity per opened thing — a Space canvas, a
 document or a video — plus the pure ordering policy: a new tab opens directly right of the active
-tab and existing order is never rearranged. `workspace/workbench-tab-state.ts` holds the single
+tab and existing order is never rearranged. `session/workbench-tab-state.ts` holds the single
 ordered tab list and the single active tab; the active Space, the open editor tabs, the permanent
-Inbox tab and the readonly `workspace/space-surface.ts` projection all derive from them, so no
-parallel per-Space selection exists. `workspace/workbench-navigation-actions.ts` owns open,
-activate, reopen and history intents, `workspace/workbench-close-actions.ts` owns close and discard
-intents, `workspace/space-session-actions.ts` loads one Space session so a caller can apply it
-together with its tab activation inside one transition, and `workspace/workbench-restore-actions.ts`
+Inbox tab and the readonly `session/space-surface.ts` projection all derive from them, so no
+parallel per-Space selection exists. `session/workbench-navigation-actions.ts` owns open,
+activate, reopen and history intents, `session/workbench-close-actions.ts` owns close and discard
+intents, `session/space-session-actions.ts` loads one Space session so a caller can apply it
+together with its tab activation inside one transition, and `session/workbench-restore-actions.ts`
 reopens the saved strip at launch, loading every Space it references before applying them in one
 transition. Opening a tab loads a work surface and commits the outgoing one, so the strip activates
 manually: focus — from the secondary button that opens the tab menu or from roving arrow keys — only
 moves, and the primary button, Enter or Space opens the focused tab.
-`workspace/editor-sessions.ts` composes the concrete document and video owners; it is not a generic
-editor registry. Document drafts belong to `document-editing/document-session-store.ts`; video project/history
-state belongs to `video-editing/video-session-store.ts`. Retained presentation keeps document vendor
+`session/editor-sessions.ts` defines the typed `EditorSessionAdapter` boundary that document and video
+owners register at startup (`workspace/register-canvas-contributions.ts`). Document drafts belong to
+`document-editing/document-session-store.ts`; video project/history state belongs to
+`video-editing/video-session-store.ts`. Retained presentation keeps document vendor
 instances alive and mounts heavy video media only while active. A view whose root element is handed
 to a vendor that re-parents it outside the Vue tree — the Tiptap bubble menu is the one case — is
 mounted for the lifetime of that vendor instance and never toggled by surface visibility; the vendor
 owns its own visibility, derived from editability.
-`workspace/editor-resource-protection.ts` projects open tabs into neutral Space/node identities and
+`session/editor-resource-protection.ts` projects open tabs into neutral Space/node identities and
 checks affected subtrees for product availability. No editor lock is persisted. Structural mutation
 and history IPC pass those identities to `structure/editor_protection/mod.rs`, which captures live
 ownership and validates it again before transaction commit. This one transaction invariant covers
@@ -207,10 +210,10 @@ normal deletion, transfer and cross-Space history; UI availability is only its p
 Mutation admission prevents opening a tab during an in-flight change. Closing tabs continues to use
 scoped participant decisions; destructive resource operations never implicitly close editor tabs.
 
-`workspace/session-participants.ts` owns scoped, ordered content/layout/persistence preparation.
+`session/session-participants.ts` owns scoped, ordered content/layout/persistence preparation.
 Navigation commits documents and non-tab editors without closing retained video sessions; close
 preparation targets one tab, one or more Spaces, or all editor owners. Draft discards and resource
-release occur only after the whole preparation succeeds. `canvas/editor-session.ts` owns canvas
+release occur only after the whole preparation succeeds. `session/canvas/editor-session.ts` owns canvas
 interaction suspension and reads participants without deciding their close policy.
 
 Canvas activity, Outline and the contextual right sidebar derive from the current work surface.
@@ -232,15 +235,15 @@ The Rust boundary is divided by business responsibility:
 - `derivation/` owns use cases that transform pinned Space resources into traceable outputs.
 - `nodes/` owns content mutation and node lifecycle. `structure/` owns layout, membership, edit
   history, clipboard, deletion, and structural integrity. Disposable camera state is separate.
-- `assets/` owns asset authorization, import, enrichment, references, and lifecycle.
-- `speech/` owns the global voice library and Application voice-generation Runs; Space speech
-  projects own their content and pin global immutable voice revisions.
+- `assets/` owns asset authorization, import, references, source separation, and lifecycle; `enrichment/` owns extraction, OCR, visual analysis, and enrichment job scheduling.
+- `speech_studio/` owns Space speech projects and rendering pipelines that pin global immutable voice revisions; the global voice library, profiles, presets, and Application voice-candidate commands live in the top-level `voices/` plugin (`plugin:voices|*`).
+- `agent_mcp_server/` owns the loopback Space MCP server proxy; `export/` owns resource export formats and execution.
 - `queries/` owns read-only projections. `commands/` owns Space mutations without a more specific
   capability owner.
 - `package/` owns package validation, snapshots, restore, and failed-import cleanup.
 - `agent_artifacts/` owns the per-conversation directories Agents work in — one per Space conversation, deleted with it, holding a directory per kind of Agent: a desktop Agent runtime's working directory, which publication drains every turn, and the built-in Agent's, which keeps its files across turns — and the startup sweep that drops every workspace no conversation of a live Space owns.
-- `run_execution.rs` composes finite Action, captured Workflow and speech step routing and capability-owned terminal maintenance. `run_control.rs` composes durable Run control with capability interruption. The scheduler receives three concrete hooks at startup; it never selects capabilities itself.
-- `recovery.rs` owns ordered reconciliation of interrupted Space Runs during bootstrap.
+- `run_execution/` composes finite Action, captured Workflow and speech step routing and capability-owned terminal maintenance. `run_control/` composes durable Run control with capability interruption. The scheduler receives policy-driven recovery (`recovery_policy`) and concrete lifecycle hooks at startup; it never hardcodes capability workflow IDs.
+- `recovery/` owns ordered reconciliation of interrupted Space Runs during bootstrap.
 
 Space agent workspace roots and conversation paths are defined in `spaces/agent_artifacts/workspace`.
 `external_agents/artifacts` owns safe artifact collection, output projection and resolution shared by
@@ -272,13 +275,15 @@ imports persistence adapters. Canvas geometry and engine state stay in the canva
 content stays in its product presentation owner. Detailed Space behavior, operation effects,
 revision semantics, node ownership, and persistence are specified in [spaces.md](spaces.md).
 
-Document editing owns editable drafts and Tiptap sessions in `document-editing/`; imported-file
-previews and embedded resource coverage belong to `assets/presentation/documents/`. Video editing
-owns both sessions and timeline controls in `video-editing/`. Image editing owns editor controls in
-`image-editing/presentation/`; canvas image action bars and overlays remain canvas presentation.
-`inspection/presentation/` owns selection metadata views, while `outline/presentation/` owns the
-structure outline. Source peek and quotation views belong to knowledge presentation.
-Konva's internal layers, overlays and palette live in `canvas/konva/rendering/`. They implement the
+Document editing owns editable drafts and Tiptap sessions in `document-editing/`, sharing the
+headless Tiptap schema and HTML renderer in `rich-text/` (with syntax highlighting in
+`shared/rich-content/`). Imported-file reading, document coverage, and inspector metadata views
+belong to `reading/` (`reading/surfaces/`, `reading/host/info/presentation/`). Video editing owns
+both sessions and timeline controls in `video-editing/`. Image editing owns editor controls and
+in-canvas image overlays in `image-editing/presentation/`; canvas selection bars and workbench
+chrome belong to `canvas/workbench/presentation/`. `outline/presentation/` owns the structure
+outline; source peek, citation preview, and quotation views belong to `knowledge/presentation/`.
+Konva's internal layers, overlays and palette live in `canvas/engine-konva/rendering/`. They implement the
 adapter's rendering contract; they are not the capability's product presentation layer. A Konva node
 renders no DOM, so one configuration object describes each node completely: geometry, behavior and
 its gesture handlers as `on*` entries. Gestures are never passed as Vue listeners, which the

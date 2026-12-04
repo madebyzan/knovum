@@ -5,7 +5,7 @@ import { Arrow as KonvaArrow, type VueKonvaRef } from "vue-konva/core";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Arrow";
 
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasConnectorDraft } from "../interaction/connector-gesture-controller";
 import type { CanvasSceneRelation } from "../scene/canvas-scene";
 import { draftRelationPath } from "../scene/relation-path";

@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
   restoreRelations: vi.fn<() => Promise<void>>(),
 }));
 
-vi.mock("../../../knowledge/relations/relation-operations", () => mocks);
+vi.mock("../../../structure/relations/relation-operations", () => mocks);
 
 function createHistory(): SpaceHistoryState {
   return shallowReactive({

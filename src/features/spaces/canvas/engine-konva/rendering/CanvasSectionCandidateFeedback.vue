@@ -2,7 +2,7 @@
 import { Layer as KonvaLayer, Rect as KonvaRect } from "vue-konva/core";
 
 import type { CanvasRect } from "../../core/contracts/canvas-editor-port";
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 
 defineProps<{
   bounds: readonly CanvasRect[];

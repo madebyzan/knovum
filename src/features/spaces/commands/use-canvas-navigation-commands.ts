@@ -6,15 +6,18 @@ import type { AppCommand, CommandCategory } from "../../../shared/contracts/app-
 import type { WorkspaceRightSidebarController } from "../../../shared/contracts/workspace-right-sidebar";
 import { CANVAS_REFERENCE_ZOOM } from "../canvas/core/canvas-zoom";
 import { currentSelectionRoots } from "../canvas/core/selection/selection-roots";
-import { useCanvasToolStore } from "../canvas/workbench/canvas-tool-store";
-import { getCanvasEditorSession } from "../canvas/workbench/editor-session";
-import { createContextDock } from "../canvas/workbench/use-context-dock";
+import { useCanvasToolStore } from "../canvas/host/canvas-tool-store";
+import { createContextDock } from "../canvas/host/use-context-dock";
+import {
+  SPACE_COMMAND_KEYBINDINGS,
+  SPACE_COMMAND_SHORTCUTS,
+} from "../model/commands/space-command-shortcuts";
 import { isSpaceSemanticNode } from "../model/knowledge/semantic-node";
 import { ancestorsOf, createStructureIndex } from "../model/structure/structure-index";
 import { useSceneNavigation } from "../scenes/use-scene-navigation";
+import { getCanvasEditorSession } from "../session/canvas/editor-session";
 import { useSpaceStore } from "../session/space-store";
 import { CANVAS_TOOL_COMMANDS } from "./canvas-tool-commands";
-import { SPACE_COMMAND_KEYBINDINGS, SPACE_COMMAND_SHORTCUTS } from "./space-command-shortcuts";
 
 export function useCanvasNavigationCommands(rightSidebar: WorkspaceRightSidebarController) {
   const { t } = useI18n();

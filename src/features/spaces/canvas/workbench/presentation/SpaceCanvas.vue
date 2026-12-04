@@ -9,17 +9,17 @@ import SpaceCanvasGenerators from "../../../derivation/generators/presentation/S
 import { useSpaceCanvasImports } from "../../../ingestion/files/presentation/use-space-canvas-imports";
 import { useSourceUpdateCounts } from "../../../knowledge/use-source-updates";
 import { createCanvasSelectionActions } from "../../../session/actions/canvas-selection-actions";
-import { useSpaceStore } from "../../../session/space-store";
-import type { CanvasSceneInput } from "../../core/contracts/canvas-surface";
-import CanvasSurfaceHost from "../../engine-konva/host/CanvasSurfaceHost.vue";
-import { useCanvasToolStore } from "../canvas-tool-store";
 import {
   currentCanvasEditor,
   updateCanvasDirectManipulationProjection,
   getCanvasEditorSession,
-} from "../editor-session";
-import { isSpaceNodeOpenable, openSpaceNode } from "../selection-actions";
-import { useNodeOperationGate } from "../use-node-operation-gate";
+} from "../../../session/canvas/editor-session";
+import { isSpaceNodeOpenable, openSpaceNode } from "../../../session/canvas/selection-actions";
+import { useSpaceStore } from "../../../session/space-store";
+import type { CanvasSceneInput } from "../../core/contracts/canvas-surface";
+import CanvasSurfaceHost from "../../engine-konva/host/CanvasSurfaceHost.vue";
+import { useCanvasToolStore } from "../../host/canvas-tool-store";
+import { useNodeOperationGate } from "../../host/use-node-operation-gate";
 import { createCanvasContentLayoutCoordinator } from "./canvas-content-layout-coordinator";
 import { createCanvasNodeContentPersistence } from "./canvas-node-content-persistence";
 import SpaceCanvasNodeContent from "./nodes/SpaceCanvasNodeContent.vue";

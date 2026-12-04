@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import type { LocalModelId } from "../../../shared/contracts/generated/ai/LocalModelId";
-import { useNodeOperationGate } from "../canvas/workbench/use-node-operation-gate";
+import { useNodeOperationGate } from "../canvas/host/use-node-operation-gate";
 import {
   MEDIA_ENRICHMENT_JOB_TYPES,
   useNodeEnrichmentStatus,
@@ -12,7 +12,8 @@ import {
 import type { SpaceTranscriptEdit } from "../model/media/knowledge";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { isSpaceMediaPayload } from "../model/nodes/capabilities";
-import { buildSourceReaderLocator, classifyReadableSource } from "../reading/source-reader-target";
+import { requestMediaAlignment } from "../session/media/transcription";
+import { buildSourceReaderLocator, classifyReadableSource } from "../session/source-reader-target";
 import { useSpaceStore } from "../session/space-store";
 import {
   editMediaChapter,
@@ -22,7 +23,6 @@ import {
   shiftMediaChapterStart,
 } from "./knowledge-editing";
 import { runLocalMediaTask } from "./run-local-media-task";
-import { requestMediaAlignment } from "./transcription";
 import { useMediaInsights } from "./use-media-insights";
 
 export function useMediaKnowledge(node: Ref<SpaceCanvasNode>) {

@@ -15,7 +15,7 @@ import "konva/lib/shapes/Rect";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Text";
 
-import type { CanvasPalette } from "../../workbench/use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasSceneRelation } from "../scene/canvas-scene";
 import { canvasRelationArrowheads, measureRelationLabelWidth } from "./connector-presentation";
 

@@ -5,7 +5,6 @@ import { computed, shallowRef, useTemplateRef, watch } from "vue";
 
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
 import { usePointerDrag } from "../../../../shared/ui/use-pointer-drag";
-import { useNodeAnnotations } from "../../knowledge/annotations/use-node-annotations";
 import type { KnowledgeLocation } from "../../model/knowledge/schema/chunk";
 import {
   resolveChunkRangeLocation,
@@ -14,12 +13,13 @@ import {
   resolveProseRangeLocation,
   resolveSlideRangeLocation,
   resolveWebsiteRangeLocation,
-} from "../reader-location-resolvers";
+} from "../../model/reading/reader-location-resolvers";
 import {
   defaultSourceLocation,
   type SourceReaderHost,
   type SourceReadingTarget,
-} from "../source-reader-target";
+} from "../../session/source-reader-target";
+import { useNodeAnnotations } from "../annotations/use-node-annotations";
 import { isSpreadsheetPayload } from "../spreadsheet-sheet-projection";
 import { useReadingChunks } from "../use-reading-chunks";
 import SpaceReaderInfoSurface from "./SpaceReaderInfoSurface.vue";

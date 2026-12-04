@@ -10,7 +10,7 @@ import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
-import { chooseSpaceTiptapImages } from "../tiptap-images";
+import { chooseSpaceTiptapImages } from "../../rich-text/tiptap-images";
 import { normalizeUrl } from "../url-validation";
 
 const IMAGE_PROTOCOLS = ["http:", "https:", "data:", "asset:"] as const;

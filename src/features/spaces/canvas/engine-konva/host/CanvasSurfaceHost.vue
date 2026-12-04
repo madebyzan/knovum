@@ -10,7 +10,7 @@ import type {
   CanvasJsonImportRequest,
 } from "../../../canvas-exchange/json-canvas-import-contract";
 import type { SpaceRelation } from "../../../model/relations/relation";
-import type { SpacePersistenceState } from "../../../workspace/persistence-state";
+import type { SpacePersistenceState } from "../../../session/persistence-state";
 import type { CanvasHostEvents } from "../../core/contracts/canvas-editor";
 import type { CanvasNodeContentSlotProps, CanvasSceneInput } from "../../core/contracts/canvas-surface";
 import type { CanvasTool } from "../../core/contracts/canvas-tool";

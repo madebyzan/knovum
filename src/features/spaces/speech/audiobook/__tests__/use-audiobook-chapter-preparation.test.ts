@@ -9,7 +9,7 @@ vi.mock("../../../../../foundation/ai/ai-runtime", () => ({
 }));
 
 const prepareStreamMock = vi.fn<(options: { text: string; target?: unknown }) => Promise<string>>();
-vi.mock("../../../../../foundation/ai/narration-preparation", () => ({
+vi.mock("../../../ai/narration-preparation", () => ({
   prepareNarrationScriptStream: (options: { text: string; target?: unknown }) => prepareStreamMock(options),
 }));
 

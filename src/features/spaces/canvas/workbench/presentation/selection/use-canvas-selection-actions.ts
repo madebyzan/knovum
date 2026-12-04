@@ -3,6 +3,8 @@ import { computed } from "vue";
 import type { AutoLayoutFlow } from "../../../../../../shared/contracts/generated/spaces/AutoLayoutFlow";
 import { useCanvasSelectionExport } from "../../../../export/presentation/use-canvas-selection-export";
 import { isSpaceSemanticNode } from "../../../../model/knowledge/semantic-node";
+import { getCanvasEditorSession } from "../../../../session/canvas/editor-session";
+import { openSpaceNode } from "../../../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../../../session/space-store";
 import type {
   CanvasAlignMode,
@@ -10,14 +12,12 @@ import type {
   CanvasLayerMove,
 } from "../../../core/contracts/canvas-editor-port";
 import type { CanvasNodeAppearance } from "../../../core/schema/document";
-import { getCanvasEditorSession } from "../../editor-session";
-import { openSpaceNode } from "../../selection-actions";
-import { useCanvasSelectionProjection } from "../../use-canvas-selection-projection";
-import { useContextDock } from "../../use-context-dock";
+import { canvasSelectionProductState } from "../../../host/presentation/selection/selection-product-state";
+import { useCanvasSelectionProjection } from "../../../host/use-canvas-selection-projection";
+import { useContextDock } from "../../../host/use-context-dock";
 import { useCanvasEditorProtection } from "../use-canvas-editor-protection";
 import { useCanvasOperationRunner } from "../use-canvas-operation-runner";
 import { createCanvasStructureSelectionActions } from "./canvas-structure-selection-actions";
-import { canvasSelectionProductState } from "./selection-product-state";
 import { useCanvasReparentActions } from "./use-canvas-reparent-actions";
 import { useCanvasSelectedMedia } from "./use-canvas-selected-media";
 

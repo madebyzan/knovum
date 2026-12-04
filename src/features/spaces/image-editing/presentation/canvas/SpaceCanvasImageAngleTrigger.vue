@@ -2,7 +2,7 @@
 import { Box } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
-import SpaceCanvasActionTrigger from "../../../canvas/workbench/presentation/SpaceCanvasActionTrigger.vue";
+import SpaceCanvasActionTrigger from "../../../canvas/host/presentation/SpaceCanvasActionTrigger.vue";
 
 defineProps<{ compact?: boolean; menuItem?: boolean }>();
 const emit = defineEmits<{ begin: [] }>();

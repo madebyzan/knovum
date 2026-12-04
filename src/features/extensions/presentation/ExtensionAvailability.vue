@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import { extensionAvailabilityQuery } from "../../../foundation/extensions/extension-query";
+import { extensionAvailabilityQuery } from "../../../foundation/extensions/extension-availability-query";
 const props = defineProps<{
   kind: "skills" | "connections";
   extensionId: string;

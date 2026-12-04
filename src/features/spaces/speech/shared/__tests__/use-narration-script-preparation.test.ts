@@ -10,7 +10,7 @@ vi.mock("../../../../../foundation/ai/ai-runtime", () => ({
 
 const prepareStreamMock =
   vi.fn<(options: { onEvent?: (event: { event: "delta"; text: string }) => void }) => Promise<string>>();
-vi.mock("../../../../../foundation/ai/narration-preparation", () => ({
+vi.mock("../../../ai/narration-preparation", () => ({
   prepareNarrationScriptStream: (options: { onEvent?: (event: { event: "delta"; text: string }) => void }) =>
     prepareStreamMock(options),
 }));

@@ -177,12 +177,12 @@ fn resolve_target(
         let inputs = request
             .input_snapshot
             .as_object_mut()
-            .ok_or("action-input-invalid: inputSnapshot must be an object")?;
+            .ok_or_else(|| AppError::action_input_invalid("inputSnapshot must be an object"))?;
         let targets = inputs
             .entry("targets")
             .or_insert_with(|| serde_json::json!({}))
             .as_object_mut()
-            .ok_or("action-input-invalid: targets must be an object")?;
+            .ok_or_else(|| AppError::action_input_invalid("targets must be an object"))?;
         let target = match targets.get(definition.id) {
             Some(value) => {
                 serde_json::from_value(value.clone()).map_err(crate::spaces::db::json_error)?

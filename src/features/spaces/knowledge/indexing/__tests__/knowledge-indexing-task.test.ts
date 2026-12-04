@@ -2,21 +2,21 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { KnowledgeIndexingProgress } from "../../../../../shared/contracts/generated/spaces/KnowledgeIndexingProgress";
-import type { KnowledgeIndexingInput } from "../../persistence/retrieval-index";
+import type { KnowledgeIndexingInput } from "../../../structure/indexing/retrieval-index";
 
 const mocks = vi.hoisted(() => ({
   indexKnowledgeRetrieval: vi.fn<(input: KnowledgeIndexingInput) => Promise<{ indexed: number }>>(),
   cancelKnowledgeIndexing: vi.fn<(spaceId: string) => Promise<void>>(),
 }));
 
-vi.mock("../../persistence/retrieval-index", () => ({
+vi.mock("../../../structure/indexing/retrieval-index", () => ({
   indexKnowledgeRetrieval: mocks.indexKnowledgeRetrieval,
   cancelKnowledgeIndexing: mocks.cancelKnowledgeIndexing,
 }));
 
 import { createAppError } from "../../../../../foundation/errors/app-error";
 import { useTaskStore } from "../../../../../foundation/tasks/task-store";
-import { isKnowledgeIndexingCancelled } from "../indexing-outcome";
+import { isKnowledgeIndexingCancelled } from "../../../structure/indexing/indexing-outcome";
 import { knowledgeIndexingTaskId, startKnowledgeIndexing } from "../start-indexing";
 
 /** Holds the pass open so the test can stream progress into the live task. */

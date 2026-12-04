@@ -5,13 +5,13 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { useAiSettingsStore } from "../../../foundation/ai/ai-settings-store";
-import { disableDesktopAgent, enableDesktopAgent } from "../../../foundation/ai/execution-settings";
 import { resetAiSettings } from "../../../foundation/ai/settings-mutations";
 import { useExecutionCatalogQuery } from "../../../foundation/ai/use-execution-catalog-query";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { ExternalAgentKind } from "../../../shared/contracts/generated/ai/ExternalAgentKind";
 import { confirmAction } from "../../../shared/ui/confirm-action";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
+import { disableDesktopAgent, enableDesktopAgent } from "../ai/execution-settings";
 import SettingsLoadFailure from "../presentation/SettingsLoadFailure.vue";
 import DesktopAgentsSettingsAction from "./ExternalAgentsSettingsAction.vue";
 import ExternalAgentAvailability from "./presentation/ExternalAgentAvailability.vue";

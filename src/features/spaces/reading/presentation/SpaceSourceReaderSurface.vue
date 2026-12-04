@@ -3,7 +3,7 @@ import { computed, inject, provide } from "vue";
 
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import { pdfDocumentPath } from "../../assets/file-presentation";
-import SpaceCitationPreview from "../../conversations/presentation/SpaceCitationPreview.vue";
+import SpaceCitationPreview from "../../knowledge/presentation/SpaceCitationPreview.vue";
 import {
   CONTENT_KIND_DESCRIPTORS,
   resolveReadingSurfaceKey,
@@ -12,7 +12,7 @@ import {
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import type { SourceReaderKind } from "../source-reader-target";
+import type { SourceReaderKind } from "../../session/source-reader-target";
 import { isSpreadsheetPayload } from "../spreadsheet-sheet-projection";
 import { READING_SURFACE_COMPONENTS } from "./reading-surface-registry";
 import type { SurfaceSelectionState } from "./use-reader-selection";

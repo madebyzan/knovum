@@ -1,6 +1,6 @@
 import { onBeforeUnmount, shallowRef, watch, type Ref, type ShallowRef } from "vue";
 
-import { normalizeBoxToPage, type PdfNormalizedRect } from "../../../pdf-rect-geometry";
+import { normalizeBoxToPage, type PdfNormalizedRect } from "../../../../model/reading/pdf-rect-geometry";
 
 export interface AreaMarqueeBox {
   left: number;
