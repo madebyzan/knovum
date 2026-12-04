@@ -5,7 +5,7 @@ import { computed } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { skillContentQuery } from "../../../../foundation/extensions/extension-query";
-import type { SkillRevision } from "../../../../shared/contracts/generated/SkillRevision";
+import type { SkillRevision } from "../../../../shared/contracts/generated/extensions/SkillRevision";
 import UiMarkdown from "../../../../shared/ui/UiMarkdown.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import ExtensionAvailability from "../../components/ExtensionAvailability.vue";

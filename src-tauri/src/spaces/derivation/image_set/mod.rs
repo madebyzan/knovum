@@ -101,7 +101,7 @@ async fn publish(
                 .await
                 .map_err(|settlement| {
                     AppError::new(
-                        "derivation_settlement_failed",
+                        crate::foundation::app_error::AppErrorCode::DerivationSettlementFailed,
                         format!(
                             "{}; Failed to persist the image set failure: {settlement}",
                             error.message

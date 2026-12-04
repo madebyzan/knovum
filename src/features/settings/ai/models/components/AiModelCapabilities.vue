@@ -4,9 +4,9 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { purposesWithoutCapability, routingDefaultsKey } from "../../../../../foundation/ai/ai-execution";
-import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ExecutionCapability";
-import type { ModelSpec } from "../../../../../shared/contracts/generated/ModelSpec";
-import type { RoutingPurpose } from "../../../../../shared/contracts/generated/RoutingPurpose";
+import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ModelSpec } from "../../../../../shared/contracts/generated/ai/ModelSpec";
+import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
 import { catalogCapabilities, SELECTABLE_CAPABILITIES } from "../capability-presentation";
 
 const capabilities = defineModel<ExecutionCapability[]>({ required: true });

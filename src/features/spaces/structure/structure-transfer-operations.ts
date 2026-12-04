@@ -1,6 +1,6 @@
-import type { SpaceEditorResource } from "../contracts/generated/SpaceEditorResource";
-import type { TransferSelectionRequest } from "../contracts/generated/TransferSelectionRequest";
-import type { TransferSelectionResponse } from "../contracts/generated/TransferSelectionResponse";
+import type { SpaceEditorResource } from "../../../shared/contracts/generated/spaces/SpaceEditorResource";
+import type { TransferSelectionRequest } from "../../../shared/contracts/generated/spaces/TransferSelectionRequest";
+import type { TransferSelectionResponse } from "../../../shared/contracts/generated/spaces/TransferSelectionResponse";
 import { invokeConfirmedMutation } from "./confirmed-mutation";
 
 export function moveStructureSelectionBetweenSpaces(

@@ -6,7 +6,7 @@ import AiReadinessNotice from "../../../../foundation/ai/AiReadinessNotice.vue";
 import ModelChoiceTrigger from "../../../../foundation/ai/ModelChoiceTrigger.vue";
 import { useAiReadiness } from "../../../../foundation/ai/use-ai-readiness";
 import { useLocalModelOptions } from "../../../../foundation/ai/use-model-choice-options";
-import type { LocalModelId } from "../../../../shared/contracts/generated/LocalModelId";
+import type { LocalModelId } from "../../../../shared/contracts/generated/ai/LocalModelId";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 
 const props = defineProps<{ disabled: boolean; canAlign: boolean; selectedCount: number }>();

@@ -4,11 +4,11 @@ import { admitAiRequirements } from "../../../foundation/ai/ai-readiness-admissi
 import { transformEditorTextStream } from "../../../foundation/ai/editor-transform";
 import { translateTextStream, type TranslationTarget } from "../../../foundation/ai/translation";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import type { EditorContextReference } from "../../../shared/contracts/generated/EditorContextReference";
-import type { EditorTransformAction } from "../../../shared/contracts/generated/EditorTransformAction";
-import type { RoutingPurpose } from "../../../shared/contracts/generated/RoutingPurpose";
-import type { TaskStreamEvent } from "../../../shared/contracts/generated/TaskStreamEvent";
-import type { TaskTarget } from "../../../shared/contracts/generated/TaskTarget";
+import type { EditorContextReference } from "../../../shared/contracts/generated/ai/EditorContextReference";
+import type { EditorTransformAction } from "../../../shared/contracts/generated/ai/EditorTransformAction";
+import type { RoutingPurpose } from "../../../shared/contracts/generated/ai/RoutingPurpose";
+import type { TaskStreamEvent } from "../../../shared/contracts/generated/ai/TaskStreamEvent";
+import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 import { extractEditorDocumentContext } from "./tiptap-ai-context";
 import type { RunningAction } from "./tiptap-writing-catalog";
 import type { EditorWritingJob, WritingSessionState } from "./tiptap-writing-session-state";

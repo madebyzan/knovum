@@ -7,9 +7,9 @@ import { defineComponent, h } from "vue";
 
 import { i18n } from "../../../../../../foundation/i18n/instance";
 import { availableWhen } from "../../../../../../shared/contracts/action-availability";
+import type { ImageExecutionTarget } from "../../../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
+import type { ImageOperationCapabilities } from "../../../../../../shared/contracts/generated/spaces/ImageOperationCapabilities";
 import { localModelAvailability } from "../../../../__tests__/support/image-operation-fixtures";
-import type { ImageExecutionTarget } from "../../../../contracts/generated/ImageExecutionTarget";
-import type { ImageOperationCapabilities } from "../../../../contracts/generated/ImageOperationCapabilities";
 import SpaceImageDirectAction from "../SpaceImageDirectAction.vue";
 
 const mocks = vi.hoisted(() => ({

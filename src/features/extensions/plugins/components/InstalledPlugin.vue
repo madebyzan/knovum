@@ -2,7 +2,7 @@
 import { Package } from "@lucide/vue";
 import { computed } from "vue";
 
-import type { PluginInstallation } from "../../../../shared/contracts/generated/PluginInstallation";
+import type { PluginInstallation } from "../../../../shared/contracts/generated/extensions/PluginInstallation";
 import ExtensionIdentity from "../../components/ExtensionIdentity.vue";
 import { usePluginLabels } from "../use-plugin-labels";
 import PluginActions from "./PluginActions.vue";

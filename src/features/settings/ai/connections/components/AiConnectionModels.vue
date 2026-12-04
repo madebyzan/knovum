@@ -5,10 +5,10 @@ import { useI18n } from "vue-i18n";
 
 import { requireProvider } from "../../../../../foundation/ai/providers";
 import type { AiModelSettings } from "../../../../../foundation/ai/schema/model-settings";
-import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/AiConnectionSettings";
-import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ExecutionCapability";
-import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ProviderDescriptor";
-import type { RoutingPurpose } from "../../../../../shared/contracts/generated/RoutingPurpose";
+import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
+import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
+import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import { CAPABILITY_LABEL_KEYS } from "../../models/capability-presentation";

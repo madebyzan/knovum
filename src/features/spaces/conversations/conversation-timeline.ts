@@ -1,4 +1,4 @@
-import type { ConversationMessage } from "../contracts/generated/ConversationMessage";
+import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
 import { isRunning, isUnfinished, type ActivityItem } from "./conversation-activity-items";
 import type { TranscriptStep } from "./conversation-transcript";
 

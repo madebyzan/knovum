@@ -1,4 +1,4 @@
-import type { RunObservation } from "../contracts/generated/RunObservation";
+import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
 
 export type RunListener = (run: RunObservation) => void;
 

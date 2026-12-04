@@ -153,7 +153,7 @@ pub(crate) fn create_image_request(
 /// Words alone decide a picture, so the words have to carry its frame.
 fn missing_frame() -> AppError {
     AppError::new(
-        "invalid_request",
+        crate::foundation::app_error::AppErrorCode::InvalidRequest,
         "A text-to-image request needs an aspect ratio",
     )
 }

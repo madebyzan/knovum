@@ -94,7 +94,10 @@ pub async fn open_main_window<R: Runtime>(app: AppHandle<R>) -> Result<(), AppEr
                 &app,
                 &format!("The main window could not be revealed: {error}"),
             );
-            Err(AppError::new("main_window_reveal_failed", error))
+            Err(AppError::new(
+                crate::foundation::app_error::AppErrorCode::MainWindowRevealFailed,
+                error,
+            ))
         }
     }
 }

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { shallowRef } from "vue";
 
-import type { ConnectorDefinition } from "../../../../shared/contracts/generated/ConnectorDefinition";
-import type { McpEndpoint } from "../../../../shared/contracts/generated/McpEndpoint";
+import type { ConnectorDefinition } from "../../../../shared/contracts/generated/extensions/ConnectorDefinition";
+import type { McpEndpoint } from "../../../../shared/contracts/generated/extensions/McpEndpoint";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import McpEndpointFields from "../../connections/components/McpEndpointFields.vue";
 import McpPublicFields from "../../connections/components/McpPublicFields.vue";

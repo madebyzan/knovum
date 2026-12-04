@@ -1,8 +1,8 @@
 import { ref, shallowRef } from "vue";
 
-import type { CanvasBackgroundPattern } from "../../../shared/contracts/generated/CanvasBackgroundPattern";
-import type { RelationKind } from "../contracts/generated/RelationKind";
-import type { RelationStatus } from "../contracts/generated/RelationStatus";
+import type { CanvasBackgroundPattern } from "../../../shared/contracts/generated/core/CanvasBackgroundPattern";
+import type { RelationKind } from "../../../shared/contracts/generated/spaces/RelationKind";
+import type { RelationStatus } from "../../../shared/contracts/generated/spaces/RelationStatus";
 import type { ConversationScope } from "../conversations/conversation-scope";
 import type { SpaceSavedViewFilter } from "../knowledge/model/saved-view-filter";
 import type { KnowledgeLocator } from "../knowledge/model/schema/chunk";

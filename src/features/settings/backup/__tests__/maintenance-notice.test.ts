@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { MaintenanceReceipt } from "../../contracts/generated/MaintenanceReceipt";
+import type { MaintenanceReceipt } from "../../../../shared/contracts/generated/settings/MaintenanceReceipt";
 import { showBackupMaintenanceNotice } from "../maintenance-notice";
 
 const calls = vi.hoisted(() => ({

@@ -2,8 +2,8 @@
 import { computed, shallowRef, watch, type DeepReadonly } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { VoiceProfileHistory } from "../../../../shared/contracts/generated/spaces/VoiceProfileHistory";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
-import type { VoiceProfileHistory } from "../../contracts/generated/VoiceProfileHistory";
 import { LABEL_BY_VOICE_ENGINE } from "../voice-options";
 import VoiceAudition from "./VoiceAudition.vue";
 

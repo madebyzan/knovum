@@ -6,7 +6,7 @@ import { defineStore } from "pinia";
 import { reactive, shallowRef } from "vue";
 import { z } from "zod";
 
-import type { DictationShortcutStatus } from "../../shared/contracts/generated/DictationShortcutStatus";
+import type { DictationShortcutStatus } from "../../shared/contracts/generated/dictation/DictationShortcutStatus";
 import { formatErrorDiagnostic } from "../errors/error-format";
 import { invokeCommand } from "../ipc/invoke-command";
 import { shortcutSettingsSchema, type ShortcutSettings } from "./schema/shortcut-settings";

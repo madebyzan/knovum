@@ -2,7 +2,7 @@ import { computed, onScopeDispose, readonly, shallowRef, type DeepReadonly } fro
 
 import { decodeAppError } from "../../../foundation/errors/app-error";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import type { SpeechProjectSnapshot } from "../contracts/generated/SpeechProjectSnapshot";
+import type { SpeechProjectSnapshot } from "../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import { observeResourceRun } from "../runs/resource-run-observation";
 import { useSpaceStore } from "../session/space-store";
 import { cancelSpeechGeneration, generateSpeechProject } from "./ipc";

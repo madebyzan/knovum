@@ -6,7 +6,7 @@ import { shallowRef } from "vue";
 import type * as VueI18n from "vue-i18n";
 
 import type { AiReadiness } from "../../../../../foundation/ai/ai-readiness";
-import type { LocalModelAvailability } from "../../../../../shared/contracts/generated/LocalModelAvailability";
+import type { LocalModelAvailability } from "../../../../../shared/contracts/generated/ai/LocalModelAvailability";
 import SpaceTranscriptAlignmentControl from "../SpaceTranscriptAlignmentControl.vue";
 
 const readiness = vi.hoisted(() => ({ current: undefined as unknown as { value: AiReadiness } }));

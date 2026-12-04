@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { effectScope, shallowRef } from "vue";
 
-import type { RunObservation } from "../../contracts/generated/RunObservation";
-import type { SpeechProjectSnapshot } from "../../contracts/generated/SpeechProjectSnapshot";
+import type { RunObservation } from "../../../../shared/contracts/generated/spaces/RunObservation";
+import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import type * as speechIpc from "../ipc";
 import { useSpeechGeneration } from "../use-speech-generation";
 

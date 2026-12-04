@@ -92,7 +92,7 @@ async fn cancellation_after_claim_rejects_completion_without_reserving_output() 
     .await
     .unwrap_err();
 
-    assert!(error.code == "attempt_stale");
+    assert!(error.code == crate::foundation::app_error::AppErrorCode::AttemptStale);
     let row: (String, String, i64, Option<i64>) = sqlx::query_as(
         "SELECT a.state,s.state,r.output_bytes,r.cancel_requested_at
          FROM spaces_run_attempts a JOIN spaces_run_steps s ON s.id=a.step_instance_id
@@ -125,7 +125,7 @@ async fn stale_run_epoch_rejects_completion_without_reserving_output() {
         .await
         .unwrap_err()
         .code
-            == "attempt_stale"
+            == crate::foundation::app_error::AppErrorCode::AttemptStale
     );
     let bytes: i64 = sqlx::query_scalar("SELECT output_bytes FROM spaces_runs WHERE id='run'")
         .fetch_one(&fixture.pool)
@@ -336,7 +336,7 @@ async fn cancellation_after_atomic_completion_is_rejected_as_already_complete() 
 async fn failure_policy_uses_codes_and_records_the_complete_envelope() {
     let fixture = executing_fixture().await;
     let error = crate::foundation::app_error::AppError::new(
-        "authentication_failed",
+        crate::foundation::app_error::AppErrorCode::AuthenticationFailed,
         "rate-limited: misleading prose",
     );
     super::fail_step(&fixture.pool, &fixture.claim, &error)
@@ -363,7 +363,10 @@ async fn failure_policy_uses_codes_and_records_the_complete_envelope() {
         serde_json::to_value(&error).unwrap()
     );
     assert!(super::retryable(
-        &crate::foundation::app_error::AppError::new("rate_limited", "Unrelated prose")
+        &crate::foundation::app_error::AppError::new(
+            crate::foundation::app_error::AppErrorCode::RateLimited,
+            "Unrelated prose"
+        )
     ));
     assert!(!super::retryable(&error));
 }

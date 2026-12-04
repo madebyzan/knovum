@@ -1,5 +1,5 @@
-import type { ConnectorDefinition } from "../../../shared/contracts/generated/ConnectorDefinition";
-import type { McpEndpoint } from "../../../shared/contracts/generated/McpEndpoint";
+import type { ConnectorDefinition } from "../../../shared/contracts/generated/extensions/ConnectorDefinition";
+import type { McpEndpoint } from "../../../shared/contracts/generated/extensions/McpEndpoint";
 
 export function connectorDraft(): ConnectorDefinition & { endpoint: McpEndpoint } {
   return {

@@ -5,10 +5,10 @@ import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { canRunAction } from "../../../../shared/contracts/action-availability";
+import type { ImageOperation } from "../../../../shared/contracts/generated/spaces/ImageOperation";
 import UiActionHelp from "../../../../shared/ui/UiActionHelp.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import type { ImageActionAvailability } from "../../canvas/presentation/images/image-action-availability";
-import type { ImageOperation } from "../../contracts/generated/ImageOperation";
 import type { ImageEdit } from "../image-edit";
 import { IMAGE_ANGLE_PITCH, IMAGE_ANGLE_YAW } from "./image-angle-range";
 import SpaceImageAnglePreview from "./SpaceImageAnglePreview.vue";

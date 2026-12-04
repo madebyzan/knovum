@@ -2,7 +2,7 @@ import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { ProviderModelOption } from "../../../../../../shared/contracts/generated/ProviderModelOption";
+import type { ProviderModelOption } from "../../../../../../shared/contracts/generated/ai/ProviderModelOption";
 
 const mocks = vi.hoisted(() => ({
   fetchProviderModels: vi.fn<(connectionId: string) => Promise<ProviderModelOption[]>>(),

@@ -3,7 +3,7 @@ import { expect, it, onTestFinished } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
-import type { SpeechProjectSnapshot } from "../../../contracts/generated/SpeechProjectSnapshot";
+import type { SpeechProjectSnapshot } from "../../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import SpeechProjectEditor from "../SpeechProjectEditor.vue";
 

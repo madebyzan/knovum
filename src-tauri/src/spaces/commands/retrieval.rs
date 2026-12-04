@@ -45,7 +45,7 @@ pub async fn index_knowledge<R: Runtime>(
         }
         // So is finding the Space already being indexed: the work this call asked for is in flight.
         Err(error) if error == retrieval::indexing_control::BUSY => Err(AppError::new(
-            "knowledge_indexing_busy",
+            crate::foundation::app_error::AppErrorCode::KnowledgeIndexingBusy,
             "This space is already being indexed",
         )),
         Err(error) => Err(error.into()),

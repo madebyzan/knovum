@@ -50,7 +50,7 @@ describe("producer cancellation authority", () => {
     "settles processing from the producer after cancellation is %s",
     async (cancellation) => {
       const tasks = useTaskStore();
-      const failure = createAppError("asset_processing_failed", "decoder crashed");
+      const failure = createAppError("operation_failed", "decoder crashed");
       const producer = deferred<never>();
       if (cancellation === "rejected")
         assets.cancelProcessing.mockRejectedValueOnce(new Error("cancel rejected"));
@@ -73,7 +73,7 @@ describe("producer cancellation authority", () => {
       const tasks = useTaskStore();
       const taskId = "task";
       tasks.restoreRunning({ id: taskId, title: "Import", startedAt: Date.now() });
-      const failure = createAppError("asset_copy_failed", "copy failed");
+      const failure = createAppError("operation_failed", "copy failed");
       const producer = deferred<{ path: string }>();
       if (cancellation === "rejected")
         assets.cancelImport.mockRejectedValueOnce(new Error("cancel rejected"));
@@ -94,7 +94,7 @@ describe("producer cancellation authority", () => {
     "does not convert a media failure after cancellation is %s",
     async (cancellation) => {
       const tasks = useTaskStore();
-      const failure = createAppError("media_import_failed", "download failed");
+      const failure = createAppError("operation_failed", "download failed");
       const producer = deferred<never>();
       if (cancellation === "rejected") media.cancel.mockRejectedValueOnce(new Error("cancel rejected"));
       media.request.mockReturnValueOnce(producer.promise);

@@ -3,7 +3,7 @@ import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { defineComponent, shallowRef } from "vue";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
-import type { LocalModelAvailability } from "../../../../../shared/contracts/generated/LocalModelAvailability";
+import type { LocalModelAvailability } from "../../../../../shared/contracts/generated/ai/LocalModelAvailability";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
 import LocalModelCapability from "../components/LocalModelCapability.vue";
 import LocalModelsSettings from "../components/LocalModelsSettings.vue";

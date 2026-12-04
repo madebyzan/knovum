@@ -3,8 +3,8 @@ import { ImageOff, Maximize2 } from "@lucide/vue";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { formatBytes } from "../../../../../foundation/format/bytes";
 import UiSkeleton from "../../../../../shared/ui/UiSkeleton.vue";
-import { formatByteSize } from "../../format-byte-size";
 import { spaceAssetSource } from "../../node-preview-source";
 import type { DocumentResourceProjection } from "./document-resource-projection";
 
@@ -81,7 +81,7 @@ watch(source, () => {
         </strong>
         <span class="mt-0.5 block truncate text-caption-sm text-fg-on-image/80 drop-shadow-sm">
           {{ item.resource.width }} × {{ item.resource.height }} ·
-          {{ formatByteSize(item.resource.byteSize) }}
+          {{ formatBytes(item.resource.byteSize) }}
         </span>
       </div>
     </div>

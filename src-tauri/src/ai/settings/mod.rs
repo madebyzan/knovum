@@ -125,7 +125,12 @@ fn ensure_enabled(
         .iter()
         .any(|agent| agent.kind == kind && agent.enabled)
         .then_some(())
-        .ok_or_else(|| AppError::new("agent_unavailable", "Desktop Agent is not enabled"))
+        .ok_or_else(|| {
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::AgentUnavailable,
+                "Desktop Agent is not enabled",
+            )
+        })
 }
 
 pub(crate) fn load_connection<R: Runtime>(

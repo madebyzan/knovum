@@ -1,5 +1,5 @@
 import type { ActionAvailability } from "../../../../../shared/contracts/action-availability";
-import type { ImageOperationCapability } from "../../../contracts/generated/ImageOperationCapability";
+import type { ImageOperationCapability } from "../../../../../shared/contracts/generated/spaces/ImageOperationCapability";
 
 export type ImageActionReason =
   | "image_preparing"

@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/vue-query";
 import { z } from "zod";
 
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { InstalledFont } from "../contracts/generated/InstalledFont";
+import type { InstalledFont } from "../../../shared/contracts/generated/spaces/InstalledFont";
 
 const installedFontSchema: z.ZodType<InstalledFont> = z
   .object({

@@ -1,9 +1,9 @@
 import { cloneDeep } from "es-toolkit";
 import { shallowRef, type DeepReadonly } from "vue";
 
-import type { AudiobookMetadata } from "../contracts/generated/AudiobookMetadata";
-import type { AudiobookOutputConfig } from "../contracts/generated/AudiobookOutputConfig";
-import type { WavPrecision } from "../contracts/generated/WavPrecision";
+import type { AudiobookMetadata } from "../../../shared/contracts/generated/spaces/AudiobookMetadata";
+import type { AudiobookOutputConfig } from "../../../shared/contracts/generated/spaces/AudiobookOutputConfig";
+import type { WavPrecision } from "../../../shared/contracts/generated/spaces/WavPrecision";
 
 export function useAudiobookOutput() {
   const format = shallowRef<"wav" | "mp3" | "m4b">("m4b");

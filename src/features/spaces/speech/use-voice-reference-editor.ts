@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import { preferredLocalModel } from "../../../foundation/ai/local-model-choice";
 import { decodeAppError } from "../../../foundation/errors/app-error";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import type { PreparedVoiceReference } from "../contracts/generated/PreparedVoiceReference";
+import type { PreparedVoiceReference } from "../../../shared/contracts/generated/spaces/PreparedVoiceReference";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { cancelSpeechGeneration } from "./ipc";
 import { authorizeVoiceReferenceSource, prepareVoiceReference } from "./voice-reference-ipc";

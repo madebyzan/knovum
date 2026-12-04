@@ -1,5 +1,5 @@
-import type { ExternalContentSource } from "../contracts/generated/ExternalContentSource";
-import type { PreparedSpaceImport } from "../contracts/generated/PreparedSpaceImport";
+import type { ExternalContentSource } from "../../../shared/contracts/generated/spaces/ExternalContentSource";
+import type { PreparedSpaceImport } from "../../../shared/contracts/generated/spaces/PreparedSpaceImport";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import type { NodePayloadChangeInput } from "../nodes/node-operations";

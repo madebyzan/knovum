@@ -1,9 +1,9 @@
 import { computed, shallowRef, watch, type DeepReadonly } from "vue";
 
-import type { SaveSpeechProjectRevisionRequest } from "../contracts/generated/SaveSpeechProjectRevisionRequest";
-import type { SpeechProjectSnapshot } from "../contracts/generated/SpeechProjectSnapshot";
-import type { VoiceLibraryRevision } from "../contracts/generated/VoiceLibraryRevision";
-import type { WavPrecision } from "../contracts/generated/WavPrecision";
+import type { SaveSpeechProjectRevisionRequest } from "../../../shared/contracts/generated/spaces/SaveSpeechProjectRevisionRequest";
+import type { SpeechProjectSnapshot } from "../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
+import type { VoiceLibraryRevision } from "../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
+import type { WavPrecision } from "../../../shared/contracts/generated/spaces/WavPrecision";
 import { usePronunciationLexicon } from "./use-pronunciation-lexicon";
 import { useSpeechDraftChanges } from "./use-speech-draft-changes";
 import {

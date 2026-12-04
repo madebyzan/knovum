@@ -1,6 +1,6 @@
-import type { SpeechMediaSource } from "../contracts/generated/SpeechMediaSource";
-import type { SpeechSourceSeparationPublication } from "../contracts/generated/SpeechSourceSeparationPublication";
-import type { VideoDubbingOutputConfig } from "../contracts/generated/VideoDubbingOutputConfig";
+import type { SpeechMediaSource } from "../../../shared/contracts/generated/spaces/SpeechMediaSource";
+import type { SpeechSourceSeparationPublication } from "../../../shared/contracts/generated/spaces/SpeechSourceSeparationPublication";
+import type { VideoDubbingOutputConfig } from "../../../shared/contracts/generated/spaces/VideoDubbingOutputConfig";
 
 export function usesAutoVideoBackground(config: VideoDubbingOutputConfig): boolean {
   return (

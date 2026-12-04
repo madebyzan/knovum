@@ -20,7 +20,7 @@ use crate::{
 
 #[derive(Clone, Copy, Serialize, PartialEq, Eq, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum SignalWarningKind {
     Empty,
     Silence,
@@ -32,7 +32,7 @@ pub enum SignalWarningKind {
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SignalWarning {
     pub kind: SignalWarningKind,
     pub start_ms: u64,
@@ -41,7 +41,7 @@ pub struct SignalWarning {
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpeechSignalReport {
     pub scanned_duration_ms: u64,
     pub truncated: bool,

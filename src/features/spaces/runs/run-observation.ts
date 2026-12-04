@@ -1,7 +1,7 @@
 import { Channel } from "@tauri-apps/api/core";
 
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { RunObservation } from "../contracts/generated/RunObservation";
+import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
 
 interface RunObserver {
   update(run: RunObservation): void;

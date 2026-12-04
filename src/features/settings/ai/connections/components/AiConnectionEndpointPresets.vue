@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { ProviderEndpointPreset } from "../../../../../shared/contracts/generated/ProviderEndpointPreset";
+import type { ProviderEndpointPreset } from "../../../../../shared/contracts/generated/ai/ProviderEndpointPreset";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
 
 const props = defineProps<{

@@ -3,7 +3,7 @@ import { computed, ref, shallowRef, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
-import type { LocalModelId } from "../../../shared/contracts/generated/LocalModelId";
+import type { LocalModelId } from "../../../shared/contracts/generated/ai/LocalModelId";
 import { useNodeOperationGate } from "../canvas/use-node-operation-gate";
 import {
   MEDIA_ENRICHMENT_JOB_TYPES,

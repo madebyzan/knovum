@@ -1,8 +1,8 @@
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
-import type { ExternalAgentDescriptor } from "../../../../../shared/contracts/generated/ExternalAgentDescriptor";
-import type { ExternalAgentInstallation } from "../../../../../shared/contracts/generated/ExternalAgentInstallation";
+import type { ExternalAgentDescriptor } from "../../../../../shared/contracts/generated/ai/ExternalAgentDescriptor";
+import type { ExternalAgentInstallation } from "../../../../../shared/contracts/generated/ai/ExternalAgentInstallation";
 import ExternalAgentAvailability from "../ExternalAgentAvailability.vue";
 
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));

@@ -132,7 +132,7 @@ async fn failed_chunk_cancels_and_drains_started_sessions_without_hiding_the_err
             if position == 1 {
                 self.settled.fetch_add(1, Ordering::SeqCst);
                 return Err(crate::foundation::app_error::AppError::new(
-                    "authentication_failed",
+                    crate::foundation::app_error::AppErrorCode::AuthenticationFailed,
                     "Login required",
                 ));
             }
@@ -157,7 +157,10 @@ async fn failed_chunk_cancels_and_drains_started_sessions_without_hiding_the_err
     )
     .await
     .unwrap_err();
-    assert!(error.code == "authentication_failed", "{error}");
+    assert!(
+        error.code == crate::foundation::app_error::AppErrorCode::AuthenticationFailed,
+        "{error}"
+    );
     assert_eq!(executor.started.load(Ordering::SeqCst), 2);
     assert_eq!(executor.settled.load(Ordering::SeqCst), 2);
     assert!(knowledge.get("insights").is_none());

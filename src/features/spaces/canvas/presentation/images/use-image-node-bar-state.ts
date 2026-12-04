@@ -1,8 +1,8 @@
 import { computed, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
 
 import { availableWhen, canRunAction } from "../../../../../shared/contracts/action-availability";
+import type { ImageExecutionTarget } from "../../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
 import { useImageCommentSessionStore } from "../../../comments/image-comment-session-store";
-import type { ImageExecutionTarget } from "../../../contracts/generated/ImageExecutionTarget";
 import type {
   CreationIntentDecisions,
   CreationIntentId,

@@ -1,4 +1,4 @@
-import type { SpeechPreviewAudioChunk } from "../contracts/generated/SpeechPreviewAudioChunk";
+import type { SpeechPreviewAudioChunk } from "../../../shared/contracts/generated/spaces/SpeechPreviewAudioChunk";
 
 const MAX_QUEUED_BYTES = 16 * 1024 * 1024;
 const MAX_AUDIO_AHEAD_SECONDS = 120;

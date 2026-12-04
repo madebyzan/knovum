@@ -7,8 +7,8 @@ import { useI18n } from "vue-i18n";
 
 import { CANVAS_PATTERN_LABEL_KEY } from "../../../../foundation/preferences/canvas-options";
 import { usePreferencesStore } from "../../../../foundation/preferences/preferences-store";
-import type { CanvasBackgroundPattern } from "../../../../shared/contracts/generated/CanvasBackgroundPattern";
-import { canvasBackgroundPatterns } from "../../../../shared/contracts/generated/contract-values";
+import type { CanvasBackgroundPattern } from "../../../../shared/contracts/generated/core/CanvasBackgroundPattern";
+import { canvasBackgroundPatterns } from "../../../../shared/contracts/generated/core/contract-values";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import { useSpaceStore } from "../../session/space-store";
 

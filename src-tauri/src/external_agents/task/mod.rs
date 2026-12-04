@@ -104,7 +104,7 @@ async fn run_agent_session(app: &AppHandle, run: AgentSessionRun) -> AppResult<(
     let reason = outcome?;
     if reason != agent_client_protocol::schema::v1::StopReason::EndTurn {
         return Err(AppError::new(
-            "invalid_response",
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
             format!("Desktop Agent did not complete its task: {reason:?}"),
         ));
     }
@@ -160,7 +160,7 @@ pub(crate) async fn complete(
         .clone();
     if text.trim().is_empty() {
         return Err(AppError::new(
-            "invalid_response",
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
             "Desktop Agent result contains no content",
         ));
     }
@@ -218,7 +218,7 @@ pub(crate) async fn complete_stream(
         .clone();
     if output.trim().is_empty() {
         return Err(AppError::new(
-            "invalid_response",
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
             "Desktop Agent result contains no content",
         ));
     }

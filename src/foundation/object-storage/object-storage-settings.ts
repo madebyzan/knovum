@@ -2,7 +2,7 @@ import { LazyStore } from "@tauri-apps/plugin-store";
 import { isNil } from "es-toolkit";
 import { z } from "zod";
 
-import type { ObjectStorageSettings } from "../../shared/contracts/generated/ObjectStorageSettings";
+import type { ObjectStorageSettings } from "../../shared/contracts/generated/settings/ObjectStorageSettings";
 import { invokeCommand } from "../ipc/invoke-command";
 import { objectStorageSettingsSchema } from "./schema/object-storage-settings";
 

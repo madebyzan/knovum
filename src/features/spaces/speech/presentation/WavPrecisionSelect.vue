@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 
+import type { WavPrecision } from "../../../../shared/contracts/generated/spaces/WavPrecision";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
-import type { WavPrecision } from "../../contracts/generated/WavPrecision";
 
 defineProps<{ disabled?: boolean }>();
 const model = defineModel<WavPrecision>({ required: true });

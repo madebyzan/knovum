@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { defineComponent, effectScope, shallowRef } from "vue";
 
 import { i18n } from "../../../../foundation/i18n/instance";
-import type { SpeechSignalReport } from "../../contracts/generated/SpeechSignalReport";
+import type { SpeechSignalReport } from "../../../../shared/contracts/generated/spaces/SpeechSignalReport";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { ImportedAudiobookScript } from "../audiobook-script";
 

@@ -4,7 +4,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { computed, shallowRef, useId } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import type { McpEndpoint } from "../../../../shared/contracts/generated/McpEndpoint";
+import type { McpEndpoint } from "../../../../shared/contracts/generated/extensions/McpEndpoint";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import McpArguments from "./McpArguments.vue";

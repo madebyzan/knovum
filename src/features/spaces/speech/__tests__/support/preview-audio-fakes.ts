@@ -1,4 +1,4 @@
-import type { SpeechPreviewAudioChunk } from "../../../contracts/generated/SpeechPreviewAudioChunk";
+import type { SpeechPreviewAudioChunk } from "../../../../../shared/contracts/generated/spaces/SpeechPreviewAudioChunk";
 
 export class FakeAudioBuffer {
   samples: Float32Array | undefined;

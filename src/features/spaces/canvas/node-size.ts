@@ -1,6 +1,6 @@
 import { pick } from "es-toolkit";
 
-import { contentFootprints } from "../contracts/generated/contract-values";
+import { contentFootprints } from "../../../shared/contracts/generated/spaces/contract-values";
 import { rotatedImageSize } from "../image-editing/image-edit";
 import type { SpaceNodePayload, SpaceNodeKind } from "../model/nodes/node-payload";
 

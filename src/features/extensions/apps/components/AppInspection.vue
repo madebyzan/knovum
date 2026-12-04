@@ -3,7 +3,7 @@ import { Plug } from "@lucide/vue";
 import { computed } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import type { ConnectorDefinition } from "../../../../shared/contracts/generated/ConnectorDefinition";
+import type { ConnectorDefinition } from "../../../../shared/contracts/generated/extensions/ConnectorDefinition";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import ExtensionInspectionHeader from "../../components/ExtensionInspectionHeader.vue";
 import McpConnectionSettings from "../../connections/components/McpConnectionSettings.vue";

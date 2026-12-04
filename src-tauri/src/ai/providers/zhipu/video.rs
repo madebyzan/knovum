@@ -34,11 +34,19 @@ impl VideoGenerationCapability for ZhipuVideoAdapter {
                 .json(&payload)
                 .send()
                 .await
-                .map_err(|e| AppError::new("provider_request_failed", e.to_string()))?;
+                .map_err(|e| {
+                    AppError::new(
+                        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+                        e.to_string(),
+                    )
+                })?;
 
             if !submission_response.status().is_success() {
                 let error_text = response::read_text(submission_response).await?;
-                return Err(AppError::new("provider_request_failed", error_text));
+                return Err(AppError::new(
+                    crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+                    error_text,
+                ));
             }
 
             let init_val: serde_json::Value =
@@ -46,7 +54,12 @@ impl VideoGenerationCapability for ZhipuVideoAdapter {
 
             let task_id = init_val["id"]
                 .as_str()
-                .ok_or_else(|| AppError::new("invalid_response", "Missing Zhipu task ID"))?
+                .ok_or_else(|| {
+                    AppError::new(
+                        crate::foundation::app_error::AppErrorCode::InvalidResponse,
+                        "Missing Zhipu task ID",
+                    )
+                })?
                 .to_string();
 
             Ok(VideoGenerationSubmission {
@@ -73,11 +86,19 @@ impl VideoGenerationCapability for ZhipuVideoAdapter {
                 .bearer_auth(api_key)
                 .send()
                 .await
-                .map_err(|e| AppError::new("provider_request_failed", e.to_string()))?;
+                .map_err(|e| {
+                    AppError::new(
+                        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+                        e.to_string(),
+                    )
+                })?;
 
             if !query_response.status().is_success() {
                 let error_text = response::read_text(query_response).await?;
-                return Err(AppError::new("provider_request_failed", error_text));
+                return Err(AppError::new(
+                    crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+                    error_text,
+                ));
             }
 
             let val: serde_json::Value =
@@ -147,7 +168,12 @@ fn parse_status(status: &str, payload: &serde_json::Value) -> AppResult<VideoGen
         "SUCCESS" => {
             let video_url = payload["video_result"][0]["url"]
                 .as_str()
-                .ok_or_else(|| AppError::new("invalid_response", "Missing video URL"))?
+                .ok_or_else(|| {
+                    AppError::new(
+                        crate::foundation::app_error::AppErrorCode::InvalidResponse,
+                        "Missing video URL",
+                    )
+                })?
                 .to_string();
             Ok(VideoGenerationStatus::Succeeded { video_url })
         }
@@ -156,7 +182,7 @@ fn parse_status(status: &str, payload: &serde_json::Value) -> AppResult<VideoGen
         }),
         "PROCESSING" => Ok(VideoGenerationStatus::Processing { progress_pct: None }),
         _ => Err(AppError::new(
-            "invalid_response",
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
             "Zhipu returned an unknown video task status",
         )),
     }

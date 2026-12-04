@@ -2,7 +2,7 @@ use serde::Serialize;
 
 #[derive(serde::Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct MediaTranscript {
     pub(crate) id: String,
     pub(crate) source_revision: String,
@@ -23,6 +23,7 @@ pub(crate) struct MediaTranscript {
 }
 
 #[derive(serde::Deserialize, Serialize, ts_rs::TS)]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct SubtitleCue {
     pub(crate) start_ms: u64,
@@ -32,7 +33,7 @@ pub(crate) struct SubtitleCue {
 
 #[derive(serde::Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct NormalizedTranscriptSegment {
     pub(crate) id: String,
     pub(crate) revision: u32,
@@ -47,7 +48,7 @@ pub(crate) struct NormalizedTranscriptSegment {
 
 #[derive(serde::Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct TranscriptUnit {
     pub(crate) id: String,
     pub(crate) text: String,
@@ -62,7 +63,7 @@ pub(crate) struct TranscriptUnit {
 
 #[derive(serde::Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct TranscriptProvenance {
     pub(crate) engine_id: String,
     pub(crate) model_spec_id: String,
@@ -72,7 +73,7 @@ pub(crate) struct TranscriptProvenance {
 
 #[derive(serde::Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct TranscriptAlignmentProvenance {
     pub(crate) engine_id: String,
     pub(crate) model_spec_id: String,
@@ -82,7 +83,7 @@ pub(crate) struct TranscriptAlignmentProvenance {
 
 #[derive(serde::Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct TranscriptDiarizationProvenance {
     pub(crate) engine_id: String,
     pub(crate) model_spec_id: String,
@@ -92,7 +93,7 @@ pub(crate) struct TranscriptDiarizationProvenance {
 
 #[derive(serde::Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct SpeakerTrack {
     pub(crate) speaker_id: String,
     pub(crate) turns: Vec<SpeakerTurn>,
@@ -100,13 +101,14 @@ pub(crate) struct SpeakerTrack {
 
 #[derive(serde::Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct SpeakerTurn {
     pub(crate) start_ms: u64,
     pub(crate) end_ms: u64,
 }
 
 #[derive(Clone, Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct TranscriptSegment {
     pub(crate) start_ms: u64,

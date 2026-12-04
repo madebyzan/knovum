@@ -2,8 +2,8 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { UsagePurpose } from "../../../shared/contracts/generated/UsagePurpose";
-import type { UsageReport } from "../../../shared/contracts/generated/UsageReport";
+import type { UsagePurpose } from "../../../shared/contracts/generated/ai/UsagePurpose";
+import type { UsageReport } from "../../../shared/contracts/generated/ai/UsageReport";
 
 const props = defineProps<{ report: UsageReport }>();
 const { n, t } = useI18n();

@@ -6,7 +6,7 @@ import {
   ApplicationLeaveCancelled,
   isApplicationLeaveCancelled,
 } from "../../shared/contracts/application-leave";
-import type { AppExitRequest } from "../../shared/contracts/generated/AppExitRequest";
+import type { AppExitRequest } from "../../shared/contracts/generated/core/AppExitRequest";
 import { formatErrorDiagnostic, getErrorMessage } from "../errors/error-format";
 import { i18n } from "../i18n/instance";
 import { invokeCommand } from "../ipc/invoke-command";

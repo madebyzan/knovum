@@ -97,7 +97,7 @@ async fn apply_node_change(
         // The Renderer recovers from a stale node by re-reading the projection, so it decides on
         // this stable code rather than on the wording of the message.
         return Err(AppError::new(
-            "node_content_stale",
+            crate::foundation::app_error::AppErrorCode::NodeContentStale,
             format!(
                 "Space node {} changed before this edit was saved",
                 change.id

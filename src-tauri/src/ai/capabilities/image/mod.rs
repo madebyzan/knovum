@@ -76,7 +76,10 @@ pub async fn generate(
 /// picture is inside the model's own budget.
 fn validate(request: &ImageGenerationRequest, spec: &ImageModelSpec) -> AppResult<ImageInputMode> {
     if request.prompt.trim().is_empty() {
-        return Err(AppError::new("invalid_request", "Image prompt is required"));
+        return Err(AppError::new(
+            crate::foundation::app_error::AppErrorCode::InvalidRequest,
+            "Image prompt is required",
+        ));
     }
     let model = request.target.model();
     let mode = ImageInputMode::of(request.references.len());
@@ -93,7 +96,7 @@ fn validate(request: &ImageGenerationRequest, spec: &ImageModelSpec) -> AppResul
         // Words alone decide the picture, so the words have to carry its frame.
         None if mode == ImageInputMode::TextToImage => {
             return Err(AppError::new(
-                "invalid_request",
+                crate::foundation::app_error::AppErrorCode::InvalidRequest,
                 "A text-to-image request needs an aspect ratio",
             ))
         }

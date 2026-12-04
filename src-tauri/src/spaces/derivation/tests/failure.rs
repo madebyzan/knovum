@@ -61,12 +61,15 @@ async fn database_settlement_failure_retains_the_producer_error_code_and_both_ca
     sqlx::query("CREATE TRIGGER reject_failure BEFORE UPDATE ON spaces_knowledge_derivations BEGIN SELECT RAISE(ABORT,'settlement unavailable'); END")
         .execute(&pool).await.unwrap();
     let primary = crate::foundation::app_error::AppError::new(
-        "provider_request_failed",
+        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
         "generation rejected",
     );
     let settlement = fail_messages(&pool, &["first".into()], &primary.message).await;
     let error = super::super::failure::with_settlement(primary, settlement);
-    assert_eq!(error.code, "provider_request_failed");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed
+    );
     assert!(error.message.contains("generation rejected"));
     assert!(error.message.contains("settlement unavailable"));
     let state: String =

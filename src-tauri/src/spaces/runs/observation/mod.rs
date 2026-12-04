@@ -7,7 +7,7 @@ use super::{RunEventKind, StepState, WaitReason};
 use crate::spaces::db;
 
 #[derive(Clone, Debug, Serialize, TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/StepObservation.ts")]
+#[ts(export_to = "spaces/StepObservation.ts")]
 #[serde(rename_all = "camelCase")]
 pub struct StepObservation {
     pub id: String,
@@ -24,7 +24,7 @@ pub struct StepObservation {
 }
 
 #[derive(Clone, Debug, Serialize, TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/RunEvent.ts")]
+#[ts(export_to = "spaces/RunEvent.ts")]
 #[serde(rename_all = "camelCase")]
 pub struct RunEvent {
     pub sequence: i64,
@@ -64,54 +64,6 @@ pub async fn list_events(
     .await
     .map_err(db::sql_error)?;
     rows.iter().map(parse_event).collect()
-}
-
-pub async fn diagnostic_bundle(pool: &SqlitePool, run_id: &str) -> Result<Value, String> {
-    let run = super::repository::load_run(pool, run_id).await?;
-    let steps = list_steps(pool, run_id).await?;
-    let events = list_events(pool, run_id, 0).await?;
-    Ok(serde_json::json!({
-        "schemaVersion": 1,
-        "redaction": "content_digests_only",
-        "run": run,
-        "steps": steps.into_iter().map(|step| serde_json::json!({
-            "id": step.id,
-            "definitionNodeId": step.definition_node_id,
-            "instancePath": step.instance_path,
-            "nodeKind": step.node_kind,
-            "state": step.state,
-            "stateVersion": step.state_version,
-            "waitReason": step.wait_reason,
-            "resolvedInput": value_fingerprint(&step.resolved_input),
-            "output": step.output.as_ref().map(value_fingerprint),
-            "updatedAt": step.updated_at,
-        })).collect::<Vec<_>>(),
-        "events": events.into_iter().map(|event| serde_json::json!({
-            "sequence": event.sequence,
-            "stepInstanceId": event.step_instance_id,
-            "attemptId": event.attempt_id,
-            "kind": event.kind,
-            "payload": value_fingerprint(&event.payload),
-            "createdAt": event.created_at,
-        })).collect::<Vec<_>>(),
-    }))
-}
-
-fn value_fingerprint(value: &Value) -> Value {
-    use sha2::Digest;
-    let encoded = serde_json::to_vec(value).expect("serde_json::Value always serializes to JSON");
-    serde_json::json!({
-        "jsonType": match value {
-            Value::Null => "null",
-            Value::Bool(_) => "boolean",
-            Value::Number(_) => "number",
-            Value::String(_) => "string",
-            Value::Array(_) => "array",
-            Value::Object(_) => "object",
-        },
-        "bytes": encoded.len(),
-        "sha256": hex::encode(sha2::Sha256::digest(encoded)),
-    })
 }
 
 fn parse_step(row: &sqlx::sqlite::SqliteRow) -> Result<StepObservation, String> {

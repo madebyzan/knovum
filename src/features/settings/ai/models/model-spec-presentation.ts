@@ -2,9 +2,9 @@ import { Film, Image as ImageIcon } from "@lucide/vue";
 import type { Component } from "vue";
 
 import { formatBytes } from "../../../../foundation/format/bytes";
-import type { ExecutionCapability } from "../../../../shared/contracts/generated/ExecutionCapability";
-import type { ModelSpec } from "../../../../shared/contracts/generated/ModelSpec";
-import type { ModelSpecProvenance } from "../../../../shared/contracts/generated/ModelSpecProvenance";
+import type { ExecutionCapability } from "../../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ModelSpec } from "../../../../shared/contracts/generated/ai/ModelSpec";
+import type { ModelSpecProvenance } from "../../../../shared/contracts/generated/ai/ModelSpecProvenance";
 
 const SEPARATOR = " · ";
 

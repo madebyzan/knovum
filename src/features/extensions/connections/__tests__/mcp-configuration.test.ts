@@ -3,7 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { i18n } from "../../../../foundation/i18n/instance";
-import type { McpConnection } from "../../../../shared/contracts/generated/McpConnection";
+import type { McpConnection } from "../../../../shared/contracts/generated/extensions/McpConnection";
 import type { SettingsLeaveParticipant } from "../../../../shared/contracts/settings-leave";
 import { settingsLeaveCoordinatorKey } from "../../../../shared/contracts/settings-leave";
 import { connectorFixture, mcpConnectionFixture } from "../../__tests__/support/connector-fixtures";

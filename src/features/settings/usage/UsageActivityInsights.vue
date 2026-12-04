@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { UsageReport } from "../../../shared/contracts/generated/UsageReport";
+import type { UsageReport } from "../../../shared/contracts/generated/ai/UsageReport";
 
 const props = defineProps<{ metrics: UsageReport["metrics"] }>();
 const { locale, t } = useI18n();

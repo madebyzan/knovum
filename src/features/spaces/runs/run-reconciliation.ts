@@ -1,8 +1,8 @@
 import { i18n } from "../../../foundation/i18n/instance";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { ActiveTaskStatus } from "../../../foundation/tasks/task-model";
-import type { RunObservation } from "../contracts/generated/RunObservation";
-import type { StepObservation } from "../contracts/generated/StepObservation";
+import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
+import type { StepObservation } from "../../../shared/contracts/generated/spaces/StepObservation";
 import { runStateLabelKey } from "./run-state-label";
 
 /** Maps an unsettled Run's lifecycle state into its Task Center status. */

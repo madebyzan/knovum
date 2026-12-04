@@ -15,7 +15,7 @@ it("returns the latest persisted step failure message", async () => {
       stepInstanceId: "step",
       attemptId: "attempt-1",
       kind: "step_failed",
-      payload: { error: { code: "conversion_failed", message: "First attempt failed" } },
+      payload: { error: { code: "document_worker_failed", message: "First attempt failed" } },
       createdAt: 1,
     },
     {
@@ -25,7 +25,7 @@ it("returns the latest persisted step failure message", async () => {
       attemptId: "attempt-2",
       kind: "step_failed",
       payload: {
-        error: { code: "document_conversion_failed", message: "Document converter could not open the file" },
+        error: { code: "document_render_failed", message: "Document converter could not open the file" },
       },
       createdAt: 2,
     },
@@ -55,7 +55,7 @@ it("continues through capped event pages before selecting the latest failure", a
       stepInstanceId: "step",
       attemptId: "attempt",
       kind: "step_failed",
-      payload: { error: { code: "conversion_failed", message: "Final conversion failure" } },
+      payload: { error: { code: "document_render_failed", message: "Final conversion failure" } },
       createdAt: 1001,
     },
   ]);

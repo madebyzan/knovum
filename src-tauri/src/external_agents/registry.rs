@@ -38,8 +38,7 @@ pub(super) fn runtime(
         .iter()
         .find_map(|name| discovery::find_executable(name, path))
         .ok_or_else(|| {
-            AppError::new(
-                "agent_unavailable",
+            AppError::new(crate::foundation::app_error::AppErrorCode::AgentUnavailable,
                 format!("{} execution entry was not found in PATH ({}). A desktop application installation does not provide this entry automatically.",
                     agent.descriptor.display_name, agent.descriptor.executable_names.join(", ")),
             )
@@ -65,8 +64,7 @@ pub(super) fn runtime(
 
 fn node_adapter(package: &str, path: &str) -> AppResult<AcpAgentConfig> {
     let npx = discovery::find_executable("npx", path).ok_or_else(|| {
-        AppError::new(
-            "agent_unavailable",
+        AppError::new(crate::foundation::app_error::AppErrorCode::AgentUnavailable,
             "Node.js package runner (npx) was not found in PATH. Install Node.js to use this Agent.",
         )
     })?;

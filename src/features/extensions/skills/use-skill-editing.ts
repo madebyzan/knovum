@@ -10,7 +10,7 @@ import {
   deleteSkill,
 } from "../../../foundation/extensions/skill-operations";
 import { useSettingsEditorLeave } from "../../../foundation/lifecycle/use-settings-editor-leave";
-import type { SkillContent } from "../../../shared/contracts/generated/SkillContent";
+import type { SkillContent } from "../../../shared/contracts/generated/extensions/SkillContent";
 import { confirmAction } from "../../../shared/ui/confirm-action";
 import { useExtensionChanges } from "../use-extension-changes";
 

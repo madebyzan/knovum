@@ -7,7 +7,7 @@ mod separation;
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpeechMediaSource {
     pub asset_path: String,
     pub source_revision: String,
@@ -16,7 +16,7 @@ pub struct SpeechMediaSource {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct VideoDubbingOutputConfig {
     pub format: String,
     pub video: SpeechMediaSource,
@@ -33,7 +33,7 @@ pub struct VideoDubbingOutputConfig {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SourceDialogueInterval {
     pub start_ms: u64,
     pub end_ms: u64,
@@ -41,7 +41,7 @@ pub struct SourceDialogueInterval {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SourceSeparationProvenance {
     pub separation_id: String,
     pub model_spec_id: String,
@@ -50,7 +50,7 @@ pub struct SourceSeparationProvenance {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct VideoTranslationProvenance {
     pub run_id: String,
     pub target_language: String,

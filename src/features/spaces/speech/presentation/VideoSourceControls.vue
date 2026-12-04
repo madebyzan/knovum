@@ -6,8 +6,8 @@ import { onScopeDispose, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import type { VideoDubbingOutputConfig } from "../../../../shared/contracts/generated/spaces/VideoDubbingOutputConfig";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import type { VideoDubbingOutputConfig } from "../../contracts/generated/VideoDubbingOutputConfig";
 import { parseDubbingSubtitles, type DubbingSubtitle } from "../dubbing-subtitles";
 import { readDubbingSubtitles } from "../video-delivery-ipc";
 import type { VideoLineDraft } from "../video-dubbing-draft";

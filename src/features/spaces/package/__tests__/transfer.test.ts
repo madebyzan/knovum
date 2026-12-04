@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { invokeCommand } from "../../../../foundation/ipc/invoke-command";
 import { deferred } from "../../../../shared/__tests__/support/deferred";
-import type { SpacePackageProgress } from "../../contracts/generated/SpacePackageProgress";
+import type { SpacePackageProgress } from "../../../../shared/contracts/generated/spaces/SpacePackageProgress";
 import { cancelSpacePackageTransfer, exportSpacePackage } from "../transfer";
 
 const bridge = vi.hoisted(() => ({

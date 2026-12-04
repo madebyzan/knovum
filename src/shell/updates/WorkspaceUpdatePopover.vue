@@ -7,8 +7,8 @@ import {
   releaseNotesBody,
   updateTransfer,
 } from "../../foundation/updates/update-presentation";
-import type { UpdateMetadata } from "../../shared/contracts/generated/UpdateMetadata";
-import type { UpdateState } from "../../shared/contracts/generated/UpdateState";
+import type { UpdateMetadata } from "../../shared/contracts/generated/core/UpdateMetadata";
+import type { UpdateState } from "../../shared/contracts/generated/core/UpdateState";
 import UiButton from "../../shared/ui/UiButton.vue";
 import UiMarkdown from "../../shared/ui/UiMarkdown.vue";
 import UiProgress from "../../shared/ui/UiProgress.vue";

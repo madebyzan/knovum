@@ -8,12 +8,12 @@ import AiReadinessNotice from "../../../../foundation/ai/AiReadinessNotice.vue";
 import { useAiReadiness } from "../../../../foundation/ai/use-ai-readiness";
 import { formatBytes } from "../../../../foundation/format/bytes";
 import { useLocalModelsQuery } from "../../../../foundation/runtime/use-local-models-query";
-import type { LocalModelOperation } from "../../../../shared/contracts/generated/LocalModelOperation";
-import type { LocalModelReferenceDuration } from "../../../../shared/contracts/generated/LocalModelReferenceDuration";
-import type { LocalModelReferenceTranscript } from "../../../../shared/contracts/generated/LocalModelReferenceTranscript";
+import type { LocalModelOperation } from "../../../../shared/contracts/generated/ai/LocalModelOperation";
+import type { LocalModelReferenceDuration } from "../../../../shared/contracts/generated/ai/LocalModelReferenceDuration";
+import type { LocalModelReferenceTranscript } from "../../../../shared/contracts/generated/ai/LocalModelReferenceTranscript";
+import type { VoiceModel } from "../../../../shared/contracts/generated/spaces/VoiceModel";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
-import type { VoiceModel } from "../../contracts/generated/VoiceModel";
 
 const model = defineModel<VoiceModel>({ required: true });
 const initialModel = defineModel<VoiceModel>("initialModel", { required: true });

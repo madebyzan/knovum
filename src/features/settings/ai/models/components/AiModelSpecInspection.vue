@@ -4,8 +4,8 @@ import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
-import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ExecutionCapability";
-import type { ModelSpec } from "../../../../../shared/contracts/generated/ModelSpec";
+import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ModelSpec } from "../../../../../shared/contracts/generated/ai/ModelSpec";
 import UiSpinner from "../../../../../shared/ui/UiSpinner.vue";
 import SettingsLoadFailure from "../../../components/SettingsLoadFailure.vue";
 import { buildModelSpecLines, PROVENANCE_LABEL_KEYS } from "../model-spec-presentation";

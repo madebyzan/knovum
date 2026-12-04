@@ -88,7 +88,7 @@ async fn execute_step(
         Route::Translation => crate::spaces::speech::translation::execute(app, pool, claim).await,
         Route::Action => execute_action(app, claim).await,
         Route::Unsupported => Err(AppError::new(
-            "run_step_invalid",
+            crate::foundation::app_error::AppErrorCode::RunStepInvalid,
             format!("Unsupported execution node {}", claim.node_kind),
         )),
     }

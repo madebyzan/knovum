@@ -17,6 +17,7 @@ use crate::{
 #[derive(
     Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS,
 )]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum SegmentationModel {
     BirefnetLite,

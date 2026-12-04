@@ -2,8 +2,8 @@ import { localModelChoiceOptions } from "../../../foundation/ai/local-model-choi
 import { decideModelChoice, type ModelChoiceOption } from "../../../foundation/ai/model-choice";
 import { queryClient } from "../../../foundation/query/query-client";
 import { localModelsQueryOptions } from "../../../foundation/runtime/use-local-models-query";
-import type { LocalModelCapability } from "../../../shared/contracts/generated/LocalModelCapability";
-import type { ImageLayersModels } from "../contracts/generated/ImageLayersModels";
+import type { LocalModelCapability } from "../../../shared/contracts/generated/ai/LocalModelCapability";
+import type { ImageLayersModels } from "../../../shared/contracts/generated/spaces/ImageLayersModels";
 import { parseImageExecutionTarget, verifiedImageTargetOptions } from "./image-model-targets";
 import { getImageOperationCapabilities } from "./image-operation";
 

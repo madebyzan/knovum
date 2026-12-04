@@ -5,11 +5,11 @@ import { useI18n } from "vue-i18n";
 
 import { availableExecutionTargets } from "../../../../../foundation/ai/ai-execution";
 import { useExecutionCatalogQuery } from "../../../../../foundation/ai/use-execution-catalog-query";
-import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/AiConnectionSettings";
-import type { AiRoutingDefaults } from "../../../../../shared/contracts/generated/AiRoutingDefaults";
-import type { DesktopAgentSettings } from "../../../../../shared/contracts/generated/DesktopAgentSettings";
-import type { RoutingPurpose } from "../../../../../shared/contracts/generated/RoutingPurpose";
-import type { TaskTarget } from "../../../../../shared/contracts/generated/TaskTarget";
+import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
+import type { AiRoutingDefaults } from "../../../../../shared/contracts/generated/ai/AiRoutingDefaults";
+import type { DesktopAgentSettings } from "../../../../../shared/contracts/generated/ai/DesktopAgentSettings";
+import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
+import type { TaskTarget } from "../../../../../shared/contracts/generated/ai/TaskTarget";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
 import UiSettingsSection from "../../../../../shared/ui/UiSettingsSection.vue";

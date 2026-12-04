@@ -1,5 +1,5 @@
-import type { ConnectorDefinition } from "../../../shared/contracts/generated/ConnectorDefinition";
-import type { PluginInstallation } from "../../../shared/contracts/generated/PluginInstallation";
+import type { ConnectorDefinition } from "../../../shared/contracts/generated/extensions/ConnectorDefinition";
+import type { PluginInstallation } from "../../../shared/contracts/generated/extensions/PluginInstallation";
 
 /** Resolves the installing plugin for a connector, owning the null case for standalone ones. */
 export function ownerPlugin(

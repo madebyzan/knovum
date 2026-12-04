@@ -3,6 +3,7 @@ use serde::Serialize;
 use crate::ai::contracts::{ChatModelProtocol, ExecutionCapability, ProviderKind};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct ProviderEndpointPreset {
     pub id: &'static str,
@@ -11,6 +12,7 @@ pub struct ProviderEndpointPreset {
 }
 
 #[derive(Clone, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct ProviderDescriptor {
     pub id: ProviderKind,

@@ -6,8 +6,8 @@ import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { marketplaceQuery, pluginQuery } from "../../../../foundation/extensions/extension-query";
-import type { PluginPublication } from "../../../../shared/contracts/generated/PluginPublication";
-import type { PluginSource } from "../../../../shared/contracts/generated/PluginSource";
+import type { PluginPublication } from "../../../../shared/contracts/generated/extensions/PluginPublication";
+import type { PluginSource } from "../../../../shared/contracts/generated/extensions/PluginSource";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";

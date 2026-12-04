@@ -4,6 +4,7 @@ use crate::foundation::app_error::AppError;
 
 /// The editing actions AppKit can perform on the focused text control through the responder chain.
 #[derive(Clone, Copy, serde::Deserialize, ts_rs::TS)]
+#[ts(export_to = "core/")]
 #[serde(rename_all = "kebab-case")]
 pub(crate) enum EditingCommand {
     Undo,
@@ -27,13 +28,13 @@ pub(crate) async fn execute_editing_command<R: Runtime>(
         })
         .map_err(|error| {
             AppError::new(
-                "editing_dispatch_failed",
+                crate::foundation::app_error::AppErrorCode::EditingDispatchFailed,
                 format!("Editing command could not reach the main thread: {error}"),
             )
         })?;
         receiver.await.map_err(|_| {
             AppError::new(
-                "editing_dispatch_cancelled",
+                crate::foundation::app_error::AppErrorCode::EditingDispatchCancelled,
                 "Editing command did not finish on the main thread",
             )
         })?
@@ -43,7 +44,7 @@ pub(crate) async fn execute_editing_command<R: Runtime>(
     {
         let _ = (app, command);
         Err(AppError::new(
-            "editing_unavailable",
+            crate::foundation::app_error::AppErrorCode::EditingUnavailable,
             "Application-menu text editing is unavailable on this platform",
         ))
     }
@@ -56,7 +57,7 @@ fn perform_macos(command: EditingCommand) -> Result<bool, AppError> {
 
     let marker = MainThreadMarker::new().ok_or_else(|| {
         AppError::new(
-            "editing_main_thread_unavailable",
+            crate::foundation::app_error::AppErrorCode::EditingMainThreadUnavailable,
             "Editing command is not running on the AppKit main thread",
         )
     })?;

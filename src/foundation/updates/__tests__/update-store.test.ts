@@ -2,7 +2,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { deferred } from "../../../shared/__tests__/support/deferred";
-import type { UpdateState } from "../../../shared/contracts/generated/UpdateState";
+import type { UpdateState } from "../../../shared/contracts/generated/core/UpdateState";
 import { isApplicationTransitioning, runApplicationTransition } from "../../lifecycle/application-transition";
 import { useTaskStore } from "../../tasks/task-store";
 import { useUpdateStore } from "../update-store";

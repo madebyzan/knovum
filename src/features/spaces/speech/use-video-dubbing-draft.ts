@@ -1,12 +1,12 @@
 import { cloneDeep } from "es-toolkit";
 import { computed, ref, shallowRef, watch, type DeepReadonly } from "vue";
 
-import type { SpeechMediaSource } from "../contracts/generated/SpeechMediaSource";
-import type { SpeechProjectSnapshot } from "../contracts/generated/SpeechProjectSnapshot";
-import type { SpeechSourceSeparationPublication } from "../contracts/generated/SpeechSourceSeparationPublication";
-import type { VideoDubbingOutputConfig } from "../contracts/generated/VideoDubbingOutputConfig";
-import type { VideoTranslation } from "../contracts/generated/VideoTranslation";
-import type { VoiceLibraryRevision } from "../contracts/generated/VoiceLibraryRevision";
+import type { SpeechMediaSource } from "../../../shared/contracts/generated/spaces/SpeechMediaSource";
+import type { SpeechProjectSnapshot } from "../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
+import type { SpeechSourceSeparationPublication } from "../../../shared/contracts/generated/spaces/SpeechSourceSeparationPublication";
+import type { VideoDubbingOutputConfig } from "../../../shared/contracts/generated/spaces/VideoDubbingOutputConfig";
+import type { VideoTranslation } from "../../../shared/contracts/generated/spaces/VideoTranslation";
+import type { VoiceLibraryRevision } from "../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import type { SpaceMediaTranscript } from "../media/schema/transcript";
 import type { DubbingSubtitle } from "./dubbing-subtitles";
 import { useDefaultVoiceProfile } from "./use-default-voice-profile";

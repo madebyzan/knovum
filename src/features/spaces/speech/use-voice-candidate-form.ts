@@ -2,11 +2,11 @@ import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { preferredLocalModel } from "../../../foundation/ai/local-model-choice";
-import type { LocalModelReferenceDuration } from "../../../shared/contracts/generated/LocalModelReferenceDuration";
-import type { LocalModelReferenceTranscript } from "../../../shared/contracts/generated/LocalModelReferenceTranscript";
-import type { PreparedVoiceReference } from "../contracts/generated/PreparedVoiceReference";
-import type { VoiceCandidateSource } from "../contracts/generated/VoiceCandidateSource";
-import type { VoiceModel } from "../contracts/generated/VoiceModel";
+import type { LocalModelReferenceDuration } from "../../../shared/contracts/generated/ai/LocalModelReferenceDuration";
+import type { LocalModelReferenceTranscript } from "../../../shared/contracts/generated/ai/LocalModelReferenceTranscript";
+import type { PreparedVoiceReference } from "../../../shared/contracts/generated/spaces/PreparedVoiceReference";
+import type { VoiceCandidateSource } from "../../../shared/contracts/generated/spaces/VoiceCandidateSource";
+import type { VoiceModel } from "../../../shared/contracts/generated/spaces/VoiceModel";
 import { useVoiceCandidates } from "./use-voice-candidates";
 
 export type VoiceCandidateSourceKind = "reference" | "designed";

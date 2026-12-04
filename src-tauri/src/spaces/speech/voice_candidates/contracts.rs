@@ -4,7 +4,7 @@ use super::super::contracts::SpeechAudioOutput;
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum VoiceModel {
     MossNano,
     VoxCpm2,
@@ -90,13 +90,13 @@ impl VoiceModel {
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ts_rs::TS)]
+#[ts(export_to = "spaces/")]
 #[serde(
     tag = "kind",
     rename_all = "snake_case",
     rename_all_fields = "camelCase",
     deny_unknown_fields
 )]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
 pub enum VoiceCandidateSource {
     Reference {
         source_path: String,
@@ -121,7 +121,7 @@ pub enum VoiceCandidateSource {
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct DraftVoiceCandidateRequest {
     pub model: VoiceModel,
     pub request_id: String,
@@ -133,7 +133,7 @@ pub struct DraftVoiceCandidateRequest {
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum VoiceCandidateStatus {
     Ready,
     Selected,
@@ -141,7 +141,7 @@ pub enum VoiceCandidateStatus {
 
 #[derive(Debug, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct VoiceCandidate {
     pub model: VoiceModel,
     pub candidate_id: String,
@@ -163,7 +163,7 @@ pub struct VoiceCandidate {
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct CreateCandidateVoiceRequest {
     pub candidate_id: String,
     pub name: String,

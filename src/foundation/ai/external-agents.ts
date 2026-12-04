@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import type { ExternalAgentDescriptor } from "../../shared/contracts/generated/ExternalAgentDescriptor";
-import type { ExternalAgentInstallation } from "../../shared/contracts/generated/ExternalAgentInstallation";
+import type { ExternalAgentDescriptor } from "../../shared/contracts/generated/ai/ExternalAgentDescriptor";
+import type { ExternalAgentInstallation } from "../../shared/contracts/generated/ai/ExternalAgentInstallation";
 import { invokeCommand } from "../ipc/invoke-command";
 import { externalAgentDescriptorSchema, externalAgentInstallationSchema } from "./schema/external-agents";
 

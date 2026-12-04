@@ -6,7 +6,7 @@ import { i18n } from "../../../foundation/i18n/instance";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import { queryClient } from "../../../foundation/query/query-client";
 import { useTaskStore } from "../../../foundation/tasks/task-store";
-import type { RunObservation } from "../contracts/generated/RunObservation";
+import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
 import { runStateLabelKey } from "../runs/run-state-label";
 import { useSpaceStore } from "../session/space-store";
 import { resourcePublicationQueryKey } from "./resource-publication-query";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { UpdateMetadata } from "../../../shared/contracts/generated/UpdateMetadata";
+import type { UpdateMetadata } from "../../../shared/contracts/generated/core/UpdateMetadata";
 import {
   canCheckForUpdate,
   getUpdateAttentionVersion,

@@ -4,6 +4,7 @@ use ts_rs::TS;
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS, schemars::JsonSchema,
 )]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "snake_case")]
 pub enum ExternalAgentKind {
     Codex,
@@ -43,6 +44,7 @@ pub enum ExternalAgentKind {
 }
 
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct ExternalAgentDescriptor {
     pub kind: ExternalAgentKind,
@@ -52,6 +54,7 @@ pub struct ExternalAgentDescriptor {
 }
 
 #[derive(Debug, Clone, Copy, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "snake_case")]
 pub enum ExternalAgentConnectionKind {
     ExecutableCli,
@@ -60,6 +63,7 @@ pub enum ExternalAgentConnectionKind {
 }
 
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct ExternalAgentHelp {
     pub connection: ExternalAgentConnectionKind,
@@ -106,6 +110,7 @@ impl ExternalAgentKind {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct ExternalAgentInstallation {
     pub kind: ExternalAgentKind,

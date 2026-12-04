@@ -3,9 +3,9 @@ import { ChevronDown, ChevronRight, Server, Settings, Trash2 } from "@lucide/vue
 import { useI18n } from "vue-i18n";
 
 import type { AiModelSettings } from "../../../../../foundation/ai/schema/model-settings";
-import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/AiConnectionSettings";
-import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ProviderDescriptor";
-import type { RoutingPurpose } from "../../../../../shared/contracts/generated/RoutingPurpose";
+import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
+import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
+import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import { LOGO_BY_PROVIDER } from "../provider-logos";
 import AiConnectionModels from "./AiConnectionModels.vue";

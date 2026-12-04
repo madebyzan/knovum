@@ -99,13 +99,23 @@ pub async fn analyze_image(
         }
         vision_completion = client.exec_chat(target, chat, Some(&options)) => vision_completion,
     }
-    .map_err(|e| AppError::new("provider_request_failed", e.to_string()))?;
+    .map_err(|e| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+            e.to_string(),
+        )
+    })?;
 
     let raw_text = response
         .first_text()
         .map(str::trim)
         .filter(|v| !v.is_empty())
-        .ok_or_else(|| AppError::new("empty_response", "AI provider returned no text."))?;
+        .ok_or_else(|| {
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::EmptyResponse,
+                "AI provider returned no text.",
+            )
+        })?;
 
     let text = super::response_text::strip_markdown_fences(raw_text).to_string();
     let usage = crate::ai::usage::from_provider_usage(response.usage);

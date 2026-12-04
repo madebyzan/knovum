@@ -1,4 +1,4 @@
-import type { KnowledgeActorKind } from "../../contracts/generated/KnowledgeActorKind";
+import type { KnowledgeActorKind } from "../../../../shared/contracts/generated/spaces/KnowledgeActorKind";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import type { KnowledgeLocator } from "./schema/chunk";
 

@@ -4,7 +4,7 @@ import { computed, shallowRef } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { enablePlugin, disablePlugin } from "../../../../foundation/extensions/plugin-operations";
-import type { PluginInstallation } from "../../../../shared/contracts/generated/PluginInstallation";
+import type { PluginInstallation } from "../../../../shared/contracts/generated/extensions/PluginInstallation";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDialog from "../../../../shared/ui/UiDialog.vue";
 import UiSettingsHeaderActions from "../../../../shared/ui/UiSettingsHeaderActions.vue";

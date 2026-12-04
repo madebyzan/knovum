@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ConversationMessageOutput } from "../../contracts/generated/ConversationMessageOutput";
+import type { ConversationMessageOutput } from "../../../../shared/contracts/generated/spaces/ConversationMessageOutput";
 import SpaceConversationSentAttachment from "./SpaceConversationSentAttachment.vue";
 
 defineProps<{ outputs: readonly ConversationMessageOutput[] }>();

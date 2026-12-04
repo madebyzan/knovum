@@ -1,6 +1,6 @@
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { PreparedVoiceReference } from "../contracts/generated/PreparedVoiceReference";
-import type { PrepareVoiceReferenceRequest } from "../contracts/generated/PrepareVoiceReferenceRequest";
+import type { PreparedVoiceReference } from "../../../shared/contracts/generated/spaces/PreparedVoiceReference";
+import type { PrepareVoiceReferenceRequest } from "../../../shared/contracts/generated/spaces/PrepareVoiceReferenceRequest";
 
 export function authorizeVoiceReferenceSource(sourcePath: string) {
   return invokeCommand<string>("plugin:spaces|authorize_voice_reference_source", { sourcePath });

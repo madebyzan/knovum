@@ -4,8 +4,8 @@ import { TabsContent, TabsRoot } from "reka-ui";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { CreatePresetVoiceRequest } from "../../../../shared/contracts/generated/spaces/CreatePresetVoiceRequest";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import type { CreatePresetVoiceRequest } from "../../contracts/generated/CreatePresetVoiceRequest";
 import type { VoiceCandidateSourceKind } from "../use-voice-candidate-form";
 import SpeechSegmentedTabs from "./SpeechSegmentedTabs.vue";
 import VoiceCandidateForm from "./VoiceCandidateForm.vue";

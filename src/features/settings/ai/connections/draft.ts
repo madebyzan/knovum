@@ -1,6 +1,6 @@
 import { cloneDeep } from "es-toolkit";
 
-import type { AiConnectionSettings } from "../../../../shared/contracts/generated/AiConnectionSettings";
+import type { AiConnectionSettings } from "../../../../shared/contracts/generated/ai/AiConnectionSettings";
 
 /** undefined keeps the stored key, null removes it, and a string replaces it. */
 export type AiConnectionSecretChange = string | null | undefined;

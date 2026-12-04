@@ -5,7 +5,7 @@ import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { i18n } from "../../../foundation/i18n/instance";
 import { updateTaskProgress } from "../../../foundation/runtime/resource-progress";
 import { useTaskStore } from "../../../foundation/tasks/task-store";
-import type { EnrichmentJobUpdate } from "../contracts/generated/EnrichmentJobUpdate";
+import type { EnrichmentJobUpdate } from "../../../shared/contracts/generated/spaces/EnrichmentJobUpdate";
 import {
   appendSpaceMediaAnalysisPreview,
   clearSpaceMediaAnalysisPreview,

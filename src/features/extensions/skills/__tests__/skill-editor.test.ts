@@ -3,7 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { i18n } from "../../../../foundation/i18n/instance";
-import type { AgentExtensionAvailability } from "../../../../shared/contracts/generated/AgentExtensionAvailability";
+import type { AgentExtensionAvailability } from "../../../../shared/contracts/generated/extensions/AgentExtensionAvailability";
 import {
   settingsLeaveCoordinatorKey,
   type SettingsLeaveParticipant,

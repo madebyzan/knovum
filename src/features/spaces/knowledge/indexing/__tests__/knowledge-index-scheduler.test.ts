@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createAppError } from "../../../../../foundation/errors/app-error";
-import type { LocalResourcesStatus } from "../../../../../shared/contracts/generated/LocalResourcesStatus";
+import type { LocalResourcesStatus } from "../../../../../shared/contracts/generated/ai/LocalResourcesStatus";
 
 const mocks = vi.hoisted(() => ({
   getLocalResourcesStatus: vi.fn<() => Promise<LocalResourcesStatus>>(),

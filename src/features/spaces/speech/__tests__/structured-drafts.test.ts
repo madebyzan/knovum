@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import { effectScope, readonly, shallowRef } from "vue";
 
-import type { AudiobookOutputConfig } from "../../contracts/generated/AudiobookOutputConfig";
-import type { SpeechProjectSnapshot } from "../../contracts/generated/SpeechProjectSnapshot";
-import type { VideoDubbingOutputConfig } from "../../contracts/generated/VideoDubbingOutputConfig";
+import type { AudiobookOutputConfig } from "../../../../shared/contracts/generated/spaces/AudiobookOutputConfig";
+import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
+import type { VideoDubbingOutputConfig } from "../../../../shared/contracts/generated/spaces/VideoDubbingOutputConfig";
 import { useAudiobookOutput } from "../use-audiobook-output";
 import { useShortDubbingDraft } from "../use-short-dubbing-draft";
 import { useVideoDubbingDraft } from "../use-video-dubbing-draft";

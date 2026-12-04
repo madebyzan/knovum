@@ -10,8 +10,8 @@ import {
   refreshPluginMarketplace,
   deletePluginMarketplace,
 } from "../../../../foundation/extensions/plugin-operations";
-import type { MarketplaceSource } from "../../../../shared/contracts/generated/MarketplaceSource";
-import type { PluginMarketplace } from "../../../../shared/contracts/generated/PluginMarketplace";
+import type { MarketplaceSource } from "../../../../shared/contracts/generated/extensions/MarketplaceSource";
+import type { PluginMarketplace } from "../../../../shared/contracts/generated/extensions/PluginMarketplace";
 import { confirmAction } from "../../../../shared/ui/confirm-action";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDialog from "../../../../shared/ui/UiDialog.vue";

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, shallowRef } from "vue";
 
-import type { Conversation } from "../../contracts/generated/Conversation";
-import type { ConversationMessage } from "../../contracts/generated/ConversationMessage";
+import type { Conversation } from "../../../../shared/contracts/generated/spaces/Conversation";
+import type { ConversationMessage } from "../../../../shared/contracts/generated/spaces/ConversationMessage";
 import { createConversationActions } from "../conversation-actions";
 
 const mocks = vi.hoisted(() => ({

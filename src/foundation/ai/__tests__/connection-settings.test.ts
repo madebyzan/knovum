@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
-import type { AiConnectionSettings } from "../../../shared/contracts/generated/AiConnectionSettings";
+import type { AiConnectionSettings } from "../../../shared/contracts/generated/ai/AiConnectionSettings";
 import { runApplicationTransition } from "../../lifecycle/application-transition";
 import { removeAiConnection, saveAiConnection } from "../connection-settings";
 import { flushAiSettingsMutations, resetAiSettings } from "../settings-mutations";

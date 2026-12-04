@@ -1,9 +1,9 @@
-import type { LocalModelAvailability } from "../../../../shared/contracts/generated/LocalModelAvailability";
-import type { LocalModelCapability } from "../../../../shared/contracts/generated/LocalModelCapability";
-import type { LocalModelId } from "../../../../shared/contracts/generated/LocalModelId";
+import type { LocalModelAvailability } from "../../../../shared/contracts/generated/ai/LocalModelAvailability";
+import type { LocalModelCapability } from "../../../../shared/contracts/generated/ai/LocalModelCapability";
+import type { LocalModelId } from "../../../../shared/contracts/generated/ai/LocalModelId";
+import type { ImageOperationCapabilities } from "../../../../shared/contracts/generated/spaces/ImageOperationCapabilities";
+import type { ImageOperationTargetOption } from "../../../../shared/contracts/generated/spaces/ImageOperationTargetOption";
 import { createSpaceNode } from "../../canvas/node";
-import type { ImageOperationCapabilities } from "../../contracts/generated/ImageOperationCapabilities";
-import type { ImageOperationTargetOption } from "../../contracts/generated/ImageOperationTargetOption";
 import { decideCreationIntents } from "../../derivation/catalog/creation-intent-definitions";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";
 

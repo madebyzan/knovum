@@ -5,10 +5,10 @@ import { groupBy } from "es-toolkit";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { Conversation } from "../../../../shared/contracts/generated/spaces/Conversation";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import UiSearchInput from "../../../../shared/ui/UiSearchInput.vue";
-import type { Conversation } from "../../contracts/generated/Conversation";
 
 const open = defineModel<boolean>("open", { default: false });
 const query = defineModel<string>("query", { required: true });

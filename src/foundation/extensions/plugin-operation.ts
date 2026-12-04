@@ -1,6 +1,6 @@
 import { Channel } from "@tauri-apps/api/core";
 
-import type { PluginOperationStage } from "../../shared/contracts/generated/PluginOperationStage";
+import type { PluginOperationStage } from "../../shared/contracts/generated/extensions/PluginOperationStage";
 import { decodeAppError } from "../errors/app-error";
 import { getErrorMessage } from "../errors/error-format";
 import { i18n } from "../i18n/instance";

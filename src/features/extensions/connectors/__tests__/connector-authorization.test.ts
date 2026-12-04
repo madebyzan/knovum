@@ -3,7 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
 
 import { i18n } from "../../../../foundation/i18n/instance";
-import type { ConnectorAccount } from "../../../../shared/contracts/generated/ConnectorAccount";
+import type { ConnectorAccount } from "../../../../shared/contracts/generated/extensions/ConnectorAccount";
 import { settingsLeaveCoordinatorKey } from "../../../../shared/contracts/settings-leave";
 import ConnectorAuthorization from "../components/ConnectorAuthorization.vue";
 

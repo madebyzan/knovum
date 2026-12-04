@@ -1,9 +1,9 @@
 import { Channel } from "@tauri-apps/api/core";
 
-import type { TaskCompletionOutput } from "../../shared/contracts/generated/TaskCompletionOutput";
-import type { TaskStreamEvent } from "../../shared/contracts/generated/TaskStreamEvent";
-import type { TaskTarget } from "../../shared/contracts/generated/TaskTarget";
-import type { TranslationCommandRequest } from "../../shared/contracts/generated/TranslationCommandRequest";
+import type { TaskCompletionOutput } from "../../shared/contracts/generated/ai/TaskCompletionOutput";
+import type { TaskStreamEvent } from "../../shared/contracts/generated/ai/TaskStreamEvent";
+import type { TaskTarget } from "../../shared/contracts/generated/ai/TaskTarget";
+import type { TranslationCommandRequest } from "../../shared/contracts/generated/ai/TranslationCommandRequest";
 import { invokeCommand } from "../ipc/invoke-command";
 import { aiExecutionTargetPayload, loadAiExecutionTarget } from "./ai-execution";
 

@@ -76,7 +76,7 @@ pub(super) async fn generate_with(
     if let Some(error) = completions
         .iter()
         .filter_map(|insights| insights.as_ref().err())
-        .find(|error| error.code != "cancelled")
+        .find(|error| error.code != crate::foundation::app_error::AppErrorCode::Cancelled)
     {
         return Err(error.clone());
     }
@@ -158,7 +158,10 @@ fn instruction(final_pass: bool) -> String {
 }
 
 fn invalid_output(message: String) -> AppError {
-    AppError::new("invalid_response", message)
+    AppError::new(
+        crate::foundation::app_error::AppErrorCode::InvalidResponse,
+        message,
+    )
 }
 
 fn parse_candidate(text: &str) -> Result<Value, String> {

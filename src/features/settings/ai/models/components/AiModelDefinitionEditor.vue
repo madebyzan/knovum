@@ -4,11 +4,11 @@ import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { modelSpecQueryOptions } from "../../../../../foundation/ai/model-spec";
-import type { AiModelDefinition } from "../../../../../shared/contracts/generated/AiModelDefinition";
-import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ExecutionCapability";
-import type { ProviderKind } from "../../../../../shared/contracts/generated/ProviderKind";
-import type { ProviderModelOption } from "../../../../../shared/contracts/generated/ProviderModelOption";
-import type { RoutingPurpose } from "../../../../../shared/contracts/generated/RoutingPurpose";
+import type { AiModelDefinition } from "../../../../../shared/contracts/generated/ai/AiModelDefinition";
+import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ProviderKind } from "../../../../../shared/contracts/generated/ai/ProviderKind";
+import type { ProviderModelOption } from "../../../../../shared/contracts/generated/ai/ProviderModelOption";
+import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
 import { catalogCapabilities } from "../capability-presentation";
 import AiModelCapabilities from "./AiModelCapabilities.vue";

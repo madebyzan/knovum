@@ -9,7 +9,7 @@ import { disableDesktopAgent, enableDesktopAgent } from "../../../foundation/ai/
 import { resetAiSettings } from "../../../foundation/ai/settings-mutations";
 import { useExecutionCatalogQuery } from "../../../foundation/ai/use-execution-catalog-query";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import type { ExternalAgentKind } from "../../../shared/contracts/generated/ExternalAgentKind";
+import type { ExternalAgentKind } from "../../../shared/contracts/generated/ai/ExternalAgentKind";
 import { confirmAction } from "../../../shared/ui/confirm-action";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
 import SettingsLoadFailure from "../components/SettingsLoadFailure.vue";

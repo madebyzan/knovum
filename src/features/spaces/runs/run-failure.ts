@@ -1,6 +1,6 @@
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { RunEvent } from "../contracts/generated/RunEvent";
+import type { RunEvent } from "../../../shared/contracts/generated/spaces/RunEvent";
 
 function eventFailure(event: RunEvent): string | undefined {
   if (event.kind !== "step_failed" || typeof event.payload !== "object" || event.payload === null)

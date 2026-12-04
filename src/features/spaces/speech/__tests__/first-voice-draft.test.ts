@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import { effectScope, nextTick, shallowRef } from "vue";
 
-import type { SpeechProjectSnapshot } from "../../contracts/generated/SpeechProjectSnapshot";
-import type { VoiceLibraryRevision } from "../../contracts/generated/VoiceLibraryRevision";
+import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
+import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import { useShortDubbingDraft } from "../use-short-dubbing-draft";
 
 const project: SpeechProjectSnapshot = {

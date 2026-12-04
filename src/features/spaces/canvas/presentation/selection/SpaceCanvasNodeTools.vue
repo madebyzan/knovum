@@ -3,7 +3,7 @@ import { RefreshCw } from "@lucide/vue";
 import { computed, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { LocalModelId } from "../../../../../shared/contracts/generated/LocalModelId";
+import type { LocalModelId } from "../../../../../shared/contracts/generated/ai/LocalModelId";
 import type {
   CreationIntentDecisions,
   CreationIntentId,

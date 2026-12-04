@@ -2,9 +2,9 @@ import { info as logInfo } from "@tauri-apps/plugin-log";
 
 import { createAppError, decodeAppError } from "../../../../foundation/errors/app-error";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { formatBytes } from "../../../../foundation/format/bytes";
 import { i18n } from "../../../../foundation/i18n/instance";
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
-import { formatByteSize } from "../../assets/format-byte-size";
 import type { SpaceMediaPayload } from "../../model/nodes/capabilities";
 import { nodeTaskSubject } from "../../nodes/node-task-subject";
 import { cancelMediaImport, requestMediaImport } from "./ipc";
@@ -111,12 +111,12 @@ function updateProgress(taskId: string, progress: MediaImportProgress) {
     tasks.setStatusMessage(taskId, statusMessage);
     return;
   }
-  const downloaded = formatByteSize(progress.downloadedBytes) ?? "";
+  const downloaded = formatBytes(progress.downloadedBytes);
   if (progress.totalBytes === null || progress.totalBytes === 0) {
     tasks.setStatusMessage(taskId, downloaded ? `${statusMessage} · ${downloaded}` : statusMessage);
     return;
   }
-  const total = formatByteSize(progress.totalBytes) ?? "";
+  const total = formatBytes(progress.totalBytes);
   tasks.progress(taskId, (progress.downloadedBytes / progress.totalBytes) * 100, `${downloaded} / ${total}`);
 }
 

@@ -96,7 +96,7 @@ pub async fn import_media_from_url(
 fn media_preparation_error(error: String) -> AppError {
     if error == crate::local_resources::preparation::RESOURCE_PREPARATION_CANCELLED {
         return AppError::new(
-            "media_acquisition_cancelled",
+            crate::foundation::app_error::AppErrorCode::MediaAcquisitionCancelled,
             format!(
                 "{}: Media import was cancelled",
                 crate::media::acquisition::yt_dlp::ACQUISITION_CANCELLED
@@ -108,7 +108,10 @@ fn media_preparation_error(error: String) -> AppError {
 
 fn media_acquisition_error(error: String) -> AppError {
     if error == crate::media::acquisition::yt_dlp::ACQUISITION_CANCELLED {
-        AppError::new("media_acquisition_cancelled", error)
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::MediaAcquisitionCancelled,
+            error,
+        )
     } else {
         error.into()
     }

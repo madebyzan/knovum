@@ -13,7 +13,7 @@ use crate::{
 
 #[derive(Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct PrepareVoiceReferenceRequest {
     pub job_id: String,
     pub source_path: String,
@@ -25,7 +25,7 @@ pub struct PrepareVoiceReferenceRequest {
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct PreparedVoiceReference {
     pub source_path: String,
     pub source_revision: String,

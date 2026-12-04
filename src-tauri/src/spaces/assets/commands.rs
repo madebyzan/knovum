@@ -57,17 +57,6 @@ pub async fn open_asset_at_location(
 }
 
 #[tauri::command]
-pub async fn duplicate_asset(
-    app: tauri::AppHandle,
-    source_path: String,
-) -> Result<String, AppError> {
-    Ok((crate::foundation::blocking::run(move || {
-        files::duplicate_asset(&app, PathBuf::from(source_path))
-    })
-    .await)?)
-}
-
-#[tauri::command]
 pub async fn remove_assets(
     app: tauri::AppHandle,
     source_paths: Vec<String>,

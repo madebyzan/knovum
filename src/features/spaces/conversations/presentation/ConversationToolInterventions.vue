@@ -3,8 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, watch } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import type { ToolOperationDecision } from "../../../../shared/contracts/generated/spaces/ToolOperationDecision";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import type { ToolOperationDecision } from "../../contracts/generated/ToolOperationDecision";
 import {
   listConversationToolOperations,
   decideConversationToolOperation,

@@ -1,6 +1,6 @@
 import { useI18n } from "vue-i18n";
 
-import type { PluginSource } from "../../../shared/contracts/generated/PluginSource";
+import type { PluginSource } from "../../../shared/contracts/generated/extensions/PluginSource";
 
 export function usePluginLabels() {
   const { t } = useI18n();

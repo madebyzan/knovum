@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { McpEndpoint } from "../../../../shared/contracts/generated/McpEndpoint";
+import type { McpEndpoint } from "../../../../shared/contracts/generated/extensions/McpEndpoint";
 import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 const endpoint = defineModel<Extract<McpEndpoint, { type: "streamable_http" }>>({ required: true });

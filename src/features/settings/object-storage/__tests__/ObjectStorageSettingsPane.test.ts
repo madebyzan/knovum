@@ -1,7 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { ObjectStorageSettings } from "../../../../shared/contracts/generated/ObjectStorageSettings";
+import type { ObjectStorageSettings } from "../../../../shared/contracts/generated/settings/ObjectStorageSettings";
 
 const saveObjectStorageSettings = vi.hoisted(() =>
   vi.fn<(settings: ObjectStorageSettings) => Promise<void>>(),

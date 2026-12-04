@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS,
 )]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum LocalModelCapability {
     Embedding,
@@ -22,6 +23,7 @@ pub enum LocalModelCapability {
 use super::model_catalog::LocalModelId;
 
 #[derive(Clone, Copy, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum LocalModelOperation {
     VoiceCloning,
@@ -29,6 +31,7 @@ pub enum LocalModelOperation {
 }
 
 #[derive(Clone, Copy, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum LocalModelReferenceTranscript {
     Unused,
@@ -36,6 +39,7 @@ pub enum LocalModelReferenceTranscript {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct LocalModelReferenceDuration {
     pub min_ms: u64,

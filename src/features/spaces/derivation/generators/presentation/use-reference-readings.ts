@@ -1,6 +1,6 @@
 import { computed, type MaybeRefOrGetter, toValue } from "vue";
 
-import type { VideoInputMode } from "../../../../../shared/contracts/generated/VideoInputMode";
+import type { VideoInputMode } from "../../../../../shared/contracts/generated/ai/VideoInputMode";
 import { spaceNodePreviewSource } from "../../../assets/node-preview-source";
 import { nodeIcon } from "../../../canvas/presentation/node-icon";
 import { useNodesAtWork } from "../../../canvas/presentation/nodes/use-node-work-task";

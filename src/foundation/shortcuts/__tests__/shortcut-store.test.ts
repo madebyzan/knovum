@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DictationShortcutStatus } from "../../../shared/contracts/generated/DictationShortcutStatus";
+import type { DictationShortcutStatus } from "../../../shared/contracts/generated/dictation/DictationShortcutStatus";
 import { useShortcutsStore } from "../shortcut-store";
 
 const mockStore = vi.hoisted(() => ({

@@ -1,10 +1,10 @@
 import { z } from "zod";
 
-import type { AiSettings } from "../../../shared/contracts/generated/AiSettings";
-import { routingCapabilities } from "../../../shared/contracts/generated/contract-values";
-import type { ExecutionCapability } from "../../../shared/contracts/generated/ExecutionCapability";
-import type { RoutingPurpose } from "../../../shared/contracts/generated/RoutingPurpose";
-import type { TaskTarget } from "../../../shared/contracts/generated/TaskTarget";
+import type { AiSettings } from "../../../shared/contracts/generated/ai/AiSettings";
+import type { ExecutionCapability } from "../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { RoutingPurpose } from "../../../shared/contracts/generated/ai/RoutingPurpose";
+import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
+import { routingCapabilities } from "../../../shared/contracts/generated/core/contract-values";
 import { desktopAgentSettingsSchema } from "./external-agents";
 import { aiConnectionSettingsSchema, aiDefaultsSchema } from "./models";
 

@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { relationKinds, relationStatuses } from "../../../contracts/generated/contract-values";
+import {
+  relationKinds,
+  relationStatuses,
+} from "../../../../../shared/contracts/generated/spaces/contract-values";
 import { KNOWLEDGE_OBJECT_STATUSES } from "../object-types";
 
 export const savedViewFilterSchema = z

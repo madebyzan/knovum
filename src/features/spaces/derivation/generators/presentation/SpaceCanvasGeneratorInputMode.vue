@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { VideoInputMode } from "../../../../../shared/contracts/generated/VideoInputMode";
+import type { VideoInputMode } from "../../../../../shared/contracts/generated/ai/VideoInputMode";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
 import type { CanvasGenerator } from "../canvas-generator";
 import { useCanvasGeneratorStore } from "../generator-store";

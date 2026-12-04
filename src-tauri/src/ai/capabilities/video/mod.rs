@@ -72,7 +72,10 @@ pub async fn generate(
 /// is inside its own budget. Nothing is resized or dropped on the way out.
 fn validate(request: &VideoGenerationRequest, spec: &VideoModelSpec) -> AppResult<VideoInputMode> {
     if request.prompt.trim().is_empty() {
-        return Err(AppError::new("invalid_request", "Video prompt is required"));
+        return Err(AppError::new(
+            crate::foundation::app_error::AppErrorCode::InvalidRequest,
+            "Video prompt is required",
+        ));
     }
     let model = request.target.model();
     let mode = request.task.mode();

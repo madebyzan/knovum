@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { KnowledgeIndexingProgress } from "../../../contracts/generated/KnowledgeIndexingProgress";
+import type { KnowledgeIndexingProgress } from "../../../../../shared/contracts/generated/spaces/KnowledgeIndexingProgress";
 import type { KnowledgeIndexingInput } from "../../persistence/retrieval-index";
 
 const mocks = vi.hoisted(() => ({

@@ -1,6 +1,6 @@
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
+import type { ConversationLink } from "../../../shared/contracts/generated/spaces/ConversationLink";
 import { isSpaceNodeOpenable, openSpaceNode } from "../canvas/selection-actions";
-import type { ConversationLink } from "../contracts/generated/ConversationLink";
 import { useSpaceStore } from "../session/space-store";
 
 /**

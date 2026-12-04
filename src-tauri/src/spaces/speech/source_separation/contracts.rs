@@ -4,7 +4,7 @@ use super::super::video_config::SpeechMediaSource;
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct StartSpeechSourceSeparationRequest {
     pub request_id: String,
     pub space_id: String,
@@ -17,7 +17,7 @@ pub struct StartSpeechSourceSeparationRequest {
 
 #[derive(Clone, Debug, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpeechSourceSeparationPublication {
     pub separation_id: String,
     pub space_id: String,

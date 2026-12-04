@@ -21,6 +21,7 @@ pub(crate) const VOXCPM2_Q8_SPEC_ID: &str = "voxcpm2-2b-gguf-q8_0-v1";
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS,
 )]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum LocalModelId {
     Qwen3Embedding,
@@ -68,6 +69,7 @@ pub enum LocalModelId {
 }
 
 #[derive(Clone, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct LocalModelAvailability {
     pub id: LocalModelId,
@@ -91,6 +93,7 @@ pub struct LocalModelAvailability {
 }
 
 #[derive(Clone, Copy, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum LocalModelGroup {
     Knowledge,

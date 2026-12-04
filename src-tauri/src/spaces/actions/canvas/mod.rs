@@ -15,7 +15,7 @@ use crate::spaces::{
 
 #[derive(Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct StartSpaceActionRequest {
     pub request_id: String,
     pub space_id: String,
@@ -30,7 +30,7 @@ pub(crate) struct StartSpaceActionRequest {
 
 #[derive(Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct SpaceActionSource {
     pub node_id: String,
     /// The revision the user saw, on the basis the canvas pinned it with:

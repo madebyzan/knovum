@@ -90,7 +90,7 @@ pub(crate) async fn import<R: Runtime>(
         super::repository::load_in_transaction(&mut tx, &request.space_id).await?;
     if revision != request.expected_edit_revision {
         return Err(AppError::new(
-            "space_edit_revision_conflict",
+            crate::foundation::app_error::AppErrorCode::SpaceEditRevisionConflict,
             "Space edit revision conflict",
         ));
     }

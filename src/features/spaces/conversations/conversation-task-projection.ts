@@ -1,6 +1,6 @@
 import type { AppTask, TaskStatus } from "../../../foundation/tasks/task-model";
-import type { RunObservation } from "../contracts/generated/RunObservation";
-import type { RunState } from "../contracts/generated/RunState";
+import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
+import type { RunState } from "../../../shared/contracts/generated/spaces/RunState";
 
 const TASK_STATUS_BY_RUN_STATE: Record<RunState, TaskStatus> = {
   queued: "queued",

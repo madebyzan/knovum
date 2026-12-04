@@ -1,7 +1,7 @@
 import { computed, shallowRef } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import type { RunObservation } from "../contracts/generated/RunObservation";
+import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
 import { cancelConversationTask, pauseConversationTask } from "./conversation-ipc";
 import type { ConversationSelectionOptions } from "./conversation-selection";
 import { createConversationTaskState } from "./conversation-task-state";

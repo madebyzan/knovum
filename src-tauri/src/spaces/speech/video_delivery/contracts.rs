@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum VideoDeliveryAsset {
     Srt,
     Vtt,
@@ -12,7 +12,7 @@ pub enum VideoDeliveryAsset {
 
 #[derive(Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct ExportVideoDubbingAssetRequest {
     pub job_id: String,
     pub project_id: String,
@@ -23,7 +23,7 @@ pub struct ExportVideoDubbingAssetRequest {
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct VideoAudioTrack {
     pub revision_id: String,
     pub revision: i64,
@@ -32,7 +32,7 @@ pub struct VideoAudioTrack {
 
 #[derive(Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct ExportVideoAudioTracksRequest {
     pub job_id: String,
     pub project_id: String,

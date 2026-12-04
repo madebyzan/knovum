@@ -12,9 +12,9 @@ import {
 import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { AnnotationKind } from "../../../../shared/contracts/generated/spaces/AnnotationKind";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import type { AnnotationKind } from "../../contracts/generated/AnnotationKind";
 import type { SpaceNodeAnnotation } from "./annotation-operations";
 import { DEFAULT_HIGHLIGHT_COLOR } from "./annotation-palette";
 

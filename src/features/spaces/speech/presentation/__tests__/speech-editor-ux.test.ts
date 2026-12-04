@@ -4,7 +4,7 @@ import { expect, it, onTestFinished } from "vitest";
 import { defineComponent, shallowRef } from "vue";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
-import type { VideoDubbingOutputConfig } from "../../../contracts/generated/VideoDubbingOutputConfig";
+import type { VideoDubbingOutputConfig } from "../../../../../shared/contracts/generated/spaces/VideoDubbingOutputConfig";
 import SpeechDeliveryInstructionField from "../SpeechDeliveryInstructionField.vue";
 import SpeechSegmentedTabs from "../SpeechSegmentedTabs.vue";
 import VideoDubbingLineEditor from "../VideoDubbingLineEditor.vue";

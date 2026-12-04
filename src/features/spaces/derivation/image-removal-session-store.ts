@@ -2,9 +2,9 @@ import { sumBy } from "es-toolkit";
 import { defineStore } from "pinia";
 import { computed, readonly, shallowRef, watch } from "vue";
 
-import type { ImageExecutionTarget } from "../contracts/generated/ImageExecutionTarget";
-import type { ImageOperation } from "../contracts/generated/ImageOperation";
-import type { MaskStroke } from "../contracts/generated/MaskStroke";
+import type { ImageExecutionTarget } from "../../../shared/contracts/generated/spaces/ImageExecutionTarget";
+import type { ImageOperation } from "../../../shared/contracts/generated/spaces/ImageOperation";
+import type { MaskStroke } from "../../../shared/contracts/generated/spaces/MaskStroke";
 import { useSpaceStore } from "../session/space-store";
 import { deriveImage } from "./image-operation";
 

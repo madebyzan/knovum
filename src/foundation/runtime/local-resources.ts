@@ -1,11 +1,11 @@
 import { Channel } from "@tauri-apps/api/core";
 
-import type { LocalModelAvailability } from "../../shared/contracts/generated/LocalModelAvailability";
-import type { LocalModelId } from "../../shared/contracts/generated/LocalModelId";
-import type { LocalResourcesStatus } from "../../shared/contracts/generated/LocalResourcesStatus";
-import type { ResourcePreparationProgress } from "../../shared/contracts/generated/ResourcePreparationProgress";
-import type { ResourcePreparationSnapshot } from "../../shared/contracts/generated/ResourcePreparationSnapshot";
-import type { ResourcePreparationTarget } from "../../shared/contracts/generated/ResourcePreparationTarget";
+import type { LocalModelAvailability } from "../../shared/contracts/generated/ai/LocalModelAvailability";
+import type { LocalModelId } from "../../shared/contracts/generated/ai/LocalModelId";
+import type { LocalResourcesStatus } from "../../shared/contracts/generated/ai/LocalResourcesStatus";
+import type { ResourcePreparationProgress } from "../../shared/contracts/generated/ai/ResourcePreparationProgress";
+import type { ResourcePreparationSnapshot } from "../../shared/contracts/generated/ai/ResourcePreparationSnapshot";
+import type { ResourcePreparationTarget } from "../../shared/contracts/generated/ai/ResourcePreparationTarget";
 import { invokeCommand } from "../ipc/invoke-command";
 
 export function getLocalResourcesStatus(): Promise<LocalResourcesStatus> {

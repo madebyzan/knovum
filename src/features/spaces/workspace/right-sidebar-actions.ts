@@ -1,4 +1,4 @@
-import type { CanvasBackgroundPattern } from "../../../shared/contracts/generated/CanvasBackgroundPattern";
+import type { CanvasBackgroundPattern } from "../../../shared/contracts/generated/core/CanvasBackgroundPattern";
 import type { SpacePlacement } from "../canvas/navigation-requests";
 import type { ConversationScope } from "../conversations/conversation-scope";
 import type { KnowledgePeekTarget } from "../knowledge/model/knowledge-peek-target";

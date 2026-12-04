@@ -3,8 +3,8 @@ import { Terminal } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { ExternalAgentDescriptor } from "../../../../shared/contracts/generated/ExternalAgentDescriptor";
-import type { ExternalAgentInstallation } from "../../../../shared/contracts/generated/ExternalAgentInstallation";
+import type { ExternalAgentDescriptor } from "../../../../shared/contracts/generated/ai/ExternalAgentDescriptor";
+import type { ExternalAgentInstallation } from "../../../../shared/contracts/generated/ai/ExternalAgentInstallation";
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import AgentConnectionHelp from "./AgentConnectionHelp.vue";

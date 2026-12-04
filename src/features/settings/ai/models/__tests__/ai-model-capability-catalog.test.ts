@@ -4,11 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, reactive, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
-import type { AiModelDefinition } from "../../../../../shared/contracts/generated/AiModelDefinition";
-import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ExecutionCapability";
-import type { ModelSpec } from "../../../../../shared/contracts/generated/ModelSpec";
-import type { ProviderKind } from "../../../../../shared/contracts/generated/ProviderKind";
-import type { RoutingPurpose } from "../../../../../shared/contracts/generated/RoutingPurpose";
+import type { AiModelDefinition } from "../../../../../shared/contracts/generated/ai/AiModelDefinition";
+import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ModelSpec } from "../../../../../shared/contracts/generated/ai/ModelSpec";
+import type { ProviderKind } from "../../../../../shared/contracts/generated/ai/ProviderKind";
+import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
 import AiModelDefinitionEditor from "../components/AiModelDefinitionEditor.vue";
 import { CATALOG_MEDIA_SPEC } from "./support/model-specs";
 

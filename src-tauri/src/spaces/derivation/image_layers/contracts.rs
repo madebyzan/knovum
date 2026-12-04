@@ -8,7 +8,7 @@ use crate::local_resources::model_catalog::{LocalModelCapability, LocalModelId};
 /// split never mixes two choices of one capability and a retry replays the same models.
 #[derive(Clone, Deserialize, Serialize, JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct ImageLayersModels {
     pub saliency: ImageExecutionTarget,
     pub selection: ImageExecutionTarget,

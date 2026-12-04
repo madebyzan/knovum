@@ -1,8 +1,8 @@
 import { clamp } from "es-toolkit";
 import { onBeforeUnmount, watch, type Ref, type ShallowRef } from "vue";
 
-import type { InkPoint } from "../../contracts/generated/InkPoint";
-import type { InkStroke } from "../../contracts/generated/InkStroke";
+import type { InkPoint } from "../../../../shared/contracts/generated/spaces/InkPoint";
+import type { InkStroke } from "../../../../shared/contracts/generated/spaces/InkStroke";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MIN_POINT_DELTA = 0.0025;

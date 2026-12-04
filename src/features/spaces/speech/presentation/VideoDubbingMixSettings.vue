@@ -2,13 +2,13 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { SpeechMediaSource } from "../../../../shared/contracts/generated/spaces/SpeechMediaSource";
+import type { SpeechSourceSeparationPublication } from "../../../../shared/contracts/generated/spaces/SpeechSourceSeparationPublication";
+import type { VideoDubbingOutputConfig } from "../../../../shared/contracts/generated/spaces/VideoDubbingOutputConfig";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiSlider from "../../../../shared/ui/UiSlider.vue";
-import type { SpeechMediaSource } from "../../contracts/generated/SpeechMediaSource";
-import type { SpeechSourceSeparationPublication } from "../../contracts/generated/SpeechSourceSeparationPublication";
-import type { VideoDubbingOutputConfig } from "../../contracts/generated/VideoDubbingOutputConfig";
 import { usesOriginalVideoBackground } from "../video-background-selection";
 import VideoBackgroundSelect from "./VideoBackgroundSelect.vue";
 

@@ -2,7 +2,7 @@ import { shallowRef } from "vue";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
-import type { ImageLayersModels } from "../../../contracts/generated/ImageLayersModels";
+import type { ImageLayersModels } from "../../../../../shared/contracts/generated/spaces/ImageLayersModels";
 import {
   readImageLayersModelChoice,
   type ImageLayersChoiceGroup,

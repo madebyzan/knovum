@@ -1,4 +1,4 @@
-import type { AutoLayoutFlow } from "../../contracts/generated/AutoLayoutFlow";
+import type { AutoLayoutFlow } from "../../../../shared/contracts/generated/spaces/AutoLayoutFlow";
 import type {
   CanvasDocumentV1,
   CanvasNodeAppearance,

@@ -3,7 +3,7 @@ import { effectScope } from "vue";
 import type * as vueI18n from "vue-i18n";
 
 import { deferred } from "../../../../shared/__tests__/support/deferred";
-import type { RunObservation } from "../../contracts/generated/RunObservation";
+import type { RunObservation } from "../../../../shared/contracts/generated/spaces/RunObservation";
 import type * as runObservation from "../../runs/resource-run-observation";
 import type * as sourceSeparationIpc from "../source-separation-ipc";
 import { useSourceSeparation } from "../use-source-separation";

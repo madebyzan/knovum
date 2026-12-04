@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 
 import { deferred } from "../../../../shared/__tests__/support/deferred";
-import type { ConversationDraft } from "../../contracts/generated/ConversationDraft";
+import type { ConversationDraft } from "../../../../shared/contracts/generated/spaces/ConversationDraft";
 import { createConversationDraftSession } from "../conversation-draft-session";
 
 const current = vi.hoisted(() => ({ drafts: undefined as unknown }));

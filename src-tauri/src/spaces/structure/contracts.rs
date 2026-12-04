@@ -3,7 +3,7 @@ use serde_json::Value;
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct RelationStyle {
     pub relation_id: String,
     pub color: RelationColor,
@@ -11,7 +11,7 @@ pub(crate) struct RelationStyle {
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "lowercase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) enum RelationColor {
     Blue,
     Green,
@@ -21,13 +21,13 @@ pub(crate) enum RelationColor {
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize, ts_rs::TS)]
+#[ts(export_to = "spaces/")]
 #[serde(
     tag = "kind",
     rename_all = "lowercase",
     rename_all_fields = "camelCase",
     deny_unknown_fields
 )]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
 pub(crate) enum StructureNode {
     Content {
         id: String,
@@ -94,7 +94,7 @@ impl StructureNode {
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct LocalTransform {
     pub x: f64,
     pub y: f64,
@@ -104,7 +104,7 @@ pub(crate) struct LocalTransform {
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize, ts_rs::TS)]
 #[serde(deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct Point {
     pub x: f64,
     pub y: f64,
@@ -112,7 +112,7 @@ pub(crate) struct Point {
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize, ts_rs::TS)]
 #[serde(deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct Size {
     pub width: f64,
     pub height: f64,
@@ -120,20 +120,20 @@ pub(crate) struct Size {
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "lowercase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) enum SizingMode {
     Content,
     Frame,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize, ts_rs::TS)]
+#[ts(export_to = "spaces/")]
 #[serde(
     tag = "kind",
     rename_all = "lowercase",
     rename_all_fields = "camelCase",
     deny_unknown_fields
 )]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
 pub(crate) enum StructureLayout {
     Content {
         structure_node_id: String,

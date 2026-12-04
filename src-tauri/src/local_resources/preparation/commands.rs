@@ -78,7 +78,10 @@ pub async fn prepare_resources(
         .map_err(|_| "Resource preparation task ended unexpectedly")?;
     outcome.map_err(|message| {
         if message == super::RESOURCE_PREPARATION_CANCELLED {
-            AppError::new("local_resource_preparation_cancelled", message)
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::LocalResourcePreparationCancelled,
+                message,
+            )
         } else {
             message.into()
         }

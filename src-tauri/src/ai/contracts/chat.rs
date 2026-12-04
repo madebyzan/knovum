@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::foundation::app_error::AppResult;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct TokenUsage {
     pub prompt_tokens: u32,

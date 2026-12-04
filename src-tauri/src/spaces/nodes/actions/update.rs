@@ -127,7 +127,7 @@ async fn load_editable_node(
         .unwrap_or("");
     if current_revision != input.expected_knowledge_revision.trim() {
         return Err(AppError::new(
-            "node_content_stale",
+            crate::foundation::app_error::AppErrorCode::NodeContentStale,
             format!(
                 "Space node {node_id} changed before this edit was saved (expected {}, current {})",
                 input.expected_knowledge_revision.trim(),

@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { effectScope, shallowRef } from "vue";
 
-import type { SaveSpeechProjectRevisionRequest } from "../../contracts/generated/SaveSpeechProjectRevisionRequest";
-import type { SpeechProjectSnapshot } from "../../contracts/generated/SpeechProjectSnapshot";
+import type { SaveSpeechProjectRevisionRequest } from "../../../../shared/contracts/generated/spaces/SaveSpeechProjectRevisionRequest";
+import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import { useSpeechWorkspace } from "../use-speech-workspace";
 
 const ipc = vi.hoisted(() => ({

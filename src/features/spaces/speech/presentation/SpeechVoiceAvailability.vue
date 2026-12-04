@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { RouterLink } from "vue-router";
 
-import type { VoiceLibraryRevision } from "../../contracts/generated/VoiceLibraryRevision";
+import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 
 const props = defineProps<{ voices: readonly VoiceLibraryRevision[] }>();
 const { t } = useI18n();

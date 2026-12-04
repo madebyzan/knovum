@@ -5,10 +5,10 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { availableWhen } from "../../../../shared/contracts/action-availability";
+import type { ImageExecutionTarget } from "../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
 import type { ImageActionAvailability } from "../../canvas/presentation/images/image-action-availability";
 import SpaceImageDirectAction from "../../canvas/presentation/images/SpaceImageDirectAction.vue";
 import { useNodeOperationGate } from "../../canvas/use-node-operation-gate";
-import type { ImageExecutionTarget } from "../../contracts/generated/ImageExecutionTarget";
 import { deriveImage } from "../../derivation/image-operation";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";

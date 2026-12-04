@@ -3,7 +3,7 @@ import { error as logError } from "@tauri-apps/plugin-log";
 import { defineStore } from "pinia";
 import { computed, onScopeDispose, shallowRef } from "vue";
 
-import type { UpdateSnapshot } from "../../shared/contracts/generated/UpdateSnapshot";
+import type { UpdateSnapshot } from "../../shared/contracts/generated/core/UpdateSnapshot";
 import { formatErrorDiagnostic } from "../errors/error-format";
 import { invokeCommand } from "../ipc/invoke-command";
 import { runApplicationTransition } from "../lifecycle/application-transition";

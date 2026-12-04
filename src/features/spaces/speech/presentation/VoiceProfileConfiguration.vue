@@ -4,12 +4,12 @@ import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "reka-ui
 import { computed, shallowRef, watch, type DeepReadonly } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { VoiceProfileHistory } from "../../../../shared/contracts/generated/spaces/VoiceProfileHistory";
 import { confirmAction } from "../../../../shared/ui/confirm-action";
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
-import type { VoiceProfileHistory } from "../../contracts/generated/VoiceProfileHistory";
 import { LABEL_BY_VOICE_ENGINE } from "../voice-options";
 import { activeVoiceProfileRevision } from "../voice-profile";
 import VoiceProfileEditor from "./VoiceProfileEditor.vue";

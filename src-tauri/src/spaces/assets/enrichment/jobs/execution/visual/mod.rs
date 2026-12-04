@@ -116,7 +116,7 @@ async fn interpret(
     let analysis: VisualInterpretation =
         serde_json::from_str(completion.text.trim()).map_err(|error| {
             AppError::new(
-                "invalid_response",
+                crate::foundation::app_error::AppErrorCode::InvalidResponse,
                 format!("Visual analysis returned invalid JSON: {error}"),
             )
         })?;
@@ -133,7 +133,7 @@ async fn interpret(
     }
     visual::validate(Some(&knowledge)).map_err(|cause| {
         AppError::new(
-            "invalid_response",
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
             format!("Visual analysis returned invalid result: {cause}"),
         )
     })?;

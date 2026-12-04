@@ -2,7 +2,7 @@ import { defineStore, setActivePinia, createPinia } from "pinia";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { effectScope, ref, shallowRef } from "vue";
 
-import type { LocalModelId } from "../../../../shared/contracts/generated/LocalModelId";
+import type { LocalModelId } from "../../../../shared/contracts/generated/ai/LocalModelId";
 import type { NodeEnrichmentStatus } from "../../enrichment/use-node-enrichment-status";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { useMediaKnowledge } from "../use-media-knowledge";

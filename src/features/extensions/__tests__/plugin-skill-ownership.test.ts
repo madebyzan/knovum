@@ -3,7 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { i18n } from "../../../foundation/i18n/instance";
-import type { PluginInstallation } from "../../../shared/contracts/generated/PluginInstallation";
+import type { PluginInstallation } from "../../../shared/contracts/generated/extensions/PluginInstallation";
 import PluginContents from "../plugins/components/PluginContents.vue";
 import SkillActions from "../skills/components/SkillActions.vue";
 

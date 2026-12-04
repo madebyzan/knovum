@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, reactive, shallowRef } from "vue";
 import type * as VueI18n from "vue-i18n";
 
-import type { LocalModelAvailability } from "../../../shared/contracts/generated/LocalModelAvailability";
-import type { ImageOperationCapabilities } from "../contracts/generated/ImageOperationCapabilities";
+import type { LocalModelAvailability } from "../../../shared/contracts/generated/ai/LocalModelAvailability";
+import type { ImageOperationCapabilities } from "../../../shared/contracts/generated/spaces/ImageOperationCapabilities";
 import type { CreationIntentId } from "../derivation/catalog/creation-intent-definitions";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../model/nodes/node-payload";

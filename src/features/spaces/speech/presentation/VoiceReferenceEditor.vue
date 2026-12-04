@@ -4,8 +4,8 @@ import { convertFileSrc } from "@tauri-apps/api/core";
 import { computed, onBeforeUnmount, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { PreparedVoiceReference } from "../../../../shared/contracts/generated/spaces/PreparedVoiceReference";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import type { PreparedVoiceReference } from "../../contracts/generated/PreparedVoiceReference";
 import { useVoiceReferenceEditor, type VoiceReferenceEditorProps } from "../use-voice-reference-editor";
 import SpeechMediaPlayer from "./SpeechMediaPlayer.vue";
 import VoiceReferenceSelection from "./VoiceReferenceSelection.vue";

@@ -2,7 +2,7 @@ import { error as logError } from "@tauri-apps/plugin-log";
 import type { Pinia } from "pinia";
 import { watch } from "vue";
 
-import type { DesktopTask } from "../../shared/contracts/generated/DesktopTask";
+import type { DesktopTask } from "../../shared/contracts/generated/core/DesktopTask";
 import { formatErrorDiagnostic } from "../errors/error-format";
 import { invokeCommand } from "../ipc/invoke-command";
 import { useTaskStore } from "./task-store";

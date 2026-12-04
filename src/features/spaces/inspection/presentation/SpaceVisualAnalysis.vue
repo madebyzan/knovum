@@ -9,8 +9,8 @@ import { admitAiRequirements } from "../../../../foundation/ai/ai-readiness-admi
 import ModelChoiceTrigger from "../../../../foundation/ai/ModelChoiceTrigger.vue";
 import { useRoutedTargetOptions } from "../../../../foundation/ai/use-model-choice-options";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import type { TaskTarget } from "../../../../shared/contracts/generated/TaskTarget";
-import type { TaskTargetSelection } from "../../../../shared/contracts/generated/TaskTargetSelection";
+import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
+import type { TaskTargetSelection } from "../../../../shared/contracts/generated/ai/TaskTargetSelection";
 import UiExpandableText from "../../../../shared/ui/UiExpandableText.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import { requestVisualAnalysis } from "../../enrichment/enrichment-jobs";

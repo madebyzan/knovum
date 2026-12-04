@@ -1,11 +1,11 @@
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
+import type { CreatedNodes } from "../../../shared/contracts/generated/spaces/CreatedNodes";
+import type { DiscardPendingContentRequest } from "../../../shared/contracts/generated/spaces/DiscardPendingContentRequest";
+import type { DiscardPendingContentResponse } from "../../../shared/contracts/generated/spaces/DiscardPendingContentResponse";
+import type { SpaceNodeProjection } from "../../../shared/contracts/generated/spaces/SpaceNodeProjection";
+import type { UpdateNodesResponse } from "../../../shared/contracts/generated/spaces/UpdateNodesResponse";
 import { createSpaceNode } from "../canvas/node";
 import { spaceNodeDefaultDimensions, spaceNodeSupportsContentSizing } from "../canvas/node-size";
-import type { CreatedNodes } from "../contracts/generated/CreatedNodes";
-import type { DiscardPendingContentRequest } from "../contracts/generated/DiscardPendingContentRequest";
-import type { DiscardPendingContentResponse } from "../contracts/generated/DiscardPendingContentResponse";
-import type { SpaceNodeProjection } from "../contracts/generated/SpaceNodeProjection";
-import type { UpdateNodesResponse } from "../contracts/generated/UpdateNodesResponse";
 import type { KnowledgeChunkSeed } from "../knowledge/model/schema/chunk";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";

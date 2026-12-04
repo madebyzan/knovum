@@ -1,5 +1,5 @@
-import type { VideoDubbingOutputConfig } from "../contracts/generated/VideoDubbingOutputConfig";
-import type { VoiceLibraryRevision } from "../contracts/generated/VoiceLibraryRevision";
+import type { VideoDubbingOutputConfig } from "../../../shared/contracts/generated/spaces/VideoDubbingOutputConfig";
+import type { VoiceLibraryRevision } from "../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import { milliseconds, type VideoLineDraft } from "./video-dubbing-draft";
 
 interface VideoRevisionDraftInput {

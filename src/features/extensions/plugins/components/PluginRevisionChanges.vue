@@ -2,7 +2,7 @@
 import { isEqual } from "es-toolkit";
 import { computed } from "vue";
 
-import type { PluginInspection } from "../../../../shared/contracts/generated/PluginInspection";
+import type { PluginInspection } from "../../../../shared/contracts/generated/extensions/PluginInspection";
 const props = defineProps<{ before: PluginInspection; after: PluginInspection }>();
 const changes = computed(() => {
   const beforeByKey = new Map(

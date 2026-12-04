@@ -1,7 +1,7 @@
 import { omit } from "es-toolkit";
 import type { Ref } from "vue";
 
-import type { TranscriptSegment } from "../../../shared/contracts/generated/TranscriptSegment";
+import type { TranscriptSegment } from "../../../shared/contracts/generated/spaces/TranscriptSegment";
 
 export interface SpaceMediaAnalysisPreview {
   language: string;

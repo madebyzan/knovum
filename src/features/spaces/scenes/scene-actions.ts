@@ -1,9 +1,9 @@
 import { maxBy, sortBy } from "es-toolkit";
 import type { Ref } from "vue";
 
+import type { RelationKind } from "../../../shared/contracts/generated/spaces/RelationKind";
+import type { RelationStatus } from "../../../shared/contracts/generated/spaces/RelationStatus";
 import { cleanupDeletedSpaceAssets } from "../assets/asset-operations";
-import type { RelationKind } from "../contracts/generated/RelationKind";
-import type { RelationStatus } from "../contracts/generated/RelationStatus";
 import { snapshotSpaceQueryFilter } from "../knowledge/model/query-filter";
 import type { SpaceSavedViewFilter } from "../knowledge/model/saved-view-filter";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";

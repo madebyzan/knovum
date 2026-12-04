@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 
 import ModelChoiceTrigger from "../../../../foundation/ai/ModelChoiceTrigger.vue";
 import { useLocalModelOptions } from "../../../../foundation/ai/use-model-choice-options";
-import type { LocalModelId } from "../../../../shared/contracts/generated/LocalModelId";
+import type { LocalModelId } from "../../../../shared/contracts/generated/ai/LocalModelId";
 import SpaceCanvasActionTrigger from "../../canvas/presentation/SpaceCanvasActionTrigger.vue";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { useMediaKnowledge } from "../use-media-knowledge";

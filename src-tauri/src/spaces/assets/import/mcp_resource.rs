@@ -9,7 +9,7 @@ use tauri::{AppHandle, Manager};
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct PreparedMcpResourceImport {
     pub prepared: super::prepare::PreparedSpaceImport,
     pub external_source: ExternalContentSource,

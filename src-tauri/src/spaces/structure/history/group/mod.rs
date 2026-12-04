@@ -83,7 +83,7 @@ async fn load_targets(
             super::super::repository::load_in_transaction(tx, &space_id).await?;
         if space_id == requested_space && revision != requested_revision {
             return Err(AppError::new(
-                "space_edit_revision_conflict",
+                crate::foundation::app_error::AppErrorCode::SpaceEditRevisionConflict,
                 "Space edit revision conflict",
             ));
         }

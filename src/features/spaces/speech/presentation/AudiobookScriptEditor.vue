@@ -3,9 +3,9 @@ import { Plus } from "@lucide/vue";
 import { computed, nextTick, shallowRef, watch, useTemplateRef, watchEffect, type DeepReadonly } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
+import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import type { SpeechProjectSnapshot } from "../../contracts/generated/SpeechProjectSnapshot";
-import type { VoiceLibraryRevision } from "../../contracts/generated/VoiceLibraryRevision";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { formatEstimatedDuration } from "../spoken-duration";
 import { useAudiobookChapterPreparation } from "../use-audiobook-chapter-preparation";

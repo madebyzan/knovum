@@ -1,7 +1,7 @@
 import { computed, watch, type Ref } from "vue";
 
 import { admitAiRequirements } from "../../../../foundation/ai/ai-readiness-admission";
-import type { LocalModelId } from "../../../../shared/contracts/generated/LocalModelId";
+import type { LocalModelId } from "../../../../shared/contracts/generated/ai/LocalModelId";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../session/space-store";
 import { useSourceSeparation } from "../use-source-separation";

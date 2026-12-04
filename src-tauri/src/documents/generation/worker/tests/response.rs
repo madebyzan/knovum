@@ -22,7 +22,7 @@ async fn accepts_exact_binary_content_and_requires_eof() {
     trailing.push(0);
     assert_eq!(
         read_response(trailing.as_slice()).await.unwrap_err().code,
-        "document_worker_failed"
+        crate::foundation::app_error::AppErrorCode::DocumentWorkerFailed
     );
 }
 
@@ -39,7 +39,7 @@ async fn rejects_unknown_fields_versions_and_oversized_output_before_reading_it(
                 .await
                 .unwrap_err()
                 .code,
-            "document_worker_failed"
+            crate::foundation::app_error::AppErrorCode::DocumentWorkerFailed
         );
     }
 }
@@ -61,6 +61,9 @@ async fn rendering_failure_remains_distinct_from_protocol_failure() {
         .await
         .unwrap()
         .unwrap_err();
-    assert_eq!(error.code, "document_render_failed");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::DocumentRenderFailed
+    );
     assert_eq!(error.message, "Unsupported document content");
 }

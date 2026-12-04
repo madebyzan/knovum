@@ -1,9 +1,9 @@
-import type { ConnectorDefinition } from "../../shared/contracts/generated/ConnectorDefinition";
-import type { ExtensionChange } from "../../shared/contracts/generated/ExtensionChange";
-import type { McpConnection } from "../../shared/contracts/generated/McpConnection";
-import type { McpConnectionCatalog } from "../../shared/contracts/generated/McpConnectionCatalog";
-import type { McpResourceContent } from "../../shared/contracts/generated/McpResourceContent";
-import type { McpResourceSelection } from "../../shared/contracts/generated/McpResourceSelection";
+import type { ConnectorDefinition } from "../../shared/contracts/generated/extensions/ConnectorDefinition";
+import type { ExtensionChange } from "../../shared/contracts/generated/extensions/ExtensionChange";
+import type { McpConnection } from "../../shared/contracts/generated/extensions/McpConnection";
+import type { McpConnectionCatalog } from "../../shared/contracts/generated/extensions/McpConnectionCatalog";
+import type { McpResourceContent } from "../../shared/contracts/generated/extensions/McpResourceContent";
+import type { McpResourceSelection } from "../../shared/contracts/generated/extensions/McpResourceSelection";
 import { invokeCommand } from "../ipc/invoke-command";
 
 export function readMcpResource(

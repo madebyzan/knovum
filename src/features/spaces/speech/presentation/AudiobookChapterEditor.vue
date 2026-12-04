@@ -3,11 +3,11 @@ import { Play, Plus, Trash2 } from "@lucide/vue";
 import { computed, nextTick, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
-import type { VoiceLibraryRevision } from "../../contracts/generated/VoiceLibraryRevision";
 import type { ChapterDraft } from "../audiobook-draft";
 import type { AudiobookChapterPreparation } from "../use-audiobook-chapter-preparation";
 import type { useAudiobookDraft } from "../use-audiobook-draft";

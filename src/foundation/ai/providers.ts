@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-import { chatModelProtocols } from "../../shared/contracts/generated/contract-values";
-import type { ProviderDescriptor } from "../../shared/contracts/generated/ProviderDescriptor";
-import type { ProviderEndpointPreset } from "../../shared/contracts/generated/ProviderEndpointPreset";
-import type { ProviderModelOption } from "../../shared/contracts/generated/ProviderModelOption";
+import type { ProviderDescriptor } from "../../shared/contracts/generated/ai/ProviderDescriptor";
+import type { ProviderEndpointPreset } from "../../shared/contracts/generated/ai/ProviderEndpointPreset";
+import type { ProviderModelOption } from "../../shared/contracts/generated/ai/ProviderModelOption";
+import { chatModelProtocols } from "../../shared/contracts/generated/core/contract-values";
 import { invokeCommand } from "../ipc/invoke-command";
 import { aiCapabilitySchema, aiProviderSchema } from "./schema/models";
 

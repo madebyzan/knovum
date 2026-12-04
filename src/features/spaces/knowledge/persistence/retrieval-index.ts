@@ -1,8 +1,8 @@
 import { Channel } from "@tauri-apps/api/core";
 
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
-import type { KnowledgeIndexingProgress } from "../../contracts/generated/KnowledgeIndexingProgress";
-import type { KnowledgeIndexState } from "../../contracts/generated/KnowledgeIndexState";
+import type { KnowledgeIndexingProgress } from "../../../../shared/contracts/generated/spaces/KnowledgeIndexingProgress";
+import type { KnowledgeIndexState } from "../../../../shared/contracts/generated/spaces/KnowledgeIndexState";
 
 export interface KnowledgeIndexingInput {
   spaceId: string;

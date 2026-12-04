@@ -51,7 +51,10 @@ async fn get_command_rejects_non_credential_node_namespaces() {
     let error = super::get("integrations.ai.connections.primary.api-key".into())
         .await
         .unwrap_err();
-    assert_eq!(error.code, "forbidden");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::Forbidden
+    );
 }
 
 #[tokio::test]

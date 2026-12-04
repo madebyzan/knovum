@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 
 import ModelChoiceTrigger from "../../../../foundation/ai/ModelChoiceTrigger.vue";
 import { useLocalModelOptions } from "../../../../foundation/ai/use-model-choice-options";
-import type { LocalModelId } from "../../../../shared/contracts/generated/LocalModelId";
+import type { LocalModelId } from "../../../../shared/contracts/generated/ai/LocalModelId";
 import SpaceCanvasActionTrigger from "./SpaceCanvasActionTrigger.vue";
 
 defineProps<{ compact?: boolean; menuItem?: boolean; canAddSubtitles: boolean }>();

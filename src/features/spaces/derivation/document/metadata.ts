@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
-import type { GroundedDocumentMetadata as WireMetadata } from "../../contracts/generated/GroundedDocumentMetadata";
+import type { GroundedDocumentMetadata as WireMetadata } from "../../../../shared/contracts/generated/spaces/GroundedDocumentMetadata";
 import {
   groundedCitationSchema,
   type GroundedCitation,

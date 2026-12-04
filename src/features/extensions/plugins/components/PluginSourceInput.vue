@@ -3,7 +3,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { computed, reactive, ref } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import type { PluginSource } from "../../../../shared/contracts/generated/PluginSource";
+import type { PluginSource } from "../../../../shared/contracts/generated/extensions/PluginSource";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";

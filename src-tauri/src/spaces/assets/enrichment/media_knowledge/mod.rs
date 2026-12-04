@@ -40,7 +40,7 @@ pub async fn generate_media_insights(
         insights::generate(&app, target, &knowledge, &on_progress, &cancellation).await;
     if cancellation.is_cancelled() {
         return Err(AppError::new(
-            "media_insights_cancelled",
+            crate::foundation::app_error::AppErrorCode::MediaInsightsCancelled,
             "media-insights-cancelled: Media insights generation cancelled",
         ));
     }

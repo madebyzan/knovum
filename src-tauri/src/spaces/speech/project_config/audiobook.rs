@@ -6,7 +6,7 @@ use super::super::contracts::SpeechSegmentInput;
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpeechChapter {
     pub key: String,
     pub title: String,
@@ -14,7 +14,7 @@ pub struct SpeechChapter {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct AudiobookRoleBinding {
     pub key: String,
     pub voice_revision_id: String,
@@ -22,7 +22,7 @@ pub struct AudiobookRoleBinding {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct AudiobookOutputConfig {
     pub format: String,
     pub sample_rate: u32,
@@ -38,7 +38,7 @@ pub struct AudiobookOutputConfig {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct AudiobookMetadata {
     pub title: String,
     pub author: String,
@@ -48,7 +48,7 @@ pub struct AudiobookMetadata {
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct AudiobookCover {
     pub asset_path: String,
     pub source_revision: String,

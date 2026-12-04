@@ -8,9 +8,9 @@ import {
   TRANSLATION_TARGETS,
   type TranslationTarget,
 } from "../../../../foundation/ai/translation";
+import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
+import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import type { SpeechProjectSnapshot } from "../../contracts/generated/SpeechProjectSnapshot";
-import type { VoiceLibraryRevision } from "../../contracts/generated/VoiceLibraryRevision";
 import { useSpeechMediaSources } from "../use-speech-media-sources";
 import { useVideoDubbingDraft } from "../use-video-dubbing-draft";
 import { deliveryInstructionVoiceIds, voiceRevisionOptions } from "../voice-options";

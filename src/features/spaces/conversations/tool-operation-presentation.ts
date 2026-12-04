@@ -1,4 +1,4 @@
-import type { ConversationToolOperation } from "../contracts/generated/ConversationToolOperation";
+import type { ConversationToolOperation } from "../../../shared/contracts/generated/spaces/ConversationToolOperation";
 
 export interface ToolOperationPresentation {
   titleKey: string;

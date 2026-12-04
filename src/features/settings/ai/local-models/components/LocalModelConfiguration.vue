@@ -7,7 +7,7 @@ import {
   resolveResourcePreparationPercent,
   formatResourceProgressMessage,
 } from "../../../../../foundation/runtime/resource-progress";
-import type { LocalModelAvailability } from "../../../../../shared/contracts/generated/LocalModelAvailability";
+import type { LocalModelAvailability } from "../../../../../shared/contracts/generated/ai/LocalModelAvailability";
 import UiBadge from "../../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiProgress from "../../../../../shared/ui/UiProgress.vue";

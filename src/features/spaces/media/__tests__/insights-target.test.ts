@@ -8,7 +8,7 @@ import {
   type AiModelSettings,
 } from "../../../../foundation/ai/schema/model-settings";
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
-import type { TaskTarget } from "../../../../shared/contracts/generated/TaskTarget";
+import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import { transcriptFixture } from "../../__tests__/support/media-transcript-fixture";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";

@@ -13,11 +13,11 @@ import {
   type TranslationTarget,
 } from "../../../../foundation/ai/translation";
 import { useAiReadiness } from "../../../../foundation/ai/use-ai-readiness";
+import type { VideoTranslation } from "../../../../shared/contracts/generated/spaces/VideoTranslation";
+import type { VideoTranslationProvenance } from "../../../../shared/contracts/generated/spaces/VideoTranslationProvenance";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
-import type { VideoTranslation } from "../../contracts/generated/VideoTranslation";
-import type { VideoTranslationProvenance } from "../../contracts/generated/VideoTranslationProvenance";
 import { useVideoTranslationRun } from "../use-video-translation-run";
 import {
   parseTranslationTerms,

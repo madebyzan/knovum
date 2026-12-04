@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
 
-import type { CanvasPreferences } from "../../../../shared/contracts/generated/CanvasPreferences";
+import type { CanvasPreferences } from "../../../../shared/contracts/generated/core/CanvasPreferences";
 import type { CanvasExchangePort } from "../../canvas-exchange/canvas-exchange-port";
 import { createJsonCanvasExchangePort } from "../../canvas-exchange/json-canvas-exchange";
 import type {

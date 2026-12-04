@@ -56,21 +56,14 @@ pub(crate) async fn request_resume(pool: &sqlx::SqlitePool, run_id: &str) -> Res
     repository::request_control(pool, run_id, "resume").await
 }
 
-#[tauri::command]
-pub async fn list_runs(
+pub(crate) async fn get_run(
     app: tauri::AppHandle,
-    space_id: String,
-) -> Result<Vec<RunObservation>, AppError> {
-    Ok((repository::list_runs(crate::spaces::db::pool(&app).await?, &space_id).await)?)
-}
-
-#[tauri::command]
-pub async fn get_run(app: tauri::AppHandle, run_id: String) -> Result<RunObservation, AppError> {
+    run_id: String,
+) -> Result<RunObservation, AppError> {
     Ok((load_run(crate::spaces::db::pool(&app).await?, &run_id).await)?)
 }
 
-#[tauri::command]
-pub async fn retry_run(
+pub(crate) async fn retry_run(
     app: tauri::AppHandle,
     run_id: String,
     step_ids: Vec<String>,
@@ -96,32 +89,6 @@ pub async fn list_run_events(
         crate::spaces::db::pool(&app).await?,
         &run_id,
         after_sequence,
-    )
-    .await)?)
-}
-
-#[tauri::command]
-pub async fn get_run_diagnostics(
-    app: tauri::AppHandle,
-    run_id: String,
-) -> Result<serde_json::Value, AppError> {
-    Ok((observation::diagnostic_bundle(crate::spaces::db::pool(&app).await?, &run_id).await)?)
-}
-
-#[tauri::command]
-pub async fn decide_run_step_review(
-    app: tauri::AppHandle,
-    step_id: String,
-    expected_version: i64,
-    reviewed_revision: String,
-    approved: bool,
-) -> Result<(), AppError> {
-    Ok((intervention::decide_review(
-        crate::spaces::db::pool(&app).await?,
-        &step_id,
-        expected_version,
-        &reviewed_revision,
-        approved,
     )
     .await)?)
 }

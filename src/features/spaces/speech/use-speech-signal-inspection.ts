@@ -1,6 +1,6 @@
 import { readonly, shallowRef, watch, type Ref } from "vue";
 
-import type { SpeechSignalReport } from "../contracts/generated/SpeechSignalReport";
+import type { SpeechSignalReport } from "../../../shared/contracts/generated/spaces/SpeechSignalReport";
 import { inspectSpeechSignal } from "./signal-inspection-ipc";
 import { useSpeechJob } from "./use-speech-job";
 

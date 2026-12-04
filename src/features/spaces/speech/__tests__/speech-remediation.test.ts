@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_AI_MODEL_SETTINGS } from "../../../../foundation/ai/schema/model-settings";
-import type { SpeechSourceSeparationPublication } from "../../contracts/generated/SpeechSourceSeparationPublication";
-import type { VoiceLibraryRevision } from "../../contracts/generated/VoiceLibraryRevision";
+import type { SpeechSourceSeparationPublication } from "../../../../shared/contracts/generated/spaces/SpeechSourceSeparationPublication";
+import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import { selectBackground, selectSeparatedBackground } from "../video-background-selection";
 import { applyTranslation, bindVideoSpeaker, type VideoLineDraft } from "../video-dubbing-draft";
 import { persistedTranslationTarget } from "../video-translation-targets";

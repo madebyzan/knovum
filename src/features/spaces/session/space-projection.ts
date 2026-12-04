@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { SpaceSessionProjection } from "../contracts/generated/SpaceSessionProjection";
+import type { SpaceSessionProjection } from "../../../shared/contracts/generated/spaces/SpaceSessionProjection";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceRelation } from "../model/relations/relation";
 import { relationSchema, toSpaceRelation } from "../model/relations/schema/relation";

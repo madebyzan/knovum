@@ -5,7 +5,7 @@ pub const PROJECT_VERSION: u8 = 1;
 /// Absolute-time video edit project. Clips carry their own timeline placement, transitions are
 /// anchored to a cut between two overlapping clips, and gaps expose the project background.
 #[derive(Clone, PartialEq, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct VideoEditProject {
     pub version: u8,
@@ -19,14 +19,14 @@ pub struct VideoEditProject {
 }
 
 #[derive(Clone, PartialEq, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct VideoTrack {
     pub clips: Vec<VideoClip>,
 }
 
 #[derive(Clone, PartialEq, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct VideoClip {
     pub id: String,
@@ -41,14 +41,14 @@ pub struct VideoClip {
 }
 
 #[derive(Clone, PartialEq, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TextTrack {
     pub items: Vec<TextOverlay>,
 }
 
 #[derive(Clone, PartialEq, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TextOverlay {
     pub id: String,
@@ -61,7 +61,7 @@ pub struct TextOverlay {
 }
 
 #[derive(Clone, PartialEq, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TextStyle {
     pub family: String,
@@ -76,7 +76,7 @@ pub struct TextStyle {
 }
 
 #[derive(Clone, PartialEq, Copy, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub enum TextAlign {
     Left,
@@ -85,7 +85,7 @@ pub enum TextAlign {
 }
 
 #[derive(Clone, PartialEq, Copy, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub enum TextDecoration {
     Plain,
@@ -95,7 +95,7 @@ pub enum TextDecoration {
 }
 
 #[derive(Clone, PartialEq, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct VideoTransform {
     pub x: f64,
@@ -109,7 +109,7 @@ pub struct VideoTransform {
 }
 
 #[derive(Deserialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RenderVideoEditRequest {
     pub id: String,
@@ -121,7 +121,7 @@ pub struct RenderVideoEditRequest {
 }
 
 #[derive(Clone, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub struct VideoEditProgress {
     pub(super) stage: &'static str,
@@ -130,7 +130,7 @@ pub struct VideoEditProgress {
 
 // One ready revision of a material the editor reads media from.
 #[derive(Deserialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct VideoEditMediaSource {
     pub space_id: String,
@@ -139,7 +139,7 @@ pub struct VideoEditMediaSource {
 }
 
 #[derive(Deserialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PrepareVideoEditProxyRequest {
     pub id: String,
@@ -148,7 +148,7 @@ pub struct PrepareVideoEditProxyRequest {
 
 // A stretch of source audio, decoded to interleaved stereo `f32le` at `sample_rate`.
 #[derive(Deserialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ReadVideoEditAudioRequest {
     pub source: VideoEditMediaSource,
@@ -158,7 +158,7 @@ pub struct ReadVideoEditAudioRequest {
 }
 
 #[derive(Deserialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct StreamVideoEditWaveformRequest {
     pub source: VideoEditMediaSource,
@@ -166,7 +166,7 @@ pub struct StreamVideoEditWaveformRequest {
 
 // Peaks `[offset, offset + peaks.len())` of a source, `rate` per second, scaled to `0..=255`.
 #[derive(Clone, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub struct VideoEditWaveformChunk {
     pub(super) offset: u32,
@@ -175,7 +175,7 @@ pub struct VideoEditWaveformChunk {
 }
 
 #[derive(Clone, PartialEq, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct VideoAsset {
     pub node_id: String,
@@ -187,7 +187,7 @@ pub struct VideoAsset {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub enum VideoAssetKind {
     Video,
@@ -196,7 +196,7 @@ pub enum VideoAssetKind {
 }
 
 #[derive(Clone, PartialEq, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct VideoEditOutput {
     pub width: u32,
@@ -206,7 +206,7 @@ pub struct VideoEditOutput {
 }
 
 #[derive(Clone, PartialEq, Copy, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub enum VideoFit {
     Contain,
@@ -214,7 +214,7 @@ pub enum VideoFit {
 }
 
 #[derive(Clone, PartialEq, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct VideoTransition {
     pub id: String,
@@ -224,7 +224,7 @@ pub struct VideoTransition {
 }
 
 #[derive(Clone, PartialEq, Copy, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub enum VideoTransitionKind {
     Dissolve,
@@ -259,14 +259,14 @@ impl VideoTransitionKind {
 }
 
 #[derive(Clone, PartialEq, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct VideoEditAudioTrack {
     pub clips: Vec<VideoAudioClip>,
 }
 
 #[derive(Clone, PartialEq, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct VideoAudioClip {
     pub id: String,

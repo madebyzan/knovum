@@ -1,9 +1,9 @@
 import { vi } from "vitest";
 
+import type { PreparedAsset } from "../../../../shared/contracts/generated/spaces/PreparedAsset";
 import type { SpaceImportContext } from "../../assets/import-contract";
 import type { CommitManagedImportOptions } from "../../assets/import-transfer";
 import type { scheduleSpaceAssetProcessing } from "../../assets/processing-scheduler";
-import type { PreparedAsset } from "../../contracts/generated/PreparedAsset";
 
 /**
  * Producer doubles shared by the cancellation suites. Each suite routes its `vi.mock` factories

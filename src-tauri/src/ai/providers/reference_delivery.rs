@@ -85,7 +85,7 @@ async fn resolve(forms: &[MediaForm]) -> AppResult<MediaForm> {
     }
     if forms.is_empty() {
         return Err(AppError::new(
-            "capability_not_supported",
+            crate::foundation::app_error::AppErrorCode::CapabilityNotSupported,
             "This provider's API takes no reference media",
         ));
     }

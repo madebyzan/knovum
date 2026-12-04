@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, type DeepReadonly } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import type { VoiceProfileHistory } from "../contracts/generated/VoiceProfileHistory";
+import type { VoiceProfileHistory } from "../../../shared/contracts/generated/spaces/VoiceProfileHistory";
 import {
   archiveVoiceProfile,
   deleteVoiceProfile,

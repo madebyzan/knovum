@@ -1,11 +1,11 @@
 import { Channel } from "@tauri-apps/api/core";
 
-import type { EditorDocumentContext } from "../../shared/contracts/generated/EditorDocumentContext";
-import type { EditorTransformAction } from "../../shared/contracts/generated/EditorTransformAction";
-import type { EditorTransformCommandRequest } from "../../shared/contracts/generated/EditorTransformCommandRequest";
-import type { TaskCompletionOutput } from "../../shared/contracts/generated/TaskCompletionOutput";
-import type { TaskStreamEvent } from "../../shared/contracts/generated/TaskStreamEvent";
-import type { TaskTarget } from "../../shared/contracts/generated/TaskTarget";
+import type { EditorDocumentContext } from "../../shared/contracts/generated/ai/EditorDocumentContext";
+import type { EditorTransformAction } from "../../shared/contracts/generated/ai/EditorTransformAction";
+import type { EditorTransformCommandRequest } from "../../shared/contracts/generated/ai/EditorTransformCommandRequest";
+import type { TaskCompletionOutput } from "../../shared/contracts/generated/ai/TaskCompletionOutput";
+import type { TaskStreamEvent } from "../../shared/contracts/generated/ai/TaskStreamEvent";
+import type { TaskTarget } from "../../shared/contracts/generated/ai/TaskTarget";
 import { invokeCommand } from "../ipc/invoke-command";
 import { aiExecutionTargetPayload, loadAiExecutionTarget } from "./ai-execution";
 

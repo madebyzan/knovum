@@ -21,7 +21,7 @@ import {
 } from "../foundation/updates/update-presentation";
 import { UPDATE_TASK_ID, useUpdateStore } from "../foundation/updates/update-store";
 import { isApplicationLeaveCancelled } from "../shared/contracts/application-leave";
-import type { UpdateState } from "../shared/contracts/generated/UpdateState";
+import type { UpdateState } from "../shared/contracts/generated/core/UpdateState";
 
 const updates = useUpdateStore();
 const tasks = useTaskStore();

@@ -13,7 +13,7 @@ use super::{
 };
 
 #[derive(Clone, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct EnrichmentJobUpdate {
     job_id: String,

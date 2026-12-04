@@ -5,8 +5,8 @@ import { isString, uniq } from "es-toolkit";
 
 import { formatErrorDiagnostic } from "../../../foundation/errors/error-format";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { PreparedAsset as ImportedSpaceAsset } from "../contracts/generated/PreparedAsset";
-import type { PreparedSpaceImport } from "../contracts/generated/PreparedSpaceImport";
+import type { PreparedAsset as ImportedSpaceAsset } from "../../../shared/contracts/generated/spaces/PreparedAsset";
+import type { PreparedSpaceImport } from "../../../shared/contracts/generated/spaces/PreparedSpaceImport";
 import type { KnowledgeLocator } from "../knowledge/model/schema/chunk";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 

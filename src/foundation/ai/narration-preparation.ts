@@ -1,10 +1,10 @@
 import { Channel } from "@tauri-apps/api/core";
 
-import type { NarrationPreparationCommandRequest } from "../../shared/contracts/generated/NarrationPreparationCommandRequest";
-import type { NarrationPreparationMode } from "../../shared/contracts/generated/NarrationPreparationMode";
-import type { TaskCompletionOutput } from "../../shared/contracts/generated/TaskCompletionOutput";
-import type { TaskStreamEvent } from "../../shared/contracts/generated/TaskStreamEvent";
-import type { TaskTarget } from "../../shared/contracts/generated/TaskTarget";
+import type { NarrationPreparationCommandRequest } from "../../shared/contracts/generated/ai/NarrationPreparationCommandRequest";
+import type { NarrationPreparationMode } from "../../shared/contracts/generated/ai/NarrationPreparationMode";
+import type { TaskCompletionOutput } from "../../shared/contracts/generated/ai/TaskCompletionOutput";
+import type { TaskStreamEvent } from "../../shared/contracts/generated/ai/TaskStreamEvent";
+import type { TaskTarget } from "../../shared/contracts/generated/ai/TaskTarget";
 import { invokeCommand } from "../ipc/invoke-command";
 import { aiExecutionTargetPayload, loadAiExecutionTarget } from "./ai-execution";
 

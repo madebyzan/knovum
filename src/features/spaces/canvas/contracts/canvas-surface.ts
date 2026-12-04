@@ -1,4 +1,4 @@
-import type { CanvasPreferences } from "../../../../shared/contracts/generated/CanvasPreferences";
+import type { CanvasPreferences } from "../../../../shared/contracts/generated/core/CanvasPreferences";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceRelation } from "../../model/relations/relation";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";

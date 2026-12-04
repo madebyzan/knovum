@@ -20,6 +20,7 @@ struct Envelope<T> {
 /// User-configured S3-compatible object storage. Credentials never live here;
 /// they are stored in the secrets database under the fixed keys below.
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
+#[ts(export_to = "settings/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(rename = "ObjectStorageSettings")]
 pub struct ObjectStorageSettings {

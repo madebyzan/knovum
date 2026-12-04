@@ -1,8 +1,8 @@
 import { cloneDeep } from "es-toolkit";
 
-import type { AiRoutingDefaults } from "../../shared/contracts/generated/AiRoutingDefaults";
-import type { ExternalAgentKind } from "../../shared/contracts/generated/ExternalAgentKind";
-import type { TaskTarget } from "../../shared/contracts/generated/TaskTarget";
+import type { AiRoutingDefaults } from "../../shared/contracts/generated/ai/AiRoutingDefaults";
+import type { ExternalAgentKind } from "../../shared/contracts/generated/ai/ExternalAgentKind";
+import type { TaskTarget } from "../../shared/contracts/generated/ai/TaskTarget";
 import { useAiSettingsStore } from "./ai-settings-store";
 import { mutateAiSettings } from "./settings-mutations";
 

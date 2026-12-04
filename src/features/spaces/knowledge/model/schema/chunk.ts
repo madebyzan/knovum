@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { maxKnowledgePassageBytes } from "../../../contracts/generated/contract-values";
+import { maxKnowledgePassageBytes } from "../../../../../shared/contracts/generated/spaces/contract-values";
 
 const encoder = new TextEncoder();
 

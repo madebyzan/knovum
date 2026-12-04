@@ -4,8 +4,8 @@ import { cloneDeep } from "es-toolkit";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { i18n } from "../../../../foundation/i18n/instance";
-import type { ConnectorDefinition } from "../../../../shared/contracts/generated/ConnectorDefinition";
-import type { McpConnection } from "../../../../shared/contracts/generated/McpConnection";
+import type { ConnectorDefinition } from "../../../../shared/contracts/generated/extensions/ConnectorDefinition";
+import type { McpConnection } from "../../../../shared/contracts/generated/extensions/McpConnection";
 import { settingsLeaveCoordinatorKey } from "../../../../shared/contracts/settings-leave";
 import { resolveConfirmation } from "../../../../shared/ui/confirm-action";
 import { connectorFixture, mcpConnectionFixture } from "../../__tests__/support/connector-fixtures";

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { AlertTriangle, Wrench } from "@lucide/vue";
 
-import type { McpConnectionCatalog } from "../../../../shared/contracts/generated/McpConnectionCatalog";
-import type { McpToolPermission } from "../../../../shared/contracts/generated/McpToolPermission";
-import type { McpToolPolicy } from "../../../../shared/contracts/generated/McpToolPolicy";
+import type { McpConnectionCatalog } from "../../../../shared/contracts/generated/extensions/McpConnectionCatalog";
+import type { McpToolPermission } from "../../../../shared/contracts/generated/extensions/McpToolPermission";
+import type { McpToolPolicy } from "../../../../shared/contracts/generated/extensions/McpToolPolicy";
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";

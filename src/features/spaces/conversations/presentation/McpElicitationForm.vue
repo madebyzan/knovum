@@ -3,8 +3,8 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { computed, reactive, shallowRef, watch } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import type { McpUserInteraction } from "../../../../shared/contracts/generated/spaces/McpUserInteraction";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import type { McpUserInteraction } from "../../contracts/generated/McpUserInteraction";
 import type { McpElicitationValue } from "../mcp-elicitation-form";
 import { mcpElicitationSchema } from "../schema/mcp-elicitation";
 import McpElicitationField from "./McpElicitationField.vue";

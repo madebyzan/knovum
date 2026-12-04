@@ -54,7 +54,10 @@ pub async fn render(
             .await
             .map_err(|message| {
                 if message == CANCELLED {
-                    AppError::new("video_edit_render_cancelled", "Video render cancelled")
+                    AppError::new(
+                        crate::foundation::app_error::AppErrorCode::VideoEditRenderCancelled,
+                        "Video render cancelled",
+                    )
                 } else {
                     AppError::from(message)
                 }

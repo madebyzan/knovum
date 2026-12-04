@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 
-import type { ExternalAgentDescriptor } from "../../../../shared/contracts/generated/ExternalAgentDescriptor";
+import type { ExternalAgentDescriptor } from "../../../../shared/contracts/generated/ai/ExternalAgentDescriptor";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import AgentConnectionRequirements from "./AgentConnectionRequirements.vue";
 

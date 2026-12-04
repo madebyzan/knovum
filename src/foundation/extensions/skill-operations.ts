@@ -1,7 +1,7 @@
-import type { AgentSkillFile } from "../../shared/contracts/generated/AgentSkillFile";
-import type { ExtensionChange } from "../../shared/contracts/generated/ExtensionChange";
-import type { SkillContent } from "../../shared/contracts/generated/SkillContent";
-import type { SkillRevision } from "../../shared/contracts/generated/SkillRevision";
+import type { AgentSkillFile } from "../../shared/contracts/generated/extensions/AgentSkillFile";
+import type { ExtensionChange } from "../../shared/contracts/generated/extensions/ExtensionChange";
+import type { SkillContent } from "../../shared/contracts/generated/extensions/SkillContent";
+import type { SkillRevision } from "../../shared/contracts/generated/extensions/SkillRevision";
 import { invokeCommand } from "../ipc/invoke-command";
 
 export function listSkills() {

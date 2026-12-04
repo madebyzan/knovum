@@ -12,13 +12,13 @@ import { useI18n } from "vue-i18n";
 
 import { useLocalModelsQuery } from "../../../../../foundation/runtime/use-local-models-query";
 import { canRunAction, shouldShowAction } from "../../../../../shared/contracts/action-availability";
-import type { LocalModelCapability } from "../../../../../shared/contracts/generated/LocalModelCapability";
+import type { LocalModelCapability } from "../../../../../shared/contracts/generated/ai/LocalModelCapability";
+import type { ImageExecutionTarget } from "../../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
 import { POPOVER_SURFACE_CLASSES, POPUP_ANIMATE_CLASSES } from "../../../../../shared/ui/ui-classes";
 import UiBadge from "../../../../../shared/ui/UiBadge.vue";
 import UiDropdownMenuItem from "../../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiPopover from "../../../../../shared/ui/UiPopover.vue";
 import UiTooltip from "../../../../../shared/ui/UiTooltip.vue";
-import type { ImageExecutionTarget } from "../../../contracts/generated/ImageExecutionTarget";
 import {
   preferredVerifiedImageTarget,
   verifiedImageTargetOptions,

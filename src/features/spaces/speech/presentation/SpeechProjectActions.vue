@@ -3,8 +3,8 @@ import { LoaderCircle, Square } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { SpeechProjectOverview } from "../../../../shared/contracts/generated/spaces/SpeechProjectOverview";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import type { SpeechProjectOverview } from "../../contracts/generated/SpeechProjectOverview";
 
 const props = defineProps<{
   canGenerate: boolean;

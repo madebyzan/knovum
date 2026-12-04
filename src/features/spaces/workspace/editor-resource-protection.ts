@@ -1,5 +1,5 @@
 import { i18n } from "../../../foundation/i18n/instance";
-import type { SpaceEditorResource } from "../contracts/generated/SpaceEditorResource";
+import type { SpaceEditorResource } from "../../../shared/contracts/generated/spaces/SpaceEditorResource";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
 import { createStructureIndex } from "../model/structure/structure-index";
 import { contentNodeIdsWithin } from "../model/structure/structure-queries";

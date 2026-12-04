@@ -2,7 +2,7 @@
 import { TabsRoot, TabsList, TabsTrigger, TabsContent } from "reka-ui";
 import { computed } from "vue";
 
-import type { McpEndpoint } from "../../../../shared/contracts/generated/McpEndpoint";
+import type { McpEndpoint } from "../../../../shared/contracts/generated/extensions/McpEndpoint";
 import McpHttpFields from "./McpHttpFields.vue";
 import McpProcessFields from "./McpProcessFields.vue";
 const endpoint = defineModel<McpEndpoint>({ required: true });

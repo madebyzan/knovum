@@ -3,53 +3,28 @@ use std::path::Path;
 use schemars::{schema_for, Schema};
 use ts_rs::Config;
 
-// Collect the neutral inference worker protocol into a closed schema graph.
-#[allow(dead_code)]
-#[derive(schemars::JsonSchema)]
-struct InferenceWireSchemas {
-    diagnostic: crate::ai::contracts::diagnostics::RuntimeDiagnostic,
-    initialize_params: crate::ai::contracts::runtime::RuntimeInitializeParams,
-    initialize_result: crate::ai::contracts::runtime::RuntimeSession,
-    health_params: crate::ai::contracts::runtime::RuntimeHealthParams,
-    health_result: crate::ai::contracts::runtime::RuntimeHealthObservation,
-    cancel_params: crate::ai::contracts::runtime::RuntimeCancelParams,
-    cancel_result: crate::ai::contracts::runtime::RuntimeCancellationAcknowledgement,
-    ack_chunk_params: crate::ai::contracts::runtime::RuntimeAckChunkParams,
-    shutdown_params: crate::ai::contracts::runtime::RuntimeShutdownParams,
-    shutdown_result: crate::ai::contracts::runtime::RuntimeShutdownAcknowledgement,
-    embedding_params: crate::ai::contracts::embedding_wire::EmbeddingEncodeParams,
-    embedding_result: crate::ai::contracts::embedding_wire::EmbeddingEncoding,
-    image_compute_params: crate::ai::contracts::image_compute::ImageComputeParams,
-    image_compute_output: crate::ai::contracts::image_compute::ImageComputationOutput,
-    image_segment_params: crate::ai::contracts::image_wire::ImageSegmentParams,
-    image_segment_result: crate::ai::contracts::image_wire::ImageSegmentation,
-    image_text_recognition_result: crate::ai::contracts::image_compute::ImageTextRecognition,
-    speech_transcribe_params: crate::ai::contracts::speech_wire::SpeechTranscribeParams,
-    speech_transcribe_result: crate::ai::contracts::speech_wire::SpeechTranscription,
-    speech_transcript_artifact: crate::ai::contracts::speech_wire::SpeechTranscriptArtifact,
-    speech_progress_event: crate::ai::contracts::speech_wire::SpeechProgressEvent,
-    speech_progress_event_type: crate::ai::contracts::speech_wire::SpeechProgressEventType,
-    speech_align_params: crate::ai::contracts::speech_wire::SpeechAlignParams,
-    speech_align_result: crate::ai::contracts::speech_wire::SpeechAlignment,
-    speech_diarize_params: crate::ai::contracts::speech_wire::SpeechDiarizeParams,
-    speech_diarize_result: crate::ai::contracts::speech_wire::SpeechDiarization,
-    speech_synthesize_params: crate::ai::contracts::speech_wire::SpeechSynthesizeParams,
-    speech_synthesis_chunk_event: crate::ai::contracts::speech_wire::SpeechSynthesisChunkEvent,
-    speech_synthesis_chunk_granularity:
-        crate::ai::contracts::speech_wire::SpeechSynthesisChunkGranularity,
-    speech_synthesize_result: crate::ai::contracts::speech_wire::SpeechSynthesis,
-    speech_separate_params: crate::ai::contracts::speech_wire::SpeechSeparateParams,
-    speech_separate_result: crate::ai::contracts::speech_wire::SpeechSeparation,
-}
-
+#[cfg(test)]
 mod action_schemas;
 mod bindings;
 
 pub fn export(project_root: &Path) -> Result<(), String> {
     let output = project_root.join("src/shared/contracts/generated");
+    if output.exists() {
+        std::fs::remove_dir_all(&output).map_err(io_error)?;
+    }
+    for domain in [
+        "core",
+        "ai",
+        "dictation",
+        "extensions",
+        "settings",
+        "spaces",
+    ] {
+        std::fs::create_dir_all(output.join(domain)).map_err(io_error)?;
+    }
     let config = Config::new().with_out_dir(&output).with_large_int("number");
     bindings::export(&config)?;
-    export_runtime_values(&output)?;
+    export_runtime_values(&output.join("core"))?;
     let settings_values = enum_values_source(&[
         (
             "maintenanceOperations",
@@ -60,20 +35,8 @@ pub fn export(project_root: &Path) -> Result<(), String> {
             schema_for!(crate::backup::contracts::MaintenanceStatus),
         ),
     ])?;
-    std::fs::write(
-        project_root.join("src/features/settings/contracts/generated/contract-values.ts"),
-        settings_values,
-    )
-    .map_err(io_error)?;
-    let wire_schema =
-        project_root.join("src-tauri/crates/inference-contracts/inference.schema.json");
-    std::fs::create_dir_all(
-        wire_schema
-            .parent()
-            .ok_or("Inference schema has no parent")?,
-    )
-    .map_err(io_error)?;
-    write_json(&wire_schema, &schema_for!(InferenceWireSchemas))?;
+    std::fs::write(output.join("settings/contract-values.ts"), settings_values)
+        .map_err(io_error)?;
     write_json(
         &project_root.join("python/schemas/agent_runtime.schema.json"),
         &schema_for!(crate::agent_runtime::protocol::AgentWireSchemas),
@@ -86,7 +49,10 @@ pub fn export(project_root: &Path) -> Result<(), String> {
     let agent_contracts = project_root.join("python/src/knovum_agent_runtime/contracts");
     std::fs::create_dir_all(&agent_contracts).map_err(io_error)?;
     std::fs::write(agent_contracts.join("values.py"), agent_values).map_err(io_error)?;
-    let spaces_output = project_root.join("src/features/spaces/contracts/generated");
+    export_spaces_values(&output.join("spaces"))
+}
+
+fn export_spaces_values(spaces_output: &Path) -> Result<(), String> {
     let relation_kinds = schema_for!(crate::spaces::knowledge::contracts::RelationKind);
     let relation_statuses = schema_for!(crate::spaces::knowledge::contracts::RelationStatus);
     let document_output_formats =
@@ -124,17 +90,7 @@ pub fn export(project_root: &Path) -> Result<(), String> {
         )
         .map_err(|error| error.to_string())?,
     );
-    std::fs::write(spaces_output.join("contract-values.ts"), source).map_err(io_error)?;
-    export_schemas(&spaces_output)
-}
-
-fn export_schemas(output: &Path) -> Result<(), String> {
-    std::fs::create_dir_all(output).map_err(io_error)?;
-    let action_schemas = action_schemas::export()?;
-    write_json(
-        &output.join("space-action-parameters.schema.json"),
-        &action_schemas,
-    )
+    std::fs::write(spaces_output.join("contract-values.ts"), source).map_err(io_error)
 }
 
 fn write_json(path: &Path, value: &impl serde::Serialize) -> Result<(), String> {
@@ -151,6 +107,10 @@ mod tests;
 
 fn export_runtime_values(output: &Path) -> Result<(), String> {
     let enums = [
+        (
+            "appErrorCodes",
+            schema_for!(crate::foundation::app_error::AppErrorCode),
+        ),
         (
             "usagePurposes",
             schema_for!(crate::ai::usage::contracts::UsagePurpose),

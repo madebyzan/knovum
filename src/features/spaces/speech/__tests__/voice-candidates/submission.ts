@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DraftVoiceCandidateRequest } from "../../../contracts/generated/DraftVoiceCandidateRequest";
-import type { RunObservation } from "../../../contracts/generated/RunObservation";
+import type { DraftVoiceCandidateRequest } from "../../../../../shared/contracts/generated/spaces/DraftVoiceCandidateRequest";
+import type { RunObservation } from "../../../../../shared/contracts/generated/spaces/RunObservation";
 import { useVoiceCandidateSubmission } from "../../use-voice-candidate-submission";
 import { runningRun, voiceHost } from "../support/voice-candidate-host";
 

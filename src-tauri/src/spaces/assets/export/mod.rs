@@ -166,20 +166,6 @@ pub fn cancel_resource_export(job_id: String) -> Result<bool, AppError> {
     Ok(jobs::cancel(&job_id)?)
 }
 
-/// Saves a managed file the Renderer already knows the path of, such as a
-/// published speech stem, without reading it as a canvas resource.
-#[tauri::command]
-pub async fn export_asset(
-    app: AppHandle,
-    source_path: String,
-    destination_path: String,
-) -> Result<(), AppError> {
-    Ok(crate::foundation::blocking::run(move || {
-        files::copy(&app, Path::new(&source_path), Path::new(&destination_path))
-    })
-    .await?)
-}
-
 /// Saves text the Renderer serialized from content it already holds, such as a
 /// Markdown document, a website summary or a section outline.
 #[tauri::command]

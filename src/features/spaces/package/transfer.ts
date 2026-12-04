@@ -3,7 +3,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import { isString } from "es-toolkit";
 
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { SpacePackageProgress } from "../contracts/generated/SpacePackageProgress";
+import type { SpacePackageProgress } from "../../../shared/contracts/generated/spaces/SpacePackageProgress";
 import type { Space } from "../model/space";
 import { truncateUtf16 } from "../model/text";
 

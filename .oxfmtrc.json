@@ -14,7 +14,6 @@
   "ignorePatterns": [
     "dist/**",
     "src-tauri/resources/*-runtime/**",
-    "src-tauri/crates/inference-contracts/inference.schema.json",
     "node_modules/**",
     "src-tauri/target/**",
     "src-tauri/gen/**",
@@ -34,9 +33,6 @@
     "python/.pytest_cache/**",
     "runtime-artifacts/**",
     "src/shared/contracts/generated/**",
-    "python/schemas/*.schema.json",
-    "src/features/dictation/contracts/generated/**",
-    "src/features/spaces/contracts/generated/**",
-    "src/features/settings/contracts/generated/**"
+    "python/schemas/*.schema.json"
   ]
 }

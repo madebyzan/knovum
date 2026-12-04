@@ -1,5 +1,5 @@
-import type { ResourcePreparationProgress } from "../../shared/contracts/generated/ResourcePreparationProgress";
-import type { ResourcePreparationSnapshot } from "../../shared/contracts/generated/ResourcePreparationSnapshot";
+import type { ResourcePreparationProgress } from "../../shared/contracts/generated/ai/ResourcePreparationProgress";
+import type { ResourcePreparationSnapshot } from "../../shared/contracts/generated/ai/ResourcePreparationSnapshot";
 import { formatBytes } from "../format/bytes";
 import { i18n } from "../i18n/instance";
 import type { useTaskStore } from "../tasks/task-store";

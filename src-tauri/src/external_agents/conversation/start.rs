@@ -33,7 +33,7 @@ pub async fn start(
         };
         let outcome = serve(context, receiver, cancellation, ready_tx).await;
         if let Err(error) = &outcome {
-            if error.code == "cancelled" {
+            if error.code == crate::foundation::app_error::AppErrorCode::Cancelled {
                 log::debug!("External Agent conversation cancelled: {error}");
             } else {
                 log::error!("External Agent conversation ended: {error}");

@@ -4,10 +4,10 @@ import { computed } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { checkMcpConnection } from "../../../../foundation/extensions/connection-operations";
-import type { AgentConnectionSelection } from "../../../../shared/contracts/generated/AgentConnectionSelection";
-import type { AgentExtensionSelection } from "../../../../shared/contracts/generated/AgentExtensionSelection";
-import type { McpConnection } from "../../../../shared/contracts/generated/McpConnection";
-import type { McpResourceTemplateSelection } from "../../../../shared/contracts/generated/McpResourceTemplateSelection";
+import type { AgentConnectionSelection } from "../../../../shared/contracts/generated/extensions/AgentConnectionSelection";
+import type { AgentExtensionSelection } from "../../../../shared/contracts/generated/extensions/AgentExtensionSelection";
+import type { McpConnection } from "../../../../shared/contracts/generated/extensions/McpConnection";
+import type { McpResourceTemplateSelection } from "../../../../shared/contracts/generated/extensions/McpResourceTemplateSelection";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import McpResourcePreview from "./McpResourcePreview.vue";

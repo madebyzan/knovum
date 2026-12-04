@@ -1,6 +1,6 @@
-import type { SpeechSegment } from "../contracts/generated/SpeechSegment";
-import type { VideoTranslation } from "../contracts/generated/VideoTranslation";
-import type { VoiceLibraryRevision } from "../contracts/generated/VoiceLibraryRevision";
+import type { SpeechSegment } from "../../../shared/contracts/generated/spaces/SpeechSegment";
+import type { VideoTranslation } from "../../../shared/contracts/generated/spaces/VideoTranslation";
+import type { VoiceLibraryRevision } from "../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import { deliveryInstructionIsValid } from "./voice-options";
 
 export interface VideoLineDraft {

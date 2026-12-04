@@ -1,6 +1,6 @@
 import type { DeepReadonly } from "vue";
 
-import type { VoiceProfileHistory } from "../contracts/generated/VoiceProfileHistory";
+import type { VoiceProfileHistory } from "../../../shared/contracts/generated/spaces/VoiceProfileHistory";
 
 export function activeVoiceProfileRevision(profile: DeepReadonly<VoiceProfileHistory>) {
   const revision = profile.revisions.find(({ id }) => id === profile.activeRevisionId);

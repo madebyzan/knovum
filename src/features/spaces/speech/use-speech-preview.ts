@@ -4,10 +4,10 @@ import { readonly, shallowRef } from "vue";
 
 import { decodeAppError } from "../../../foundation/errors/app-error";
 import { formatErrorDiagnostic, getErrorMessage } from "../../../foundation/errors/error-format";
-import type { SpeechAudioOutput } from "../contracts/generated/SpeechAudioOutput";
-import type { SpeechGenerationProgress } from "../contracts/generated/SpeechGenerationProgress";
-import type { SpeechPreviewAudioChunk } from "../contracts/generated/SpeechPreviewAudioChunk";
-import type { VoicePreviewSource } from "../contracts/generated/VoicePreviewSource";
+import type { SpeechAudioOutput } from "../../../shared/contracts/generated/spaces/SpeechAudioOutput";
+import type { SpeechGenerationProgress } from "../../../shared/contracts/generated/spaces/SpeechGenerationProgress";
+import type { SpeechPreviewAudioChunk } from "../../../shared/contracts/generated/spaces/SpeechPreviewAudioChunk";
+import type { VoicePreviewSource } from "../../../shared/contracts/generated/spaces/VoicePreviewSource";
 import { cancelSpeechGeneration, discardSpeechPreview, previewVoice } from "./ipc";
 import { PreviewAudioQueue } from "./preview-audio-queue";
 

@@ -1,6 +1,6 @@
 import type { Ref } from "vue";
 
-import type { RelationKind } from "../../contracts/generated/RelationKind";
+import type { RelationKind } from "../../../../shared/contracts/generated/spaces/RelationKind";
 import { beginSpaceMutation } from "../../history/mutation-barrier";
 import { recordSpaceHistory, type SpaceHistoryState } from "../../history/stack";
 import {

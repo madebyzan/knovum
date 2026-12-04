@@ -7,9 +7,9 @@ import {
   aiConnectionBaseUrlSchema,
   aiConnectionSettingsSchema,
 } from "../../../../../foundation/ai/schema/models";
-import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/AiConnectionSettings";
-import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ProviderDescriptor";
-import type { ProviderKind } from "../../../../../shared/contracts/generated/ProviderKind";
+import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
+import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
+import type { ProviderKind } from "../../../../../shared/contracts/generated/ai/ProviderKind";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiDialog from "../../../../../shared/ui/UiDialog.vue";
 import UiInput from "../../../../../shared/ui/UiInput.vue";

@@ -41,7 +41,7 @@ async fn rejects_declared_and_chunked_oversized_bodies() {
         "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n4\r\n1234\r\n4\r\n5678\r\n0\r\n\r\n",
     ] {
         let error = read_bytes(response(wire).await, 7).await.expect_err("size limit");
-        assert_eq!(error.code, "invalid_response");
+        assert_eq!(error.code, crate::foundation::app_error::AppErrorCode::InvalidResponse);
     }
 }
 
@@ -74,7 +74,10 @@ async fn transport_errors_keep_the_origin_and_drop_the_path_and_query() {
         .expect_err("closed port refuses the connection");
 
     let envelope = provider_error(error);
-    assert_eq!(envelope.code, "provider_request_failed");
+    assert_eq!(
+        envelope.code,
+        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed
+    );
     assert!(
         envelope.message.contains(&address.port().to_string()),
         "endpoint lost: {}",

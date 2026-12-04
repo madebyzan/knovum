@@ -1,7 +1,7 @@
 import type Konva from "konva";
 import { nextTick, onScopeDispose, shallowRef, type Ref } from "vue";
 
-import type { SpaceEditCommand } from "../../../contracts/generated/SpaceEditCommand";
+import type { SpaceEditCommand } from "../../../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
 import { createStructureIndex } from "../../../model/structure/structure-index";
 import { isStructureNodeEffectivelyLocked } from "../../../model/structure/structure-queries";

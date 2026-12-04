@@ -1,6 +1,6 @@
 import type { DeepReadonly } from "vue";
 
-import type { ImageSelection } from "../../../contracts/generated/ImageSelection";
+import type { ImageSelection } from "../../../../../shared/contracts/generated/spaces/ImageSelection";
 import type { ImageCanvasSize } from "../../../image-editing/canvas-image-renderer";
 
 function drawMask(context: CanvasRenderingContext2D, mask: HTMLImageElement) {

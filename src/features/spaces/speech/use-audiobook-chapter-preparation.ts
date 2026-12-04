@@ -1,7 +1,7 @@
 import { computed, shallowRef } from "vue";
 
-import type { NarrationPreparationMode } from "../../../shared/contracts/generated/NarrationPreparationMode";
-import type { TaskTarget } from "../../../shared/contracts/generated/TaskTarget";
+import type { NarrationPreparationMode } from "../../../shared/contracts/generated/ai/NarrationPreparationMode";
+import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 import type { ChapterDraft } from "./audiobook-draft";
 import { useNarrationScriptPreparation } from "./use-narration-script-preparation";
 

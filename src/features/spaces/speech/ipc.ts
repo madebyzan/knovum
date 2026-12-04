@@ -1,27 +1,27 @@
 import { Channel } from "@tauri-apps/api/core";
 
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { ArchiveVoiceProfileRequest } from "../contracts/generated/ArchiveVoiceProfileRequest";
-import type { CreatePresetVoiceRequest } from "../contracts/generated/CreatePresetVoiceRequest";
-import type { CreateSpeechProjectRequest } from "../contracts/generated/CreateSpeechProjectRequest";
-import type { DeleteVoiceProfileRequest } from "../contracts/generated/DeleteVoiceProfileRequest";
-import type { GenerateSpeechProjectRequest } from "../contracts/generated/GenerateSpeechProjectRequest";
-import type { PresetVoice } from "../contracts/generated/PresetVoice";
-import type { PreviewVoiceRequest } from "../contracts/generated/PreviewVoiceRequest";
-import type { RenameVoiceProfileRequest } from "../contracts/generated/RenameVoiceProfileRequest";
-import type { ReviseVoiceProfileRequest } from "../contracts/generated/ReviseVoiceProfileRequest";
-import type { RunObservation } from "../contracts/generated/RunObservation";
-import type { SaveSpeechProjectRevisionRequest } from "../contracts/generated/SaveSpeechProjectRevisionRequest";
-import type { SpeechAudioOutput } from "../contracts/generated/SpeechAudioOutput";
-import type { SpeechGenerationProgress } from "../contracts/generated/SpeechGenerationProgress";
-import type { SpeechPreviewAudioChunk } from "../contracts/generated/SpeechPreviewAudioChunk";
-import type { SpeechProjectOverview } from "../contracts/generated/SpeechProjectOverview";
-import type { SpeechProjectSnapshot } from "../contracts/generated/SpeechProjectSnapshot";
-import type { TranslateVideoDubbingRequest } from "../contracts/generated/TranslateVideoDubbingRequest";
-import type { UnarchiveVoiceProfileRequest } from "../contracts/generated/UnarchiveVoiceProfileRequest";
-import type { VideoTranslation } from "../contracts/generated/VideoTranslation";
-import type { VoiceLibraryRevision } from "../contracts/generated/VoiceLibraryRevision";
-import type { VoiceProfileHistory } from "../contracts/generated/VoiceProfileHistory";
+import type { ArchiveVoiceProfileRequest } from "../../../shared/contracts/generated/spaces/ArchiveVoiceProfileRequest";
+import type { CreatePresetVoiceRequest } from "../../../shared/contracts/generated/spaces/CreatePresetVoiceRequest";
+import type { CreateSpeechProjectRequest } from "../../../shared/contracts/generated/spaces/CreateSpeechProjectRequest";
+import type { DeleteVoiceProfileRequest } from "../../../shared/contracts/generated/spaces/DeleteVoiceProfileRequest";
+import type { GenerateSpeechProjectRequest } from "../../../shared/contracts/generated/spaces/GenerateSpeechProjectRequest";
+import type { PresetVoice } from "../../../shared/contracts/generated/spaces/PresetVoice";
+import type { PreviewVoiceRequest } from "../../../shared/contracts/generated/spaces/PreviewVoiceRequest";
+import type { RenameVoiceProfileRequest } from "../../../shared/contracts/generated/spaces/RenameVoiceProfileRequest";
+import type { ReviseVoiceProfileRequest } from "../../../shared/contracts/generated/spaces/ReviseVoiceProfileRequest";
+import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
+import type { SaveSpeechProjectRevisionRequest } from "../../../shared/contracts/generated/spaces/SaveSpeechProjectRevisionRequest";
+import type { SpeechAudioOutput } from "../../../shared/contracts/generated/spaces/SpeechAudioOutput";
+import type { SpeechGenerationProgress } from "../../../shared/contracts/generated/spaces/SpeechGenerationProgress";
+import type { SpeechPreviewAudioChunk } from "../../../shared/contracts/generated/spaces/SpeechPreviewAudioChunk";
+import type { SpeechProjectOverview } from "../../../shared/contracts/generated/spaces/SpeechProjectOverview";
+import type { SpeechProjectSnapshot } from "../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
+import type { TranslateVideoDubbingRequest } from "../../../shared/contracts/generated/spaces/TranslateVideoDubbingRequest";
+import type { UnarchiveVoiceProfileRequest } from "../../../shared/contracts/generated/spaces/UnarchiveVoiceProfileRequest";
+import type { VideoTranslation } from "../../../shared/contracts/generated/spaces/VideoTranslation";
+import type { VoiceLibraryRevision } from "../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
+import type { VoiceProfileHistory } from "../../../shared/contracts/generated/spaces/VoiceProfileHistory";
 
 export function listVoiceRevisions() {
   return invokeCommand<VoiceLibraryRevision[]>("plugin:spaces|list_voice_revisions");

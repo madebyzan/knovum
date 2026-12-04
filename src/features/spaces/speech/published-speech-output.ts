@@ -1,7 +1,7 @@
 import type { DeepReadonly } from "vue";
 
-import type { SpeechAudioOutput } from "../contracts/generated/SpeechAudioOutput";
-import type { SpeechProjectRevision } from "../contracts/generated/SpeechProjectRevision";
+import type { SpeechAudioOutput } from "../../../shared/contracts/generated/spaces/SpeechAudioOutput";
+import type { SpeechProjectRevision } from "../../../shared/contracts/generated/spaces/SpeechProjectRevision";
 
 export function publishedSpeechOutput(
   revision?: DeepReadonly<SpeechProjectRevision>,

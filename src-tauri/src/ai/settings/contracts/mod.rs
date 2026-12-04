@@ -13,6 +13,7 @@ pub(super) struct Envelope<T> {
 }
 
 #[derive(Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AiSettings {
     pub(super) connections: Vec<Connection>,
@@ -21,6 +22,7 @@ pub struct AiSettings {
 }
 
 #[derive(Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(rename = "AiConnectionSettings")]
 pub(crate) struct Connection {
@@ -32,6 +34,7 @@ pub(crate) struct Connection {
 }
 
 #[derive(Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(rename = "AiModelDefinition")]
 pub(crate) struct Model {
@@ -43,6 +46,7 @@ pub(crate) struct Model {
 }
 
 #[derive(Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(rename = "DesktopAgentSettings")]
 pub(crate) struct DesktopAgent {
@@ -51,6 +55,7 @@ pub(crate) struct DesktopAgent {
 }
 
 #[derive(Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(rename = "AiRoutingDefaults")]
 pub(crate) struct Defaults {

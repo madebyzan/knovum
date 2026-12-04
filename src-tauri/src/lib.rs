@@ -2,6 +2,7 @@ mod agent_runtime;
 mod ai;
 mod app;
 mod backup;
+#[cfg(any(test, feature = "contract-codegen"))]
 pub mod contract_codegen;
 mod desktop;
 mod dictation;

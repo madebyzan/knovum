@@ -1,6 +1,6 @@
 import MarkdownIt from "markdown-it";
 
-import type { AudiobookSource } from "../contracts/generated/AudiobookSource";
+import type { AudiobookSource } from "../../../shared/contracts/generated/spaces/AudiobookSource";
 import type { ImportedAudiobookScript } from "./audiobook-script";
 import { prepareSpeechMarkdown, pruneNonNarrativeDom, sanitizeSpokenText } from "./speech-text-sanitizer";
 

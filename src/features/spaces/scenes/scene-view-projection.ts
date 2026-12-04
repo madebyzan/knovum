@@ -1,7 +1,7 @@
 import type { Ref } from "vue";
 
-import type { RelationKind } from "../contracts/generated/RelationKind";
-import type { RelationStatus } from "../contracts/generated/RelationStatus";
+import type { RelationKind } from "../../../shared/contracts/generated/spaces/RelationKind";
+import type { RelationStatus } from "../../../shared/contracts/generated/spaces/RelationStatus";
 import { snapshotSpaceQueryFilter } from "../knowledge/model/query-filter";
 import { queryMatchingNodes } from "../knowledge/model/relation-graph";
 import type { SpaceSavedViewFilter } from "../knowledge/model/saved-view-filter";

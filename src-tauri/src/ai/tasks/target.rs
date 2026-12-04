@@ -6,6 +6,7 @@ use crate::ai::{
 };
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq, schemars::JsonSchema, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(
     tag = "type",
     rename_all = "snake_case",
@@ -39,6 +40,7 @@ impl TaskTarget {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(
     tag = "type",
     rename_all = "snake_case",
@@ -78,6 +80,7 @@ pub enum TaskExecutionTarget {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(
     tag = "type",
     rename_all = "snake_case",

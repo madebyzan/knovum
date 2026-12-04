@@ -2,13 +2,13 @@
 import { computed, shallowRef, useTemplateRef, type CSSProperties, type DeepReadonly } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { SaveSpeechProjectRevisionRequest } from "../../../../shared/contracts/generated/spaces/SaveSpeechProjectRevisionRequest";
+import type { SpeechAudioOutput } from "../../../../shared/contracts/generated/spaces/SpeechAudioOutput";
+import type { SpeechGenerationProgress } from "../../../../shared/contracts/generated/spaces/SpeechGenerationProgress";
+import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
+import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import UiProgress from "../../../../shared/ui/UiProgress.vue";
 import UiScrollArea from "../../../../shared/ui/UiScrollArea.vue";
-import type { SaveSpeechProjectRevisionRequest } from "../../contracts/generated/SaveSpeechProjectRevisionRequest";
-import type { SpeechAudioOutput } from "../../contracts/generated/SpeechAudioOutput";
-import type { SpeechGenerationProgress } from "../../contracts/generated/SpeechGenerationProgress";
-import type { SpeechProjectSnapshot } from "../../contracts/generated/SpeechProjectSnapshot";
-import type { VoiceLibraryRevision } from "../../contracts/generated/VoiceLibraryRevision";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { narrationText } from "../narration-text";
 import AudiobookScriptEditor from "./AudiobookScriptEditor.vue";

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onScopeDispose, useId, useTemplateRef, watch } from "vue";
 
-import type { CanvasBackgroundPattern } from "../../../../../shared/contracts/generated/CanvasBackgroundPattern";
+import type { CanvasBackgroundPattern } from "../../../../../shared/contracts/generated/core/CanvasBackgroundPattern";
 import type { CanvasViewport } from "../../contracts/canvas-editor-port";
 import type { CanvasPalette } from "../../use-canvas-palette";
 import type { CanvasCamera } from "../viewport/canvas-camera";

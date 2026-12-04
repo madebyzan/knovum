@@ -3,9 +3,9 @@ import { effectScope } from "vue";
 import type * as VueI18n from "vue-i18n";
 
 import { deferred } from "../../../../shared/__tests__/support/deferred";
-import type { RunObservation } from "../../contracts/generated/RunObservation";
-import type { TranslateVideoDubbingRequest } from "../../contracts/generated/TranslateVideoDubbingRequest";
-import type { VideoTranslation } from "../../contracts/generated/VideoTranslation";
+import type { RunObservation } from "../../../../shared/contracts/generated/spaces/RunObservation";
+import type { TranslateVideoDubbingRequest } from "../../../../shared/contracts/generated/spaces/TranslateVideoDubbingRequest";
+import type { VideoTranslation } from "../../../../shared/contracts/generated/spaces/VideoTranslation";
 import type * as runObservation from "../../runs/resource-run-observation";
 import type * as ipc from "../ipc";
 import { useVideoTranslationRun } from "../use-video-translation-run";

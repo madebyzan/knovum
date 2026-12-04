@@ -9,7 +9,7 @@ import {
   type AiModelSettings,
 } from "../../../../../foundation/ai/schema/model-settings";
 import { i18n } from "../../../../../foundation/i18n/instance";
-import type { EnrichmentJobState } from "../../../contracts/generated/EnrichmentJobState";
+import type { EnrichmentJobState } from "../../../../../shared/contracts/generated/spaces/EnrichmentJobState";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import SpaceVisualAnalysis from "../SpaceVisualAnalysis.vue";
 

@@ -22,7 +22,7 @@ pub(crate) fn generation_payload(
         // Words alone decide the picture, so the words have to carry its frame.
         None => {
             return Err(AppError::new(
-                "invalid_request",
+                crate::foundation::app_error::AppErrorCode::InvalidRequest,
                 "A text-to-image request needs an aspect ratio",
             ));
         }

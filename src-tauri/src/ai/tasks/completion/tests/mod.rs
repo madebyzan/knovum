@@ -104,11 +104,11 @@ pub(crate) fn input() -> TaskInput {
 #[tokio::test]
 async fn agent_failure_never_enters_credentials_or_provider_transport() {
     for code in [
-        "agent_unavailable",
-        "authentication_failed",
-        "provider_request_failed",
-        "invalid_response",
-        "cancelled",
+        crate::foundation::app_error::AppErrorCode::AgentUnavailable,
+        crate::foundation::app_error::AppErrorCode::AuthenticationFailed,
+        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+        crate::foundation::app_error::AppErrorCode::InvalidResponse,
+        crate::foundation::app_error::AppErrorCode::Cancelled,
     ] {
         let spy = ExecutorSpy::new(
             Err(AppError::new(
@@ -142,7 +142,10 @@ async fn cancellation_invalidates_an_otherwise_valid_late_response() {
     )
     .await
     .unwrap_err();
-    assert_eq!(error.code, "cancelled");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::Cancelled
+    );
     spy.assert_agent_only();
 }
 
@@ -161,7 +164,7 @@ async fn pre_cancelled_task_does_not_start_an_executor() {
         .await
         .unwrap_err()
         .code,
-        "cancelled"
+        crate::foundation::app_error::AppErrorCode::Cancelled
     );
     assert_eq!(spy.agent_calls.load(Ordering::SeqCst), 0);
 }

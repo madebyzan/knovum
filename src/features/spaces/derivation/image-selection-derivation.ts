@@ -1,4 +1,4 @@
-import type { ImageSelection } from "../contracts/generated/ImageSelection";
+import type { ImageSelection } from "../../../shared/contracts/generated/spaces/ImageSelection";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { deriveImage } from "./image-operation";
 import type { LocalImageTarget } from "./image-selection-models";

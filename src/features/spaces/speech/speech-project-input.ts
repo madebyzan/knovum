@@ -1,7 +1,7 @@
-import type { LocalModelId } from "../../../shared/contracts/generated/LocalModelId";
-import type { CreateSpeechProjectRequest } from "../contracts/generated/CreateSpeechProjectRequest";
-import type { ProjectOutputConfig } from "../contracts/generated/ProjectOutputConfig";
-import type { SpeechMediaSource } from "../contracts/generated/SpeechMediaSource";
+import type { LocalModelId } from "../../../shared/contracts/generated/ai/LocalModelId";
+import type { CreateSpeechProjectRequest } from "../../../shared/contracts/generated/spaces/CreateSpeechProjectRequest";
+import type { ProjectOutputConfig } from "../../../shared/contracts/generated/spaces/ProjectOutputConfig";
+import type { SpeechMediaSource } from "../../../shared/contracts/generated/spaces/SpeechMediaSource";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { NodeSpeechProjectType } from "./node-speech";
 

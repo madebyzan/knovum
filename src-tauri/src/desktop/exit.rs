@@ -19,6 +19,7 @@ struct ExitRequest {
 }
 
 #[derive(Clone, serde::Serialize, ts_rs::TS)]
+#[ts(export_to = "core/")]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct AppExitRequest {
     pub request_id: u64,
@@ -190,14 +191,14 @@ fn show_state_error<R: Runtime>(app: &AppHandle<R>) {
 
 fn state_unavailable() -> AppError {
     AppError::new(
-        "app_exit_state_unavailable",
+        crate::foundation::app_error::AppErrorCode::AppExitStateUnavailable,
         "Application exit state is unavailable",
     )
 }
 
 fn stale_request() -> AppError {
     AppError::new(
-        "app_exit_request_stale",
+        crate::foundation::app_error::AppErrorCode::AppExitRequestStale,
         "Application exit request is no longer pending",
     )
 }

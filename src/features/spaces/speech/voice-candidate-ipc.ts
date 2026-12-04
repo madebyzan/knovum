@@ -1,9 +1,9 @@
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { CreateCandidateVoiceRequest } from "../contracts/generated/CreateCandidateVoiceRequest";
-import type { DraftVoiceCandidateRequest } from "../contracts/generated/DraftVoiceCandidateRequest";
-import type { RunObservation } from "../contracts/generated/RunObservation";
-import type { VoiceCandidate } from "../contracts/generated/VoiceCandidate";
-import type { VoiceLibraryRevision } from "../contracts/generated/VoiceLibraryRevision";
+import type { CreateCandidateVoiceRequest } from "../../../shared/contracts/generated/spaces/CreateCandidateVoiceRequest";
+import type { DraftVoiceCandidateRequest } from "../../../shared/contracts/generated/spaces/DraftVoiceCandidateRequest";
+import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
+import type { VoiceCandidate } from "../../../shared/contracts/generated/spaces/VoiceCandidate";
+import type { VoiceLibraryRevision } from "../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 
 export function draftVoiceCandidate(request: DraftVoiceCandidateRequest) {
   return invokeCommand<RunObservation>("plugin:spaces|draft_voice_candidate", { request });

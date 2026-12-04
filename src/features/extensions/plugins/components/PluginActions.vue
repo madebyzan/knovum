@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { MoreHorizontal, RefreshCw, Trash2 } from "@lucide/vue";
 
-import type { PluginInstallation } from "../../../../shared/contracts/generated/PluginInstallation";
+import type { PluginInstallation } from "../../../../shared/contracts/generated/extensions/PluginInstallation";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";

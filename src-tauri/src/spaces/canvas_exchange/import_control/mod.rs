@@ -25,7 +25,7 @@ pub(super) fn cancel(operation_id: &str) -> Result<(), String> {
 pub(super) fn check(token: &CancellationToken) -> Result<(), AppError> {
     if token.is_cancelled() {
         Err(AppError::new(
-            "json_canvas_import_cancelled",
+            crate::foundation::app_error::AppErrorCode::JsonCanvasImportCancelled,
             "Canvas import cancelled",
         ))
     } else {

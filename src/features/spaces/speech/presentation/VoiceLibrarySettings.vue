@@ -4,10 +4,10 @@ import { onScopeDispose, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { useSettingsLeaveContext } from "../../../../foundation/lifecycle/use-settings-leave-context";
+import type { CreatePresetVoiceRequest } from "../../../../shared/contracts/generated/spaces/CreatePresetVoiceRequest";
 import { confirmAction } from "../../../../shared/ui/confirm-action";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSettingsHeaderActions from "../../../../shared/ui/UiSettingsHeaderActions.vue";
-import type { CreatePresetVoiceRequest } from "../../contracts/generated/CreatePresetVoiceRequest";
 import { useSpeechVoices } from "../use-speech-voices";
 import VoiceCreation, { type VoiceCreationKind } from "./VoiceCreation.vue";
 import VoiceProfileAdministration from "./VoiceProfileAdministration.vue";

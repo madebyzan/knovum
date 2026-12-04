@@ -38,7 +38,7 @@ pub struct ImportedPackageAsset {
 
 #[derive(Clone, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpacePackageProgress {
     stage: &'static str,
     processed: u64,

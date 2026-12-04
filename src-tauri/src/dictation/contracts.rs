@@ -30,7 +30,7 @@ impl From<String> for DictationFailure {
 
 #[derive(Clone, Copy, Serialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/dictation/contracts/generated/")]
+#[ts(export_to = "dictation/")]
 pub(crate) enum DictationPhase {
     Idle,
     Recording,
@@ -42,7 +42,7 @@ pub(crate) enum DictationPhase {
 
 #[derive(Clone, Copy, Serialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/dictation/contracts/generated/")]
+#[ts(export_to = "dictation/")]
 pub(crate) enum InsertionOutcome {
     Inserted,
     NotAttempted,
@@ -53,7 +53,7 @@ pub(crate) enum InsertionOutcome {
 
 #[derive(Clone, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/dictation/contracts/generated/")]
+#[ts(export_to = "dictation/")]
 pub(crate) struct DictationSnapshot {
     pub(crate) phase: DictationPhase,
     pub(crate) resources:
@@ -98,6 +98,7 @@ impl DictationSnapshot {
 }
 
 #[derive(Clone, Serialize, ts_rs::TS)]
+#[ts(export_to = "dictation/")]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct DictationShortcutStatus {
     pub(crate) shortcut: String,

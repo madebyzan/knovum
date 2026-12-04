@@ -3,7 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { defineComponent } from "vue";
 
-import type { VoiceProfileHistory } from "../../contracts/generated/VoiceProfileHistory";
+import type { VoiceProfileHistory } from "../../../../shared/contracts/generated/spaces/VoiceProfileHistory";
 import type * as ipc from "../ipc";
 import { useVoiceProfileOperations } from "../use-voice-profile-operations";
 

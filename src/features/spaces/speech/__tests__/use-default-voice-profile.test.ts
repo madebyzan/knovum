@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { VoiceLibraryRevision } from "../../contracts/generated/VoiceLibraryRevision";
+import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import {
   loadDefaultVoiceProfileId,
   saveDefaultVoiceProfileId,

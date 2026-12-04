@@ -1,4 +1,4 @@
-import type { VoiceLibraryRevision } from "../contracts/generated/VoiceLibraryRevision";
+import type { VoiceLibraryRevision } from "../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 
 export const LABEL_BY_VOICE_ENGINE: Readonly<Record<string, string>> = {
   moss_nano: "MOSS-TTS-Nano",

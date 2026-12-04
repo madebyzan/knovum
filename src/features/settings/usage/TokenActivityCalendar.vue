@@ -3,7 +3,7 @@ import { getLocalTimeZone, parseDate } from "@internationalized/date";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { UsageReport } from "../../../shared/contracts/generated/UsageReport";
+import type { UsageReport } from "../../../shared/contracts/generated/ai/UsageReport";
 import UiTooltip from "../../../shared/ui/UiTooltip.vue";
 import { buildTokenActivityWeeks } from "./token-activity-calendar";
 

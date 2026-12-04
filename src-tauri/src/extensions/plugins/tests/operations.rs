@@ -21,10 +21,16 @@ async fn cancellation_prevents_source_admission_and_commit() {
         })
         .await;
     let error = operation_outcome.unwrap_err();
-    assert_eq!(error.code, "cancelled");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::Cancelled
+    );
     assert_eq!(error.message, "Plugin operation was cancelled");
     assert!(!read.load(Ordering::SeqCst));
-    assert_eq!(operation.commit().unwrap_err().code, "cancelled");
+    assert_eq!(
+        operation.commit().unwrap_err().code,
+        crate::foundation::app_error::AppErrorCode::Cancelled
+    );
 }
 
 #[test]
@@ -33,7 +39,7 @@ fn commit_admission_rejects_late_cancellation() {
     operation.commit().unwrap();
     assert_eq!(
         cancel_plugin_operation(id).unwrap_err().code,
-        "plugin_operation_committing"
+        crate::foundation::app_error::AppErrorCode::PluginOperationCommitting
     );
     assert!(!operation.cancellation().is_cancelled());
 }
@@ -63,7 +69,10 @@ async fn owner_shutdown_cancels_pending_reading_and_prevents_commit() {
             .await
             .unwrap_err()
             .code,
-        "cancelled"
+        crate::foundation::app_error::AppErrorCode::Cancelled
     );
-    assert_eq!(operation.commit().unwrap_err().code, "cancelled");
+    assert_eq!(
+        operation.commit().unwrap_err().code,
+        crate::foundation::app_error::AppErrorCode::Cancelled
+    );
 }

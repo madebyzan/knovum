@@ -10,7 +10,7 @@ import {
   type TranslationTarget,
 } from "../../../foundation/ai/translation";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import type { EditorTransformAction } from "../../../shared/contracts/generated/EditorTransformAction";
+import type { EditorTransformAction } from "../../../shared/contracts/generated/ai/EditorTransformAction";
 import { executeWritingSession, startEditorTransform, startEditorTranslation } from "./tiptap-ai-runner";
 import { TONE_ACTION_KEYS } from "./tiptap-writing-catalog";
 import {

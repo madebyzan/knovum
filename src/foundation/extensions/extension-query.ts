@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/vue-query";
 
-import type { AgentExtensionAvailability } from "../../shared/contracts/generated/AgentExtensionAvailability";
+import type { AgentExtensionAvailability } from "../../shared/contracts/generated/extensions/AgentExtensionAvailability";
 import { invokeCommand } from "../ipc/invoke-command";
 import { listMcpConnections } from "./connection-operations";
 import { listConnectorDefinitions, listConnectorAccounts } from "./connector-operations";

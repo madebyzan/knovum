@@ -4,11 +4,11 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import type { AnnotationKind } from "../../../../shared/contracts/generated/spaces/AnnotationKind";
+import type { AnnotationStyle } from "../../../../shared/contracts/generated/spaces/AnnotationStyle";
 import { getCanvasEditorSession } from "../../canvas/editor-session";
 import { addPassageNode } from "../../canvas/passage-capture";
 import { noteFromPlainText } from "../../canvas/text-import";
-import type { AnnotationKind } from "../../contracts/generated/AnnotationKind";
-import type { AnnotationStyle } from "../../contracts/generated/AnnotationStyle";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { buildSourceReaderLocator } from "../../reading/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";

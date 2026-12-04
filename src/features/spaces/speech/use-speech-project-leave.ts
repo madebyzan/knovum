@@ -2,7 +2,7 @@ import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { isApplicationLeaveCancelled } from "../../../shared/contracts/application-leave";
-import type { SaveSpeechProjectRevisionRequest } from "../contracts/generated/SaveSpeechProjectRevisionRequest";
+import type { SaveSpeechProjectRevisionRequest } from "../../../shared/contracts/generated/spaces/SaveSpeechProjectRevisionRequest";
 import { useUnsavedSessionParticipant } from "../workspace/use-unsaved-session-participant";
 
 type RevisionInput = Omit<SaveSpeechProjectRevisionRequest, "projectId" | "expectedRevision">;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Copy, Download, MoreHorizontal, Pencil, Trash2 } from "@lucide/vue";
 
-import type { SkillRevision } from "../../../../shared/contracts/generated/SkillRevision";
+import type { SkillRevision } from "../../../../shared/contracts/generated/extensions/SkillRevision";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";

@@ -2,7 +2,7 @@
 import { Blocks, ShieldCheck } from "@lucide/vue";
 import { computed } from "vue";
 
-import type { PluginInspection } from "../../../../shared/contracts/generated/PluginInspection";
+import type { PluginInspection } from "../../../../shared/contracts/generated/extensions/PluginInspection";
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";

@@ -4,7 +4,7 @@ import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { TranslationTarget } from "../../../../foundation/ai/translation";
-import type { EditorTransformAction } from "../../../../shared/contracts/generated/EditorTransformAction";
+import type { EditorTransformAction } from "../../../../shared/contracts/generated/ai/EditorTransformAction";
 import { AI_INLINE_COMMANDS } from "../tiptap-writing-catalog";
 import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";
 

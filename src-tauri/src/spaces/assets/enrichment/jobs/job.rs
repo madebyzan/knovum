@@ -13,7 +13,7 @@ pub(crate) const FROM_CANCELLABLE: &str = "'pending','running','awaiting_configu
 
 #[derive(Debug, Deserialize, Serialize, Clone, Copy, PartialEq, Eq, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum EnrichmentJobType {
     AnalyzeVisual,
     AnalyzeMedia,
@@ -49,7 +49,7 @@ pub struct EnqueueEnrichmentJobRequest {
 
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum EnrichmentJobStatus {
     Pending,
     Running,
@@ -60,7 +60,7 @@ pub enum EnrichmentJobStatus {
 }
 
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub struct EnrichmentJobState {
     pub id: String,
@@ -77,7 +77,7 @@ pub struct EnrichmentJobState {
 }
 
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub struct EnrichmentJobProjection {
     pub job: EnrichmentJobState,

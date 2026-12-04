@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { defineComponent, h, shallowRef } from "vue";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
-import type { RunObservation } from "../../../contracts/generated/RunObservation";
+import type { RunObservation } from "../../../../../shared/contracts/generated/spaces/RunObservation";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { useSourceSeparation } from "../../use-source-separation";
 import type { NodeSpeechOperation } from "../node-speech-operations";

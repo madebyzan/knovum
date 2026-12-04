@@ -7,7 +7,8 @@ import { openAiSettings } from "../../../../foundation/ai/ai-settings-navigation
 import AiExecutionTargetField from "../../../../foundation/ai/AiExecutionTargetField.vue";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useLocalModelsQuery } from "../../../../foundation/runtime/use-local-models-query";
-import type { TaskTarget } from "../../../../shared/contracts/generated/TaskTarget";
+import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
+import type { ImageExecutionTarget } from "../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
 import { imageActionAvailability } from "../../canvas/presentation/images/image-action-availability";
 import { imageActionHelp } from "../../canvas/presentation/images/image-action-help";
 import {
@@ -15,7 +16,6 @@ import {
   imageRemovalSizeValid,
   useImageSourceDimensionsStore,
 } from "../../canvas/presentation/images/image-source-dimensions-store";
-import type { ImageExecutionTarget } from "../../contracts/generated/ImageExecutionTarget";
 import {
   preferredVerifiedImageTarget,
   verifiedImageTargetOptions,

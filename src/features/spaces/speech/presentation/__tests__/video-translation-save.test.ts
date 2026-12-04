@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { reactive, ref } from "vue";
 import type * as VueI18n from "vue-i18n";
 
-import type { TranslateVideoDubbingRequest } from "../../../contracts/generated/TranslateVideoDubbingRequest";
+import type { TranslateVideoDubbingRequest } from "../../../../../shared/contracts/generated/spaces/TranslateVideoDubbingRequest";
 import VideoTranslationControls from "../VideoTranslationControls.vue";
 
 const calls = vi.hoisted(() => ({

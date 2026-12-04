@@ -71,7 +71,7 @@ fn from_part(part: ContentPart) -> AppResult<ModelContentPart> {
 
 fn unsupported(kind: &str) -> AppError {
     AppError::new(
-        "invalid_response",
+        crate::foundation::app_error::AppErrorCode::InvalidResponse,
         format!("ModelTurn cannot preserve {kind}; this provider response is unsupported."),
     )
 }

@@ -1,6 +1,6 @@
 import { computed } from "vue";
 
-import type { SpeechMediaSource } from "../contracts/generated/SpeechMediaSource";
+import type { SpeechMediaSource } from "../../../shared/contracts/generated/spaces/SpeechMediaSource";
 import { useSpaceStore } from "../session/space-store";
 
 export function useSpeechMediaSources() {

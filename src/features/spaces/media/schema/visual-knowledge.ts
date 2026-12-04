@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { executionSourceSchema } from "../../../../foundation/ai/schema/models";
-import { visualKnowledgeLimits } from "../../contracts/generated/contract-values";
+import { visualKnowledgeLimits } from "../../../../shared/contracts/generated/spaces/contract-values";
 
 function nonEmptyText(maxUnits: number) {
   return z

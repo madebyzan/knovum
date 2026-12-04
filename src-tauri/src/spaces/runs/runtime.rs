@@ -176,7 +176,10 @@ async fn execute_attempt(
             selected_branch,
         }) => {
             match scheduler::complete_step(pool, claim, &output, selected_branch.as_deref()).await {
-                Err(error) if error.code == "budget_exhausted" => {
+                Err(error)
+                    if error.code
+                        == crate::foundation::app_error::AppErrorCode::BudgetExhausted =>
+                {
                     scheduler::fail_step(pool, claim, &error).await
                 }
                 completion => completion,

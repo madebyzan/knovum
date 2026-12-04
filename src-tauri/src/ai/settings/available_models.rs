@@ -45,7 +45,9 @@ pub fn list_available_models<R: Runtime>(
 ) -> AppResult<Vec<AvailableAiModel>> {
     match super::load(app) {
         Ok(settings) => Ok(project(&settings, capability)),
-        Err(error) if error.code == "not_configured" => Ok(Vec::new()),
+        Err(error) if error.code == crate::foundation::app_error::AppErrorCode::NotConfigured => {
+            Ok(Vec::new())
+        }
         Err(error) => Err(error),
     }
 }

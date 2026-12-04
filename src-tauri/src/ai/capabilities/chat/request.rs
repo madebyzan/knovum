@@ -39,7 +39,7 @@ pub(crate) async fn complete_target(
         .join("\n");
     if text.trim().is_empty() {
         return Err(AppError::new(
-            "empty_response",
+            crate::foundation::app_error::AppErrorCode::EmptyResponse,
             "AI provider returned no text.",
         ));
     }

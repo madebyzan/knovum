@@ -1,14 +1,14 @@
 import { decodeAppError } from "../../../foundation/errors/app-error";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import { formatBytes } from "../../../foundation/format/bytes";
 import { useTaskStore } from "../../../foundation/tasks/task-store";
-import type { PreparedSpaceImport } from "../contracts/generated/PreparedSpaceImport";
+import type { PreparedSpaceImport } from "../../../shared/contracts/generated/spaces/PreparedSpaceImport";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { isSpaceManagedAssetPayload } from "../model/nodes/capabilities";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import { nodeTaskSubject } from "../nodes/node-task-subject";
 import { cancelSpaceAssetImport, copyStagedSpaceAsset, removeSpaceAsset } from "./asset-operations";
 import { runSpaceAssetTransfer } from "./concurrency-budget";
-import { formatByteSize } from "./format-byte-size";
 import type { SpaceImportContext, SpaceImportSource } from "./import-contract";
 import { importedSpaceNodePayload } from "./imported-asset-payload";
 import { scheduleSpaceAssetProcessing } from "./processing-scheduler";
@@ -76,7 +76,7 @@ async function settleFailedImport(
 ): Promise<SpaceCanvasNode[]> {
   const { context, spaceId, taskId, prepared } = options;
   const tasks = useTaskStore();
-  const cancelled = decodeAppError(error)?.code === "space_asset_import_cancelled";
+  const cancelled = decodeAppError(error)?.code === "space_asset_processing_cancelled";
   if (cancelled) tasks.cancelled(taskId);
   else tasks.fail(taskId, getErrorMessage(error));
   const cleanup = await Promise.allSettled([
@@ -119,10 +119,10 @@ function completeImportProcessing(
 function updateCopyProgress(taskId: string, progress: { bytesCopied: number; totalBytes?: number }) {
   const tasks = useTaskStore();
   if (!progress.totalBytes) {
-    tasks.setStatusMessage(taskId, formatByteSize(progress.bytesCopied) ?? "");
+    tasks.setStatusMessage(taskId, formatBytes(progress.bytesCopied));
     return;
   }
-  const current = formatByteSize(progress.bytesCopied);
-  const total = formatByteSize(progress.totalBytes);
+  const current = formatBytes(progress.bytesCopied);
+  const total = formatBytes(progress.totalBytes);
   tasks.progress(taskId, (progress.bytesCopied / progress.totalBytes) * 100, `${current} / ${total}`);
 }

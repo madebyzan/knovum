@@ -1,11 +1,11 @@
-import type { ExtensionChange } from "../../shared/contracts/generated/ExtensionChange";
-import type { MarketplaceSource } from "../../shared/contracts/generated/MarketplaceSource";
-import type { PluginInspection } from "../../shared/contracts/generated/PluginInspection";
-import type { PluginInstallation } from "../../shared/contracts/generated/PluginInstallation";
-import type { PluginMarketplace } from "../../shared/contracts/generated/PluginMarketplace";
-import type { PluginPublication } from "../../shared/contracts/generated/PluginPublication";
-import type { PluginSource } from "../../shared/contracts/generated/PluginSource";
-import type { PluginUpdatePreview } from "../../shared/contracts/generated/PluginUpdatePreview";
+import type { ExtensionChange } from "../../shared/contracts/generated/extensions/ExtensionChange";
+import type { MarketplaceSource } from "../../shared/contracts/generated/extensions/MarketplaceSource";
+import type { PluginInspection } from "../../shared/contracts/generated/extensions/PluginInspection";
+import type { PluginInstallation } from "../../shared/contracts/generated/extensions/PluginInstallation";
+import type { PluginMarketplace } from "../../shared/contracts/generated/extensions/PluginMarketplace";
+import type { PluginPublication } from "../../shared/contracts/generated/extensions/PluginPublication";
+import type { PluginSource } from "../../shared/contracts/generated/extensions/PluginSource";
+import type { PluginUpdatePreview } from "../../shared/contracts/generated/extensions/PluginUpdatePreview";
 import { invokeCommand } from "../ipc/invoke-command";
 import { runPluginOperation } from "./plugin-operation";
 

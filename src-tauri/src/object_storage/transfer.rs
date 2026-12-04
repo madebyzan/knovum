@@ -81,7 +81,10 @@ fn build_store(
 }
 
 fn request_error(error: object_store::Error) -> AppError {
-    AppError::new("object_storage_request_failed", error.to_string())
+    AppError::new(
+        crate::foundation::app_error::AppErrorCode::ObjectStorageRequestFailed,
+        error.to_string(),
+    )
 }
 
 /// Content-addressed keys: within a month, uploading the same bytes twice

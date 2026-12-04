@@ -3,7 +3,7 @@ import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { shallowRef, type ShallowRef } from "vue";
 import type * as VueI18n from "vue-i18n";
 
-import type { LocalModelAvailability } from "../../../../../shared/contracts/generated/LocalModelAvailability";
+import type { LocalModelAvailability } from "../../../../../shared/contracts/generated/ai/LocalModelAvailability";
 import VoiceCandidateModelSelect from "../VoiceCandidateModelSelect.vue";
 
 const mocks = vi.hoisted(() => ({

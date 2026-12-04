@@ -1,7 +1,7 @@
 import { computed, ref, shallowRef, watch, type DeepReadonly } from "vue";
 
-import type { SpeechProjectSnapshot } from "../contracts/generated/SpeechProjectSnapshot";
-import type { VoiceLibraryRevision } from "../contracts/generated/VoiceLibraryRevision";
+import type { SpeechProjectSnapshot } from "../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
+import type { VoiceLibraryRevision } from "../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import {
   audiobookDraftIsValid,
   audiobookSegments,

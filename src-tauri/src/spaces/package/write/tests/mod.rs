@@ -52,7 +52,10 @@ fn cancellation_between_asset_chunks_retains_cancelled_outcome() {
         &token,
     );
     let error = outcome.expect_err("cancelled archive must not complete");
-    assert_eq!(error.code, "cancelled");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::Cancelled
+    );
     assert_eq!(updates.load(Ordering::SeqCst), 2);
     assert!(fs::metadata(&archive_path).expect("staging metadata").len() < bytes as u64);
     fs::remove_dir_all(root).expect("fixture cleanup");

@@ -1,7 +1,7 @@
 import { computed, type MaybeRefOrGetter, toValue } from "vue";
 
-import type { RelationKind } from "../../contracts/generated/RelationKind";
-import type { RelationStatus } from "../../contracts/generated/RelationStatus";
+import type { RelationKind } from "../../../../shared/contracts/generated/spaces/RelationKind";
+import type { RelationStatus } from "../../../../shared/contracts/generated/spaces/RelationStatus";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceRelation } from "../../model/relations/relation";
 

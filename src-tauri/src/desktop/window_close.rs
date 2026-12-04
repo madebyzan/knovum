@@ -109,13 +109,13 @@ pub(crate) fn complete_window_close<R: Runtime>(
     }
     let window = app.get_webview_window(MAIN_WINDOW_LABEL).ok_or_else(|| {
         AppError::new(
-            "window_close_owner_unavailable",
+            crate::foundation::app_error::AppErrorCode::WindowCloseOwnerUnavailable,
             "Main window is unavailable",
         )
     })?;
     window.hide().map_err(|error| {
         AppError::new(
-            "window_close_hide_failed",
+            crate::foundation::app_error::AppErrorCode::WindowCloseHideFailed,
             format!("The window could not be hidden: {error}"),
         )
     })
@@ -123,14 +123,14 @@ pub(crate) fn complete_window_close<R: Runtime>(
 
 fn stale_request() -> AppError {
     AppError::new(
-        "window_close_request_stale",
+        crate::foundation::app_error::AppErrorCode::WindowCloseRequestStale,
         "Window close request is no longer pending",
     )
 }
 
 fn state_unavailable() -> AppError {
     AppError::new(
-        "window_close_state_unavailable",
+        crate::foundation::app_error::AppErrorCode::WindowCloseStateUnavailable,
         "Window close state is unavailable",
     )
 }

@@ -32,7 +32,7 @@ pub(in crate::spaces) async fn publish(
         publish_in_transaction(&mut tx, (space_id, node_id), guard, fields, chunks).await?;
     if cancellation.is_some_and(|token| token.is_cancelled()) {
         return Err(AppError::new(
-            "enrichment_cancelled",
+            crate::foundation::app_error::AppErrorCode::EnrichmentCancelled,
             "Publication was cancelled",
         ));
     }
@@ -75,7 +75,7 @@ pub(in crate::spaces) async fn publish_in_transaction(
 ) -> Result<Value, AppError> {
     if guard.cancellation.is_some_and(|token| token.is_cancelled()) {
         return Err(AppError::new(
-            "enrichment_cancelled",
+            crate::foundation::app_error::AppErrorCode::EnrichmentCancelled,
             "Publication was cancelled",
         ));
     }
@@ -112,7 +112,7 @@ pub(in crate::spaces) async fn publish_in_transaction(
     };
     if current_revision.as_deref() != source_revision {
         return Err(AppError::new(
-            "enrichment_source_obsolete",
+            crate::foundation::app_error::AppErrorCode::EnrichmentSourceObsolete,
             "Source revision is obsolete",
         ));
     }

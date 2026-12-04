@@ -2,7 +2,7 @@ import type { AiRequirement } from "../../../foundation/ai/ai-readiness";
 import { admitAiRequirements } from "../../../foundation/ai/ai-readiness-admission";
 import { preferredLocalModel } from "../../../foundation/ai/local-model-choice";
 import { i18n } from "../../../foundation/i18n/instance";
-import type { LocalModelId } from "../../../shared/contracts/generated/LocalModelId";
+import type { LocalModelId } from "../../../shared/contracts/generated/ai/LocalModelId";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { startDerivationAction } from "./start-action";
 

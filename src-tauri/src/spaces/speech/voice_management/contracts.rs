@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct RenameVoiceProfileRequest {
     pub profile_id: String,
     pub expected_updated_at: i64,
@@ -11,7 +11,7 @@ pub struct RenameVoiceProfileRequest {
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct ReviseVoiceProfileRequest {
     pub profile_id: String,
     pub expected_active_revision_id: String,
@@ -21,7 +21,7 @@ pub struct ReviseVoiceProfileRequest {
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct ArchiveVoiceProfileRequest {
     pub profile_id: String,
     pub expected_updated_at: i64,
@@ -29,7 +29,7 @@ pub struct ArchiveVoiceProfileRequest {
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct UnarchiveVoiceProfileRequest {
     pub profile_id: String,
     pub expected_updated_at: i64,
@@ -37,7 +37,7 @@ pub struct UnarchiveVoiceProfileRequest {
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct DeleteVoiceProfileRequest {
     pub profile_id: String,
     pub expected_updated_at: i64,
@@ -45,7 +45,7 @@ pub struct DeleteVoiceProfileRequest {
 
 #[derive(Debug, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct VoiceRevision {
     pub id: String,
     pub revision: i64,
@@ -61,7 +61,7 @@ pub struct VoiceRevision {
 
 #[derive(Debug, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct VoiceProfileHistory {
     pub id: String,
     pub name: String,

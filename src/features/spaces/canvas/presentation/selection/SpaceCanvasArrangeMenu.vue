@@ -3,9 +3,9 @@ import { AlignHorizontalSpaceAround, ChevronRight, Columns3, Rows3 } from "@luci
 import { DropdownMenuPortal, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "reka-ui";
 import { useI18n } from "vue-i18n";
 
+import type { AutoLayoutFlow } from "../../../../../shared/contracts/generated/spaces/AutoLayoutFlow";
 import UiDropdownMenuItem from "../../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiSeparator from "../../../../../shared/ui/UiSeparator.vue";
-import type { AutoLayoutFlow } from "../../../contracts/generated/AutoLayoutFlow";
 import type { StructureArrangementAvailability } from "../../../structure/action-availability";
 import type { CanvasAlignMode, CanvasDistributeMode } from "../../contracts/canvas-editor-port";
 import SpaceCanvasAlignmentItems from "./SpaceCanvasAlignmentItems.vue";

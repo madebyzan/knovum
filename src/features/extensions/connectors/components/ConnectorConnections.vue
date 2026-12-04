@@ -2,8 +2,8 @@
 import { Plus } from "@lucide/vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import type { ConnectorDefinition } from "../../../../shared/contracts/generated/ConnectorDefinition";
-import type { McpConnection } from "../../../../shared/contracts/generated/McpConnection";
+import type { ConnectorDefinition } from "../../../../shared/contracts/generated/extensions/ConnectorDefinition";
+import type { McpConnection } from "../../../../shared/contracts/generated/extensions/McpConnection";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import ExtensionAvailability from "../../components/ExtensionAvailability.vue";

@@ -6,8 +6,8 @@ import { computed, reactive, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { formatBytes } from "../../../../../foundation/format/bytes";
-import type { LocalModelAvailability } from "../../../../../shared/contracts/generated/LocalModelAvailability";
-import type { LocalModelCapability } from "../../../../../shared/contracts/generated/LocalModelCapability";
+import type { LocalModelAvailability } from "../../../../../shared/contracts/generated/ai/LocalModelAvailability";
+import type { LocalModelCapability } from "../../../../../shared/contracts/generated/ai/LocalModelCapability";
 import UiSettingsSection from "../../../../../shared/ui/UiSettingsSection.vue";
 import LocalModelConfiguration from "./LocalModelConfiguration.vue";
 

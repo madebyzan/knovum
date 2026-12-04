@@ -59,7 +59,12 @@ fn preview_document_url(token: &str) -> Result<Url, AppError> {
     let raw = format!("http://{READER_PREVIEW_SCHEME}.localhost/{token}");
     #[cfg(not(target_os = "windows"))]
     let raw = format!("{READER_PREVIEW_SCHEME}://localhost/{token}");
-    Url::parse(&raw).map_err(|error| AppError::new("operation_failed", error.to_string()))
+    Url::parse(&raw).map_err(|error| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::OperationFailed,
+            error.to_string(),
+        )
+    })
 }
 
 fn empty_response(status: StatusCode) -> Response<Vec<u8>> {
@@ -113,11 +118,15 @@ pub enum ReaderWebviewNavigation {
 }
 
 fn parse_external_http_url(raw: &str) -> Result<Url, AppError> {
-    let url = Url::parse(raw.trim())
-        .map_err(|_| AppError::new("invalid_argument", "A valid HTTP(S) URL is required"))?;
+    let url = Url::parse(raw.trim()).map_err(|_| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::InvalidArgument,
+            "A valid HTTP(S) URL is required",
+        )
+    })?;
     if !matches!(url.scheme(), "http" | "https") || url.host_str().is_none() {
         return Err(AppError::new(
-            "invalid_argument",
+            crate::foundation::app_error::AppErrorCode::InvalidArgument,
             "Only HTTP and HTTPS URLs can be opened in the embedded reader webview",
         ));
     }
@@ -128,7 +137,7 @@ fn resolve_preview_kind(payload: &Value) -> Result<AssetPreviewKind, AppError> {
     let kind = payload.get("kind").and_then(Value::as_str).unwrap_or("");
     if !matches!(kind, "code" | "file") {
         return Err(AppError::new(
-            "invalid_argument",
+            crate::foundation::app_error::AppErrorCode::InvalidArgument,
             "Only HTML and SVG Space assets can be previewed in the reader webview",
         ));
     }
@@ -154,7 +163,7 @@ fn resolve_preview_kind(payload: &Value) -> Result<AssetPreviewKind, AppError> {
         return Ok(AssetPreviewKind::Svg);
     }
     Err(AppError::new(
-        "invalid_argument",
+        crate::foundation::app_error::AppErrorCode::InvalidArgument,
         "Only HTML and SVG Space assets can be previewed in the reader webview",
     ))
 }
@@ -172,12 +181,16 @@ fn has_html_document_tag(source: &str) -> bool {
 fn build_preview_html(kind: AssetPreviewKind, bytes: Vec<u8>) -> Result<Vec<u8>, AppError> {
     if bytes.is_empty() || bytes.len() > MAX_PREVIEW_ASSET_BYTES {
         return Err(AppError::new(
-            "invalid_argument",
+            crate::foundation::app_error::AppErrorCode::InvalidArgument,
             "Preview asset must be non-empty and under 16 MB",
         ));
     }
-    let source = String::from_utf8(bytes)
-        .map_err(|_| AppError::new("invalid_argument", "Preview asset must be valid UTF-8"))?;
+    let source = String::from_utf8(bytes).map_err(|_| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::InvalidArgument,
+            "Preview asset must be valid UTF-8",
+        )
+    })?;
     let rendered = match kind {
         AssetPreviewKind::Svg => format!(
             "<!doctype html><html><head><meta charset=\"utf-8\"><style>html,body{{margin:0;min-height:100%;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#fff}}svg{{max-width:100%;max-height:calc(100vh - 48px);height:auto}}</style></head><body>{}</body></html>",
@@ -200,7 +213,7 @@ fn validate_bounds(
         || !bounds.height.is_finite()
     {
         return Err(AppError::new(
-            "invalid_argument",
+            crate::foundation::app_error::AppErrorCode::InvalidArgument,
             "Reader webview bounds must be finite numbers",
         ));
     }
@@ -217,30 +230,48 @@ fn open_or_navigate_child_webview(
 ) -> Result<(), AppError> {
     let (position, size) = validate_bounds(bounds)?;
     if let Some(existing) = app.get_webview(SOURCE_READER_WEBVIEW_LABEL) {
-        existing
-            .set_position(position)
-            .map_err(|error| AppError::new("operation_failed", error.to_string()))?;
-        existing
-            .set_size(size)
-            .map_err(|error| AppError::new("operation_failed", error.to_string()))?;
+        existing.set_position(position).map_err(|error| {
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::OperationFailed,
+                error.to_string(),
+            )
+        })?;
+        existing.set_size(size).map_err(|error| {
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::OperationFailed,
+                error.to_string(),
+            )
+        })?;
         if existing.url().ok().as_ref() != Some(&target) {
-            existing
-                .navigate(target)
-                .map_err(|error| AppError::new("operation_failed", error.to_string()))?;
+            existing.navigate(target).map_err(|error| {
+                AppError::new(
+                    crate::foundation::app_error::AppErrorCode::OperationFailed,
+                    error.to_string(),
+                )
+            })?;
         }
-        existing
-            .show()
-            .map_err(|error| AppError::new("operation_failed", error.to_string()))?;
+        existing.show().map_err(|error| {
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::OperationFailed,
+                error.to_string(),
+            )
+        })?;
         return Ok(());
     }
-    let window = app
-        .get_window(MAIN_WINDOW_LABEL)
-        .ok_or_else(|| AppError::new("operation_failed", "Main window is unavailable"))?;
+    let window = app.get_window(MAIN_WINDOW_LABEL).ok_or_else(|| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::OperationFailed,
+            "Main window is unavailable",
+        )
+    })?;
     let builder = WebviewBuilder::new(SOURCE_READER_WEBVIEW_LABEL, WebviewUrl::External(target))
         .disable_drag_drop_handler();
-    window
-        .add_child(builder, position, size)
-        .map_err(|error| AppError::new("operation_failed", error.to_string()))?;
+    window.add_child(builder, position, size).map_err(|error| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::OperationFailed,
+            error.to_string(),
+        )
+    })?;
     Ok(())
 }
 
@@ -291,21 +322,33 @@ pub async fn update_reader_webview_bounds(
         return Ok(());
     };
     if !visible {
-        webview
-            .hide()
-            .map_err(|error| AppError::new("operation_failed", error.to_string()))?;
+        webview.hide().map_err(|error| {
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::OperationFailed,
+                error.to_string(),
+            )
+        })?;
         return Ok(());
     }
     let (position, size) = validate_bounds(&bounds)?;
-    webview
-        .set_position(position)
-        .map_err(|error| AppError::new("operation_failed", error.to_string()))?;
-    webview
-        .set_size(size)
-        .map_err(|error| AppError::new("operation_failed", error.to_string()))?;
-    webview
-        .show()
-        .map_err(|error| AppError::new("operation_failed", error.to_string()))?;
+    webview.set_position(position).map_err(|error| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::OperationFailed,
+            error.to_string(),
+        )
+    })?;
+    webview.set_size(size).map_err(|error| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::OperationFailed,
+            error.to_string(),
+        )
+    })?;
+    webview.show().map_err(|error| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::OperationFailed,
+            error.to_string(),
+        )
+    })?;
     Ok(())
 }
 
@@ -318,15 +361,28 @@ pub async fn navigate_reader_webview(
         return Ok(());
     };
     match action {
-        ReaderWebviewNavigation::Back => webview
-            .eval("window.history.back()")
-            .map_err(|error| AppError::new("operation_failed", error.to_string()))?,
-        ReaderWebviewNavigation::Forward => webview
-            .eval("window.history.forward()")
-            .map_err(|error| AppError::new("operation_failed", error.to_string()))?,
-        ReaderWebviewNavigation::Reload => webview
-            .reload()
-            .map_err(|error| AppError::new("operation_failed", error.to_string()))?,
+        ReaderWebviewNavigation::Back => {
+            webview.eval("window.history.back()").map_err(|error| {
+                AppError::new(
+                    crate::foundation::app_error::AppErrorCode::OperationFailed,
+                    error.to_string(),
+                )
+            })?
+        }
+        ReaderWebviewNavigation::Forward => {
+            webview.eval("window.history.forward()").map_err(|error| {
+                AppError::new(
+                    crate::foundation::app_error::AppErrorCode::OperationFailed,
+                    error.to_string(),
+                )
+            })?
+        }
+        ReaderWebviewNavigation::Reload => webview.reload().map_err(|error| {
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::OperationFailed,
+                error.to_string(),
+            )
+        })?,
     }
     Ok(())
 }
@@ -335,9 +391,12 @@ pub async fn navigate_reader_webview(
 pub async fn close_reader_webview(app: AppHandle) -> Result<(), AppError> {
     clear_active_preview();
     if let Some(webview) = app.get_webview(SOURCE_READER_WEBVIEW_LABEL) {
-        webview
-            .close()
-            .map_err(|error| AppError::new("operation_failed", error.to_string()))?;
+        webview.close().map_err(|error| {
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::OperationFailed,
+                error.to_string(),
+            )
+        })?;
     }
     Ok(())
 }

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { ObjectStorageSettings } from "../../../shared/contracts/generated/ObjectStorageSettings";
+import type { ObjectStorageSettings } from "../../../shared/contracts/generated/settings/ObjectStorageSettings";
 
 const VALIDATION = "settings.objectStorage.validation";
 const BUCKET_INVALID = `${VALIDATION}.bucketInvalid`;

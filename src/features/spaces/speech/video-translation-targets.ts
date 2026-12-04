@@ -1,7 +1,7 @@
 import { defaultExecutionTarget } from "../../../foundation/ai/ai-execution";
 import type { AiModelSettings } from "../../../foundation/ai/schema/model-settings";
-import type { TaskTarget } from "../../../shared/contracts/generated/TaskTarget";
-import type { VideoTranslationProvenance } from "../contracts/generated/VideoTranslationProvenance";
+import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
+import type { VideoTranslationProvenance } from "../../../shared/contracts/generated/spaces/VideoTranslationProvenance";
 
 export type TranslationModelTarget = Extract<TaskTarget, { type: "model" }>;
 

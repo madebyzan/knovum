@@ -111,7 +111,10 @@ fn parse_status(job: JobStatusResponse) -> AppResult<VideoGenerationStatus> {
         "pending" => Ok(VideoGenerationStatus::Pending { progress_pct: None }),
         "done" => {
             let video = job.video.ok_or_else(|| {
-                AppError::new("invalid_response", "Grok video job finished without a URL")
+                AppError::new(
+                    crate::foundation::app_error::AppErrorCode::InvalidResponse,
+                    "Grok video job finished without a URL",
+                )
             })?;
             Ok(VideoGenerationStatus::Succeeded {
                 video_url: video.url,
@@ -125,7 +128,7 @@ fn parse_status(job: JobStatusResponse) -> AppResult<VideoGenerationStatus> {
             Ok(VideoGenerationStatus::Failed { error_message })
         }
         other => Err(AppError::new(
-            "invalid_response",
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
             format!("Grok returned an unknown video status: {other}"),
         )),
     }

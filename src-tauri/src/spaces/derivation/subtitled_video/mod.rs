@@ -112,7 +112,10 @@ pub(super) async fn render_for_action(
         }
         Err(error) => {
             let error = if error == CANCELLED {
-                AppError::new("cancelled", "Video subtitle rendering cancelled")
+                AppError::new(
+                    crate::foundation::app_error::AppErrorCode::Cancelled,
+                    "Video subtitle rendering cancelled",
+                )
             } else {
                 AppError::from(error)
             };

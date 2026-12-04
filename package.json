@@ -14,7 +14,7 @@
     "lint": "oxlint .",
     "format": "oxfmt .",
     "test": "vitest run",
-    "check": "pnpm check:web && pnpm check:rust && pnpm check:python",
+    "check": "pnpm contracts:check && pnpm check:web && pnpm check:rust && pnpm check:python",
     "check:web": "node scripts/check.mjs web",
     "check:rust": "node scripts/check.mjs rust",
     "check:python": "uv run --project python --group quality --group packaging --locked ruff check python && uv run --project python --group quality --group packaging --locked ruff format --check python && uv run --project python --group quality --group packaging --locked mypy --config-file python/pyproject.toml python/src python/packaging python/contracts && uv run --project python --group quality --group packaging --locked pytest python/tests",

@@ -2,7 +2,7 @@
 import { computed } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import type { ConnectorDefinition } from "../../../../shared/contracts/generated/ConnectorDefinition";
+import type { ConnectorDefinition } from "../../../../shared/contracts/generated/extensions/ConnectorDefinition";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import ExtensionCleanupNotice from "../../components/ExtensionCleanupNotice.vue";

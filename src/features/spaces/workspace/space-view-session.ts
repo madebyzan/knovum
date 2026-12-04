@@ -1,10 +1,10 @@
 import type { Ref } from "vue";
 import { z } from "zod";
 
-import type { CanvasBackgroundPattern } from "../../../shared/contracts/generated/CanvasBackgroundPattern";
-import { canvasBackgroundPatterns } from "../../../shared/contracts/generated/contract-values";
-import type { RelationKind } from "../contracts/generated/RelationKind";
-import type { RelationStatus } from "../contracts/generated/RelationStatus";
+import type { CanvasBackgroundPattern } from "../../../shared/contracts/generated/core/CanvasBackgroundPattern";
+import { canvasBackgroundPatterns } from "../../../shared/contracts/generated/core/contract-values";
+import type { RelationKind } from "../../../shared/contracts/generated/spaces/RelationKind";
+import type { RelationStatus } from "../../../shared/contracts/generated/spaces/RelationStatus";
 import { snapshotSpaceQueryFilter } from "../knowledge/model/query-filter";
 import type { SpaceSavedViewFilter } from "../knowledge/model/saved-view-filter";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";

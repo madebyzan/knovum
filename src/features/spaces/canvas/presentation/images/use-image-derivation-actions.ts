@@ -6,9 +6,9 @@ import { useAiReadiness } from "../../../../../foundation/ai/use-ai-readiness";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import { useLocalModelsQuery } from "../../../../../foundation/runtime/use-local-models-query";
 import { canRunAction } from "../../../../../shared/contracts/action-availability";
-import type { TaskTarget } from "../../../../../shared/contracts/generated/TaskTarget";
-import type { ImageExecutionTarget } from "../../../contracts/generated/ImageExecutionTarget";
-import type { ImageOperation } from "../../../contracts/generated/ImageOperation";
+import type { TaskTarget } from "../../../../../shared/contracts/generated/ai/TaskTarget";
+import type { ImageExecutionTarget } from "../../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
+import type { ImageOperation } from "../../../../../shared/contracts/generated/spaces/ImageOperation";
 import {
   preferredVerifiedImageTarget,
   verifiedImageTargetOptions,

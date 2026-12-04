@@ -6,8 +6,8 @@ import { useI18n } from "vue-i18n";
 import { configurePluginConnector } from "../../../foundation/extensions/connector-operations";
 import { pluginQuery } from "../../../foundation/extensions/extension-query";
 import { useSettingsLeaveContext } from "../../../foundation/lifecycle/use-settings-leave-context";
-import type { ConnectorDefinition } from "../../../shared/contracts/generated/ConnectorDefinition";
-import type { PluginConnectorConfiguration } from "../../../shared/contracts/generated/PluginConnectorConfiguration";
+import type { ConnectorDefinition } from "../../../shared/contracts/generated/extensions/ConnectorDefinition";
+import type { PluginConnectorConfiguration } from "../../../shared/contracts/generated/extensions/PluginConnectorConfiguration";
 import { confirmAction } from "../../../shared/ui/confirm-action";
 import { useExtensionChanges } from "../use-extension-changes";
 

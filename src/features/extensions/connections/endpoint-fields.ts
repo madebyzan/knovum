@@ -1,4 +1,4 @@
-import type { McpEndpoint } from "../../../shared/contracts/generated/McpEndpoint";
+import type { McpEndpoint } from "../../../shared/contracts/generated/extensions/McpEndpoint";
 
 export interface EndpointField {
   name: string;

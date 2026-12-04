@@ -2,10 +2,10 @@ import { save } from "@tauri-apps/plugin-dialog";
 import { onScopeDispose, shallowRef, watch } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import type { ExportVideoAudioTracksRequest } from "../../../shared/contracts/generated/spaces/ExportVideoAudioTracksRequest";
+import type { ExportVideoDubbingAssetRequest } from "../../../shared/contracts/generated/spaces/ExportVideoDubbingAssetRequest";
+import type { VideoDeliveryAsset } from "../../../shared/contracts/generated/spaces/VideoDeliveryAsset";
 import { exportFilter, safeExportFileName } from "../assets/export/naming";
-import type { ExportVideoAudioTracksRequest } from "../contracts/generated/ExportVideoAudioTracksRequest";
-import type { ExportVideoDubbingAssetRequest } from "../contracts/generated/ExportVideoDubbingAssetRequest";
-import type { VideoDeliveryAsset } from "../contracts/generated/VideoDeliveryAsset";
 import { cancelSpeechGeneration } from "./ipc";
 import { exportVideoDubbingAsset, exportVideoAudioTracks } from "./video-delivery-ipc";
 

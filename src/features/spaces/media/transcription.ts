@@ -1,5 +1,5 @@
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { LocalModelId } from "../../../shared/contracts/generated/LocalModelId";
+import type { LocalModelId } from "../../../shared/contracts/generated/ai/LocalModelId";
 
 export function requestMediaTranscription(spaceId: string, nodeId: string, model?: LocalModelId) {
   return invokeCommand<string>("plugin:spaces|request_media_transcription", { spaceId, nodeId, model });

@@ -1,8 +1,8 @@
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { McpConnection } from "../../../shared/contracts/generated/McpConnection";
-import type { McpResourceContent } from "../../../shared/contracts/generated/McpResourceContent";
-import type { McpResourceSelection } from "../../../shared/contracts/generated/McpResourceSelection";
-import type { PreparedMcpResourceImport } from "../contracts/generated/PreparedMcpResourceImport";
+import type { McpConnection } from "../../../shared/contracts/generated/extensions/McpConnection";
+import type { McpResourceContent } from "../../../shared/contracts/generated/extensions/McpResourceContent";
+import type { McpResourceSelection } from "../../../shared/contracts/generated/extensions/McpResourceSelection";
+import type { PreparedMcpResourceImport } from "../../../shared/contracts/generated/spaces/PreparedMcpResourceImport";
 import { useSpaceStore } from "../session/space-store";
 import { spaceImportContext } from "./import-context";
 import type { SpaceImportSessionLabels } from "./import-contract";

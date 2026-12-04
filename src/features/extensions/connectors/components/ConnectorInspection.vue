@@ -2,8 +2,8 @@
 import { Server } from "@lucide/vue";
 import { computed } from "vue";
 
-import type { ConnectorDefinition } from "../../../../shared/contracts/generated/ConnectorDefinition";
-import type { McpConnection } from "../../../../shared/contracts/generated/McpConnection";
+import type { ConnectorDefinition } from "../../../../shared/contracts/generated/extensions/ConnectorDefinition";
+import type { McpConnection } from "../../../../shared/contracts/generated/extensions/McpConnection";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import ExtensionInspectionHeader from "../../components/ExtensionInspectionHeader.vue";
 import type { ExtensionDestination } from "../../navigation/extension-destination";

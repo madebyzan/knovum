@@ -47,7 +47,7 @@ describe("producer cancellation classification", () => {
     const tasks = useTaskStore();
     const taskId = "task";
     tasks.restoreRunning({ id: taskId, title: "Import", startedAt: Date.now() });
-    assets.copy.mockRejectedValue(createAppError("space_asset_import_cancelled", "import cancelled"));
+    assets.copy.mockRejectedValue(createAppError("space_asset_processing_cancelled", "import cancelled"));
 
     await expect(commitManagedImport(imageImport(taskId))).resolves.toEqual([]);
     expect(tasks.tasks[0]?.status).toBe("cancelled");

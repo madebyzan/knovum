@@ -2,7 +2,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
-import type { RunObservation } from "../../contracts/generated/RunObservation";
+import type { RunObservation } from "../../../../shared/contracts/generated/spaces/RunObservation";
 
 const harness = vi.hoisted(() => ({
   observer: null as null | {

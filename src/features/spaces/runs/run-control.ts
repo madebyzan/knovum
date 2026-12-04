@@ -2,7 +2,7 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { RunControlReceipt } from "../contracts/generated/RunControlReceipt";
+import type { RunControlReceipt } from "../../../shared/contracts/generated/spaces/RunControlReceipt";
 
 type RunControlCommand = "cancel" | "pause";
 

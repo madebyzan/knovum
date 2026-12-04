@@ -138,7 +138,7 @@ pub async fn send_prepared(
         }
         Err(error) => {
             let message = error.to_string();
-            let state = if error.code == "cancelled" {
+            let state = if error.code == crate::foundation::app_error::AppErrorCode::Cancelled {
                 "cancelled"
             } else {
                 "failed"
@@ -178,8 +178,7 @@ async fn within_budget(
         _ = tokio::time::sleep(std::time::Duration::from_millis(remaining.max(0) as u64)) => {
             cancellation.cancel();
             let _stopped = send.await;
-            Err(crate::foundation::app_error::AppError::new(
-                "agent_turn_budget_exhausted",
+            Err(crate::foundation::app_error::AppError::new(crate::foundation::app_error::AppErrorCode::AgentTurnBudgetExhausted,
                 "External Agent turn exceeded its duration budget",
             ))
         }

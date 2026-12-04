@@ -133,7 +133,7 @@ pub(crate) async fn execute(
                 .await?,
         )?),
         None => Err(AppError::new(
-            "action_executor_unavailable",
+            crate::foundation::app_error::AppErrorCode::ActionExecutorUnavailable,
             format!("Durable Action {action_id} has no registered handler"),
         )),
     }

@@ -1,8 +1,8 @@
 import { flushPromises, shallowMount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
-import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/AiConnectionSettings";
-import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ProviderDescriptor";
+import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
+import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";

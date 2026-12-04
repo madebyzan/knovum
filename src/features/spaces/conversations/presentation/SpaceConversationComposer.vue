@@ -8,7 +8,7 @@ import { canStartWith } from "../../../../foundation/ai/ai-readiness";
 import AiReadinessNotice from "../../../../foundation/ai/AiReadinessNotice.vue";
 import { useAiReadiness } from "../../../../foundation/ai/use-ai-readiness";
 import { isComposing } from "../../../../foundation/dom/composition";
-import type { TaskTarget } from "../../../../shared/contracts/generated/TaskTarget";
+import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import type {
   ConversationAttachmentCandidatePresentation,

@@ -2,7 +2,7 @@ import { isEqual } from "es-toolkit";
 import type { Ref } from "vue";
 
 import { decodeAppError } from "../../../../foundation/errors/app-error";
-import type { SpaceEditCommand } from "../../contracts/generated/SpaceEditCommand";
+import type { SpaceEditCommand } from "../../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import { beginSpaceMutation } from "../../history/mutation-barrier";
 import { recordSpaceHistory, type SpaceHistoryState } from "../../history/stack";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";

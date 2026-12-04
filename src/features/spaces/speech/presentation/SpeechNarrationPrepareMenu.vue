@@ -4,8 +4,8 @@ import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import AiReadinessNotice from "../../../../foundation/ai/AiReadinessNotice.vue";
-import type { NarrationPreparationMode } from "../../../../shared/contracts/generated/NarrationPreparationMode";
-import type { TaskTarget } from "../../../../shared/contracts/generated/TaskTarget";
+import type { NarrationPreparationMode } from "../../../../shared/contracts/generated/ai/NarrationPreparationMode";
+import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";

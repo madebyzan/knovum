@@ -7,7 +7,10 @@ fn cancelled_import_has_an_explicit_command_code() {
         token.cancel();
         super::import_control::check(&token).unwrap_err()
     };
-    assert_eq!(error.code, "json_canvas_import_cancelled");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::JsonCanvasImportCancelled
+    );
     assert_eq!(error.message, "Canvas import cancelled");
 }
 

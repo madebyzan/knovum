@@ -2,7 +2,7 @@ import { camelCase } from "es-toolkit";
 import { isPlainObject } from "es-toolkit/predicate";
 import type { LocaleMessageValue } from "vue-i18n";
 
-import type { LocalePreference } from "../../../shared/contracts/generated/LocalePreference";
+import type { LocalePreference } from "../../../shared/contracts/generated/core/LocalePreference";
 
 export type Locale = Exclude<LocalePreference, "system">;
 export type Messages = Record<string, LocaleMessageValue>;

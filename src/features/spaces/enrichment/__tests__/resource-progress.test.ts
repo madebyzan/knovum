@@ -3,7 +3,7 @@ import { expect, it, onTestFinished, vi } from "vitest";
 import { effectScope, shallowRef } from "vue";
 
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
-import type { EnrichmentJobUpdate } from "../../contracts/generated/EnrichmentJobUpdate";
+import type { EnrichmentJobUpdate } from "../../../../shared/contracts/generated/spaces/EnrichmentJobUpdate";
 import { ENRICHMENT_TASK_PRODUCER } from "../job-tasks";
 import { useEnrichmentJobObservation } from "../use-enrichment-job-observation";
 

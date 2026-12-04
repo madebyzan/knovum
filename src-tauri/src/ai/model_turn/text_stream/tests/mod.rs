@@ -41,7 +41,10 @@ async fn partial_text_then_eof_is_not_success() {
         .await
         .expect("terminal failure")
         .expect_err("unexpected EOF");
-    assert_eq!(error.code, "invalid_response");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::InvalidResponse
+    );
     assert!(frames.next().await.is_none());
 }
 
@@ -71,7 +74,10 @@ async fn partial_text_then_cancel_is_not_success() {
         .await
         .expect("terminal failure")
         .expect_err("cancelled");
-    assert_eq!(error.code, "cancelled");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::Cancelled
+    );
     assert!(frames.next().await.is_none());
 }
 
@@ -119,7 +125,10 @@ async fn oversized_output_fails_without_publishing_the_oversized_chunk() {
         .await
         .expect("limit error")
         .expect_err("oversized output");
-    assert_eq!(error.code, "invalid_response");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::InvalidResponse
+    );
     assert!(error.message.contains("8 MiB"));
     assert!(frames.next().await.is_none());
 }

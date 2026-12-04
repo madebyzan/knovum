@@ -8,7 +8,7 @@ import {
   updateConnectorDefinition,
 } from "../../../foundation/extensions/connector-operations";
 import { useSettingsEditorLeave } from "../../../foundation/lifecycle/use-settings-editor-leave";
-import type { ConnectorDefinition } from "../../../shared/contracts/generated/ConnectorDefinition";
+import type { ConnectorDefinition } from "../../../shared/contracts/generated/extensions/ConnectorDefinition";
 import { confirmAction } from "../../../shared/ui/confirm-action";
 import { buildEndpointFields } from "../connections/endpoint-fields";
 import { useExtensionChanges } from "../use-extension-changes";

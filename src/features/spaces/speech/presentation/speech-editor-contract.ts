@@ -1,4 +1,4 @@
-import type { SaveSpeechProjectRevisionRequest } from "../../contracts/generated/SaveSpeechProjectRevisionRequest";
+import type { SaveSpeechProjectRevisionRequest } from "../../../../shared/contracts/generated/spaces/SaveSpeechProjectRevisionRequest";
 
 /** The revision content an editor has staged, without the identity its parent owns. */
 export type SpeechDraftRevisionInput = Omit<

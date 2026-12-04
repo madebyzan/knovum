@@ -31,7 +31,7 @@ pub(crate) fn parse_synthesis_config(
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct CreatePresetVoiceRequest {
     pub name: String,
     pub preset_voice_id: String,
@@ -44,7 +44,7 @@ pub struct CreatePresetVoiceRequest {
 
 #[derive(Debug, Serialize, sqlx::FromRow, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct VoiceLibraryRevision {
     pub profile_id: String,
     pub name: String,
@@ -75,7 +75,7 @@ pub struct VoiceLibraryRevision {
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct CreateSpeechProjectRequest {
     pub space_id: String,
     pub source_node_id: String,
@@ -87,7 +87,7 @@ pub struct CreateSpeechProjectRequest {
 
 #[derive(Debug, Serialize, sqlx::FromRow, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpeechProjectOverview {
     pub id: String,
     pub space_id: String,
@@ -105,7 +105,7 @@ pub struct SpeechProjectOverview {
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SaveSpeechProjectRevisionRequest {
     pub project_id: String,
     pub expected_revision: i64,
@@ -119,7 +119,7 @@ pub struct SaveSpeechProjectRevisionRequest {
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpeechSegmentInput {
     pub id: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -153,7 +153,7 @@ pub struct SpeechSegmentInput {
 
 #[derive(Debug, Serialize, sqlx::FromRow, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpeechProjectRevision {
     pub id: String,
     pub project_id: String,
@@ -180,7 +180,7 @@ pub struct SpeechProjectRevision {
 
 #[derive(Debug, Serialize, sqlx::FromRow, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpeechSegment {
     pub id: String,
     pub ordinal: i64,
@@ -220,7 +220,7 @@ pub struct SpeechSegment {
 
 #[derive(Debug, Serialize, sqlx::FromRow, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpeechProjectSnapshot {
     pub project: SpeechProjectOverview,
     pub revision: SpeechProjectRevision,
@@ -229,7 +229,7 @@ pub struct SpeechProjectSnapshot {
 
 #[derive(Clone, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpeechGenerationProgress {
     pub stage: String,
     pub completed: u32,
@@ -242,7 +242,7 @@ pub struct SpeechGenerationProgress {
 
 #[derive(Clone, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpeechPreviewAudioChunk {
     pub request_id: String,
     pub attempt_epoch: u64,
@@ -254,7 +254,7 @@ pub struct SpeechPreviewAudioChunk {
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct PreviewVoiceRequest {
     pub job_id: String,
     pub source: VoicePreviewSource,
@@ -267,7 +267,7 @@ pub struct PreviewVoiceRequest {
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum VoicePreviewSource {
     Revision {
         #[serde(rename = "revisionId")]
@@ -286,7 +286,7 @@ pub use super::voice_candidates::{
 
 #[derive(Clone, Debug, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpeechAudioOutput {
     pub path: String,
     pub sha256: String,
@@ -296,7 +296,7 @@ pub struct SpeechAudioOutput {
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct GenerateSpeechProjectRequest {
     pub request_id: String,
     pub project_id: String,
@@ -305,7 +305,7 @@ pub struct GenerateSpeechProjectRequest {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpeechSegmentRenderOutput {
     pub segment_id: String,
     pub path: String,
@@ -326,7 +326,7 @@ pub(super) struct CachedSpeechRender {
 
 #[derive(Debug, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpeechProjectRenderOutput {
     pub project_id: String,
     pub revision: i64,

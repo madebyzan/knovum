@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 
 import { EXTENSION_QUERY_KEY } from "../../foundation/extensions/extension-query";
-import type { ExtensionChange } from "../../shared/contracts/generated/ExtensionChange";
+import type { ExtensionChange } from "../../shared/contracts/generated/extensions/ExtensionChange";
 
 /**
  * The one owner of agent-extension writes: every operation runs through a shared mutation that

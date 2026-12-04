@@ -1,4 +1,4 @@
-import type { RelationStatus } from "../../contracts/generated/RelationStatus";
+import type { RelationStatus } from "../../../../shared/contracts/generated/spaces/RelationStatus";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { isSymmetricRelationKind, type SpaceRelation } from "../../model/relations/relation";
 import type { SpaceSavedViewFilter } from "./saved-view-filter";

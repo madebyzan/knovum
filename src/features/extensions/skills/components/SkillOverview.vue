@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Box } from "@lucide/vue";
 
-import type { SkillRevision } from "../../../../shared/contracts/generated/SkillRevision";
+import type { SkillRevision } from "../../../../shared/contracts/generated/extensions/SkillRevision";
 import ExtensionAvailability from "../../components/ExtensionAvailability.vue";
 import ExtensionIdentity from "../../components/ExtensionIdentity.vue";
 import SkillActions from "./SkillActions.vue";

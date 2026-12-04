@@ -31,5 +31,8 @@ fn cancellable_revision_preserves_typed_cancellation() {
     })
     .expect_err("revision must cancel between chunks");
     fs::remove_file(path).expect("remove revision fixture");
-    assert_eq!(error.code, "cancelled");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::Cancelled
+    );
 }

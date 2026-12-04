@@ -24,6 +24,7 @@ const README_REPO: (&str, &str) = (
 #[derive(
     Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS,
 )]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum Qwen3AsrVariant {
     /// Q8_0 weights: the default, well under half the size of F16.
@@ -33,6 +34,7 @@ pub enum Qwen3AsrVariant {
 }
 
 #[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum Qwen3AsrFile {
     Weights,
@@ -42,6 +44,7 @@ pub enum Qwen3AsrFile {
 }
 
 #[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Qwen3AsrPart {
     pub variant: Qwen3AsrVariant,

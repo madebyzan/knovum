@@ -39,7 +39,7 @@ pub(crate) const PLACEHOLDER: Size = Size {
 /// Where a person framed an output before asking for it, in canvas coordinates.
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct OutputFrame {
     pub(crate) x: f64,
     pub(crate) y: f64,

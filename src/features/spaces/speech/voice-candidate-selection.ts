@@ -1,7 +1,7 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
 
-import type { VoiceCandidate } from "../contracts/generated/VoiceCandidate";
-import type { VoiceLibraryRevision } from "../contracts/generated/VoiceLibraryRevision";
+import type { VoiceCandidate } from "../../../shared/contracts/generated/spaces/VoiceCandidate";
+import type { VoiceLibraryRevision } from "../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import {
   createCandidateVoice,
   discardVoiceCandidate,

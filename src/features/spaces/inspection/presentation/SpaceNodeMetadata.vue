@@ -3,8 +3,8 @@ import { camelCase } from "es-toolkit";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { formatBytes } from "../../../../foundation/format/bytes";
 import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
-import { formatByteSize } from "../../assets/format-byte-size";
 import { mediaProviderDisplayName } from "../../media/provider-display-name";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import {
@@ -42,7 +42,11 @@ const fields = computed(() => {
       label: t("spaces.importExport.fileName"),
       value: asset?.fileName === data.title ? undefined : asset?.fileName,
     },
-    { label: t("spaces.inspector.fields.size"), value: formatByteSize(asset?.size), tabular: true },
+    {
+      label: t("spaces.inspector.fields.size"),
+      value: optionalByteSize(asset?.size),
+      tabular: true,
+    },
     {
       label: t("spaces.inspector.fields.modified"),
       value: modifiedAtLabel(asset?.modifiedAt),
@@ -51,6 +55,10 @@ const fields = computed(() => {
   ];
   return allFields.filter((row): row is MetadataField & { value: string } => Boolean(row.value));
 });
+
+function optionalByteSize(value: number | undefined): string | undefined {
+  return value === undefined ? undefined : formatBytes(value);
+}
 
 function sourceField(data: SpaceNodePayload): MetadataField {
   const originalUrl = isSpaceMediaPayload(data) && Boolean(data.origin);

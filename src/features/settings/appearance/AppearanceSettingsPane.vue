@@ -14,7 +14,7 @@ import type {
   TextSizePreference,
   ThemePreference,
 } from "../../../foundation/preferences/schema/preferences";
-import { canvasBackgroundPatterns } from "../../../shared/contracts/generated/contract-values";
+import { canvasBackgroundPatterns } from "../../../shared/contracts/generated/core/contract-values";
 import UiSelect from "../../../shared/ui/UiSelect.vue";
 import type { SelectOption } from "../../../shared/ui/UiSelect.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";

@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import type * as VueI18n from "vue-i18n";
 
 import type * as admission from "../../../../../foundation/ai/ai-readiness-admission";
-import type { RunObservation } from "../../../contracts/generated/RunObservation";
+import type { RunObservation } from "../../../../../shared/contracts/generated/spaces/RunObservation";
 import type * as observation from "../../../runs/resource-run-observation";
 import type * as speechIpc from "../../ipc";
 import type * as candidateIpc from "../../voice-candidate-ipc";

@@ -3,7 +3,7 @@ import { AtSign, Check } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { EditorContextReference } from "../../../../shared/contracts/generated/EditorContextReference";
+import type { EditorContextReference } from "../../../../shared/contracts/generated/ai/EditorContextReference";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import UiSearchInput from "../../../../shared/ui/UiSearchInput.vue";

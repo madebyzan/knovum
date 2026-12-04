@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Eraser, Layers3, MousePointer2, ScanLine, Sticker } from "@lucide/vue";
 
-import type { ImageExecutionTarget } from "../../../contracts/generated/ImageExecutionTarget";
+import type { ImageExecutionTarget } from "../../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
 import type { ImageActionAvailability } from "./image-action-availability";
 import { DERIVATION_LABEL_KEY } from "./image-derivation-actions";
 import SpaceCanvasImageActionTrigger from "./SpaceCanvasImageActionTrigger.vue";

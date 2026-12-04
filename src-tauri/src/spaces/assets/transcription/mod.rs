@@ -42,7 +42,7 @@ pub(in crate::spaces) async fn resolve_model(
 }
 
 #[derive(Clone, Serialize, serde::Deserialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub struct MediaTranscriptionProgress {
     stage: String,
@@ -69,7 +69,7 @@ impl MediaTranscriptionProgress {
 }
 
 #[derive(Clone, Serialize, serde::Deserialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct MediaTranscriptionPartial {
     language: String,

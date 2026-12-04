@@ -27,7 +27,7 @@ describe("run control receipts", () => {
           message: "Provider did not acknowledge cancellation",
         },
         {
-          code: "run_control_action_interrupt_failed",
+          code: "run_control_active_attempt_interrupt_failed",
           message: "Worker cleanup could not be interrupted",
         },
       ],
@@ -44,13 +44,13 @@ describe("run control receipts", () => {
 
   it("propagates a durable rejection without reporting an interruption warning", async () => {
     bridge.invoke.mockRejectedValue({
-      code: "run_control_rejected",
+      code: "operation_failed",
       message: "Control intent was not saved",
     });
 
     await expect(requestRunControl("pause", "run-2")).rejects.toMatchObject({
       message: "Control intent was not saved",
-      cause: { code: "run_control_rejected", message: "Control intent was not saved" },
+      cause: { code: "operation_failed", message: "Control intent was not saved" },
     });
     expect(notifications.warning).not.toHaveBeenCalled();
   });

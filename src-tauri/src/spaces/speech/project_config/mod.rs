@@ -9,7 +9,7 @@ pub(crate) use audiobook::{
 
 #[derive(Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct ShortOutputConfig {
     pub format: String,
     pub wav_precision: super::audio_format::WavPrecision,
@@ -17,7 +17,7 @@ pub struct ShortOutputConfig {
 
 #[derive(Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(untagged)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum ProjectOutputConfig {
     ShortDubbing(ShortOutputConfig),
     Audiobook(AudiobookOutputConfig),

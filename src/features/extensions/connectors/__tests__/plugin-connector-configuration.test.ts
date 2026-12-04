@@ -4,7 +4,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
 
 import { i18n } from "../../../../foundation/i18n/instance";
-import type { ConnectorDefinition } from "../../../../shared/contracts/generated/ConnectorDefinition";
+import type { ConnectorDefinition } from "../../../../shared/contracts/generated/extensions/ConnectorDefinition";
 import { settingsLeaveCoordinatorKey } from "../../../../shared/contracts/settings-leave";
 import PluginConnectorConfiguration from "../components/PluginConnectorConfiguration.vue";
 

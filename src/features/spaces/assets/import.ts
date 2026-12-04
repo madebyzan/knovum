@@ -1,4 +1,4 @@
-import type { PreparedAsset as ImportedSpaceAsset } from "../contracts/generated/PreparedAsset";
+import type { PreparedAsset as ImportedSpaceAsset } from "../../../shared/contracts/generated/spaces/PreparedAsset";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import { removeSpaceAsset } from "./asset-operations";

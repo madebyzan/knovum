@@ -1,6 +1,6 @@
-import type { KnowledgeActorKind } from "../../contracts/generated/KnowledgeActorKind";
-import type { RelationKind } from "../../contracts/generated/RelationKind";
-import type { RelationStatus } from "../../contracts/generated/RelationStatus";
+import type { KnowledgeActorKind } from "../../../../shared/contracts/generated/spaces/KnowledgeActorKind";
+import type { RelationKind } from "../../../../shared/contracts/generated/spaces/RelationKind";
+import type { RelationStatus } from "../../../../shared/contracts/generated/spaces/RelationStatus";
 import { compareUtf8Binary } from "../text";
 
 export function isSymmetricRelationKind(kind: unknown): kind is "related" | "contradicts" {

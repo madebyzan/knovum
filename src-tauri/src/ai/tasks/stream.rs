@@ -13,6 +13,7 @@ use crate::ai::contracts::{CompletionRequest, CompletionStreamEvent};
 use crate::foundation::app_error::AppResult;
 
 #[derive(Debug, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(tag = "event", rename_all = "snake_case")]
 pub enum TaskStreamEvent {
     Started {

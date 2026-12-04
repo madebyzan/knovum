@@ -24,6 +24,7 @@ pub struct TaskInput {
 }
 
 #[derive(Clone, Debug, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct TaskCompletionOutput {
     pub text: String,

@@ -2,7 +2,6 @@ pub(in crate::spaces) mod access;
 pub(crate) mod audio;
 pub(crate) mod canvas_thumbnail;
 pub(crate) mod commands;
-pub(crate) mod edit;
 pub(crate) mod enrichment;
 pub(crate) mod export;
 pub(crate) mod external_open;
@@ -31,7 +30,7 @@ use kind::{AssetKind, PreparedAssetState};
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct PreparedAsset {
     pub(crate) name: String,
     #[serde(skip_serializing_if = "Option::is_none")]

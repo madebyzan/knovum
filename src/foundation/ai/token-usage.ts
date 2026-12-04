@@ -1,7 +1,8 @@
 import { z } from "zod";
 
-import { usagePurposes } from "../../shared/contracts/generated/contract-values";
-import type { UsageReport } from "../../shared/contracts/generated/UsageReport";
+import type { UsageReport } from "../../shared/contracts/generated/ai/UsageReport";
+import type { UsageReportRequest } from "../../shared/contracts/generated/ai/UsageReportRequest";
+import { usagePurposes } from "../../shared/contracts/generated/core/contract-values";
 import { invokeCommand } from "../ipc/invoke-command";
 
 const usagePurposeSchema = z.enum(usagePurposes);
@@ -48,8 +49,7 @@ const tokenUsageReportSchema: z.ZodType<UsageReport> = z
   .strict();
 
 export async function loadTokenUsageReport(fromDate: string, toDate: string) {
-  const value = await invokeCommand<unknown>("plugin:ai|get_token_usage_report", {
-    request: { fromDate, toDate },
-  });
+  const request: UsageReportRequest = { fromDate, toDate };
+  const value = await invokeCommand<unknown>("plugin:ai|get_token_usage_report", { request });
   return tokenUsageReportSchema.parse(value);
 }

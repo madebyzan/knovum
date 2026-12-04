@@ -3,13 +3,13 @@ import { Play } from "@lucide/vue";
 import { computed, watch, watchEffect, type DeepReadonly } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { NarrationPreparationMode } from "../../../../shared/contracts/generated/NarrationPreparationMode";
-import type { TaskTarget } from "../../../../shared/contracts/generated/TaskTarget";
+import type { NarrationPreparationMode } from "../../../../shared/contracts/generated/ai/NarrationPreparationMode";
+import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
+import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
+import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
-import type { SpeechProjectSnapshot } from "../../contracts/generated/SpeechProjectSnapshot";
-import type { VoiceLibraryRevision } from "../../contracts/generated/VoiceLibraryRevision";
 import { formatEstimatedDuration } from "../spoken-duration";
 import { useNarrationScriptPreparation } from "../use-narration-script-preparation";
 import { useShortDubbingDraft } from "../use-short-dubbing-draft";

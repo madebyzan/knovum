@@ -107,7 +107,10 @@ async fn oversized_and_empty_visual_fields_are_rejected() {
         )
         .await
         .unwrap_err();
-        assert_eq!(error.code, "invalid_response");
+        assert_eq!(
+            error.code,
+            crate::foundation::app_error::AppErrorCode::InvalidResponse
+        );
         assert!(error.message.contains(&format!("data.{field}")));
     }
 }
@@ -140,10 +143,10 @@ async fn visual_limits_use_utf16_and_include_text_separators() {
 #[tokio::test]
 async fn inference_failure_keeps_its_code_and_message() {
     for code in [
-        "authentication_failed",
-        "agent_unavailable",
-        "provider_request_failed",
-        "cancelled",
+        crate::foundation::app_error::AppErrorCode::AuthenticationFailed,
+        crate::foundation::app_error::AppErrorCode::AgentUnavailable,
+        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+        crate::foundation::app_error::AppErrorCode::Cancelled,
     ] {
         let spy = ExecutorSpy::fails(crate::foundation::app_error::AppError::new(
             code,

@@ -2,9 +2,9 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { AudiobookMetadata } from "../../../../shared/contracts/generated/spaces/AudiobookMetadata";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
-import type { AudiobookMetadata } from "../../contracts/generated/AudiobookMetadata";
 import { useSpaceStore } from "../../session/space-store";
 
 defineProps<{ disabled: boolean }>();

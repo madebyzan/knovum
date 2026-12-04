@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import type { ConnectorAuthorization } from "../../../../shared/contracts/generated/ConnectorAuthorization";
+import type { ConnectorAuthorization } from "../../../../shared/contracts/generated/extensions/ConnectorAuthorization";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
 defineProps<{ http: boolean; disabled?: boolean }>();

@@ -3,10 +3,10 @@ import { useQuery } from "@tanstack/vue-query";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { CreatePresetVoiceRequest } from "../../../../shared/contracts/generated/spaces/CreatePresetVoiceRequest";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
-import type { CreatePresetVoiceRequest } from "../../contracts/generated/CreatePresetVoiceRequest";
 import { listPresetVoices } from "../ipc";
 import { VOICE_QUERY_KEYS } from "../voice-query-keys";
 import VoiceAudition from "./VoiceAudition.vue";

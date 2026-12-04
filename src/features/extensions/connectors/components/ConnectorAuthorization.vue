@@ -11,7 +11,7 @@ import {
 } from "../../../../foundation/extensions/connector-operations";
 import { accountQuery } from "../../../../foundation/extensions/extension-query";
 import { useSettingsLeaveContext } from "../../../../foundation/lifecycle/use-settings-leave-context";
-import type { ConnectorDefinition } from "../../../../shared/contracts/generated/ConnectorDefinition";
+import type { ConnectorDefinition } from "../../../../shared/contracts/generated/extensions/ConnectorDefinition";
 import { confirmAction } from "../../../../shared/ui/confirm-action";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSecretInput from "../../../../shared/ui/UiSecretInput.vue";

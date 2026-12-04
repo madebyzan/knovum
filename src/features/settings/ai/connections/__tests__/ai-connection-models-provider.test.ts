@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_AI_MODEL_SETTINGS } from "../../../../../foundation/ai/schema/model-settings";
 import { i18n } from "../../../../../foundation/i18n/instance";
-import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/AiConnectionSettings";
-import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ProviderDescriptor";
+import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
+import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
 import {
   settingsLeaveCoordinatorKey,
   type SettingsLeaveCoordinator,

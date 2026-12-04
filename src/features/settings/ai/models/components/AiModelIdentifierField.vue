@@ -7,7 +7,7 @@ import { useI18n } from "vue-i18n";
 
 import { fetchProviderModels } from "../../../../../foundation/ai/providers";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
-import type { ProviderModelOption } from "../../../../../shared/contracts/generated/ProviderModelOption";
+import type { ProviderModelOption } from "../../../../../shared/contracts/generated/ai/ProviderModelOption";
 import { POPOVER_SURFACE_CLASSES, POPUP_ANIMATE_CLASSES } from "../../../../../shared/ui/ui-classes";
 import AiModelOptions from "./AiModelOptions.vue";
 

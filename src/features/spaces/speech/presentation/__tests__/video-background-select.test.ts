@@ -4,9 +4,9 @@ import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { shallowRef } from "vue";
 
 import { queryClient as resourceClient } from "../../../../../foundation/query/query-client";
-import type { RunObservation } from "../../../contracts/generated/RunObservation";
-import type { SpeechSourceSeparationPublication } from "../../../contracts/generated/SpeechSourceSeparationPublication";
-import type { VideoDubbingOutputConfig } from "../../../contracts/generated/VideoDubbingOutputConfig";
+import type { RunObservation } from "../../../../../shared/contracts/generated/spaces/RunObservation";
+import type { SpeechSourceSeparationPublication } from "../../../../../shared/contracts/generated/spaces/SpeechSourceSeparationPublication";
+import type { VideoDubbingOutputConfig } from "../../../../../shared/contracts/generated/spaces/VideoDubbingOutputConfig";
 import { observeResourceRun } from "../../../runs/resource-run-observation";
 import type { observeRun } from "../../../runs/run-observation";
 import type { listSourceSeparations } from "../../source-separation-ipc";

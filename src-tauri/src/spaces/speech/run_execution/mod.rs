@@ -23,7 +23,7 @@ pub(crate) async fn execute(
         "speech_audiobook_encode" => audiobook::execute_audiobook(app, pool, claim).await,
         "speech_assembly" => assembly::execute(app, pool, claim).await,
         _ => Err(AppError::new(
-            "workflow_step_invalid",
+            crate::foundation::app_error::AppErrorCode::WorkflowStepInvalid,
             "Unsupported speech Run step",
         )),
     }

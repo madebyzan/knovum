@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { expect, it, onTestFinished, vi } from "vitest";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
-import type { VideoDubbingOutputConfig } from "../../../contracts/generated/VideoDubbingOutputConfig";
+import type { VideoDubbingOutputConfig } from "../../../../../shared/contracts/generated/spaces/VideoDubbingOutputConfig";
 import VideoSourceControls from "../VideoSourceControls.vue";
 
 vi.mock("@tauri-apps/api/core", () => ({ convertFileSrc: (path: string) => path }));

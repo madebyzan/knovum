@@ -2,7 +2,7 @@
 import { Check } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
-import type { ProviderModelOption } from "../../../../../shared/contracts/generated/ProviderModelOption";
+import type { ProviderModelOption } from "../../../../../shared/contracts/generated/ai/ProviderModelOption";
 import UiSpinner from "../../../../../shared/ui/UiSpinner.vue";
 
 const props = defineProps<{

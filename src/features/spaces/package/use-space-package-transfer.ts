@@ -5,7 +5,7 @@ import { decodeAppError } from "../../../foundation/errors/app-error";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { formatBytes } from "../../../foundation/format/bytes";
 import { useTaskStore } from "../../../foundation/tasks/task-store";
-import type { SpacePackageProgress } from "../contracts/generated/SpacePackageProgress";
+import type { SpacePackageProgress } from "../../../shared/contracts/generated/spaces/SpacePackageProgress";
 import type { Space } from "../model/space";
 import { useSpaceStore } from "../session/space-store";
 import {

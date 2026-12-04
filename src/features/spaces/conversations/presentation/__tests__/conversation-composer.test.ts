@@ -4,7 +4,7 @@ import { nextTick, shallowRef } from "vue";
 
 import type { AiReadiness } from "../../../../../foundation/ai/ai-readiness";
 import type { isFileDropInside, listenForFileDrops } from "../../../../../foundation/file-drop/events";
-import type { TaskTarget } from "../../../../../shared/contracts/generated/TaskTarget";
+import type { TaskTarget } from "../../../../../shared/contracts/generated/ai/TaskTarget";
 import SpaceConversationComposer from "../SpaceConversationComposer.vue";
 
 const readinessState = vi.hoisted(() => ({ value: { state: "ready" } as AiReadiness }));

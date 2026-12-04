@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 
-import type { LocalModelReferenceDuration } from "../../../../shared/contracts/generated/LocalModelReferenceDuration";
-import type { LocalModelReferenceTranscript } from "../../../../shared/contracts/generated/LocalModelReferenceTranscript";
+import type { LocalModelReferenceDuration } from "../../../../shared/contracts/generated/ai/LocalModelReferenceDuration";
+import type { LocalModelReferenceTranscript } from "../../../../shared/contracts/generated/ai/LocalModelReferenceTranscript";
+import type { VoiceModel } from "../../../../shared/contracts/generated/spaces/VoiceModel";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import UiSwitch from "../../../../shared/ui/UiSwitch.vue";
-import type { VoiceModel } from "../../contracts/generated/VoiceModel";
 import VoiceCandidateModelSelect from "./VoiceCandidateModelSelect.vue";
 
 const mode = defineModel<"reference" | "designed">("mode", { required: true });

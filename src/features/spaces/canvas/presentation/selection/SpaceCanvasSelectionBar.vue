@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import type { ImageExecutionTarget } from "../../../contracts/generated/ImageExecutionTarget";
+import type { ImageExecutionTarget } from "../../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
 import type {
   CreationIntentDecisions,
   CreationIntentId,

@@ -1,6 +1,6 @@
 import { shallowRef, type Ref } from "vue";
 
-import type { Conversation } from "../contracts/generated/Conversation";
+import type { Conversation } from "../../../shared/contracts/generated/spaces/Conversation";
 import { selectConversationBranch, listConversationBranches } from "./conversation-ipc";
 
 interface ConversationBranchesInput {

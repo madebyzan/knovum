@@ -1,7 +1,7 @@
-import type { ConnectorAccount } from "../../shared/contracts/generated/ConnectorAccount";
-import type { ConnectorDefinition } from "../../shared/contracts/generated/ConnectorDefinition";
-import type { ExtensionChange } from "../../shared/contracts/generated/ExtensionChange";
-import type { PluginConnectorConfiguration } from "../../shared/contracts/generated/PluginConnectorConfiguration";
+import type { ConnectorAccount } from "../../shared/contracts/generated/extensions/ConnectorAccount";
+import type { ConnectorDefinition } from "../../shared/contracts/generated/extensions/ConnectorDefinition";
+import type { ExtensionChange } from "../../shared/contracts/generated/extensions/ExtensionChange";
+import type { PluginConnectorConfiguration } from "../../shared/contracts/generated/extensions/PluginConnectorConfiguration";
 import { invokeCommand } from "../ipc/invoke-command";
 
 export function listConnectorDefinitions() {

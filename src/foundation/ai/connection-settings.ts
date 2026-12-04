@@ -1,5 +1,5 @@
-import type { AiConnectionSettings } from "../../shared/contracts/generated/AiConnectionSettings";
-import type { AiModelDefinition } from "../../shared/contracts/generated/AiModelDefinition";
+import type { AiConnectionSettings } from "../../shared/contracts/generated/ai/AiConnectionSettings";
+import type { AiModelDefinition } from "../../shared/contracts/generated/ai/AiModelDefinition";
 import { deleteSecret, persistOptionalSecret } from "../secrets/secret-store";
 import { defaultPurposesOfModel, purposesWithoutCapability, routingDefaultsKey } from "./ai-execution";
 import { useAiSettingsStore } from "./ai-settings-store";

@@ -1,16 +1,16 @@
 import { Channel } from "@tauri-apps/api/core";
 
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { ActiveConversationRun } from "../contracts/generated/ActiveConversationRun";
-import type { Conversation } from "../contracts/generated/Conversation";
-import type { ConversationDraft } from "../contracts/generated/ConversationDraft";
-import type { ConversationMessage } from "../contracts/generated/ConversationMessage";
-import type { ConversationTaskAccepted } from "../contracts/generated/ConversationTaskAccepted";
-import type { ConversationTaskUpdate } from "../contracts/generated/ConversationTaskUpdate";
-import type { InspectedConversationUpload } from "../contracts/generated/InspectedConversationUpload";
-import type { RunEvent } from "../contracts/generated/RunEvent";
-import type { SaveConversationDraftRequest } from "../contracts/generated/SaveConversationDraftRequest";
-import type { SubmitConversationTaskRequest } from "../contracts/generated/SubmitConversationTaskRequest";
+import type { ActiveConversationRun } from "../../../shared/contracts/generated/spaces/ActiveConversationRun";
+import type { Conversation } from "../../../shared/contracts/generated/spaces/Conversation";
+import type { ConversationDraft } from "../../../shared/contracts/generated/spaces/ConversationDraft";
+import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
+import type { ConversationTaskAccepted } from "../../../shared/contracts/generated/spaces/ConversationTaskAccepted";
+import type { ConversationTaskUpdate } from "../../../shared/contracts/generated/spaces/ConversationTaskUpdate";
+import type { InspectedConversationUpload } from "../../../shared/contracts/generated/spaces/InspectedConversationUpload";
+import type { RunEvent } from "../../../shared/contracts/generated/spaces/RunEvent";
+import type { SaveConversationDraftRequest } from "../../../shared/contracts/generated/spaces/SaveConversationDraftRequest";
+import type { SubmitConversationTaskRequest } from "../../../shared/contracts/generated/spaces/SubmitConversationTaskRequest";
 import { requestRunControl } from "../runs/run-control";
 
 type ConversationTaskFinishedUpdate = Extract<ConversationTaskUpdate, { type: "finished" }>;

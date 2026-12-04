@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
-import type { AiConnectionSettings } from "../../../shared/contracts/generated/AiConnectionSettings";
-import type { AiModelDefinition } from "../../../shared/contracts/generated/AiModelDefinition";
+import type { AiConnectionSettings } from "../../../shared/contracts/generated/ai/AiConnectionSettings";
+import type { AiModelDefinition } from "../../../shared/contracts/generated/ai/AiModelDefinition";
 import { removeAiConnectionModel, saveAiConnectionModel } from "../connection-settings";
 
 const state = vi.hoisted(() => ({

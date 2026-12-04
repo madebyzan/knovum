@@ -90,7 +90,12 @@ impl ImageGenerationCapability for GeminiImageAdapter {
             let encoded = check_status::<GeminiResponse>(response)
                 .await?
                 .encoded_image()
-                .ok_or_else(|| AppError::new("empty_response", "Gemini returned no image"))?;
+                .ok_or_else(|| {
+                    AppError::new(
+                        crate::foundation::app_error::AppErrorCode::EmptyResponse,
+                        "Gemini returned no image",
+                    )
+                })?;
 
             Ok(GeneratedImage {
                 bytes: response::decode_image(&encoded)?,
@@ -142,7 +147,10 @@ async fn check_status<T: serde::de::DeserializeOwned>(response: reqwest::Respons
     let status = response.status();
     if !status.is_success() {
         let text = response::read_text(response).await?;
-        return Err(AppError::new("provider_request_failed", text));
+        return Err(AppError::new(
+            crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+            text,
+        ));
     }
     response::read_json(response, response::MAX_IMAGE_JSON_BYTES).await
 }

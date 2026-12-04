@@ -1,7 +1,7 @@
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { ExportVideoAudioTracksRequest } from "../contracts/generated/ExportVideoAudioTracksRequest";
-import type { ExportVideoDubbingAssetRequest } from "../contracts/generated/ExportVideoDubbingAssetRequest";
-import type { VideoAudioTrack } from "../contracts/generated/VideoAudioTrack";
+import type { ExportVideoAudioTracksRequest } from "../../../shared/contracts/generated/spaces/ExportVideoAudioTracksRequest";
+import type { ExportVideoDubbingAssetRequest } from "../../../shared/contracts/generated/spaces/ExportVideoDubbingAssetRequest";
+import type { VideoAudioTrack } from "../../../shared/contracts/generated/spaces/VideoAudioTrack";
 
 export function listVideoAudioTracks(projectId: string) {
   return invokeCommand<VideoAudioTrack[]>("plugin:spaces|list_video_audio_tracks", { projectId });

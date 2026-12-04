@@ -8,7 +8,13 @@ fn media_cancellation_has_an_explicit_command_code() {
     let preparation = media_preparation_error(
         crate::local_resources::preparation::RESOURCE_PREPARATION_CANCELLED.to_owned(),
     );
-    assert_eq!(acquisition.code, "media_acquisition_cancelled");
-    assert_eq!(preparation.code, "media_acquisition_cancelled");
+    assert_eq!(
+        acquisition.code,
+        crate::foundation::app_error::AppErrorCode::MediaAcquisitionCancelled
+    );
+    assert_eq!(
+        preparation.code,
+        crate::foundation::app_error::AppErrorCode::MediaAcquisitionCancelled
+    );
     assert!(preparation.message.contains("Media import was cancelled"));
 }

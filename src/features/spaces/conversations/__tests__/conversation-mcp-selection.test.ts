@@ -3,8 +3,8 @@ import { mount } from "@vue/test-utils";
 import { expect, it, onTestFinished } from "vitest";
 
 import { i18n } from "../../../../foundation/i18n/instance";
-import type { AgentExtensionSelection } from "../../../../shared/contracts/generated/AgentExtensionSelection";
-import type { McpConnection } from "../../../../shared/contracts/generated/McpConnection";
+import type { AgentExtensionSelection } from "../../../../shared/contracts/generated/extensions/AgentExtensionSelection";
+import type { McpConnection } from "../../../../shared/contracts/generated/extensions/McpConnection";
 import ConversationMcpSelection from "../presentation/ConversationMcpSelection.vue";
 
 it("locks the selected MCP tools and catalog controls while the conversation extensions are disabled", async () => {

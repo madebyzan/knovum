@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { PluginInstallation } from "../../../../shared/contracts/generated/PluginInstallation";
+import type { PluginInstallation } from "../../../../shared/contracts/generated/extensions/PluginInstallation";
 const { t } = useI18n();
 const props = defineProps<{ plugin: PluginInstallation }>();
 const unsupportedComponents = computed(() =>

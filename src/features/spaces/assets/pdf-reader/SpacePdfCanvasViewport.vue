@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from "vue";
 
+import type { InkStroke } from "../../../../shared/contracts/generated/spaces/InkStroke";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
-import type { InkStroke } from "../../contracts/generated/InkStroke";
 import type { KnowledgeLocation } from "../../knowledge/model/schema/chunk";
 import type { PdfNormalizedRect } from "../../reading/pdf-rect-geometry";
 import { extractReaderRangeText, resolvePdfRangeLocation } from "../../reading/reader-location-resolvers";

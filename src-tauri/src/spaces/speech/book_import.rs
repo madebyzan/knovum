@@ -13,7 +13,7 @@ const MAX_TEXT_BYTES: usize = 16 * 1024 * 1024;
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct BookArchiveMember {
     pub path: String,
     pub text: String,
@@ -21,7 +21,7 @@ pub struct BookArchiveMember {
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(tag = "kind", rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum AudiobookSource {
     Text { text: String },
     Epub { entries: Vec<BookArchiveMember> },

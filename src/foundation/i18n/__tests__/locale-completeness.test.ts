@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { difference, isPlainObject } from "es-toolkit";
 import { describe, expect, it } from "vitest";
 
-import { preferenceLocales } from "../../../shared/contracts/generated/contract-values";
+import { preferenceLocales } from "../../../shared/contracts/generated/core/contract-values";
 import { DYNAMIC_LOCALE_KEYS, DYNAMIC_LOCALE_KEY_PREFIXES } from "../locales/dynamic-keys";
 import { readAllLocaleMessages, readLocaleFragments } from "./support/read-locales";
 

@@ -2,7 +2,7 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { useTaskStore } from "../../../foundation/tasks/task-store";
-import type { RunObservation } from "../contracts/generated/RunObservation";
+import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
 import { createRunAudience, type RunListener } from "../runs/run-audience";
 import { observeRun } from "../runs/run-observation";
 import { useSpaceStore } from "../session/space-store";

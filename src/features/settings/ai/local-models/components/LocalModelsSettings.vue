@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import { useLocalModelsQuery } from "../../../../../foundation/runtime/use-local-models-query";
-import type { LocalModelAvailability } from "../../../../../shared/contracts/generated/LocalModelAvailability";
+import type { LocalModelAvailability } from "../../../../../shared/contracts/generated/ai/LocalModelAvailability";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiSearchInput from "../../../../../shared/ui/UiSearchInput.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";

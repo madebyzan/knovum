@@ -13,7 +13,7 @@ pub(crate) const RECOGNIZED_TEXT_ROLE: &str = "recognized_text";
 /// picture an image or video shows when `resource_id` is absent.
 #[derive(Debug, PartialEq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct RecognizedTextReading {
     pub resource_id: Option<String>,
     pub text: String,

@@ -3,9 +3,9 @@ import { useI18n } from "vue-i18n";
 
 import { preferredLocalModel } from "../../../foundation/ai/local-model-choice";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import type { LocalModelId } from "../../../shared/contracts/generated/LocalModelId";
-import type { RunObservation } from "../contracts/generated/RunObservation";
-import type { SpeechMediaSource } from "../contracts/generated/SpeechMediaSource";
+import type { LocalModelId } from "../../../shared/contracts/generated/ai/LocalModelId";
+import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
+import type { SpeechMediaSource } from "../../../shared/contracts/generated/spaces/SpeechMediaSource";
 import { cancelResourceRun, observeResourceRun } from "../runs/resource-run-observation";
 import { runStateLabelKey } from "../runs/run-state-label";
 import { isRunTerminal } from "../runs/run-terminal-state";

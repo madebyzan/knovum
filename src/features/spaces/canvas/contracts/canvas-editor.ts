@@ -1,4 +1,4 @@
-import type { SpaceEditCommand } from "../../contracts/generated/SpaceEditCommand";
+import type { SpaceEditCommand } from "../../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type {
   CanvasEditorPort,

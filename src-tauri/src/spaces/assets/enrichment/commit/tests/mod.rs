@@ -67,9 +67,9 @@ async fn stale_sources_manual_edits_and_cancelled_jobs_cannot_publish() {
         .await
         .unwrap_err();
         let expected = match change {
-            "source" => "enrichment_source_obsolete",
-            "manual" => "operation_failed",
-            _ => "enrichment_cancelled",
+            "source" => crate::foundation::app_error::AppErrorCode::EnrichmentSourceObsolete,
+            "manual" => crate::foundation::app_error::AppErrorCode::OperationFailed,
+            _ => crate::foundation::app_error::AppErrorCode::EnrichmentCancelled,
         };
         assert!(error.code == expected, "{error}");
         let raw: String = sqlx::query_scalar("SELECT data FROM spaces_nodes WHERE id='node'")

@@ -1,7 +1,7 @@
 import { computed, onScopeDispose, readonly, shallowRef, watch } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import type { SpeechProjectSnapshot } from "../contracts/generated/SpeechProjectSnapshot";
+import type { SpeechProjectSnapshot } from "../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import { useSpaceStore } from "../session/space-store";
 import { getSpeechProject, listSpeechProjects } from "./ipc";
 import type { NodeSpeechProjectType } from "./node-speech";

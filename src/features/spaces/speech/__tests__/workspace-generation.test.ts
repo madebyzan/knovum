@@ -2,7 +2,7 @@ import { flushPromises } from "@vue/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
 import { effectScope, shallowRef } from "vue";
 
-import type { SpeechProjectSnapshot } from "../../contracts/generated/SpeechProjectSnapshot";
+import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import { useSpeechWorkspace } from "../use-speech-workspace";
 
 const ipc = vi.hoisted(() => ({

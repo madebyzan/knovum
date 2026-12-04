@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reactive } from "vue";
 
-import type { MarketplaceSource } from "../../../../shared/contracts/generated/MarketplaceSource";
+import type { MarketplaceSource } from "../../../../shared/contracts/generated/extensions/MarketplaceSource";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";

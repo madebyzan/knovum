@@ -3,11 +3,11 @@ import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { SpeechMediaSource } from "../../../../shared/contracts/generated/spaces/SpeechMediaSource";
+import type { SpeechSourceSeparationPublication } from "../../../../shared/contracts/generated/spaces/SpeechSourceSeparationPublication";
+import type { VideoDubbingOutputConfig } from "../../../../shared/contracts/generated/spaces/VideoDubbingOutputConfig";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
-import type { SpeechMediaSource } from "../../contracts/generated/SpeechMediaSource";
-import type { SpeechSourceSeparationPublication } from "../../contracts/generated/SpeechSourceSeparationPublication";
-import type { VideoDubbingOutputConfig } from "../../contracts/generated/VideoDubbingOutputConfig";
 import { resourcePublicationQueryKey } from "../../runs/resource-publication-query";
 import { listSourceSeparations } from "../source-separation-ipc";
 import { useSpeechMediaSources } from "../use-speech-media-sources";

@@ -22,6 +22,7 @@ mod verification;
 pub(crate) use filesystem::installed_bytes;
 
 #[derive(Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct LocalResourcesStatus {
     platform: &'static str,
@@ -34,6 +35,7 @@ pub struct LocalResourcesStatus {
 }
 
 #[derive(Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 struct ToolStatus {
     available: bool,
@@ -41,6 +43,7 @@ struct ToolStatus {
 }
 
 #[derive(Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 struct ModelStatuses {
     transcription: Vec<ModelStatus>,

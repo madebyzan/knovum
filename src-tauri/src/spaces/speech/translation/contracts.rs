@@ -6,7 +6,7 @@ use super::super::video_config::VideoTranslationProvenance;
 
 #[derive(Clone, Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct TranslateVideoDubbingRequest {
     pub job_id: String,
     pub project_id: String,
@@ -31,7 +31,7 @@ pub struct VideoTranslationSegmentInput {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct VideoTranslationSegmentOutput {
     pub step_id: String,
     pub source_segment_id: String,
@@ -42,7 +42,7 @@ pub struct VideoTranslationSegmentOutput {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct VideoTranslation {
     pub provenance: VideoTranslationProvenance,
     pub segments: Vec<VideoTranslationSegmentOutput>,

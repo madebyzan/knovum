@@ -2,10 +2,10 @@
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
-import type { VoiceLibraryRevision } from "../../contracts/generated/VoiceLibraryRevision";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { useVoiceCandidateForm, type VoiceCandidateSourceKind } from "../use-voice-candidate-form";
 import VoiceCandidateOptions from "./VoiceCandidateOptions.vue";

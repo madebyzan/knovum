@@ -1,7 +1,7 @@
 import { computed, shallowRef, type ComputedRef, type Ref, type ShallowRef } from "vue";
 
+import type { InkStroke } from "../../../../shared/contracts/generated/spaces/InkStroke";
 import { selectAndRevealSpaceNode } from "../../canvas/selection-actions";
-import type { InkStroke } from "../../contracts/generated/InkStroke";
 import type { SpaceNodeAnnotation } from "../../knowledge/annotations/annotation-operations";
 import { useNodeAnnotations } from "../../knowledge/annotations/use-node-annotations";
 import type { KnowledgeLocation } from "../../knowledge/model/schema/chunk";

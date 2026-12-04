@@ -7,9 +7,9 @@ import {
   loadLocaleMessages,
   type Messages,
 } from "../../../../../foundation/i18n/locales/locale-loader";
+import type { VoiceProfileHistory } from "../../../../../shared/contracts/generated/spaces/VoiceProfileHistory";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
 import UiNumberField from "../../../../../shared/ui/UiNumberField.vue";
-import type { VoiceProfileHistory } from "../../../contracts/generated/VoiceProfileHistory";
 import VoiceProfileConfiguration from "../VoiceProfileConfiguration.vue";
 import VoiceProfileEditor from "../VoiceProfileEditor.vue";
 

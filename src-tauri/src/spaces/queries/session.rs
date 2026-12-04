@@ -8,7 +8,7 @@ use crate::spaces::{db, structure};
 
 #[derive(Serialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct SpaceSessionProjection {
     nodes: Vec<nodes::SpaceNodeProjection>,
     scenes: Vec<scenes::SpaceSceneProjection>,

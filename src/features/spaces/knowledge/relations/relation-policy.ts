@@ -1,6 +1,6 @@
 import { uniq } from "es-toolkit";
 
-import type { RelationKind } from "../../contracts/generated/RelationKind";
+import type { RelationKind } from "../../../../shared/contracts/generated/spaces/RelationKind";
 import { canonicalRelationEndpoints, type SpaceRelation } from "../../model/relations/relation";
 
 export interface CreateRelationInput {

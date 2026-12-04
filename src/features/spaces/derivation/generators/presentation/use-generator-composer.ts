@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 
 import { canStartWith } from "../../../../../foundation/ai/ai-readiness";
 import { useAiReadiness } from "../../../../../foundation/ai/use-ai-readiness";
-import type { VideoInputMode } from "../../../../../shared/contracts/generated/VideoInputMode";
+import type { VideoInputMode } from "../../../../../shared/contracts/generated/ai/VideoInputMode";
 import { usePickerImport } from "../../../assets/use-picker-import";
 import { useNodeOperationGate } from "../../../canvas/use-node-operation-gate";
 import { MAX_CREATION_SOURCES } from "../../catalog/creation-source";

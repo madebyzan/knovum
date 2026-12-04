@@ -1,8 +1,8 @@
 import { computed, onScopeDispose, readonly, shallowRef } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import type { SaveSpeechProjectRevisionRequest } from "../contracts/generated/SaveSpeechProjectRevisionRequest";
-import type { SpeechProjectSnapshot } from "../contracts/generated/SpeechProjectSnapshot";
+import type { SaveSpeechProjectRevisionRequest } from "../../../shared/contracts/generated/spaces/SaveSpeechProjectRevisionRequest";
+import type { SpeechProjectSnapshot } from "../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import { useSpaceStore } from "../session/space-store";
 import { saveSpeechProjectRevision } from "./ipc";
 

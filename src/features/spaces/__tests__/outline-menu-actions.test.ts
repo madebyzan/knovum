@@ -6,8 +6,8 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { h, reactive, shallowRef } from "vue";
 
 import { i18n } from "../../../foundation/i18n/instance";
+import type { SpaceEditCommand } from "../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import { workspaceSidebarKey } from "../../../shared/contracts/workspace-sidebar";
-import type { SpaceEditCommand } from "../contracts/generated/SpaceEditCommand";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
 import SpaceOutline from "../outline/presentation/SpaceOutline.vue";
 

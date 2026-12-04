@@ -1,4 +1,4 @@
-import type { RunState } from "../contracts/generated/RunState";
+import type { RunState } from "../../../shared/contracts/generated/spaces/RunState";
 
 /** Run states that end observation: no further Run update can arrive for them. */
 export const RUN_TERMINAL_STATES: ReadonlySet<RunState> = new Set([

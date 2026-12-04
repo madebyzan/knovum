@@ -3,6 +3,7 @@ import { Download, FileText } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { formatBytes } from "../../../../../foundation/format/bytes";
 import UiBadge from "../../../../../shared/ui/UiBadge.vue";
 import UiDialog from "../../../../../shared/ui/UiDialog.vue";
 import UiExpandableText from "../../../../../shared/ui/UiExpandableText.vue";
@@ -11,7 +12,6 @@ import SpaceRecognizedText from "../../../enrichment/presentation/SpaceRecognize
 import { knowledgeLocationLabelFromLocation } from "../../../knowledge/model/location-label";
 import type { ExportTarget } from "../../export/target";
 import { useExportRun } from "../../export/use-export-run";
-import { formatByteSize } from "../../format-byte-size";
 import { spaceAssetSource } from "../../node-preview-source";
 import SpaceExportMenu from "../export/SpaceExportMenu.vue";
 import type { DocumentResourceProjection } from "./document-resource-projection";
@@ -32,7 +32,7 @@ function save(format: string) {
 const source = computed(() => spaceAssetSource(props.item.resource.path, props.sourceRevision));
 const description = computed(
   () =>
-    `${props.item.resource.width} × ${props.item.resource.height} · ${formatByteSize(props.item.resource.byteSize)}`,
+    `${props.item.resource.width} × ${props.item.resource.height} · ${formatBytes(props.item.resource.byteSize)}`,
 );
 
 function cleanContext(context: string, altText: string | null): string {

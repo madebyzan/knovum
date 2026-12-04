@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { RunState } from "../../contracts/generated/RunState";
+import type { RunState } from "../../../../shared/contracts/generated/spaces/RunState";
 import { isRunTerminal, RUN_TERMINAL_STATES } from "../run-terminal-state";
 
 describe("run terminal states", () => {

@@ -2,9 +2,9 @@ import { onScopeDispose, readonly, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import type { RunObservation } from "../contracts/generated/RunObservation";
-import type { TranslateVideoDubbingRequest } from "../contracts/generated/TranslateVideoDubbingRequest";
-import type { VideoTranslation } from "../contracts/generated/VideoTranslation";
+import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
+import type { TranslateVideoDubbingRequest } from "../../../shared/contracts/generated/spaces/TranslateVideoDubbingRequest";
+import type { VideoTranslation } from "../../../shared/contracts/generated/spaces/VideoTranslation";
 import { cancelResourceRun, observeResourceRun } from "../runs/resource-run-observation";
 import { runStateLabelKey } from "../runs/run-state-label";
 import { isRunTerminal } from "../runs/run-terminal-state";

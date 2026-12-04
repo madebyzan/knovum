@@ -1,9 +1,12 @@
 import { z } from "zod";
 
-import type { AiConnectionSettings } from "../../../shared/contracts/generated/AiConnectionSettings";
-import type { AiModelDefinition } from "../../../shared/contracts/generated/AiModelDefinition";
-import { providerKinds, executionCapabilities } from "../../../shared/contracts/generated/contract-values";
-import type { TaskTarget } from "../../../shared/contracts/generated/TaskTarget";
+import type { AiConnectionSettings } from "../../../shared/contracts/generated/ai/AiConnectionSettings";
+import type { AiModelDefinition } from "../../../shared/contracts/generated/ai/AiModelDefinition";
+import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
+import {
+  providerKinds,
+  executionCapabilities,
+} from "../../../shared/contracts/generated/core/contract-values";
 import { externalAgentKindSchema } from "./external-agents";
 
 export const aiProviderSchema = z.enum(providerKinds);

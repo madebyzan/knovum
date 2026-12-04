@@ -1,8 +1,8 @@
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { ImageExecutionTarget } from "../contracts/generated/ImageExecutionTarget";
-import type { ImageSelection } from "../contracts/generated/ImageSelection";
-import type { ImageSelectionPreview } from "../contracts/generated/ImageSelectionPreview";
-import type { ImageSelectionPreviewRequest } from "../contracts/generated/ImageSelectionPreviewRequest";
+import type { ImageExecutionTarget } from "../../../shared/contracts/generated/spaces/ImageExecutionTarget";
+import type { ImageSelection } from "../../../shared/contracts/generated/spaces/ImageSelection";
+import type { ImageSelectionPreview } from "../../../shared/contracts/generated/spaces/ImageSelectionPreview";
+import type { ImageSelectionPreviewRequest } from "../../../shared/contracts/generated/spaces/ImageSelectionPreviewRequest";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 
 export interface SelectionPreviewInput {

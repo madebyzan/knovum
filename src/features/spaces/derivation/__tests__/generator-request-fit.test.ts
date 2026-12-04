@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { VideoModelSpec } from "../../../../shared/contracts/generated/VideoModelSpec";
+import type { VideoModelSpec } from "../../../../shared/contracts/generated/ai/VideoModelSpec";
 import type { GeneratorRequest } from "../generators/generator-kinds";
 import { fitGeneratorRequest } from "../generators/generator-request-fit";
 import { generatorSpec } from "../generators/generator-spec";

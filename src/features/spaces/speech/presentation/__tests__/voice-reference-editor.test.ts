@@ -5,7 +5,7 @@ import { defineComponent } from "vue";
 import type * as LocalModelChoice from "../../../../../foundation/ai/local-model-choice";
 import { createAppError } from "../../../../../foundation/errors/app-error";
 import { i18n } from "../../../../../foundation/i18n/instance";
-import type { PreparedVoiceReference } from "../../../contracts/generated/PreparedVoiceReference";
+import type { PreparedVoiceReference } from "../../../../../shared/contracts/generated/spaces/PreparedVoiceReference";
 import type { prepareVoiceReference } from "../../voice-reference-ipc";
 import VoiceReferenceEditor from "../VoiceReferenceEditor.vue";
 

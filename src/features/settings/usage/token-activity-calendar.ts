@@ -1,6 +1,6 @@
 import { getDayOfWeek, getLocalTimeZone, parseDate, type CalendarDate } from "@internationalized/date";
 
-import type { UsageDay } from "../../../shared/contracts/generated/UsageDay";
+import type { UsageDay } from "../../../shared/contracts/generated/ai/UsageDay";
 
 interface TokenActivityCell {
   date: string;

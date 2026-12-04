@@ -2,10 +2,10 @@
 import { computed, onScopeDispose, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { VoicePreviewSource } from "../../../../shared/contracts/generated/spaces/VoicePreviewSource";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
-import type { VoicePreviewSource } from "../../contracts/generated/VoicePreviewSource";
 import { useSpeechPreview } from "../use-speech-preview";
 import SpeechMediaPlayer from "./SpeechMediaPlayer.vue";
 

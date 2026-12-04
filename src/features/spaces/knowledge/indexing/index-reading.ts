@@ -1,4 +1,4 @@
-import type { KnowledgeIndexState } from "../../contracts/generated/KnowledgeIndexState";
+import type { KnowledgeIndexState } from "../../../../shared/contracts/generated/spaces/KnowledgeIndexState";
 
 /**
  * What the index panel says, and what its one button would do.

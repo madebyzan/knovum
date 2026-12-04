@@ -6,7 +6,7 @@ import { canStartWith } from "../../../foundation/ai/ai-readiness";
 import { useAiSettingsStore } from "../../../foundation/ai/ai-settings-store";
 import { useAiReadiness } from "../../../foundation/ai/use-ai-readiness";
 import { useExecutionCatalogQuery } from "../../../foundation/ai/use-execution-catalog-query";
-import type { TaskTarget } from "../../../shared/contracts/generated/TaskTarget";
+import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 
 /**
  * Resolves available AI execution targets (API models and enabled desktop agents) for narration

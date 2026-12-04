@@ -221,7 +221,7 @@ pub(crate) fn ensure_active(cancellation: &CancellationToken) -> Result<(), Stri
 pub(crate) fn processing_error(message: String) -> AppError {
     if message == ASSET_PROCESSING_CANCELLED {
         AppError::new(
-            "space_asset_processing_cancelled",
+            crate::foundation::app_error::AppErrorCode::SpaceAssetProcessingCancelled,
             "Asset processing cancelled",
         )
     } else {

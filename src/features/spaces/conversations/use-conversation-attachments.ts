@@ -4,9 +4,9 @@ import { useI18n } from "vue-i18n";
 
 import { decodeAppError } from "../../../foundation/errors/app-error";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import type { ConversationAttachment } from "../../../shared/contracts/generated/spaces/ConversationAttachment";
 import { getCanvasEditorSession } from "../canvas/editor-session";
 import { currentSelectionRoots } from "../canvas/selection/selection-roots";
-import type { ConversationAttachment } from "../contracts/generated/ConversationAttachment";
 import { createStructureIndex } from "../model/structure/structure-index";
 import { contentNodeIdsWithin } from "../model/structure/structure-queries";
 import { useSpaceStore } from "../session/space-store";

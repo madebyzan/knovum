@@ -1,6 +1,6 @@
 import { isEqual } from "es-toolkit";
 
-import type { SpaceEditCommand } from "../../contracts/generated/SpaceEditCommand";
+import type { SpaceEditCommand } from "../../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
 import type { LocalTransform } from "../../model/structure/schema/structure";
 import { createStructureIndex, effectiveOperationRoots } from "../../model/structure/structure-index";

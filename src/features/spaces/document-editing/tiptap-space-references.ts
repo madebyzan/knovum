@@ -1,6 +1,6 @@
 import { search } from "fast-fuzzy";
 
-import type { EditorContextReference } from "../../../shared/contracts/generated/EditorContextReference";
+import type { EditorContextReference } from "../../../shared/contracts/generated/ai/EditorContextReference";
 import { isSpaceSemanticNode } from "../knowledge/model/semantic-node";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type {

@@ -1,5 +1,5 @@
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { AudiobookSource } from "../contracts/generated/AudiobookSource";
+import type { AudiobookSource } from "../../../shared/contracts/generated/spaces/AudiobookSource";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { audiobookDocumentScript } from "./audiobook-document-script";
 import { audiobookScript, type ImportedAudiobookScript } from "./audiobook-script";

@@ -51,7 +51,7 @@ pub async fn execute_job(
     super::validate_request(&seed)?;
     if !super::claim(&app, &request.job_id, &seed).await? {
         return Err(AppError::new(
-            "enrichment_already_running",
+            crate::foundation::app_error::AppErrorCode::EnrichmentAlreadyRunning,
             "Enrichment is already running for this node revision",
         ));
     }
