@@ -35,7 +35,7 @@
     "@mozilla/readability": "0.6.0",
     "@tanstack/vue-query": "^5.108.4",
     "@tanstack/vue-virtual": "^3.13.39",
-    "@tauri-apps/api": "^2.12.4",
+    "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.8.1",
     "@tauri-apps/plugin-fs": "^2.6.0",
     "@tauri-apps/plugin-log": "^2.10.0",
