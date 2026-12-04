@@ -1,6 +1,6 @@
 import { toast } from "vue-sonner";
 
-import { formatBytes } from "../format/bytes";
+import { formatBytes } from "../../shared/format/bytes";
 import { i18n } from "../i18n/instance";
 import { routingDefaultsKey } from "./ai-execution";
 import type { AiReadiness } from "./ai-readiness";

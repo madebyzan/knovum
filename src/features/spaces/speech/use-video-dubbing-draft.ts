@@ -1,6 +1,11 @@
 import { cloneDeep } from "es-toolkit";
 import { computed, ref, shallowRef, watch, type DeepReadonly } from "vue";
 
+import { useDefaultVoiceProfile } from "../../../foundation/voices/use-default-voice-profile";
+import {
+  defaultVoiceRevisionId,
+  voiceSupportsDeliveryInstruction,
+} from "../../../foundation/voices/voice-options";
 import type { SpeechMediaSource } from "../../../shared/contracts/generated/spaces/SpeechMediaSource";
 import type { SpeechProjectSnapshot } from "../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import type { SpeechSourceSeparationPublication } from "../../../shared/contracts/generated/spaces/SpeechSourceSeparationPublication";
@@ -9,7 +14,6 @@ import type { VideoTranslation } from "../../../shared/contracts/generated/space
 import type { VoiceLibraryRevision } from "../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import type { SpaceMediaTranscript } from "../media/schema/transcript";
 import type { DubbingSubtitle } from "./dubbing-subtitles";
-import { useDefaultVoiceProfile } from "./use-default-voice-profile";
 import { usePronunciationLexicon } from "./use-pronunciation-lexicon";
 import { useSpeechDraftChanges } from "./use-speech-draft-changes";
 import {
@@ -26,7 +30,6 @@ import {
 } from "./video-dubbing-draft";
 import { videoRevisionInput } from "./video-revision-input";
 import { linesFromTranscript } from "./video-transcript-splitter";
-import { defaultVoiceRevisionId, voiceSupportsDeliveryInstruction } from "./voice-options";
 export function useVideoDubbingDraft(
   project: () => DeepReadonly<SpeechProjectSnapshot>,
   voices: () => readonly VoiceLibraryRevision[],

@@ -1,11 +1,13 @@
-import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { UnlistenFn } from "@tauri-apps/api/event";
 import { error as logError } from "@tauri-apps/plugin-log";
 import { defineStore } from "pinia";
 import { computed, onScopeDispose, shallowRef } from "vue";
 
+import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
 import type { UpdateSnapshot } from "../../shared/contracts/generated/core/UpdateSnapshot";
 import { formatErrorDiagnostic } from "../errors/error-format";
 import { invokeCommand } from "../ipc/invoke-command";
+import { listenEvent } from "../ipc/listen-event";
 import { runApplicationTransition } from "../lifecycle/application-transition";
 import { flushWindowCloseCommits } from "../lifecycle/window-close-coordinator";
 import { useTaskStore } from "../tasks/task-store";
@@ -35,9 +37,9 @@ export const useUpdateStore = defineStore("application-update", () => {
   }
 
   async function connect() {
-    const stop = await listen<unknown>("knovum://update-state", (event) => {
+    const stop = await listenEvent(tauriEvents.updaterState, (payload) => {
       try {
-        accept(event.payload);
+        accept(payload);
       } catch (error) {
         void logError(`Invalid updater event: ${formatErrorDiagnostic(error)}`);
       }

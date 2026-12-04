@@ -5,7 +5,7 @@ import { onClickOutside, useTextareaAutosize } from "@vueuse/core";
 import { computed, nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { isComposing } from "../../../../foundation/dom/composition";
+import { isComposing } from "../../../../shared/dom/composition";
 import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import { setMathEditingPos, validateKatexSyntax, type MathEditTarget } from "../tiptap-math";

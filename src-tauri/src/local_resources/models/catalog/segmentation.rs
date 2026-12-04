@@ -9,10 +9,8 @@
 use serde::{Deserialize, Serialize};
 
 use super::{ModelDescriptor, ModelKind};
-use crate::{
-    ai::contracts::image_spec::{Standardization, IMAGENET},
-    local_resources::models::{snapshots::SnapshotKind, sources::HubSource},
-};
+use crate::local_resources::models::{snapshots::SnapshotKind, sources::HubSource};
+use knovum_inference_contracts::image_spec::{Standardization, IMAGENET};
 
 #[derive(
     Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS,

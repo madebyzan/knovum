@@ -12,8 +12,8 @@ const ipc = vi.hoisted(() => ({
     vi.fn<(input: SaveSpeechProjectRevisionRequest) => Promise<SpeechProjectSnapshot>>(),
 }));
 vi.mock("../../session/space-store", () => ({ useSpaceStore: () => ({ activeSpaceId: "space" }) }));
-vi.mock("../ipc", () => ipc);
-vi.mock("../use-speech-voices", () => ({
+vi.mock("../speech-project-ipc", () => ipc);
+vi.mock("../../../../foundation/voices/use-speech-voices", () => ({
   useSpeechVoices: () => ({
     voices: shallowRef([]),
     loading: shallowRef(false),

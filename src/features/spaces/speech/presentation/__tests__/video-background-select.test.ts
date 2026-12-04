@@ -4,11 +4,11 @@ import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { shallowRef } from "vue";
 
 import { queryClient as resourceClient } from "../../../../../foundation/query/query-client";
+import { observeResourceRun } from "../../../../../foundation/runs/resource-run-observation";
+import type { observeRun } from "../../../../../foundation/runs/run-observation";
 import type { RunObservation } from "../../../../../shared/contracts/generated/spaces/RunObservation";
 import type { SpeechSourceSeparationPublication } from "../../../../../shared/contracts/generated/spaces/SpeechSourceSeparationPublication";
 import type { VideoDubbingOutputConfig } from "../../../../../shared/contracts/generated/spaces/VideoDubbingOutputConfig";
-import { observeResourceRun } from "../../../runs/resource-run-observation";
-import type { observeRun } from "../../../runs/run-observation";
 import type { listSourceSeparations } from "../../source-separation-ipc";
 import VideoBackgroundSelect from "../VideoBackgroundSelect.vue";
 
@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
   list: vi.fn<typeof listSourceSeparations>(),
   observe: vi.fn<typeof observeRun>(),
 }));
-vi.mock("../../../runs/run-observation", () => ({ observeRun: mocks.observe }));
+vi.mock("../../../../../foundation/runs/run-observation", () => ({ observeRun: mocks.observe }));
 vi.mock("../../../session/space-store", () => ({
   useSpaceStore: () => ({ activeSpaceId: "another-space" }),
 }));

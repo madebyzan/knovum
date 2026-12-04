@@ -34,7 +34,7 @@ pub(super) fn validate(
             .get(row.project_revision_id.as_str())
             .ok_or("Package speech segment revision is unavailable")?;
         if row.normalized_text
-            != crate::spaces::speech::text::apply_lexicon(&row.text, pronunciations)
+            != crate::spaces::speech_studio::text::apply_lexicon(&row.text, pronunciations)
         {
             return Err(
                 "Package speech segment normalized text differs from its source and lexicon".into(),
@@ -49,7 +49,7 @@ pub(super) fn validate(
         let supported = delivery_by_revision_id
             .get(row.voice_revision_id.as_str())
             .ok_or("Package speech voice revision is unavailable")?;
-        let delivery = crate::spaces::speech::delivery_instruction::validate(
+        let delivery = crate::spaces::speech_studio::delivery_instruction::validate(
             row.delivery_instruction.as_deref(),
             *supported,
         )?;

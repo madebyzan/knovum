@@ -1,6 +1,6 @@
 import { computed, shallowRef, watch } from "vue";
 
-import type { MarkdownCitations } from "../../../../shared/ui/markdown-renderer";
+import type { MarkdownCitations } from "../../../../shared/rich-content/markdown-renderer";
 import { useCitationHover } from "../../conversations/presentation/use-citation-hover";
 import { loadGroundedDocumentMetadata } from "../../derivation/document/metadata";
 import { findCitationTrigger, parseCitationLinkIndex } from "../../knowledge/model/citation-trigger";

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { error as logError } from "@tauri-apps/plugin-log";
 import {
   DialogContent,
   DialogDescription,
@@ -13,6 +12,7 @@ import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { toast } from "vue-sonner";
 
+import { logDesktopError as logError } from "../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../foundation/errors/error-format";
 import { useTaskStore } from "../foundation/tasks/task-store";
 import {

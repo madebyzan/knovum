@@ -2,8 +2,8 @@
 import { computed, nextTick, onMounted, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { hydrateRichPreviewContainer } from "../../../../shared/ui/rich-block-hydrator";
-import UiMarkdown from "../../../../shared/ui/UiMarkdown.vue";
+import { hydrateRichPreviewContainer } from "../../../../shared/rich-content/rich-block-hydrator";
+import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
 import UiOutlineRail, { type UiOutlineItem } from "../../../../shared/ui/UiOutlineRail.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import { canvasTextHtml } from "../../canvas/presentation/nodes/canvas-text-html";

@@ -122,7 +122,7 @@ async fn expired_lease_recovery_transitions_each_run_once_even_when_pause_is_pen
 
     let mut changes = crate::spaces::runs::subscribe_to_changes();
     let version = *changes.borrow_and_update();
-    recover_expired_leases(&pool).await.unwrap();
+    recover_expired_leases(&pool, None).await.unwrap();
     assert_ne!(*changes.borrow_and_update(), version);
     apply(&pool).await.unwrap();
     let first: (String, i64, i64, String, String) = sqlx::query_as(
@@ -161,7 +161,7 @@ async fn expired_lease_recovery_transitions_each_run_once_even_when_pause_is_pen
         .execute(&pool)
         .await
         .unwrap();
-    recover_expired_leases(&pool).await.unwrap();
+    recover_expired_leases(&pool, None).await.unwrap();
     apply(&pool).await.unwrap();
     let second: (String, i64, i64, i64, String, String) = sqlx::query_as(
         "SELECT r.state,r.state_version,r.execution_epoch,r.updated_at,s.state,s.wait_reason

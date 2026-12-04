@@ -8,17 +8,20 @@ import {
   TRANSLATION_TARGETS,
   type TranslationTarget,
 } from "../../../../foundation/ai/translation";
+import {
+  deliveryInstructionVoiceIds,
+  voiceRevisionOptions,
+} from "../../../../foundation/voices/voice-options";
 import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import UiButton from "../../../../shared/ui/UiButton.vue";
+import type { SpeechSegmentedTabItem } from "../../../../shared/ui/UiSegmentedTabs.vue";
 import { useSpeechMediaSources } from "../use-speech-media-sources";
 import { useVideoDubbingDraft } from "../use-video-dubbing-draft";
-import { deliveryInstructionVoiceIds, voiceRevisionOptions } from "../voice-options";
 import PronunciationLexiconEditor from "./PronunciationLexiconEditor.vue";
 import type { SpeechEditorBusyEmits, SpeechEditorEmits } from "./speech-editor-contract";
 import SpeechEditorPage from "./SpeechEditorPage.vue";
 import SpeechEditorTabs from "./SpeechEditorTabs.vue";
-import type { SpeechSegmentedTabItem } from "./SpeechSegmentedTabs.vue";
 import SpeechSettingsDisclosure from "./SpeechSettingsDisclosure.vue";
 import VideoDubbingLines from "./VideoDubbingLines.vue";
 import VideoDubbingMixSettings from "./VideoDubbingMixSettings.vue";

@@ -29,7 +29,14 @@ enum StructureSearchKind {
 }
 
 #[tauri::command]
-pub(crate) async fn search_structure_global<R: Runtime>(
+pub async fn search_structure_global<R: Runtime>(
+    app: AppHandle<R>,
+    request: StructureSearchRequest,
+) -> Result<Vec<StructureSearchMatch>, AppError> {
+    search_structure_global_impl(app, request).await
+}
+
+async fn search_structure_global_impl<R: Runtime>(
     app: AppHandle<R>,
     request: StructureSearchRequest,
 ) -> Result<Vec<StructureSearchMatch>, AppError> {

@@ -4,9 +4,9 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { i18n } from "../../../foundation/i18n/instance";
 import { settingsLeaveCoordinatorKey } from "../../../shared/contracts/settings-leave";
-import AppInspection from "../apps/components/AppInspection.vue";
-import AppSettings from "../apps/components/AppSettings.vue";
-import McpSettings from "../connections/components/McpSettings.vue";
+import AppInspection from "../integrations/presentation/AppInspection.vue";
+import AppSettings from "../integrations/presentation/AppSettings.vue";
+import McpSettings from "../mcp-servers/presentation/McpSettings.vue";
 
 const invoke = vi.hoisted(() => vi.fn<(command: string) => Promise<unknown>>());
 vi.mock("../../../foundation/ipc/invoke-command", () => ({ invokeCommand: invoke }));

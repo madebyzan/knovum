@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import type { DesktopAgentSettings } from "../../../shared/contracts/generated/ai/DesktopAgentSettings";
 import type { ExternalAgentDescriptor } from "../../../shared/contracts/generated/ai/ExternalAgentDescriptor";
 import type { ExternalAgentInstallation } from "../../../shared/contracts/generated/ai/ExternalAgentInstallation";
+import type { ExternalAgentSettings } from "../../../shared/contracts/generated/ai/ExternalAgentSettings";
 import { externalAgentKinds } from "../../../shared/contracts/generated/core/contract-values";
 
 export const externalAgentKindSchema = z.enum(externalAgentKinds);
@@ -30,7 +30,7 @@ export const externalAgentDescriptorSchema: z.ZodType<ExternalAgentDescriptor> =
   })
   .strict();
 
-export const desktopAgentSettingsSchema: z.ZodType<DesktopAgentSettings> = z
+export const externalAgentSettingsSchema: z.ZodType<ExternalAgentSettings> = z
   .object({
     kind: externalAgentKindSchema,
     enabled: z.literal(true),

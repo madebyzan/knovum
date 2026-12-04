@@ -1,4 +1,4 @@
-import { formatDurationMs } from "../../media/format-duration";
+import { formatDurationMs } from "../../../../foundation/media/format-duration";
 import type { KnowledgeLocation, KnowledgeLocator } from "./schema/chunk";
 
 export function knowledgeLocationLabel(locator: KnowledgeLocator): string {

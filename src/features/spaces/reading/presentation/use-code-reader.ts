@@ -1,7 +1,7 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { watchDebounced } from "@vueuse/core";
 import { computed, onBeforeUnmount, ref, shallowRef, watch, type ComputedRef, type Ref } from "vue";
 
+import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
 import type { KnowledgeChunk } from "../../knowledge/model/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceCodePayload } from "../../model/nodes/node-payload";

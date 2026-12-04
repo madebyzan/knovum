@@ -5,7 +5,7 @@ use tokio::sync::oneshot;
 use tokio_util::sync::CancellationToken;
 
 use super::{requests, serve, ConversationSession, ServeContext};
-use crate::ai::contracts::ExternalAgentKind;
+use crate::external_agents::ExternalAgentKind;
 use crate::foundation::app_error::{AppError, AppResult};
 
 pub async fn start(

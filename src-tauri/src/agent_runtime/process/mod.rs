@@ -144,6 +144,15 @@ impl Process {
     }
 
     pub(crate) async fn terminate(&mut self) {
+        if self.is_alive() {
+            let _ = tokio::time::timeout(
+                Duration::from_secs(1),
+                self.peer
+                    .request::<serde_json::Value>("agentRuntime.shutdown", &serde_json::json!({})),
+            )
+            .await;
+            let _ = tokio::time::timeout(Duration::from_secs(1), self.child.wait()).await;
+        }
         self.tree.terminate();
         let _ = self.child.kill().await;
         let _ = self.child.wait().await;

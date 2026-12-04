@@ -1,13 +1,39 @@
+import { useQuery } from "@tanstack/vue-query";
 import { save } from "@tauri-apps/plugin-dialog";
-import { onScopeDispose, shallowRef, watch } from "vue";
+import { computed, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import { cancelSpeechGeneration } from "../../../foundation/voices/voice-ipc";
 import type { ExportVideoAudioTracksRequest } from "../../../shared/contracts/generated/spaces/ExportVideoAudioTracksRequest";
 import type { ExportVideoDubbingAssetRequest } from "../../../shared/contracts/generated/spaces/ExportVideoDubbingAssetRequest";
 import type { VideoDeliveryAsset } from "../../../shared/contracts/generated/spaces/VideoDeliveryAsset";
 import { exportFilter, safeExportFileName } from "../assets/export/naming";
-import { cancelSpeechGeneration } from "./ipc";
-import { exportVideoDubbingAsset, exportVideoAudioTracks } from "./video-delivery-ipc";
+import {
+  exportVideoAudioTracks,
+  exportVideoDubbingAsset,
+  listVideoAudioTracks,
+  readDubbingSubtitles,
+} from "./video-delivery-ipc";
+
+export function useVideoAudioTracks(
+  projectId: MaybeRefOrGetter<string>,
+  revisionId: MaybeRefOrGetter<string>,
+  generated: MaybeRefOrGetter<boolean>,
+) {
+  return useQuery({
+    queryKey: computed(() => [
+      "video-delivery-tracks",
+      toValue(projectId),
+      toValue(revisionId),
+      toValue(generated),
+    ]),
+    queryFn: () => listVideoAudioTracks(toValue(projectId)),
+  });
+}
+
+export function loadDubbingSubtitles(path: string) {
+  return readDubbingSubtitles(path);
+}
 
 export function useVideoDelivery(project: () => { projectId: string; revisionId: string; title: string }) {
   const busy = shallowRef(false);

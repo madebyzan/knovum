@@ -6,10 +6,10 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { ConversationMessage } from "../../../../shared/contracts/generated/spaces/ConversationMessage";
+import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
 import UiCollapsibleClamp from "../../../../shared/ui/UiCollapsibleClamp.vue";
 import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
-import UiMarkdown from "../../../../shared/ui/UiMarkdown.vue";
 import { groundedCitationPeekTarget } from "../../knowledge/model/grounded-citation";
 import {
   groundedCitationSchema,

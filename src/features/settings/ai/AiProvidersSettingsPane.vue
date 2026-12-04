@@ -10,8 +10,8 @@ import { resetAiSettings } from "../../../foundation/ai/settings-mutations";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { confirmAction } from "../../../shared/ui/confirm-action";
 import UiSpinner from "../../../shared/ui/UiSpinner.vue";
-import SettingsLoadFailure from "../components/SettingsLoadFailure.vue";
-import AiConnectionsSettings from "./connections/components/AiConnectionsSettings.vue";
+import SettingsLoadFailure from "../presentation/SettingsLoadFailure.vue";
+import AiConnectionsSettings from "./connections/presentation/AiConnectionsSettings.vue";
 import { useProtectedExecutionTargets } from "./use-protected-execution-targets";
 
 const PROVIDER_CATALOG_KEY = ["integrations", "provider-descriptors"] as const;

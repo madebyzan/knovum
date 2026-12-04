@@ -3,13 +3,13 @@ import { Pencil } from "@lucide/vue";
 import { computed, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { formatDurationMs } from "../../../../foundation/media/format-duration";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDialog from "../../../../shared/ui/UiDialog.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
 import { useNodeDraft } from "../../inspection/presentation/use-node-draft";
-import { formatDurationMs } from "../format-duration";
 import type { SpaceMediaChapter } from "../schema/knowledge";
 
 const props = defineProps<{

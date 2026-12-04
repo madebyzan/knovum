@@ -11,4 +11,5 @@ pub(crate) mod public_network;
 pub(crate) mod scratch_file;
 pub(crate) mod subprocess;
 pub(crate) mod system_font;
+pub mod tauri_events;
 pub(crate) mod utf16;

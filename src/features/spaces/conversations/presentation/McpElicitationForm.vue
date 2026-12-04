@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { computed, reactive, shallowRef, watch } from "vue";
 
+import { openExternalUrl as openUrl } from "../../../../foundation/desktop/opener";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { McpUserInteraction } from "../../../../shared/contracts/generated/spaces/McpUserInteraction";
 import UiButton from "../../../../shared/ui/UiButton.vue";

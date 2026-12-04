@@ -13,7 +13,7 @@ const context = vi.hoisted(() => ({
 }));
 vi.mock("../../../foundation/ai/ai-readiness-admission", () => ({ admitAiRequirements: context.admit }));
 vi.mock("../session/space-store", () => ({ useSpaceStore: () => context.store }));
-vi.mock("../runs/resource-run-observation", () => ({ observeResourceRun: context.observe }));
+vi.mock("../../../foundation/runs/resource-run-observation", () => ({ observeResourceRun: context.observe }));
 vi.mock("../../../foundation/i18n/instance", () => ({ i18n: { global: { t: (key: string) => key } } }));
 import { addVideoSubtitles } from "../derivation/subtitled-video";
 

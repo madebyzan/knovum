@@ -28,7 +28,14 @@ pub(crate) struct ImageSelectionPreview {
 }
 
 #[tauri::command]
-pub(crate) async fn preview_image_selection(
+pub async fn preview_image_selection(
+    app: AppHandle,
+    request: ImageSelectionPreviewRequest,
+) -> Result<ImageSelectionPreview, AppError> {
+    preview_image_selection_impl(app, request).await
+}
+
+async fn preview_image_selection_impl(
     app: AppHandle,
     request: ImageSelectionPreviewRequest,
 ) -> Result<ImageSelectionPreview, AppError> {

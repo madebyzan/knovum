@@ -10,9 +10,9 @@ const notifications = vi.hoisted(() => ({
 vi.mock("@tauri-apps/api/core", () => ({ invoke: bridge.invoke }));
 vi.mock("vue-sonner", () => ({ toast: { warning: notifications.warning } }));
 
+import { cancelResourceRun } from "../../../foundation/runs/resource-run-observation";
+import { requestRunControl } from "../../../foundation/runs/run-control";
 import { cancelConversationTask, pauseConversationTask } from "../conversations/conversation-ipc";
-import { cancelResourceRun } from "../runs/resource-run-observation";
-import { requestRunControl } from "../runs/run-control";
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -5,8 +5,8 @@ import {
   normalizeSplitAlign,
   normalizeSplitRatio,
   normalizeSplitSide,
-} from "../../../shared/ui/editorial-split";
-import { matchDirectiveBlock } from "../../../shared/ui/markdown-directives";
+} from "../../../shared/rich-content/editorial-split";
+import { matchDirectiveBlock } from "../../../shared/rich-content/markdown-directives";
 
 const SPLIT_DIRECTIVE_START = /^:{3,}split(?:\{[^}]*\})?[ \t]*$/im;
 

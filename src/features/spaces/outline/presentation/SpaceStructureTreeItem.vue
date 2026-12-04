@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Boxes, ChevronDown, ChevronRight, LayoutPanelTop, LockKeyhole } from "@lucide/vue";
-import { error as logError } from "@tauri-apps/plugin-log";
 import { useResizeObserver } from "@vueuse/core";
 import { omit } from "es-toolkit";
 import { TreeItem, type TreeItemSelectEvent, type TreeItemToggleEvent } from "reka-ui";
 import { nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { logDesktopError as logError } from "../../../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../../../foundation/errors/error-format";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import type { OutlineTreeItem } from "./outline-tree-items";

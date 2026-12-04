@@ -4,7 +4,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { Rect as KonvaRect } from "vue-konva/core";
 
-import { versionedMediaSource } from "../../../media/media-element-source";
+import { versionedMediaSource } from "../../../../../foundation/media/media-element-source";
 import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
 import type { ProjectedSection } from "../../document/structure-scene";
 

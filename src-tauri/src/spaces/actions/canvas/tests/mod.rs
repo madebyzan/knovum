@@ -116,7 +116,7 @@ async fn an_unanalyzed_image_starts_a_creation_run_pinned_on_its_pixels() {
         RevisionBasis::Asset,
         json!({"title":"Variant","prompt":"Make it snow","aspectRatio":"1:1"}),
         Some(TaskTarget::Agent {
-            runtime_kind: crate::ai::contracts::ExternalAgentKind::Codex,
+            runtime_kind: crate::external_agents::ExternalAgentKind::Codex,
         }),
     );
     let run = start(&pool, &request).await.unwrap();
@@ -165,7 +165,7 @@ async fn stale_or_malformed_acceptance_rolls_back_grant_and_run() {
 #[test]
 fn local_actions_reject_ai_targets_and_immediate_mutations() {
     let target = Some(TaskTarget::Agent {
-        runtime_kind: crate::ai::contracts::ExternalAgentKind::Codex,
+        runtime_kind: crate::external_agents::ExternalAgentKind::Codex,
     });
     let request = request(
         "add-video-subtitles",
@@ -193,7 +193,7 @@ async fn a_generation_starts_from_its_prompt_alone_and_keeps_the_frame_it_was_dr
             &[],
             json!({"title":"Harbour","prompt":"A harbour at dawn","aspectRatio":"16:9"}),
             Some(TaskTarget::Agent {
-                runtime_kind: crate::ai::contracts::ExternalAgentKind::Codex,
+                runtime_kind: crate::external_agents::ExternalAgentKind::Codex,
             }),
         )
     };

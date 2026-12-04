@@ -1,4 +1,3 @@
-import { listen } from "@tauri-apps/api/event";
 import { error as logError } from "@tauri-apps/plugin-log";
 import { toast } from "vue-sonner";
 
@@ -6,10 +5,11 @@ import {
   ApplicationLeaveCancelled,
   isApplicationLeaveCancelled,
 } from "../../shared/contracts/application-leave";
-import type { AppExitRequest } from "../../shared/contracts/generated/core/AppExitRequest";
+import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
 import { formatErrorDiagnostic, getErrorMessage } from "../errors/error-format";
 import { i18n } from "../i18n/instance";
 import { invokeCommand } from "../ipc/invoke-command";
+import { listenEvent } from "../ipc/listen-event";
 import { isApplicationTransitioning, runApplicationTransition } from "./application-transition";
 import { startRequestHeartbeat } from "./request-heartbeat";
 import { attachWindowCloseListener } from "./window-close-request";
@@ -69,9 +69,7 @@ async function commitRegisteredChanges(): Promise<void> {
 }
 
 async function attachExitRequestListener() {
-  return listen<AppExitRequest>("knovum://app-exit-requested", ({ payload }) =>
-    handleExitRequest(payload.requestId),
-  );
+  return listenEvent(tauriEvents.appExitRequested, (payload) => handleExitRequest(payload.requestId));
 }
 
 async function handleExitRequest(requestId: number) {

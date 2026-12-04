@@ -3,7 +3,7 @@ import { camelCase } from "es-toolkit";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { formatBytes } from "../../../../foundation/format/bytes";
+import { formatBytes } from "../../../../shared/format/bytes";
 import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
 import { mediaProviderDisplayName } from "../../media/provider-display-name";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";

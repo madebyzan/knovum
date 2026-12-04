@@ -3,7 +3,7 @@ import { Download, FileText } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { formatBytes } from "../../../../../foundation/format/bytes";
+import { formatBytes } from "../../../../../shared/format/bytes";
 import UiBadge from "../../../../../shared/ui/UiBadge.vue";
 import UiDialog from "../../../../../shared/ui/UiDialog.vue";
 import UiExpandableText from "../../../../../shared/ui/UiExpandableText.vue";

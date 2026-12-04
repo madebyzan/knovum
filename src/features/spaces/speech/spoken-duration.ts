@@ -1,4 +1,4 @@
-import { formatDurationMs } from "../media/format-duration";
+import { formatDurationMs } from "../../../foundation/media/format-duration";
 
 const CJK_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu;
 

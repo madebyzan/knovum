@@ -1,9 +1,9 @@
 use super::covered;
+use crate::documents::extraction::coverage::{MAX_COVERED_PAGES, MAX_COVERED_VISUALS};
 use crate::documents::{
     extraction::{pdf::PdfDocumentContent, pdf_visuals::PdfVisual},
     pdf_input::{PdfInput, PdfRecognitionReason, PdfRegion},
 };
-use crate::spaces::knowledge::model::document_coverage::{MAX_COVERED_PAGES, MAX_COVERED_VISUALS};
 
 #[test]
 fn regional_images_beyond_visual_budget_do_not_truncate_later_scanned_or_text_pages() {

@@ -3,20 +3,21 @@ import { effectScope, shallowRef } from "vue";
 
 import type { RunObservation } from "../../../../shared/contracts/generated/spaces/RunObservation";
 import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
-import type * as speechIpc from "../ipc";
+import type * as speechProjectIpc from "../speech-project-ipc";
 import { useSpeechGeneration } from "../use-speech-generation";
 
 const mocks = vi.hoisted(() => ({
   activeSpaceId: "space",
-  generateSpeechProject: vi.fn<typeof speechIpc.generateSpeechProject>(),
+  generateSpeechProject: vi.fn<typeof speechProjectIpc.generateSpeechProject>(),
   cancelSpeechGeneration: vi.fn<() => Promise<boolean>>(),
   cancelResourceRun: vi.fn<() => Promise<void>>(),
   observeResourceRun: vi.fn<(run: RunObservation, title: string) => void>(),
 }));
-vi.mock("../ipc", () => mocks);
+vi.mock("../speech-project-ipc", () => mocks);
+vi.mock("../../../../foundation/voices/voice-ipc", () => mocks);
 vi.mock("../../session/space-store", () => ({ useSpaceStore: () => mocks }));
-vi.mock("../../runs/resource-run-observation", () => mocks);
-vi.mock("../use-speech-preview", () => ({
+vi.mock("../../../../foundation/runs/resource-run-observation", () => mocks);
+vi.mock("../../../../foundation/voices/use-speech-preview", () => ({
   useSpeechPreview: () => ({
     preview: shallowRef(),
     progress: shallowRef(),

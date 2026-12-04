@@ -23,7 +23,7 @@ fn explicit_override_precedes_the_default_execution_method() {
             .defaults
             .target(crate::ai::contracts::RoutingPurpose::Agent),
         Some(crate::ai::tasks::TaskTarget::Agent {
-            runtime_kind: crate::ai::contracts::ExternalAgentKind::QoderCli
+            runtime_kind: crate::external_agents::ExternalAgentKind::QoderCli
         })
     );
     assert_eq!(
@@ -31,7 +31,7 @@ fn explicit_override_precedes_the_default_execution_method() {
             .defaults
             .target(crate::ai::contracts::RoutingPurpose::Writing),
         Some(crate::ai::tasks::TaskTarget::Agent {
-            runtime_kind: crate::ai::contracts::ExternalAgentKind::Codex
+            runtime_kind: crate::external_agents::ExternalAgentKind::Codex
         })
     );
 }
@@ -42,7 +42,7 @@ fn disabled_agent_is_unavailable_and_local_model_capabilities_remain_enforced() 
     let error = resolve_task_settings(
         serde_json::from_value(value).unwrap(),
         TaskTargetSelection::Agent {
-            runtime_kind: crate::ai::contracts::ExternalAgentKind::Codex,
+            runtime_kind: crate::external_agents::ExternalAgentKind::Codex,
         },
         ExecutionCapability::VisionUnderstanding,
     )

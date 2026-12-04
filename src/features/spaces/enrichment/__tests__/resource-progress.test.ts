@@ -14,7 +14,7 @@ vi.mock("@tauri-apps/api/event", () => ({
   listen: vi.fn<
     (name: string, callback: (event: { payload: EnrichmentJobUpdate }) => void) => Promise<() => void>
   >(async (name, callback) => {
-    if (name === "space-enrichment-update") mocks.observe = callback;
+    if (name === "knovum://enrichment/updated") mocks.observe = callback;
     return () => {};
   }),
 }));

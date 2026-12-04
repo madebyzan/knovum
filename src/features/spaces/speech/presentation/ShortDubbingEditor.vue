@@ -3,6 +3,7 @@ import { Play } from "@lucide/vue";
 import { computed, watch, watchEffect, type DeepReadonly } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { voiceRevisionOptions } from "../../../../foundation/voices/voice-options";
 import type { NarrationPreparationMode } from "../../../../shared/contracts/generated/ai/NarrationPreparationMode";
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
@@ -13,7 +14,6 @@ import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
 import { formatEstimatedDuration } from "../spoken-duration";
 import { useNarrationScriptPreparation } from "../use-narration-script-preparation";
 import { useShortDubbingDraft } from "../use-short-dubbing-draft";
-import { voiceRevisionOptions } from "../voice-options";
 import PronunciationLexiconEditor from "./PronunciationLexiconEditor.vue";
 import type { SpeechEditorBusyEmits, SpeechEditorEmits } from "./speech-editor-contract";
 import SpeechDeliveryInstructionField from "./SpeechDeliveryInstructionField.vue";

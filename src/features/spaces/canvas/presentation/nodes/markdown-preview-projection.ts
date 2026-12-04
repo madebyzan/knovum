@@ -1,6 +1,6 @@
 import type { Token } from "markdown-it";
 
-import { createMarkdownRenderer } from "../../../../../shared/ui/markdown-renderer";
+import { createMarkdownRenderer } from "../../../../../shared/rich-content/markdown-renderer";
 import { CANVAS_PREVIEW_CHARACTERS_PER_ITEM } from "../../preview/policy";
 
 const markdown = createMarkdownRenderer();

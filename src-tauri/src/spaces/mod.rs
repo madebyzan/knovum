@@ -1,6 +1,7 @@
 mod action_execution;
 pub(crate) mod actions;
 pub(crate) mod agent_artifacts;
+pub(crate) mod agent_mcp_server;
 pub(crate) mod assets;
 pub(crate) mod authorization;
 pub(crate) mod backup;
@@ -12,9 +13,9 @@ pub(crate) mod commands;
 pub(crate) mod conversations;
 pub(crate) mod db;
 pub(crate) mod derivation;
+pub(crate) mod export;
 pub(crate) mod external_conversations;
 pub(crate) mod knowledge;
-pub(crate) mod mcp;
 pub(crate) mod nodes;
 pub(crate) mod package;
 mod previews;
@@ -24,7 +25,7 @@ mod recovery;
 mod run_control;
 mod run_execution;
 pub(crate) mod runs;
-pub(crate) mod speech;
+pub(crate) mod speech_studio;
 pub(crate) mod structure;
 
 pub(crate) use recovery::ready as await_runtime;

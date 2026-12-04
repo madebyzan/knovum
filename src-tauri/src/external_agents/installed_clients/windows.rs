@@ -12,7 +12,7 @@ use windows::{
     },
 };
 
-use crate::ai::contracts::ExternalAgentKind;
+use crate::external_agents::ExternalAgentKind;
 use crate::foundation::app_error::{AppError, AppResult};
 
 const UNINSTALL_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall";

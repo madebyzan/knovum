@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { Check, Pause, Play, Scissors, SlidersHorizontal } from "@lucide/vue";
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { ToolbarButton } from "reka-ui";
 import { shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
+import { formatDurationMs } from "../../../../foundation/media/format-duration";
+import SpeechMediaPlayer from "../../../../foundation/media/SpeechMediaPlayer.vue";
+import VoiceCandidateOptions from "../../../../foundation/voices/VoiceCandidateOptions.vue";
+import VoiceReferenceSelection from "../../../../foundation/voices/VoiceReferenceSelection.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import { CANVAS_ACTION_BUTTON_CLASSES } from "../../canvas/presentation/canvas-action-classes";
@@ -12,12 +16,8 @@ import {
   NODE_ACTION_LABEL_CLASS,
   nodeActionLabelState,
 } from "../../canvas/presentation/selection/node-action-label";
-import { formatDurationMs } from "../../media/format-duration";
 import type { SpeakerReference } from "../speaker-references";
-import SpeechMediaPlayer from "./SpeechMediaPlayer.vue";
 import type { useCanvasVoiceClone } from "./use-canvas-voice-clone";
-import VoiceCandidateOptions from "./VoiceCandidateOptions.vue";
-import VoiceReferenceSelection from "./VoiceReferenceSelection.vue";
 import VoiceReferenceSpeakers from "./VoiceReferenceSpeakers.vue";
 
 const props = defineProps<{

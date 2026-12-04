@@ -9,7 +9,7 @@ import type { ExecutionCapability } from "../../../../../shared/contracts/genera
 import type { ModelSpec } from "../../../../../shared/contracts/generated/ai/ModelSpec";
 import type { ProviderKind } from "../../../../../shared/contracts/generated/ai/ProviderKind";
 import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
-import AiModelDefinitionEditor from "../components/AiModelDefinitionEditor.vue";
+import AiModelDefinitionEditor from "../presentation/AiModelDefinitionEditor.vue";
 import { CATALOG_MEDIA_SPEC } from "./support/model-specs";
 
 const ALL_CAPABILITIES: readonly ExecutionCapability[] = [

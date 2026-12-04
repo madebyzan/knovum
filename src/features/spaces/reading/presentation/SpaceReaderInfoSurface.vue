@@ -4,7 +4,8 @@ import { camelCase } from "es-toolkit";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { formatBytes } from "../../../../foundation/format/bytes";
+import { formatDurationMs } from "../../../../foundation/media/format-duration";
+import { formatBytes } from "../../../../shared/format/bytes";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import SpaceDerivedInspection from "../../derivation/presentation/SpaceDerivedInspection.vue";
 import SpaceInspectorSection from "../../inspection/presentation/SpaceInspectorSection.vue";
@@ -13,7 +14,6 @@ import SpaceNodeMetadata from "../../inspection/presentation/SpaceNodeMetadata.v
 import SpaceVisualAnalysis from "../../inspection/presentation/SpaceVisualAnalysis.vue";
 import SpaceNodeKnowledgeSections from "../../knowledge/presentation/SpaceNodeKnowledgeSections.vue";
 import SpaceRelatedContent from "../../knowledge/presentation/SpaceRelatedContent.vue";
-import { formatDurationMs } from "../../media/format-duration";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import {
   isSpaceManagedAssetPayload,

@@ -2,7 +2,7 @@ use super::{
     AnnotationKind, AnnotationStyle, CreateNodeAnnotationRequest, InkStroke,
     UpdateNodeAnnotationRequest,
 };
-use crate::spaces::knowledge::{locator, provenance};
+use crate::{documents::locator, spaces::knowledge::provenance};
 
 const MAX_BODY_CHARS: usize = 64_000;
 const MAX_INK_STROKES: usize = 256;

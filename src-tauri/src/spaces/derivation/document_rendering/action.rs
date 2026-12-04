@@ -229,7 +229,7 @@ async fn load_source(
             let app_clone = app.clone();
             let text_clone = cleaned.clone();
             crate::foundation::blocking::run(move || {
-                assets::export::document::load_images(
+                crate::spaces::export::document::load_images(
                     &app_clone,
                     &serde_json::json!({}),
                     Some(&text_clone),
@@ -280,7 +280,7 @@ async fn load_source(
     if let Some(object) = payload.as_object_mut() {
         object.insert("title".into(), title.clone().into());
     }
-    let input = assets::export::document::load_workspace_input(
+    let input = crate::spaces::export::document::load_workspace_input(
         app,
         source_id,
         &payload,
@@ -299,7 +299,8 @@ async fn load_source(
             .and_then(Value::as_str)
             .map(str::to_owned);
         match (
-            assets::export::document::citations::load_grounded_source(pool, source_id).await?,
+            crate::spaces::export::document::citations::load_grounded_source(pool, source_id)
+                .await?,
             source_markdown,
         ) {
             (Some(grounded), Some(source_markdown)) => Some(CarriedGroundedDocument {

@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 
-use crate::ai::{
-    contracts::ExternalAgentKind,
-    contracts::{ModelExecutionTarget, ModelTargetSelection},
+use crate::{
+    ai::contracts::{ModelExecutionTarget, ModelTargetSelection},
+    external_agents::ExternalAgentKind,
 };
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq, schemars::JsonSchema, ts_rs::TS)]

@@ -1,7 +1,7 @@
 import type { Node as ProseMirrorNode, NodeType } from "@tiptap/pm/model";
 import { Plugin, PluginKey, type EditorState, type Transaction } from "@tiptap/pm/state";
 
-import { isVideoMediaUrl } from "../../../shared/ui/markdown-media";
+import { isVideoMediaUrl } from "../../../shared/rich-content/markdown-media";
 
 const IMAGE_GROUP_NORMALIZER_KEY = new PluginKey("spaceImageGroupNormalizer");
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
 
-import { hydrateRichPreviewContainer } from "../../../../../shared/ui/rich-block-hydrator";
+import { hydrateRichPreviewContainer } from "../../../../../shared/rich-content/rich-block-hydrator";
 import type { TiptapJsonNode } from "../../../document-editing/tiptap-document";
 import { canvasTextHtml } from "./canvas-text-html";
 

@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { useQuery } from "@tanstack/vue-query";
-import { computed, ref, shallowRef, watch } from "vue";
+import { ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
-import { useVideoDelivery } from "../use-video-delivery";
-import { listVideoAudioTracks } from "../video-delivery-ipc";
+import { useVideoAudioTracks, useVideoDelivery } from "../use-video-delivery";
 import SpeechSettingsDisclosure from "./SpeechSettingsDisclosure.vue";
 
 const props = defineProps<{
@@ -20,10 +18,11 @@ const { t } = useI18n();
 const delivery = useVideoDelivery(() => props);
 const revisions = ref<string[]>([]);
 const retainOriginal = shallowRef(true);
-const { data: tracks, error } = useQuery({
-  queryKey: computed(() => ["video-delivery-tracks", props.projectId, props.revisionId, props.generated]),
-  queryFn: () => listVideoAudioTracks(props.projectId),
-});
+const { data: tracks, error } = useVideoAudioTracks(
+  () => props.projectId,
+  () => props.revisionId,
+  () => props.generated,
+);
 watch(
   () => props.revisionId,
   () => {

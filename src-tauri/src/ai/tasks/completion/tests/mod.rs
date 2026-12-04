@@ -1,8 +1,7 @@
 use super::*;
-use crate::ai::{
-    contracts::{ExecutionCapability, ExternalAgentKind},
-    settings,
-    tasks::TaskTargetSelection,
+use crate::{
+    ai::{contracts::ExecutionCapability, settings, tasks::TaskTargetSelection},
+    external_agents::ExternalAgentKind,
 };
 use serde_json::json;
 use std::sync::{

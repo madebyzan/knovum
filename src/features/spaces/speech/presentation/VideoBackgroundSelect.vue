@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -8,8 +7,7 @@ import type { SpeechSourceSeparationPublication } from "../../../../shared/contr
 import type { VideoDubbingOutputConfig } from "../../../../shared/contracts/generated/spaces/VideoDubbingOutputConfig";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
-import { resourcePublicationQueryKey } from "../../runs/resource-publication-query";
-import { listSourceSeparations } from "../source-separation-ipc";
+import { useSourceSeparationsQuery } from "../use-source-separations-query";
 import { useSpeechMediaSources } from "../use-speech-media-sources";
 import { usesAutoVideoBackground } from "../video-background-selection";
 
@@ -20,14 +18,10 @@ const emit = defineEmits<{
 }>();
 const { t } = useI18n();
 const { backgrounds } = useSpeechMediaSources();
-const separations = useQuery({
-  queryKey: computed(() => [
-    ...resourcePublicationQueryKey(props.spaceId),
-    "source-separations",
-    props.config.video,
-  ]),
-  queryFn: () => listSourceSeparations(props.spaceId, props.config.video),
-});
+const separations = useSourceSeparationsQuery(
+  () => props.spaceId,
+  () => props.config.video,
+);
 const value = computed(() => {
   if (props.config.backgroundSeparation)
     return `separation:${props.config.backgroundSeparation.separationId}`;

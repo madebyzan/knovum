@@ -9,7 +9,7 @@ import { DEFAULT_AI_MODEL_SETTINGS } from "../../../foundation/ai/schema/model-s
 import { i18n } from "../../../foundation/i18n/instance";
 import { archiveSettingsKey, type ArchiveSettingsContract } from "../../../shared/contracts/archive-settings";
 import { overlayScopeVisibleKey } from "../../../shared/contracts/overlay-scope-visibility";
-import AgentConnectionHelp from "../desktop-agents/components/AgentConnectionHelp.vue";
+import AgentConnectionHelp from "../external-agents/presentation/AgentConnectionHelp.vue";
 import SettingsView from "../SettingsView.vue";
 
 vi.mock("../../../foundation/ai/ai-settings-store", () => ({ useAiSettingsStore: () => aiStore }));

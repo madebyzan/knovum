@@ -1,26 +1,27 @@
 <script setup lang="ts">
-import { arch, platform } from "@tauri-apps/plugin-os";
 import { storeToRefs } from "pinia";
 import { TooltipProvider } from "reka-ui";
 import { computed, nextTick, onScopeDispose, provide, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { toast, Toaster } from "vue-sonner";
 
+import ApplicationUpdates from "./app/ApplicationUpdates.vue";
+
 // oxlint-disable-next-line import/no-unassigned-import
 import "vue-sonner/style.css";
 
-import ApplicationUpdates from "./app/ApplicationUpdates.vue";
 import DictationOverlay from "./features/dictation/DictationOverlay.vue";
-import { showBackupMaintenanceNotice } from "./features/settings/backup/maintenance-notice";
-import { useSpaceArchiveSettings } from "./features/spaces/assets/use-space-archive-settings";
+import { showBackupMaintenanceNotice } from "./features/settings/settings-startup";
+import { registerSpacesRunHost, useSpaceArchiveSettings } from "./features/spaces/space-startup";
+import { useSpacesWorkspace } from "./features/spaces/use-spaces-workspace";
+import { useBootstrapStore } from "./foundation/desktop/bootstrap-store";
+import { hostArch as arch, hostPlatform as platform } from "./foundation/desktop/host-platform";
+import { getErrorMessage } from "./foundation/errors/error-format";
+import { usePreferencesStore } from "./foundation/preferences/preferences-store";
 import {
   registerVoiceLibraryRunNavigation,
   restoreResourceRuns,
-} from "./features/spaces/runs/resource-run-observation";
-import { useSpacesWorkspace } from "./features/spaces/use-spaces-workspace";
-import { useBootstrapStore } from "./foundation/bootstrap/bootstrap-store";
-import { getErrorMessage } from "./foundation/errors/error-format";
-import { usePreferencesStore } from "./foundation/preferences/preferences-store";
+} from "./foundation/runs/resource-run-observation";
 import { archiveSettingsKey } from "./shared/contracts/archive-settings";
 import UiConfirmAction from "./shared/ui/UiConfirmAction.vue";
 import AppShell from "./shell/AppShell.vue";
@@ -34,6 +35,7 @@ const workspace = useSpacesWorkspace();
 const router = useRouter();
 const route = useRoute();
 const workspaceActive = computed(() => route.name === "spaces");
+onScopeDispose(registerSpacesRunHost());
 onScopeDispose(
   registerVoiceLibraryRunNavigation(async () => {
     await router.push({ path: "/settings", query: { pane: "voices" } });

@@ -22,12 +22,11 @@ use crate::{
         settings,
         tasks::{stream::TaskStreamEvent, TaskExecutionTarget},
     },
-    foundation::app_error::{AppError, AppResult},
-    spaces::assets::{
-        image::persist_detected_bytes,
-        markdown_media::{self, persist_detected_video_bytes},
+    documents::markdown_media::{
+        self, persist_detected_image_bytes as persist_detected_bytes, persist_detected_video_bytes,
         to_webview_url,
     },
+    foundation::app_error::{AppError, AppResult},
 };
 
 const MAX_CONCURRENT_MEDIA_JOBS: usize = 3;

@@ -3,9 +3,9 @@ import { search } from "fast-fuzzy";
 import { computed, ref, shallowRef, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { formatDurationMs } from "../../../../foundation/media/format-duration";
 import type { UiOutlineItem } from "../../../../shared/ui/UiOutlineRail.vue";
 import type { KnowledgeLocator } from "../../knowledge/model/schema/chunk";
-import { formatDurationMs } from "../../media/format-duration";
 import { buildSpeakerMap } from "../../media/speaker-display";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceAudioPayload, SpaceVideoPayload } from "../../model/nodes/node-payload";

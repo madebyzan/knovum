@@ -1,8 +1,8 @@
-import { open } from "@tauri-apps/plugin-dialog";
 import { computed, onScopeDispose, shallowRef, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { openDesktopFileDialog as open } from "../../../../foundation/desktop/dialogs";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { importSpaceBatch } from "../../assets/import-batch";
 import { spaceImportContext } from "../../assets/import-context";

@@ -3,12 +3,12 @@ import { ListboxItem } from "reka-ui";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { formatDurationMs } from "../../../../foundation/media/format-duration";
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import { nodeIcon } from "../../canvas/presentation/node-icon";
 import { knowledgeLocationLabel } from "../../knowledge/model/location-label";
 import { matchLocatorFor, type SpaceMatchLocator } from "../../knowledge/model/match-locator";
 import type { KnowledgeSearchMatch } from "../../knowledge/model/schema/search-match";
-import { formatDurationMs } from "../../media/format-duration";
 import { highlightedSnippet } from "../highlighted-snippet";
 
 const props = defineProps<{

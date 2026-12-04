@@ -47,7 +47,7 @@ describe("application update ownership", () => {
     const updates = useUpdateStore();
     const connecting = updates.initialize();
     await vi.waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("plugin:desktop|get_update_state"));
-    expect(mocks.listen).toHaveBeenCalledWith("knovum://update-state", expect.any(Function));
+    expect(mocks.listen).toHaveBeenCalledWith("knovum://updater/state", expect.any(Function));
     emit(3, { status: "available", release });
     initial.resolve({ revision: 1, state: { status: "current" } });
     await connecting;

@@ -1,13 +1,26 @@
-use sqlx::SqlitePool;
+use std::{future::Future, pin::Pin};
+
+use sqlx::{SqliteConnection, SqlitePool};
 
 use crate::spaces::db;
+
+pub(crate) type OnLocalAttemptExpired =
+    for<'a> fn(
+        &'a mut SqliteConnection,
+        &'a str,
+        bool,
+        i64,
+    ) -> Pin<Box<dyn Future<Output = Result<(), String>> + Send + 'a>>;
 
 const CANCELLATION_TREE: &str = "WITH RECURSIVE cancelled_tree(id) AS (
     SELECT id FROM spaces_runs WHERE cancel_requested_at IS NOT NULL
     UNION SELECT child.id FROM spaces_runs child JOIN cancelled_tree parent ON child.parent_run_id=parent.id
 )";
 
-pub(super) async fn recover_expired_leases(pool: &SqlitePool) -> Result<bool, String> {
+pub(super) async fn recover_expired_leases(
+    pool: &SqlitePool,
+    on_local_attempt_expired: Option<OnLocalAttemptExpired>,
+) -> Result<bool, String> {
     let now = crate::foundation::clock::unix_time_millis()?;
     let expired: bool = sqlx::query_scalar(
         "SELECT EXISTS(SELECT 1 FROM spaces_run_attempts a
@@ -24,7 +37,8 @@ pub(super) async fn recover_expired_leases(pool: &SqlitePool) -> Result<bool, St
         return Ok(false);
     }
     let mut tx = db::begin_write(pool).await?;
-    let local_replays = recover_local_speech_attempts(&mut tx, now).await?;
+    let local_replays =
+        recover_local_retry_attempts(&mut tx, now, on_local_attempt_expired).await?;
     let expired_epochs: Vec<(String, i64)> = sqlx::query_as(
         "SELECT DISTINCT a.run_id,a.execution_epoch FROM spaces_run_attempts a
          JOIN spaces_run_steps s ON s.id=a.step_instance_id AND s.run_id=a.run_id
@@ -91,9 +105,10 @@ pub(super) async fn recover_expired_leases(pool: &SqlitePool) -> Result<bool, St
     Ok(changed)
 }
 
-async fn recover_local_speech_attempts(
+async fn recover_local_retry_attempts(
     tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
     now: i64,
+    on_local_attempt_expired: Option<OnLocalAttemptExpired>,
 ) -> Result<u64, String> {
     let epochs: Vec<(String, i64)> = sqlx::query_as(
         "SELECT DISTINCT r.id,r.execution_epoch \
@@ -105,12 +120,14 @@ async fn recover_local_speech_attempts(
          WHERE expired.state IN ('claimed','executing') AND expired.lease_until < ? \
            AND expired_step.state='running' AND r.cancel_requested_at IS NULL \
            AND r.completed_at IS NULL \
-           AND json_extract(r.input_snapshot,'$.workflow') IN ('speech_project_generation_v1','speech_source_separation_v1','speech_voice_candidate_v1','speech_video_translation_v1') \
-           AND expired_step.node_kind IN ('speech_segment','speech_chapter_pcm','speech_loudness_measurement','speech_audiobook_encode','speech_assembly','speech_source_separation','speech_voice_candidate','speech_video_translation_segment') \
+           AND expired_step.recovery_policy='local_retry' \
            AND NOT EXISTS(SELECT 1 FROM spaces_run_steps mixed WHERE mixed.run_id=r.id \
-             AND mixed.node_kind NOT IN ('speech_segment','speech_chapter_pcm','speech_loudness_measurement','speech_audiobook_encode','speech_assembly','speech_source_separation','speech_voice_candidate','speech_video_translation_segment'))",
+             AND mixed.recovery_policy != 'local_retry')",
     )
-    .bind(now).fetch_all(&mut **tx).await.map_err(db::sql_error)?;
+    .bind(now)
+    .fetch_all(&mut **tx)
+    .await
+    .map_err(db::sql_error)?;
     let mut recovered = 0_u64;
     for (run_id, epoch) in epochs {
         let attempts: Vec<(String, String, bool)> = sqlx::query_as(
@@ -120,10 +137,15 @@ async fn recover_local_speech_attempts(
              JOIN spaces_run_steps s ON s.id=a.step_instance_id AND s.run_id=a.run_id \
              JOIN spaces_runs r ON r.id=a.run_id AND r.execution_epoch=a.execution_epoch \
              WHERE a.run_id=? AND a.execution_epoch=? AND a.state IN ('claimed','executing') \
-               AND s.state='running' AND s.node_kind IN ('speech_segment','speech_chapter_pcm','speech_loudness_measurement','speech_audiobook_encode','speech_assembly','speech_source_separation','speech_voice_candidate','speech_video_translation_segment')",
-        ).bind(&run_id).bind(epoch).fetch_all(&mut **tx).await.map_err(db::sql_error)?;
+               AND s.state='running' AND s.recovery_policy='local_retry'",
+        )
+        .bind(&run_id)
+        .bind(epoch)
+        .fetch_all(&mut **tx)
+        .await
+        .map_err(db::sql_error)?;
         if attempts.is_empty() {
-            return Err("run-stale: local speech epoch has no active attempts".into());
+            return Err("run-stale: local retry epoch has no active attempts".into());
         }
         let retry = attempts.iter().all(|attempt| attempt.2);
         for (attempt_id, step_id, _) in &attempts {
@@ -142,23 +164,11 @@ async fn recover_local_speech_attempts(
             .map_err(db::sql_error)?;
             db::require_one(
                 attempt,
-                "run-stale: local speech attempt changed during recovery",
+                "run-stale: local retry attempt changed during recovery",
             )?;
-            let segment_state = if retry { "ready" } else { "failed" };
-            sqlx::query(
-                "UPDATE spaces_speech_segments SET state=?,state_reason='interrupted',updated_at=? \
-                 WHERE id IN (SELECT segment_id FROM spaces_speech_renders \
-                   WHERE run_attempt_id=? AND state='staged') AND state='rendering'",
-            ).bind(segment_state).bind(now).bind(attempt_id)
-            .execute(&mut **tx).await.map_err(db::sql_error)?;
-            sqlx::query(
-                "UPDATE spaces_speech_renders SET state='failed',asset_path=NULL \
-                 WHERE run_attempt_id=? AND state='staged'",
-            )
-            .bind(attempt_id)
-            .execute(&mut **tx)
-            .await
-            .map_err(db::sql_error)?;
+            if let Some(hook) = on_local_attempt_expired {
+                hook(&mut *tx, attempt_id, retry, now).await?;
+            }
             let next_step_state = if retry { "ready" } else { "failed" };
             let step = sqlx::query(
                 "UPDATE spaces_run_steps SET state=?,state_version=state_version+1,output=NULL, \
@@ -173,7 +183,7 @@ async fn recover_local_speech_attempts(
             .execute(&mut **tx)
             .await
             .map_err(db::sql_error)?;
-            db::require_one(step, "run-stale: local speech step changed during recovery")?;
+            db::require_one(step, "run-stale: local retry step changed during recovery")?;
             super::super::append_event(
                 tx,
                 &run_id,
@@ -193,22 +203,33 @@ async fn recover_local_speech_attempts(
             sqlx::query(
                 "UPDATE spaces_run_steps SET state='blocked',state_version=state_version+1,updated_at=? \
                  WHERE run_id=? AND state IN ('pending','ready')",
-            ).bind(now).bind(&run_id).execute(&mut **tx).await.map_err(db::sql_error)?;
+            )
+            .bind(now)
+            .bind(&run_id)
+            .execute(&mut **tx)
+            .await
+            .map_err(db::sql_error)?;
         }
         let next_run_state = if retry { "queued" } else { "failed" };
         let run = sqlx::query(
             "UPDATE spaces_runs SET state=?,state_version=state_version+1, \
              execution_epoch=execution_epoch+1,wait_reason=NULL,updated_at=?,completed_at=? \
              WHERE id=? AND execution_epoch=? AND cancel_requested_at IS NULL AND completed_at IS NULL",
-        ).bind(next_run_state).bind(now).bind((!retry).then_some(now)).bind(&run_id).bind(epoch)
-        .execute(&mut **tx).await.map_err(db::sql_error)?;
-        db::require_one(run, "run-stale: local speech Run changed during recovery")?;
+        )
+        .bind(next_run_state)
+        .bind(now)
+        .bind((!retry).then_some(now))
+        .bind(&run_id)
+        .bind(epoch)
+        .execute(&mut **tx)
+        .await
+        .map_err(db::sql_error)?;
+        db::require_one(run, "run-stale: local retry Run changed during recovery")?;
         recovered = recovered
             .checked_add(
-                u64::try_from(attempts.len())
-                    .map_err(|_| "Local speech recovery count overflow")?,
+                u64::try_from(attempts.len()).map_err(|_| "Local retry recovery count overflow")?,
             )
-            .ok_or("Local speech recovery count overflow")?;
+            .ok_or("Local retry recovery count overflow")?;
     }
     Ok(recovered)
 }

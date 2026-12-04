@@ -42,7 +42,7 @@ async fn recover(app: &AppHandle) -> Result<(), String> {
     super::knowledge::retrieval::invalidation_outbox::drain(app, pool).await?;
     super::assets::reconcile_interrupted_work(app).await?;
     super::assets::import::mcp_resource::discard_interrupted(app)?;
-    super::speech::reconcile_interrupted(app).await?;
+    super::speech_studio::reconcile_interrupted(app).await?;
     super::agent_artifacts::recovery::discard_orphaned_workspaces(app).await?;
     super::derivation::reconcile_interrupted(app).await?;
     super::package::reconcile(app).await?;

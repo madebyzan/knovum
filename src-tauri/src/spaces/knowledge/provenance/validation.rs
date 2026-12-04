@@ -1,4 +1,5 @@
-use super::{locator, semantic_nodes, ProvenanceInput};
+use super::{semantic_nodes, ProvenanceInput};
+use crate::documents::locator;
 use crate::spaces::knowledge::relations;
 
 const MAX_QUOTE_CHARS: usize = 64_000;

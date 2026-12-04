@@ -1,8 +1,12 @@
 import { ref } from "vue";
 
+import type {
+  SpaceMediaPlaybackState,
+  SpaceMediaSeekRequest,
+  SpaceMediaToggleRequest,
+} from "../../../foundation/media/playback";
 import type { SpaceMediaAnalysisPreview } from "./analysis-preview";
 import type { SpaceAudioRecordingTarget } from "./audio-recording-actions";
-import type { SpaceMediaPlaybackState, SpaceMediaSeekRequest, SpaceMediaToggleRequest } from "./playback";
 
 export function createSpaceMediaState() {
   return {

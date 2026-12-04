@@ -119,7 +119,7 @@ fn contracts_keep_their_domain_owner() {
             .starts_with(std::path::Path::new("spaces")));
     }
     assert_eq!(
-        crate::ai::contracts::ExternalAgentKind::output_path(),
+        crate::external_agents::ExternalAgentKind::output_path(),
         Some(std::path::PathBuf::from("ai/ExternalAgentKind.ts"))
     );
 }

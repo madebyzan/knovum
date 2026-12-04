@@ -35,7 +35,7 @@ vi.mock("../../tiptap-text-statistics", () => ({
     dispose: () => {},
   }),
 }));
-vi.mock("../../../../../foundation/file-drop/events", () => ({
+vi.mock("../../../../../foundation/desktop/file-drop/events", () => ({
   isFileDropInside: () => false,
   listenForFileDrops: vi.fn<() => Promise<() => void>>(() => Promise.resolve(() => {})),
 }));

@@ -4,16 +4,20 @@ import { aiExecutionTargetPayload, loadAiExecutionTarget } from "../../../founda
 import { cancelAiJob } from "../../../foundation/ai/ai-runtime";
 import { decodeAppError } from "../../../foundation/errors/app-error";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import { formatBytes } from "../../../foundation/format/bytes";
+import type {
+  SpaceMediaPlaybackState,
+  SpaceMediaSeekRequest,
+  SpaceMediaToggleRequest,
+} from "../../../foundation/media/playback";
 import { useTaskStore } from "../../../foundation/tasks/task-store";
 import type { LocalModelId } from "../../../shared/contracts/generated/ai/LocalModelId";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
+import { formatBytes } from "../../../shared/format/bytes";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { isSpaceMediaPayload } from "../model/nodes/capabilities";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import type { SpaceMediaAnalysisPreview } from "./analysis-preview";
 import { generateMediaInsights as generateInsights } from "./insights";
-import type { SpaceMediaPlaybackState, SpaceMediaSeekRequest, SpaceMediaToggleRequest } from "./playback";
 import { requestMediaTranscription } from "./transcription";
 
 export interface SpaceMediaAnalysisLabels {

@@ -16,6 +16,14 @@ pub async fn retry_enrichment_job(
     job_id: String,
     target: Option<TaskTargetSelection>,
 ) -> Result<(), AppError> {
+    retry_enrichment_job_impl(app, job_id, target).await
+}
+
+async fn retry_enrichment_job_impl(
+    app: AppHandle,
+    job_id: String,
+    target: Option<TaskTargetSelection>,
+) -> Result<(), AppError> {
     let pool = db::pool(&app).await?;
     let mut tx = db::begin_write(pool).await?;
     let row = sqlx::query("SELECT j.space_id,j.node_id,j.job_type,j.source_revision,n.data FROM spaces_enrichment_jobs j JOIN spaces_nodes n ON n.space_id=j.space_id AND n.id=j.node_id AND n.deleted_at IS NULL WHERE j.id=$1 AND j.status IN ('failed','cancelled')")
@@ -80,6 +88,15 @@ pub async fn retry_enrichment_job(
 
 #[tauri::command]
 pub async fn request_media_transcription(
+    app: AppHandle,
+    space_id: String,
+    node_id: String,
+    model: LocalModelId,
+) -> Result<String, AppError> {
+    request_media_transcription_impl(app, space_id, node_id, model).await
+}
+
+async fn request_media_transcription_impl(
     app: AppHandle,
     space_id: String,
     node_id: String,

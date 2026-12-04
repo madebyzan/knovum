@@ -2,7 +2,7 @@
 import { UserRound } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
-import { formatDurationMs } from "../../media/format-duration";
+import { formatDurationMs } from "../../../../foundation/media/format-duration";
 import type { SpeakerReference } from "../speaker-references";
 
 const props = defineProps<{

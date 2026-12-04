@@ -5,14 +5,14 @@ import { computed } from "vue";
 
 import { skillQuery } from "../../foundation/extensions/extension-query";
 import UiSearchInput from "../../shared/ui/UiSearchInput.vue";
-import AppSettings from "./apps/components/AppSettings.vue";
-import McpSettings from "./connections/components/McpSettings.vue";
-import { isAppConnector, ownerPlugin } from "./connectors/app-connector";
-import { useExtensionInventory } from "./connectors/use-extension-inventory";
+import { isAppConnector, ownerPlugin } from "./integrations/app-connector";
+import AppSettings from "./integrations/presentation/AppSettings.vue";
+import { useExtensionInventory } from "./integrations/use-extension-inventory";
+import McpSettings from "./mcp-servers/presentation/McpSettings.vue";
 import { EXTENSION_TABS } from "./navigation/extension-destination";
 import { useExtensionNavigation } from "./navigation/use-extension-navigation";
-import PluginSettings from "./plugins/components/PluginSettings.vue";
-import SkillSettings from "./skills/components/SkillSettings.vue";
+import PluginSettings from "./plugins/presentation/PluginSettings.vue";
+import SkillSettings from "./skills/presentation/SkillSettings.vue";
 
 const { activeTab, extensionId, connectorId, action, isBrowsing, search, error, navigate, selectTab } =
   useExtensionNavigation();

@@ -75,11 +75,22 @@ module.exports = {
       to: { path: "^src/app(?:/|$)" },
     },
     {
-      name: "presentation-does-not-invoke-application-commands",
+      name: "no-feature-deep-penetration",
+      comment: "App composition may only import top-level public entrypoints of a feature.",
+      from: { path: "^src/(?:app(?:/|$)|KnovumApp\\.vue$|main\\.ts$)", pathNot: "(?:^|/)__tests__/" },
+      to: { path: "^src/features/[^/]+/.+/" },
+    },
+    {
+      name: "presentation-uses-no-ipc-or-persistence",
       comment:
-        "Components and presentation consume capability operations; command transport belongs to its owner.",
-      from: { path: "(?:[.]vue$|^src/shell/|^src/features/[^/]+/.+/presentation/)" },
-      to: { path: "^src/foundation/ipc/invoke-command[.]ts$" },
+        "Components and presentation consume capability operations; IPC transport and persistence belong to their owners.",
+      from: {
+        path: "(?:[.]vue$|^src/shell/|^src/features/[^/]+/.+/presentation/)",
+        pathNot: "(?:^|/)__tests__/",
+      },
+      to: {
+        path: ["^src/foundation/ipc/invoke-command[.]ts$", "/persistence(?:/|$)", "-ipc\\.ts$", "/ipc\\.ts$"],
+      },
     },
     {
       name: "spaces-presentation-does-not-own-persistence",

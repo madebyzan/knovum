@@ -1,0 +1,390 @@
+//! Repository-wide Rust architectural invariant tests.
+//!
+//! Enforces:
+//! 1. Acyclic top-level module graph (Tarjan SCC max size == 1).
+//! 2. Strict L0–L5 layering boundaries (no upward engine edges, no `spaces -> voices`).
+//! 3. Zero hardcoded feature workflow/step literals in `spaces/runs/scheduler/`.
+//! 4. Every `#[tauri::command]` entrypoint stays thin (<= 40 lines).
+//! 5. Zero inline SQL in `spaces/agent_mcp_server/extensions/proxy.rs`.
+
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    path::{Path, PathBuf},
+};
+
+fn src_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("src")
+}
+
+fn collect_rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            collect_rs_files(&path, out);
+        } else if path.extension().and_then(|e| e.to_str()) == Some("rs") {
+            out.push(path);
+        }
+    }
+}
+
+fn top_level_modules(root: &Path) -> BTreeSet<String> {
+    let mut mods = BTreeSet::new();
+    for entry in fs::read_dir(root).expect("read src root").flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let stem = name.strip_suffix(".rs").unwrap_or(&name);
+        if !matches!(
+            stem,
+            "lib" | "main" | "contract_codegen" | "architecture_tests"
+        ) && !stem.starts_with('.')
+        {
+            mods.insert(stem.to_owned());
+        }
+    }
+    mods
+}
+
+fn strip_comments_and_strings(src: &str) -> String {
+    let bytes = src.as_bytes();
+    let mut out = String::with_capacity(src.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if i + 1 < bytes.len() && bytes[i] == b'/' && bytes[i + 1] == b'/' {
+            while i < bytes.len() && bytes[i] != b'\n' {
+                i += 1;
+            }
+            continue;
+        }
+        if i + 1 < bytes.len() && bytes[i] == b'/' && bytes[i + 1] == b'*' {
+            i += 2;
+            let mut depth = 1usize;
+            while i + 1 < bytes.len() && depth > 0 {
+                if bytes[i] == b'/' && bytes[i + 1] == b'*' {
+                    depth += 1;
+                    i += 2;
+                } else if bytes[i] == b'*' && bytes[i + 1] == b'/' {
+                    depth -= 1;
+                    i += 2;
+                } else {
+                    i += 1;
+                }
+            }
+            continue;
+        }
+        if bytes[i] == b'"' {
+            out.push(' ');
+            i += 1;
+            while i < bytes.len() {
+                if bytes[i] == b'\\' {
+                    i += 2;
+                } else if bytes[i] == b'"' {
+                    i += 1;
+                    break;
+                } else {
+                    i += 1;
+                }
+            }
+            continue;
+        }
+        out.push(bytes[i] as char);
+        i += 1;
+    }
+    out
+}
+
+fn extract_crate_deps(src: &str, top_mods: &BTreeSet<String>, owner: &str) -> BTreeSet<String> {
+    let cleaned = strip_comments_and_strings(src);
+    let mut deps = BTreeSet::new();
+    let bytes = cleaned.as_bytes();
+    let needle = b"crate::";
+    let mut i = 0;
+    while i + needle.len() < bytes.len() {
+        if &bytes[i..i + needle.len()] == needle
+            && (i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == b'_'))
+        {
+            let mut j = i + needle.len();
+            if j < bytes.len() && bytes[j] == b'{' {
+                let start = j + 1;
+                let mut depth = 1usize;
+                j += 1;
+                while j < bytes.len() && depth > 0 {
+                    match bytes[j] {
+                        b'{' => depth += 1,
+                        b'}' => depth -= 1,
+                        _ => {}
+                    }
+                    j += 1;
+                }
+                let inner = &cleaned[start..j.saturating_sub(1)];
+                // Collect top-level items inside `{ a::b, c::{d, e} }` at brace depth 0.
+                let mut cur = String::new();
+                let mut sub_depth = 0usize;
+                for ch in inner.chars() {
+                    match ch {
+                        '{' => sub_depth += 1,
+                        '}' => sub_depth = sub_depth.saturating_sub(1),
+                        ',' if sub_depth == 0 => {
+                            let tok = cur.trim().split("::").next().unwrap_or("").trim();
+                            if top_mods.contains(tok) && tok != owner {
+                                deps.insert(tok.to_owned());
+                            }
+                            cur.clear();
+                        }
+                        _ if sub_depth == 0 => cur.push(ch),
+                        _ => {}
+                    }
+                }
+                let tok = cur.trim().split("::").next().unwrap_or("").trim();
+                if top_mods.contains(tok) && tok != owner {
+                    deps.insert(tok.to_owned());
+                }
+            } else {
+                let start = j;
+                while j < bytes.len() && (bytes[j].is_ascii_alphanumeric() || bytes[j] == b'_') {
+                    j += 1;
+                }
+                let tok = &cleaned[start..j];
+                if top_mods.contains(tok) && tok != owner {
+                    deps.insert(tok.to_owned());
+                }
+            }
+            i = j;
+        } else {
+            i += 1;
+        }
+    }
+    deps
+}
+
+fn build_top_level_graph() -> (BTreeSet<String>, BTreeMap<String, BTreeSet<String>>) {
+    let root = src_root();
+    let mods = top_level_modules(&root);
+    let mut graph: BTreeMap<String, BTreeSet<String>> =
+        mods.iter().map(|m| (m.clone(), BTreeSet::new())).collect();
+    let mut files = Vec::new();
+    collect_rs_files(&root, &mut files);
+    for file in files {
+        let rel = file.strip_prefix(&root).expect("relative to src");
+        let first = rel
+            .components()
+            .next()
+            .expect("component")
+            .as_os_str()
+            .to_string_lossy();
+        let owner = first.strip_suffix(".rs").unwrap_or(&first);
+        if !mods.contains(owner) {
+            continue;
+        }
+        let Ok(content) = fs::read_to_string(&file) else {
+            continue;
+        };
+        let deps = extract_crate_deps(&content, &mods, owner);
+        graph.entry(owner.to_owned()).or_default().extend(deps);
+    }
+    (mods, graph)
+}
+
+#[test]
+fn top_level_rust_modules_are_strictly_acyclic() {
+    let (mods, graph) = build_top_level_graph();
+    let mut index = 0usize;
+    let mut stack = Vec::new();
+    let mut on_stack = BTreeSet::new();
+    let mut indices = BTreeMap::new();
+    let mut lowlink = BTreeMap::new();
+    let mut sccs = Vec::new();
+
+    #[allow(clippy::too_many_arguments)]
+    fn strongconnect(
+        v: &str,
+        graph: &BTreeMap<String, BTreeSet<String>>,
+        index: &mut usize,
+        stack: &mut Vec<String>,
+        on_stack: &mut BTreeSet<String>,
+        indices: &mut BTreeMap<String, usize>,
+        lowlink: &mut BTreeMap<String, usize>,
+        sccs: &mut Vec<Vec<String>>,
+    ) {
+        indices.insert(v.to_owned(), *index);
+        lowlink.insert(v.to_owned(), *index);
+        *index += 1;
+        stack.push(v.to_owned());
+        on_stack.insert(v.to_owned());
+        if let Some(neighbors) = graph.get(v) {
+            for w in neighbors {
+                if !indices.contains_key(w) {
+                    strongconnect(w, graph, index, stack, on_stack, indices, lowlink, sccs);
+                    let lw = lowlink[w];
+                    let lv = lowlink[v];
+                    lowlink.insert(v.to_owned(), lv.min(lw));
+                } else if on_stack.contains(w) {
+                    let iw = indices[w];
+                    let lv = lowlink[v];
+                    lowlink.insert(v.to_owned(), lv.min(iw));
+                }
+            }
+        }
+        if lowlink[v] == indices[v] {
+            let mut comp = Vec::new();
+            while let Some(w) = stack.pop() {
+                on_stack.remove(&w);
+                let done = w == v;
+                comp.push(w);
+                if done {
+                    break;
+                }
+            }
+            if comp.len() > 1 {
+                sccs.push(comp);
+            }
+        }
+    }
+
+    for m in &mods {
+        if !indices.contains_key(m) {
+            strongconnect(
+                m,
+                &graph,
+                &mut index,
+                &mut stack,
+                &mut on_stack,
+                &mut indices,
+                &mut lowlink,
+                &mut sccs,
+            );
+        }
+    }
+    assert!(
+        sccs.is_empty(),
+        "Top-level Rust module cycles detected: {sccs:?}"
+    );
+}
+
+#[test]
+fn top_level_rust_tier_boundaries_hold() {
+    let (_, graph) = build_top_level_graph();
+    assert!(
+        graph.get("foundation").is_none_or(BTreeSet::is_empty),
+        "L0 foundation must not depend on any peer module: {:?}",
+        graph.get("foundation")
+    );
+    let engines = [
+        "sqlite",
+        "secrets",
+        "preferences",
+        "file_inspection",
+        "local_resources",
+        "media",
+        "images",
+        "documents",
+        "web_capture",
+        "ai",
+        "external_agents",
+        "extensions",
+        "agent_runtime",
+        "dictation",
+    ];
+    let forbidden_for_engines = ["spaces", "voices", "backup", "desktop", "app"];
+    for engine in engines {
+        if let Some(deps) = graph.get(engine) {
+            for target in forbidden_for_engines {
+                assert!(
+                    !deps.contains(target),
+                    "Engine module `{engine}` must not depend on `{target}`"
+                );
+            }
+        }
+    }
+    if let Some(spaces_deps) = graph.get("spaces") {
+        for forbidden in ["voices", "backup", "app"] {
+            assert!(
+                !spaces_deps.contains(forbidden),
+                "spaces must not depend on `{forbidden}`"
+            );
+        }
+    }
+}
+
+#[test]
+fn run_scheduler_contains_no_hardcoded_speech_workflow_literals() {
+    let controls = fs::read_to_string(src_root().join("spaces/runs/scheduler/controls/mod.rs"))
+        .expect("read scheduler controls");
+    for forbidden in [
+        "speech_project_generation_v1",
+        "speech_source_separation_v1",
+        "speech_voice_candidate_v1",
+        "speech_video_translation_v1",
+        "spaces_speech_segments",
+        "spaces_speech_renders",
+    ] {
+        assert!(
+            !controls.contains(forbidden),
+            "Run scheduler controls must not hardcode `{forbidden}`"
+        );
+    }
+}
+
+#[test]
+fn mcp_extension_proxy_contains_no_inline_sql() {
+    let proxy = fs::read_to_string(src_root().join("spaces/agent_mcp_server/extensions/proxy.rs"))
+        .expect("read agent_mcp_server proxy");
+    assert!(
+        !proxy.contains("sqlx::query"),
+        "agent_mcp_server/extensions/proxy.rs must delegate SQL to repository modules"
+    );
+}
+
+#[test]
+fn tauri_commands_stay_within_thin_line_budget() {
+    let root = src_root();
+    let mut files = Vec::new();
+    collect_rs_files(&root, &mut files);
+    let mut violations = Vec::new();
+    for file in files {
+        let Ok(content) = fs::read_to_string(&file) else {
+            continue;
+        };
+        let lines: Vec<&str> = content.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            if !line.trim().starts_with("#[tauri::command") {
+                continue;
+            }
+            let mut fn_line = i + 1;
+            while fn_line < lines.len() && !lines[fn_line].contains("fn ") {
+                fn_line += 1;
+            }
+            if fn_line >= lines.len() {
+                continue;
+            }
+            let mut brace = 0i32;
+            let mut started = false;
+            let mut end = fn_line;
+            for (j, l) in lines.iter().enumerate().skip(fn_line) {
+                for ch in l.chars() {
+                    if ch == '{' {
+                        brace += 1;
+                        started = true;
+                    } else if ch == '}' {
+                        brace -= 1;
+                    }
+                }
+                if started && brace == 0 {
+                    end = j;
+                    break;
+                }
+            }
+            let len = end - fn_line + 1;
+            if len > 40 {
+                let rel = file.strip_prefix(&root).unwrap_or(&file);
+                violations.push(format!("{}:{} ({len}L)", rel.display(), fn_line + 1));
+            }
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "#[tauri::command] handlers exceeding 40 lines: {violations:?}"
+    );
+}

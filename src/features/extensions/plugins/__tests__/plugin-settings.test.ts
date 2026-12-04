@@ -6,7 +6,7 @@ import type * as PluginOperations from "../../../../foundation/extensions/plugin
 import { i18n } from "../../../../foundation/i18n/instance";
 import type { PluginInspection } from "../../../../shared/contracts/generated/extensions/PluginInspection";
 import type { PluginInstallation } from "../../../../shared/contracts/generated/extensions/PluginInstallation";
-import PluginSettings from "../components/PluginSettings.vue";
+import PluginSettings from "../presentation/PluginSettings.vue";
 
 const mocks = vi.hoisted(() => ({
   list: vi.fn<typeof PluginOperations.listPluginInstallations>(),

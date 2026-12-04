@@ -14,6 +14,25 @@ pub async fn request_media_diarization(
     num_speakers: Option<u16>,
     model: crate::local_resources::model_catalog::LocalModelId,
 ) -> Result<String, AppError> {
+    request_media_diarization_impl(
+        app,
+        space_id,
+        node_id,
+        expected_revision,
+        num_speakers,
+        model,
+    )
+    .await
+}
+
+async fn request_media_diarization_impl(
+    app: AppHandle,
+    space_id: String,
+    node_id: String,
+    expected_revision: u32,
+    num_speakers: Option<u16>,
+    model: crate::local_resources::model_catalog::LocalModelId,
+) -> Result<String, AppError> {
     validate_bounds(expected_revision, num_speakers, num_speakers)?;
     let minimum_speakers = num_speakers;
     let maximum_speakers = num_speakers;

@@ -5,8 +5,8 @@ import { defineComponent, shallowRef } from "vue";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
 import type { VideoDubbingOutputConfig } from "../../../../../shared/contracts/generated/spaces/VideoDubbingOutputConfig";
+import SpeechSegmentedTabs from "../../../../../shared/ui/UiSegmentedTabs.vue";
 import SpeechDeliveryInstructionField from "../SpeechDeliveryInstructionField.vue";
-import SpeechSegmentedTabs from "../SpeechSegmentedTabs.vue";
 import VideoDubbingLineEditor from "../VideoDubbingLineEditor.vue";
 import VideoDubbingMixSettings from "../VideoDubbingMixSettings.vue";
 

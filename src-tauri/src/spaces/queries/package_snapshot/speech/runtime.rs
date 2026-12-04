@@ -17,7 +17,7 @@ pub(super) async fn validate_completed_runs(
     .map_err(db::sql_error)?;
     for encoded in snapshots {
         let snapshot: Value = serde_json::from_str(&encoded).map_err(db::json_error)?;
-        crate::spaces::speech::runtime_identity::read_snapshot(&snapshot)?;
+        crate::spaces::speech_studio::runtime_identity::read_snapshot(&snapshot)?;
     }
     Ok(())
 }

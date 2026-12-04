@@ -13,6 +13,25 @@ pub async fn request_media_alignment(
     space_id: String,
     node_id: String,
     expected_revision: u32,
+    segment_ids: Vec<String>,
+    model: crate::local_resources::model_catalog::LocalModelId,
+) -> Result<String, AppError> {
+    request_media_alignment_impl(
+        app,
+        space_id,
+        node_id,
+        expected_revision,
+        segment_ids,
+        model,
+    )
+    .await
+}
+
+async fn request_media_alignment_impl(
+    app: AppHandle,
+    space_id: String,
+    node_id: String,
+    expected_revision: u32,
     mut segment_ids: Vec<String>,
     model: crate::local_resources::model_catalog::LocalModelId,
 ) -> Result<String, AppError> {

@@ -7,6 +7,11 @@ import {
   DEFAULT_AI_MODEL_SETTINGS,
   type AiModelSettings,
 } from "../../../../foundation/ai/schema/model-settings";
+import type {
+  SpaceMediaPlaybackState,
+  SpaceMediaSeekRequest,
+  SpaceMediaToggleRequest,
+} from "../../../../foundation/media/playback";
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import { transcriptFixture } from "../../__tests__/support/media-transcript-fixture";
@@ -14,7 +19,6 @@ import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import { createSpaceMediaActions, type SpaceMediaAnalysisLabels } from "../actions";
 import type { SpaceMediaAnalysisPreview } from "../analysis-preview";
-import type { SpaceMediaPlaybackState, SpaceMediaSeekRequest, SpaceMediaToggleRequest } from "../playback";
 
 const mocks = vi.hoisted(() => ({
   invoke: vi.fn<(command: string, args?: unknown) => Promise<unknown>>(),

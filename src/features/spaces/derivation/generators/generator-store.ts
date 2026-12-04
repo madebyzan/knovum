@@ -3,8 +3,8 @@ import { computed, shallowRef, watch } from "vue";
 
 import { admitAiRequirements } from "../../../../foundation/ai/ai-readiness-admission";
 import { i18n } from "../../../../foundation/i18n/instance";
+import { runOutputNodeId } from "../../../../foundation/runs/run-output";
 import type { RunState } from "../../../../shared/contracts/generated/spaces/RunState";
-import { runOutputNodeId } from "../../runs/run-output";
 import { useSpaceStore } from "../../session/space-store";
 import { MAX_CREATION_SOURCES, type CreationSource } from "../catalog/creation-source";
 import { startDerivationAction } from "../start-action";

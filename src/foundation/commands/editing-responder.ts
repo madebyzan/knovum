@@ -1,7 +1,7 @@
 import type { AppCommand } from "../../shared/contracts/app-command";
 import type { EditingCommand } from "../../shared/contracts/generated/core/EditingCommand";
-import { isRichTextTarget, isTextFieldTarget } from "../dom/editable-target";
-import { hasActionableTextSelection } from "../dom/text-selection";
+import { isRichTextTarget, isTextFieldTarget } from "../../shared/dom/editable-target";
+import { hasActionableTextSelection } from "../../shared/dom/text-selection";
 import { appCommands, runAppCommand } from "./run-app-command";
 import { performApplicationMenuEditing } from "./text-editing";
 

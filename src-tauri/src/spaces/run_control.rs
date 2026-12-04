@@ -31,6 +31,13 @@ pub async fn cancel_run(
     app: tauri::AppHandle,
     run_id: String,
 ) -> Result<RunControlReceipt, AppError> {
+    cancel_run_impl(app, run_id).await
+}
+
+async fn cancel_run_impl(
+    app: tauri::AppHandle,
+    run_id: String,
+) -> Result<RunControlReceipt, AppError> {
     let pool = crate::spaces::db::pool(&app).await?;
     let run = crate::spaces::runs::load_run(pool, &run_id).await?;
     crate::spaces::runs::request_cancellation(pool, &run_id).await?;

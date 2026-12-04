@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { claimActiveMediaPlayback, releaseActiveMediaPlayback } from "../active-media-playback";
+import {
+  claimActiveMediaPlayback,
+  releaseActiveMediaPlayback,
+} from "../../../../foundation/media/active-media-playback";
 import { buildSpeakerMap } from "../speaker-display";
 import { formatTranscriptPlainText, formatTranscriptSrt } from "../transcript-export";
 import { buildTranscriptWordRuns } from "../transcript-word-runs";

@@ -2,6 +2,7 @@
 import { computed, shallowRef, useTemplateRef, type CSSProperties, type DeepReadonly } from "vue";
 import { useI18n } from "vue-i18n";
 
+import SpeechMediaPlayer from "../../../../foundation/media/SpeechMediaPlayer.vue";
 import type { SaveSpeechProjectRevisionRequest } from "../../../../shared/contracts/generated/spaces/SaveSpeechProjectRevisionRequest";
 import type { SpeechAudioOutput } from "../../../../shared/contracts/generated/spaces/SpeechAudioOutput";
 import type { SpeechGenerationProgress } from "../../../../shared/contracts/generated/spaces/SpeechGenerationProgress";
@@ -14,7 +15,6 @@ import { narrationText } from "../narration-text";
 import AudiobookScriptEditor from "./AudiobookScriptEditor.vue";
 import ShortDubbingEditor from "./ShortDubbingEditor.vue";
 import type { SpeechDraftRevisionInput, SpeechEditorEmits } from "./speech-editor-contract";
-import SpeechMediaPlayer from "./SpeechMediaPlayer.vue";
 import SpeechProjectActions from "./SpeechProjectActions.vue";
 import SpeechSettingsDisclosure from "./SpeechSettingsDisclosure.vue";
 import SpeechSignalInspection from "./SpeechSignalInspection.vue";

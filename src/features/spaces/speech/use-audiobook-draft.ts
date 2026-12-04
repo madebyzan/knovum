@@ -1,5 +1,9 @@
 import { computed, ref, shallowRef, watch, type DeepReadonly } from "vue";
 
+import {
+  defaultVoiceRevisionId,
+  voiceSupportsDeliveryInstruction,
+} from "../../../foundation/voices/voice-options";
 import type { SpeechProjectSnapshot } from "../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import type { VoiceLibraryRevision } from "../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import {
@@ -16,7 +20,6 @@ import type { ImportedAudiobookScript } from "./audiobook-script";
 import { useAudiobookOutput } from "./use-audiobook-output";
 import { usePronunciationLexicon } from "./use-pronunciation-lexicon";
 import { useSpeechDraftChanges } from "./use-speech-draft-changes";
-import { defaultVoiceRevisionId, voiceSupportsDeliveryInstruction } from "./voice-options";
 
 export function useAudiobookDraft(
   project: () => DeepReadonly<SpeechProjectSnapshot>,

@@ -3,13 +3,13 @@ import { Film, Image as ImageIcon, Music2, Upload } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { versionedMediaSource } from "../../../../foundation/media/media-element-source";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
 import UiScrollArea from "../../../../shared/ui/UiScrollArea.vue";
 import UiSearchInput from "../../../../shared/ui/UiSearchInput.vue";
 import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { usePointerDrag } from "../../../../shared/ui/use-pointer-drag";
-import { versionedMediaSource } from "../../media/media-element-source";
 import type { VideoMaterialNode } from "../material";
 import { formatVideoTimelineTime } from "../timecode";
 import type { VideoEditor } from "./use-video-editor";

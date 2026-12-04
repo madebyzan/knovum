@@ -32,7 +32,9 @@ pub(crate) fn start(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
         if let Err(error) = run(app.clone()).await {
             log::error!("Enrichment scheduler stopped: {error}");
-            if let Err(emit_error) = app.emit("space-enrichment-error", error) {
+            if let Err(emit_error) =
+                app.emit(crate::foundation::tauri_events::ENRICHMENT_FAILED, error)
+            {
                 log::error!("Could not publish scheduler failure: {emit_error}");
             }
         }
@@ -261,7 +263,7 @@ fn status_update(
 }
 
 fn publish_update(app: &AppHandle, update: &EnrichmentJobUpdate) {
-    if let Err(error) = app.emit("space-enrichment-update", update) {
+    if let Err(error) = app.emit(crate::foundation::tauri_events::ENRICHMENT_UPDATED, update) {
         log::error!("Could not publish enrichment observation: {error}");
     }
 }

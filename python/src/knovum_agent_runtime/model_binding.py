@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 from typing import Any
 
 from langchain_core.language_models import BaseChatModel
@@ -15,17 +14,11 @@ MIN_TIMEOUT_SECONDS = 30
 MAX_TIMEOUT_SECONDS = 3600
 
 
-def request_timeout_seconds(protocol: ChatModelProtocol) -> int:
+def request_timeout_seconds(protocol: ChatModelProtocol, configured: int | None = None) -> int:
     """Per-request timeout generous enough for reasoning models and local CPU/GPU Ollama."""
-    default = DEFAULT_LOCAL_TIMEOUT_SECONDS if protocol == ChatModelProtocol.ollama else DEFAULT_CLOUD_TIMEOUT_SECONDS
-    raw = os.environ.get("KNOVUM_LLM_TIMEOUT_SECONDS")
-    if not raw:
-        return default
-    try:
-        parsed = int(raw.strip())
-    except ValueError:
-        return default
-    return max(MIN_TIMEOUT_SECONDS, min(MAX_TIMEOUT_SECONDS, parsed))
+    if configured is not None:
+        return max(MIN_TIMEOUT_SECONDS, min(MAX_TIMEOUT_SECONDS, configured))
+    return DEFAULT_LOCAL_TIMEOUT_SECONDS if protocol == ChatModelProtocol.ollama else DEFAULT_CLOUD_TIMEOUT_SECONDS
 
 
 # Each client's own name for the per-request output limit. It is set only when the limit is
@@ -66,7 +59,7 @@ def create_model(binding: AgentModelBinding, purpose: AgentModelPurpose) -> Base
         parameters["api_key"] = SecretStr(binding.api_key) if binding.api_key is not None else None
     if binding.max_output_tokens is not None:
         parameters[OUTPUT_LIMIT_PARAMETER[binding.protocol]] = binding.max_output_tokens
-    timeout = request_timeout_seconds(binding.protocol)
+    timeout = request_timeout_seconds(binding.protocol, binding.request_timeout_seconds)
     match binding.protocol:
         case ChatModelProtocol.open_ai_chat | ChatModelProtocol.open_ai_responses:
             from langchain_openai import ChatOpenAI

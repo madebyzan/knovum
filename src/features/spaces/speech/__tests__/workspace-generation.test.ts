@@ -11,13 +11,13 @@ const ipc = vi.hoisted(() => ({
   save: vi.fn<() => Promise<SpeechProjectSnapshot>>(),
   generate: vi.fn<(revision: number | undefined) => void>(),
 }));
-vi.mock("../ipc", () => ({
+vi.mock("../speech-project-ipc", () => ({
   listSpeechProjects: ipc.list,
   getSpeechProject: ipc.get,
   saveSpeechProjectRevision: ipc.save,
 }));
 vi.mock("../../session/space-store", () => ({ useSpaceStore: () => ({ activeSpaceId: "space" }) }));
-vi.mock("../use-speech-voices", () => ({
+vi.mock("../../../../foundation/voices/use-speech-voices", () => ({
   useSpeechVoices: () => ({ voices: shallowRef([]), loading: shallowRef(false), errors: shallowRef([]) }),
 }));
 vi.mock("../use-speech-generation", () => ({

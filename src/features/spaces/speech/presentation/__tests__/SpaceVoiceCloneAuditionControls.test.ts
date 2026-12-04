@@ -5,15 +5,17 @@ import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { computed, defineComponent, h, reactive, shallowRef } from "vue";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
+import { useVoiceCandidateForm } from "../../../../../foundation/voices/use-voice-candidate-form";
+import type { useVoiceCandidates } from "../../../../../foundation/voices/use-voice-candidates";
+import type { PlayableVoiceCandidate } from "../../../../../foundation/voices/voice-candidate-selection";
 import { localModelAvailability } from "../../../__tests__/support/image-operation-fixtures";
-import { useVoiceCandidateForm } from "../../use-voice-candidate-form";
-import type { useVoiceCandidates } from "../../use-voice-candidates";
-import type { PlayableVoiceCandidate } from "../../voice-candidate-selection";
 import SpaceVoiceCloneAuditionControls from "../SpaceVoiceCloneAuditionControls.vue";
 import type { useCanvasVoiceClone } from "../use-canvas-voice-clone";
 
 const mocks = vi.hoisted(() => ({ candidates: vi.fn<typeof useVoiceCandidates>() }));
-vi.mock("../../use-voice-candidates", () => ({ useVoiceCandidates: mocks.candidates }));
+vi.mock("../../../../../foundation/voices/use-voice-candidates", () => ({
+  useVoiceCandidates: mocks.candidates,
+}));
 beforeEach(() => {
   mockIPC((command) => {
     if (command !== "plugin:local-resources|get_model_catalog")

@@ -2,9 +2,9 @@ import { info as logInfo } from "@tauri-apps/plugin-log";
 
 import { createAppError, decodeAppError } from "../../../../foundation/errors/app-error";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { formatBytes } from "../../../../foundation/format/bytes";
 import { i18n } from "../../../../foundation/i18n/instance";
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
+import { formatBytes } from "../../../../shared/format/bytes";
 import type { SpaceMediaPayload } from "../../model/nodes/capabilities";
 import { nodeTaskSubject } from "../../nodes/node-task-subject";
 import { cancelMediaImport, requestMediaImport } from "./ipc";

@@ -24,6 +24,7 @@ pub fn export(project_root: &Path) -> Result<(), String> {
     }
     let config = Config::new().with_out_dir(&output).with_large_int("number");
     bindings::export(&config)?;
+    export_tauri_events(&output.join("core"))?;
     export_runtime_values(&output.join("core"))?;
     let settings_values = enum_values_source(&[
         (
@@ -42,14 +43,68 @@ pub fn export(project_root: &Path) -> Result<(), String> {
         &schema_for!(crate::agent_runtime::protocol::AgentWireSchemas),
     )?;
     let agent_values = format!(
-        "# Generated from Rust contracts. Do not edit.\nPROTOCOL_VERSION = {}\nGRAPH_VERSION = {:?}\n",
+        concat!(
+            "# Generated from Rust contracts. Do not edit.\n",
+            "PROTOCOL_VERSION = {}\n",
+            "GRAPH_VERSION = {:?}\n",
+            "MAX_FRAME_BYTES = {}\n",
+            "MAX_PENDING_REQUESTS = {}\n",
+            "RPC_METHODS: frozenset[str] = frozenset(\n{}\n)\n",
+            "RESEARCH_EXCLUDED_TOOLS: frozenset[str] = frozenset(\n{}\n)\n",
+        ),
         crate::agent_runtime::protocol::PROTOCOL_VERSION,
         crate::agent_runtime::protocol::GRAPH_VERSION,
+        crate::agent_runtime::protocol::MAX_FRAME_BYTES,
+        crate::agent_runtime::protocol::MAX_PENDING_REQUESTS,
+        py_string_list(crate::agent_runtime::protocol::RPC_METHODS),
+        py_string_list(crate::agent_runtime::protocol::RESEARCH_EXCLUDED_TOOLS),
     );
     let agent_contracts = project_root.join("python/src/knovum_agent_runtime/contracts");
     std::fs::create_dir_all(&agent_contracts).map_err(io_error)?;
     std::fs::write(agent_contracts.join("values.py"), agent_values).map_err(io_error)?;
     export_spaces_values(&output.join("spaces"))
+}
+
+fn export_tauri_events(core_output: &Path) -> Result<(), String> {
+    use crate::foundation::tauri_events as ev;
+    let source = format!(
+        concat!(
+            "// Generated from Rust contracts. Do not edit.\n",
+            "import type {{ DictationSnapshot }} from \"../dictation/DictationSnapshot\";\n",
+            "import type {{ EnrichmentJobUpdate }} from \"../spaces/EnrichmentJobUpdate\";\n",
+            "import type {{ AppExitRequest }} from \"./AppExitRequest\";\n",
+            "import type {{ UpdateSnapshot }} from \"./UpdateSnapshot\";\n\n",
+            "export const tauriEvents = {{\n",
+            "  commandsRun: {:?},\n",
+            "  enrichmentUpdated: {:?},\n",
+            "  enrichmentFailed: {:?},\n",
+            "  dictationState: {:?},\n",
+            "  appExitRequested: {:?},\n",
+            "  updaterState: {:?},\n",
+            "}} as const;\n\n",
+            "export interface TauriEventMap {{\n",
+            "  {:?}: string;\n",
+            "  {:?}: EnrichmentJobUpdate;\n",
+            "  {:?}: string;\n",
+            "  {:?}: DictationSnapshot;\n",
+            "  {:?}: AppExitRequest;\n",
+            "  {:?}: UpdateSnapshot;\n",
+            "}}\n",
+        ),
+        ev::COMMANDS_RUN,
+        ev::ENRICHMENT_UPDATED,
+        ev::ENRICHMENT_FAILED,
+        ev::DICTATION_STATE,
+        ev::APP_EXIT_REQUESTED,
+        ev::UPDATER_STATE,
+        ev::COMMANDS_RUN,
+        ev::ENRICHMENT_UPDATED,
+        ev::ENRICHMENT_FAILED,
+        ev::DICTATION_STATE,
+        ev::APP_EXIT_REQUESTED,
+        ev::UPDATER_STATE,
+    );
+    std::fs::write(core_output.join("tauri-events.ts"), source).map_err(io_error)
 }
 
 fn export_spaces_values(spaces_output: &Path) -> Result<(), String> {
@@ -149,7 +204,7 @@ fn export_runtime_values(output: &Path) -> Result<(), String> {
         ),
         (
             "externalAgentKinds",
-            schema_for!(crate::ai::contracts::ExternalAgentKind),
+            schema_for!(crate::external_agents::ExternalAgentKind),
         ),
         (
             "preferenceThemes",
@@ -209,6 +264,15 @@ fn export_runtime_values(output: &Path) -> Result<(), String> {
             .map_err(|error| error.to_string())?,
     ));
     std::fs::write(output.join("contract-values.ts"), source).map_err(io_error)
+}
+
+fn py_string_list(items: &[&str]) -> String {
+    let entries = items
+        .iter()
+        .map(|item| format!("        {item:?},"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    format!("    [\n{entries}\n    ]")
 }
 
 fn enum_values_source(enums: &[(&str, Schema)]) -> Result<String, String> {

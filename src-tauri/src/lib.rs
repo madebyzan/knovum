@@ -1,6 +1,8 @@
 mod agent_runtime;
 mod ai;
 mod app;
+#[cfg(test)]
+mod architecture_tests;
 mod backup;
 #[cfg(any(test, feature = "contract-codegen"))]
 pub mod contract_codegen;
@@ -19,6 +21,7 @@ mod preferences;
 mod secrets;
 mod spaces;
 mod sqlite;
+mod voices;
 mod web_capture;
 
 pub fn run() {

@@ -6,6 +6,12 @@ use tauri::AppHandle;
 pub async fn get_agent_extension_availability(
     app: AppHandle,
 ) -> AppResult<AgentExtensionAvailability> {
+    get_agent_extension_availability_impl(app).await
+}
+
+async fn get_agent_extension_availability_impl(
+    app: AppHandle,
+) -> AppResult<AgentExtensionAvailability> {
     super::plugins::reconcile_bundled_plugins(&app).await?;
     let pool = database::pool(&app).await?;
     let plugins = super::plugins::list(&pool).await?;

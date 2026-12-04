@@ -1,7 +1,7 @@
 import type { UpdateFailure } from "../../shared/contracts/generated/core/UpdateFailure";
 import type { UpdateMetadata } from "../../shared/contracts/generated/core/UpdateMetadata";
 import type { UpdateState } from "../../shared/contracts/generated/core/UpdateState";
-import { formatBytes } from "../format/bytes";
+import { formatBytes } from "../../shared/format/bytes";
 
 export const LABEL_KEY_BY_UPDATE_STATUS: Record<Exclude<UpdateState["status"], "failed">, string> = {
   disabled: "updates.status.disabled",

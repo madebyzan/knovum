@@ -4,8 +4,8 @@ import { onBeforeUnmount, onMounted, shallowRef, type Ref, type ShallowRef } fro
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { isFileDropInside, listenForFileDrops } from "../../../foundation/desktop/file-drop/events";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import { isFileDropInside, listenForFileDrops } from "../../../foundation/file-drop/events";
 import { createAsyncDisposer } from "../../../foundation/lifecycle/async-disposer";
 import { measureTopLevelBlocks, resolveBlockDropSlot } from "./tiptap-block-gutter";
 import { insertSpaceTiptapImagePaths } from "./tiptap-images";

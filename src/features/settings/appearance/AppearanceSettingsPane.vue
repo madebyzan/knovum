@@ -19,7 +19,7 @@ import UiSelect from "../../../shared/ui/UiSelect.vue";
 import type { SelectOption } from "../../../shared/ui/UiSelect.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
 import UiSwitch from "../../../shared/ui/UiSwitch.vue";
-import PreferenceField from "../components/PreferenceField.vue";
+import PreferenceField from "../presentation/PreferenceField.vue";
 
 const { t } = useI18n();
 const preferences = usePreferencesStore();

@@ -1,4 +1,4 @@
-import { createKeyedSerialQueue } from "../../../foundation/async/keyed-serial-queue";
+import { createKeyedSerialQueue } from "../../../shared/async/keyed-serial-queue";
 import { cleanSerializedMarkdown } from "../assets/markdown-document";
 import { unescapeCitationMarkers } from "../knowledge/model/citation-markers";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";

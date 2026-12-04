@@ -1,6 +1,4 @@
-use crate::ai::contracts::{
-    ExternalAgentConnectionKind, ExternalAgentDescriptor, ExternalAgentKind,
-};
+use super::{ExternalAgentConnectionKind, ExternalAgentDescriptor, ExternalAgentKind};
 
 #[derive(Clone, Copy)]
 pub(super) enum AcpLaunch {

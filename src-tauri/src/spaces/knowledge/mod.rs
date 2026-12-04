@@ -7,7 +7,6 @@ pub(crate) mod grounding;
 pub(crate) mod health;
 pub(crate) mod indexing;
 pub(crate) mod invalidation;
-pub(crate) mod locator;
 pub(crate) mod model;
 pub(crate) mod object_references;
 pub(crate) mod object_types;

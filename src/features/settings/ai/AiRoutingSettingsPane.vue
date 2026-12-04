@@ -13,8 +13,8 @@ import type { AiRoutingDefaults } from "../../../shared/contracts/generated/ai/A
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 import { confirmAction } from "../../../shared/ui/confirm-action";
 import UiSpinner from "../../../shared/ui/UiSpinner.vue";
-import SettingsLoadFailure from "../components/SettingsLoadFailure.vue";
-import AiRoutingSettings from "./models/components/AiRoutingSettings.vue";
+import SettingsLoadFailure from "../presentation/SettingsLoadFailure.vue";
+import AiRoutingSettings from "./models/presentation/AiRoutingSettings.vue";
 
 const { t } = useI18n();
 const router = useRouter();

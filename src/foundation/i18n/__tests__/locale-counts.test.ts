@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { createI18n } from "vue-i18n";
 
+import { enMessages } from "../../../locales/locale-loader";
 import { ensureLocaleLoaded, i18n as appI18n } from "../instance";
-import { enMessages } from "../locales/locale-loader";
 
 const examples = [
   ["settings.ai.models.count", "model", "models"],

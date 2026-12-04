@@ -2,7 +2,7 @@ import { error as logError } from "@tauri-apps/plugin-log";
 import { computed, onScopeDispose, readonly, shallowRef, type ComputedRef, type Ref } from "vue";
 
 import { formatErrorDiagnostic, getErrorMessage } from "../../../foundation/errors/error-format";
-import { cancelSpeechGeneration } from "./ipc";
+import { cancelSpeechGeneration } from "../../../foundation/voices/voice-ipc";
 
 /** One cancellable Speech generation job, tracked by epoch so a superseded job cannot report back. */
 export interface SpeechJob {

@@ -1,4 +1,4 @@
-import { renderMermaidToPngBase64 } from "../../../../shared/ui/mermaid-export";
+import { renderMermaidToPngBase64 } from "../../../../shared/rich-content/mermaid-export";
 import type { TiptapJsonNode } from "../../document-editing/tiptap-document";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 

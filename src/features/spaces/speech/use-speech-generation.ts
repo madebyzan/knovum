@@ -2,11 +2,12 @@ import { computed, onScopeDispose, readonly, shallowRef, type DeepReadonly } fro
 
 import { decodeAppError } from "../../../foundation/errors/app-error";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import { observeResourceRun } from "../../../foundation/runs/resource-run-observation";
+import { useSpeechPreview } from "../../../foundation/voices/use-speech-preview";
+import { cancelSpeechGeneration } from "../../../foundation/voices/voice-ipc";
 import type { SpeechProjectSnapshot } from "../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
-import { observeResourceRun } from "../runs/resource-run-observation";
 import { useSpaceStore } from "../session/space-store";
-import { cancelSpeechGeneration, generateSpeechProject } from "./ipc";
-import { useSpeechPreview } from "./use-speech-preview";
+import { generateSpeechProject } from "./speech-project-ipc";
 
 interface SubmissionContext {
   epoch: number;

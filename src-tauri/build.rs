@@ -147,6 +147,34 @@ fn main() {
                 tauri_build::InlinedPlugin::new()
                     .commands(spaces_commands)
                     .default_permission(tauri_build::DefaultPermissionRule::AllowAllCommands),
+            )
+            .plugin(
+                "voices",
+                tauri_build::InlinedPlugin::new()
+                    .commands(&[
+                        "list_voice_revisions",
+                        "create_preset_voice",
+                        "list_preset_voices",
+                        "preview_voice",
+                        "discard_speech_preview",
+                        "draft_voice_candidate",
+                        "get_voice_candidate",
+                        "list_voice_candidates",
+                        "get_active_voice_candidate_run",
+                        "mark_voice_candidate_auditioned",
+                        "discard_voice_candidate",
+                        "inspect_speech_audio",
+                        "list_voice_profiles",
+                        "rename_voice_profile",
+                        "revise_voice_profile",
+                        "archive_voice_profile",
+                        "unarchive_voice_profile",
+                        "delete_voice_profile",
+                        "prepare_voice_reference",
+                        "authorize_voice_reference_source",
+                        "create_candidate_voice",
+                    ])
+                    .default_permission(tauri_build::DefaultPermissionRule::AllowAllCommands),
             ),
     )
     .expect("failed to build Tauri application manifest");

@@ -4,6 +4,7 @@ import { ToolbarButton } from "reka-ui";
 import { computed, nextTick, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import VoiceCandidateReviews from "../../../../foundation/voices/VoiceCandidateReviews.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
@@ -15,7 +16,6 @@ import {
   nodeActionLabelState,
 } from "../../canvas/presentation/selection/node-action-label";
 import type { useCanvasVoiceClone } from "./use-canvas-voice-clone";
-import VoiceCandidateReviews from "./VoiceCandidateReviews.vue";
 
 const props = defineProps<{
   form: ReturnType<typeof useCanvasVoiceClone>["form"];

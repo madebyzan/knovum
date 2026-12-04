@@ -15,7 +15,7 @@ pub(super) fn validate(request: &RestorePackageRequest) -> Result<(), String> {
         .speech_project_revisions
         .iter()
         .map(|revision| {
-            crate::spaces::speech::text::parse_lexicon(&revision.pronunciation_lexicon)
+            crate::spaces::speech_studio::text::parse_lexicon(&revision.pronunciation_lexicon)
                 .map(|lexicon| (revision.id.as_str(), lexicon))
         })
         .collect::<Result<HashMap<_, _>, _>>()?;
@@ -102,7 +102,7 @@ impl<'a> SpeechIndex<'a> {
                     .ok_or("Package voice profile is unavailable")?;
                 Ok((
                     row.id.as_str(),
-                    crate::spaces::speech::delivery_instruction::supports(
+                    crate::spaces::speech_studio::delivery_instruction::supports(
                         &row.engine_id,
                         source,
                         row.reference_text.as_deref(),
@@ -156,7 +156,7 @@ fn validate_runtime_snapshots(request: &RestorePackageRequest) -> Result<(), Str
         {
             continue;
         }
-        crate::spaces::speech::runtime_identity::read_snapshot(&run.input_snapshot)?;
+        crate::spaces::speech_studio::runtime_identity::read_snapshot(&run.input_snapshot)?;
     }
     Ok(())
 }

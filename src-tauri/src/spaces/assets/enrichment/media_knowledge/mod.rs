@@ -25,6 +25,27 @@ pub async fn generate_media_insights(
     on_progress: Channel<MediaTranscriptionProgress>,
     target: crate::ai::tasks::TaskTargetSelection,
 ) -> Result<Value, AppError> {
+    generate_media_insights_impl(
+        app,
+        space_id,
+        node_id,
+        job_id,
+        expected_revision,
+        on_progress,
+        target,
+    )
+    .await
+}
+
+async fn generate_media_insights_impl(
+    app: AppHandle,
+    space_id: String,
+    node_id: String,
+    job_id: String,
+    expected_revision: String,
+    on_progress: Channel<MediaTranscriptionProgress>,
+    target: crate::ai::tasks::TaskTargetSelection,
+) -> Result<Value, AppError> {
     let (cancellation, _lease) = crate::ai::executions::acquire(job_id)?;
     let data = super::node_payload::load_node_content(&app, &space_id, &node_id).await?;
     if data["knowledgeRevision"].as_str() != Some(&expected_revision) {

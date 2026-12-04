@@ -14,6 +14,8 @@ pub(crate) struct AgentModelBinding {
     // Published model limits; unknown limits leave budgeting to the harness's overflow handling.
     pub(crate) max_output_tokens: Option<u32>,
     pub(crate) max_input_tokens: Option<u32>,
+    #[serde(default)]
+    pub(crate) request_timeout_seconds: Option<u32>,
 }
 
 #[derive(Clone, Serialize, Deserialize, schemars::JsonSchema)]

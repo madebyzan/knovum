@@ -1,7 +1,7 @@
+import { deliveryInstructionIsValid } from "../../../foundation/voices/voice-options";
 import type { SpeechSegment } from "../../../shared/contracts/generated/spaces/SpeechSegment";
 import type { VideoTranslation } from "../../../shared/contracts/generated/spaces/VideoTranslation";
 import type { VoiceLibraryRevision } from "../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
-import { deliveryInstructionIsValid } from "./voice-options";
 
 export interface VideoLineDraft {
   key: string;

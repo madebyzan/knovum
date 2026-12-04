@@ -1,10 +1,11 @@
-import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { UnlistenFn } from "@tauri-apps/api/event";
 import { readonly, shallowRef } from "vue";
 
 import { invokeCommand } from "../../foundation/ipc/invoke-command";
+import { listenEvent } from "../../foundation/ipc/listen-event";
+import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
 import type { DictationSnapshot } from "../../shared/contracts/generated/dictation/DictationSnapshot";
 
-const STATE_EVENT = "knovum://dictation-state";
 const IDLE_DICTATION_SNAPSHOT: DictationSnapshot = {
   phase: "idle",
   resources: null,
@@ -38,7 +39,7 @@ export function useDictationSession() {
   async function start() {
     const owner = ++epoch;
     let eventVersion = 0;
-    const release = await listen<DictationSnapshot>(STATE_EVENT, ({ payload }) => {
+    const release = await listenEvent(tauriEvents.dictationState, (payload) => {
       if (owner !== epoch) return;
       eventVersion += 1;
       state.value = payload;

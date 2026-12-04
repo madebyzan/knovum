@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from "vue";
 
+import type { SpaceMediaPlaybackState } from "../../../../foundation/media/playback";
 import type { SpaceMediaPayload } from "../../model/nodes/capabilities";
-import type { SpaceMediaPlaybackState } from "../playback";
 import SpaceAudioPlayer from "./SpaceAudioPlayer.vue";
 import SpaceVideoPlayer from "./SpaceVideoPlayer.vue";
 

@@ -2,7 +2,7 @@ import { readonly, shallowRef } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { CreateSpeechProjectRequest } from "../../../shared/contracts/generated/spaces/CreateSpeechProjectRequest";
-import { createSpeechProject, getSpeechProject } from "./ipc";
+import { createSpeechProject, getSpeechProject } from "./speech-project-ipc";
 
 interface ProjectCreationOwner {
   activeSpaceId: () => string | undefined;

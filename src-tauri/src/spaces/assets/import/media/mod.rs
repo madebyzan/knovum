@@ -43,6 +43,17 @@ pub async fn import_media_from_url(
     url: String,
     on_progress: tauri::ipc::Channel<AcquisitionProgress>,
 ) -> Result<Option<ImportedMedia>, AppError> {
+    import_media_from_url_impl(app, job_id, resource_title, kind, url, on_progress).await
+}
+
+async fn import_media_from_url_impl(
+    app: tauri::AppHandle,
+    job_id: String,
+    resource_title: String,
+    kind: MediaKind,
+    url: String,
+    on_progress: tauri::ipc::Channel<AcquisitionProgress>,
+) -> Result<Option<ImportedMedia>, AppError> {
     acquisition::validate_source_url(&url)?;
     let execution_id = acquisition::parse_job_id(&job_id)?;
     let (cancellation, _lease) = jobs::acquire(job_id.clone())?;

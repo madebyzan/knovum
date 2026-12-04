@@ -10,7 +10,6 @@ mod events;
 mod intervention;
 pub(crate) mod live_activity;
 pub(crate) mod observation;
-pub(crate) mod observe;
 mod repository;
 mod retry;
 mod run_rows;
@@ -54,6 +53,42 @@ pub(crate) async fn request_pause(pool: &sqlx::SqlitePool, run_id: &str) -> Resu
 
 pub(crate) async fn request_resume(pool: &sqlx::SqlitePool, run_id: &str) -> Result<(), String> {
     repository::request_control(pool, run_id, "resume").await
+}
+
+pub(crate) async fn enter_intervention_wait(
+    pool: &sqlx::SqlitePool,
+    run_id: &str,
+    reason: &str,
+) -> Result<(), String> {
+    let waiting = sqlx::query(
+        "UPDATE spaces_runs SET state='waiting',wait_reason=$1,state_version=state_version+1 \
+         WHERE id=$2 AND completed_at IS NULL AND cancel_requested_at IS NULL \
+         AND pause_requested_at IS NULL",
+    )
+    .bind(reason)
+    .bind(run_id)
+    .execute(pool)
+    .await
+    .map_err(crate::spaces::db::sql_error)?;
+    crate::spaces::db::require_one(waiting, "conversation-tool-run-inactive")?;
+    announce_change();
+    Ok(())
+}
+
+pub(crate) async fn resume_from_intervention_wait(
+    pool: &sqlx::SqlitePool,
+    run_id: &str,
+) -> Result<(), String> {
+    let resumed = sqlx::query(
+        "UPDATE spaces_runs SET state='running',wait_reason=NULL,state_version=state_version+1 \
+         WHERE id=$1 AND state IN ('waiting','running') AND completed_at IS NULL \
+         AND cancel_requested_at IS NULL AND pause_requested_at IS NULL",
+    )
+    .bind(run_id)
+    .execute(pool)
+    .await
+    .map_err(crate::spaces::db::sql_error)?;
+    crate::spaces::db::require_one(resumed, "conversation-tool-run-inactive")
 }
 
 pub(crate) async fn get_run(

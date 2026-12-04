@@ -6,7 +6,7 @@ import type * as ResourcePreparation from "../../../../../../foundation/runtime/
 import type { LocalModelAvailability } from "../../../../../../shared/contracts/generated/ai/LocalModelAvailability";
 import type { LocalModelId } from "../../../../../../shared/contracts/generated/ai/LocalModelId";
 import type { confirmAction } from "../../../../../../shared/ui/confirm-action";
-import LocalModelConfiguration from "../../components/LocalModelConfiguration.vue";
+import LocalModelConfiguration from "../../presentation/LocalModelConfiguration.vue";
 
 const mocks = vi.hoisted(() => ({
   prepare: vi.fn<typeof startResourcePreparation>(),

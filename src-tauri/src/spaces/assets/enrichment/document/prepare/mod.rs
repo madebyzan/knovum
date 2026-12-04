@@ -4,13 +4,13 @@ use std::path::Path;
 use tauri::AppHandle;
 
 use super::resource;
+use crate::documents::extraction::coverage::{
+    DocumentCoverage, DocumentOccurrence, DocumentParser, MAX_COVERED_PAGES, MAX_COVERED_VISUALS,
+    MAX_TOTAL_RESOURCE_BYTES,
+};
 use crate::documents::{
     extraction::{pdf::PdfDocumentContent, pdf_visuals::PdfVisual, visual::DocumentImage},
     pdf_input::PdfInput,
-};
-use crate::spaces::knowledge::model::document_coverage::{
-    DocumentCoverage, DocumentOccurrence, DocumentParser, MAX_COVERED_PAGES, MAX_COVERED_VISUALS,
-    MAX_TOTAL_RESOURCE_BYTES,
 };
 
 /// What one coverage record describes of a document, and what it had to leave out.

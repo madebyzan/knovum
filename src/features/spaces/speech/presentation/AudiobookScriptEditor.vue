@@ -3,6 +3,7 @@ import { Plus } from "@lucide/vue";
 import { computed, nextTick, shallowRef, watch, useTemplateRef, watchEffect, type DeepReadonly } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { voiceRevisionOptions } from "../../../../foundation/voices/voice-options";
 import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import UiButton from "../../../../shared/ui/UiButton.vue";
@@ -10,7 +11,6 @@ import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { formatEstimatedDuration } from "../spoken-duration";
 import { useAudiobookChapterPreparation } from "../use-audiobook-chapter-preparation";
 import { useAudiobookDraft } from "../use-audiobook-draft";
-import { voiceRevisionOptions } from "../voice-options";
 import AudiobookChapterEditor from "./AudiobookChapterEditor.vue";
 import AudiobookProductionSettings from "./AudiobookProductionSettings.vue";
 import AudiobookRoleBindings from "./AudiobookRoleBindings.vue";

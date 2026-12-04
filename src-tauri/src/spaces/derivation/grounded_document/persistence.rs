@@ -6,10 +6,8 @@ use tauri::AppHandle;
 
 use super::GenerateGroundedDocumentRequest;
 use crate::{
-    ai::{
-        contracts::{ExternalAgentKind, ModelExecutionTarget},
-        tasks::ExecutionSource,
-    },
+    ai::{contracts::ModelExecutionTarget, tasks::ExecutionSource},
+    external_agents::ExternalAgentKind,
     spaces::{
         db,
         derivation::{

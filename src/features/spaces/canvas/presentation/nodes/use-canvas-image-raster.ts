@@ -1,7 +1,7 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import { useDebounceFn, useThrottleFn } from "@vueuse/core";
 import { onScopeDispose, readonly, shallowRef } from "vue";
 
+import { logDesktopError as logError } from "../../../../../foundation/desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { ImageCanvasSize } from "../../../image-editing/canvas-image-renderer";
 import type { ImageEdit } from "../../../image-editing/image-edit";

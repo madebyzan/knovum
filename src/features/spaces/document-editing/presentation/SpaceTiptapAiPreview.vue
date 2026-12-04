@@ -4,7 +4,7 @@ import { nextTick, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { EditorContextReference } from "../../../../shared/contracts/generated/ai/EditorContextReference";
-import UiMarkdown from "../../../../shared/ui/UiMarkdown.vue";
+import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
 import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import UiSkeleton from "../../../../shared/ui/UiSkeleton.vue";
 import SpaceTiptapAiThinking from "./SpaceTiptapAiThinking.vue";

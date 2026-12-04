@@ -4,7 +4,7 @@ import {
   popupContextMenu,
   type ContextMenuItem,
   type PopupContextMenuOptions,
-} from "../../../foundation/context-menu/popup";
+} from "../../../foundation/desktop/context-menu/popup";
 
 export function spaceMenuItem(
   text: string,

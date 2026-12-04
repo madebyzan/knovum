@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/vue-3";
 import { useTextareaAutosize } from "@vueuse/core";
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { isVideoMediaUrl } from "../../../../shared/ui/markdown-media";
+import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
+import { isVideoMediaUrl } from "../../../../shared/rich-content/markdown-media";
 import {
   appendImagesBesideSingleImage,
   convertImageToEditorialSplit,

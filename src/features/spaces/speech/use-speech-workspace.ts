@@ -1,14 +1,14 @@
 import { computed, onScopeDispose, readonly, shallowRef, watch } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import { useSpeechVoices } from "../../../foundation/voices/use-speech-voices";
 import type { SpeechProjectSnapshot } from "../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import { useSpaceStore } from "../session/space-store";
-import { getSpeechProject, listSpeechProjects } from "./ipc";
 import type { NodeSpeechProjectType } from "./node-speech";
+import { getSpeechProject, listSpeechProjects } from "./speech-project-ipc";
 import { useSpeechGeneration } from "./use-speech-generation";
 import { useSpeechProjectCreation } from "./use-speech-project-creation";
 import { useSpeechProjectRevision, type SpeechRevisionInput } from "./use-speech-project-revision";
-import { useSpeechVoices } from "./use-speech-voices";
 
 export function useSpeechWorkspace(sourceNodeId: () => string, projectType: () => NodeSpeechProjectType) {
   const store = useSpaceStore();

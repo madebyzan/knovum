@@ -3,10 +3,10 @@ import { takeRight } from "es-toolkit";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { formatDurationMs } from "../../../../foundation/media/format-duration";
 import UiProgress from "../../../../shared/ui/UiProgress.vue";
 import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import type { SpaceMediaAnalysisPreview } from "../analysis-preview";
-import { formatDurationMs } from "../format-duration";
 
 const props = defineProps<{ preview: SpaceMediaAnalysisPreview }>();
 const { t } = useI18n();

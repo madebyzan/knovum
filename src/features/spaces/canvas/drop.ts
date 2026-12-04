@@ -1,4 +1,4 @@
-import type { FileDrop } from "../../../foundation/file-drop/events";
+import type { FileDrop } from "../../../foundation/desktop/file-drop/events";
 import { i18n } from "../../../foundation/i18n/instance";
 import { importSpaceBatch } from "../assets/import-batch";
 import { spaceImportContext } from "../assets/import-context";

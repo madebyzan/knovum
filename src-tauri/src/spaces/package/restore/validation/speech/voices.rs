@@ -59,7 +59,8 @@ pub(super) fn validate(
             .ok_or("Package voice profile is unavailable")?;
         if source_kind == "preset" {
             if row.engine_id != "moss_nano"
-                || row.model_spec_id != crate::spaces::speech::execution::MOSS_NANO_MODEL_SPEC_ID
+                || row.model_spec_id
+                    != crate::spaces::speech_studio::execution::MOSS_NANO_MODEL_SPEC_ID
                 || row
                     .preset_voice_id
                     .as_deref()
@@ -70,25 +71,28 @@ pub(super) fn validate(
                     "Package preset voice does not match the supported MossNano contract".into(),
                 );
             }
-            crate::spaces::speech::preset_voices::require(
+            crate::spaces::speech_studio::preset_voices::require(
                 row.preset_voice_id
                     .as_deref()
                     .ok_or("Package preset speaker is unavailable")?,
                 &row.language,
             )?;
-            let config =
-                crate::spaces::speech::contracts::parse_synthesis_config(&row.synthesis_config)?;
+            let config = crate::spaces::speech_studio::contracts::parse_synthesis_config(
+                &row.synthesis_config,
+            )?;
             if config.sample_rate != 48_000 {
                 return Err("MossNano voices require 48 kHz synthesis".into());
             }
         } else {
-            let config =
-                crate::spaces::speech::contracts::parse_synthesis_config(&row.synthesis_config)?;
-            let model = crate::spaces::speech::voice_candidates::VoiceModel::from_specification(
-                &row.model_spec_id,
+            let config = crate::spaces::speech_studio::contracts::parse_synthesis_config(
+                &row.synthesis_config,
             )?;
+            let model =
+                crate::spaces::speech_studio::voice_candidates::VoiceModel::from_specification(
+                    &row.model_spec_id,
+                )?;
             if row.engine_id != model.engine()
-                || (model == crate::spaces::speech::voice_candidates::VoiceModel::MossNano
+                || (model == crate::spaces::speech_studio::voice_candidates::VoiceModel::MossNano
                     && (source_kind != "reference"
                         || row.reference_text.is_some()
                         || row.design_description.is_some()))

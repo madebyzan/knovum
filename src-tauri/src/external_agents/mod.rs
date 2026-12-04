@@ -1,6 +1,7 @@
 pub(crate) mod artifacts;
 mod catalog;
 mod connection;
+pub(crate) mod contracts;
 pub mod conversation;
 mod direct_endpoints;
 pub mod discovery;
@@ -16,6 +17,10 @@ pub mod session;
 pub(crate) mod task;
 mod updates;
 
+pub use contracts::{
+    ExternalAgentConnectionKind, ExternalAgentDescriptor, ExternalAgentHelp,
+    ExternalAgentInstallation, ExternalAgentKind,
+};
 pub use discovery::detect_external_agent_installations;
 
 use tauri::{AppHandle, Manager};

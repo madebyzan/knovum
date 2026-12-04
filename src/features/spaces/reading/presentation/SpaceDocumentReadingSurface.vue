@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { computed, nextTick, onMounted, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
 import UiOutlineRail, { type UiOutlineItem } from "../../../../shared/ui/UiOutlineRail.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import { knowledgeLocationLabel } from "../../knowledge/model/location-label";

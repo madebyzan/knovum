@@ -2,12 +2,12 @@ import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { effectScope } from "vue";
 import type * as VueI18n from "vue-i18n";
 
+import type * as runObservation from "../../../../foundation/runs/resource-run-observation";
 import { deferred } from "../../../../shared/__tests__/support/deferred";
 import type { RunObservation } from "../../../../shared/contracts/generated/spaces/RunObservation";
 import type { TranslateVideoDubbingRequest } from "../../../../shared/contracts/generated/spaces/TranslateVideoDubbingRequest";
 import type { VideoTranslation } from "../../../../shared/contracts/generated/spaces/VideoTranslation";
-import type * as runObservation from "../../runs/resource-run-observation";
-import type * as ipc from "../ipc";
+import type * as ipc from "../speech-project-ipc";
 import { useVideoTranslationRun } from "../use-video-translation-run";
 
 const mocks = vi.hoisted(() => ({
@@ -17,8 +17,8 @@ const mocks = vi.hoisted(() => ({
   observeResourceRun: vi.fn<typeof runObservation.observeResourceRun>(),
   translateVideoDubbing: vi.fn<typeof ipc.translateVideoDubbing>(),
 }));
-vi.mock("../ipc", () => mocks);
-vi.mock("../../runs/resource-run-observation", () => ({
+vi.mock("../speech-project-ipc", () => mocks);
+vi.mock("../../../../foundation/runs/resource-run-observation", () => ({
   cancelResourceRun: mocks.cancelResourceRun,
   observeResourceRun: mocks.observeResourceRun,
 }));

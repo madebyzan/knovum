@@ -4,7 +4,7 @@ import { onClickOutside } from "@vueuse/core";
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { isComposing } from "../../../../foundation/dom/composition";
+import { isComposing } from "../../../../shared/dom/composition";
 import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
 import type { SpaceAiReferenceCandidate } from "../tiptap-space-references";
 import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";

@@ -52,7 +52,8 @@ fn base_builder() -> Builder<Wry> {
         .plugin(crate::object_storage::plugin())
         .plugin(ai::plugin())
         .plugin(extensions::plugin())
-        .plugin(spaces::plugin());
+        .plugin(spaces::plugin())
+        .plugin(crate::voices::plugin());
     dictation_builder(builder)
 }
 
@@ -116,6 +117,10 @@ fn finish(builder: Builder<Wry>) -> tauri::App<Wry> {
         .on_window_event(desktop::handle_window_event)
         .setup(|app| {
             desktop::install(app.handle());
+            #[cfg(knovum_supported_desktop)]
+            app.manage(crate::dictation::WindowFocusHook(
+                desktop::window::focus_main::<tauri::Wry>,
+            ));
             task_projection::install(app.handle());
             secrets::install(app.handle()).map_err(std::io::Error::other)?;
             crate::object_storage::install(app.handle()).map_err(std::io::Error::other)?;

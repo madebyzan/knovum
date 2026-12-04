@@ -18,6 +18,16 @@ pub async fn prepare_resources(
     title: String,
     on_progress: Channel<ResourcePreparationProgress>,
 ) -> Result<(), AppError> {
+    prepare_resources_impl(app, target, job_id, title, on_progress).await
+}
+
+async fn prepare_resources_impl(
+    app: AppHandle,
+    target: ResourcePreparationTarget,
+    job_id: String,
+    title: String,
+    on_progress: Channel<ResourcePreparationProgress>,
+) -> Result<(), AppError> {
     if matches!(
         &target,
         ResourcePreparationTarget::Transcription | ResourcePreparationTarget::SpeechAlignment

@@ -7,8 +7,8 @@ import {
   normalizeImageGroupLayout,
   resolveImageGroupColumns,
   type ImageGroupLayout,
-} from "../../../shared/ui/image-group-layout";
-import { formatDirectiveAttrs, matchDirectiveBlock } from "../../../shared/ui/markdown-directives";
+} from "../../../shared/rich-content/image-group-layout";
+import { formatDirectiveAttrs, matchDirectiveBlock } from "../../../shared/rich-content/markdown-directives";
 import {
   createImageGroupNormalizerPlugin,
   normalizeImageGroupsInState,

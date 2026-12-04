@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/vue-3";
 import { computed, shallowRef, watch } from "vue";
 
+import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
 import {
   formatImagePlainCaption,
   normalizeImageGroupLayout,
   resolveImageGroupColumns,
   type ImageGroupLayout,
   type LightboxImageItem,
-} from "../../../../shared/ui/image-group-layout";
+} from "../../../../shared/rich-content/image-group-layout";
 import {
   removeGroupImage,
   reorderGroupImage,

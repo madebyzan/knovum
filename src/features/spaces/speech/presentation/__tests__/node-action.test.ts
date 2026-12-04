@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { defineComponent, h, shallowRef, type PropType } from "vue";
 import { createI18n } from "vue-i18n";
 
-import { enMessages } from "../../../../../foundation/i18n/locales/locale-loader";
+import { enMessages } from "../../../../../locales/locale-loader";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { NodeSpeechOperation } from "../node-speech-operations";
 import SpaceNodeSpeechActions from "../SpaceNodeSpeechActions.vue";

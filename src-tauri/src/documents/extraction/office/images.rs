@@ -4,12 +4,12 @@ use office_oxide::ir::{Element, Image, List};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
+use crate::documents::extraction::coverage::{
+    MAX_COVERED_VISUALS, MAX_RESOURCE_BYTES, MAX_TOTAL_RESOURCE_BYTES,
+};
 use crate::documents::extraction::visual::{
     has_meaningful_raster_dimensions, is_meaningful_emu_size, is_meaningful_pixel_size,
     is_repeated_watermark_or_template, DocumentImage,
-};
-use crate::spaces::knowledge::model::document_coverage::{
-    MAX_COVERED_VISUALS, MAX_RESOURCE_BYTES, MAX_TOTAL_RESOURCE_BYTES,
 };
 
 #[derive(Default)]

@@ -3,7 +3,7 @@ import { ImageOff, Maximize2 } from "@lucide/vue";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { formatBytes } from "../../../../../foundation/format/bytes";
+import { formatBytes } from "../../../../../shared/format/bytes";
 import UiSkeleton from "../../../../../shared/ui/UiSkeleton.vue";
 import { spaceAssetSource } from "../../node-preview-source";
 import type { DocumentResourceProjection } from "./document-resource-projection";

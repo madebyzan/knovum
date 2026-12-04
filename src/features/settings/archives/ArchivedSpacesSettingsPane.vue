@@ -11,7 +11,7 @@ import UiButton from "../../../shared/ui/UiButton.vue";
 import UiSettingsEmptyState from "../../../shared/ui/UiSettingsEmptyState.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
 import UiSpinner from "../../../shared/ui/UiSpinner.vue";
-import SettingsLoadFailure from "../components/SettingsLoadFailure.vue";
+import SettingsLoadFailure from "../presentation/SettingsLoadFailure.vue";
 import ArchivedSpacesSettingsAction from "./ArchivedSpacesSettingsAction.vue";
 import { useArchiveSettings } from "./use-archive-settings";
 

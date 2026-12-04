@@ -2,8 +2,8 @@ import { platform } from "@tauri-apps/plugin-os";
 import { tinykeys } from "tinykeys";
 
 import type { AppCommand } from "../../shared/contracts/app-command";
-import { isEditableTarget } from "../dom/editable-target";
-import { isInteractiveTarget } from "../dom/interactive-target";
+import { isEditableTarget } from "../../shared/dom/editable-target";
+import { isInteractiveTarget } from "../../shared/dom/interactive-target";
 import { handleEditingChord } from "./editing-responder";
 import { runAppCommand } from "./run-app-command";
 import { EDITING_CHORDS, editingChordsReachWebView } from "./text-editing";

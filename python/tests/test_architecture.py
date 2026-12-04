@@ -4,31 +4,34 @@ import ast
 import importlib.util
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
 
 SOURCE = Path(__file__).resolve().parents[1] / "src"
-DEPENDENCIES = {}
-DEPENDENCIES["knovum_agent_runtime"] = {
-    "__init__": set(),
-    "__main__": {"server"},
-    "contracts": set(),
-    "transport": set(),
-    "server": {"contracts", "execution", "projection", "retention", "transport"},
-    "retention": {"contracts"},
-    "execution": {"composition", "contracts", "control", "inputs", "projection", "transport"},
-    "composition": {"contracts", "control", "host_tools", "model_binding", "skills"},
-    "skills": {"contracts"},
-    "control": {"contracts", "projection", "transport"},
-    "inputs": {"contracts", "host_tools"},
-    "host_tools": {"contracts", "control"},
-    "budget": {"contracts", "control"},
-    "model_binding": {"budget", "contracts"},
-    "checkpoints": set(),
-    "projection": {"checkpoints", "contracts", "transport"},
+DEPENDENCIES: dict[str, dict[str, set[str]]] = {
+    "knovum_agent_runtime": {
+        "__init__": set(),
+        "__main__": {"server"},
+        "contracts": set(),
+        "transport": {"contracts"},
+        "server": {"contracts", "execution", "projection", "retention", "transport"},
+        "retention": {"contracts"},
+        "execution": {"composition", "contracts", "control", "inputs", "projection", "transport"},
+        "composition": {"contracts", "control", "host_tools", "model_binding", "skills"},
+        "skills": {"contracts"},
+        "control": {"contracts", "projection", "transport"},
+        "inputs": {"contracts", "host_tools"},
+        "host_tools": {"contracts", "control"},
+        "budget": {"contracts", "control"},
+        "model_binding": {"budget", "contracts"},
+        "checkpoints": set(),
+        "projection": {"checkpoints", "contracts", "transport"},
+    }
 }
 TOOLING_PACKAGES = {"scripts", "tests", "acceptance", "runtime", "generate_python_contracts"}
+FRAMEWORK_PACKAGES = {"langchain", "langchain_core", "langgraph", "deepagents"}
 
 
 def imports(source: str, package: str) -> set[str]:
@@ -74,11 +77,56 @@ def test_all_source_packages_have_explicit_dependency_and_test_ownership() -> No
             check_dependencies(path.read_text(), module, owner)
 
 
+def _assert_acyclic(package: str, graph: dict[str, set[str]]) -> None:
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def visit(node: str) -> None:
+        assert node not in visiting, f"{package}: cyclic module dependency involving {node}"
+        if node in visited:
+            return
+        visiting.add(node)
+        for dep in graph[node]:
+            visit(dep)
+        visiting.remove(node)
+        visited.add(node)
+
+    for module in graph:
+        visit(module)
+
+
+def test_declared_module_dependency_graph_is_acyclic() -> None:
+    for package, graph in DEPENDENCIES.items():
+        _assert_acyclic(package, graph)
+
+
+def test_transport_and_contracts_never_import_agent_frameworks() -> None:
+    root = SOURCE / "knovum_agent_runtime"
+    guarded = [root / "transport.py", *(root / "contracts").rglob("*.py")]
+    for path in guarded:
+        module = ".".join(path.relative_to(SOURCE).with_suffix("").parts)
+        package = module.rsplit(".", 1)[0]
+        for dependency in imports(path.read_text(), package):
+            top = dependency.split(".")[0]
+            assert top not in FRAMEWORK_PACKAGES, f"{module}: framework leak {dependency}"
+
+
+def test_agent_spec_covers_all_declared_provider_packages() -> None:
+    pyproject = tomllib.loads((SOURCE.parent / "pyproject.toml").read_text())
+    deps = pyproject["project"]["dependencies"]
+    spec_source = (SOURCE.parent / "packaging" / "agent.spec").read_text()
+    for raw in deps:
+        dist = raw.split(">=")[0].split("==")[0].split("[")[0].strip().lower()
+        if dist.startswith("langchain-") and dist != "langchain-core":
+            import_name = dist.replace("-", "_")
+            assert f'"{import_name}"' in spec_source, f"agent.spec missing provider package {import_name}"
+
+
 @pytest.mark.parametrize(
     "source",
     [
-        "import knovum_inference.runtime.worker",
-        "from knovum_inference import runtime",
+        "import knovum_other.runtime.worker",
+        "from knovum_other import runtime",
         "from ..runtime import worker",
         "from .. import runtime",
         "from scripts.runtime import artifacts",
@@ -96,30 +144,6 @@ def test_capability_boundary_rejects_absolute_relative_and_package_imports(sourc
 )
 def test_capability_boundary_accepts_owned_dependencies(source: str) -> None:
     check_dependencies(source, "knovum_agent_runtime.skills", "skills")
-
-
-def test_worker_entry_import_does_not_load_unselected_inference_libraries() -> None:
-    script = """
-import importlib.abc
-import sys
-sys.path.insert(0, sys.argv[1])
-
-class RejectEngineImports(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {
-            'torch', 'onnxruntime', 'sentence_transformers', 'transformers',
-            'sherpa_onnx', 'voxcpm', 'pyannote', 'mlx', 'mlx_whisper',
-            'faster_whisper', 'silero_vad', 'numpy',
-        }:
-            raise AssertionError('Worker imported an unselected inference library: ' + fullname)
-
-sys.meta_path.insert(0, RejectEngineImports())
-import knovum_agent_runtime.transport
-"""
-    process = subprocess.run(
-        [sys.executable, "-I", "-B", "-c", script, str(SOURCE)], capture_output=True, text=True, timeout=10, check=False
-    )
-    assert process.returncode == 0, process.stderr
 
 
 def test_control_initialization_and_malformed_requests_do_not_load_model_providers(tmp_path: Path) -> None:

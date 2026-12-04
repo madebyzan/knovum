@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { FileUp } from "@lucide/vue";
-import { convertFileSrc } from "@tauri-apps/api/core";
-import { open } from "@tauri-apps/plugin-dialog";
 import { onScopeDispose, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
+import { openDesktopFileDialog as open } from "../../../../foundation/desktop/dialogs";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import SpeechMediaPlayer from "../../../../foundation/media/SpeechMediaPlayer.vue";
 import type { VideoDubbingOutputConfig } from "../../../../shared/contracts/generated/spaces/VideoDubbingOutputConfig";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import { parseDubbingSubtitles, type DubbingSubtitle } from "../dubbing-subtitles";
-import { readDubbingSubtitles } from "../video-delivery-ipc";
+import { loadDubbingSubtitles as readDubbingSubtitles } from "../use-video-delivery";
 import type { VideoLineDraft } from "../video-dubbing-draft";
-import SpeechMediaPlayer from "./SpeechMediaPlayer.vue";
 import VideoSpeakerBindings from "./VideoSpeakerBindings.vue";
 
 const config = defineModel<VideoDubbingOutputConfig>({ required: true });

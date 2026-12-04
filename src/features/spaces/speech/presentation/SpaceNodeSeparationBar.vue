@@ -4,12 +4,12 @@ import { ToolbarButton, ToolbarRoot } from "reka-ui";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { runStateLabelKey } from "../../../../foundation/runs/run-state-label";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import {
   CANVAS_ACTION_BAR_CLASSES,
   CANVAS_ACTION_BUTTON_CLASSES,
 } from "../../canvas/presentation/canvas-action-classes";
-import { runStateLabelKey } from "../../runs/run-state-label";
 import type { useSourceSeparation } from "../use-source-separation";
 
 const props = defineProps<{ separation: ReturnType<typeof useSourceSeparation> }>();

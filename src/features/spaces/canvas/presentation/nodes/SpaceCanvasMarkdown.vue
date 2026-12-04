@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import UiMarkdown from "../../../../../shared/ui/UiMarkdown.vue";
+import UiMarkdown from "../../../../../shared/rich-content/UiMarkdown.vue";
 import type { SpaceMarkdownPayload } from "../../../model/nodes/node-payload";
 import type { CanvasNodePresentationContext } from "../../preview/policy";
 import { nodePayloadWork } from "./canvas-node-work";

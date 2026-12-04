@@ -10,9 +10,18 @@ use tauri::{AppHandle, Manager};
 use tokio_util::sync::CancellationToken;
 
 use self::budget::{await_with_budget, ActivityClock, TimeoutBudget};
-use super::{artifacts as agent_artifacts, prompt::AgentPrompt, updates::AgentSessionUpdate};
-use crate::ai::{contracts::ExternalAgentKind, tasks::completion::TaskInput};
+use super::{
+    artifacts as agent_artifacts, prompt::AgentPrompt, updates::AgentSessionUpdate,
+    ExternalAgentKind,
+};
 use crate::foundation::app_error::{AppError, AppResult};
+
+pub(crate) struct ExternalAgentTaskInput {
+    pub(crate) system_prompt: String,
+    pub(crate) instruction: String,
+    pub(crate) text: String,
+    pub(crate) image: Option<PathBuf>,
+}
 
 /// Matches `streaming_http_client`'s 3-minute per-read idle ceiling so deep-reasoning turns are
 /// never cut off while thinking, with a 15-minute overall wall-clock cap for long-form text tasks.
@@ -117,7 +126,7 @@ async fn run_agent_session(app: &AppHandle, run: AgentSessionRun) -> AppResult<(
 pub(crate) async fn complete(
     app: &AppHandle,
     kind: ExternalAgentKind,
-    input: TaskInput,
+    input: ExternalAgentTaskInput,
     cancellation: CancellationToken,
     on_progress: Option<ProgressCallback>,
 ) -> AppResult<String> {
@@ -170,7 +179,7 @@ pub(crate) async fn complete(
 pub(crate) async fn complete_stream(
     app: &AppHandle,
     kind: ExternalAgentKind,
-    input: TaskInput,
+    input: ExternalAgentTaskInput,
     on_delta: Arc<dyn Fn(String) -> AppResult<()> + Send + Sync>,
     on_thinking: Arc<dyn Fn(String) -> AppResult<()> + Send + Sync>,
     cancellation: CancellationToken,
@@ -225,7 +234,7 @@ pub(crate) async fn complete_stream(
     let app_handle = app.clone();
     let workspace_dir = workspace.0.clone();
     let materialized = crate::foundation::blocking::run(move || {
-        crate::spaces::assets::markdown_media::materialize_local_media(
+        crate::documents::markdown_media::materialize_local_media(
             &app_handle,
             &output,
             &workspace_dir,
@@ -397,7 +406,7 @@ fn compact_excerpt(text: &str) -> String {
     }
 }
 
-fn task_prompt(input: &TaskInput) -> String {
+fn task_prompt(input: &ExternalAgentTaskInput) -> String {
     format!(
         "TASK POLICY:\n{}\n\nTASK:\n{}\n\nINPUT:\n{}",
         input.system_prompt, input.instruction, input.text

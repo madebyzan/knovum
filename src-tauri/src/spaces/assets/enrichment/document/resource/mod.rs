@@ -6,10 +6,10 @@ use std::{
 
 use sha2::{Digest, Sha256};
 
-use crate::spaces::assets::{asset_directory, authorize_spaces_asset};
-use crate::spaces::knowledge::model::document_coverage::{
+use crate::documents::extraction::coverage::{
     DocumentResource, MAX_RESOURCE_BYTES, MAX_RESOURCE_DIMENSION, MAX_RESOURCE_PIXELS,
 };
+use crate::spaces::assets::{asset_directory, authorize_spaces_asset};
 
 pub(super) enum ResourceError {
     Unsupported(String),

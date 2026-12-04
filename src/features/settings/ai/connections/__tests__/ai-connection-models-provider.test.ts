@@ -9,8 +9,8 @@ import {
   settingsLeaveCoordinatorKey,
   type SettingsLeaveCoordinator,
 } from "../../../../../shared/contracts/settings-leave";
-import AiModelEditor from "../../models/components/AiModelEditor.vue";
-import AiConnectionModels from "../components/AiConnectionModels.vue";
+import AiModelEditor from "../../models/presentation/AiModelEditor.vue";
+import AiConnectionModels from "../presentation/AiConnectionModels.vue";
 
 // The editor looks the model spec up; this wiring test only asserts which provider it asks about.
 vi.mock("../../../../../foundation/ai/model-spec", () => ({

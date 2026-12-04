@@ -9,7 +9,7 @@ import {
   normalizeSplitAlign,
   normalizeSplitRatio,
   normalizeSplitSide,
-} from "../../../shared/ui/editorial-split";
+} from "../../../shared/rich-content/editorial-split";
 import { editorialSplitMarkdownSpec } from "./tiptap-editorial-split-markdown";
 
 function isSplitControlTarget(target: EventTarget | null): boolean {

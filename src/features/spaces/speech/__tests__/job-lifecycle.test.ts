@@ -16,8 +16,10 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@tauri-apps/plugin-log", () => ({ error: mocks.logError }));
-vi.mock("../ipc", () => ({ cancelSpeechGeneration: mocks.cancel }));
-vi.mock("../signal-inspection-ipc", () => ({ inspectSpeechSignal: mocks.inspect }));
+vi.mock("../../../../foundation/voices/voice-ipc", () => ({ cancelSpeechGeneration: mocks.cancel }));
+vi.mock("../../../../foundation/voices/signal-inspection-ipc", () => ({
+  inspectSpeechSignal: mocks.inspect,
+}));
 vi.mock("../audiobook-script-import", () => ({ readNodeAudiobookScript: mocks.readScript }));
 
 import { deferred } from "../../../../shared/__tests__/support/deferred";

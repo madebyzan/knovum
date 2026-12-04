@@ -5,17 +5,17 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import {
-  OBJECT_STORAGE_ACCESS_KEY_ID,
-  OBJECT_STORAGE_SECRET_ACCESS_KEY,
-} from "../../../foundation/object-storage/object-storage-settings";
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiInput from "../../../shared/ui/UiInput.vue";
 import UiSettingsHeaderActions from "../../../shared/ui/UiSettingsHeaderActions.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
 import UiSpinner from "../../../shared/ui/UiSpinner.vue";
-import PreferenceField from "../components/PreferenceField.vue";
-import SecretPreferenceField from "../components/SecretPreferenceField.vue";
+import PreferenceField from "../presentation/PreferenceField.vue";
+import SecretPreferenceField from "../presentation/SecretPreferenceField.vue";
+import {
+  OBJECT_STORAGE_ACCESS_KEY_ID,
+  OBJECT_STORAGE_SECRET_ACCESS_KEY,
+} from "./store/object-storage-settings";
 import { useObjectStorageEditing } from "./use-object-storage-editing";
 
 const { t } = useI18n();

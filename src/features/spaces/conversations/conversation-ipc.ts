@@ -1,6 +1,7 @@
 import { Channel } from "@tauri-apps/api/core";
 
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
+import { requestRunControl } from "../../../foundation/runs/run-control";
 import type { ActiveConversationRun } from "../../../shared/contracts/generated/spaces/ActiveConversationRun";
 import type { Conversation } from "../../../shared/contracts/generated/spaces/Conversation";
 import type { ConversationDraft } from "../../../shared/contracts/generated/spaces/ConversationDraft";
@@ -11,7 +12,6 @@ import type { InspectedConversationUpload } from "../../../shared/contracts/gene
 import type { RunEvent } from "../../../shared/contracts/generated/spaces/RunEvent";
 import type { SaveConversationDraftRequest } from "../../../shared/contracts/generated/spaces/SaveConversationDraftRequest";
 import type { SubmitConversationTaskRequest } from "../../../shared/contracts/generated/spaces/SubmitConversationTaskRequest";
-import { requestRunControl } from "../runs/run-control";
 
 type ConversationTaskFinishedUpdate = Extract<ConversationTaskUpdate, { type: "finished" }>;
 

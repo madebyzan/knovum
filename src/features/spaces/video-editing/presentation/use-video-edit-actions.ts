@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { systemSansFamily } from "../../../../foundation/typography/system-font";
+import { systemSansFamily } from "../../../../foundation/preferences/system-font";
 import { registerVideoEditCommands } from "../../commands/video-edit-commands";
 import { editPoints } from "../edits/commit";
 import { duplicateSelectedItem } from "../edits/duplicate-selection";

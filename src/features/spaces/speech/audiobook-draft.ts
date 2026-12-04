@@ -1,10 +1,13 @@
 import { sumBy } from "es-toolkit";
 import type { DeepReadonly } from "vue";
 
+import {
+  deliveryInstructionIsValid,
+  voiceSupportsDeliveryInstruction,
+} from "../../../foundation/voices/voice-options";
 import type { SpeechProjectSnapshot } from "../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import type { VoiceLibraryRevision } from "../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import type { ImportedAudiobookScript } from "./audiobook-script";
-import { deliveryInstructionIsValid, voiceSupportsDeliveryInstruction } from "./voice-options";
 
 interface ParagraphDraft {
   key: string;

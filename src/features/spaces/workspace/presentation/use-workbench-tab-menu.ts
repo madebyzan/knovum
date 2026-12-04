@@ -1,6 +1,6 @@
 import { useI18n } from "vue-i18n";
 
-import type { ContextMenuItem } from "../../../../foundation/context-menu/popup";
+import type { ContextMenuItem } from "../../../../foundation/desktop/context-menu/popup";
 import { useSpaceStore } from "../../session/space-store";
 import { popupSpaceContextMenu, spaceMenuItem } from "../space-menu";
 import { useSpaceContextMenu } from "../use-space-context-menu";

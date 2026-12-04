@@ -1,0 +1,243 @@
+use super::{
+    presets::{
+        BAIDU_PRESETS, DASHSCOPE_PRESETS, DOUBAO_PRESETS, HUNYUAN_PRESETS, KLING_PRESETS,
+        MINIMAX_PRESETS, MOONSHOT_PRESETS, NO_PRESETS, QIANWENAI_PRESETS, SILICONFLOW_PRESETS,
+        STEPFUN_PRESETS, ZHIPU_PRESETS,
+    },
+    registry::{define_provider, ProviderDescriptor},
+};
+use crate::ai::contracts::{ExecutionCapability, ProviderKind};
+
+const TEXT: &[ExecutionCapability] = &[ExecutionCapability::TextGeneration];
+const TEXT_VISION: &[ExecutionCapability] = &[
+    ExecutionCapability::TextGeneration,
+    ExecutionCapability::VisionUnderstanding,
+];
+const TEXT_VISION_IMAGE: &[ExecutionCapability] = &[
+    ExecutionCapability::TextGeneration,
+    ExecutionCapability::VisionUnderstanding,
+    ExecutionCapability::ImageGeneration,
+];
+const TEXT_VISION_MEDIA: &[ExecutionCapability] = &[
+    ExecutionCapability::TextGeneration,
+    ExecutionCapability::VisionUnderstanding,
+    ExecutionCapability::ImageGeneration,
+    ExecutionCapability::VideoGeneration,
+];
+const MEDIA: &[ExecutionCapability] = &[
+    ExecutionCapability::ImageGeneration,
+    ExecutionCapability::VideoGeneration,
+];
+
+pub(super) const PROVIDERS: &[ProviderDescriptor] = &[
+    define_provider(
+        ProviderKind::OpenAi,
+        "OpenAI",
+        "https://api.openai.com/v1/",
+        NO_PRESETS,
+        TEXT_VISION_IMAGE,
+    ),
+    define_provider(
+        ProviderKind::OpenAiCompatible,
+        "OpenAI-compatible",
+        "",
+        NO_PRESETS,
+        TEXT_VISION_IMAGE,
+    ),
+    define_provider(
+        ProviderKind::Anthropic,
+        "Anthropic",
+        "https://api.anthropic.com/",
+        NO_PRESETS,
+        TEXT_VISION,
+    ),
+    define_provider(
+        ProviderKind::Gemini,
+        "Google Gemini",
+        "https://generativelanguage.googleapis.com/v1beta/",
+        NO_PRESETS,
+        TEXT_VISION_MEDIA,
+    ),
+    define_provider(
+        ProviderKind::OpenRouter,
+        "OpenRouter",
+        "https://openrouter.ai/api/v1/",
+        NO_PRESETS,
+        TEXT_VISION_MEDIA,
+    ),
+    define_provider(
+        ProviderKind::DashScope,
+        "Alibaba Cloud Model Studio",
+        "https://dashscope.aliyuncs.com/compatible-mode/v1/",
+        DASHSCOPE_PRESETS,
+        TEXT_VISION_MEDIA,
+    ),
+    define_provider(
+        ProviderKind::QianwenAi,
+        "Qianwen AI",
+        "https://maas.qianwenaiapi.com/compatible-mode/v1/",
+        QIANWENAI_PRESETS,
+        TEXT_VISION_MEDIA,
+    ),
+    define_provider(
+        ProviderKind::DeepSeek,
+        "DeepSeek",
+        "https://api.deepseek.com/",
+        NO_PRESETS,
+        TEXT_VISION,
+    ),
+    define_provider(
+        ProviderKind::Grok,
+        "xAI",
+        "https://api.x.ai/v1/",
+        NO_PRESETS,
+        TEXT_VISION_MEDIA,
+    ),
+    define_provider(
+        ProviderKind::Groq,
+        "Groq",
+        "https://api.groq.com/openai/v1/",
+        NO_PRESETS,
+        TEXT_VISION,
+    ),
+    define_provider(
+        ProviderKind::Mistral,
+        "Mistral AI",
+        "https://api.mistral.ai/v1/",
+        NO_PRESETS,
+        TEXT_VISION,
+    ),
+    define_provider(
+        ProviderKind::Together,
+        "Together AI",
+        "https://api.together.xyz/v1/",
+        NO_PRESETS,
+        TEXT_VISION_MEDIA,
+    ),
+    define_provider(
+        ProviderKind::StepFun,
+        "StepFun",
+        "https://api.stepfun.com/v1/",
+        STEPFUN_PRESETS,
+        TEXT_VISION,
+    ),
+    define_provider(
+        ProviderKind::Moonshot,
+        "Moonshot AI",
+        "https://api.moonshot.cn/v1/",
+        MOONSHOT_PRESETS,
+        TEXT_VISION,
+    ),
+    define_provider(
+        ProviderKind::Doubao,
+        "ByteDance ModelArk",
+        "https://ark.cn-beijing.volces.com/api/v3/",
+        DOUBAO_PRESETS,
+        TEXT_VISION_MEDIA,
+    ),
+    define_provider(
+        ProviderKind::Zhipu,
+        "Zhipu AI",
+        "https://open.bigmodel.cn/api/paas/v4/",
+        ZHIPU_PRESETS,
+        TEXT_VISION_MEDIA,
+    ),
+    define_provider(
+        ProviderKind::SiliconFlow,
+        "SiliconFlow",
+        "https://api.siliconflow.cn/v1/",
+        SILICONFLOW_PRESETS,
+        TEXT_VISION_MEDIA,
+    ),
+    define_provider(
+        ProviderKind::MiniMax,
+        "MiniMax",
+        "https://api.minimax.cn/v1/",
+        MINIMAX_PRESETS,
+        TEXT_VISION_MEDIA,
+    ),
+    define_provider(
+        ProviderKind::Kling,
+        "Kling AI",
+        "https://api-beijing.klingai.com/",
+        KLING_PRESETS,
+        MEDIA,
+    ),
+    define_provider(
+        ProviderKind::Ollama,
+        "Ollama",
+        "http://localhost:11434/",
+        NO_PRESETS,
+        TEXT_VISION,
+    ),
+    define_provider(
+        ProviderKind::Perplexity,
+        "Perplexity AI",
+        "https://api.perplexity.ai/",
+        NO_PRESETS,
+        TEXT_VISION,
+    ),
+    define_provider(
+        ProviderKind::Cohere,
+        "Cohere",
+        "https://api.cohere.ai/compatibility/v1/",
+        NO_PRESETS,
+        TEXT_VISION,
+    ),
+    define_provider(
+        ProviderKind::Baidu,
+        "Baidu Qianfan",
+        "https://qianfan.baidubce.com/v2/",
+        BAIDU_PRESETS,
+        TEXT_VISION_IMAGE,
+    ),
+    define_provider(
+        ProviderKind::Hunyuan,
+        "Tencent TokenHub",
+        "https://tokenhub.tencentmaas.com/v1/",
+        HUNYUAN_PRESETS,
+        TEXT_VISION_MEDIA,
+    ),
+    define_provider(
+        ProviderKind::Baichuan,
+        "Baichuan AI",
+        "https://api.baichuan-ai.com/v1/",
+        NO_PRESETS,
+        TEXT,
+    ),
+    define_provider(
+        ProviderKind::SenseNova,
+        "SenseNova",
+        "https://token.sensenova.cn/v1/",
+        NO_PRESETS,
+        TEXT_VISION_IMAGE,
+    ),
+    define_provider(
+        ProviderKind::Spark,
+        "iFlytek Spark",
+        "https://spark-api-open.xf-yun.com/v1/",
+        NO_PRESETS,
+        TEXT_VISION,
+    ),
+    define_provider(
+        ProviderKind::Cerebras,
+        "Cerebras",
+        "https://api.cerebras.ai/v1/",
+        NO_PRESETS,
+        TEXT_VISION,
+    ),
+    define_provider(
+        ProviderKind::Fireworks,
+        "Fireworks AI",
+        "https://api.fireworks.ai/inference/v1/",
+        NO_PRESETS,
+        TEXT_VISION,
+    ),
+    define_provider(
+        ProviderKind::LmStudio,
+        "LM Studio",
+        "http://localhost:1234/v1/",
+        NO_PRESETS,
+        TEXT_VISION,
+    ),
+];

@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
-import type { SpaceMediaPlaybackState } from "../../../media/playback";
+import type { SpaceMediaPlaybackState } from "../../../../../foundation/media/playback";
 import SpaceMediaPlayer from "../../../media/presentation/SpaceMediaPlayer.vue";
 import type { SpaceMediaPayload } from "../../../model/nodes/capabilities";
 import { useSpaceStore } from "../../../session/space-store";

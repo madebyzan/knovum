@@ -37,7 +37,10 @@ pub(super) fn validate(
         let source = nodes
             .get(row.source_node_id.as_str())
             .ok_or("Package speech source node is unavailable")?;
-        crate::spaces::speech::project_source::validate_kind(&source.kind, &row.project_type)?;
+        crate::spaces::speech_studio::project_source::validate_kind(
+            &source.kind,
+            &row.project_type,
+        )?;
         required(&row.title, 200, "Speech project title")?;
         if row.created_at < 0 || row.updated_at < row.created_at {
             return Err("Package speech project timestamps are invalid".into());
@@ -69,8 +72,8 @@ pub(super) fn validate(
             .get(row.project_id.as_str())
             .ok_or("Package speech revision owner is unavailable")?;
         let config =
-            crate::spaces::speech::project_config::parse(project_type, &row.output_config)?;
-        if let crate::spaces::speech::project_config::ProjectOutputConfig::Audiobook(config) =
+            crate::spaces::speech_studio::project_config::parse(project_type, &row.output_config)?;
+        if let crate::spaces::speech_studio::project_config::ProjectOutputConfig::Audiobook(config) =
             &config
         {
             for role in &config.roles {
@@ -80,12 +83,12 @@ pub(super) fn validate(
                 .get(row.id.as_str())
                 .map(Vec::as_slice)
                 .unwrap_or(&[]);
-            crate::spaces::speech::project_config::validate_chapter_order(
+            crate::spaces::speech_studio::project_config::validate_chapter_order(
                 config,
                 ordered.iter().map(|segment| segment.chapter_key.as_deref()),
             )?;
             for segment in ordered {
-                let role_voice = crate::spaces::speech::project_config::role_voice(
+                let role_voice = crate::spaces::speech_studio::project_config::role_voice(
                     config,
                     segment.speaker_key.as_deref(),
                 )?;
@@ -101,7 +104,7 @@ pub(super) fn validate(
             {
                 return Err("Package audiobook contains video source metadata".into());
             }
-        } else if let crate::spaces::speech::project_config::ProjectOutputConfig::VideoDubbing(
+        } else if let crate::spaces::speech_studio::project_config::ProjectOutputConfig::VideoDubbing(
             config,
         ) = &config
         {
@@ -130,7 +133,7 @@ pub(super) fn validate(
                 .map(Vec::as_slice)
                 .unwrap_or(&[]);
             for segment in ordered {
-                crate::spaces::speech::video_config::validate_timing(
+                crate::spaces::speech_studio::video_config::validate_timing(
                     config,
                     segment.target_start_ms,
                     segment.target_end_ms,

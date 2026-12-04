@@ -3,12 +3,12 @@ import { useI18n } from "vue-i18n";
 
 import { preferredLocalModel } from "../../../foundation/ai/local-model-choice";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import { cancelResourceRun, observeResourceRun } from "../../../foundation/runs/resource-run-observation";
+import { runStateLabelKey } from "../../../foundation/runs/run-state-label";
+import { isRunTerminal } from "../../../foundation/runs/run-terminal-state";
 import type { LocalModelId } from "../../../shared/contracts/generated/ai/LocalModelId";
 import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
 import type { SpeechMediaSource } from "../../../shared/contracts/generated/spaces/SpeechMediaSource";
-import { cancelResourceRun, observeResourceRun } from "../runs/resource-run-observation";
-import { runStateLabelKey } from "../runs/run-state-label";
-import { isRunTerminal } from "../runs/run-terminal-state";
 import { getLatestSourceSeparationRun, startSpeechSourceSeparation } from "./source-separation-ipc";
 
 export function useSourceSeparation() {

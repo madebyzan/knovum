@@ -1,17 +1,19 @@
 import { computed, reactive, toRef, watch, type Ref } from "vue";
 
+import { useVoiceCandidateForm } from "../../../../foundation/voices/use-voice-candidate-form";
+import { useVoiceReferenceEditor } from "../../../../foundation/voices/use-voice-reference-editor";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { speakerReferences, type SpeakerReference } from "../speaker-references";
-import { useVoiceCandidateForm } from "../use-voice-candidate-form";
-import { useVoiceReferenceEditor } from "../use-voice-reference-editor";
 
 export function useCanvasVoiceClone(node: Readonly<Ref<SpaceCanvasNode>>) {
   const form = reactive(useVoiceCandidateForm(() => "reference"));
   const reference = reactive(
     useVoiceReferenceEditor(
       {
-        get sourceNode() {
-          return node.value;
+        get sourceMedia() {
+          const data = node.value.data;
+          if ((data.kind !== "audio" && data.kind !== "video") || !data.assetPath) return undefined;
+          return { kind: data.kind, assetPath: data.assetPath, sourceRevision: data.sourceRevision };
         },
         get language() {
           return form.language;

@@ -1,16 +1,16 @@
 import { computed, shallowRef, watch, type DeepReadonly } from "vue";
 
+import {
+  defaultVoiceRevisionId,
+  deliveryInstructionIsValid,
+  voiceSupportsDeliveryInstruction,
+} from "../../../foundation/voices/voice-options";
 import type { SaveSpeechProjectRevisionRequest } from "../../../shared/contracts/generated/spaces/SaveSpeechProjectRevisionRequest";
 import type { SpeechProjectSnapshot } from "../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import type { VoiceLibraryRevision } from "../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import type { WavPrecision } from "../../../shared/contracts/generated/spaces/WavPrecision";
 import { usePronunciationLexicon } from "./use-pronunciation-lexicon";
 import { useSpeechDraftChanges } from "./use-speech-draft-changes";
-import {
-  defaultVoiceRevisionId,
-  deliveryInstructionIsValid,
-  voiceSupportsDeliveryInstruction,
-} from "./voice-options";
 
 export function useShortDubbingDraft(
   project: () => DeepReadonly<SpeechProjectSnapshot>,

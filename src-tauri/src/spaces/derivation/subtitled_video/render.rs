@@ -121,7 +121,7 @@ pub(super) fn ffmpeg_arguments(source: &str, subtitle_name: &str) -> Result<Vec<
         "-map".into(),
         "0:a?".into(),
         "-c:v".into(),
-        video_output::platform_h264_encoder()?.into(),
+        crate::media::ffmpeg::platform_h264_encoder()?.into(),
         "-b:v".into(),
         "8M".into(),
         "-maxrate".into(),
