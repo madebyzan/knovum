@@ -38,12 +38,8 @@ async function importDroppedAssets(spaceId: string, paths: string[], origin: Can
 }
 
 async function importDroppedCanvases(paths: string[]) {
-  const failures: unknown[] = [];
-  for (const path of paths) {
-    // oxlint-disable-next-line eslint/no-await-in-loop -- Each import commits against the edit revision the previous one produced.
-    await importJsonCanvasPath(path).catch((error: unknown) => failures.push(error));
-  }
-  return failures;
+  const outcomes = await Promise.allSettled(paths.map((path) => importJsonCanvasPath(path)));
+  return outcomes.flatMap((outcome) => (outcome.status === "rejected" ? [outcome.reason] : []));
 }
 
 function throwImportFailures(failures: unknown[]) {
