@@ -1,0 +1,45 @@
+{
+  "title": "MCP Clients",
+  "description": "Let coding agents on this computer, such as Claude Code, search and read a Space over MCP. Each client asks once, and you choose the Space it can use.",
+  "enabled": {
+    "label": "Allow MCP clients",
+    "description": "Knovum accepts connections from this computer only."
+  },
+  "port": {
+    "label": "Port",
+    "description": "Changing the port signs every client out."
+  },
+  "listenFailed": "Knovum could not listen on this port: {error}",
+  "connect": {
+    "label": "Connect Claude Code",
+    "description": "Run this command, then use /mcp in Claude Code to sign in."
+  },
+  "clients": {
+    "title": "Connected clients",
+    "empty": "No client is connected.",
+    "lastUsed": "Last used {date}",
+    "unavailableSpace": "Unavailable Space",
+    "readOnly": "Read only",
+    "readWrite": "Read and write"
+  },
+  "revoke": {
+    "action": "Revoke",
+    "title": "Revoke {client}?",
+    "description": "The client loses access to {space} immediately and must ask again to reconnect.",
+    "failed": "The client could not be revoked"
+  },
+  "consent": {
+    "title": "Allow {client} to use Knovum?",
+    "description": "A program on this computer is asking to use one Space. Knovum will send the answer to {host}.",
+    "space": "Space",
+    "write": {
+      "label": "Allow changes",
+      "description": "The client asked to create and edit items in this Space."
+    },
+    "readOnly": "The client can search and read this Space but cannot change it.",
+    "allow": "Allow",
+    "deny": "Deny",
+    "failed": "The request could not be answered"
+  },
+  "saveFailed": "MCP client settings could not be saved"
+}

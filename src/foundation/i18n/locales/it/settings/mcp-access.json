@@ -1,0 +1,45 @@
+{
+  "title": "Client MCP",
+  "description": "Consenti agli agenti di programmazione di questo computer, come Claude Code, di cercare e leggere uno Spazio tramite MCP. Ogni client chiede una sola volta e sei tu a scegliere lo Spazio che può usare.",
+  "enabled": {
+    "label": "Consenti client MCP",
+    "description": "Knovum accetta solo connessioni da questo computer."
+  },
+  "port": {
+    "label": "Porta",
+    "description": "Cambiando la porta tutti i client vengono disconnessi."
+  },
+  "listenFailed": "Knovum non è riuscito a mettersi in ascolto su questa porta: {error}",
+  "connect": {
+    "label": "Collega Claude Code",
+    "description": "Esegui questo comando, poi usa /mcp in Claude Code per accedere."
+  },
+  "clients": {
+    "title": "Client connessi",
+    "empty": "Nessun client connesso.",
+    "lastUsed": "Ultimo utilizzo: {date}",
+    "unavailableSpace": "Spazio non disponibile",
+    "readOnly": "Sola lettura",
+    "readWrite": "Lettura e scrittura"
+  },
+  "revoke": {
+    "action": "Revoca",
+    "title": "Revocare {client}?",
+    "description": "Il client perde subito l’accesso a {space} e dovrà chiederlo di nuovo per ricollegarsi.",
+    "failed": "Impossibile revocare il client"
+  },
+  "consent": {
+    "title": "Consentire a {client} di usare Knovum?",
+    "description": "Un programma su questo computer chiede di usare uno Spazio. Knovum invierà la risposta a {host}.",
+    "space": "Spazio",
+    "write": {
+      "label": "Consenti modifiche",
+      "description": "Il client ha chiesto di creare e modificare elementi in questo Spazio."
+    },
+    "readOnly": "Il client può cercare e leggere questo Spazio, ma non modificarlo.",
+    "allow": "Consenti",
+    "deny": "Nega",
+    "failed": "Impossibile rispondere alla richiesta"
+  },
+  "saveFailed": "Impossibile salvare le impostazioni dei client MCP"
+}

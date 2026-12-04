@@ -324,6 +324,12 @@ Source/model identities, controls and platform acceptance remain in the owning m
 - `rmcp` owns MCP client/server and OAuth protocol behavior; `agent-client-protocol` owns desktop
   Agent sessions. Knovum adds bounded transport, credential storage and Space authorization rather
   than implementing either protocol.
+- No maintained Rust crate provides the MCP client listener's authorization server.
+  `oxide-auth`/`oxide-auth-axum` cover the code flow and PKCE but not RFC 8707 resource binding,
+  RFC 9207 `iss`, dynamic registration, consent decided asynchronously in another window, or digested
+  persistent tokens, and the core has not released since 2024; `rmcp`, `oauth2` and `openidconnect`
+  are client libraries. Knovum keeps that server to thin endpoint glue, using `oauth2` for PKCE S256
+  verification and token/error response types, `ring` for randomness and `sha2` for digests.
 - Gitoxide reads reviewed HTTPS Git objects without shelling out to Git or honoring ambient user Git
   configuration. `yaml-rust2`, `iri-string` and Unicode normalization own their standard parsing and
   identity responsibilities.

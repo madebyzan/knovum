@@ -102,6 +102,14 @@ Knovum includes a Builtin Agent that can plan with todos, research your Space re
 
 Knovum exposes your Space to compatible desktop Agents through a loopback-only MCP server, and can connect outbound MCP servers as Agent extensions. Skills, plugins, connectors, and apps can be managed in one place.
 
+Coding agents that run outside Knovum, such as Claude Code, can use a Space once you turn on **Settings › MCP Clients**:
+
+```bash
+claude mcp add --transport http knovum http://127.0.0.1:47821/mcp
+```
+
+Then run `/mcp` in Claude Code and authenticate. Knovum asks which Space the client may use; access is read-only unless you allow changes.
+
 ## Local-first by design
 
 Your knowledge library is stored on your device: Spaces, files, extracted text, search indexes, and backups stay in local application data. Knovum does not require an account and does not run a Knovum cloud service.

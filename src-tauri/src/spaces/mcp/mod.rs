@@ -5,12 +5,14 @@ mod action_tools;
 pub(crate) mod agent_server;
 pub(crate) mod agent_turn;
 mod arguments;
+pub(crate) mod client_access;
 mod extensions;
 mod node_asset;
 mod query;
 mod read_tools;
 mod run_tools;
 mod support;
+mod surface;
 mod transport;
 
 use super::authorization;
@@ -21,6 +23,7 @@ struct SpaceMcpServer {
     app: AppHandle,
     space_scope: Option<String>,
     turns: agent_turn::AgentTurns,
+    tools: surface::ToolSurface,
 }
 
 impl SpaceMcpServer {
@@ -49,6 +52,9 @@ impl rmcp::ServerHandler for SpaceMcpServer {
         Ok(self.tool_listing())
     }
     fn get_tool(&self, name: &str) -> Option<rmcp::model::Tool> {
+        if !self.tools.offers(name) {
+            return None;
+        }
         Self::tool_router().get(name).cloned().or_else(|| {
             self.extension_tools()
                 .into_iter()

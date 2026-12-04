@@ -1,0 +1,45 @@
+{
+  "title": "MCP-Clients",
+  "description": "Erlaube Coding-Agenten auf diesem Computer, etwa Claude Code, einen Bereich über MCP zu durchsuchen und zu lesen. Jeder Client fragt einmal, und du wählst den Bereich, den er nutzen darf.",
+  "enabled": {
+    "label": "MCP-Clients erlauben",
+    "description": "Knovum nimmt nur Verbindungen von diesem Computer an."
+  },
+  "port": {
+    "label": "Port",
+    "description": "Wenn du den Port änderst, werden alle Clients abgemeldet."
+  },
+  "listenFailed": "Knovum konnte auf diesem Port nicht lauschen: {error}",
+  "connect": {
+    "label": "Claude Code verbinden",
+    "description": "Führe diesen Befehl aus und melde dich dann in Claude Code mit /mcp an."
+  },
+  "clients": {
+    "title": "Verbundene Clients",
+    "empty": "Kein Client ist verbunden.",
+    "lastUsed": "Zuletzt verwendet: {date}",
+    "unavailableSpace": "Nicht verfügbarer Bereich",
+    "readOnly": "Nur lesen",
+    "readWrite": "Lesen und schreiben"
+  },
+  "revoke": {
+    "action": "Widerrufen",
+    "title": "{client} widerrufen?",
+    "description": "Der Client verliert sofort den Zugriff auf {space} und muss erneut anfragen, um sich zu verbinden.",
+    "failed": "Der Client konnte nicht widerrufen werden"
+  },
+  "consent": {
+    "title": "{client} die Nutzung von Knovum erlauben?",
+    "description": "Ein Programm auf diesem Computer möchte einen Bereich nutzen. Knovum sendet die Antwort an {host}.",
+    "space": "Bereich",
+    "write": {
+      "label": "Änderungen erlauben",
+      "description": "Der Client möchte in diesem Bereich Elemente erstellen und bearbeiten."
+    },
+    "readOnly": "Der Client kann diesen Bereich durchsuchen und lesen, aber nicht ändern.",
+    "allow": "Erlauben",
+    "deny": "Ablehnen",
+    "failed": "Die Anfrage konnte nicht beantwortet werden"
+  },
+  "saveFailed": "Die MCP-Client-Einstellungen konnten nicht gespeichert werden"
+}

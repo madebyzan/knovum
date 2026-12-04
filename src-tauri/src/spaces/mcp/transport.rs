@@ -3,7 +3,7 @@ use std::sync::OnceLock;
 use axum::{
     body::{to_bytes, Body},
     extract::State,
-    http::{header, Request, StatusCode},
+    http::{header, HeaderMap, Request, StatusCode},
     middleware::{self, Next},
     response::Response,
     Router,
@@ -18,10 +18,10 @@ use rmcp::transport::streamable_http_server::{
 use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
-use super::SpaceMcpServer;
+use super::{surface::ToolSurface, SpaceMcpServer};
 
-const MCP_HOST: &str = "127.0.0.1";
-const MCP_PATH: &str = "/mcp";
+pub(super) const MCP_HOST: &str = "127.0.0.1";
+pub(super) const MCP_PATH: &str = "/mcp";
 const MAX_MCP_BODY_BYTES: usize = 8 * 1024 * 1024;
 
 #[derive(Clone)]
@@ -52,18 +52,13 @@ pub(super) fn router(
     turns: super::agent_turn::AgentTurns,
     cancellation: CancellationToken,
 ) -> Router {
-    let mcp_transport: StreamableHttpService<SpaceMcpServer, LocalSessionManager> =
-        StreamableHttpService::new(
-            move || {
-                Ok(SpaceMcpServer {
-                    app: app.clone(),
-                    space_scope: space_scope.clone(),
-                    turns: turns.clone(),
-                })
-            },
-            Default::default(),
-            StreamableHttpServerConfig::default().with_cancellation_token(cancellation),
-        );
+    let mcp_transport = service(
+        app,
+        space_scope,
+        turns,
+        ToolSurface::DesktopAgent,
+        cancellation,
+    );
     let guard = GuardState {
         expected_host: format!("{MCP_HOST}:{port}"),
         token,
@@ -71,6 +66,27 @@ pub(super) fn router(
     Router::new()
         .nest_service(MCP_PATH, mcp_transport)
         .layer(middleware::from_fn_with_state(guard, guard_request))
+}
+
+pub(super) fn service(
+    app: AppHandle,
+    space_scope: Option<String>,
+    turns: super::agent_turn::AgentTurns,
+    tools: ToolSurface,
+    cancellation: CancellationToken,
+) -> StreamableHttpService<SpaceMcpServer, LocalSessionManager> {
+    StreamableHttpService::new(
+        move || {
+            Ok(SpaceMcpServer {
+                app: app.clone(),
+                space_scope: space_scope.clone(),
+                turns: turns.clone(),
+                tools,
+            })
+        },
+        Default::default(),
+        StreamableHttpServerConfig::default().with_cancellation_token(cancellation),
+    )
 }
 
 pub(super) fn endpoint(port: u16) -> String {
@@ -90,17 +106,7 @@ async fn validate_request(
     guard: &GuardState,
     request: Request<Body>,
 ) -> Result<Request<Body>, StatusCode> {
-    if request.headers().contains_key(header::ORIGIN) {
-        return Err(StatusCode::FORBIDDEN);
-    }
-    let host_ok = request
-        .headers()
-        .get(header::HOST)
-        .and_then(|value| value.to_str().ok())
-        .is_some_and(|host| host == guard.expected_host);
-    if !host_ok {
-        return Err(StatusCode::FORBIDDEN);
-    }
+    require_local_request(request.headers(), &guard.expected_host)?;
     let expected = format!("Bearer {}", guard.token);
     let authorized = request
         .headers()
@@ -110,6 +116,29 @@ async fn validate_request(
     if !authorized {
         return Err(StatusCode::UNAUTHORIZED);
     }
+    bound_body(request).await
+}
+
+/// Browsers attach `Origin` to cross-site requests and a rebinding attack arrives with a foreign
+/// `Host`, so a loopback listener answers neither.
+pub(super) fn require_local_request(
+    headers: &HeaderMap,
+    expected_host: &str,
+) -> Result<(), StatusCode> {
+    if headers.contains_key(header::ORIGIN) {
+        return Err(StatusCode::FORBIDDEN);
+    }
+    let host_ok = headers
+        .get(header::HOST)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|host| host == expected_host);
+    if !host_ok {
+        return Err(StatusCode::FORBIDDEN);
+    }
+    Ok(())
+}
+
+pub(super) async fn bound_body(request: Request<Body>) -> Result<Request<Body>, StatusCode> {
     if let Some(length) = request
         .headers()
         .get(header::CONTENT_LENGTH)

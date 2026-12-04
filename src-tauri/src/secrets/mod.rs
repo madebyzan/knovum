@@ -37,7 +37,7 @@ fn validate_key(secret_key: &str) -> Result<(), String> {
     }
 }
 
-async fn database() -> Result<&'static SqlitePool, String> {
+pub(crate) async fn database() -> Result<&'static SqlitePool, String> {
     let app = APP
         .get()
         .ok_or_else(|| "secret database is not initialized".to_owned())?;

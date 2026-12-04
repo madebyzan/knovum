@@ -24,6 +24,17 @@ Credential nodes must never gain `text`, `plainText`, `document`, URL or asset f
 
 Capability checks that need a credential run when the user opens the relevant action, not when a canvas node or toolbar mounts. Credential database reads require no OS authorization dialog. The former Keychain-backed `secrets.vault` is not read or migrated by the new contract; users must re-enter credentials. Do not silently import obsolete credentials or delete the old file as a side effect of opening the new database.
 
+## MCP client authorizations
+
+The MCP client listener keeps its state in its own `secrets.db` tables
+(`0002_mcp_client_access.sql`): the listener setting, dynamically registered public clients,
+authorizations (client, Space, scope, bound resource URI and Run) and their tokens. Access tokens,
+refresh tokens and authorization codes are random 256-bit values that leave Knovum only in the
+OAuth response; the database holds their SHA-256 digests, and codes live in memory for one minute.
+A refresh token is deleted the moment it is presented. Revoking an authorization deletes every token
+issued for it. Registrations that never completed an authorization are removed after a day. Nothing
+in these tables is readable from the WebView, which sees client names, Spaces and last use only.
+
 ## Agent connector accounts
 
 A service is connected once. An authorization is identified by the connector it belongs to, so

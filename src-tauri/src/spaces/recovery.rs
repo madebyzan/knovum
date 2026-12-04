@@ -16,6 +16,7 @@ pub(super) fn start(app: AppHandle) {
                 super::structure::reclamation::start(app.clone());
                 super::conversations::recover_tasks(app.clone());
                 super::external_conversations::recover(app.clone());
+                super::mcp::client_access::start(app.clone());
                 crate::ai::models::profile::prepare(app);
             }
             Err(error) => log::error!("Space runtime initialization failed: {error}"),

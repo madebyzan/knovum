@@ -12,6 +12,7 @@ import "vue-sonner/style.css";
 import ApplicationUpdates from "./app/ApplicationUpdates.vue";
 import DictationOverlay from "./features/dictation/DictationOverlay.vue";
 import { showBackupMaintenanceNotice } from "./features/settings/backup/maintenance-notice";
+import McpClientConsentDialog from "./features/settings/mcp-access/McpClientConsentDialog.vue";
 import { useSpaceArchiveSettings } from "./features/spaces/assets/use-space-archive-settings";
 import {
   registerVoiceLibraryRunNavigation,
@@ -73,6 +74,7 @@ watch(
       />
       <ApplicationUpdates />
       <DictationOverlay v-if="dictationSupported" />
+      <McpClientConsentDialog />
       <UiConfirmAction />
       <Toaster :theme="theme" position="bottom-right" :visible-toasts="4" close-button />
     </TooltipProvider>

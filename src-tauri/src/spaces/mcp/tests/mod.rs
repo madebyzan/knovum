@@ -118,3 +118,44 @@ fn tier_one_mcp_tools_are_aligned_and_specialized_actions_stay_progressive() {
         );
     }
 }
+
+#[test]
+fn mcp_client_surfaces_offer_only_the_tools_their_scope_allows() {
+    use super::surface::ToolSurface;
+    let offered = |surface: ToolSurface| -> Vec<String> {
+        let mut names: Vec<String> = super::SpaceMcpServer::tool_router()
+            .list_all()
+            .into_iter()
+            .map(|tool| tool.name.into_owned())
+            .filter(|name| surface.offers(name))
+            .collect();
+        names.sort();
+        names
+    };
+    assert_eq!(
+        offered(ToolSurface::ClientRead),
+        [
+            "list_space_resources",
+            "read_node",
+            "read_node_chunks",
+            "search_knowledge"
+        ]
+    );
+    assert_eq!(
+        offered(ToolSurface::ClientWrite),
+        [
+            "get_run",
+            "invoke_space_action",
+            "list_space_actions",
+            "list_space_resources",
+            "query_space_action",
+            "read_node",
+            "read_node_chunks",
+            "search_knowledge"
+        ]
+    );
+    assert_eq!(
+        offered(ToolSurface::DesktopAgent).len(),
+        super::SpaceMcpServer::tool_router().list_all().len()
+    );
+}

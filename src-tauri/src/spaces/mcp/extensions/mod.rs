@@ -34,6 +34,12 @@ impl SpaceMcpServer {
         request: CallToolRequestParams,
         context: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, ErrorData> {
+        if !self.tools.offers(&request.name) {
+            return Err(ErrorData::invalid_params(
+                "This Knovum tool is outside the client's authorization",
+                None,
+            ));
+        }
         if self
             .turns
             .catalog()
@@ -54,6 +60,9 @@ impl SpaceMcpServer {
             .into_iter()
             .filter(|tool| {
                 let name = tool.name.as_ref();
+                if !self.tools.offers(name) {
+                    return false;
+                }
                 if space_scoped && name == "list_spaces" {
                     return false;
                 }

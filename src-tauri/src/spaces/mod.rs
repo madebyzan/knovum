@@ -37,6 +37,7 @@ pub fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
             app.manage(
                 conversations::tool_operations::concurrency::ToolInvocationConcurrency::default(),
             );
+            app.manage(mcp::client_access::ClientAccessState::default());
             recovery::start(app.clone());
             Ok(())
         })

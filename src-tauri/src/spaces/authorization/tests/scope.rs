@@ -53,3 +53,38 @@ fn external_agent_grant_preserves_the_explicit_action_set() {
     );
     assert_eq!(grant.valid_until, 42 + EXTERNAL_AGENT_GRANT_TTL_MS);
 }
+
+#[test]
+fn mcp_client_grant_reads_only_its_space_unless_write_was_approved() {
+    let read_only = mcp_client_grant(
+        "grant".into(),
+        "space-a".into(),
+        "authorization".into(),
+        None,
+        42,
+    );
+    assert_eq!(read_only.principal.kind, PrincipalKind::ExternalAgent);
+    assert!(read_only.require_read("space-a", 42).is_ok());
+    assert!(read_only
+        .require_read("space-b", 42)
+        .unwrap_err()
+        .starts_with("permission-denied"));
+    assert!(read_only
+        .require_action("space-a", "create-node", 42)
+        .unwrap_err()
+        .contains("write scope"));
+    assert!(read_only
+        .require_read("space-a", 43 + EXTERNAL_AGENT_GRANT_TTL_MS)
+        .unwrap_err()
+        .starts_with("grant-expired"));
+
+    let writer = mcp_client_grant(
+        "grant".into(),
+        "space-a".into(),
+        "authorization".into(),
+        Some(vec!["create-node".into()]),
+        42,
+    );
+    assert!(writer.require_action("space-a", "create-node", 42).is_ok());
+    assert!(writer.require_action("space-b", "create-node", 42).is_err());
+}

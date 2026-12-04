@@ -77,3 +77,39 @@ async fn configuration_state_tracks_nonempty_credentials_without_returning_them(
     pool.close().await;
     assert!(super::store::is_configured(&pool, "ai.key").await.is_err());
 }
+
+#[tokio::test]
+async fn upgrading_the_shipped_database_keeps_credentials_and_adds_mcp_client_access() {
+    let pool = sqlx::sqlite::SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect("sqlite::memory:")
+        .await
+        .unwrap();
+    let migrator = sqlx::migrate!("src/secrets/migrations");
+    migrator.run_to(1, &pool).await.unwrap();
+    super::store::set(&pool, "ai.key", "private-value")
+        .await
+        .unwrap();
+
+    migrator.run(&pool).await.unwrap();
+
+    assert_eq!(
+        super::store::get(&pool, "ai.key").await.unwrap().as_deref(),
+        Some("private-value")
+    );
+    let tables: Vec<String> = sqlx::query_scalar(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'mcp_client%' ORDER BY name",
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        tables,
+        [
+            "mcp_client_access_settings",
+            "mcp_client_authorizations",
+            "mcp_client_tokens",
+            "mcp_clients"
+        ]
+    );
+}
