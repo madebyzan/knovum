@@ -41,7 +41,7 @@
     "@tauri-apps/plugin-log": "^2.10.0",
     "@tauri-apps/plugin-opener": "^2.7.0",
     "@tauri-apps/plugin-os": "^2.4.0",
-    "@tauri-apps/plugin-store": "^2.5.0",
+    "@tauri-apps/plugin-store": "^2.5.1",
     "@tiptap/core": "3.35.1",
     "@tiptap/extension-code-block": "3.35.1",
     "@tiptap/extension-file-handler": "3.35.1",
