@@ -1,8 +1,10 @@
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { isString } from "es-toolkit";
+import { extname } from "pathe";
 
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { CanvasExchangePort } from "./canvas-exchange-port";
+import { activeCanvasExchangePort } from "./canvas-exchange-session";
 
 const JSON_CANVAS_FILTER = [{ name: "JSON Canvas", extensions: ["canvas"] }];
 
@@ -11,6 +13,16 @@ export async function importJsonCanvasFile(exchange: CanvasExchangePort) {
   if (!isString(sourcePath)) return false;
   await exchange.importJsonCanvas(sourcePath);
   return true;
+}
+
+export function isJsonCanvasPath(path: string) {
+  return extname(path).toLowerCase() === ".canvas";
+}
+
+export async function importJsonCanvasPath(path: string) {
+  const exchange = activeCanvasExchangePort.value;
+  if (!exchange) throw new Error("Canvas exchange is not available");
+  await exchange.importJsonCanvas(path);
 }
 
 export async function exportJsonCanvasFile(exchange: CanvasExchangePort, title: string) {
