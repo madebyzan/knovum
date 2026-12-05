@@ -17,9 +17,9 @@ Link to the owning section rather than duplicating rules across files.
 
 In polyglot repositories (TypeScript + Rust + Python + SQL), concepts often diverge across layers. Maintain one glossary table in your naming document:
 
-| Canonical concept | Canonical paths / identifiers | Retired aliases (do not reintroduce) |
-| ----------------- | ----------------------------- | ------------------------------------ |
-| Example capability | `src/features/billing/`, `backend/src/billing/` | `payments-v1`, `legacy_checkout` |
+| Canonical concept  | Canonical paths / identifiers                   | Retired aliases (do not reintroduce) |
+| ------------------ | ----------------------------------------------- | ------------------------------------ |
+| Example capability | `src/features/billing/`, `backend/src/billing/` | `payments-v1`, `legacy_checkout`     |
 
 Rules for glossary governance:
 
