@@ -18,5 +18,5 @@
     "dynamicImports": true
   },
   "ignoreBinaries": ["cmake", "uv"],
-  "ignoreDependencies": ["dependency-cruiser", "jscpd"]
+  "ignoreDependencies": ["dependency-cruiser", "jscpd", "vue-tsc", "@wdio/cli"]
 }

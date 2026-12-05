@@ -81,7 +81,7 @@ export function createRunner(repositoryRoot) {
   return { localBin, collectNodeTests, runStage, runPhases };
 }
 
-export async function runPhases(phases) {
+async function runPhases(phases) {
   const started = performance.now();
   let passed = true;
   for (const phase of phases) {

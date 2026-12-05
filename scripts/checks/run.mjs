@@ -44,18 +44,23 @@ const fastPhase = [
     ]),
 ];
 
+const typecheckStage = () =>
+  runStage("typecheck", [
+    [
+      localBin("vue-tsc", "--noEmit"),
+      localBin("vue-tsc", "--noEmit", "-p", "tsconfig.tests.json"),
+      localBin("tsc", "--noEmit", "-p", "tsconfig.node.json"),
+      localBin("tsc", "--noEmit", "-p", "tsconfig.e2e.json"),
+    ],
+  ]);
+
+const contractsStage = () =>
+  runStage("contracts", [[process.execPath, ["scripts/contracts.mjs", "--check"]]]);
+
 const webPhases = [
   [...fastPhase, () => runStage("duplicates", [[jscpd(["src"])]])],
   [
-    () =>
-      runStage("typecheck", [
-        [
-          localBin("vue-tsc", "--noEmit"),
-          localBin("vue-tsc", "--noEmit", "-p", "tsconfig.tests.json"),
-          localBin("tsc", "--noEmit", "-p", "tsconfig.node.json"),
-          localBin("tsc", "--noEmit", "-p", "tsconfig.e2e.json"),
-        ],
-      ]),
+    typecheckStage,
     () => runStage("dependencies", [[localBin("depcruise", "--config", ".dependency-cruiser.cjs", "src")]]),
     () => runStage("unused code", [[localBin("knip")]]),
   ],
@@ -101,18 +106,46 @@ const pythonPhases = [
   [() => runStage("python tests", [[uv("pytest", "python/tests")]])],
 ];
 
+const e2eBuildPhases = [
+  [() => runStage("e2e web bundle", [[localBin("vite", "build", "--mode", "e2e")]])],
+  [
+    () =>
+      runStage("e2e native bundle", [
+        [
+          process.execPath,
+          [
+            "scripts/desktop/tauri.mjs",
+            "build",
+            "--debug",
+            "--no-bundle",
+            "--features",
+            "e2e",
+            "--config",
+            "src-tauri/tauri.e2e.conf.json",
+          ],
+        ],
+      ]),
+  ],
+];
+
 const targets = {
   fast: [fastPhase],
   web: webPhases,
   rust: rustPhases,
   python: pythonPhases,
   skills: [[() => runStage("skill self-tests", [[nodeTests([".agents/skills"])]])]],
+  typecheck: [[typecheckStage]],
+  "e2e-build": e2eBuildPhases,
+  e2e: [...e2eBuildPhases, [() => runStage("e2e suite", [[localBin("wdio", "run", "wdio.conf.ts")]])]],
+  all: [[contractsStage], ...webPhases, ...rustPhases, ...pythonPhases],
 };
 
 const targetName = process.argv.slice(2).find((arg) => !arg.startsWith("-"));
 const phases = targets[targetName];
 if (!phases) {
-  console.error("Usage: node scripts/checks/run.mjs <fast|web|rust|python|skills> [--changed]");
+  console.error(
+    "Usage: node scripts/checks/run.mjs <all|fast|web|rust|python|skills|typecheck|e2e-build|e2e> [--changed]",
+  );
   process.exit(2);
 }
 
