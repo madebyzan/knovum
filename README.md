@@ -102,6 +102,19 @@ Knovum includes a Builtin Agent that can plan with todos, research your Space re
 
 Knovum exposes your Space to compatible desktop Agents through a loopback-only MCP server, and can connect outbound MCP servers as Agent extensions. Skills, plugins, connectors, and apps can be managed in one place.
 
+### The MCP server behind desktop Agents
+
+While a Space is open, Knovum runs an embedded Model Context Protocol server so an agent working on that Space can read the knowledge base and write results back. It is built with rmcp over streamable HTTP and is designed for local desktop Agents, not remote clients.
+
+- **Loopback only.** The server binds to `127.0.0.1` and serves `/mcp`. Each agent runtime gets a fresh bearer token, requests with a wrong host or token are rejected, and the token comparison is constant-time.
+- **Space scoped.** A server instance lives for the agent runtime session it was created for and is bound to that session's Space.
+- **Read tools.** `list_spaces`, `list_space_resources`, `search_knowledge` (hybrid semantic and keyword search with OR branches and a per-node survey mode), `read_node`, `read_node_chunks` (every passage carries its cite id), and `get_node_asset`.
+- **Run tools.** `get_run` and `control_run` expose durable runs for planning, research, and generation steps, so an agent can inspect progress, pause, resume, or retry failed steps.
+- **Action tools.** `list_space_actions` publishes typed parameter schemas, `query_space_action` executes read-only actions such as `list-relations`, `find-relation-path`, and `list-provenance`, and `invoke_space_action` runs state-changing or generative actions through authorization and receipts.
+- **Structured writes.** Agent output enters the Space only as validated atomic knowledge change sets, the same path the app itself uses, never as raw database access or partial edits.
+
+Agents launched from Knovum's desktop Agent runtime receive the endpoint and its Authorization header automatically when their session is created. Every published tool schema is fully typed down to each property so MCP clients built on the reference SDK validate `tools/list` in one pass.
+
 ## Local-first by design
 
 Your knowledge library is stored on your device: Spaces, files, extracted text, search indexes, and backups stay in local application data. Knovum does not require an account and does not run a Knovum cloud service.
