@@ -9,7 +9,9 @@ import { fileURLToPath } from "node:url";
 import { runSqliteSchemaAudit } from "../scripts/audit-sqlite-schema.mjs";
 import { checkMigrationImmutability } from "../scripts/check-migration-immutability.mjs";
 
-const immutabilityScript = fileURLToPath(new URL("../scripts/check-migration-immutability.mjs", import.meta.url));
+const immutabilityScript = fileURLToPath(
+  new URL("../scripts/check-migration-immutability.mjs", import.meta.url),
+);
 const schemaScript = fileURLToPath(new URL("../scripts/audit-sqlite-schema.mjs", import.meta.url));
 
 function git(cwd, args) {
@@ -25,8 +27,14 @@ test("check-migration-immutability catches uncommitted and committed edits on bo
     git(dir, ["config", "user.name", "Test"]);
     git(dir, ["config", "user.email", "test@example.com"]);
     fs.mkdirSync(path.join(dir, "migrations/0001_diesel"), { recursive: true });
-    fs.writeFileSync(path.join(dir, "migrations/0001_init.sql"), "CREATE TABLE t (id INTEGER PRIMARY KEY);\n");
-    fs.writeFileSync(path.join(dir, "migrations/0001_diesel/up.sql"), "CREATE TABLE d (id INTEGER PRIMARY KEY);\n");
+    fs.writeFileSync(
+      path.join(dir, "migrations/0001_init.sql"),
+      "CREATE TABLE t (id INTEGER PRIMARY KEY);\n",
+    );
+    fs.writeFileSync(
+      path.join(dir, "migrations/0001_diesel/up.sql"),
+      "CREATE TABLE d (id INTEGER PRIMARY KEY);\n",
+    );
     git(dir, ["add", "."]);
     git(dir, ["commit", "-m", "init"]);
 
@@ -38,7 +46,10 @@ test("check-migration-immutability catches uncommitted and committed edits on bo
     assert.equal(checkMigrationImmutability({ root: dir, base: "main" }).ok, true);
 
     // Uncommitted edit to nested Diesel migration must be caught.
-    fs.writeFileSync(path.join(dir, "migrations/0001_diesel/up.sql"), "CREATE TABLE d (id TEXT PRIMARY KEY);\n");
+    fs.writeFileSync(
+      path.join(dir, "migrations/0001_diesel/up.sql"),
+      "CREATE TABLE d (id TEXT PRIMARY KEY);\n",
+    );
     const nestedBad = checkMigrationImmutability({ root: dir, base: "main" });
     assert.equal(nestedBad.ok, false);
     assert.deepEqual(nestedBad.changedMigrations, ["migrations/0001_diesel/up.sql"]);
@@ -47,11 +58,21 @@ test("check-migration-immutability catches uncommitted and committed edits on bo
     fs.writeFileSync(path.join(dir, "migrations/0001_init.sql"), "CREATE TABLE t (id TEXT PRIMARY KEY);\n");
     git(dir, ["add", "."]);
     git(dir, ["commit", "-m", "mutate shipped migrations"]);
-    const committedBad = checkMigrationImmutability({ root: dir, base: "main", head: "HEAD", includeWorkingTree: false });
+    const committedBad = checkMigrationImmutability({
+      root: dir,
+      base: "main",
+      head: "HEAD",
+      includeWorkingTree: false,
+    });
     assert.equal(committedBad.ok, false);
-    assert.deepEqual(committedBad.changedMigrations, ["migrations/0001_diesel/up.sql", "migrations/0001_init.sql"]);
+    assert.deepEqual(committedBad.changedMigrations, [
+      "migrations/0001_diesel/up.sql",
+      "migrations/0001_init.sql",
+    ]);
 
-    const badFmt = spawnSync(process.execPath, [immutabilityScript, "--root", dir, "--format", "xml"], { encoding: "utf8" });
+    const badFmt = spawnSync(process.execPath, [immutabilityScript, "--root", dir, "--format", "xml"], {
+      encoding: "utf8",
+    });
     assert.equal(badFmt.status, 2);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

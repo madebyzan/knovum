@@ -1,7 +1,8 @@
 import { spawnSync } from "node:child_process";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { parseArgs } from "node:util";
+
+import { enforceFormatOption, isMainModule, parseCliArgs, printJson } from "./lib/cli.mjs";
+import { splitCsv } from "./lib/csv.mjs";
 
 const DEFAULT_GLOBS = ["migrations/*.sql", ":(glob)**/migrations/*.sql", ":(glob)**/migrations/**/*.sql"];
 
@@ -10,11 +11,49 @@ function runGitDiff(cwd, args) {
   if (res.status !== 0) {
     return { ok: false, error: `git ${args[0]} failed: ${res.stderr.trim()}`, files: [] };
   }
-  const files = res.stdout
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-  return { ok: true, files };
+  return { ok: true, files: res.stdout.split("\n").map((line) => line.trim()).filter(Boolean) };
+}
+
+function addDiffFiles(cwd, changed, args) {
+  const res = runGitDiff(cwd, args);
+  if (!res.ok) return res.error;
+  for (const file of res.files) changed.add(file);
+  return null;
+}
+
+function collectChangedMigrationPaths(cwd, req) {
+  const changed = new Set();
+  if (!req.includeWorkingTree) {
+    const error = addDiffFiles(cwd, changed, [
+      "diff",
+      "--name-only",
+      "--diff-filter=MDRT",
+      req.forkPoint,
+      req.head,
+      "--",
+      ...req.globs,
+    ]);
+    return { error, changed };
+  }
+  const worktreeError = addDiffFiles(cwd, changed, [
+    "diff",
+    "--name-only",
+    "--diff-filter=MDRT",
+    req.forkPoint,
+    "--",
+    ...req.globs,
+  ]);
+  if (worktreeError) return { error: worktreeError, changed };
+  const stagedError = addDiffFiles(cwd, changed, [
+    "diff",
+    "--cached",
+    "--name-only",
+    "--diff-filter=MDRT",
+    req.forkPoint,
+    "--",
+    ...req.globs,
+  ]);
+  return { error: stagedError, changed };
 }
 
 export function checkMigrationImmutability({
@@ -36,23 +75,10 @@ export function checkMigrationImmutability({
   }
 
   const forkPoint = mergeBase.stdout.trim();
-  const changed = new Set();
+  const { error, changed } = collectChangedMigrationPaths(cwd, { forkPoint, head, globs, includeWorkingTree });
+  if (error) return { ok: false, errorCode: 2, error, changedMigrations: [] };
 
-  if (includeWorkingTree) {
-    const worktree = runGitDiff(cwd, ["diff", "--name-only", "--diff-filter=MDRT", forkPoint, "--", ...globs]);
-    if (!worktree.ok) return { ok: false, errorCode: 2, error: worktree.error, changedMigrations: [] };
-    for (const file of worktree.files) changed.add(file);
-
-    const staged = runGitDiff(cwd, ["diff", "--cached", "--name-only", "--diff-filter=MDRT", forkPoint, "--", ...globs]);
-    if (!staged.ok) return { ok: false, errorCode: 2, error: staged.error, changedMigrations: [] };
-    for (const file of staged.files) changed.add(file);
-  } else {
-    const committed = runGitDiff(cwd, ["diff", "--name-only", "--diff-filter=MDRT", forkPoint, head, "--", ...globs]);
-    if (!committed.ok) return { ok: false, errorCode: 2, error: committed.error, changedMigrations: [] };
-    for (const file of committed.files) changed.add(file);
-  }
-
-  const changedMigrations = [...changed].sort();
+  const changedMigrations = [...changed].toSorted();
   return {
     ok: changedMigrations.length === 0,
     errorCode: changedMigrations.length === 0 ? 0 : 1,
@@ -62,57 +88,45 @@ export function checkMigrationImmutability({
   };
 }
 
-function main() {
-  let values;
-  try {
-    ({ values } = parseArgs({
-      options: {
-        root: { type: "string", default: "." },
-        base: { type: "string", default: "main" },
-        head: { type: "string", default: "HEAD" },
-        glob: { type: "string" },
-        "committed-only": { type: "boolean", default: false },
-        format: { type: "string", default: "text" },
-        help: { type: "boolean", default: false },
-      },
-      strict: true,
-    }));
-  } catch (error) {
-    console.error(`Argument error: ${error.message}`);
-    process.exit(2);
-  }
-  if (values.help) {
-    console.log(
-      "Usage: node check-migration-immutability.mjs [--root <dir>] [--base <ref>] [--head <ref>] [--glob <csv>] [--committed-only] [--format text|json]",
-    );
-    process.exit(0);
-  }
-  if (values.format !== "text" && values.format !== "json") {
-    console.error(`Unsupported format: ${values.format}`);
-    process.exit(2);
-  }
+const CLI_OPTIONS = {
+  root: { type: "string", default: "." },
+  base: { type: "string", default: "main" },
+  head: { type: "string", default: "HEAD" },
+  glob: { type: "string" },
+  "committed-only": { type: "boolean", default: false },
+  format: { type: "string", default: "text" },
+  help: { type: "boolean", default: false },
+};
 
-  const globs = values.glob ? values.glob.split(",").map((s) => s.trim()).filter(Boolean) : DEFAULT_GLOBS;
-  const result = checkMigrationImmutability({
-    root: values.root,
-    base: values.base,
-    head: values.head,
-    globs,
-    includeWorkingTree: !values["committed-only"] && values.head === "HEAD",
-  });
+const HELP_TEXT =
+  "Usage: node check-migration-immutability.mjs [--root <dir>] [--base <ref>] [--head <ref>] [--glob <csv>] [--committed-only] [--format text|json]";
 
-  if (values.format === "json") {
-    console.log(JSON.stringify(result, null, 2));
-  } else if (result.errorCode === 2) {
+function reportImmutability(result) {
+  if (result.errorCode === 2) {
     console.error(result.error);
   } else if (!result.ok) {
-    console.error("Shipped migrations were modified, deleted, or renamed (add the next numbered migration instead):");
+    console.error(
+      "Shipped migrations were modified, deleted, or renamed (add the next numbered migration instead):",
+    );
     for (const file of result.changedMigrations) console.error(`  - ${file}`);
   } else {
     console.log(`Migration immutability check passed (fork point ${result.forkPoint.slice(0, 12)}).`);
   }
+}
+
+function main() {
+  const values = parseCliArgs(CLI_OPTIONS);
+  enforceFormatOption(values, HELP_TEXT);
+  const result = checkMigrationImmutability({
+    root: values.root,
+    base: values.base,
+    head: values.head,
+    globs: splitCsv(values.glob) ?? DEFAULT_GLOBS,
+    includeWorkingTree: !values["committed-only"] && values.head === "HEAD",
+  });
+  if (values.format === "json") printJson(result);
+  else reportImmutability(result);
   process.exit(result.errorCode);
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) main();
+if (isMainModule(import.meta.url)) main();

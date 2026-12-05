@@ -7,6 +7,7 @@ Load this reference when adding CI migration freeze checks, FTS5 triggers, or sc
 Migration runners like SQLx store the checksum of every applied migration file inside `_sqlx_migrations`. Editing, renaming, or deleting a shipped `.sql` file causes existing users' databases to fail checksum validation on startup.
 
 Rules:
+
 - Once a migration ships in a release, treat it as frozen forever.
 - Every schema change is a new numbered migration (`0002_...`, `0003_...`).
 - Unreleased work on a single feature branch may squash into one new migration before release, but never alter migrations already on the release branch.
