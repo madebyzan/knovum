@@ -48,13 +48,25 @@ function countNonBlankLines(content) {
   return content.split("\n").filter((line) => line.trim().length > 0).length;
 }
 
-function defaultTargets(root) {
-  const candidates = [
-    { path: "src", maxDepth: null },
-    { path: "src-tauri/src", maxDepth: 5 },
-    { path: "python/src", maxDepth: null },
-  ];
-  return candidates.filter((entry) => fs.existsSync(path.join(root, entry.path)));
+function discoverTargets(root, defaultMaxDepth) {
+  const found = [];
+  const addIfExists = (rel) => {
+    if (fs.existsSync(path.join(root, rel))) found.push({ path: rel, maxDepth: defaultMaxDepth });
+  };
+
+  addIfExists("src");
+  addIfExists("src-tauri/src");
+  addIfExists("python/src");
+
+  for (const container of ["packages", "apps", "crates"]) {
+    const abs = path.join(root, container);
+    if (!fs.existsSync(abs)) continue;
+    for (const entry of fs.readdirSync(abs, { withFileTypes: true })) {
+      if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
+      addIfExists(`${container}/${entry.name}/src`);
+    }
+  }
+  return found;
 }
 
 function checkCssTokenRules(root, cssTokenRules, findings) {
@@ -81,7 +93,7 @@ export function runFileBudgetAudit(options) {
   const limits = { ...DEFAULT_LINE_LIMITS, ...(options.lineLimits ?? {}) };
   const ignoreDirs = new Set([...DEFAULT_IGNORE_DIRS, ...(options.ignoreDirs ?? [])]);
   const excludeFiles = new Set(options.excludeFiles ?? []);
-  const targets = options.targets?.length ? options.targets : defaultTargets(root);
+  const targets = options.targets?.length ? options.targets : discoverTargets(root, options.maxDepth ?? null);
   const findings = [];
   let checkedFiles = 0;
 
@@ -126,7 +138,7 @@ export function runFileBudgetAudit(options) {
   }
 
   for (const target of targets) {
-    scanTarget(typeof target === "string" ? { path: target, maxDepth: null } : target);
+    scanTarget(typeof target === "string" ? { path: target, maxDepth: options.maxDepth ?? null } : target);
   }
   checkCssTokenRules(root, options.cssTokenRules, findings);
 
@@ -154,10 +166,6 @@ function main() {
   if (values.help) {
     console.log("Usage: node audit-file-budget.mjs [--root <dir>] [--config <file>] [--targets <csv>] [--max-depth <n>] [--format text|json]");
     process.exit(0);
-  }
-  if (values.format !== "text" && values.format !== "json") {
-    console.error(`Unsupported format: ${values.format}`);
-    process.exit(2);
   }
 
   let fileConfig = {};
@@ -187,6 +195,7 @@ function main() {
   const result = runFileBudgetAudit({
     ...fileConfig,
     root: values.root,
+    maxDepth,
     targets: cliTargets ?? fileConfig.targets,
   });
 

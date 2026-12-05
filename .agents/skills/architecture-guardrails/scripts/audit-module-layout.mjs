@@ -8,15 +8,23 @@ const PYTHON_INIT_AST_CHECK = `
 import ast, json, pathlib, sys
 root = pathlib.Path(sys.argv[1])
 violations = []
+warnings = []
 for p in sorted(root.rglob("__init__.py")):
     if "__pycache__" in p.parts:
         continue
-    tree = ast.parse(p.read_text(encoding="utf-8"))
+    rel = str(p.relative_to(root).as_posix())
+    try:
+        tree = ast.parse(p.read_text(encoding="utf-8"))
+    except SyntaxError as exc:
+        warnings.append(f"{rel}:{exc.lineno}: skipped due to SyntaxError ({exc.msg})")
+        continue
     for node in tree.body:
         if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
             continue
-        violations.append({"path": str(p.relative_to(root).as_posix()), "line": node.lineno})
-print(json.dumps(violations))
+        if isinstance(node, ast.ImportFrom) and node.module == "__future__":
+            continue
+        violations.append({"path": rel, "line": node.lineno})
+print(json.dumps({"violations": violations, "warnings": warnings}))
 `;
 
 function toPosix(root, targetPath) {
@@ -28,7 +36,22 @@ function isCfgTestLine(line) {
   return trimmed.startsWith("#[cfg(test") || trimmed.startsWith("#[cfg(all(test,");
 }
 
-function auditRustRoot(root, rustRootRel, findings) {
+function discoverRoots(root, candidates, containerDir) {
+  const out = [];
+  for (const rel of candidates) {
+    if (fs.existsSync(path.join(root, rel))) out.push(rel);
+  }
+  if (containerDir && fs.existsSync(path.join(root, containerDir))) {
+    for (const entry of fs.readdirSync(path.join(root, containerDir), { withFileTypes: true })) {
+      if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
+      const candidate = `${containerDir}/${entry.name}/src`;
+      if (fs.existsSync(path.join(root, candidate))) out.push(candidate);
+    }
+  }
+  return out;
+}
+
+function auditRustRoot(root, rustRootRel, forbidRustSibling, findings) {
   const base = path.resolve(root, rustRootRel);
   if (!fs.existsSync(base)) return 0;
   let checked = 0;
@@ -40,11 +63,11 @@ function auditRustRoot(root, rustRootRel, findings) {
       const rel = toPosix(root, full);
       if (entry.isDirectory()) {
         if (entry.name.startsWith(".") || entry.name === "migrations" || entry.name === "target") continue;
-        if (fs.existsSync(path.join(dir, `${entry.name}.rs`))) {
+        if (forbidRustSibling && fs.existsSync(path.join(dir, `${entry.name}.rs`))) {
           findings.push({
             file: rel,
             rule: "rust-sibling-file-dir",
-            message: `sibling "${entry.name}.rs" and "${entry.name}/" directory are forbidden`,
+            message: `sibling "${entry.name}.rs" and "${entry.name}/" directory are forbidden under mod.rs-only policy`,
           });
         }
         if (entry.name !== "tests") {
@@ -117,7 +140,6 @@ function auditPythonRoot(root, pyRootRel, findings, warnings) {
   }
 
   walk(base);
-
   const pythonBin = findPythonExecutable();
   if (!pythonBin) {
     warnings.push("Python interpreter not found; skipped AST check for __init__.py re-exports.");
@@ -125,7 +147,9 @@ function auditPythonRoot(root, pyRootRel, findings, warnings) {
   }
   const run = spawnSync(pythonBin, ["-c", PYTHON_INIT_AST_CHECK, base], { encoding: "utf8" });
   if (run.status === 0) {
-    for (const item of JSON.parse(run.stdout)) {
+    const parsed = JSON.parse(run.stdout);
+    for (const warning of parsed.warnings ?? []) warnings.push(warning);
+    for (const item of parsed.violations ?? []) {
       findings.push({
         file: `${pyRootRel}/${item.path}:${item.line}`,
         rule: "python-init-reexport",
@@ -141,14 +165,15 @@ function auditPythonRoot(root, pyRootRel, findings, warnings) {
 export function runModuleLayoutAudit(options) {
   const root = path.resolve(options.root ?? ".");
   const lang = options.lang ?? "all";
-  const rustRoots = options.rustRoots ?? ["src-tauri/src", "src"];
-  const pythonRoots = options.pythonRoots ?? ["python/src"];
+  const forbidRustSibling = options.forbidRustSibling ?? options.preset === "strict-modular";
+  const rustRoots = options.rustRoots ?? discoverRoots(root, ["src-tauri/src", "src"], "crates");
+  const pythonRoots = options.pythonRoots ?? discoverRoots(root, ["python/src", "src"], null);
   const findings = [];
   const warnings = [];
   let checkedFiles = 0;
 
   if (lang === "rust" || lang === "all") {
-    for (const rel of rustRoots) checkedFiles += auditRustRoot(root, rel, findings);
+    for (const rel of rustRoots) checkedFiles += auditRustRoot(root, rel, forbidRustSibling, findings);
   }
   if (lang === "python" || lang === "all") {
     for (const rel of pythonRoots) checkedFiles += auditPythonRoot(root, rel, findings, warnings);
@@ -166,6 +191,8 @@ function main() {
         lang: { type: "string", default: "all" },
         "rust-roots": { type: "string" },
         "python-roots": { type: "string" },
+        preset: { type: "string", default: "default" },
+        "forbid-rust-sibling": { type: "boolean", default: false },
         format: { type: "string", default: "text" },
         help: { type: "boolean", default: false },
       },
@@ -176,7 +203,9 @@ function main() {
     process.exit(2);
   }
   if (values.help) {
-    console.log("Usage: node audit-module-layout.mjs [--root <dir>] [--lang rust|python|all] [--rust-roots <csv>] [--python-roots <csv>] [--format text|json]");
+    console.log(
+      "Usage: node audit-module-layout.mjs [--root <dir>] [--lang rust|python|all] [--rust-roots <csv>] [--python-roots <csv>] [--preset default|strict-modular] [--forbid-rust-sibling] [--format text|json]",
+    );
     process.exit(0);
   }
   if (!["rust", "python", "all"].includes(values.lang)) {
@@ -189,6 +218,8 @@ function main() {
     lang: values.lang,
     rustRoots: splitCsv(values["rust-roots"]),
     pythonRoots: splitCsv(values["python-roots"]),
+    preset: values.preset,
+    forbidRustSibling: values["forbid-rust-sibling"] || values.preset === "strict-modular",
   });
 
   if (values.format === "json") {

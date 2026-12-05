@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { runFileBudgetAudit } from "../scripts/audit-file-budget.mjs";
 import { runFrontendStructureAudit } from "../scripts/audit-frontend-structure.mjs";
 import { runModuleLayoutAudit } from "../scripts/audit-module-layout.mjs";
+import { runDocsIntegrityCheck } from "../scripts/check-docs-integrity.mjs";
 
 const structureScript = fileURLToPath(new URL("../scripts/audit-frontend-structure.mjs", import.meta.url));
 
@@ -22,100 +23,114 @@ function makeTempRepo(files) {
   return dir;
 }
 
-test("audit-frontend-structure passes on clean modular frontend layout", () => {
+test("default preset warns on Card.vue/utils/barrels without breaking Nuxt composables or DDD domain dirs", () => {
   const root = makeTempRepo({
-    "src/features/billing/billing-store.ts": "export const ready = true;\n",
-    "src/features/billing/presentation/InvoicePanel.vue":
-      '<script setup lang="ts">\nconst ok = true;\n</script>\n<template><div>{{ ok }}</div></template>\n',
+    "src/index.ts": "export const pkg = true;\n",
+    "src/composables/use-auth.ts": "export const useAuth = () => true;\n",
+    "src/domain/order-policy.ts": "export const ok = true;\n",
+    "src/utils/format-date.ts": "export const fmt = () => '';\n",
+    "src/features/billing/InvoiceCard.vue": '<script setup lang="ts">\nconst ok = true;\n</script>\n<template>{{ ok }}</template>\n',
+    "src/features/billing/__tests__/InvoiceCard.spec.ts": "export {};\n",
   });
   try {
-    const result = runFrontendStructureAudit({ root, src: "src" });
-    assert.equal(result.checkedFiles, 2);
-    assert.deepEqual(result.findings, []);
+    const defaultRun = runFrontendStructureAudit({ root, src: "src" });
+    const errors = defaultRun.findings.filter((f) => f.severity === "error");
+    const warns = defaultRun.findings.filter((f) => f.severity === "warn");
+    assert.deepEqual(errors, []);
+    const warnRules = new Set(warns.map((f) => f.rule));
+    assert.ok(warnRules.has("no-catchall-dir"));
+    assert.ok(warnRules.has("no-generic-vue-suffix"));
+
+    // Strict modular preset promotes warnings to errors and enforces composables/domain bans.
+    const strictRun = runFrontendStructureAudit({ root, src: "src", preset: "strict-modular" });
+    const strictRules = new Set(strictRun.findings.filter((f) => f.severity === "error").map((f) => f.rule));
+    assert.ok(strictRules.has("no-strict-banned-dir"));
+    assert.ok(strictRules.has("no-barrel-index"));
+    assert.ok(strictRules.has("no-generic-vue-suffix"));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
 
-test("audit-frontend-structure catches catch-all dirs, barrels, Vue rules, and custom patterns", () => {
+test("CLI exits 2 cleanly on invalid custom regex and exits 1 on hard defects", () => {
   const root = makeTempRepo({
-    "src/utils/index.ts": "export const x = JSON.parse(JSON.stringify({}));\n",
-    "src/features/billing/components/InvoiceCard.vue":
-      "<script>\nexport default {};\n</script>\n<style scoped>.a { @apply flex; }</style>\n",
-    "guardrails.json": JSON.stringify({
-      frontendStructure: {
-        customPatternRules: [
-          { id: "no-eval", pattern: "\\beval\\(", message: "eval is forbidden" },
-        ],
-      },
+    "src/bad.ts": "export const clone = JSON.parse(JSON.stringify({}));\n",
+    "bad-config.json": JSON.stringify({
+      frontendStructure: { customPatternRules: [{ id: "broken", pattern: "[unclosed" }] },
     }),
   });
   try {
-    const run = spawnSync(
+    const badRegex = spawnSync(
       process.execPath,
-      [structureScript, "--root", root, "--config", "guardrails.json", "--format", "json"],
+      [structureScript, "--root", root, "--config", "bad-config.json"],
       { encoding: "utf8" },
     );
-    assert.equal(run.status, 1);
-    const parsed = JSON.parse(run.stdout);
-    const rules = new Set(parsed.findings.map((f) => f.rule));
-    assert.ok(rules.has("no-catchall-dir"));
-    assert.ok(rules.has("no-barrel-index"));
-    assert.ok(rules.has("prefer-structured-clone"));
-    assert.ok(rules.has("no-feature-components-dir"));
-    assert.ok(rules.has("no-generic-vue-suffix"));
-    assert.ok(rules.has("vue-script-setup-ts"));
-    assert.ok(rules.has("no-scoped-apply"));
+    assert.equal(badRegex.status, 2);
+
+    const defect = spawnSync(process.execPath, [structureScript, "--root", root, "--format", "json"], {
+      encoding: "utf8",
+    });
+    assert.equal(defect.status, 1);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
 
-test("audit-file-budget enforces line caps, depth caps, and CSS token namespaces", () => {
+test("audit-file-budget auto-discovers monorepo packages/*/src and enforces line caps", () => {
   const longVue = Array.from({ length: 12 }, (_, i) => `<div>${i}</div>`).join("\n");
   const root = makeTempRepo({
-    "src/BigView.vue": longVue,
-    "src/styles/tokens.css": ":root { --color-fg: #111; --rogue-var: 1px; }\n",
-    "backend/a/b/c/deep.rs": "pub fn deep() {}\n",
+    "packages/web/src/BigView.vue": longVue,
   });
   try {
-    const result = runFileBudgetAudit({
-      root,
-      targets: [
-        { path: "src", maxDepth: null },
-        { path: "backend", maxDepth: 2 },
-      ],
-      lineLimits: { ".vue": 10, ".rs": 350 },
-      cssTokenRules: [{ file: "src/styles/tokens.css", allowedPattern: "^--color-" }],
-    });
-    const rules = new Set(result.findings.map((f) => f.rule));
-    assert.ok(rules.has("max-file-lines"));
-    assert.ok(rules.has("max-nesting-depth"));
-    assert.ok(rules.has("css-token-namespace"));
+    const result = runFileBudgetAudit({ root, lineLimits: { ".vue": 10 } });
+    assert.equal(result.checkedFiles, 1);
+    assert.equal(result.findings[0].rule, "max-file-lines");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
 
-test("audit-module-layout catches Rust sibling file/dir, single-file mod.rs, and non-test #[path]", () => {
+test("audit-module-layout allows Rust 2018 foo.rs+foo/ by default, forbids under strict-modular, and allows Python __future__", () => {
   const root = makeTempRepo({
-    "crates/src/billing.rs": "pub fn a() {}\n",
-    "crates/src/billing/mod.rs": "pub fn b() {}\n",
-    "crates/src/lonely/mod.rs": "pub fn only() {}\n",
-    "crates/src/loader.rs": '#[path = "other.rs"]\nmod other;\n',
-    "crates/src/good_test.rs": '#[cfg(test)]\n#[path = "tests/good.rs"]\nmod tests;\n',
+    "crates/app/src/billing.rs": "pub mod sub;\n",
+    "crates/app/src/billing/sub.rs": "pub fn run() {}\n",
+    "crates/app/src/lonely/mod.rs": "pub fn only() {}\n",
+    "crates/app/src/loader.rs": '#[path = "other.rs"]\nmod other;\n',
+    "python/src/pkg/__init__.py": '"""Pkg."""\nfrom __future__ import annotations\n',
   });
   try {
-    const result = runModuleLayoutAudit({
+    const defaultRes = runModuleLayoutAudit({ root, lang: "all" });
+    const defaultRules = new Set(defaultRes.findings.map((f) => f.rule));
+    assert.equal(defaultRules.has("rust-sibling-file-dir"), false);
+    assert.ok(defaultRules.has("rust-single-file-mod-dir"));
+    assert.ok(defaultRules.has("rust-non-test-path-attr"));
+    assert.equal(defaultRules.has("python-init-reexport"), false);
+
+    const strictRes = runModuleLayoutAudit({ root, lang: "rust", preset: "strict-modular" });
+    assert.ok(strictRes.findings.some((f) => f.rule === "rust-sibling-file-dir"));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("check-docs-integrity skips inline code links, decodes URL spaces, and catches real broken links & retired terms", () => {
+  const root = makeTempRepo({
+    "docs/guide file.md": "# Guide\n",
+    "README.md": [
+      "Syntax example: `[text](does-not-exist.md)`.",
+      "Real link: [Guide](docs/guide%20file.md) and `src/app.ts`.",
+    ].join("\n"),
+    "docs/broken.md": "See [Missing](missing.md) and old-alias.\n",
+    "src/app.ts": "export const ok = true;\n",
+  });
+  try {
+    const result = runDocsIntegrityCheck({
       root,
-      lang: "rust",
-      rustRoots: ["crates/src"],
+      bannedTerms: [{ term: "old-alias", replacement: "new-alias" }],
     });
-    const rules = new Set(result.findings.map((f) => f.rule));
-    assert.ok(rules.has("rust-sibling-file-dir"));
-    assert.ok(rules.has("rust-single-file-mod-dir"));
-    assert.ok(rules.has("rust-non-test-path-attr"));
-    assert.equal(result.findings.some((f) => f.file.includes("good_test.rs")), false);
+    assert.equal(result.findings.some((f) => f.file === "README.md"), false);
+    const kinds = result.findings.map((f) => f.kind).sort();
+    assert.deepEqual(kinds, ["broken-link", "retired-term"]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

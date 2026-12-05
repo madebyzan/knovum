@@ -1,40 +1,34 @@
 {
   "frontendStructure": {
     "src": "src",
-    "featuresPrefix": "src/features/",
+    "preset": "default",
+    "exemptVuePrefixes": ["Ui"],
     "allowedCoreDirs": ["src/shared/contracts/generated/core"],
-    "allowedTypesFiles": [],
     "customPatternRules": [
       {
         "id": "no-untyped-invoke",
         "pattern": "invokeCommand<unknown>",
         "message": "Specify a concrete response type instead of invokeCommand<unknown>."
-      },
-      {
-        "id": "confine-local-storage",
-        "pattern": "\\blocalStorage\\b",
-        "excludeFiles": ["src/app/session-storage.ts"],
-        "message": "localStorage is confined to approved session persistence modules."
       }
     ]
   },
   "fileBudget": {
     "targets": [
       { "path": "src", "maxDepth": null },
-      { "path": "crates/app/src", "maxDepth": 5 },
-      { "path": "python/src", "maxDepth": null }
+      { "path": "crates/app/src", "maxDepth": 5 }
     ],
     "lineLimits": {
       ".vue": 280,
       ".ts": 250,
       ".rs": 350,
       ".py": 350
-    },
-    "cssTokenRules": [
-      {
-        "file": "src/styles/tokens.css",
-        "allowedPattern": "^--(?:color-|text-|spacing-|radius-|shadow-)"
-      }
-    ]
+    }
+  },
+  "docsIntegrity": {
+    "docs": ["README.md", "AGENTS.md", "docs"],
+    "bannedTerms": [
+      { "term": "LEGACY_DESIGN.md", "replacement": "docs/architecture.md" }
+    ],
+    "allowBannedInFiles": ["docs/naming-conventions.md"]
   }
 }

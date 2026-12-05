@@ -3,139 +3,143 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-const DEFAULT_BANNED_DIRS = [
-  "application",
-  "domain",
-  "infrastructure",
-  "services",
-  "utils",
-  "helpers",
-  "composables",
-  "common",
-  "misc",
-  "platform",
-  "types",
-  "schemas",
-];
-
+const JUNK_DRAWER_DIRS = ["utils", "helpers", "common", "misc"];
+const STRICT_ONLY_DIRS = ["application", "domain", "infrastructure", "services", "composables", "platform", "types", "schemas"];
 const DEFAULT_IGNORE_DIRS = ["generated", "locales", "node_modules", "dist", ".git"];
 const KEBAB_TS = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.(?:test|spec|d))?\.tsx?$/u;
 const PASCAL_VUE = /^[A-Z][A-Za-z0-9]*\.vue$/u;
-const TEST_TS = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|[A-Z][A-Za-z0-9]*\.test)(?:\.(?:test|spec))?\.tsx?$/u;
-const DEFAULT_BANNED_VUE_SUFFIX = /(?:Card|Box|Widget|Manager|Details|Detail|List|Row|Entry|Record)\.vue$/u;
-const DEFAULT_BANNED_TS_NAME = /(?:^|\/)(?:core-|base-|common-|native-)|-(?:database|service|native)\.tsx?$/u;
+const TEST_TS = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|[A-Z][A-Za-z0-9]*)(?:\.(?:test|spec))?\.tsx?$/u;
+const DEFAULT_GENERIC_VUE_SUFFIX = /(?:Card|Box|Widget|Manager|Details|Detail|List|Row|Entry|Record)\.vue$/u;
+const DEFAULT_GENERIC_TS_NAME = /(?:^|\/)(?:core-|base-|common-|native-)|-(?:database|service|native)\.tsx?$/u;
 
 function toPosix(root, absPath) {
   return path.relative(root, absPath).split(path.sep).join("/");
 }
 
-function addFinding(findings, file, rule, message) {
-  findings.push({ file, rule, message });
+function addFinding(findings, severity, file, rule, message) {
+  findings.push({ severity, file, rule, message });
+}
+
+function compileOptionalRegex(pattern, fallback, label) {
+  if (pattern === false) return null;
+  if (!pattern) return fallback;
+  try {
+    return new RegExp(pattern, "u");
+  } catch (error) {
+    throw new Error(`Invalid regex for ${label}: ${error.message}`);
+  }
+}
+
+function buildRules(options) {
+  const isStrictPreset = options.preset === "strict-modular";
+  const smellSeverity = isStrictPreset ? "error" : "warn";
+  const customRules = (options.customPatternRules ?? []).map((rule, idx) => {
+    try {
+      return { ...rule, regex: new RegExp(rule.pattern, rule.flags ?? "u") };
+    } catch (error) {
+      throw new Error(`Invalid regex in customPatternRules[${idx}] (${rule.id ?? "unnamed"}): ${error.message}`);
+    }
+  });
+
+  return {
+    smellSeverity,
+    isStrictPreset,
+    junkDirs: new Set(options.junkDirs ?? JUNK_DRAWER_DIRS),
+    strictDirs: new Set(options.strictDirs ?? (isStrictPreset ? STRICT_ONLY_DIRS : [])),
+    ignoreDirs: new Set(options.ignoreDirs ?? DEFAULT_IGNORE_DIRS),
+    allowedCoreDirs: new Set(options.allowedCoreDirs ?? []),
+    allowedTypesFiles: new Set(options.allowedTypesFiles ?? []),
+    exemptVuePrefixes: options.exemptVuePrefixes ?? [],
+    featuresPrefix: options.featuresPrefix ?? "src/features/",
+    forbidFeatureComponentsDir: options.forbidFeatureComponentsDir ?? isStrictPreset,
+    forbidUnauthorizedCoreDir: options.forbidUnauthorizedCoreDir ?? isStrictPreset,
+    forbidBarrelIndex: options.forbidBarrelIndex ?? true,
+    allowRootIndex: options.allowRootIndex ?? !isStrictPreset,
+    forbidSiblingFileAndDir: options.forbidSiblingFileAndDir ?? true,
+    enforceKebabTs: options.enforceKebabTs ?? true,
+    enforcePascalVue: options.enforcePascalVue ?? true,
+    forbidTypesSuffix: options.forbidTypesSuffix ?? isStrictPreset,
+    forbidRedundantSchemaSuffix: options.forbidRedundantSchemaSuffix ?? isStrictPreset,
+    requireVueScriptSetupTs: options.requireVueScriptSetupTs ?? true,
+    forbidScopedApply: options.forbidScopedApply ?? true,
+    forbidJsonDeepClone: options.forbidJsonDeepClone ?? true,
+    genericVueSuffixRegex: compileOptionalRegex(options.bannedVueSuffixPattern, DEFAULT_GENERIC_VUE_SUFFIX, "bannedVueSuffixPattern"),
+    genericTsNameRegex: isStrictPreset || options.bannedTsNamePattern
+      ? compileOptionalRegex(options.bannedTsNamePattern, DEFAULT_GENERIC_TS_NAME, "bannedTsNamePattern")
+      : null,
+    customRules,
+  };
 }
 
 function checkVueContent(rel, source, rules, findings) {
   if (rules.requireVueScriptSetupTs) {
     for (const [, attrs] of source.matchAll(/<script\b([^>]*)>/gu)) {
       if (!/\bsetup\b/u.test(attrs) || !/\blang=["']ts["']/u.test(attrs)) {
-        addFinding(findings, rel, "vue-script-setup-ts", "Vue SFC must use <script setup lang=\"ts\">");
+        addFinding(findings, "error", rel, "vue-script-setup-ts", 'Vue SFC must use <script setup lang="ts">');
       }
     }
   }
   if (rules.forbidScopedApply) {
     for (const [, css] of source.matchAll(/<style\b[^>]*\bscoped\b[^>]*>([\s\S]*?)<\/style>/gu)) {
       if (/@apply\b/u.test(css)) {
-        addFinding(findings, rel, "no-scoped-apply", "@apply inside <style scoped> is forbidden");
+        addFinding(findings, "error", rel, "no-scoped-apply", "@apply inside <style scoped> is forbidden");
       }
     }
   }
 }
 
-function checkCustomRules(rel, source, customRules, findings) {
-  for (const rule of customRules) {
-    if (rule.includePrefix && !rel.startsWith(rule.includePrefix)) continue;
-    if (rule.excludeFiles?.includes(rel)) continue;
-    if (rule.extensions?.length && !rule.extensions.some((ext) => rel.endsWith(ext))) continue;
-    const regex = new RegExp(rule.pattern, rule.flags ?? "u");
-    if (regex.test(source)) {
-      addFinding(findings, rel, rule.id ?? "custom-pattern", rule.message ?? `Matched forbidden pattern ${rule.pattern}`);
-    }
-  }
-}
-
-function checkTsName(name, rel, dirNames, rules, findings) {
-  if (rules.forbidBarrelIndex && (name === "index.ts" || name === "index.tsx")) {
-    addFinding(findings, rel, "no-barrel-index", "barrel index.ts files are forbidden");
+function checkTsName(name, rel, srcRel, dirNames, rules, findings) {
+  const isRootIndex = rel === `${srcRel}/index.ts` || rel === `${srcRel}/index.tsx`;
+  if (rules.forbidBarrelIndex && (name === "index.ts" || name === "index.tsx") && !(rules.allowRootIndex && isRootIndex)) {
+    addFinding(findings, rules.smellSeverity, rel, "no-barrel-index", "avoid barrel index.ts files; import concrete module owners");
   }
   const stem = name.replace(/\.tsx?$/u, "");
   if (rules.forbidSiblingFileAndDir && dirNames.has(stem)) {
-    addFinding(findings, rel, "no-sibling-file-dir", `sibling file and directory sharing stem "${stem}"`);
+    addFinding(findings, "error", rel, "no-sibling-file-dir", `sibling file and directory sharing stem "${stem}"`);
   }
   if (rules.enforceKebabTs && !KEBAB_TS.test(name)) {
-    addFinding(findings, rel, "kebab-ts-filename", "TypeScript filename must be kebab-case");
+    addFinding(findings, rules.smellSeverity, rel, "kebab-ts-filename", "TypeScript filename should be kebab-case");
   }
-  if (rules.bannedTsNameRegex && rules.bannedTsNameRegex.test(name)) {
-    addFinding(findings, rel, "no-generic-ts-name", "forbidden generic TypeScript filename pattern");
+  if (rules.genericTsNameRegex && rules.genericTsNameRegex.test(name)) {
+    addFinding(findings, rules.smellSeverity, rel, "no-generic-ts-name", "avoid generic TypeScript filename pattern");
   }
   if (rules.forbidTypesSuffix && name.endsWith("-types.ts") && !rules.allowedTypesFiles.has(name)) {
-    addFinding(findings, rel, "no-types-suffix", "forbidden \"*-types.ts\" filename");
+    addFinding(findings, "error", rel, "no-types-suffix", 'forbidden "*-types.ts" filename');
   }
   if (rules.forbidRedundantSchemaSuffix && rel.includes("/schema/") && name.endsWith("-schema.ts")) {
-    addFinding(findings, rel, "no-redundant-schema-suffix", "redundant \"-schema.ts\" suffix inside schema/");
+    addFinding(findings, "error", rel, "no-redundant-schema-suffix", 'redundant "-schema.ts" suffix inside schema/');
   }
 }
 
 function checkVueName(name, rel, rules, findings) {
   if (rules.enforcePascalVue && !PASCAL_VUE.test(name)) {
-    addFinding(findings, rel, "pascal-vue-filename", "Vue SFC filename must be PascalCase");
+    addFinding(findings, rules.smellSeverity, rel, "pascal-vue-filename", "Vue SFC filename should be PascalCase");
   }
-  if (rules.bannedVueSuffixRegex && rules.bannedVueSuffixRegex.test(name)) {
-    addFinding(findings, rel, "no-generic-vue-suffix", "forbidden generic Vue component suffix");
+  const isExemptPrimitive = rules.exemptVuePrefixes.some((prefix) => name.startsWith(prefix));
+  if (!isExemptPrimitive && rules.genericVueSuffixRegex && rules.genericVueSuffixRegex.test(name)) {
+    addFinding(
+      findings,
+      rules.smellSeverity,
+      rel,
+      "no-generic-vue-suffix",
+      `generic container/bucket suffix in "${name}"; name by domain responsibility`,
+    );
   }
-}
-
-function buildRules(options) {
-  return {
-    bannedDirs: new Set(options.bannedDirs ?? DEFAULT_BANNED_DIRS),
-    ignoreDirs: new Set(options.ignoreDirs ?? DEFAULT_IGNORE_DIRS),
-    allowedCoreDirs: new Set(options.allowedCoreDirs ?? []),
-    allowedTypesFiles: new Set(options.allowedTypesFiles ?? []),
-    featuresPrefix: options.featuresPrefix ?? "src/features/",
-    forbidFeatureComponentsDir: options.forbidFeatureComponentsDir ?? true,
-    forbidBarrelIndex: options.forbidBarrelIndex ?? true,
-    forbidSiblingFileAndDir: options.forbidSiblingFileAndDir ?? true,
-    enforceKebabTs: options.enforceKebabTs ?? true,
-    enforcePascalVue: options.enforcePascalVue ?? true,
-    forbidTypesSuffix: options.forbidTypesSuffix ?? true,
-    forbidRedundantSchemaSuffix: options.forbidRedundantSchemaSuffix ?? true,
-    requireVueScriptSetupTs: options.requireVueScriptSetupTs ?? true,
-    forbidScopedApply: options.forbidScopedApply ?? true,
-    forbidJsonDeepClone: options.forbidJsonDeepClone ?? true,
-    bannedVueSuffixRegex:
-      options.bannedVueSuffixPattern === false
-        ? null
-        : options.bannedVueSuffixPattern
-          ? new RegExp(options.bannedVueSuffixPattern, "u")
-          : DEFAULT_BANNED_VUE_SUFFIX,
-    bannedTsNameRegex:
-      options.bannedTsNamePattern === false
-        ? null
-        : options.bannedTsNamePattern
-          ? new RegExp(options.bannedTsNamePattern, "u")
-          : DEFAULT_BANNED_TS_NAME,
-    customPatternRules: options.customPatternRules ?? [],
-  };
 }
 
 export function runFrontendStructureAudit(options) {
   const root = path.resolve(options.root ?? ".");
-  const srcRel = options.src ?? "src";
+  const srcRel = (options.src ?? "src").replace(/\/+$/u, "");
   const srcDir = path.resolve(root, srcRel);
   const rules = buildRules(options);
   const findings = [];
   let checkedFiles = 0;
 
   if (!fs.existsSync(srcDir)) {
-    return { checkedFiles: 0, findings: [{ file: srcRel, rule: "missing-src", message: `source directory not found: ${srcRel}` }] };
+    return {
+      checkedFiles: 0,
+      findings: [{ severity: "error", file: srcRel, rule: "missing-src", message: `source directory not found: ${srcRel}` }],
+    };
   }
 
   function walkTests(dir) {
@@ -143,7 +147,7 @@ export function runFrontendStructureAudit(options) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) walkTests(full);
       else if (/\.tsx?$/u.test(entry.name) && rules.enforceKebabTs && !TEST_TS.test(entry.name)) {
-        addFinding(findings, toPosix(root, full), "test-filename", "test filename must be kebab-case.ts or ComponentName.test.ts");
+        addFinding(findings, "error", toPosix(root, full), "test-filename", "test filename must be kebab-case or ComponentName.(test|spec).ts");
       }
     }
   }
@@ -160,14 +164,16 @@ export function runFrontendStructureAudit(options) {
           walkTests(full);
           continue;
         }
-        if (rules.bannedDirs.has(entry.name)) {
-          addFinding(findings, rel, "no-catchall-dir", `forbidden catch-all directory "${entry.name}"`);
+        if (rules.junkDirs.has(entry.name)) {
+          addFinding(findings, rules.smellSeverity, rel, "no-catchall-dir", `avoid catch-all junk-drawer directory "${entry.name}"`);
+        } else if (rules.strictDirs.has(entry.name)) {
+          addFinding(findings, "error", rel, "no-strict-banned-dir", `strict-modular forbids directory "${entry.name}"`);
         }
         if (rules.forbidFeatureComponentsDir && entry.name === "components" && rel.startsWith(rules.featuresPrefix)) {
-          addFinding(findings, rel, "no-feature-components-dir", 'forbidden generic "components/" inside feature; prefer "presentation/"');
+          addFinding(findings, "error", rel, "no-feature-components-dir", 'forbidden generic "components/" inside feature; prefer "presentation/"');
         }
-        if (entry.name === "core" && !rules.allowedCoreDirs.has(rel)) {
-          addFinding(findings, rel, "unauthorized-core-dir", 'unauthorized "core/" directory (allowlist only headless kernels or contract roots)');
+        if (rules.forbidUnauthorizedCoreDir && entry.name === "core" && !rules.allowedCoreDirs.has(rel)) {
+          addFinding(findings, "error", rel, "unauthorized-core-dir", 'unauthorized "core/" directory');
         }
         walk(full);
         continue;
@@ -178,15 +184,22 @@ export function runFrontendStructureAudit(options) {
       if (!isTs && !isVue) continue;
 
       checkedFiles += 1;
-      if (isTs) checkTsName(entry.name, rel, dirNames, rules, findings);
+      if (isTs) checkTsName(entry.name, rel, srcRel, dirNames, rules, findings);
       if (isVue) checkVueName(entry.name, rel, rules, findings);
 
       const source = fs.readFileSync(full, "utf8");
       if (isVue) checkVueContent(rel, source, rules, findings);
       if (rules.forbidJsonDeepClone && source.includes("JSON.parse(JSON.stringify(")) {
-        addFinding(findings, rel, "prefer-structured-clone", "use structuredClone instead of JSON.parse(JSON.stringify(...))");
+        addFinding(findings, "error", rel, "prefer-structured-clone", "use structuredClone instead of JSON.parse(JSON.stringify(...))");
       }
-      checkCustomRules(rel, source, rules.customPatternRules, findings);
+      for (const rule of rules.customRules) {
+        if (rule.includePrefix && !rel.startsWith(rule.includePrefix)) continue;
+        if (rule.excludeFiles?.includes(rel)) continue;
+        if (rule.extensions?.length && !rule.extensions.some((ext) => rel.endsWith(ext))) continue;
+        if (rule.regex.test(source)) {
+          addFinding(findings, rule.severity ?? "error", rel, rule.id ?? "custom-pattern", rule.message ?? `Matched ${rule.pattern}`);
+        }
+      }
     }
   }
 
@@ -202,6 +215,8 @@ function main() {
         root: { type: "string", default: "." },
         src: { type: "string" },
         config: { type: "string" },
+        preset: { type: "string" },
+        strict: { type: "boolean", default: false },
         format: { type: "string", default: "text" },
         help: { type: "boolean", default: false },
       },
@@ -212,12 +227,8 @@ function main() {
     process.exit(2);
   }
   if (values.help) {
-    console.log("Usage: node audit-frontend-structure.mjs [--root <dir>] [--src <dir>] [--config <file>] [--format text|json]");
+    console.log("Usage: node audit-frontend-structure.mjs [--root <dir>] [--src <dir>] [--config <file>] [--preset default|strict-modular] [--strict] [--format text|json]");
     process.exit(0);
-  }
-  if (values.format !== "text" && values.format !== "json") {
-    console.error(`Unsupported format: ${values.format}`);
-    process.exit(2);
   }
 
   let fileConfig = {};
@@ -231,21 +242,30 @@ function main() {
     }
   }
 
-  const result = runFrontendStructureAudit({
-    ...fileConfig,
-    root: values.root,
-    src: values.src ?? fileConfig.src ?? "src",
-  });
+  let result;
+  try {
+    result = runFrontendStructureAudit({
+      ...fileConfig,
+      root: values.root,
+      src: values.src ?? fileConfig.src ?? "src",
+      preset: values.preset ?? fileConfig.preset ?? "default",
+    });
+  } catch (error) {
+    console.error(`Configuration error: ${error.message}`);
+    process.exit(2);
+  }
 
+  const failing = result.findings.filter((f) => values.strict || f.severity === "error");
   if (values.format === "json") {
     console.log(JSON.stringify(result, null, 2));
   } else if (result.findings.length > 0) {
-    console.error(`Frontend structure audit failed with ${result.findings.length} finding(s):`);
-    for (const item of result.findings) console.error(`  - [${item.rule}] ${item.file}: ${item.message}`);
+    const status = failing.length > 0 ? "failed" : "passed with warnings";
+    console.error(`Frontend structure audit ${status} (${result.findings.length} finding(s)):`);
+    for (const item of result.findings) console.error(`  - [${item.severity}:${item.rule}] ${item.file}: ${item.message}`);
   } else {
     console.log(`Frontend structure audit passed (${result.checkedFiles} file(s)).`);
   }
-  process.exit(result.findings.length > 0 ? 1 : 0);
+  process.exit(failing.length > 0 ? 1 : 0);
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
