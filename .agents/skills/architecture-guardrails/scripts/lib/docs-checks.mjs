@@ -3,7 +3,17 @@ import path from "node:path";
 
 import { toPosix } from "./path-format.mjs";
 
-const DEFAULT_PATH_ROOTS = ["src", "docs", "scripts", "packages", "apps", "crates", "python", "tests", "src-tauri"];
+const DEFAULT_PATH_ROOTS = [
+  "src",
+  "docs",
+  "scripts",
+  "packages",
+  "apps",
+  "crates",
+  "python",
+  "tests",
+  "src-tauri",
+];
 const DEFAULT_IGNORE_DIRS = new Set([".git", "node_modules", "dist", "build", "target", ".venv"]);
 const DEFAULT_IGNORE_PATH_PREFIXES = ["target/", "dist/", "src-tauri/target/"];
 const LINK_PATTERN = /\[[^\]]*\]\(([^)]+)\)/gu;
@@ -101,15 +111,15 @@ function checkRelativeLinks(root, docFile, contentWithoutInlineCode, findings) {
 }
 
 function buildBacktickPathPattern(pathRoots) {
-  const escaped = pathRoots
-    .filter(Boolean)
-    .map((segment) => segment.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"));
+  const escaped = pathRoots.filter(Boolean).map((segment) => segment.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"));
   if (escaped.length === 0) return null;
   return new RegExp("`((?:\\.\\.\\/)?(?:" + escaped.join("|") + ")\\/[A-Za-z0-9._\\/-]+)`", "gu");
 }
 
 function isSkippablePathCandidate(candidate) {
-  return candidate.includes("*") || candidate.includes("<") || candidate.includes("{") || candidate.endsWith("/");
+  return (
+    candidate.includes("*") || candidate.includes("<") || candidate.includes("{") || candidate.endsWith("/")
+  );
 }
 
 function checkBacktickPaths(ctx, docFile, content, findings) {

@@ -84,7 +84,9 @@ function auditUpgradeCoverage(ctx, parsedFiles) {
   if (!options.upgradesTest || !options.upgradePattern) return;
   const testPath = path.resolve(ctx.root, options.upgradesTest);
   if (!fs.existsSync(testPath)) {
-    ctx.findings.push(plainFinding(options.upgradesTest, "missing-upgrades-test", "upgrades test file not found"));
+    ctx.findings.push(
+      plainFinding(options.upgradesTest, "missing-upgrades-test", "upgrades test file not found"),
+    );
     return;
   }
   const testSrc = fs.readFileSync(testPath, "utf8");

@@ -41,7 +41,8 @@ export function runModuleLayoutAudit(options) {
   let checkedFiles = 0;
 
   if (cfg.lang === "rust" || cfg.lang === "all") {
-    for (const rel of cfg.rustRoots) checkedFiles += auditRustRoot(cfg.root, rel, cfg.forbidRustSibling, findings);
+    for (const rel of cfg.rustRoots)
+      checkedFiles += auditRustRoot(cfg.root, rel, cfg.forbidRustSibling, findings);
   }
   if (cfg.lang === "python" || cfg.lang === "all") {
     for (const rel of cfg.pythonRoots) {
@@ -93,7 +94,8 @@ function resolveLayoutRequest(values, fileConfig) {
     rustRoots: splitCsv(values["rust-roots"]) ?? fileConfig.rustRoots,
     pythonRoots: splitCsv(values["python-roots"]) ?? fileConfig.pythonRoots,
     forbidRustSibling: values["forbid-rust-sibling"] || fileConfig.forbidRustSibling || isStrict,
-    forbidPythonInitReexport: values["forbid-python-init-reexport"] || fileConfig.forbidPythonInitReexport || isStrict,
+    forbidPythonInitReexport:
+      values["forbid-python-init-reexport"] || fileConfig.forbidPythonInitReexport || isStrict,
   };
 }
 

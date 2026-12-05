@@ -19,7 +19,11 @@ function prefixIsValid(prefix) {
 
 function auditOnePrefix(baseKeys, prefix, findings) {
   if (!prefixIsValid(prefix)) {
-    flagDynamic(findings, "invalid-dynamic-prefix", `prefix "${prefix}" must end with "." and have >= 2 segments`);
+    flagDynamic(
+      findings,
+      "invalid-dynamic-prefix",
+      `prefix "${prefix}" must end with "." and have >= 2 segments`,
+    );
     return;
   }
   if (![...baseKeys].some((key) => key.startsWith(prefix))) {
@@ -44,11 +48,7 @@ function auditPrefixOverlaps(seenPrefixes, findings) {
   for (let i = 0; i < sorted.length; i += 1) {
     for (let j = i + 1; j < sorted.length; j += 1) {
       if (sorted[j].startsWith(sorted[i])) {
-        flagDynamic(
-          findings,
-          "overlapping-dynamic-prefix",
-          `prefix "${sorted[j]}" overlaps "${sorted[i]}"`,
-        );
+        flagDynamic(findings, "overlapping-dynamic-prefix", `prefix "${sorted[j]}" overlaps "${sorted[i]}"`);
       }
     }
   }

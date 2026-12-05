@@ -114,7 +114,11 @@ function checkFileBudget(ctx, target, file) {
   ctx.checkedFiles += 1;
   if (typeof target.maxDepth === "number" && file.depth > target.maxDepth) {
     ctx.findings.push(
-      plainFinding(file.rel, "max-nesting-depth", `nesting depth ${file.depth} exceeds max ${target.maxDepth}`),
+      plainFinding(
+        file.rel,
+        "max-nesting-depth",
+        `nesting depth ${file.depth} exceeds max ${target.maxDepth}`,
+      ),
     );
   }
   const nonBlank = countNonBlankLines(fs.readFileSync(file.full, "utf8"));

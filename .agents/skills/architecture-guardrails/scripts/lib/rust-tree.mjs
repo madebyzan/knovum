@@ -20,7 +20,11 @@ function checkRustPathAttrs(ctx, rel, full) {
       (i > 0 && isCfgTestLine(lines[i - 1])) || (i + 1 < lines.length && isCfgTestLine(lines[i + 1]));
     if (adjacentToCfgTest) continue;
     ctx.findings.push(
-      plainFinding(`${rel}:${i + 1}`, "rust-non-test-path-attr", `non-test #[path] indirection is forbidden (${trimmed})`),
+      plainFinding(
+        `${rel}:${i + 1}`,
+        "rust-non-test-path-attr",
+        `non-test #[path] indirection is forbidden (${trimmed})`,
+      ),
     );
   }
 }

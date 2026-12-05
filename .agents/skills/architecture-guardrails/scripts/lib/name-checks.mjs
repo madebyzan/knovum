@@ -1,8 +1,7 @@
 import { severityFinding } from "./findings.mjs";
 
 const KEBAB_TS = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.(?:test|spec|d))?\.ts$/u;
-const KEBAB_OR_PASCAL_TSX =
-  /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|[A-Z][A-Za-z0-9]*)(?:\.(?:test|spec|d))?\.tsx$/u;
+const KEBAB_OR_PASCAL_TSX = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|[A-Z][A-Za-z0-9]*)(?:\.(?:test|spec|d))?\.tsx$/u;
 const PASCAL_VUE = /^[A-Z][A-Za-z0-9]*\.vue$/u;
 const TEST_TS = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|[A-Z][A-Za-z0-9]*)(?:\.(?:test|spec))?\.tsx?$/u;
 
@@ -16,7 +15,12 @@ function checkBarrelIndex(ctx) {
   const isIndex = name === "index.ts" || name === "index.tsx";
   if (!rules.forbidBarrelIndex || !isIndex) return;
   if (rules.allowRootIndex && isRootIndex) return;
-  flag(ctx, rules.smellSeverity, "no-barrel-index", "avoid barrel index.ts files; import concrete module owners");
+  flag(
+    ctx,
+    rules.smellSeverity,
+    "no-barrel-index",
+    "avoid barrel index.ts files; import concrete module owners",
+  );
 }
 
 function checkSiblingFileDir(ctx) {

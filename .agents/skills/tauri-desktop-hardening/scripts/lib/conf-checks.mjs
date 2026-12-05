@@ -119,7 +119,12 @@ function checkCapabilityPermissions(ctx, cap, capRel) {
   for (const perm of cap.permissions ?? []) {
     const id = typeof perm === "string" ? perm : (perm?.identifier ?? "");
     if (!id || !ctx.forbiddenRegexes.some((rx) => rx.test(id))) continue;
-    addFinding(ctx.findings, capRel, "forbidden-capability-permission", `grants forbidden permission "${id}"`);
+    addFinding(
+      ctx.findings,
+      capRel,
+      "forbidden-capability-permission",
+      `grants forbidden permission "${id}"`,
+    );
   }
 }
 
@@ -224,7 +229,12 @@ export function checkCargoToml(tauriDir, tauriDirRel, options, findings) {
   if (!fs.existsSync(cargoPath)) return;
   const manifest = stripTomlComments(fs.readFileSync(cargoPath, "utf8"));
   if (!options.allowWebviewSql && /\btauri-plugin-sql\b/u.test(manifest)) {
-    addFinding(findings, cargoRel, "no-webview-sql-plugin", "tauri-plugin-sql is forbidden; keep SQL authority in Rust");
+    addFinding(
+      findings,
+      cargoRel,
+      "no-webview-sql-plugin",
+      "tauri-plugin-sql is forbidden; keep SQL authority in Rust",
+    );
   }
   checkCargoDependencyLines({ cargoRel, findings, inUnconditionalDeps: false }, manifest);
   if (options.forbidLegacyPermissionsDir && fs.existsSync(path.join(tauriDir, "permissions"))) {

@@ -1,7 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { BCP47_SEGMENT, addFinding, collectJsonFiles, loadLocaleMessages, toCamel } from "./catalog-files.mjs";
+import {
+  BCP47_SEGMENT,
+  addFinding,
+  collectJsonFiles,
+  loadLocaleMessages,
+  toCamel,
+} from "./catalog-files.mjs";
 
 function checkLocaleCasing(locale, fileLabel, findings) {
   if (!BCP47_SEGMENT.test(locale)) {

@@ -4,10 +4,22 @@ function checkJunkOrStrictDir(ctx, entryName, rel) {
   const { rules } = ctx;
   if (rules.junkDirs.has(entryName)) {
     ctx.findings.push(
-      severityFinding(rules.smellSeverity, rel, "no-catchall-dir", `avoid catch-all junk-drawer directory "${entryName}"`),
+      severityFinding(
+        rules.smellSeverity,
+        rel,
+        "no-catchall-dir",
+        `avoid catch-all junk-drawer directory "${entryName}"`,
+      ),
     );
   } else if (rules.strictDirs.has(entryName)) {
-    ctx.findings.push(severityFinding("error", rel, "no-strict-banned-dir", `strict-modular forbids directory "${entryName}"`));
+    ctx.findings.push(
+      severityFinding(
+        "error",
+        rel,
+        "no-strict-banned-dir",
+        `strict-modular forbids directory "${entryName}"`,
+      ),
+    );
   }
 }
 

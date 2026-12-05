@@ -24,7 +24,14 @@ function auditFile(ctx, dirNames, full, entry) {
   const rel = toPosix(ctx.root, full);
   ctx.checkedFiles += 1;
   if (isTs) {
-    checkTsName({ name: entry.name, rel, srcRel: ctx.srcRel, dirNames, rules: ctx.rules, findings: ctx.findings });
+    checkTsName({
+      name: entry.name,
+      rel,
+      srcRel: ctx.srcRel,
+      dirNames,
+      rules: ctx.rules,
+      findings: ctx.findings,
+    });
   }
   if (isVue) checkVueName(entry.name, rel, ctx.rules, ctx.findings);
   const source = fs.readFileSync(full, "utf8");

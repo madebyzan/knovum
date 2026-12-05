@@ -11,7 +11,13 @@ function runGitDiff(cwd, args) {
   if (res.status !== 0) {
     return { ok: false, error: `git ${args[0]} failed: ${res.stderr.trim()}`, files: [] };
   }
-  return { ok: true, files: res.stdout.split("\n").map((line) => line.trim()).filter(Boolean) };
+  return {
+    ok: true,
+    files: res.stdout
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean),
+  };
 }
 
 function addDiffFiles(cwd, changed, args) {
@@ -75,7 +81,12 @@ export function checkMigrationImmutability({
   }
 
   const forkPoint = mergeBase.stdout.trim();
-  const { error, changed } = collectChangedMigrationPaths(cwd, { forkPoint, head, globs, includeWorkingTree });
+  const { error, changed } = collectChangedMigrationPaths(cwd, {
+    forkPoint,
+    head,
+    globs,
+    includeWorkingTree,
+  });
   if (error) return { ok: false, errorCode: 2, error, changedMigrations: [] };
 
   const changedMigrations = [...changed].toSorted();
