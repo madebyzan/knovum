@@ -1,0 +1,39 @@
+{
+  "targets": {
+    "web": [
+      [
+        { "name": "lint", "commands": [{ "localBin": "oxlint", "args": ["."] }] },
+        { "name": "format", "commands": [{ "localBin": "oxfmt", "args": [".", "--check"] }] },
+        {
+          "name": "doc-and-structure",
+          "commands": [
+            { "node": [".agents/skills/docs-integrity-guard/scripts/check-docs-integrity.mjs"] },
+            { "node": [".agents/skills/architecture-guardrails/scripts/audit-frontend-structure.mjs"] }
+          ]
+        }
+      ],
+      [
+        { "name": "typecheck", "commands": [{ "localBin": "tsc", "args": ["--noEmit"] }] },
+        { "name": "unused-code", "commands": [{ "localBin": "knip", "args": [] }] }
+      ],
+      [
+        { "name": "unit-tests", "commands": [{ "localBin": "vitest", "args": ["run"] }] }
+      ]
+    ],
+    "rust": [
+      [
+        { "name": "cargo-fmt", "commands": [{ "cmd": "cargo", "args": ["fmt", "--all", "--", "--check"] }] }
+      ],
+      [
+        {
+          "name": "clippy-and-test",
+          "failFast": true,
+          "groups": [
+            [{ "cmd": "cargo", "args": ["clippy", "--locked", "--workspace", "--all-targets", "--", "-D", "warnings"] }],
+            [{ "cmd": "cargo", "args": ["test", "--locked", "--workspace"] }]
+          ]
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "bannedPackages": ["eslint", "prettier", "biome", "@biomejs/biome"],
+  "exactPinnedPackages": ["mermaid", "pdfjs-dist"],
+  "alignedGroups": ["@tiptap/"],
+  "exactPinAlignedGroups": true,
+  "denyTomlPath": "deny.toml",
+  "requiredLockfiles": ["pnpm-lock.yaml"],
+  "rootLicense": "LICENSE",
+  "licenseMirrors": ["python/LICENSE"],
+  "requireMinimumReleaseAge": true
+}
