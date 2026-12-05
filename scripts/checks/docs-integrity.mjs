@@ -6,7 +6,15 @@ const repoRoot = path.resolve(import.meta.dirname, "../..");
 
 const docsReport = runDocsIntegrityCheck({
   root: repoRoot,
-  docs: ["README.md", "README.zh-CN.md", "AGENTS.md", "CONTRIBUTING.md", "docs", "scripts/README.md", ".agents/skills"],
+  docs: [
+    "README.md",
+    "README.zh-CN.md",
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "docs",
+    "scripts/README.md",
+    ".agents/skills",
+  ],
   pathRoots: ["src", "src-tauri", "python", "scripts", "docs", ".agents"],
   bannedTerms: [
     "agent-plugins/knowledge-work",

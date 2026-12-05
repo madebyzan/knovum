@@ -35,7 +35,7 @@ export function createRunner(repositoryRoot) {
         }
       }
     }
-    return discovered.sort();
+    return discovered.toSorted();
   }
 
   function execCommand([command, args]) {
@@ -58,6 +58,7 @@ export function createRunner(repositoryRoot) {
     const outcomes = [];
     if (failFast) {
       for (const group of commandGroups) {
+        // oxlint-disable no-await-in-loop -- barrier: the next group must not launch before this one settles (clippy gates cargo test)
         const groupOutcomes = await Promise.all(group.map(execCommand));
         outcomes.push(...groupOutcomes);
         if (groupOutcomes.some(({ code }) => code !== 0)) break;
@@ -77,20 +78,21 @@ export function createRunner(repositoryRoot) {
     return failed.length === 0;
   }
 
-  async function runPhases(phases) {
-    const started = performance.now();
-    let passed = true;
-    for (const phase of phases) {
-      const stageStatuses = await Promise.all(phase.map((executeStage) => executeStage()));
-      if (!stageStatuses.every(Boolean)) {
-        passed = false;
-        break;
-      }
-    }
-    const seconds = ((performance.now() - started) / 1000).toFixed(1);
-    console.log(`${passed ? "all checks passed" : "checks failed"} in ${seconds}s`);
-    return passed;
-  }
-
   return { localBin, collectNodeTests, runStage, runPhases };
+}
+
+export async function runPhases(phases) {
+  const started = performance.now();
+  let passed = true;
+  for (const phase of phases) {
+    // oxlint-disable no-await-in-loop -- barrier: expensive phases (typecheck, vitest) only run after cheap gates pass
+    const stageStatuses = await Promise.all(phase.map((executeStage) => executeStage()));
+    if (!stageStatuses.every(Boolean)) {
+      passed = false;
+      break;
+    }
+  }
+  const seconds = ((performance.now() - started) / 1000).toFixed(1);
+  console.log(`${passed ? "all checks passed" : "checks failed"} in ${seconds}s`);
+  return passed;
 }

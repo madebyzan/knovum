@@ -42,7 +42,8 @@ test("catches vague result filenames, oversized Vue SFC, catch-all dirs, HTML5 D
   const root = makeTempRepo({
     "src/utils/index.ts": 'export const x = invokeCommand<unknown>("a"); localStorage.getItem("k");\n',
     "src/features/spaces/search-result.ts": "export const found = true;\n",
-    "src/features/spaces/presentation/SearchResult.vue": '<script setup lang="ts">\nconst ok = true;\n</script>\n<template>{{ ok }}</template>\n',
+    "src/features/spaces/presentation/SearchResult.vue":
+      '<script setup lang="ts">\nconst ok = true;\n</script>\n<template>{{ ok }}</template>\n',
     "src/features/spaces/presentation/BigView.vue": oversizedVue,
     "src/features/spaces/leak.ts": 'export const cmd = "plugin:secrets|set";\n',
   });

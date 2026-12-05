@@ -12,7 +12,8 @@ const cargo = (subcommand, ...args) => [
     : [subcommand, "--locked", "--manifest-path", "src-tauri/Cargo.toml", ...args],
 ];
 
-const jscpd = (paths) => localBin("jscpd", ...paths, "--min-lines", "6", "--min-tokens", "80", "--threshold", "1");
+const jscpd = (paths) =>
+  localBin("jscpd", ...paths, "--min-lines", "6", "--min-tokens", "80", "--threshold", "1");
 const nodeTests = (roots) => [process.execPath, ["--test", ...collectNodeTests(roots)]];
 
 const changedOnly = process.argv.includes("--changed");

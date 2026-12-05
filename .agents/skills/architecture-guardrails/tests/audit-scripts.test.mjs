@@ -29,10 +29,12 @@ test("default preset supports React PascalCase .tsx, ignores commented JSON clon
   const root = makeTempRepo({
     "src/index.ts": "export const pkg = true;\n",
     "src/components/Button.tsx": "export function Button() { return null; }\n",
-    "src/composables/use-auth.ts": "// Avoid JSON.parse(JSON.stringify(x))\nexport const useAuth = () => true;\n",
+    "src/composables/use-auth.ts":
+      "// Avoid JSON.parse(JSON.stringify(x))\nexport const useAuth = () => true;\n",
     "src/domain/order-policy.ts": "export const ok = true;\n",
     "src/utils/format-date.ts": "export const fmt = () => '';\n",
-    "src/features/billing/InvoiceCard.vue": '<script setup lang="ts">\nconst ok = true;\n</script>\n<template>{{ ok }}</template>\n',
+    "src/features/billing/InvoiceCard.vue":
+      '<script setup lang="ts">\nconst ok = true;\n</script>\n<template>{{ ok }}</template>\n',
     "src/features/billing/__tests__/myHelper.test.ts": "export {};\n",
   });
   try {
@@ -40,7 +42,10 @@ test("default preset supports React PascalCase .tsx, ignores commented JSON clon
     const errors = defaultRun.findings.filter((f) => f.severity === "error");
     const warns = defaultRun.findings.filter((f) => f.severity === "warn");
     assert.deepEqual(errors, []);
-    assert.equal(defaultRun.findings.some((f) => f.file.endsWith("Button.tsx")), false);
+    assert.equal(
+      defaultRun.findings.some((f) => f.file.endsWith("Button.tsx")),
+      false,
+    );
     const warnRules = new Set(warns.map((f) => f.rule));
     assert.ok(warnRules.has("no-catchall-dir"));
     assert.ok(warnRules.has("no-generic-vue-suffix"));
@@ -64,15 +69,23 @@ test("CLI exits 2 on invalid custom regex or invalid --format and exits 1 on har
     }),
   });
   try {
-    const badRegex = spawnSync(process.execPath, [structureScript, "--root", root, "--config", "bad-config.json"], {
-      encoding: "utf8",
-    });
+    const badRegex = spawnSync(
+      process.execPath,
+      [structureScript, "--root", root, "--config", "bad-config.json"],
+      {
+        encoding: "utf8",
+      },
+    );
     assert.equal(badRegex.status, 2);
 
-    const badFmt = spawnSync(process.execPath, [structureScript, "--root", root, "--format", "yaml"], { encoding: "utf8" });
+    const badFmt = spawnSync(process.execPath, [structureScript, "--root", root, "--format", "yaml"], {
+      encoding: "utf8",
+    });
     assert.equal(badFmt.status, 2);
 
-    const defect = spawnSync(process.execPath, [structureScript, "--root", root, "--format", "json"], { encoding: "utf8" });
+    const defect = spawnSync(process.execPath, [structureScript, "--root", root, "--format", "json"], {
+      encoding: "utf8",
+    });
     assert.equal(defect.status, 1);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -144,11 +157,16 @@ test("check-docs-integrity strips indented fenced code blocks, enforces banned-t
       root,
       bannedTerms: [{ term: "foo", replacement: "bar" }],
     });
-    assert.equal(result.findings.some((f) => f.file === "README.md"), false);
-    const kinds = result.findings.map((f) => f.kind).sort();
+    assert.equal(
+      result.findings.some((f) => f.file === "README.md"),
+      false,
+    );
+    const kinds = result.findings.map((f) => f.kind).toSorted();
     assert.deepEqual(kinds, ["broken-link", "retired-term"]);
 
-    const badFmt = spawnSync(process.execPath, [docsScript, "--root", root, "--format", "xml"], { encoding: "utf8" });
+    const badFmt = spawnSync(process.execPath, [docsScript, "--root", root, "--format", "xml"], {
+      encoding: "utf8",
+    });
     assert.equal(badFmt.status, 2);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

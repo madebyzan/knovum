@@ -15,8 +15,8 @@
     "format": "oxfmt .",
     "test": "vitest run",
     "check": "pnpm contracts:check && pnpm check:web && pnpm check:rust && pnpm check:python",
-    "check:web": "node scripts/check.mjs web",
-    "check:rust": "node scripts/check.mjs rust",
+    "check:web": "node scripts/checks/run.mjs web",
+    "check:rust": "node scripts/checks/run.mjs rust",
     "check:python": "uv run --project python --group quality --group packaging --locked ruff check python && uv run --project python --group quality --group packaging --locked ruff format --check python && uv run --project python --group quality --group packaging --locked mypy --config-file python/pyproject.toml python/src python/packaging python/contracts && uv run --project python --group quality --group packaging --locked pytest python/tests",
     "security": "pnpm security:web && pnpm security:python && pnpm security:rust",
     "security:web": "pnpm --registry=https://registry.npmjs.org audit --prod --audit-level high && pnpm --registry=https://registry.npmjs.org audit signatures",
@@ -26,9 +26,9 @@
     "contracts:generate": "node scripts/contracts.mjs",
     "security:python": "uv audit --project python --locked",
     "contracts:check": "node scripts/contracts.mjs --check",
-    "check:docs": "node scripts/check-docs-links.mjs",
-    "check:sfc": "node scripts/check-vue-sfc-size.mjs",
-    "check:structure": "node scripts/check-frontend-structure.mjs",
+    "check:docs": "node scripts/checks/docs-integrity.mjs",
+    "check:fast": "node scripts/checks/run.mjs fast",
+    "check:skills": "node scripts/checks/run.mjs skills",
     "check:analytics": "node --test cloudflare/analytics/test/index.test.mjs"
   },
   "dependencies": {
