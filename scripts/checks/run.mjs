@@ -12,6 +12,11 @@ const cargo = (subcommand, ...args) => [
     : [subcommand, "--locked", "--manifest-path", "src-tauri/Cargo.toml", ...args],
 ];
 
+const uv = (...args) => [
+  "uv",
+  ["run", "--project", "python", "--group", "quality", "--group", "packaging", "--locked", ...args],
+];
+
 const jscpd = (paths) =>
   localBin("jscpd", ...paths, "--min-lines", "6", "--min-tokens", "80", "--threshold", "1");
 const nodeTests = (roots) => [process.execPath, ["--test", ...collectNodeTests(roots)]];
@@ -75,17 +80,39 @@ const rustPhases = [
   ],
 ];
 
+const pythonPhases = [
+  [
+    () =>
+      runStage("python lint & types", [
+        [
+          uv("ruff", "check", "python"),
+          uv("ruff", "format", "--check", "python"),
+          uv(
+            "mypy",
+            "--config-file",
+            "python/pyproject.toml",
+            "python/src",
+            "python/packaging",
+            "python/contracts",
+          ),
+        ],
+      ]),
+  ],
+  [() => runStage("python tests", [[uv("pytest", "python/tests")]])],
+];
+
 const targets = {
   fast: [fastPhase],
   web: webPhases,
   rust: rustPhases,
+  python: pythonPhases,
   skills: [[() => runStage("skill self-tests", [[nodeTests([".agents/skills"])]])]],
 };
 
 const targetName = process.argv.slice(2).find((arg) => !arg.startsWith("-"));
 const phases = targets[targetName];
 if (!phases) {
-  console.error("Usage: node scripts/checks/run.mjs <fast|web|rust|skills> [--changed]");
+  console.error("Usage: node scripts/checks/run.mjs <fast|web|rust|python|skills> [--changed]");
   process.exit(2);
 }
 
