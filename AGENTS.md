@@ -1,55 +1,49 @@
-# Knovum agent instructions
+# Knovum Agent Contract
 
-Knovum is a Tauri 2 + Vue 3 local-first desktop knowledge space: one desktop product, not a browser dashboard or a container for peer apps. Product work belongs to the owning capability in `src/features/*`.
+Local-first desktop AI knowledge workbench: Vue 3 + TypeScript (`src/`), Tauri 2 + Rust (`src-tauri/`), Python Deep Agent runtime (`python/`).
 
-## Working in this repository
+## 1. Fast Feedback Loop (Trust Gates Over Memory)
 
-Understand the affected capability and its contracts, then make the requested change through implementation and relevant verification. Use the authoritative documents below when the change touches their subject; a small, local edit does not require a full repository review.
+Architectural layering, naming, file budgets, dead contracts, Tauri capabilities, SQLite triggers, and Python packaging are enforced mechanically. Verify every edit with the narrowest gate first, then widen before merge:
 
-Before adding a non-trivial capability or custom subsystem, follow `docs/oss-first.md` and `docs/dependency-policy.md`: compare maintained GitHub and npm/crates.io options, prefer Tauri official plugins for OS integration and Reka/TanStack/Vue primitives for frontend behavior, and record meaningful choices in the PR evidence fields. Import vendor APIs directly unless Knovum needs policy, validation, security, domain translation, or orchestration; build custom infrastructure only when mature candidates fail an explicit requirement. Do not add speculative dependencies. Spaces' exact-pinned Konva and vue-konva releases were selected by a canvas-platform benchmark; replacing them requires a fresh benchmark.
+- **Inner loop (sub-second)**: `node scripts/checks/run.mjs fast --changed` (drop `--changed` for full `src/`)
+- **Web**: `pnpm check:web` (Oxlint, Oxfmt, single-pass frontend audit, docs integrity, Node & skill tests, `vue-tsc`, `depcruise`, `knip`, Vitest)
+- **Rust**: `pnpm check:rust` (`cargo fmt`, `clippy -D warnings`, `architecture_tests.rs`, SQLite & unit tests)
+- **Python**: `pnpm check:python` (Ruff, Mypy, `python/tests/test_architecture.py`)
+- **Cross-language wire contracts**: `pnpm contracts:generate` after changing Rust DTOs/events/error codes; verify with `pnpm check:contracts`
+- **Full pre-merge**: `pnpm check`
 
-## Architecture
+## 2. Authoritative Map (Jump Straight Here)
 
-`docs/architecture.md` and `.dependency-cruiser.cjs` own dependency rules:
+| Concern                          | Single Owner                                                                                                                                                                                                                                                                                                                |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend macro layers            | `src/app/` → `shell/` → `features/{spaces,voices,settings,extensions,dictation}/` → `foundation/` → `shared/{contracts/generated,ui,rich-content}/`                                                                                                                                                                         |
+| WebView OS & typed IPC           | `src/foundation/desktop/`, `src/foundation/ipc/{invoke-command,listen-event}.ts` (never import `@tauri-apps/*` in `.vue` or `presentation/`)                                                                                                                                                                                |
+| Rust L0–L5 acyclic DAG           | `L5 app/` → `L4 desktop/,backup/` → `L3 spaces/,voices/,dictation/` → `L2 ai/,documents/,media/,images/,local_resources/,extensions/,external_agents/,agent_runtime/` → `L1 sqlite.rs,secrets/,preferences/,object_storage/` → `L0 foundation/`                                                                             |
+| Tauri command registry & ACLs    | `src-tauri/src/foundation/tauri_commands.rs`, `src-tauri/src/spaces/command_registry/declarations.rs`, `src-tauri/capabilities/*.json`                                                                                                                                                                                      |
+| Declarative extension registries | `LocalModelManifest` (`src-tauri/src/local_resources/manifest*.rs`), `ProviderDescriptor` (`src-tauri/src/ai/providers/descriptors.rs`), `ContentKindRegistry` (`src/features/spaces/model/content-kind-registry.ts`), `canvas-node-renderer-registry` (`src/features/spaces/canvas/host/canvas-node-renderer-registry.ts`) |
+| Shipped SQLite migrations        | `src-tauri/src/spaces/db/migrations/*.sql` (upgrade tests: `src-tauri/src/spaces/db/tests/upgrades.rs`)                                                                                                                                                                                                                     |
 
-- `app/` composes the product and sets application-wide policy; `foundation/` owns cross-cutting infrastructure; `shell/` owns desktop workbench chrome.
-- `features/<name>/` owns business behavior (`spaces`, `voices`, `settings`, `extensions`, `dictation`); `shared/contracts/generated/` is the single generated contract root; `shared/ui/` holds durable Knovum visual compositions; `shared/rich-content/` owns Markdown/Mermaid rendering.
-- Features do not import other features, `app/`, or `shell/`, and `app/` may only import top-level public feature entrypoints. Avoid catch-all `services`, `utils`, `helpers`, `composables`, or `platform` directories, barrel `index.ts` files, rename-only vendor wrappers, and universal services/composables spanning unrelated responsibilities.
-- Keep files focused without micro-fragmentation. Existing gates cap TS/Vue `<script>` at 250 effective lines, complete Vue SFCs at 280 non-blank lines (`scripts/check-vue-sfc-size.mjs`), Oxlint complexity at 10, non-test Rust files at 350 non-blank lines and nesting depth ≤ 5, and `#[tauri::command]` handlers at ≤ 40 lines (`src-tauri/src/architecture_tests.rs`). Vue components and `presentation/` modules may not import `@tauri-apps/*`, raw IPC modules, or persistence adapters directly (`src/foundation/desktop/` owns WebView desktop integration).
-- Never promote single-feature helpers into `src/foundation/` or `src/shared/ui/`, and never expand `spaces/` with cross-product or generic infrastructure. Use typed `AppErrorCode`, generated `TauriCommandName`, and `TauriEventMap` (`src/foundation/ipc/listen-event.ts`), anchor IPC Zod schemas with `satisfies z.ZodType<...>`, and extend capabilities through declarative registries (`LocalModelManifest`, `ProviderDescriptor`, `ContentKindRegistry`, `READING_SURFACE_COMPONENTS`, `canvas-node-renderer-registry`) rather than cross-layer switches.
+## 3. High-Impact Change Recipes
 
-## Vue, data, and security
+- **Adding a Tauri command**: keep `#[tauri::command]` ≤ 40 lines and `async` if touching windows; register it in `tauri_commands.rs` (or `spaces/command_registry/declarations.rs`), wire the plugin handler, grant the permission in `src-tauri/capabilities/<feature>.json`, and run `pnpm contracts:generate`.
+- **Changing Rust DTOs / errors / events**: edit Rust types only, run `pnpm contracts:generate`, never hand-edit `src/shared/contracts/generated/` or `python/schemas/`.
+- **Adding models / providers / content kinds**: extend the declarative registries above instead of adding cross-layer `switch`/`match`/`v-if` trees.
 
-- Use Vue 3 Composition API with `<script setup lang="ts">`. Keep visual state local, cross-view session state in Pinia, and remote/async cache in TanStack Vue Query.
-- Persist non-secret preferences in the strict current v1 Tauri Store envelope. The last workspace route is a disposable localStorage session value. Feature structured data uses feature-owned SQLite databases with their own migration history; do not create a global `DatabaseService`. Product credentials and tokens use the dedicated `secrets.db` database through foundation secret commands; never put them in Pinia persistence, localStorage, feature data tables, logs, or query cache. This database is not application-encrypted; a copy exposes its credentials.
-- Validate user input and disk, network, IPC, and external-file boundaries. Static data owned and typed by this repository does not need defensive runtime checks.
-- Required infrastructure fails visibly. Handle expected cancel, permission denial, unavailable-shortcut, and malformed-input outcomes. Shipped schemas are frozen: change persisted data with the next numbered migration that carries existing rows forward, never by editing a shipped migration, resetting a library, or adding compatibility readers and generic fallback layers (`docs/data-ownership.md` §Migration policy).
+## 4. Non-Negotiable Red Lines
 
-## UI and desktop behavior
+1. **Append-only SQLite migrations**: never modify, rename, or delete a shipped `migrations/*.sql`; always append the next numbered migration and never ask users to delete `spaces.db`.
+2. **Secrets isolation**: never expose API keys/tokens to renderer state, Pinia, `localStorage`, logs, or backups (`secrets.db` stays `DELETE`-mode, `0600`; renderer access goes solely through `src/foundation/secrets/secret-store.ts`).
+3. **Domain-specific naming**: name files, types, and variables by concrete domain meaning—never vague buckets (`result`, `data`, `detail`, `info`, `utils`, `helpers`, `common`, `*Card.vue`, `*Manager.vue`).
+4. **OSS-first & single toolchain**: prefer mature OSS libraries over custom subsystems; use Oxlint/Oxfmt (never add ESLint/Prettier) and `sqlx` (never `rusqlite` or `tauri-plugin-sql`).
+5. **No single-feature leakage**: promote code to `foundation/` or `shared/` only with 2+ isolated feature consumers or a sole OS/IPC boundary; never treat `spaces/` as a generic dumping ground.
+6. **Cargo & test hygiene**: use default Cargo profiles and the normal `target/` (serialize builds; no cloned target dirs or ad-hoc `RUSTFLAGS`); never locate UI elements in unit/E2E tests by rendered translated copy.
 
-For UI work, use `docs/ui-system.md` and its token source, `src/styles/tokens.css`. Prefer Tailwind v4 semantic utilities; add tokens for repeated roles and reserve arbitrary values for instance-specific geometry. Reka owns primitive behavior; add `shared/ui` only for durable Knovum visual compositions. Keep the compact, low-chroma, keyboard-first desktop language without marketing-page layouts.
+## 5. Derivation Principles (Deciding What the Rules Don't Cover)
 
-- macOS is Dock-first with the native Application Menu. Windows uses Taskbar + Tray and has no legacy File/Edit menu bar by default.
-- Preserve native window controls: macOS may use the documented overlay titlebar/material profile, while Windows keeps the native caption. Replacing traffic lights or caption buttons with HTML controls requires an ADR.
-- Use OS-native dialogs, notifications, menus, taskbar/Dock progress, and shortcuts when Tauri exposes them. Scope Shell, filesystem, HTTP, WebSocket, updater, and custom-command permissions to the feature's needs. A new window needs a use case, lifecycle, routing/context model, and dedicated capability scope.
-- The main window starts hidden. Reveal it only after bootstrap reaches a usable state or the recoverable bootstrap-error state. Launch feedback belongs to the Dock/taskbar; do not add a splash WebView.
-- `AppCommand` is the command-palette and application-local shortcut contract; features do not add global `keydown` listeners for those commands. Long Rust jobs use Tauri Channels and the shared Task Center bridge; the starting feature/engine owns cancellation. Extend that bridge only for concrete cross-feature needs.
+Red lines and gates say _what_; these say _why_—apply them whenever no rule covers the case:
 
-## Verification and documentation
-
-Use Oxc tooling; do not add ESLint or Prettier. Run focused checks for the changed behavior and fix failures caused by the change. For substantial web or Rust changes, use `pnpm check:web` (which also runs `scripts/check-docs-links.mjs` and `scripts/check-vue-sfc-size.mjs`) or `pnpm check:rust` (which includes `src-tauri/src/architecture_tests.rs`) respectively; `pnpm check` covers `pnpm contracts:check`, web, Rust, and Python (`python/tests/test_architecture.py`). Release and desktop-lifecycle changes also need real Tauri builds on macOS and Windows. E2E selectors must not depend on translated visible strings.
-
-For routine Rust verification, use the manifest's default profiles and the checkout's normal target directory. Serialize builds that share a target instead of copying/cloning target directories to bypass Cargo locks. Avoid ad hoc `RUSTFLAGS`, `CARGO_INCREMENTAL`, or profile overrides that create separate artifact sets; use the documented `debugging` profile only when full debugger information is required. Never clean a target while a build or desktop development process is using it. Development build and cache-reclamation guidance lives in `docs/packaging.md`.
-
-Update the authoritative document when its contract changes:
-
-| Change                  | Document                                                |
-| ----------------------- | ------------------------------------------------------- |
-| System/runtime topology | `docs/system-architecture.md`                           |
-| Dependency boundaries   | `docs/architecture.md`                                  |
-| UI/design tokens        | `docs/ui-system.md`                                     |
-| Desktop behavior        | `docs/desktop-foundation.md`, `docs/platform-matrix.md` |
-| Dependency policy       | `docs/oss-first.md`, `docs/dependency-policy.md`        |
-| Packaging/release       | `docs/packaging.md`, `docs/release.md`                  |
-
-Keep each contract in its owning document rather than creating a second version.
+1. **Single source of truth**: every rule, constant, and contract has exactly one owning implementation; all other sites import it or are generated from it. Before duplicating anything, name its owner—if none exists, create one. (Line budgets: owned by `.agents/skills/architecture-guardrails/scripts/lib/line-budget.mjs`, pinned across Oxlint/Rust/Python by `scripts/checks/__tests__/line-budget-consistency.test.mjs`.)
+2. **Mechanism vs policy**: portable skill engines own mechanism; this repo owns policy as config or registry data (§2). Extend an engine through config—never fork it into a second engine. Repo scripts may import from `.agents/skills/`, never the reverse. (`scripts/checks/frontend-audit.mjs` is Knovum policy atop the skill's structure-audit engine.)
+3. **Visible failure over silent drift**: every known exception and cross-file invariant is declared in config and pinned by a test, so divergence fails at the gate instead of drifting silently. (Wire-vocabulary i18n keys: exempted by `serializedValueMaps` in `src/foundation/i18n/__tests__/locale-completeness.test.ts`.)
+4. **Root cause, never a shim**: when a gate or convention conflicts with runtime reality, reshape the underlying code or declare the exception—never add translation layers, forwarding wrappers, or compat flags to appease it. (i18n keys mirroring generated enum values stay verbatim; renaming them would require a runtime transform.)

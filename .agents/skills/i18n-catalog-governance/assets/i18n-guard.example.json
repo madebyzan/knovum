@@ -1,0 +1,10 @@
+{
+  "localesDir": "src/locales",
+  "srcDir": "src",
+  "baseLocale": "en",
+  "pluralSeparator": " | ",
+  "rawKeyNamespaces": ["billing.errorCodes"],
+  "dynamicKeys": ["billing.status.pending", "billing.status.paid"],
+  "dynamicKeyPrefixes": ["billing.errorCodes."],
+  "checkDeadKeys": true
+}

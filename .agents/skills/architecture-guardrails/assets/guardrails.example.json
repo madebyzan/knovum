@@ -1,0 +1,33 @@
+{
+  "frontendStructure": {
+    "src": "src",
+    "preset": "default",
+    "exemptVuePrefixes": ["Ui"],
+    "allowedCoreDirs": ["src/shared/contracts/generated/core"],
+    "customPatternRules": [
+      {
+        "id": "no-untyped-invoke",
+        "pattern": "invokeCommand<unknown>",
+        "mask": true,
+        "message": "Specify a concrete response type instead of invokeCommand<unknown>."
+      }
+    ]
+  },
+  "fileBudget": {
+    "targets": [
+      { "path": "src", "maxDepth": null },
+      { "path": "crates/app/src", "maxDepth": 5 }
+    ],
+    "lineLimits": {
+      ".vue": 280,
+      ".ts": 250,
+      ".rs": 350,
+      ".py": 350
+    }
+  },
+  "docsIntegrity": {
+    "docs": ["README.md", "AGENTS.md", "docs"],
+    "bannedTerms": [{ "term": "LEGACY_DESIGN.md", "replacement": "docs/architecture.md" }],
+    "allowBannedInFiles": ["docs/naming-conventions.md"]
+  }
+}
