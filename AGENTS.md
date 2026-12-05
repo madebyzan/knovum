@@ -20,10 +20,3 @@ All structural, layering, naming, contract, i18n, Tauri capability, and DB invar
 4. **Extend via registries**: add models, providers, content kinds, or renderers through existing declarative registries (`LocalModelManifest`, `ProviderDescriptor`, `ContentKindRegistry`, `canvas-node-renderer-registry`), not cross-layer `switch`/`v-if` trees.
 5. **Routine Rust builds**: use default Cargo profiles and the normal `target/`; serialize conflicting builds instead of cloning target directories or adding ad-hoc `RUSTFLAGS`.
 6. **Locale-independent tests**: never locate UI elements in unit/E2E tests by rendered translated text.
-
-## 3. Portable Engineering Skills (Load On Demand)
-
-- SQLite migrations & FTS5 triggers → `.agents/skills/sqlite-migration-guard/SKILL.md`
-- Tauri 2 security, CSP, async commands & packaging → `.agents/skills/tauri-desktop-hardening/SKILL.md`
-- Multi-locale JSON catalogs → `.agents/skills/i18n-catalog-governance/SKILL.md`
-- Cross-repo structural / doc-link audits → `.agents/skills/architecture-guardrails/SKILL.md`

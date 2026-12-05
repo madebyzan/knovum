@@ -8,7 +8,6 @@ const result = runDocsIntegrityCheck({
   root: repoRoot,
   docs: ["README.md", "README.zh-CN.md", "AGENTS.md", "CONTRIBUTING.md", "docs", "scripts/README.md", ".agents/skills"],
   pathRoots: ["src", "src-tauri", "python", "scripts", "docs", ".agents"],
-  ignoreFiles: ["docs/engineering/agent-skills-audit.md"],
   bannedTerms: [
     "agent-plugins/knowledge-work",
     "spaces/nodes/content_size.rs",

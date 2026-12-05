@@ -8,4 +8,4 @@
 - `scripts/contracts.mjs` — Rust-to-TypeScript/Python contract generation and drift check (`pnpm contracts:check`).
 - `scripts/desktop/` — desktop packaging helpers and Tauri configuration tests.
 
-Root `scripts/check*.mjs` files are thin backward-compatible shims forwarding to `scripts/checks/`. Release and packaging operations live in [docs/release.md](../docs/release.md).
+Release and packaging operations live in [docs/release.md](../docs/release.md).
