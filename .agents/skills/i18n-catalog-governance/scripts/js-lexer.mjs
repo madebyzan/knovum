@@ -1,3 +1,13 @@
+import {
+  WORD_CHAR,
+  scanBlockComment,
+  scanLineComment,
+  scanQuotedString,
+  scanRegexLiteral,
+  scanTemplateString,
+  startsPair,
+} from "./lib/token-scanners.mjs";
+
 const REGEX_PREV_KEYWORDS = new Set([
   "return",
   "case",
@@ -12,147 +22,104 @@ const REGEX_PREV_KEYWORDS = new Set([
   "else",
   "do",
 ]);
-const REGEX_PREV_PUNCT = new Set(["", "(", "[", "{", ",", ";", ":", "=", "!", "&", "|", "?", "+", "-", "*", "%", "^", "~", "<", ">"]);
+const REGEX_PREV_PUNCT = new Set([
+  "",
+  "(",
+  "[",
+  "{",
+  ",",
+  ";",
+  ":",
+  "=",
+  "!",
+  "&",
+  "|",
+  "?",
+  "+",
+  "-",
+  "*",
+  "%",
+  "^",
+  "~",
+  "<",
+  ">",
+]);
 
-function canStartRegex(lastSig, lastWord) {
-  return lastWord ? REGEX_PREV_KEYWORDS.has(lastWord) : REGEX_PREV_PUNCT.has(lastSig);
+function canStartRegex(sig) {
+  return sig.lastWord ? REGEX_PREV_KEYWORDS.has(sig.lastWord) : REGEX_PREV_PUNCT.has(sig.lastSig);
 }
 
-function scanLineComment(source, state) {
-  const start = state.i + 2;
-  state.out.push(" ", " ");
-  state.i += 2;
-  while (state.i < source.length && source[state.i] !== "\n") {
-    state.out.push(" ");
-    state.i += 1;
-  }
-  state.comments.push({ line: state.line, endLine: state.line, text: source.slice(start, state.i) });
+function pushSymbol(sig, ch) {
+  sig.lastSig = ch;
+  sig.lastWord = "";
 }
 
-function scanBlockComment(source, state) {
-  const startLine = state.line;
-  const start = state.i + 2;
-  state.out.push(" ", " ");
-  state.i += 2;
-  while (state.i < source.length && !(source[state.i] === "*" && source[state.i + 1] === "/")) {
-    if (source[state.i] === "\n") {
-      state.out.push("\n");
-      state.line += 1;
-    } else {
-      state.out.push(" ");
-    }
-    state.i += 1;
-  }
-  const text = source.slice(start, state.i);
-  if (state.i < source.length) {
-    state.out.push(" ", " ");
-    state.i += 2;
-  }
-  state.comments.push({ line: startLine, endLine: state.line, text });
-}
-
-function scanQuotedString(source, state, preserveStrings) {
-  const quote = source[state.i];
-  const startLine = state.line;
+function consumeWord(ctx, sig) {
+  const { source, state } = ctx;
   const start = state.i;
-  let value = "";
-  state.out.push(quote);
-  state.i += 1;
-  while (state.i < source.length) {
-    const cur = source[state.i];
-    if (cur === "\\" && state.i + 1 < source.length) {
-      const next = source[state.i + 1];
-      value += cur + next;
-      state.out.push(preserveStrings ? cur : " ", preserveStrings ? next : next === "\n" ? "\n" : " ");
-      if (next === "\n") state.line += 1;
-      state.i += 2;
-      continue;
-    }
-    if (cur === quote) {
-      state.out.push(quote);
-      state.i += 1;
-      break;
-    }
-    state.out.push(preserveStrings ? cur : cur === "\n" ? "\n" : " ");
-    if (cur === "\n") state.line += 1;
-    value += cur;
+  while (state.i < source.length && WORD_CHAR.test(source[state.i])) {
+    state.out.push(source[state.i]);
     state.i += 1;
   }
-  state.strings.push({ line: startLine, start, end: state.i, value });
+  sig.lastWord = source.slice(start, state.i);
+  sig.lastSig = sig.lastWord[sig.lastWord.length - 1];
 }
 
-function scanRegexLiteral(source, state, preserveStrings) {
-  state.out.push("/");
-  state.i += 1;
-  let inClass = false;
-  while (state.i < source.length && source[state.i] !== "\n") {
-    const cur = source[state.i];
-    if (cur === "\\" && state.i + 1 < source.length && source[state.i + 1] !== "\n") {
-      state.out.push(preserveStrings ? cur : " ", preserveStrings ? source[state.i + 1] : " ");
-      state.i += 2;
-      continue;
-    }
-    if (cur === "[") inClass = true;
-    else if (cur === "]") inClass = false;
-    else if (cur === "/" && !inClass) {
-      state.out.push("/");
-      state.i += 1;
-      break;
-    }
-    state.out.push(preserveStrings ? cur : " ");
-    state.i += 1;
-  }
+function consumeWhitespace(ctx) {
+  ctx.state.out.push(ctx.source[ctx.state.i]);
+  ctx.state.i += 1;
 }
 
-function scanTemplateString(source, state, scanCode, preserveStrings) {
-  const startLine = state.line;
-  const start = state.i;
-  let value = "";
-  let hasExpr = false;
-  state.out.push("`");
-  state.i += 1;
-  while (state.i < source.length) {
-    const cur = source[state.i];
-    if (cur === "\\" && state.i + 1 < source.length) {
-      const next = source[state.i + 1];
-      value += cur + next;
-      state.out.push(preserveStrings ? cur : " ", preserveStrings ? next : next === "\n" ? "\n" : " ");
-      if (next === "\n") state.line += 1;
-      state.i += 2;
-      continue;
-    }
-    if (cur === "$" && source[state.i + 1] === "{") {
-      hasExpr = true;
-      state.out.push("$", "{");
-      state.i += 2;
-      scanCode(true);
-      if (state.i < source.length && source[state.i] === "}") {
-        state.out.push("}");
-        state.i += 1;
-      }
-      continue;
-    }
-    if (cur === "`") {
-      state.out.push("`");
-      state.i += 1;
-      break;
-    }
-    state.out.push(preserveStrings ? cur : cur === "\n" ? "\n" : " ");
-    if (cur === "\n") state.line += 1;
-    value += cur;
-    state.i += 1;
-  }
-  state.strings.push({ line: startLine, start, end: state.i, value, hasExpr });
+function consumePunctuation(ctx, sig) {
+  const ch = ctx.source[ctx.state.i];
+  if (ch === "{") sig.braceDepth += 1;
+  else if (ch === "}" && sig.braceDepth > 0) sig.braceDepth -= 1;
+  ctx.state.out.push(ch);
+  pushSymbol(sig, ch);
+  ctx.state.i += 1;
 }
+
+const TOKEN_SCANNERS = [
+  {
+    starts: (ctx) => startsPair(ctx.source, ctx.state.i, "/", "/"),
+    scan: (ctx) => scanLineComment(ctx.source, ctx.state),
+  },
+  {
+    starts: (ctx) => startsPair(ctx.source, ctx.state.i, "/", "*"),
+    scan: (ctx) => scanBlockComment(ctx.source, ctx.state),
+  },
+  {
+    starts: (ctx) => ctx.source[ctx.state.i] === "'" || ctx.source[ctx.state.i] === '"',
+    scan: (ctx, sig) => {
+      const quote = ctx.source[ctx.state.i];
+      scanQuotedString(ctx);
+      pushSymbol(sig, quote);
+    },
+  },
+  {
+    starts: (ctx) => ctx.source[ctx.state.i] === "`",
+    scan: (ctx, sig, scanCode) => {
+      scanTemplateString(ctx, scanCode);
+      pushSymbol(sig, "`");
+    },
+  },
+  {
+    starts: (ctx, sig) => ctx.source[ctx.state.i] === "/" && canStartRegex(sig),
+    scan: (ctx, sig) => {
+      scanRegexLiteral(ctx);
+      pushSymbol(sig, "/");
+    },
+  },
+  { starts: (ctx) => WORD_CHAR.test(ctx.source[ctx.state.i]), scan: (ctx, sig) => consumeWord(ctx, sig) },
+  { starts: (ctx) => /\s/u.test(ctx.source[ctx.state.i]), scan: (ctx) => consumeWhitespace(ctx) },
+];
 
 export function scanJsLexical(source, { preserveStrings = false } = {}) {
   const state = { i: 0, line: 1, out: [], comments: [], strings: [] };
+  const ctx = { source, state, preserveStrings };
 
   function scanCode(stopOnCloseBrace) {
-    let braceDepth = 0;
-    let lastSig = "";
-    let lastWord = "";
-
+    const sig = { braceDepth: 0, lastSig: "", lastWord: "" };
     while (state.i < source.length) {
       const ch = source[state.i];
       if (ch === "\n") {
@@ -161,43 +128,10 @@ export function scanJsLexical(source, { preserveStrings = false } = {}) {
         state.i += 1;
         continue;
       }
-      if (stopOnCloseBrace && ch === "}" && braceDepth === 0) return;
-
-      if (ch === "/" && source[state.i + 1] === "/") {
-        scanLineComment(source, state);
-      } else if (ch === "/" && source[state.i + 1] === "*") {
-        scanBlockComment(source, state);
-      } else if (ch === "'" || ch === '"') {
-        scanQuotedString(source, state, preserveStrings);
-        lastSig = ch;
-        lastWord = "";
-      } else if (ch === "`") {
-        scanTemplateString(source, state, scanCode, preserveStrings);
-        lastSig = "`";
-        lastWord = "";
-      } else if (ch === "/" && canStartRegex(lastSig, lastWord)) {
-        scanRegexLiteral(source, state, preserveStrings);
-        lastSig = "/";
-        lastWord = "";
-      } else if (/[A-Za-z0-9_$]/u.test(ch)) {
-        const start = state.i;
-        while (state.i < source.length && /[A-Za-z0-9_$]/u.test(source[state.i])) {
-          state.out.push(source[state.i]);
-          state.i += 1;
-        }
-        lastWord = source.slice(start, state.i);
-        lastSig = lastWord[lastWord.length - 1];
-      } else if (/\s/u.test(ch)) {
-        state.out.push(ch);
-        state.i += 1;
-      } else {
-        if (ch === "{") braceDepth += 1;
-        else if (ch === "}" && braceDepth > 0) braceDepth -= 1;
-        state.out.push(ch);
-        lastSig = ch;
-        lastWord = "";
-        state.i += 1;
-      }
+      if (stopOnCloseBrace && ch === "}" && sig.braceDepth === 0) return;
+      const scanner = TOKEN_SCANNERS.find((entry) => entry.starts(ctx, sig));
+      if (scanner) scanner.scan(ctx, sig, scanCode);
+      else consumePunctuation(ctx, sig);
     }
   }
 

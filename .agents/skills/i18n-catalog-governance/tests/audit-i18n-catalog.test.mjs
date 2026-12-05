@@ -45,9 +45,13 @@ test("supports single-file catalogs, preserves strings containing '//', ignores 
     assert.equal(result.mode, "single-file");
     assert.deepEqual(result.findings, []);
 
-    const badFmt = spawnSync(process.execPath, [catalogScript, "--root", root, "--locales-dir", "locales", "--format", "yaml"], {
-      encoding: "utf8",
-    });
+    const badFmt = spawnSync(
+      process.execPath,
+      [catalogScript, "--root", root, "--locales-dir", "locales", "--format", "yaml"],
+      {
+        encoding: "utf8",
+      },
+    );
     assert.equal(badFmt.status, 2);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
