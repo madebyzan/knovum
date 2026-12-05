@@ -19,7 +19,7 @@ This directory contains self-contained, zero-dependency Agent Skills distilled f
 | ----- | ------------ | --------------------- |
 | [`tauri-desktop-hardening`](./tauri-desktop-hardening/SKILL.md) | Tauri 2 + Rust desktop apps | `audit-tauri-security.mjs`, `audit-tauri-commands.mjs` |
 | [`sqlite-migration-guard`](./sqlite-migration-guard/SKILL.md) | SQLite / SQLx databases | `check-migration-immutability.mjs`, `audit-sqlite-schema.mjs` |
-| [`i18n-catalog-governance`](./i18n-catalog-governance/SKILL.md) | Multi-locale JSON frontend catalogs | `audit-i18n-catalog.mjs` |
+| [`i18n-catalog-governance`](./i18n-catalog-governance/SKILL.md) | Multi-locale JSON frontend catalogs & locale-decoupled test selectors | `audit-i18n-catalog.mjs`, `audit-test-selectors.mjs` |
 
 ## Portability & Design Contract
 
