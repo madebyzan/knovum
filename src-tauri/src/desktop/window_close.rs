@@ -90,7 +90,7 @@ pub(crate) fn acknowledge_window_close(request_id: u64) -> Result<(), AppError> 
 }
 
 #[tauri::command]
-pub(crate) fn complete_window_close<R: Runtime>(
+pub(crate) async fn complete_window_close<R: Runtime>(
     app: AppHandle<R>,
     request_id: u64,
     hide: bool,

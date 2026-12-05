@@ -59,6 +59,13 @@
   "overrides": [
     {
       "files": ["src/**/*.{ts,vue}"],
+      "excludeFiles": ["src/**/__tests__/**"],
+      "rules": {
+        "no-console": "error"
+      }
+    },
+    {
+      "files": ["src/**/*.{ts,vue}"],
       "excludeFiles": ["src/foundation/ipc/invoke-command.ts", "src/**/__tests__/**"],
       "rules": {
         "no-restricted-imports": [
@@ -77,6 +84,35 @@
                 "name": "@tauri-apps/api/core",
                 "importNames": ["invoke"],
                 "message": "Application commands use foundation/ipc/invoke-command to preserve the error contract. Import official plugin APIs directly."
+              },
+              {
+                "name": "reka-ui",
+                "importNames": [
+                  "ContextMenuRoot",
+                  "ContextMenuTrigger",
+                  "ContextMenuContent",
+                  "ContextMenuPortal",
+                  "ContextMenuItem"
+                ],
+                "message": "Desktop context menus must use Tauri native Menu.popup() rather than HTML Reka ContextMenu."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**/*.{ts,vue}"],
+      "excludeFiles": ["src/foundation/ipc/listen-event.ts", "src/**/__tests__/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@tauri-apps/api/event",
+                "importNames": ["listen", "emit"],
+                "message": "Use foundation/ipc/listen-event to preserve the typed TauriEventMap contract."
               }
             ]
           }

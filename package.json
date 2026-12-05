@@ -28,6 +28,7 @@
     "contracts:check": "node scripts/contracts.mjs --check",
     "check:docs": "node scripts/check-docs-links.mjs",
     "check:sfc": "node scripts/check-vue-sfc-size.mjs",
+    "check:structure": "node scripts/check-frontend-structure.mjs",
     "check:analytics": "node --test cloudflare/analytics/test/index.test.mjs"
   },
   "dependencies": {

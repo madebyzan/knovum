@@ -188,3 +188,42 @@ asyncio.run(run())
         timeout=20,
     )
     assert process.returncode == 0, process.stderr
+
+
+def test_python_source_files_stay_within_line_budget() -> None:
+    violations: list[str] = []
+    for path in sorted(SOURCE.rglob("*.py")):
+        non_blank = sum(1 for line in path.read_text().splitlines() if line.strip())
+        if non_blank > 350:
+            violations.append(f"{path.relative_to(SOURCE)} ({non_blank} non-blank lines)")
+    assert violations == [], f"Python source files exceeding 350 non-blank lines: {violations}"
+
+
+def test_init_files_contain_no_reexports() -> None:
+    violations: list[str] = []
+    for path in sorted(SOURCE.rglob("__init__.py")):
+        tree = ast.parse(path.read_text())
+        for node in tree.body:
+            if (
+                isinstance(node, ast.Expr)
+                and isinstance(node.value, ast.Constant)
+                and isinstance(node.value.value, str)
+            ):
+                continue
+            violations.append(f"{path.relative_to(SOURCE)}:{node.lineno}")
+    assert violations == [], f"__init__.py must not re-export symbols or run code: {violations}"
+
+
+def test_no_sibling_file_and_directory_sharing_stem() -> None:
+    violations: list[str] = []
+    for directory in [SOURCE, *(p for p in SOURCE.rglob("*") if p.is_dir() and p.name != "__pycache__")]:
+        dirs = {entry.name for entry in directory.iterdir() if entry.is_dir() and entry.name != "__pycache__"}
+        for file in directory.iterdir():
+            if file.is_file() and file.suffix == ".py" and file.stem in dirs:
+                violations.append(str(file.relative_to(SOURCE)))
+    assert violations == [], f"Sibling <name>.py and <name>/ directories are forbidden: {violations}"
+
+
+def test_python_license_matches_repository_license() -> None:
+    repo_root = SOURCE.parents[1]
+    assert (SOURCE.parent / "LICENSE").read_bytes() == (repo_root / "LICENSE").read_bytes()

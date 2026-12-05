@@ -142,7 +142,7 @@ module.exports = {
       name: "spaces-l1-does-not-depend-on-upper-layers",
       comment: "Spaces L1 engines cannot depend on L2-L4 session, canvas UI, features, or workspace.",
       from: {
-        path: "^src/features/spaces/(?:canvas/core|assets|enrichment|rich-text|structure|clipboard|canvas-exchange)(?:/|$)",
+        path: "^src/features/spaces/(?:canvas/core|ai|assets|credentials|enrichment|rich-text|structure|clipboard|canvas-exchange)(?:/|$)",
         pathNot: "(?:^|/)__tests__/",
       },
       to: {

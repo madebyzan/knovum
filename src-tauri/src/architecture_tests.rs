@@ -280,6 +280,7 @@ fn top_level_rust_tier_boundaries_hold() {
         "preferences",
         "file_inspection",
         "local_resources",
+        "object_storage",
         "media",
         "images",
         "documents",
@@ -617,5 +618,294 @@ fn rust_no_non_test_path_indirection() {
     assert!(
         violations.is_empty(),
         "Non-test #[path] indirection is forbidden: {violations:?}"
+    );
+}
+
+#[test]
+fn spaces_queries_and_structure_planner_boundaries_hold() {
+    let root = src_root();
+    let mut query_files = Vec::new();
+    collect_rs_files(&root.join("spaces/queries"), &mut query_files);
+    let mut violations = Vec::new();
+    for file in query_files {
+        let rel = file
+            .strip_prefix(&root)
+            .unwrap_or(&file)
+            .to_string_lossy()
+            .into_owned();
+        if rel.contains("/tests/") || rel.ends_with("tests.rs") {
+            continue;
+        }
+        let cleaned = strip_comments_and_strings(&fs::read_to_string(&file).unwrap_or_default());
+        if cleaned.contains("spaces::commands") {
+            violations.push(format!(
+                "{rel}: queries must not depend on spaces::commands"
+            ));
+        }
+    }
+    let mut all_files = Vec::new();
+    collect_rs_files(&root, &mut all_files);
+    for file in all_files {
+        let rel = file
+            .strip_prefix(&root)
+            .unwrap_or(&file)
+            .to_string_lossy()
+            .into_owned();
+        if rel.starts_with("spaces/structure/")
+            || rel.contains("/tests/")
+            || rel.ends_with("tests.rs")
+            || rel == "architecture_tests.rs"
+        {
+            continue;
+        }
+        let cleaned = strip_comments_and_strings(&fs::read_to_string(&file).unwrap_or_default());
+        if cleaned.contains("structure::planner") {
+            violations.push(format!(
+                "{rel}: structure::planner is private to spaces/structure/"
+            ));
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "Spaces internal boundary violations: {violations:?}"
+    );
+}
+
+#[test]
+fn tauri_command_names_and_params_follow_hygiene() {
+    let mut violations = Vec::new();
+    for plugin in crate::foundation::tauri_commands::NON_SPACES_PLUGINS {
+        let prefix = format!("{}_", plugin.name);
+        for cmd in plugin.commands {
+            if cmd.contains("_and_") {
+                violations.push(format!(
+                    "plugin:{}|{cmd}: avoid compound _and_ command names",
+                    plugin.name
+                ));
+            }
+            if cmd.starts_with(&prefix) {
+                violations.push(format!(
+                    "plugin:{}|{cmd}: redundant plugin prefix `{prefix}`",
+                    plugin.name
+                ));
+            }
+        }
+    }
+    for cmd in crate::spaces::command_registry::all_command_names() {
+        if cmd.contains("_and_") {
+            violations.push(format!(
+                "plugin:spaces|{cmd}: avoid compound _and_ command names"
+            ));
+        }
+        if cmd.starts_with("spaces_") {
+            violations.push(format!(
+                "plugin:spaces|{cmd}: redundant plugin prefix `spaces_`"
+            ));
+        }
+    }
+    let root = src_root();
+    let mut files = Vec::new();
+    collect_rs_files(&root, &mut files);
+    for file in files {
+        let Ok(content) = fs::read_to_string(&file) else {
+            continue;
+        };
+        let lines: Vec<&str> = content.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            if !line.trim().starts_with("#[tauri::command") {
+                continue;
+            }
+            let mut sig = String::new();
+            let mut j = i + 1;
+            while j < lines.len() {
+                sig.push_str(lines[j]);
+                sig.push(' ');
+                if lines[j].contains('{') {
+                    break;
+                }
+                j += 1;
+            }
+            if let Some(open) = sig.find('(') {
+                if let Some(close) = sig[open..].find(')') {
+                    let params = &sig[open + 1..open + close];
+                    for param in params.split(',') {
+                        let name = param.split(':').next().unwrap_or("").trim();
+                        let ident = name.strip_prefix("mut ").unwrap_or(name).trim();
+                        if ident == "id" {
+                            let rel = file.strip_prefix(&root).unwrap_or(&file);
+                            violations.push(format!(
+                                "{}:{}: bare `id:` parameter on #[tauri::command]",
+                                rel.display(),
+                                i + 1
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "Tauri command hygiene violations: {violations:?}"
+    );
+}
+
+#[test]
+fn no_legacy_permissions_dir_or_root_invoke_handler() {
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    assert!(
+        !manifest_dir.join("permissions").exists(),
+        "src-tauri/permissions/ is retired; plugins own their permissions"
+    );
+    let app_mod = fs::read_to_string(src_root().join("app/mod.rs")).expect("read app/mod.rs");
+    let cleaned = strip_comments_and_strings(&app_mod);
+    assert!(
+        !cleaned.contains(".invoke_handler("),
+        "src-tauri/src/app/mod.rs must register capabilities via plugins, not a root invoke_handler"
+    );
+}
+
+#[test]
+fn documents_ai_providers_memory_and_sql_safety_invariants_hold() {
+    let root = src_root();
+    let mut violations = Vec::new();
+    let mut files = Vec::new();
+    collect_rs_files(&root, &mut files);
+    for file in files {
+        let rel = file
+            .strip_prefix(&root)
+            .unwrap_or(&file)
+            .to_string_lossy()
+            .into_owned();
+        if rel == "architecture_tests.rs" {
+            continue;
+        }
+        let is_test = rel.contains("/tests/") || rel.ends_with("tests.rs");
+        let Ok(content) = fs::read_to_string(&file) else {
+            continue;
+        };
+        let cleaned = strip_comments_and_strings(&content);
+        if cleaned.contains("GetPhysicallyInstalledSystemMemory") {
+            violations.push(format!(
+                "{rel}: GetPhysicallyInstalledSystemMemory is forbidden"
+            ));
+        }
+        if !is_test && !rel.contains("/migrations/") && cleaned.contains("sqlx::raw_sql") {
+            violations.push(format!("{rel}: non-test sqlx::raw_sql is forbidden"));
+        }
+        if !is_test && rel.starts_with("documents/") && cleaned.contains("Options::all()") {
+            violations.push(format!(
+                "{rel}: pulldown_cmark::Options::all() is forbidden"
+            ));
+        }
+        if !is_test
+            && rel.starts_with("ai/providers/")
+            && rel != "ai/providers/reference_delivery.rs"
+            && (cleaned.contains("crate::object_storage") || cleaned.contains("base64::Engine"))
+        {
+            violations.push(format!(
+                "{rel}: media delivery belongs to ai/providers/reference_delivery.rs"
+            ));
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "Rust safety/ownership invariant violations: {violations:?}"
+    );
+}
+
+#[test]
+fn cargo_dependency_boundaries_hold() {
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let worker_toml = fs::read_to_string(manifest_dir.join("crates/inference-worker/Cargo.toml"))
+        .expect("read inference-worker Cargo.toml");
+    assert!(
+        !worker_toml.contains("sqlx"),
+        "inference-worker must not depend on sqlx"
+    );
+    assert!(
+        !worker_toml.contains("lancedb"),
+        "inference-worker must not depend on lancedb"
+    );
+
+    let host_toml =
+        fs::read_to_string(manifest_dir.join("Cargo.toml")).expect("read host Cargo.toml");
+    let mut in_unconditional_deps = false;
+    let mut violations = Vec::new();
+    for line in host_toml.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with('[') {
+            in_unconditional_deps = trimmed == "[dependencies]";
+            continue;
+        }
+        if !in_unconditional_deps || trimmed.is_empty() || trimmed.starts_with('#') {
+            continue;
+        }
+        let crate_name = trimmed.split('=').next().unwrap_or("").trim();
+        if crate_name.starts_with("objc2")
+            || matches!(crate_name, "windows" | "windows-sys" | "core-graphics")
+        {
+            violations.push(crate_name.to_owned());
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "OS-specific crates must be target-gated, not in [dependencies]: {violations:?}"
+    );
+}
+
+#[test]
+fn window_mutating_tauri_commands_are_async() {
+    let root = src_root();
+    let mut files = Vec::new();
+    collect_rs_files(&root, &mut files);
+    let mut violations = Vec::new();
+    for file in files {
+        let Ok(content) = fs::read_to_string(&file) else {
+            continue;
+        };
+        let lines: Vec<&str> = content.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            if !line.trim().starts_with("#[tauri::command") {
+                continue;
+            }
+            let mut fn_line = i + 1;
+            while fn_line < lines.len() && !lines[fn_line].contains("fn ") {
+                fn_line += 1;
+            }
+            if fn_line >= lines.len() || lines[fn_line].contains("async fn ") {
+                continue;
+            }
+            let mut brace = 0i32;
+            let mut started = false;
+            let mut body = String::new();
+            for l in lines.iter().skip(fn_line) {
+                body.push_str(l);
+                body.push('\n');
+                for ch in l.chars() {
+                    if ch == '{' {
+                        brace += 1;
+                        started = true;
+                    } else if ch == '}' {
+                        brace -= 1;
+                    }
+                }
+                if started && brace == 0 {
+                    break;
+                }
+            }
+            let cleaned = strip_comments_and_strings(&body);
+            if [".show()", ".hide()", ".set_focus()", "focus_main("]
+                .iter()
+                .any(|call| cleaned.contains(call))
+            {
+                let rel = file.strip_prefix(&root).unwrap_or(&file);
+                violations.push(format!("{}:{}", rel.display(), fn_line + 1));
+            }
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "Sync #[tauri::command] mutating window state can deadlock WebView2 (make async): {violations:?}"
     );
 }

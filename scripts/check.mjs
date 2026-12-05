@@ -69,6 +69,7 @@ const webPhases = [
           [process.execPath, ["--test", "scripts/desktop/__tests__/*.test.mjs"]],
           [process.execPath, ["scripts/check-docs-links.mjs"]],
           [process.execPath, ["scripts/check-vue-sfc-size.mjs"]],
+          [process.execPath, ["scripts/check-frontend-structure.mjs"]],
         ],
       ]),
     () => stage("duplicates", [[jscpd(["src"])]]),
