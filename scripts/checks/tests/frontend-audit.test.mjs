@@ -23,15 +23,15 @@ test("passes on clean Knovum frontend layout and ignores commented JSON clone", 
     "src/foundation/secrets/secret-store.ts": 'export const key = "plugin:secrets|get";\n',
   });
   try {
-    const res = runFrontendAudit({ root });
-    assert.equal(res.checkedFiles, 2);
-    assert.deepEqual(res.violations, []);
+    const auditReport = runFrontendAudit({ root });
+    assert.equal(auditReport.checkedFiles, 2);
+    assert.deepEqual(auditReport.violations, []);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
 
-test("catches oversized Vue SFC, catch-all dirs, HTML5 DnD, raw secrets IPC, and unauthorized localStorage in one pass", () => {
+test("catches vague result filenames, oversized Vue SFC, catch-all dirs, HTML5 DnD, raw secrets IPC, and unauthorized localStorage", () => {
   const oversizedVue = [
     '<script setup lang="ts">',
     ...Array.from({ length: 15 }, (_, i) => `const v${i} = ${i};`),
@@ -41,14 +41,18 @@ test("catches oversized Vue SFC, catch-all dirs, HTML5 DnD, raw secrets IPC, and
 
   const root = makeTempRepo({
     "src/utils/index.ts": 'export const x = invokeCommand<unknown>("a"); localStorage.getItem("k");\n',
+    "src/features/spaces/search-result.ts": "export const found = true;\n",
+    "src/features/spaces/presentation/SearchResult.vue": '<script setup lang="ts">\nconst ok = true;\n</script>\n<template>{{ ok }}</template>\n',
     "src/features/spaces/presentation/BigView.vue": oversizedVue,
     "src/features/spaces/leak.ts": 'export const cmd = "plugin:secrets|set";\n',
   });
   try {
-    const res = runFrontendAudit({ root, maxVueLines: 10 });
-    const joined = res.violations.join("\n");
+    const auditReport = runFrontendAudit({ root, maxVueLines: 10 });
+    const joined = auditReport.violations.join("\n");
     assert.ok(joined.includes("forbidden catch-all directory"));
     assert.ok(joined.includes("barrel index.ts"));
+    assert.ok(joined.includes("search-result.ts"));
+    assert.ok(joined.includes("SearchResult.vue"));
     assert.ok(joined.includes("invokeCommand<unknown>"));
     assert.ok(joined.includes("localStorage is confined"));
     assert.ok(joined.includes("non-blank lines (max 10)"));

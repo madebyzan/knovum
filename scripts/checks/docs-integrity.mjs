@@ -4,7 +4,7 @@ import { runDocsIntegrityCheck } from "../../.agents/skills/architecture-guardra
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 
-const result = runDocsIntegrityCheck({
+const docsReport = runDocsIntegrityCheck({
   root: repoRoot,
   docs: ["README.md", "README.zh-CN.md", "AGENTS.md", "CONTRIBUTING.md", "docs", "scripts/README.md", ".agents/skills"],
   pathRoots: ["src", "src-tauri", "python", "scripts", "docs", ".agents"],
@@ -18,10 +18,10 @@ const result = runDocsIntegrityCheck({
   ],
 });
 
-if (result.findings.length > 0) {
-  console.error(`Docs integrity check failed with ${result.findings.length} issue(s):`);
-  for (const item of result.findings) console.error(`  - ${item.file}: ${item.message}`);
+if (docsReport.findings.length > 0) {
+  console.error(`Docs integrity check failed with ${docsReport.findings.length} issue(s):`);
+  for (const finding of docsReport.findings) console.error(`  - ${finding.file}: ${finding.message}`);
   process.exit(1);
 }
 
-console.log(`Docs integrity check passed (${result.checkedFiles} file(s)).`);
+console.log(`Docs integrity check passed (${docsReport.checkedFiles} file(s)).`);

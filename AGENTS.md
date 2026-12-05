@@ -1,22 +1,40 @@
 # Knovum Agent Contract
 
-Local-first desktop workbench (Vue 3 + TypeScript + Tauri 2 / Rust + Python agent runtime).
+Local-first desktop AI knowledge workbench: Vue 3 + TypeScript (`src/`), Tauri 2 + Rust (`src-tauri/`), Python Deep Agent runtime (`python/`).
 
-## 1. Source of Truth & Verification (Run First, Trust Gates Over Prose)
+## 1. Fast Feedback Loop (Trust Gates Over Memory)
 
-All structural, layering, naming, contract, i18n, Tauri capability, and DB invariants are enforced mechanically. Do not guess rules—run the gate and fix every failure:
+Architectural layering, naming, file budgets, dead contracts, Tauri capabilities, SQLite triggers, and Python packaging are enforced mechanically. Verify every edit with the narrowest gate first, then widen before merge:
 
-- Fast local loop (lint, format, single-pass frontend audit, docs integrity, Node & skill tests): `node scripts/checks/run.mjs fast` (add `--changed` for dirty `src/` only)
-- Full web gate: `pnpm check:web`
-- Full Rust gate (`architecture_tests.rs`, clippy, SQLite tests): `pnpm check:rust`
-- Python runtime & packaging parity: `pnpm check:python`
-- Full pre-merge gate (includes `pnpm contracts:check`): `pnpm check`
+- **Inner loop (sub-second)**: `node scripts/checks/run.mjs fast --changed` (drop `--changed` for full `src/`)
+- **Web**: `pnpm check:web` (Oxlint, Oxfmt, single-pass frontend audit, docs integrity, Node & skill tests, `vue-tsc`, `depcruise`, `knip`, Vitest)
+- **Rust**: `pnpm check:rust` (`cargo fmt`, `clippy -D warnings`, `architecture_tests.rs`, SQLite & unit tests)
+- **Python**: `pnpm check:python` (Ruff, Mypy, `python/tests/test_architecture.py`)
+- **Cross-language wire contracts**: `pnpm contracts:generate` after changing Rust DTOs/events/error codes; verify with `pnpm contracts:check`
+- **Full pre-merge**: `pnpm check`
 
-## 2. Hard Red Lines (Not Fully Mechanized)
+## 2. Authoritative Map (Jump Straight Here)
 
-1. **Frozen SQLite migrations**: never edit, rename, or delete a shipped `migrations/*.sql`; always append the next numbered migration and never ask users to delete `spaces.db`.
-2. **Secrets isolation**: never expose integration API keys/tokens to renderer state, logs, or backups (`secrets.db` stays `DELETE`-mode, `0600`).
-3. **OSS-first & zero competing toolchains**: prefer mature OSS libraries over custom subsystems; use Oxlint/Oxfmt (never add ESLint/Prettier).
-4. **Extend via registries**: add models, providers, content kinds, or renderers through existing declarative registries (`LocalModelManifest`, `ProviderDescriptor`, `ContentKindRegistry`, `canvas-node-renderer-registry`), not cross-layer `switch`/`v-if` trees.
-5. **Routine Rust builds**: use default Cargo profiles and the normal `target/`; serialize conflicting builds instead of cloning target directories or adding ad-hoc `RUSTFLAGS`.
-6. **Locale-independent tests**: never locate UI elements in unit/E2E tests by rendered translated text.
+| Concern | Single Owner |
+| --- | --- |
+| Frontend macro layers | `src/app/` → `shell/` → `features/{spaces,voices,settings,extensions,dictation}/` → `foundation/` → `shared/{contracts/generated,ui,rich-content}/` |
+| WebView OS & typed IPC | `src/foundation/desktop/`, `src/foundation/ipc/{invoke-command,listen-event}.ts` (never import `@tauri-apps/*` in `.vue` or `presentation/`) |
+| Rust L0–L5 acyclic DAG | `L5 app/` → `L4 desktop/,backup/` → `L3 spaces/,voices/,dictation/` → `L2 ai/,documents/,media/,images/,local_resources/,extensions/,external_agents/,agent_runtime/` → `L1 sqlite.rs,secrets/,preferences/,object_storage/` → `L0 foundation/` |
+| Tauri command registry & ACLs | `src-tauri/src/foundation/tauri_commands.rs`, `src-tauri/src/spaces/command_registry/declarations.rs`, `src-tauri/capabilities/*.json` |
+| Declarative extension registries | `LocalModelManifest` (`src-tauri/src/local_resources/manifest*.rs`), `ProviderDescriptor` (`src-tauri/src/ai/providers/descriptors.rs`), `ContentKindRegistry` (`src/features/spaces/model/content-kind-registry.ts`), `canvas-node-renderer-registry` (`src/features/spaces/canvas/host/canvas-node-renderer-registry.ts`) |
+| Shipped SQLite migrations | `src-tauri/src/spaces/db/migrations/*.sql` (upgrade tests: `src-tauri/src/spaces/db/tests/upgrades.rs`) |
+
+## 3. High-Impact Change Recipes
+
+- **Adding a Tauri command**: keep `#[tauri::command]` ≤ 40 lines and `async` if touching windows; register it in `tauri_commands.rs` (or `spaces/command_registry/declarations.rs`), wire the plugin handler, grant the permission in `src-tauri/capabilities/<feature>.json`, and run `pnpm contracts:generate`.
+- **Changing Rust DTOs / errors / events**: edit Rust types only, run `pnpm contracts:generate`, never hand-edit `src/shared/contracts/generated/` or `python/schemas/`.
+- **Adding models / providers / content kinds**: extend the declarative registries above instead of adding cross-layer `switch`/`match`/`v-if` trees.
+
+## 4. Non-Negotiable Red Lines
+
+1. **Append-only SQLite migrations**: never modify, rename, or delete a shipped `migrations/*.sql`; always append the next numbered migration and never ask users to delete `spaces.db`.
+2. **Secrets isolation**: never expose API keys/tokens to renderer state, Pinia, `localStorage`, logs, or backups (`secrets.db` stays `DELETE`-mode, `0600`; renderer access goes solely through `src/foundation/secrets/secret-store.ts`).
+3. **Domain-specific naming**: name files, types, and variables by concrete domain meaning—never vague buckets (`result`, `data`, `detail`, `info`, `utils`, `helpers`, `common`, `*Card.vue`, `*Manager.vue`).
+4. **OSS-first & single toolchain**: prefer mature OSS libraries over custom subsystems; use Oxlint/Oxfmt (never add ESLint/Prettier) and `sqlx` (never `rusqlite` or `tauri-plugin-sql`).
+5. **No single-feature leakage**: promote code to `foundation/` or `shared/` only with 2+ isolated feature consumers or a sole OS/IPC boundary; never treat `spaces/` as a generic dumping ground.
+6. **Cargo & test hygiene**: use default Cargo profiles and the normal `target/` (serialize builds; no cloned target dirs or ad-hoc `RUSTFLAGS`); never locate UI elements in unit/E2E tests by rendered translated copy.
