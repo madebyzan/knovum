@@ -13,7 +13,7 @@ Load this reference when exporting Rust wire DTOs to TypeScript and/or Python wi
 - Gate export helpers and `contract_codegen` modules behind a dedicated Cargo feature (e.g. `contract-codegen`, off in `default = []`).
 - Host the generator CLI in a separate workspace tool crate (e.g. `src-tauri/tools/contract-exporter`) that enables the feature, so Cargo binary discovery never ships codegen executables inside desktop installers.
 
-## 3. Drift-free CI verification (`contracts:check`)
+## 3. Drift-free CI verification (`check:contracts`)
 
 - Regenerate into the working tree and verify both `git diff` and untracked files under the generator-owned output list are empty.
 - Exclude generated files from authored-code lint/format rules, **but keep them enabled in dead-code detection (`knip`)** so unused wire DTOs fail CI immediately.

@@ -10,7 +10,7 @@ Architectural layering, naming, file budgets, dead contracts, Tauri capabilities
 - **Web**: `pnpm check:web` (Oxlint, Oxfmt, single-pass frontend audit, docs integrity, Node & skill tests, `vue-tsc`, `depcruise`, `knip`, Vitest)
 - **Rust**: `pnpm check:rust` (`cargo fmt`, `clippy -D warnings`, `architecture_tests.rs`, SQLite & unit tests)
 - **Python**: `pnpm check:python` (Ruff, Mypy, `python/tests/test_architecture.py`)
-- **Cross-language wire contracts**: `pnpm contracts:generate` after changing Rust DTOs/events/error codes; verify with `pnpm contracts:check`
+- **Cross-language wire contracts**: `pnpm contracts:generate` after changing Rust DTOs/events/error codes; verify with `pnpm check:contracts`
 - **Full pre-merge**: `pnpm check`
 
 ## 2. Authoritative Map (Jump Straight Here)
