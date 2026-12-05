@@ -17,6 +17,7 @@ This directory contains 4 self-contained, zero-dependency Agent Skills distilled
 - **Non-dogmatic defaults**: universal checks avoid breaking standard framework conventions (React `.tsx` PascalCase, Python `__init__.py` re-exports, Rust 2018 module style); stricter conventions are surfaced as `warn` or opt-in via `--preset strict-modular` / `--strict`.
 - **Read-only by default**: audit scripts exit `0` (pass), `1` (errors), or `2` (invalid args/config/format) and support `--format text|json`.
 - **Progressive context loading**: each `SKILL.md` stays concise (`<= 80` lines) with `references/` and `assets/` loaded on demand.
+- **Repo-gate relationship**: `scripts/checks/` consumes `architecture-guardrails` engines (frontend structure, docs integrity) so each rule has one mechanism owner. `i18n-catalog-governance` is deliberately NOT wired into `scripts/checks/` — the repo's own gate in `src/foundation/i18n/__tests__/` is contract-bound and strictly stronger (locale set from `preferenceLocales`, runtime vue-i18n plural selection, namespace collisions); wiring the skill in would create a second engine and a second camelCase exemption list drifting from `serializedValueMaps`. The skill stays a portable agent tool.
 
 ## Running all skill self-tests
 

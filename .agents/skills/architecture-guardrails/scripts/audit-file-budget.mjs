@@ -4,17 +4,8 @@ import path from "node:path";
 import { enforceFormatOption, isMainModule, loadConfigSection, parseCliArgs, printJson } from "./lib/cli.mjs";
 import { splitCsv } from "./lib/csv.mjs";
 import { plainFinding } from "./lib/findings.mjs";
+import { DEFAULT_LINE_LIMITS, countNonBlankLines } from "./lib/line-budget.mjs";
 import { toPosix } from "./lib/path-format.mjs";
-
-const DEFAULT_LINE_LIMITS = {
-  ".vue": 280,
-  ".ts": 250,
-  ".tsx": 250,
-  ".js": 250,
-  ".mjs": 250,
-  ".rs": 350,
-  ".py": 350,
-};
 
 const DEFAULT_IGNORE_DIRS = new Set([
   ".git",
@@ -41,10 +32,6 @@ function isTestFile(rel) {
     rel.endsWith("_test.py") ||
     path.basename(rel).startsWith("test_")
   );
-}
-
-function countNonBlankLines(content) {
-  return content.split("\n").filter((line) => line.trim().length > 0).length;
 }
 
 function discoverTargets(root, defaultMaxDepth) {

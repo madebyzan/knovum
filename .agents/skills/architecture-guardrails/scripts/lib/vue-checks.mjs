@@ -45,13 +45,16 @@ export function checkJsonDeepClone(rel, source, rules, findings) {
 function customRuleApplies(rule, rel) {
   if (rule.includePrefix && !rel.startsWith(rule.includePrefix)) return false;
   if (rule.excludeFiles?.includes(rel)) return false;
+  if (rule.excludePattern?.test(rel)) return false;
   return !rule.extensions?.length || rule.extensions.some((ext) => rel.endsWith(ext));
 }
 
 export function applyCustomRules(rel, source, rules, findings) {
+  let maskedSource;
   for (const rule of rules.customRules) {
     if (!customRuleApplies(rule, rel)) continue;
-    if (!rule.regex.test(source)) continue;
+    const scannedText = rule.mask ? (maskedSource ??= maskJsCommentsAndStrings(source)) : source;
+    if (!rule.regex.test(scannedText)) continue;
     findings.push(
       severityFinding(
         rule.severity ?? "error",

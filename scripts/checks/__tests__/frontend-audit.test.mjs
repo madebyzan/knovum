@@ -42,6 +42,7 @@ test("catches vague result filenames, oversized Vue SFC, catch-all dirs, HTML5 D
   const root = makeTempRepo({
     "src/utils/index.ts": 'export const x = invokeCommand<unknown>("a"); localStorage.getItem("k");\n',
     "src/features/spaces/search-result.ts": "export const found = true;\n",
+    "src/features/spaces/search-result/query-builder.ts": "export const build = () => true;\n",
     "src/features/spaces/presentation/SearchResult.vue":
       '<script setup lang="ts">\nconst ok = true;\n</script>\n<template>{{ ok }}</template>\n',
     "src/features/spaces/presentation/BigView.vue": oversizedVue,
@@ -50,9 +51,10 @@ test("catches vague result filenames, oversized Vue SFC, catch-all dirs, HTML5 D
   try {
     const auditReport = runFrontendAudit({ root, maxVueLines: 10 });
     const joined = auditReport.violations.join("\n");
-    assert.ok(joined.includes("forbidden catch-all directory"));
+    assert.ok(joined.includes("junk-drawer"));
     assert.ok(joined.includes("barrel index.ts"));
     assert.ok(joined.includes("search-result.ts"));
+    assert.ok(joined.includes("sibling file and directory"));
     assert.ok(joined.includes("SearchResult.vue"));
     assert.ok(joined.includes("invokeCommand<unknown>"));
     assert.ok(joined.includes("localStorage is confined"));

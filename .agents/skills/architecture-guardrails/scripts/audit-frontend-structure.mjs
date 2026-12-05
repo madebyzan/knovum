@@ -4,6 +4,7 @@ import path from "node:path";
 import { enforceFormatOption, isMainModule, loadConfigSection, parseCliArgs, printJson } from "./lib/cli.mjs";
 import { checkDirName } from "./lib/dir-checks.mjs";
 import { severityFinding } from "./lib/findings.mjs";
+import { countNonBlankLines } from "./lib/line-budget.mjs";
 import { checkTestFilename, checkTsName, checkVueName } from "./lib/name-checks.mjs";
 import { toPosix } from "./lib/path-format.mjs";
 import { buildRules } from "./lib/structure-rules.mjs";
@@ -12,8 +13,22 @@ import { applyCustomRules, checkJsonDeepClone, checkVueContent } from "./lib/vue
 function walkTests(ctx, dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) walkTests(ctx, full);
-    else checkTestFilename(entry.name, toPosix(ctx.root, full), ctx.rules, ctx.findings);
+    if (entry.isDirectory()) {
+      walkTests(ctx, full);
+      continue;
+    }
+    const rel = toPosix(ctx.root, full);
+    if (ctx.changedFiles && !ctx.changedFiles.has(rel)) continue;
+    checkTestFilename(entry.name, rel, ctx.rules, ctx.findings);
+  }
+}
+
+function checkVueLineBudget(rel, source, maxVueLines, findings) {
+  const nonBlank = countNonBlankLines(source);
+  if (nonBlank > maxVueLines) {
+    findings.push(
+      severityFinding("error", rel, "max-file-lines", `${nonBlank} non-blank lines (max ${maxVueLines})`),
+    );
   }
 }
 
@@ -22,6 +37,7 @@ function auditFile(ctx, dirNames, full, entry) {
   const isVue = entry.name.endsWith(".vue");
   if (!isTs && !isVue) return;
   const rel = toPosix(ctx.root, full);
+  if (ctx.changedFiles && !ctx.changedFiles.has(rel)) return;
   ctx.checkedFiles += 1;
   if (isTs) {
     checkTsName({
@@ -35,7 +51,10 @@ function auditFile(ctx, dirNames, full, entry) {
   }
   if (isVue) checkVueName(entry.name, rel, ctx.rules, ctx.findings);
   const source = fs.readFileSync(full, "utf8");
-  if (isVue) checkVueContent(rel, source, ctx.rules, ctx.findings);
+  if (isVue) {
+    checkVueContent(rel, source, ctx.rules, ctx.findings);
+    if (ctx.maxVueLines !== null) checkVueLineBudget(rel, source, ctx.maxVueLines, ctx.findings);
+  }
   checkJsonDeepClone(rel, source, ctx.rules, ctx.findings);
   applyCustomRules(rel, source, ctx.rules, ctx.findings);
 }
@@ -47,7 +66,7 @@ function auditDir(ctx, full, entry) {
     walkTests(ctx, full);
     return;
   }
-  checkDirName(ctx, entry.name, toPosix(ctx.root, full));
+  if (!ctx.changedFiles) checkDirName(ctx, entry.name, toPosix(ctx.root, full));
   walk(ctx, full);
 }
 
@@ -64,7 +83,15 @@ function walk(ctx, dir) {
 export function runFrontendStructureAudit(options) {
   const root = path.resolve(options.root ?? ".");
   const srcRel = (options.src ?? "src").replace(/\/+$/u, "");
-  const ctx = { root, srcRel, rules: buildRules(options), findings: [], checkedFiles: 0 };
+  const ctx = {
+    root,
+    srcRel,
+    rules: buildRules(options),
+    findings: [],
+    checkedFiles: 0,
+    maxVueLines: options.maxVueLines ?? null,
+    changedFiles: options.changedFiles ? new Set(options.changedFiles) : null,
+  };
   if (!fs.existsSync(path.resolve(root, srcRel))) {
     return {
       checkedFiles: 0,

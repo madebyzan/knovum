@@ -3,11 +3,9 @@
 - `scripts/checks/` — modular, single-pass quality gates:
   - `stage-runner.mjs`: cross-platform process execution, phased fail-fast scheduler, and Node test discovery.
   - `run.mjs`: declarative target registry (`all`, `fast`, `web`, `rust`, `python`, `skills`, `typecheck`, `e2e-build`, `e2e`) with `--changed` support.
-  - `frontend-naming-rules.mjs`: pure Knovum directory and file naming conventions.
-  - `frontend-content-rules.mjs`: SFC line budget, script-setup/scoped-style, and security/boundary content scans.
-  - `frontend-audit.mjs`: single-pass `src/` walker, `--changed` git filter, and CLI reporter.
+  - `frontend-audit.mjs`: Knovum frontend policy (strict-modular preset, authorized core/ and types-file exceptions, repo-specific custom pattern rules) executed by the architecture-guardrails skill engine; this module adds the `--changed` git filter and CLI reporting. Rule atoms live in `.agents/skills/architecture-guardrails/scripts/`.
   - `docs-integrity.mjs`: Knovum docs gate reusing `.agents/skills/architecture-guardrails/scripts/check-docs-integrity.mjs`.
-  - `__tests__/`: `node:test` self-tests for repository checks.
+  - `__tests__/`: `node:test` self-tests for repository checks, including a line-budget consistency guard pinning `.oxlintrc.json`, `src-tauri/src/architecture_tests.rs`, and `python/tests/test_architecture.py` to the shared defaults in `.agents/skills/architecture-guardrails/scripts/lib/line-budget.mjs`.
 - `scripts/contracts.mjs` — Rust-to-TypeScript/Python contract generation (`pnpm contracts:generate`) and drift check (`pnpm check:contracts`).
 - `scripts/desktop/` — desktop packaging helpers and Tauri configuration tests.
 

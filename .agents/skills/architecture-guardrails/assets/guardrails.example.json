@@ -8,6 +8,7 @@
       {
         "id": "no-untyped-invoke",
         "pattern": "invokeCommand<unknown>",
+        "mask": true,
         "message": "Specify a concrete response type instead of invokeCommand<unknown>."
       }
     ]

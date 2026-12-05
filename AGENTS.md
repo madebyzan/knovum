@@ -38,3 +38,12 @@ Architectural layering, naming, file budgets, dead contracts, Tauri capabilities
 4. **OSS-first & single toolchain**: prefer mature OSS libraries over custom subsystems; use Oxlint/Oxfmt (never add ESLint/Prettier) and `sqlx` (never `rusqlite` or `tauri-plugin-sql`).
 5. **No single-feature leakage**: promote code to `foundation/` or `shared/` only with 2+ isolated feature consumers or a sole OS/IPC boundary; never treat `spaces/` as a generic dumping ground.
 6. **Cargo & test hygiene**: use default Cargo profiles and the normal `target/` (serialize builds; no cloned target dirs or ad-hoc `RUSTFLAGS`); never locate UI elements in unit/E2E tests by rendered translated copy.
+
+## 5. Derivation Principles (Deciding What the Rules Don't Cover)
+
+Red lines and gates say _what_; these say _why_—apply them whenever no rule covers the case:
+
+1. **Single source of truth**: every rule, constant, and contract has exactly one owning implementation; all other sites import it or are generated from it. Before duplicating anything, name its owner—if none exists, create one. (Line budgets: owned by `.agents/skills/architecture-guardrails/scripts/lib/line-budget.mjs`, pinned across Oxlint/Rust/Python by `scripts/checks/__tests__/line-budget-consistency.test.mjs`.)
+2. **Mechanism vs policy**: portable skill engines own mechanism; this repo owns policy as config or registry data (§2). Extend an engine through config—never fork it into a second engine. Repo scripts may import from `.agents/skills/`, never the reverse. (`scripts/checks/frontend-audit.mjs` is Knovum policy atop the skill's structure-audit engine.)
+3. **Visible failure over silent drift**: every known exception and cross-file invariant is declared in config and pinned by a test, so divergence fails at the gate instead of drifting silently. (Wire-vocabulary i18n keys: exempted by `serializedValueMaps` in `src/foundation/i18n/__tests__/locale-completeness.test.ts`.)
+4. **Root cause, never a shim**: when a gate or convention conflicts with runtime reality, reshape the underlying code or declare the exception—never add translation layers, forwarding wrappers, or compat flags to appease it. (i18n keys mirroring generated enum values stay verbatim; renaming them would require a runtime transform.)

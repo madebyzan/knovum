@@ -10,7 +10,8 @@ const STRICT_ONLY_DIRS = [
   "schemas",
 ];
 const DEFAULT_IGNORE_DIRS = ["generated", "locales", "node_modules", "dist", ".git"];
-const DEFAULT_GENERIC_VUE_SUFFIX = /(?:Card|Box|Widget|Manager|Details|Detail|List|Row|Entry|Record)\.vue$/u;
+const DEFAULT_GENERIC_VUE_SUFFIX =
+  /(?:Card|Box|Widget|Manager|Details|Detail|List|Row|Entry|Record|Result)\.vue$/u;
 const DEFAULT_GENERIC_TS_NAME =
   /(?:^|\/)(?:core-|base-|common-|native-)|-(?:database|service|native)\.tsx?$/u;
 
@@ -32,6 +33,7 @@ const FLAG_RULE_DEFAULTS = [
 ];
 
 function compileOptionalRegex(pattern, fallback, label) {
+  if (pattern instanceof RegExp) return pattern;
   if (pattern === false) return null;
   if (!pattern) return fallback;
   try {
@@ -67,7 +69,9 @@ function compileCustomRule(rule, idx) {
       message: rule.message,
       includePrefix: rule.includePrefix,
       excludeFiles: rule.excludeFiles,
+      excludePattern: rule.excludePattern ? new RegExp(rule.excludePattern, "u") : undefined,
       extensions: rule.extensions,
+      mask: rule.mask === true,
       regex: new RegExp(rule.pattern, rule.flags ?? "u"),
     };
   } catch (error) {
