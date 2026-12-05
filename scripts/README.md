@@ -7,7 +7,7 @@
   - `frontend-content-rules.mjs`: SFC line budget, script-setup/scoped-style, and security/boundary content scans.
   - `frontend-audit.mjs`: single-pass `src/` walker, `--changed` git filter, and CLI reporter.
   - `docs-integrity.mjs`: Knovum docs gate reusing `.agents/skills/architecture-guardrails/scripts/check-docs-integrity.mjs`.
-  - `tests/`: `node:test` self-tests for repository checks.
+  - `__tests__/`: `node:test` self-tests for repository checks.
 - `scripts/contracts.mjs` — Rust-to-TypeScript/Python contract generation (`pnpm contracts:generate`) and drift check (`pnpm check:contracts`).
 - `scripts/desktop/` — desktop packaging helpers and Tauri configuration tests.
 

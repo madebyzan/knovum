@@ -37,7 +37,7 @@ const fastPhase = [
         nodeTests([
           "cloudflare/analytics/test/index.test.mjs",
           "scripts/desktop/__tests__",
-          "scripts/checks/tests",
+          "scripts/checks/__tests__",
           ".agents/skills",
         ]),
       ],
