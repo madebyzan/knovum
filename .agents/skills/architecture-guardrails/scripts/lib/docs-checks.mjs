@@ -15,7 +15,6 @@ const DEFAULT_PATH_ROOTS = [
   "src-tauri",
 ];
 const DEFAULT_IGNORE_DIRS = new Set([".git", "node_modules", "dist", "build", "target", ".venv"]);
-const DEFAULT_IGNORE_PATH_PREFIXES = ["target/", "dist/", "src-tauri/target/"];
 const LINK_PATTERN = /\[[^\]]*\]\(([^)]+)\)/gu;
 
 function stripFencedCodeBlocks(text) {
@@ -118,7 +117,13 @@ function buildBacktickPathPattern(pathRoots) {
 
 function isSkippablePathCandidate(candidate) {
   return (
-    candidate.includes("*") || candidate.includes("<") || candidate.includes("{") || candidate.endsWith("/")
+    candidate.includes("*") ||
+    candidate.includes("<") ||
+    candidate.includes("{") ||
+    candidate.endsWith("/") ||
+    // Generated directories exist locally but are absent on fresh CI clones, and are never
+    // scanned as docs (see collectMarkdownFiles), so referencing them must not fail the check.
+    candidate.split("/").some((segment) => DEFAULT_IGNORE_DIRS.has(segment))
   );
 }
 
@@ -163,7 +168,7 @@ function resolveDocsSettings(root, options) {
   return {
     root,
     pathPattern: options.checkBacktickPaths === false ? null : buildBacktickPathPattern(pathRoots),
-    ignorePrefixes: options.ignorePathPrefixes ?? DEFAULT_IGNORE_PATH_PREFIXES,
+    ignorePrefixes: options.ignorePathPrefixes ?? [],
     bannedTerms: normalizeBannedTerms(options.bannedTerms ?? []),
     allowBannedInFiles: new Set(options.allowBannedInFiles ?? []),
   };

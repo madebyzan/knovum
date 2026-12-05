@@ -149,12 +149,17 @@ test("check-docs-integrity strips indented fenced code blocks, enforces banned-t
       "Real link: [Guide](docs/guide%20file.md) and `src/app.ts`.",
       "Safe compound word: foobar.",
     ].join("\n"),
-    "docs/broken.md": "See [Missing](missing.md) and foo.\n",
+    "docs/broken.md": [
+      "See [Missing](missing.md) and foo.",
+      "Generated: `python/.venv/bin/python` and `src-tauri/target/debug/app`.",
+      "Real missing: `src/missing.ts`.",
+    ].join("\n"),
     "src/app.ts": "export const ok = true;\n",
   });
   try {
     const result = runDocsIntegrityCheck({
       root,
+      pathRoots: ["src", "docs", "python", "src-tauri"],
       bannedTerms: [{ term: "foo", replacement: "bar" }],
     });
     assert.equal(
@@ -162,7 +167,15 @@ test("check-docs-integrity strips indented fenced code blocks, enforces banned-t
       false,
     );
     const kinds = result.findings.map((f) => f.kind).toSorted();
-    assert.deepEqual(kinds, ["broken-link", "retired-term"]);
+    assert.deepEqual(kinds, ["broken-link", "missing-path", "retired-term"]);
+    assert.equal(
+      result.findings.some((f) => f.kind === "missing-path" && f.target === "src/missing.ts"),
+      true,
+    );
+    assert.equal(
+      result.findings.some((f) => f.target?.includes(".venv") || f.target?.includes("/target/")),
+      false,
+    );
 
     const badFmt = spawnSync(process.execPath, [docsScript, "--root", root, "--format", "xml"], {
       encoding: "utf8",
