@@ -108,7 +108,9 @@ test("audit-tauri-security catches disabled/null CSP, object CSP external origin
     assert.ok(rules.has("no-webview-sql-plugin"));
     assert.ok(rules.has("os-crate-target-gate"));
 
-    const badFmt = spawnSync(process.execPath, [securityScript, "--root", badRoot, "--format", "yaml"], { encoding: "utf8" });
+    const badFmt = spawnSync(process.execPath, [securityScript, "--root", badRoot, "--format", "yaml"], {
+      encoding: "utf8",
+    });
     assert.equal(badFmt.status, 2);
   } finally {
     fs.rmSync(nullCspRoot, { recursive: true, force: true });
@@ -155,11 +157,23 @@ test("audit-tauri-commands catches WebviewWindowBuilder and window mutations, ig
   try {
     const result = runTauriCommandsAudit({ root, srcDir: "src-tauri/src", maxLines: 40 });
     assert.equal(result.checkedCommands, 5);
-    assert.equal(result.findings.some((f) => f.message.includes("open_document")), false);
-    assert.equal(result.findings.some((f) => f.message.includes("cleanup_pool")), false);
-    assert.ok(result.findings.some((f) => f.rule === "async-window-mutation" && f.message.includes("spawn_popup")));
-    assert.ok(result.findings.some((f) => f.rule === "async-window-mutation" && f.message.includes("focus_and_show")));
-    assert.ok(result.findings.some((f) => f.rule === "thin-tauri-command" && f.message.includes("bloated_handler")));
+    assert.equal(
+      result.findings.some((f) => f.message.includes("open_document")),
+      false,
+    );
+    assert.equal(
+      result.findings.some((f) => f.message.includes("cleanup_pool")),
+      false,
+    );
+    assert.ok(
+      result.findings.some((f) => f.rule === "async-window-mutation" && f.message.includes("spawn_popup")),
+    );
+    assert.ok(
+      result.findings.some((f) => f.rule === "async-window-mutation" && f.message.includes("focus_and_show")),
+    );
+    assert.ok(
+      result.findings.some((f) => f.rule === "thin-tauri-command" && f.message.includes("bloated_handler")),
+    );
 
     const cliCfg = spawnSync(
       process.execPath,
@@ -169,7 +183,9 @@ test("audit-tauri-commands catches WebviewWindowBuilder and window mutations, ig
     assert.equal(cliCfg.status, 1);
     assert.equal(JSON.parse(cliCfg.stdout).checkedCommands, 5);
 
-    const badFmt = spawnSync(process.execPath, [commandsScript, "--root", root, "--format", "xml"], { encoding: "utf8" });
+    const badFmt = spawnSync(process.execPath, [commandsScript, "--root", root, "--format", "xml"], {
+      encoding: "utf8",
+    });
     assert.equal(badFmt.status, 2);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
