@@ -3,6 +3,11 @@
     "tauriDir": "src-tauri",
     "allowedConnectOrigins": ["http://ipc.localhost", "http://asset.localhost", "ipc:"],
     "untrustedWebviews": ["external-reader-webview"],
+    "extraForbiddenPermissionPatterns": [
+      "^http:",
+      "^websocket:",
+      "^notification:default$"
+    ],
     "allowRemoteCapabilities": false,
     "allowWebviewSql": false,
     "forbidLegacyPermissionsDir": true

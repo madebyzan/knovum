@@ -3,7 +3,27 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-export function checkMigrationImmutability({ root = ".", base = "main", head = "HEAD", globs = ["**/migrations/*.sql"] }) {
+const DEFAULT_GLOBS = ["migrations/*.sql", ":(glob)**/migrations/*.sql"];
+
+function runGitDiff(cwd, args) {
+  const res = spawnSync("git", args, { cwd, encoding: "utf8" });
+  if (res.status !== 0) {
+    return { ok: false, error: `git ${args[0]} failed: ${res.stderr.trim()}`, files: [] };
+  }
+  const files = res.stdout
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return { ok: true, files };
+}
+
+export function checkMigrationImmutability({
+  root = ".",
+  base = "main",
+  head = "HEAD",
+  globs = DEFAULT_GLOBS,
+  includeWorkingTree = head === "HEAD",
+}) {
   const cwd = path.resolve(root);
   const mergeBase = spawnSync("git", ["merge-base", base, head], { cwd, encoding: "utf8" });
   if (mergeBase.status !== 0) {
@@ -16,28 +36,28 @@ export function checkMigrationImmutability({ root = ".", base = "main", head = "
   }
 
   const forkPoint = mergeBase.stdout.trim();
-  const diff = spawnSync("git", ["diff", "--name-only", "--diff-filter=MDR", forkPoint, head, "--", ...globs], {
-    cwd,
-    encoding: "utf8",
-  });
-  if (diff.status !== 0) {
-    return {
-      ok: false,
-      errorCode: 2,
-      error: `git diff failed: ${diff.stderr.trim()}`,
-      changedMigrations: [],
-    };
+  const changed = new Set();
+
+  if (includeWorkingTree) {
+    const worktree = runGitDiff(cwd, ["diff", "--name-only", "--diff-filter=MDRT", forkPoint, "--", ...globs]);
+    if (!worktree.ok) return { ok: false, errorCode: 2, error: worktree.error, changedMigrations: [] };
+    for (const file of worktree.files) changed.add(file);
+
+    const staged = runGitDiff(cwd, ["diff", "--cached", "--name-only", "--diff-filter=MDRT", forkPoint, "--", ...globs]);
+    if (!staged.ok) return { ok: false, errorCode: 2, error: staged.error, changedMigrations: [] };
+    for (const file of staged.files) changed.add(file);
+  } else {
+    const committed = runGitDiff(cwd, ["diff", "--name-only", "--diff-filter=MDRT", forkPoint, head, "--", ...globs]);
+    if (!committed.ok) return { ok: false, errorCode: 2, error: committed.error, changedMigrations: [] };
+    for (const file of committed.files) changed.add(file);
   }
 
-  const changedMigrations = diff.stdout
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-
+  const changedMigrations = [...changed].sort();
   return {
     ok: changedMigrations.length === 0,
     errorCode: changedMigrations.length === 0 ? 0 : 1,
     forkPoint,
+    includeWorkingTree,
     changedMigrations,
   };
 }
@@ -50,7 +70,8 @@ function main() {
         root: { type: "string", default: "." },
         base: { type: "string", default: "main" },
         head: { type: "string", default: "HEAD" },
-        glob: { type: "string", default: "**/migrations/*.sql" },
+        glob: { type: "string" },
+        "committed-only": { type: "boolean", default: false },
         format: { type: "string", default: "text" },
         help: { type: "boolean", default: false },
       },
@@ -61,16 +82,19 @@ function main() {
     process.exit(2);
   }
   if (values.help) {
-    console.log("Usage: node check-migration-immutability.mjs [--root <dir>] [--base <ref>] [--head <ref>] [--glob <csv>] [--format text|json]");
+    console.log(
+      "Usage: node check-migration-immutability.mjs [--root <dir>] [--base <ref>] [--head <ref>] [--glob <csv>] [--committed-only] [--format text|json]",
+    );
     process.exit(0);
   }
 
-  const globs = values.glob.split(",").map((s) => s.trim()).filter(Boolean);
+  const globs = values.glob ? values.glob.split(",").map((s) => s.trim()).filter(Boolean) : DEFAULT_GLOBS;
   const result = checkMigrationImmutability({
     root: values.root,
     base: values.base,
     head: values.head,
     globs,
+    includeWorkingTree: !values["committed-only"] && values.head === "HEAD",
   });
 
   if (values.format === "json") {

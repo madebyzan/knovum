@@ -17,24 +17,37 @@ function makeTempRepo(files) {
   return dir;
 }
 
-test("audit-tauri-security passes on hardened config and catches security regressions", () => {
+test("audit-tauri-security accepts default Tauri 2 omitted capability list, official updater, and commented Cargo entries", () => {
   const cleanRoot = makeTempRepo({
     "src-tauri/tauri.conf.json": JSON.stringify({
       app: {
         security: {
           csp: "default-src 'self'; connect-src 'self' http://ipc.localhost http://asset.localhost",
-          capabilities: ["default"],
         },
       },
     }),
     "src-tauri/capabilities/default.json": JSON.stringify({
       identifier: "default",
       windows: ["main"],
-      permissions: ["core:default"],
+      permissions: ["core:default", "updater:default"],
     }),
-    "src-tauri/Cargo.toml": '[dependencies]\ntauri = "2"\n[target.\'cfg(windows)\'.dependencies]\nwindows-sys = "0.60"\n',
+    "src-tauri/Cargo.toml": [
+      "[dependencies]",
+      'tauri = "2"',
+      "# tauri-plugin-sql is intentionally not used",
+      "[target.'cfg(windows)'.dependencies]",
+      'windows-sys = "0.60"',
+    ].join("\n"),
   });
 
+  try {
+    assert.deepEqual(runTauriSecurityAudit({ root: cleanRoot }).findings, []);
+  } finally {
+    fs.rmSync(cleanRoot, { recursive: true, force: true });
+  }
+});
+
+test("audit-tauri-security catches CSP外域, capability drift, forbidden perms, SQL plugin, and ungated OS crates", () => {
   const badRoot = makeTempRepo({
     "src-tauri/tauri.conf.json": JSON.stringify({
       app: {
@@ -59,8 +72,6 @@ test("audit-tauri-security passes on hardened config and catches security regres
   });
 
   try {
-    assert.deepEqual(runTauriSecurityAudit({ root: cleanRoot }).findings, []);
-
     const bad = runTauriSecurityAudit({ root: badRoot, untrustedWebviews: ["reader-webview"] });
     const rules = new Set(bad.findings.map((f) => f.rule));
     assert.ok(rules.has("csp-external-connect-src"));
@@ -72,23 +83,27 @@ test("audit-tauri-security passes on hardened config and catches security regres
     assert.ok(rules.has("no-webview-sql-plugin"));
     assert.ok(rules.has("os-crate-target-gate"));
   } finally {
-    fs.rmSync(cleanRoot, { recursive: true, force: true });
     fs.rmSync(badRoot, { recursive: true, force: true });
   }
 });
 
-test("audit-tauri-commands catches sync window mutations, bare id, compound names, and bloated handlers", () => {
+test("audit-tauri-commands handles raw strings, char literals, lifetimes, doc comments, tuple params, and severity split", () => {
   const longBody = Array.from({ length: 45 }, (_, i) => `    let v${i} = ${i};`).join("\n");
   const root = makeTempRepo({
     "src-tauri/src/commands.rs": [
       "#[tauri::command]",
-      "pub async fn open_document(document_id: String) -> Result<(), String> {",
+      "/// Calls fn decoy() inside doc comment; contains '{' and \".show()\".",
+      "pub async fn open_document<'a>(pos: (i32, i32), document_id: &'a str) -> Result<(), String> {",
+      '    let json = r#"{"open": "{", "call": ".show()"}"#;',
+      "    let brace = '{';",
       "    win.show();",
       "    Ok(())",
       "}",
+      "// #[tauri::command]",
+      "// pub fn commented_out(id: String) { win.close(); }",
       "#[tauri::command]",
-      "pub fn focus_and_show(id: String) -> Result<(), String> {",
-      "    win.show();",
+      "pub fn focus_and_show(pos: (i32, i32), id: String) -> Result<(), String> {",
+      "    win.close();",
       "    Ok(())",
       "}",
       "#[tauri::command]",
@@ -102,11 +117,12 @@ test("audit-tauri-commands catches sync window mutations, bare id, compound name
   try {
     const result = runTauriCommandsAudit({ root, srcDir: "src-tauri/src", maxLines: 40 });
     assert.equal(result.checkedCommands, 3);
-    const rules = new Set(result.findings.map((f) => f.rule));
-    assert.ok(rules.has("no-compound-command-name"));
-    assert.ok(rules.has("no-bare-id-param"));
-    assert.ok(rules.has("async-window-mutation"));
-    assert.ok(rules.has("thin-tauri-command"));
+    const byRule = new Map(result.findings.map((f) => [f.rule, f]));
+    assert.equal(byRule.get("async-window-mutation")?.severity, "error");
+    assert.equal(byRule.get("thin-tauri-command")?.severity, "error");
+    assert.equal(byRule.get("no-compound-command-name")?.severity, "warn");
+    assert.equal(byRule.get("no-bare-id-param")?.severity, "warn");
+    assert.equal(result.findings.some((f) => f.message.includes("open_document")), false);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

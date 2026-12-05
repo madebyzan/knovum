@@ -3,12 +3,39 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-const DEFAULT_FORBIDDEN_PERM =
-  "^(?:shell:|http:|websocket:|sql:|fs:default$|updater:|notification:default$|notification:allow-notify$|core:window:allow-set-progress-bar$)";
+const DEFAULT_FORBIDDEN_PATTERNS = ["^shell:default$", "^shell:allow-execute$", "^sql:", "^fs:default$"];
 const DEFAULT_ALLOWED_CONNECT = ["http://ipc.localhost", "http://asset.localhost", "ipc:"];
 
 function addFinding(findings, file, rule, message) {
   findings.push({ file, rule, message });
+}
+
+function stripTomlComments(raw) {
+  return raw
+    .split("\n")
+    .map((line) => {
+      let inDouble = false;
+      let inSingle = false;
+      for (let i = 0; i < line.length; i += 1) {
+        const ch = line[i];
+        if (ch === "\\" && inDouble) {
+          i += 1;
+          continue;
+        }
+        if (ch === '"' && !inSingle) inDouble = !inDouble;
+        else if (ch === "'" && !inDouble) inSingle = !inSingle;
+        else if (ch === "#" && !inDouble && !inSingle) return line.slice(0, i);
+      }
+      return line;
+    })
+    .join("\n");
+}
+
+function compilePermissionRegexes(options) {
+  const base = options.forbiddenPermissionPatterns ?? DEFAULT_FORBIDDEN_PATTERNS;
+  const extra = options.extraForbiddenPermissionPatterns ?? [];
+  const all = [...base, ...extra];
+  return all.map((pattern) => new RegExp(pattern, "u"));
 }
 
 function checkTauriConfAndCapabilities(tauriDir, tauriDirRel, options, findings) {
@@ -36,7 +63,7 @@ function checkTauriConfAndCapabilities(tauriDir, tauriDirRel, options, findings)
 
   const capDir = path.join(tauriDir, "capabilities");
   if (!fs.existsSync(capDir)) return;
-  const forbiddenPerm = new RegExp(options.forbiddenPermissionPattern ?? DEFAULT_FORBIDDEN_PERM, "u");
+  const forbiddenRegexes = compilePermissionRegexes(options);
   const untrustedWebviews = new Set(options.untrustedWebviews ?? []);
   const fileIdentifiers = [];
 
@@ -59,21 +86,25 @@ function checkTauriConfAndCapabilities(tauriDir, tauriDirRel, options, findings)
     }
     for (const perm of cap.permissions ?? []) {
       const id = typeof perm === "string" ? perm : perm?.identifier ?? "";
-      if (id && forbiddenPerm.test(id)) {
+      if (id && forbiddenRegexes.some((rx) => rx.test(id))) {
         addFinding(findings, capRel, "forbidden-capability-permission", `grants forbidden permission "${id}"`);
       }
     }
   }
 
-  const enabled = (conf.app?.security?.capabilities ?? []).filter((item) => typeof item === "string").sort();
-  const discovered = fileIdentifiers.sort();
-  if (JSON.stringify(enabled) !== JSON.stringify(discovered)) {
-    addFinding(
-      findings,
-      confRel,
-      "capability-list-sync",
-      `capabilities/*.json [${discovered.join(", ")}] out of sync with tauri.conf.json [${enabled.join(", ")}]`,
-    );
+  // Only enforce explicit sync when app.security.capabilities is declared; omitting it lets Tauri 2 auto-load all files.
+  const declaredCaps = conf.app?.security?.capabilities;
+  if (Array.isArray(declaredCaps)) {
+    const enabled = declaredCaps.filter((item) => typeof item === "string").sort();
+    const discovered = fileIdentifiers.sort();
+    if (JSON.stringify(enabled) !== JSON.stringify(discovered)) {
+      addFinding(
+        findings,
+        confRel,
+        "capability-list-sync",
+        `capabilities/*.json [${discovered.join(", ")}] out of sync with tauri.conf.json [${enabled.join(", ")}]`,
+      );
+    }
   }
 }
 
@@ -81,7 +112,7 @@ function checkCargoToml(tauriDir, tauriDirRel, options, findings) {
   const cargoRel = `${tauriDirRel}/Cargo.toml`;
   const cargoPath = path.join(tauriDir, "Cargo.toml");
   if (!fs.existsSync(cargoPath)) return;
-  const manifest = fs.readFileSync(cargoPath, "utf8");
+  const manifest = stripTomlComments(fs.readFileSync(cargoPath, "utf8"));
 
   if (!options.allowWebviewSql && /\btauri-plugin-sql\b/u.test(manifest)) {
     addFinding(findings, cargoRel, "no-webview-sql-plugin", "tauri-plugin-sql is forbidden; keep SQL authority in Rust");
@@ -94,7 +125,7 @@ function checkCargoToml(tauriDir, tauriDirRel, options, findings) {
       inUnconditionalDeps = trimmed === "[dependencies]";
       continue;
     }
-    if (!inUnconditionalDeps || !trimmed || trimmed.startsWith("#")) continue;
+    if (!inUnconditionalDeps || !trimmed) continue;
     const crateName = trimmed.split("=")[0].trim();
     if (
       crateName.startsWith("objc2") ||
@@ -170,11 +201,17 @@ function main() {
     }
   }
 
-  const result = runTauriSecurityAudit({
-    ...fileConfig,
-    root: values.root,
-    tauriDir: values["tauri-dir"] ?? fileConfig.tauriDir ?? "src-tauri",
-  });
+  let result;
+  try {
+    result = runTauriSecurityAudit({
+      ...fileConfig,
+      root: values.root,
+      tauriDir: values["tauri-dir"] ?? fileConfig.tauriDir ?? "src-tauri",
+    });
+  } catch (error) {
+    console.error(`Audit failed: ${error.message}`);
+    process.exit(2);
+  }
 
   if (values.format === "json") {
     console.log(JSON.stringify(result, null, 2));

@@ -14,71 +14,105 @@ function git(cwd, args) {
   return res.stdout.trim();
 }
 
-test("check-migration-immutability allows new migrations and rejects edits to shipped ones", () => {
+test("check-migration-immutability catches BOTH uncommitted working-tree edits and committed edits to shipped migrations", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sqlite-mig-git-"));
   try {
     git(dir, ["init", "-b", "main"]);
     git(dir, ["config", "user.name", "Test"]);
     git(dir, ["config", "user.email", "test@example.com"]);
-    fs.mkdirSync(path.join(dir, "db/migrations"), { recursive: true });
-    fs.writeFileSync(path.join(dir, "db/migrations/0001_init.sql"), "CREATE TABLE t (id INTEGER PRIMARY KEY);\n");
+    fs.mkdirSync(path.join(dir, "migrations"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "migrations/0001_init.sql"), "CREATE TABLE t (id INTEGER PRIMARY KEY);\n");
     git(dir, ["add", "."]);
     git(dir, ["commit", "-m", "init"]);
 
     git(dir, ["checkout", "-b", "feature"]);
-    fs.writeFileSync(path.join(dir, "db/migrations/0002_add_col.sql"), "ALTER TABLE t ADD COLUMN name TEXT;\n");
+    fs.writeFileSync(path.join(dir, "migrations/0002_add_col.sql"), "ALTER TABLE t ADD COLUMN name TEXT;\n");
     git(dir, ["add", "."]);
     git(dir, ["commit", "-m", "add 0002"]);
 
-    const okResult = checkMigrationImmutability({
-      root: dir,
-      base: "main",
-      head: "HEAD",
-      globs: ["db/migrations/*.sql"],
-    });
+    const okResult = checkMigrationImmutability({ root: dir, base: "main" });
     assert.equal(okResult.ok, true);
-    assert.equal(okResult.errorCode, 0);
 
-    fs.writeFileSync(path.join(dir, "db/migrations/0001_init.sql"), "CREATE TABLE t (id TEXT PRIMARY KEY);\n");
+    // Uncommitted working-tree edit to shipped 0001 must be caught immediately!
+    fs.writeFileSync(path.join(dir, "migrations/0001_init.sql"), "CREATE TABLE t (id TEXT PRIMARY KEY);\n");
+    const uncommittedBad = checkMigrationImmutability({ root: dir, base: "main" });
+    assert.equal(uncommittedBad.ok, false);
+    assert.deepEqual(uncommittedBad.changedMigrations, ["migrations/0001_init.sql"]);
+
+    // Committed edit is caught in --committed-only mode too.
     git(dir, ["add", "."]);
     git(dir, ["commit", "-m", "mutate shipped 0001"]);
-
-    const badResult = checkMigrationImmutability({
+    const committedBad = checkMigrationImmutability({
       root: dir,
       base: "main",
       head: "HEAD",
-      globs: ["db/migrations/*.sql"],
+      includeWorkingTree: false,
     });
-    assert.equal(badResult.ok, false);
-    assert.equal(badResult.errorCode, 1);
-    assert.deepEqual(badResult.changedMigrations, ["db/migrations/0001_init.sql"]);
+    assert.equal(committedBad.ok, false);
+    assert.deepEqual(committedBad.changedMigrations, ["migrations/0001_init.sql"]);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("audit-sqlite-schema catches unguarded FTS update triggers, duplicate versions, and raw_sql", () => {
+test("audit-sqlite-schema replays DROP TRIGGER to allow fixing legacy triggers and handles CASE..END inside triggers", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sqlite-schema-test-"));
   try {
     fs.mkdirSync(path.join(dir, "migrations"), { recursive: true });
-    fs.mkdirSync(path.join(dir, "src"), { recursive: true });
     fs.writeFileSync(
       path.join(dir, "migrations/0001_init.sql"),
       [
         "CREATE VIRTUAL TABLE docs_fts USING fts5(title);",
-        "CREATE TRIGGER bad_au AFTER UPDATE ON docs BEGIN INSERT INTO docs_fts(title) VALUES (NEW.title); END;",
-        "CREATE TRIGGER good_au AFTER UPDATE OF title ON docs BEGIN INSERT INTO docs_fts(title) VALUES (NEW.title); END;",
+        "CREATE TRIGGER legacy_au AFTER UPDATE ON docs BEGIN INSERT INTO docs_fts(title) VALUES (NEW.title); END;",
       ].join("\n"),
     );
-    fs.writeFileSync(path.join(dir, "migrations/0001_dup.sql"), "SELECT 1;\n");
-    fs.writeFileSync(path.join(dir, "src/repo.rs"), "pub fn run() { let _ = sqlx::raw_sql(\"SELECT 1\"); }\n");
+    fs.writeFileSync(
+      path.join(dir, "migrations/0002_fix_trigger.sql"),
+      [
+        "DROP TRIGGER IF EXISTS legacy_au;",
+        "CREATE TRIGGER legacy_au AFTER UPDATE OF title ON docs BEGIN",
+        "  INSERT INTO docs_fts(title) VALUES (CASE WHEN NEW.title = '' THEN 'empty' ELSE NEW.title END);",
+        "END;",
+      ].join("\n"),
+    );
 
-    const result = runSqliteSchemaAudit({ root: dir, migrationsDir: "migrations", srcDir: "src" });
+    const fixed = runSqliteSchemaAudit({ root: dir, migrationsDir: "migrations" });
+    assert.deepEqual(fixed.findings, []);
+
+    fs.writeFileSync(
+      path.join(dir, "migrations/0003_bad.sql"),
+      "CREATE TRIGGER unguarded_au AFTER UPDATE ON docs BEGIN INSERT INTO docs_fts(title) VALUES (NEW.title); END;\n",
+    );
+    const broken = runSqliteSchemaAudit({ root: dir, migrationsDir: "migrations" });
+    assert.equal(broken.findings.length, 1);
+    assert.equal(broken.findings[0].rule, "unguarded-fts-update-trigger");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("audit-sqlite-schema catches duplicate versions, raw_sql, and explicit upgrade-pattern gaps", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sqlite-schema-extra-"));
+  try {
+    fs.mkdirSync(path.join(dir, "migrations"), { recursive: true });
+    fs.mkdirSync(path.join(dir, "src"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "migrations/0001_init.sql"), "SELECT 1;\n");
+    fs.writeFileSync(path.join(dir, "migrations/0001_dup.sql"), "SELECT 1;\n");
+    fs.writeFileSync(path.join(dir, "migrations/0002_next.sql"), "SELECT 2;\n");
+    fs.writeFileSync(path.join(dir, "src/repo.rs"), 'pub fn run() { let _ = sqlx::raw_sql("SELECT 1"); }\n');
+    fs.writeFileSync(path.join(dir, "upgrades.rs"), "// missing marker\n");
+
+    const result = runSqliteSchemaAudit({
+      root: dir,
+      migrationsDir: "migrations",
+      rustSrcDir: "src",
+      upgradesTest: "upgrades.rs",
+      upgradePattern: "upgrade_from_v{prev}",
+    });
     const rules = new Set(result.findings.map((f) => f.rule));
     assert.ok(rules.has("duplicate-migration-version"));
-    assert.ok(rules.has("unguarded-fts-update-trigger"));
     assert.ok(rules.has("no-raw-sql"));
-    assert.equal(result.findings.some((f) => f.message.includes("good_au")), false);
+    assert.ok(rules.has("missing-upgrade-coverage"));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

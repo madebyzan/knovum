@@ -1,6 +1,7 @@
 ---
 name: tauri-desktop-hardening
 description: Audit and harden Tauri 2 + Rust desktop applications across window capabilities, CSP boundaries, OS-crate target gating, thin async IPC commands (WebView2 deadlock prevention), secret storage isolation, contract codegen, and multi-platform packaging. Use when adding Tauri commands/plugins, modifying capabilities or CSP, debugging Windows/macOS desktop builds, or reviewing desktop security. Do not use for pure web apps, Node servers, or Electron apps.
+compatibility: Requires Node.js >= 22
 ---
 
 # Tauri 2 Desktop Hardening
@@ -16,11 +17,11 @@ Enforce least-privilege capabilities, deadlock-free IPC handlers, isolated secre
 ## When NOT to use
 
 - Pure browser SPAs, backend web APIs, or Electron apps.
-- General Rust module DAG layering (use `architecture-guardrails`) or SQLite schema migrations (use `sqlite-migration-guard`).
+- General module layering (use `architecture-guardrails`) or SQLite schema migrations (use `sqlite-migration-guard`).
 
 ## Deterministic checks (run first)
 
-Both scripts are read-only and accept `--root`, `--config`, and `--format text|json` (exit `0` pass, `1` findings, `2` bad args/config):
+Both scripts are read-only and accept `--root`, `--config`, and `--format text|json` (exit `0` pass, `1` errors, `2` bad args/config):
 
 1. **Tauri configuration, CSP, capabilities & OS-crate audit**:
 
@@ -28,7 +29,7 @@ Both scripts are read-only and accept `--root`, `--config`, and `--format text|j
    node .agents/skills/tauri-desktop-hardening/scripts/audit-tauri-security.mjs --root . --tauri-dir src-tauri --format json
    ```
 
-   Verifies: capability files stay synchronized with `app.security.capabilities`, `connect-src` does not expose unapproved external origins, high-risk permissions (`shell:`, `sql:`, `fs:default`, `$HOME`, `remote`) are absent, `tauri-plugin-sql` is absent, and OS crates (`objc2*`, `windows*`, `core-graphics`) are target-gated.
+   Checks: explicit `app.security.capabilities` sync (skipped when omitted per Tauri 2 auto-load behavior), CSP `connect-src` external origins, high-risk permissions (`shell:default`, `shell:allow-execute`, `sql:`, `fs:default`, `$HOME`, `remote`), `tauri-plugin-sql` absence, and OS crate target-gating (`objc2*`, `windows*`, `core-graphics`).
 
 2. **Tauri command hygiene & WebView2 deadlock audit**:
 
@@ -36,18 +37,20 @@ Both scripts are read-only and accept `--root`, `--config`, and `--format text|j
    node .agents/skills/tauri-desktop-hardening/scripts/audit-tauri-commands.mjs --root . --src-dir src-tauri/src --format json
    ```
 
-   Verifies: every `#[tauri::command]` stays thin (`<= 40` lines), avoids bare `id:` parameters and `_and_` compound names, and marks window-mutating commands (`.show()`, `.hide()`, `.set_focus()`) `async` so Windows WebView2 cannot deadlock.
+   Errors (`severity: "error"`): sync `#[tauri::command]` directly mutating window state (`.show()`, `.hide()`, `.set_focus()`, `.close()`, `.minimize()`, `.maximize()`, etc. — causes Windows WebView2 deadlocks) and bloated handlers (`> 40` non-blank lines).
+   Warnings (`severity: "warn"`, fail with `--strict`): bare `id:` params and `_and_` compound command names.
+   Note: indirect window mutation through helper functions must still be reviewed by the Agent.
 
 ## Key desktop architecture rules (Agent-owned)
 
-1. **Keep WebView desktop boundaries behind one foundation layer**: forbid direct `@tauri-apps/*` imports inside UI components/`presentation/` modules; route commands and events through typed `invokeCommand` and `listenEvent` wrappers.
-2. **Never expose raw SQL or plaintext secrets to the WebView**: keep SQLite behind Rust commands and isolate credentials in a dedicated `DELETE`-mode, `0600` database with write-only WebView access for integration keys.
-3. **Avoid HTML5 Drag-and-Drop under Tauri `dragDropEnabled`**: use pointer-based drag interactions instead of `draggable="true"` / `@drop` to avoid native file-drop interception conflicts.
-4. **Isolate contract codegen from production binaries**: gate `ts-rs`/`schemars` exporters behind a Cargo feature (`contract-codegen`) enabled only by the developer exporter binary.
+1. **Keep WebView desktop boundaries behind one foundation layer**: confine `@tauri-apps/*` and typed `invokeCommand`/`listenEvent` wrappers out of UI components.
+2. **Never expose raw SQL or plaintext secrets to the WebView**: keep SQLite behind Rust commands and isolate credentials in a dedicated `DELETE`-mode, `0600` database.
+3. **Avoid HTML5 Drag-and-Drop under Tauri `dragDropEnabled`**: use pointer-event dragging instead of `draggable="true"` / `@drop`.
+4. **Isolate contract codegen from production binaries**: gate `ts-rs`/`schemars` exporters behind a non-default Cargo feature (`contract-codegen`).
 
 ## On-demand resources
 
-- Read `references/capability-and-secrets-model.md` for plugin ACLs, `secrets.db` invariants, and WebView boundaries.
-- Read `references/contract-codegen-pattern.md` for single-source Rust→TS/Python wire generation and drift checks.
-- Read `references/desktop-packaging-release.md` for Windows path budgets, `/DELAYLOAD`, and serialized release matrices.
-- Copy `assets/tauri-guard.example.json` to customize allowed CSP origins, protected webviews, and forbidden permission patterns.
+- `references/capability-and-secrets-model.md` — plugin ACLs, `secrets.db` invariants, and WebView boundaries.
+- `references/contract-codegen-pattern.md` — Rust→TS/Python single-source wire generation and drift checks.
+- `references/desktop-packaging-release.md` — Windows 260-char path budgets, `/DELAYLOAD`, and serialized release matrices.
+- `assets/tauri-guard.example.json` — sample config with optional extra forbidden permissions.
