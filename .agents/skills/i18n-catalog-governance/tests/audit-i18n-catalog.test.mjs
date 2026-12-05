@@ -16,37 +16,50 @@ function makeTempRepo(files) {
   return dir;
 }
 
-test("passes on valid BCP-47 multi-locale catalog with matching placeholders, plurals, and source calls", () => {
+test("supports single-file catalogs, ignores non-plural pipe titles, and skips commented-out t() calls", () => {
   const root = makeTempRepo({
-    "src/locales/en/common.json": JSON.stringify({
-      save: "Save",
+    "locales/en.json": JSON.stringify({
+      pageTitle: "Settings | MyApp",
       itemCount: "{count} item | {count} items",
     }),
-    "src/locales/ru/common.json": JSON.stringify({
-      save: "Сохранить",
+    "locales/ru.json": JSON.stringify({
+      pageTitle: "Настройки | MyApp",
       itemCount: "{count} элемент | {count} элемента | {count} элементов",
     }),
-    "src/App.vue": '<template><button>{{ $t("common.save") }}{{ $t("common.itemCount", { count: 2 }) }}</button></template>\n',
+    "src/App.vue": [
+      "<!-- {{ $t('deleted.oldKey') }} -->",
+      '<script setup lang="ts">',
+      '// t("also.deleted")',
+      'const title = t("pageTitle");',
+      'const count = t("itemCount", { count: 2 });',
+      "</script>",
+    ].join("\n"),
   });
 
   try {
-    const result = runI18nCatalogAudit({ root, localesDir: "src/locales", srcDir: "src" });
+    const result = runI18nCatalogAudit({ root, localesDir: "locales", srcDir: "src" });
+    assert.equal(result.mode, "single-file");
     assert.deepEqual(result.findings, []);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
 
-test("catches missing keys, placeholder mismatches, bad Russian plurals, and overlapping dynamic prefixes", () => {
+test("catches missing keys, placeholder mismatches, bad Russian plurals, dead keys, BCP-47 casing, and overlapping dynamic prefixes", () => {
   const root = makeTempRepo({
     "src/locales/en/settings/ai.json": JSON.stringify({
       title: "AI",
-      extra: "Extra",
+      orphanKey: "Dead",
       count: "{count} model | {count} models",
     }),
     "src/locales/ru/settings/ai.json": JSON.stringify({
       title: "ИИ",
       count: "{n} модель | {n} моделей",
+    }),
+    "src/locales/zh-cn/settings/ai.json": JSON.stringify({
+      title: "AI",
+      orphanKey: "死键",
+      count: "{count} 个模型",
     }),
     "src/App.ts": 'export const a = t("settings.ai.title") + t("settings.ai.missing");\n',
   });
@@ -59,35 +72,14 @@ test("catches missing keys, placeholder mismatches, bad Russian plurals, and ove
       dynamicKeyPrefixes: ["settings.", "settings.ai."],
     });
     const rules = new Set(result.findings.map((f) => f.rule));
+    assert.ok(rules.has("bcp47-locale-casing"));
     assert.ok(rules.has("missing-locale-key"));
     assert.ok(rules.has("placeholder-mismatch"));
     assert.ok(rules.has("plural-form-count"));
     assert.ok(rules.has("missing-static-key"));
+    assert.ok(rules.has("unused-locale-key"));
     assert.ok(rules.has("invalid-dynamic-prefix"));
     assert.ok(rules.has("overlapping-dynamic-prefix"));
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test("catches unused dead keys and invalid BCP-47 locale directory casing", () => {
-  const root = makeTempRepo({
-    "src/locales/en/common.json": JSON.stringify({
-      save: "Save",
-      orphanKey: "Never used",
-    }),
-    "src/locales/zh-cn/common.json": JSON.stringify({
-      save: "保存",
-      orphanKey: "未使用",
-    }),
-    "src/App.ts": 'export const label = t("common.save");\n',
-  });
-
-  try {
-    const result = runI18nCatalogAudit({ root, localesDir: "src/locales", srcDir: "src" });
-    const rules = new Set(result.findings.map((f) => f.rule));
-    assert.ok(rules.has("unused-locale-key"));
-    assert.ok(rules.has("bcp47-locale-casing"));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

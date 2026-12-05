@@ -20,10 +20,11 @@ function makeTempRepo(files) {
   return dir;
 }
 
-test("ignores comments, string literals with parens, and valid structural selectors", () => {
+test("ignores comments, non-selector 'text=' strings, string literals with parens, and valid structural selectors", () => {
   const root = makeTempRepo({
     "src/App.test.ts": [
       "// wrapper.findAll('button').find((b) => b.text() === 'Save')",
+      'const query = "text=hello&page=1";',
       'const msg = "foo).text()";',
       'const btn = wrapper.find(\'[data-testid="save-btn"]\');',
       'expect(btn.text()).toBe("Save");',
@@ -39,7 +40,7 @@ test("ignores comments, string literals with parens, and valid structural select
   }
 });
 
-test("catches rendered-text lookups even with parens inside strings, avoids nested double-count, and detects E2E text selectors", () => {
+test("catches rendered-text lookups with parens inside strings, avoids nested double-count, and detects locator E2E text selectors", () => {
   const root = makeTempRepo({
     "src/Panel.test.ts": [
       'const a = wrapper.findAll("button").find((b) => b.text().includes("Save (beta)"));',
@@ -119,7 +120,6 @@ test("ratchets baseline down on stale entries and refuses silent increases witho
     const updated = JSON.parse(fs.readFileSync(path.join(root, "selector-baseline.json"), "utf8"));
     assert.deepEqual(updated.files, { "src/Legacy.test.ts": 1 });
 
-    // Adding a second lookup must be refused by --update-baseline without --allow-increase.
     fs.writeFileSync(
       path.join(root, "src/Legacy.test.ts"),
       [
