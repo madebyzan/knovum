@@ -34,6 +34,15 @@ fn collect_rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
+/// `Path` renders with `\` on Windows; normalize to `/` so literal prefix/segment
+/// matching (and violation messages) behaves identically on every platform.
+fn posix_rel(path: &Path, root: &Path) -> String {
+    path.strip_prefix(root)
+        .unwrap_or(path)
+        .to_string_lossy()
+        .replace('\\', "/")
+}
+
 fn top_level_modules(root: &Path) -> BTreeSet<String> {
     let mut mods = BTreeSet::new();
     for entry in fs::read_dir(root).expect("read src root").flatten() {
@@ -314,11 +323,12 @@ fn top_level_rust_tier_boundaries_hold() {
 
 #[test]
 fn run_scheduler_contains_no_hardcoded_speech_workflow_literals() {
+    let root = src_root();
     let mut files = Vec::new();
-    collect_rs_files(&src_root().join("spaces/runs/scheduler"), &mut files);
+    collect_rs_files(&root.join("spaces/runs/scheduler"), &mut files);
     let mut violations = Vec::new();
     for file in files {
-        let rel = file.to_string_lossy();
+        let rel = posix_rel(&file, &root);
         if rel.contains("/tests/") || rel.ends_with("tests.rs") {
             continue;
         }
@@ -393,8 +403,8 @@ fn tauri_commands_stay_within_thin_line_budget() {
             }
             let len = end - fn_line + 1;
             if len > 40 {
-                let rel = file.strip_prefix(&root).unwrap_or(&file);
-                violations.push(format!("{}:{} ({len}L)", rel.display(), fn_line + 1));
+                let rel = posix_rel(&file, &root);
+                violations.push(format!("{rel}:{} ({len}L)", fn_line + 1));
             }
         }
     }
@@ -411,17 +421,13 @@ fn rust_non_test_nesting_depth_within_limit() {
     collect_rs_files(&root, &mut files);
     let mut violations = Vec::new();
     for file in files {
-        let rel = file.strip_prefix(&root).unwrap_or(&file);
-        let rel_str = rel.to_string_lossy();
-        if rel_str.contains("/migrations/")
-            || rel_str.contains("/tests/")
-            || rel_str.ends_with("tests.rs")
-        {
+        let rel = posix_rel(&file, &root);
+        if rel.contains("/migrations/") || rel.contains("/tests/") || rel.ends_with("tests.rs") {
             continue;
         }
-        let depth = rel.components().count();
+        let depth = rel.split('/').count();
         if depth > 5 {
-            violations.push(format!("{rel_str} (depth {depth})"));
+            violations.push(format!("{rel} (depth {depth})"));
         }
     }
     assert!(
@@ -443,12 +449,11 @@ fn rust_non_test_file_size_within_limit() {
         let mut files = Vec::new();
         collect_rs_files(&root, &mut files);
         for file in files {
-            let rel = file.strip_prefix(manifest_dir).unwrap_or(&file);
-            let rel_str = rel.to_string_lossy();
-            if rel_str.contains("/migrations/")
-                || rel_str.contains("/tests/")
-                || rel_str.ends_with("tests.rs")
-                || rel_str.ends_with("architecture_tests.rs")
+            let rel = posix_rel(&file, manifest_dir);
+            if rel.contains("/migrations/")
+                || rel.contains("/tests/")
+                || rel.ends_with("tests.rs")
+                || rel.ends_with("architecture_tests.rs")
             {
                 continue;
             }
@@ -457,7 +462,7 @@ fn rust_non_test_file_size_within_limit() {
             };
             let non_blank = content.lines().filter(|l| !l.trim().is_empty()).count();
             if non_blank > 350 {
-                violations.push(format!("{rel_str} ({non_blank} non-blank lines)"));
+                violations.push(format!("{rel} ({non_blank} non-blank lines)"));
             }
         }
     }
@@ -543,12 +548,7 @@ fn rust_no_sibling_file_and_directory_or_single_file_mod_dirs() {
                 .parent()
                 .is_some_and(|p| p.join(format!("{name}.rs")).is_file())
             {
-                sibling_violations.push(
-                    path.strip_prefix(root)
-                        .unwrap_or(&path)
-                        .display()
-                        .to_string(),
-                );
+                sibling_violations.push(posix_rel(&path, root));
             }
             if name != "tests" {
                 let children: Vec<_> = fs::read_dir(&path)
@@ -559,12 +559,7 @@ fn rust_no_sibling_file_and_directory_or_single_file_mod_dirs() {
                     .filter(|e| !e.file_name().to_string_lossy().starts_with('.'))
                     .collect();
                 if children.len() == 1 && children[0].file_name() == "mod.rs" {
-                    single_mod.push(
-                        path.strip_prefix(root)
-                            .unwrap_or(&path)
-                            .display()
-                            .to_string(),
-                    );
+                    single_mod.push(posix_rel(&path, root));
                 }
             }
             walk_dirs(&path, root, sibling_violations, single_mod);
@@ -591,9 +586,8 @@ fn rust_no_non_test_path_indirection() {
     collect_rs_files(&root, &mut files);
     let mut violations = Vec::new();
     for file in files {
-        let rel = file.strip_prefix(&root).unwrap_or(&file);
-        let rel_str = rel.to_string_lossy();
-        if rel_str.contains("/tests/") || rel_str.ends_with("tests.rs") {
+        let rel = posix_rel(&file, &root);
+        if rel.contains("/tests/") || rel.ends_with("tests.rs") {
             continue;
         }
         let Ok(content) = fs::read_to_string(&file) else {
@@ -611,7 +605,7 @@ fn rust_no_non_test_path_indirection() {
             let prev_is_cfg_test = i > 0 && is_cfg_test(lines[i - 1]);
             let next_is_cfg_test = i + 1 < lines.len() && is_cfg_test(lines[i + 1]);
             if !prev_is_cfg_test && !next_is_cfg_test {
-                violations.push(format!("{rel_str}:{} ({})", i + 1, line.trim()));
+                violations.push(format!("{rel}:{} ({})", i + 1, line.trim()));
             }
         }
     }
@@ -628,11 +622,7 @@ fn spaces_queries_and_structure_planner_boundaries_hold() {
     collect_rs_files(&root.join("spaces/queries"), &mut query_files);
     let mut violations = Vec::new();
     for file in query_files {
-        let rel = file
-            .strip_prefix(&root)
-            .unwrap_or(&file)
-            .to_string_lossy()
-            .into_owned();
+        let rel = posix_rel(&file, &root);
         if rel.contains("/tests/") || rel.ends_with("tests.rs") {
             continue;
         }
@@ -646,11 +636,7 @@ fn spaces_queries_and_structure_planner_boundaries_hold() {
     let mut all_files = Vec::new();
     collect_rs_files(&root, &mut all_files);
     for file in all_files {
-        let rel = file
-            .strip_prefix(&root)
-            .unwrap_or(&file)
-            .to_string_lossy()
-            .into_owned();
+        let rel = posix_rel(&file, &root);
         if rel.starts_with("spaces/structure/")
             || rel.contains("/tests/")
             || rel.ends_with("tests.rs")
@@ -732,10 +718,9 @@ fn tauri_command_names_and_params_follow_hygiene() {
                         let name = param.split(':').next().unwrap_or("").trim();
                         let ident = name.strip_prefix("mut ").unwrap_or(name).trim();
                         if ident == "id" {
-                            let rel = file.strip_prefix(&root).unwrap_or(&file);
+                            let rel = posix_rel(&file, &root);
                             violations.push(format!(
-                                "{}:{}: bare `id:` parameter on #[tauri::command]",
-                                rel.display(),
+                                "{rel}:{}: bare `id:` parameter on #[tauri::command]",
                                 i + 1
                             ));
                         }
@@ -772,11 +757,7 @@ fn documents_ai_providers_memory_and_sql_safety_invariants_hold() {
     let mut files = Vec::new();
     collect_rs_files(&root, &mut files);
     for file in files {
-        let rel = file
-            .strip_prefix(&root)
-            .unwrap_or(&file)
-            .to_string_lossy()
-            .into_owned();
+        let rel = posix_rel(&file, &root);
         if rel == "architecture_tests.rs" {
             continue;
         }
@@ -899,8 +880,8 @@ fn window_mutating_tauri_commands_are_async() {
                 .iter()
                 .any(|call| cleaned.contains(call))
             {
-                let rel = file.strip_prefix(&root).unwrap_or(&file);
-                violations.push(format!("{}:{}", rel.display(), fn_line + 1));
+                let rel = posix_rel(&file, &root);
+                violations.push(format!("{rel}:{}", fn_line + 1));
             }
         }
     }
