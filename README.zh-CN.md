@@ -238,7 +238,7 @@ source ~/.zshrc
 
 ## 从源码构建
 
-需要 **Node.js 22.13+** 与 **Corepack**、`rust-toolchain.toml` 中固定的 Rust 工具链，以及桌面构建使用的本地工具：**uv**、**CMake**、**Protobuf** 和 **LLVM/libclang**。具体版本见 [docs/installation.md](docs/installation.md)。
+需要 **Node.js 22.13+** 与 **Corepack**、`rust-toolchain.toml` 中固定的 Rust 工具链，以及桌面构建使用的本地工具：**uv**、**CMake**、**Protobuf** 和 **LLVM/libclang**。
 
 ```bash
 git clone https://github.com/madebyzan/knovum.git
@@ -268,7 +268,7 @@ Rust 核心负责数据、推理和系统集成，Vue 3 渲染层负责交互，
 
 **Tauri 2 · Rust · Vue 3 · TypeScript · SQLite (sqlx) · LanceDB · Candle · ONNX Runtime · whisper.cpp · Konva · Tailwind CSS v4**
 
-更多内容见 [docs/system-architecture.md](docs/system-architecture.md)、[文档地图](docs/README.md) 和产品设计约定 [DESIGN.md](DESIGN.md)。
+仓库架构与不变量见 `AGENTS.md`、`.dependency-cruiser.cjs`、`src/styles/tokens.css` 与 `src-tauri/src/architecture_tests.rs`。
 
 ## 参与贡献
 

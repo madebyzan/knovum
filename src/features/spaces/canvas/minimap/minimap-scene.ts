@@ -4,10 +4,10 @@ import type { SpaceRelation } from "../../model/relations/relation";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
 import { SECTION_HEADER_HEIGHT } from "../../model/structure/section-metrics";
 import { mergeWorldBounds, type WorldBounds } from "../../model/structure/world-bounds";
-import type { CanvasPoint } from "../contracts/canvas-editor-port";
-import type { ProjectedContent, ProjectedRelation, ProjectedSection } from "../document/structure-scene";
-import { projectStructureScene } from "../document/structure-scene-projection";
-import type { CanvasNodeAppearance, CanvasRelationColor } from "../schema/document";
+import type { CanvasPoint } from "../core/contracts/canvas-editor-port";
+import type { ProjectedContent, ProjectedRelation, ProjectedSection } from "../core/document/structure-scene";
+import { projectStructureScene } from "../core/document/structure-scene-projection";
+import type { CanvasNodeAppearance, CanvasRelationColor } from "../core/schema/document";
 
 export interface MinimapNode {
   readonly id: string;

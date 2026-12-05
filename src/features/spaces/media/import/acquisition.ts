@@ -4,9 +4,9 @@ import { createAppError, decodeAppError } from "../../../../foundation/errors/ap
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { i18n } from "../../../../foundation/i18n/instance";
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
-import { formatByteSize } from "../../assets/format-byte-size";
+import { formatBytes } from "../../../../shared/format/bytes";
 import type { SpaceMediaPayload } from "../../model/nodes/capabilities";
-import { nodeTaskSubject } from "../../nodes/node-task-subject";
+import { nodeTaskSubject } from "../../structure/nodes/node-task-subject";
 import { cancelMediaImport, requestMediaImport } from "./ipc";
 import type { ImportedMedia, MediaImportProgress } from "./schema/import";
 
@@ -111,12 +111,12 @@ function updateProgress(taskId: string, progress: MediaImportProgress) {
     tasks.setStatusMessage(taskId, statusMessage);
     return;
   }
-  const downloaded = formatByteSize(progress.downloadedBytes) ?? "";
+  const downloaded = formatBytes(progress.downloadedBytes);
   if (progress.totalBytes === null || progress.totalBytes === 0) {
     tasks.setStatusMessage(taskId, downloaded ? `${statusMessage} · ${downloaded}` : statusMessage);
     return;
   }
-  const total = formatByteSize(progress.totalBytes) ?? "";
+  const total = formatBytes(progress.totalBytes);
   tasks.progress(taskId, (progress.downloadedBytes / progress.totalBytes) * 100, `${downloaded} / ${total}`);
 }
 

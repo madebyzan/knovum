@@ -33,11 +33,12 @@
         "main-desktop",
         "data-backup",
         "spaces",
+        "voices",
         "local-resources",
         "integrations",
         "ai-runtime",
         "object-storage",
-        "agent-extensions",
+        "extensions",
         "app-updater",
         "dictation"
       ],

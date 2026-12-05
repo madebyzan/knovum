@@ -6,6 +6,7 @@ pub mod image_spec;
 pub mod image_wire;
 pub mod runtime;
 pub mod runtime_manifest;
+pub mod speech_limits;
 pub mod speech_wire;
 
 #[cfg(test)]

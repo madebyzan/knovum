@@ -5,7 +5,7 @@ import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { resolveExecutionTarget } from "../../../../../foundation/ai/ai-execution";
 import { useAiSettingsStore } from "../../../../../foundation/ai/ai-settings-store";
 import { modelSpecQueryOptions } from "../../../../../foundation/ai/model-spec";
-import type { ModelSpec } from "../../../../../shared/contracts/generated/ModelSpec";
+import type { ModelSpec } from "../../../../../shared/contracts/generated/ai/ModelSpec";
 import type { CanvasGenerator } from "../canvas-generator";
 import { GENERATOR_KINDS } from "../generator-kinds";
 import { generatorSpec, type GeneratorSpec } from "../generator-spec";

@@ -1,6 +1,9 @@
 import { shallowRef } from "vue";
 
-import { claimActiveMediaPlayback, releaseActiveMediaPlayback } from "../../media/active-media-playback";
+import {
+  claimActiveMediaPlayback,
+  releaseActiveMediaPlayback,
+} from "../../../../foundation/media/active-media-playback";
 import type { VideoMaterialNode } from "../material";
 import { createAudioChunks } from "../media/audio-chunks";
 import { createImageLibrary } from "../media/preview-images";

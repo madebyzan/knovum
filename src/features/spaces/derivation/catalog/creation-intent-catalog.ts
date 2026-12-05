@@ -1,4 +1,4 @@
-import { isSpaceSemanticNode } from "../../knowledge/model/semantic-node";
+import { isSpaceSemanticNode } from "../../model/knowledge/semantic-node";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { canRemoveImageBackground } from "../image-cutout";
 import { canDeriveImageSet } from "../image-sets";

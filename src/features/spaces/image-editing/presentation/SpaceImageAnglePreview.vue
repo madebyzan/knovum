@@ -4,7 +4,7 @@ import { useThrottleFn } from "@vueuse/core";
 import { shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { ImageEdit } from "../image-edit";
+import type { ImageEdit } from "../../model/media/image-edit";
 import { clampImageAngle } from "./image-angle-range";
 import SpaceImageAngleCameraGuide from "./SpaceImageAngleCameraGuide.vue";
 import SpaceImageAngleSubjectGuide from "./SpaceImageAngleSubjectGuide.vue";

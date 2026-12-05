@@ -3,6 +3,7 @@ use serde_json::Value;
 use ts_rs::TS;
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum PluginSource {
     Bundled {
@@ -26,6 +27,7 @@ pub enum PluginSource {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PluginManifest {
     #[serde(rename = "$schema")]
@@ -44,6 +46,7 @@ pub struct PluginManifest {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PluginComponent {
     pub name: String,
@@ -53,6 +56,7 @@ pub struct PluginComponent {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PluginConnectorDeclaration {
     pub component_name: String,
@@ -64,6 +68,7 @@ pub struct PluginConnectorDeclaration {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PluginInspection {
     pub manifest: PluginManifest,
@@ -76,6 +81,7 @@ pub struct PluginInspection {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PluginPublication {
     pub marketplace_id: String,
@@ -84,6 +90,7 @@ pub struct PluginPublication {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PluginInstallation {
     pub id: String,
@@ -95,6 +102,7 @@ pub struct PluginInstallation {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PluginRelease {
     pub publisher_id: String,
@@ -104,6 +112,7 @@ pub struct PluginRelease {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum MarketplaceSource {
     Bundled,
@@ -121,6 +130,7 @@ pub enum MarketplaceSource {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PluginMarketplace {
     pub id: String,
@@ -131,6 +141,7 @@ pub struct PluginMarketplace {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PluginUpdatePreview {
     pub source: PluginSource,

@@ -1,7 +1,7 @@
 import { computed } from "vue";
 
 import { createStructureIndex } from "../../model/structure/structure-index";
-import type { CanvasSurfaceProps } from "../contracts/canvas-surface";
+import type { CanvasSurfaceProps } from "../core/contracts/canvas-surface";
 import { useRevealedLineage } from "./scene/use-revealed-lineage";
 import { projectSelectionTransformPolicy } from "./selection/selection-transform-policy";
 import { useCanvasSelection } from "./selection/use-canvas-selection";

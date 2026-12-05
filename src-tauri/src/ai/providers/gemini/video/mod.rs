@@ -154,7 +154,7 @@ pub(super) fn interaction_url(endpoint: &str, id: &str) -> AppResult<reqwest::Ur
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
     {
         return Err(AppError::new(
-            "invalid_response",
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
             "Gemini returned an invalid interaction id",
         ));
     }
@@ -168,5 +168,10 @@ pub(super) fn interaction_url(endpoint: &str, id: &str) -> AppResult<reqwest::Ur
         "{}/interactions/{id}",
         base.as_str().trim_end_matches('/')
     ))
-    .map_err(|error| AppError::new("invalid_response", error.to_string()))
+    .map_err(|error| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
+            error.to_string(),
+        )
+    })
 }

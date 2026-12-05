@@ -4,8 +4,8 @@ import { nextTick, shallowRef } from "vue";
 
 import { deferred } from "../../../shared/__tests__/support/deferred";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
-import type { NodePayloadChangeInput } from "../nodes/node-operations";
-import { flushSpaceSessionCommits, prepareEditorSessionClose } from "../workspace/session-participants";
+import { flushSpaceSessionCommits, prepareEditorSessionClose } from "../session/session-participants";
+import type { NodePayloadChangeInput } from "../structure/nodes/node-operations";
 import { openDocument } from "./support/document-editor-harness";
 
 const mocks = vi.hoisted(() => ({
@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 vi.mock("../session/space-store", () => ({ useSpaceStore: () => mocks.store }));
-vi.mock("../canvas/use-context-dock", () => ({ useContextDock: () => ({}) }));
+vi.mock("../canvas/host/use-context-dock", () => ({ useContextDock: () => ({}) }));
 vi.mock("../document-editing/tiptap-text-statistics", () => ({
   createTiptapTextStatistics: () => ({
     wordCount: 0,

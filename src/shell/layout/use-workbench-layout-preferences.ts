@@ -5,7 +5,7 @@ import { toast } from "vue-sonner";
 
 import { formatErrorDiagnostic } from "../../foundation/errors/error-format";
 import { usePreferencesStore } from "../../foundation/preferences/preferences-store";
-import { preferenceDefaults } from "../../shared/contracts/generated/contract-values";
+import { preferenceDefaults } from "../../shared/contracts/generated/core/contract-values";
 
 export function useWorkbenchLayoutPreferences() {
   const { t } = useI18n();

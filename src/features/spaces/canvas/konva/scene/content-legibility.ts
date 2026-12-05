@@ -1,4 +1,4 @@
-import { canvasWorldZoomFromPercent } from "../../canvas-zoom";
+import { canvasWorldZoomFromPercent } from "../../core/canvas-zoom";
 
 /**
  * The zoom below which a node is drawn as its overview instead of mounting its content.

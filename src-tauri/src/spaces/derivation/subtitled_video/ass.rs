@@ -1,5 +1,5 @@
 use super::super::ass_format;
-use crate::desktop::system_font::SYSTEM_SANS_FAMILY;
+use crate::foundation::system_font::SYSTEM_SANS_FAMILY;
 use crate::media::{subtitle_timing::is_cjk, transcript::SubtitleCue};
 
 const SCRIPT_HEIGHT: u64 = 720;

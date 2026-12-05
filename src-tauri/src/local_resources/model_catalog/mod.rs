@@ -1,18 +1,19 @@
 use crate::local_resources::models::catalog::ImageModelCatalog;
+mod availability;
 mod identity;
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Runtime};
 
+use super::model_metadata;
 pub use super::model_metadata::{
     LocalModelCapability, LocalModelOperation, LocalModelReferenceDuration,
     LocalModelReferenceTranscript,
 };
 use super::{
-    model_metadata,
-    models::{self, catalog, snapshots::SnapshotKind},
+    models::{catalog, snapshots::SnapshotKind},
     preparation::contracts::ResourcePreparationTarget,
 };
+pub(crate) use availability::{inspect, list};
 
 pub(crate) const VOXCPM2_FULL_SPEC_ID: &str = "voxcpm2-2b-gguf-orig-v1";
 pub(crate) const VOXCPM2_BF16_SPEC_ID: &str = "voxcpm2-2b-gguf-bf16-v1";
@@ -21,6 +22,7 @@ pub(crate) const VOXCPM2_Q8_SPEC_ID: &str = "voxcpm2-2b-gguf-q8_0-v1";
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS,
 )]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum LocalModelId {
     Qwen3Embedding,
@@ -68,6 +70,7 @@ pub enum LocalModelId {
 }
 
 #[derive(Clone, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct LocalModelAvailability {
     pub id: LocalModelId,
@@ -91,6 +94,7 @@ pub struct LocalModelAvailability {
 }
 
 #[derive(Clone, Copy, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum LocalModelGroup {
     Knowledge,
@@ -213,7 +217,7 @@ impl LocalModelId {
             | Self::WhisperMediumFull
             | Self::WhisperLargeV3TurboQ8
             | Self::WhisperLargeV3Turbo
-            | Self::WhisperLargeV3 => Some(transcription_snapshot(self)),
+            | Self::WhisperLargeV3 => Some(availability::transcription_snapshot(self)),
             Self::Qwen3Asr | Self::Qwen3AsrF16 => self.qwen3_asr_variant().map(S::Qwen3Asr),
             Self::MossNano => Some(S::MossNano),
             Self::VoxCpm2 => Some(S::VoxCpm2),
@@ -310,63 +314,5 @@ impl LocalModelId {
     }
 }
 
-pub(crate) fn list<R: Runtime>(app: &AppHandle<R>) -> Result<Vec<LocalModelAvailability>, String> {
-    MODELS.iter().map(|&id| inspect(app, id)).collect()
-}
-
-pub(crate) fn inspect<R: Runtime>(
-    app: &AppHandle<R>,
-    model_id: LocalModelId,
-) -> Result<LocalModelAvailability, String> {
-    let metadata = model_metadata::metadata(model_id);
-    let snapshot = model_id
-        .snapshot()
-        .ok_or("Local model is unavailable on this platform")?;
-    let parts = snapshot
-        .models()
-        .iter()
-        .map(|kind| models::status(app, catalog::descriptor(*kind)))
-        .collect::<Result<Vec<_>, _>>()?;
-    // A machine we could not measure produces no advisory, never a claim that it is too small.
-    let usable_memory = super::system_memory::physical_memory().ok();
-    let transcription = super::model_selection::transcription(app)?;
-    Ok(LocalModelAvailability {
-        id: model_id,
-        name: metadata.name,
-        capability: metadata.capability,
-        operations: metadata.operations,
-        reference_transcript: metadata.reference_transcript,
-        reference_duration: metadata.reference_duration,
-        group: model_id.group(),
-        selected: super::model_selection::is_selected(app, model_id)?,
-        selectable: super::model_selection::is_selectable(model_id),
-        essential: model_id.is_essential(transcription),
-        fixed: matches!(
-            model_id,
-            LocalModelId::Qwen3Embedding | LocalModelId::PpOcrV6Small
-        ),
-        total_bytes: snapshot.total_bytes(),
-        installed_bytes: parts.iter().filter_map(|part| part.size).sum(),
-        installed: parts.iter().any(|part| part.installed),
-        verified: parts.iter().all(|part| part.verified),
-        memory_advisory_bytes: metadata.memory.advisory_bytes(usable_memory),
-    })
-}
-
 #[cfg(test)]
 mod tests;
-
-fn transcription_snapshot(model: LocalModelId) -> SnapshotKind {
-    let variant = match model {
-        LocalModelId::WhisperTiny => catalog::WhisperVariant::Tiny,
-        LocalModelId::WhisperBase => catalog::WhisperVariant::Base,
-        LocalModelId::WhisperSmall => catalog::WhisperVariant::Small,
-        LocalModelId::WhisperMedium => catalog::WhisperVariant::Medium,
-        LocalModelId::WhisperMediumFull => catalog::WhisperVariant::MediumFull,
-        LocalModelId::WhisperLargeV3TurboQ8 => catalog::WhisperVariant::LargeV3TurboQ8,
-        LocalModelId::WhisperLargeV3Turbo => catalog::WhisperVariant::LargeV3Turbo,
-        LocalModelId::WhisperLargeV3 => catalog::WhisperVariant::LargeV3,
-        _ => unreachable!("The catalog owns supported transcription models"),
-    };
-    SnapshotKind::Whisper(variant)
-}

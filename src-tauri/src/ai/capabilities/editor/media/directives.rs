@@ -1,7 +1,7 @@
 use percent_encoding::percent_decode_str;
 
 use crate::ai::contracts::{ImageAspectRatio, VideoAspectRatio};
-use crate::spaces::assets::markdown_media;
+use crate::documents::markdown_media;
 
 const MEDIA_DIRECTIVE_SCHEME: &str = "knovum-gen://";
 pub(super) const MAX_GENERATED_MEDIA_PER_TURN: usize = 16;

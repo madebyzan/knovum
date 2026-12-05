@@ -1,7 +1,7 @@
 import { basename } from "pathe";
 
-import type { ConversationMessage } from "../contracts/generated/ConversationMessage";
-import type { SubmitConversationTaskRequest } from "../contracts/generated/SubmitConversationTaskRequest";
+import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
+import type { SubmitConversationTaskRequest } from "../../../shared/contracts/generated/spaces/SubmitConversationTaskRequest";
 import type { ConversationAttachmentPresentation } from "./conversation-attachment-presentation";
 
 export type VisibleConversationAttachment = Pick<

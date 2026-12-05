@@ -3,7 +3,7 @@ import { expect, it, onTestFinished, vi } from "vitest";
 import { effectScope, shallowRef } from "vue";
 
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
-import type { EnrichmentJobUpdate } from "../../contracts/generated/EnrichmentJobUpdate";
+import type { EnrichmentJobUpdate } from "../../../../shared/contracts/generated/spaces/EnrichmentJobUpdate";
 import { ENRICHMENT_TASK_PRODUCER } from "../job-tasks";
 import { useEnrichmentJobObservation } from "../use-enrichment-job-observation";
 
@@ -14,7 +14,7 @@ vi.mock("@tauri-apps/api/event", () => ({
   listen: vi.fn<
     (name: string, callback: (event: { payload: EnrichmentJobUpdate }) => void) => Promise<() => void>
   >(async (name, callback) => {
-    if (name === "space-enrichment-update") mocks.observe = callback;
+    if (name === "knovum://enrichment/updated") mocks.observe = callback;
     return () => {};
   }),
 }));

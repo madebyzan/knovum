@@ -3,10 +3,10 @@ import { beforeEach, onTestFinished, vi } from "vitest";
 
 import type { startResourcePreparation } from "../../../../../../foundation/runtime/resource-preparation";
 import type * as ResourcePreparation from "../../../../../../foundation/runtime/resource-preparation";
-import type { LocalModelAvailability } from "../../../../../../shared/contracts/generated/LocalModelAvailability";
-import type { LocalModelId } from "../../../../../../shared/contracts/generated/LocalModelId";
+import type { LocalModelAvailability } from "../../../../../../shared/contracts/generated/ai/LocalModelAvailability";
+import type { LocalModelId } from "../../../../../../shared/contracts/generated/ai/LocalModelId";
 import type { confirmAction } from "../../../../../../shared/ui/confirm-action";
-import LocalModelConfiguration from "../../components/LocalModelConfiguration.vue";
+import LocalModelConfiguration from "../../presentation/LocalModelConfiguration.vue";
 
 const mocks = vi.hoisted(() => ({
   prepare: vi.fn<typeof startResourcePreparation>(),

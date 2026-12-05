@@ -4,16 +4,16 @@ import type {
   CanvasImportReceipt,
   CanvasJsonImportRequest,
 } from "../../canvas-exchange/json-canvas-import-contract";
-import { createAndTrackSpace } from "../../workspace/space-creation";
-import type { SpaceSessionContext } from "../../workspace/space-session-context";
-import { openSpace } from "../../workspace/workbench-navigation-actions";
 import type { SpaceState } from "../session-state";
+import { createAndTrackSpace } from "../space-creation";
+import type { SpaceSessionContext } from "../space-session-context";
+import { openSpace } from "../workbench-navigation-actions";
 
 export async function importSampleCanvas(
   state: SpaceState,
   importJsonCanvas: (request: CanvasJsonImportRequest) => Promise<CanvasImportReceipt>,
 ) {
-  const sourcePath = await invokeCommand<string>("plugin:spaces|sample_space_source", {
+  const sourcePath = await invokeCommand<string>("plugin:spaces|read_sample_space_source", {
     locale: i18n.global.locale.value,
   });
   await importJsonCanvas({ sourcePath, baseRevision: state.editSnapshot.value.editRevision });

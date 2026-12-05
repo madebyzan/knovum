@@ -2,10 +2,10 @@
 import { useEventListener, useResizeObserver } from "@vueuse/core";
 import { onMounted, useTemplateRef, watch } from "vue";
 
-import { useCanvasImageRaster } from "../../canvas/presentation/nodes/use-canvas-image-raster";
-import { versionedMediaSource } from "../../media/media-element-source";
+import { versionedMediaSource } from "../../../../foundation/media/media-element-source";
+import type { ImageEdit } from "../../model/media/image-edit";
 import { paintImageBitmap } from "../canvas-image-renderer";
-import type { ImageEdit } from "../image-edit";
+import { useCanvasImageRaster } from "../use-canvas-image-raster";
 
 const props = defineProps<{ path: string; revision?: string | undefined; edit: ImageEdit }>();
 const canvas = useTemplateRef<HTMLCanvasElement>("canvas");

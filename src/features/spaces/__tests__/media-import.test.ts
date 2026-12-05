@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { classifySpaceUrl } from "../ingestion/urls/classify-url";
 import { importedMediaSchema, mediaImportProgressSchema } from "../media/import/schema/import";
 import { validateSpaceNodePayload } from "../model/nodes/node-validation";
-import { classifySpaceUrl } from "../sources/classify-url";
 
 describe("Space media import contracts", () => {
   it.each([

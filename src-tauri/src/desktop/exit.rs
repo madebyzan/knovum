@@ -19,6 +19,7 @@ struct ExitRequest {
 }
 
 #[derive(Clone, serde::Serialize, ts_rs::TS)]
+#[ts(export_to = "core/")]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct AppExitRequest {
     pub request_id: u64,
@@ -136,7 +137,10 @@ pub(crate) fn request<R: Runtime>(app: &AppHandle<R>) {
 }
 
 fn emit_request<R: Runtime>(app: &AppHandle<R>, request_id: u64) {
-    if let Err(error) = app.emit("knovum://app-exit-requested", AppExitRequest { request_id }) {
+    if let Err(error) = app.emit(
+        crate::foundation::tauri_events::APP_EXIT_REQUESTED,
+        AppExitRequest { request_id },
+    ) {
         log::error!("failed to deliver exit request: {error}");
         show_unresponsive(app, request_id);
     }
@@ -190,14 +194,14 @@ fn show_state_error<R: Runtime>(app: &AppHandle<R>) {
 
 fn state_unavailable() -> AppError {
     AppError::new(
-        "app_exit_state_unavailable",
+        crate::foundation::app_error::AppErrorCode::Internal,
         "Application exit state is unavailable",
     )
 }
 
 fn stale_request() -> AppError {
     AppError::new(
-        "app_exit_request_stale",
+        crate::foundation::app_error::AppErrorCode::InvalidRequest,
         "Application exit request is no longer pending",
     )
 }

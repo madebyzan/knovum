@@ -1,9 +1,9 @@
-import { stopAudioCapture } from "./audio-permission";
 import {
   cancelSpaceAudioRecording,
   startSpaceAudioRecording,
   type SpaceAudioRecordingSession,
-} from "./audio-recording";
+} from "../session/media/audio-recording";
+import { stopAudioCapture } from "./audio-permission";
 import { cancelPendingAudioRecording, createAudioMediaRecorder } from "./media-recorder-operations";
 
 export interface PreparedAudioRecording {

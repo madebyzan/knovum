@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from "pinia";
 import { describe, expect, it, vi } from "vitest";
 
-import type { ResourcePreparationSnapshot } from "../../../../shared/contracts/generated/ResourcePreparationSnapshot";
+import type { ResourcePreparationSnapshot } from "../../../../shared/contracts/generated/ai/ResourcePreparationSnapshot";
 import { useTaskStore } from "../../../tasks/task-store";
 import { listResourcePreparations, prepareResources } from "../../local-resources";
 import { restoreResourcePreparationTasks } from "../../resource-preparation";

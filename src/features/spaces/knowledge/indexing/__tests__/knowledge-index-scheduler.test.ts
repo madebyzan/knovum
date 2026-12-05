@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createAppError } from "../../../../../foundation/errors/app-error";
-import type { LocalResourcesStatus } from "../../../../../shared/contracts/generated/LocalResourcesStatus";
+import type { LocalResourcesStatus } from "../../../../../shared/contracts/generated/ai/LocalResourcesStatus";
 
 const mocks = vi.hoisted(() => ({
   getLocalResourcesStatus: vi.fn<() => Promise<LocalResourcesStatus>>(),
@@ -22,7 +22,7 @@ vi.mock("../../../../../foundation/runtime/local-resources", () => ({
   getLocalResourcesStatus: mocks.getLocalResourcesStatus,
   textEmbeddingReady: mocks.textEmbeddingReady,
 }));
-vi.mock("../../persistence/retrieval-index", () => ({
+vi.mock("../../../structure/indexing/retrieval-index", () => ({
   indexKnowledgeRetrieval: mocks.indexKnowledgeRetrieval,
 }));
 
@@ -31,7 +31,7 @@ import {
   releaseKnowledgeIndex,
   scheduleKnowledgeIndex,
   scheduleSpaceKnowledgeIndex,
-} from "../index-scheduler";
+} from "../../../structure/indexing/index-scheduler";
 
 describe("spaces knowledge index scheduler", () => {
   beforeEach(() => {

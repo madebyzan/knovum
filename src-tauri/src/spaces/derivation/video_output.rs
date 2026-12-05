@@ -58,12 +58,3 @@ pub async fn discard(app: &tauri::AppHandle, path: &str) -> Result<(), String> {
     }
     crate::spaces::previews::remove_generated(app, std::path::Path::new(path))
 }
-
-pub const fn platform_h264_encoder() -> Result<&'static str, &'static str> {
-    #[cfg(target_os = "macos")]
-    return Ok("h264_videotoolbox");
-    #[cfg(target_os = "windows")]
-    return Ok("h264_mf");
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    Err("Video rendering is supported only on macOS and Windows")
-}

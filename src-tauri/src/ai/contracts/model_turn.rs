@@ -7,6 +7,7 @@ use crate::ai::transport::SecurityContext;
 use crate::foundation::app_error::AppResult;
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
+#[ts(export_to = "ai/")]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ModelBinarySource {
     Base64 { data: String },
@@ -14,6 +15,7 @@ pub enum ModelBinarySource {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "snake_case")]
 pub enum ModelRole {
     System,
@@ -23,6 +25,7 @@ pub enum ModelRole {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
+#[ts(export_to = "ai/")]
 #[serde(
     tag = "type",
     rename_all = "snake_case",
@@ -53,6 +56,7 @@ pub enum ModelContentPart {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct ModelMessage {
     pub role: ModelRole,

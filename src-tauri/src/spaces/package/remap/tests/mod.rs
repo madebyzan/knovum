@@ -40,7 +40,10 @@ fn rejects_missing_or_foreign_row_ownership_before_restoring() {
         }
         value["relations"] = json!([relation]);
         let error = prepare(&value.to_string(), &[], "new").unwrap_err();
-        assert_eq!(error.code, "operation_failed");
+        assert_eq!(
+            error.code,
+            crate::foundation::app_error::AppErrorCode::OperationFailed
+        );
         assert_eq!(error.message, "Package row belongs to another Space");
     }
 }
@@ -50,7 +53,10 @@ fn rejects_duplicate_identities() {
     let mut value = manifest();
     value["nodes"] = json!([{"id":"duplicate"}, {"id":"duplicate"}]);
     let error = prepare(&value.to_string(), &[], "new").unwrap_err();
-    assert_eq!(error.code, "operation_failed");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::OperationFailed
+    );
     assert_eq!(error.message, "Duplicate package nodes identity");
 }
 
@@ -104,11 +110,17 @@ fn rejects_space_owned_voices_and_application_candidate_history() {
     let mut value = manifest();
     value["voiceProfiles"] = json!([{ "id":"voice", "spaceId":"original" }]);
     let error = prepare(&value.to_string(), &[], "new").unwrap_err();
-    assert_eq!(error.code, "operation_failed");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::OperationFailed
+    );
     assert_eq!(error.message, "Voice profiles must not have a Space owner");
     let mut value = manifest();
     value["voiceCandidates"] = json!([]);
     let error = prepare(&value.to_string(), &[], "new").unwrap_err();
-    assert_eq!(error.code, "operation_failed");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::OperationFailed
+    );
     assert_eq!(error.message, "Unsupported Space package manifest");
 }

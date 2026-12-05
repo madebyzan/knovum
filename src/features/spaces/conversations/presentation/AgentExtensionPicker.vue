@@ -4,8 +4,8 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 
-import type { AgentExtensionAvailability } from "../../../../shared/contracts/generated/AgentExtensionAvailability";
-import type { AgentExtensionSelection } from "../../../../shared/contracts/generated/AgentExtensionSelection";
+import type { AgentExtensionAvailability } from "../../../../shared/contracts/generated/extensions/AgentExtensionAvailability";
+import type { AgentExtensionSelection } from "../../../../shared/contracts/generated/extensions/AgentExtensionSelection";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";

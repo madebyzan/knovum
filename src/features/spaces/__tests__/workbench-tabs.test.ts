@@ -1,24 +1,21 @@
 import { expect, it, onTestFinished, vi } from "vitest";
 
 import { ApplicationLeaveCancelled } from "../../../shared/contracts/application-leave";
-import { createSpaceNode } from "../canvas/node";
-import { createSpaceNotePayload } from "../document-editing/tiptap-content";
-import {
-  prepareEditorSessionClose,
-  registerSpaceSessionParticipant,
-} from "../workspace/session-participants";
+import { createSpaceNode } from "../canvas/core/node";
+import { createSpaceNotePayload } from "../model/tiptap-content";
+import { prepareEditorSessionClose, registerSpaceSessionParticipant } from "../session/session-participants";
 import {
   closeOtherWorkbenchTabs,
   closeWorkbenchTab,
   closeWorkbenchTabsToRight,
-} from "../workspace/workbench-close-actions";
+} from "../session/workbench-close-actions";
 import {
   activateWorkbenchTab,
   openEditorTab,
   openSpaceCanvas,
   reopenClosedWorkbenchTab,
-} from "../workspace/workbench-navigation-actions";
-import { selectWorkbenchTab } from "../workspace/workbench-tab-state";
+} from "../session/workbench-navigation-actions";
+import { selectWorkbenchTab } from "../session/workbench-tab-state";
 import { activateTestEditor, createTestSessionContext } from "./support/session-context";
 
 function sessionWithNotes(...nodeIds: string[]) {

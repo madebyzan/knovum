@@ -3,8 +3,8 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { defineComponent, nextTick } from "vue";
 
 import { ApplicationLeaveCancelled } from "../../../shared/contracts/application-leave";
-import { useSpeechProjectLeave } from "../speech/use-speech-project-leave";
-import { flushSpaceSessionContent } from "../workspace/session-participants";
+import { flushSpaceSessionContent } from "../session/session-participants";
+import { useSpeechProjectLeave } from "../speech/shared/use-speech-project-leave";
 
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 

@@ -3,6 +3,8 @@ use tauri::{AppHandle, Runtime};
 use tokio_util::sync::CancellationToken;
 
 pub(super) mod contracts;
+mod validate_speech;
+mod validate_translation;
 
 use crate::{
     foundation::app_error::AppError,

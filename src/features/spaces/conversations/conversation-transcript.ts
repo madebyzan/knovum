@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import type { ConversationMessage } from "../contracts/generated/ConversationMessage";
-import type { ConversationTaskUpdate } from "../contracts/generated/ConversationTaskUpdate";
-import type { RunEvent } from "../contracts/generated/RunEvent";
+import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
+import type { ConversationTaskUpdate } from "../../../shared/contracts/generated/spaces/ConversationTaskUpdate";
+import type { RunEvent } from "../../../shared/contracts/generated/spaces/RunEvent";
 import { toolCallIdOf } from "./conversation-activity-items";
 import {
   appendLiveThinking,

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { createSpaceNode } from "../../canvas/node";
+import { createSpaceNode } from "../../canvas/core/node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import {
   buildSourceReaderLocator,
   classifyReadableSource,
   defaultSourceLocation,
   isReadableSourceNode,
-} from "../source-reader-target";
+} from "../../session/source-reader-target";
 
 function makeNode(id: string, data: SpaceNodePayload) {
   return createSpaceNode(data, { x: 0, y: 0 }, id);

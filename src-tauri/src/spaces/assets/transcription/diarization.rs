@@ -10,12 +10,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::{
     ai::{
-        contracts::{
-            runtime::RuntimeDeviceProfile,
-            speech_wire::{
-                InferenceRequestIdentity, SpeakerCountBounds, SpeakerTurn, SpeechDiarizeParams,
-            },
-        },
+        contracts::runtime::RuntimeDeviceProfile,
         local_runtime::{admission::Priority, speech},
     },
     local_resources::{
@@ -27,6 +22,9 @@ use crate::{
         SpeakerTurn as TranscriptSpeakerTurn, TranscriptDiarizationProvenance,
     },
     spaces::{assets::media_analysis, db},
+};
+use knovum_inference_contracts::speech_wire::{
+    InferenceRequestIdentity, SpeakerCountBounds, SpeakerTurn, SpeechDiarizeParams,
 };
 
 use super::{pipeline::audio_reference, MediaTranscriptionProgress};
@@ -262,7 +260,7 @@ fn clamp_turns_to_duration(
 #[cfg(test)]
 mod tests {
     use super::clamp_turns_to_duration;
-    use crate::ai::contracts::speech_wire::SpeakerTurn;
+    use knovum_inference_contracts::speech_wire::SpeakerTurn;
 
     #[test]
     fn clamps_minor_container_duration_drift_and_rejects_large_overshoot() {

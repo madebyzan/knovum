@@ -1,49 +1,17 @@
 <script setup lang="ts">
-import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
-import { computed, watch } from "vue";
+import { computed } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import type { ToolOperationDecision } from "../../../../shared/contracts/generated/spaces/ToolOperationDecision";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import type { ToolOperationDecision } from "../../contracts/generated/ToolOperationDecision";
-import {
-  listConversationToolOperations,
-  decideConversationToolOperation,
-  listMcpUserInteractions,
-  answerMcpUserInteraction,
-} from "../tool-operation-ipc";
 import { toolOperationPresentation } from "../tool-operation-presentation";
+import { useToolInterventions, type McpInteractionAnswer } from "../use-tool-interventions";
 import McpElicitationForm from "./McpElicitationForm.vue";
+
 const props = defineProps<{ runId: string; revision: number }>();
-const client = useQueryClient();
-const query = useQuery({
-  queryKey: computed(() => ["conversation-tool-interventions", props.runId]),
-  queryFn: () => listConversationToolOperations(props.runId),
-});
-const interactions = useQuery({
-  queryKey: computed(() => ["conversation-mcp-interactions", props.runId]),
-  queryFn: () => listMcpUserInteractions(props.runId),
-});
-const mutation = useMutation({
-  mutationFn: ({ operationId, decision }: { operationId: string; decision: ToolOperationDecision }) =>
-    decideConversationToolOperation(operationId, decision),
-  onSuccess: () => client.invalidateQueries({ queryKey: ["conversation-tool-interventions"] }),
-});
-const answering = useMutation({
-  mutationFn: ({
-    interactionId,
-    response,
-  }: {
-    interactionId: string;
-    response: Parameters<typeof answerMcpUserInteraction>[1];
-  }) => answerMcpUserInteraction(interactionId, response),
-  onSuccess: () => client.invalidateQueries({ queryKey: ["conversation-mcp-interactions"] }),
-});
-watch(
+const { query, interactions, mutation, answering } = useToolInterventions(
+  () => props.runId,
   () => props.revision,
-  () => {
-    void client.invalidateQueries({ queryKey: ["conversation-tool-interventions", props.runId] });
-    void client.invalidateQueries({ queryKey: ["conversation-mcp-interactions", props.runId] });
-  },
 );
 const pending = computed(() =>
   (query.data.value ?? [])
@@ -57,7 +25,7 @@ const pending = computed(() =>
 function decide(operationId: string, decision: ToolOperationDecision) {
   mutation.mutate({ operationId, decision });
 }
-function answer(interactionId: string, response: Parameters<typeof answerMcpUserInteraction>[1]) {
+function answer(interactionId: string, response: McpInteractionAnswer) {
   answering.mutate({ interactionId, response });
 }
 </script>

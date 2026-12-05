@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import type { EnrichmentJobState } from "../../../../shared/contracts/generated/spaces/EnrichmentJobState";
 import UiExpandableText from "../../../../shared/ui/UiExpandableText.vue";
-import type { EnrichmentJobState } from "../../contracts/generated/EnrichmentJobState";
 import SpaceEnrichmentJobStatus from "./SpaceEnrichmentJobStatus.vue";
 
 /** The text local recognition read from one picture, beside the picture it belongs to. */

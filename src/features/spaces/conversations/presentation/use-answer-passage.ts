@@ -4,7 +4,7 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { usePointerDrag } from "../../../../shared/ui/use-pointer-drag";
-import type { AnswerPassage } from "../answer-capture";
+import type { AnswerPassage } from "../../model/conversations/answer-capture";
 import type { useAnswerCapture } from "../use-answer-capture";
 import { useAnswerSelection } from "./use-answer-selection";
 

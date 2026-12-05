@@ -352,19 +352,15 @@
   };
 
   async function fetchLatestRelease() {
-    const controller = new AbortController();
-    const timeout = globalThis.setTimeout(() => controller.abort(), 5000);
     try {
       const response = await fetch("https://api.github.com/repos/madebyzan/knovum/releases/latest", {
         headers: { Accept: "application/vnd.github+json" },
-        signal: controller.signal,
+        signal: AbortSignal.timeout(5000),
       });
       if (!response.ok) return null;
       return await response.json();
     } catch {
       return null;
-    } finally {
-      globalThis.clearTimeout(timeout);
     }
   }
 

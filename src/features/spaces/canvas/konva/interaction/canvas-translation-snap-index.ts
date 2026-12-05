@@ -1,5 +1,5 @@
-import { canvasFrameBounds, type CanvasBounds } from "../../canvas-snap-geometry";
-import type { CanvasNodeFrame } from "../../schema/document";
+import { canvasFrameBounds, type CanvasBounds } from "../../core/canvas-snap-geometry";
+import type { CanvasNodeFrame } from "../../core/schema/document";
 
 export interface CanvasTranslationSnapIndex {
   neighborsByAxis: Readonly<

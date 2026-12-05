@@ -58,13 +58,33 @@ pub(crate) enum AgentControlOperation {
     Cancel,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(
+    tag = "type",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
+pub(crate) enum AgentInterrupt {
+    Pause {
+        run_id: String,
+    },
+    ChildRun {
+        run_id: String,
+    },
+    ToolIntervention {
+        operation_id: String,
+        reason: String,
+    },
+}
+
 #[derive(Clone, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct AgentExecutionObservation {
     pub(crate) identity: AgentExecutionIdentity,
     pub(crate) checkpoint_id: String,
     pub(crate) state: AgentExecutionState,
-    pub(crate) interrupts: Vec<Value>,
+    pub(crate) interrupts: Vec<AgentInterrupt>,
 }
 
 #[derive(Clone, Serialize, Deserialize, schemars::JsonSchema)]

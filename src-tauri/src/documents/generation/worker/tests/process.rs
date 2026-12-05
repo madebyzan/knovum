@@ -49,7 +49,10 @@ async fn cancellation_reaps_blocked_worker_before_return_and_capacity_release() 
         .await
         .unwrap()
         .unwrap();
-    assert_eq!(processing.unwrap_err().code, "cancelled");
+    assert_eq!(
+        processing.unwrap_err().code,
+        crate::foundation::app_error::AppErrorCode::Cancelled
+    );
     assert!(
         !is_alive(pid),
         "worker must exit before returning cancellation"
@@ -71,7 +74,10 @@ async fn malformed_response_terminates_worker_and_never_falls_back_to_rendering(
     )
     .await
     .unwrap();
-    assert_eq!(processing.unwrap_err().code, "document_worker_failed");
+    assert_eq!(
+        processing.unwrap_err().code,
+        crate::foundation::app_error::AppErrorCode::DocumentWorkerFailed
+    );
     assert!(!is_alive(wait_pid(&path).await));
     std::fs::remove_file(path).unwrap();
 }
@@ -84,5 +90,8 @@ async fn worker_crash_is_an_explicit_failure() {
         &CancellationToken::new(),
     )
     .await;
-    assert_eq!(processing.unwrap_err().code, "document_worker_failed");
+    assert_eq!(
+        processing.unwrap_err().code,
+        crate::foundation::app_error::AppErrorCode::DocumentWorkerFailed
+    );
 }

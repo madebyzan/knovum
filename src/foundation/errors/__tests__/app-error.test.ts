@@ -34,11 +34,11 @@ it("formats structured payloads and vendor strings directly", () => {
 
 it("retains both the outer error and the structured cause details", () => {
   const error = new Error("Import failed", {
-    cause: { code: "permission_denied", message: "Source file is not accessible" },
+    cause: { code: "forbidden", message: "Source file is not accessible" },
   });
   const diagnostic = formatErrorDiagnostic(error);
   expect(diagnostic).toContain(error.stack);
-  expect(diagnostic).toContain("[permission_denied] Source file is not accessible");
+  expect(diagnostic).toContain("[forbidden] Source file is not accessible");
 });
 
 it("retains nested IPC errors and their classified causes", () => {

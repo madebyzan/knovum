@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from "@tiptap/vue-3";
 import { computed, onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
 import {
   DEFAULT_SPLIT_RATIO,
   MAX_SPLIT_RATIO,
@@ -11,9 +11,9 @@ import {
   normalizeSplitAlign,
   normalizeSplitRatio,
   normalizeSplitSide,
-} from "../../../../shared/ui/editorial-split";
+} from "../../../../shared/rich-content/editorial-split";
+import { chooseSpaceTiptapImages } from "../../rich-text/tiptap-images";
 import { unwrapEditorialSplit } from "../tiptap-image-layout-actions";
-import { chooseSpaceTiptapImages } from "../tiptap-images";
 import SpaceTiptapEditorialSplitBar from "./SpaceTiptapEditorialSplitBar.vue";
 import SpaceTiptapImageLightbox from "./SpaceTiptapImageLightbox.vue";
 

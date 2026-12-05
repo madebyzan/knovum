@@ -6,7 +6,7 @@ use crate::spaces::authorization::RunScope;
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum RunKind {
     Action,
     Workflow,
@@ -17,7 +17,7 @@ pub enum RunKind {
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum RunState {
     Queued,
     Running,
@@ -31,7 +31,7 @@ pub enum RunState {
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum StepState {
     Pending,
     Ready,
@@ -47,7 +47,7 @@ pub enum StepState {
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum WaitReason {
     ContentReview,
     Executor,
@@ -61,7 +61,7 @@ pub enum WaitReason {
 }
 
 #[derive(Clone, Debug, Serialize, TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/RunObservation.ts")]
+#[ts(export_to = "spaces/RunObservation.ts")]
 #[serde(rename_all = "camelCase")]
 pub struct RunObservation {
     pub id: String,

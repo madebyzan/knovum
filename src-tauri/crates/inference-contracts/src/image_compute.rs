@@ -59,6 +59,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Deserialize, JsonSchema, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "ai/")]
 pub struct ImageSelectionPoint {
     pub x: f32,
     pub y: f32,
@@ -67,6 +68,7 @@ pub struct ImageSelectionPoint {
 
 #[derive(Clone, Debug, Deserialize, JsonSchema, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "ai/")]
 pub struct ImageSelectionRect {
     pub x: f32,
     pub y: f32,

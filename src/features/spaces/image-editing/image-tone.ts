@@ -1,6 +1,6 @@
 import { clamp } from "es-toolkit";
 
-import type { ImageAdjustments, ImagePixelRect } from "./image-edit";
+import type { ImageAdjustments, ImagePixelRect } from "../model/media/image-edit";
 import { applyImageGlow } from "./image-glow";
 import { applyImageTexture } from "./image-texture";
 

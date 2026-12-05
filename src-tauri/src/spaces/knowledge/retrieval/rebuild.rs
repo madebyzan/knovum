@@ -22,7 +22,7 @@ pub(crate) struct IndexOutput {
 /// same pass more chunks, so `indexed` can pass `total`; both numbers are reported as measured.
 /// Bounding the ratio for a progress bar is the presenter's job, not a lie told here.
 #[derive(Clone, Copy, Debug, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub struct KnowledgeIndexingProgress {
     pub indexed: u32,

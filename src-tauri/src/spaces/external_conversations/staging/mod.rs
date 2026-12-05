@@ -6,7 +6,7 @@ use tokio_util::sync::CancellationToken;
 use super::publication::dimensions;
 use crate::{
     external_agents::artifacts as agent_artifacts,
-    spaces::{assets, db, nodes::contracts::InsertNode, structure},
+    spaces::{assets, db, enrichment, nodes::contracts::InsertNode, structure},
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -126,7 +126,7 @@ async fn stage_prepared(
         }
         None => prepared.asset,
     };
-    let reserved_preview = assets::enrichment::reserve_import_preview(app, &asset)?;
+    let reserved_preview = enrichment::reserve_import_preview(app, &asset)?;
     let finalized = crate::foundation::blocking::run({
         let app = app.clone();
         let pool = pool.clone();
@@ -144,7 +144,7 @@ async fn stage_prepared(
                     .block_on(record_path(&pool, &run_id, path, PathRole::Embedded))
                     .map(|_| ())
             };
-            assets::enrichment::finalize_import(
+            enrichment::finalize_import(
                 &app,
                 asset,
                 preview.as_deref(),

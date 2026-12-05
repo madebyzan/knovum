@@ -2,7 +2,7 @@
 import { range } from "es-toolkit";
 import { computed } from "vue";
 
-import type { ImageEdit } from "../image-edit";
+import type { ImageEdit } from "../../model/media/image-edit";
 import SpaceImageEditedThumbnail from "./SpaceImageEditedThumbnail.vue";
 
 const props = defineProps<{

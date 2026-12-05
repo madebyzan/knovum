@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { reactive } from "vue";
 
-import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/AiConnectionSettings";
+import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
 import { createAiConnectionDraft, finalizeAiConnectionDraft } from "../draft";
 
 const connection: AiConnectionSettings = {

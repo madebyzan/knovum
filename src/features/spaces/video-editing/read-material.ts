@@ -1,6 +1,6 @@
 import { ALL_FORMATS, Input, UrlSource } from "mediabunny";
 
-import { versionedMediaSource } from "../media/media-element-source";
+import { versionedMediaSource } from "../../../foundation/media/media-element-source";
 import { measuredVideoAsset, type VideoMaterialNode } from "./material";
 import type { VideoAsset, VideoOutput } from "./project";
 

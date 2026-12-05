@@ -90,7 +90,7 @@ pub(crate) fn acknowledge_window_close(request_id: u64) -> Result<(), AppError> 
 }
 
 #[tauri::command]
-pub(crate) fn complete_window_close<R: Runtime>(
+pub(crate) async fn complete_window_close<R: Runtime>(
     app: AppHandle<R>,
     request_id: u64,
     hide: bool,
@@ -109,13 +109,13 @@ pub(crate) fn complete_window_close<R: Runtime>(
     }
     let window = app.get_webview_window(MAIN_WINDOW_LABEL).ok_or_else(|| {
         AppError::new(
-            "window_close_owner_unavailable",
+            crate::foundation::app_error::AppErrorCode::Internal,
             "Main window is unavailable",
         )
     })?;
     window.hide().map_err(|error| {
         AppError::new(
-            "window_close_hide_failed",
+            crate::foundation::app_error::AppErrorCode::OperationFailed,
             format!("The window could not be hidden: {error}"),
         )
     })
@@ -123,14 +123,14 @@ pub(crate) fn complete_window_close<R: Runtime>(
 
 fn stale_request() -> AppError {
     AppError::new(
-        "window_close_request_stale",
+        crate::foundation::app_error::AppErrorCode::InvalidRequest,
         "Window close request is no longer pending",
     )
 }
 
 fn state_unavailable() -> AppError {
     AppError::new(
-        "window_close_state_unavailable",
+        crate::foundation::app_error::AppErrorCode::Internal,
         "Window close state is unavailable",
     )
 }

@@ -3,7 +3,7 @@ import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import UiSkeleton from "../../../shared/ui/UiSkeleton.vue";
-import SettingsLoadFailure from "../components/SettingsLoadFailure.vue";
+import SettingsLoadFailure from "../presentation/SettingsLoadFailure.vue";
 import TokenActivityCalendar from "./TokenActivityCalendar.vue";
 import TokenUsageMetrics from "./TokenUsageMetrics.vue";
 import UsageActivityInsights from "./UsageActivityInsights.vue";

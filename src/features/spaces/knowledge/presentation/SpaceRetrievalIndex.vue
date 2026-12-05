@@ -12,8 +12,8 @@ import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiProgress from "../../../../shared/ui/UiProgress.vue";
 import { useSpaceStore } from "../../session/space-store";
+import { isKnowledgeIndexingCancelled } from "../../structure/indexing/indexing-outcome";
 import { readKnowledgeIndex } from "../indexing/index-reading";
-import { isKnowledgeIndexingCancelled } from "../indexing/indexing-outcome";
 import { knowledgeIndexingTaskId, startKnowledgeIndexing } from "../indexing/start-indexing";
 import { useKnowledgeIndexStateQuery } from "../queries/use-knowledge-index-state-query";
 

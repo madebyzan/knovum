@@ -72,6 +72,13 @@ pub async fn update_scene<R: Runtime>(
     app: AppHandle<R>,
     scene: SpaceSceneInput,
 ) -> Result<Vec<String>, AppError> {
+    update_scene_impl(app, scene).await
+}
+
+async fn update_scene_impl<R: Runtime>(
+    app: AppHandle<R>,
+    scene: SpaceSceneInput,
+) -> Result<Vec<String>, AppError> {
     validate_thumbnail_path(&app, scene.thumbnail_path.as_deref())?;
     let now = crate::foundation::clock::unix_time_millis()?;
     let pool = db::pool(&app).await?;

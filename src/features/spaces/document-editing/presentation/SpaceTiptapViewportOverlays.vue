@@ -2,9 +2,9 @@
 import type { Editor } from "@tiptap/vue-3";
 import { computed, useTemplateRef } from "vue";
 
-import SpaceCitationPreview from "../../conversations/presentation/SpaceCitationPreview.vue";
-import type { useCitationHover } from "../../conversations/presentation/use-citation-hover";
-import type { GroundedCitation } from "../../knowledge/model/schema/grounded-citation";
+import SpaceCitationPreview from "../../knowledge/presentation/SpaceCitationPreview.vue";
+import type { useCitationHover } from "../../knowledge/presentation/use-citation-hover";
+import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 import { useSpaceStore } from "../../session/space-store";
 import type { SpaceTiptapHeading } from "../tiptap-outline";
 import type { SlashCommandController } from "../tiptap-slash-command";

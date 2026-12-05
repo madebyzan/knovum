@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import type { LocalModelAvailability } from "../../../../../shared/contracts/generated/LocalModelAvailability";
+import type { LocalModelAvailability } from "../../../../../shared/contracts/generated/ai/LocalModelAvailability";
 import { buildLocalModelGroups } from "../groups";
 
 function model(

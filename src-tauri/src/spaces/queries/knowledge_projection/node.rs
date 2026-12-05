@@ -1,7 +1,7 @@
 use serde_json::{json, Map, Value};
 use sqlx::{Row, SqliteConnection};
 
-use super::chunks::{query_heading_outline, query_outline};
+use super::chunks_outline::{query_heading_outline, query_outline};
 use crate::spaces::db;
 
 const OUTLINE_CHUNK_LIMIT: i64 = 12;

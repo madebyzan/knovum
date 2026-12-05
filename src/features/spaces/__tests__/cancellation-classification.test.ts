@@ -14,7 +14,7 @@ vi.mock(
   async () => (await import("./support/producer-cancellation")).assetOperations,
 );
 vi.mock(
-  "../assets/concurrency-budget",
+  "../enrichment/concurrency-budget",
   async () => (await import("./support/producer-cancellation")).unboundedConcurrency,
 );
 vi.mock(
@@ -23,8 +23,8 @@ vi.mock(
 );
 
 import { useTaskStore } from "../../../foundation/tasks/task-store";
-import { commitManagedImport } from "../assets/import-transfer";
-import { scheduleSpaceAssetProcessing } from "../assets/processing-scheduler";
+import { scheduleSpaceAssetProcessing } from "../enrichment/processing-scheduler";
+import { commitManagedImport } from "../ingestion/files/import-transfer";
 
 beforeEach(() => {
   setActivePinia(createPinia());
@@ -47,7 +47,7 @@ describe("producer cancellation classification", () => {
     const tasks = useTaskStore();
     const taskId = "task";
     tasks.restoreRunning({ id: taskId, title: "Import", startedAt: Date.now() });
-    assets.copy.mockRejectedValue(createAppError("space_asset_import_cancelled", "import cancelled"));
+    assets.copy.mockRejectedValue(createAppError("space_asset_processing_cancelled", "import cancelled"));
 
     await expect(commitManagedImport(imageImport(taskId))).resolves.toEqual([]);
     expect(tasks.tasks[0]?.status).toBe("cancelled");

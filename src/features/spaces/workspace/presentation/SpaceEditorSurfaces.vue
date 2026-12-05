@@ -4,7 +4,7 @@ import { defineAsyncComponent, inject } from "vue";
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import SpaceDocumentTab from "../../document-editing/presentation/SpaceDocumentTab.vue";
 import { useSpaceStore } from "../../session/space-store";
-import type { SpaceEditorTab } from "../workbench-tab";
+import type { SpaceEditorTab } from "../../session/workbench-tab";
 
 const store = useSpaceStore();
 const visible = inject(overlayScopeVisibleKey)!;

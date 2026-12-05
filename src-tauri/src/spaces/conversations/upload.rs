@@ -21,7 +21,7 @@ pub(super) enum UploadKind {
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct InspectedConversationUpload {
     pub path: String,
     pub source_revision: String,
@@ -53,7 +53,7 @@ fn inspect(app: &tauri::AppHandle, path: &str) -> Result<InspectedConversationUp
         .and_then(|value| value.to_str())
         .ok_or_else(|| {
             AppError::new(
-                "conversation_upload_invalid",
+                crate::foundation::app_error::AppErrorCode::ConversationUploadInvalid,
                 "conversation-upload-invalid: filename is not Unicode",
             )
         })?;
@@ -69,7 +69,7 @@ fn inspect(app: &tauri::AppHandle, path: &str) -> Result<InspectedConversationUp
         UploadKind::Text => {
             String::from_utf8(read_bounded(&source, MAX_FILE_BYTES)?).map_err(|error| {
                 AppError::new(
-                    "conversation_upload_invalid",
+                    crate::foundation::app_error::AppErrorCode::ConversationUploadInvalid,
                     format!("conversation-upload-invalid: text is not UTF-8: {error}"),
                 )
             })?;
@@ -86,20 +86,20 @@ pub(super) fn authorize(app: &tauri::AppHandle, path: &str) -> Result<PathBuf, A
     let source = Path::new(path);
     crate::spaces::assets::authorize_source(app, source).map_err(|error| {
         AppError::new(
-            "conversation_upload_unauthorized",
+            crate::foundation::app_error::AppErrorCode::ConversationUploadUnauthorized,
             format!("conversation-upload-unauthorized: {error}"),
         )
     })?;
     if !source.is_file() {
         return Err(AppError::new(
-            "conversation_upload_invalid",
+            crate::foundation::app_error::AppErrorCode::ConversationUploadInvalid,
             "conversation-upload-invalid: select a regular file",
         ));
     }
     let canonical = source.canonicalize().map_err(|error| error.to_string())?;
     if !app.fs_scope().is_allowed(&canonical) {
         return Err(AppError::new(
-            "conversation_upload_unauthorized",
+            crate::foundation::app_error::AppErrorCode::ConversationUploadUnauthorized,
             "conversation-upload-unauthorized: resolved path is outside the selected scope",
         ));
     }
@@ -120,7 +120,7 @@ pub(super) fn classify(path: &Path) -> Result<UploadKind, AppError> {
         "pdf" => Ok(UploadKind::Pdf),
         "doc" | "docx" | "xls" | "xlsx" | "ppt" | "pptx" => Ok(UploadKind::Office),
         _ => Err(AppError::new(
-            "conversation_upload_unsupported",
+            crate::foundation::app_error::AppErrorCode::ConversationUploadUnsupported,
             "conversation-upload-unsupported: file type is not supported",
         )),
     }
@@ -132,7 +132,7 @@ pub(super) fn enforce_size(kind: UploadKind, size: u64) -> Result<(), AppError> 
         || matches!(kind, UploadKind::Image(_)) && size > MAX_IMAGE_BYTES
     {
         return Err(AppError::new(
-            "conversation_upload_size",
+            crate::foundation::app_error::AppErrorCode::ConversationUploadSize,
             "conversation-upload-size: file is empty or exceeds its size limit",
         ));
     }
@@ -151,7 +151,7 @@ pub(in crate::spaces::conversations) fn validate_image(
 ) -> Result<(), AppError> {
     let format = image::guess_format(bytes).map_err(|error| {
         AppError::new(
-            "conversation_upload_invalid",
+            crate::foundation::app_error::AppErrorCode::ConversationUploadInvalid,
             format!("conversation-upload-invalid: image format: {error}"),
         )
     })?;
@@ -162,7 +162,7 @@ pub(in crate::spaces::conversations) fn validate_image(
             | ("image/webp", image::ImageFormat::WebP)
     ) {
         return Err(AppError::new(
-            "conversation_upload_invalid",
+            crate::foundation::app_error::AppErrorCode::ConversationUploadInvalid,
             "conversation-upload-invalid: image content does not match its extension",
         ));
     }
@@ -170,13 +170,13 @@ pub(in crate::spaces::conversations) fn validate_image(
         .into_dimensions()
         .map_err(|error| {
             AppError::new(
-                "conversation_upload_invalid",
+                crate::foundation::app_error::AppErrorCode::ConversationUploadInvalid,
                 format!("conversation-upload-invalid: image dimensions: {error}"),
             )
         })?;
     if u64::from(width) * u64::from(height) > 24_000_000 {
         return Err(AppError::new(
-            "conversation_upload_size",
+            crate::foundation::app_error::AppErrorCode::ConversationUploadSize,
             "conversation-upload-size: image exceeds 24 megapixels",
         ));
     }
@@ -191,7 +191,7 @@ pub(super) fn read_bounded(path: &Path, limit: u64) -> Result<Vec<u8>, AppError>
         .map_err(|error| error.to_string())?;
     if bytes.len() as u64 > limit {
         return Err(AppError::new(
-            "conversation_upload_size",
+            crate::foundation::app_error::AppErrorCode::ConversationUploadSize,
             "conversation-upload-size: file exceeds its size limit",
         ));
     }

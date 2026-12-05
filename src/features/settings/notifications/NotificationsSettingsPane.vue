@@ -7,7 +7,7 @@ import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { usePreferencesStore } from "../../../foundation/preferences/preferences-store";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
 import UiSwitch from "../../../shared/ui/UiSwitch.vue";
-import PreferenceField from "../components/PreferenceField.vue";
+import PreferenceField from "../presentation/PreferenceField.vue";
 
 const { t } = useI18n();
 const preferences = usePreferencesStore();

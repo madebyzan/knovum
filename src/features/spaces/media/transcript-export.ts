@@ -1,5 +1,5 @@
-import { formatDurationMs } from "./format-duration";
-import type { SpaceTranscriptSegment } from "./schema/transcript";
+import { formatDurationMs } from "../../../foundation/media/format-duration";
+import type { SpaceTranscriptSegment } from "../model/media/transcript";
 import type { SpeakerBadge } from "./speaker-display";
 import { formatSubtitleSrt } from "./subtitle-codec";
 

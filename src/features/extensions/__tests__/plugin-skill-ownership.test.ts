@@ -3,9 +3,9 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { i18n } from "../../../foundation/i18n/instance";
-import type { PluginInstallation } from "../../../shared/contracts/generated/PluginInstallation";
-import PluginContents from "../plugins/components/PluginContents.vue";
-import SkillActions from "../skills/components/SkillActions.vue";
+import type { PluginInstallation } from "../../../shared/contracts/generated/extensions/PluginInstallation";
+import PluginContents from "../plugins/presentation/PluginContents.vue";
+import SkillActions from "../skills/presentation/SkillActions.vue";
 
 const invoke = vi.hoisted(() => vi.fn<(command: string) => Promise<unknown>>());
 vi.mock("../../../foundation/ipc/invoke-command", () => ({ invokeCommand: invoke }));
@@ -64,7 +64,7 @@ it("inspects packaged instructions within the plugin with no child switch and ca
         return [];
       case "plugin:extensions|list_plugin_installations":
         return [plugin];
-      case "plugin:extensions|get_agent_extension_availability":
+      case "plugin:extensions|get_availability":
         return {
           plugins: [],
           skills: [skill],

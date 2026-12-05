@@ -1,8 +1,8 @@
 import { useEventListener } from "@vueuse/core";
 import { shallowRef } from "vue";
 
-import { isEditableTarget } from "../../../../../foundation/dom/editable-target";
-import { isInteractiveTarget } from "../../../../../foundation/dom/interactive-target";
+import { isEditableTarget } from "../../../../../shared/dom/editable-target";
+import { isInteractiveTarget } from "../../../../../shared/dom/interactive-target";
 
 export function useViewportSpaceKey() {
   const spacePressed = shallowRef(false);

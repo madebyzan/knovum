@@ -3,8 +3,8 @@ import type Konva from "konva";
 import { computed, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import type { VueKonvaRef } from "vue-konva/core";
 
-import type { CanvasNodeLayoutV1 } from "../../schema/document";
-import type { CanvasPalette } from "../../use-canvas-palette";
+import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasGestureFeedback, CanvasSnapGuide } from "../interaction/canvas-snapping";
 import type { CanvasConnectorDraft } from "../interaction/connector-gesture-controller";
 import type { CanvasScene, CanvasSceneRelation } from "../scene/canvas-scene";

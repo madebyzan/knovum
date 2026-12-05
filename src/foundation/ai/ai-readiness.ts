@@ -1,11 +1,11 @@
-import type { ExternalAgentDescriptor } from "../../shared/contracts/generated/ExternalAgentDescriptor";
-import type { ExternalAgentInstallation } from "../../shared/contracts/generated/ExternalAgentInstallation";
-import type { ExternalAgentKind } from "../../shared/contracts/generated/ExternalAgentKind";
-import type { LocalModelAvailability } from "../../shared/contracts/generated/LocalModelAvailability";
-import type { LocalModelCapability } from "../../shared/contracts/generated/LocalModelCapability";
-import type { LocalModelId } from "../../shared/contracts/generated/LocalModelId";
-import type { RoutingPurpose } from "../../shared/contracts/generated/RoutingPurpose";
-import type { TaskTarget } from "../../shared/contracts/generated/TaskTarget";
+import type { ExternalAgentDescriptor } from "../../shared/contracts/generated/ai/ExternalAgentDescriptor";
+import type { ExternalAgentInstallation } from "../../shared/contracts/generated/ai/ExternalAgentInstallation";
+import type { ExternalAgentKind } from "../../shared/contracts/generated/ai/ExternalAgentKind";
+import type { LocalModelAvailability } from "../../shared/contracts/generated/ai/LocalModelAvailability";
+import type { LocalModelCapability } from "../../shared/contracts/generated/ai/LocalModelCapability";
+import type { LocalModelId } from "../../shared/contracts/generated/ai/LocalModelId";
+import type { RoutingPurpose } from "../../shared/contracts/generated/ai/RoutingPurpose";
+import type { TaskTarget } from "../../shared/contracts/generated/ai/TaskTarget";
 import { availableExecutionTargets, availableModelTargets, resolveExecutionTarget } from "./ai-execution";
 import type { AiSettingsPane } from "./ai-settings-navigation";
 import type { AiModelSettings } from "./schema/model-settings";
@@ -43,21 +43,21 @@ export type AiReadiness =
       readonly purpose: RoutingPurpose;
       readonly pane: Extract<AiSettingsPane, "aiProviders" | "aiRouting">;
     }
-  | { readonly state: "install"; readonly agent: DesktopAgentPresence }
+  | { readonly state: "install"; readonly agent: ExternalAgentPresence }
   | { readonly state: "unavailable"; readonly source: AiReadinessSource | "platform" };
 
 /** A desktop Agent as this computer has it: launchable only through its command-line entry. */
-export interface DesktopAgentPresence {
+export interface ExternalAgentPresence {
   readonly kind: ExternalAgentKind;
   readonly name: string;
   readonly installed: boolean;
 }
 
 /** A desktop Agent launches through the command-line entry its detection found, never its app. */
-export function desktopAgentPresence(
+export function externalAgentPresence(
   descriptors: readonly ExternalAgentDescriptor[],
   installations: readonly ExternalAgentInstallation[],
-): DesktopAgentPresence[] {
+): ExternalAgentPresence[] {
   return descriptors.map(({ kind, displayName }) => ({
     kind,
     name: displayName,
@@ -76,7 +76,7 @@ export interface AiReadinessSources {
   readonly models: readonly LocalModelAvailability[] | undefined;
   readonly modelsFailed: boolean;
   /** Absent until the desktop Agents of this computer have been detected. */
-  readonly agents: readonly DesktopAgentPresence[] | undefined;
+  readonly agents: readonly ExternalAgentPresence[] | undefined;
   readonly agentsFailed: boolean;
 }
 

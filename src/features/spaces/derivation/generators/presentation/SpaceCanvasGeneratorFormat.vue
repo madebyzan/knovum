@@ -2,9 +2,9 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { documentOutputFormats } from "../../../../../shared/contracts/generated/spaces/contract-values";
+import type { DocumentOutputFormat } from "../../../../../shared/contracts/generated/spaces/DocumentOutputFormat";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
-import { documentOutputFormats } from "../../../contracts/generated/contract-values";
-import type { DocumentOutputFormat } from "../../../contracts/generated/DocumentOutputFormat";
 import type { CanvasGenerator } from "../canvas-generator";
 import { useCanvasGeneratorStore } from "../generator-store";
 

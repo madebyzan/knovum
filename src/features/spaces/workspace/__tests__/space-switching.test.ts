@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTestSpace, createTestSessionContext } from "../../__tests__/support/session-context";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
+import { materializeActiveSpace } from "../../session/draft-space-actions";
 import type { loadSpaceSessionProjection } from "../../session/space-projection";
-import { materializeActiveSpace } from "../draft-space-actions";
-import type { SpaceSessionContext } from "../space-session-context";
-import { createSpace, openSpace } from "../workbench-navigation-actions";
+import type { SpaceSessionContext } from "../../session/space-session-context";
+import { createSpace, openSpace } from "../../session/workbench-navigation-actions";
 
 type Projection = Awaited<ReturnType<typeof loadSpaceSessionProjection>>;
 const projectionRepository = vi.hoisted(() => ({
@@ -19,7 +19,7 @@ const lifecycleRepository = vi.hoisted(() => ({
 vi.mock("../../session/space-projection", () => ({
   loadSpaceSessionProjection: projectionRepository.load,
 }));
-vi.mock("../space-operations", () => ({
+vi.mock("../../session/space-operations", () => ({
   createSpace: lifecycleRepository.createSpace,
   listSpaces: vi.fn<() => void>(),
   markSpaceOpened: lifecycleRepository.markSpaceOpened,

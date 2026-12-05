@@ -1,8 +1,8 @@
 import type { Editor } from "@tiptap/vue-3";
 import { clamp } from "es-toolkit";
 
-import type { EditorContextReference } from "../../../shared/contracts/generated/EditorContextReference";
-import type { EditorDocumentContext } from "../../../shared/contracts/generated/EditorDocumentContext";
+import type { EditorContextReference } from "../../../shared/contracts/generated/ai/EditorContextReference";
+import type { EditorDocumentContext } from "../../../shared/contracts/generated/ai/EditorDocumentContext";
 
 const MAX_PRECEDING_CHARS = 1400;
 const MAX_FOLLOWING_CHARS = 700;

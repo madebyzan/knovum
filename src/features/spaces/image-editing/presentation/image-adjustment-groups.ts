@@ -1,6 +1,6 @@
 import { Aperture, Blend, CircleDotDashed, Contrast } from "@lucide/vue";
 
-import type { ImageAdjustments } from "../image-edit";
+import type { ImageAdjustments } from "../../model/media/image-edit";
 
 export const IMAGE_ADJUSTMENT_GROUPS = [
   {

@@ -1,5 +1,5 @@
-import type { ExternalContentSource } from "../contracts/generated/ExternalContentSource";
-import type { PreparedAsset as ImportedSpaceAsset } from "../contracts/generated/PreparedAsset";
+import type { ExternalContentSource } from "../../../shared/contracts/generated/spaces/ExternalContentSource";
+import type { PreparedAsset as ImportedSpaceAsset } from "../../../shared/contracts/generated/spaces/PreparedAsset";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import { extractImportedMarkdownDocument } from "./markdown-document";
 

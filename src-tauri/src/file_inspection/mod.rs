@@ -18,7 +18,7 @@ pub use text_preview::{modified_millis, read_html_preview, read_text_preview};
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../shared/contracts/generated/")]
+#[ts(export_to = "core/")]
 pub struct ArchiveMember {
     pub path: String,
     pub kind: ArchiveMemberKind,
@@ -29,7 +29,7 @@ pub struct ArchiveMember {
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "lowercase")]
-#[ts(export_to = "../../../shared/contracts/generated/")]
+#[ts(export_to = "core/")]
 pub enum ArchiveMemberKind {
     File,
     Folder,

@@ -1,9 +1,13 @@
 import { z } from "zod";
 
-import type { AppError } from "../../shared/contracts/generated/AppError";
+import type { AppError } from "../../shared/contracts/generated/core/AppError";
+import type { AppErrorCode } from "../../shared/contracts/generated/core/AppErrorCode";
+import { appErrorCodes } from "../../shared/contracts/generated/core/contract-values";
+
+const appErrorCodeSchema: z.ZodType<AppErrorCode> = z.enum(appErrorCodes);
 
 const appErrorSchema: z.ZodType<AppError> = z
-  .object({ code: z.string().regex(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/), message: z.string() })
+  .object({ code: appErrorCodeSchema, message: z.string() })
   .strict();
 
 export function decodeAppError(reason: unknown): AppError | null {
@@ -18,6 +22,6 @@ export function normalizeError(reason: unknown): Error {
   return new Error(typeof reason === "string" ? reason : "Unexpected error", { cause: reason });
 }
 
-export function createAppError(code: AppError["code"], message: string): Error {
+export function createAppError(code: AppErrorCode, message: string): Error {
   return new Error(message, { cause: { code, message } satisfies AppError });
 }

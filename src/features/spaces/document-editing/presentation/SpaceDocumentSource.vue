@@ -10,7 +10,7 @@ import {
   SOURCE_READER_WIDTH_MAX,
   SOURCE_READER_WIDTH_MIN,
   type SourceReadingTarget,
-} from "../../reading/source-reader-target";
+} from "../../session/source-reader-target";
 
 const props = defineProps<{
   active: boolean;

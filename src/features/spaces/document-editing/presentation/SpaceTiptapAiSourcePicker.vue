@@ -3,11 +3,11 @@ import { AtSign, Check } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { EditorContextReference } from "../../../../shared/contracts/generated/EditorContextReference";
+import type { EditorContextReference } from "../../../../shared/contracts/generated/ai/EditorContextReference";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import UiSearchInput from "../../../../shared/ui/UiSearchInput.vue";
-import { nodeIcon } from "../../canvas/presentation/node-icon";
+import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import { filterSpaceAiReferences, type SpaceAiReferenceCandidate } from "../tiptap-space-references";
 
 const props = defineProps<{

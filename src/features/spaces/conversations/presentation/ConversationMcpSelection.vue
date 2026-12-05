@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import type { AgentExtensionSelection } from "../../../../shared/contracts/generated/AgentExtensionSelection";
-import type { McpConnection } from "../../../../shared/contracts/generated/McpConnection";
+import type { AgentExtensionSelection } from "../../../../shared/contracts/generated/extensions/AgentExtensionSelection";
+import type { McpConnection } from "../../../../shared/contracts/generated/extensions/McpConnection";
 import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import ConversationConnectionSelection from "./ConversationConnectionSelection.vue";
 const selection = defineModel<AgentExtensionSelection>({ required: true });

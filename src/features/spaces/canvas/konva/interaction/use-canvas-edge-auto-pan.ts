@@ -1,6 +1,6 @@
 import { onBeforeUnmount, type Reactive } from "vue";
 
-import type { CanvasPoint, CanvasViewport } from "../../contracts/canvas-editor-port";
+import type { CanvasPoint, CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import { edgeAutoPanVelocity } from "./edge-auto-pan";
 
 interface EdgeAutoPanOptions {

@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 
 import type { AppCommand } from "../../../../shared/contracts/app-command";
-import type { EditingCommand } from "../../../../shared/contracts/generated/EditingCommand";
+import type { EditingCommand } from "../../../../shared/contracts/generated/core/EditingCommand";
 import { registerAppCommands } from "../../run-app-command";
 
 export type SpyCommand = AppCommand & { run: ReturnType<typeof vi.fn> };

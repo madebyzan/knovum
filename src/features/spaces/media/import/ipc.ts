@@ -1,7 +1,12 @@
 import { Channel } from "@tauri-apps/api/core";
 
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
-import { importedMediaSchema, mediaImportProgressSchema, type MediaImportProgress } from "./schema/import";
+import {
+  importedMediaSchema,
+  mediaImportProgressSchema,
+  type ImportedMedia,
+  type MediaImportProgress,
+} from "./schema/import";
 
 export interface MediaImportRequestInput {
   jobId: string;
@@ -23,11 +28,11 @@ export async function requestMediaImport({
   url,
   onProgress,
 }: MediaImportRequestInput) {
-  const channel = new Channel<unknown>();
+  const channel = new Channel<MediaImportProgress>();
   // Tauri Channel exposes its receiver as an onmessage property, not an EventTarget API.
   // oxlint-disable-next-line unicorn/prefer-add-event-listener
   channel.onmessage = (value) => onProgress(mediaImportProgressSchema.parse(value));
-  const response = await invokeCommand<unknown>("plugin:spaces|import_media_from_url", {
+  const response = await invokeCommand<ImportedMedia | null>("plugin:spaces|import_media_from_url", {
     jobId,
     resourceTitle,
     kind,

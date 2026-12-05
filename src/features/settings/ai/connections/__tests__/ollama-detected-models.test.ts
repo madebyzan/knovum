@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ProviderDescriptor";
+import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
 import { buildOllamaDetectedModels, filterOllamaChatModelNames } from "../ollama-detected-models";
 
 const OLLAMA_PROVIDER: ProviderDescriptor = {

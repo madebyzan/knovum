@@ -16,6 +16,7 @@ pub(crate) struct AgentRuntimePaths {
     pub(crate) arguments: Vec<&'static str>,
 }
 #[derive(Serialize, ts_rs::TS)]
+#[ts(export_to = "spaces/")]
 #[serde(tag = "state", rename_all = "snake_case")]
 pub(crate) enum AgentRuntimeStatus {
     Ready,

@@ -22,17 +22,18 @@ pub(crate) async fn resume_task(app: tauri::AppHandle, run_id: &str) -> Result<(
     builtin_agent::resume(app, run_id).await
 }
 
+pub(crate) use contracts::ConversationTaskFinishedState;
 pub use contracts::{
     Conversation, ConversationTaskAccepted, ConversationTaskUpdate, StartBuiltinAgentTaskRequest,
     SubmitConversationTaskRequest,
 };
-pub(crate) use contracts::{
-    ConversationDraft, ConversationTaskFinishedState, SaveConversationDraftRequest,
-};
+#[cfg(any(test, feature = "contract-codegen"))]
+pub(crate) use contracts::{ConversationDraft, SaveConversationDraftRequest};
 pub(crate) use repository::ensure_branch_idle;
+#[cfg(any(test, feature = "contract-codegen"))]
+pub(crate) use repository::ConversationMessage;
 pub(crate) use repository::{
-    ConversationMessage, ConversationMessageAttachment, ConversationMessageContent,
-    ConversationMessageOutput,
+    ConversationMessageAttachment, ConversationMessageContent, ConversationMessageOutput,
 };
 
 pub(crate) use commands::cancel_task;

@@ -1,7 +1,7 @@
 import { compact } from "es-toolkit";
 import { z } from "zod";
 
-import { KNOWLEDGE_OBJECT_STATUSES } from "../../../knowledge/model/object-types";
+import { KNOWLEDGE_OBJECT_STATUSES } from "../../knowledge/object-types";
 import { SPACE_CREDENTIAL_KINDS } from "../../schema/credential";
 import { tiptapContentSchema } from "./content";
 import { baseSpaceNodeFields } from "./node-fields";

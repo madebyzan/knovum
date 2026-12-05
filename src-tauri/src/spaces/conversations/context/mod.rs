@@ -75,7 +75,7 @@ impl ResolvedContext {
         crate::external_agents::prompt::AgentPrompt::from_authorized_assets(
             format!(
                 "{}\n\n{}\n\n{}\n\n{}",
-                crate::spaces::conversations::prompt_policy::desktop_agent(
+                crate::spaces::conversations::prompt_policy::external_agent(
                     skills_selected,
                     crate::spaces::actions::discovery::ConfiguredMedia::from_app(app),
                 ),

@@ -1,7 +1,7 @@
 import { Channel } from "@tauri-apps/api/core";
 
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { JsonCanvasImportReceipt } from "../contracts/generated/JsonCanvasImportReceipt";
+import type { JsonCanvasImportReceipt } from "../../../shared/contracts/generated/spaces/JsonCanvasImportReceipt";
 import { invokeConfirmedMutation } from "../structure/confirmed-mutation";
 
 interface CanvasJsonImportInput {

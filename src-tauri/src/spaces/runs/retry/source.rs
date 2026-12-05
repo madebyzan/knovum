@@ -53,6 +53,7 @@ pub(super) struct SourceStep {
     pub node_id: String,
     pub instance_path: String,
     pub node_kind: String,
+    pub recovery_policy: String,
     pub depends_on: String,
     pub configuration: String,
     pub state: String,
@@ -62,7 +63,7 @@ pub(super) struct SourceStep {
 
 pub(super) async fn load_steps(pool: &SqlitePool, run_id: &str) -> Result<Vec<SourceStep>, String> {
     let rows = sqlx::query(
-        "SELECT id,definition_node_id,instance_path,node_kind,depends_on,configuration,state,
+        "SELECT id,definition_node_id,instance_path,node_kind,recovery_policy,depends_on,configuration,state,
          resolved_input,output FROM spaces_run_steps WHERE run_id=$1 ORDER BY created_at,id",
     )
     .bind(run_id)
@@ -76,6 +77,7 @@ pub(super) async fn load_steps(pool: &SqlitePool, run_id: &str) -> Result<Vec<So
                 node_id: row.try_get("definition_node_id").map_err(db::sql_error)?,
                 instance_path: row.try_get("instance_path").map_err(db::sql_error)?,
                 node_kind: row.try_get("node_kind").map_err(db::sql_error)?,
+                recovery_policy: row.try_get("recovery_policy").map_err(db::sql_error)?,
                 depends_on: row.try_get("depends_on").map_err(db::sql_error)?,
                 configuration: row.try_get("configuration").map_err(db::sql_error)?,
                 state: row.try_get("state").map_err(db::sql_error)?,

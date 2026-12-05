@@ -14,6 +14,7 @@ const EMBEDDING_REPO: (&str, &str) = (
 #[derive(
     Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS,
 )]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum DiarizationVariant {
     Int8,
@@ -23,6 +24,7 @@ pub enum DiarizationVariant {
 }
 
 #[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum DiarizationFile {
     Segmentation,
@@ -32,6 +34,7 @@ pub enum DiarizationFile {
 }
 
 #[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DiarizationPart {
     pub variant: DiarizationVariant,

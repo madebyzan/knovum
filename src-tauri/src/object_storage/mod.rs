@@ -7,6 +7,7 @@ use tauri::{plugin::TauriPlugin, AppHandle, Wry};
 
 use crate::foundation::app_error::{AppError, AppResult};
 
+#[cfg(any(test, feature = "contract-codegen"))]
 pub use settings::ObjectStorageSettings;
 
 static APP: OnceLock<AppHandle> = OnceLock::new();
@@ -38,10 +39,10 @@ pub async fn upload_media(bytes: Vec<u8>, media_type: &str) -> AppResult<String>
 }
 
 pub fn plugin() -> TauriPlugin<Wry> {
-    tauri::plugin::Builder::new("storage")
+    tauri::plugin::Builder::new("object-storage")
         .invoke_handler(tauri::generate_handler![
-            settings::validate_object_storage_settings,
-            transfer::test_object_storage_connection,
+            settings::validate_settings,
+            transfer::test_connection,
         ])
         .build()
 }

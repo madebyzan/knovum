@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { AlertTriangle, RotateCcw } from "@lucide/vue";
-import { error as logError } from "@tauri-apps/plugin-log";
 import { ErrorCodes, onErrorCaptured, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { logDesktopError as logError } from "../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../foundation/errors/error-format";
 import UiButton from "../shared/ui/UiButton.vue";
 

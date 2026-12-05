@@ -3,8 +3,8 @@ import { AlertCircle } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { WaitReason } from "../../../../shared/contracts/generated/spaces/WaitReason";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import type { WaitReason } from "../../contracts/generated/WaitReason";
 
 const props = defineProps<{
   state?: string | undefined;

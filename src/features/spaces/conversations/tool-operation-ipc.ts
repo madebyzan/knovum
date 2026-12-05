@@ -1,7 +1,7 @@
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { ConversationToolOperation } from "../contracts/generated/ConversationToolOperation";
-import type { McpUserInteraction } from "../contracts/generated/McpUserInteraction";
-import type { ToolOperationDecision } from "../contracts/generated/ToolOperationDecision";
+import type { ConversationToolOperation } from "../../../shared/contracts/generated/spaces/ConversationToolOperation";
+import type { McpUserInteraction } from "../../../shared/contracts/generated/spaces/McpUserInteraction";
+import type { ToolOperationDecision } from "../../../shared/contracts/generated/spaces/ToolOperationDecision";
 export interface McpInteractionResponse {
   action: "accept" | "decline" | "cancel";
   content?: Record<string, string | number | boolean | string[]>;

@@ -6,9 +6,9 @@ import {
   SUPPORTED_LOCALES,
   type Locale,
   type Messages,
-} from "../../locales/locale-loader";
+} from "../../../../locales/locale-loader";
 
-const LOCALES_ROOT = "src/foundation/i18n/locales";
+const LOCALES_ROOT = "src/locales";
 
 export function readLocaleFragments(): Record<string, unknown> {
   const fragments: Record<string, unknown> = {};
@@ -23,8 +23,7 @@ export function readLocaleFragments(): Record<string, unknown> {
 
 export function readAllLocaleMessages(fragments: Record<string, unknown>): Record<Locale, Messages> {
   const entries = Object.entries(fragments).map(
-    ([path, value]) =>
-      [path.replace(/^\/src\/foundation\/i18n\/locales\//u, "./"), value as Messages] as const,
+    ([path, value]) => [path.replace(/^\/src\/locales\//u, "./"), value as Messages] as const,
   );
   return Object.fromEntries(
     SUPPORTED_LOCALES.map((locale) => [locale, assembleLocaleMessages(locale, entries)]),

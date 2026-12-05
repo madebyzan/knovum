@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 
 import { expect } from "@wdio/globals";
 
-import type { ConnectorDefinition } from "../../src/shared/contracts/generated/ConnectorDefinition";
-import type { ExtensionChange } from "../../src/shared/contracts/generated/ExtensionChange";
-import type { McpConnection } from "../../src/shared/contracts/generated/McpConnection";
+import type { ConnectorDefinition } from "../../src/shared/contracts/generated/extensions/ConnectorDefinition";
+import type { ExtensionChange } from "../../src/shared/contracts/generated/extensions/ExtensionChange";
+import type { McpConnection } from "../../src/shared/contracts/generated/extensions/McpConnection";
 import { extensionCommand } from "./extension-ipc";
 
 const listConnections = () => extensionCommand<McpConnection[]>("list_mcp_connections");

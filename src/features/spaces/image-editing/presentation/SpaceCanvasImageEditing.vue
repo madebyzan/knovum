@@ -3,11 +3,11 @@ import { computed, nextTick, useTemplateRef, watch } from "vue";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { useImageSourceDimensionsStore } from "../../canvas/presentation/images/image-source-dimensions-store";
+import { defaultImageEdit, imageEditOf } from "../../model/media/image-edit";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";
-import { defaultImageEdit, imageEditOf } from "../image-edit";
 import { useImageEditSessionStore } from "../image-edit-session-store";
+import { useImageSourceDimensionsStore } from "./canvas/image-source-dimensions-store";
 import SpaceImageAdjustmentEditor from "./SpaceImageAdjustmentEditor.vue";
 import SpaceImageCropEditor from "./SpaceImageCropEditor.vue";
 import SpaceImageTransformControls from "./SpaceImageTransformControls.vue";

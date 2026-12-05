@@ -89,7 +89,7 @@ pub(crate) async fn save_in_transaction(
     let current_revision = require_revision(tx, space_id).await?;
     if base_revision != current_revision {
         return Err(AppError::new(
-            "space_edit_revision_conflict",
+            crate::foundation::app_error::AppErrorCode::SpaceEditRevisionConflict,
             "Space edit revision conflict",
         ));
     }
@@ -120,7 +120,7 @@ pub(crate) async fn advance_revision(
     .map_err(db::sql_error)?;
     if edit_state_write.rows_affected() != 1 {
         return Err(AppError::new(
-            "space_edit_revision_conflict",
+            crate::foundation::app_error::AppErrorCode::SpaceEditRevisionConflict,
             "Space edit revision conflict",
         ));
     }

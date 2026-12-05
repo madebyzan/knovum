@@ -1,4 +1,4 @@
-import type { CanvasNodeLayoutV1 } from "../../schema/document";
+import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasGestureUpdate } from "../interaction/canvas-gesture-update";
 import type { CanvasScene, CanvasSceneRelation } from "./canvas-scene";
 import { relationGeometry } from "./relation-path";

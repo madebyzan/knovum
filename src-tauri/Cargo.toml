@@ -33,6 +33,7 @@ tauri-build = { version = "2.7.1", features = [] }
 
 [features]
 default = []
+contract-codegen = []
 e2e = ["dep:tauri-plugin-wdio", "dep:tauri-plugin-wdio-webdriver"]
 
 [dependencies]

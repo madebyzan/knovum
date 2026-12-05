@@ -9,8 +9,8 @@ import { toast } from "vue-sonner";
 
 import UiScrollArea from "../../../../../shared/ui/UiScrollArea.vue";
 import type { Space, SpaceLibraryScope } from "../../../model/space";
+import { popupSpaceContextMenu, spaceCheckItem, spaceMenuItem } from "../../../session/space-menu";
 import { useSpaceStore } from "../../../session/space-store";
-import { popupSpaceContextMenu, spaceCheckItem, spaceMenuItem } from "../../space-menu";
 import { useSpaceContextMenu } from "../../use-space-context-menu";
 import SpaceLibrarySpace from "./SpaceLibrarySpace.vue";
 import { useLibraryViewport } from "./use-library-viewport";

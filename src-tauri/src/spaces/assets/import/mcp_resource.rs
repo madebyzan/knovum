@@ -9,7 +9,7 @@ use tauri::{AppHandle, Manager};
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct PreparedMcpResourceImport {
     pub prepared: super::prepare::PreparedSpaceImport,
     pub external_source: ExternalContentSource,
@@ -18,6 +18,27 @@ pub struct PreparedMcpResourceImport {
 
 #[tauri::command]
 pub async fn stage_mcp_resource_import(
+    app: AppHandle,
+    connection_id: String,
+    revision: String,
+    catalog_digest: String,
+    selection: McpResourceSelection,
+    content_digest: String,
+    content_index: usize,
+) -> AppResult<PreparedMcpResourceImport> {
+    stage_mcp_resource_import_impl(
+        app,
+        connection_id,
+        revision,
+        catalog_digest,
+        selection,
+        content_digest,
+        content_index,
+    )
+    .await
+}
+
+async fn stage_mcp_resource_import_impl(
     app: AppHandle,
     connection_id: String,
     revision: String,

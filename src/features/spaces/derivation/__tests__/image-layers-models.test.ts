@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { LocalModelAvailability } from "../../../../shared/contracts/generated/LocalModelAvailability";
+import type { LocalModelAvailability } from "../../../../shared/contracts/generated/ai/LocalModelAvailability";
+import type { ImageOperationCapabilities } from "../../../../shared/contracts/generated/spaces/ImageOperationCapabilities";
+import type { ImageOperationTargetOption } from "../../../../shared/contracts/generated/spaces/ImageOperationTargetOption";
 import {
   imageTargetOption as target,
   localModelAvailability as model,
 } from "../../__tests__/support/image-operation-fixtures";
-import type { ImageOperationCapabilities } from "../../contracts/generated/ImageOperationCapabilities";
-import type { ImageOperationTargetOption } from "../../contracts/generated/ImageOperationTargetOption";
 import { readImageLayersModelChoice } from "../image-layers-models";
 
 const mocks = vi.hoisted(() => ({

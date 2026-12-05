@@ -2,8 +2,8 @@
 import { Pause, Play, Volume2, VolumeX } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
-import { formatDurationMs } from "../format-duration";
-import SpaceMediaTimeline from "./SpaceMediaTimeline.vue";
+import { formatDurationMs } from "../../../../foundation/media/format-duration";
+import SpaceMediaTimeline from "../../../../shared/ui/UiMediaTimeline.vue";
 
 withDefaults(
   defineProps<{

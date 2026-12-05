@@ -7,7 +7,12 @@ use crate::foundation::app_error::{AppError, AppResult};
 
 #[cfg(test)]
 pub(super) fn read(root: &Path, name: &str, limit: u64) -> AppResult<Vec<u8>> {
-    let invalid = |message| AppError::new("invalid_response", message);
+    let invalid = |message| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
+            message,
+        )
+    };
     let path = artifacts::resolve(root, name).map_err(|e| {
         invalid(format!(
             "Desktop Agent did not submit a valid task result: {e}"
@@ -59,8 +64,7 @@ pub(super) fn read_media(
     }
 
     let Some((_, _, path)) = best else {
-        return Err(AppError::new(
-            "invalid_response",
+        return Err(AppError::new(crate::foundation::app_error::AppErrorCode::InvalidResponse,
             format!(
                 "Desktop Agent did not produce a valid deliverable ({preferred_name}) in its task workspace"
             ),
@@ -81,7 +85,12 @@ fn has_allowed_extension(relative_path: &str, allowed_extensions: &[&str]) -> bo
 }
 
 fn read_verified_file(path: &Path, limit: u64) -> AppResult<Vec<u8>> {
-    let invalid = |message| AppError::new("invalid_response", message);
+    let invalid = |message| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
+            message,
+        )
+    };
     let file = fs::File::open(path).map_err(|e| invalid(e.to_string()))?;
     let metadata = file.metadata().map_err(|e| invalid(e.to_string()))?;
     if !metadata.is_file() || metadata.len() == 0 || metadata.len() > limit {

@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct SpaceEditSnapshotResponse {
     pub edit_revision: i64,
     pub structure: Vec<StructureNode>,
@@ -14,7 +14,7 @@ pub(crate) struct SpaceEditSnapshotResponse {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct ExecuteSpaceEditRequest {
     pub space_id: String,
     pub mutation_id: String,
@@ -24,7 +24,7 @@ pub(crate) struct ExecuteSpaceEditRequest {
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct SpaceEditHistoryRequest {
     pub space_id: String,
     pub expected_edit_revision: i64,
@@ -32,7 +32,7 @@ pub(crate) struct SpaceEditHistoryRequest {
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct SpaceEditHistoryReceipt {
     pub applied_at_revision: i64,
     pub selection_suggestion: Vec<String>,
@@ -40,7 +40,7 @@ pub(crate) struct SpaceEditHistoryReceipt {
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize, ts_rs::TS)]
 #[serde(tag = "kind", rename_all = "lowercase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) enum FieldUpdate<T> {
     #[default]
     Keep,
@@ -52,7 +52,7 @@ pub(crate) enum FieldUpdate<T> {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct SpacePoint {
     pub x: f64,
     pub y: f64,
@@ -60,7 +60,7 @@ pub(crate) struct SpacePoint {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct SpaceRect {
     pub x: f64,
     pub y: f64,
@@ -70,7 +70,7 @@ pub(crate) struct SpaceRect {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "lowercase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) enum AlignmentEdge {
     Left,
     Center,
@@ -82,7 +82,7 @@ pub(crate) enum AlignmentEdge {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "lowercase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) enum DistributionAxis {
     Horizontal,
     Vertical,
@@ -90,7 +90,7 @@ pub(crate) enum DistributionAxis {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "lowercase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) enum ReorderDirection {
     Front,
     Forward,
@@ -102,7 +102,7 @@ pub(crate) enum ReorderDirection {
 /// square (Tidy up).
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "lowercase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) enum AutoLayoutFlow {
     Row,
     Column,
@@ -111,7 +111,7 @@ pub(crate) enum AutoLayoutFlow {
 
 #[derive(Clone, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct SpaceEditReceipt {
     pub mutation_id: String,
     pub applied_at_revision: i64,

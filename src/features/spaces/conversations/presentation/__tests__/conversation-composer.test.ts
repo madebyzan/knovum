@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, shallowRef } from "vue";
 
 import type { AiReadiness } from "../../../../../foundation/ai/ai-readiness";
-import type { isFileDropInside, listenForFileDrops } from "../../../../../foundation/file-drop/events";
-import type { TaskTarget } from "../../../../../shared/contracts/generated/TaskTarget";
+import type { isFileDropInside, listenForFileDrops } from "../../../../../foundation/desktop/file-drop";
+import type { TaskTarget } from "../../../../../shared/contracts/generated/ai/TaskTarget";
 import SpaceConversationComposer from "../SpaceConversationComposer.vue";
 
 const readinessState = vi.hoisted(() => ({ value: { state: "ready" } as AiReadiness }));
@@ -15,7 +15,7 @@ vi.mock("../../../../../foundation/i18n/instance", () => ({
 vi.mock("../../../../../foundation/ai/use-ai-readiness", () => ({
   useAiReadiness: () => shallowRef(readinessState.value),
 }));
-vi.mock("../../../../../foundation/file-drop/events", () => ({
+vi.mock("../../../../../foundation/desktop/file-drop", () => ({
   listenForFileDrops: vi.fn<typeof listenForFileDrops>(async () => () => {}),
   isFileDropInside: vi.fn<typeof isFileDropInside>(() => false),
 }));

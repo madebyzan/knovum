@@ -136,7 +136,7 @@ pub(super) fn parse_status(job: JobStatusResponse) -> AppResult<VideoGenerationS
                 .next()
                 .ok_or_else(|| {
                     AppError::new(
-                        "invalid_response",
+                        crate::foundation::app_error::AppErrorCode::InvalidResponse,
                         "OpenRouter video job completed without an output URL",
                     )
                 })?;
@@ -156,7 +156,7 @@ pub(super) fn parse_status(job: JobStatusResponse) -> AppResult<VideoGenerationS
             Ok(VideoGenerationStatus::Failed { error_message })
         }
         other => Err(AppError::new(
-            "invalid_response",
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
             format!("OpenRouter returned an unknown video status: {other}"),
         )),
     }

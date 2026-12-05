@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
 
-import { createSpaceNode } from "../canvas/node";
+import { createSpaceNode } from "../canvas/core/node";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { validateSpaceNodePayload } from "../model/nodes/node-validation";
 
@@ -24,13 +24,13 @@ const deriveImage = vi.hoisted(() =>
 );
 vi.mock("../session/space-store", () => ({ useSpaceStore: () => context.space! }));
 vi.mock("../derivation/image-operation", () => ({ deriveImage }));
-import { useImageSourceDimensionsStore } from "../canvas/presentation/images/image-source-dimensions-store";
-import { useImageCommentSessionStore } from "../comments/image-comment-session-store";
 import { useImageRemovalSessionStore } from "../derivation/image-removal-session-store";
-import { defaultImageEdit } from "../image-editing/image-edit";
+import { useImageCommentSessionStore } from "../image-editing/comments/image-comment-session-store";
 import { useImageEditSessionStore } from "../image-editing/image-edit-session-store";
+import { useImageSourceDimensionsStore } from "../image-editing/presentation/canvas/image-source-dimensions-store";
 import SpaceCanvasImageEditing from "../image-editing/presentation/SpaceCanvasImageEditing.vue";
 import SpaceImageTransformControls from "../image-editing/presentation/SpaceImageTransformControls.vue";
+import { defaultImageEdit } from "../model/media/image-edit";
 
 beforeEach(() => {
   deriveImage.mockClear();

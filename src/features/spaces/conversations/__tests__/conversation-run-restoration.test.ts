@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, shallowRef } from "vue";
 
-import type { ActiveConversationRun } from "../../contracts/generated/ActiveConversationRun";
-import type { RunObservation } from "../../contracts/generated/RunObservation";
+import type { ActiveConversationRun } from "../../../../shared/contracts/generated/spaces/ActiveConversationRun";
+import type { RunObservation } from "../../../../shared/contracts/generated/spaces/RunObservation";
 import { useConversationRunRestoration } from "../use-conversation-run-restoration";
 
 const bridge = vi.hoisted(() => ({

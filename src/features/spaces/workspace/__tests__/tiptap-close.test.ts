@@ -1,8 +1,8 @@
 import { expect, it, onTestFinished, vi } from "vitest";
 
 import { activateTestEditor, createTestSessionContext } from "../../__tests__/support/session-context";
-import { registerSpaceSessionParticipant } from "../session-participants";
-import { openSpaceCanvas } from "../workbench-navigation-actions";
+import { registerSpaceSessionParticipant } from "../../session/session-participants";
+import { openSpaceCanvas } from "../../session/workbench-navigation-actions";
 
 it.each(["saved", "failed"])("returns to canvas only after its session is %s", async (outcome) => {
   const context = createTestSessionContext();

@@ -1,4 +1,4 @@
-import type { JsonCanvasDocumentV1 } from "../contracts/generated/JsonCanvasDocumentV1";
+import type { JsonCanvasDocumentV1 } from "../../../shared/contracts/generated/spaces/JsonCanvasDocumentV1";
 
 export interface CanvasExchangeResource {
   sourcePath: string;

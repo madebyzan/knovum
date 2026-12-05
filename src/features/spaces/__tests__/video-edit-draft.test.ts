@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { effectScope, ref } from "vue";
 import type * as VueI18n from "vue-i18n";
 
-import { createSpaceNode } from "../canvas/node";
+import { createSpaceNode } from "../canvas/core/node";
 import type { SpaceVideoPayload } from "../model/nodes/node-payload";
 import { createVideoEditProject } from "../video-editing/project";
 import { useVideoSessionStore } from "../video-editing/video-session-store";

@@ -96,7 +96,7 @@ impl crate::extensions::mcp::McpInteraction for RunMcpInteraction {
 
 #[derive(serde::Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct McpUserInteraction {
     pub id: String,
     pub request: Value,

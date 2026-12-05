@@ -3,17 +3,17 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { reactive } from "vue";
 
-import { createSpaceNode } from "../canvas/node";
+import { createSpaceNode } from "../canvas/core/node";
 import { useImageEditSessionStore } from "../image-editing/image-edit-session-store";
 import SpaceImageEditLeaveDialog from "../image-editing/presentation/SpaceImageEditLeaveDialog.vue";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { validateSpaceNodePayload } from "../model/nodes/node-validation";
-import SpaceUnsavedChangesDialog from "../workspace/presentation/SpaceUnsavedChangesDialog.vue";
+import SpaceUnsavedChangesDialog from "../session/presentation/SpaceUnsavedChangesDialog.vue";
 import {
   flushSpaceSessionCommits,
   flushSpaceSessionContent,
   registerSpaceSessionParticipant,
-} from "../workspace/session-participants";
+} from "../session/session-participants";
 
 const context = vi.hoisted(() => ({
   space: null as null | {

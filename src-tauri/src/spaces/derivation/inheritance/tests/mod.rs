@@ -1,7 +1,7 @@
 use serde_json::{json, Value};
 
 use super::DerivedOutput;
-use crate::spaces::assets::enrichment::jobs::revision::visual_revision;
+use crate::spaces::enrichment::jobs::revision::visual_revision;
 
 fn source_video() -> Value {
     let mut source = json!({

@@ -1,7 +1,7 @@
 import { shallowRef, watch, type Ref } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import type { RunEvent } from "../contracts/generated/RunEvent";
+import type { RunEvent } from "../../../shared/contracts/generated/spaces/RunEvent";
 import { listConversationRunEvents } from "./conversation-ipc";
 
 export function useConversationActivities(

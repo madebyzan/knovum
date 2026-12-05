@@ -4,7 +4,7 @@ import { queryClient } from "../../../foundation/query/query-client";
 import { listActionableEnrichmentJobs } from "./enrichment-jobs";
 
 /**
- * Real-time status transitions and progress arrive over the `space-enrichment-update` push event
+ * Real-time status transitions and progress arrive over the `knovum://enrichment/updated` push event
  * (`use-enrichment-job-observation.ts`). Keep only a low-frequency fallback reconciliation interval
  * while jobs are active so missed events self-heal without redundant IPC churn.
  */

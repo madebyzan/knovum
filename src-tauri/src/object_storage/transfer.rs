@@ -45,7 +45,7 @@ pub(crate) async fn upload_media(bytes: Vec<u8>, media_type: &str) -> AppResult<
 }
 
 #[tauri::command]
-pub(crate) async fn test_object_storage_connection() -> AppResult<()> {
+pub(crate) async fn test_connection() -> AppResult<()> {
     let configuration = settings::load(app()?)?;
     let credentials = settings::read_credentials().await?;
     let store = build_store(&configuration, &credentials)?;
@@ -81,7 +81,10 @@ fn build_store(
 }
 
 fn request_error(error: object_store::Error) -> AppError {
-    AppError::new("object_storage_request_failed", error.to_string())
+    AppError::new(
+        crate::foundation::app_error::AppErrorCode::ObjectStorageRequestFailed,
+        error.to_string(),
+    )
 }
 
 /// Content-addressed keys: within a month, uploading the same bytes twice

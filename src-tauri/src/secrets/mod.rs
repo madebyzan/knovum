@@ -63,7 +63,7 @@ pub(crate) async fn remove_secret(secret_key: &str) -> Result<(), String> {
 pub async fn get(secret_key: String) -> Result<Option<String>, AppError> {
     if !is_webview_readable_key(&secret_key) {
         return Err(AppError::new(
-            "forbidden",
+            crate::foundation::app_error::AppErrorCode::Forbidden,
             "This credential cannot be read back into the renderer",
         ));
     }

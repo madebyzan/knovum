@@ -73,21 +73,6 @@ pub(crate) async fn load_run(pool: &SqlitePool, run_id: &str) -> Result<RunObser
     parse_observation(&row)
 }
 
-pub(crate) async fn list_runs(
-    pool: &SqlitePool,
-    space_id: &str,
-) -> Result<Vec<RunObservation>, String> {
-    let rows = sqlx::query(
-        "SELECT * FROM spaces_runs WHERE scope_kind='space' AND home_space_id=$1
-         ORDER BY created_at DESC LIMIT 500",
-    )
-    .bind(space_id)
-    .fetch_all(pool)
-    .await
-    .map_err(db::sql_error)?;
-    rows.iter().map(parse_observation).collect()
-}
-
 pub(crate) async fn transition_run(
     pool: &SqlitePool,
     run_id: &str,

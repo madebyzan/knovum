@@ -2,8 +2,8 @@ import { mount } from "@vue/test-utils";
 import { expect, it } from "vitest";
 import { h } from "vue";
 
-import { createSpaceNotePayload } from "../../../document-editing/tiptap-content";
-import { createSpaceNode } from "../../node";
+import { createSpaceNotePayload } from "../../../model/tiptap-content";
+import { createSpaceNode } from "../../core/node";
 import CanvasDomOverlay from "../rendering/CanvasDomOverlay.vue";
 import { projectCanvasScene } from "../scene/scene-projection";
 import { createCanvasCamera } from "../viewport/canvas-camera";

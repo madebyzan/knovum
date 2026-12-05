@@ -2,8 +2,8 @@
 import { Layer as KonvaLayer, Rect as KonvaRect } from "vue-konva/core";
 
 import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
-import type { ProjectedSection } from "../../document/structure-scene";
-import type { CanvasPalette } from "../../use-canvas-palette";
+import type { ProjectedSection } from "../../core/document/structure-scene";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import CanvasSectionBackgroundImage from "./CanvasSectionBackgroundImage.vue";
 
 const props = defineProps<{

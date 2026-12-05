@@ -1,7 +1,7 @@
 import { hasImage, readImageBinary } from "tauri-plugin-clipboard-api";
 
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { PreparedAsset as ImportedSpaceAsset } from "../contracts/generated/PreparedAsset";
+import type { PreparedAsset as ImportedSpaceAsset } from "../../../shared/contracts/generated/spaces/PreparedAsset";
 
 const MAX_PNG_BYTES = 16 * 1024 * 1024;
 

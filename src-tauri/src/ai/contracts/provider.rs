@@ -6,6 +6,7 @@ use super::{ImageGenerationCapability, VideoGenerationCapability};
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS, schemars::JsonSchema,
 )]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "snake_case")]
 pub enum ProviderKind {
     #[serde(rename = "openai")]
@@ -73,6 +74,7 @@ pub enum ProviderKind {
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS, schemars::JsonSchema,
 )]
+#[ts(export_to = "ai/")]
 pub enum ExecutionCapability {
     #[serde(rename = "text-generation")]
     TextGeneration,
@@ -89,6 +91,7 @@ pub enum ExecutionCapability {
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS, schemars::JsonSchema,
 )]
+#[ts(export_to = "ai/")]
 pub enum RoutingPurpose {
     #[serde(rename = "writing")]
     Writing,
@@ -207,6 +210,7 @@ pub trait AiProvider: Send + Sync {
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS,
 )]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "snake_case")]
 pub enum ChatModelProtocol {
     OpenAiChat,

@@ -3,8 +3,8 @@ import { z } from "zod";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { PrepareVideoEditProxyRequest } from "../contracts/generated/PrepareVideoEditProxyRequest";
-import type { VideoEditMediaSource } from "../contracts/generated/VideoEditMediaSource";
+import type { PrepareVideoEditProxyRequest } from "../../../shared/contracts/generated/spaces/PrepareVideoEditProxyRequest";
+import type { VideoEditMediaSource } from "../../../shared/contracts/generated/spaces/VideoEditMediaSource";
 
 const proxyPathSchema = z.string().min(1);
 

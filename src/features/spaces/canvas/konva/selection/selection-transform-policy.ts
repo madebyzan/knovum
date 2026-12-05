@@ -2,7 +2,7 @@ import {
   CONTENT_TYPOGRAPHY_SCALE_MAX,
   CONTENT_TYPOGRAPHY_SCALE_MIN,
 } from "../../../model/structure/schema/content-appearance";
-import type { SpaceNodeResizeMode } from "../../node-size";
+import type { SpaceNodeResizeMode } from "../../core/node-size";
 import type { CanvasSceneNode } from "../scene/canvas-scene";
 
 export interface CanvasSelectionTransformPolicy {

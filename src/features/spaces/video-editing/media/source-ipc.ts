@@ -1,10 +1,10 @@
 import { Channel } from "@tauri-apps/api/core";
 
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
-import type { ReadVideoEditAudioRequest } from "../../contracts/generated/ReadVideoEditAudioRequest";
-import type { StreamVideoEditWaveformRequest } from "../../contracts/generated/StreamVideoEditWaveformRequest";
-import type { VideoEditMediaSource } from "../../contracts/generated/VideoEditMediaSource";
-import type { VideoEditWaveformChunk } from "../../contracts/generated/VideoEditWaveformChunk";
+import type { ReadVideoEditAudioRequest } from "../../../../shared/contracts/generated/spaces/ReadVideoEditAudioRequest";
+import type { StreamVideoEditWaveformRequest } from "../../../../shared/contracts/generated/spaces/StreamVideoEditWaveformRequest";
+import type { VideoEditMediaSource } from "../../../../shared/contracts/generated/spaces/VideoEditMediaSource";
+import type { VideoEditWaveformChunk } from "../../../../shared/contracts/generated/spaces/VideoEditWaveformChunk";
 import type { VideoAsset } from "../project";
 
 /** The ready revision of an asset, as every Rust read of its media names it. */

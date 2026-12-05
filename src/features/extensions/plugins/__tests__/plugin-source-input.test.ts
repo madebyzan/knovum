@@ -4,7 +4,7 @@ const { open } = vi.hoisted(() => ({ open: vi.fn<() => Promise<string | null>>()
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open }));
 import { i18n } from "../../../../foundation/i18n/instance";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
-import PluginSourceInput from "../components/PluginSourceInput.vue";
+import PluginSourceInput from "../presentation/PluginSourceInput.vue";
 function sourceForm() {
   return mount(PluginSourceInput, {
     props: { busy: false },

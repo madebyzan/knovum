@@ -274,6 +274,15 @@
           ],
           "format": "uint32",
           "minimum": 0
+        },
+        "requestTimeoutSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "default": null
         }
       },
       "additionalProperties": false,
@@ -457,7 +466,9 @@
         },
         "interrupts": {
           "type": "array",
-          "items": true
+          "items": {
+            "$ref": "#/$defs/AgentInterrupt"
+          }
         }
       },
       "additionalProperties": false,
@@ -473,6 +484,65 @@
       "enum": [
         "completed",
         "interrupted"
+      ]
+    },
+    "AgentInterrupt": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "runId": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "pause"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "runId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "runId": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "child_run"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "runId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operationId": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "tool_intervention"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "operationId",
+            "reason"
+          ]
+        }
       ]
     },
     "AgentControl": {

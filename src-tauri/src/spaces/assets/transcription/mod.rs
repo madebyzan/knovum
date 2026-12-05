@@ -42,7 +42,7 @@ pub(in crate::spaces) async fn resolve_model(
 }
 
 #[derive(Clone, Serialize, serde::Deserialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub struct MediaTranscriptionProgress {
     stage: String,
@@ -69,14 +69,14 @@ impl MediaTranscriptionProgress {
 }
 
 #[derive(Clone, Serialize, serde::Deserialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct MediaTranscriptionPartial {
     language: String,
     segments: Vec<TranscriptSegment>,
 }
 
-pub(in crate::spaces::assets) async fn start_transcription(
+pub(crate) async fn start_transcription(
     app: tauri::AppHandle,
     job_id: String,
     source_path: String,
@@ -259,4 +259,4 @@ fn observe(channel: &Channel<MediaTranscriptionProgress>, progress: MediaTranscr
 
 mod pipeline;
 mod registry;
-pub(in crate::spaces::assets) use registry::cancel as cancel_transcription;
+pub(crate) use registry::cancel as cancel_transcription;

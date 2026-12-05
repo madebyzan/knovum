@@ -17,8 +17,14 @@ fn operation_ids_require_canonical_bounded_uuids() {
     ] {
         let begin_error = begin(invalid).err().expect("invalid begin ID");
         let cancel_error = cancel(invalid).expect_err("invalid cancel ID");
-        assert_eq!(begin_error.code, "invalid_request");
-        assert_eq!(cancel_error.code, "invalid_request");
+        assert_eq!(
+            begin_error.code,
+            crate::foundation::app_error::AppErrorCode::InvalidRequest
+        );
+        assert_eq!(
+            cancel_error.code,
+            crate::foundation::app_error::AppErrorCode::InvalidRequest
+        );
     }
     validate_operation_id("00000000-0000-4000-8000-000000000000").expect("canonical UUID");
 }
@@ -30,6 +36,9 @@ fn cleanup_context_preserves_typed_cancellation() {
         "package staging cleanup failed",
         "access denied",
     );
-    assert_eq!(error.code, "cancelled");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::Cancelled
+    );
     assert!(error.message.contains("access denied"));
 }

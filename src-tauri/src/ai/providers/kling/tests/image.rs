@@ -26,7 +26,10 @@ fn one_picture_is_the_image_field() {
 fn a_second_picture_is_refused_rather_than_dropped() {
     let error = create_request("kling-v3", &request(&[picture("a"), picture("b")]))
         .expect_err("generations publishes one picture field");
-    assert_eq!(error.code, "capability_not_supported");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::CapabilityNotSupported
+    );
 }
 
 #[test]

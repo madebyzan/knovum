@@ -1,5 +1,5 @@
-import type { ConnectorDefinition } from "../../../../shared/contracts/generated/ConnectorDefinition";
-import type { McpConnection } from "../../../../shared/contracts/generated/McpConnection";
+import type { ConnectorDefinition } from "../../../../shared/contracts/generated/extensions/ConnectorDefinition";
+import type { McpConnection } from "../../../../shared/contracts/generated/extensions/McpConnection";
 
 export const connectorFixture: ConnectorDefinition = {
   id: "github",

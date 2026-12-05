@@ -1,4 +1,4 @@
-import type { StructureScene } from "../canvas/document/structure-scene";
+import type { StructureScene } from "../canvas/core/document/structure-scene";
 import type { SpaceRelation } from "../model/relations/relation";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
 import type { WorldBounds } from "../model/structure/world-bounds";

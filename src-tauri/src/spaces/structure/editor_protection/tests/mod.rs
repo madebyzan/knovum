@@ -34,7 +34,10 @@ async fn rejected_deletion_rolls_back_the_complete_batch() {
         .await
         .unwrap();
     let error = protection.ensure_preserved(&mut tx).await.unwrap_err();
-    assert_eq!(error.code, "space_editor_resource_protected");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::SpaceEditorResourceProtected
+    );
     tx.rollback().await.unwrap();
     let active: i64 =
         sqlx::query_scalar("SELECT COUNT(*) FROM spaces_nodes WHERE deleted_at IS NULL")
@@ -59,7 +62,7 @@ async fn rejects_lost_structure_and_cross_space_ownership() {
         sqlx::query(mutation).execute(&mut *tx).await.unwrap();
         assert_eq!(
             protection.ensure_preserved(&mut tx).await.unwrap_err().code,
-            "space_editor_resource_protected"
+            crate::foundation::app_error::AppErrorCode::SpaceEditorResourceProtected
         );
         tx.rollback().await.unwrap();
     }

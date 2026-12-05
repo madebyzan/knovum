@@ -3,7 +3,7 @@ import { ref } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { resourceParameters } from "../../../../foundation/extensions/catalog-input";
-import type { McpResourceTemplateSelection } from "../../../../shared/contracts/generated/McpResourceTemplateSelection";
+import type { McpResourceTemplateSelection } from "../../../../shared/contracts/generated/extensions/McpResourceTemplateSelection";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 const props = defineProps<{ uriTemplate: string; disabled: boolean }>();
 const emit = defineEmits<{ select: [selection: McpResourceTemplateSelection] }>();

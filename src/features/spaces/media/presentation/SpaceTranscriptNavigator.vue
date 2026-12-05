@@ -7,13 +7,13 @@ import { search } from "fast-fuzzy";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { LocalModelId } from "../../../../shared/contracts/generated/LocalModelId";
+import type { LocalModelId } from "../../../../shared/contracts/generated/ai/LocalModelId";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import UiSearchInput from "../../../../shared/ui/UiSearchInput.vue";
-import { createVirtualizedRowMeasurer } from "../measure-virtualized-row";
-import type { SpaceTranscriptEdit } from "../schema/knowledge";
-import type { SpaceMediaTranscript, SpaceTranscriptSegment } from "../schema/transcript";
+import type { SpaceTranscriptEdit } from "../../model/media/knowledge";
+import { createVirtualizedRowMeasurer } from "../../model/media/measure-virtualized-row";
+import type { SpaceMediaTranscript, SpaceTranscriptSegment } from "../../model/media/transcript";
 import { buildSpeakerMap } from "../speaker-display";
 import SpaceTranscriptAlignmentControl from "./SpaceTranscriptAlignmentControl.vue";
 import SpaceTranscriptSegmentEditor from "./SpaceTranscriptSegmentEditor.vue";

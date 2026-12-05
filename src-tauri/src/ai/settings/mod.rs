@@ -111,21 +111,26 @@ pub(crate) fn resolve_task_settings(
 
 pub fn ensure_agent_enabled<R: Runtime>(
     app: &AppHandle<R>,
-    kind: crate::ai::contracts::ExternalAgentKind,
+    kind: crate::external_agents::ExternalAgentKind,
 ) -> AppResult<()> {
     ensure_enabled(&load(app)?, kind)
 }
 
 fn ensure_enabled(
     settings: &AiSettings,
-    kind: crate::ai::contracts::ExternalAgentKind,
+    kind: crate::external_agents::ExternalAgentKind,
 ) -> AppResult<()> {
     settings
         .desktop_agents
         .iter()
         .any(|agent| agent.kind == kind && agent.enabled)
         .then_some(())
-        .ok_or_else(|| AppError::new("agent_unavailable", "Desktop Agent is not enabled"))
+        .ok_or_else(|| {
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::AgentUnavailable,
+                "Desktop Agent is not enabled",
+            )
+        })
 }
 
 pub(crate) fn load_connection<R: Runtime>(

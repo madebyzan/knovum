@@ -6,9 +6,9 @@ import { canvasNode, exportHost } from "./support/export-host";
 vi.mock("@tauri-apps/api/core", async () => (await import("./support/export-host")).tauriCore);
 vi.mock("@tauri-apps/plugin-dialog", async () => (await import("./support/export-host")).tauriDialog);
 
-import { documentResourceExportTarget } from "../assets/export/document-resource";
-import { nodeExportFormats } from "../assets/export/formats";
-import { exportSpaceNode } from "../assets/export/node";
+import { documentResourceExportTarget } from "../export/document-resource";
+import { nodeExportFormats } from "../export/formats";
+import { exportSpaceNode } from "../export/node";
 
 /** The formats the engine reports for the resource under test. */
 function engineOffers(formats: string[], unavailable: string | null = null) {

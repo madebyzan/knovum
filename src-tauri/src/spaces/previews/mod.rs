@@ -5,7 +5,7 @@ use std::path::Path;
 
 use tokio_util::sync::CancellationToken;
 
-use super::assets::{enrichment::ensure_active, PreparedAsset};
+use super::{assets::PreparedAsset, enrichment::ensure_active};
 
 pub(crate) fn authorize_generated_preview(
     app: &tauri::AppHandle,

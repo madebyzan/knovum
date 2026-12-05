@@ -4,8 +4,10 @@ use tokio_util::sync::CancellationToken;
 use super::{contracts::ImageOperation, source::SourceImage};
 use crate::foundation::app_error::AppError;
 use crate::{
-    ai::contracts::ExternalAgentKind,
-    external_agents::task::{self, ArtifactFormat},
+    external_agents::{
+        task::{self, ArtifactFormat},
+        ExternalAgentKind,
+    },
     foundation::scratch_file::ScratchFile,
 };
 

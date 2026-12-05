@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ensureLocaleLoaded, i18n } from "../../../../foundation/i18n/instance";
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
-import type { EnrichmentJobProjection } from "../../contracts/generated/EnrichmentJobProjection";
+import type { EnrichmentJobProjection } from "../../../../shared/contracts/generated/spaces/EnrichmentJobProjection";
 import { enrichmentTask } from "../job-tasks";
 
 const originalLocale = i18n.global.locale.value;

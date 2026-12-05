@@ -1,4 +1,4 @@
-use crate::ai::contracts::{ExternalAgentConnectionKind, ExternalAgentHelp, ExternalAgentKind};
+use super::{ExternalAgentConnectionKind, ExternalAgentHelp, ExternalAgentKind};
 
 /// Vendor guidance is part of the Agent directory, not a settings-only lookup table.
 pub(super) const fn describe(

@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 
 import type { SpaceRelation } from "../../../model/relations/relation";
-import { reviseRelation } from "../relation-policy";
+import { reviseRelation } from "../../../structure/relations/relation-policy";
 
 function relation(relationId: string, rationale: string): SpaceRelation {
   return {

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { spaceMediaOriginSchema } from "../../schema/origin";
+import { spaceMediaOriginSchema } from "../../../model/media/origin";
 
 export const importedMediaSchema = z
   .object({

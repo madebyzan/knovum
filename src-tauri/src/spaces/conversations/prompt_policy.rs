@@ -25,7 +25,7 @@ const DESKTOP_SKILLS: &str = "Call list_selected_skills to discover the conversa
 
 /// What a desktop Agent is told about working in the Space, in its prompt and in the knovum MCP
 /// server's instructions alike.
-pub(crate) fn desktop_agent(skills_selected: bool, media: ConfiguredMedia) -> String {
+pub(crate) fn external_agent(skills_selected: bool, media: ConfiguredMedia) -> String {
     let skills = if skills_selected { DESKTOP_SKILLS } else { "" };
     let index = capability_index(media, AgentSurface::DesktopMcp);
     format!("{SPACE_READING} {DESKTOP_TOOLS} Available on-demand Space Actions by category ({index}). {skills}")

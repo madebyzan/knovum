@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { CANVAS_FIT_MAX_ZOOM } from "../../../canvas-zoom";
-import { canvasPointFromScreen, zoomViewportAt } from "../../../viewport-math";
+import { CANVAS_FIT_MAX_ZOOM } from "../../../core/canvas-zoom";
+import { canvasPointFromScreen, zoomViewportAt } from "../../../core/viewport-math";
 import { fitCanvasObjects } from "../canvas-editor-navigation";
 
 describe("Konva canvas viewport", () => {

@@ -17,9 +17,6 @@
   "cycles": {
     "dynamicImports": true
   },
-  "ignoreIssues": {
-    "src/**/contracts/generated/*.ts": ["files", "types"]
-  },
   "ignoreBinaries": ["cmake", "uv"],
-  "ignoreDependencies": ["@wdio/local-runner", "dependency-cruiser", "jscpd"]
+  "ignoreDependencies": ["dependency-cruiser", "jscpd", "vue-tsc", "@wdio/cli"]
 }

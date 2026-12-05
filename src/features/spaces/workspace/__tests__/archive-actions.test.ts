@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestSessionContext, createTestSpace } from "../../__tests__/support/session-context";
 import type { SpaceCredential } from "../../model/schema/credential";
 import type { Space } from "../../model/space";
-import { archiveSpace, permanentlyDeleteSpace, unarchiveSpace } from "../archive-actions";
-import type { SpaceSessionContext } from "../space-session-context";
+import { archiveSpace, permanentlyDeleteSpace, unarchiveSpace } from "../../session/archive-actions";
+import type { SpaceSessionContext } from "../../session/space-session-context";
 
 const lifecycleRepository = vi.hoisted(() => ({
   archiveSpace: vi.fn<(spaceId: string) => Promise<void>>(),
@@ -15,7 +15,7 @@ const spaceRepository = vi.hoisted(() => ({
   listCredentialNodeIds: vi.fn<(spaceId: string) => Promise<string[]>>(),
 }));
 
-vi.mock("../space-operations", () => ({
+vi.mock("../../session/space-operations", () => ({
   archiveSpace: lifecycleRepository.archiveSpace,
   deleteSpacePermanently: spaceRepository.deleteSpacePermanently,
   listCredentialNodeIds: spaceRepository.listCredentialNodeIds,

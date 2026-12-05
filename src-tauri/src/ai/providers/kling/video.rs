@@ -42,7 +42,7 @@ impl VideoGenerationCapability for KlingVideoAdapter {
                 .map_err(response::provider_error)?;
             if !submission_response.status().is_success() {
                 return Err(AppError::new(
-                    "provider_request_failed",
+                    crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     response::read_text(submission_response).await?,
                 ));
             }
@@ -83,7 +83,7 @@ impl VideoGenerationCapability for KlingVideoAdapter {
                 .map_err(response::provider_error)?;
             if !query_response.status().is_success() {
                 return Err(AppError::new(
-                    "provider_request_failed",
+                    crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     response::read_text(query_response).await?,
                 ));
             }
@@ -92,7 +92,7 @@ impl VideoGenerationCapability for KlingVideoAdapter {
                 response::read_json(query_response, response::MAX_CONTROL_JSON_BYTES).await?;
             if payload["code"].as_i64().unwrap_or_default() != 0 {
                 return Err(AppError::new(
-                    "provider_request_failed",
+                    crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     payload["message"]
                         .as_str()
                         .unwrap_or("Kling video task query failed"),
@@ -124,7 +124,12 @@ fn parse_status(status: &str, payload: &Value) -> AppResult<VideoGenerationStatu
         "succeed" => {
             let video_url = payload["data"]["task_result"]["videos"][0]["url"]
                 .as_str()
-                .ok_or_else(|| AppError::new("invalid_response", "No video URL in Kling response"))?
+                .ok_or_else(|| {
+                    AppError::new(
+                        crate::foundation::app_error::AppErrorCode::InvalidResponse,
+                        "No video URL in Kling response",
+                    )
+                })?
                 .to_string();
             Ok(VideoGenerationStatus::Succeeded { video_url })
         }
@@ -137,7 +142,7 @@ fn parse_status(status: &str, payload: &Value) -> AppResult<VideoGenerationStatu
         "submitted" => Ok(VideoGenerationStatus::Pending { progress_pct: None }),
         "processing" => Ok(VideoGenerationStatus::Processing { progress_pct: None }),
         _ => Err(AppError::new(
-            "invalid_response",
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
             "Kling returned an unknown video task status",
         )),
     }

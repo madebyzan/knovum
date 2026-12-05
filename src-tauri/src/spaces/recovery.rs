@@ -10,9 +10,9 @@ pub(super) fn start(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
         match ready(&app).await {
             Ok(()) => {
-                super::runs::start_scheduler(app.clone(), super::run_execution::hooks());
+                super::runs::start_scheduler(app.clone(), super::runs::execution::hooks());
                 super::knowledge::retrieval::retired_generations::start(app.clone());
-                super::assets::enrichment::jobs::scheduler::start(app.clone());
+                super::enrichment::jobs::scheduler::start(app.clone());
                 super::structure::reclamation::start(app.clone());
                 super::conversations::recover_tasks(app.clone());
                 super::external_conversations::recover(app.clone());
@@ -34,7 +34,7 @@ pub(crate) async fn ready(app: &AppHandle) -> Result<(), String> {
 }
 
 async fn recover(app: &AppHandle) -> Result<(), String> {
-    crate::backup::ready(app).await?;
+    crate::foundation::maintenance_gate::ready(app).await?;
     crate::ai::await_runtime(app).await?;
     crate::extensions::recovery::ready(app).await?;
     super::derivation::image_operations::discard_interrupted(app)?;
@@ -42,7 +42,7 @@ async fn recover(app: &AppHandle) -> Result<(), String> {
     super::knowledge::retrieval::invalidation_outbox::drain(app, pool).await?;
     super::assets::reconcile_interrupted_work(app).await?;
     super::assets::import::mcp_resource::discard_interrupted(app)?;
-    super::speech::reconcile_interrupted(app).await?;
+    super::speech_studio::reconcile_interrupted(app).await?;
     super::agent_artifacts::recovery::discard_orphaned_workspaces(app).await?;
     super::derivation::reconcile_interrupted(app).await?;
     super::package::reconcile(app).await?;

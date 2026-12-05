@@ -2,6 +2,10 @@ import { queryOptions } from "@tanstack/vue-query";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { z } from "zod";
 
+import type { ImageModelSpec } from "../../shared/contracts/generated/ai/ImageModelSpec";
+import type { ModelSpec } from "../../shared/contracts/generated/ai/ModelSpec";
+import type { ProviderKind } from "../../shared/contracts/generated/ai/ProviderKind";
+import type { VideoModelSpec } from "../../shared/contracts/generated/ai/VideoModelSpec";
 import {
   executionCapabilities,
   imageAspectRatios,
@@ -9,11 +13,7 @@ import {
   modelSpecProvenances,
   videoAspectRatios,
   videoInputModes,
-} from "../../shared/contracts/generated/contract-values";
-import type { ImageModelSpec } from "../../shared/contracts/generated/ImageModelSpec";
-import type { ModelSpec } from "../../shared/contracts/generated/ModelSpec";
-import type { ProviderKind } from "../../shared/contracts/generated/ProviderKind";
-import type { VideoModelSpec } from "../../shared/contracts/generated/VideoModelSpec";
+} from "../../shared/contracts/generated/core/contract-values";
 import { invokeCommand } from "../ipc/invoke-command";
 
 const imageModelSpecSchema: z.ZodType<ImageModelSpec> = z
@@ -51,7 +51,7 @@ const modelSpecSchema: z.ZodType<ModelSpec> = z
  */
 async function describeModelSpec(provider: ProviderKind, model: string): Promise<ModelSpec> {
   return modelSpecSchema.parse(
-    await invokeCommand<unknown>("plugin:ai|describe_model_spec", { provider, model }),
+    await invokeCommand<ModelSpec>("plugin:ai|describe_model_spec", { provider, model }),
   );
 }
 

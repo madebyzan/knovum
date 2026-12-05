@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Stage as KonvaStage } from "vue-konva/core";
 
-import type { CanvasNodeContentSlotProps, CanvasSurfaceProps } from "../contracts/canvas-surface";
-import type { CanvasDocumentV1 } from "../schema/document";
+import type { CanvasNodeContentSlotProps, CanvasSurfaceProps } from "../core/contracts/canvas-surface";
+import type { CanvasDocumentV1 } from "../core/schema/document";
 import CanvasDomOverlay from "./rendering/CanvasDomOverlay.vue";
 import CanvasGridSurface from "./rendering/CanvasGridSurface.vue";
 import CanvasMarquee from "./rendering/CanvasMarquee.vue";

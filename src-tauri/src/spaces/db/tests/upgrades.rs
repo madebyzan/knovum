@@ -566,7 +566,7 @@ async fn upgrading_0_6_x_freezes_user_model_choices() {
     .unwrap();
     let value: Value = serde_json::from_str(&raw).unwrap();
     assert_eq!(value["autoBackgroundSeparationModel"], "htDemucs");
-    crate::spaces::speech::video_config::parse(&value)
+    crate::spaces::speech_studio::video_config::parse(&value)
         .expect("the upgraded dubbing config parses with its frozen model");
 }
 

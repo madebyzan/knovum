@@ -56,7 +56,12 @@ impl ImageGenerationCapability for OpenRouterImageAdapter {
                     cancellation,
                 )
                 .await
-                .map_err(|error| AppError::new("provider_request_failed", error))?;
+                .map_err(|error| {
+                    AppError::new(
+                        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+                        error,
+                    )
+                })?;
                 return Ok(GeneratedImage {
                     bytes,
                     provider: ctx.provider.clone(),
@@ -76,18 +81,21 @@ impl ImageGenerationCapability for OpenRouterImageAdapter {
                     return Err(AppError::cancelled("Image generation was cancelled"))
                 }
                 response = send => response
-                    .map_err(|error| AppError::new("provider_request_failed", error.to_string()))?,
+                    .map_err(|error| AppError::new(crate::foundation::app_error::AppErrorCode::ProviderRequestFailed, error.to_string()))?,
             };
             if !generation_response.status().is_success() {
                 return Err(AppError::new(
-                    "provider_request_failed",
+                    crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     response::read_text(generation_response).await?,
                 ));
             }
             let body: ImageResponse =
                 response::read_json(generation_response, response::MAX_IMAGE_JSON_BYTES).await?;
             let item = body.data.into_iter().next().ok_or_else(|| {
-                AppError::new("empty_response", "AI image provider returned no image")
+                AppError::new(
+                    crate::foundation::app_error::AppErrorCode::EmptyResponse,
+                    "AI image provider returned no image",
+                )
             })?;
 
             Ok(GeneratedImage {
@@ -109,7 +117,7 @@ pub(super) fn text_to_image_payload(model: &str, req: &ImageGenerationInput) -> 
         // Words alone decide the picture, so the words have to carry its frame.
         None => {
             return Err(AppError::new(
-                "invalid_request",
+                crate::foundation::app_error::AppErrorCode::InvalidRequest,
                 "A text-to-image request needs an aspect ratio",
             ));
         }

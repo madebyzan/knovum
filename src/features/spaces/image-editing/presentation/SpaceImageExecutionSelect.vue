@@ -2,9 +2,9 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { ImageExecutionTarget } from "../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
+import type { ImageOperationTargetOption } from "../../../../shared/contracts/generated/spaces/ImageOperationTargetOption";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
-import type { ImageExecutionTarget } from "../../contracts/generated/ImageExecutionTarget";
-import type { ImageOperationTargetOption } from "../../contracts/generated/ImageOperationTargetOption";
 const props = defineProps<{
   options: readonly ImageOperationTargetOption[];
   execution: ImageExecutionTarget | undefined;

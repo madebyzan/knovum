@@ -22,6 +22,7 @@ pub(crate) struct ModelDescriptor {
 }
 
 #[derive(Clone, serde::Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct ModelStatus {
     pub installed: bool,

@@ -1,5 +1,5 @@
-import { openSpaceNode } from "../canvas/selection-actions";
-import type { ConversationAttachment } from "../contracts/generated/ConversationAttachment";
+import type { ConversationAttachment } from "../../../shared/contracts/generated/spaces/ConversationAttachment";
+import { openSpaceNode } from "../session/canvas/selection-actions";
 import { useSpaceStore } from "../session/space-store";
 import { previewConversationUpload } from "./conversation-ipc";
 

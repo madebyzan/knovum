@@ -6,9 +6,9 @@ import type { VueKonvaRef } from "vue-konva/core";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Transformer";
 
-import { canvasChromeMetrics } from "../../canvas-chrome-metrics";
-import type { CanvasNodeFrame } from "../../schema/document";
-import type { CanvasPalette } from "../../use-canvas-palette";
+import { canvasChromeMetrics } from "../../core/canvas-chrome-metrics";
+import type { CanvasNodeFrame } from "../../core/schema/document";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import { captureCanvasNodeRefs } from "../interaction/canvas-node-access";
 import type { CanvasSnapGuide } from "../interaction/canvas-snapping";
 import {

@@ -1,7 +1,7 @@
 import { clamp } from "es-toolkit";
 
 import type { WorldBounds } from "../../model/structure/world-bounds";
-import type { CanvasPoint, CanvasViewport } from "../contracts/canvas-editor-port";
+import type { CanvasPoint, CanvasViewport } from "../core/contracts/canvas-editor-port";
 import { boundsCenter } from "./minimap-scene";
 
 export const MINIMAP_DIMENSIONS = {

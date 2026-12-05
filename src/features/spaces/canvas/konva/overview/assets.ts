@@ -2,8 +2,8 @@ import { warn as logWarn } from "@tauri-apps/plugin-log";
 import pLimit from "p-limit";
 
 import { spaceAssetSource, spaceCanvasOverviewSource } from "../../../assets/node-preview-source";
-import { canvasFrameBounds } from "../../canvas-snap-geometry";
-import type { CanvasBounds } from "../../canvas-snap-geometry";
+import { canvasFrameBounds } from "../../core/canvas-snap-geometry";
+import type { CanvasBounds } from "../../core/canvas-snap-geometry";
 import type { CanvasScene, CanvasSceneNode } from "../scene/canvas-scene";
 
 /** The longest side an overview image is kept at: overviews draw nodes small, never at full detail. */

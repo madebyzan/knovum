@@ -4,9 +4,9 @@ import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceRelation } from "../../../model/relations/relation";
 import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
 import type { WorldBounds } from "../../../model/structure/world-bounds";
-import { canvasNodeInteraction } from "../../canvas-node-interaction";
-import type { StructureScene } from "../../document/structure-scene";
-import type { CanvasDocumentV1 } from "../../schema/document";
+import { canvasNodeInteraction } from "../../core/canvas-node-interaction";
+import type { StructureScene } from "../../core/document/structure-scene";
+import type { CanvasDocumentV1 } from "../../core/schema/document";
 import type { CanvasScene, CanvasSceneNode } from "./canvas-scene";
 import { projectSceneRelations, type RelationEndpoint } from "./scene-relations";
 

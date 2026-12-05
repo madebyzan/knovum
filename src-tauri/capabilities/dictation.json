@@ -9,8 +9,8 @@
     "dictation:allow-cancel",
     "dictation:allow-dismiss-transcription",
     "dictation:allow-copy-transcription",
-    "dictation:allow-get-dictation-shortcut",
-    "dictation:allow-set-dictation-shortcut",
-    "dictation:allow-reset-dictation-shortcut"
+    "dictation:allow-get-shortcut",
+    "dictation:allow-set-shortcut",
+    "dictation:allow-reset-shortcut"
   ]
 }

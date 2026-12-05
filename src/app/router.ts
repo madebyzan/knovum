@@ -3,13 +3,13 @@ import { defineAsyncComponent } from "vue";
 import { createRouter, createWebHashHistory } from "vue-router";
 import { toast } from "vue-sonner";
 
-import { useSpaceStore } from "../features/spaces/session/space-store";
+import { commitSpacesNavigation } from "../features/spaces/space-startup";
 import { formatErrorDiagnostic, getErrorMessage } from "../foundation/errors/error-format";
 import { isApplicationLeaveCancelled } from "../shared/contracts/application-leave";
 import { returnToWorkspace } from "./workspace-session";
 
 const voiceLibraryComponent = defineAsyncComponent(
-  () => import("../features/spaces/speech/presentation/VoiceLibrarySettings.vue"),
+  () => import("../features/voices/VoiceLibrarySettings.vue"),
 );
 const extensionsComponent = defineAsyncComponent(
   () => import("../features/extensions/AgentExtensionsSettings.vue"),
@@ -40,7 +40,7 @@ export const router = createRouter({
 router.beforeEach(async (to, from) => {
   if (from.name !== "spaces" || to.name === "spaces") return true;
   try {
-    await useSpaceStore().commitWorkspaceNavigation();
+    await commitSpacesNavigation();
     return true;
   } catch (error) {
     if (!isApplicationLeaveCancelled(error)) {

@@ -5,19 +5,23 @@ import { ref } from "vue";
 
 import { i18n } from "../../../foundation/i18n/instance";
 import { deferred } from "../../../shared/__tests__/support/deferred";
-import { createSpaceNode } from "../canvas/node";
-import { createContextDock } from "../canvas/use-context-dock";
-import { registerDocumentEditCommands } from "../commands/document-edit-commands";
+import { createSpaceNode } from "../canvas/core/node";
+import { createContextDock } from "../canvas/host/use-context-dock";
 import { useSpaceCommands } from "../commands/use-space-commands";
-import { createSpaceNotePayload } from "../document-editing/tiptap-content";
+import { registerDocumentEditCommands } from "../document-editing/document-edit-commands";
+import { registerDocumentSessionAdapter } from "../document-editing/document-session-store";
+import { createSpaceNotePayload } from "../model/tiptap-content";
+import { registerSpaceSessionParticipant } from "../session/session-participants";
 import { useSpaceStore } from "../session/space-store";
-import { registerSpaceSessionParticipant } from "../workspace/session-participants";
+import { registerVideoSessionAdapter } from "../video-editing/video-session-store";
 import { openStoreSpaceTab } from "./support/session-context";
 
 vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
 vi.mock("../enrichment/use-enrichment-job-observation", () => ({ useEnrichmentJobObservation: () => {} }));
 
 it("routes commands and contextual panes to the active work surface", async () => {
+  registerDocumentSessionAdapter();
+  registerVideoSessionAdapter();
   const pinia = createPinia();
   setActivePinia(pinia);
   const store = useSpaceStore();

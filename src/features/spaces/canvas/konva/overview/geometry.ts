@@ -1,5 +1,5 @@
-import { canvasFrameBounds } from "../../canvas-snap-geometry";
-import type { CanvasViewport } from "../../contracts/canvas-editor-port";
+import { canvasFrameBounds } from "../../core/canvas-snap-geometry";
+import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import type { CanvasScene } from "../scene/canvas-scene";
 import { restingRelations } from "../scene/scene-relations";
 

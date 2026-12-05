@@ -4,7 +4,7 @@ import {
   CONTENT_TYPOGRAPHY_SCALE_MAX,
   CONTENT_TYPOGRAPHY_SCALE_MIN,
 } from "../../../model/structure/schema/content-appearance";
-import type { CanvasNodeAppearance, CanvasNodeLayoutV1 } from "../../schema/document";
+import type { CanvasNodeAppearance, CanvasNodeLayoutV1 } from "../../core/schema/document";
 
 export function scaledCanvasTextAppearance(layout: CanvasNodeLayoutV1, width: number): CanvasNodeAppearance {
   const scale = layout.appearance?.typographyScale ?? 1;

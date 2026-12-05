@@ -9,7 +9,7 @@ import { reactive, toRefs } from "vue";
 import {
   preferenceDefaults,
   preferencesSchemaVersion,
-} from "../../shared/contracts/generated/contract-values";
+} from "../../shared/contracts/generated/core/contract-values";
 import { ensureLocaleLoaded, i18n, systemLocale, type AppLocale } from "../i18n/instance";
 import { invokeCommand } from "../ipc/invoke-command";
 import { isApplicationTransitioning } from "../lifecycle/application-transition";

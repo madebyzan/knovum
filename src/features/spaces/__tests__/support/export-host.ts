@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-import { createSpaceNode } from "../../canvas/node";
+import { createSpaceNode } from "../../canvas/core/node";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 
 /** The Tauri surface an export touches: engine commands and the save dialog. */

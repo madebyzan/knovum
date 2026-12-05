@@ -11,7 +11,10 @@ fn recognizes_documented_waiting_states_and_rejects_unknown_status() {
         assert!(parse_status(status).is_ok());
     }
     let error = parse_status("WaitingForever").unwrap_err();
-    assert_eq!(error.code, "invalid_response");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::InvalidResponse
+    );
 }
 
 #[test]
@@ -78,7 +81,10 @@ fn a_second_subject_is_refused_rather_than_dropped() {
         }),
     )
     .expect_err("the API documents one subject holding one picture");
-    assert_eq!(error.code, "capability_not_supported");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::CapabilityNotSupported
+    );
 }
 
 #[test]

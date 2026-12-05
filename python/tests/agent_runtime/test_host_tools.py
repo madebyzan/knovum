@@ -58,7 +58,9 @@ def test_business_child_interrupt_replays_one_durable_intent_after_reopening(tmp
         async with AsyncSqliteSaver.from_conn_string(path) as saver:
             observation = await Execution(AgentExecute.model_validate_json(json.dumps(value)), saver, host).run()
             assert observation.state.value == "interrupted"
-            assert observation.interrupts == [{"type": "child_run", "runId": "existing-child"}]
+            assert [item.model_dump(mode="json", by_alias=True) for item in observation.interrupts] == [
+                {"type": "child_run", "runId": "existing-child"}
+            ]
             assert len(host.intents) == 1
         host.ready = True
         scripts["main"] = [answer("published", message_id="final-answer")]

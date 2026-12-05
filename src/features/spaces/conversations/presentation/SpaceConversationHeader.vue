@@ -11,7 +11,7 @@ import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
-import SpaceContextHeader from "../../workspace/presentation/SpaceContextHeader.vue";
+import SpaceContextHeader from "../../session/presentation/SpaceContextHeader.vue";
 import { useConversationSessionStore } from "../conversation-session-store";
 import SpaceConversationHistory from "./SpaceConversationHistory.vue";
 

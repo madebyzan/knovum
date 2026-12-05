@@ -15,6 +15,10 @@ const featureIsolationRules = featureNames.map((featureName) => ({
 }));
 
 const spacesPresentation = "^src/features/spaces/.+/presentation(?:/|$)";
+const spacesL3 =
+  "commands|conversations|derivation|document-editing|export|image-editing|ingestion|knowledge|media|outline|package|reading|scenes|search|speech|video-editing";
+const spacesPersistence =
+  "^src/features/spaces/(?:canvas/konva/persistence|structure/(?:space-edit-operations|structure-transfer-operations|nodes/node-operations|relations/relation-operations)|credentials/credential-storage|knowledge/persistence|session/(?:scenes/scene-operations|space-operations)|search/global-search)(?:/|$|\\.ts$)";
 
 module.exports = {
   forbidden: [
@@ -75,19 +79,28 @@ module.exports = {
       to: { path: "^src/app(?:/|$)" },
     },
     {
-      name: "presentation-does-not-invoke-application-commands",
+      name: "no-feature-deep-penetration",
+      comment: "App composition may only import top-level public entrypoints of a feature.",
+      from: { path: "^src/(?:app(?:/|$)|KnovumApp\\.vue$|main\\.ts$)", pathNot: "(?:^|/)__tests__/" },
+      to: { path: "^src/features/[^/]+/.+/" },
+    },
+    {
+      name: "presentation-uses-no-ipc-or-persistence",
       comment:
-        "Components and presentation consume capability operations; command transport belongs to its owner.",
-      from: { path: "(?:[.]vue$|^src/shell/|^src/features/[^/]+/.+/presentation/)" },
-      to: { path: "^src/foundation/ipc/invoke-command[.]ts$" },
+        "Components and presentation consume capability operations; IPC transport and persistence belong to their owners.",
+      from: {
+        path: "(?:[.]vue$|^src/shell/|^src/features/[^/]+/.+/presentation/)",
+        pathNot: "(?:^|/)__tests__/",
+      },
+      to: {
+        path: ["^src/foundation/ipc/invoke-command[.]ts$", "/persistence(?:/|$)", "-ipc\\.ts$", "/ipc\\.ts$"],
+      },
     },
     {
       name: "spaces-presentation-does-not-own-persistence",
       comment: "Space presentation consumes capability and query contracts, never persistence adapters.",
       from: { path: spacesPresentation },
-      to: {
-        path: "^src/features/spaces/(?:canvas/persistence|structure/(?:space-edit-operations|structure-transfer-operations)|credentials/credential-storage|knowledge/(?:persistence|relations/relation-operations)|nodes/node-operations|scenes/scene-operations|search/global-search|workspace/space-operations)(?:/|$|\\.ts$)",
-      },
+      to: { path: spacesPersistence },
     },
     {
       name: "spaces-core-does-not-depend-on-presentation",
@@ -99,22 +112,76 @@ module.exports = {
       to: { path: spacesPresentation },
     },
     {
-      name: "spaces-model-is-independent",
-      comment: "Space domain models cannot depend on session, infrastructure adapters, or presentation code.",
-      from: { path: "^src/features/spaces/(?:model|knowledge/model)(?:/|$)" },
+      name: "spaces-model-is-pure-leaf",
+      comment:
+        "Space domain models are pure L0 leaves: zero other Space subdomains, zero IPC, and zero store/query state.",
+      from: { path: "^src/features/spaces/model(?:/|$)", pathNot: "(?:^|/)__tests__/" },
       to: {
         path: [
-          "^src/features/spaces/(?:session|history|package|canvas/persistence|knowledge/persistence)(?:/|$)",
+          "^src/features/spaces/(?!model(?:/|$))",
+          "^src/foundation/ipc(?:/|$)",
+          "^node_modules/(?:pinia|@tanstack)(?:/|$)",
+        ],
+      },
+    },
+    {
+      name: "canvas-core-is-headless",
+      comment:
+        "canvas/core is strictly headless: zero Vue, Pinia, Konva, session, or presentation dependencies.",
+      from: { path: "^src/features/spaces/canvas/core(?:/|$)", pathNot: "(?:^|/)__tests__/" },
+      to: {
+        path: [
+          "^node_modules/(?:vue|pinia|konva|vue-konva|@vueuse)(?:/|$)",
+          "^src/features/spaces/session(?:/|$)",
+          "^src/features/spaces/canvas/(?:host|konva|minimap|workbench)(?:/|$)",
           spacesPresentation,
         ],
       },
     },
     {
+      name: "spaces-l1-does-not-depend-on-upper-layers",
+      comment: "Spaces L1 engines cannot depend on L2-L4 session, canvas UI, features, or workspace.",
+      from: {
+        path: "^src/features/spaces/(?:canvas/core|ai|assets|credentials|enrichment|rich-text|structure|clipboard|canvas-exchange)(?:/|$)",
+        pathNot: "(?:^|/)__tests__/",
+      },
+      to: {
+        path: `^src/features/spaces/(?:session|canvas/(?:host|konva|minimap|workbench)|workspace|${spacesL3})(?:/|$)`,
+      },
+    },
+    {
+      name: "spaces-l2-session-does-not-depend-on-features-or-workbench",
+      comment: "Spaces L2 session store cannot depend on canvas UI host, L3 features, or L4 composition.",
+      from: { path: "^src/features/spaces/session(?:/|$)", pathNot: "(?:^|/)__tests__/" },
+      to: {
+        path: `^src/features/spaces/(?:canvas/(?:host|konva|minimap|workbench)|workspace|${spacesL3})(?:/|$)`,
+      },
+    },
+    {
+      name: "spaces-l2-canvas-host-does-not-depend-on-features-or-workbench",
+      comment: "Spaces L2 canvas host, Konva engine, and minimap cannot depend on L3 features or L4.",
+      from: {
+        path: "^src/features/spaces/canvas/(?:host|konva|minimap)(?:/|$)",
+        pathNot: "(?:^|/)__tests__/",
+      },
+      to: { path: `^src/features/spaces/(?:canvas/workbench|workspace|${spacesL3})(?:/|$)` },
+    },
+    {
+      name: "spaces-l3-features-do-not-depend-on-l4-composition",
+      comment: "Spaces L3 vertical feature slices cannot depend on L4 canvas/workbench or workspace.",
+      from: { path: `^src/features/spaces/(?:${spacesL3})(?:/|$)`, pathNot: "(?:^|/)__tests__/" },
+      to: { path: "^src/features/spaces/(?:canvas/workbench|workspace)(?:/|$)" },
+    },
+    {
+      name: "spaces-canvas-workbench-does-not-depend-on-workspace",
+      comment: "Spaces canvas/workbench cannot depend on top-level workspace composition.",
+      from: { path: "^src/features/spaces/canvas/workbench(?:/|$)", pathNot: "(?:^|/)__tests__/" },
+      to: { path: "^src/features/spaces/workspace(?:/|$)" },
+    },
+    {
       name: "spaces-infrastructure-does-not-depend-on-presentation",
       comment: "Capability-owned repositories and persistence adapters cannot depend on Space UI.",
-      from: {
-        path: "^src/features/spaces/(?:canvas/persistence|structure/(?:space-edit-operations|structure-transfer-operations)|credentials/credential-storage|knowledge/(?:persistence|relations/relation-operations)|nodes/node-operations|scenes/scene-operations|search/global-search|workspace/space-operations)(?:/|$|\\.ts$)",
-      },
+      from: { path: spacesPersistence },
       to: { path: spacesPresentation },
     },
     {
@@ -131,26 +198,31 @@ module.exports = {
     },
     {
       name: "spaces-business-does-not-depend-on-konva-implementation",
-      comment: "Only the neutral canvas host may assemble the Konva implementation.",
+      comment: "Only the neutral canvas host inside konva may assemble the Konva implementation.",
       from: {
-        path: "^src/features/spaces/(?!(?:canvas/host|canvas/konva)(?:/|$))",
+        path: "^src/features/spaces/(?!canvas/konva(?:/|$))",
         pathNot: "(?:^|/)__tests__/",
       },
-      to: { path: "^src/features/spaces/canvas/konva(?:/|$)" },
+      to: {
+        path: "^src/features/spaces/canvas/konva/(?!host/CanvasSurfaceHost[.]vue$|canvas-overlay-camera[.]ts$|viewport-zoom[.]ts$|persistence/)",
+      },
     },
     {
       name: "canvas-host-only-assembles-the-konva-surface",
       comment: "The neutral host may assemble the adapter entry component, never its internals.",
-      from: { path: "^src/features/spaces/canvas/host(?:/|$)" },
+      from: { path: "^src/features/spaces/canvas/konva/host(?:/|$)" },
       to: {
-        path: "^src/features/spaces/canvas/konva/(?!KonvaCanvasSurface[.]vue$)",
+        path: "^src/features/spaces/canvas/konva/(?!KonvaCanvasSurface[.]vue$|host/|canvas-overlay-camera[.]ts$|persistence/)",
       },
     },
     {
       name: "konva-adapter-does-not-own-canvas-exchange",
       comment:
         "The Konva adapter implements neutral canvas editing and never parses or serializes exchange formats.",
-      from: { path: "^src/features/spaces/canvas/konva(?:/|$)" },
+      from: {
+        path: "^src/features/spaces/canvas/konva(?:/|$)",
+        pathNot: "^src/features/spaces/canvas/konva/host(?:/|$)",
+      },
       to: { path: "^src/features/spaces/canvas-exchange(?:/|$)" },
     },
     {
@@ -161,7 +233,7 @@ module.exports = {
     {
       name: "spaces-capability-budgets-do-not-depend-on-session",
       from: {
-        path: "^src/features/spaces/(?:assets/(?:concurrency-budget|import-transfer|processing-scheduler)|media/(?:inference-budget|actions))[.]ts$",
+        path: "^src/features/spaces/(?:ingestion/files/(?:concurrency-budget|import-transfer|processing-scheduler)|media/(?:inference-budget|actions))[.]ts$",
       },
       to: { path: "^src/features/spaces/session/" },
     },

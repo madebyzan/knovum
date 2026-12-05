@@ -2,8 +2,8 @@ import { Editor } from "@tiptap/core";
 import { StarterKit } from "@tiptap/starter-kit";
 import { describe, expect, it } from "vitest";
 
-import { createSpaceCodeBlockExtension } from "../tiptap-code-block";
-import { handleCodeBlockIndent } from "../tiptap-code-block-indent";
+import { createSpaceCodeBlockExtension } from "../../rich-text/tiptap-code-block";
+import { handleCodeBlockIndent } from "../../rich-text/tiptap-code-block-indent";
 
 function createCodeEditor(code: string) {
   return new Editor({

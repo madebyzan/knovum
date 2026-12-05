@@ -1,5 +1,5 @@
 import { i18n } from "../../../foundation/i18n/instance";
-import type { SpaceMediaAnalysisLabels } from "./actions";
+import type { SpaceMediaAnalysisLabels } from "../session/media/actions";
 
 export function spaceMediaAnalysisLabels(): SpaceMediaAnalysisLabels {
   const t = i18n.global.t;

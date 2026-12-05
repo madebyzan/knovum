@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { DYNAMIC_LOCALE_KEYS, DYNAMIC_LOCALE_KEY_PREFIXES } from "../locales/dynamic-keys";
+import { DYNAMIC_LOCALE_KEYS, DYNAMIC_LOCALE_KEY_PREFIXES } from "../../../locales/dynamic-keys";
 import { readAllLocaleMessages, readLocaleFragments } from "./support/read-locales";
 
 type LocaleTree = { readonly [key: string]: LocaleTree | string };
@@ -31,7 +31,10 @@ describe("dynamic locale exceptions", () => {
       }
     }
     const invalidPrefixes = prefixes.filter(
-      (prefix) => !prefix.endsWith(".") || ![...englishKeys].some((key) => key.startsWith(prefix)),
+      (prefix) =>
+        !prefix.endsWith(".") ||
+        prefix.split(".").filter(Boolean).length < 2 ||
+        ![...englishKeys].some((key) => key.startsWith(prefix)),
     );
 
     expect(duplicatePrefixes).toEqual([]);

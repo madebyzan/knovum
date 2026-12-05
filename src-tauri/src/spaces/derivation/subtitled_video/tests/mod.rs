@@ -71,7 +71,7 @@ fn splits_long_cjk_and_latin_cues_into_broadcast_ass_events() {
     assert!(ass.contains("PlayResX: 1280"));
     assert!(ass.contains("PlayResY: 720"));
     assert!(ass.contains("WrapStyle: 0"));
-    assert!(ass.contains(crate::desktop::system_font::SYSTEM_SANS_FAMILY));
+    assert!(ass.contains(crate::foundation::system_font::SYSTEM_SANS_FAMILY));
     let dialogues: Vec<_> = ass.lines().filter(|l| l.starts_with("Dialogue:")).collect();
     assert!(dialogues.len() >= 2, "long Latin cue must split: {ass}");
 

@@ -8,7 +8,7 @@ use tauri::AppHandle;
 
 #[derive(Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct ImageSelectionPreviewRequest {
     pub id: String,
     pub space_id: String,
@@ -22,13 +22,20 @@ pub(crate) struct ImageSelectionPreviewRequest {
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct ImageSelectionPreview {
     pub mask_png_base64: String,
 }
 
 #[tauri::command]
-pub(crate) async fn preview_image_selection(
+pub async fn preview_image_selection(
+    app: AppHandle,
+    request: ImageSelectionPreviewRequest,
+) -> Result<ImageSelectionPreview, AppError> {
+    preview_image_selection_impl(app, request).await
+}
+
+async fn preview_image_selection_impl(
     app: AppHandle,
     request: ImageSelectionPreviewRequest,
 ) -> Result<ImageSelectionPreview, AppError> {

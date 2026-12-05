@@ -476,3 +476,95 @@ async fn speech_schema_accepts_moss_reference_and_full_separation() {
     .await
     .expect("48 kHz separation");
 }
+
+#[tokio::test]
+async fn update_fts_triggers_guard_indexed_columns() {
+    let pool = migrated().await;
+    let virtual_tables: Vec<String> = sqlx::query_scalar(
+        "SELECT name FROM sqlite_master WHERE type='table' AND sql LIKE 'CREATE VIRTUAL TABLE%'",
+    )
+    .fetch_all(&pool)
+    .await
+    .expect("virtual tables");
+    let triggers: Vec<(String, String)> =
+        sqlx::query_as("SELECT name, sql FROM sqlite_master WHERE type='trigger'")
+            .fetch_all(&pool)
+            .await
+            .expect("triggers");
+    let mut unguarded = Vec::new();
+    for (name, sql) in triggers {
+        let normalized = sql
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .to_ascii_uppercase();
+        if !normalized.contains("AFTER UPDATE") {
+            continue;
+        }
+        if !virtual_tables.iter().any(|vt| sql.contains(vt)) {
+            continue;
+        }
+        if !normalized.contains("UPDATE OF ") && !normalized.contains(" WHEN ") {
+            unguarded.push(name);
+        }
+    }
+    assert_eq!(unguarded, Vec::<String>::new());
+}
+
+#[tokio::test]
+async fn space_foreign_keys_cascade_on_delete() {
+    let pool = migrated().await;
+    let mut non_cascading = Vec::new();
+    for table in table_names(&pool).await {
+        if table == "spaces" || TOMBSTONE_TABLES.contains(&table.as_str()) {
+            continue;
+        }
+        for key in sqlx::query("SELECT * FROM pragma_foreign_key_list($1)")
+            .bind(&table)
+            .fetch_all(&pool)
+            .await
+            .expect("foreign keys")
+        {
+            let from: String = key.get("from");
+            let target: String = key.get("table");
+            let on_delete: String = key.get("on_delete");
+            if from == "space_id" && target == "spaces" && on_delete != "CASCADE" {
+                non_cascading.push(format!("{table}(space_id -> {on_delete})"));
+            }
+        }
+    }
+    assert_eq!(non_cascading, Vec::<String>::new());
+}
+
+#[test]
+fn every_post_baseline_migration_has_upgrade_coverage() {
+    let manifest_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let migrations_dir = manifest_dir.join("src/spaces/db/migrations");
+    let upgrades_src =
+        std::fs::read_to_string(manifest_dir.join("src/spaces/db/tests/upgrades.rs"))
+            .expect("read upgrades.rs");
+    let mut uncovered = Vec::new();
+    for entry in std::fs::read_dir(&migrations_dir)
+        .expect("read migrations dir")
+        .flatten()
+    {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let Some(version_str) = name.split('_').next() else {
+            continue;
+        };
+        let Ok(version) = version_str.parse::<i64>() else {
+            continue;
+        };
+        // Migrations 9..=12 were batched onto the shipped(8) upgrade test before the next release.
+        if version <= 1 || (10..=12).contains(&version) {
+            continue;
+        }
+        let prev = version - 1;
+        if !upgrades_src.contains(&format!("shipped({prev})")) {
+            uncovered.push(format!(
+                "{name} (missing shipped({prev}) test in upgrades.rs)"
+            ));
+        }
+    }
+    assert_eq!(uncovered, Vec::<String>::new());
+}

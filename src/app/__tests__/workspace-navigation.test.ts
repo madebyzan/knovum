@@ -11,8 +11,8 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@tauri-apps/plugin-log", () => ({ error: mocks.logError }));
 vi.mock("vue-sonner", () => ({ toast: { error: mocks.toastError } }));
-vi.mock("../../features/spaces/session/space-store", () => ({
-  useSpaceStore: () => ({ commitWorkspaceNavigation: mocks.commit }),
+vi.mock("../../features/spaces/space-startup", () => ({
+  commitSpacesNavigation: mocks.commit,
 }));
 vi.mock("../../features/spaces/SpaceView.vue", () => ({ default: { render: () => null } }));
 vi.mock("../../features/settings/SettingsView.vue", () => ({ default: { render: () => null } }));

@@ -1,10 +1,13 @@
 use std::{collections::BTreeSet, path::PathBuf};
 
 use crate::foundation::app_error::AppError;
-use crate::spaces::assets::{
-    access, enrichment, external_open, files,
-    image::{document, preview},
-    reclamation,
+use crate::spaces::{
+    assets::{
+        access, external_open, files,
+        image::{document, preview},
+        reclamation,
+    },
+    enrichment,
 };
 
 #[tauri::command]
@@ -52,17 +55,6 @@ pub async fn open_asset_at_location(
     Ok((crate::foundation::blocking::run(move || {
         let canonical = access::authorize_spaces_asset(&app, &PathBuf::from(source_path))?;
         external_open::open_at_location(&canonical, location)
-    })
-    .await)?)
-}
-
-#[tauri::command]
-pub async fn duplicate_asset(
-    app: tauri::AppHandle,
-    source_path: String,
-) -> Result<String, AppError> {
-    Ok((crate::foundation::blocking::run(move || {
-        files::duplicate_asset(&app, PathBuf::from(source_path))
     })
     .await)?)
 }

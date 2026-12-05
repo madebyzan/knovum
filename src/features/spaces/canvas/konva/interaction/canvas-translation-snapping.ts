@@ -1,4 +1,4 @@
-import { boundsPoints, type CanvasBounds, translateCanvasBounds } from "../../canvas-snap-geometry";
+import { boundsPoints, type CanvasBounds, translateCanvasBounds } from "../../core/canvas-snap-geometry";
 import { nearestSortedCanvasSnap, type CanvasSnapGuide } from "./canvas-snapping";
 import type { CanvasTranslationSnapIndex } from "./canvas-translation-snap-index";
 import { spacingSnap } from "./spacing-snap";

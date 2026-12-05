@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { centeredCrop, defaultImageEdit, nextQuarterTurn } from "../../model/media/image-edit";
 import { validateSpaceNodePayload } from "../../model/nodes/node-validation";
-import { centeredCrop, defaultImageEdit, nextQuarterTurn } from "../image-edit";
 
 describe("canvas image editing", () => {
   it("creates centered physical-aspect crops", () => {

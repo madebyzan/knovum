@@ -1,14 +1,14 @@
 import { flushPromises, shallowMount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
-import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/AiConnectionSettings";
-import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ProviderDescriptor";
+import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
+import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
-import AiConnectionCredentialField from "../components/AiConnectionCredentialField.vue";
-import AiConnectionEditor from "../components/AiConnectionEditor.vue";
-import AiConnectionEndpointPresets from "../components/AiConnectionEndpointPresets.vue";
+import AiConnectionCredentialField from "../presentation/AiConnectionCredentialField.vue";
+import AiConnectionEditor from "../presentation/AiConnectionEditor.vue";
+import AiConnectionEndpointPresets from "../presentation/AiConnectionEndpointPresets.vue";
 
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 

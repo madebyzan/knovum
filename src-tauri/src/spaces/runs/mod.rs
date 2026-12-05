@@ -7,10 +7,10 @@ mod contracts;
 mod desktop_tasks;
 pub(crate) use desktop_tasks::snapshot as desktop_tasks;
 mod events;
+pub(super) mod execution;
 mod intervention;
 pub(crate) mod live_activity;
 pub(crate) mod observation;
-pub(crate) mod observe;
 mod repository;
 mod retry;
 mod run_rows;
@@ -25,7 +25,9 @@ pub(crate) use children::{child_settlement, drain_children, wait_for_children};
 pub(crate) use contracts::{RunKind, RunObservation, RunState, StepState, WaitReason};
 pub(crate) use events::append_event;
 pub use events::RunEventKind;
+#[cfg(any(test, feature = "contract-codegen"))]
 pub use live_activity::RunActivity;
+#[cfg(any(test, feature = "contract-codegen"))]
 pub(crate) use observation::{RunEvent, StepObservation};
 pub(crate) use repository::{
     create_run_in_transaction, load_run, request_cancellation_in_transaction, transition_run,
@@ -56,21 +58,50 @@ pub(crate) async fn request_resume(pool: &sqlx::SqlitePool, run_id: &str) -> Res
     repository::request_control(pool, run_id, "resume").await
 }
 
-#[tauri::command]
-pub async fn list_runs(
-    app: tauri::AppHandle,
-    space_id: String,
-) -> Result<Vec<RunObservation>, AppError> {
-    Ok((repository::list_runs(crate::spaces::db::pool(&app).await?, &space_id).await)?)
+pub(crate) async fn enter_intervention_wait(
+    pool: &sqlx::SqlitePool,
+    run_id: &str,
+    reason: &str,
+) -> Result<(), String> {
+    let waiting = sqlx::query(
+        "UPDATE spaces_runs SET state='waiting',wait_reason=$1,state_version=state_version+1 \
+         WHERE id=$2 AND completed_at IS NULL AND cancel_requested_at IS NULL \
+         AND pause_requested_at IS NULL",
+    )
+    .bind(reason)
+    .bind(run_id)
+    .execute(pool)
+    .await
+    .map_err(crate::spaces::db::sql_error)?;
+    crate::spaces::db::require_one(waiting, "conversation-tool-run-inactive")?;
+    announce_change();
+    Ok(())
 }
 
-#[tauri::command]
-pub async fn get_run(app: tauri::AppHandle, run_id: String) -> Result<RunObservation, AppError> {
+pub(crate) async fn resume_from_intervention_wait(
+    pool: &sqlx::SqlitePool,
+    run_id: &str,
+) -> Result<(), String> {
+    let resumed = sqlx::query(
+        "UPDATE spaces_runs SET state='running',wait_reason=NULL,state_version=state_version+1 \
+         WHERE id=$1 AND state IN ('waiting','running') AND completed_at IS NULL \
+         AND cancel_requested_at IS NULL AND pause_requested_at IS NULL",
+    )
+    .bind(run_id)
+    .execute(pool)
+    .await
+    .map_err(crate::spaces::db::sql_error)?;
+    crate::spaces::db::require_one(resumed, "conversation-tool-run-inactive")
+}
+
+pub(crate) async fn get_run(
+    app: tauri::AppHandle,
+    run_id: String,
+) -> Result<RunObservation, AppError> {
     Ok((load_run(crate::spaces::db::pool(&app).await?, &run_id).await)?)
 }
 
-#[tauri::command]
-pub async fn retry_run(
+pub(crate) async fn retry_run(
     app: tauri::AppHandle,
     run_id: String,
     step_ids: Vec<String>,
@@ -96,32 +127,6 @@ pub async fn list_run_events(
         crate::spaces::db::pool(&app).await?,
         &run_id,
         after_sequence,
-    )
-    .await)?)
-}
-
-#[tauri::command]
-pub async fn get_run_diagnostics(
-    app: tauri::AppHandle,
-    run_id: String,
-) -> Result<serde_json::Value, AppError> {
-    Ok((observation::diagnostic_bundle(crate::spaces::db::pool(&app).await?, &run_id).await)?)
-}
-
-#[tauri::command]
-pub async fn decide_run_step_review(
-    app: tauri::AppHandle,
-    step_id: String,
-    expected_version: i64,
-    reviewed_revision: String,
-    approved: bool,
-) -> Result<(), AppError> {
-    Ok((intervention::decide_review(
-        crate::spaces::db::pool(&app).await?,
-        &step_id,
-        expected_version,
-        &reviewed_revision,
-        approved,
     )
     .await)?)
 }

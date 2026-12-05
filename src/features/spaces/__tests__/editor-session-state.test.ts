@@ -1,9 +1,9 @@
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, expect, it } from "vitest";
 
-import { createSpaceNode } from "../canvas/node";
+import { createSpaceNode } from "../canvas/core/node";
 import { useDocumentSessionStore } from "../document-editing/document-session-store";
-import { createSpaceNotePayload } from "../document-editing/tiptap-content";
+import { createSpaceNotePayload } from "../model/tiptap-content";
 import { createVideoEditProject } from "../video-editing/project";
 import { useVideoSessionStore } from "../video-editing/video-session-store";
 

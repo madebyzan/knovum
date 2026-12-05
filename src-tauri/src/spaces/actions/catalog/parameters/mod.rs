@@ -28,7 +28,7 @@ macro_rules! schema {
 /// Binary or plain-text document format produced by deterministic document rendering.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize, JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) enum RenderDocumentFormat {
     Pdf,
     Docx,
@@ -59,7 +59,7 @@ impl RenderDocumentFormat {
     Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize, JsonSchema, ts_rs::TS,
 )]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) enum DocumentOutputFormat {
     #[default]
     Markdown,
@@ -109,7 +109,7 @@ pub(crate) struct RenderDocumentParameters {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) enum CreateNodeKind {
     Note,
     Markdown,

@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { difference, isPlainObject } from "es-toolkit";
 import { describe, expect, it } from "vitest";
 
-import { preferenceLocales } from "../../../shared/contracts/generated/contract-values";
-import { DYNAMIC_LOCALE_KEYS, DYNAMIC_LOCALE_KEY_PREFIXES } from "../locales/dynamic-keys";
+import { DYNAMIC_LOCALE_KEYS, DYNAMIC_LOCALE_KEY_PREFIXES } from "../../../locales/dynamic-keys";
+import { preferenceLocales } from "../../../shared/contracts/generated/core/contract-values";
 import { readAllLocaleMessages, readLocaleFragments } from "./support/read-locales";
 
 type LocaleTree = { readonly [key: string]: LocaleTree | string };
@@ -17,7 +17,7 @@ function readProductSources(): readonly string[] {
     if (!entry.isFile() || !/\.(?:ts|vue)$/u.test(entry.name)) continue;
     const normalized = join(entry.parentPath, entry.name).replaceAll("\\", "/");
     if (
-      normalized.startsWith("src/foundation/i18n/locales/") ||
+      normalized.startsWith("src/locales/") ||
       normalized.includes("/__tests__/") ||
       normalized.includes("/tests/") ||
       normalized.endsWith(".test.ts") ||

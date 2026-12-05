@@ -15,6 +15,7 @@ pub struct CompletionRequest {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "snake_case")]
 pub enum EditorTransformAction {
     Custom,
@@ -40,6 +41,7 @@ pub enum EditorTransformAction {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct CompletionOutput {
     pub text: String,
@@ -49,6 +51,7 @@ pub struct CompletionOutput {
 }
 
 #[derive(Debug, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(tag = "event", rename_all = "snake_case")]
 pub enum CompletionStreamEvent {
     Started {

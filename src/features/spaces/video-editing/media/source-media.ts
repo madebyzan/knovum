@@ -1,6 +1,6 @@
 import { ALL_FORMATS, Input, UrlSource, type InputVideoTrack } from "mediabunny";
 
-import { versionedMediaSource } from "../../media/media-element-source";
+import { versionedMediaSource } from "../../../../foundation/media/media-element-source";
 import type { VideoMaterialNode } from "../material";
 import type { VideoAsset } from "../project";
 import { assetIdentity, createAssetCache } from "./asset-cache";

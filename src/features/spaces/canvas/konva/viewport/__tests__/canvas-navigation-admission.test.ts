@@ -3,7 +3,7 @@ import type Konva from "konva";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { defineComponent, shallowRef } from "vue";
 
-import type { CanvasViewport } from "../../../contracts/canvas-editor-port";
+import type { CanvasViewport } from "../../../core/contracts/canvas-editor-port";
 import { useStageViewport } from "../use-stage-viewport";
 
 it("keeps an empty camera fixed, then accepts navigation when an object exists", () => {

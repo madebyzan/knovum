@@ -3,6 +3,7 @@ use crate::ai::contracts::EditorTransformAction;
 use serde::Deserialize;
 
 #[derive(Debug, Clone, Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EditorContextReference {
     pub node_id: String,
@@ -11,6 +12,7 @@ pub struct EditorContextReference {
 }
 
 #[derive(Debug, Clone, Default, Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EditorDocumentContext {
     #[serde(default)]
@@ -31,6 +33,7 @@ pub struct EditorDocumentContext {
 }
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EditorTransformCommandRequest {
     pub target: TaskTargetSelection,
@@ -48,6 +51,7 @@ pub struct EditorTransformCommandRequest {
 }
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TranslationCommandRequest {
     pub execution_target: TaskTargetSelection,
@@ -56,6 +60,7 @@ pub struct TranslationCommandRequest {
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum NarrationPreparationMode {
     Clean,
@@ -63,6 +68,7 @@ pub enum NarrationPreparationMode {
 }
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct NarrationPreparationCommandRequest {
     pub target: TaskTargetSelection,

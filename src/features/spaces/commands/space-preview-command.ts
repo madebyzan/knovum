@@ -1,8 +1,8 @@
 import type { AppCommand } from "../../../shared/contracts/app-command";
 import { previewSpaceAsset } from "../assets/asset-preview";
-import { openSpaceNode } from "../canvas/selection-actions";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { isSpaceManagedAssetPayload } from "../model/nodes/capabilities";
+import { openSpaceNode } from "../session/canvas/selection-actions";
 
 export function spacePreviewCommand(
   nodes: readonly SpaceCanvasNode[],

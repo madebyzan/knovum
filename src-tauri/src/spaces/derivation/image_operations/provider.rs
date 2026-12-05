@@ -42,8 +42,7 @@ fn instruction(operation: &ImageOperation) -> Result<String, AppError> {
         | ImageOperation::RemoveBackground
         | ImageOperation::ExtractSelection { .. }
         | ImageOperation::RemoveSelectedObject { .. }
-        | ImageOperation::GenerateDepth => Err(AppError::new(
-            "capability_not_supported",
+        | ImageOperation::GenerateDepth => Err(AppError::new(crate::foundation::app_error::AppErrorCode::CapabilityNotSupported,
             "This image operation runs on the local engine, not on a model",
         )),
     }

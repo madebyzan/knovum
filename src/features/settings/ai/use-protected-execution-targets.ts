@@ -3,7 +3,7 @@ import { storeToRefs } from "pinia";
 import { computed } from "vue";
 
 import { useAiSettingsStore } from "../../../foundation/ai/ai-settings-store";
-import type { TaskTarget } from "../../../shared/contracts/generated/TaskTarget";
+import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 
 export function useProtectedExecutionTargets() {
   const { settings } = storeToRefs(useAiSettingsStore());

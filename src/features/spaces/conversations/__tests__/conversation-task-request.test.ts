@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { TaskTarget } from "../../../../shared/contracts/generated/TaskTarget";
+import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import { conversationTaskRequest } from "../conversation-task-request";
 
 describe("Agent conversation submission", () => {

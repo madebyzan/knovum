@@ -107,7 +107,7 @@ pub fn cancel_plugin_operation(job_id: String) -> AppResult<()> {
         .map_err(|error| error.to_string())?;
     if *committing {
         return Err(AppError::new(
-            "plugin_operation_committing",
+            crate::foundation::app_error::AppErrorCode::PluginOperationCommitting,
             "Plugin operation is already committing",
         ));
     }

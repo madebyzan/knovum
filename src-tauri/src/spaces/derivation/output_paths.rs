@@ -21,11 +21,6 @@ pub(crate) fn reserve(app: &AppHandle, prefix: &str, extension: &str) -> Result<
 }
 
 #[tauri::command]
-pub fn allocate_visualization_output_path(app: AppHandle) -> Result<String, AppError> {
-    Ok((reserve(&app, "generated", "png"))?)
-}
-
-#[tauri::command]
 pub fn allocate_video_edit_output_path(app: AppHandle) -> Result<String, AppError> {
     Ok(reserve(&app, "edited", "mp4")?)
 }

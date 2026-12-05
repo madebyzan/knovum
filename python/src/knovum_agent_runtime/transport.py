@@ -13,19 +13,9 @@ from uuid import uuid4
 
 from pydantic import BaseModel
 
-MAX_FRAME_BYTES = 32 * 1024 * 1024
-MAX_PENDING_REQUESTS = 64
+from knovum_agent_runtime.contracts.values import MAX_FRAME_BYTES, MAX_PENDING_REQUESTS, RPC_METHODS
+
 Handler = Callable[[str, Any], Awaitable[Any]]
-_DIAGNOSTIC_METHODS = frozenset(
-    {
-        "agentRuntime.control",
-        "agentRuntime.execute",
-        "agentRuntime.initialize",
-        "agentRuntime.projection",
-        "agentRuntime.pruneThreads",
-        "agentRuntime.shutdown",
-    }
-)
 
 
 class HostRejected(RuntimeError):
@@ -49,9 +39,15 @@ def reject_nonfinite(value: str) -> NoReturn:
 
 
 class Peer:
-    def __init__(self, source: IO[bytes] = sys.stdin.buffer, sink: IO[bytes] = sys.stdout.buffer) -> None:
+    def __init__(
+        self,
+        source: IO[bytes] = sys.stdin.buffer,
+        sink: IO[bytes] = sys.stdout.buffer,
+        diagnostic_methods: frozenset[str] = RPC_METHODS,
+    ) -> None:
         self.source = source
         self.sink = sink
+        self._diagnostic_methods = diagnostic_methods
         self._pending: dict[str, asyncio.Future[Any]] = {}
         self._writer = asyncio.Lock()
         self._closed = asyncio.Event()
@@ -188,7 +184,7 @@ class Peer:
         if self._shutdown_task is asyncio.current_task():
             self.close()
         if failure is not None:
-            _report_handler_failure(value["method"], failure)
+            _report_handler_failure(value["method"], failure, self._diagnostic_methods)
 
     def _handler_done(self, task: asyncio.Task[None]) -> None:
         self._handlers.discard(task)
@@ -207,10 +203,10 @@ class Peer:
         self.sink.flush()
 
 
-def _report_handler_failure(method: str, error: Exception) -> None:
+def _report_handler_failure(method: str, error: Exception, diagnostic_methods: frozenset[str]) -> None:
     diagnostic = {
         "event": "agent_runtime_request_failed",
-        "method": method if method in _DIAGNOSTIC_METHODS else "unknown",
+        "method": method if method in diagnostic_methods else "unknown",
         "exceptionType": _symbol(f"{type(error).__module__}.{type(error).__qualname__}"),
         "frames": [
             {"file": _symbol(Path(frame.filename).name), "line": frame.lineno}
