@@ -1,0 +1,10 @@
+{
+  "tauriSecurity": {
+    "tauriDir": "src-tauri",
+    "allowedConnectOrigins": ["http://ipc.localhost", "http://asset.localhost", "ipc:"],
+    "untrustedWebviews": ["external-reader-webview"],
+    "allowRemoteCapabilities": false,
+    "allowWebviewSql": false,
+    "forbidLegacyPermissionsDir": true
+  }
+}
