@@ -4,14 +4,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
+import { MAX_VUE_NON_BLANK_LINES, checkSourceContent } from "./frontend-content-rules.mjs";
 import {
-  MAX_VUE_NON_BLANK_LINES,
   checkDirectoryName,
-  checkSourceContent,
   checkTestFilename,
   checkTsFilename,
   checkVueFilename,
-} from "./frontend-rules.mjs";
+} from "./frontend-naming-rules.mjs";
 
 function toPosix(root, absPath) {
   return path.relative(root, absPath).split(path.sep).join("/");

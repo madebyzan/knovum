@@ -52,10 +52,9 @@ SQLx applies pending migrations before the repository pool becomes available, an
 it cannot explain.
 
 A changed checksum means a migration that had already shipped was edited. Restore that file: the
-shipped history is frozen, and the fix is a new numbered migration
-([data-ownership.md](data-ownership.md) §Migration policy). A recorded version this binary does not
-carry means the database was written by a newer release — install that release again; do not try to
-make an older binary accept it.
+shipped history is frozen, and the fix is a new numbered migration. A recorded version this binary
+does not carry means the database was written by a newer release — install that release again; do
+not try to make an older binary accept it.
 
 Neither case is resolved by deleting a library. Never tell a user to remove `spaces.db`, and never
 add a repair migration, compatibility reader, or parallel schema path.
