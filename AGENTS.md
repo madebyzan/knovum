@@ -15,14 +15,14 @@ Architectural layering, naming, file budgets, dead contracts, Tauri capabilities
 
 ## 2. Authoritative Map (Jump Straight Here)
 
-| Concern | Single Owner |
-| --- | --- |
-| Frontend macro layers | `src/app/` → `shell/` → `features/{spaces,voices,settings,extensions,dictation}/` → `foundation/` → `shared/{contracts/generated,ui,rich-content}/` |
-| WebView OS & typed IPC | `src/foundation/desktop/`, `src/foundation/ipc/{invoke-command,listen-event}.ts` (never import `@tauri-apps/*` in `.vue` or `presentation/`) |
-| Rust L0–L5 acyclic DAG | `L5 app/` → `L4 desktop/,backup/` → `L3 spaces/,voices/,dictation/` → `L2 ai/,documents/,media/,images/,local_resources/,extensions/,external_agents/,agent_runtime/` → `L1 sqlite.rs,secrets/,preferences/,object_storage/` → `L0 foundation/` |
-| Tauri command registry & ACLs | `src-tauri/src/foundation/tauri_commands.rs`, `src-tauri/src/spaces/command_registry/declarations.rs`, `src-tauri/capabilities/*.json` |
+| Concern                          | Single Owner                                                                                                                                                                                                                                                                                                                |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend macro layers            | `src/app/` → `shell/` → `features/{spaces,voices,settings,extensions,dictation}/` → `foundation/` → `shared/{contracts/generated,ui,rich-content}/`                                                                                                                                                                         |
+| WebView OS & typed IPC           | `src/foundation/desktop/`, `src/foundation/ipc/{invoke-command,listen-event}.ts` (never import `@tauri-apps/*` in `.vue` or `presentation/`)                                                                                                                                                                                |
+| Rust L0–L5 acyclic DAG           | `L5 app/` → `L4 desktop/,backup/` → `L3 spaces/,voices/,dictation/` → `L2 ai/,documents/,media/,images/,local_resources/,extensions/,external_agents/,agent_runtime/` → `L1 sqlite.rs,secrets/,preferences/,object_storage/` → `L0 foundation/`                                                                             |
+| Tauri command registry & ACLs    | `src-tauri/src/foundation/tauri_commands.rs`, `src-tauri/src/spaces/command_registry/declarations.rs`, `src-tauri/capabilities/*.json`                                                                                                                                                                                      |
 | Declarative extension registries | `LocalModelManifest` (`src-tauri/src/local_resources/manifest*.rs`), `ProviderDescriptor` (`src-tauri/src/ai/providers/descriptors.rs`), `ContentKindRegistry` (`src/features/spaces/model/content-kind-registry.ts`), `canvas-node-renderer-registry` (`src/features/spaces/canvas/host/canvas-node-renderer-registry.ts`) |
-| Shipped SQLite migrations | `src-tauri/src/spaces/db/migrations/*.sql` (upgrade tests: `src-tauri/src/spaces/db/tests/upgrades.rs`) |
+| Shipped SQLite migrations        | `src-tauri/src/spaces/db/migrations/*.sql` (upgrade tests: `src-tauri/src/spaces/db/tests/upgrades.rs`)                                                                                                                                                                                                                     |
 
 ## 3. High-Impact Change Recipes
 

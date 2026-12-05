@@ -4,12 +4,12 @@ This directory contains 4 self-contained, zero-dependency Agent Skills distilled
 
 ## Catalog
 
-| Skill | Scope | Deterministic Scripts |
-| ----- | ----- | --------------------- |
-| [`sqlite-migration-guard`](./sqlite-migration-guard/SKILL.md) | SQLite / SQLx / Diesel: append-only migration freeze (working-tree + committed, flat or nested), surviving FTS5 trigger guard, upgrade checks | `check-migration-immutability.mjs`, `audit-sqlite-schema.mjs` |
-| [`tauri-desktop-hardening`](./tauri-desktop-hardening/SKILL.md) | Tauri 2 + Rust desktop apps: CSP (string/object/null) & capability hardening, OS-crate target gating, WebView2 async deadlock guard, secrets & packaging | `audit-tauri-security.mjs`, `audit-tauri-commands.mjs` |
-| [`i18n-catalog-governance`](./i18n-catalog-governance/SKILL.md) | Multi-locale JSON catalogs (`vue-i18n`-style `{var}` & pipe plurals): single-file or nested layouts, BCP-47 casing, plurals, dead keys | `audit-i18n-catalog.mjs` |
-| [`architecture-guardrails`](./architecture-guardrails/SKILL.md) | Universal: layering, cycle-breaking, naming anti-entropy, file budgets, Rust/Python layout, post-refactor doc link/glossary integrity | `audit-frontend-structure.mjs`, `audit-file-budget.mjs`, `audit-module-layout.mjs`, `check-docs-integrity.mjs` |
+| Skill                                                           | Scope                                                                                                                                                    | Deterministic Scripts                                                                                          |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [`sqlite-migration-guard`](./sqlite-migration-guard/SKILL.md)   | SQLite / SQLx / Diesel: append-only migration freeze (working-tree + committed, flat or nested), surviving FTS5 trigger guard, upgrade checks            | `check-migration-immutability.mjs`, `audit-sqlite-schema.mjs`                                                  |
+| [`tauri-desktop-hardening`](./tauri-desktop-hardening/SKILL.md) | Tauri 2 + Rust desktop apps: CSP (string/object/null) & capability hardening, OS-crate target gating, WebView2 async deadlock guard, secrets & packaging | `audit-tauri-security.mjs`, `audit-tauri-commands.mjs`                                                         |
+| [`i18n-catalog-governance`](./i18n-catalog-governance/SKILL.md) | Multi-locale JSON catalogs (`vue-i18n`-style `{var}` & pipe plurals): single-file or nested layouts, BCP-47 casing, plurals, dead keys                   | `audit-i18n-catalog.mjs`                                                                                       |
+| [`architecture-guardrails`](./architecture-guardrails/SKILL.md) | Universal: layering, cycle-breaking, naming anti-entropy, file budgets, Rust/Python layout, post-refactor doc link/glossary integrity                    | `audit-frontend-structure.mjs`, `audit-file-budget.mjs`, `audit-module-layout.mjs`, `check-docs-integrity.mjs` |
 
 ## Portability & Design Contract
 
