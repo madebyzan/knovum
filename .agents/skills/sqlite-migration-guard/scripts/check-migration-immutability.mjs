@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-const DEFAULT_GLOBS = ["migrations/*.sql", ":(glob)**/migrations/*.sql"];
+const DEFAULT_GLOBS = ["migrations/*.sql", ":(glob)**/migrations/*.sql", ":(glob)**/migrations/**/*.sql"];
 
 function runGitDiff(cwd, args) {
   const res = spawnSync("git", args, { cwd, encoding: "utf8" });
@@ -86,6 +86,10 @@ function main() {
       "Usage: node check-migration-immutability.mjs [--root <dir>] [--base <ref>] [--head <ref>] [--glob <csv>] [--committed-only] [--format text|json]",
     );
     process.exit(0);
+  }
+  if (values.format !== "text" && values.format !== "json") {
+    console.error(`Unsupported format: ${values.format}`);
+    process.exit(2);
   }
 
   const globs = values.glob ? values.glob.split(",").map((s) => s.trim()).filter(Boolean) : DEFAULT_GLOBS;

@@ -1,7 +1,7 @@
 ---
 name: tauri-desktop-hardening
-description: Audit and harden Tauri 2 + Rust desktop applications across window capabilities, CSP boundaries, OS-crate target gating, thin async IPC commands (WebView2 deadlock prevention), secret storage isolation, contract codegen, and multi-platform packaging. Use when adding Tauri commands/plugins, modifying capabilities or CSP, debugging Windows/macOS desktop builds, or reviewing desktop security. Do not use for pure web apps, Node servers, or Electron apps.
-compatibility: Requires Node.js >= 22
+description: Audit and harden Tauri 2 + Rust desktop applications across window capabilities, CSP boundaries (string or object CSP), OS-crate target gating, thin async IPC commands (WebView2 deadlock prevention), secret storage isolation, contract codegen, and multi-platform packaging. Use when adding Tauri commands/plugins, modifying capabilities or CSP, debugging Windows/macOS desktop builds, or reviewing desktop security. Do not use for pure web apps, Node servers, or Electron apps.
+compatibility: Requires Node.js >= 20
 ---
 
 # Tauri 2 Desktop Hardening
@@ -29,7 +29,7 @@ Both scripts are read-only and accept `--root`, `--config`, and `--format text|j
    node .agents/skills/tauri-desktop-hardening/scripts/audit-tauri-security.mjs --root . --tauri-dir src-tauri --format json
    ```
 
-   Checks: explicit `app.security.capabilities` sync (skipped when omitted per Tauri 2 auto-load behavior), CSP `connect-src` external origins, high-risk permissions (`shell:default`, `shell:allow-execute`, `sql:`, `fs:default`, `$HOME`, `remote`), `tauri-plugin-sql` absence, and OS crate target-gating (`objc2*`, `windows*`, `core-graphics`).
+   Checks: disabled/null CSP (`csp-disabled`), string or object CSP `connect-src` external origins, explicit `app.security.capabilities` sync (skipped when omitted per Tauri 2 auto-load behavior), high-risk permissions (`shell:default`, `shell:allow-execute`, `sql:`, `fs:default`, `$HOME`, `remote`), `tauri-plugin-sql` absence, and OS crate target-gating across `[dependencies]`, `[dependencies.<crate>]`, and `[workspace.dependencies]`.
 
 2. **Tauri command hygiene & WebView2 deadlock audit**:
 
@@ -37,7 +37,7 @@ Both scripts are read-only and accept `--root`, `--config`, and `--format text|j
    node .agents/skills/tauri-desktop-hardening/scripts/audit-tauri-commands.mjs --root . --src-dir src-tauri/src --format json
    ```
 
-   Errors (`severity: "error"`): sync `#[tauri::command]` directly mutating window state (`.show()`, `.hide()`, `.set_focus()`, `.close()`, `.minimize()`, `.maximize()`, etc. — causes Windows WebView2 deadlocks) and bloated handlers (`> 40` non-blank lines).
+   Errors (`severity: "error"`): sync `#[tauri::command]` creating a WebView (`WebviewWindowBuilder::new/from_config`) or mutating window state (`.set_focus()`, `.minimize()`, `.maximize()`, `.set_size()`, `.set_position()`, or `.show()`/`.hide()`/`.close()` in window context — causes Windows WebView2 deadlocks) and bloated handlers (`> 40` non-blank lines).
    Warnings (`severity: "warn"`, fail with `--strict`): bare `id:` params and `_and_` compound command names.
    Note: indirect window mutation through helper functions must still be reviewed by the Agent.
 

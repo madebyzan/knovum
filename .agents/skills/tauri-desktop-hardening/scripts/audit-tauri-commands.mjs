@@ -3,11 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-const WINDOW_MUTATION_CALLS = [
-  ".show()",
-  ".hide()",
+const UNAMBIGUOUS_WINDOW_CALLS = [
   ".set_focus()",
-  ".close()",
   ".minimize()",
   ".maximize()",
   ".unminimize()",
@@ -15,7 +12,12 @@ const WINDOW_MUTATION_CALLS = [
   ".set_fullscreen(",
   ".set_size(",
   ".set_position(",
+  "WebviewWindowBuilder::new(",
+  "WebviewWindowBuilder::from_config(",
 ];
+const CONTEXTUAL_WINDOW_CALLS = [".show()", ".hide()", ".close()"];
+const WINDOW_CONTEXT_RX =
+  /\b(?:WebviewWindow|Window|AppHandle|Manager|get_webview_window|webview_windows|get_window)\b|\b(?:win|window|webview)\s*\.\s*(?:show|hide|close)\s*\(/u;
 
 function toPosix(root, targetPath) {
   return path.relative(root, targetPath).split(path.sep).join("/");
@@ -198,6 +200,13 @@ function extractCommandBlock(rawLines, maskedLines, attrIndex) {
   return { fnLine, nonBlankLines: rawBlock.filter((l) => l.trim()).length, maskedBlock };
 }
 
+function findSyncWindowMutation(maskedBlock) {
+  const unambiguous = UNAMBIGUOUS_WINDOW_CALLS.find((call) => maskedBlock.includes(call));
+  if (unambiguous) return unambiguous;
+  if (!WINDOW_CONTEXT_RX.test(maskedBlock)) return null;
+  return CONTEXTUAL_WINDOW_CALLS.find((call) => maskedBlock.includes(call)) ?? null;
+}
+
 function inspectCommand(rel, block, maxLines, findings) {
   const header = block.maskedBlock.match(/\b(async\s+)?fn\s+([A-Za-z0-9_]+)/u);
   if (!header) return;
@@ -236,7 +245,7 @@ function inspectCommand(rel, block, maxLines, findings) {
     }
   }
   if (!isAsync) {
-    const hit = WINDOW_MUTATION_CALLS.find((call) => block.maskedBlock.includes(call));
+    const hit = findSyncWindowMutation(block.maskedBlock);
     if (hit) {
       findings.push({
         file: loc,
@@ -302,8 +311,9 @@ function main() {
     ({ values } = parseArgs({
       options: {
         root: { type: "string", default: "." },
-        "src-dir": { type: "string", default: "src-tauri/src" },
-        "max-lines": { type: "string", default: "40" },
+        "src-dir": { type: "string" },
+        "max-lines": { type: "string" },
+        config: { type: "string" },
         strict: { type: "boolean", default: false },
         format: { type: "string", default: "text" },
         help: { type: "boolean", default: false },
@@ -315,17 +325,42 @@ function main() {
     process.exit(2);
   }
   if (values.help) {
-    console.log("Usage: node audit-tauri-commands.mjs [--root <dir>] [--src-dir <dir>] [--max-lines <n>] [--strict] [--format text|json]");
+    console.log(
+      "Usage: node audit-tauri-commands.mjs [--root <dir>] [--src-dir <dir>] [--max-lines <n>] [--config <file>] [--strict] [--format text|json]",
+    );
     process.exit(0);
   }
-  const maxLines = Number(values["max-lines"]);
-  if (!Number.isInteger(maxLines) || maxLines <= 0) {
-    console.error(`Invalid --max-lines: ${values["max-lines"]}`);
+  if (values.format !== "text" && values.format !== "json") {
+    console.error(`Unsupported format: ${values.format}`);
     process.exit(2);
   }
 
-  const result = runTauriCommandsAudit({ root: values.root, srcDir: values["src-dir"], maxLines });
-  const failing = result.findings.filter((f) => values.strict || f.severity === "error");
+  let fileConfig = {};
+  if (values.config) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(path.resolve(values.root, values.config), "utf8"));
+      fileConfig = parsed.tauriCommands ?? parsed;
+    } catch (error) {
+      console.error(`Failed to load config: ${error.message}`);
+      process.exit(2);
+    }
+  }
+
+  const maxLinesRaw = values["max-lines"] ?? fileConfig.maxLines ?? 40;
+  const maxLines = Number(maxLinesRaw);
+  if (!Number.isInteger(maxLines) || maxLines <= 0) {
+    console.error(`Invalid --max-lines: ${maxLinesRaw}`);
+    process.exit(2);
+  }
+
+  const result = runTauriCommandsAudit({
+    ...fileConfig,
+    root: values.root,
+    srcDir: values["src-dir"] ?? fileConfig.srcDir ?? "src-tauri/src",
+    maxLines,
+  });
+  const strict = values.strict || Boolean(fileConfig.strict);
+  const failing = result.findings.filter((f) => strict || f.severity === "error");
 
   if (values.format === "json") {
     console.log(JSON.stringify(result, null, 2));

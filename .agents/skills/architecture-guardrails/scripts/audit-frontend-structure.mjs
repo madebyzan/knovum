@@ -6,7 +6,8 @@ import { parseArgs } from "node:util";
 const JUNK_DRAWER_DIRS = ["utils", "helpers", "common", "misc"];
 const STRICT_ONLY_DIRS = ["application", "domain", "infrastructure", "services", "composables", "platform", "types", "schemas"];
 const DEFAULT_IGNORE_DIRS = ["generated", "locales", "node_modules", "dist", ".git"];
-const KEBAB_TS = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.(?:test|spec|d))?\.tsx?$/u;
+const KEBAB_TS = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.(?:test|spec|d))?\.ts$/u;
+const KEBAB_OR_PASCAL_TSX = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|[A-Z][A-Za-z0-9]*)(?:\.(?:test|spec|d))?\.tsx$/u;
 const PASCAL_VUE = /^[A-Z][A-Za-z0-9]*\.vue$/u;
 const TEST_TS = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|[A-Z][A-Za-z0-9]*)(?:\.(?:test|spec))?\.tsx?$/u;
 const DEFAULT_GENERIC_VUE_SUFFIX = /(?:Card|Box|Widget|Manager|Details|Detail|List|Row|Entry|Record)\.vue$/u;
@@ -18,6 +19,56 @@ function toPosix(root, absPath) {
 
 function addFinding(findings, severity, file, rule, message) {
   findings.push({ severity, file, rule, message });
+}
+
+function maskJsCommentsAndStrings(src) {
+  const out = [];
+  let i = 0;
+  while (i < src.length) {
+    const ch = src[i];
+    if (ch === "/" && src[i + 1] === "/") {
+      while (i < src.length && src[i] !== "\n") {
+        out.push(" ");
+        i += 1;
+      }
+      continue;
+    }
+    if (ch === "/" && src[i + 1] === "*") {
+      out.push(" ", " ");
+      i += 2;
+      while (i < src.length && !(src[i] === "*" && src[i + 1] === "/")) {
+        out.push(src[i] === "\n" ? "\n" : " ");
+        i += 1;
+      }
+      if (i < src.length) {
+        out.push(" ", " ");
+        i += 2;
+      }
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === "`") {
+      const quote = ch;
+      out.push(quote);
+      i += 1;
+      while (i < src.length) {
+        if (src[i] === "\\" && i + 1 < src.length) {
+          out.push(" ", src[i + 1] === "\n" ? "\n" : " ");
+          i += 2;
+        } else if (src[i] === quote) {
+          out.push(quote);
+          i += 1;
+          break;
+        } else {
+          out.push(src[i] === "\n" ? "\n" : " ");
+          i += 1;
+        }
+      }
+      continue;
+    }
+    out.push(ch);
+    i += 1;
+  }
+  return out.join("");
 }
 
 function compileOptionalRegex(pattern, fallback, label) {
@@ -97,8 +148,19 @@ function checkTsName(name, rel, srcRel, dirNames, rules, findings) {
   if (rules.forbidSiblingFileAndDir && dirNames.has(stem)) {
     addFinding(findings, "error", rel, "no-sibling-file-dir", `sibling file and directory sharing stem "${stem}"`);
   }
-  if (rules.enforceKebabTs && !KEBAB_TS.test(name)) {
-    addFinding(findings, rules.smellSeverity, rel, "kebab-ts-filename", "TypeScript filename should be kebab-case");
+  if (rules.enforceKebabTs) {
+    const validName = name.endsWith(".tsx") ? KEBAB_OR_PASCAL_TSX.test(name) : KEBAB_TS.test(name);
+    if (!validName) {
+      addFinding(
+        findings,
+        rules.smellSeverity,
+        rel,
+        "kebab-ts-filename",
+        name.endsWith(".tsx")
+          ? "TSX filename should be PascalCase (component) or kebab-case"
+          : "TypeScript filename should be kebab-case",
+      );
+    }
   }
   if (rules.genericTsNameRegex && rules.genericTsNameRegex.test(name)) {
     addFinding(findings, rules.smellSeverity, rel, "no-generic-ts-name", "avoid generic TypeScript filename pattern");
@@ -147,7 +209,13 @@ export function runFrontendStructureAudit(options) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) walkTests(full);
       else if (/\.tsx?$/u.test(entry.name) && rules.enforceKebabTs && !TEST_TS.test(entry.name)) {
-        addFinding(findings, "error", toPosix(root, full), "test-filename", "test filename must be kebab-case or ComponentName.(test|spec).ts");
+        addFinding(
+          findings,
+          rules.smellSeverity,
+          toPosix(root, full),
+          "test-filename",
+          "test filename should be kebab-case or ComponentName.(test|spec).ts",
+        );
       }
     }
   }
@@ -189,7 +257,7 @@ export function runFrontendStructureAudit(options) {
 
       const source = fs.readFileSync(full, "utf8");
       if (isVue) checkVueContent(rel, source, rules, findings);
-      if (rules.forbidJsonDeepClone && source.includes("JSON.parse(JSON.stringify(")) {
+      if (rules.forbidJsonDeepClone && maskJsCommentsAndStrings(source).includes("JSON.parse(JSON.stringify(")) {
         addFinding(findings, "error", rel, "prefer-structured-clone", "use structuredClone instead of JSON.parse(JSON.stringify(...))");
       }
       for (const rule of rules.customRules) {
@@ -229,6 +297,10 @@ function main() {
   if (values.help) {
     console.log("Usage: node audit-frontend-structure.mjs [--root <dir>] [--src <dir>] [--config <file>] [--preset default|strict-modular] [--strict] [--format text|json]");
     process.exit(0);
+  }
+  if (values.format !== "text" && values.format !== "json") {
+    console.error(`Unsupported format: ${values.format}`);
+    process.exit(2);
   }
 
   let fileConfig = {};

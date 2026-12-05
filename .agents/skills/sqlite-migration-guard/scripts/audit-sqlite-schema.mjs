@@ -48,25 +48,55 @@ function parseTriggersFromSql(cleaned, rel, version, activeTriggers) {
   }
 }
 
-function auditMigrations(root, migrationsDirRel, options, findings) {
+function discoverMigrationFiles(dir, migrationsDirRel) {
+  const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+  const files = [];
+  for (const entry of entries) {
+    if (entry.isFile() && entry.name.endsWith(".sql")) {
+      files.push({
+        name: entry.name,
+        versionSource: entry.name,
+        rel: `${migrationsDirRel}/${entry.name}`,
+        full: path.join(dir, entry.name),
+      });
+    } else if (entry.isDirectory() && !entry.name.startsWith(".")) {
+      const upSql = path.join(dir, entry.name, "up.sql");
+      if (fs.existsSync(upSql)) {
+        files.push({
+          name: `${entry.name}/up.sql`,
+          versionSource: entry.name,
+          rel: `${migrationsDirRel}/${entry.name}/up.sql`,
+          full: upSql,
+        });
+      }
+    }
+  }
+  return files;
+}
+
+function auditMigrations(root, migrationsDirRel, options, findings, warnings) {
   const dir = path.resolve(root, migrationsDirRel);
   if (!fs.existsSync(dir)) {
     findings.push({ file: migrationsDirRel, rule: "missing-migrations-dir", message: `not found: ${migrationsDirRel}` });
     return 0;
   }
 
-  const sqlFiles = fs.readdirSync(dir).filter((name) => name.endsWith(".sql")).sort();
+  const sqlFiles = discoverMigrationFiles(dir, migrationsDirRel);
+  if (sqlFiles.length === 0) {
+    warnings.push(`No .sql migrations discovered under ${migrationsDirRel}`);
+    return 0;
+  }
+
   const seenVersions = new Map();
   const virtualTables = new Set();
   const activeTriggers = new Map();
   const parsedFiles = [];
 
-  for (const name of sqlFiles) {
-    const rel = `${migrationsDirRel}/${name}`;
-    const versionMatch = name.match(/^(\d+)_/u);
+  for (const { name, versionSource, rel, full } of sqlFiles) {
+    const versionMatch = versionSource.match(/^(\d+)[_-]/u);
     const version = versionMatch ? Number(versionMatch[1]) : null;
     if (!versionMatch) {
-      findings.push({ file: rel, rule: "migration-numeric-prefix", message: "migration filename must start with `<digits>_`" });
+      findings.push({ file: rel, rule: "migration-numeric-prefix", message: "migration name must start with `<digits>_` or `<digits>-`" });
     } else if (seenVersions.has(version)) {
       findings.push({
         file: rel,
@@ -77,7 +107,7 @@ function auditMigrations(root, migrationsDirRel, options, findings) {
       seenVersions.set(version, name);
     }
 
-    const cleaned = stripSqlComments(fs.readFileSync(path.join(dir, name), "utf8"));
+    const cleaned = stripSqlComments(fs.readFileSync(full, "utf8"));
     for (const m of cleaned.matchAll(/CREATE\s+VIRTUAL\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([A-Za-z0-9_"`[\]]+)/giu)) {
       virtualTables.add(normalizeIdent(m[1]));
     }
@@ -162,12 +192,13 @@ function auditRustRawSql(root, srcDirRel, findings) {
 export function runSqliteSchemaAudit(options) {
   const root = path.resolve(options.root ?? ".");
   const findings = [];
+  const warnings = [];
   const checkedMigrations = options.migrationsDir
-    ? auditMigrations(root, options.migrationsDir, options, findings)
+    ? auditMigrations(root, options.migrationsDir, options, findings, warnings)
     : 0;
   const rustSrc = options.rustSrcDir ?? options.srcDir;
   if (rustSrc) auditRustRawSql(root, rustSrc, findings);
-  return { checkedMigrations, findings };
+  return { checkedMigrations, findings, warnings };
 }
 
 function main() {
@@ -196,6 +227,10 @@ function main() {
     );
     process.exit(values.help ? 0 : 2);
   }
+  if (values.format !== "text" && values.format !== "json") {
+    console.error(`Unsupported format: ${values.format}`);
+    process.exit(2);
+  }
   if (values["upgrades-test"] && !values["upgrade-pattern"]) {
     console.error("--upgrades-test requires explicit --upgrade-pattern (e.g. 'upgrade_from_v{prev}')");
     process.exit(2);
@@ -217,11 +252,14 @@ function main() {
 
   if (values.format === "json") {
     console.log(JSON.stringify(result, null, 2));
-  } else if (result.findings.length > 0) {
-    console.error(`SQLite schema audit failed with ${result.findings.length} finding(s):`);
-    for (const item of result.findings) console.error(`  - [${item.rule}] ${item.file}: ${item.message}`);
   } else {
-    console.log(`SQLite schema audit passed (${result.checkedMigrations} migration(s)).`);
+    for (const warning of result.warnings) console.warn(`Warning: ${warning}`);
+    if (result.findings.length > 0) {
+      console.error(`SQLite schema audit failed with ${result.findings.length} finding(s):`);
+      for (const item of result.findings) console.error(`  - [${item.rule}] ${item.file}: ${item.message}`);
+    } else {
+      console.log(`SQLite schema audit passed (${result.checkedMigrations} migration(s)).`);
+    }
   }
   process.exit(result.findings.length > 0 ? 1 : 0);
 }

@@ -113,7 +113,7 @@ function findPythonExecutable() {
   return null;
 }
 
-function auditPythonRoot(root, pyRootRel, findings, warnings) {
+function auditPythonRoot(root, pyRootRel, forbidPythonInitReexport, findings, warnings) {
   const base = path.resolve(root, pyRootRel);
   if (!fs.existsSync(base)) return 0;
   let checked = 0;
@@ -140,6 +140,8 @@ function auditPythonRoot(root, pyRootRel, findings, warnings) {
   }
 
   walk(base);
+  if (!forbidPythonInitReexport) return checked;
+
   const pythonBin = findPythonExecutable();
   if (!pythonBin) {
     warnings.push("Python interpreter not found; skipped AST check for __init__.py re-exports.");
@@ -165,7 +167,9 @@ function auditPythonRoot(root, pyRootRel, findings, warnings) {
 export function runModuleLayoutAudit(options) {
   const root = path.resolve(options.root ?? ".");
   const lang = options.lang ?? "all";
-  const forbidRustSibling = options.forbidRustSibling ?? options.preset === "strict-modular";
+  const isStrict = options.preset === "strict-modular";
+  const forbidRustSibling = options.forbidRustSibling ?? isStrict;
+  const forbidPythonInitReexport = options.forbidPythonInitReexport ?? isStrict;
   const rustRoots = options.rustRoots ?? discoverRoots(root, ["src-tauri/src", "src"], "crates");
   const pythonRoots = options.pythonRoots ?? discoverRoots(root, ["python/src", "src"], null);
   const findings = [];
@@ -176,7 +180,7 @@ export function runModuleLayoutAudit(options) {
     for (const rel of rustRoots) checkedFiles += auditRustRoot(root, rel, forbidRustSibling, findings);
   }
   if (lang === "python" || lang === "all") {
-    for (const rel of pythonRoots) checkedFiles += auditPythonRoot(root, rel, findings, warnings);
+    for (const rel of pythonRoots) checkedFiles += auditPythonRoot(root, rel, forbidPythonInitReexport, findings, warnings);
   }
 
   return { checkedFiles, findings, warnings };
@@ -188,11 +192,13 @@ function main() {
     ({ values } = parseArgs({
       options: {
         root: { type: "string", default: "." },
-        lang: { type: "string", default: "all" },
+        config: { type: "string" },
+        lang: { type: "string" },
         "rust-roots": { type: "string" },
         "python-roots": { type: "string" },
-        preset: { type: "string", default: "default" },
+        preset: { type: "string" },
         "forbid-rust-sibling": { type: "boolean", default: false },
+        "forbid-python-init-reexport": { type: "boolean", default: false },
         format: { type: "string", default: "text" },
         help: { type: "boolean", default: false },
       },
@@ -204,22 +210,43 @@ function main() {
   }
   if (values.help) {
     console.log(
-      "Usage: node audit-module-layout.mjs [--root <dir>] [--lang rust|python|all] [--rust-roots <csv>] [--python-roots <csv>] [--preset default|strict-modular] [--forbid-rust-sibling] [--format text|json]",
+      "Usage: node audit-module-layout.mjs [--root <dir>] [--config <file>] [--lang rust|python|all] [--rust-roots <csv>] [--python-roots <csv>] [--preset default|strict-modular] [--forbid-rust-sibling] [--forbid-python-init-reexport] [--format text|json]",
     );
     process.exit(0);
   }
-  if (!["rust", "python", "all"].includes(values.lang)) {
-    console.error(`Unsupported --lang: ${values.lang}`);
+  if (values.format !== "text" && values.format !== "json") {
+    console.error(`Unsupported format: ${values.format}`);
     process.exit(2);
   }
+
+  let fileConfig = {};
+  if (values.config) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(path.resolve(values.root, values.config), "utf8"));
+      fileConfig = parsed.moduleLayout ?? parsed;
+    } catch (error) {
+      console.error(`Failed to load config: ${error.message}`);
+      process.exit(2);
+    }
+  }
+
+  const lang = values.lang ?? fileConfig.lang ?? "all";
+  if (!["rust", "python", "all"].includes(lang)) {
+    console.error(`Unsupported --lang: ${lang}`);
+    process.exit(2);
+  }
+  const preset = values.preset ?? fileConfig.preset ?? "default";
   const splitCsv = (raw) => (raw ? raw.split(",").map((s) => s.trim()).filter(Boolean) : undefined);
   const result = runModuleLayoutAudit({
+    ...fileConfig,
     root: values.root,
-    lang: values.lang,
-    rustRoots: splitCsv(values["rust-roots"]),
-    pythonRoots: splitCsv(values["python-roots"]),
-    preset: values.preset,
-    forbidRustSibling: values["forbid-rust-sibling"] || values.preset === "strict-modular",
+    lang,
+    rustRoots: splitCsv(values["rust-roots"]) ?? fileConfig.rustRoots,
+    pythonRoots: splitCsv(values["python-roots"]) ?? fileConfig.pythonRoots,
+    preset,
+    forbidRustSibling: values["forbid-rust-sibling"] || fileConfig.forbidRustSibling || preset === "strict-modular",
+    forbidPythonInitReexport:
+      values["forbid-python-init-reexport"] || fileConfig.forbidPythonInitReexport || preset === "strict-modular",
   });
 
   if (values.format === "json") {

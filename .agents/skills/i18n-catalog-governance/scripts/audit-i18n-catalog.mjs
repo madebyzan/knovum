@@ -106,7 +106,7 @@ function collectSourceUsage(root, srcDirRel, localesDirRel, namespaces) {
         if (["__tests__", "tests", "node_modules", "dist", "generated"].includes(entry.name)) continue;
         walk(full);
       } else if (/\.(?:ts|tsx|js|vue)$/u.test(entry.name) && !/\.(?:test|spec)\./u.test(entry.name)) {
-        const source = stripSourceComments(fs.readFileSync(full, "utf8"));
+        const source = stripSourceComments(fs.readFileSync(full, "utf8"), entry.name.endsWith(".vue"));
         for (const match of source.matchAll(callPattern)) staticCalls.add(match[1]);
         if (nsRegex) {
           for (const match of source.matchAll(nsRegex)) referencedLiterals.add(match[1]);
@@ -248,6 +248,10 @@ function main() {
   if (values.help) {
     console.log("Usage: node audit-i18n-catalog.mjs [--root <dir>] [--config <file>] [--locales-dir <dir>] [--src-dir <dir>] [--format text|json]");
     process.exit(0);
+  }
+  if (values.format !== "text" && values.format !== "json") {
+    console.error(`Unsupported format: ${values.format}`);
+    process.exit(2);
   }
 
   let fileConfig = {};

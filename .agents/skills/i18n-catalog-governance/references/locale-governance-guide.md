@@ -1,6 +1,6 @@
 # Locale Catalog Governance Guide
 
-Load this reference when organizing multi-language message catalogs, lazy loading, dynamic key declarations, or locale-independent test selectors.
+Load this reference when organizing multi-language message catalogs, lazy loading, or dynamic key declarations.
 
 ## 1. BCP-47 directory layout & namespace derivation
 
@@ -38,10 +38,3 @@ When keys are assembled at runtime (for example from a domain enum value):
 - **Russian (`ru`)**: requires 3 plural forms (`one | few | many`)—a 2-form string silently renders wrong grammar for counts ending in 2–4.
 - **Brazilian Portuguese (`pt-BR`)**: uses plural wording for zero (`0 tokens`), unlike French (`0 modèle`).
 - Verify plural forms both structurally (form count per locale) and behaviorally in unit tests for `0`, `1`, `2`, `5`, `11`, `21`.
-
-## 5. Locale-decoupled test selectors & ratchet debt burn-down
-
-Locating UI elements by rendered text (e.g. `buttons.find(b => b.text() === "Save")` or `page.locator("text=Save")`) couples test stability to copy edits and active locale:
-
-- **Preferred selectors**: `data-testid`, ARIA roles/states (`[role="tab"][aria-selected="true"]`), or stable structural attributes (`button[type="submit"]`).
-- **Managing legacy debt**: avoid hardcoding file-count maps inside scripts—use an external ratchet baseline (`--baseline`) that fails when counts drop or files are renamed/deleted so debt burns down monotonically, or migrate exemptions to explicit per-line `// selector-guard-ignore: <reason>` comments with unused-directive detection.

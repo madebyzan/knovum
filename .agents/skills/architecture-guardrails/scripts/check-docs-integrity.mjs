@@ -12,7 +12,7 @@ function toPosix(root, targetPath) {
 }
 
 function stripFencedCodeBlocks(text) {
-  return text.replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[ \t]*$/gmu, "");
+  return text.replace(/^[ \t]*(```|~~~)[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$/gmu, "");
 }
 
 function stripInlineCodeSpans(text) {
@@ -51,6 +51,15 @@ function normalizeBannedTerms(rawTerms) {
   return rawTerms.map((item) =>
     typeof item === "string" ? { term: item, replacement: null } : { term: item.term, replacement: item.replacement ?? null },
   );
+}
+
+function matchesBannedTerm(content, term) {
+  if (!term) return false;
+  if (/^[A-Za-z0-9_-]+$/u.test(term)) {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+    return new RegExp(`(?<![A-Za-z0-9_-])${escaped}(?![A-Za-z0-9_-])`, "u").test(content);
+  }
+  return content.includes(term);
 }
 
 function shouldSkipLink(target) {
@@ -130,7 +139,7 @@ function checkBacktickPaths(root, docFile, content, pathPattern, ignorePrefixes,
 function checkBannedTerms(docFile, content, bannedTerms, allowBannedInFiles, findings) {
   if (allowBannedInFiles.has(docFile)) return;
   for (const { term, replacement } of bannedTerms) {
-    if (!term || !content.includes(term)) continue;
+    if (!matchesBannedTerm(content, term)) continue;
     const hint = replacement ? ` (use \`${replacement}\`)` : "";
     findings.push({
       file: docFile,
@@ -196,6 +205,10 @@ function main() {
       "Usage: node check-docs-integrity.mjs [--root <dir>] [--config <file>] [--docs <csv>] [--path-roots <csv>] [--banned <csv>] [--format text|json]",
     );
     process.exit(0);
+  }
+  if (values.format !== "text" && values.format !== "json") {
+    console.error(`Unsupported format: ${values.format}`);
+    process.exit(2);
   }
 
   let fileConfig = {};

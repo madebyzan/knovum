@@ -4,9 +4,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { runSqliteSchemaAudit } from "../scripts/audit-sqlite-schema.mjs";
 import { checkMigrationImmutability } from "../scripts/check-migration-immutability.mjs";
+
+const immutabilityScript = fileURLToPath(new URL("../scripts/check-migration-immutability.mjs", import.meta.url));
+const schemaScript = fileURLToPath(new URL("../scripts/audit-sqlite-schema.mjs", import.meta.url));
 
 function git(cwd, args) {
   const res = spawnSync("git", args, { cwd, encoding: "utf8" });
@@ -14,14 +18,15 @@ function git(cwd, args) {
   return res.stdout.trim();
 }
 
-test("check-migration-immutability catches BOTH uncommitted working-tree edits and committed edits to shipped migrations", () => {
+test("check-migration-immutability catches uncommitted and committed edits on both flat and nested Diesel migrations", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sqlite-mig-git-"));
   try {
     git(dir, ["init", "-b", "main"]);
     git(dir, ["config", "user.name", "Test"]);
     git(dir, ["config", "user.email", "test@example.com"]);
-    fs.mkdirSync(path.join(dir, "migrations"), { recursive: true });
+    fs.mkdirSync(path.join(dir, "migrations/0001_diesel"), { recursive: true });
     fs.writeFileSync(path.join(dir, "migrations/0001_init.sql"), "CREATE TABLE t (id INTEGER PRIMARY KEY);\n");
+    fs.writeFileSync(path.join(dir, "migrations/0001_diesel/up.sql"), "CREATE TABLE d (id INTEGER PRIMARY KEY);\n");
     git(dir, ["add", "."]);
     git(dir, ["commit", "-m", "init"]);
 
@@ -30,44 +35,43 @@ test("check-migration-immutability catches BOTH uncommitted working-tree edits a
     git(dir, ["add", "."]);
     git(dir, ["commit", "-m", "add 0002"]);
 
-    const okResult = checkMigrationImmutability({ root: dir, base: "main" });
-    assert.equal(okResult.ok, true);
+    assert.equal(checkMigrationImmutability({ root: dir, base: "main" }).ok, true);
 
-    // Uncommitted working-tree edit to shipped 0001 must be caught immediately!
-    fs.writeFileSync(path.join(dir, "migrations/0001_init.sql"), "CREATE TABLE t (id TEXT PRIMARY KEY);\n");
-    const uncommittedBad = checkMigrationImmutability({ root: dir, base: "main" });
-    assert.equal(uncommittedBad.ok, false);
-    assert.deepEqual(uncommittedBad.changedMigrations, ["migrations/0001_init.sql"]);
+    // Uncommitted edit to nested Diesel migration must be caught.
+    fs.writeFileSync(path.join(dir, "migrations/0001_diesel/up.sql"), "CREATE TABLE d (id TEXT PRIMARY KEY);\n");
+    const nestedBad = checkMigrationImmutability({ root: dir, base: "main" });
+    assert.equal(nestedBad.ok, false);
+    assert.deepEqual(nestedBad.changedMigrations, ["migrations/0001_diesel/up.sql"]);
 
     // Committed edit is caught in --committed-only mode too.
+    fs.writeFileSync(path.join(dir, "migrations/0001_init.sql"), "CREATE TABLE t (id TEXT PRIMARY KEY);\n");
     git(dir, ["add", "."]);
-    git(dir, ["commit", "-m", "mutate shipped 0001"]);
-    const committedBad = checkMigrationImmutability({
-      root: dir,
-      base: "main",
-      head: "HEAD",
-      includeWorkingTree: false,
-    });
+    git(dir, ["commit", "-m", "mutate shipped migrations"]);
+    const committedBad = checkMigrationImmutability({ root: dir, base: "main", head: "HEAD", includeWorkingTree: false });
     assert.equal(committedBad.ok, false);
-    assert.deepEqual(committedBad.changedMigrations, ["migrations/0001_init.sql"]);
+    assert.deepEqual(committedBad.changedMigrations, ["migrations/0001_diesel/up.sql", "migrations/0001_init.sql"]);
+
+    const badFmt = spawnSync(process.execPath, [immutabilityScript, "--root", dir, "--format", "xml"], { encoding: "utf8" });
+    assert.equal(badFmt.status, 2);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("audit-sqlite-schema replays DROP TRIGGER to allow fixing legacy triggers and handles CASE..END inside triggers", () => {
+test("audit-sqlite-schema replays DROP TRIGGER, handles CASE..END, and supports nested Diesel up.sql directories", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sqlite-schema-test-"));
   try {
-    fs.mkdirSync(path.join(dir, "migrations"), { recursive: true });
+    fs.mkdirSync(path.join(dir, "migrations/0001_init"), { recursive: true });
+    fs.mkdirSync(path.join(dir, "migrations/0002_fix"), { recursive: true });
     fs.writeFileSync(
-      path.join(dir, "migrations/0001_init.sql"),
+      path.join(dir, "migrations/0001_init/up.sql"),
       [
         "CREATE VIRTUAL TABLE docs_fts USING fts5(title);",
         "CREATE TRIGGER legacy_au AFTER UPDATE ON docs BEGIN INSERT INTO docs_fts(title) VALUES (NEW.title); END;",
       ].join("\n"),
     );
     fs.writeFileSync(
-      path.join(dir, "migrations/0002_fix_trigger.sql"),
+      path.join(dir, "migrations/0002_fix/up.sql"),
       [
         "DROP TRIGGER IF EXISTS legacy_au;",
         "CREATE TRIGGER legacy_au AFTER UPDATE OF title ON docs BEGIN",
@@ -77,6 +81,7 @@ test("audit-sqlite-schema replays DROP TRIGGER to allow fixing legacy triggers a
     );
 
     const fixed = runSqliteSchemaAudit({ root: dir, migrationsDir: "migrations" });
+    assert.equal(fixed.checkedMigrations, 2);
     assert.deepEqual(fixed.findings, []);
 
     fs.writeFileSync(
@@ -86,6 +91,13 @@ test("audit-sqlite-schema replays DROP TRIGGER to allow fixing legacy triggers a
     const broken = runSqliteSchemaAudit({ root: dir, migrationsDir: "migrations" });
     assert.equal(broken.findings.length, 1);
     assert.equal(broken.findings[0].rule, "unguarded-fts-update-trigger");
+
+    const badFmt = spawnSync(
+      process.execPath,
+      [schemaScript, "--root", dir, "--migrations-dir", "migrations", "--format", "yaml"],
+      { encoding: "utf8" },
+    );
+    assert.equal(badFmt.status, 2);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

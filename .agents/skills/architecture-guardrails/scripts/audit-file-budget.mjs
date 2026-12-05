@@ -167,6 +167,10 @@ function main() {
     console.log("Usage: node audit-file-budget.mjs [--root <dir>] [--config <file>] [--targets <csv>] [--max-depth <n>] [--format text|json]");
     process.exit(0);
   }
+  if (values.format !== "text" && values.format !== "json") {
+    console.error(`Unsupported format: ${values.format}`);
+    process.exit(2);
+  }
 
   let fileConfig = {};
   if (values.config) {

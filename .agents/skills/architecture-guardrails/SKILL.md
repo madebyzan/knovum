@@ -1,7 +1,7 @@
 ---
 name: architecture-guardrails
 description: Enforce module layering, feature isolation, naming anti-entropy, file-size budgets, Rust/Python module layout, and post-refactor documentation integrity. Use when auditing architecture drift, refactoring monoliths, breaking circular dependencies, replacing cross-layer switches with registries, configuring dependency-cruiser/Oxlint/Knip boundaries, or verifying doc links and retired terminology after moving modules. Do not use for disposable prototypes or product ideation.
-compatibility: Requires Node.js >= 22 (optional Python >= 3.11 for Python __init__.py AST checks)
+compatibility: Requires Node.js >= 20 (optional Python >= 3.11 for strict Python __init__.py AST checks)
 ---
 
 # Architecture Guardrails
@@ -29,7 +29,7 @@ All scripts are read-only and accept `--root`, `--config`, and `--format text|js
    node .agents/skills/architecture-guardrails/scripts/audit-frontend-structure.mjs --root . --src src --format json
    ```
 
-   - **Default (`--preset default`)**: hard `error` on objective defects (`<script setup lang="ts">`, `<style scoped>` `@apply`, `JSON.parse(JSON.stringify)`, sibling `foo.ts`+`foo/`); `warn` on universal anti-entropy smells (`utils/`/`helpers/`/`common/`/`misc/`, `*Card.vue`/`*List.vue`/`*Box.vue`/`*Manager.vue`/`*Details.vue`, non-root barrel `index.ts`). Pass `--strict` to fail on warnings.
+   - **Default (`--preset default`)**: hard `error` on objective defects (`<script setup lang="ts">`, `<style scoped>` `@apply`, non-comment `JSON.parse(JSON.stringify)`, sibling `foo.ts`+`foo/`); allows PascalCase `.tsx` components; `warn` on universal anti-entropy smells (`utils/`/`helpers/`/`common/`/`misc/`, `*Card.vue`/`*List.vue`/`*Box.vue`/`*Manager.vue`/`*Details.vue`, non-root barrel `index.ts`, test/TS naming drift). Pass `--strict` to fail on warnings.
    - **Strict modular (`--preset strict-modular`)**: promotes all warnings to `error` and additionally bans `composables/`, `domain/`, `application/`, `services/`, `types/`, `schemas/`, feature `components/`, unauthorized `core/`, and `*-types.ts`.
 
 2. **Cross-language file size & nesting depth budgets** (auto-detects existing source roots):
@@ -44,7 +44,7 @@ All scripts are read-only and accept `--root`, `--config`, and `--format text|js
    node .agents/skills/architecture-guardrails/scripts/audit-module-layout.mjs --root . --lang all --format json
    ```
 
-   Checks single-file `mod.rs` leaf dirs, non-test `#[path]`, Python sibling `.py`+dir, and `__init__.py` re-exports (allowing `from __future__ import`). Pass `--forbid-rust-sibling` (or `--preset strict-modular`) to also ban Rust 2018 `foo.rs`+`foo/` style.
+   Checks single-file `mod.rs` leaf dirs, non-test `#[path]`, and Python sibling `.py`+dir by default (allowing standard Python `__init__.py` re-exports). Pass `--preset strict-modular` (or `--forbid-rust-sibling` / `--forbid-python-init-reexport`) to also ban Rust 2018 `foo.rs`+`foo/` style and Python `__init__.py` re-exports.
 
 4. **Post-refactor documentation links, code paths & retired glossary terms**:
 

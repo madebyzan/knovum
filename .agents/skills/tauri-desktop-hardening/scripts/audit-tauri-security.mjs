@@ -38,6 +38,34 @@ function compilePermissionRegexes(options) {
   return all.map((pattern) => new RegExp(pattern, "u"));
 }
 
+function extractConnectSrcText(csp) {
+  if (typeof csp === "string") {
+    return csp.match(/connect-src[^;]*/u)?.[0] ?? "";
+  }
+  if (csp && typeof csp === "object" && !Array.isArray(csp)) {
+    const val = csp["connect-src"];
+    if (Array.isArray(val)) return val.join(" ");
+    if (typeof val === "string") return val;
+  }
+  return "";
+}
+
+function isCspDisabled(csp) {
+  if (csp === null || csp === undefined) return true;
+  if (typeof csp === "string") return csp.trim().length === 0;
+  if (typeof csp === "object" && !Array.isArray(csp)) return Object.keys(csp).length === 0;
+  return false;
+}
+
+function isOsSpecificCrate(crateName) {
+  return (
+    crateName.startsWith("objc2") ||
+    crateName === "windows" ||
+    crateName === "windows-sys" ||
+    crateName === "core-graphics"
+  );
+}
+
 function checkTauriConfAndCapabilities(tauriDir, tauriDirRel, options, findings) {
   const confRel = `${tauriDirRel}/tauri.conf.json`;
   const confPath = path.join(tauriDir, "tauri.conf.json");
@@ -47,18 +75,27 @@ function checkTauriConfAndCapabilities(tauriDir, tauriDirRel, options, findings)
   }
 
   const conf = JSON.parse(fs.readFileSync(confPath, "utf8"));
-  const csp = conf.app?.security?.csp ?? "";
-  const connectSrc = csp.match(/connect-src[^;]*/u)?.[0] ?? "";
-  const connectUrls = connectSrc.match(/\bhttps?:\/\/[^\s;]+|\bhttps:/gu) ?? [];
-  const allowedOrigins = new Set(options.allowedConnectOrigins ?? DEFAULT_ALLOWED_CONNECT);
-  const externalOrigins = connectUrls.filter((entry) => !allowedOrigins.has(entry));
-  if (externalOrigins.length > 0) {
+  const csp = conf.app?.security?.csp;
+  if (!options.allowDisabledCsp && isCspDisabled(csp)) {
     addFinding(
       findings,
       confRel,
-      "csp-external-connect-src",
-      `CSP connect-src opens unapproved external origin(s): ${externalOrigins.join(", ")}`,
+      "csp-disabled",
+      "app.security.csp is null, missing, or empty; declare an explicit Content-Security-Policy",
     );
+  } else if (csp !== null && csp !== undefined) {
+    const connectSrc = extractConnectSrcText(csp);
+    const connectUrls = connectSrc.match(/\bhttps?:\/\/[^\s;]+|\bhttps:/gu) ?? [];
+    const allowedOrigins = new Set(options.allowedConnectOrigins ?? DEFAULT_ALLOWED_CONNECT);
+    const externalOrigins = connectUrls.filter((entry) => !allowedOrigins.has(entry));
+    if (externalOrigins.length > 0) {
+      addFinding(
+        findings,
+        confRel,
+        "csp-external-connect-src",
+        `CSP connect-src opens unapproved external origin(s): ${externalOrigins.join(", ")}`,
+      );
+    }
   }
 
   const capDir = path.join(tauriDir, "capabilities");
@@ -122,17 +159,21 @@ function checkCargoToml(tauriDir, tauriDirRel, options, findings) {
   for (const line of manifest.split("\n")) {
     const trimmed = line.trim();
     if (trimmed.startsWith("[")) {
-      inUnconditionalDeps = trimmed === "[dependencies]";
+      inUnconditionalDeps = trimmed === "[dependencies]" || trimmed === "[workspace.dependencies]";
+      const subtableMatch = trimmed.match(/^\[(?:workspace\.)?dependencies\.([A-Za-z0-9_-]+)\]$/u);
+      if (subtableMatch && isOsSpecificCrate(subtableMatch[1])) {
+        addFinding(
+          findings,
+          cargoRel,
+          "os-crate-target-gate",
+          `OS-specific crate "${subtableMatch[1]}" must be target-gated, not in unconditional ${trimmed}`,
+        );
+      }
       continue;
     }
     if (!inUnconditionalDeps || !trimmed) continue;
     const crateName = trimmed.split("=")[0].trim();
-    if (
-      crateName.startsWith("objc2") ||
-      crateName === "windows" ||
-      crateName === "windows-sys" ||
-      crateName === "core-graphics"
-    ) {
+    if (isOsSpecificCrate(crateName)) {
       addFinding(
         findings,
         cargoRel,
@@ -188,6 +229,10 @@ function main() {
   if (values.help) {
     console.log("Usage: node audit-tauri-security.mjs [--root <dir>] [--tauri-dir <dir>] [--config <file>] [--format text|json]");
     process.exit(0);
+  }
+  if (values.format !== "text" && values.format !== "json") {
+    console.error(`Unsupported format: ${values.format}`);
+    process.exit(2);
   }
 
   let fileConfig = {};
