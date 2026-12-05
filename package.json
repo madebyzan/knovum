@@ -29,6 +29,7 @@
     "check:docs": "node scripts/checks/docs-integrity.mjs",
     "check:fast": "node scripts/checks/run.mjs fast",
     "check:skills": "node scripts/checks/run.mjs skills",
+    "check:frontend": "node scripts/checks/frontend-audit.mjs",
     "check:analytics": "node --test cloudflare/analytics/test/index.test.mjs"
   },
   "dependencies": {
