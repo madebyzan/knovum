@@ -71,7 +71,8 @@ for (const docFile of docFiles) {
       candidate.includes("<") ||
       candidate.includes("{") ||
       candidate.endsWith("/") ||
-      candidate.startsWith("src-tauri/target/")
+      candidate.startsWith("src-tauri/target/") ||
+      candidate.startsWith("python/.venv")
     ) {
       continue;
     }
