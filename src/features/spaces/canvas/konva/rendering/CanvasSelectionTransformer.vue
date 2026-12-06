@@ -6,7 +6,7 @@ import type { VueKonvaRef } from "vue-konva/core";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Transformer";
 
-import { canvasChromeMetrics } from "../../core/canvas-chrome-metrics";
+import { canvasChromeMetrics, showsSelectionResizeHandles } from "../../core/canvas-chrome-metrics";
 import type { CanvasNodeFrame } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import { captureCanvasNodeRefs } from "../interaction/canvas-node-access";
@@ -17,6 +17,7 @@ import {
   resizeSnapGuides,
   type CanvasResizeSnapIndex,
 } from "../interaction/resize-snap-guides";
+import { showsNodeContent } from "../scene/content-legibility";
 import { canvasResizeAnchors, isProportionalResizeAnchor } from "../selection/canvas-resize-anchors";
 import { constrainSelectionTransform } from "../selection/selection-transform-geometry";
 import type { CanvasSelectionTransformPolicy } from "../selection/selection-transform-policy";
@@ -38,12 +39,20 @@ const emit = defineEmits<{
   transformStart: [];
 }>();
 const transformer = useTemplateRef<VueKonvaRef<Konva.Transformer>>("transformer");
-const metrics = computed(() => canvasChromeMetrics(props.zoom).resize);
+const metrics = computed(() => canvasChromeMetrics(props.zoom).transformer);
 let activeResizeAnchor: string | undefined;
 let resizeSnapIndex: CanvasResizeSnapIndex | undefined;
+const resizeHandlesVisible = computed(() => showsSelectionResizeHandles(props.selectedFrames, props.zoom));
 const enabledResizeAnchors = computed(() => {
-  return props.interactive ? canvasResizeAnchors(props.policy.resizeMode) : [];
+  return props.interactive && resizeHandlesVisible.value ? canvasResizeAnchors(props.policy.resizeMode) : [];
 });
+const borderEnabled = computed(
+  () =>
+    props.policy.nodeIds.length > 1 ||
+    props.policy.resizeMode === "width-and-proportional" ||
+    !showsNodeContent(props.zoom) ||
+    !resizeHandlesVisible.value,
+);
 const selectedFrameGeometry = computed(() =>
   props.selectedFrames.flatMap(({ x, y, width, height, rotation }) => [x, y, width, height, rotation]),
 );
@@ -61,7 +70,9 @@ watch(
     const instance = transformer.value?.getNode();
     if (!instance) return;
     instance.nodes([...captureCanvasNodeRefs(props.stage, props.policy.nodeIds).values()]);
-    instance.resizeEnabled(props.interactive && props.policy.resizeMode !== "fixed");
+    instance.resizeEnabled(
+      props.interactive && resizeHandlesVisible.value && props.policy.resizeMode !== "fixed",
+    );
     instance.keepRatio(props.policy.resizeMode === "proportional" && !props.policy.contentAspect);
     instance.enabledAnchors(enabledResizeAnchors.value);
     instance.forceUpdate();
@@ -148,14 +159,14 @@ function finishTransform() {
       visible,
       listening: interactive && visible,
       flipEnabled: false,
-      borderEnabled: policy.nodeIds.length > 1 || policy.resizeMode === 'width-and-proportional',
+      borderEnabled,
       borderStroke: palette.accent,
-      borderStrokeWidth: 1 / zoom,
+      borderStrokeWidth: metrics.borderStrokeWidth,
       anchorFill: palette.accent,
       anchorStroke: palette.panel,
-      anchorStrokeWidth: metrics.strokeWidth,
-      anchorSize: metrics.size,
-      anchorCornerRadius: metrics.cornerRadius,
+      anchorStrokeWidth: metrics.anchorStrokeWidth,
+      anchorSize: metrics.anchorSize,
+      anchorCornerRadius: metrics.anchorCornerRadius,
       anchorStyleFunc: styleResizeAnchor,
       padding: 0,
       boundBoxFunc: constrainResize,

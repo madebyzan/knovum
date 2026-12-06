@@ -4,11 +4,14 @@ import { Layer as KonvaLayer, Rect as KonvaRect } from "vue-konva/core";
 import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
 import type { ProjectedSection } from "../../core/document/structure-scene";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
+import { canvasFocusSectionOpacity } from "../scene/focus-dimming";
 import CanvasSectionBackgroundImage from "./CanvasSectionBackgroundImage.vue";
 
 const props = defineProps<{
   palette: CanvasPalette;
   sections: readonly ProjectedSection[];
+  focusActive: boolean;
+  litSectionIds: ReadonlySet<string>;
 }>();
 
 const emit = defineEmits<{ error: [error: Error] }>();
@@ -35,7 +38,7 @@ function fill(section: ProjectedSection) {
               ? SECTION_HEADER_HEIGHT
               : section.bounds.bottom - section.bounds.top,
           fill: fill(section),
-          opacity: 0.22,
+          opacity: 0.22 * canvasFocusSectionOpacity(section.section.id, focusActive, litSectionIds),
           cornerRadius: 12,
           listening: false,
           perfectDrawEnabled: false,

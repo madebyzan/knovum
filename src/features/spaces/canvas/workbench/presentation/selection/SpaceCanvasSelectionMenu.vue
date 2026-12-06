@@ -99,8 +99,14 @@ const deleteShortcut = platform() === "macos" ? "Backspace" : "Delete";
           >{{ t("spaces.canvas.sections.removeOnly") }}</UiDropdownMenuItem
         >
       </template>
-      <UiDropdownMenuItem v-if="actions.state.value.content.length && !sectionBar" @select="actions.focus">
-        <Focus class="size-3.5" />{{ t("spaces.scenes.focus.selection") }}
+      <UiDropdownMenuItem v-if="actions.focusIntent.value && !sectionBar" @select="actions.focus">
+        <Focus class="size-3.5" />{{
+          t(
+            actions.focusIntent.value === "connections"
+              ? "spaces.scenes.focus.connections"
+              : "spaces.scenes.focus.selection",
+          )
+        }}
       </UiDropdownMenuItem>
       <SpaceCanvasArrangeMenu
         v-if="!arrangeOnBar"

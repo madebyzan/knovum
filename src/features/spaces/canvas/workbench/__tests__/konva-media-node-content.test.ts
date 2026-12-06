@@ -4,12 +4,13 @@ import { describe, expect, it } from "vitest";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
 import type { SpaceAudioPayload, SpaceVideoPayload } from "../../../model/nodes/node-payload";
+import { PREVIEW_POLICY_BY_LEVEL } from "../../core/preview-policy";
 import SpaceCanvasNodeBody from "../presentation/nodes/SpaceCanvasNodeBody.vue";
 import SpaceCanvasNodeContent from "../presentation/nodes/SpaceCanvasNodeContent.vue";
 
 const profiles = {
-  standard: { level: "standard", previewItemLimit: 4 },
-  full: { level: "full", previewItemLimit: 10 },
+  standard: PREVIEW_POLICY_BY_LEVEL.standard,
+  full: PREVIEW_POLICY_BY_LEVEL.full,
 } as const;
 
 describe("Konva media node content", () => {

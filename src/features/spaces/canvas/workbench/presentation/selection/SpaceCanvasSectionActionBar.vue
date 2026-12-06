@@ -75,7 +75,7 @@ const identity = computed(
         @invoke="actions.toggleSectionCollapsed"
       />
       <SpaceCanvasActionTrigger
-        v-if="state.content.length"
+        v-if="actions.focusIntent.value"
         :label="t('spaces.scenes.focus.selection')"
         :icon="Focus"
         :compact="compact"
@@ -105,7 +105,7 @@ const identity = computed(
           @invoke="actions.toggleSectionCollapsed"
         />
         <SpaceCanvasActionTrigger
-          v-if="state.content.length"
+          v-if="actions.focusIntent.value"
           :label="t('spaces.scenes.focus.selection')"
           :icon="Focus"
           menu-item

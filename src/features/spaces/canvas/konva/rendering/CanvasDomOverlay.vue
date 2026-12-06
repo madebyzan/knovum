@@ -5,6 +5,7 @@ import { canvasDisplayZoomPercent } from "../../core/canvas-zoom";
 import { canvasPreviewPolicy } from "../../core/preview-policy";
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasScene } from "../scene/canvas-scene";
+import { canvasFocusNodeOpacity } from "../scene/focus-dimming";
 import { canvasPreviewZoomKey } from "../viewport-zoom";
 import type { CanvasCamera } from "../viewport/canvas-camera";
 import { useCameraStyle, worldTransform } from "../viewport/use-camera-style";
@@ -19,6 +20,7 @@ const props = defineProps<{
   layoutPreviewByNodeId: ReadonlyMap<string, CanvasNodeLayoutV1>;
   interactiveNodeId: string | undefined;
   visibleNodeIds: ReadonlySet<string>;
+  focusNodeIds: ReadonlySet<string>;
   selectedNodeIds: ReadonlySet<string>;
   derivedOutputCountByNodeId: ReadonlyMap<string, number>;
   sourceUpdateCountByNodeId: ReadonlyMap<string, number>;
@@ -33,6 +35,15 @@ const previewPolicy = computed(() =>
   canvasPreviewPolicy(canvasDisplayZoomPercent(props.zoom), props.scene.nodes.length),
 );
 const visibleNodes = computed(() => sceneNodesInPaintOrder(props.scene, props.visibleNodeIds));
+const highlightedNodeIds = computed(() => {
+  if (!props.interactiveNodeId) return props.selectedNodeIds;
+  const ids = new Set(props.selectedNodeIds);
+  ids.add(props.interactiveNodeId);
+  return ids;
+});
+function nodeOpacity(nodeId: string) {
+  return canvasFocusNodeOpacity(nodeId, props.focusNodeIds, highlightedNodeIds.value);
+}
 useCameraStyle(props.camera, world, worldTransform);
 </script>
 
@@ -51,6 +62,7 @@ useCameraStyle(props.camera, world, worldTransform);
         :scene-node="sceneNode"
         :layout-preview-by-node-id="layoutPreviewByNodeId"
         :selected="selectedNodeIds.has(sceneNode.node.id)"
+        :opacity="nodeOpacity(sceneNode.node.id)"
         :derived-outputs="derivedOutputCountByNodeId.get(sceneNode.node.id) ?? 0"
         :source-updates="sourceUpdateCountByNodeId.get(sceneNode.node.id) ?? 0"
       >

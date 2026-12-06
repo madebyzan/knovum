@@ -12,6 +12,7 @@ const props = defineProps<{
   sceneNode: CanvasSceneNode;
   layoutPreviewByNodeId: ReadonlyMap<string, CanvasNodeLayoutV1>;
   selected: boolean;
+  opacity: number;
   /** Outputs derived from this node; selecting it draws their lineage instead. */
   derivedOutputs: number;
   /** Sources changed since this node was kept. */
@@ -25,6 +26,7 @@ const style = computed(() => ({
   width: `${effectiveFrame.value.width}px`,
   height: `${effectiveFrame.value.height}px`,
   zIndex: props.sceneNode.paintOrder,
+  opacity: props.opacity,
   transform: `translate(${effectiveFrame.value.x}px, ${effectiveFrame.value.y}px) rotate(${effectiveFrame.value.rotation}deg)`,
   transformOrigin: "top left",
 }));
@@ -32,8 +34,9 @@ const style = computed(() => ({
 
 <template>
   <div
-    class="pointer-events-none absolute top-0 left-0 overflow-visible"
+    class="pointer-events-none absolute top-0 left-0 overflow-visible transition-opacity duration-200 ease-standard motion-reduce:transition-none"
     :data-canvas-node-id="sceneNode.node.id"
+    :data-focus-dimmed="opacity < 1 ? '' : undefined"
     :style="style"
   >
     <slot

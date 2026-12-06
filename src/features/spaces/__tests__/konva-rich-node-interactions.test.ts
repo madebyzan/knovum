@@ -7,6 +7,7 @@ import { defineComponent, nextTick, shallowRef } from "vue";
 
 import { i18n } from "../../../foundation/i18n/instance";
 import type { EnrichmentJobProjection } from "../../../shared/contracts/generated/spaces/EnrichmentJobProjection";
+import { PREVIEW_POLICY_BY_LEVEL } from "../canvas/core/preview-policy";
 import SpaceCanvasMedia from "../canvas/workbench/presentation/nodes/SpaceCanvasMedia.vue";
 import SpaceCanvasNodeStatus from "../canvas/workbench/presentation/nodes/SpaceCanvasNodeStatus.vue";
 import SpaceCanvasNote from "../canvas/workbench/presentation/nodes/SpaceCanvasNote.vue";
@@ -27,7 +28,7 @@ describe("Konva rich node interactions", () => {
         id: "note",
         data: createSpaceNotePayload("First", "First\nBody"),
         presentationContext: {
-          viewport: { level: "full", previewItemLimit: 10 },
+          viewport: PREVIEW_POLICY_BY_LEVEL.full,
           mode: "preview",
         },
         fontSize: 16,

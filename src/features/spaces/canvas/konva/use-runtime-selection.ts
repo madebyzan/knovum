@@ -46,9 +46,10 @@ export function useRuntimeSelection(
         ({ id, kind }) => kind === "section" && selection.structureNodeIds.value.has(id),
       ),
   );
-  // The lineage relations the selection explains.
+  // The lineage relations the selection or focused subgraph explains.
   const lineage = useRevealedLineage({
     relations: () => props.sceneInput.relations,
+    focusNodeIds: () => props.focusNodeIds,
     nodeIds: selection.nodeIds,
     structureNodeIds: selection.structureNodeIds,
     structureIndex: projections.structureIndex,

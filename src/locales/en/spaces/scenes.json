@@ -5,6 +5,7 @@
   "focus": {
     "mode": "Focused view · {count} item | Focused view · {count} items",
     "exit": "Exit focus",
+    "connections": "Focus connections",
     "selection": "Focus selection",
     "unavailable": "This saved view references structure that no longer exists"
   },

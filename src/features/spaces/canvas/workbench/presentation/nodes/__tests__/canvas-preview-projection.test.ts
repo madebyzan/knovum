@@ -1,42 +1,51 @@
 import { describe, expect, it } from "vitest";
 
 import type { TiptapJsonNode } from "../../../../../model/tiptap-document";
-import type { CanvasNodePresentationContext } from "../../../../core/preview-policy";
+import { PREVIEW_POLICY_BY_LEVEL, type CanvasNodePresentationContext } from "../../../../core/preview-policy";
 import { projectPreviewItems } from "../canvas-preview-budget";
 import { projectMarkdownPreview } from "../markdown-preview-projection";
 import { projectTiptapPreview } from "../tiptap-preview-projection";
+import { showsWebsitePreviewImage, showsWebsiteSummary } from "../website-projection";
 
 const contexts = {
-  compact: { viewport: { level: "compact", previewItemLimit: 2 }, mode: "preview" },
-  standard: { viewport: { level: "standard", previewItemLimit: 4 }, mode: "preview" },
-  full: { viewport: { level: "full", previewItemLimit: 10 }, mode: "preview" },
-  interactive: { viewport: { level: "compact", previewItemLimit: 2 }, mode: "interactive" },
+  compact: { viewport: PREVIEW_POLICY_BY_LEVEL.compact, mode: "preview" },
+  standard: { viewport: PREVIEW_POLICY_BY_LEVEL.standard, mode: "preview" },
+  full: { viewport: PREVIEW_POLICY_BY_LEVEL.full, mode: "preview" },
+  interactive: { viewport: PREVIEW_POLICY_BY_LEVEL.compact, mode: "interactive" },
 } as const satisfies Readonly<Record<string, CanvasNodePresentationContext>>;
 
 describe("canvas preview projection", () => {
-  it("uses the shared 2/4/10 density budget and lets interaction reveal all items", () => {
-    const items = Array.from({ length: 12 }, (_, index) => index + 1);
+  it("uses the shared 3/6/12 density budget and lets interaction reveal all items", () => {
+    const items = Array.from({ length: 14 }, (_, index) => index + 1);
 
-    expect(projectPreviewItems(items, contexts.compact)).toEqual(items.slice(0, 2));
-    expect(projectPreviewItems(items, contexts.standard)).toEqual(items.slice(0, 4));
-    expect(projectPreviewItems(items, contexts.full)).toEqual(items.slice(0, 10));
+    expect(projectPreviewItems(items, contexts.compact)).toEqual(items.slice(0, 3));
+    expect(projectPreviewItems(items, contexts.standard)).toEqual(items.slice(0, 6));
+    expect(projectPreviewItems(items, contexts.full)).toEqual(items.slice(0, 12));
     expect(projectPreviewItems(items, contexts.interactive)).toEqual(items);
+  });
+
+  it("keeps website hero images across mounted tiers while quieting excerpts in compact mode", () => {
+    expect(showsWebsitePreviewImage(contexts.compact)).toBe(true);
+    expect(showsWebsitePreviewImage(contexts.standard)).toBe(true);
+    expect(showsWebsiteSummary(contexts.compact)).toBe(false);
+    expect(showsWebsiteSummary(contexts.standard)).toBe(true);
+    expect(showsWebsiteSummary(contexts.interactive)).toBe(true);
   });
 
   it("projects Tiptap at root-block boundaries without changing the source document", () => {
     const document: TiptapJsonNode = {
       type: "doc",
-      content: Array.from({ length: 12 }, (_, index) => ({
+      content: Array.from({ length: 14 }, (_, index) => ({
         type: "paragraph",
         content: [{ type: "text", text: `Block ${index + 1}` }],
       })),
     };
 
-    expect(projectTiptapPreview(document, contexts.compact).content).toHaveLength(2);
-    expect(projectTiptapPreview(document, contexts.standard).content).toHaveLength(4);
-    expect(projectTiptapPreview(document, contexts.full).content).toHaveLength(10);
+    expect(projectTiptapPreview(document, contexts.compact).content).toHaveLength(3);
+    expect(projectTiptapPreview(document, contexts.standard).content).toHaveLength(6);
+    expect(projectTiptapPreview(document, contexts.full).content).toHaveLength(12);
     expect(projectTiptapPreview(document, contexts.interactive)).toBe(document);
-    expect(document.content).toHaveLength(12);
+    expect(document.content).toHaveLength(14);
   });
 
   it("does not spend the root-block budget on blank separator paragraphs", () => {
@@ -48,11 +57,13 @@ describe("canvas preview projection", () => {
         { type: "paragraph", content: [{ type: "text", text: "Second" }] },
         { type: "paragraph" },
         { type: "paragraph", content: [{ type: "text", text: "Third" }] },
+        { type: "paragraph" },
+        { type: "paragraph", content: [{ type: "text", text: "Fourth" }] },
       ],
     };
 
-    expect(projectTiptapPreview(document, contexts.compact).content).toHaveLength(3);
-    expect(projectTiptapPreview(document, contexts.standard).content).toHaveLength(5);
+    expect(projectTiptapPreview(document, contexts.compact).content).toHaveLength(5);
+    expect(projectTiptapPreview(document, contexts.standard).content).toHaveLength(7);
   });
 
   it("projects Markdown as complete root blocks rather than clipping rendered DOM lines", () => {

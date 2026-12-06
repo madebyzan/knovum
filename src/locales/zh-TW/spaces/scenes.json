@@ -5,6 +5,7 @@
   "focus": {
     "mode": "聚焦模式 · {count} 項",
     "exit": "退出聚焦",
+    "connections": "聚焦關聯內容",
     "selection": "聚焦選取項",
     "unavailable": "此保存視圖引用的結構已不存在"
   },

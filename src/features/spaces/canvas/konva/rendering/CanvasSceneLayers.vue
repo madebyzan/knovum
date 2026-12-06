@@ -32,6 +32,7 @@ const props = defineProps<{
   layoutPreviewByNodeId: ReadonlyMap<string, CanvasNodeLayoutV1>;
   relationPreviewById: ReadonlyMap<string, CanvasSceneRelation>;
   scene: CanvasScene;
+  focusNodeIds: ReadonlySet<string>;
   selectedNodeIds: ReadonlySet<string>;
   selectedRelationIds: ReadonlySet<string>;
   transformPolicy: CanvasSelectionTransformPolicy;
@@ -69,6 +70,8 @@ useCanvasOverviewLayer({
   layoutPreviewByNodeId: () => props.layoutPreviewByNodeId,
   palette: toRef(props, "palette"),
   zoom: toRef(props, "zoom"),
+  focusNodeIds: toRef(props, "focusNodeIds"),
+  selectedNodeIds: toRef(props, "selectedNodeIds"),
 });
 const {
   connectorNode,
@@ -123,6 +126,8 @@ watch(interactionLayer, syncInteractionCanvas, { flush: "post" });
     :palette="palette"
     :relations="visibleRelations"
     :relation-preview-by-id="relationPreviewById"
+    :focus-node-ids="focusNodeIds"
+    :selected-node-ids="selectedNodeIds"
     :selected-relation-ids="selectedRelationIds"
     :zoom="zoom"
     @pointer-down="(relationIds, event) => emit('relationPointerDown', relationIds, event)"

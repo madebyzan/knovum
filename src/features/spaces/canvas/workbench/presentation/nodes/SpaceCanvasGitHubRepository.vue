@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { spaceAssetSource } from "../../../../assets/node-preview-source";
 import type { SpaceWebsitePayload } from "../../../../model/nodes/node-payload";
 import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import SpaceCanvasNodeStatus from "./SpaceCanvasNodeStatus.vue";
+import { showsWebsitePreviewImage, websitePreviewSource } from "./website-projection";
 
 const props = defineProps<{
   id: string;
@@ -49,17 +49,10 @@ const repositoryDescription = computed(() => {
   return stripped || props.data.contentPreview?.trim() || "";
 });
 
-const previewSource = computed(() =>
-  props.data.previewImagePath ? spaceAssetSource(props.data.previewImagePath) : undefined,
+const previewSource = computed(() => websitePreviewSource(props.data));
+const hasHeroPreview = computed(() =>
+  Boolean(showsWebsitePreviewImage(props.presentationContext) && previewSource.value),
 );
-
-const showsPreview = computed(
-  () =>
-    props.presentationContext.mode === "interactive" ||
-    props.presentationContext.viewport.previewItemLimit >= 4,
-);
-
-const hasHeroPreview = computed(() => Boolean(showsPreview.value && previewSource.value));
 </script>
 
 <template>

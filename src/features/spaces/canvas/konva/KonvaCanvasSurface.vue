@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { Stage as KonvaStage } from "vue-konva/core";
 
 import type { CanvasNodeContentSlotProps, CanvasSurfaceProps } from "../core/contracts/canvas-surface";
@@ -12,6 +13,7 @@ import CanvasStructureEditingLayers from "./rendering/CanvasStructureEditingLaye
 import CanvasStructureHud from "./rendering/CanvasStructureHud.vue";
 import CanvasStructureSectionsLayer from "./rendering/CanvasStructureSectionsLayer.vue";
 import CanvasWorldOverlay from "./rendering/CanvasWorldOverlay.vue";
+import { canvasFocusLitSectionIds } from "./scene/focus-dimming";
 import { useCanvasInteractionModes } from "./use-canvas-interaction-modes";
 import { useKonvaCanvasRuntime } from "./use-konva-canvas-runtime";
 
@@ -25,6 +27,16 @@ defineSlots<{
 const runtime = useKonvaCanvasRuntime(props, (document) => emit("documentChange", document));
 const { interactive, selectionChromeVisible, contentInteractionEnabled, cursorClass } =
   useCanvasInteractionModes(props, runtime);
+const focusNodeIdSet = computed(() => new Set(props.focusNodeIds));
+const focusActive = computed(() => focusNodeIdSet.value.size > 0);
+const litSectionIds = computed(() =>
+  canvasFocusLitSectionIds(
+    focusNodeIdSet.value,
+    runtime.selection.nodeIds.value,
+    runtime.selection.structureNodeIds.value,
+    runtime.structure.structureIndex.value,
+  ),
+);
 defineExpose({ flushViewport: runtime.viewport.flushViewport });
 </script>
 
@@ -69,6 +81,8 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
       <CanvasStructureSectionsLayer
         :palette="runtime.palette.value"
         :sections="runtime.visibility.visibleSections.value"
+        :focus-active="focusActive"
+        :lit-section-ids="litSectionIds"
         @error="events.onError"
       />
       <CanvasSceneLayers
@@ -80,6 +94,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         :layout-preview-by-node-id="runtime.scenePreview.layoutByNodeId"
         :relation-preview-by-id="runtime.scenePreview.relationById"
         :scene="runtime.scene.value"
+        :focus-node-ids="focusNodeIdSet"
         :selected-node-ids="runtime.selection.nodeIds.value"
         :selected-relation-ids="runtime.visibility.selectedRelationIds.value"
         :transform-policy="runtime.transformPolicy.value"
@@ -109,6 +124,8 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         :runtime="runtime"
         :interactive="interactive"
         :selection-chrome-visible="selectionChromeVisible"
+        :focus-active="focusActive"
+        :lit-section-ids="litSectionIds"
       />
       <CanvasMarquee
         :bounds="runtime.selection.marqueeRect.value"
@@ -130,6 +147,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         :layout-preview-by-node-id="runtime.scenePreview.layoutByNodeId"
         :scene="runtime.scene.value"
         :visible-node-ids="runtime.visibility.visibleContentNodeIds.value"
+        :focus-node-ids="focusNodeIdSet"
         :selected-node-ids="runtime.selection.nodeIds.value"
         :derived-output-count-by-node-id="runtime.structure.derivedOutputCountByNodeId.value"
         :source-update-count-by-node-id="sceneInput.sourceUpdateCounts"

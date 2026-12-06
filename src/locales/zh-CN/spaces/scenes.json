@@ -5,6 +5,7 @@
   "focus": {
     "mode": "聚焦模式 · {count} 项",
     "exit": "退出聚焦",
+    "connections": "聚焦关联内容",
     "selection": "聚焦选中项",
     "unavailable": "此保存视图引用的结构已不存在"
   },

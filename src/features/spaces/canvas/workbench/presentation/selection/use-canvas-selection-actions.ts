@@ -3,6 +3,7 @@ import { computed } from "vue";
 import type { AutoLayoutFlow } from "../../../../../../shared/contracts/generated/spaces/AutoLayoutFlow";
 import { useCanvasSelectionExport } from "../../../../export/presentation/use-canvas-selection-export";
 import { isSpaceSemanticNode } from "../../../../model/knowledge/semantic-node";
+import { resolveSelectionFocusTarget } from "../../../../model/scenes/focus-target";
 import { getCanvasEditorSession } from "../../../../session/canvas/editor-session";
 import { openSpaceNode } from "../../../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../../../session/space-store";
@@ -93,8 +94,21 @@ export function useCanvasSelectionActions() {
       runNodeOperation("structure", () => store.createRelation(source.id, target.id, "related"));
   }
 
+  const focusTarget = computed(() =>
+    resolveSelectionFocusTarget({
+      contentIds: state.value.content.map(({ id }) => id),
+      relations: store.relations,
+      isSection: Boolean(state.value.section),
+    }),
+  );
+  const focusIntent = computed(() => focusTarget.value?.mode);
+
   function focus() {
-    store.canvasFocusIds = state.value.content.map(({ id }) => id);
+    const target = focusTarget.value;
+    if (!target) return;
+    store.activeSceneId = undefined;
+    store.canvasFocusIds = target.nodeIds;
+    requestAnimationFrame(() => editorSession.activeEditor.value?.focus());
   }
 
   function duplicate() {
@@ -154,6 +168,7 @@ export function useCanvasSelectionActions() {
     exportFormat: (format: string) => runNodeOperation("export", () => selectionExport.run(format)),
     duplicate,
     focus,
+    focusIntent,
     fitSection: structureActions.fitSection,
     inspect,
     editVideo,

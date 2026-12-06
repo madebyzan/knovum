@@ -5,6 +5,7 @@
   "focus": {
     "mode": "Fokussierte Ansicht · {count}-Element | Fokussierte Ansicht · {count}-Artikel",
     "exit": "Fokus verlassen",
+    "connections": "Verbindungen fokussieren",
     "selection": "Fokusauswahl",
     "unavailable": "Diese gespeicherte Ansicht verweist auf eine Struktur, die nicht mehr vorhanden ist"
   },

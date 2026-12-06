@@ -17,6 +17,7 @@ const props = defineProps<{
   interactive: boolean;
   palette: CanvasPalette;
   section: ProjectedSection;
+  opacity: number;
   selected: boolean;
   dropAction: SectionDropPreview["kind"] | undefined;
   zoom: number;
@@ -58,6 +59,7 @@ const chromeConfig = computed(() => ({
   structureNodeId: props.section.section.id,
   x: props.section.bounds.left,
   y: props.section.bounds.top,
+  opacity: props.opacity,
   draggable: props.interactive && !props.section.locked,
   onDragstart: (event: Konva.KonvaEventObject<DragEvent>) => emit("dragStart", event),
   onDragmove: (event: Konva.KonvaEventObject<DragEvent>) => emit("dragMove", event),

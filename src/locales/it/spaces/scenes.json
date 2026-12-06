@@ -5,6 +5,7 @@
   "focus": {
     "mode": "Vista mirata · Articolo {count} | Visualizzazione mirata · Elementi {count}",
     "exit": "Esci dal focus",
+    "connections": "Metti a fuoco le connessioni",
     "selection": "Selezione messa a fuoco",
     "unavailable": "Questa vista salvata fa riferimento a una struttura che non esiste più"
   },

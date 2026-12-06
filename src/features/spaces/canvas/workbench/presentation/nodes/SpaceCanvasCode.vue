@@ -8,7 +8,6 @@ import UiIconButton from "../../../../../../shared/ui/UiIconButton.vue";
 import SpaceHtmlPreview from "../../../../assets/presentation/previews/SpaceHtmlPreview.vue";
 import type { SpaceCodePayload } from "../../../../model/nodes/node-payload";
 import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
-import { projectPreviewItems } from "./canvas-preview-budget";
 
 const props = defineProps<{
   data: SpaceCodePayload;
@@ -24,9 +23,14 @@ const htmlPreview = computed(() =>
     : undefined,
 );
 
-const source = computed(() =>
-  projectPreviewItems((props.data.previewText ?? "").split(/\r?\n/u), props.presentationContext).join("\n"),
-);
+const source = computed(() => {
+  const lines = (props.data.previewText ?? "").split(/\r?\n/u);
+  return (
+    props.presentationContext.mode === "interactive"
+      ? lines
+      : lines.slice(0, props.presentationContext.viewport.codeLineLimit)
+  ).join("\n");
+});
 
 watch([() => props.presentationContext.mode, () => props.data.modifiedAt], ([mode]) => {
   if (mode !== "interactive") rendered.value = false;

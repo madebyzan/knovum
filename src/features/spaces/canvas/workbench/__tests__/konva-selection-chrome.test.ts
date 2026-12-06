@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { canvasChromeMetrics } from "../../core/canvas-chrome-metrics";
+import { createSpaceNotePayload } from "../../../model/tiptap-content";
+import {
+  canvasChromeMetrics,
+  showsConnectorControls,
+  showsRelationLabel,
+  showsSelectionResizeHandles,
+} from "../../core/canvas-chrome-metrics";
+import { canvasWorldZoomFromPercent } from "../../core/canvas-zoom";
+import { createSpaceNode } from "../../core/node";
 import { connectorControlCenter } from "../../konva/scene/connector-geometry";
 import {
   CANVAS_FREE_RESIZE_ANCHORS,
@@ -8,6 +16,7 @@ import {
   CANVAS_TEXT_RESIZE_ANCHORS,
   isProportionalResizeAnchor,
 } from "../../konva/selection/canvas-resize-anchors";
+import { canvasSelectionGap } from "../presentation/selection/canvas-selection-gap";
 
 describe("Konva selection chrome", () => {
   it("projects resize handles from each semantic resize mode", () => {
@@ -41,14 +50,55 @@ describe("Konva selection chrome", () => {
     expect(connectorControlCenter(frame, "left", 14)).toEqual({ x: 86, y: 290 });
   });
 
-  it("reduces resize-handle visual weight when the canvas zooms out", () => {
-    const fullSize = canvasChromeMetrics(1).resize;
-    const halfSize = canvasChromeMetrics(0.5).resize;
-    const minimumZoomSize = canvasChromeMetrics(0.1).resize;
+  it("keeps Konva.Transformer chrome in screen pixels and scales handle weight down at low zoom", () => {
+    const zoom100 = canvasWorldZoomFromPercent(100);
+    const zoom50 = canvasWorldZoomFromPercent(50);
+    const zoom25 = canvasWorldZoomFromPercent(25);
+    const full = canvasChromeMetrics(zoom100);
+    const half = canvasChromeMetrics(zoom50);
+    const quarter = canvasChromeMetrics(zoom25);
 
-    expect(fullSize.size).toBe(9);
-    expect(halfSize.size * 0.5).toBeCloseTo(9 * Math.sqrt(0.5));
-    expect(minimumZoomSize.size * 0.1).toBeCloseTo(9 * Math.sqrt(0.1));
-    expect(halfSize.hitStrokeWidth * 0.5).toBe(14);
+    expect(full.transformer.anchorSize).toBe(9);
+    expect(half.transformer.anchorSize).toBeCloseTo(9 * Math.sqrt(0.5));
+    expect(quarter.transformer.anchorSize).toBe(5);
+    expect(quarter.transformer.anchorSize).toBeLessThan(full.transformer.anchorSize);
+    expect(quarter.transformer.borderStrokeWidth).toBe(1);
+    expect(quarter.transformer.anchorStrokeWidth).toBeLessThanOrEqual(1.5);
+    expect(quarter.resize.size * zoom25).toBeCloseTo(quarter.transformer.anchorSize);
+    expect(quarter.resize.strokeWidth * zoom25).toBeCloseTo(quarter.transformer.anchorStrokeWidth);
+  });
+
+  it("hides connector controls and tiny-node resize handles when zoomed out", () => {
+    const poster = { x: 0, y: 0, width: 240, height: 340 };
+    const zoom100 = canvasWorldZoomFromPercent(100);
+    const zoom50 = canvasWorldZoomFromPercent(50);
+    const zoom25 = canvasWorldZoomFromPercent(25);
+    const zoom12 = canvasWorldZoomFromPercent(12);
+
+    expect(showsConnectorControls(poster, zoom100)).toBe(true);
+    expect(showsConnectorControls(poster, zoom50)).toBe(true);
+    expect(showsConnectorControls(poster, zoom25)).toBe(false);
+
+    const note = createSpaceNode(createSpaceNotePayload("Note"), { x: 0, y: 0 }, "note");
+    expect(canvasSelectionGap(note, false, poster, zoom100)).toBeGreaterThan(20);
+    expect(canvasSelectionGap(note, false, poster, zoom25)).toBe(12);
+
+    expect(showsSelectionResizeHandles([poster], zoom25)).toBe(true);
+    expect(showsSelectionResizeHandles([poster], zoom12)).toBe(false);
+    expect(showsSelectionResizeHandles([], zoom100)).toBe(false);
+  });
+
+  it("hides resting relation labels at overview zoom or on short lines while keeping active labels", () => {
+    const longLine = [0, 0, 100, 0, 200, 0, 300, 0];
+    const shortLine = [0, 0, 20, 0, 40, 0, 60, 0];
+    const zoom100 = canvasWorldZoomFromPercent(100);
+    const zoom25 = canvasWorldZoomFromPercent(25);
+
+    expect(showsRelationLabel({ points: longLine, labelWidth: 48, zoom: zoom100, active: false })).toBe(true);
+    expect(showsRelationLabel({ points: shortLine, labelWidth: 48, zoom: zoom100, active: false })).toBe(
+      false,
+    );
+    expect(showsRelationLabel({ points: longLine, labelWidth: 48, zoom: zoom25, active: false })).toBe(false);
+    expect(showsRelationLabel({ points: shortLine, labelWidth: 48, zoom: zoom25, active: true })).toBe(true);
   });
 });

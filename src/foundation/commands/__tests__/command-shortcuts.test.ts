@@ -158,11 +158,21 @@ describe("application command shortcuts", () => {
     const unbind = bindCommandShortcuts([cancel, previousScene]);
 
     press(mounted("div"), { key: "Escape", code: "Escape" });
+    press(mounted("button"), { key: "Escape", code: "Escape" });
     press(mounted("div"), { key: "[", code: "BracketLeft", altKey: true });
     await settle();
 
-    expect(cancel.run).toHaveBeenCalledOnce();
+    expect(cancel.run).toHaveBeenCalledTimes(2);
     expect(previousScene.run).toHaveBeenCalledOnce();
+
+    const expanded = mounted("button", { "aria-expanded": "true" });
+    expect(press(expanded, { key: "Escape", code: "Escape" }).defaultPrevented).toBe(false);
+    const menu = mounted("div", { role: "menu" });
+    expect(press(mounted("button"), { key: "Escape", code: "Escape" }).defaultPrevented).toBe(false);
+    menu.remove();
+    await settle();
+
+    expect(cancel.run).toHaveBeenCalledTimes(2);
     unbind();
   });
 

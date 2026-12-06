@@ -5,6 +5,7 @@
   "focus": {
     "mode": "집중보기 · {count} 아이템",
     "exit": "포커스 종료",
+    "connections": "연결 항목 포커스",
     "selection": "초점 선택",
     "unavailable": "이 저장된 보기는 더 이상 존재하지 않는 구조를 참조합니다."
   },

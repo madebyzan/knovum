@@ -5,6 +5,7 @@
   "focus": {
     "mode": "Visão focada · Item {count} | Visão focada · Itens {count}",
     "exit": "Sair do foco",
+    "connections": "Focar conexões",
     "selection": "Seleção de foco",
     "unavailable": "Esta visualização salva faz referência a uma estrutura que não existe mais"
   },

@@ -5,6 +5,7 @@
   "focus": {
     "mode": "Vue ciblée · Élément {count} | Vue ciblée · Éléments {count}",
     "exit": "Quitter le focus",
+    "connections": "Focaliser les connexions",
     "selection": "Sélection du focus",
     "unavailable": "Cette vue enregistrée fait référence à une structure qui n'existe plus"
   },

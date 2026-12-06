@@ -17,6 +17,7 @@ function overlay(props: {
   return mount(CanvasDomNodeOverlay, {
     props: {
       sourceUpdates: 0,
+      opacity: 1,
       ...props,
       previewPolicy: canvasPreviewPolicy(100, 1),
       layoutPreviewByNodeId: new Map(),

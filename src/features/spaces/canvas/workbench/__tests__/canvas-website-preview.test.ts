@@ -6,10 +6,11 @@ vi.mock("@tauri-apps/api/core", () => ({
 }));
 
 import { i18n } from "../../../../../foundation/i18n/instance";
+import { PREVIEW_POLICY_BY_LEVEL } from "../../core/preview-policy";
 import SpaceCanvasWebsite from "../presentation/nodes/SpaceCanvasWebsite.vue";
 
 const presentationContext = {
-  viewport: { level: "full", previewItemLimit: 10 },
+  viewport: PREVIEW_POLICY_BY_LEVEL.full,
   mode: "preview",
 } as const;
 

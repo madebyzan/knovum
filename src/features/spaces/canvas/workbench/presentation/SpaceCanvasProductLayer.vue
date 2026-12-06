@@ -70,7 +70,13 @@ const selectionBarGap = computed(() => {
   const hasGroup = store.editSnapshot.structure.some(
     ({ id, kind }) => kind === "group" && editorSession.selection.value.structureNodeIds.includes(id),
   );
-  return canvasSelectionGap(selectedNodes.value.length === 1 ? selectedNodes.value[0] : undefined, hasGroup);
+  const singleNode = selectedNodes.value.length === 1 ? selectedNodes.value[0] : undefined;
+  return canvasSelectionGap(
+    singleNode,
+    hasGroup,
+    editorSession.selection.value.bounds,
+    editorSession.viewport.value?.zoom,
+  );
 });
 </script>
 <template>

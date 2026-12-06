@@ -80,7 +80,10 @@ async function renderCanvasThumbnail(
           fill:
             appearance?.customFill ??
             (appearance?.fill ? palette.contentFillByPreset[appearance.fill] : palette.panel),
-          opacity: 0.26,
+          stroke: palette.border,
+          strokeWidth: 1,
+          strokeScaleEnabled: false,
+          opacity: 0.34,
           cornerRadius: 12,
           listening: false,
         }),
@@ -111,7 +114,7 @@ async function renderCanvasThumbnail(
       );
     }
     layer.draw();
-    return stage.toBlob({ mimeType: "image/jpeg", quality: 0.86, pixelRatio: 1 });
+    return stage.toBlob({ mimeType: "image/jpeg", quality: 0.86, pixelRatio: 2 });
   } finally {
     stage.destroy();
     host.remove();

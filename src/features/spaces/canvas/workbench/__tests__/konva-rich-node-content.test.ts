@@ -4,15 +4,12 @@ import { describe, expect, it } from "vitest";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
 import type { SpaceCodePayload, SpaceFilePayload } from "../../../model/nodes/node-payload";
+import { PREVIEW_POLICY_BY_LEVEL } from "../../core/preview-policy";
 import SpaceCanvasCode from "../presentation/nodes/SpaceCanvasCode.vue";
 import SpaceCanvasNodeBody from "../presentation/nodes/SpaceCanvasNodeBody.vue";
 import SpaceCanvasNodeContent from "../presentation/nodes/SpaceCanvasNodeContent.vue";
 
-const profiles = {
-  compact: { level: "compact", previewItemLimit: 2 },
-  standard: { level: "standard", previewItemLimit: 4 },
-  full: { level: "full", previewItemLimit: 10 },
-} as const;
+const profiles = PREVIEW_POLICY_BY_LEVEL;
 
 function preview(level: keyof typeof profiles) {
   return { viewport: profiles[level], mode: "preview" as const };

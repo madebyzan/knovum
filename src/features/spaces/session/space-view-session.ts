@@ -127,18 +127,25 @@ export function serializeSpaceViewSession(
   return Object.keys(entry).length ? entry : undefined;
 }
 
-/** Prunes live Group scope and Outline disclosures against an updated Space structure snapshot. */
+/** Prunes live Group scope, Outline disclosures, and Focus Mode targets against an updated Space structure snapshot. */
 export function reconcileSpaceViewStructure(
-  target: Pick<SpaceViewRefs, "groupScopePath" | "outlineExpandedIds">,
+  target: Pick<SpaceViewRefs, "groupScopePath" | "outlineExpandedIds" | "canvasFocusIds">,
   structure: SpaceEditSnapshot["structure"],
 ): void {
-  if (!target.groupScopePath.value.length && !target.outlineExpandedIds.value.length) return;
+  if (
+    !target.groupScopePath.value.length &&
+    !target.outlineExpandedIds.value.length &&
+    !target.canvasFocusIds.value.length
+  )
+    return;
   const index = createStructureIndex(structure);
   const nextScope = reconcileGroupScopePath(target.groupScopePath.value, index);
   if (!sameGroupScopePath(target.groupScopePath.value, nextScope)) target.groupScopePath.value = nextScope;
   const nextExpanded = reconcileOutlineExpandedIds(target.outlineExpandedIds.value, index);
   if (nextExpanded.length !== target.outlineExpandedIds.value.length)
     target.outlineExpandedIds.value = nextExpanded;
+  const nextFocus = target.canvasFocusIds.value.filter((nodeId) => index.structureNodeIdByNodeId.has(nodeId));
+  if (nextFocus.length !== target.canvasFocusIds.value.length) target.canvasFocusIds.value = nextFocus;
 }
 
 /** Revalidates a saved Space view against loaded Space content without modifying its camera. */

@@ -9,6 +9,7 @@ import { currentSelectionRoots } from "../canvas/core/selection-roots";
 import { useCanvasToolStore } from "../canvas/host/canvas-tool-store";
 import { createContextDock } from "../canvas/host/use-context-dock";
 import { isSpaceSemanticNode } from "../model/knowledge/semantic-node";
+import { resolveSelectionFocusTarget } from "../model/scenes/focus-target";
 import { SPACE_COMMAND_KEYBINDINGS, SPACE_COMMAND_SHORTCUTS } from "../model/space-command-shortcuts";
 import { ancestorsOf, createStructureIndex } from "../model/structure/structure-index";
 import { useSceneNavigation } from "../scenes/use-scene-navigation";
@@ -53,7 +54,9 @@ export function useCanvasNavigationCommands(rightSidebar: WorkspaceRightSidebarC
       shortcut: SPACE_COMMAND_SHORTCUTS.cancelInteraction,
       run: () => {
         if (tools.tool !== "select") tools.resetTool();
+        else if (session.directManipulation.value) session.activeEditor.value?.cancelInteraction();
         else if (store.readingTarget && store.readerFocusMode) store.toggleReaderFocusMode();
+        else if (store.canvasFocusIds.length > 0) store.clearCanvasFocus();
         else if (!hasSelection() && store.readingTarget) store.closeSourceReader();
         else session.activeEditor.value?.cancelInteraction();
       },
@@ -133,10 +136,27 @@ export function useCanvasNavigationCommands(rightSidebar: WorkspaceRightSidebarC
       run: () => dock.openAsk("space", { restart: true }),
     }),
     command("spaces.focus-selection", t("spaces.scenes.focus.selection"), {
-      availability: () => availableWhen(selectedNodes().length > 0, "no_selection"),
-      run: () => {
+      availability: () => {
         const nodes = selectedNodes();
-        if (nodes[0]) store.focusNeighborhood(nodes[0].id);
+        if (nodes.length === 0) return availableWhen(false, "no_selection");
+        return availableWhen(
+          Boolean(
+            resolveSelectionFocusTarget({
+              contentIds: nodes.map(({ id }) => id),
+              relations: store.relations,
+            }),
+          ),
+          "selection_not_eligible",
+        );
+      },
+      run: () => {
+        const target = resolveSelectionFocusTarget({
+          contentIds: selectedNodes().map(({ id }) => id),
+          relations: store.relations,
+        });
+        if (!target) return;
+        store.activeSceneId = undefined;
+        store.canvasFocusIds = target.nodeIds;
       },
     }),
     command("spaces.connect-selection", t("spaces.canvas.relations.connect"), {
