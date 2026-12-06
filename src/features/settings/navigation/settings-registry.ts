@@ -136,7 +136,11 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
     group: "ai",
     titleKey: "extensions.overview.title",
     descriptionKey: "extensions.overview.description",
-    searchKeys: ["extensions.overview.plugins", "extensions.overview.skills", "extensions.overview.mcp"],
+    searchKeys: [
+      "extensions.overview.plugins",
+      "extensions.overview.skills",
+      "extensions.overview.connectors",
+    ],
     icon: Puzzle,
   },
   BACKUP_SETTINGS_DEFINITION,

@@ -1,9 +1,8 @@
 {
   "title": "Estensioni",
-  "description": "Gestisci plugin, connessioni alle app, server MCP personalizzati e competenze personali.",
+  "description": "Gestisci plug-in, competenze personali e connettori.",
   "plugins": "Plugin",
   "skills": "Skills",
-  "mcp": "MCP",
   "back": "Torna all'elenco",
   "information": "Informazioni",
   "author": "Sviluppatore",
@@ -14,12 +13,11 @@
     "title": "Questa estensione non è disponibile",
     "description": "Potrebbe essere stato rimosso o modificato da un aggiornamento del plugin. Torna all'elenco per visualizzare il contenuto corrente."
   },
-  "usage": "Seleziona plug-in completi, competenze personali o connessioni MCP autonome in una conversazione sullo spazio di lavoro. Un plugin include insieme le sue competenze e i suoi servizi. L'abilitazione lo rende selezionabile; l'accesso esterno richiede comunque l'autorizzazione.",
+  "usage": "Seleziona plug-in completi, competenze personali o connettori personalizzati in una conversazione dello spazio. Un plug-in include insieme le sue competenze e i suoi connettori. L'abilitazione lo rende selezionabile; l'accesso esterno richiede comunque autorizzazione.",
   "search": {
     "plugins": "Plugin di ricerca…",
-    "mcp": "Cerca server MCP…",
     "skills": "Capacità di ricerca…",
-    "apps": "Cerca app..."
+    "connectors": "Cerca connettori…"
   },
   "status": {
     "checking": "Verifica disponibilità…",
@@ -32,5 +30,5 @@
   "homepage": "Sito Web",
   "repository": "Deposito",
   "license": "Licenza",
-  "apps": "App"
+  "connectors": "Connettori"
 }

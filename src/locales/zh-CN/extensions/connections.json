@@ -22,11 +22,6 @@
   },
   "title": "连接实例",
   "addServer": "添加 MCP 服务",
-  "description": "配置 MCP 服务、账号和工具权限。插件内的服务随插件整体使用。",
-  "emptyServers": {
-    "title": "尚未添加 MCP 服务",
-    "description": "添加自己的 MCP 服务。插件提供的服务请在所属插件中配置。"
-  },
   "configureServiceFirst": "请先完成此服务的配置。",
   "conflict": "连接已在其他位置更改。当前修改已保留，请放弃修改并重新打开后再保存。",
   "saveBeforeCheck": "先保存当前修改，再更换账号或重新检查目录。",

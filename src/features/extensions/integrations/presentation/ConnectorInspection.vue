@@ -23,7 +23,10 @@ const connectorConnections = computed(() =>
       :description="connector.description"
       :icon="Server"
       @back="
-        $emit('navigate', connector.pluginId ? { tab: 'plugins', id: connector.pluginId } : { tab: 'mcp' })
+        $emit(
+          'navigate',
+          connector.pluginId ? { tab: 'plugins', id: connector.pluginId } : { tab: 'connectors' },
+        )
       "
     >
       <template v-if="!connector.pluginId"

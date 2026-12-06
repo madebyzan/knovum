@@ -66,7 +66,7 @@ catalog is a separate capability and may include languages unavailable in the in
 - A feature normally uses its own namespace and `common.*`, plus foundation capabilities it
   actually consumes. Spaces may share the Extensions catalog actions
   `extensions.catalog.{browse,parameters,read}` and the connector noun
-  `extensions.overview.mcp`. Settings navigation may reference destination titles and search
+  `extensions.overview.connectors`. Settings navigation may reference destination titles and search
   terms in its registry. These metadata references do not move business messages into `common`.
   The archived-Spaces view uses `spaces.space.inbox` as the canonical Inbox name through its archive
   contract. Shared endpoint fields describe the same endpoint contract in connector and connection

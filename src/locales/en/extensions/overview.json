@@ -1,9 +1,8 @@
 {
   "title": "Extensions",
-  "description": "Manage plugins, app connections, custom MCP servers and personal skills.",
+  "description": "Manage plugins, personal skills, and connectors.",
   "plugins": "Plugins",
   "skills": "Skills",
-  "mcp": "MCP",
   "back": "Back to list",
   "information": "Information",
   "author": "Developer",
@@ -14,12 +13,11 @@
     "title": "This extension is unavailable",
     "description": "It may have been removed or changed by a plugin update. Return to the list to view the current content."
   },
-  "usage": "Select complete plugins, personal skills or standalone MCP connections in a Space conversation. A plugin includes its skills and services together. Enabling makes it selectable; external access still requires authorization.",
+  "usage": "Select complete plugins, personal skills, or custom connectors in a Space conversation. A plugin includes its skills and connectors together. Enabling makes it selectable; external access still requires authorization.",
   "search": {
     "plugins": "Search plugins…",
-    "mcp": "Search MCP servers…",
     "skills": "Search skills…",
-    "apps": "Search apps…"
+    "connectors": "Search connectors…"
   },
   "status": {
     "checking": "Checking availability…",
@@ -32,5 +30,5 @@
   "homepage": "Website",
   "repository": "Repository",
   "license": "License",
-  "apps": "Apps"
+  "connectors": "Connectors"
 }

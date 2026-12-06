@@ -23,13 +23,13 @@ const { changes, editing, draft, endpointFields, edit, closeEditor, save, delete
   useConnectorEditing();
 const queryError = computed(() => connectors.error.value || connections.error.value);
 async function close() {
-  if (await closeEditor()) emit("navigate", { tab: "mcp", connectorId: props.connectorId });
+  if (await closeEditor()) emit("navigate", { tab: "connectors", connectorId: props.connectorId });
 }
 async function commit() {
-  if (await save()) emit("navigate", { tab: "mcp", connectorId: props.connectorId });
+  if (await save()) emit("navigate", { tab: "connectors", connectorId: props.connectorId });
 }
 async function deleteService() {
-  if (selected.value && (await deleteConnector(selected.value))) emit("navigate", { tab: "mcp" });
+  if (selected.value && (await deleteConnector(selected.value))) emit("navigate", { tab: "connectors" });
 }
 </script>
 <template>
@@ -66,7 +66,9 @@ async function deleteService() {
       :title="$t('extensions.overview.notFound.title')"
       :description="$t('extensions.overview.notFound.description')"
     >
-      <UiButton @click="$emit('navigate', { tab: 'mcp' })">{{ $t("extensions.overview.back") }}</UiButton>
+      <UiButton @click="$emit('navigate', { tab: 'connectors' })">{{
+        $t("extensions.overview.back")
+      }}</UiButton>
     </ExtensionEmptyState>
     <p
       v-if="queryError || (!editing && changes.error.value)"

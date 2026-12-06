@@ -14,5 +14,14 @@
     "title": "Supprimer {name} ?",
     "description": "Cela supprime également toutes les connexions au service et ses informations d'identification de compte local."
   },
-  "conflict": "Ce connecteur a été modifié ailleurs. Vos modifications sont conservées. Abandonnez-les et rouvrez le connecteur avant d’enregistrer."
+  "conflict": "Ce connecteur a été modifié ailleurs. Vos modifications sont conservées. Abandonnez-les et rouvrez le connecteur avant d’enregistrer.",
+  "description": "Connectez des services externes et des serveurs MCP personnalisés, gérez les comptes et vérifiez les autorisations d'outils.",
+  "empty": {
+    "title": "Aucun connecteur",
+    "description": "Ajoutez un serveur MCP personnalisé ou installez un plugin intégrant des services externes."
+  },
+  "pluginSource": "Fourni par le plugin · {name}",
+  "connection": "Connexion",
+  "access": "Accès",
+  "configurationRequired": "La connexion de ce connecteur est incomplète. Vérifiez son plugin source."
 }

@@ -1,9 +1,8 @@
 {
   "title": "Extensiones",
-  "description": "Administre complementos, conexiones de aplicaciones, servidores MCP personalizados y habilidades personales.",
+  "description": "Administra complementos, habilidades personales y conectores.",
   "plugins": "Complementos",
   "skills": "Skills",
-  "mcp": "MCP",
   "back": "Volver a la lista",
   "information": "Información",
   "author": "Desarrollador",
@@ -14,12 +13,11 @@
     "title": "Esta extensión no está disponible",
     "description": "Es posible que haya sido eliminado o modificado mediante una actualización del complemento. Regrese a la lista para ver el contenido actual."
   },
-  "usage": "Seleccione complementos completos, habilidades personales o conexiones MCP independientes en una conversación en el espacio de trabajo. Un complemento incluye sus habilidades y servicios juntos. Habilitarlo lo hace seleccionable; el acceso externo aún requiere autorización.",
+  "usage": "Selecciona complementos completos, habilidades personales o conectores personalizados en una conversación del espacio. Un complemento incluye sus habilidades y conectores juntos. Habilitarlo permite seleccionarlo; el acceso externo sigue requiriendo autorización.",
   "search": {
     "plugins": "Buscar complementos…",
-    "mcp": "Buscar servidores MCP…",
     "skills": "Habilidades de búsqueda…",
-    "apps": "Buscar aplicaciones…"
+    "connectors": "Buscar conectores…"
   },
   "status": {
     "checking": "Comprobando disponibilidad…",
@@ -32,5 +30,5 @@
   "homepage": "Sitio web",
   "repository": "Repositorio",
   "license": "Licencia",
-  "apps": "Aplicaciones"
+  "connectors": "Conectores"
 }

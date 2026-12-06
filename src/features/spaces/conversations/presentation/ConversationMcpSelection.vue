@@ -36,7 +36,7 @@ function toggleConnection(connection: McpConnection) {
 <template>
   <section v-if="connections.length" class="space-y-1">
     <h3 class="pb-1 text-caption font-medium text-fg-tertiary">
-      {{ $t("extensions.overview.mcp") }}
+      {{ $t("extensions.overview.connectors") }}
     </h3>
     <label
       v-for="connection in connections"

@@ -14,5 +14,14 @@
     "title": "Excluir {name}?",
     "description": "Isso também exclui todas as conexões com o serviço e suas credenciais de conta local."
   },
-  "conflict": "Este conector foi alterado em outro lugar. Suas alterações foram mantidas. Descarte-as e reabra o conector antes de salvar."
+  "conflict": "Este conector foi alterado em outro lugar. Suas alterações foram mantidas. Descarte-as e reabra o conector antes de salvar.",
+  "description": "Conecte serviços externos e servidores MCP personalizados, gerencie contas e revise permissões de ferramentas.",
+  "empty": {
+    "title": "Nenhum conector adicionado",
+    "description": "Adicione um servidor MCP personalizado ou instale um plug-in com integrações de serviços externos."
+  },
+  "pluginSource": "Do plug-in · {name}",
+  "connection": "Conexão",
+  "access": "Acesso",
+  "configurationRequired": "Este conector possui uma conexão incompleta. Verifique o plug-in de origem."
 }

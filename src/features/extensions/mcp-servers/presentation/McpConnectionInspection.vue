@@ -46,7 +46,7 @@ async function deleteConnection() {
   if (!(await prepareChange())) return;
   void changes.run(async () => {
     await deleteMcpConnection(props.connection);
-    emit("navigate", { tab: "mcp" });
+    emit("navigate", { tab: "connectors" });
   });
 }
 </script>
@@ -56,7 +56,7 @@ async function deleteConnection() {
       :name="connection.name"
       :description="connector.name"
       :icon="Server"
-      @back="$emit('navigate', { tab: 'mcp' })"
+      @back="$emit('navigate', { tab: 'connectors' })"
     >
       <template #status
         ><ExtensionAvailability
@@ -85,7 +85,7 @@ async function deleteConnection() {
     <UiButton
       size="sm"
       variant="ghost"
-      @click="$emit('navigate', { tab: 'mcp', connectorId: connector.id })"
+      @click="$emit('navigate', { tab: 'connectors', connectorId: connector.id })"
       >{{ $t("extensions.connections.manageService") }}</UiButton
     >
     <p v-if="!connector.endpoint" class="text-caption text-fg-warning">

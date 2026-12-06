@@ -7,7 +7,7 @@ const emit = defineEmits<{ navigate: [destination: ExtensionDestination] }>();
 const { changes, draft, endpointFields, edit, save } = useConnectorEditing();
 edit();
 async function create() {
-  if (await save()) emit("navigate", { tab: "mcp" });
+  if (await save()) emit("navigate", { tab: "connectors" });
 }
 </script>
 <template>
@@ -18,6 +18,6 @@ async function create() {
     :title="$t('extensions.connections.addServer')"
     :error="changes.error.value ? getErrorMessage(changes.error.value) : undefined"
     @save="create"
-    @close="$emit('navigate', { tab: 'mcp' })"
+    @close="$emit('navigate', { tab: 'connectors' })"
   />
 </template>

@@ -22,11 +22,6 @@
   },
   "title": "Connexions",
   "addServer": "Ajouter un serveur MCP",
-  "description": "Configurez les services, les comptes et les autorisations des outils MCP. Les services de plugin sont configurés dans le cadre de leur package.",
-  "emptyServers": {
-    "title": "Pas de serveurs MCP",
-    "description": "Ajoutez votre serveur MCP. Configurez les services fournis par le plugin dans leur plugin propriétaire."
-  },
   "configureServiceFirst": "Terminez d’abord la configuration de ce service.",
   "conflict": "Cette connexion a changé ailleurs. Vos modifications sont conservées. Jetez-les et rouvrez la connexion avant de sauvegarder.",
   "saveBeforeCheck": "Enregistrez vos modifications avant de changer de compte ou de consulter à nouveau le catalogue.",

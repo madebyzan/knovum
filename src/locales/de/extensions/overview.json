@@ -1,9 +1,8 @@
 {
   "title": "Erweiterungen",
-  "description": "Verwalten Sie Plugins, App-Verbindungen, benutzerdefinierte MCP-Server und persönliche Fähigkeiten.",
+  "description": "Verwalte Plugins, persönliche Skills und Konnektoren.",
   "plugins": "Plugins",
   "skills": "Skills",
-  "mcp": "MCP",
   "back": "Zurück zur Liste",
   "information": "Information",
   "author": "Entwickler",
@@ -14,12 +13,11 @@
     "title": "Diese Erweiterung ist nicht verfügbar",
     "description": "Möglicherweise wurde es durch ein Plugin-Update entfernt oder geändert. Kehren Sie zur Liste zurück, um den aktuellen Inhalt anzuzeigen."
   },
-  "usage": "Wählen Sie in einem Workspace-Gespräch vollständige Plugins, persönliche Fähigkeiten oder eigenständige MCP-Verbindungen aus. Ein Plugin fasst seine Fähigkeiten und Dienste zusammen. Durch die Aktivierung wird es auswählbar; Für den externen Zugriff ist weiterhin eine Autorisierung erforderlich.",
+  "usage": "Wähle in einer Space-Unterhaltung vollständige Plugins, persönliche Skills oder eigene Konnektoren aus. Ein Plugin umfasst seine Skills und Konnektoren gemeinsam. Durch das Aktivieren wird es auswählbar; externer Zugriff erfordert weiterhin eine Autorisierung.",
   "search": {
     "plugins": "Such-Plugins…",
-    "mcp": "MCP-Server durchsuchen…",
     "skills": "Suchfähigkeiten…",
-    "apps": "Apps suchen…"
+    "connectors": "Konnektoren suchen…"
   },
   "status": {
     "checking": "Verfügbarkeit prüfen…",
@@ -32,5 +30,5 @@
   "homepage": "Webseite",
   "repository": "Repository",
   "license": "Lizenz",
-  "apps": "Apps"
+  "connectors": "Konnektoren"
 }

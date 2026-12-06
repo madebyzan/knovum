@@ -14,5 +14,14 @@
     "title": "¿Eliminar {name}?",
     "description": "Esto también elimina todas las conexiones al servicio y las credenciales de su cuenta local."
   },
-  "conflict": "Este conector se modificó en otro lugar. Tus cambios se conservan. Descártalos y vuelve a abrir el conector antes de guardar."
+  "conflict": "Este conector se modificó en otro lugar. Tus cambios se conservan. Descártalos y vuelve a abrir el conector antes de guardar.",
+  "description": "Conecta servicios externos y servidores MCP personalizados, administra cuentas y revisa los permisos de herramientas.",
+  "empty": {
+    "title": "Aún no hay conectores",
+    "description": "Agrega un servidor MCP personalizado o instala un complemento con integraciones de servicios externos."
+  },
+  "pluginSource": "Del complemento · {name}",
+  "connection": "Conexión",
+  "access": "Acceso",
+  "configurationRequired": "Este conector tiene una conexión incompleta. Revisa su complemento de origen."
 }

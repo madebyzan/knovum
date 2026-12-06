@@ -71,7 +71,7 @@ describe("MCP management admission", () => {
     expect(
       mocks.invoke.mock.calls.some(([command]) => command === "plugin:extensions|create_mcp_connection"),
     ).toBe(false);
-    expect(wrapper.emitted("navigate")).toEqual([[{ tab: "mcp" }]]);
+    expect(wrapper.emitted("navigate")).toEqual([[{ tab: "connectors" }]]);
   });
 
   it("keeps enabled state intact when the user declines to discard unsaved configuration", async () => {

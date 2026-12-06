@@ -9,7 +9,6 @@ import UiButton from "../../../../shared/ui/UiButton.vue";
 import McpConnectionSettings from "../../mcp-servers/presentation/McpConnectionSettings.vue";
 import type { ExtensionDestination } from "../../navigation/extension-destination";
 import ExtensionInspectionHeader from "../../presentation/ExtensionInspectionHeader.vue";
-import { ownerPlugin } from "../app-connector";
 import { useExtensionInventory } from "../use-extension-inventory";
 import ConnectorAuthorization from "./ConnectorAuthorization.vue";
 import PluginConnectorConfiguration from "./PluginConnectorConfiguration.vue";
@@ -17,8 +16,10 @@ import PluginConnectorConfiguration from "./PluginConnectorConfiguration.vue";
 const props = defineProps<{ connector: ConnectorDefinition }>();
 const emit = defineEmits<{ navigate: [destination: ExtensionDestination] }>();
 const { plugins, connections, pluginById } = useExtensionInventory();
-const plugin = computed(() => ownerPlugin(props.connector, pluginById.value));
-const appConnections = computed(() =>
+const plugin = computed(() =>
+  props.connector.pluginId ? pluginById.value.get(props.connector.pluginId) : undefined,
+);
+const connectorConnections = computed(() =>
   (connections.data.value ?? []).filter((connection) => connection.connectorId === props.connector.id),
 );
 const shouldConfigureEndpoint = computed(
@@ -38,18 +39,18 @@ const error = computed(() => plugins.error.value || connections.error.value);
 </script>
 
 <template>
-  <section class="space-y-6" :data-testid="`app-inspection-${connector.id}`">
+  <section class="space-y-6" :data-testid="`plugin-connector-inspection-${connector.id}`">
     <ExtensionInspectionHeader
       :name="connector.name"
       :description="description"
       :icon="Plug"
-      @back="emit('navigate', { tab: 'apps' })"
+      @back="emit('navigate', { tab: 'connectors' })"
     >
-      <template #status
-        ><p v-if="plugin && !plugin.enabled" class="mt-2 text-caption text-fg-warning">
+      <template #status>
+        <p v-if="plugin && !plugin.enabled" class="mt-2 text-caption text-fg-warning">
           {{ $t("extensions.overview.pluginPaused") }}
-        </p></template
-      >
+        </p>
+      </template>
       <UiButton
         v-if="connector.pluginId"
         size="sm"
@@ -62,20 +63,20 @@ const error = computed(() => plugins.error.value || connections.error.value);
     <PluginConnectorConfiguration v-if="shouldConfigureEndpoint" :connector="connector" />
     <section v-if="connector.endpoint && connector.authorization.type !== 'none'" class="space-y-3">
       <h3 class="border-b border-stroke-divider pb-2 text-body font-medium">
-        {{ $t("extensions.apps.connection") }}
+        {{ $t("extensions.connectors.connection") }}
       </h3>
       <ConnectorAuthorization :connector="connector" />
     </section>
-    <section v-if="connector.endpoint && appConnections.length === 1" class="space-y-3">
-      <h3 class="text-body font-medium">{{ $t("extensions.apps.access") }}</h3>
-      <McpConnectionSettings :connection="appConnections[0]!" :connector="connector" />
+    <section v-if="connector.endpoint && connectorConnections.length === 1" class="space-y-3">
+      <h3 class="text-body font-medium">{{ $t("extensions.connectors.access") }}</h3>
+      <McpConnectionSettings :connection="connectorConnections[0]!" :connector="connector" />
     </section>
     <p
       v-else-if="!connections.isPending.value && !connections.error.value"
       role="alert"
       class="text-caption text-fg-warning"
     >
-      {{ $t("extensions.apps.configurationRequired") }}
+      {{ $t("extensions.connectors.configurationRequired") }}
     </p>
   </section>
 </template>

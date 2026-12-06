@@ -22,11 +22,6 @@
   },
   "title": "Conexões",
   "addServer": "Adicionar servidor MCP",
-  "description": "Configure serviços, contas e permissões de ferramentas MCP. Os serviços de plug-in são configurados como parte de seu pacote.",
-  "emptyServers": {
-    "title": "Sem servidores MCP",
-    "description": "Adicione seu servidor MCP. Configure os serviços fornecidos pelo plug-in dentro do plug-in de sua propriedade."
-  },
   "configureServiceFirst": "Conclua primeiro a configuração deste serviço.",
   "conflict": "Esta conexão mudou em outro lugar. Suas edições são mantidas. Descarte-os e reabra a conexão antes de salvar.",
   "saveBeforeCheck": "Salve suas alterações antes de mudar de conta ou verificar o catálogo novamente.",

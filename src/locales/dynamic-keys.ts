@@ -62,7 +62,6 @@ export const DYNAMIC_LOCALE_KEYS = [
   "spaces.media.imageEditor.crop.story",
   "spaces.media.imageEditor.crop.portrait",
   "spaces.media.imageEditor.crop.landscape",
-  "extensions.overview.apps",
   "extensions.endpoint.configuration.headers",
   "extensions.endpoint.configuration.environment",
   "extensions.endpoint.configuration.addHeader",

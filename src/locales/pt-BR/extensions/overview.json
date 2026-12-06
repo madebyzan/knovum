@@ -1,9 +1,8 @@
 {
   "title": "Extensões",
-  "description": "Gerencie plug-ins, conexões de aplicativos, servidores MCP personalizados e habilidades pessoais.",
+  "description": "Gerencie plug-ins, habilidades pessoais e conectores.",
   "plugins": "Plug-ins",
   "skills": "Skills",
-  "mcp": "MCP",
   "back": "Voltar à lista",
   "information": "Informações",
   "author": "Desenvolvedor",
@@ -14,12 +13,11 @@
     "title": "Esta extensão não está disponível",
     "description": "Pode ter sido removido ou alterado por uma atualização do plugin. Retorne à lista para visualizar o conteúdo atual."
   },
-  "usage": "Selecione plug-ins completos, habilidades pessoais ou conexões MCP independentes em uma conversa no espaço de trabalho. Um plugin inclui suas habilidades e serviços juntos. A ativação torna-o selecionável; o acesso externo ainda requer autorização.",
+  "usage": "Selecione plug-ins completos, habilidades pessoais ou conectores personalizados em uma conversa do espaço. Um plug-in inclui suas habilidades e conectores juntos. Ativar permite selecioná-lo; o acesso externo ainda requer autorização.",
   "search": {
     "plugins": "Pesquisar plug-ins…",
-    "mcp": "Pesquisar servidores MCP…",
     "skills": "Habilidades de pesquisa…",
-    "apps": "Pesquisar aplicativos…"
+    "connectors": "Pesquisar conectores…"
   },
   "status": {
     "checking": "Verificando disponibilidade…",
@@ -32,5 +30,5 @@
   "homepage": "Site",
   "repository": "Repositório",
   "license": "Licença",
-  "apps": "Aplicativos"
+  "connectors": "Conectores"
 }

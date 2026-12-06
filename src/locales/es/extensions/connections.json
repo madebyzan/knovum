@@ -22,11 +22,6 @@
   },
   "title": "Conexiones",
   "addServer": "Agregar servidor MCP",
-  "description": "Configure los servicios, cuentas y permisos de herramientas de MCP. Los servicios complementarios se configuran como parte de su paquete.",
-  "emptyServers": {
-    "title": "Sin servidores MCP",
-    "description": "Agregue su servidor MCP. Configure los servicios proporcionados por el complemento dentro del complemento de su propiedad."
-  },
   "configureServiceFirst": "Primero complete la configuración de este servicio.",
   "conflict": "Esta conexión cambió en otros lugares. Tus ediciones se conservan. Deséchelos y vuelva a abrir la conexión antes de guardar.",
   "saveBeforeCheck": "Guarde sus cambios antes de cambiar de cuenta o consultar el catálogo nuevamente.",

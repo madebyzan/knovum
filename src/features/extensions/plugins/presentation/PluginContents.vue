@@ -9,7 +9,6 @@ import type { PluginInstallation } from "../../../../shared/contracts/generated/
 import type { SkillRevision } from "../../../../shared/contracts/generated/extensions/SkillRevision";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import { connectorQuery, skillQuery } from "../../extension-queries";
-import { isAppConnector } from "../../integrations/app-connector";
 import type { ExtensionDestination } from "../../navigation/extension-destination";
 import ExtensionCleanupNotice from "../../presentation/ExtensionCleanupNotice.vue";
 import ExtensionIdentity from "../../presentation/ExtensionIdentity.vue";
@@ -123,7 +122,7 @@ const ownedConnectors = computed(() =>
           :icon="Server"
           @inspect="
             $emit('navigate', {
-              tab: isAppConnector(connector, plugin) ? 'apps' : 'mcp',
+              tab: 'connectors',
               connectorId: connector.id,
             })
           "
