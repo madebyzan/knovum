@@ -38,7 +38,7 @@ const plugin = {
   enabled: true,
   source: { type: "bundled", name: "github" },
   revision: {
-    components: [{ name: "github", kind: "app", supported: true, diagnostic: null }],
+    components: [{ name: "github", kind: "app", description: null, supported: true, diagnostic: null }],
     manifest: { name: "github" },
     connectors: [
       { componentName: "github", configuration: { type: "streamable-http", url: app.endpoint.url } },

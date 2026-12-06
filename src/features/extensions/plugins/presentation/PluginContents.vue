@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/vue-query";
 import { computed, shallowRef, watch } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { usePluginLabels } from "../../../../foundation/extensions/plugin-labels";
 import type { PluginInstallation } from "../../../../shared/contracts/generated/extensions/PluginInstallation";
 import type { SkillRevision } from "../../../../shared/contracts/generated/extensions/SkillRevision";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
@@ -17,12 +18,11 @@ import SkillContents from "../../skills/presentation/SkillContents.vue";
 import { exportSkillDirectory } from "../../skills/skill-directory";
 import { duplicateSkill } from "../../skills/skill-operations";
 import { useExtensionChanges } from "../../use-extension-changes";
-import { usePluginLabels } from "../use-plugin-labels";
 import PluginActions from "./PluginActions.vue";
 import PluginProvenance from "./PluginProvenance.vue";
 const props = defineProps<{ plugin: PluginInstallation; busy: boolean }>();
 defineEmits<{ navigate: [destination: ExtensionDestination]; toggle: []; update: []; uninstall: [] }>();
-const { describePlugin } = usePluginLabels();
+const { describePlugin, describePluginSkill } = usePluginLabels();
 const label = computed(() =>
   describePlugin(
     props.plugin.source,
@@ -41,10 +41,22 @@ function exportSkill(skill: SkillRevision) {
 const connectors = useQuery(connectorQuery);
 const alertError = computed(() => skills.error.value || connectors.error.value || changes.error.value);
 const ownedSkills = computed(() =>
-  (skills.data.value ?? []).filter((skill) => skill.pluginId === props.plugin.id),
+  (skills.data.value ?? [])
+    .filter((skill) => skill.pluginId === props.plugin.id)
+    .map((skill) => ({
+      skill,
+      label: describePluginSkill(
+        props.plugin.source,
+        props.plugin.revision.manifest.name,
+        skill.name,
+        skill.description,
+      ),
+    })),
 );
 const selectedSkillId = shallowRef<string>();
-const inspectedSkill = computed(() => ownedSkills.value.find((skill) => skill.id === selectedSkillId.value));
+const inspectedSkill = computed(() =>
+  ownedSkills.value.find((entry) => entry.skill.id === selectedSkillId.value),
+);
 watch(
   () => props.plugin.id,
   () => {
@@ -60,11 +72,13 @@ const ownedConnectors = computed(() =>
     <ExtensionCleanupNotice :errors="changes.data.value?.cleanupErrors ?? []" />
     <SkillContents
       v-if="inspectedSkill"
-      :skill="inspectedSkill"
+      :skill="inspectedSkill.skill"
+      :display-name="inspectedSkill.label.name"
+      :display-description="inspectedSkill.label.description"
       :busy="busy || changes.isPending.value"
       @back="selectedSkillId = undefined"
-      @copy="copy(inspectedSkill)"
-      @export="exportSkill(inspectedSkill)"
+      @copy="copy(inspectedSkill.skill)"
+      @export="exportSkill(inspectedSkill.skill)"
     />
     <template v-else>
       <ExtensionInspectionHeader
@@ -121,10 +135,10 @@ const ownedConnectors = computed(() =>
           <span class="text-fg-tertiary">{{ ownedSkills.length }}</span>
         </h3>
         <ExtensionIdentity
-          v-for="skill in ownedSkills"
+          v-for="{ skill, label: skillLabel } in ownedSkills"
           :key="skill.id"
-          :name="skill.name"
-          :description="skill.description"
+          :name="skillLabel.name"
+          :description="skillLabel.description"
           :icon="Box"
           :data-testid="`plugin-skill-${skill.id}`"
           :muted="!plugin.enabled"

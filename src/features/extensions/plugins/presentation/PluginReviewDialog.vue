@@ -25,6 +25,7 @@ defineEmits<{ commit: [] }>();
         :after="review.inspection"
       />
       <PluginInstallationReview
+        :source="review.source"
         :inspection="review.inspection"
         :busy="busy"
         :is-update="Boolean(review.previous)"

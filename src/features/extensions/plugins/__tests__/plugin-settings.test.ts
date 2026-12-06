@@ -45,7 +45,9 @@ const inspection: PluginInspection = {
   },
   digest: "digest",
   sourceRevision: "revision",
-  components: [{ name: "example", kind: "skill", supported: true, diagnostic: null }],
+  components: [
+    { name: "example", kind: "skill", description: "Example skill", supported: true, diagnostic: null },
+  ],
   connectors: [],
   fileCount: 1,
   byteLength: 10,

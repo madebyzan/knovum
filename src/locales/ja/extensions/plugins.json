@@ -72,5 +72,21 @@
   },
   "title": "インストールされているプラ​​グイン",
   "actions": "プラグイン アクション",
-  "capabilities": "含まれる機能"
+  "capabilities": "含まれる機能",
+  "keywords": "トピック",
+  "componentKinds": {
+    "skill": "スキル",
+    "mcp": "MCP",
+    "app": "アプリ",
+    "connector": "コネクタ",
+    "extension": "拡張機能",
+    "manifest": "マニフェスト"
+  },
+  "componentDiagnostics": {
+    "processAuthorizationRequired": "使用する前に、インストール済みの実行ファイルを選択し、プロセス実行を明示的に許可する必要があります。"
+  },
+  "capabilityCounts": {
+    "skills": "{count} 件のスキル",
+    "services": "{count} 件のサービス"
+  }
 }

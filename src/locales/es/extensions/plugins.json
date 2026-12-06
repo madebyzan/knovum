@@ -72,5 +72,21 @@
   },
   "title": "Complementos instalados",
   "actions": "Acciones del complemento",
-  "capabilities": "Capacidades incluidas"
+  "capabilities": "Capacidades incluidas",
+  "keywords": "Temas",
+  "componentKinds": {
+    "skill": "Habilidad",
+    "mcp": "MCP",
+    "app": "Aplicación",
+    "connector": "Conector",
+    "extension": "Extensión",
+    "manifest": "Manifiesto"
+  },
+  "componentDiagnostics": {
+    "processAuthorizationRequired": "Requiere seleccionar un ejecutable instalado y autorizar explícitamente el proceso antes de usarlo."
+  },
+  "capabilityCounts": {
+    "skills": "{count} habilidad | {count} habilidades",
+    "services": "{count} servicio | {count} servicios"
+  }
 }

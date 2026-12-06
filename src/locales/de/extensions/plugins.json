@@ -72,5 +72,21 @@
   },
   "title": "Installierte Plugins",
   "actions": "Plugin-Aktionen",
-  "capabilities": "Enthaltene Funktionen"
+  "capabilities": "Enthaltene Funktionen",
+  "keywords": "Themen",
+  "componentKinds": {
+    "skill": "Skill",
+    "mcp": "MCP",
+    "app": "App",
+    "connector": "Connector",
+    "extension": "Erweiterung",
+    "manifest": "Manifest"
+  },
+  "componentDiagnostics": {
+    "processAuthorizationRequired": "Erfordert vor der Verwendung die Auswahl einer installierten ausführbaren Datei und eine ausdrückliche Prozessfreigabe."
+  },
+  "capabilityCounts": {
+    "skills": "{count} Skill | {count} Skills",
+    "services": "{count} Dienst | {count} Dienste"
+  }
 }

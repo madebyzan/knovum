@@ -1,6 +1,24 @@
 {
   "evidence-research": {
-    "name": "Evidenzforschung",
-    "description": "Mehrere Space-Quellen prüfen und in nachvollziehbare Anspruchsregister, Wissensgraphen und Entscheidungsbriefings überführen."
+    "name": "Evidenz-Recherche-Werkbank",
+    "description": "Multi-Workflow-Recherchesuite für Knovum-Spaces: Evidenzsynthese und Entscheidungsbriefings, quellenübergreifende Widerspruchsprüfung, fundierte Wissensgraph-Extraktion und strukturierte Vergleichsmatrizen.",
+    "skills": {
+      "evidence-synthesis": {
+        "name": "Evidenzsynthese & Entscheidungsbriefing",
+        "description": "Führt mehrere Space-Quellen mit Quellenbewertung und Unabhängigkeitsprüfung zu einem nachvollziehbaren Entscheidungsbriefing zusammen."
+      },
+      "contradiction-audit": {
+        "name": "Widerspruchs- & Faktenprüfung",
+        "description": "Prüft Entwürfe und Space-Notizen auf Faktenkonflikte, überholte Versionen, Geltungsbereichsabweichungen und unbelegte Annahmen."
+      },
+      "knowledge-graph-extraction": {
+        "name": "Wissensgraph-Extraktion",
+        "description": "Extrahiert fundierte Fragen, Belege, Aussagen, Entscheidungen und typisierte Beziehungen mit überprüfbarer Herkunft auf die Arbeitsfläche."
+      },
+      "comparison-matrix": {
+        "name": "Strukturierte Vergleichsmatrix",
+        "description": "Vergleicht Optionen, Papiere oder Anbieter anhand einheitlicher Kriterien und normalisierter Einheiten bei transparenter Kennzeichnung fehlender Daten."
+      }
+    }
   }
 }

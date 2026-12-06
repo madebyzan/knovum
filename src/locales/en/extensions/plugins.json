@@ -72,5 +72,21 @@
   },
   "title": "Installed plugins",
   "actions": "Plugin actions",
-  "capabilities": "Included capabilities"
+  "capabilities": "Included capabilities",
+  "keywords": "Topics",
+  "componentKinds": {
+    "skill": "Skill",
+    "mcp": "MCP",
+    "app": "App",
+    "connector": "Connector",
+    "extension": "Extension",
+    "manifest": "Manifest"
+  },
+  "componentDiagnostics": {
+    "processAuthorizationRequired": "Requires selecting an installed executable and explicit process authorization before use."
+  },
+  "capabilityCounts": {
+    "skills": "{count} skill | {count} skills",
+    "services": "{count} service | {count} services"
+  }
 }

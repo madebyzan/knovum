@@ -51,6 +51,8 @@ pub struct PluginManifest {
 pub struct PluginComponent {
     pub name: String,
     pub kind: String,
+    #[serde(default)]
+    pub description: Option<String>,
     pub supported: bool,
     pub diagnostic: Option<String>,
 }

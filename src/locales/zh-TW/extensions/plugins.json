@@ -72,5 +72,21 @@
   },
   "title": "已安裝插件",
   "actions": "插件操作",
-  "capabilities": "包含的能力"
+  "capabilities": "包含的能力",
+  "keywords": "主題標籤",
+  "componentKinds": {
+    "skill": "技能",
+    "mcp": "MCP",
+    "app": "應用",
+    "connector": "連接器",
+    "extension": "擴充",
+    "manifest": "資訊清單"
+  },
+  "componentDiagnostics": {
+    "processAuthorizationRequired": "啟用前需手動指定本機執行檔並授予程序執行權限。"
+  },
+  "capabilityCounts": {
+    "skills": "{count} 項技能",
+    "services": "{count} 個服務"
+  }
 }

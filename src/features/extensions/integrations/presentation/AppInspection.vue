@@ -3,11 +3,11 @@ import { Plug } from "@lucide/vue";
 import { computed } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { usePluginLabels } from "../../../../foundation/extensions/plugin-labels";
 import type { ConnectorDefinition } from "../../../../shared/contracts/generated/extensions/ConnectorDefinition";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import McpConnectionSettings from "../../mcp-servers/presentation/McpConnectionSettings.vue";
 import type { ExtensionDestination } from "../../navigation/extension-destination";
-import { usePluginLabels } from "../../plugins/use-plugin-labels";
 import ExtensionInspectionHeader from "../../presentation/ExtensionInspectionHeader.vue";
 import { ownerPlugin } from "../app-connector";
 import { useExtensionInventory } from "../use-extension-inventory";

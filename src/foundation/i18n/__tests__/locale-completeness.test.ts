@@ -63,10 +63,17 @@ function localeModulePath(path: string) {
   return path.replace(/^.*\/locales\/[^/]+\//u, "");
 }
 
+function isSerializedValueMap(parent: string) {
+  return (
+    serializedValueMaps.has(parent) ||
+    (parent.startsWith("extensions.bundled.") && parent.endsWith(".skills"))
+  );
+}
+
 function nonCamelCaseKeys(tree: Record<string, unknown>, parent = "", keys: string[] = []) {
   for (const [key, value] of Object.entries(tree)) {
     const path = parent ? `${parent}.${key}` : key;
-    if (!serializedValueMaps.has(parent) && !/^[a-z][A-Za-z0-9]*$/u.test(key)) keys.push(path);
+    if (!isSerializedValueMap(parent) && !/^[a-z][A-Za-z0-9]*$/u.test(key)) keys.push(path);
     if (isPlainObject(value)) {
       nonCamelCaseKeys(value, path, keys);
     }

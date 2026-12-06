@@ -2,6 +2,7 @@ import { useQuery, useMutation } from "@tanstack/vue-query";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { usePluginLabels } from "../../../foundation/extensions/plugin-labels";
 import type { PluginInspection } from "../../../shared/contracts/generated/extensions/PluginInspection";
 import type { PluginInstallation } from "../../../shared/contracts/generated/extensions/PluginInstallation";
 import type { PluginPublication } from "../../../shared/contracts/generated/extensions/PluginPublication";
@@ -16,7 +17,6 @@ import {
   updatePlugin,
   uninstallPlugin,
 } from "./plugin-operations";
-import { usePluginLabels } from "./use-plugin-labels";
 
 export interface PluginInstallationProposal {
   source: PluginSource;

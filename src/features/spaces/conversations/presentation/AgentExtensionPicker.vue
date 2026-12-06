@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Puzzle } from "@lucide/vue";
 import { computed } from "vue";
-import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 
+import { usePluginLabels } from "../../../../foundation/extensions/plugin-labels";
 import type { AgentExtensionAvailability } from "../../../../shared/contracts/generated/extensions/AgentExtensionAvailability";
 import type { AgentExtensionSelection } from "../../../../shared/contracts/generated/extensions/AgentExtensionSelection";
 import UiButton from "../../../../shared/ui/UiButton.vue";
@@ -19,7 +19,7 @@ const props = defineProps<{
   error?: string | undefined;
 }>();
 const router = useRouter();
-const { t } = useI18n();
+const { describePlugin, describePluginSkill } = usePluginLabels();
 const count = computed(
   () =>
     selection.value.pluginIds.length + selection.value.skillIds.length + selection.value.connections.length,
@@ -53,17 +53,32 @@ const extensionGroups = computed(() =>
       items:
         props.availability?.plugins.map((plugin) => {
           const manifest = plugin.revision.manifest;
-          const isBundled = plugin.source.type === "bundled";
+          const label = describePlugin(plugin.source, manifest.name, manifest.description);
+          const capabilities = plugin.revision.components
+            .filter((component) => component.supported && component.kind === "skill")
+            .map(
+              (component) =>
+                describePluginSkill(plugin.source, manifest.name, component.name, component.description).name,
+            );
           return {
             id: plugin.id,
-            name: isBundled ? t(`extensions.bundled.${manifest.name}.name`) : manifest.name,
-            description: isBundled
-              ? t(`extensions.bundled.${manifest.name}.description`)
-              : manifest.description,
+            name: label.name,
+            description: label.description,
+            capabilities,
           };
         }) ?? [],
     },
-    { kind: "skillIds" as const, label: "skills", items: props.availability?.skills ?? [] },
+    {
+      kind: "skillIds" as const,
+      label: "skills",
+      items:
+        props.availability?.skills.map((skill) => ({
+          id: skill.id,
+          name: skill.name,
+          description: skill.description,
+          capabilities: [] as string[],
+        })) ?? [],
+    },
   ].filter((group) => group.items.length),
 );
 </script>
@@ -127,6 +142,18 @@ const extensionGroups = computed(() =>
                 :title="extension.description ?? undefined"
                 >{{ extension.description }}</span
               >
+              <span
+                v-if="extension.capabilities.length"
+                class="mt-1.5 flex flex-wrap gap-1"
+                data-testid="conversation-plugin-capabilities"
+              >
+                <span
+                  v-for="capability in extension.capabilities"
+                  :key="capability"
+                  class="rounded bg-surface-muted px-1.5 py-0.5 text-caption-sm text-fg-secondary"
+                  >{{ capability }}</span
+                >
+              </span>
             </span>
           </label>
         </section>

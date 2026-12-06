@@ -1,6 +1,24 @@
 {
   "evidence-research": {
-    "name": "Investigación basada en evidencia",
-    "description": "Contrasta fuentes del Espacio y genera registros de afirmaciones verificables, grafos de conocimiento e informes de decisión."
+    "name": "Mesa de investigación con evidencia",
+    "description": "Suite de investigación multiflujo para espacios Knovum: síntesis de evidencia e informes de decisión, auditoría de contradicciones entre fuentes, extracción de grafo de conocimiento con procedencia y matrices comparativas estructuradas.",
+    "skills": {
+      "evidence-synthesis": {
+        "name": "Síntesis de evidencia e informe de decisión",
+        "description": "Sintetiza múltiples fuentes del espacio evaluando fiabilidad e independencia para producir un informe de decisión trazable."
+      },
+      "contradiction-audit": {
+        "name": "Auditoría de contradicciones y verificación",
+        "description": "Revisa borradores y notas del espacio para detectar conflictos fácticos, versiones superadas, cambios de alcance y saltos sin sustento."
+      },
+      "knowledge-graph-extraction": {
+        "name": "Extracción de grafo de conocimiento",
+        "description": "Extrae preguntas, evidencias, afirmaciones, decisiones y relaciones tipadas al lienzo con procedencia verificada."
+      },
+      "comparison-matrix": {
+        "name": "Matriz comparativa estructurada",
+        "description": "Compara opciones, artículos o proveedores lado a lado con criterios explícitos, unidades normalizadas y transparencia ante datos ausentes."
+      }
+    }
   }
 }

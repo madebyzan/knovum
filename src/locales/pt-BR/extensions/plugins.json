@@ -72,5 +72,21 @@
   },
   "title": "Plugins instalados",
   "actions": "Ações do plug-in",
-  "capabilities": "Capacidades incluídas"
+  "capabilities": "Capacidades incluídas",
+  "keywords": "Tópicos",
+  "componentKinds": {
+    "skill": "Habilidade",
+    "mcp": "MCP",
+    "app": "Aplicativo",
+    "connector": "Conector",
+    "extension": "Extensão",
+    "manifest": "Manifesto"
+  },
+  "componentDiagnostics": {
+    "processAuthorizationRequired": "Requer selecionar um executável instalado e autorizar explicitamente o processo antes do uso."
+  },
+  "capabilityCounts": {
+    "skills": "{count} habilidade | {count} habilidades",
+    "services": "{count} serviço | {count} serviços"
+  }
 }

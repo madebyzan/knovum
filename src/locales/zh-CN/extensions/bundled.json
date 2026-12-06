@@ -1,6 +1,24 @@
 {
   "evidence-research": {
-    "name": "证据研究",
-    "description": "交叉核验多源空间资料，输出可溯源主张台账、结构化知识图谱与决策简报。"
+    "name": "证据研究工作台",
+    "description": "面向 Knovum 空间的多流程研究套件：整合证据综合与决策简报、跨源冲突审计、知识图谱结构化提取与多维对比矩阵。",
+    "skills": {
+      "evidence-synthesis": {
+        "name": "证据综合与决策简报",
+        "description": "按证据等级与信源独立性交叉核验多源空间资料，输出结论先行的可溯源决策简报。"
+      },
+      "contradiction-audit": {
+        "name": "跨源冲突与事实审计",
+        "description": "核查文稿或空间笔记中的事实冲突、版本过期、口径漂移与无依据推论，输出可执行的修订清单。"
+      },
+      "knowledge-graph-extraction": {
+        "name": "知识图谱结构化提取",
+        "description": "将空间资料提取为带可信溯源的问题、证据、主张、决策与类型化关系，有序落盘到画布。"
+      },
+      "comparison-matrix": {
+        "name": "多维结构化对比矩阵",
+        "description": "按统一评估维度与标准化口径横向对比多方方案、论文或产品，如实区分缺失与否定证据。"
+      }
+    }
   }
 }

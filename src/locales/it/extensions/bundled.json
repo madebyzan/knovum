@@ -1,6 +1,24 @@
 {
   "evidence-research": {
-    "name": "Ricerca basata su evidenze",
-    "description": "Confronta più fonti dello Spazio per creare registri verificabili, grafi della conoscenza e brief decisionali."
+    "name": "Banco di ricerca basato su evidenze",
+    "description": "Suite di ricerca multi-flusso per gli spazi Knovum: sintesi delle evidenze e brief decisionali, audit delle contraddizioni tra fonti, estrazione di grafi di conoscenza tracciabili e matrici comparative strutturate.",
+    "skills": {
+      "evidence-synthesis": {
+        "name": "Sintesi delle evidenze e brief decisionale",
+        "description": "Sintetizza più fonti dello spazio valutando affidabilità e indipendenza in un brief decisionale verificabile."
+      },
+      "contradiction-audit": {
+        "name": "Audit di contraddizioni e fact-checking",
+        "description": "Verifica bozze e note dello spazio per individuare conflitti fattuali, versioni superate, derive di ambito e affermazioni non supportate."
+      },
+      "knowledge-graph-extraction": {
+        "name": "Estrazione del grafo di conoscenza",
+        "description": "Estrae domande, evidenze, affermazioni, decisioni e relazioni tipizzate sulla tela con provenienza verificata."
+      },
+      "comparison-matrix": {
+        "name": "Matrice comparativa strutturata",
+        "description": "Confronta opzioni, studi o fornitori fianco a fianco con criteri espliciti, unità normalizzate e distinzione tra assenza confermata e dati non riportati."
+      }
+    }
   }
 }

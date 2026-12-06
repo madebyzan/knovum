@@ -72,5 +72,21 @@
   },
   "title": "Установленные плагины",
   "actions": "Действия плагина",
-  "capabilities": "Включенные возможности"
+  "capabilities": "Включенные возможности",
+  "keywords": "Темы",
+  "componentKinds": {
+    "skill": "Навык",
+    "mcp": "MCP",
+    "app": "Приложение",
+    "connector": "Коннектор",
+    "extension": "Расширение",
+    "manifest": "Манифест"
+  },
+  "componentDiagnostics": {
+    "processAuthorizationRequired": "Перед использованием необходимо выбрать установленный исполняемый файл и явно разрешить запуск процесса."
+  },
+  "capabilityCounts": {
+    "skills": "{count} навык | {count} навыка | {count} навыков",
+    "services": "{count} сервис | {count} сервиса | {count} сервисов"
+  }
 }

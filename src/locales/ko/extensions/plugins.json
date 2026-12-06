@@ -72,5 +72,21 @@
   },
   "title": "설치된 플러그인",
   "actions": "플러그인 작업",
-  "capabilities": "포함된 기능"
+  "capabilities": "포함된 기능",
+  "keywords": "주제",
+  "componentKinds": {
+    "skill": "스킬",
+    "mcp": "MCP",
+    "app": "앱",
+    "connector": "커넥터",
+    "extension": "확장",
+    "manifest": "매니페스트"
+  },
+  "componentDiagnostics": {
+    "processAuthorizationRequired": "사용하기 전에 설치된 실행 파일을 선택하고 프로세스 실행 권한을 명시적으로 승인해야 합니다."
+  },
+  "capabilityCounts": {
+    "skills": "스킬 {count}개",
+    "services": "서비스 {count}개"
+  }
 }

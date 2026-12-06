@@ -2,11 +2,28 @@
 import { Blocks, ShieldCheck } from "@lucide/vue";
 import { computed } from "vue";
 
+import { usePluginLabels } from "../../../../foundation/extensions/plugin-labels";
 import type { PluginInspection } from "../../../../shared/contracts/generated/extensions/PluginInspection";
+import type { PluginSource } from "../../../../shared/contracts/generated/extensions/PluginSource";
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
-const props = defineProps<{ inspection: PluginInspection; busy: boolean; isUpdate: boolean }>();
+const props = defineProps<{
+  source: PluginSource;
+  inspection: PluginInspection;
+  busy: boolean;
+  isUpdate: boolean;
+}>();
+const { describePlugin, describePluginComponent } = usePluginLabels();
+const pluginLabel = computed(() =>
+  describePlugin(props.source, props.inspection.manifest.name, props.inspection.manifest.description),
+);
+const componentRows = computed(() =>
+  props.inspection.components.map((component) => ({
+    key: `${component.kind}:${component.name}`,
+    presentation: describePluginComponent(props.source, props.inspection.manifest.name, component),
+  })),
+);
 const canInstall = computed(() => {
   const operationalComponents = props.inspection.components.filter((component) =>
     ["skill", "mcp", "connector"].includes(component.kind),
@@ -28,10 +45,14 @@ const emit = defineEmits<{ commit: []; cancel: [] }>();
       </div>
       <div class="min-w-0">
         <h3 class="text-title-sm font-semibold break-words">
-          {{ inspection.manifest.name }}
-          <span class="text-body font-normal text-fg-tertiary">{{ inspection.manifest.version }}</span>
+          {{ pluginLabel.name }}
+          <span v-if="inspection.manifest.version" class="text-body font-normal text-fg-tertiary">{{
+            inspection.manifest.version
+          }}</span>
         </h3>
-        <p class="mt-1 text-body text-fg-secondary">{{ inspection.manifest.description }}</p>
+        <p v-if="pluginLabel.description" class="mt-1 text-body text-fg-secondary">
+          {{ pluginLabel.description }}
+        </p>
       </div>
     </div>
     <p class="flex items-start gap-2 rounded-lg bg-surface-muted p-3 text-caption text-fg-secondary">
@@ -42,16 +63,17 @@ const emit = defineEmits<{ commit: []; cancel: [] }>();
     <section class="space-y-2">
       <h3 class="text-body font-medium">{{ $t("extensions.plugins.capabilities") }}</h3>
       <ul class="divide-y divide-stroke-divider rounded-lg bg-surface-muted px-3">
-        <li
-          v-for="component in inspection.components"
-          :key="`${component.kind}:${component.name}`"
-          class="flex flex-wrap items-center gap-2 py-2.5 text-body"
-        >
-          <UiBadge size="sm">{{ component.kind }}</UiBadge
-          ><span class="min-w-0 break-words">{{ component.name }}</span
-          ><span v-if="component.diagnostic" class="text-caption text-fg-warning">{{
-            component.diagnostic
-          }}</span>
+        <li v-for="{ key, presentation } in componentRows" :key="key" class="space-y-1 py-2.5 text-body">
+          <div class="flex flex-wrap items-center gap-2">
+            <UiBadge size="sm">{{ presentation.kindLabel }}</UiBadge>
+            <span class="min-w-0 font-medium break-words text-fg-primary">{{ presentation.name }}</span>
+          </div>
+          <p v-if="presentation.description" class="text-caption leading-relaxed text-fg-secondary">
+            {{ presentation.description }}
+          </p>
+          <p v-if="presentation.diagnostic" class="text-caption text-fg-warning">
+            {{ presentation.diagnostic }}
+          </p>
         </li>
       </ul>
     </section>

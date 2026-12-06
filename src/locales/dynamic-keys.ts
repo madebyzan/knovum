@@ -3,6 +3,7 @@ export const DYNAMIC_LOCALE_KEY_PREFIXES = [
   "extensions.bundled.",
   "extensions.overview.search.",
   "extensions.overview.status.",
+  "extensions.plugins.componentKinds.",
   "settings.agents.connections.",
   "settings.ai.localModels.capabilities.",
   "settings.ai.localModels.categoryLabels.",

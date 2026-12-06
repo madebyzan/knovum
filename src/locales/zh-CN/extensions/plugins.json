@@ -72,5 +72,21 @@
   },
   "title": "已安装插件",
   "actions": "插件操作",
-  "capabilities": "包含的能力"
+  "capabilities": "包含的能力",
+  "keywords": "主题标签",
+  "componentKinds": {
+    "skill": "技能",
+    "mcp": "MCP",
+    "app": "应用",
+    "connector": "连接器",
+    "extension": "扩展",
+    "manifest": "清单"
+  },
+  "componentDiagnostics": {
+    "processAuthorizationRequired": "启用前需手动指定本机可执行文件并授予进程运行权限。"
+  },
+  "capabilityCounts": {
+    "skills": "{count} 项技能",
+    "services": "{count} 个服务"
+  }
 }

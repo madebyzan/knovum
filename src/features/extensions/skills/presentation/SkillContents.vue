@@ -12,7 +12,12 @@ import ExtensionAvailability from "../../presentation/ExtensionAvailability.vue"
 import ExtensionInspectionHeader from "../../presentation/ExtensionInspectionHeader.vue";
 import SkillActions from "./SkillActions.vue";
 import SkillResourceBrowser from "./SkillResourceBrowser.vue";
-const props = defineProps<{ skill: SkillRevision; busy: boolean }>();
+const props = defineProps<{
+  skill: SkillRevision;
+  busy: boolean;
+  displayName?: string | undefined;
+  displayDescription?: string | null | undefined;
+}>();
 defineEmits<{
   back: [];
   edit: [];
@@ -29,8 +34,8 @@ const instructions = computed(
 <template>
   <section class="space-y-6">
     <ExtensionInspectionHeader
-      :name="skill.name"
-      :description="skill.description"
+      :name="displayName || skill.name"
+      :description="displayDescription ?? skill.description"
       :icon="Box"
       @back="$emit('back')"
     >

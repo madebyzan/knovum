@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { PluginInstallation } from "../../../../shared/contracts/generated/extensions/PluginInstallation";
+import UiBadge from "../../../../shared/ui/UiBadge.vue";
 const { t } = useI18n();
 const props = defineProps<{ plugin: PluginInstallation }>();
 const unsupportedComponents = computed(() =>
@@ -51,6 +52,14 @@ const author = computed(() => {
       <template v-if="plugin.revision.manifest.license"
         ><dt class="text-fg-secondary">{{ $t("extensions.overview.license") }}</dt>
         <dd>{{ plugin.revision.manifest.license }}</dd></template
+      >
+      <template v-if="plugin.revision.manifest.keywords?.length"
+        ><dt class="text-fg-secondary">{{ $t("extensions.plugins.keywords") }}</dt>
+        <dd class="flex flex-wrap gap-1.5">
+          <UiBadge v-for="keyword in plugin.revision.manifest.keywords" :key="keyword" size="sm">{{
+            keyword
+          }}</UiBadge>
+        </dd></template
       >
       <template v-if="plugin.publication && !plugin.builtin"
         ><dt class="text-fg-secondary">{{ $t("extensions.plugins.verification.unverified") }}</dt>

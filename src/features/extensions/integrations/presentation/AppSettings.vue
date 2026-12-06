@@ -3,13 +3,13 @@ import { Compass, Plug } from "@lucide/vue";
 import { computed } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { usePluginLabels } from "../../../../foundation/extensions/plugin-labels";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSettingsHeaderActions from "../../../../shared/ui/UiSettingsHeaderActions.vue";
 import UiSettingsSection from "../../../../shared/ui/UiSettingsSection.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import type { ExtensionDestination } from "../../navigation/extension-destination";
 import { matchesExtensionSearch, normalizeExtensionSearch } from "../../navigation/extension-search";
-import { usePluginLabels } from "../../plugins/use-plugin-labels";
 import ExtensionAvailability from "../../presentation/ExtensionAvailability.vue";
 import ExtensionEmptyState from "../../presentation/ExtensionEmptyState.vue";
 import ExtensionIdentity from "../../presentation/ExtensionIdentity.vue";

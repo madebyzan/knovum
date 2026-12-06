@@ -5,6 +5,7 @@ import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { usePluginLabels } from "../../../../foundation/extensions/plugin-labels";
 import type { PluginPublication } from "../../../../shared/contracts/generated/extensions/PluginPublication";
 import type { PluginSource } from "../../../../shared/contracts/generated/extensions/PluginSource";
 import UiButton from "../../../../shared/ui/UiButton.vue";
@@ -14,7 +15,6 @@ import { marketplaceQuery, pluginQuery } from "../../extension-queries";
 import { matchesExtensionSearch, normalizeExtensionSearch } from "../../navigation/extension-search";
 import ExtensionEmptyState from "../../presentation/ExtensionEmptyState.vue";
 import ExtensionIdentity from "../../presentation/ExtensionIdentity.vue";
-import { usePluginLabels } from "../use-plugin-labels";
 import MarketplaceSources from "./MarketplaceSources.vue";
 const props = defineProps<{ busy: boolean; search: string }>();
 const emit = defineEmits<{
@@ -130,7 +130,11 @@ function openRelease(item: (typeof releases.value)[number]) {
         >
           <template #status>
             <span class="mt-1 block text-caption text-fg-tertiary">
-              {{ item.sourceName }} · {{ item.release.publisherId }}
+              {{
+                item.release.source.type === "bundled"
+                  ? $t("extensions.plugins.bundled")
+                  : `${item.sourceName} · ${item.release.publisherId}`
+              }}
             </span>
             <span
               v-if="item.release.source.type !== 'bundled'"

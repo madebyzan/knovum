@@ -1,6 +1,24 @@
 {
   "evidence-research": {
-    "name": "Recherche par preuves",
-    "description": "Croisez les sources de l’Espace pour produire des registres vérifiables, des graphes de connaissances et des notes de décision."
+    "name": "Atelier de recherche par preuves",
+    "description": "Suite de recherche multi-workflows pour les espaces Knovum : synthèse probante et notes de décision, audit de contradictions inter-sources, extraction de graphe de connaissances sourcé et matrices comparatives structurées.",
+    "skills": {
+      "evidence-synthesis": {
+        "name": "Synthèse probante et note de décision",
+        "description": "Synthétise plusieurs sources d'un espace avec hiérarchie de fiabilité et détection d'échos dans une note de décision traçable."
+      },
+      "contradiction-audit": {
+        "name": "Audit de contradictions et vérification factuelle",
+        "description": "Contrôle brouillons et notes d'espace pour détecter conflits factuels, versions obsolètes, écarts de périmètre et extrapolations sans preuve."
+      },
+      "knowledge-graph-extraction": {
+        "name": "Extraction de graphe de connaissances",
+        "description": "Extrait questions, preuves, affirmations, décisions et relations typées sur le canevas avec une provenance vérifiée."
+      },
+      "comparison-matrix": {
+        "name": "Matrice comparative structurée",
+        "description": "Compare options, études ou fournisseurs côte à côte selon des critères normalisés en distinguant clairement données absentes et manques de couverture."
+      }
+    }
   }
 }

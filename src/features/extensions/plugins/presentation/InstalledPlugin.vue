@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { Package } from "@lucide/vue";
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 
+import { usePluginLabels } from "../../../../foundation/extensions/plugin-labels";
 import type { PluginInstallation } from "../../../../shared/contracts/generated/extensions/PluginInstallation";
 import ExtensionIdentity from "../../presentation/ExtensionIdentity.vue";
-import { usePluginLabels } from "../use-plugin-labels";
 import PluginActions from "./PluginActions.vue";
 const props = defineProps<{ plugin: PluginInstallation; busy: boolean }>();
 defineEmits<{ inspect: []; toggle: []; update: []; uninstall: [] }>();
-const { describePlugin } = usePluginLabels();
+const { t } = useI18n();
+const { describePlugin, formatCapabilitySummary } = usePluginLabels();
 const label = computed(() =>
   describePlugin(
     props.plugin.source,
@@ -16,6 +18,13 @@ const label = computed(() =>
     props.plugin.revision.manifest.description,
   ),
 );
+const statusText = computed(() => {
+  const parts: string[] = [];
+  if (props.plugin.builtin) parts.push(t("extensions.plugins.bundled"));
+  const summary = formatCapabilitySummary(props.plugin.revision.components);
+  if (summary) parts.push(summary);
+  return parts.join(" · ");
+});
 </script>
 <template>
   <ExtensionIdentity
@@ -27,8 +36,8 @@ const label = computed(() =>
     @inspect="$emit('inspect')"
   >
     <template #status
-      ><span v-if="plugin.builtin" class="mt-1 block text-caption text-fg-tertiary">{{
-        $t("extensions.plugins.bundled")
+      ><span v-if="statusText" class="mt-1 block text-caption text-fg-tertiary">{{
+        statusText
       }}</span></template
     >
     <PluginActions
