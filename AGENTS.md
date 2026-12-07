@@ -4,21 +4,21 @@ Local-first desktop AI knowledge workbench: Vue 3 + TypeScript (`src/`), Tauri 2
 
 ## Commands
 
-Verify with the narrowest gate first, then widen before merge:
+Run the narrowest check while iterating; widen before merge:
 
-- **Inner loop**: `node scripts/checks/run.mjs fast --changed` (lint, format, frontend & design-token audit, `designmd lint`, docs integrity, Node check tests)
-- **Web**: `pnpm check:web` (`fast`, duplicates, `vue-tsc`, `depcruise`, `knip`, Vitest)
-- **Design system**: `pnpm check:design` (`designmd lint --format text DESIGN.md`)
-- **Rust**: `pnpm check:rust` (`cargo fmt`, duplicates, `clippy -D warnings`, `architecture_tests.rs` & unit tests)
-- **Python**: `pnpm check:python` (Ruff, Mypy, pytest)
-- **Contracts**: `pnpm contracts:generate` after editing Rust DTOs/events/errors; verify with `pnpm check:contracts`
+- **Fast inner loop**: `node scripts/checks/run.mjs fast --changed`
+- **Targeted tests**:
+  - Web: `pnpm exec vitest run <test-file>`
+  - Rust: `cargo test --manifest-path src-tauri/Cargo.toml --lib -- <module> architecture_tests`
+  - Python: `uv run --project python --locked pytest <test-file>`
+- **Per-stack gates**: `pnpm check:web`, `pnpm check:design`, `pnpm check:rust`, `pnpm check:python`
+- **Wire contracts**: `pnpm contracts:generate` after editing Rust DTOs/events/errors; verify with `pnpm check:contracts`
 - **Full pre-merge**: `pnpm check`
 
-## On-Demand Context (Read Only When Relevant)
+## Key References (Read Only When Relevant)
 
-- **UI, tokens, dialogs, layouts, 11-locale i18n**: read `DESIGN.md` and `.agents/skills/knovum-desktop-ui/SKILL.md`.
-- **New Rust modules, Tauri commands/events, DTO codegen, Settings panes**: read `.agents/skills/knovum-fullstack-slice/SKILL.md`.
-- **Architecture & layering truth**: `.dependency-cruiser.cjs` (frontend), `src-tauri/src/architecture_tests.rs` (Rust L0–L5 DAG & command budgets), `scripts/checks/line-budget.mjs` (line caps), `python/tests/test_architecture.py` (Python).
+- **UI & visual system**: `DESIGN.md` (linted via `pnpm check:design`; runtime tokens in `src/styles/tokens.css`).
+- **Architecture & budget truth**: `.dependency-cruiser.cjs` (frontend), `src-tauri/src/architecture_tests.rs` (Rust L0–L5 DAG & command limits), `scripts/checks/line-budget.mjs` (line caps), `python/tests/test_architecture.py` (Python).
 - **Extension registries** (extend these instead of cross-layer `switch`/`match`/`v-if` trees): `src-tauri/src/local_resources/manifest.rs`, `src-tauri/src/ai/providers/descriptors.rs`, `src/features/spaces/model/content-kind-registry.ts`, `src/features/spaces/canvas/host/canvas-node-renderer-registry.ts`.
 
 ## Boundaries
@@ -26,7 +26,7 @@ Verify with the narrowest gate first, then widen before merge:
 ### Always
 
 - **Single source of truth**: every rule, limit, token, and wire contract has one owner; import or generate everywhere else.
-- **Root cause over shims**: fix the underlying mismatch or declare an explicit tested exception—never add forwarding wrappers or compat flags to appease a gate.
+- **Root cause over shims**: fix underlying mismatches or declare an explicit tested exception—never add forwarding wrappers or compat flags to appease a gate.
 - **OSS-first**: reuse mature dependencies already in the repo before building custom subsystems.
 - **Serialize Cargo builds**: run one Cargo command at a time on default profiles and `src-tauri/target/`.
 
@@ -41,5 +41,5 @@ Verify with the narrowest gate first, then widen before merge:
 
 ### Ask First
 
-- Adding new external dependencies (`package.json`, `src-tauri/Cargo.toml`, `python/pyproject.toml`).
+- Adding external dependencies (`package.json`, `src-tauri/Cargo.toml`, `python/pyproject.toml`).
 - Pushing commits, rewriting git history, or making breaking wire/storage changes.
