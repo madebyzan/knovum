@@ -5,6 +5,15 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # Blocked by tauri-plugin-wdio-webdriver 1.5.1 pinning gtk ^0.18 (conflicts with tauri 2.13 gtk ^0.19).
+      - dependency-name: "@tauri-apps/api"
+        versions: [">=2.13.0"]
+      # Blocked by @wdio/tauri-service 1.5.1 peerDependencies requiring webdriverio ^9.0.0.
+      - dependency-name: "@wdio/*"
+        versions: [">=10.0.0"]
+      - dependency-name: "webdriverio"
+        versions: [">=10.0.0"]
     groups:
       tiptap:
         patterns:
@@ -18,6 +27,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # Blocked by bindgen 0.72.1 (E0277 AsFilename) and bindgen 0.73.2 (syn 2/3 build failure).
+      - dependency-name: "libloading"
+        versions: [">=0.9.0"]
     groups:
       candle:
         patterns:
@@ -32,3 +45,6 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    ignore:
+      # dtolnay/rust-toolchain pre-creates future placeholder branches (e.g. 1.120.0); repo pins 1.97.1.
+      - dependency-name: "dtolnay/rust-toolchain"
