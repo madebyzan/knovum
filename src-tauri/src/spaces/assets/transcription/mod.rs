@@ -111,8 +111,10 @@ pub(in crate::spaces) async fn transcribe_media(
     let inspected = source.clone();
     let revision = source_revision;
     let expected = revision.clone();
-    blocking::run(move || crate::file_inspection::verify_content_revision(&inspected, &expected))
-        .await?;
+    blocking::run(move || {
+        crate::foundation::file_revision::verify_content_revision(&inspected, &expected)
+    })
+    .await?;
     let prepared = preparation::prepare_models_for_job(
         &app,
         preparation::contracts::ResourcePreparationTarget::Model { model },
@@ -197,7 +199,7 @@ async fn transcribe(
             let verified_source = source.to_path_buf();
             let verified_revision = revision.to_owned();
             blocking::run(move || {
-                crate::file_inspection::verify_content_revision(
+                crate::foundation::file_revision::verify_content_revision(
                     &verified_source,
                     &verified_revision,
                 )

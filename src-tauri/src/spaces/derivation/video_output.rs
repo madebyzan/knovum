@@ -24,7 +24,7 @@ pub fn inspect(
     if metadata.len() == 0 {
         return Err("FFmpeg created an empty video".into());
     }
-    let revision = crate::file_inspection::content_revision(&path)?;
+    let revision = crate::foundation::file_revision::content_revision(&path)?;
     let cover = crate::spaces::previews::generate_for_published_asset(app, &path, cancellation)?;
     Ok(RenderedVideo {
         path: path.to_string_lossy().into_owned(),

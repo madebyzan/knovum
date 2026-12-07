@@ -9,8 +9,9 @@ use super::{
     video_publication::{auto_background, final_mix::MixOutput, mixing, policy},
 };
 use crate::{
-    file_inspection::verify_content_revision, foundation::app_error::AppError,
-    local_resources::tools, spaces::db,
+    foundation::{app_error::AppError, file_revision::verify_content_revision},
+    local_resources::tools,
+    spaces::db,
 };
 use contracts::{ExportVideoDubbingAssetRequest, VideoAudioTrack, VideoDeliveryAsset};
 use std::{fs, path::Path};

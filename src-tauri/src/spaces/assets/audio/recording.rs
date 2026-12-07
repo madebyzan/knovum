@@ -124,7 +124,7 @@ pub fn finish(session_id: &str) -> Result<PreparedAsset, String> {
     if snapshot.kind != "audio" || snapshot.size != bytes_written {
         return Err("Recorded asset does not satisfy the audio publication contract".into());
     }
-    let revision = crate::file_inspection::content_revision(&staged.0)?;
+    let revision = crate::foundation::file_revision::content_revision(&staged.0)?;
     snapshot.path = target_path.to_string_lossy().into_owned();
     let asset = snapshot_to_imported(snapshot, revision)?;
     fs::rename(&staged.0, target_path).map_err(|error| error.to_string())?;

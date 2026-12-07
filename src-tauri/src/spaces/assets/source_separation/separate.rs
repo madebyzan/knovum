@@ -17,7 +17,7 @@ use crate::{
         device_profiles,
         separation::{self, SeparatedAudio, SeparationTargets},
     },
-    file_inspection::verify_content_revision,
+    foundation::file_revision::verify_content_revision,
     local_resources::{model_catalog::LocalModelId, preparation, runtimes, tools},
     spaces::speech_studio::video_config::SpeechMediaSource,
 };

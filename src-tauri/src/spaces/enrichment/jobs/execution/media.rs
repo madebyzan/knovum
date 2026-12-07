@@ -73,7 +73,7 @@ pub(super) async fn transcribe(
     }
     let revision = request.source_revision.clone();
     crate::foundation::blocking::run(move || {
-        crate::file_inspection::verify_content_revision(Path::new(&source), &revision)
+        crate::foundation::file_revision::verify_content_revision(Path::new(&source), &revision)
     })
     .await?;
     payload

@@ -33,7 +33,7 @@ pub(crate) fn extract_owned(
     ensure_active(cancellation)?;
     let pdf_source = mime_guess::from_path(source).first_raw() == Some("application/pdf");
     let document_source = pdf_source || office::supports(source);
-    if document_source && crate::file_inspection::content_revision(source)? != revision {
+    if document_source && crate::foundation::file_revision::content_revision(source)? != revision {
         return Err("Asset source changed before content extraction".into());
     }
     if asset.preview_language.as_deref() == Some("html") {
@@ -84,7 +84,7 @@ pub(crate) fn extract_owned(
         text_chunks::attach(asset, revision);
     }
     ensure_active(cancellation)?;
-    if document_source && crate::file_inspection::content_revision(source)? != revision {
+    if document_source && crate::foundation::file_revision::content_revision(source)? != revision {
         return Err("Asset source changed during content extraction".into());
     }
     Ok(())

@@ -10,7 +10,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::super::{contracts::SpeechAudioOutput, publication::hash_file};
 use super::SAMPLE_RATE;
-use crate::{file_inspection::verify_content_revision, spaces::runs::AttemptClaim};
+use crate::{foundation::file_revision::verify_content_revision, spaces::runs::AttemptClaim};
 
 pub(super) struct Publication<'a, R: Runtime> {
     pub app: &'a AppHandle<R>,

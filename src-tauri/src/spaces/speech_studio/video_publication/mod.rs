@@ -19,7 +19,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::contracts::{SpeechAudioOutput, SpeechSegmentRenderOutput};
 use crate::{
-    file_inspection::verify_content_revision,
+    foundation::file_revision::verify_content_revision,
     local_resources::tools,
     spaces::{assets, runs::AttemptClaim},
 };

@@ -5,7 +5,8 @@ use super::{
     snapshot_to_imported, PreparedAsset,
 };
 use crate::{
-    file_inspection::{content_revision, inspect_file, modified_millis},
+    file_inspection::{inspect_file, modified_millis},
+    foundation::file_revision::content_revision,
     spaces::previews,
 };
 

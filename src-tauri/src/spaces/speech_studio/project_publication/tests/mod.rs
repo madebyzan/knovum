@@ -82,7 +82,7 @@ fn precision_pause_and_book_metadata_are_in_published_containers() {
     image::RgbImage::from_pixel(64, 64, image::Rgb([20, 30, 40]))
         .save(&cover)
         .unwrap();
-    let cover_revision = crate::file_inspection::content_revision(&cover).unwrap();
+    let cover_revision = crate::foundation::file_revision::content_revision(&cover).unwrap();
     let key = uuid::Uuid::new_v4().to_string();
     let config = parse_audiobook(&serde_json::json!({"format":"m4b","sampleRate":24000,"loudnessLufs":-20,"truePeakDb":-2,"paragraphPauseMs":250,"chapterPauseMs":1000,"wavPrecision":"pcm24","metadata":{"title":"Book = title","author":"Author","narrator":"Narrator","cover":{"assetPath":cover.to_string_lossy(),"sourceRevision":cover_revision}},"chapters":[{"key":key,"title":"Chapter"}],"roles":[]})).unwrap();
     let metadata = encoding::write_chapter_metadata(

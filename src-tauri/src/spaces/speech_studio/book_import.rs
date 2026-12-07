@@ -5,7 +5,9 @@ use tauri::AppHandle;
 
 use super::cancellation;
 use crate::{
-    documents::extraction, file_inspection, foundation::app_error::AppError, spaces::assets,
+    documents::extraction,
+    foundation::{app_error::AppError, file_revision},
+    spaces::assets,
 };
 
 const MAX_SOURCE_BYTES: u64 = 128 * 1024 * 1024;
@@ -63,7 +65,7 @@ async fn read_audiobook_source_impl(
     Ok(crate::foundation::blocking::run(move || -> Result<_, String> {
         let metadata = fs::metadata(&source).map_err(|error| error.to_string())?;
         if !metadata.is_file() || metadata.len() > MAX_SOURCE_BYTES { return Err("Audiobook source exceeds 128 MiB".into()); }
-        file_inspection::verify_content_revision(&source, &expected_revision)?;
+        file_revision::verify_content_revision(&source, &expected_revision)?;
         let extension = source.extension().and_then(|extension| extension.to_str()).unwrap_or("").to_ascii_lowercase();
         let extraction = match extension.as_str() {
             "epub" => AudiobookSource::Epub { entries: read_epub(&source, &cancellation)? },
@@ -83,7 +85,7 @@ async fn read_audiobook_source_impl(
             _ => return Err("Unsupported audiobook document format".into()),
         };
         if cancellation.is_cancelled() { return Err("cancelled".into()); }
-        file_inspection::verify_content_revision(&source, &expected_revision)?;
+        file_revision::verify_content_revision(&source, &expected_revision)?;
         Ok(extraction)
     }).await?)
 }

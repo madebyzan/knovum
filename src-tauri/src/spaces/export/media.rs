@@ -3,8 +3,9 @@ use std::{path::Path, process::Command};
 use tokio_util::sync::CancellationToken;
 
 use crate::{
-    file_inspection::verify_content_revision, foundation::scratch_file::ScratchFile,
-    local_resources::tools, media::ffmpeg,
+    foundation::{file_revision::verify_content_revision, scratch_file::ScratchFile},
+    local_resources::tools,
+    media::ffmpeg,
 };
 
 /// One encoding the bundled FFmpeg is qualified to produce. A row is the whole definition of a

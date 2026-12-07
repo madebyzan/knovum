@@ -3,7 +3,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::{files, ManagedSource};
-use crate::file_inspection::verify_content_revision;
+use crate::foundation::file_revision::verify_content_revision;
 use crate::images::Encoding;
 
 /// Writes the picture as it is currently seen: the asset with its pending edit

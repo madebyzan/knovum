@@ -3,7 +3,7 @@ use std::path::Path;
 use tokio_util::sync::CancellationToken;
 
 use crate::{
-    file_inspection::verify_content_revision,
+    foundation::file_revision::verify_content_revision,
     local_resources::tools,
     media::{prepared_audio, prepared_audio::PreparedMediaAudio, workspace::analysis_directory},
 };

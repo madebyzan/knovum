@@ -20,7 +20,7 @@ pub(super) fn verify_assets(
             .source_revision
             .as_deref()
             .ok_or("Space package asset digest is missing")?;
-        if crate::file_inspection::content_revision_cancellable(path, || {
+        if crate::foundation::file_revision::content_revision_cancellable(path, || {
             super::super::super::control::check(cancellation)
         })? != expected
         {

@@ -1,8 +1,7 @@
 use super::super::{cancellation, publication::hash_file, video_publication::policy};
 use super::{contracts::ExportVideoAudioTracksRequest, files, repository};
 use crate::{
-    file_inspection::verify_content_revision,
-    foundation::app_error::AppError,
+    foundation::{app_error::AppError, file_revision::verify_content_revision},
     local_resources::tools,
     spaces::{assets, db},
 };

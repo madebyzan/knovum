@@ -51,7 +51,7 @@ fn held(app: &tauri::AppHandle, destination: String, path: &str) -> Option<Image
         destination,
         file: DocumentFileSource {
             title: String::new(),
-            source_revision: crate::file_inspection::content_revision(&canonical).ok()?,
+            source_revision: crate::foundation::file_revision::content_revision(&canonical).ok()?,
             path: canonical,
         },
     })

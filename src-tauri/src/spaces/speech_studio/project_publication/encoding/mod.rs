@@ -92,7 +92,7 @@ pub(super) fn encode(
         .audiobook
         .and_then(|config| config.metadata.cover.as_ref());
     if let Some(cover) = cover {
-        crate::file_inspection::verify_content_revision(
+        crate::foundation::file_revision::verify_content_revision(
             Path::new(&cover.asset_path),
             &cover.source_revision,
         )?;

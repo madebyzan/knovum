@@ -7,7 +7,7 @@ use std::{
 use sha2::{Digest, Sha256};
 use tokio_util::sync::CancellationToken;
 
-use crate::file_inspection::verify_content_revision;
+use crate::foundation::file_revision::verify_content_revision;
 
 use super::{
     audio_preparation::{inspect_prepared_audio, prepare_audio, PreparedAudio},

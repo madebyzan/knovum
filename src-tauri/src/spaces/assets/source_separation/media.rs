@@ -134,7 +134,7 @@ pub(super) fn hash_file(
         }
         Ok(())
     };
-    crate::file_inspection::file_hex_digest_cancellable(path, &mut check_budget)
+    crate::foundation::file_revision::file_hex_digest_cancellable(path, &mut check_budget)
 }
 
 pub(crate) fn cleanup_stale_workspaces(app: &tauri::AppHandle) -> Result<(), String> {

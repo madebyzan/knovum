@@ -21,10 +21,10 @@ where
     check_cancelled()?;
     let metadata = fs::symlink_metadata(path).map_err(|error| E::from(error.to_string()))?;
     if metadata.file_type().is_symlink() {
-        return Err(E::from("Symbolic links are not valid Space sources".into()));
+        return Err(E::from("Symbolic links are not valid source files".into()));
     }
     if !metadata.is_file() {
-        return Err(E::from("Only regular files have Space revisions".into()));
+        return Err(E::from("Only regular files have content revisions".into()));
     }
     let digest = file_hex_digest_cancellable(path, &mut check_cancelled)?;
     Ok(format!("sha256:{digest}"))
@@ -77,5 +77,5 @@ where
 }
 
 #[cfg(test)]
-#[path = "tests/revision.rs"]
+#[path = "tests/file_revision.rs"]
 mod tests;

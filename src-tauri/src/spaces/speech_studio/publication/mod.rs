@@ -165,7 +165,7 @@ fn cleanup_failed_output(path: &Path, mut cause: String) -> String {
 }
 
 pub(crate) fn hash_file(path: &Path) -> Result<String, String> {
-    crate::file_inspection::file_hex_digest(path)
+    crate::foundation::file_revision::file_hex_digest(path)
 }
 
 fn validate_audio_payload(

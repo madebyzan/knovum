@@ -39,7 +39,10 @@ pub(crate) async fn execute(
     tx.rollback().await.map_err(db::sql_error)?;
     let source =
         crate::spaces::assets::authorize_spaces_asset(app, Path::new(&config.source.asset_path))?;
-    crate::file_inspection::verify_content_revision(&source, &config.source.source_revision)?;
+    crate::foundation::file_revision::verify_content_revision(
+        &source,
+        &config.source.source_revision,
+    )?;
     let output_directory = crate::spaces::assets::asset_directory(app)?
         .join("speech")
         .join("source-separation");

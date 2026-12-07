@@ -2,6 +2,7 @@ pub mod app_error;
 pub(crate) mod archive_path;
 pub(crate) mod blocking;
 pub(crate) mod clock;
+pub(crate) mod file_revision;
 pub(crate) mod http;
 pub(crate) mod job_registry;
 pub(crate) mod local_http;

@@ -53,9 +53,9 @@ async fn preview_image_selection_impl(
         move || {
             let path =
                 crate::spaces::assets::authorize_spaces_asset(&app, std::path::Path::new(&path))?;
-            crate::file_inspection::verify_content_revision(&path, &revision)?;
+            crate::foundation::file_revision::verify_content_revision(&path, &revision)?;
             let rendered = crate::images::render_source_png(&path, &edit)?;
-            crate::file_inspection::verify_content_revision(&path, &revision)?;
+            crate::foundation::file_revision::verify_content_revision(&path, &revision)?;
             Ok::<_, String>(rendered)
         }
     })

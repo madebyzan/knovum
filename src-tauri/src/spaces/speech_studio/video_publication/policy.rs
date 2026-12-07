@@ -5,7 +5,7 @@ use tauri::{AppHandle, Runtime};
 use tokio_util::sync::CancellationToken;
 
 use super::super::contracts::SpeechSegmentRenderOutput;
-use crate::{file_inspection::verify_content_revision, spaces::assets};
+use crate::{foundation::file_revision::verify_content_revision, spaces::assets};
 
 pub(in crate::spaces::speech_studio) fn verified_source<R: Runtime>(
     app: &AppHandle<R>,

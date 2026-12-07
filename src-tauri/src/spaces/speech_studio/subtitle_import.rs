@@ -1,4 +1,7 @@
-use crate::{file_inspection, foundation::app_error::AppError, spaces::assets};
+use crate::{
+    foundation::{app_error::AppError, file_revision},
+    spaces::assets,
+};
 use std::{fs, path::Path};
 use tauri::AppHandle;
 
@@ -24,9 +27,9 @@ pub async fn read_dubbing_subtitles(
             {
                 return Err("Select an SRT or WebVTT subtitle file up to 4 MiB".into());
             }
-            let revision = file_inspection::content_revision(&source)?;
+            let revision = file_revision::content_revision(&source)?;
             let text = fs::read_to_string(&source).map_err(|error| error.to_string())?;
-            file_inspection::verify_content_revision(&source, &revision)?;
+            file_revision::verify_content_revision(&source, &revision)?;
             Ok(text)
         })
         .await?,

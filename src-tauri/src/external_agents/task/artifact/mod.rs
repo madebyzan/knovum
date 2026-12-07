@@ -99,7 +99,7 @@ fn read_verified_file(path: &Path, limit: u64) -> AppResult<Vec<u8>> {
                 .into(),
         ));
     }
-    let revision = crate::file_inspection::content_revision(path).map_err(&invalid)?;
+    let revision = crate::foundation::file_revision::content_revision(path).map_err(&invalid)?;
     let mut bytes = Vec::new();
     file.take(limit + 1)
         .read_to_end(&mut bytes)
@@ -121,7 +121,7 @@ fn read_verified_file(path: &Path, limit: u64) -> AppResult<Vec<u8>> {
             "Desktop Agent result size changed while reading".into(),
         ));
     }
-    crate::file_inspection::verify_content_revision(path, &revision).map_err(invalid)?;
+    crate::foundation::file_revision::verify_content_revision(path, &revision).map_err(invalid)?;
     Ok(bytes)
 }
 

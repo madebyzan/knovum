@@ -100,7 +100,7 @@ pub(super) fn verify_cover<R: Runtime>(
         .and_then(|config| config.metadata.cover.as_ref())
     {
         let path = assets::authorize_spaces_asset(app, Path::new(&cover.asset_path))?;
-        crate::file_inspection::verify_content_revision(&path, &cover.source_revision)?;
+        crate::foundation::file_revision::verify_content_revision(&path, &cover.source_revision)?;
     }
     Ok(())
 }

@@ -78,7 +78,7 @@ fn inspect(app: &tauri::AppHandle, path: &str) -> Result<InspectedConversationUp
     }
     Ok(InspectedConversationUpload {
         path: source.to_string_lossy().into_owned(),
-        source_revision: crate::file_inspection::content_revision(&source)?,
+        source_revision: crate::foundation::file_revision::content_revision(&source)?,
     })
 }
 

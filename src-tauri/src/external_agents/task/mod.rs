@@ -233,7 +233,9 @@ pub(crate) async fn complete_stream(
 fn prepare_read_only_sources(sources: Vec<PathBuf>) -> AppResult<(Vec<PathBuf>, Vec<String>)> {
     let revisions = sources
         .iter()
-        .map(|path| crate::file_inspection::content_revision(path).map_err(AppError::invalid))
+        .map(|path| {
+            crate::foundation::file_revision::content_revision(path).map_err(AppError::invalid)
+        })
         .collect::<AppResult<Vec<_>>>()?;
     let canonical = sources
         .into_iter()
@@ -247,7 +249,7 @@ fn prepare_read_only_sources(sources: Vec<PathBuf>) -> AppResult<(Vec<PathBuf>, 
 
 fn verify_sources_unchanged(sources: &[PathBuf], revisions: Vec<String>) -> AppResult<()> {
     for (path, revision) in sources.iter().zip(revisions) {
-        crate::file_inspection::verify_content_revision(path, &revision)
+        crate::foundation::file_revision::verify_content_revision(path, &revision)
             .map_err(AppError::invalid)?;
     }
     Ok(())
