@@ -17,7 +17,7 @@ const MEDIA_STATUS_INTERACTIVE_MIN_PX = MEDIA_STATUS_FADE_START_PX + MEDIA_STATU
 const MEDIA_STATUS_COMPACT_LABEL_MIN_PX = 150;
 const COMPLETE_HOLD_MS = 1150;
 
-export type MediaStatusTone = "running" | "pending" | "warning" | "failed" | "done" | "editor";
+type MediaStatusTone = "running" | "pending" | "warning" | "failed" | "done" | "editor";
 
 export interface MediaStatusView {
   key: string;
