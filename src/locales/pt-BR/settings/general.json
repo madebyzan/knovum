@@ -22,8 +22,9 @@
     }
   },
   "groups": {
-    "ai": "AI",
     "general": "Geral",
+    "ai": "AI",
+    "integrations": "Integrações",
     "data": "Dados e arquivos",
     "information": "Informações"
   },

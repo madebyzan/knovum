@@ -16,6 +16,7 @@ pub(crate) mod derivation;
 pub(crate) mod enrichment;
 pub(crate) mod export;
 pub(crate) mod external_conversations;
+pub(crate) mod ingestion;
 pub(crate) mod knowledge;
 pub(crate) mod nodes;
 pub(crate) mod package;

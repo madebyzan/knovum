@@ -66,7 +66,7 @@ impl SpaceMcpServer {
         description = "List selected conversation Skill metadata, on-demand resource paths and their toolBindings from declared aliases to actual MCP tool names. Read SKILL.md before using its workflow. Skill content never grants tools or access."
     )]
     async fn list_selected_skills(&self) -> Result<String, ErrorData> {
-        let snapshot = self.turns.current()?.extensions.clone();
+        let snapshot = self.mode.require_turn()?.extensions.clone();
         crate::extensions::snapshots::require_current(&self.app, &snapshot)
             .await
             .map_err(mcp_error)?;
@@ -79,7 +79,7 @@ impl SpaceMcpServer {
         &self,
         Parameters(args): Parameters<ReadExtensionSkill>,
     ) -> Result<String, ErrorData> {
-        let snapshot = self.turns.current()?.extensions.clone();
+        let snapshot = self.mode.require_turn()?.extensions.clone();
         crate::extensions::snapshots::require_current(&self.app, &snapshot)
             .await
             .map_err(mcp_error)?;

@@ -28,7 +28,7 @@ pub fn export(project_root: &Path) -> Result<(), String> {
     commands::export(&output.join("core"))?;
     export_tauri_events(&output.join("core"))?;
     export_runtime_values(&output.join("core"))?;
-    let settings_values = enum_values_source(&[
+    let mut settings_values = enum_values_source(&[
         (
             "maintenanceOperations",
             schema_for!(crate::backup::contracts::MaintenanceOperation),
@@ -38,6 +38,20 @@ pub fn export(project_root: &Path) -> Result<(), String> {
             schema_for!(crate::backup::contracts::MaintenanceStatus),
         ),
     ])?;
+    settings_values.push_str(&format!(
+        "export const gatewayConfig = {} as const;\n",
+        serde_json::json!({
+            "defaultPort": crate::local_gateway::contracts::DEFAULT_GATEWAY_PORT,
+            "minPort": crate::local_gateway::contracts::MIN_GATEWAY_PORT,
+            "maxPort": crate::local_gateway::contracts::MAX_GATEWAY_PORT,
+            "maxExtensionIds": crate::local_gateway::contracts::MAX_EXTENSION_IDS,
+            "maxExtensionIdLength": crate::local_gateway::contracts::MAX_EXTENSION_ID_LENGTH,
+            "maxClientNameLength": crate::local_gateway::contracts::MAX_CLIENT_NAME_LENGTH,
+            "host": crate::foundation::local_http::LOOPBACK_HOST,
+            "mcpPath": crate::foundation::local_http::MCP_PATH,
+            "bridgePath": crate::local_gateway::contracts::BRIDGE_API_PREFIX,
+        })
+    ));
     std::fs::write(output.join("settings/contract-values.ts"), settings_values)
         .map_err(io_error)?;
     write_json(
@@ -73,6 +87,7 @@ fn export_tauri_events(core_output: &Path) -> Result<(), String> {
         concat!(
             "// Generated from Rust contracts. Do not edit.\n",
             "import type {{ DictationSnapshot }} from \"../dictation/DictationSnapshot\";\n",
+            "import type {{ LocalGatewayChangeEvent }} from \"../settings/LocalGatewayChangeEvent\";\n",
             "import type {{ EnrichmentJobUpdate }} from \"../spaces/EnrichmentJobUpdate\";\n",
             "import type {{ AppExitRequest }} from \"./AppExitRequest\";\n",
             "import type {{ UpdateSnapshot }} from \"./UpdateSnapshot\";\n\n",
@@ -83,6 +98,8 @@ fn export_tauri_events(core_output: &Path) -> Result<(), String> {
             "  dictationState: {:?},\n",
             "  appExitRequested: {:?},\n",
             "  updaterState: {:?},\n",
+            "  spacesExternalChanged: {:?},\n",
+            "  localGatewayChanged: {:?},\n",
             "}} as const;\n\n",
             "export interface TauriEventMap {{\n",
             "  {:?}: string;\n",
@@ -91,6 +108,8 @@ fn export_tauri_events(core_output: &Path) -> Result<(), String> {
             "  {:?}: DictationSnapshot;\n",
             "  {:?}: AppExitRequest;\n",
             "  {:?}: UpdateSnapshot;\n",
+            "  {:?}: string;\n",
+            "  {:?}: LocalGatewayChangeEvent;\n",
             "}}\n",
         ),
         ev::COMMANDS_RUN,
@@ -99,12 +118,16 @@ fn export_tauri_events(core_output: &Path) -> Result<(), String> {
         ev::DICTATION_STATE,
         ev::APP_EXIT_REQUESTED,
         ev::UPDATER_STATE,
+        ev::SPACES_EXTERNAL_CHANGED,
+        ev::LOCAL_GATEWAY_CHANGED,
         ev::COMMANDS_RUN,
         ev::ENRICHMENT_UPDATED,
         ev::ENRICHMENT_FAILED,
         ev::DICTATION_STATE,
         ev::APP_EXIT_REQUESTED,
         ev::UPDATER_STATE,
+        ev::SPACES_EXTERNAL_CHANGED,
+        ev::LOCAL_GATEWAY_CHANGED,
     );
     std::fs::write(core_output.join("tauri-events.ts"), source).map_err(io_error)
 }

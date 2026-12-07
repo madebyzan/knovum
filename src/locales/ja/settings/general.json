@@ -22,8 +22,9 @@
     }
   },
   "groups": {
-    "ai": "AI",
     "general": "全般",
+    "ai": "AI",
+    "integrations": "連携と接続",
     "data": "データとアーカイブ",
     "information": "情報"
   },

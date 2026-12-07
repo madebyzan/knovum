@@ -9,7 +9,7 @@ use crate::spaces::queries::knowledge_projection::{self, ChunkReadFilter};
 
 pub(in crate::spaces::agent_mcp_server) async fn read_node_chunks(
     app: &AppHandle,
-    run_id: &str,
+    run_id: Option<&str>,
     args: NodeChunksArgs,
 ) -> Result<String, McpError> {
     let mut reader = acquire_reader(app).await?;
@@ -28,6 +28,8 @@ pub(in crate::spaces::agent_mcp_server) async fn read_node_chunks(
     .await
     .map_err(mcp_error)?;
     drop(reader);
-    number_if_present(app, run_id, Reading::Node, &mut value).await?;
+    if let Some(run_id) = run_id {
+        number_if_present(app, run_id, Reading::Node, &mut value).await?;
+    }
     json_text(value)
 }

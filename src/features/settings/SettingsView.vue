@@ -14,6 +14,7 @@ import AppearanceSettingsPane from "./appearance/AppearanceSettingsPane.vue";
 import ArchivedSpacesSettingsPane from "./archives/ArchivedSpacesSettingsPane.vue";
 import BackupSettingsPane from "./backup/BackupSettingsPane.vue";
 import ExternalAgentsSettingsPane from "./external-agents/ExternalAgentsSettingsPane.vue";
+import LocalGatewaySettingsPane from "./local-gateway/LocalGatewaySettingsPane.vue";
 import { resolveSettingsPaneId, type SettingsPaneId } from "./navigation/settings-pane";
 import { getSettingsDefinition } from "./navigation/settings-registry";
 import SettingsSidebar from "./navigation/SettingsSidebar.vue";
@@ -72,6 +73,7 @@ const componentByPaneId = {
   voices: toRaw(props.voiceLibraryComponent),
   desktopAgents: ExternalAgentsSettingsPane,
   extensions: toRaw(props.extensionsComponent),
+  localGateway: LocalGatewaySettingsPane,
   usage: UsageSettingsPane,
   backup: BackupSettingsPane,
   objectStorage: ObjectStorageSettingsPane,

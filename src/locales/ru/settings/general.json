@@ -22,8 +22,9 @@
     }
   },
   "groups": {
-    "ai": "AI",
     "general": "Общие",
+    "ai": "AI",
+    "integrations": "Интеграции",
     "data": "Данные и архивы",
     "information": "Информация"
   },

@@ -16,7 +16,7 @@ pub(super) use chunks::read_node_chunks;
 pub(super) use contents::list_space_resources;
 pub(super) use node::read_node;
 pub(super) use search::search_knowledge;
-pub(super) use spaces::list_spaces;
+pub(super) use spaces::{list_allowed_spaces, list_spaces};
 
 pub(super) async fn acquire_reader(app: &AppHandle) -> Result<PoolConnection<Sqlite>, McpError> {
     let pool = crate::spaces::db::pool(app).await.map_err(mcp_error)?;

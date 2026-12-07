@@ -171,4 +171,22 @@ pub(crate) const NON_SPACES_PLUGINS: &[PluginCommandSpec] = &[
         ],
         allow_all_default: true,
     },
+    PluginCommandSpec {
+        name: "local-gateway",
+        commands: &[
+            "get_status",
+            "update_settings",
+            "list_clients",
+            "create_client",
+            "update_client",
+            "rotate_client_token",
+            "revoke_client",
+            "create_pairing_challenge",
+            "get_pairing_challenge",
+            "cancel_pairing_challenge",
+            "list_audit_log",
+            "clear_audit_log",
+        ],
+        allow_all_default: true,
+    },
 ];

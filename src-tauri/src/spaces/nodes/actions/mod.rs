@@ -5,6 +5,8 @@ mod note;
 mod text_edits;
 pub(crate) mod update;
 
+pub(in crate::spaces) use note::tiptap_document;
+
 use std::collections::HashSet;
 
 use sqlx::{Sqlite, Transaction};

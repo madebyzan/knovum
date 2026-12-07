@@ -7,6 +7,7 @@ fn main() {
     for source in [
         "src/spaces/db/migrations",
         "src/extensions/migrations",
+        "src/local_gateway/migrations",
         "src/ai/usage/migrations",
         "src/secrets/migrations",
         "src/foundation/tauri_commands.rs",

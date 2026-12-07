@@ -4,13 +4,13 @@ Load this reference when classifying audited claims, diagnosing why two Space so
 
 ## 1. Claim verdict codes
 
-| Verdict | Meaning | Required Action |
-| --- | --- | --- |
-| **Verified** | Directly confirmed by an inspected primary or corroborated Space source matching scope, metric, and timeframe. | Keep as written. |
-| **Qualified** | Directionally supported, but omits a critical scope limit, date window, sample boundary, or condition present in the source. | Add the missing qualifier or caveat. |
-| **Contradicted** | Directly refuted by higher-tier or equal-tier Space evidence covering the same scope. | Correct immediately or surface both positions explicitly if unresolved. |
-| **Superseded** | Matched an older Space artifact, but a newer approved decision, revision, or release record overrides it. | Update to the current revision and note the superseding source. |
-| **Unsupported** | No inspected Space source backs the claim (including silent extrapolations from general knowledge). | Delete, downgrade to explicit assumption, or locate primary proof. |
+| Verdict          | Meaning                                                                                                                      | Required Action                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Verified**     | Directly confirmed by an inspected primary or corroborated Space source matching scope, metric, and timeframe.               | Keep as written.                                                        |
+| **Qualified**    | Directionally supported, but omits a critical scope limit, date window, sample boundary, or condition present in the source. | Add the missing qualifier or caveat.                                    |
+| **Contradicted** | Directly refuted by higher-tier or equal-tier Space evidence covering the same scope.                                        | Correct immediately or surface both positions explicitly if unresolved. |
+| **Superseded**   | Matched an older Space artifact, but a newer approved decision, revision, or release record overrides it.                    | Update to the current revision and note the superseding source.         |
+| **Unsupported**  | No inspected Space source backs the claim (including silent extrapolations from general knowledge).                          | Delete, downgrade to explicit assumption, or locate primary proof.      |
 
 ## 2. Six root-cause conflict classes
 

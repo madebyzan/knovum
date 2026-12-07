@@ -12,15 +12,15 @@
 
 ## 2. Extracted Objects
 
-| Type | Title | Status | Core Statement / Observation | Grounding Source |
-| --- | --- | --- | --- | --- |
-| `Claim` | [Concise title] | `supported` | [Atomic statement] | [Source title & section/timestamp] |
+| Type    | Title           | Status      | Core Statement / Observation | Grounding Source                   |
+| ------- | --------------- | ----------- | ---------------------------- | ---------------------------------- |
+| `Claim` | [Concise title] | `supported` | [Atomic statement]           | [Source title & section/timestamp] |
 
 ## 3. Typed Relations & Contested Links
 
-| Source Object | Relation Kind | Target Object | Confidence | Rationale |
-| --- | --- | --- | --- | --- |
-| [Evidence title] | `supports` | [Claim title] | `0.90` | [One-line justification] |
+| Source Object    | Relation Kind | Target Object | Confidence | Rationale                |
+| ---------------- | ------------- | ------------- | ---------- | ------------------------ |
+| [Evidence title] | `supports`    | [Claim title] | `0.90`     | [One-line justification] |
 
 ## 4. Deduplication & Open Gaps
 

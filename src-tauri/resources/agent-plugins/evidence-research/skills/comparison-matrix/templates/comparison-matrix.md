@@ -17,11 +17,11 @@
 
 ## 3. Side-by-Side Comparison Matrix
 
-| Dimension | [Entity A] | [Entity B] | [Entity C] | Notes / Normalization |
-| --- | --- | --- | --- | --- |
-| **[Hard Constraint 1]** | `Pass` / `Fail` / `Not reported` | ... | ... | [Threshold] |
-| **[Dimension 1]** | [Value + unit] | [Value + unit] | `Not reported` | [Scope/timeframe] |
-| **[Dimension 2]** | [Value] | `Conflict: X vs. Y` | `No (confirmed)` | [Method difference] |
+| Dimension               | [Entity A]                       | [Entity B]          | [Entity C]       | Notes / Normalization |
+| ----------------------- | -------------------------------- | ------------------- | ---------------- | --------------------- |
+| **[Hard Constraint 1]** | `Pass` / `Fail` / `Not reported` | ...                 | ...              | [Threshold]           |
+| **[Dimension 1]**       | [Value + unit]                   | [Value + unit]      | `Not reported`   | [Scope/timeframe]     |
+| **[Dimension 2]**       | [Value]                          | `Conflict: X vs. Y` | `No (confirmed)` | [Method difference]   |
 
 ## 4. Decisive Trade-offs & Discrepancies
 
@@ -30,6 +30,6 @@
 
 ## 5. Missing Data Needed to Finalize Choice
 
-| Entity | Missing Dimension | Why It Could Flip the Decision |
-| --- | --- | --- |
-| [Entity] | [Dimension marked `Not reported`] | [Impact on final selection] |
+| Entity   | Missing Dimension                 | Why It Could Flip the Decision |
+| -------- | --------------------------------- | ------------------------------ |
+| [Entity] | [Dimension marked `Not reported`] | [Impact on final selection]    |

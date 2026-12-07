@@ -14,6 +14,7 @@ mod external_agents;
 mod file_inspection;
 pub mod foundation;
 mod images;
+mod local_gateway;
 mod local_resources;
 mod media;
 mod object_storage;

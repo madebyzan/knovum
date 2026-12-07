@@ -2,7 +2,7 @@ use axum::Router;
 use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
-use super::SpaceMcpServer;
+use super::{session_mode::McpSessionMode, SpaceMcpServer};
 
 pub(super) fn router(
     app: AppHandle,
@@ -12,15 +12,15 @@ pub(super) fn router(
     turns: super::agent_turn::AgentTurns,
     cancellation: CancellationToken,
 ) -> Router {
-    crate::foundation::loopback_mcp::router(port, token, cancellation, move || {
+    crate::foundation::local_http::mcp_router(port, token, cancellation, move || {
         Ok(SpaceMcpServer {
             app: app.clone(),
             space_scope: space_scope.clone(),
-            turns: turns.clone(),
+            mode: McpSessionMode::AgentTurn(turns.clone()),
         })
     })
 }
 
 pub(super) fn endpoint(port: u16) -> String {
-    crate::foundation::loopback_mcp::endpoint(port)
+    crate::foundation::local_http::mcp_endpoint(port)
 }

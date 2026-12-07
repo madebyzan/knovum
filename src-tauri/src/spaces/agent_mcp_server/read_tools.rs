@@ -12,6 +12,9 @@ impl SpaceMcpServer {
         annotations(read_only_hint = true)
     )]
     async fn list_spaces(&self) -> Result<String, McpError> {
+        if let Some(policy) = self.mode.external_policy() {
+            return query::list_allowed_spaces(&self.app, policy.allowed_space_ids.as_ref()).await;
+        }
         if let Some(space_id) = self.space_scope.as_deref() {
             self.authorize_read(space_id).await?;
         }
@@ -39,7 +42,8 @@ impl SpaceMcpServer {
         Parameters(args): Parameters<SearchArgs>,
     ) -> Result<String, McpError> {
         self.require_read(&args.space_id).await?;
-        query::search_knowledge(&self.app, &self.turns.current()?.run_id, args).await
+        let run_id = self.active_run_id()?;
+        query::search_knowledge(&self.app, run_id.as_deref(), args).await
     }
 
     #[tool(
@@ -48,7 +52,8 @@ impl SpaceMcpServer {
     )]
     async fn read_node(&self, Parameters(args): Parameters<NodeArgs>) -> Result<String, McpError> {
         self.require_read(&args.space_id).await?;
-        query::read_node(&self.app, &self.turns.current()?.run_id, args).await
+        let run_id = self.active_run_id()?;
+        query::read_node(&self.app, run_id.as_deref(), args).await
     }
 
     #[tool(
@@ -60,7 +65,8 @@ impl SpaceMcpServer {
         Parameters(args): Parameters<NodeChunksArgs>,
     ) -> Result<String, McpError> {
         self.require_read(&args.space_id).await?;
-        query::read_node_chunks(&self.app, &self.turns.current()?.run_id, args).await
+        let run_id = self.active_run_id()?;
+        query::read_node_chunks(&self.app, run_id.as_deref(), args).await
     }
 
     #[tool(

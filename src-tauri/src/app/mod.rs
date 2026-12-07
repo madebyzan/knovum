@@ -11,7 +11,10 @@ pub(crate) fn run() {
     let app = finish(builder);
     app.run(|app, event| {
         if matches!(event, tauri::RunEvent::Exit) {
-            tauri::async_runtime::block_on(crate::agent_runtime::process::pool::shutdown());
+            tauri::async_runtime::block_on(async {
+                crate::local_gateway::shutdown(app).await;
+                crate::agent_runtime::process::pool::shutdown().await;
+            });
         }
         desktop::handle_run_event(app, &event);
     });
@@ -53,6 +56,7 @@ fn base_builder() -> Builder<Wry> {
         .plugin(ai::plugin())
         .plugin(extensions::plugin())
         .plugin(spaces::plugin())
+        .plugin(crate::local_gateway::plugin())
         .plugin(crate::voices::plugin());
     dictation_builder(builder)
 }
@@ -126,6 +130,7 @@ fn finish(builder: Builder<Wry>) -> tauri::App<Wry> {
             crate::object_storage::install(app.handle()).map_err(std::io::Error::other)?;
             updater::setup(app.handle())?;
             crate::external_agents::install(app.handle());
+            crate::local_gateway::install(app.handle());
             Ok(())
         })
         .build(tauri::generate_context!())

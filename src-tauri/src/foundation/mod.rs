@@ -4,7 +4,7 @@ pub(crate) mod blocking;
 pub(crate) mod clock;
 pub(crate) mod http;
 pub(crate) mod job_registry;
-pub(crate) mod loopback_mcp;
+pub(crate) mod local_http;
 pub(crate) mod maintenance_gate;
 pub(crate) mod platform_dir;
 pub(crate) mod public_network;

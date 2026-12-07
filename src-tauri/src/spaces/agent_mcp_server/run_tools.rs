@@ -80,6 +80,7 @@ impl SpaceMcpServer {
         space_id: &str,
         run_id: &str,
     ) -> Result<runs::RunObservation, McpError> {
+        let _ = self.mode.require_turn()?;
         self.require_space(space_id)?;
         self.authorize_read(space_id).await?;
         let run = runs::get_run(self.app.clone(), run_id.to_owned())

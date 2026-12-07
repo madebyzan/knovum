@@ -38,7 +38,7 @@ Load `templates/audit-report.md` to structure the audit ledger clearly.
 
 - **Lead with severity**: summarize total claims audited, blocking contradictions/superseded facts first, then qualifications and unsupported statements, and verified claims last (or condensed).
 - **Show side-by-side proof**: for every non-verified claim, quote or cite the target statement alongside the exact conflicting Space evidence (using `[C1]` silent trailing footnote markers in chat and Knovum Markdown, and natural prose citations in rendered non-Markdown exports).
-- **Surgical revision boundary**: do *not* mutate canvas nodes during a read-only audit. Only when the user explicitly asks to fix the draft, apply targeted replacements via `invoke_space_action` with `update-node` (passing the exact `expectedKnowledgeRevision` from `read_node` and minimal `edits`), or record `contradicts`/`supersedes` links via `commit-knowledge-changes` when asked to persist findings to the knowledge graph.
+- **Surgical revision boundary**: do _not_ mutate canvas nodes during a read-only audit. Only when the user explicitly asks to fix the draft, apply targeted replacements via `invoke_space_action` with `update-node` (passing the exact `expectedKnowledgeRevision` from `read_node` and minimal `edits`), or record `contradicts`/`supersedes` links via `commit-knowledge-changes` when asked to persist findings to the knowledge graph.
 
 ## On-demand resources
 

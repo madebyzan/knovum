@@ -4,12 +4,12 @@ Load this reference when grading source authority, testing source independence, 
 
 ## 1. Four-tier source reliability hierarchy
 
-| Tier | Classification | Examples in a Knovum Space | How to use |
-| --- | --- | --- | --- |
-| **Tier A** | Primary / Direct | Signed contracts, official specs, raw benchmark/CSV tables, verbatim audio/video transcripts with timestamps, direct visual inspection of charts/slides, executed decision records. | Can anchor headline claims directly. |
-| **Tier B** | Corroborated Secondary | Structured synthesis notes, third-party analyst reports, or meeting recaps that explicitly cite verifiable Tier A artifacts and align with at least one independent source. | Acceptable for supporting context; verify exact numbers against Tier A when available. |
-| **Tier C** | Single-Source Secondary | One internal memo, single interview note, or web clip without an inspectable primary source in the Space. | Present with explicit attribution ("According to X..."); never elevate to established consensus. |
-| **Tier D** | Unverified / Stale Assertion | Undated scratch notes, brainstorm sticky notes, unattributed paraphrases, or drafts superseded by later revisions. | Flag explicitly as unverified or superseded; never treat as proof. |
+| Tier       | Classification               | Examples in a Knovum Space                                                                                                                                                          | How to use                                                                                       |
+| ---------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Tier A** | Primary / Direct             | Signed contracts, official specs, raw benchmark/CSV tables, verbatim audio/video transcripts with timestamps, direct visual inspection of charts/slides, executed decision records. | Can anchor headline claims directly.                                                             |
+| **Tier B** | Corroborated Secondary       | Structured synthesis notes, third-party analyst reports, or meeting recaps that explicitly cite verifiable Tier A artifacts and align with at least one independent source.         | Acceptable for supporting context; verify exact numbers against Tier A when available.           |
+| **Tier C** | Single-Source Secondary      | One internal memo, single interview note, or web clip without an inspectable primary source in the Space.                                                                           | Present with explicit attribution ("According to X..."); never elevate to established consensus. |
+| **Tier D** | Unverified / Stale Assertion | Undated scratch notes, brainstorm sticky notes, unattributed paraphrases, or drafts superseded by later revisions.                                                                  | Flag explicitly as unverified or superseded; never treat as proof.                               |
 
 ## 2. Source-independence test (preventing echo inflation)
 

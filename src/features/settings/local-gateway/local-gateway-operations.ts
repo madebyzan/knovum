@@ -1,0 +1,86 @@
+import { invokeCommand } from "../../../foundation/ipc/invoke-command";
+import type { CreateGatewayClientRequest } from "../../../shared/contracts/generated/settings/CreateGatewayClientRequest";
+import type { CreatePairingChallengeRequest } from "../../../shared/contracts/generated/settings/CreatePairingChallengeRequest";
+import type { GatewayAuditEntry } from "../../../shared/contracts/generated/settings/GatewayAuditEntry";
+import type { GatewayClient } from "../../../shared/contracts/generated/settings/GatewayClient";
+import type { IssuedGatewayClient } from "../../../shared/contracts/generated/settings/IssuedGatewayClient";
+import type { LocalGatewayStatus } from "../../../shared/contracts/generated/settings/LocalGatewayStatus";
+import type { PairingChallenge } from "../../../shared/contracts/generated/settings/PairingChallenge";
+import type { UpdateGatewayClientRequest } from "../../../shared/contracts/generated/settings/UpdateGatewayClientRequest";
+import type { UpdateGatewaySettingsRequest } from "../../../shared/contracts/generated/settings/UpdateGatewaySettingsRequest";
+
+export interface GatewaySpaceOption {
+  readonly id: string;
+  readonly kind: string;
+  readonly title: string;
+  readonly archivedAt?: number | null;
+}
+
+export const LOCAL_GATEWAY_QUERY_KEYS = {
+  status: ["settings", "localGateway", "status"] as const,
+  clients: ["settings", "localGateway", "clients"] as const,
+  pairing: ["settings", "localGateway", "pairing"] as const,
+  auditLog: ["settings", "localGateway", "auditLog"] as const,
+  spaces: ["settings", "localGateway", "spaces"] as const,
+};
+
+export function getLocalGatewayStatus(): Promise<LocalGatewayStatus> {
+  return invokeCommand<LocalGatewayStatus>("plugin:local-gateway|get_status");
+}
+
+export function updateLocalGatewaySettings(
+  request: UpdateGatewaySettingsRequest,
+): Promise<LocalGatewayStatus> {
+  return invokeCommand<LocalGatewayStatus>("plugin:local-gateway|update_settings", { request });
+}
+
+export function listGatewayClients(): Promise<GatewayClient[]> {
+  return invokeCommand<GatewayClient[]>("plugin:local-gateway|list_clients");
+}
+
+export function createGatewayClient(request: CreateGatewayClientRequest): Promise<IssuedGatewayClient> {
+  return invokeCommand<IssuedGatewayClient>("plugin:local-gateway|create_client", { request });
+}
+
+export function updateGatewayClient(request: UpdateGatewayClientRequest): Promise<GatewayClient> {
+  return invokeCommand<GatewayClient>("plugin:local-gateway|update_client", { request });
+}
+
+export function rotateGatewayClientToken(clientId: string): Promise<IssuedGatewayClient> {
+  return invokeCommand<IssuedGatewayClient>("plugin:local-gateway|rotate_client_token", {
+    clientId,
+  });
+}
+
+export function revokeGatewayClient(clientId: string): Promise<void> {
+  return invokeCommand<void>("plugin:local-gateway|revoke_client", { clientId });
+}
+
+export function createGatewayPairingChallenge(
+  request: CreatePairingChallengeRequest,
+): Promise<PairingChallenge> {
+  return invokeCommand<PairingChallenge>("plugin:local-gateway|create_pairing_challenge", {
+    request,
+  });
+}
+
+export function getGatewayPairingChallenge(): Promise<PairingChallenge | null> {
+  return invokeCommand<PairingChallenge | null>("plugin:local-gateway|get_pairing_challenge");
+}
+
+export function cancelGatewayPairingChallenge(): Promise<void> {
+  return invokeCommand<void>("plugin:local-gateway|cancel_pairing_challenge");
+}
+
+export function listGatewayAuditLog(limit = 50): Promise<GatewayAuditEntry[]> {
+  return invokeCommand<GatewayAuditEntry[]>("plugin:local-gateway|list_audit_log", { limit });
+}
+
+export function clearGatewayAuditLog(): Promise<void> {
+  return invokeCommand<void>("plugin:local-gateway|clear_audit_log");
+}
+
+export async function listSelectableGatewaySpaces(): Promise<GatewaySpaceOption[]> {
+  const spaces = await invokeCommand<GatewaySpaceOption[]>("plugin:spaces|list_spaces");
+  return spaces.filter((space) => space.archivedAt === undefined || space.archivedAt === null);
+}

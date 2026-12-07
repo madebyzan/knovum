@@ -10,12 +10,12 @@ Load this reference when designing evaluation criteria, normalizing metrics acro
 
 ## 2. Four explicit cell states (never conflate them)
 
-| Cell State | Meaning | Formatting Rule |
-| --- | --- | --- |
-| **Verified Value** | Explicitly stated in an inspected Space source | Quote exact metric + unit + scope/date (e.g., `120 ms p95 (v2.1 benchmark)`) |
-| **Confirmed Absent** | Source explicitly states feature is unsupported or result was null | Write `No (confirmed)` with locator |
-| **Not Reported in Space** | No inspected Space source covers this dimension for this entity | Write `Not reported` — never backfill from unverified general knowledge |
-| **Conflicting Sources** | Two Space sources give incompatible values on the same scope | Write `Conflict: X vs. Y` and explain in the Discrepancies section |
+| Cell State                | Meaning                                                            | Formatting Rule                                                              |
+| ------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| **Verified Value**        | Explicitly stated in an inspected Space source                     | Quote exact metric + unit + scope/date (e.g., `120 ms p95 (v2.1 benchmark)`) |
+| **Confirmed Absent**      | Source explicitly states feature is unsupported or result was null | Write `No (confirmed)` with locator                                          |
+| **Not Reported in Space** | No inspected Space source covers this dimension for this entity    | Write `Not reported` — never backfill from unverified general knowledge      |
+| **Conflicting Sources**   | Two Space sources give incompatible values on the same scope       | Write `Conflict: X vs. Y` and explain in the Discrepancies section           |
 
 ## 3. Normalizing heterogeneous sources
 

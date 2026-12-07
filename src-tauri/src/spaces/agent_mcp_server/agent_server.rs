@@ -38,11 +38,11 @@ impl AgentMcpBinding {
         run_id: &str,
         extensions: Arc<AgentExtensionSnapshot>,
     ) -> Result<(), String> {
-        let grant_id = crate::spaces::authorization::create_external_agent_grant(
+        let grant_id = crate::spaces::authorization::ensure_external_agent_grant(
             app,
             &self.space_id,
             actor_id,
-            super::action_tools::external_agent_action_ids(app),
+            super::action_tools::desktop_agent_action_ids(app),
         )
         .await?;
         self.turns.begin(AgentTurn {

@@ -51,12 +51,57 @@ pub(crate) async fn search_knowledge(
     ))
 }
 
+/// Computes the local query embedding once for callers searching across multiple Spaces.
+pub(crate) async fn embed_search_query(
+    app: &AppHandle,
+    query: &str,
+    space_ids: &[&str],
+) -> Option<Vec<f32>> {
+    let trimmed = query.trim();
+    if trimmed.is_empty() || space_ids.is_empty() {
+        return None;
+    }
+    let pool = db::pool(app).await.ok()?;
+    let mut active_space = None;
+    for space_id in space_ids {
+        if retrieval::generation::find_active(pool, space_id, embedding::EMBEDDING_SPEC_ID)
+            .await
+            .ok()
+            .flatten()
+            .is_some()
+        {
+            active_space = Some(*space_id);
+            break;
+        }
+    }
+    let first_indexed = active_space?;
+    let cancel = tokio_util::sync::CancellationToken::new();
+    match retrieval::search::embed_query(app, trimmed, first_indexed, &cancel).await {
+        Ok(vector) => Some(vector),
+        Err(error) => {
+            log::warn!(
+                "Shared hybrid search query embedding failed, falling back to lexical: {error}"
+            );
+            None
+        }
+    }
+}
+
 /// Runs lexical search and, when an active semantic index and local embedding model are already
 /// ready for `space_id`, fuses semantic matches via reciprocal rank fusion.
 pub(crate) async fn search_knowledge_hybrid(
     app: &AppHandle,
     space_id: &str,
     filter: &SearchFilter,
+) -> Result<Value, String> {
+    search_knowledge_hybrid_with_vector(app, space_id, filter, None).await
+}
+
+pub(crate) async fn search_knowledge_hybrid_with_vector(
+    app: &AppHandle,
+    space_id: &str,
+    filter: &SearchFilter,
+    precomputed_vector: Option<&[f32]>,
 ) -> Result<Value, String> {
     let limit = filter.limit.clamp(1, 100);
     let candidate_limit = candidate_limit(limit, filter.mode);
@@ -71,23 +116,34 @@ pub(crate) async fn search_knowledge_hybrid(
     if active_generation.is_none() {
         return Ok(finalize_search_output(lexical, limit as usize, filter.mode));
     }
-    let cancel = tokio_util::sync::CancellationToken::new();
-    let vector = match retrieval::search::embed_query(app, filter.query.trim(), space_id, &cancel)
+    let owned_vector;
+    let vector = if let Some(shared) = precomputed_vector {
+        shared
+    } else {
+        let cancel = tokio_util::sync::CancellationToken::new();
+        owned_vector = match retrieval::search::embed_query(
+            app,
+            filter.query.trim(),
+            space_id,
+            &cancel,
+        )
         .await
-    {
-        Ok(vector) => vector,
-        Err(error) => {
-            log::warn!(
-                    "MCP hybrid search query embedding failed for space {space_id}, returning lexical matches: {error}"
-                );
-            return Ok(finalize_search_output(lexical, limit as usize, filter.mode));
-        }
+        {
+            Ok(vector) => vector,
+            Err(error) => {
+                log::warn!(
+                        "MCP hybrid search query embedding failed for space {space_id}, returning lexical matches: {error}"
+                    );
+                return Ok(finalize_search_output(lexical, limit as usize, filter.mode));
+            }
+        };
+        &owned_vector
     };
     let node_ids = non_empty(filter.node_ids.as_deref());
     let semantic_raw = match retrieval::search::search_semantic_vector(
         app,
         space_id,
-        &vector,
+        vector,
         node_ids,
         None,
         candidate_limit,

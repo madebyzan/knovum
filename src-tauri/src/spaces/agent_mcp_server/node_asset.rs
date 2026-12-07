@@ -5,6 +5,7 @@ use super::{arguments::AssetArgs, mcp_error, support::json_text, SpaceMcpServer}
 
 impl SpaceMcpServer {
     pub(super) async fn node_asset(&self, args: AssetArgs) -> Result<String, McpError> {
+        let _ = self.mode.require_turn()?;
         self.require_read(&args.space_id).await?;
         let pool = crate::spaces::db::pool(&self.app)
             .await

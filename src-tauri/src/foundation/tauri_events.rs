@@ -6,3 +6,5 @@ pub const ENRICHMENT_FAILED: &str = "knovum://enrichment/failed";
 pub const DICTATION_STATE: &str = "knovum://dictation/state";
 pub const APP_EXIT_REQUESTED: &str = "knovum://app/exit-requested";
 pub const UPDATER_STATE: &str = "knovum://updater/state";
+pub const SPACES_EXTERNAL_CHANGED: &str = "knovum://spaces/external-changed";
+pub const LOCAL_GATEWAY_CHANGED: &str = "knovum://local-gateway/changed";

@@ -9,7 +9,7 @@ use crate::spaces::queries::knowledge_projection::{self, SearchFilter, SearchOut
 
 pub(in crate::spaces::agent_mcp_server) async fn search_knowledge(
     app: &AppHandle,
-    run_id: &str,
+    run_id: Option<&str>,
     args: SearchArgs,
 ) -> Result<String, McpError> {
     let mode = args.mode;
@@ -27,7 +27,9 @@ pub(in crate::spaces::agent_mcp_server) async fn search_knowledge(
     .await
     .map_err(mcp_error)?;
     if mode == SearchOutputMode::Passages {
-        number_if_present(app, run_id, Reading::Search, &mut value).await?;
+        if let Some(run_id) = run_id {
+            number_if_present(app, run_id, Reading::Search, &mut value).await?;
+        }
     }
     json_text(value)
 }

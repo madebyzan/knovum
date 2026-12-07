@@ -22,8 +22,9 @@
     }
   },
   "groups": {
-    "ai": "AI",
     "general": "일반",
+    "ai": "AI",
+    "integrations": "연동 및 액세스",
     "data": "데이터 및 아카이브",
     "information": "정보"
   },

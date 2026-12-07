@@ -12,6 +12,7 @@ import { createRightSidebarActions } from "../right-sidebar-actions";
 import type { SpaceState } from "../session-state";
 import { createSpaceSessionContext } from "../space-session-composition";
 import { useEditorSessionProjection } from "../use-editor-session-projection";
+import { useExternalSpaceSync } from "../use-external-space-sync";
 import { useWorkbenchSessionPersistence } from "../use-workbench-session-persistence";
 import { closeWorkbenchTab } from "../workbench-close-actions";
 import { assembleSpaceActions } from "./assemble-space-actions";
@@ -61,6 +62,7 @@ export function useSpaceActions(state: SpaceState, placement: SpacePlacement) {
     analysisPreviews: state.mediaAnalysisPreviews,
     applyNodeContentForSpace: mutations.applyNodeContentForSpace,
   });
+  useExternalSpaceSync(spaceContext);
   const media = createSpaceMediaActions({
     activeSpaceId: state.activeSpaceId,
     applyNodeContentForSpace: mutations.applyNodeContentForSpace,

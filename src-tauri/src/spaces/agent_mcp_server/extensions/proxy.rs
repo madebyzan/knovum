@@ -34,7 +34,7 @@ pub(super) async fn invoke_value(
     arguments: serde_json::Value,
     context: RequestContext<RoleServer>,
 ) -> Result<serde_json::Value, ErrorData> {
-    let turn = server.turns.current()?;
+    let turn = server.mode.require_turn()?;
     let snapshot = &turn.extensions;
     let tool = snapshot
         .tools

@@ -300,7 +300,14 @@ fn top_level_rust_tier_boundaries_hold() {
         "agent_runtime",
         "dictation",
     ];
-    let forbidden_for_engines = ["spaces", "voices", "backup", "desktop", "app"];
+    let forbidden_for_engines = [
+        "spaces",
+        "voices",
+        "backup",
+        "desktop",
+        "local_gateway",
+        "app",
+    ];
     for engine in engines {
         if let Some(deps) = graph.get(engine) {
             for target in forbidden_for_engines {
@@ -312,10 +319,18 @@ fn top_level_rust_tier_boundaries_hold() {
         }
     }
     if let Some(spaces_deps) = graph.get("spaces") {
-        for forbidden in ["voices", "backup", "app"] {
+        for forbidden in ["voices", "backup", "local_gateway", "app"] {
             assert!(
                 !spaces_deps.contains(forbidden),
                 "spaces must not depend on `{forbidden}`"
+            );
+        }
+    }
+    if let Some(gateway_deps) = graph.get("local_gateway") {
+        for forbidden in ["app", "desktop", "backup", "voices"] {
+            assert!(
+                !gateway_deps.contains(forbidden),
+                "local_gateway (L4) must not depend on `{forbidden}`"
             );
         }
     }

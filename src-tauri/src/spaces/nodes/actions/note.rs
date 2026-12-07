@@ -9,7 +9,7 @@ pub(super) fn payload(title: &str, content: &str) -> Value {
     })
 }
 
-pub(super) fn tiptap_document(content: &str) -> Value {
+pub(in crate::spaces) fn tiptap_document(content: &str) -> Value {
     let paragraphs = content
         .lines()
         .map(|line| {

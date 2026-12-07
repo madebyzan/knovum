@@ -14,7 +14,7 @@ impl SpaceMcpServer {
         request: ReadResourceRequestParams,
         context: RequestContext<RoleServer>,
     ) -> Result<ReadResourceResult, ErrorData> {
-        let turn = self.turns.current()?;
+        let turn = self.mode.require_turn()?;
         let bindings = super::catalog_projection::selected_resources(&turn.extensions);
         let binding = bindings
             .iter()
@@ -39,7 +39,7 @@ impl SpaceMcpServer {
         request: GetPromptRequestParams,
         context: RequestContext<RoleServer>,
     ) -> Result<GetPromptResult, ErrorData> {
-        let turn = self.turns.current()?;
+        let turn = self.mode.require_turn()?;
         let bindings = super::catalog_projection::selected_prompts(&turn.extensions);
         let binding = bindings
             .iter()

@@ -28,7 +28,7 @@ Load `references/verification-rubric.md` when weighing conflicting sources, rati
 - Separate **Tier A primary evidence** (direct measurements, signed specs, raw transcripts, first-party artifacts), **Tier B corroborated secondary** (attributed summaries grounded in named primary sources), **Tier C single-source secondary**, and **Tier D unverified assertions**.
 - **Count independent origins, not copies**: three meeting notes or summaries repeating the same upstream article count as **one** independent source (`N=1`), not corroboration.
 - **Actively hunt for disconfirming evidence**: before finalizing a conclusion, run at least one targeted query designed to surface counter-examples, newer superseding decisions, or boundary conditions.
-- **Keep gaps explicit**: state what the Space does *not* cover plainly. Never silently fill Space gaps with unattributed general knowledge.
+- **Keep gaps explicit**: state what the Space does _not_ cover plainly. Never silently fill Space gaps with unattributed general knowledge.
 
 ## 4. Deliver with clean Knovum citation boundaries
 

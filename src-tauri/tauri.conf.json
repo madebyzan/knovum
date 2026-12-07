@@ -39,6 +39,7 @@
         "ai-runtime",
         "object-storage",
         "extensions",
+        "local-gateway",
         "app-updater",
         "dictation"
       ],

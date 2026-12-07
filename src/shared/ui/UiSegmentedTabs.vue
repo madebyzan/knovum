@@ -6,6 +6,8 @@ export interface SpeechSegmentedTabItem {
   label: string;
   badge?: string | number | undefined;
   invalid?: boolean | undefined;
+  disabled?: boolean | undefined;
+  testId?: string | undefined;
 }
 
 defineProps<{ label: string; items: readonly SpeechSegmentedTabItem[] }>();
@@ -17,7 +19,9 @@ defineProps<{ label: string; items: readonly SpeechSegmentedTabItem[] }>();
       v-for="item in items"
       :key="item.value"
       :value="item.value"
-      class="flex h-(--knovum-control-height-sm) min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 text-caption font-medium text-fg-secondary transition-[color,background-color,box-shadow] duration-100 ease-standard hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus data-[state=active]:border-stroke-default data-[state=active]:bg-surface-raised data-[state=active]:text-fg-primary data-[state=active]:shadow-control"
+      :disabled="item.disabled ?? false"
+      :data-testid="item.testId"
+      class="flex h-(--knovum-control-height-sm) min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 text-caption font-medium text-fg-secondary transition-[color,background-color,box-shadow] duration-100 ease-standard hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus disabled:pointer-events-none disabled:opacity-40 data-[state=active]:border-stroke-default data-[state=active]:bg-surface-raised data-[state=active]:text-fg-primary data-[state=active]:shadow-control"
     >
       <span class="truncate">{{ item.label }}</span>
       <span

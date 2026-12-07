@@ -218,6 +218,21 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         crate::ai::providers::registry::ProviderEndpointPreset::export_all,
         crate::ai::providers::registry::ProviderDescriptor::export_all,
         crate::ai::queries::models::ProviderModelOption::export_all,
+        crate::local_gateway::contracts::GatewayClientSurface::export_all,
+        crate::local_gateway::contracts::GatewayAccessLevel::export_all,
+        crate::local_gateway::contracts::GatewayAuditOperation::export_all,
+        crate::local_gateway::contracts::GatewayAuditOutcome::export_all,
+        crate::local_gateway::contracts::LocalGatewayChangeKind::export_all,
+        crate::local_gateway::contracts::LocalGatewayStatus::export_all,
+        crate::local_gateway::contracts::UpdateGatewaySettingsRequest::export_all,
+        crate::local_gateway::contracts::GatewayClient::export_all,
+        crate::local_gateway::contracts::CreateGatewayClientRequest::export_all,
+        crate::local_gateway::contracts::UpdateGatewayClientRequest::export_all,
+        crate::local_gateway::contracts::IssuedGatewayClient::export_all,
+        crate::local_gateway::contracts::CreatePairingChallengeRequest::export_all,
+        crate::local_gateway::contracts::PairingChallenge::export_all,
+        crate::local_gateway::contracts::GatewayAuditEntry::export_all,
+        crate::local_gateway::contracts::LocalGatewayChangeEvent::export_all,
     ];
     for export in exporters {
         export(config).map_err(|error| error.to_string())?;

@@ -22,8 +22,9 @@
     }
   },
   "groups": {
-    "ai": "AI",
     "general": "一般",
+    "ai": "AI",
+    "integrations": "整合與接入",
     "data": "數據與歸檔",
     "information": "資訊"
   },

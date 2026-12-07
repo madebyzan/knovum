@@ -11,9 +11,9 @@
 
 ## 2. Core Findings & Evidence Ledger
 
-| Key Claim / Finding | Source & Locator (Title / Section / Timestamp) | Tier | Independent Origins | Scope & Caveats |
-| --- | --- | --- | --- | --- |
-| [Atomic claim] | [Human-readable source reference] | A / B / C / D | `N=1` / `N=2+` | [Time window, cohort, or caveat] |
+| Key Claim / Finding | Source & Locator (Title / Section / Timestamp) | Tier          | Independent Origins | Scope & Caveats                  |
+| ------------------- | ---------------------------------------------- | ------------- | ------------------- | -------------------------------- |
+| [Atomic claim]      | [Human-readable source reference]              | A / B / C / D | `N=1` / `N=2+`      | [Time window, cohort, or caveat] |
 
 ## 3. Analytical Synthesis
 
@@ -27,6 +27,6 @@
 
 ## 5. Evidence Gaps & Verification Plan
 
-| Missing Evidence | Why It Matters to the Verdict | Concrete Next Step to Verify |
-| --- | --- | --- |
+| Missing Evidence                      | Why It Matters to the Verdict      | Concrete Next Step to Verify              |
+| ------------------------------------- | ---------------------------------- | ----------------------------------------- |
 | [Specific missing artifact or metric] | [Impact on confidence or decision] | [Owner / document / experiment to obtain] |

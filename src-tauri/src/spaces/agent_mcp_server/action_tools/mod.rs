@@ -4,10 +4,14 @@ use tauri::AppHandle;
 
 use super::{
     arguments::{InvokeActionArgs, ListActionsArgs, QueryActionArgs},
+    session_mode::ExternalMcpPolicy,
     support::{json_text, mcp_error},
     SpaceMcpServer,
 };
-use crate::spaces::actions::{self, discovery, SpaceActionImpact};
+use crate::spaces::{
+    actions::{self, discovery, SpaceActionDefinition, SpaceActionImpact},
+    authorization,
+};
 mod invocation;
 
 #[tool_router(router = action_router, vis = "pub(super)")]
@@ -22,6 +26,7 @@ impl SpaceMcpServer {
     ) -> Result<String, McpError> {
         self.require_space(&args.space_id)?;
         self.authorize_read(&args.space_id).await?;
+        let external = self.mode.external_policy();
         let media = discovery::ConfiguredMedia::from_app(&self.app);
         if let Some(action_id) = args
             .action_id
@@ -29,23 +34,13 @@ impl SpaceMcpServer {
             .map(str::trim)
             .filter(|id| !id.is_empty())
         {
-            let definition = discovery::require_on_demand_action(
-                action_id,
-                discovery::AgentSurface::DesktopMcp,
-                media,
-            )
-            .map_err(mcp_error)?;
+            let definition = require_visible_action(action_id, external, media)?;
             return json_text(discovery::action_specification(definition, false));
         }
         if let Some(action_ids) = args.action_ids.filter(|ids| !ids.is_empty()) {
             let mut details = Vec::with_capacity(action_ids.len());
             for raw_id in action_ids {
-                let definition = discovery::require_on_demand_action(
-                    raw_id.trim(),
-                    discovery::AgentSurface::DesktopMcp,
-                    media,
-                )
-                .map_err(mcp_error)?;
+                let definition = require_visible_action(raw_id.trim(), external, media)?;
                 details.push(discovery::action_specification(definition, false));
             }
             return json_text(json!({ "actions": details }));
@@ -60,6 +55,7 @@ impl SpaceMcpServer {
         let descriptors = discovery::catalog_entries(
             actions::definitions().iter().filter(|action| {
                 discovery::is_on_demand(action, discovery::AgentSurface::DesktopMcp, media)
+                    && external.is_none_or(|policy| is_external_action_allowed(policy, action))
             }),
             category_filter,
             include_schemas,
@@ -77,7 +73,6 @@ impl SpaceMcpServer {
         Parameters(args): Parameters<QueryActionArgs>,
     ) -> Result<String, McpError> {
         self.require_space(&args.space_id)?;
-        let turn = self.turns.current()?;
         let media = discovery::ConfiguredMedia::from_app(&self.app);
         let definition = discovery::require_on_demand_action(
             args.action_id.trim(),
@@ -91,6 +86,22 @@ impl SpaceMcpServer {
                 definition.id
             )));
         }
+        if let Some(policy) = self.mode.external_policy() {
+            self.authorize_read(&args.space_id).await?;
+            let outcome = invoke_for_external_client(
+                &self.app,
+                policy,
+                args.space_id,
+                definition,
+                Value::Object(args.parameters),
+                Value::Object(Default::default()),
+                Value::Object(Default::default()),
+                None,
+            )
+            .await?;
+            return json_text(outcome);
+        }
+        let turn = self.mode.require_turn()?;
         let invocation_id = uuid::Uuid::new_v4().to_string();
         let outcome = invocation::invoke(
             self,
@@ -122,7 +133,6 @@ impl SpaceMcpServer {
         Parameters(args): Parameters<InvokeActionArgs>,
     ) -> Result<String, McpError> {
         self.require_space(&args.space_id)?;
-        let turn = self.turns.current()?;
         let media = discovery::ConfiguredMedia::from_app(&self.app);
         let definition = discovery::require_on_demand_action(
             args.action_id.trim(),
@@ -136,6 +146,34 @@ impl SpaceMcpServer {
                 definition.id
             )));
         }
+        if let Some(policy) = self.mode.external_policy() {
+            self.authorize_read(&args.space_id).await?;
+            if !policy.allows_write_action(definition.id) {
+                return Err(mcp_error(format!(
+                    "permission-denied: external MCP client is not authorized to invoke {}",
+                    definition.id
+                )));
+            }
+            let target_space = args.space_id.clone();
+            let outcome = invoke_for_external_client(
+                &self.app,
+                policy,
+                args.space_id,
+                definition,
+                Value::Object(args.parameters),
+                Value::Object(args.input_snapshot),
+                Value::Object(args.expected_revisions),
+                args.idempotency_key,
+            )
+            .await?;
+            let _ = tauri::Emitter::emit(
+                &self.app,
+                crate::foundation::tauri_events::SPACES_EXTERNAL_CHANGED,
+                &target_space,
+            );
+            return json_text(outcome);
+        }
+        let turn = self.mode.require_turn()?;
         let invocation_id = uuid::Uuid::new_v4().to_string();
         let idempotency_key = args
             .idempotency_key
@@ -165,7 +203,84 @@ impl SpaceMcpServer {
     }
 }
 
-pub(super) fn external_agent_action_ids(app: &AppHandle) -> Vec<String> {
+fn is_external_action_allowed(policy: &ExternalMcpPolicy, action: &SpaceActionDefinition) -> bool {
+    action.impact == SpaceActionImpact::ReadOnly || policy.allows_write_action(action.id)
+}
+
+fn require_visible_action(
+    action_id: &str,
+    external: Option<&ExternalMcpPolicy>,
+    media: discovery::ConfiguredMedia,
+) -> Result<&'static SpaceActionDefinition, McpError> {
+    let definition =
+        discovery::require_on_demand_action(action_id, discovery::AgentSurface::DesktopMcp, media)
+            .map_err(mcp_error)?;
+    if let Some(policy) = external {
+        if !is_external_action_allowed(policy, definition) {
+            return Err(mcp_error(format!(
+                "permission-denied: action {action_id} is not permitted for this MCP client"
+            )));
+        }
+    }
+    Ok(definition)
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn invoke_for_external_client(
+    app: &AppHandle,
+    policy: &ExternalMcpPolicy,
+    space_id: String,
+    definition: &'static SpaceActionDefinition,
+    parameters: Value,
+    input_snapshot: Value,
+    expected_revisions: Value,
+    idempotency_key: Option<String>,
+) -> Result<actions::ActionInvocationOutcome, McpError> {
+    let grant_id = authorization::ensure_external_agent_grant(
+        app,
+        &space_id,
+        &policy.actor_id(),
+        vec![definition.id.to_owned()],
+    )
+    .await
+    .map_err(mcp_error)?;
+    let invocation_id = uuid::Uuid::new_v4().to_string();
+    let scoped_key = match idempotency_key
+        .as_deref()
+        .map(str::trim)
+        .filter(|raw| !raw.is_empty())
+    {
+        Some(raw) => {
+            use sha2::{Digest, Sha256};
+            let mut hasher = Sha256::new();
+            hasher.update(policy.client_id.as_bytes());
+            hasher.update(b":");
+            hasher.update(raw.as_bytes());
+            let digest = hex::encode(hasher.finalize());
+            format!("ext-mcp:{}", &digest[..32])
+        }
+        None => format!("ext-mcp:{invocation_id}"),
+    };
+    actions::invoke_with_app(
+        app,
+        actions::ActionInvocationRequest {
+            invocation_id,
+            idempotency_key: scoped_key,
+            grant_id,
+            space_id,
+            action_id: definition.id.into(),
+            action_version: definition.version,
+            parameters,
+            input_snapshot,
+            expected_revisions,
+            parent_run_id: None,
+        },
+    )
+    .await
+    .map_err(|error| mcp_error(error.to_string()))
+}
+
+pub(super) fn desktop_agent_action_ids(app: &AppHandle) -> Vec<String> {
     let media = discovery::ConfiguredMedia::from_app(app);
     actions::definitions()
         .iter()
