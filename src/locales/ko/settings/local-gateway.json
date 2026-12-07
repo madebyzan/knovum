@@ -1,0 +1,176 @@
+{
+  "title": "로컬 액세스",
+  "description": "localhost(127.0.0.1)에서 Knovum을 열어 외부 MCP 클라이언트와 로컬 수집 도구가 승인된 범위 내에서 지식을 읽고 매칭하고 기록할 수 있도록 합니다.",
+  "service": {
+    "title": "로컬 게이트웨이",
+    "description": "127.0.0.1에서만 수신하며 Host와 Origin을 엄격히 검증합니다. 직접 켜기 전까지 기본 비활성 상태입니다.",
+    "enableLabel": "로컬 게이트웨이 활성화",
+    "enableDescription": "Streamable HTTP MCP 엔드포인트(/mcp)와 Local Bridge API(/api/v1)를 함께 제공합니다.",
+    "statusRunning": "127.0.0.1:{port}에서 실행 중",
+    "statusStopped": "중지됨",
+    "statusError": "시작 실패",
+    "portLabel": "루프백 포트",
+    "portDescription": "1024~65535 사이의 비권한 포트를 사용합니다. 포트를 변경하면 게이트웨이가 재시작됩니다.",
+    "mcpEndpoint": "MCP 엔드포인트",
+    "bridgeEndpoint": "로컬 브리지 API",
+    "extensionAllowlistLabel": "허용된 브라우저 확장 ID",
+    "extensionAllowlistDescription": "여기에 등록된 브라우저 확장만 Local Bridge API를 호출할 수 있습니다. 일반 웹사이트와 Origin이 포함된 /mcp 요청은 항상 차단됩니다.",
+    "extensionAllowlistPlaceholder": "Chrome, Edge, Firefox 또는 Safari 확장 ID 입력",
+    "extensionAllowlistAdd": "ID 추가",
+    "extensionAllowlistRemove": "확장 ID {id} 제거",
+    "extensionAllowlistCount": "확장 {count}개",
+    "extensionAllowlistEmpty": "없음"
+  },
+  "surfaces": {
+    "externalMcp": "외부 MCP",
+    "externalMcpDescription": "Streamable HTTP(/mcp)를 지원하는 모든 MCP 클라이언트 및 IDE용.",
+    "localBridge": "Local Bridge",
+    "localBridgeDescription": "/api/v1을 사용하는 브라우저 확장, 빠른 수집 도구 및 로컬 스크립트용."
+  },
+  "accessLevels": {
+    "readOnly": "읽기 전용",
+    "readOnlyDescription": "스페이스를 수정하지 않고 검색, 노드 조회 및 기존 지식 매칭만 수행합니다.",
+    "capture": "읽기 및 수집",
+    "captureDescription": "지식을 읽고 새 수집 항목(웹페이지, 발췌, 노트, 코드, 이미지)을 추가합니다.",
+    "readWrite": "읽기 및 쓰기",
+    "readWriteDescription": "전체 지식 읽기, 수집, 노드 편집 및 구조화된 지식 그래프 커밋을 허용합니다."
+  },
+  "scope": {
+    "label": "허용된 스페이스",
+    "allSpaces": "모든 스페이스",
+    "allSpacesHint": "보관되지 않은 모든 스페이스에 접근 가능(자격 증명 노드는 항상 숨김).",
+    "selectedSpaces": "선택한 스페이스",
+    "selectedSpacesHint": "이 클라이언트를 아래에서 선택한 스페이스로 엄격히 제한합니다.",
+    "spaceCount": "스페이스 {count}개",
+    "inboxBadge": "받은함",
+    "selectedSummary": "{total}개 중 {selected}개 선택됨",
+    "selectAll": "모두 선택",
+    "clearSelection": "지우기"
+  },
+  "clients": {
+    "title": "승인된 클라이언트",
+    "description": "각 클라이언트는 SHA-256 해시로만 저장되는 범위 지정 Bearer 토큰을 받습니다. 철회하거나 교체하면 활성 세션이 즉시 종료됩니다.",
+    "createAction": "새 클라이언트",
+    "empty": "승인된 외부 클라이언트가 없습니다. MCP 클라이언트용 토큰을 만들거나 브라우저 확장을 페어링하세요.",
+    "disabledBadge": "비활성화됨",
+    "lastUsedAt": "최근 사용 {time}",
+    "neverUsed": "사용 기록 없음",
+    "rotateAction": "토큰 교체",
+    "revokeAction": "클라이언트 철회",
+    "snippetsAction": "설정 스니펫",
+    "moreActions": "추가 작업"
+  },
+  "clientDialog": {
+    "createTitle": "로컬 액세스 클라이언트 만들기",
+    "editTitle": "클라이언트 권한 편집",
+    "description": "이 클라이언트의 연결 방식, 접근 권한 및 스페이스 범위를 설정합니다.",
+    "nameLabel": "클라이언트 이름",
+    "namePlaceholder": "예: 외부 MCP 클라이언트, 브라우저 컴패니언",
+    "surfaceLabel": "연결 방식",
+    "accessLevelLabel": "접근 권한",
+    "createSubmit": "생성 및 토큰 발급",
+    "surfaceImmutableHint": "생성 후 변경할 수 없습니다"
+  },
+  "tokenReveal": {
+    "title": "클라이언트 토큰 발급 완료",
+    "description": "{name}의 토큰을 지금 저장하거나 아래의 구성 스니펫을 복사하세요.",
+    "onceWarning": "이 토큰은 한 번만 표시되며 나중에 다시 확인할 수 없습니다. 분실한 경우 토큰을 교체하세요.",
+    "tokenLabel": "Bearer 토큰"
+  },
+  "snippets": {
+    "mcpTitle": "빠른 설정 스니펫",
+    "bridgeTitle": "Local Bridge 빠른 확인",
+    "dialogTitle": "클라이언트 설정 스니펫",
+    "dialogDescription": "YOUR_KNOVUM_TOKEN을 {name}({prefix}…)에 발급된 Bearer 토큰으로 교체하세요.",
+    "gatewayStoppedNotice": "로컬 게이트웨이가 현재 중지되어 있습니다. 연결하기 전에 위에서 활성화하세요.",
+    "mcpJsonTab": "표준 mcp.json",
+    "parametersTab": "연결 매개변수",
+    "endpointLabel": "MCP 엔드포인트 URL",
+    "baseUrlLabel": "Local Bridge 기본 URL",
+    "transportLabel": "전송 프로토콜",
+    "authHeaderLabel": "Authorization 헤더",
+    "apiReferenceTab": "API 참조",
+    "endpoints": {
+      "authBearer": "Bearer",
+      "authPairing": "페어링 코드",
+      "authNone": "인증 불필요",
+      "copyCurl": "curl 복사",
+      "capturesSummary": "웹페이지, 선택 영역, 노트, 코드 또는 이미지 저장",
+      "matchesSummary": "수집 전 중복 확인 및 기존 지식 시맨틱 매칭",
+      "spacesSummary": "이 클라이언트에 허용된 스페이스 목록 조회",
+      "statusSummary": "토큰, 권한 수준 및 허용 범위 확인",
+      "pairSummary": "일회용 페어링 코드를 독립 토큰으로 교환",
+      "healthSummary": "서비스 상태 및 브리지 프로토콜 버전 확인"
+    }
+  },
+  "pairing": {
+    "action": "확장 페어링",
+    "title": "Local Bridge 클라이언트 페어링",
+    "description": "3분간 유효한 일회용 페어링 코드를 생성하여 브라우저 확장이나 로컬 도구가 범위 지정 토큰으로 교환할 수 있게 합니다.",
+    "defaultLabel": "브라우저 컴패니언",
+    "labelField": "클라이언트 라벨",
+    "generateSubmit": "페어링 코드 생성",
+    "codeLabel": "일회용 페어링 코드",
+    "expiresIn": "{time} 후 만료",
+    "instructions": "연동 도구에 이 코드를 입력하면 POST {url}/pair를 통해 토큰으로 교환됩니다. 5회 실패 시 자동 잠금됩니다.",
+    "cancelCode": "코드 취소",
+    "requireRunningHint": "확장이나 로컬 도구를 페어링하려면 먼저 로컬 게이트웨이를 활성화하세요.",
+    "pairedTitle": "페어링 완료",
+    "pairedDescription": "{name}이(가) 승인되어 승인된 클라이언트 목록에 추가되었습니다.",
+    "expiredNotice": "이전 페어링 코드가 만료되었습니다. 아래에서 새 코드를 생성하세요."
+  },
+  "audit": {
+    "title": "최근 액세스 활동",
+    "description": "로컬 게이트웨이에서 처리한 인증, 수집, 지식 매칭 및 MCP 요청을 표시합니다.",
+    "refreshAction": "새로고침",
+    "clearAction": "로그 지우기",
+    "empty": "기록된 로컬 게이트웨이 활동이 없습니다.",
+    "operations": {
+      "pairExchange": "페어링 교환",
+      "capture": "콘텐츠 수집",
+      "knowledgeMatch": "지식 매칭",
+      "bridgeAuth": "브리지 인증",
+      "mcpAuth": "MCP 인증",
+      "mcpRpc": "MCP 요청"
+    },
+    "outcomes": {
+      "ok": "허용",
+      "deduplicated": "중복 제거",
+      "denied": "거부",
+      "error": "오류"
+    },
+    "actors": {
+      "unauthenticated": "미인증",
+      "pairing": "페어링"
+    }
+  },
+  "confirm": {
+    "rotateTitle": "클라이언트 토큰을 교체할까요?",
+    "rotateDescription": "{name}의 기존 토큰은 즉시 무효화되며 활성 MCP 세션도 연결이 끊어집니다.",
+    "revokeTitle": "클라이언트를 철회할까요?",
+    "revokeDescription": "{name}은(는) 즉시 Knovum 액세스 권한을 잃게 되며 되돌릴 수 없습니다.",
+    "clearAuditTitle": "액세스 로그를 지울까요?",
+    "clearAuditDescription": "이 기기에 기록된 모든 로컬 게이트웨이 활동 항목이 삭제됩니다."
+  },
+  "toasts": {
+    "settingsSaved": "로컬 게이트웨이 설정이 저장되었습니다",
+    "clientCreated": "클라이언트가 생성되었습니다",
+    "clientUpdated": "클라이언트가 업데이트되었습니다",
+    "tokenRotated": "클라이언트 토큰이 교체되었습니다",
+    "clientRevoked": "클라이언트가 철회되었습니다",
+    "pairingCancelled": "페어링 코드가 취소되었습니다",
+    "auditCleared": "액세스 로그가 지워졌습니다"
+  },
+  "loadFailed": "로컬 게이트웨이 상태를 불러올 수 없습니다.",
+  "validation": {
+    "portInvalid": "숫자 포트를 입력하세요.",
+    "portRange": "포트는 1024에서 65535 사이여야 합니다.",
+    "extensionIdRequired": "브라우저 확장 ID를 입력하세요.",
+    "extensionIdLimit": "브라우저 확장 ID는 최대 32개까지 허용됩니다.",
+    "extensionIdInvalid": "확장 ID 형식이 올바르지 않습니다. URL 접두사 없이 확장 ID만 입력하세요.",
+    "extensionIdDuplicate": "이미 허용된 확장 ID입니다.",
+    "nameRequired": "클라이언트 이름을 입력하세요.",
+    "nameTooLong": "클라이언트 이름은 80자 이하여야 합니다.",
+    "spaceScopeRequired": "스페이스를 하나 이상 선택하세요."
+  }
+}

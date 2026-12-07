@@ -1,9 +1,9 @@
 import { computed, type Ref } from "vue";
 
 import { canRunAction } from "../../../../shared/contracts/action-availability";
-import { getCanvasEditorSession } from "../../canvas/editor-session";
-import { useNodeOperationGate } from "../../canvas/use-node-operation-gate";
+import { useNodeOperationGate } from "../../canvas/host/use-node-operation-gate";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
+import { getCanvasEditorSession } from "../../session/canvas/editor-session";
 import { creationIntentCatalog } from "../catalog/creation-intent-catalog";
 import {
   CREATION_INTENT_DEFINITIONS,

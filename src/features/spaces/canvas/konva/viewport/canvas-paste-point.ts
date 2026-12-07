@@ -1,4 +1,4 @@
-import type { CanvasPoint, CanvasViewport } from "../../contracts/canvas-editor-port";
+import type { CanvasPoint, CanvasViewport } from "../../core/contracts/canvas-editor-port";
 
 export function canvasPastePoint(
   pointer: CanvasPoint | undefined,

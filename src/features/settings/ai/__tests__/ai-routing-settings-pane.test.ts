@@ -17,7 +17,7 @@ vi.mock("vue-router", () => ({
 vi.mock("vue-sonner", () => ({
   toast: { success: vi.fn<(msg: string) => void>(), error: vi.fn<(msg: string) => void>() },
 }));
-vi.mock("../../../../foundation/ai/execution-settings", () => ({
+vi.mock("../execution-settings", () => ({
   setDefaultExecutionTarget: calls.setDefaultExecutionTarget,
 }));
 vi.mock("../../../../foundation/ai/ai-settings-store", () => ({ useAiSettingsStore: () => aiStore }));

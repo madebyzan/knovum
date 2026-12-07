@@ -1,0 +1,26 @@
+import type { KnowledgePeekTarget } from "../../model/knowledge/knowledge-peek-target";
+import { SYSTEM_OBJECT_TYPE_IDS } from "../../model/knowledge/object-types";
+import { addPassageNode } from "./passage-capture";
+
+interface SourceEvidenceInput {
+  target: KnowledgePeekTarget;
+  title: string;
+  sourceLine: string;
+  rationale?: string | undefined;
+}
+
+export async function createSourceEvidence(input: SourceEvidenceInput) {
+  const { target, title, sourceLine } = input;
+  const quote = target.locator.quote?.exact ?? target.text ?? "";
+  return addPassageNode(
+    {
+      kind: "object",
+      objectTypeId: SYSTEM_OBJECT_TYPE_IDS.evidence,
+      title,
+      summary: sourceLine,
+      status: "accepted",
+      properties: { observation: quote },
+    },
+    [{ nodeId: target.nodeId, locator: target.locator, quote }],
+  );
+}

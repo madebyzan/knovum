@@ -81,7 +81,12 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
                     cancellation,
                 )
                 .await
-                .map_err(|error| AppError::new("provider_request_failed", error))?;
+                .map_err(|error| {
+                    AppError::new(
+                        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+                        error,
+                    )
+                })?;
                 return Ok(GeneratedImage {
                     bytes,
                     provider: ctx.provider.clone(),
@@ -102,10 +107,15 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
                 .json(&body)
                 .send()
                 .await
-                .map_err(|error| AppError::new("provider_request_failed", error.to_string()))?;
+                .map_err(|error| {
+                    AppError::new(
+                        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+                        error.to_string(),
+                    )
+                })?;
             if !response.status().is_success() {
                 return Err(AppError::new(
-                    "provider_request_failed",
+                    crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     response::read_text(response).await?,
                 ));
             }
@@ -118,7 +128,10 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
                 .chain(body.images)
                 .next()
                 .ok_or_else(|| {
-                    AppError::new("empty_response", "AI image provider returned no image")
+                    AppError::new(
+                        crate::foundation::app_error::AppErrorCode::EmptyResponse,
+                        "AI image provider returned no image",
+                    )
                 })?;
             // GPT image models always answer base64; the vendors that answer a
             // URL are fetched before the short-lived link expires.
@@ -127,7 +140,7 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
                 (None, Some(image_url)) => response::download_image(&image_url).await?,
                 (None, None) => {
                     return Err(AppError::new(
-                        "invalid_response",
+                        crate::foundation::app_error::AppErrorCode::InvalidResponse,
                         "Image response contained neither b64_json nor url",
                     ));
                 }

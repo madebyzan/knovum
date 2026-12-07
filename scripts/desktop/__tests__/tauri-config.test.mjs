@@ -52,3 +52,100 @@ test("capability files and the enabled capability list stay in sync", () => {
     .map((name) => JSON.parse(readFileSync(new URL(name, directory), "utf8")).identifier);
   assert.deepEqual(identifiers.toSorted(), base.app.security.capabilities.toSorted());
 });
+
+test("window, CSP, Cargo feature, and capability security invariants hold", () => {
+  assert.equal(base.app.windows.length, 1);
+  assert.equal(base.app.windows[0].label, "main");
+  assert.equal(base.bundle.macOS.minimumSystemVersion, "14.0");
+  assert.equal(features.has("devtools"), false);
+  assert.equal(manifest.includes("tauri-plugin-sql"), false);
+
+  const csp = base.app.security.csp ?? "";
+  const connectSrc = csp.match(/connect-src[^;]*/u)?.[0] ?? "";
+  const connectUrls = connectSrc.match(/\bhttps?:\/\/[^\s;]+|\bhttps:/gu) ?? [];
+  const externalOrigins = connectUrls.filter(
+    (entry) => entry !== "http://ipc.localhost" && entry !== "http://asset.localhost",
+  );
+  assert.deepEqual(externalOrigins, [], `CSP connect-src must not open external origins: ${connectSrc}`);
+
+  const forbiddenPerm =
+    /^(?:shell:|http:|websocket:|sql:|fs:default$|updater:|notification:default$|notification:allow-notify$|core:window:allow-set-progress-bar$)/u;
+  const directory = new URL("capabilities/", root);
+  for (const name of readdirSync(directory).filter((entry) => entry.endsWith(".json"))) {
+    const raw = readFileSync(new URL(name, directory), "utf8");
+    const cap = JSON.parse(raw);
+    assert.equal(Object.hasOwn(cap, "remote"), false, `${name} must not declare remote capability access`);
+    assert.equal(
+      (cap.windows ?? []).includes("source-reader-web"),
+      false,
+      `${name} must never grant capabilities to source-reader-web`,
+    );
+    assert.equal(raw.includes("$HOME"), false, `${name} must not grant $HOME filesystem scope`);
+    for (const perm of cap.permissions ?? []) {
+      const id = typeof perm === "string" ? perm : perm.identifier;
+      assert.equal(forbiddenPerm.test(id), false, `${name} grants forbidden capability permission "${id}"`);
+    }
+  }
+});
+
+test("publisher attribution, license copy, package pins, and deny.toml metadata stay consistent", () => {
+  const repoRoot = new URL("../../../", import.meta.url);
+  const pkg = JSON.parse(readFileSync(new URL("package.json", repoRoot), "utf8"));
+  const authorsMatch = manifest.match(/^authors\s*=\s*\["([^"]+)"\]/m);
+  assert.ok(authorsMatch);
+  assert.equal(pkg.author, authorsMatch[1]);
+  assert.equal(pkg.author, base.bundle.publisher);
+
+  const rootLicense = readFileSync(new URL("LICENSE", repoRoot));
+  const pythonLicense = readFileSync(new URL("python/LICENSE", repoRoot));
+  assert.equal(Buffer.compare(rootLicense, pythonLicense), 0, "python/LICENSE must match root LICENSE");
+
+  const allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
+  for (const banned of [
+    "eslint",
+    "prettier",
+    "biome",
+    "@biomejs/biome",
+    "stylelint",
+    "lowlight",
+    "highlight.js",
+    "pica",
+    "@tiptap/extension-drag-handle-vue-3",
+  ]) {
+    assert.equal(Object.hasOwn(allDeps, banned), false, `Forbidden package "${banned}" in package.json`);
+  }
+
+  for (const exactPkg of [
+    "konva",
+    "vue-konva",
+    "mediabunny",
+    "mermaid",
+    "shiki",
+    "katex",
+    "docx-preview",
+    "pdfjs-dist",
+  ]) {
+    const spec = pkg.dependencies[exactPkg];
+    assert.ok(spec && !/^[\^~]/u.test(spec), `${exactPkg} must be exact-pinned (found ${spec})`);
+  }
+
+  const tiptapVersions = new Set(
+    Object.entries(pkg.dependencies)
+      .filter(([name]) => name.startsWith("@tiptap/"))
+      .map(([, version]) => version),
+  );
+  assert.equal(
+    tiptapVersions.size,
+    1,
+    `All @tiptap/* packages must share one exact version: ${[...tiptapVersions]}`,
+  );
+  assert.equal(/^[\^~]/u.test([...tiptapVersions][0]), false, "@tiptap/* packages must be exact-pinned");
+
+  const deny = readFileSync(new URL("deny.toml", repoRoot), "utf8");
+  const ignoreBlock = deny.match(/ignore\s*=\s*\[([\s\S]*?)\]/u)?.[1] ?? "";
+  assert.equal(
+    /^\s*"RUSTSEC-/mu.test(ignoreBlock),
+    false,
+    "Every deny.toml advisory ignore must include a reason",
+  );
+});

@@ -2,8 +2,8 @@ import { warn as logWarn } from "@tauri-apps/plugin-log";
 import Konva from "konva";
 import { onScopeDispose, watch, type Ref } from "vue";
 
-import type { CanvasNodeLayoutV1 } from "../../schema/document";
-import type { CanvasPalette } from "../../use-canvas-palette";
+import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import {
   canvasOverviewImageSource,
   loadCanvasOverviewImage,
@@ -11,6 +11,7 @@ import {
 } from "../overview/assets";
 import { canvasOverviewLabelled, createCanvasOverviewNode } from "../overview/nodes";
 import type { CanvasSceneNode } from "../scene/canvas-scene";
+import { canvasFocusNodeOpacity } from "../scene/focus-dimming";
 
 interface CanvasOverviewLayerOptions {
   layer: Readonly<Ref<Konva.Layer | undefined>>;
@@ -19,6 +20,8 @@ interface CanvasOverviewLayerOptions {
   layoutPreviewByNodeId: () => ReadonlyMap<string, CanvasNodeLayoutV1>;
   palette: Readonly<Ref<CanvasPalette>>;
   zoom: Readonly<Ref<number>>;
+  focusNodeIds: Readonly<Ref<ReadonlySet<string>>>;
+  selectedNodeIds: Readonly<Ref<ReadonlySet<string>>>;
 }
 
 interface OverviewDrawing {
@@ -113,6 +116,8 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
 
   function update(layer: Konva.Layer) {
     const previews = options.layoutPreviewByNodeId();
+    const focusIds = options.focusNodeIds.value;
+    const selectedIds = options.selectedNodeIds.value;
     const drawnIds = new Set<string>();
     for (const sceneNode of options.nodes.value) {
       const drawing = drawingOf(sceneNode, previews);
@@ -121,6 +126,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
         x: frame.x,
         y: frame.y,
         rotation: frame.rotation,
+        opacity: canvasFocusNodeOpacity(sceneNode.node.id, focusIds, selectedIds),
       });
       drawnIds.add(sceneNode.node.id);
     }
@@ -147,6 +153,8 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       },
       options.palette,
       options.zoom,
+      options.focusNodeIds,
+      options.selectedNodeIds,
     ],
     ([layer]) => {
       if (layer) update(layer);

@@ -1,4 +1,4 @@
-import type { ProviderKind } from "../../../../shared/contracts/generated/ProviderKind";
+import type { ProviderKind } from "../../../../shared/contracts/generated/ai/ProviderKind";
 import anthropic from "./assets/provider-logos/anthropic.svg?url";
 import baichuan from "./assets/provider-logos/baichuan.svg?url";
 import baidu from "./assets/provider-logos/baidu.svg?url";

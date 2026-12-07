@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiKbd from "../../../shared/ui/UiKbd.vue";
-import PreferenceField from "../components/PreferenceField.vue";
+import PreferenceField from "../presentation/PreferenceField.vue";
 
 defineProps<{
   id: string;

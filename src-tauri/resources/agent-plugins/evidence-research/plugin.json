@@ -1,10 +1,18 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "evidence-research",
-  "version": "2.0.0",
-  "description": "Synthesize multi-source Space evidence into auditable claim ledgers, structured knowledge graphs, and decision-ready research briefs.",
+  "version": "3.0.0",
+  "description": "Multi-workflow research workbench for Knovum Spaces: evidence synthesis and decision briefs, cross-source contradiction audits, grounded knowledge graph extraction, and structured comparison matrices.",
   "author": {
     "name": "Knovum"
   },
-  "keywords": ["research", "evidence", "synthesis", "analysis", "decision-brief"]
+  "license": "Apache-2.0",
+  "keywords": [
+    "research",
+    "evidence-synthesis",
+    "contradiction-audit",
+    "knowledge-graph",
+    "comparison-matrix",
+    "decision-brief"
+  ]
 }

@@ -10,22 +10,19 @@ use tokio_util::sync::CancellationToken;
 use super::{send_partial_progress, send_progress, MediaTranscriptionProgress};
 use crate::{
     ai::{
-        contracts::{
-            runtime::RuntimeDeviceProfile,
-            speech_wire::{
-                AsrProfile, AudioFileReference, InferenceRequestIdentity, LanguagePolicy,
-                SpeechTranscribeParams,
-            },
-        },
+        contracts::runtime::RuntimeDeviceProfile,
         local_runtime::{admission::Priority, speech},
     },
-    file_inspection,
-    foundation::blocking,
+    foundation::{blocking, file_revision},
     local_resources::preparation::PreparedModels,
     media::{
         prepared_audio::PreparedMediaAudio,
         transcript::{from_speech, MediaTranscript, TranscriptProvenance},
     },
+};
+use knovum_inference_contracts::speech_wire::{
+    AsrProfile, AudioFileReference, InferenceRequestIdentity, LanguagePolicy,
+    SpeechTranscribeParams,
 };
 
 pub struct TranscriptionPipeline<'a> {
@@ -131,7 +128,7 @@ pub(super) fn audio_reference(wav: &Path) -> Result<AudioFileReference, String> 
     let length = std::fs::metadata(wav)
         .map_err(|error| error.to_string())?
         .len();
-    let revision = file_inspection::content_revision(wav)?;
+    let revision = file_revision::content_revision(wav)?;
     let sha256 = revision
         .strip_prefix("sha256:")
         .ok_or("Prepared audio digest is invalid")?;

@@ -1,0 +1,186 @@
+/* Quiet above-frame living status strip and 1.5px top-edge scan filament for visual canvas nodes. */
+
+.media-status-anchor {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: 10;
+  padding-bottom: 6px;
+  transform-origin: bottom left;
+  transform: scale(calc(1 / var(--canvas-zoom, 1)));
+  opacity: clamp(
+    0,
+    calc(
+      (var(--node-width) * var(--canvas-zoom, 1) - var(--media-status-fade-start)) /
+        var(--media-status-fade-range)
+    ),
+    1
+  );
+  transition: opacity 160ms var(--ease-standard);
+}
+
+.media-status-strip {
+  background-color: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  transition:
+    background-color 160ms var(--ease-standard),
+    border-color 160ms var(--ease-standard),
+    box-shadow 160ms var(--ease-standard);
+}
+
+.media-status-strip:hover,
+.media-status-strip:focus-within {
+  background-color: color-mix(in oklch, var(--color-surface-overlay) 90%, transparent);
+  border-color: var(--color-stroke-strong);
+  box-shadow: var(--shadow-control);
+  backdrop-filter: blur(12px) saturate(1.3);
+}
+
+.media-status-strip--warning:hover,
+.media-status-strip--warning:focus-within {
+  border-color: color-mix(in oklch, var(--color-stroke-warning) 48%, transparent);
+}
+
+.media-status-strip--failed:hover,
+.media-status-strip--failed:focus-within {
+  border-color: color-mix(in oklch, var(--color-stroke-danger) 42%, transparent);
+}
+
+.media-status-drawer {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-columns 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms var(--ease-standard);
+}
+
+.media-status-drawer--open,
+.media-status-strip:hover .media-status-drawer,
+.media-status-strip:focus-within .media-status-drawer {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+
+.media-status-drawer-inner {
+  overflow: hidden;
+  min-width: 0;
+}
+
+.media-status-dot-pulse {
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  background-color: var(--color-surface-accent);
+  opacity: 0;
+  animation: media-status-dot-pulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Razor-thin top-edge luminous scan filament: zero pixels of artwork obscured. */
+.media-edge-scan-bar {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1.5px;
+  background: color-mix(in oklch, var(--color-surface-accent) 16%, transparent);
+  overflow: hidden;
+}
+
+.media-edge-scan-beam {
+  position: absolute;
+  inset-block: 0;
+  left: -45%;
+  width: 45%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklch, var(--color-surface-accent) 72%, transparent) 45%,
+    var(--color-surface-accent) 55%,
+    transparent 100%
+  );
+  animation: media-edge-scan 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+.media-status-enter-active {
+  transition:
+    opacity 200ms var(--ease-standard),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.media-status-leave-active {
+  transition:
+    opacity 180ms var(--ease-decelerate),
+    transform 200ms var(--ease-decelerate);
+}
+
+.media-status-enter-from {
+  opacity: 0;
+  transform: translateY(3px);
+}
+
+.media-status-leave-to {
+  opacity: 0;
+  transform: translateY(-2px);
+}
+
+.media-status-icon-enter-active,
+.media-status-icon-leave-active {
+  transition:
+    opacity 140ms var(--ease-standard),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.media-status-icon-enter-from {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.media-status-icon-leave-to {
+  opacity: 0;
+  transform: scale(0.75);
+}
+
+.media-edge-scan-enter-active,
+.media-edge-scan-leave-active {
+  transition: opacity 280ms var(--ease-standard);
+}
+
+.media-edge-scan-enter-from,
+.media-edge-scan-leave-to {
+  opacity: 0;
+}
+
+@keyframes media-status-dot-pulse {
+  0% {
+    opacity: 0.48;
+    transform: scale(0.9);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes media-edge-scan {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(340%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-status-dot-pulse,
+  .media-edge-scan-beam {
+    animation: none;
+  }
+
+  .media-status-dot-pulse {
+    display: none;
+  }
+}

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { provide, useTemplateRef } from "vue";
 
-import { isScrollableTarget } from "../../../../../foundation/dom/scrollable-target";
-import { canvasOverlayCameraKey } from "../../contracts/canvas-overlay-camera";
+import { isScrollableTarget } from "../../../../../shared/dom/scrollable-target";
+import { canvasOverlayCameraKey } from "../canvas-overlay-camera";
 import type { CanvasCamera } from "../viewport/canvas-camera";
 import { useCameraStyle, worldTransform } from "../viewport/use-camera-style";
 

@@ -3,16 +3,16 @@ import { onTestFinished } from "vitest";
 import { computed, effectScope, shallowRef, watch } from "vue";
 
 import { deferred } from "../../../../shared/__tests__/support/deferred";
-import { projectStructureCanvasDocument } from "../../canvas/document/structure-canvas-document";
-import { projectStructureScene } from "../../canvas/document/structure-scene-projection";
+import type { SpaceEditCommand } from "../../../../shared/contracts/generated/spaces/SpaceEditCommand";
+import { projectStructureCanvasDocument } from "../../canvas/core/document/structure-canvas-document";
+import { projectStructureScene } from "../../canvas/core/document/structure-scene-projection";
+import { createSpaceNode } from "../../canvas/core/node";
 import { projectStructureGesture } from "../../canvas/konva/interaction/structure-gesture-preview";
 import { useStructureGestureSession } from "../../canvas/konva/interaction/use-structure-gesture-session";
 import { projectCanvasScene } from "../../canvas/konva/scene/scene-projection";
-import { createSpaceNode } from "../../canvas/node";
-import type { SpaceEditCommand } from "../../contracts/generated/SpaceEditCommand";
-import { createSpaceNotePayload } from "../../document-editing/tiptap-content";
 import type { SpaceRelation } from "../../model/relations/relation";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
+import { createSpaceNotePayload } from "../../model/tiptap-content";
 
 export function structureGestureFixture() {
   const scope = effectScope();

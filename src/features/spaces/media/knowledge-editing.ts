@@ -1,5 +1,5 @@
+import type { SpaceMediaChapter, SpaceMediaInsights, SpaceMediaKnowledge } from "../model/media/knowledge";
 import { normalizeChapterEnds } from "./chapters";
-import type { SpaceMediaChapter, SpaceMediaInsights, SpaceMediaKnowledge } from "./schema/knowledge";
 
 export function mediaKnowledgeIsStale(knowledge: SpaceMediaKnowledge, sourceRevision?: string) {
   return !sourceRevision || knowledge.sourceRevision !== sourceRevision;

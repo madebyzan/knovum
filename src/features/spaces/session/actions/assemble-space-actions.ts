@@ -1,25 +1,25 @@
-import type { createSpaceMediaActions } from "../../media/actions";
+import { archiveSpace, permanentlyDeleteSpace, unarchiveSpace } from "../archive-actions";
+import { showSpaceLibrary } from "../library-actions";
+import type { createSpaceMediaActions } from "../media/actions";
+import type { createRightSidebarActions } from "../right-sidebar-actions";
 import {
   createSpaceScene,
   duplicateSpaceScene,
   reorderSpaceScenes,
   removeSpaceScene,
   updateSpaceScene,
-} from "../../scenes/scene-actions";
-import { searchSpace } from "../../search/search-actions";
-import { archiveSpace, permanentlyDeleteSpace, unarchiveSpace } from "../../workspace/archive-actions";
-import { showSpaceLibrary } from "../../workspace/library-actions";
-import type { createRightSidebarActions } from "../../workspace/right-sidebar-actions";
-import { favoriteSpace, unfavoriteSpace } from "../../workspace/space-operations";
-import { refreshSpace } from "../../workspace/space-session-actions";
-import type { SpaceSessionContext } from "../../workspace/space-session-context";
-import { renameSpace } from "../../workspace/space-title-actions";
-import { commitActiveSpaceSession, transitionActiveSpaceSession } from "../../workspace/space-transition";
+} from "../scenes/scene-actions";
+import type { SpaceState } from "../session-state";
+import { favoriteSpace, unfavoriteSpace } from "../space-operations";
+import { refreshSpace } from "../space-session-actions";
+import type { SpaceSessionContext } from "../space-session-context";
+import { renameSpace } from "../space-title-actions";
+import { commitActiveSpaceSession, transitionActiveSpaceSession } from "../space-transition";
 import {
   closeOtherWorkbenchTabs,
   closeWorkbenchTab,
   closeWorkbenchTabsToRight,
-} from "../../workspace/workbench-close-actions";
+} from "../workbench-close-actions";
 import {
   activateWorkbenchTab,
   createSpace,
@@ -28,8 +28,7 @@ import {
   openSpace as navigateToSpace,
   openSpaceCanvas,
   reopenClosedWorkbenchTab,
-} from "../../workspace/workbench-navigation-actions";
-import type { SpaceState } from "../session-state";
+} from "../workbench-navigation-actions";
 import type { createSpaceMutations } from "./node-mutations";
 import type { createPlacementActions } from "./placement-actions";
 import {
@@ -40,6 +39,7 @@ import {
   updateSpaceRelation,
   type RelationContext,
 } from "./relation-actions";
+import { searchSpace } from "./search-actions";
 import type { createStructureTransferActions } from "./structure-transfer-actions";
 import type { createSpaceViewActions } from "./view-actions";
 

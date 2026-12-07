@@ -3,10 +3,8 @@ use std::collections::HashSet;
 use sqlx::Row;
 use tauri::AppHandle;
 
-use crate::{
-    ai::contracts::speech_wire::AlignmentTextSegment, media::transcript::MediaTranscript,
-    spaces::db,
-};
+use crate::{media::transcript::MediaTranscript, spaces::db};
+use knovum_inference_contracts::speech_wire::AlignmentTextSegment;
 
 pub(super) struct AlignmentRequest {
     pub(super) model: crate::local_resources::model_catalog::LocalModelId,

@@ -1,7 +1,7 @@
 use serde_json::Value;
 use sqlx::{Sqlite, Transaction};
 
-use crate::spaces::{db, speech::translation::WORKFLOW};
+use crate::spaces::{db, speech_studio::translation::WORKFLOW};
 
 pub(super) async fn validate_completed_runs(
     tx: &mut Transaction<'_, Sqlite>,

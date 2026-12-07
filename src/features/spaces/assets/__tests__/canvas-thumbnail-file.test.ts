@@ -19,7 +19,7 @@ describe("managed canvas thumbnail file", () => {
       }),
     );
     expect(path).toBe("/managed/spaces/assets/canvas-thumbnail-thumbnail-id.jpg");
-    expect(mocks.invoke).toHaveBeenCalledWith("plugin:spaces|persist_canvas_thumbnail", {
+    expect(mocks.invoke).toHaveBeenCalledWith("plugin:spaces|save_canvas_thumbnail", {
       bytes: [1, 2, 3],
     });
   });

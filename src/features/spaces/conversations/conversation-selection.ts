@@ -1,7 +1,7 @@
 import type { Ref } from "vue";
 
-import type { Conversation } from "../contracts/generated/Conversation";
-import type { ConversationMessage } from "../contracts/generated/ConversationMessage";
+import type { Conversation } from "../../../shared/contracts/generated/spaces/Conversation";
+import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
 import { listConversations, listConversationMessages } from "./conversation-ipc";
 
 interface ConversationSelectionInput {

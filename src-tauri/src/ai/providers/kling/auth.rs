@@ -22,7 +22,12 @@ pub(super) fn bearer_token(secret: &str) -> AppResult<String> {
 fn access_key_pair_token(access_key: &str, signing_key: &str) -> AppResult<String> {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
-        .map_err(|error| AppError::new("provider_request_failed", error.to_string()))?
+        .map_err(|error| {
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+                error.to_string(),
+            )
+        })?
         .as_secs() as i64;
     let header = URL_SAFE_NO_PAD.encode(r#"{"alg":"HS256","typ":"JWT"}"#);
     let claims = serde_json::json!({ "iss": access_key, "exp": now + 1800, "nbf": now - 5 });

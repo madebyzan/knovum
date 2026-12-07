@@ -1,6 +1,6 @@
 import { onScopeDispose, watch, type Ref } from "vue";
 
-import type { CanvasViewport } from "../../contracts/canvas-editor-port";
+import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import type { CanvasCamera } from "./canvas-camera";
 
 /**

@@ -1,11 +1,11 @@
 import { Channel } from "@tauri-apps/api/core";
 
-import type { LocalModelAvailability } from "../../shared/contracts/generated/LocalModelAvailability";
-import type { LocalModelId } from "../../shared/contracts/generated/LocalModelId";
-import type { LocalResourcesStatus } from "../../shared/contracts/generated/LocalResourcesStatus";
-import type { ResourcePreparationProgress } from "../../shared/contracts/generated/ResourcePreparationProgress";
-import type { ResourcePreparationSnapshot } from "../../shared/contracts/generated/ResourcePreparationSnapshot";
-import type { ResourcePreparationTarget } from "../../shared/contracts/generated/ResourcePreparationTarget";
+import type { LocalModelAvailability } from "../../shared/contracts/generated/ai/LocalModelAvailability";
+import type { LocalModelId } from "../../shared/contracts/generated/ai/LocalModelId";
+import type { LocalResourcesStatus } from "../../shared/contracts/generated/ai/LocalResourcesStatus";
+import type { ResourcePreparationProgress } from "../../shared/contracts/generated/ai/ResourcePreparationProgress";
+import type { ResourcePreparationSnapshot } from "../../shared/contracts/generated/ai/ResourcePreparationSnapshot";
+import type { ResourcePreparationTarget } from "../../shared/contracts/generated/ai/ResourcePreparationTarget";
 import { invokeCommand } from "../ipc/invoke-command";
 
 export function getLocalResourcesStatus(): Promise<LocalResourcesStatus> {
@@ -53,12 +53,12 @@ export function textEmbeddingReady(status?: LocalResourcesStatus) {
 }
 
 export function getLocalModelCatalog(): Promise<LocalModelAvailability[]> {
-  return invokeCommand("plugin:local-resources|get_model_catalog");
+  return invokeCommand("plugin:local-resources|list_models");
 }
 export function removeLocalModel(model: LocalModelId): Promise<void> {
   return invokeCommand("plugin:local-resources|remove_model", { model });
 }
 
 export function selectLocalModel(model: LocalModelId): Promise<void> {
-  return invokeCommand("plugin:local-resources|select_local_model", { model });
+  return invokeCommand("plugin:local-resources|select_model", { model });
 }

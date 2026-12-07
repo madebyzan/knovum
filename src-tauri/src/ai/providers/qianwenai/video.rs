@@ -102,7 +102,7 @@ fn parse_video_status(output: WanOutput) -> AppResult<VideoGenerationStatus> {
         "SUCCEEDED" => {
             let video_url = output.video_url.ok_or_else(|| {
                 AppError::new(
-                    "empty_response",
+                    crate::foundation::app_error::AppErrorCode::EmptyResponse,
                     "Qianwen AI video task succeeded without a video URL",
                 )
             })?;
@@ -120,13 +120,16 @@ fn video_api_error(code: Option<String>, message: Option<String>) -> AppError {
     let code = code.as_deref().unwrap_or("unknown");
     let message = message.as_deref().unwrap_or("request failed");
     AppError::new(
-        "provider_request_failed",
+        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
         format!("Qianwen AI video generation failed: {code} - {message}"),
     )
 }
 
 fn transport_error(error: impl std::fmt::Display) -> AppError {
-    AppError::new("provider_request_failed", error.to_string())
+    AppError::new(
+        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+        error.to_string(),
+    )
 }
 
 #[cfg(test)]

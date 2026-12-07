@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { nextTick, shallowRef } from "vue";
 
 import { createStructureIndex } from "../../../../model/structure/structure-index";
-import type { CanvasSelectionSnapshot } from "../../../contracts/canvas-editor-port";
-import type { CanvasNodeLayoutV1 } from "../../../schema/document";
+import type { CanvasSelectionSnapshot } from "../../../core/contracts/canvas-editor-port";
+import type { CanvasNodeLayoutV1 } from "../../../core/schema/document";
 import { useCanvasSelection } from "../use-canvas-selection";
 
 const layouts: CanvasNodeLayoutV1[] = [

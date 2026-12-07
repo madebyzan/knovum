@@ -8,7 +8,7 @@ use crate::spaces::db;
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct GroundedDocumentMetadata {
     action_kind: String,
     execution_source: crate::ai::tasks::ExecutionSource,

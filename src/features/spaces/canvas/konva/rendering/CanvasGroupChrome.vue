@@ -9,9 +9,9 @@ import {
   Text as KonvaText,
 } from "vue-konva/core";
 
-import { canvasChromeMetrics } from "../../canvas-chrome-metrics";
-import type { ProjectedGroup } from "../../document/structure-scene";
-import type { CanvasPalette } from "../../use-canvas-palette";
+import { canvasChromeMetrics } from "../../core/canvas-chrome-metrics";
+import type { ProjectedGroup } from "../../core/document/structure-scene";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import {
   groupHandleTransform,
   type GroupHandleOrigin,

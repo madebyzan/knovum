@@ -1,6 +1,6 @@
 import { open } from "@tauri-apps/plugin-dialog";
 
-import { importSkill, exportSkill } from "../../../foundation/extensions/skill-operations";
+import { importSkill, exportSkill } from "./skill-operations";
 
 export async function importSkillDirectory() {
   const path = await open({ directory: true, multiple: false });

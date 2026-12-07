@@ -8,7 +8,7 @@ import {
   isRichCaptionLayout,
   type ImageGroupLayout,
   type LightboxImageItem,
-} from "../../../../shared/ui/image-group-layout";
+} from "../../../../shared/rich-content/image-group-layout";
 import SpaceTiptapImageGroupCaption from "./SpaceTiptapImageGroupCaption.vue";
 
 const props = defineProps<{

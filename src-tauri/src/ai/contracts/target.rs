@@ -7,6 +7,7 @@ use crate::ai::contracts::ProviderKind;
 use crate::foundation::app_error::{AppError, AppResult};
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(
     tag = "type",
     rename_all = "snake_case",

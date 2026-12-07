@@ -5,7 +5,7 @@ use super::{
     SubmitConversationTaskRequest,
 };
 use crate::{
-    ai::contracts::ExternalAgentKind,
+    external_agents::ExternalAgentKind,
     spaces::{db, external_conversations, runs::RunState},
 };
 
@@ -52,7 +52,7 @@ pub async fn start(
     let extensions = crate::extensions::snapshots::prepare(
         &app,
         &request.extensions,
-        &crate::spaces::mcp::local_tool_names(),
+        &crate::spaces::agent_mcp_server::local_tool_names(),
         None,
     )
     .await?;

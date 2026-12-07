@@ -2,7 +2,10 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { deferred } from "../../../../shared/__tests__/support/deferred";
 import { ApplicationLeaveCancelled } from "../../../../shared/contracts/application-leave";
-import { flushSpaceSessionCommits, registerSpaceSessionParticipant } from "../session-participants";
+import {
+  flushSpaceSessionCommits,
+  registerSpaceSessionParticipant,
+} from "../../session/session-participants";
 
 describe("canvas text commit session", () => {
   it("runs registered editor commits one at a time", async () => {

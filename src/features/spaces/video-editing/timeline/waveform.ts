@@ -1,6 +1,6 @@
 import { shallowRef } from "vue";
 
-import type { VideoEditWaveformChunk } from "../../contracts/generated/VideoEditWaveformChunk";
+import type { VideoEditWaveformChunk } from "../../../../shared/contracts/generated/spaces/VideoEditWaveformChunk";
 import { assetIdentity } from "../media/asset-cache";
 import { mediaSourceOf, streamSourceWaveform } from "../media/source-ipc";
 import type { VideoAsset } from "../project";

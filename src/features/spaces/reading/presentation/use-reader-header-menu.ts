@@ -5,10 +5,10 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { openSpaceAsset, openSpaceAssetAtLocation } from "../../assets/asset-operations";
-import { selectAndRevealSpaceNode } from "../../canvas/selection-actions";
-import type { KnowledgeLocator } from "../../knowledge/model/schema/chunk";
+import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { isSpaceManagedAssetPayload } from "../../model/nodes/capabilities";
+import { selectAndRevealSpaceNode } from "../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../session/space-store";
 
 interface ReaderHeaderMenuOptions {

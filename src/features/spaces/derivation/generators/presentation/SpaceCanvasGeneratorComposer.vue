@@ -6,7 +6,7 @@ import { useI18n } from "vue-i18n";
 
 import AiExecutionTargetField from "../../../../../foundation/ai/AiExecutionTargetField.vue";
 import AiReadinessNotice from "../../../../../foundation/ai/AiReadinessNotice.vue";
-import { isComposing } from "../../../../../foundation/dom/composition";
+import { isComposing } from "../../../../../shared/dom/composition";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiDropdownMenu from "../../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";

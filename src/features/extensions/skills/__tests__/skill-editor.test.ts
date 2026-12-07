@@ -3,14 +3,14 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { i18n } from "../../../../foundation/i18n/instance";
-import type { AgentExtensionAvailability } from "../../../../shared/contracts/generated/AgentExtensionAvailability";
+import type { AgentExtensionAvailability } from "../../../../shared/contracts/generated/extensions/AgentExtensionAvailability";
 import {
   settingsLeaveCoordinatorKey,
   type SettingsLeaveParticipant,
 } from "../../../../shared/contracts/settings-leave";
 import { activeConfirmation, resolveConfirmation } from "../../../../shared/ui/confirm-action";
-import SkillOverview from "../components/SkillOverview.vue";
-import SkillSettings from "../components/SkillSettings.vue";
+import SkillOverview from "../presentation/SkillOverview.vue";
+import SkillSettings from "../presentation/SkillSettings.vue";
 
 const mocks = vi.hoisted(() => ({
   invoke: vi.fn<(command: string, input?: Record<string, unknown>) => Promise<unknown>>(),
@@ -34,7 +34,7 @@ beforeEach(async () => {
   mocks.invoke.mockReset();
   mocks.invoke.mockImplementation(async (command) => {
     if (command === "plugin:extensions|list_plugin_installations") return [];
-    if (command === "plugin:extensions|get_agent_extension_availability")
+    if (command === "plugin:extensions|get_availability")
       return {
         plugins: [],
         skills: [skill],
@@ -89,7 +89,7 @@ it("disables and re-enables the selected skill through explicit IPC intents", as
   let skillEnabled = true;
   mocks.invoke.mockImplementation(async (command) => {
     if (command === "plugin:extensions|list_plugin_installations") return [];
-    if (command === "plugin:extensions|get_agent_extension_availability")
+    if (command === "plugin:extensions|get_availability")
       return {
         plugins: [],
         skills: skillEnabled ? [skill] : [],

@@ -5,7 +5,7 @@ import {
   headingActivationLine,
   isScrolledNearBottom,
   resolveActiveHeadingId,
-} from "../../outline/heading-activation";
+} from "../../model/reading/heading-activation";
 
 const SCROLL_TOP_OFFSET = 24;
 

@@ -1,6 +1,6 @@
 import { computed, ref } from "vue";
 
-import { formatDurationMs } from "./format-duration";
+import { formatDurationMs } from "../../../foundation/media/format-duration";
 
 export function createRecordingTimer() {
   const elapsedMs = ref(0);

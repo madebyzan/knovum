@@ -1,7 +1,7 @@
 import { ALL_FORMATS, Input, UrlSource, type InputVideoTrack } from "mediabunny";
 import { shallowRef } from "vue";
 
-import { versionedMediaSource } from "../../media/media-element-source";
+import { versionedMediaSource } from "../../../../foundation/media/media-element-source";
 import { prepareVideoEditProxy } from "../prepare-video-edit-proxy";
 import type { VideoAsset } from "../project";
 import { assetIdentity, createAssetCache } from "./asset-cache";

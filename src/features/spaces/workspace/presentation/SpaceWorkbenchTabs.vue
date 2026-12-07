@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Plus } from "@lucide/vue";
-import { error as logError } from "@tauri-apps/plugin-log";
 import { isString } from "es-toolkit";
 import { storeToRefs } from "pinia";
 import { TabsList, TabsRoot } from "reka-ui";
@@ -9,6 +8,7 @@ import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { toast } from "vue-sonner";
 
+import { logDesktopError as logError } from "../../../../foundation/desktop/logger";
 import { syncWorkspaceMenuState } from "../../../../foundation/desktop/workspace-menu";
 import { formatErrorDiagnostic, getErrorMessage } from "../../../../foundation/errors/error-format";
 import { isApplicationLeaveCancelled } from "../../../../shared/contracts/application-leave";

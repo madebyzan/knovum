@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mergeLineRects, normalizeBoxToPage } from "../pdf-rect-geometry";
+import { mergeLineRects, normalizeBoxToPage } from "../../model/reading/pdf-rect-geometry";
 
 describe("pdf-rect-geometry", () => {
   it("normalizes client bounding boxes into clamped [0..1] page coordinates", () => {

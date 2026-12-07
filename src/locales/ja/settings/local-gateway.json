@@ -1,0 +1,176 @@
+{
+  "title": "ローカルアクセス",
+  "description": "Knovum を localhost（127.0.0.1）で公開し、外部 MCP クライアントやローカル収集ツールが許可された範囲内で知識を読み取り・照合・書き込みできるようにします。",
+  "service": {
+    "title": "ローカルゲートウェイ",
+    "description": "127.0.0.1 のみで待ち受け、Host と Origin を厳格に検証します。有効にするまで既定では無効です。",
+    "enableLabel": "ローカルゲートウェイを有効にする",
+    "enableDescription": "Streamable HTTP MCP エンドポイント（/mcp）と Local Bridge API（/api/v1）の両方を提供します。",
+    "statusRunning": "127.0.0.1:{port} で稼働中",
+    "statusStopped": "停止中",
+    "statusError": "起動エラー",
+    "portLabel": "ループバックポート",
+    "portDescription": "1024〜65535 の非特権ポートを指定します。変更するとゲートウェイが再起動されます。",
+    "mcpEndpoint": "MCP エンドポイント",
+    "bridgeEndpoint": "ローカルブリッジ API",
+    "extensionAllowlistLabel": "許可するブラウザ拡張機能 ID",
+    "extensionAllowlistDescription": "ここに登録されたブラウザ拡張機能のみ Local Bridge API を呼び出せます。一般 Web サイトや /mcp への Origin 付きリクエストは常に拒否されます。",
+    "extensionAllowlistPlaceholder": "Chrome・Edge・Firefox・Safari の拡張機能 ID を貼り付け",
+    "extensionAllowlistAdd": "ID を追加",
+    "extensionAllowlistRemove": "拡張機能 ID {id} を削除",
+    "extensionAllowlistCount": "{count} 件の拡張機能",
+    "extensionAllowlistEmpty": "未設定"
+  },
+  "surfaces": {
+    "externalMcp": "外部 MCP",
+    "externalMcpDescription": "Streamable HTTP（/mcp）対応のすべての MCP クライアントや IDE 向け。",
+    "localBridge": "Local Bridge",
+    "localBridgeDescription": "ブラウザ拡張機能、クイック収集ツール、ローカルスクリプト（/api/v1）向け。"
+  },
+  "accessLevels": {
+    "readOnly": "読み取り専用",
+    "readOnlyDescription": "スペースを変更せず、検索・ノード閲覧・既存知識の照合のみを許可します。",
+    "capture": "読み取り・収集",
+    "captureDescription": "知識の読み取りと、Web ページ・抜粋・ノート・コード・画像の収集追加を許可します。",
+    "readWrite": "読み書き",
+    "readWriteDescription": "知識の読み取り、収集、ノード編集、構造化ナレッジグラフへの反映を許可します。"
+  },
+  "scope": {
+    "label": "許可するスペース",
+    "allSpaces": "すべてのスペース",
+    "allSpacesHint": "アーカイブされていないすべてのスペースにアクセス可能（認証情報ノードは常に非公開）。",
+    "selectedSpaces": "選択したスペース",
+    "selectedSpacesHint": "このクライアントを下で選択したスペースのみに厳格に制限します。",
+    "spaceCount": "{count} 件のスペース",
+    "inboxBadge": "受信箱",
+    "selectedSummary": "{total} 件中 {selected} 件を選択",
+    "selectAll": "すべて選択",
+    "clearSelection": "クリア"
+  },
+  "clients": {
+    "title": "認証済みクライアント",
+    "description": "各クライアントにはスコープ付き Bearer トークンが発行され、SHA-256 ハッシュのみ保存されます。失効またはローテーションすると接続中セッションは即座に切断されます。",
+    "createAction": "クライアントを作成",
+    "empty": "認証済みクライアントはまだありません。MCP クライアント用のトークンを作成するか、ブラウザ拡張機能をペアリングしてください。",
+    "disabledBadge": "無効",
+    "lastUsedAt": "最終利用 {time}",
+    "neverUsed": "未使用",
+    "rotateAction": "トークンを更新",
+    "revokeAction": "クライアントを失効",
+    "snippetsAction": "設定スニペットを表示",
+    "moreActions": "その他の操作"
+  },
+  "clientDialog": {
+    "createTitle": "ローカルアクセスクライアントを作成",
+    "editTitle": "クライアント権限を編集",
+    "description": "このクライアントの接続方式、アクセス権限、対象スペースを設定します。",
+    "nameLabel": "クライアント名",
+    "namePlaceholder": "例: 外部 MCP クライアント、ブラウザコンパニオン",
+    "surfaceLabel": "接続方式",
+    "accessLevelLabel": "アクセス権限",
+    "createSubmit": "作成してトークンを発行",
+    "surfaceImmutableHint": "作成後は変更できません"
+  },
+  "tokenReveal": {
+    "title": "クライアントトークンを発行しました",
+    "description": "{name} のトークンを今すぐ保存するか、下の設定スニペットをコピーしてください。",
+    "onceWarning": "このトークンは一度しか表示されず、後から再取得できません。紛失した場合はトークンを更新してください。",
+    "tokenLabel": "Bearer トークン"
+  },
+  "snippets": {
+    "mcpTitle": "クイック設定スニペット",
+    "bridgeTitle": "Local Bridge 疎通確認",
+    "dialogTitle": "クライアント設定スニペット",
+    "dialogDescription": "YOUR_KNOVUM_TOKEN を {name}（{prefix}…）用に発行された Bearer トークンに置き換えてください。",
+    "gatewayStoppedNotice": "ローカルゲートウェイは現在停止中です。接続する前に上で有効にしてください。",
+    "mcpJsonTab": "標準 mcp.json",
+    "parametersTab": "接続パラメーター",
+    "endpointLabel": "MCP エンドポイント URL",
+    "baseUrlLabel": "Local Bridge ベース URL",
+    "transportLabel": "トランスポート方式",
+    "authHeaderLabel": "Authorization ヘッダー",
+    "apiReferenceTab": "API リファレンス",
+    "endpoints": {
+      "authBearer": "Bearer",
+      "authPairing": "ペアリングコード",
+      "authNone": "認証不要",
+      "copyCurl": "curl をコピー",
+      "capturesSummary": "Web ページ・選択範囲・ノート・コード・画像を保存",
+      "matchesSummary": "保存前の重複確認と既存知識の意味検索",
+      "spacesSummary": "認可されたアクティブなスペース一覧を取得",
+      "statusSummary": "トークン・権限レベル・対象スペースを確認",
+      "pairSummary": "ワンタイムペアリングコードをトークンに交換",
+      "healthSummary": "サービスの稼働確認とプロトコルバージョン"
+    }
+  },
+  "pairing": {
+    "action": "拡張機能をペアリング",
+    "title": "Local Bridge クライアントをペアリング",
+    "description": "3 分間有効なワンタイムペアリングコードを生成し、ブラウザ拡張機能やローカルツールがスコープ付きトークンと交換できるようにします。",
+    "defaultLabel": "ブラウザコンパニオン",
+    "labelField": "クライアントラベル",
+    "generateSubmit": "ペアリングコードを生成",
+    "codeLabel": "ワンタイムペアリングコード",
+    "expiresIn": "残り {time}",
+    "instructions": "連携ツールにこのコードを入力すると POST {url}/pair でトークンと交換されます。5 回失敗すると自動的にロックされます。",
+    "cancelCode": "コードをキャンセル",
+    "requireRunningHint": "拡張機能やローカルツールをペアリングする前にローカルゲートウェイを有効にしてください。",
+    "pairedTitle": "ペアリング完了",
+    "pairedDescription": "{name} が認証され、認証済みクライアント一覧に追加されました。",
+    "expiredNotice": "前回のペアリングコードの有効期限が切れました。下で新しいコードを生成してください。"
+  },
+  "audit": {
+    "title": "最近のアクセス履歴",
+    "description": "ローカルゲートウェイが処理した認証・収集・照合・MCP リクエストを表示します。",
+    "refreshAction": "更新",
+    "clearAction": "履歴をクリア",
+    "empty": "ローカルゲートウェイのアクセス履歴はまだありません。",
+    "operations": {
+      "pairExchange": "ペアリング交換",
+      "capture": "コンテンツ収集",
+      "knowledgeMatch": "知識照合",
+      "bridgeAuth": "Bridge 認証",
+      "mcpAuth": "MCP 認証",
+      "mcpRpc": "MCP リクエスト"
+    },
+    "outcomes": {
+      "ok": "許可",
+      "deduplicated": "重複検出",
+      "denied": "拒否",
+      "error": "エラー"
+    },
+    "actors": {
+      "unauthenticated": "未認証",
+      "pairing": "ペアリング"
+    }
+  },
+  "confirm": {
+    "rotateTitle": "トークンを更新しますか？",
+    "rotateDescription": "{name} の現在のトークンは即座に無効になり、接続中の MCP セッションは切断されます。",
+    "revokeTitle": "クライアントを失効させますか？",
+    "revokeDescription": "{name} は直ちに Knovum へのアクセス権を失い、元に戻すことはできません。",
+    "clearAuditTitle": "アクセス履歴をクリアしますか？",
+    "clearAuditDescription": "このデバイスに記録されたローカルゲートウェイの履歴がすべて削除されます。"
+  },
+  "toasts": {
+    "settingsSaved": "ローカルゲートウェイ設定を保存しました",
+    "clientCreated": "クライアントを作成しました",
+    "clientUpdated": "クライアントを更新しました",
+    "tokenRotated": "トークンを更新しました",
+    "clientRevoked": "クライアントを失効させました",
+    "pairingCancelled": "ペアリングコードをキャンセルしました",
+    "auditCleared": "アクセス履歴をクリアしました"
+  },
+  "loadFailed": "ローカルゲートウェイの状態を読み込めませんでした。",
+  "validation": {
+    "portInvalid": "数値のポート番号を入力してください。",
+    "portRange": "ポートは 1024〜65535 の範囲で指定してください。",
+    "extensionIdRequired": "ブラウザ拡張機能 ID を入力してください。",
+    "extensionIdLimit": "拡張機能 ID は最大 32 件まで登録できます。",
+    "extensionIdInvalid": "拡張機能 ID の形式が正しくありません。URL 接頭辞を除いた ID のみを入力してください。",
+    "extensionIdDuplicate": "この拡張機能 ID は既に登録されています。",
+    "nameRequired": "クライアント名を入力してください。",
+    "nameTooLong": "クライアント名は 80 文字以内で入力してください。",
+    "spaceScopeRequired": "少なくとも 1 つのスペースを選択してください。"
+  }
+}

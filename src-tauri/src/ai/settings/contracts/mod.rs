@@ -1,8 +1,11 @@
 use serde::Deserialize;
 
-use crate::ai::{
-    contracts::{ExecutionCapability, ExternalAgentKind, ProviderKind},
-    tasks::TaskTarget,
+use crate::{
+    ai::{
+        contracts::{ExecutionCapability, ProviderKind},
+        tasks::TaskTarget,
+    },
+    external_agents::ExternalAgentKind,
 };
 
 #[derive(Deserialize)]
@@ -13,14 +16,16 @@ pub(super) struct Envelope<T> {
 }
 
 #[derive(Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AiSettings {
     pub(super) connections: Vec<Connection>,
-    pub(super) desktop_agents: Vec<DesktopAgent>,
+    pub(super) desktop_agents: Vec<ExternalAgent>,
     pub(super) defaults: Defaults,
 }
 
 #[derive(Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(rename = "AiConnectionSettings")]
 pub(crate) struct Connection {
@@ -32,6 +37,7 @@ pub(crate) struct Connection {
 }
 
 #[derive(Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(rename = "AiModelDefinition")]
 pub(crate) struct Model {
@@ -43,14 +49,16 @@ pub(crate) struct Model {
 }
 
 #[derive(Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(rename = "DesktopAgentSettings")]
-pub(crate) struct DesktopAgent {
+#[ts(rename = "ExternalAgentSettings")]
+pub(crate) struct ExternalAgent {
     pub kind: ExternalAgentKind,
     pub enabled: bool,
 }
 
 #[derive(Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(rename = "AiRoutingDefaults")]
 pub(crate) struct Defaults {

@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, shallowRef } from "vue";
 import type * as VueI18n from "vue-i18n";
 
-import type { EditorTextTransformInput } from "../../../../foundation/ai/editor-transform";
 import { deferred } from "../../../../shared/__tests__/support/deferred";
+import type { EditorTextTransformInput } from "../../ai/editor-transform";
 import { ReasoningTrace } from "../tiptap-reasoning-trace";
 import { useSpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";
 
@@ -17,7 +17,7 @@ const ai = vi.hoisted(() => ({
   admit: vi.fn<(...args: unknown[]) => Promise<boolean>>(),
 }));
 vi.mock("../../../../foundation/ai/ai-readiness-admission", () => ({ admitAiRequirements: ai.admit }));
-vi.mock("../../../../foundation/ai/editor-transform", () => ({ transformEditorTextStream: ai.transform }));
+vi.mock("../../ai/editor-transform", () => ({ transformEditorTextStream: ai.transform }));
 vi.mock("../../../../foundation/ai/ai-runtime", () => ({ cancelAiJob: ai.cancel }));
 vi.mock("vue-sonner", () => ({ toast: { error: ai.error, info: vi.fn<() => void>() } }));
 vi.mock("vue-i18n", async (original) => ({

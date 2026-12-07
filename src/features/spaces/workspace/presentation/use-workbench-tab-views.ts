@@ -3,8 +3,8 @@ import { useI18n } from "vue-i18n";
 
 import { useDocumentSessionStore } from "../../document-editing/document-session-store";
 import { useSpaceStore } from "../../session/space-store";
+import { isSpaceEditorTab, type SpaceEditorTab, type SpaceWorkbenchTab } from "../../session/workbench-tab";
 import { useVideoSessionStore } from "../../video-editing/video-session-store";
-import { isSpaceEditorTab, type SpaceEditorTab, type SpaceWorkbenchTab } from "../workbench-tab";
 
 export interface WorkbenchTabView {
   readonly id: string;

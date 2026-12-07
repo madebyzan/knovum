@@ -1,12 +1,12 @@
 import type { Ref, ShallowRef } from "vue";
 
-import type { AgentExtensionSelection } from "../../../shared/contracts/generated/AgentExtensionSelection";
-import type { TaskTarget } from "../../../shared/contracts/generated/TaskTarget";
-import type { Conversation } from "../contracts/generated/Conversation";
-import type { ConversationAttachment } from "../contracts/generated/ConversationAttachment";
-import type { ConversationMessage } from "../contracts/generated/ConversationMessage";
-import type { RunObservation } from "../contracts/generated/RunObservation";
-import type { SubmitConversationTaskRequest } from "../contracts/generated/SubmitConversationTaskRequest";
+import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
+import type { AgentExtensionSelection } from "../../../shared/contracts/generated/extensions/AgentExtensionSelection";
+import type { Conversation } from "../../../shared/contracts/generated/spaces/Conversation";
+import type { ConversationAttachment } from "../../../shared/contracts/generated/spaces/ConversationAttachment";
+import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
+import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
+import type { SubmitConversationTaskRequest } from "../../../shared/contracts/generated/spaces/SubmitConversationTaskRequest";
 import type { VisibleConversationAttachment } from "./conversation-pending-message";
 import type { LiveTranscript } from "./conversation-transcript";
 

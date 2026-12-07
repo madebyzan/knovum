@@ -1,9 +1,9 @@
 import { shallowRef, watch, type Ref } from "vue";
 
 import type { StructureIndex } from "../../../model/structure/structure-index";
-import type { CanvasRect, CanvasSelectionSnapshot } from "../../contracts/canvas-editor-port";
-import { createCanvasSelectionSnapshot } from "../../document/canvas-selection-snapshot";
-import type { CanvasNodeLayoutV1 } from "../../schema/document";
+import type { CanvasRect, CanvasSelectionSnapshot } from "../../core/contracts/canvas-editor-port";
+import { createCanvasSelectionSnapshot } from "../../core/document/canvas-selection-snapshot";
+import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import { normalizeCanvasSelection } from "./normalize-selection";
 import { useCanvasMarqueeSelection } from "./use-canvas-marquee-selection";
 interface CanvasSelectionOptions {

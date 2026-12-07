@@ -15,7 +15,7 @@ pub(super) fn rejection(body: &Value, fallback: &str) -> Option<AppError> {
         != 0)
         .then(|| {
             AppError::new(
-                "provider_request_failed",
+                crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
                 body["base_resp"]["status_msg"]
                     .as_str()
                     .unwrap_or(fallback)
@@ -27,5 +27,8 @@ pub(super) fn rejection(body: &Value, fallback: &str) -> Option<AppError> {
 /// A 200 body that holds neither the field a step needs nor a refusal to explain
 /// itself.
 pub(super) fn unexpected(reason: &str) -> AppError {
-    AppError::new("invalid_response", reason)
+    AppError::new(
+        crate::foundation::app_error::AppErrorCode::InvalidResponse,
+        reason,
+    )
 }

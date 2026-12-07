@@ -34,7 +34,10 @@ fn a_succeeded_job_exposes_the_temporary_signed_video_url() {
 #[test]
 fn succeeded_without_a_video_is_a_protocol_error() {
     let error = parse_status(job(json!({ "status": "succeeded" }))).unwrap_err();
-    assert_eq!(error.code, "invalid_response");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::InvalidResponse
+    );
 }
 
 #[test]
@@ -62,7 +65,10 @@ fn failed_without_a_message_falls_back_to_a_default() {
 #[test]
 fn unknown_status_is_a_protocol_error() {
     let error = parse_status(job(json!({ "status": "cancelled" }))).unwrap_err();
-    assert_eq!(error.code, "invalid_response");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::InvalidResponse
+    );
 }
 
 #[test]
@@ -75,6 +81,9 @@ fn a_rejected_submission_reports_the_error_envelope() {
     .expect("rejection envelope");
     assert!(submission.task_id.is_empty());
     let error = job_error(submission.error.expect("error"));
-    assert_eq!(error.code, "provider_request_failed");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed
+    );
     assert_eq!(error.message, "Trigger the platform strategy");
 }

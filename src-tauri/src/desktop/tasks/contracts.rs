@@ -1,4 +1,5 @@
 #[derive(Clone, Debug, serde::Deserialize, ts_rs::TS)]
+#[ts(export_to = "core/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct DesktopTask {
     pub id: String,
@@ -8,6 +9,7 @@ pub(crate) struct DesktopTask {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize, ts_rs::TS)]
+#[ts(export_to = "core/")]
 #[serde(rename_all = "camelCase")]
 pub(crate) enum DesktopTaskState {
     Queued,

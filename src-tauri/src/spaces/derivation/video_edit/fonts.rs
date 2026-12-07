@@ -4,7 +4,7 @@ use fontdb::{Database, Style};
 use serde::Serialize;
 
 #[derive(Clone, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub struct InstalledFont {
     pub family: String,

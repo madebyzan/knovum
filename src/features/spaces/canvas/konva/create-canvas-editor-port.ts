@@ -1,9 +1,9 @@
 import { isTopmostAt } from "../../../../shared/ui/use-pointer-drag";
 import { createStructureIndex } from "../../model/structure/structure-index";
-import type { CanvasEditorPort, CanvasPoint } from "../contracts/canvas-editor-port";
-import { canvasAppearanceUpdate } from "../schema/document";
-import type { CanvasNodeAppearance } from "../schema/document";
-import { canvasPointFromScreen, screenPointFromCanvas } from "../viewport-math";
+import type { CanvasEditorPort, CanvasPoint } from "../core/contracts/canvas-editor-port";
+import { canvasAppearanceUpdate } from "../core/schema/document";
+import type { CanvasNodeAppearance } from "../core/schema/document";
+import { canvasPointFromScreen, screenPointFromCanvas } from "../core/viewport-math";
 import type { KonvaEditorPortOptions } from "./canvas-editor-port-options";
 import { createCanvasEditorSelection } from "./canvas-editor-selection";
 import { createCanvasContentHeightFitting } from "./content-height-fitting";

@@ -49,7 +49,10 @@ fn a_mode_the_model_does_not_publish_is_refused_before_anything_is_uploaded() {
         last_frame: frame(16),
     };
     let error = validate(&request(10, keyframed), &spec).unwrap_err();
-    assert_eq!(error.code, "capability_not_supported");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::CapabilityNotSupported
+    );
     assert!(
         error
             .message
@@ -66,7 +69,10 @@ fn a_length_outside_what_the_model_publishes_is_refused() {
         ..every_mode_spec()
     };
     let error = validate(&request(20, VideoTaskInput::TextToVideo), &spanned).unwrap_err();
-    assert_eq!(error.code, "invalid_request");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::InvalidRequest
+    );
     assert!(
         error.message.contains("5 or 10 or 15 seconds, not 20"),
         "{}",
@@ -142,7 +148,10 @@ fn a_request_without_words_is_refused() {
     let mut request = request(10, VideoTaskInput::TextToVideo);
     request.prompt = "   ".into();
     let error = validate(&request, &every_mode_spec()).unwrap_err();
-    assert_eq!(error.code, "invalid_request");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::InvalidRequest
+    );
     assert_eq!(error.message, "Video prompt is required");
 }
 
@@ -168,7 +177,10 @@ fn the_catalog_is_the_spec_of_a_configured_model() {
 #[test]
 fn a_model_that_generates_no_video_has_no_video_spec() {
     let error = model_spec(&target("qwen-image-3.0")).unwrap_err();
-    assert_eq!(error.code, "capability_not_supported");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::CapabilityNotSupported
+    );
 }
 
 /// A model that publishes every mode, a wide span of lengths and a small frame

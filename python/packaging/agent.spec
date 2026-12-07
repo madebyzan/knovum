@@ -8,22 +8,10 @@ from PyInstaller.utils.hooks import collect_data_files, collect_submodules, copy
 from PyInstaller.config import CONF
 
 sys.path.insert(0, SPECPATH)
-from policy import executable_options, runtime_distributions
+from policy import bundled_packages, executable_options, runtime_distributions
 
 root = Path(SPECPATH).parent
-packages = [
-    "knovum_agent_runtime",
-    "deepagents",
-    "langgraph",
-    "langgraph.checkpoint.sqlite",
-    "langchain_openai",
-    "langchain_anthropic",
-    "langchain_google_genai",
-    "langchain_ollama",
-    "langchain_deepseek",
-    "langchain_groq",
-    "truststore",
-]
+packages = bundled_packages(root / "pyproject.toml")
 from importlib.metadata import distribution
 import sysconfig
 

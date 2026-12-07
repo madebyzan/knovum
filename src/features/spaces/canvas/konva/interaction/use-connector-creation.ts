@@ -1,8 +1,8 @@
 import type Konva from "konva";
 import { computed, shallowRef, type Ref } from "vue";
 
-import type { CanvasHostEvents } from "../../contracts/canvas-editor";
-import { canvasPointFromScreen } from "../../viewport-math";
+import type { CanvasHostEvents } from "../../core/contracts/canvas-editor";
+import { canvasPointFromScreen } from "../../core/viewport-math";
 import type { CanvasScene } from "../scene/canvas-scene";
 import type { useStageViewport } from "../viewport/use-stage-viewport";
 import { ConnectorGestureController, type CanvasConnectorDraft } from "./connector-gesture-controller";

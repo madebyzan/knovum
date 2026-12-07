@@ -1,0 +1,176 @@
+{
+  "title": "Accès local",
+  "description": "Exposez Knovum sur localhost (127.0.0.1) afin que les clients MCP externes et les outils de capture locaux puissent lire, recouper et écrire des connaissances dans votre périmètre autorisé.",
+  "service": {
+    "title": "Passerelle locale",
+    "description": "Écoute uniquement sur 127.0.0.1 avec vérification stricte des en-têtes Host et Origin. Désactivée par défaut.",
+    "enableLabel": "Activer la passerelle locale",
+    "enableDescription": "Fournit à la fois le point de terminaison MCP Streamable HTTP (/mcp) et l'API Local Bridge (/api/v1).",
+    "statusRunning": "À l'écoute sur 127.0.0.1:{port}",
+    "statusStopped": "Arrêtée",
+    "statusError": "Échec du démarrage",
+    "portLabel": "Port local",
+    "portDescription": "Port non privilégié entre 1024 et 65535. Modifier le port redémarre la passerelle locale.",
+    "mcpEndpoint": "Point de terminaison MCP",
+    "bridgeEndpoint": "API Local Bridge",
+    "extensionAllowlistLabel": "ID d'extensions navigateur autorisés",
+    "extensionAllowlistDescription": "Seules les extensions listées ici peuvent appeler l'API Local Bridge. Les sites web classiques et les requêtes /mcp avec Origin sont toujours rejetés.",
+    "extensionAllowlistPlaceholder": "Collez un ID d'extension Chrome, Edge, Firefox ou Safari",
+    "extensionAllowlistAdd": "Ajouter l'ID",
+    "extensionAllowlistRemove": "Supprimer l'ID d'extension {id}",
+    "extensionAllowlistCount": "{count} extension | {count} extensions",
+    "extensionAllowlistEmpty": "Aucune"
+  },
+  "surfaces": {
+    "externalMcp": "MCP externe",
+    "externalMcpDescription": "Pour tout client AI ou IDE compatible MCP via Streamable HTTP (/mcp).",
+    "localBridge": "Local Bridge",
+    "localBridgeDescription": "Pour les extensions navigateur, outils de capture rapide et scripts locaux via /api/v1."
+  },
+  "accessLevels": {
+    "readOnly": "Lecture seule",
+    "readOnlyDescription": "Rechercher, lire des nœuds et recouper les connaissances existantes sans modifier les espaces.",
+    "capture": "Lecture et capture",
+    "captureDescription": "Lire les connaissances et ajouter de nouvelles captures (pages web, sélections, notes, code, images).",
+    "readWrite": "Lecture et écriture",
+    "readWriteDescription": "Lecture complète, capture, modification de nœuds et validations structurées du graphe de connaissances."
+  },
+  "scope": {
+    "label": "Espaces autorisés",
+    "allSpaces": "Tous les espaces",
+    "allSpacesHint": "Accès à tous les espaces actifs non archivés (les nœuds d'identifiants restent masqués).",
+    "selectedSpaces": "Espaces sélectionnés",
+    "selectedSpacesHint": "Restreint strictement ce client aux espaces cochés ci-dessous.",
+    "spaceCount": "{count} espace | {count} espaces",
+    "inboxBadge": "Boîte de réception",
+    "selectedSummary": "{selected} sur {total} sélectionnés",
+    "selectAll": "Tout sélectionner",
+    "clearSelection": "Effacer"
+  },
+  "clients": {
+    "title": "Clients autorisés",
+    "description": "Chaque client reçoit un jeton Bearer limité stocké uniquement sous forme de hachage SHA-256. La révocation ou la rotation déconnecte immédiatement les sessions actives.",
+    "createAction": "Nouveau client",
+    "empty": "Aucun client externe autorisé. Créez un jeton pour un client MCP ou appairez une extension navigateur.",
+    "disabledBadge": "Désactivé",
+    "lastUsedAt": "Dernière utilisation {time}",
+    "neverUsed": "Jamais utilisé",
+    "rotateAction": "Renouveler le jeton",
+    "revokeAction": "Révoquer le client",
+    "snippetsAction": "Extraits de configuration",
+    "moreActions": "Plus d'actions"
+  },
+  "clientDialog": {
+    "createTitle": "Créer un client d'accès local",
+    "editTitle": "Modifier les autorisations du client",
+    "description": "Choisissez la surface de connexion, le niveau d'accès et le périmètre d'espaces.",
+    "nameLabel": "Nom du client",
+    "namePlaceholder": "ex. Mon client MCP, Compagnon navigateur",
+    "surfaceLabel": "Surface de connexion",
+    "accessLevelLabel": "Niveau d'accès",
+    "createSubmit": "Créer et émettre un jeton",
+    "surfaceImmutableHint": "Non modifiable après création"
+  },
+  "tokenReveal": {
+    "title": "Jeton client émis",
+    "description": "Enregistrez maintenant le jeton pour {name} ou copiez un extrait de configuration prêt à l'emploi ci-dessous.",
+    "onceWarning": "Ce jeton n'est affiché qu'une seule fois et ne pourra plus être récupéré. En cas de perte, renouvelez-le.",
+    "tokenLabel": "Jeton Bearer"
+  },
+  "snippets": {
+    "mcpTitle": "Extraits de configuration rapide",
+    "bridgeTitle": "Vérification rapide Local Bridge",
+    "dialogTitle": "Extraits de configuration client",
+    "dialogDescription": "Remplacez YOUR_KNOVUM_TOKEN par le jeton Bearer émis pour {name} ({prefix}…).",
+    "gatewayStoppedNotice": "La passerelle locale est arrêtée. Activez-la ci-dessus avant de vous connecter.",
+    "mcpJsonTab": "mcp.json standard",
+    "parametersTab": "Paramètres de connexion",
+    "endpointLabel": "URL du point de terminaison MCP",
+    "baseUrlLabel": "URL de base Local Bridge",
+    "transportLabel": "Protocole de transport",
+    "authHeaderLabel": "En-tête Authorization",
+    "apiReferenceTab": "Référence API",
+    "endpoints": {
+      "authBearer": "Bearer",
+      "authPairing": "Code d'appairage",
+      "authNone": "Sans auth",
+      "copyCurl": "Copier curl",
+      "capturesSummary": "Capturer page web, sélection, note, code ou image",
+      "matchesSummary": "Vérifier les doublons et relier aux connaissances existantes",
+      "spacesSummary": "Lister les espaces autorisés pour ce client",
+      "statusSummary": "Vérifier le jeton, le niveau d'accès et la portée",
+      "pairSummary": "Échanger un code d'appairage unique contre un jeton",
+      "healthSummary": "État du service et version du protocole"
+    }
+  },
+  "pairing": {
+    "action": "Appairer une extension",
+    "title": "Appairer un client Local Bridge",
+    "description": "Générez un code d'appairage à usage unique valable 3 minutes pour qu'une extension navigateur ou un utilitaire local l'échange contre un jeton dédié.",
+    "defaultLabel": "Compagnon navigateur",
+    "labelField": "Libellé du client",
+    "generateSubmit": "Générer un code d'appairage",
+    "codeLabel": "Code d'appairage unique",
+    "expiresIn": "Expire dans {time}",
+    "instructions": "Saisissez ce code dans votre outil compagnon pour l'échanger via POST {url}/pair. Verrouillage automatique après 5 échecs.",
+    "cancelCode": "Annuler le code",
+    "requireRunningHint": "Activez la passerelle locale avant d'appairer une extension ou un outil local.",
+    "pairedTitle": "Client appairé",
+    "pairedDescription": "{name} est désormais autorisé et affiché dans les clients autorisés.",
+    "expiredNotice": "Le code d'appairage précédent a expiré. Générez-en un nouveau ci-dessous."
+  },
+  "audit": {
+    "title": "Activité récente",
+    "description": "Affiche les requêtes récentes d'authentification, capture, correspondance et MCP traitées par la passerelle locale.",
+    "refreshAction": "Actualiser",
+    "clearAction": "Vider le journal",
+    "empty": "Aucune activité enregistrée sur la passerelle locale.",
+    "operations": {
+      "pairExchange": "Échange d'appairage",
+      "capture": "Capture de contenu",
+      "knowledgeMatch": "Correspondance de connaissances",
+      "bridgeAuth": "Authentification Bridge",
+      "mcpAuth": "Authentification MCP",
+      "mcpRpc": "Requête MCP"
+    },
+    "outcomes": {
+      "ok": "Autorisé",
+      "deduplicated": "Dédupliqué",
+      "denied": "Refusé",
+      "error": "Erreur"
+    },
+    "actors": {
+      "unauthenticated": "Non authentifié",
+      "pairing": "Appairage"
+    }
+  },
+  "confirm": {
+    "rotateTitle": "Renouveler le jeton client ?",
+    "rotateDescription": "Le jeton actuel de {name} cessera immédiatement de fonctionner et les sessions MCP actives seront déconnectées.",
+    "revokeTitle": "Révoquer le client ?",
+    "revokeDescription": "{name} perdra immédiatement l'accès à Knovum et ne pourra pas être restauré.",
+    "clearAuditTitle": "Vider le journal d'accès ?",
+    "clearAuditDescription": "Toutes les entrées d'activité de la passerelle locale seront supprimées de cet appareil."
+  },
+  "toasts": {
+    "settingsSaved": "Paramètres de la passerelle locale enregistrés",
+    "clientCreated": "Client créé",
+    "clientUpdated": "Client mis à jour",
+    "tokenRotated": "Jeton client renouvelé",
+    "clientRevoked": "Client révoqué",
+    "pairingCancelled": "Code d'appairage annulé",
+    "auditCleared": "Journal d'accès vidé"
+  },
+  "loadFailed": "Impossible de charger l'état de la passerelle locale.",
+  "validation": {
+    "portInvalid": "Saisissez un numéro de port.",
+    "portRange": "Le port doit être compris entre 1024 et 65535.",
+    "extensionIdRequired": "Saisissez un ID d'extension navigateur.",
+    "extensionIdLimit": "32 ID d'extensions maximum sont autorisés.",
+    "extensionIdInvalid": "Format d'ID d'extension invalide. Saisissez uniquement l'ID sans préfixe d'URL.",
+    "extensionIdDuplicate": "Cet ID d'extension est déjà autorisé.",
+    "nameRequired": "Saisissez un nom de client.",
+    "nameTooLong": "Le nom du client doit contenir 80 caractères maximum.",
+    "spaceScopeRequired": "Sélectionnez au moins un espace."
+  }
+}

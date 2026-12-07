@@ -10,6 +10,13 @@ pub async fn list_knowledge_health_issues<R: Runtime>(
     app: AppHandle<R>,
     space_id: String,
 ) -> Result<Vec<Value>, AppError> {
+    list_knowledge_health_issues_impl(app, space_id).await
+}
+
+async fn list_knowledge_health_issues_impl<R: Runtime>(
+    app: AppHandle<R>,
+    space_id: String,
+) -> Result<Vec<Value>, AppError> {
     let pool = db::pool(&app).await?;
     let mut issues = Vec::new();
 

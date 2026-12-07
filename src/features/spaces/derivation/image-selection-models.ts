@@ -1,6 +1,6 @@
 import { queryClient } from "../../../foundation/query/query-client";
 import { localModelsQueryOptions } from "../../../foundation/runtime/use-local-models-query";
-import type { ImageExecutionTarget } from "../contracts/generated/ImageExecutionTarget";
+import type { ImageExecutionTarget } from "../../../shared/contracts/generated/spaces/ImageExecutionTarget";
 import { preferredVerifiedImageTarget, verifiedImageTargetOptions } from "./image-model-targets";
 import { getImageOperationCapabilities, selectedImageTarget } from "./image-operation";
 

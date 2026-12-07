@@ -1,6 +1,7 @@
 pub(crate) mod artifacts;
 mod catalog;
 mod connection;
+pub(crate) mod contracts;
 pub mod conversation;
 mod direct_endpoints;
 pub mod discovery;
@@ -16,6 +17,10 @@ pub mod session;
 pub(crate) mod task;
 mod updates;
 
+pub use contracts::{
+    ExternalAgentConnectionKind, ExternalAgentDescriptor, ExternalAgentHelp,
+    ExternalAgentInstallation, ExternalAgentKind,
+};
 pub use discovery::detect_external_agent_installations;
 
 use tauri::{AppHandle, Manager};
@@ -38,7 +43,7 @@ pub(crate) async fn ready(app: &AppHandle) -> Result<(), String> {
     state
         .0
         .get_or_init(|| async {
-            crate::backup::ready(app).await?;
+            crate::foundation::maintenance_gate::ready(app).await?;
             task::discard_interrupted(app).map_err(|error| error.to_string())
         })
         .await

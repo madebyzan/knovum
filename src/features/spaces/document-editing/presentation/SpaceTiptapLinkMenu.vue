@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Check, Copy, ExternalLink, Link2, Pencil, Unlink2 } from "@lucide/vue";
-import { openUrl } from "@tauri-apps/plugin-opener";
 import type { Editor as CoreEditor } from "@tiptap/core";
 import type { Editor } from "@tiptap/vue-3";
 import { BubbleMenu } from "@tiptap/vue-3/menus";
@@ -8,6 +7,7 @@ import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { openExternalUrl as openUrl } from "../../../../foundation/desktop/opener";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
 import UiButton from "../../../../shared/ui/UiButton.vue";

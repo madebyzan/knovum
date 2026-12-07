@@ -1,6 +1,6 @@
 import { normalizeError } from "../../../foundation/errors/app-error";
-import type { ConversationTaskAccepted } from "../contracts/generated/ConversationTaskAccepted";
-import type { ConversationTaskUpdate } from "../contracts/generated/ConversationTaskUpdate";
+import type { ConversationTaskAccepted } from "../../../shared/contracts/generated/spaces/ConversationTaskAccepted";
+import type { ConversationTaskUpdate } from "../../../shared/contracts/generated/spaces/ConversationTaskUpdate";
 import { getConversationTaskError } from "./conversation-ipc";
 
 type FinishedUpdate = Extract<ConversationTaskUpdate, { type: "finished" }>;

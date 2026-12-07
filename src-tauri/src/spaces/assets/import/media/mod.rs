@@ -43,6 +43,17 @@ pub async fn import_media_from_url(
     url: String,
     on_progress: tauri::ipc::Channel<AcquisitionProgress>,
 ) -> Result<Option<ImportedMedia>, AppError> {
+    import_media_from_url_impl(app, job_id, resource_title, kind, url, on_progress).await
+}
+
+async fn import_media_from_url_impl(
+    app: tauri::AppHandle,
+    job_id: String,
+    resource_title: String,
+    kind: MediaKind,
+    url: String,
+    on_progress: tauri::ipc::Channel<AcquisitionProgress>,
+) -> Result<Option<ImportedMedia>, AppError> {
     acquisition::validate_source_url(&url)?;
     let execution_id = acquisition::parse_job_id(&job_id)?;
     let (cancellation, _lease) = jobs::acquire(job_id.clone())?;
@@ -96,7 +107,7 @@ pub async fn import_media_from_url(
 fn media_preparation_error(error: String) -> AppError {
     if error == crate::local_resources::preparation::RESOURCE_PREPARATION_CANCELLED {
         return AppError::new(
-            "media_acquisition_cancelled",
+            crate::foundation::app_error::AppErrorCode::MediaAcquisitionCancelled,
             format!(
                 "{}: Media import was cancelled",
                 crate::media::acquisition::yt_dlp::ACQUISITION_CANCELLED
@@ -108,7 +119,10 @@ fn media_preparation_error(error: String) -> AppError {
 
 fn media_acquisition_error(error: String) -> AppError {
     if error == crate::media::acquisition::yt_dlp::ACQUISITION_CANCELLED {
-        AppError::new("media_acquisition_cancelled", error)
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::MediaAcquisitionCancelled,
+            error,
+        )
     } else {
         error.into()
     }
@@ -121,7 +135,7 @@ fn observe(channel: &tauri::ipc::Channel<AcquisitionProgress>, progress: Acquisi
 }
 
 #[tauri::command]
-pub async fn cancel_media_import(job_id: String) -> Result<(), AppError> {
+pub fn cancel_media_import(job_id: String) -> Result<(), AppError> {
     Ok((jobs::cancel(&job_id))?)
 }
 

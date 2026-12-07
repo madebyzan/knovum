@@ -9,6 +9,8 @@ const props = defineProps<{
   runtime: ReturnType<typeof useKonvaCanvasRuntime>;
   interactive: boolean;
   selectionChromeVisible: boolean;
+  focusActive: boolean;
+  litSectionIds: ReadonlySet<string>;
 }>();
 function beginSectionResize(
   structureNodeId: string,
@@ -38,6 +40,8 @@ function beginGroupTransform(structureNodeId: string, event: Konva.KonvaEventObj
     :selection-chrome-visible="selectionChromeVisible"
     :palette="runtime.palette.value"
     :sections="runtime.visibility.visibleSections.value"
+    :focus-active="focusActive"
+    :lit-section-ids="litSectionIds"
     :selected-ids="runtime.selection.structureNodeIds.value"
     :drop-preview="runtime.structureInteractions.dropPreview.value"
     :zoom="runtime.viewport.zoom.value"

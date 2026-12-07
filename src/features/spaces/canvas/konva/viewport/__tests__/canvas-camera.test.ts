@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { CanvasViewport } from "../../../contracts/canvas-editor-port";
+import type { CanvasViewport } from "../../../core/contracts/canvas-editor-port";
 import { useTestAnimationFrames } from "../../__tests__/support/animation-frames";
 import { createCanvasCamera } from "../canvas-camera";
 

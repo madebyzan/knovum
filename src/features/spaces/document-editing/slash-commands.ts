@@ -3,6 +3,7 @@ import type { Editor } from "@tiptap/core";
 import { search } from "fast-fuzzy";
 
 import { i18n } from "../../../foundation/i18n/instance";
+import { insertAndEditMath, type MathEditTarget } from "../rich-text/tiptap-math";
 import { ContinueTextIcon, PolishTextIcon } from "./editor-icons";
 import {
   buildSlashCommands,
@@ -11,7 +12,6 @@ import {
   type SlashCommandSpec,
 } from "./slash-command-definition";
 import { SLASH_BLOCK_SPECS } from "./slash-command-specs";
-import { insertAndEditMath, type MathEditTarget } from "./tiptap-math";
 import type { SpaceTiptapWritingTools } from "./use-space-tiptap-writing-tools";
 
 const SLASH_AI_SPECS: readonly SlashCommandSpec[] = [

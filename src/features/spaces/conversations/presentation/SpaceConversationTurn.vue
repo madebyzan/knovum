@@ -2,9 +2,9 @@
 import { computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import UiMarkdown from "../../../../shared/ui/UiMarkdown.vue";
-import type { ConversationMessage } from "../../contracts/generated/ConversationMessage";
-import type { RunEvent } from "../../contracts/generated/RunEvent";
+import type { ConversationMessage } from "../../../../shared/contracts/generated/spaces/ConversationMessage";
+import type { RunEvent } from "../../../../shared/contracts/generated/spaces/RunEvent";
+import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
 import { spaceActionLabel } from "../../derivation/catalog/action-label";
 import { conversationToolItems } from "../conversation-activity-items";
 import { conversationTimeline, partitionTurnTimeline } from "../conversation-timeline";

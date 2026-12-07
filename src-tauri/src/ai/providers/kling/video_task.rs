@@ -116,7 +116,7 @@ fn task_body(model: &str, request: &VideoGenerationInput) -> Value {
 pub(super) fn created_task_id(submission: &Value) -> AppResult<String> {
     if submission["code"].as_i64().unwrap_or_default() != 0 {
         return Err(AppError::new(
-            "provider_request_failed",
+            crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
             submission["message"]
                 .as_str()
                 .unwrap_or("Kling video submission failed"),
@@ -125,5 +125,10 @@ pub(super) fn created_task_id(submission: &Value) -> AppResult<String> {
     submission["data"]["task_id"]
         .as_str()
         .map(ToString::to_string)
-        .ok_or_else(|| AppError::new("invalid_response", "Missing Kling task_id"))
+        .ok_or_else(|| {
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::InvalidResponse,
+                "Missing Kling task_id",
+            )
+        })
 }

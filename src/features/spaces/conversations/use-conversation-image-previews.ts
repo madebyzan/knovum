@@ -1,7 +1,7 @@
 import { readFile } from "@tauri-apps/plugin-fs";
 import { shallowRef, watch, type Ref } from "vue";
 
-import type { ConversationAttachment } from "../contracts/generated/ConversationAttachment";
+import type { ConversationAttachment } from "../../../shared/contracts/generated/spaces/ConversationAttachment";
 
 type FileAttachment = Extract<ConversationAttachment, { kind: "file" }>;
 

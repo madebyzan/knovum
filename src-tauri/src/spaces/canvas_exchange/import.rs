@@ -32,7 +32,7 @@ pub(super) struct JsonCanvasNodeImport {
 
 #[derive(Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct ImportedJsonCanvasNode {
     pub(super) source_id: String,
     node_id: String,
@@ -40,7 +40,7 @@ pub(crate) struct ImportedJsonCanvasNode {
 
 #[derive(Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct JsonCanvasImportReceipt {
     imported_nodes: Vec<ImportedJsonCanvasNode>,
     revision: i64,
@@ -81,7 +81,7 @@ pub(crate) async fn import_nodes<R: Runtime>(
             .await?;
     if current_revision != request.base_revision {
         return Err(AppError::new(
-            "space_edit_revision_conflict",
+            crate::foundation::app_error::AppErrorCode::SpaceEditRevisionConflict,
             "Space edit revision conflict",
         ));
     }

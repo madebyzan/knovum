@@ -12,7 +12,7 @@ mod cleanup;
 /// the structure loaded inside its own write transaction instead of a caller revision.
 #[derive(Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct DiscardPendingContentRequest {
     pub(crate) space_id: String,
     pub(crate) node_id: String,
@@ -21,7 +21,7 @@ pub(crate) struct DiscardPendingContentRequest {
 
 #[derive(Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct DiscardPendingContentResponse {
     mutation_id: String,
     applied_at_revision: i64,

@@ -19,19 +19,17 @@ pub(crate) use self::stream::{SynthesisExecution, SynthesizedAudio};
 use self::{artifact::read_artifact, stream::finish_synthesis};
 use super::admission::Priority;
 use crate::{
-    ai::contracts::{
-        runtime::{RuntimeCapability, RuntimeDeviceProfile},
-        speech_wire::{
-            AsrEngine, InferenceRequestIdentity, SpeechAlignParams, SpeechAlignment,
-            SpeechDiarization, SpeechDiarizeParams, SpeechProgressEvent, SpeechSeparateParams,
-            SpeechSeparation, SpeechSynthesis, SpeechSynthesizeParams, SpeechTranscribeParams,
-            SpeechTranscriptArtifact, SpeechTranscription,
-        },
-    },
+    ai::contracts::runtime::{RuntimeCapability, RuntimeDeviceProfile},
     local_resources::{
         models::catalog::{self, ModelKind},
         preparation::{PreparedModels, PreparedVoiceModel},
     },
+};
+use knovum_inference_contracts::speech_wire::{
+    AsrEngine, InferenceRequestIdentity, SpeechAlignParams, SpeechAlignment, SpeechDiarization,
+    SpeechDiarizeParams, SpeechProgressEvent, SpeechSeparateParams, SpeechSeparation,
+    SpeechSynthesis, SpeechSynthesizeParams, SpeechTranscribeParams, SpeechTranscriptArtifact,
+    SpeechTranscription,
 };
 
 const MAX_TRANSCRIPT_BYTES: u64 = 64 * 1024 * 1024;

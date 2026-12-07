@@ -76,7 +76,7 @@ pub(super) async fn import(
     let (snapshot, revision) = repository::load_in_transaction(&mut tx, &request.space_id).await?;
     if revision != request.base_revision {
         return Err(AppError::new(
-            "space_edit_revision_conflict",
+            crate::foundation::app_error::AppErrorCode::SpaceEditRevisionConflict,
             "Space edit revision conflict",
         ));
     }

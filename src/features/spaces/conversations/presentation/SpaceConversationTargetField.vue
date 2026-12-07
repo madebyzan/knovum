@@ -15,7 +15,7 @@ import { openAiSettings } from "../../../../foundation/ai/ai-settings-navigation
 import { useAiSettingsStore } from "../../../../foundation/ai/ai-settings-store";
 import { useExecutionCatalogQuery } from "../../../../foundation/ai/use-execution-catalog-query";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import type { TaskTarget } from "../../../../shared/contracts/generated/TaskTarget";
+import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";

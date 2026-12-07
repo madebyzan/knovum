@@ -10,6 +10,7 @@ const SETTINGS_PANE_IDS = [
   "voices",
   "desktopAgents",
   "extensions",
+  "localGateway",
   "usage",
   "backup",
   "objectStorage",

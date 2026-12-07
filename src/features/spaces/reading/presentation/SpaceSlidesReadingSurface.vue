@@ -6,8 +6,8 @@ import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
-import type { KnowledgeLocator } from "../../knowledge/model/schema/chunk";
-import type { KnowledgeChunk } from "../../knowledge/model/schema/persisted-chunk";
+import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
+import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceFilePayload } from "../../model/nodes/node-payload";
 import { projectPresentationSlides } from "../slides-deck-projection";

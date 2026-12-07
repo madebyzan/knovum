@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use ts_rs::TS;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(
     tag = "type",
     rename_all = "snake_case",
@@ -25,6 +26,7 @@ pub enum McpEndpoint {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(
     tag = "type",
     rename_all = "snake_case",
@@ -45,6 +47,7 @@ pub enum ConnectorAuthorization {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ConnectorDefinition {
     pub id: String,
@@ -66,6 +69,7 @@ impl ConnectorDefinition {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(
     tag = "type",
     rename_all = "snake_case",
@@ -78,6 +82,7 @@ pub enum PluginConnectorConfiguration {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ConnectorAccount {
     /// A service is connected once, so the connector this authorization belongs to is its identity.
@@ -92,6 +97,7 @@ pub struct ConnectorAccount {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "snake_case")]
 pub enum McpToolPolicy {
     Allow,
@@ -100,6 +106,7 @@ pub enum McpToolPolicy {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct McpToolPermission {
     pub name: String,
@@ -109,6 +116,7 @@ pub struct McpToolPermission {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct McpConnection {
     pub id: String,
@@ -120,6 +128,7 @@ pub struct McpConnection {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct McpCatalogTool {
     pub name: String,
@@ -131,6 +140,7 @@ pub struct McpCatalogTool {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct McpConnectionCatalog {
     pub server: Value,

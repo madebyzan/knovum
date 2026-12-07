@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ConversationMessage } from "../../contracts/generated/ConversationMessage";
+import type { ConversationMessage } from "../../../../shared/contracts/generated/spaces/ConversationMessage";
 import { conversationToolItems, formatActivityInline } from "../conversation-activity-items";
 import { runEvent } from "./support/conversation-transcripts";
 

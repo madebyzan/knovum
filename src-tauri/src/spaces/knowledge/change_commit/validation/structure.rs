@@ -1,7 +1,10 @@
 use std::collections::HashSet;
 
 use super::super::contracts::KnowledgeChange;
-use crate::spaces::knowledge::{grounding, locator, provenance, relations, validation};
+use crate::{
+    documents::locator,
+    spaces::knowledge::{grounding, provenance, relations, validation},
+};
 
 const MAX_CHANGE_SET_OPERATIONS: usize = 512;
 

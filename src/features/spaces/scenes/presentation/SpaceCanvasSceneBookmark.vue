@@ -7,7 +7,7 @@ import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import { spaceAssetSource } from "../../assets/node-preview-source";
-import type { SpaceScene } from "../scene";
+import type { SpaceScene } from "../../model/scenes/scene";
 
 const { active, invalid, recent, scene } = defineProps<{
   active: boolean;

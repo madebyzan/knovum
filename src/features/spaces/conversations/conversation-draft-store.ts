@@ -3,7 +3,7 @@ import pLimit from "p-limit";
 import { defineStore } from "pinia";
 import { shallowRef } from "vue";
 
-import type { ConversationDraft } from "../contracts/generated/ConversationDraft";
+import type { ConversationDraft } from "../../../shared/contracts/generated/spaces/ConversationDraft";
 import { useSpaceStore } from "../session/space-store";
 import {
   loadConversationDraft,

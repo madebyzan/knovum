@@ -7,9 +7,9 @@ import { useI18n } from "vue-i18n";
 import { cn } from "../../../../shared/ui/cn";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import { CANVAS_ACTION_BAR_CLASSES } from "../../canvas/presentation/canvas-action-classes";
-import type { ImageEdit } from "../image-edit";
-import { nextQuarterTurn } from "../image-edit";
+import { CANVAS_ACTION_BAR_CLASSES } from "../../canvas/host/presentation/canvas-action-classes";
+import type { ImageEdit } from "../../model/media/image-edit";
+import { nextQuarterTurn } from "../../model/media/image-edit";
 
 const props = defineProps<{ edit: DeepReadonly<ImageEdit>; busy: boolean }>();
 const emit = defineEmits<{ update: [patch: Partial<ImageEdit>]; cancel: []; apply: [] }>();

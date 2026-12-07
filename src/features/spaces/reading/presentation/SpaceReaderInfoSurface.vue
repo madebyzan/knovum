@@ -4,22 +4,22 @@ import { camelCase } from "es-toolkit";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { formatDurationMs } from "../../../../foundation/media/format-duration";
+import { formatBytes } from "../../../../shared/format/bytes";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
-import { formatByteSize } from "../../assets/format-byte-size";
 import SpaceDerivedInspection from "../../derivation/presentation/SpaceDerivedInspection.vue";
-import SpaceInspectorSection from "../../inspection/presentation/SpaceInspectorSection.vue";
-import SpaceNodeCapabilitySections from "../../inspection/presentation/SpaceNodeCapabilitySections.vue";
-import SpaceNodeMetadata from "../../inspection/presentation/SpaceNodeMetadata.vue";
-import SpaceVisualAnalysis from "../../inspection/presentation/SpaceVisualAnalysis.vue";
 import SpaceNodeKnowledgeSections from "../../knowledge/presentation/SpaceNodeKnowledgeSections.vue";
 import SpaceRelatedContent from "../../knowledge/presentation/SpaceRelatedContent.vue";
-import { formatDurationMs } from "../../media/format-duration";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import {
   isSpaceManagedAssetPayload,
   isSpaceMediaPayload,
   isSpaceWebsitePayload,
 } from "../../model/nodes/capabilities";
+import SpaceInspectorSection from "../../session/presentation/SpaceInspectorSection.vue";
+import SpaceNodeCapabilitySections from "../host/info/presentation/SpaceNodeCapabilitySections.vue";
+import SpaceNodeMetadata from "../host/info/presentation/SpaceNodeMetadata.vue";
+import SpaceVisualAnalysis from "../host/info/presentation/SpaceVisualAnalysis.vue";
 
 const props = defineProps<{ node: SpaceCanvasNode }>();
 const { d, t } = useI18n();
@@ -46,7 +46,10 @@ function visualDimensions(data: SpaceCanvasNode["data"]): string | undefined {
 
 function managedAssetBits(data: SpaceCanvasNode["data"]): (string | undefined)[] {
   if (!isSpaceManagedAssetPayload(data)) return [];
-  return [formatByteSize(data.size), data.modifiedAt !== undefined ? d(data.modifiedAt, "short") : undefined];
+  return [
+    data.size === undefined ? undefined : formatBytes(data.size),
+    data.modifiedAt !== undefined ? d(data.modifiedAt, "short") : undefined,
+  ];
 }
 </script>
 

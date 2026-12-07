@@ -3,7 +3,7 @@ import { expect, it, onTestFinished } from "vitest";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
-import SpaceUnsavedChangesDialog from "../SpaceUnsavedChangesDialog.vue";
+import SpaceUnsavedChangesDialog from "../../../session/presentation/SpaceUnsavedChangesDialog.vue";
 
 it("provides a usable save action unless the caller explicitly disallows saving", async () => {
   const wrapper = mount(SpaceUnsavedChangesDialog, {

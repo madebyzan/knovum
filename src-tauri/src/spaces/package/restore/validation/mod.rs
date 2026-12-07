@@ -2,8 +2,8 @@ use super::contracts::RestorePackageRequest;
 use tokio_util::sync::CancellationToken;
 
 mod references;
-mod speech;
-mod translation;
+use super::validate_speech as speech;
+use super::validate_translation as translation;
 
 pub(super) fn validate_request_shape_cancellable(
     request: &RestorePackageRequest,

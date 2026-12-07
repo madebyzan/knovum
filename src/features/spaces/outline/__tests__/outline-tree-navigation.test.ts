@@ -3,8 +3,8 @@ import { TreeRoot, type FlattenedItem } from "reka-ui";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, shallowRef } from "vue";
 
-import { isInteractiveTarget } from "../../../../foundation/dom/interactive-target";
 import { i18n } from "../../../../foundation/i18n/instance";
+import { isInteractiveTarget } from "../../../../shared/dom/interactive-target";
 import type { OutlineTreeItem } from "../presentation/outline-tree-items";
 import SpaceStructureTreeItem from "../presentation/SpaceStructureTreeItem.vue";
 

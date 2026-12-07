@@ -4,20 +4,20 @@ import { expect, it, onTestFinished, vi } from "vitest";
 
 import { i18n } from "../../../foundation/i18n/instance";
 import { workspaceRightSidebarKey } from "../../../shared/contracts/workspace-right-sidebar";
-import { useCanvasToolStore } from "../canvas/canvas-tool-store";
-import type { CanvasEditorPort } from "../canvas/contracts/canvas-editor-port";
-import { registerCanvasEditor } from "../canvas/editor-session";
-import CanvasSurfaceHost from "../canvas/host/CanvasSurfaceHost.vue";
-import { createSpaceNode } from "../canvas/node";
-import SpaceCanvas from "../canvas/presentation/SpaceCanvas.vue";
-import SpaceCanvasProductLayer from "../canvas/presentation/SpaceCanvasProductLayer.vue";
-import { createSpaceNotePayload } from "../document-editing/tiptap-content";
+import type { CanvasEditorPort } from "../canvas/core/contracts/canvas-editor-port";
+import { createSpaceNode } from "../canvas/core/node";
+import { useCanvasToolStore } from "../canvas/host/canvas-tool-store";
+import CanvasSurfaceHost from "../canvas/konva/host/CanvasSurfaceHost.vue";
+import SpaceCanvas from "../canvas/workbench/presentation/SpaceCanvas.vue";
+import SpaceCanvasProductLayer from "../canvas/workbench/presentation/SpaceCanvasProductLayer.vue";
+import { createSpaceNotePayload } from "../model/tiptap-content";
+import { registerCanvasEditor } from "../session/canvas/editor-session";
 import { useSpaceStore } from "../session/space-store";
 import { openStoreSpaceTab } from "./support/session-context";
 
 vi.mock("../enrichment/use-enrichment-job-observation", () => ({ useEnrichmentJobObservation: () => {} }));
 vi.mock("../knowledge/use-source-updates", () => ({ useSourceUpdateCounts: () => ({ value: new Map() }) }));
-vi.mock("../canvas/presentation/use-space-canvas-imports", () => ({
+vi.mock("../ingestion/files/presentation/use-space-canvas-imports", () => ({
   useSpaceCanvasImports: () => ({
     fileHover: { value: false },
     error: { value: undefined },

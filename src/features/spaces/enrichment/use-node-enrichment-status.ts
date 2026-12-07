@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/vue-query";
 import { computed, type Ref } from "vue";
 
-import type { EnrichmentJobState } from "../contracts/generated/EnrichmentJobState";
-import type { EnrichmentJobType } from "../contracts/generated/EnrichmentJobType";
+import type { EnrichmentJobState } from "../../../shared/contracts/generated/spaces/EnrichmentJobState";
+import type { EnrichmentJobType } from "../../../shared/contracts/generated/spaces/EnrichmentJobType";
 import { enrichmentJobsQuery } from "./enrichment-jobs-query";
 
 export const MEDIA_ENRICHMENT_JOB_TYPES: readonly EnrichmentJobType[] = [

@@ -7,9 +7,10 @@ use serde_json::Value;
 use sqlx::{Row, Sqlite, Transaction};
 
 use crate::{
+    documents::markdown_media,
     foundation::app_error::AppError,
     spaces::{
-        assets::{markdown_media, node_payload, to_webview_url},
+        assets::{node_payload, to_webview_url},
         db,
         knowledge::grounding,
     },

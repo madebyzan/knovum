@@ -18,7 +18,7 @@ pub(super) async fn stream_text(
 ) -> AppResult<StreamFrameStream> {
     if !request.tools.is_empty() {
         return Err(AppError::new(
-            "invalid_request",
+            crate::foundation::app_error::AppErrorCode::InvalidRequest,
             "Text streaming does not accept tool definitions.",
         ));
     }
@@ -66,7 +66,7 @@ fn text_frames(
                 let Some(event) = event else {
                     return Some((
                         Err(AppError::new(
-                            "invalid_response",
+                            crate::foundation::app_error::AppErrorCode::InvalidResponse,
                             "Model stream ended without a terminal response",
                         )),
                         None,

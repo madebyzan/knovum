@@ -8,8 +8,8 @@
     "local-resources:allow-prepare-resources",
     "local-resources:allow-cancel-resource-preparation",
     "local-resources:allow-list-resource-preparations",
-    "local-resources:allow-get-model-catalog",
+    "local-resources:allow-list-models",
     "local-resources:allow-remove-model",
-    "local-resources:allow-select-local-model"
+    "local-resources:allow-select-model"
   ]
 }

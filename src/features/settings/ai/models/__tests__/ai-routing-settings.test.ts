@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { defineComponent, ref } from "vue";
 
 import { DEFAULT_AI_MODEL_SETTINGS } from "../../../../../foundation/ai/schema/model-settings";
-import AiRoutingSettings from "../components/AiRoutingSettings.vue";
+import AiRoutingSettings from "../presentation/AiRoutingSettings.vue";
 
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 vi.mock("../../../../../foundation/ai/use-execution-catalog-query", () => ({

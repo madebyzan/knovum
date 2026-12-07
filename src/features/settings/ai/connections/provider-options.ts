@@ -1,5 +1,5 @@
-import type { ProviderDescriptor } from "../../../../shared/contracts/generated/ProviderDescriptor";
-import type { ProviderKind } from "../../../../shared/contracts/generated/ProviderKind";
+import type { ProviderDescriptor } from "../../../../shared/contracts/generated/ai/ProviderDescriptor";
+import type { ProviderKind } from "../../../../shared/contracts/generated/ai/ProviderKind";
 
 export interface AiProviderOption {
   readonly value: ProviderKind;

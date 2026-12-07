@@ -1,7 +1,7 @@
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import { effectScope } from "vue";
 
-import type { ImageSelection } from "../../contracts/generated/ImageSelection";
+import type { ImageSelection } from "../../../../shared/contracts/generated/spaces/ImageSelection";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { useImageSelectionPreview } from "../use-image-selection-preview";
 const calls = vi.hoisted(() => ({

@@ -1,9 +1,12 @@
 use serde_json::Value;
 use sqlx::{Sqlite, Transaction};
 
-use crate::spaces::{
-    db,
-    knowledge::{events, locator, relations, semantic_nodes},
+use crate::{
+    documents::locator,
+    spaces::{
+        db,
+        knowledge::{events, relations, semantic_nodes},
+    },
 };
 
 pub(in crate::spaces::knowledge::change_commit) struct ProvenanceInsert<'a> {

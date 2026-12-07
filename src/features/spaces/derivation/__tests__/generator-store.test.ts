@@ -2,7 +2,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
 
-import type { RunObservation } from "../../contracts/generated/RunObservation";
+import type { RunObservation } from "../../../../shared/contracts/generated/spaces/RunObservation";
 import type { startDerivationAction } from "../start-action";
 
 const space = vi.hoisted(() => ({

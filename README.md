@@ -238,7 +238,7 @@ Embeddings and transcription use Metal on Apple Silicon. None of the capabilitie
 
 ## Build from source
 
-You need **Node.js 22.13+** with **Corepack**, the Rust toolchain pinned in `rust-toolchain.toml`, and the native tooling used by the desktop build: **uv**, **CMake**, **Protobuf**, and **LLVM/libclang**. See [docs/installation.md](docs/installation.md) for exact versions.
+You need **Node.js 22.13+** with **Corepack**, the Rust toolchain pinned in `rust-toolchain.toml`, and the native tooling used by the desktop build: **uv**, **CMake**, **Protobuf**, and **LLVM/libclang**.
 
 ```bash
 git clone https://github.com/madebyzan/knovum.git
@@ -268,7 +268,7 @@ A Rust core owns data, inference, and OS integration; a Vue 3 renderer owns inte
 
 **Tauri 2 · Rust · Vue 3 · TypeScript · SQLite (sqlx) · LanceDB · Candle · ONNX Runtime · whisper.cpp · Konva · Tailwind CSS v4**
 
-Read more in [docs/system-architecture.md](docs/system-architecture.md), the [documentation map](docs/README.md), and the product design contract in [DESIGN.md](DESIGN.md).
+See `AGENTS.md`, `.dependency-cruiser.cjs`, `src/styles/tokens.css`, and `src-tauri/src/architecture_tests.rs` for repository architecture and invariants.
 
 ## Contributing
 

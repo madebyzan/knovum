@@ -193,7 +193,6 @@ fn reclaim_when_idle(slot: WorkerSlot) {
     });
 }
 
-pub(crate) use image::segment_image;
 pub(crate) use supervisor::encode_embedding;
 
 pub(crate) async fn shutdown() {

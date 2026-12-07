@@ -1,4 +1,4 @@
-import type { ImagePixelRect } from "../image-editing/image-edit";
+import type { ImagePixelRect } from "../model/media/image-edit";
 
 export function drawRemovalMask(
   context: CanvasRenderingContext2D,

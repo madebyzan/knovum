@@ -1,12 +1,12 @@
 import type Konva from "konva";
 import { nextTick, onScopeDispose, shallowRef, type Ref } from "vue";
 
-import type { SpaceEditCommand } from "../../../contracts/generated/SpaceEditCommand";
+import type { SpaceEditCommand } from "../../../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
 import { createStructureIndex } from "../../../model/structure/structure-index";
 import { isStructureNodeEffectivelyLocked } from "../../../model/structure/structure-queries";
 import { sectionDropMoveCommand } from "../../../structure/section-drop-reparent";
-import type { CanvasPoint, CanvasRect } from "../../contracts/canvas-editor-port";
+import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor-port";
 import type { CanvasDirectManipulation } from "./canvas-gesture-session";
 import type { CanvasGestureFeedback } from "./canvas-snapping";
 import type { GroupHandleTransform } from "./group-handle-transform";

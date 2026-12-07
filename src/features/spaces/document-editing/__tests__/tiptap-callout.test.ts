@@ -3,7 +3,7 @@ import { StarterKit } from "@tiptap/starter-kit";
 import { Editor } from "@tiptap/vue-3";
 import { describe, expect, it } from "vitest";
 
-import { createCalloutExtension, normalizeCalloutKind } from "../tiptap-callout";
+import { createCalloutExtension, normalizeCalloutKind } from "../../rich-text/tiptap-callout";
 
 function createEditor(content = "") {
   return new Editor({

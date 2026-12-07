@@ -1,7 +1,7 @@
-import type { LocalModelAvailability } from "../../shared/contracts/generated/LocalModelAvailability";
-import type { LocalModelCapability } from "../../shared/contracts/generated/LocalModelCapability";
-import type { LocalModelId } from "../../shared/contracts/generated/LocalModelId";
-import { formatBytes } from "../format/bytes";
+import type { LocalModelAvailability } from "../../shared/contracts/generated/ai/LocalModelAvailability";
+import type { LocalModelCapability } from "../../shared/contracts/generated/ai/LocalModelCapability";
+import type { LocalModelId } from "../../shared/contracts/generated/ai/LocalModelId";
+import { formatBytes } from "../../shared/format/bytes";
 import { queryClient } from "../query/query-client";
 import { localModelsQueryOptions } from "../runtime/use-local-models-query";
 import { preferredChoiceId, type ModelChoiceOption } from "./model-choice";

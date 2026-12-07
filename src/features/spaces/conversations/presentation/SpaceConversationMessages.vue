@@ -2,10 +2,10 @@
 import { ArrowDown } from "@lucide/vue";
 import { computed, nextTick, useTemplateRef, watch } from "vue";
 
+import type { ConversationMessage } from "../../../../shared/contracts/generated/spaces/ConversationMessage";
+import type { RunEvent } from "../../../../shared/contracts/generated/spaces/RunEvent";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
-import type { ConversationMessage } from "../../contracts/generated/ConversationMessage";
-import type { RunEvent } from "../../contracts/generated/RunEvent";
 import type { LiveTranscript } from "../conversation-transcript";
 import { conversationTurns } from "../conversation-turns";
 import { useConversationScroll } from "../use-conversation-scroll";

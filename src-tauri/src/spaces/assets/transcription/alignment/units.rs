@@ -1,10 +1,8 @@
 use sha2::{Digest, Sha256};
 use std::ops::Range;
 
-use crate::{
-    ai::contracts::speech_wire::{AlignedSpeechUnit, AlignmentUnitKind},
-    media::transcript::TranscriptUnit,
-};
+use crate::media::transcript::TranscriptUnit;
+use knovum_inference_contracts::speech_wire::{AlignedSpeechUnit, AlignmentUnitKind};
 
 pub(super) fn map_units(
     segment_id: &str,

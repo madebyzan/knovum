@@ -117,7 +117,7 @@ jobs:
         run: pnpm package --no-bundle --debug
       - name: Verify generated Rust, TypeScript and Python contracts
         if: ${{ !cancelled() && matrix.os == 'macos-15' }}
-        run: npm run contracts:check
+        run: npm run check:contracts
       - name: Verify dependency inputs were not rewritten
         run: git diff --exit-code -- src-tauri/Cargo.toml src-tauri/Cargo.lock
 

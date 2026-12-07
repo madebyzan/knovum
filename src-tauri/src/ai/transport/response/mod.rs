@@ -28,8 +28,12 @@ pub async fn read_json<T: DeserializeOwned>(
     limit: usize,
 ) -> AppResult<T> {
     let bytes = read_bytes(response, limit).await?;
-    serde_json::from_slice(&bytes)
-        .map_err(|error| AppError::new("invalid_response", error.to_string()))
+    serde_json::from_slice(&bytes).map_err(|error| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
+            error.to_string(),
+        )
+    })
 }
 
 /// The single `provider_request_failed` envelope for a transport failure. A `reqwest::Error`
@@ -47,11 +51,14 @@ pub(crate) fn provider_error(error: reqwest::Error) -> AppError {
 /// The same envelope for a provider failure that is not a `reqwest::Error`. `genai::Error` embeds
 /// the transport message and exposes no redaction hook, so its own rendering is all that remains.
 pub(crate) fn provider_failure(error: impl std::fmt::Display) -> AppError {
-    AppError::new("provider_request_failed", error.to_string())
+    AppError::new(
+        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+        error.to_string(),
+    )
 }
 fn limit_error() -> AppError {
     AppError::new(
-        "invalid_response",
+        crate::foundation::app_error::AppErrorCode::InvalidResponse,
         "Provider response exceeded its resource limit",
     )
 }
@@ -61,7 +68,12 @@ mod tests;
 
 pub async fn read_text(response: reqwest::Response) -> AppResult<String> {
     let bytes = read_bytes(response, MAX_CONTROL_JSON_BYTES).await?;
-    String::from_utf8(bytes).map_err(|error| AppError::new("invalid_response", error.to_string()))
+    String::from_utf8(bytes).map_err(|error| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
+            error.to_string(),
+        )
+    })
 }
 
 pub fn decode_image(encoded: &str) -> AppResult<Vec<u8>> {
@@ -75,7 +87,12 @@ pub(crate) fn decode_base64(encoded: &str, limit: usize) -> AppResult<Vec<u8>> {
     }
     let bytes = base64::engine::general_purpose::STANDARD
         .decode(encoded)
-        .map_err(|error| AppError::new("invalid_response", error.to_string()))?;
+        .map_err(|error| {
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::InvalidResponse,
+                error.to_string(),
+            )
+        })?;
     if bytes.len() > limit {
         return Err(limit_error());
     }
@@ -83,13 +100,22 @@ pub(crate) fn decode_base64(encoded: &str, limit: usize) -> AppResult<Vec<u8>> {
 }
 
 pub(crate) async fn download_image(url: &str) -> AppResult<Vec<u8>> {
-    let url = reqwest::Url::parse(url)
-        .map_err(|error| AppError::new("invalid_response", error.to_string()))?;
+    let url = reqwest::Url::parse(url).map_err(|error| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
+            error.to_string(),
+        )
+    })?;
     let response = crate::foundation::public_network::resource_response(
         url,
         reqwest::header::HeaderMap::new(),
     )
     .await
-    .map_err(|error| AppError::new("provider_request_failed", error))?;
+    .map_err(|error| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+            error,
+        )
+    })?;
     read_bytes(response, MAX_IMAGE_BYTES).await
 }

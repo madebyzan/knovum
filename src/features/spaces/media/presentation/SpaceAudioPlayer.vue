@@ -4,14 +4,14 @@ import { computed, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { formatDurationMs } from "../../../../foundation/media/format-duration";
+import { versionedMediaSource } from "../../../../foundation/media/media-element-source";
+import type { SpaceMediaPlaybackState } from "../../../../foundation/media/playback";
+import { useMediaPlayback } from "../../../../foundation/media/use-media-playback";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
+import SpaceMediaTimeline from "../../../../shared/ui/UiMediaTimeline.vue";
 import type { SpaceMediaPayload } from "../../model/nodes/capabilities";
-import { formatDurationMs } from "../format-duration";
-import { versionedMediaSource } from "../media-element-source";
-import type { SpaceMediaPlaybackState } from "../playback";
 import { mediaProviderDisplayName } from "../provider-display-name";
-import { useMediaPlayback } from "../use-media-playback";
-import SpaceMediaTimeline from "./SpaceMediaTimeline.vue";
 
 const WAVEFORM_BAR_COUNT = 52;
 

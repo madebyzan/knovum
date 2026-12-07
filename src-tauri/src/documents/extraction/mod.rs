@@ -1,3 +1,4 @@
+pub(crate) mod coverage;
 pub(crate) mod office;
 pub(crate) mod pdf;
 pub(crate) mod pdf_visuals;

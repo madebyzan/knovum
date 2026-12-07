@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
 
 import { deferred } from "../../../../shared/__tests__/support/deferred";
-import type { ConversationDraft } from "../../contracts/generated/ConversationDraft";
-import type { SaveConversationDraftRequest } from "../../contracts/generated/SaveConversationDraftRequest";
+import type { ConversationDraft } from "../../../../shared/contracts/generated/spaces/ConversationDraft";
+import type { SaveConversationDraftRequest } from "../../../../shared/contracts/generated/spaces/SaveConversationDraftRequest";
 
 const ipc = vi.hoisted(() => ({
   loadConversationDraft:

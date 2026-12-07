@@ -27,7 +27,7 @@ pub(super) fn import_markdown(
     }
     let raw = fs::read_to_string(source).map_err(|_| "Markdown must be valid UTF-8".to_owned())?;
     let text = match source.parent() {
-        Some(base_dir) => super::super::markdown_media::materialize_local_media(
+        Some(base_dir) => crate::documents::markdown_media::materialize_local_media(
             app,
             &raw,
             base_dir,

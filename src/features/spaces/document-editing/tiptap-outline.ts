@@ -2,7 +2,7 @@ import {
   headingActivationLine,
   isScrolledNearBottom,
   resolveActiveHeadingId,
-} from "../outline/heading-activation";
+} from "../model/reading/heading-activation";
 
 interface OutlineNode {
   type: { name: string };

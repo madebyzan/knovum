@@ -1,4 +1,4 @@
-import type { VideoInputMode } from "../../../../shared/contracts/generated/VideoInputMode";
+import type { VideoInputMode } from "../../../../shared/contracts/generated/ai/VideoInputMode";
 import { aspectRatioValue, type GeneratorRequest } from "./generator-kinds";
 import { modeAcceptsPictures, pictureBudget, type GeneratorSpec } from "./generator-spec";
 

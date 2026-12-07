@@ -1,309 +1,239 @@
-# Design
+---
+version: alpha
+name: Knovum Desktop Design System
+description: Local-first macOS-native desktop AI knowledge workbench design tokens and UI contracts backed by src/styles/tokens.css.
+colors:
+  primary: "#242529"
+  on-primary: "#FAFAFB"
+  accent: "#2563EB"
+  on-accent: "#FFFFFF"
+  accent-subtle: "#EDF3FE"
+  surface-chrome: "#EFEFF0"
+  surface-canvas: "#FAFAFB"
+  surface-raised: "#FFFFFF"
+  surface-muted: "#F6F6F8"
+  surface-panel: "#F9F9FB"
+  surface-control: "#EAEBED"
+  fg-primary: "#242529"
+  fg-secondary: "#5B5D66"
+  fg-tertiary: "#6B6D76"
+  success: "#15803D"
+  success-subtle: "#EDFBF2"
+  warning: "#B45309"
+  warning-subtle: "#FEF8EC"
+  danger: "#B91C1C"
+  danger-subtle: "#FEF2F2"
+typography:
+  display:
+    fontFamily: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", sans-serif
+    fontSize: 24px
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: -0.012em
+  title:
+    fontFamily: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", sans-serif
+    fontSize: 17px
+    fontWeight: 600
+    lineHeight: 1.29
+    letterSpacing: -0.012em
+  title-sm:
+    fontFamily: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", sans-serif
+    fontSize: 15px
+    fontWeight: 600
+    lineHeight: 1.33
+    letterSpacing: -0.012em
+  body-lg:
+    fontFamily: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", sans-serif
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 1.43
+  body:
+    fontFamily: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", sans-serif
+    fontSize: 13px
+    fontWeight: 400
+    lineHeight: 1.54
+  label:
+    fontFamily: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", sans-serif
+    fontSize: 13px
+    fontWeight: 500
+    lineHeight: 1.38
+  caption:
+    fontFamily: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", sans-serif
+    fontSize: 12px
+    fontWeight: 400
+    lineHeight: 1.33
+  caption-sm:
+    fontFamily: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", sans-serif
+    fontSize: 11px
+    fontWeight: 400
+    lineHeight: 1.27
+  mono:
+    fontFamily: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace
+    fontSize: 12px
+    fontWeight: 400
+    lineHeight: 1.5
+spacing:
+  unit: 4px
+  gutter: 8px
+  control-sm: 28px
+  control-md: 32px
+  control-lg: 36px
+  toolbar: 44px
+  setting-row-min: 52px
+  dialog-form: 460px
+  dialog-code: 540px
+  settings-max: 832px
+rounded:
+  control: 6px
+  section-inner: 9px
+  panel: 10px
+  dialog: 12px
+  pill: 999px
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.label}"
+    rounded: "{rounded.control}"
+    height: "{spacing.control-md}"
+  button-secondary:
+    backgroundColor: "{colors.surface-control}"
+    textColor: "{colors.fg-primary}"
+    typography: "{typography.label}"
+    rounded: "{rounded.control}"
+    height: "{spacing.control-md}"
+  button-accent:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    typography: "{typography.label}"
+    rounded: "{rounded.control}"
+    height: "{spacing.control-md}"
+  settings-section:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.fg-primary}"
+    typography: "{typography.body-lg}"
+    rounded: "{rounded.panel}"
+    height: "{spacing.setting-row-min}"
+  inset-code:
+    backgroundColor: "{colors.surface-muted}"
+    textColor: "{colors.fg-primary}"
+    typography: "{typography.mono}"
+    rounded: "{rounded.section-inner}"
+    padding: "{spacing.gutter}"
+  dialog-form:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.fg-primary}"
+    typography: "{typography.title-sm}"
+    rounded: "{rounded.dialog}"
+    width: "{spacing.dialog-form}"
+  dialog-code:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.fg-primary}"
+    typography: "{typography.title-sm}"
+    rounded: "{rounded.dialog}"
+    width: "{spacing.dialog-code}"
+  badge-accent:
+    backgroundColor: "{colors.accent-subtle}"
+    textColor: "{colors.accent}"
+    typography: "{typography.caption-sm}"
+    rounded: "{rounded.pill}"
+  badge-success:
+    backgroundColor: "{colors.success-subtle}"
+    textColor: "{colors.success}"
+    typography: "{typography.caption-sm}"
+    rounded: "{rounded.pill}"
+  notice-warning:
+    backgroundColor: "{colors.warning-subtle}"
+    textColor: "{colors.warning}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.control}"
+  alert-danger:
+    backgroundColor: "{colors.danger-subtle}"
+    textColor: "{colors.danger}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.control}"
+  window-chrome:
+    backgroundColor: "{colors.surface-chrome}"
+    textColor: "{colors.fg-secondary}"
+    typography: "{typography.label}"
+    height: "{spacing.toolbar}"
+    padding: "{spacing.gutter}"
+  workspace-canvas:
+    backgroundColor: "{colors.surface-canvas}"
+    textColor: "{colors.fg-primary}"
+    typography: "{typography.body}"
+    width: "{spacing.settings-max}"
+  muted-meta:
+    backgroundColor: "{colors.surface-panel}"
+    textColor: "{colors.fg-tertiary}"
+    typography: "{typography.caption-sm}"
+    rounded: "{rounded.control}"
+---
 
-## Source of truth
+# Knovum Desktop Design System
 
-- Status: Active
-- Last refreshed: 2026-10-08
-- Primary product surfaces: desktop knowledge-space shell, infinite canvas, object actions, editors, Inspector, one conversation surface, canvas-derived reusable workflows, contextual task feedback and Settings.
-- Evidence reviewed: `AGENTS.md`, `docs/spaces.md`, `docs/knowledge.md`, `docs/ui-system.md`, `docs/background-tasks.md`, `docs/system-architecture.md`, `docs/architecture.md`, `docs/naming-conventions.md`, `docs/oss-first.md`, `src/features/spaces/*`, `src-tauri/src/spaces/*`, `src-tauri/src/ai/*`, and `src-tauri/src/external_agents/*`.
+## Overview
 
-This file owns the product and interaction goals specified below. Current runtime, dependency and data contracts belong to [docs/system-architecture.md](docs/system-architecture.md), [docs/architecture.md](docs/architecture.md), [docs/knowledge.md](docs/knowledge.md) and [docs/spaces.md](docs/spaces.md).
+Knovum is a local-first desktop AI knowledge workbench designed to feel like a calm, precision-crafted native macOS instrument. Application chrome recedes behind cool-neutral surfaces, whisper-soft hairline strokes, and restrained typography so user knowledge—canvas nodes, documents, citations, and structured graphs—commands attention.
 
-The target conversation/workflow direction is described in this file's Information architecture and Knowledge Derivation sections. It does not declare an unverified redesign complete or supersede current persistence contracts. Visual rules belong to this file and [docs/ui-system.md](docs/ui-system.md).
+Runtime CSS variables live in `src/styles/tokens.css` and `src/styles/app.css`; reusable primitives live in `src/shared/ui/`. Every `surface-*`, `fg-*`, `stroke-*`, and `--knovum-*` reference in `src/` is mechanically verified by `scripts/checks/frontend-audit.mjs`, and this file is mechanically linted by `@google/design.md` (`designmd lint DESIGN.md`).
 
-Changes to conversation history, contextual workflow editing and external-tool configuration need implementation evidence against the current owning contracts. Product goals are distinct from completed platform acceptance.
+## Colors
 
-## Brand
+All semantic color tokens automatically adapt between light mode, `:root[data-theme="dark"]`, high-contrast mode (`prefers-contrast: more`), and inactive window states (`data-window-active="false"`). Never hardcode raw hex values in `.vue` files or invent unverified token names.
 
-- Personality: thoughtful, capable, calm, spatial and quietly intelligent.
-- Trust signals: visible source boundaries, reversible actions, explicit progress, traceable AI output, local-first processing where available, and stable desktop behavior.
-- Avoid: AI spectacle, chat-first product framing, model marketplaces as primary navigation, dashboard-card layouts, unexplained automation, decorative graph complexity and generated content presented as established fact.
+- **Solid Neutral Ink (`bg-surface-inverse` / `text-fg-inverse`):** Primary committing buttons use charcoal on light and off-white on dark, marking the single primary action without painting accent blue everywhere.
+- **Signal Blue Accent (`bg-surface-accent` / `text-fg-accent` / `border-stroke-accent`):** Reserved strictly for keyboard focus rings (`border-stroke-focus`), active switches, selections (`bg-surface-selected`), links, and subtle active-protocol badges (`bg-surface-accent-subtle`).
+- **Surface Layers (`bg-surface-chrome`, `bg-surface-canvas`, `bg-surface-raised`, `bg-surface-muted`, `bg-surface-panel`, `bg-surface-control`):** Window sidebar → page canvas → raised Settings cards → borderless muted insets (code blocks, endpoint rows, collapsible disclosures) → interactive control fills (`hover:bg-surface-control-hover`).
+- **Ink & Hairline Strokes (`text-fg-primary`, `text-fg-secondary`, `text-fg-tertiary`, `border-stroke-default`, `border-stroke-divider`, `border-stroke-strong`):** Three-step readable ink hierarchy paired with subtle translucent borders.
+- **Functional States:** `bg-surface-success-subtle` / `text-fg-success` for running/allowed states; `bg-surface-warning-subtle` / `border-stroke-warning` / `text-fg-warning` for calm important reminders (such as one-time token notices); `bg-surface-danger-subtle` / `border-stroke-danger` / `text-fg-danger` strictly for validation errors, failed runtime states, and destructive actions.
 
-## Product goals
+## Typography
 
-- Goals:
-  - Make a Space a durable environment in which people capture, understand, connect, transform and reuse knowledge.
-  - Let existing knowledge produce new knowledge through explicit, traceable derivations.
-  - Preserve the relationship between an output, its source material and the operation that produced it.
-  - Keep the canvas useful for thinking and recall rather than turning it into a generic workflow builder.
-- Non-goals:
-  - Recreating ComfyUI or exposing provider execution graphs as the default product experience.
-  - Becoming a generic prompt playground, media editor or provider chat client.
-  - Treating every generated artifact as verified knowledge or evidence.
-  - Hiding long-running work, silently replacing source material or creating uncontrolled canvas clutter.
-- Success signals:
-  - Users can create a useful derivative without leaving the knowledge context that motivated it.
-  - Every derivative can answer “what did this come from?” and “how was it produced?”.
-  - Long work gives immediate, continuous and cancel-aware feedback through the canvas and Task Center.
-  - Derived resources remain editable, searchable, movable, exportable and usable as inputs to later work.
+Knovum uses native OS sans (`font-sans`) for chrome and prose, and native monospace (`font-mono`) strictly for ports, URLs, token prefixes, JSON payloads, and CLI commands. Always add `tabular-nums` to ports, counters, timestamps, and countdowns.
 
-## Personas and jobs
+- **Scale:** `text-display` (hero metrics) → `text-title` (Settings `<h1>`, `tracking-title`) → `text-title-sm` (section & dialog titles) → `text-body-lg` (`PreferenceField` labels) → `text-body` (pane descriptions) → `text-label` (buttons, tabs, inputs, list titles) → `text-caption` (setting descriptions, dialog form labels, code blocks) → `text-caption-sm` (badges, inline errors, timestamps, helper hints).
+- **Adaptive sizing:** All text tokens scale via `:root[data-text-size="small|default|large"]` in `src/styles/tokens.css`.
 
-- Primary personas: knowledge workers, researchers, creators, product teams and individuals building a long-lived body of mixed-media knowledge.
-- User jobs:
-  - Capture source material without deciding its final structure up front.
-  - Understand and synthesize selected material.
-  - Turn knowledge into a better representation for the next task: document, diagram, image, audio, video, transcript or structured object.
-  - Inspect sources and revise AI-assisted artifacts without blocking their use behind ceremonial approval.
-  - Trace a result back to the exact resources and revisions that shaped it.
-- Key contexts of use: focused desktop work, large mixed-media Spaces, offline/local processing, provider-backed generation, keyboard-driven inspection and direct canvas manipulation.
+## Layout
 
-## Information architecture
+- **Settings Navigation (5 Balanced Groups):** `general` (外观/通知/快捷键), `ai` (模型路由/AI 服务商/本地模型/音色管理), `integrations` (桌面 Agent/扩展/本地接入), `data` (备份/对象存储/已归档空间), `information` (AI 用量/关于).
+- **Content Measure & Rhythm:** Settings panes center inside `max-w-208` (`832px`) with `px-10 pt-10 pb-20` and `space-y-6` section rhythm; intro paragraphs cap at `max-w-2xl`.
+- **Density Tokens:** Always bind control heights and setting rows to `--knovum-control-height-sm`, `--knovum-control-height-md`, `--knovum-control-height-lg`, and `--knovum-setting-min-height` so compact/comfortable preferences stay synchronized.
+- **Progressive Disclosure:** Collapse secondary/advanced allowlists when empty and consolidate peer lists (such as Clients and Activity Logs) into Knovum's native `TabsList` bar instead of stacking tall empty cards.
 
-- Primary navigation: the Spaces sidebar selects a Space or its internal navigator; the unified toolbar owns canvas and application-level actions. Settings is a temporary route, not a peer product module.
-- Core routes/screens: Space canvas, Source Reader (reading + node details), full Note/Markdown editor, Conversation sidebar, Knowledge Health, Task Center and Settings.
-- Conversations have one history, message timeline and composer. Grounded retrieval is a conversation
-  capability; API models and desktop Agents are execution targets with distinct session behavior.
-- Planned reusable workflows (roadmap) would be captured from actual canvas derivations and applied to new selections without adding a separate automation shell. External-tool connections belong in Settings.
-- Task progress and required decisions appear at the initiating message or canvas result, with the existing
-  Task Center providing a shared projection. There is no separate Run Center or Automation destination.
-- Content hierarchy:
-  1. A Space is the durable knowledge boundary.
-  2. Resources and Knowledge Objects are the durable semantic material.
-  3. Relations express meaning between items.
-  4. Derivations record transformations that create new resources from existing material.
-  5. Sections, Groups, Saved Views and projections organize or reveal the same knowledge without owning it.
+## Elevation & Depth
 
-## Design principles
+Depth relies on tonal layering and crisp hairlines rather than heavy drop shadows.
 
-### Knowledge is the product; AI is a capability
+- **Shadows:** `--shadow-control` on buttons and active segmented pills; `--shadow-panel` on floating panels; `--shadow-popover` on menus/selects (`material-overlay` frosted backdrop); `--shadow-dialog` on modal overlays.
+- **Stacking Bands (`src/shared/ui/ui-classes.ts`):** Dialogs `z-40`/`z-50`, dictation `z-60`, confirmations `z-80`/`z-90`, tooltips `z-100`.
+- **Canvas Invariant:** Canvas node surfaces must never use `material-overlay`, `shadow-popover`, or `shadow-dialog` (enforced by `scripts/checks/frontend-audit.mjs`).
+- **Motion:** Use `--ease-standard` (`cubic-bezier(0.22, 0.72, 0, 1)`) at `100ms`–`150ms` for controls; global `prefers-reduced-motion` disables transitions automatically.
 
-Start from the user’s selected knowledge and intended outcome. Do not make provider, model or prompt selection the primary interaction.
+## Shapes
 
-### Create from context
-
-Generation begins from one or more selected resources, a Section or an explicit Space scope. Blank-prompt creation may exist for authored content, but it is not the default entry to Knowledge Derivation.
-
-### Ask for an intent, not a modality
-
-Present meaningful actions such as **Summarize**, **Explain**, **Compare**, **Visualize**, **Extract**, **Remove background**, **Create subtitles** or **Turn into a presentation**. The output format follows the intent and remains visible before execution.
-
-Reusable generation parameters are **Generation Presets**. Multi-step knowledge production is expressed as a **Creation Workflow**: a small versioned graph with explicit step inputs and outputs. Workflows must keep intermediate resources visible when they remain useful knowledge, expose one coherent task state, and preserve Provenance for every produced resource.
-
-### Every result returns to the Space
-
-A successful derivation creates a normal durable resource near its inputs, connects it with semantic lineage and makes it available to search, editing, export and future derivations.
-
-### Lineage is visible, detail is progressive
-
-The canvas shows a quiet `derives-from` relation. The Inspector reveals source revisions, operation, parameters, engine/model, timestamps and status. Execution details do not permanently occupy canvas chrome.
-
-### Generated does not mean true
-
-Generated media may be an illustration, simulation or transformation rather than evidence. Generated identity and provenance stay visible; durable factual or semantic mutations must pass the strict KnowledgeChangeSet contract and commit atomically.
-
-### Progress is part of the result
-
-Long work must acknowledge immediately. A pending derivative reserves the eventual output position, shows a human-readable stage and remains synchronized with Task Center. The application must not freeze while leaving the user without feedback.
-
-### A derivation must strengthen the knowledge space
-
-A new output is justified only when it improves understanding, expression, reuse or transformation of knowledge already present in the Space. Generation must preserve source scope, lineage and source revisions. A result that cannot be searched, edited, related, inspected or used as a later input is an export utility, not a Knowledge Derivation.
-
-### The canvas shows knowledge, not execution plumbing
-
-The canvas may reveal source-to-result lineage and a compact pending state, but it does not expose model nodes, samplers, codecs or provider request graphs as ordinary knowledge objects. Reusable sequences become named Workflows captured from recorded derivations. The existing canvas previews their resources and steps; contextual panels edit input bindings, parameters and outputs. Template editing has separate draft and undo state and does not create ordinary Space nodes or a second canvas engine.
-
-### Tradeoffs
-
-- Prefer discoverable, typed `SpaceAction` families with focused contextual surfaces over a single
-  universal “AI process” action.
-- Prefer durable lineage and inspectability over instant but disposable generation.
-- Prefer a quiet canvas with collapsible lineage over displaying the complete execution graph.
-- Keep Workflow as a reusable, typed derivation definition while keeping one-click object operations direct;
-  not every click creates a Run or Workflow instance. Arbitrary scripts, scheduling and general programming
-  controls are outside the target workflow product.
-
-## Visual language
-
-- Color: semantic low-chroma roles from `src/styles/tokens.css`; accent is reserved for selection, focus, active progress and primary actions.
-- Typography: compact desktop roles from `docs/ui-system.md`; readable content remains visually stronger than operation metadata.
-- Spacing/layout rhythm: dense but calm; derivative outputs use the same type-specific canvas geometry as ordinary resources.
-- Shape/radius/elevation: flat canvas objects, stable hairlines and restrained overlays; pending and completed derivatives must not appear as dashboard cards.
-- Motion: short positional continuity from pending result to completed resource; no celebratory or decorative generation animation.
-- Imagery/iconography: use the existing icon library and content-first resource previews. AI identity may appear in metadata, never as a competing visual theme.
+- **Controls & Inputs (`rounded-md`, `6px`):** Buttons, inputs, selects, dropdown menu items, and segmented tabs.
+- **Panels & Settings Sections (`rounded-panel`, `10px`):** Grouped preference sections, popovers, and submenus.
+- **Dialogs (`rounded-xl`, `12px`):** Modal containers via `UiDialog.vue`.
+- **Status Pills (`rounded-full`):** Compact live status indicators (with a `size-1.5` semantic dot) in `UiSettingsHeaderActions`.
 
 ## Components
 
-### Extension settings
+Always compose from `src/shared/ui/` before creating bespoke markup:
 
-- Extensions uses three keyboard-navigable tabs: Plugins, Skills and Connectors. Each tab has one compact heading, supporting purpose text and a primary action.
-- Installed plugins are the default view. Discovery is a separate browse view; catalog management and manual installation are explicit secondary actions, not permanent forms above installed content.
-- Lists use quiet grouped surfaces, recognizable icons, names, descriptions and restrained provenance metadata. Enablement uses `UiSwitch`; search uses `UiSearchInput`. Long paths, revisions and digests belong in expandable details.
-- Creation, package review and focused editing use `UiDialog`; service configuration, accounts and tools are progressively disclosed. Destructive removal uses the shared confirmation flow.
-- Reuse `UiButton`, `UiInput`, `UiSelect`, `UiTextarea`, `UiCheckbox`, `UiBadge` and existing menus. Extensions owns its domain-specific list rows; no new global component or token layer is required.
-- Loading, empty lists, no search results and errors have distinct states. Busy operations prevent conflicting changes; closing an installation review cannot dismiss an in-progress commit.
-- Verify light/dark appearance, narrow desktop widths, keyboard tabs/selects, source preview and cancel/confirm behavior with localized content.
+- **`UiButton.vue`:** `primary` for the single committing action, `secondary` for sibling toolbar buttons, `ghost` for dialog Cancel buttons and quiet utilities, `danger` / `dangerSubtle` for destructive confirmations.
+- **`UiDialog.vue`:** Form modals stay tight (`max-w-[460px]`, single-column `space-y-4`, quiet `text-caption font-medium text-fg-secondary` field labels, autofocus primary input, `variant="ghost"` cancel). Code/JSON snippet modals use `max-w-[540px]`. Never stretch 3-field forms to `720px`.
+- **`UiSettingsSection.vue` + `PreferenceField.vue` + `UiSettingsHeaderActions.vue`:** Keep `PreferenceField` rows clean without left icons. Place live pane status or pane-level actions in `UiSettingsHeaderActions` aligned with `<h1>`. Use borderless `bg-surface-muted/60` inset strips (`divide-stroke-divider`) for live endpoints—never bordered cards nested inside a card.
+- **`UiSegmentedTabs.vue` vs `UiSelect.vue`:** Use `UiSegmentedTabs` for 2-option binary switches with a quiet 1-line hint below—never oversized blue-bordered radio cards. Use `UiSelect` (with built-in `option.description`) for 3+ options or labels that lengthen in European locales.
+- **`UiDropdownMenu.vue`:** Keep list rows to a crisp 2-line hierarchy with at most one primary inline action plus a `⋯` dropdown menu (`separator: true` before `destructive: true` items) instead of 4–5 adjacent icon buttons.
+- **Code & API Previews:** Anchor `UiCopyButton` inside the top-right corner of the code frame. Put parameter hints as inline `//` comments in the displayed preview while copying strict valid JSON/commands.
 
-- Existing components to reuse: Space selection bar and menus, canvas node frames, relation rendering, Inspector sections, editor surfaces, Knowledge history and shared Task Center.
-- New/changed components:
-  - **Create from selection** contextual action surface.
-  - **Derivation action picker** grouped by user intent, filtered by selected input capabilities.
-  - **Pending derivative node** occupying the output’s future canvas position.
-  - **Derivation details** Inspector section for lineage, execution and source-freshness information.
-  - **Lineage controls** for reveal, collapse, compare, rerun and inspect sources.
-  - **Canvas Workflow capture and reuse** with typed inputs, explicit binding and contextual parameter editing.
-  - **Conversation surface** with one history and composer, visible resource context, citations and task messages.
-  - **Contextual task feedback** with cancellation, required input and selective retry, projected into Task Center.
-  - **Connection diagnostics** for model, external Agent and external tool bindings.
-- Variants and states: ready, configuring, queued, running, cancelling, failed, completed and superseded.
-- Token/component ownership: Spaces owns derivation orchestration and canvas presentation; Foundation owns only existing cross-feature task and integration policy; reusable processing engines live behind explicit neutral desktop capabilities rather than feature-to-feature imports.
+## Do's and Don'ts
 
-## Accessibility
-
-- Target standard: WCAG 2.2 AA for WebView interfaces while preserving desktop conventions.
-- Keyboard/focus behavior: every derivation action, configuration field, cancel/retry control and lineage inspection path is keyboard reachable with visible focus. Application commands use `AppCommand`, not feature-level global key listeners.
-- Contrast/readability: progress, generated identity and relation meaning must not depend on color alone.
-- Screen-reader semantics: pending resources expose action name, stage and progress; completed resources announce type, title and source count; lineage controls describe direction explicitly.
-- Reduced motion and sensory considerations: positional continuity becomes an immediate state replacement when reduced motion is enabled; indefinite spinners always include text that identifies the stage.
-
-## Responsive behavior
-
-- Supported breakpoints/devices: macOS and Windows desktop windows; the product is not designed as a mobile web application.
-- Layout adaptations: narrow windows prioritize canvas/editor content and move derivation detail into the existing Inspector or modal configuration surface without duplicating the workflow.
-- Touch/hover differences: hover may reveal affordances, but every action remains available through selection and keyboard paths; no essential action depends on a narrow hover target.
-
-## Interaction states
-
-- Loading: create the pending derivative immediately, keep the source available and report a meaningful stage such as “Preparing sources”, “Removing background” or “Rendering subtitles”.
-- Empty: explain which selection or source type is required; do not show an empty model playground.
-- Error: retain the failed pending derivative with a concise reason, inspectable details and retry/remove actions. Never create a false completed resource.
-- Success: replace the pending node in place with the durable result, preserve spatial continuity and reveal a quiet lineage relation.
-- Disabled: explain the unmet capability, configuration or source requirement at the action boundary.
-- Offline/slow network: local transformations remain available; provider-backed actions state that a connection is required before starting and preserve configuration if interrupted.
-
-## Content voice
-
-- Tone: direct, calm and outcome-oriented.
-- Terminology:
-  - Use **Create from selection** for the entry point.
-  - Use **Derivation** in details and product documentation.
-  - Use the concrete action name during execution.
-  - Use **Source** and **Derived resource** for lineage endpoints.
-  - Use **Workflow** only for a reusable, user-named derivation configuration or sequence.
-- Microcopy rules:
-  - Describe the result before the engine: “Create a subtitled copy”, not “Run FFmpeg”.
-  - Name where the result will go: “A new image will be added beside the original”.
-  - Distinguish **Generated**, **Source changed** and **Failed** without implying factual confidence.
-  - Never use a generic “Processing…” when a real stage is known.
-
-## Implementation constraints
-
-- Framework/styling system: Tauri 2, Vue 3 Composition API with `<script setup lang="ts">`, a feature-local Konva canvas adapter, Tailwind CSS v4 semantic utilities, Reka primitives and Oxc tooling.
-- Design-token constraints: `src/styles/tokens.css` remains the only token source; derivation UI extends existing Space and Task Center roles.
-- Performance constraints: opening configuration and creating pending feedback must not wait for heavy parsing, model loading or Rust processing. Long jobs run outside the WebView main thread and stream progress through Tauri Channels.
-- Compatibility constraints: no generic fallback, dual-write path or old-format runtime reader.
-  Unsupported inputs or unavailable required infrastructure fail visibly at the action boundary.
-- Test/screenshot expectations: capability filtering, immediate pending feedback, cancellation, failure retention, successful in-place replacement, lineage creation, keyboard operation and large-canvas behavior require regression coverage. Visual changes follow the existing desktop language and need representative macOS/Windows verification.
-
-## Knowledge Derivation contract
-
-Knowledge Derivation is the product capability by which one or more Space resources produce a new durable resource.
-
-### Conceptual model
-
-- **Resource**: source material or a generated/transformed output that can participate in later knowledge work.
-- **Derivation**: a structured immutable record of one completed or attempted transformation. It records input resources and revisions, typed input roles, action identity and version, bounded parameters, engine/model identity, actor, timestamps, status and output resource IDs.
-- **Relation**: the semantic `derives-from` edge connecting each output to its inputs.
-- **Provenance**: evidence supporting a Knowledge claim or relation. Provenance is not reused as the transformation audit log.
-- **KnowledgeChangeSet**: a temporary, validated set of factual or semantic operations committed atomically by Rust.
-- **Workflow**: a user-owned, versioned definition extracted from replayable derivations over registered
-  SpaceActions, with explicit resource inputs, step dependencies, parameters and outputs. Runtime execution
-  binds fresh resources and exact targets; ordinary canvas relations do not become executable steps.
-
-### Action families
-
-| Intent          | Representative actions                                 | Typical output                               |
-| --------------- | ------------------------------------------------------ | -------------------------------------------- |
-| Understand      | summarize, explain, compare, extract structure         | Note, Markdown, Knowledge Objects            |
-| Visualize       | diagram, concept image, storyboard                     | Image or presentation resource               |
-| Transform media | remove background, resize, transcode, create subtitles | Derived image, audio, video or subtitle file |
-| Re-express      | turn into document, presentation, narration or video   | Document or media resource                   |
-| Synthesize      | combine selected sources into a report, brief or plan  | Note, Markdown or exported document          |
-
-Every action declares one stable capability contract:
-
-- accepted source kinds and minimum source count;
-- required knowledge state and source revisions;
-- user intent and bounded configuration;
-- local or provider-backed execution ownership;
-- output resource kind and generated identity;
-- progress stages and cancellation ownership;
-- persisted engine/action version and non-secret reproducibility metadata.
-
-The UI derives action availability from this contract. Components must not duplicate capability rules with unrelated condition chains.
-
-### Knowledge trust states
-
-The resource lifecycle and the epistemic lifecycle are related but distinct:
-
-| State                   | Meaning                                                                 | Canvas treatment                                       |
-| ----------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------ |
-| Pending                 | An output identity and position are reserved; no completed resource yet | Type-aware placeholder with named stage and progress   |
-| Completed deterministic | A local transformation finished without introducing semantic claims     | Normal resource with lineage                           |
-| Generated               | Provider-generated artifact exists and records its exact inputs         | Normal editable resource with quiet generated marker   |
-| Superseded              | A newer derivative replaces this result for the same purpose            | Preserved history, de-emphasized lineage               |
-| Failed                  | The attempt ended without a valid output                                | Inspectable failed placeholder with retry/remove paths |
-
-Editing a generated document creates a new current revision while preserving its derivation lineage. Resource use is immediate; epistemic acceptance exists only when content proposes durable Knowledge-claim mutations.
-
-### Cross-modality product model
-
-Knowledge Derivation is modality-independent at the product level and modality-specific at the engine boundary:
-
-| Source knowledge                         | Intent                     | Durable result                            |
-| ---------------------------------------- | -------------------------- | ----------------------------------------- |
-| One or more text/media/document sources  | Summarize or synthesize    | Cited Markdown draft                      |
-| Structured concepts or selected passages | Visualize                  | Explanatory image with generated identity |
-| Image                                    | Remove background          | Transparent PNG                           |
-| Video + current token-timed transcript   | Create subtitles           | Subtitle resource and/or burned-in video  |
-| Text, images and storyboard knowledge    | Create video               | Generated video plus production metadata  |
-| Document or transcript                   | Re-express as presentation | Presentation resource with source lineage |
-
-The shared product contract stops at intent, source identity, result identity, lineage and progress. Prompt construction, media processing and document rendering remain separate action-owned modules.
-
-### Canvas behavior
-
-1. The user selects compatible resources and chooses **Create from selection**.
-2. The action picker shows only actions whose input contract is satisfied.
-3. Configuration explains the intended output, source scope and whether processing is local or provider-backed.
-4. Starting creates a pending derivative beside the primary source or adjacent to the selection bounds.
-5. Progress updates the pending node and Task Center from the same feature-owned job state.
-6. Success replaces the pending node in place and creates structured derivation records plus `derives-from` relations atomically.
-7. Failure retains an inspectable failed state without creating semantic lineage to a nonexistent output.
-8. The user may inspect, edit, compare, rerun, save as Workflow or use the result as a new derivation input.
-
-Placement uses the measured bounds of the full source selection. A single-source result appears beside that source; a multi-source result appears beside the selection bounds. Pending and completed forms share one node identity and geometry so success never jumps to a different position. Lineage edges are created only when the output transaction completes.
-
-### Configuration behavior
-
-- Immediate actions with one obvious outcome may start directly from the contextual menu.
-- Provider-backed or meaningfully branching actions open a compact configuration dialog before creating the pending output.
-- The first screen describes the outcome and source scope; provider/model controls are secondary advanced settings.
-- Required infrastructure is checked before the job starts. Missing AI configuration, unavailable bundled runtime or stale source knowledge produces a specific disabled reason.
-- Closing configuration makes no persistent changes. Cancelling a running job is owned by the action engine and leaves an inspectable failed/cancelled operational record according to that action contract.
-
-### Lineage presentation
-
-- `derives-from` points from the output resource to every source resource.
-- One primary source may own default spatial placement, but it does not replace the complete input set.
-- Dense multi-source lineage collapses visually into a quiet bundle while preserving individual relations in the Inspector.
-- Selecting a derivative provides **Reveal sources**, **Compare with source**, **Rerun** and **Inspect derivation** when those actions are meaningful.
-- Generated content never cites the derivative itself as evidence for claims inherited from its sources.
-
-### Initial vertical slices
-
-1. Image background removal: image → transparent PNG beside the source.
-2. Subtitle production: video → transcript knowledge → editable subtitle resource → optional subtitled video copy.
-3. Grounded document synthesis: selected sources → cited editable Markdown/Note → durable document.
-4. Knowledge visualization: selected concepts and sources → explicitly labelled explanatory image or diagram.
-5. Knowledge deliverables: selected semantic knowledge → editable outline/script → DOCX, PPTX or generated video, with optional image references.
-
-## Open questions
-
-- [ ] Audit each derivation action against the durable execution and Workflow contracts in `docs/system-architecture.md` and `docs/spaces.md`: exact normalized parameters, named inputs/outputs, revision semantics and non-secret execution evidence / Spaces + Foundation / implementation evidence.
-- [x] Generated documents remain directly usable artifacts; durable Knowledge-claim mutations use strict KnowledgeChangeSet validation, atomic commit and provenance presentation.
-- [ ] Decide when multiple source relations collapse into one lineage bundle on dense canvases / Spaces design / large-canvas readability.
-- [x] DOCX uses `docx-rs`, PDF uses the official Typst compiler/PDF exporter through a pinned embedding adapter, and PPTX uses the Rust document-generation engine. All three remain derived delivery artifacts rather than editable knowledge sources.
-- [x] Published Workflow definitions are immutable and versioned; saved bindings and durable Runs are
-      included in the `.knovumspace` contract.
+- **Do** validate every edit with `node scripts/checks/frontend-audit.mjs --changed` and `designmd lint DESIGN.md`.
+- **Do** use `src/shared/ui/use-pointer-drag.ts` for pointer-based drag gestures instead of HTML5 drag-and-drop.
+- **Do** style one-time reminders after a successful action with calm amber (`bg-surface-warning-subtle`) rather than red danger styling.
+- **Don't** invent non-existent Tailwind tokens (`bg-surface-subtle`, `text-fg-muted`, `rounded-control`, `--knovum-control-height`).
+- **Don't** add permanent disabled Save buttons next to inline settings inputs—commit on Enter/blur or reveal Save only when dirty.
+- **Don't** stack multiple tall empty-state boxes on one screen; use compact empty states (`py-9 px-6`) with direct CTA buttons or native `TabsList` views.

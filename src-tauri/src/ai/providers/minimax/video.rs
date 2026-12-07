@@ -44,7 +44,10 @@ impl VideoGenerationCapability for MiniMaxVideoAdapter {
                 .map_err(response::provider_error)?;
             if !submission_response.status().is_success() {
                 let error_text = response::read_text(submission_response).await?;
-                return Err(AppError::new("provider_request_failed", error_text));
+                return Err(AppError::new(
+                    crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+                    error_text,
+                ));
             }
 
             let submission: Value =
@@ -84,7 +87,10 @@ impl VideoGenerationCapability for MiniMaxVideoAdapter {
                 .map_err(response::provider_error)?;
             if !query_response.status().is_success() {
                 let error_text = response::read_text(query_response).await?;
-                return Err(AppError::new("provider_request_failed", error_text));
+                return Err(AppError::new(
+                    crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+                    error_text,
+                ));
             }
 
             let job: Value =
@@ -145,7 +151,7 @@ fn parse_status(status: &str) -> AppResult<MiniMaxTaskStatus> {
         "Processing" => Ok(MiniMaxTaskStatus::Processing),
         "Preparing" | "Queueing" => Ok(MiniMaxTaskStatus::Pending),
         _ => Err(AppError::new(
-            "invalid_response",
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
             "MiniMax returned an unknown video task status",
         )),
     }

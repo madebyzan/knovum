@@ -8,15 +8,15 @@ import AiReadinessNotice from "../../../../foundation/ai/AiReadinessNotice.vue";
 import { canRunAction } from "../../../../shared/contracts/action-availability";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
-import { CANVAS_ACTION_BUTTON_CLASSES } from "../../canvas/presentation/canvas-action-classes";
-import { imageActionHelp } from "../../canvas/presentation/images/image-action-help";
-import { useImageDerivationActions } from "../../canvas/presentation/images/use-image-derivation-actions";
+import { CANVAS_ACTION_BUTTON_CLASSES } from "../../canvas/host/presentation/canvas-action-classes";
 import {
   NODE_ACTION_LABEL_CLASS,
   nodeActionLabelState,
-} from "../../canvas/presentation/selection/node-action-label";
+} from "../../canvas/host/presentation/selection/node-action-label";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";
+import { imageActionHelp } from "./canvas/image-action-help";
+import { useImageDerivationActions } from "./canvas/use-image-derivation-actions";
 import SpaceImageExecutionSelect from "./SpaceImageExecutionSelect.vue";
 
 const props = defineProps<{

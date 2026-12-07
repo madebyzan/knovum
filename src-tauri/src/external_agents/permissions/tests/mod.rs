@@ -80,8 +80,8 @@ fn full_access_mode_must_be_advertised_and_never_silently_substituted() {
 /// dies with "full-access session mode is unavailable" the moment this vocabulary drifts.
 #[test]
 fn trusted_session_modes_match_the_launched_adapter_vocabulary() {
-    use crate::ai::contracts::ExternalAgentKind;
     use crate::external_agents::registry::trusted_session_mode;
+    use crate::external_agents::ExternalAgentKind;
 
     assert_eq!(
         trusted_session_mode(ExternalAgentKind::Codex),

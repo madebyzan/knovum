@@ -5,9 +5,9 @@ import type { Space } from "../../model/space";
 import { createSpaceState } from "../../session/session-state";
 import type { loadSpaceSessionProjection } from "../../session/space-projection";
 import { createSpaceSessionContext } from "../../session/space-session-composition";
-import type { SpaceSessionContext } from "../space-session-context";
-import { restoreWorkbench } from "../workbench-restore-actions";
-import type { WorkbenchSession } from "../workbench-session";
+import type { SpaceSessionContext } from "../../session/space-session-context";
+import { restoreWorkbench } from "../../session/workbench-restore-actions";
+import type { WorkbenchSession } from "../../session/workbench-session";
 
 type Projection = Awaited<ReturnType<typeof loadSpaceSessionProjection>>;
 const repository = vi.hoisted(() => ({
@@ -15,7 +15,7 @@ const repository = vi.hoisted(() => ({
   markSpaceOpened: vi.fn<(spaceId: string) => Promise<void>>(),
 }));
 vi.mock("../../session/space-projection", () => ({ loadSpaceSessionProjection: repository.load }));
-vi.mock("../space-operations", () => ({ markSpaceOpened: repository.markSpaceOpened }));
+vi.mock("../../session/space-operations", () => ({ markSpaceOpened: repository.markSpaceOpened }));
 
 const SESSION_KEY = "knovum.workspace.workbench";
 const emptyProjection: Projection = {

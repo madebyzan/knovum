@@ -71,7 +71,7 @@ impl VideoGenerationCapability for SiliconFlowVideoAdapter {
             // A 200 with no `requestId` carries the platform's own reason.
             let task_id = submission_response.request_id.ok_or_else(|| {
                 AppError::new(
-                    "invalid_response",
+                    crate::foundation::app_error::AppErrorCode::InvalidResponse,
                     submission_response
                         .message
                         .unwrap_or_else(|| "SiliconFlow returned no requestId".to_string()),
@@ -135,7 +135,10 @@ pub(super) fn parse_status(job: StatusResponse) -> AppResult<VideoGenerationStat
                 .and_then(|results| results.videos.into_iter().next())
                 .map(|video| video.url)
                 .ok_or_else(|| {
-                    AppError::new("invalid_response", "SiliconFlow returned no video url")
+                    AppError::new(
+                        crate::foundation::app_error::AppErrorCode::InvalidResponse,
+                        "SiliconFlow returned no video url",
+                    )
                 })?;
             Ok(VideoGenerationStatus::Succeeded { video_url })
         }
@@ -147,7 +150,7 @@ pub(super) fn parse_status(job: StatusResponse) -> AppResult<VideoGenerationStat
                 .unwrap_or_else(|| "SiliconFlow video task failed".to_string()),
         }),
         unknown => Err(AppError::new(
-            "invalid_response",
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
             format!("SiliconFlow returned an unknown video status: {unknown}"),
         )),
     }

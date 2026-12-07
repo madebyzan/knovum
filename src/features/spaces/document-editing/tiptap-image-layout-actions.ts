@@ -2,10 +2,10 @@ import type { Editor } from "@tiptap/core";
 import type { Node as ProseMirrorNode, Schema } from "@tiptap/pm/model";
 import { TextSelection } from "@tiptap/pm/state";
 
-import type { EditorialSplitSide } from "../../../shared/ui/editorial-split";
-import { parseImageCardCaption } from "../../../shared/ui/image-group-layout";
-import { isVideoMediaUrl } from "../../../shared/ui/markdown-media";
-import type { ImageContent } from "./tiptap-images";
+import type { EditorialSplitSide } from "../../../shared/rich-content/editorial-split";
+import { parseImageCardCaption } from "../../../shared/rich-content/image-group-layout";
+import { isVideoMediaUrl } from "../../../shared/rich-content/markdown-media";
+import type { ImageContent } from "../rich-text/tiptap-images";
 
 interface TopLevelBlock {
   readonly node: ProseMirrorNode;

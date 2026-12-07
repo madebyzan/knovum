@@ -107,7 +107,10 @@ async fn follow_from(pool: &SqlitePool, message_id: &str, relative: &str) -> Opt
     match deliverable(pool, &message, Path::new(relative)).await {
         Ok(deliverable) => Some(deliverable),
         Err(error) => {
-            assert_eq!(error.code, "conversation_link_unavailable");
+            assert_eq!(
+                error.code,
+                crate::foundation::app_error::AppErrorCode::ConversationLinkUnavailable
+            );
             None
         }
     }

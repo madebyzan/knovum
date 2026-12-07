@@ -1,10 +1,10 @@
 import { cloneDeep } from "es-toolkit";
 
-import type { AgentExtensionSelection } from "../../../shared/contracts/generated/AgentExtensionSelection";
-import type { TaskTarget } from "../../../shared/contracts/generated/TaskTarget";
-import type { Conversation } from "../contracts/generated/Conversation";
-import type { ConversationAttachment } from "../contracts/generated/ConversationAttachment";
-import type { SubmitConversationTaskRequest } from "../contracts/generated/SubmitConversationTaskRequest";
+import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
+import type { AgentExtensionSelection } from "../../../shared/contracts/generated/extensions/AgentExtensionSelection";
+import type { Conversation } from "../../../shared/contracts/generated/spaces/Conversation";
+import type { ConversationAttachment } from "../../../shared/contracts/generated/spaces/ConversationAttachment";
+import type { SubmitConversationTaskRequest } from "../../../shared/contracts/generated/spaces/SubmitConversationTaskRequest";
 
 interface ConversationTaskRequestInput {
   spaceId: string | undefined;

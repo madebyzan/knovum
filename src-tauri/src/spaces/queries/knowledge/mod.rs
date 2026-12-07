@@ -18,12 +18,6 @@ pub struct KnowledgeQueryRequest {
     current_only: bool,
 }
 
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct GlobalKnowledgeSearchRequest {
-    query: String,
-}
-
 #[tauri::command]
 pub async fn list_knowledge_chunks<R: Runtime>(
     app: AppHandle<R>,
@@ -71,14 +65,6 @@ pub(crate) async fn search_space<R: Runtime>(
         node_ids,
     )
     .await
-}
-
-#[tauri::command]
-pub async fn search_knowledge_global<R: Runtime>(
-    app: AppHandle<R>,
-    request: GlobalKnowledgeSearchRequest,
-) -> Result<Vec<Value>, AppError> {
-    Ok((search_global(&app, &request.query).await)?)
 }
 
 pub(crate) async fn search_global<R: Runtime>(

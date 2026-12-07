@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-import { spaceMediaAnalysisSchema } from "../../../media/schema/analysis";
-import { spaceMediaKnowledgeSchema, type SpaceMediaKnowledge } from "../../../media/schema/knowledge";
-import { spaceMediaOriginSchema } from "../../../media/schema/origin";
-import { spaceVisualKnowledgeSchema } from "../../../media/schema/visual-knowledge";
+import { spaceMediaAnalysisSchema } from "../../media/analysis";
+import { spaceMediaKnowledgeSchema, type SpaceMediaKnowledge } from "../../media/knowledge";
+import { spaceMediaOriginSchema } from "../../media/origin";
+import { spaceVisualKnowledgeSchema } from "../../media/visual-knowledge";
 import { documentCoverageSchema } from "./document-coverage";
 import { imageEditSchema } from "./image-edit";
 import { baseSpaceNodeFields } from "./node-fields";

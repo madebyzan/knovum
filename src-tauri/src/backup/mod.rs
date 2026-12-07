@@ -1,10 +1,9 @@
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
-use tauri::{AppHandle, Manager, Runtime};
+use tauri::{AppHandle, Runtime};
 use tauri_plugin_fs::FsExt;
-use tokio::sync::watch;
 
 use crate::foundation::app_error::{AppError, AppResult};
+use crate::foundation::maintenance_gate;
 
 mod admission;
 mod archive;
@@ -27,23 +26,6 @@ mod tests;
 use contracts::{MaintenanceReceipt, PendingOperation};
 use paths::AppPaths;
 
-struct MaintenanceState {
-    started: AtomicBool,
-    running: AtomicBool,
-    outcome: watch::Sender<Option<Result<(), String>>>,
-}
-
-impl Default for MaintenanceState {
-    fn default() -> Self {
-        let (outcome, _) = watch::channel(None);
-        Self {
-            started: AtomicBool::new(false),
-            running: AtomicBool::new(false),
-            outcome,
-        }
-    }
-}
-
 pub fn plugin<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("backup")
         .invoke_handler(tauri::generate_handler![
@@ -54,7 +36,7 @@ pub fn plugin<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
             await_maintenance,
         ])
         .setup(|app, _| {
-            app.manage(MaintenanceState::default());
+            maintenance_gate::install(app);
             Ok(())
         })
         .on_event(|app, event| {
@@ -65,32 +47,11 @@ pub fn plugin<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
         .build()
 }
 
-pub(crate) async fn ready<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
-    let mut outcome = app.state::<MaintenanceState>().outcome.subscribe();
-    loop {
-        if let Some(completion) = outcome.borrow_and_update().clone() {
-            return completion;
-        }
-        outcome
-            .changed()
-            .await
-            .map_err(|_| "Data maintenance state closed unexpectedly".to_owned())?;
-    }
-}
-
-pub(crate) fn is_running<R: Runtime>(app: &AppHandle<R>) -> bool {
-    app.state::<MaintenanceState>()
-        .running
-        .load(Ordering::Acquire)
-}
-
 fn start<R: Runtime>(app: &AppHandle<R>) {
-    let state = app.state::<MaintenanceState>();
-    if state.started.swap(true, Ordering::AcqRel) {
+    let has_work = maintenance::is_required(app);
+    if !maintenance_gate::begin(app, has_work) {
         return;
     }
-    let has_work = maintenance::is_required(app);
-    state.running.store(has_work, Ordering::Release);
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         if has_work {
@@ -104,9 +65,7 @@ fn start<R: Runtime>(app: &AppHandle<R>) {
             maintenance::show_error(&app, error);
         }
         let outcome = maintenance.map(|_| ());
-        let state = app.state::<MaintenanceState>();
-        state.outcome.send_replace(Some(outcome));
-        state.running.store(false, Ordering::Release);
+        maintenance_gate::finish(&app, outcome);
         if has_work {
             if let Err(error) = crate::desktop::finish_maintenance_progress(&app, succeeded) {
                 log::warn!("failed to finish maintenance progress: {error}");
@@ -117,7 +76,7 @@ fn start<R: Runtime>(app: &AppHandle<R>) {
 
 #[tauri::command]
 async fn await_maintenance<R: Runtime>(app: AppHandle<R>) -> AppResult<()> {
-    ready(&app).await.map_err(AppError::from)
+    maintenance_gate::ready(&app).await.map_err(AppError::from)
 }
 
 #[tauri::command]

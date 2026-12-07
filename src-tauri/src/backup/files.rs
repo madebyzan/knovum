@@ -57,7 +57,7 @@ pub fn collect(root: &Path, archive_root: &str) -> Result<Vec<(ArchiveFile, Path
             ArchiveFile {
                 path,
                 size,
-                sha256: crate::file_inspection::file_hex_digest(entry.path())?,
+                sha256: crate::foundation::file_revision::file_hex_digest(entry.path())?,
             },
             entry.path().into(),
         ));

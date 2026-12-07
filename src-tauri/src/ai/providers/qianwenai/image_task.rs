@@ -85,7 +85,7 @@ pub(super) async fn submit_and_collect(
     }
     let task_id = output.task_id.ok_or_else(|| {
         AppError::new(
-            "invalid_response",
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
             "Qianwen AI image response contained neither an image URL nor a task ID",
         )
     })?;
@@ -103,7 +103,7 @@ async fn poll_image_task(
     loop {
         if Instant::now() >= deadline {
             return Err(AppError::new(
-                "provider_request_failed",
+                crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
                 "Qianwen AI image generation timed out",
             ));
         }
@@ -131,7 +131,7 @@ async fn poll_image_task(
             Some("SUCCEEDED") => {
                 let (url, revised_prompt) = extract_generated_image(&output).ok_or_else(|| {
                     AppError::new(
-                        "invalid_response",
+                        crate::foundation::app_error::AppErrorCode::InvalidResponse,
                         "Qianwen AI image task succeeded without an image URL",
                     )
                 })?;
@@ -162,7 +162,7 @@ async fn send_cancellable(
     tokio::select! {
         biased;
         _ = cancellation.cancelled() => Err(AppError::cancelled("Image generation was cancelled")),
-        outcome = future => outcome.map_err(|e| AppError::new("provider_request_failed", e.to_string())),
+        outcome = future => outcome.map_err(|e| AppError::new(crate::foundation::app_error::AppErrorCode::ProviderRequestFailed, e.to_string())),
     }
 }
 
@@ -192,7 +192,7 @@ fn api_error(code: Option<String>, message: Option<String>) -> AppError {
     let code = code.as_deref().unwrap_or("unknown");
     let message = message.as_deref().unwrap_or("request failed");
     AppError::new(
-        "provider_request_failed",
+        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
         format!("Qianwen AI image generation failed: {code} - {message}"),
     )
 }

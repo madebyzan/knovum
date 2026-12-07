@@ -1,7 +1,7 @@
 import { computed, onScopeDispose, shallowRef, watch, type Ref, type ShallowRef } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import type { SpaceEditorTab } from "../../workspace/workbench-tab";
+import type { SpaceEditorTab } from "../../session/workbench-tab";
 import { isVideoMaterial } from "../material";
 import { createPreviewPlayer } from "../playback/preview-player";
 import type { VideoEditProject } from "../project";

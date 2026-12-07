@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { CircleStop, Pause, Play } from "@lucide/vue";
-import { error as logError } from "@tauri-apps/plugin-log";
 import { computed, onBeforeUnmount, shallowRef, toRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { logDesktopError as logError } from "../../../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../../../foundation/errors/error-format";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import type { PersistedAudioSpaceAsset } from "../audio-recording";
+import type { PersistedAudioSpaceAsset } from "../../session/media/audio-recording";
 import { useAudioRecorderController } from "../use-audio-recorder-controller";
 import SpaceAudioRecorderHeader from "./SpaceAudioRecorderHeader.vue";
 import SpaceAudioRecorderMeter from "./SpaceAudioRecorderMeter.vue";

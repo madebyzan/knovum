@@ -69,7 +69,10 @@ fn a_last_frame_travels_only_on_the_model_that_documents_it() {
             }),
         )
         .expect_err("no last-frame field on this model");
-        assert_eq!(error.code, "capability_not_supported");
+        assert_eq!(
+            error.code,
+            crate::foundation::app_error::AppErrorCode::CapabilityNotSupported
+        );
         assert!(error.message.contains("first and a last frame"));
     }
 }
@@ -121,7 +124,10 @@ fn done_job_exposes_the_temporary_video_url() {
 #[test]
 fn done_job_without_video_is_a_protocol_error() {
     let error = parse_status(job(json!({ "status": "done" }))).unwrap_err();
-    assert_eq!(error.code, "invalid_response");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::InvalidResponse
+    );
 }
 
 #[test]
@@ -157,5 +163,8 @@ fn pending_job_maps_to_the_polling_state() {
 #[test]
 fn unknown_status_is_a_protocol_error() {
     let error = parse_status(job(json!({ "status": "cancelled" }))).unwrap_err();
-    assert_eq!(error.code, "invalid_response");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::InvalidResponse
+    );
 }

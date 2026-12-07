@@ -49,15 +49,16 @@ pub(crate) async fn require_run_control(
     Ok(())
 }
 
-pub(crate) async fn create_external_agent_grant(
+pub(crate) async fn ensure_external_agent_grant(
     app: &tauri::AppHandle,
     space_id: &str,
     actor_id: &str,
     action_ids: Vec<String>,
 ) -> Result<String, String> {
     let now = crate::foundation::clock::unix_time_millis()?;
+    let grant_id = format!("ext-grant:{actor_id}:{space_id}");
     let grant = external_agent_grant(
-        uuid::Uuid::new_v4().to_string(),
+        grant_id.clone(),
         space_id.to_owned(),
         actor_id.to_owned(),
         action_ids,
@@ -65,7 +66,7 @@ pub(crate) async fn create_external_agent_grant(
     );
     let pool = crate::spaces::db::pool(app).await?;
     let mut tx = crate::spaces::db::begin_write(pool).await?;
-    create_grant(&mut tx, &grant, now).await?;
+    grant::upsert_grant(&mut tx, &grant, now).await?;
     tx.commit().await.map_err(crate::spaces::db::sql_error)?;
-    Ok(grant.grant_id)
+    Ok(grant_id)
 }

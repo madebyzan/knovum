@@ -6,14 +6,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, nextTick, shallowRef } from "vue";
 
 import { i18n } from "../../../foundation/i18n/instance";
-import SpaceCanvasMedia from "../canvas/presentation/nodes/SpaceCanvasMedia.vue";
-import SpaceCanvasNodeStatus from "../canvas/presentation/nodes/SpaceCanvasNodeStatus.vue";
-import SpaceCanvasNote from "../canvas/presentation/nodes/SpaceCanvasNote.vue";
-import type { EnrichmentJobProjection } from "../contracts/generated/EnrichmentJobProjection";
-import { createSpaceNotePayload } from "../document-editing/tiptap-content";
+import type { EnrichmentJobProjection } from "../../../shared/contracts/generated/spaces/EnrichmentJobProjection";
+import { PREVIEW_POLICY_BY_LEVEL } from "../canvas/core/preview-policy";
+import SpaceCanvasMedia from "../canvas/workbench/presentation/nodes/SpaceCanvasMedia.vue";
+import SpaceCanvasNodeStatus from "../canvas/workbench/presentation/nodes/SpaceCanvasNodeStatus.vue";
+import SpaceCanvasNote from "../canvas/workbench/presentation/nodes/SpaceCanvasNote.vue";
 import { enrichmentProjectionKey } from "../enrichment/enrichment-projection-key";
 import type { SpaceCanvasTextPayload } from "../model/nodes/capabilities";
 import type { SpaceVideoPayload } from "../model/nodes/node-payload";
+import { createSpaceNotePayload } from "../model/tiptap-content";
 import { useSpaceStore } from "../session/space-store";
 import { openStoreSpaceTab } from "./support/session-context";
 
@@ -27,7 +28,7 @@ describe("Konva rich node interactions", () => {
         id: "note",
         data: createSpaceNotePayload("First", "First\nBody"),
         presentationContext: {
-          viewport: { level: "full", previewItemLimit: 10 },
+          viewport: PREVIEW_POLICY_BY_LEVEL.full,
           mode: "preview",
         },
         fontSize: 16,
@@ -170,5 +171,42 @@ describe("Konva rich node interactions", () => {
     expect(wrapper.get('[role="status"]').attributes("aria-label")).toContain(
       i18n.global.t("spaces.processing.jobStatus.failed"),
     );
+  });
+
+  it("hides settled enrichment jobs on chrome node status", async () => {
+    const store = useSpaceStore();
+    openStoreSpaceTab(store, "space-1");
+    const running = {
+      job: {
+        id: "job-running",
+        spaceId: "space-1",
+        nodeId: "image-1",
+        jobType: "analyze_visual",
+        status: "running",
+        sourceRevision: "revision-1",
+        attempts: 1,
+        executionTarget: null,
+        error: null,
+        createdAt: 1,
+        updatedAt: 2,
+      },
+      spaceTitle: "Research",
+      nodeTitle: "Cover",
+      nodeKind: "image",
+    } satisfies EnrichmentJobProjection;
+    const jobs = shallowRef<EnrichmentJobProjection[]>([running]);
+    const wrapper = mount(SpaceCanvasNodeStatus, {
+      props: {
+        id: "image-1",
+        data: { kind: "image", title: "Cover", assetPath: "/spaces/cover.png", fileName: "cover.png" },
+      },
+      global: { plugins: [i18n], provide: { [enrichmentProjectionKey]: jobs } },
+    });
+
+    expect(wrapper.find('[role="status"]').exists()).toBe(true);
+
+    jobs.value = [{ ...running, job: { ...running.job, status: "succeeded" } }];
+    await nextTick();
+    expect(wrapper.find('[role="status"]').exists()).toBe(false);
   });
 });

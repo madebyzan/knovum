@@ -1,5 +1,5 @@
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
-import type { DerivationComparisonInput } from "../../contracts/generated/DerivationComparisonInput";
+import type { DerivationComparisonInput } from "../../../../shared/contracts/generated/spaces/DerivationComparisonInput";
 
 export function isDerivationComparable(nodeId: string) {
   return invokeCommand<boolean>("plugin:spaces|is_derivation_comparable", { nodeId });

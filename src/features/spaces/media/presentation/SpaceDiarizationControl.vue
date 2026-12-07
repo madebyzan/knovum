@@ -11,13 +11,13 @@ import ModelChoiceTrigger from "../../../../foundation/ai/ModelChoiceTrigger.vue
 import { useAiReadiness } from "../../../../foundation/ai/use-ai-readiness";
 import { useLocalModelOptions } from "../../../../foundation/ai/use-model-choice-options";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import type { LocalModelId } from "../../../../shared/contracts/generated/LocalModelId";
+import type { LocalModelId } from "../../../../shared/contracts/generated/ai/LocalModelId";
+import type { EnrichmentJobState } from "../../../../shared/contracts/generated/spaces/EnrichmentJobState";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
-import type { EnrichmentJobState } from "../../contracts/generated/EnrichmentJobState";
 import { refreshEnrichmentJobs } from "../../enrichment/enrichment-jobs-query";
+import { requestMediaDiarization } from "../../session/media/transcription";
 import { useSpaceStore } from "../../session/space-store";
-import { requestMediaDiarization } from "../transcription";
 
 const props = defineProps<{
   nodeId: string;

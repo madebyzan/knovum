@@ -4,13 +4,13 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Deserialize, Serialize, JsonSchema, ts_rs::TS)]
+#[ts(export_to = "spaces/")]
 #[serde(
     tag = "type",
     rename_all = "snake_case",
     rename_all_fields = "camelCase",
     deny_unknown_fields
 )]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
 pub enum ImageExecutionTarget {
     Local {
         model: LocalModelId,
@@ -23,7 +23,7 @@ pub enum ImageExecutionTarget {
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct ImageOperationTargetOption {
     pub execution: ImageExecutionTarget,
     pub label: String,
@@ -45,7 +45,7 @@ pub struct ImageTransformParameters {
 
 #[derive(Clone, Deserialize, Serialize, JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct ImageSelection {
     pub points: Vec<crate::ai::contracts::image_compute::ImageSelectionPoint>,
     pub box_rect: Option<crate::ai::contracts::image_compute::ImageSelectionRect>,

@@ -1,0 +1,34 @@
+{
+  "title": "Estensioni",
+  "description": "Gestisci plug-in, competenze personali e connettori.",
+  "plugins": "Plugin",
+  "skills": "Skills",
+  "back": "Torna all'elenco",
+  "information": "Informazioni",
+  "author": "Sviluppatore",
+  "version": "Versione",
+  "sourcePlugin": "Visualizza plugin sorgente",
+  "pluginPaused": "Questo plugin è disabilitato. Le sue competenze e connessioni non sono disponibili.",
+  "notFound": {
+    "title": "Questa estensione non è disponibile",
+    "description": "Potrebbe essere stato rimosso o modificato da un aggiornamento del plugin. Torna all'elenco per visualizzare il contenuto corrente."
+  },
+  "usage": "Seleziona plug-in completi, competenze personali o connettori personalizzati in una conversazione dello spazio. Un plug-in include insieme le sue competenze e i suoi connettori. L'abilitazione lo rende selezionabile; l'accesso esterno richiede comunque autorizzazione.",
+  "search": {
+    "plugins": "Plugin di ricerca…",
+    "skills": "Capacità di ricerca…",
+    "connectors": "Cerca connettori…"
+  },
+  "status": {
+    "checking": "Verifica disponibilità…",
+    "failed": "Impossibile leggere la disponibilità",
+    "pluginPaused": "Plugin sorgente disabilitato",
+    "disabled": "Disabilitato",
+    "available": "Disponibile nelle conversazioni",
+    "unavailable": "Configurazione o autorizzazione incompleta"
+  },
+  "homepage": "Sito Web",
+  "repository": "Deposito",
+  "license": "Licenza",
+  "connectors": "Connettori"
+}

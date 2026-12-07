@@ -1,7 +1,7 @@
 import { aiExecutionTargetPayload, loadAiExecutionTarget } from "../../../foundation/ai/ai-execution";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { TaskTarget } from "../../../shared/contracts/generated/TaskTarget";
-import type { EnrichmentJobProjection } from "../contracts/generated/EnrichmentJobProjection";
+import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
+import type { EnrichmentJobProjection } from "../../../shared/contracts/generated/spaces/EnrichmentJobProjection";
 
 export function cancelEnrichmentJob(jobId: string) {
   return invokeCommand<void>("plugin:spaces|cancel_enrichment_job", { jobId });

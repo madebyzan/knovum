@@ -39,7 +39,7 @@ pub(super) async fn prepare(
     let path = authorize_spaces_asset(app, Path::new(&source.path))?;
     let expected = request.source_revision.clone();
     crate::foundation::blocking::run(move || {
-        crate::file_inspection::verify_content_revision(&path, &expected)
+        crate::foundation::file_revision::verify_content_revision(&path, &expected)
     })
     .await?;
     let srt = match source.subtitles {

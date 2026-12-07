@@ -1,7 +1,7 @@
 import type { Editor, JSONContent } from "@tiptap/vue-3";
 import { clamp } from "es-toolkit";
 
-import type { EditorTransformAction } from "../../../shared/contracts/generated/EditorTransformAction";
+import type { EditorTransformAction } from "../../../shared/contracts/generated/ai/EditorTransformAction";
 import { serializeRangeAsMarkdown } from "./tiptap-ai-context";
 import { setReasoningTraceRange } from "./tiptap-reasoning-trace";
 

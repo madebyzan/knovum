@@ -154,4 +154,17 @@ describe("design-token contract", () => {
     expect(compiledCss).not.toMatch(/--color-canvas-(?:relation|note|text)-/);
     expect(compiledCss).not.toContain("var(--shadow-toolbar)");
   });
+
+  it("keeps custom property declarations within canonical token namespaces", () => {
+    const allowedToken =
+      /^--(?:color-(?:surface|fg|stroke|content)-|text-|tracking-|spacing-|font-|radius-|shadow-|ease-|blur-|default-transition-|knovum-)/;
+    const invalidRootTokens = [...tokenSource.matchAll(/(--[\w-]+)\s*:/g)]
+      .map((m) => m[1]!)
+      .filter((name) => !allowedToken.test(name));
+    const invalidSpaceTokens = [...spaceTokenSource.matchAll(/(--[\w-]+)\s*:/g)]
+      .map((m) => m[1]!)
+      .filter((name) => !name.startsWith("--knovum-space-"));
+    expect(invalidRootTokens).toEqual([]);
+    expect(invalidSpaceTokens).toEqual([]);
+  });
 });

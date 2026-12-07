@@ -1,7 +1,7 @@
 import type { Component } from "vue";
 
 import type { ActionAvailability } from "./action-availability";
-import type { EditingCommand } from "./generated/EditingCommand";
+import type { EditingCommand } from "./generated/core/EditingCommand";
 
 export type CommandCategory = "general" | "navigation" | "canvas" | "editing";
 export type CommandUnavailableReason =

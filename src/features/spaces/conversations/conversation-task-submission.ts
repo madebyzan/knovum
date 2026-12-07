@@ -1,9 +1,9 @@
 import { admitAiRequirements } from "../../../foundation/ai/ai-readiness-admission";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import type { ConversationTaskUpdate } from "../contracts/generated/ConversationTaskUpdate";
-import type { SubmitConversationTaskRequest } from "../contracts/generated/SubmitConversationTaskRequest";
+import type { ConversationTaskUpdate } from "../../../shared/contracts/generated/spaces/ConversationTaskUpdate";
+import type { SubmitConversationTaskRequest } from "../../../shared/contracts/generated/spaces/SubmitConversationTaskRequest";
+import { TITLE_UNITS } from "../model/conversations/answer-capture";
 import { truncateUtf16 } from "../model/text";
-import { TITLE_UNITS } from "./answer-capture";
 import { restoreConversationDraftAfterFailure } from "./conversation-draft-recovery";
 import { startConversationTask } from "./conversation-ipc";
 import { pendingConversationMessage } from "./conversation-pending-message";

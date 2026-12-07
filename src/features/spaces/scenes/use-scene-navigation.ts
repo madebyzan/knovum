@@ -2,7 +2,7 @@ import { useTimeoutFn } from "@vueuse/core";
 import { storeToRefs } from "pinia";
 import { computed, ref } from "vue";
 
-import { getCanvasEditorSession } from "../canvas/editor-session";
+import { getCanvasEditorSession } from "../session/canvas/editor-session";
 import { useSpaceStore } from "../session/space-store";
 import { createSceneNavigationActions, type SceneNavigationContext } from "./scene-navigation-actions";
 

@@ -53,14 +53,14 @@ impl BudgetExceeded {
     pub(super) fn into_error(self) -> AppError {
         match self {
             Self::Idle(duration) => AppError::new(
-                "provider_request_failed",
+                crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
                 format!(
                     "Desktop Agent stopped responding for {}",
                     format_minutes(duration)
                 ),
             ),
             Self::Total(duration) => AppError::new(
-                "provider_request_failed",
+                crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
                 format!(
                     "Desktop Agent task exceeded its {} maximum time budget",
                     format_minutes(duration)

@@ -23,13 +23,20 @@ pub(super) async fn materialize(
     if let Some(encoded) = source.strip_prefix("data:video/mp4;base64,") {
         return response::decode_base64(encoded, MAX_VIDEO_BYTES);
     }
-    let url = reqwest::Url::parse(source)
-        .map_err(|error| AppError::new("invalid_response", error.to_string()))?;
+    let url = reqwest::Url::parse(source).map_err(|error| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
+            error.to_string(),
+        )
+    })?;
     let headers = adapter.result_download_headers(ctx, &url)?;
     let download = async {
-        let output = resource_response(url, headers)
-            .await
-            .map_err(|error| AppError::new("provider_request_failed", error))?;
+        let output = resource_response(url, headers).await.map_err(|error| {
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+                error,
+            )
+        })?;
         response::read_bytes(output, MAX_VIDEO_BYTES).await
     };
     tokio::select! {

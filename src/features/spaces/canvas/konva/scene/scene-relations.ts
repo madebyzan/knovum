@@ -2,7 +2,7 @@ import { groupBy } from "es-toolkit";
 
 import { isLineageRelation } from "../../../model/relations/lineage";
 import { canonicalRelationEndpoints, type SpaceRelation } from "../../../model/relations/relation";
-import type { CanvasNodeLayoutV1, CanvasRelationColor } from "../../schema/document";
+import type { CanvasNodeLayoutV1, CanvasRelationColor } from "../../core/schema/document";
 import type { CanvasSceneRelation } from "./canvas-scene";
 import { relationGeometry } from "./relation-path";
 

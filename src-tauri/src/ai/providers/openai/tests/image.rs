@@ -72,7 +72,10 @@ fn a_vendor_with_no_size_menu_keeps_the_generic_one() {
 fn a_prompt_without_a_frame_is_refused() {
     let error = generation_payload("openai", "gpt-image-2.6-flare", &prompt_only(None))
         .expect_err("words alone have to carry the frame");
-    assert_eq!(error.code, "invalid_request");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::InvalidRequest
+    );
     assert_eq!(
         error.message,
         "A text-to-image request needs an aspect ratio"

@@ -5,10 +5,11 @@ import { Layer as KonvaLayer } from "vue-konva/core";
 import type { VueKonvaRef } from "vue-konva/core";
 
 import type { SectionDropPreview } from "../../../structure/section-drop-reparent";
-import type { ProjectedGroup, ProjectedSection } from "../../document/structure-scene";
-import type { CanvasPalette } from "../../use-canvas-palette";
+import type { ProjectedGroup, ProjectedSection } from "../../core/document/structure-scene";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { GroupHandleTransform } from "../interaction/group-handle-transform";
 import type { SectionResizeCorner } from "../interaction/structure-gesture-preview";
+import { canvasFocusSectionOpacity } from "../scene/focus-dimming";
 import CanvasGroupChrome from "./CanvasGroupChrome.vue";
 import CanvasSectionChrome from "./CanvasSectionChrome.vue";
 
@@ -19,6 +20,8 @@ const props = defineProps<{
   groupTransformEnabled: boolean;
   palette: CanvasPalette;
   sections: readonly ProjectedSection[];
+  focusActive: boolean;
+  litSectionIds: ReadonlySet<string>;
   selectedIds: ReadonlySet<string>;
   dropPreview: SectionDropPreview | undefined;
   zoom: number;
@@ -71,6 +74,7 @@ watch([sectionLayer, groupLayer], syncLayerOrder, { flush: "post" });
       :interactive="interactive"
       :palette="palette"
       :section="section"
+      :opacity="canvasFocusSectionOpacity(section.section.id, focusActive, litSectionIds)"
       :selected="selectionChromeVisible && selectedIds.has(section.section.id)"
       :drop-action="dropPreview?.sectionId === section.section.id ? dropPreview.kind : undefined"
       :zoom="zoom"

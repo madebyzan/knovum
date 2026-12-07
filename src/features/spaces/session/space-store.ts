@@ -2,12 +2,12 @@ import { defineStore } from "pinia";
 import { watch } from "vue";
 
 import { i18n } from "../../../foundation/i18n/instance";
-import { createSpacePlacement } from "../canvas/navigation-requests";
-import type { SpacePersistenceState } from "../workspace/persistence-state";
-import { syncInboxTitle } from "../workspace/space-title-actions";
-import { reconcileSpaceViewStructure } from "../workspace/space-view-session";
 import { useSpaceActions } from "./actions/use-space-actions";
+import { createSpacePlacement } from "./canvas/navigation-requests";
+import type { SpacePersistenceState } from "./persistence-state";
 import { createSpaceState, spaceSessionBindings } from "./session-state";
+import { syncInboxTitle } from "./space-title-actions";
+import { reconcileSpaceViewStructure } from "./space-view-session";
 
 export const useSpaceStore = defineStore("spaces", () => {
   const state = createSpaceState();

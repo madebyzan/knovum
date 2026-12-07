@@ -1,15 +1,15 @@
 import { expect, it } from "vitest";
 import { effectScope, shallowRef } from "vue";
 
-import type { ProjectedSection } from "../canvas/document/structure-scene";
+import type { ProjectedSection } from "../canvas/core/document/structure-scene";
+import { createSpaceNode } from "../canvas/core/node";
 import type { CanvasScene } from "../canvas/konva/scene/canvas-scene";
 import { NODE_CONTENT_MIN_ZOOM } from "../canvas/konva/scene/content-legibility";
 import { projectCanvasScene } from "../canvas/konva/scene/scene-projection";
 import { useSceneVisibility } from "../canvas/konva/scene/use-scene-visibility";
 import { createCanvasCamera } from "../canvas/konva/viewport/canvas-camera";
-import { createSpaceNode } from "../canvas/node";
-import { createSpaceTextPayload } from "../document-editing/tiptap-content";
 import type { SpaceRelation } from "../model/relations/relation";
+import { createSpaceTextPayload } from "../model/tiptap-content";
 
 function section(sectionId: string, top: number, collapsed = false): ProjectedSection {
   return {

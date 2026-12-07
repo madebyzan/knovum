@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { aiSourcesOf, canStartWith, desktopAgentPresence, resolveAiReadiness } from "../ai-readiness";
+import { aiSourcesOf, canStartWith, externalAgentPresence, resolveAiReadiness } from "../ai-readiness";
 import { DEFAULT_AI_MODEL_SETTINGS } from "../schema/model-settings";
 import { settingsWith, sources } from "./support/ai-readiness-fixtures";
 
 /** Codex as detection reports it: the app may be present while its command line is not. */
 function presence(executablePath: string | null) {
-  return desktopAgentPresence(
+  return externalAgentPresence(
     [{ kind: "codex", displayName: "Codex", executableNames: ["codex"], help: {} as never }],
     [{ kind: "codex", detected: true, executablePath }],
   );

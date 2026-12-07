@@ -80,7 +80,7 @@ pub(super) fn render(
         ]
         .map(str::to_owned),
     );
-    let encoder = video_output::platform_h264_encoder()?;
+    let encoder = crate::media::ffmpeg::platform_h264_encoder()?;
     args.extend(
         [
             "-c:v",

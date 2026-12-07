@@ -1,7 +1,7 @@
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
-import { cancelKnowledgeIndexing, indexKnowledgeRetrieval } from "../persistence/retrieval-index";
-import { isKnowledgeIndexingCancelled } from "./indexing-outcome";
+import { isKnowledgeIndexingCancelled } from "../../structure/indexing/indexing-outcome";
+import { cancelKnowledgeIndexing, indexKnowledgeRetrieval } from "../../structure/indexing/retrieval-index";
 
 export interface KnowledgeIndexingHandle {
   /** Resolves with the chunks this pass encoded, or rejects — cancellation included. */

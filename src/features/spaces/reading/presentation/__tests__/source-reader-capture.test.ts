@@ -6,11 +6,11 @@ import { nextTick } from "vue";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
 import { createTestSpace } from "../../../__tests__/support/session-context";
-import { createSpaceNode } from "../../../canvas/node";
-import { createSpaceNotePayload } from "../../../document-editing/tiptap-content";
+import { createSpaceNode } from "../../../canvas/core/node";
 import type { SpaceNodePayload } from "../../../model/nodes/node-payload";
+import { createSpaceNotePayload } from "../../../model/tiptap-content";
 import { useSpaceStore } from "../../../session/space-store";
-import { createSpaceCanvasTab } from "../../../workspace/workbench-tab";
+import { createSpaceCanvasTab } from "../../../session/workbench-tab";
 import SpaceSourceReader from "../SpaceSourceReader.vue";
 
 const mocks = vi.hoisted(() => ({
@@ -29,7 +29,7 @@ vi.mock("../../../../../foundation/ipc/invoke-command", () => ({
   },
 }));
 
-vi.mock("../../../canvas/editor-session", async (importOriginal) => ({
+vi.mock("../../../session/canvas/editor-session", async (importOriginal) => ({
   ...(await importOriginal()),
   currentCanvasEditor: () => ({
     // oxfmt-ignore
@@ -46,7 +46,7 @@ vi.mock("../../../canvas/editor-session", async (importOriginal) => ({
   }),
 }));
 
-vi.mock("../../../canvas/use-context-dock", () => ({
+vi.mock("../../../canvas/host/use-context-dock", () => ({
   useContextDock: () => ({
     openAsk: () => {},
     openNodeInfo: () => {},

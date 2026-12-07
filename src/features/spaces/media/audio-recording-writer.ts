@@ -1,4 +1,4 @@
-import { appendSpaceAudioRecording, type SpaceAudioRecordingSession } from "./audio-recording";
+import { appendSpaceAudioRecording, type SpaceAudioRecordingSession } from "../session/media/audio-recording";
 
 export function createAudioRecordingWriter() {
   let pending = Promise.resolve();

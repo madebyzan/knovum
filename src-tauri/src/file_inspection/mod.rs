@@ -1,7 +1,6 @@
 mod archive;
 mod classification;
 mod inspect;
-mod revision;
 mod text_preview;
 
 pub use archive::archive_entries;
@@ -9,16 +8,12 @@ pub use archive::archive_entries;
 pub use classification::is_sensitive_file;
 pub use classification::{classify_file, ResourceClassification};
 pub use inspect::inspect_file;
-pub use revision::{content_revision, verify_content_revision};
-pub(crate) use revision::{
-    content_revision_cancellable, file_hex_digest, file_hex_digest_cancellable,
-};
 use serde::{Deserialize, Serialize};
 pub use text_preview::{modified_millis, read_html_preview, read_text_preview};
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../shared/contracts/generated/")]
+#[ts(export_to = "core/")]
 pub struct ArchiveMember {
     pub path: String,
     pub kind: ArchiveMemberKind,
@@ -29,7 +24,7 @@ pub struct ArchiveMember {
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "lowercase")]
-#[ts(export_to = "../../../shared/contracts/generated/")]
+#[ts(export_to = "core/")]
 pub enum ArchiveMemberKind {
     File,
     Folder,

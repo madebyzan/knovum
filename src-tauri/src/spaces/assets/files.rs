@@ -2,12 +2,11 @@ use std::{fs, path::PathBuf};
 
 use super::{
     access::{asset_directory, authorize_spaces_asset},
-    snapshot_to_imported,
-    transfer::{copy_then, imported_resource_name},
-    PreparedAsset,
+    snapshot_to_imported, PreparedAsset,
 };
 use crate::{
-    file_inspection::{content_revision, inspect_file, modified_millis},
+    file_inspection::{inspect_file, modified_millis},
+    foundation::file_revision::content_revision,
     spaces::previews,
 };
 
@@ -35,7 +34,13 @@ pub(crate) fn inspect_managed_asset(
     let revision = content_revision(&canonical)?;
     let mut asset = snapshot_to_imported(inspect_file(&canonical, file_name)?, revision.clone())?;
     previews::enrich_visual(app, &canonical, &mut asset, cancellation)?;
-    super::enrichment::content::extract(app, &canonical, &revision, &mut asset, cancellation)?;
+    crate::spaces::enrichment::content::extract(
+        app,
+        &canonical,
+        &revision,
+        &mut asset,
+        cancellation,
+    )?;
     Ok(asset)
 }
 
@@ -58,7 +63,13 @@ pub fn refresh_asset(
     )?;
     let cancellation = tokio_util::sync::CancellationToken::new();
     previews::enrich_visual(app, &canonical, &mut asset, &cancellation)?;
-    super::enrichment::content::extract(app, &canonical, &revision, &mut asset, &cancellation)?;
+    crate::spaces::enrichment::content::extract(
+        app,
+        &canonical,
+        &revision,
+        &mut asset,
+        &cancellation,
+    )?;
     Ok(RefreshedAsset {
         size: asset.size,
         modified_at: asset.modified_at,
@@ -86,14 +97,6 @@ fn file_metadata(source: &std::path::Path) -> Result<(Option<u64>, Option<u64>),
 
 pub fn open_asset(app: &tauri::AppHandle, source: PathBuf) -> Result<(), String> {
     crate::desktop::associated_app::open(app, &authorize_spaces_asset(app, &source)?)
-}
-
-pub fn duplicate_asset(app: &tauri::AppHandle, source: PathBuf) -> Result<String, String> {
-    let canonical = authorize_spaces_asset(app, &source)?;
-    let target = asset_directory(app)?.join(imported_resource_name(&canonical)?);
-    copy_then(&canonical, &target, || {
-        Ok(target.to_string_lossy().into_owned())
-    })
 }
 
 /// Removes an asset and what was generated from it. An asset that is not there is already removed:

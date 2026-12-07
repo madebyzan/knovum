@@ -175,8 +175,14 @@ fn the_published_statuses_map_onto_the_run_states() {
 #[test]
 fn a_completed_job_without_a_url_and_an_unlisted_status_are_protocol_errors() {
     let error = parse_status(job(json!({ "status": "completed" }))).expect_err("no url");
-    assert_eq!(error.code, "invalid_response");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::InvalidResponse
+    );
 
     let error = parse_status(job(json!({ "status": "expired" }))).expect_err("unlisted");
-    assert_eq!(error.code, "invalid_response");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::InvalidResponse
+    );
 }

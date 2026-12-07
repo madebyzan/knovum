@@ -13,10 +13,10 @@ describe("application IPC error boundary", () => {
   it("returns the IPC response without replacing it", async () => {
     const nodeProjection = { nodeId: "node-id" };
     mocks.invoke.mockResolvedValue(nodeProjection);
-    await expect(invokeCommand<typeof nodeProjection>("plugin:spaces|get_node")).resolves.toBe(
+    await expect(invokeCommand<typeof nodeProjection>("plugin:spaces|list_spaces")).resolves.toBe(
       nodeProjection,
     );
-    expect(mocks.invoke).toHaveBeenCalledExactlyOnceWith("plugin:spaces|get_node");
+    expect(mocks.invoke).toHaveBeenCalledExactlyOnceWith("plugin:spaces|list_spaces");
   });
   it("preserves arguments and invoke options without adding omitted parameters", async () => {
     const args = { jobId: "job-id", onEvent: { id: 12 } };
@@ -55,7 +55,7 @@ describe("application IPC error boundary", () => {
     { code: "operation_failed" },
   ])("does not reinterpret malformed command errors: %j", async (payload) => {
     mocks.invoke.mockRejectedValue(payload);
-    const error = await invokeCommand<void>("plugin:spaces|get_node").catch((reason: unknown) => reason);
+    const error = await invokeCommand<void>("plugin:spaces|list_spaces").catch((reason: unknown) => reason);
     expect(error).toBeInstanceOf(Error);
     expect(error).toHaveProperty("cause", payload);
     expect(decodeAppError(error)).toBeNull();

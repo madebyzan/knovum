@@ -1,4 +1,4 @@
-import { canvasWorldZoomFromPercent } from "../../canvas-zoom";
+import { CANVAS_CONTENT_MIN_ZOOM } from "../../core/canvas-zoom";
 
 /**
  * The zoom below which a node is drawn as its overview instead of mounting its content.
@@ -8,7 +8,7 @@ import { canvasWorldZoomFromPercent } from "../../canvas-zoom";
  * decoding per node. Gating content on legibility bounds that work by the screen instead of by the
  * Space: at this zoom the screen holds a bounded number of cards however many the Space contains.
  */
-export const NODE_CONTENT_MIN_ZOOM = canvasWorldZoomFromPercent(50);
+export const NODE_CONTENT_MIN_ZOOM = CANVAS_CONTENT_MIN_ZOOM;
 
 export function showsNodeContent(zoom: number) {
   return zoom >= NODE_CONTENT_MIN_ZOOM;

@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, expect, it, vi } from "vitest";
 
-import type { ResourcePreparationProgress } from "../../../shared/contracts/generated/ResourcePreparationProgress";
+import type { ResourcePreparationProgress } from "../../../shared/contracts/generated/ai/ResourcePreparationProgress";
 import { useTaskStore } from "../../tasks/task-store";
 import { buildResourcePreparationTask, updateTaskProgress } from "../resource-progress";
 

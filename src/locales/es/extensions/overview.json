@@ -1,0 +1,34 @@
+{
+  "title": "Extensiones",
+  "description": "Administra complementos, habilidades personales y conectores.",
+  "plugins": "Complementos",
+  "skills": "Skills",
+  "back": "Volver a la lista",
+  "information": "Información",
+  "author": "Desarrollador",
+  "version": "Versión",
+  "sourcePlugin": "Ver complemento fuente",
+  "pluginPaused": "Este complemento está deshabilitado. Sus habilidades y conexiones no están disponibles.",
+  "notFound": {
+    "title": "Esta extensión no está disponible",
+    "description": "Es posible que haya sido eliminado o modificado mediante una actualización del complemento. Regrese a la lista para ver el contenido actual."
+  },
+  "usage": "Selecciona complementos completos, habilidades personales o conectores personalizados en una conversación del espacio. Un complemento incluye sus habilidades y conectores juntos. Habilitarlo permite seleccionarlo; el acceso externo sigue requiriendo autorización.",
+  "search": {
+    "plugins": "Buscar complementos…",
+    "skills": "Habilidades de búsqueda…",
+    "connectors": "Buscar conectores…"
+  },
+  "status": {
+    "checking": "Comprobando disponibilidad…",
+    "failed": "No se puede leer la disponibilidad",
+    "pluginPaused": "Complemento fuente deshabilitado",
+    "disabled": "Deshabilitado",
+    "available": "Disponible en conversaciones",
+    "unavailable": "Configuración o autorización incompleta"
+  },
+  "homepage": "Sitio web",
+  "repository": "Repositorio",
+  "license": "Licencia",
+  "connectors": "Conectores"
+}

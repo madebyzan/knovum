@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import { centeredCrop, resizeCrop, scaleCropToPixelSize, type ImageCrop } from "../image-edit";
+import { centeredCrop, resizeCrop, scaleCropToPixelSize, type ImageCrop } from "../../model/media/image-edit";
 import SpaceImageCropPresets from "./SpaceImageCropPresets.vue";
 
 const props = defineProps<{

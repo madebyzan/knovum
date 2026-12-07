@@ -130,9 +130,10 @@ async fn read_response(mut stream: impl AsyncRead + Unpin) -> AppResult<AppResul
         protocol::Outcome::Rendered { .. } => {
             return Err(worker_error("Document worker output exceeds 64 MiB"))
         }
-        protocol::Outcome::Failed { message } => {
-            Err(AppError::new("document_render_failed", message))
-        }
+        protocol::Outcome::Failed { message } => Err(AppError::new(
+            crate::foundation::app_error::AppErrorCode::DocumentRenderFailed,
+            message,
+        )),
     };
     let mut trailing = [0];
     if stream.read(&mut trailing).await.map_err(worker_error)? != 0 {
@@ -143,7 +144,7 @@ async fn read_response(mut stream: impl AsyncRead + Unpin) -> AppResult<AppResul
 
 fn worker_error(error: impl std::fmt::Display) -> AppError {
     AppError::new(
-        "document_worker_failed",
+        crate::foundation::app_error::AppErrorCode::DocumentWorkerFailed,
         format!("Document worker failed: {error}"),
     )
 }

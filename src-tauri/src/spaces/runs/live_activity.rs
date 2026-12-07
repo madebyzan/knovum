@@ -11,7 +11,7 @@ const MAX_ACTIVITY_CHARS: usize = 96;
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, TS)]
 #[serde(tag = "kind", rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/RunActivity.ts")]
+#[ts(export_to = "spaces/RunActivity.ts")]
 pub enum RunActivity {
     Stage {
         stage: String,

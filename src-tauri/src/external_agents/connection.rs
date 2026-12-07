@@ -1,7 +1,7 @@
 use agent_client_protocol::{schema::v1::McpServer, AcpAgent};
 use tokio_util::sync::CancellationToken;
 
-use crate::ai::contracts::ExternalAgentKind;
+use crate::external_agents::ExternalAgentKind;
 use crate::foundation::app_error::{AppError, AppResult};
 
 pub(super) const INITIALIZE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);

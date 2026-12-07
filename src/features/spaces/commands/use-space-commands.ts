@@ -7,17 +7,16 @@ import type { AppCommand } from "../../../shared/contracts/app-command";
 import type { WorkspaceCommandContext } from "../../../shared/contracts/workspace-definition";
 import { systemPreviewLabelKey } from "../assets/asset-preview";
 import { activeCanvasExchangePort as activeExchange } from "../canvas-exchange/canvas-exchange-session";
-import { getCanvasEditorSession } from "../canvas/editor-session";
-import { currentSelectionRoots } from "../canvas/selection/selection-roots";
-import { useNodeOperationGate } from "../canvas/use-node-operation-gate";
+import { currentSelectionRoots } from "../canvas/core/selection-roots";
+import { useNodeOperationGate } from "../canvas/host/use-node-operation-gate";
+import { documentEditCommands } from "../document-editing/document-edit-commands";
 import { createStructureIndex } from "../model/structure/structure-index";
 import { useGlobalFindCommand } from "../search/use-global-find-command";
+import { getCanvasEditorSession } from "../session/canvas/editor-session";
 import { useSpaceStore } from "../session/space-store";
-import { useSpaceLibraryCommands } from "../workspace/use-space-library-commands";
-import { useWorkbenchTabCommands } from "../workspace/use-workbench-tab-commands";
+import { videoEditCommands } from "../video-editing/video-edit-commands";
 import { createCanvasEditingCommands } from "./canvas-editing-commands";
 import { createCanvasExchangeCommands } from "./canvas-exchange-commands";
-import { documentEditCommands } from "./document-edit-commands";
 import {
   guardAllCommands,
   guardCanvasExchangeCommands,
@@ -27,8 +26,9 @@ import {
 import { NUDGE_COMMANDS } from "./nudge-commands";
 import { spacePreviewCommand } from "./space-preview-command";
 import { useCanvasNavigationCommands } from "./use-canvas-navigation-commands";
+import { useSpaceLibraryCommands } from "./use-space-library-commands";
 import { useSpaceStructureCommands } from "./use-space-structure-commands";
-import { videoEditCommands } from "./video-edit-commands";
+import { useWorkbenchTabCommands } from "./use-workbench-tab-commands";
 
 export function useSpaceCommands({ sidebar, rightSidebar }: WorkspaceCommandContext) {
   const { t } = useI18n();

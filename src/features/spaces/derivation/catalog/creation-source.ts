@@ -1,4 +1,4 @@
-import type { RevisionBasis } from "../../contracts/generated/RevisionBasis";
+import type { RevisionBasis } from "../../../../shared/contracts/generated/spaces/RevisionBasis";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { hasDerivableKnowledge } from "./source-capability";
 

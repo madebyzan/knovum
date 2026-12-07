@@ -1,6 +1,6 @@
 import { useEventListener } from "@vueuse/core";
 
-import { prefersSystemContextMenu } from "../foundation/dom/text-selection";
+import { prefersSystemContextMenu } from "../shared/dom/text-selection";
 
 function preventBrowserMenu(event: MouseEvent): void {
   if (!prefersSystemContextMenu(event.target)) event.preventDefault();

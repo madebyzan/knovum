@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 
-import { canvasTextHtml } from "../../canvas/presentation/nodes/canvas-text-html";
-import { highlightCodeLines, highlightContainerCodeBlocks, normalizeCodeLanguage } from "../code-highlighter";
+import {
+  highlightCodeLines,
+  highlightContainerCodeBlocks,
+  normalizeCodeLanguage,
+} from "../../../../shared/rich-content/code-highlighter";
+import { canvasTextHtml } from "../../rich-text/canvas-text-html";
 import { resolveCodePreviewKind } from "../code-preview";
 import { extractMarkdownHeadings, extractTiptapHeadings } from "../outline-headings";
 

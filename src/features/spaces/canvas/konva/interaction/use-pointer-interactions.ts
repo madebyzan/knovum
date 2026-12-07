@@ -4,8 +4,8 @@ import { onScopeDispose, shallowRef, watch, type Ref } from "vue";
 
 import { SECTION_DEFAULT_SIZE } from "../../../model/structure/section-metrics";
 import { sectionDrawFrame } from "../../../structure/section-draw-candidates";
-import type { CanvasPoint, CanvasRect } from "../../contracts/canvas-editor-port";
-import type { CanvasTool } from "../../contracts/canvas-tool";
+import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor-port";
+import type { CanvasTool } from "../../core/contracts/canvas-tool";
 import type { useCanvasSelection } from "../selection/use-canvas-selection";
 import type { useStageViewport } from "../viewport/use-stage-viewport";
 import { createCanvasPointerCapture } from "./canvas-pointer-capture";

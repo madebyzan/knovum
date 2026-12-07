@@ -3,7 +3,7 @@ import { Plus } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import type { SpaceObjectFieldDefinition, SpaceObjectFieldKind } from "../model/object-types";
+import type { SpaceObjectFieldDefinition, SpaceObjectFieldKind } from "../../model/knowledge/object-types";
 import SpaceKnowledgeFieldDefinitionEditor from "./SpaceKnowledgeFieldDefinitionEditor.vue";
 
 defineProps<{

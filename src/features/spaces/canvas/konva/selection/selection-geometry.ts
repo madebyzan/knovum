@@ -1,4 +1,4 @@
-import type { CanvasRect } from "../../contracts/canvas-editor-port";
+import type { CanvasRect } from "../../core/contracts/canvas-editor-port";
 
 export function selectionRectIntersects(left: CanvasRect, right: CanvasRect) {
   return (

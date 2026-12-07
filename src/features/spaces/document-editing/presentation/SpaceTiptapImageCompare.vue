@@ -4,7 +4,10 @@ import { clamp } from "es-toolkit";
 import { onBeforeUnmount, shallowRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { formatImagePlainCaption, type LightboxImageItem } from "../../../../shared/ui/image-group-layout";
+import {
+  formatImagePlainCaption,
+  type LightboxImageItem,
+} from "../../../../shared/rich-content/image-group-layout";
 
 defineProps<{
   before: LightboxImageItem;

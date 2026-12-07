@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { CanvasDocumentV1 } from "../../../schema/document";
+import type { CanvasDocumentV1 } from "../../../core/schema/document";
 import { applyCanvasGestureUpdates, captureCanvasGestureLayouts } from "../canvas-document-mutations";
 
 const document: CanvasDocumentV1 = {

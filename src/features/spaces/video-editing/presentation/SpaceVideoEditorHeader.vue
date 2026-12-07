@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import SpaceEditorSaveStatus from "../../workspace/presentation/SpaceEditorSaveStatus.vue";
+import SpaceEditorSaveStatus from "../../session/presentation/SpaceEditorSaveStatus.vue";
 import { formatVideoEditTime } from "../timecode";
 import { projectDurationMs } from "../timing";
 import SpaceVideoOutputSettings from "./SpaceVideoOutputSettings.vue";

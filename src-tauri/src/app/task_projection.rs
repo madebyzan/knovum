@@ -1,11 +1,37 @@
 use tauri::AppHandle;
 
+use crate::{
+    desktop::tasks::contracts::{DesktopTask, DesktopTaskState},
+    local_resources::preparation::contracts::ResourcePreparationState,
+};
+
+fn resource_desktop_tasks() -> Result<Vec<DesktopTask>, String> {
+    crate::local_resources::preparation::requests::list()?
+        .into_iter()
+        .map(|task| {
+            Ok(DesktopTask {
+                id: task.job_id,
+                state: match task.state {
+                    ResourcePreparationState::Queued => DesktopTaskState::Queued,
+                    ResourcePreparationState::Preparing => DesktopTaskState::Running,
+                    ResourcePreparationState::Ready => DesktopTaskState::Succeeded,
+                    ResourcePreparationState::Failed => DesktopTaskState::Failed,
+                    ResourcePreparationState::Cancelled => DesktopTaskState::Cancelled,
+                },
+                progress: task.progress.percent,
+                started_at: i64::try_from(task.started_at)
+                    .map_err(|_| "invalid resource task timestamp")?,
+            })
+        })
+        .collect()
+}
+
 pub(super) fn install(app: &AppHandle) {
     let resources_app = app.clone();
     tauri::async_runtime::spawn(async move {
         let mut changes = crate::local_resources::preparation::requests::subscribe();
         loop {
-            let projection = crate::local_resources::preparation::requests::desktop_tasks();
+            let projection = resource_desktop_tasks();
             match projection.and_then(|tasks| {
                 crate::desktop::tasks::publish(&resources_app, "resources", tasks)
             }) {
@@ -28,7 +54,7 @@ pub(super) fn install(app: &AppHandle) {
             let projection = async {
                 let pool = crate::spaces::db::pool(&app).await?;
                 let mut tasks = crate::spaces::runs::desktop_tasks(pool).await?;
-                tasks.extend(crate::spaces::assets::enrichment::jobs::desktop_tasks(pool).await?);
+                tasks.extend(crate::spaces::enrichment::jobs::desktop_tasks(pool).await?);
                 crate::desktop::tasks::publish(&app, "spaces", tasks)
             }
             .await;

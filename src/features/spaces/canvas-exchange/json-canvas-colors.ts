@@ -1,4 +1,4 @@
-import type { CanvasNodeAppearance } from "../canvas/schema/document";
+import type { CanvasNodeAppearance } from "../canvas/core/schema/document";
 
 type CanvasFillPreset = NonNullable<CanvasNodeAppearance["fill"]>;
 

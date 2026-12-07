@@ -60,7 +60,10 @@ pub(crate) fn descriptor(kind: MediaImportToolKind) -> Result<ToolDescriptor, St
 
 pub(super) fn find_descriptor(kind: MediaImportToolKind) -> Result<Option<ToolDescriptor>, String> {
     let manifest = manifest();
-    let Some(target) = manifest.targets.get(super::platform_directory()) else {
+    let Some(target) = manifest
+        .targets
+        .get(crate::foundation::platform_dir::platform_directory())
+    else {
         return Ok(None);
     };
     match kind {

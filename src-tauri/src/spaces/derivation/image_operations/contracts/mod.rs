@@ -7,7 +7,7 @@ pub use target::{
 
 #[derive(Clone, Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum ImageOperation {
     Upscale {
         #[serde(rename = "targetLongEdge")]
@@ -41,7 +41,7 @@ pub enum ImageOperation {
 
 #[derive(Clone, Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct MaskStroke {
     pub diameter: f64,
     pub points: Vec<f64>,
@@ -49,7 +49,7 @@ pub struct MaskStroke {
 
 #[derive(Clone, Copy, Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "kebab-case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum ImageViewMode {
     Subject,
     Camera,
@@ -57,7 +57,7 @@ pub enum ImageViewMode {
 
 #[derive(Clone, Copy, Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "kebab-case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum ImageZoom {
     Close,
     Medium,
@@ -277,7 +277,7 @@ impl ImageOperation {
 
 #[derive(Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct DeriveImageRequest {
     pub id: String,
     pub space_id: String,
@@ -291,7 +291,7 @@ pub struct DeriveImageRequest {
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct ImageOperationCapabilities {
     pub targets: Vec<ImageOperationTargetOption>,
     pub remote: Option<ImageExecutionTarget>,
@@ -305,7 +305,7 @@ pub struct ImageOperationCapabilities {
 
 #[derive(Clone, Copy, Serialize, ts_rs::TS)]
 #[serde(tag = "state", rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum ImageOperationCapability {
     Ready,
     Unverified,
@@ -314,7 +314,7 @@ pub enum ImageOperationCapability {
 
 #[derive(Clone, Copy, Serialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum ImageOperationBlockReason {
     ConfigurationIncomplete,
     ProviderUnsupported,

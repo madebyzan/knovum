@@ -1,0 +1,418 @@
+use std::{
+    sync::{Arc, RwLock},
+    time::Duration,
+};
+
+use axum::http::header;
+use serde_json::{json, Value};
+use sqlx::{sqlite::SqlitePoolOptions, SqlitePool};
+use tokio::net::TcpListener;
+
+use super::{
+    audit::{self, AuditEvent},
+    contracts::{
+        CreateGatewayClientRequest, CreatePairingChallengeRequest, GatewayAccessLevel,
+        GatewayAuditOperation, GatewayAuditOutcome, GatewayClientSurface,
+        UpdateGatewayClientRequest, UpdateGatewaySettingsRequest,
+    },
+    credentials, database,
+    mcp_routes::McpServicePool,
+    pairing::PairingStore,
+    server::{build_router, GatewayHttpState},
+};
+use crate::foundation::local_http::{RateLimitConfig, RateLimiter, LOOPBACK_HOST};
+
+async fn test_pool() -> SqlitePool {
+    let pool = SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect("sqlite::memory:")
+        .await
+        .expect("in-memory sqlite");
+    sqlx::migrate!("src/local_gateway/migrations")
+        .run(&pool)
+        .await
+        .expect("run local_gateway migrations");
+    pool
+}
+
+#[test]
+fn pairing_store_handles_validation_normalization_expiry_single_use_and_lockout() {
+    let store = PairingStore::default();
+    // Empty space scope rejected upfront before challenge creation.
+    assert_eq!(
+        store
+            .create(
+                CreatePairingChallengeRequest {
+                    label: "Invalid Scope".into(),
+                    access_level: GatewayAccessLevel::Capture,
+                    allowed_space_ids: Some(vec![]),
+                },
+                1_000,
+            )
+            .unwrap_err(),
+        "gateway-space-scope-cannot-be-empty"
+    );
+
+    let challenge = store
+        .create(
+            CreatePairingChallengeRequest {
+                label: "Chrome Companion".into(),
+                access_level: GatewayAccessLevel::Capture,
+                allowed_space_ids: Some(vec!["space-1".into()]),
+            },
+            1_000,
+        )
+        .expect("create challenge");
+    assert_eq!(challenge.code.len(), 9);
+    assert!(store.current(1_000).is_some());
+
+    let lowercase = challenge.code.replace('-', "").to_ascii_lowercase();
+    let consumed = store.consume(&lowercase, 2_000).expect("consume challenge");
+    assert_eq!(consumed.label, "Chrome Companion");
+    assert_eq!(
+        store.consume(&lowercase, 2_001).unwrap_err(),
+        "pairing-challenge-unavailable"
+    );
+
+    let expiring = store
+        .create(
+            CreatePairingChallengeRequest {
+                label: "Expiring".into(),
+                access_level: GatewayAccessLevel::ReadOnly,
+                allowed_space_ids: None,
+            },
+            10_000,
+        )
+        .expect("create expiring");
+    assert_eq!(
+        store
+            .consume(&expiring.code, expiring.expires_at + 1)
+            .unwrap_err(),
+        "pairing-challenge-expired"
+    );
+
+    let locked = store
+        .create(
+            CreatePairingChallengeRequest {
+                label: "Lockout".into(),
+                access_level: GatewayAccessLevel::Capture,
+                allowed_space_ids: None,
+            },
+            20_000,
+        )
+        .expect("create locked");
+    for _ in 0..4 {
+        assert_eq!(
+            store.consume("WRONG-CODE", 20_500).unwrap_err(),
+            "pairing-code-invalid"
+        );
+    }
+    assert_eq!(
+        store.consume("WRONG-CODE", 20_600).unwrap_err(),
+        "pairing-challenge-locked"
+    );
+    assert_eq!(
+        store.consume(&locked.code, 20_700).unwrap_err(),
+        "pairing-challenge-unavailable"
+    );
+}
+
+#[tokio::test]
+async fn credentials_lifecycle_enforces_surface_isolation_rotation_and_audit() {
+    let pool = test_pool().await;
+    let issued = credentials::create_client(
+        &pool,
+        CreateGatewayClientRequest {
+            name: "Cursor IDE".into(),
+            surface: GatewayClientSurface::ExternalMcp,
+            access_level: GatewayAccessLevel::ReadWrite,
+            allowed_space_ids: Some(vec!["space-a".into()]),
+        },
+    )
+    .await
+    .expect("create mcp client");
+    assert!(issued.token.starts_with("knv_gw_"));
+
+    let authed =
+        credentials::authenticate_token(&pool, &issued.token, GatewayClientSurface::ExternalMcp)
+            .await
+            .expect("authenticate mcp token");
+    assert_eq!(authed.id, issued.client.id);
+    assert_eq!(
+        credentials::authenticate_token(&pool, &issued.token, GatewayClientSurface::LocalBridge)
+            .await
+            .unwrap_err(),
+        "gateway-client-surface-mismatch"
+    );
+
+    credentials::update_client(
+        &pool,
+        UpdateGatewayClientRequest {
+            client_id: issued.client.id.clone(),
+            name: "Cursor IDE".into(),
+            access_level: GatewayAccessLevel::ReadOnly,
+            allowed_space_ids: None,
+            enabled: false,
+        },
+    )
+    .await
+    .expect("disable client");
+    assert_eq!(
+        credentials::authenticate_token(&pool, &issued.token, GatewayClientSurface::ExternalMcp)
+            .await
+            .unwrap_err(),
+        "gateway-client-disabled"
+    );
+
+    credentials::update_client(
+        &pool,
+        UpdateGatewayClientRequest {
+            client_id: issued.client.id.clone(),
+            name: "Cursor IDE".into(),
+            access_level: GatewayAccessLevel::ReadWrite,
+            allowed_space_ids: None,
+            enabled: true,
+        },
+    )
+    .await
+    .expect("re-enable client");
+    let rotated = credentials::rotate_token(&pool, &issued.client.id)
+        .await
+        .expect("rotate token");
+    assert_ne!(rotated.token, issued.token);
+    assert!(credentials::authenticate_token(
+        &pool,
+        &issued.token,
+        GatewayClientSurface::ExternalMcp
+    )
+    .await
+    .is_err());
+    assert!(credentials::authenticate_token(
+        &pool,
+        &rotated.token,
+        GatewayClientSurface::ExternalMcp
+    )
+    .await
+    .is_ok());
+
+    audit::record_audit(
+        &pool,
+        None,
+        AuditEvent {
+            client_id: Some(&issued.client.id),
+            client_name: "Cursor IDE",
+            surface: GatewayClientSurface::ExternalMcp,
+            operation: GatewayAuditOperation::McpRpc,
+            space_id: Some("space-a"),
+            outcome: GatewayAuditOutcome::Ok,
+            summary: Some("tools/call:search_knowledge (200)"),
+        },
+    )
+    .await;
+    audit::record_audit(
+        &pool,
+        None,
+        AuditEvent {
+            client_id: Some(&issued.client.id),
+            client_name: "Browser Companion",
+            surface: GatewayClientSurface::LocalBridge,
+            operation: GatewayAuditOperation::Capture,
+            space_id: Some("space-a"),
+            outcome: GatewayAuditOutcome::Deduplicated,
+            summary: Some("Existing Article"),
+        },
+    )
+    .await;
+    let logs = audit::list_audit_log(&pool, 20).await.expect("list logs");
+    assert_eq!(logs.len(), 2);
+    assert!(logs
+        .iter()
+        .any(|entry| entry.outcome == GatewayAuditOutcome::Deduplicated));
+    audit::clear_audit_log(&pool).await.expect("clear logs");
+    assert!(audit::list_audit_log(&pool, 20)
+        .await
+        .expect("empty logs")
+        .is_empty());
+
+    assert!(database::save_settings(
+        &pool,
+        &UpdateGatewaySettingsRequest {
+            enabled: true,
+            port: 80,
+            allowed_extension_ids: vec![],
+        }
+    )
+    .await
+    .is_err());
+    let saved = database::save_settings(
+        &pool,
+        &UpdateGatewaySettingsRequest {
+            enabled: true,
+            port: 47821,
+            allowed_extension_ids: vec![" ext-abc ".into(), "EXT-ABC".into()],
+        },
+    )
+    .await
+    .expect("save settings");
+    assert_eq!(saved.allowed_extension_ids, vec!["ext-abc"]);
+}
+
+#[tokio::test]
+async fn gateway_http_enforces_preflight_origins_host_pairing_and_surface_separation() {
+    let pool = test_pool().await;
+    let pairing = PairingStore::default();
+    let listener = TcpListener::bind((LOOPBACK_HOST, 0)).await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let state = Arc::new(GatewayHttpState {
+        app: None,
+        pool: pool.clone(),
+        pairing: pairing.clone(),
+        expected_host: format!("{LOOPBACK_HOST}:{port}"),
+        allowed_extension_ids: Arc::new(RwLock::new(vec!["knovumext123".into()])),
+        version: "0.4.1".into(),
+        mcp_pool: McpServicePool::default(),
+        mcp_limiter: RateLimiter::new(RateLimitConfig {
+            max_requests: 60,
+            window: Duration::from_secs(60),
+        }),
+        bridge_limiter: RateLimiter::new(RateLimitConfig {
+            max_requests: 60,
+            window: Duration::from_secs(60),
+        }),
+        pair_limiter: RateLimiter::new(RateLimitConfig {
+            max_requests: 10,
+            window: Duration::from_secs(60),
+        }),
+        auth_fail_limiter: RateLimiter::new(RateLimitConfig {
+            max_requests: 20,
+            window: Duration::from_secs(60),
+        }),
+    });
+    let router = build_router(state);
+    let server = tokio::spawn(async move {
+        let _ = axum::serve(listener, router).await;
+    });
+
+    let base = format!("http://{LOOPBACK_HOST}:{port}");
+    let client = reqwest::Client::builder().no_proxy().build().unwrap();
+
+    // 1. CORS OPTIONS preflight works on real static Bridge endpoints (204 + PNA header) and rejects web origins.
+    let good_preflight = client
+        .request(reqwest::Method::OPTIONS, format!("{base}/api/v1/captures"))
+        .header(header::ORIGIN, "chrome-extension://knovumext123")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(good_preflight.status(), reqwest::StatusCode::NO_CONTENT);
+    assert_eq!(
+        good_preflight
+            .headers()
+            .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
+            .and_then(|v| v.to_str().ok()),
+        Some("chrome-extension://knovumext123")
+    );
+    assert_eq!(
+        good_preflight
+            .headers()
+            .get("access-control-allow-private-network")
+            .and_then(|v| v.to_str().ok()),
+        Some("true")
+    );
+
+    let bad_preflight = client
+        .request(reqwest::Method::OPTIONS, format!("{base}/api/v1/captures"))
+        .header(header::ORIGIN, "https://attacker.example")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(bad_preflight.status(), reqwest::StatusCode::FORBIDDEN);
+
+    // 2. Web origin rejected on health; allowlisted extension gets CORS headers; bad Host rejected.
+    let bad_origin = client
+        .get(format!("{base}/api/v1/health"))
+        .header(header::ORIGIN, "https://attacker.example")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(bad_origin.status(), reqwest::StatusCode::FORBIDDEN);
+
+    let good_ext = client
+        .get(format!("{base}/api/v1/health"))
+        .header(header::ORIGIN, "chrome-extension://knovumext123")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(good_ext.status(), reqwest::StatusCode::OK);
+
+    let bad_host = client
+        .get(format!("{base}/api/v1/health"))
+        .header(header::HOST, format!("evil.local:{port}"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(bad_host.status(), reqwest::StatusCode::FORBIDDEN);
+
+    // 3. Pairing challenge -> exchange -> authenticated /api/v1/status -> ReadOnly capture denied -> /mcp denied.
+    let now = crate::foundation::clock::unix_time_millis().unwrap();
+    let challenge = pairing
+        .create(
+            CreatePairingChallengeRequest {
+                label: "Browser Companion".into(),
+                access_level: GatewayAccessLevel::ReadOnly,
+                allowed_space_ids: None,
+            },
+            now,
+        )
+        .unwrap();
+    let paired = client
+        .post(format!("{base}/api/v1/pair"))
+        .header(header::ORIGIN, "chrome-extension://knovumext123")
+        .json(&json!({ "code": challenge.code }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(paired.status(), reqwest::StatusCode::CREATED);
+    let paired_body: Value = paired.json().await.unwrap();
+    let bridge_token = paired_body["token"].as_str().unwrap().to_owned();
+
+    let status = client
+        .get(format!("{base}/api/v1/status"))
+        .header(header::AUTHORIZATION, format!("Bearer {bridge_token}"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(status.status(), reqwest::StatusCode::OK);
+    let status_body: Value = status.json().await.unwrap();
+    assert_eq!(status_body["client"]["name"], "Browser Companion");
+
+    let forbidden_capture = client
+        .post(format!("{base}/api/v1/captures"))
+        .header(header::AUTHORIZATION, format!("Bearer {bridge_token}"))
+        .json(&json!({ "content": { "type": "note", "text": "hello" } }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(forbidden_capture.status(), reqwest::StatusCode::FORBIDDEN);
+
+    let mcp_with_origin = client
+        .post(format!("{base}/mcp"))
+        .header(header::ORIGIN, "chrome-extension://knovumext123")
+        .header(header::AUTHORIZATION, format!("Bearer {bridge_token}"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(mcp_with_origin.status(), reqwest::StatusCode::FORBIDDEN);
+
+    let mcp_wrong_surface = client
+        .post(format!("{base}/mcp"))
+        .header(header::AUTHORIZATION, format!("Bearer {bridge_token}"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(
+        mcp_wrong_surface.status(),
+        reqwest::StatusCode::UNAUTHORIZED
+    );
+
+    server.abort();
+}

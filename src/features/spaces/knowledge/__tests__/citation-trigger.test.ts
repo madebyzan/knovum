@@ -5,7 +5,7 @@ import {
   KNOVUM_CITATION_LINK_PREFIX,
   parseCitationLinkIndex,
   sanitizeCitationLinkElements,
-} from "../model/citation-trigger";
+} from "../../model/knowledge/citation-trigger";
 
 describe("citation-trigger", () => {
   it("resolves both Markdown data-citation-index pills and PDF/DOCX internal citation links", () => {

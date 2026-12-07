@@ -6,8 +6,7 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
-import { quotedFollowUp } from "../answer-capture";
-import { prepareBuiltinAgentRuntime } from "../conversation-ipc";
+import { quotedFollowUp } from "../../model/conversations/answer-capture";
 import { useConversationSessionStore } from "../conversation-session-store";
 import AgentExtensionPicker from "./AgentExtensionPicker.vue";
 import ConversationToolInterventions from "./ConversationToolInterventions.vue";
@@ -21,9 +20,7 @@ const composer = useTemplateRef<InstanceType<typeof SpaceConversationComposer>>(
 const { t } = useI18n();
 watch(
   () => session.target,
-  (target) => {
-    if (target?.type === "model") void prepareBuiltinAgentRuntime().catch(() => {});
-  },
+  () => session.warmRuntime(),
   { immediate: true },
 );
 // Three different things were one "busy" flag: a conversation that cannot take a question yet, an

@@ -2,17 +2,17 @@
 import { computed, nextTick, onMounted, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { hydrateRichPreviewContainer } from "../../../../shared/ui/rich-block-hydrator";
-import UiMarkdown from "../../../../shared/ui/UiMarkdown.vue";
+import { highlightContainerCodeBlocks } from "../../../../shared/rich-content/code-highlighter";
+import { hydrateRichPreviewContainer } from "../../../../shared/rich-content/rich-block-hydrator";
+import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
 import UiOutlineRail, { type UiOutlineItem } from "../../../../shared/ui/UiOutlineRail.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
-import { canvasTextHtml } from "../../canvas/presentation/nodes/canvas-text-html";
-import SpaceCitationPreview from "../../conversations/presentation/SpaceCitationPreview.vue";
-import type { KnowledgeLocator } from "../../knowledge/model/schema/chunk";
+import SpaceCitationPreview from "../../knowledge/presentation/SpaceCitationPreview.vue";
+import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceMarkdownPayload, SpaceNotePayload } from "../../model/nodes/node-payload";
+import { canvasTextHtml } from "../../rich-text/canvas-text-html";
 import { applyProseCitationHighlight } from "../citation-highlight";
-import { highlightContainerCodeBlocks } from "../code-highlighter";
 import { extractMarkdownHeadings, extractTiptapHeadings } from "../outline-headings";
 import SpaceReaderProseToolbar from "./SpaceReaderProseToolbar.vue";
 import { useDomBlockFind } from "./use-dom-block-find";

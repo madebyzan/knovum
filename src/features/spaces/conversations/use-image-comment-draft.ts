@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 import {
   useImageCommentSessionStore,
   type ImageCommentContext,
-} from "../comments/image-comment-session-store";
+} from "../image-editing/comments/image-comment-session-store";
 import { useSpaceStore } from "../session/space-store";
 
 function percent(value: number) {

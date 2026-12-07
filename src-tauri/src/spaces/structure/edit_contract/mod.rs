@@ -11,7 +11,7 @@ pub(crate) use contracts::{
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(tag = "kind", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) enum SpaceEditCommand {
     #[serde(rename = "section.create-empty", rename_all = "camelCase")]
     SectionCreateEmpty {
@@ -157,7 +157,7 @@ pub(crate) enum SpaceEditCommand {
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct ContentHeightUpdate {
     pub(crate) structure_node_id: String,
     pub(crate) content_revision: Option<String>,

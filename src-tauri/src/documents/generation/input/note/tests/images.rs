@@ -130,7 +130,7 @@ impl ImageFixture {
         Self {
             source: DocumentFileSource {
                 title: String::new(),
-                source_revision: crate::file_inspection::content_revision(&path).unwrap(),
+                source_revision: crate::foundation::file_revision::content_revision(&path).unwrap(),
                 path,
             },
         }

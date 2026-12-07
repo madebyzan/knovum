@@ -2,7 +2,7 @@
 import { computed, useTemplateRef, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { versionedMediaSource } from "../../media/media-element-source";
+import { versionedMediaSource } from "../../../../foundation/media/media-element-source";
 import type { VideoClip } from "../project";
 import { filmstripStepMs } from "../timeline/filmstrip";
 import { useClipLane } from "./use-clip-lane";

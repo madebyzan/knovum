@@ -3,8 +3,8 @@ import { camelCase } from "es-toolkit";
 import type { AiRequirement } from "../../../foundation/ai/ai-readiness";
 import { i18n } from "../../../foundation/i18n/instance";
 import type { AppTask, TaskStatus } from "../../../foundation/tasks/task-model";
-import type { EnrichmentJobProjection } from "../contracts/generated/EnrichmentJobProjection";
-import type { EnrichmentJobState } from "../contracts/generated/EnrichmentJobState";
+import type { EnrichmentJobProjection } from "../../../shared/contracts/generated/spaces/EnrichmentJobProjection";
+import type { EnrichmentJobState } from "../../../shared/contracts/generated/spaces/EnrichmentJobState";
 
 export const ENRICHMENT_TASK_PRODUCER = "spaces-enrichment";
 

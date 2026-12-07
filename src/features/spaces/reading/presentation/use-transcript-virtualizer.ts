@@ -1,7 +1,7 @@
 import { observeElementRect, useVirtualizer, type Rect, type Virtualizer } from "@tanstack/vue-virtual";
 import { computed, watch, type ComponentPublicInstance, type ComputedRef, type Ref } from "vue";
 
-import type { SpaceTranscriptSegment } from "../../media/schema/transcript";
+import type { SpaceTranscriptSegment } from "../../model/media/transcript";
 
 function observeNonEmptyElementRect(
   instance: Virtualizer<HTMLDivElement, Element>,

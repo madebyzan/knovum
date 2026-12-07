@@ -4,7 +4,7 @@ import {
   flushSpaceSessionCommits,
   registerSpaceSessionParticipant,
   type SpaceSessionParticipant,
-} from "../session-participants";
+} from "../../session/session-participants";
 
 function register(participant: SpaceSessionParticipant) {
   const detach = registerSpaceSessionParticipant(participant);

@@ -2,10 +2,10 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
-import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ExecutionCapability";
-import type { ModelSpec } from "../../../../../shared/contracts/generated/ModelSpec";
-import SettingsLoadFailure from "../../../components/SettingsLoadFailure.vue";
-import AiModelSpecInspection from "../components/AiModelSpecInspection.vue";
+import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ModelSpec } from "../../../../../shared/contracts/generated/ai/ModelSpec";
+import SettingsLoadFailure from "../../../presentation/SettingsLoadFailure.vue";
+import AiModelSpecInspection from "../presentation/AiModelSpecInspection.vue";
 import { CATALOG_MEDIA_SPEC, PROTOCOL_TEXT_SPEC } from "./support/model-specs";
 
 function message(key: string, named?: Record<string, unknown>) {

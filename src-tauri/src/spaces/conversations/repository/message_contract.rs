@@ -3,7 +3,7 @@ use serde_json::Value;
 use ts_rs::TS;
 
 #[derive(Clone, Debug, Serialize, TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/ConversationMessage.ts")]
+#[ts(export_to = "spaces/ConversationMessage.ts")]
 #[serde(rename_all = "camelCase")]
 pub struct ConversationMessage {
     pub id: String,
@@ -16,7 +16,7 @@ pub struct ConversationMessage {
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct ConversationMessageContent {
     pub parts: Vec<crate::ai::contracts::ModelContentPart>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -34,7 +34,7 @@ pub struct ConversationMessageContent {
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct ConversationMessageOutput {
     pub node_id: String,
     pub title: String,
@@ -47,7 +47,7 @@ pub struct ConversationMessageOutput {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/ConversationMessageAttachment.ts")]
+#[ts(export_to = "spaces/ConversationMessageAttachment.ts")]
 #[serde(
     tag = "source",
     rename_all = "snake_case",
@@ -72,7 +72,7 @@ pub enum ConversationMessageAttachment {
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum ConversationMessageStatus {
     Stopped,
     Incomplete,
@@ -80,7 +80,7 @@ pub enum ConversationMessageStatus {
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, TS)]
 #[serde(rename_all = "lowercase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum ConversationMessageRole {
     User,
     Assistant,

@@ -1,17 +1,24 @@
-import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { UnlistenFn } from "@tauri-apps/api/event";
 import { error as logError } from "@tauri-apps/plugin-log";
 import { defineStore } from "pinia";
 import { computed, onScopeDispose, shallowRef } from "vue";
 
-import type { UpdateSnapshot } from "../../shared/contracts/generated/UpdateSnapshot";
+import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
+import type { UpdateSnapshot } from "../../shared/contracts/generated/core/UpdateSnapshot";
 import { formatErrorDiagnostic } from "../errors/error-format";
 import { invokeCommand } from "../ipc/invoke-command";
+import { listenEvent } from "../ipc/listen-event";
 import { runApplicationTransition } from "../lifecycle/application-transition";
 import { flushWindowCloseCommits } from "../lifecycle/window-close-coordinator";
 import { useTaskStore } from "../tasks/task-store";
 import { updateSnapshotSchema } from "./schema/snapshot";
 
 export const UPDATE_TASK_ID = "application-update";
+
+type UpdateRequestCommand =
+  | "plugin:desktop|check_for_update"
+  | "plugin:desktop|download_update"
+  | "plugin:desktop|cancel_update_download";
 
 export const useUpdateStore = defineStore("application-update", () => {
   const snapshot = shallowRef<UpdateSnapshot | null>(null);
@@ -35,15 +42,15 @@ export const useUpdateStore = defineStore("application-update", () => {
   }
 
   async function connect() {
-    const stop = await listen<unknown>("knovum://update-state", (event) => {
+    const stop = await listenEvent(tauriEvents.updaterState, (payload) => {
       try {
-        accept(event.payload);
+        accept(payload);
       } catch (error) {
         void logError(`Invalid updater event: ${formatErrorDiagnostic(error)}`);
       }
     });
     try {
-      const initial = await invokeCommand<unknown>("get_update_state");
+      const initial = await invokeCommand<UpdateSnapshot>("plugin:desktop|get_update_state");
       if (disposed) {
         stop();
         return;
@@ -64,12 +71,12 @@ export const useUpdateStore = defineStore("application-update", () => {
     return initialization;
   }
 
-  async function request(command: string, payload?: Record<string, unknown>) {
+  async function request(command: UpdateRequestCommand, payload?: Record<string, unknown>) {
     if (requestPending.value || installing.value) throw new Error("An updater request is already running.");
     requestPending.value = true;
     try {
       await initialize();
-      const response = await invokeCommand<unknown>(command, payload);
+      const response = await invokeCommand<UpdateSnapshot>(command, payload);
       accept(response);
     } finally {
       requestPending.value = false;
@@ -78,7 +85,7 @@ export const useUpdateStore = defineStore("application-update", () => {
 
   async function download() {
     if (state.value?.status !== "available") throw new Error("No selected update is available.");
-    await request("download_update", { version: state.value.release.version });
+    await request("plugin:desktop|download_update", { version: state.value.release.version });
   }
 
   async function install() {
@@ -90,7 +97,7 @@ export const useUpdateStore = defineStore("application-update", () => {
       try {
         await flushWindowCloseCommits();
         if (blockedByTasks.value) throw new Error("A background task started while preparing the update.");
-        accept(await invokeCommand<unknown>("install_update", { version }));
+        accept(await invokeCommand<UpdateSnapshot>("plugin:desktop|install_update", { version }));
       } finally {
         preparingInstall.value = false;
       }
@@ -112,7 +119,7 @@ export const useUpdateStore = defineStore("application-update", () => {
     initialize,
     download,
     install,
-    check: () => request("check_for_update"),
-    cancelDownload: () => invokeCommand<void>("cancel_update_download"),
+    check: () => request("plugin:desktop|check_for_update"),
+    cancelDownload: () => invokeCommand<void>("plugin:desktop|cancel_update_download"),
   };
 });

@@ -1,4 +1,8 @@
 pub(crate) mod contracts;
+#[cfg(knovum_supported_desktop)]
+pub(crate) struct WindowFocusHook<R: tauri::Runtime>(
+    pub(crate) fn(&tauri::AppHandle<R>) -> Result<(), String>,
+);
 #[cfg(not(knovum_supported_desktop))]
 pub(crate) mod unsupported;
 
@@ -16,8 +20,6 @@ mod lifecycle;
 mod progress;
 #[cfg(knovum_supported_desktop)]
 mod recorder;
-#[cfg(knovum_supported_desktop)]
-mod resample;
 #[cfg(knovum_supported_desktop)]
 pub(crate) mod shortcut;
 #[cfg(knovum_supported_desktop)]
@@ -73,9 +75,9 @@ mod runtime {
                 cancel,
                 dismiss_transcription,
                 copy_transcription,
-                get_dictation_shortcut,
-                set_dictation_shortcut,
-                reset_dictation_shortcut
+                get_shortcut,
+                set_shortcut,
+                reset_shortcut
             ])
             .build()
     }
@@ -108,14 +110,14 @@ mod runtime {
     }
 
     #[tauri::command]
-    fn get_dictation_shortcut(
+    fn get_shortcut(
         manager: State<'_, Arc<DictationShortcut>>,
     ) -> AppResult<DictationShortcutStatus> {
         Ok(manager.current_status())
     }
 
     #[tauri::command]
-    fn set_dictation_shortcut<R: Runtime>(
+    fn set_shortcut<R: Runtime>(
         app: AppHandle<R>,
         manager: State<'_, Arc<DictationShortcut>>,
         shortcut: String,
@@ -127,7 +129,7 @@ mod runtime {
     }
 
     #[tauri::command]
-    fn reset_dictation_shortcut<R: Runtime>(
+    fn reset_shortcut<R: Runtime>(
         app: AppHandle<R>,
         manager: State<'_, Arc<DictationShortcut>>,
     ) -> AppResult<DictationShortcutStatus> {

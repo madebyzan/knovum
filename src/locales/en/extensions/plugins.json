@@ -1,0 +1,92 @@
+{
+  "source": {
+    "label": "Source",
+    "localDirectory": "Local directory",
+    "location": "URL or absolute path",
+    "gitReference": "Git reference (HEAD, full ref or commit)",
+    "subdirectory": "Package subdirectory",
+    "install": "Install from source",
+    "description": "Choose a local package or remote URL, then review it before installing.",
+    "revision": "Source revision",
+    "choose": "Choose source"
+  },
+  "installation": {
+    "preview": "Preview",
+    "authorizationHint": "Installation does not launch services or authorize accounts. Configure connections and tool permissions separately.",
+    "install": "Install",
+    "title": "Review installation",
+    "incomplete": "This plugin has no usable capability or contains an unsupported required component."
+  },
+  "update": {
+    "action": "Update",
+    "revisionChange": "Source revision changes",
+    "added": "Added components",
+    "removed": "Removed components",
+    "check": "Check for updates",
+    "title": "Review update"
+  },
+  "bundled": "Bundled with Knovum",
+  "verification": {
+    "unverified": "Publisher identity unverified",
+    "title": "Package verification"
+  },
+  "uninstall": {
+    "action": "Uninstall",
+    "title": "Uninstall {name}?",
+    "description": "This removes the plugin and its capabilities. You can install it again later."
+  },
+  "catalogs": {
+    "sourceType": "Catalog source type",
+    "add": "Add catalog source",
+    "all": "All sources",
+    "title": "Manage catalogs",
+    "description": "Add or refresh catalogs that list available plugins.",
+    "empty": {
+      "title": "No plugins to discover",
+      "description": "Browse the bundled catalog or add another plugin source."
+    },
+    "remove": {
+      "title": "Remove catalog?",
+      "description": "This catalog will no longer appear in discovery. Installed plugins are kept."
+    }
+  },
+  "discovery": {
+    "title": "Discover plugins",
+    "installed": "Installed · View"
+  },
+  "empty": {
+    "title": "No installed plugins",
+    "description": "Discover plugins or install from a local or remote source."
+  },
+  "tasks": {
+    "inspect": "Inspect plugin",
+    "install": "Install plugin",
+    "update": "Update plugin",
+    "catalog": "Read plugin catalog",
+    "cancelled": "Plugin operation cancelled"
+  },
+  "stages": {
+    "reading": "Reading package or catalog",
+    "validating": "Validating package contents",
+    "committing": "Committing changes"
+  },
+  "title": "Installed plugins",
+  "actions": "Plugin actions",
+  "capabilities": "Included capabilities",
+  "keywords": "Topics",
+  "componentKinds": {
+    "skill": "Skill",
+    "mcp": "MCP",
+    "app": "App",
+    "connector": "Connector",
+    "extension": "Extension",
+    "manifest": "Manifest"
+  },
+  "componentDiagnostics": {
+    "processAuthorizationRequired": "Requires selecting an installed executable and explicit process authorization before use."
+  },
+  "capabilityCounts": {
+    "skills": "{count} skill | {count} skills",
+    "services": "{count} service | {count} services"
+  }
+}

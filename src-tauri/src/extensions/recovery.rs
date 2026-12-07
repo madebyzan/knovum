@@ -7,7 +7,7 @@ pub(crate) async fn ready(app: &AppHandle) -> Result<(), String> {
     state
         .recovery
         .get_or_init(|| async {
-            crate::backup::ready(app).await?;
+            crate::foundation::maintenance_gate::ready(app).await?;
             let _guard = state.content_lock.lock().await;
             connectors::cleanup::collect(app).await
         })

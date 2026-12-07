@@ -162,6 +162,7 @@ pub(super) fn inspect(
                 components.push(PluginComponent {
                     name: name.into(),
                     kind: "skill".into(),
+                    description: Some(skill.description.clone()),
                     supported: diagnostic.is_none(),
                     diagnostic,
                 });
@@ -203,10 +204,12 @@ pub(super) fn inspect(
     let mut connectors = Vec::new();
     for (name, configuration) in mcp_servers {
         let declaration = extension.connectors.get(&name);
-        if declaration.is_some() {
+        if let Some(declaration) = declaration {
             components.push(PluginComponent {
                 name: name.clone(),
                 kind: "app".into(),
+                description: (!declaration.description.trim().is_empty())
+                    .then(|| declaration.description.clone()),
                 supported: true,
                 diagnostic: None,
             });

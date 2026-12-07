@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { error as logError } from "@tauri-apps/plugin-log";
 import {
   DialogContent,
   DialogDescription,
@@ -13,6 +12,7 @@ import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { toast } from "vue-sonner";
 
+import { logDesktopError as logError } from "../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../foundation/errors/error-format";
 import { useTaskStore } from "../foundation/tasks/task-store";
 import {
@@ -21,7 +21,7 @@ import {
 } from "../foundation/updates/update-presentation";
 import { UPDATE_TASK_ID, useUpdateStore } from "../foundation/updates/update-store";
 import { isApplicationLeaveCancelled } from "../shared/contracts/application-leave";
-import type { UpdateState } from "../shared/contracts/generated/UpdateState";
+import type { UpdateState } from "../shared/contracts/generated/core/UpdateState";
 
 const updates = useUpdateStore();
 const tasks = useTaskStore();

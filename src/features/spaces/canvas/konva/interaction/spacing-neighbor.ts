@@ -1,4 +1,9 @@
-import { boundsEnd, boundsStart, crossAxisOverlaps, type CanvasBounds } from "../../canvas-snap-geometry";
+import {
+  boundsEnd,
+  boundsStart,
+  crossAxisOverlaps,
+  type CanvasBounds,
+} from "../../core/canvas-snap-geometry";
 import type { CanvasTranslationSnapIndex } from "./canvas-translation-snap-index";
 
 export function nearestSpacingNeighbor(

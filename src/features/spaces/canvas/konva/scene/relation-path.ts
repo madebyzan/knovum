@@ -1,7 +1,7 @@
 import { clamp } from "es-toolkit";
 
-import type { CanvasPoint, CanvasRect } from "../../contracts/canvas-editor-port";
-import type { CanvasNodeFrame } from "../../schema/document";
+import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor-port";
+import type { CanvasNodeFrame } from "../../core/schema/document";
 import { connectorAnchor, type CanvasConnectorSide } from "./connector-geometry";
 
 export type CanvasRelationPath = readonly [number, number, number, number, number, number, number, number];

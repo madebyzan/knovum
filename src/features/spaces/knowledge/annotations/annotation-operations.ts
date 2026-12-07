@@ -1,45 +1,45 @@
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
-import type { AnnotationKind } from "../../contracts/generated/AnnotationKind";
-import type { AnnotationStyle } from "../../contracts/generated/AnnotationStyle";
-import type { NodeAnnotation } from "../../contracts/generated/NodeAnnotation";
-import type { KnowledgeLocator } from "../model/schema/chunk";
+import type { AnnotationKind } from "../../../../shared/contracts/generated/spaces/AnnotationKind";
+import type { AnnotationStyle } from "../../../../shared/contracts/generated/spaces/AnnotationStyle";
+import type { CreateNodeAnnotationRequest } from "../../../../shared/contracts/generated/spaces/CreateNodeAnnotationRequest";
+import type { DeleteNodeAnnotationRequest } from "../../../../shared/contracts/generated/spaces/DeleteNodeAnnotationRequest";
+import type { ListNodeAnnotationsRequest } from "../../../../shared/contracts/generated/spaces/ListNodeAnnotationsRequest";
+import type { NodeAnnotation } from "../../../../shared/contracts/generated/spaces/NodeAnnotation";
+import type { UpdateNodeAnnotationRequest } from "../../../../shared/contracts/generated/spaces/UpdateNodeAnnotationRequest";
+import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 
 export type SpaceNodeAnnotation = Omit<NodeAnnotation, "locator"> & {
   locator: KnowledgeLocator;
 };
 
-export interface CreateSpaceAnnotationInput {
-  id: string;
-  spaceId: string;
-  nodeId: string;
-  sourceRevision: string;
+export interface CreateSpaceAnnotationInput extends Omit<CreateNodeAnnotationRequest, "locator"> {
   kind: AnnotationKind;
   locator: KnowledgeLocator;
-  quote: string;
-  body: string;
   style: AnnotationStyle;
 }
 
-export interface UpdateSpaceAnnotationInput {
-  spaceId: string;
-  annotationId: string;
+export interface UpdateSpaceAnnotationInput extends Omit<
+  UpdateNodeAnnotationRequest,
+  "body" | "style" | "promotedNodeId"
+> {
   body?: string;
   style?: AnnotationStyle;
   promotedNodeId?: string | null;
 }
 
 export function listNodeAnnotations(spaceId: string, nodeId: string): Promise<SpaceNodeAnnotation[]> {
-  return invokeCommand("plugin:spaces|list_node_annotations", {
-    request: { spaceId, nodeId },
-  });
+  const request: ListNodeAnnotationsRequest = { spaceId, nodeId };
+  return invokeCommand("plugin:spaces|list_node_annotations", { request });
 }
 
 export function createNodeAnnotation(input: CreateSpaceAnnotationInput): Promise<SpaceNodeAnnotation> {
-  return invokeCommand("plugin:spaces|create_node_annotation", { request: input });
+  const request: CreateNodeAnnotationRequest = input;
+  return invokeCommand("plugin:spaces|create_node_annotation", { request });
 }
 
 export function updateNodeAnnotation(input: UpdateSpaceAnnotationInput): Promise<SpaceNodeAnnotation> {
-  const request: Record<string, unknown> = {
+  const request: Partial<UpdateNodeAnnotationRequest> &
+    Pick<UpdateNodeAnnotationRequest, "spaceId" | "annotationId"> = {
     spaceId: input.spaceId,
     annotationId: input.annotationId,
   };
@@ -50,7 +50,6 @@ export function updateNodeAnnotation(input: UpdateSpaceAnnotationInput): Promise
 }
 
 export function deleteNodeAnnotation(spaceId: string, annotationId: string): Promise<void> {
-  return invokeCommand("plugin:spaces|delete_node_annotation", {
-    request: { spaceId, annotationId },
-  });
+  const request: DeleteNodeAnnotationRequest = { spaceId, annotationId };
+  return invokeCommand("plugin:spaces|delete_node_annotation", { request });
 }

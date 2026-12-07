@@ -3,7 +3,7 @@ import { createPinia } from "pinia";
 import { describe, expect, it } from "vitest";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
-import type { RunEvent } from "../../../contracts/generated/RunEvent";
+import type { RunEvent } from "../../../../../shared/contracts/generated/spaces/RunEvent";
 import { conversationMessage, runEvent } from "../../__tests__/support/conversation-transcripts";
 import type { LiveTranscript } from "../../conversation-transcript";
 import type { ConversationTurn } from "../../conversation-turns";

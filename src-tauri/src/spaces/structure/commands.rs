@@ -40,7 +40,7 @@ pub(crate) async fn execute_in_transaction(
         repository::load_in_transaction(tx, &request.space_id).await?;
     if edit_revision != request.expected_edit_revision {
         return Err(AppError::new(
-            "space_edit_revision_conflict",
+            crate::foundation::app_error::AppErrorCode::SpaceEditRevisionConflict,
             "Space edit revision conflict",
         ));
     }
@@ -158,7 +158,7 @@ async fn apply_history<R: Runtime>(
     let (snapshot, revision) = repository::load_in_transaction(&mut tx, &request.space_id).await?;
     if revision != request.expected_edit_revision {
         return Err(AppError::new(
-            "space_edit_revision_conflict",
+            crate::foundation::app_error::AppErrorCode::SpaceEditRevisionConflict,
             "Space edit revision conflict",
         ));
     }

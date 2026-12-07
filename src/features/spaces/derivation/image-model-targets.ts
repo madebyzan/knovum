@@ -1,8 +1,8 @@
 import { localModelChoiceOptions } from "../../../foundation/ai/local-model-choice";
-import type { LocalModelAvailability } from "../../../shared/contracts/generated/LocalModelAvailability";
-import type { LocalModelCapability } from "../../../shared/contracts/generated/LocalModelCapability";
-import type { ImageExecutionTarget } from "../contracts/generated/ImageExecutionTarget";
-import type { ImageOperationTargetOption } from "../contracts/generated/ImageOperationTargetOption";
+import type { LocalModelAvailability } from "../../../shared/contracts/generated/ai/LocalModelAvailability";
+import type { LocalModelCapability } from "../../../shared/contracts/generated/ai/LocalModelCapability";
+import type { ImageExecutionTarget } from "../../../shared/contracts/generated/spaces/ImageExecutionTarget";
+import type { ImageOperationTargetOption } from "../../../shared/contracts/generated/spaces/ImageOperationTargetOption";
 
 /** Decode a serialized image execution target from a choice option id. */
 export function parseImageExecutionTarget(id: string): ImageExecutionTarget {

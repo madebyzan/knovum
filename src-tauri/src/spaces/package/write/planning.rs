@@ -55,7 +55,7 @@ pub(super) fn plan_assets(
             return Err("Space package exceeds export limits".into());
         }
         let source_revision =
-            crate::file_inspection::content_revision_cancellable(&source, || {
+            crate::foundation::file_revision::content_revision_cancellable(&source, || {
                 super::super::control::check(cancellation)
             })?;
         validate_source_revision(manifest_assets, &asset.token, &source_revision)?;
@@ -149,7 +149,7 @@ pub(super) fn verify_unchanged(
             .source_revision
             .as_deref()
             .ok_or("Space package asset digest is missing")?;
-        if crate::file_inspection::content_revision_cancellable(&plan.source, || {
+        if crate::foundation::file_revision::content_revision_cancellable(&plan.source, || {
             super::super::control::check(cancellation)
         })? != expected
         {

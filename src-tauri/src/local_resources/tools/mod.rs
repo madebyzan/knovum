@@ -45,7 +45,9 @@ pub fn resolve_ffmpeg<R: Runtime>(app: &AppHandle<R>) -> Result<Option<PathBuf>,
     #[cfg(debug_assertions)]
     let candidate = directory.join(ffmpeg_name());
     #[cfg(not(debug_assertions))]
-    let candidate = directory.join(platform_directory()).join(ffmpeg_name());
+    let candidate = directory
+        .join(crate::foundation::platform_dir::platform_directory())
+        .join(ffmpeg_name());
     Ok(candidate.is_file().then_some(candidate))
 }
 
@@ -84,17 +86,5 @@ const fn executable(unix: &'static str, windows: &'static str) -> &'static str {
         windows
     } else {
         unix
-    }
-}
-
-pub const fn platform_directory() -> &'static str {
-    if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
-        "macos-arm64"
-    } else if cfg!(all(target_os = "macos", target_arch = "x86_64")) {
-        "macos-x64"
-    } else if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
-        "windows-x64"
-    } else {
-        "unsupported"
     }
 }

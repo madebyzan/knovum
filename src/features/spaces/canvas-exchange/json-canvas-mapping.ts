@@ -1,5 +1,5 @@
-import type { JsonCanvasDocumentV1 } from "../contracts/generated/JsonCanvasDocumentV1";
-import type { JsonCanvasNodeV1 } from "../contracts/generated/JsonCanvasNodeV1";
+import type { JsonCanvasDocumentV1 } from "../../../shared/contracts/generated/spaces/JsonCanvasDocumentV1";
+import type { JsonCanvasNodeV1 } from "../../../shared/contracts/generated/spaces/JsonCanvasNodeV1";
 import type { SpaceRelation } from "../model/relations/relation";
 import type { StructureLayout } from "../model/structure/schema/structure";
 import { jsonColorForCanvasFill } from "./json-canvas-colors";

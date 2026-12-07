@@ -6,7 +6,7 @@ use crate::ai::{contracts::ModelTargetSelection, tasks::TaskTargetSelection};
 #[derive(Clone, Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(optional_fields = nullable)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SubmitConversationTaskRequest {
     pub space_id: String,
     pub conversation_id: Option<String>,
@@ -50,13 +50,13 @@ impl SubmitConversationTaskRequest {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
+#[ts(export_to = "spaces/")]
 #[serde(
     tag = "kind",
     rename_all = "snake_case",
     rename_all_fields = "camelCase",
     deny_unknown_fields
 )]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
 pub enum ConversationAttachment {
     Node {
         node_id: String,
@@ -73,7 +73,7 @@ pub enum ConversationAttachment {
 
 #[derive(Clone, Debug, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct ConversationDraft {
     pub space_id: String,
     pub conversation_id: String,
@@ -85,7 +85,7 @@ pub struct ConversationDraft {
 
 #[derive(Clone, Debug, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SaveConversationDraftRequest {
     pub space_id: String,
     pub conversation_id: String,
@@ -96,7 +96,7 @@ pub struct SaveConversationDraftRequest {
 }
 
 #[derive(Clone, Debug, Serialize, TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/ConversationTaskAccepted.ts")]
+#[ts(export_to = "spaces/ConversationTaskAccepted.ts")]
 #[serde(rename_all = "camelCase")]
 pub struct ConversationTaskAccepted {
     pub task_id: String,
@@ -106,7 +106,7 @@ pub struct ConversationTaskAccepted {
 }
 
 #[derive(Clone, Debug, Serialize, TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/ConversationTaskUpdate.ts")]
+#[ts(export_to = "spaces/ConversationTaskUpdate.ts")]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum ConversationTaskUpdate {
     ThinkingDelta {
@@ -133,7 +133,7 @@ pub enum ConversationTaskUpdate {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum ConversationTaskFinishedState {
     Waiting,
     Succeeded,
@@ -145,7 +145,7 @@ pub enum ConversationTaskFinishedState {
 }
 
 #[derive(Clone, Debug, Serialize, TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/Conversation.ts")]
+#[ts(export_to = "spaces/Conversation.ts")]
 #[serde(rename_all = "camelCase")]
 pub struct Conversation {
     pub id: String,

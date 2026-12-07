@@ -1,9 +1,12 @@
 import { z } from "zod";
 
-import type { AiConnectionSettings } from "../../../shared/contracts/generated/AiConnectionSettings";
-import type { AiModelDefinition } from "../../../shared/contracts/generated/AiModelDefinition";
-import { providerKinds, executionCapabilities } from "../../../shared/contracts/generated/contract-values";
-import type { TaskTarget } from "../../../shared/contracts/generated/TaskTarget";
+import type { AiConnectionSettings } from "../../../shared/contracts/generated/ai/AiConnectionSettings";
+import type { AiModelDefinition } from "../../../shared/contracts/generated/ai/AiModelDefinition";
+import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
+import {
+  providerKinds,
+  executionCapabilities,
+} from "../../../shared/contracts/generated/core/contract-values";
 import { externalAgentKindSchema } from "./external-agents";
 
 export const aiProviderSchema = z.enum(providerKinds);
@@ -38,7 +41,7 @@ export const aiModelDefinitionSchema = z
     capabilities: z.array(aiCapabilitySchema).min(1),
     builtinAgent: z.boolean(),
   })
-  .strict();
+  .strict() satisfies z.ZodType<AiModelDefinition>;
 
 export const aiConnectionSettingsSchema = z
   .object({
@@ -60,7 +63,7 @@ export const aiConnectionSettingsSchema = z
         message: "Duplicate AI provider model identifier",
       });
     }
-  });
+  }) satisfies z.ZodType<AiConnectionSettings>;
 
 const modelTargetSchema = z
   .object({ type: z.literal("model"), connectionId: z.string().min(1), modelId: z.string().min(1) })
