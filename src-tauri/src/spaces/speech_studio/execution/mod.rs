@@ -217,8 +217,8 @@ pub async fn cancel_speech_generation(
 }
 
 #[tauri::command]
-pub fn discard_voice_preview(app: tauri::AppHandle, path: String) -> Result<(), AppError> {
-    Ok(publication::discard_preview(&app, &path)?)
+pub async fn discard_voice_preview(app: tauri::AppHandle, path: String) -> Result<(), AppError> {
+    Ok(crate::foundation::blocking::run(move || publication::discard_preview(&app, &path)).await?)
 }
 
 pub(super) fn parse_config(value: &str) -> Result<VoiceSynthesisConfig, String> {

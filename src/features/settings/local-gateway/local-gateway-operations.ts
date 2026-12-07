@@ -73,7 +73,7 @@ export function cancelGatewayPairingChallenge(): Promise<void> {
 }
 
 export function listGatewayAuditLog(limit = 50): Promise<GatewayAuditEntry[]> {
-  return invokeCommand<GatewayAuditEntry[]>("plugin:local-gateway|list_audit_log", { limit });
+  return invokeCommand<GatewayAuditEntry[]>("plugin:local-gateway|list_audit_logs", { limit });
 }
 
 export function clearGatewayAuditLog(): Promise<void> {

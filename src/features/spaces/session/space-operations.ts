@@ -22,7 +22,7 @@ export function listCredentialNodeIds(spaceId: string): Promise<string[]> {
 }
 
 export function updateSpaceTitle(spaceId: string, title: string): Promise<void> {
-  return invokeCommand("plugin:spaces|update_space_title", { spaceId, title });
+  return invokeCommand("plugin:spaces|rename_space", { spaceId, title });
 }
 
 export function archiveSpace(spaceId: string): Promise<void> {

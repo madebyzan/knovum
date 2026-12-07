@@ -42,7 +42,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
     tauri::plugin::Builder::new("object-storage")
         .invoke_handler(tauri::generate_handler![
             settings::validate_settings,
-            transfer::test_connection,
+            transfer::check_connection,
         ])
         .build()
 }

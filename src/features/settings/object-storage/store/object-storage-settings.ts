@@ -32,5 +32,5 @@ export async function saveObjectStorageSettings(settings: ObjectStorageSettings)
 }
 
 export function testObjectStorageConnection(): Promise<void> {
-  return invokeCommand("plugin:object-storage|test_connection");
+  return invokeCommand("plugin:object-storage|check_connection");
 }

@@ -10,6 +10,7 @@
 //! 7. Every registered Tauri command is granted by a capability in `src-tauri/capabilities/`.
 //! 8. No sibling `foo.rs` + `foo/` pairs, no single-file `mod.rs` leaf directories, and no non-test `#[path]` indirection.
 //! 9. No inline `#[test]` / `#[tokio::test]` / `mod tests {` blocks in production Rust files (keep tests in `tests/` or `*_tests.rs`).
+//! 10. Tauri Command API hygiene: no `_and_`, redundant plugin prefixes, `_async` suffix, `stream_` prefix, orphan `#[tauri::command]`, non-Channel `*_stream`, or blind `async fn` without `.await` / window mutation.
 
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -673,12 +674,33 @@ fn spaces_queries_and_structure_planner_boundaries_hold() {
     );
 }
 
+const WINDOW_MUTATING_CALLS: &[&str] = &[
+    ".show()",
+    ".hide()",
+    ".set_focus()",
+    "webview.close()",
+    "webview.eval(",
+    "focus_main(",
+    "open_or_navigate_child_webview(",
+];
+
+fn extract_tauri_command_fn_name(sig: &str) -> Option<&str> {
+    let after_fn = sig.split("fn ").nth(1)?;
+    let end = after_fn
+        .find(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_'))
+        .unwrap_or(after_fn.len());
+    let name = &after_fn[..end];
+    (!name.is_empty()).then_some(name)
+}
+
 #[test]
 fn tauri_command_names_and_params_follow_hygiene() {
     let mut violations = Vec::new();
+    let mut registered_names: BTreeSet<&str> = BTreeSet::new();
     for plugin in crate::foundation::tauri_commands::NON_SPACES_PLUGINS {
         let prefix = format!("{}_", plugin.name);
         for cmd in plugin.commands {
+            registered_names.insert(cmd);
             if cmd.contains("_and_") {
                 violations.push(format!(
                     "plugin:{}|{cmd}: avoid compound _and_ command names",
@@ -691,9 +713,22 @@ fn tauri_command_names_and_params_follow_hygiene() {
                     plugin.name
                 ));
             }
+            if cmd.ends_with("_async") {
+                violations.push(format!(
+                    "plugin:{}|{cmd}: avoid `_async` suffix on Rust commands",
+                    plugin.name
+                ));
+            }
+            if cmd.starts_with("stream_") {
+                violations.push(format!(
+                    "plugin:{}|{cmd}: use `_stream` suffix instead of `stream_` prefix",
+                    plugin.name
+                ));
+            }
         }
     }
     for cmd in crate::spaces::command_registry::all_command_names() {
+        registered_names.insert(cmd);
         if cmd.contains("_and_") {
             violations.push(format!(
                 "plugin:spaces|{cmd}: avoid compound _and_ command names"
@@ -704,11 +739,25 @@ fn tauri_command_names_and_params_follow_hygiene() {
                 "plugin:spaces|{cmd}: redundant plugin prefix `spaces_`"
             ));
         }
+        if cmd.ends_with("_async") {
+            violations.push(format!(
+                "plugin:spaces|{cmd}: avoid `_async` suffix on Rust commands"
+            ));
+        }
+        if cmd.starts_with("stream_") {
+            violations.push(format!(
+                "plugin:spaces|{cmd}: use `_stream` suffix instead of `stream_` prefix"
+            ));
+        }
     }
     let root = src_root();
     let mut files = Vec::new();
     collect_rs_files(&root, &mut files);
     for file in files {
+        let rel = posix_rel(&file, &root);
+        if rel.contains("/tests/") || rel.ends_with("tests.rs") || rel == "architecture_tests.rs" {
+            continue;
+        }
         let Ok(content) = fs::read_to_string(&file) else {
             continue;
         };
@@ -727,6 +776,21 @@ fn tauri_command_names_and_params_follow_hygiene() {
                 }
                 j += 1;
             }
+            let fn_name = extract_tauri_command_fn_name(&sig);
+            if let Some(name) = fn_name {
+                if !registered_names.contains(name) {
+                    violations.push(format!(
+                        "{rel}:{}: orphan #[tauri::command] `{name}` is not registered in any plugin",
+                        i + 1
+                    ));
+                }
+                if name.ends_with("_stream") && !sig.contains("Channel<") {
+                    violations.push(format!(
+                        "{rel}:{}: `*_stream` command `{name}` must stream via tauri::ipc::Channel<T>",
+                        i + 1
+                    ));
+                }
+            }
             if let Some(open) = sig.find('(') {
                 if let Some(close) = sig[open..].find(')') {
                     let params = &sig[open + 1..open + close];
@@ -734,7 +798,6 @@ fn tauri_command_names_and_params_follow_hygiene() {
                         let name = param.split(':').next().unwrap_or("").trim();
                         let ident = name.strip_prefix("mut ").unwrap_or(name).trim();
                         if ident == "id" {
-                            let rel = posix_rel(&file, &root);
                             violations.push(format!(
                                 "{rel}:{}: bare `id:` parameter on #[tauri::command]",
                                 i + 1
@@ -892,7 +955,7 @@ fn window_mutating_tauri_commands_are_async() {
                 }
             }
             let cleaned = strip_comments_and_strings(&body);
-            if [".show()", ".hide()", ".set_focus()", "focus_main("]
+            if WINDOW_MUTATING_CALLS
                 .iter()
                 .any(|call| cleaned.contains(call))
             {
@@ -904,6 +967,66 @@ fn window_mutating_tauri_commands_are_async() {
     assert!(
         violations.is_empty(),
         "Sync #[tauri::command] mutating window state can deadlock WebView2 (make async): {violations:?}"
+    );
+}
+
+#[test]
+fn async_tauri_commands_justify_async_keyword() {
+    let root = src_root();
+    let mut files = Vec::new();
+    collect_rs_files(&root, &mut files);
+    let mut violations = Vec::new();
+    for file in files {
+        let rel = posix_rel(&file, &root);
+        if rel.contains("/tests/") || rel.ends_with("tests.rs") || rel == "architecture_tests.rs" {
+            continue;
+        }
+        let Ok(content) = fs::read_to_string(&file) else {
+            continue;
+        };
+        let lines: Vec<&str> = content.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            if !line.trim().starts_with("#[tauri::command") {
+                continue;
+            }
+            let mut fn_line = i + 1;
+            while fn_line < lines.len() && !lines[fn_line].contains("fn ") {
+                fn_line += 1;
+            }
+            if fn_line >= lines.len() || !lines[fn_line].contains("async fn ") {
+                continue;
+            }
+            let mut brace = 0i32;
+            let mut started = false;
+            let mut body = String::new();
+            for l in lines.iter().skip(fn_line) {
+                body.push_str(l);
+                body.push('\n');
+                for ch in l.chars() {
+                    if ch == '{' {
+                        brace += 1;
+                        started = true;
+                    } else if ch == '}' {
+                        brace -= 1;
+                    }
+                }
+                if started && brace == 0 {
+                    break;
+                }
+            }
+            let cleaned = strip_comments_and_strings(&body);
+            let awaits = cleaned.contains(".await") || cleaned.contains("tokio::select!");
+            let mutates_window = WINDOW_MUTATING_CALLS
+                .iter()
+                .any(|call| cleaned.contains(call));
+            if !awaits && !mutates_window {
+                violations.push(format!("{rel}:{}", fn_line + 1));
+            }
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "#[tauri::command] marked `async fn` without `.await` or window/webview mutation (drop `async` or offload blocking I/O): {violations:?}"
     );
 }
 

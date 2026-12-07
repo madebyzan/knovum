@@ -124,6 +124,6 @@ pub async fn import_space_package(
 }
 
 #[tauri::command]
-pub async fn cancel_space_package_transfer(operation_id: String) -> Result<(), AppError> {
+pub fn cancel_space_package_transfer(operation_id: String) -> Result<(), AppError> {
     control::cancel(&operation_id)
 }

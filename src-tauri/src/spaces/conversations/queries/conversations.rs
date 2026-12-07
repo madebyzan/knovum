@@ -46,16 +46,15 @@ pub async fn list_conversation_branches(
 }
 
 #[tauri::command]
-pub async fn load_conversation_branch_messages(
+pub async fn list_conversation_branch_messages(
     app: tauri::AppHandle,
     conversation_id: String,
     branch_id: String,
-) -> Result<serde_json::Value, AppError> {
-    let messages = repository::all_messages(
+) -> Result<Vec<repository::ConversationMessage>, AppError> {
+    Ok(repository::all_messages(
         crate::spaces::db::pool(&app).await?,
         &conversation_id,
         &branch_id,
     )
-    .await?;
-    Ok((serde_json::to_value(messages).map_err(crate::spaces::db::json_error))?)
+    .await?)
 }

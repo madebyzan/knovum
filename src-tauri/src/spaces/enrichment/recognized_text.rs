@@ -27,7 +27,7 @@ pub(crate) struct RecognizedTextRequest {
 }
 
 #[tauri::command]
-pub(crate) async fn list_recognized_text<R: Runtime>(
+pub(crate) async fn list_recognized_text_readings<R: Runtime>(
     app: AppHandle<R>,
     request: RecognizedTextRequest,
 ) -> Result<Vec<RecognizedTextReading>, AppError> {

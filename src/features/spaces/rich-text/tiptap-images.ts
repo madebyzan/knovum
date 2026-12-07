@@ -161,7 +161,7 @@ async function saveSpaceTiptapImage(file: File) {
   if (file.size <= 0 || file.size > MAX_EDITOR_IMAGE_BYTES) {
     throw new Error("Editor images must be between 1 byte and 20 MiB");
   }
-  const assetPath = await invokeCommand<string>("plugin:spaces|persist_editor_image", {
+  const assetPath = await invokeCommand<string>("plugin:spaces|save_editor_image", {
     bytes: Array.from(new Uint8Array(await file.arrayBuffer())),
     mimeType: file.type,
   });

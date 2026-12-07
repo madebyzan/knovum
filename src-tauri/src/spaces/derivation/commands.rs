@@ -13,7 +13,7 @@ pub async fn render_video_edit(
 }
 
 #[tauri::command]
-pub async fn cancel_video_edit_render(derivation_id: String) -> Result<(), AppError> {
+pub fn cancel_video_edit_render(derivation_id: String) -> Result<(), AppError> {
     Ok((video_edit::cancel(&derivation_id))?)
 }
 
@@ -26,7 +26,7 @@ pub async fn prepare_video_edit_proxy(
 }
 
 #[tauri::command]
-pub async fn cancel_video_edit_proxy(job_id: String) -> Result<(), AppError> {
+pub fn cancel_video_edit_proxy(job_id: String) -> Result<(), AppError> {
     Ok((video_edit::cancel_proxy(&job_id))?)
 }
 
@@ -39,7 +39,7 @@ pub async fn read_video_edit_audio(
 }
 
 #[tauri::command]
-pub async fn stream_video_edit_waveform(
+pub async fn read_video_edit_waveform_stream(
     app: AppHandle,
     request: video_edit::StreamVideoEditWaveformRequest,
     on_peaks: tauri::ipc::Channel<video_edit::VideoEditWaveformChunk>,

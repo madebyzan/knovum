@@ -52,7 +52,7 @@ export function listProvenance(
   targetKind: "node" | "relation",
   targetId: string,
 ): Promise<SpaceProvenance[]> {
-  return invokeCommand("plugin:spaces|list_provenance", { spaceId, targetKind, targetId });
+  return invokeCommand("plugin:spaces|list_provenance_records", { spaceId, targetKind, targetId });
 }
 
 export function createProvenance(input: CreateProvenanceInput): Promise<void> {

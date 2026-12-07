@@ -22,7 +22,7 @@ vi.mock("../../../../derivation/image-operation", () => ({
 }));
 vi.mock("../../../../../../foundation/ipc/invoke-command", () => ({
   invokeCommand: (cmd: string) =>
-    cmd === "plugin:local-resources|get_model_catalog" ? mocks.catalog() : Promise.resolve(undefined),
+    cmd === "plugin:local-resources|list_models" ? mocks.catalog() : Promise.resolve(undefined),
 }));
 
 const LITE: ImageExecutionTarget = { type: "local", model: "birefnetLite", specId: "birefnetLite-spec" };

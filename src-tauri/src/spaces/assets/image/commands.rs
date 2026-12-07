@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use super::{clipboard, editor};
 
 #[tauri::command]
-pub async fn persist_editor_image(
+pub async fn save_editor_image(
     app: tauri::AppHandle,
     bytes: Vec<u8>,
     mime_type: String,
@@ -16,7 +16,7 @@ pub async fn persist_editor_image(
 }
 
 #[tauri::command]
-pub async fn persist_clipboard_image(
+pub async fn save_clipboard_image(
     app: tauri::AppHandle,
     bytes: Vec<u8>,
 ) -> Result<clipboard::ManagedClipboardImage, AppError> {

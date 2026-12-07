@@ -135,7 +135,7 @@ fn observe(channel: &tauri::ipc::Channel<AcquisitionProgress>, progress: Acquisi
 }
 
 #[tauri::command]
-pub async fn cancel_media_import(job_id: String) -> Result<(), AppError> {
+pub fn cancel_media_import(job_id: String) -> Result<(), AppError> {
     Ok((jobs::cancel(&job_id))?)
 }
 

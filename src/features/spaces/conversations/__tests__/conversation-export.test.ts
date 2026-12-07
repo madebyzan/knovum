@@ -39,7 +39,7 @@ beforeEach(() => {
   mocks.invoke
     .mockReset()
     .mockImplementation(async (command) =>
-      command === "plugin:spaces|load_conversation_branch_messages" ? [{ id: "message" }] : undefined,
+      command === "plugin:spaces|list_conversation_branch_messages" ? [{ id: "message" }] : undefined,
     );
 });
 
@@ -59,7 +59,7 @@ describe("conversation export", () => {
 
   it("reports a write failure without leaving an unhandled rejection", async () => {
     mocks.invoke.mockImplementation(async (command) => {
-      if (command === "plugin:spaces|load_conversation_branch_messages") return [];
+      if (command === "plugin:spaces|list_conversation_branch_messages") return [];
       throw new Error("disk full");
     });
 

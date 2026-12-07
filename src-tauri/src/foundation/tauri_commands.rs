@@ -59,7 +59,7 @@ pub(crate) const NON_SPACES_PLUGINS: &[PluginCommandSpec] = &[
         name: "local-resources",
         commands: &[
             "get_status",
-            "get_model_catalog",
+            "list_models",
             "remove_model",
             "select_model",
             "prepare_resources",
@@ -75,7 +75,7 @@ pub(crate) const NON_SPACES_PLUGINS: &[PluginCommandSpec] = &[
     },
     PluginCommandSpec {
         name: "object-storage",
-        commands: &["validate_settings", "test_connection"],
+        commands: &["validate_settings", "check_connection"],
         allow_all_default: false,
     },
     PluginCommandSpec {
@@ -184,7 +184,7 @@ pub(crate) const NON_SPACES_PLUGINS: &[PluginCommandSpec] = &[
             "create_pairing_challenge",
             "get_pairing_challenge",
             "cancel_pairing_challenge",
-            "list_audit_log",
+            "list_audit_logs",
             "clear_audit_log",
         ],
         allow_all_default: true,

@@ -53,7 +53,7 @@ export function textEmbeddingReady(status?: LocalResourcesStatus) {
 }
 
 export function getLocalModelCatalog(): Promise<LocalModelAvailability[]> {
-  return invokeCommand("plugin:local-resources|get_model_catalog");
+  return invokeCommand("plugin:local-resources|list_models");
 }
 export function removeLocalModel(model: LocalModelId): Promise<void> {
   return invokeCommand("plugin:local-resources|remove_model", { model });

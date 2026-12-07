@@ -27,7 +27,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
     tauri::plugin::Builder::new("local-resources")
         .invoke_handler(tauri::generate_handler![
             get_status,
-            get_model_catalog,
+            list_models,
             crate::local_resources::model_commands::remove_model,
             select_model,
             crate::local_resources::preparation::commands::prepare_resources,
@@ -55,7 +55,7 @@ async fn get_status(app: AppHandle) -> Result<LocalResourcesStatus, AppError> {
 }
 
 #[tauri::command]
-async fn get_model_catalog(app: AppHandle) -> Result<Vec<LocalModelAvailability>, AppError> {
+async fn list_models(app: AppHandle) -> Result<Vec<LocalModelAvailability>, AppError> {
     Ok(crate::foundation::blocking::run(move || model_catalog::list(&app)).await?)
 }
 

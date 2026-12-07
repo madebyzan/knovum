@@ -86,7 +86,7 @@ pub(super) async fn revoke_client(app: AppHandle, client_id: String) -> Result<(
 }
 
 #[tauri::command]
-pub(super) async fn create_pairing_challenge(
+pub(super) fn create_pairing_challenge(
     app: AppHandle,
     request: CreatePairingChallengeRequest,
 ) -> Result<PairingChallenge, String> {
@@ -96,23 +96,21 @@ pub(super) async fn create_pairing_challenge(
 }
 
 #[tauri::command]
-pub(super) async fn get_pairing_challenge(
-    app: AppHandle,
-) -> Result<Option<PairingChallenge>, String> {
+pub(super) fn get_pairing_challenge(app: AppHandle) -> Result<Option<PairingChallenge>, String> {
     let now = crate::foundation::clock::unix_time_millis()?;
     let state = app.state::<LocalGatewayState>();
     Ok(state.pairing.current(now))
 }
 
 #[tauri::command]
-pub(super) async fn cancel_pairing_challenge(app: AppHandle) -> Result<(), String> {
+pub(super) fn cancel_pairing_challenge(app: AppHandle) -> Result<(), String> {
     let state = app.state::<LocalGatewayState>();
     state.pairing.cancel();
     Ok(())
 }
 
 #[tauri::command]
-pub(super) async fn list_audit_log(
+pub(super) async fn list_audit_logs(
     app: AppHandle,
     limit: Option<u32>,
 ) -> Result<Vec<GatewayAuditEntry>, String> {

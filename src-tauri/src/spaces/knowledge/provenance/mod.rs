@@ -9,7 +9,7 @@ mod command_contracts;
 pub use command_contracts::{KnowledgeEventRequest, ProvenanceInput};
 
 #[tauri::command]
-pub async fn list_provenance<R: Runtime>(
+pub async fn list_provenance_records<R: Runtime>(
     app: AppHandle<R>,
     space_id: String,
     target_kind: String,

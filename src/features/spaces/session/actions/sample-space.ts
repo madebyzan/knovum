@@ -13,7 +13,7 @@ export async function importSampleCanvas(
   state: SpaceState,
   importJsonCanvas: (request: CanvasJsonImportRequest) => Promise<CanvasImportReceipt>,
 ) {
-  const sourcePath = await invokeCommand<string>("plugin:spaces|read_sample_space_source", {
+  const sourcePath = await invokeCommand<string>("plugin:spaces|authorize_sample_space_source", {
     locale: i18n.global.locale.value,
   });
   await importJsonCanvas({ sourcePath, baseRevision: state.editSnapshot.value.editRevision });

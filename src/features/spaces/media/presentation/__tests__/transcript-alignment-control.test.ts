@@ -36,8 +36,7 @@ const aligner: LocalModelAvailability = {
 beforeEach(() => {
   readiness.current = shallowRef<AiReadiness>({ state: "ready" });
   mockIPC((command) => {
-    if (command !== "plugin:local-resources|get_model_catalog")
-      throw new Error(`Unexpected command: ${command}`);
+    if (command !== "plugin:local-resources|list_models") throw new Error(`Unexpected command: ${command}`);
     return [];
   });
 });
@@ -80,8 +79,7 @@ it("shows a model-query failure and prevents a request with unknown resource sta
 
 it("opens a one-click popover when multiple aligner models are downloaded", async () => {
   mockIPC((command) => {
-    if (command !== "plugin:local-resources|get_model_catalog")
-      throw new Error(`Unexpected command: ${command}`);
+    if (command !== "plugin:local-resources|list_models") throw new Error(`Unexpected command: ${command}`);
     return [
       { ...aligner, installed: true, verified: true, selected: true },
       {

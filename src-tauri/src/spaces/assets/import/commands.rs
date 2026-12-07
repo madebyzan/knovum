@@ -44,7 +44,7 @@ pub async fn commit_asset_import(
 }
 
 #[tauri::command]
-pub async fn cancel_asset_import(job_id: String) -> Result<(), AppError> {
+pub fn cancel_asset_import(job_id: String) -> Result<(), AppError> {
     Ok((registry::cancel(&job_id))?)
 }
 
@@ -69,6 +69,6 @@ pub async fn enrich_asset(
 }
 
 #[tauri::command]
-pub async fn cancel_asset_enrichment(job_id: String) -> Result<(), AppError> {
+pub fn cancel_asset_enrichment(job_id: String) -> Result<(), AppError> {
     Ok((enrichment::registry::cancel(&job_id))?)
 }

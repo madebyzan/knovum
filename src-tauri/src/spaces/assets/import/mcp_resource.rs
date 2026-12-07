@@ -137,9 +137,13 @@ pub async fn discard_mcp_resource_import(app: AppHandle, staging_id: String) -> 
         .map_err(|_| "mcp-resource-staging-id-invalid")?
         .to_string();
     let directory = staging_root(&app)?.join(id);
-    if directory.exists() {
-        std::fs::remove_dir_all(directory).map_err(|error| error.to_string())?;
-    }
+    crate::foundation::blocking::run(move || {
+        if directory.exists() {
+            std::fs::remove_dir_all(directory).map_err(|error| error.to_string())?;
+        }
+        Ok::<(), String>(())
+    })
+    .await?;
     Ok(())
 }
 

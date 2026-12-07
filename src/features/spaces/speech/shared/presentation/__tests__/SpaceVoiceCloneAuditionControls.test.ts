@@ -18,8 +18,7 @@ vi.mock("../../../../../../foundation/voices/use-voice-candidates", () => ({
 }));
 beforeEach(() => {
   mockIPC((command) => {
-    if (command !== "plugin:local-resources|get_model_catalog")
-      throw new Error(`Unexpected command: ${command}`);
+    if (command !== "plugin:local-resources|list_models") throw new Error(`Unexpected command: ${command}`);
     return [localModelAvailability("htDemucs", "speechSeparation", { group: "audio" })];
   });
 });

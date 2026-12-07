@@ -27,7 +27,7 @@ export function streamSourceWaveform(
   source: VideoEditMediaSource,
   onChunk: (chunk: VideoEditWaveformChunk) => void,
 ): Promise<void> {
-  return invokeCommand<void>("plugin:spaces|stream_video_edit_waveform", {
+  return invokeCommand<void>("plugin:spaces|read_video_edit_waveform_stream", {
     request: { source } satisfies StreamVideoEditWaveformRequest,
     onPeaks: new Channel<VideoEditWaveformChunk>(onChunk),
   });

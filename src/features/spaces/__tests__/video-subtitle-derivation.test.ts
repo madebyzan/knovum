@@ -52,14 +52,14 @@ it("starts one local video Action, with no Workflow, transcript resource or mode
   const calls: Array<[string, unknown]> = [];
   mockIPC((command, args) => {
     calls.push([command, args]);
-    if (command === "plugin:local-resources|get_model_catalog")
+    if (command === "plugin:local-resources|list_models")
       return [localModelAvailability("whisperSmall", "transcription", { selected: true, group: "audio" })];
     store.activeSpaceId = "other-space";
     return { id: "run", scope: { kind: "space", spaceId: "space" } };
   });
   await addVideoSubtitles(source);
   expect(calls.map(([command]) => command)).toEqual([
-    "plugin:local-resources|get_model_catalog",
+    "plugin:local-resources|list_models",
     "plugin:spaces|start_space_action",
   ]);
   expect(calls[1]![1]).toMatchObject({
@@ -91,7 +91,7 @@ it("starts nothing when the transcription model it needs is not admitted", async
 it("needs no local model when the video already has a transcript to subtitle from", async () => {
   context.admit.mockResolvedValue(true);
   mockIPC((command) =>
-    command === "plugin:local-resources|get_model_catalog"
+    command === "plugin:local-resources|list_models"
       ? [localModelAvailability("whisperSmall", "transcription", { group: "audio" })]
       : { id: "run", scope: { kind: "space", spaceId: "space" } },
   );

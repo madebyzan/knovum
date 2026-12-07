@@ -83,7 +83,7 @@ describe("document coverage details", () => {
       global: { plugins: [i18n, [VueQueryPlugin, { queryClient }]] },
     });
     await flushPromises();
-    expect(invoke).toHaveBeenCalledWith("plugin:spaces|list_recognized_text", {
+    expect(invoke).toHaveBeenCalledWith("plugin:spaces|list_recognized_text_readings", {
       request: { spaceId: "space-1", nodeId: "document-1" },
     });
     const grid = wrapper.findComponent({ name: "SpaceDocumentResourceGrid" });

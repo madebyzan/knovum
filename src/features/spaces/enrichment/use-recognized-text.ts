@@ -19,7 +19,7 @@ export function useRecognizedText(
       queryOptions({
         queryKey: ["spaces", "recognized-text", spaceId.value, nodeId.value, revision.value] as const,
         queryFn: () =>
-          invokeCommand<RecognizedTextReading[]>("plugin:spaces|list_recognized_text", {
+          invokeCommand<RecognizedTextReading[]>("plugin:spaces|list_recognized_text_readings", {
             request: { spaceId: spaceId.value, nodeId: nodeId.value },
           }),
         enabled: Boolean(spaceId.value && revision.value),

@@ -145,18 +145,24 @@ async fn prepare_voice_reference_impl(
 }
 
 #[tauri::command]
-pub fn authorize_voice_reference_source(
+pub async fn authorize_voice_reference_source(
     app: AppHandle,
     source_path: String,
 ) -> Result<String, AppError> {
-    let source = Path::new(&source_path);
-    assets::authorize_source(&app, source)?;
-    let metadata = fs::metadata(source).map_err(|error| error.to_string())?;
-    if !metadata.is_file() || metadata.len() == 0 {
-        return Err("Voice reference must be a nonempty regular media file".into());
-    }
+    let check_app = app.clone();
+    let check_path = source_path.clone();
+    crate::foundation::blocking::run(move || {
+        let source = Path::new(&check_path);
+        assets::authorize_source(&check_app, source)?;
+        let metadata = fs::metadata(source).map_err(|error| error.to_string())?;
+        if !metadata.is_file() || metadata.len() == 0 {
+            return Err("Voice reference must be a nonempty regular media file".into());
+        }
+        Ok::<(), String>(())
+    })
+    .await?;
     app.asset_protocol_scope()
-        .allow_file(source)
+        .allow_file(Path::new(&source_path))
         .map_err(|error| error.to_string())?;
     Ok(source_path)
 }

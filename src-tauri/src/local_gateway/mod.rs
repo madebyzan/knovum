@@ -51,7 +51,7 @@ pub(crate) fn plugin() -> TauriPlugin<Wry> {
             commands::create_pairing_challenge,
             commands::get_pairing_challenge,
             commands::cancel_pairing_challenge,
-            commands::list_audit_log,
+            commands::list_audit_logs,
             commands::clear_audit_log,
         ])
         .build()

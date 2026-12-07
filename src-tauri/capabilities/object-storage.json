@@ -3,5 +3,5 @@
   "identifier": "object-storage",
   "description": "Main-window access to the user-configured S3-compatible object storage.",
   "webviews": ["main"],
-  "permissions": ["object-storage:allow-validate-settings", "object-storage:allow-test-connection"]
+  "permissions": ["object-storage:allow-validate-settings", "object-storage:allow-check-connection"]
 }

@@ -27,7 +27,7 @@ export function saveConversationDraft(request: SaveConversationDraftRequest): Pr
 }
 
 export function removeConversationDraft(spaceId: string, conversationId: string): Promise<void> {
-  return invokeCommand("plugin:spaces|remove_conversation_draft", { spaceId, conversationId });
+  return invokeCommand("plugin:spaces|discard_conversation_draft", { spaceId, conversationId });
 }
 
 export function moveConversationDraft(
@@ -136,8 +136,11 @@ export function deleteConversation(conversationId: string): Promise<void> {
   return invokeCommand("plugin:spaces|delete_conversation", { conversationId });
 }
 
-export function loadConversationBranchMessages(conversationId: string, branchId: string): Promise<unknown> {
-  return invokeCommand("plugin:spaces|load_conversation_branch_messages", { conversationId, branchId });
+export function loadConversationBranchMessages(
+  conversationId: string,
+  branchId: string,
+): Promise<ConversationMessage[]> {
+  return invokeCommand("plugin:spaces|list_conversation_branch_messages", { conversationId, branchId });
 }
 
 interface BranchConversationInput {
