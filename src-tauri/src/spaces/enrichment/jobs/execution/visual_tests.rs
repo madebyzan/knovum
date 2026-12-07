@@ -26,7 +26,7 @@ async fn agent_only_visual_uses_prepared_input_without_model_transport() {
     spy.assert_agent_only();
     {
         let inputs = spy.inputs.lock().unwrap();
-        assert_eq!(inputs[0].max_tokens, Some(MAX_OUTPUT_TOKENS));
+        assert_eq!(inputs[0].max_tokens, None);
         assert!(inputs[0].instruction.contains("Simplified Chinese (zh-CN)"));
         assert!(inputs[0].instruction.contains("3-6 high-signal"));
         for limit in [
@@ -58,6 +58,30 @@ async fn agent_only_visual_uses_prepared_input_without_model_transport() {
     .unwrap();
     assert_eq!(published["visualKnowledge"], interpretation);
 }
+#[tokio::test]
+async fn fenced_reasoning_and_prose_wrapped_visual_json_responses_are_parsed() {
+    for response in [
+        "```json\n{\"description\":\"Chart {overview}\",\"detectedText\":[\"Title\"],\"tags\":[\"chart\"]}\n```",
+        "```JSON\n{\"description\":\"Chart\",\"detectedText\":[],\"tags\":[\"chart\"]}\n```",
+        "<think>Inspecting infographic...</think>\n{\"description\":\"Infographic\",\"detectedText\":[\"Step 1\"],\"tags\":[\"infographic\"]}",
+        "Here is the analysis:\n```json\n{\"description\":\"Poster with \\\"quotes\\\"\",\"detectedText\":[],\"tags\":[\"poster\"]}\n```\nDone.",
+    ] {
+        let spy = ExecutorSpy::returns(response);
+        let parsed = interpret(
+            &spy,
+            agent_target(ExecutionCapability::VisionUnderstanding),
+            std::path::PathBuf::from("/authorized/image.png"),
+            tokio_util::sync::CancellationToken::new(),
+            "rendered-source-revision",
+            LocalePreference::SimplifiedChinese,
+        )
+        .await
+        .expect("wrapped visual JSON should parse cleanly");
+        assert!(parsed["description"].as_str().is_some_and(|s| !s.is_empty()));
+        spy.assert_agent_only();
+    }
+}
+
 #[tokio::test]
 async fn invalid_visual_responses_are_rejected() {
     for response in [

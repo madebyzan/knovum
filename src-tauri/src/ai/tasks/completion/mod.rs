@@ -6,11 +6,17 @@ use tokio_util::sync::CancellationToken;
 
 use super::{ExecutionSource, TaskExecutionTarget};
 use crate::ai::{
-    capabilities::{chat, vision},
+    capabilities::{chat, response_text, vision},
     contracts::{CompletionOutput, CompletionRequest, ImageAnalysisRequest, ModelExecutionTarget},
     usage::UsagePurpose,
 };
 use crate::foundation::app_error::{AppError, AppResult};
+
+pub(crate) fn parse_json_object<T: serde::de::DeserializeOwned>(
+    raw: &str,
+) -> Result<T, serde_json::Error> {
+    response_text::parse_json_object(raw)
+}
 
 #[derive(Clone, Debug)]
 pub struct TaskInput {

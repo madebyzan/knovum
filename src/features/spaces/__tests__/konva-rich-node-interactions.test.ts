@@ -172,4 +172,41 @@ describe("Konva rich node interactions", () => {
       i18n.global.t("spaces.processing.jobStatus.failed"),
     );
   });
+
+  it("hides settled enrichment jobs on chrome node status", async () => {
+    const store = useSpaceStore();
+    openStoreSpaceTab(store, "space-1");
+    const running = {
+      job: {
+        id: "job-running",
+        spaceId: "space-1",
+        nodeId: "image-1",
+        jobType: "analyze_visual",
+        status: "running",
+        sourceRevision: "revision-1",
+        attempts: 1,
+        executionTarget: null,
+        error: null,
+        createdAt: 1,
+        updatedAt: 2,
+      },
+      spaceTitle: "Research",
+      nodeTitle: "Cover",
+      nodeKind: "image",
+    } satisfies EnrichmentJobProjection;
+    const jobs = shallowRef<EnrichmentJobProjection[]>([running]);
+    const wrapper = mount(SpaceCanvasNodeStatus, {
+      props: {
+        id: "image-1",
+        data: { kind: "image", title: "Cover", assetPath: "/spaces/cover.png", fileName: "cover.png" },
+      },
+      global: { plugins: [i18n], provide: { [enrichmentProjectionKey]: jobs } },
+    });
+
+    expect(wrapper.find('[role="status"]').exists()).toBe(true);
+
+    jobs.value = [{ ...running, job: { ...running.job, status: "succeeded" } }];
+    await nextTick();
+    expect(wrapper.find('[role="status"]').exists()).toBe(false);
+  });
 });

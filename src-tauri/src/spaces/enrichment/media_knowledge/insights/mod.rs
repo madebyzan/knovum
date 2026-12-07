@@ -165,8 +165,8 @@ fn invalid_output(message: String) -> AppError {
 }
 
 fn parse_candidate(text: &str) -> Result<Value, String> {
-    let value: Value =
-        serde_json::from_str(text).map_err(|e| format!("Invalid media insights JSON: {e}"))?;
+    let value: Value = ai::tasks::completion::parse_json_object(text)
+        .map_err(|e| format!("Invalid media insights JSON: {e}"))?;
     let fields = value
         .as_object()
         .ok_or("Media insights must be an object")?;

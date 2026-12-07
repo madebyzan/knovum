@@ -14,8 +14,6 @@ use crate::{
 
 use super::{picture, RunEnrichmentJobRequest};
 
-const MAX_OUTPUT_TOKENS: u32 = 1536;
-
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct VisualInterpretation {
@@ -110,11 +108,16 @@ async fn interpret(
             tags = visual::MAX_TAGS,
             tag = visual::MAX_TAG
         ),
-        max_tokens: Some(MAX_OUTPUT_TOKENS),
+        max_tokens: None,
     };
     let completion = completion::execute(executor, target, input, cancellation).await?;
     let analysis: VisualInterpretation =
-        serde_json::from_str(completion.text.trim()).map_err(|error| {
+        completion::parse_json_object(&completion.text).map_err(|error| {
+            let preview: String = completion.text.trim().chars().take(160).collect();
+            log::warn!(
+                "Visual analysis returned invalid JSON (len={}, preview={preview:?}): {error}",
+                completion.text.len()
+            );
             AppError::new(
                 crate::foundation::app_error::AppErrorCode::InvalidResponse,
                 format!("Visual analysis returned invalid JSON: {error}"),

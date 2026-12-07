@@ -16,10 +16,11 @@ const opened = computed(() =>
 <template>
   <span
     v-if="opened"
+    class="inline-flex items-center justify-center"
     role="status"
     :title="t('spaces.editor.tabs.opened')"
     :aria-label="t('spaces.editor.tabs.opened')"
   >
-    <PencilLine class="size-3.5 text-fg-accent" :stroke-width="1.6" />
+    <PencilLine class="size-3.5 text-fg-accent" :stroke-width="1.65" />
   </span>
 </template>

@@ -9,6 +9,7 @@
 //! 6. Non-test Rust nesting depth <= 5 and non-test Rust file size <= 350 non-blank lines.
 //! 7. Every registered Tauri command is granted by a capability in `src-tauri/capabilities/`.
 //! 8. No sibling `foo.rs` + `foo/` pairs, no single-file `mod.rs` leaf directories, and no non-test `#[path]` indirection.
+//! 9. No inline `#[test]` / `#[tokio::test]` / `mod tests {` blocks in production Rust files (keep tests in `tests/` or `*_tests.rs`).
 
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -903,5 +904,50 @@ fn window_mutating_tauri_commands_are_async() {
     assert!(
         violations.is_empty(),
         "Sync #[tauri::command] mutating window state can deadlock WebView2 (make async): {violations:?}"
+    );
+}
+
+#[test]
+fn rust_no_inline_tests_in_production_files() {
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let roots = [
+        manifest_dir.join("src"),
+        manifest_dir.join("crates/inference-contracts/src"),
+        manifest_dir.join("crates/inference-worker/src"),
+    ];
+    let mut violations = Vec::new();
+    for root in roots {
+        let mut files = Vec::new();
+        collect_rs_files(&root, &mut files);
+        for file in files {
+            let rel = posix_rel(&file, manifest_dir);
+            if rel.contains("/migrations/")
+                || rel.contains("/tests/")
+                || rel.ends_with("tests.rs")
+                || rel.ends_with("architecture_tests.rs")
+            {
+                continue;
+            }
+            let Ok(content) = fs::read_to_string(&file) else {
+                continue;
+            };
+            let cleaned = strip_comments_and_strings(&content);
+            for (idx, line) in cleaned.lines().enumerate() {
+                let trimmed = line.trim();
+                let has_inline_test_attr =
+                    trimmed.starts_with("#[test]") || trimmed.starts_with("#[tokio::test");
+                let has_inline_tests_mod = trimmed.contains("mod tests {")
+                    || trimmed.ends_with("mod tests{")
+                    || trimmed.contains("mod test {");
+                if has_inline_test_attr || has_inline_tests_mod {
+                    violations.push(format!("{rel}:{}", idx + 1));
+                    break;
+                }
+            }
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "Inline tests in production Rust files are forbidden; extract to tests/<name>.rs or <name>_tests.rs via #[cfg(test)] #[path = ...] mod tests;: {violations:?}"
     );
 }
