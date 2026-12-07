@@ -48,7 +48,15 @@ afterEach(() => vi.restoreAllMocks());
 
 function renderRects() {
   const wrapper = shallowMount(CanvasSectionChrome, {
-    props: { interactive: true, section, selected: true, dropAction: undefined, zoom: 1, palette },
+    props: {
+      interactive: true,
+      section,
+      opacity: 1,
+      selected: true,
+      dropAction: undefined,
+      zoom: 1,
+      palette,
+    },
     global: { plugins: [i18n], renderStubDefaultSlot: true },
   });
   return { wrapper, rects: wrapper.findAllComponents(KonvaRect).map((rect) => rect.props("config")!) };

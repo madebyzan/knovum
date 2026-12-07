@@ -153,6 +153,8 @@ describe("group scope reconciliation", () => {
         palette,
         sections: [],
         selectedIds: new Set(["outer"]),
+        focusActive: false,
+        litSectionIds: new Set<string>(),
         zoom: 1,
       },
       global: { renderStubDefaultSlot: true, stubs: { KonvaLayer: true } },

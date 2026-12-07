@@ -49,7 +49,7 @@ function answer(interactionId: string, response: McpInteractionAnswer) {
       class="space-y-2 border-t border-stroke-divider p-3"
     >
       <h3 class="text-body font-medium">{{ $t(presentation.titleKey) }}</h3>
-      <p v-if="presentation.descriptionKey" class="text-fg-muted text-caption">
+      <p v-if="presentation.descriptionKey" class="text-caption text-fg-tertiary">
         {{ $t(presentation.descriptionKey) }}
       </p>
       <p class="text-caption">

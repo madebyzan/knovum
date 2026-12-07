@@ -149,8 +149,8 @@ it("draws non-scaling borders and content skeletons for unlabelled cards and tex
   const cardGroup = createCanvasOverviewNode({ sceneNode: note!, palette, labelled: false });
   const cardChildren = cardGroup.getChildren();
   expect(cardChildren.length).toBeGreaterThan(1);
-  expect(cardChildren[0]!.getAttr("stroke")).toBe(palette.border);
-  expect(cardChildren[0]!.getAttr("strokeScaleEnabled")).toBe(false);
+  expect(cardChildren[0]!.attrs.stroke).toBe(palette.border);
+  expect(cardChildren[0]!.attrs.strokeScaleEnabled).toBe(false);
 
   const [textNode] = projectCanvasScene({
     nodes: [createSpaceNode(createSpaceTextPayload("Heading"), { x: 0, y: 0 }, "heading")],

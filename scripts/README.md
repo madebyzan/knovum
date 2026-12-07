@@ -2,10 +2,11 @@
 
 - `scripts/checks/` — modular, single-pass quality gates:
   - `stage-runner.mjs`: cross-platform process execution, phased fail-fast scheduler, and Node test discovery.
-  - `run.mjs`: declarative target registry (`all`, `fast`, `web`, `rust`, `python`, `skills`, `typecheck`, `e2e-build`, `e2e`) with `--changed` support.
-  - `frontend-audit.mjs`: Knovum frontend policy (strict-modular preset, authorized core/ and types-file exceptions, repo-specific custom pattern rules) executed by the architecture-guardrails skill engine; this module adds the `--changed` git filter and CLI reporting. Rule atoms live in `.agents/skills/architecture-guardrails/scripts/`.
-  - `docs-integrity.mjs`: Knovum docs gate reusing `.agents/skills/architecture-guardrails/scripts/check-docs-integrity.mjs`.
-  - `__tests__/`: `node:test` self-tests for repository checks, including a line-budget consistency guard pinning `.oxlintrc.json`, `src-tauri/src/architecture_tests.rs`, and `python/tests/test_architecture.py` to the shared defaults in `.agents/skills/architecture-guardrails/scripts/lib/line-budget.mjs`.
+  - `run.mjs`: declarative target registry (`all`, `fast`, `web`, `rust`, `python`, `typecheck`, `e2e-build`, `e2e`) with `--changed` support.
+  - `line-budget.mjs`: single source of truth for cross-language non-blank line budgets (`.vue`, `.ts`, `.rs`, `.py`).
+  - `frontend-audit.mjs` + `frontend/`: single-pass Knovum frontend static audit (`frontend/module-naming.mjs`, `frontend/source-patterns.mjs`, `frontend/design-tokens.mjs`) with `--changed` git filtering.
+  - `docs-integrity.mjs`: Markdown relative link, backtick source path, and retired-term checker covering repo docs, `DESIGN.md`, and `.agents/skills/`.
+  - `__tests__/`: `node:test` self-tests for design-token verification, docs integrity, frontend audit, and the line-budget consistency guard pinning `.oxlintrc.json`, `src-tauri/src/architecture_tests.rs`, and `python/tests/test_architecture.py` to `scripts/checks/line-budget.mjs`.
 - `scripts/contracts.mjs` — Rust-to-TypeScript/Python contract generation (`pnpm contracts:generate`) and drift check (`pnpm check:contracts`).
 - `scripts/desktop/` — desktop packaging helpers and Tauri configuration tests.
 

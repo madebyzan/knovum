@@ -38,7 +38,11 @@ export function createRunner(repositoryRoot) {
     return discovered.toSorted();
   }
 
-  function execCommand([command, args]) {
+  function execCommand(spec) {
+    if (!Array.isArray(spec) || typeof spec[0] !== "string" || !Array.isArray(spec[1])) {
+      throw new TypeError(`Expected [command, args[]] tuple, received: ${JSON.stringify(spec)}`);
+    }
+    const [command, args] = spec;
     return new Promise((resolve) => {
       const child = spawn(command, args, { cwd: repositoryRoot, stdio: ["ignore", "pipe", "pipe"] });
       let output = "";

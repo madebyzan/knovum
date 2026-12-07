@@ -1,62 +1,24 @@
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import { runFrontendStructureAudit } from "../../.agents/skills/architecture-guardrails/scripts/audit-frontend-structure.mjs";
-import { DEFAULT_LINE_LIMITS } from "../../.agents/skills/architecture-guardrails/scripts/lib/line-budget.mjs";
+import { checkDesignTokens, loadDesignTokenIndex } from "./frontend/design-tokens.mjs";
+import {
+  checkDirectoryName,
+  checkTestName,
+  checkTypeScriptName,
+  checkVueName,
+} from "./frontend/module-naming.mjs";
+import { checkSourcePatterns, checkVueSfcSyntax } from "./frontend/source-patterns.mjs";
+import { countNonBlankLines, DEFAULT_LINE_LIMITS } from "./line-budget.mjs";
 
-const LOCAL_STORAGE_ALLOWLIST = [
-  "src/app/workspace-session.ts",
-  "src/features/spaces/session/workbench-session.ts",
-  "src/features/spaces/document-editing/presentation/use-space-tiptap-surface.ts",
-  "src/features/spaces/speech/video-dubbing/presentation/VideoTranslationControls.vue",
-];
+const IGNORE_DIRS = new Set(["generated", "locales", "node_modules", "dist", ".git"]);
 
-const CANVAS_NODES_DIR = "src/features/spaces/canvas/workbench/presentation/nodes/";
-
-const FRONTEND_STRUCTURE_POLICY = {
-  preset: "strict-modular",
-  allowedCoreDirs: ["src/features/spaces/canvas/core", "src/shared/contracts/generated/core"],
-  allowedTypesFiles: ["object-types.ts"],
-  bannedTsNamePattern:
-    /(?:^|\/)(?:core-|base-|common-|native-|result\.)|-(?:database|service|native|result)\.ts$|detail/iu,
-  customPatternRules: [
-    {
-      id: "no-untyped-invoke-command",
-      pattern: "invokeCommand<unknown>",
-      mask: true,
-      message: "invokeCommand<unknown> is forbidden; specify a concrete response type",
-    },
-    {
-      id: "confine-secrets-ipc",
-      pattern: "plugin:secrets\\|",
-      excludeFiles: ["src/foundation/secrets/secret-store.ts"],
-      message: "plugin:secrets|* calls are confined to src/foundation/secrets/secret-store.ts",
-    },
-    {
-      id: "no-html5-drag-and-drop",
-      pattern:
-        "\\bdraggable=[\"']true[\"']|:draggable=[\"']true[\"']|@drop(?:=|\\.)|@dragover\\b|\\.dataTransfer\\b",
-      message: "HTML5 Drag-and-Drop is forbidden under Tauri dragDropEnabled; use usePointerDrag",
-    },
-    {
-      id: "confine-local-storage",
-      pattern: "\\blocalStorage\\b",
-      mask: true,
-      excludeFiles: LOCAL_STORAGE_ALLOWLIST,
-      message: "localStorage is confined to approved session persistence files",
-    },
-    {
-      id: "no-canvas-node-float-elevation",
-      pattern: "\\b(?:material-overlay|shadow-popover|shadow-dialog)\\b",
-      includePrefix: CANVAS_NODES_DIR,
-      excludePattern: "Bar\\.vue$",
-      extensions: [".vue"],
-      message: "canvas node surfaces must not use floating popover/dialog elevation",
-    },
-  ],
-};
+function toPosix(root, targetPath) {
+  return path.relative(root, targetPath).split(path.sep).join("/");
+}
 
 function getChangedSrcFiles(root) {
   const gitStatus = spawnSync("git", ["status", "--porcelain", "--untracked-files=all", "--", "src"], {
@@ -74,23 +36,82 @@ function getChangedSrcFiles(root) {
   return changedFiles;
 }
 
+function walkTests(ctx, dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkTests(ctx, full);
+      continue;
+    }
+    const rel = toPosix(ctx.root, full);
+    if (ctx.changedFiles && !ctx.changedFiles.has(rel)) continue;
+    checkTestName(entry.name, rel, ctx.violations);
+  }
+}
+
+function auditFile(ctx, siblingDirNames, full, entry) {
+  const isTs = /\.tsx?$/u.test(entry.name);
+  const isVue = entry.name.endsWith(".vue");
+  if (!isTs && !isVue) return;
+
+  const rel = toPosix(ctx.root, full);
+  if (ctx.changedFiles && !ctx.changedFiles.has(rel)) return;
+  ctx.checkedFiles += 1;
+
+  if (isTs) checkTypeScriptName(entry.name, rel, siblingDirNames, ctx.violations);
+  if (isVue) checkVueName(entry.name, rel, ctx.violations);
+
+  const source = fs.readFileSync(full, "utf8");
+  if (isVue) {
+    checkVueSfcSyntax(rel, source, ctx.violations);
+    const nonBlank = countNonBlankLines(source);
+    if (nonBlank > ctx.maxVueLines) {
+      ctx.violations.push(`${rel}: ${nonBlank} non-blank lines (max ${ctx.maxVueLines})`);
+    }
+  }
+  checkSourcePatterns(rel, source, ctx.violations);
+  checkDesignTokens(rel, source, ctx.designTokens, ctx.violations);
+}
+
+function walkSourceTree(ctx, dir) {
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  const siblingDirNames = new Set(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name));
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (!entry.isDirectory()) {
+      auditFile(ctx, siblingDirNames, full, entry);
+      continue;
+    }
+    if (IGNORE_DIRS.has(entry.name)) continue;
+    if (entry.name === "__tests__") {
+      walkTests(ctx, full);
+      continue;
+    }
+    if (!ctx.changedFiles) checkDirectoryName(entry.name, toPosix(ctx.root, full), ctx.violations);
+    walkSourceTree(ctx, full);
+  }
+}
+
 export function runFrontendAudit({
   root = path.resolve(import.meta.dirname, "../.."),
   maxVueLines = DEFAULT_LINE_LIMITS[".vue"],
   changedOnly = false,
 } = {}) {
   const repoRoot = path.resolve(root);
-  const result = runFrontendStructureAudit({
-    ...FRONTEND_STRUCTURE_POLICY,
+  const srcDir = path.join(repoRoot, "src");
+  if (!fs.existsSync(srcDir)) {
+    return { checkedFiles: 0, violations: ["src: source directory not found"] };
+  }
+  const ctx = {
     root: repoRoot,
-    src: "src",
     maxVueLines,
     changedFiles: changedOnly ? getChangedSrcFiles(repoRoot) : null,
-  });
-  return {
-    checkedFiles: result.checkedFiles,
-    violations: result.findings.map(({ file, message }) => `${file}: ${message}`),
+    designTokens: loadDesignTokenIndex(repoRoot),
+    checkedFiles: 0,
+    violations: [],
   };
+  walkSourceTree(ctx, srcDir);
+  return { checkedFiles: ctx.checkedFiles, violations: ctx.violations };
 }
 
 function parseCliOptions() {
@@ -136,7 +157,6 @@ function runCli() {
     console.error(`Unsupported format: ${values.format}`);
     process.exit(2);
   }
-
   const auditReport = runFrontendAudit({
     root: values.root ?? path.resolve(import.meta.dirname, "../.."),
     changedOnly: values.changed,

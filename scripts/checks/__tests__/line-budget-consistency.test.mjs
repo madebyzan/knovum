@@ -3,11 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-import { DEFAULT_LINE_LIMITS } from "../../../.agents/skills/architecture-guardrails/scripts/lib/line-budget.mjs";
+import { DEFAULT_LINE_LIMITS } from "../line-budget.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../../..");
 const DRIFT_HINT =
-  "line budget drifted; sync .oxlintrc.json, src-tauri/src/architecture_tests.rs, python/tests/test_architecture.py, and .agents/skills/architecture-guardrails/scripts/lib/line-budget.mjs";
+  "line budget drifted; sync .oxlintrc.json, src-tauri/src/architecture_tests.rs, python/tests/test_architecture.py, and scripts/checks/line-budget.mjs";
 
 function readRepoFile(relativePath) {
   return fs.readFileSync(path.join(REPO_ROOT, relativePath), "utf8");

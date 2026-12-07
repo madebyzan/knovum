@@ -19,7 +19,8 @@ const uv = (...args) => [
 
 const jscpd = (paths) =>
   localBin("jscpd", ...paths, "--min-lines", "6", "--min-tokens", "80", "--threshold", "1");
-const nodeTests = (roots) => [process.execPath, ["--test", ...collectNodeTests(roots)]];
+const nodeScript = (...args) => [process.execPath, args];
+const nodeTests = (roots) => nodeScript("--test", ...collectNodeTests(roots));
 
 const changedOnly = process.argv.includes("--changed");
 const frontendAuditArgs = changedOnly
@@ -32,13 +33,13 @@ const fastPhase = [
   () =>
     runStage("repo guards & node tests", [
       [
-        [process.execPath, frontendAuditArgs],
-        [process.execPath, ["scripts/checks/docs-integrity.mjs"]],
+        nodeScript(...frontendAuditArgs),
+        nodeScript("scripts/checks/docs-integrity.mjs"),
+        localBin("designmd", "lint", "--format", "text", "DESIGN.md"),
         nodeTests([
           "cloudflare/analytics/test/index.test.mjs",
           "scripts/desktop/__tests__",
           "scripts/checks/__tests__",
-          ".agents/skills",
         ]),
       ],
     ]),
@@ -54,8 +55,7 @@ const typecheckStage = () =>
     ],
   ]);
 
-const contractsStage = () =>
-  runStage("contracts", [[process.execPath, ["scripts/contracts.mjs", "--check"]]]);
+const contractsStage = () => runStage("contracts", [[nodeScript("scripts/contracts.mjs", "--check")]]);
 
 const webPhases = [
   [...fastPhase, () => runStage("duplicates", [[jscpd(["src"])]])],
@@ -112,8 +112,7 @@ const e2eBuildPhases = [
     () =>
       runStage("e2e native bundle", [
         [
-          process.execPath,
-          [
+          nodeScript(
             "scripts/desktop/tauri.mjs",
             "build",
             "--debug",
@@ -122,7 +121,7 @@ const e2eBuildPhases = [
             "e2e",
             "--config",
             "src-tauri/tauri.e2e.conf.json",
-          ],
+          ),
         ],
       ]),
   ],
@@ -133,7 +132,6 @@ const targets = {
   web: webPhases,
   rust: rustPhases,
   python: pythonPhases,
-  skills: [[() => runStage("skill self-tests", [[nodeTests([".agents/skills"])]])]],
   typecheck: [[typecheckStage]],
   "e2e-build": e2eBuildPhases,
   e2e: [...e2eBuildPhases, [() => runStage("e2e suite", [[localBin("wdio", "run", "wdio.conf.ts")]])]],
@@ -144,7 +142,7 @@ const targetName = process.argv.slice(2).find((arg) => !arg.startsWith("-"));
 const phases = targets[targetName];
 if (!phases) {
   console.error(
-    "Usage: node scripts/checks/run.mjs <all|fast|web|rust|python|skills|typecheck|e2e-build|e2e> [--changed]",
+    "Usage: node scripts/checks/run.mjs <all|fast|web|rust|python|typecheck|e2e-build|e2e> [--changed]",
   );
   process.exit(2);
 }

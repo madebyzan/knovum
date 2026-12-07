@@ -1,4 +1,4 @@
-/* Canonical token contract: docs/ui-system.md.
+/* Canonical token contract: DESIGN.md.
  * Base palette: built-in Tailwind colors; no parallel reference palette.
  * Public: built-in Tailwind surface / foreground / stroke / content colors and typography.
  * Each public decision is declared once in @theme static, including runtime paints.

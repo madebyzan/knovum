@@ -6,4 +6,4 @@ Engineering invariants live in automated checks (`scripts/checks/`, `src-tauri/s
 - [Troubleshooting](./troubleshooting.md) — common desktop setup and runtime issues.
 - [Release & Packaging Operations](./release.md) — signing, platform build pitfalls, and release checklist.
 - [Release Notes](./release-notes/) — versioned release notes.
-- [Portable Agent Skills](../.agents/skills/README.md) — reusable cross-project engineering skills.
+- [Design System](../DESIGN.md) — Knovum desktop visual language, color/typography tokens, and component contracts.

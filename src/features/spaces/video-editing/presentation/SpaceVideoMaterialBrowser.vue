@@ -75,7 +75,7 @@ function add(node: VideoMaterialNode) {
             >
               <span
                 v-if="node.data.kind === 'audio'"
-                class="from-surface-sunken relative flex aspect-[16/10] w-full items-center justify-center bg-gradient-to-br to-surface-muted"
+                class="relative flex aspect-16/10 w-full items-center justify-center bg-gradient-to-br from-surface-panel to-surface-muted"
               >
                 <div
                   class="flex size-7 items-center justify-center rounded-full bg-surface-panel/90 text-fg-secondary shadow-xs"
@@ -88,7 +88,7 @@ function add(node: VideoMaterialNode) {
                   >{{ durationOf(node) }}</span
                 >
               </span>
-              <span v-else class="bg-surface-sunken relative block aspect-[16/10] w-full overflow-hidden">
+              <span v-else class="relative block aspect-16/10 w-full overflow-hidden bg-surface-muted">
                 <img
                   v-if="cover(node)"
                   :src="cover(node)"

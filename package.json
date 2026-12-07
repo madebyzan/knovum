@@ -16,7 +16,7 @@
     "check:web": "node scripts/checks/run.mjs web",
     "check:frontend": "node scripts/checks/frontend-audit.mjs",
     "check:docs": "node scripts/checks/docs-integrity.mjs",
-    "check:skills": "node scripts/checks/run.mjs skills",
+    "check:design": "designmd lint --format text DESIGN.md",
     "check:rust": "node scripts/checks/run.mjs rust",
     "check:python": "node scripts/checks/run.mjs python",
     "check:analytics": "node --test cloudflare/analytics/test/index.test.mjs",
@@ -96,6 +96,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@google/design.md": "0.4.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tauri-apps/cli": "^2.12.1",
     "@types/node": "^26.6.11",
