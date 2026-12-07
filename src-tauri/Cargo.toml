@@ -28,8 +28,8 @@ name = "knovum_lib"
 crate-type = ["rlib"]
 
 [build-dependencies]
-serde_json = "1.0.151"
-tauri-build = { version = "2.7.1", features = [] }
+serde_json = "1.0.157"
+tauri-build = { version = "~2.7.6", features = [] }
 
 [features]
 default = []
@@ -41,18 +41,18 @@ dunce = "1.0.5"
 knovum-media-libraries = { path = "crates/media-libraries" }
 knovum-inference-libraries = { path = "crates/inference-libraries" }
 knovum-inference-contracts = { path = "crates/inference-contracts" }
-tauri = { version = "2.12.1", features = ["protocol-asset", "tray-icon", "unstable"] }
+tauri = { version = "~2.12.7", features = ["protocol-asset", "tray-icon", "unstable"] }
 tauri-plugin-clipboard = "2.1.11"
 clipboard-rs = "0.3.5"
-tauri-plugin-dialog = "2.8.1"
-tauri-plugin-fs = "2.6.0"
-tauri-plugin-log = "2.10.0"
-tauri-plugin-updater = "2.13.1"
-tauri-plugin-opener = "2.7.0"
+tauri-plugin-dialog = "~2.8.4"
+tauri-plugin-fs = "~2.7.1"
+tauri-plugin-log = "2.10.2"
+tauri-plugin-updater = "2.14.1"
+tauri-plugin-opener = "2.7.3"
 tauri-plugin-os = "2.4.0"
-tauri-plugin-single-instance = "2.5.2"
-tauri-plugin-store = "2.5.0"
-tauri-plugin-window-state = "2.5.0"
+tauri-plugin-single-instance = "2.5.5"
+tauri-plugin-store = "2.5.1"
+tauri-plugin-window-state = "=2.5.0"
 serde = { version = "1.0.229", features = ["derive"] }
 log = "0.4.34"
 base64 = "0.23.1"
@@ -61,8 +61,8 @@ infer = "0.22.0"
 mime = "0.3.17"
 mime_guess = { version = "2.0.5", features = ["rev-mappings"] }
 hound = "3.5.1"
-tauri-plugin-wdio = { version = "1.4.0", optional = true }
-tauri-plugin-wdio-webdriver = { version = "1.4.0", optional = true }
+tauri-plugin-wdio = { version = "1.5.1", optional = true }
+tauri-plugin-wdio-webdriver = { version = "1.5.1", optional = true }
 
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "bmp", "tiff", "webp"] }
 reqwest = { version = "0.13.5", default-features = false, features = [
@@ -86,17 +86,17 @@ typst-pdf = "=0.15.1"
 fontdb = "=0.24.0"
 futures = "0.3.34"
 office_oxide = { version = "=0.1.16", default-features = false }
-pdf-inspector = { version = "=1.25.2", default-features = false }
+pdf-inspector = { version = "=1.27.2", default-features = false }
 
-serde_json = "1.0.151"
-sqlx = { version = "0.9.0", default-features = false, features = [
+serde_json = "1.0.157"
+sqlx = { version = "0.9.1", default-features = false, features = [
   "json",
   "macros",
   "migrate",
   "sqlite",
   "runtime-tokio",
 ] }
-sha2 = "=0.11.1"
+sha2 = "=0.11.3"
 hex = "0.4.3"
 tokio = { version = "1.53.2", features = ["process", "io-util", "fs", "sync", "time", "rt", "macros", "net"] }
 uuid = { version = "1.27.0", features = ["v4"] }
@@ -226,7 +226,7 @@ objc2-app-kit = { version = "0.3.2", default-features = false, features = [
 
 [target.'cfg(any(all(target_os = "macos", any(target_arch = "aarch64", target_arch = "x86_64")), all(target_os = "windows", target_arch = "x86_64")))'.dependencies]
 cpal = "0.18.2"
-tauri-plugin-global-shortcut = "=2.4.0"
+tauri-plugin-global-shortcut = "=2.4.1"
 
 [profile.dev]
 opt-level = 0
