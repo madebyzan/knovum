@@ -17,7 +17,7 @@ ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "
 oar-ocr = { version = "=0.10.2", default-features = false }
 image = { version = "0.25.10", default-features = false }
 memory-stats = "=1.2.0"
-walkdir = "=2.5.0"
+walkdir = "=2.5.1"
 hound = "=3.5.1"
 sentencepiece = { version = "=0.14.0", features = ["static"] }
 rubato = "=5.0.1"
