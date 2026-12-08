@@ -33,7 +33,7 @@ updates:
       - dependency-name: "webdriverio"
         versions: [">=9.33.0"]
     groups:
-      # Canvas renderer packages are pinned and benchmark-sensitive; upgrade them together
+      # Canvas renderer and Vue adapter are version-coupled; upgrade them together
       # so the renderer and Vue adapter are always tested as one unit.
       canvas-rendering:
         patterns:
