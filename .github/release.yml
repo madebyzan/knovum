@@ -2,10 +2,12 @@ changelog:
   exclude:
     labels:
       - ignore-for-release
+      - documentation
+      - dependencies
     authors:
       - dependabot
   categories:
-    - title: Highlights & Features
+    - title: Features
       labels:
         - enhancement
     - title: Bug Fixes
@@ -14,12 +16,6 @@ changelog:
     - title: Security
       labels:
         - security
-    - title: Documentation
-      labels:
-        - documentation
-    - title: Dependencies
-      labels:
-        - dependencies
-    - title: Other Changes
+    - title: Other
       labels:
         - "*"

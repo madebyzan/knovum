@@ -20,6 +20,11 @@ Use the [Feature Request issue form](https://github.com/madebyzan/knovum/issues/
 
 Do not report suspected vulnerabilities in public Issues or Discussions. Follow the private disclosure instructions in [SECURITY.md](SECURITY.md).
 
+## Common desktop issues
+
+- **Bootstrap error from corrupted preferences**: Use the **Reset Settings** action to clear corrupted preferences and saved provider credentials as one recoverable step; your Spaces and databases remain intact.
+- **Global wake shortcut unavailable**: Another application may already own `Cmd/Ctrl+Shift+Space`. Knovum continues running normally via the Dock, Taskbar, or Tray.
+
 ## Scope
 
 Knovum is maintained as an open-source project. Community channels are the supported place for questions and reports; they are not a promise of private consulting or a response-time SLA.

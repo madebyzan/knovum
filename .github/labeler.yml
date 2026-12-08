@@ -15,9 +15,7 @@ javascript:
 rust:
   - changed-files:
       - any-glob-to-any-file:
-          - "src-tauri/**/*.rs"
-          - "src-tauri/Cargo.toml"
-          - "src-tauri/Cargo.lock"
+          - "src-tauri/**"
 
 "python:uv":
   - changed-files:
@@ -34,6 +32,7 @@ documentation:
   - changed-files:
       - any-glob-to-any-file:
           - "**/*.md"
+          - "**/*.mdx"
           - "docs/**"
           - "website/**"
 

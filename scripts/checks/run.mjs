@@ -36,11 +36,7 @@ const fastPhase = [
         nodeScript(...frontendAuditArgs),
         nodeScript("scripts/checks/docs-integrity.mjs"),
         localBin("designmd", "lint", "--format", "text", "DESIGN.md"),
-        nodeTests([
-          "cloudflare/analytics/test/index.test.mjs",
-          "scripts/desktop/__tests__",
-          "scripts/checks/__tests__",
-        ]),
+        nodeTests(["cloudflare/analytics/test/index.test.mjs", "scripts"]),
       ],
     ]),
 ];
@@ -67,11 +63,14 @@ const webPhases = [
   [() => runStage("unit tests", [[localBin("vitest", "run")]])],
 ];
 
-const rustPhases = [
+const rustStaticPhases = [
   [
     () => runStage("cargo fmt", [[cargo("fmt", "--all", "--", "--check")]]),
     () => runStage("duplicates", [[jscpd(["src-tauri/src", "src-tauri/crates", "src-tauri/tools"])]]),
   ],
+];
+
+const rustNativePhases = [
   [
     () =>
       runStage(
@@ -84,6 +83,12 @@ const rustPhases = [
       ),
   ],
 ];
+
+const rustTestPhases = [
+  [() => runStage("cargo test", [[cargo("test", "--workspace", "--lib", "--bins", "--tests")]])],
+];
+
+const rustPhases = [...rustStaticPhases, ...rustNativePhases];
 
 const pythonPhases = [
   [
@@ -131,6 +136,9 @@ const targets = {
   fast: [fastPhase],
   web: webPhases,
   rust: rustPhases,
+  "rust-static": rustStaticPhases,
+  "rust-native": rustNativePhases,
+  "rust-test": rustTestPhases,
   python: pythonPhases,
   typecheck: [[typecheckStage]],
   "e2e-build": e2eBuildPhases,
@@ -142,7 +150,7 @@ const targetName = process.argv.slice(2).find((arg) => !arg.startsWith("-"));
 const phases = targets[targetName];
 if (!phases) {
   console.error(
-    "Usage: node scripts/checks/run.mjs <all|fast|web|rust|python|typecheck|e2e-build|e2e> [--changed]",
+    "Usage: node scripts/checks/run.mjs <all|fast|web|rust|rust-static|rust-native|rust-test|python|typecheck|e2e-build|e2e> [--changed]",
   );
   process.exit(2);
 }

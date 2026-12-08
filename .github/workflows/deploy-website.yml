@@ -5,7 +5,9 @@ on:
     branches: [main]
     paths:
       - "website/**"
+      - "public/app-icon.png"
       - ".github/workflows/deploy-website.yml"
+      - ".github/actions/setup-node-pnpm/**"
   workflow_dispatch:
 
 permissions:
@@ -30,53 +32,20 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Configure optional Cloudflare Web Analytics
-        env:
-          CLOUDFLARE_WEB_ANALYTICS_TOKEN: ${{ vars.CLOUDFLARE_WEB_ANALYTICS_TOKEN }}
-        run: |
-          python3 - <<'PY'
-          import json
-          import os
-          import re
-          from pathlib import Path
-
-          token = os.environ.get("CLOUDFLARE_WEB_ANALYTICS_TOKEN", "").strip()
-          if token and not re.fullmatch(r"[A-Za-z0-9_-]{16,128}", token):
-              raise SystemExit("CLOUDFLARE_WEB_ANALYTICS_TOKEN has an unexpected format")
-          path = Path("website/script.js")
-          source = path.read_text(encoding="utf-8")
-          marker = 'const CLOUDFLARE_WEB_ANALYTICS_TOKEN = "";'
-          if source.count(marker) != 1:
-              raise SystemExit("Cloudflare Web Analytics token marker was not found exactly once")
-          path.write_text(
-              source.replace(marker, "const CLOUDFLARE_WEB_ANALYTICS_TOKEN = " + json.dumps(token) + ";"),
-              encoding="utf-8",
-          )
-          PY
-      - name: Render localized social cards
+      - uses: ./.github/actions/setup-node-pnpm
+      - name: Install SVG rendering tools
         run: |
           sudo apt-get update
           sudo apt-get install --yes librsvg2-bin fonts-noto-cjk
-          cp public/app-icon.png website/assets/app-icon.png
-          rsvg-convert --width 1200 --height 630 --output website/assets/social-card.png website/assets/social-card.svg
-          rsvg-convert --width 1200 --height 630 --output website/assets/social-card-zh.png website/assets/social-card-zh.svg
-      - name: Generate SEO metadata and sitemap
+      - name: Build, validate, and stage website
+        env:
+          CLOUDFLARE_WEB_ANALYTICS_TOKEN: ${{ vars.CLOUDFLARE_WEB_ANALYTICS_TOKEN }}
         run: |
-          python3 website/scripts/generate_sitemap.py \
+          python3 website/scripts/build_site.py \
             --base-url "$SITE_BASE_URL" \
-            --apply-html
-      - name: Validate deployable website
-        run: |
-          node --check website/script.js
-          python3 website/scripts/check_site.py \
-            --require-seo-output \
-            --expected-base-url "$SITE_BASE_URL"
-      - name: Stage only public website files
-        run: |
-          mkdir -p website/_site
-          cp website/*.html website/_site/
-          cp website/styles.css website/script.js website/robots.txt website/sitemap.xml website/_site/
-          cp -R website/assets website/guides website/zh website/_site/
+            --render-social-cards \
+            --configure-analytics \
+            --stage-dir website/_site
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:

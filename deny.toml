@@ -73,13 +73,18 @@ allow = [
 ]
 
 [bans]
+multiple-versions = "allow"
 deny = [
   { name = "rusqlite", reason = "SQLx owns Rust-side SQLite access; do not introduce a second SQLite client." },
   { name = "tauri-plugin-sql", reason = "SQLite authority is Rust-only; never expose SQL access to the WebView." },
   { name = "aws-sdk-s3", reason = "object_store owns S3-compatible object storage." },
   { name = "rust-s3", reason = "object_store owns S3-compatible object storage." },
   { name = "whisper-rs", reason = "whisper.cpp is built and isolated inside inference-worker." },
-  { name = "global-hotkey", reason = "Use tauri-plugin-global-shortcut for global shortcuts." },
-  { name = "notify-rust", reason = "Use tauri-plugin-notification for desktop notifications." },
+  { name = "global-hotkey", wrappers = [
+    "tauri-plugin-global-shortcut",
+  ], reason = "Use tauri-plugin-global-shortcut for global shortcuts." },
+  { name = "notify-rust", wrappers = [
+    "tauri-plugin-notification",
+  ], reason = "Use tauri-plugin-notification for desktop notifications." },
   { name = "tract-core", reason = "ONNX Runtime and Candle own local inference." },
 ]

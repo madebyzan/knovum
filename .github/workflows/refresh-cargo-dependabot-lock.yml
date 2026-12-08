@@ -24,28 +24,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: ./.github/actions/setup-node-pnpm
       # Read the root rust-toolchain.toml instead of duplicating its version in an action ref.
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
       - name: Refresh the pinned package lock
         shell: bash
-        run: |
-          case "$GITHUB_REF_NAME" in
-            *tokenizers-*)
-              cargo update --manifest-path src-tauri/Cargo.toml -p tokenizers
-              ;;
-            *libloading-*)
-              cargo update --manifest-path src-tauri/Cargo.toml -p libloading
-              ;;
-            *candle-*)
-              cargo update --manifest-path src-tauri/Cargo.toml -p candle-core
-              cargo update --manifest-path src-tauri/Cargo.toml -p candle-nn
-              cargo update --manifest-path src-tauri/Cargo.toml -p candle-transformers
-              ;;
-            *)
-              echo "Unexpected Dependabot branch: $GITHUB_REF_NAME"
-              exit 1
-              ;;
-          esac
+        run: node scripts/ci/refresh-dependabot-lock.mjs "$GITHUB_REF_NAME"
       - name: Verify only the lockfile changed
         run: |
           git diff --check

@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://github.com/madebyzan/knovum/releases/latest">
-    <img src="docs/assets/readme/banner.png" width="100%" alt="Knovum — a local-first AI knowledge workspace" />
+    <img src="static/readme/banner.png" width="100%" alt="Knovum — a local-first AI knowledge workspace" />
   </a>
 
   <p>
@@ -38,7 +38,7 @@ Turn the material you have collected into documents and media without losing the
 
 Your library lives on your machine. There is no Knovum account or Knovum cloud. Search, transcription, OCR, and other supported AI capabilities can run locally; when you choose a cloud model for an answer or generation task, Knovum sends only the context needed for that task to the provider you selected.
 
-<img src="docs/assets/readme/screenshot.png" width="100%" alt="Knovum desktop app showing sources, claims, evidence and a brief connected on an infinite canvas, alongside an answer with source citations." />
+<img src="static/readme/screenshot.png" width="100%" alt="Knovum desktop app showing sources, claims, evidence and a brief connected on an infinite canvas, alongside an answer with source citations." />
 
 ## What you can do
 
@@ -51,7 +51,7 @@ Your library lives on your machine. There is no Knovum account or Knovum cloud. 
 ## How it works
 
 <div align="center">
-  <img src="docs/assets/readme/source-to-work.png" width="100%" alt="A knowledge workflow: collect sources, connect ideas, ask questions, and create work you can trace back to its sources." />
+  <img src="static/readme/source-to-work.png" width="100%" alt="A knowledge workflow: collect sources, connect ideas, ask questions, and create work you can trace back to its sources." />
   <sub>From scattered sources to connected knowledge and work you can trace.</sub>
 </div>
 
@@ -197,7 +197,7 @@ Downloaded model files are verified against pinned SHA-256 digests.
 
 Releases are not notarized by Apple yet, so Gatekeeper asks you to confirm the app the first time it opens. Open **System Settings → Privacy & Security**, find the **"Knovum" was blocked to protect your Mac** entry, choose **Open Anyway**, and confirm with an administrator password. Later launches open directly.
 
-<img src="docs/assets/readme/macos-open-anyway.png" width="420" alt="macOS Privacy &amp; Security settings showing the blocked Knovum entry, and the Open Anyway confirmation dialog that asks for an administrator password." />
+<img src="static/guides/macos-open-anyway.png" width="420" alt="macOS Privacy &amp; Security settings showing the blocked Knovum entry, and the Open Anyway confirmation dialog that asks for an administrator password." />
 
 </details>
 
