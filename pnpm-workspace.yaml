@@ -72,10 +72,7 @@ overrides:
   "cross-spawn@^7": ">=7.1.2 <8"
   "ws@^8": ">=8.23.1 <9"
   "ip-address@^10": ">=10.7.7 <11"
-  "glob@^13": ">=13.0.7 <14"
+  "glob@<=14.0.5": ">=14.0.8 <15"
+  "minimatch@>=7.4.0 <=11.0.7": ">=11.0.10 <12"
   "katex@0.18.11": "0.18.10"
   "@tanstack/vue-virtual": "3.13.39"
-
-auditConfig:
-  ignoreGhsas:
-    - GHSA-fc5q-39xc-vjpf

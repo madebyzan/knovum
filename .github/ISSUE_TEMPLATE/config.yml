@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Community Discussions & Questions
-    url: https://github.com/zandko/knovum/discussions
+    url: https://github.com/madebyzan/knovum/discussions
     about: Ask questions, share ideas, or get help with using Knovum.
+  - name: Support & Troubleshooting Guide
+    url: https://github.com/madebyzan/knovum/blob/main/SUPPORT.md
+    about: Check common setup, local model, and desktop troubleshooting guidance before opening an issue.

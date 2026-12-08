@@ -12,44 +12,50 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   python:
     name: Python advisories
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          node-version: "22"
-      - uses: astral-sh/setup-uv@v10.4.0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
         with:
-          version: "0.12.23"
+          pnpm: "true"
+      - uses: ./.github/actions/setup-uv
+        with:
+          cache: "true"
       - name: Audit locked Python dependencies
-        run: npm run security:python
+        run: pnpm security:python
 
   web:
     name: Web advisories and signatures
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          node-version: "22"
-      - name: Enable pnpm
-        run: corepack enable
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          install: "true"
       - name: Audit production dependencies
         run: pnpm security:web
 
   rust:
     name: Rust advisories
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
-      - name: Audit Rust dependencies
-        uses: EmbarkStudios/cargo-deny-action@v2
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          rust-version: "1.97.1"
-          manifest-path: src-tauri/Cargo.toml
+          persist-credentials: false
+      - uses: ./.github/actions/run-cargo-deny
+        with:
           command: check advisories

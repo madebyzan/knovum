@@ -26,7 +26,7 @@
     "typecheck": "node scripts/checks/run.mjs typecheck",
     "test": "vitest run",
     "security": "pnpm security:web && pnpm security:python && pnpm security:rust",
-    "security:web": "pnpm --registry=https://registry.npmjs.org audit --prod --audit-level high && pnpm --registry=https://registry.npmjs.org audit signatures",
+    "security:web": "pnpm --registry=https://registry.npmjs.org audit --audit-level high && pnpm --registry=https://registry.npmjs.org audit signatures",
     "security:python": "uv audit --project python --locked",
     "security:rust": "cargo deny --manifest-path src-tauri/Cargo.toml check advisories",
     "e2e:build": "node scripts/checks/run.mjs e2e-build",

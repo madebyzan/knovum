@@ -5,18 +5,19 @@ import { fileURLToPath } from "node:url";
 const IGNORE_DIRS = new Set([".git", "node_modules", "dist", "build", "target", ".venv"]);
 const LINK_PATTERN = /\[[^\]]*\]\(([^)]+)\)/gu;
 
-const KNOVUM_DOCS_CONFIG = {
+export const KNOVUM_DOCS_CONFIG = {
   docs: [
     "README.md",
     "README.zh-CN.md",
     "AGENTS.md",
     "DESIGN.md",
     "CONTRIBUTING.md",
-    "docs",
+    "SECURITY.md",
+    "SUPPORT.md",
     "scripts/README.md",
     ".agents/skills",
   ],
-  pathRoots: ["src", "src-tauri", "python", "scripts", "docs", ".agents"],
+  pathRoots: ["src", "src-tauri", "python", "scripts", ".agents"],
   bannedTerms: [
     "agent-plugins/knowledge-work",
     "spaces/nodes/content_size.rs",
