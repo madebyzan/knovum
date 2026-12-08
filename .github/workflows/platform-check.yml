@@ -38,7 +38,7 @@ jobs:
     runs-on: ${{ inputs.platform }}
     timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-rust-build
       - name: Run the Rust tests
         if: inputs.gates == 'tests only'
