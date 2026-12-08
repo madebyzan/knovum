@@ -4,47 +4,97 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 2
     ignore:
+      # Exact-pinned by canvas-platform benchmark (AGENTS.md); requires a fresh benchmark to upgrade.
+      - dependency-name: "konva"
+      - dependency-name: "vue-konva"
       # Blocked by tauri-plugin-wdio-webdriver 1.5.1 pinning gtk ^0.18 (conflicts with tauri 2.13 gtk ^0.19).
       - dependency-name: "@tauri-apps/api"
         versions: [">=2.13.0"]
-      # Blocked by @wdio/tauri-service 1.5.1 peerDependencies requiring webdriverio ^9.0.0.
+      - dependency-name: "@tauri-apps/cli"
+        versions: [">=2.13.0"]
+      - dependency-name: "@tauri-apps/plugin-dialog"
+        versions: [">=2.9.0"]
+      - dependency-name: "@tauri-apps/plugin-fs"
+        versions: [">=2.8.0"]
+      # Blocked by @wdio/tauri-service 1.5.1 pinning webdriverio ^9.0.0 and @wdio/globals 9.31.3 (expect-webdriverio ^6).
       - dependency-name: "@wdio/*"
-        versions: [">=10.0.0"]
+        versions: [">=9.33.0"]
       - dependency-name: "webdriverio"
-        versions: [">=10.0.0"]
+        versions: [">=9.33.0"]
     groups:
       tiptap:
         patterns:
           - "@tiptap/*"
+      tauri-js:
+        patterns:
+          - "@tauri-apps/*"
       wdio:
         patterns:
           - "webdriverio"
           - "@wdio/*"
+      npm-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: cargo
     directory: "/src-tauri"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 2
     ignore:
       # Blocked by bindgen 0.72.1 (E0277 AsFilename) and bindgen 0.73.2 (syn 2/3 build failure).
       - dependency-name: "libloading"
         versions: [">=0.9.0"]
+      # Blocked by tauri-plugin-wdio-webdriver 1.5.1 pinning gtk ^0.18 (conflicts with tauri 2.13 gtk ^0.19).
+      - dependency-name: "tauri"
+        versions: [">=2.13.0"]
+      - dependency-name: "tauri-build"
+        versions: [">=2.8.0"]
+      - dependency-name: "tauri-plugin-dialog"
+        versions: [">=2.9.0"]
+      - dependency-name: "tauri-plugin-fs"
+        versions: [">=2.8.0"]
+      - dependency-name: "tauri-plugin-window-state"
+        versions: [">=2.5.1"]
     groups:
       candle:
         patterns:
           - "candle-*"
+      tauri-rust:
+        patterns:
+          - "tauri"
+          - "tauri-*"
+      cargo-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: uv
     directory: "/python"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 2
+    groups:
+      python-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 1
     ignore:
       # dtolnay/rust-toolchain pre-creates future placeholder branches (e.g. 1.120.0); repo pins 1.97.1.
       - dependency-name: "dtolnay/rust-toolchain"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
