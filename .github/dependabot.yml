@@ -209,6 +209,29 @@ updates:
         patterns:
           - "*"
 
+  # Composite actions are not scanned by the root workflow-directory entry.
+  # Keep their third-party action pins current as a separate manifest directory.
+  - package-ecosystem: github-actions
+    directories:
+      - "/.github/actions/**/*"
+    schedule:
+      interval: weekly
+      day: thursday
+      time: "02:30"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 5
+    groups:
+      local-actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+      local-actions-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+
   # The root rust-toolchain.toml is the single source of truth for Rust across local and CI builds.
   - package-ecosystem: rust-toolchain
     directory: "/"
