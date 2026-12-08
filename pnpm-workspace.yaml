@@ -77,6 +77,3 @@ overrides:
   "katex@0.18.11": "0.18.10"
   "@tanstack/vue-virtual": "3.13.39"
 
-auditConfig:
-  ignoreGhsas:
-    - GHSA-fc5q-39xc-vjpf
