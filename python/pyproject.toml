@@ -30,7 +30,7 @@ knovum-agent = "knovum_agent_runtime.__main__:main"
 packaging = [
   "packaging==26.3",
   "pyinstaller==6.22.3",
-  "cyclonedx-python-lib[json-validation]==11.12.0",
+  "cyclonedx-python-lib[json-validation]==11.14.0",
   "packageurl-python==0.17.6",
 ]
 contracts = ["datamodel-code-generator==0.108.0"]
