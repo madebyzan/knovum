@@ -102,9 +102,7 @@ Knovum includes a Builtin Agent that can plan with todos, research your Space re
 
 Knovum exposes your Space to compatible desktop Agents through a loopback-only MCP server, and can connect outbound MCP servers as Agent extensions. Skills, plugins, connectors, and apps can be managed in one place.
 
-An MCP client reaches the same Space through the gateway. Add a client under Settings in
-Local Access and it receives a scoped bearer token shown once. Point the client at the loopback
-endpoint, and what that token may call follows the access level chosen for it.
+An MCP client reaches the same Space through the gateway. Add a client under **Settings → Local Access** to generate a scoped bearer token (shown once), then point the client at the loopback endpoint; what that token can call follows the access level chosen for it.
 
 ```json
 {
