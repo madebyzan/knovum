@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://github.com/madebyzan/knovum/releases/latest">
-    <img src="docs/assets/readme/banner.png" width="100%" alt="Knovum — 本地优先的 AI 知识工作空间" />
+    <img src="static/readme/banner.png" width="100%" alt="Knovum — 本地优先的 AI 知识工作空间" />
   </a>
 
   <p>
@@ -38,7 +38,7 @@ Knovum 是一个**本地优先的桌面知识工作空间**，帮助你收集、
 
 你的资料库存放在自己的设备上，无需 Knovum 账号，也没有 Knovum 云服务。搜索、转写、OCR 等受支持的 AI 能力可以在本地运行；当你选择云端模型来回答问题或生成内容时，Knovum 只会把该操作所需的上下文发送给你选择的服务商。
 
-<img src="docs/assets/readme/screenshot.png" width="100%" alt="Knovum 桌面应用：无限画布中组织着资料、主张、证据和简报，侧边展示带来源引用的 AI 回答。" />
+<img src="static/readme/screenshot.png" width="100%" alt="Knovum 桌面应用：无限画布中组织着资料、主张、证据和简报，侧边展示带来源引用的 AI 回答。" />
 
 ## 你可以用 Knovum 做什么
 
@@ -51,7 +51,7 @@ Knovum 是一个**本地优先的桌面知识工作空间**，帮助你收集、
 ## 工作方式
 
 <div align="center">
-  <img src="docs/assets/readme/source-to-work.png" width="100%" alt="知识工作流：收集资料、连接想法、提出问题，并创作可追溯到原始资料的成果。" />
+  <img src="static/readme/source-to-work.png" width="100%" alt="知识工作流：收集资料、连接想法、提出问题，并创作可追溯到原始资料的成果。" />
   <sub>从分散的资料，到相互连接的知识，再到来源可追溯的成果。</sub>
 </div>
 
@@ -197,7 +197,7 @@ source ~/.zshrc
 
 目前安装包尚未经过 Apple 公证，首次打开时 Gatekeeper 会请你确认。打开**系统设置 → 隐私与安全性**，找到「已阻止 Knovum 以保护你的 Mac」这条，点击**仍要打开**，再输入管理员密码确认即可。之后的启动可以直接打开。
 
-<img src="docs/assets/readme/macos-open-anyway.png" width="420" alt="macOS「隐私与安全性」设置面板，显示被阻止的 Knovum 条目，以及请求管理员密码的「仍要打开」确认对话框。" />
+<img src="static/guides/macos-open-anyway.png" width="420" alt="macOS「隐私与安全性」设置面板，显示被阻止的 Knovum 条目，以及请求管理员密码的「仍要打开」确认对话框。" />
 
 </details>
 

@@ -15,15 +15,13 @@ javascript:
 rust:
   - changed-files:
       - any-glob-to-any-file:
-          - "src-tauri/**/*.rs"
-          - "src-tauri/Cargo.toml"
-          - "src-tauri/Cargo.lock"
+          - "src-tauri/**"
 
 "python:uv":
   - changed-files:
       - any-glob-to-any-file:
           - "python/**"
-          - "uv.lock"
+          - "python/uv.lock"
 
 github_actions:
   - changed-files:
@@ -34,6 +32,7 @@ documentation:
   - changed-files:
       - any-glob-to-any-file:
           - "**/*.md"
+          - "**/*.mdx"
           - "docs/**"
           - "website/**"
 
@@ -46,7 +45,7 @@ dependencies:
           - "src-tauri/Cargo.toml"
           - "src-tauri/Cargo.lock"
           - "python/pyproject.toml"
-          - "uv.lock"
+          - "python/uv.lock"
           - "rust-toolchain.toml"
 
 rust_toolchain_package_manager:

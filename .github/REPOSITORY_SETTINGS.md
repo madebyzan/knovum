@@ -34,7 +34,7 @@ In **Settings → Rules → Rulesets** (or **Settings → Branches** for the exi
 
 Do not require the path-filtered `Static website checks` status globally: that workflow intentionally does not run for unrelated changes, so it can remain pending on PRs that do not touch the website.
 
-The `Rust quality` job is the aggregate gate for both the Rust dependency-license check and the three-platform Rust compile/test matrix. Requiring it avoids duplicating matrix checks in the branch rule.
+The `Rust quality` job is the aggregate gate for both the platform-independent Rust static checks (dependency licenses, crate bans, formatting, and duplicate detection) and the three-platform Rust compile/test matrix. Requiring it avoids duplicating matrix checks in the branch rule.
 
 ## Merge behavior
 
@@ -53,7 +53,7 @@ In **Settings → Actions → General**:
 
 - Set the default `GITHUB_TOKEN` permission to read repository contents.
 - Do not allow GitHub Actions to create or approve pull requests unless a future, reviewed workflow specifically requires it.
-- Keep write permissions job-scoped. The new label workflows request only `issues: write`; release and lock-refresh jobs retain their separate write permissions.
+- Keep write permissions job-scoped. Label workflows request only `issues: write`; release publishing requests `contents: write`, `id-token: write`, and `attestations: write` only on its final `publish` job; lock-refresh keeps its separate `contents: write` job scope.
 
 ## Security and analysis
 

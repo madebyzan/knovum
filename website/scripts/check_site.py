@@ -7,9 +7,13 @@ import argparse
 import json
 import re
 import struct
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from generate_sitemap import relative_route as route_for  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = tuple(
@@ -122,15 +126,6 @@ def resolve_local_target(page: Path, href_path: str) -> Path:
     if decoded_path.startswith("/"):
         return (ROOT / decoded_path.lstrip("/")).resolve()
     return (page.parent / decoded_path).resolve()
-
-
-def route_for(path: Path) -> str:
-    relative = path.relative_to(ROOT).as_posix()
-    if relative == "index.html":
-        return ""
-    if relative.endswith("/index.html"):
-        return relative[: -len("index.html")]
-    return relative
 
 
 def fail(message: str) -> None:
