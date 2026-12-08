@@ -3,8 +3,8 @@ version: 2
 # Keep ecosystems independent: Knovum's web, Rust desktop, Python agent, and CI toolchains
 # have different compatibility and validation boundaries.
 #
-# IMPORTANT: ignore rules also suppress matching Dependabot security updates. Keep these
-# exceptions limited to verified upstream blockers and retain full-lockfile security audits.
+# Do not exclude dependency names or version ranges. Keep all proposed upgrades visible,
+# and use CI to decide whether an update is ready to merge.
 
 updates:
   - package-ecosystem: npm
@@ -15,23 +15,6 @@ updates:
       time: "02:00"
       timezone: Asia/Tokyo
     open-pull-requests-limit: 8
-    ignore:
-      # Tauri 2.13 requires GTK 0.19; the stable WDIO Tauri test plugin still pins GTK 0.18.
-      # Revisit when the WDIO Tauri plugin has a stable release compatible with Tauri 2.13.
-      - dependency-name: "@tauri-apps/api"
-        versions: [">=2.13.0"]
-      - dependency-name: "@tauri-apps/cli"
-        versions: [">=2.13.0"]
-      - dependency-name: "@tauri-apps/plugin-dialog"
-        versions: [">=2.9.0"]
-      - dependency-name: "@tauri-apps/plugin-fs"
-        versions: [">=2.8.0"]
-      # The stable WDIO Tauri service/test plugin combination has not yet caught up with
-      # the newer WDIO peer-dependency range. Keep E2E dependencies on the tested line.
-      - dependency-name: "@wdio/*"
-        versions: [">=9.33.0"]
-      - dependency-name: "webdriverio"
-        versions: [">=9.33.0"]
     groups:
       # Canvas renderer and Vue adapter are version-coupled; upgrade them together
       # so the renderer and Vue adapter are always tested as one unit.
@@ -118,23 +101,15 @@ updates:
       time: "02:00"
       timezone: Asia/Tokyo
     open-pull-requests-limit: 8
-    ignore:
-      # bindgen versions in this range currently break the project's native build graph.
-      # Revisit after the upstream bindgen/libloading compatibility issue is resolved.
-      - dependency-name: "libloading"
-        versions: [">=0.9.0"]
-      # Tauri 2.13 moves GTK to 0.19; the stable WDIO Tauri test plugin still requires 0.18.
-      - dependency-name: "tauri"
-        versions: [">=2.13.0"]
-      - dependency-name: "tauri-build"
-        versions: [">=2.8.0"]
-      - dependency-name: "tauri-plugin-dialog"
-        versions: [">=2.9.0"]
-      - dependency-name: "tauri-plugin-fs"
-        versions: [">=2.8.0"]
-      - dependency-name: "tauri-plugin-window-state"
-        versions: [">=2.5.1"]
     groups:
+      # Keep exact-pinned inference-worker dependencies in separate groups because their
+      # lockfile refresh is handled by the dedicated workflow below.
+      libloading:
+        patterns:
+          - "libloading"
+      tokenizers:
+        patterns:
+          - "tokenizers"
       # Model inference crates share release coordination and feature compatibility.
       candle:
         patterns:
