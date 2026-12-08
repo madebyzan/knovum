@@ -1,7 +1,7 @@
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import type { CanvasContentHeightMeasurement } from "../contracts/canvas-editor-port";
-import { spaceNodeMinimumContentHeight, spaceNodeUsesContentFitHeight } from "../node-size";
-import type { CanvasNodeLayoutV1, CanvasNodeSizingMode } from "../schema/document";
+import type { CanvasContentHeightMeasurement } from "../core/contracts/canvas-editor-port";
+import { spaceNodeMinimumContentHeight, spaceNodeUsesContentFitHeight } from "../core/node-size";
+import type { CanvasNodeLayoutV1, CanvasNodeSizingMode } from "../core/schema/document";
 
 export interface FittedContentHeight {
   contentRevision: string | null;

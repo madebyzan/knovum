@@ -11,7 +11,7 @@ use crate::dictation::contracts::{
     DictationFailure, DictationPhase, DictationSnapshot, InsertionOutcome,
 };
 
-const STATE_EVENT: &str = "knovum://dictation-state";
+const STATE_EVENT: &str = crate::foundation::tauri_events::DICTATION_STATE;
 
 pub(super) async fn finish<R: Runtime>(
     app: &AppHandle<R>,
@@ -106,7 +106,10 @@ pub(super) fn publish<R: Runtime>(
 }
 
 pub(super) fn reveal<R: Runtime>(app: &AppHandle<R>) {
-    if let Err(error) = crate::desktop::window::focus_main(app) {
-        log::warn!("failed to reveal dictation result: {error}");
+    use tauri::Manager;
+    if let Some(hook) = app.try_state::<super::WindowFocusHook<R>>() {
+        if let Err(error) = (hook.0)(app) {
+            log::warn!("failed to reveal dictation result: {error}");
+        }
     }
 }

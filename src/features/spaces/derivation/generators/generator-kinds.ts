@@ -1,7 +1,7 @@
-import type { RoutingPurpose } from "../../../../shared/contracts/generated/RoutingPurpose";
-import type { VideoInputMode } from "../../../../shared/contracts/generated/VideoInputMode";
-import { contentFootprints } from "../../contracts/generated/contract-values";
-import type { DocumentOutputFormat } from "../../contracts/generated/DocumentOutputFormat";
+import type { RoutingPurpose } from "../../../../shared/contracts/generated/ai/RoutingPurpose";
+import type { VideoInputMode } from "../../../../shared/contracts/generated/ai/VideoInputMode";
+import { contentFootprints } from "../../../../shared/contracts/generated/spaces/contract-values";
+import type { DocumentOutputFormat } from "../../../../shared/contracts/generated/spaces/DocumentOutputFormat";
 import type { SpaceNodeKind } from "../../model/nodes/node-payload";
 
 /** What a person has asked a generator for. */

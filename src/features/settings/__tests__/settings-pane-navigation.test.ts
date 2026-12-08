@@ -14,7 +14,7 @@ import SettingsSidebar from "../navigation/SettingsSidebar.vue";
 import SettingsView from "../SettingsView.vue";
 
 vi.mock("../../../foundation/ai/ai-settings-store", () => ({ useAiSettingsStore: () => aiStore }));
-vi.mock("../../../foundation/ai/providers", () => ({ loadProviderDescriptors: async () => [] }));
+vi.mock("../ai/providers", () => ({ loadProviderDescriptors: async () => [] }));
 vi.mock("../../../foundation/ai/use-execution-catalog-query", () => ({
   useExecutionCatalogQuery: () => ({
     data: shallowRef({ agents: [], installations: [] }),
@@ -95,6 +95,7 @@ it.each(["loading", "ready", "failed"])(
           AiRoutingSettings: true,
           PythonRuntimeSettings: { template: '<section data-testid="python-runtimes" />' },
           LocalModelsSettings: { template: '<section data-testid="local-models-pane" />' },
+          LocalGatewaySettingsPane: { template: '<section data-testid="local-gateway-pane" />' },
           UsageSettingsPane: { template: '<section data-testid="usage-pane" />' },
         },
       },
@@ -124,6 +125,7 @@ it.each(["loading", "ready", "failed"])(
         ["appearance", "#settings-appearance-theme"],
         ["notifications", "#settings-background-task-notifications"],
         ["extensions", '[data-testid="extensions-pane"]'],
+        ["localGateway", '[data-testid="local-gateway-pane"]'],
         ["desktopAgents", "#settings-header-actions button"],
         ["archivedSpaces", '[data-testid="archive-restore-space"]'],
         ["usage", '[data-testid="usage-pane"]'],

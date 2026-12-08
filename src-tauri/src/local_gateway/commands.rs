@@ -1,0 +1,125 @@
+use tauri::{AppHandle, Manager};
+
+use super::{
+    audit,
+    contracts::{
+        CreateGatewayClientRequest, CreatePairingChallengeRequest, GatewayAuditEntry,
+        GatewayClient, IssuedGatewayClient, LocalGatewayStatus, PairingChallenge,
+        UpdateGatewayClientRequest, UpdateGatewaySettingsRequest,
+    },
+    credentials, database, LocalGatewayState,
+};
+
+#[tauri::command]
+pub(super) async fn get_status(app: AppHandle) -> Result<LocalGatewayStatus, String> {
+    let pool = database::pool(&app).await?;
+    let settings = database::load_settings(&pool).await?;
+    let state = app.state::<LocalGatewayState>();
+    let runtime = state.runtime.lock().await;
+    Ok(runtime.status(&settings))
+}
+
+#[tauri::command]
+pub(super) async fn update_settings(
+    app: AppHandle,
+    request: UpdateGatewaySettingsRequest,
+) -> Result<LocalGatewayStatus, String> {
+    let pool = database::pool(&app).await?;
+    let settings = database::save_settings(&pool, &request).await?;
+    let state = app.state::<LocalGatewayState>();
+    let mut runtime = state.runtime.lock().await;
+    Ok(runtime
+        .reconcile(&app, pool, state.pairing.clone(), &settings)
+        .await)
+}
+
+#[tauri::command]
+pub(super) async fn list_clients(app: AppHandle) -> Result<Vec<GatewayClient>, String> {
+    let pool = database::pool(&app).await?;
+    credentials::list_clients(&pool).await
+}
+
+#[tauri::command]
+pub(super) async fn create_client(
+    app: AppHandle,
+    request: CreateGatewayClientRequest,
+) -> Result<IssuedGatewayClient, String> {
+    let pool = database::pool(&app).await?;
+    credentials::create_client(&pool, request).await
+}
+
+#[tauri::command]
+pub(super) async fn update_client(
+    app: AppHandle,
+    request: UpdateGatewayClientRequest,
+) -> Result<GatewayClient, String> {
+    let pool = database::pool(&app).await?;
+    let client_id = request.client_id.clone();
+    let updated = credentials::update_client(&pool, request).await?;
+    let state = app.state::<LocalGatewayState>();
+    let runtime = state.runtime.lock().await;
+    runtime.evict_mcp_client(&client_id);
+    Ok(updated)
+}
+
+#[tauri::command]
+pub(super) async fn rotate_client_token(
+    app: AppHandle,
+    client_id: String,
+) -> Result<IssuedGatewayClient, String> {
+    let pool = database::pool(&app).await?;
+    let issued = credentials::rotate_token(&pool, &client_id).await?;
+    let state = app.state::<LocalGatewayState>();
+    let runtime = state.runtime.lock().await;
+    runtime.evict_mcp_client(&client_id);
+    Ok(issued)
+}
+
+#[tauri::command]
+pub(super) async fn revoke_client(app: AppHandle, client_id: String) -> Result<(), String> {
+    let pool = database::pool(&app).await?;
+    credentials::delete_client(&pool, &client_id).await?;
+    let state = app.state::<LocalGatewayState>();
+    let runtime = state.runtime.lock().await;
+    runtime.evict_mcp_client(&client_id);
+    Ok(())
+}
+
+#[tauri::command]
+pub(super) fn create_pairing_challenge(
+    app: AppHandle,
+    request: CreatePairingChallengeRequest,
+) -> Result<PairingChallenge, String> {
+    let now = crate::foundation::clock::unix_time_millis()?;
+    let state = app.state::<LocalGatewayState>();
+    state.pairing.create(request, now)
+}
+
+#[tauri::command]
+pub(super) fn get_pairing_challenge(app: AppHandle) -> Result<Option<PairingChallenge>, String> {
+    let now = crate::foundation::clock::unix_time_millis()?;
+    let state = app.state::<LocalGatewayState>();
+    Ok(state.pairing.current(now))
+}
+
+#[tauri::command]
+pub(super) fn cancel_pairing_challenge(app: AppHandle) -> Result<(), String> {
+    let state = app.state::<LocalGatewayState>();
+    state.pairing.cancel();
+    Ok(())
+}
+
+#[tauri::command]
+pub(super) async fn list_audit_logs(
+    app: AppHandle,
+    limit: Option<u32>,
+) -> Result<Vec<GatewayAuditEntry>, String> {
+    let pool = database::pool(&app).await?;
+    audit::list_audit_log(&pool, limit.unwrap_or(50)).await
+}
+
+#[tauri::command]
+pub(super) async fn clear_audit_log(app: AppHandle) -> Result<(), String> {
+    let pool = database::pool(&app).await?;
+    audit::clear_audit_log(&pool).await
+}

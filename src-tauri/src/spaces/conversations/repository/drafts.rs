@@ -166,7 +166,10 @@ fn prepare_attachments(
             } => {
                 let source = Path::new(path);
                 if let Ok(managed) = crate::spaces::assets::authorize_spaces_asset(app, source) {
-                    crate::file_inspection::verify_content_revision(&managed, source_revision)?;
+                    crate::foundation::file_revision::verify_content_revision(
+                        &managed,
+                        source_revision,
+                    )?;
                     durable.push(attachment.clone());
                 } else {
                     if !allow_external_files {
@@ -176,7 +179,10 @@ fn prepare_attachments(
                         .map_err(|error| error.to_string())?;
                     super::super::upload::classify(&authorized)
                         .map_err(|error| error.to_string())?;
-                    crate::file_inspection::verify_content_revision(&authorized, source_revision)?;
+                    crate::foundation::file_revision::verify_content_revision(
+                        &authorized,
+                        source_revision,
+                    )?;
                     let name = authorized
                         .file_name()
                         .and_then(|value| value.to_str())
@@ -218,8 +224,7 @@ pub(super) fn validate_attachment(attachment: &ConversationAttachment) -> Result
                 && valid_text(role, MAX_ATTACHMENT_ROLE_CHARS);
             fields_valid
                 && locator.as_ref().is_none_or(|value| {
-                    crate::spaces::knowledge::locator::validate(value, Some(source_revision))
-                        .is_ok()
+                    crate::documents::locator::validate(value, Some(source_revision)).is_ok()
                 })
         }
         ConversationAttachment::File {

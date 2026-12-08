@@ -27,6 +27,7 @@ use crate::foundation::app_error::AppResult;
 /// catalog and only what the provider's API shape accepts is known, which is a
 /// weaker claim the product shows as such.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, schemars::JsonSchema, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "snake_case")]
 pub enum ModelSpecProvenance {
     Catalog,
@@ -36,6 +37,7 @@ pub enum ModelSpecProvenance {
 /// One model's execution contract: what it does, and what each thing it does
 /// accepts.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct ModelSpec {
     /// The capabilities this model is documented to have. Adding a model to a

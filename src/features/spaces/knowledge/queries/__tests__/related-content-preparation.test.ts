@@ -16,7 +16,7 @@ vi.mock("vue-sonner", () => ({ toast: { error: mocks.toastError } }));
 vi.mock("../../indexing/prepare-text-embedding", () => ({
   prepareTextEmbedding: mocks.prepareTextEmbedding,
 }));
-vi.mock("../../indexing/index-scheduler", () => ({
+vi.mock("../../../structure/indexing/index-scheduler", () => ({
   scheduleSpaceKnowledgeIndex: mocks.scheduleSpaceKnowledgeIndex,
   subscribeKnowledgeIndexStatus: () => () => undefined,
 }));

@@ -1,54 +1,45 @@
-# Knovum agent instructions
+# Knovum Agent Contract
 
-Knovum is a Tauri 2 + Vue 3 local-first AI knowledge workspace. It is one desktop product, not a browser dashboard or a container for peer apps. Product work belongs to the owning capability in `src/features/*`.
+Local-first desktop AI knowledge workbench: Vue 3 + TypeScript (`src/`), Tauri 2 + Rust (`src-tauri/`), Python Deep Agent runtime (`python/`).
 
-## Working in this repository
+## Commands
 
-Understand the affected capability and its contracts, then make the requested change through implementation and relevant verification. Use the authoritative documents below when the change touches their subject; a small, local edit does not require a full repository review.
+Run the narrowest check while iterating; widen before merge:
 
-Before adding a non-trivial capability or custom subsystem, follow `docs/oss-first.md` and `docs/dependency-policy.md`: compare maintained GitHub and npm/crates.io options, prefer Tauri official plugins for OS integration and Reka/TanStack/Vue primitives for frontend behavior, and record meaningful choices in the PR evidence fields. Import vendor APIs directly unless Knovum needs policy, validation, security, domain translation, or orchestration; build custom infrastructure only when mature candidates fail an explicit requirement. Do not add speculative dependencies. Spaces' exact-pinned Konva and vue-konva releases were selected by a canvas-platform benchmark; replacing them requires a fresh benchmark.
+- **Fast inner loop**: `node scripts/checks/run.mjs fast --changed`
+- **Targeted tests**:
+  - Web: `pnpm exec vitest run <test-file>`
+  - Rust: `cargo test --manifest-path src-tauri/Cargo.toml --lib -- <module> architecture_tests`
+  - Python: `uv run --project python --locked pytest <test-file>`
+- **Per-stack gates**: `pnpm check:web`, `pnpm check:design`, `pnpm check:rust`, `pnpm check:python`
+- **Wire contracts**: `pnpm contracts:generate` after editing Rust DTOs/events/errors; verify with `pnpm check:contracts`
+- **Full pre-merge**: `pnpm check`
 
-## Architecture
+## Key References (Read Only When Relevant)
 
-`docs/architecture.md` and `.dependency-cruiser.cjs` own dependency rules:
+- **UI & visual system**: `DESIGN.md` (linted via `pnpm check:design`; runtime tokens in `src/styles/tokens.css`).
+- **Architecture & budget truth**: `.dependency-cruiser.cjs` (frontend), `src-tauri/src/architecture_tests.rs` (Rust L0–L5 DAG & command limits), `scripts/checks/line-budget.mjs` (line caps), `python/tests/test_architecture.py` (Python).
+- **Extension registries** (extend these instead of cross-layer `switch`/`match`/`v-if` trees): `src-tauri/src/local_resources/manifest.rs`, `src-tauri/src/ai/providers/descriptors.rs`, `src/features/spaces/model/content-kind-registry.ts`, `src/features/spaces/canvas/host/canvas-node-renderer-registry.ts`.
 
-- `app/` composes the product and sets application-wide policy; `foundation/` owns cross-cutting infrastructure; `shell/` owns desktop workbench chrome.
-- `features/<name>/` owns business behavior; `shared/contracts/` holds stable neutral contracts; `shared/ui/` holds durable Knovum visual compositions.
-- Features do not import other features, `app/`, or `shell/`. Avoid catch-all `services`, `utils`, `helpers`, `composables`, or `platform` directories, barrel `index.ts` files, rename-only vendor wrappers, and universal services/composables spanning unrelated responsibilities.
-- Keep files focused. Existing gates cap TS/Vue files at 180 lines and complexity at 10; review function size by responsibility and complexity.
+## Boundaries
 
-## Vue, data, and security
+### Always
 
-- Use Vue 3 Composition API with `<script setup lang="ts">`. Keep visual state local, cross-view session state in Pinia, and remote/async cache in TanStack Vue Query.
-- Persist non-secret preferences in the strict current v1 Tauri Store envelope. The last workspace route is a disposable localStorage session value. Feature structured data uses feature-owned SQLite databases with their own migration history; do not create a global `DatabaseService`. Product credentials and tokens use the dedicated `secrets.db` database through foundation secret commands; never put them in Pinia persistence, localStorage, feature data tables, logs, or query cache. This database is not application-encrypted; a copy exposes its credentials.
-- Validate user input and disk, network, IPC, and external-file boundaries. Static data owned and typed by this repository does not need defensive runtime checks.
-- Required infrastructure fails visibly. Handle expected cancel, permission denial, unavailable-shortcut, and malformed-input outcomes. Shipped schemas are frozen: change persisted data with the next numbered migration that carries existing rows forward, never by editing a shipped migration, resetting a library, or adding compatibility readers and generic fallback layers (`docs/data-ownership.md` §Migration policy).
+- **Single source of truth**: every rule, limit, token, and wire contract has one owner; import or generate everywhere else.
+- **Root cause over shims**: fix underlying mismatches or declare an explicit tested exception—never add forwarding wrappers or compat flags to appease a gate.
+- **OSS-first**: reuse mature dependencies already in the repo before building custom subsystems.
+- **Serialize Cargo builds**: run one Cargo command at a time on default profiles and `src-tauri/target/`.
 
-## UI and desktop behavior
+### Never
 
-For UI work, use `docs/ui-system.md` and its token source, `src/styles/tokens.css`. Prefer Tailwind v4 semantic utilities; add tokens for repeated roles and reserve arbitrary values for instance-specific geometry. Reka owns primitive behavior; add `shared/ui` only for durable Knovum visual compositions. Keep the compact, low-chroma, keyboard-first desktop language without marketing-page layouts.
+- **Never edit, rename, or delete shipped SQLite migrations** (`src-tauri/src/spaces/db/migrations/*.sql` is append-only; never ask users to delete `spaces.db`). Unreleased brand-new feature DBs keep a single `0001_*.sql` until shipped.
+- **Never expose secrets** to renderer state, Pinia, `localStorage`, logs, or backups (`secrets.db` stays `DELETE`-mode `0600`; renderer access goes solely through `src/foundation/secrets/secret-store.ts`).
+- **Never hand-edit generated wire contracts** (`src/shared/contracts/generated/`, `python/schemas/`).
+- **Never import `@tauri-apps/*` in `.vue` or `presentation/`**; route OS/IPC through `src/foundation/ipc/invoke-command.ts` and `src/foundation/ipc/listen-event.ts`.
+- **Never add competing toolchains or forbidden shortcuts**: Oxlint/Oxfmt only (no ESLint/Prettier), `sqlx` only (no `rusqlite` or `tauri-plugin-sql`), pointer drag only (no HTML5 `draggable="true"` / `@drop`), and never locate UI elements in tests by translated text.
+- **Never use vague bucket names** (`utils`, `helpers`, `common`, `result`, `data`, `detail`, `*Card.vue`, `*Manager.vue`) or leak single-feature code into `foundation/`/`shared/` (requires 2+ isolated consumers or a sole OS/IPC boundary).
 
-- macOS is Dock-first with the native Application Menu. Windows uses Taskbar + Tray and has no legacy File/Edit menu bar by default.
-- Preserve native window controls: macOS may use the documented overlay titlebar/material profile, while Windows keeps the native caption. Replacing traffic lights or caption buttons with HTML controls requires an ADR.
-- Use OS-native dialogs, notifications, menus, taskbar/Dock progress, and shortcuts when Tauri exposes them. Scope Shell, filesystem, HTTP, WebSocket, updater, and custom-command permissions to the feature's needs. A new window needs a use case, lifecycle, routing/context model, and dedicated capability scope.
-- The main window starts hidden. Reveal it only after bootstrap reaches a usable state or the recoverable bootstrap-error state. Launch feedback belongs to the Dock/taskbar; do not add a splash WebView.
-- `AppCommand` is the command-palette and application-local shortcut contract; features do not add global `keydown` listeners for those commands. Long Rust jobs use Tauri Channels and the shared Task Center bridge; the starting feature/engine owns cancellation. Extend that bridge only for concrete cross-feature needs.
+### Ask First
 
-## Verification and documentation
-
-Use Oxc tooling; do not add ESLint or Prettier. Run focused checks for the changed behavior and fix failures caused by the change. For substantial web or Rust changes, use `pnpm check:web` or `pnpm check:rust` respectively; `pnpm check` covers both. Release and desktop-lifecycle changes also need real Tauri builds on macOS and Windows. E2E selectors must not depend on translated visible strings.
-
-For routine Rust verification, use the manifest's default profiles and the checkout's normal target directory. Serialize builds that share a target instead of copying/cloning target directories to bypass Cargo locks. Avoid ad hoc `RUSTFLAGS`, `CARGO_INCREMENTAL`, or profile overrides that create separate artifact sets; use the documented `debugging` profile only when full debugger information is required. Never clean a target while a build or desktop development process is using it. Development build and cache-reclamation guidance lives in `docs/packaging.md`.
-
-Update the authoritative document when its contract changes:
-
-| Change                  | Document                                                |
-| ----------------------- | ------------------------------------------------------- |
-| System/runtime topology | `docs/system-architecture.md`                           |
-| Dependency boundaries   | `docs/architecture.md`                                  |
-| UI/design tokens        | `docs/ui-system.md`                                     |
-| Desktop behavior        | `docs/desktop-foundation.md`, `docs/platform-matrix.md` |
-| Dependency policy       | `docs/oss-first.md`, `docs/dependency-policy.md`        |
-| Packaging/release       | `docs/packaging.md`, `docs/release.md`                  |
-
-Keep each contract in its owning document rather than creating a second version.
+- Adding external dependencies (`package.json`, `src-tauri/Cargo.toml`, `python/pyproject.toml`).
+- Pushing commits, rewriting git history, or making breaking wire/storage changes.

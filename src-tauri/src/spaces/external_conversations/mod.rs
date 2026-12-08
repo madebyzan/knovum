@@ -91,6 +91,22 @@ pub(crate) async fn close_for_conversation(
         .map_err(|error| error.to_string())
 }
 
+pub(crate) async fn active_turn_for_run(
+    pool: &sqlx::SqlitePool,
+    run_id: &str,
+) -> Result<(String, String), String> {
+    sqlx::query_as(
+        "SELECT c.id,t.id FROM spaces_external_agent_conversations c \
+         JOIN spaces_external_agent_turns t ON t.conversation_id=c.id \
+         WHERE c.run_id=$1 AND t.state='running' ORDER BY t.created_at DESC LIMIT 1",
+    )
+    .bind(run_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(crate::spaces::db::sql_error)?
+    .ok_or_else(|| "external Agent turn is not active".into())
+}
+
 /// Records a turn that could not complete. The runtime is not touched: a failed turn says
 /// nothing about the Agent's next one, and a runtime that did fail has already left the pool.
 pub(crate) async fn fail_for_conversation(

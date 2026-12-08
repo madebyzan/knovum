@@ -3,9 +3,11 @@ mod contracts;
 mod tests;
 mod validation;
 
+#[cfg(any(test, feature = "contract-codegen"))]
+pub use contracts::InkPoint;
 pub use contracts::{
     AnnotationKind, AnnotationStyle, CreateNodeAnnotationRequest, DeleteNodeAnnotationRequest,
-    InkPoint, InkStroke, ListNodeAnnotationsRequest, NodeAnnotation, UpdateNodeAnnotationRequest,
+    InkStroke, ListNodeAnnotationsRequest, NodeAnnotation, UpdateNodeAnnotationRequest,
 };
 
 use sqlx::{Row, Sqlite, SqliteConnection, Transaction};

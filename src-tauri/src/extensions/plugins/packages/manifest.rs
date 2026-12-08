@@ -73,6 +73,7 @@ pub(super) fn diagnostic(
     components.push(PluginComponent {
         name: name.into(),
         kind: kind.into(),
+        description: None,
         supported: false,
         diagnostic: Some(message.into()),
     });

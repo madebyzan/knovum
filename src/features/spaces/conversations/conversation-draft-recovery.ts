@@ -1,4 +1,4 @@
-import type { SubmitConversationTaskRequest } from "../contracts/generated/SubmitConversationTaskRequest";
+import type { SubmitConversationTaskRequest } from "../../../shared/contracts/generated/spaces/SubmitConversationTaskRequest";
 
 export async function restoreConversationDraftAfterFailure(
   restore: (request: SubmitConversationTaskRequest) => Promise<void>,

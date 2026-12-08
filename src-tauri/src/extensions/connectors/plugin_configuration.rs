@@ -12,6 +12,15 @@ pub async fn configure_plugin_connector(
     revision: String,
     configuration: PluginConnectorConfiguration,
 ) -> AppResult<ExtensionChange<ConnectorDefinition>> {
+    configure_plugin_connector_impl(app, connector_id, revision, configuration).await
+}
+
+async fn configure_plugin_connector_impl(
+    app: AppHandle,
+    connector_id: String,
+    revision: String,
+    configuration: PluginConnectorConfiguration,
+) -> AppResult<ExtensionChange<ConnectorDefinition>> {
     let state = app.state::<ExtensionState>();
     let _guard = state.content_lock.lock().await;
     let pool = database::pool(&app).await?;

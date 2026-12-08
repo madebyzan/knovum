@@ -37,7 +37,6 @@ use tauri::AppHandle;
 use crate::foundation::app_error::AppError;
 pub(crate) use action_execution::{execute as execute_action, ExecutionAuthority};
 pub use contracts::CompletedDerivationOutput;
-pub(crate) use video_output::platform_h264_encoder;
 
 pub(crate) async fn reconcile_interrupted(app: &AppHandle) -> Result<(), String> {
     failure::reconcile_interrupted(app).await
@@ -81,7 +80,7 @@ pub(crate) async fn persist_output_node(
         .fetch_one(&mut **tx)
         .await
         .map_err(crate::spaces::db::sql_error)?;
-    crate::spaces::assets::enrichment::jobs::intent::synchronize_for_node(
+    crate::spaces::enrichment::jobs::intent::synchronize_for_node(
         tx, &space_id, node_id, payload, now,
     )
     .await?;

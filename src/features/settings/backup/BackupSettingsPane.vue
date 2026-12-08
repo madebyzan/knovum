@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { error as logError } from "@tauri-apps/plugin-log";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { logDesktopError as logError } from "../../../foundation/desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../../../foundation/errors/error-format";
 import { isApplicationLeaveCancelled } from "../../../shared/contracts/application-leave";
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
-import PreferenceField from "../components/PreferenceField.vue";
+import PreferenceField from "../presentation/PreferenceField.vue";
 import { LOCALE_KEYS_BY_DATA_MAINTENANCE_OPERATION } from "./data-maintenance-locale";
 import { useBackupOperations } from "./use-backup-operations";
 

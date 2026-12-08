@@ -18,7 +18,7 @@ pub(super) fn account(total: &mut usize, event: &ChatStreamEvent) -> AppResult<(
     *total = total.saturating_add(bytes);
     if *total > MAX_OUTPUT_BYTES {
         return Err(AppError::new(
-            "invalid_response",
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
             "Model turn output exceeded the 8 MiB resource limit",
         ));
     }

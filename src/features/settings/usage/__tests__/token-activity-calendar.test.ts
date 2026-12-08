@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 
 import { i18n } from "../../../../foundation/i18n/instance";
-import type { UsageReport } from "../../../../shared/contracts/generated/UsageReport";
+import type { UsageReport } from "../../../../shared/contracts/generated/ai/UsageReport";
 import { buildTokenActivityWeeks } from "../token-activity-calendar";
 import TokenActivityCalendar from "../TokenActivityCalendar.vue";
 

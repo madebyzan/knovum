@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import type { ConversationMessageAttachment } from "../../contracts/generated/ConversationMessageAttachment";
+import type { ConversationMessageAttachment } from "../../../../shared/contracts/generated/spaces/ConversationMessageAttachment";
 import { useSpaceStore } from "../../session/space-store";
 import { conversationNodePicture } from "../conversation-node-picture";
 import SpaceConversationAttachmentFace from "./SpaceConversationAttachmentFace.vue";

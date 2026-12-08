@@ -3,12 +3,12 @@ import { EditorContent } from "@tiptap/vue-3";
 import { shallowRef, toRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { useCitationHover } from "../../conversations/presentation/use-citation-hover";
+import { useCitationHover } from "../../knowledge/presentation/use-citation-hover";
+import type { MathEditTarget } from "../../rich-text/tiptap-math";
+import { convertSelectionToInlineMath } from "../../rich-text/tiptap-math-rules";
 import { useSpaceStore } from "../../session/space-store";
-import type { SpaceEditorTab } from "../../workspace/workbench-tab";
+import type { SpaceEditorTab } from "../../session/workbench-tab";
 import { createSpaceSlashCallbacks } from "../slash-commands";
-import type { MathEditTarget } from "../tiptap-math";
-import { convertSelectionToInlineMath } from "../tiptap-math-rules";
 import { createSlashCommandController } from "../tiptap-slash-command";
 import { createUntitledTitlePromoter } from "../tiptap-writing-text";
 import { useSpaceTiptapEditor } from "../use-space-tiptap-editor";

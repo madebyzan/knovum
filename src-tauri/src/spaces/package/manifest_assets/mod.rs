@@ -160,7 +160,7 @@ fn collect_speech_assets(
             .get("outputConfig")
             .filter(|config| config.get("video").is_some())
         {
-            let config = crate::spaces::speech::video_config::parse(config)?;
+            let config = crate::spaces::speech_studio::video_config::parse(config)?;
             for source in std::iter::once(&config.video).chain(config.background.iter()) {
                 let token = package_token(&source.asset_path)?
                     .ok_or("Package video dubbing sources require managed asset tokens")?;

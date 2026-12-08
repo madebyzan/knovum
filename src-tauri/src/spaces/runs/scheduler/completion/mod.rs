@@ -14,7 +14,7 @@ mod resumption;
 #[cfg(test)]
 mod tests;
 
-pub(crate) use resumption::{settle_waiting_step, settle_waiting_step_in_transaction};
+pub(crate) use resumption::settle_waiting_step;
 
 pub(crate) async fn complete_step(
     pool: &SqlitePool,
@@ -77,7 +77,7 @@ pub(crate) async fn wait_step(
     .map_err(db::sql_error)?;
     if changed.rows_affected() != 1 {
         return Err(AppError::new(
-            "attempt_stale",
+            crate::foundation::app_error::AppErrorCode::AttemptStale,
             "Run authority changed before waiting",
         ));
     }
@@ -93,7 +93,15 @@ pub(crate) async fn fail_step(
     let now = crate::foundation::clock::unix_time_millis()?;
     let mut tx = db::begin_write(pool).await?;
     require_current_claim(&mut tx, claim).await?;
-    finish_attempt(&mut tx, claim, "failed", None, Some(&error.code), now).await?;
+    finish_attempt(
+        &mut tx,
+        claim,
+        "failed",
+        None,
+        Some(error.code.as_str()),
+        now,
+    )
+    .await?;
     let max_attempts = claim
         .budget
         .get("maxAttempts")
@@ -101,8 +109,12 @@ pub(crate) async fn fail_step(
         .unwrap_or(3)
         .clamp(1, 10);
     if claim.attempt_number < max_attempts && retryable(error) {
-        let retry_index = u32::try_from(claim.attempt_number - 1)
-            .map_err(|_| AppError::new("attempt_invalid", "Run attempt number is invalid"))?;
+        let retry_index = u32::try_from(claim.attempt_number - 1).map_err(|_| {
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::AttemptInvalid,
+                "Run attempt number is invalid",
+            )
+        })?;
         let delay_seconds = 1_i64 << retry_index.min(6);
         schedule_retry(&mut tx, claim, now + delay_seconds * 1_000, now).await?;
         super::super::append_event(
@@ -158,15 +170,20 @@ async fn require_current_claim(
     .fetch_optional(&mut **tx)
     .await
     .map_err(db::sql_error)?;
-    authority
-        .map(|_| ())
-        .ok_or_else(|| AppError::new("attempt_stale", "Run authority changed during execution"))
+    authority.map(|_| ()).ok_or_else(|| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::AttemptStale,
+            "Run authority changed during execution",
+        )
+    })
 }
 
 fn retryable(error: &AppError) -> bool {
     matches!(
-        error.code.as_str(),
-        "transient_failure" | "rate_limited" | "request_timeout"
+        error.code,
+        crate::foundation::app_error::AppErrorCode::TransientFailure
+            | crate::foundation::app_error::AppErrorCode::RateLimited
+            | crate::foundation::app_error::AppErrorCode::RequestTimeout
     )
 }
 
@@ -188,7 +205,7 @@ async fn schedule_retry(
     .map_err(db::sql_error)?;
     if changed.rows_affected() != 1 {
         return Err(AppError::new(
-            "step_stale",
+            crate::foundation::app_error::AppErrorCode::StepStale,
             "Step state changed during retry scheduling",
         ));
     }
@@ -208,7 +225,7 @@ async fn finish_attempt(
         .execute(&mut **tx).await.map_err(db::sql_error)?;
     if changed.rows_affected() != 1 {
         return Err(AppError::new(
-            "attempt_stale",
+            crate::foundation::app_error::AppErrorCode::AttemptStale,
             "execution lease is no longer active",
         ));
     }
@@ -228,7 +245,7 @@ async fn update_step(
         .bind(&claim.step_instance_id).execute(&mut **tx).await.map_err(db::sql_error)?;
     if changed.rows_affected() != 1 {
         return Err(AppError::new(
-            "step_stale",
+            crate::foundation::app_error::AppErrorCode::StepStale,
             "Step state changed during execution",
         ));
     }

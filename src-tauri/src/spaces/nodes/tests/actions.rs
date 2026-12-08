@@ -486,7 +486,10 @@ async fn update_node_enforces_optimistic_lock_preserves_or_regrounds_citations_a
     )
     .await
     .unwrap_err();
-    assert_eq!(stale.code, "node_content_stale");
+    assert_eq!(
+        stale.code,
+        crate::foundation::app_error::AppErrorCode::NodeContentStale
+    );
     tx.rollback().await.unwrap();
 
     // 2. Non-editable image node must be rejected.

@@ -8,8 +8,8 @@ import UiDateField from "../../../../shared/ui/UiDateField.vue";
 import UiNumberField from "../../../../shared/ui/UiNumberField.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
+import type { SpaceObjectFieldDefinition } from "../../model/knowledge/object-types";
 import type { SpaceKnowledgeObjectPropertyValue } from "../../model/nodes/node-payload";
-import type { SpaceObjectFieldDefinition } from "../model/object-types";
 
 const modelValue = defineModel<SpaceKnowledgeObjectPropertyValue>();
 const props = defineProps<{

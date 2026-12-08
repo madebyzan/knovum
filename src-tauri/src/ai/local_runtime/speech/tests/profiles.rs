@@ -1,11 +1,9 @@
 use super::{transcription_budget_ms, transcription_profile};
 use crate::{
-    ai::contracts::{
-        runtime::{RuntimeCapability, RuntimeDeviceProfile},
-        speech_wire::AsrEngine,
-    },
+    ai::contracts::runtime::{RuntimeCapability, RuntimeDeviceProfile},
     local_resources::model_catalog::LocalModelId,
 };
+use knovum_inference_contracts::speech_wire::AsrEngine;
 #[test]
 fn every_inference_transcription_model_has_a_memory_identity() {
     for model in [

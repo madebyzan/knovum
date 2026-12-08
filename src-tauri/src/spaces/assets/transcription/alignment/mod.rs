@@ -7,13 +7,13 @@ use tauri::{ipc::Channel, AppHandle};
 use tokio_util::sync::CancellationToken;
 
 use crate::{
-    ai::{
-        contracts::speech_wire::{AlignmentProfile, InferenceRequestIdentity, SpeechAlignParams},
-        local_runtime::{admission::Priority, device_profiles, speech},
-    },
+    ai::local_runtime::{admission::Priority, device_profiles, speech},
     local_resources::preparation,
     media::transcript::{MediaTranscript, TranscriptAlignmentProvenance},
     spaces::assets::media_analysis,
+};
+use knovum_inference_contracts::speech_wire::{
+    AlignmentProfile, InferenceRequestIdentity, SpeechAlignParams,
 };
 
 use super::{pipeline::audio_reference, MediaTranscriptionProgress};

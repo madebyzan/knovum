@@ -3,8 +3,8 @@ import { Layer as KonvaLayer, Rect as KonvaRect } from "vue-konva/core";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Rect";
 
-import type { CanvasRect } from "../../contracts/canvas-editor-port";
-import type { CanvasPalette } from "../../use-canvas-palette";
+import type { CanvasRect } from "../../core/contracts/canvas-editor-port";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 
 defineProps<{ bounds: CanvasRect | undefined; palette: CanvasPalette; zoom: number }>();
 </script>

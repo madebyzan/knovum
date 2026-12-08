@@ -6,7 +6,10 @@ use crate::ai::contracts::{
 #[test]
 fn unknown_status_is_an_invalid_response() {
     let error = parse_status("QUEUED", &serde_json::json!({})).unwrap_err();
-    assert_eq!(error.code, "invalid_response");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::InvalidResponse
+    );
 }
 
 #[test]

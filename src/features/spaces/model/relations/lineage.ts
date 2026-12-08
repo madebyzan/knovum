@@ -11,25 +11,43 @@ export function isLineageRelation(relation: Pick<SpaceRelation, "kind">) {
 }
 
 /**
- * The lineage relations that explain `nodeIds`: every derivation step from each node up to the
- * content it ultimately came from, and down to everything derived from it. Siblings stay out —
- * they share a source with the node, not its history.
+ * The direct lineage relations for `nodeIds`: each node's immediate sources (what it derives from)
+ * and immediate outputs (what derives directly from it).
+ *
+ * Stopping at one hop matches the derived-output badge count on each node and prevents multi-source
+ * or high-fan-out derivation graphs from flooding the canvas with ancestor/descendant chains on a
+ * routine selection. Users can trace further upstream or downstream by selecting the connected node.
  */
 export function lineageRelationIds(
   relations: readonly SpaceRelation[],
   nodeIds: Iterable<string>,
 ): ReadonlySet<string> {
-  const toSources = new Map<string, SpaceRelation[]>();
-  const toOutputs = new Map<string, SpaceRelation[]>();
+  const selected = new Set(nodeIds);
+  if (selected.size === 0) return new Set();
+  const revealed = new Set<string>();
   for (const relation of relations) {
     if (!isLineageRelation(relation)) continue;
-    append(toSources, relation.sourceId, relation);
-    append(toOutputs, relation.targetId, relation);
+    if (selected.has(relation.sourceId) || selected.has(relation.targetId)) {
+      revealed.add(relation.id);
+    }
   }
-  const seeds = [...nodeIds];
+  return revealed;
+}
+
+/** Lineage relations connecting two nodes that are both within `nodeIds` (e.g. a focused subgraph). */
+export function internalLineageRelationIds(
+  relations: readonly SpaceRelation[],
+  nodeIds: Iterable<string>,
+): ReadonlySet<string> {
+  const included = new Set(nodeIds);
+  if (included.size < 2) return new Set();
   const revealed = new Set<string>();
-  follow(seeds, toSources, ({ targetId }) => targetId, revealed);
-  follow(seeds, toOutputs, ({ sourceId }) => sourceId, revealed);
+  for (const relation of relations) {
+    if (!isLineageRelation(relation)) continue;
+    if (included.has(relation.sourceId) && included.has(relation.targetId)) {
+      revealed.add(relation.id);
+    }
+  }
   return revealed;
 }
 
@@ -43,29 +61,4 @@ export function derivedOutputCounts(relations: readonly SpaceRelation[]): Readon
     outputsBySource.set(relation.targetId, outputs);
   }
   return new Map([...outputsBySource].map(([source, outputs]) => [source, outputs.size]));
-}
-
-function follow(
-  seeds: readonly string[],
-  edges: ReadonlyMap<string, readonly SpaceRelation[]>,
-  next: (relation: SpaceRelation) => string,
-  revealed: Set<string>,
-) {
-  const visited = new Set(seeds);
-  const queue = [...visited];
-  for (const nodeId of queue) {
-    for (const relation of edges.get(nodeId) ?? []) {
-      revealed.add(relation.id);
-      const reached = next(relation);
-      if (visited.has(reached)) continue;
-      visited.add(reached);
-      queue.push(reached);
-    }
-  }
-}
-
-function append(edges: Map<string, SpaceRelation[]>, nodeId: string, relation: SpaceRelation) {
-  const list = edges.get(nodeId) ?? [];
-  list.push(relation);
-  edges.set(nodeId, list);
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { ConversationMessage } from "../../contracts/generated/ConversationMessage";
-import type { ConversationMessageRole } from "../../contracts/generated/ConversationMessageRole";
+import type { ConversationMessage } from "../../../../shared/contracts/generated/spaces/ConversationMessage";
+import type { ConversationMessageRole } from "../../../../shared/contracts/generated/spaces/ConversationMessageRole";
 import { conversationTurns } from "../conversation-turns";
 
 function message(

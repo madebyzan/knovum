@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { reactive, ref } from "vue";
 
-import type { TaskTarget } from "../../../shared/contracts/generated/TaskTarget";
+import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 import UiSelect from "../../../shared/ui/UiSelect.vue";
 import { i18n } from "../../i18n/instance";
 import type { AiSettingsPane } from "../ai-settings-navigation";

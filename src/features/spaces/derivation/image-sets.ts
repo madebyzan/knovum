@@ -1,5 +1,5 @@
 import { i18n } from "../../../foundation/i18n/instance";
-import type { ImageLayersModels } from "../contracts/generated/ImageLayersModels";
+import type { ImageLayersModels } from "../../../shared/contracts/generated/spaces/ImageLayersModels";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { startDerivationAction } from "./start-action";
 

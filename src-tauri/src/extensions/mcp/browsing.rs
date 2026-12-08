@@ -95,6 +95,25 @@ pub async fn get_mcp_prompt(
     name: String,
     arguments: serde_json::Map<String, Value>,
 ) -> AppResult<Value> {
+    get_mcp_prompt_impl(
+        app,
+        connection_id,
+        revision,
+        catalog_digest,
+        name,
+        arguments,
+    )
+    .await
+}
+
+async fn get_mcp_prompt_impl(
+    app: AppHandle,
+    connection_id: String,
+    revision: String,
+    catalog_digest: String,
+    name: String,
+    arguments: serde_json::Map<String, Value>,
+) -> AppResult<Value> {
     let connection = super::connections::load(&database::pool(&app).await?, &connection_id).await?;
     if connection.revision != revision {
         return Err(AppError::invalid("mcp-browse-connection-revised"));

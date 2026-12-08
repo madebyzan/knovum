@@ -1,4 +1,5 @@
 mod float_samples;
+pub(crate) mod resample;
 pub(crate) use float_samples::{copy_float_samples, write_silence};
 #[cfg(test)]
 mod tests;

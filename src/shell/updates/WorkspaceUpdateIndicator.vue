@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ArrowUpCircle, RotateCw } from "@lucide/vue";
-import { error as logError } from "@tauri-apps/plugin-log";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { logDesktopError as logError } from "../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../foundation/errors/error-format";
 import {
   getUpdateRelease,

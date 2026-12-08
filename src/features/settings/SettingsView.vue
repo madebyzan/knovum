@@ -9,11 +9,12 @@ import UiScrollEdgeFade from "../../shared/ui/UiScrollEdgeFade.vue";
 import AboutSettingsPane from "./about/AboutSettingsPane.vue";
 import AiProvidersSettingsPane from "./ai/AiProvidersSettingsPane.vue";
 import AiRoutingSettingsPane from "./ai/AiRoutingSettingsPane.vue";
-import LocalModelsSettings from "./ai/local-models/components/LocalModelsSettings.vue";
+import LocalModelsSettings from "./ai/local-models/presentation/LocalModelsSettings.vue";
 import AppearanceSettingsPane from "./appearance/AppearanceSettingsPane.vue";
 import ArchivedSpacesSettingsPane from "./archives/ArchivedSpacesSettingsPane.vue";
 import BackupSettingsPane from "./backup/BackupSettingsPane.vue";
-import DesktopAgentsSettingsPane from "./desktop-agents/DesktopAgentsSettingsPane.vue";
+import ExternalAgentsSettingsPane from "./external-agents/ExternalAgentsSettingsPane.vue";
+import LocalGatewaySettingsPane from "./local-gateway/LocalGatewaySettingsPane.vue";
 import { resolveSettingsPaneId, type SettingsPaneId } from "./navigation/settings-pane";
 import { getSettingsDefinition } from "./navigation/settings-registry";
 import SettingsSidebar from "./navigation/SettingsSidebar.vue";
@@ -70,8 +71,9 @@ const componentByPaneId = {
   aiProviders: AiProvidersSettingsPane,
   localModels: LocalModelsSettings,
   voices: toRaw(props.voiceLibraryComponent),
-  desktopAgents: DesktopAgentsSettingsPane,
+  desktopAgents: ExternalAgentsSettingsPane,
   extensions: toRaw(props.extensionsComponent),
+  localGateway: LocalGatewaySettingsPane,
   usage: UsageSettingsPane,
   backup: BackupSettingsPane,
   objectStorage: ObjectStorageSettingsPane,

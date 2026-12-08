@@ -1,4 +1,4 @@
-import type { CanvasViewport } from "../../contracts/canvas-editor-port";
+import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import { sameCanvasViewport } from "../document/canvas-document-mutations";
 
 type CanvasCameraObserver = (camera: CanvasViewport) => void;

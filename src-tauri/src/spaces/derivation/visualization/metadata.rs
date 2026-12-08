@@ -7,7 +7,7 @@ use crate::spaces::db;
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct VisualizationMetadata {
     execution_source: crate::ai::tasks::ExecutionSource,
     intent: String,

@@ -1,6 +1,6 @@
 import { computed } from "vue";
 
-import type { CanvasSurfaceProps } from "../contracts/canvas-surface";
+import type { CanvasSurfaceProps } from "../core/contracts/canvas-surface";
 import type { useKonvaCanvasRuntime } from "./use-konva-canvas-runtime";
 
 /**

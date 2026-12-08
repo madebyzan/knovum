@@ -39,9 +39,9 @@ vi.mock("../media/import/acquisition", () => ({
   acquireMediaSource: mocks.acquireMediaSource,
 }));
 vi.mock("../media/import/ipc", () => ({ allocateMediaImportAsset: mocks.allocateMediaImportAsset }));
-vi.mock("../website/capture", () => ({ addSavedWebsite: mocks.addSavedWebsite }));
+vi.mock("../ingestion/websites/capture", () => ({ addSavedWebsite: mocks.addSavedWebsite }));
 
-import { captureSpaceUrl } from "../sources/capture-url";
+import { captureSpaceUrl } from "../ingestion/urls/capture-url";
 
 const ARRIVING_VIDEO = {
   kind: "video",

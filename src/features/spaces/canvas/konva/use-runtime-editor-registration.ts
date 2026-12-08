@@ -2,10 +2,10 @@ import type Konva from "konva";
 import type { Ref } from "vue";
 import type { VueKonvaRef } from "vue-konva/core";
 
-import type { CanvasPoint } from "../contracts/canvas-editor-port";
-import type { CanvasSurfaceProps } from "../contracts/canvas-surface";
-import type { CanvasNodeLayoutV1 } from "../schema/document";
-import type { CanvasPalette } from "../use-canvas-palette";
+import type { CanvasPoint } from "../core/contracts/canvas-editor-port";
+import type { CanvasSurfaceProps } from "../core/contracts/canvas-surface";
+import type { CanvasNodeLayoutV1 } from "../core/schema/document";
+import type { CanvasPalette } from "../host/use-canvas-palette";
 import type { CanvasDocumentModel } from "./document/canvas-document-model";
 import type { createCanvasGestureSession } from "./interaction/canvas-gesture-session";
 import type { usePointerInteractions } from "./interaction/use-pointer-interactions";

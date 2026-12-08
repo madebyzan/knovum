@@ -1,7 +1,7 @@
 import { error as logError } from "@tauri-apps/plugin-log";
 import { promiseTimeout } from "@vueuse/core";
 
-import type { ResourcePreparationSnapshot } from "../../shared/contracts/generated/ResourcePreparationSnapshot";
+import type { ResourcePreparationSnapshot } from "../../shared/contracts/generated/ai/ResourcePreparationSnapshot";
 import { formatErrorDiagnostic, getErrorMessage } from "../errors/error-format";
 import type { useTaskStore } from "../tasks/task-store";
 import { cancelResourcePreparation, listResourcePreparations } from "./local-resources";

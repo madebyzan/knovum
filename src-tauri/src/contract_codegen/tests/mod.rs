@@ -56,23 +56,11 @@ fn committed_contracts_match_rust_sources() {
     let temporary = TemporaryRoot(
         std::env::temp_dir().join(format!("knovum-contract-check-{}", uuid::Uuid::new_v4())),
     );
-    for directory in [
-        "src/shared/contracts/generated",
-        "src/features/dictation/contracts/generated",
-        "src/features/spaces/contracts/generated",
-        "src/features/settings/contracts/generated",
-        "python/schemas",
-    ] {
+    for directory in ["src/shared/contracts/generated", "python/schemas"] {
         std::fs::create_dir_all(temporary.0.join(directory)).expect("temporary contract directory");
     }
     super::export(&temporary.0).expect("Rust contracts must export");
-    for directory in [
-        "src/shared/contracts/generated",
-        "src/features/dictation/contracts/generated",
-        "src/features/spaces/contracts/generated",
-        "src/features/settings/contracts/generated",
-        "python/schemas",
-    ] {
+    for directory in ["src/shared/contracts/generated", "python/schemas"] {
         let committed = files(&repository.join(directory));
         let generated = files(&temporary.0.join(directory));
         let differences = committed
@@ -98,22 +86,28 @@ fn committed_contracts_match_rust_sources() {
 }
 
 #[test]
-fn contracts_keep_their_capability_owner() {
+fn contracts_keep_their_domain_owner() {
     use ts_rs::TS;
-    let dictation = std::path::Path::new("../../../features/dictation/contracts/generated");
+    for path in [
+        crate::foundation::app_error::AppError::output_path(),
+        crate::foundation::app_error::AppErrorCode::output_path(),
+        crate::preferences::Preferences::output_path(),
+    ] {
+        assert!(path
+            .expect("exported core contract")
+            .starts_with(std::path::Path::new("core")));
+    }
     for path in [
         crate::dictation::contracts::DictationPhase::output_path(),
         crate::dictation::contracts::InsertionOutcome::output_path(),
         crate::dictation::contracts::DictationSnapshot::output_path(),
     ] {
         assert!(path
-            .expect("exported Dictation contract")
-            .starts_with(dictation));
+            .expect("exported dictation contract")
+            .starts_with(std::path::Path::new("dictation")));
     }
-    let spaces = std::path::Path::new("../../../features/spaces/contracts/generated");
     for path in [
         crate::spaces::structure::edit_contract::ExecuteSpaceEditRequest::output_path(),
-        crate::spaces::actions::SpaceActionDefinition::output_path(),
         crate::spaces::derivation::video_edit::RenderVideoEditRequest::output_path(),
         crate::spaces::derivation::video_edit::PrepareVideoEditProxyRequest::output_path(),
         crate::spaces::derivation::video_edit::VideoEditProgress::output_path(),
@@ -121,12 +115,12 @@ fn contracts_keep_their_capability_owner() {
         crate::spaces::derivation::CompletedDerivationOutput::output_path(),
     ] {
         assert!(path
-            .expect("exported business contract")
-            .starts_with(spaces));
+            .expect("exported spaces contract")
+            .starts_with(std::path::Path::new("spaces")));
     }
     assert_eq!(
-        crate::ai::contracts::ExternalAgentKind::output_path(),
-        Some(std::path::PathBuf::from("ExternalAgentKind.ts"))
+        crate::external_agents::ExternalAgentKind::output_path(),
+        Some(std::path::PathBuf::from("ai/ExternalAgentKind.ts"))
     );
 }
 

@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { getVersion } from "@tauri-apps/api/app";
-import { error as logError } from "@tauri-apps/plugin-log";
 import { storeToRefs } from "pinia";
 import { onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { useAnalyticsPreferencesStore } from "../../../foundation/analytics/analytics-preferences";
+import { getAppVersion as getVersion } from "../../../foundation/desktop/app-info";
+import { logDesktopError as logError } from "../../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../../foundation/errors/error-format";
 import { useUpdateStore } from "../../../foundation/updates/update-store";
 import { isApplicationLeaveCancelled } from "../../../shared/contracts/application-leave";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
 import UiSwitch from "../../../shared/ui/UiSwitch.vue";
-import PreferenceField from "../components/PreferenceField.vue";
+import PreferenceField from "../presentation/PreferenceField.vue";
 import SoftwareUpdate from "./SoftwareUpdate.vue";
 
 const { t } = useI18n();

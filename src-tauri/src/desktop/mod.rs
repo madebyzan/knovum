@@ -2,17 +2,18 @@ use crate::foundation::app_error::AppError;
 pub(crate) mod associated_app;
 mod exit;
 pub(crate) mod file_drop;
+#[cfg(any(test, feature = "contract-codegen"))]
 pub(crate) use exit::AppExitRequest;
 mod analytics;
 mod editing;
 mod locale;
+#[cfg(any(test, feature = "contract-codegen"))]
 pub(crate) use editing::EditingCommand;
 #[cfg(target_os = "macos")]
 mod menu;
 mod navigation;
 pub(crate) use navigation::{READER_PREVIEW_SCHEME, SOURCE_READER_WEBVIEW_LABEL};
 mod startup;
-pub(crate) mod system_font;
 pub(crate) mod system_preview;
 pub(crate) mod tasks;
 #[cfg(any(target_os = "macos", target_os = "windows"))]
@@ -94,7 +95,10 @@ pub async fn open_main_window<R: Runtime>(app: AppHandle<R>) -> Result<(), AppEr
                 &app,
                 &format!("The main window could not be revealed: {error}"),
             );
-            Err(AppError::new("main_window_reveal_failed", error))
+            Err(AppError::new(
+                crate::foundation::app_error::AppErrorCode::OperationFailed,
+                error,
+            ))
         }
     }
 }
@@ -116,7 +120,12 @@ pub fn plugin() -> TauriPlugin<Wry> {
             editing::execute_editing_command,
             window_close::start_window_close,
             window_close::acknowledge_window_close,
-            window_close::complete_window_close
+            window_close::complete_window_close,
+            updater::get_update_state,
+            updater::check_for_update,
+            updater::download::download_update,
+            updater::download::cancel_update_download,
+            updater::install_update
         ])
         .on_navigation(navigation::allows)
         .build()

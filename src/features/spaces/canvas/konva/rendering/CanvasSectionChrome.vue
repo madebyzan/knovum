@@ -5,8 +5,8 @@ import { Group as KonvaGroup, Line as KonvaLine, Rect as KonvaRect, Text as Konv
 
 import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
 import type { SectionDropPreview } from "../../../structure/section-drop-reparent";
-import type { ProjectedSection } from "../../document/structure-scene";
-import type { CanvasPalette } from "../../use-canvas-palette";
+import type { ProjectedSection } from "../../core/document/structure-scene";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { SectionResizeCorner } from "../interaction/structure-gesture-preview";
 import CanvasSectionCollapseToggle from "./CanvasSectionCollapseToggle.vue";
 import CanvasSectionContentCount from "./CanvasSectionContentCount.vue";
@@ -17,6 +17,7 @@ const props = defineProps<{
   interactive: boolean;
   palette: CanvasPalette;
   section: ProjectedSection;
+  opacity: number;
   selected: boolean;
   dropAction: SectionDropPreview["kind"] | undefined;
   zoom: number;
@@ -58,6 +59,7 @@ const chromeConfig = computed(() => ({
   structureNodeId: props.section.section.id,
   x: props.section.bounds.left,
   y: props.section.bounds.top,
+  opacity: props.opacity,
   draggable: props.interactive && !props.section.locked,
   onDragstart: (event: Konva.KonvaEventObject<DragEvent>) => emit("dragStart", event),
   onDragmove: (event: Konva.KonvaEventObject<DragEvent>) => emit("dragMove", event),

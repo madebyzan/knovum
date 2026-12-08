@@ -1,8 +1,8 @@
 import RBush, { type BBox } from "rbush";
 
-import { canvasFrameBounds } from "../../canvas-snap-geometry";
-import type { CanvasRect, CanvasViewport } from "../../contracts/canvas-editor-port";
-import type { CanvasNodeFrame } from "../../schema/document";
+import { canvasFrameBounds } from "../../core/canvas-snap-geometry";
+import type { CanvasRect, CanvasViewport } from "../../core/contracts/canvas-editor-port";
+import type { CanvasNodeFrame } from "../../core/schema/document";
 
 interface CullableNode {
   layout: { frame: CanvasNodeFrame; nodeId: string };

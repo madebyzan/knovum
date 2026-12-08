@@ -1,0 +1,176 @@
+{
+  "title": "本機存取",
+  "description": "在本機回環位址（127.0.0.1）開放 Knovum，讓外部 MCP 用戶端與本機採集工具在授權範圍內讀取、比對與寫入知識。",
+  "service": {
+    "title": "本機閘道服務",
+    "description": "僅監聽 127.0.0.1，並嚴格驗證 Host 與 Origin。預設關閉，啟用後生效。",
+    "enableLabel": "啟用本機閘道",
+    "enableDescription": "同時提供 Streamable HTTP MCP 端點（/mcp）與本機橋接 API（/api/v1）。",
+    "statusRunning": "執行中 127.0.0.1:{port}",
+    "statusStopped": "已停止",
+    "statusError": "啟動失敗",
+    "portLabel": "回環連接埠",
+    "portDescription": "介於 1024 至 65535 的非特權連接埠。變更連接埠會自動重新啟動本機閘道。",
+    "mcpEndpoint": "外部 MCP 端點",
+    "bridgeEndpoint": "本地橋接 API",
+    "extensionAllowlistLabel": "允許的瀏覽器擴充功能 ID",
+    "extensionAllowlistDescription": "僅清單中的瀏覽器擴充功能可呼叫本機橋接 API。一般網頁與任何含 Origin 的 /mcp 請求皆會被拒絕。",
+    "extensionAllowlistPlaceholder": "貼上 Chrome、Edge、Firefox 或 Safari 擴充功能 ID",
+    "extensionAllowlistAdd": "新增 ID",
+    "extensionAllowlistRemove": "移除擴充功能 ID {id}",
+    "extensionAllowlistCount": "{count} 個擴充功能",
+    "extensionAllowlistEmpty": "未設定"
+  },
+  "surfaces": {
+    "externalMcp": "外部 MCP",
+    "externalMcpDescription": "適用於任何支援 Streamable HTTP（/mcp）的 MCP 用戶端或 IDE。",
+    "localBridge": "本機橋接",
+    "localBridgeDescription": "適用於瀏覽器擴充功能、快速採集工具與本機指令碼透過 /api/v1 連線。"
+  },
+  "accessLevels": {
+    "readOnly": "唯讀",
+    "readOnlyDescription": "僅可搜尋、閱讀節點與比對既有知識，無法修改任何空間。",
+    "capture": "讀取與採集",
+    "captureDescription": "可讀取知識並寫入新採集內容（網頁、節錄、筆記、程式碼、圖片）。",
+    "readWrite": "讀寫與圖譜",
+    "readWriteDescription": "支援完整知識讀取、採集、編輯節點與提交結構化知識圖譜變更。"
+  },
+  "scope": {
+    "label": "授權空間範圍",
+    "allSpaces": "全部空間",
+    "allSpacesHint": "可存取所有未封存空間（憑證類節點始終隱藏）。",
+    "selectedSpaces": "指定空間",
+    "selectedSpacesHint": "將此用戶端嚴格限制於下方勾選的空間內。",
+    "spaceCount": "{count} 個空間",
+    "inboxBadge": "收件匣",
+    "selectedSummary": "已選取 {selected} / {total} 個空間",
+    "selectAll": "全選",
+    "clearSelection": "清空"
+  },
+  "clients": {
+    "title": "已授權用戶端",
+    "description": "每個用戶端皆擁有獨立作用域的 Bearer 權杖，僅以 SHA-256 雜湊儲存。撤銷或輪換會立即中斷作用中連線。",
+    "createAction": "新增用戶端",
+    "empty": "尚未授權任何外部用戶端。您可以為 MCP 用戶端建立權杖，或配對瀏覽器擴充功能。",
+    "disabledBadge": "已停用",
+    "lastUsedAt": "最後使用 {time}",
+    "neverUsed": "從未使用",
+    "rotateAction": "輪換權杖",
+    "revokeAction": "撤銷用戶端",
+    "snippetsAction": "檢視設定片段",
+    "moreActions": "更多操作"
+  },
+  "clientDialog": {
+    "createTitle": "建立本機存取用戶端",
+    "editTitle": "編輯用戶端權限",
+    "description": "設定此用戶端的連線通道、存取權限與空間範圍。",
+    "nameLabel": "用戶端名稱",
+    "namePlaceholder": "例如：外部 MCP 用戶端、瀏覽器採集助手",
+    "surfaceLabel": "連線通道",
+    "accessLevelLabel": "存取權限",
+    "createSubmit": "建立並簽發權杖",
+    "surfaceImmutableHint": "建立後無法變更"
+  },
+  "tokenReveal": {
+    "title": "已簽發用戶端權杖",
+    "description": "請立即保存 {name} 的權杖，或複製下方設定片段。",
+    "onceWarning": "此權杖僅顯示一次，之後無法再次檢視。若遺失，請透過輪換權杖重新簽發。",
+    "tokenLabel": "Bearer 權杖"
+  },
+  "snippets": {
+    "mcpTitle": "快速設定片段",
+    "bridgeTitle": "本機橋接快速驗證",
+    "dialogTitle": "用戶端設定片段",
+    "dialogDescription": "請將下方 YOUR_KNOVUM_TOKEN 取代為簽發給 {name}（{prefix}…）的 Bearer 權杖。",
+    "gatewayStoppedNotice": "本機閘道目前未啟動，請先於上方啟用後再連線。",
+    "mcpJsonTab": "標準 mcp.json",
+    "parametersTab": "連線參數",
+    "endpointLabel": "MCP 端點位址",
+    "baseUrlLabel": "本機橋接基礎位址",
+    "transportLabel": "傳輸協定",
+    "authHeaderLabel": "驗證標頭",
+    "apiReferenceTab": "介面參考",
+    "endpoints": {
+      "authBearer": "Bearer 權杖",
+      "authPairing": "一次性配對碼",
+      "authNone": "免驗證",
+      "copyCurl": "複製 curl",
+      "capturesSummary": "寫入網頁、摘錄、筆記、程式碼或圖片",
+      "matchesSummary": "擷取前查重與語意比對既有知識",
+      "spacesSummary": "列出目前用戶端已授權的空間",
+      "statusSummary": "驗證權杖、權限層級與空間範圍",
+      "pairSummary": "提交配對碼自動換取獨立權杖",
+      "healthSummary": "服務健康檢查與協定版本"
+    }
+  },
+  "pairing": {
+    "action": "配對擴充功能",
+    "title": "配對本機橋接用戶端",
+    "description": "產生 3 分鐘內有效的一次性配對碼，供瀏覽器擴充功能或本機輔助工具換取獨立作用域權杖。",
+    "defaultLabel": "瀏覽器採集助手",
+    "labelField": "用戶端標記",
+    "generateSubmit": "產生配對碼",
+    "codeLabel": "一次性配對碼",
+    "expiresIn": "{time} 後過期",
+    "instructions": "在配套工具中輸入此配對碼，透過 POST {url}/pair 換取權杖。連續失敗 5 次將自動失效。",
+    "cancelCode": "取消配對碼",
+    "requireRunningHint": "請先啟用本機閘道，再配對瀏覽器擴充功能或本機工具。",
+    "pairedTitle": "配對成功",
+    "pairedDescription": "{name} 已獲得授權，並顯示於「已授權用戶端」清單中。",
+    "expiredNotice": "上一個配對碼已過期，請於下方重新產生。"
+  },
+  "audit": {
+    "title": "近期存取紀錄",
+    "description": "顯示本機閘道處理的驗證、採集、比對與 MCP 請求紀錄。",
+    "refreshAction": "重新整理",
+    "clearAction": "清除紀錄",
+    "empty": "尚無本機閘道存取紀錄。",
+    "operations": {
+      "pairExchange": "配對交換權杖",
+      "capture": "採集內容",
+      "knowledgeMatch": "知識比對",
+      "bridgeAuth": "橋接驗證",
+      "mcpAuth": "MCP 驗證",
+      "mcpRpc": "MCP 呼叫"
+    },
+    "outcomes": {
+      "ok": "成功",
+      "deduplicated": "已去重",
+      "denied": "已拒絕",
+      "error": "錯誤"
+    },
+    "actors": {
+      "unauthenticated": "未驗證請求",
+      "pairing": "配對請求"
+    }
+  },
+  "confirm": {
+    "rotateTitle": "確定要輪換用戶端權杖？",
+    "rotateDescription": "{name} 的現有權杖將立即失效，並中斷目前作用中的 MCP 工作階段。",
+    "revokeTitle": "確定要撤銷此用戶端？",
+    "revokeDescription": "{name} 將立即失去 Knovum 存取權限，且無法復原。",
+    "clearAuditTitle": "確定要清除存取紀錄？",
+    "clearAuditDescription": "此裝置上記錄的所有本機閘道活動項目都將被移除。"
+  },
+  "toasts": {
+    "settingsSaved": "已儲存本機閘道設定",
+    "clientCreated": "已建立用戶端",
+    "clientUpdated": "已更新用戶端",
+    "tokenRotated": "已輪換用戶端權杖",
+    "clientRevoked": "已撤銷用戶端",
+    "pairingCancelled": "已取消配對碼",
+    "auditCleared": "已清除存取紀錄"
+  },
+  "loadFailed": "無法載入本機閘道狀態。",
+  "validation": {
+    "portInvalid": "請輸入數字連接埠。",
+    "portRange": "連接埠必須介於 1024 至 65535 之間。",
+    "extensionIdRequired": "請輸入瀏覽器擴充功能 ID。",
+    "extensionIdLimit": "最多僅允許新增 32 個擴充功能 ID。",
+    "extensionIdInvalid": "擴充功能 ID 格式無效，請僅輸入擴充功能 ID（不要包含網址前綴）。",
+    "extensionIdDuplicate": "此擴充功能 ID 已在允許清單中。",
+    "nameRequired": "請輸入用戶端名稱。",
+    "nameTooLong": "用戶端名稱不可超過 80 個字元。",
+    "spaceScopeRequired": "請至少選擇一個空間。"
+  }
+}

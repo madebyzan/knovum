@@ -6,8 +6,8 @@ import {
   loadObjectStorageSettings,
   saveObjectStorageSettings,
   testObjectStorageConnection,
-} from "../../../foundation/object-storage/object-storage-settings";
-import { objectStorageSettingsSchema } from "../../../foundation/object-storage/schema/object-storage-settings";
+} from "./store/object-storage-settings";
+import { objectStorageSettingsSchema } from "./store/schema/object-storage-settings";
 
 export interface ObjectStorageDraft {
   endpoint: string;

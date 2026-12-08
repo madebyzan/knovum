@@ -2,14 +2,14 @@ use serde_json::Value;
 use sqlx::Row;
 use tauri::{AppHandle, Runtime};
 
-use super::{events, locator, semantic_nodes};
+use super::{events, semantic_nodes};
 use crate::{foundation::app_error::AppError, spaces::db};
 
 mod command_contracts;
 pub use command_contracts::{KnowledgeEventRequest, ProvenanceInput};
 
 #[tauri::command]
-pub async fn list_provenance<R: Runtime>(
+pub async fn list_provenance_records<R: Runtime>(
     app: AppHandle<R>,
     space_id: String,
     target_kind: String,
@@ -68,6 +68,13 @@ pub async fn list_knowledge_events<R: Runtime>(
 
 #[tauri::command]
 pub async fn create_provenance<R: Runtime>(
+    app: AppHandle<R>,
+    input: ProvenanceInput,
+) -> Result<(), AppError> {
+    create_provenance_impl(app, input).await
+}
+
+async fn create_provenance_impl<R: Runtime>(
     app: AppHandle<R>,
     input: ProvenanceInput,
 ) -> Result<(), AppError> {

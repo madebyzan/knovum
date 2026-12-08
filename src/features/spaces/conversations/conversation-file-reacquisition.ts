@@ -1,7 +1,7 @@
 import { basename } from "pathe";
 import type { Ref } from "vue";
 
-import type { ConversationAttachment } from "../contracts/generated/ConversationAttachment";
+import type { ConversationAttachment } from "../../../shared/contracts/generated/spaces/ConversationAttachment";
 
 function remainingReacquisitions(
   names: readonly string[],

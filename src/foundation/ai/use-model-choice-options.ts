@@ -2,10 +2,10 @@ import { storeToRefs } from "pinia";
 import { computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { LocalModelCapability } from "../../shared/contracts/generated/LocalModelCapability";
-import type { LocalModelId } from "../../shared/contracts/generated/LocalModelId";
-import type { RoutingPurpose } from "../../shared/contracts/generated/RoutingPurpose";
-import type { TaskTarget } from "../../shared/contracts/generated/TaskTarget";
+import type { LocalModelCapability } from "../../shared/contracts/generated/ai/LocalModelCapability";
+import type { LocalModelId } from "../../shared/contracts/generated/ai/LocalModelId";
+import type { RoutingPurpose } from "../../shared/contracts/generated/ai/RoutingPurpose";
+import type { TaskTarget } from "../../shared/contracts/generated/ai/TaskTarget";
 import { useLocalModelsQuery } from "../runtime/use-local-models-query";
 import { availableExecutionTargets, defaultExecutionTarget } from "./ai-execution";
 import { useAiSettingsStore } from "./ai-settings-store";

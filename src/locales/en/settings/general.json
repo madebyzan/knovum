@@ -1,0 +1,40 @@
+{
+  "backToApp": "Back to app",
+  "search": "Search settings…",
+  "noResults": "No matching settings found.",
+  "load": {
+    "failure": {
+      "title": "Settings could not be loaded",
+      "description": "Saved data is incompatible with the current format. Retry or reset this section."
+    }
+  },
+  "reset": {
+    "action": "Reset section",
+    "confirmation": "Reset saved settings in this section? This cannot be undone."
+  },
+  "about": {
+    "title": "About",
+    "author": "Author",
+    "description": "Version and system information.",
+    "version": {
+      "value": "Version {version}",
+      "loading": "Reading version…"
+    }
+  },
+  "groups": {
+    "general": "General",
+    "ai": "AI",
+    "integrations": "Integrations",
+    "data": "Data & archives",
+    "information": "Information"
+  },
+  "saveFailed": "Could not save settings",
+  "analytics": {
+    "title": "Usage analytics",
+    "description": "Enabled by default. Knovum sends at most one app-start event per UTC day. You can turn it off at any time.",
+    "enabled": "Share usage analytics",
+    "privacy": "The event contains only a random installation ID, app version, operating-system platform, and event name. It never includes your Spaces, files, notes, searches, or AI content.",
+    "notConfigured": "Usage analytics is not configured in this build, so no events have been sent.",
+    "unavailable": "Usage analytics is temporarily unavailable. Knovum continues to work normally."
+  }
+}

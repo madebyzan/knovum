@@ -34,8 +34,8 @@ impl LocalModelId {
     /// The engine an audio.cpp voice model speaks with; MOSS-TTS-Nano is not one.
     pub(crate) const fn voice_engine(
         self,
-    ) -> Option<crate::ai::contracts::speech_wire::SpeechSynthesisEngine> {
-        use crate::ai::contracts::speech_wire::SpeechSynthesisEngine as E;
+    ) -> Option<knovum_inference_contracts::speech_wire::SpeechSynthesisEngine> {
+        use knovum_inference_contracts::speech_wire::SpeechSynthesisEngine as E;
         match self {
             Self::VoxCpm2 | Self::VoxCpm2Bf16 | Self::VoxCpm2Q8 => Some(E::VoxCpm2),
             Self::IndexTts2 | Self::IndexTts2F16 => Some(E::IndexTts2),

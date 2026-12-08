@@ -4,6 +4,7 @@ use serde_json::Value;
 use ts_rs::TS;
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AgentExtensionSelection {
     pub plugin_ids: Vec<String>,
@@ -12,6 +13,7 @@ pub struct AgentExtensionSelection {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AgentConnectionSelection {
     pub connection_id: String,
@@ -22,6 +24,7 @@ pub struct AgentConnectionSelection {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AgentSkillFile {
     pub path: String,
@@ -31,6 +34,7 @@ pub struct AgentSkillFile {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct McpResourceTemplateSelection {
     pub uri_template: String,
@@ -38,6 +42,7 @@ pub struct McpResourceTemplateSelection {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(untagged)]
 pub enum McpResourceTemplateValue {
     String(String),
@@ -47,6 +52,7 @@ pub enum McpResourceTemplateValue {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS, schemars::JsonSchema)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "snake_case")]
 pub enum SkillFileEncoding {
     Utf8,
@@ -54,6 +60,7 @@ pub enum SkillFileEncoding {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(
     tag = "type",
     rename_all = "snake_case",
@@ -90,6 +97,7 @@ pub enum AgentToolBinding {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AgentExtensionTool {
     pub name: String,
@@ -101,6 +109,7 @@ pub struct AgentExtensionTool {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AgentExtensionSnapshot {
     pub plugins: Vec<super::PluginInstallation>,
@@ -117,6 +126,7 @@ pub struct AgentExtensionSnapshot {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AgentExtensionAvailability {
     pub plugins: Vec<super::PluginInstallation>,

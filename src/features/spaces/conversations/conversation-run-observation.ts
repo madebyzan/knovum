@@ -1,10 +1,10 @@
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import { createRunAudience, type RunListener } from "../../../foundation/runs/run-audience";
+import { observeRun } from "../../../foundation/runs/run-observation";
 import { useTaskStore } from "../../../foundation/tasks/task-store";
-import type { RunObservation } from "../contracts/generated/RunObservation";
-import { createRunAudience, type RunListener } from "../runs/run-audience";
-import { observeRun } from "../runs/run-observation";
+import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
 import { useSpaceStore } from "../session/space-store";
 import { listActiveConversationRuns } from "./conversation-ipc";
 import { conversationRunTask } from "./conversation-task-projection";

@@ -1,0 +1,27 @@
+{
+  "process": {
+    "declaredCommand": "Program requested by plugin",
+    "configurationRequired": "Choose an installed program before using this connector."
+  },
+  "changes": "Changing the endpoint or authorization identity requires reconnecting the account and reviewing tool permissions.",
+  "name": "Service name",
+  "descriptionField": "Description (optional)",
+  "discard": {
+    "title": "Discard connector changes?",
+    "description": "Unsaved changes to this connector will be lost."
+  },
+  "delete": {
+    "title": "Delete {name}?",
+    "description": "This also deletes all connections to the service and its local account credentials."
+  },
+  "conflict": "This connector changed elsewhere. Your edits are retained. Discard them and reopen the connector before saving.",
+  "description": "Connect external services and custom MCP servers, manage accounts, and review tool permissions.",
+  "empty": {
+    "title": "No connectors yet",
+    "description": "Add a custom MCP server or install a plugin that provides external service integrations."
+  },
+  "pluginSource": "From plugin · {name}",
+  "connection": "Connection",
+  "access": "Access",
+  "configurationRequired": "This connector has an incomplete connection. Check its source plugin."
+}

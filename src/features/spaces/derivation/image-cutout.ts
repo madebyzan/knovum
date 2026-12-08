@@ -1,4 +1,4 @@
-import type { ImageExecutionTarget } from "../contracts/generated/ImageExecutionTarget";
+import type { ImageExecutionTarget } from "../../../shared/contracts/generated/spaces/ImageExecutionTarget";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { deriveImage } from "./image-operation";
 

@@ -1,4 +1,4 @@
-export const EXTENSION_TABS = ["plugins", "apps", "mcp", "skills"] as const;
+export const EXTENSION_TABS = ["plugins", "skills", "connectors"] as const;
 export type ExtensionTab = (typeof EXTENSION_TABS)[number];
 export interface ExtensionDestination {
   tab: ExtensionTab;

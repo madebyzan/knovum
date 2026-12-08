@@ -1,4 +1,4 @@
-import type { ConversationMessage } from "../contracts/generated/ConversationMessage";
+import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
 import type { LiveTranscript } from "./conversation-transcript";
 
 /**

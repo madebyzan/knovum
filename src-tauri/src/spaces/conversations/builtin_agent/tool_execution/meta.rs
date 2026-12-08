@@ -54,7 +54,7 @@ pub(super) fn list_space_actions(app: &AppHandle, arguments: Value) -> Result<Va
             discovery::AgentSurface::Builtin,
             media,
         )?;
-        return Ok(discovery::action_detail(definition, true));
+        return Ok(discovery::action_specification(definition, true));
     }
 
     if let Some(action_ids) = input.action_ids.filter(|ids| !ids.is_empty()) {
@@ -65,7 +65,7 @@ pub(super) fn list_space_actions(app: &AppHandle, arguments: Value) -> Result<Va
                 discovery::AgentSurface::Builtin,
                 media,
             )?;
-            details.push(discovery::action_detail(definition, true));
+            details.push(discovery::action_specification(definition, true));
         }
         return Ok(json!({ "actions": details }));
     }

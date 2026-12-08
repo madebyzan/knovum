@@ -39,11 +39,17 @@ pub(crate) async fn split_for_action(
     cancellation: &CancellationToken,
 ) -> Result<Vec<CompletedDerivationOutput>, AppError> {
     let models = request.models.clone().ok_or_else(|| {
-        AppError::new("action-input-invalid", "Image layers require frozen models")
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::ActionInputInvalid,
+            "Image layers require frozen models",
+        )
     })?;
-    models
-        .validate()
-        .map_err(|error| AppError::new("action-input-invalid", error))?;
+    models.validate().map_err(|error| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::ActionInputInvalid,
+            error,
+        )
+    })?;
     let owner = request.id.clone();
     image_set::derive(
         app,

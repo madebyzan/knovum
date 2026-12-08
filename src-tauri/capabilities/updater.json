@@ -3,5 +3,11 @@
   "identifier": "app-updater",
   "description": "Main-window access to Knovum-owned signed updater commands without exposing the updater plugin directly.",
   "webviews": ["main"],
-  "permissions": ["allow-app-updater"]
+  "permissions": [
+    "desktop:allow-get-update-state",
+    "desktop:allow-check-for-update",
+    "desktop:allow-download-update",
+    "desktop:allow-cancel-update-download",
+    "desktop:allow-install-update"
+  ]
 }

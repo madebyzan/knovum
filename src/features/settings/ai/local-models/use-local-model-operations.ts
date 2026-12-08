@@ -8,8 +8,8 @@ import {
   isResourcePreparationCancelled,
   startResourcePreparation,
 } from "../../../../foundation/runtime/resource-preparation";
-import type { LocalModelAvailability } from "../../../../shared/contracts/generated/LocalModelAvailability";
-import type { ResourcePreparationProgress } from "../../../../shared/contracts/generated/ResourcePreparationProgress";
+import type { LocalModelAvailability } from "../../../../shared/contracts/generated/ai/LocalModelAvailability";
+import type { ResourcePreparationProgress } from "../../../../shared/contracts/generated/ai/ResourcePreparationProgress";
 import { confirmAction } from "../../../../shared/ui/confirm-action";
 
 export function useLocalModelOperations(model: Readonly<Ref<LocalModelAvailability>>) {

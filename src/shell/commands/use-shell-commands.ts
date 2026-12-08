@@ -1,4 +1,3 @@
-import { listen } from "@tauri-apps/api/event";
 import { error as logError } from "@tauri-apps/plugin-log";
 import { computed, onMounted, onUnmounted, watch, watchEffect, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -6,11 +5,13 @@ import { useI18n } from "vue-i18n";
 import { bindCommandShortcuts, commandShortcutSignature } from "../../foundation/commands/command-shortcuts";
 import { registerAppCommands, runAppCommandById } from "../../foundation/commands/run-app-command";
 import { formatErrorDiagnostic } from "../../foundation/errors/error-format";
+import { listenEvent } from "../../foundation/ipc/listen-event";
 import { createAsyncDisposer } from "../../foundation/lifecycle/async-disposer";
 import { useShortcutsStore } from "../../foundation/shortcuts/shortcut-store";
 import { canCheckForUpdate } from "../../foundation/updates/update-presentation";
 import { useUpdateStore } from "../../foundation/updates/update-store";
 import type { AppCommand } from "../../shared/contracts/app-command";
+import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
 import type { WorkspaceDefinition } from "../../shared/contracts/workspace-definition";
 import { createShellCommands } from "./commands";
 
@@ -82,7 +83,7 @@ export function useShellCommands(options: ShellCommandControllerOptions) {
   );
   onMounted(() => {
     void menuCommandListener
-      .attach(listen<string>("knovum-run-command", ({ payload }) => runAppCommandById(payload)))
+      .attach(listenEvent(tauriEvents.commandsRun, (commandId) => runAppCommandById(commandId)))
       .catch(
         (error) => void logError(`Failed to register menu command listener: ${formatErrorDiagnostic(error)}`),
       );

@@ -3,8 +3,10 @@ import { computed, defineAsyncComponent } from "vue";
 import type { WorkspaceDefinition } from "../../shared/contracts/workspace-definition";
 import { useSpaceCommands } from "./commands/use-space-commands";
 import { useSpaceStore } from "./session/space-store";
+import { registerCanvasContributions } from "./workspace/register-canvas-contributions";
 
 export function useSpacesWorkspace(): WorkspaceDefinition {
+  registerCanvasContributions();
   const store = useSpaceStore();
   return {
     view: defineAsyncComponent(() => import("./SpaceView.vue")),

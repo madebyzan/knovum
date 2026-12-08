@@ -1,4 +1,4 @@
-use crate::ai::contracts::ExternalAgentKind;
+use crate::external_agents::ExternalAgentKind;
 
 pub struct StartExternalConversationRequest {
     pub space_id: String,

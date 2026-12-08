@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 
-import type { SpaceScene } from "../scene";
+import type { SpaceScene } from "../../model/scenes/scene";
 
 const sceneRepository = vi.hoisted(() => ({
   createScene: vi.fn<() => Promise<void>>(),
@@ -13,10 +13,10 @@ const assets = vi.hoisted(() => ({
   cleanupDeletedSpaceAssets: vi.fn<(paths: readonly string[]) => Promise<void>>(),
 }));
 
-vi.mock("../scene-operations", () => sceneRepository);
+vi.mock("../../session/scenes/scene-operations", () => sceneRepository);
 vi.mock("../../assets/asset-operations", () => assets);
 
-import { removeSpaceScene, updateSpaceScene } from "../scene-actions";
+import { removeSpaceScene, updateSpaceScene } from "../../session/scenes/scene-actions";
 
 function scene(): SpaceScene {
   return {

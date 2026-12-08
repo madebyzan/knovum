@@ -40,7 +40,7 @@ pub(crate) fn conversation_directory<R: Runtime>(
 }
 
 /// The working directory of a desktop Agent's runtime.
-pub(crate) fn desktop_agent_directory<R: Runtime>(
+pub(crate) fn external_agent_directory<R: Runtime>(
     app: &AppHandle<R>,
     space_id: &str,
     conversation_id: &str,

@@ -3,7 +3,7 @@ import { localModelsQueryOptions } from "../runtime/use-local-models-query";
 import {
   aiSourcesOf,
   canStartWith,
-  desktopAgentPresence,
+  externalAgentPresence,
   resolveAiReadiness,
   type AiReadinessSources,
   type AiRequirement,
@@ -92,7 +92,7 @@ function loadAgents(forceFresh: boolean): Promise<SourceRead<AiReadinessSources[
         retry: false,
       }),
     ]);
-    return desktopAgentPresence(descriptors, installations);
+    return externalAgentPresence(descriptors, installations);
   });
 }
 

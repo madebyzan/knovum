@@ -17,7 +17,7 @@ impl Fixture {
     }
     fn seal(&self, entries: serde_json::Value) -> Vec<u8> {
         let bytes = serde_json::to_vec(&json!({"schemaVersion": 1,
-            "target": crate::local_resources::tools::platform_directory(), "files": entries}))
+            "target": crate::foundation::platform_dir::platform_directory(), "files": entries}))
         .unwrap();
         fs::write(self.0.join("agent-manifest.json"), &bytes).unwrap();
         bytes

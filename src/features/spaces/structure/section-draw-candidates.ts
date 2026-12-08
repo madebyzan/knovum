@@ -1,5 +1,5 @@
-import type { SpacePoint } from "../contracts/generated/SpacePoint";
-import type { SpaceRect } from "../contracts/generated/SpaceRect";
+import type { SpacePoint } from "../../../shared/contracts/generated/spaces/SpacePoint";
+import type { SpaceRect } from "../../../shared/contracts/generated/spaces/SpaceRect";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
 import { SECTION_DEFAULT_SIZE, SECTION_MINIMUM_SIZE } from "../model/structure/section-metrics";
 import { createStructureIndex } from "../model/structure/structure-index";

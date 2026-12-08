@@ -70,7 +70,7 @@ impl Pass<'_> {
         let resources = self.prepare(model).await?;
         let identity =
             image_tensors::segmentation_identity(model, self.owner_id, self.revision.into())?;
-        let coverage = crate::images::subject_coverage(
+        let coverage = crate::ai::local_runtime::image::segmentation::subject_coverage(
             self.app,
             Arc::new(source.clone()),
             &identity,

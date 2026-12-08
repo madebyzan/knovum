@@ -25,6 +25,7 @@ use crate::foundation::app_error::AppResult;
     schemars::JsonSchema,
     ts_rs::TS,
 )]
+#[ts(export_to = "ai/")]
 pub enum VideoAspectRatio {
     #[serde(rename = "1:1")]
     Square,
@@ -64,6 +65,7 @@ impl VideoAspectRatio {
     schemars::JsonSchema,
     ts_rs::TS,
 )]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "kebab-case")]
 pub enum VideoInputMode {
     TextToVideo,

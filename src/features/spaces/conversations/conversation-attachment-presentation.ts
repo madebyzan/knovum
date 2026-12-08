@@ -1,4 +1,4 @@
-import type { ConversationAttachment } from "../contracts/generated/ConversationAttachment";
+import type { ConversationAttachment } from "../../../shared/contracts/generated/spaces/ConversationAttachment";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 
 export interface ConversationAttachmentPresentation {

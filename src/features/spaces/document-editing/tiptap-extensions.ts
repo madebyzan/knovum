@@ -4,24 +4,24 @@ import { FindAndReplace } from "@tiptap/extension-find-and-replace";
 import { Placeholder } from "@tiptap/extensions";
 import { Markdown } from "@tiptap/markdown";
 
+import {
+  insertSpaceTiptapImages,
+  TIPTAP_IMAGE_MIME_TYPES,
+  type SpaceTiptapImageEditor,
+} from "../rich-text/tiptap-images";
+import type { MathEditTarget } from "../rich-text/tiptap-math";
+import {
+  createCanvasTextSchema,
+  createRichTextSchemaExtensions,
+  type SpaceTiptapNodeViews,
+} from "../rich-text/tiptap-schema";
 import { BlockKeyboardReorder } from "./tiptap-block-actions";
 import { BlockMenuHighlight } from "./tiptap-block-highlight";
 import { createGroundedCitationExtension } from "./tiptap-citations";
 import { EditingResponder } from "./tiptap-editing-responder";
 import { createEditorErgonomicsExtension } from "./tiptap-editor-ergonomics";
-import {
-  insertSpaceTiptapImages,
-  TIPTAP_IMAGE_MIME_TYPES,
-  type SpaceTiptapImageEditor,
-} from "./tiptap-images";
 import { MarkdownPaste } from "./tiptap-markdown-paste";
-import type { MathEditTarget } from "./tiptap-math";
 import { ReasoningTrace } from "./tiptap-reasoning-trace";
-import {
-  createCanvasTextSchema,
-  createRichTextSchemaExtensions,
-  type SpaceTiptapNodeViews,
-} from "./tiptap-schema";
 
 type ImageErrorHandler = (error: unknown) => void;
 

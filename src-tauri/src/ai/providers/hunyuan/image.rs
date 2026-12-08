@@ -53,10 +53,16 @@ impl ImageGenerationCapability for HunyuanImageAdapter {
             let parsed: ImageResponse =
                 response::read_json(generated, response::MAX_CONTROL_JSON_BYTES).await?;
             let item = parsed.data.into_iter().next().ok_or_else(|| {
-                AppError::new("invalid_response", "TokenHub returned no image URL")
+                AppError::new(
+                    crate::foundation::app_error::AppErrorCode::InvalidResponse,
+                    "TokenHub returned no image URL",
+                )
             })?;
             let url = item.url.ok_or_else(|| {
-                AppError::new("invalid_response", "TokenHub returned no image URL")
+                AppError::new(
+                    crate::foundation::app_error::AppErrorCode::InvalidResponse,
+                    "TokenHub returned no image URL",
+                )
             })?;
 
             let bytes = response::download_image(&url).await?;
@@ -84,7 +90,7 @@ fn build_request(
 ) -> AppResult<(&'static str, serde_json::Value)> {
     if req.references.is_empty() && req.aspect_ratio.is_none() {
         return Err(AppError::new(
-            "invalid_request",
+            crate::foundation::app_error::AppErrorCode::InvalidRequest,
             "A text-to-image request needs an aspect ratio",
         ));
     }

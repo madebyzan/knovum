@@ -38,7 +38,7 @@ impl SecurityContext {
     pub fn require_api_key(&self) -> AppResult<&str> {
         self.api_key.as_deref().ok_or_else(|| {
             AppError::new(
-                "not_configured",
+                crate::foundation::app_error::AppErrorCode::NotConfigured,
                 format!("API key is missing for provider '{}'.", self.provider),
             )
         })
@@ -85,9 +85,12 @@ async fn resolve_secret(provider: &str, secret_key: &str) -> AppResult<Option<St
     if is_local && key_name.is_empty() {
         return Ok(None);
     }
-    let secret = crate::secrets::read_secret(key_name)
-        .await
-        .map_err(|err| AppError::new("provider_request_failed", err.to_string()))?;
+    let secret = crate::secrets::read_secret(key_name).await.map_err(|err| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+            err.to_string(),
+        )
+    })?;
     match secret.filter(|v| !v.trim().is_empty()) {
         Some(val) => Ok(Some(val)),
         None if is_local => Ok(None),

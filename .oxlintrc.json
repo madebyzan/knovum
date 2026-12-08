@@ -34,7 +34,7 @@
     "max-lines": [
       "error",
       {
-        "max": 180,
+        "max": 250,
         "skipBlankLines": true,
         "skipComments": true
       }
@@ -54,12 +54,16 @@
     "node_modules/**",
     "src-tauri/target/**",
     "src-tauri/gen/**",
-    "src/shared/contracts/generated/**",
-    "src/features/dictation/contracts/generated/**",
-    "src/features/spaces/contracts/generated/**",
-    "src/features/settings/contracts/generated/**"
+    "src/shared/contracts/generated/**"
   ],
   "overrides": [
+    {
+      "files": ["src/**/*.{ts,vue}"],
+      "excludeFiles": ["src/**/__tests__/**"],
+      "rules": {
+        "no-console": "error"
+      }
+    },
     {
       "files": ["src/**/*.{ts,vue}"],
       "excludeFiles": ["src/foundation/ipc/invoke-command.ts", "src/**/__tests__/**"],
@@ -80,6 +84,52 @@
                 "name": "@tauri-apps/api/core",
                 "importNames": ["invoke"],
                 "message": "Application commands use foundation/ipc/invoke-command to preserve the error contract. Import official plugin APIs directly."
+              },
+              {
+                "name": "reka-ui",
+                "importNames": [
+                  "ContextMenuRoot",
+                  "ContextMenuTrigger",
+                  "ContextMenuContent",
+                  "ContextMenuPortal",
+                  "ContextMenuItem"
+                ],
+                "message": "Desktop context menus must use Tauri native Menu.popup() rather than HTML Reka ContextMenu."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**/*.{ts,vue}"],
+      "excludeFiles": ["src/foundation/ipc/listen-event.ts", "src/**/__tests__/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@tauri-apps/api/event",
+                "importNames": ["listen", "emit"],
+                "message": "Use foundation/ipc/listen-event to preserve the typed TauriEventMap contract."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**/*.vue", "src/**/presentation/**/*.ts"],
+      "excludeFiles": ["src/**/__tests__/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@tauri-apps/*", "@tauri-apps/*/*"],
+                "message": "Vue components and presentation modules must use src/foundation/desktop/* or src/foundation/ipc/* instead of importing @tauri-apps/* directly."
               }
             ]
           }

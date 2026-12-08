@@ -1,6 +1,6 @@
 import type Konva from "konva";
 
-import type { CanvasNodeFrameUpdate } from "../../schema/document";
+import type { CanvasNodeFrameUpdate } from "../../core/schema/document";
 
 export function captureCanvasNodeRefs(stage: Konva.Stage | undefined, nodeIds: Iterable<string>) {
   const ids = new Set(nodeIds);

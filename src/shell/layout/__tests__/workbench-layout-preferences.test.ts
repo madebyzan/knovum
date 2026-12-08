@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope } from "vue";
 
 import { usePreferencesStore } from "../../../foundation/preferences/preferences-store";
-import { preferenceDefaults } from "../../../shared/contracts/generated/contract-values";
+import { preferenceDefaults } from "../../../shared/contracts/generated/core/contract-values";
 import { useWorkbenchLayoutPreferences } from "../use-workbench-layout-preferences";
 
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));

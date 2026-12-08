@@ -81,8 +81,12 @@ fn to_part(part: &ModelContentPart) -> AppResult<ContentPart> {
         } => Ok(ContentPart::ToolResponse(ToolResponse {
             call_id: call_id.clone(),
             fn_name: Some(name.clone()),
-            content: serde_json::to_string(tool_reply)
-                .map_err(|error| AppError::new("invalid_request", error.to_string()))?,
+            content: serde_json::to_string(tool_reply).map_err(|error| {
+                AppError::new(
+                    crate::foundation::app_error::AppErrorCode::InvalidRequest,
+                    error.to_string(),
+                )
+            })?,
         })),
     }
 }

@@ -7,7 +7,7 @@ use super::locale::{labels, MenuLabels};
 use crate::preferences::LocalePreference;
 mod state;
 
-const COMMAND_EVENT: &str = "knovum-run-command";
+const COMMAND_EVENT: &str = crate::foundation::tauri_events::COMMANDS_RUN;
 const CHECK_FOR_UPDATES_ID: &str = "application.check-for-updates";
 const COMMAND_PALETTE_ID: &str = "shell.command-palette";
 const SETTINGS_ID: &str = "navigate.settings";

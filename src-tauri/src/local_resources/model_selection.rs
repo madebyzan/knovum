@@ -219,8 +219,10 @@ pub(crate) fn is_selected<R: Runtime>(
     }
 }
 
-#[tauri::command]
-pub async fn select_local_model(app: AppHandle, model: LocalModelId) -> Result<(), AppError> {
+pub(crate) async fn select_local_model(
+    app: AppHandle,
+    model: LocalModelId,
+) -> Result<(), AppError> {
     let group =
         group(model).ok_or_else(|| AppError::invalid("This model has a fixed capability"))?;
     let _usage = super::preparation::locks::resource_lock(

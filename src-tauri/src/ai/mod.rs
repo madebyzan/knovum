@@ -23,16 +23,11 @@ pub(crate) async fn await_runtime(app: &AppHandle) -> Result<(), String> {
     state
         .0
         .get_or_init(|| async {
-            crate::backup::ready(app).await?;
+            crate::foundation::maintenance_gate::ready(app).await?;
             usage::initialize(app).await
         })
         .await
         .clone()
-}
-
-#[tauri::command]
-async fn await_ai_runtime(app: AppHandle) -> Result<(), crate::foundation::app_error::AppError> {
-    Ok(await_runtime(&app).await?)
 }
 
 pub fn plugin() -> TauriPlugin<Wry> {
@@ -55,7 +50,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            await_ai_runtime,
+            crate::ai::commands::await_runtime,
             crate::ai::commands::text::cancel_job,
             crate::ai::queries::catalog::detect_external_agent_installations,
             crate::ai::queries::catalog::detect_local_ollama_models,

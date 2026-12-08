@@ -2,7 +2,6 @@ import { decodeAppError } from "../../../../foundation/errors/app-error";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { i18n } from "../../../../foundation/i18n/instance";
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
-import { scheduleSpaceAssetProcessing } from "../../assets/processing-scheduler";
 import type {
   CanvasImportReceipt,
   CanvasJsonImportRequest,
@@ -11,8 +10,9 @@ import {
   cancelJsonCanvasImport,
   importJsonCanvas as persistJsonCanvas,
 } from "../../canvas-exchange/json-canvas-import-operations";
-import type { SpacePlacement } from "../../canvas/navigation-requests";
+import { scheduleSpaceAssetProcessing } from "../../enrichment/processing-scheduler";
 import { isSpaceManagedAssetPayload } from "../../model/nodes/capabilities";
+import type { SpacePlacement } from "../canvas/navigation-requests";
 import type { SpaceState } from "../session-state";
 import { loadSpaceSessionProjection } from "../space-projection";
 import type { createSpaceMutations } from "./node-mutations";

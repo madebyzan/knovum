@@ -4,6 +4,7 @@ use crate::ai::contracts::{ImageAspectRatio, ImageInputMode};
 
 /// What one image model accepts, and how much of it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct ImageModelSpec {
     /// Derived from the reference budget, so a spec can never promise a mode its

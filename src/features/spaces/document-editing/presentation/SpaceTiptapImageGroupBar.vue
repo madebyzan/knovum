@@ -3,7 +3,7 @@ import { ArrowLeftRight, ImagePlus, SplitSquareVertical } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { isEditorialLayout, type ImageGroupLayout } from "../../../../shared/ui/image-group-layout";
+import { isEditorialLayout, type ImageGroupLayout } from "../../../../shared/rich-content/image-group-layout";
 import SpaceTiptapImageLayoutIcon from "./SpaceTiptapImageLayoutIcon.vue";
 
 const props = defineProps<{

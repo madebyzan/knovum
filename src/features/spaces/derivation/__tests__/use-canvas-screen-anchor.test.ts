@@ -2,11 +2,8 @@ import { mount } from "@vue/test-utils";
 import { expect, it } from "vitest";
 import { defineComponent, nextTick, ref, useTemplateRef } from "vue";
 
-import type { CanvasViewport } from "../../canvas/contracts/canvas-editor-port";
-import {
-  canvasOverlayCameraKey,
-  type CanvasOverlayCamera,
-} from "../../canvas/contracts/canvas-overlay-camera";
+import type { CanvasViewport } from "../../canvas/core/contracts/canvas-editor-port";
+import { canvasOverlayCameraKey, type CanvasOverlayCamera } from "../../canvas/konva/canvas-overlay-camera";
 import { useCanvasScreenAnchor } from "../generators/presentation/use-canvas-screen-anchor";
 
 it("anchors a screen-space surface at integer CSS pixels and tracks camera frames and frame moves", async () => {

@@ -5,7 +5,7 @@ mod validation;
 use validation::{validate_event_entity, validate_provenance_target, validate_relation_lifecycle};
 
 use super::contracts::RestorePackageRequest;
-use crate::spaces::{db, knowledge::locator};
+use crate::{documents::locator, spaces::db};
 
 pub(super) async fn insert_relations(
     tx: &mut Transaction<'_, Sqlite>,

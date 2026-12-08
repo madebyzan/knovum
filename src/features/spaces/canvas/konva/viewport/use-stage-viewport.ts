@@ -2,9 +2,9 @@ import { TransitionPresets, transition, useElementSize, useWindowSize } from "@v
 import type Konva from "konva";
 import { computed, onBeforeUnmount, onScopeDispose, reactive, shallowRef, watch, type Ref } from "vue";
 
-import { isScrollableTarget } from "../../../../../foundation/dom/scrollable-target";
-import type { CanvasViewport } from "../../contracts/canvas-editor-port";
-import { normalizedWheelDelta, zoomViewportAt } from "../../viewport-math";
+import { isScrollableTarget } from "../../../../../shared/dom/scrollable-target";
+import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
+import { normalizedWheelDelta, zoomViewportAt } from "../../core/viewport-math";
 import { createCameraPan } from "./camera-pan";
 import { createCanvasCamera } from "./canvas-camera";
 import { useStageSurfaceSize } from "./use-stage-surface-size";

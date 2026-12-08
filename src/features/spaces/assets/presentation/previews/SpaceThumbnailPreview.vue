@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { computed } from "vue";
+
+import { toDesktopAssetUrl as convertFileSrc } from "../../../../../foundation/desktop/asset-url";
 
 const props = defineProps<{ path: string; title: string }>();
 const source = computed(() => convertFileSrc(props.path));

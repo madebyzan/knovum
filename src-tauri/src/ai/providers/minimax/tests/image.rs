@@ -27,7 +27,10 @@ fn one_reference_is_the_character_subject_field() {
 fn a_second_reference_is_refused_rather_than_dropped() {
     let error = create_request("image-01", &request(&[location("a"), location("b")]))
         .expect_err("the API documents one subject holding one picture");
-    assert_eq!(error.code, "capability_not_supported");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::CapabilityNotSupported
+    );
 }
 
 #[test]

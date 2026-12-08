@@ -83,7 +83,10 @@ impl VideoGenerationCapability for DashScopeVideoAdapter {
             match output.task_status.as_str() {
                 "SUCCEEDED" => {
                     let video_url = output.video_url.ok_or_else(|| {
-                        AppError::new("empty_response", "Wan returned no video URL")
+                        AppError::new(
+                            crate::foundation::app_error::AppErrorCode::EmptyResponse,
+                            "Wan returned no video URL",
+                        )
                     })?;
                     Ok(VideoGenerationStatus::Succeeded { video_url })
                 }
@@ -115,5 +118,8 @@ impl VideoGenerationCapability for DashScopeVideoAdapter {
 fn response_error(code: Option<String>, message: Option<String>) -> AppError {
     let code = code.as_deref().unwrap_or("unknown");
     let message = message.as_deref().unwrap_or("request failed");
-    AppError::new("provider_request_failed", format!("{code}: {message}"))
+    AppError::new(
+        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+        format!("{code}: {message}"),
+    )
 }

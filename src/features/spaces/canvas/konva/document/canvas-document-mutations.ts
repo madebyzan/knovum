@@ -1,4 +1,4 @@
-import type { CanvasDocumentV1 } from "../../schema/document";
+import type { CanvasDocumentV1 } from "../../core/schema/document";
 import type { CanvasGestureUpdate } from "../interaction/canvas-gesture-update";
 
 export function applyCanvasGestureUpdates(

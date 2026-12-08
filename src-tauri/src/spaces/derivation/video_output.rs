@@ -24,7 +24,7 @@ pub fn inspect(
     if metadata.len() == 0 {
         return Err("FFmpeg created an empty video".into());
     }
-    let revision = crate::file_inspection::content_revision(&path)?;
+    let revision = crate::foundation::file_revision::content_revision(&path)?;
     let cover = crate::spaces::previews::generate_for_published_asset(app, &path, cancellation)?;
     Ok(RenderedVideo {
         path: path.to_string_lossy().into_owned(),
@@ -57,13 +57,4 @@ pub async fn discard(app: &tauri::AppHandle, path: &str) -> Result<(), String> {
         Err(error) => return Err(error.to_string()),
     }
     crate::spaces::previews::remove_generated(app, std::path::Path::new(path))
-}
-
-pub const fn platform_h264_encoder() -> Result<&'static str, &'static str> {
-    #[cfg(target_os = "macos")]
-    return Ok("h264_videotoolbox");
-    #[cfg(target_os = "windows")]
-    return Ok("h264_mf");
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    Err("Video rendering is supported only on macOS and Windows")
 }

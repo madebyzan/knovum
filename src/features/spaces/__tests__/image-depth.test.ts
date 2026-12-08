@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { defaultImageEdit } from "../image-editing/image-edit";
+import { defaultImageEdit } from "../model/media/image-edit";
 import { validateSpaceNodePayload } from "../model/nodes/node-validation";
 import { imageSourceNode } from "./support/image-operation-fixtures";
 

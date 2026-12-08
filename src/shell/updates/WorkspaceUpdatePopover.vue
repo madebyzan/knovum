@@ -7,10 +7,10 @@ import {
   releaseNotesBody,
   updateTransfer,
 } from "../../foundation/updates/update-presentation";
-import type { UpdateMetadata } from "../../shared/contracts/generated/UpdateMetadata";
-import type { UpdateState } from "../../shared/contracts/generated/UpdateState";
+import type { UpdateMetadata } from "../../shared/contracts/generated/core/UpdateMetadata";
+import type { UpdateState } from "../../shared/contracts/generated/core/UpdateState";
+import UiMarkdown from "../../shared/rich-content/UiMarkdown.vue";
 import UiButton from "../../shared/ui/UiButton.vue";
-import UiMarkdown from "../../shared/ui/UiMarkdown.vue";
 import UiProgress from "../../shared/ui/UiProgress.vue";
 import UiScrollArea from "../../shared/ui/UiScrollArea.vue";
 import UiScrollEdgeFade from "../../shared/ui/UiScrollEdgeFade.vue";

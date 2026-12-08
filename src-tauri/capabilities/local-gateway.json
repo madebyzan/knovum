@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "local-gateway",
+  "description": "Local Bridge HTTP API and External MCP gateway management commands.",
+  "webviews": ["main"],
+  "permissions": ["local-gateway:default"]
+}

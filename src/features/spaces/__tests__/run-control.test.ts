@@ -10,9 +10,9 @@ const notifications = vi.hoisted(() => ({
 vi.mock("@tauri-apps/api/core", () => ({ invoke: bridge.invoke }));
 vi.mock("vue-sonner", () => ({ toast: { warning: notifications.warning } }));
 
+import { cancelResourceRun } from "../../../foundation/runs/resource-run-observation";
+import { requestRunControl } from "../../../foundation/runs/run-control";
 import { cancelConversationTask, pauseConversationTask } from "../conversations/conversation-ipc";
-import { cancelResourceRun } from "../runs/resource-run-observation";
-import { requestRunControl } from "../runs/run-control";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -27,7 +27,7 @@ describe("run control receipts", () => {
           message: "Provider did not acknowledge cancellation",
         },
         {
-          code: "run_control_action_interrupt_failed",
+          code: "run_control_active_attempt_interrupt_failed",
           message: "Worker cleanup could not be interrupted",
         },
       ],
@@ -44,13 +44,13 @@ describe("run control receipts", () => {
 
   it("propagates a durable rejection without reporting an interruption warning", async () => {
     bridge.invoke.mockRejectedValue({
-      code: "run_control_rejected",
+      code: "operation_failed",
       message: "Control intent was not saved",
     });
 
     await expect(requestRunControl("pause", "run-2")).rejects.toMatchObject({
       message: "Control intent was not saved",
-      cause: { code: "run_control_rejected", message: "Control intent was not saved" },
+      cause: { code: "operation_failed", message: "Control intent was not saved" },
     });
     expect(notifications.warning).not.toHaveBeenCalled();
   });

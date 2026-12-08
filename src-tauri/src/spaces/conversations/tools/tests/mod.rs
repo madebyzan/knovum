@@ -104,7 +104,7 @@ fn progressive_catalog_exposes_only_tier_one_and_meta_tools_preserving_effect_cl
 #[test]
 fn tier_two_actions_are_discovered_progressively_with_valid_agent_schemas() {
     let generate_image =
-        discovery::action_detail(actions::require("generate-image").unwrap(), true);
+        discovery::action_specification(actions::require("generate-image").unwrap(), true);
     let image_schema = &generate_image["parametersSchema"];
     assert_eq!(image_schema["properties"]["inputNodeIds"]["minItems"], 0);
     let image_validator = jsonschema::validator_for(image_schema).unwrap();
@@ -114,13 +114,14 @@ fn tier_two_actions_are_discovered_progressively_with_valid_agent_schemas() {
         "aspectRatio": "16:9"
     })));
 
-    let list_models = discovery::action_detail(actions::require("list-ai-models").unwrap(), true);
+    let list_models =
+        discovery::action_specification(actions::require("list-ai-models").unwrap(), true);
     let list_validator = jsonschema::validator_for(&list_models["parametersSchema"]).unwrap();
     assert!(list_validator.is_valid(&json!({})));
     assert!(list_validator.is_valid(&json!({"capability": "video-generation"})));
 
     let generate_video =
-        discovery::action_detail(actions::require("generate-video").unwrap(), true);
+        discovery::action_specification(actions::require("generate-video").unwrap(), true);
     let video_schema = &generate_video["parametersSchema"];
     assert!(video_schema["properties"].get("modelTarget").is_some());
     let video_validator = jsonschema::validator_for(video_schema).unwrap();

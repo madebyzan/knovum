@@ -65,13 +65,16 @@ impl VideoGenerationCapability for TogetherVideoAdapter {
             // code (`unsupportedParameter` among them) names what was refused.
             if let Some(error) = job.error {
                 return Err(AppError::new(
-                    "provider_request_failed",
+                    crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     error.message.unwrap_or_else(|| "Submit failed".to_string()),
                 ));
             }
-            let task_id = job
-                .id
-                .ok_or_else(|| AppError::new("invalid_response", "Together returned no task ID"))?;
+            let task_id = job.id.ok_or_else(|| {
+                AppError::new(
+                    crate::foundation::app_error::AppErrorCode::InvalidResponse,
+                    "Together returned no task ID",
+                )
+            })?;
 
             Ok(VideoGenerationSubmission {
                 operation_id: task_id,
@@ -127,7 +130,10 @@ pub(super) fn parse_status(job: TogetherVideoJob) -> AppResult<VideoGenerationSt
                 .outputs
                 .and_then(|outputs| outputs.video_url)
                 .ok_or_else(|| {
-                    AppError::new("invalid_response", "Together completed with no video URL")
+                    AppError::new(
+                        crate::foundation::app_error::AppErrorCode::InvalidResponse,
+                        "Together completed with no video URL",
+                    )
                 })?;
             Ok(VideoGenerationStatus::Succeeded { video_url })
         }
@@ -140,7 +146,7 @@ pub(super) fn parse_status(job: TogetherVideoJob) -> AppResult<VideoGenerationSt
                 .unwrap_or_else(|| format!("Together video task {status} ended without a video")),
         }),
         unknown => Err(AppError::new(
-            "invalid_response",
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
             format!("Together returned an unknown video task status: {unknown}"),
         )),
     }

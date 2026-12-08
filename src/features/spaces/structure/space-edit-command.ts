@@ -1,4 +1,4 @@
-import type { SpaceEditCommand } from "../contracts/generated/SpaceEditCommand";
+import type { SpaceEditCommand } from "../../../shared/contracts/generated/spaces/SpaceEditCommand";
 
 export function spaceEditCommandRecordsHistory(command: SpaceEditCommand) {
   return command.kind !== "content.update-heights";

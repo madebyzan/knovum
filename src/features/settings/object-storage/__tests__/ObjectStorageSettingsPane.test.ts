@@ -1,7 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { ObjectStorageSettings } from "../../../../shared/contracts/generated/ObjectStorageSettings";
+import type { ObjectStorageSettings } from "../../../../shared/contracts/generated/settings/ObjectStorageSettings";
 
 const saveObjectStorageSettings = vi.hoisted(() =>
   vi.fn<(settings: ObjectStorageSettings) => Promise<void>>(),
@@ -10,7 +10,7 @@ const loadObjectStorageSettings = vi.hoisted(() => vi.fn<() => Promise<ObjectSto
 const testObjectStorageConnection = vi.hoisted(() => vi.fn<() => Promise<void>>());
 const isSecretConfigured = vi.hoisted(() => vi.fn<(key: string) => Promise<boolean>>());
 
-vi.mock("../../../../foundation/object-storage/object-storage-settings", () => ({
+vi.mock("../store/object-storage-settings", () => ({
   OBJECT_STORAGE_ACCESS_KEY_ID: "storage.ak",
   OBJECT_STORAGE_SECRET_ACCESS_KEY: "storage.sk",
   loadObjectStorageSettings,

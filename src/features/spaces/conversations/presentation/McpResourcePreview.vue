@@ -4,11 +4,11 @@ import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { readMcpResource } from "../../../../foundation/extensions/connection-operations";
-import type { McpConnection } from "../../../../shared/contracts/generated/McpConnection";
-import type { McpResourceSelection } from "../../../../shared/contracts/generated/McpResourceSelection";
+import type { McpConnection } from "../../../../shared/contracts/generated/extensions/McpConnection";
+import type { McpResourceSelection } from "../../../../shared/contracts/generated/extensions/McpResourceSelection";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import { importMcpResource } from "../../assets/mcp-resource-import";
-import { useNodeOperationGate } from "../../canvas/use-node-operation-gate";
+import { useNodeOperationGate } from "../../canvas/host/use-node-operation-gate";
+import { importMcpResource } from "../../ingestion/files/mcp-resource-import";
 const props = defineProps<{
   connection: McpConnection;
   catalogDigest: string;

@@ -3,13 +3,13 @@ import { Film, Image as ImageIcon, Music2, Upload } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { versionedMediaSource } from "../../../../foundation/media/media-element-source";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
 import UiScrollArea from "../../../../shared/ui/UiScrollArea.vue";
 import UiSearchInput from "../../../../shared/ui/UiSearchInput.vue";
 import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { usePointerDrag } from "../../../../shared/ui/use-pointer-drag";
-import { versionedMediaSource } from "../../media/media-element-source";
 import type { VideoMaterialNode } from "../material";
 import { formatVideoTimelineTime } from "../timecode";
 import type { VideoEditor } from "./use-video-editor";
@@ -75,7 +75,7 @@ function add(node: VideoMaterialNode) {
             >
               <span
                 v-if="node.data.kind === 'audio'"
-                class="from-surface-sunken relative flex aspect-[16/10] w-full items-center justify-center bg-gradient-to-br to-surface-muted"
+                class="relative flex aspect-16/10 w-full items-center justify-center bg-gradient-to-br from-surface-panel to-surface-muted"
               >
                 <div
                   class="flex size-7 items-center justify-center rounded-full bg-surface-panel/90 text-fg-secondary shadow-xs"
@@ -88,7 +88,7 @@ function add(node: VideoMaterialNode) {
                   >{{ durationOf(node) }}</span
                 >
               </span>
-              <span v-else class="bg-surface-sunken relative block aspect-[16/10] w-full overflow-hidden">
+              <span v-else class="relative block aspect-16/10 w-full overflow-hidden bg-surface-muted">
                 <img
                   v-if="cover(node)"
                   :src="cover(node)"

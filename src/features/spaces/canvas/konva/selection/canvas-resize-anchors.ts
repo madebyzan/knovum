@@ -1,6 +1,6 @@
 import { isNil } from "es-toolkit";
 
-import type { SpaceNodeResizeMode } from "../../node-size";
+import type { SpaceNodeResizeMode } from "../../core/node-size";
 
 export const CANVAS_PROPORTIONAL_RESIZE_ANCHORS = [
   "top-left",

@@ -3,8 +3,8 @@ import { storeToRefs } from "pinia";
 import { computed, onMounted, watch, type HTMLAttributes } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { RoutingPurpose } from "../../shared/contracts/generated/RoutingPurpose";
-import type { TaskTarget } from "../../shared/contracts/generated/TaskTarget";
+import type { RoutingPurpose } from "../../shared/contracts/generated/ai/RoutingPurpose";
+import type { TaskTarget } from "../../shared/contracts/generated/ai/TaskTarget";
 import UiButton from "../../shared/ui/UiButton.vue";
 import UiSelect from "../../shared/ui/UiSelect.vue";
 import { getErrorMessage } from "../errors/error-format";

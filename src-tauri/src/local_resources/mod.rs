@@ -1,4 +1,3 @@
-use crate::foundation::app_error::AppError;
 use std::path::PathBuf;
 
 use serde::Serialize;
@@ -8,6 +7,8 @@ use models::{catalog::ModelKind, ModelStatus};
 
 mod download;
 mod filesystem;
+pub(crate) mod manifest;
+mod manifest_extra;
 pub(crate) mod model_catalog;
 pub(crate) mod model_commands;
 pub(crate) mod model_metadata;
@@ -21,28 +22,27 @@ mod verification;
 
 pub(crate) use filesystem::installed_bytes;
 
-#[derive(Serialize, ts_rs::TS)]
-#[serde(rename_all = "camelCase")]
-pub struct LocalResourcesStatus {
-    platform: &'static str,
-    ffmpeg: ToolStatus,
-    yt_dlp: ToolStatus,
-    deno: ToolStatus,
-    builtin_agent: crate::agent_runtime::runtime::AgentRuntimeStatus,
-    has_bundled_inference: bool,
-    models: ModelStatuses,
+pub(crate) struct LocalResourceInventory {
+    pub(crate) platform: &'static str,
+    pub(crate) ffmpeg: ToolStatus,
+    pub(crate) yt_dlp: ToolStatus,
+    pub(crate) deno: ToolStatus,
+    pub(crate) has_bundled_inference: bool,
+    pub(crate) models: ModelStatuses,
 }
 
 #[derive(Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
-struct ToolStatus {
+pub(crate) struct ToolStatus {
     available: bool,
     path: Option<String>,
 }
 
 #[derive(Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
-struct ModelStatuses {
+pub(crate) struct ModelStatuses {
     transcription: Vec<ModelStatus>,
     image_segmentation: ModelStatus,
     text_embedding_config: ModelStatus,
@@ -58,20 +58,14 @@ struct ModelStatuses {
     diarization: Vec<ModelStatus>,
 }
 
-#[tauri::command]
-pub async fn get_status(app: AppHandle) -> Result<LocalResourcesStatus, AppError> {
-    Ok(crate::foundation::blocking::run(move || status(&app)).await?)
-}
-
-fn status(app: &AppHandle) -> Result<LocalResourcesStatus, String> {
+pub(crate) fn inventory(app: &AppHandle) -> Result<LocalResourceInventory, String> {
     runtimes::inference::resolve(app)?;
-    Ok(LocalResourcesStatus {
-        platform: tools::platform_directory(),
+    Ok(LocalResourceInventory {
+        platform: crate::foundation::platform_dir::platform_directory(),
         ffmpeg: tool_status_from_path(tools::resolve_ffmpeg(app)?),
         yt_dlp: tool_status_from_path(tools::resolve_yt_dlp(app)?),
         deno: tool_status_from_path(tools::resolve_deno(app)?),
         has_bundled_inference: true,
-        builtin_agent: crate::agent_runtime::runtime::status(app),
         models: model_statuses(app)?,
     })
 }

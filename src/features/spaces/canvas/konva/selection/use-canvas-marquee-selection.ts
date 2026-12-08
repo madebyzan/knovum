@@ -1,8 +1,8 @@
 import type Konva from "konva";
 import { computed, shallowRef, type Ref } from "vue";
 
-import type { CanvasRect } from "../../contracts/canvas-editor-port";
-import type { CanvasNodeLayoutV1 } from "../../schema/document";
+import type { CanvasRect } from "../../core/contracts/canvas-editor-port";
+import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import { selectionRectIntersects } from "./selection-geometry";
 
 interface CanvasMarqueeSelectionOptions {

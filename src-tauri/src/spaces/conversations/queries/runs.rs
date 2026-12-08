@@ -2,7 +2,7 @@ use crate::foundation::app_error::AppError;
 
 #[derive(serde::Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct ActiveConversationRun {
     pub run: crate::spaces::runs::RunObservation,
     pub conversation_id: String,

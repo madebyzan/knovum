@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { KnowledgeIndexState } from "../../../contracts/generated/KnowledgeIndexState";
+import type { KnowledgeIndexState } from "../../../../../shared/contracts/generated/spaces/KnowledgeIndexState";
 import { readKnowledgeIndex } from "../index-reading";
 
 function state(overrides: Partial<KnowledgeIndexState> = {}): KnowledgeIndexState {

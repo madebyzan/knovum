@@ -1,4 +1,4 @@
-import { versionedMediaSource } from "../../media/media-element-source";
+import { versionedMediaSource } from "../../../../foundation/media/media-element-source";
 import type { VideoMaterialNode } from "../material";
 import type { VideoAsset } from "../project";
 import { createAssetCache } from "./asset-cache";

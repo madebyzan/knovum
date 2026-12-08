@@ -2,7 +2,7 @@
 import { Check, Plus } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
-import { nodeIcon } from "../../canvas/presentation/node-icon";
+import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import type { SpaceQuickContextItem } from "../conversation-empty-guide";
 
 defineProps<{

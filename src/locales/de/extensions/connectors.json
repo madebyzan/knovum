@@ -1,0 +1,27 @@
+{
+  "process": {
+    "declaredCommand": "Vom Plugin angefordertes Programm",
+    "configurationRequired": "Wählen Sie ein installiertes Programm, bevor Sie diesen Connector verwenden."
+  },
+  "changes": "Das Ändern der Endpunkt- oder Autorisierungsidentität erfordert eine erneute Verbindung des Kontos und eine Überprüfung der Toolberechtigungen.",
+  "name": "Dienstname",
+  "descriptionField": "Beschreibung (optional)",
+  "discard": {
+    "title": "Steckeränderungen verwerfen?",
+    "description": "Nicht gespeicherte Änderungen an diesem Connector gehen verloren."
+  },
+  "delete": {
+    "title": "{name} löschen?",
+    "description": "Dadurch werden auch alle Verbindungen zum Dienst und seine lokalen Kontoanmeldeinformationen gelöscht."
+  },
+  "conflict": "Dieser Konnektor wurde an anderer Stelle geändert. Ihre Änderungen bleiben erhalten. Verwerfen Sie sie und öffnen Sie den Konnektor vor dem Speichern erneut.",
+  "description": "Verbinde externe Dienste und eigene MCP-Server, verwalte Konten und prüfe Werkzeugberechtigungen.",
+  "empty": {
+    "title": "Noch keine Konnektoren",
+    "description": "Füge einen eigenen MCP-Server hinzu oder installiere ein Plugin mit externen Dienstintegrationen."
+  },
+  "pluginSource": "Aus Plugin · {name}",
+  "connection": "Verbindung",
+  "access": "Zugriff",
+  "configurationRequired": "Die Verbindung dieses Konnektors ist unvollständig. Prüfe das zugehörige Plugin."
+}

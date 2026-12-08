@@ -3,10 +3,10 @@ import { expect, onTestFinished, vi } from "vitest";
 import { shallowRef } from "vue";
 import { createI18n } from "vue-i18n";
 
-import { createSpaceNode } from "../../canvas/node";
+import { createSpaceNode } from "../../canvas/core/node";
 import { useDocumentSessionStore } from "../../document-editing/document-session-store";
-import { createSpaceNotePayload } from "../../document-editing/tiptap-content";
 import { useSpaceTiptapEditor } from "../../document-editing/use-space-tiptap-editor";
+import { createSpaceNotePayload } from "../../model/tiptap-content";
 
 /** Opens one document tab of the Space "origin" and mounts its editor until the test finishes. */
 export async function openDocument(kind: "note" | "markdown" = "note") {

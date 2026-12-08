@@ -3,8 +3,8 @@ import {
   translateCanvasBounds,
   unionCanvasBounds,
   type CanvasBounds,
-} from "../../canvas-snap-geometry";
-import type { CanvasNodeFrame } from "../../schema/document";
+} from "../../core/canvas-snap-geometry";
+import type { CanvasNodeFrame } from "../../core/schema/document";
 import type { CanvasSnapGuide } from "./canvas-snapping";
 import type { CanvasTranslationSnapIndex } from "./canvas-translation-snap-index";
 import { axisSnap } from "./canvas-translation-snapping";

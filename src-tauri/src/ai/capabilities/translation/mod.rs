@@ -71,7 +71,10 @@ pub(crate) fn dubbing_batch_input(
          Do NOT include markdown code fences, preambles, or commentary. Return only the JSON array."
     );
     let text = serde_json::to_string(lines).map_err(|error| {
-        crate::foundation::app_error::AppError::new("json_error", error.to_string())
+        crate::foundation::app_error::AppError::new(
+            crate::foundation::app_error::AppErrorCode::JsonError,
+            error.to_string(),
+        )
     })?;
     Ok(TaskInput {
         purpose: crate::ai::usage::UsagePurpose::Translation,

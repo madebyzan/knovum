@@ -1,19 +1,19 @@
-import type { SpaceHistoryState } from "../../history/stack";
 import type { Space } from "../../model/space";
 import { createSpaceState } from "../../session/session-state";
 import { createSpaceSessionContext } from "../../session/space-session-composition";
-import type { SpaceSessionContext } from "../../workspace/space-session-context";
+import type { SpaceSessionContext } from "../../session/space-session-context";
 import {
   createSpaceCanvasTab,
   createSpaceEditorTab,
   type SpaceEditorTab,
   type SpaceWorkbenchTab,
-} from "../../workspace/workbench-tab";
+} from "../../session/workbench-tab";
 import {
   insertWorkbenchTab,
   selectWorkbenchTab,
   type SpaceWorkbenchTabState,
-} from "../../workspace/workbench-tab-state";
+} from "../../session/workbench-tab-state";
+import type { SpaceHistoryState } from "../../structure/history/stack";
 
 export function createTestSpace(overrides: Partial<Space> = {}): Space {
   return {

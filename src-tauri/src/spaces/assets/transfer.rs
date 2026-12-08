@@ -4,26 +4,6 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use tokio_util::sync::CancellationToken;
-
-use super::import::copy;
-
-pub(super) fn copy_then<T>(
-    source: &Path,
-    target: &Path,
-    finish: impl FnOnce() -> Result<T, String>,
-) -> Result<T, String> {
-    let transfer = copy::copy_resource(source, target, &CancellationToken::new(), |_| Ok(()))
-        .and_then(|_| finish());
-    match transfer {
-        Ok(value) => Ok(value),
-        Err(error) => match remove_path(target) {
-            Ok(()) => Err(error),
-            Err(cleanup_error) => Err(format!("{error}; cleanup also failed: {cleanup_error}")),
-        },
-    }
-}
-
 pub(super) fn imported_resource_name(source: &Path) -> Result<String, String> {
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)

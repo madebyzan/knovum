@@ -1,4 +1,4 @@
-import type { KnowledgeSearchMatch } from "../knowledge/model/schema/search-match";
+import type { KnowledgeSearchMatch } from "../model/knowledge/schema/search-match";
 
 type GlobalKnowledgeSearchMatch = KnowledgeSearchMatch & {
   kind: "content";

@@ -36,6 +36,7 @@ pub(crate) struct SchedulerHooks {
     pub(crate) execute_step: ExecuteStep,
     pub(crate) after_attempt: AfterAttempt,
     pub(crate) after_controls: AfterControls,
+    pub(crate) on_local_attempt_expired: Option<scheduler::OnLocalAttemptExpired>,
 }
 
 pub(crate) fn start(app: AppHandle, hooks: SchedulerHooks) {
@@ -94,7 +95,7 @@ async fn dispatch(
 
 async fn maintain(app: &AppHandle, hooks: SchedulerHooks) -> Result<(), String> {
     let pool = crate::spaces::db::pool(app).await?;
-    let recovery_changed = scheduler::recover(pool).await?;
+    let recovery_changed = scheduler::recover(pool, hooks.on_local_attempt_expired).await?;
     let controls_changed = scheduler::apply_requested_controls(pool).await?;
     if let Err(error) =
         (hooks.after_controls)(app, pool, recovery_changed || controls_changed).await
@@ -176,7 +177,10 @@ async fn execute_attempt(
             selected_branch,
         }) => {
             match scheduler::complete_step(pool, claim, &output, selected_branch.as_deref()).await {
-                Err(error) if error.code == "budget_exhausted" => {
+                Err(error)
+                    if error.code
+                        == crate::foundation::app_error::AppErrorCode::BudgetExhausted =>
+                {
                     scheduler::fail_step(pool, claim, &error).await
                 }
                 completion => completion,

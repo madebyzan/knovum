@@ -7,7 +7,7 @@ import UiFindBar from "../../../../shared/ui/UiFindBar.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiOutlineRail, { type UiOutlineItem } from "../../../../shared/ui/UiOutlineRail.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
-import { sanitizeCitationLinkElements } from "../../knowledge/model/citation-trigger";
+import { sanitizeCitationLinkElements } from "../../model/knowledge/citation-trigger";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceFilePayload } from "../../model/nodes/node-payload";
 import { extractDocxOutline } from "../docx-outline";

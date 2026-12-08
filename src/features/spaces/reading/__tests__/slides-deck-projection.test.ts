@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { KnowledgeChunk } from "../../knowledge/model/schema/persisted-chunk";
+import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceFilePayload } from "../../model/nodes/node-payload";
 import { projectPresentationSlides } from "../slides-deck-projection";
 

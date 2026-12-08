@@ -152,7 +152,7 @@ fn parse_status(job: JobStatusResponse) -> AppResult<VideoGenerationStatus> {
                 .and_then(|mut videos| videos.pop())
                 .ok_or_else(|| {
                     AppError::new(
-                        "invalid_response",
+                        crate::foundation::app_error::AppErrorCode::InvalidResponse,
                         "TokenHub video job finished without a URL",
                     )
                 })?;
@@ -168,7 +168,7 @@ fn parse_status(job: JobStatusResponse) -> AppResult<VideoGenerationStatus> {
             Ok(VideoGenerationStatus::Failed { error_message })
         }
         other => Err(AppError::new(
-            "invalid_response",
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
             format!("TokenHub returned an unknown video status: {other}"),
         )),
     }
@@ -176,7 +176,7 @@ fn parse_status(job: JobStatusResponse) -> AppResult<VideoGenerationStatus> {
 
 fn job_error(error: JobError) -> AppError {
     AppError::new(
-        "provider_request_failed",
+        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
         error
             .message
             .unwrap_or_else(|| "TokenHub video submission failed".to_string()),
@@ -184,7 +184,10 @@ fn job_error(error: JobError) -> AppError {
 }
 
 fn parse_err(message: impl Into<String>) -> AppError {
-    AppError::new("invalid_response", message)
+    AppError::new(
+        crate::foundation::app_error::AppErrorCode::InvalidResponse,
+        message,
+    )
 }
 
 #[cfg(test)]

@@ -33,6 +33,17 @@ pub async fn install_plugin(
     job_id: String,
     on_stage: Channel<PluginOperationStage>,
 ) -> AppResult<super::super::contracts::ExtensionChange<PluginInstallation>> {
+    install_plugin_impl(app, source, expected_digest, publication, job_id, on_stage).await
+}
+
+async fn install_plugin_impl(
+    app: AppHandle,
+    source: PluginSource,
+    expected_digest: String,
+    publication: Option<PluginPublication>,
+    job_id: String,
+    on_stage: Channel<PluginOperationStage>,
+) -> AppResult<super::super::contracts::ExtensionChange<PluginInstallation>> {
     let operation =
         PluginOperation::begin(&job_id, on_stage, &app.state::<ExtensionState>().shutdown)?;
     let (files, revision) = operation
@@ -87,6 +98,16 @@ pub async fn install_plugin(
 
 #[tauri::command]
 pub async fn update_plugin(
+    app: AppHandle,
+    plugin_id: String,
+    expected_digest: String,
+    job_id: String,
+    on_stage: Channel<PluginOperationStage>,
+) -> AppResult<super::super::contracts::ExtensionChange<PluginInstallation>> {
+    update_plugin_impl(app, plugin_id, expected_digest, job_id, on_stage).await
+}
+
+async fn update_plugin_impl(
     app: AppHandle,
     plugin_id: String,
     expected_digest: String,

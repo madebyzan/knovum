@@ -44,7 +44,7 @@ pub async fn transfer_selection<R: Runtime>(
         || target_revision != request.expected_target_edit_revision
     {
         return Err(AppError::new(
-            "space_edit_revision_conflict",
+            crate::foundation::app_error::AppErrorCode::SpaceEditRevisionConflict,
             "Cross-Space edit revision conflict",
         ));
     }

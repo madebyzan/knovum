@@ -125,6 +125,7 @@ fn item(
         render_mode: None,
         is_underline: false,
         is_strikeout: false,
+        layout_strikeout: false,
         item_type,
         mcid: None,
         baseline_shift: 0.0,

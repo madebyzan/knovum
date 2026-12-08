@@ -2,9 +2,9 @@ import { computed, shallowRef, type Ref } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
-import type { CanvasHostEvents } from "../contracts/canvas-editor";
-import type { CanvasPoint } from "../contracts/canvas-editor-port";
-import type { StructureScene } from "../document/structure-scene";
+import type { CanvasHostEvents } from "../core/contracts/canvas-editor";
+import type { CanvasPoint } from "../core/contracts/canvas-editor-port";
+import type { StructureScene } from "../core/document/structure-scene";
 import { useSectionDropPreview } from "./use-section-drop-preview";
 
 interface StructureCanvasInteractionOptions {

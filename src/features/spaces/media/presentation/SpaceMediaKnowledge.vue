@@ -9,11 +9,12 @@ import {
   useLocalModelOptions,
   useRoutedTargetOptions,
 } from "../../../../foundation/ai/use-model-choice-options";
-import type { LocalModelId } from "../../../../shared/contracts/generated/LocalModelId";
+import type { LocalModelId } from "../../../../shared/contracts/generated/ai/LocalModelId";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import SpaceNodeEnrichmentStatus from "../../enrichment/presentation/SpaceNodeEnrichmentStatus.vue";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
+import { useSpaceStore } from "../../session/space-store";
 import { useMediaKnowledge } from "../use-media-knowledge";
 import SpaceDiarizationControl from "./SpaceDiarizationControl.vue";
 import SpaceMediaChapterEditor from "./SpaceMediaChapterEditor.vue";
@@ -23,6 +24,7 @@ import SpaceTranscriptNavigator from "./SpaceTranscriptNavigator.vue";
 
 const props = defineProps<{ node: SpaceCanvasNode }>();
 const { t } = useI18n();
+const store = useSpaceStore();
 const currentNode = toRef(props, "node");
 const nodeId = computed(() => currentNode.value.id);
 const media = useMediaKnowledge(currentNode);
@@ -51,7 +53,7 @@ function runInsights(targetId?: string) {
 
 <template>
   <section>
-    <SpaceNodeEnrichmentStatus :node-id="nodeId" />
+    <SpaceNodeEnrichmentStatus :space-id="store.activeSpaceId" :node-id="nodeId" />
     <SpaceMediaLiveTranscript
       v-if="media.analysisPreview.value?.segments.length"
       :preview="media.analysisPreview.value"

@@ -2,8 +2,8 @@ import { afterEach, expect, it } from "vitest";
 import { computed } from "vue";
 
 import { ensureLocaleLoaded, i18n } from "../../../foundation/i18n/instance";
-import { imageActionHelp } from "../canvas/presentation/images/image-action-help";
-import { videoEditCommands } from "../commands/video-edit-commands";
+import { imageActionHelp } from "../image-editing/presentation/canvas/image-action-help";
+import { videoEditCommands } from "../video-editing/video-edit-commands";
 
 const originalLocale = i18n.global.locale.value;
 afterEach(() => {

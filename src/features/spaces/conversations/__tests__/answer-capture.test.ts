@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { stripCitationMarkers } from "../../knowledge/model/citation-markers";
-import { answerTitle, markdownFromAnswer, quotedFollowUp } from "../answer-capture";
+import { answerTitle, markdownFromAnswer, quotedFollowUp } from "../../model/conversations/answer-capture";
+import { stripCitationMarkers } from "../../model/knowledge/citation-markers";
 
 describe("answer capture", () => {
   it("drops citation markers, which mean nothing outside their answer", () => {

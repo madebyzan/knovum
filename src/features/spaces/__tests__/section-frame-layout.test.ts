@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { editedSectionSize, sectionSizePreset } from "../canvas/presentation/selection/section-frame-size";
+import {
+  editedSectionSize,
+  sectionSizePreset,
+} from "../canvas/workbench/presentation/selection/section-frame-size";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
 import { arrangementAvailability } from "../structure/action-availability";
 

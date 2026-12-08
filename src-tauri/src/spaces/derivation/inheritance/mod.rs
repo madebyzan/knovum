@@ -24,7 +24,7 @@
 
 use serde_json::{Map, Value};
 
-use crate::spaces::assets::enrichment::jobs::revision::visual_revision;
+use crate::spaces::enrichment::jobs::revision::visual_revision;
 
 /// Knowledge about a source's content that a derived output may keep.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

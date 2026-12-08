@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import type { AgentExtensionSelection } from "../../../../shared/contracts/generated/AgentExtensionSelection";
-import type { McpConnection } from "../../../../shared/contracts/generated/McpConnection";
+import type { AgentExtensionSelection } from "../../../../shared/contracts/generated/extensions/AgentExtensionSelection";
+import type { McpConnection } from "../../../../shared/contracts/generated/extensions/McpConnection";
 import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import ConversationConnectionSelection from "./ConversationConnectionSelection.vue";
 const selection = defineModel<AgentExtensionSelection>({ required: true });
@@ -36,7 +36,7 @@ function toggleConnection(connection: McpConnection) {
 <template>
   <section v-if="connections.length" class="space-y-1">
     <h3 class="pb-1 text-caption font-medium text-fg-tertiary">
-      {{ $t("extensions.overview.mcp") }}
+      {{ $t("extensions.overview.connectors") }}
     </h3>
     <label
       v-for="connection in connections"

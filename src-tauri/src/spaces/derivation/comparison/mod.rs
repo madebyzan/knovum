@@ -22,7 +22,7 @@ use crate::spaces::db;
 /// The picture a derivation read, as a file the renderer can show.
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct DerivationComparisonInput {
     path: String,
     /// Names the file's content.

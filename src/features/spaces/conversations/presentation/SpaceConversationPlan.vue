@@ -3,8 +3,8 @@ import { Check, Circle } from "@lucide/vue";
 import { computed } from "vue";
 import { z } from "zod";
 
-import type { AgentPlanItem } from "../../contracts/generated/AgentPlanItem";
-import type { RunEvent } from "../../contracts/generated/RunEvent";
+import type { AgentPlanItem } from "../../../../shared/contracts/generated/spaces/AgentPlanItem";
+import type { RunEvent } from "../../../../shared/contracts/generated/spaces/RunEvent";
 import SpaceConversationShimmerText from "./SpaceConversationShimmerText.vue";
 
 const props = defineProps<{ events: readonly RunEvent[]; active?: boolean }>();

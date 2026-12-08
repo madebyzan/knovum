@@ -4,7 +4,8 @@ import { computed, readonly, shallowReactive, shallowRef } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { i18n } from "../../../foundation/i18n/instance";
-import type { ImageSelection } from "../contracts/generated/ImageSelection";
+import type { ImageSelection } from "../../../shared/contracts/generated/spaces/ImageSelection";
+import { registerActiveNodeOperationProvider } from "../canvas/host/use-node-operation-gate";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../model/nodes/node-payload";
 import { useSpaceStore } from "../session/space-store";
@@ -177,4 +178,9 @@ export const useImageSelectionSessionStore = defineStore("spaces-image-selection
     cancel,
     submit,
   };
+});
+
+registerActiveNodeOperationProvider("image-selection", () => {
+  const active = useImageSelectionSessionStore().active;
+  return active ? { kind: "image-selection", nodeId: active.nodeId } : undefined;
 });

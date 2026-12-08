@@ -59,7 +59,7 @@ fn convert(bytes: &[u8], format: DocumentFormat) -> Result<Vec<u8>, String> {
     let input = DocumentInput::Pdf(super::super::input::PdfSource {
         file: DocumentFileSource {
             title: "Evidence".into(),
-            source_revision: crate::file_inspection::content_revision(&path).unwrap(),
+            source_revision: crate::foundation::file_revision::content_revision(&path).unwrap(),
             path: path.clone(),
         },
     });

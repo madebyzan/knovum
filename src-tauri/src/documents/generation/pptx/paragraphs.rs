@@ -130,7 +130,7 @@ fn append_span(output: &mut Vec<InlineContent>, original: &TextSpan, text: Strin
     span.text = text;
     span.font_size_half_pt = Some(40);
     if span.font_name.is_none() {
-        span.font_name = Some(crate::desktop::system_font::SYSTEM_SANS_FAMILY.into());
+        span.font_name = Some(crate::foundation::system_font::SYSTEM_SANS_FAMILY.into());
     }
     output.push(InlineContent::Text(span));
 }

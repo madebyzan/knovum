@@ -1,0 +1,24 @@
+{
+  "evidence-research": {
+    "name": "Bancada de pesquisa baseada em evidências",
+    "description": "Suíte de pesquisa multifluxo para espaços Knovum: síntese de evidências e resumos de decisão, auditoria de contradições entre fontes, extração de grafo de conhecimento com proveniência e matrizes comparativas estruturadas.",
+    "skills": {
+      "evidence-synthesis": {
+        "name": "Síntese de evidências e resumo de decisão",
+        "description": "Sintetiza múltiplas fontes do espaço com classificação de confiabilidade e detecção de eco em um resumo de decisão rastreável."
+      },
+      "contradiction-audit": {
+        "name": "Auditoria de contradições e checagem de fatos",
+        "description": "Audita rascunhos e notas do espaço quanto a conflitos factuais, versões superadas, desvios de escopo e inferências sem respaldo."
+      },
+      "knowledge-graph-extraction": {
+        "name": "Extração de grafo de conhecimento",
+        "description": "Extrai perguntas, evidências, afirmações, decisões e relações tipadas para a tela com proveniência verificada."
+      },
+      "comparison-matrix": {
+        "name": "Matriz comparativa estruturada",
+        "description": "Compara opções, artigos ou fornecedores lado a lado com critérios explícitos, unidades normalizadas e clareza sobre dados ausentes."
+      }
+    }
+  }
+}

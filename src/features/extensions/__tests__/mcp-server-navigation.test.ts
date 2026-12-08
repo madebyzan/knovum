@@ -22,7 +22,7 @@ it("opens an inline MCP editor and preserves dirty input when Back is cancelled,
     history: createMemoryHistory(),
     routes: [{ path: "/settings", component: AgentExtensionsSettings }],
   });
-  await router.replace("/settings?pane=extensions&extensionTab=mcp");
+  await router.replace("/settings?pane=extensions&extensionTab=connectors");
   const wrapper = mount(
     defineComponent({
       components: { RouterView },

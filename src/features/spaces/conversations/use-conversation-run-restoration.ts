@@ -2,7 +2,7 @@ import { onScopeDispose, type Ref, type ShallowRef } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { RunObservation } from "../contracts/generated/RunObservation";
+import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
 import { getConversationTaskError, listActiveConversationRuns } from "./conversation-ipc";
 import { observeConversationRun } from "./conversation-run-observation";
 import type { ConversationSelectionOptions } from "./conversation-selection";

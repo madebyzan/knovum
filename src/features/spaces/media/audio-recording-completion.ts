@@ -3,7 +3,7 @@ import {
   finishSpaceAudioRecording,
   type PersistedAudioSpaceAsset,
   type SpaceAudioRecordingSession,
-} from "./audio-recording";
+} from "../session/media/audio-recording";
 import { settleAudioRecording } from "./media-recorder-operations";
 
 export interface CompleteAudioRecordingInput {

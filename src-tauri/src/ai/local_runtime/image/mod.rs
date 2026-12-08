@@ -1,5 +1,6 @@
 use tensor::{encode_f32, read_mask, stage_tensor, valid_sha256, validate_input};
 pub(crate) mod compute;
+pub(crate) mod segmentation;
 mod session;
 mod tensor;
 pub(crate) mod text_recognition;

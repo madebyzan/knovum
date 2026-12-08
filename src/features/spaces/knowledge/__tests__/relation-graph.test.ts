@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { findSemanticRelationPath } from "../../model/knowledge/relation-graph";
 import { canonicalRelationEndpoints, type SpaceRelation } from "../../model/relations/relation";
 import { compareUtf8Binary } from "../../model/text";
-import { findSemanticRelationPath } from "../model/relation-graph";
 
 function relation(
   relationId: string,

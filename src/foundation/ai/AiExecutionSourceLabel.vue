@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { ExecutionSource } from "../../shared/contracts/generated/ExecutionSource";
+import type { ExecutionSource } from "../../shared/contracts/generated/ai/ExecutionSource";
 import { useExecutionCatalogQuery } from "./use-execution-catalog-query";
 
 const props = defineProps<{ source: ExecutionSource }>();

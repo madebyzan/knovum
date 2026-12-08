@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { transcriptFixture } from "../../__tests__/support/media-transcript-fixture";
+import type { SpaceMediaKnowledge } from "../../model/media/knowledge";
 import {
   editMediaChapter,
   editMediaSummary,
@@ -8,7 +9,6 @@ import {
   mediaKnowledgeIsStale,
   shiftMediaChapterStart,
 } from "../knowledge-editing";
-import type { SpaceMediaKnowledge } from "../schema/knowledge";
 
 function knowledge(): SpaceMediaKnowledge {
   return {

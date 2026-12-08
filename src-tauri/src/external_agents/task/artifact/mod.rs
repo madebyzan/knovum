@@ -7,7 +7,12 @@ use crate::foundation::app_error::{AppError, AppResult};
 
 #[cfg(test)]
 pub(super) fn read(root: &Path, name: &str, limit: u64) -> AppResult<Vec<u8>> {
-    let invalid = |message| AppError::new("invalid_response", message);
+    let invalid = |message| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
+            message,
+        )
+    };
     let path = artifacts::resolve(root, name).map_err(|e| {
         invalid(format!(
             "Desktop Agent did not submit a valid task result: {e}"
@@ -59,8 +64,7 @@ pub(super) fn read_media(
     }
 
     let Some((_, _, path)) = best else {
-        return Err(AppError::new(
-            "invalid_response",
+        return Err(AppError::new(crate::foundation::app_error::AppErrorCode::InvalidResponse,
             format!(
                 "Desktop Agent did not produce a valid deliverable ({preferred_name}) in its task workspace"
             ),
@@ -81,7 +85,12 @@ fn has_allowed_extension(relative_path: &str, allowed_extensions: &[&str]) -> bo
 }
 
 fn read_verified_file(path: &Path, limit: u64) -> AppResult<Vec<u8>> {
-    let invalid = |message| AppError::new("invalid_response", message);
+    let invalid = |message| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::InvalidResponse,
+            message,
+        )
+    };
     let file = fs::File::open(path).map_err(|e| invalid(e.to_string()))?;
     let metadata = file.metadata().map_err(|e| invalid(e.to_string()))?;
     if !metadata.is_file() || metadata.len() == 0 || metadata.len() > limit {
@@ -90,7 +99,7 @@ fn read_verified_file(path: &Path, limit: u64) -> AppResult<Vec<u8>> {
                 .into(),
         ));
     }
-    let revision = crate::file_inspection::content_revision(path).map_err(&invalid)?;
+    let revision = crate::foundation::file_revision::content_revision(path).map_err(&invalid)?;
     let mut bytes = Vec::new();
     file.take(limit + 1)
         .read_to_end(&mut bytes)
@@ -112,7 +121,7 @@ fn read_verified_file(path: &Path, limit: u64) -> AppResult<Vec<u8>> {
             "Desktop Agent result size changed while reading".into(),
         ));
     }
-    crate::file_inspection::verify_content_revision(path, &revision).map_err(invalid)?;
+    crate::foundation::file_revision::verify_content_revision(path, &revision).map_err(invalid)?;
     Ok(bytes)
 }
 

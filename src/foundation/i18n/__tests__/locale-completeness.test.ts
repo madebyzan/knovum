@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { difference, isPlainObject } from "es-toolkit";
 import { describe, expect, it } from "vitest";
 
-import { preferenceLocales } from "../../../shared/contracts/generated/contract-values";
-import { DYNAMIC_LOCALE_KEYS, DYNAMIC_LOCALE_KEY_PREFIXES } from "../locales/dynamic-keys";
+import { DYNAMIC_LOCALE_KEYS, DYNAMIC_LOCALE_KEY_PREFIXES } from "../../../locales/dynamic-keys";
+import { preferenceLocales } from "../../../shared/contracts/generated/core/contract-values";
 import { readAllLocaleMessages, readLocaleFragments } from "./support/read-locales";
 
 type LocaleTree = { readonly [key: string]: LocaleTree | string };
@@ -17,7 +17,7 @@ function readProductSources(): readonly string[] {
     if (!entry.isFile() || !/\.(?:ts|vue)$/u.test(entry.name)) continue;
     const normalized = join(entry.parentPath, entry.name).replaceAll("\\", "/");
     if (
-      normalized.startsWith("src/foundation/i18n/locales/") ||
+      normalized.startsWith("src/locales/") ||
       normalized.includes("/__tests__/") ||
       normalized.includes("/tests/") ||
       normalized.endsWith(".test.ts") ||
@@ -63,10 +63,17 @@ function localeModulePath(path: string) {
   return path.replace(/^.*\/locales\/[^/]+\//u, "");
 }
 
+function isSerializedValueMap(parent: string) {
+  return (
+    serializedValueMaps.has(parent) ||
+    (parent.startsWith("extensions.bundled.") && parent.endsWith(".skills"))
+  );
+}
+
 function nonCamelCaseKeys(tree: Record<string, unknown>, parent = "", keys: string[] = []) {
   for (const [key, value] of Object.entries(tree)) {
     const path = parent ? `${parent}.${key}` : key;
-    if (!serializedValueMaps.has(parent) && !/^[a-z][A-Za-z0-9]*$/u.test(key)) keys.push(path);
+    if (!isSerializedValueMap(parent) && !/^[a-z][A-Za-z0-9]*$/u.test(key)) keys.push(path);
     if (isPlainObject(value)) {
       nonCamelCaseKeys(value, path, keys);
     }

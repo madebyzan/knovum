@@ -13,7 +13,7 @@ use crate::{
         protocol::{
             control::{
                 AgentControl, AgentControlOperation, AgentExecute, AgentExecutionObservation,
-                AgentExecutionState,
+                AgentExecutionState, AgentInterrupt,
             },
             messages::{AgentInputMessage, AgentProjection, AgentProjectionRequest},
             tools::AgentToolDefinition,
@@ -183,33 +183,30 @@ async fn execute_loop(
             || outcome
                 .interrupts
                 .iter()
-                .any(|value| value["type"] == "pause")
+                .any(|interrupt| matches!(interrupt, AgentInterrupt::Pause { .. }))
         {
             paused(host).await?;
             return Ok(DriveOutcome::Paused);
         }
-        if let Some(interrupt) = outcome
+        if let Some(reason) = outcome
             .interrupts
             .iter()
-            .find(|value| value["type"] == "tool_intervention")
+            .find_map(|interrupt| match interrupt {
+                AgentInterrupt::ToolIntervention { reason, .. } => Some(reason.as_str()),
+                _ => None,
+            })
         {
-            let reason = interrupt["reason"]
-                .as_str()
-                .ok_or("agent-tool-intervention-reason-missing")?;
             set_state(host, "waiting", Some(reason)).await?;
             return Ok(DriveOutcome::Waiting);
         }
         let children = outcome
             .interrupts
             .iter()
-            .map(|value| {
-                if value["type"] != "child_run" {
-                    return Err("builtin-agent-interrupt-unsupported".to_owned());
+            .map(|interrupt| match interrupt {
+                AgentInterrupt::ChildRun { run_id } => Ok(run_id.clone()),
+                AgentInterrupt::Pause { .. } | AgentInterrupt::ToolIntervention { .. } => {
+                    Err("builtin-agent-interrupt-unsupported".to_owned())
                 }
-                value["runId"]
-                    .as_str()
-                    .map(str::to_owned)
-                    .ok_or_else(|| "builtin-agent-child-identity-missing".into())
             })
             .collect::<Result<Vec<_>, String>>()?;
         set_waiting(host).await?;

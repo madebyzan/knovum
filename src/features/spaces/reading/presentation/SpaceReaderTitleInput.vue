@@ -6,7 +6,7 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import UiInput from "../../../../shared/ui/UiInput.vue";
-import { useNodeDraft } from "../../inspection/presentation/use-node-draft";
+import { useNodeDraft } from "../../canvas/host/use-node-draft";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../session/space-store";
 

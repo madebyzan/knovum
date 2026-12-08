@@ -5,9 +5,9 @@ import { isString, uniq } from "es-toolkit";
 
 import { formatErrorDiagnostic } from "../../../foundation/errors/error-format";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { PreparedAsset as ImportedSpaceAsset } from "../contracts/generated/PreparedAsset";
-import type { PreparedSpaceImport } from "../contracts/generated/PreparedSpaceImport";
-import type { KnowledgeLocator } from "../knowledge/model/schema/chunk";
+import type { PreparedAsset as ImportedSpaceAsset } from "../../../shared/contracts/generated/spaces/PreparedAsset";
+import type { PreparedSpaceImport } from "../../../shared/contracts/generated/spaces/PreparedSpaceImport";
+import type { KnowledgeLocator } from "../model/knowledge/schema/chunk";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 
 const refreshByNodeId = new Map<string, Promise<SpaceNodePayload | undefined>>();
@@ -86,7 +86,7 @@ export function refreshSpaceAsset(spaceId: string, nodeId: string): Promise<Spac
 }
 
 export function persistSpaceImageBytes(bytes: Uint8Array): Promise<{ path: string; sourceRevision: string }> {
-  return invokeCommand("plugin:spaces|persist_clipboard_image", { bytes: Array.from(bytes) });
+  return invokeCommand("plugin:spaces|save_clipboard_image", { bytes: Array.from(bytes) });
 }
 
 export function openSpaceAsset(sourcePath: string): Promise<void> {

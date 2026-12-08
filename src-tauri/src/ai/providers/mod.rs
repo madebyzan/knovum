@@ -1,6 +1,7 @@
 use std::sync::OnceLock;
 
 pub mod dashscope;
+mod descriptors;
 pub mod doubao;
 pub mod gemini;
 pub mod grok;
@@ -11,6 +12,7 @@ pub mod minimax;
 pub mod moonshot;
 pub mod openai;
 pub mod openrouter;
+mod presets;
 pub mod qianwenai;
 pub mod reference_delivery;
 pub mod registry;

@@ -9,8 +9,8 @@ import {
   preferenceTextSizes,
   preferenceThemes,
   workbenchWidthLimits,
-} from "../../../shared/contracts/generated/contract-values";
-import type { Preferences as PersistedPreferences } from "../../../shared/contracts/generated/Preferences";
+} from "../../../shared/contracts/generated/core/contract-values";
+import type { Preferences as PersistedPreferences } from "../../../shared/contracts/generated/core/Preferences";
 
 const preferencesSchema = z
   .object({

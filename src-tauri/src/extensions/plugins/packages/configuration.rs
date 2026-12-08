@@ -53,6 +53,7 @@ pub(super) fn read(
             components.push(PluginComponent {
                 name: name.clone(),
                 kind: "mcp".into(),
+                description: None,
                 supported: true,
                 diagnostic: (server["type"] == "stdio").then(|| {
                     "requires-explicit-installed-executable-and-process-authorization".into()

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, shallowRef } from "vue";
 
 import { i18n } from "../../../foundation/i18n/instance";
-import type { UpdateState } from "../../../shared/contracts/generated/UpdateState";
+import type { UpdateState } from "../../../shared/contracts/generated/core/UpdateState";
 import WorkspaceUpdateIndicator from "../WorkspaceUpdateIndicator.vue";
 
 const storeState = vi.hoisted(() => ({

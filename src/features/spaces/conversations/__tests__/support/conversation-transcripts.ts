@@ -1,6 +1,6 @@
-import type { ConversationMessage } from "../../../contracts/generated/ConversationMessage";
-import type { ConversationMessageRole } from "../../../contracts/generated/ConversationMessageRole";
-import type { RunEvent } from "../../../contracts/generated/RunEvent";
+import type { ConversationMessage } from "../../../../../shared/contracts/generated/spaces/ConversationMessage";
+import type { ConversationMessageRole } from "../../../../../shared/contracts/generated/spaces/ConversationMessageRole";
+import type { RunEvent } from "../../../../../shared/contracts/generated/spaces/RunEvent";
 
 export function runEvent(kind: RunEvent["kind"], payload: RunEvent["payload"], sequence: number): RunEvent {
   return {

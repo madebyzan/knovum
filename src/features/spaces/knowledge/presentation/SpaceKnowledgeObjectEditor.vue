@@ -9,13 +9,13 @@ import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
+import { knowledgeObjectStatusesForType } from "../../model/knowledge/object-types";
+import { isSpaceSemanticNode } from "../../model/knowledge/semantic-node";
 import type {
   SpaceKnowledgeObjectPayload,
   SpaceKnowledgeObjectPropertyValue,
 } from "../../model/nodes/node-payload";
 import { useSpaceStore } from "../../session/space-store";
-import { knowledgeObjectStatusesForType } from "../model/object-types";
-import { isSpaceSemanticNode } from "../model/semantic-node";
 import { useSpaceObjectTypesQuery } from "../queries/use-space-object-types-query";
 import SpaceKnowledgeFieldEditor from "./SpaceKnowledgeFieldEditor.vue";
 

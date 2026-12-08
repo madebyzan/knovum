@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { KnowledgeChunk } from "../../knowledge/model/schema/persisted-chunk";
+import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import { projectDocumentBlocks } from "../document-block-projection";
 import { isSpreadsheetPayload, projectSpreadsheetSheets } from "../spreadsheet-sheet-projection";

@@ -2,8 +2,8 @@ import { warn as logWarn } from "@tauri-apps/plugin-log";
 import pLimit from "p-limit";
 
 import { spaceAssetSource, spaceCanvasOverviewSource } from "../../../assets/node-preview-source";
-import { canvasFrameBounds } from "../../canvas-snap-geometry";
-import type { CanvasBounds } from "../../canvas-snap-geometry";
+import { canvasFrameBounds } from "../../core/canvas-snap-geometry";
+import type { CanvasBounds } from "../../core/canvas-snap-geometry";
 import type { CanvasScene, CanvasSceneNode } from "../scene/canvas-scene";
 
 /** The longest side an overview image is kept at: overviews draw nodes small, never at full detail. */
@@ -103,25 +103,32 @@ async function decodeOverviewImage(source: string) {
   });
 }
 
+const MIN_OVERVIEW_IMAGE_PIXELS = 8;
+const MAX_THUMBNAIL_IMAGES = 64;
+
 export async function loadCanvasOverviewImages(
   scene: CanvasScene,
   scale: number,
   viewport: Pick<CanvasBounds, "left" | "top" | "right" | "bottom">,
 ) {
-  const candidates = scene.nodes.flatMap((sceneNode) => {
-    const { frame } = sceneNode.layout;
-    const bounds = canvasFrameBounds(frame);
-    if (
-      bounds.right < viewport.left ||
-      bounds.left > viewport.right ||
-      bounds.bottom < viewport.top ||
-      bounds.top > viewport.bottom
-    )
-      return [];
-    if (frame.width * scale < 16 || frame.height * scale < 16) return [];
-    const source = canvasOverviewImageSource(sceneNode);
-    return source ? [{ id: sceneNode.node.id, source }] : [];
-  });
+  const candidates = scene.nodes
+    .flatMap((sceneNode) => {
+      const { frame } = sceneNode.layout;
+      const bounds = canvasFrameBounds(frame);
+      if (
+        bounds.right < viewport.left ||
+        bounds.left > viewport.right ||
+        bounds.bottom < viewport.top ||
+        bounds.top > viewport.bottom
+      )
+        return [];
+      if (frame.width * scale < MIN_OVERVIEW_IMAGE_PIXELS || frame.height * scale < MIN_OVERVIEW_IMAGE_PIXELS)
+        return [];
+      const source = canvasOverviewImageSource(sceneNode);
+      return source ? [{ id: sceneNode.node.id, source, area: frame.width * frame.height }] : [];
+    })
+    .toSorted((left, right) => right.area - left.area)
+    .slice(0, MAX_THUMBNAIL_IMAGES);
   const imageByNodeId = new Map<string, ImageBitmap>();
   let unavailable = 0;
   await Promise.all(

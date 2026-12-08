@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { CanvasNodeFrame } from "../../../schema/document";
+import type { CanvasNodeFrame } from "../../../core/schema/document";
 import { frameSnapCoordinates } from "../canvas-snapping";
 import { createCanvasTranslationSnapIndex } from "../canvas-translation-snap-index";
 import { createTranslationSnapSession } from "../translation-snap-session";

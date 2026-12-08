@@ -1,5 +1,5 @@
-import type { CanvasPoint } from "../../contracts/canvas-editor-port";
-import type { CanvasNodeLayoutV1 } from "../../schema/document";
+import type { CanvasPoint } from "../../core/contracts/canvas-editor-port";
+import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 
 export type CanvasConnectorSide = "top" | "right" | "bottom" | "left";
 

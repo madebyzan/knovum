@@ -114,6 +114,14 @@ pub async fn install_update(
     service: State<'_, UpdateService>,
     version: String,
 ) -> Result<UpdateSnapshot, AppError> {
+    install_update_impl(app, service, version).await
+}
+
+async fn install_update_impl(
+    app: AppHandle,
+    service: State<'_, UpdateService>,
+    version: String,
+) -> Result<UpdateSnapshot, AppError> {
     let _operation = service
         .operation
         .try_lock()

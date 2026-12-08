@@ -2,6 +2,7 @@ import { error as logError } from "@tauri-apps/plugin-log";
 import { onScopeDispose, ref } from "vue";
 
 import { formatErrorDiagnostic } from "../../../foundation/errors/error-format";
+import { cancelSpaceAudioRecording, type SpaceAudioRecordingSession } from "../session/media/audio-recording";
 import {
   classifyAudioCaptureProblem,
   requireAudioRecordingSpace,
@@ -9,7 +10,6 @@ import {
   type AudioCaptureProblem,
 } from "./audio-permission";
 import type { AudioRecorderControllerOptions } from "./audio-recorder-options";
-import { cancelSpaceAudioRecording, type SpaceAudioRecordingSession } from "./audio-recording";
 import { completeAudioRecording } from "./audio-recording-completion";
 import { prepareAudioRecording, type PreparedAudioRecording } from "./audio-recording-start";
 import { createAudioRecordingWriter } from "./audio-recording-writer";

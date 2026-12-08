@@ -1,7 +1,7 @@
 import { computed } from "vue";
 
 import { createStructureIndex } from "../../model/structure/structure-index";
-import type { CanvasSurfaceProps } from "../contracts/canvas-surface";
+import type { CanvasSurfaceProps } from "../core/contracts/canvas-surface";
 import { useRevealedLineage } from "./scene/use-revealed-lineage";
 import { projectSelectionTransformPolicy } from "./selection/selection-transform-policy";
 import { useCanvasSelection } from "./selection/use-canvas-selection";
@@ -46,9 +46,10 @@ export function useRuntimeSelection(
         ({ id, kind }) => kind === "section" && selection.structureNodeIds.value.has(id),
       ),
   );
-  // The lineage relations the selection explains.
+  // The lineage relations the selection or focused subgraph explains.
   const lineage = useRevealedLineage({
     relations: () => props.sceneInput.relations,
+    focusNodeIds: () => props.focusNodeIds,
     nodeIds: selection.nodeIds,
     structureNodeIds: selection.structureNodeIds,
     structureIndex: projections.structureIndex,

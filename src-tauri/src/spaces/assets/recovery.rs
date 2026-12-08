@@ -3,9 +3,10 @@ use std::path::PathBuf;
 use serde_json::Value;
 use sqlx::Row;
 
-use super::{asset_directory, audio, enrichment, transfer::remove_path};
+use super::{asset_directory, audio, transfer::remove_path};
 use crate::foundation::app_error::AppError;
 use crate::spaces::db;
+use crate::spaces::enrichment;
 
 const INTERRUPTED_ASSETS: &str =
     "SELECT n.id, n.space_id, n.data FROM spaces_nodes n \

@@ -46,14 +46,17 @@ impl ImageGenerationCapability for KlingImageAdapter {
             };
             if !submission_response.status().is_success() {
                 let error_text = response::read_text(submission_response).await?;
-                return Err(AppError::new("provider_request_failed", error_text));
+                return Err(AppError::new(
+                    crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+                    error_text,
+                ));
             }
 
             let submission: Value =
                 response::read_json(submission_response, response::MAX_CONTROL_JSON_BYTES).await?;
             if submission["code"].as_i64().unwrap_or_default() != 0 {
                 return Err(AppError::new(
-                    "provider_request_failed",
+                    crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     submission["message"]
                         .as_str()
                         .unwrap_or("Kling image submission failed"),
@@ -63,7 +66,7 @@ impl ImageGenerationCapability for KlingImageAdapter {
                 .as_str()
                 .ok_or_else(|| {
                     AppError::new(
-                        "invalid_response",
+                        crate::foundation::app_error::AppErrorCode::InvalidResponse,
                         "Missing task_id in Kling image generation response",
                     )
                 })?

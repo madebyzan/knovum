@@ -7,7 +7,8 @@ use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
 use super::contracts::{ImportedMedia, MediaOrigin};
-use crate::file_inspection::{content_revision, modified_millis};
+use crate::file_inspection::modified_millis;
+use crate::foundation::file_revision::content_revision;
 use crate::media::acquisition::{
     contracts::{AcquisitionProgress, MediaKind},
     metadata::YtDlpMetadata,

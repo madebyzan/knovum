@@ -1,6 +1,6 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
 
-import type { KnowledgeChunk } from "../knowledge/model/schema/persisted-chunk";
+import type { KnowledgeChunk } from "../model/knowledge/schema/persisted-chunk";
 import type { SpaceFilePayload } from "../model/nodes/node-payload";
 
 interface PresentationSlideImage {

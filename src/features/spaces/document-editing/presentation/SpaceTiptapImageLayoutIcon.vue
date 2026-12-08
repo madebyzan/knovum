@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ImageGroupLayout } from "../../../../shared/ui/image-group-layout";
+import type { ImageGroupLayout } from "../../../../shared/rich-content/image-group-layout";
 
 type ImageLayoutIconKind = ImageGroupLayout | "merge" | "align-top" | "align-center";
 

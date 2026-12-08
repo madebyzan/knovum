@@ -1,5 +1,5 @@
 import type { StructureIndex } from "../../../model/structure/structure-index";
-import { currentSelectionRoots } from "../../selection/selection-roots";
+import { currentSelectionRoots } from "../../core/selection-roots";
 
 /** A selected container owns its descendants; they must not remain separate selected objects. */
 export function normalizeCanvasSelection(

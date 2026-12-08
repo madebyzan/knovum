@@ -15,6 +15,7 @@ const LICENSE_URL: &str =
 #[derive(
     Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS,
 )]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum SeparationVariant {
     /// Q8_0 weights: the default, a quarter the size of F16.
@@ -24,6 +25,7 @@ pub enum SeparationVariant {
 }
 
 #[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum SeparationFile {
     Weights,
@@ -31,6 +33,7 @@ pub enum SeparationFile {
 }
 
 #[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SeparationPart {
     pub variant: SeparationVariant,

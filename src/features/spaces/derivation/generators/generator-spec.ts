@@ -1,12 +1,12 @@
+import type { ImageModelSpec } from "../../../../shared/contracts/generated/ai/ImageModelSpec";
+import type { ModelSpec } from "../../../../shared/contracts/generated/ai/ModelSpec";
+import type { VideoInputMode } from "../../../../shared/contracts/generated/ai/VideoInputMode";
+import type { VideoModelSpec } from "../../../../shared/contracts/generated/ai/VideoModelSpec";
 import {
   imageAspectRatios,
   videoAspectRatios,
   videoInputModes,
-} from "../../../../shared/contracts/generated/contract-values";
-import type { ImageModelSpec } from "../../../../shared/contracts/generated/ImageModelSpec";
-import type { ModelSpec } from "../../../../shared/contracts/generated/ModelSpec";
-import type { VideoInputMode } from "../../../../shared/contracts/generated/VideoInputMode";
-import type { VideoModelSpec } from "../../../../shared/contracts/generated/VideoModelSpec";
+} from "../../../../shared/contracts/generated/core/contract-values";
 import { MAX_CREATION_SOURCES } from "../catalog/creation-source";
 import type { GeneratorKind } from "./generator-kinds";
 

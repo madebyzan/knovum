@@ -1,93 +1,68 @@
 # Contributing to Knovum
 
-## Contribution license
+Thank you for your interest in improving Knovum. Bug reports, focused feature proposals, code, translations, and documentation improvements are welcome.
 
-Unless separately agreed in writing, original contributions intentionally submitted for inclusion
-are offered under the [MIT License](LICENSE). Submit only material you have authority to license, and
-identify the source, license and required notices of any third-party material in the PR.
+For usage questions and support, see [SUPPORT.md](SUPPORT.md). For security issues, follow [SECURITY.md](SECURITY.md); do not disclose vulnerabilities publicly.
 
-## Start here
+## Before you start
 
-Read these before the first product change:
+- Search existing open and closed Issues and Discussions before opening a new topic.
+- Use the Bug Report or Feature Request form for actionable product issues. Use [Discussions](https://github.com/madebyzan/knovum/discussions) for questions and exploratory ideas.
+- For substantial product or architectural changes, open an Issue or Discussion first so the problem and intended scope can be discussed before implementation.
+- Read [AGENTS.md](AGENTS.md) for the project contract, architectural boundaries, hard red lines, and verification commands.
 
-1. `AGENTS.md`
-2. `docs/architecture.md`
-3. `docs/system-architecture.md`
-4. `docs/ui-system.md`
-5. `docs/engineering-standards.md`
-6. `docs/oss-first.md`
+## Development and verification
 
-## Local setup
+Keep pull requests focused and small enough to review. Avoid unrelated refactors, formatting churn, lockfile changes, or new dependencies.
 
-Follow `docs/installation.md`. The supported workflow is the Tauri desktop runtime; browser-only development is not a product runtime.
+Run the narrowest relevant checks while iterating:
 
 ```bash
-corepack enable
-pnpm install --frozen-lockfile
-pnpm desktop:dev
+node scripts/checks/run.mjs fast --changed
 ```
 
-Dependency changes must include the corresponding committed lockfile changes.
-
-## Feature workflow
-
-A product feature starts in `src/features/<feature>`.
-
-Before adding a non-trivial dependency or custom implementation:
-
-- write the exact requirements;
-- check stable, maintained GitHub/npm/crates.io candidates;
-- prefer an existing solution that satisfies the requirements;
-- record rejected candidates and the exact gap if custom code is required;
-- review license, release cadence, security surface, Tauri compatibility, bundle cost, and ownership.
-
-Do not add speculative engines or capabilities.
-
-## Pull requests
-
-Use `.github/PULL_REQUEST_TEMPLATE.md`. Keep one PR focused on one coherent change. Architecture, permission, schema, persistence, or dependency changes require the relevant documentation update in the same PR.
-
-Required before review:
+Before requesting review, run the full quality gate:
 
 ```bash
 pnpm check
 ```
 
-Dependency changes also run `pnpm security` (advisory audits are not a pull-request gate; see
-`docs/dependency-policy.md`).
+When a platform-specific check cannot be run locally, state that clearly in the PR and rely on the matching CI job. Do not describe an unrun check as passing.
 
-A failure that only exists on one platform is reproduced with the manual **Platform check**
-workflow, which compiles and tests one chosen platform against the cached dependencies. Iterate
-there instead of pushing commits through the full matrix.
+All architectural layering, naming, generated contracts, Tauri capabilities, SQLite migration rules, and Python packaging invariants are enforced mechanically by the repository checks. In particular:
 
-Desktop lifecycle and capability changes also require macOS and Windows smoke builds.
+- Shipped SQLite migrations are append-only. Add a new numbered migration; never edit or remove one that has shipped.
+- Generated wire contracts must be regenerated through the documented command, not hand-edited.
+- New third-party dependencies require a clear capability and maintenance rationale. See the dependency and custom-subsystem notes in the PR template.
+- Security-sensitive changes must describe their trust boundary, permissions, data exposure, and verification.
 
-## UI review
+## Pull request titles
 
-Product UI must follow `docs/ui-system.md`:
+PR titles are validated using the Conventional Commits format:
 
-- semantic Tailwind v4 tokens;
-- Reka behavior primitives;
-- no arbitrary typography/icon sizes for normal UI;
-- keyboard interaction and visible focus;
-- light/dark, text-size, density, and locale behavior verified;
-- macOS and Windows platform conventions checked separately.
+```text
+<type>(<optional-scope>): <summary>
+```
 
-## Database changes
+Allowed types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`, and `security`.
 
-Feature-owned SQLite migrations are append-only once shipped. Never edit an already released migration. Data ownership rules are in `docs/data-ownership.md`.
+Examples:
 
-## Security-sensitive changes
+- `feat(spaces): import JSON Canvas files`
+- `fix(search): preserve filters after reload`
+- `docs: clarify local model setup`
+- `chore(deps): update Rust dependencies`
+- `refactor(agent)!: replace the tool execution contract`
 
-Treat these as security review triggers:
+Use `!` before the colon to mark a breaking change. Dependabot PR titles already follow the accepted `chore(deps)` convention.
 
-- new Tauri permissions/capabilities;
-- Shell execution;
-- filesystem scope expansion;
-- HTTP/WebSocket origin expansion;
-- secrets/credential changes;
-- file-association parsing;
-- updater/signing changes;
-- new webview/window types.
+## Opening a pull request
 
-See `SECURITY.md`.
+- Explain the problem and the behavior or contract changed.
+- Link related work with GitHub keywords such as `Fixes #123` when the PR resolves an Issue.
+- Complete the repository PR template, including verification results and any relevant dependency or security analysis.
+- Include screenshots or short recordings for meaningful UI changes where they help reviewers.
+- Keep secrets, credentials, private user content, and local environment files out of commits, logs, and screenshots.
+- Respond to review comments and resolve conversations when the change has been addressed.
+
+Pull requests are admitted by the required CI checks, not by adding compatibility suppressions or ignoring failing checks. If a gate exposes a real issue, fix the root cause or explain the concrete limitation for review.

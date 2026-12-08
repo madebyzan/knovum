@@ -7,7 +7,7 @@ use crate::spaces::db;
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct DerivationSource {
     node_id: Option<String>,
     source_identity: String,

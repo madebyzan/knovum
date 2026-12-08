@@ -3,9 +3,9 @@ import { nextTick, shallowRef } from "vue";
 
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
-import type { CanvasHostEvents } from "../../contracts/canvas-editor";
-import { commandForCanvasGesture } from "../../document/structure-gesture-command";
-import type { CanvasNodeFrameUpdate, CanvasNodeLayoutV1 } from "../../schema/document";
+import type { CanvasHostEvents } from "../../core/contracts/canvas-editor";
+import { commandForCanvasGesture } from "../../core/document/structure-gesture-command";
+import type { CanvasNodeFrameUpdate, CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasDocumentModel } from "../document/canvas-document-model";
 import {
   applyCanvasGestureUpdates,

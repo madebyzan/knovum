@@ -67,11 +67,11 @@ pub(super) fn read(
     match interrupt_reason.load(Ordering::Relaxed) {
         INTERRUPT_CANCELLED => Err(AppError::cancelled("Plugin source reading was cancelled")),
         INTERRUPT_TIMEOUT => Err(AppError::new(
-            "plugin_source_timeout",
+            crate::foundation::app_error::AppErrorCode::RequestTimeout,
             "Plugin Git source reading timed out",
         )),
         INTERRUPT_SIZE_LIMIT => Err(AppError::new(
-            "package_size_limit_exceeded",
+            crate::foundation::app_error::AppErrorCode::InvalidRequest,
             "Plugin Git source exceeded the staging size limit",
         )),
         _ => object_read,

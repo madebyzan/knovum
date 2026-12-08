@@ -1,5 +1,5 @@
-import type { CanvasBackgroundPattern } from "../../shared/contracts/generated/CanvasBackgroundPattern";
-import { canvasBackgroundPatterns } from "../../shared/contracts/generated/contract-values";
+import type { CanvasBackgroundPattern } from "../../shared/contracts/generated/core/CanvasBackgroundPattern";
+import { canvasBackgroundPatterns } from "../../shared/contracts/generated/core/contract-values";
 
 export const CANVAS_PATTERN_LABEL_KEY: Readonly<Record<CanvasBackgroundPattern, string>> = {
   dots: "settings.appearance.canvas.patterns.dots",

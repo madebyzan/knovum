@@ -6,11 +6,17 @@ use tokio_util::sync::CancellationToken;
 
 use super::{ExecutionSource, TaskExecutionTarget};
 use crate::ai::{
-    capabilities::{chat, vision},
+    capabilities::{chat, response_text, vision},
     contracts::{CompletionOutput, CompletionRequest, ImageAnalysisRequest, ModelExecutionTarget},
     usage::UsagePurpose,
 };
 use crate::foundation::app_error::{AppError, AppResult};
+
+pub(crate) fn parse_json_object<T: serde::de::DeserializeOwned>(
+    raw: &str,
+) -> Result<T, serde_json::Error> {
+    response_text::parse_json_object(raw)
+}
 
 #[derive(Clone, Debug)]
 pub struct TaskInput {
@@ -24,6 +30,7 @@ pub struct TaskInput {
 }
 
 #[derive(Clone, Debug, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct TaskCompletionOutput {
     pub text: String,
@@ -53,7 +60,7 @@ pub(crate) trait TaskExecutor: Sync {
     ) -> impl std::future::Future<Output = AppResult<TaskCompletionOutput>> + Send;
     fn agent(
         &self,
-        kind: crate::ai::contracts::ExternalAgentKind,
+        kind: crate::external_agents::ExternalAgentKind,
         input: TaskInput,
         cancellation: CancellationToken,
     ) -> impl std::future::Future<Output = AppResult<TaskCompletionOutput>> + Send;
@@ -129,13 +136,20 @@ async fn execute_model_task(
 
 async fn execute_agent_task(
     app: &AppHandle,
-    kind: crate::ai::contracts::ExternalAgentKind,
+    kind: crate::external_agents::ExternalAgentKind,
     input: TaskInput,
     cancellation: CancellationToken,
     on_progress: Option<crate::external_agents::task::ProgressCallback>,
 ) -> AppResult<TaskCompletionOutput> {
+    let agent_input = crate::external_agents::task::ExternalAgentTaskInput {
+        system_prompt: input.system_prompt,
+        instruction: input.instruction,
+        text: input.text,
+        image: input.image,
+    };
     let text =
-        crate::external_agents::task::complete(app, kind, input, cancellation, on_progress).await?;
+        crate::external_agents::task::complete(app, kind, agent_input, cancellation, on_progress)
+            .await?;
     Ok(TaskCompletionOutput {
         text,
         execution_source: ExecutionSource::Agent { runtime_kind: kind },
@@ -155,7 +169,7 @@ impl TaskExecutor for ProductExecutor<'_> {
 
     async fn agent(
         &self,
-        kind: crate::ai::contracts::ExternalAgentKind,
+        kind: crate::external_agents::ExternalAgentKind,
         input: TaskInput,
         cancellation: CancellationToken,
     ) -> AppResult<TaskCompletionOutput> {
@@ -175,7 +189,7 @@ impl TaskExecutor for ProgressProductExecutor<'_> {
 
     async fn agent(
         &self,
-        kind: crate::ai::contracts::ExternalAgentKind,
+        kind: crate::external_agents::ExternalAgentKind,
         input: TaskInput,
         cancellation: CancellationToken,
     ) -> AppResult<TaskCompletionOutput> {

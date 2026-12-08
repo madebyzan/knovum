@@ -63,12 +63,18 @@ impl VideoGenerationCapability for DoubaoVideoAdapter {
                 let msg = err
                     .message
                     .unwrap_or_else(|| "Task submission failed".to_string());
-                return Err(AppError::new("provider_request_failed", msg));
+                return Err(AppError::new(
+                    crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+                    msg,
+                ));
             }
 
-            let task_id = submission_response
-                .id
-                .ok_or_else(|| AppError::new("invalid_response", "Doubao returned no task ID"))?;
+            let task_id = submission_response.id.ok_or_else(|| {
+                AppError::new(
+                    crate::foundation::app_error::AppErrorCode::InvalidResponse,
+                    "Doubao returned no task ID",
+                )
+            })?;
 
             Ok(VideoGenerationSubmission {
                 operation_id: task_id,
@@ -114,7 +120,7 @@ impl VideoGenerationCapability for DoubaoVideoAdapter {
                         .and_then(|c| c.video_url)
                         .ok_or_else(|| {
                             AppError::new(
-                                "invalid_response",
+                                crate::foundation::app_error::AppErrorCode::InvalidResponse,
                                 "Doubao task succeeded but returned no video URL",
                             )
                         })?;

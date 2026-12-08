@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { canvasRelationArrowheads } from "../canvas/konva/rendering/connector-presentation";
 import type { CanvasSceneRelation } from "../canvas/konva/scene/canvas-scene";
-import { spaceCanvasNodePresentation } from "../canvas/presentation/nodes/space-canvas-node-presentation";
-import { createSpaceNotePayload } from "../document-editing/tiptap-content";
+import { spaceCanvasNodePresentation } from "../canvas/workbench/presentation/nodes/space-canvas-node-presentation";
+import { createSpaceNotePayload } from "../model/tiptap-content";
 
 describe("Konva node presentation", () => {
   it("keeps type-specific node content", () => {

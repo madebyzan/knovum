@@ -2,7 +2,10 @@
 import { ImagePlus, Maximize2, SplitSquareVertical, Trash2 } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
-import type { EditorialSplitAlign, EditorialSplitSide } from "../../../../shared/ui/editorial-split";
+import type {
+  EditorialSplitAlign,
+  EditorialSplitSide,
+} from "../../../../shared/rich-content/editorial-split";
 import SpaceTiptapImageLayoutIcon from "./SpaceTiptapImageLayoutIcon.vue";
 
 defineProps<{

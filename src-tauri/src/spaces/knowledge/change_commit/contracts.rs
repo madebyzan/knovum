@@ -6,7 +6,7 @@ use serde_json::{Map, Value};
 #[derive(Debug, Deserialize, ts_rs::TS, schemars::JsonSchema)]
 #[serde(tag = "op", rename_all = "kebab-case", rename_all_fields = "camelCase")]
 #[ts(optional_fields = nullable)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) enum KnowledgeChange {
     CreateObject {
         temp_id: String,
@@ -62,7 +62,7 @@ pub(crate) enum KnowledgeChange {
 }
 
 #[derive(Debug, Deserialize, ts_rs::TS, schemars::JsonSchema)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct Position {
     pub(crate) x: f64,
     pub(crate) y: f64,

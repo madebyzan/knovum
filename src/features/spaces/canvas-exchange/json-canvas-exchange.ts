@@ -2,7 +2,7 @@ import { compact } from "es-toolkit";
 import { basename } from "pathe";
 
 import { decodeAppError } from "../../../foundation/errors/app-error";
-import { projectStructureScene } from "../canvas/document/structure-scene-projection";
+import { projectStructureScene } from "../canvas/core/document/structure-scene-projection";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { describeSpaceNode } from "../model/nodes/node-description";
 import type { SpaceRelation } from "../model/relations/relation";

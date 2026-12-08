@@ -22,7 +22,7 @@ vi.mock("../../../../../foundation/ai/local-model-choice", async (importOriginal
   ...(await importOriginal<typeof LocalModelChoice>()),
   preferredLocalModel: async () => "sherpaDiarization" as const,
 }));
-vi.mock("../../transcription", () => ({ requestMediaDiarization: mocks.request }));
+vi.mock("../../../session/media/transcription", () => ({ requestMediaDiarization: mocks.request }));
 vi.mock("../../../enrichment/enrichment-jobs-query", () => ({ refreshEnrichmentJobs: mocks.refresh }));
 vi.mock("../../../session/space-store", () => ({ useSpaceStore: () => ({ activeSpaceId: "space" }) }));
 vi.mock("vue-i18n", async (importOriginal) => ({
@@ -35,8 +35,7 @@ beforeEach(() => {
   mocks.readiness = shallowRef<AiReadiness>({ state: "ready" });
   mocks.admit.mockResolvedValue(true);
   mockIPC((command) => {
-    if (command !== "plugin:local-resources|get_model_catalog")
-      throw new Error(`Unexpected command: ${command}`);
+    if (command !== "plugin:local-resources|list_models") throw new Error(`Unexpected command: ${command}`);
     return [];
   });
 });
@@ -93,8 +92,7 @@ it("displays speaker count when speakers are identified", () => {
 
 it("opens a one-click popover when multiple models are downloaded and submits the chosen one", async () => {
   mockIPC((command) => {
-    if (command !== "plugin:local-resources|get_model_catalog")
-      throw new Error(`Unexpected command: ${command}`);
+    if (command !== "plugin:local-resources|list_models") throw new Error(`Unexpected command: ${command}`);
     return [
       localModelAvailability("sherpaDiarization", "speechDiarization", {
         selected: true,

@@ -5,7 +5,7 @@ import { clamp } from "es-toolkit";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { LightboxImageItem } from "../../../../shared/ui/image-group-layout";
+import type { LightboxImageItem } from "../../../../shared/rich-content/image-group-layout";
 
 const props = defineProps<{
   open: boolean;

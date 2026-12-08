@@ -9,27 +9,25 @@ pub(crate) fn plugin() -> TauriPlugin<Wry> {
             cancel,
             dismiss_transcription,
             copy_transcription,
-            get_dictation_shortcut,
-            set_dictation_shortcut,
-            reset_dictation_shortcut
+            get_shortcut,
+            set_shortcut,
+            reset_shortcut
         ])
         .build()
 }
 
 #[tauri::command]
-fn get_dictation_shortcut() -> AppResult<super::contracts::DictationShortcutStatus> {
+fn get_shortcut() -> AppResult<super::contracts::DictationShortcutStatus> {
     Err(unsupported())
 }
 
 #[tauri::command]
-fn set_dictation_shortcut(
-    _shortcut: String,
-) -> AppResult<super::contracts::DictationShortcutStatus> {
+fn set_shortcut(_shortcut: String) -> AppResult<super::contracts::DictationShortcutStatus> {
     Err(unsupported())
 }
 
 #[tauri::command]
-fn reset_dictation_shortcut() -> AppResult<super::contracts::DictationShortcutStatus> {
+fn reset_shortcut() -> AppResult<super::contracts::DictationShortcutStatus> {
     Err(unsupported())
 }
 
@@ -55,7 +53,7 @@ fn copy_transcription() -> AppResult<()> {
 
 fn unsupported() -> AppError {
     AppError::new(
-        "unsupported_device",
+        crate::foundation::app_error::AppErrorCode::UnsupportedDevice,
         "Desktop dictation is available on Apple Silicon macOS and x64 Windows",
     )
 }

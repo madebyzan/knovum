@@ -16,7 +16,7 @@ pub(crate) async fn render(
     let request = protocol::encode_request(format, source).map_err(AppError::invalid)?;
     let executable = std::env::current_exe().map_err(|_| {
         AppError::new(
-            "document_worker_failed",
+            crate::foundation::app_error::AppErrorCode::DocumentWorkerFailed,
             "Application executable is unavailable",
         )
     })?;

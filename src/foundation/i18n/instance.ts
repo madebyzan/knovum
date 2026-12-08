@@ -6,7 +6,7 @@ import {
   SUPPORTED_LOCALES,
   type Locale,
   type Messages,
-} from "./locales/locale-loader";
+} from "../../locales/locale-loader";
 
 export type AppLocale = Locale;
 

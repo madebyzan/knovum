@@ -1,6 +1,10 @@
 import { queryClient } from "../../../foundation/query/query-client";
-import type { KnowledgePeekTarget } from "./model/knowledge-peek-target";
-import type { ProvenanceSource, SpaceProvenance, SpaceProvenanceTargetKind } from "./model/provenance";
+import type { KnowledgePeekTarget } from "../model/knowledge/knowledge-peek-target";
+import type {
+  ProvenanceSource,
+  SpaceProvenance,
+  SpaceProvenanceTargetKind,
+} from "../model/knowledge/provenance";
 import {
   createProvenance,
   revokeProvenance,

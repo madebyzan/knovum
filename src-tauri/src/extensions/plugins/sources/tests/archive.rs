@@ -62,7 +62,10 @@ fn cancelled_archive_extraction_does_not_read_content() {
     let cancellation = CancellationToken::new();
     cancellation.cancel();
     let error = archive::extract(package(&[("resource", b"content")]), &cancellation).unwrap_err();
-    assert_eq!(error.code, "cancelled");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::Cancelled
+    );
     assert_eq!(error.message, "Plugin source reading was cancelled");
 }
 
@@ -76,7 +79,10 @@ fn cancelled_directory_read_returns_a_stable_error_code() {
 
     let error = directory_files(&root, &cancellation).unwrap_err();
 
-    assert_eq!(error.code, "cancelled");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::Cancelled
+    );
     assert_eq!(error.message, "Plugin source reading was cancelled");
     std::fs::remove_dir_all(root).unwrap();
 }

@@ -23,6 +23,7 @@ from langgraph.types import Command, interrupt
 
 from knovum_agent_runtime.contracts.generated.control import AgentExecutionIdentity
 from knovum_agent_runtime.contracts.generated.tools import AgentToolAdmission
+from knovum_agent_runtime.contracts.values import RESEARCH_EXCLUDED_TOOLS
 from knovum_agent_runtime.projection import ProjectionPublisher
 from knovum_agent_runtime.transport import Peer
 
@@ -66,11 +67,10 @@ class ControlMiddleware(AgentMiddleware[CheckpointState, ExecutionContext]):
         handler: Callable[[ModelRequest[ExecutionContext]], Awaitable[ModelResponse[Any]]],
     ) -> ExtendedModelResponse[Any]:
         if self.read_only:
-            excluded = {"write_file", "edit_file", "delete", "execute", "task", "write_todos"}
             tools = [
                 tool
                 for tool in request.tools
-                if (tool.name if isinstance(tool, BaseTool) else tool["name"]) not in excluded
+                if (tool.name if isinstance(tool, BaseTool) else tool["name"]) not in RESEARCH_EXCLUDED_TOOLS
             ]
             request = request.override(tools=tools)
         response = await handler(request)

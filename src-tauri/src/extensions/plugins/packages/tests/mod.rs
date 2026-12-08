@@ -161,12 +161,25 @@ fn bundled_evidence_research_plugin_is_valid_standard_package() {
     .unwrap();
     let reviewed = super::inspect(&files, "builtin".into()).unwrap();
     assert_eq!(reviewed.inspection.manifest.name, "evidence-research");
-    assert_eq!(reviewed.skills.len(), 1);
+    let skill_names: Vec<_> = reviewed
+        .skills
+        .iter()
+        .map(|skill| skill.name.as_str())
+        .collect();
+    assert_eq!(
+        skill_names,
+        vec![
+            "comparison-matrix",
+            "contradiction-audit",
+            "evidence-synthesis",
+            "knowledge-graph-extraction",
+        ]
+    );
     assert!(reviewed
         .inspection
         .components
         .iter()
-        .all(|component| component.supported));
+        .all(|component| component.supported && component.description.is_some()));
     assert!(reviewed
         .skills
         .iter()

@@ -27,6 +27,13 @@ pub async fn create_mcp_connection(
 #[tauri::command]
 pub async fn update_mcp_connection(
     app: AppHandle,
+    connection: McpConnection,
+) -> AppResult<McpConnection> {
+    update_mcp_connection_impl(app, connection).await
+}
+
+async fn update_mcp_connection_impl(
+    app: AppHandle,
     mut connection: McpConnection,
 ) -> AppResult<McpConnection> {
     if connection.name.trim().is_empty() {

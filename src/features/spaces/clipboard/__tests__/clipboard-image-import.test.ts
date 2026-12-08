@@ -33,7 +33,7 @@ describe("clipboard image import", () => {
       sourceRevision: "sha256:image",
     });
     expect(mocks.readImageBinary).toHaveBeenCalledWith("Uint8Array");
-    expect(mocks.invoke).toHaveBeenCalledWith("plugin:spaces|persist_clipboard_image", {
+    expect(mocks.invoke).toHaveBeenCalledWith("plugin:spaces|save_clipboard_image", {
       bytes: [137, 80, 78, 71],
     });
   });

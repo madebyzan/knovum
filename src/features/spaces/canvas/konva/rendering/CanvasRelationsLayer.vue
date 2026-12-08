@@ -5,22 +5,34 @@ import { Arrow as KonvaArrow, type VueKonvaRef } from "vue-konva/core";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Arrow";
 
-import type { CanvasPalette } from "../../use-canvas-palette";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasConnectorDraft } from "../interaction/connector-gesture-controller";
 import type { CanvasSceneRelation } from "../scene/canvas-scene";
+import { canvasFocusRelationOpacity } from "../scene/focus-dimming";
 import { draftRelationPath } from "../scene/relation-path";
 import { KonvaCanvasLayer } from "./canvas-render-layer";
 import CanvasRelationShape from "./CanvasRelationShape.vue";
 
-defineProps<{
+const props = defineProps<{
   interactive: boolean;
   connectorDraft: CanvasConnectorDraft | undefined;
   palette: CanvasPalette;
   relations: readonly CanvasSceneRelation[];
   relationPreviewById: ReadonlyMap<string, CanvasSceneRelation>;
+  focusNodeIds: ReadonlySet<string>;
+  selectedNodeIds: ReadonlySet<string>;
   selectedRelationIds: ReadonlySet<string>;
   zoom: number;
 }>();
+
+function relationOpacity(relation: CanvasSceneRelation) {
+  return canvasFocusRelationOpacity(
+    relation,
+    props.focusNodeIds,
+    props.selectedNodeIds,
+    props.selectedRelationIds.has(relation.key),
+  );
+}
 const emit = defineEmits<{ pointerDown: [relationIds: readonly string[], event: PointerEvent] }>();
 const relationsLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("relationsLayer");
 
@@ -48,6 +60,7 @@ watch(relationsLayer, syncRelationsCanvas, { flush: "post" });
       :source-relation="relation"
       :palette="palette"
       :relation-preview-by-id="relationPreviewById"
+      :opacity="relationOpacity(relation)"
       :selected="selectedRelationIds.has(relation.key)"
       :zoom="zoom"
       @pointer-down="(relationIds, event) => emit('pointerDown', relationIds, event)"

@@ -9,7 +9,10 @@ use super::parse_status;
 fn recognizes_processing_and_rejects_unknown_status() {
     assert!(parse_status("processing", &serde_json::json!({})).is_ok());
     let error = parse_status("paused", &serde_json::json!({})).unwrap_err();
-    assert_eq!(error.code, "invalid_response");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::InvalidResponse
+    );
 }
 
 #[test]
@@ -64,7 +67,10 @@ fn classic_models_refuse_a_reference_list_instead_of_dropping_it() {
         }),
     )
     .expect_err("text2video and image2video publish no reference-list field");
-    assert_eq!(error.code, "capability_not_supported");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::CapabilityNotSupported
+    );
 }
 
 #[test]

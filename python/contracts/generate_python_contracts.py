@@ -20,6 +20,7 @@ AGENT_RUNTIME_CONTRACT_MODULES = {
         "AgentPruneThreads",
         "AgentExecutionObservation",
         "AgentExecutionState",
+        "AgentInterrupt",
     },
     "messages": {
         "AgentContentPart",

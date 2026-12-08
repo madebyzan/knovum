@@ -51,7 +51,7 @@ pub struct UpdateNodesRequest {
 
 #[derive(Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct CommittedNodeContent {
     pub id: String,
     #[ts(type = "unknown")]
@@ -63,7 +63,7 @@ pub struct CommittedNodeContent {
 /// caller already holds everything else, so nothing about the rest of the Space is reloaded.
 #[derive(Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct CreatedNodes {
     pub edit_revision: i64,
     pub nodes: Vec<CommittedNodeContent>,
@@ -71,7 +71,7 @@ pub struct CreatedNodes {
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct UpdateNodesResponse {
     pub nodes: Vec<CommittedNodeContent>,
     pub edit_snapshot: Option<SpaceEditSnapshotResponse>,
