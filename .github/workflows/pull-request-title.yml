@@ -1,0 +1,37 @@
+name: Pull request title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  title:
+    name: Conventional pull request title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate title
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const title = context.payload.pull_request.title;
+            const pattern = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|security)(\([a-z0-9][a-z0-9._/-]*\))?!?: \S.*$/;
+
+            if (!pattern.test(title)) {
+              core.setFailed([
+                "Pull request title must follow Conventional Commits.",
+                "",
+                "Use: <type>(<optional-scope>): <summary>",
+                "",
+                "Allowed types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert, security.",
+                "Examples:",
+                "  feat(spaces): import JSON Canvas files",
+                "  fix(search): preserve filters after reload",
+                "  docs: clarify local model setup",
+                "  chore(deps): update Rust dependencies",
+                "  refactor(agent)!: replace the tool execution contract",
+              ].join("\n"));
+            }
