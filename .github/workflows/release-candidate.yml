@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-candidate-${{ github.ref }}
@@ -18,26 +18,60 @@ jobs:
   prepare:
     name: Validate release metadata
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       notes: ${{ steps.notes.outputs.body }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Require a release commit on main
         if: github.event_name == 'push'
         run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: ">=22.23.4 <23"
-      - name: Validate the tag and read its reviewed release notes
+      - name: Validate the tag and format its release notes
         id: notes
         if: github.event_name == 'push'
+        env:
+          REPOSITORY: ${{ github.repository }}
+          TAG_NAME: ${{ github.ref_name }}
         run: |
-          notes="$(node --input-type=module --eval 'import { releaseNotesPath } from "./scripts/desktop/packaging-policy.mjs"; process.stdout.write(releaseNotesPath(process.cwd(), process.env.GITHUB_REF_NAME));')"
+          notes_path="$(node --input-type=module --eval 'import { releaseNotesPath } from "./scripts/desktop/packaging-policy.mjs"; process.stdout.write(releaseNotesPath(process.cwd(), process.env.TAG_NAME));')"
+          prev_tag="$(git describe --tags --abbrev=0 "${TAG_NAME}^" --match "v*" 2>/dev/null || true)"
+          python3 - "$notes_path" "$REPOSITORY" "$TAG_NAME" "$prev_tag" <<'PY' > "$RUNNER_TEMP/release-notes.md"
+          import re
+          import sys
+          from pathlib import Path
+
+          notes_path, repo, tag, prev_tag = sys.argv[1:5]
+          body = Path(notes_path).read_text(encoding="utf-8").strip()
+          # Strip redundant top-level "# Knovum ..." heading because GitHub already displays releaseName.
+          body = re.sub(r"^#\s+Knovum\s+v?[0-9]+\.[0-9]+\.[0-9]+\s*\n+", "", body)
+
+          downloads = """
+          ## Downloads
+
+          | Platform | Architecture | Installer |
+          | :--- | :--- | :--- |
+          | **macOS** | Apple Silicon (M1–M4) | `*_aarch64.dmg` |
+          | **macOS** | Intel | `*_x64.dmg` |
+          | **Windows** | 64-bit (Windows 10 / 11) | `*-setup.exe` |
+
+          > `.app.tar.gz`, `.sig`, and `latest.json` are signed auto-updater artifacts used by Knovum's built-in updater.
+          """.strip()
+
+          sections = [body, downloads]
+          if prev_tag:
+              sections.append(f"**Full Changelog**: https://github.com/{repo}/compare/{prev_tag}...{tag}")
+
+          print("\n\n".join(sections))
+          PY
           {
             echo 'body<<KNOVUM_RELEASE_NOTES'
-            cat "$notes"
+            cat "$RUNNER_TEMP/release-notes.md"
             echo
             echo KNOVUM_RELEASE_NOTES
           } >> "$GITHUB_OUTPUT"
@@ -45,6 +79,8 @@ jobs:
   build:
     name: Package ${{ matrix.platform }}
     needs: prepare
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       # Tag releases serialize only because tauri-action updates one shared latest.json;
@@ -67,7 +103,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       # The quality workflow gates this commit on main across all three platforms before a tag can
@@ -111,7 +147,7 @@ jobs:
         env:
           KNOVUM_ANALYTICS_ENDPOINT: ${{ vars.KNOVUM_ANALYTICS_ENDPOINT }}
         run: pnpm package --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: github.event_name == 'workflow_dispatch'
         with:
           name: qa-${{ matrix.target }}
