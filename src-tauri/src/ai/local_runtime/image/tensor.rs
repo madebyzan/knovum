@@ -25,8 +25,11 @@ pub(super) fn read_mask(
         return Err("invalid_output: image segmentation mask digest differs".into());
     }
     let mask = bytes
-        .chunks_exact(4)
-        .map(|chunk| f32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .copied()
+        .map(f32::from_le_bytes)
         .collect::<Vec<_>>();
     if mask.iter().any(|value| !value.is_finite()) {
         return Err("invalid_output: image segmentation mask contains non-finite values".into());

@@ -20,8 +20,10 @@ pub(super) fn speech_span(pcm: &[u8], sample_rate: u32) -> Result<Range<usize>, 
     let frame = frame_bytes(sample_rate, FRAME_MS)?;
     let speaking = |window: &&[u8]| {
         window
-            .chunks_exact(4)
-            .any(|sample| sample_peak(sample) >= SILENCE_PEAK)
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .any(|&sample| sample_peak(sample) >= SILENCE_PEAK)
     };
     let frames = pcm.chunks(frame).collect::<Vec<_>>();
     let first = frames
@@ -47,8 +49,8 @@ fn frame_bytes(sample_rate: u32, duration_ms: u64) -> Result<usize, String> {
         .map_err(|_| "invalid_output: synthesis sample rate is invalid".into())
 }
 
-fn sample_peak(sample: &[u8]) -> f32 {
-    f32::from_le_bytes([sample[0], sample[1], sample[2], sample[3]]).abs()
+fn sample_peak(sample: [u8; 4]) -> f32 {
+    f32::from_le_bytes(sample).abs()
 }
 
 #[cfg(test)]
