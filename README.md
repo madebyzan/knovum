@@ -134,6 +134,13 @@ You can also hand a task to a desktop Agent that brings its own credentials. Key
 
 **[Download the latest release](https://github.com/madebyzan/knovum/releases/latest)**
 
+On macOS you can install from the Homebrew tap instead:
+
+```bash
+brew tap madebyzan/knovum
+brew install --cask knovum
+```
+
 Builds are not yet notarized by Apple or Authenticode-signed, so macOS and Windows ask you to confirm the first launch. Updates after that are delivered in the app and verified against the release signature. Linux and Windows on ARM are not supported yet.
 
 **A simple way to start:** create a Space, add two or three sources you are already working with, and write down one question you want to answer. Add an AI connection in Settings when you want AI-generated answers or content.

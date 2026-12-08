@@ -134,6 +134,13 @@ Knovum 通过仅限本机回环的 MCP 服务器，向兼容的桌面 Agent 提�
 
 **[下载最新版本](https://github.com/madebyzan/knovum/releases/latest)**
 
+macOS 也可以通过 Homebrew 安装：
+
+```bash
+brew tap madebyzan/knovum
+brew install --cask knovum
+```
+
 目前安装包尚未经过 Apple 公证或 Authenticode 签名，因此首次启动时 macOS 和 Windows 会请你确认。之后的更新在应用内完成，并按发布签名校验。暂不支持 Linux 和 Windows on ARM。
 
 **推荐的第一次尝试：** 新建一个 Space，加入两三份你正在处理的资料，再写下一条想要回答的问题。需要 AI 生成回答或内容时，再到设置中添加 AI 连接。
