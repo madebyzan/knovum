@@ -26,7 +26,7 @@ test("extractPrReleaseNotes reads only the canonical ## Release notes section", 
   assert.deepEqual(extractPrReleaseNotes("## Summary\nNo release notes section.\n"), []);
 });
 
-test("composeReleaseNotes produces Zed-style sections and keeps updater notes free of Full Changelog", () => {
+test("composeReleaseNotes produces structured sections and keeps updater notes free of Full Changelog", () => {
   const rendered = composeReleaseNotes({
     repository: "madebyzan/knovum",
     tag: "v0.6.0",

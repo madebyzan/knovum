@@ -14,7 +14,7 @@ Scripts are organized by single responsibility across four domains plus one cros
   - `refresh-dependabot-lock.mjs`: Cargo lockfile refresher deriving exact-pinned crates from `src-tauri/crates/inference-worker/Cargo.toml`.
 - `scripts/desktop/` — desktop Tauri compilation, signing, packaging, and bundle verification (`tauri.mjs`, `cargo.mjs`, `options.mjs`, `package.mjs`, `packaging-policy.mjs`, `artifacts.mjs`, `resources.mjs`, `signing.mjs`, `windows-package-verification.mjs`) plus unit tests.
 - `scripts/release/` — release notes and publication assembly (GitHub Releases is the single source of truth):
-  - `release-notes.mjs`: Zed-style release notes generator (`generate` strictly from merged PR `## Release notes` sections) and published-release updater sync (`sync-updater` keeps `latest.json` and `SHA256SUMS.txt` aligned with the final GitHub Release body).
+  - `release-notes.mjs`: structured release notes generator (`generate` strictly from merged PR `## Release notes` sections) and published-release updater sync (`sync-updater` keeps `latest.json` and `SHA256SUMS.txt` aligned with the final GitHub Release body).
   - `release-manifest.mjs`: multi-platform bundle normalizer, Tauri v2 `latest.json` builder, and `SHA256SUMS.txt` generator.
 - `scripts/contracts.mjs` — cross-stack Rust-to-TypeScript/Python contract generation (`pnpm contracts:generate`) and drift check (`pnpm check:contracts`).
 

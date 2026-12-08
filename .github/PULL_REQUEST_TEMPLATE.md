@@ -12,7 +12,7 @@ Describe the problem and the behavior, user experience, or internal contract cha
 ## Release notes
 
 <!--
-Write one or more user-facing bullets in Zed style (start with Added, Improved, Reduced, Changed, Removed, Updated, or Fixed),
+Write one or more concise user-facing bullets (start with Added, Improved, Reduced, Changed, Removed, Updated, or Fixed),
 or write `N/A` for internal-only changes. Prefix feature bullets with an area tag:
   - [Spaces & Canvas] Added ...
   - [AI & Agents] Improved ...

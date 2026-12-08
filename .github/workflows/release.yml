@@ -46,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       # Platform builds run in parallel and upload signed bundles; the publish job assembles
-      # Zed-style notes from merged PRs, builds latest.json and SHA256SUMS.txt, and creates one
+      # structured release notes from merged PRs, builds latest.json and SHA256SUMS.txt, and creates one
       # atomic draft release.
       max-parallel: 3
       matrix:
@@ -144,7 +144,7 @@ jobs:
         with:
           pattern: release-*
           path: ${{ runner.temp }}/release-artifacts
-      - name: Generate Zed-style release notes from merged pull requests
+      - name: Generate structured release notes from merged pull requests
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPOSITORY: ${{ github.repository }}
