@@ -1,4 +1,4 @@
-import type { SpaceTranscriptSegment } from "./schema/transcript";
+import type { SpaceTranscriptSegment } from "../model/media/transcript";
 
 export type TranscriptCueRun =
   | { kind: "gap"; key: string; text: string }

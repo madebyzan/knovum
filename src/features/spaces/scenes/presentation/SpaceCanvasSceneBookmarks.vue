@@ -4,7 +4,7 @@ import { nextTick, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import type { SpaceScene } from "../scene";
+import type { SpaceScene } from "../../model/scenes/scene";
 import SpaceCanvasSceneBookmark from "./SpaceCanvasSceneBookmark.vue";
 
 const { activeSceneId, recentSceneId, saving, scenes } = defineProps<{

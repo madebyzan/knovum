@@ -3,35 +3,39 @@ import { useQuery } from "@tanstack/vue-query";
 import { TabsRoot, TabsList, TabsTrigger, TabsContent } from "reka-ui";
 import { computed } from "vue";
 
-import { skillQuery } from "../../foundation/extensions/extension-query";
 import UiSearchInput from "../../shared/ui/UiSearchInput.vue";
-import AppSettings from "./apps/components/AppSettings.vue";
-import McpSettings from "./connections/components/McpSettings.vue";
-import { isAppConnector, ownerPlugin } from "./connectors/app-connector";
-import { useExtensionInventory } from "./connectors/use-extension-inventory";
+import { skillQuery } from "./extension-queries";
+import ConnectorsSettings from "./integrations/presentation/ConnectorsSettings.vue";
+import { useExtensionInventory } from "./integrations/use-extension-inventory";
 import { EXTENSION_TABS } from "./navigation/extension-destination";
 import { useExtensionNavigation } from "./navigation/use-extension-navigation";
-import PluginSettings from "./plugins/components/PluginSettings.vue";
-import SkillSettings from "./skills/components/SkillSettings.vue";
+import PluginSettings from "./plugins/presentation/PluginSettings.vue";
+import SkillSettings from "./skills/presentation/SkillSettings.vue";
 
 const { activeTab, extensionId, connectorId, action, isBrowsing, search, error, navigate, selectTab } =
   useExtensionNavigation();
 const { plugins, connectors, connections, pluginById } = useExtensionInventory();
 const skills = useQuery(skillQuery);
-const counts = computed(() => ({
-  plugins: plugins.data.value?.length,
-  apps: connectors.data.value?.filter((connector) =>
-    isAppConnector(connector, ownerPlugin(connector, pluginById.value)),
-  ).length,
-  skills: skills.data.value?.filter((skill) => !skill.pluginId).length,
-  mcp: connections.data.value?.filter((connection) =>
-    connectors.data.value?.some(
-      (connector) =>
-        connector.id === connection.connectorId &&
-        !isAppConnector(connector, ownerPlugin(connector, pluginById.value)),
-    ),
-  ).length,
-}));
+const counts = computed(() => {
+  const pluginConnectorCount =
+    connectors.data.value?.filter(
+      (connector) => connector.pluginId !== null && pluginById.value.has(connector.pluginId),
+    ).length ?? 0;
+  const standaloneConnectionCount =
+    connections.data.value?.filter((connection) =>
+      connectors.data.value?.some(
+        (connector) => connector.id === connection.connectorId && connector.pluginId === null,
+      ),
+    ).length ?? 0;
+  return {
+    plugins: plugins.data.value?.length,
+    skills: skills.data.value?.filter((skill) => !skill.pluginId).length,
+    connectors:
+      connectors.data.value !== undefined && connections.data.value !== undefined
+        ? pluginConnectorCount + standaloneConnectionCount
+        : undefined,
+  };
+});
 </script>
 
 <template>
@@ -73,17 +77,12 @@ const counts = computed(() => ({
         ><PluginSettings :search="search" :plugin-id="extensionId" :action="action" @navigate="navigate"
       /></TabsContent>
       <TabsContent
-        value="apps"
-        class="outline-none focus-visible:outline-2 focus-visible:outline-stroke-focus"
-        ><AppSettings :search="search" :connector-id="connectorId" @navigate="navigate"
-      /></TabsContent>
-      <TabsContent
         value="skills"
         class="outline-none focus-visible:outline-2 focus-visible:outline-stroke-focus"
         ><SkillSettings :search="search" :skill-id="extensionId" @navigate="navigate"
       /></TabsContent>
-      <TabsContent value="mcp" class="outline-none"
-        ><McpSettings
+      <TabsContent value="connectors" class="outline-none"
+        ><ConnectorsSettings
           :search="search"
           :connection-id="extensionId"
           :connector-id="connectorId"

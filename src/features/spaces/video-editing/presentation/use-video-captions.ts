@@ -1,13 +1,13 @@
-import { open } from "@tauri-apps/plugin-dialog";
 import { sortBy } from "es-toolkit";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { openDesktopFileDialog as open } from "../../../../foundation/desktop/dialogs";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { systemSansFamily } from "../../../../foundation/typography/system-font";
-import { safeExportFileName } from "../../assets/export/naming";
-import { saveSpaceTextFile } from "../../assets/export/text";
+import { systemSansFamily } from "../../../../foundation/preferences/system-font";
+import { safeExportFileName } from "../../export/naming";
+import { saveSpaceTextFile } from "../../export/text";
 import { formatSubtitleSrt, formatSubtitleVtt, parseSubtitleCues } from "../../media/subtitle-codec";
 import { readSubtitleFile } from "../../media/subtitle-io";
 import {

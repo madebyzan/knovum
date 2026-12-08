@@ -1,0 +1,40 @@
+name: Setup Node.js and pnpm
+description: >
+  Single source of truth for the CI Node.js toolchain, Corepack-managed pnpm activation,
+  pnpm store caching, and locked workspace dependency installation.
+
+inputs:
+  pnpm:
+    description: Enable pnpm through Corepack without necessarily installing workspace dependencies.
+    default: "false"
+  install:
+    description: Install locked workspace dependencies via pnpm. Implies enabling pnpm.
+    default: "false"
+  cache:
+    description: Restore and save the pnpm store cache when installing dependencies.
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      with:
+        node-version: ">=22.23.4 <23"
+    - name: Enable pnpm and resolve store path
+      id: pnpm-store
+      if: ${{ inputs.pnpm == 'true' || inputs.install == 'true' }}
+      shell: bash
+      run: |
+        corepack enable
+        echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      if: ${{ inputs.install == 'true' && inputs.cache == 'true' }}
+      with:
+        path: ${{ steps.pnpm-store.outputs.path }}
+        key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-pnpm-store-
+    - name: Install locked workspace dependencies
+      if: ${{ inputs.install == 'true' }}
+      shell: bash
+      run: pnpm install --frozen-lockfile

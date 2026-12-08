@@ -1,8 +1,8 @@
 import { onBeforeUnmount, onMounted, shallowRef, type Ref } from "vue";
 import { toast } from "vue-sonner";
 
+import { isFileDropInside, listenForFileDrops } from "../../../../foundation/desktop/file-drop";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { isFileDropInside, listenForFileDrops } from "../../../../foundation/file-drop/events";
 import { createAsyncDisposer } from "../../../../foundation/lifecycle/async-disposer";
 
 interface ConversationFileDropOptions {

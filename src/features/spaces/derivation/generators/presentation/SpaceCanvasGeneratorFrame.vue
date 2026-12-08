@@ -3,12 +3,12 @@ import { CircleAlert } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { runStateLabelKey } from "../../../../../foundation/runs/run-state-label";
 import UiActivityMark from "../../../../../shared/ui/UiActivityMark.vue";
 import UiShimmerText from "../../../../../shared/ui/UiShimmerText.vue";
-import { getCanvasEditorSession } from "../../../canvas/editor-session";
-import { nodeIcon } from "../../../canvas/presentation/node-icon";
-import SpaceCanvasWorkEffect from "../../../canvas/presentation/nodes/SpaceCanvasWorkEffect.vue";
-import { runStateLabelKey } from "../../../runs/run-state-label";
+import { nodeIcon } from "../../../canvas/host/presentation/node-icon";
+import SpaceCanvasWorkEffect from "../../../canvas/host/presentation/nodes/SpaceCanvasWorkEffect.vue";
+import { getCanvasEditorSession } from "../../../session/canvas/editor-session";
 import { generatorFrame, type CanvasGenerator } from "../canvas-generator";
 import { GENERATOR_KINDS } from "../generator-kinds";
 import { useCanvasGeneratorStore } from "../generator-store";

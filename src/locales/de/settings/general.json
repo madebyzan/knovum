@@ -1,0 +1,40 @@
+{
+  "backToApp": "Zurück zur App",
+  "search": "Sucheinstellungen…",
+  "noResults": "Keine passenden Einstellungen gefunden.",
+  "load": {
+    "failure": {
+      "title": "Einstellungen konnten nicht geladen werden",
+      "description": "Die gespeicherten Daten sind mit dem aktuellen Format nicht kompatibel. Versuchen Sie es noch einmal oder setzen Sie diesen Abschnitt zurück."
+    }
+  },
+  "reset": {
+    "action": "Abschnitt zurücksetzen",
+    "confirmation": "Gespeicherte Einstellungen in diesem Abschnitt zurücksetzen? Dies kann nicht rückgängig gemacht werden."
+  },
+  "about": {
+    "title": "Über",
+    "author": "Autor",
+    "description": "Versions- und Systeminformationen.",
+    "version": {
+      "value": "Version {version}",
+      "loading": "Leseversion…"
+    }
+  },
+  "groups": {
+    "general": "Allgemein",
+    "ai": "AI",
+    "integrations": "Integrationen",
+    "data": "Daten & Archive",
+    "information": "Information"
+  },
+  "saveFailed": "Die Einstellungen konnten nicht gespeichert werden",
+  "analytics": {
+    "title": "Nutzungsanalyse",
+    "description": "Standardmäßig aktiviert. Knovum sendet höchstens ein App-Start-Ereignis pro UTC-Tag. Du kannst die Analyse jederzeit deaktivieren.",
+    "enabled": "Nutzungsanalyse teilen",
+    "privacy": "Das Ereignis enthält nur eine zufällige Installations-ID, die App-Version, die Plattform und den Ereignisnamen. Spaces, Dateien, Notizen, Suchanfragen und KI-Inhalte werden nicht übertragen.",
+    "notConfigured": "Für diesen Build ist kein Analyse-Endpunkt konfiguriert. Es wurden keine Ereignisse gesendet.",
+    "unavailable": "Die Nutzungsanalyse ist vorübergehend nicht verfügbar. Knovum funktioniert weiterhin normal."
+  }
+}

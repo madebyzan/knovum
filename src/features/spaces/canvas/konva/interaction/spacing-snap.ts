@@ -4,7 +4,7 @@ import {
   boundsStart,
   translateCanvasBounds,
   type CanvasBounds,
-} from "../../canvas-snap-geometry";
+} from "../../core/canvas-snap-geometry";
 import type { CanvasSnapGuide } from "./canvas-snapping";
 import type { CanvasTranslationSnapIndex } from "./canvas-translation-snap-index";
 import { nearestSpacingNeighbor } from "./spacing-neighbor";

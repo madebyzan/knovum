@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { CANVAS_FIT_MAX_ZOOM } from "../../../canvas-zoom";
+import { CANVAS_FIT_MAX_ZOOM } from "../../../core/canvas-zoom";
 import { revealCanvasLayouts } from "../canvas-editor-navigation";
 
 describe("canvas editor navigation", () => {

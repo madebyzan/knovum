@@ -91,14 +91,14 @@ async fn render(
     let revision = data["sourceRevision"]
         .as_str()
         .ok_or("Selected image has no asset revision")?;
-    crate::file_inspection::verify_content_revision(path, revision)?;
+    crate::foundation::file_revision::verify_content_revision(path, revision)?;
     let source = path.to_owned();
     let edit = data.get("imageEdit").cloned().unwrap_or(Value::Null);
     let output = crate::foundation::blocking::run(move || {
         crate::images::render_source_png_within(&source, &edit, max_bytes)
     })
     .await?;
-    crate::file_inspection::verify_content_revision(path, revision)?;
+    crate::foundation::file_revision::verify_content_revision(path, revision)?;
     Ok(RenderedImage {
         node_id: input.node_id.clone(),
         png: output.png,

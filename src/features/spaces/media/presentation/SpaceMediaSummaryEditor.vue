@@ -8,7 +8,7 @@ import ModelChoiceTrigger from "../../../../foundation/ai/ModelChoiceTrigger.vue
 import UiExpandableText from "../../../../shared/ui/UiExpandableText.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
-import { useNodeDraft } from "../../inspection/presentation/use-node-draft";
+import { useNodeDraft } from "../../canvas/host/use-node-draft";
 
 const props = defineProps<{
   nodeId: string;

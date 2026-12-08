@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { canvasNodeInteraction } from "../canvas/canvas-node-interaction";
+import { canvasNodeInteraction } from "../canvas/core/canvas-node-interaction";
 import type { CanvasScene, CanvasSceneRelation } from "../canvas/konva/scene/canvas-scene";
 import {
   createCanvasScenePreviewIndex,
   projectCanvasScenePreview,
 } from "../canvas/konva/scene/scene-preview";
-import { createSpaceTextPayload } from "../document-editing/tiptap-content";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
+import { createSpaceTextPayload } from "../model/tiptap-content";
 
 describe("Konva scene preview", () => {
   it("projects only changed layouts and their adjacent relations", () => {

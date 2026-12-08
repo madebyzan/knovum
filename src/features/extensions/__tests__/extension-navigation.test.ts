@@ -4,11 +4,11 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { defineComponent } from "vue";
 import { createMemoryHistory, createRouter, RouterView } from "vue-router";
 
-import { skillQuery } from "../../../foundation/extensions/extension-query";
 import { i18n } from "../../../foundation/i18n/instance";
 import { ApplicationLeaveCancelled } from "../../../shared/contracts/application-leave";
 import { settingsLeaveCoordinatorKey } from "../../../shared/contracts/settings-leave";
 import AgentExtensionsSettings from "../AgentExtensionsSettings.vue";
+import { skillQuery } from "../extension-queries";
 
 const invoke = vi.hoisted(() =>
   vi.fn<(command: string, input?: Record<string, unknown>) => Promise<unknown>>(),
@@ -50,7 +50,7 @@ beforeEach(async () => {
       case "plugin:extensions|list_connector_definitions":
       case "plugin:extensions|list_mcp_connections":
         return [];
-      case "plugin:extensions|get_agent_extension_availability":
+      case "plugin:extensions|get_availability":
         return {
           plugins: [],
           skills: [skill],
@@ -94,8 +94,8 @@ afterEach(() => {
   queryClient.clear();
 });
 
-it("counts and searches all four categories, and opens readable skill content", async () => {
-  expect(wrapper.findAll('[data-testid^="extensions-tab-"]')).toHaveLength(4);
+it("counts and searches all three categories, and opens readable skill content", async () => {
+  expect(wrapper.findAll('[data-testid^="extensions-tab-"]')).toHaveLength(3);
   expect(wrapper.get('[data-testid="extensions-tab-skills"]').text()).toContain("1");
   await wrapper.get('[data-testid="extensions-tab-skills"]').trigger("mousedown", { button: 0 });
   await flushPromises();

@@ -42,7 +42,7 @@ pub(in crate::spaces) async fn resolve_model(
 }
 
 #[derive(Clone, Serialize, serde::Deserialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub struct MediaTranscriptionProgress {
     stage: String,
@@ -69,14 +69,14 @@ impl MediaTranscriptionProgress {
 }
 
 #[derive(Clone, Serialize, serde::Deserialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct MediaTranscriptionPartial {
     language: String,
     segments: Vec<TranscriptSegment>,
 }
 
-pub(in crate::spaces::assets) async fn start_transcription(
+pub(crate) async fn start_transcription(
     app: tauri::AppHandle,
     job_id: String,
     source_path: String,
@@ -111,8 +111,10 @@ pub(in crate::spaces) async fn transcribe_media(
     let inspected = source.clone();
     let revision = source_revision;
     let expected = revision.clone();
-    blocking::run(move || crate::file_inspection::verify_content_revision(&inspected, &expected))
-        .await?;
+    blocking::run(move || {
+        crate::foundation::file_revision::verify_content_revision(&inspected, &expected)
+    })
+    .await?;
     let prepared = preparation::prepare_models_for_job(
         &app,
         preparation::contracts::ResourcePreparationTarget::Model { model },
@@ -197,7 +199,7 @@ async fn transcribe(
             let verified_source = source.to_path_buf();
             let verified_revision = revision.to_owned();
             blocking::run(move || {
-                crate::file_inspection::verify_content_revision(
+                crate::foundation::file_revision::verify_content_revision(
                     &verified_source,
                     &verified_revision,
                 )
@@ -259,4 +261,4 @@ fn observe(channel: &Channel<MediaTranscriptionProgress>, progress: MediaTranscr
 
 mod pipeline;
 mod registry;
-pub(in crate::spaces::assets) use registry::cancel as cancel_transcription;
+pub(crate) use registry::cancel as cancel_transcription;

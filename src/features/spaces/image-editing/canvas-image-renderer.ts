@@ -1,4 +1,4 @@
-import { rotatedImageSize, type ImageEdit, type ImagePixelRect } from "./image-edit";
+import { rotatedImageSize, type ImageEdit, type ImagePixelRect } from "../model/media/image-edit";
 import { applyImageTone } from "./image-tone";
 
 export interface ImageCanvasSize {

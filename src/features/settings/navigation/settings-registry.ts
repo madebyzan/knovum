@@ -15,10 +15,11 @@ import type { Component } from "vue";
 import { AI_ROUTING_SETTINGS_DEFINITION } from "../ai/routing-settings-definition";
 import { AI_PROVIDERS_SETTINGS_DEFINITION } from "../ai/settings-definition";
 import { BACKUP_SETTINGS_DEFINITION } from "../backup/settings-definition";
+import { LOCAL_GATEWAY_SETTINGS_DEFINITION } from "../local-gateway/settings-definition";
 import { OBJECT_STORAGE_SETTINGS_DEFINITION } from "../object-storage/settings-definition";
 import type { SettingsPaneId } from "./settings-pane";
 
-export type SettingsGroupId = "general" | "ai" | "data" | "information";
+export type SettingsGroupId = "general" | "ai" | "integrations" | "data" | "information";
 
 export interface SettingsDefinition {
   id: SettingsPaneId;
@@ -118,7 +119,7 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
   },
   {
     id: "desktopAgents",
-    group: "ai",
+    group: "integrations",
     titleKey: "settings.agents.title",
     descriptionKey: "settings.agents.description",
     searchKeys: ["settings.agents.description"],
@@ -133,12 +134,17 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
   },
   {
     id: "extensions",
-    group: "ai",
+    group: "integrations",
     titleKey: "extensions.overview.title",
     descriptionKey: "extensions.overview.description",
-    searchKeys: ["extensions.overview.plugins", "extensions.overview.skills", "extensions.overview.mcp"],
+    searchKeys: [
+      "extensions.overview.plugins",
+      "extensions.overview.skills",
+      "extensions.overview.connectors",
+    ],
     icon: Puzzle,
   },
+  LOCAL_GATEWAY_SETTINGS_DEFINITION,
   BACKUP_SETTINGS_DEFINITION,
   OBJECT_STORAGE_SETTINGS_DEFINITION,
   {
@@ -174,6 +180,7 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
 export const TITLE_KEY_BY_SETTINGS_GROUP: Record<SettingsGroupId, string> = {
   general: "settings.general.groups.general",
   ai: "settings.general.groups.ai",
+  integrations: "settings.general.groups.integrations",
   data: "settings.general.groups.data",
   information: "settings.general.groups.information",
 };

@@ -1,4 +1,4 @@
-import type { VideoInputMode } from "../../../../../shared/contracts/generated/VideoInputMode";
+import type { VideoInputMode } from "../../../../../shared/contracts/generated/ai/VideoInputMode";
 
 /**
  * The single label source for the video input modes. The mode choice and anything that has to name

@@ -1,0 +1,35 @@
+{
+  "name": "Nom de la connexion",
+  "tools": {
+    "policy": {
+      "label": "Politique d'appel",
+      "hint": "Les outils sont refusés par défaut. Vérifiez vous-même les outils en lecture seule ; les étiquettes de serveur ne sont que des réclamations. La recherche ne peut utiliser que les outils que vous marquez en lecture seule.",
+      "deny": "Refuser",
+      "confirm": "Confirmer chaque invocation",
+      "allow": "Autoriser"
+    },
+    "reviewedReadOnly": "Révisé en lecture seule",
+    "serverReadOnlyHint": "Le serveur revendique une lecture seule",
+    "savePermissions": "Enregistrer les autorisations de l'outil"
+  },
+  "add": "Ajouter une connexion",
+  "check": "Vérifier la connexion et lire le catalogue",
+  "empty": "Aucune connexion pour ce service",
+  "cleanupPending": "Modifications enregistrées, mais le nettoyage est incomplet. Les comptes concernés restent indisponibles.",
+  "delete": {
+    "title": "Supprimer la connexion {name} ?",
+    "description": "Seule cette connexion est supprimée. Les autres connexions au service sont conservées."
+  },
+  "title": "Connexions",
+  "addServer": "Ajouter un serveur MCP",
+  "configureServiceFirst": "Terminez d’abord la configuration de ce service.",
+  "conflict": "Cette connexion a changé ailleurs. Vos modifications sont conservées. Jetez-les et rouvrez la connexion avant de sauvegarder.",
+  "saveBeforeCheck": "Enregistrez vos modifications avant de changer de compte ou de consulter à nouveau le catalogue.",
+  "services": "Services",
+  "discard": {
+    "title": "Abandonner les modifications de la connexion ?",
+    "description": "Les modifications non enregistrées de cette connexion seront perdues."
+  },
+  "toolPermissions": "Autorisations des outils",
+  "manageService": "Gérer le service"
+}

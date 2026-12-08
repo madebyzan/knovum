@@ -2,17 +2,12 @@ import { useMutation, useQuery } from "@tanstack/vue-query";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { skillQuery } from "../../../foundation/extensions/extension-query";
-import {
-  readSkill,
-  createSkill,
-  saveSkillRevision,
-  deleteSkill,
-} from "../../../foundation/extensions/skill-operations";
 import { useSettingsEditorLeave } from "../../../foundation/lifecycle/use-settings-editor-leave";
-import type { SkillContent } from "../../../shared/contracts/generated/SkillContent";
+import type { SkillContent } from "../../../shared/contracts/generated/extensions/SkillContent";
 import { confirmAction } from "../../../shared/ui/confirm-action";
+import { skillQuery } from "../extension-queries";
 import { useExtensionChanges } from "../use-extension-changes";
+import { readSkill, createSkill, saveSkillRevision, deleteSkill } from "./skill-operations";
 
 export function useSkillEditing() {
   const { t } = useI18n();

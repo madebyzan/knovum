@@ -1,0 +1,54 @@
+# Keep these names aligned with the labels already used by Knovum.
+# actions/labeler syncs only labels declared here and leaves manual workflow labels intact.
+javascript:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/**"
+          - "tests/**"
+          - "package.json"
+          - "pnpm-lock.yaml"
+          - "pnpm-workspace.yaml"
+          - "vite.config.ts"
+          - "vitest.config.ts"
+          - "wdio.conf.ts"
+
+rust:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src-tauri/**"
+
+"python:uv":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "python/**"
+          - "python/uv.lock"
+
+github_actions:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/**"
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.md"
+          - "**/*.mdx"
+          - "docs/**"
+          - "website/**"
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "package.json"
+          - "pnpm-lock.yaml"
+          - "pnpm-workspace.yaml"
+          - "src-tauri/Cargo.toml"
+          - "src-tauri/Cargo.lock"
+          - "python/pyproject.toml"
+          - "python/uv.lock"
+          - "rust-toolchain.toml"
+
+rust_toolchain_package_manager:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "rust-toolchain.toml"

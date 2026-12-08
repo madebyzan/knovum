@@ -1,16 +1,17 @@
-import { listen } from "@tauri-apps/api/event";
 import { onScopeDispose, type Ref } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { i18n } from "../../../foundation/i18n/instance";
+import { listenEvent } from "../../../foundation/ipc/listen-event";
 import { updateTaskProgress } from "../../../foundation/runtime/resource-progress";
 import { useTaskStore } from "../../../foundation/tasks/task-store";
-import type { EnrichmentJobUpdate } from "../contracts/generated/EnrichmentJobUpdate";
+import { tauriEvents } from "../../../shared/contracts/generated/core/tauri-events";
+import type { EnrichmentJobUpdate } from "../../../shared/contracts/generated/spaces/EnrichmentJobUpdate";
 import {
   appendSpaceMediaAnalysisPreview,
   clearSpaceMediaAnalysisPreview,
   type SpaceMediaAnalysisPreviews,
-} from "../media/analysis-preview";
+} from "../model/media/analysis-preview";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import { validateSpaceNodePayload } from "../model/nodes/node-validation";
 import { refreshEnrichmentJobs } from "./enrichment-jobs-query";
@@ -26,7 +27,7 @@ export interface SpaceEnrichmentObserverContext {
 export function useEnrichmentJobObservation(context: SpaceEnrichmentObserverContext) {
   const tasks = useTaskStore();
   let disposed = false;
-  const subscription = listen<EnrichmentJobUpdate>("space-enrichment-update", ({ payload }) => {
+  const subscription = listenEvent(tauriEvents.enrichmentUpdated, (payload) => {
     const current = tasks.tasks.find(
       (task) => task.id === payload.jobId && task.producer === ENRICHMENT_TASK_PRODUCER,
     );
@@ -43,7 +44,7 @@ export function useEnrichmentJobObservation(context: SpaceEnrichmentObserverCont
     if (payload.status !== "running" || current?.status !== "running")
       void refreshEnrichmentJobs().catch(reportSubscriptionFailure);
   });
-  const failure = listen<string>("space-enrichment-error", ({ payload }) => {
+  const failure = listenEvent(tauriEvents.enrichmentFailed, (payload) => {
     tasks.start(
       i18n.global.t("spaces.processing.queue.title"),
       undefined,

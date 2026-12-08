@@ -88,7 +88,7 @@ pub(super) async fn resolve(
 
 async fn verify_revision(source: std::path::PathBuf, revision: String) -> Result<(), String> {
     crate::foundation::blocking::run(move || {
-        crate::file_inspection::verify_content_revision(&source, &revision)
+        crate::foundation::file_revision::verify_content_revision(&source, &revision)
     })
     .await
 }

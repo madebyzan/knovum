@@ -10,7 +10,7 @@ import {
   isRichCaptionLayout,
   parseImageCardCaption,
   type ImageGroupLayout,
-} from "../../../../shared/ui/image-group-layout";
+} from "../../../../shared/rich-content/image-group-layout";
 
 const props = defineProps<{
   caption: string;

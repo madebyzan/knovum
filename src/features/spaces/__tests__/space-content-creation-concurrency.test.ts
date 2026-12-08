@@ -2,11 +2,11 @@ import { delay } from "es-toolkit";
 import { beforeEach, expect, it, vi } from "vitest";
 import { shallowRef } from "vue";
 
-import { createSpaceHistoryState } from "../history/history-state";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
 import { createSpaceMutations } from "../session/actions/node-mutations";
+import { createSpaceHistoryState } from "../structure/history/history-state";
 
 const invoke = vi.hoisted(() =>
   vi.fn<(command: string, payload?: Record<string, unknown>) => Promise<unknown>>(),

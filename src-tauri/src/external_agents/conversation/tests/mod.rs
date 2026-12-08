@@ -170,7 +170,10 @@ async fn a_released_runtime_and_a_closed_one_keep_their_distinct_outcomes() {
             }
             let outcome = task.await.unwrap();
             if cancel {
-                assert_eq!(outcome.unwrap_err().code, "cancelled");
+                assert_eq!(
+                    outcome.unwrap_err().code,
+                    crate::foundation::app_error::AppErrorCode::Cancelled
+                );
             } else {
                 outcome.unwrap();
             }
@@ -283,7 +286,10 @@ async fn a_cancelled_turn_stops_the_agent_and_leaves_the_session_for_the_next() 
             "session/cancel"
         );
         answer(&mut peer, &prompt, json!({"stopReason":"cancelled"}));
-        assert_eq!(outcome.await.unwrap().unwrap_err().code, "cancelled");
+        assert_eq!(
+            outcome.await.unwrap().unwrap_err().code,
+            crate::foundation::app_error::AppErrorCode::Cancelled
+        );
 
         let outcome = turn(&requests, CancellationToken::new());
         let prompt = request(&mut peer, "session/prompt").await;

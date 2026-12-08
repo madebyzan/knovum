@@ -1,6 +1,6 @@
 use sha2::{Digest, Sha256};
 
-use crate::ai::contracts::speech_wire::SpeechWordTiming;
+use knovum_inference_contracts::speech_wire::SpeechWordTiming;
 
 use super::contracts::TranscriptUnit;
 

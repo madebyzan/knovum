@@ -29,7 +29,7 @@ pub(super) async fn execute(
         owner_id,
         format!("sha256:{}", hex::encode(Sha256::digest(&source.bytes))),
     )?;
-    let image = crate::images::remove_background(
+    let image = crate::ai::local_runtime::image::segmentation::remove_background(
         app,
         source.bytes.clone(),
         &identity,

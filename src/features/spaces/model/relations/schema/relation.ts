@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { relationKinds, relationStatuses } from "../../../contracts/generated/contract-values";
+import {
+  relationKinds,
+  relationStatuses,
+} from "../../../../../shared/contracts/generated/spaces/contract-values";
 import { type SpaceRelation } from "../relation";
 
 const relationShape = {

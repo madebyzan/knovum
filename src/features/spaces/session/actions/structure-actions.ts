@@ -2,21 +2,21 @@ import { isEqual } from "es-toolkit";
 import type { Ref } from "vue";
 
 import { decodeAppError } from "../../../../foundation/errors/app-error";
-import type { SpaceEditCommand } from "../../contracts/generated/SpaceEditCommand";
-import { beginSpaceMutation } from "../../history/mutation-barrier";
-import { recordSpaceHistory, type SpaceHistoryState } from "../../history/stack";
+import type { SpaceEditCommand } from "../../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceRelation } from "../../model/relations/relation";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
+import { beginSpaceMutation } from "../../structure/history/mutation-barrier";
+import { recordSpaceHistory, type SpaceHistoryState } from "../../structure/history/stack";
 import {
   spaceEditCommandProjection,
   spaceEditCommandRecordsHistory,
   type SpaceEditProjection,
 } from "../../structure/space-edit-command";
 import { spaceEditOperations } from "../../structure/space-edit-operations";
-import { assertEditorResourcesRemovable, editorResources } from "../../workspace/editor-resource-protection";
-import type { SpaceEditorTab } from "../../workspace/workbench-tab";
+import { assertEditorResourcesRemovable, editorResources } from "../editor-resource-protection";
 import { loadSpaceSessionProjection } from "../space-projection";
+import type { SpaceEditorTab } from "../workbench-tab";
 
 interface StructureActionContext {
   activeSpaceId: Ref<string | undefined>;

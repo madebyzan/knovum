@@ -4,7 +4,7 @@ use std::fs;
 const MAX_THUMBNAIL_BYTES: usize = 10 * 1024 * 1024;
 
 #[tauri::command]
-pub async fn persist_canvas_thumbnail(
+pub async fn save_canvas_thumbnail(
     app: tauri::AppHandle,
     bytes: Vec<u8>,
 ) -> Result<String, AppError> {

@@ -3,9 +3,9 @@ import { computed, shallowRef, useTemplateRef } from "vue";
 import type { VueKonvaRef } from "vue-konva/core";
 
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
-import type { CanvasSurfaceProps } from "../contracts/canvas-surface";
-import type { CanvasDocumentV1 } from "../schema/document";
-import { useCanvasPalette } from "../use-canvas-palette";
+import type { CanvasSurfaceProps } from "../core/contracts/canvas-surface";
+import type { CanvasDocumentV1 } from "../core/schema/document";
+import { useCanvasPalette } from "../host/use-canvas-palette";
 import { CanvasDocumentModel } from "./document/canvas-document-model";
 import { useCanvasDocumentSync } from "./document/use-canvas-document-sync";
 import { createCanvasContextMenu } from "./interaction/canvas-context-menu";

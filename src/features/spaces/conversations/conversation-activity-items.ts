@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import type { ConversationMessage } from "../contracts/generated/ConversationMessage";
-import type { RunEvent } from "../contracts/generated/RunEvent";
+import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
+import type { RunEvent } from "../../../shared/contracts/generated/spaces/RunEvent";
 
 export type ActivityItem = {
   id: string;

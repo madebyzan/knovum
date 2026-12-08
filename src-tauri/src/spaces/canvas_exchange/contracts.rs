@@ -6,7 +6,7 @@ use serde_json::Value;
 pub(crate) type Extensions = BTreeMap<String, Value>;
 
 #[derive(Debug, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct JsonCanvasDocumentV1 {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub nodes: Vec<JsonCanvasNodeV1>,
@@ -18,7 +18,7 @@ pub(crate) struct JsonCanvasDocumentV1 {
 
 #[derive(Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(tag = "type", rename_all = "lowercase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) enum JsonCanvasNodeV1 {
     Text(TextNodeV1),
     File(FileNodeV1),
@@ -27,7 +27,7 @@ pub(crate) enum JsonCanvasNodeV1 {
 }
 
 #[derive(Debug, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct TextNodeV1 {
     #[serde(flatten)]
     pub frame: NodeFrameV1,
@@ -37,7 +37,7 @@ pub(crate) struct TextNodeV1 {
 }
 
 #[derive(Debug, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct FileNodeV1 {
     #[serde(flatten)]
     pub frame: NodeFrameV1,
@@ -50,7 +50,7 @@ pub(crate) struct FileNodeV1 {
 }
 
 #[derive(Debug, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct LinkNodeV1 {
     #[serde(flatten)]
     pub frame: NodeFrameV1,
@@ -61,7 +61,7 @@ pub(crate) struct LinkNodeV1 {
 
 #[derive(Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct GroupNodeV1 {
     #[serde(flatten)]
     pub frame: NodeFrameV1,
@@ -79,7 +79,7 @@ pub(crate) struct GroupNodeV1 {
 }
 
 #[derive(Debug, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct NodeFrameV1 {
     pub id: String,
     pub x: f64,
@@ -93,7 +93,7 @@ pub(crate) struct NodeFrameV1 {
 
 #[derive(Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct JsonCanvasEdgeV1 {
     pub id: String,
     pub from_node: String,
@@ -122,7 +122,7 @@ pub(crate) struct JsonCanvasEdgeV1 {
 
 #[derive(Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "lowercase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) enum BackgroundStyleV1 {
     Cover,
     Ratio,
@@ -131,7 +131,7 @@ pub(crate) enum BackgroundStyleV1 {
 
 #[derive(Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "lowercase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) enum NodeSideV1 {
     Top,
     Right,
@@ -141,7 +141,7 @@ pub(crate) enum NodeSideV1 {
 
 #[derive(Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "lowercase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) enum EdgeEndV1 {
     None,
     Arrow,

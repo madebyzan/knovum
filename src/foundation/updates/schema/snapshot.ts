@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { UpdateSnapshot } from "../../../shared/contracts/generated/UpdateSnapshot";
+import type { UpdateSnapshot } from "../../../shared/contracts/generated/core/UpdateSnapshot";
 
 const integer = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const release = z.strictObject({

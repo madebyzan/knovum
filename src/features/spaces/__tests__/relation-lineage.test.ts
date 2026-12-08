@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { derivedOutputCounts, lineageRelationIds } from "../model/relations/lineage";
+import {
+  derivedOutputCounts,
+  internalLineageRelationIds,
+  lineageRelationIds,
+} from "../model/relations/lineage";
 import type { SpaceRelation } from "../model/relations/relation";
 
 function relation(
@@ -32,35 +36,45 @@ const RELATIONS = [
 ];
 
 describe("relation lineage", () => {
-  it("explains a node by its whole history up to the origin and everything derived from it", () => {
+  it("reveals only a node's direct sources and direct derived outputs", () => {
     expect(lineageRelationIds(RELATIONS, ["cutout"])).toEqual(
       new Set(["cutout-of-photo", "subtitled-of-cutout"]),
     );
   });
 
-  it("leaves out siblings, which share a source rather than a history", () => {
-    expect(lineageRelationIds(RELATIONS, ["subtitled"])).toEqual(
-      new Set(["subtitled-of-cutout", "cutout-of-photo"]),
-    );
+  it("excludes grandparents and siblings when selecting a derived leaf", () => {
+    expect(lineageRelationIds(RELATIONS, ["subtitled"])).toEqual(new Set(["subtitled-of-cutout"]));
   });
 
-  it("explains an origin by every output derived from it, directly or not", () => {
+  it("reveals only direct outputs of an origin, matching its derived-output badge count", () => {
     expect(lineageRelationIds(RELATIONS, ["photo"])).toEqual(
-      new Set(["cutout-of-photo", "subtitled-of-cutout", "variant-of-photo"]),
+      new Set(["cutout-of-photo", "variant-of-photo"]),
     );
   });
 
-  it("explains nothing for content outside any derivation", () => {
+  it("unions direct lineage across all selected nodes", () => {
+    expect(lineageRelationIds(RELATIONS, ["subtitled", "photo"])).toEqual(
+      new Set(["subtitled-of-cutout", "cutout-of-photo", "variant-of-photo"]),
+    );
+  });
+
+  it("explains nothing for empty selections or content outside any derivation", () => {
+    expect(lineageRelationIds(RELATIONS, [])).toEqual(new Set());
     expect(lineageRelationIds(RELATIONS, ["note"])).toEqual(new Set());
   });
 
-  it("terminates on a cycle", () => {
+  it("handles direct cycles cleanly", () => {
     const cycle = [
       relation("a-of-b", "a", "b", "derives-from"),
       relation("b-of-a", "b", "a", "derives-from"),
     ];
 
     expect(lineageRelationIds(cycle, ["a"])).toEqual(new Set(["a-of-b", "b-of-a"]));
+  });
+
+  it("reveals internal lineage edges linking nodes inside a focused subgraph", () => {
+    expect(internalLineageRelationIds(RELATIONS, ["photo", "cutout"])).toEqual(new Set(["cutout-of-photo"]));
+    expect(internalLineageRelationIds(RELATIONS, ["cutout"])).toEqual(new Set());
   });
 
   it("counts the distinct outputs derived directly from each node", () => {

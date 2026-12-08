@@ -2,7 +2,7 @@ import type { EventCallback, listen } from "@tauri-apps/api/event";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import type { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { DictationSnapshot } from "../contracts/generated/DictationSnapshot";
+import type { DictationSnapshot } from "../../../shared/contracts/generated/dictation/DictationSnapshot";
 import { useDictationSession } from "../use-dictation-session";
 
 const mocks = vi.hoisted(() => ({

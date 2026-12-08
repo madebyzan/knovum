@@ -12,6 +12,7 @@ from knovum_agent_runtime.contracts.generated.control import (
     AgentExecute,
     AgentExecutionObservation,
     AgentExecutionState,
+    AgentInterrupt,
 )
 from knovum_agent_runtime.contracts.generated.messages import AgentContentDelta
 from knovum_agent_runtime.control import ExecutionContext
@@ -74,7 +75,9 @@ class Execution:
                     await self.publisher.commit()
             snapshot = await self.graph.aget_state(config)
             await self.publisher.commit()
-            interrupts = [item.value for task in snapshot.tasks for item in task.interrupts]
+            interrupts = [
+                AgentInterrupt.model_validate(item.value) for task in snapshot.tasks for item in task.interrupts
+            ]
             return AgentExecutionObservation(
                 identity=self.request.identity,
                 checkpoint_id=snapshot.config["configurable"]["checkpoint_id"],

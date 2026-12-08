@@ -13,6 +13,7 @@ use crate::ai::contracts::{CompletionRequest, CompletionStreamEvent};
 use crate::foundation::app_error::AppResult;
 
 #[derive(Debug, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(tag = "event", rename_all = "snake_case")]
 pub enum TaskStreamEvent {
     Started {
@@ -93,7 +94,12 @@ pub(crate) async fn complete(
                 let text = crate::external_agents::task::complete_stream(
                     app,
                     runtime_kind,
-                    input,
+                    crate::external_agents::task::ExternalAgentTaskInput {
+                        system_prompt: input.system_prompt,
+                        instruction: input.instruction,
+                        text: input.text,
+                        image: input.image,
+                    },
                     Arc::new(move |chunk| {
                         send_channel_event(&delta_events, TaskStreamEvent::Delta { text: chunk })
                     }),

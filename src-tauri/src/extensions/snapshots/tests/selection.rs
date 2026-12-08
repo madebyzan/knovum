@@ -106,6 +106,7 @@ fn ignored_vendor_metadata_does_not_become_a_required_package_capability() {
         package.revision.components.push(PluginComponent {
             name: "other-client".into(),
             kind: kind.into(),
+            description: None,
             supported: false,
             diagnostic: Some("unsupported-client-metadata-ignored".into()),
         });
@@ -115,6 +116,7 @@ fn ignored_vendor_metadata_does_not_become_a_required_package_capability() {
     package.revision.components.push(PluginComponent {
         name: "required".into(),
         kind: "mcp".into(),
+        description: None,
         supported: false,
         diagnostic: Some("unsupported-transport".into()),
     });

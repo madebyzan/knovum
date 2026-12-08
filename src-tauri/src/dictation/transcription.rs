@@ -10,18 +10,15 @@ use tauri::{AppHandle, Runtime};
 use tokio_util::sync::CancellationToken;
 
 use crate::{
-    ai::local_runtime::compute_budget::ComputeBudget,
     ai::{
-        contracts::{
-            runtime::RuntimeDeviceProfile,
-            speech_wire::{
-                AsrProfile, AudioFileReference, InferenceRequestIdentity, LanguagePolicy,
-                SpeechTranscribeParams,
-            },
-        },
-        local_runtime::{admission::Priority, speech},
+        contracts::runtime::RuntimeDeviceProfile,
+        local_runtime::{admission::Priority, compute_budget::ComputeBudget, speech},
     },
     local_resources::preparation,
+};
+use knovum_inference_contracts::speech_wire::{
+    AsrProfile, AudioFileReference, InferenceRequestIdentity, LanguagePolicy,
+    SpeechTranscribeParams,
 };
 
 use super::recorder::RecordedAudio;

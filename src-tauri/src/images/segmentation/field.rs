@@ -37,7 +37,7 @@ pub(super) fn placement(spec: &SegmentationSpec, (width, height): (u32, u32)) ->
 
 /// The graph's input: the source's RGB placed in the square and standardized, channel-first.
 /// Letterbox padding is black, as the reference pads it.
-pub(super) fn model_input(spec: &SegmentationSpec, source: &RgbaImage) -> Vec<f32> {
+pub(crate) fn model_input(spec: &SegmentationSpec, source: &RgbaImage) -> Vec<f32> {
     let [left, top, width, height] = placement(spec, source.dimensions());
     let placed = imageops::resize(source, width, height, FilterType::Triangle);
     let edge = spec.edge as usize;
@@ -59,7 +59,7 @@ pub(super) fn model_input(spec: &SegmentationSpec, source: &RgbaImage) -> Vec<f3
 /// at its own resolution, the source's placement is cropped from it, and that is resampled
 /// bilinearly to the source in floating point, so the model's own soft edge is neither quantized
 /// nor sharpened into ringing on the way.
-pub(super) fn coverage(
+pub(crate) fn coverage(
     spec: &SegmentationSpec,
     field: &[f32],
     (width, height): (u32, u32),

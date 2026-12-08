@@ -2,8 +2,8 @@ import { platform } from "@tauri-apps/plugin-os";
 import { tinykeys } from "tinykeys";
 
 import type { AppCommand } from "../../shared/contracts/app-command";
-import { isEditableTarget } from "../dom/editable-target";
-import { isInteractiveTarget } from "../dom/interactive-target";
+import { isEditableTarget } from "../../shared/dom/editable-target";
+import { isEscapeConsumingTarget, isInteractiveTarget } from "../../shared/dom/interactive-target";
 import { handleEditingChord } from "./editing-responder";
 import { runAppCommand } from "./run-app-command";
 import { EDITING_CHORDS, editingChordsReachWebView } from "./text-editing";
@@ -49,12 +49,14 @@ function registerCommandHandlers(
 ) {
   for (const keybinding of resolveKeybindings(command, effective)) {
     const bareKey = !keybinding.includes("+");
+    const isEscape = keybinding === "Escape";
     const commandId = command.id;
     handlers[keybinding] = (event) => {
       const current = resolveCommand(commandId);
       if (!current || (event.repeat && !current.allowRepeat)) return;
       if (isEditableTarget(event.target) && !current.allowInEditable) return;
-      if (bareKey && isInteractiveTarget(event.target)) return;
+      if (bareKey && (isEscape ? isEscapeConsumingTarget(event.target) : isInteractiveTarget(event.target)))
+        return;
       event.preventDefault();
       runAppCommand(current);
     };

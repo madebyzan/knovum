@@ -2,7 +2,7 @@ import type Konva from "konva";
 import { nextTick } from "vue";
 
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
-import type { CanvasPoint, CanvasRect } from "../../contracts/canvas-editor-port";
+import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor-port";
 import { resizedSectionFrame, type SectionResizeCorner } from "./structure-gesture-preview";
 
 interface SectionFrameGestureInput {

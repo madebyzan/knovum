@@ -1,5 +1,5 @@
-import { canvasFrameBounds } from "../../canvas-snap-geometry";
-import type { CanvasNodeFrame } from "../../schema/document";
+import { canvasFrameBounds } from "../../core/canvas-snap-geometry";
+import type { CanvasNodeFrame } from "../../core/schema/document";
 
 export interface CanvasSnapGuide {
   kind: "alignment" | "measurement" | "spacing";

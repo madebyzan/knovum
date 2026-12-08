@@ -8,10 +8,10 @@ import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import { removeSpaceAsset } from "../../assets/asset-operations";
 import { saveCanvasThumbnailBlob } from "../../assets/canvas-thumbnail-file";
-import { getCanvasEditorSession } from "../../canvas/editor-session";
-import { SPACE_COMMAND_SHORTCUTS } from "../../commands/space-command-shortcuts";
+import type { SpaceScene } from "../../model/scenes/scene";
+import { SPACE_COMMAND_SHORTCUTS } from "../../model/space-command-shortcuts";
+import { getCanvasEditorSession } from "../../session/canvas/editor-session";
 import { useSpaceStore } from "../../session/space-store";
-import type { SpaceScene } from "../scene";
 import { useSceneNavigation } from "../use-scene-navigation";
 import SpaceCanvasSceneBookmarks from "./SpaceCanvasSceneBookmarks.vue";
 

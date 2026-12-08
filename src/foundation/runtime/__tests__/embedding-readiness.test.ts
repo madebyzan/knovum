@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import type { LocalResourcesStatus } from "../../../shared/contracts/generated/LocalResourcesStatus";
+import type { LocalResourcesStatus } from "../../../shared/contracts/generated/ai/LocalResourcesStatus";
 import { textEmbeddingReady } from "../local-resources";
 
 function resources(): LocalResourcesStatus {

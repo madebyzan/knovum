@@ -9,7 +9,7 @@ beforeEach(() => {
   mocks.invoke.mockReset();
 });
 
-it.each(["mutation_id_conflict", "operation_failed"])(
+it.each(["space_edit_revision_conflict", "operation_failed"])(
   "does not replace a returned %s failure with an older mutation receipt",
   async (code) => {
     mocks.invoke.mockRejectedValueOnce({ code, message: "Command rejected" });

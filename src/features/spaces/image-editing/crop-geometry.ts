@@ -1,6 +1,6 @@
 import { clamp } from "es-toolkit";
 
-import type { ImageCrop } from "./image-edit";
+import type { ImageCrop } from "../model/media/image-edit";
 
 export type CropDragHandle = "move" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
 

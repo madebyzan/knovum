@@ -4,11 +4,11 @@ import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { formatDurationMs } from "../../../../foundation/media/format-duration";
+import { versionedMediaSource } from "../../../../foundation/media/media-element-source";
+import type { SpaceMediaPlaybackState } from "../../../../foundation/media/playback";
+import { useMediaPlayback } from "../../../../foundation/media/use-media-playback";
 import type { SpaceVideoPayload } from "../../model/nodes/node-payload";
-import { formatDurationMs } from "../format-duration";
-import { versionedMediaSource } from "../media-element-source";
-import type { SpaceMediaPlaybackState } from "../playback";
-import { useMediaPlayback } from "../use-media-playback";
 import { useVideoPlayerOverlay } from "../use-video-player-overlay";
 import SpaceMediaControls from "./SpaceMediaControls.vue";
 

@@ -2,10 +2,11 @@ import Konva from "konva";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { effectScope, nextTick, shallowRef } from "vue";
 
-import { createSpaceNotePayload } from "../../../document-editing/tiptap-content";
-import { createSpaceNode } from "../../node";
-import type { CanvasNodeLayoutV1 } from "../../schema/document";
-import type { CanvasPalette } from "../../use-canvas-palette";
+import { createSpaceNotePayload, createSpaceTextPayload } from "../../../model/tiptap-content";
+import { createSpaceNode } from "../../core/node";
+import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
+import { createCanvasOverviewNode } from "../overview/nodes";
 import { useCanvasOverviewLayer } from "../rendering/use-canvas-overview-layer";
 import type { CanvasSceneNode } from "../scene/canvas-scene";
 import { projectCanvasScene } from "../scene/scene-projection";
@@ -58,7 +59,12 @@ function notes(...nodeIds: string[]): readonly CanvasSceneNode[] {
   }).nodes;
 }
 
-function drawOverview(initial: readonly CanvasSceneNode[], zoom = 0.2) {
+function drawOverview(
+  initial: readonly CanvasSceneNode[],
+  zoom = 0.2,
+  focusNodeIds = shallowRef<ReadonlySet<string>>(new Set()),
+  selectedNodeIds = shallowRef<ReadonlySet<string>>(new Set()),
+) {
   const layer = new Konva.Layer();
   const nodes = shallowRef<readonly CanvasSceneNode[]>(initial);
   const previews = shallowRef<ReadonlyMap<string, CanvasNodeLayoutV1>>(new Map());
@@ -71,6 +77,8 @@ function drawOverview(initial: readonly CanvasSceneNode[], zoom = 0.2) {
       layoutPreviewByNodeId: () => previews.value,
       palette: shallowRef(palette),
       zoom: scale,
+      focusNodeIds,
+      selectedNodeIds,
     }),
   );
   onTestFinished(() => {
@@ -78,7 +86,7 @@ function drawOverview(initial: readonly CanvasSceneNode[], zoom = 0.2) {
     layer.destroy();
   });
   const drawing = (index: number) => (layer.getChildren()[index] as Konva.Group).getChildren()[0];
-  return { layer, nodes, previews, scale, drawing };
+  return { layer, nodes, previews, scale, focusNodeIds, selectedNodeIds, drawing };
 }
 
 it("draws each overview node at its frame in paint order", async () => {
@@ -134,4 +142,47 @@ it("drops a node once it mounts its content", async () => {
 
   expect(layer.getChildren()).toHaveLength(1);
   expect(layer.getChildren()[0]!.position()).toEqual({ x: 300, y: 0 });
+});
+
+it("draws non-scaling borders and content skeletons for unlabelled cards and text nodes", () => {
+  const [note] = notes("card");
+  const cardGroup = createCanvasOverviewNode({ sceneNode: note!, palette, labelled: false });
+  const cardChildren = cardGroup.getChildren();
+  expect(cardChildren.length).toBeGreaterThan(1);
+  expect(cardChildren[0]!.attrs.stroke).toBe(palette.border);
+  expect(cardChildren[0]!.attrs.strokeScaleEnabled).toBe(false);
+
+  const [textNode] = projectCanvasScene({
+    nodes: [createSpaceNode(createSpaceTextPayload("Heading"), { x: 0, y: 0 }, "heading")],
+    relations: [],
+    document: {
+      version: 1,
+      viewport: { x: 0, y: 0, zoom: 1 },
+      nodes: [
+        {
+          nodeId: "heading",
+          frame: { x: 0, y: 0, width: 240, height: 80, rotation: 0 },
+          sizingMode: "frame",
+          zIndex: 0,
+        },
+      ],
+    },
+  }).nodes;
+  const textGroup = createCanvasOverviewNode({ sceneNode: textNode!, palette, labelled: false });
+  expect(textGroup.getChildren().length).toBeGreaterThan(0);
+});
+
+it("dims unfocused overview groups without rebuilding their drawings", async () => {
+  const { layer, focusNodeIds, drawing } = drawOverview(notes("focused", "dimmed"));
+  await nextTick();
+  const focusedDrawing = drawing(0);
+  const dimmedDrawing = drawing(1);
+
+  focusNodeIds.value = new Set(["focused"]);
+  await nextTick();
+
+  expect(layer.getChildren()[0]!.opacity()).toBe(1);
+  expect(layer.getChildren()[1]!.opacity()).toBeLessThan(0.5);
+  expect(drawing(0)).toBe(focusedDrawing);
+  expect(drawing(1)).toBe(dimmedDrawing);
 });

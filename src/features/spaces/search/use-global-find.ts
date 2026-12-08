@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/vue-query";
 import { refDebounced } from "@vueuse/core";
 import { computed, shallowRef, type Ref } from "vue";
 
-import { revealContentNode, revealStructureNode } from "../canvas/structure-navigation";
-import { useContextDock } from "../canvas/use-context-dock";
+import { revealContentNode, revealStructureNode } from "../canvas/host/structure-navigation";
+import { useContextDock } from "../canvas/host/use-context-dock";
 import { useSpaceStore } from "../session/space-store";
 import { searchAcrossSpaces } from "./global-search";
 import type { GlobalSearchMatch } from "./search-match";

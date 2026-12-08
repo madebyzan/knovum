@@ -45,9 +45,9 @@ pub(super) async fn render_pinned_png(
     crate::foundation::blocking::run(move || {
         let source =
             crate::spaces::assets::authorize_spaces_asset(&app, std::path::Path::new(&asset_path))?;
-        crate::file_inspection::verify_content_revision(&source, &source_revision)?;
+        crate::foundation::file_revision::verify_content_revision(&source, &source_revision)?;
         let rendered = crate::images::render_source_png(&source, &edit)?;
-        crate::file_inspection::verify_content_revision(&source, &source_revision)?;
+        crate::foundation::file_revision::verify_content_revision(&source, &source_revision)?;
         Ok::<_, String>(rendered)
     })
     .await

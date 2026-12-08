@@ -1,7 +1,7 @@
 import { shallowRef, type ShallowRef } from "vue";
 
-import type { CanvasViewport } from "../../contracts/canvas-editor-port";
-import { type CanvasDocumentV1 } from "../../schema/document";
+import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
+import { type CanvasDocumentV1 } from "../../core/schema/document";
 import { sameCanvasViewport } from "./canvas-document-mutations";
 
 interface CanvasDocumentModelEvents {

@@ -11,7 +11,7 @@
         "data-backup",
         "ai-runtime",
         "spaces",
-        "agent-extensions",
+        "extensions",
         {
           "identifier": "e2e",
           "description": "Test-only WebdriverIO capability enabled only by the E2E build flavor.",

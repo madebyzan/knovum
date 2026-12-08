@@ -25,6 +25,14 @@ pub async fn download_update(
     service: State<'_, UpdateService>,
     version: String,
 ) -> Result<UpdateSnapshot, AppError> {
+    download_update_impl(app, service, version).await
+}
+
+async fn download_update_impl(
+    app: AppHandle,
+    service: State<'_, UpdateService>,
+    version: String,
+) -> Result<UpdateSnapshot, AppError> {
     let _operation = service
         .operation
         .try_lock()

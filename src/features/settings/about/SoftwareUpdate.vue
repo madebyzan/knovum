@@ -14,7 +14,7 @@ import UiButton from "../../../shared/ui/UiButton.vue";
 import UiProgress from "../../../shared/ui/UiProgress.vue";
 import UiScrollArea from "../../../shared/ui/UiScrollArea.vue";
 
-const UiMarkdown = defineAsyncComponent(() => import("../../../shared/ui/UiMarkdown.vue"));
+const UiMarkdown = defineAsyncComponent(() => import("../../../shared/rich-content/UiMarkdown.vue"));
 
 const emit = defineEmits<{ perform: [action: () => Promise<unknown>] }>();
 const { t, locale } = useI18n();

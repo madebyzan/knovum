@@ -1,4 +1,4 @@
-import { stripCitationMarkers } from "../knowledge/model/citation-markers";
+import { stripCitationMarkers } from "../model/knowledge/citation-markers";
 import { truncateUtf16 } from "../model/text";
 
 export interface FormatExportMarkdownOptions {

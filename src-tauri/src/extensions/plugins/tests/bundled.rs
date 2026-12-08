@@ -22,6 +22,13 @@ fn catalog_packages_have_supported_components_and_progressive_resources() {
             "{}: has no skills",
             package.name
         );
+        // Bundled plugins must deliver multi-capability domain value (either a multi-skill suite
+        // or bundled connector/tool integrations) rather than wrapping a single standalone skill.
+        assert!(
+            inspected.skills.len() >= 2 || !inspected.inspection.connectors.is_empty(),
+            "{}: bundled plugin must ship multiple skills or connector capabilities",
+            package.name
+        );
         assert!(
             inspected
                 .inspection
@@ -32,6 +39,22 @@ fn catalog_packages_have_supported_components_and_progressive_resources() {
             package.name,
             inspected.inspection.components
         );
+        for component in inspected
+            .inspection
+            .components
+            .iter()
+            .filter(|component| component.kind == "skill")
+        {
+            assert!(
+                component
+                    .description
+                    .as_deref()
+                    .is_some_and(|description| !description.trim().is_empty()),
+                "{}: skill component {} is missing description",
+                package.name,
+                component.name
+            );
+        }
         for skill in inspected.skills {
             assert!(skill_names.insert(skill.name.clone()));
             assert!(skill.unsupported_requirements.is_empty());

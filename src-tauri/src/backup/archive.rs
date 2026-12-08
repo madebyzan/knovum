@@ -215,7 +215,7 @@ fn file_entry(path: &str, source: PathBuf) -> Result<(ArchiveFile, PathBuf), Str
         ArchiveFile {
             path: path.into(),
             size,
-            sha256: crate::file_inspection::file_hex_digest(&source)?,
+            sha256: crate::foundation::file_revision::file_hex_digest(&source)?,
         },
         source,
     ))

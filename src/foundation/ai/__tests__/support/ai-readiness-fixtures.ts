@@ -1,4 +1,4 @@
-import type { LocalModelAvailability } from "../../../../shared/contracts/generated/LocalModelAvailability";
+import type { LocalModelAvailability } from "../../../../shared/contracts/generated/ai/LocalModelAvailability";
 import type { AiReadinessSources } from "../../ai-readiness";
 import { DEFAULT_AI_MODEL_SETTINGS, type AiModelSettings } from "../../schema/model-settings";
 

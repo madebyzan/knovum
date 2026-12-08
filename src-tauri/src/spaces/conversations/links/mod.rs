@@ -19,12 +19,12 @@ use ts_rs::TS;
 use crate::{foundation::app_error::AppError, spaces::db};
 
 #[derive(Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export_to = "spaces/")]
 #[serde(
     tag = "kind",
     rename_all = "snake_case",
     rename_all_fields = "camelCase"
 )]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
 pub enum ConversationLink {
     /// A canvas node that holds no file of its own, for the renderer to open as the canvas does.
     Node { node_id: String },
@@ -47,7 +47,7 @@ pub(crate) async fn follow(
 ) -> Result<ConversationLink, AppError> {
     let pool = db::pool(app).await?;
     let message = linking_message(pool, message_id).await?;
-    let workspace = crate::spaces::agent_artifacts::workspace::desktop_agent_directory(
+    let workspace = crate::spaces::agent_artifacts::workspace::external_agent_directory(
         app,
         &message.space_id,
         &message.conversation_id,
@@ -73,7 +73,7 @@ fn held_file(app: &tauri::AppHandle, path: &Path) -> Option<PathBuf> {
 
 fn unavailable() -> AppError {
     AppError::new(
-        "conversation_link_unavailable",
+        crate::foundation::app_error::AppErrorCode::ConversationLinkUnavailable,
         "conversation-link-unavailable: the link names no file this Space holds",
     )
 }

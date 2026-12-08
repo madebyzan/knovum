@@ -8,11 +8,7 @@ const repository = fileURLToPath(new URL("../", import.meta.url));
 
 export const generatedContractOutputs = [
   "src/shared/contracts/generated",
-  "src/features/spaces/contracts/generated",
-  "src/features/settings/contracts/generated",
-  "src/features/dictation/contracts/generated",
   "python/schemas/agent_runtime.schema.json",
-  "src-tauri/crates/inference-contracts/inference.schema.json",
   "python/src/knovum_agent_runtime/contracts",
 ];
 

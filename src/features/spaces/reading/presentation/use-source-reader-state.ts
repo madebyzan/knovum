@@ -1,13 +1,13 @@
 import { computed, inject, shallowRef, watch, type Ref } from "vue";
 
 import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
-import { useCanvasSelectionProjection } from "../../canvas/use-canvas-selection-projection";
-import { useSpaceStore } from "../../session/space-store";
+import { useCanvasSelectionProjection } from "../../canvas/host/use-canvas-selection-projection";
 import {
   classifyReadableSource,
   type SourceReaderHost,
   type SourceReadingTarget,
-} from "../source-reader-target";
+} from "../../session/source-reader-target";
+import { useSpaceStore } from "../../session/space-store";
 
 const NARROW_VIEWPORT_WIDTH = 1120;
 

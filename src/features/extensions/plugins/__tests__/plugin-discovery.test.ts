@@ -3,7 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { i18n } from "../../../../foundation/i18n/instance";
-import PluginDiscovery from "../components/PluginDiscovery.vue";
+import PluginDiscovery from "../presentation/PluginDiscovery.vue";
 
 const invoke = vi.hoisted(() => vi.fn<(command: string) => Promise<unknown>>());
 vi.mock("../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: invoke }));

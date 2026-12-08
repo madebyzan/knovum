@@ -1,0 +1,35 @@
+{
+  "name": "Verbindungsname",
+  "tools": {
+    "policy": {
+      "label": "Aufrufrichtlinie",
+      "hint": "Werkzeuge werden standardmäßig abgelehnt. Überprüfen Sie selbst schreibgeschützte Tools. Serverbezeichnungen sind lediglich Behauptungen. Für die Forschung können nur Tools verwendet werden, die Sie als schreibgeschützt markieren.",
+      "deny": "Verweigern",
+      "confirm": "Bestätigen Sie jeden Aufruf",
+      "allow": "Zulassen"
+    },
+    "reviewedReadOnly": "Als schreibgeschützt überprüft",
+    "serverReadOnlyHint": "Server beansprucht schreibgeschützt",
+    "savePermissions": "Tool-Berechtigungen speichern"
+  },
+  "add": "Verbindung hinzufügen",
+  "check": "Verbindung prüfen und Katalog lesen",
+  "empty": "Keine Verbindungen für diesen Dienst",
+  "cleanupPending": "Änderungen gespeichert, aber die Bereinigung ist unvollständig. Betroffene Konten sind weiterhin nicht verfügbar.",
+  "delete": {
+    "title": "Verbindung {name} löschen?",
+    "description": "Nur diese Verbindung wird gelöscht. Andere Verbindungen zum Dienst bleiben erhalten."
+  },
+  "title": "Verbindungen",
+  "addServer": "MCP-Server hinzufügen",
+  "configureServiceFirst": "Schließen Sie zunächst die Konfiguration dieses Dienstes ab.",
+  "conflict": "Dieser Zusammenhang hat sich an anderer Stelle geändert. Ihre Änderungen bleiben erhalten. Verwerfen Sie sie und öffnen Sie die Verbindung erneut, bevor Sie sie speichern.",
+  "saveBeforeCheck": "Speichern Sie Ihre Änderungen, bevor Sie das Konto wechseln oder den Katalog erneut überprüfen.",
+  "services": "Dienste",
+  "discard": {
+    "title": "Änderungen an der Verbindung verwerfen?",
+    "description": "Nicht gespeicherte Änderungen an dieser Verbindung gehen verloren."
+  },
+  "toolPermissions": "Werkzeugberechtigungen",
+  "manageService": "Dienst verwalten"
+}

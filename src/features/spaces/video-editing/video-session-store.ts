@@ -5,7 +5,8 @@ import { markRaw, shallowRef, type Ref } from "vue";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceVideoPayload } from "../model/nodes/node-payload";
 import { videoEditProjectSchema } from "../model/nodes/schema/video-edit";
-import type { SpaceEditorTab } from "../workspace/workbench-tab";
+import { registerEditorSessionAdapter } from "../session/editor-sessions";
+import type { SpaceEditorTab } from "../session/workbench-tab";
 import type { VideoEditProject } from "./project";
 import type { VideoSelection } from "./selection";
 import { useVideoEditHistory } from "./use-video-edit-history";
@@ -75,6 +76,25 @@ export const useVideoSessionStore = defineStore("spaces-video-sessions", () => {
 
   return { sessions, open, synchronize, release };
 });
+
+export function registerVideoSessionAdapter() {
+  registerEditorSessionAdapter("video", () => {
+    const store = useVideoSessionStore();
+    return {
+      open: (tab, node) => store.open(tab, node as SpaceCanvasNode<SpaceVideoPayload>),
+      synchronize: (tabId, node) => store.synchronize(tabId, node),
+      snapshot: (tabId) => {
+        const session = store.sessions.get(tabId);
+        return session
+          ? { error: session.error.value, dirty: session.history.dirty.value, saving: session.saving.value }
+          : undefined;
+      },
+      release: (tabId) => store.release(tabId),
+    };
+  });
+}
+
+registerVideoSessionAdapter();
 
 export interface VideoSession {
   tab: SpaceEditorTab;

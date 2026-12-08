@@ -1,7 +1,7 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { createSpaceNode } from "../canvas/node";
+import { createSpaceNode } from "../canvas/core/node";
 import type { SpaceVideoPayload } from "../model/nodes/node-payload";
 import { localModelAvailability } from "./support/image-operation-fixtures";
 import { transcriptFixture } from "./support/media-transcript-fixture";
@@ -13,7 +13,7 @@ const context = vi.hoisted(() => ({
 }));
 vi.mock("../../../foundation/ai/ai-readiness-admission", () => ({ admitAiRequirements: context.admit }));
 vi.mock("../session/space-store", () => ({ useSpaceStore: () => context.store }));
-vi.mock("../runs/resource-run-observation", () => ({ observeResourceRun: context.observe }));
+vi.mock("../../../foundation/runs/resource-run-observation", () => ({ observeResourceRun: context.observe }));
 vi.mock("../../../foundation/i18n/instance", () => ({ i18n: { global: { t: (key: string) => key } } }));
 import { addVideoSubtitles } from "../derivation/subtitled-video";
 
@@ -52,14 +52,14 @@ it("starts one local video Action, with no Workflow, transcript resource or mode
   const calls: Array<[string, unknown]> = [];
   mockIPC((command, args) => {
     calls.push([command, args]);
-    if (command === "plugin:local-resources|get_model_catalog")
+    if (command === "plugin:local-resources|list_models")
       return [localModelAvailability("whisperSmall", "transcription", { selected: true, group: "audio" })];
     store.activeSpaceId = "other-space";
     return { id: "run", scope: { kind: "space", spaceId: "space" } };
   });
   await addVideoSubtitles(source);
   expect(calls.map(([command]) => command)).toEqual([
-    "plugin:local-resources|get_model_catalog",
+    "plugin:local-resources|list_models",
     "plugin:spaces|start_space_action",
   ]);
   expect(calls[1]![1]).toMatchObject({
@@ -91,7 +91,7 @@ it("starts nothing when the transcription model it needs is not admitted", async
 it("needs no local model when the video already has a transcript to subtitle from", async () => {
   context.admit.mockResolvedValue(true);
   mockIPC((command) =>
-    command === "plugin:local-resources|get_model_catalog"
+    command === "plugin:local-resources|list_models"
       ? [localModelAvailability("whisperSmall", "transcription", { group: "audio" })]
       : { id: "run", scope: { kind: "space", spaceId: "space" } },
   );

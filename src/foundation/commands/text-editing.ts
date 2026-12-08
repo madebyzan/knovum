@@ -1,6 +1,6 @@
 import { platform } from "@tauri-apps/plugin-os";
 
-import type { EditingCommand } from "../../shared/contracts/generated/EditingCommand";
+import type { EditingCommand } from "../../shared/contracts/generated/core/EditingCommand";
 import { invokeCommand } from "../ipc/invoke-command";
 
 export const EDITING_COMMANDS: readonly EditingCommand[] = [

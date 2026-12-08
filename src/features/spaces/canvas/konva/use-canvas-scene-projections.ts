@@ -6,10 +6,10 @@ import { SECTION_HEADER_HEIGHT } from "../../model/structure/section-metrics";
 import { ancestorsOf, createStructureIndex } from "../../model/structure/structure-index";
 import { isStructureNodeEffectivelyLocked } from "../../model/structure/structure-queries";
 import type { WorldBounds } from "../../model/structure/world-bounds";
-import type { CanvasSurfaceProps } from "../contracts/canvas-surface";
-import { projectStructureCanvasDocument } from "../document/structure-canvas-document";
-import { projectStructureScene } from "../document/structure-scene-projection";
-import type { CanvasDocumentV1 } from "../schema/document";
+import type { CanvasSurfaceProps } from "../core/contracts/canvas-surface";
+import { projectStructureCanvasDocument } from "../core/document/structure-canvas-document";
+import { projectStructureScene } from "../core/document/structure-scene-projection";
+import type { CanvasDocumentV1 } from "../core/schema/document";
 import { createCanvasScenePreviewIndex } from "./scene/scene-preview";
 import { projectCanvasScene } from "./scene/scene-projection";
 

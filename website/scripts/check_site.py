@@ -7,9 +7,13 @@ import argparse
 import json
 import re
 import struct
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from generate_sitemap import relative_route as route_for  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = tuple(
@@ -124,15 +128,6 @@ def resolve_local_target(page: Path, href_path: str) -> Path:
     return (page.parent / decoded_path).resolve()
 
 
-def route_for(path: Path) -> str:
-    relative = path.relative_to(ROOT).as_posix()
-    if relative == "index.html":
-        return ""
-    if relative.endswith("/index.html"):
-        return relative[: -len("index.html")]
-    return relative
-
-
 def fail(message: str) -> None:
     raise SystemExit(f"website check failed: {message}")
 
@@ -155,6 +150,9 @@ def main() -> None:
     if not PAGES:
         fail("no HTML pages were found")
 
+    seen_titles: dict[str, str] = {}
+    seen_descriptions: dict[str, str] = {}
+
     for name in PAGES:
         path = ROOT / name
         source = path.read_text(encoding="utf-8")
@@ -173,12 +171,30 @@ def main() -> None:
             errors.append(f"{name}: missing html lang attribute")
         if not audit.has_viewport:
             errors.append(f"{name}: missing responsive viewport metadata")
-        if len(re.findall(r"<title\b", source, re.IGNORECASE)) != 1 or not "".join(audit.title_text).strip():
+        page_title = "".join(audit.title_text).strip()
+        if len(re.findall(r"<title\b", source, re.IGNORECASE)) != 1 or not page_title:
             errors.append(f"{name}: missing or duplicate page title")
-        if "description" not in audit.meta_names or not any(v.strip() for v in audit.meta_values.get("description", [])):
+        elif page_title in seen_titles:
+            errors.append(f"{name}: duplicate page title also used by {seen_titles[page_title]}")
+        else:
+            seen_titles[page_title] = name
+        descriptions = [v.strip() for v in audit.meta_values.get("description", []) if v.strip()]
+        if "description" not in audit.meta_names or not descriptions:
             errors.append(f"{name}: missing or empty meta description")
+        elif descriptions[0] in seen_descriptions:
+            errors.append(
+                f"{name}: duplicate meta description also used by {seen_descriptions[descriptions[0]]}"
+            )
+        else:
+            seen_descriptions[descriptions[0]] = name
         if "robots" not in audit.meta_names:
             errors.append(f"{name}: missing robots meta")
+        if Path(name).name == "404.html":
+            robots_joined = ",".join(audit.meta_values.get("robots", [])).lower()
+            if "noindex" not in robots_joined:
+                errors.append(f"{name}: 404 page must declare noindex in robots meta")
+        if "raw.githubusercontent.com" in source:
+            errors.append(f"{name}: raw.githubusercontent.com references are forbidden")
         if audit.h1_count != 1:
             errors.append(f"{name}: expected exactly one h1, found {audit.h1_count}")
         if audit.images_without_alt:
@@ -238,6 +254,8 @@ def main() -> None:
             except json.JSONDecodeError as exc:
                 errors.append(f"{name}: invalid JSON-LD structured data: {exc}")
 
+        if "LocalBusiness" in structured_types:
+            errors.append(f"{name}: LocalBusiness structured data is forbidden for a desktop product")
         is_guide_article = (
             ("guides/" in name or name.startswith("zh/guides/"))
             and Path(name).stem not in {"index", "404"}
@@ -323,6 +341,17 @@ def main() -> None:
             width, height = struct.unpack(">II", image[16:24])
             if (width, height) != (1200, 630):
                 errors.append(f"assets/{filename}: expected 1200x630, found {width}x{height}")
+
+    if (ROOT / "llms.txt").exists():
+        errors.append("llms.txt: speculative llms.txt is forbidden")
+    robots_path = ROOT / "robots.txt"
+    if robots_path.is_file():
+        robots = robots_path.read_text(encoding="utf-8")
+        for bot in ("OAI-SearchBot", "Claude-SearchBot", "Google-Extended", "GPTBot", "ClaudeBot"):
+            if f"User-agent: {bot}" not in robots:
+                errors.append(f"robots.txt: missing explicit policy for {bot}")
+    else:
+        errors.append("missing robots.txt")
 
     if errors:
         for error in errors:

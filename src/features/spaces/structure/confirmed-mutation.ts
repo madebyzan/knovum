@@ -1,12 +1,13 @@
 import { delay } from "es-toolkit";
 
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
+import type { TauriCommandName } from "../../../shared/contracts/generated/core/tauri-commands";
 
 const CONFIRMATION_DELAYS_MS = [0, 250, 750] as const;
 
 /** Resolve an ambiguous IPC failure from the committed mutation receipt before reporting failure. */
 export async function invokeConfirmedMutation<T>(
-  command: string,
+  command: TauriCommandName,
   args: Record<string, unknown>,
   mutationId: string,
 ): Promise<T> {

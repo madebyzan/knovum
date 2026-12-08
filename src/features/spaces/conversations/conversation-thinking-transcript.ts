@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { RunEvent } from "../contracts/generated/RunEvent";
+import type { RunEvent } from "../../../shared/contracts/generated/spaces/RunEvent";
 
 export interface ThinkingStep {
   kind: "thinking";

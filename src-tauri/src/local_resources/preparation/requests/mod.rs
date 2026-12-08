@@ -1,5 +1,5 @@
-mod desktop_tasks;
-pub(crate) use desktop_tasks::{snapshot as desktop_tasks, subscribe};
+mod signals;
+pub(crate) use signals::subscribe;
 
 use std::{
     collections::{HashMap, VecDeque},
@@ -56,7 +56,7 @@ impl PreparationRequest {
             Ok(mut snapshot) => snapshot.progress = progress,
             Err(_) => log::error!("Resource preparation snapshot lock poisoned"),
         }
-        desktop_tasks::announce();
+        signals::announce();
     }
 
     pub(crate) fn finish(mut self, error: Option<&String>) -> Result<(), String> {
@@ -126,7 +126,7 @@ pub(crate) fn begin(
     registry
         .active_by_job_id
         .insert(job_id.to_owned(), active.clone());
-    desktop_tasks::announce();
+    signals::announce();
     Ok(PreparationRequest {
         job_id: job_id.to_owned(),
         active,
@@ -221,7 +221,7 @@ fn finish_request(
     registry.active_by_job_id.remove(job_id);
     registry.completed.push_front(terminal);
     registry.completed.truncate(COMPLETED_LIMIT);
-    desktop_tasks::announce();
+    signals::announce();
     completed_at.map(|_| ())
 }
 

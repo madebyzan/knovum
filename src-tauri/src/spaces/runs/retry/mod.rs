@@ -168,11 +168,11 @@ async fn insert_step(
     };
     let output = step.output.as_deref();
     sqlx::query(
-        "INSERT INTO spaces_run_steps(id,run_id,definition_node_id,instance_path,node_kind,depends_on,
+        "INSERT INTO spaces_run_steps(id,run_id,definition_node_id,instance_path,node_kind,recovery_policy,depends_on,
          configuration,state,state_version,resolved_input,output,created_at,updated_at)
-         VALUES($1,$2,$3,$4,$5,$6,$7,$8,0,$9,$10,$11,$11)",
+         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,0,$10,$11,$12,$12)",
     ).bind(uuid::Uuid::new_v4().to_string()).bind(run_id).bind(&step.node_id)
-        .bind(&step.instance_path).bind(&step.node_kind).bind(&step.depends_on)
+        .bind(&step.instance_path).bind(&step.node_kind).bind(&step.recovery_policy).bind(&step.depends_on)
         .bind(&step.configuration).bind(state).bind(&step.input).bind(output).bind(now)
         .execute(&mut **tx).await.map_err(db::sql_error)?;
     Ok(())

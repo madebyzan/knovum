@@ -1,0 +1,34 @@
+{
+  "title": "Erweiterungen",
+  "description": "Verwalte Plugins, persönliche Skills und Konnektoren.",
+  "plugins": "Plugins",
+  "skills": "Skills",
+  "back": "Zurück zur Liste",
+  "information": "Information",
+  "author": "Entwickler",
+  "version": "Version",
+  "sourcePlugin": "Quell-Plugin anzeigen",
+  "pluginPaused": "Dieses Plugin ist deaktiviert. Seine Fähigkeiten und Verbindungen sind nicht verfügbar.",
+  "notFound": {
+    "title": "Diese Erweiterung ist nicht verfügbar",
+    "description": "Möglicherweise wurde es durch ein Plugin-Update entfernt oder geändert. Kehren Sie zur Liste zurück, um den aktuellen Inhalt anzuzeigen."
+  },
+  "usage": "Wähle in einer Space-Unterhaltung vollständige Plugins, persönliche Skills oder eigene Konnektoren aus. Ein Plugin umfasst seine Skills und Konnektoren gemeinsam. Durch das Aktivieren wird es auswählbar; externer Zugriff erfordert weiterhin eine Autorisierung.",
+  "search": {
+    "plugins": "Such-Plugins…",
+    "skills": "Suchfähigkeiten…",
+    "connectors": "Konnektoren suchen…"
+  },
+  "status": {
+    "checking": "Verfügbarkeit prüfen…",
+    "failed": "Verfügbarkeit kann nicht gelesen werden",
+    "pluginPaused": "Quell-Plugin deaktiviert",
+    "disabled": "Deaktiviert",
+    "available": "In Gesprächen verfügbar",
+    "unavailable": "Konfiguration oder Autorisierung unvollständig"
+  },
+  "homepage": "Webseite",
+  "repository": "Repository",
+  "license": "Lizenz",
+  "connectors": "Konnektoren"
+}

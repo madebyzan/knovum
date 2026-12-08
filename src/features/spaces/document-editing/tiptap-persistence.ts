@@ -1,10 +1,10 @@
-import { createKeyedSerialQueue } from "../../../foundation/async/keyed-serial-queue";
+import { createKeyedSerialQueue } from "../../../shared/async/keyed-serial-queue";
 import { cleanSerializedMarkdown } from "../assets/markdown-document";
-import { unescapeCitationMarkers } from "../knowledge/model/citation-markers";
+import { unescapeCitationMarkers } from "../model/knowledge/citation-markers";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceMarkdownPayload, SpaceNotePayload, SpaceNodePayload } from "../model/nodes/node-payload";
 import { tiptapContentSchema } from "../model/nodes/schema/content";
-import type { NodePayloadChangeInput } from "../nodes/node-operations";
+import type { NodePayloadChangeInput } from "../structure/nodes/node-operations";
 import type { EditingState } from "./editing-state";
 
 type MarkdownNode = { id: string; data: SpaceMarkdownPayload };

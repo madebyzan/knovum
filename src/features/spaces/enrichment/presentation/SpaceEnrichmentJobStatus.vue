@@ -6,10 +6,10 @@ import { toast } from "vue-sonner";
 
 import { openAiRequirementSettings } from "../../../../foundation/ai/ai-readiness-admission";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import type { EnrichmentJobState } from "../../../../shared/contracts/generated/spaces/EnrichmentJobState";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
-import type { EnrichmentJobState } from "../../contracts/generated/EnrichmentJobState";
 import { retryEnrichmentJob } from "../enrichment-jobs";
 import { ENRICHMENT_REQUIREMENTS } from "../job-tasks";
 

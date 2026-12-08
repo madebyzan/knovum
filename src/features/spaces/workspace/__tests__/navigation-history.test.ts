@@ -4,7 +4,7 @@ import {
   createWorkbenchNavigationState,
   recordWorkbenchNavigation,
   removeWorkbenchNavigation,
-} from "../navigation-history";
+} from "../../session/navigation-history";
 
 describe("workbench tab navigation", () => {
   it("drops forward history when a new tab is activated after going back", () => {

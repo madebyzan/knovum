@@ -1,6 +1,5 @@
 pub(crate) mod annotations;
 pub(crate) mod change_commit;
-pub(crate) mod changes;
 pub(crate) mod chunk_store;
 pub(crate) mod contracts;
 pub(crate) mod events;
@@ -8,7 +7,6 @@ pub(crate) mod grounding;
 pub(crate) mod health;
 pub(crate) mod indexing;
 pub(crate) mod invalidation;
-pub(crate) mod locator;
 pub(crate) mod model;
 pub(crate) mod object_references;
 pub(crate) mod object_types;

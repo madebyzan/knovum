@@ -14,7 +14,7 @@ pub enum PrincipalKind {
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, TS)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/RunScope.ts")]
+#[ts(export_to = "spaces/RunScope.ts")]
 pub enum RunScope {
     Space {
         #[serde(rename = "spaceId")]

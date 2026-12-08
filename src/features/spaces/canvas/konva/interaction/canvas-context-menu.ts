@@ -2,12 +2,12 @@ import type Konva from "konva";
 import type { Ref } from "vue";
 
 import { getAppCommand, runAppCommand } from "../../../../../foundation/commands/run-app-command";
-import { isEditableTarget } from "../../../../../foundation/dom/editable-target";
-import { prefersSystemContextMenu } from "../../../../../foundation/dom/text-selection";
 import { canRunAction } from "../../../../../shared/contracts/action-availability";
 import type { AppCommand } from "../../../../../shared/contracts/app-command";
-import { popupSpaceContextMenu, spaceMenuItem } from "../../../workspace/space-menu";
-import { currentCanvasEditor } from "../../editor-session";
+import { isEditableTarget } from "../../../../../shared/dom/editable-target";
+import { prefersSystemContextMenu } from "../../../../../shared/dom/text-selection";
+import { currentCanvasEditor } from "../../../session/canvas/editor-session";
+import { popupSpaceContextMenu, spaceMenuItem } from "../../../session/space-menu";
 import type { useCanvasSelection } from "../selection/use-canvas-selection";
 
 type ContextTarget =

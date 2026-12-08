@@ -7,7 +7,7 @@ import {
   effectiveOperationRoots,
 } from "../../../model/structure/structure-index";
 import { isStructureNodeEffectivelyLocked } from "../../../model/structure/structure-queries";
-import type { CanvasRect } from "../../contracts/canvas-editor-port";
+import type { CanvasRect } from "../../core/contracts/canvas-editor-port";
 import { createCanvasTranslationSnapIndex } from "./canvas-translation-snap-index";
 import { createTranslationSnapSession } from "./translation-snap-session";
 

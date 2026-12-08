@@ -1,9 +1,12 @@
-use crate::{foundation::app_error::AppError, spaces::runs::RunKind};
+use crate::{
+    foundation::app_error::{AppError, AppErrorCode},
+    spaces::runs::RunKind,
+};
 use serde::Serialize;
 
 #[derive(Clone, Debug, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct RunControlReceipt {
     pub interruption_errors: Vec<AppError>,
 }
@@ -15,7 +18,7 @@ impl RunControlReceipt {
         }
     }
 
-    fn interrupted(&mut self, code: &'static str, owner: &str, error: impl std::fmt::Display) {
+    fn interrupted(&mut self, code: AppErrorCode, owner: &str, error: impl std::fmt::Display) {
         self.interruption_errors.push(AppError::new(
             code,
             format!("{owner} interruption remains pending: {error}"),
@@ -28,13 +31,20 @@ pub async fn cancel_run(
     app: tauri::AppHandle,
     run_id: String,
 ) -> Result<RunControlReceipt, AppError> {
+    cancel_run_impl(app, run_id).await
+}
+
+async fn cancel_run_impl(
+    app: tauri::AppHandle,
+    run_id: String,
+) -> Result<RunControlReceipt, AppError> {
     let pool = crate::spaces::db::pool(&app).await?;
     let run = crate::spaces::runs::load_run(pool, &run_id).await?;
     crate::spaces::runs::request_cancellation(pool, &run_id).await?;
     let mut receipt = RunControlReceipt::accepted();
     if let Err(error) = crate::spaces::runs::cancel_active_attempts(pool, &run_id).await {
         receipt.interrupted(
-            "run_control_active_attempt_interrupt_failed",
+            AppErrorCode::RunControlActiveAttemptInterruptFailed,
             "Local Run attempt",
             error,
         );
@@ -44,11 +54,15 @@ pub async fn cancel_run(
             Ok(true) => {}
             Ok(false) => {
                 if let Err(error) = crate::ai::executions::cancel(&run_id) {
-                    receipt.interrupted("run_control_ai_interrupt_failed", "AI execution", error);
+                    receipt.interrupted(
+                        AppErrorCode::RunControlAiInterruptFailed,
+                        "AI execution",
+                        error,
+                    );
                 }
             }
             Err(error) => receipt.interrupted(
-                "run_control_external_agent_interrupt_failed",
+                AppErrorCode::RunControlExternalAgentInterruptFailed,
                 "External Agent execution",
                 error,
             ),
@@ -57,7 +71,7 @@ pub async fn cancel_run(
     if run.kind == RunKind::BuiltinAgent {
         if let Err(error) = crate::spaces::conversations::cancel_task(&run_id) {
             receipt.interrupted(
-                "run_control_builtin_agent_interrupt_failed",
+                AppErrorCode::RunControlBuiltinAgentInterruptFailed,
                 "Built-in Agent execution",
                 error,
             );
@@ -84,7 +98,7 @@ pub async fn pause_run(
     if kind == RunKind::BuiltinAgent {
         if let Err(error) = crate::spaces::conversations::cancel_task(&run_id) {
             receipt.interrupted(
-                "run_control_builtin_agent_interrupt_failed",
+                AppErrorCode::RunControlBuiltinAgentInterruptFailed,
                 "Built-in Agent execution",
                 error,
             );

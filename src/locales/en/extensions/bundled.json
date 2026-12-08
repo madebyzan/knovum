@@ -1,0 +1,24 @@
+{
+  "evidence-research": {
+    "name": "Evidence Research Workbench",
+    "description": "Multi-workflow research suite for Knovum Spaces: evidence synthesis and decision briefs, cross-source contradiction audits, grounded knowledge graph extraction, and structured comparison matrices.",
+    "skills": {
+      "evidence-synthesis": {
+        "name": "Evidence Synthesis & Decision Brief",
+        "description": "Synthesize multi-source Space evidence with source-tier grading and echo detection into an answer-first decision brief."
+      },
+      "contradiction-audit": {
+        "name": "Contradiction & Fact-Check Audit",
+        "description": "Audit drafts and Space notes for factual conflicts, version supersession, scope drift, and unsupported leaps."
+      },
+      "knowledge-graph-extraction": {
+        "name": "Knowledge Graph Extraction",
+        "description": "Extract grounded Questions, Evidence, Claims, Decisions, and typed relations onto the canvas with verified provenance."
+      },
+      "comparison-matrix": {
+        "name": "Structured Comparison Matrix",
+        "description": "Compare entities, papers, vendors, or proposals side by side with explicit criteria, unit normalization, and missing-data honesty."
+      }
+    }
+  }
+}

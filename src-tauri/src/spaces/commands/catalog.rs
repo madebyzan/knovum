@@ -41,7 +41,7 @@ pub async fn create_space<R: Runtime>(
 }
 
 #[tauri::command]
-pub async fn update_space_title<R: Runtime>(
+pub async fn rename_space<R: Runtime>(
     app: AppHandle<R>,
     space_id: String,
     title: String,

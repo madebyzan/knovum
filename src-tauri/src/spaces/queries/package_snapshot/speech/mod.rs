@@ -111,7 +111,7 @@ fn project_revision(
         decode_optional_text(row, "output_asset_path")?.map(|path| assets.reference(&path));
     let mut config = decode_json(row, "output_config")?;
     if config.get("video").is_some() {
-        crate::spaces::speech::video_config::parse(&config)?;
+        crate::spaces::speech_studio::video_config::parse(&config)?;
         for key in ["video", "background"] {
             if let Some(path) = config
                 .get(key)

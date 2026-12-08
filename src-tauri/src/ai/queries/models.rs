@@ -15,6 +15,7 @@ const MAX_RETURNED_MODELS: usize = 500;
 const ANTHROPIC_VERSION: &str = "2023-06-01";
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct ProviderModelOption {
     pub id: String,
@@ -83,7 +84,7 @@ pub async fn fetch_provider_models(
     request = apply_auth(request, connection.provider, api_key.as_deref());
     let raw = request.send().await.map_err(|error| {
         AppError::new(
-            "provider_request_failed",
+            crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
             format_transport_error(connection.provider, error),
         )
     })?;
@@ -91,7 +92,7 @@ pub async fn fetch_provider_models(
     let bytes = response::read_bytes(raw, MAX_MODEL_LIST_BYTES).await?;
     if !status.is_success() {
         return Err(AppError::new(
-            "provider_request_failed",
+            crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
             format_http_error(status.as_u16(), &bytes),
         ));
     }
@@ -144,7 +145,12 @@ async fn resolve_listing_key(
     let is_local = matches!(provider, ProviderKind::Ollama | ProviderKind::LmStudio);
     let secret = crate::secrets::read_secret(secret_key)
         .await
-        .map_err(|error| AppError::new("provider_request_failed", error.to_string()))?;
+        .map_err(|error| {
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+                error.to_string(),
+            )
+        })?;
     match secret.filter(|value| !value.trim().is_empty()) {
         Some(value) => Ok(Some(value)),
         None if is_local => Ok(None),
@@ -194,8 +200,13 @@ fn apply_auth(
 fn parse_models(provider: ProviderKind, bytes: &[u8]) -> AppResult<Vec<ProviderModelOption>> {
     let parsed: Vec<ProviderModelOption> = match provider {
         ProviderKind::Gemini => {
-            let envelope: GeminiModelsEnvelope = serde_json::from_slice(bytes)
-                .map_err(|error| AppError::new("invalid_response", error.to_string()))?;
+            let envelope: GeminiModelsEnvelope =
+                serde_json::from_slice(bytes).map_err(|error| {
+                    AppError::new(
+                        crate::foundation::app_error::AppErrorCode::InvalidResponse,
+                        error.to_string(),
+                    )
+                })?;
             envelope
                 .models
                 .into_iter()
@@ -213,8 +224,12 @@ fn parse_models(provider: ProviderKind, bytes: &[u8]) -> AppResult<Vec<ProviderM
                 .collect()
         }
         ProviderKind::Ollama => {
-            let envelope: OllamaTagsEnvelope = serde_json::from_slice(bytes)
-                .map_err(|error| AppError::new("invalid_response", error.to_string()))?;
+            let envelope: OllamaTagsEnvelope = serde_json::from_slice(bytes).map_err(|error| {
+                AppError::new(
+                    crate::foundation::app_error::AppErrorCode::InvalidResponse,
+                    error.to_string(),
+                )
+            })?;
             envelope
                 .models
                 .into_iter()
@@ -225,8 +240,13 @@ fn parse_models(provider: ProviderKind, bytes: &[u8]) -> AppResult<Vec<ProviderM
                 .collect()
         }
         _ => {
-            let envelope: OpenAiModelsEnvelope = serde_json::from_slice(bytes)
-                .map_err(|error| AppError::new("invalid_response", error.to_string()))?;
+            let envelope: OpenAiModelsEnvelope =
+                serde_json::from_slice(bytes).map_err(|error| {
+                    AppError::new(
+                        crate::foundation::app_error::AppErrorCode::InvalidResponse,
+                        error.to_string(),
+                    )
+                })?;
             let entries = match envelope {
                 OpenAiModelsEnvelope::Wrapped { data } => data,
                 OpenAiModelsEnvelope::Direct(items) => items,

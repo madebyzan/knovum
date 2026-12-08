@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ShieldCheck } from "@lucide/vue";
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { compact, take, uniq } from "es-toolkit";
 import { hasProtocol } from "ufo";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+
+import { toDesktopAssetUrl as convertFileSrc } from "../../../../../foundation/desktop/asset-url";
 
 const props = defineProps<{ source: string; previewPath: string; standalone: boolean; title: string }>();
 const { t } = useI18n();

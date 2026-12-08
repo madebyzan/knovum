@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { KnowledgeChunk } from "../../knowledge/model/schema/persisted-chunk";
+import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import {
   extractReaderRangeText,
   resolveChunkRangeLocation,
@@ -8,7 +8,7 @@ import {
   resolvePdfRangeLocation,
   resolveProseRangeLocation,
   resolveWebsiteRangeLocation,
-} from "../reader-location-resolvers";
+} from "../../model/reading/reader-location-resolvers";
 
 describe("reader-location-resolvers", () => {
   it("resolves PDF page number from the enclosing data-page-number container", () => {

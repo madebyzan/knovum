@@ -168,10 +168,8 @@ pub(super) async fn restore_nodes(
         crate::spaces::knowledge::validation::validate_node(tx, space_id, &kind, &data).await?;
         // Trashing cancelled the node's enrichment; restoring it owes whatever its data still asks
         // for. Vision's execution choice is resolved when the job is dispatched.
-        crate::spaces::assets::enrichment::jobs::intent::synchronize_for_node(
-            tx, space_id, id, &data, now,
-        )
-        .await?;
+        crate::spaces::enrichment::jobs::intent::synchronize_for_node(tx, space_id, id, &data, now)
+            .await?;
         crate::spaces::knowledge::events::append(
             tx,
             crate::spaces::knowledge::events::KnowledgeEvent::new(

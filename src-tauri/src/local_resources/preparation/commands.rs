@@ -18,6 +18,16 @@ pub async fn prepare_resources(
     title: String,
     on_progress: Channel<ResourcePreparationProgress>,
 ) -> Result<(), AppError> {
+    prepare_resources_impl(app, target, job_id, title, on_progress).await
+}
+
+async fn prepare_resources_impl(
+    app: AppHandle,
+    target: ResourcePreparationTarget,
+    job_id: String,
+    title: String,
+    on_progress: Channel<ResourcePreparationProgress>,
+) -> Result<(), AppError> {
     if matches!(
         &target,
         ResourcePreparationTarget::Transcription | ResourcePreparationTarget::SpeechAlignment
@@ -78,7 +88,10 @@ pub async fn prepare_resources(
         .map_err(|_| "Resource preparation task ended unexpectedly")?;
     outcome.map_err(|message| {
         if message == super::RESOURCE_PREPARATION_CANCELLED {
-            AppError::new("local_resource_preparation_cancelled", message)
+            AppError::new(
+                crate::foundation::app_error::AppErrorCode::LocalResourcePreparationCancelled,
+                message,
+            )
         } else {
             message.into()
         }

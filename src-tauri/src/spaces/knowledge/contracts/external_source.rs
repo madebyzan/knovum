@@ -2,13 +2,13 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 #[derive(Clone, Serialize, Deserialize, TS)]
+#[ts(export_to = "spaces/")]
 #[serde(
     tag = "type",
     rename_all = "snake_case",
     rename_all_fields = "camelCase",
     deny_unknown_fields
 )]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
 pub enum ExternalContentSource {
     McpResource {
         connection_id: String,

@@ -90,11 +90,14 @@ async fn synchronous_read(
 
 fn no_picture() -> AppError {
     AppError::new(
-        "invalid_response",
+        crate::foundation::app_error::AppErrorCode::InvalidResponse,
         "DashScope image response did not contain an image URL",
     )
 }
 
 fn provider_failure(message: String) -> AppError {
-    AppError::new("provider_request_failed", message)
+    AppError::new(
+        crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
+        message,
+    )
 }

@@ -1,6 +1,6 @@
-import { captureActiveCanvasThumbnail } from "../canvas/thumbnail-scheduler";
-import type { SpaceSessionContext } from "../workspace/space-session-context";
+import { captureActiveCanvasThumbnail } from "./canvas/thumbnail-scheduler";
 import type { SpaceState } from "./session-state";
+import type { SpaceSessionContext } from "./space-session-context";
 
 /** Composes the session context that Space and workbench actions operate on. */
 export function createSpaceSessionContext(

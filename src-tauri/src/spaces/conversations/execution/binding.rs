@@ -40,5 +40,6 @@ pub(in crate::spaces::conversations) async fn resolve(
         temperature: Some(target.temperature),
         max_output_tokens: profile.max_output_tokens,
         max_input_tokens: profile.max_input_tokens,
+        request_timeout_seconds: None,
     })
 }

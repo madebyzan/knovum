@@ -5,7 +5,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::super::admission::Priority;
 use super::{artifact::read_artifact, validate_identity};
-use crate::ai::contracts::speech_wire::{
+use knovum_inference_contracts::speech_wire::{
     InferenceRequestIdentity, SpeechSynthesis, SpeechSynthesisChunkEvent,
     SpeechSynthesisChunkGranularity,
 };

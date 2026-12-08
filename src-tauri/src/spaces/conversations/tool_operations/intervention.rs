@@ -8,7 +8,7 @@ use ts_rs::TS;
 
 #[derive(Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct ConversationToolOperation {
     pub id: String,
     pub run_id: String,
@@ -24,7 +24,7 @@ pub struct ConversationToolOperation {
 
 #[derive(Clone, Copy, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum ToolOperationDecision {
     Approve,
     Deny,

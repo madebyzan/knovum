@@ -1,8 +1,8 @@
 import { groupBy } from "es-toolkit";
 
-import type { LocalModelAvailability } from "../../../../shared/contracts/generated/LocalModelAvailability";
-import type { LocalModelCapability } from "../../../../shared/contracts/generated/LocalModelCapability";
-import type { LocalModelGroup } from "../../../../shared/contracts/generated/LocalModelGroup";
+import type { LocalModelAvailability } from "../../../../shared/contracts/generated/ai/LocalModelAvailability";
+import type { LocalModelCapability } from "../../../../shared/contracts/generated/ai/LocalModelCapability";
+import type { LocalModelGroup } from "../../../../shared/contracts/generated/ai/LocalModelGroup";
 
 const GROUP_ORDER: readonly LocalModelGroup[] = ["knowledge", "audio", "images"];
 

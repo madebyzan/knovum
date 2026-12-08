@@ -13,6 +13,7 @@ use crate::local_resources::models::{snapshots::SnapshotKind, ModelDescriptor};
     Hash,
     ts_rs::TS,
 )]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum WhisperPart {
     TinyWeights,

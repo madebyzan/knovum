@@ -56,6 +56,40 @@ class AgentExecutionState(StrEnum):
     interrupted = "interrupted"
 
 
+class AgentInterruptVariant1(WireModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    run_id: Annotated[str, Field(alias="runId")]
+    type: Literal["pause"]
+
+
+class AgentInterruptVariant2(WireModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    run_id: Annotated[str, Field(alias="runId")]
+    type: Literal["child_run"]
+
+
+class AgentInterruptVariant3(WireModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    operation_id: Annotated[str, Field(alias="operationId")]
+    reason: str
+    type: Literal["tool_intervention"]
+
+
+class AgentInterrupt(
+    RootModel[AgentInterruptVariant1 | AgentInterruptVariant2 | AgentInterruptVariant3]
+):
+    root: Annotated[
+        AgentInterruptVariant1 | AgentInterruptVariant2 | AgentInterruptVariant3,
+        Field(title="control.AgentInterrupt"),
+    ]
+
+
 class AgentControlOperation(StrEnum):
     pause = "pause"
     cancel = "cancel"
@@ -78,7 +112,7 @@ class AgentExecutionObservation(WireModel):
     identity: AgentExecutionIdentity
     checkpoint_id: Annotated[str, Field(alias="checkpointId")]
     state: AgentExecutionState
-    interrupts: list[Any]
+    interrupts: list[AgentInterrupt]
 
 
 class AgentControl(WireModel):
@@ -270,6 +304,9 @@ class AgentModelBinding(WireModel):
         None
     )
     max_input_tokens: Annotated[int | None, Field(alias="maxInputTokens", ge=0)] = None
+    request_timeout_seconds: Annotated[
+        int | None, Field(alias="requestTimeoutSeconds", ge=0)
+    ] = None
 
 
 class AgentModelAdmission(WireModel):

@@ -31,6 +31,40 @@ pub(crate) async fn create_grant(
     Ok(())
 }
 
+pub(crate) async fn upsert_grant(
+    tx: &mut Transaction<'_, Sqlite>,
+    context: &AuthorizationContext,
+    now: i64,
+) -> Result<(), String> {
+    let (scope_kind, home_space_id) = context.scope.db_values();
+    sqlx::query(
+        "INSERT INTO spaces_authorization_grants(
+          id,principal_kind,principal_id,scope_kind,home_space_id,read_space_ids,write_space_ids,
+          action_ids,valid_until,revoked_at,created_at
+        ) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,NULL,$10)
+        ON CONFLICT(id) DO UPDATE SET
+          read_space_ids=excluded.read_space_ids,
+          write_space_ids=excluded.write_space_ids,
+          action_ids=excluded.action_ids,
+          valid_until=excluded.valid_until,
+          revoked_at=NULL",
+    )
+    .bind(&context.grant_id)
+    .bind(context.principal.kind.as_str())
+    .bind(&context.principal.id)
+    .bind(scope_kind)
+    .bind(home_space_id)
+    .bind(Json(&context.read_space_ids))
+    .bind(Json(&context.write_space_ids))
+    .bind(Json(&context.action_ids))
+    .bind(context.valid_until)
+    .bind(now)
+    .execute(&mut **tx)
+    .await
+    .map_err(db::sql_error)?;
+    Ok(())
+}
+
 pub(crate) async fn load_grant(
     tx: &mut Transaction<'_, Sqlite>,
     grant_id: &str,

@@ -116,7 +116,11 @@ impl UpdateService {
     }
 
     fn emit_snapshot(app: &AppHandle, snapshot: &UpdateSnapshot) {
-        if let Err(error) = app.emit_to("main", "knovum://update-state", snapshot) {
+        if let Err(error) = app.emit_to(
+            "main",
+            crate::foundation::tauri_events::UPDATER_STATE,
+            snapshot,
+        ) {
             log::warn!("Failed to deliver updater state: {error}");
         }
     }

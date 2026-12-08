@@ -1,15 +1,15 @@
 import type { Ref } from "vue";
 
-import { beginSpaceMutation } from "../../history/mutation-barrier";
-import type { SpaceHistoryState } from "../../history/stack";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceRelation } from "../../model/relations/relation";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
+import { beginSpaceMutation } from "../../structure/history/mutation-barrier";
+import type { SpaceHistoryState } from "../../structure/history/stack";
 import { spaceEditOperations } from "../../structure/space-edit-operations";
 import { moveStructureSelectionBetweenSpaces } from "../../structure/structure-transfer-operations";
-import { assertEditorResourcesRemovable, editorResources } from "../../workspace/editor-resource-protection";
-import type { SpaceEditorTab } from "../../workspace/workbench-tab";
+import { assertEditorResourcesRemovable, editorResources } from "../editor-resource-protection";
 import { loadSpaceSessionProjection } from "../space-projection";
+import type { SpaceEditorTab } from "../workbench-tab";
 
 interface StructureTransferContext {
   activeSpaceId: Ref<string | undefined>;

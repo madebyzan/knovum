@@ -2,21 +2,21 @@ import { useQuery, useMutation } from "@tanstack/vue-query";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { pluginQuery } from "../../../foundation/extensions/extension-query";
+import { usePluginLabels } from "../../../foundation/extensions/plugin-labels";
+import type { PluginInspection } from "../../../shared/contracts/generated/extensions/PluginInspection";
+import type { PluginInstallation } from "../../../shared/contracts/generated/extensions/PluginInstallation";
+import type { PluginPublication } from "../../../shared/contracts/generated/extensions/PluginPublication";
+import type { PluginSource } from "../../../shared/contracts/generated/extensions/PluginSource";
+import { confirmAction } from "../../../shared/ui/confirm-action";
+import { pluginQuery } from "../extension-queries";
+import { useExtensionChanges } from "../use-extension-changes";
 import {
   inspectPluginSource,
   inspectPluginUpdate,
   installPlugin,
   updatePlugin,
   uninstallPlugin,
-} from "../../../foundation/extensions/plugin-operations";
-import type { PluginInspection } from "../../../shared/contracts/generated/PluginInspection";
-import type { PluginInstallation } from "../../../shared/contracts/generated/PluginInstallation";
-import type { PluginPublication } from "../../../shared/contracts/generated/PluginPublication";
-import type { PluginSource } from "../../../shared/contracts/generated/PluginSource";
-import { confirmAction } from "../../../shared/ui/confirm-action";
-import { useExtensionChanges } from "../use-extension-changes";
-import { usePluginLabels } from "./use-plugin-labels";
+} from "./plugin-operations";
 
 export interface PluginInstallationProposal {
   source: PluginSource;

@@ -2,12 +2,12 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
 
+import type { ImageOperationTargetOption } from "../../../../shared/contracts/generated/spaces/ImageOperationTargetOption";
 import {
   imageSourceNode,
   imageTargetOption as target,
   localModelAvailability as model,
 } from "../../__tests__/support/image-operation-fixtures";
-import type { ImageOperationTargetOption } from "../../contracts/generated/ImageOperationTargetOption";
 import type * as SelectionDerivationModule from "../image-selection-derivation";
 
 const context = vi.hoisted(() => ({ space: null as null | Record<string, unknown> }));

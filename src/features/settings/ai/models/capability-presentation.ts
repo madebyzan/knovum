@@ -1,8 +1,8 @@
 import { Image, PenLine, ScanSearch, Video } from "@lucide/vue";
 import type { Component } from "vue";
 
-import type { ExecutionCapability } from "../../../../shared/contracts/generated/ExecutionCapability";
-import type { ModelSpec } from "../../../../shared/contracts/generated/ModelSpec";
+import type { ExecutionCapability } from "../../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ModelSpec } from "../../../../shared/contracts/generated/ai/ModelSpec";
 
 /** The label every capability carries, including the embedding capability this editor does not offer. */
 export const CAPABILITY_LABEL_KEYS: Record<ExecutionCapability, string> = {

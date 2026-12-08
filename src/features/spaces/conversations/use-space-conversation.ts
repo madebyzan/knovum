@@ -1,11 +1,12 @@
 import { computed, shallowRef, watch, type Ref } from "vue";
 
-import type { TaskTarget } from "../../../shared/contracts/generated/TaskTarget";
-import type { Conversation } from "../contracts/generated/Conversation";
-import type { ConversationMessage } from "../contracts/generated/ConversationMessage";
+import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
+import type { Conversation } from "../../../shared/contracts/generated/spaces/Conversation";
+import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
 import { useSpaceStore } from "../session/space-store";
 import { createConversationActions } from "./conversation-actions";
 import { createConversationFilePicker } from "./conversation-file-reacquisition";
+import { prepareBuiltinAgentRuntime } from "./conversation-ipc";
 import { createConversationSelection } from "./conversation-selection";
 import { useConversationAttachments } from "./use-conversation-attachments";
 import { useConversationBranches } from "./use-conversation-branches";
@@ -174,6 +175,9 @@ export function useSpaceConversation(spaceId: Ref<string | undefined>) {
     rememberScroll: pages.rememberScroll,
     refreshConversations,
     loadOlder: pages.loadOlder,
+    warmRuntime: () => {
+      if (target.value?.type === "model") void prepareBuiltinAgentRuntime().catch(() => {});
+    },
     ...conversationActions,
   };
 }

@@ -1,4 +1,5 @@
 mod markers;
+mod markers_scan;
 
 #[cfg(test)]
 mod tests;

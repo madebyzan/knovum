@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use crate::ai::contracts::ExternalAgentInstallation;
+use crate::external_agents::ExternalAgentInstallation;
 use crate::foundation::app_error::{AppError, AppResult};
 
 pub async fn system_path() -> AppResult<String> {
@@ -93,7 +93,7 @@ pub async fn detect_external_agent_installations() -> AppResult<Vec<ExternalAgen
         let installed_clients = super::installed_clients::detect()?;
         #[cfg(not(any(target_os = "macos", windows)))]
         let installed_clients =
-            std::collections::HashSet::<crate::ai::contracts::ExternalAgentKind>::new();
+            std::collections::HashSet::<crate::external_agents::ExternalAgentKind>::new();
         Ok(super::registry::descriptors()
             .into_iter()
             .map(|descriptor| {

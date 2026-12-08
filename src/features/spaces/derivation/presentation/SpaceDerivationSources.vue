@@ -3,9 +3,9 @@ import { CircleAlert, ExternalLink } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { DerivationSource } from "../../../../shared/contracts/generated/spaces/DerivationSource";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import { selectAndRevealSpaceNode } from "../../canvas/selection-actions";
-import type { DerivationSource } from "../../contracts/generated/DerivationSource";
+import { selectAndRevealSpaceNode } from "../../session/canvas/selection-actions";
 
 const props = defineProps<{ sources: readonly DerivationSource[] }>();
 const { t } = useI18n();

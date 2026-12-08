@@ -1,12 +1,12 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { effectScope, shallowRef } from "vue";
 
-import { projectStructureCanvasDocument } from "../canvas/document/structure-canvas-document";
-import { projectStructureScene } from "../canvas/document/structure-scene-projection";
+import { projectStructureCanvasDocument } from "../canvas/core/document/structure-canvas-document";
+import { projectStructureScene } from "../canvas/core/document/structure-scene-projection";
+import { createSpaceNode } from "../canvas/core/node";
 import { useSectionDropPreview } from "../canvas/konva/use-section-drop-preview";
-import { createSpaceNode } from "../canvas/node";
-import { createSpaceNotePayload } from "../document-editing/tiptap-content";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
+import { createSpaceNotePayload } from "../model/tiptap-content";
 import {
   sectionDropMoveCommand,
   sectionDropPreview,

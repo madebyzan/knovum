@@ -11,36 +11,77 @@ permissions:
 
 concurrency:
   group: quality-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # Route PRs to only the subsystems they touch while keeping every required status check reporting.
+  # Trunk pushes and manual dispatches always run the full matrix.
+  changes:
+    name: Detect changed subsystems
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      python: ${{ steps.filter.outputs.python }}
+      web: ${{ steps.filter.outputs.web }}
+      rust: ${{ steps.filter.outputs.rust }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+        if: github.event_name == 'pull_request'
+      - name: Classify changed files
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            {
+              echo "python=true"
+              echo "web=true"
+              echo "rust=true"
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          node scripts/ci/changed-subsystems.mjs \
+            --base "$BASE_SHA" \
+            --head "$HEAD_SHA" \
+            --github-output "$GITHUB_OUTPUT"
+
   python:
     name: Python quality
+    needs: changes
+    if: needs.changes.outputs.python == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          node-version: "22"
-      - uses: astral-sh/setup-uv@v10.4.0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+      - uses: ./.github/actions/setup-uv
         with:
-          version: "0.12.23"
+          cache: "true"
       - name: Check Python worker
-        run: npm run check:python
+        run: node scripts/checks/run.mjs python
 
   web:
     name: Web and source quality
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          node-version: "22"
-          check-latest: false
-      - name: Enable pnpm
-        run: corepack enable
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          install: "true"
       - name: Run web gates
         run: pnpm check:web
 
@@ -49,24 +90,29 @@ jobs:
   workflows:
     name: Workflow definitions
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - name: Lint workflow definitions
-        uses: docker://rhysd/actionlint:1.7.7
+        uses: docker://rhysd/actionlint:1.7.7@sha256:887a259a5a534f3c4f36cb02dca341673c6089431057242cdc931e9f133147e9
         with:
           args: -color
 
   # A shipped migration is a checksum recorded in databases people already have. Editing one makes
   # their library refuse to open, so the history is append-only: a schema change is the next
-  # numbered file (docs/data-ownership.md §Migration policy).
+  # numbered file.
   migrations:
     name: Shipped migrations are immutable
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Reject changes to migrations that already exist on the base branch
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -75,7 +121,7 @@ jobs:
           # Compare against the fork point, not the base tip: a branch that simply has not caught up
           # with a new migration on main is behind, not guilty.
           fork_point=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
-          changed=$(git diff --name-only --diff-filter=MDR "$fork_point" "$HEAD_SHA" -- 'src-tauri/src/**/migrations/*.sql')
+          changed=$(git diff --name-only --diff-filter=MDR "$fork_point" "$HEAD_SHA" -- 'src-tauri/src/**/migrations/*.sql' 'src-tauri/crates/**/migrations/*.sql' 'cloudflare/analytics/migrations/*.sql')
           if [ -n "$changed" ]; then
             echo "These already-shipped migrations were modified, deleted or renamed:"
             echo "$changed"
@@ -83,54 +129,74 @@ jobs:
             exit 1
           fi
 
-  # Licenses are a property of the locked graph, so they gate every change. Advisories are not:
-  # they change without the repository changing and are audited by security.yml instead.
-  rust-licenses:
-    name: Rust dependency licenses
+  # Platform-independent Rust checks run once on Linux instead of repeating across three desktop
+  # runners. Licenses and crate bans are properties of the locked graph; advisories are audited
+  # on a schedule by security.yml.
+  rust-static:
+    name: Rust static gates (licenses, bans, fmt, duplicates)
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
-      - name: Require committed lockfile
-        run: test -f src-tauri/Cargo.lock
-      - name: Check Rust dependency licenses
-        uses: EmbarkStudios/cargo-deny-action@v2
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          rust-version: "1.97.1"
-          manifest-path: src-tauri/Cargo.toml
-          command: check licenses
+          persist-credentials: false
+      - uses: ./.github/actions/run-cargo-deny
+        with:
+          command: check licenses bans
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          cache: "false"
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          install: "true"
+      - name: Run platform-independent Rust gates
+        run: node scripts/checks/run.mjs rust-static
 
   rust-check:
     name: Rust compile and tests (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     strategy:
       fail-fast: false
       matrix:
         os: [macos-15, macos-15-intel, windows-2025]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-rust-build
         with:
           cache-save: ${{ github.ref == 'refs/heads/main' }}
-      - name: Run Rust gates
-        run: pnpm check:rust
+      - name: Run native Rust gates
+        run: node scripts/checks/run.mjs rust-native
       - name: Compile desktop application
         run: pnpm package --no-bundle --debug
       - name: Verify generated Rust, TypeScript and Python contracts
         if: ${{ !cancelled() && matrix.os == 'macos-15' }}
-        run: npm run contracts:check
+        run: pnpm check:contracts
       - name: Verify dependency inputs were not rewritten
         run: git diff --exit-code -- src-tauri/Cargo.toml src-tauri/Cargo.lock
 
   rust:
     name: Rust quality
-    needs: [rust-licenses, rust-check]
+    needs: [changes, rust-static, rust-check]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Require both Rust gates to pass
+      - name: Require Rust gates to pass when Rust inputs changed
         env:
-          LICENSES_RESULT: ${{ needs.rust-licenses.result }}
+          RUST_CHANGED: ${{ needs.changes.outputs.rust }}
+          STATIC_RESULT: ${{ needs.rust-static.result }}
           CHECK_RESULT: ${{ needs.rust-check.result }}
         run: |
-          test "$LICENSES_RESULT" = "success"
+          if [ "$RUST_CHANGED" != "true" ]; then
+            echo "No Rust or desktop build inputs changed; Rust gates skipped."
+            exit 0
+          fi
+          test "$STATIC_RESULT" = "success"
           test "$CHECK_RESULT" = "success"

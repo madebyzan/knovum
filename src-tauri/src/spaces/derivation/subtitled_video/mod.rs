@@ -69,7 +69,7 @@ pub(super) async fn render_for_action(
                 &on_progress,
                 &render_cancellation,
             )?;
-            if let Err(error) = crate::file_inspection::verify_content_revision(
+            if let Err(error) = crate::foundation::file_revision::verify_content_revision(
                 std::path::Path::new(&source_path),
                 &expected,
             ) {
@@ -112,7 +112,10 @@ pub(super) async fn render_for_action(
         }
         Err(error) => {
             let error = if error == CANCELLED {
-                AppError::new("cancelled", "Video subtitle rendering cancelled")
+                AppError::new(
+                    crate::foundation::app_error::AppErrorCode::Cancelled,
+                    "Video subtitle rendering cancelled",
+                )
             } else {
                 AppError::from(error)
             };

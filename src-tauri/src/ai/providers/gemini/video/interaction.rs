@@ -56,7 +56,7 @@ impl InteractionResource {
     pub(crate) async fn read(reply: reqwest::Response, limit: usize) -> AppResult<Self> {
         if !reply.status().is_success() {
             return Err(AppError::new(
-                "provider_request_failed",
+                crate::foundation::app_error::AppErrorCode::ProviderRequestFailed,
                 response::read_text(reply).await?,
             ));
         }
@@ -67,7 +67,7 @@ impl InteractionResource {
     pub(crate) fn handle(self) -> AppResult<String> {
         self.id.ok_or_else(|| {
             AppError::new(
-                "invalid_response",
+                crate::foundation::app_error::AppErrorCode::InvalidResponse,
                 "Gemini returned an interaction with no id",
             )
         })
@@ -89,7 +89,7 @@ impl InteractionResource {
         if self.status.as_deref() == Some("completed") {
             let video_url = self.clip().ok_or_else(|| {
                 AppError::new(
-                    "invalid_response",
+                    crate::foundation::app_error::AppErrorCode::InvalidResponse,
                     "Gemini interaction completed with no video step",
                 )
             })?;

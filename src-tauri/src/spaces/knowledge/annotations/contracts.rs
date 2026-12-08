@@ -12,7 +12,7 @@ where
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize, JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum AnnotationKind {
     Highlight,
     Comment,
@@ -43,7 +43,7 @@ impl AnnotationKind {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct InkPoint {
     pub x: f64,
     pub y: f64,
@@ -51,14 +51,14 @@ pub struct InkPoint {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct InkStroke {
     pub points: Vec<InkPoint>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct AnnotationStyle {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
@@ -70,7 +70,7 @@ pub struct AnnotationStyle {
 
 #[derive(Clone, Debug, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct NodeAnnotation {
     pub id: String,
     pub space_id: String,
@@ -91,7 +91,7 @@ pub struct NodeAnnotation {
 
 #[derive(Clone, Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct CreateNodeAnnotationRequest {
     pub id: String,
     pub space_id: String,
@@ -110,7 +110,7 @@ pub struct CreateNodeAnnotationRequest {
 
 #[derive(Clone, Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct UpdateNodeAnnotationRequest {
     pub space_id: String,
     pub annotation_id: String,
@@ -124,7 +124,7 @@ pub struct UpdateNodeAnnotationRequest {
 
 #[derive(Clone, Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct DeleteNodeAnnotationRequest {
     pub space_id: String,
     pub annotation_id: String,
@@ -132,7 +132,7 @@ pub struct DeleteNodeAnnotationRequest {
 
 #[derive(Clone, Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct ListNodeAnnotationsRequest {
     pub space_id: String,
     pub node_id: String,

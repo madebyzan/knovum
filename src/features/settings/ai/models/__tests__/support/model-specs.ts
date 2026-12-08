@@ -1,4 +1,4 @@
-import type { ModelSpec } from "../../../../../../shared/contracts/generated/ModelSpec";
+import type { ModelSpec } from "../../../../../../shared/contracts/generated/ai/ModelSpec";
 
 /** A catalogued image and video model, carrying every limit the inspection renders. */
 export const CATALOG_MEDIA_SPEC: ModelSpec = {

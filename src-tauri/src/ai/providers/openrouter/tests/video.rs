@@ -171,5 +171,8 @@ fn in_flight_statuses_map_to_polling_states() {
 #[test]
 fn unknown_status_is_a_protocol_error() {
     let error = parse_status(job(json!({ "status": "expired" }))).expect_err("unknown status");
-    assert_eq!(error.code, "invalid_response");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::InvalidResponse
+    );
 }

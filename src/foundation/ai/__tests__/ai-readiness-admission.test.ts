@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { ExternalAgentInstallation } from "../../../shared/contracts/generated/ExternalAgentInstallation";
-import type { LocalModelAvailability } from "../../../shared/contracts/generated/LocalModelAvailability";
+import type { ExternalAgentInstallation } from "../../../shared/contracts/generated/ai/ExternalAgentInstallation";
+import type { LocalModelAvailability } from "../../../shared/contracts/generated/ai/LocalModelAvailability";
 import { queryClient } from "../../query/query-client";
 import { admitAiRequirements, openAiRequirementSettings } from "../ai-readiness-admission";
 import { installAiSettingsNavigation } from "../ai-settings-navigation";

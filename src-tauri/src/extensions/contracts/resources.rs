@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(
     tag = "type",
     rename_all = "snake_case",
@@ -19,6 +20,7 @@ pub enum McpResourceSelection {
 }
 
 #[derive(Clone, Serialize, Deserialize, TS)]
+#[ts(export_to = "extensions/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct McpResourceContent {
     pub connection_id: String,

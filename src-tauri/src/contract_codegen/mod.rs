@@ -3,54 +3,32 @@ use std::path::Path;
 use schemars::{schema_for, Schema};
 use ts_rs::Config;
 
-// Collect the neutral inference worker protocol into a closed schema graph.
-#[allow(dead_code)]
-#[derive(schemars::JsonSchema)]
-struct InferenceWireSchemas {
-    diagnostic: crate::ai::contracts::diagnostics::RuntimeDiagnostic,
-    initialize_params: crate::ai::contracts::runtime::RuntimeInitializeParams,
-    initialize_result: crate::ai::contracts::runtime::RuntimeSession,
-    health_params: crate::ai::contracts::runtime::RuntimeHealthParams,
-    health_result: crate::ai::contracts::runtime::RuntimeHealthObservation,
-    cancel_params: crate::ai::contracts::runtime::RuntimeCancelParams,
-    cancel_result: crate::ai::contracts::runtime::RuntimeCancellationAcknowledgement,
-    ack_chunk_params: crate::ai::contracts::runtime::RuntimeAckChunkParams,
-    shutdown_params: crate::ai::contracts::runtime::RuntimeShutdownParams,
-    shutdown_result: crate::ai::contracts::runtime::RuntimeShutdownAcknowledgement,
-    embedding_params: crate::ai::contracts::embedding_wire::EmbeddingEncodeParams,
-    embedding_result: crate::ai::contracts::embedding_wire::EmbeddingEncoding,
-    image_compute_params: crate::ai::contracts::image_compute::ImageComputeParams,
-    image_compute_output: crate::ai::contracts::image_compute::ImageComputationOutput,
-    image_segment_params: crate::ai::contracts::image_wire::ImageSegmentParams,
-    image_segment_result: crate::ai::contracts::image_wire::ImageSegmentation,
-    image_text_recognition_result: crate::ai::contracts::image_compute::ImageTextRecognition,
-    speech_transcribe_params: crate::ai::contracts::speech_wire::SpeechTranscribeParams,
-    speech_transcribe_result: crate::ai::contracts::speech_wire::SpeechTranscription,
-    speech_transcript_artifact: crate::ai::contracts::speech_wire::SpeechTranscriptArtifact,
-    speech_progress_event: crate::ai::contracts::speech_wire::SpeechProgressEvent,
-    speech_progress_event_type: crate::ai::contracts::speech_wire::SpeechProgressEventType,
-    speech_align_params: crate::ai::contracts::speech_wire::SpeechAlignParams,
-    speech_align_result: crate::ai::contracts::speech_wire::SpeechAlignment,
-    speech_diarize_params: crate::ai::contracts::speech_wire::SpeechDiarizeParams,
-    speech_diarize_result: crate::ai::contracts::speech_wire::SpeechDiarization,
-    speech_synthesize_params: crate::ai::contracts::speech_wire::SpeechSynthesizeParams,
-    speech_synthesis_chunk_event: crate::ai::contracts::speech_wire::SpeechSynthesisChunkEvent,
-    speech_synthesis_chunk_granularity:
-        crate::ai::contracts::speech_wire::SpeechSynthesisChunkGranularity,
-    speech_synthesize_result: crate::ai::contracts::speech_wire::SpeechSynthesis,
-    speech_separate_params: crate::ai::contracts::speech_wire::SpeechSeparateParams,
-    speech_separate_result: crate::ai::contracts::speech_wire::SpeechSeparation,
-}
-
+#[cfg(test)]
 mod action_schemas;
 mod bindings;
+mod commands;
 
 pub fn export(project_root: &Path) -> Result<(), String> {
     let output = project_root.join("src/shared/contracts/generated");
+    if output.exists() {
+        std::fs::remove_dir_all(&output).map_err(io_error)?;
+    }
+    for domain in [
+        "core",
+        "ai",
+        "dictation",
+        "extensions",
+        "settings",
+        "spaces",
+    ] {
+        std::fs::create_dir_all(output.join(domain)).map_err(io_error)?;
+    }
     let config = Config::new().with_out_dir(&output).with_large_int("number");
     bindings::export(&config)?;
-    export_runtime_values(&output)?;
-    let settings_values = enum_values_source(&[
+    commands::export(&output.join("core"))?;
+    export_tauri_events(&output.join("core"))?;
+    export_runtime_values(&output.join("core"))?;
+    let mut settings_values = enum_values_source(&[
         (
             "maintenanceOperations",
             schema_for!(crate::backup::contracts::MaintenanceOperation),
@@ -60,33 +38,101 @@ pub fn export(project_root: &Path) -> Result<(), String> {
             schema_for!(crate::backup::contracts::MaintenanceStatus),
         ),
     ])?;
-    std::fs::write(
-        project_root.join("src/features/settings/contracts/generated/contract-values.ts"),
-        settings_values,
-    )
-    .map_err(io_error)?;
-    let wire_schema =
-        project_root.join("src-tauri/crates/inference-contracts/inference.schema.json");
-    std::fs::create_dir_all(
-        wire_schema
-            .parent()
-            .ok_or("Inference schema has no parent")?,
-    )
-    .map_err(io_error)?;
-    write_json(&wire_schema, &schema_for!(InferenceWireSchemas))?;
+    settings_values.push_str(&format!(
+        "export const gatewayConfig = {} as const;\n",
+        serde_json::json!({
+            "defaultPort": crate::local_gateway::contracts::DEFAULT_GATEWAY_PORT,
+            "minPort": crate::local_gateway::contracts::MIN_GATEWAY_PORT,
+            "maxPort": crate::local_gateway::contracts::MAX_GATEWAY_PORT,
+            "maxExtensionIds": crate::local_gateway::contracts::MAX_EXTENSION_IDS,
+            "maxExtensionIdLength": crate::local_gateway::contracts::MAX_EXTENSION_ID_LENGTH,
+            "maxClientNameLength": crate::local_gateway::contracts::MAX_CLIENT_NAME_LENGTH,
+            "host": crate::foundation::local_http::LOOPBACK_HOST,
+            "mcpPath": crate::foundation::local_http::MCP_PATH,
+            "bridgePath": crate::local_gateway::contracts::BRIDGE_API_PREFIX,
+        })
+    ));
+    std::fs::write(output.join("settings/contract-values.ts"), settings_values)
+        .map_err(io_error)?;
     write_json(
         &project_root.join("python/schemas/agent_runtime.schema.json"),
         &schema_for!(crate::agent_runtime::protocol::AgentWireSchemas),
     )?;
     let agent_values = format!(
-        "# Generated from Rust contracts. Do not edit.\nPROTOCOL_VERSION = {}\nGRAPH_VERSION = {:?}\n",
+        concat!(
+            "# Generated from Rust contracts. Do not edit.\n",
+            "PROTOCOL_VERSION = {}\n",
+            "GRAPH_VERSION = {:?}\n",
+            "MAX_FRAME_BYTES = {}\n",
+            "MAX_PENDING_REQUESTS = {}\n",
+            "RPC_METHODS: frozenset[str] = frozenset(\n{}\n)\n",
+            "RESEARCH_EXCLUDED_TOOLS: frozenset[str] = frozenset(\n{}\n)\n",
+        ),
         crate::agent_runtime::protocol::PROTOCOL_VERSION,
         crate::agent_runtime::protocol::GRAPH_VERSION,
+        crate::agent_runtime::protocol::MAX_FRAME_BYTES,
+        crate::agent_runtime::protocol::MAX_PENDING_REQUESTS,
+        py_string_list(crate::agent_runtime::protocol::RPC_METHODS),
+        py_string_list(crate::agent_runtime::protocol::RESEARCH_EXCLUDED_TOOLS),
     );
     let agent_contracts = project_root.join("python/src/knovum_agent_runtime/contracts");
     std::fs::create_dir_all(&agent_contracts).map_err(io_error)?;
     std::fs::write(agent_contracts.join("values.py"), agent_values).map_err(io_error)?;
-    let spaces_output = project_root.join("src/features/spaces/contracts/generated");
+    export_spaces_values(&output.join("spaces"))
+}
+
+fn export_tauri_events(core_output: &Path) -> Result<(), String> {
+    use crate::foundation::tauri_events as ev;
+    let source = format!(
+        concat!(
+            "// Generated from Rust contracts. Do not edit.\n",
+            "import type {{ DictationSnapshot }} from \"../dictation/DictationSnapshot\";\n",
+            "import type {{ LocalGatewayChangeEvent }} from \"../settings/LocalGatewayChangeEvent\";\n",
+            "import type {{ EnrichmentJobUpdate }} from \"../spaces/EnrichmentJobUpdate\";\n",
+            "import type {{ AppExitRequest }} from \"./AppExitRequest\";\n",
+            "import type {{ UpdateSnapshot }} from \"./UpdateSnapshot\";\n\n",
+            "export const tauriEvents = {{\n",
+            "  commandsRun: {:?},\n",
+            "  enrichmentUpdated: {:?},\n",
+            "  enrichmentFailed: {:?},\n",
+            "  dictationState: {:?},\n",
+            "  appExitRequested: {:?},\n",
+            "  updaterState: {:?},\n",
+            "  spacesExternalChanged: {:?},\n",
+            "  localGatewayChanged: {:?},\n",
+            "}} as const;\n\n",
+            "export interface TauriEventMap {{\n",
+            "  {:?}: string;\n",
+            "  {:?}: EnrichmentJobUpdate;\n",
+            "  {:?}: string;\n",
+            "  {:?}: DictationSnapshot;\n",
+            "  {:?}: AppExitRequest;\n",
+            "  {:?}: UpdateSnapshot;\n",
+            "  {:?}: string;\n",
+            "  {:?}: LocalGatewayChangeEvent;\n",
+            "}}\n",
+        ),
+        ev::COMMANDS_RUN,
+        ev::ENRICHMENT_UPDATED,
+        ev::ENRICHMENT_FAILED,
+        ev::DICTATION_STATE,
+        ev::APP_EXIT_REQUESTED,
+        ev::UPDATER_STATE,
+        ev::SPACES_EXTERNAL_CHANGED,
+        ev::LOCAL_GATEWAY_CHANGED,
+        ev::COMMANDS_RUN,
+        ev::ENRICHMENT_UPDATED,
+        ev::ENRICHMENT_FAILED,
+        ev::DICTATION_STATE,
+        ev::APP_EXIT_REQUESTED,
+        ev::UPDATER_STATE,
+        ev::SPACES_EXTERNAL_CHANGED,
+        ev::LOCAL_GATEWAY_CHANGED,
+    );
+    std::fs::write(core_output.join("tauri-events.ts"), source).map_err(io_error)
+}
+
+fn export_spaces_values(spaces_output: &Path) -> Result<(), String> {
     let relation_kinds = schema_for!(crate::spaces::knowledge::contracts::RelationKind);
     let relation_statuses = schema_for!(crate::spaces::knowledge::contracts::RelationStatus);
     let document_output_formats =
@@ -112,10 +158,10 @@ pub fn export(project_root: &Path) -> Result<(), String> {
             .get("enum")
             .ok_or("Document output formats must be an enum")?,
         serde_json::json!({
-            "description": crate::spaces::knowledge::validation::nodes::visual::MAX_DESCRIPTION,
-            "detectedText": crate::spaces::knowledge::validation::nodes::visual::MAX_DETECTED_TEXT,
-            "tags": crate::spaces::knowledge::validation::nodes::visual::MAX_TAGS,
-            "tag": crate::spaces::knowledge::validation::nodes::visual::MAX_TAG,
+            "description": crate::spaces::knowledge::validation::visual::MAX_DESCRIPTION,
+            "detectedText": crate::spaces::knowledge::validation::visual::MAX_DETECTED_TEXT,
+            "tags": crate::spaces::knowledge::validation::visual::MAX_TAGS,
+            "tag": crate::spaces::knowledge::validation::visual::MAX_TAG,
         }),
         serde_json::to_value(
             crate::spaces::nodes::CONTENT_FOOTPRINTS
@@ -124,17 +170,7 @@ pub fn export(project_root: &Path) -> Result<(), String> {
         )
         .map_err(|error| error.to_string())?,
     );
-    std::fs::write(spaces_output.join("contract-values.ts"), source).map_err(io_error)?;
-    export_schemas(&spaces_output)
-}
-
-fn export_schemas(output: &Path) -> Result<(), String> {
-    std::fs::create_dir_all(output).map_err(io_error)?;
-    let action_schemas = action_schemas::export()?;
-    write_json(
-        &output.join("space-action-parameters.schema.json"),
-        &action_schemas,
-    )
+    std::fs::write(spaces_output.join("contract-values.ts"), source).map_err(io_error)
 }
 
 fn write_json(path: &Path, value: &impl serde::Serialize) -> Result<(), String> {
@@ -151,6 +187,10 @@ mod tests;
 
 fn export_runtime_values(output: &Path) -> Result<(), String> {
     let enums = [
+        (
+            "appErrorCodes",
+            schema_for!(crate::foundation::app_error::AppErrorCode),
+        ),
         (
             "usagePurposes",
             schema_for!(crate::ai::usage::contracts::UsagePurpose),
@@ -189,7 +229,7 @@ fn export_runtime_values(output: &Path) -> Result<(), String> {
         ),
         (
             "externalAgentKinds",
-            schema_for!(crate::ai::contracts::ExternalAgentKind),
+            schema_for!(crate::external_agents::ExternalAgentKind),
         ),
         (
             "preferenceThemes",
@@ -249,6 +289,15 @@ fn export_runtime_values(output: &Path) -> Result<(), String> {
             .map_err(|error| error.to_string())?,
     ));
     std::fs::write(output.join("contract-values.ts"), source).map_err(io_error)
+}
+
+fn py_string_list(items: &[&str]) -> String {
+    let entries = items
+        .iter()
+        .map(|item| format!("        {item:?},"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    format!("    [\n{entries}\n    ]")
 }
 
 fn enum_values_source(enums: &[(&str, Schema)]) -> Result<String, String> {

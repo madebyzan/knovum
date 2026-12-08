@@ -46,7 +46,7 @@ pub enum PendingOperation {
 
 #[derive(Clone, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/settings/contracts/generated/")]
+#[ts(export_to = "settings/")]
 pub struct MaintenanceReceipt {
     pub operation: MaintenanceOperation,
     pub status: MaintenanceStatus,
@@ -57,7 +57,7 @@ pub struct MaintenanceReceipt {
 
 #[derive(Clone, Copy, Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/settings/contracts/generated/")]
+#[ts(export_to = "settings/")]
 pub enum MaintenanceOperation {
     Backup,
     Restore,
@@ -65,7 +65,7 @@ pub enum MaintenanceOperation {
 
 #[derive(Clone, Copy, Deserialize, Serialize, PartialEq, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/settings/contracts/generated/")]
+#[ts(export_to = "settings/")]
 pub enum MaintenanceStatus {
     Success,
     Failed,

@@ -6,7 +6,7 @@ import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiScrollArea from "../../../../shared/ui/UiScrollArea.vue";
-import type { ImageAdjustments } from "../image-edit";
+import type { ImageAdjustments } from "../../model/media/image-edit";
 import { IMAGE_ADJUSTMENT_GROUPS, type ImageAdjustmentGroupId } from "./image-adjustment-groups";
 import SpaceImageToneSlider from "./SpaceImageToneSlider.vue";
 

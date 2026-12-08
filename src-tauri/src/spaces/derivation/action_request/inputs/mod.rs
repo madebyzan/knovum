@@ -6,6 +6,7 @@ use tauri::AppHandle;
 mod reviewed;
 use reviewed::reviewed_revisions;
 
+use crate::foundation::app_error::AppError;
 use crate::spaces::{
     actions::input_selection::source_node_ids, db, derivation::inputs::RevisionBasis,
 };
@@ -34,7 +35,7 @@ pub(super) async fn resolve(
     action_id: &str,
     min_inputs: usize,
     snapshot: &Value,
-) -> Result<ResolvedInputs, String> {
+) -> Result<ResolvedInputs, AppError> {
     let ordered = snapshot.get("orderedInputs").and_then(Value::as_array);
     let reviewed = reviewed_revisions(snapshot)?;
     if let Some(items) = ordered {
@@ -45,7 +46,9 @@ pub(super) async fn resolve(
                 Some("primary" | "source" | "context" | "style-reference")
             ) || (index == 0 && role != Some("primary"))
             {
-                return Err("action-input-invalid: ordered input role is invalid".into());
+                return Err(AppError::action_input_invalid(
+                    "ordered input role is invalid",
+                ));
             }
         }
     }
@@ -56,14 +59,14 @@ pub(super) async fn resolve(
                 item.get("nodeId")
                     .and_then(Value::as_str)
                     .map(str::to_owned)
-                    .ok_or("action-input-invalid: ordered input has no resource")
+                    .ok_or_else(|| AppError::action_input_invalid("ordered input has no resource"))
             })
             .collect::<Result<Vec<_>, _>>()?;
         if ids.len() > 64 || ids.len() != ids.iter().collect::<std::collections::HashSet<_>>().len()
         {
-            return Err(
-                "action-input-invalid: ordered resources must be unique and limited to 64".into(),
-            );
+            return Err(AppError::action_input_invalid(
+                "ordered resources must be unique and limited to 64",
+            ));
         }
         ids
     } else {
@@ -91,7 +94,7 @@ pub(super) async fn resolve(
             let expected = item
                 .get("dataDigest")
                 .and_then(Value::as_str)
-                .ok_or("action-input-invalid: ordered input digest is missing")?;
+                .ok_or_else(|| AppError::action_input_invalid("ordered input digest is missing"))?;
             if hex::encode(sha2::Sha256::digest(encoded.as_bytes())) != expected {
                 return Err(
                     "action-input-stale: resource changed after the Action Run was accepted".into(),
@@ -100,7 +103,9 @@ pub(super) async fn resolve(
             let basis = RevisionBasis::parse(
                 item.get("revisionBasis")
                     .and_then(Value::as_str)
-                    .ok_or("action-input-invalid: ordered revision basis is missing")?,
+                    .ok_or_else(|| {
+                        AppError::action_input_invalid("ordered revision basis is missing")
+                    })?,
             )?;
             crate::spaces::derivation::input_revision::resolve(&kind, &data, basis)?;
             PinnedRevision {
@@ -168,7 +173,7 @@ fn revision(data: &Value) -> Result<PinnedRevision, String> {
         .ok_or_else(|| "action-input-unindexed: source has no current revision".into())
 }
 
-fn order_for_action(action_id: &str, nodes: &mut [ResolvedNode]) -> Result<(), String> {
+fn order_for_action(action_id: &str, nodes: &mut [ResolvedNode]) -> Result<(), AppError> {
     let primary_kind = match action_id {
         "add-video-subtitles" => Some("video"),
         _ => None,
@@ -177,7 +182,9 @@ fn order_for_action(action_id: &str, nodes: &mut [ResolvedNode]) -> Result<(), S
         let index = nodes
             .iter()
             .position(|node| node.kind == kind)
-            .ok_or_else(|| format!("action-input-invalid: {action_id} requires a {kind} source"))?;
+            .ok_or_else(|| {
+                AppError::action_input_invalid(format!("{action_id} requires a {kind} source"))
+            })?;
         nodes[..=index].rotate_right(1);
     }
     Ok(())

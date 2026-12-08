@@ -10,7 +10,7 @@ use agent_client_protocol::{
 use tokio::sync::{mpsc, oneshot};
 use tokio_util::sync::CancellationToken;
 
-use crate::ai::contracts::ExternalAgentKind;
+use crate::external_agents::ExternalAgentKind;
 use crate::foundation::app_error::{AppError, AppResult};
 
 mod requests;

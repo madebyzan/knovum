@@ -9,7 +9,15 @@ use crate::{ai, desktop, extensions, secrets, spaces};
 pub(crate) fn run() {
     let builder = platform_builder(base_builder());
     let app = finish(builder);
-    app.run(|app, event| desktop::handle_run_event(app, &event));
+    app.run(|app, event| {
+        if matches!(event, tauri::RunEvent::Exit) {
+            tauri::async_runtime::block_on(async {
+                crate::local_gateway::shutdown(app).await;
+                crate::agent_runtime::process::pool::shutdown().await;
+            });
+        }
+        desktop::handle_run_event(app, &event);
+    });
 }
 
 fn base_builder() -> Builder<Wry> {
@@ -18,13 +26,6 @@ fn base_builder() -> Builder<Wry> {
             desktop::READER_PREVIEW_SCHEME,
             spaces::reader_webview::handle_preview_protocol,
         )
-        .invoke_handler(tauri::generate_handler![
-            updater::get_update_state,
-            updater::check_for_update,
-            updater::download::download_update,
-            updater::download::cancel_update_download,
-            updater::install_update,
-        ])
         .on_webview_event(desktop::file_drop::authorize_drop)
         .on_page_load(|webview, payload| {
             if webview.label() == "main"
@@ -54,7 +55,9 @@ fn base_builder() -> Builder<Wry> {
         .plugin(crate::object_storage::plugin())
         .plugin(ai::plugin())
         .plugin(extensions::plugin())
-        .plugin(spaces::plugin());
+        .plugin(spaces::plugin())
+        .plugin(crate::local_gateway::plugin())
+        .plugin(crate::voices::plugin());
     dictation_builder(builder)
 }
 
@@ -118,11 +121,16 @@ fn finish(builder: Builder<Wry>) -> tauri::App<Wry> {
         .on_window_event(desktop::handle_window_event)
         .setup(|app| {
             desktop::install(app.handle());
+            #[cfg(knovum_supported_desktop)]
+            app.manage(crate::dictation::WindowFocusHook(
+                desktop::window::focus_main::<tauri::Wry>,
+            ));
             task_projection::install(app.handle());
             secrets::install(app.handle()).map_err(std::io::Error::other)?;
             crate::object_storage::install(app.handle()).map_err(std::io::Error::other)?;
             updater::setup(app.handle())?;
             crate::external_agents::install(app.handle());
+            crate::local_gateway::install(app.handle());
             Ok(())
         })
         .build(tauri::generate_context!())

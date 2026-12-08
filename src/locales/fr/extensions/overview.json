@@ -1,0 +1,34 @@
+{
+  "title": "Rallonges",
+  "description": "Gérez les plugins, compétences personnelles et connecteurs.",
+  "plugins": "Plugins",
+  "skills": "Skills",
+  "back": "Retour à la liste",
+  "information": "Information",
+  "author": "Développeur",
+  "version": "Version",
+  "sourcePlugin": "Afficher le plugin source",
+  "pluginPaused": "Ce plugin est désactivé. Ses compétences et ses connexions ne sont pas disponibles.",
+  "notFound": {
+    "title": "Cette extension n'est pas disponible",
+    "description": "Il a peut-être été supprimé ou modifié par une mise à jour du plugin. Revenez à la liste pour afficher le contenu actuel."
+  },
+  "usage": "Sélectionnez des plugins complets, des compétences personnelles ou des connecteurs personnalisés dans une conversation d'espace. Un plugin regroupe ses compétences et connecteurs. L'activation permet la sélection ; l'accès externe requiert toujours une autorisation.",
+  "search": {
+    "plugins": "Plugins de recherche…",
+    "skills": "Compétences de recherche…",
+    "connectors": "Rechercher des connecteurs…"
+  },
+  "status": {
+    "checking": "Vérification de la disponibilité…",
+    "failed": "Impossible de lire la disponibilité",
+    "pluginPaused": "Plugin source désactivé",
+    "disabled": "Désactivé",
+    "available": "Disponible dans les conversations",
+    "unavailable": "Configuration ou autorisation incomplète"
+  },
+  "homepage": "Site Web",
+  "repository": "Référentiel",
+  "license": "Licence",
+  "connectors": "Connecteurs"
+}

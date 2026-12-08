@@ -3,9 +3,9 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import AiExecutionSourceLabel from "../../../../foundation/ai/AiExecutionSourceLabel.vue";
+import type { GeneratedVideoMetadata } from "../../../../shared/contracts/generated/spaces/GeneratedVideoMetadata";
+import type { VisualizationMetadata } from "../../../../shared/contracts/generated/spaces/VisualizationMetadata";
 import UiExpandableText from "../../../../shared/ui/UiExpandableText.vue";
-import type { GeneratedVideoMetadata } from "../../contracts/generated/GeneratedVideoMetadata";
-import type { VisualizationMetadata } from "../../contracts/generated/VisualizationMetadata";
 import SpaceDerivationSources from "./SpaceDerivationSources.vue";
 
 const props = defineProps<{ metadata: VisualizationMetadata | GeneratedVideoMetadata }>();

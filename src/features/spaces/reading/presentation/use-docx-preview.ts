@@ -1,8 +1,8 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { useResizeObserver } from "@vueuse/core";
 import { clamp } from "es-toolkit";
 import { computed, nextTick, onBeforeUnmount, shallowRef, watch, type Ref, type ShallowRef } from "vue";
 
+import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { DocxOutlineDocument } from "../docx-outline";
 

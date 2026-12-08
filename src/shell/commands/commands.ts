@@ -1,7 +1,7 @@
 import { runEditingCommand } from "../../foundation/commands/editing-responder";
 import { EDITING_COMMANDS } from "../../foundation/commands/text-editing";
 import type { AppCommand } from "../../shared/contracts/app-command";
-import type { EditingCommand } from "../../shared/contracts/generated/EditingCommand";
+import type { EditingCommand } from "../../shared/contracts/generated/core/EditingCommand";
 import type { WorkspaceDefinition } from "../../shared/contracts/workspace-definition";
 
 interface ShellCommandActions {

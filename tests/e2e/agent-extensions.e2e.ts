@@ -5,8 +5,8 @@ import { join } from "node:path";
 
 import { $, browser, expect } from "@wdio/globals";
 
-import type { PluginInstallation } from "../../src/shared/contracts/generated/PluginInstallation";
-import type { PluginMarketplace } from "../../src/shared/contracts/generated/PluginMarketplace";
+import type { PluginInstallation } from "../../src/shared/contracts/generated/extensions/PluginInstallation";
+import type { PluginMarketplace } from "../../src/shared/contracts/generated/extensions/PluginMarketplace";
 import { runAppCommand } from "./app-command";
 import { extensionCommand } from "./extension-ipc";
 

@@ -2,12 +2,12 @@ import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { i18n } from "../../../../foundation/i18n/instance";
+import { waitForMediaMetadata } from "../../../../foundation/media/media-element-source";
 import type { SpaceAudioPayload, SpaceVideoPayload } from "../../model/nodes/node-payload";
-import { waitForMediaMetadata } from "../media-element-source";
 import SpaceAudioPlayer from "../presentation/SpaceAudioPlayer.vue";
 import SpaceVideoPlayer from "../presentation/SpaceVideoPlayer.vue";
 
-vi.mock("../media-element-source", () => ({
+vi.mock("../../../../foundation/media/media-element-source", () => ({
   versionedMediaSource: (path: string | undefined) => path,
   waitForMediaMetadata: vi
     .fn<(element: HTMLMediaElement, message: string) => Promise<void>>()

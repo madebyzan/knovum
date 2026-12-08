@@ -3,10 +3,10 @@ import { StarterKit } from "@tiptap/starter-kit";
 import { Editor } from "@tiptap/vue-3";
 import { describe, expect, it } from "vitest";
 
-import { createSpaceNode } from "../../canvas/node";
+import { createSpaceNode } from "../../canvas/core/node";
+import { createSpaceNotePayload } from "../../model/tiptap-content";
 import { extractEditorDocumentContext } from "../tiptap-ai-context";
 import { findActiveMentionToken, stripMentionToken } from "../tiptap-ai-mention";
-import { createSpaceNotePayload } from "../tiptap-content";
 import { filterSpaceAiReferences, listSpaceAiReferenceCandidates } from "../tiptap-space-references";
 
 describe("editor AI context and Space reference extraction", () => {

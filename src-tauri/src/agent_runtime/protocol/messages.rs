@@ -72,7 +72,7 @@ pub(crate) struct AgentContentDelta {
 }
 
 #[derive(Clone, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct AgentPlanItem {
     pub(crate) content: String,
@@ -80,7 +80,7 @@ pub(crate) struct AgentPlanItem {
 }
 
 #[derive(Clone, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum AgentPlanState {
     Pending,

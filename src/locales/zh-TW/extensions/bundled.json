@@ -1,0 +1,24 @@
+{
+  "evidence-research": {
+    "name": "證據研究工作台",
+    "description": "面向 Knovum 空間的多流程研究套件：整合證據綜合與決策簡報、跨源衝突稽核、知識圖譜結構化擷取與多維對比矩陣。",
+    "skills": {
+      "evidence-synthesis": {
+        "name": "證據綜合與決策簡報",
+        "description": "依證據等級與來源獨立性交叉核驗多源空間資料，產出結論先行的可溯源決策簡報。"
+      },
+      "contradiction-audit": {
+        "name": "跨源衝突與事實稽核",
+        "description": "核查草稿或空間筆記中的事實衝突、版本過期、範圍漂移與無依據推論，提供可執行的修訂清單。"
+      },
+      "knowledge-graph-extraction": {
+        "name": "知識圖譜結構化擷取",
+        "description": "將空間資料擷取為附可信溯源的問題、證據、主張、決策與類型化關聯，有序建立至畫布。"
+      },
+      "comparison-matrix": {
+        "name": "多維結構化對比矩陣",
+        "description": "以統一評估維度與標準化口徑橫向比較多方方案、論文或產品，如實區分缺失與否定證據。"
+      }
+    }
+  }
+}

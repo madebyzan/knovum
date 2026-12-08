@@ -1,17 +1,17 @@
 import { Channel } from "@tauri-apps/api/core";
 
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { ActiveConversationRun } from "../contracts/generated/ActiveConversationRun";
-import type { Conversation } from "../contracts/generated/Conversation";
-import type { ConversationDraft } from "../contracts/generated/ConversationDraft";
-import type { ConversationMessage } from "../contracts/generated/ConversationMessage";
-import type { ConversationTaskAccepted } from "../contracts/generated/ConversationTaskAccepted";
-import type { ConversationTaskUpdate } from "../contracts/generated/ConversationTaskUpdate";
-import type { InspectedConversationUpload } from "../contracts/generated/InspectedConversationUpload";
-import type { RunEvent } from "../contracts/generated/RunEvent";
-import type { SaveConversationDraftRequest } from "../contracts/generated/SaveConversationDraftRequest";
-import type { SubmitConversationTaskRequest } from "../contracts/generated/SubmitConversationTaskRequest";
-import { requestRunControl } from "../runs/run-control";
+import { requestRunControl } from "../../../foundation/runs/run-control";
+import type { ActiveConversationRun } from "../../../shared/contracts/generated/spaces/ActiveConversationRun";
+import type { Conversation } from "../../../shared/contracts/generated/spaces/Conversation";
+import type { ConversationDraft } from "../../../shared/contracts/generated/spaces/ConversationDraft";
+import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
+import type { ConversationTaskAccepted } from "../../../shared/contracts/generated/spaces/ConversationTaskAccepted";
+import type { ConversationTaskUpdate } from "../../../shared/contracts/generated/spaces/ConversationTaskUpdate";
+import type { InspectedConversationUpload } from "../../../shared/contracts/generated/spaces/InspectedConversationUpload";
+import type { RunEvent } from "../../../shared/contracts/generated/spaces/RunEvent";
+import type { SaveConversationDraftRequest } from "../../../shared/contracts/generated/spaces/SaveConversationDraftRequest";
+import type { SubmitConversationTaskRequest } from "../../../shared/contracts/generated/spaces/SubmitConversationTaskRequest";
 
 type ConversationTaskFinishedUpdate = Extract<ConversationTaskUpdate, { type: "finished" }>;
 
@@ -27,7 +27,7 @@ export function saveConversationDraft(request: SaveConversationDraftRequest): Pr
 }
 
 export function removeConversationDraft(spaceId: string, conversationId: string): Promise<void> {
-  return invokeCommand("plugin:spaces|remove_conversation_draft", { spaceId, conversationId });
+  return invokeCommand("plugin:spaces|discard_conversation_draft", { spaceId, conversationId });
 }
 
 export function moveConversationDraft(
@@ -136,8 +136,11 @@ export function deleteConversation(conversationId: string): Promise<void> {
   return invokeCommand("plugin:spaces|delete_conversation", { conversationId });
 }
 
-export function loadConversationBranchMessages(conversationId: string, branchId: string): Promise<unknown> {
-  return invokeCommand("plugin:spaces|load_conversation_branch_messages", { conversationId, branchId });
+export function loadConversationBranchMessages(
+  conversationId: string,
+  branchId: string,
+): Promise<ConversationMessage[]> {
+  return invokeCommand("plugin:spaces|list_conversation_branch_messages", { conversationId, branchId });
 }
 
 interface BranchConversationInput {

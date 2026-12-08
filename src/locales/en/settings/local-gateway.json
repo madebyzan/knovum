@@ -1,0 +1,176 @@
+{
+  "title": "Local Access",
+  "description": "Expose Knovum on localhost (127.0.0.1) so external MCP clients and local capture tools can read, match, and write knowledge within your approved scope.",
+  "service": {
+    "title": "Local Gateway",
+    "description": "Listens only on 127.0.0.1 with strict Host and Origin verification. Disabled by default until turned on.",
+    "enableLabel": "Enable local gateway",
+    "enableDescription": "Serves both the Streamable HTTP MCP endpoint (/mcp) and the Local Bridge API (/api/v1).",
+    "statusRunning": "Listening on 127.0.0.1:{port}",
+    "statusStopped": "Stopped",
+    "statusError": "Start failed",
+    "portLabel": "Loopback port",
+    "portDescription": "Unprivileged port between 1024 and 65535. Changing the port restarts the local gateway.",
+    "mcpEndpoint": "MCP Endpoint",
+    "bridgeEndpoint": "Local Bridge API",
+    "extensionAllowlistLabel": "Allowed browser extension IDs",
+    "extensionAllowlistDescription": "Only browser extensions listed here can call the Local Bridge API. Regular websites and /mcp origins are always rejected.",
+    "extensionAllowlistPlaceholder": "Paste a Chrome, Edge, Firefox, or Safari extension ID",
+    "extensionAllowlistAdd": "Add ID",
+    "extensionAllowlistRemove": "Remove extension ID {id}",
+    "extensionAllowlistCount": "{count} extension | {count} extensions",
+    "extensionAllowlistEmpty": "None"
+  },
+  "surfaces": {
+    "externalMcp": "External MCP",
+    "externalMcpDescription": "For any MCP-compatible AI client or IDE over Streamable HTTP (/mcp).",
+    "localBridge": "Local Bridge",
+    "localBridgeDescription": "For browser extensions, quick capture tools, and local scripts over /api/v1."
+  },
+  "accessLevels": {
+    "readOnly": "Read-only",
+    "readOnlyDescription": "Search, read nodes, and match existing knowledge without modifying Spaces.",
+    "capture": "Read & Capture",
+    "captureDescription": "Read knowledge and append new captures (webpages, selections, notes, code, images).",
+    "readWrite": "Read & Write",
+    "readWriteDescription": "Full knowledge read, capture, node editing, and structured knowledge-graph commits."
+  },
+  "scope": {
+    "label": "Authorized Spaces",
+    "allSpaces": "All Spaces",
+    "allSpacesHint": "Access all active, non-archived Spaces (credential nodes stay hidden).",
+    "selectedSpaces": "Selected Spaces",
+    "selectedSpacesHint": "Restrict this client strictly to the checked Spaces below.",
+    "spaceCount": "{count} Space | {count} Spaces",
+    "inboxBadge": "Inbox",
+    "selectedSummary": "{selected} of {total} selected",
+    "selectAll": "Select all",
+    "clearSelection": "Clear"
+  },
+  "clients": {
+    "title": "Authorized Clients",
+    "description": "Each client receives a scoped bearer token stored only as a SHA-256 hash. Revoking or rotating disconnects active sessions immediately.",
+    "createAction": "New client",
+    "empty": "No external clients authorized yet. Create a client token for an MCP client, or pair a browser extension.",
+    "disabledBadge": "Disabled",
+    "lastUsedAt": "Last used {time}",
+    "neverUsed": "Never used",
+    "rotateAction": "Rotate token",
+    "revokeAction": "Revoke client",
+    "snippetsAction": "Setup snippets",
+    "moreActions": "More actions"
+  },
+  "clientDialog": {
+    "createTitle": "Create Local Access Client",
+    "editTitle": "Edit Client Permissions",
+    "description": "Choose the connection surface, access level, and Space scope for this client.",
+    "nameLabel": "Client name",
+    "namePlaceholder": "e.g., My MCP Client, Browser Companion",
+    "surfaceLabel": "Connection surface",
+    "accessLevelLabel": "Access level",
+    "createSubmit": "Create & issue token",
+    "surfaceImmutableHint": "Cannot be changed after creation"
+  },
+  "tokenReveal": {
+    "title": "Client Token Issued",
+    "description": "Save the token for {name} now, or copy a ready-to-use configuration snippet below.",
+    "onceWarning": "This token is shown only once and cannot be retrieved later. If lost, rotate the client token to issue a new one.",
+    "tokenLabel": "Bearer token"
+  },
+  "snippets": {
+    "mcpTitle": "Quick Setup Snippets",
+    "bridgeTitle": "Local Bridge Quick Verification",
+    "dialogTitle": "Client Setup Snippets",
+    "dialogDescription": "Replace YOUR_KNOVUM_TOKEN with the bearer token issued for {name} ({prefix}…).",
+    "gatewayStoppedNotice": "The local gateway is currently stopped. Enable it above before connecting.",
+    "mcpJsonTab": "Standard mcp.json",
+    "parametersTab": "Connection parameters",
+    "endpointLabel": "MCP Endpoint URL",
+    "baseUrlLabel": "Local Bridge Base URL",
+    "transportLabel": "Transport protocol",
+    "authHeaderLabel": "Authorization header",
+    "apiReferenceTab": "API reference",
+    "endpoints": {
+      "authBearer": "Bearer",
+      "authPairing": "Pairing code",
+      "authNone": "No auth",
+      "copyCurl": "Copy curl",
+      "capturesSummary": "Capture webpage, selection, note, code, or image",
+      "matchesSummary": "Check duplicates and match existing knowledge",
+      "spacesSummary": "List active Spaces authorized for this client",
+      "statusSummary": "Inspect client token, access level, and scope",
+      "pairSummary": "Exchange a one-time pairing code for a token",
+      "healthSummary": "Service health and bridge protocol version"
+    }
+  },
+  "pairing": {
+    "action": "Pair extension",
+    "title": "Pair Local Bridge Client",
+    "description": "Generate a single-use pairing code valid for 3 minutes so a browser extension or local helper can exchange it for a scoped token.",
+    "defaultLabel": "Browser Companion",
+    "labelField": "Client label",
+    "generateSubmit": "Generate pairing code",
+    "codeLabel": "One-time pairing code",
+    "expiresIn": "Expires in {time}",
+    "instructions": "Enter this code in your companion tool to exchange it via POST {url}/pair. It locks automatically after 5 failed attempts.",
+    "cancelCode": "Cancel code",
+    "requireRunningHint": "Enable the local gateway before pairing an extension or local tool.",
+    "pairedTitle": "Client Paired",
+    "pairedDescription": "{name} is now authorized and listed under Authorized Clients.",
+    "expiredNotice": "The previous pairing code expired. Generate a new code below to continue."
+  },
+  "audit": {
+    "title": "Recent Access Activity",
+    "description": "Shows recent authentication, capture, matching, and MCP requests handled by the local gateway.",
+    "refreshAction": "Refresh",
+    "clearAction": "Clear log",
+    "empty": "No local gateway activity recorded yet.",
+    "operations": {
+      "pairExchange": "Pairing exchange",
+      "capture": "Capture content",
+      "knowledgeMatch": "Knowledge match",
+      "bridgeAuth": "Bridge authentication",
+      "mcpAuth": "MCP authentication",
+      "mcpRpc": "MCP request"
+    },
+    "outcomes": {
+      "ok": "Allowed",
+      "deduplicated": "Deduplicated",
+      "denied": "Denied",
+      "error": "Error"
+    },
+    "actors": {
+      "unauthenticated": "Unauthenticated",
+      "pairing": "Pairing"
+    }
+  },
+  "confirm": {
+    "rotateTitle": "Rotate client token?",
+    "rotateDescription": "The current token for {name} will stop working immediately and active MCP sessions will be disconnected.",
+    "revokeTitle": "Revoke client?",
+    "revokeDescription": "{name} will lose access to Knovum immediately and cannot be restored without creating a new client.",
+    "clearAuditTitle": "Clear access log?",
+    "clearAuditDescription": "All recorded local gateway activity entries will be removed from this device."
+  },
+  "toasts": {
+    "settingsSaved": "Local gateway settings saved",
+    "clientCreated": "Client created",
+    "clientUpdated": "Client updated",
+    "tokenRotated": "Client token rotated",
+    "clientRevoked": "Client revoked",
+    "pairingCancelled": "Pairing code cancelled",
+    "auditCleared": "Access log cleared"
+  },
+  "loadFailed": "Could not load local gateway status.",
+  "validation": {
+    "portInvalid": "Enter a numeric port.",
+    "portRange": "Port must be between 1024 and 65535.",
+    "extensionIdRequired": "Enter a browser extension ID.",
+    "extensionIdLimit": "At most 32 browser extension IDs are allowed.",
+    "extensionIdInvalid": "Invalid extension ID format. Enter only the extension ID without any URL prefix.",
+    "extensionIdDuplicate": "This extension ID is already allowed.",
+    "nameRequired": "Enter a client name.",
+    "nameTooLong": "Client name must be 80 characters or fewer.",
+    "spaceScopeRequired": "Select at least one Space."
+  }
+}

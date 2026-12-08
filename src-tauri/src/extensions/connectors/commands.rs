@@ -25,6 +25,14 @@ pub async fn connect_connector(
     connector_id: String,
     secret_fields: BTreeMap<String, String>,
 ) -> AppResult<ConnectorAccount> {
+    connect_connector_impl(app, connector_id, secret_fields).await
+}
+
+async fn connect_connector_impl(
+    app: AppHandle,
+    connector_id: String,
+    secret_fields: BTreeMap<String, String>,
+) -> AppResult<ConnectorAccount> {
     let lock = authorization::account_lock(&app, &connector_id).await;
     let _guard = lock.lock().await;
     let pool = database::pool(&app).await?;

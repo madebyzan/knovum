@@ -15,15 +15,13 @@ use super::{
     speech::{self, co_located_model_directory, Execution},
 };
 use crate::{
-    ai::contracts::{
-        runtime::RuntimeDeviceProfile,
-        speech_wire::{
-            InferenceRequestIdentity, SpeechSeparateParams, SpeechSeparation,
-            SynthesizedAudioFileReference, SEPARATION_MAX_DURATION_MS,
-            SEPARATION_SAMPLE_RATE as SAMPLE_RATE,
-        },
-    },
+    ai::contracts::runtime::RuntimeDeviceProfile,
     local_resources::{model_catalog::LocalModelId, preparation::PreparedModels},
+};
+use knovum_inference_contracts::speech_wire::{
+    InferenceRequestIdentity, SpeechSeparateParams, SpeechSeparation,
+    SynthesizedAudioFileReference, SEPARATION_MAX_DURATION_MS,
+    SEPARATION_SAMPLE_RATE as SAMPLE_RATE,
 };
 
 const CHANNELS: u16 = 2;

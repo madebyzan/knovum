@@ -1,8 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { createI18n } from "vue-i18n";
 
+import { enMessages } from "../../../locales/locale-loader";
 import { ensureLocaleLoaded, i18n as appI18n } from "../instance";
-import { enMessages } from "../locales/locale-loader";
+import { readAllLocaleMessages, readLocaleFragments } from "./support/read-locales";
 
 const examples = [
   ["settings.ai.models.count", "model", "models"],
@@ -106,6 +107,35 @@ describe("Russian count messages", () => {
       expect(appI18n.global.t("spaces.richtext.statistics.characters", { count }, count)).toBe(characters);
     } finally {
       appI18n.global.locale.value = previous;
+    }
+  });
+
+  it("keeps plural forms exhaustive across Russian (3 forms) and two-form locales", () => {
+    type Tree = { readonly [key: string]: Tree | string };
+    const flatten = (tree: Tree, prefix = "", out = new Map<string, string>()) => {
+      for (const [k, v] of Object.entries(tree)) {
+        const key = prefix ? `${prefix}.${k}` : k;
+        if (typeof v === "string") out.set(key, v);
+        else flatten(v, key, out);
+      }
+      return out;
+    };
+    const all = readAllLocaleMessages(readLocaleFragments());
+    const en = flatten(all.en as Tree);
+    const pluralKeys = [...en.entries()].filter(([, value]) => value.includes(" | ")).map(([k]) => k);
+    expect(pluralKeys.length).toBeGreaterThan(0);
+
+    const ru = flatten(all.ru as Tree);
+    const badRu = pluralKeys.filter((k) => (ru.get(k) ?? "").split(" | ").length !== 3);
+    expect(badRu).toEqual([]);
+
+    for (const locale of ["fr", "de", "es", "pt-BR", "it"] as const) {
+      const map = flatten(all[locale] as Tree);
+      const bad = pluralKeys.filter((k) => {
+        const forms = (map.get(k) ?? "").split(" | ").length;
+        return forms !== 2 && forms !== 1;
+      });
+      expect({ locale, bad }).toEqual({ locale, bad: [] });
     }
   });
 });

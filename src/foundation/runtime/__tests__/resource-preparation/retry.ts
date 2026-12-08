@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from "pinia";
 import { describe, expect, it, vi } from "vitest";
 
-import type { ResourcePreparationSnapshot } from "../../../../shared/contracts/generated/ResourcePreparationSnapshot";
+import type { ResourcePreparationSnapshot } from "../../../../shared/contracts/generated/ai/ResourcePreparationSnapshot";
 import { useTaskStore } from "../../../tasks/task-store";
 import { cancelResourcePreparation, listResourcePreparations, prepareResources } from "../../local-resources";
 import { restoreResourcePreparationTasks } from "../../resource-preparation";
@@ -54,7 +54,7 @@ export function retryScenarios() {
         completedAt: 2,
         state: "failed",
         progress: { stage: "downloading", downloaded: 12, total: 100, percent: 12 },
-        error: { code: "download_failed", message: "Network unavailable" },
+        error: { code: "operation_failed", message: "Network unavailable" },
       };
       let fail!: (error: Error) => void;
       vi.mocked(listResourcePreparations).mockResolvedValueOnce([snapshot]);

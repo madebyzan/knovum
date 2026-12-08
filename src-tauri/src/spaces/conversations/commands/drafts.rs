@@ -24,7 +24,7 @@ pub async fn save_conversation_draft(
 }
 
 #[tauri::command]
-pub async fn remove_conversation_draft(
+pub async fn discard_conversation_draft(
     app: tauri::AppHandle,
     space_id: String,
     conversation_id: String,

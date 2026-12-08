@@ -1,0 +1,27 @@
+{
+  "process": {
+    "declaredCommand": "Programme demandé par le plugin",
+    "configurationRequired": "Choisissez un programme installé avant d'utiliser ce connecteur."
+  },
+  "changes": "La modification du point de terminaison ou de l'identité d'autorisation nécessite la reconnexion du compte et la révision des autorisations de l'outil.",
+  "name": "Nom du service",
+  "descriptionField": "Description (facultatif)",
+  "discard": {
+    "title": "Annuler les modifications apportées au connecteur ?",
+    "description": "Les modifications non enregistrées sur ce connecteur seront perdues."
+  },
+  "delete": {
+    "title": "Supprimer {name} ?",
+    "description": "Cela supprime également toutes les connexions au service et ses informations d'identification de compte local."
+  },
+  "conflict": "Ce connecteur a été modifié ailleurs. Vos modifications sont conservées. Abandonnez-les et rouvrez le connecteur avant d’enregistrer.",
+  "description": "Connectez des services externes et des serveurs MCP personnalisés, gérez les comptes et vérifiez les autorisations d'outils.",
+  "empty": {
+    "title": "Aucun connecteur",
+    "description": "Ajoutez un serveur MCP personnalisé ou installez un plugin intégrant des services externes."
+  },
+  "pluginSource": "Fourni par le plugin · {name}",
+  "connection": "Connexion",
+  "access": "Accès",
+  "configurationRequired": "La connexion de ce connecteur est incomplète. Vérifiez son plugin source."
+}

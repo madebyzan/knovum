@@ -1,0 +1,153 @@
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct WebpageSectionInput {
+    #[serde(default)]
+    pub heading: Option<String>,
+    pub text: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
+pub enum CaptureContent {
+    Webpage {
+        url: String,
+        #[serde(default, rename = "canonicalUrl")]
+        canonical_url: Option<String>,
+        #[serde(default, rename = "pageTitle")]
+        page_title: Option<String>,
+        #[serde(default, rename = "siteName")]
+        site_name: Option<String>,
+        #[serde(default)]
+        description: Option<String>,
+        #[serde(default, rename = "contentPreview")]
+        content_preview: Option<String>,
+        #[serde(default)]
+        sections: Vec<WebpageSectionInput>,
+    },
+    Selection {
+        text: String,
+        #[serde(default, rename = "sourceUrl")]
+        source_url: Option<String>,
+        #[serde(default, rename = "sourceTitle")]
+        source_title: Option<String>,
+        #[serde(default)]
+        note: Option<String>,
+    },
+    Note {
+        text: String,
+        #[serde(default)]
+        markdown: bool,
+    },
+    Code {
+        code: String,
+        language: String,
+        #[serde(default, rename = "fileName")]
+        file_name: Option<String>,
+    },
+    Image {
+        #[serde(default, rename = "imageUrl")]
+        image_url: Option<String>,
+        #[serde(default, rename = "base64Data")]
+        base64_data: Option<String>,
+        #[serde(default, rename = "fileName")]
+        file_name: Option<String>,
+    },
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CaptureRequest {
+    /// Target Space ID; defaults to Inbox when omitted.
+    #[serde(default)]
+    pub space_id: Option<String>,
+    /// Optional explicit node title override.
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    /// Deduplicate webpages against canonical URLs already present in the target Space.
+    #[serde(default = "default_deduplicate")]
+    pub deduplicate: bool,
+    /// Optional client idempotency key for safe retries.
+    #[serde(default)]
+    pub idempotency_key: Option<String>,
+    pub content: CaptureContent,
+}
+
+fn default_deduplicate() -> bool {
+    true
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct CaptureOutcome {
+    pub node_id: String,
+    pub space_id: String,
+    pub kind: String,
+    pub title: String,
+    pub already_exists: bool,
+    pub edit_revision: Option<i64>,
+    pub knowledge_revision: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct KnowledgeMatchRequest {
+    #[serde(default)]
+    pub url: Option<String>,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub text: Option<String>,
+    /// Optional subset of Spaces to match against (intersected with client's authorized Spaces).
+    #[serde(default)]
+    pub space_ids: Option<Vec<String>>,
+    #[serde(default)]
+    pub limit: Option<u8>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DuplicateNodeMatch {
+    pub node_id: String,
+    pub space_id: String,
+    pub space_title: String,
+    pub title: String,
+    pub url: String,
+    pub updated_at: i64,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SemanticNodeMatch {
+    pub node_id: String,
+    pub space_id: String,
+    pub space_title: String,
+    pub kind: String,
+    pub title: String,
+    pub excerpt: String,
+    pub score: f64,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct KnowledgeObjectMatch {
+    pub node_id: String,
+    pub space_id: String,
+    pub space_title: String,
+    pub object_type_id: String,
+    pub title: String,
+    pub status: Option<String>,
+    pub summary: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct KnowledgeMatchResponse {
+    pub duplicates: Vec<DuplicateNodeMatch>,
+    pub related: Vec<SemanticNodeMatch>,
+    pub objects: Vec<KnowledgeObjectMatch>,
+}

@@ -1,4 +1,4 @@
-import type { SpaceMediaTranscript, SpaceTranscriptSegment } from "../../media/schema/transcript";
+import type { SpaceMediaTranscript, SpaceTranscriptSegment } from "../../model/media/transcript";
 
 export function transcriptFixture(
   sourceRevision: string,

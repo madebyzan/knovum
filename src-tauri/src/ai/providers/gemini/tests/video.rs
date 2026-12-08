@@ -100,7 +100,10 @@ fn a_square_frame_is_refused_because_the_api_publishes_two() {
         &request(10, VideoAspectRatio::Square, VideoTaskInput::TextToVideo),
     )
     .expect_err("a 1:1 clip is not something this API answers");
-    assert_eq!(error.code, "capability_not_supported");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::CapabilityNotSupported
+    );
     assert!(error.message.contains("1:1"), "{error:?}");
 }
 
@@ -108,7 +111,10 @@ fn a_square_frame_is_refused_because_the_api_publishes_two() {
 fn a_long_interpolation_is_refused_rather_than_shortened() {
     let error = submission_payload(MODEL, &request(15, VideoAspectRatio::Widescreen, frames()))
         .expect_err("interpolation runs 3-10 s");
-    assert_eq!(error.code, "capability_not_supported");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::CapabilityNotSupported
+    );
     assert!(
         error
             .message

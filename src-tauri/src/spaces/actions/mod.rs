@@ -16,7 +16,7 @@ mod tests;
 
 #[derive(Clone, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpaceActionDefinition {
     pub id: &'static str,
     pub version: u16,
@@ -38,7 +38,7 @@ pub struct SpaceActionDefinition {
 
 #[derive(Clone, Copy, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpaceActionCollectionInput {
     pub kind: &'static str,
     pub role: &'static str,
@@ -47,7 +47,7 @@ pub struct SpaceActionCollectionInput {
 
 #[derive(Clone, Copy, Eq, PartialEq, Serialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum SpaceActionImpact {
     ReadOnly,
     CreatesResource,
@@ -56,7 +56,7 @@ pub enum SpaceActionImpact {
 
 #[derive(Clone, Copy, Serialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum SpaceActionExecutionMode {
     Immediate,
     Durable,
@@ -64,7 +64,7 @@ pub enum SpaceActionExecutionMode {
 
 #[derive(Clone, Copy, Serialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum SpaceActionInputConsistency {
     PinnedRevision,
 }
@@ -73,7 +73,7 @@ pub type ParameterSchemaFactory = fn() -> &'static Value;
 
 #[derive(Clone, Copy, Eq, PartialEq, Serialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum SpaceActionInputRole {
     Image,
     Knowledge,
@@ -82,7 +82,7 @@ pub enum SpaceActionInputRole {
 
 #[derive(Clone, Copy, Eq, PartialEq, Serialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub enum SpaceActionOutputContract {
     AiModels,
     Document,
@@ -104,11 +104,6 @@ pub enum SpaceActionOutputContract {
 
 pub fn definitions() -> &'static [SpaceActionDefinition] {
     catalog::ACTIONS
-}
-
-#[tauri::command]
-pub fn list_space_actions() -> Vec<SpaceActionDefinition> {
-    definitions().to_vec()
 }
 
 pub fn require(action_id: &str) -> Result<&'static SpaceActionDefinition, String> {
@@ -177,12 +172,12 @@ fn resolve_target(
         let inputs = request
             .input_snapshot
             .as_object_mut()
-            .ok_or("action-input-invalid: inputSnapshot must be an object")?;
+            .ok_or_else(|| AppError::action_input_invalid("inputSnapshot must be an object"))?;
         let targets = inputs
             .entry("targets")
             .or_insert_with(|| serde_json::json!({}))
             .as_object_mut()
-            .ok_or("action-input-invalid: targets must be an object")?;
+            .ok_or_else(|| AppError::action_input_invalid("targets must be an object"))?;
         let target = match targets.get(definition.id) {
             Some(value) => {
                 serde_json::from_value(value.clone()).map_err(crate::spaces::db::json_error)?

@@ -1,0 +1,27 @@
+{
+  "process": {
+    "declaredCommand": "Programa solicitado por complemento",
+    "configurationRequired": "Elija un programa instalado antes de usar este conector."
+  },
+  "changes": "Cambiar el punto final o la identidad de autorización requiere volver a conectar la cuenta y revisar los permisos de la herramienta.",
+  "name": "Nombre del servicio",
+  "descriptionField": "Descripción (opcional)",
+  "discard": {
+    "title": "¿Descartar cambios de conector?",
+    "description": "Se perderán los cambios no guardados en este conector."
+  },
+  "delete": {
+    "title": "¿Eliminar {name}?",
+    "description": "Esto también elimina todas las conexiones al servicio y las credenciales de su cuenta local."
+  },
+  "conflict": "Este conector se modificó en otro lugar. Tus cambios se conservan. Descártalos y vuelve a abrir el conector antes de guardar.",
+  "description": "Conecta servicios externos y servidores MCP personalizados, administra cuentas y revisa los permisos de herramientas.",
+  "empty": {
+    "title": "Aún no hay conectores",
+    "description": "Agrega un servidor MCP personalizado o instala un complemento con integraciones de servicios externos."
+  },
+  "pluginSource": "Del complemento · {name}",
+  "connection": "Conexión",
+  "access": "Acceso",
+  "configurationRequired": "Este conector tiene una conexión incompleta. Revisa su complemento de origen."
+}

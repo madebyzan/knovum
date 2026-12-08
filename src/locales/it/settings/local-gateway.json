@@ -1,0 +1,176 @@
+{
+  "title": "Accesso locale",
+  "description": "Espone Knovum su localhost (127.0.0.1) affinché client MCP esterni e strumenti locali di acquisizione possano leggere, confrontare e scrivere conoscenze entro l'ambito autorizzato.",
+  "service": {
+    "title": "Gateway locale",
+    "description": "In ascolto solo su 127.0.0.1 con verifica rigorosa di Host e Origin. Disattivato per impostazione predefinita.",
+    "enableLabel": "Attiva gateway locale",
+    "enableDescription": "Fornisce sia l'endpoint MCP Streamable HTTP (/mcp) sia l'API Local Bridge (/api/v1).",
+    "statusRunning": "In ascolto su 127.0.0.1:{port}",
+    "statusStopped": "Fermo",
+    "statusError": "Avvio non riuscito",
+    "portLabel": "Porta di loopback",
+    "portDescription": "Porta non privilegiata tra 1024 e 65535. La modifica riavvia il gateway locale.",
+    "mcpEndpoint": "Endpoint MCP",
+    "bridgeEndpoint": "API Local Bridge",
+    "extensionAllowlistLabel": "ID estensioni browser consentite",
+    "extensionAllowlistDescription": "Solo le estensioni elencate qui possono chiamare l'API Local Bridge. I normali siti web e le richieste /mcp con Origin vengono sempre respinti.",
+    "extensionAllowlistPlaceholder": "Incolla un ID estensione Chrome, Edge, Firefox o Safari",
+    "extensionAllowlistAdd": "Aggiungi ID",
+    "extensionAllowlistRemove": "Rimuovi ID estensione {id}",
+    "extensionAllowlistCount": "{count} estensione | {count} estensioni",
+    "extensionAllowlistEmpty": "Nessuna"
+  },
+  "surfaces": {
+    "externalMcp": "MCP esterno",
+    "externalMcpDescription": "Per qualsiasi client AI o IDE compatibile MCP tramite Streamable HTTP (/mcp).",
+    "localBridge": "Local Bridge",
+    "localBridgeDescription": "Per estensioni browser, acquisizione rapida e script locali su /api/v1."
+  },
+  "accessLevels": {
+    "readOnly": "Sola lettura",
+    "readOnlyDescription": "Cerca, leggi nodi e confronta conoscenze esistenti senza modificare gli Spazi.",
+    "capture": "Lettura e acquisizione",
+    "captureDescription": "Leggi conoscenze e aggiungi nuove acquisizioni (pagine web, selezioni, note, codice, immagini).",
+    "readWrite": "Lettura e scrittura",
+    "readWriteDescription": "Lettura completa, acquisizione, modifica nodi e salvataggi strutturati sul grafo della conoscenza."
+  },
+  "scope": {
+    "label": "Spazi autorizzati",
+    "allSpaces": "Tutti gli Spazi",
+    "allSpacesHint": "Accesso a tutti gli Spazi attivi non archiviati (i nodi credenziali restano nascosti).",
+    "selectedSpaces": "Spazi selezionati",
+    "selectedSpacesHint": "Limita questo client rigorosamente agli Spazi selezionati sotto.",
+    "spaceCount": "{count} Spazio | {count} Spazi",
+    "inboxBadge": "In arrivo",
+    "selectedSummary": "{selected} di {total} selezionati",
+    "selectAll": "Seleziona tutto",
+    "clearSelection": "Cancella"
+  },
+  "clients": {
+    "title": "Client autorizzati",
+    "description": "Ogni client riceve un token Bearer con ambito definito salvato solo come hash SHA-256. La revoca o rotazione disconnette subito le sessioni attive.",
+    "createAction": "Nuovo client",
+    "empty": "Nessun client esterno autorizzato. Crea un token per un client MCP oppure associa un'estensione browser.",
+    "disabledBadge": "Disattivato",
+    "lastUsedAt": "Ultimo utilizzo {time}",
+    "neverUsed": "Mai utilizzato",
+    "rotateAction": "Ruota token",
+    "revokeAction": "Revoca client",
+    "snippetsAction": "Snippet di configurazione",
+    "moreActions": "Altre azioni"
+  },
+  "clientDialog": {
+    "createTitle": "Crea client di accesso locale",
+    "editTitle": "Modifica permessi del client",
+    "description": "Scegli la superficie di connessione, il livello di accesso e l'ambito degli Spazi.",
+    "nameLabel": "Nome del client",
+    "namePlaceholder": "es. Client MCP locale, Companion browser",
+    "surfaceLabel": "Superficie di connessione",
+    "accessLevelLabel": "Livello di accesso",
+    "createSubmit": "Crea ed emetti token",
+    "surfaceImmutableHint": "Non modificabile dopo la creazione"
+  },
+  "tokenReveal": {
+    "title": "Token client emesso",
+    "description": "Salva ora il token per {name} oppure copia uno snippet di configurazione pronto qui sotto.",
+    "onceWarning": "Questo token viene mostrato una sola volta e non potrà essere recuperato in seguito. In caso di smarrimento, ruota il token.",
+    "tokenLabel": "Token Bearer"
+  },
+  "snippets": {
+    "mcpTitle": "Snippet di configurazione rapida",
+    "bridgeTitle": "Verifica rapida Local Bridge",
+    "dialogTitle": "Snippet di configurazione client",
+    "dialogDescription": "Sostituisci YOUR_KNOVUM_TOKEN con il token Bearer emesso per {name} ({prefix}…).",
+    "gatewayStoppedNotice": "Il gateway locale è attualmente fermo. Attivalo sopra prima di connetterti.",
+    "mcpJsonTab": "mcp.json standard",
+    "parametersTab": "Parametri di connessione",
+    "endpointLabel": "URL endpoint MCP",
+    "baseUrlLabel": "URL base Local Bridge",
+    "transportLabel": "Protocollo di trasporto",
+    "authHeaderLabel": "Header Authorization",
+    "apiReferenceTab": "Riferimento API",
+    "endpoints": {
+      "authBearer": "Bearer",
+      "authPairing": "Codice di abbinamento",
+      "authNone": "Nessuna auth",
+      "copyCurl": "Copia curl",
+      "capturesSummary": "Acquisisci pagina web, selezione, nota, codice o immagine",
+      "matchesSummary": "Controlla duplicati e confronta la conoscenza esistente",
+      "spacesSummary": "Elenca gli spazi autorizzati per questo client",
+      "statusSummary": "Verifica token, livello di accesso e ambito",
+      "pairSummary": "Scambia un codice monouso con un token dedicato",
+      "healthSummary": "Stato del servizio e versione del protocollo"
+    }
+  },
+  "pairing": {
+    "action": "Associa estensione",
+    "title": "Associa client Local Bridge",
+    "description": "Genera un codice monouso valido per 3 minuti che un'estensione browser o uno strumento locale può scambiare con un token dedicato.",
+    "defaultLabel": "Companion browser",
+    "labelField": "Etichetta client",
+    "generateSubmit": "Genera codice",
+    "codeLabel": "Codice di associazione monouso",
+    "expiresIn": "Scade tra {time}",
+    "instructions": "Inserisci questo codice nello strumento per scambiarlo tramite POST {url}/pair. Si blocca dopo 5 tentativi errati.",
+    "cancelCode": "Annulla codice",
+    "requireRunningHint": "Attiva il gateway locale prima di associare un'estensione o uno strumento locale.",
+    "pairedTitle": "Client associato",
+    "pairedDescription": "{name} è ora autorizzato ed elencato in Client autorizzati.",
+    "expiredNotice": "Il codice di associazione precedente è scaduto. Generane uno nuovo qui sotto."
+  },
+  "audit": {
+    "title": "Attività di accesso recente",
+    "description": "Mostra le richieste recenti di autenticazione, acquisizione, corrispondenza e MCP gestite dal gateway locale.",
+    "refreshAction": "Aggiorna",
+    "clearAction": "Cancella registro",
+    "empty": "Nessuna attività registrata per il gateway locale.",
+    "operations": {
+      "pairExchange": "Scambio associazione",
+      "capture": "Acquisizione contenuto",
+      "knowledgeMatch": "Corrispondenza conoscenza",
+      "bridgeAuth": "Autenticazione Bridge",
+      "mcpAuth": "Autenticazione MCP",
+      "mcpRpc": "Richiesta MCP"
+    },
+    "outcomes": {
+      "ok": "Consentito",
+      "deduplicated": "Deduplicato",
+      "denied": "Negato",
+      "error": "Errore"
+    },
+    "actors": {
+      "unauthenticated": "Non autenticato",
+      "pairing": "Associazione"
+    }
+  },
+  "confirm": {
+    "rotateTitle": "Ruotare il token del client?",
+    "rotateDescription": "Il token attuale di {name} smetterà subito di funzionare e le sessioni MCP attive verranno disconnesse.",
+    "revokeTitle": "Revocare il client?",
+    "revokeDescription": "{name} perderà immediatamente l'accesso a Knovum e non potrà essere ripristinato.",
+    "clearAuditTitle": "Cancellare il registro accessi?",
+    "clearAuditDescription": "Tutte le voci di attività del gateway locale su questo dispositivo verranno rimosse."
+  },
+  "toasts": {
+    "settingsSaved": "Impostazioni gateway locale salvate",
+    "clientCreated": "Client creato",
+    "clientUpdated": "Client aggiornato",
+    "tokenRotated": "Token client ruotato",
+    "clientRevoked": "Client revocato",
+    "pairingCancelled": "Codice di associazione annullato",
+    "auditCleared": "Registro accessi cancellato"
+  },
+  "loadFailed": "Impossibile caricare lo stato del gateway locale.",
+  "validation": {
+    "portInvalid": "Inserisci un numero di porta.",
+    "portRange": "La porta deve essere compresa tra 1024 e 65535.",
+    "extensionIdRequired": "Inserisci un ID estensione del browser.",
+    "extensionIdLimit": "Sono consentiti al massimo 32 ID estensione.",
+    "extensionIdInvalid": "Formato ID estensione non valido. Inserisci solo l'ID senza prefisso URL.",
+    "extensionIdDuplicate": "Questo ID estensione è già consentito.",
+    "nameRequired": "Inserisci un nome client.",
+    "nameTooLong": "Il nome client non può superare 80 caratteri.",
+    "spaceScopeRequired": "Seleziona almeno uno Spazio."
+  }
+}

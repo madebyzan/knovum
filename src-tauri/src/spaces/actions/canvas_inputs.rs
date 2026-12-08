@@ -5,6 +5,7 @@ use sha2::{Digest, Sha256};
 use sqlx::{Row, Sqlite, Transaction};
 
 use super::canvas::SpaceActionSource;
+use crate::foundation::app_error::AppError;
 use crate::spaces::{db, derivation::input_revision, knowledge::model::revision};
 
 /// Pin the selection as the user saw it. A resource with indexed knowledge is
@@ -14,10 +15,12 @@ pub(super) async fn pin(
     tx: &mut Transaction<'_, Sqlite>,
     space_id: &str,
     sources: &[SpaceActionSource],
-) -> Result<Value, String> {
+) -> Result<Value, AppError> {
     let mut seen = HashSet::new();
     if sources.len() > 32 || sources.iter().any(|source| !seen.insert(&source.node_id)) {
-        return Err("action-input-invalid: select at most 32 distinct resources".into());
+        return Err(AppError::action_input_invalid(
+            "select at most 32 distinct resources",
+        ));
     }
     let mut inputs = Vec::with_capacity(sources.len());
     for (position, source) in sources.iter().enumerate() {

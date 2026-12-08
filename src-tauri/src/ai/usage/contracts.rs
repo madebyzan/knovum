@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, ts_rs::TS, schemars::JsonSchema)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "snake_case")]
 pub enum UsagePurpose {
     BuiltinAgent,
@@ -25,6 +26,7 @@ impl UsagePurpose {
 }
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct UsageReportRequest {
     pub from_date: String,
@@ -32,6 +34,7 @@ pub struct UsageReportRequest {
 }
 
 #[derive(Debug, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct UsageDay {
     pub date: String,
@@ -42,6 +45,7 @@ pub struct UsageDay {
 }
 
 #[derive(Debug, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct UsagePurposeTotal {
     pub purpose: UsagePurpose,
@@ -50,6 +54,7 @@ pub struct UsagePurposeTotal {
 }
 
 #[derive(Debug, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct UsageMetrics {
     pub input_tokens: u64,
@@ -63,6 +68,7 @@ pub struct UsageMetrics {
 }
 
 #[derive(Debug, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct UsageReport {
     pub from_date: String,

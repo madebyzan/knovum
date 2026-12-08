@@ -4,13 +4,13 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { cancelAiJob } from "../../../foundation/ai/ai-runtime";
+import { getErrorMessage } from "../../../foundation/errors/error-format";
+import type { EditorTransformAction } from "../../../shared/contracts/generated/ai/EditorTransformAction";
 import {
   LABEL_KEY_BY_TRANSLATION_TARGET,
   TRANSLATION_TARGETS,
   type TranslationTarget,
-} from "../../../foundation/ai/translation";
-import { getErrorMessage } from "../../../foundation/errors/error-format";
-import type { EditorTransformAction } from "../../../shared/contracts/generated/EditorTransformAction";
+} from "../ai/translation";
 import { executeWritingSession, startEditorTransform, startEditorTranslation } from "./tiptap-ai-runner";
 import { TONE_ACTION_KEYS } from "./tiptap-writing-catalog";
 import {

@@ -1,10 +1,10 @@
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceRelation } from "../../model/relations/relation";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
-import type { CanvasHostEvents } from "../contracts/canvas-editor";
-import type { CanvasPoint, CanvasRect, CanvasViewport } from "../contracts/canvas-editor-port";
-import type { CanvasNodeFrameUpdate, CanvasNodeLayoutV1 } from "../schema/document";
-import type { CanvasPalette } from "../use-canvas-palette";
+import type { CanvasHostEvents } from "../core/contracts/canvas-editor";
+import type { CanvasPoint, CanvasRect, CanvasViewport } from "../core/contracts/canvas-editor-port";
+import type { CanvasNodeFrameUpdate, CanvasNodeLayoutV1 } from "../core/schema/document";
+import type { CanvasPalette } from "../host/use-canvas-palette";
 import type { CanvasDocumentModel } from "./document/canvas-document-model";
 import type { CanvasScene } from "./scene/canvas-scene";
 

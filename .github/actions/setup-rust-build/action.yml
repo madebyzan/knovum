@@ -1,12 +1,11 @@
 name: Setup Rust build toolchain
 description: >
-  Prepare one Rust build environment: locked Node/Python/pnpm dependencies, the inference
-  suppliers' compiler tools, libclang for bindgen, and the Cargo dependency cache. Every job that
-  compiles the desktop application uses this action, so a build input is declared once.
+  Prepare one desktop Rust build environment by composing the shared Node/pnpm and uv actions with
+  the inference suppliers' compiler tools, libclang for bindgen, and the Cargo dependency cache.
 
 inputs:
   cache:
-    description: Restore the Cargo dependency cache. Disable for release builds, which compile a profile no other job shares.
+    description: Restore the Cargo and pnpm dependency caches. Disable for release builds, which compile a profile no other job shares.
     default: "true"
   cache-save:
     description: >
@@ -17,17 +16,11 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v6
+    - uses: ./.github/actions/setup-node-pnpm
       with:
-        node-version: "22"
-    - uses: astral-sh/setup-uv@v10.2.0
-      with:
-        version: "0.12.23"
-    - name: Install locked dependencies
-      shell: bash
-      run: |
-        corepack enable
-        pnpm install --frozen-lockfile
+        install: "true"
+        cache: ${{ inputs.cache }}
+    - uses: ./.github/actions/setup-uv
     - uses: arduino/setup-protoc@c65c819552d16ad3c9b72d9dfd5ba5237b9c906b # v3
       with:
         version: "32.1"

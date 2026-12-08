@@ -15,7 +15,7 @@ use crate::spaces::{
 
 #[derive(Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct StartSpaceActionRequest {
     pub request_id: String,
     pub space_id: String,
@@ -30,7 +30,7 @@ pub(crate) struct StartSpaceActionRequest {
 
 #[derive(Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub(crate) struct SpaceActionSource {
     pub node_id: String,
     /// The revision the user saw, on the basis the canvas pinned it with:
@@ -55,13 +55,13 @@ fn invocation(
     definition: &super::SpaceActionDefinition,
 ) -> Result<ActionInvocationRequest, AppError> {
     uuid::Uuid::parse_str(&request.request_id)
-        .map_err(|_| "action-input-invalid: request ID must be a UUID")?;
+        .map_err(|_| AppError::action_input_invalid("request ID must be a UUID"))?;
     if !matches!(definition.execution_mode, SpaceActionExecutionMode::Durable)
         || definition.impact != SpaceActionImpact::CreatesResource
     {
-        return Err(
-            "action-input-invalid: canvas execution requires a resource-creating Action".into(),
-        );
+        return Err(AppError::action_input_invalid(
+            "canvas execution requires a resource-creating Action",
+        ));
     }
     if definition.routing_purpose.is_none() && request.target.is_some() {
         return Err("action-target-invalid: local Action does not accept an AI target".into());

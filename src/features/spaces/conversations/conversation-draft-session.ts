@@ -1,9 +1,9 @@
 import { cloneDeep } from "es-toolkit";
 import { shallowRef, type Ref } from "vue";
 
-import type { AgentExtensionSelection } from "../../../shared/contracts/generated/AgentExtensionSelection";
-import type { ConversationAttachment } from "../contracts/generated/ConversationAttachment";
-import type { SubmitConversationTaskRequest } from "../contracts/generated/SubmitConversationTaskRequest";
+import type { AgentExtensionSelection } from "../../../shared/contracts/generated/extensions/AgentExtensionSelection";
+import type { ConversationAttachment } from "../../../shared/contracts/generated/spaces/ConversationAttachment";
+import type { SubmitConversationTaskRequest } from "../../../shared/contracts/generated/spaces/SubmitConversationTaskRequest";
 import { useConversationDraftStore } from "./conversation-draft-store";
 
 function sameAttachments(left: readonly ConversationAttachment[], right: readonly ConversationAttachment[]) {

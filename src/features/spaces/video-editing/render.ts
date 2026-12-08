@@ -9,14 +9,14 @@ import { formatErrorDiagnostic, getErrorMessage } from "../../../foundation/erro
 import { i18n } from "../../../foundation/i18n/instance";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import { useTaskStore } from "../../../foundation/tasks/task-store";
-import type { CompletedDerivationOutput } from "../contracts/generated/CompletedDerivationOutput";
-import type { RenderVideoEditRequest } from "../contracts/generated/RenderVideoEditRequest";
-import type { VideoEditProgress } from "../contracts/generated/VideoEditProgress";
+import type { CompletedDerivationOutput } from "../../../shared/contracts/generated/spaces/CompletedDerivationOutput";
+import type { RenderVideoEditRequest } from "../../../shared/contracts/generated/spaces/RenderVideoEditRequest";
+import type { VideoEditProgress } from "../../../shared/contracts/generated/spaces/VideoEditProgress";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceVideoPayload } from "../model/nodes/node-payload";
 import { validateSpaceNodePayload } from "../model/nodes/node-validation";
-import { nodeTaskSubject } from "../nodes/node-task-subject";
 import { useSpaceStore } from "../session/space-store";
+import { nodeTaskSubject } from "../structure/nodes/node-task-subject";
 import type { VideoEditProject } from "./project";
 
 const videoEditProgressSchema: z.ZodType<VideoEditProgress> = z

@@ -13,7 +13,7 @@ use super::{generation, indexing_control, rebuild};
 /// `rebuild::index_with_generation` makes — reuse the generation that is answering searches, or
 /// start a new one — read out as numbers, so what a person sees is what the next pass will do.
 #[derive(Clone, Debug, Serialize, ts_rs::TS)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub struct KnowledgeIndexState {
     /// Chunks of this Space that carry text worth indexing.

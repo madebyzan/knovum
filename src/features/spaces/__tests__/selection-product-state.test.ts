@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { createSpaceNode } from "../canvas/node";
-import { canvasSelectionProductState } from "../canvas/presentation/selection/selection-product-state";
-import { createSpaceNotePayload } from "../document-editing/tiptap-content";
+import { createSpaceNode } from "../canvas/core/node";
+import { canvasSelectionProductState } from "../canvas/host/presentation/selection/selection-product-state";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
+import { createSpaceNotePayload } from "../model/tiptap-content";
 
 const nodes = ["a", "b"].map((id) => createSpaceNode(createSpaceNotePayload(id), { x: 0, y: 0 }, id));
 

@@ -1,0 +1,176 @@
+{
+  "title": "Локальный доступ",
+  "description": "Открывает Knovum на localhost (127.0.0.1), чтобы внешние MCP-клиенты и локальные инструменты сбора могли читать, сопоставлять и записывать знания в рамках выбранных прав.",
+  "service": {
+    "title": "Локальный шлюз",
+    "description": "Слушает только 127.0.0.1 со строгой проверкой Host и Origin. По умолчанию выключен.",
+    "enableLabel": "Включить локальный шлюз",
+    "enableDescription": "Предоставляет одновременно Streamable HTTP MCP (/mcp) и Local Bridge API (/api/v1).",
+    "statusRunning": "Работает на 127.0.0.1:{port}",
+    "statusStopped": "Остановлен",
+    "statusError": "Ошибка запуска",
+    "portLabel": "Порт loopback",
+    "portDescription": "Непривилегированный порт от 1024 до 65535. Изменение перезапустит локальный шлюз.",
+    "mcpEndpoint": "Точка входа MCP",
+    "bridgeEndpoint": "API локального моста",
+    "extensionAllowlistLabel": "Разрешённые ID расширений браузера",
+    "extensionAllowlistDescription": "Только указанные здесь расширения могут обращаться к Local Bridge API. Обычные сайты и запросы /mcp с заголовком Origin всегда отклоняются.",
+    "extensionAllowlistPlaceholder": "Вставьте ID расширения Chrome, Edge, Firefox или Safari",
+    "extensionAllowlistAdd": "Добавить ID",
+    "extensionAllowlistRemove": "Удалить ID расширения {id}",
+    "extensionAllowlistCount": "{count} расширение | {count} расширения | {count} расширений",
+    "extensionAllowlistEmpty": "Нет"
+  },
+  "surfaces": {
+    "externalMcp": "Внешний MCP",
+    "externalMcpDescription": "Для любых совместимых с MCP клиентов и IDE через Streamable HTTP (/mcp).",
+    "localBridge": "Local Bridge",
+    "localBridgeDescription": "Для расширений браузера, быстрого сбора и локальных скриптов через /api/v1."
+  },
+  "accessLevels": {
+    "readOnly": "Только чтение",
+    "readOnlyDescription": "Поиск, чтение узлов и сопоставление существующих знаний без изменения пространств.",
+    "capture": "Чтение и сбор",
+    "captureDescription": "Чтение знаний и добавление новых материалов (веб-страниц, фрагментов, заметок, кода, изображений).",
+    "readWrite": "Чтение и запись",
+    "readWriteDescription": "Полное чтение, сбор, редактирование узлов и структурированные изменения графа знаний."
+  },
+  "scope": {
+    "label": "Разрешённые пространства",
+    "allSpaces": "Все пространства",
+    "allSpacesHint": "Доступ ко всем активным неархивированным пространствам (узлы учётных данных скрыты).",
+    "selectedSpaces": "Выбранные пространства",
+    "selectedSpacesHint": "Ограничивает этого клиента строго отмеченными ниже пространствами.",
+    "spaceCount": "{count} пространство | {count} пространства | {count} пространств",
+    "inboxBadge": "Входящие",
+    "selectedSummary": "Выбрано {selected} из {total}",
+    "selectAll": "Выбрать все",
+    "clearSelection": "Очистить"
+  },
+  "clients": {
+    "title": "Авторизованные клиенты",
+    "description": "Каждый клиент получает Bearer-токен с ограниченной областью, хранящийся только как SHA-256 хеш. Отзыв или ротация немедленно разрывают активные сессии.",
+    "createAction": "Новый клиент",
+    "empty": "Внешние клиенты ещё не авторизованы. Создайте токен для MCP-клиента либо подключите расширение браузера.",
+    "disabledBadge": "Отключён",
+    "lastUsedAt": "Последнее использование: {time}",
+    "neverUsed": "Не использовался",
+    "rotateAction": "Сменить токен",
+    "revokeAction": "Отозвать клиента",
+    "snippetsAction": "Фрагменты настройки",
+    "moreActions": "Другие действия"
+  },
+  "clientDialog": {
+    "createTitle": "Создать клиента локального доступа",
+    "editTitle": "Изменить права клиента",
+    "description": "Выберите канал подключения, уровень доступа и разрешённые пространства.",
+    "nameLabel": "Имя клиента",
+    "namePlaceholder": "например: Мой MCP-клиент, Расширение браузера",
+    "surfaceLabel": "Канал подключения",
+    "accessLevelLabel": "Уровень доступа",
+    "createSubmit": "Создать и выдать токен",
+    "surfaceImmutableHint": "Нельзя изменить после создания"
+  },
+  "tokenReveal": {
+    "title": "Токен клиента выдан",
+    "description": "Сохраните токен для {name} сейчас или скопируйте готовый фрагмент конфигурации ниже.",
+    "onceWarning": "Этот токен показывается только один раз и не может быть восстановлен позже. При утере выполните смену токена.",
+    "tokenLabel": "Bearer-токен"
+  },
+  "snippets": {
+    "mcpTitle": "Быстрая настройка",
+    "bridgeTitle": "Быстрая проверка Local Bridge",
+    "dialogTitle": "Фрагменты настройки клиента",
+    "dialogDescription": "Замените YOUR_KNOVUM_TOKEN на Bearer-токен, выданный для {name} ({prefix}…).",
+    "gatewayStoppedNotice": "Локальный шлюз сейчас остановлен. Включите его выше перед подключением.",
+    "mcpJsonTab": "Стандартный mcp.json",
+    "parametersTab": "Параметры подключения",
+    "endpointLabel": "URL конечной точки MCP",
+    "baseUrlLabel": "Базовый URL Local Bridge",
+    "transportLabel": "Транспортный протокол",
+    "authHeaderLabel": "Заголовок Authorization",
+    "apiReferenceTab": "Справочник API",
+    "endpoints": {
+      "authBearer": "Bearer",
+      "authPairing": "Код сопряжения",
+      "authNone": "Без авторизации",
+      "copyCurl": "Копировать curl",
+      "capturesSummary": "Сохранить веб-страницу, фрагмент, заметку, код или изображение",
+      "matchesSummary": "Проверка дубликатов и семантический поиск совпадений",
+      "spacesSummary": "Список пространств, доступных этому клиенту",
+      "statusSummary": "Проверка токена, уровня доступа и области",
+      "pairSummary": "Обмен одноразового кода сопряжения на токен",
+      "healthSummary": "Состояние службы и версия протокола"
+    }
+  },
+  "pairing": {
+    "action": "Подключить расширение",
+    "title": "Привязка клиента Local Bridge",
+    "description": "Создайте одноразовый код на 3 минуты, чтобы расширение браузера или локальная утилита обменяли его на собственный токен.",
+    "defaultLabel": "Расширение браузера",
+    "labelField": "Метка клиента",
+    "generateSubmit": "Создать код привязки",
+    "codeLabel": "Одноразовый код привязки",
+    "expiresIn": "Истекает через {time}",
+    "instructions": "Введите этот код в инструменте-компаньоне для обмена через POST {url}/pair. Блокируется после 5 неверных попыток.",
+    "cancelCode": "Отменить код",
+    "requireRunningHint": "Сначала включите локальный шлюз, чтобы подключить расширение или локальный инструмент.",
+    "pairedTitle": "Клиент подключён",
+    "pairedDescription": "{name} авторизован и отображается в списке «Авторизованные клиенты».",
+    "expiredNotice": "Срок действия предыдущего кода истёк. Создайте новый код ниже."
+  },
+  "audit": {
+    "title": "Журнал недавнего доступа",
+    "description": "Показывает недавние запросы аутентификации, сбора, сопоставления и MCP через локальный шлюз.",
+    "refreshAction": "Обновить",
+    "clearAction": "Очистить журнал",
+    "empty": "Активность локального шлюза пока не зафиксирована.",
+    "operations": {
+      "pairExchange": "Обмен кода привязки",
+      "capture": "Сбор контента",
+      "knowledgeMatch": "Сопоставление знаний",
+      "bridgeAuth": "Аутентификация Bridge",
+      "mcpAuth": "Аутентификация MCP",
+      "mcpRpc": "Запрос MCP"
+    },
+    "outcomes": {
+      "ok": "Разрешено",
+      "deduplicated": "Дедуплицировано",
+      "denied": "Отклонено",
+      "error": "Ошибка"
+    },
+    "actors": {
+      "unauthenticated": "Без авторизации",
+      "pairing": "Привязка"
+    }
+  },
+  "confirm": {
+    "rotateTitle": "Сменить токен клиента?",
+    "rotateDescription": "Текущий токен для {name} сразу перестанет работать, а активные MCP-сессии будут отключены.",
+    "revokeTitle": "Отозвать клиента?",
+    "revokeDescription": "{name} немедленно потеряет доступ к Knovum без возможности восстановления.",
+    "clearAuditTitle": "Очистить журнал доступа?",
+    "clearAuditDescription": "Все записи об активности локального шлюза на этом устройстве будут удалены."
+  },
+  "toasts": {
+    "settingsSaved": "Настройки локального шлюза сохранены",
+    "clientCreated": "Клиент создан",
+    "clientUpdated": "Клиент обновлён",
+    "tokenRotated": "Токен клиента обновлён",
+    "clientRevoked": "Клиент отозван",
+    "pairingCancelled": "Код привязки отменён",
+    "auditCleared": "Журнал доступа очищен"
+  },
+  "loadFailed": "Не удалось загрузить состояние локального шлюза.",
+  "validation": {
+    "portInvalid": "Введите числовой номер порта.",
+    "portRange": "Порт должен быть в диапазоне от 1024 до 65535.",
+    "extensionIdRequired": "Введите ID расширения браузера.",
+    "extensionIdLimit": "Допускается не более 32 ID расширений.",
+    "extensionIdInvalid": "Неверный формат ID расширения. Введите только ID без префикса URL.",
+    "extensionIdDuplicate": "Этот ID расширения уже добавлен.",
+    "nameRequired": "Введите имя клиента.",
+    "nameTooLong": "Имя клиента не должно превышать 80 символов.",
+    "spaceScopeRequired": "Выберите хотя бы одно пространство."
+  }
+}

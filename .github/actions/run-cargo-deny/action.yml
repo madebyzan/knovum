@@ -1,0 +1,28 @@
+name: Run cargo-deny
+description: >
+  Run cargo-deny against src-tauri/Cargo.toml using the Rust channel declared in
+  rust-toolchain.toml as the single source of truth.
+
+inputs:
+  command:
+    description: cargo-deny subcommand and checks to run (for example, 'check licenses bans' or 'check advisories').
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Require committed lockfile
+      shell: bash
+      run: test -f src-tauri/Cargo.lock
+    - name: Read Rust toolchain version
+      id: toolchain
+      shell: bash
+      run: |
+        version=$(python3 -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml", "rb"))["toolchain"]["channel"])')
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+    - name: Run cargo-deny
+      uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
+      with:
+        rust-version: ${{ steps.toolchain.outputs.version }}
+        manifest-path: src-tauri/Cargo.toml
+        command: ${{ inputs.command }}

@@ -1,0 +1,35 @@
+{
+  "name": "Nombre de la conexión",
+  "tools": {
+    "policy": {
+      "label": "Política de invocación",
+      "hint": "Las herramientas están denegadas de forma predeterminada. Verifique usted mismo las herramientas de solo lectura; Las etiquetas del servidor son solo afirmaciones. La investigación solo puede utilizar herramientas que usted marque como de solo lectura.",
+      "deny": "Denegar",
+      "confirm": "Confirmar cada invocación",
+      "allow": "Permitir"
+    },
+    "reviewedReadOnly": "Revisado como de solo lectura",
+    "serverReadOnlyHint": "El servidor afirma que es de solo lectura",
+    "savePermissions": "Guardar permisos de herramienta"
+  },
+  "add": "Agregar conexión",
+  "check": "Comprobar conexión y leer catálogo.",
+  "empty": "No hay conexiones para este servicio.",
+  "cleanupPending": "Los cambios se guardaron, pero la limpieza está incompleta. Las cuentas afectadas siguen no disponibles.",
+  "delete": {
+    "title": "¿Eliminar conexión {name}?",
+    "description": "Sólo se elimina esta conexión. Se mantienen otras conexiones al servicio."
+  },
+  "title": "Conexiones",
+  "addServer": "Agregar servidor MCP",
+  "configureServiceFirst": "Primero complete la configuración de este servicio.",
+  "conflict": "Esta conexión cambió en otros lugares. Tus ediciones se conservan. Deséchelos y vuelva a abrir la conexión antes de guardar.",
+  "saveBeforeCheck": "Guarde sus cambios antes de cambiar de cuenta o consultar el catálogo nuevamente.",
+  "services": "Servicios",
+  "discard": {
+    "title": "¿Descartar los cambios de la conexión?",
+    "description": "Se perderán los cambios no guardados de esta conexión."
+  },
+  "toolPermissions": "Permisos de herramientas",
+  "manageService": "Gestionar servicio"
+}

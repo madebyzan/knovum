@@ -1,9 +1,9 @@
 import { compact, intersectionBy } from "es-toolkit";
 
-import { CANVAS_FIT_MAX_ZOOM } from "../../canvas-zoom";
-import type { CanvasRect, CanvasViewport } from "../../contracts/canvas-editor-port";
-import type { CanvasNodeLayoutV1 } from "../../schema/document";
-import { screenPointFromCanvas, zoomViewportAt } from "../../viewport-math";
+import { CANVAS_FIT_MAX_ZOOM } from "../../core/canvas-zoom";
+import type { CanvasRect, CanvasViewport } from "../../core/contracts/canvas-editor-port";
+import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
+import { screenPointFromCanvas, zoomViewportAt } from "../../core/viewport-math";
 
 /** Canvas layout nodeIds are schema-unique, so the intersection cannot drop a layout. */
 function layoutNodeId(item: CanvasNodeLayoutV1 | string) {

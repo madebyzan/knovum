@@ -20,7 +20,7 @@ from knovum_agent_runtime.contracts.generated.control import (
     AgentReady,
 )
 from knovum_agent_runtime.contracts.generated.messages import AgentProjectionRequest
-from knovum_agent_runtime.contracts.values import GRAPH_VERSION, PROTOCOL_VERSION
+from knovum_agent_runtime.contracts.values import GRAPH_VERSION, PROTOCOL_VERSION, RPC_METHODS
 from knovum_agent_runtime.retention import prune_checkpoints
 from knovum_agent_runtime.transport import HostRejected, Peer
 
@@ -116,7 +116,7 @@ class Server:
 
 async def serve() -> None:
     async with AsyncExitStack() as lifetime:
-        peer = Peer()
+        peer = Peer(diagnostic_methods=RPC_METHODS)
         server = Server(peer, lifetime)
         await peer.run(server.dispatch)
 

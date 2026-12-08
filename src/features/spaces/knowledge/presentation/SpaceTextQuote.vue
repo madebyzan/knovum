@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { findNormalizedTextRange } from "../model/quote-match";
+import { findNormalizedTextRange } from "../../model/knowledge/quote-match";
 
 const props = defineProps<{ text: string; exact?: string | undefined }>();
 const hasExact = computed(() => Boolean(props.exact?.trim()));

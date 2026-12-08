@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { effectScope, ref } from "vue";
 
-import type { PersistedAudioSpaceAsset } from "../audio-recording";
+import type { PersistedAudioSpaceAsset } from "../../session/media/audio-recording";
 import { useAudioRecorderController } from "../use-audio-recorder-controller";
 
 const calls = vi.hoisted(() => ({
@@ -17,7 +17,7 @@ vi.mock("../audio-permission", () => ({
   classifyAudioCaptureProblem: () => "unknown",
   stopAudioCapture: calls.stop,
 }));
-vi.mock("../audio-recording", () => ({
+vi.mock("../../session/media/audio-recording", () => ({
   cancelSpaceAudioRecording: calls.cancel,
   finishSpaceAudioRecording: calls.finish,
 }));

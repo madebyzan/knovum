@@ -13,9 +13,9 @@ unmaintained = "none"
 # below records why the affected API is not reached meanwhile. Upgrading lancedb and arrow
 # retires all three; adding another ignored advisory here does not.
 ignore = [
-  "RUSTSEC-2026-0367",
-  "RUSTSEC-2026-0368",
-  "RUSTSEC-2026-0369",
+  { id = "RUSTSEC-2026-0367", reason = "transitively required by lancedb =0.37.1 via zstd ^0.13; affected decompression path is not reached by arrow-ipc/lance-encoding" },
+  { id = "RUSTSEC-2026-0368", reason = "transitively required by lancedb =0.37.1 via zstd ^0.13; affected API is not reached by arrow-ipc/lance-encoding" },
+  { id = "RUSTSEC-2026-0369", reason = "transitively required by lancedb =0.37.1 via zstd ^0.13; affected API is not reached by arrow-ipc/lance-encoding" },
   { id = "RUSTSEC-2026-0391", reason = "affects stream::raw::{Encoder,Decoder}::with_context, which neither arrow-ipc nor lance-encoding calls" },
   { id = "RUSTSEC-2026-0398", reason = "affects seekable::Seekable::decompress, and the seekable feature is not enabled; enabled are arrays, legacy, std, zdict_builder" },
   { id = "RUSTSEC-2026-0403", reason = "affects stream::write::Decoder; dependents use only zstd::bulk and stream::copy_decode, which the advisory lists as unaffected" },
@@ -70,4 +70,21 @@ allow = [
   "Unicode-3.0",
   "Unicode-DFS-2016",
   "Zlib",
+]
+
+[bans]
+multiple-versions = "allow"
+deny = [
+  { name = "rusqlite", reason = "SQLx owns Rust-side SQLite access; do not introduce a second SQLite client." },
+  { name = "tauri-plugin-sql", reason = "SQLite authority is Rust-only; never expose SQL access to the WebView." },
+  { name = "aws-sdk-s3", reason = "object_store owns S3-compatible object storage." },
+  { name = "rust-s3", reason = "object_store owns S3-compatible object storage." },
+  { name = "whisper-rs", reason = "whisper.cpp is built and isolated inside inference-worker." },
+  { name = "global-hotkey", wrappers = [
+    "tauri-plugin-global-shortcut",
+  ], reason = "Use tauri-plugin-global-shortcut for global shortcuts." },
+  { name = "notify-rust", wrappers = [
+    "tauri-plugin-notification",
+  ], reason = "Use tauri-plugin-notification for desktop notifications." },
+  { name = "tract-core", reason = "ONNX Runtime and Candle own local inference." },
 ]

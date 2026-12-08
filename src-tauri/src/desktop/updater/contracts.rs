@@ -1,6 +1,7 @@
 use serde::Serialize;
 
 #[derive(Clone, Debug, Serialize, ts_rs::TS)]
+#[ts(export_to = "core/")]
 #[serde(rename_all = "camelCase")]
 pub struct UpdateMetadata {
     pub version: String,
@@ -19,6 +20,7 @@ impl From<&tauri_plugin_updater::Update> for UpdateMetadata {
 }
 
 #[derive(Clone, Debug, Serialize, ts_rs::TS)]
+#[ts(export_to = "core/")]
 #[serde(rename_all = "camelCase")]
 pub enum UpdateFailure {
     Check,
@@ -28,6 +30,7 @@ pub enum UpdateFailure {
 }
 
 #[derive(Clone, Debug, Serialize, ts_rs::TS)]
+#[ts(export_to = "core/")]
 #[serde(tag = "status", rename_all = "camelCase")]
 pub enum UpdateState {
     Disabled,
@@ -74,6 +77,7 @@ impl UpdateState {
 }
 
 #[derive(Clone, Debug, Serialize, ts_rs::TS)]
+#[ts(export_to = "core/")]
 #[serde(rename_all = "camelCase")]
 pub struct UpdateSnapshot {
     pub revision: u64,

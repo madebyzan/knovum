@@ -4,8 +4,7 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { systemSansFamily } from "../../../../foundation/typography/system-font";
-import { registerVideoEditCommands } from "../../commands/video-edit-commands";
+import { systemSansFamily } from "../../../../foundation/preferences/system-font";
 import { editPoints } from "../edits/commit";
 import { duplicateSelectedItem } from "../edits/duplicate-selection";
 import { canSplitTarget, splitTargetAt } from "../edits/split-selection";
@@ -14,6 +13,7 @@ import { defaultTextStyle, type VideoEditProject } from "../project";
 import { renderVideoEdit } from "../render";
 import { frameDurationMs, lastFrameMs, stepFrame } from "../timing";
 import { useVideoProjectSave } from "../use-video-project-save";
+import { registerVideoEditCommands } from "../video-edit-commands";
 import type { VideoSession } from "../video-session-store";
 import type { VideoSelectionController } from "./use-video-selection";
 

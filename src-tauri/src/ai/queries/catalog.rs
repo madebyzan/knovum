@@ -26,12 +26,16 @@ struct OllamaTagEntry {
 
 #[tauri::command]
 pub async fn detect_external_agent_installations(
-) -> Result<Vec<contracts::ExternalAgentInstallation>, AppError> {
+) -> Result<Vec<external_agents::ExternalAgentInstallation>, AppError> {
     external_agents::detect_external_agent_installations().await
 }
 
 #[tauri::command]
 pub async fn detect_local_ollama_models() -> Result<Vec<String>, AppError> {
+    detect_local_ollama_models_impl().await
+}
+
+async fn detect_local_ollama_models_impl() -> Result<Vec<String>, AppError> {
     let Ok(client) = reqwest::Client::builder()
         .no_proxy()
         .redirect(reqwest::redirect::Policy::none())
@@ -75,7 +79,7 @@ pub async fn detect_local_ollama_models() -> Result<Vec<String>, AppError> {
 }
 
 #[tauri::command]
-pub fn list_external_agent_descriptors() -> Vec<contracts::ExternalAgentDescriptor> {
+pub fn list_external_agent_descriptors() -> Vec<external_agents::ExternalAgentDescriptor> {
     external_agents::registry::descriptors()
 }
 

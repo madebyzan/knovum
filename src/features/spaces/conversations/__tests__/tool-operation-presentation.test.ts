@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ConversationToolOperation } from "../../contracts/generated/ConversationToolOperation";
+import type { ConversationToolOperation } from "../../../../shared/contracts/generated/spaces/ConversationToolOperation";
 import { toolOperationPresentation } from "../tool-operation-presentation";
 
 function operation(overrides: Partial<ConversationToolOperation>): ConversationToolOperation {

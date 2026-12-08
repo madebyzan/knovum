@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use super::*;
-use crate::ai::contracts::speech_wire::SynthesizedAudioFileReference;
+use knovum_inference_contracts::speech_wire::SynthesizedAudioFileReference;
 
 struct TestDirectory(PathBuf);
 

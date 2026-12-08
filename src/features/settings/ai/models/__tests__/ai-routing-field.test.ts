@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { defineComponent } from "vue";
 
 import { DEFAULT_AI_MODEL_SETTINGS } from "../../../../../foundation/ai/schema/model-settings";
-import AiRoutingSettings from "../components/AiRoutingSettings.vue";
+import AiRoutingSettings from "../presentation/AiRoutingSettings.vue";
 
 vi.mock("../../../../../foundation/ai/use-execution-catalog-query", () => ({
   useExecutionCatalogQuery: () => ({ data: { value: { agents: [] } } }),

@@ -6,8 +6,9 @@ use tauri::AppHandle;
 use super::GenerateVideoRequest;
 use crate::ai::capabilities::video;
 use crate::ai::contracts::ModelExecutionTarget;
-use crate::ai::contracts::{ExternalAgentKind, ImageReference, VideoInputMode, VideoTaskInput};
+use crate::ai::contracts::{ImageReference, VideoInputMode, VideoTaskInput};
 use crate::ai::tasks::TaskExecutionTarget;
+use crate::external_agents::ExternalAgentKind;
 use crate::foundation::scratch_file::ScratchFile;
 use crate::spaces::derivation::{
     inputs, pending_output,

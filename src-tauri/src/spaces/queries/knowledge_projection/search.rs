@@ -1,5 +1,3 @@
-use std::collections::{hash_map::Entry, HashMap};
-
 use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -7,6 +5,9 @@ use sqlx::{sqlite::SqliteRow, QueryBuilder, Row, Sqlite, SqliteConnection};
 use tauri::AppHandle;
 
 use super::excerpt::build_excerpt;
+use super::search_fusion::{
+    finalize_search_output, fuse_matches, matches_role, project_semantic_match,
+};
 use crate::{
     ai::capabilities::embedding,
     spaces::{
@@ -15,7 +16,7 @@ use crate::{
     },
 };
 
-const MAX_EXCERPT_CHARS: usize = 280;
+pub(super) const MAX_EXCERPT_CHARS: usize = 280;
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, JsonSchema, PartialEq)]
 #[serde(rename_all = "snake_case")]
@@ -50,12 +51,57 @@ pub(crate) async fn search_knowledge(
     ))
 }
 
+/// Computes the local query embedding once for callers searching across multiple Spaces.
+pub(crate) async fn embed_search_query(
+    app: &AppHandle,
+    query: &str,
+    space_ids: &[&str],
+) -> Option<Vec<f32>> {
+    let trimmed = query.trim();
+    if trimmed.is_empty() || space_ids.is_empty() {
+        return None;
+    }
+    let pool = db::pool(app).await.ok()?;
+    let mut active_space = None;
+    for space_id in space_ids {
+        if retrieval::generation::find_active(pool, space_id, embedding::EMBEDDING_SPEC_ID)
+            .await
+            .ok()
+            .flatten()
+            .is_some()
+        {
+            active_space = Some(*space_id);
+            break;
+        }
+    }
+    let first_indexed = active_space?;
+    let cancel = tokio_util::sync::CancellationToken::new();
+    match retrieval::search::embed_query(app, trimmed, first_indexed, &cancel).await {
+        Ok(vector) => Some(vector),
+        Err(error) => {
+            log::warn!(
+                "Shared hybrid search query embedding failed, falling back to lexical: {error}"
+            );
+            None
+        }
+    }
+}
+
 /// Runs lexical search and, when an active semantic index and local embedding model are already
 /// ready for `space_id`, fuses semantic matches via reciprocal rank fusion.
 pub(crate) async fn search_knowledge_hybrid(
     app: &AppHandle,
     space_id: &str,
     filter: &SearchFilter,
+) -> Result<Value, String> {
+    search_knowledge_hybrid_with_vector(app, space_id, filter, None).await
+}
+
+pub(crate) async fn search_knowledge_hybrid_with_vector(
+    app: &AppHandle,
+    space_id: &str,
+    filter: &SearchFilter,
+    precomputed_vector: Option<&[f32]>,
 ) -> Result<Value, String> {
     let limit = filter.limit.clamp(1, 100);
     let candidate_limit = candidate_limit(limit, filter.mode);
@@ -70,23 +116,34 @@ pub(crate) async fn search_knowledge_hybrid(
     if active_generation.is_none() {
         return Ok(finalize_search_output(lexical, limit as usize, filter.mode));
     }
-    let cancel = tokio_util::sync::CancellationToken::new();
-    let vector = match retrieval::search::embed_query(app, filter.query.trim(), space_id, &cancel)
+    let owned_vector;
+    let vector = if let Some(shared) = precomputed_vector {
+        shared
+    } else {
+        let cancel = tokio_util::sync::CancellationToken::new();
+        owned_vector = match retrieval::search::embed_query(
+            app,
+            filter.query.trim(),
+            space_id,
+            &cancel,
+        )
         .await
-    {
-        Ok(vector) => vector,
-        Err(error) => {
-            log::warn!(
-                    "MCP hybrid search query embedding failed for space {space_id}, returning lexical matches: {error}"
-                );
-            return Ok(finalize_search_output(lexical, limit as usize, filter.mode));
-        }
+        {
+            Ok(vector) => vector,
+            Err(error) => {
+                log::warn!(
+                        "MCP hybrid search query embedding failed for space {space_id}, returning lexical matches: {error}"
+                    );
+                return Ok(finalize_search_output(lexical, limit as usize, filter.mode));
+            }
+        };
+        &owned_vector
     };
     let node_ids = non_empty(filter.node_ids.as_deref());
     let semantic_raw = match retrieval::search::search_semantic_vector(
         app,
         space_id,
-        &vector,
+        vector,
         node_ids,
         None,
         candidate_limit,
@@ -150,48 +207,6 @@ fn candidate_limit(limit: i64, mode: SearchOutputMode) -> i64 {
         SearchOutputMode::Passages => limit,
         SearchOutputMode::Nodes => (limit.saturating_mul(4)).clamp(40, 200),
     }
-}
-
-fn finalize_search_output(passages: Vec<Value>, limit: usize, mode: SearchOutputMode) -> Value {
-    match mode {
-        SearchOutputMode::Passages => Value::Array(passages.into_iter().take(limit).collect()),
-        SearchOutputMode::Nodes => Value::Array(aggregate_by_node(passages, limit)),
-    }
-}
-
-fn aggregate_by_node(passages: Vec<Value>, limit: usize) -> Vec<Value> {
-    let mut order: Vec<Value> = Vec::new();
-    let mut index_by_node_id: HashMap<String, usize> = HashMap::new();
-    for passage in passages {
-        let Some(node_id) = passage
-            .get("nodeId")
-            .and_then(Value::as_str)
-            .map(str::to_owned)
-        else {
-            continue;
-        };
-        if let Some(&slot) = index_by_node_id.get(&node_id) {
-            if let Some(count) = order[slot]["matchCount"].as_u64() {
-                order[slot]["matchCount"] = Value::from(count + 1);
-            }
-            continue;
-        }
-        let mut entry = json!({
-            "nodeId": node_id,
-            "kind": passage["kind"],
-            "title": passage["title"],
-            "matchCount": 1u64,
-            "topChunkId": passage["chunkId"],
-            "topPreview": passage["preview"],
-            "topLocator": passage["locator"],
-        });
-        if let Some(role) = passage.get("role").filter(|value| !value.is_null()) {
-            entry["topRole"] = role.clone();
-        }
-        index_by_node_id.insert(node_id, order.len());
-        order.push(entry);
-    }
-    order.into_iter().take(limit).collect()
 }
 
 async fn search_fts(
@@ -311,75 +326,6 @@ fn decode_search_projection(
         item["role"] = Value::String(role);
     }
     Ok(item)
-}
-
-fn matches_role(item: &Value, roles: Option<&[String]>) -> bool {
-    let Some(roles) = roles else {
-        return true;
-    };
-    item.get("metadata")
-        .and_then(|meta| meta.get("role"))
-        .and_then(Value::as_str)
-        .is_some_and(|role| roles.iter().any(|allowed| allowed == role))
-}
-
-fn project_semantic_match(item: Value, terms: &[String]) -> Value {
-    let preview = item
-        .get("text")
-        .and_then(Value::as_str)
-        .map(|text| build_excerpt(text, terms, MAX_EXCERPT_CHARS))
-        .unwrap_or_default();
-    let mut projected = json!({
-        "nodeId": item["nodeId"],
-        "kind": item["nodeKind"],
-        "title": item["nodeTitle"],
-        "preview": preview,
-        "rank": item["score"],
-        "chunkId": item["chunkId"],
-        "sourceRevision": item["sourceRevision"],
-        "locator": item["locator"],
-    });
-    if let Some(role) = item
-        .get("metadata")
-        .and_then(|meta| meta.get("role"))
-        .and_then(Value::as_str)
-    {
-        projected["role"] = Value::String(role.to_owned());
-    }
-    projected
-}
-
-fn fuse_matches(lexical: Vec<Value>, semantic: Vec<Value>, limit: usize) -> Vec<Value> {
-    let mut ranked: HashMap<String, (Value, f64)> = HashMap::new();
-    for (index, item) in lexical.into_iter().enumerate() {
-        insert_ranked(&mut ranked, item, retrieval::hybrid::rrf_rank_score(index));
-    }
-    for (index, item) in semantic.into_iter().enumerate() {
-        insert_ranked(&mut ranked, item, retrieval::hybrid::rrf_rank_score(index));
-    }
-    let mut values = ranked.into_values().collect::<Vec<_>>();
-    values.sort_by(|left, right| right.1.total_cmp(&left.1));
-    values
-        .into_iter()
-        .take(limit)
-        .map(|(item, _)| item)
-        .collect()
-}
-
-fn insert_ranked(ranked: &mut HashMap<String, (Value, f64)>, item: Value, score: f64) {
-    let Some(chunk_id) = item
-        .get("chunkId")
-        .and_then(Value::as_str)
-        .map(str::to_owned)
-    else {
-        return;
-    };
-    match ranked.entry(chunk_id) {
-        Entry::Occupied(mut entry) => entry.get_mut().1 += score,
-        Entry::Vacant(entry) => {
-            entry.insert((item, score));
-        }
-    }
 }
 
 fn non_empty(items: Option<&[String]>) -> Option<&[String]> {

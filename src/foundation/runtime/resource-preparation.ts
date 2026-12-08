@@ -1,9 +1,9 @@
 import { error as logError } from "@tauri-apps/plugin-log";
 import type { Pinia } from "pinia";
 
-import type { ResourcePreparationProgress } from "../../shared/contracts/generated/ResourcePreparationProgress";
-import type { ResourcePreparationSnapshot } from "../../shared/contracts/generated/ResourcePreparationSnapshot";
-import type { ResourcePreparationTarget } from "../../shared/contracts/generated/ResourcePreparationTarget";
+import type { ResourcePreparationProgress } from "../../shared/contracts/generated/ai/ResourcePreparationProgress";
+import type { ResourcePreparationSnapshot } from "../../shared/contracts/generated/ai/ResourcePreparationSnapshot";
+import type { ResourcePreparationTarget } from "../../shared/contracts/generated/ai/ResourcePreparationTarget";
 import { createAppError, decodeAppError } from "../errors/app-error";
 import { formatErrorDiagnostic, getErrorMessage } from "../errors/error-format";
 import { useTaskStore } from "../tasks/task-store";

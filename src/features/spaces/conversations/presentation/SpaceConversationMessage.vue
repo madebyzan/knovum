@@ -5,27 +5,27 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import type { ConversationMessage } from "../../../../shared/contracts/generated/spaces/ConversationMessage";
+import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
 import UiCollapsibleClamp from "../../../../shared/ui/UiCollapsibleClamp.vue";
 import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
-import UiMarkdown from "../../../../shared/ui/UiMarkdown.vue";
-import type { ConversationMessage } from "../../contracts/generated/ConversationMessage";
-import { groundedCitationPeekTarget } from "../../knowledge/model/grounded-citation";
+import SpaceCitationPreview from "../../knowledge/presentation/SpaceCitationPreview.vue";
+import { useCitationHover } from "../../knowledge/presentation/use-citation-hover";
+import { groundedCitationPeekTarget } from "../../model/knowledge/grounded-citation";
 import {
   groundedCitationSchema,
   type GroundedCitation,
-} from "../../knowledge/model/schema/grounded-citation";
+} from "../../model/knowledge/schema/grounded-citation";
 import { useSpaceStore } from "../../session/space-store";
 import { followConversationLink } from "../conversation-links";
 import { useAnswerCapture } from "../use-answer-capture";
-import SpaceCitationPreview from "./SpaceCitationPreview.vue";
 import SpaceConversationCitations from "./SpaceConversationCitations.vue";
 import SpaceConversationMessageActions from "./SpaceConversationMessageActions.vue";
 import SpaceConversationMessageAttachments from "./SpaceConversationMessageAttachments.vue";
 import SpaceConversationOutputs from "./SpaceConversationOutputs.vue";
 import SpaceConversationSelectionBar from "./SpaceConversationSelectionBar.vue";
 import { useAnswerPassage } from "./use-answer-passage";
-import { useCitationHover } from "./use-citation-hover";
 
 const props = defineProps<{ message: ConversationMessage; actions?: boolean; busy: boolean }>();
 const emit = defineEmits<{ branch: []; regenerate: []; quote: [text: string] }>();

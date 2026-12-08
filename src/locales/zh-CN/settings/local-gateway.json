@@ -1,0 +1,176 @@
+{
+  "title": "本地接入",
+  "description": "在仅限本机的回环地址（127.0.0.1）开放 Knovum，让外部 MCP 客户端与本地采集工具在授权范围内读取、匹配和写入知识。",
+  "service": {
+    "title": "本地网关服务",
+    "description": "仅监听 127.0.0.1，并强制校验 Host 与 Origin。默认关闭，开启后生效。",
+    "enableLabel": "启用本地网关",
+    "enableDescription": "同时提供 Streamable HTTP MCP 端点（/mcp）与本地桥接 API（/api/v1）。",
+    "statusRunning": "运行中 127.0.0.1:{port}",
+    "statusStopped": "未启动",
+    "statusError": "启动失败",
+    "portLabel": "回环端口",
+    "portDescription": "支持 1024 至 65535 之间的非特权端口。修改端口后将自动重启本地网关。",
+    "mcpEndpoint": "外部 MCP 端点",
+    "bridgeEndpoint": "本地桥接 API",
+    "extensionAllowlistLabel": "允许的浏览器扩展 ID",
+    "extensionAllowlistDescription": "仅列表中的浏览器扩展可访问本地桥接 API。普通网页以及任何携带 Origin 的 /mcp 请求都会被直接拒绝。",
+    "extensionAllowlistPlaceholder": "输入 Chrome、Edge、Firefox 或 Safari 扩展 ID",
+    "extensionAllowlistAdd": "添加 ID",
+    "extensionAllowlistRemove": "移除扩展 ID {id}",
+    "extensionAllowlistCount": "{count} 个扩展",
+    "extensionAllowlistEmpty": "未配置"
+  },
+  "surfaces": {
+    "externalMcp": "外部 MCP",
+    "externalMcpDescription": "适用于任意支持 Streamable HTTP（/mcp）的 MCP 客户端或 IDE。",
+    "localBridge": "本地桥接",
+    "localBridgeDescription": "适用于浏览器插件、快速采集工具与本地脚本通过 /api/v1 接入。"
+  },
+  "accessLevels": {
+    "readOnly": "只读",
+    "readOnlyDescription": "仅可检索、阅读节点和匹配已有知识，不能修改任何空间。",
+    "capture": "读取与采集",
+    "captureDescription": "可读取知识并向授权空间追加采集内容（网页、摘录、笔记、代码、图片）。",
+    "readWrite": "读写与图谱",
+    "readWriteDescription": "支持知识读取、采集、编辑节点及提交结构化知识图谱变更。"
+  },
+  "scope": {
+    "label": "授权空间范围",
+    "allSpaces": "全部空间",
+    "allSpacesHint": "可访问所有未归档空间（凭据类节点始终不可见）。",
+    "selectedSpaces": "指定空间",
+    "selectedSpacesHint": "将该客户端严格限制在下方勾选的空间范围内。",
+    "spaceCount": "{count} 个空间",
+    "inboxBadge": "收件箱",
+    "selectedSummary": "已选择 {selected} / {total} 个空间",
+    "selectAll": "全选",
+    "clearSelection": "清空"
+  },
+  "clients": {
+    "title": "已授权客户端",
+    "description": "每个客户端使用独立作用域的 Bearer 令牌，数据库仅保存其 SHA-256 哈希。吊销或轮换会立即断开活跃会话。",
+    "createAction": "新建客户端",
+    "empty": "暂未授权任何外部客户端。你可以为 MCP 客户端创建令牌，或生成配对码连接浏览器扩展。",
+    "disabledBadge": "已停用",
+    "lastUsedAt": "最近使用 {time}",
+    "neverUsed": "尚未使用",
+    "rotateAction": "轮换令牌",
+    "revokeAction": "吊销客户端",
+    "snippetsAction": "查看配置片段",
+    "moreActions": "更多操作"
+  },
+  "clientDialog": {
+    "createTitle": "新建本地接入客户端",
+    "editTitle": "编辑客户端权限",
+    "description": "为该客户端指定接入通道、权限级别和可访问的空间范围。",
+    "nameLabel": "客户端名称",
+    "namePlaceholder": "例如：外部 MCP 客户端、浏览器采集助手",
+    "surfaceLabel": "接入通道",
+    "accessLevelLabel": "权限级别",
+    "createSubmit": "创建并签发令牌",
+    "surfaceImmutableHint": "创建后不可更改"
+  },
+  "tokenReveal": {
+    "title": "客户端令牌已签发",
+    "description": "请立即保存 {name} 的令牌，或直接复制下方即用配置片段。",
+    "onceWarning": "此令牌仅显示一次，关闭后无法再次查看。如不慎遗失，请通过「轮换令牌」重新签发。",
+    "tokenLabel": "Bearer 令牌"
+  },
+  "snippets": {
+    "mcpTitle": "快速配置片段",
+    "bridgeTitle": "本地桥接快速验证",
+    "dialogTitle": "客户端配置片段",
+    "dialogDescription": "请将下方 YOUR_KNOVUM_TOKEN 替换为签发给 {name}（{prefix}…）的 Bearer 令牌。",
+    "gatewayStoppedNotice": "本地网关当前未启动，请在上方开启后再连接。",
+    "mcpJsonTab": "标准 mcp.json",
+    "parametersTab": "连接参数",
+    "endpointLabel": "MCP 端点地址",
+    "baseUrlLabel": "本地桥接基础地址",
+    "transportLabel": "传输协议",
+    "authHeaderLabel": "认证请求头",
+    "apiReferenceTab": "接口参考",
+    "endpoints": {
+      "authBearer": "Bearer 令牌",
+      "authPairing": "一次性配对码",
+      "authNone": "免鉴权",
+      "copyCurl": "复制 curl",
+      "capturesSummary": "写入网页、摘录、笔记、代码或图片",
+      "matchesSummary": "采集前查重与语义匹配已有知识",
+      "spacesSummary": "列出当前客户端已授权的空间",
+      "statusSummary": "校验令牌、权限级别与空间范围",
+      "pairSummary": "提交配对码自动换取独立令牌",
+      "healthSummary": "服务健康检查与协议版本"
+    }
+  },
+  "pairing": {
+    "action": "配对扩展",
+    "title": "配对本地桥接客户端",
+    "description": "生成 3 分钟内有效的一次性配对码，供浏览器插件或本地配套工具自动换取独立作用域令牌。",
+    "defaultLabel": "浏览器采集助手",
+    "labelField": "客户端标识",
+    "generateSubmit": "生成配对码",
+    "codeLabel": "一次性配对码",
+    "expiresIn": "{time} 后失效",
+    "instructions": "在配套工具中输入此配对码，工具将通过 POST {url}/pair 换取凭据。连续输错 5 次会自动作废。",
+    "cancelCode": "取消配对码",
+    "requireRunningHint": "请先启用本地网关，再配对浏览器扩展或本地工具。",
+    "pairedTitle": "配对成功",
+    "pairedDescription": "{name} 已获得授权，并显示在「已授权客户端」列表中。",
+    "expiredNotice": "上一个配对码已失效，请在下方重新生成。"
+  },
+  "audit": {
+    "title": "最近访问日志",
+    "description": "记录本地网关处理的认证、知识采集、知识匹配及 MCP 请求。",
+    "refreshAction": "刷新",
+    "clearAction": "清空日志",
+    "empty": "暂无本地网关访问记录。",
+    "operations": {
+      "pairExchange": "配对换取凭据",
+      "capture": "采集内容",
+      "knowledgeMatch": "知识匹配",
+      "bridgeAuth": "桥接鉴权",
+      "mcpAuth": "MCP 鉴权",
+      "mcpRpc": "MCP 调用"
+    },
+    "outcomes": {
+      "ok": "成功",
+      "deduplicated": "已去重",
+      "denied": "已拒绝",
+      "error": "错误"
+    },
+    "actors": {
+      "unauthenticated": "未认证请求",
+      "pairing": "配对请求"
+    }
+  },
+  "confirm": {
+    "rotateTitle": "确认轮换客户端令牌？",
+    "rotateDescription": "{name} 的旧令牌将立即失效，当前活跃的 MCP 会话也会立刻断开。",
+    "revokeTitle": "确认吊销该客户端？",
+    "revokeDescription": "{name} 将立即失去对 Knovum 的访问权限，且无法恢复。",
+    "clearAuditTitle": "确认清空访问日志？",
+    "clearAuditDescription": "本机保存的所有本地网关访问记录将被永久清除。"
+  },
+  "toasts": {
+    "settingsSaved": "本地网关设置已保存",
+    "clientCreated": "客户端已创建",
+    "clientUpdated": "客户端已更新",
+    "tokenRotated": "客户端令牌已轮换",
+    "clientRevoked": "客户端已吊销",
+    "pairingCancelled": "配对码已取消",
+    "auditCleared": "访问日志已清空"
+  },
+  "loadFailed": "无法加载本地网关状态。",
+  "validation": {
+    "portInvalid": "请输入数字端口号。",
+    "portRange": "端口号必须在 1024 至 65535 之间。",
+    "extensionIdRequired": "请输入浏览器扩展 ID。",
+    "extensionIdLimit": "最多允许添加 32 个浏览器扩展 ID。",
+    "extensionIdInvalid": "扩展 ID 格式无效，请仅输入扩展 ID（不要包含协议前缀）。",
+    "extensionIdDuplicate": "该扩展 ID 已在白名单中。",
+    "nameRequired": "请输入客户端名称。",
+    "nameTooLong": "客户端名称不能超过 80 个字符。",
+    "spaceScopeRequired": "请至少选择一个空间。"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "title": "扩展",
+  "description": "管理插件、个人技能和连接器。",
+  "plugins": "插件",
+  "skills": "技能",
+  "back": "返回列表",
+  "information": "信息",
+  "author": "开发者",
+  "version": "版本",
+  "sourcePlugin": "查看所属插件",
+  "pluginPaused": "插件已停用，其技能和连接暂不可用。",
+  "notFound": {
+    "title": "此扩展已不可用",
+    "description": "它可能已被删除或随插件更新发生变化，请返回列表查看当前内容。"
+  },
+  "usage": "在空间对话中选择完整插件、个人技能或自定义连接器。插件内的技能和连接器会一起使用。启用表示允许选择，访问外部服务仍需授权。",
+  "search": {
+    "plugins": "搜索插件…",
+    "skills": "搜索技能…",
+    "connectors": "搜索连接器…"
+  },
+  "status": {
+    "checking": "正在检查可用性…",
+    "failed": "无法读取可用状态",
+    "pluginPaused": "所属插件已停用",
+    "disabled": "已停用",
+    "available": "可在对话中使用",
+    "unavailable": "配置或授权不完整"
+  },
+  "homepage": "网站",
+  "repository": "源代码",
+  "license": "许可证",
+  "connectors": "连接器"
+}

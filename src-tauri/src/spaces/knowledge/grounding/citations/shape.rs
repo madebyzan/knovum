@@ -2,7 +2,7 @@ use serde_json::Value;
 
 use super::super::{MAX_CITATIONS, MAX_CITATION_QUOTE_CHARS, MAX_CITATION_TITLE_CHARS};
 use super::CurrentCitationRef;
-use crate::spaces::knowledge::locator;
+use crate::documents::locator;
 
 pub(super) fn citation_shapes(citations: &Value) -> Result<Vec<CurrentCitationRef>, String> {
     let citations = citations

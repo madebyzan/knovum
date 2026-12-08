@@ -1,4 +1,4 @@
-import type { CanvasPoint } from "../../contracts/canvas-editor-port";
+import type { CanvasPoint } from "../../core/contracts/canvas-editor-port";
 
 export interface GroupHandleOrigin {
   point: CanvasPoint;

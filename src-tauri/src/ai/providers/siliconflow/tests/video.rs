@@ -85,7 +85,10 @@ fn a_reference_set_is_refused_rather_than_sent_as_a_frame() {
         }),
     )
     .expect_err("`role` names clip ends only");
-    assert_eq!(error.code, "capability_not_supported");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::CapabilityNotSupported
+    );
     assert!(error.message.contains("reference images"));
 }
 
@@ -129,12 +132,12 @@ fn a_succeeded_job_without_a_url_and_an_unlisted_status_are_protocol_errors() {
     let job: StatusResponse = serde_json::from_value(json!({ "status": "Succeed" })).expect("job");
     assert_eq!(
         parse_status(job).expect_err("no url").code,
-        "invalid_response"
+        crate::foundation::app_error::AppErrorCode::InvalidResponse
     );
 
     let job: StatusResponse = serde_json::from_value(json!({ "status": "Expired" })).expect("job");
     assert_eq!(
         parse_status(job).expect_err("unlisted").code,
-        "invalid_response"
+        crate::foundation::app_error::AppErrorCode::InvalidResponse
     );
 }

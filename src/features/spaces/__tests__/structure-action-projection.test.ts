@@ -1,13 +1,13 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { shallowRef } from "vue";
 
-import { createSpaceNode } from "../canvas/node";
-import { createSpaceTextPayload } from "../document-editing/tiptap-content";
-import { createSpaceHistoryState } from "../history/history-state";
-import { redoSpaceHistory, undoSpaceHistory } from "../history/stack";
+import { createSpaceNode } from "../canvas/core/node";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
+import { createSpaceTextPayload } from "../model/tiptap-content";
 import { createStructureActions } from "../session/actions/structure-actions";
 import type { loadSpaceSessionProjection } from "../session/space-projection";
+import { createSpaceHistoryState } from "../structure/history/history-state";
+import { redoSpaceHistory, undoSpaceHistory } from "../structure/history/stack";
 import type { spaceEditOperations } from "../structure/space-edit-operations";
 
 const operations = vi.hoisted(() => ({

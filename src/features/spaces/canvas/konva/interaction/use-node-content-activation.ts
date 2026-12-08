@@ -1,7 +1,7 @@
 import { computed, nextTick, onScopeDispose, shallowRef, watch, type Ref } from "vue";
 
-import type { CanvasPoint } from "../../contracts/canvas-editor-port";
-import type { CanvasTool } from "../../contracts/canvas-tool";
+import type { CanvasPoint } from "../../core/contracts/canvas-editor-port";
+import type { CanvasTool } from "../../core/contracts/canvas-tool";
 import type { CanvasScene } from "../scene/canvas-scene";
 import type { useCanvasSelection } from "../selection/use-canvas-selection";
 

@@ -1,6 +1,6 @@
 import type { Ref, ShallowRef } from "vue";
 
-import type { ConversationTaskAccepted } from "../contracts/generated/ConversationTaskAccepted";
+import type { ConversationTaskAccepted } from "../../../shared/contracts/generated/spaces/ConversationTaskAccepted";
 import type { ConversationSelectionOptions } from "./conversation-selection";
 
 type Selection = { spaceId: string; conversationId: string };

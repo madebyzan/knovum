@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { canvasNodeInteraction } from "../canvas/canvas-node-interaction";
+import { canvasNodeInteraction } from "../canvas/core/canvas-node-interaction";
+import { createSpaceNode } from "../canvas/core/node";
 import { projectSelectionTransformPolicy } from "../canvas/konva/selection/selection-transform-policy";
-import { createSpaceNode } from "../canvas/node";
-import { createSpaceNotePayload, createSpaceTextPayload } from "../document-editing/tiptap-content";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
+import { createSpaceNotePayload, createSpaceTextPayload } from "../model/tiptap-content";
 
 describe("canvas node interaction policy", () => {
   it("distinguishes media controls on selection from embedded editing on activation", () => {

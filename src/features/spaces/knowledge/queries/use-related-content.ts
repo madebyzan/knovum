@@ -8,7 +8,7 @@ import {
   scheduleSpaceKnowledgeIndex,
   subscribeKnowledgeIndexStatus,
   type KnowledgeIndexStatus,
-} from "../indexing/index-scheduler";
+} from "../../structure/indexing/index-scheduler";
 import { prepareTextEmbedding } from "../indexing/prepare-text-embedding";
 import { SPACE_KNOWLEDGE_QUERY_KEYS } from "./query-options";
 import { listRelatedContent } from "./related-content";

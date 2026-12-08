@@ -1,8 +1,8 @@
 import { useTextSelection } from "@vueuse/core";
 import { computed, type ShallowRef } from "vue";
 
-import { extractReaderRangeText, rangeCoversPoint } from "../../reading/reader-location-resolvers";
-import type { AnswerPassage } from "../answer-capture";
+import type { AnswerPassage } from "../../model/conversations/answer-capture";
+import { extractReaderRangeText, rangeCoversPoint } from "../../model/reading/reader-location-resolvers";
 
 /** Half the selection bar's width: keeps the bar inside the message when a selection reaches an edge. */
 const BAR_HALF_WIDTH = 72;

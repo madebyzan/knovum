@@ -1,8 +1,48 @@
+use std::collections::BTreeSet;
+
 use serde_json::{json, Value};
 use sqlx::Row;
 use tauri::AppHandle;
 
 use crate::spaces::db;
+
+pub(crate) async fn require_active_space(app: &AppHandle, space_id: &str) -> Result<(), String> {
+    let pool = db::pool(app).await?;
+    let exists: Option<i64> =
+        sqlx::query_scalar("SELECT 1 FROM spaces WHERE id=$1 AND archived_at IS NULL")
+            .bind(space_id)
+            .fetch_optional(pool)
+            .await
+            .map_err(db::sql_error)?;
+    if exists.is_some() {
+        Ok(())
+    } else {
+        Err("space-unavailable: Space does not exist or is archived".into())
+    }
+}
+
+pub(crate) async fn list_allowed_spaces(
+    app: &AppHandle,
+    allowed_space_ids: Option<&BTreeSet<String>>,
+) -> Result<Value, String> {
+    let all = list_spaces(app, None).await?;
+    let Some(allowed) = allowed_space_ids else {
+        return Ok(all);
+    };
+    Ok(match all {
+        Value::Array(items) => Value::Array(
+            items
+                .into_iter()
+                .filter(|item| {
+                    item.get("id")
+                        .and_then(Value::as_str)
+                        .is_some_and(|id| allowed.contains(id))
+                })
+                .collect(),
+        ),
+        other => other,
+    })
+}
 
 pub(crate) async fn list_spaces(
     app: &AppHandle,

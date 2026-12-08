@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import type Konva from "konva";
-import { computed, shallowRef } from "vue";
+import { computed, shallowRef, watch } from "vue";
 import { Arrow as KonvaArrow, Circle as KonvaCircle, Group as KonvaGroup } from "vue-konva/core";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Arrow";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Circle";
 
-import { canvasChromeMetrics } from "../../canvas-chrome-metrics";
-import type { CanvasPalette } from "../../use-canvas-palette";
+import { canvasChromeMetrics, showsConnectorControls } from "../../core/canvas-chrome-metrics";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasSceneNode } from "../scene/canvas-scene";
 import { connectorControlCenter, type CanvasConnectorSide } from "../scene/connector-geometry";
 
@@ -23,9 +23,16 @@ const props = defineProps<{
 const emit = defineEmits<{ start: [nodeId: string, side: CanvasConnectorSide] }>();
 const hoveredSide = shallowRef<CanvasConnectorSide>();
 const metrics = computed(() => canvasChromeMetrics(props.zoom).connector);
+const controlsVisible = computed(
+  () =>
+    props.visible && props.node !== undefined && showsConnectorControls(props.node.layout.frame, props.zoom),
+);
+watch(controlsVisible, (visible) => {
+  if (!visible) hoveredSide.value = undefined;
+});
 const controls = computed(() => {
   const node = props.node;
-  if (!node) return [];
+  if (!node || !controlsVisible.value) return [];
   return SIDES.map((side) => ({
     nodeId: node.node.id,
     side,
@@ -48,8 +55,8 @@ function setHovered(side: CanvasConnectorSide | undefined, event: Konva.KonvaEve
 function controlConfig(control: (typeof controls.value)[number]) {
   return {
     ...control.position,
-    visible: props.visible,
-    listening: props.interactive && props.visible,
+    visible: controlsVisible.value,
+    listening: props.interactive && controlsVisible.value,
     onPointerenter: (event: Konva.KonvaEventObject<PointerEvent>) => setHovered(control.side, event),
     onPointerleave: (event: Konva.KonvaEventObject<PointerEvent>) => setHovered(undefined, event),
     onPointerdown: (event: Konva.KonvaEventObject<PointerEvent>) => begin(control, event),
@@ -81,9 +88,9 @@ function points(side: CanvasConnectorSide) {
         points: points(control.side),
         stroke: hoveredSide === control.side ? palette.accent : palette.foregroundSecondary,
         fill: hoveredSide === control.side ? palette.accent : palette.foregroundSecondary,
-        strokeWidth: 1.35 / zoom,
-        pointerLength: 3.5 / zoom,
-        pointerWidth: 3.5 / zoom,
+        strokeWidth: metrics.arrowStrokeWidth,
+        pointerLength: metrics.arrowPointerSize,
+        pointerWidth: metrics.arrowPointerSize,
         lineCap: 'round',
         lineJoin: 'round',
         listening: false,

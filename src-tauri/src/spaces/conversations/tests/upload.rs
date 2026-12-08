@@ -6,10 +6,10 @@ use super::{classify, enforce_size, UploadKind};
 fn upload_validation_returns_explicit_command_codes() {
     assert_eq!(
         classify(Path::new("attachment.exe")).err().unwrap().code,
-        "conversation_upload_unsupported"
+        crate::foundation::app_error::AppErrorCode::ConversationUploadUnsupported
     );
     assert_eq!(
         enforce_size(UploadKind::Text, 0).err().unwrap().code,
-        "conversation_upload_size"
+        crate::foundation::app_error::AppErrorCode::ConversationUploadSize
     );
 }

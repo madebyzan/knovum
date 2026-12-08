@@ -1,10 +1,10 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 
-import { createSpaceTextPayload } from "../../../../document-editing/tiptap-content";
-import { canvasNodeInteraction } from "../../../canvas-node-interaction";
-import { createSpaceNode } from "../../../node";
-import { canvasPreviewPolicy } from "../../../preview/policy";
+import { createSpaceTextPayload } from "../../../../model/tiptap-content";
+import { canvasNodeInteraction } from "../../../core/canvas-node-interaction";
+import { createSpaceNode } from "../../../core/node";
+import { canvasPreviewPolicy } from "../../../core/preview-policy";
 import CanvasDomNodeOverlay from "../CanvasDomNodeOverlay.vue";
 
 function overlay(props: {
@@ -17,6 +17,7 @@ function overlay(props: {
   return mount(CanvasDomNodeOverlay, {
     props: {
       sourceUpdates: 0,
+      opacity: 1,
       ...props,
       previewPolicy: canvasPreviewPolicy(100, 1),
       layoutPreviewByNodeId: new Map(),

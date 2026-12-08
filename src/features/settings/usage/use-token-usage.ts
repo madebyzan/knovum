@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/vue-query";
 import { useIntervalFn } from "@vueuse/core";
 import { computed, shallowRef } from "vue";
 
-import { loadTokenUsageReport } from "../../../foundation/ai/token-usage";
+import { loadTokenUsageReport } from "./token-usage";
 
 export function useTokenUsage() {
   const to = shallowRef(today(getLocalTimeZone()));

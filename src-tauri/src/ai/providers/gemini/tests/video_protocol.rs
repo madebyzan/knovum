@@ -35,7 +35,7 @@ fn a_completed_interaction_returns_the_clip_from_its_steps() {
         status_of(json!({ "status": "completed", "steps": [] }))
             .expect_err("a completed interaction with no clip answered nothing")
             .code,
-        "invalid_response"
+        crate::foundation::app_error::AppErrorCode::InvalidResponse
     );
 }
 
@@ -82,7 +82,7 @@ fn a_background_submit_answers_with_the_id_to_poll() {
             .handle()
             .expect_err("nothing to poll")
             .code,
-        "invalid_response"
+        crate::foundation::app_error::AppErrorCode::InvalidResponse
     );
 }
 

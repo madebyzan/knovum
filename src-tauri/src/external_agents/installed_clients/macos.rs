@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use objc2::{class, msg_send, rc::Retained, runtime::AnyObject};
 use objc2_foundation::{NSString, NSURL};
 
-use crate::ai::contracts::ExternalAgentKind;
+use crate::external_agents::ExternalAgentKind;
 use crate::foundation::app_error::AppResult;
 
 pub(crate) fn detect() -> AppResult<HashSet<ExternalAgentKind>> {

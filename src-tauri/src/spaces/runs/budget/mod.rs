@@ -80,8 +80,12 @@ pub(crate) async fn reserve_output_bytes_in_transaction(
     bytes: usize,
     now: i64,
 ) -> Result<(), AppError> {
-    let bytes = i64::try_from(bytes)
-        .map_err(|_| AppError::new("budget_exhausted", "Output is too large"))?;
+    let bytes = i64::try_from(bytes).map_err(|_| {
+        AppError::new(
+            crate::foundation::app_error::AppErrorCode::BudgetExhausted,
+            "Output is too large",
+        )
+    })?;
     let rows = sqlx::query(
         "WITH RECURSIVE ancestors(id,parent_run_id,output_bytes,budget) AS (
            SELECT id,parent_run_id,output_bytes,budget FROM spaces_runs WHERE id=$1
@@ -105,7 +109,7 @@ pub(crate) async fn reserve_output_bytes_in_transaction(
         let limit = optional_limit(&budget, "maxOutputBytes")?.unwrap_or(i64::MAX);
         if used.saturating_add(bytes) > limit {
             return Err(AppError::new(
-                "budget_exhausted",
+                crate::foundation::app_error::AppErrorCode::BudgetExhausted,
                 "Run tree output byte budget was exceeded",
             ));
         }

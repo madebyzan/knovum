@@ -15,10 +15,10 @@ import { useI18n } from "vue-i18n";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
-import { nodeIcon } from "../../canvas/presentation/node-icon";
-import type { KnowledgeLocator } from "../../knowledge/model/schema/chunk";
+import { nodeIcon } from "../../canvas/host/presentation/node-icon";
+import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import type { SourceReaderHost, SourceReaderPane } from "../source-reader-target";
+import type { SourceReaderHost, SourceReaderPane } from "../../session/source-reader-target";
 import SpaceReaderTitleInput from "./SpaceReaderTitleInput.vue";
 import { useReaderHeaderMenu } from "./use-reader-header-menu";
 

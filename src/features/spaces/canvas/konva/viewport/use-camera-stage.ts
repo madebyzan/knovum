@@ -2,7 +2,7 @@ import type Konva from "konva";
 import { Konva as konvaGlobal } from "konva/lib/Global";
 import { onScopeDispose, watch, type Ref } from "vue";
 
-import type { CanvasViewport } from "../../contracts/canvas-editor-port";
+import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import { CanvasRenderLayer } from "../rendering/canvas-render-layer";
 import type { CanvasCamera } from "./canvas-camera";
 

@@ -1,10 +1,10 @@
-import type { SpaceEditCommand } from "../../../contracts/generated/SpaceEditCommand";
+import type { SpaceEditCommand } from "../../../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
 import type { StructureLayout, LocalTransform } from "../../../model/structure/schema/structure";
 import { atLeastSectionMinimum, sectionMinimumScale } from "../../../model/structure/section-metrics";
 import { createStructureIndex } from "../../../model/structure/structure-index";
 import { relativeTransform, worldTransformFor } from "../../../model/structure/world-transform";
-import type { CanvasPoint, CanvasRect } from "../../contracts/canvas-editor-port";
+import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor-port";
 
 export type SectionResizeCorner = "north-west" | "north-east" | "south-west" | "south-east";
 export type StructureGestureCommand = Extract<

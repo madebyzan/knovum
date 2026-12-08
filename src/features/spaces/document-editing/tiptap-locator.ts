@@ -1,4 +1,4 @@
-import type { KnowledgeLocator } from "../knowledge/model/schema/chunk";
+import type { KnowledgeLocator } from "../model/knowledge/schema/chunk";
 
 interface ProseMirrorNode {
   type: { name: string };

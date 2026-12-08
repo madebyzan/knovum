@@ -6,7 +6,7 @@ use crate::spaces::db;
 
 #[derive(Clone, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "../../../features/spaces/contracts/generated/")]
+#[ts(export_to = "spaces/")]
 pub struct SpaceEditorResource {
     pub space_id: String,
     pub node_id: String,
@@ -33,7 +33,7 @@ impl EditorResourceProtection {
     ) -> Result<(), AppError> {
         if live_resources(tx, &self.0).await?.len() != self.0.len() {
             return Err(AppError::new(
-                "space_editor_resource_protected",
+                crate::foundation::app_error::AppErrorCode::SpaceEditorResourceProtected,
                 "Close the editor tab before removing or transferring its resource",
             ));
         }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type Konva from "konva";
-import { computed } from "vue";
+import { computed, onScopeDispose, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import {
   Arrow as KonvaArrow,
@@ -15,7 +15,8 @@ import "konva/lib/shapes/Rect";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Text";
 
-import type { CanvasPalette } from "../../use-canvas-palette";
+import { canvasChromeMetrics, showsRelationLabel } from "../../core/canvas-chrome-metrics";
+import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasSceneRelation } from "../scene/canvas-scene";
 import { canvasRelationArrowheads, measureRelationLabelWidth } from "./connector-presentation";
 
@@ -27,11 +28,15 @@ const props = defineProps<{
   sourceRelation: CanvasSceneRelation;
   palette: CanvasPalette;
   relationPreviewById: ReadonlyMap<string, CanvasSceneRelation>;
+  opacity: number;
   selected: boolean;
   zoom: number;
 }>();
 const emit = defineEmits<{ pointerDown: [relationIds: readonly string[], event: PointerEvent] }>();
 const { t } = useI18n();
+const hovered = shallowRef(false);
+let stageContainer: HTMLDivElement | undefined;
+const metrics = computed(() => canvasChromeMetrics(props.zoom).relation);
 const relation = computed(
   () => props.relationPreviewById.get(props.sourceRelation.id) ?? props.sourceRelation,
 );
@@ -46,6 +51,27 @@ const labelWidth = computed(
     measureRelationLabelWidth(label.value, props.palette.typography.fontFamily, LABEL_FONT_SIZE) +
     LABEL_PADDING_X * 2,
 );
+const labelVisible = computed(() =>
+  showsRelationLabel({
+    points: relation.value.points,
+    labelWidth: labelWidth.value,
+    zoom: props.zoom,
+    active: props.selected || hovered.value,
+  }),
+);
+
+function setHovered(next: boolean, event?: Konva.KonvaEventObject<PointerEvent>) {
+  hovered.value = next;
+  const container = event?.target.getStage()?.container() ?? stageContainer;
+  if (container) {
+    stageContainer = container;
+    container.style.cursor = next ? "pointer" : "";
+  }
+}
+
+onScopeDispose(() => {
+  if (hovered.value && stageContainer) stageContainer.style.cursor = "";
+});
 
 function select(event: Konva.KonvaEventObject<PointerEvent>) {
   event.cancelBubble = true;
@@ -61,20 +87,25 @@ function select(event: Konva.KonvaEventObject<PointerEvent>) {
       bezier: true,
       stroke: palette.relationByColor[relation.color],
       fill: palette.relationByColor[relation.color],
-      strokeWidth: selected ? 2 / zoom : 1.5 / zoom,
-      pointerLength: 7 / zoom,
-      pointerWidth: 6 / zoom,
+      strokeWidth: selected ? metrics.selectedStrokeWidth : metrics.strokeWidth,
+      pointerLength: metrics.pointerLength,
+      pointerWidth: metrics.pointerWidth,
       lineCap: 'round',
       lineJoin: 'round',
       pointerAtBeginning: canvasRelationArrowheads(relation).source,
       pointerAtEnding: canvasRelationArrowheads(relation).target,
-      hitStrokeWidth: 12 / zoom,
+      hitStrokeWidth: metrics.hitStrokeWidth,
+      opacity: hovered ? 1 : opacity,
+      onPointerenter: (event: Konva.KonvaEventObject<PointerEvent>) => setHovered(true, event),
+      onPointerleave: (event: Konva.KonvaEventObject<PointerEvent>) => setHovered(false, event),
       onPointerdown: select,
     }"
   />
   <KonvaGroup
+    v-if="labelVisible"
     :config="{
       ...relation.midpoint,
+      opacity: hovered ? 1 : opacity,
       listening: false,
       perfectDrawEnabled: false,
     }"

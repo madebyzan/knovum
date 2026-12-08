@@ -6,7 +6,7 @@ import { useI18n } from "vue-i18n";
 
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";
-import { CALLOUT_KINDS, normalizeCalloutKind, type CalloutKind } from "../tiptap-callout";
+import { CALLOUT_KINDS, normalizeCalloutKind, type CalloutKind } from "../../rich-text/tiptap-callout";
 
 const props = defineProps<NodeViewProps>();
 const { t } = useI18n();

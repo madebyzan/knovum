@@ -23,7 +23,7 @@ fn explicit_override_precedes_the_default_execution_method() {
             .defaults
             .target(crate::ai::contracts::RoutingPurpose::Agent),
         Some(crate::ai::tasks::TaskTarget::Agent {
-            runtime_kind: crate::ai::contracts::ExternalAgentKind::QoderCli
+            runtime_kind: crate::external_agents::ExternalAgentKind::QoderCli
         })
     );
     assert_eq!(
@@ -31,7 +31,7 @@ fn explicit_override_precedes_the_default_execution_method() {
             .defaults
             .target(crate::ai::contracts::RoutingPurpose::Writing),
         Some(crate::ai::tasks::TaskTarget::Agent {
-            runtime_kind: crate::ai::contracts::ExternalAgentKind::Codex
+            runtime_kind: crate::external_agents::ExternalAgentKind::Codex
         })
     );
 }
@@ -42,12 +42,15 @@ fn disabled_agent_is_unavailable_and_local_model_capabilities_remain_enforced() 
     let error = resolve_task_settings(
         serde_json::from_value(value).unwrap(),
         TaskTargetSelection::Agent {
-            runtime_kind: crate::ai::contracts::ExternalAgentKind::Codex,
+            runtime_kind: crate::external_agents::ExternalAgentKind::Codex,
         },
         ExecutionCapability::VisionUnderstanding,
     )
     .unwrap_err();
-    assert_eq!(error.code, "agent_unavailable");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::AgentUnavailable
+    );
     let mut value = configured();
     value["connections"] = json!([{"id":"byok","name":"User","provider":"openai","baseUrl":"https://api.openai.com/v1","models":[{"id":"text","name":"Text","model":"text","capabilities":["text-generation"],"builtinAgent":false}]}]);
     let selection = TaskTargetSelection::Model {
@@ -68,7 +71,10 @@ fn disabled_agent_is_unavailable_and_local_model_capabilities_remain_enforced() 
         ExecutionCapability::VisionUnderstanding,
     )
     .unwrap_err();
-    assert_eq!(error.code, "capability_not_supported");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::CapabilityNotSupported
+    );
 }
 
 #[test]
@@ -80,7 +86,10 @@ fn settings_reject_url_credentials_without_reflecting_them() {
     }]);
     let settings: AiSettings = serde_json::from_value(value).unwrap();
     let error = super::validation::validate(&settings).unwrap_err();
-    assert_eq!(error.code, "invalid_request");
+    assert_eq!(
+        error.code,
+        crate::foundation::app_error::AppErrorCode::InvalidRequest
+    );
     assert_eq!(error.message, "AI provider Base URL is invalid");
     assert!(!error.message.contains("secret"));
 }

@@ -1,17 +1,14 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { createAppError } from "../../../foundation/errors/app-error";
-import { undoSpaceHistory, redoSpaceHistory } from "../history/stack";
 import { createStructureActions } from "../session/actions/structure-actions";
 import { createStructureTransferActions } from "../session/actions/structure-transfer-actions";
+import { EditorResourceProtectedError, editorsWithinStructure } from "../session/editor-resource-protection";
 import type { loadSpaceSessionProjection } from "../session/space-projection";
+import { discardWorkbenchTabs, insertWorkbenchTab } from "../session/workbench-tab-state";
+import { undoSpaceHistory, redoSpaceHistory } from "../structure/history/stack";
 import type { spaceEditOperations } from "../structure/space-edit-operations";
 import type { moveStructureSelectionBetweenSpaces } from "../structure/structure-transfer-operations";
-import {
-  EditorResourceProtectedError,
-  editorsWithinStructure,
-} from "../workspace/editor-resource-protection";
-import { discardWorkbenchTabs, insertWorkbenchTab } from "../workspace/workbench-tab-state";
 import { activateTestEditor, createTestSessionContext } from "./support/session-context";
 
 const mocks = vi.hoisted(() => ({

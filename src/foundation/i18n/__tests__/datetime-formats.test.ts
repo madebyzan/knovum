@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { SUPPORTED_LOCALES } from "../../../locales/locale-loader";
 import { i18n } from "../instance";
-import { SUPPORTED_LOCALES } from "../locales/locale-loader";
 
 describe("i18n datetime formats", () => {
   it("formats dates with short and medium formats across all locales without warnings", () => {

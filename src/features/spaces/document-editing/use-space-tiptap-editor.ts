@@ -9,7 +9,7 @@ import { toast } from "vue-sonner";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { SpaceEditorPayload } from "../model/nodes/capabilities";
 import { useSpaceStore } from "../session/space-store";
-import type { SpaceEditorTab } from "../workspace/workbench-tab";
+import type { SpaceEditorTab } from "../session/workbench-tab";
 import { useDocumentSessionStore } from "./document-session-store";
 import { isDocumentEdit } from "./tiptap-edits";
 import { createSpaceTiptapExtensions, type SpaceTiptapExtensionExtras } from "./tiptap-extensions";

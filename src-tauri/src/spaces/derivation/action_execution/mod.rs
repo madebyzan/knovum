@@ -133,7 +133,7 @@ pub(crate) async fn execute(
                 .await?,
         )?),
         None => Err(AppError::new(
-            "action_executor_unavailable",
+            crate::foundation::app_error::AppErrorCode::OperationFailed,
             format!("Durable Action {action_id} has no registered handler"),
         )),
     }
@@ -182,16 +182,20 @@ fn request_value(
     space_id: &str,
     parameters: &Value,
     inputs: &Value,
-) -> Result<Value, String> {
+) -> Result<Value, AppError> {
     let mut request = match inputs {
         Value::Object(values) => values.clone(),
         Value::Array(values) => Map::from_iter([("inputs".into(), Value::Array(values.clone()))]),
         Value::Null => Map::new(),
-        _ => return Err("action-input-invalid: inputs must be an object or array".into()),
+        _ => {
+            return Err(AppError::action_input_invalid(
+                "inputs must be an object or array",
+            ))
+        }
     };
     let values = parameters
         .as_object()
-        .ok_or("action-input-invalid: parameters must be an object")?;
+        .ok_or_else(|| AppError::action_input_invalid("parameters must be an object"))?;
     for (key, value) in values {
         if key != "title" || action_id == "render-document" {
             request.insert(key.clone(), value.clone());
@@ -202,10 +206,10 @@ fn request_value(
     Ok(Value::Object(request))
 }
 
-fn image_request(mut request: Value) -> Result<Value, String> {
+fn image_request(mut request: Value) -> Result<Value, AppError> {
     let values = request
         .as_object_mut()
-        .ok_or("action-input-invalid: request must be an object")?;
+        .ok_or_else(|| AppError::action_input_invalid("request must be an object"))?;
     if let Some(prompt) = values.remove("prompt") {
         if !prompt.is_null() && !values.contains_key("intent") {
             values.insert("intent".into(), prompt);

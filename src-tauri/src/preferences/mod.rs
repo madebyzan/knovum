@@ -7,6 +7,7 @@ pub const RIGHT_SIDEBAR_WIDTH_MIN: u16 = 300;
 pub const RIGHT_SIDEBAR_WIDTH_MAX: u16 = 480;
 
 #[derive(Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS)]
+#[ts(export_to = "core/")]
 #[serde(rename_all = "lowercase")]
 pub enum ThemePreference {
     System,
@@ -15,6 +16,7 @@ pub enum ThemePreference {
 }
 
 #[derive(Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS)]
+#[ts(export_to = "core/")]
 #[serde(rename_all = "lowercase")]
 pub enum DensityPreference {
     Compact,
@@ -22,6 +24,7 @@ pub enum DensityPreference {
 }
 
 #[derive(Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS)]
+#[ts(export_to = "core/")]
 #[serde(rename_all = "lowercase")]
 pub enum TextSizePreference {
     Small,
@@ -30,6 +33,7 @@ pub enum TextSizePreference {
 }
 
 #[derive(Clone, Copy, Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS)]
+#[ts(export_to = "core/")]
 pub enum LocalePreference {
     #[serde(rename = "system")]
     System,
@@ -60,6 +64,7 @@ pub enum LocalePreference {
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS,
 )]
+#[ts(export_to = "core/")]
 #[serde(rename_all = "lowercase")]
 pub enum CanvasBackgroundPattern {
     Dots,
@@ -68,6 +73,7 @@ pub enum CanvasBackgroundPattern {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, ts_rs::TS)]
+#[ts(export_to = "core/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields, default)]
 pub struct CanvasPreferences {
     pub background_pattern: CanvasBackgroundPattern,
@@ -82,6 +88,7 @@ impl Default for CanvasPreferences {
 }
 
 #[derive(Deserialize, Serialize, ts_rs::TS)]
+#[ts(export_to = "core/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields, default)]
 pub struct WorkbenchPreferences {
     pub sidebar_visible: bool,
@@ -102,6 +109,7 @@ impl Default for WorkbenchPreferences {
 }
 
 #[derive(Deserialize, Serialize, ts_rs::TS)]
+#[ts(export_to = "core/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Preferences {
     pub theme: ThemePreference,

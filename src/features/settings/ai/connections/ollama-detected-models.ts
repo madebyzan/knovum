@@ -1,5 +1,5 @@
-import type { AiModelDefinition } from "../../../../shared/contracts/generated/AiModelDefinition";
-import type { ProviderDescriptor } from "../../../../shared/contracts/generated/ProviderDescriptor";
+import type { AiModelDefinition } from "../../../../shared/contracts/generated/ai/AiModelDefinition";
+import type { ProviderDescriptor } from "../../../../shared/contracts/generated/ai/ProviderDescriptor";
 
 const NON_CHAT_OLLAMA_MODEL = /(?:embed|bge-|e5-|minilm|rerank|gte-)/i;
 const MAX_OLLAMA_IMPORT_MODELS = 20;
