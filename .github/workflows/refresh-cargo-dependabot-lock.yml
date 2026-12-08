@@ -7,15 +7,14 @@ on:
       - "dependabot/cargo/src-tauri/libloading-0.9.0"
       - "dependabot/cargo/src-tauri/candle-*"
 
-permissions:
-  contents: write
-
 concurrency:
   group: cargo-dependabot-lock-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   refresh:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
