@@ -3,8 +3,8 @@ name: Refresh Cargo Dependabot lockfile
 on:
   push:
     branches:
-      - "dependabot/cargo/src-tauri/tokenizers-0.23.2"
-      - "dependabot/cargo/src-tauri/libloading-0.9.0"
+      - "dependabot/cargo/src-tauri/tokenizers-*"
+      - "dependabot/cargo/src-tauri/libloading-*"
       - "dependabot/cargo/src-tauri/candle-*"
 
 concurrency:
@@ -25,16 +25,16 @@ jobs:
         shell: bash
         run: |
           case "$GITHUB_REF_NAME" in
-            *tokenizers-0.23.2)
-              cargo update --manifest-path src-tauri/Cargo.toml -p tokenizers@0.22.2 --precise 0.23.2
+            *tokenizers-*)
+              cargo update --manifest-path src-tauri/Cargo.toml -p tokenizers
               ;;
-            *libloading-0.9.0)
-              cargo update --manifest-path src-tauri/Cargo.toml -p libloading@0.8.9 --precise 0.9.0
+            *libloading-*)
+              cargo update --manifest-path src-tauri/Cargo.toml -p libloading
               ;;
             *candle-*)
-              cargo update --manifest-path src-tauri/Cargo.toml -p candle-core --precise 0.11.1
-              cargo update --manifest-path src-tauri/Cargo.toml -p candle-nn --precise 0.11.1
-              cargo update --manifest-path src-tauri/Cargo.toml -p candle-transformers --precise 0.11.1
+              cargo update --manifest-path src-tauri/Cargo.toml -p candle-core
+              cargo update --manifest-path src-tauri/Cargo.toml -p candle-nn
+              cargo update --manifest-path src-tauri/Cargo.toml -p candle-transformers
               ;;
             *)
               echo "Unexpected Dependabot branch: $GITHUB_REF_NAME"
