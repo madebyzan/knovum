@@ -14,7 +14,7 @@ updates:
       day: monday
       time: "02:00"
       timezone: Asia/Tokyo
-    open-pull-requests-limit: 8
+    open-pull-requests-limit: 5
     groups:
       # Canvas renderer and Vue adapter are version-coupled; upgrade them together
       # so the renderer and Vue adapter are always tested as one unit.
@@ -100,7 +100,7 @@ updates:
       day: tuesday
       time: "02:00"
       timezone: Asia/Tokyo
-    open-pull-requests-limit: 8
+    open-pull-requests-limit: 5
     groups:
       # Keep exact-pinned inference-worker dependencies in separate groups because their
       # lockfile refresh is handled by the dedicated workflow below.
@@ -148,7 +148,7 @@ updates:
       day: wednesday
       time: "02:00"
       timezone: Asia/Tokyo
-    open-pull-requests-limit: 6
+    open-pull-requests-limit: 5
     groups:
       # These libraries make up Knovum's agent and model-provider runtime; major upgrades
       # should be reviewed as one compatibility change.
@@ -195,7 +195,7 @@ updates:
       day: thursday
       time: "02:00"
       timezone: Asia/Tokyo
-    open-pull-requests-limit: 6
+    open-pull-requests-limit: 5
     groups:
       # Keep routine action updates together; major action upgrades remain individual reviews.
       github-actions-minor-patch:
