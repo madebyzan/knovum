@@ -1,15 +1,23 @@
 version: 2
+
+# Keep ecosystems independent: Knovum's web, Rust desktop, Python agent, and CI toolchains
+# have different compatibility and validation boundaries.
+#
+# IMPORTANT: ignore rules also suppress matching Dependabot security updates. Keep these
+# exceptions limited to verified upstream blockers and retain full-lockfile security audits.
+
 updates:
   - package-ecosystem: npm
     directory: "/"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 2
+      day: monday
+      time: "02:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 8
     ignore:
-      # Exact-pinned by canvas-platform benchmark (AGENTS.md); requires a fresh benchmark to upgrade.
-      - dependency-name: "konva"
-      - dependency-name: "vue-konva"
-      # Blocked by tauri-plugin-wdio-webdriver 1.5.1 pinning gtk ^0.18 (conflicts with tauri 2.13 gtk ^0.19).
+      # Tauri 2.13 requires GTK 0.19; the stable WDIO Tauri test plugin still pins GTK 0.18.
+      # Revisit when the WDIO Tauri plugin has a stable release compatible with Tauri 2.13.
       - dependency-name: "@tauri-apps/api"
         versions: [">=2.13.0"]
       - dependency-name: "@tauri-apps/cli"
@@ -18,27 +26,65 @@ updates:
         versions: [">=2.9.0"]
       - dependency-name: "@tauri-apps/plugin-fs"
         versions: [">=2.8.0"]
-      # Blocked by @wdio/tauri-service 1.5.1 pinning webdriverio ^9.0.0 and @wdio/globals 9.31.3 (expect-webdriverio ^6).
+      # The stable WDIO Tauri service/test plugin combination has not yet caught up with
+      # the newer WDIO peer-dependency range. Keep E2E dependencies on the tested line.
       - dependency-name: "@wdio/*"
         versions: [">=9.33.0"]
       - dependency-name: "webdriverio"
         versions: [">=9.33.0"]
     groups:
-      # Keep tightly coupled framework packages in one PR, including coordinated major upgrades.
-      # These specific groups must precede the wildcard groups below (first matching group wins).
+      # Canvas renderer packages are pinned and benchmark-sensitive; upgrade them together
+      # so the renderer and Vue adapter are always tested as one unit.
+      canvas-rendering:
+        patterns:
+          - "konva"
+          - "vue-konva"
+        dependency-type: production
+      # Tiptap extensions share a strict release line and should move together.
       tiptap:
         patterns:
           - "@tiptap/*"
         dependency-type: production
+      # Tauri's JS API, plugins, and CLI form one application platform.
       tauri-js:
         patterns:
           - "@tauri-apps/*"
+      # WDIO runner packages and the browser automation client must stay aligned.
       wdio:
         patterns:
           - "webdriverio"
           - "@wdio/*"
         dependency-type: development
-      # Keep runtime dependency changes separate from tooling-only changes.
+      vue-runtime:
+        patterns:
+          - "vue"
+          - "vue-router"
+          - "vue-i18n"
+          - "@vueuse/*"
+        dependency-type: production
+      mermaid-rendering:
+        patterns:
+          - "mermaid"
+          - "@mermaid-js/*"
+        dependency-type: production
+      # Tailwind's engine and Vite integration must be upgraded as a unit.
+      tailwind:
+        patterns:
+          - "tailwindcss"
+          - "@tailwindcss/*"
+        dependency-type: development
+      # Keep routine frontend build/test tooling together, but review major migrations alone.
+      frontend-toolchain:
+        patterns:
+          - "vite"
+          - "@vitejs/*"
+          - "vitest"
+          - "typescript"
+          - "vue-tsc"
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
       npm-production-minor-patch:
         patterns:
           - "*"
@@ -53,16 +99,31 @@ updates:
         update-types:
           - minor
           - patch
+      npm-security-production:
+        applies-to: security-updates
+        patterns:
+          - "*"
+        dependency-type: production
+      npm-security-development:
+        applies-to: security-updates
+        patterns:
+          - "*"
+        dependency-type: development
+
   - package-ecosystem: cargo
     directory: "/src-tauri"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 2
+      day: tuesday
+      time: "02:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 8
     ignore:
-      # Blocked by bindgen 0.72.1 (E0277 AsFilename) and bindgen 0.73.2 (syn 2/3 build failure).
+      # bindgen versions in this range currently break the project's native build graph.
+      # Revisit after the upstream bindgen/libloading compatibility issue is resolved.
       - dependency-name: "libloading"
         versions: [">=0.9.0"]
-      # Blocked by tauri-plugin-wdio-webdriver 1.5.1 pinning gtk ^0.18 (conflicts with tauri 2.13 gtk ^0.19).
+      # Tauri 2.13 moves GTK to 0.19; the stable WDIO Tauri test plugin still requires 0.18.
       - dependency-name: "tauri"
         versions: [">=2.13.0"]
       - dependency-name: "tauri-build"
@@ -74,46 +135,111 @@ updates:
       - dependency-name: "tauri-plugin-window-state"
         versions: [">=2.5.1"]
     groups:
-      # Keep framework/model families coordinated; leave unrelated major updates as individual PRs.
+      # Model inference crates share release coordination and feature compatibility.
       candle:
         patterns:
           - "candle-*"
+      # Tauri runtime and first-party plugins form one platform dependency family.
       tauri-rust:
         patterns:
           - "tauri"
           - "tauri-*"
+      # LanceDB and Arrow are version-coupled across the local vector-storage layer.
+      arrow-storage:
+        patterns:
+          - "arrow-*"
+          - "lancedb"
+          - "object_store"
+      # The Typst engine crates and font database need coordinated upgrades.
+      typst-rendering:
+        patterns:
+          - "typst-*"
+          - "fontdb"
       cargo-minor-patch:
         patterns:
           - "*"
         update-types:
           - minor
           - patch
+      cargo-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+
   - package-ecosystem: uv
     directory: "/python"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 2
+      day: wednesday
+      time: "02:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 6
     groups:
-      # uv groups do not support dependency-type; keep its routine updates consolidated.
+      # These libraries make up Knovum's agent and model-provider runtime; major upgrades
+      # should be reviewed as one compatibility change.
+      agent-runtime:
+        patterns:
+          - "deepagents"
+          - "langgraph*"
+          - "langchain-*"
+          - "pydantic"
+      python-quality:
+        patterns:
+          - "datamodel-code-generator"
+          - "mypy"
+          - "pytest"
+          - "ruff"
+        update-types:
+          - minor
+          - patch
+      python-packaging:
+        patterns:
+          - "hatchling"
+          - "packaging"
+          - "pyinstaller"
+          - "cyclonedx-python-lib"
+          - "packageurl-python"
+        update-types:
+          - minor
+          - patch
       python-minor-patch:
         patterns:
           - "*"
         update-types:
           - minor
           - patch
+      python-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 1
-    ignore:
-      # dtolnay/rust-toolchain pre-creates future placeholder branches (e.g. 1.120.0); repo pins 1.97.1.
-      - dependency-name: "dtolnay/rust-toolchain"
+      day: thursday
+      time: "02:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 6
     groups:
-      # Keep routine updates together; major action upgrades stay isolated for review.
+      # Keep routine action updates together; major action upgrades remain individual reviews.
       github-actions-minor-patch:
         patterns:
           - "*"
         update-types:
           - minor
           - patch
+      github-actions-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+
+  # The root rust-toolchain.toml is the single source of truth for Rust across local and CI builds.
+  - package-ecosystem: rust-toolchain
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: friday
+      time: "02:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 1
