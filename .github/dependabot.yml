@@ -24,9 +24,12 @@ updates:
       - dependency-name: "webdriverio"
         versions: [">=9.33.0"]
     groups:
+      # Keep tightly coupled framework packages in one PR, including coordinated major upgrades.
+      # These specific groups must precede the wildcard groups below (first matching group wins).
       tiptap:
         patterns:
           - "@tiptap/*"
+        dependency-type: production
       tauri-js:
         patterns:
           - "@tauri-apps/*"
@@ -34,12 +37,22 @@ updates:
         patterns:
           - "webdriverio"
           - "@wdio/*"
-      npm-minor-patch:
+        dependency-type: development
+      # Keep runtime dependency changes separate from tooling-only changes.
+      npm-production-minor-patch:
         patterns:
           - "*"
+        dependency-type: production
         update-types:
-          - "minor"
-          - "patch"
+          - minor
+          - patch
+      npm-development-minor-patch:
+        patterns:
+          - "*"
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: cargo
     directory: "/src-tauri"
     schedule:
@@ -61,6 +74,7 @@ updates:
       - dependency-name: "tauri-plugin-window-state"
         versions: [">=2.5.1"]
     groups:
+      # Keep framework/model families coordinated; leave unrelated major updates as individual PRs.
       candle:
         patterns:
           - "candle-*"
@@ -72,20 +86,21 @@ updates:
         patterns:
           - "*"
         update-types:
-          - "minor"
-          - "patch"
+          - minor
+          - patch
   - package-ecosystem: uv
     directory: "/python"
     schedule:
       interval: weekly
     open-pull-requests-limit: 2
     groups:
+      # uv groups do not support dependency-type; keep its routine updates consolidated.
       python-minor-patch:
         patterns:
           - "*"
         update-types:
-          - "minor"
-          - "patch"
+          - minor
+          - patch
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
@@ -95,6 +110,10 @@ updates:
       # dtolnay/rust-toolchain pre-creates future placeholder branches (e.g. 1.120.0); repo pins 1.97.1.
       - dependency-name: "dtolnay/rust-toolchain"
     groups:
-      github-actions:
+      # Keep routine updates together; major action upgrades stay isolated for review.
+      github-actions-minor-patch:
         patterns:
           - "*"
+        update-types:
+          - minor
+          - patch
