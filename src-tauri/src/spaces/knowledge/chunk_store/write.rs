@@ -11,26 +11,25 @@ pub(super) async fn expected_revision(
     node_id: &str,
     origin: &str,
 ) -> Result<String, String> {
+    let (key, path) = match origin {
+        "derived" => ("knowledgeRevision", "$.knowledgeRevision"),
+        "source" | "media" => ("sourceRevision", "$.sourceRevision"),
+        _ => return Err("Only supplemental knowledge origins can be replaced explicitly".into()),
+    };
     let row = sqlx::query(
-        "SELECT data FROM spaces_nodes WHERE id=$1 AND space_id=$2 AND deleted_at IS NULL LIMIT 1",
+        "SELECT json_extract(data, $3) AS revision FROM spaces_nodes \
+         WHERE id=$1 AND space_id=$2 AND deleted_at IS NULL LIMIT 1",
     )
     .bind(node_id)
     .bind(space_id)
+    .bind(path)
     .fetch_optional(&mut **tx)
     .await
     .map_err(db::sql_error)?
     .ok_or_else(|| "Knowledge chunk node is unavailable in this Space".to_string())?;
-    let raw: String = row.try_get("data").map_err(db::sql_error)?;
-    let data: Value = serde_json::from_str(&raw).map_err(db::json_error)?;
-    let key = match origin {
-        "derived" => "knowledgeRevision",
-        "source" | "media" => "sourceRevision",
-        _ => return Err("Only supplemental knowledge origins can be replaced explicitly".into()),
-    };
-    data.get(key)
-        .and_then(Value::as_str)
+    row.try_get::<Option<String>, _>("revision")
+        .map_err(db::sql_error)?
         .filter(|value| !value.trim().is_empty())
-        .map(str::to_owned)
         .ok_or_else(|| format!("Knowledge {origin} chunks require node {key}"))
 }
 

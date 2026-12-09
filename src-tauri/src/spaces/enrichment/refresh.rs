@@ -31,7 +31,7 @@ pub(crate) async fn refresh_node(
         .collect();
     let refreshed_content = refresh_content(app, &space_id, &node_id, &data).await;
     // Only this node's former previews are candidates; never scan another in-flight generation.
-    if refreshed_content.is_ok() {
+    if matches!(refreshed_content, Ok(Some(_))) {
         if let Err(error) = crate::spaces::previews::reclaim_unreferenced(app, old_previews).await {
             log::warn!("resource preview reclamation failed for {node_id}: {error}");
         }

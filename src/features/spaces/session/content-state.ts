@@ -1,3 +1,5 @@
+import { useCached } from "@vueuse/core";
+import { isEqual } from "es-toolkit";
 import { computed, ref, shallowRef } from "vue";
 
 import { buildUniqueWikiLinkTitleIndex } from "../model/knowledge/wikilink-target";
@@ -13,7 +15,11 @@ export function createSpaceContentState() {
   const nodes = shallowRef<SpaceCanvasNode[]>([]);
   const nodeById = computed(() => new Map(nodes.value.map((node) => [node.id, node])));
   const uniqueNodeByTitleNorm = computed(() => buildUniqueWikiLinkTitleIndex(nodes.value));
-  const resolvedTitleSet = computed<ReadonlySet<string>>(() => new Set(uniqueNodeByTitleNorm.value.keys()));
+  const resolvedTitleSet = useCached(
+    computed<ReadonlySet<string>>(() => new Set(uniqueNodeByTitleNorm.value.keys())),
+    isEqual,
+    { flush: "sync", deepRefs: false },
+  );
   const editSnapshot = shallowRef<SpaceEditSnapshot>({
     editRevision: 0,
     structure: [],
@@ -21,8 +27,8 @@ export function createSpaceContentState() {
     relationStyles: [],
   });
   const groupScopePath = shallowRef<string[]>([]);
-  const scenes = ref<SpaceScene[]>([]);
-  const relations = ref<SpaceRelation[]>([]);
+  const scenes = shallowRef<SpaceScene[]>([]);
+  const relations = shallowRef<SpaceRelation[]>([]);
   const ready = ref(false);
   const loading = ref(false);
   const libraryScope = ref<SpaceLibraryScope>("all");

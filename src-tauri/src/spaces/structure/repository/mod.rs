@@ -75,6 +75,7 @@ pub(crate) async fn save_in_transaction(
     tx: &mut Transaction<'_, Sqlite>,
     space_id: &str,
     base_revision: i64,
+    previous: Option<&SpaceStructureSnapshot>,
     snapshot: &mut SpaceStructureSnapshot,
 ) -> Result<i64, AppError> {
     validate_space_snapshot(&snapshot.structure, &snapshot.layouts)?;
@@ -93,7 +94,7 @@ pub(crate) async fn save_in_transaction(
             "Space edit revision conflict",
         ));
     }
-    write::persist_snapshot(tx, space_id, snapshot).await?;
+    write::persist_snapshot(tx, space_id, previous, snapshot).await?;
     advance_revision(tx, space_id, base_revision).await
 }
 

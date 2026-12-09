@@ -94,13 +94,15 @@ export function useFind(open: Ref<boolean>) {
     }
   }
 
+  const pendingDebounce = computed(() => query.value.trim() !== trimmed.value);
+
   return {
     query,
     semanticSearch,
     matches,
     structureMatches,
     semantic,
-    searching: searchQuery.isFetching,
+    searching: computed(() => searchQuery.isFetching.value || pendingDebounce.value),
     searchFailed: searchQuery.isError,
     defaultNodes,
     select,

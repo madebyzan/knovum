@@ -147,7 +147,8 @@ async fn commit_node(
         .await?;
     }
     let edit_revision =
-        structure::repository::save_in_transaction(tx, space_id, revision, &mut snapshot).await?;
+        structure::repository::save_in_transaction(tx, space_id, revision, None, &mut snapshot)
+            .await?;
     let after = structure::history::capture(tx, space_id, &snapshot).await?;
     structure::history::record(tx, space_id, &before, &after).await?;
     Ok(json!({

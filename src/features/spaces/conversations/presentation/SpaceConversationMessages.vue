@@ -7,10 +7,12 @@ import type { RunEvent } from "../../../../shared/contracts/generated/spaces/Run
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import type { LiveTranscript } from "../conversation-transcript";
-import { conversationTurns } from "../conversation-turns";
+import { applyLiveToTurns, groupConversationTurns } from "../conversation-turns";
 import { useConversationScroll } from "../use-conversation-scroll";
 import SpaceConversationEmptyGuide from "./SpaceConversationEmptyGuide.vue";
 import SpaceConversationTurn from "./SpaceConversationTurn.vue";
+
+const EMPTY_EVENTS: RunEvent[] = [];
 
 const props = defineProps<{
   messages: readonly ConversationMessage[];
@@ -34,9 +36,9 @@ const emit = defineEmits<{
   suggest: [prompt: string];
   inspectActivity: [runId: string];
 }>();
+const baseTurns = computed(() => groupConversationTurns(props.messages));
 const turns = computed(() =>
-  conversationTurns({
-    messages: props.messages,
+  applyLiveToTurns(baseTurns.value, {
     activeRunId: props.activeRunId,
     live: props.live,
     preparing: props.preparing,
@@ -106,7 +108,11 @@ watch(
           >
             <SpaceConversationTurn
               :turn="turns[row.index]!"
-              :events="turns[row.index]!.runId ? (eventsByRunId[turns[row.index]!.runId!] ?? []) : []"
+              :events="
+                turns[row.index]!.runId
+                  ? (eventsByRunId[turns[row.index]!.runId!] ?? EMPTY_EVENTS)
+                  : EMPTY_EVENTS
+              "
               :messages="messages"
               :busy="busy"
               @branch="emit('branch', $event)"

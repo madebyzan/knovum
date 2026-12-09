@@ -11,6 +11,8 @@ import {
   onMounted,
   provide,
   shallowRef,
+  useTemplateRef,
+  watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
@@ -53,6 +55,15 @@ const preferences = usePreferencesStore();
 const workspaceVisible = inject(overlayScopeVisibleKey)!;
 const readerActive = computed(() => Boolean(store.readingTarget && store.workbench.canvas));
 const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
+const readerPanel = useTemplateRef<InstanceType<typeof SplitterPanel>>("readerPanel");
+watch(
+  readerFocused,
+  (focused) => {
+    if (!readerActive.value) return;
+    readerPanel.value?.resize(focused ? 100 : store.readerWidth);
+  },
+  { flush: "post" },
+);
 const canvasVisible = computed(
   () => workspaceVisible.value && store.workbench.canvas && !readerFocused.value,
 );
@@ -111,7 +122,8 @@ onMounted(() => void initialize());
         <SplitterGroup direction="horizontal" class="absolute inset-0 outline-none">
           <template v-if="readerActive">
             <SplitterPanel
-              :key="`source-reader:${store.activeSpaceId ?? ''}:${readerFocused ? 'focus' : 'split'}`"
+              :key="`source-reader:${store.activeSpaceId ?? ''}`"
+              ref="readerPanel"
               id="source-reader"
               :order="1"
               :min-size="readerFocused ? 100 : SOURCE_READER_WIDTH_MIN"
@@ -135,6 +147,7 @@ onMounted(() => void initialize());
           </SplitterPanel>
         </SplitterGroup>
         <SpaceAudioRecordingDock
+          v-if="store.audioRecordingTarget !== undefined"
           class="pointer-events-auto absolute bottom-3 left-1/2 z-50 -translate-x-1/2"
         />
         <section v-if="surface.kind === 'library'" class="absolute inset-0 z-40 bg-surface-canvas">
@@ -142,7 +155,10 @@ onMounted(() => void initialize());
         </section>
         <SpaceEditorSurfaces />
         <SpaceImageEditLeaveDialog />
-        <SpaceKnowledgeHealthDialog v-model:open="store.knowledgeHealthOpen" />
+        <SpaceKnowledgeHealthDialog
+          v-if="store.knowledgeHealthOpen"
+          v-model:open="store.knowledgeHealthOpen"
+        />
         <SpaceGlobalFind v-if="store.globalFindOpen" v-model:open="store.globalFindOpen" />
       </div>
     </div>

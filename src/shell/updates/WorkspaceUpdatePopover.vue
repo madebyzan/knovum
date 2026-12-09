@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, defineAsyncComponent } from "vue";
 import { useI18n } from "vue-i18n";
 
 import {
@@ -9,11 +9,12 @@ import {
 } from "../../foundation/updates/update-presentation";
 import type { UpdateMetadata } from "../../shared/contracts/generated/core/UpdateMetadata";
 import type { UpdateState } from "../../shared/contracts/generated/core/UpdateState";
-import UiMarkdown from "../../shared/rich-content/UiMarkdown.vue";
 import UiButton from "../../shared/ui/UiButton.vue";
 import UiProgress from "../../shared/ui/UiProgress.vue";
 import UiScrollArea from "../../shared/ui/UiScrollArea.vue";
 import UiScrollEdgeFade from "../../shared/ui/UiScrollEdgeFade.vue";
+
+const UiMarkdown = defineAsyncComponent(() => import("../../shared/rich-content/UiMarkdown.vue"));
 
 const props = defineProps<{
   state: UpdateState;

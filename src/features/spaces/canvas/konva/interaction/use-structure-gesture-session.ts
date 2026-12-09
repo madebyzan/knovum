@@ -1,3 +1,4 @@
+import { useRafFn } from "@vueuse/core";
 import type Konva from "konva";
 import { nextTick, onScopeDispose, shallowRef, type Ref } from "vue";
 
@@ -37,6 +38,50 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   let command: StructureGestureCommand | undefined;
   let committing = false;
   let grabOffset: CanvasPoint | undefined;
+  let pendingPreview:
+    | {
+        command: StructureGestureCommand;
+        guides?: CanvasGestureFeedback["guides"];
+        dropDelta?: CanvasPoint;
+      }
+    | undefined;
+
+  function applyPreview(next: NonNullable<typeof pendingPreview>) {
+    if (!active) return;
+    options.preview.value = projectStructureGesture(active.snapshot, next.command);
+    if (next.guides !== undefined) feedback.value = { guides: next.guides };
+    if (next.dropDelta !== undefined) options.previewDrop(active.roots, next.dropDelta);
+  }
+
+  const previewRaf = useRafFn(flushPendingPreview, { immediate: false, once: true });
+
+  function cancelPendingPreview() {
+    previewRaf.pause();
+    pendingPreview = undefined;
+  }
+
+  function flushPendingPreview() {
+    previewRaf.pause();
+    const next = pendingPreview;
+    pendingPreview = undefined;
+    if (next) applyPreview(next);
+  }
+
+  function schedulePreview(
+    next: StructureGestureCommand,
+    extras?: { guides?: CanvasGestureFeedback["guides"]; dropDelta?: CanvasPoint },
+  ) {
+    if (!active) return;
+    command = next;
+    const entry = { command: next, ...extras };
+    // Leading-edge apply keeps the first move instantaneous, then coalesces burst moves to 1/frame.
+    if (!previewRaf.isActive.value) {
+      applyPreview(entry);
+      previewRaf.resume();
+    } else {
+      pendingPreview = entry;
+    }
+  }
 
   function capture(structureNodeId: string, target: Konva.Node, kind: CanvasDirectManipulation) {
     if (committing) return undefined;
@@ -67,9 +112,10 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     };
     const snapped = active.snap(delta, options.zoom());
     active.target.position({ x: active.origin.x + snapped.x, y: active.origin.y + snapped.y });
-    preview({ kind: "structure.move", rootIds: active.roots, delta: { x: snapped.x, y: snapped.y } });
-    feedback.value = { guides: snapped.guides };
-    options.previewDrop(active.roots, { x: snapped.x, y: snapped.y });
+    schedulePreview(
+      { kind: "structure.move", rootIds: active.roots, delta: { x: snapped.x, y: snapped.y } },
+      { guides: snapped.guides, dropDelta: { x: snapped.x, y: snapped.y } },
+    );
   }
 
   let resizeGesture: ReturnType<typeof createSectionFrameGesture> | undefined;
@@ -95,7 +141,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   }
 
   function resize() {
-    if (active && resizeGesture) preview(resizeGesture.command());
+    if (active && resizeGesture) schedulePreview(resizeGesture.command());
   }
 
   function beginTransform(structureNodeId: string, target: Konva.Node) {
@@ -104,17 +150,17 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
 
   function transform(input: GroupHandleTransform) {
     if (active)
-      preview({ kind: "structure.transform", rootIds: active.roots, ...input, translation: { x: 0, y: 0 } });
-  }
-
-  function preview(next: StructureGestureCommand) {
-    if (!active) return;
-    command = next;
-    options.preview.value = projectStructureGesture(active.snapshot, next);
+      schedulePreview({
+        kind: "structure.transform",
+        rootIds: active.roots,
+        ...input,
+        translation: { x: 0, y: 0 },
+      });
   }
 
   async function finish() {
     if (!active) return;
+    flushPendingPreview();
     const finished = active;
     const final = command;
     const resizing = resizeGesture;
@@ -148,6 +194,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   }
 
   function clear() {
+    cancelPendingPreview();
     command = undefined;
     grabOffset = undefined;
     options.preview.value = undefined;

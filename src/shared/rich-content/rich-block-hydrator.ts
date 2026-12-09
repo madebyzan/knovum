@@ -74,11 +74,14 @@ function attachMermaidHost(
 }
 
 function isMermaidUpToDate(pre: HTMLElement, themeKey: string, source: string): boolean {
-  return (
+  if (
     pre.dataset.mermaidTheme === themeKey &&
     pre.dataset.mermaidSource === source &&
     Boolean(findMermaidHost(pre))
-  );
+  ) {
+    return true;
+  }
+  return pre.dataset.mermaidFailedTheme === themeKey && pre.dataset.mermaidFailedSource === source;
 }
 
 async function hydrateMermaidCodeBlock(codeElement: HTMLElement, dark: boolean, themeKey: string) {
@@ -91,10 +94,22 @@ async function hydrateMermaidCodeBlock(codeElement: HTMLElement, dark: boolean, 
   if (!pre.isConnected) return;
   if (!rendered.ok) {
     pre.hidden = false;
+    pre.dataset.mermaidFailedTheme = themeKey;
+    pre.dataset.mermaidFailedSource = source;
     removeMermaidHost(findMermaidHost(pre));
     return;
   }
+  delete pre.dataset.mermaidFailedTheme;
+  delete pre.dataset.mermaidFailedSource;
   attachMermaidHost(pre, rendered.svg, { dark, themeKey, source });
+}
+
+/** Destroys mounted Mermaid stage observers and listeners before a container clears or unmounts. */
+export function cleanupRichPreviewContainer(container: HTMLElement): void {
+  for (const host of container.querySelectorAll<HTMLElement>('[data-mermaid-host="true"]')) {
+    mermaidStages.get(host)?.destroy();
+    mermaidStages.delete(host);
+  }
 }
 
 /** Lazily renders `pre > code.language-mermaid` blocks inside a static preview/reading container. */

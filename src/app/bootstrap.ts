@@ -41,9 +41,11 @@ export async function bootstrap(pinia: Pinia, router: Router): Promise<void> {
       preferences.load(),
       useShortcutsStore(pinia).load(),
       installWindowActivityState(),
-      analytics.load(),
     ]);
-    void analytics.recordAppStarted();
+    void analytics
+      .load()
+      .then(() => analytics.recordAppStarted())
+      .catch((reason) => logError(`Failed to initialize analytics: ${formatErrorDiagnostic(reason)}`));
     await restoreWorkspaceSession(router, preferences.restorePreviousWorkspace);
     await router.isReady();
     installWorkspaceSessionPersistence(router);

@@ -18,7 +18,7 @@ from knovum_agent_runtime.contracts.generated.control import AgentExecute
 from knovum_agent_runtime.contracts.generated.models import AgentModelPurpose
 from knovum_agent_runtime.control import ControlMiddleware, ExecutionContext
 from knovum_agent_runtime.host_tools import create_tool
-from knovum_agent_runtime.model_binding import create_model
+from knovum_agent_runtime.model_binding import close_shared_http_clients, create_model
 from knovum_agent_runtime.skills import skill_files, skill_tool_resolver
 
 MODEL_PROVIDERS = {
@@ -41,6 +41,10 @@ PLANNING_TOOL = (
 )
 
 
+async def close_model_clients() -> None:
+    await close_shared_http_clients()
+
+
 def create_agent_graph(request: AgentExecute, saver: AsyncSqliteSaver) -> CompiledStateGraph[Any, Any, Any, Any]:
     provider = MODEL_PROVIDERS[request.model.protocol.value]
     register_harness_profile(
@@ -61,9 +65,11 @@ def create_agent_graph(request: AgentExecute, saver: AsyncSqliteSaver) -> Compil
         raise ValueError("agent-runtime-skills-unavailable")
     main = create_model(request.model, AgentModelPurpose.main)
     summarizer = create_model(request.model, AgentModelPurpose.context_summary)
+    all_tools = [create_tool(tool) for tool in request.tools]
+    read_only_tools = [built for built, spec in zip(all_tools, request.tools, strict=True) if spec.read_only]
 
     def execution_middleware(*, read_only: bool = False) -> list[AgentMiddleware[Any, Any, Any]]:
-        tools = [create_tool(tool) for tool in request.tools if not read_only or tool.read_only]
+        tools = read_only_tools if read_only else all_tools
         return [
             # Deep Agents derives trigger, retention and the input budget from the model profile;
             # only the summary model differs, so its calls are metered under their own purpose.
@@ -84,7 +90,7 @@ def create_agent_graph(request: AgentExecute, saver: AsyncSqliteSaver) -> Compil
             "description": "Read authorized sources and report evidence without publishing changes.",
             "system_prompt": "Use the read-only Knovum tools and return a concise report with evidence.",
             "model": create_model(request.model, AgentModelPurpose.research),
-            "tools": [create_tool(tool) for tool in request.tools if tool.read_only],
+            "tools": read_only_tools,
             "permissions": [read_only],
             "middleware": execution_middleware(read_only=True),
         }
@@ -92,7 +98,7 @@ def create_agent_graph(request: AgentExecute, saver: AsyncSqliteSaver) -> Compil
     return create_deep_agent(
         model=main,
         system_prompt=request.system_prompt,
-        tools=[create_tool(tool) for tool in request.tools],
+        tools=all_tools,
         middleware=middleware,
         subagents=subagents,
         backend=backend,

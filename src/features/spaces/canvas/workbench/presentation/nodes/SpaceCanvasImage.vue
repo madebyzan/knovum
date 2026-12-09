@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useResizeObserver } from "@vueuse/core";
+import { clamp } from "es-toolkit";
 import { computed, inject, shallowRef, toRef, useTemplateRef, watch } from "vue";
 
 import { versionedMediaSource } from "../../../../../../foundation/media/media-element-source";
@@ -80,11 +81,13 @@ const removal = useImageRemovalStrokes({
   frameRotation: toRef(props, "frameRotation"),
   redraw: draw,
 });
-const pixelRatio = () => Math.min(window.devicePixelRatio * zoom.value, 2);
+const quantizedPixelRatio = computed(() =>
+  clamp(Math.round(window.devicePixelRatio * zoom.value * 4) / 4, 0.25, 2),
+);
 useResizeObserver(canvas, ([entry]) => {
   const box = entry?.contentRect;
   if (!box) return;
-  size.value = { width: box.width, height: box.height, pixelRatio: pixelRatio() };
+  size.value = { width: box.width, height: box.height, pixelRatio: quantizedPixelRatio.value };
   raster.update();
 });
 const raster = useCanvasImageRaster({
@@ -96,14 +99,12 @@ const raster = useCanvasImageRaster({
   paint: draw,
 });
 watch(source, () => raster.clear());
-watch(
-  [previewEdit, zoom],
-  () => {
-    size.value = { ...size.value, pixelRatio: pixelRatio() };
-    raster.update();
-  },
-  { deep: true },
-);
+watch(previewEdit, () => raster.update(), { deep: true });
+watch(quantizedPixelRatio, (nextRatio) => {
+  if (size.value.pixelRatio === nextRatio) return;
+  size.value = { ...size.value, pixelRatio: nextRatio };
+  raster.update();
+});
 function draw() {
   const context = canvas.value?.getContext("2d");
   const bitmap = raster.bitmap.value;

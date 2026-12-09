@@ -1,14 +1,15 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use sqlx::{Row, Sqlite, Transaction};
 
-use super::super::contracts::StructureNode;
+use super::super::contracts::{RelationStyle, StructureLayout, StructureNode};
 use super::{rows, SpaceStructureSnapshot};
 use crate::spaces::db;
 
 pub(super) async fn persist_snapshot(
     tx: &mut Transaction<'_, Sqlite>,
     space_id: &str,
+    previous: Option<&SpaceStructureSnapshot>,
     snapshot: &SpaceStructureSnapshot,
 ) -> Result<(), String> {
     let structure_ids = snapshot
@@ -70,14 +71,92 @@ pub(super) async fn persist_snapshot(
             rows::upsert_structure_node(tx, space_id, structure_node).await?;
         }
     }
-    rows::write_layouts(tx, space_id, &snapshot.layouts.iter().collect::<Vec<_>>()).await?;
-    sqlx::query("DELETE FROM spaces_relation_styles WHERE space_id=$1 AND relation_id NOT IN (SELECT value FROM json_each($2))")
+    persist_layouts(
+        tx,
+        space_id,
+        previous.map(|prev| prev.layouts.as_slice()),
+        &snapshot.layouts,
+    )
+    .await?;
+    persist_relation_styles(
+        tx,
+        space_id,
+        previous.map(|prev| prev.relation_styles.as_slice()),
+        &snapshot.relation_styles,
+    )
+    .await
+}
+
+async fn persist_layouts(
+    tx: &mut Transaction<'_, Sqlite>,
+    space_id: &str,
+    previous: Option<&[StructureLayout]>,
+    next: &[StructureLayout],
+) -> Result<(), String> {
+    let changed = match previous {
+        Some(prev) => {
+            let prev_by_id = prev
+                .iter()
+                .map(|layout| (layout.structure_node_id(), layout))
+                .collect::<HashMap<_, _>>();
+            next.iter()
+                .filter(|layout| {
+                    prev_by_id.get(layout.structure_node_id()).copied() != Some(*layout)
+                })
+                .collect::<Vec<_>>()
+        }
+        None => next.iter().collect::<Vec<_>>(),
+    };
+    if changed.is_empty() {
+        return Ok(());
+    }
+    rows::write_layouts(tx, space_id, &changed).await
+}
+
+async fn persist_relation_styles(
+    tx: &mut Transaction<'_, Sqlite>,
+    space_id: &str,
+    previous: Option<&[RelationStyle]>,
+    next: &[RelationStyle],
+) -> Result<(), String> {
+    let Some(prev) = previous else {
+        sqlx::query(
+            "DELETE FROM spaces_relation_styles WHERE space_id=$1 AND relation_id NOT IN (SELECT value FROM json_each($2))",
+        )
         .bind(space_id)
-        .bind(sqlx::types::Json(snapshot.relation_styles.iter().map(|style| &style.relation_id).collect::<Vec<_>>()))
+        .bind(sqlx::types::Json(
+            next.iter().map(|style| &style.relation_id).collect::<Vec<_>>(),
+        ))
         .execute(&mut **tx)
         .await
         .map_err(db::sql_error)?;
-    rows::write_relation_styles(tx, space_id, &snapshot.relation_styles).await
+        return rows::write_relation_styles(tx, space_id, next).await;
+    };
+    let next_ids = next
+        .iter()
+        .map(|style| style.relation_id.as_str())
+        .collect::<HashSet<_>>();
+    let removed = prev
+        .iter()
+        .filter(|style| !next_ids.contains(style.relation_id.as_str()))
+        .map(|style| style.relation_id.clone())
+        .collect::<Vec<_>>();
+    if !removed.is_empty() {
+        rows::remove_relation_styles(tx, space_id, &removed).await?;
+    }
+    let prev_by_id = prev
+        .iter()
+        .map(|style| (style.relation_id.as_str(), style))
+        .collect::<HashMap<_, _>>();
+    let changed = next
+        .iter()
+        .filter(|style| prev_by_id.get(style.relation_id.as_str()).copied() != Some(*style))
+        .cloned()
+        .collect::<Vec<_>>();
+    if changed.is_empty() {
+        return Ok(());
+    }
+    rows::write_relation_styles(tx, space_id, &changed).await
 }
 
 async fn existing_structure(

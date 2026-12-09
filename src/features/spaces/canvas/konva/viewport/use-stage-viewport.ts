@@ -1,4 +1,4 @@
-import { TransitionPresets, transition, useElementSize, useWindowSize } from "@vueuse/core";
+import { TransitionPresets, transition, useElementSize, useTimeoutFn, useWindowSize } from "@vueuse/core";
 import type Konva from "konva";
 import { computed, onBeforeUnmount, onScopeDispose, reactive, shallowRef, watch, type Ref } from "vue";
 
@@ -21,6 +21,7 @@ interface StageViewportOptions {
 }
 
 const ANIMATION_MS = 180;
+const WHEEL_HOLD_MS = 120;
 
 /**
  * Camera ownership for one mounted stage.
@@ -51,6 +52,7 @@ export function useStageViewport(options: StageViewportOptions) {
   const animated = shallowRef(camera.get());
   const { pressSpaceKey, spacePressed } = useViewportSpaceKey();
   let animationGeneration = 0;
+  let releaseWheelHold: (() => void) | undefined;
   const pan = createCameraPan({
     abortAnimation: () => animationGeneration++,
     camera,
@@ -58,17 +60,39 @@ export function useStageViewport(options: StageViewportOptions) {
     spacePressed,
   });
 
+  function endWheelHold() {
+    const release = releaseWheelHold;
+    releaseWheelHold = undefined;
+    release?.();
+  }
+
+  const wheelHoldTimeout = useTimeoutFn(endWheelHold, WHEEL_HOLD_MS, { immediate: false });
+
+  function clearWheelHold() {
+    wheelHoldTimeout.stop();
+    endWheelHold();
+  }
+
+  function touchWheelHold() {
+    releaseWheelHold ??= camera.hold();
+    wheelHoldTimeout.start();
+  }
+
   camera.observeFrames((value) => {
     zoom.value = value.zoom;
     options.project(value);
   });
   camera.observeSettled(options.commit);
   watch(animated, (value) => camera.set(value));
-  onScopeDispose(camera.dispose);
+  onScopeDispose(() => {
+    clearWheelHold();
+    camera.dispose();
+  });
 
   function takeCameraControl() {
     animationGeneration++;
     pan.release();
+    clearWheelHold();
   }
 
   function flushViewport() {
@@ -110,7 +134,9 @@ export function useStageViewport(options: StageViewportOptions) {
     if (!pointer) return;
     const current = camera.get();
     const delta = normalizedWheelDelta(event.evt, size.height);
-    takeCameraControl();
+    animationGeneration++;
+    pan.release();
+    touchWheelHold();
     if (event.evt.ctrlKey || event.evt.metaKey) {
       camera.set(zoomViewportAt(current, pointer, current.zoom * Math.exp(-delta.y * 0.002)));
       return;
@@ -137,7 +163,7 @@ export function useStageViewport(options: StageViewportOptions) {
     getViewport: camera.get,
     pressSpaceKey,
     movePan: pan.move,
-    panning: pan.panning,
+    panning: computed(() => pan.panning.value || wheelHoldTimeout.isPending.value),
     setViewport,
     size,
     surface,

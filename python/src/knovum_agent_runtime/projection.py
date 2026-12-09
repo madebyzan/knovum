@@ -9,7 +9,7 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph.state import CompiledStateGraph
 
-from knovum_agent_runtime.checkpoints import latest_namespace_checkpoints
+from knovum_agent_runtime.checkpoints import latest_namespace_checkpoints, latest_root_checkpoint_id
 from knovum_agent_runtime.contracts.generated.messages import (
     AgentPlanItem,
     AgentPlanState,
@@ -69,7 +69,7 @@ async def export_projection(
     after_checkpoint_id: str | None,
 ) -> AgentProjection:
     config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
-    latest = await graph.aget_state(config)
+    latest: Any = None
     snapshots = []
     latest_checkpoint_id: str | None = None
     previous_message_ids: set[str] = set()
@@ -77,6 +77,7 @@ async def export_projection(
     async for state in graph.aget_state_history(config):
         checkpoint_id = state.config["configurable"]["checkpoint_id"]
         if latest_checkpoint_id is None:
+            latest = state
             latest_checkpoint_id = checkpoint_id
         if checkpoint_id == after_checkpoint_id:
             found_cursor = True
@@ -87,7 +88,7 @@ async def export_projection(
             }
             break
         snapshots.append(state)
-    if latest_checkpoint_id is None:
+    if latest_checkpoint_id is None or latest is None:
         raise ValueError("agent-runtime-thread-not-found")
     if not found_cursor:
         raise ValueError("agent-runtime-projection-cursor-not-found")
@@ -158,6 +159,9 @@ class ProjectionPublisher:
         self.thread_id = thread_id
         self.cursor = cursor
         self._lock = asyncio.Lock()
+
+    async def latest_checkpoint_id(self) -> str | None:
+        return await latest_root_checkpoint_id(self.saver, self.thread_id)
 
     async def commit(self) -> None:
         async with self._lock:

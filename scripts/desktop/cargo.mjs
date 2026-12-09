@@ -9,6 +9,8 @@ export function buildDesktopDependencies(repository, options) {
     "-p",
     "knovum-inference-worker",
     "-p",
+    "knovum-inference-libraries",
+    "-p",
     "knovum-media-libraries",
     "--message-format=json-render-diagnostics",
   ];

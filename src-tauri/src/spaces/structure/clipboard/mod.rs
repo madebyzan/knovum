@@ -97,6 +97,7 @@ pub(crate) async fn import<R: Runtime>(
             "Space edit revision conflict",
         ));
     }
+    let before_snapshot = snapshot.clone();
     let before = history::capture(&mut tx, &request.space_id, &snapshot).await?;
     let object_fields =
         super::node_reference_remap::load_object_fields(&mut tx, &request.space_id).await?;
@@ -139,9 +140,14 @@ pub(crate) async fn import<R: Runtime>(
     }
     snapshot.structure.extend(imported.structure);
     snapshot.layouts.extend(imported.layouts);
-    let next =
-        super::repository::save_in_transaction(&mut tx, &request.space_id, revision, &mut snapshot)
-            .await?;
+    let next = super::repository::save_in_transaction(
+        &mut tx,
+        &request.space_id,
+        revision,
+        Some(&before_snapshot),
+        &mut snapshot,
+    )
+    .await?;
     super::portal_integrity::validate_structure_targets(&mut tx, &[&request.space_id]).await?;
     let after = history::capture(&mut tx, &request.space_id, &snapshot).await?;
     history::record(&mut tx, &request.space_id, &before, &after).await?;

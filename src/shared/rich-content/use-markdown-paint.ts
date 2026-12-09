@@ -1,3 +1,4 @@
+import type { MarkdownIt } from "markdown-it";
 import { onScopeDispose, watchEffect, type ShallowRef } from "vue";
 
 import {
@@ -6,7 +7,19 @@ import {
   type MarkdownRendererOptions,
 } from "./markdown-renderer";
 import { createMarkdownStream, type MarkdownFrame } from "./markdown-stream";
-import { hydrateRichPreviewContainer } from "./rich-block-hydrator";
+import { cleanupRichPreviewContainer, hydrateRichPreviewContainer } from "./rich-block-hydrator";
+
+const rendererPool = new Map<string, MarkdownIt>();
+
+function sharedMarkdownRenderer(options: MarkdownRendererOptions): MarkdownIt {
+  const key = `${options.localLinks ? 1 : 0}:${options.wikiLinks ? 1 : 0}`;
+  let renderer = rendererPool.get(key);
+  if (!renderer) {
+    renderer = createMarkdownRenderer(options);
+    rendererPool.set(key, renderer);
+  }
+  return renderer;
+}
 
 interface MarkdownSource {
   content: string;
@@ -30,7 +43,7 @@ export function useMarkdownPaint(
   source: () => MarkdownSource,
   options: MarkdownRendererOptions = {},
 ) {
-  const md = createMarkdownRenderer(options);
+  const md = sharedMarkdownRenderer(options);
   let citations: MarkdownCitations | undefined;
   let resolvedWikiLinks: ReadonlySet<string> | undefined;
   let render = createMarkdownStream(md);
@@ -39,6 +52,7 @@ export function useMarkdownPaint(
   let themeObserver: MutationObserver | undefined;
 
   function clear(element: HTMLElement) {
+    cleanupRichPreviewContainer(element);
     element.replaceChildren();
     painted = 0;
     open = [];
@@ -90,5 +104,8 @@ export function useMarkdownPaint(
     { flush: "post" },
   );
 
-  onScopeDispose(() => themeObserver?.disconnect());
+  onScopeDispose(() => {
+    themeObserver?.disconnect();
+    if (root.value) cleanupRichPreviewContainer(root.value);
+  });
 }

@@ -12,14 +12,33 @@ export type StructureGestureCommand = Extract<
   { kind: "structure.move" | "section.resize-frame" | "structure.transform" }
 >;
 
+const previewLookupCache = new WeakMap<
+  SpaceEditSnapshot,
+  {
+    index: ReturnType<typeof createStructureIndex>;
+    layoutByStructureNodeId: Map<string, StructureLayout>;
+  }
+>();
+
+function previewLookup(snapshot: SpaceEditSnapshot) {
+  let cached = previewLookupCache.get(snapshot);
+  if (!cached) {
+    cached = {
+      index: createStructureIndex(snapshot.structure),
+      layoutByStructureNodeId: new Map(snapshot.layouts.map((layout) => [layout.structureNodeId, layout])),
+    };
+    previewLookupCache.set(snapshot, cached);
+  }
+  return cached;
+}
+
 /** Ephemeral layout only. Rust remains the authority for persisted edits and membership. */
 export function projectStructureGesture(
   snapshot: SpaceEditSnapshot,
   command: StructureGestureCommand,
 ): SpaceEditSnapshot {
   if (command.kind === "section.resize-frame") return resizePreview(snapshot, command);
-  const index = createStructureIndex(snapshot.structure);
-  const layoutByStructureNodeId = new Map(snapshot.layouts.map((layout) => [layout.structureNodeId, layout]));
+  const { index, layoutByStructureNodeId } = previewLookup(snapshot);
   const roots = new Set(command.rootIds);
   return {
     ...snapshot,

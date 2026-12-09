@@ -12,7 +12,7 @@ pub(super) mod tool_execution;
 use tauri::ipc::Channel;
 use tauri::AppHandle;
 
-use super::{context, repository, tools, ConversationTaskAccepted, StartBuiltinAgentTaskRequest};
+use super::{context, tools, ConversationTaskAccepted, StartBuiltinAgentTaskRequest};
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
     db,
@@ -70,7 +70,6 @@ pub async fn start(
     let started = async {
         catalog.extend(&extensions)?;
         let ids = identity::TaskIds::new(&request);
-        let history = repository::load_history(pool, &ids.conversation_id, &ids.branch_id).await?;
         let now = crate::foundation::clock::unix_time_millis()?;
         let grant = identity::grant(&request, &ids, now);
         let messages = vec![
@@ -92,7 +91,6 @@ pub async fn start(
                 target: &target,
                 profile: &profile,
                 messages: &messages,
-                history: &history,
                 now,
             },
         )

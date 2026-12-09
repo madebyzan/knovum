@@ -1,5 +1,12 @@
 use std::path::PathBuf;
 
+// Release builds consume these supplier crates via `build.rs` Cargo `links` metadata
+// (`DEP_KNOVUM_*_DIRECTORY`) without embedding build-host paths into the binary.
+#[cfg(not(debug_assertions))]
+use knovum_inference_libraries as _;
+#[cfg(not(debug_assertions))]
+use knovum_media_libraries as _;
+
 use serde::Serialize;
 use tauri::AppHandle;
 

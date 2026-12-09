@@ -1,8 +1,17 @@
-use std::{collections::HashSet, time::Duration};
+use std::{collections::HashSet, sync::LazyLock, time::Duration};
 
 use serde::{de::IntoDeserializer, Deserialize, Serialize};
 use tauri::{ipc::Channel, AppHandle, Emitter};
-use tokio::{sync::OwnedSemaphorePermit, task::JoinSet};
+use tokio::{
+    sync::{Notify, OwnedSemaphorePermit},
+    task::JoinSet,
+};
+
+static WAKE_SCHEDULER: LazyLock<Notify> = LazyLock::new(Notify::new);
+
+pub(crate) fn wake() {
+    WAKE_SCHEDULER.notify_one();
+}
 
 use crate::{ai::tasks::TaskTargetSelection, foundation::app_error::AppError};
 
@@ -49,14 +58,17 @@ async fn run(app: AppHandle) -> Result<(), String> {
     let pool = crate::spaces::db::pool(&app).await?;
     let mut active = HashSet::new();
     let mut workers = JoinSet::new();
-    let mut interval = tokio::time::interval(Duration::from_secs(1));
+    let mut interval = tokio::time::interval(Duration::from_secs(5));
+    interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     loop {
         tokio::select! {
             joined = workers.join_next(), if !workers.is_empty() => {
                 let node = joined.ok_or("Enrichment worker disappeared")?
                     .map_err(|error| format!("Enrichment worker panicked: {error}"))??;
                 active.remove(&node);
+                dispatch(&app, pool, &mut active, &mut workers).await?;
             }
+            _ = WAKE_SCHEDULER.notified() => dispatch(&app, pool, &mut active, &mut workers).await?,
             _ = interval.tick() => dispatch(&app, pool, &mut active, &mut workers).await?,
         }
     }
@@ -91,6 +103,11 @@ async fn dispatch(
             Err(error) if error.is_not_configured() => {
                 drop(permit);
                 let message = error.to_string();
+                if job.status == EnrichmentJobStatus::AwaitingConfiguration
+                    && job.error.as_deref() == Some(message.as_str())
+                {
+                    continue;
+                }
                 persistence::defer_for_configuration(
                     pool,
                     &job.id,

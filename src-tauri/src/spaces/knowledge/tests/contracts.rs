@@ -101,6 +101,7 @@ async fn change_failure_rolls_back_objects_created_earlier_in_transaction() {
         &mut setup,
         "space",
         revision,
+        None,
         &mut snapshot,
     )
     .await
@@ -398,6 +399,7 @@ async fn change_commit_resolves_cited_provenance_updates_relations_and_clusters_
         &mut setup,
         "space",
         revision,
+        None,
         &mut snapshot,
     )
     .await

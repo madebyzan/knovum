@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use arrow_array::RecordBatch;
 use futures::TryStreamExt;
-use lancedb::query::{ExecutableQuery, QueryBase};
+use lancedb::query::{ExecutableQuery, QueryBase, Select};
 use serde::Serialize;
 use sqlx::Row;
 use tauri::{AppHandle, Runtime};
@@ -117,6 +117,7 @@ pub async fn list<R: Runtime>(
     );
     let batches = table
         .query()
+        .select(Select::columns(&["chunk_id", "source_revision", "vector"]))
         .only_if(filter)
         .limit(SOURCE_LIMIT)
         .execute()

@@ -32,7 +32,9 @@ pub enum TextSizePreference {
     Large,
 }
 
-#[derive(Clone, Copy, Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS,
+)]
 #[ts(export_to = "core/")]
 pub enum LocalePreference {
     #[serde(rename = "system")]

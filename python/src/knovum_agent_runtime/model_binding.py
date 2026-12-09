@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import httpx
 from langchain_core.language_models import BaseChatModel
 from pydantic import SecretStr
 
@@ -12,6 +13,26 @@ DEFAULT_CLOUD_TIMEOUT_SECONDS = 300
 DEFAULT_LOCAL_TIMEOUT_SECONDS = 600
 MIN_TIMEOUT_SECONDS = 30
 MAX_TIMEOUT_SECONDS = 3600
+
+_SHARED_HTTP_CLIENTS: dict[int, httpx.AsyncClient] = {}
+
+
+def _shared_async_client(timeout: int) -> httpx.AsyncClient:
+    """Reuses keep-alive TCP/TLS connection pools across turns for the same timeout bucket."""
+    client = _SHARED_HTTP_CLIENTS.get(timeout)
+    if client is None or client.is_closed:
+        client = httpx.AsyncClient(timeout=timeout)
+        _SHARED_HTTP_CLIENTS[timeout] = client
+    return client
+
+
+async def close_shared_http_clients() -> None:
+    """Closes all pooled provider HTTP clients on runtime shutdown."""
+    clients = list(_SHARED_HTTP_CLIENTS.values())
+    _SHARED_HTTP_CLIENTS.clear()
+    for client in clients:
+        if not client.is_closed:
+            await client.aclose()
 
 
 def request_timeout_seconds(protocol: ChatModelProtocol, configured: int | None = None) -> int:
@@ -68,6 +89,7 @@ def create_model(binding: AgentModelBinding, purpose: AgentModelPurpose) -> Base
                 **parameters,
                 base_url=binding.base_url,
                 timeout=timeout,
+                http_async_client=_shared_async_client(timeout),
                 max_retries=0,
                 stream_usage=True,
                 use_responses_api=binding.protocol == ChatModelProtocol.open_ai_responses,
@@ -80,7 +102,13 @@ def create_model(binding: AgentModelBinding, purpose: AgentModelPurpose) -> Base
         case ChatModelProtocol.anthropic:
             from langchain_anthropic import ChatAnthropic
 
-            return ChatAnthropic(**parameters, base_url=binding.base_url, timeout=timeout, max_retries=0)
+            return ChatAnthropic(
+                **parameters,
+                base_url=binding.base_url,
+                timeout=timeout,
+                http_async_client=_shared_async_client(timeout),
+                max_retries=0,
+            )
         case ChatModelProtocol.gemini:
             from langchain_google_genai import ChatGoogleGenerativeAI
 
@@ -107,9 +135,21 @@ def create_model(binding: AgentModelBinding, purpose: AgentModelPurpose) -> Base
         case ChatModelProtocol.deep_seek:
             from langchain_deepseek import ChatDeepSeek
 
-            return ChatDeepSeek(**parameters, base_url=binding.base_url, timeout=timeout, max_retries=0)
+            return ChatDeepSeek(
+                **parameters,
+                base_url=binding.base_url,
+                timeout=timeout,
+                http_async_client=_shared_async_client(timeout),
+                max_retries=0,
+            )
         case ChatModelProtocol.groq:
             from langchain_groq import ChatGroq
 
-            return ChatGroq(**parameters, base_url=binding.base_url, timeout=timeout, max_retries=0)
+            return ChatGroq(
+                **parameters,
+                base_url=binding.base_url,
+                timeout=timeout,
+                http_async_client=_shared_async_client(timeout),
+                max_retries=0,
+            )
     raise ValueError("agent-runtime-model-protocol-unsupported")

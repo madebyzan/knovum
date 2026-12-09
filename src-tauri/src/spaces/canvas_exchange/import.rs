@@ -119,6 +119,7 @@ pub(crate) async fn import_nodes<R: Runtime>(
         &mut tx,
         &request.space_id,
         current_revision,
+        None,
         &mut snapshot,
     )
     .await?;

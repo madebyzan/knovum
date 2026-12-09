@@ -18,7 +18,7 @@ pub(super) fn apply_glow(output: &mut RgbaImage, amount: f64) {
         Luma([to_byte((luminance - 140.0).max(0.0))])
     });
     let sigma = (width.max(height) as f32 / 300.0).max(1.0);
-    let blurred = imageops::blur(&highlights, sigma);
+    let blurred = imageops::fast_blur(&highlights, sigma);
     for y in 0..height {
         for x in 0..width {
             let pixel = output.get_pixel_mut(x, y);

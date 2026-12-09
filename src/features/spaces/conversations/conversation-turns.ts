@@ -64,18 +64,32 @@ export function conversationTurns({
   preparing,
   producing = true,
 }: ConversationTurnsInput): ConversationTurn[] {
-  const turns = groupTurns(messages);
-  const last = turns.at(-1);
-  // Only the newest turn can be in flight: a question sent before its run exists has no run id to
-  // match, and once it has one the ledger keeps it.
-  if (!isInFlightTurn(last, activeRunId, preparing)) return turns;
-  last.runId ??= activeRunId;
-  last.live = live;
-  last.active = producing;
-  return turns;
+  return applyLiveToTurns(groupConversationTurns(messages), { activeRunId, live, preparing, producing });
 }
 
-function groupTurns(messages: readonly ConversationMessage[]): ConversationTurn[] {
+/**
+ * Overlays the in-flight streaming state onto only the tail turn while keeping every earlier turn's
+ * object reference identical, so historical rows skip reactive recomputation on every streamed delta.
+ */
+export function applyLiveToTurns(
+  baseTurns: readonly ConversationTurn[],
+  { activeRunId, live, preparing, producing = true }: Omit<ConversationTurnsInput, "messages">,
+): ConversationTurn[] {
+  const last = baseTurns.at(-1);
+  // Only the newest turn can be in flight: a question sent before its run exists has no run id to
+  // match, and once it has one the ledger keeps it.
+  if (!isInFlightTurn(last, activeRunId, preparing)) return baseTurns as ConversationTurn[];
+  const next = baseTurns.slice();
+  next[next.length - 1] = {
+    ...last,
+    runId: last.runId ?? activeRunId,
+    live,
+    active: producing,
+  };
+  return next;
+}
+
+export function groupConversationTurns(messages: readonly ConversationMessage[]): ConversationTurn[] {
   const turns: ConversationTurn[] = [];
   for (const message of messages) {
     // Tool messages are the transcript the activity list is built from, not a side of the exchange.

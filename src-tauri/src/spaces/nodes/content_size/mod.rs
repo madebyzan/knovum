@@ -98,11 +98,18 @@ pub(in crate::spaces) async fn sync_node_ids_in_transaction(
     node_ids: &[String],
 ) -> Result<Option<SpaceEditSnapshotResponse>, AppError> {
     let (mut snapshot, revision) = structure::repository::load_in_transaction(tx, space_id).await?;
+    let before_snapshot = snapshot.clone();
     if !fit_in_snapshot(tx, space_id, &mut snapshot, node_ids).await? {
         return Ok(None);
     }
-    let edit_revision =
-        structure::repository::save_in_transaction(tx, space_id, revision, &mut snapshot).await?;
+    let edit_revision = structure::repository::save_in_transaction(
+        tx,
+        space_id,
+        revision,
+        Some(&before_snapshot),
+        &mut snapshot,
+    )
+    .await?;
     Ok(Some(SpaceEditSnapshotResponse {
         edit_revision,
         structure: snapshot.structure,

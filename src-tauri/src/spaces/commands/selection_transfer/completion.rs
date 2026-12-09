@@ -67,6 +67,7 @@ pub(super) async fn complete(
         tx,
         &request.source_space_id,
         context.source_revision,
+        None,
         context.source_snapshot,
     )
     .await?;
@@ -74,6 +75,7 @@ pub(super) async fn complete(
         tx,
         &request.target_space_id,
         context.target_revision,
+        None,
         context.target_snapshot,
     )
     .await?;

@@ -51,20 +51,26 @@ pub async fn search<R: Runtime>(
         });
     }
 
-    let lexical = match request.space_id.as_deref() {
-        Some(space_id) => {
-            knowledge::search_space(app, space_id, query, request.node_ids.clone()).await?
+    let lexical_future = async {
+        match request.space_id.as_deref() {
+            Some(space_id) => {
+                knowledge::search_space(app, space_id, query, request.node_ids.clone()).await
+            }
+            None => knowledge::search_global(app, query).await,
         }
-        None => knowledge::search_global(app, query).await?,
     };
     if !request.semantic {
+        let lexical = lexical_future.await?;
         return Ok(HybridSearchResponse {
             matches: lexical,
             semantic: "disabled",
         });
     }
     let owner_id = request.space_id.as_deref().unwrap_or("global");
-    let vector = embed_query(app, query, owner_id, cancellation).await?;
+    let (lexical, vector) = tokio::try_join!(
+        lexical_future,
+        embed_query(app, query, owner_id, cancellation)
+    )?;
     let semantic = match request.space_id.as_deref() {
         Some(space_id) => {
             search_semantic_vector(

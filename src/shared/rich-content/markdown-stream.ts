@@ -72,9 +72,12 @@ export function createMarkdownStream(
     if (open === 0) return 0;
     const source = pending.slice(0, lineOffset(pending, tokens[open]!.map![0]));
     settled.push(sanitizeMarkdownHtml(md.renderer.render(tokens.slice(0, open), md.options, frame)));
-    const own = environment();
-    md.parse(source, own);
-    settledReferences = own.references;
+    // Only re-parse the settled prefix when new reference definitions appeared in this chunk.
+    if (Object.keys(frame.references).length !== Object.keys(settledReferences).length) {
+      const own = environment();
+      md.parse(source, own);
+      settledReferences = own.references;
+    }
     settledSource += source;
     return open;
   }

@@ -1,4 +1,5 @@
-import { tokenizeCodeLines, tokenizeCodeSpans, type CodeTokenSpan } from "./code-highlighter-engine";
+import type { CodeTokenSpan } from "./code-highlighter-engine";
+import { createLruCache } from "./lru-cache";
 
 export type { CodeTokenSpan };
 
@@ -27,8 +28,8 @@ const LANGUAGE_ALIASES: Record<string, string> = {
 };
 
 const MAX_CACHE_ENTRIES = 24;
-const lineCache = new Map<string, readonly string[]>();
-const spanCache = new Map<string, readonly CodeTokenSpan[]>();
+const lineCache = createLruCache<readonly string[]>(MAX_CACHE_ENTRIES);
+const spanCache = createLruCache<readonly CodeTokenSpan[]>(MAX_CACHE_ENTRIES);
 
 interface WorkerResponse {
   id: number;
@@ -40,23 +41,6 @@ let workerInstance: Worker | undefined;
 let workerFailed = false;
 let nextRequestId = 0;
 const pendingRequests = new Map<number, (response: WorkerResponse) => void>();
-
-function lruGet<T>(cache: Map<string, T>, key: string): T | undefined {
-  const cached = cache.get(key);
-  if (!cached) return undefined;
-  cache.delete(key);
-  cache.set(key, cached);
-  return cached;
-}
-
-function lruSet<T>(cache: Map<string, T>, key: string, value: T) {
-  cache.delete(key);
-  cache.set(key, value);
-  if (cache.size > MAX_CACHE_ENTRIES) {
-    const oldest = cache.keys().next().value;
-    if (oldest !== undefined) cache.delete(oldest);
-  }
-}
 
 function getWorker(): Worker | undefined {
   if (workerFailed || typeof Worker === "undefined") return undefined;
@@ -121,11 +105,13 @@ export async function highlightCodeLines(
   const normalized = normalizeCodeLanguage(language);
   if (!normalized || normalized === "text") return undefined;
   const key = `${dark ? 1 : 0}:${normalized}\0${code}`;
-  const cached = lruGet(lineCache, key);
+  const cached = lineCache.get(key);
   if (cached) return cached;
   const response = await postWorkerRequest("lines", code, normalized, dark);
-  const lines = response ? response.lines : await tokenizeCodeLines(code, normalized, dark);
-  if (lines) lruSet(lineCache, key, lines);
+  const lines = response
+    ? response.lines
+    : await (await import("./code-highlighter-engine")).tokenizeCodeLines(code, normalized, dark);
+  if (lines) lineCache.set(key, lines);
   return lines;
 }
 
@@ -138,11 +124,13 @@ export async function highlightCodeSpans(
   const normalized = normalizeCodeLanguage(language);
   if (!normalized || normalized === "text" || !code) return undefined;
   const key = `${dark ? 1 : 0}:${normalized}\0${code}`;
-  const cached = lruGet(spanCache, key);
+  const cached = spanCache.get(key);
   if (cached) return cached;
   const response = await postWorkerRequest("spans", code, normalized, dark);
-  const spans = response ? response.spans : await tokenizeCodeSpans(code, normalized, dark);
-  if (spans) lruSet(spanCache, key, spans);
+  const spans = response
+    ? response.spans
+    : await (await import("./code-highlighter-engine")).tokenizeCodeSpans(code, normalized, dark);
+  if (spans) spanCache.set(key, spans);
   return spans;
 }
 

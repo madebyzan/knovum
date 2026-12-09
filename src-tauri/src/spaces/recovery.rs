@@ -35,10 +35,16 @@ pub(crate) async fn ready(app: &AppHandle) -> Result<(), String> {
 
 async fn recover(app: &AppHandle) -> Result<(), String> {
     crate::foundation::maintenance_gate::ready(app).await?;
-    crate::ai::await_runtime(app).await?;
-    crate::extensions::recovery::ready(app).await?;
+    let ((), (), pool) = tokio::try_join!(
+        async {
+            crate::ai::await_runtime(app)
+                .await
+                .map_err(|error| error.to_string())
+        },
+        crate::extensions::recovery::ready(app),
+        super::db::pool(app),
+    )?;
     super::derivation::image_operations::discard_interrupted(app)?;
-    let pool = super::db::pool(app).await?;
     super::knowledge::retrieval::invalidation_outbox::drain(app, pool).await?;
     super::assets::reconcile_interrupted_work(app).await?;
     super::assets::import::mcp_resource::discard_interrupted(app)?;

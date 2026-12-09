@@ -85,7 +85,6 @@ async fn frozen_execution_preserves_image_input_and_space_snapshot() {
             target: &target,
             profile: &profile,
             messages: &messages,
-            history: &[],
             now: 1,
         },
     )

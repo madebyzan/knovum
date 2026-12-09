@@ -29,7 +29,7 @@ pub(crate) struct PreparedMediaImportTools {
 
 #[cfg(debug_assertions)]
 fn bundled_runtime_dir<R: Runtime>(_: &AppHandle<R>) -> Result<PathBuf, String> {
-    Ok(PathBuf::from(env!("KNOVUM_MEDIA_RUNTIME_DIRECTORY")))
+    Ok(PathBuf::from(knovum_media_libraries::RUNTIME_DIRECTORY))
 }
 
 #[cfg(not(debug_assertions))]

@@ -1,21 +1,35 @@
-import type { BundledLanguage, Highlighter, ThemedToken } from "shiki";
+import type { HighlighterCore, ThemedToken } from "shiki/core";
 
 const COLOR_VALUE = /^#[0-9a-fA-F]{3,8}$/u;
 const LIGHT_THEME = "github-light-default";
 const DARK_THEME = "github-dark-default";
 
-let highlighterPromise: Promise<{ highlighter: Highlighter; languages: ReadonlySet<string> }> | undefined;
+let highlighterPromise:
+  | Promise<{
+      highlighter: HighlighterCore;
+      languages: Readonly<Record<string, () => Promise<unknown>>>;
+    }>
+  | undefined;
 const loadedLanguages = new Set<string>();
 
 async function getHighlighter() {
   highlighterPromise ??= (async () => {
-    const [shiki, jsEngine] = await Promise.all([import("shiki"), import("shiki/engine/javascript")]);
-    const highlighter = await shiki.createHighlighter({
-      themes: [LIGHT_THEME, DARK_THEME],
+    const [core, langs, lightTheme, darkTheme, jsEngine] = await Promise.all([
+      import("shiki/core"),
+      import("shiki/langs"),
+      import("shiki/themes/github-light-default.mjs"),
+      import("shiki/themes/github-dark-default.mjs"),
+      import("shiki/engine/javascript"),
+    ]);
+    const highlighter = await core.createHighlighterCore({
+      themes: [lightTheme.default, darkTheme.default],
       langs: [],
       engine: jsEngine.createJavaScriptRegexEngine({ forgiving: true }),
     });
-    return { highlighter, languages: new Set(Object.keys(shiki.bundledLanguages)) };
+    return {
+      highlighter,
+      languages: langs.bundledLanguages as Readonly<Record<string, () => Promise<unknown>>>,
+    };
   })().catch((error: unknown) => {
     highlighterPromise = undefined;
     throw error;
@@ -64,13 +78,14 @@ async function codeTokens(
   dark: boolean,
 ): Promise<readonly (readonly ThemedToken[])[] | undefined> {
   const { highlighter, languages } = await getHighlighter();
-  if (!languages.has(normalizedLanguage)) return undefined;
+  const loader = Object.hasOwn(languages, normalizedLanguage) ? languages[normalizedLanguage] : undefined;
+  if (!loader) return undefined;
   if (!loadedLanguages.has(normalizedLanguage)) {
-    await highlighter.loadLanguage(normalizedLanguage as BundledLanguage);
+    await highlighter.loadLanguage(loader as Parameters<HighlighterCore["loadLanguage"]>[0]);
     loadedLanguages.add(normalizedLanguage);
   }
   const result = highlighter.codeToTokens(code, {
-    lang: normalizedLanguage as BundledLanguage,
+    lang: normalizedLanguage,
     theme: dark ? DARK_THEME : LIGHT_THEME,
   });
   return result.tokens;

@@ -6902,7 +6902,6 @@ dependencies = [
  "hound",
  "image",
  "knovum-inference-contracts",
- "knovum-inference-libraries",
  "libc",
  "libloading 0.8.9",
  "memory-stats",

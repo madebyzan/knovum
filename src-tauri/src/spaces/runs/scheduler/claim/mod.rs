@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use sqlx::{Row, SqlitePool};
 
 use crate::spaces::{db, runs::AttemptClaim};
@@ -70,12 +72,17 @@ pub(crate) async fn claim_ready_step(
     )
     .bind(now).fetch_all(&mut *tx).await.map_err(db::sql_error)?;
     let mut row = None;
+    let mut rejected_runs = HashSet::new();
     for candidate in rows {
         let candidate_run: String = candidate.try_get("run_id").map_err(db::sql_error)?;
+        if rejected_runs.contains(&candidate_run) {
+            continue;
+        }
         if candidate_has_dispatch_authority(&mut tx, &candidate_run).await? {
             row = Some(candidate);
             break;
         }
+        rejected_runs.insert(candidate_run);
     }
     let Some(row) = row else {
         tx.commit().await.map_err(db::sql_error)?;

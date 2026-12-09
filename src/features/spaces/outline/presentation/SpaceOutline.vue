@@ -33,8 +33,8 @@ const expandedIds = computed({
 const editingId = shallowRef<string>();
 const structure = computed(() => store.editSnapshot.structure);
 const index = computed(() => createStructureIndex(structure.value));
-const virtualizer = shallowRef<Virtualizer<Element | Window, Element>>();
-const outlineRows = shallowRef<{ value: OutlineTreeItem }[]>([]);
+let virtualizer: Virtualizer<Element | Window, Element> | undefined;
+let outlineRows: { value: OutlineTreeItem }[] = [];
 const expandedSet = computed(() => new Set(expandedIds.value));
 const selectedIds = computed(
   () => new Set([...editor.selection.value.structureNodeIds, ...editor.selection.value.nodeIds]),
@@ -105,8 +105,8 @@ async function rename(structureNodeId: string) {
   expand(ancestorsOf(structureNodeId, index.value).map((ancestor) => ancestor.id));
   await nextTick();
   if (renameLease !== lease) return;
-  const row = outlineRows.value.findIndex(({ value }) => value.id === structureNodeId);
-  if (row >= 0) virtualizer.value?.scrollToIndex(row, { align: "auto" });
+  const row = outlineRows.findIndex(({ value }) => value.id === structureNodeId);
+  if (row >= 0) virtualizer?.scrollToIndex(row, { align: "auto" });
   editingId.value = structureNodeId;
 }
 

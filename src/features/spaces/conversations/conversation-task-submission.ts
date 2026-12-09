@@ -1,3 +1,5 @@
+import { useRafFn } from "@vueuse/core";
+
 import { admitAiRequirements } from "../../../foundation/ai/ai-readiness-admission";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { ConversationTaskUpdate } from "../../../shared/contracts/generated/spaces/ConversationTaskUpdate";
@@ -35,6 +37,33 @@ function canSubmitConversation(input: ConversationSubmissionInput, state: Conver
 export function createConversationTaskSubmission(options: ConversationTaskSubmissionOptions) {
   const { input, state } = options;
   let generation = 0;
+  let pendingUpdates: ConversationTaskUpdate[] = [];
+  let pendingSubmission = 0;
+  const flushRaf = useRafFn(() => flushPendingUpdates(pendingSubmission), {
+    immediate: false,
+    once: true,
+  });
+
+  function cancelPendingFlush() {
+    flushRaf.pause();
+    pendingUpdates = [];
+  }
+
+  function flushPendingUpdates(submitted: number) {
+    flushRaf.pause();
+    if (pendingUpdates.length === 0) return;
+    const queued = pendingUpdates;
+    pendingUpdates = [];
+    if (submitted !== generation || !state.live.value) return;
+    let next = state.live.value;
+    let sawToolStart = false;
+    for (const update of queued) {
+      next = recordLiveUpdate(next, update);
+      if (update.type === "tool_started") sawToolStart = true;
+    }
+    state.live.value = next;
+    if (sawToolStart) state.activityRevision.value += 1;
+  }
 
   function observe(task: StartedTask, request: SubmitConversationTaskRequest, submitted: number) {
     observeConversationRun({
@@ -57,6 +86,7 @@ export function createConversationTaskSubmission(options: ConversationTaskSubmis
     }
     const outcome = await task.settled;
     if (submitted !== generation) return;
+    flushPendingUpdates(submitted);
     state.taskState.value = outcome.state;
     state.error.value = undefined;
     await settleConversationTask({
@@ -78,6 +108,7 @@ export function createConversationTaskSubmission(options: ConversationTaskSubmis
 
   async function finish(submitted: number) {
     if (submitted !== generation) return;
+    cancelPendingFlush();
     state.loading.value = false;
     state.live.value = undefined;
     if (
@@ -97,8 +128,14 @@ export function createConversationTaskSubmission(options: ConversationTaskSubmis
 
   function handleUpdate(update: ConversationTaskUpdate, submitted: number) {
     if (submitted !== generation || !state.live.value) return;
-    state.live.value = recordLiveUpdate(state.live.value, update);
-    if (update.type === "tool_started") state.activityRevision.value += 1;
+    pendingUpdates.push(update);
+    const isDelta = update.type === "content_delta" || update.type === "thinking_delta";
+    if (!isDelta) {
+      flushPendingUpdates(submitted);
+      return;
+    }
+    pendingSubmission = submitted;
+    flushRaf.resume();
   }
 
   function clearPending(messageId: string) {
@@ -146,6 +183,7 @@ export function createConversationTaskSubmission(options: ConversationTaskSubmis
     state.loading.value = true;
     state.taskState.value = undefined;
     state.error.value = undefined;
+    cancelPendingFlush();
     state.live.value = [];
     try {
       if (!(await admit(submitted))) return;
@@ -171,5 +209,11 @@ export function createConversationTaskSubmission(options: ConversationTaskSubmis
     }
   }
 
-  return { send, invalidate: () => (generation += 1) };
+  return {
+    send,
+    invalidate: () => {
+      cancelPendingFlush();
+      return (generation += 1);
+    },
+  };
 }
