@@ -24,10 +24,10 @@ export function addTextOverlay(
 
 export function updateTextOverlay(
   project: VideoEditProject,
-  id: string,
+  overlayId: string,
   patch: Partial<VideoTextOverlay>,
 ): VideoEditProject {
-  const item = project.textTrack.items.find((candidate) => candidate.id === id);
+  const item = project.textTrack.items.find((candidate) => candidate.id === overlayId);
   if (!item) return project;
   const durationMs = projectDurationMs(project);
   const merged = { ...item, ...patch };
@@ -40,31 +40,31 @@ export function updateTextOverlay(
   return commitProject({
     ...project,
     textTrack: {
-      items: project.textTrack.items.map((candidate) => (candidate.id === id ? next : candidate)),
+      items: project.textTrack.items.map((candidate) => (candidate.id === overlayId ? next : candidate)),
     },
   });
 }
 
 export function updateTextStyle(
   project: VideoEditProject,
-  id: string,
+  overlayId: string,
   patch: Partial<VideoTextStyle>,
 ): VideoEditProject {
-  const item = project.textTrack.items.find((candidate) => candidate.id === id);
-  return item ? updateTextOverlay(project, id, { style: { ...item.style, ...patch } }) : project;
+  const item = project.textTrack.items.find((candidate) => candidate.id === overlayId);
+  return item ? updateTextOverlay(project, overlayId, { style: { ...item.style, ...patch } }) : project;
 }
 
 /** Moves a text block in time while keeping its length. */
-export function moveTextOverlay(project: VideoEditProject, id: string, startMs: number): VideoEditProject {
-  const item = project.textTrack.items.find((candidate) => candidate.id === id);
+export function moveTextOverlay(project: VideoEditProject, overlayId: string, startMs: number): VideoEditProject {
+  const item = project.textTrack.items.find((candidate) => candidate.id === overlayId);
   if (!item) return project;
   const length = item.endMs - item.startMs;
   const start = clamp(Math.round(startMs), 0, Math.max(0, projectDurationMs(project) - length));
-  return updateTextOverlay(project, id, { startMs: start, endMs: start + length });
+  return updateTextOverlay(project, overlayId, { startMs: start, endMs: start + length });
 }
 
-export function duplicateTextOverlay(project: VideoEditProject, id: string): VideoEditProject {
-  const item = project.textTrack.items.find((candidate) => candidate.id === id);
+export function duplicateTextOverlay(project: VideoEditProject, overlayId: string): VideoEditProject {
+  const item = project.textTrack.items.find((candidate) => candidate.id === overlayId);
   if (!item) return project;
   const durationMs = projectDurationMs(project);
   const length = item.endMs - item.startMs;
@@ -80,9 +80,9 @@ export function duplicateTextOverlay(project: VideoEditProject, id: string): Vid
   return commitProject({ ...project, textTrack: { items: [...project.textTrack.items, copy] } });
 }
 
-export function removeTextOverlay(project: VideoEditProject, id: string): VideoEditProject {
+export function removeTextOverlay(project: VideoEditProject, overlayId: string): VideoEditProject {
   return commitProject({
     ...project,
-    textTrack: { items: project.textTrack.items.filter((item) => item.id !== id) },
+    textTrack: { items: project.textTrack.items.filter((item) => item.id !== overlayId) },
   });
 }
