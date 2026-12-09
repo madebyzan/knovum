@@ -28,7 +28,7 @@ knovum-agent = "knovum_agent_runtime.__main__:main"
 
 [dependency-groups]
 packaging = [
-  "packaging==26.3",
+  "packaging==26.4",
   "pyinstaller==6.22.3",
   "cyclonedx-python-lib[json-validation]==11.14.0",
   "packageurl-python==0.17.6",
