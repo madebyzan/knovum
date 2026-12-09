@@ -26,7 +26,9 @@ pub fn split_passages_with_offsets(text: &str) -> Vec<KnowledgePassage> {
         let break_at = if remaining.len() <= MAX_KNOWLEDGE_PASSAGE_BYTES {
             remaining.len()
         } else {
-            let hard_end = byte_boundary_at_or_before(remaining, MAX_KNOWLEDGE_PASSAGE_BYTES);
+            let hard_end = remaining
+                .floor_char_boundary(MAX_KNOWLEDGE_PASSAGE_BYTES)
+                .max(1);
             let preferred_start = hard_end.saturating_mul(3) / 5;
             remaining[..hard_end]
                 .char_indices()
@@ -74,17 +76,6 @@ pub fn location_for_passage(location: &Value, start_offset: usize, end_offset: u
     object.insert("startOffset".into(), Value::from(start));
     object.insert("endOffset".into(), Value::from(end));
     next
-}
-
-fn byte_boundary_at_or_before(value: &str, max: usize) -> usize {
-    if value.len() <= max {
-        return value.len();
-    }
-    let mut end = max;
-    while end > 0 && !value.is_char_boundary(end) {
-        end -= 1;
-    }
-    end.max(1)
 }
 
 #[cfg(test)]

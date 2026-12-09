@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 import httpx
+from langchain.chat_models import init_chat_model
 from langchain_core.language_models import BaseChatModel
 from pydantic import SecretStr
 
@@ -54,6 +55,16 @@ OUTPUT_LIMIT_PARAMETER = {
     ChatModelProtocol.groq: "max_tokens",
 }
 
+MODEL_PROVIDERS = {
+    ChatModelProtocol.open_ai_chat: "openai",
+    ChatModelProtocol.open_ai_responses: "openai",
+    ChatModelProtocol.anthropic: "anthropic",
+    ChatModelProtocol.gemini: "google_genai",
+    ChatModelProtocol.ollama: "ollama",
+    ChatModelProtocol.deep_seek: "deepseek",
+    ChatModelProtocol.groq: "groq",
+}
+
 
 def model_profile(binding: AgentModelBinding) -> dict[str, int] | None:
     """The host's published limits in LangChain profile terms.
@@ -68,88 +79,42 @@ def model_profile(binding: AgentModelBinding) -> dict[str, int] | None:
 
 def create_model(binding: AgentModelBinding, purpose: AgentModelPurpose) -> BaseChatModel:
     """Creates a chat model client, lazily importing only the requested provider SDK."""
-    callbacks = [ModelBudget(purpose)]
+    provider = MODEL_PROVIDERS.get(binding.protocol)
+    if provider is None:
+        raise ValueError("agent-runtime-model-protocol-unsupported")
+    if not binding.model:
+        raise ValueError("agent-runtime-model-missing")
+    timeout = request_timeout_seconds(binding.protocol, binding.request_timeout_seconds)
     parameters: dict[str, Any] = {
-        "model": binding.model,
         "temperature": binding.temperature,
-        "callbacks": callbacks,
+        "callbacks": [ModelBudget(purpose)],
         "profile": model_profile(binding),
         "tags": [f"knovum:model:{purpose.value}"],
+        "base_url": binding.base_url,
     }
-    if binding.protocol != ChatModelProtocol.ollama:
-        parameters["api_key"] = SecretStr(binding.api_key) if binding.api_key is not None else None
     if binding.max_output_tokens is not None:
         parameters[OUTPUT_LIMIT_PARAMETER[binding.protocol]] = binding.max_output_tokens
-    timeout = request_timeout_seconds(binding.protocol, binding.request_timeout_seconds)
-    match binding.protocol:
-        case ChatModelProtocol.open_ai_chat | ChatModelProtocol.open_ai_responses:
-            from langchain_openai import ChatOpenAI
-
-            return ChatOpenAI(
-                **parameters,
-                base_url=binding.base_url,
-                timeout=timeout,
-                http_async_client=_shared_async_client(timeout),
-                max_retries=0,
-                stream_usage=True,
-                use_responses_api=binding.protocol == ChatModelProtocol.open_ai_responses,
-                use_previous_response_id=False,
-                store=False if binding.protocol == ChatModelProtocol.open_ai_responses else None,
-                include=["reasoning.encrypted_content"]
-                if binding.protocol == ChatModelProtocol.open_ai_responses
-                else None,
-            )
-        case ChatModelProtocol.anthropic:
-            from langchain_anthropic import ChatAnthropic
-
-            return ChatAnthropic(
-                **parameters,
-                base_url=binding.base_url,
-                timeout=timeout,
-                http_async_client=_shared_async_client(timeout),
-                max_retries=0,
-            )
-        case ChatModelProtocol.gemini:
-            from langchain_google_genai import ChatGoogleGenerativeAI
-
-            return ChatGoogleGenerativeAI(
-                **parameters,
-                base_url=binding.base_url,
-                api_version=binding.api_version,
-                timeout=timeout,
-                # Google counts the initial request in attempts; zero enables defaults.
-                max_retries=1,
-                vertexai=False,
-            )
-        case ChatModelProtocol.ollama:
-            from langchain_ollama import ChatOllama
-
-            return ChatOllama(
-                **parameters,
-                base_url=binding.base_url,
-                client_kwargs={
-                    "timeout": timeout,
-                    **({"headers": {"Authorization": f"Bearer {binding.api_key}"}} if binding.api_key else {}),
-                },
-            )
-        case ChatModelProtocol.deep_seek:
-            from langchain_deepseek import ChatDeepSeek
-
-            return ChatDeepSeek(
-                **parameters,
-                base_url=binding.base_url,
-                timeout=timeout,
-                http_async_client=_shared_async_client(timeout),
-                max_retries=0,
-            )
-        case ChatModelProtocol.groq:
-            from langchain_groq import ChatGroq
-
-            return ChatGroq(
-                **parameters,
-                base_url=binding.base_url,
-                timeout=timeout,
-                http_async_client=_shared_async_client(timeout),
-                max_retries=0,
-            )
-    raise ValueError("agent-runtime-model-protocol-unsupported")
+    if binding.protocol == ChatModelProtocol.ollama:
+        parameters["client_kwargs"] = {
+            "timeout": timeout,
+            **({"headers": {"Authorization": f"Bearer {binding.api_key}"}} if binding.api_key else {}),
+        }
+    else:
+        parameters["api_key"] = SecretStr(binding.api_key) if binding.api_key is not None else None
+        parameters["timeout"] = timeout
+        if binding.protocol == ChatModelProtocol.gemini:
+            parameters["api_version"] = binding.api_version
+            # Google counts the initial request in attempts; zero enables defaults.
+            parameters["max_retries"] = 1
+            parameters["vertexai"] = False
+        else:
+            parameters["http_async_client"] = _shared_async_client(timeout)
+            parameters["max_retries"] = 0
+            if binding.protocol in (ChatModelProtocol.open_ai_chat, ChatModelProtocol.open_ai_responses):
+                responses = binding.protocol == ChatModelProtocol.open_ai_responses
+                parameters["stream_usage"] = True
+                parameters["use_responses_api"] = responses
+                parameters["use_previous_response_id"] = False
+                parameters["store"] = False if responses else None
+                parameters["include"] = ["reasoning.encrypted_content"] if responses else None
+    return cast(BaseChatModel, init_chat_model(binding.model, model_provider=provider, **parameters))

@@ -1,3 +1,4 @@
+import { uniq } from "es-toolkit";
 import { defineStore } from "pinia";
 import { computed, shallowRef, watch } from "vue";
 
@@ -72,7 +73,7 @@ export const useCanvasGeneratorStore = defineStore("spaces-canvas-generators", (
       ...origin,
       prompt: "",
       ...openingRequest,
-      references: [...new Set(references)].slice(0, MAX_CREATION_SOURCES),
+      references: uniq(references).slice(0, MAX_CREATION_SOURCES),
       target: undefined,
       submission: undefined,
     };
@@ -135,7 +136,7 @@ export const useCanvasGeneratorStore = defineStore("spaces-canvas-generators", (
     const generator = find(id);
     if (generator)
       patch(id, {
-        references: [...new Set([...generator.references, ...nodeIds])].slice(0, limit),
+        references: uniq([...generator.references, ...nodeIds]).slice(0, limit),
       });
   }
 

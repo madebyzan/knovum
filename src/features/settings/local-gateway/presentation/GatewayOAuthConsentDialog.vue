@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, onScopeDispose, ref, useTemplateRef, watch } from "vue";
+import { useIntervalFn } from "@vueuse/core";
+import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { GatewayAccessLevel } from "../../../../shared/contracts/generated/settings/GatewayAccessLevel";
@@ -33,21 +34,20 @@ const allowedSpaceIdsDraft = ref<string[] | null>(null);
 const attempted = ref(false);
 const remainingSeconds = ref(0);
 const decisionSubmitted = ref(false);
-let timerId: ReturnType<typeof setInterval> | null = null;
-
-function stopTimer() {
-  if (timerId !== null) {
-    clearInterval(timerId);
-    timerId = null;
-  }
-}
+const countdown = useIntervalFn(
+  () => {
+    if (props.request) updateCountdown(props.request.expiresAt);
+  },
+  1000,
+  { immediate: false },
+);
 
 function updateCountdown(expiresAt: number) {
   const secs = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
   remainingSeconds.value = secs;
   if (secs === 0 && !decisionSubmitted.value) {
     decisionSubmitted.value = true;
-    stopTimer();
+    countdown.pause();
     emit("expired");
   }
 }
@@ -55,7 +55,7 @@ function updateCountdown(expiresAt: number) {
 watch(
   () => props.request,
   async (next, prev) => {
-    stopTimer();
+    countdown.pause();
     if (!next) {
       decisionSubmitted.value = true;
       return;
@@ -69,7 +69,7 @@ watch(
       allowedSpaceIdsDraft.value = next.existingAllowedSpaceIds ? [...next.existingAllowedSpaceIds] : null;
     }
     updateCountdown(next.expiresAt);
-    timerId = setInterval(() => updateCountdown(next.expiresAt), 1000);
+    countdown.resume();
     if (!isSameRequest) {
       await nextTick();
       grantFieldsRef.value?.focusName();
@@ -77,8 +77,6 @@ watch(
   },
   { immediate: true },
 );
-
-onScopeDispose(stopTimer);
 
 const isOpen = computed(() => props.request !== null);
 const isReauth = computed(() => Boolean(props.request?.existingClientId));
@@ -100,7 +98,7 @@ function submitApprove() {
   }
   if (scopeErrorKey.value) return;
   decisionSubmitted.value = true;
-  stopTimer();
+  countdown.pause();
   emit("approve", {
     requestId: props.request.requestId,
     name: nameDraft.value.trim(),
@@ -112,7 +110,7 @@ function submitApprove() {
 function submitDeny() {
   if (!props.request || props.busy || decisionSubmitted.value) return;
   decisionSubmitted.value = true;
-  stopTimer();
+  countdown.pause();
   emit("deny", props.request.requestId);
 }
 

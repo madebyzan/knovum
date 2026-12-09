@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useVirtualizer } from "@tanstack/vue-virtual";
-import { useEventListener } from "@vueuse/core";
+import { useEventListener, useRafFn } from "@vueuse/core";
 import { computed, nextTick, onBeforeUnmount, useTemplateRef, watch } from "vue";
 
 import type { SpaceNodeAnnotation } from "../../knowledge/annotations/annotation-operations";
@@ -26,7 +26,6 @@ const emit = defineEmits<{
   openAnnotation: [annotation: SpaceNodeAnnotation];
 }>();
 const scroller = useTemplateRef<HTMLDivElement>("scroller");
-let scrollFrameId: number | undefined;
 let measureEpoch = 0;
 
 const virtualizer = useVirtualizer(
@@ -109,12 +108,10 @@ function syncSurfaceSelection() {
   );
 }
 
+const scrollSyncRaf = useRafFn(syncSurfaceSelection, { immediate: false, once: true });
+
 function scheduleScrollSync() {
-  if (!selectedTsv.value || scrollFrameId !== undefined) return;
-  scrollFrameId = requestAnimationFrame(() => {
-    scrollFrameId = undefined;
-    syncSurfaceSelection();
-  });
+  if (selectedTsv.value) scrollSyncRaf.resume();
 }
 
 defineExpose({
@@ -127,7 +124,6 @@ watch(props.grid.columnWidths, () => {
 });
 useEventListener(scroller, "scroll", scheduleScrollSync, { passive: true });
 onBeforeUnmount(() => {
-  if (scrollFrameId !== undefined) cancelAnimationFrame(scrollFrameId);
   emit("surfaceSelection", undefined);
 });
 </script>

@@ -1,5 +1,6 @@
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/vue-virtual";
 import { useElementSize } from "@vueuse/core";
+import { clamp } from "es-toolkit";
 import { computed, nextTick, shallowRef, watch, type Ref } from "vue";
 
 import type { Space } from "../../../model/space";
@@ -73,8 +74,7 @@ export function useLibraryViewport(options: LibraryViewportOptions) {
     const offset = offsetByKey[event.key];
     if (offset === undefined) return;
     event.preventDefault();
-    const target =
-      options.spaces.value[Math.max(0, Math.min(options.spaces.value.length - 1, current + offset))];
+    const target = options.spaces.value[clamp(current + offset, 0, options.spaces.value.length - 1)];
     if (target)
       void reveal(target.id).then(() =>
         options.root.value

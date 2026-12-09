@@ -1,3 +1,5 @@
+import { extname } from "pathe";
+
 import type { CodeTokenSpan } from "./code-highlighter-engine";
 import { createLruCache } from "./lru-cache";
 
@@ -90,7 +92,7 @@ export function normalizeCodeLanguage(raw?: string, fileName?: string): string |
     ?.trim()
     .toLowerCase()
     .replace(/^language-/u, "");
-  const fromFile = fileName?.includes(".") ? fileName.split(".").at(-1)?.toLowerCase() : undefined;
+  const fromFile = fileName ? extname(fileName).slice(1).toLowerCase() : "";
   const candidate = fromRaw || fromFile;
   if (!candidate) return undefined;
   return LANGUAGE_ALIASES[candidate] ?? candidate;

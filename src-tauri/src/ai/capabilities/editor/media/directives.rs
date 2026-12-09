@@ -1,9 +1,8 @@
-use percent_encoding::percent_decode_str;
+use url::Url;
 
 use crate::ai::contracts::{ImageAspectRatio, VideoAspectRatio};
 use crate::documents::markdown_media;
 
-const MEDIA_DIRECTIVE_SCHEME: &str = "knovum-gen://";
 pub(super) const MAX_GENERATED_MEDIA_PER_TURN: usize = 16;
 const MAX_PROMPT_CHARS: usize = 1_500;
 /// The clip lengths an article may ask for. Which lengths one model generates
@@ -82,22 +81,19 @@ pub(crate) fn collect_directives(markdown: &str) -> Vec<MediaGenerationDirective
 }
 
 pub(crate) fn parse_directive(dest_url: &str) -> Option<MediaGenerationDirective> {
-    let rest = dest_url.trim().strip_prefix(MEDIA_DIRECTIVE_SCHEME)?;
-    let (host, query) = rest.split_once('?')?;
-    let kind = EditorMediaKind::from_host(host)?;
+    let url = Url::parse(dest_url.trim()).ok()?;
+    if url.scheme() != "knovum-gen" || !url.path().is_empty() {
+        return None;
+    }
+    let kind = url.host_str().and_then(EditorMediaKind::from_host)?;
 
     let mut prompt = None;
     let mut aspect = None;
     let mut duration_seconds = DEFAULT_VIDEO_DURATION_SECONDS;
 
-    for pair in query.split('&') {
-        let Some((key, value)) = pair.split_once('=') else {
-            continue;
-        };
-        let normalized = value.replace('+', " ");
-        let decoded = percent_decode_str(&normalized).decode_utf8().ok()?;
-        let trimmed = decoded.trim();
-        match key {
+    for (key, value) in url.query_pairs() {
+        let trimmed = value.trim();
+        match key.as_ref() {
             "prompt" if !trimmed.is_empty() => {
                 prompt = Some(trimmed.chars().take(MAX_PROMPT_CHARS).collect::<String>());
             }

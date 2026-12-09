@@ -4,7 +4,7 @@
 //! `ai::contracts`: an Action offers them, a model's spec says which of them
 //! that model honours, and the shared capability refuses the rest.
 
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 
 use schemars::{schema_for, JsonSchema};
 use serde::Deserialize;
@@ -42,17 +42,17 @@ struct VideoParameters {
 }
 
 pub(crate) fn image() -> &'static Value {
-    static SCHEMA: OnceLock<Value> = OnceLock::new();
-    SCHEMA.get_or_init(|| {
+    static SCHEMA: LazyLock<Value> = LazyLock::new(|| {
         serde_json::to_value(schema_for!(ImageParameters))
             .expect("Space Action schema must serialize")
-    })
+    });
+    &SCHEMA
 }
 
 pub(crate) fn video() -> &'static Value {
-    static SCHEMA: OnceLock<Value> = OnceLock::new();
-    SCHEMA.get_or_init(|| {
+    static SCHEMA: LazyLock<Value> = LazyLock::new(|| {
         serde_json::to_value(schema_for!(VideoParameters))
             .expect("Space Action schema must serialize")
-    })
+    });
+    &SCHEMA
 }

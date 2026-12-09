@@ -1,4 +1,5 @@
 import type { Editor } from "@tiptap/vue-3";
+import { useRafFn } from "@vueuse/core";
 import { onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
 
 import { moveTopLevelBlockToIndex } from "../tiptap-block-actions";
@@ -21,11 +22,6 @@ const DRAG_THRESHOLD_PX = 4;
 const EDGE_SCROLL_ZONE = 56;
 const EDGE_SCROLL_STEP = 10;
 
-function cancelRaf(id: number | null): null {
-  if (id !== null) cancelAnimationFrame(id);
-  return null;
-}
-
 export function useSpaceTiptapBlockDrag(options: {
   readonly editor: Readonly<Ref<Editor>>;
   readonly proseHost: Readonly<Ref<HTMLElement | null>>;
@@ -40,10 +36,23 @@ export function useSpaceTiptapBlockDrag(options: {
   const ghost = shallowRef<BlockDragGhost | null>(null);
 
   let dragStart: { x: number; y: number; block: TopLevelBlockMetric } | null = null;
-  let scrollRafId: number | null = null;
-  let hoverRafId: number | null = null;
   let pendingHoverY = 0;
   let latestClientY = 0;
+
+  const hoverRaf = useRafFn(
+    () => {
+      if (isGutterSuppressed()) return hideHovered();
+      const host = options.proseHost.value;
+      if (!host) return;
+      const rect = host.getBoundingClientRect();
+      const yInHost = pendingHoverY - rect.top;
+      hovered.value =
+        yInHost < -4 || yInHost > rect.height + 4
+          ? null
+          : hitTestHoveredBlock(measureTopLevelBlocks(options.editor.value, host), yInHost);
+    },
+    { immediate: false, once: true },
+  );
 
   function updateDragTarget(clientX: number, clientY: number) {
     latestClientY = clientY;
@@ -54,21 +63,23 @@ export function useSpaceTiptapBlockDrag(options: {
     ghost.value = { x: clientX + 14, y: clientY - 12, label: dragStart.block.label };
   }
 
-  function stepAutoScroll() {
-    const root = options.scrollRoot.value;
-    if (!dragging.value || !root) {
-      scrollRafId = null;
-      return;
-    }
-    const rect = root.getBoundingClientRect();
-    if (latestClientY < rect.top + EDGE_SCROLL_ZONE) root.scrollTop -= EDGE_SCROLL_STEP;
-    else if (latestClientY > rect.bottom - EDGE_SCROLL_ZONE) root.scrollTop += EDGE_SCROLL_STEP;
-    if (ghost.value) updateDragTarget(ghost.value.x - 14, latestClientY);
-    scrollRafId = requestAnimationFrame(stepAutoScroll);
-  }
+  const autoScrollRaf = useRafFn(
+    () => {
+      const root = options.scrollRoot.value;
+      if (!dragging.value || !root) {
+        autoScrollRaf.pause();
+        return;
+      }
+      const rect = root.getBoundingClientRect();
+      if (latestClientY < rect.top + EDGE_SCROLL_ZONE) root.scrollTop -= EDGE_SCROLL_STEP;
+      else if (latestClientY > rect.bottom - EDGE_SCROLL_ZONE) root.scrollTop += EDGE_SCROLL_STEP;
+      if (ghost.value) updateDragTarget(ghost.value.x - 14, latestClientY);
+    },
+    { immediate: false },
+  );
 
   function clearDrag() {
-    scrollRafId = cancelRaf(scrollRafId);
+    autoScrollRaf.pause();
     globalThis.removeEventListener("pointermove", onWindowPointerMove);
     globalThis.removeEventListener("pointerup", onWindowPointerUp);
     globalThis.removeEventListener("pointercancel", clearDrag);
@@ -94,7 +105,7 @@ export function useSpaceTiptapBlockDrag(options: {
       dragging.value = true;
       menuOpen.value = false;
       setBlockDragSource(options.editor.value, dragStart.block.pos);
-      scrollRafId = requestAnimationFrame(stepAutoScroll);
+      autoScrollRaf.resume();
     }
     if (dragging.value) updateDragTarget(event.clientX, event.clientY);
   }
@@ -117,7 +128,7 @@ export function useSpaceTiptapBlockDrag(options: {
   function onHandlePointerDown(event: PointerEvent) {
     if (event.button !== 0 || !hovered.value || !options.editor.value.isEditable) return;
     event.preventDefault();
-    hoverRafId = cancelRaf(hoverRafId);
+    hoverRaf.pause();
     dragStart = { x: event.clientX, y: event.clientY, block: hovered.value };
     globalThis.addEventListener("pointermove", onWindowPointerMove, { passive: true });
     globalThis.addEventListener("pointerup", onWindowPointerUp);
@@ -137,26 +148,14 @@ export function useSpaceTiptapBlockDrag(options: {
   }
 
   function hideHovered() {
-    hoverRafId = cancelRaf(hoverRafId);
+    hoverRaf.pause();
     if (!menuOpen.value && !dragging.value) hovered.value = null;
   }
 
   function onHostPointerMove(event: PointerEvent) {
     if (isGutterSuppressed()) return hideHovered();
     pendingHoverY = event.clientY;
-    if (hoverRafId !== null) return;
-    hoverRafId = requestAnimationFrame(() => {
-      hoverRafId = null;
-      if (isGutterSuppressed()) return hideHovered();
-      const host = options.proseHost.value;
-      if (!host) return;
-      const rect = host.getBoundingClientRect();
-      const yInHost = pendingHoverY - rect.top;
-      hovered.value =
-        yInHost < -4 || yInHost > rect.height + 4
-          ? null
-          : hitTestHoveredBlock(measureTopLevelBlocks(options.editor.value, host), yInHost);
-    });
+    hoverRaf.resume();
   }
 
   watch(
@@ -179,7 +178,6 @@ export function useSpaceTiptapBlockDrag(options: {
     if (!open) locked.value = null;
   });
   onBeforeUnmount(() => {
-    hoverRafId = cancelRaf(hoverRafId);
     clearDrag();
     setBlockMenuHighlight(options.editor.value, null);
   });

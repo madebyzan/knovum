@@ -1,3 +1,4 @@
+import { uniq } from "es-toolkit";
 import type { Ref } from "vue";
 
 import type { RelationKind } from "../../../../shared/contracts/generated/spaces/RelationKind";
@@ -41,7 +42,7 @@ export function buildSceneViewProjection(
     : contentNodeIdsWithin(scene.focusStructureNodeIds, createStructureIndex(editSnapshot.structure));
   return {
     activeSceneId: scene.id,
-    canvasFocusIds: [...new Set(dynamicIds)],
+    canvasFocusIds: uniq(dynamicIds),
     relationKindFilter: [...scene.relationKinds],
     relationStatusFilter: [...scene.relationStatuses],
     savedQueryFilter: snapshotSpaceQueryFilter(filter),

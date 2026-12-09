@@ -1,5 +1,6 @@
+import { useMutationObserver } from "@vueuse/core";
 import type { MarkdownIt } from "markdown-it";
-import { onScopeDispose, watchEffect, type ShallowRef } from "vue";
+import { onScopeDispose, shallowRef, watchEffect, type ShallowRef } from "vue";
 
 import {
   createMarkdownRenderer,
@@ -49,26 +50,24 @@ export function useMarkdownPaint(
   let render = createMarkdownStream(md);
   let painted = 0;
   let open: ChildNode[] = [];
-  let themeObserver: MutationObserver | undefined;
+  const hasMermaid = shallowRef(false);
 
   function clear(element: HTMLElement) {
     cleanupRichPreviewContainer(element);
     element.replaceChildren();
     painted = 0;
     open = [];
+    hasMermaid.value = false;
   }
 
-  function ensureThemeObserver() {
-    if (themeObserver) return;
-    themeObserver = new MutationObserver(() => {
+  useMutationObserver(
+    () => (hasMermaid.value ? document.documentElement : null),
+    () => {
       const element = root.value;
       if (element) void hydrateRichPreviewContainer(element);
-    });
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-  }
+    },
+    { attributes: true, attributeFilter: ["data-theme"] },
+  );
 
   function paint(element: HTMLElement, frame: MarkdownFrame, unclosedFence: boolean) {
     if (frame.restarted) clear(element);
@@ -84,7 +83,7 @@ export function useMarkdownPaint(
     const hasHydratableMermaid = [...element.querySelectorAll("pre > code.language-mermaid")].some(
       (code) => !code.parentElement || !skipMermaidNodes?.has(code.parentElement),
     );
-    if (hasHydratableMermaid) ensureThemeObserver();
+    if (hasHydratableMermaid) hasMermaid.value = true;
   }
 
   watchEffect(
@@ -105,7 +104,6 @@ export function useMarkdownPaint(
   );
 
   onScopeDispose(() => {
-    themeObserver?.disconnect();
     if (root.value) cleanupRichPreviewContainer(root.value);
   });
 }

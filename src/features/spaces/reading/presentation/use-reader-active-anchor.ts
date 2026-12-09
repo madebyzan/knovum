@@ -1,5 +1,5 @@
-import { useEventListener } from "@vueuse/core";
-import { computed, nextTick, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
+import { useEventListener, useRafFn } from "@vueuse/core";
+import { computed, nextTick, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import {
   headingActivationLine,
@@ -52,10 +52,8 @@ export function useReaderActiveAnchor(options: ReaderActiveAnchorOptions) {
   const validList = computed(() => toValue(options.validIds));
   const validSet = computed(() => new Set(validList.value));
   let pinnedId: string | undefined;
-  let frameId: number | undefined;
 
   function sync() {
-    frameId = undefined;
     if (pinnedId !== undefined || (options.enabled !== undefined && !toValue(options.enabled))) return;
     const host = toValue(options.scroller);
     const valid = validList.value;
@@ -63,9 +61,10 @@ export function useReaderActiveAnchor(options: ReaderActiveAnchorOptions) {
     if (activeId.value !== resolved) activeId.value = resolved;
   }
 
+  const syncRaf = useRafFn(sync, { immediate: false, once: true });
+
   function scheduleSync() {
-    if (pinnedId !== undefined || frameId !== undefined) return;
-    frameId = requestAnimationFrame(sync);
+    if (pinnedId === undefined) syncRaf.resume();
   }
 
   function releasePin() {
@@ -99,10 +98,6 @@ export function useReaderActiveAnchor(options: ReaderActiveAnchorOptions) {
     },
     { immediate: true, flush: "post" },
   );
-
-  onBeforeUnmount(() => {
-    if (frameId !== undefined) cancelAnimationFrame(frameId);
-  });
 
   return { activeId, scrollTo, sync };
 }

@@ -5,7 +5,7 @@ mod recognition;
 mod recognition_reading;
 mod visual;
 
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, LazyLock};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -141,21 +141,19 @@ async fn execute(
 }
 
 pub(super) fn try_acquire_lane(job_type: EnrichmentJobType) -> Option<OwnedSemaphorePermit> {
-    static ANALYSIS: OnceLock<Arc<Semaphore>> = OnceLock::new();
-    static MEDIA: OnceLock<Arc<Semaphore>> = OnceLock::new();
-    static VISUAL: OnceLock<Arc<Semaphore>> = OnceLock::new();
-    static DOCUMENT: OnceLock<Arc<Semaphore>> = OnceLock::new();
-    static RECOGNITION: OnceLock<Arc<Semaphore>> = OnceLock::new();
+    static ANALYSIS: LazyLock<Arc<Semaphore>> = LazyLock::new(|| Arc::new(Semaphore::new(1)));
+    static MEDIA: LazyLock<Arc<Semaphore>> = LazyLock::new(|| Arc::new(Semaphore::new(1)));
+    static VISUAL: LazyLock<Arc<Semaphore>> = LazyLock::new(|| Arc::new(Semaphore::new(1)));
+    static DOCUMENT: LazyLock<Arc<Semaphore>> = LazyLock::new(|| Arc::new(Semaphore::new(1)));
+    static RECOGNITION: LazyLock<Arc<Semaphore>> = LazyLock::new(|| Arc::new(Semaphore::new(1)));
     let semaphore = match job_type {
-        EnrichmentJobType::AnalyzeMedia => ANALYSIS.get_or_init(|| Arc::new(Semaphore::new(1))),
+        EnrichmentJobType::AnalyzeMedia => &ANALYSIS,
         EnrichmentJobType::TranscribeMedia
         | EnrichmentJobType::AlignMediaTranscript
-        | EnrichmentJobType::DiarizeMediaTranscript => {
-            MEDIA.get_or_init(|| Arc::new(Semaphore::new(1)))
-        }
-        EnrichmentJobType::ParseDocument => DOCUMENT.get_or_init(|| Arc::new(Semaphore::new(1))),
-        EnrichmentJobType::RecognizeText => RECOGNITION.get_or_init(|| Arc::new(Semaphore::new(1))),
-        EnrichmentJobType::AnalyzeVisual => VISUAL.get_or_init(|| Arc::new(Semaphore::new(1))),
+        | EnrichmentJobType::DiarizeMediaTranscript => &MEDIA,
+        EnrichmentJobType::ParseDocument => &DOCUMENT,
+        EnrichmentJobType::RecognizeText => &RECOGNITION,
+        EnrichmentJobType::AnalyzeVisual => &VISUAL,
     };
-    semaphore.clone().try_acquire_owned().ok()
+    Arc::clone(semaphore).try_acquire_owned().ok()
 }

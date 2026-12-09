@@ -88,11 +88,7 @@ fn text(output: &Captured) -> String {
     }
     let mut truncated = output.truncated;
     if text.len() > MAX_OUTPUT_BYTES {
-        let mut end = MAX_OUTPUT_BYTES;
-        while !text.is_char_boundary(end) {
-            end -= 1;
-        }
-        text.truncate(end);
+        text.truncate(text.floor_char_boundary(MAX_OUTPUT_BYTES));
         truncated = true;
     }
     if truncated {

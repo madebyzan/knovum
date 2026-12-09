@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 import { CANVAS_CONTENT_MIN_ZOOM, CANVAS_REFERENCE_ZOOM } from "./canvas-zoom";
 import type { CanvasNodeFrame } from "./schema/document";
 
@@ -15,7 +17,7 @@ export function canvasChromeMetrics(zoom: number) {
   const visualScale = Math.sqrt(displayScale);
   const resizeScreenDiameter = Math.max(RESIZE_HANDLE_MIN_DIAMETER, RESIZE_HANDLE_DIAMETER * visualScale);
   const resizeScreenStrokeWidth = 1 + 0.5 * visualScale;
-  const resizeScreenHitWidth = Math.min(RESIZE_HANDLE_HIT_WIDTH, Math.max(8, resizeScreenDiameter + 6));
+  const resizeScreenHitWidth = clamp(resizeScreenDiameter + 6, 8, RESIZE_HANDLE_HIT_WIDTH);
   const connectorScale = 0.78 + 0.22 * visualScale;
   const relationScale = 0.65 + 0.35 * visualScale;
 

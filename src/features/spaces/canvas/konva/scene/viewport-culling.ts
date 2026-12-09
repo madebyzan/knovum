@@ -1,3 +1,4 @@
+import { clamp } from "es-toolkit";
 import RBush, { type BBox } from "rbush";
 
 import { canvasFrameBounds } from "../../core/canvas-snap-geometry";
@@ -36,7 +37,7 @@ const LEAD_SAMPLES = 2;
 const MAX_LEAD_PX = 960;
 
 function lead(screenDelta: number) {
-  return Math.min(Math.max(screenDelta, 0) * LEAD_SAMPLES, MAX_LEAD_PX);
+  return clamp(screenDelta * LEAD_SAMPLES, 0, MAX_LEAD_PX);
 }
 
 /**

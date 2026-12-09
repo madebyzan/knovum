@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from "@tiptap/vue-3";
+import { clamp } from "es-toolkit";
 import { computed, onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -64,10 +65,7 @@ function onSplitResizeCancel() {
 function onSplitResizeMove(event: PointerEvent) {
   if (!dragState || !hostRef.value) return;
   const deltaPct = ((event.clientX - dragState.startX) / dragState.width) * 100 * dragState.sign;
-  const next = Math.max(
-    MIN_SPLIT_RATIO,
-    Math.min(MAX_SPLIT_RATIO, Math.round(dragState.startRatio + deltaPct)),
-  );
+  const next = clamp(Math.round(dragState.startRatio + deltaPct), MIN_SPLIT_RATIO, MAX_SPLIT_RATIO);
   dragState.latest = next;
   hostRef.value.style.setProperty("--split-ratio", `${next}%`);
 }

@@ -1,3 +1,5 @@
+import { uniq } from "es-toolkit";
+
 import type { SpaceMediaTranscript } from "../../model/media/transcript";
 import { DIALOGUE_PAUSE_SPLIT_THRESHOLD_MS } from "../video-dubbing/video-transcript-splitter";
 
@@ -31,7 +33,7 @@ export function speakerReferences(transcript: SpaceMediaTranscript, maxMs: numbe
     const previous = best.get(turn.speakerId);
     if (!previous || length(reference) > length(previous)) best.set(turn.speakerId, reference);
   }
-  const order = [...new Set(transcript.segments.flatMap((segment) => segment.speakerId ?? []))];
+  const order = uniq(transcript.segments.flatMap((segment) => segment.speakerId ?? []));
   return order.flatMap((speakerId) => best.get(speakerId) ?? []);
 }
 

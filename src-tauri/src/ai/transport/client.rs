@@ -1,4 +1,4 @@
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 use std::time::Duration;
 
 fn base_builder() -> reqwest::ClientBuilder {
@@ -22,23 +22,23 @@ fn base_builder() -> reqwest::ClientBuilder {
 
 /// Request/response HTTP client with a 3-minute total timeout for non-streaming AI calls.
 pub fn http_client() -> &'static reqwest::Client {
-    static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
-    CLIENT.get_or_init(|| {
+    static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
         base_builder()
             .timeout(Duration::from_secs(180))
             .build()
             .expect("the static AI HTTP client configuration must be valid")
-    })
+    });
+    &CLIENT
 }
 
 /// Streaming HTTP client bounded by per-read idle timeout (3 minutes without new bytes) rather
 /// than total elapsed time, so active long-form or deep-reasoning streams are never cut off mid-turn.
 pub fn streaming_http_client() -> &'static reqwest::Client {
-    static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
-    CLIENT.get_or_init(|| {
+    static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
         base_builder()
             .read_timeout(Duration::from_secs(180))
             .build()
             .expect("the static AI streaming HTTP client configuration must be valid")
-    })
+    });
+    &CLIENT
 }

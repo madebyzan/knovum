@@ -1,4 +1,5 @@
-import { nextTick, onScopeDispose, ref, watch, type ShallowRef } from "vue";
+import { useRafFn } from "@vueuse/core";
+import { nextTick, ref, watch, type ShallowRef } from "vue";
 
 import { activeHeadingFromScroll, type spaceTiptapHeadings } from "./tiptap-outline";
 
@@ -16,13 +17,12 @@ export function useHeadingNavigation(
   headings: () => ReturnType<typeof spaceTiptapHeadings>,
 ) {
   const activeHeadingId = ref<string>();
-  let scrollFrame = 0;
-  const syncActiveHeading = () => {
-    globalThis.cancelAnimationFrame(scrollFrame);
-    scrollFrame = globalThis.requestAnimationFrame(() => {
+  const syncRaf = useRafFn(
+    () => {
       activeHeadingId.value = activeHeadingFromScroll(editor(), headings(), scrollRoot.value ?? undefined);
-    });
-  };
+    },
+    { immediate: false, once: true },
+  );
   const revealHeading = (position: number) => {
     const root = scrollRoot.value;
     const target = headingElement(editor(), position);
@@ -30,7 +30,6 @@ export function useHeadingNavigation(
     const top = root.scrollTop + target.getBoundingClientRect().top - root.getBoundingClientRect().top - 72;
     root.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   };
-  watch(headings, () => void nextTick(syncActiveHeading));
-  onScopeDispose(() => globalThis.cancelAnimationFrame(scrollFrame));
-  return { activeHeadingId, revealHeading, syncActiveHeading };
+  watch(headings, () => void nextTick(() => syncRaf.resume()));
+  return { activeHeadingId, revealHeading, syncActiveHeading: () => syncRaf.resume() };
 }

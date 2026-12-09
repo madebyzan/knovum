@@ -1,4 +1,5 @@
 import { info as logInfo, warn as logWarn } from "@tauri-apps/plugin-log";
+import { basename } from "pathe";
 
 import { decodeAppError } from "../../../../foundation/errors/app-error";
 import { formatErrorDiagnostic } from "../../../../foundation/errors/error-format";
@@ -97,7 +98,7 @@ function arrivingMedia(input: MediaSourceImportInput, assetPath: string): SpaceM
   const common = {
     title: arrivingTitle(input.url),
     assetPath,
-    fileName: assetPath.split(/[/\\]/u).at(-1) ?? input.kind,
+    fileName: basename(assetPath) || input.kind,
     processingState: "importing",
   } as const;
   return input.kind === "audio" ? { kind: "audio", ...common } : { kind: "video", ...common };

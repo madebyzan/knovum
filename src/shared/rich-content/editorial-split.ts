@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 import { formatDirectiveAttrs } from "./markdown-directives";
 
 export type EditorialSplitSide = "left" | "right";
@@ -18,7 +20,7 @@ export function normalizeSplitAlign(value: unknown): EditorialSplitAlign {
 export function normalizeSplitRatio(value: unknown): number {
   const num = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(num)) return DEFAULT_SPLIT_RATIO;
-  return Math.max(MIN_SPLIT_RATIO, Math.min(MAX_SPLIT_RATIO, Math.round(num)));
+  return clamp(Math.round(num), MIN_SPLIT_RATIO, MAX_SPLIT_RATIO);
 }
 
 export function formatSplitDirectiveHeader(

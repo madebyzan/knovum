@@ -1,5 +1,6 @@
+import { useTimeoutFn } from "@vueuse/core";
 import { clamp } from "es-toolkit";
-import { computed, inject, onScopeDispose, ref, watch, type Ref } from "vue";
+import { computed, inject, ref, watch, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { useTaskStore } from "../../../../../../foundation/tasks/task-store";
@@ -101,13 +102,13 @@ export function useCanvasMediaStatus(options: {
 
   const completedFlash = ref(false);
   const cancellingLocally = ref(false);
-  let completeTimer: ReturnType<typeof setTimeout> | undefined;
-
-  function clearCompleteTimer() {
-    if (!completeTimer) return;
-    clearTimeout(completeTimer);
-    completeTimer = undefined;
-  }
+  const completeHoldTimeout = useTimeoutFn(
+    () => {
+      completedFlash.value = false;
+    },
+    COMPLETE_HOLD_MS,
+    { immediate: false },
+  );
 
   const isActivelyWorking = computed(
     () =>
@@ -130,24 +131,18 @@ export function useCanvasMediaStatus(options: {
   watch([isActivelyWorking, () => liveState.value?.tone], ([active, tone], [wasActive]) => {
     if (active) {
       completedFlash.value = false;
-      clearCompleteTimer();
+      completeHoldTimeout.stop();
       return;
     }
     if (wasActive && tone !== "failed" && tone !== "warning" && !cancellingLocally.value) {
       completedFlash.value = true;
-      clearCompleteTimer();
-      completeTimer = globalThis.setTimeout(() => {
-        completedFlash.value = false;
-        completeTimer = undefined;
-      }, COMPLETE_HOLD_MS);
+      completeHoldTimeout.start();
     } else if (tone === "failed" || tone === "warning") {
       completedFlash.value = false;
-      clearCompleteTimer();
+      completeHoldTimeout.stop();
     }
     cancellingLocally.value = false;
   });
-
-  onScopeDispose(clearCompleteTimer);
 
   const status = computed<MediaStatusView | undefined>(() => {
     if (liveState.value && liveState.value.tone !== "editor") return liveState.value;

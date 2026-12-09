@@ -1,4 +1,5 @@
 import { useResizeObserver } from "@vueuse/core";
+import { clamp } from "es-toolkit";
 import { computed, onScopeDispose, shallowRef, watch, type ShallowRef } from "vue";
 
 import { createStageEditing, type StageTarget } from "../stage/stage-editing";
@@ -87,11 +88,11 @@ export function useVideoStage(editor: VideoEditor, { viewport, container }: Vide
     })),
     zoomBy(factor: number) {
       const current = fitted.value ? fitScale.value : zoom.value;
-      zoom.value = Math.min(ZOOM_RANGE.max, Math.max(ZOOM_RANGE.min, current * factor));
+      zoom.value = clamp(current * factor, ZOOM_RANGE.min, ZOOM_RANGE.max);
       fitted.value = false;
     },
     setZoom(target: number) {
-      zoom.value = Math.min(ZOOM_RANGE.max, Math.max(ZOOM_RANGE.min, target));
+      zoom.value = clamp(target, ZOOM_RANGE.min, ZOOM_RANGE.max);
       fitted.value = false;
     },
     fit() {

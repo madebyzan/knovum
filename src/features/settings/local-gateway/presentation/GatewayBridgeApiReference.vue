@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Check, ChevronDown, ChevronRight, Copy } from "@lucide/vue";
-import { onUnmounted, ref } from "vue";
+import { useTimeoutFn } from "@vueuse/core";
+import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
@@ -17,11 +18,13 @@ const { t } = useI18n();
 const expandedId = ref<LocalBridgeEndpointGuide["id"] | null>("captures");
 const copiedCurlId = ref<string | null>(null);
 const { copy } = useClipboardCopy();
-let copiedTimer: ReturnType<typeof setTimeout> | undefined;
-
-onUnmounted(() => {
-  if (copiedTimer !== undefined) clearTimeout(copiedTimer);
-});
+const { start: scheduleResetCopied } = useTimeoutFn(
+  (endpointId: string) => {
+    if (copiedCurlId.value === endpointId) copiedCurlId.value = null;
+  },
+  1500,
+  { immediate: false },
+);
 
 const AUTH_LABEL_KEYS: Record<LocalBridgeAuthMode, string> = {
   bearer: "settings.localGateway.snippets.endpoints.authBearer",
@@ -36,10 +39,7 @@ function toggle(id: LocalBridgeEndpointGuide["id"]) {
 async function copyCurl(endpoint: LocalBridgeEndpointGuide) {
   await copy(endpoint.curlCommand);
   copiedCurlId.value = endpoint.id;
-  if (copiedTimer !== undefined) clearTimeout(copiedTimer);
-  copiedTimer = setTimeout(() => {
-    if (copiedCurlId.value === endpoint.id) copiedCurlId.value = null;
-  }, 1500);
+  scheduleResetCopied(endpoint.id);
 }
 </script>
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { clamp } from "es-toolkit";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -28,7 +29,7 @@ const backgroundPresets = computed(() => [
 ]);
 function clampedGain(raw: string): number {
   const parsed = Number(raw);
-  return Number.isFinite(parsed) ? Math.min(6, Math.max(-30, parsed)) : 0;
+  return Number.isFinite(parsed) ? clamp(parsed, -30, 6) : 0;
 }
 function updateMixSetting(field: "retainOriginalTrack" | "preserveOriginalOutsideDialogue", value: boolean) {
   config.value = { ...config.value, [field]: value };

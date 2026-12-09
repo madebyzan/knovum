@@ -1,3 +1,4 @@
+import { minBy } from "es-toolkit";
 import { ALL_FORMATS, Input, UrlSource } from "mediabunny";
 
 import { versionedMediaSource } from "../../../foundation/media/media-element-source";
@@ -17,9 +18,7 @@ export interface MeasuredMaterial {
 
 function classify(rate: number) {
   if (!Number.isFinite(rate) || rate <= 0) return undefined;
-  return SUPPORTED.reduce((closest, candidate) =>
-    Math.abs(candidate - rate) < Math.abs(closest - rate) ? candidate : closest,
-  );
+  return minBy(SUPPORTED, (candidate) => Math.abs(candidate - rate));
 }
 
 async function measureImage(node: VideoMaterialNode, url: string, signal: AbortSignal) {
