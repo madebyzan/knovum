@@ -100,7 +100,7 @@ pub(crate) fn authorize_media_source(
     app: &tauri::AppHandle,
     source: &Path,
 ) -> Result<PathBuf, String> {
-    let canonical = source.canonicalize().map_err(|error| error.to_string())?;
+    let canonical = dunce::canonicalize(source).map_err(|error| error.to_string())?;
     let assets = dunce::canonicalize(asset_directory(app)?).map_err(|error| error.to_string())?;
     let owned_by_a_space = canonical != assets && canonical.starts_with(&assets);
     // The user-granted scope holds the path the dialog or drop reported, which is not always the

@@ -3,7 +3,7 @@ use std::{
     fs::{self, File, OpenOptions},
     io::Write,
     path::PathBuf,
-    sync::{Mutex, OnceLock},
+    sync::{LazyLock, Mutex},
 };
 
 use serde::Serialize;
@@ -14,7 +14,8 @@ use super::{
     format::{extension_for_mime, validate_container},
 };
 
-static SESSIONS: OnceLock<Mutex<HashMap<String, RecordingSession>>> = OnceLock::new();
+static SESSIONS: LazyLock<Mutex<HashMap<String, RecordingSession>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
 
 struct RecordingSession {
     file: File,
@@ -161,7 +162,6 @@ pub fn cleanup_stale(app: &tauri::AppHandle) -> Result<(), String> {
 fn session_map() -> Result<std::sync::MutexGuard<'static, HashMap<String, RecordingSession>>, String>
 {
     SESSIONS
-        .get_or_init(|| Mutex::new(HashMap::new()))
         .lock()
         .map_err(|_| "Audio recording session state is unavailable".to_owned())
 }

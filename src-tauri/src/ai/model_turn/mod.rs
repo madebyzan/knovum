@@ -9,30 +9,30 @@ use crate::ai::{
 };
 use crate::foundation::app_error::AppResult;
 
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 
 use genai::{adapter::AdapterKind, Client};
 use tokio_util::sync::CancellationToken;
 
 /// Shared genai client backed by Knovum's pooled, timeout-bounded, redirect-hardened HTTP client.
 pub(crate) fn genai_client() -> &'static Client {
-    static CLIENT: OnceLock<Client> = OnceLock::new();
-    CLIENT.get_or_init(|| {
+    static CLIENT: LazyLock<Client> = LazyLock::new(|| {
         Client::builder()
             .with_reqwest(crate::ai::transport::http_client().clone())
             .build()
-    })
+    });
+    &CLIENT
 }
 
 /// Shared genai client for streaming turns: enforces connect + per-read idle timeouts without
 /// capping total stream duration while tokens keep flowing.
 pub(crate) fn genai_streaming_client() -> &'static Client {
-    static CLIENT: OnceLock<Client> = OnceLock::new();
-    CLIENT.get_or_init(|| {
+    static CLIENT: LazyLock<Client> = LazyLock::new(|| {
         Client::builder()
             .with_reqwest(crate::ai::transport::streaming_http_client().clone())
             .build()
-    })
+    });
+    &CLIENT
 }
 
 static OPENAI: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::OpenAI);

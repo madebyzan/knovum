@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowLeft, ArrowRight, RotateCw } from "@lucide/vue";
-import { useEventListener, useResizeObserver } from "@vueuse/core";
+import { useEventListener, useRafFn, useResizeObserver } from "@vueuse/core";
 import { computed, inject, onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -38,7 +38,6 @@ const workspaceVisible = inject(overlayScopeVisibleKey, undefined);
 const slotRef = useTemplateRef<HTMLDivElement>("slot");
 const failure = shallowRef<string>();
 const opened = shallowRef(false);
-let frameId: number | undefined;
 let syncToken = 0;
 let lastLayoutSignature = "";
 let loadedSourceKey = "";
@@ -112,13 +111,15 @@ async function syncWebview() {
   }
 }
 
-function scheduleBoundsSync() {
-  if (!isVisible.value) return;
-  if (frameId !== undefined) cancelAnimationFrame(frameId);
-  frameId = requestAnimationFrame(() => {
-    frameId = undefined;
+const boundsRaf = useRafFn(
+  () => {
     void syncWebview();
-  });
+  },
+  { immediate: false, once: true },
+);
+
+function scheduleBoundsSync() {
+  if (isVisible.value) boundsRaf.resume();
 }
 
 async function navigate(action: ReaderWebviewNavigation) {
@@ -147,7 +148,6 @@ watch(
 );
 
 onBeforeUnmount(() => {
-  if (frameId !== undefined) cancelAnimationFrame(frameId);
   syncToken += 1;
   opened.value = false;
   loadedSourceKey = "";

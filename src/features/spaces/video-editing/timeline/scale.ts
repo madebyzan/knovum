@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 const MIN_PX_PER_SECOND = 2;
 export const MAX_PX_PER_SECOND = 480;
 /** Horizontal gutter so the playhead cap and 00:00 tick are never clipped at the scroll edge. */
@@ -10,7 +12,7 @@ const TICK_STEPS_MS = [
 ];
 
 export function clampPxPerSecond(value: number) {
-  return Math.min(MAX_PX_PER_SECOND, Math.max(MIN_PX_PER_SECOND, value));
+  return clamp(value, MIN_PX_PER_SECOND, MAX_PX_PER_SECOND);
 }
 
 /** Scale that shows the whole project inside the viewport. */

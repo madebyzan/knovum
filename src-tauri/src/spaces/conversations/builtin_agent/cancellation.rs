@@ -1,12 +1,14 @@
 use std::{
     collections::HashMap,
-    sync::{Mutex, OnceLock},
+    sync::{LazyLock, Mutex},
 };
 
 use tokio_util::sync::CancellationToken;
 
-static ACTIVE: OnceLock<Mutex<HashMap<String, CancellationToken>>> = OnceLock::new();
-static CHANGES: OnceLock<tokio::sync::watch::Sender<u64>> = OnceLock::new();
+static ACTIVE: LazyLock<Mutex<HashMap<String, CancellationToken>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+static CHANGES: LazyLock<tokio::sync::watch::Sender<u64>> =
+    LazyLock::new(|| tokio::sync::watch::channel(0).0);
 
 pub(super) fn register(run_id: &str) -> Result<CancellationToken, String> {
     let token = CancellationToken::new();
@@ -39,7 +41,7 @@ pub(super) fn remove(run_id: &str) {
 }
 
 fn changes() -> &'static tokio::sync::watch::Sender<u64> {
-    CHANGES.get_or_init(|| tokio::sync::watch::channel(0).0)
+    &CHANGES
 }
 
 pub(super) async fn wait_idle(run_id: &str) -> Result<(), String> {
@@ -60,5 +62,5 @@ pub(super) async fn wait_idle(run_id: &str) -> Result<(), String> {
 }
 
 fn active() -> &'static Mutex<HashMap<String, CancellationToken>> {
-    ACTIVE.get_or_init(|| Mutex::new(HashMap::new()))
+    &ACTIVE
 }

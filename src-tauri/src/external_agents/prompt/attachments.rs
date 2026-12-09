@@ -31,8 +31,7 @@ fn validate(
             if metadata.file_type().is_symlink() || !metadata.is_file() {
                 return Err(AppError::invalid("Agent attachments must be regular files"));
             }
-            let canonical = source
-                .canonicalize()
+            let canonical = dunce::canonicalize(&source)
                 .map_err(|error| AppError::invalid(format!("Cannot open attachment: {error}")))?;
             authorize(&canonical)?;
             Ok(canonical)

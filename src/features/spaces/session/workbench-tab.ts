@@ -1,3 +1,5 @@
+import { uniq } from "es-toolkit";
+
 import type { SpaceSurface } from "./space-surface";
 
 interface WorkbenchTabIdentity {
@@ -73,5 +75,5 @@ export function successorTabId(
 }
 
 export function referencedSpaceIds(tabs: readonly SpaceWorkbenchTab[]): readonly string[] {
-  return [...new Set(tabs.map(({ spaceId }) => spaceId))];
+  return uniq(tabs.map(({ spaceId }) => spaceId));
 }

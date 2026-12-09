@@ -1,11 +1,8 @@
 use std::{
-    fs::File,
-    io::Read,
     path::{Path, PathBuf},
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Runtime};
 use tokio_util::sync::CancellationToken;
 
@@ -137,19 +134,8 @@ fn audio_reference(
     let byte_length = std::fs::metadata(path)
         .map_err(|error| DictationFailure::classified("audio_capture_failed", error.to_string()))?
         .len();
-    let mut file = File::open(path)
-        .map_err(|error| DictationFailure::classified("audio_capture_failed", error.to_string()))?;
-    let mut digest = Sha256::new();
-    let mut buffer = [0_u8; 1024 * 1024];
-    loop {
-        let read = file.read(&mut buffer).map_err(|error| {
-            DictationFailure::classified("audio_capture_failed", error.to_string())
-        })?;
-        if read == 0 {
-            break;
-        }
-        digest.update(&buffer[..read]);
-    }
+    let sha256 = crate::foundation::file_revision::file_hex_digest(path)
+        .map_err(|error| DictationFailure::classified("audio_capture_failed", error))?;
     Ok(AudioFileReference {
         path: path
             .to_str()
@@ -162,7 +148,7 @@ fn audio_reference(
             .into(),
         media_type: "audio/wav".into(),
         byte_length,
-        sha256: hex::encode(digest.finalize()),
+        sha256,
         sample_rate: recording.sample_rate,
         channels: recording.channels,
         sample_format: "pcm_s16le".into(),

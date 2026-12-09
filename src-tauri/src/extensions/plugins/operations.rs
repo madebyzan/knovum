@@ -4,7 +4,7 @@ use crate::{
 };
 use std::{
     future::Future,
-    sync::{Arc, Mutex, OnceLock},
+    sync::{Arc, LazyLock, Mutex},
 };
 use tauri::ipc::Channel;
 use tokio_util::sync::CancellationToken;
@@ -17,8 +17,9 @@ struct Control {
 }
 
 fn registry() -> &'static JobRegistry<Arc<Control>> {
-    static REGISTRY: OnceLock<JobRegistry<Arc<Control>>> = OnceLock::new();
-    REGISTRY.get_or_init(|| JobRegistry::new("Plugin operation"))
+    static REGISTRY: LazyLock<JobRegistry<Arc<Control>>> =
+        LazyLock::new(|| JobRegistry::new("Plugin operation"));
+    &REGISTRY
 }
 
 pub(in crate::extensions) fn reserve_maintenance() -> Result<JobAdmissionReservation, String> {

@@ -13,26 +13,18 @@ const SILENT: [&str; 6] = ["script", "style", "svg", "iframe", "noscript", "temp
 pub(super) fn read(html: &str, output: &mut Vec<Inline>) {
     let mut rest = html;
     let mut silent: Option<String> = None;
-    while !rest.is_empty() {
-        let Some(start) = rest.find('<') else {
-            push_text(rest, silent.is_some(), output);
-            return;
-        };
-        push_text(&rest[..start], silent.is_some(), output);
-        rest = &rest[start..];
-        if let Some(comment) = rest.strip_prefix("<!--") {
+    while let Some((before, after)) = rest.split_once('<') {
+        push_text(before, silent.is_some(), output);
+        if let Some(comment) = after.strip_prefix("!--") {
             // An unterminated comment comments out the remainder.
-            rest = comment
-                .find("-->")
-                .map_or("", |end| &comment[end + "-->".len()..]);
+            rest = comment.split_once("-->").map_or("", |(_, tail)| tail);
             continue;
         }
-        let Some(end) = rest.find('>') else {
+        let Some((tag, tail)) = after.split_once('>') else {
             // An unterminated tag is markup all the way to the end, so it wraps nothing.
             return;
         };
-        let tag = &rest[1..end];
-        rest = &rest[end + 1..];
+        rest = tail;
         let closing = tag.starts_with('/');
         let name = name(tag);
         // Inside an element whose text is not prose, nothing but its own closing tag matters.
@@ -58,6 +50,9 @@ pub(super) fn read(html: &str, output: &mut Vec<Inline>) {
             "img" => push_text(&attribute(tag, "alt").unwrap_or_default(), false, output),
             _ => {}
         }
+    }
+    if !rest.is_empty() {
+        push_text(rest, silent.is_some(), output);
     }
 }
 
@@ -99,18 +94,19 @@ fn collapsed(value: &str) -> String {
 fn decoded(value: &str) -> String {
     let mut output = String::with_capacity(value.len());
     let mut rest = value;
-    while let Some(start) = rest.find('&') {
-        output.push_str(&rest[..start]);
-        rest = &rest[start..];
-        let end = rest[1..].find(';').map(|end| end + 1);
-        match end.and_then(|end| character(&rest[1..end]).map(|value| (value, end))) {
-            Some((character, end)) => {
-                output.push(character);
-                rest = &rest[end + 1..];
+    while let Some((before, after)) = rest.split_once('&') {
+        output.push_str(before);
+        match after
+            .split_once(';')
+            .and_then(|(entity, tail)| character(entity).map(|resolved| (resolved, tail)))
+        {
+            Some((resolved, tail)) => {
+                output.push(resolved);
+                rest = tail;
             }
             None => {
                 output.push('&');
-                rest = &rest[1..];
+                rest = after;
             }
         }
     }

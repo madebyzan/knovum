@@ -165,14 +165,14 @@ fn authorize_managed_output(app: &AppHandle, output: &Path) -> Result<(), String
     {
         return Err("Voice reference output path is invalid".into());
     }
-    let root = assets::asset_directory(app)?
-        .canonicalize()
-        .map_err(|error| error.to_string())?;
-    let parent = output
-        .parent()
-        .ok_or("Voice reference output has no parent directory")?
-        .canonicalize()
-        .map_err(|error| error.to_string())?;
+    let root =
+        dunce::canonicalize(assets::asset_directory(app)?).map_err(|error| error.to_string())?;
+    let parent = dunce::canonicalize(
+        output
+            .parent()
+            .ok_or("Voice reference output has no parent directory")?,
+    )
+    .map_err(|error| error.to_string())?;
     if parent == root || !parent.starts_with(&root) {
         return Err("Voice reference output leaves managed storage".into());
     }

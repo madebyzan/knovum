@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
+import { compact } from "es-toolkit";
 import { computed } from "vue";
 
 import type { VoiceLibraryRevision } from "../../shared/contracts/generated/spaces/VoiceLibraryRevision";
@@ -24,11 +25,7 @@ export function useSpeechVoices() {
     voices: computed(() => query.data.value ?? []),
     loading: query.isPending,
     creating: creation.isPending,
-    errors: computed(() =>
-      [creation.error.value, query.error.value]
-        .filter((cause): cause is Error => Boolean(cause))
-        .map(getErrorMessage),
-    ),
+    errors: computed(() => compact([creation.error.value, query.error.value]).map(getErrorMessage)),
     addPreset: creation.mutate,
     addPresetAsync: creation.mutateAsync,
   };

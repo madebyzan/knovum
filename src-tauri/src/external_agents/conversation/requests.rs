@@ -1,6 +1,6 @@
 use std::{
     collections::HashMap,
-    sync::{Mutex, OnceLock},
+    sync::{LazyLock, Mutex},
 };
 
 use tokio::sync::{mpsc, oneshot};
@@ -23,7 +23,8 @@ struct ConversationHandle {
     inactive: CancellationToken,
 }
 
-static ACTIVE: OnceLock<Mutex<HashMap<String, ConversationHandle>>> = OnceLock::new();
+static ACTIVE: LazyLock<Mutex<HashMap<String, ConversationHandle>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
 
 pub(super) fn register(
     runtime_id: &str,
@@ -114,5 +115,5 @@ fn handle(runtime_id: &str) -> AppResult<(mpsc::Sender<TurnRequest>, Cancellatio
 }
 
 fn active() -> &'static Mutex<HashMap<String, ConversationHandle>> {
-    ACTIVE.get_or_init(|| Mutex::new(HashMap::new()))
+    &ACTIVE
 }

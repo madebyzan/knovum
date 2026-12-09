@@ -1,6 +1,6 @@
 use std::{
     collections::HashMap,
-    sync::{Arc, Mutex, OnceLock},
+    sync::{Arc, LazyLock, Mutex},
 };
 
 use tokio::sync::{Mutex as AsyncMutex, OwnedMutexGuard};
@@ -51,14 +51,16 @@ impl IndexingPass {
 /// library, against which a `HashMap` entry removed on release would race with the next caller
 /// that is already waiting on it.
 fn turns() -> &'static Mutex<HashMap<String, Arc<AsyncMutex<()>>>> {
-    static TURNS: OnceLock<Mutex<HashMap<String, Arc<AsyncMutex<()>>>>> = OnceLock::new();
-    TURNS.get_or_init(|| Mutex::new(HashMap::new()))
+    static TURNS: LazyLock<Mutex<HashMap<String, Arc<AsyncMutex<()>>>>> =
+        LazyLock::new(|| Mutex::new(HashMap::new()));
+    &TURNS
 }
 
 /// The tokens a person can pull, keyed by Space id — only passes somebody asked for are in here.
 fn cancellations() -> &'static JobRegistry {
-    static CANCELLATIONS: OnceLock<JobRegistry> = OnceLock::new();
-    CANCELLATIONS.get_or_init(|| JobRegistry::new("Knowledge indexing"))
+    static CANCELLATIONS: LazyLock<JobRegistry> =
+        LazyLock::new(|| JobRegistry::new("Knowledge indexing"));
+    &CANCELLATIONS
 }
 
 fn turn_for(space_id: &str) -> Result<Arc<AsyncMutex<()>>, String> {

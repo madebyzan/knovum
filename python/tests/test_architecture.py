@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import graphlib
 import importlib.util
 import subprocess
 import sys
@@ -8,6 +9,8 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
 
 SOURCE = Path(__file__).resolve().parents[1] / "src"
 DEPENDENCIES: dict[str, dict[str, set[str]]] = {
@@ -77,27 +80,12 @@ def test_all_source_packages_have_explicit_dependency_and_test_ownership() -> No
             check_dependencies(path.read_text(), module, owner)
 
 
-def _assert_acyclic(package: str, graph: dict[str, set[str]]) -> None:
-    visiting: set[str] = set()
-    visited: set[str] = set()
-
-    def visit(node: str) -> None:
-        assert node not in visiting, f"{package}: cyclic module dependency involving {node}"
-        if node in visited:
-            return
-        visiting.add(node)
-        for dep in graph[node]:
-            visit(dep)
-        visiting.remove(node)
-        visited.add(node)
-
-    for module in graph:
-        visit(module)
-
-
 def test_declared_module_dependency_graph_is_acyclic() -> None:
     for package, graph in DEPENDENCIES.items():
-        _assert_acyclic(package, graph)
+        try:
+            graphlib.TopologicalSorter(graph).prepare()
+        except graphlib.CycleError as error:
+            pytest.fail(f"{package}: cyclic module dependency involving {error.args[1]}")
 
 
 def test_transport_and_contracts_never_import_agent_frameworks() -> None:
@@ -121,7 +109,7 @@ def test_agent_spec_covers_all_declared_provider_packages() -> None:
     assert "bundled_packages(" in spec_source, "agent.spec must derive packages dynamically from pyproject.toml"
     derived = set(bundled_packages(pyproject_path))
     for raw in deps:
-        dist = raw.split(">=")[0].split("==")[0].split("[")[0].strip().lower()
+        dist = canonicalize_name(Requirement(raw).name)
         if dist.startswith("langchain-") and dist != "langchain-core":
             import_name = dist.replace("-", "_")
             assert import_name in derived, f"bundled_packages missing provider package {import_name}"

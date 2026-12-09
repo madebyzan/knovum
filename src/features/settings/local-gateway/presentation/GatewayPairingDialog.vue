@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { AlertCircle, CheckCircle2, Clock, RefreshCw } from "@lucide/vue";
-import { computed, onUnmounted, ref, watch } from "vue";
+import { useIntervalFn } from "@vueuse/core";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { CreatePairingChallengeRequest } from "../../../../shared/contracts/generated/settings/CreatePairingChallengeRequest";
@@ -39,7 +40,13 @@ const allowedSpaceIdsDraft = ref<string[] | null>(null);
 const attempted = ref(false);
 const expiredNotice = ref(false);
 const nowMs = ref(Date.now());
-let timerId: ReturnType<typeof setInterval> | undefined;
+const countdown = useIntervalFn(
+  () => {
+    nowMs.value = Date.now();
+  },
+  1000,
+  { immediate: false },
+);
 
 watch(
   () => open.value,
@@ -51,20 +58,13 @@ watch(
       labelDraft.value = t("settings.localGateway.pairing.defaultLabel");
       accessLevelDraft.value = "capture";
       allowedSpaceIdsDraft.value = null;
-      timerId ??= setInterval(() => {
-        nowMs.value = Date.now();
-      }, 1000);
-    } else if (timerId !== undefined) {
-      clearInterval(timerId);
-      timerId = undefined;
+      countdown.resume();
+    } else {
+      countdown.pause();
     }
   },
   { immediate: true },
 );
-
-onUnmounted(() => {
-  if (timerId !== undefined) clearInterval(timerId);
-});
 
 const remainingSeconds = computed(() => {
   if (!props.challenge) return 0;

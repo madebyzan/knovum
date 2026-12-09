@@ -2,7 +2,7 @@ use std::{
     collections::HashMap,
     sync::{
         atomic::{AtomicBool, AtomicUsize, Ordering},
-        Arc, Mutex, OnceLock,
+        Arc, LazyLock, Mutex,
     },
 };
 
@@ -186,9 +186,9 @@ pub(super) fn complete(
 }
 
 fn installations() -> &'static Mutex<HashMap<SnapshotKind, Arc<Installation>>> {
-    static INSTALLATIONS: OnceLock<Mutex<HashMap<SnapshotKind, Arc<Installation>>>> =
-        OnceLock::new();
-    INSTALLATIONS.get_or_init(|| Mutex::new(HashMap::new()))
+    static INSTALLATIONS: LazyLock<Mutex<HashMap<SnapshotKind, Arc<Installation>>>> =
+        LazyLock::new(|| Mutex::new(HashMap::new()));
+    &INSTALLATIONS
 }
 
 #[cfg(test)]

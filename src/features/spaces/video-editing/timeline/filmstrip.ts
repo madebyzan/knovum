@@ -1,3 +1,4 @@
+import { uniq } from "es-toolkit";
 import { CanvasSink, EncodedPacketSink } from "mediabunny";
 import { shallowRef } from "vue";
 
@@ -103,7 +104,7 @@ export function createFilmstripCache(options: FilmstripOptions) {
     const queued = queue.find(
       (entry) => entry.exact === work.exact && stepKey(entry.asset, entry.stepMs) === key,
     );
-    const indices = [...new Set([...work.indices, ...(queued?.indices ?? [])])].slice(0, QUEUE_LIMIT);
+    const indices = uniq([...work.indices, ...(queued?.indices ?? [])]).slice(0, QUEUE_LIMIT);
     queue = [...queue.filter((entry) => entry !== queued), { ...work, indices }];
   }
 

@@ -1,3 +1,4 @@
+import { useRafFn } from "@vueuse/core";
 import { onScopeDispose, shallowRef, watch, type Ref } from "vue";
 
 import type { CanvasCamera } from "../viewport/canvas-camera";
@@ -14,7 +15,6 @@ import { admitVisibleIds, CONTENT_MOUNT_BUDGET } from "./visibility-admission";
 export function useContentAdmission(camera: CanvasCamera, target: Readonly<Ref<ReadonlySet<string>>>) {
   const admitted = shallowRef<ReadonlySet<string>>(target.value);
   let moving = false;
-  let frame: number | undefined;
 
   function admit(budget: number) {
     const next = admitVisibleIds(admitted.value, target.value, budget);
@@ -22,35 +22,26 @@ export function useContentAdmission(camera: CanvasCamera, target: Readonly<Ref<R
     return next?.pending ?? false;
   }
 
-  function drain() {
-    frame = undefined;
-    if (admit(CONTENT_MOUNT_BUDGET)) schedule();
-  }
+  const drainRaf = useRafFn(
+    () => {
+      if (!admit(CONTENT_MOUNT_BUDGET)) drainRaf.pause();
+    },
+    { immediate: false },
+  );
 
-  function schedule() {
-    if (frame === undefined) frame = requestAnimationFrame(drain);
-  }
-
-  function cancel() {
-    if (frame === undefined) return;
-    cancelAnimationFrame(frame);
-    frame = undefined;
-  }
-
-  watch(target, () => (moving ? schedule() : void admit(target.value.size)));
+  watch(target, () => (moving ? drainRaf.resume() : void admit(target.value.size)));
   const stopFrames = camera.observeFrames(() => {
     moving = true;
-    schedule();
+    drainRaf.resume();
   });
   const stopSettled = camera.observeSettled(() => {
     moving = false;
-    cancel();
+    drainRaf.pause();
     admit(target.value.size);
   });
   onScopeDispose(() => {
     stopFrames();
     stopSettled();
-    cancel();
   });
   return admitted;
 }

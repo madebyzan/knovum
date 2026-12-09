@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { FileText } from "@lucide/vue";
-import { camelCase } from "es-toolkit";
+import { camelCase, compact } from "es-toolkit";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -27,14 +27,14 @@ const visual = computed(() => props.node.data.kind === "image" || props.node.dat
 const kindLabel = computed(() => t(`spaces.nodeTypes.${camelCase(props.node.data.kind)}`));
 const summaryBits = computed(() => {
   const data = props.node.data;
-  return [
+  return compact([
     isSpaceWebsitePayload(data) ? data.siteName : undefined,
     isSpaceMediaPayload(data) && data.durationSeconds
       ? formatDurationMs(data.durationSeconds * 1000)
       : undefined,
     visualDimensions(data),
     ...managedAssetBits(data),
-  ].filter((bit): bit is string => Boolean(bit));
+  ]);
 });
 
 function visualDimensions(data: SpaceCanvasNode["data"]): string | undefined {

@@ -78,9 +78,10 @@ impl VideoGenerationCapability for MiniMaxVideoAdapter {
             let api_key = ctx.require_api_key()?;
             let query_response = http_client()
                 .get(format!(
-                    "{endpoint}/query/video_generation?task_id={operation_id}",
-                    endpoint = endpoint(&ctx.endpoint)
+                    "{}/query/video_generation",
+                    endpoint(&ctx.endpoint)
                 ))
+                .query(&[("task_id", operation_id)])
                 .bearer_auth(api_key)
                 .send()
                 .await

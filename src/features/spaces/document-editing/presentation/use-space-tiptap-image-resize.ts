@@ -1,4 +1,5 @@
 import type { Editor } from "@tiptap/core";
+import { useRafFn } from "@vueuse/core";
 import { clamp } from "es-toolkit";
 import { computed, onBeforeUnmount, shallowRef, watch, type ShallowRef } from "vue";
 
@@ -50,7 +51,6 @@ function resolveSnappedWidth(rawWidth: number, maxWidth: number): { width: numbe
 export function useSpaceTiptapImageResize(options: ImageResizeOptions) {
   const isEditable = shallowRef(options.getEditor().isEditable);
   let drag: ActiveDrag | null = null;
-  let rafId: number | null = null;
 
   watch(
     options.getEditor,
@@ -101,7 +101,6 @@ export function useSpaceTiptapImageResize(options: ImageResizeOptions) {
   }
 
   function paintFrame() {
-    rafId = null;
     if (!drag) return;
     const delta = (drag.latestX - drag.startX) * drag.sign * 2;
     const snapped = resolveSnappedWidth(drag.startWidth + delta, drag.maxWidth);
@@ -118,17 +117,16 @@ export function useSpaceTiptapImageResize(options: ImageResizeOptions) {
     }
   }
 
+  const paintRaf = useRafFn(paintFrame, { immediate: false, once: true });
+
   function onPointerMove(event: PointerEvent) {
     if (!drag || event.pointerId !== drag.pointerId) return;
     drag.latestX = event.clientX;
-    if (rafId === null) rafId = requestAnimationFrame(paintFrame);
+    paintRaf.resume();
   }
 
   function releaseDragResources(current: ActiveDrag | null) {
-    if (rafId !== null) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
+    paintRaf.pause();
     globalThis.removeEventListener("pointermove", onPointerMove);
     globalThis.removeEventListener("pointerup", onPointerUp);
     globalThis.removeEventListener("pointercancel", onPointerCancel);

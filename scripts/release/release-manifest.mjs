@@ -37,13 +37,10 @@ export const RELEASE_PLATFORMS = [
 ];
 
 function collectFiles(directory) {
-  const found = [];
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    const full = join(directory, entry.name);
-    if (entry.isDirectory()) found.push(...collectFiles(full));
-    else if (entry.isFile()) found.push(full);
-  }
-  return found.toSorted();
+  return readdirSync(directory, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name))
+    .toSorted();
 }
 
 function findSingleFile(files, predicate, description) {

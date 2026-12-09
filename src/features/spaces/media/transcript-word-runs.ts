@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 import type { SpaceTranscriptSegment } from "../model/media/transcript";
 
 export type TranscriptCueRun =
@@ -19,8 +21,8 @@ export function buildTranscriptWordRuns(segment: SpaceTranscriptSegment): Transc
 
   for (let index = 0; index < units.length; index++) {
     const unit = units[index]!;
-    const start = Math.max(cursor, Math.min(unit.startCharacter, chars.length));
-    const end = Math.max(start, Math.min(unit.endCharacter, chars.length));
+    const start = clamp(unit.startCharacter, cursor, chars.length);
+    const end = clamp(unit.endCharacter, start, chars.length);
     if (start > cursor) {
       runs.push({ kind: "gap", key: `gap:${index}`, text: chars.slice(cursor, start).join("") });
     }

@@ -86,7 +86,7 @@ pub(crate) async fn encode_embedding<R: Runtime>(
 }
 
 pub(crate) async fn shutdown() {
-    let Some(slot) = super::WORKER.get() else {
+    let Some(slot) = std::sync::LazyLock::get(&super::WORKER) else {
         return;
     };
     let mut guard = match tokio::time::timeout(Duration::from_secs(7), slot.lock()).await {

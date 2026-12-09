@@ -18,7 +18,7 @@ pub(in crate::spaces::external_conversations) use lifecycle::{close, is_running,
 use std::{
     collections::{HashMap, HashSet},
     path::PathBuf,
-    sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError},
+    sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError},
     time::Duration,
 };
 
@@ -174,21 +174,15 @@ impl Drop for Lease {
     }
 }
 
-static RUNTIMES: OnceLock<Mutex<HashMap<String, PoolSlot>>> = OnceLock::new();
-static RETIRING: OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
+static RUNTIMES: LazyLock<Mutex<HashMap<String, PoolSlot>>> = LazyLock::new(Default::default);
+static RETIRING: LazyLock<Mutex<HashSet<String>>> = LazyLock::new(Default::default);
 
 fn runtimes() -> MutexGuard<'static, HashMap<String, PoolSlot>> {
-    RUNTIMES
-        .get_or_init(Default::default)
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
+    RUNTIMES.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 fn retiring() -> MutexGuard<'static, HashSet<String>> {
-    RETIRING
-        .get_or_init(Default::default)
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
+    RETIRING.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 struct StartingGuard {

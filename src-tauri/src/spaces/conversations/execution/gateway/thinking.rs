@@ -22,11 +22,8 @@ impl PendingThinking {
             self.text.push_str(chunk);
             return;
         }
-        let mut end = remaining;
-        while end > 0 && !chunk.is_char_boundary(end) {
-            end -= 1;
-        }
-        self.text.push_str(&chunk[..end]);
+        self.text
+            .push_str(&chunk[..chunk.floor_char_boundary(remaining)]);
     }
 }
 

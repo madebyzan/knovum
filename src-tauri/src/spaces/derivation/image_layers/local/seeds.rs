@@ -104,10 +104,8 @@ fn bounds(cell: u32, (width, height): (u32, u32)) -> (u32, u32, u32, u32) {
     (
         left,
         top,
-        ((column + 1) * width / EXPLORE_GRID)
-            .max(left + 1)
-            .min(width),
-        ((row + 1) * height / EXPLORE_GRID).max(top + 1).min(height),
+        ((column + 1) * width / EXPLORE_GRID).clamp(left + 1, width),
+        ((row + 1) * height / EXPLORE_GRID).clamp(top + 1, height),
     )
 }
 

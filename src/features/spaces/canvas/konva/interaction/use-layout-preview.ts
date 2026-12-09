@@ -1,30 +1,28 @@
-import { onBeforeUnmount, shallowRef } from "vue";
+import { useRafFn } from "@vueuse/core";
+import { shallowRef } from "vue";
 
 import type { CanvasGestureUpdate } from "./canvas-gesture-update";
 
 export function useLayoutPreview() {
   const gestureUpdateByNodeId = shallowRef(new Map<string, CanvasGestureUpdate>());
-  let request: number | undefined;
   let queued: readonly CanvasGestureUpdate[] = [];
+  const commitRaf = useRafFn(
+    () => {
+      gestureUpdateByNodeId.value = new Map(queued.map((layout) => [layout.nodeId, layout]));
+    },
+    { immediate: false, once: true },
+  );
 
   function update(next: readonly CanvasGestureUpdate[]) {
     if (!next.length) {
-      if (request !== undefined) cancelAnimationFrame(request);
-      request = undefined;
+      commitRaf.pause();
       queued = [];
       gestureUpdateByNodeId.value = new Map();
       return;
     }
     queued = next;
-    if (request !== undefined) return;
-    request = requestAnimationFrame(() => {
-      request = undefined;
-      gestureUpdateByNodeId.value = new Map(queued.map((layout) => [layout.nodeId, layout]));
-    });
+    commitRaf.resume();
   }
 
-  onBeforeUnmount(() => {
-    if (request !== undefined) cancelAnimationFrame(request);
-  });
   return { gestureUpdateByNodeId, update };
 }

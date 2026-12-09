@@ -1,4 +1,4 @@
-use std::sync::{Mutex, OnceLock};
+use std::sync::Mutex;
 
 use serde_json::Value;
 use tauri::{
@@ -23,10 +23,10 @@ struct ActivePreview {
     bytes: Vec<u8>,
 }
 
-static ACTIVE_PREVIEW: OnceLock<Mutex<Option<ActivePreview>>> = OnceLock::new();
+static ACTIVE_PREVIEW: Mutex<Option<ActivePreview>> = Mutex::new(None);
 
 fn preview_slot() -> &'static Mutex<Option<ActivePreview>> {
-    ACTIVE_PREVIEW.get_or_init(|| Mutex::new(None))
+    &ACTIVE_PREVIEW
 }
 
 pub(super) fn store_active_preview(bytes: Vec<u8>) -> String {

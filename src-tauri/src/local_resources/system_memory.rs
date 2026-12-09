@@ -5,7 +5,7 @@ pub(crate) struct MemorySnapshot {
 }
 
 #[cfg(target_os = "macos")]
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 
 #[cfg(target_os = "macos")]
 pub(crate) fn physical_memory() -> Result<u64, String> {
@@ -52,19 +52,16 @@ pub(crate) fn snapshot() -> Result<MemorySnapshot, String> {
         fn host_page_size(host: u32, page_size: *mut usize) -> i32;
         fn host_statistics64(host: u32, flavor: i32, info: *mut i32, count: *mut u32) -> i32;
     }
-    static HOST_PAGE: OnceLock<Result<(u32, usize), String>> = OnceLock::new();
-    let &(host, page_size) = HOST_PAGE
-        .get_or_init(|| {
-            let host = unsafe { mach_host_self() };
-            let mut page_size = 0_usize;
-            let status = unsafe { host_page_size(host, &mut page_size) };
-            if host == 0 || status != 0 || page_size == 0 {
-                return Err("resource_exhausted: macOS memory page size is unavailable".into());
-            }
-            Ok((host, page_size))
-        })
-        .as_ref()
-        .map_err(|error| error.clone())?;
+    static HOST_PAGE: LazyLock<Result<(u32, usize), String>> = LazyLock::new(|| {
+        let host = unsafe { mach_host_self() };
+        let mut page_size = 0_usize;
+        let status = unsafe { host_page_size(host, &mut page_size) };
+        if host == 0 || status != 0 || page_size == 0 {
+            return Err("resource_exhausted: macOS memory page size is unavailable".into());
+        }
+        Ok((host, page_size))
+    });
+    let &(host, page_size) = HOST_PAGE.as_ref().map_err(|error| error.clone())?;
     let mut statistics = VmStatistics64::default();
     let mut count =
         u32::try_from(std::mem::size_of::<VmStatistics64>() / std::mem::size_of::<i32>()).map_err(

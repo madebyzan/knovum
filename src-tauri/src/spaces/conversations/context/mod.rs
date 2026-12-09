@@ -55,9 +55,14 @@ impl ResolvedContext {
         let mut content = vec![AgentContentPart::Text {
             text: self.text(user_prompt, conversation_context),
         }];
-        for image in &self.images {
-            content.push(image_part(image.bytes.clone(), image.media_type).await?);
-        }
+        content.extend(
+            futures::future::try_join_all(
+                self.images
+                    .iter()
+                    .map(|image| image_part(image.bytes.clone(), image.media_type)),
+            )
+            .await?,
+        );
         Ok(AgentInputMessage {
             id: input_id,
             role: AgentInputRole::User,

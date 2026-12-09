@@ -1,4 +1,4 @@
-use std::{collections::BTreeMap, path::Path, sync::Arc, sync::OnceLock, time::Duration};
+use std::{collections::BTreeMap, path::Path, sync::Arc, sync::LazyLock, time::Duration};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -208,13 +208,13 @@ async fn refresh_in_background(path: std::path::PathBuf) {
 }
 
 fn client() -> &'static reqwest::Client {
-    static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
-    CLIENT.get_or_init(|| {
+    static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
         crate::foundation::http::client_builder()
             .timeout(Duration::from_secs(20))
             .build()
             .expect("the static model catalog HTTP client configuration must be valid")
-    })
+    });
+    &CLIENT
 }
 
 async fn fetch(now: i64) -> Result<Catalog, String> {

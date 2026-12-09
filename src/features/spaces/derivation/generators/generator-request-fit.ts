@@ -1,3 +1,5 @@
+import { minBy } from "es-toolkit";
+
 import type { VideoInputMode } from "../../../../shared/contracts/generated/ai/VideoInputMode";
 import { aspectRatioValue, type GeneratorRequest } from "./generator-kinds";
 import { modeAcceptsPictures, pictureBudget, type GeneratorSpec } from "./generator-spec";
@@ -41,26 +43,19 @@ function closestInputMode(current: VideoInputMode, spec: GeneratorSpec, pictures
   if (satisfying.length === 0)
     // Nothing published fits what is attached: keep the mode that carries the most of it, so no
     // picture is dropped, and let the composer say what has to go.
-    return nearest(published, (mode) => -pictureBudget(mode, spec));
-  return nearest(satisfying, (mode) => Math.abs(pictureBudget(mode, spec) - pictures));
+    return minBy(published, (mode) => -pictureBudget(mode, spec)) ?? current;
+  return minBy(satisfying, (mode) => Math.abs(pictureBudget(mode, spec) - pictures)) ?? current;
 }
 
 /** The published frame nearest the one asked for; an empty list publishes no frame to check. */
 function closestAspectRatio(current: string, published: readonly string[]) {
   if (published.length === 0 || published.includes(current)) return current;
   const wanted = aspectRatioValue(current);
-  return nearest(published, (candidate) => Math.abs(aspectRatioValue(candidate) - wanted));
+  return minBy(published, (candidate) => Math.abs(aspectRatioValue(candidate) - wanted)) ?? current;
 }
 
 /** The published length nearest the one asked for. */
 function closestDuration(current: number, published: readonly number[]) {
   if (published.length === 0 || published.includes(current)) return current;
-  return nearest(published, (candidate) => Math.abs(candidate - current));
-}
-
-/** The candidate a measure ranks lowest, keeping the first of equals in publication order. */
-function nearest<T>(candidates: readonly T[], measure: (candidate: T) => number): T {
-  return candidates.reduce((closest, candidate) =>
-    measure(candidate) < measure(closest) ? candidate : closest,
-  );
+  return minBy(published, (candidate) => Math.abs(candidate - current)) ?? current;
 }

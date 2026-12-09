@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
+import { compact, uniq } from "es-toolkit";
 import { computed, onScopeDispose, shallowRef, watch } from "vue";
 
 import type { DraftVoiceCandidateRequest } from "../../shared/contracts/generated/spaces/DraftVoiceCandidateRequest";
@@ -50,13 +51,13 @@ export function useVoiceCandidates() {
   const busy = computed(() =>
     Boolean(activeRunId.value || submission.jobId.value || mutation.isPending.value || isCancelling.value),
   );
-  const errors = computed(() => [
-    ...new Set(
-      [localError.value, candidatesQuery.error.value, runQuery.error.value]
-        .filter((cause): cause is Error | string => Boolean(cause))
-        .map((cause) => (typeof cause === "string" ? cause : getErrorMessage(cause))),
+  const errors = computed(() =>
+    uniq(
+      compact([localError.value, candidatesQuery.error.value, runQuery.error.value]).map((cause) =>
+        typeof cause === "string" ? cause : getErrorMessage(cause),
+      ),
     ),
-  ]);
+  );
 
   function editCandidates(update: (current: VoiceCandidate[]) => VoiceCandidate[]) {
     client.setQueryData<VoiceCandidate[]>(VOICE_QUERY_KEYS.candidates, (current) => update(current ?? []));

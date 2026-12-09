@@ -52,10 +52,9 @@ async fn read_login_shell_path() -> AppResult<String> {
 
 #[cfg(target_os = "macos")]
 fn extract_delimited(text: &str, prefix: &str) -> Option<String> {
-    let start = text.find(prefix)? + prefix.len();
-    let rest = &text[start..];
-    let end = rest.find(":__KNOVUM_PATH__")?;
-    Some(rest[..end].trim().to_owned())
+    let (_, rest) = text.split_once(prefix)?;
+    let (path, _) = rest.split_once(":__KNOVUM_PATH__")?;
+    Some(path.trim().to_owned())
 }
 
 #[cfg(windows)]

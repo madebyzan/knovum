@@ -76,9 +76,7 @@ fn runs(content: &[InlineContent]) -> Result<Vec<Run>, String> {
                             .map_or(20.0, |size| f64::from(size) / 2.0),
                     ),
                     font_name: span.font_name.clone(),
-                    color: span
-                        .color
-                        .map(|rgb| format!("{:02X}{:02X}{:02X}", rgb[0], rgb[1], rgb[2])),
+                    color: span.color.map(hex::encode_upper),
                     hyperlink: span.hyperlink.clone(),
                     hyperlink_tooltip: span.hyperlink_tooltip.clone(),
                     ..Default::default()

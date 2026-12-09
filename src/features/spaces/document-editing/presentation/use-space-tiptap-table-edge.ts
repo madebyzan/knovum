@@ -1,6 +1,6 @@
 import type { Editor } from "@tiptap/vue-3";
-import { useEventListener } from "@vueuse/core";
-import { onBeforeUnmount, shallowRef, watch } from "vue";
+import { useEventListener, useRafFn, useTimeoutFn } from "@vueuse/core";
+import { shallowRef, watch } from "vue";
 
 export interface TableEdgeBounds {
   readonly left: number;
@@ -48,22 +48,22 @@ function isInsideEdgeZone(
 
 export function useSpaceTiptapTableEdge(getEditor: () => Editor, getHost: () => HTMLElement | null) {
   const box = shallowRef<TableEdgeBounds | null>(null);
-  let rafId: number | null = null;
-  let hideTimer: ReturnType<typeof setTimeout> | null = null;
+  let pendingTask: (() => void) | undefined;
+
+  const hideTimeout = useTimeoutFn(
+    () => {
+      if (!getEditor().isActive("table")) box.value = null;
+    },
+    HIDE_DELAY_MS,
+    { immediate: false },
+  );
 
   function cancelHide() {
-    if (hideTimer !== null) {
-      clearTimeout(hideTimer);
-      hideTimer = null;
-    }
+    hideTimeout.stop();
   }
 
   function scheduleHide() {
-    if (hideTimer !== null) return;
-    hideTimer = setTimeout(() => {
-      hideTimer = null;
-      if (!getEditor().isActive("table")) box.value = null;
-    }, HIDE_DELAY_MS);
+    if (!hideTimeout.isPending.value) hideTimeout.start();
   }
 
   function findLastCellPos(tableEl: HTMLTableElement): number | null {
@@ -114,12 +114,18 @@ export function useSpaceTiptapTableEdge(getEditor: () => Editor, getHost: () => 
     }
   }
 
+  const runRaf = useRafFn(
+    () => {
+      const task = pendingTask;
+      pendingTask = undefined;
+      task?.();
+    },
+    { immediate: false, once: true },
+  );
+
   function scheduleRun(task: () => void) {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    rafId = requestAnimationFrame(() => {
-      rafId = null;
-      task();
-    });
+    pendingTask = task;
+    runRaf.resume();
   }
 
   const onPointerMove = (event: PointerEvent) => {
@@ -161,11 +167,6 @@ export function useSpaceTiptapTableEdge(getEditor: () => Editor, getHost: () => 
     },
     { immediate: true },
   );
-
-  onBeforeUnmount(() => {
-    cancelHide();
-    if (rafId !== null) cancelAnimationFrame(rafId);
-  });
 
   function appendRow() {
     if (!box.value) return;

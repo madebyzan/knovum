@@ -1,3 +1,5 @@
+import { sumBy, uniqBy } from "es-toolkit";
+
 import type { ExternalAgentDescriptor } from "../../shared/contracts/generated/ai/ExternalAgentDescriptor";
 import type { ExternalAgentInstallation } from "../../shared/contracts/generated/ai/ExternalAgentInstallation";
 import type { ExternalAgentKind } from "../../shared/contracts/generated/ai/ExternalAgentKind";
@@ -97,17 +99,14 @@ export function resolveAiReadiness(
   const states = requirements.map((requirement) => requirementReadiness(requirement, sources));
   const decisive = PRECEDENCE.find((state) => states.some((candidate) => candidate.state === state));
   if (decisive !== "download") return states.find(({ state }) => state === decisive) ?? { state: "ready" };
-  const models = [
-    ...new Map(
-      states
-        .flatMap((state) => (state.state === "download" ? state.models : []))
-        .map((model) => [model.id, model]),
-    ).values(),
-  ];
+  const models = uniqBy(
+    states.flatMap((state) => (state.state === "download" ? state.models : [])),
+    (model) => model.id,
+  );
   return {
     state: "download",
     models,
-    bytes: models.reduce((total, model) => total + remainingBytes(model), 0),
+    bytes: sumBy(models, remainingBytes),
   };
 }
 

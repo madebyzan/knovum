@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { uniqBy } from "es-toolkit";
 import { computed, nextTick, onMounted, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -45,14 +46,13 @@ function anchorLabel(block: DocumentRenderBlock): string | undefined {
 }
 
 const outlineItems = computed<readonly UiOutlineItem[]>(() => {
-  const seen = new Set<string>();
-  const items: UiOutlineItem[] = [];
-  for (const block of blocks.value) {
-    const label = anchorLabel(block);
-    if (!label || seen.has(label)) continue;
-    seen.add(label);
-    items.push({ id: String(block.chunkIndex), label, level: block.kind === "heading" ? 1 : 2 });
-  }
+  const items = uniqBy(
+    blocks.value.flatMap((block): UiOutlineItem[] => {
+      const label = anchorLabel(block);
+      return label ? [{ id: String(block.chunkIndex), label, level: block.kind === "heading" ? 1 : 2 }] : [];
+    }),
+    (item) => item.label,
+  );
   return items.length > 1 ? items : [];
 });
 

@@ -1,3 +1,4 @@
+import { clamp } from "es-toolkit";
 import Konva from "konva";
 
 import type { CanvasPalette } from "../../host/use-canvas-palette";
@@ -92,7 +93,7 @@ export function drawVideoPlayBadge(
   height: number,
   palette: CanvasPalette,
 ) {
-  const radius = Math.max(12, Math.min(26, Math.min(width, height) * 0.14));
+  const radius = clamp(Math.min(width, height) * 0.14, 12, 26);
   const cx = width / 2;
   const cy = height / 2;
   group.add(
@@ -136,7 +137,7 @@ export function drawAudioWave(group: Konva.Group, width: number, height: number,
 }
 
 export function drawTextSkeleton(group: Konva.Group, width: number, height: number, palette: CanvasPalette) {
-  const barHeight = Math.max(6, Math.min(16, height * 0.22));
+  const barHeight = clamp(height * 0.22, 6, 16);
   const gap = Math.max(6, barHeight * 0.7);
   [0.85, 0.62].forEach((ratio, index) => {
     const y = index * (barHeight + gap);
@@ -160,7 +161,7 @@ export function drawCardSkeleton(group: Konva.Group, spec: CardSkeletonSpec, pal
   const { width, height, startY } = spec;
   const insetX = Math.max(10, width * 0.1);
   const usableWidth = Math.max(0, width - insetX * 2);
-  const barHeight = Math.max(6, Math.min(12, height * 0.075));
+  const barHeight = clamp(height * 0.075, 6, 12);
   const gap = Math.max(6, barHeight * 0.85);
   [
     { ratio: 0.65, opacity: 0.42 },

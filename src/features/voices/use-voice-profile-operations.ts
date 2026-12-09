@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
+import { compact } from "es-toolkit";
 import { computed, type DeepReadonly } from "vue";
 
 import { getErrorMessage } from "../../foundation/errors/error-format";
@@ -50,11 +51,7 @@ export function useVoiceProfileOperations() {
     busyProfileId: computed(() =>
       mutation.isPending.value ? mutation.variables.value?.profileId : undefined,
     ),
-    errors: computed(() =>
-      [mutation.error.value, query.error.value]
-        .filter((cause): cause is Error => Boolean(cause))
-        .map(getErrorMessage),
-    ),
+    errors: computed(() => compact([mutation.error.value, query.error.value]).map(getErrorMessage)),
     rename: (profile: DeepReadonly<VoiceProfileHistory>, name: string) =>
       mutate(profile.id, () =>
         renameVoiceProfile({ profileId: profile.id, expectedUpdatedAt: profile.updatedAt, name }),

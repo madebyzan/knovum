@@ -1,5 +1,5 @@
 use serde::Deserialize;
-use std::{collections::HashMap, sync::OnceLock};
+use std::{collections::HashMap, sync::LazyLock};
 
 const MANIFEST: &str =
     include_str!("../../../resources/bundled-runtime/media-import-manifest.json");
@@ -101,9 +101,9 @@ pub(super) fn find_descriptor(kind: MediaImportToolKind) -> Result<Option<ToolDe
 }
 
 fn manifest() -> &'static Manifest {
-    static VALUE: OnceLock<Manifest> = OnceLock::new();
-    VALUE.get_or_init(|| {
+    static VALUE: LazyLock<Manifest> = LazyLock::new(|| {
         serde_json::from_str(MANIFEST)
             .expect("repo-owned media import runtime manifest must be valid")
-    })
+    });
+    &VALUE
 }

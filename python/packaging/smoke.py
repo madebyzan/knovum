@@ -102,7 +102,7 @@ def smoke(executable: Path) -> None:
         workspace = Path(temporary) / "工作区"
         workspace.mkdir()
         environment = {key: os.environ[key] for key in ("SYSTEMROOT", "WINDIR", "TEMP", "TMP") if key in os.environ}
-        process = subprocess.Popen(
+        with subprocess.Popen(
             [str(relocated / executable.name)],
             cwd=temporary,
             env=environment,
@@ -110,22 +110,18 @@ def smoke(executable: Path) -> None:
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             creationflags=0x08000000 if os.name == "nt" else 0,
-        )
-        try:
-            asyncio.run(qualify(process, Path(temporary) / "检查点.sqlite", workspace))
-            assert process.stdin is not None
-            process.stdin.close()
-            assert process.wait(timeout=10) == 0
-        except BaseException:
-            process.kill()
-            process.wait(timeout=10)
-            assert process.stderr is not None
-            print(process.stderr.read().decode(errors="replace"))
-            raise
-        finally:
-            for stream in (process.stdin, process.stdout, process.stderr):
-                if stream is not None:
-                    stream.close()
+        ) as process:
+            try:
+                asyncio.run(qualify(process, Path(temporary) / "检查点.sqlite", workspace))
+                assert process.stdin is not None
+                process.stdin.close()
+                assert process.wait(timeout=10) == 0
+            except BaseException:
+                process.kill()
+                process.wait(timeout=10)
+                assert process.stderr is not None
+                print(process.stderr.read().decode(errors="replace"))
+                raise
 
 
 if __name__ == "__main__":

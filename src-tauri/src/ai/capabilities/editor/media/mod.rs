@@ -1,10 +1,10 @@
 mod directives;
 mod generation;
 
-use std::{collections::BTreeMap, sync::Arc};
+use std::collections::BTreeMap;
 
+use futures::stream::{self, StreamExt, TryStreamExt};
 use tauri::{ipc::Channel, AppHandle};
-use tokio::{sync::Semaphore, task::JoinSet};
 use tokio_util::sync::CancellationToken;
 
 use self::directives::{
@@ -112,25 +112,22 @@ pub(crate) async fn materialize_generated_media(
 
     let targets = resolve_targets(app, &directives)?;
     let total = directives.len();
-    let semaphore = Arc::new(Semaphore::new(MAX_CONCURRENT_MEDIA_JOBS));
-    let mut tasks: JoinSet<AppResult<(MediaGenerationDirective, String)>> = JoinSet::new();
+    let jobs = directives
+        .into_iter()
+        .enumerate()
+        .map(|(index, directive)| {
+            let target = targets.target_for(directive.kind())?.clone();
+            Ok((index, directive, target))
+        })
+        .collect::<AppResult<Vec<_>>>()?;
 
-    for (index, directive) in directives.into_iter().enumerate() {
-        let app_handle = app.clone();
-        let target = targets.target_for(directive.kind())?.clone();
-        let events_channel = events.clone();
-        let token = cancellation.clone();
-        let permits = Arc::clone(&semaphore);
-        tasks.spawn(async move {
-            let _permit = permits
-                .acquire_owned()
-                .await
-                .map_err(|_| AppError::internal("Media generation semaphore closed"))?;
-            if token.is_cancelled() {
+    let urls_by_directive: BTreeMap<MediaGenerationDirective, String> = stream::iter(jobs)
+        .map(|(index, directive, target)| async move {
+            if cancellation.is_cancelled() {
                 return Err(AppError::cancelled("AI task was cancelled"));
             }
             let _ = send_channel_event(
-                &events_channel,
+                events,
                 TaskStreamEvent::ThinkingDelta {
                     text: format!(
                         "\nGenerating {} ({}/{total})...",
@@ -139,31 +136,12 @@ pub(crate) async fn materialize_generated_media(
                     ),
                 },
             );
-            let url =
-                generate_and_persist(&app_handle, &target, &directive, &events_channel, &token)
-                    .await?;
-            Ok((directive, url))
-        });
-    }
-
-    let mut urls_by_directive: BTreeMap<MediaGenerationDirective, String> = BTreeMap::new();
-    while let Some(joined) = tasks.join_next().await {
-        match joined {
-            Ok(Ok((directive, url))) => {
-                urls_by_directive.insert(directive, url);
-            }
-            Ok(Err(error)) => {
-                tasks.abort_all();
-                return Err(error);
-            }
-            Err(join_error) => {
-                tasks.abort_all();
-                return Err(AppError::internal(format!(
-                    "Media generation task failed: {join_error}"
-                )));
-            }
-        }
-    }
+            let url = generate_and_persist(app, &target, &directive, events, cancellation).await?;
+            Ok::<_, AppError>((directive, url))
+        })
+        .buffer_unordered(MAX_CONCURRENT_MEDIA_JOBS)
+        .try_collect()
+        .await?;
 
     markdown_media::rewrite_markdown_media(markdown, |dest_url| {
         Ok(parse_directive(dest_url)

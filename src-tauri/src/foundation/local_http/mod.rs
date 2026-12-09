@@ -1,7 +1,7 @@
 pub(crate) mod origin;
 pub(crate) mod rate_limit;
 
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 
 use axum::{
     body::{to_bytes, Body},
@@ -39,8 +39,7 @@ struct StaticTokenGuard {
 }
 
 fn comparison_key() -> &'static hmac::Key {
-    static KEY: OnceLock<hmac::Key> = OnceLock::new();
-    KEY.get_or_init(|| {
+    static KEY: LazyLock<hmac::Key> = LazyLock::new(|| {
         let mut bytes = [0u8; 32];
         let rng = SystemRandom::new();
         if rng.fill(&mut bytes).is_err() {
@@ -48,7 +47,8 @@ fn comparison_key() -> &'static hmac::Key {
             bytes[16..].copy_from_slice(uuid::Uuid::new_v4().as_bytes());
         }
         hmac::Key::new(hmac::HMAC_SHA256, &bytes)
-    })
+    });
+    &KEY
 }
 
 /// Constant-time credential comparison using HMAC-SHA256 (`ring::hmac::verify`).

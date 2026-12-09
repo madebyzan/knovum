@@ -1,4 +1,4 @@
-import { uniq } from "es-toolkit";
+import { compact, uniq } from "es-toolkit";
 import { storeToRefs } from "pinia";
 import { computed } from "vue";
 
@@ -7,9 +7,7 @@ import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarg
 
 export function useProtectedExecutionTargets() {
   const { settings } = storeToRefs(useAiSettingsStore());
-  const targets = computed<TaskTarget[]>(() =>
-    Object.values(settings.value.defaults).filter((target): target is TaskTarget => Boolean(target)),
-  );
+  const targets = computed<TaskTarget[]>(() => compact(Object.values(settings.value.defaults)));
 
   return {
     protectedConnectionIds: computed(() =>

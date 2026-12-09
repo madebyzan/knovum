@@ -18,12 +18,15 @@ pub(super) fn managed_path(destination: &str) -> Option<String> {
 }
 
 pub(super) fn asset_path(destination: &str) -> String {
-    for prefix in ASSET_URL_PREFIXES {
-        if let Some(rest) = destination.strip_prefix(prefix) {
-            return percent_encoding::percent_decode_str(rest)
-                .decode_utf8_lossy()
-                .into_owned();
-        }
-    }
-    destination.to_owned()
+    ASSET_URL_PREFIXES
+        .iter()
+        .find_map(|prefix| destination.strip_prefix(prefix))
+        .map_or_else(
+            || destination.to_owned(),
+            |rest| {
+                percent_encoding::percent_decode_str(rest)
+                    .decode_utf8_lossy()
+                    .into_owned()
+            },
+        )
 }

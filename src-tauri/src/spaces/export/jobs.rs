@@ -1,12 +1,12 @@
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 
 use tokio_util::sync::CancellationToken;
 
 use crate::foundation::job_registry::{JobLease, JobRegistry};
 
 fn jobs() -> &'static JobRegistry {
-    static JOBS: OnceLock<JobRegistry> = OnceLock::new();
-    JOBS.get_or_init(|| JobRegistry::new("Resource export"))
+    static JOBS: LazyLock<JobRegistry> = LazyLock::new(|| JobRegistry::new("Resource export"));
+    &JOBS
 }
 
 /// Encoding a long recording takes as long as it takes, so every export is

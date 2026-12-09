@@ -191,10 +191,9 @@ fn copy_entry(
 }
 
 fn asset_entry(name: &str) -> Result<Option<(&str, &Path)>, String> {
-    if !name.starts_with("assets/") {
+    let Some(rest) = name.strip_prefix("assets/") else {
         return Ok(None);
-    }
-    let rest = &name[7..];
+    };
     let (token, relative) = rest
         .split_once('/')
         .ok_or("Package asset entry is incomplete")?;

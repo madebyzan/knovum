@@ -1,3 +1,4 @@
+import { clamp } from "es-toolkit";
 import type { Node as KonvaNode } from "konva/lib/Node";
 import { Transformer } from "konva/lib/shapes/Transformer";
 
@@ -45,7 +46,7 @@ function moveClip(project: VideoEditProject, id: string, node: KonvaNode) {
 }
 
 function place(value: number) {
-  return Math.min(1.5, Math.max(-0.5, fraction(value)));
+  return clamp(fraction(value), -0.5, 1.5);
 }
 
 function moveText(project: VideoEditProject, id: string, node: KonvaNode) {
@@ -63,7 +64,7 @@ function reshapeClip(project: VideoEditProject, id: string, node: KonvaNode) {
   const scale = scaleFromSize(asset, project.output, clip.transform.fit, width);
   return setClipTransform(project, id, {
     rotation: Number(node.rotation().toFixed(2)),
-    scale: Math.min(SCALE_RANGE.max, Math.max(SCALE_RANGE.min, scale)),
+    scale: clamp(scale, SCALE_RANGE.min, SCALE_RANGE.max),
   });
 }
 

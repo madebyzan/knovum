@@ -1,6 +1,6 @@
-import { useEventListener, useTextSelection } from "@vueuse/core";
+import { useEventListener, useRafFn, useTextSelection } from "@vueuse/core";
 import { clamp } from "es-toolkit";
-import { computed, onBeforeUnmount, shallowRef, type ShallowRef } from "vue";
+import { computed, shallowRef, type ShallowRef } from "vue";
 
 import type { KnowledgeLocation } from "../../model/knowledge/schema/chunk";
 import { extractReaderRangeText, rangeCoversPoint } from "../../model/reading/reader-location-resolvers";
@@ -77,19 +77,17 @@ export function useReaderSelection(
   const { selection, ranges } = useTextSelection();
   const clearRevision = shallowRef(0);
   const scrollRevision = shallowRef(0);
-  let frameId: number | undefined;
-  const scheduleLayoutBump = () => {
-    if (!ranges.value.length || frameId !== undefined) return;
-    frameId = requestAnimationFrame(() => {
-      frameId = undefined;
+  const bumpRaf = useRafFn(
+    () => {
       scrollRevision.value += 1;
-    });
+    },
+    { immediate: false, once: true },
+  );
+  const scheduleLayoutBump = () => {
+    if (ranges.value.length) bumpRaf.resume();
   };
   useEventListener(container, "scroll", scheduleLayoutBump, { capture: true, passive: true });
   useEventListener("resize", scheduleLayoutBump, { passive: true });
-  onBeforeUnmount(() => {
-    if (frameId !== undefined) cancelAnimationFrame(frameId);
-  });
 
   const range = computed(() => {
     void clearRevision.value;

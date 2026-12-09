@@ -28,26 +28,23 @@ fn committed_contracts_match_rust_sources() {
         }
     }
     fn files(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
-        fn visit(root: &Path, directory: &Path, output: &mut BTreeMap<PathBuf, Vec<u8>>) {
-            for entry in std::fs::read_dir(directory).expect("generated contract directory") {
+        walkdir::WalkDir::new(root)
+            .follow_links(false)
+            .into_iter()
+            .filter_map(|entry| {
                 let entry = entry.expect("generated contract entry");
-                if entry.file_type().expect("contract entry type").is_dir() {
-                    visit(root, &entry.path(), output);
-                } else {
-                    output.insert(
-                        entry
-                            .path()
-                            .strip_prefix(root)
-                            .expect("contract path")
-                            .to_owned(),
-                        std::fs::read(entry.path()).expect("generated contract"),
-                    );
+                if entry.file_type().is_dir() {
+                    return None;
                 }
-            }
-        }
-        let mut output = BTreeMap::new();
-        visit(root, root, &mut output);
-        output
+                let relative = entry
+                    .path()
+                    .strip_prefix(root)
+                    .expect("contract path")
+                    .to_owned();
+                let bytes = std::fs::read(entry.path()).expect("generated contract");
+                Some((relative, bytes))
+            })
+            .collect()
     }
 
     let repository = Path::new(env!("CARGO_MANIFEST_DIR"))

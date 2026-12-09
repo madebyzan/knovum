@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { AlertCircle } from "@lucide/vue";
-import { useDebounceFn } from "@vueuse/core";
+import { useDebounceFn, useMutationObserver } from "@vueuse/core";
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -15,7 +15,6 @@ const containerRef = useTemplateRef<HTMLElement>("containerRef");
 const errorMessage = shallowRef<string | null>(null);
 const hasSvg = shallowRef(false);
 let renderNonce = 0;
-let themeObserver: MutationObserver | undefined;
 let stage: MermaidStageHandle | undefined;
 
 const viewerLabels = computed<MermaidViewerLabels>(() => ({
@@ -79,19 +78,18 @@ watch(
   { immediate: true },
 );
 
+useMutationObserver(
+  () => document.documentElement,
+  () => void renderNow(),
+  { attributes: true, attributeFilter: ["data-theme"] },
+);
+
 onMounted(() => {
   ensureStage();
-  if (typeof MutationObserver === "undefined") return;
-  themeObserver = new MutationObserver(() => void renderNow());
-  themeObserver.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme"],
-  });
 });
 
 onBeforeUnmount(() => {
   renderNow.cancel();
-  themeObserver?.disconnect();
   stage?.destroy();
   stage = undefined;
 });

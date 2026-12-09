@@ -159,9 +159,7 @@ pub(crate) fn cleanup_stale_workspaces(app: &tauri::AppHandle) -> Result<(), Str
             .ok_or("Source separation cache entry has an invalid name")?
             .to_owned();
         let metadata = fs::symlink_metadata(&path).map_err(|error| error.to_string())?;
-        if uuid::Uuid::parse_str(&name)
-            .map(|id| id.to_string() != name)
-            .unwrap_or(true)
+        if !uuid::Uuid::parse_str(&name).is_ok_and(|id| id.to_string() == name)
             || !metadata.is_dir()
             || metadata.file_type().is_symlink()
         {

@@ -1,3 +1,4 @@
+import { uniq } from "es-toolkit";
 import { nextTick } from "vue";
 
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
@@ -54,7 +55,7 @@ export async function restoreWorkbench(
 }
 
 async function loadSpaceContents(spaceIds: readonly string[]) {
-  const unique = [...new Set(spaceIds)];
+  const unique = uniq(spaceIds);
   const contents = await Promise.all(unique.map((spaceId) => loadSpaceSessionProjection(spaceId)));
   return new Map<string, SpaceSessionContent>(unique.map((spaceId, index) => [spaceId, contents[index]!]));
 }

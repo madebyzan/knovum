@@ -1,4 +1,5 @@
 import { useTextSelection } from "@vueuse/core";
+import { uniq } from "es-toolkit";
 import { computed, type ShallowRef } from "vue";
 
 import type { AnswerPassage } from "../../model/conversations/answer-capture";
@@ -69,5 +70,5 @@ function citedAround(range: Range, host: HTMLElement) {
   if (first) around.setStartBefore(first);
   if (last) around.setEndAfter(last);
   const badges = around.cloneContents().querySelectorAll<HTMLElement>(".ui-citation[data-citation-index]");
-  return [...new Set([...badges].map((badge) => Number(badge.dataset.citationIndex)))];
+  return uniq([...badges].map((badge) => Number(badge.dataset.citationIndex)));
 }

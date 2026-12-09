@@ -1,5 +1,5 @@
 use crate::local_resources::preparation::shared_installation::Registry;
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, LazyLock};
 use tauri::{AppHandle, Runtime};
 use tokio_util::sync::CancellationToken;
 
@@ -27,10 +27,10 @@ pub(crate) async fn prepare_media_import_tools<R: Runtime>(
         });
         return Ok(prepared);
     }
-    static INSTALLATIONS: OnceLock<Arc<Registry<ToolPreparationProgress>>> = OnceLock::new();
-    let registry = INSTALLATIONS.get_or_init(Registry::new);
+    static INSTALLATIONS: LazyLock<Arc<Registry<ToolPreparationProgress>>> =
+        LazyLock::new(Registry::new);
     let handle = app.clone();
-    let mut waiter = registry
+    let mut waiter = INSTALLATIONS
         .join(
             request_cancellation,
             ToolPreparationProgress {

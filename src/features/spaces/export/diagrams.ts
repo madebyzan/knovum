@@ -1,3 +1,5 @@
+import { uniq } from "es-toolkit";
+
 import { renderMermaidToPngBase64 } from "../../../shared/rich-content/mermaid-export";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import type { TiptapJsonNode } from "../model/tiptap-document";
@@ -92,7 +94,7 @@ export async function renderNodeMermaidDiagrams(
   format: string,
 ): Promise<Record<string, string> | undefined> {
   if (!VISUAL_EXPORT_FORMATS.has(format)) return undefined;
-  const uniqueSources = [...new Set(extractNodeMermaidBlocks(data))];
+  const uniqueSources = uniq(extractNodeMermaidBlocks(data));
   if (!uniqueSources.length) return undefined;
 
   const rendered: Record<string, string> = {};

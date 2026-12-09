@@ -1,4 +1,4 @@
-use std::{collections::BTreeMap, sync::OnceLock};
+use std::collections::BTreeMap;
 
 use lancedb::Connection;
 use sqlx::{FromRow, Sqlite, Transaction};
@@ -11,10 +11,10 @@ const INVALIDATION_BATCH_SIZE: usize = 128;
 use super::lancedb_store::{connect_retrieval_db, open_knowledge_table_if_exists};
 use crate::spaces::db;
 
-static LANCE_WRITE_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
+static LANCE_WRITE_LOCK: Mutex<()> = Mutex::const_new(());
 
 pub(super) async fn acquire_lance_write_lock() -> MutexGuard<'static, ()> {
-    LANCE_WRITE_LOCK.get_or_init(|| Mutex::new(())).lock().await
+    LANCE_WRITE_LOCK.lock().await
 }
 
 #[derive(FromRow)]

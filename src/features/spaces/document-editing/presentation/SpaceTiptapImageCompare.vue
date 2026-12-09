@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ChevronsLeftRight, Maximize2 } from "@lucide/vue";
+import { useRafFn } from "@vueuse/core";
 import { clamp } from "es-toolkit";
 import { onBeforeUnmount, shallowRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
@@ -22,7 +23,6 @@ const splitPercent = shallowRef(50);
 let activePointerId: number | null = null;
 let stageRect: { left: number; width: number } | null = null;
 let latestClientX = 0;
-let rafId: number | null = null;
 
 function applySplit(percent: number) {
   const clamped = clamp(percent, 2, 98);
@@ -31,17 +31,15 @@ function applySplit(percent: number) {
 }
 
 function paintSplit() {
-  rafId = null;
   if (!stageRect || stageRect.width <= 0) return;
   applySplit(((latestClientX - stageRect.left) / stageRect.width) * 100);
 }
 
+const paintRaf = useRafFn(paintSplit, { immediate: false, once: true });
+
 function stopDrag(event?: PointerEvent) {
   if (event && activePointerId !== null && event.pointerId !== activePointerId) return;
-  if (rafId !== null) {
-    cancelAnimationFrame(rafId);
-    rafId = null;
-  }
+  paintRaf.pause();
   if (activePointerId !== null && stageRef.value?.hasPointerCapture?.(activePointerId)) {
     stageRef.value.releasePointerCapture(activePointerId);
   }
@@ -64,7 +62,7 @@ function onPointerDown(event: PointerEvent) {
 function onPointerMove(event: PointerEvent) {
   if (activePointerId === null || event.pointerId !== activePointerId) return;
   latestClientX = event.clientX;
-  if (rafId === null) rafId = requestAnimationFrame(paintSplit);
+  paintRaf.resume();
 }
 
 function onKeydown(event: KeyboardEvent) {

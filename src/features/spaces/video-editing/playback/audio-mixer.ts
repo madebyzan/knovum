@@ -1,3 +1,5 @@
+import { range } from "es-toolkit";
+
 import type { VideoAsset } from "../project";
 import { rampGain } from "../timing";
 
@@ -119,7 +121,7 @@ export function createAudioMixer(context: () => AudioContext, pieces: AudioPiece
     if (!span) return [];
     const first = Math.floor(span.fromMs / pieces.chunkMs);
     const last = Math.ceil(span.untilMs / pieces.chunkMs) - 1;
-    return Array.from({ length: Math.max(0, last - first + 1) }, (_, offset) => first + offset);
+    return range(first, last + 1);
   }
 
   return {

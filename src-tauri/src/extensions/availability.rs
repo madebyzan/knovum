@@ -21,8 +21,14 @@ async fn get_agent_extension_availability_impl(
         .collect::<Vec<_>>();
     let mut diagnostics = Vec::new();
     let mut connections = Vec::new();
-    for connection in candidates {
-        match super::mcp::connections::require_current(&app, &connection).await {
+    let app_ref = &app;
+    let checks = futures::future::join_all(candidates.into_iter().map(|connection| async move {
+        let result = super::mcp::connections::require_current(app_ref, &connection).await;
+        (connection, result)
+    }))
+    .await;
+    for (connection, result) in checks {
+        match result {
             Ok(()) => connections.push(connection),
             Err(error) => diagnostics.push(format!("{}: {error}", connection.name)),
         }

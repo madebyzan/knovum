@@ -1,3 +1,4 @@
+import { omit } from "es-toolkit";
 import { getActivePinia, storeToRefs } from "pinia";
 import { computed } from "vue";
 
@@ -42,7 +43,5 @@ const INTERNAL_ONLY_STATE_KEYS = [
 export function spaceSessionBindings(
   state: SpaceState,
 ): Omit<SpaceState, (typeof INTERNAL_ONLY_STATE_KEYS)[number]> {
-  const bindings = { ...state };
-  for (const key of INTERNAL_ONLY_STATE_KEYS) delete bindings[key];
-  return bindings;
+  return omit(state, INTERNAL_ONLY_STATE_KEYS);
 }

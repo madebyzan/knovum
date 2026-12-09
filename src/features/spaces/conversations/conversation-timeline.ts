@@ -1,3 +1,5 @@
+import { sumBy } from "es-toolkit";
+
 import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
 import { isRunning, isUnfinished, type ActivityItem } from "./conversation-activity-items";
 import type { TranscriptStep } from "./conversation-transcript";
@@ -109,7 +111,7 @@ export function summarizeProcessBlocks(blocks: readonly TimelineBlock[], active:
     (b): b is Extract<TimelineBlock, { kind: "thinking" }> => b.kind === "thinking",
   );
   const allTools = blocks.flatMap((b) => (b.kind === "tools" ? b.items : []));
-  const totalThinkingMs = thoughts.reduce((sum, b) => sum + (b.durationMs ?? 0), 0);
+  const totalThinkingMs = sumBy(thoughts, (b) => b.durationMs ?? 0);
   const hasUnfinished = allTools.some((item) => isUnfinished(item, active));
   const runningTool = active ? allTools.findLast((item) => isRunning(item)) : undefined;
   const tail = blocks.at(-1);

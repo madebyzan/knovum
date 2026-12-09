@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Plus } from "@lucide/vue";
+import { sumBy } from "es-toolkit";
 import { computed, nextTick, shallowRef, watch, useTemplateRef, watchEffect, type DeepReadonly } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -65,9 +66,7 @@ const roleUsageCounts = computed(() => {
   }
   return counts;
 });
-const paragraphCount = computed(() =>
-  draft.chapters.value.reduce((total, chapter) => total + chapter.paragraphs.length, 0),
-);
+const paragraphCount = computed(() => sumBy(draft.chapters.value, (chapter) => chapter.paragraphs.length));
 const estimatedDuration = computed(() =>
   formatEstimatedDuration(draft.chapters.value.flatMap((c) => c.paragraphs.map((p) => p.text)).join(" ")),
 );

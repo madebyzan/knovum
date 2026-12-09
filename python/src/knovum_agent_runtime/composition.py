@@ -18,18 +18,8 @@ from knovum_agent_runtime.contracts.generated.control import AgentExecute
 from knovum_agent_runtime.contracts.generated.models import AgentModelPurpose
 from knovum_agent_runtime.control import ControlMiddleware, ExecutionContext
 from knovum_agent_runtime.host_tools import create_tool
-from knovum_agent_runtime.model_binding import close_shared_http_clients, create_model
+from knovum_agent_runtime.model_binding import MODEL_PROVIDERS, close_shared_http_clients, create_model
 from knovum_agent_runtime.skills import skill_files, skill_tool_resolver
-
-MODEL_PROVIDERS = {
-    "open_ai_chat": "openai",
-    "open_ai_responses": "openai",
-    "anthropic": "anthropic",
-    "gemini": "google_genai",
-    "ollama": "ollama",
-    "deep_seek": "deepseek",
-    "groq": "groq",
-}
 
 PLANNING_PROMPT = (
     "## Planning\n\nFor work with several distinct steps, keep a short plan with `write_todos`: "
@@ -46,7 +36,7 @@ async def close_model_clients() -> None:
 
 
 def create_agent_graph(request: AgentExecute, saver: AsyncSqliteSaver) -> CompiledStateGraph[Any, Any, Any, Any]:
-    provider = MODEL_PROVIDERS[request.model.protocol.value]
+    provider = MODEL_PROVIDERS[request.model.protocol]
     register_harness_profile(
         f"{provider}:{request.model.model}",
         HarnessProfile(general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False)),

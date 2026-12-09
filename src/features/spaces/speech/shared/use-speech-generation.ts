@@ -1,3 +1,4 @@
+import { compact } from "es-toolkit";
 import { computed, onScopeDispose, readonly, shallowRef, type DeepReadonly } from "vue";
 
 import { decodeAppError } from "../../../../foundation/errors/app-error";
@@ -42,9 +43,7 @@ export function useSpeechGeneration(owner: {
   const preparingRunId = shallowRef<string>();
   const cancelling = shallowRef(false);
   const operationError = shallowRef<string>();
-  const errors = computed(() =>
-    [operationError.value, previewError.value].filter((message): message is string => Boolean(message)),
-  );
+  const errors = computed(() => compact([operationError.value, previewError.value]));
   /** A job the editor itself is running: an audition, or the preparation before a Run exists. */
   const previewing = computed(() => Boolean(jobId.value ?? preparingRunId.value));
   /** A Run the Task Center is carrying for this project. */

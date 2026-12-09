@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
+import { useMutationObserver } from "@vueuse/core";
+import { computed, nextTick, useTemplateRef, watch } from "vue";
 
 import { hydrateRichPreviewContainer } from "../../../../../../shared/rich-content/rich-block-hydrator";
 import type { TiptapJsonNode } from "../../../../model/tiptap-document";
@@ -14,7 +15,6 @@ const props = defineProps<{
 }>();
 const root = useTemplateRef<HTMLElement>("root");
 const html = computed(() => canvasTextHtml(props.content, props.kind, props.wikiLinkResolver));
-let themeObserver: MutationObserver | undefined;
 
 async function hydrate() {
   await nextTick();
@@ -23,18 +23,13 @@ async function hydrate() {
 
 watch([root, html], () => void hydrate(), { immediate: true, flush: "post" });
 
-onMounted(() => {
-  if (typeof MutationObserver === "undefined") return;
-  themeObserver = new MutationObserver(() => {
+useMutationObserver(
+  () => document.documentElement,
+  () => {
     if (root.value?.querySelector("pre > code.language-mermaid")) void hydrate();
-  });
-  themeObserver.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme"],
-  });
-});
-
-onBeforeUnmount(() => themeObserver?.disconnect());
+  },
+  { attributes: true, attributeFilter: ["data-theme"] },
+);
 </script>
 
 <template>

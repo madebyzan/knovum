@@ -1,4 +1,4 @@
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 
 use tokio_util::sync::CancellationToken;
 
@@ -10,8 +10,9 @@ use crate::{
 const CANCELLED: &str = "Space package transfer cancelled";
 
 fn jobs() -> &'static JobRegistry {
-    static JOBS: OnceLock<JobRegistry> = OnceLock::new();
-    JOBS.get_or_init(|| JobRegistry::new("Space package transfer"))
+    static JOBS: LazyLock<JobRegistry> =
+        LazyLock::new(|| JobRegistry::new("Space package transfer"));
+    &JOBS
 }
 
 pub(crate) fn reserve_maintenance() -> Result<JobAdmissionReservation, String> {

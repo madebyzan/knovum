@@ -7,7 +7,7 @@ import {
   type Rect,
   type Virtualizer,
 } from "@tanstack/vue-virtual";
-import { clamp } from "es-toolkit";
+import { clamp, union } from "es-toolkit";
 import { computed, shallowRef, useTemplateRef, watch, type ComponentPublicInstance } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -54,7 +54,7 @@ const virtualizer = useVirtualizer<HTMLDivElement, HTMLDivElement>(
         const focusNeighbors = [focusedIndex - 1, focusedIndex, focusedIndex + 1].filter(
           (index) => index >= 0 && index < resources.length,
         );
-        return [...new Set([...indexes, ...focusNeighbors])].toSorted((left, right) => left - right);
+        return union(indexes, focusNeighbors).toSorted((left, right) => left - right);
       },
     };
   }),

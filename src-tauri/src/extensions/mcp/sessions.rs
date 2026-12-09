@@ -198,7 +198,7 @@ async fn revoke_matching(
             .filter_map(|key| sessions.remove(&key))
             .collect::<Vec<_>>()
     };
-    for slot in removed {
+    futures::future::join_all(removed.into_iter().map(|slot| async move {
         slot.cancellation.cancel();
         if let Some(session) = slot.session.lock().await.take() {
             session.cancel();
@@ -206,7 +206,8 @@ async fn revoke_matching(
                 session.close().await;
             }
         }
-    }
+    }))
+    .await;
 }
 
 pub(crate) async fn release(app: &AppHandle, snapshot_id: &str) {
