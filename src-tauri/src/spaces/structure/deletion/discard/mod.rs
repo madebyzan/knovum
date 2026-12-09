@@ -79,6 +79,12 @@ pub(crate) async fn discard_pending_content<R: Runtime>(
         std::slice::from_ref(&request.node_id),
     )
     .await?;
+    crate::spaces::knowledge::wikilinks::sync::detach_deleted_nodes(
+        &mut tx,
+        &request.space_id,
+        std::slice::from_ref(&request.node_id),
+    )
+    .await?;
     cleanup::delete_related(&mut tx, &relations, &provenance, &request.node_id).await?;
     snapshot
         .structure

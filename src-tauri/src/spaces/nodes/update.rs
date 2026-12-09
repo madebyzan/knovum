@@ -22,6 +22,7 @@ pub(in crate::spaces) async fn update_many<R: Runtime>(
         return Ok(UpdateNodesResponse {
             nodes: Vec::new(),
             edit_snapshot: None,
+            relations: None,
         });
     }
     let pool = db::pool(app).await?;
@@ -48,6 +49,19 @@ pub(in crate::spaces) async fn update_many<R: Runtime>(
         now,
     )
     .await?;
+    let has_wikilink_sources = request.changes.iter().any(|change| {
+        change.data["kind"]
+            .as_str()
+            .is_some_and(crate::spaces::knowledge::wikilinks::extract::is_wikilink_source_kind)
+    });
+    let relations = if has_wikilink_sources {
+        Some(
+            crate::spaces::queries::relations::list_in_transaction(&mut tx, &request.space_id)
+                .await?,
+        )
+    } else {
+        None
+    };
     touch_updated_at(&mut tx, &request.space_id, now).await?;
     tx.commit().await.map_err(db::sql_error)?;
     Ok(UpdateNodesResponse {
@@ -60,6 +74,7 @@ pub(in crate::spaces) async fn update_many<R: Runtime>(
             })
             .collect(),
         edit_snapshot,
+        relations,
     })
 }
 
@@ -129,6 +144,40 @@ async fn apply_node_change(
     if revision_changed {
         let derived = generated_chunks(&change.data)?;
         chunk_store::replace(tx, space_id, &change.id, "derived", &derived, now).await?;
+    }
+    if crate::spaces::knowledge::wikilinks::extract::is_wikilink_source_kind(&kind)
+        && (field_changed(&before, &change.data, "tiptapContent")
+            || field_changed(&before, &change.data, "text"))
+    {
+        crate::spaces::knowledge::wikilinks::sync::sync_for_node(
+            tx,
+            space_id,
+            &change.id,
+            &kind,
+            &change.data,
+            now,
+        )
+        .await?;
+    }
+    if field_changed(&before, &change.data, "title") {
+        let mut changed_titles = Vec::new();
+        for payload in [&before, &change.data] {
+            if let Some(title) = payload
+                .get("title")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|value| !value.is_empty())
+            {
+                changed_titles.push(title.to_owned());
+            }
+        }
+        crate::spaces::knowledge::wikilinks::sync::reconcile_unresolved_for_titles(
+            tx,
+            space_id,
+            &changed_titles,
+            now,
+        )
+        .await?;
     }
     if field_changed(&before, &change.data, "mediaKnowledge") || source_revision_changed {
         let media = media_chunks(&change.data)?;

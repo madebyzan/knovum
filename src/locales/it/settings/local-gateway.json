@@ -19,7 +19,9 @@
     "extensionAllowlistAdd": "Aggiungi ID",
     "extensionAllowlistRemove": "Rimuovi ID estensione {id}",
     "extensionAllowlistCount": "{count} estensione | {count} estensioni",
-    "extensionAllowlistEmpty": "Nessuna"
+    "extensionAllowlistEmpty": "Nessuna",
+    "oauthSignInHint": "I client MCP compatibili con OAuth 2.1 possono accedere direttamente con questo URL senza token manuale.",
+    "copyOAuthConfig": "Copia config OAuth"
   },
   "surfaces": {
     "externalMcp": "MCP esterno",
@@ -58,7 +60,8 @@
     "rotateAction": "Ruota token",
     "revokeAction": "Revoca client",
     "snippetsAction": "Snippet di configurazione",
-    "moreActions": "Altre azioni"
+    "moreActions": "Altre azioni",
+    "oauthBadge": "OAuth"
   },
   "clientDialog": {
     "createTitle": "Crea client di accesso locale",
@@ -101,7 +104,8 @@
       "statusSummary": "Verifica token, livello di accesso e ambito",
       "pairSummary": "Scambia un codice monouso con un token dedicato",
       "healthSummary": "Stato del servizio e versione del protocollo"
-    }
+    },
+    "oauthDialogDescription": "{name} accede automaticamente con OAuth 2.1: non è necessaria alcuna intestazione Bearer manuale."
   },
   "pairing": {
     "action": "Associa estensione",
@@ -131,7 +135,9 @@
       "knowledgeMatch": "Corrispondenza conoscenza",
       "bridgeAuth": "Autenticazione Bridge",
       "mcpAuth": "Autenticazione MCP",
-      "mcpRpc": "Richiesta MCP"
+      "mcpRpc": "Richiesta MCP",
+      "oauthAuthorize": "Autorizzazione OAuth",
+      "oauthToken": "Token OAuth"
     },
     "outcomes": {
       "ok": "Consentito",
@@ -172,5 +178,14 @@
     "nameRequired": "Inserisci un nome client.",
     "nameTooLong": "Il nome client non può superare 80 caratteri.",
     "spaceScopeRequired": "Seleziona almeno uno Spazio."
+  },
+  "oauth": {
+    "title": "Autorizza client MCP",
+    "reauthTitle": "Aggiorna accesso client MCP",
+    "description": "Un'applicazione locale sta richiedendo l'accesso OAuth 2.1 alla tua knowledge base Knovum.",
+    "protocolBadge": "OAuth 2.1",
+    "queuePosition": "1 di {total}",
+    "approveAction": "Autorizza",
+    "denyAction": "Nega"
   }
 }

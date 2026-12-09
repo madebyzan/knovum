@@ -150,3 +150,20 @@
   background: color-mix(in oklab, var(--color-surface-canvas) 75%, transparent);
   padding: 0.55em;
 }
+
+.canvas-text-prose [data-type="wiki-link"] {
+  display: inline;
+  padding: 0 0.1rem 0.03em;
+  border-bottom: 1.5px solid var(--color-stroke-strong);
+  color: var(--color-fg-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.canvas-text-prose [data-type="wiki-link"][data-wikilink-state="unresolved"],
+.canvas-text-prose [data-type="wiki-link"][data-wikilink-state="missing"],
+.canvas-text-prose [data-type="wiki-link"]:not([data-wikilink-state]):not([data-target-node-id]) {
+  color: var(--color-fg-tertiary);
+  font-weight: 400;
+  border-bottom-style: dashed;
+}

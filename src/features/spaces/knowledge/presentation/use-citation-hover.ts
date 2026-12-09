@@ -1,6 +1,7 @@
 import { useTimeoutFn } from "@vueuse/core";
 import { onBeforeUnmount, shallowRef, type CSSProperties, type Ref } from "vue";
 
+import { positionAnchorRect } from "../../../../shared/ui/anchor-position";
 import { findCitationTrigger } from "../../model/knowledge/citation-trigger";
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 
@@ -8,38 +9,12 @@ export const CITATION_HOVER_OPEN_DELAY_MS = 320;
 export const CITATION_HOVER_CLOSE_DELAY_MS = 180;
 /** Shorter, so moving between pills in one answer reads as one continuous action. */
 const CITATION_HOVER_SWITCH_DELAY_MS = 120;
-const PREVIEW_WIDTH = 304;
-const VIEWPORT_MARGIN = 12;
-const ANCHOR_GAP = 6;
-const TOP_FLIP_THRESHOLD = 168;
+const CITATION_ANCHOR_OPTIONS = { width: 304, topFlipThreshold: 168 } as const;
 
 export interface CitationPreviewState {
   citation: GroundedCitation;
   placement: "top" | "bottom";
   style: CSSProperties;
-}
-
-function positionForRect(rect: DOMRect): { placement: "top" | "bottom"; style: CSSProperties } {
-  const viewportWidth = globalThis.innerWidth || 1280;
-  const viewportHeight = globalThis.innerHeight || 800;
-  const centerX = rect.left + rect.width / 2;
-  const left = Math.min(
-    Math.max(VIEWPORT_MARGIN, centerX - PREVIEW_WIDTH / 2),
-    Math.max(VIEWPORT_MARGIN, viewportWidth - PREVIEW_WIDTH - VIEWPORT_MARGIN),
-  );
-  if (rect.top < TOP_FLIP_THRESHOLD) {
-    return {
-      placement: "bottom",
-      style: { left: `${Math.round(left)}px`, top: `${Math.round(rect.bottom + ANCHOR_GAP)}px` },
-    };
-  }
-  return {
-    placement: "top",
-    style: {
-      left: `${Math.round(left)}px`,
-      bottom: `${Math.round(viewportHeight - rect.top + ANCHOR_GAP)}px`,
-    },
-  };
 }
 
 function citationTriggerFrom(target: EventTarget | null): HTMLElement | null {
@@ -108,7 +83,7 @@ export function useCitationHover(citations: Ref<readonly GroundedCitation[]>) {
     const index = findCitationTrigger(trigger)?.index;
     const citation = index !== undefined ? citations.value.find((item) => item.index === index) : undefined;
     if (!citation) return;
-    const { placement, style } = positionForRect(trigger.getBoundingClientRect());
+    const { placement, style } = positionAnchorRect(trigger.getBoundingClientRect(), CITATION_ANCHOR_OPTIONS);
     active.value = { citation, placement, style };
     attachDismissListeners();
   }

@@ -303,5 +303,37 @@
     "empty": "Mermaid 構文を入力するとプレビューが表示されます",
     "syntaxError": "図の構文エラー"
   },
-  "listStyles": "リスト スタイル"
+  "listStyles": "リスト スタイル",
+  "wikilink": {
+    "menu": {
+      "title": "スペース項目へリンク",
+      "nodes": "スペース項目",
+      "aliasHint": "表示名: {alias}",
+      "createAndLink": "「{title}」を作成してリンク",
+      "empty": "このスペースには他の項目がまだありません"
+    },
+    "unresolvedTooltip": "このスペースにまだ作成されていません",
+    "missingTooltip": "リンク先「{title}」は削除されました",
+    "preview": {
+      "open": "開く",
+      "peek": "プレビュー"
+    },
+    "backlinks": {
+      "title": "バックリンク",
+      "count": "{count}件のバックリンク",
+      "unresolved": "{count}件の未解決メンション"
+    },
+    "slash": {
+      "label": "項目へリンク",
+      "description": "スペース内の他項目への [[WikiLink]] を挿入"
+    },
+    "inspector": {
+      "targetPlaceholder": "リンク先のタイトル…",
+      "aliasPlaceholder": "表示名（既定: {title}）…",
+      "editAlias": "表示名を編集",
+      "editLink": "リンクと表示名を編集",
+      "createNote": "ノートを作成",
+      "unlink": "リンク解除"
+    }
+  }
 }

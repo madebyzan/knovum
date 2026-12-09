@@ -17,6 +17,7 @@ import { createEditorialSplitExtension } from "./tiptap-editorial-split";
 import { createImageGroupExtension } from "./tiptap-image-group";
 import { createSpaceImageExtension } from "./tiptap-images";
 import { createSpaceMathExtensions, type MathEditTarget } from "./tiptap-math";
+import { createWikiLinkExtension, type WikiLinkSchemaResolvers } from "./tiptap-wikilink";
 
 export interface SpaceTiptapNodeViews {
   readonly codeBlock?: Component;
@@ -24,6 +25,7 @@ export interface SpaceTiptapNodeViews {
   readonly editorialSplit?: Component;
   readonly image?: Component;
   readonly imageGroup?: Component;
+  readonly wikiLink?: Component;
 }
 
 export interface RichTextSchemaOptions {
@@ -32,6 +34,7 @@ export interface RichTextSchemaOptions {
   readonly nodeViews?: SpaceTiptapNodeViews | undefined;
   readonly onEditMath?: ((target: MathEditTarget) => void) | undefined;
   readonly mathPlaceholders?: { readonly block?: string; readonly inline?: string } | undefined;
+  readonly wikiLinkResolvers?: WikiLinkSchemaResolvers | undefined;
 }
 
 /**
@@ -58,6 +61,11 @@ export function createRichTextSchemaExtensions(options: RichTextSchemaOptions) {
     createSpaceImageExtension(options.interactiveSurface, options.nodeViews?.image),
     createEditorialSplitExtension(options.interactiveSurface, options.nodeViews?.editorialSplit),
     createImageGroupExtension(options.interactiveSurface, options.nodeViews?.imageGroup),
+    createWikiLinkExtension(
+      options.interactiveSurface,
+      options.nodeViews?.wikiLink,
+      options.wikiLinkResolvers,
+    ),
     Subscript,
     Superscript,
     TextStyle,

@@ -19,7 +19,9 @@
     "extensionAllowlistAdd": "Ajouter l'ID",
     "extensionAllowlistRemove": "Supprimer l'ID d'extension {id}",
     "extensionAllowlistCount": "{count} extension | {count} extensions",
-    "extensionAllowlistEmpty": "Aucune"
+    "extensionAllowlistEmpty": "Aucune",
+    "oauthSignInHint": "Les clients MCP compatibles OAuth 2.1 peuvent se connecter directement via cette URL sans jeton manuel.",
+    "copyOAuthConfig": "Copier la config OAuth"
   },
   "surfaces": {
     "externalMcp": "MCP externe",
@@ -58,7 +60,8 @@
     "rotateAction": "Renouveler le jeton",
     "revokeAction": "Révoquer le client",
     "snippetsAction": "Extraits de configuration",
-    "moreActions": "Plus d'actions"
+    "moreActions": "Plus d'actions",
+    "oauthBadge": "OAuth"
   },
   "clientDialog": {
     "createTitle": "Créer un client d'accès local",
@@ -101,7 +104,8 @@
       "statusSummary": "Vérifier le jeton, le niveau d'accès et la portée",
       "pairSummary": "Échanger un code d'appairage unique contre un jeton",
       "healthSummary": "État du service et version du protocole"
-    }
+    },
+    "oauthDialogDescription": "{name} se connecte automatiquement via OAuth 2.1 : aucun en-tête Bearer manuel n'est nécessaire."
   },
   "pairing": {
     "action": "Appairer une extension",
@@ -131,7 +135,9 @@
       "knowledgeMatch": "Correspondance de connaissances",
       "bridgeAuth": "Authentification Bridge",
       "mcpAuth": "Authentification MCP",
-      "mcpRpc": "Requête MCP"
+      "mcpRpc": "Requête MCP",
+      "oauthAuthorize": "Autorisation OAuth",
+      "oauthToken": "Jeton OAuth"
     },
     "outcomes": {
       "ok": "Autorisé",
@@ -172,5 +178,14 @@
     "nameRequired": "Saisissez un nom de client.",
     "nameTooLong": "Le nom du client doit contenir 80 caractères maximum.",
     "spaceScopeRequired": "Sélectionnez au moins un espace."
+  },
+  "oauth": {
+    "title": "Autoriser le client MCP",
+    "reauthTitle": "Mettre à jour l'accès du client MCP",
+    "description": "Une application locale demande un accès OAuth 2.1 à votre base de connaissances Knovum.",
+    "protocolBadge": "OAuth 2.1",
+    "queuePosition": "1 sur {total}",
+    "approveAction": "Autoriser",
+    "denyAction": "Refuser"
   }
 }

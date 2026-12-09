@@ -62,7 +62,7 @@ function nodeHasBlockMarkdown(node: JSONContent): boolean {
 }
 
 function nodeHasInlineMarkdown(node: JSONContent): boolean {
-  if (node.marks?.length) return true;
+  if (node.type === "wikiLink" || node.marks?.length) return true;
   return node.content?.some(nodeHasInlineMarkdown) ?? false;
 }
 

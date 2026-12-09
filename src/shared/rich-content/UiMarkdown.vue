@@ -3,7 +3,7 @@ import { useTemplateRef, type HTMLAttributes } from "vue";
 
 import { linkDestination } from "../contracts/link-destination";
 import { cn } from "../ui/cn";
-import type { MarkdownCitations } from "./markdown-renderer";
+import type { MarkdownCitations, MarkdownWikiLinks } from "./markdown-renderer";
 import { useMarkdownPaint } from "./use-markdown-paint";
 
 const props = defineProps<{
@@ -13,26 +13,51 @@ const props = defineProps<{
   citations?: MarkdownCitations;
   /** Keeps links to local files and reports a press on one through `link`; read once, at mount. */
   localLinks?: boolean;
+  /** Renders `[[Target]]` / `[[Target|Alias]]` wiki links; read once, at mount. */
+  wikiLinks?: MarkdownWikiLinks;
+  /** Lowercased titles of resolvable WikiLink targets; unresolved titles render dashed and static. */
+  resolvedWikiLinks?: ReadonlySet<string>;
   class?: HTMLAttributes["class"];
 }>();
-const emit = defineEmits<{ cite: [index: number]; link: [href: string] }>();
+const emit = defineEmits<{ cite: [index: number]; link: [href: string]; wikilink: [targetTitle: string] }>();
 
 const root = useTemplateRef<HTMLDivElement>("root");
-useMarkdownPaint(root, () => ({ content: props.content, citations: props.citations }), {
-  localLinks: props.localLinks,
-});
+useMarkdownPaint(
+  root,
+  () => ({
+    content: props.content,
+    citations: props.citations,
+    resolvedWikiLinks: props.resolvedWikiLinks,
+  }),
+  {
+    localLinks: props.localLinks,
+    wikiLinks: props.wikiLinks,
+  },
+);
+
+function pressLocalLink(event: MouseEvent, target: Element) {
+  if (!props.localLinks) return;
+  const href = target.closest("a[href]")?.getAttribute("href");
+  if (!href || linkDestination(href) !== "local") return;
+  event.preventDefault();
+  emit("link", href);
+}
 
 function press(event: MouseEvent) {
+  if (globalThis.getSelection()?.toString()) return;
   const target = event.target instanceof Element ? event.target : null;
-  const citation = target?.closest("[data-citation-index]:not([data-citation-preview])");
+  if (!target) return;
+  const citation = target.closest("[data-citation-index]:not([data-citation-preview])");
   if (citation) {
     emit("cite", Number(citation.getAttribute("data-citation-index")));
     return;
   }
-  const href = target?.closest("a[href]")?.getAttribute("href");
-  if (!props.localLinks || !href || linkDestination(href) !== "local") return;
-  event.preventDefault();
-  emit("link", href);
+  const wikilinkTitle = target.closest("[data-wikilink-target]")?.getAttribute("data-wikilink-target");
+  if (wikilinkTitle) {
+    emit("wikilink", wikilinkTitle);
+    return;
+  }
+  pressLocalLink(event, target);
 }
 </script>
 

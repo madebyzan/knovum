@@ -1,11 +1,13 @@
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { CreateGatewayClientRequest } from "../../../shared/contracts/generated/settings/CreateGatewayClientRequest";
 import type { CreatePairingChallengeRequest } from "../../../shared/contracts/generated/settings/CreatePairingChallengeRequest";
+import type { DecideOAuthAuthorizationRequest } from "../../../shared/contracts/generated/settings/DecideOAuthAuthorizationRequest";
 import type { GatewayAuditEntry } from "../../../shared/contracts/generated/settings/GatewayAuditEntry";
 import type { GatewayClient } from "../../../shared/contracts/generated/settings/GatewayClient";
 import type { IssuedGatewayClient } from "../../../shared/contracts/generated/settings/IssuedGatewayClient";
 import type { LocalGatewayStatus } from "../../../shared/contracts/generated/settings/LocalGatewayStatus";
 import type { PairingChallenge } from "../../../shared/contracts/generated/settings/PairingChallenge";
+import type { PendingOAuthAuthorization } from "../../../shared/contracts/generated/settings/PendingOAuthAuthorization";
 import type { UpdateGatewayClientRequest } from "../../../shared/contracts/generated/settings/UpdateGatewayClientRequest";
 import type { UpdateGatewaySettingsRequest } from "../../../shared/contracts/generated/settings/UpdateGatewaySettingsRequest";
 
@@ -78,6 +80,20 @@ export function listGatewayAuditLog(limit = 50): Promise<GatewayAuditEntry[]> {
 
 export function clearGatewayAuditLog(): Promise<void> {
   return invokeCommand<void>("plugin:local-gateway|clear_audit_log");
+}
+
+export function getPendingOAuthAuthorization(): Promise<PendingOAuthAuthorization | null> {
+  return invokeCommand<PendingOAuthAuthorization | null>(
+    "plugin:local-gateway|get_pending_oauth_authorization",
+  );
+}
+
+export function decideOAuthAuthorization(
+  request: DecideOAuthAuthorizationRequest,
+): Promise<PendingOAuthAuthorization | null> {
+  return invokeCommand<PendingOAuthAuthorization | null>("plugin:local-gateway|decide_oauth_authorization", {
+    request,
+  });
 }
 
 export async function listSelectableGatewaySpaces(): Promise<GatewaySpaceOption[]> {

@@ -90,7 +90,7 @@ Turn a selection into a new resource without losing its context. Create document
 
 ### Work with documents, media, and voice
 
-- **Editors:** Rich notes and Markdown with tables, images, find and replace, and inline citations.
+- **Editors:** Rich notes and Markdown with tables, images, find and replace, inline citations, and bidirectional `[[WikiLinks]]` with backlinks.
 - **Export:** Notes and captures to DOCX, PDF, PPTX, HTML, Markdown, and TXT; image and audio conversion.
 - **Video workbench:** An absolute-time timeline, proxy playback, and burned-in subtitles.
 - **Speech studio:** Audiobooks with roles and a pronunciation lexicon, narration, dubbing, vocal/accompaniment separation, voice cloning, and voice design.
@@ -102,7 +102,21 @@ Knovum includes a Builtin Agent that can plan with todos, research your Space re
 
 Knovum exposes your Space to compatible desktop Agents through a loopback-only MCP server, and can connect outbound MCP servers as Agent extensions. Skills, plugins, connectors, and apps can be managed in one place.
 
-An MCP client reaches the same Space through the gateway. Add a client under **Settings → Local Access** to generate a scoped bearer token (shown once), then point the client at the loopback endpoint; what that token can call follows the access level chosen for it.
+An MCP client reaches the same Space through the loopback gateway at `http://127.0.0.1:47821/mcp` (enable it under **Settings → Local Access**):
+
+- **Interactive OAuth 2.1 sign-in (recommended):** Clients that support MCP OAuth (RFC 9728 / RFC 8414 discovery, Dynamic Client Registration, and PKCE S256) only need the endpoint URL — no token copying. When the client signs in, Knovum brings itself to the front with a native approval dialog where you can name the client, choose its access level (`Read-only`, `Capture`, or `Read & write`), and limit which Spaces it can reach; you can edit or revoke it anytime under **Settings → Local Access**.
+
+```json
+{
+  "mcpServers": {
+    "knovum": {
+      "url": "http://127.0.0.1:47821/mcp"
+    }
+  }
+}
+```
+
+- **Static bearer token:** For clients that only accept a static header, add a client under **Settings → Local Access** to generate a scoped token (shown once) and pass it in `Authorization: Bearer ...`:
 
 ```json
 {

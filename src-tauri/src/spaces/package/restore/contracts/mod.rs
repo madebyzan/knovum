@@ -75,6 +75,8 @@ pub struct PackageRelation {
     pub source_id: String,
     pub target_id: String,
     pub kind: crate::spaces::knowledge::contracts::RelationKind,
+    #[serde(default)]
+    pub origin: crate::spaces::knowledge::contracts::RelationOrigin,
     pub rationale: String,
     pub status: crate::spaces::knowledge::contracts::RelationStatus,
     pub status_before_invalidation: Option<crate::spaces::knowledge::contracts::RelationStatus>,

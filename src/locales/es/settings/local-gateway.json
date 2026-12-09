@@ -19,7 +19,9 @@
     "extensionAllowlistAdd": "Añadir ID",
     "extensionAllowlistRemove": "Eliminar ID de extensión {id}",
     "extensionAllowlistCount": "{count} extensión | {count} extensiones",
-    "extensionAllowlistEmpty": "Ninguna"
+    "extensionAllowlistEmpty": "Ninguna",
+    "oauthSignInHint": "Los clientes MCP compatibles con OAuth 2.1 pueden iniciar sesión directamente con esta URL sin token manual.",
+    "copyOAuthConfig": "Copiar config OAuth"
   },
   "surfaces": {
     "externalMcp": "MCP externo",
@@ -58,7 +60,8 @@
     "rotateAction": "Rotar token",
     "revokeAction": "Revocar cliente",
     "snippetsAction": "Fragmentos de configuración",
-    "moreActions": "Más acciones"
+    "moreActions": "Más acciones",
+    "oauthBadge": "OAuth"
   },
   "clientDialog": {
     "createTitle": "Crear cliente de acceso local",
@@ -101,7 +104,8 @@
       "statusSummary": "Consultar token, nivel de acceso y alcance",
       "pairSummary": "Canjear un código de emparejamiento por un token",
       "healthSummary": "Estado del servicio y versión del protocolo"
-    }
+    },
+    "oauthDialogDescription": "{name} inicia sesión automáticamente mediante OAuth 2.1; no requiere cabecera Bearer manual."
   },
   "pairing": {
     "action": "Vincular extensión",
@@ -131,7 +135,9 @@
       "knowledgeMatch": "Coincidencia de conocimiento",
       "bridgeAuth": "Autenticación Bridge",
       "mcpAuth": "Autenticación MCP",
-      "mcpRpc": "Solicitud MCP"
+      "mcpRpc": "Solicitud MCP",
+      "oauthAuthorize": "Autorización OAuth",
+      "oauthToken": "Token OAuth"
     },
     "outcomes": {
       "ok": "Permitido",
@@ -172,5 +178,14 @@
     "nameRequired": "Introduce un nombre de cliente.",
     "nameTooLong": "El nombre del cliente debe tener 80 caracteres o menos.",
     "spaceScopeRequired": "Selecciona al menos un espacio."
+  },
+  "oauth": {
+    "title": "Autorizar cliente MCP",
+    "reauthTitle": "Actualizar acceso del cliente MCP",
+    "description": "Una aplicación local está solicitando acceso OAuth 2.1 a tu base de conocimiento de Knovum.",
+    "protocolBadge": "OAuth 2.1",
+    "queuePosition": "1 de {total}",
+    "approveAction": "Autorizar",
+    "denyAction": "Denegar"
   }
 }

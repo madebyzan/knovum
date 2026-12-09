@@ -76,7 +76,8 @@ async fn relations(
     space_id: &str,
 ) -> Result<BTreeMap<String, RelationLifecycle>, String> {
     let rows = sqlx::query(
-        "SELECT id,status,status_before_invalidation FROM spaces_relations WHERE space_id=$1",
+        "SELECT id,status,status_before_invalidation FROM spaces_relations \
+         WHERE space_id=$1 AND origin='asserted'",
     )
     .bind(space_id)
     .fetch_all(&mut **tx)

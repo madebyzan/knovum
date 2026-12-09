@@ -23,7 +23,7 @@ function shouldShowSelectionMenu({ editor }: { editor: CoreEditor }) {
   if (editor.isDestroyed || !editor.isEditable || props.writing.phase.value !== "closed" || props.mathOpen)
     return false;
   const { from, to } = editor.state.selection;
-  if (from === to || editor.isActive("codeBlock")) return false;
+  if (from === to || editor.isActive("codeBlock") || editor.isActive("wikiLink")) return false;
   return editor.state.doc.textBetween(from, to, " ").trim().length > 0;
 }
 

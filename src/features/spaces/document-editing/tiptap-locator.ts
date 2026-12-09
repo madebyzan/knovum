@@ -53,11 +53,33 @@ function locateMarkdownHeading(doc: ProseMirrorNode, locator: KnowledgeLocator) 
   );
 }
 
+function blockReadableText(node: ProseMirrorNode): string {
+  if (node.childCount === 0) return node.textContent;
+  const parts: string[] = [];
+  node.forEach((child) => {
+    if (child.type.name === "hardBreak") {
+      parts.push(" ");
+      return;
+    }
+    if (child.type.name === "wikiLink") {
+      const alias = typeof child.attrs.alias === "string" ? child.attrs.alias.trim() : "";
+      const title = typeof child.attrs.targetTitle === "string" ? child.attrs.targetTitle.trim() : "";
+      if (alias || title) parts.push(alias || title);
+      return;
+    }
+    if (child.textContent) parts.push(child.textContent);
+  });
+  return parts.join("") || node.textContent;
+}
+
 function locateQuotedText(doc: ProseMirrorNode, locator: KnowledgeLocator) {
   const exact = locator.quote?.exact.trim();
   if (!exact) return undefined;
   const needle = exact.slice(0, Math.min(120, exact.length));
-  return findBlock(doc, (node) => node.textContent.includes(needle));
+  return findBlock(
+    doc,
+    (node) => node.textContent.includes(needle) || blockReadableText(node).includes(needle),
+  );
 }
 
 function findBlock(doc: ProseMirrorNode, predicate: (node: ProseMirrorNode) => boolean) {

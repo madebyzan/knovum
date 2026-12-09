@@ -51,12 +51,12 @@ pub(super) async fn list_relations(
     space_id: &str,
 ) -> Result<Vec<Value>, String> {
     let rows = sqlx::query(
-        "SELECT c.id,c.space_id AS spaceId,c.source_id AS sourceId,c.target_id AS targetId,c.kind,c.rationale,c.status,c.status_before_invalidation AS statusBeforeInvalidation,c.confidence,\
+        "SELECT c.id,c.space_id AS spaceId,c.source_id AS sourceId,c.target_id AS targetId,c.kind,c.origin,c.rationale,c.status,c.status_before_invalidation AS statusBeforeInvalidation,c.confidence,\
          c.actor_kind AS actorKind,c.actor_id AS actorId,c.created_at AS createdAt,c.updated_at AS updatedAt \
          FROM spaces_relations c \
          JOIN spaces_nodes s ON s.id=c.source_id AND s.space_id=c.space_id AND s.deleted_at IS NULL \
          JOIN spaces_nodes t ON t.id=c.target_id AND t.space_id=c.space_id AND t.deleted_at IS NULL \
-         WHERE c.space_id=? ORDER BY c.created_at,c.id",
+         WHERE c.space_id=? AND c.origin='asserted' ORDER BY c.created_at,c.id",
     ).bind(space_id).fetch_all(&mut **tx).await.map_err(db::sql_error)?;
     crate::sqlite::rows_to_json(rows)
 }

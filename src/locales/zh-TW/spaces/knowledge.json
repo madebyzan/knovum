@@ -102,7 +102,10 @@
       "uses": "使用",
       "derives-from": "衍生自",
       "caused-by": "歸因"
-    }
+    },
+    "wikilinkBadge": "雙向連結",
+    "wikilinkHint": "由文件內文的雙向連結自動產生。請在來源文件中編輯或移除。",
+    "openWikiLinkSource": "開啟來源文件"
   },
   "provenance": "來源",
   "sourceUpdates": {

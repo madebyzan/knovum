@@ -36,6 +36,7 @@ export function createSpaceHistoryMutations(context: SpaceMutationContext) {
         spaceId,
         changes: entries,
         nodes,
+        relations: context.relations,
         editSnapshot: context.editSnapshot,
         activeSpaceId: context.activeSpaceId,
       }).then((committed) => {

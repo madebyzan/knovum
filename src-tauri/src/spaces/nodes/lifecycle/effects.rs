@@ -14,11 +14,11 @@ pub(super) async fn invalidate_relations_for_nodes(
     // index, which made trashing one node read every relation in the Space.
     let ids: Vec<String> = sqlx::query_scalar(
         "SELECT id FROM spaces_relations \
-         WHERE space_id=$1 AND status <> 'invalidated' \
+         WHERE space_id=$1 AND origin='asserted' AND status <> 'invalidated' \
            AND source_id IN (SELECT value FROM json_each($2)) \
          UNION \
          SELECT id FROM spaces_relations \
-         WHERE space_id=$1 AND status <> 'invalidated' \
+         WHERE space_id=$1 AND origin='asserted' AND status <> 'invalidated' \
            AND target_id IN (SELECT value FROM json_each($2))",
     )
     .bind(space_id)
@@ -104,6 +104,7 @@ pub(super) async fn mark_nodes_deleted(
 ) -> Result<(), String> {
     super::validation::reject_live_dependents(tx, space_id, node_ids).await?;
     crate::spaces::knowledge::grounding::references::detach_nodes(tx, space_id, node_ids).await?;
+    crate::spaces::knowledge::wikilinks::sync::detach_deleted_nodes(tx, space_id, node_ids).await?;
     invalidate_relations_for_nodes(tx, space_id, node_ids, now).await?;
     invalidation::invalidate_provenance_for_nodes(tx, space_id, node_ids, "human", None, now)
         .await?;
@@ -183,5 +184,7 @@ pub(super) async fn restore_nodes(
         )
         .await?;
     }
+    crate::spaces::knowledge::wikilinks::sync::restore_for_nodes(tx, space_id, node_ids, now)
+        .await?;
     Ok(())
 }

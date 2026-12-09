@@ -19,7 +19,9 @@
     "extensionAllowlistAdd": "添加 ID",
     "extensionAllowlistRemove": "移除扩展 ID {id}",
     "extensionAllowlistCount": "{count} 个扩展",
-    "extensionAllowlistEmpty": "未配置"
+    "extensionAllowlistEmpty": "未配置",
+    "oauthSignInHint": "支持 OAuth 2.1 的 MCP 客户端可直接使用此地址登录，无需手动复制令牌。",
+    "copyOAuthConfig": "复制 OAuth 配置"
   },
   "surfaces": {
     "externalMcp": "外部 MCP",
@@ -58,7 +60,8 @@
     "rotateAction": "轮换令牌",
     "revokeAction": "吊销客户端",
     "snippetsAction": "查看配置片段",
-    "moreActions": "更多操作"
+    "moreActions": "更多操作",
+    "oauthBadge": "OAuth"
   },
   "clientDialog": {
     "createTitle": "新建本地接入客户端",
@@ -101,7 +104,8 @@
       "statusSummary": "校验令牌、权限级别与空间范围",
       "pairSummary": "提交配对码自动换取独立令牌",
       "healthSummary": "服务健康检查与协议版本"
-    }
+    },
+    "oauthDialogDescription": "{name} 通过 OAuth 2.1 自动完成登录授权，无需手动填写 Bearer 认证请求头。"
   },
   "pairing": {
     "action": "配对扩展",
@@ -131,7 +135,9 @@
       "knowledgeMatch": "知识匹配",
       "bridgeAuth": "桥接鉴权",
       "mcpAuth": "MCP 鉴权",
-      "mcpRpc": "MCP 调用"
+      "mcpRpc": "MCP 调用",
+      "oauthAuthorize": "OAuth 授权确认",
+      "oauthToken": "OAuth 令牌签发"
     },
     "outcomes": {
       "ok": "成功",
@@ -172,5 +178,14 @@
     "nameRequired": "请输入客户端名称。",
     "nameTooLong": "客户端名称不能超过 80 个字符。",
     "spaceScopeRequired": "请至少选择一个空间。"
+  },
+  "oauth": {
+    "title": "授权外部 MCP 客户端",
+    "reauthTitle": "更新 MCP 客户端权限",
+    "description": "一个本机应用正在通过 OAuth 2.1 请求访问你的 Knovum 知识库。",
+    "protocolBadge": "OAuth 2.1",
+    "queuePosition": "第 1 / {total} 项",
+    "approveAction": "允许授权",
+    "denyAction": "拒绝"
   }
 }

@@ -13,12 +13,7 @@ function createEditorStub(markdown: string, plainText = markdown) {
       type: "doc",
       content: [{ type: "paragraph", content: [{ type: "text", text: plainText }] }],
     }),
-    state: {
-      doc: {
-        content: { size: plainText.length },
-        textBetween: () => plainText,
-      },
-    },
+    getText: () => plainText,
   };
 }
 

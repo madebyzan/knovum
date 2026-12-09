@@ -29,6 +29,7 @@ type References = NonNullable<Env["references"]>;
 
 interface StreamEnvironment extends Env {
   citations?: MarkdownCitations;
+  resolvedWikiLinks?: ReadonlySet<string>;
   references: References;
 }
 
@@ -42,7 +43,11 @@ interface StreamEnvironment extends Env {
  * source, and when one appears or changes it renders the whole source again, so a streamed answer
  * stays identical to rendering its final text at once.
  */
-export function createMarkdownStream(md: MarkdownIt, citations?: MarkdownCitations) {
+export function createMarkdownStream(
+  md: MarkdownIt,
+  citations?: MarkdownCitations,
+  resolvedWikiLinks?: ReadonlySet<string>,
+) {
   let settledSource = "";
   let settled: string[] = [];
   // Definitions from settled text only: markdown-it keeps the first definition of a label, so a
@@ -52,6 +57,7 @@ export function createMarkdownStream(md: MarkdownIt, citations?: MarkdownCitatio
 
   const environment = (): StreamEnvironment => ({
     ...(citations ? { citations } : {}),
+    ...(resolvedWikiLinks ? { resolvedWikiLinks } : {}),
     references: { ...settledReferences },
   });
 

@@ -42,6 +42,7 @@ export function useSpaceActions(state: SpaceState, placement: SpacePlacement) {
   });
   const mutations = createSpaceMutations({
     nodes: state.nodes,
+    relations: state.relations,
     editSnapshot: state.editSnapshot,
     groupScopePath: state.groupScopePath,
     activeSpaceId: state.activeSpaceId,

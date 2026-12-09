@@ -5,8 +5,8 @@ use sqlx::{Row, SqlitePool};
 use uuid::Uuid;
 
 use super::contracts::{
-    CreateGatewayClientRequest, GatewayAccessLevel, GatewayClient, GatewayClientSurface,
-    IssuedGatewayClient, UpdateGatewayClientRequest, MAX_CLIENT_NAME_LENGTH,
+    CreateGatewayClientRequest, GatewayAccessLevel, GatewayClient, GatewayClientAuthMethod,
+    GatewayClientSurface, IssuedGatewayClient, UpdateGatewayClientRequest, MAX_CLIENT_NAME_LENGTH,
 };
 
 pub(super) const TOKEN_PREFIX: &str = "knv_gw_";
@@ -14,7 +14,7 @@ const LAST_USED_THROTTLE_MS: i64 = 60_000;
 
 pub(super) async fn list_clients(pool: &SqlitePool) -> Result<Vec<GatewayClient>, String> {
     let rows = sqlx::query(
-        "SELECT id, name, surface, access_level, allowed_space_ids, token_prefix, enabled, \
+        "SELECT id, name, surface, auth_method, access_level, allowed_space_ids, token_prefix, enabled, \
          created_at, updated_at, last_used_at \
          FROM gateway_clients ORDER BY created_at DESC",
     )
@@ -30,7 +30,7 @@ pub(super) async fn create_client(
 ) -> Result<IssuedGatewayClient, String> {
     let name = validate_client_name(&request.name)?;
     let allowed_space_ids = sanitize_space_ids(request.allowed_space_ids)?;
-    let (token, prefix, hash) = mint_token()?;
+    let (token, prefix, hash) = mint_prefixed_token(TOKEN_PREFIX)?;
     let now = crate::foundation::clock::unix_time_millis()?;
     let id = Uuid::new_v4().to_string();
     let encoded_spaces = allowed_space_ids
@@ -39,9 +39,9 @@ pub(super) async fn create_client(
         .transpose()
         .map_err(|error| error.to_string())?;
     sqlx::query(
-        "INSERT INTO gateway_clients(id, name, surface, access_level, allowed_space_ids, \
+        "INSERT INTO gateway_clients(id, name, surface, auth_method, access_level, allowed_space_ids, \
          token_prefix, token_hash, enabled, created_at, updated_at, last_used_at) \
-         VALUES($1, $2, $3, $4, $5, $6, $7, 1, $8, $8, NULL)",
+         VALUES($1, $2, $3, 'static_token', $4, $5, $6, $7, 1, $8, $8, NULL)",
     )
     .bind(&id)
     .bind(&name)
@@ -59,6 +59,7 @@ pub(super) async fn create_client(
             id,
             name,
             surface: request.surface,
+            auth_method: GatewayClientAuthMethod::StaticToken,
             access_level: request.access_level,
             allowed_space_ids,
             token_prefix: prefix,
@@ -106,10 +107,15 @@ pub(super) async fn rotate_token(
     pool: &SqlitePool,
     client_id: &str,
 ) -> Result<IssuedGatewayClient, String> {
-    let (token, prefix, hash) = mint_token()?;
+    let existing = load_client(pool, client_id).await?;
+    if existing.auth_method != GatewayClientAuthMethod::StaticToken {
+        return Err("gateway-oauth-client-cannot-rotate-static-token".into());
+    }
+    let (token, prefix, hash) = mint_prefixed_token(TOKEN_PREFIX)?;
     let now = crate::foundation::clock::unix_time_millis()?;
     let result = sqlx::query(
-        "UPDATE gateway_clients SET token_prefix=$1, token_hash=$2, updated_at=$3 WHERE id=$4",
+        "UPDATE gateway_clients SET token_prefix=$1, token_hash=$2, updated_at=$3 \
+         WHERE id=$4 AND auth_method='static_token'",
     )
     .bind(&prefix)
     .bind(&hash)
@@ -149,9 +155,9 @@ pub(super) async fn authenticate_token(
     }
     let hash = hash_token(presented_token);
     let row = sqlx::query(
-        "SELECT id, name, surface, access_level, allowed_space_ids, token_prefix, enabled, \
+        "SELECT id, name, surface, auth_method, access_level, allowed_space_ids, token_prefix, enabled, \
          created_at, updated_at, last_used_at \
-         FROM gateway_clients WHERE token_hash=$1",
+         FROM gateway_clients WHERE token_hash=$1 AND auth_method='static_token'",
     )
     .bind(&hash)
     .fetch_optional(pool)
@@ -220,9 +226,24 @@ pub(super) fn sanitize_space_ids(raw: Option<Vec<String>>) -> Result<Option<Vec<
     Ok(Some(cleaned))
 }
 
+pub(super) async fn load_client_by_oauth_id(
+    pool: &SqlitePool,
+    oauth_client_id: &str,
+) -> Result<Option<GatewayClient>, String> {
+    let row = sqlx::query(
+        "SELECT id, name, surface, auth_method, access_level, allowed_space_ids, token_prefix, enabled, \
+         created_at, updated_at, last_used_at FROM gateway_clients WHERE oauth_client_id=$1",
+    )
+    .bind(oauth_client_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(|error| error.to_string())?;
+    row.map(decode_client).transpose()
+}
+
 async fn load_client(pool: &SqlitePool, client_id: &str) -> Result<GatewayClient, String> {
     let row = sqlx::query(
-        "SELECT id, name, surface, access_level, allowed_space_ids, token_prefix, enabled, \
+        "SELECT id, name, surface, auth_method, access_level, allowed_space_ids, token_prefix, enabled, \
          created_at, updated_at, last_used_at FROM gateway_clients WHERE id=$1",
     )
     .bind(client_id)
@@ -233,8 +254,11 @@ async fn load_client(pool: &SqlitePool, client_id: &str) -> Result<GatewayClient
     decode_client(row)
 }
 
-fn decode_client(row: sqlx::sqlite::SqliteRow) -> Result<GatewayClient, String> {
+pub(super) fn decode_client(row: sqlx::sqlite::SqliteRow) -> Result<GatewayClient, String> {
     let surface_raw: String = row.try_get("surface").map_err(|error| error.to_string())?;
+    let auth_method_raw: String = row
+        .try_get("auth_method")
+        .map_err(|error| error.to_string())?;
     let access_raw: String = row
         .try_get("access_level")
         .map_err(|error| error.to_string())?;
@@ -251,6 +275,7 @@ fn decode_client(row: sqlx::sqlite::SqliteRow) -> Result<GatewayClient, String> 
         id: row.try_get("id").map_err(|error| error.to_string())?,
         name: row.try_get("name").map_err(|error| error.to_string())?,
         surface: GatewayClientSurface::parse(&surface_raw)?,
+        auth_method: GatewayClientAuthMethod::parse(&auth_method_raw)?,
         access_level: GatewayAccessLevel::parse(&access_raw)?,
         allowed_space_ids,
         token_prefix: row
@@ -269,16 +294,16 @@ fn decode_client(row: sqlx::sqlite::SqliteRow) -> Result<GatewayClient, String> 
     })
 }
 
-fn mint_token() -> Result<(String, String, String), String> {
+pub(super) fn mint_prefixed_token(prefix: &str) -> Result<(String, String, String), String> {
     let mut bytes = [0u8; 32];
     SystemRandom::new()
         .fill(&mut bytes)
         .map_err(|_| "gateway-random-unavailable".to_owned())?;
     let encoded = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes);
-    let token = format!("{TOKEN_PREFIX}{encoded}");
-    let prefix = token.chars().take(15).collect();
+    let token = format!("{prefix}{encoded}");
+    let display_prefix = token.chars().take(15).collect();
     let hash = hash_token(&token);
-    Ok((token, prefix, hash))
+    Ok((token, display_prefix, hash))
 }
 
 pub(super) fn hash_token(token: &str) -> String {

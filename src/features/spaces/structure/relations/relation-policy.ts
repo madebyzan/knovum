@@ -25,6 +25,7 @@ export function createRelation(input: CreateRelationInput, relations: readonly S
     sourceId,
     targetId,
     kind: input.kind,
+    origin: "asserted",
     rationale: input.rationale ?? "",
     status: "active",
     actorKind: "human",
@@ -80,7 +81,9 @@ function findDuplicateRelation(
 ) {
   const [left, right] = canonicalRelationEndpoints(sourceId, targetId, kind);
   return relations.find((relation) => {
-    if (relation.kind !== kind || relation.status === "invalidated") return false;
+    if (relation.kind !== kind || relation.status === "invalidated" || relation.origin === "wikilink") {
+      return false;
+    }
     const endpoints = canonicalRelationEndpoints(relation.sourceId, relation.targetId, kind);
     return endpoints[0] === left && endpoints[1] === right;
   });

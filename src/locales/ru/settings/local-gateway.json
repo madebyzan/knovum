@@ -19,7 +19,9 @@
     "extensionAllowlistAdd": "Добавить ID",
     "extensionAllowlistRemove": "Удалить ID расширения {id}",
     "extensionAllowlistCount": "{count} расширение | {count} расширения | {count} расширений",
-    "extensionAllowlistEmpty": "Нет"
+    "extensionAllowlistEmpty": "Нет",
+    "oauthSignInHint": "MCP-клиенты с поддержкой OAuth 2.1 могут войти напрямую по этому URL без ручного токена.",
+    "copyOAuthConfig": "Копировать OAuth-конфиг"
   },
   "surfaces": {
     "externalMcp": "Внешний MCP",
@@ -58,7 +60,8 @@
     "rotateAction": "Сменить токен",
     "revokeAction": "Отозвать клиента",
     "snippetsAction": "Фрагменты настройки",
-    "moreActions": "Другие действия"
+    "moreActions": "Другие действия",
+    "oauthBadge": "OAuth"
   },
   "clientDialog": {
     "createTitle": "Создать клиента локального доступа",
@@ -101,7 +104,8 @@
       "statusSummary": "Проверка токена, уровня доступа и области",
       "pairSummary": "Обмен одноразового кода сопряжения на токен",
       "healthSummary": "Состояние службы и версия протокола"
-    }
+    },
+    "oauthDialogDescription": "{name} автоматически авторизуется через OAuth 2.1 — ручной заголовок Bearer не требуется."
   },
   "pairing": {
     "action": "Подключить расширение",
@@ -131,7 +135,9 @@
       "knowledgeMatch": "Сопоставление знаний",
       "bridgeAuth": "Аутентификация Bridge",
       "mcpAuth": "Аутентификация MCP",
-      "mcpRpc": "Запрос MCP"
+      "mcpRpc": "Запрос MCP",
+      "oauthAuthorize": "Авторизация OAuth",
+      "oauthToken": "Токен OAuth"
     },
     "outcomes": {
       "ok": "Разрешено",
@@ -172,5 +178,14 @@
     "nameRequired": "Введите имя клиента.",
     "nameTooLong": "Имя клиента не должно превышать 80 символов.",
     "spaceScopeRequired": "Выберите хотя бы одно пространство."
+  },
+  "oauth": {
+    "title": "Авторизовать MCP-клиент",
+    "reauthTitle": "Обновить доступ MCP-клиента",
+    "description": "Локальное приложение запрашивает доступ OAuth 2.1 к вашей базе знаний Knovum.",
+    "protocolBadge": "OAuth 2.1",
+    "queuePosition": "1 из {total}",
+    "approveAction": "Разрешить",
+    "denyAction": "Отклонить"
   }
 }

@@ -130,6 +130,9 @@ fn finish(builder: Builder<Wry>) -> tauri::App<Wry> {
             crate::object_storage::install(app.handle()).map_err(std::io::Error::other)?;
             updater::setup(app.handle())?;
             crate::external_agents::install(app.handle());
+            app.manage(crate::local_gateway::WindowFocusHook(
+                desktop::window::focus_main::<tauri::Wry>,
+            ));
             crate::local_gateway::install(app.handle());
             Ok(())
         })

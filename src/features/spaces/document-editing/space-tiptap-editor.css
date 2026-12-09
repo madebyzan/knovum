@@ -325,3 +325,21 @@
   border-color: color-mix(in oklab, var(--color-fg-accent) 55%, transparent) !important;
   background: color-mix(in oklab, var(--color-fg-accent) 7%, var(--color-surface-canvas)) !important;
 }
+:deep(.space-tiptap-prose .space-wikilink-wrapper.ProseMirror-selectednode) {
+  outline: none;
+  border-radius: 0.25rem;
+  background: var(--color-surface-selected);
+}
+:deep(.space-tiptap-prose .space-wikilink) {
+  border-bottom: 1.5px solid var(--color-stroke-strong);
+  padding-bottom: 0.04em;
+  text-decoration: none;
+}
+:deep(.space-tiptap-prose .space-wikilink:hover) {
+  border-bottom-color: var(--color-fg-secondary);
+}
+:deep(.space-tiptap-prose .space-wikilink[data-wikilink-state="unresolved"]),
+:deep(.space-tiptap-prose .space-wikilink[data-wikilink-state="missing"]) {
+  border-bottom-style: dashed;
+  border-bottom-color: var(--color-stroke-strong);
+}

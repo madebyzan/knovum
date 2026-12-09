@@ -66,8 +66,14 @@ export function createSpaceCanvasEvents(options: SpaceCanvasEventOptions): Canva
       store.groupScopePath = [];
     },
     onCopyNodes: options.selection.copyNodes,
-    onDeleteRelations: (relationIds) =>
-      operations.allowsGestureCommit() ? store.revokeRelations(relationIds) : Promise.resolve(),
+    onDeleteRelations: (relationIds) => {
+      if (!operations.allowsGestureCommit()) return Promise.resolve();
+      const wikilinkIds = new Set(
+        store.relations.filter((relation) => relation.origin === "wikilink").map((relation) => relation.id),
+      );
+      const revocable = relationIds.filter((id) => !wikilinkIds.has(id));
+      return revocable.length ? store.revokeRelations(revocable) : Promise.resolve();
+    },
     onCreateRelation: async (sourceNodeId, targetNodeId) => {
       if (!operations.allowsGestureCommit()) return;
       await store.createRelation(sourceNodeId, targetNodeId, "related");

@@ -53,6 +53,11 @@ pub(super) fn remap(value: &mut Value, maps: &mut IdMaps, types: &[Value]) -> Re
             Some("credential") => {
                 data["credentialConfigured"] = json!(false);
             }
+            Some("markdown" | "note") => {
+                if let Some(tiptap) = data.get_mut("tiptapContent") {
+                    remap_tiptap_wikilinks(tiptap, maps)?;
+                }
+            }
             _ => {}
         }
         crate::spaces::knowledge::model::revision::apply(data)?;
@@ -101,6 +106,29 @@ pub(super) fn remap(value: &mut Value, maps: &mut IdMaps, types: &[Value]) -> Re
     for row in array_mut(value, "relations")? {
         maps.field(row, "sourceId", "nodes")?;
         maps.field(row, "targetId", "nodes")?;
+    }
+    Ok(())
+}
+
+fn remap_tiptap_wikilinks(node: &mut Value, maps: &IdMaps) -> Result<(), String> {
+    if node.get("type").and_then(Value::as_str) == Some("wikiLink") {
+        if let Some(attrs) = node.get_mut("attrs").and_then(Value::as_object_mut) {
+            if let Some(current) = attrs.get("targetNodeId").and_then(Value::as_str) {
+                match maps.id("nodes", current) {
+                    Ok(mapped) => {
+                        attrs.insert("targetNodeId".into(), json!(mapped));
+                    }
+                    Err(_) => {
+                        attrs.insert("targetNodeId".into(), Value::Null);
+                    }
+                }
+            }
+        }
+    }
+    if let Some(children) = node.get_mut("content").and_then(Value::as_array_mut) {
+        for child in children {
+            remap_tiptap_wikilinks(child, maps)?;
+        }
     }
     Ok(())
 }

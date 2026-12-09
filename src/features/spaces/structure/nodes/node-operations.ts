@@ -10,6 +10,8 @@ import type { KnowledgeChunkSeed } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import { validateSpaceNodePayload } from "../../model/nodes/node-validation";
+import type { SpaceRelation } from "../../model/relations/relation";
+import { relationSchema, toSpaceRelation } from "../../model/relations/schema/relation";
 import { parseSpaceEditSnapshot, type SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
 import { invokeConfirmedMutation } from "../confirmed-mutation";
 
@@ -35,6 +37,7 @@ interface CreateNodesInput {
 export interface CreatedSpaceNodes {
   editRevision: number;
   payloadById: ReadonlyMap<string, SpaceNodePayload>;
+  relations: SpaceRelation[] | null;
 }
 
 export async function createNodes({
@@ -65,6 +68,7 @@ export async function createNodes({
   return {
     editRevision: created.editRevision,
     payloadById: new Map(created.nodes.map(({ id, data }) => [id, validateSpaceNodePayload(data)])),
+    relations: created.relations ? parseOptionalRelations(created.relations) : null,
   };
 }
 
@@ -87,7 +91,11 @@ export interface NodePayloadChangeInput {
 export async function updateNodePayload(
   spaceId: string,
   change: NodePayloadChangeInput,
-): Promise<{ data: SpaceNodePayload; editSnapshot: SpaceEditSnapshot | null }> {
+): Promise<{
+  data: SpaceNodePayload;
+  editSnapshot: SpaceEditSnapshot | null;
+  relations: SpaceRelation[] | null;
+}> {
   const { id, expectedContent, data, sourceChunks } = change;
   const committed = await updateNodePayloadMany(
     spaceId,
@@ -96,15 +104,23 @@ export async function updateNodePayload(
   );
   const committedNode = committed.nodes.find((node) => node.id === id);
   if (!committedNode) throw new Error("Node update did not return its committed projection");
-  return { data: committedNode.data, editSnapshot: committed.editSnapshot };
+  return {
+    data: committedNode.data,
+    editSnapshot: committed.editSnapshot,
+    relations: committed.relations,
+  };
 }
 
 export async function updateNodePayloadMany(
   spaceId: string,
   changes: readonly { id: string; expectedContent: SpaceNodePayload; data: SpaceNodePayload }[],
   sourceChunksByNodeId?: ReadonlyMap<string, readonly KnowledgeChunkSeed[]>,
-): Promise<{ nodes: Array<{ id: string; data: SpaceNodePayload }>; editSnapshot: SpaceEditSnapshot | null }> {
-  if (!changes.length) return { nodes: [], editSnapshot: null };
+): Promise<{
+  nodes: Array<{ id: string; data: SpaceNodePayload }>;
+  editSnapshot: SpaceEditSnapshot | null;
+  relations: SpaceRelation[] | null;
+}> {
+  if (!changes.length) return { nodes: [], editSnapshot: null, relations: null };
   const committed = await invokeCommand<UpdateNodesResponse>("plugin:spaces|update_nodes", {
     request: {
       spaceId,
@@ -120,7 +136,12 @@ export async function updateNodePayloadMany(
   return {
     nodes: committed.nodes.map(({ id, data }) => ({ id, data: validateSpaceNodePayload(data) })),
     editSnapshot: committed.editSnapshot ? parseSpaceEditSnapshot(committed.editSnapshot) : null,
+    relations: committed.relations ? parseOptionalRelations(committed.relations) : null,
   };
+}
+
+function parseOptionalRelations(rows: readonly unknown[]): SpaceRelation[] {
+  return rows.map((row) => toSpaceRelation(relationSchema.parse(row)));
 }
 
 export function discardPendingContent(request: DiscardPendingContentRequest) {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Code2, Download, Eye, MessageSquareQuote, MoreHorizontal } from "@lucide/vue";
+import { Check, Code2, Download, Eye, Link2, MessageSquareQuote, MoreHorizontal } from "@lucide/vue";
 import type { Editor } from "@tiptap/vue-3";
 import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
@@ -28,6 +28,7 @@ const props = defineProps<{
   scrolled: boolean;
   wordCount: number;
   characterCount: number;
+  backlinkCount?: number;
 }>();
 
 const emit = defineEmits<{
@@ -37,6 +38,7 @@ const emit = defineEmits<{
   toggleFullWidth: [];
   toggleSourceMode: [];
   exportMarkdown: [];
+  jumpToBacklinks: [];
 }>();
 
 const { t } = useI18n();
@@ -59,6 +61,17 @@ defineExpose({
     <span class="text-caption font-medium text-fg-secondary">{{ editorLabel }}</span>
     <SpaceEditorSaveStatus :status="saveStatus" />
     <div class="flex-1" />
+    <button
+      v-if="backlinkCount"
+      type="button"
+      data-testid="editor-backlinks-pill"
+      :title="t('spaces.richtext.wikilink.backlinks.count', { count: backlinkCount }, backlinkCount)"
+      class="inline-flex h-6 items-center gap-1 rounded-md bg-surface-control px-2 text-caption-sm font-medium text-fg-secondary tabular-nums transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+      @click="emit('jumpToBacklinks')"
+    >
+      <Link2 class="size-3 text-fg-tertiary" :stroke-width="1.6" />
+      <span>{{ backlinkCount }}</span>
+    </button>
     <span
       v-if="wordCount || characterCount"
       class="hidden text-caption-sm text-fg-tertiary tabular-nums sm:block"

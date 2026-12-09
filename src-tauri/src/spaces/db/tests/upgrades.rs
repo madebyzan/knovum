@@ -707,3 +707,38 @@ async fn upgrading_0_0_8_unifies_action_ids_adds_annotations_and_grounded_source
     .await
     .expect("node annotations table is ready");
 }
+
+#[tokio::test]
+async fn upgrading_0_5_adds_wikilinks_index_and_relation_origin_default() {
+    let pool = shipped(12).await;
+    for statement in [
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s','space','S',1,1)",
+        "INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) \
+         VALUES('n1','s','markdown',0,0,'{\"kind\":\"markdown\",\"title\":\"A\",\"text\":\"\"}',1,1)",
+        "INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) \
+         VALUES('n2','s','markdown',0,0,'{\"kind\":\"markdown\",\"title\":\"B\",\"text\":\"\"}',1,1)",
+        "INSERT INTO spaces_relations(id,space_id,source_id,target_id,kind,rationale,status,actor_kind,created_at,updated_at) \
+         VALUES('r1','s','n1','n2','reference','manual note','active','human',1,1)",
+    ] {
+        sqlx::query(statement)
+            .execute(&pool)
+            .await
+            .expect("fixture");
+    }
+
+    super::super::migrate(&pool).await.expect("upgrade");
+
+    assert_eq!(schema(&pool).await, schema(&super::migrated().await).await);
+    let origin: String = sqlx::query_scalar("SELECT origin FROM spaces_relations WHERE id = 'r1'")
+        .fetch_one(&pool)
+        .await
+        .expect("origin");
+    assert_eq!(origin, "asserted");
+    sqlx::query(
+        "INSERT INTO spaces_wikilinks(id,space_id,source_node_id,target_node_id,target_title,target_title_norm,alias,context_snippet,occurrence_index,updated_at) \
+         VALUES('w1','s','n1','n2','B','b',NULL,'See B',0,1)",
+    )
+    .execute(&pool)
+    .await
+    .expect("wikilinks table is ready");
+}

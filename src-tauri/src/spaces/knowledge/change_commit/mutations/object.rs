@@ -31,6 +31,21 @@ pub(in crate::spaces::knowledge::change_commit) async fn insert_object(
     .execute(&mut **tx)
     .await
     .map_err(db::sql_error)?;
+    if let Some(title) = input
+        .data
+        .get("title")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+    {
+        crate::spaces::knowledge::wikilinks::sync::reconcile_unresolved_for_titles(
+            tx,
+            input.space_id,
+            &[title.to_owned()],
+            input.now,
+        )
+        .await?;
+    }
     Ok(())
 }
 
@@ -62,6 +77,22 @@ pub(in crate::spaces::knowledge::change_commit) async fn update_object(
         chunk_store::detach_canonical(tx, input.space_id, input.id).await?;
     }
     persist_object_update(tx, &input, &object_type_id, &data).await?;
+    if before.get("title") != data.get("title") {
+        let titles: Vec<String> = [&before, &data]
+            .into_iter()
+            .filter_map(|payload| payload.get("title").and_then(Value::as_str))
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .map(str::to_owned)
+            .collect();
+        crate::spaces::knowledge::wikilinks::sync::reconcile_unresolved_for_titles(
+            tx,
+            input.space_id,
+            &titles,
+            input.now,
+        )
+        .await?;
+    }
     emit_object_updated(tx, &input, &before, &data).await
 }
 

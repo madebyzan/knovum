@@ -3,7 +3,7 @@ import { shallowRef, watch, type Ref } from "vue";
 import { loadGroundedDocumentMetadata } from "../derivation/derivation-metadata";
 import { findGroundedCitation, groundedCitationPeekTarget } from "../model/knowledge/grounded-citation";
 import type { GroundedCitation } from "../model/knowledge/schema/grounded-citation";
-import type { SourceReadingTarget } from "../session/source-reader-target";
+import type { SourceReaderPane, SourceReadingTarget } from "../session/source-reader-target";
 import type { DocumentSession } from "./document-session-store";
 
 /**
@@ -62,6 +62,15 @@ export function useEditorCitations(session: DocumentSession, active: Ref<boolean
     sourceReadingTarget.value = undefined;
   }
 
+  function openWikiLinkSource(nodeId: string, pane: SourceReaderPane = "read") {
+    if (!active.value) return;
+    sourceReadingTarget.value = {
+      nodeId,
+      pane,
+      nonce: Math.max(Date.now(), (sourceReadingTarget.value?.nonce ?? 0) + 1),
+    };
+  }
+
   async function isGroundedMarkdownDocument() {
     if (editorNode.value.data.kind !== "markdown") return false;
     const metadata = await loadGroundedDocumentMetadata(editorNode.value.id);
@@ -85,6 +94,7 @@ export function useEditorCitations(session: DocumentSession, active: Ref<boolean
     sourceReadingTarget,
     openGroundedCitation,
     openCitationIndex,
+    openWikiLinkSource,
     closeSourceReading,
     isGroundedMarkdownDocument,
   };

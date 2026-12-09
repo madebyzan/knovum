@@ -55,6 +55,7 @@ export function createSlashCommandController(): SlashCommandController {
     continueWithAi: () => undefined,
     summarizeWithAi: () => undefined,
     openMathPrompt: () => undefined,
+    openWikiLinkPrompt: () => undefined,
   };
 
   function close() {

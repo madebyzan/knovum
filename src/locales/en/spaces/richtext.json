@@ -303,5 +303,37 @@
     "empty": "Write Mermaid diagram syntax to preview",
     "syntaxError": "Diagram syntax error"
   },
-  "listStyles": "List styles"
+  "listStyles": "List styles",
+  "wikilink": {
+    "menu": {
+      "title": "Link to Space item",
+      "nodes": "Space items",
+      "aliasHint": "as {alias}",
+      "createAndLink": "Create & link “{title}”",
+      "empty": "No other items in this Space yet"
+    },
+    "unresolvedTooltip": "Not created yet in this Space",
+    "missingTooltip": "Linked item “{title}” was deleted",
+    "preview": {
+      "open": "Open",
+      "peek": "Peek"
+    },
+    "backlinks": {
+      "title": "Backlinks",
+      "count": "{count} backlink | {count} backlinks",
+      "unresolved": "{count} unresolved mention | {count} unresolved mentions"
+    },
+    "slash": {
+      "label": "Link to item",
+      "description": "Insert a bidirectional [[WikiLink]] to another Space item"
+    },
+    "inspector": {
+      "targetPlaceholder": "Target item title…",
+      "aliasPlaceholder": "Display alias ({title})…",
+      "editAlias": "Edit display alias",
+      "editLink": "Edit link & alias",
+      "createNote": "Create note",
+      "unlink": "Unlink"
+    }
+  }
 }

@@ -15,6 +15,7 @@ function scene() {
     sourceId: ids[index]!,
     targetId: ids[index + 1]!,
     kind: "related",
+    origin: "asserted",
     rationale: "",
     status: "active",
     actorKind: "human",

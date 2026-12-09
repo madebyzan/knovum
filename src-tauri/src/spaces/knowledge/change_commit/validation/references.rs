@@ -95,7 +95,7 @@ pub(crate) async fn validate_references(
     .await?;
     let relations = load_ids(
         tx,
-        "SELECT id FROM spaces_relations WHERE space_id=$1 AND status <> 'invalidated'",
+        "SELECT id FROM spaces_relations WHERE space_id=$1 AND origin='asserted' AND status <> 'invalidated'",
         space_id,
     )
     .await?;

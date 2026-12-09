@@ -8,6 +8,7 @@ export interface SlashCommandCallbacks {
   continueWithAi: (range: Range) => void;
   summarizeWithAi: (range: Range) => void;
   openMathPrompt: (kind: "inline" | "block", range: Range) => void;
+  openWikiLinkPrompt: () => void;
 }
 
 export interface SlashCommandItem {

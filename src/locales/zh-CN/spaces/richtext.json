@@ -303,5 +303,37 @@
     "empty": "输入 Mermaid 图表语法即可实时预览",
     "syntaxError": "图表语法错误"
   },
-  "listStyles": "列表样式"
+  "listStyles": "列表样式",
+  "wikilink": {
+    "menu": {
+      "title": "链接到空间条目",
+      "nodes": "空间条目",
+      "aliasHint": "显示为 {alias}",
+      "createAndLink": "新建并链接“{title}”",
+      "empty": "此空间中暂无其他条目"
+    },
+    "unresolvedTooltip": "此空间中尚未创建该条目",
+    "missingTooltip": "所链接的条目“{title}”已删除",
+    "preview": {
+      "open": "打开",
+      "peek": "侧栏预览"
+    },
+    "backlinks": {
+      "title": "反向链接",
+      "count": "{count} 条反向链接",
+      "unresolved": "{count} 处未解析提及"
+    },
+    "slash": {
+      "label": "双链引用",
+      "description": "插入指向空间内其他条目的 [[双向链接]]"
+    },
+    "inspector": {
+      "targetPlaceholder": "目标条目名称…",
+      "aliasPlaceholder": "显示别名（默认：{title}）…",
+      "editAlias": "编辑显示别名",
+      "editLink": "编辑链接与别名",
+      "createNote": "新建笔记",
+      "unlink": "取消链接"
+    }
+  }
 }

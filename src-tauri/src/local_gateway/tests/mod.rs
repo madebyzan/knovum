@@ -1,3 +1,5 @@
+mod oauth;
+
 use std::{
     sync::{Arc, RwLock},
     time::Duration,
@@ -17,6 +19,7 @@ use super::{
     },
     credentials, database,
     mcp_routes::McpServicePool,
+    oauth::flow::OAuthFlowStore,
     pairing::PairingStore,
     server::{build_router, GatewayHttpState},
 };
@@ -267,6 +270,7 @@ async fn gateway_http_enforces_preflight_origins_host_pairing_and_surface_separa
         app: None,
         pool: pool.clone(),
         pairing: pairing.clone(),
+        oauth_flow: OAuthFlowStore::default(),
         expected_host: format!("{LOOPBACK_HOST}:{port}"),
         allowed_extension_ids: Arc::new(RwLock::new(vec!["knovumext123".into()])),
         version: "0.4.1".into(),
@@ -285,6 +289,14 @@ async fn gateway_http_enforces_preflight_origins_host_pairing_and_surface_separa
         }),
         auth_fail_limiter: RateLimiter::new(RateLimitConfig {
             max_requests: 20,
+            window: Duration::from_secs(60),
+        }),
+        oauth_register_limiter: RateLimiter::new(RateLimitConfig {
+            max_requests: 20,
+            window: Duration::from_secs(60),
+        }),
+        oauth_token_limiter: RateLimiter::new(RateLimitConfig {
+            max_requests: 30,
             window: Duration::from_secs(60),
         }),
     });

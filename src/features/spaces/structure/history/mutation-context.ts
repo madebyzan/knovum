@@ -1,11 +1,13 @@
 import type { Ref } from "vue";
 
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
+import type { SpaceRelation } from "../../model/relations/relation";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
 import type { SpaceHistoryState } from "./stack";
 
 export interface SpaceMutationContext {
   nodes: Ref<SpaceCanvasNode[]>;
+  relations: Ref<SpaceRelation[]>;
   editSnapshot: Ref<SpaceEditSnapshot>;
   groupScopePath: Ref<string[]>;
   activeSpaceId: Ref<string | undefined>;

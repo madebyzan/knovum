@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::spaces::knowledge::indexing::KnowledgeChunkInput;
+use crate::spaces::queries::relations::SpaceRelationProjection;
 use crate::spaces::structure::{SizingMode, SpaceEditSnapshotResponse};
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -67,6 +68,8 @@ pub struct CommittedNodeContent {
 pub struct CreatedNodes {
     pub edit_revision: i64,
     pub nodes: Vec<CommittedNodeContent>,
+    #[serde(default)]
+    pub relations: Option<Vec<SpaceRelationProjection>>,
 }
 
 #[derive(Serialize, ts_rs::TS)]
@@ -75,4 +78,5 @@ pub struct CreatedNodes {
 pub(crate) struct UpdateNodesResponse {
     pub nodes: Vec<CommittedNodeContent>,
     pub edit_snapshot: Option<SpaceEditSnapshotResponse>,
+    pub relations: Option<Vec<SpaceRelationProjection>>,
 }

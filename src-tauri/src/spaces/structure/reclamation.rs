@@ -188,6 +188,7 @@ async fn erase_nodes(
     let now = crate::foundation::clock::unix_time_millis()?;
     knowledge::retrieval::invalidation_outbox::enqueue_nodes(tx, space_id, node_ids, now).await?;
     knowledge::grounding::references::detach_nodes(tx, space_id, node_ids).await?;
+    knowledge::wikilinks::sync::detach_deleted_nodes(tx, space_id, node_ids).await?;
     let relations: Vec<String> = sqlx::query_scalar(
         "SELECT id FROM spaces_relations WHERE space_id=$1 \
          AND (source_id IN (SELECT value FROM json_each($2)) \

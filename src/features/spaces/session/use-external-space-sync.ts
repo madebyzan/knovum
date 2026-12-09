@@ -3,6 +3,7 @@ import { onScopeDispose } from "vue";
 import { listenEvent } from "../../../foundation/ipc/listen-event";
 import { tauriEvents } from "../../../shared/contracts/generated/core/tauri-events";
 import { scheduleSpaceKnowledgeIndex } from "../structure/indexing/index-scheduler";
+import { invalidateSpaceWikiLinks } from "../structure/wikilinks-query";
 import { refreshSpace } from "./space-session-actions";
 import type { SpaceSessionContext } from "./space-session-context";
 
@@ -14,6 +15,7 @@ export function useExternalSpaceSync(context: SpaceSessionContext) {
   let disposed = false;
   const registration = listenEvent(tauriEvents.spacesExternalChanged, (spaceId) => {
     scheduleSpaceKnowledgeIndex(spaceId);
+    invalidateSpaceWikiLinks(spaceId);
     if (context.activeSpaceId.value === spaceId) {
       void refreshSpace(context);
       return;

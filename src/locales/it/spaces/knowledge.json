@@ -102,7 +102,10 @@
       "uses": "Utilizzi",
       "derives-from": "Deriva da",
       "caused-by": "Causato da"
-    }
+    },
+    "wikilinkBadge": "WikiLink",
+    "wikilinkHint": "Collegato dal testo del documento. Modifica il documento per aggiornare o rimuovere questo collegamento.",
+    "openWikiLinkSource": "Apri documento"
   },
   "provenance": "Sorgente",
   "sourceUpdates": {

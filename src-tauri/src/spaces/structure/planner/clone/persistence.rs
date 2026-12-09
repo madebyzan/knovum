@@ -52,6 +52,10 @@ pub(super) async fn clone_nodes(
         let raw: String = row.try_get("data").map_err(db::sql_error)?;
         let data = serde_json::from_str(&raw).map_err(db::json_error)?;
         crate::spaces::knowledge::validation::validate_node(tx, space_id, &kind, &data).await?;
+        crate::spaces::knowledge::wikilinks::sync::sync_for_node(
+            tx, space_id, new_id, &kind, &data, now,
+        )
+        .await?;
     }
     Ok(())
 }
@@ -62,7 +66,7 @@ pub(super) async fn clone_relations(
     node_id_by_source_id: &HashMap<String, String>,
     snapshot: &mut SpaceStructureSnapshot,
 ) -> Result<(), String> {
-    let rows = sqlx::query("SELECT id,source_id,target_id,kind,rationale,status,status_before_invalidation,confidence,actor_kind,actor_id,created_at,updated_at FROM spaces_relations WHERE space_id=$1")
+    let rows = sqlx::query("SELECT id,source_id,target_id,kind,rationale,status,status_before_invalidation,confidence,actor_kind,actor_id,created_at,updated_at FROM spaces_relations WHERE space_id=$1 AND origin='asserted'")
         .bind(space_id).fetch_all(&mut **tx).await.map_err(db::sql_error)?;
     let style_by_relation_id: HashMap<String, _> = snapshot
         .relation_styles
@@ -79,12 +83,20 @@ pub(super) async fn clone_relations(
             continue;
         };
         let old_relation_id: String = row.try_get("id").map_err(db::sql_error)?;
+        let kind: String = row.try_get("kind").map_err(db::sql_error)?;
+        let status: String = row.try_get("status").map_err(db::sql_error)?;
+        if kind == "reference" && status != "invalidated" {
+            crate::spaces::knowledge::wikilinks::sync::clear_derived_for_pair(
+                tx, space_id, new_source, new_target,
+            )
+            .await?;
+        }
         let new_relation_id = Uuid::new_v4().to_string();
         sqlx::query("INSERT INTO spaces_relations(id,space_id,source_id,target_id,kind,rationale,status,status_before_invalidation,confidence,actor_kind,actor_id,created_at,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)")
             .bind(&new_relation_id).bind(space_id).bind(new_source).bind(new_target)
-            .bind(row.try_get::<String,_>("kind").map_err(db::sql_error)?)
+            .bind(&kind)
             .bind(row.try_get::<String,_>("rationale").map_err(db::sql_error)?)
-            .bind(row.try_get::<String,_>("status").map_err(db::sql_error)?)
+            .bind(&status)
             .bind(row.try_get::<Option<String>,_>("status_before_invalidation").map_err(db::sql_error)?)
             .bind(row.try_get::<Option<f64>,_>("confidence").map_err(db::sql_error)?)
             .bind(row.try_get::<String,_>("actor_kind").map_err(db::sql_error)?)

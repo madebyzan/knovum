@@ -16,6 +16,7 @@ function relation(
     sourceId,
     targetId,
     kind,
+    origin: "asserted",
     rationale: "",
     status: "active",
     actorKind: "human",

@@ -79,6 +79,9 @@ fn validate_relations(payload: &ClipboardPayload, nodes: &HashSet<&str>) -> Resu
         {
             return Err("Clipboard relation is invalid".into());
         }
+        if relation.origin != crate::spaces::knowledge::contracts::RelationOrigin::Asserted {
+            return Err("WikiLink-derived relations cannot be imported from clipboard".into());
+        }
         if relation.status_before_invalidation.is_some()
             || !matches!(relation.status.as_str(), "active" | "contested")
         {

@@ -132,6 +132,7 @@ macro_rules! knovum_knowledge_commands {
             crate::spaces::knowledge::annotations::create_node_annotation,
             crate::spaces::knowledge::annotations::update_node_annotation,
             crate::spaces::knowledge::annotations::delete_node_annotation,
+            crate::spaces::knowledge::wikilinks::queries::get_node_wikilinks,
             crate::spaces::knowledge::provenance::list_provenance_records,
             crate::spaces::knowledge::provenance::create_provenance,
             crate::spaces::knowledge::provenance::revoke_provenance,

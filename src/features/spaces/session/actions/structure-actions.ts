@@ -14,6 +14,7 @@ import {
   type SpaceEditProjection,
 } from "../../structure/space-edit-command";
 import { spaceEditOperations } from "../../structure/space-edit-operations";
+import { invalidateSpaceWikiLinks } from "../../structure/wikilinks-query";
 import { assertEditorResourcesRemovable, editorResources } from "../editor-resource-protection";
 import { loadSpaceSessionProjection } from "../space-projection";
 import type { SpaceEditorTab } from "../workbench-tab";
@@ -104,6 +105,7 @@ export function createStructureActions(context: StructureActionContext) {
     if ("nodes" in loadedProjection) {
       context.nodes.value = loadedProjection.nodes;
       context.relations.value = loadedProjection.relations;
+      invalidateSpaceWikiLinks(spaceId);
     }
     const current = context.editSnapshot.value;
     const next = loadedProjection.editSnapshot;

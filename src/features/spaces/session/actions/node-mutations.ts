@@ -14,6 +14,7 @@ import {
 import { scheduleKnowledgeIndex } from "../../structure/indexing/index-scheduler";
 import { createNodes, type CreatedSpaceNodes } from "../../structure/nodes/node-operations";
 import { spaceEditOperations } from "../../structure/space-edit-operations";
+import { invalidateSpaceWikiLinks } from "../../structure/wikilinks-query";
 import { createNodeContentMutations } from "./node-content-mutations";
 
 export function createSpaceMutations(context: SpaceMutationContext) {
@@ -124,6 +125,9 @@ function createContentMutations(context: SpaceMutationContext) {
       const committed = created.payloadById.get(node.id);
       return committed ? applySpaceNodeContent(node, committed) : node;
     });
+    if (created.relations) {
+      context.relations.value = created.relations;
+    }
     // A snapshot at or past this revision already contains the creation. Parallel creations read
     // their snapshot after their own commit, so a slower read can also return an older Space than
     // the session holds; only newer snapshots win.
@@ -143,6 +147,7 @@ function createContentMutations(context: SpaceMutationContext) {
       contentNodes.map((node) => node.id),
     );
     void refreshEnrichmentJobs();
+    void invalidateSpaceWikiLinks(spaceId);
   }
 
   function currentTargetParentId() {

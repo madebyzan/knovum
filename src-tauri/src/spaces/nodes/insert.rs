@@ -65,6 +65,14 @@ pub(in crate::spaces) async fn insert_many_in_transaction(
     structure::portal_integrity::validate_structure_targets(tx, &[&request.space_id]).await?;
     let after = structure::history::capture(tx, &request.space_id, &snapshot).await?;
     structure::history::record(tx, &request.space_id, &before, &after).await?;
+    let has_wikilink_sources = request.nodes.iter().any(|node| {
+        crate::spaces::knowledge::wikilinks::extract::is_wikilink_source_kind(&node.kind)
+    });
+    let relations = if has_wikilink_sources {
+        Some(crate::spaces::queries::relations::list_in_transaction(tx, &request.space_id).await?)
+    } else {
+        None
+    };
     let created = CreatedNodes {
         edit_revision,
         nodes: request
@@ -75,6 +83,7 @@ pub(in crate::spaces) async fn insert_many_in_transaction(
                 data: node.data,
             })
             .collect(),
+        relations,
     };
     structure::receipts::insert_typed(
         tx,
@@ -184,6 +193,25 @@ async fn insert_single_node(
     chunk_store::replace(tx, space_id, &node.id, "derived", &derived, now).await?;
     let media = media_chunks(&node.data)?;
     chunk_store::replace(tx, space_id, &node.id, "media", &media, now).await?;
+    crate::spaces::knowledge::wikilinks::sync::sync_for_node(
+        tx, space_id, &node.id, &node.kind, &node.data, now,
+    )
+    .await?;
+    if let Some(title) = node
+        .data
+        .get("title")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+    {
+        crate::spaces::knowledge::wikilinks::sync::reconcile_unresolved_for_titles(
+            tx,
+            space_id,
+            &[title.to_owned()],
+            now,
+        )
+        .await?;
+    }
     jobs::intent::synchronize_for_node(tx, space_id, &node.id, &node.data, now).await?;
     Ok(())
 }

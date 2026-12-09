@@ -66,6 +66,13 @@ export function useLocalGateway() {
       ]);
       return;
     }
+    if (event.kind === "clients") {
+      void Promise.all([
+        queryClient.invalidateQueries({ queryKey: LOCAL_GATEWAY_QUERY_KEYS.clients }),
+        queryClient.invalidateQueries({ queryKey: LOCAL_GATEWAY_QUERY_KEYS.auditLog }),
+      ]);
+      return;
+    }
     if (event.kind === "audit") {
       void queryClient.invalidateQueries({ queryKey: LOCAL_GATEWAY_QUERY_KEYS.auditLog });
     }

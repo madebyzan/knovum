@@ -62,3 +62,31 @@ impl RelationStatus {
             .map_err(|_| "Unsupported Space relation status".into())
     }
 }
+
+#[derive(
+    Clone, Copy, Debug, Default, Deserialize, Eq, JsonSchema, PartialEq, Serialize, ts_rs::TS,
+)]
+#[serde(rename_all = "snake_case")]
+#[ts(export_to = "spaces/")]
+pub enum RelationOrigin {
+    #[default]
+    Asserted,
+    Wikilink,
+}
+
+impl RelationOrigin {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Asserted => "asserted",
+            Self::Wikilink => "wikilink",
+        }
+    }
+
+    pub fn parse(value: &str) -> Result<Self, String> {
+        match value {
+            "asserted" => Ok(Self::Asserted),
+            "wikilink" => Ok(Self::Wikilink),
+            _ => Err("Unsupported Space relation origin".into()),
+        }
+    }
+}

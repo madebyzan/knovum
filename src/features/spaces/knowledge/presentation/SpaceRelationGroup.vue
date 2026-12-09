@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, LocateFixed, Pencil, Trash2 } from "@lucide/vue";
+import { ArrowUpRight, ChevronDown, Link2, LocateFixed, Pencil, Trash2 } from "@lucide/vue";
 import { camelCase } from "es-toolkit";
 import { AccordionContent, AccordionItem, AccordionTrigger } from "reka-ui";
 import type { Component } from "vue";
@@ -8,6 +8,8 @@ import { useI18n } from "vue-i18n";
 import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceRelation } from "../../model/relations/relation";
+import { openSpaceNode } from "../../session/canvas/selection-actions";
+import { useSpaceStore } from "../../session/space-store";
 import SpaceRelationEvidenceEditor from "./SpaceRelationEvidenceEditor.vue";
 
 interface SpaceRelationNeighbor {
@@ -29,6 +31,12 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const store = useSpaceStore();
+
+function openWikiLinkSource(relation: SpaceRelation) {
+  const sourceNode = store.nodes.find((candidate) => candidate.id === relation.sourceId);
+  if (sourceNode) void openSpaceNode(sourceNode);
+}
 </script>
 
 <template>
@@ -83,7 +91,16 @@ const { t } = useI18n();
             </span>
           </button>
         </AccordionTrigger>
+        <span
+          v-if="item.relation.origin === 'wikilink'"
+          data-testid="relation-wikilink-badge"
+          class="mr-0.5 inline-flex shrink-0 items-center gap-1 rounded-md bg-surface-accent-subtle px-2 py-1 text-caption-sm text-fg-accent"
+        >
+          <Link2 class="size-2.5" :stroke-width="1.75" />
+          {{ t("spaces.knowledge.relations.wikilinkBadge") }}
+        </span>
         <button
+          v-else
           type="button"
           class="mr-0.5 inline-flex shrink-0 items-center gap-1 rounded-md bg-surface-control/75 px-2 py-1 text-caption-sm text-fg-secondary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
           :aria-label="`${t('spaces.knowledge.relations.kind')}: ${t(`spaces.knowledge.relations.kinds.${item.relation.kind}`)}`"
@@ -95,7 +112,13 @@ const { t } = useI18n();
       </div>
       <AccordionContent class="px-2 pb-2">
         <div class="ml-3 border-l border-stroke-divider/70 pl-3">
-          <SpaceRelationEvidenceEditor :relation="item.relation" />
+          <p
+            v-if="item.relation.origin === 'wikilink'"
+            class="py-1 text-caption leading-relaxed text-fg-tertiary"
+          >
+            {{ t("spaces.knowledge.relations.wikilinkHint") }}
+          </p>
+          <SpaceRelationEvidenceEditor v-else :relation="item.relation" />
           <div class="mt-2 flex items-center justify-between pt-1">
             <button
               type="button"
@@ -106,6 +129,16 @@ const { t } = useI18n();
               {{ t("spaces.canvas.revealInCanvas") }}
             </button>
             <button
+              v-if="item.relation.origin === 'wikilink'"
+              type="button"
+              class="-mr-1.5 inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 text-caption-sm text-fg-secondary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+              @click="openWikiLinkSource(item.relation)"
+            >
+              <ArrowUpRight class="size-3" :stroke-width="1.6" />
+              {{ t("spaces.knowledge.relations.openWikiLinkSource") }}
+            </button>
+            <button
+              v-else
               type="button"
               class="-mr-1.5 inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 text-caption-sm text-fg-tertiary transition-colors duration-100 hover:bg-surface-danger-subtle hover:text-fg-danger focus-visible:outline-2 focus-visible:outline-stroke-focus"
               @click="emit('removeRelation', item.relation.id, item.neighbor.data.title)"

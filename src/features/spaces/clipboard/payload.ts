@@ -38,7 +38,8 @@ export function createSpaceClipboardPayload(input: SpaceClipboardPayloadInput): 
     .map(({ id, data }) => ({ id, data: validateSpaceNodePayload(data) }));
   if (nodes.length !== nodeIds.size) throw new Error("Clipboard structure contains unavailable content");
   const relations = input.relations.filter(
-    ({ sourceId, targetId }) => nodeIds.has(sourceId) && nodeIds.has(targetId),
+    ({ sourceId, targetId, origin }) =>
+      origin !== "wikilink" && nodeIds.has(sourceId) && nodeIds.has(targetId),
   );
   return { version: 1, structure, layouts: structureLayouts, nodes, relations };
 }

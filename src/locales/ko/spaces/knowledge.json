@@ -102,7 +102,10 @@
       "uses": "사용",
       "derives-from": "파생 출처",
       "caused-by": "원인"
-    }
+    },
+    "wikilinkBadge": "위키링크",
+    "wikilinkHint": "문서 본문의 링크에서 자동으로 생성되었습니다. 수정하거나 삭제하려면 원본 문서를 편집하세요.",
+    "openWikiLinkSource": "문서 열기"
   },
   "provenance": "소스",
   "sourceUpdates": {

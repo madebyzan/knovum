@@ -7,6 +7,7 @@ import { beginSpaceMutation } from "../../structure/history/mutation-barrier";
 import type { SpaceHistoryState } from "../../structure/history/stack";
 import { spaceEditOperations } from "../../structure/space-edit-operations";
 import { moveStructureSelectionBetweenSpaces } from "../../structure/structure-transfer-operations";
+import { invalidateSpaceWikiLinks } from "../../structure/wikilinks-query";
 import { assertEditorResourcesRemovable, editorResources } from "../editor-resource-protection";
 import { loadSpaceSessionProjection } from "../space-projection";
 import type { SpaceEditorTab } from "../workbench-tab";
@@ -50,6 +51,10 @@ export function createStructureTransferActions(context: StructureTransferContext
         },
         editorResources(context.editorTabs.value),
       );
+      if (transferReceipt.movedNodeIds.length) {
+        invalidateSpaceWikiLinks(sourceSpaceId);
+        invalidateSpaceWikiLinks(targetSpaceId);
+      }
       if (context.activeSpaceId.value === sourceSpaceId && transferReceipt.movedNodeIds.length) {
         const projection = await loadSpaceSessionProjection(sourceSpaceId);
         if (context.activeSpaceId.value === sourceSpaceId) {

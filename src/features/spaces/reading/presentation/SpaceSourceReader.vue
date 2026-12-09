@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { FilePlus2, StickyNote } from "@lucide/vue";
 import { useElementSize } from "@vueuse/core";
-import { computed, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, provide, shallowRef, useTemplateRef, watch } from "vue";
 
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
 import { usePointerDrag } from "../../../../shared/ui/use-pointer-drag";
 import type { KnowledgeLocation } from "../../model/knowledge/schema/chunk";
+import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import {
   resolveChunkRangeLocation,
   resolveMediaRangeLocation,
@@ -14,7 +15,10 @@ import {
   resolveSlideRangeLocation,
   resolveWebsiteRangeLocation,
 } from "../../model/reading/reader-location-resolvers";
+import { openSpaceNode } from "../../session/canvas/selection-actions";
 import {
+  buildSourceReaderLocator,
+  classifyReadableSource,
   defaultSourceLocation,
   type SourceReaderHost,
   type SourceReadingTarget,
@@ -22,6 +26,7 @@ import {
 import { isSpreadsheetPayload } from "../spreadsheet-sheet-projection";
 import { useNodeAnnotations } from "../use-node-annotations";
 import { useReadingChunks } from "../use-reading-chunks";
+import { SOURCE_READER_NAVIGATE_KEY } from "./source-reader-navigation";
 import SpaceReaderInfoSurface from "./SpaceReaderInfoSurface.vue";
 import SpaceReaderSelectionBar from "./SpaceReaderSelectionBar.vue";
 import SpaceSourceReaderHeader from "./SpaceSourceReaderHeader.vue";
@@ -38,13 +43,28 @@ const props = withDefaults(
   defineProps<{ host?: SourceReaderHost; target?: SourceReadingTarget | undefined }>(),
   { host: "canvas" },
 );
-const emit = defineEmits<{ close: [] }>();
+const emit = defineEmits<{ close: []; navigate: [nodeId: string] }>();
 const isCanvasHost = props.host === "canvas";
 const reader = useSourceReaderState(
   props.host,
   computed(() => props.target),
   () => emit("close"),
 );
+provide(SOURCE_READER_NAVIGATE_KEY, (target: SpaceCanvasNode) => {
+  if (!isCanvasHost) {
+    emit("navigate", target.id);
+    return;
+  }
+  if (classifyReadableSource(target.data)) {
+    reader.store.openSource({
+      nodeId: target.id,
+      nodeTitle: target.data.title,
+      locator: buildSourceReaderLocator(target.data, defaultSourceLocation(target.data)),
+    });
+    return;
+  }
+  void openSpaceNode(target);
+});
 const body = useTemplateRef<HTMLElement>("body");
 const { width: bodyWidth } = useElementSize(body);
 const currentPdfPage = shallowRef(1);

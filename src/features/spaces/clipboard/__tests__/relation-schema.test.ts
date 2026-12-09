@@ -9,6 +9,7 @@ const relation = {
   sourceId: "a",
   targetId: "b",
   kind: "supports",
+  origin: "asserted",
   rationale: "",
   status: "active",
   statusBeforeInvalidation: null,

@@ -303,5 +303,37 @@
     "empty": "Saisissez une syntaxe Mermaid pour prévisualiser",
     "syntaxError": "Erreur de syntaxe du diagramme"
   },
-  "listStyles": "Styles de liste"
+  "listStyles": "Styles de liste",
+  "wikilink": {
+    "menu": {
+      "title": "Lier à un élément de l’espace",
+      "nodes": "Éléments de l’espace",
+      "aliasHint": "en tant que {alias}",
+      "createAndLink": "Créer et lier « {title} »",
+      "empty": "Aucun autre élément dans cet espace pour le moment"
+    },
+    "unresolvedTooltip": "Pas encore créé dans cet espace",
+    "missingTooltip": "L’élément lié « {title} » a été supprimé",
+    "preview": {
+      "open": "Ouvrir",
+      "peek": "Aperçu"
+    },
+    "backlinks": {
+      "title": "Rétroliens",
+      "count": "{count} rétrolien | {count} rétroliens",
+      "unresolved": "{count} mention non résolue | {count} mentions non résolues"
+    },
+    "slash": {
+      "label": "Lier à un élément",
+      "description": "Insérer un [[lien wiki]] bidirectionnel vers un élément"
+    },
+    "inspector": {
+      "targetPlaceholder": "Titre de la cible…",
+      "aliasPlaceholder": "Alias d’affichage ({title})…",
+      "editAlias": "Modifier l’alias",
+      "editLink": "Modifier le lien et l’alias",
+      "createNote": "Créer une note",
+      "unlink": "Supprimer le lien"
+    }
+  }
 }

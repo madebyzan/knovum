@@ -4,8 +4,10 @@ import { cleanupDeletedSpaceAssets } from "../../assets/asset-operations";
 import { applySpaceNodeContent } from "../../canvas/core/node";
 import { spaceNodeSizePolicy, spaceNodeSupportsContentSizing } from "../../canvas/core/node-size";
 import { refreshEnrichmentJobs } from "../../enrichment/enrichment-jobs-query";
+import { didNodeWikiLinksChange } from "../../model/knowledge/wikilink-target";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import { validateSpaceNodePayload } from "../../model/nodes/node-validation";
+import { areSpaceRelationsEqual } from "../../model/relations/relation";
 import { beginSpaceMutation } from "../../structure/history/mutation-barrier";
 import { requireActiveSpaceId, type SpaceMutationContext } from "../../structure/history/mutation-context";
 import { scheduleKnowledgeIndex } from "../../structure/indexing/index-scheduler";
@@ -15,6 +17,7 @@ import {
   type NodePayloadChangeInput,
 } from "../../structure/nodes/node-operations";
 import { spaceEditOperations } from "../../structure/space-edit-operations";
+import { invalidateSpaceWikiLinks } from "../../structure/wikilinks-query";
 import { loadSpaceSessionProjection } from "../space-projection";
 
 export function createNodeContentMutations(context: SpaceMutationContext) {
@@ -31,8 +34,8 @@ export function createNodeContentMutations(context: SpaceMutationContext) {
     const releaseMutation = beginSpaceMutation(context.history);
     try {
       const spaceId = requireActiveSpaceId(context.activeSpaceId);
-      await persistNodeContent(spaceId, change);
-      afterSaved(spaceId, change.id);
+      const result = await persistNodeContent(spaceId, change);
+      afterSaved(spaceId, change.id, result.affectsWikiLinks);
     } finally {
       releaseMutation();
     }
@@ -41,9 +44,9 @@ export function createNodeContentMutations(context: SpaceMutationContext) {
   async function saveNodeContentForSpace(spaceId: string, change: NodePayloadChangeInput) {
     const releaseMutation = beginSpaceMutation(context.history);
     try {
-      const committed = await persistNodeContent(spaceId, change);
-      afterSaved(spaceId, change.id);
-      return committed;
+      const result = await persistNodeContent(spaceId, change);
+      afterSaved(spaceId, change.id, result.affectsWikiLinks);
+      return result.data;
     } finally {
       releaseMutation();
     }
@@ -55,15 +58,23 @@ export function createNodeContentMutations(context: SpaceMutationContext) {
 
   async function persistNodeContent(spaceId: string, change: NodePayloadChangeInput) {
     const validated = validateSpaceNodePayload(change.data);
+    const previous = context.nodes.value.find((node) => node.id === change.id)?.data;
     const committed = await updateNodePayload(spaceId, { ...change, data: validated });
     patchActiveNodeContent(spaceId, change.id, committed.data);
+    const relationsChanged = applyCommittedRelations(
+      spaceId,
+      committed.relations,
+      context.activeSpaceId.value,
+      context.relations,
+    );
     if (
       committed.editSnapshot &&
       context.activeSpaceId.value === spaceId &&
       committed.editSnapshot.editRevision > context.editSnapshot.value.editRevision
     )
       context.editSnapshot.value = committed.editSnapshot;
-    return committed.data;
+    const affectsWikiLinks = relationsChanged || didNodeWikiLinksChange(previous, committed.data);
+    return { data: committed.data, affectsWikiLinks };
   }
 
   function applyNodeContentForSpace(spaceId: string, nodeId: string, payload: SpaceNodePayload) {
@@ -121,7 +132,20 @@ export function createNodeContentMutations(context: SpaceMutationContext) {
   };
 }
 
-function afterSaved(spaceId: string, nodeId: string) {
+function applyCommittedRelations(
+  spaceId: string,
+  next: SpaceMutationContext["relations"]["value"] | null | undefined,
+  activeSpaceId: string | undefined,
+  target: SpaceMutationContext["relations"],
+): boolean {
+  if (!next || activeSpaceId !== spaceId) return false;
+  if (areSpaceRelationsEqual(target.value, next)) return false;
+  target.value = next;
+  return true;
+}
+
+function afterSaved(spaceId: string, nodeId: string, affectsWikiLinks: boolean) {
   scheduleKnowledgeIndex(spaceId, [nodeId]);
   void refreshEnrichmentJobs();
+  if (affectsWikiLinks) void invalidateSpaceWikiLinks(spaceId);
 }

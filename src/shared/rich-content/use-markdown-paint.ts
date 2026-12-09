@@ -11,6 +11,7 @@ import { hydrateRichPreviewContainer } from "./rich-block-hydrator";
 interface MarkdownSource {
   content: string;
   citations?: MarkdownCitations | undefined;
+  resolvedWikiLinks?: ReadonlySet<string> | undefined;
 }
 
 function hasUnclosedCodeFence(markdown: string): boolean {
@@ -31,6 +32,7 @@ export function useMarkdownPaint(
 ) {
   const md = createMarkdownRenderer(options);
   let citations: MarkdownCitations | undefined;
+  let resolvedWikiLinks: ReadonlySet<string> | undefined;
   let render = createMarkdownStream(md);
   let painted = 0;
   let open: ChildNode[] = [];
@@ -76,10 +78,11 @@ export function useMarkdownPaint(
       const element = root.value;
       const next = source();
       if (!element) return;
-      // Citation markers render differently once their sources are known, so every block repaints.
-      if (next.citations !== citations) {
+      // Citation and WikiLink resolution markers repaint all blocks when their lookup tables change.
+      if (next.citations !== citations || next.resolvedWikiLinks !== resolvedWikiLinks) {
         citations = next.citations;
-        render = createMarkdownStream(md, citations);
+        resolvedWikiLinks = next.resolvedWikiLinks;
+        render = createMarkdownStream(md, citations, resolvedWikiLinks);
         clear(element);
       }
       paint(element, render(next.content), hasUnclosedCodeFence(next.content));

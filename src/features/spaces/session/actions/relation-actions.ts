@@ -1,5 +1,7 @@
 import type { Ref } from "vue";
+import { toast } from "vue-sonner";
 
+import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { RelationKind } from "../../../../shared/contracts/generated/spaces/RelationKind";
 import type { SpaceRelation } from "../../model/relations/relation";
 import { beginSpaceMutation } from "../../structure/history/mutation-barrier";
@@ -19,6 +21,7 @@ import {
   type CreateRelationInput as OwnedCreateRelationInput,
   type RelationPatch,
 } from "../../structure/relations/relation-policy";
+import { loadSpaceSessionProjection } from "../space-projection";
 
 export interface RelationContext {
   activeSpaceId: Ref<string | undefined>;
@@ -86,9 +89,12 @@ export async function updateSpaceRelation(
     await updateRelation(next);
     if (context.activeSpaceId.value === current.spaceId) {
       replaceRelation(context, next);
+      if (current.kind === "reference" && next.kind !== "reference") {
+        await refreshRelationsFromServer(context, current.spaceId);
+      }
       recordSpaceHistory(context.history, {
-        undo: () => persistState(context, current),
-        redo: () => persistState(context, next),
+        undo: () => persistState(context, current, next.kind),
+        redo: () => persistState(context, next, current.kind),
       });
     }
   } finally {
@@ -109,6 +115,8 @@ export async function removeSpaceRelations(context: RelationContext, relationIds
   try {
     await revokeRelations(selection.ids);
     removeRelationsFromState(context, spaceId, selection.ids);
+    const touchedReference = selection.relations.some((item) => item.kind === "reference");
+    if (touchedReference) await refreshRelationsFromServer(context, spaceId);
     if (context.activeSpaceId.value === spaceId) {
       recordSpaceHistory(context.history, {
         undo: async () => {
@@ -118,6 +126,7 @@ export async function removeSpaceRelations(context: RelationContext, relationIds
         redo: async () => {
           await revokeRelations(selection.ids);
           removeRelationsFromState(context, spaceId, selection.ids);
+          if (touchedReference) await refreshRelationsFromServer(context, spaceId);
         },
       });
     }
@@ -131,6 +140,7 @@ function historyForInsert(context: RelationContext, relation: SpaceRelation) {
     undo: async () => {
       await revokeRelation(relation.id);
       removeRelationFromState(context, relation);
+      if (relation.kind === "reference") await refreshRelationsFromServer(context, relation.spaceId);
     },
     redo: async () => {
       await restoreRelation(relation.id);
@@ -139,9 +149,34 @@ function historyForInsert(context: RelationContext, relation: SpaceRelation) {
   };
 }
 
-async function persistState(context: RelationContext, relation: SpaceRelation) {
+async function persistState(context: RelationContext, relation: SpaceRelation, previousKind: RelationKind) {
   await updateRelation(relation);
-  if (context.activeSpaceId.value === relation.spaceId) replaceRelation(context, relation);
+  if (context.activeSpaceId.value !== relation.spaceId) return;
+  replaceRelation(context, relation);
+  if (previousKind === "reference" && relation.kind !== "reference") {
+    await refreshRelationsFromServer(context, relation.spaceId);
+  }
+}
+
+async function refreshRelationsFromServer(context: RelationContext, spaceId: string) {
+  if (context.activeSpaceId.value !== spaceId) return;
+  try {
+    const projection = await loadSpaceSessionProjection(spaceId);
+    if (context.activeSpaceId.value === spaceId) context.relations.value = projection.relations;
+  } catch (error) {
+    if (context.activeSpaceId.value === spaceId) toast.error(getErrorMessage(error));
+  }
+}
+
+function isShadowedWikiLink(candidate: SpaceRelation, promoted: SpaceRelation) {
+  return (
+    promoted.origin === "asserted" &&
+    promoted.kind === "reference" &&
+    candidate.origin === "wikilink" &&
+    candidate.kind === "reference" &&
+    candidate.sourceId === promoted.sourceId &&
+    candidate.targetId === promoted.targetId
+  );
 }
 
 function addRelation(context: RelationContext, relation: SpaceRelation) {
@@ -149,7 +184,8 @@ function addRelation(context: RelationContext, relation: SpaceRelation) {
     context.activeSpaceId.value === relation.spaceId &&
     !context.relations.value.some((candidate) => candidate.id === relation.id)
   ) {
-    context.relations.value = [...context.relations.value, relation];
+    const filtered = context.relations.value.filter((candidate) => !isShadowedWikiLink(candidate, relation));
+    context.relations.value = [...filtered, relation];
   }
 }
 
@@ -166,7 +202,7 @@ function removeRelationsFromState(context: RelationContext, spaceId: string, rel
 
 function replaceRelation(context: RelationContext, next: SpaceRelation) {
   if (context.activeSpaceId.value !== next.spaceId) return;
-  context.relations.value = context.relations.value.map((relation) =>
-    relation.id === next.id ? next : relation,
-  );
+  context.relations.value = context.relations.value
+    .filter((candidate) => candidate.id === next.id || !isShadowedWikiLink(candidate, next))
+    .map((relation) => (relation.id === next.id ? next : relation));
 }

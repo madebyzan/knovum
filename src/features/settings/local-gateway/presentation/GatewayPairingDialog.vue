@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { AlertCircle, CheckCircle2, Clock, RefreshCw } from "@lucide/vue";
-import { useId } from "reka-ui";
 import { computed, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -10,15 +9,9 @@ import type { PairingChallenge } from "../../../../shared/contracts/generated/se
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
 import UiDialog from "../../../../shared/ui/UiDialog.vue";
-import UiInput from "../../../../shared/ui/UiInput.vue";
-import UiSelect from "../../../../shared/ui/UiSelect.vue";
-import {
-  buildGatewayAccessLevelOptions,
-  GATEWAY_ACCESS_LEVEL_DESCRIPTION_KEYS,
-} from "../local-gateway-labels";
 import type { GatewaySpaceOption } from "../local-gateway-operations";
-import { MAX_CLIENT_NAME_LENGTH, validateClientName, validateSpaceScope } from "../local-gateway-validation";
-import SpaceScopePicker from "./SpaceScopePicker.vue";
+import { validateClientName, validateSpaceScope } from "../local-gateway-validation";
+import GatewayClientGrantFields from "./GatewayClientGrantFields.vue";
 
 const open = defineModel<boolean>("open", { required: true });
 
@@ -39,8 +32,6 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const labelInputId = useId();
-const accessSelectId = useId();
 
 const labelDraft = ref("");
 const accessLevelDraft = ref<GatewayAccessLevel>("capture");
@@ -104,7 +95,6 @@ const countdownText = computed(() => {
   return `${mins}:${String(secs).padStart(2, "0")}`;
 });
 
-const accessLevelOptions = computed(() => buildGatewayAccessLevelOptions(t));
 const labelErrorKey = computed(() => validateClientName(labelDraft.value));
 const scopeErrorKey = computed(() => validateSpaceScope(allowedSpaceIdsDraft.value));
 
@@ -195,52 +185,20 @@ function generate() {
         <span>{{ t("settings.localGateway.pairing.expiredNotice") }}</span>
       </div>
 
-      <div class="space-y-1.5">
-        <label :for="labelInputId" class="block text-caption font-medium text-fg-secondary">
-          {{ t("settings.localGateway.pairing.labelField") }}
-        </label>
-        <UiInput
-          :id="labelInputId"
-          v-model="labelDraft"
-          data-testid="gateway-pairing-label-input"
-          :maxlength="MAX_CLIENT_NAME_LENGTH"
-          :class="attempted && labelErrorKey ? 'border-stroke-danger focus:border-stroke-danger' : ''"
-          :aria-invalid="Boolean(attempted && labelErrorKey)"
-          :placeholder="t('settings.localGateway.pairing.defaultLabel')"
-          @commit="generate"
-        />
-        <p v-if="attempted && labelErrorKey" role="alert" class="text-caption-sm text-fg-danger">
-          {{ t(labelErrorKey) }}
-        </p>
-      </div>
-
-      <div class="space-y-1.5">
-        <label :for="accessSelectId" class="block text-caption font-medium text-fg-secondary">
-          {{ t("settings.localGateway.clientDialog.accessLevelLabel") }}
-        </label>
-        <UiSelect
-          :id="accessSelectId"
-          v-model="accessLevelDraft"
-          :label="t('settings.localGateway.clientDialog.accessLevelLabel')"
-          :options="accessLevelOptions"
-          :disabled="busy"
-        />
-        <p class="text-caption-sm text-fg-tertiary">
-          {{ t(GATEWAY_ACCESS_LEVEL_DESCRIPTION_KEYS[accessLevelDraft]) }}
-        </p>
-      </div>
-
-      <div class="space-y-1.5">
-        <span class="block text-caption font-medium text-fg-secondary">
-          {{ t("settings.localGateway.scope.label") }}
-        </span>
-        <SpaceScopePicker
-          v-model="allowedSpaceIdsDraft"
-          :spaces="spaces"
-          :disabled="busy"
-          :error-message="attempted && scopeErrorKey ? t(scopeErrorKey) : undefined"
-        />
-      </div>
+      <GatewayClientGrantFields
+        v-model:name="labelDraft"
+        v-model:access-level="accessLevelDraft"
+        v-model:allowed-space-ids="allowedSpaceIdsDraft"
+        :spaces="spaces"
+        :busy="busy"
+        :attempted="attempted"
+        name-label-key="settings.localGateway.pairing.labelField"
+        name-placeholder-key="settings.localGateway.pairing.defaultLabel"
+        name-test-id="gateway-pairing-label-input"
+        :name-error-key="labelErrorKey ?? undefined"
+        :scope-error-key="scopeErrorKey ?? undefined"
+        @commit="generate"
+      />
     </fieldset>
 
     <template #footer>

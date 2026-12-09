@@ -37,6 +37,7 @@ function makeRelation(id: string, spaceId: string): SpaceRelation {
     sourceId: "node-a",
     targetId: "node-b",
     kind: "supports",
+    origin: "asserted",
     rationale: "",
     status: "active",
     actorKind: "human",

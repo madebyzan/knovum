@@ -6,6 +6,7 @@ import { relationSchema, validateRelationLifecycle } from "../../model/relations
 export const clipboardRelationSchema = z
   .object({
     ...relationSchema.shape,
+    origin: relationSchema.shape.origin.default("asserted"),
     statusBeforeInvalidation: relationSchema.shape.statusBeforeInvalidation.default(null),
     confidence: relationSchema.shape.confidence.default(null),
     actorId: relationSchema.shape.actorId.default(null),

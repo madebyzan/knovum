@@ -107,6 +107,7 @@ export function useSpaceTiptapEditor(
     headings,
     isGroundedMarkdownDocument: citations.isGroundedMarkdownDocument,
     openGroundedCitation: citations.openGroundedCitation,
+    openWikiLinkSource: citations.openWikiLinkSource,
     sourceReadingTarget: citations.sourceReadingTarget,
     closeSourceReading: citations.closeSourceReading,
     error: session.error,

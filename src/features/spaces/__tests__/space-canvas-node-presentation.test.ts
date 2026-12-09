@@ -50,6 +50,7 @@ describe("Konva node presentation", () => {
           sourceId: "a",
           targetId: "b",
           kind: "related",
+          origin: "asserted",
           rationale: "",
           status: "active",
           actorKind: "human",

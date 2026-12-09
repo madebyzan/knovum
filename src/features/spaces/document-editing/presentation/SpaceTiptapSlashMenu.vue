@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { useEventListener } from "@vueuse/core";
-import { clamp } from "es-toolkit";
-import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
@@ -13,25 +11,23 @@ import {
   type SlashCommandItem,
 } from "../slash-command-definition";
 import type { SlashCommandController } from "../tiptap-slash-command";
+import { useSuggestionMenuPosition } from "./use-suggestion-menu";
 
 const props = defineProps<{ controller: SlashCommandController }>();
 const { t } = useI18n();
 const listRef = useTemplateRef<HTMLElement>("listRef");
-const measuredHeight = shallowRef(260);
 const state = computed(() => props.controller.state.value);
-
-const MENU_WIDTH = 304;
-const VIEWPORT_PADDING = 12;
-
-const positionStyle = computed(() => {
-  const rect = state.value.rect;
-  if (!rect) return undefined;
-  const maxLeft = Math.max(VIEWPORT_PADDING, globalThis.innerWidth - MENU_WIDTH - VIEWPORT_PADDING);
-  const left = clamp(rect.left, VIEWPORT_PADDING, maxLeft);
-  const height = Math.min(measuredHeight.value, 336);
-  const fitsBelow = rect.bottom + 8 + height <= globalThis.innerHeight - VIEWPORT_PADDING;
-  const top = fitsBelow ? rect.bottom + 8 : Math.max(VIEWPORT_PADDING, rect.top - height - 8);
-  return { left: `${Math.round(left)}px`, top: `${Math.round(top)}px` };
+const positionStyle = useSuggestionMenuPosition({
+  listRef,
+  open: () => state.value.open,
+  itemCount: () => state.value.items.length,
+  selectedIndex: () => state.value.selectedIndex,
+  rect: () => state.value.rect,
+  refreshPosition: () => props.controller.refreshPosition(),
+  width: 304,
+  maxHeight: 336,
+  fallbackHeight: 260,
+  indexAttribute: "data-slash-index",
 });
 
 interface GroupedSlashSection {
@@ -48,32 +44,6 @@ const sections = computed<readonly GroupedSlashSection[]>(() => {
   });
   return [...map.entries()].map(([group, entries]) => ({ group, entries }));
 });
-
-const handleViewportChange = () => props.controller.refreshPosition();
-const viewportTarget = () => (state.value.open ? globalThis : null);
-useEventListener(viewportTarget, "scroll", handleViewportChange, { capture: true, passive: true });
-useEventListener(viewportTarget, "resize", handleViewportChange, { passive: true });
-
-watch(
-  [() => state.value.open, () => state.value.items.length],
-  async ([isOpen]) => {
-    if (!isOpen) return;
-    await nextTick();
-    if (listRef.value) measuredHeight.value = listRef.value.offsetHeight || 260;
-  },
-  { immediate: true },
-);
-
-watch(
-  () => state.value.selectedIndex,
-  async (index) => {
-    if (!state.value.open) return;
-    await nextTick();
-    listRef.value
-      ?.querySelector<HTMLElement>(`[data-slash-index="${index}"]`)
-      ?.scrollIntoView({ block: "nearest" });
-  },
-);
 </script>
 
 <template>

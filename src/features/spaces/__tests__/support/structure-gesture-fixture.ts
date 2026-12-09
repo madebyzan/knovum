@@ -31,6 +31,7 @@ export function structureGestureFixture() {
         sourceId: "note",
         targetId: "outside",
         kind: "related",
+        origin: "asserted",
         rationale: "",
         status: "active",
         actorKind: "human",

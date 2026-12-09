@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, useTemplateRef, watch } from "vue";
+import { computed, inject, nextTick, onMounted, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { highlightContainerCodeBlocks } from "../../../../shared/rich-content/code-highlighter";
@@ -12,8 +12,16 @@ import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceMarkdownPayload, SpaceNotePayload } from "../../model/nodes/node-payload";
 import { canvasTextHtml } from "../../rich-text/canvas-text-html";
+import { openSpaceNode } from "../../session/canvas/selection-actions";
+import {
+  buildSourceReaderLocator,
+  classifyReadableSource,
+  defaultSourceLocation,
+} from "../../session/source-reader-target";
+import { useSpaceStore } from "../../session/space-store";
 import { applyProseCitationHighlight } from "../citation-highlight";
 import { extractMarkdownHeadings, extractTiptapHeadings } from "../outline-headings";
+import { SOURCE_READER_NAVIGATE_KEY } from "./source-reader-navigation";
 import SpaceReaderProseToolbar from "./SpaceReaderProseToolbar.vue";
 import { useDomBlockFind } from "./use-dom-block-find";
 import { useReaderActiveAnchor } from "./use-reader-active-anchor";
@@ -29,6 +37,8 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+const store = useSpaceStore();
+const navigateReader = inject(SOURCE_READER_NAVIGATE_KEY, undefined);
 const { isDark } = useReaderTheme();
 const typography = useReaderTypography();
 const scrollerRef = useTemplateRef<HTMLDivElement>("scroller");
@@ -39,7 +49,12 @@ const isMarkdown = computed(() => props.node.data.kind === "markdown");
 const markdownText = computed(() => (props.node.data.kind === "markdown" ? props.node.data.text : ""));
 const readingCitations = useReadingCitations(() => props.node);
 const noteHtml = computed(() =>
-  props.node.data.kind === "note" ? canvasTextHtml(props.node.data.tiptapContent, "note") : "",
+  props.node.data.kind === "note"
+    ? canvasTextHtml(props.node.data.tiptapContent, "note", {
+        resolveById: (id) => store.nodeById.get(id)?.data,
+        resolveByTitle: (title) => store.uniqueNodeByTitleNorm.get(title.trim().toLowerCase())?.data,
+      })
+    : "",
 );
 const isEmpty = computed(() =>
   props.node.data.kind === "markdown" ? !props.node.data.text.trim() : !props.node.data.plainText.trim(),
@@ -75,6 +90,44 @@ const outlineAnchor = useReaderActiveAnchor({
 function scrollToHeading(id: string) {
   const el = proseRef.value?.querySelectorAll<HTMLElement>("h1, h2, h3, h4").item(Number(id));
   outlineAnchor.scrollTo(id, el);
+}
+function openResolvedWikiLink(target: SpaceCanvasNode | undefined) {
+  if (!target) return;
+  if (navigateReader) {
+    navigateReader(target);
+    return;
+  }
+  if (classifyReadableSource(target.data)) {
+    store.openSource({
+      nodeId: target.id,
+      nodeTitle: target.data.title,
+      locator: buildSourceReaderLocator(target.data, defaultSourceLocation(target.data)),
+    });
+    return;
+  }
+  void openSpaceNode(target);
+}
+function openWikiLinkByTitle(targetTitle: string) {
+  openResolvedWikiLink(store.uniqueNodeByTitleNorm.get(targetTitle.trim().toLowerCase()));
+}
+function noteWikiLinkNode(el: Element) {
+  const targetNodeId = el.getAttribute("data-target-node-id");
+  const targetTitle = el.getAttribute("data-target-title") ?? "";
+  return targetNodeId
+    ? store.nodeById.get(targetNodeId)
+    : store.uniqueNodeByTitleNorm.get(targetTitle.trim().toLowerCase());
+}
+function onNoteBodyClick(event: MouseEvent) {
+  if (globalThis.getSelection()?.toString()) return;
+  const el = event.target instanceof Element ? event.target.closest("[data-type='wiki-link']") : null;
+  if (el) openResolvedWikiLink(noteWikiLinkNode(el));
+}
+function onNoteBodyKeyDown(event: KeyboardEvent) {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const el = event.target instanceof Element ? event.target.closest("[data-type='wiki-link']") : null;
+  if (!el) return;
+  event.preventDefault();
+  openResolvedWikiLink(noteWikiLinkNode(el));
 }
 async function locateAndHighlight() {
   await nextTick();
@@ -144,11 +197,14 @@ watch(
               v-if="isMarkdown"
               :content="markdownText"
               :citations="readingCitations.citationMap.value"
+              :resolved-wiki-links="store.resolvedTitleSet"
+              wiki-links
               class="!text-inherit"
               @cite="readingCitations.openCitationIndex"
+              @wikilink="openWikiLinkByTitle"
             />
             <!-- sanitized with DOMPurify in canvasTextHtml -->
-            <div v-else v-html="noteHtml" />
+            <div v-else v-html="noteHtml" @click="onNoteBodyClick" @keydown="onNoteBodyKeyDown" />
           </div>
           <p
             v-else

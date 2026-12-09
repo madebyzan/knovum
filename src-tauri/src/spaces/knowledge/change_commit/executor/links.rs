@@ -37,6 +37,12 @@ pub(super) async fn create_relations(
             crate::spaces::knowledge::relations::canonical_endpoints(kind, &source, &target);
         crate::spaces::knowledge::relations::validate_endpoints(tx, space_id, &source, &target)
             .await?;
+        if kind == "reference" {
+            crate::spaces::knowledge::wikilinks::sync::clear_derived_for_pair(
+                tx, space_id, &source, &target,
+            )
+            .await?;
+        }
         let id = uuid::Uuid::new_v4().to_string();
         sqlx::query(
             "INSERT INTO spaces_relations(id,space_id,source_id,target_id,kind,rationale,status,confidence,actor_kind,actor_id,created_at,updated_at) \
@@ -109,6 +115,8 @@ pub(super) async fn update_relations(
             continue;
         };
         let id = resolve_relation(tx, space_id, &state.relation_id_by_temp_id, relation_id).await?;
+        crate::spaces::knowledge::wikilinks::sync::ensure_not_wikilink_relation(tx, space_id, &id)
+            .await?;
         let current = sqlx::query(
             "SELECT status, rationale, confidence FROM spaces_relations \
              WHERE space_id=$1 AND id=$2",
