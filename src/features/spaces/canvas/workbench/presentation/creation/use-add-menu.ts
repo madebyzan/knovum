@@ -1,6 +1,7 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { importFileFromPicker } from "../../../../ingestion/files/import-flow";
 import { usePickerImport } from "../../../../ingestion/files/use-picker-import";
 import { addSavedWebsite } from "../../../../ingestion/websites/capture";
 import { normalizeSpaceUrl } from "../../../../ingestion/websites/url";
@@ -12,7 +13,7 @@ export function useAddMenu() {
   const store = useSpaceStore();
   const operations = useNodeOperationGate();
   const { t } = useI18n();
-  const importPicked = usePickerImport();
+  const importPicked = usePickerImport(importFileFromPicker);
   const websiteOpen = ref(false);
   const customObjectOpen = ref(false);
   const typeEditorOpen = ref(false);

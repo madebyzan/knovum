@@ -33,16 +33,24 @@ interface JsonCanvasExchangeOptions {
 }
 
 export function createJsonCanvasExchangePort(options: JsonCanvasExchangeOptions): CanvasExchangePort {
+  let importTail = Promise.resolve();
   return {
-    async importJsonCanvas(sourcePath) {
-      try {
-        await options.transaction(async () => void (await options.commitImport({ sourcePath })));
-      } catch (error) {
-        if (decodeAppError(error)?.code !== "json_canvas_import_cancelled") throw error;
-      }
+    importJsonCanvas(sourcePath) {
+      // Each import commits against the edit revision the previous one produced.
+      const imported = importTail.then(() => importDocument(options, sourcePath));
+      importTail = imported.catch(() => undefined);
+      return imported;
     },
     exportJsonCanvas: () => exportDocument(options.snapshot(), options.nodes(), options.relations()),
   };
+}
+
+async function importDocument(options: JsonCanvasExchangeOptions, sourcePath: string) {
+  try {
+    await options.transaction(async () => void (await options.commitImport({ sourcePath })));
+  } catch (error) {
+    if (decodeAppError(error)?.code !== "json_canvas_import_cancelled") throw error;
+  }
 }
 
 async function exportDocument(
