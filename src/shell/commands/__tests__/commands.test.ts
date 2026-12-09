@@ -11,7 +11,7 @@ function workspace(rightSidebarAvailable = true): WorkspaceDefinition {
     rightSidebar: {} as never,
     toolbarLeading: {} as never,
     toolbar: {} as never,
-    rightSidebarLayout: { defaultSize: 380, minSize: 300, maxSize: 480 },
+    rightSidebarLayout: { defaultWidthPx: 380, minWidthPx: 300, maxWidthPx: 480 },
     rightSidebarAvailable: computed(() => rightSidebarAvailable),
     openDefaultRightSidebar: vi.fn<() => void>(),
     useCommands: () => computed(() => []),

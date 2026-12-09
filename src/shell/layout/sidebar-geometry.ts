@@ -1,5 +1,5 @@
 export const WORKSPACE_SIDEBAR_GEOMETRY = {
-  defaultSize: 224,
-  minSize: 200,
-  maxSize: 320,
+  defaultWidthPx: 224,
+  minWidthPx: 200,
+  maxWidthPx: 320,
 } as const;
