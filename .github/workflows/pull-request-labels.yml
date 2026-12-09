@@ -1,28 +1,66 @@
 name: Pull request labels
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_run:
+    workflows: ["Pull request title"]
+    types: [completed]
 
-# This privileged workflow only reads PR metadata and changes labels.
-# Never check out or execute code from the pull request in this workflow.
+# Runs in the default branch's trusted context after the unprivileged `Pull request title`
+# workflow completes, so both same-repo and external-fork PRs are labeled without using
+# `pull_request_target` (restricted by default on public repositories) or checking out PR code.
 permissions:
   contents: read
   issues: write
   pull-requests: read
 
 concurrency:
-  group: pull-request-labels-${{ github.event.pull_request.number }}
+  group: pull-request-labels-${{ github.event.workflow_run.head_repository.full_name || 'unknown' }}-${{ github.event.workflow_run.head_branch || github.event.workflow_run.id }}
   cancel-in-progress: true
 
 jobs:
   label:
     name: Apply labels
+    if: github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Resolve pull request number
+        id: resolve
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            const attached = (run.pull_requests ?? [])
+              .map((pr) => pr?.number)
+              .filter((number) => Number.isInteger(number) && number > 0);
+            if (attached.length > 0) {
+              core.setOutput("pr-numbers", attached.join("\n"));
+              return;
+            }
+
+            // GitHub omits `workflow_run.pull_requests` for external fork PRs.
+            const headOwner = run.head_repository?.owner?.login;
+            const headBranch = run.head_branch;
+            if (!headOwner || !headBranch) return;
+
+            const { data: pulls } = await github.rest.pulls.list({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: "open",
+              head: `${headOwner}:${headBranch}`,
+              per_page: 10,
+            });
+            const matched = pulls
+              .filter((pr) => pr.head.sha === run.head_sha)
+              .map((pr) => pr.number);
+            if (matched.length > 0) {
+              core.setOutput("pr-numbers", matched.join("\n"));
+            }
+
       - name: Apply labels from changed paths
+        if: steps.resolve.outputs.pr-numbers != ''
         uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
         with:
           configuration-path: .github/labeler.yml
           sync-labels: true
+          pr-number: ${{ steps.resolve.outputs.pr-numbers }}
