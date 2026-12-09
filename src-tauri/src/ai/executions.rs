@@ -1,12 +1,12 @@
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 
 use tokio_util::sync::CancellationToken;
 
 use crate::foundation::job_registry::{JobLease, JobRegistry};
 
 fn registry() -> &'static JobRegistry {
-    static REGISTRY: OnceLock<JobRegistry> = OnceLock::new();
-    REGISTRY.get_or_init(|| JobRegistry::new("AI execution"))
+    static REGISTRY: LazyLock<JobRegistry> = LazyLock::new(|| JobRegistry::new("AI execution"));
+    &REGISTRY
 }
 
 pub fn acquire(

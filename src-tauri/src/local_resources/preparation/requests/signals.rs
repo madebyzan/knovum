@@ -1,10 +1,10 @@
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 
 use tokio::sync::watch;
 
 fn changes() -> &'static watch::Sender<u64> {
-    static CHANGES: OnceLock<watch::Sender<u64>> = OnceLock::new();
-    CHANGES.get_or_init(|| watch::channel(0).0)
+    static CHANGES: LazyLock<watch::Sender<u64>> = LazyLock::new(|| watch::channel(0).0);
+    &CHANGES
 }
 
 pub(super) fn announce() {

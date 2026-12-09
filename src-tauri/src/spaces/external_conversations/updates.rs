@@ -1,6 +1,6 @@
 use std::{
     collections::HashMap,
-    sync::{Mutex, OnceLock},
+    sync::{LazyLock, Mutex},
 };
 
 use sqlx::{Sqlite, SqlitePool, Transaction};
@@ -12,10 +12,11 @@ use crate::spaces::runs::{
     RunEventKind,
 };
 
-static ACTIVE_UPDATES: OnceLock<Mutex<HashMap<String, stream::Stream>>> = OnceLock::new();
+static ACTIVE_UPDATES: LazyLock<Mutex<HashMap<String, stream::Stream>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
 
 fn active_updates() -> &'static Mutex<HashMap<String, stream::Stream>> {
-    ACTIVE_UPDATES.get_or_init(|| Mutex::new(HashMap::new()))
+    &ACTIVE_UPDATES
 }
 
 fn recorder(session_id: &str) -> Result<stream::Stream, String> {

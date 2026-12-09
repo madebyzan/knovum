@@ -1,4 +1,4 @@
-import { useTimeoutFn } from "@vueuse/core";
+import { useEventListener, useTimeoutFn } from "@vueuse/core";
 import { onBeforeUnmount, shallowRef, type CSSProperties } from "vue";
 
 import { positionAnchorRect } from "../../../shared/ui/anchor-position";
@@ -45,7 +45,6 @@ function readTriggerMeta(trigger: HTMLElement) {
 export function useWikiLinkPopover() {
   const active = shallowRef<WikiLinkPopoverState>();
   let pendingTrigger: HTMLElement | undefined;
-  let listenersAttached = false;
 
   function onKeyDown(event: KeyboardEvent) {
     const current = active.value;
@@ -72,27 +71,11 @@ export function useWikiLinkPopover() {
     dismiss();
   }
 
-  function onViewportChange() {
-    dismiss();
-  }
-
-  function attachListeners() {
-    if (listenersAttached) return;
-    listenersAttached = true;
-    globalThis.addEventListener("keydown", onKeyDown);
-    globalThis.addEventListener("pointerdown", onPointerDownOutside, true);
-    globalThis.addEventListener("scroll", onViewportChange, true);
-    globalThis.addEventListener("resize", onViewportChange);
-  }
-
-  function detachListeners() {
-    if (!listenersAttached) return;
-    listenersAttached = false;
-    globalThis.removeEventListener("keydown", onKeyDown);
-    globalThis.removeEventListener("pointerdown", onPointerDownOutside, true);
-    globalThis.removeEventListener("scroll", onViewportChange, true);
-    globalThis.removeEventListener("resize", onViewportChange);
-  }
+  const dismissTarget = () => (active.value ? globalThis : null);
+  useEventListener(dismissTarget, "keydown", onKeyDown);
+  useEventListener(dismissTarget, "pointerdown", onPointerDownOutside, { capture: true });
+  useEventListener(dismissTarget, "scroll", dismiss, { capture: true });
+  useEventListener(dismissTarget, "resize", dismiss);
 
   const pendingOpen = useTimeoutFn(
     () => {
@@ -108,7 +91,6 @@ export function useWikiLinkPopover() {
     () => {
       if (active.value?.mode === "pinned") return;
       active.value = undefined;
-      detachListeners();
     },
     WIKILINK_HOVER_CLOSE_DELAY_MS,
     { immediate: false },
@@ -119,14 +101,12 @@ export function useWikiLinkPopover() {
     pendingClose.stop();
     pendingTrigger = undefined;
     active.value = undefined;
-    detachListeners();
   }
 
   function showForTrigger(trigger: HTMLElement, mode: "hover" | "pinned", editing: boolean) {
     const meta = readTriggerMeta(trigger);
     const { placement, style } = positionAnchorRect(trigger.getBoundingClientRect(), PREVIEW_POSITION);
     active.value = { trigger, ...meta, mode, editing, placement, style };
-    attachListeners();
   }
 
   function pinForElement(trigger: HTMLElement, startEditing = false) {

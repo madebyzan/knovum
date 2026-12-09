@@ -134,24 +134,10 @@ fn copy_exact(source: &Path, target: &Path, expected_byte_length: u64) -> Result
         .write(true)
         .open(target)
         .map_err(|error| error.to_string())?;
-    let mut buffer = [0_u8; 1024 * 1024];
-    let buffer_length = u64::try_from(buffer.len())
-        .map_err(|_| "Voice reference copy buffer exceeds this platform")?;
-    let mut remaining = expected_byte_length;
-    while remaining > 0 {
-        let requested = usize::try_from(remaining.min(buffer_length))
-            .map_err(|_| "Voice reference length exceeds this platform")?;
-        let read = input
-            .read(&mut buffer[..requested])
-            .map_err(|error| error.to_string())?;
-        if read == 0 {
-            return Err("Voice reference shrank while copying".into());
-        }
-        std::io::Write::write_all(&mut output, &buffer[..read])
-            .map_err(|error| error.to_string())?;
-        remaining = remaining
-            .checked_sub(u64::try_from(read).map_err(|_| "Voice reference read overflow")?)
-            .ok_or("Voice reference copy length underflow")?;
+    let copied = std::io::copy(&mut (&mut input).take(expected_byte_length), &mut output)
+        .map_err(|error| error.to_string())?;
+    if copied < expected_byte_length {
+        return Err("Voice reference shrank while copying".into());
     }
     let mut extra = [0_u8; 1];
     if input.read(&mut extra).map_err(|error| error.to_string())? != 0 {

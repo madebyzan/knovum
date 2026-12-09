@@ -1,10 +1,10 @@
 use crate::foundation::job_registry::{JobAdmissionReservation, JobLease, JobRegistry};
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 use tokio_util::sync::CancellationToken;
 
 fn registry() -> &'static JobRegistry {
-    static REGISTRY: OnceLock<JobRegistry> = OnceLock::new();
-    REGISTRY.get_or_init(|| JobRegistry::new("Media import"))
+    static REGISTRY: LazyLock<JobRegistry> = LazyLock::new(|| JobRegistry::new("Media import"));
+    &REGISTRY
 }
 
 pub(super) fn reserve_maintenance() -> Result<JobAdmissionReservation, String> {

@@ -1,4 +1,5 @@
 import type { Editor } from "@tiptap/vue-3";
+import { useEventListener } from "@vueuse/core";
 import { nextTick, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
@@ -29,17 +30,18 @@ export function useCanvasTextEditor(options: CanvasTextEditorOptions) {
   const editor = shallowRef<Editor>();
   let editGeneration = 0;
   let detachCommit: (() => void) | undefined;
-  let detachPresence: (() => void) | undefined;
   let savePromise: Promise<void> | undefined;
 
   watch(options.interactive, (interactive) => (interactive ? void beginEditing() : void leaveEditing()));
+  const presenceTarget = () => (editing.value && editor.value ? document : null);
+  useEventListener(presenceTarget, "pointerdown", leaveWhenOutside, { capture: true });
+  useEventListener(presenceTarget, "focusin", leaveWhenOutside);
   onBeforeUnmount(() => {
     editGeneration += 1;
     deactivateCanvasTextEditor(options.id);
     editor.value?.destroy();
     editor.value = undefined;
     detachCommit?.();
-    detachPresence?.();
   });
 
   async function beginEditing() {
@@ -67,7 +69,6 @@ export function useCanvasTextEditor(options: CanvasTextEditorOptions) {
       },
     });
     detachCommit = registerSpaceSessionParticipant({ commit: save });
-    detachPresence = watchPresence();
     await nextTick();
     editor.value?.commands.focus("end");
   }
@@ -120,15 +121,6 @@ export function useCanvasTextEditor(options: CanvasTextEditorOptions) {
     if (!isWithinCanvasTextSurface(options.id, event.target)) void leaveEditing();
   }
 
-  function watchPresence() {
-    document.addEventListener("pointerdown", leaveWhenOutside, true);
-    document.addEventListener("focusin", leaveWhenOutside);
-    return () => {
-      document.removeEventListener("pointerdown", leaveWhenOutside, true);
-      document.removeEventListener("focusin", leaveWhenOutside);
-    };
-  }
-
   async function persist(instance: Editor) {
     try {
       const plainText = instance.getText({ blockSeparator: "\n" });
@@ -157,8 +149,6 @@ export function useCanvasTextEditor(options: CanvasTextEditorOptions) {
     editor.value = undefined;
     detachCommit?.();
     detachCommit = undefined;
-    detachPresence?.();
-    detachPresence = undefined;
     instance?.destroy();
   }
 

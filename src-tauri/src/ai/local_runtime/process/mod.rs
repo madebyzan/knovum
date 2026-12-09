@@ -8,7 +8,7 @@ mod startup;
 use crate::foundation::subprocess::process_tree::{KillHandle, ProcessTree};
 use std::{
     path::{Path, PathBuf},
-    sync::{Mutex, OnceLock},
+    sync::Mutex,
     time::{Duration, Instant},
 };
 
@@ -112,7 +112,7 @@ impl Drop for Worker {
     }
 }
 
-static ACTIVE_KILL: OnceLock<Mutex<Option<(String, KillHandle)>>> = OnceLock::new();
+static ACTIVE_KILL: Mutex<Option<(String, KillHandle)>> = Mutex::new(None);
 
 struct KillRegistration {
     session_id: String,
@@ -120,8 +120,7 @@ struct KillRegistration {
 
 impl KillRegistration {
     fn new(session_id: &str, handle: KillHandle) -> Self {
-        let registry = ACTIVE_KILL.get_or_init(|| Mutex::new(None));
-        if let Ok(mut active) = registry.lock() {
+        if let Ok(mut active) = ACTIVE_KILL.lock() {
             *active = Some((session_id.to_owned(), handle));
         }
         Self {
@@ -130,14 +129,12 @@ impl KillRegistration {
     }
 
     fn clear(&self) {
-        if let Some(registry) = ACTIVE_KILL.get() {
-            if let Ok(mut active) = registry.lock() {
-                if active
-                    .as_ref()
-                    .is_some_and(|(id, _)| id == &self.session_id)
-                {
-                    *active = None;
-                }
+        if let Ok(mut active) = ACTIVE_KILL.lock() {
+            if active
+                .as_ref()
+                .is_some_and(|(id, _)| id == &self.session_id)
+            {
+                *active = None;
             }
         }
     }
@@ -150,11 +147,9 @@ impl Drop for KillRegistration {
 }
 
 pub(super) fn force_terminate_active() {
-    if let Some(registry) = ACTIVE_KILL.get() {
-        if let Ok(active) = registry.lock() {
-            if let Some((_, handle)) = active.as_ref() {
-                handle.terminate();
-            }
+    if let Ok(active) = ACTIVE_KILL.lock() {
+        if let Some((_, handle)) = active.as_ref() {
+            handle.terminate();
         }
     }
 }

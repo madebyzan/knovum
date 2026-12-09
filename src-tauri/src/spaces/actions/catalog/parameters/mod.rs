@@ -3,7 +3,7 @@
 mod image_transforms;
 pub(super) use image_transforms::image_transform;
 
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 
 use schemars::{schema_for, JsonSchema};
 use serde::{Deserialize, Serialize};
@@ -16,11 +16,11 @@ pub(super) use media::{image, video};
 macro_rules! schema {
     ($name:ident, $type:ty) => {
         pub(super) fn $name() -> &'static Value {
-            static SCHEMA: OnceLock<Value> = OnceLock::new();
-            SCHEMA.get_or_init(|| {
+            static SCHEMA: LazyLock<Value> = LazyLock::new(|| {
                 serde_json::to_value(schema_for!($type))
                     .expect("Space Action schema must serialize")
-            })
+            });
+            &SCHEMA
         }
     };
 }

@@ -9,7 +9,7 @@
 use std::{
     collections::HashMap,
     path::{Path, PathBuf},
-    sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, RwLock},
+    sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError, RwLock},
     time::Duration,
 };
 
@@ -90,12 +90,10 @@ struct PoolState {
     shutting_down: bool,
 }
 
-static POOL: OnceLock<Mutex<PoolState>> = OnceLock::new();
+static POOL: LazyLock<Mutex<PoolState>> = LazyLock::new(Default::default);
 
 fn pool_state() -> MutexGuard<'static, PoolState> {
-    POOL.get_or_init(Default::default)
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
+    POOL.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// Parks `resident` in the idle slot unless the pool is shutting down, returning any displaced

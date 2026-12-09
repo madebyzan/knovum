@@ -1,7 +1,4 @@
-use std::{
-    sync::{Arc, OnceLock},
-    time::Duration,
-};
+use std::{sync::Arc, time::Duration};
 
 use serde_json::{json, Value};
 use tokio::sync::Semaphore;
@@ -37,16 +34,13 @@ pub(super) async fn drive(
     resume: Option<Value>,
     cancellation: CancellationToken,
 ) -> Result<DriveOutcome, String> {
-    static EXECUTION: OnceLock<Semaphore> = OnceLock::new();
+    static EXECUTION: Semaphore = Semaphore::const_new(1);
     let deadline = tokio::time::Instant::now()
         + super::identity::remaining_duration(&host.pool, &host.ids.run_id).await?;
     let _permit = tokio::select! {
         biased;
         _ = cancellation.cancelled() => return Err("builtin-agent-cancelled".into()),
-        acquired = tokio::time::timeout_at(
-            deadline,
-            EXECUTION.get_or_init(|| Semaphore::new(1)).acquire(),
-        ) => acquired
+        acquired = tokio::time::timeout_at(deadline, EXECUTION.acquire()) => acquired
             .map_err(|_| "builtin-agent-duration-budget-exhausted")?
             .map_err(|_| "builtin-agent-process-admission-closed")?,
     };

@@ -1,4 +1,4 @@
-use std::{path::PathBuf, sync::OnceLock};
+use std::{path::PathBuf, sync::LazyLock};
 
 use tokio_util::sync::CancellationToken;
 
@@ -18,8 +18,9 @@ pub struct PendingImport {
 }
 
 fn registry() -> &'static JobRegistry<PendingImport> {
-    static REGISTRY: OnceLock<JobRegistry<PendingImport>> = OnceLock::new();
-    REGISTRY.get_or_init(|| JobRegistry::new("Space import"))
+    static REGISTRY: LazyLock<JobRegistry<PendingImport>> =
+        LazyLock::new(|| JobRegistry::new("Space import"));
+    &REGISTRY
 }
 
 pub fn reserve_maintenance() -> Result<JobAdmissionReservation, String> {

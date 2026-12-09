@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { isEqual } from "es-toolkit";
+import { difference, isEqual } from "es-toolkit";
 import { computed } from "vue";
 
 import type { PluginInspection } from "../../../../shared/contracts/generated/extensions/PluginInspection";
 const props = defineProps<{ before: PluginInspection; after: PluginInspection }>();
+function componentKey(component: PluginInspection["components"][number]) {
+  return `${component.kind}:${component.name}`;
+}
+
 const changes = computed(() => {
-  const beforeByKey = new Map(
-    props.before.components.map((component) => [`${component.kind}:${component.name}`, component]),
-  );
-  const afterByKey = new Map(
-    props.after.components.map((component) => [`${component.kind}:${component.name}`, component]),
-  );
+  const beforeKeys = props.before.components.map(componentKey);
+  const afterKeys = props.after.components.map(componentKey);
   return {
-    added: [...afterByKey.keys()].filter((key) => !beforeByKey.has(key)),
-    removed: [...beforeByKey.keys()].filter((key) => !afterByKey.has(key)),
+    added: difference(afterKeys, beforeKeys),
+    removed: difference(beforeKeys, afterKeys),
     connectorsChanged: !isEqual(props.before.connectors, props.after.connectors),
   };
 });

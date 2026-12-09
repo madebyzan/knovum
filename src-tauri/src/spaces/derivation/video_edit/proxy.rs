@@ -2,7 +2,7 @@ use std::{
     fs,
     path::Path,
     process::{Command, Stdio},
-    sync::{Mutex, OnceLock},
+    sync::Mutex,
 };
 
 use tauri::AppHandle;
@@ -18,8 +18,8 @@ const CANCELLED: &str = "VIDEO_EDIT_PREPARATION_CANCELLED";
 const RECIPE: &str = "h264-1920-fast-g12-silent-v3";
 
 fn generation_lock() -> &'static Mutex<()> {
-    static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
-    LOCK.get_or_init(|| Mutex::new(()))
+    static LOCK: Mutex<()> = Mutex::new(());
+    &LOCK
 }
 
 /// A decodable stand-in for a source the WebView cannot decode itself. Sources it can decode are

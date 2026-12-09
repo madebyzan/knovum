@@ -1,3 +1,4 @@
+import { compact } from "es-toolkit";
 import type { PDFDocumentProxy } from "pdfjs-dist/types/src/display/api";
 
 import type { UiOutlineItem } from "../../../../../shared/ui/UiOutlineRail.vue";
@@ -53,7 +54,7 @@ export async function loadPdfOutline(doc: PDFDocumentProxy): Promise<readonly Pd
         return page === undefined ? undefined : { title: item.title, page, level: item.level };
       }),
     );
-    return resolved.filter((bookmark): bookmark is PdfBookmark => bookmark !== undefined);
+    return compact(resolved);
   } catch {
     return [];
   }

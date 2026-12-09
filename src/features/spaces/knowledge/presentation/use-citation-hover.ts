@@ -1,4 +1,4 @@
-import { useTimeoutFn } from "@vueuse/core";
+import { useEventListener, useTimeoutFn } from "@vueuse/core";
 import { onBeforeUnmount, shallowRef, type CSSProperties, type Ref } from "vue";
 
 import { positionAnchorRect } from "../../../../shared/ui/anchor-position";
@@ -28,31 +28,13 @@ function citationTriggerFrom(target: EventTarget | null): HTMLElement | null {
 export function useCitationHover(citations: Ref<readonly GroundedCitation[]>) {
   const active = shallowRef<CitationPreviewState>();
   let pendingTrigger: HTMLElement | undefined;
-  let listenersAttached = false;
 
-  function onKeyDown(event: KeyboardEvent) {
+  const dismissTarget = () => (active.value ? globalThis : null);
+  useEventListener(dismissTarget, "keydown", (event: KeyboardEvent) => {
     if (event.key === "Escape") dismiss();
-  }
-
-  function onViewportChange() {
-    dismiss();
-  }
-
-  function attachDismissListeners() {
-    if (listenersAttached) return;
-    listenersAttached = true;
-    globalThis.addEventListener("keydown", onKeyDown);
-    globalThis.addEventListener("scroll", onViewportChange, true);
-    globalThis.addEventListener("resize", onViewportChange);
-  }
-
-  function detachDismissListeners() {
-    if (!listenersAttached) return;
-    listenersAttached = false;
-    globalThis.removeEventListener("keydown", onKeyDown);
-    globalThis.removeEventListener("scroll", onViewportChange, true);
-    globalThis.removeEventListener("resize", onViewportChange);
-  }
+  });
+  useEventListener(dismissTarget, "scroll", dismiss, { capture: true });
+  useEventListener(dismissTarget, "resize", dismiss);
 
   const pendingOpen = useTimeoutFn(
     () => {
@@ -65,7 +47,6 @@ export function useCitationHover(citations: Ref<readonly GroundedCitation[]>) {
   const pendingClose = useTimeoutFn(
     () => {
       active.value = undefined;
-      detachDismissListeners();
     },
     CITATION_HOVER_CLOSE_DELAY_MS,
     { immediate: false },
@@ -76,7 +57,6 @@ export function useCitationHover(citations: Ref<readonly GroundedCitation[]>) {
     pendingClose.stop();
     pendingTrigger = undefined;
     active.value = undefined;
-    detachDismissListeners();
   }
 
   function showForTrigger(trigger: HTMLElement) {
@@ -85,7 +65,6 @@ export function useCitationHover(citations: Ref<readonly GroundedCitation[]>) {
     if (!citation) return;
     const { placement, style } = positionAnchorRect(trigger.getBoundingClientRect(), CITATION_ANCHOR_OPTIONS);
     active.value = { citation, placement, style };
-    attachDismissListeners();
   }
 
   function scheduleOpen(trigger: HTMLElement) {

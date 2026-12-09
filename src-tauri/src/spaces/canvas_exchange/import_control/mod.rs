@@ -1,11 +1,11 @@
 use crate::foundation::app_error::AppError;
 use crate::foundation::job_registry::{JobAdmissionReservation, JobLease, JobRegistry};
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 use tokio_util::sync::CancellationToken;
 
 fn jobs() -> &'static JobRegistry {
-    static JOBS: OnceLock<JobRegistry> = OnceLock::new();
-    JOBS.get_or_init(|| JobRegistry::new("JSON Canvas import"))
+    static JOBS: LazyLock<JobRegistry> = LazyLock::new(|| JobRegistry::new("JSON Canvas import"));
+    &JOBS
 }
 
 pub(super) fn reserve_maintenance() -> Result<JobAdmissionReservation, String> {

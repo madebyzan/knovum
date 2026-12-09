@@ -1,6 +1,6 @@
 use std::{
     collections::HashMap,
-    sync::{Arc, Mutex, OnceLock},
+    sync::{Arc, LazyLock, Mutex},
 };
 
 use serde::Serialize;
@@ -25,8 +25,9 @@ pub enum RunActivity {
 }
 
 fn store() -> &'static Mutex<HashMap<String, RunActivity>> {
-    static ACTIVITIES: OnceLock<Mutex<HashMap<String, RunActivity>>> = OnceLock::new();
-    ACTIVITIES.get_or_init(|| Mutex::new(HashMap::new()))
+    static ACTIVITIES: LazyLock<Mutex<HashMap<String, RunActivity>>> =
+        LazyLock::new(|| Mutex::new(HashMap::new()));
+    &ACTIVITIES
 }
 
 /// Clears a run's transient activity automatically when execution settles or is dropped.

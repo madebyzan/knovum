@@ -98,19 +98,16 @@ async fn publish(
     references: Vec<ImageReference>,
     cancellation: &CancellationToken,
 ) -> AppResult<Vec<MediaReference>> {
-    let mut published = Vec::with_capacity(references.len());
-    for reference in references {
-        let upload = crate::object_storage::upload_media(reference.png, "image/png");
-        let url = tokio::select! {
-            biased;
-            _ = cancellation.cancelled() => {
-                return Err(AppError::cancelled("Generation was cancelled"))
-            }
-            url = upload => url?,
-        };
-        published.push(MediaReference::PublicUrl { url });
+    let uploads =
+        futures::future::try_join_all(references.into_iter().map(|reference| async move {
+            let url = crate::object_storage::upload_media(reference.png, "image/png").await?;
+            Ok::<_, AppError>(MediaReference::PublicUrl { url })
+        }));
+    tokio::select! {
+        biased;
+        _ = cancellation.cancelled() => Err(AppError::cancelled("Generation was cancelled")),
+        published = uploads => published,
     }
-    Ok(published)
 }
 
 fn inline(references: Vec<ImageReference>) -> AppResult<Vec<MediaReference>> {

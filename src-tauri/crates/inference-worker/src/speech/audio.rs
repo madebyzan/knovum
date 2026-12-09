@@ -223,23 +223,18 @@ impl WaveWriter {
         self.writer
             .finalize()
             .map_err(|error| format!("resource_exhausted: {error}"))?;
-        let mut file = artifact::open_regular(&self.directory.join(&self.name))?;
-        let mut digest = Sha256::new();
-        let mut byte_length = 0_u64;
-        let mut buffer = [0_u8; 64 * 1024];
-        loop {
-            let read = file.read(&mut buffer).map_err(|error| error.to_string())?;
-            if read == 0 {
-                break;
-            }
-            digest.update(&buffer[..read]);
-            byte_length += read as u64;
-        }
+        let file = artifact::open_regular(&self.directory.join(&self.name))?;
+        let mut hashing = Hashing {
+            inner: file,
+            digest: Sha256::new(),
+        };
+        let byte_length =
+            std::io::copy(&mut hashing, &mut std::io::sink()).map_err(|error| error.to_string())?;
         Ok(SynthesizedAudioFileReference {
             file_name: format!("{prefix}/{}", self.name),
             media_type: "audio/wav".into(),
             byte_length,
-            sha256: hex::encode(digest.finalize()),
+            sha256: hex::encode(hashing.digest.finalize()),
             sample_rate: self.rate,
             channels: self.channels,
             sample_format: "pcm_s16le".into(),

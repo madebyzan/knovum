@@ -1,6 +1,6 @@
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/vue-virtual";
 import { useElementSize } from "@vueuse/core";
-import { clamp } from "es-toolkit";
+import { clamp, union } from "es-toolkit";
 import { computed, nextTick, shallowRef, watch, type Ref } from "vue";
 
 import type { Space } from "../../../model/space";
@@ -39,8 +39,7 @@ export function useLibraryViewport(options: LibraryViewportOptions) {
             : (Math.min(240, (width.value - (columns.value - 1) * 20) / columns.value) * 9) / 16 + 80,
         overscan: 3,
         scrollMargin: margin.value,
-        rangeExtractor: (range) =>
-          [...new Set([...defaultRangeExtractor(range), ...retained])].toSorted((a, b) => a - b),
+        rangeExtractor: (range) => union(defaultRangeExtractor(range), retained).toSorted((a, b) => a - b),
       };
     }),
   );

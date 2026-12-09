@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/vue-query";
+import { compact } from "es-toolkit";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
 import { fetchSpaceProvenance } from "../../../../knowledge/queries/use-space-provenance-query";
@@ -73,10 +74,7 @@ export function usePdfSourceLinks(pdfNodeId: MaybeRefOrGetter<string | undefined
           if (!spaceId || !sourceId || !targets.length) return [];
           const lists = await Promise.all(targets.map((id) => fetchSpaceProvenance(spaceId, "node", id)));
           const nodesById = new Map(store.nodes.map((node) => [node.id, node]));
-          const results = lists
-            .flat()
-            .map((record) => toPdfLink(record, sourceId, nodesById))
-            .filter((item): item is PdfProvenanceLink => item !== undefined);
+          const results = compact(lists.flat().map((record) => toPdfLink(record, sourceId, nodesById)));
           return results.toSorted((a, b) =>
             a.page !== b.page ? a.page - b.page : (a.rects[0]?.y ?? 0) - (b.rects[0]?.y ?? 0),
           );

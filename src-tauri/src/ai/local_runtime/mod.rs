@@ -1,7 +1,7 @@
 use std::{
     sync::{
         atomic::{AtomicBool, Ordering},
-        Arc, OnceLock,
+        Arc, LazyLock, OnceLock,
     },
     time::Duration,
 };
@@ -21,9 +21,9 @@ pub(crate) mod separation;
 pub(crate) mod speech;
 mod supervisor;
 
-static EXIT: OnceLock<CancellationToken> = OnceLock::new();
+static EXIT: LazyLock<CancellationToken> = LazyLock::new(CancellationToken::new);
 type WorkerSlot = Arc<Mutex<Option<process::Worker>>>;
-static WORKER: OnceLock<WorkerSlot> = OnceLock::new();
+static WORKER: LazyLock<WorkerSlot> = LazyLock::new(|| Arc::new(Mutex::new(None)));
 static INFERENCE_ROOT_READY: OnceLock<watch::Receiver<Option<Result<(), String>>>> =
     OnceLock::new();
 const IDLE_TTL: Duration = Duration::from_secs(60);
@@ -102,11 +102,11 @@ fn clean_stale_inference_sessions(root: &std::path::Path) -> Result<(), String> 
 }
 
 pub(super) fn exit_token() -> &'static CancellationToken {
-    EXIT.get_or_init(CancellationToken::new)
+    &EXIT
 }
 
 fn worker_slot() -> WorkerSlot {
-    WORKER.get_or_init(|| Arc::new(Mutex::new(None))).clone()
+    Arc::clone(&WORKER)
 }
 
 async fn prepare_worker_for_admission<F>(

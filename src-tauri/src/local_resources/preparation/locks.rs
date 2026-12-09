@@ -1,7 +1,7 @@
 use std::{
     collections::HashMap,
     path::{Path, PathBuf},
-    sync::{Arc, Mutex, OnceLock},
+    sync::{Arc, LazyLock, Mutex},
 };
 
 use tauri::{AppHandle, Runtime};
@@ -178,10 +178,9 @@ pub async fn acquire_verified_models<R: Runtime>(
 pub(crate) fn resource_lock(
     identity: models::snapshots::SnapshotKind,
 ) -> Result<Arc<RwLock<()>>, String> {
-    static LOCKS: OnceLock<Mutex<HashMap<models::snapshots::SnapshotKind, Arc<RwLock<()>>>>> =
-        OnceLock::new();
-    let locks = LOCKS.get_or_init(|| Mutex::new(HashMap::new()));
-    let mut locks = locks
+    static LOCKS: LazyLock<Mutex<HashMap<models::snapshots::SnapshotKind, Arc<RwLock<()>>>>> =
+        LazyLock::new(|| Mutex::new(HashMap::new()));
+    let mut locks = LOCKS
         .lock()
         .map_err(|_| "Model resource lock registry poisoned".to_string())?;
     Ok(Arc::clone(

@@ -2,8 +2,9 @@ use crate::foundation::job_registry::{JobLease, JobRegistry};
 use tokio_util::sync::CancellationToken;
 
 fn searches() -> &'static JobRegistry {
-    static SEARCHES: std::sync::OnceLock<JobRegistry> = std::sync::OnceLock::new();
-    SEARCHES.get_or_init(|| JobRegistry::new("Knowledge search"))
+    static SEARCHES: std::sync::LazyLock<JobRegistry> =
+        std::sync::LazyLock::new(|| JobRegistry::new("Knowledge search"));
+    &SEARCHES
 }
 
 pub(crate) fn acquire(

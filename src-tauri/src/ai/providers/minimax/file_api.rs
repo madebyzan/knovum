@@ -14,12 +14,9 @@ pub(super) async fn download_url(
     api_key: &str,
     file_id: &str,
 ) -> AppResult<String> {
-    let url = format!(
-        "{}/files/retrieve?file_id={file_id}",
-        super::endpoint(&ctx.endpoint)
-    );
     let retrieval_response = http_client()
-        .get(&url)
+        .get(format!("{}/files/retrieve", super::endpoint(&ctx.endpoint)))
+        .query(&[("file_id", file_id)])
         .bearer_auth(api_key)
         .send()
         .await

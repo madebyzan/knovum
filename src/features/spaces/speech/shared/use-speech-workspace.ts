@@ -1,3 +1,4 @@
+import { compact, uniq } from "es-toolkit";
 import { computed, onScopeDispose, readonly, shallowRef, watch } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
@@ -58,17 +59,17 @@ export function useSpeechWorkspace(sourceNodeId: () => string, projectType: () =
     },
     { flush: "sync" },
   );
-  const errors = computed(() => [
-    ...new Set(
-      [
+  const errors = computed(() =>
+    uniq(
+      compact([
         workspaceError.value,
         projectCreation.error.value,
         revisionError.value,
         ...generation.errors.value,
         ...voiceLibrary.errors.value,
-      ].filter((message): message is string => Boolean(message)),
+      ]),
     ),
-  ]);
+  );
 
   async function refresh(spaceId = store.activeSpaceId) {
     const epoch = ++refreshEpoch;

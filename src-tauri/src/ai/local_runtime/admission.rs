@@ -1,6 +1,6 @@
 use std::{
     collections::VecDeque,
-    sync::{Arc, Mutex, OnceLock},
+    sync::{Arc, LazyLock, Mutex},
     time::{Duration, Instant},
 };
 
@@ -53,18 +53,16 @@ pub(super) struct MemoryReservation {
     active: bool,
 }
 
-static ADMISSION: OnceLock<Arc<Admission>> = OnceLock::new();
+static ADMISSION: LazyLock<Arc<Admission>> = LazyLock::new(|| {
+    Arc::new(Admission {
+        state: Mutex::new(State::default()),
+    })
+});
 const BACKGROUND_MAX_WAIT: Duration = Duration::from_secs(30);
 const ACTIVE_RUNTIME_HEADROOM_BYTES: u64 = 1024 * 1024 * 1024;
 
 fn admission() -> Arc<Admission> {
-    ADMISSION
-        .get_or_init(|| {
-            Arc::new(Admission {
-                state: Mutex::new(State::default()),
-            })
-        })
-        .clone()
+    Arc::clone(&ADMISSION)
 }
 
 pub(super) fn reserve_memory(

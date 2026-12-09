@@ -1,6 +1,6 @@
 use std::{
     collections::HashMap,
-    sync::{Mutex, OnceLock},
+    sync::{LazyLock, Mutex},
 };
 
 use tokio_util::sync::CancellationToken;
@@ -13,8 +13,9 @@ struct ActiveAttempt {
 }
 
 fn registry() -> &'static Mutex<HashMap<String, ActiveAttempt>> {
-    static REGISTRY: OnceLock<Mutex<HashMap<String, ActiveAttempt>>> = OnceLock::new();
-    REGISTRY.get_or_init(|| Mutex::new(HashMap::new()))
+    static REGISTRY: LazyLock<Mutex<HashMap<String, ActiveAttempt>>> =
+        LazyLock::new(|| Mutex::new(HashMap::new()));
+    &REGISTRY
 }
 
 pub(super) struct Registration(String);

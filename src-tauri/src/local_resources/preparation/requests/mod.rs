@@ -3,7 +3,7 @@ pub(crate) use signals::subscribe;
 
 use std::{
     collections::{HashMap, VecDeque},
-    sync::{Arc, Mutex, OnceLock},
+    sync::{Arc, LazyLock, Mutex},
     time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -242,8 +242,9 @@ struct RegistryState {
 }
 
 fn registry() -> &'static Mutex<RegistryState> {
-    static REGISTRY: OnceLock<Mutex<RegistryState>> = OnceLock::new();
-    REGISTRY.get_or_init(|| Mutex::new(RegistryState::default()))
+    static REGISTRY: LazyLock<Mutex<RegistryState>> =
+        LazyLock::new(|| Mutex::new(RegistryState::default()));
+    &REGISTRY
 }
 
 #[cfg(test)]

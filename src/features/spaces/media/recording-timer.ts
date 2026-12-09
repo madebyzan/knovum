@@ -1,3 +1,4 @@
+import { useIntervalFn } from "@vueuse/core";
 import { computed, ref } from "vue";
 
 import { formatDurationMs } from "../../../foundation/media/format-duration";
@@ -5,18 +6,23 @@ import { formatDurationMs } from "../../../foundation/media/format-duration";
 export function createRecordingTimer() {
   const elapsedMs = ref(0);
   const elapsedLabel = computed(() => formatDurationMs(elapsedMs.value));
-  let timer: ReturnType<typeof globalThis.setInterval> | undefined;
   let accumulatedMs = 0;
   let segmentStartedAt: number | undefined;
+
+  const ticker = useIntervalFn(
+    () => {
+      if (segmentStartedAt !== undefined) {
+        elapsedMs.value = accumulatedMs + (performance.now() - segmentStartedAt);
+      }
+    },
+    200,
+    { immediate: false },
+  );
 
   function start() {
     reset();
     segmentStartedAt = performance.now();
-    timer = globalThis.setInterval(() => {
-      if (segmentStartedAt !== undefined) {
-        elapsedMs.value = accumulatedMs + (performance.now() - segmentStartedAt);
-      }
-    }, 200);
+    ticker.resume();
   }
 
   function pause() {
@@ -24,16 +30,17 @@ export function createRecordingTimer() {
     accumulatedMs += performance.now() - segmentStartedAt;
     segmentStartedAt = undefined;
     elapsedMs.value = accumulatedMs;
+    ticker.pause();
   }
 
   function resume() {
     if (segmentStartedAt !== undefined) return;
     segmentStartedAt = performance.now();
+    ticker.resume();
   }
 
   function reset() {
-    globalThis.clearInterval(timer);
-    timer = undefined;
+    ticker.pause();
     accumulatedMs = 0;
     segmentStartedAt = undefined;
     elapsedMs.value = 0;
