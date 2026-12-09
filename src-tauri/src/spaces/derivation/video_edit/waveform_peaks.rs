@@ -28,11 +28,11 @@ impl PeakReducer {
             self.sample(i16::from_le_bytes([low, high]));
             bytes = rest;
         }
-        let mut pairs = bytes.chunks_exact(2);
-        for pair in pairs.by_ref() {
-            self.sample(i16::from_le_bytes([pair[0], pair[1]]));
+        let (pairs, remainder) = bytes.as_chunks::<2>();
+        for &pair in pairs {
+            self.sample(i16::from_le_bytes(pair));
         }
-        self.carry = pairs.remainder().first().copied();
+        self.carry = remainder.first().copied();
     }
 
     /// Peaks completed since the last call, scaled to `0..=255`.

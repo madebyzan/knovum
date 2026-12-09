@@ -76,10 +76,11 @@ pub(super) fn materialize(
         ImageOperation::GenerateDepth => {
             let values = tensor
                 .bytes
-                .chunks_exact(4)
-                .map(|bytes| {
-                    let value =
-                        f32::from_le_bytes(bytes.try_into().expect("Validated float tensor"));
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|&bytes| {
+                    let value = f32::from_le_bytes(bytes);
                     (value.clamp(0.0, 1.0) * 65535.0).round() as u16
                 })
                 .collect();

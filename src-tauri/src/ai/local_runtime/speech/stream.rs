@@ -178,8 +178,8 @@ pub(super) fn consume_synthesis_chunk(
 
 fn float_preview(bytes: &[u8]) -> Result<Vec<u8>, String> {
     let mut preview = Vec::with_capacity(bytes.len() / 2);
-    for chunk in bytes.chunks_exact(4) {
-        let value = f32::from_le_bytes(chunk.try_into().map_err(|_| "Invalid float sample")?);
+    for &chunk in bytes.as_chunks::<4>().0 {
+        let value = f32::from_le_bytes(chunk);
         if !value.is_finite() {
             return Err("invalid_output: synthesis returned a non-finite sample".into());
         }

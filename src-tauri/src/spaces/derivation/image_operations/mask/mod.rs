@@ -30,7 +30,7 @@ pub(super) fn rasterize(
             return Err("Image operation was cancelled".into());
         }
         let radius = stroke.diameter * shortest / 2.0;
-        let mut points = stroke.points.chunks_exact(2);
+        let mut points = stroke.points.as_chunks::<2>().0.iter();
         let first = points.next().expect("validated mask stroke has a point");
         let mut start = (first[0] * f64::from(width), first[1] * f64::from(height));
         for point in points {

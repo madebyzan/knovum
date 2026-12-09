@@ -129,8 +129,10 @@ impl Codec {
             return Err("invalid_output: reference codec returned invalid codes".into());
         }
         Ok(codes[..length[0] as usize * 16]
-            .chunks_exact(16)
-            .map(<[i32]>::to_vec)
+            .as_chunks::<16>()
+            .0
+            .iter()
+            .map(Vec::from)
             .collect())
     }
     pub(super) fn publish(

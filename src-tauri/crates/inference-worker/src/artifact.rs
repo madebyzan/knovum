@@ -113,8 +113,10 @@ pub(crate) fn read_tensor(
     }
     if reference.data_type == TensorDataType::Float32LittleEndian
         && bytes
-            .chunks_exact(4)
-            .any(|chunk| !f32::from_le_bytes(chunk.try_into().expect("float bytes")).is_finite())
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .any(|&chunk| !f32::from_le_bytes(chunk).is_finite())
     {
         return Err("invalid_input: tensor contains non-finite values".into());
     }

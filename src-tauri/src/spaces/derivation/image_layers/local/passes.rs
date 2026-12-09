@@ -118,8 +118,11 @@ impl Pass<'_> {
         Ok(Field {
             values: tensor
                 .bytes
-                .chunks_exact(4)
-                .map(|bytes| f32::from_le_bytes(bytes.try_into().expect("Validated float tensor")))
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .copied()
+                .map(f32::from_le_bytes)
                 .collect(),
             width: tensor.shape[3],
             height: tensor.shape[2],

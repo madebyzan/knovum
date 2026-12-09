@@ -65,7 +65,9 @@ pub(super) fn encode_sam2(
         (0..3)
             .flat_map(|channel| {
                 pixels
-                    .chunks_exact(3)
+                    .as_chunks::<3>()
+                    .0
+                    .iter()
                     .map(move |pixel| SAM2_STANDARDIZATION.apply(channel, pixel[channel]))
             })
             .collect::<Vec<_>>(),

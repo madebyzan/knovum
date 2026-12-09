@@ -138,7 +138,7 @@ impl OwnedBitmap {
         if lines != height as i32 {
             return Err("Windows could not read the Shell thumbnail bitmap".into());
         }
-        for pixel in pixels.chunks_exact_mut(4) {
+        for pixel in pixels.as_chunks_mut::<4>().0 {
             pixel.swap(0, 2);
         }
         image::RgbaImage::from_raw(width, height, pixels)

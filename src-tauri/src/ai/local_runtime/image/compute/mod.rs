@@ -194,9 +194,11 @@ fn read_output(
         return Err("invalid_output: image tensor digest differs".into());
     }
     if reference.data_type == TensorDataType::Float32LittleEndian
-        && bytes.chunks_exact(4).any(|chunk| {
-            !f32::from_le_bytes(chunk.try_into().expect("Four-byte float")).is_finite()
-        })
+        && bytes
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .any(|&chunk| !f32::from_le_bytes(chunk).is_finite())
     {
         return Err("invalid_output: image tensor contains non-finite values".into());
     }
