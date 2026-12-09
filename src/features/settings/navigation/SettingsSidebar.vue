@@ -7,7 +7,7 @@ import { getUpdateAttentionVersion } from "../../../foundation/updates/update-pr
 import { useUpdateStore } from "../../../foundation/updates/update-store";
 import UiScrollArea from "../../../shared/ui/UiScrollArea.vue";
 import UiSearchInput from "../../../shared/ui/UiSearchInput.vue";
-import { buildSettingsNavGroups, searchSettingsNavGroups } from "./settings-navigation-groups";
+import { buildSettingsNavGroups, searchSettingsNavGroups } from "./navigation-groups";
 import type { SettingsPaneId } from "./settings-pane";
 import SettingsNavOption from "./SettingsNavOption.vue";
 
