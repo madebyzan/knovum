@@ -4,6 +4,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { cargoEnvironment } from "./desktop/packaging-policy.mjs";
+
 const repository = fileURLToPath(new URL("../", import.meta.url));
 
 export const generatedContractOutputs = [
@@ -49,6 +51,7 @@ export function generateContracts() {
   for (const [command, args] of commands) {
     const execution = spawnSync(command, args, {
       cwd: repository,
+      env: command === "cargo" ? cargoEnvironment(repository) : process.env,
       stdio: "inherit",
     });
     if (execution.error) throw execution.error;

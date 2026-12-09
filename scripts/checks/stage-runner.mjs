@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path, { join } from "node:path";
 import { performance } from "node:perf_hooks";
 
-export function createRunner(repositoryRoot) {
+export function createRunner(repositoryRoot, { env = process.env } = {}) {
   const isWindows = process.platform === "win32";
   const binDir = join(repositoryRoot, "node_modules", ".bin");
   const windowsShell = process.env.ComSpec || "cmd.exe";
@@ -44,7 +44,7 @@ export function createRunner(repositoryRoot) {
     }
     const [command, args] = spec;
     return new Promise((resolve) => {
-      const child = spawn(command, args, { cwd: repositoryRoot, stdio: ["ignore", "pipe", "pipe"] });
+      const child = spawn(command, args, { cwd: repositoryRoot, env, stdio: ["ignore", "pipe", "pipe"] });
       let output = "";
       child.stdout.on("data", (chunk) => {
         output += chunk;

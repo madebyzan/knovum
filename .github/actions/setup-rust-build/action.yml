@@ -20,6 +20,15 @@ runs:
       with:
         install: "true"
         cache: ${{ inputs.cache }}
+    # Tauri sets MACOSX_DEPLOYMENT_TARGET from bundle.macOS.minimumSystemVersion when compiling the
+    # desktop app. Exporting the same value upfront keeps sidecar builds, Cargo tests, and contract
+    # checks on one deployment-target fingerprint instead of rebuilding native C/C++/Lance crates.
+    - name: Align macOS deployment target with Tauri
+      if: runner.os == 'macOS'
+      shell: bash
+      run: |
+        target=$(node --input-type=module --eval 'import { readMacosDeploymentTarget } from "./scripts/desktop/packaging-policy.mjs"; process.stdout.write(readMacosDeploymentTarget(process.cwd()));')
+        echo "MACOSX_DEPLOYMENT_TARGET=$target" >> "$GITHUB_ENV"
     - uses: ./.github/actions/setup-uv
     - uses: arduino/setup-protoc@c65c819552d16ad3c9b72d9dfd5ba5237b9c906b # v3
       with:

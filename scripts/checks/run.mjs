@@ -1,9 +1,12 @@
 import { fileURLToPath } from "node:url";
 
+import { cargoEnvironment } from "../desktop/packaging-policy.mjs";
 import { createRunner } from "./stage-runner.mjs";
 
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
-const { localBin, collectNodeTests, runStage, runPhases } = createRunner(repositoryRoot);
+const { localBin, collectNodeTests, runStage, runPhases } = createRunner(repositoryRoot, {
+  env: cargoEnvironment(repositoryRoot),
+});
 
 const cargo = (subcommand, ...args) => [
   "cargo",

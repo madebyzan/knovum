@@ -5,9 +5,11 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import {
+  cargoEnvironment,
   httpsUrl,
   platformSigningConfiguration,
   publicKey,
+  readMacosDeploymentTarget,
   readVersion,
   stableVersion,
   updaterConfiguration,
@@ -119,6 +121,29 @@ test("a release tag must match the stable package version", () => {
     assert.throws(() => validateReleaseTag(root, "v1.2.4"), /version differ/);
     assert.throws(() => validateReleaseTag(root, "1.2.3"), /version differ/);
     assert.throws(() => validateReleaseTag(root, ""), /Release tag is required/);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test("macOS deployment target and Cargo env derive from tauri.conf.json", () => {
+  const root = mkdtempSync(join(tmpdir(), "knovum-macos-target-"));
+  try {
+    mkdirSync(join(root, "src-tauri"));
+    writeFileSync(
+      join(root, "src-tauri/tauri.conf.json"),
+      JSON.stringify({ bundle: { macOS: { minimumSystemVersion: "14.0" } } }),
+    );
+    assert.equal(readMacosDeploymentTarget(root), "14.0");
+    assert.equal(cargoEnvironment(root, { PATH: "/usr/bin" }, "darwin").MACOSX_DEPLOYMENT_TARGET, "14.0");
+    assert.equal(
+      cargoEnvironment(root, { MACOSX_DEPLOYMENT_TARGET: "15.0" }, "darwin").MACOSX_DEPLOYMENT_TARGET,
+      "15.0",
+    );
+    assert.equal(
+      Object.hasOwn(cargoEnvironment(root, { PATH: "/usr/bin" }, "linux"), "MACOSX_DEPLOYMENT_TARGET"),
+      false,
+    );
   } finally {
     rmSync(root, { recursive: true });
   }

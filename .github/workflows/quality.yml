@@ -163,7 +163,7 @@ jobs:
       matrix:
         os: [macos-15, macos-15-intel, windows-2025]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -198,5 +198,7 @@ jobs:
             echo "No Rust or desktop build inputs changed; Rust gates skipped."
             exit 0
           fi
-          test "$STATIC_RESULT" = "success"
-          test "$CHECK_RESULT" = "success"
+          if [ "$STATIC_RESULT" != "success" ] || [ "$CHECK_RESULT" != "success" ]; then
+            echo "::error::Required Rust gates did not succeed (rust-static=${STATIC_RESULT}, rust-check=${CHECK_RESULT})."
+            exit 1
+          fi
