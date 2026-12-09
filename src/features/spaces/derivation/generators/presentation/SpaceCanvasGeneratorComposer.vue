@@ -137,7 +137,7 @@ onMounted(() => {
           :purpose="kind.purpose"
           compact
           ghost
-          hide-when-empty
+          :show-when-empty="false"
           class="max-w-44 min-w-0"
         />
         <UiIconButton

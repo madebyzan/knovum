@@ -1,7 +1,7 @@
 import { Editor } from "@tiptap/core";
 import { describe, expect, it, vi } from "vitest";
 
-import { insertAndEditMath, validateKatexSyntax, type MathEditTarget } from "../../rich-text/tiptap-math";
+import { insertMathNode, validateKatexSyntax, type MathEditTarget } from "../../rich-text/tiptap-math";
 import { convertSelectionToInlineMath } from "../../rich-text/tiptap-math-rules";
 import { createSpaceTiptapExtensions } from "../tiptap-extensions";
 
@@ -45,7 +45,7 @@ describe("tiptap math (KaTeX live in-place editing)", () => {
   it("inserts an empty block equation placeholder and triggers live editing callback", () => {
     const onEdit = vi.fn<(target: MathEditTarget) => void>();
     const editor = createEditor("");
-    expect(insertAndEditMath(editor, "block", onEdit)).toBe(true);
+    expect(insertMathNode(editor, "block", onEdit)).toBe(true);
     expect(editor.getJSON().content?.[0]?.type).toBe("blockMath");
     expect(onEdit).toHaveBeenCalledWith(
       expect.objectContaining({ kind: "block", latex: "", createdEmpty: true }),

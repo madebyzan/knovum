@@ -11,7 +11,7 @@ import { DragGripIcon } from "../editor-icons";
 import {
   deleteTopLevelBlock,
   duplicateTopLevelBlock,
-  insertParagraphBelowAndSlash,
+  openSlashMenuBelow,
   moveTopLevelBlock,
   selectTopLevelBlockText,
   turnTopLevelBlockInto,
@@ -74,7 +74,7 @@ function runTurnInto(kind: TurnIntoBlockKind) {
 function addBlockBelow() {
   const pos = activeBlock.value?.pos;
   drag.hideHovered();
-  insertParagraphBelowAndSlash(props.editor, pos);
+  openSlashMenuBelow(props.editor, pos);
 }
 </script>
 

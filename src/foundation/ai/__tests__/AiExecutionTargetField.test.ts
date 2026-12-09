@@ -44,12 +44,12 @@ beforeEach(() => {
   state.ready = ref(true);
 });
 
-describe("AiExecutionTargetField hideWhenSingle", () => {
+describe("AiExecutionTargetField showWhenSingle", () => {
   it("hides the select when one target is configured but still syncs the default", async () => {
     state.settings = settingsWith([{ id: "m1", capabilities: ["text-generation"] }]);
     const target = ref<TaskTarget | undefined>();
     const wrapper = mount(AiExecutionTargetField, {
-      props: { purpose: "writing", compact: true, hideWhenSingle: true, modelValue: target.value },
+      props: { purpose: "writing", compact: true, showWhenSingle: false, modelValue: target.value },
       global: { plugins: [i18n] },
     });
     await flushPromises();
@@ -64,7 +64,7 @@ describe("AiExecutionTargetField hideWhenSingle", () => {
       { id: "m2", capabilities: ["text-generation"] },
     ]);
     const wrapper = mount(AiExecutionTargetField, {
-      props: { purpose: "writing", compact: true, hideWhenSingle: true },
+      props: { purpose: "writing", compact: true, showWhenSingle: false },
       global: { plugins: [i18n] },
     });
     await flushPromises();
