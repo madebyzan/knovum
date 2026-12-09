@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 
 import type { DerivationSource } from "../../../../shared/contracts/generated/spaces/DerivationSource";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import { selectAndRevealSpaceNode } from "../../session/canvas/selection-actions";
+import { revealSpaceNode } from "../../session/canvas/selection-actions";
 
 const props = defineProps<{ sources: readonly DerivationSource[] }>();
 const { t } = useI18n();
@@ -32,7 +32,7 @@ const hasChangedSource = computed(() => props.sources.some((source) => !source.c
         v-if="source.nodeId !== null"
         :label="t('spaces.inspector.openSource')"
         size="sm"
-        @click="source.nodeId !== null && selectAndRevealSpaceNode(source.nodeId)"
+        @click="source.nodeId !== null && revealSpaceNode(source.nodeId)"
       >
         <ExternalLink class="size-3" />
       </UiIconButton>

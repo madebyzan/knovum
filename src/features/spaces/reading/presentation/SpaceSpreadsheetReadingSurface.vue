@@ -7,7 +7,7 @@ import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import { selectAndRevealSpaceNode } from "../../session/canvas/selection-actions";
+import { revealSpaceNode } from "../../session/canvas/selection-actions";
 import { projectSpreadsheetSheets } from "../spreadsheet-sheet-projection";
 import SpaceSpreadsheetAnnotationDrawer from "./SpaceSpreadsheetAnnotationDrawer.vue";
 import SpaceSpreadsheetFormulaBar from "./SpaceSpreadsheetFormulaBar.vue";
@@ -195,7 +195,7 @@ watch(selectedSheetName, () => {
         @jump="void sheetAnnotations.jump($event)"
         @save-body="sheetAnnotations.updateBody"
         @promote="sheetAnnotations.promote"
-        @reveal-promoted="selectAndRevealSpaceNode($event, 'focus')"
+        @reveal-promoted="revealSpaceNode($event, 'focus')"
         @remove="sheetAnnotations.remove"
       />
     </div>

@@ -12,7 +12,7 @@ import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import type { SpaceKnowledgeHealthIssue } from "../../model/knowledge/health";
-import { selectAndRevealSpaceNode } from "../../session/canvas/selection-actions";
+import { revealSpaceNode } from "../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../session/space-store";
 import { useSpaceKnowledgeHealthQuery } from "../queries/use-space-knowledge-health-query";
 
@@ -28,11 +28,11 @@ const criticalCount = computed(() => issues.value.filter((issue) => issue.severi
 
 whenever(queryError, (cause) => toast.error(getErrorMessage(cause)));
 function reveal(issue: SpaceKnowledgeHealthIssue) {
-  selectAndRevealSpaceNode(issue.nodeId);
+  revealSpaceNode(issue.nodeId);
   store.knowledgeHealthOpen = false;
 }
 function askAboutIssue(issue: SpaceKnowledgeHealthIssue) {
-  selectAndRevealSpaceNode(issue.nodeId);
+  revealSpaceNode(issue.nodeId);
   store.knowledgeHealthOpen = false;
   if (!store.workbench.rightSidebar) return;
   rightSidebar?.open();

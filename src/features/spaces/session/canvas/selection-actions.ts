@@ -90,7 +90,7 @@ export function isSpaceNodeOpenable(node?: SpaceCanvasNode) {
   return OPEN_HANDLER_BY_NODE_KIND[node.data.kind] !== undefined || isSpaceManagedAssetPayload(node.data);
 }
 
-export function selectAndRevealSpaceNode(nodeId: string, mode: "focus" | "ensure-visible" = "focus") {
+export function revealSpaceNode(nodeId: string, mode: "focus" | "ensure-visible" = "focus") {
   getCanvasEditorSession().reveal([nodeId], mode);
 }
 
