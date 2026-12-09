@@ -3,15 +3,15 @@ use tauri::{AppHandle, Manager};
 use super::{
     audit::{self, AuditEvent},
     contracts::{
-        CreateGatewayClientRequest, CreatePairingChallengeRequest, GatewayAuditEntry,
+        CreateGatewayClientRequest, CreatePairingChallengeRequest, GatewayAuditEvent,
         GatewayAuditOperation, GatewayAuditOutcome, GatewayClient, GatewayClientSurface,
         IssuedGatewayClient, LocalGatewayStatus, PairingChallenge, UpdateGatewayClientRequest,
         UpdateGatewaySettingsRequest,
     },
     credentials, database,
     oauth::contracts::{
-        ApprovedGrant, DecideOAuthAuthorizationRequest, DecisionAuditInfo,
-        OAuthAuthorizationDecision, PendingOAuthAuthorization,
+        ApprovedGrant, DecideOAuthAuthorizationRequest, OAuthAuthorizationDecision,
+        OAuthDecisionOutcome, PendingOAuthAuthorization,
     },
     LocalGatewayState,
 };
@@ -125,7 +125,7 @@ pub(super) fn cancel_pairing_challenge(app: AppHandle) -> Result<(), String> {
 pub(super) async fn list_audit_logs(
     app: AppHandle,
     limit: Option<u32>,
-) -> Result<Vec<GatewayAuditEntry>, String> {
+) -> Result<Vec<GatewayAuditEvent>, String> {
     let pool = database::pool(&app).await?;
     audit::list_audit_log(&pool, limit.unwrap_or(50)).await
 }
@@ -175,7 +175,7 @@ fn apply_oauth_decision(
     state: &LocalGatewayState,
     request: DecideOAuthAuthorizationRequest,
     now: i64,
-) -> Result<(DecisionAuditInfo, GatewayAuditOutcome, &'static str), String> {
+) -> Result<(OAuthDecisionOutcome, GatewayAuditOutcome, &'static str), String> {
     match request.decision {
         OAuthAuthorizationDecision::Approve {
             name,

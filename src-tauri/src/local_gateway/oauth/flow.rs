@@ -10,8 +10,8 @@ use uuid::Uuid;
 use super::{
     super::credentials::{hash_token, mint_prefixed_token},
     contracts::{
-        ApprovedGrant, ConsumedAuthCode, DecisionAuditInfo, EnqueueAuthorizationInput,
-        EnqueuedAuthorization, PendingOAuthAuthorization, WaitOutcome,
+        ApprovedGrant, ConsumedAuthCode, EnqueueAuthorizationInput, EnqueuedAuthorization,
+        OAuthDecisionOutcome, PendingOAuthAuthorization, WaitOutcome,
     },
     protocol::build_redirect_url,
 };
@@ -99,7 +99,7 @@ impl OAuthFlowStore {
         request_id: &str,
         grant: ApprovedGrant,
         now: i64,
-    ) -> Result<DecisionAuditInfo, String> {
+    ) -> Result<OAuthDecisionOutcome, String> {
         let mut guard = self.lock();
         guard.prune(now);
         let record = guard
@@ -142,7 +142,7 @@ impl OAuthFlowStore {
         let next_pending = guard.head_dto();
         drop(guard);
         self.notify.notify_waiters();
-        Ok(DecisionAuditInfo {
+        Ok(OAuthDecisionOutcome {
             client_id: existing_client_id,
             client_name: grant.name,
             next_pending,
@@ -153,7 +153,7 @@ impl OAuthFlowStore {
         &self,
         request_id: &str,
         now: i64,
-    ) -> Result<DecisionAuditInfo, String> {
+    ) -> Result<OAuthDecisionOutcome, String> {
         let mut guard = self.lock();
         guard.prune(now);
         let record = guard
@@ -167,7 +167,7 @@ impl OAuthFlowStore {
         let next_pending = guard.head_dto();
         drop(guard);
         self.notify.notify_waiters();
-        Ok(DecisionAuditInfo {
+        Ok(OAuthDecisionOutcome {
             client_id: existing_client_id,
             client_name,
             next_pending,

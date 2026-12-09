@@ -5,7 +5,7 @@ use tauri::{AppHandle, Emitter};
 use uuid::Uuid;
 
 use super::contracts::{
-    GatewayAuditEntry, GatewayAuditOperation, GatewayAuditOutcome, GatewayClientSurface,
+    GatewayAuditEvent, GatewayAuditOperation, GatewayAuditOutcome, GatewayClientSurface,
     LocalGatewayChangeEvent, LocalGatewayChangeKind,
 };
 
@@ -86,7 +86,7 @@ pub(super) async fn record_audit(
 pub(super) async fn list_audit_log(
     pool: &SqlitePool,
     limit: u32,
-) -> Result<Vec<GatewayAuditEntry>, String> {
+) -> Result<Vec<GatewayAuditEvent>, String> {
     let bounded = i64::from(limit.clamp(1, 200));
     let rows = sqlx::query(
         "SELECT id, client_id, client_name, surface, operation, space_id, outcome, summary, created_at \
@@ -103,7 +103,7 @@ pub(super) async fn list_audit_log(
                 .try_get("operation")
                 .map_err(|error| error.to_string())?;
             let outcome_raw: String = row.try_get("outcome").map_err(|error| error.to_string())?;
-            Ok(GatewayAuditEntry {
+            Ok(GatewayAuditEvent {
                 id: row.try_get("id").map_err(|error| error.to_string())?,
                 client_id: row
                     .try_get("client_id")
