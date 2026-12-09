@@ -1,8 +1,9 @@
 use tauri::{menu::Submenu, AppHandle, Runtime};
 
+use super::super::WorkspaceMenuState;
 use super::{CLOSE_TAB_ID, FILE_MENU_ID, NEW_SPACE_ID, REOPEN_CLOSED_TAB_ID};
 
-pub fn read<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<(bool, bool, bool)> {
+pub fn read<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<WorkspaceMenuState> {
     let file_menu = file_menu(app)?;
     let enabled = |id: &str| {
         file_menu
@@ -11,26 +12,25 @@ pub fn read<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<(bool, bool, bool)>
             .ok_or_else(|| std::io::Error::other(format!("File menu item is missing: {id}")))?
             .is_enabled()
     };
-    Ok((
-        enabled(NEW_SPACE_ID)?,
-        enabled(CLOSE_TAB_ID)?,
-        enabled(REOPEN_CLOSED_TAB_ID)?,
-    ))
+    Ok(WorkspaceMenuState {
+        workspace_active: enabled(NEW_SPACE_ID)?,
+        can_close: enabled(CLOSE_TAB_ID)?,
+        can_reopen: enabled(REOPEN_CLOSED_TAB_ID)?,
+    })
 }
 
-pub fn write<R: Runtime>(
-    app: &AppHandle<R>,
-    workspace_active: bool,
-    can_close: bool,
-    can_reopen: bool,
-) -> tauri::Result<()> {
+pub fn write<R: Runtime>(app: &AppHandle<R>, state: WorkspaceMenuState) -> tauri::Result<()> {
     let file_menu = file_menu(app)?;
-    set_enabled(&file_menu, NEW_SPACE_ID, workspace_active)?;
-    set_enabled(&file_menu, CLOSE_TAB_ID, workspace_active && can_close)?;
+    set_enabled(&file_menu, NEW_SPACE_ID, state.workspace_active)?;
+    set_enabled(
+        &file_menu,
+        CLOSE_TAB_ID,
+        state.workspace_active && state.can_close,
+    )?;
     set_enabled(
         &file_menu,
         REOPEN_CLOSED_TAB_ID,
-        workspace_active && can_reopen,
+        state.workspace_active && state.can_reopen,
     )
 }
 

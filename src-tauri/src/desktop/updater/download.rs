@@ -7,14 +7,14 @@ use tauri::{AppHandle, State};
 use tauri_plugin_updater::Error;
 use tokio_util::sync::CancellationToken;
 
-use super::{UpdateFailure, UpdateMetadata, UpdateService, UpdateSnapshot, UpdateState};
+use super::{AppUpdater, UpdateFailure, UpdateMetadata, UpdateSnapshot, UpdateState};
 use crate::foundation::app_error::AppError;
 
 // The official updater buffers the archive in memory before verifying it.
 const MAX_DOWNLOAD_BYTES: u64 = 1024 * 1024 * 1024;
 
 #[tauri::command]
-pub fn cancel_update_download(service: State<'_, UpdateService>) -> Result<(), AppError> {
+pub fn cancel_update_download(service: State<'_, AppUpdater>) -> Result<(), AppError> {
     service.lock()?.cancel_download()?;
     Ok(())
 }
@@ -22,7 +22,7 @@ pub fn cancel_update_download(service: State<'_, UpdateService>) -> Result<(), A
 #[tauri::command]
 pub async fn download_update(
     app: AppHandle,
-    service: State<'_, UpdateService>,
+    service: State<'_, AppUpdater>,
     version: String,
 ) -> Result<UpdateSnapshot, AppError> {
     download_update_impl(app, service, version).await
@@ -30,7 +30,7 @@ pub async fn download_update(
 
 async fn download_update_impl(
     app: AppHandle,
-    service: State<'_, UpdateService>,
+    service: State<'_, AppUpdater>,
     version: String,
 ) -> Result<UpdateSnapshot, AppError> {
     let _operation = service

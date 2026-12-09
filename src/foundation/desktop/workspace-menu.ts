@@ -5,5 +5,5 @@ export function syncWorkspaceMenuState(state: {
   canClose: boolean;
   canReopen: boolean;
 }) {
-  return invokeCommand<void>("plugin:desktop|set_workspace_menu_state", state);
+  return invokeCommand<void>("plugin:desktop|set_workspace_menu_state", { state });
 }

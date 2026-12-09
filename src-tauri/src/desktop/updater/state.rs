@@ -50,12 +50,12 @@ impl Session {
     }
 }
 
-pub struct UpdateService {
+pub struct AppUpdater {
     pub(super) operation: tokio::sync::Mutex<()>,
     session: Mutex<Session>,
 }
 
-impl UpdateService {
+impl AppUpdater {
     pub(super) fn new(configured: bool) -> Self {
         Self {
             operation: tokio::sync::Mutex::new(()),
