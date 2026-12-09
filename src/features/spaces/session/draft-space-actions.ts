@@ -1,5 +1,5 @@
 import { beginSpaceMutation } from "../structure/history/mutation-barrier";
-import { createSpaceDraft, persistAndTrackSpace } from "./space-creation";
+import { createSpaceDraft, registerSessionSpace } from "./space-creation";
 import type { SpaceSessionContext } from "./space-session-context";
 
 /** One session holds at most one unsaved draft Space; repeated new-Space actions reuse it. */
@@ -16,7 +16,7 @@ export async function materializeActiveSpace(context: SpaceSessionContext) {
   if (!draft || draft.id !== context.activeSpaceId.value) return;
   const releaseMutation = beginSpaceMutation(context.history);
   try {
-    await persistAndTrackSpace(context, draft);
+    await registerSessionSpace(context, draft);
     context.draftSpace.value = undefined;
   } finally {
     releaseMutation();

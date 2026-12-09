@@ -18,19 +18,19 @@ export function createSpaceDraft(title: string, kind: Space["kind"]): Space {
   };
 }
 
-export async function createAndTrackSpace(context: SpaceSessionContext, title: string, kind: Space["kind"]) {
+export async function createSessionSpace(context: SpaceSessionContext, title: string, kind: Space["kind"]) {
   const space = createSpaceDraft(title, kind);
   await persistSpace(space);
   context.spaces.value.push(space);
   return space;
 }
 
-export async function persistAndTrackSpace(context: SpaceSessionContext, space: Space) {
+export async function registerSessionSpace(context: SpaceSessionContext, space: Space) {
   await persistSpace(space);
   context.spaces.value.push(space);
 }
 
-export async function markSpaceOpenedAndTrack(context: SpaceSessionContext, spaceId: string) {
+export async function recordSpaceOpened(context: SpaceSessionContext, spaceId: string) {
   await markSpaceOpened(spaceId);
   const space = context.spaces.value.find((candidate) => candidate.id === spaceId);
   if (space) space.lastOpenedAt = Date.now();

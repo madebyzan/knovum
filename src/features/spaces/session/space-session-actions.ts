@@ -5,7 +5,7 @@ import type { Space } from "../model/space";
 import { spaceMutationAdmissions, waitForSpaceMutations } from "../structure/history/mutation-barrier";
 import { releaseKnowledgeIndex, scheduleSpaceKnowledgeIndex } from "../structure/indexing/index-scheduler";
 import { emptySpaceContent, switchSpaceSession } from "./retained-space-sessions";
-import { markSpaceOpenedAndTrack } from "./space-creation";
+import { recordSpaceOpened } from "./space-creation";
 import { loadSpaceSessionProjection, type SpaceSessionContent } from "./space-projection";
 import type { SpaceSessionContext } from "./space-session-context";
 import type { SpaceViewSession } from "./space-view-session";
@@ -69,7 +69,7 @@ async function loadSpaceSession(
     const content =
       source.retained ?? (await (source.pendingProjection ?? loadSpaceSessionProjection(spaceId)));
     if (generation !== context.runtime.openGeneration) return undefined;
-    await markSpaceOpenedAndTrack(context, spaceId);
+    await recordSpaceOpened(context, spaceId);
     if (generation !== context.runtime.openGeneration) return undefined;
     return {
       apply: () => activateSpaceSession(context, spaceId, content),
