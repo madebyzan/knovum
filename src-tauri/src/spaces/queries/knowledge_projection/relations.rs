@@ -18,7 +18,7 @@ pub(crate) async fn list_relations(
     let rows = sqlx::query(
         "SELECT r.id, r.source_id, COALESCE(json_extract(s.data,'$.title'), s.kind) AS source_title, \
            r.target_id, COALESCE(json_extract(t.data,'$.title'), t.kind) AS target_title, \
-           r.kind, r.status, r.rationale, r.confidence, r.updated_at \
+           r.kind, r.origin, r.status, r.rationale, r.confidence, r.updated_at \
          FROM spaces_relations r \
          JOIN spaces_nodes s ON s.id=r.source_id AND s.space_id=r.space_id AND s.deleted_at IS NULL \
          JOIN spaces_nodes t ON t.id=r.target_id AND t.space_id=r.space_id AND t.deleted_at IS NULL \
@@ -45,6 +45,7 @@ pub(crate) async fn list_relations(
                 "targetId": row.try_get::<String, _>("target_id").map_err(db::sql_error)?,
                 "targetTitle": row.try_get::<String, _>("target_title").map_err(db::sql_error)?,
                 "kind": row.try_get::<String, _>("kind").map_err(db::sql_error)?,
+                "origin": row.try_get::<String, _>("origin").map_err(db::sql_error)?,
                 "status": row.try_get::<String, _>("status").map_err(db::sql_error)?,
                 "rationale": row.try_get::<String, _>("rationale").map_err(db::sql_error)?,
                 "updatedAt": row.try_get::<i64, _>("updated_at").map_err(db::sql_error)?,

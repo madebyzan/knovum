@@ -19,7 +19,9 @@
     "extensionAllowlistAdd": "ID を追加",
     "extensionAllowlistRemove": "拡張機能 ID {id} を削除",
     "extensionAllowlistCount": "{count} 件の拡張機能",
-    "extensionAllowlistEmpty": "未設定"
+    "extensionAllowlistEmpty": "未設定",
+    "oauthSignInHint": "OAuth 2.1 対応の MCP クライアントは手動トークンなしでこの URL から直接サインインできます。",
+    "copyOAuthConfig": "OAuth 設定をコピー"
   },
   "surfaces": {
     "externalMcp": "外部 MCP",
@@ -58,7 +60,8 @@
     "rotateAction": "トークンを更新",
     "revokeAction": "クライアントを失効",
     "snippetsAction": "設定スニペットを表示",
-    "moreActions": "その他の操作"
+    "moreActions": "その他の操作",
+    "oauthBadge": "OAuth"
   },
   "clientDialog": {
     "createTitle": "ローカルアクセスクライアントを作成",
@@ -101,7 +104,8 @@
       "statusSummary": "トークン・権限レベル・対象スペースを確認",
       "pairSummary": "ワンタイムペアリングコードをトークンに交換",
       "healthSummary": "サービスの稼働確認とプロトコルバージョン"
-    }
+    },
+    "oauthDialogDescription": "{name} は OAuth 2.1 で自動的にサインインするため、手動の Bearer ヘッダーは不要です。"
   },
   "pairing": {
     "action": "拡張機能をペアリング",
@@ -131,7 +135,9 @@
       "knowledgeMatch": "知識照合",
       "bridgeAuth": "Bridge 認証",
       "mcpAuth": "MCP 認証",
-      "mcpRpc": "MCP リクエスト"
+      "mcpRpc": "MCP リクエスト",
+      "oauthAuthorize": "OAuth 認可",
+      "oauthToken": "OAuth トークン"
     },
     "outcomes": {
       "ok": "許可",
@@ -172,5 +178,14 @@
     "nameRequired": "クライアント名を入力してください。",
     "nameTooLong": "クライアント名は 80 文字以内で入力してください。",
     "spaceScopeRequired": "少なくとも 1 つのスペースを選択してください。"
+  },
+  "oauth": {
+    "title": "MCP クライアントを認可",
+    "reauthTitle": "MCP クライアントの権限を更新",
+    "description": "ローカルアプリケーションが OAuth 2.1 経由で Knovum ナレッジベースへのアクセスを要求しています。",
+    "protocolBadge": "OAuth 2.1",
+    "queuePosition": "1 / {total}",
+    "approveAction": "認可する",
+    "denyAction": "拒否"
   }
 }

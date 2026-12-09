@@ -15,6 +15,7 @@ import {
   createRichTextSchemaExtensions,
   type SpaceTiptapNodeViews,
 } from "../rich-text/tiptap-schema";
+import type { WikiLinkSchemaResolvers } from "../rich-text/tiptap-wikilink";
 import { BlockKeyboardReorder } from "./tiptap-block-actions";
 import { BlockMenuHighlight } from "./tiptap-block-highlight";
 import { createGroundedCitationExtension } from "./tiptap-citations";
@@ -30,6 +31,8 @@ export { createCanvasTextSchema, type SpaceTiptapNodeViews };
 export interface SpaceTiptapExtensionExtras {
   readonly nodeViews?: SpaceTiptapNodeViews;
   readonly slashExtension?: Extension;
+  readonly wikilinkExtension?: Extension;
+  readonly wikiLinkResolvers?: WikiLinkSchemaResolvers;
   readonly onOpenAi?: () => void;
   readonly onFocusTitle?: () => void;
   readonly onEditMath?: (target: MathEditTarget) => void;
@@ -75,11 +78,13 @@ export function createSpaceTiptapExtensions(
       nodeViews: extras.nodeViews,
       onEditMath: extras.onEditMath,
       mathPlaceholders: extras.mathPlaceholders,
+      wikiLinkResolvers: extras.wikiLinkResolvers,
     }),
     BlockKeyboardReorder,
     BlockMenuHighlight,
     createEditorErgonomicsExtension(extras.onOpenAi, extras.onFocusTitle),
     ...(extras.slashExtension ? [extras.slashExtension] : []),
+    ...(extras.wikilinkExtension ? [extras.wikilinkExtension] : []),
     FileHandler.configure({
       allowedMimeTypes: TIPTAP_IMAGE_MIME_TYPES,
       consumePasteEvent: true,

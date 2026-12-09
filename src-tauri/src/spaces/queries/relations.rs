@@ -1,18 +1,21 @@
 use crate::spaces::db;
-use crate::spaces::knowledge::contracts::{KnowledgeActorKind, RelationKind, RelationStatus};
-use serde::Serialize;
+use crate::spaces::knowledge::contracts::{
+    KnowledgeActorKind, RelationKind, RelationOrigin, RelationStatus,
+};
+use serde::{Deserialize, Serialize};
 use sqlx::{Row, Sqlite, Transaction};
 use ts_rs::TS;
 
-#[derive(Serialize, TS)]
+#[derive(Clone, Debug, Deserialize, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export_to = "spaces/")]
-pub(crate) struct SpaceRelationProjection {
+pub struct SpaceRelationProjection {
     pub id: String,
     pub space_id: String,
     pub source_id: String,
     pub target_id: String,
     pub kind: RelationKind,
+    pub origin: RelationOrigin,
     pub rationale: String,
     pub status: RelationStatus,
     pub status_before_invalidation: Option<RelationStatus>,
@@ -28,7 +31,7 @@ pub(crate) async fn list_in_transaction(
     space_id: &str,
 ) -> Result<Vec<SpaceRelationProjection>, String> {
     let rows = sqlx::query(
-        "SELECT id, space_id, source_id, target_id, kind, rationale, status, status_before_invalidation, confidence, \
+        "SELECT id, space_id, source_id, target_id, kind, origin, rationale, status, status_before_invalidation, confidence, \
          actor_kind, actor_id, created_at, updated_at FROM spaces_relations \
          WHERE space_id = ? AND status <> 'invalidated' ORDER BY created_at",
     )
@@ -54,6 +57,7 @@ fn decode_relation_projection(
             .try_get::<String, _>("target_id")
             .map_err(db::sql_error)?,
         kind: RelationKind::parse(&row.try_get::<String, _>("kind").map_err(db::sql_error)?)?,
+        origin: RelationOrigin::parse(&row.try_get::<String, _>("origin").map_err(db::sql_error)?)?,
         rationale: row
             .try_get::<String, _>("rationale")
             .map_err(db::sql_error)?,

@@ -303,5 +303,37 @@
     "empty": "Escribe sintaxis Mermaid para previsualizar",
     "syntaxError": "Error de sintaxis en el diagrama"
   },
-  "listStyles": "Estilos de lista"
+  "listStyles": "Estilos de lista",
+  "wikilink": {
+    "menu": {
+      "title": "Enlazar con un elemento del espacio",
+      "nodes": "Elementos del espacio",
+      "aliasHint": "como {alias}",
+      "createAndLink": "Crear y enlazar “{title}”",
+      "empty": "Aún no hay otros elementos en este espacio"
+    },
+    "unresolvedTooltip": "Aún no creado en este espacio",
+    "missingTooltip": "El elemento enlazado “{title}” fue eliminado",
+    "preview": {
+      "open": "Abrir",
+      "peek": "Vista rápida"
+    },
+    "backlinks": {
+      "title": "Enlaces entrantes",
+      "count": "{count} enlace entrante | {count} enlaces entrantes",
+      "unresolved": "{count} mención sin resolver | {count} menciones sin resolver"
+    },
+    "slash": {
+      "label": "Enlazar elemento",
+      "description": "Insertar un [[WikiLink]] bidireccional a otro elemento"
+    },
+    "inspector": {
+      "targetPlaceholder": "Título del elemento…",
+      "aliasPlaceholder": "Alias visible ({title})…",
+      "editAlias": "Editar alias",
+      "editLink": "Editar enlace y alias",
+      "createNote": "Crear nota",
+      "unlink": "Desvincular"
+    }
+  }
 }

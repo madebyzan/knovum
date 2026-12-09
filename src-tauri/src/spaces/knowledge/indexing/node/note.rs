@@ -73,8 +73,25 @@ fn node_text(node: &Value) -> String {
     if let Some(text) = node.get("text").and_then(Value::as_str) {
         return text.to_owned();
     }
-    if node.get("type").and_then(Value::as_str) == Some("hardBreak") {
+    let kind = node.get("type").and_then(Value::as_str);
+    if kind == Some("hardBreak") {
         return "\n".to_owned();
+    }
+    if kind == Some("wikiLink") {
+        if let Some(attrs) = node.get("attrs").and_then(Value::as_object) {
+            let alias = attrs
+                .get("alias")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|v| !v.is_empty());
+            let title = attrs
+                .get("targetTitle")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .unwrap_or_default();
+            return alias.unwrap_or(title).to_owned();
+        }
+        return String::new();
     }
     node.get("content")
         .and_then(Value::as_array)

@@ -59,9 +59,41 @@ pub(super) fn remap(
             }
             crate::spaces::knowledge::model::revision::apply(payload)?;
         }
+        Some("markdown" | "note") => {
+            if let Some(tiptap) = payload.get_mut("tiptapContent") {
+                if remap_tiptap_wikilinks(tiptap, node_id_by_source_id) {
+                    crate::spaces::knowledge::model::revision::apply(payload)?;
+                }
+            }
+        }
         _ => {}
     }
     Ok(())
+}
+
+fn remap_tiptap_wikilinks(
+    node: &mut Value,
+    node_id_by_source_id: &HashMap<String, String>,
+) -> bool {
+    let mut changed = false;
+    if node.get("type").and_then(Value::as_str) == Some("wikiLink") {
+        if let Some(attrs) = node.get_mut("attrs").and_then(Value::as_object_mut) {
+            if let Some(current) = attrs.get("targetNodeId").and_then(Value::as_str) {
+                if let Some(replacement) = node_id_by_source_id.get(current) {
+                    attrs.insert("targetNodeId".into(), Value::String(replacement.clone()));
+                    changed = true;
+                }
+            }
+        }
+    }
+    if let Some(children) = node.get_mut("content").and_then(Value::as_array_mut) {
+        for child in children {
+            if remap_tiptap_wikilinks(child, node_id_by_source_id) {
+                changed = true;
+            }
+        }
+    }
+    changed
 }
 
 fn replace_field(value: &mut Value, field: &str, node_id_by_source_id: &HashMap<String, String>) {

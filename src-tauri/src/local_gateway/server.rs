@@ -18,6 +18,7 @@ use super::{
     },
     database::StoredGatewaySettings,
     mcp_routes::{self, McpServicePool},
+    oauth::{self, flow::OAuthFlowStore},
     pairing::PairingStore,
 };
 use crate::foundation::local_http::{
@@ -30,6 +31,7 @@ pub(super) struct GatewayHttpState {
     pub(super) app: Option<AppHandle>,
     pub(super) pool: SqlitePool,
     pub(super) pairing: PairingStore,
+    pub(super) oauth_flow: OAuthFlowStore,
     pub(super) expected_host: String,
     pub(super) allowed_extension_ids: Arc<RwLock<Vec<String>>>,
     pub(super) version: String,
@@ -38,6 +40,8 @@ pub(super) struct GatewayHttpState {
     pub(super) bridge_limiter: RateLimiter,
     pub(super) pair_limiter: RateLimiter,
     pub(super) auth_fail_limiter: RateLimiter,
+    pub(super) oauth_register_limiter: RateLimiter,
+    pub(super) oauth_token_limiter: RateLimiter,
 }
 
 struct RunningServer {
@@ -45,6 +49,7 @@ struct RunningServer {
     allowed_extension_ids: Arc<RwLock<Vec<String>>>,
     cancellation: CancellationToken,
     mcp_pool: McpServicePool,
+    oauth_flow: OAuthFlowStore,
     handle: JoinHandle<()>,
 }
 
@@ -84,6 +89,7 @@ impl GatewayRuntime {
         app: &AppHandle,
         pool: SqlitePool,
         pairing: PairingStore,
+        oauth_flow: OAuthFlowStore,
         settings: &StoredGatewaySettings,
     ) -> LocalGatewayStatus {
         if !settings.enabled {
@@ -104,7 +110,7 @@ impl GatewayRuntime {
             }
         }
         self.stop(Some(app)).await;
-        match self.start(app, pool, pairing, settings).await {
+        match self.start(app, pool, pairing, oauth_flow, settings).await {
             Ok(()) => {
                 self.last_error = None;
             }
@@ -122,6 +128,10 @@ impl GatewayRuntime {
 
     pub(super) async fn stop(&mut self, app: Option<&AppHandle>) {
         if let Some(server) = self.running.take() {
+            let now = crate::foundation::clock::unix_time_millis().unwrap_or(0);
+            if server.oauth_flow.cancel_all(now) {
+                emit_gateway_change(app, LocalGatewayChangeKind::OAuthPending, None);
+            }
             server.mcp_pool.clear();
             server.cancellation.cancel();
             let abort_handle = server.handle.abort_handle();
@@ -142,6 +152,7 @@ impl GatewayRuntime {
         app: &AppHandle,
         pool: SqlitePool,
         pairing: PairingStore,
+        oauth_flow: OAuthFlowStore,
         settings: &StoredGatewaySettings,
     ) -> Result<(), String> {
         let listener = TcpListener::bind((LOOPBACK_HOST, settings.port))
@@ -162,6 +173,7 @@ impl GatewayRuntime {
             app: Some(app.clone()),
             pool,
             pairing,
+            oauth_flow: oauth_flow.clone(),
             expected_host: format!("{LOOPBACK_HOST}:{bound_port}"),
             allowed_extension_ids: Arc::clone(&allowed_extension_ids),
             version: app.package_info().version.to_string(),
@@ -182,6 +194,14 @@ impl GatewayRuntime {
                 max_requests: 20,
                 window: Duration::from_secs(60),
             }),
+            oauth_register_limiter: RateLimiter::new(RateLimitConfig {
+                max_requests: 20,
+                window: Duration::from_secs(60),
+            }),
+            oauth_token_limiter: RateLimiter::new(RateLimitConfig {
+                max_requests: 30,
+                window: Duration::from_secs(60),
+            }),
         });
         let router = build_router(state);
         let cancellation = CancellationToken::new();
@@ -200,6 +220,7 @@ impl GatewayRuntime {
             allowed_extension_ids,
             cancellation,
             mcp_pool,
+            oauth_flow,
             handle,
         });
         Ok(())
@@ -208,6 +229,8 @@ impl GatewayRuntime {
 
 pub(super) fn build_router(state: Arc<GatewayHttpState>) -> Router {
     bridge_routes::router()
+        .merge(oauth::routes::router())
+        .merge(oauth::handoff::router())
         .route(MCP_PATH, any(mcp_dispatch))
         .with_state(state)
 }

@@ -54,6 +54,10 @@ pub(super) async fn insert_nodes(
             .and_then(Value::as_str)
             .ok_or("Clipboard node kind is missing")?;
         crate::spaces::knowledge::validation::validate_node(tx, space_id, kind, &node.data).await?;
+        crate::spaces::knowledge::wikilinks::sync::sync_for_node(
+            tx, space_id, &node.id, kind, &node.data, now,
+        )
+        .await?;
     }
     Ok(response)
 }
@@ -81,7 +85,7 @@ pub(super) async fn insert_relations(
         )
         .await?;
         let (source, target) = crate::spaces::commands::relations::canonical_endpoints(&input);
-        response.push(serde_json::json!({"id":input.id,"spaceId":space_id,"sourceId":source,"targetId":target,"kind":input.kind,"rationale":input.rationale,"status":input.status,"statusBeforeInvalidation":null,"confidence":input.confidence,"actorKind":"human","actorId":null,"createdAt":now,"updatedAt":now}));
+        response.push(serde_json::json!({"id":input.id,"spaceId":space_id,"sourceId":source,"targetId":target,"kind":input.kind,"origin":"asserted","rationale":input.rationale,"status":input.status,"statusBeforeInvalidation":null,"confidence":input.confidence,"actorKind":"human","actorId":null,"createdAt":now,"updatedAt":now}));
     }
     Ok(response)
 }

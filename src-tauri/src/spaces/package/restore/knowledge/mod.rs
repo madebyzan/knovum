@@ -31,10 +31,10 @@ pub(super) async fn insert_relations(
         )
         .await?;
         sqlx::query(
-            "INSERT INTO spaces_relations(id,space_id,source_id,target_id,kind,rationale,status,status_before_invalidation,confidence,actor_kind,actor_id,created_at,updated_at) \
-             VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)",
+            "INSERT INTO spaces_relations(id,space_id,source_id,target_id,kind,origin,rationale,status,status_before_invalidation,confidence,actor_kind,actor_id,created_at,updated_at) \
+             VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)",
         ).bind(&row.id).bind(&request.space.id).bind(&source_id).bind(&target_id)
-            .bind(row.kind.as_str()).bind(&row.rationale).bind(row.status.as_str()).bind(row.status_before_invalidation.map(|status| status.as_str())).bind(row.confidence)
+            .bind(row.kind.as_str()).bind(row.origin.as_str()).bind(&row.rationale).bind(row.status.as_str()).bind(row.status_before_invalidation.map(|status| status.as_str())).bind(row.confidence)
             .bind(row.actor_kind.as_str()).bind(&row.actor_id).bind(row.created_at).bind(row.updated_at)
             .execute(&mut **tx).await.map_err(db::sql_error)?;
     }

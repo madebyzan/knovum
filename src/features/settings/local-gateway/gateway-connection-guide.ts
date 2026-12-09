@@ -1,3 +1,4 @@
+import type { GatewayClientAuthMethod } from "../../../shared/contracts/generated/settings/GatewayClientAuthMethod";
 import type { GatewayClientSurface } from "../../../shared/contracts/generated/settings/GatewayClientSurface";
 
 export const GATEWAY_TOKEN_PLACEHOLDER = "YOUR_KNOVUM_TOKEN";
@@ -40,10 +41,25 @@ export function buildMcpJsonConfig(mcpUrl: string, token: string): string {
   );
 }
 
+export function buildMcpOAuthJsonConfig(mcpUrl: string): string {
+  return JSON.stringify(
+    {
+      mcpServers: {
+        knovum: {
+          url: mcpUrl,
+        },
+      },
+    },
+    null,
+    2,
+  );
+}
+
 export function buildConnectionParameters(
   surface: GatewayClientSurface,
   endpointUrl: string,
   token: string,
+  authMethod: GatewayClientAuthMethod = "static_token",
 ): readonly GatewayConnectionParameter[] {
   const authHeader: GatewayConnectionParameter = {
     key: "authHeader",
@@ -51,7 +67,7 @@ export function buildConnectionParameters(
     value: `Authorization: Bearer ${token}`,
   };
   if (surface === "external_mcp") {
-    return [
+    const base: GatewayConnectionParameter[] = [
       {
         key: "endpoint",
         labelKey: "settings.localGateway.snippets.endpointLabel",
@@ -62,8 +78,8 @@ export function buildConnectionParameters(
         labelKey: "settings.localGateway.snippets.transportLabel",
         value: MCP_TRANSPORT_PROTOCOL,
       },
-      authHeader,
     ];
+    return authMethod === "oauth" ? base : [...base, authHeader];
   }
   return [
     {

@@ -72,11 +72,12 @@ fn push_section(
             location["heading"] = Value::String(heading.to_owned());
             metadata["heading"] = Value::String(heading.to_owned());
         }
+        let indexed_text = crate::foundation::markdown_syntax::strip_wikilinks_plain(&passage.text);
         output.push(KnowledgeChunkSeed {
             kind: if heading.is_some() { "heading" } else { "text" },
-            locator: indexing::locator(revision, location, &passage.text),
+            locator: indexing::locator(revision, location, &indexed_text),
             metadata,
-            text: passage.text,
+            text: indexed_text,
         });
     }
 }

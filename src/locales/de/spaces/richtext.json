@@ -303,5 +303,37 @@
     "empty": "Mermaid-Syntax für Live-Vorschau eingeben",
     "syntaxError": "Diagramm-Syntaxfehler"
   },
-  "listStyles": "Listenstile"
+  "listStyles": "Listenstile",
+  "wikilink": {
+    "menu": {
+      "title": "Mit Space-Element verknüpfen",
+      "nodes": "Space-Elemente",
+      "aliasHint": "als {alias}",
+      "createAndLink": "„{title}“ erstellen & verknüpfen",
+      "empty": "Noch keine weiteren Elemente in diesem Space"
+    },
+    "unresolvedTooltip": "In diesem Space noch nicht erstellt",
+    "missingTooltip": "Verknüpftes Element „{title}“ wurde gelöscht",
+    "preview": {
+      "open": "Öffnen",
+      "peek": "Vorschau"
+    },
+    "backlinks": {
+      "title": "Rückverweise",
+      "count": "{count} Rückverweis | {count} Rückverweise",
+      "unresolved": "{count} offene Erwähnung | {count} offene Erwähnungen"
+    },
+    "slash": {
+      "label": "Element verknüpfen",
+      "description": "Bidirektionalen [[WikiLink]] zu einem Space-Element einfügen"
+    },
+    "inspector": {
+      "targetPlaceholder": "Titel des Zielelements…",
+      "aliasPlaceholder": "Anzeigetext ({title})…",
+      "editAlias": "Anzeigetext bearbeiten",
+      "editLink": "Link & Anzeigetext bearbeiten",
+      "createNote": "Notiz erstellen",
+      "unlink": "Verknüpfung entfernen"
+    }
+  }
 }

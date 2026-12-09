@@ -16,9 +16,9 @@ export interface SpaceAiReferenceCandidate extends EditorContextReference {
   readonly kind: SpaceNodeKind;
 }
 
-function compactText(value: string | undefined): string {
+function compactText(value: string | undefined, maxChars = MAX_EXCERPT_CHARS): string {
   const trimmed = value?.trim() ?? "";
-  return trimmed.length <= MAX_EXCERPT_CHARS ? trimmed : trimmed.slice(0, MAX_EXCERPT_CHARS).trimEnd();
+  return trimmed.length <= maxChars ? trimmed : trimmed.slice(0, maxChars).trimEnd();
 }
 
 function websiteExcerpt(data: SpaceWebsitePayload): string {
@@ -51,6 +51,10 @@ const EXCERPT_BY_KIND: Partial<Record<SpaceNodeKind, (data: SpaceNodePayload) =>
   object: (data) => (data.kind === "object" ? objectExcerpt(data) : ""),
 };
 
+export function spaceNodeExcerpt(data: SpaceNodePayload, maxChars = MAX_EXCERPT_CHARS): string {
+  return compactText(EXCERPT_BY_KIND[data.kind]?.(data), maxChars);
+}
+
 export function listSpaceAiReferenceCandidates(
   nodes: readonly SpaceCanvasNode[],
   excludeNodeId?: string,
@@ -58,7 +62,7 @@ export function listSpaceAiReferenceCandidates(
   const candidates: SpaceAiReferenceCandidate[] = [];
   for (const node of nodes) {
     if (node.id === excludeNodeId || !isSpaceSemanticNode(node)) continue;
-    const excerpt = EXCERPT_BY_KIND[node.data.kind]?.(node.data) ?? "";
+    const excerpt = spaceNodeExcerpt(node.data);
     if (!excerpt) continue;
     const title = node.data.title.trim() || node.data.kind;
     candidates.push({ nodeId: node.id, title, excerpt, kind: node.data.kind });

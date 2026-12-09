@@ -83,6 +83,7 @@ function relation(relationId: string, sourceNodeId: string, targetNodeId: string
         sourceId: sourceNodeId,
         targetId: targetNodeId,
         kind: "related",
+        origin: "asserted",
         rationale: "",
         status: "active",
         actorKind: "human",

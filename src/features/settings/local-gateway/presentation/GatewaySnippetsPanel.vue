@@ -4,6 +4,7 @@ import { TabsRoot } from "reka-ui";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { GatewayClientAuthMethod } from "../../../../shared/contracts/generated/settings/GatewayClientAuthMethod";
 import type { GatewayClientSurface } from "../../../../shared/contracts/generated/settings/GatewayClientSurface";
 import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
 import UiSegmentedTabs from "../../../../shared/ui/UiSegmentedTabs.vue";
@@ -12,16 +13,23 @@ import {
   buildLocalBridgeEndpoints,
   buildLocalBridgeProbeCommand,
   buildMcpJsonConfig,
+  buildMcpOAuthJsonConfig,
 } from "../gateway-connection-guide";
 import GatewayBridgeApiReference from "./GatewayBridgeApiReference.vue";
 
-const props = defineProps<{
-  surface: GatewayClientSurface;
-  token: string;
-  mcpUrl: string;
-  bridgeUrl: string;
-  gatewayRunning: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    surface: GatewayClientSurface;
+    authMethod?: GatewayClientAuthMethod | undefined;
+    token: string;
+    mcpUrl: string;
+    bridgeUrl: string;
+    gatewayRunning: boolean;
+  }>(),
+  {
+    authMethod: "static_token",
+  },
+);
 
 const { t } = useI18n();
 const activeMcpTab = ref<"mcpJson" | "parameters">("mcpJson");
@@ -47,11 +55,20 @@ const bridgeTabs = computed(() => [
   },
 ]);
 
-const mcpJsonSnippet = computed(() => buildMcpJsonConfig(props.mcpUrl, props.token));
+const mcpJsonSnippet = computed(() =>
+  props.authMethod === "oauth"
+    ? buildMcpOAuthJsonConfig(props.mcpUrl)
+    : buildMcpJsonConfig(props.mcpUrl, props.token),
+);
 const bridgeProbeSnippet = computed(() => buildLocalBridgeProbeCommand(props.bridgeUrl, props.token));
 const bridgeEndpoints = computed(() => buildLocalBridgeEndpoints(props.bridgeUrl, props.token));
 const connectionParameters = computed(() =>
-  buildConnectionParameters(props.surface, isMcp.value ? props.mcpUrl : props.bridgeUrl, props.token),
+  buildConnectionParameters(
+    props.surface,
+    isMcp.value ? props.mcpUrl : props.bridgeUrl,
+    props.token,
+    props.authMethod,
+  ),
 );
 </script>
 

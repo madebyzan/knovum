@@ -87,7 +87,7 @@ pub(super) async fn validate_relation_styles(
         return Err("Relation styles exceed 100000 entries".into());
     }
     let current: Vec<String> = sqlx::query_scalar(
-        "SELECT id FROM spaces_relations WHERE space_id=$1 AND status<>'invalidated'",
+        "SELECT id FROM spaces_relations WHERE space_id=$1 AND status<>'invalidated' AND origin='asserted'",
     )
     .bind(space_id)
     .fetch_all(&mut **tx)

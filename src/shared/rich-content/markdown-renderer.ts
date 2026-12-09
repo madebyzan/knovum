@@ -13,6 +13,9 @@ export type MarkdownCitations = ReadonlyMap<number, boolean> | "preview";
 type CitationEnvironment = { citations?: MarkdownCitations };
 
 const CITATION_MARKER = /^\[C([1-9]\d*)\]/u;
+const WIKILINK_MARKER = /^\[\[([^[\]|\r\n]+?)(?:\|([^[\]|\r\n]+?))?\]\]/u;
+
+export type MarkdownWikiLinks = boolean | "preview";
 
 interface CitationMeta {
   index: number;
@@ -30,7 +33,9 @@ function citationHtml(meta: CitationMeta | undefined): string {
 
 export interface MarkdownRendererOptions {
   /** Keeps links to local files, for a surface that can follow them. */
-  localLinks?: boolean;
+  localLinks?: boolean | undefined;
+  /** Renders `[[Target]]` / `[[Target|Alias]]` as clickable buttons (`true`) or static chips (`"preview"`). */
+  wikiLinks?: MarkdownWikiLinks | undefined;
 }
 
 /**
@@ -52,6 +57,7 @@ function withoutDeadLinks(tokens: Token[], localLinks: boolean): Token[] {
 
 export function createMarkdownRenderer({
   localLinks = false,
+  wikiLinks = false,
 }: MarkdownRendererOptions = {}): MarkdownItInstance {
   const md = new MarkdownIt({
     html: false,
@@ -84,8 +90,46 @@ export function createMarkdownRenderer({
   });
   md.renderer.rules.citation = (tokens, index) =>
     citationHtml(tokens[index]?.meta as CitationMeta | undefined);
+  if (wikiLinks) {
+    registerWikiLinkRule(md, wikiLinks);
+  }
   registerRichMarkdownPlugins(md);
   return md;
+}
+
+function matchWikiLinkAt(src: string, pos: number) {
+  if (src.charCodeAt(pos) !== 0x5b || src.charCodeAt(pos + 1) !== 0x5b) return undefined;
+  const match = WIKILINK_MARKER.exec(src.slice(pos));
+  const target = match?.[1]?.trim();
+  if (!match || !target) return undefined;
+  const alias = match[2]?.trim() || undefined;
+  return { length: match[0].length, target, label: alias ?? target };
+}
+
+function registerWikiLinkRule(md: MarkdownItInstance, mode: MarkdownWikiLinks) {
+  md.inline.ruler.before("link", "wikilink", (state, silent) => {
+    const parsed = matchWikiLinkAt(state.src, state.pos);
+    if (!parsed) return false;
+    if (!silent) {
+      const token = state.push("wikilink", "", 0);
+      token.meta = { target: parsed.target, label: parsed.label };
+    }
+    state.pos += parsed.length;
+    return true;
+  });
+  md.renderer.rules.wikilink = (tokens, index, _options, env) => {
+    const meta = tokens[index]?.meta as { target: string; label: string } | undefined;
+    if (!meta) return "";
+    const escapedLabel = md.utils.escapeHtml(meta.label);
+    const resolvedSet = (env as { resolvedWikiLinks?: ReadonlySet<string> } | undefined)?.resolvedWikiLinks;
+    const isResolved = resolvedSet ? resolvedSet.has(meta.target.toLowerCase()) : true;
+    const stateAttr = isResolved ? "resolved" : "unresolved";
+    if (mode === "preview" || !isResolved) {
+      return `<span class="ui-wikilink" data-wikilink-state="${stateAttr}">${escapedLabel}</span>`;
+    }
+    const escapedTarget = md.utils.escapeHtml(meta.target);
+    return `<button type="button" class="ui-wikilink ui-wikilink--interactive" data-wikilink-state="resolved" data-wikilink-target="${escapedTarget}">${escapedLabel}</button>`;
+  };
 }
 
 function resolveCitationMode(citations: MarkdownCitations, index: number): CitationMeta["mode"] | undefined {

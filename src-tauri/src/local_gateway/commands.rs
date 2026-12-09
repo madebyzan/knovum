@@ -1,13 +1,19 @@
 use tauri::{AppHandle, Manager};
 
 use super::{
-    audit,
+    audit::{self, AuditEvent},
     contracts::{
         CreateGatewayClientRequest, CreatePairingChallengeRequest, GatewayAuditEntry,
-        GatewayClient, IssuedGatewayClient, LocalGatewayStatus, PairingChallenge,
-        UpdateGatewayClientRequest, UpdateGatewaySettingsRequest,
+        GatewayAuditOperation, GatewayAuditOutcome, GatewayClient, GatewayClientSurface,
+        IssuedGatewayClient, LocalGatewayStatus, PairingChallenge, UpdateGatewayClientRequest,
+        UpdateGatewaySettingsRequest,
     },
-    credentials, database, LocalGatewayState,
+    credentials, database,
+    oauth::contracts::{
+        ApprovedGrant, DecideOAuthAuthorizationRequest, DecisionAuditInfo,
+        OAuthAuthorizationDecision, PendingOAuthAuthorization,
+    },
+    LocalGatewayState,
 };
 
 #[tauri::command]
@@ -29,7 +35,13 @@ pub(super) async fn update_settings(
     let state = app.state::<LocalGatewayState>();
     let mut runtime = state.runtime.lock().await;
     Ok(runtime
-        .reconcile(&app, pool, state.pairing.clone(), &settings)
+        .reconcile(
+            &app,
+            pool,
+            state.pairing.clone(),
+            state.oauth_flow.clone(),
+            &settings,
+        )
         .await)
 }
 
@@ -122,4 +134,65 @@ pub(super) async fn list_audit_logs(
 pub(super) async fn clear_audit_log(app: AppHandle) -> Result<(), String> {
     let pool = database::pool(&app).await?;
     audit::clear_audit_log(&pool).await
+}
+
+#[tauri::command]
+pub(super) fn get_pending_oauth_authorization(
+    app: AppHandle,
+) -> Result<Option<PendingOAuthAuthorization>, String> {
+    let now = crate::foundation::clock::unix_time_millis()?;
+    let state = app.state::<LocalGatewayState>();
+    Ok(state.oauth_flow.current_pending(now))
+}
+
+#[tauri::command]
+pub(super) async fn decide_oauth_authorization(
+    app: AppHandle,
+    request: DecideOAuthAuthorizationRequest,
+) -> Result<Option<PendingOAuthAuthorization>, String> {
+    let now = crate::foundation::clock::unix_time_millis()?;
+    let state = app.state::<LocalGatewayState>();
+    let (info, outcome, summary) = apply_oauth_decision(&state, request, now)?;
+    let pool = database::pool(&app).await?;
+    audit::record_audit(
+        &pool,
+        Some(&app),
+        AuditEvent {
+            client_id: info.client_id.as_deref(),
+            client_name: &info.client_name,
+            surface: GatewayClientSurface::ExternalMcp,
+            operation: GatewayAuditOperation::OAuthAuthorize,
+            space_id: None,
+            outcome,
+            summary: Some(summary),
+        },
+    )
+    .await;
+    Ok(info.next_pending)
+}
+
+fn apply_oauth_decision(
+    state: &LocalGatewayState,
+    request: DecideOAuthAuthorizationRequest,
+    now: i64,
+) -> Result<(DecisionAuditInfo, GatewayAuditOutcome, &'static str), String> {
+    match request.decision {
+        OAuthAuthorizationDecision::Approve {
+            name,
+            access_level,
+            allowed_space_ids,
+        } => {
+            let grant = ApprovedGrant {
+                name: credentials::validate_client_name(&name)?,
+                access_level,
+                allowed_space_ids: credentials::sanitize_space_ids(allowed_space_ids)?,
+            };
+            let info = state.oauth_flow.approve(&request.request_id, grant, now)?;
+            Ok((info, GatewayAuditOutcome::Ok, access_level.as_str()))
+        }
+        OAuthAuthorizationDecision::Deny => {
+            let info = state.oauth_flow.deny(&request.request_id, now)?;
+            Ok((info, GatewayAuditOutcome::Denied, "user-denied"))
+        }
+    }
 }

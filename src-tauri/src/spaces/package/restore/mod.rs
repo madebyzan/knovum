@@ -68,6 +68,17 @@ pub async fn restore<R: Runtime>(
         }
     }
     knowledge::insert_events(&mut tx, &request).await?;
+    for node in &request.nodes {
+        crate::spaces::knowledge::wikilinks::sync::sync_for_node(
+            &mut tx,
+            &request.space.id,
+            &node.id,
+            &node.kind,
+            &node.data,
+            node.updated_at,
+        )
+        .await?;
+    }
     super::control::check(cancellation)?;
     tx.commit().await.map_err(db::sql_error)?;
     Ok(())

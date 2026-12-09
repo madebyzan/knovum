@@ -10,6 +10,7 @@ function relation(relationId: string, rationale: string): SpaceRelation {
     sourceId: "left",
     targetId: "right",
     kind: "related",
+    origin: "asserted",
     rationale,
     status: "active",
     actorKind: "human",

@@ -13,9 +13,7 @@ type PersistPayload = SpaceMarkdownPayload | SpaceNotePayload;
 type PersistEditor = {
   getMarkdown(): string;
   getJSON(): unknown;
-  state: {
-    doc: { content: { size: number }; textBetween: (f: number, t: number, b: string, l: string) => string };
-  };
+  getText(options?: { blockSeparator?: string }): string;
 };
 
 const editorWrites = createKeyedSerialQueue<string>();
@@ -71,7 +69,7 @@ function markdownSave(node: MarkdownNode, context: SaveContext) {
 function noteSave(node: NoteNode, context: SaveContext) {
   const { state, editor } = context;
   const contentChanged = state.revision.value > state.persistedRevision.value;
-  const plainText = editor.state.doc.textBetween(0, editor.state.doc.content.size, "\n", "\n");
+  const plainText = editor.getText({ blockSeparator: "\n" });
   const title = state.title.value.trim();
   if (!contentChanged && node.data.title === title && node.data.plainText === plainText) return undefined;
   const tiptapContent = tiptapContentSchema.parse(editor.getJSON());

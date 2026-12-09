@@ -9,6 +9,7 @@ pub(super) fn parse(nodes: &[Node]) -> Result<Vec<InlineContent>, String> {
         match node.kind.as_str() {
             "text" => output.push(text(node)?),
             "inlineMath" => output.extend(inline_math(node)?),
+            "wikiLink" => output.push(wiki_link(node)?),
             "hardBreak" => {
                 leaf(node)?;
                 output.push(InlineContent::LineBreak);
@@ -33,6 +34,28 @@ fn inline_math(node: &Node) -> Result<Vec<InlineContent>, String> {
         latex,
         &TextSpan::default(),
     ))
+}
+
+fn wiki_link(node: &Node) -> Result<InlineContent, String> {
+    model::allowed_attrs(
+        &node.attrs,
+        "wikiLink",
+        &["targetNodeId", "targetTitle", "alias"],
+    )?;
+    if node.text.is_some() || !node.content.is_empty() {
+        return Err("Tiptap wikiLink nodes must be empty leaf nodes".into());
+    }
+    let alias = model::string_attr(&node.attrs, "alias")?
+        .map(str::trim)
+        .filter(|value| !value.is_empty());
+    let title = model::string_attr(&node.attrs, "targetTitle")?
+        .map(str::trim)
+        .unwrap_or_default();
+    let mut span = TextSpan::plain(alias.unwrap_or(title).to_owned());
+    for mark in &node.marks {
+        apply_mark(&mut span, mark)?;
+    }
+    Ok(InlineContent::Text(span))
 }
 
 fn text(node: &Node) -> Result<InlineContent, String> {

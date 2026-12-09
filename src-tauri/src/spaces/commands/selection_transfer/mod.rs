@@ -112,6 +112,14 @@ pub async fn transfer_selection<R: Runtime>(
 
     derivation::ownership::follow_moved_nodes(&mut tx, selected, now).await?;
     operations::move_dependencies(&mut tx, &request, &carried, now).await?;
+    knowledge::wikilinks::sync::transfer_to_space(
+        &mut tx,
+        &request.source_space_id,
+        &request.target_space_id,
+        selected,
+        now,
+    )
+    .await?;
     structure::transfer::move_relation_styles(
         &mut source_snapshot,
         &mut target_snapshot,

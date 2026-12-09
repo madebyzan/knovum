@@ -164,6 +164,10 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         crate::spaces::runs::StepObservation::export_all,
         crate::spaces::runs::RunEvent::export_all,
         crate::spaces::knowledge::contracts::RelationKind::export_all,
+        crate::spaces::knowledge::contracts::RelationOrigin::export_all,
+        crate::spaces::knowledge::wikilinks::contracts::WikiLinkBacklink::export_all,
+        crate::spaces::knowledge::wikilinks::contracts::WikiLinkOutgoing::export_all,
+        crate::spaces::knowledge::wikilinks::contracts::NodeWikiLinksProjection::export_all,
         crate::spaces::knowledge::contracts::RelationStatus::export_all,
         crate::spaces::knowledge::contracts::KnowledgeActorKind::export_all,
         crate::spaces::conversations::Conversation::export_all,
@@ -219,6 +223,7 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         crate::ai::providers::registry::ProviderDescriptor::export_all,
         crate::ai::queries::models::ProviderModelOption::export_all,
         crate::local_gateway::contracts::GatewayClientSurface::export_all,
+        crate::local_gateway::contracts::GatewayClientAuthMethod::export_all,
         crate::local_gateway::contracts::GatewayAccessLevel::export_all,
         crate::local_gateway::contracts::GatewayAuditOperation::export_all,
         crate::local_gateway::contracts::GatewayAuditOutcome::export_all,
@@ -233,6 +238,9 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         crate::local_gateway::contracts::PairingChallenge::export_all,
         crate::local_gateway::contracts::GatewayAuditEntry::export_all,
         crate::local_gateway::contracts::LocalGatewayChangeEvent::export_all,
+        crate::local_gateway::oauth::contracts::PendingOAuthAuthorization::export_all,
+        crate::local_gateway::oauth::contracts::OAuthAuthorizationDecision::export_all,
+        crate::local_gateway::oauth::contracts::DecideOAuthAuthorizationRequest::export_all,
     ];
     for export in exporters {
         export(config).map_err(|error| error.to_string())?;

@@ -7,6 +7,7 @@ pub(crate) mod contracts;
 mod credentials;
 mod database;
 mod mcp_routes;
+pub(crate) mod oauth;
 mod pairing;
 mod server;
 
@@ -22,9 +23,12 @@ use tauri::{
 };
 use tokio::sync::{Mutex, OnceCell};
 
+pub(crate) struct WindowFocusHook(pub fn(&AppHandle) -> Result<(), String>);
+
 pub(crate) struct LocalGatewayState {
     database: OnceCell<SqlitePool>,
     pairing: pairing::PairingStore,
+    oauth_flow: oauth::flow::OAuthFlowStore,
     runtime: Arc<Mutex<server::GatewayRuntime>>,
 }
 
@@ -33,6 +37,7 @@ impl Default for LocalGatewayState {
         Self {
             database: OnceCell::new(),
             pairing: pairing::PairingStore::default(),
+            oauth_flow: oauth::flow::OAuthFlowStore::default(),
             runtime: Arc::new(Mutex::new(server::GatewayRuntime::default())),
         }
     }
@@ -53,6 +58,8 @@ pub(crate) fn plugin() -> TauriPlugin<Wry> {
             commands::cancel_pairing_challenge,
             commands::list_audit_logs,
             commands::clear_audit_log,
+            commands::get_pending_oauth_authorization,
+            commands::decide_oauth_authorization,
         ])
         .build()
 }
@@ -81,7 +88,13 @@ pub(crate) fn install(app: &AppHandle) {
         let state = app_handle.state::<LocalGatewayState>();
         let mut runtime = state.runtime.lock().await;
         let _ = runtime
-            .reconcile(&app_handle, pool, state.pairing.clone(), &settings)
+            .reconcile(
+                &app_handle,
+                pool,
+                state.pairing.clone(),
+                state.oauth_flow.clone(),
+                &settings,
+            )
             .await;
     });
 }

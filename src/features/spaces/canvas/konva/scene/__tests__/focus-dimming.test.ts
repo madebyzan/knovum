@@ -21,6 +21,7 @@ function edge(sourceId: string, targetId: string): SpaceRelation {
     sourceId,
     targetId,
     kind: "related",
+    origin: "asserted",
     rationale: "",
     status: "active",
     actorKind: "human",

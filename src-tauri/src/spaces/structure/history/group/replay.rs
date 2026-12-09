@@ -138,8 +138,19 @@ async fn follow_nodes(
     .map_err(db::sql_error)?;
     let now = crate::foundation::clock::unix_time_millis()?;
     sqlx::query(
+        "DELETE FROM spaces_relations \
+         WHERE origin='wikilink' AND ( \
+           source_id IN (SELECT value FROM json_each($1)) \
+           OR target_id IN (SELECT value FROM json_each($1)) \
+         )",
+    )
+    .bind(sqlx::types::Json(node_ids))
+    .execute(&mut **tx)
+    .await
+    .map_err(db::sql_error)?;
+    sqlx::query(
         "UPDATE spaces_relations SET space_id=(SELECT space_id FROM spaces_nodes WHERE id=source_id),updated_at=$1 \
-         WHERE id IN (SELECT value FROM json_each($2)) \
+         WHERE origin='asserted' AND id IN (SELECT value FROM json_each($2)) \
          AND (SELECT space_id FROM spaces_nodes WHERE id=source_id) \
            = (SELECT space_id FROM spaces_nodes WHERE id=target_id)",
     )
@@ -191,6 +202,43 @@ async fn follow_nodes(
     .execute(&mut **tx)
     .await
     .map_err(db::sql_error)?;
+    sqlx::query(
+        "UPDATE spaces_wikilinks \
+         SET space_id=(SELECT space_id FROM spaces_nodes WHERE id=source_node_id), \
+             target_node_id=CASE \
+               WHEN target_node_id IS NOT NULL \
+                AND (SELECT space_id FROM spaces_nodes WHERE id=target_node_id)=(SELECT space_id FROM spaces_nodes WHERE id=source_node_id) \
+               THEN target_node_id ELSE NULL END, \
+             updated_at=$1 \
+         WHERE source_node_id IN (SELECT value FROM json_each($2))",
+    )
+    .bind(now)
+    .bind(sqlx::types::Json(node_ids))
+    .execute(&mut **tx)
+    .await
+    .map_err(db::sql_error)?;
+    sqlx::query(
+        "UPDATE spaces_wikilinks \
+         SET target_node_id=NULL, updated_at=$1 \
+         WHERE target_node_id IN (SELECT value FROM json_each($2)) \
+           AND space_id != (SELECT space_id FROM spaces_nodes WHERE id=target_node_id)",
+    )
+    .bind(now)
+    .bind(sqlx::types::Json(node_ids))
+    .execute(&mut **tx)
+    .await
+    .map_err(db::sql_error)?;
+    let touched_spaces: Vec<String> = sqlx::query_scalar(
+        "SELECT DISTINCT space_id FROM spaces_nodes WHERE id IN (SELECT value FROM json_each($1))",
+    )
+    .bind(sqlx::types::Json(node_ids))
+    .fetch_all(&mut **tx)
+    .await
+    .map_err(db::sql_error)?;
+    for space_id in touched_spaces {
+        crate::spaces::knowledge::wikilinks::sync::restore_for_nodes(tx, &space_id, node_ids, now)
+            .await?;
+    }
     derivation::ownership::follow_moved_nodes(tx, node_ids, now).await?;
     Ok(())
 }

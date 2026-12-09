@@ -186,6 +186,8 @@ pub(crate) const NON_SPACES_PLUGINS: &[PluginCommandSpec] = &[
             "cancel_pairing_challenge",
             "list_audit_logs",
             "clear_audit_log",
+            "get_pending_oauth_authorization",
+            "decide_oauth_authorization",
         ],
         allow_all_default: true,
     },

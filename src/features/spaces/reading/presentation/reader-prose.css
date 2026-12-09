@@ -198,3 +198,38 @@
 .reader-prose .ui-mermaid-diagram {
   margin-block: 1em;
 }
+
+.reader-prose [data-type="wiki-link"] {
+  display: inline;
+  padding: 0 0.12rem 0.04em;
+  border-bottom: 1.5px solid var(--color-stroke-strong);
+  border-radius: 0.2rem 0.2rem 0 0;
+  color: var(--color-fg-primary);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.reader-prose [data-type="wiki-link"]:hover {
+  background-color: var(--color-surface-control);
+  border-bottom-color: var(--color-fg-secondary);
+}
+
+.reader-prose [data-type="wiki-link"][data-wikilink-state="unresolved"],
+.reader-prose [data-type="wiki-link"][data-wikilink-state="missing"],
+.reader-prose [data-type="wiki-link"]:not([data-wikilink-state]):not([data-target-node-id]) {
+  color: var(--color-fg-tertiary);
+  font-weight: 400;
+  border-bottom-style: dashed;
+  cursor: default;
+}
+
+.reader-prose [data-type="wiki-link"][data-wikilink-state="unresolved"]:hover,
+.reader-prose [data-type="wiki-link"][data-wikilink-state="missing"]:hover,
+.reader-prose [data-type="wiki-link"]:not([data-wikilink-state]):not([data-target-node-id]):hover {
+  background-color: transparent;
+  border-bottom-color: var(--color-stroke-strong);
+}

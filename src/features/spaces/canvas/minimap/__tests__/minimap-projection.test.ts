@@ -74,6 +74,7 @@ describe("minimap scene projection and transforms", () => {
           sourceId: "note-a",
           targetId: "note-b",
           kind: "related",
+          origin: "asserted",
           rationale: "related notes",
           status: "active",
           actorKind: "human",

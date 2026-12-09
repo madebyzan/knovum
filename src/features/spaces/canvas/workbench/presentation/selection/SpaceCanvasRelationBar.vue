@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, PenLine } from "@lucide/vue";
+import { ArrowUpRight, Check, Link2, PenLine } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed, shallowRef, watch, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
@@ -15,6 +15,7 @@ import UiIconButton from "../../../../../../shared/ui/UiIconButton.vue";
 import UiPopover from "../../../../../../shared/ui/UiPopover.vue";
 import UiTextarea from "../../../../../../shared/ui/UiTextarea.vue";
 import { getCanvasEditorSession } from "../../../../session/canvas/editor-session";
+import { openSpaceNode } from "../../../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../../../session/space-store";
 import { CANVAS_RELATION_COLORS, type CanvasRelationColor } from "../../../core/schema/document";
 import { CANVAS_ACTION_BAR_CLASSES } from "../../../host/presentation/canvas-action-classes";
@@ -33,6 +34,7 @@ const selected = computed(() => {
   const ids = session.selection.value.relationIds;
   return ids.length === 1 ? relations.value.find(({ id }) => id === ids[0]) : undefined;
 });
+const isWikiLinkRelation = computed(() => selected.value?.origin === "wikilink");
 const selectedColor = computed<CanvasRelationColor>(
   () => relationStyles.value?.find(({ relationId }) => relationId === selected.value?.id)?.color ?? "neutral",
 );
@@ -97,10 +99,16 @@ async function saveRationale() {
 }
 
 function setColor(value: string) {
-  if (!selected.value) return;
+  if (!selected.value || isWikiLinkRelation.value) return;
   const color = CANVAS_RELATION_COLORS.find((option) => option === value);
   if (!color) return;
   session.activeEditor.value?.setRelationColor(selected.value.id, color);
+}
+
+function openSourceDocument() {
+  if (!selected.value) return;
+  const sourceNode = store.nodes.find((candidate) => candidate.id === selected.value?.sourceId);
+  if (sourceNode) void openSpaceNode(sourceNode);
 }
 </script>
 
@@ -111,55 +119,67 @@ function setColor(value: string) {
     :aria-label="t('spaces.knowledge.relations.title')"
     :aria-busy="mutationPending"
   >
-    <UiDropdownMenu side="top" align="center" :side-offset="6" class="min-w-52">
-      <template #trigger>
-        <UiIconButton
-          :label="t('spaces.knowledge.relations.title')"
-          :title="t('spaces.knowledge.relations.title')"
+    <template v-if="isWikiLinkRelation">
+      <span class="inline-flex items-center gap-1.5 px-2 text-caption font-medium text-fg-accent">
+        <Link2 class="size-3.5" :stroke-width="1.75" />
+        {{ t("spaces.knowledge.relations.wikilinkBadge") }}
+      </span>
+      <UiButton size="sm" variant="ghost" @click="openSourceDocument">
+        <ArrowUpRight class="size-3.5" :stroke-width="1.6" />
+        {{ t("spaces.knowledge.relations.openWikiLinkSource") }}
+      </UiButton>
+    </template>
+    <template v-else>
+      <UiDropdownMenu side="top" align="center" :side-offset="6" class="min-w-52">
+        <template #trigger>
+          <UiIconButton
+            :label="t('spaces.knowledge.relations.title')"
+            :title="t('spaces.knowledge.relations.title')"
+          >
+            <SpaceCanvasRelationKindIcon class="size-4" />
+          </UiIconButton>
+        </template>
+        <UiDropdownMenuItem
+          v-for="kind in relationKinds"
+          :key="kind"
+          :disabled="mutationPending"
+          @select="updateKind(kind)"
         >
-          <SpaceCanvasRelationKindIcon class="size-4" />
-        </UiIconButton>
-      </template>
-      <UiDropdownMenuItem
-        v-for="kind in relationKinds"
-        :key="kind"
-        :disabled="mutationPending"
-        @select="updateKind(kind)"
-      >
-        <Check class="size-3" :class="selected.kind === kind ? 'opacity-100' : 'opacity-0'" />
-        {{ t(`spaces.knowledge.relations.kinds.${kind}`) }}
-      </UiDropdownMenuItem>
-    </UiDropdownMenu>
-    <UiPopover v-model:open="rationaleOpen" side="top" align="center" :side-offset="8" class="w-72">
-      <template #trigger>
-        <UiIconButton
-          :label="t('spaces.knowledge.relations.rationale.label')"
-          :title="t('spaces.knowledge.relations.rationale.label')"
-        >
-          <PenLine class="size-4" :stroke-width="1.6" />
-        </UiIconButton>
-      </template>
-      <label class="text-caption-sm font-medium text-fg-tertiary">
-        {{ t("spaces.knowledge.relations.rationale.label") }}
-      </label>
-      <UiTextarea
-        v-model="rationale"
-        class="mt-1.5"
-        :rows="3"
-        :placeholder="t('spaces.knowledge.relations.rationale.placeholder')"
+          <Check class="size-3" :class="selected.kind === kind ? 'opacity-100' : 'opacity-0'" />
+          {{ t(`spaces.knowledge.relations.kinds.${kind}`) }}
+        </UiDropdownMenuItem>
+      </UiDropdownMenu>
+      <UiPopover v-model:open="rationaleOpen" side="top" align="center" :side-offset="8" class="w-72">
+        <template #trigger>
+          <UiIconButton
+            :label="t('spaces.knowledge.relations.rationale.label')"
+            :title="t('spaces.knowledge.relations.rationale.label')"
+          >
+            <PenLine class="size-4" :stroke-width="1.6" />
+          </UiIconButton>
+        </template>
+        <label class="text-caption-sm font-medium text-fg-tertiary">
+          {{ t("spaces.knowledge.relations.rationale.label") }}
+        </label>
+        <UiTextarea
+          v-model="rationale"
+          class="mt-1.5"
+          :rows="3"
+          :placeholder="t('spaces.knowledge.relations.rationale.placeholder')"
+        />
+        <div class="mt-2 flex justify-end">
+          <UiButton size="sm" variant="secondary" :disabled="mutationPending" @click="saveRationale">
+            {{ t("common.save") }}
+          </UiButton>
+        </div>
+      </UiPopover>
+      <SpaceCanvasColorSwatches
+        :label="t('spaces.knowledge.relations.color')"
+        :options="colorOptions"
+        :selected="selectedColor"
+        size="md"
+        @select="setColor"
       />
-      <div class="mt-2 flex justify-end">
-        <UiButton size="sm" variant="secondary" :disabled="mutationPending" @click="saveRationale">
-          {{ t("common.save") }}
-        </UiButton>
-      </div>
-    </UiPopover>
-    <SpaceCanvasColorSwatches
-      :label="t('spaces.knowledge.relations.color')"
-      :options="colorOptions"
-      :selected="selectedColor"
-      size="md"
-      @select="setColor"
-    />
+    </template>
   </div>
 </template>

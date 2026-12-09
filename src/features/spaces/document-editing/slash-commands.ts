@@ -68,6 +68,9 @@ export function createSpaceSlashCallbacks(
       const editor = getEditor();
       if (editor) insertAndEditMath(editor, kind, openMath, { range });
     },
+    openWikiLinkPrompt: () => {
+      getEditor()?.chain().focus().insertContent("[[").run();
+    },
   };
 }
 

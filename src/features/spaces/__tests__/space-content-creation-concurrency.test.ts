@@ -65,6 +65,7 @@ function session() {
   });
   const mutations = createSpaceMutations({
     nodes,
+    relations: shallowRef([]),
     editSnapshot,
     groupScopePath: shallowRef<string[]>([]),
     activeSpaceId: shallowRef<string | undefined>("space"),

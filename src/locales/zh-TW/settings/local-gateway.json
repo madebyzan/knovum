@@ -19,7 +19,9 @@
     "extensionAllowlistAdd": "新增 ID",
     "extensionAllowlistRemove": "移除擴充功能 ID {id}",
     "extensionAllowlistCount": "{count} 個擴充功能",
-    "extensionAllowlistEmpty": "未設定"
+    "extensionAllowlistEmpty": "未設定",
+    "oauthSignInHint": "支援 OAuth 2.1 的 MCP 用戶端可直接使用此網址登入，無須手動複製權杖。",
+    "copyOAuthConfig": "複製 OAuth 設定"
   },
   "surfaces": {
     "externalMcp": "外部 MCP",
@@ -58,7 +60,8 @@
     "rotateAction": "輪換權杖",
     "revokeAction": "撤銷用戶端",
     "snippetsAction": "檢視設定片段",
-    "moreActions": "更多操作"
+    "moreActions": "更多操作",
+    "oauthBadge": "OAuth"
   },
   "clientDialog": {
     "createTitle": "建立本機存取用戶端",
@@ -101,7 +104,8 @@
       "statusSummary": "驗證權杖、權限層級與空間範圍",
       "pairSummary": "提交配對碼自動換取獨立權杖",
       "healthSummary": "服務健康檢查與協定版本"
-    }
+    },
+    "oauthDialogDescription": "{name} 會透過 OAuth 2.1 自動完成登入授權，無須手動填寫 Bearer 驗證標頭。"
   },
   "pairing": {
     "action": "配對擴充功能",
@@ -131,7 +135,9 @@
       "knowledgeMatch": "知識比對",
       "bridgeAuth": "橋接驗證",
       "mcpAuth": "MCP 驗證",
-      "mcpRpc": "MCP 呼叫"
+      "mcpRpc": "MCP 呼叫",
+      "oauthAuthorize": "OAuth 授權確認",
+      "oauthToken": "OAuth 權杖簽發"
     },
     "outcomes": {
       "ok": "成功",
@@ -172,5 +178,14 @@
     "nameRequired": "請輸入用戶端名稱。",
     "nameTooLong": "用戶端名稱不可超過 80 個字元。",
     "spaceScopeRequired": "請至少選擇一個空間。"
+  },
+  "oauth": {
+    "title": "授權外部 MCP 用戶端",
+    "reauthTitle": "更新 MCP 用戶端權限",
+    "description": "一個本機應用程式正透過 OAuth 2.1 要求存取你的 Knovum 知識庫。",
+    "protocolBadge": "OAuth 2.1",
+    "queuePosition": "第 1 / {total} 項",
+    "approveAction": "允許授權",
+    "denyAction": "拒絕"
   }
 }

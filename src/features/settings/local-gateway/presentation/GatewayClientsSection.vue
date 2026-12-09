@@ -57,7 +57,7 @@ function scopeTooltip(client: GatewayClient): string | undefined {
 }
 
 function menuItemsFor(client: GatewayClient) {
-  return [
+  const items = [
     {
       id: "edit",
       label: t("common.edit"),
@@ -65,13 +65,18 @@ function menuItemsFor(client: GatewayClient) {
       disabled: props.busy,
       onSelect: () => emit("edit", client),
     },
-    {
+  ];
+  if (client.authMethod !== "oauth") {
+    items.push({
       id: "rotate",
       label: t("settings.localGateway.clients.rotateAction"),
       icon: RefreshCw,
       disabled: props.busy,
       onSelect: () => emit("rotateToken", client),
-    },
+    });
+  }
+  return [
+    ...items,
     { id: "sep", separator: true },
     {
       id: "revoke",
@@ -132,6 +137,15 @@ function menuItemsFor(client: GatewayClient) {
             >
               {{ t(GATEWAY_SURFACE_LABEL_KEYS[client.surface]) }}
             </UiBadge>
+            <UiBadge
+              v-if="client.authMethod === 'oauth'"
+              data-testid="gateway-client-oauth-badge"
+              variant="neutral"
+              class="bg-surface-control"
+              size="sm"
+            >
+              {{ t("settings.localGateway.clients.oauthBadge") }}
+            </UiBadge>
             <UiBadge v-if="!client.enabled" variant="neutral" class="bg-surface-control" size="sm">
               {{ t("settings.localGateway.clients.disabledBadge") }}
             </UiBadge>
@@ -141,7 +155,10 @@ function menuItemsFor(client: GatewayClient) {
             <span aria-hidden="true" class="text-fg-tertiary">/</span>
             <span :title="scopeTooltip(client)">{{ formatScope(client) }}</span>
             <span aria-hidden="true" class="text-fg-tertiary">/</span>
-            <span class="font-mono text-fg-tertiary">{{ client.tokenPrefix }}…</span>
+            <span v-if="client.authMethod === 'oauth'" class="text-fg-tertiary">
+              {{ t("settings.localGateway.oauth.protocolBadge") }}
+            </span>
+            <span v-else class="font-mono text-fg-tertiary">{{ client.tokenPrefix }}…</span>
             <span aria-hidden="true" class="text-fg-tertiary">/</span>
             <span class="text-fg-tertiary">
               {{

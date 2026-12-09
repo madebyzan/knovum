@@ -3,16 +3,17 @@ import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch }
 
 import { hydrateRichPreviewContainer } from "../../../../../../shared/rich-content/rich-block-hydrator";
 import type { TiptapJsonNode } from "../../../../model/tiptap-document";
-import { canvasTextHtml } from "../../../../rich-text/canvas-text-html";
+import { canvasTextHtml, type WikiLinkHtmlResolver } from "../../../../rich-text/canvas-text-html";
 
 const props = defineProps<{
   content: TiptapJsonNode;
   empty: boolean;
   kind: "note" | "text";
   placeholder: string;
+  wikiLinkResolver?: WikiLinkHtmlResolver | undefined;
 }>();
 const root = useTemplateRef<HTMLElement>("root");
-const html = computed(() => canvasTextHtml(props.content, props.kind));
+const html = computed(() => canvasTextHtml(props.content, props.kind, props.wikiLinkResolver));
 let themeObserver: MutationObserver | undefined;
 
 async function hydrate() {

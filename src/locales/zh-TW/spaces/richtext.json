@@ -303,5 +303,37 @@
     "empty": "輸入 Mermaid 圖表語法即可即時預覽",
     "syntaxError": "圖表語法錯誤"
   },
-  "listStyles": "清單樣式"
+  "listStyles": "清單樣式",
+  "wikilink": {
+    "menu": {
+      "title": "連結到空間項目",
+      "nodes": "空間項目",
+      "aliasHint": "顯示為 {alias}",
+      "createAndLink": "建立並連結「{title}」",
+      "empty": "此空間中尚無其他項目"
+    },
+    "unresolvedTooltip": "此空間中尚未建立該項目",
+    "missingTooltip": "所連結的項目「{title}」已刪除",
+    "preview": {
+      "open": "開啟",
+      "peek": "側欄預覽"
+    },
+    "backlinks": {
+      "title": "反向連結",
+      "count": "{count} 筆反向連結",
+      "unresolved": "{count} 處未解析提及"
+    },
+    "slash": {
+      "label": "雙鏈引用",
+      "description": "插入指向空間內其他項目的 [[雙向連結]]"
+    },
+    "inspector": {
+      "targetPlaceholder": "目標項目名稱…",
+      "aliasPlaceholder": "顯示別名（預設：{title}）…",
+      "editAlias": "編輯顯示別名",
+      "editLink": "編輯連結與別名",
+      "createNote": "建立筆記",
+      "unlink": "取消連結"
+    }
+  }
 }

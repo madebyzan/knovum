@@ -19,7 +19,9 @@
     "extensionAllowlistAdd": "Adicionar ID",
     "extensionAllowlistRemove": "Remover ID da extensão {id}",
     "extensionAllowlistCount": "{count} extensão | {count} extensões",
-    "extensionAllowlistEmpty": "Nenhuma"
+    "extensionAllowlistEmpty": "Nenhuma",
+    "oauthSignInHint": "Clientes MCP com OAuth 2.1 podem entrar diretamente por esta URL sem token manual.",
+    "copyOAuthConfig": "Copiar config OAuth"
   },
   "surfaces": {
     "externalMcp": "MCP externo",
@@ -58,7 +60,8 @@
     "rotateAction": "Rotacionar token",
     "revokeAction": "Revogar cliente",
     "snippetsAction": "Trechos de configuração",
-    "moreActions": "Mais ações"
+    "moreActions": "Mais ações",
+    "oauthBadge": "OAuth"
   },
   "clientDialog": {
     "createTitle": "Criar cliente de acesso local",
@@ -101,7 +104,8 @@
       "statusSummary": "Consultar token, nível de acesso e escopo",
       "pairSummary": "Trocar um código único de pareamento por um token",
       "healthSummary": "Saúde do serviço e versão do protocolo"
-    }
+    },
+    "oauthDialogDescription": "{name} entra automaticamente via OAuth 2.1 — não é necessário cabeçalho Bearer manual."
   },
   "pairing": {
     "action": "Parear extensão",
@@ -131,7 +135,9 @@
       "knowledgeMatch": "Correspondência de conhecimento",
       "bridgeAuth": "Autenticação Bridge",
       "mcpAuth": "Autenticação MCP",
-      "mcpRpc": "Requisição MCP"
+      "mcpRpc": "Requisição MCP",
+      "oauthAuthorize": "Autorização OAuth",
+      "oauthToken": "Token OAuth"
     },
     "outcomes": {
       "ok": "Permitido",
@@ -172,5 +178,14 @@
     "nameRequired": "Informe um nome para o cliente.",
     "nameTooLong": "O nome do cliente deve ter até 80 caracteres.",
     "spaceScopeRequired": "Selecione pelo menos um Espaço."
+  },
+  "oauth": {
+    "title": "Autorizar cliente MCP",
+    "reauthTitle": "Atualizar acesso do cliente MCP",
+    "description": "Um aplicativo local está solicitando acesso OAuth 2.1 à sua base de conhecimento Knovum.",
+    "protocolBadge": "OAuth 2.1",
+    "queuePosition": "1 de {total}",
+    "approveAction": "Autorizar",
+    "denyAction": "Negar"
   }
 }

@@ -12,6 +12,7 @@ const relationShape = {
   sourceId: z.string().min(1),
   targetId: z.string().min(1),
   kind: z.enum(relationKinds),
+  origin: z.enum(["asserted", "wikilink"]),
   rationale: z.string().max(16_000),
   status: z.enum(relationStatuses),
   statusBeforeInvalidation: z.enum(["active", "contested"]).nullable(),

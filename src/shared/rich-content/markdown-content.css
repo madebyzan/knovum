@@ -124,3 +124,31 @@
 .ui-markdown :deep([data-type="callout"]) {
   padding: 0.65rem 0.85rem;
 }
+.ui-markdown :deep(.ui-wikilink) {
+  display: inline;
+  padding: 0 0.12rem 0.04em;
+  border: 0;
+  border-bottom: 1.5px solid var(--color-stroke-strong);
+  border-radius: 0.2rem 0.2rem 0 0;
+  color: var(--color-fg-primary);
+  font-weight: 500;
+  background: transparent;
+  text-decoration: none;
+  font-size: inherit;
+  line-height: inherit;
+}
+.ui-markdown :deep(.ui-wikilink[data-wikilink-state="unresolved"]) {
+  color: var(--color-fg-tertiary);
+  font-weight: 400;
+  border-bottom-style: dashed;
+}
+.ui-markdown :deep(.ui-wikilink--interactive) {
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+.ui-markdown :deep(.ui-wikilink--interactive:hover) {
+  background-color: var(--color-surface-control);
+  border-bottom-color: var(--color-fg-secondary);
+}

@@ -19,7 +19,9 @@
     "extensionAllowlistAdd": "ID 추가",
     "extensionAllowlistRemove": "확장 ID {id} 제거",
     "extensionAllowlistCount": "확장 {count}개",
-    "extensionAllowlistEmpty": "없음"
+    "extensionAllowlistEmpty": "없음",
+    "oauthSignInHint": "OAuth 2.1 지원 MCP 클라이언트는 수동 토큰 없이 이 URL로 바로 로그인할 수 있습니다.",
+    "copyOAuthConfig": "OAuth 설정 복사"
   },
   "surfaces": {
     "externalMcp": "외부 MCP",
@@ -58,7 +60,8 @@
     "rotateAction": "토큰 교체",
     "revokeAction": "클라이언트 철회",
     "snippetsAction": "설정 스니펫",
-    "moreActions": "추가 작업"
+    "moreActions": "추가 작업",
+    "oauthBadge": "OAuth"
   },
   "clientDialog": {
     "createTitle": "로컬 액세스 클라이언트 만들기",
@@ -101,7 +104,8 @@
       "statusSummary": "토큰, 권한 수준 및 허용 범위 확인",
       "pairSummary": "일회용 페어링 코드를 독립 토큰으로 교환",
       "healthSummary": "서비스 상태 및 브리지 프로토콜 버전 확인"
-    }
+    },
+    "oauthDialogDescription": "{name}은(는) OAuth 2.1로 자동 로그인하므로 수동 Bearer 헤더가 필요하지 않습니다."
   },
   "pairing": {
     "action": "확장 페어링",
@@ -131,7 +135,9 @@
       "knowledgeMatch": "지식 매칭",
       "bridgeAuth": "브리지 인증",
       "mcpAuth": "MCP 인증",
-      "mcpRpc": "MCP 요청"
+      "mcpRpc": "MCP 요청",
+      "oauthAuthorize": "OAuth 권한 승인",
+      "oauthToken": "OAuth 토큰"
     },
     "outcomes": {
       "ok": "허용",
@@ -172,5 +178,14 @@
     "nameRequired": "클라이언트 이름을 입력하세요.",
     "nameTooLong": "클라이언트 이름은 80자 이하여야 합니다.",
     "spaceScopeRequired": "스페이스를 하나 이상 선택하세요."
+  },
+  "oauth": {
+    "title": "MCP 클라이언트 승인",
+    "reauthTitle": "MCP 클라이언트 권한 업데이트",
+    "description": "로컬 애플리케이션이 OAuth 2.1을 통해 Knovum 지식 베이스 접근을 요청하고 있습니다.",
+    "protocolBadge": "OAuth 2.1",
+    "queuePosition": "1 / {total}",
+    "approveAction": "승인",
+    "denyAction": "거부"
   }
 }

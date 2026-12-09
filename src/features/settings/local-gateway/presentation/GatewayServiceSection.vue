@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, RotateCcw } from "@lucide/vue";
+import { AlertCircle, Check, Copy, RotateCcw } from "@lucide/vue";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -10,7 +10,9 @@ import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiSettingsSection from "../../../../shared/ui/UiSettingsSection.vue";
 import UiSwitch from "../../../../shared/ui/UiSwitch.vue";
+import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
 import PreferenceField from "../../presentation/PreferenceField.vue";
+import { buildMcpOAuthJsonConfig } from "../gateway-connection-guide";
 import { validateGatewayPort } from "../local-gateway-validation";
 import GatewayExtensionAllowlist from "./GatewayExtensionAllowlist.vue";
 
@@ -24,6 +26,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const { copied: oauthCopied, copy: copyOAuthConfig } = useClipboardCopy();
 const portDraft = ref(String(props.status.port));
 
 watch(
@@ -156,6 +159,22 @@ function removeExtensionId(target: string) {
           </code>
           <UiCopyButton :text="endpoint.url" />
         </div>
+      </div>
+      <div v-if="status.mcpUrl" class="flex items-center justify-between gap-4 px-4 py-2">
+        <span class="min-w-0 text-caption-sm text-fg-tertiary">
+          {{ t("settings.localGateway.service.oauthSignInHint") }}
+        </span>
+        <UiButton
+          size="sm"
+          variant="ghost"
+          data-testid="gateway-copy-oauth-config"
+          class="shrink-0"
+          @click="copyOAuthConfig(buildMcpOAuthJsonConfig(status.mcpUrl))"
+        >
+          <Check v-if="oauthCopied" class="size-3.5 text-fg-accent" />
+          <Copy v-else class="size-3.5" />
+          {{ oauthCopied ? t("common.copied") : t("settings.localGateway.service.copyOAuthConfig") }}
+        </UiButton>
       </div>
     </div>
 

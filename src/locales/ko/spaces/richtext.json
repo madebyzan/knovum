@@ -303,5 +303,37 @@
     "empty": "Mermaid 구문을 입력하면 실시간으로 렌더링됩니다",
     "syntaxError": "다이어그램 구문 오류"
   },
-  "listStyles": "목록 스타일"
+  "listStyles": "목록 스타일",
+  "wikilink": {
+    "menu": {
+      "title": "스페이스 항목에 링크",
+      "nodes": "스페이스 항목",
+      "aliasHint": "표시: {alias}",
+      "createAndLink": "“{title}” 만들기 및 링크",
+      "empty": "이 스페이스에 다른 항목이 아직 없습니다"
+    },
+    "unresolvedTooltip": "이 스페이스에 아직 생성되지 않았습니다",
+    "missingTooltip": "연결된 항목 “{title}”이(가) 삭제되었습니다",
+    "preview": {
+      "open": "열기",
+      "peek": "미리보기"
+    },
+    "backlinks": {
+      "title": "백링크",
+      "count": "백링크 {count}개",
+      "unresolved": "미연결 언급 {count}개"
+    },
+    "slash": {
+      "label": "항목 링크",
+      "description": "스페이스의 다른 항목으로 연결되는 [[위키링크]] 삽입"
+    },
+    "inspector": {
+      "targetPlaceholder": "대상 항목 제목…",
+      "aliasPlaceholder": "표시 별칭 ({title})…",
+      "editAlias": "표시 별칭 편집",
+      "editLink": "링크 및 별칭 편집",
+      "createNote": "노트 만들기",
+      "unlink": "링크 해제"
+    }
+  }
 }

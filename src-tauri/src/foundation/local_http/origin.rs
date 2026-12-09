@@ -14,6 +14,9 @@ const EXTENSION_SCHEMES: &[&str] = &[
 pub(crate) enum OriginPolicy<'a> {
     /// Rejects every request carrying an `Origin` header (prevents browser CSRF / DNS rebinding).
     DenyAll,
+    /// Allows non-browser requests (no `Origin` header) and browser requests whose `Origin`
+    /// exactly matches a single trusted origin (e.g. same-origin loopback handoff polling).
+    AllowExact(&'a str),
     /// Allows non-browser requests (no `Origin` header) and browser extension requests whose
     /// `Origin` exactly matches `<scheme>://<allowed_id>` for a configured extension ID.
     AllowExtensionIds(&'a [String]),
@@ -34,6 +37,15 @@ pub(crate) fn check_origin(request: &Request<Body>, policy: &OriginPolicy<'_>) -
     };
     match policy {
         OriginPolicy::DenyAll => OriginVerdict::Rejected,
+        OriginPolicy::AllowExact(expected) => {
+            if origin == *expected {
+                OriginVerdict::Allowed {
+                    cors_origin: Some(origin.to_owned()),
+                }
+            } else {
+                OriginVerdict::Rejected
+            }
+        }
         OriginPolicy::AllowExtensionIds(allowed_ids) => {
             if is_allowed_extension_origin(origin, allowed_ids) {
                 OriginVerdict::Allowed {

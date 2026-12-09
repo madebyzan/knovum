@@ -78,6 +78,25 @@ impl GatewayAccessLevel {
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema, TS)]
 #[serde(rename_all = "snake_case")]
 #[ts(export_to = "settings/")]
+pub enum GatewayClientAuthMethod {
+    StaticToken,
+    #[serde(rename = "oauth")]
+    OAuth,
+}
+
+impl GatewayClientAuthMethod {
+    pub(crate) fn parse(raw: &str) -> Result<Self, String> {
+        match raw {
+            "static_token" => Ok(Self::StaticToken),
+            "oauth" => Ok(Self::OAuth),
+            _ => Err("gateway-client-auth-method-invalid".into()),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export_to = "settings/")]
 pub enum GatewayAuditOperation {
     PairExchange,
     Capture,
@@ -85,6 +104,10 @@ pub enum GatewayAuditOperation {
     BridgeAuth,
     McpAuth,
     McpRpc,
+    #[serde(rename = "oauth_authorize")]
+    OAuthAuthorize,
+    #[serde(rename = "oauth_token")]
+    OAuthToken,
 }
 
 impl GatewayAuditOperation {
@@ -96,6 +119,8 @@ impl GatewayAuditOperation {
             Self::BridgeAuth => "bridge_auth",
             Self::McpAuth => "mcp_auth",
             Self::McpRpc => "mcp_rpc",
+            Self::OAuthAuthorize => "oauth_authorize",
+            Self::OAuthToken => "oauth_token",
         }
     }
 
@@ -107,6 +132,8 @@ impl GatewayAuditOperation {
             "bridge_auth" => Ok(Self::BridgeAuth),
             "mcp_auth" => Ok(Self::McpAuth),
             "mcp_rpc" => Ok(Self::McpRpc),
+            "oauth_authorize" => Ok(Self::OAuthAuthorize),
+            "oauth_token" => Ok(Self::OAuthToken),
             _ => Err("gateway-audit-operation-invalid".into()),
         }
     }
@@ -149,6 +176,9 @@ impl GatewayAuditOutcome {
 pub enum LocalGatewayChangeKind {
     Pairing,
     Audit,
+    Clients,
+    #[serde(rename = "oauth_pending")]
+    OAuthPending,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
@@ -181,6 +211,7 @@ pub struct GatewayClient {
     pub id: String,
     pub name: String,
     pub surface: GatewayClientSurface,
+    pub auth_method: GatewayClientAuthMethod,
     pub access_level: GatewayAccessLevel,
     /// `None` authorizes all non-archived Spaces; `Some` restricts access to listed Space IDs.
     pub allowed_space_ids: Option<Vec<String>>,

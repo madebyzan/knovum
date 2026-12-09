@@ -39,7 +39,9 @@ pub(super) async fn carried(
         trashed: trashed(tx, space_id).await?,
     };
     let mut relations = Carried::default();
-    let rows = sqlx::query("SELECT id,source_id,target_id FROM spaces_relations WHERE space_id=$1")
+    let rows = sqlx::query(
+        "SELECT id,source_id,target_id FROM spaces_relations WHERE space_id=$1 AND origin='asserted'",
+    )
         .bind(space_id)
         .fetch_all(&mut **tx)
         .await

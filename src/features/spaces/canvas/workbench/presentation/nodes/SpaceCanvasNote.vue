@@ -4,6 +4,8 @@ import { useI18n } from "vue-i18n";
 
 import type { SpaceCanvasTextPayload } from "../../../../model/nodes/capabilities";
 import type { SpaceNotePayload } from "../../../../model/nodes/node-payload";
+import type { WikiLinkHtmlResolver } from "../../../../rich-text/canvas-text-html";
+import { useSpaceStore } from "../../../../session/space-store";
 import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import { CANVAS_TEXT_SURFACE_ATTRIBUTE } from "./canvas-text-surface";
 import SpaceCanvasEditorIndicator from "./SpaceCanvasEditorIndicator.vue";
@@ -27,6 +29,11 @@ const props = defineProps<{
   persist: (nodeId: string, payload: SpaceCanvasTextPayload) => Promise<void>;
 }>();
 const { t } = useI18n();
+const store = useSpaceStore();
+const wikiLinkResolver: WikiLinkHtmlResolver = {
+  resolveById: (id) => store.nodeById.get(id)?.data,
+  resolveByTitle: (title) => store.uniqueNodeByTitleNorm.get(title.trim().toLowerCase())?.data,
+};
 const placeholder = computed(() => t("spaces.editor.note.placeholder"));
 const previewContent = computed(() =>
   projectTiptapPreview(props.data.tiptapContent, props.presentationContext),
@@ -72,6 +79,7 @@ const { beginEditing, cancelEditing, editing, editor, save } = useCanvasTextEdit
       :empty="data.plainText.length === 0"
       kind="note"
       :placeholder="placeholder"
+      :wiki-link-resolver="wikiLinkResolver"
     />
   </div>
 </template>

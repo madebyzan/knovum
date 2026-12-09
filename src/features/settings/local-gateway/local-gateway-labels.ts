@@ -67,6 +67,8 @@ export const GATEWAY_AUDIT_OPERATION_KEYS: Record<GatewayAuditOperation, string>
   bridge_auth: "settings.localGateway.audit.operations.bridgeAuth",
   mcp_auth: "settings.localGateway.audit.operations.mcpAuth",
   mcp_rpc: "settings.localGateway.audit.operations.mcpRpc",
+  oauth_authorize: "settings.localGateway.audit.operations.oauthAuthorize",
+  oauth_token: "settings.localGateway.audit.operations.oauthToken",
 };
 
 export const GATEWAY_AUDIT_OUTCOME_KEYS: Record<GatewayAuditOutcome, string> = {

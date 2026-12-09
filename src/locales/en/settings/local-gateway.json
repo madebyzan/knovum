@@ -19,7 +19,9 @@
     "extensionAllowlistAdd": "Add ID",
     "extensionAllowlistRemove": "Remove extension ID {id}",
     "extensionAllowlistCount": "{count} extension | {count} extensions",
-    "extensionAllowlistEmpty": "None"
+    "extensionAllowlistEmpty": "None",
+    "oauthSignInHint": "OAuth 2.1 MCP clients can sign in directly using this URL without a manual token.",
+    "copyOAuthConfig": "Copy OAuth config"
   },
   "surfaces": {
     "externalMcp": "External MCP",
@@ -58,7 +60,8 @@
     "rotateAction": "Rotate token",
     "revokeAction": "Revoke client",
     "snippetsAction": "Setup snippets",
-    "moreActions": "More actions"
+    "moreActions": "More actions",
+    "oauthBadge": "OAuth"
   },
   "clientDialog": {
     "createTitle": "Create Local Access Client",
@@ -101,7 +104,8 @@
       "statusSummary": "Inspect client token, access level, and scope",
       "pairSummary": "Exchange a one-time pairing code for a token",
       "healthSummary": "Service health and bridge protocol version"
-    }
+    },
+    "oauthDialogDescription": "{name} signs in with OAuth 2.1 automatically—no manual bearer token header is required."
   },
   "pairing": {
     "action": "Pair extension",
@@ -131,7 +135,9 @@
       "knowledgeMatch": "Knowledge match",
       "bridgeAuth": "Bridge authentication",
       "mcpAuth": "MCP authentication",
-      "mcpRpc": "MCP request"
+      "mcpRpc": "MCP request",
+      "oauthAuthorize": "OAuth authorization",
+      "oauthToken": "OAuth token"
     },
     "outcomes": {
       "ok": "Allowed",
@@ -172,5 +178,14 @@
     "nameRequired": "Enter a client name.",
     "nameTooLong": "Client name must be 80 characters or fewer.",
     "spaceScopeRequired": "Select at least one Space."
+  },
+  "oauth": {
+    "title": "Authorize MCP Client",
+    "reauthTitle": "Update MCP Client Access",
+    "description": "A local application is requesting OAuth 2.1 access to your Knovum knowledge base.",
+    "protocolBadge": "OAuth 2.1",
+    "queuePosition": "1 of {total}",
+    "approveAction": "Authorize",
+    "denyAction": "Deny"
   }
 }

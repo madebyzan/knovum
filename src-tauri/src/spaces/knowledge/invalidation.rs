@@ -11,7 +11,7 @@ pub async fn invalidate_relation(
     now: i64,
 ) -> Result<bool, String> {
     let row = sqlx::query(
-        "SELECT space_id,status FROM spaces_relations WHERE id=$1 AND status <> 'invalidated'",
+        "SELECT space_id,source_id,target_id,kind,origin,status FROM spaces_relations WHERE id=$1 AND status <> 'invalidated'",
     )
     .bind(relation_id)
     .fetch_optional(&mut **tx)
@@ -21,6 +21,13 @@ pub async fn invalidate_relation(
         return Ok(false);
     };
     let space_id: String = row.try_get("space_id").map_err(db::sql_error)?;
+    let source_id: String = row.try_get("source_id").map_err(db::sql_error)?;
+    let target_id: String = row.try_get("target_id").map_err(db::sql_error)?;
+    let kind: String = row.try_get("kind").map_err(db::sql_error)?;
+    let origin: String = row.try_get("origin").map_err(db::sql_error)?;
+    if origin == "wikilink" {
+        return Err("This link is managed by a WikiLink in the source document. Edit the document to change or remove it.".into());
+    }
     let prior_status: String = row.try_get("status").map_err(db::sql_error)?;
     sqlx::query("UPDATE spaces_relations SET status_before_invalidation=$1,status='invalidated',updated_at=$2 WHERE id=$3")
         .bind(&prior_status)
@@ -29,6 +36,12 @@ pub async fn invalidate_relation(
         .execute(&mut **tx)
         .await
         .map_err(db::sql_error)?;
+    if kind == "reference" {
+        super::wikilinks::sync::reconcile_derived_for_pair(
+            tx, &space_id, &source_id, &target_id, now,
+        )
+        .await?;
+    }
     events::append(
         tx,
         events::KnowledgeEvent::new(
@@ -54,7 +67,7 @@ pub async fn restore_relation(
     now: i64,
 ) -> Result<String, String> {
     let row = sqlx::query(
-        "SELECT space_id,source_id,target_id,status_before_invalidation FROM spaces_relations WHERE id=$1 AND status='invalidated'",
+        "SELECT space_id,source_id,target_id,kind,status_before_invalidation FROM spaces_relations WHERE id=$1 AND status='invalidated'",
     )
     .bind(relation_id)
     .fetch_optional(&mut **tx)
@@ -64,6 +77,7 @@ pub async fn restore_relation(
     let space_id: String = row.try_get("space_id").map_err(db::sql_error)?;
     let source_id: String = row.try_get("source_id").map_err(db::sql_error)?;
     let target_id: String = row.try_get("target_id").map_err(db::sql_error)?;
+    let kind: String = row.try_get("kind").map_err(db::sql_error)?;
     let restore_status: String = row
         .try_get::<Option<String>, _>("status_before_invalidation")
         .map_err(db::sql_error)?
@@ -73,6 +87,10 @@ pub async fn restore_relation(
         return Err("Invalid prior Space Relation status".to_string());
     }
     super::relations::validate_endpoints(tx, &space_id, &source_id, &target_id).await?;
+    if kind == "reference" {
+        super::wikilinks::sync::clear_derived_for_pair(tx, &space_id, &source_id, &target_id)
+            .await?;
+    }
     sqlx::query("UPDATE spaces_relations SET status=$1,status_before_invalidation=NULL,updated_at=$2 WHERE id=$3")
         .bind(&restore_status).bind(now).bind(relation_id)
         .execute(&mut **tx).await.map_err(db::sql_error)?;

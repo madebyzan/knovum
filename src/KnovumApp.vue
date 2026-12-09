@@ -12,6 +12,7 @@ import "vue-sonner/style.css";
 
 import DictationOverlay from "./features/dictation/DictationOverlay.vue";
 import { showBackupMaintenanceNotice } from "./features/settings/backup-maintenance-notice";
+import LocalGatewayOAuthHost from "./features/settings/LocalGatewayOAuthHost.vue";
 import { registerSpacesRunHost } from "./features/spaces/space-startup";
 import { useSpaceArchiveSettings } from "./features/spaces/use-space-archive-settings";
 import { useSpacesWorkspace } from "./features/spaces/use-spaces-workspace";
@@ -76,6 +77,7 @@ watch(
       />
       <ApplicationUpdates />
       <DictationOverlay v-if="dictationSupported" />
+      <LocalGatewayOAuthHost />
       <UiConfirmAction />
       <Toaster :theme="theme" position="bottom-right" :visible-toasts="4" close-button />
     </TooltipProvider>

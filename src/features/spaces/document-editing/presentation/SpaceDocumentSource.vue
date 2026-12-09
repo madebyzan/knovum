@@ -16,7 +16,7 @@ const props = defineProps<{
   active: boolean;
   target?: SourceReadingTarget | undefined;
 }>();
-const emit = defineEmits<{ close: [] }>();
+const emit = defineEmits<{ close: []; navigate: [nodeId: string] }>();
 const sourceVisible = computed(() => props.active && Boolean(props.target));
 const panelWidth = shallowRef(SOURCE_READER_WIDTH_DEFAULT);
 
@@ -42,7 +42,12 @@ function updatePanelWidth(size: number) {
         class="flex h-full min-h-0 flex-col border-l border-(--knovum-window-border-color) bg-surface-panel"
         @resize="updatePanelWidth"
       >
-        <SpaceSourceReader host="document" :target="target" @close="emit('close')" />
+        <SpaceSourceReader
+          host="document"
+          :target="target"
+          @close="emit('close')"
+          @navigate="(nodeId) => emit('navigate', nodeId)"
+        />
       </SplitterPanel>
     </template>
   </SplitterGroup>

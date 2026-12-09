@@ -54,6 +54,7 @@ function relation(overrides: Partial<SpaceRelation> = {}): SpaceRelation {
     sourceId: "a",
     targetId: "b",
     kind: "supports",
+    origin: "asserted",
     rationale: "A supports B",
     status: "active",
     statusBeforeInvalidation: null,

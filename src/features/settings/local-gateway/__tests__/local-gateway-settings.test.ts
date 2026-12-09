@@ -76,6 +76,7 @@ function createClient(overrides: Partial<GatewayClient> = {}): GatewayClient {
     id: "client-1",
     name: "Cursor IDE",
     surface: "external_mcp",
+    authMethod: "static_token",
     accessLevel: "read_write",
     allowedSpaceIds: null,
     tokenPrefix: "knv_gw_abcdef12",

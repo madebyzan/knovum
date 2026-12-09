@@ -102,7 +102,10 @@
       "uses": "使用",
       "derives-from": "派生自",
       "caused-by": "归因"
-    }
+    },
+    "wikilinkBadge": "双向链接",
+    "wikilinkHint": "由文档正文中的双向链接自动生成。请在源文档中编辑或移除。",
+    "openWikiLinkSource": "打开源文档"
   },
   "provenance": "来源",
   "sourceUpdates": {

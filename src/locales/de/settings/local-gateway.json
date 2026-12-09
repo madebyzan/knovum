@@ -19,7 +19,9 @@
     "extensionAllowlistAdd": "ID hinzufügen",
     "extensionAllowlistRemove": "Erweiterungs-ID {id} entfernen",
     "extensionAllowlistCount": "{count} Erweiterung | {count} Erweiterungen",
-    "extensionAllowlistEmpty": "Keine"
+    "extensionAllowlistEmpty": "Keine",
+    "oauthSignInHint": "OAuth-2.1-fähige MCP-Clients können sich direkt über diese URL ohne manuelles Token anmelden.",
+    "copyOAuthConfig": "OAuth-Konfig kopieren"
   },
   "surfaces": {
     "externalMcp": "Externes MCP",
@@ -58,7 +60,8 @@
     "rotateAction": "Token rotieren",
     "revokeAction": "Client widerrufen",
     "snippetsAction": "Konfigurations-Snippets",
-    "moreActions": "Weitere Aktionen"
+    "moreActions": "Weitere Aktionen",
+    "oauthBadge": "OAuth"
   },
   "clientDialog": {
     "createTitle": "Lokalen Client erstellen",
@@ -101,7 +104,8 @@
       "statusSummary": "Token, Berechtigungsstufe und Bereich prüfen",
       "pairSummary": "Einmaligen Kopplungscode gegen ein Token tauschen",
       "healthSummary": "Dienststatus und Bridge-Protokollversion"
-    }
+    },
+    "oauthDialogDescription": "{name} meldet sich automatisch über OAuth 2.1 an – ein manueller Bearer-Header ist nicht erforderlich."
   },
   "pairing": {
     "action": "Erweiterung koppeln",
@@ -131,7 +135,9 @@
       "knowledgeMatch": "Wissensabgleich",
       "bridgeAuth": "Bridge-Authentifizierung",
       "mcpAuth": "MCP-Authentifizierung",
-      "mcpRpc": "MCP-Anfrage"
+      "mcpRpc": "MCP-Anfrage",
+      "oauthAuthorize": "OAuth-Autorisierung",
+      "oauthToken": "OAuth-Token"
     },
     "outcomes": {
       "ok": "Erlaubt",
@@ -172,5 +178,14 @@
     "nameRequired": "Geben Sie einen Client-Namen ein.",
     "nameTooLong": "Der Client-Name darf höchstens 80 Zeichen lang sein.",
     "spaceScopeRequired": "Wählen Sie mindestens einen Space aus."
+  },
+  "oauth": {
+    "title": "MCP-Client autorisieren",
+    "reauthTitle": "MCP-Client-Zugriff aktualisieren",
+    "description": "Eine lokale Anwendung fordert OAuth-2.1-Zugriff auf deine Knovum-Wissensdatenbank an.",
+    "protocolBadge": "OAuth 2.1",
+    "queuePosition": "1 von {total}",
+    "approveAction": "Autorisieren",
+    "denyAction": "Ablehnen"
   }
 }

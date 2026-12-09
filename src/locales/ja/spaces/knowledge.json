@@ -102,7 +102,10 @@
       "uses": "用途",
       "derives-from": "派生元",
       "caused-by": "原因"
-    }
+    },
+    "wikilinkBadge": "WikiLink",
+    "wikilinkHint": "ドキュメント本文のリンクから自動生成されました。変更や削除は元ドキュメントで行ってください。",
+    "openWikiLinkSource": "ドキュメントを開く"
   },
   "provenance": "ソース",
   "sourceUpdates": {

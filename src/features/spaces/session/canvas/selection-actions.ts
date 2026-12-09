@@ -10,6 +10,7 @@ import { isSpaceManagedAssetPayload } from "../../model/nodes/capabilities";
 import type { SpaceNodeKind } from "../../model/nodes/node-payload";
 import { createStructureIndex } from "../../model/structure/structure-index";
 import { groupScopePathFor } from "../../model/structure/structure-queries";
+import { invalidateSpaceWikiLinks } from "../../structure/wikilinks-query";
 import { useSpaceStore } from "../space-store";
 import { getCanvasEditorSession } from "./editor-session";
 
@@ -38,6 +39,7 @@ export async function pasteSpaceClipboardAt(point: { x: number; y: number }, htm
     store.nodes = [...store.nodes, ...pasteReceipt.nodes];
     store.relations = [...store.relations, ...pasteReceipt.relations];
     store.editSnapshot = pasteReceipt.snapshot;
+    invalidateSpaceWikiLinks(spaceId);
     store.recordCommittedSpaceEdit();
     getCanvasEditorSession().selectStructureNodes(pasteReceipt.selectionSuggestion);
     return true;

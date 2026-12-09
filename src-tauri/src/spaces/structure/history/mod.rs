@@ -7,7 +7,7 @@
 
 use crate::foundation::app_error::AppError;
 use serde::{Deserialize, Serialize};
-use sqlx::{Sqlite, Transaction};
+use sqlx::{Row, Sqlite, Transaction};
 
 use super::repository::{self, SpaceStructureSnapshot};
 use crate::spaces::db;
@@ -121,6 +121,28 @@ async fn apply_relations(
         let Some(lifecycle) = side.row(change) else {
             continue;
         };
+        if lifecycle.status != "invalidated" {
+            if let Some(row) = sqlx::query(
+                "SELECT space_id,source_id,target_id,kind,origin FROM spaces_relations WHERE id=$1",
+            )
+            .bind(&change.id)
+            .fetch_optional(&mut **tx)
+            .await
+            .map_err(db::sql_error)?
+            {
+                let kind: String = row.try_get("kind").map_err(db::sql_error)?;
+                let origin: String = row.try_get("origin").map_err(db::sql_error)?;
+                if kind == "reference" && origin == "asserted" {
+                    let sp: String = row.try_get("space_id").map_err(db::sql_error)?;
+                    let src: String = row.try_get("source_id").map_err(db::sql_error)?;
+                    let dst: String = row.try_get("target_id").map_err(db::sql_error)?;
+                    crate::spaces::knowledge::wikilinks::sync::clear_derived_for_pair(
+                        tx, &sp, &src, &dst,
+                    )
+                    .await?;
+                }
+            }
+        }
         sqlx::query("UPDATE spaces_relations SET status=$1,status_before_invalidation=$2,updated_at=$3 WHERE id=$4")
             .bind(&lifecycle.status).bind(&lifecycle.status_before_invalidation).bind(now).bind(&change.id)
             .execute(&mut **tx).await.map_err(db::sql_error)?;

@@ -48,6 +48,8 @@ struct ClipboardRelation {
     source_id: String,
     target_id: String,
     kind: String,
+    #[serde(default)]
+    origin: crate::spaces::knowledge::contracts::RelationOrigin,
     rationale: String,
     status: String,
     status_before_invalidation: Option<String>,
@@ -120,8 +122,21 @@ pub(crate) async fn import<R: Runtime>(
         now,
     )
     .await?;
-    let relation_values =
+    let mut relation_values =
         persistence::insert_relations(&mut tx, &request.space_id, &imported.relations, now).await?;
+    let imported_node_ids: Vec<&str> = imported.nodes.iter().map(|n| n.id.as_str()).collect();
+    if !imported_node_ids.is_empty() {
+        let derived =
+            crate::spaces::queries::relations::list_in_transaction(&mut tx, &request.space_id)
+                .await?;
+        for rel in derived {
+            if rel.origin == crate::spaces::knowledge::contracts::RelationOrigin::Wikilink
+                && imported_node_ids.contains(&rel.source_id.as_str())
+            {
+                relation_values.push(serde_json::to_value(rel).map_err(db::json_error)?);
+            }
+        }
+    }
     snapshot.structure.extend(imported.structure);
     snapshot.layouts.extend(imported.layouts);
     let next =

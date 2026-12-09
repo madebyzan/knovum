@@ -16,6 +16,7 @@ function placed(
       sourceId: `${id}-source`,
       targetId: `${id}-target`,
       kind,
+      origin: "asserted",
       rationale: "",
       status: "active",
       actorKind: "human",
