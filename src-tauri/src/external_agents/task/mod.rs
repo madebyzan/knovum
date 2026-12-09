@@ -239,10 +239,7 @@ fn prepare_read_only_sources(sources: Vec<PathBuf>) -> AppResult<(Vec<PathBuf>, 
         .collect::<AppResult<Vec<_>>>()?;
     let canonical = sources
         .into_iter()
-        .map(|path| {
-            path.canonicalize()
-                .map_err(|error| AppError::invalid(error.to_string()))
-        })
+        .map(|path| dunce::canonicalize(path).map_err(|error| AppError::invalid(error.to_string())))
         .collect::<AppResult<Vec<_>>>()?;
     Ok((canonical, revisions))
 }

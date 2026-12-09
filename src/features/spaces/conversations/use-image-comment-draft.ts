@@ -1,3 +1,4 @@
+import { compact, partition } from "es-toolkit";
 import { watch, type DeepReadonly, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -17,8 +18,7 @@ function coordinates(comment: DeepReadonly<ImageCommentContext>) {
     return `x=${percent(shape.x)}, y=${percent(shape.y)}, width=${percent(shape.width)}, height=${percent(shape.height)}`;
   }
   if (shape?.kind === "stroke") {
-    const xs = shape.points.filter((_, index) => index % 2 === 0);
-    const ys = shape.points.filter((_, index) => index % 2 === 1);
+    const [xs, ys] = partition(shape.points, (_, index) => index % 2 === 0);
     const left = Math.min(...xs);
     const top = Math.min(...ys);
     return `x=${percent(left)}, y=${percent(top)}, width=${percent(Math.max(...xs) - left)}, height=${percent(Math.max(...ys) - top)}`;
@@ -41,7 +41,7 @@ export function useImageCommentDraft(spaceId: Ref<string | undefined>, prompt: R
         coordinates: coordinates(draft.comment),
         text: draft.comment.text,
       });
-      prompt.value = [prompt.value.trim(), context].filter(Boolean).join("\n\n");
+      prompt.value = compact([prompt.value.trim(), context]).join("\n\n");
       comments.takeConversationDraft();
     },
     { immediate: true },

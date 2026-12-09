@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 /** Large jump/cut threshold where hardware playback snaps immediately to the new position. */
 const HARD_SYNC_DRIFT_S = 0.5;
 /** Smooth phase-lock band corrected by subtle playbackRate nudging with zero seek hiccup. */
@@ -39,11 +41,10 @@ export function createFrameFeed(
   let lastRequestedPauseS = -1;
 
   function clampTime(targetS: number): number {
-    const clamped = Math.max(0, targetS);
     if (Number.isFinite(video.duration) && video.duration > 0) {
-      return Math.min(clamped, Math.max(0, video.duration - 0.005));
+      return clamp(targetS, 0, Math.max(0, video.duration - 0.005));
     }
-    return clamped;
+    return Math.max(0, targetS);
   }
 
   function setRate(rate: number) {

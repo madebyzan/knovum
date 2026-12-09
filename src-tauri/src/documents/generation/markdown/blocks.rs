@@ -114,16 +114,20 @@ fn quote_or_callout(mut blocks: Vec<Block>) -> Block {
 fn parse_callout_marker(text: &str) -> Option<(CalloutKind, &str)> {
     let trimmed = text.trim_start();
     let after_open = trimmed.strip_prefix("[!")?;
-    let close = after_open.find(']')?;
-    let kind = match after_open[..close].to_ascii_uppercase().as_str() {
-        "NOTE" => CalloutKind::Note,
-        "TIP" => CalloutKind::Tip,
-        "IMPORTANT" => CalloutKind::Important,
-        "WARNING" => CalloutKind::Warning,
-        "CAUTION" => CalloutKind::Caution,
-        _ => return None,
+    let (kind_raw, rest) = after_open.split_once(']')?;
+    let kind = if kind_raw.eq_ignore_ascii_case("NOTE") {
+        CalloutKind::Note
+    } else if kind_raw.eq_ignore_ascii_case("TIP") {
+        CalloutKind::Tip
+    } else if kind_raw.eq_ignore_ascii_case("IMPORTANT") {
+        CalloutKind::Important
+    } else if kind_raw.eq_ignore_ascii_case("WARNING") {
+        CalloutKind::Warning
+    } else if kind_raw.eq_ignore_ascii_case("CAUTION") {
+        CalloutKind::Caution
+    } else {
+        return None;
     };
-    let rest = &after_open[close + 1..];
     if !rest.is_empty() && !rest.starts_with(char::is_whitespace) {
         return None;
     }

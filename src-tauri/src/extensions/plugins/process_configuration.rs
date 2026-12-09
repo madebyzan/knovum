@@ -104,18 +104,14 @@ pub(crate) async fn environment(
     let plugin = super::load(&database::pool(app).await?, id).await?;
     let (root, data) = paths(app, id, &plugin.revision.digest)?;
     std::fs::create_dir_all(&data).map_err(|error| error.to_string())?;
-    let root = root.canonicalize().map_err(|error| error.to_string())?;
-    let owned = content::root(app)?
-        .canonicalize()
-        .map_err(|error| error.to_string())?;
-    let data = data.canonicalize().map_err(|error| error.to_string())?;
+    let root = dunce::canonicalize(&root).map_err(|error| error.to_string())?;
+    let owned = dunce::canonicalize(content::root(app)?).map_err(|error| error.to_string())?;
+    let data = dunce::canonicalize(&data).map_err(|error| error.to_string())?;
     if !root.starts_with(&owned) || !data.starts_with(&owned) {
         return Err("plugin-content-root-escaped".into());
     }
     if let Some(McpEndpoint::Stdio { cwd: Some(cwd), .. }) = &connector.endpoint {
-        let cwd = Path::new(cwd)
-            .canonicalize()
-            .map_err(|error| error.to_string())?;
+        let cwd = dunce::canonicalize(cwd).map_err(|error| error.to_string())?;
         if !cwd.starts_with(&root) && !cwd.starts_with(&data) {
             return Err("plugin-working-directory-escaped".into());
         }
@@ -152,18 +148,17 @@ fn contained(root: &Path, relative: &str) -> Result<PathBuf, String> {
 fn expand(value: &str, root: &Path, data_directory: &Path) -> String {
     let mut command_line = String::new();
     let mut remaining = value;
-    while let Some(offset) = remaining.find("${PLUGIN_") {
-        command_line.push_str(&remaining[..offset]);
-        remaining = &remaining[offset..];
-        if let Some(rest) = remaining.strip_prefix("${PLUGIN_ROOT}") {
+    while let Some((before, after)) = remaining.split_once("${PLUGIN_") {
+        command_line.push_str(before);
+        if let Some(rest) = after.strip_prefix("ROOT}") {
             command_line.push_str(&root.to_string_lossy());
             remaining = rest;
-        } else if let Some(rest) = remaining.strip_prefix("${PLUGIN_DATA}") {
+        } else if let Some(rest) = after.strip_prefix("DATA}") {
             command_line.push_str(&data_directory.to_string_lossy());
             remaining = rest;
         } else {
             command_line.push_str("${PLUGIN_");
-            remaining = &remaining[9..];
+            remaining = after;
         }
     }
     command_line.push_str(remaining);

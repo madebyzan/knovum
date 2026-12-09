@@ -184,23 +184,24 @@ fn platform_font_groups() -> Vec<(FontRole, Vec<PathBuf>)> {
 
 pub(super) fn uses_custom_font(source: &str, bundle: &VerifiedFonts) -> bool {
     let mut rest = source;
-    while let Some(pos) = rest.find("font: \"") {
-        let after = &rest[pos + "font: \"".len()..];
-        let Some(end) = after.find('"') else {
+    while let Some((_, after)) = rest.split_once("font: \"") {
+        let Some((family, next)) = after.split_once('"') else {
             break;
         };
-        let family = &after[..end];
         if !is_known_family(family, bundle) {
             return true;
         }
-        rest = &after[end + 1..];
+        rest = next;
     }
     false
 }
 
 fn is_known_family(family: &str, bundle: &VerifiedFonts) -> bool {
-    let lower = family.trim().to_ascii_lowercase();
-    if matches!(lower.as_str(), "monospace" | "courier new") || Path::new(family).is_absolute() {
+    let trimmed = family.trim();
+    if trimmed.eq_ignore_ascii_case("monospace")
+        || trimmed.eq_ignore_ascii_case("courier new")
+        || Path::new(family).is_absolute()
+    {
         return true;
     }
     bundle
@@ -208,7 +209,7 @@ fn is_known_family(family: &str, bundle: &VerifiedFonts) -> bool {
         .iter()
         .chain(&bundle.mono_families)
         .chain(&bundle.math_families)
-        .any(|known| known.to_ascii_lowercase() == lower)
+        .any(|known| known.eq_ignore_ascii_case(trimmed))
 }
 
 pub(super) fn typst_font_preamble(bundle: &VerifiedFonts) -> String {

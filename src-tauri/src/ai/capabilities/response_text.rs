@@ -3,10 +3,7 @@ use serde::de::DeserializeOwned;
 pub(crate) fn strip_markdown_fences(raw: &str) -> &str {
     let trimmed = raw.trim();
     if let Some(rest) = trimmed.strip_prefix("```") {
-        let after_header = rest
-            .find('\n')
-            .map(|newline| &rest[newline + 1..])
-            .unwrap_or(rest);
+        let after_header = rest.split_once('\n').map_or(rest, |(_, tail)| tail);
         let body = after_header
             .trim_end()
             .strip_suffix("```")

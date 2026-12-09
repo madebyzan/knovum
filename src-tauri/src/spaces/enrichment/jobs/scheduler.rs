@@ -1,13 +1,13 @@
-use std::{collections::HashSet, sync::LazyLock, time::Duration};
+use std::{collections::HashSet, time::Duration};
 
 use serde::{de::IntoDeserializer, Deserialize, Serialize};
 use tauri::{ipc::Channel, AppHandle, Emitter};
 use tokio::{
-    sync::{Notify, OwnedSemaphorePermit},
+    sync::{Notify, SemaphorePermit},
     task::JoinSet,
 };
 
-static WAKE_SCHEDULER: LazyLock<Notify> = LazyLock::new(Notify::new);
+static WAKE_SCHEDULER: Notify = Notify::const_new();
 
 pub(crate) fn wake() {
     WAKE_SCHEDULER.notify_one();
@@ -208,7 +208,7 @@ async fn execute(
     pool: &sqlx::SqlitePool,
     job: super::job::EnrichmentJobState,
     target: Option<crate::ai::tasks::TaskTargetSelection>,
-    permit: OwnedSemaphorePermit,
+    permit: SemaphorePermit<'static>,
 ) -> Result<(), String> {
     let update = EnrichmentJobUpdate {
         job_id: job.id.clone(),

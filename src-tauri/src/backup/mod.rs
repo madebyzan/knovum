@@ -156,12 +156,12 @@ fn authorized_path<R: Runtime>(
         if metadata.file_type().is_symlink() {
             return Err("Selected source cannot be a symbolic link".into());
         }
-        raw.canonicalize().map_err(|error| error.to_string())
+        dunce::canonicalize(raw).map_err(|error| error.to_string())
     } else {
         let parent = raw
             .parent()
             .ok_or("Backup destination has no parent directory")?;
-        let parent = parent.canonicalize().map_err(|error| error.to_string())?;
+        let parent = dunce::canonicalize(parent).map_err(|error| error.to_string())?;
         Ok(parent.join(
             raw.file_name()
                 .ok_or("Backup destination has no filename")?,

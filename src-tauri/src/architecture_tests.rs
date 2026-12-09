@@ -23,17 +23,16 @@ fn src_root() -> PathBuf {
 }
 
 fn collect_rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(entries) = fs::read_dir(dir) else {
-        return;
-    };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if path.is_dir() {
-            collect_rs_files(&path, out);
-        } else if path.extension().and_then(|e| e.to_str()) == Some("rs") {
-            out.push(path);
-        }
-    }
+    out.extend(
+        walkdir::WalkDir::new(dir)
+            .into_iter()
+            .filter_map(Result::ok)
+            .filter(|entry| {
+                !entry.file_type().is_dir()
+                    && entry.path().extension().and_then(|e| e.to_str()) == Some("rs")
+            })
+            .map(walkdir::DirEntry::into_path),
+    );
 }
 
 /// `Path` renders with `\` on Windows; normalize to `/` so literal prefix/segment

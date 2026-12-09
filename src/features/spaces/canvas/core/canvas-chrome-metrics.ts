@@ -13,7 +13,7 @@ const RELATION_LABEL_CLEARANCE = 24;
 
 export function canvasChromeMetrics(zoom: number) {
   const screenPixelsToCanvasUnits = (pixels: number) => pixels / zoom;
-  const displayScale = Math.min(Math.max(zoom, 0) / CANVAS_REFERENCE_ZOOM, 1);
+  const displayScale = clamp(zoom / CANVAS_REFERENCE_ZOOM, 0, 1);
   const visualScale = Math.sqrt(displayScale);
   const resizeScreenDiameter = Math.max(RESIZE_HANDLE_MIN_DIAMETER, RESIZE_HANDLE_DIAMETER * visualScale);
   const resizeScreenStrokeWidth = 1 + 0.5 * visualScale;

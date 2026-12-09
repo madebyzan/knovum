@@ -22,12 +22,18 @@ pub(crate) async fn prepare(
     let state = app.state::<ExtensionState>();
     let _guard = state.content_lock.lock().await;
     let pool = database::pool(app).await?;
+    let (all_plugins, all_skills, all_connectors, all_connections) = tokio::try_join!(
+        super::plugins::list(&pool),
+        super::skills::list(&pool),
+        super::connectors::definitions::list(&pool),
+        super::mcp::connections::list(&pool),
+    )?;
     let (selection, plugins) = selection::resolve(
         selection,
-        &super::plugins::list(&pool).await?,
-        &super::skills::list(&pool).await?,
-        &super::connectors::definitions::list(&pool).await?,
-        &super::mcp::connections::list(&pool).await?,
+        &all_plugins,
+        &all_skills,
+        &all_connectors,
+        &all_connections,
     )?;
     let mut snapshot = AgentExtensionSnapshot {
         plugins,

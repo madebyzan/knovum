@@ -20,7 +20,7 @@ pub(super) fn require_source(source: &Path, expected_byte_length: u64) -> Result
     if expected_byte_length == 0 {
         return Err("Voice reference source is empty".into());
     }
-    let source = source.canonicalize().map_err(|error| error.to_string())?;
+    let source = dunce::canonicalize(source).map_err(|error| error.to_string())?;
     let metadata = fs::symlink_metadata(&source).map_err(|error| error.to_string())?;
     if !metadata.is_file()
         || metadata.file_type().is_symlink()
@@ -79,12 +79,9 @@ pub(crate) async fn persist_reference(
     }
     let directory = assets::asset_directory(app)?.join("voices");
     fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
-    let root = assets::asset_directory(app)?
-        .canonicalize()
-        .map_err(|error| error.to_string())?;
-    let directory = directory
-        .canonicalize()
-        .map_err(|error| error.to_string())?;
+    let root =
+        dunce::canonicalize(assets::asset_directory(app)?).map_err(|error| error.to_string())?;
+    let directory = dunce::canonicalize(&directory).map_err(|error| error.to_string())?;
     if !directory.starts_with(&root) {
         return Err("Voice assets directory leaves managed storage".into());
     }

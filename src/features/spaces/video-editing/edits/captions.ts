@@ -1,4 +1,4 @@
-import { clamp, sortBy, sumBy } from "es-toolkit";
+import { clamp, compact, sortBy, sumBy } from "es-toolkit";
 
 import type { SubtitleCue } from "../../media/subtitle-codec";
 import type { VideoMaterialNode } from "../material";
@@ -58,7 +58,7 @@ export function splitCaptionText(raw: string): string[] {
     cursor = cut;
     while (cursor < chars.length && chars[cursor] === " ") cursor += 1;
   }
-  return chunks.filter(Boolean);
+  return compact(chunks);
 }
 
 function projectClipCaptions(

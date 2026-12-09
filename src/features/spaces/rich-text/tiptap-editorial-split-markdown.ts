@@ -1,4 +1,5 @@
 import type { JSONContent, MarkdownParseHelpers, MarkdownRendererHelpers, MarkdownToken } from "@tiptap/core";
+import { compact } from "es-toolkit";
 
 import {
   formatSplitDirectiveHeader,
@@ -91,6 +92,6 @@ export const editorialSplitMarkdownSpec = {
     const src = String(node.attrs?.src ?? "");
     const imgLine = src ? `![${escapeMarkdownAlt(String(node.attrs?.alt ?? ""))}](${src})` : "";
     const prose = helpers.renderChildren(node.content ?? [], "\n\n").trim();
-    return `${header}\n${[imgLine, prose].filter(Boolean).join("\n\n")}\n:::`;
+    return `${header}\n${compact([imgLine, prose]).join("\n\n")}\n:::`;
   },
 };

@@ -1,3 +1,4 @@
+import { clamp } from "es-toolkit";
 import type { CSSProperties } from "vue";
 
 const VIEWPORT_MARGIN = 12;
@@ -19,8 +20,9 @@ export function positionAnchorRect(
   const viewportWidth = globalThis.innerWidth || 1280;
   const viewportHeight = globalThis.innerHeight || 800;
   const centerX = rect.left + rect.width / 2;
-  const left = Math.min(
-    Math.max(VIEWPORT_MARGIN, centerX - options.width / 2),
+  const left = clamp(
+    centerX - options.width / 2,
+    VIEWPORT_MARGIN,
     Math.max(VIEWPORT_MARGIN, viewportWidth - options.width - VIEWPORT_MARGIN),
   );
   if (rect.top < options.topFlipThreshold) {

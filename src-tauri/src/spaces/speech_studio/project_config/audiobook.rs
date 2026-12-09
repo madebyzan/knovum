@@ -90,11 +90,15 @@ pub(super) fn validate(config: &AudiobookOutputConfig) -> Result<(), String> {
             return Err("WAV audiobook output cannot embed a book cover; choose MP3 or M4B".into());
         }
         if cover.asset_path.is_empty()
-            || cover.source_revision.len() != 71
-            || !cover.source_revision.starts_with("sha256:")
-            || !cover.source_revision[7..]
-                .bytes()
-                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+            || !cover
+                .source_revision
+                .strip_prefix("sha256:")
+                .is_some_and(|hex| {
+                    hex.len() == 64
+                        && hex
+                            .bytes()
+                            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+                })
         {
             return Err(
                 "Audiobook cover requires a managed asset and exact content revision".into(),

@@ -1,3 +1,4 @@
+import { compact } from "es-toolkit";
 import { search } from "fast-fuzzy";
 
 import type { EditorContextReference } from "../../../shared/contracts/generated/ai/EditorContextReference";
@@ -30,7 +31,7 @@ function objectExcerpt(data: SpaceKnowledgeObjectPayload): string {
   const details = Object.entries(data.properties)
     .filter(([, value]) => value !== null && String(value).trim() !== "")
     .map(([key, value]) => `${key}: ${String(value)}`);
-  return compactText([data.summary, ...details].filter(Boolean).join("\n"));
+  return compactText(compact([data.summary, ...details]).join("\n"));
 }
 
 const EXCERPT_BY_KIND: Partial<Record<SpaceNodeKind, (data: SpaceNodePayload) => string>> = {

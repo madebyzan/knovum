@@ -86,9 +86,9 @@ async fn read(
                     return Err("remote-marketplace-cannot-reference-local-files".into());
                 };
                 super::super::content::validate_path(path)?;
-                let root = std::fs::canonicalize(root).map_err(|error| error.to_string())?;
+                let root = dunce::canonicalize(root).map_err(|error| error.to_string())?;
                 let candidate =
-                    std::fs::canonicalize(root.join(&*path)).map_err(|error| error.to_string())?;
+                    dunce::canonicalize(root.join(&*path)).map_err(|error| error.to_string())?;
                 if !candidate.starts_with(&root) {
                     return Err("marketplace-release-path-escapes-root".into());
                 }
