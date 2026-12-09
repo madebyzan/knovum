@@ -147,7 +147,11 @@ export function canSplitTextAt(item: VideoTextOverlay, atMs: number): boolean {
 }
 
 /** Splits a caption at the playhead, dividing text proportionally near a word/punctuation break. */
-export function splitTextOverlayAt(project: VideoEditProject, overlayId: string, atMs: number): VideoEditProject {
+export function splitTextOverlayAt(
+  project: VideoEditProject,
+  overlayId: string,
+  atMs: number,
+): VideoEditProject {
   const item = project.textTrack.items.find((candidate) => candidate.id === overlayId);
   const at = Math.round(atMs);
   if (!item || !canSplitTextAt(item, at)) return project;

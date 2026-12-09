@@ -106,7 +106,10 @@ export interface ProcessTimelineMetrics {
   readonly isThinkingNow: boolean;
 }
 
-export function summarizeProcessBlocks(blocks: readonly TimelineBlock[], active: boolean): ProcessTimelineMetrics {
+export function summarizeProcessBlocks(
+  blocks: readonly TimelineBlock[],
+  active: boolean,
+): ProcessTimelineMetrics {
   const thoughts = blocks.filter(
     (b): b is Extract<TimelineBlock, { kind: "thinking" }> => b.kind === "thinking",
   );

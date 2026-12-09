@@ -55,7 +55,11 @@ export function updateTextStyle(
 }
 
 /** Moves a text block in time while keeping its length. */
-export function moveTextOverlay(project: VideoEditProject, overlayId: string, startMs: number): VideoEditProject {
+export function moveTextOverlay(
+  project: VideoEditProject,
+  overlayId: string,
+  startMs: number,
+): VideoEditProject {
   const item = project.textTrack.items.find((candidate) => candidate.id === overlayId);
   if (!item) return project;
   const length = item.endMs - item.startMs;

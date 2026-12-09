@@ -101,7 +101,9 @@ function speakerFor(index: number) {
 watch(activeVisibleIndex, (index) => {
   if (autoFollow.value && index >= 0) virtualizer.value.scrollToIndex(index, { align: "center" });
 });
-const measureElement = createVirtualizedRowMeasurer(() => virtualizer.value, { measureZeroHeightRows: false });
+const measureElement = createVirtualizedRowMeasurer(() => virtualizer.value, {
+  measureZeroHeightRows: false,
+});
 async function remeasure() {
   await nextTick();
   requestAnimationFrame(() => virtualizer.value.measure());
