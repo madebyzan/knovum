@@ -1,4 +1,7 @@
 import { spawnSync } from "node:child_process";
+
+import { cargoEnvironment } from "./packaging-policy.mjs";
+
 // Consume Cargo's documented JSON artifacts instead of recreating its cache or guessing OUT_DIR.
 export function buildDesktopDependencies(repository, options) {
   const args = [
@@ -18,6 +21,7 @@ export function buildDesktopDependencies(repository, options) {
   if (options.explicitTarget) args.push("--target", options.triple);
   const buildOutput = spawnSync("cargo", args, {
     cwd: repository,
+    env: cargoEnvironment(repository),
     encoding: "utf8",
     stdio: ["ignore", "pipe", "inherit"],
     maxBuffer: 32 * 1024 ** 2,

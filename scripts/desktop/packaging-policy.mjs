@@ -49,6 +49,17 @@ export function readVersion(root) {
   return stableVersion(JSON.parse(read("package.json")).version);
 }
 
+export function readMacosDeploymentTarget(root) {
+  const config = JSON.parse(readFileSync(join(root, "src-tauri/tauri.conf.json"), "utf8"));
+  return requireValue(config.bundle?.macOS?.minimumSystemVersion, "bundle.macOS.minimumSystemVersion");
+}
+
+export function cargoEnvironment(root, env = process.env, platform = process.platform) {
+  if (platform !== "darwin") return env;
+  const deploymentTarget = env.MACOSX_DEPLOYMENT_TARGET?.trim() || readMacosDeploymentTarget(root);
+  return { ...env, MACOSX_DEPLOYMENT_TARGET: deploymentTarget };
+}
+
 export function validateReleaseTag(root, tag) {
   const version = readVersion(root);
   if (requireValue(tag, "Release tag") !== `v${version}`) throw new Error("Tag and package version differ");

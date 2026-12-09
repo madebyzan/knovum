@@ -10,8 +10,7 @@ on:
 # `pull_request_target` (restricted by default on public repositories) or checking out PR code.
 permissions:
   contents: read
-  issues: write
-  pull-requests: read
+  pull-requests: write
 
 concurrency:
   group: pull-request-labels-${{ github.event.workflow_run.head_repository.full_name || 'unknown' }}-${{ github.event.workflow_run.head_branch || github.event.workflow_run.id }}
