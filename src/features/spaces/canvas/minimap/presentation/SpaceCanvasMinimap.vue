@@ -80,7 +80,7 @@ const shellStyle = computed(() => ({
 }));
 
 const viewportProjection = computed(() => {
-  if (!visibility.value.showToggle || !editorSession.viewport.value || !transform.value) return undefined;
+  if (!visibility.value.showPanel || !editorSession.viewport.value || !transform.value) return undefined;
   return computeMinimapViewport(editorSession.viewport.value, props.hostSize, transform.value);
 });
 

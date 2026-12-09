@@ -1,4 +1,5 @@
 import { useVirtualizer } from "@tanstack/vue-virtual";
+import { useRafFn } from "@vueuse/core";
 import { computed, nextTick, onBeforeUnmount, shallowRef, watch, type ShallowRef } from "vue";
 
 import { createVirtualizedRowMeasurer } from "../model/media/measure-virtualized-row";
@@ -51,7 +52,15 @@ export function useConversationScroll(
     lastScrollTop = element.scrollTop;
   }
 
+  const tailScroll = useRafFn(
+    () => {
+      if (atTail.value) scrollToTail();
+    },
+    { immediate: false, once: true },
+  );
+
   function scrollToTail() {
+    tailScroll.pause();
     const element = scroller.value;
     if (element) {
       element.scrollTop = element.scrollHeight;
@@ -85,7 +94,7 @@ export function useConversationScroll(
     totalSize,
     () => {
       if (olderScrollHeight !== undefined || restorePending || !atTail.value) return;
-      scrollToTail();
+      tailScroll.resume();
     },
     { flush: "post" },
   );
@@ -107,8 +116,12 @@ export function useConversationScroll(
       }
       const startedNewTurn = live !== undefined && previous !== undefined && count > previous[0];
       if (!atTail.value && !startedNewTurn) return;
-      await nextTick();
-      scrollToTail();
+      if (startedNewTurn) {
+        await nextTick();
+        scrollToTail();
+      } else {
+        tailScroll.resume();
+      }
     },
     { immediate: true },
   );

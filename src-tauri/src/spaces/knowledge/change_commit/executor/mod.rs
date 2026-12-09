@@ -58,7 +58,8 @@ pub(super) async fn execute(
     links::add_provenance(tx, context, operations, &state).await?;
     if let Some((mut snapshot, revision, before)) = structure_change {
         structure::creation::append_content(&mut snapshot, &state.created_nodes, None)?;
-        structure::repository::save_in_transaction(tx, space_id, revision, &mut snapshot).await?;
+        structure::repository::save_in_transaction(tx, space_id, revision, None, &mut snapshot)
+            .await?;
         let after = structure::history::capture(tx, space_id, &snapshot).await?;
         structure::history::record(tx, space_id, &before, &after).await?;
     }

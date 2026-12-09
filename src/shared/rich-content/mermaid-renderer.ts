@@ -1,5 +1,6 @@
 import type mermaid from "mermaid";
 
+import { createLruCache } from "./lru-cache";
 import { parseSvgDimensions, type DiagramSize } from "./mermaid-viewport";
 
 export type MermaidRenderOutcome =
@@ -15,6 +16,9 @@ const SHADOW_STYLE_SCALED = [
   ":host { display: block; width: 100%; height: 100%; }",
   "svg { display: block; width: 100%; height: 100%; max-width: none; }",
 ].join("\n");
+
+const MAX_MERMAID_CACHE = 48;
+const mermaidSvgCache = createLruCache<string>(MAX_MERMAID_CACHE);
 
 let mermaidLoader: Promise<typeof mermaid> | null = null;
 let configuredTheme: "dark" | "light" | null = null;
@@ -110,6 +114,9 @@ export async function renderMermaidDiagram(code: string, dark: boolean): Promise
   const source = code.trim();
   if (!source) return { ok: true, svg: "" };
   const themeKey = dark ? "dark" : "light";
+  const cacheKey = `${themeKey}\0${source}`;
+  const cached = mermaidSvgCache.get(cacheKey);
+  if (cached !== undefined) return { ok: true, svg: cached };
   const id = `knovum-mermaid-${++renderCounter}`;
   try {
     const engine = await loadMermaidEngine();
@@ -136,6 +143,7 @@ export async function renderMermaidDiagram(code: string, dark: boolean): Promise
       configuredTheme = themeKey;
     }
     const rendered = await engine.render(id, source);
+    mermaidSvgCache.set(cacheKey, rendered.svg);
     return { ok: true, svg: rendered.svg };
   } catch (caught) {
     document.getElementById(`d${id}`)?.remove();

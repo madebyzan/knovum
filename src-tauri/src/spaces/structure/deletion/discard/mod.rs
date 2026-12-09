@@ -86,6 +86,7 @@ pub(crate) async fn discard_pending_content<R: Runtime>(
     )
     .await?;
     cleanup::delete_related(&mut tx, &relations, &provenance, &request.node_id).await?;
+    let before_snapshot = snapshot.clone();
     snapshot
         .structure
         .retain(|structure_node| structure_node.id() != structure_node_id);
@@ -113,6 +114,7 @@ pub(crate) async fn discard_pending_content<R: Runtime>(
         &mut tx,
         &request.space_id,
         revision,
+        Some(&before_snapshot),
         &mut snapshot,
     )
     .await?;

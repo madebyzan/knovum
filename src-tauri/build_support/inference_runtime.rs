@@ -4,10 +4,6 @@ pub(crate) fn embed_manifest() {
         std::env::var_os("DEP_KNOVUM_INFERENCE_LIBRARIES_DIRECTORY")
             .expect("Cargo must build the compiled inference dependency"),
     );
-    println!(
-        "cargo:rustc-env=KNOVUM_INFERENCE_RUNTIME_DIRECTORY={}",
-        directory.display()
-    );
     let path = if std::env::var_os("CARGO_CFG_DEBUG_ASSERTIONS").is_some() {
         directory.join("inference-runtime-manifest.json")
     } else {

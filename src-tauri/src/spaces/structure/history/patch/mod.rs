@@ -14,7 +14,7 @@ use crate::spaces::structure::{repository::rows::StructureRow, RelationColor, St
 
 mod state;
 
-pub(crate) use state::{capture_state, HistoryState};
+pub(crate) use state::{capture_state, capture_state_preserving_relations, HistoryState};
 
 /// One row: `None` means the row was absent from the Space on that side of the edit.
 #[derive(Clone, Deserialize, Serialize)]

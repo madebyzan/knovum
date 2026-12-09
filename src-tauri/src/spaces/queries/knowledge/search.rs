@@ -3,6 +3,17 @@ use sqlx::Row;
 
 use crate::spaces::db;
 
+/// Matches the `spaces_current_knowledge_chunks` view predicate while allowing FTS5 to join
+/// `spaces_knowledge_chunks` directly by integer `rowid` with a single `spaces_nodes` join.
+const CURRENT_CHUNK_PREDICATE: &str = "\
+    (c.origin = 'node' \
+     OR (c.origin = 'derived' AND c.source_revision = COALESCE(json_extract(n.data, '$.knowledgeRevision'), '')) \
+     OR (c.origin IN ('source', 'media') AND c.source_revision = COALESCE(json_extract(n.data, '$.sourceRevision'), '')))";
+
+fn is_trigram_exact(terms: &[String]) -> bool {
+    terms.iter().all(|term| term.chars().count() >= 3)
+}
+
 pub(super) async fn search_space(
     pool: &sqlx::SqlitePool,
     space_id: String,
@@ -12,7 +23,7 @@ pub(super) async fn search_space(
 ) -> Result<Vec<Value>, String> {
     if let Some(fts_query) = fts_query {
         let fts_rows = search_fts(pool, space_id.clone(), fts_query, node_ids.clone()).await?;
-        if !fts_rows.is_empty() || terms.is_empty() {
+        if !fts_rows.is_empty() || terms.is_empty() || is_trigram_exact(&terms) {
             return Ok(fts_rows);
         }
     }
@@ -25,23 +36,23 @@ pub(super) async fn search_global(
     terms: Vec<String>,
 ) -> Result<Vec<Value>, String> {
     if let Some(fts_query) = fts_query {
-        let rows = sqlx::query(
+        let mut sql = sqlx::QueryBuilder::<sqlx::Sqlite>::new(
             "SELECT c.id AS chunk_id, c.node_id, n.kind AS node_kind, \
              json_extract(n.data, '$.title') AS node_title, c.kind AS chunk_kind, c.source_revision, c.locator, c.text, c.metadata, \
              snippet(spaces_knowledge_fts, 3, '‹', '›', ' … ', 28) AS snippet, \
              bm25(spaces_knowledge_fts) AS rank, s.id AS space_id, s.title AS space_title \
              FROM spaces_knowledge_fts \
-             JOIN spaces_current_knowledge_chunks c ON c.id = spaces_knowledge_fts.chunk_id \
+             JOIN spaces_knowledge_chunks c ON c.rowid = spaces_knowledge_fts.rowid \
              JOIN spaces_nodes n ON n.id = c.node_id AND n.space_id = c.space_id \
              JOIN spaces s ON s.id = c.space_id \
-             WHERE s.archived_at IS NULL AND n.deleted_at IS NULL AND spaces_knowledge_fts MATCH ? \
-             ORDER BY rank LIMIT 80",
-        )
-        .bind(fts_query)
-        .fetch_all(pool)
-        .await
-        .map_err(db::sql_error)?;
-        if !rows.is_empty() || terms.is_empty() {
+             WHERE s.archived_at IS NULL AND n.deleted_at IS NULL AND ",
+        );
+        sql.push(CURRENT_CHUNK_PREDICATE)
+            .push(" AND spaces_knowledge_fts MATCH ")
+            .push_bind(fts_query)
+            .push(" ORDER BY rank LIMIT 80");
+        let rows = sql.build().fetch_all(pool).await.map_err(db::sql_error)?;
+        if !rows.is_empty() || terms.is_empty() || is_trigram_exact(&terms) {
             return rows
                 .into_iter()
                 .map(decode_global_search_projection)
@@ -76,12 +87,14 @@ async fn search_fts(
          c.kind AS chunk_kind, c.source_revision, c.locator, c.text, c.metadata, \
          snippet(spaces_knowledge_fts, 3, '‹', '›', ' … ', 28) AS snippet, bm25(spaces_knowledge_fts) AS rank \
          FROM spaces_knowledge_fts \
-         JOIN spaces_current_knowledge_chunks c ON c.id = spaces_knowledge_fts.chunk_id \
+         JOIN spaces_knowledge_chunks c ON c.rowid = spaces_knowledge_fts.rowid \
          JOIN spaces_nodes n ON n.id = c.node_id AND n.space_id = c.space_id \
          WHERE spaces_knowledge_fts.space_id = ",
     );
     sql.push_bind(space_id)
-        .push(" AND n.deleted_at IS NULL AND spaces_knowledge_fts MATCH ")
+        .push(" AND n.deleted_at IS NULL AND ")
+        .push(CURRENT_CHUNK_PREDICATE)
+        .push(" AND spaces_knowledge_fts MATCH ")
         .push_bind(fts_query);
     append_json_in_filter(&mut sql, node_ids)?;
     sql.push(" ORDER BY rank LIMIT 80");

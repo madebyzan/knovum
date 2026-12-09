@@ -19,7 +19,11 @@ const VENDOR_CHUNKS = [
   ["/node_modules/mediabunny/", "vendor-mediabunny"],
 ] as const;
 
-function vendorChunk(id: string): string | undefined {
+const LOCALE_CHUNK_RE = /\/src\/locales\/([^/]+)\//;
+
+function resolveChunkName(id: string): string | undefined {
+  const localeMatch = LOCALE_CHUNK_RE.exec(id);
+  if (localeMatch) return `locale-${localeMatch[1]}`;
   // Shiki grammars and themes are per-language lazy chunks; grouping them would defeat loadLanguage().
   if (id.includes("/node_modules/@shikijs/langs/") || id.includes("/node_modules/@shikijs/themes/")) {
     return undefined;
@@ -54,12 +58,17 @@ export default defineConfig({
     target: "safari17",
     modulePreload: { polyfill: false },
     reportCompressedSize: false,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks(id) {
-          const localeMatch = /\/src\/foundation\/i18n\/locales\/([^/]+)\//.exec(id);
-          if (localeMatch) return `locale-${localeMatch[1]}`;
-          return vendorChunk(id);
+        // Keep shared framework runtime helpers (Vue, Vite preload helper) out of lazy feature vendor chunks.
+        codeSplitting: {
+          includeDependenciesRecursively: false,
+          groups: [
+            {
+              debugName: "knovum-chunks",
+              name: (id) => resolveChunkName(id),
+            },
+          ],
         },
       },
     },
@@ -149,7 +158,10 @@ export default defineConfig({
       "mermaid",
       "pdfjs-dist/legacy/build/pdf.mjs",
       "pdfjs-dist/legacy/web/pdf_viewer.mjs",
-      "shiki",
+      "shiki/core",
+      "shiki/langs",
+      "shiki/themes/github-light-default.mjs",
+      "shiki/themes/github-dark-default.mjs",
       "shiki/engine/javascript",
       "tauri-plugin-clipboard-api",
       "zod",

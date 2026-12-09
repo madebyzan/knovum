@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import { computed, provide, toRef } from "vue";
+import { computed, defineAsyncComponent, provide, shallowRef, toRef, watch } from "vue";
 import { RouterView, useRoute } from "vue-router";
 
 import { overlayScopeVisibleKey } from "../shared/contracts/overlay-scope-visibility";
 import type { WorkspaceDefinition } from "../shared/contracts/workspace-definition";
-import CommandPalette from "./commands/CommandPalette.vue";
-import KeyboardShortcutsModal from "./commands/KeyboardShortcutsModal.vue";
 import FeatureErrorBoundary from "./FeatureErrorBoundary.vue";
 import { useResponsiveSidebarGuard } from "./layout/use-responsive-sidebar-guard";
 import { useWorkspaceEdges } from "./layout/use-workspace-edges";
@@ -13,10 +11,17 @@ import WorkspaceLayout from "./layout/WorkspaceLayout.vue";
 import WorkspaceToolbar from "./layout/WorkspaceToolbar.vue";
 import { useShellController } from "./use-shell-controller";
 
+const CommandPalette = defineAsyncComponent(() => import("./commands/CommandPalette.vue"));
+const KeyboardShortcutsModal = defineAsyncComponent(() => import("./commands/KeyboardShortcutsModal.vue"));
+
 const props = defineProps<{ workspace: WorkspaceDefinition; workspaceActive: boolean }>();
 const emit = defineEmits<{ openSettings: [pane?: string] }>();
 const route = useRoute();
 const workspaceActive = toRef(props, "workspaceActive");
+const workspaceMounted = shallowRef(props.workspaceActive);
+watch(workspaceActive, (active) => {
+  if (active) workspaceMounted.value = true;
+});
 const {
   commandOpen,
   shortcutsOpen,
@@ -77,6 +82,7 @@ const edges = useWorkspaceEdges({
   </div>
   <!-- Preserve workspace geometry while an application destination covers it. -->
   <div
+    v-if="workspaceMounted"
     data-testid="workspace"
     class="workspace absolute inset-0 flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-surface-chrome transition-colors duration-220 ease-standard select-none"
     :class="{ 'opacity-0': !workspaceActive }"
@@ -111,8 +117,9 @@ const edges = useWorkspaceEdges({
       @close-sidebar-preview="closeSidebarPreview"
     />
   </div>
-  <CommandPalette v-model:open="commandOpen" :commands="commands" />
+  <CommandPalette v-if="commandOpen" v-model:open="commandOpen" :commands="commands" />
   <KeyboardShortcutsModal
+    v-if="shortcutsOpen"
     v-model:open="shortcutsOpen"
     :commands="commands"
     @open-settings="(pane) => emit('openSettings', pane)"

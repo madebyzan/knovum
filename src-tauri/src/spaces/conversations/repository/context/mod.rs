@@ -52,8 +52,8 @@ pub async fn build(
     Ok((!transcript.is_empty()).then_some(transcript))
 }
 
-pub(in crate::spaces::conversations) async fn load_history(
-    pool: &SqlitePool,
+pub(in crate::spaces::conversations) async fn load_history_in_transaction(
+    tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
     conversation_id: &str,
     branch_id: &str,
 ) -> Result<Vec<crate::agent_runtime::protocol::messages::AgentInputMessage>, String> {
@@ -61,7 +61,7 @@ pub(in crate::spaces::conversations) async fn load_history(
         AgentContentPart, AgentInputMessage, AgentInputRole,
     };
     let rows = sqlx::query("SELECT id,role,content FROM spaces_conversation_messages WHERE conversation_id=$1 AND branch_id=$2 AND role IN ('user','assistant') ORDER BY created_at,rowid")
-        .bind(conversation_id).bind(branch_id).fetch_all(pool).await.map_err(db::sql_error)?;
+        .bind(conversation_id).bind(branch_id).fetch_all(&mut **tx).await.map_err(db::sql_error)?;
     rows.into_iter()
         .map(|row| {
             let message = parse(row)?;

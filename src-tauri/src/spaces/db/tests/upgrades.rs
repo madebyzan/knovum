@@ -742,3 +742,40 @@ async fn upgrading_0_5_adds_wikilinks_index_and_relation_origin_default() {
     .await
     .expect("wikilinks table is ready");
 }
+
+#[tokio::test]
+async fn upgrading_0_5_1_adds_performance_indexes_without_altering_data() {
+    let pool = shipped(13).await;
+    for statement in [
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s','space','S',1,1)",
+        "INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) \
+         VALUES('n1','s','markdown',0,0,'{\"kind\":\"markdown\",\"title\":\"Notes\",\"knowledgeRevision\":\"k1\"}',1,1)",
+        "INSERT INTO spaces_conversations(id,space_id,title,created_at,updated_at) \
+         VALUES('c1','s','Chat',1,1)",
+        "INSERT INTO spaces_conversation_messages(id,conversation_id,branch_id,role,content,created_at) \
+         VALUES('m1','c1','c1','user','{\"parts\":[{\"type\":\"text\",\"text\":\"hi\"}],\"citations\":[]}',1)",
+    ] {
+        sqlx::query(statement)
+            .execute(&pool)
+            .await
+            .expect("fixture");
+    }
+
+    super::super::migrate(&pool).await.expect("upgrade");
+
+    assert_eq!(schema(&pool).await, schema(&super::migrated().await).await);
+    let plan: Vec<String> = sqlx::query(
+        "EXPLAIN QUERY PLAN SELECT id FROM spaces_conversation_messages \
+         WHERE conversation_id='c1' AND branch_id='c1' ORDER BY created_at DESC, rowid DESC LIMIT 100",
+    )
+    .fetch_all(&pool)
+    .await
+    .expect("query plan")
+    .into_iter()
+    .map(|row| sqlx::Row::get::<String, _>(&row, "detail"))
+    .collect();
+    assert!(
+        plan.iter().all(|detail| !detail.contains("TEMP B-TREE")),
+        "conversation pagination should use the branch_order index without a temp B-tree: {plan:?}"
+    );
+}

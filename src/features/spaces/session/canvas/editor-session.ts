@@ -11,6 +11,7 @@ import { snapshotSpaceSessionParticipants } from "../session-participants";
 
 const activeEditor = shallowRef<CanvasEditorPort>();
 const viewport = shallowRef<CanvasViewport>();
+const viewportZoom = shallowRef<number>();
 const EMPTY_SELECTION: CanvasSelectionSnapshot = {
   nodeIds: [],
   structureNodeIds: [],
@@ -33,6 +34,7 @@ const editorSession = {
   transitioning: readonly(transitioning),
   selection: readonly(selection),
   viewport,
+  zoom: readonly(viewportZoom),
   clearSelection: () => activeEditor.value?.clearSelection(),
   reveal: (nodeIds: readonly string[], mode: "ensure-visible" | "focus") =>
     activeEditor.value?.reveal(nodeIds, mode),
@@ -53,12 +55,14 @@ export function registerCanvasEditor(editor: CanvasEditorPort) {
   if (transitioning.value) suspendedEditor = editor;
   else activeEditor.value = editor;
   viewport.value = editor.getViewport();
+  viewportZoom.value = viewport.value?.zoom;
   selection.value = editor.getSelectionSnapshot();
   return () => {
     if (suspendedEditor === editor) suspendedEditor = undefined;
     if (activeEditor.value !== editor) return;
     activeEditor.value = undefined;
     viewport.value = undefined;
+    viewportZoom.value = undefined;
     selection.value = EMPTY_SELECTION;
     directManipulation.value = false;
     activeTextEditorNodeId.value = undefined;
@@ -71,6 +75,7 @@ export function updateCanvasSelectionProjection(value: CanvasSelectionSnapshot) 
 
 export function updateCanvasViewportProjection(value: CanvasViewport) {
   viewport.value = value;
+  if (viewportZoom.value !== value.zoom) viewportZoom.value = value.zoom;
 }
 
 export function updateCanvasDirectManipulationProjection(active: boolean) {

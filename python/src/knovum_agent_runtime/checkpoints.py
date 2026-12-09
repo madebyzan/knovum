@@ -6,6 +6,20 @@ from langgraph.checkpoint.base import CheckpointTuple
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
 
+async def latest_root_checkpoint_id(saver: AsyncSqliteSaver, thread_id: str) -> str | None:
+    """Reads the latest top-level checkpoint ID without deserializing checkpoint blobs."""
+    await saver.setup()
+    async with (
+        saver.lock,
+        saver.conn.execute(
+            "SELECT MAX(checkpoint_id) FROM checkpoints WHERE thread_id=? AND checkpoint_ns=''",
+            (thread_id,),
+        ) as cursor,
+    ):
+        row = await cursor.fetchone()
+    return str(row[0]) if row is not None and row[0] is not None else None
+
+
 async def latest_namespace_checkpoints(saver: AsyncSqliteSaver, thread_id: str) -> AsyncIterator[CheckpointTuple]:
     """Select namespace identities; the SDK loads each latest checkpoint and its pending writes."""
     await saver.setup()

@@ -27,7 +27,9 @@ pub async fn connect_feature_database<R: Runtime>(
         .path()
         .app_config_dir()
         .map_err(|error| error.to_string())?;
-    std::fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
+    tokio::fs::create_dir_all(&directory)
+        .await
+        .map_err(|error| error.to_string())?;
     let options = SqliteConnectOptions::new()
         .filename(directory.join(filename))
         .create_if_missing(true)
@@ -37,6 +39,7 @@ pub async fn connect_feature_database<R: Runtime>(
         .busy_timeout(Duration::from_secs(5))
         .pragma("cache_size", "-16384")
         .pragma("mmap_size", "268435456")
+        .pragma("journal_size_limit", "67108864")
         .pragma("temp_store", "MEMORY");
     SqlitePoolOptions::new()
         .max_connections(4)
@@ -51,8 +54,15 @@ pub async fn connect_feature_database<R: Runtime>(
 /// selective one exists. `analysis_limit` keeps the pass bounded, and `optimize` is a no-op when
 /// nothing changed, so this is safe to run on every start.
 pub async fn optimize(pool: &SqlitePool) {
+    let mut conn = match pool.acquire().await {
+        Ok(conn) => conn,
+        Err(error) => {
+            log::warn!("failed to acquire SQLite connection for planner optimization: {error}");
+            return;
+        }
+    };
     for statement in ["PRAGMA analysis_limit=400", "PRAGMA optimize"] {
-        if let Err(error) = sqlx::query(statement).execute(pool).await {
+        if let Err(error) = sqlx::query(statement).execute(&mut *conn).await {
             log::warn!("failed to refresh SQLite planner statistics: {error}");
         }
     }

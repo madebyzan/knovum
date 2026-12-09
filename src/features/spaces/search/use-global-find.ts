@@ -50,11 +50,13 @@ export function useGlobalFind(open: Ref<boolean>) {
     });
   }
 
+  const pendingDebounce = computed(() => query.value.trim() !== normalizedQuery.value);
+
   return {
     query,
     semanticSearch,
     matches: computed(() => (normalizedQuery.value ? (searchQuery.data.value ?? []) : [])),
-    searching: searchQuery.isFetching,
+    searching: computed(() => searchQuery.isFetching.value || pendingDebounce.value),
     failed: searchQuery.isError,
     retry: searchQuery.refetch,
     select,

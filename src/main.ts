@@ -35,15 +35,15 @@ async function start(): Promise<void> {
     });
   }
 
-  const [{ bootstrap }, { router }, { queryClient }] = await Promise.all([
+  const [{ bootstrap }, { router }, { queryClient }, { default: App }] = await Promise.all([
     import("./app/bootstrap"),
     import("./app/router"),
     import("./foundation/query/query-client"),
+    import("./KnovumApp.vue"),
   ]);
   const pinia = createPinia();
 
   document.documentElement.dataset.surface = "app";
-  const { default: App } = await import("./KnovumApp.vue");
   const app = createApp(App);
   app.config.errorHandler = (err, _instance, info) => {
     void logError(`Uncaught Vue application error (${info}): ${formatErrorDiagnostic(err)}`);

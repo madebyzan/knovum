@@ -47,11 +47,12 @@ export function createConversationSelection(input: ConversationSelectionInput) {
 
   async function loadSelection(conversationId: string, branchId: string) {
     const requestedSpaceId = input.spaceId.value;
-    const page = await listConversationMessages(conversationId, branchId);
+    const [page] = await Promise.all([
+      listConversationMessages(conversationId, branchId),
+      input.loadBranches(conversationId),
+    ]);
     if (input.selectedId.value !== conversationId || input.spaceId.value !== requestedSpaceId) return;
     input.messages.value = page;
-    await input.loadBranches(conversationId);
-    if (input.selectedId.value !== conversationId || input.spaceId.value !== requestedSpaceId) return;
     input.hasOlder.value = page.length === 100;
   }
 

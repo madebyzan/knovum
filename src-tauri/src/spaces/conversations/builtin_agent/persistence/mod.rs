@@ -24,7 +24,6 @@ pub(super) struct NewBuiltinAgentTaskState<'a> {
     pub target: &'a crate::ai::contracts::ModelExecutionTarget,
     pub profile: &'a crate::ai::models::profile::ModelProfile,
     pub messages: &'a [crate::agent_runtime::protocol::messages::AgentInputMessage],
-    pub history: &'a [crate::agent_runtime::protocol::messages::AgentInputMessage],
     pub now: i64,
 }
 
@@ -50,7 +49,6 @@ pub(super) async fn persist_task(
         target,
         profile,
         messages,
-        history,
         now,
     } = records;
     let mut tx = db::begin_write(pool).await?;
@@ -85,7 +83,8 @@ pub(super) async fn persist_task(
     )
     .await?;
     let mut inputs = if session.projection_checkpoint_id.is_none() {
-        history.to_vec()
+        repository::load_history_in_transaction(&mut tx, &ids.conversation_id, &ids.branch_id)
+            .await?
     } else {
         Vec::new()
     };

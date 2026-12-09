@@ -59,9 +59,14 @@ pub(in crate::spaces) async fn insert_many_in_transaction(
         request.target_parent_id.as_deref(),
     )?;
     insert_rows_in_transaction(tx, &request.space_id, &request.nodes, now).await?;
-    let edit_revision =
-        structure::repository::save_in_transaction(tx, &request.space_id, revision, &mut snapshot)
-            .await?;
+    let edit_revision = structure::repository::save_in_transaction(
+        tx,
+        &request.space_id,
+        revision,
+        None,
+        &mut snapshot,
+    )
+    .await?;
     structure::portal_integrity::validate_structure_targets(tx, &[&request.space_id]).await?;
     let after = structure::history::capture(tx, &request.space_id, &snapshot).await?;
     structure::history::record(tx, &request.space_id, &before, &after).await?;

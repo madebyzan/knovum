@@ -47,8 +47,7 @@ class ExecutionContext:
             interrupt({"type": "pause", "runId": self.identity.run_id})
 
     async def checkpoint_id(self) -> str | None:
-        state = await self.graph.aget_state({"configurable": {"thread_id": self.identity.thread_id}})
-        return state.config["configurable"].get("checkpoint_id")
+        return await self.projection.latest_checkpoint_id()
 
 
 class CheckpointState(AgentState):

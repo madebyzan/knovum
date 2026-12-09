@@ -51,7 +51,7 @@ pub(super) struct Frames {
 
 impl Frames {
     pub(super) fn new(output: impl AsyncRead + Unpin + Send + 'static) -> Self {
-        let (sender, receiver) = tokio::sync::mpsc::channel(8);
+        let (sender, receiver) = tokio::sync::mpsc::channel(256);
         let reader = tokio::spawn(async move {
             let mut reader = BufReader::new(output);
             loop {

@@ -46,22 +46,35 @@ export function startSpaceSessionLoad(context: SpaceSessionContext, spaceId: str
     return { complete: async () => (generation === context.runtime.openGeneration ? draft : undefined) };
   }
   context.runtime.pendingSpaceId = spaceId;
-  context.loading.value = true;
-  return { complete: () => loadSpaceSession(context, spaceId, generation) };
+  const retained = context.runtime.retained.get(spaceId)?.content;
+  if (!retained) context.loading.value = true;
+  // Begin fetching the target Space projection immediately so it overlaps with active-session flush.
+  const pendingProjection = retained ? undefined : loadSpaceSessionProjection(spaceId);
+  pendingProjection?.then(undefined, () => undefined);
+  return {
+    complete: () => loadSpaceSession(context, spaceId, generation, { retained, pendingProjection }),
+  };
 }
 
 async function loadSpaceSession(
   context: SpaceSessionContext,
   spaceId: string,
   generation: number,
+  source: {
+    retained: SpaceSessionContent | undefined;
+    pendingProjection: Promise<SpaceSessionContent> | undefined;
+  },
 ): Promise<SpaceSessionSwitch | undefined> {
   try {
-    const retained = context.runtime.retained.get(spaceId)?.content;
-    const content = retained ?? (await loadSpaceSessionProjection(spaceId));
+    const content =
+      source.retained ?? (await (source.pendingProjection ?? loadSpaceSessionProjection(spaceId)));
     if (generation !== context.runtime.openGeneration) return undefined;
     await markSpaceOpenedAndTrack(context, spaceId);
     if (generation !== context.runtime.openGeneration) return undefined;
-    return { apply: () => activateSpaceSession(context, spaceId, content), retained: Boolean(retained) };
+    return {
+      apply: () => activateSpaceSession(context, spaceId, content),
+      retained: Boolean(source.retained),
+    };
   } finally {
     if (generation === context.runtime.openGeneration) {
       context.runtime.pendingSpaceId = undefined;
@@ -132,7 +145,7 @@ export async function refreshSpace(context: SpaceSessionContext) {
  * Applies a reloaded list while keeping the object of every entry the reload found unchanged, so
  * only what changed re-renders and caches keyed by content identity stay warm.
  */
-function reconcileById<T extends { id: string }>(target: Ref<T[]>, next: readonly T[]) {
+export function reconcileById<T extends { id: string }>(target: Ref<T[]>, next: readonly T[]) {
   const currentById = new Map(target.value.map((entry) => [entry.id, entry]));
   const reconciled = next.map((entry) => {
     const current = currentById.get(entry.id);

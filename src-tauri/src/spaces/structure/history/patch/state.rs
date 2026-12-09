@@ -42,6 +42,21 @@ pub(crate) async fn capture_state(
     space_id: &str,
     snapshot: &SpaceStructureSnapshot,
 ) -> Result<HistoryState, String> {
+    let lifecycle_by_relation_id = relations(tx, space_id).await?;
+    capture_state_with_relations(snapshot, lifecycle_by_relation_id)
+}
+
+pub(crate) fn capture_state_preserving_relations(
+    snapshot: &SpaceStructureSnapshot,
+    previous: &HistoryState,
+) -> Result<HistoryState, String> {
+    capture_state_with_relations(snapshot, previous.lifecycle_by_relation_id.clone())
+}
+
+fn capture_state_with_relations(
+    snapshot: &SpaceStructureSnapshot,
+    lifecycle_by_relation_id: BTreeMap<String, RelationLifecycle>,
+) -> Result<HistoryState, String> {
     let mut layouts = snapshot
         .layouts
         .iter()
@@ -67,7 +82,7 @@ pub(crate) async fn capture_state(
             .iter()
             .map(|style| (style.relation_id.clone(), style.color.clone()))
             .collect(),
-        lifecycle_by_relation_id: relations(tx, space_id).await?,
+        lifecycle_by_relation_id,
     })
 }
 

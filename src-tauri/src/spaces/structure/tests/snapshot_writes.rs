@@ -18,7 +18,7 @@ async fn sibling_reordering_preserves_the_active_order_constraint() {
             {"kind":"section","structureNodeId":"second","position":{"x":0,"y":0},"size":{"width":300,"height":200},"collapsed":false}
         ], "relation_styles":[]
     })).unwrap();
-    repository::save_in_transaction(&mut tx, "space", 0, &mut snapshot)
+    repository::save_in_transaction(&mut tx, "space", 0, None, &mut snapshot)
         .await
         .unwrap();
     let mut reordered = snapshot;
@@ -27,7 +27,7 @@ async fn sibling_reordering_preserves_the_active_order_constraint() {
             *order = 1 - *order;
         }
     }
-    repository::save_in_transaction(&mut tx, "space", 1, &mut reordered)
+    repository::save_in_transaction(&mut tx, "space", 1, None, &mut reordered)
         .await
         .unwrap();
     let (loaded, _) = repository::load_in_transaction(&mut tx, "space")
@@ -52,7 +52,7 @@ async fn unchanged_snapshot_does_not_rewrite_structure_or_layouts() {
     let (mut snapshot, revision) = repository::load_in_transaction(&mut tx, "space")
         .await
         .unwrap();
-    repository::save_in_transaction(&mut tx, "space", revision, &mut snapshot)
+    repository::save_in_transaction(&mut tx, "space", revision, None, &mut snapshot)
         .await
         .unwrap();
     let writes: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM snapshot_writes")
@@ -66,7 +66,7 @@ async fn unchanged_snapshot_does_not_rewrite_structure_or_layouts() {
     {
         *title = "Renamed".into();
     }
-    repository::save_in_transaction(&mut tx, "space", revision + 1, &mut renamed)
+    repository::save_in_transaction(&mut tx, "space", revision + 1, None, &mut renamed)
         .await
         .unwrap();
     let writes: Vec<String> = sqlx::query_scalar("SELECT kind FROM snapshot_writes")
@@ -79,7 +79,7 @@ async fn unchanged_snapshot_does_not_rewrite_structure_or_layouts() {
     {
         position.x = 50.0;
     }
-    repository::save_in_transaction(&mut tx, "space", revision + 2, &mut renamed)
+    repository::save_in_transaction(&mut tx, "space", revision + 2, None, &mut renamed)
         .await
         .unwrap();
     let writes: Vec<String> = sqlx::query_scalar("SELECT kind FROM snapshot_writes")

@@ -95,8 +95,14 @@ async fn insert_structure(
         .execute(&mut **tx)
         .await
         .map_err(db::sql_error)?;
-    crate::spaces::structure::repository::save_in_transaction(tx, &request.space.id, 0, snapshot)
-        .await?;
+    crate::spaces::structure::repository::save_in_transaction(
+        tx,
+        &request.space.id,
+        0,
+        None,
+        snapshot,
+    )
+    .await?;
     Ok(())
 }
 

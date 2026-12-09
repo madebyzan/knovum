@@ -1,3 +1,5 @@
+use std::sync::Mutex;
+
 use tauri::{
     menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu, WINDOW_SUBMENU_ID},
     AppHandle, Emitter, Runtime,
@@ -6,6 +8,8 @@ use tauri::{
 use super::locale::{labels, MenuLabels};
 use crate::preferences::LocalePreference;
 mod state;
+
+static INSTALLED_LOCALE: Mutex<Option<LocalePreference>> = Mutex::new(None);
 
 const COMMAND_EVENT: &str = crate::foundation::tauri_events::COMMANDS_RUN;
 const CHECK_FOR_UPDATES_ID: &str = "application.check-for-updates";
@@ -39,6 +43,17 @@ const COMMAND_IDS: [&str; 12] = [
 ];
 
 pub fn build<R: Runtime>(app: &AppHandle<R>, locale: LocalePreference) -> tauri::Result<Menu<R>> {
+    let menu = build_for_locale(app, locale)?;
+    if let Ok(mut installed) = INSTALLED_LOCALE.lock() {
+        *installed = Some(locale);
+    }
+    Ok(menu)
+}
+
+fn build_for_locale<R: Runtime>(
+    app: &AppHandle<R>,
+    locale: LocalePreference,
+) -> tauri::Result<Menu<R>> {
     let labels = labels(locale).map_err(std::io::Error::other)?.menu;
     let menu = Menu::default(app)?;
     let check_for_updates = MenuItem::with_id(
@@ -153,6 +168,12 @@ fn remove_window_close_item<R: Runtime>(menu: &Menu<R>) -> tauri::Result<()> {
 }
 
 pub fn rebuild<R: Runtime>(app: &AppHandle<R>, locale: LocalePreference) -> tauri::Result<()> {
+    if INSTALLED_LOCALE
+        .lock()
+        .is_ok_and(|installed| *installed == Some(locale))
+    {
+        return Ok(());
+    }
     let workspace_state = state::read(app)?;
     app.set_menu(build(app, locale)?)?;
     state::write(app, workspace_state.0, workspace_state.1, workspace_state.2)?;

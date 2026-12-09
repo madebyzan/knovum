@@ -215,6 +215,7 @@ async fn enqueue(
     .execute(&mut **tx)
     .await
     .map_err(crate::spaces::db::sql_error)?;
+    super::scheduler::wake();
     Ok(())
 }
 

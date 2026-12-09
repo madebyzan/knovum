@@ -45,6 +45,13 @@ pub(crate) async fn capture(
     patch::capture_state(tx, space_id, snapshot).await
 }
 
+pub(crate) fn capture_preserving_relations(
+    snapshot: &SpaceStructureSnapshot,
+    previous: &HistoryState,
+) -> Result<HistoryState, String> {
+    patch::capture_state_preserving_relations(snapshot, previous)
+}
+
 pub(crate) async fn record(
     tx: &mut Transaction<'_, Sqlite>,
     space_id: &str,

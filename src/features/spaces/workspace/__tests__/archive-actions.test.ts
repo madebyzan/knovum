@@ -23,7 +23,7 @@ vi.mock("../../session/space-operations", () => ({
   unarchiveSpace: lifecycleRepository.unarchiveSpace,
 }));
 vi.mock("../../session/space-projection", () => ({
-  loadSpaceSessionProjection: vi.fn<() => unknown>(() => ({
+  loadSpaceSessionProjection: vi.fn<() => Promise<unknown>>(async () => ({
     nodes: [],
     scenes: [],
     relations: [],

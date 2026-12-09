@@ -3,6 +3,7 @@ import { defineAsyncComponent } from "vue";
 import { createRouter, createWebHashHistory } from "vue-router";
 import { toast } from "vue-sonner";
 
+import { normalizeSettingsPaneQuery } from "../features/settings/settings-route";
 import { commitSpacesNavigation } from "../features/spaces/space-startup";
 import { formatErrorDiagnostic, getErrorMessage } from "../foundation/errors/error-format";
 import { isApplicationLeaveCancelled } from "../shared/contracts/application-leave";
@@ -28,6 +29,11 @@ export const router = createRouter({
       path: "/settings",
       name: "settings",
       component: () => import("../features/settings/SettingsView.vue"),
+      beforeEnter: (to) => {
+        const { rawPane, pane } = normalizeSettingsPaneQuery(to.query.pane);
+        if (rawPane === pane) return true;
+        return { path: to.path, query: { ...to.query, pane }, replace: true };
+      },
       props: () => ({
         voiceLibraryComponent,
         extensionsComponent,

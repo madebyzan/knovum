@@ -46,6 +46,7 @@ class Server:
         self.lifetime = lifetime
         self.saver: AsyncSqliteSaver | None = None
         self.execution: Execution | None = None
+        self._execution_cleanup_registered = False
 
     async def dispatch(self, method: str, value: Any) -> Any:
         match method:
@@ -55,7 +56,11 @@ class Server:
                 if self.saver is None or (self.execution is not None and self.execution.task is not None):
                     raise HostRejected(-32000, "agent-runtime-not-ready")
                 request = parameters(AgentExecute, value)
-                from knovum_agent_runtime.execution import Execution
+                from knovum_agent_runtime.execution import Execution, close_execution_resources
+
+                if not self._execution_cleanup_registered:
+                    self.lifetime.push_async_callback(close_execution_resources)
+                    self._execution_cleanup_registered = True
 
                 self.execution = Execution(request, self.saver, self.peer)
                 observation = await self.execution.run()
@@ -104,6 +109,11 @@ class Server:
         path.parent.mkdir(parents=True, exist_ok=True)
         self.saver = await self.lifetime.enter_async_context(AsyncSqliteSaver.from_conn_string(str(path)))
         await self.saver.setup()
+        async with self.saver.lock:
+            await self.saver.conn.execute("PRAGMA synchronous=NORMAL")
+            await self.saver.conn.execute("PRAGMA busy_timeout=5000")
+            await self.saver.conn.execute("PRAGMA cache_size=-16384")
+            await self.saver.conn.execute("PRAGMA temp_store=MEMORY")
         # Pre-import the execution graph stack in the background so a warmed idle process is
         # immediately ready for Turn 1 without blocking the initialize handshake.
         asyncio.get_running_loop().call_soon(self._schedule_warm_imports)

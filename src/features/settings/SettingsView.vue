@@ -15,12 +15,13 @@ import ArchivedSpacesSettingsPane from "./archives/ArchivedSpacesSettingsPane.vu
 import BackupSettingsPane from "./backup/BackupSettingsPane.vue";
 import ExternalAgentsSettingsPane from "./external-agents/ExternalAgentsSettingsPane.vue";
 import LocalGatewaySettingsPane from "./local-gateway/LocalGatewaySettingsPane.vue";
-import { resolveSettingsPaneId, type SettingsPaneId } from "./navigation/settings-pane";
+import type { SettingsPaneId } from "./navigation/settings-pane";
 import { getSettingsDefinition } from "./navigation/settings-registry";
 import SettingsSidebar from "./navigation/SettingsSidebar.vue";
 import { useSettingsLeaveCoordinator } from "./navigation/use-settings-leave-coordinator";
 import NotificationsSettingsPane from "./notifications/NotificationsSettingsPane.vue";
 import ObjectStorageSettingsPane from "./object-storage/ObjectStorageSettingsPane.vue";
+import { normalizeSettingsPaneQuery } from "./settings-route";
 import ShortcutsSettingsPane from "./shortcuts/ShortcutsSettingsPane.vue";
 import UsageSettingsPane from "./usage/UsageSettingsPane.vue";
 
@@ -36,16 +37,12 @@ useSettingsLeaveCoordinator();
 // Settings is its own surface: overlays inside it must not follow the
 // workspace's active state, which the shell scope would otherwise hide.
 provide(overlayScopeVisibleKey, shallowRef(true));
-const activePane = computed<SettingsPaneId>(() => {
-  const value = Array.isArray(route.query.pane) ? route.query.pane[0] : route.query.pane;
-  return resolveSettingsPaneId(value) ?? "appearance";
-});
+const activePane = computed<SettingsPaneId>(() => normalizeSettingsPaneQuery(route.query.pane).pane);
 
 watch(
   () => route.query.pane,
   (value) => {
-    const rawPane = Array.isArray(value) ? value[0] : value;
-    const pane = resolveSettingsPaneId(rawPane) ?? "appearance";
+    const { rawPane, pane } = normalizeSettingsPaneQuery(value);
     if (rawPane !== pane) {
       void router.replace({ path: route.path, query: { ...route.query, pane } });
     }
@@ -127,15 +124,9 @@ function selectPane(pane: SettingsPaneId, setting?: string) {
               </h1>
               <div id="settings-header-actions" class="ml-auto" />
             </header>
-            <Transition
-              mode="out-in"
-              enter-active-class="animate-in fade-in-0 slide-in-from-right-1 duration-150 ease-standard motion-reduce:animate-none"
-              leave-active-class="animate-out fade-out-0 duration-100 ease-standard motion-reduce:animate-none"
-            >
-              <div :key="activePane" class="space-y-6">
-                <component :is="paneComponent" />
-              </div>
-            </Transition>
+            <div :key="activePane" class="space-y-6">
+              <component :is="paneComponent" />
+            </div>
           </div>
         </UiScrollArea>
         <UiScrollEdgeFade surface="canvas" top-class="h-8" bottom-class="h-12" />

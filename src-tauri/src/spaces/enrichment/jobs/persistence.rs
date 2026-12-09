@@ -139,7 +139,17 @@ async fn query_actionable(
            FROM spaces_enrichment_jobs WHERE ($1 IS NULL OR space_id=$1) \
          ) \
          SELECT r.id,r.space_id,r.node_id,r.job_type,r.status,r.source_revision,r.execution_target,r.attempts,r.error,r.created_at,r.updated_at, \
-           s.title AS space_title,n.kind AS node_kind,json_extract(n.data,'$.title') AS node_title,n.data \
+           s.title AS space_title,n.kind AS node_kind,json_extract(n.data,'$.title') AS node_title, \
+           json_object( \
+             'kind', n.kind, \
+             'processingState', json_extract(n.data,'$.processingState'), \
+             'sourceRevision', json_extract(n.data,'$.sourceRevision'), \
+             'previewPath', json_extract(n.data,'$.previewPath'), \
+             'origin', CASE WHEN json_extract(n.data,'$.origin.kind') IS NOT NULL \
+               THEN json_object('kind', json_extract(n.data,'$.origin.kind')) ELSE NULL END, \
+             'imageEdit', CASE WHEN n.kind='image' AND json_extract(n.data,'$.imageEdit') IS NOT NULL \
+               THEN json(json_extract(n.data,'$.imageEdit')) ELSE NULL END \
+           ) AS revision_data \
          FROM ranked r \
          JOIN spaces s ON s.id=r.space_id \
          JOIN spaces_nodes n ON n.space_id=r.space_id AND n.id=r.node_id AND n.deleted_at IS NULL \
@@ -154,7 +164,7 @@ async fn query_actionable(
     .map_err(db::sql_error)?;
     let mut actionable = Vec::new();
     for row in rows {
-        let data: String = row.try_get("data").map_err(db::sql_error)?;
+        let data: String = row.try_get("revision_data").map_err(db::sql_error)?;
         let data: serde_json::Value = serde_json::from_str(&data).map_err(db::json_error)?;
         let kind: String = row.try_get("job_type").map_err(db::sql_error)?;
         let kind: super::job::EnrichmentJobType =

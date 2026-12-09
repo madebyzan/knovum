@@ -7,7 +7,7 @@ mod messages;
 mod tasks;
 
 pub use context::build as build_context;
-pub(in crate::spaces::conversations) use context::load_history;
+pub(in crate::spaces::conversations) use context::load_history_in_transaction;
 pub use conversations::{
     archive, delete, ensure_branch_idle, ensure_conversation, list_conversations, rename, unarchive,
 };

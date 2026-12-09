@@ -50,7 +50,7 @@ pub(crate) fn resolve<R: Runtime>(app: &AppHandle<R>) -> Result<InferenceRuntime
     #[cfg(debug_assertions)]
     let (directory, executable) = {
         let _ = app;
-        let directory = PathBuf::from(env!("KNOVUM_INFERENCE_RUNTIME_DIRECTORY"));
+        let directory = PathBuf::from(knovum_inference_libraries::RUNTIME_DIRECTORY);
         let executable = std::env::current_exe()
             .map_err(|error| error.to_string())?
             .parent()

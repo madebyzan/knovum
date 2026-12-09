@@ -92,9 +92,12 @@ function reportContentHeight(height: number) {
       :default-alignment="textAlign"
       :typography-scale="typographyScale"
     />
-    <SpaceCanvasTextPlane v-if="editing" :scale="typographyScale" @content-height="reportContentHeight">
+    <SpaceCanvasTextPlane
+      v-if="editing && editor"
+      :scale="typographyScale"
+      @content-height="reportContentHeight"
+    >
       <EditorContent
-        v-if="editor"
         :editor="editor"
         class="w-full overflow-visible"
         @keydown.meta.enter.prevent="save"

@@ -37,13 +37,14 @@ class ModelBudget(AsyncCallbackHandler):
         context.boundary()
         request_id = str(run_id)
         await context.projection.commit()
+        checkpoint_id = context.projection.cursor or await context.checkpoint_id()
         await context.peer.request(
             "agentRuntime.admitModel",
             AgentModelAdmission(
                 identity=context.identity,
                 request_id=request_id,
                 purpose=self.purpose,
-                checkpoint_id=await context.checkpoint_id(),
+                checkpoint_id=checkpoint_id,
                 graph_namespace=(metadata or {}).get("langgraph_checkpoint_ns", ""),
             ),
         )

@@ -75,7 +75,7 @@ const selectionBarGap = computed(() => {
     singleNode,
     hasGroup,
     editorSession.selection.value.bounds,
-    editorSession.viewport.value?.zoom,
+    editorSession.zoom.value,
   );
 });
 </script>

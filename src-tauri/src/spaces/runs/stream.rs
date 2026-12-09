@@ -6,6 +6,7 @@
 //! streamed answer stays proportional to the answer, not to the number of chunks it arrived in.
 
 use std::future::Future;
+use std::time::Duration;
 
 use serde_json::Value;
 use sqlx::{Sqlite, SqlitePool, Transaction};
@@ -18,6 +19,8 @@ use crate::spaces::db;
 /// How many updates may queue before a producer is told it has outrun the recorder, and how
 /// many a single transaction may carry.
 const QUEUE_CAPACITY: usize = 128;
+const COALESCE_BATCH_LIMIT: usize = 64;
+const COALESCE_WINDOW: Duration = Duration::from_millis(150);
 
 /// An update larger than this is a runaway Agent, not an answer.
 const MAX_UPDATE_TEXT_BYTES: usize = 64 * 1024;
@@ -146,50 +149,101 @@ impl Stream {
     }
 }
 
-/// Opens a recorder for a Run's streamed updates. It lives until every producer is dropped.
-pub(crate) fn open<S: Sink>(pool: SqlitePool, run_id: String, sink: S) -> Stream {
-    let (updates, mut commands) = tokio::sync::mpsc::channel(QUEUE_CAPACITY);
-    tauri::async_runtime::spawn(async move {
-        let mut failure: Option<String> = None;
-        let mut queued = Vec::with_capacity(QUEUE_CAPACITY);
-        let mut batch = Vec::with_capacity(QUEUE_CAPACITY);
-        while commands.recv_many(&mut queued, QUEUE_CAPACITY).await > 0 {
-            for command in queued.drain(..) {
-                match command {
-                    Command::Record(streamed) => batch.push(streamed),
-                    Command::Flush(acknowledge) => {
-                        record_pending(&pool, &run_id, &sink, &mut batch, &mut failure).await;
-                        let _ = acknowledge.send(failure.take().map_or(Ok(()), Err));
-                    }
-                }
-            }
-            record_pending(&pool, &run_id, &sink, &mut batch, &mut failure).await;
-        }
-    });
-    Stream { updates }
+struct Recorder<S> {
+    pool: SqlitePool,
+    run_id: String,
+    sink: S,
+    failure: Option<String>,
+    batch: Vec<Streamed>,
+    announce: bool,
 }
 
-async fn record_pending<S: Sink>(
-    pool: &SqlitePool,
-    run_id: &str,
-    sink: &S,
-    batch: &mut Vec<Streamed>,
-    failure: &mut Option<String>,
-) {
-    if batch.is_empty() {
-        return;
+impl<S: Sink> Recorder<S> {
+    fn new(pool: SqlitePool, run_id: String, sink: S) -> Self {
+        Self {
+            pool,
+            run_id,
+            sink,
+            failure: None,
+            batch: Vec::with_capacity(QUEUE_CAPACITY),
+            announce: false,
+        }
     }
-    let recorded = record_batch(pool, run_id, sink, batch).await;
-    batch.clear();
-    match recorded {
-        Ok(()) => super::announce_change(),
-        Err(error) => {
-            log::error!("External Agent update failed: {error}");
-            if failure.is_none() {
-                *failure = Some(error);
+
+    async fn run(mut self, mut commands: tokio::sync::mpsc::Receiver<Command>) {
+        let mut queued = Vec::with_capacity(QUEUE_CAPACITY);
+        while self.recv_next(&mut commands, &mut queued).await {
+            for command in queued.drain(..) {
+                self.handle(command).await;
+            }
+        }
+        self.flush_pending(true).await;
+    }
+
+    async fn recv_next(
+        &mut self,
+        commands: &mut tokio::sync::mpsc::Receiver<Command>,
+        queued: &mut Vec<Command>,
+    ) -> bool {
+        if self.batch.is_empty() {
+            return commands.recv_many(queued, QUEUE_CAPACITY).await > 0;
+        }
+        match tokio::time::timeout(COALESCE_WINDOW, commands.recv_many(queued, QUEUE_CAPACITY))
+            .await
+        {
+            Ok(count) => count > 0,
+            Err(_) => {
+                self.flush_pending(self.announce).await;
+                true
             }
         }
     }
+
+    async fn handle(&mut self, command: Command) {
+        match command {
+            Command::Record(streamed) => {
+                let structural = !matches!(
+                    streamed.kind,
+                    RunEventKind::AgentThinking | RunEventKind::ExternalAgentMessage
+                );
+                self.announce |= structural;
+                self.batch.push(streamed);
+                if structural || self.batch.len() >= COALESCE_BATCH_LIMIT {
+                    self.flush_pending(self.announce).await;
+                }
+            }
+            Command::Flush(acknowledge) => {
+                self.flush_pending(true).await;
+                let _ = acknowledge.send(self.failure.take().map_or(Ok(()), Err));
+            }
+        }
+    }
+
+    async fn flush_pending(&mut self, announce: bool) {
+        self.announce = false;
+        if self.batch.is_empty() {
+            return;
+        }
+        let recorded = record_batch(&self.pool, &self.run_id, &self.sink, &self.batch).await;
+        self.batch.clear();
+        match recorded {
+            Ok(()) if announce => super::announce_change(),
+            Ok(()) => {}
+            Err(error) => {
+                log::error!("External Agent update failed: {error}");
+                if self.failure.is_none() {
+                    self.failure = Some(error);
+                }
+            }
+        }
+    }
+}
+
+/// Opens a recorder for a Run's streamed updates. It lives until every producer is dropped.
+pub(crate) fn open<S: Sink>(pool: SqlitePool, run_id: String, sink: S) -> Stream {
+    let (updates, commands) = tokio::sync::mpsc::channel(QUEUE_CAPACITY);
+    tauri::async_runtime::spawn(Recorder::new(pool, run_id, sink).run(commands));
+    Stream { updates }
 }
 
 async fn flush_thinking_event(

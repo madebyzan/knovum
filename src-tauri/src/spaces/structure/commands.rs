@@ -51,6 +51,7 @@ pub(crate) async fn execute_in_transaction(
         &request.command,
     )
     .await?;
+    let before_snapshot = snapshot.clone();
     let records_history = request.command.records_history();
     let before = if records_history {
         Some(history::capture(&mut *tx, &request.space_id, &snapshot).await?)
@@ -108,12 +109,17 @@ pub(crate) async fn execute_in_transaction(
         &mut *tx,
         &request.space_id,
         request.expected_edit_revision,
+        Some(&before_snapshot),
         &mut snapshot,
     )
     .await?;
     super::portal_integrity::validate_structure_targets(&mut *tx, &[&request.space_id]).await?;
     if let Some(before) = before {
-        let after = history::capture(&mut *tx, &request.space_id, &snapshot).await?;
+        let after = if plan.deletion.is_some() {
+            history::capture(&mut *tx, &request.space_id, &snapshot).await?
+        } else {
+            history::capture_preserving_relations(&snapshot, &before)?
+        };
         history::record(&mut *tx, &request.space_id, &before, &after).await?;
     }
     let receipt = SpaceEditReceipt {

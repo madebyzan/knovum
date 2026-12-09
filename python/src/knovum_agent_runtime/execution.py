@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from typing import Any, cast
 
 from langchain_core.messages import BaseMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
-from knovum_agent_runtime.composition import create_agent_graph
+from knovum_agent_runtime.composition import close_model_clients, create_agent_graph
 from knovum_agent_runtime.contracts.generated.control import (
     AgentExecute,
     AgentExecutionObservation,
@@ -19,6 +20,48 @@ from knovum_agent_runtime.control import ExecutionContext
 from knovum_agent_runtime.inputs import execution_input
 from knovum_agent_runtime.projection import ProjectionPublisher, reasoning_text, visible_text
 from knovum_agent_runtime.transport import Peer
+
+DELTA_COALESCE_SECONDS = 0.016
+
+
+async def close_execution_resources() -> None:
+    await close_model_clients()
+
+
+class _DeltaCoalescer:
+    """Coalesces consecutive streamed text/reasoning chunks for the same message within a short frame window."""
+
+    def __init__(self, peer: Peer, identity: Any) -> None:
+        self._peer = peer
+        self._identity = identity
+        self._method: str | None = None
+        self._message_id: str | None = None
+        self._chunks: list[str] = []
+        self._last_flush = time.monotonic()
+
+    async def push(self, method: str, message_id: str, chunk: str) -> None:
+        if self._method is not None and (self._method != method or self._message_id != message_id):
+            await self.flush()
+        self._method = method
+        self._message_id = message_id
+        self._chunks.append(chunk)
+        if time.monotonic() - self._last_flush >= DELTA_COALESCE_SECONDS:
+            await self.flush()
+
+    async def flush(self) -> None:
+        if self._method is None or self._message_id is None or not self._chunks:
+            return
+        method = self._method
+        message_id = self._message_id
+        text = "".join(self._chunks)
+        self._method = None
+        self._message_id = None
+        self._chunks.clear()
+        self._last_flush = time.monotonic()
+        await self._peer.notify(
+            method,
+            AgentContentDelta(identity=self._identity, message_id=message_id, text=text),
+        )
 
 
 class Execution:
@@ -44,7 +87,8 @@ class Execution:
             if previous.config["configurable"].get("checkpoint_id"):
                 await self.publisher.commit()
             await self.peer.request("agentRuntime.requireRecovery", self.request.identity)
-            inputs = await execution_input(self.request, self.graph)
+            inputs = await execution_input(self.request, self.graph, latest_state=previous)
+            deltas = _DeltaCoalescer(self.peer, self.request.identity)
             async for event in self.graph.astream(
                 inputs,
                 config,
@@ -61,18 +105,14 @@ class Execution:
                     if "knovum:model:main" in metadata.get("tags", []) and message.id:
                         thinking = reasoning_text(message)
                         if thinking:
-                            await self.peer.notify(
-                                "agentRuntime.reasoningDelta",
-                                AgentContentDelta(identity=self.request.identity, message_id=message.id, text=thinking),
-                            )
+                            await deltas.push("agentRuntime.reasoningDelta", message.id, thinking)
                         text = visible_text(message)
                         if text:
-                            await self.peer.notify(
-                                "agentRuntime.contentDelta",
-                                AgentContentDelta(identity=self.request.identity, message_id=message.id, text=text),
-                            )
+                            await deltas.push("agentRuntime.contentDelta", message.id, text)
                 elif mode == "updates":
+                    await deltas.flush()
                     await self.publisher.commit()
+            await deltas.flush()
             snapshot = await self.graph.aget_state(config)
             await self.publisher.commit()
             interrupts = [
