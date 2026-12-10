@@ -24,6 +24,9 @@ test("vendor target and debug aliases keep the Cargo and Tauri profiles aligned"
   const options = buildOptions(["-d", "--target=x86_64-apple-darwin"], "build", "x86_64-apple-darwin");
   assert.equal(options.profile, "dev");
   assert.equal(options.explicitTarget, true);
+  const cross = parseOptions(["--release", "--target=x86_64-apple-darwin"], "build", "aarch64-apple-darwin");
+  assert.equal(cross.target, "macos-x64");
+  assert.equal(cross.explicitTarget, true);
   assert.throws(
     () => buildOptions(["-t", "aarch64-apple-darwin"], "build", "x86_64-apple-darwin"),
     /native target host/,

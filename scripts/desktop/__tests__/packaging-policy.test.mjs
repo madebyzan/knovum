@@ -7,6 +7,7 @@ import { test } from "node:test";
 import {
   cargoEnvironment,
   httpsUrl,
+  macosArchitecture,
   platformSigningConfiguration,
   publicKey,
   readMacosDeploymentTarget,
@@ -147,4 +148,10 @@ test("macOS deployment target and Cargo env derive from tauri.conf.json", () => 
   } finally {
     rmSync(root, { recursive: true });
   }
+});
+
+test("macOS package targets map to the Mach-O architecture every executable must carry", () => {
+  assert.equal(macosArchitecture("macos-x64"), "x86_64");
+  assert.equal(macosArchitecture("macos-arm64"), "arm64");
+  assert.throws(() => macosArchitecture("windows-x64"), /Unsupported macOS package target/);
 });

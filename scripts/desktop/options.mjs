@@ -58,7 +58,9 @@ export function buildOptions(input, command, host = hostTriple()) {
   validateProfile(args, command, profile, production);
   const explicit = values.target;
   const triple = explicit ?? host;
-  if (triple !== host) throw new Error("Agent distributions must be built on their native target host");
+  const macosCrossCompile = host === "aarch64-apple-darwin" && triple === "x86_64-apple-darwin";
+  if (triple !== host && !macosCrossCompile)
+    throw new Error("Agent distributions must be built on their native target host");
   return {
     args,
     profile,

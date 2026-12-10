@@ -7,6 +7,7 @@ import { run } from "@tauri-apps/cli";
 import { prepareArtifacts, validatePackagedResources } from "./artifacts.mjs";
 import { lockedRunnerArguments } from "./options.mjs";
 import {
+  macosArchitecture,
   platformSigningConfiguration,
   readVersion,
   updaterConfiguration,
@@ -105,4 +106,19 @@ function verifyMacBundle(repository, bundle, evidence) {
   const app = join(bundle, "macos", `${read(repository, "src-tauri/tauri.conf.json").productName}.app`);
   validatePackagedResources(join(app, "Contents/Resources/resources"), repository, evidence);
   execFileSync("codesign", ["--verify", "--deep", "--strict", app], { stdio: "inherit" });
+  verifyMacArchitecture(app, evidence.target);
+}
+// Cross-compiling on Apple Silicon must never ship a host-architecture executable in the other DMG.
+function verifyMacArchitecture(app, target) {
+  const expected = macosArchitecture(target);
+  const executables = [
+    join(app, "Contents/MacOS", "knovum"),
+    join(app, "Contents/Resources/resources/agent-runtime/knovum-agent/knovum-agent"),
+    join(app, "Contents/Resources/resources/inference-runtime/bin/knovum-inference-worker"),
+  ];
+  for (const executable of executables) {
+    const architectures = execFileSync("lipo", ["-archs", executable], { encoding: "utf8" }).trim();
+    if (architectures !== expected)
+      throw new Error(`${executable} is ${architectures}, expected ${expected} for ${target}`);
+  }
 }

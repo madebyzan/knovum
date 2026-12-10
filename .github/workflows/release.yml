@@ -55,7 +55,7 @@ jobs:
             target: aarch64-apple-darwin
             platform: darwin-aarch64
             bundles: app,dmg
-          - os: macos-15-intel
+          - os: macos-15
             target: x86_64-apple-darwin
             platform: darwin-x86_64
             bundles: app,dmg
@@ -64,11 +64,15 @@ jobs:
             platform: windows-x86_64
             bundles: nsis
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 360
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Ensure Rosetta 2 for the x86_64 Python runtime on Apple Silicon
+        if: matrix.platform == 'darwin-x86_64'
+        shell: bash
+        run: arch -x86_64 /usr/bin/true 2>/dev/null || softwareupdate --install-rosetta --agree-to-license
       - uses: ./.github/actions/setup-rust-build
         with:
           cache: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}

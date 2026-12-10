@@ -100,3 +100,10 @@ export function validateReleaseArguments(args) {
     seen.add(name);
   }
 }
+
+/** Mach-O architecture a macOS package target must contain, as reported by `lipo -archs`. */
+export function macosArchitecture(target) {
+  const architecture = { "macos-x64": "x86_64", "macos-arm64": "arm64" }[target];
+  if (!architecture) throw new Error(`Unsupported macOS package target: ${target}`);
+  return architecture;
+}

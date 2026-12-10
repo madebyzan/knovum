@@ -5,11 +5,23 @@ import { join } from "node:path";
 import { copyTree, seal, verify } from "./resources.mjs";
 import { signCompiledFiles, verifyCompiledFiles } from "./signing.mjs";
 
-function uv(repository, args, env = process.env) {
+function uvEnvironment(options, env = process.env) {
+  const base = { ...env, UV_PYTHON_PREFERENCE: "only-managed" };
+  if (
+    options?.triple === "x86_64-apple-darwin" &&
+    process.platform === "darwin" &&
+    process.arch === "arm64"
+  ) {
+    return { ...base, UV_PYTHON: "cpython-3.11-macos-x86_64-none" };
+  }
+  return base;
+}
+
+function uv(repository, args, options, env = process.env) {
   execFileSync("uv", ["run", "--project", "python", "--group", "packaging", "--locked", ...args], {
     cwd: repository,
     stdio: "inherit",
-    env: { ...env, UV_PYTHON_PREFERENCE: "only-managed" },
+    env: uvEnvironment(options, env),
   });
 }
 export function prepareArtifacts(repository, options, cargo) {
@@ -56,17 +68,26 @@ export function prepareArtifacts(repository, options, cargo) {
       "python/.build/pyinstaller",
       "python/packaging/agent.spec",
     ],
+    options,
     { ...process.env, APPLE_SIGNING_IDENTITY: options.production ? process.env.APPLE_SIGNING_IDENTITY : "" },
   );
   const agent = join(resources, "agent-runtime/knovum-agent");
   if (options.target === "windows-x64")
     signCompiledFiles(agent, options.target, mode, { preserveMicrosoftRuntime: true });
-  uv(repository, ["python", "python/packaging/distribution.py", "--root", agent, "--target", options.target]);
-  uv(repository, [
-    "python",
-    "python/packaging/smoke.py",
-    join(agent, options.target === "windows-x64" ? "knovum-agent.exe" : "knovum-agent"),
-  ]);
+  uv(
+    repository,
+    ["python", "python/packaging/distribution.py", "--root", agent, "--target", options.target],
+    options,
+  );
+  uv(
+    repository,
+    [
+      "python",
+      "python/packaging/smoke.py",
+      join(agent, options.target === "windows-x64" ? "knovum-agent.exe" : "knovum-agent"),
+    ],
+    options,
+  );
   const agentManifest = readFileSync(join(agent, "agent-manifest.json"));
   return { inferenceManifest, mediaManifest, agentManifest };
 }
@@ -75,14 +96,18 @@ export function validatePackagedResources(resources, repository, options) {
   verify(join(resources, "bundled-runtime", options.target), "media-manifest.json", options.mediaManifest);
   const agent = join(resources, "agent-runtime/knovum-agent");
   // The trusted manifest is a build input outside the package being verified.
-  uv(repository, [
-    "python",
-    "python/packaging/distribution.py",
-    "--root",
-    agent,
-    "--verify-against",
-    join(repository, "src-tauri/resources/agent-runtime/knovum-agent/agent-manifest.json"),
-  ]);
+  uv(
+    repository,
+    [
+      "python",
+      "python/packaging/distribution.py",
+      "--root",
+      agent,
+      "--verify-against",
+      join(repository, "src-tauri/resources/agent-runtime/knovum-agent/agent-manifest.json"),
+    ],
+    options,
+  );
   if (!readFileSync(join(agent, "agent-manifest.json")).equals(options.agentManifest))
     throw new Error("Packaged Agent manifest differs from the controlled build");
   if (options.production) {
