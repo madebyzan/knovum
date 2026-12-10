@@ -37,7 +37,7 @@ jobs:
         env:
           TAG_NAME: ${{ github.ref_name }}
         run: |
-          node --input-type=module --eval 'import { validateReleaseTag } from "./scripts/desktop/packaging-policy.mjs"; validateReleaseTag(process.cwd(), process.env.TAG_NAME);'
+          node --input-type=module --eval 'import { validateReleaseTag } from "./scripts/desktop/packaging/release-policy.mjs"; validateReleaseTag(process.cwd(), process.env.TAG_NAME);'
 
   build:
     name: Package ${{ matrix.platform }}
