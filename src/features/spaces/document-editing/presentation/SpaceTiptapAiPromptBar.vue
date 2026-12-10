@@ -62,12 +62,7 @@ defineExpose({ inputEl });
       :attached="attachedReferences"
       @toggle="(candidate) => emit('toggleReference', candidate)"
     />
-    <AiExecutionTargetField
-      v-model="writingTarget"
-      purpose="writing"
-      compact
-      :show-when-single="false"
-    />
+    <AiExecutionTargetField v-model="writingTarget" purpose="writing" compact :show-when-single="false" />
     <UiIconButton
       v-if="isStreaming"
       data-testid="tiptap-ai-stop"

@@ -73,7 +73,12 @@ pub fn set_workspace_menu_state<R: Runtime>(
     menu::set_workspace_state(&app, state).map_err(|error| error.to_string())?;
 
     #[cfg(not(target_os = "macos"))]
-    let _ = (app, state.workspace_active, state.can_close, state.can_reopen);
+    let _ = (
+        app,
+        state.workspace_active,
+        state.can_close,
+        state.can_reopen,
+    );
 
     Ok(())
 }
