@@ -27,9 +27,11 @@ runs:
       if: runner.os == 'macOS'
       shell: bash
       run: |
-        target=$(node --input-type=module --eval 'import { readMacosDeploymentTarget } from "./scripts/desktop/packaging-policy.mjs"; process.stdout.write(readMacosDeploymentTarget(process.cwd()));')
+        target=$(node --input-type=module --eval 'import { readMacosDeploymentTarget } from "./scripts/desktop/toolchain-env.mjs"; process.stdout.write(readMacosDeploymentTarget(process.cwd()));')
         echo "MACOSX_DEPLOYMENT_TARGET=$target" >> "$GITHUB_ENV"
     - uses: ./.github/actions/setup-uv
+      with:
+        cache: ${{ inputs.cache }}
     - uses: arduino/setup-protoc@c65c819552d16ad3c9b72d9dfd5ba5237b9c906b # v3
       with:
         version: "32.1"

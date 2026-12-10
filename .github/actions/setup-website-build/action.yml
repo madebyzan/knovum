@@ -1,0 +1,13 @@
+name: Setup website build dependencies
+description: >
+  Install the Linux SVG and CJK font packages required by website/scripts/build_site.py
+  when rendering social preview cards.
+
+runs:
+  using: composite
+  steps:
+    - name: Install SVG rendering tools
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install --yes librsvg2-bin fonts-noto-cjk

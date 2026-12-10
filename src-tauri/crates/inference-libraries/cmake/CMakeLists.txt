@@ -9,7 +9,7 @@ endif()
 include(onnx.cmake)
 set(common -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX})
 if(APPLE)
-  list(APPEND common -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 -DCMAKE_OSX_ARCHITECTURES=${CMAKE_OSX_ARCHITECTURES} -DCMAKE_INSTALL_RPATH=@loader_path)
+  list(APPEND common -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 -DCMAKE_OSX_ARCHITECTURES=${CMAKE_OSX_ARCHITECTURES} -DCMAKE_SYSTEM_PROCESSOR=${CMAKE_OSX_ARCHITECTURES} -DCMAKE_INSTALL_RPATH=@loader_path)
 endif()
 # Suppliers nest their own ExternalProject trees and MSVC resolves intermediate files through the
 # 260-character path limit, so every supplier uses the shortest source/build layout CMake allows.
