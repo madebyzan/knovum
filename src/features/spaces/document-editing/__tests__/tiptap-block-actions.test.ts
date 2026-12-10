@@ -8,9 +8,9 @@ import {
   BlockKeyboardReorder,
   deleteTopLevelBlock,
   duplicateTopLevelBlock,
-  openSlashMenuBelow,
   moveTopLevelBlock,
   moveTopLevelBlockToIndex,
+  openSlashMenuBelow,
   selectTopLevelBlockText,
   turnTopLevelBlockInto,
 } from "../tiptap-block-actions";

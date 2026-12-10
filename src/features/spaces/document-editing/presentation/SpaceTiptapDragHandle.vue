@@ -11,8 +11,8 @@ import { DragGripIcon } from "../editor-icons";
 import {
   deleteTopLevelBlock,
   duplicateTopLevelBlock,
-  openSlashMenuBelow,
   moveTopLevelBlock,
+  openSlashMenuBelow,
   selectTopLevelBlockText,
   turnTopLevelBlockInto,
   type TurnIntoBlockKind,

@@ -97,7 +97,7 @@ export function partitionTurnTimeline(blocks: readonly TimelineBlock[], active: 
   return { process: blocks, finalBlocks: [], hasFinalAnswer: false };
 }
 
-export interface ProcessTimelineMetrics {
+export interface ProcessTimelineSnapshot {
   readonly thinkingCount: number;
   readonly totalThinkingSeconds: number;
   readonly toolCount: number;
@@ -109,7 +109,7 @@ export interface ProcessTimelineMetrics {
 export function summarizeProcessBlocks(
   blocks: readonly TimelineBlock[],
   active: boolean,
-): ProcessTimelineMetrics {
+): ProcessTimelineSnapshot {
   const thoughts = blocks.filter(
     (b): b is Extract<TimelineBlock, { kind: "thinking" }> => b.kind === "thinking",
   );

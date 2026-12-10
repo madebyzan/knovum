@@ -30,7 +30,7 @@ export async function registerSessionSpace(context: SpaceSessionContext, space: 
   context.spaces.value.push(space);
 }
 
-export async function recordSpaceOpened(context: SpaceSessionContext, spaceId: string) {
+export async function markSessionSpaceOpened(context: SpaceSessionContext, spaceId: string) {
   await markSpaceOpened(spaceId);
   const space = context.spaces.value.find((candidate) => candidate.id === spaceId);
   if (space) space.lastOpenedAt = Date.now();
