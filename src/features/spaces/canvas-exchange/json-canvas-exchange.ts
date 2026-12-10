@@ -39,7 +39,6 @@ export function createJsonCanvasExchangePort(options: JsonCanvasExchangeOptions)
   return {
     spaceId: options.spaceId,
     importJsonCanvas(sourcePath) {
-      // Each import commits against the edit revision the previous one produced.
       const imported = importTail.then(() => importDocument(options, sourcePath));
       importTail = imported.catch(() => undefined);
       return imported;

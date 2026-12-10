@@ -13,7 +13,6 @@ export interface SpaceImportPlacement {
 }
 
 export interface SpacePickerImportOptions {
-  /** Import a picked `.canvas` file as canvas content (at its stored coordinates) instead of as a resource. */
   allowJsonCanvas?: boolean;
 }
 

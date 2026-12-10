@@ -12,7 +12,6 @@ export interface CanvasExchangeExport {
 
 export interface CanvasExchangePort {
   readonly spaceId: string;
-  /** Imports into this port's Space and returns the ids of the nodes it added. */
   importJsonCanvas(sourcePath: string): Promise<string[]>;
   exportJsonCanvas(): Promise<CanvasExchangeExport>;
 }
