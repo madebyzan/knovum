@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 
 import type { IssuedGatewayClient } from "../../../../shared/contracts/generated/settings/IssuedGatewayClient";
 import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
-import GatewaySnippetsPanel from "./GatewaySnippetsPanel.vue";
+import GatewayClientSnippets from "./GatewayClientSnippets.vue";
 
 defineProps<{
   issued: IssuedGatewayClient;
@@ -42,7 +42,7 @@ const { t } = useI18n();
       </div>
     </div>
 
-    <GatewaySnippetsPanel
+    <GatewayClientSnippets
       :surface="issued.client.surface"
       :token="issued.token"
       :mcp-url="mcpUrl"

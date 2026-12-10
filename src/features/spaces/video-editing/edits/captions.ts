@@ -147,8 +147,12 @@ export function canSplitTextAt(item: VideoTextOverlay, atMs: number): boolean {
 }
 
 /** Splits a caption at the playhead, dividing text proportionally near a word/punctuation break. */
-export function splitTextOverlayAt(project: VideoEditProject, id: string, atMs: number): VideoEditProject {
-  const item = project.textTrack.items.find((candidate) => candidate.id === id);
+export function splitTextOverlayAt(
+  project: VideoEditProject,
+  overlayId: string,
+  atMs: number,
+): VideoEditProject {
+  const item = project.textTrack.items.find((candidate) => candidate.id === overlayId);
   const at = Math.round(atMs);
   if (!item || !canSplitTextAt(item, at)) return project;
   const ratio = (at - item.startMs) / (item.endMs - item.startMs);
@@ -175,14 +179,14 @@ export function splitTextOverlayAt(project: VideoEditProject, id: string, atMs: 
     text: secondText,
     style: { ...item.style },
   };
-  const items = project.textTrack.items.flatMap((c) => (c.id === id ? [head, tail] : [c]));
+  const items = project.textTrack.items.flatMap((c) => (c.id === overlayId ? [head, tail] : [c]));
   return commitProject({ ...project, textTrack: { items } });
 }
 
 /** Merges the selected caption with the chronologically next caption on the track. */
-export function mergeTextOverlayWithNext(project: VideoEditProject, id: string): VideoEditProject {
+export function mergeTextOverlayWithNext(project: VideoEditProject, overlayId: string): VideoEditProject {
   const ordered = sortBy(project.textTrack.items, [(item) => item.startMs, (item) => item.endMs]);
-  const index = ordered.findIndex((item) => item.id === id);
+  const index = ordered.findIndex((item) => item.id === overlayId);
   if (index < 0 || index >= ordered.length - 1) return project;
   const current = ordered[index]!;
   const next = ordered[index + 1]!;

@@ -4,7 +4,7 @@ import { toast } from "vue-sonner";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { ensureDraftSpace } from "./draft-space-actions";
 import { recordWorkbenchNavigation } from "./navigation-history";
-import { createAndTrackSpace } from "./space-creation";
+import { createSessionSpace } from "./space-creation";
 import { listSpaces } from "./space-operations";
 import {
   cancelPendingSpaceOpen,
@@ -44,7 +44,7 @@ export async function initializeSpaces(
   if (context.ready.value) return false;
   context.spaces.value = await listSpaces();
   const existing = context.spaces.value.find((space) => space.kind === "inbox");
-  const inbox = existing ?? (await createAndTrackSpace(context, inboxTitle, "inbox"));
+  const inbox = existing ?? (await createSessionSpace(context, inboxTitle, "inbox"));
   await syncInboxTitle(context, inboxTitle);
   await restoreWorkbench(context, inbox, restorePreviousWorkspace);
   context.ready.value = true;

@@ -1,6 +1,6 @@
 use tokio_util::sync::CancellationToken;
 
-use super::super::{UpdateMetadata, UpdateService, UpdateState};
+use super::super::{AppUpdater, UpdateMetadata, UpdateState};
 
 fn release() -> UpdateMetadata {
     UpdateMetadata {
@@ -10,8 +10,8 @@ fn release() -> UpdateMetadata {
     }
 }
 
-fn downloading() -> UpdateService {
-    let service = UpdateService::new(true);
+fn downloading() -> AppUpdater {
+    let service = AppUpdater::new(true);
     {
         let mut session = service.lock().unwrap();
         session.cancellation = Some(CancellationToken::new());
@@ -71,7 +71,7 @@ fn a_cancelled_transfer_returns_to_the_same_selected_release() {
 
 #[test]
 fn cancellation_and_completion_require_an_active_download() {
-    let service = UpdateService::new(true);
+    let service = AppUpdater::new(true);
     let mut session = service.lock().unwrap();
     assert!(session.cancel_download().is_err());
     assert!(session.complete_download(release(), Some(vec![1])).is_err());

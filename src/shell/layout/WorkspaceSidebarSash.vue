@@ -6,7 +6,7 @@ const props = defineProps<{
   controls: string;
   label: string;
   width: number;
-  geometry: { minSize: number; maxSize: number };
+  geometry: { minWidthPx: number; maxWidthPx: number };
 }>();
 const emit = defineEmits<{ resize: [value: number]; commit: [] }>();
 const { begin, dragging, end, keydown, move } = useSidebarResize({
@@ -32,8 +32,8 @@ const { begin, dragging, end, keydown, move } = useSidebarResize({
     :aria-controls="controls"
     :aria-label="label"
     :aria-valuenow="width"
-    :aria-valuemin="geometry.minSize"
-    :aria-valuemax="geometry.maxSize"
+    :aria-valuemin="geometry.minWidthPx"
+    :aria-valuemax="geometry.maxWidthPx"
     :data-dragging="dragging || undefined"
     tabindex="0"
     @keydown="keydown"

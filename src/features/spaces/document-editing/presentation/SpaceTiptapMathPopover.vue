@@ -48,7 +48,7 @@ function commitAndClose(refocus = true) {
   const trimmed = latex.value.trim();
   if (pos !== null) {
     finalizeMathNodeEdit(props.editor, pos, initialLatex.value, trimmed);
-    placeCursorAfterMathNode(props.editor, pos, Boolean(trimmed), refocus);
+    placeCursorAfterMathNode(props.editor, pos, { nodeKept: Boolean(trimmed), refocus });
   }
   emit("close");
 }

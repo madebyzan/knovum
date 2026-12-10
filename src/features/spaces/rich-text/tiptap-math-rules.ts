@@ -111,7 +111,7 @@ function insertBlockMathNode(
   return insertPos;
 }
 
-export function insertAndEditMath(
+export function insertMathNode(
   editor: Editor,
   kind: "inline" | "block",
   onEditMath?: (target: MathEditTarget) => void,
@@ -173,5 +173,5 @@ export function convertSelectionToInlineMath(
   if (!editor.isEditable || editor.isActive("codeBlock")) return false;
   const { from, to, empty } = editor.state.selection;
   const initialLatex = empty ? "" : editor.state.doc.textBetween(from, to, " ").trim();
-  return insertAndEditMath(editor, "inline", onEditMath, { initialLatex, range: { from, to } });
+  return insertMathNode(editor, "inline", onEditMath, { initialLatex, range: { from, to } });
 }

@@ -13,7 +13,7 @@ import { useCanvasSelectionProjection } from "../../canvas/host/use-canvas-selec
 import { isSpaceSemanticNode } from "../../model/knowledge/semantic-node";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { isSymmetricRelationKind } from "../../model/relations/relation";
-import { selectAndRevealSpaceNode } from "../../session/canvas/selection-actions";
+import { revealSpaceNode } from "../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../session/space-store";
 import { showSpaceRelationKindMenu } from "./relation-kind-menu";
 import SpaceRelationGroup from "./SpaceRelationGroup.vue";
@@ -53,7 +53,7 @@ function groupedRelations(direction: "symmetric" | "incoming" | "outgoing") {
 }
 
 function reveal(nodeId: string) {
-  selectAndRevealSpaceNode(nodeId);
+  revealSpaceNode(nodeId);
 }
 
 function editRelation(relationId: string) {

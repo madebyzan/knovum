@@ -65,16 +65,20 @@ export function finalizeMathNodeEdit(
   }
 }
 
-export function placeCursorAfterMathNode(editor: Editor, pos: number, kept: boolean, refocus: boolean) {
+export function placeCursorAfterMathNode(
+  editor: Editor,
+  pos: number,
+  options: { nodeKept: boolean; refocus: boolean },
+) {
   if (editor.isDestroyed) return;
   const updatedNode = editor.state.doc.nodeAt(pos);
   const afterPos = Math.min(
-    kept && updatedNode ? pos + updatedNode.nodeSize : pos,
+    options.nodeKept && updatedNode ? pos + updatedNode.nodeSize : pos,
     editor.state.doc.content.size,
   );
   const tr = editor.state.tr
     .setSelection(TextSelection.near(editor.state.doc.resolve(afterPos)))
     .setMeta("addToHistory", false);
   editor.view.dispatch(tr);
-  if (refocus) editor.commands.focus();
+  if (options.refocus) editor.commands.focus();
 }

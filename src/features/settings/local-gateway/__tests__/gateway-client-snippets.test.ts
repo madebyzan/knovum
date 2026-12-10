@@ -2,11 +2,11 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, onTestFinished } from "vitest";
 
 import { i18n } from "../../../../foundation/i18n/instance";
-import GatewaySnippetsPanel from "../presentation/GatewaySnippetsPanel.vue";
+import GatewayClientSnippets from "../presentation/GatewayClientSnippets.vue";
 
-describe("GatewaySnippetsPanel", () => {
-  it("switches Local Bridge panel between connection parameters and interactive API reference", async () => {
-    const wrapper = mount(GatewaySnippetsPanel, {
+describe("GatewayClientSnippets", () => {
+  it("switches Local Bridge view between connection parameters and interactive API reference", async () => {
+    const wrapper = mount(GatewayClientSnippets, {
       props: {
         surface: "local_bridge",
         token: "knv_gw_sampletoken",

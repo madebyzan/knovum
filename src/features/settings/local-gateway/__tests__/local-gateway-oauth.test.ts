@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 
 import { i18n } from "../../../../foundation/i18n/instance";
 import type { DecideOAuthAuthorizationRequest } from "../../../../shared/contracts/generated/settings/DecideOAuthAuthorizationRequest";
-import type { GatewayAuditEntry } from "../../../../shared/contracts/generated/settings/GatewayAuditEntry";
+import type { GatewayAuditEvent } from "../../../../shared/contracts/generated/settings/GatewayAuditEvent";
 import type { GatewayClient } from "../../../../shared/contracts/generated/settings/GatewayClient";
 import type { LocalGatewayChangeEvent } from "../../../../shared/contracts/generated/settings/LocalGatewayChangeEvent";
 import type { LocalGatewayStatus } from "../../../../shared/contracts/generated/settings/LocalGatewayStatus";
@@ -34,7 +34,7 @@ const operations = vi.hoisted(() => ({
   getLocalGatewayStatus: vi.fn<() => Promise<LocalGatewayStatus>>(),
   listGatewayClients: vi.fn<() => Promise<GatewayClient[]>>(),
   getGatewayPairingChallenge: vi.fn<() => Promise<PairingChallenge | null>>(),
-  listGatewayAuditLog: vi.fn<(limit?: number) => Promise<GatewayAuditEntry[]>>(),
+  listGatewayAuditLog: vi.fn<(limit?: number) => Promise<GatewayAuditEvent[]>>(),
   getPendingOAuthAuthorization: vi.fn<() => Promise<PendingOAuthAuthorization | null>>(),
   decideOAuthAuthorization:
     vi.fn<(request: DecideOAuthAuthorizationRequest) => Promise<PendingOAuthAuthorization | null>>(),

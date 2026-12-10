@@ -3,4 +3,4 @@ import type { GatewayAuditOperation } from "./GatewayAuditOperation";
 import type { GatewayAuditOutcome } from "./GatewayAuditOutcome";
 import type { GatewayClientSurface } from "./GatewayClientSurface";
 
-export type GatewayAuditEntry = { id: string, clientId: string | null, clientName: string, surface: GatewayClientSurface, operation: GatewayAuditOperation, spaceId: string | null, outcome: GatewayAuditOutcome, summary: string | null, createdAt: number, };
+export type GatewayAuditEvent = { id: string, clientId: string | null, clientName: string, surface: GatewayClientSurface, operation: GatewayAuditOperation, spaceId: string | null, outcome: GatewayAuditOutcome, summary: string | null, createdAt: number, };

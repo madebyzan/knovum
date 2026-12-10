@@ -3,7 +3,7 @@ import { ShieldCheck } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { GatewayAuditEntry } from "../../../../shared/contracts/generated/settings/GatewayAuditEntry";
+import type { GatewayAuditEvent } from "../../../../shared/contracts/generated/settings/GatewayAuditEvent";
 import type { GatewayAuditOperation } from "../../../../shared/contracts/generated/settings/GatewayAuditOperation";
 import type { GatewayAuditOutcome } from "../../../../shared/contracts/generated/settings/GatewayAuditOutcome";
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
@@ -17,7 +17,7 @@ import {
 import type { GatewaySpaceOption } from "../local-gateway-operations";
 
 const props = defineProps<{
-  entries: readonly GatewayAuditEntry[];
+  entries: readonly GatewayAuditEvent[];
   spaces: readonly GatewaySpaceOption[];
 }>();
 

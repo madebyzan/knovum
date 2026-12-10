@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { i18n } from "../../../../foundation/i18n/instance";
 import type { CreateGatewayClientRequest } from "../../../../shared/contracts/generated/settings/CreateGatewayClientRequest";
 import type { CreatePairingChallengeRequest } from "../../../../shared/contracts/generated/settings/CreatePairingChallengeRequest";
-import type { GatewayAuditEntry } from "../../../../shared/contracts/generated/settings/GatewayAuditEntry";
+import type { GatewayAuditEvent } from "../../../../shared/contracts/generated/settings/GatewayAuditEvent";
 import type { GatewayClient } from "../../../../shared/contracts/generated/settings/GatewayClient";
 import type { IssuedGatewayClient } from "../../../../shared/contracts/generated/settings/IssuedGatewayClient";
 import type { LocalGatewayChangeEvent } from "../../../../shared/contracts/generated/settings/LocalGatewayChangeEvent";
@@ -44,7 +44,7 @@ const operations = vi.hoisted(() => ({
     vi.fn<(request: CreatePairingChallengeRequest) => Promise<PairingChallenge>>(),
   getGatewayPairingChallenge: vi.fn<() => Promise<PairingChallenge | null>>(),
   cancelGatewayPairingChallenge: vi.fn<() => Promise<void>>(),
-  listGatewayAuditLog: vi.fn<(limit?: number) => Promise<GatewayAuditEntry[]>>(),
+  listGatewayAuditLog: vi.fn<(limit?: number) => Promise<GatewayAuditEvent[]>>(),
   clearGatewayAuditLog: vi.fn<() => Promise<void>>(),
   listSelectableGatewaySpaces: vi.fn<() => Promise<GatewaySpaceOption[]>>(),
 }));

@@ -3,14 +3,14 @@ import { computed, shallowRef, watch } from "vue";
 
 import type { TiptapJsonNode } from "../../../../model/tiptap-document";
 
-interface TextMetrics {
+interface TextMeasurementInput {
   content: TiptapJsonNode;
   width: number;
   fontSize: number;
   scale: number;
   alignment: string;
 }
-interface Measurement extends Omit<TextMetrics, "content"> {
+interface Measurement extends Omit<TextMeasurementInput, "content"> {
   fontEpoch: number;
   height: number;
 }
@@ -21,14 +21,14 @@ const useFontEpoch = createGlobalState(() => {
   return epoch;
 });
 
-export function useCanvasTextMeasurement(metrics: () => TextMetrics) {
+export function useCanvasTextMeasurement(input: () => TextMeasurementInput) {
   const fontEpoch = useFontEpoch();
   const cachedHeight = shallowRef<number>();
   watch(
-    () => ({ ...metrics(), fontEpoch: fontEpoch.value }),
+    () => ({ ...input(), fontEpoch: fontEpoch.value }),
     (current) => {
       const cached = measurementByContent.get(current.content);
-      cachedHeight.value = cached && sameMetrics(cached, current) ? cached.height : undefined;
+      cachedHeight.value = cached && sameMeasurementInput(cached, current) ? cached.height : undefined;
     },
     { immediate: true },
   );
@@ -36,14 +36,14 @@ export function useCanvasTextMeasurement(metrics: () => TextMetrics) {
     cachedHeight,
     required: computed(() => cachedHeight.value === undefined),
     record(height: number) {
-      const { content, ...current } = metrics();
+      const { content, ...current } = input();
       measurementByContent.set(content, { ...current, fontEpoch: fontEpoch.value, height });
       cachedHeight.value = height;
     },
   };
 }
 
-function sameMetrics(a: Measurement, b: Omit<Measurement, "height">) {
+function sameMeasurementInput(a: Measurement, b: Omit<Measurement, "height">) {
   return (
     a.width === b.width &&
     a.fontSize === b.fontSize &&

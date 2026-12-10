@@ -6,7 +6,7 @@ import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import type { SpaceQuickContextItem } from "../conversation-empty-guide";
 
 defineProps<{
-  items: readonly SpaceQuickContextItem[];
+  contextItems: readonly SpaceQuickContextItem[];
   totalCount: number;
 }>();
 
@@ -15,7 +15,7 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <section v-if="items.length > 0" class="border-t border-stroke-divider/70 py-3">
+  <section v-if="contextItems.length > 0" class="border-t border-stroke-divider/70 py-3">
     <div class="mb-1 flex items-center justify-between gap-2">
       <h3 class="text-caption font-medium text-fg-tertiary">
         {{ t("spaces.conversation.empty.contextHeading") }}
@@ -24,7 +24,7 @@ const { t } = useI18n();
     </div>
     <div class="space-y-0.5">
       <button
-        v-for="item in items"
+        v-for="item in contextItems"
         :key="item.nodeId"
         type="button"
         class="group -mx-1.5 flex h-interaction w-[calc(100%+0.75rem)] items-center gap-2 rounded-md px-1.5 text-left text-label transition-colors duration-100 hover:bg-surface-control-hover focus-visible:outline-2 focus-visible:outline-stroke-focus"

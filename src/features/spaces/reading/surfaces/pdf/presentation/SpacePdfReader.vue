@@ -7,7 +7,7 @@ import UiFindBar from "../../../../../../shared/ui/UiFindBar.vue";
 import UiOutlineRail from "../../../../../../shared/ui/UiOutlineRail.vue";
 import { sanitizeCitationLinkElements } from "../../../../model/knowledge/citation-trigger";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
-import { selectAndRevealSpaceNode } from "../../../../session/canvas/selection-actions";
+import { revealSpaceNode } from "../../../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../../../session/space-store";
 import { pdfBookmarksToOutlineItems, resolveActivePdfBookmarkId } from "../pdf-outline";
 import { createPdfReaderShortcutHandler } from "../pdf-reader-shortcuts";
@@ -173,7 +173,7 @@ watchDebounced(findQuery, (q) => findOpen.value && lifecycle.session.value?.find
           @promote-annotation="void pdfAnnotations.annotations.promoteToCanvasNote($event)"
           @remove-annotation="void pdfAnnotations.annotations.removeAnnotation($event)"
           @jump-link="pdfAnnotations.jumpLink"
-          @reveal-canvas="selectAndRevealSpaceNode($event, 'focus')"
+          @reveal-canvas="revealSpaceNode($event, 'focus')"
         />
         <div class="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <SpacePdfCanvasViewport

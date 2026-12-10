@@ -129,7 +129,7 @@ onMounted(async () => {
       v-model="remoteTarget"
       purpose="image-generation"
       compact
-      hide-when-single
+      :show-when-single="false"
       class="mb-3 w-56"
     />
     <SpaceImageObjectRemovalControls

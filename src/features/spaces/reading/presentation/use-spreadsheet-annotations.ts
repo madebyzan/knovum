@@ -101,7 +101,7 @@ export function useSpreadsheetAnnotations(options: SpreadsheetAnnotationOptions)
   }
 
   return {
-    items: annotations.annotations,
+    annotations: annotations.annotations,
     open,
     activeId,
     commentDraft,

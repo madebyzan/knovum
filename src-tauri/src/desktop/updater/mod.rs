@@ -9,14 +9,14 @@ use tauri_plugin_updater::{Error, UpdaterExt};
 
 use crate::foundation::app_error::AppError;
 pub use contracts::{UpdateFailure, UpdateMetadata, UpdateSnapshot, UpdateState};
-pub use state::UpdateService;
+pub use state::AppUpdater;
 
 pub(crate) fn setup(app: &AppHandle) -> tauri::Result<()> {
     let configured = app.config().plugins.0.contains_key("updater");
     if configured {
         app.plugin(tauri_plugin_updater::Builder::new().build())?;
     }
-    app.manage(UpdateService::new(configured));
+    app.manage(AppUpdater::new(configured));
     if configured {
         start_checks(app.clone());
     }
@@ -30,7 +30,7 @@ fn start_checks(app: AppHandle) {
         interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         loop {
             interval.tick().await;
-            let service = app.state::<UpdateService>();
+            let service = app.state::<AppUpdater>();
             if service
                 .snapshot()
                 .is_ok_and(|snapshot| snapshot.state.can_check())
@@ -44,19 +44,19 @@ fn start_checks(app: AppHandle) {
 }
 
 #[tauri::command]
-pub fn get_update_state(service: State<'_, UpdateService>) -> Result<UpdateSnapshot, AppError> {
+pub fn get_update_state(service: State<'_, AppUpdater>) -> Result<UpdateSnapshot, AppError> {
     Ok(service.snapshot()?)
 }
 
 #[tauri::command]
 pub async fn check_for_update(
     app: AppHandle,
-    service: State<'_, UpdateService>,
+    service: State<'_, AppUpdater>,
 ) -> Result<UpdateSnapshot, AppError> {
     check(&app, &service).await
 }
 
-async fn check(app: &AppHandle, service: &UpdateService) -> Result<UpdateSnapshot, AppError> {
+async fn check(app: &AppHandle, service: &AppUpdater) -> Result<UpdateSnapshot, AppError> {
     let _operation = service
         .operation
         .try_lock()
@@ -111,7 +111,7 @@ async fn check(app: &AppHandle, service: &UpdateService) -> Result<UpdateSnapsho
 #[tauri::command]
 pub async fn install_update(
     app: AppHandle,
-    service: State<'_, UpdateService>,
+    service: State<'_, AppUpdater>,
     version: String,
 ) -> Result<UpdateSnapshot, AppError> {
     install_update_impl(app, service, version).await
@@ -119,7 +119,7 @@ pub async fn install_update(
 
 async fn install_update_impl(
     app: AppHandle,
-    service: State<'_, UpdateService>,
+    service: State<'_, AppUpdater>,
     version: String,
 ) -> Result<UpdateSnapshot, AppError> {
     let _operation = service

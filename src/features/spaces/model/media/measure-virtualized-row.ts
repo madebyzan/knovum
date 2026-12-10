@@ -11,12 +11,13 @@ interface MeasurableRows {
  */
 export function createVirtualizedRowMeasurer(
   virtualizer: () => MeasurableRows,
-  options: { skipZeroHeightRows?: boolean } = {},
+  options: { measureZeroHeightRows?: boolean } = {},
 ) {
+  const measureZeroHeightRows = options.measureZeroHeightRows ?? true;
   return (element: Element | ComponentPublicInstance | null) => {
     const row = element instanceof Element ? element : element?.$el;
     if (!(row instanceof Element)) return;
-    if (options.skipZeroHeightRows && row instanceof HTMLElement && row.offsetHeight === 0) return;
+    if (!measureZeroHeightRows && row instanceof HTMLElement && row.offsetHeight === 0) return;
     virtualizer().measureElement(row);
   };
 }
