@@ -124,7 +124,13 @@ fn main() {
     let cache_dir = std::env::var_os("KNOVUM_INFERENCE_CACHE_DIR")
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
-        .or_else(|| (!from_source).then(|| prebuilt::default_cache_dir(platform)).flatten());
+        .or_else(|| {
+            if from_source {
+                None
+            } else {
+                prebuilt::default_cache_dir(platform)
+            }
+        });
     let restored = !from_source
         && cache_dir
             .as_deref()
