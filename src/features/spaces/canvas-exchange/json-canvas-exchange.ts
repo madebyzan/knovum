@@ -26,7 +26,7 @@ import { exportJsonCanvasDocument, type JsonCanvasExportNodeV1 } from "./json-ca
 
 interface JsonCanvasExchangeOptions {
   spaceId: string;
-  activeSpaceId(): string;
+  currentSpaceId(): string;
   snapshot(): SpaceEditSnapshot;
   nodes(): readonly SpaceCanvasNode[];
   relations(): readonly SpaceRelation[];
@@ -51,7 +51,7 @@ async function importDocument(options: JsonCanvasExchangeOptions, sourcePath: st
   let importedIds: string[] = [];
   try {
     await options.transaction(async () => {
-      if (options.activeSpaceId() !== options.spaceId) throw new Error("JSON Canvas import target changed");
+      if (options.currentSpaceId() !== options.spaceId) throw new Error("JSON Canvas import target changed");
       const receipt = await options.commitImport({ sourcePath });
       importedIds = receipt.importedNodes.map(({ nodeId }) => nodeId);
     });

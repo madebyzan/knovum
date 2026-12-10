@@ -61,7 +61,7 @@ const surfaceEvents: CanvasHostEvents = {
       "exchangeReady",
       createJsonCanvasExchangePort({
         spaceId: props.spaceId,
-        activeSpaceId: () => props.spaceId,
+        currentSpaceId: () => props.spaceId,
         snapshot: () => props.sceneInput.editSnapshot,
         nodes: () => props.sceneInput.nodes,
         relations: () => props.exchangeRelations,

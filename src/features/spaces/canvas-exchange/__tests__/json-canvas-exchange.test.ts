@@ -15,11 +15,11 @@ function receipt(...nodeIds: string[]): CanvasImportReceipt {
 
 function port(
   commitImport: (request: { sourcePath: string }) => Promise<CanvasImportReceipt>,
-  activeSpaceId = () => "space-a",
+  currentSpaceId = () => "space-a",
 ) {
   return createJsonCanvasExchangePort({
     spaceId: "space-a",
-    activeSpaceId,
+    currentSpaceId,
     snapshot: vi.fn<() => SpaceEditSnapshot>(),
     nodes: () => [],
     relations: () => [],
