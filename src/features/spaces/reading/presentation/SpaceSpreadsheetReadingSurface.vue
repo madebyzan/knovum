@@ -157,7 +157,7 @@ watch(selectedSheetName, () => {
       :copied="copied"
       :find-open="findOpen"
       :annotations-open="sheetAnnotations.open.value"
-      :annotation-count="sheetAnnotations.items.value.length"
+      :annotation-count="sheetAnnotations.annotations.value.length"
       @copy="void copy(grid.getTsv())"
       @highlight="void sheetAnnotations.highlightSelection($event)"
       @comment="sheetAnnotations.startCommentDraft"
@@ -186,7 +186,7 @@ watch(selectedSheetName, () => {
       />
       <SpaceSpreadsheetAnnotationDrawer
         v-if="sheetAnnotations.open.value"
-        :annotations="sheetAnnotations.items.value"
+        :annotations="sheetAnnotations.annotations.value"
         :active-annotation-id="sheetAnnotations.activeId.value"
         :draft="sheetAnnotations.commentDraft.value"
         @close="sheetAnnotations.open.value = false"
