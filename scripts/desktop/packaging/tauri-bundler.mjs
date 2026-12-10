@@ -94,14 +94,12 @@ export async function bundleDesktop({ repository, options, sidecars, configurati
 
 function verifyProducedBundles(repository, sidecars, context) {
   const bundleDirectory = join(dirname(sidecars.worker), "bundle");
-  if (context.runtimePlatform === "windows-x64")
-    verifyWindowsBundles(repository, bundleDirectory, context);
+  if (context.runtimePlatform === "windows-x64") verifyWindowsBundles(repository, bundleDirectory, context);
   else verifyMacBundle(repository, bundleDirectory, context);
 }
 
 function verifyWindowsBundles(repository, bundleDirectory, context) {
-  const formats =
-    context.bundles ?? readJson(repository, "src-tauri/tauri.windows.conf.json").bundle.targets;
+  const formats = context.bundles ?? readJson(repository, "src-tauri/tauri.windows.conf.json").bundle.targets;
   for (const format of formats) {
     const extension = { nsis: ".exe", msi: ".msi" }[format];
     if (!extension) throw new Error(`Unsupported Windows package format: ${format}`);

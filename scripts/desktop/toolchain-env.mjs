@@ -23,11 +23,7 @@ export function uvEnvironment(
   hostArch = process.arch,
 ) {
   const base = { ...env, UV_PYTHON_PREFERENCE: "only-managed" };
-  if (
-    options?.targetTriple === "x86_64-apple-darwin" &&
-    hostPlatform === "darwin" &&
-    hostArch === "arm64"
-  ) {
+  if (options?.targetTriple === "x86_64-apple-darwin" && hostPlatform === "darwin" && hostArch === "arm64") {
     return { ...base, UV_PYTHON: "cpython-3.11-macos-x86_64-none" };
   }
   return base;
