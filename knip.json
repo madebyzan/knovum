@@ -17,6 +17,6 @@
   "cycles": {
     "dynamicImports": true
   },
-  "ignoreBinaries": ["cmake", "uv"],
+  "ignoreBinaries": ["cmake", "lipo", "uv"],
   "ignoreDependencies": ["dependency-cruiser", "jscpd", "vue-tsc", "@wdio/cli"]
 }
