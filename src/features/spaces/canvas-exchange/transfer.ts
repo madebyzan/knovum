@@ -19,10 +19,10 @@ export function isJsonCanvasPath(path: string) {
   return extname(path).toLowerCase() === ".canvas";
 }
 
-export async function importJsonCanvasPath(path: string) {
+export async function importJsonCanvasPath(spaceId: string, path: string) {
   const exchange = activeCanvasExchangePort.value;
-  if (!exchange) throw new Error("Canvas exchange is not available");
-  await exchange.importJsonCanvas(path);
+  if (exchange?.spaceId !== spaceId) throw new Error("JSON Canvas import target changed");
+  return exchange.importJsonCanvas(path);
 }
 
 export async function exportJsonCanvasFile(exchange: CanvasExchangePort, title: string) {

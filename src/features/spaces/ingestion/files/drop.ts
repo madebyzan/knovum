@@ -15,7 +15,7 @@ export async function importDroppedFiles(payload: FileDrop, origin: CanvasPoint)
   if (!spaceId) return;
   const [canvasPaths, assetPaths] = partition(payload.paths, isJsonCanvasPath);
   const assetFailures = await importDroppedAssets(spaceId, assetPaths, origin);
-  const canvasFailures = await importDroppedCanvases(canvasPaths);
+  const canvasFailures = await importDroppedCanvases(spaceId, canvasPaths);
   throwImportFailures(assetFailures.concat(canvasFailures));
 }
 
@@ -37,8 +37,8 @@ async function importDroppedAssets(spaceId: string, paths: string[], origin: Can
   return outcomes.flatMap((outcome) => (outcome.status === "failed" ? [outcome.error] : []));
 }
 
-async function importDroppedCanvases(paths: string[]) {
-  const outcomes = await Promise.allSettled(paths.map((path) => importJsonCanvasPath(path)));
+async function importDroppedCanvases(spaceId: string, paths: string[]) {
+  const outcomes = await Promise.allSettled(paths.map((path) => importJsonCanvasPath(spaceId, path)));
   return outcomes.flatMap((outcome) => (outcome.status === "rejected" ? [outcome.reason] : []));
 }
 

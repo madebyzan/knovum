@@ -1,6 +1,5 @@
 import { chooseSpaceSourcePath } from "../../assets/asset-operations";
 import { importJsonCanvasPath, isJsonCanvasPath } from "../../canvas-exchange/transfer";
-import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../session/space-store";
 import { spaceImportContext } from "./import-context";
 import type { SpaceImportSessionLabels } from "./import-contract";
@@ -13,33 +12,22 @@ export interface SpaceImportPlacement {
   reveal?: boolean;
 }
 
-export type SpacePickerImport = (
-  labels: SpaceImportSessionLabels,
-  placement?: SpaceImportPlacement,
-) => Promise<SpaceCanvasNode[]>;
+export interface SpacePickerImportOptions {
+  /** Import a picked `.canvas` file as canvas content (at its stored coordinates) instead of as a resource. */
+  allowJsonCanvas?: boolean;
+}
 
-export const importSpaceFromPicker: SpacePickerImport = async (labels, placement) => {
-  const source = await chooseSpaceSourcePath();
-  return source ? importSpacePath(source, labels, placement) : [];
-};
-
-/** Like {@link importSpaceFromPicker}, but a picked JSON Canvas file becomes canvas content instead of a resource. */
-export const importFileFromPicker: SpacePickerImport = async (labels, placement) => {
-  const source = await chooseSpaceSourcePath();
-  if (!source) return [];
-  if (!isJsonCanvasPath(source)) return importSpacePath(source, labels, placement);
-  await importJsonCanvasPath(source);
-  return [];
-};
-
-async function importSpacePath(
-  source: string,
+export async function importSpaceFromPicker(
   labels: SpaceImportSessionLabels,
   placement: SpaceImportPlacement = {},
+  options: SpacePickerImportOptions = {},
 ) {
   const store = useSpaceStore();
+  const source = await chooseSpaceSourcePath();
+  if (!source) return [];
   const spaceId = store.activeSpaceId;
   if (!spaceId) throw new Error("A Space must be active to import files");
+  if (options.allowJsonCanvas && isJsonCanvasPath(source)) return importPickedJsonCanvas(spaceId, source);
   return importSpaceSource({
     context: spaceImportContext(),
     spaceId,
@@ -48,4 +36,9 @@ async function importSpacePath(
     labels,
     ...(placement.reveal === undefined ? {} : { reveal: placement.reveal }),
   });
+}
+
+async function importPickedJsonCanvas(spaceId: string, source: string) {
+  const importedIds = new Set(await importJsonCanvasPath(spaceId, source));
+  return useSpaceStore().nodes.filter(({ id }) => importedIds.has(id));
 }

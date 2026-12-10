@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   current: undefined as unknown,
   importSpaceBatch: vi.fn<typeof importSpaceBatch>(),
   spaceImportContext: vi.fn<() => object>(() => ({})),
-  port: { importJsonCanvas: vi.fn<(path: string) => Promise<void>>() },
+  port: { spaceId: "space-a", importJsonCanvas: vi.fn<(path: string) => Promise<string[]>>() },
 }));
 
 vi.mock("../../../session/space-store", () => ({ useSpaceStore: () => mocks.current }));
@@ -27,7 +27,10 @@ function store() {
 }
 
 describe("canvas file drop", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.port.spaceId = "space-a";
+  });
 
   it("reveals successful imports and exposes failed imports", async () => {
     const current = store();
@@ -75,7 +78,7 @@ describe("canvas file drop", () => {
     const assetFailure = new Error("Unreadable file");
     const canvasFailure = new Error("Invalid canvas");
     mocks.importSpaceBatch.mockResolvedValue([{ status: "failed", key: "/notes.pdf", error: assetFailure }]);
-    mocks.port.importJsonCanvas.mockResolvedValueOnce().mockRejectedValueOnce(canvasFailure);
+    mocks.port.importJsonCanvas.mockResolvedValueOnce([]).mockRejectedValueOnce(canvasFailure);
 
     await expect(
       importDroppedFiles(
@@ -89,5 +92,16 @@ describe("canvas file drop", () => {
       }),
     );
     expect(mocks.port.importJsonCanvas.mock.calls).toEqual([["/board.canvas"], ["/other.CANVAS"]]);
+  });
+
+  it("does not import dropped canvases into a Space the person switched to", async () => {
+    store();
+    mocks.importSpaceBatch.mockResolvedValue([]);
+    mocks.port.spaceId = "space-b";
+
+    await expect(
+      importDroppedFiles({ paths: ["/board.canvas"], position: { x: 0, y: 0 } }, { x: 80, y: 120 }),
+    ).rejects.toThrow("JSON Canvas import target changed");
+    expect(mocks.port.importJsonCanvas).not.toHaveBeenCalled();
   });
 });
