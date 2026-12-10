@@ -160,8 +160,10 @@ jobs:
     if: needs.changes.outputs.rust == 'true'
     strategy:
       fail-fast: false
+      # Release darwin-x86_64 cross-compiles on macos-15; running the retiring 3-core macos-15-intel
+      # runner on every PR added 2+ hours of wall time without unique signal over macos-15 + windows-2025.
       matrix:
-        os: [macos-15, macos-15-intel, windows-2025]
+        os: [macos-15, windows-2025]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 180
     steps:
