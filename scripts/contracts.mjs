@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { cargoEnvironment } from "./desktop/packaging-policy.mjs";
+import { cargoEnvironment } from "./desktop/toolchain-env.mjs";
 
 const repository = fileURLToPath(new URL("../", import.meta.url));
 

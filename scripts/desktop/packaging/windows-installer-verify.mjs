@@ -3,40 +3,41 @@ import { lstatSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 
-import { validatePackagedResources } from "./artifacts.mjs";
+import { verifyPackagedResources } from "./stage-runtime.mjs";
 
-const windowsTarget = "windows-x64";
+const WINDOWS_PLATFORM = "windows-x64";
 // A floor rather than an exact pin: the CI runner image owns this binary and GitHub bumps it
 // without notice, so equality turns an image update into a release failure that only surfaces
 // after the whole release compile. Extraction content is still asserted below, so a 7-Zip whose
 // output differs fails there instead of passing silently.
-const minimumSevenZipVersion = "26.03";
-const defaultSevenZip = String.raw`C:\Program Files\7-Zip\7z.exe`;
-const maxExtractedEntries = 200_000;
+const MINIMUM_SEVEN_ZIP_VERSION = "26.03";
+const DEFAULT_SEVEN_ZIP_PATH = String.raw`C:\Program Files\7-Zip\7z.exe`;
+const MAX_EXTRACTED_ENTRIES = 200_000;
 
-export function verifyWindowsApplicationPackage(packagePath, options) {
-  if (options.target !== windowsTarget) {
-    throw new Error(`Windows runtime package verification does not support ${options.target}`);
+export function verifyWindowsApplicationPackage(packagePath, context) {
+  if (context.runtimePlatform !== WINDOWS_PLATFORM) {
+    throw new Error(`Windows runtime package verification does not support ${context.runtimePlatform}`);
   }
   const packageFile = resolve(packagePath);
   requireRegularFile(packageFile, "Windows package");
   const staging = mkdtempSync(join(tmpdir(), "knovum-windows-package-"));
   try {
-    extractPackage(packageFile, staging, options.sevenZipPath ?? defaultSevenZip);
-    return verifyExtractedPackage(staging, options);
+    extractPackage(packageFile, staging, context.sevenZipPath ?? DEFAULT_SEVEN_ZIP_PATH);
+    return verifyExtractedPackage(staging, context);
   } finally {
     rmSync(staging, { recursive: true, force: true });
   }
 }
 
-function verifyExtractedPackage(extractionRoot, options) {
-  const resources = locateApplicationResources(extractionRoot, options.target);
-  validatePackagedResources(resources, resolve(options.repository), options);
-  return resources;
+function verifyExtractedPackage(extractionRoot, context) {
+  const resourcesDirectory = locateApplicationResources(extractionRoot, context.runtimePlatform);
+  verifyPackagedResources(resourcesDirectory, resolve(context.repository), context);
+  return resourcesDirectory;
 }
 
-function locateApplicationResources(extractionRoot, target = windowsTarget) {
-  if (target !== windowsTarget) throw new Error(`Unsupported packaged runtime target: ${target}`);
+function locateApplicationResources(extractionRoot, runtimePlatform = WINDOWS_PLATFORM) {
+  if (runtimePlatform !== WINDOWS_PLATFORM)
+    throw new Error(`Unsupported packaged runtime target: ${runtimePlatform}`);
   const manifests = findFiles(extractionRoot, (name) => name === "agent-manifest.json");
   if (manifests.length !== 1) throw new Error("Windows package must contain exactly one Agent manifest");
   const parts = relative(resolve(extractionRoot), manifests[0]).split(sep);
@@ -78,20 +79,20 @@ function verifySevenZip(executable) {
     windowsHide: true,
   });
   const detected = sevenZipBannerVersion(output);
-  if (!detected || !isAtLeastVersion(detected, minimumSevenZipVersion)) {
+  if (!detected || !isAtLeastVersion(detected, MINIMUM_SEVEN_ZIP_VERSION)) {
     throw new Error(
-      `Windows package verification requires 7-Zip ${minimumSevenZipVersion} or newer, found ${
+      `Windows package verification requires 7-Zip ${MINIMUM_SEVEN_ZIP_VERSION} or newer, found ${
         detected ?? "no version banner"
       }`,
     );
   }
 }
 
-function sevenZipBannerVersion(output) {
+export function sevenZipBannerVersion(output) {
   return /\b7-Zip\b\s*(?:\(\w+\)\s*)?(\d+(?:\.\d+)*)/u.exec(output)?.[1];
 }
 
-function isAtLeastVersion(version, floor) {
+export function isAtLeastVersion(version, floor) {
   const actual = version.split(".").map(Number);
   const required = floor.split(".").map(Number);
   for (let index = 0; index < Math.max(actual.length, required.length); index += 1) {
@@ -114,7 +115,7 @@ function findFiles(root, matches) {
   const visit = (directory) => {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       entries += 1;
-      if (entries > maxExtractedEntries)
+      if (entries > MAX_EXTRACTED_ENTRIES)
         throw new Error("Windows package extraction exceeds the entry limit");
       const path = join(directory, entry.name);
       if (entry.isSymbolicLink())

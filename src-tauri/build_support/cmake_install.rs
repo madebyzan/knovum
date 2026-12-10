@@ -36,12 +36,14 @@ pub fn install(target: &str, platform: &str, root: &Path) {
             "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
         ]);
     if target.contains("apple") {
-        configure.arg("-DCMAKE_OSX_DEPLOYMENT_TARGET=14.0");
-        configure.arg(if target.starts_with("aarch64") {
-            "-DCMAKE_OSX_ARCHITECTURES=arm64"
+        let arch = if target.starts_with("aarch64") {
+            "arm64"
         } else {
-            "-DCMAKE_OSX_ARCHITECTURES=x86_64"
-        });
+            "x86_64"
+        };
+        configure.arg("-DCMAKE_OSX_DEPLOYMENT_TARGET=14.0");
+        configure.arg(format!("-DCMAKE_OSX_ARCHITECTURES={arch}"));
+        configure.arg(format!("-DCMAKE_SYSTEM_PROCESSOR={arch}"));
     }
     assert!(
         configure.status().expect("CMake is required").success(),

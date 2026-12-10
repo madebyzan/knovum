@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { mock, test } from "node:test";
 
-import { signCompiledFiles, verifyCompiledFiles } from "../signing.mjs";
+import { signCompiledFiles, verifyCompiledFiles } from "../packaging/binary-inspection.mjs";
 
 test("Windows runtime packaging uses unsigned binaries without requiring Authenticode", () => {
   const directory = mkdtempSync(join(tmpdir(), "knovum-signing-test-"));

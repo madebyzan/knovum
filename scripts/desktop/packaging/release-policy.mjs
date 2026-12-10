@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { runtimeTargets } from "./options.mjs";
+import { RUNTIME_PLATFORMS } from "../cli-options.mjs";
 
 function requireValue(value, name) {
   if (typeof value !== "string" || !value.trim()) throw new Error(`${name} is required`);
@@ -49,17 +49,6 @@ export function readVersion(root) {
   return stableVersion(JSON.parse(read("package.json")).version);
 }
 
-export function readMacosDeploymentTarget(root) {
-  const config = JSON.parse(readFileSync(join(root, "src-tauri/tauri.conf.json"), "utf8"));
-  return requireValue(config.bundle?.macOS?.minimumSystemVersion, "bundle.macOS.minimumSystemVersion");
-}
-
-export function cargoEnvironment(root, env = process.env, platform = process.platform) {
-  if (platform !== "darwin") return env;
-  const deploymentTarget = env.MACOSX_DEPLOYMENT_TARGET?.trim() || readMacosDeploymentTarget(root);
-  return { ...env, MACOSX_DEPLOYMENT_TARGET: deploymentTarget };
-}
-
 export function validateReleaseTag(root, tag) {
   const version = readVersion(root);
   if (requireValue(tag, "Release tag") !== `v${version}`) throw new Error("Tag and package version differ");
@@ -75,11 +64,11 @@ export function updaterConfiguration(env) {
   };
 }
 
-export function platformSigningConfiguration(target) {
-  if (!Object.values(runtimeTargets).includes(target)) {
-    throw new Error(`Unsupported signing target: ${target}`);
+export function platformSigningConfiguration(runtimePlatform) {
+  if (!Object.values(RUNTIME_PLATFORMS).includes(runtimePlatform)) {
+    throw new Error(`Unsupported signing target: ${runtimePlatform}`);
   }
-  if (target.startsWith("macos-")) {
+  if (runtimePlatform.startsWith("macos-")) {
     return { macOS: { signingIdentity: "-" } };
   }
   return {};
@@ -102,8 +91,8 @@ export function validateReleaseArguments(args) {
 }
 
 /** Mach-O architecture a macOS package target must contain, as reported by `lipo -archs`. */
-export function macosArchitecture(target) {
-  const architecture = { "macos-x64": "x86_64", "macos-arm64": "arm64" }[target];
-  if (!architecture) throw new Error(`Unsupported macOS package target: ${target}`);
+export function macosArchitecture(runtimePlatform) {
+  const architecture = { "macos-x64": "x86_64", "macos-arm64": "arm64" }[runtimePlatform];
+  if (!architecture) throw new Error(`Unsupported macOS package target: ${runtimePlatform}`);
   return architecture;
 }

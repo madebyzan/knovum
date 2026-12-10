@@ -4,8 +4,8 @@ import { basename, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
-import { runtimeTargets } from "../desktop/options.mjs";
-import { readVersion } from "../desktop/packaging-policy.mjs";
+import { RUNTIME_PLATFORMS } from "../desktop/cli-options.mjs";
+import { readVersion } from "../desktop/packaging/release-policy.mjs";
 
 const PRODUCT_NAME = "Knovum";
 
@@ -13,7 +13,7 @@ export const RELEASE_PLATFORMS = [
   {
     platform: "darwin-aarch64",
     triple: "aarch64-apple-darwin",
-    runtimeTarget: runtimeTargets["aarch64-apple-darwin"],
+    runtimeTarget: RUNTIME_PLATFORMS["aarch64-apple-darwin"],
     archSuffix: "aarch64",
     installerPattern: /_aarch64\.dmg$/i,
     updaterKind: "macos-tar",
@@ -21,7 +21,7 @@ export const RELEASE_PLATFORMS = [
   {
     platform: "darwin-x86_64",
     triple: "x86_64-apple-darwin",
-    runtimeTarget: runtimeTargets["x86_64-apple-darwin"],
+    runtimeTarget: RUNTIME_PLATFORMS["x86_64-apple-darwin"],
     archSuffix: "x64",
     installerPattern: /_x64\.dmg$/i,
     updaterKind: "macos-tar",
@@ -29,7 +29,7 @@ export const RELEASE_PLATFORMS = [
   {
     platform: "windows-x86_64",
     triple: "x86_64-pc-windows-msvc",
-    runtimeTarget: runtimeTargets["x86_64-pc-windows-msvc"],
+    runtimeTarget: RUNTIME_PLATFORMS["x86_64-pc-windows-msvc"],
     archSuffix: "x64",
     installerPattern: /_x64-setup\.exe$/i,
     updaterKind: "windows-nsis",
