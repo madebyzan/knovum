@@ -60,9 +60,7 @@ export default defineConfig({
     reportCompressedSize: false,
     rolldownOptions: {
       output: {
-        // Keep shared framework runtime helpers (Vue, Vite preload helper) out of lazy feature vendor chunks.
         codeSplitting: {
-          includeDependenciesRecursively: false,
           groups: [
             {
               debugName: "knovum-chunks",
