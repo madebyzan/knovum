@@ -26,6 +26,17 @@ runs:
       with:
         install: "true"
         cache: ${{ inputs.cache }}
+    # Out-of-tree Cargo builds (such as uv/maturin compiling Python extensions in a temporary cache
+    # directory) cannot see rust-toolchain.toml. Align the runner default and export RUSTUP_TOOLCHAIN
+    # once so every in-tree and out-of-tree build uses the exact pinned channel and its targets.
+    - name: Align Rust toolchain with rust-toolchain.toml
+      shell: bash
+      run: |
+        set -euo pipefail
+        toolchain=$(node --input-type=module --eval 'import { readRustToolchainChannel } from "./scripts/desktop/toolchain-env.mjs"; process.stdout.write(readRustToolchainChannel(process.cwd()));')
+        rustup show active-toolchain >/dev/null
+        rustup default "$toolchain"
+        echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
     # Tauri sets MACOSX_DEPLOYMENT_TARGET from bundle.macOS.minimumSystemVersion when compiling the
     # desktop app. Exporting the same value upfront keeps sidecar builds, Cargo tests, and contract
     # checks on one deployment-target fingerprint instead of rebuilding native C/C++/Lance crates.
