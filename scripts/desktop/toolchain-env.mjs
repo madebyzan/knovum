@@ -29,16 +29,28 @@ export function cargoEnvironment(repository, env = process.env, platform = proce
   return { ...env, MACOSX_DEPLOYMENT_TARGET: deploymentTarget };
 }
 
+function resolveRustToolchain(repository, env) {
+  const explicit = env.RUSTUP_TOOLCHAIN?.trim();
+  return explicit || readRustToolchainChannel(repository);
+}
+
+function isAppleSiliconX64CrossBuild(options, hostPlatform, hostArch) {
+  return options?.targetTriple === "x86_64-apple-darwin" && hostPlatform === "darwin" && hostArch === "arm64";
+}
+
 export function uvEnvironment(
   options,
   env = process.env,
   hostPlatform = process.platform,
   hostArch = process.arch,
 ) {
-  const toolchain =
-    env.RUSTUP_TOOLCHAIN?.trim() || readRustToolchainChannel(options?.repository ?? DEFAULT_REPOSITORY);
-  const base = { ...env, RUSTUP_TOOLCHAIN: toolchain, UV_PYTHON_PREFERENCE: "only-managed" };
-  if (options?.targetTriple === "x86_64-apple-darwin" && hostPlatform === "darwin" && hostArch === "arm64") {
+  const repository = options?.repository ?? DEFAULT_REPOSITORY;
+  const base = {
+    ...env,
+    RUSTUP_TOOLCHAIN: resolveRustToolchain(repository, env),
+    UV_PYTHON_PREFERENCE: "only-managed",
+  };
+  if (isAppleSiliconX64CrossBuild(options, hostPlatform, hostArch)) {
     return { ...base, UV_PYTHON: "cpython-3.11-macos-x86_64-none" };
   }
   return base;
