@@ -6,8 +6,8 @@ import { buildPythonAgent, verifyPythonAgentDistribution } from "../builders/pyt
 import { signCompiledFiles, verifyCompiledFiles } from "./binary-inspection.mjs";
 import { copyTree, sealResourceManifest, verifyResourceManifest } from "./resource-manifest.mjs";
 
-function stageInferenceRuntime(resourcesDirectory, options, sidecars, mode) {
-  const inferenceDirectory = join(resourcesDirectory, "inference-runtime");
+function stageInferenceRuntime(repository, options, sidecars, mode) {
+  const inferenceDirectory = join(repository, "src-tauri/resources/inference-runtime");
   copyTree(sidecars.inference, inferenceDirectory);
   const workerName =
     options.runtimePlatform === "windows-x64" ? "knovum-inference-worker.exe" : "knovum-inference-worker";
@@ -15,12 +15,15 @@ function stageInferenceRuntime(resourcesDirectory, options, sidecars, mode) {
   copyFileSync(sidecars.worker, join(inferenceDirectory, "bin", workerName));
   chmodSync(join(inferenceDirectory, "bin", workerName), 0o755);
   if (options.runtimePlatform === "windows-x64") {
+    const allowedSystemLibraries = join(repository, "src-tauri/build_support/windows-system-libraries.json");
+    const qualificationScript = join(repository, "scripts/desktop/packaging/windows-qualification.cmake");
     execFileSync(
       "cmake",
       [
         `-DCMAKE_INSTALL_PREFIX=${inferenceDirectory}`,
+        `-DALLOWED_SYSTEM_LIBRARIES=${allowedSystemLibraries}`,
         "-P",
-        join(inferenceDirectory, "build-evidence/windows-qualification.cmake"),
+        qualificationScript,
       ],
       { stdio: "inherit" },
     );
@@ -46,7 +49,7 @@ function stageMediaRuntime(resourcesDirectory, options, sidecars, mode) {
 export function stageRuntimeResources(repository, options, sidecars) {
   const resourcesDirectory = join(repository, "src-tauri/resources");
   const mode = options.runtimePlatform.startsWith("macos-") ? "adhoc" : "unsigned";
-  const inferenceManifest = stageInferenceRuntime(resourcesDirectory, options, sidecars, mode);
+  const inferenceManifest = stageInferenceRuntime(repository, options, sidecars, mode);
   const mediaManifest = stageMediaRuntime(resourcesDirectory, options, sidecars, mode);
   const agentManifest = buildPythonAgent(repository, options, resourcesDirectory);
   return { inferenceManifest, mediaManifest, agentManifest };

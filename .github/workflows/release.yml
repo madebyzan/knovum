@@ -75,7 +75,12 @@ jobs:
         run: arch -x86_64 /usr/bin/true 2>/dev/null || softwareupdate --install-rosetta --agree-to-license
       - uses: ./.github/actions/setup-rust-build
         with:
-          cache: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
+          cache: "true"
+          cache-save: "true"
+          target: ${{ matrix.target }}
+          cache-key-prefix: release-${{ matrix.platform }}
+      - uses: ./.github/actions/setup-macos-x64-openssl
+        if: matrix.platform == 'darwin-x86_64'
       - name: Add the release target
         shell: bash
         env:
