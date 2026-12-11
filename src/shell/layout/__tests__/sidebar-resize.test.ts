@@ -3,7 +3,7 @@ import { effectScope } from "vue";
 
 import { useSidebarResize } from "../use-sidebar-resize";
 
-const geometry = { minSize: 200, maxSize: 320 };
+const geometry = { minWidthPx: 200, maxWidthPx: 320 };
 
 function createSash(edge: "leading" | "trailing", startWidth = 240) {
   const state = { commits: 0, width: startWidth };
@@ -71,10 +71,10 @@ describe("sidebar sash gesture", () => {
     sash.begin(pointer(500).event);
 
     sash.move(pointer(0).event);
-    expect(state.width).toBe(geometry.minSize);
+    expect(state.width).toBe(geometry.minWidthPx);
 
     sash.move(pointer(5000).event);
-    expect(state.width).toBe(geometry.maxSize);
+    expect(state.width).toBe(geometry.maxWidthPx);
   });
 
   it("commits once the pointer is released, and ignores a release it never owned", () => {
@@ -134,9 +134,9 @@ describe("sidebar sash gesture", () => {
     expect(state.width).toBe(240);
 
     sash.keydown(new KeyboardEvent("keydown", { key: "Home" }));
-    expect(state.width).toBe(geometry.minSize);
+    expect(state.width).toBe(geometry.minWidthPx);
     sash.keydown(new KeyboardEvent("keydown", { key: "End" }));
-    expect(state.width).toBe(geometry.maxSize);
+    expect(state.width).toBe(geometry.maxWidthPx);
 
     expect(state.commits).toBe(4);
   });

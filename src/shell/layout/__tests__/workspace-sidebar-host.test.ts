@@ -10,7 +10,7 @@ const workspace = {
   id: "spaces",
   view: markRaw(defineComponent({ name: "WorkspaceView", setup: () => () => h("div", "work area") })),
   sidebar: markRaw(defineComponent({ name: "WorkspaceSidebarView", setup: () => () => h("div", "sidebar") })),
-  rightSidebarLayout: { minSize: 240, maxSize: 480 },
+  rightSidebarLayout: { minWidthPx: 240, maxWidthPx: 480 },
 } as unknown as WorkspaceDefinition;
 
 /** The panel clock at rest: every edge is where its state puts it. */

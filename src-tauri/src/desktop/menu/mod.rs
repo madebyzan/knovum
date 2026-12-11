@@ -176,17 +176,15 @@ pub fn rebuild<R: Runtime>(app: &AppHandle<R>, locale: LocalePreference) -> taur
     }
     let workspace_state = state::read(app)?;
     app.set_menu(build(app, locale)?)?;
-    state::write(app, workspace_state.0, workspace_state.1, workspace_state.2)?;
+    state::write(app, workspace_state)?;
     Ok(())
 }
 
 pub fn set_workspace_state<R: Runtime>(
     app: &AppHandle<R>,
-    workspace_active: bool,
-    can_close: bool,
-    can_reopen: bool,
+    state: super::WorkspaceMenuState,
 ) -> tauri::Result<()> {
-    state::write(app, workspace_active, can_close, can_reopen)
+    state::write(app, state)
 }
 
 pub fn handle_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {

@@ -66,9 +66,11 @@ pub(in crate::spaces::structure) fn plan(
         } => self::metadata::update_section(
             snapshot,
             structure_node_id,
-            *auto_layout,
-            *aspect_locked,
-            appearance,
+            self::metadata::SectionLayoutUpdate {
+                auto_layout: *auto_layout,
+                aspect_locked: *aspect_locked,
+                appearance,
+            },
         ),
         SpaceEditCommand::GroupCreate {
             group_id,

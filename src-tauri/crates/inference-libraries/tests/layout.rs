@@ -1,8 +1,9 @@
 #[path = "../build_support/layout.rs"]
 mod layout;
-#[path = "../build_support/relocation/mod.rs"]
-pub mod relocation;
-use std::{fs, path::PathBuf};
+
+use std::fs;
+use std::path::PathBuf;
+
 fn fixture(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!(
         "knovum-compiled-test-{}-{name}",
@@ -21,6 +22,7 @@ fn fixture(name: &str) -> PathBuf {
     }
     root
 }
+
 #[test]
 fn incomplete_and_linked_layouts_fail_before_sealing() {
     let root = fixture("inventory");
@@ -33,19 +35,5 @@ fn incomplete_and_linked_layouts_fail_before_sealing() {
         std::os::unix::fs::symlink("/etc/passwd", root.join("escaped.dylib")).unwrap();
         assert!(layout::inventory(&root).is_err());
     }
-    fs::remove_dir_all(root).unwrap();
-}
-
-#[cfg(unix)]
-#[test]
-fn materializes_only_aliases_within_the_installed_supplier_tree() {
-    let root = fixture("aliases");
-    let alias = root.join("alias.dylib");
-    std::os::unix::fs::symlink("libonnxruntime.1.22.1.dylib", &alias).unwrap();
-    relocation::materialize(&root, &root).unwrap();
-    assert!(!fs::symlink_metadata(&alias).unwrap().is_symlink());
-    assert_eq!(fs::read(&alias).unwrap(), b"compiled bytes");
-    std::os::unix::fs::symlink("/etc/passwd", root.join("escape.dylib")).unwrap();
-    assert!(relocation::materialize(&root, &root).is_err());
     fs::remove_dir_all(root).unwrap();
 }

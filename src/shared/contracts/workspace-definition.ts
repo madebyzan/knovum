@@ -17,9 +17,9 @@ export interface WorkspaceDefinition {
   toolbarLeading: Component;
   toolbar: Component;
   rightSidebarLayout: {
-    defaultSize: number;
-    minSize: number;
-    maxSize: number;
+    defaultWidthPx: number;
+    minWidthPx: number;
+    maxWidthPx: number;
   };
   openDefaultRightSidebar: () => void;
   rightSidebarAvailable: ComputedRef<boolean>;

@@ -302,7 +302,7 @@ pub struct PairingChallenge {
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(export_to = "settings/")]
-pub struct GatewayAuditEntry {
+pub struct GatewayAuditEvent {
     pub id: String,
     pub client_id: Option<String>,
     pub client_name: String,

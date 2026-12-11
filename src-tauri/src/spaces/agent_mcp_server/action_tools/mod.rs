@@ -51,15 +51,20 @@ impl SpaceMcpServer {
             .map(discovery::SpaceActionCategory::parse)
             .transpose()
             .map_err(mcp_error)?;
-        let include_schemas = args.include_schemas && category_filter.is_some();
+        let format = if args.include_schemas && category_filter.is_some() {
+            discovery::CatalogEntryFormat::Specification {
+                include_agent_envelope: false,
+            }
+        } else {
+            discovery::CatalogEntryFormat::Compact
+        };
         let descriptors = discovery::catalog_entries(
             actions::definitions().iter().filter(|action| {
                 discovery::is_on_demand(action, discovery::AgentSurface::DesktopMcp, media)
                     && external.is_none_or(|policy| is_external_action_allowed(policy, action))
             }),
             category_filter,
-            include_schemas,
-            false,
+            format,
         );
         json_text(descriptors)
     }

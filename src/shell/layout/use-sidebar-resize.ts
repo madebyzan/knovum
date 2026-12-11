@@ -13,8 +13,8 @@ import { shallowRef } from "vue";
  */
 
 interface SidebarResizeGeometry {
-  minSize: number;
-  maxSize: number;
+  minWidthPx: number;
+  maxWidthPx: number;
 }
 
 interface SidebarResizeOptions {
@@ -35,12 +35,12 @@ function setDocumentDragging(active: boolean) {
 }
 
 function clampWidth(value: number, geometry: SidebarResizeGeometry) {
-  return clamp(Math.round(value), geometry.minSize, geometry.maxSize);
+  return clamp(Math.round(value), geometry.minWidthPx, geometry.maxWidthPx);
 }
 
 function keyboardWidth(key: string, width: number, geometry: SidebarResizeGeometry, grow: number) {
-  if (key === "Home") return geometry.minSize;
-  if (key === "End") return geometry.maxSize;
+  if (key === "Home") return geometry.minWidthPx;
+  if (key === "End") return geometry.maxWidthPx;
   if (key === "ArrowLeft") return width - KEYBOARD_STEP * grow;
   if (key === "ArrowRight") return width + KEYBOARD_STEP * grow;
   return undefined;

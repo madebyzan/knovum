@@ -8,9 +8,9 @@ import {
   BlockKeyboardReorder,
   deleteTopLevelBlock,
   duplicateTopLevelBlock,
-  insertParagraphBelowAndSlash,
   moveTopLevelBlock,
   moveTopLevelBlockToIndex,
+  openSlashMenuBelow,
   selectTopLevelBlockText,
   turnTopLevelBlockInto,
 } from "../tiptap-block-actions";
@@ -69,7 +69,7 @@ describe("top-level block actions, pointer drag geometry, and slash command sear
 
   it("inserts a paragraph below with slash trigger for the Notion + button", () => {
     const editor = createEditor("<p>Intro</p>");
-    expect(insertParagraphBelowAndSlash(editor, 0)).toBe(true);
+    expect(openSlashMenuBelow(editor, 0)).toBe(true);
     expect(editor.getText()).toBe("Intro\n\n/");
     editor.destroy();
   });

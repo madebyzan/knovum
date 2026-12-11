@@ -21,7 +21,7 @@ function isActionableStatus(status: string): status is ActionableEnrichmentStatu
   return status in ACTIONABLE_STATUS_RANK;
 }
 
-export function useCanvasNodeStatus(id: Readonly<Ref<string>>, data: Readonly<Ref<SpaceNodePayload>>) {
+export function useCanvasNodeStatus(nodeId: Readonly<Ref<string>>, data: Readonly<Ref<SpaceNodePayload>>) {
   const { t } = useI18n();
   const spaceStore = useSpaceStore();
   const { activeSpaceId, mediaAnalysisIds } = storeToRefs(spaceStore);
@@ -32,7 +32,7 @@ export function useCanvasNodeStatus(id: Readonly<Ref<string>>, data: Readonly<Re
   const enrichment = computed(() => {
     let best: { job: (typeof enrichmentJobs.value)[number]["job"]; rank: number } | undefined;
     for (const { job } of enrichmentJobs.value) {
-      if (job.spaceId !== activeSpaceId.value || job.nodeId !== id.value) continue;
+      if (job.spaceId !== activeSpaceId.value || job.nodeId !== nodeId.value) continue;
       if (!isActionableStatus(job.status)) continue;
       const rank = ACTIONABLE_STATUS_RANK[job.status];
       if (!best || rank < best.rank) best = { job, rank };
@@ -51,14 +51,14 @@ export function useCanvasNodeStatus(id: Readonly<Ref<string>>, data: Readonly<Re
 
   const work = computed(() =>
     canvasNodeWork(data.value, {
-      mediaAnalysis: mediaAnalysisIds.value.includes(id.value) && !enrichment.value,
-      imageEditApplying: imageEditSession.applying && imageEditSession.active?.nodeId === id.value,
+      mediaAnalysis: mediaAnalysisIds.value.includes(nodeId.value) && !enrichment.value,
+      imageEditApplying: imageEditSession.applying && imageEditSession.active?.nodeId === nodeId.value,
     }),
   );
   const workLabel = computed(() => (work.value ? t(work.value.labelKey) : ""));
 
   const openedInEditor = computed(() =>
-    spaceStore.editorTabs.some((tab) => tab.spaceId === activeSpaceId.value && tab.nodeId === id.value),
+    spaceStore.editorTabs.some((tab) => tab.spaceId === activeSpaceId.value && tab.nodeId === nodeId.value),
   );
 
   return {

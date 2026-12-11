@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { Table2 } from "@lucide/vue";
 
-import type { SelectionSummary } from "../spreadsheet-selection";
+import type { SelectionMetrics } from "../spreadsheet-selection";
 
 defineProps<{
   sheetNames: readonly string[];
   activeSheetName?: string | undefined;
   rowCount: number;
   columnCount: number;
-  summary: SelectionSummary;
+  summary: SelectionMetrics;
 }>();
 
 const emit = defineEmits<{ selectSheet: [name: string] }>();

@@ -105,7 +105,7 @@ export function selectTopLevelBlockText(
   return { from, to };
 }
 
-export function insertParagraphBelowAndSlash(editor: Editor, explicitPos?: number): boolean {
+export function openSlashMenuBelow(editor: Editor, explicitPos?: number): boolean {
   const target = resolveTopLevelBlock(editor, explicitPos);
   if (!target) return false;
   if (target.node.type.name === "paragraph" && target.node.content.size === 0) {

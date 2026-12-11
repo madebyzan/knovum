@@ -1,0 +1,54 @@
+name: Setup static x86_64 OpenSSL for macOS cross-compilation
+description: >
+  Build and cache a static x86_64 OpenSSL 3.5.10 installation on Apple Silicon runners so Python's
+  cryptography crate can cross-compile cleanly for x86_64-apple-darwin without external dylibs.
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve OpenSSL cache prefix
+      id: prefix
+      shell: bash
+      run: |
+        {
+          echo "path=${RUNNER_TEMP}/openssl-x86_64-3.5.10"
+          echo "deployment_target=${MACOSX_DEPLOYMENT_TARGET:-14.0}"
+        } >> "$GITHUB_OUTPUT"
+    - name: Restore cached x86_64 OpenSSL
+      id: cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.prefix.outputs.path }}
+        key: macos-x86_64-openssl-3.5.10-${{ steps.prefix.outputs.deployment_target }}
+    - name: Build static x86_64 OpenSSL 3.5.10
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        OPENSSL_PREFIX: ${{ steps.prefix.outputs.path }}
+      run: |
+        set -euo pipefail
+        work_dir="${RUNNER_TEMP}/openssl-build"
+        rm -rf "$work_dir" "$OPENSSL_PREFIX"
+        mkdir -p "$work_dir"
+        curl -fsSL --retry 3 \
+          "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz" \
+          -o "$work_dir/openssl.tar.gz"
+        echo "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03  $work_dir/openssl.tar.gz" | shasum -a 256 -c -
+        tar -xzf "$work_dir/openssl.tar.gz" -C "$work_dir"
+        cd "$work_dir/openssl-3.5.10"
+        ./Configure darwin64-x86_64-cc no-shared no-tests no-docs no-apps \
+          --prefix="$OPENSSL_PREFIX" \
+          --openssldir="$OPENSSL_PREFIX/ssl"
+        make -j"$(sysctl -n hw.ncpu)" build_libs
+        make install_dev
+        rm -rf "$work_dir"
+    - name: Export x86_64 OpenSSL environment for openssl-sys
+      shell: bash
+      env:
+        OPENSSL_PREFIX: ${{ steps.prefix.outputs.path }}
+      run: |
+        {
+          echo "X86_64_APPLE_DARWIN_OPENSSL_DIR=${OPENSSL_PREFIX}"
+          echo "X86_64_APPLE_DARWIN_OPENSSL_STATIC=1"
+          echo "OPENSSL_STATIC=1"
+        } >> "$GITHUB_ENV"

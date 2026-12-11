@@ -11,7 +11,7 @@ const props = defineProps<{
   open: boolean;
   src?: string;
   caption?: string;
-  items?: readonly LightboxImageItem[];
+  images?: readonly LightboxImageItem[];
   initialIndex?: number;
 }>();
 const emit = defineEmits<{ close: [] }>();
@@ -23,7 +23,7 @@ const zoom = shallowRef(1);
 const activeIndex = shallowRef(0);
 
 const gallery = computed<readonly LightboxImageItem[]>(() =>
-  props.items?.length ? props.items : [{ src: props.src ?? "", caption: props.caption ?? "" }],
+  props.images?.length ? props.images : [{ src: props.src ?? "", caption: props.caption ?? "" }],
 );
 const currentItem = computed<LightboxImageItem>(
   () => gallery.value[activeIndex.value] ?? gallery.value[0] ?? { src: "", caption: "" },

@@ -11,6 +11,7 @@ export interface CanvasExchangeExport {
 }
 
 export interface CanvasExchangePort {
-  importJsonCanvas(sourcePath: string): Promise<void>;
+  readonly spaceId: string;
+  importJsonCanvas(sourcePath: string): Promise<string[]>;
   exportJsonCanvas(): Promise<CanvasExchangeExport>;
 }

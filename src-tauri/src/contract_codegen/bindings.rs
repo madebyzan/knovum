@@ -236,7 +236,7 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         crate::local_gateway::contracts::IssuedGatewayClient::export_all,
         crate::local_gateway::contracts::CreatePairingChallengeRequest::export_all,
         crate::local_gateway::contracts::PairingChallenge::export_all,
-        crate::local_gateway::contracts::GatewayAuditEntry::export_all,
+        crate::local_gateway::contracts::GatewayAuditEvent::export_all,
         crate::local_gateway::contracts::LocalGatewayChangeEvent::export_all,
         crate::local_gateway::oauth::contracts::PendingOAuthAuthorization::export_all,
         crate::local_gateway::oauth::contracts::OAuthAuthorizationDecision::export_all,

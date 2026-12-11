@@ -138,7 +138,7 @@ function formatRecentTime(updatedAt: number) {
     </section>
 
     <SpaceConversationContextSection
-      :items="contextItems"
+      :context-items="contextItems"
       :total-count="attachmentCandidates.length"
       @toggle="toggleContextItem"
     />

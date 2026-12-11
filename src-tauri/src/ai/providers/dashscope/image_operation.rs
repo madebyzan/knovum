@@ -13,7 +13,7 @@ use crate::ai::transport::{http_client, response, SecurityContext};
 
 /// Posts one submission and returns the picture, either straight from a
 /// synchronous answer or after polling the task an asynchronous one opens.
-pub async fn submit_and_collect(
+pub async fn execute_image_submission(
     ctx: &SecurityContext,
     submission: ImageSubmission,
     cancellation: &CancellationToken,

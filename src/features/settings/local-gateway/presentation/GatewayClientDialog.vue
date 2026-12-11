@@ -23,8 +23,8 @@ import {
 import type { GatewaySpaceOption } from "../local-gateway-operations";
 import { validateClientName, validateSpaceScope } from "../local-gateway-validation";
 import GatewayClientGrantFields from "./GatewayClientGrantFields.vue";
-import GatewaySnippetsPanel from "./GatewaySnippetsPanel.vue";
-import GatewayTokenRevealPanel from "./GatewayTokenRevealPanel.vue";
+import GatewayClientSnippets from "./GatewayClientSnippets.vue";
+import GatewayTokenReveal from "./GatewayTokenReveal.vue";
 
 const open = defineModel<boolean>("open", { required: true });
 
@@ -158,7 +158,7 @@ function submit() {
     :title="dialogTitle"
     :description="dialogDescription"
   >
-    <GatewayTokenRevealPanel
+    <GatewayTokenReveal
       v-if="issuedClient"
       :issued="issuedClient"
       :mcp-url="mcpUrl"
@@ -166,7 +166,7 @@ function submit() {
       :gateway-running="gatewayRunning"
     />
 
-    <GatewaySnippetsPanel
+    <GatewayClientSnippets
       v-else-if="snippetsClient"
       data-testid="gateway-existing-snippets"
       :surface="snippetsClient.surface"

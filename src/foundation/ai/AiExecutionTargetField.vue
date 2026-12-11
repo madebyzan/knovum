@@ -13,17 +13,23 @@ import { openAiSettings } from "./ai-settings-navigation";
 import { useAiSettingsStore } from "./ai-settings-store";
 import { useExecutionCatalogQuery } from "./use-execution-catalog-query";
 
-const props = defineProps<{
-  purpose: RoutingPurpose;
-  disabled?: boolean | undefined;
-  compact?: boolean | undefined;
-  hideWhenSingle?: boolean | undefined;
-  /** Nothing to choose: the surface's own notice already explains what is missing. */
-  hideWhenEmpty?: boolean | undefined;
-  /** `ghost` sits in a composer toolbar: no box of its own, only a hover wash. */
-  ghost?: boolean | undefined;
-  class?: HTMLAttributes["class"];
-}>();
+const props = withDefaults(
+  defineProps<{
+    purpose: RoutingPurpose;
+    disabled?: boolean | undefined;
+    compact?: boolean | undefined;
+    showWhenSingle?: boolean | undefined;
+    /** Nothing to choose: the surface's own notice already explains what is missing. */
+    showWhenEmpty?: boolean | undefined;
+    /** `ghost` sits in a composer toolbar: no box of its own, only a hover wash. */
+    ghost?: boolean | undefined;
+    class?: HTMLAttributes["class"];
+  }>(),
+  {
+    showWhenSingle: true,
+    showWhenEmpty: true,
+  },
+);
 const target = defineModel<TaskTarget | undefined>();
 const { t } = useI18n();
 const store = useAiSettingsStore();
@@ -44,11 +50,11 @@ const options = computed(() =>
 );
 const value = computed(() => (target.value ? JSON.stringify(target.value) : ""));
 const showSelect = computed(
-  () => !props.hideWhenSingle || !ready.value || Boolean(loadError.value) || options.value.length !== 1,
+  () => props.showWhenSingle || !ready.value || Boolean(loadError.value) || options.value.length !== 1,
 );
 const showField = computed(
   () =>
-    !(props.hideWhenEmpty && ready.value && options.value.length === 0 && !loadError.value) &&
+    (props.showWhenEmpty || !ready.value || options.value.length !== 0 || Boolean(loadError.value)) &&
     (Boolean(loadError.value) ||
       showSelect.value ||
       (!props.compact && ready.value && options.value.length === 0)),

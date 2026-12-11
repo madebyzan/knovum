@@ -215,7 +215,7 @@ function previewLine(text: string, voiceRevisionId: string, instruction?: string
           v-model="draft.lexicon.entries.value"
           :valid="draft.lexicon.isValid.value"
           :disabled="editingDisabled"
-          hide-title
+          :show-title="false"
         />
       </SpeechSettingsDisclosure>
     </SpeechEditorPage>

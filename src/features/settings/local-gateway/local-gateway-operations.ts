@@ -2,7 +2,7 @@ import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { CreateGatewayClientRequest } from "../../../shared/contracts/generated/settings/CreateGatewayClientRequest";
 import type { CreatePairingChallengeRequest } from "../../../shared/contracts/generated/settings/CreatePairingChallengeRequest";
 import type { DecideOAuthAuthorizationRequest } from "../../../shared/contracts/generated/settings/DecideOAuthAuthorizationRequest";
-import type { GatewayAuditEntry } from "../../../shared/contracts/generated/settings/GatewayAuditEntry";
+import type { GatewayAuditEvent } from "../../../shared/contracts/generated/settings/GatewayAuditEvent";
 import type { GatewayClient } from "../../../shared/contracts/generated/settings/GatewayClient";
 import type { IssuedGatewayClient } from "../../../shared/contracts/generated/settings/IssuedGatewayClient";
 import type { LocalGatewayStatus } from "../../../shared/contracts/generated/settings/LocalGatewayStatus";
@@ -74,8 +74,8 @@ export function cancelGatewayPairingChallenge(): Promise<void> {
   return invokeCommand<void>("plugin:local-gateway|cancel_pairing_challenge");
 }
 
-export function listGatewayAuditLog(limit = 50): Promise<GatewayAuditEntry[]> {
-  return invokeCommand<GatewayAuditEntry[]>("plugin:local-gateway|list_audit_logs", { limit });
+export function listGatewayAuditLog(limit = 50): Promise<GatewayAuditEvent[]> {
+  return invokeCommand<GatewayAuditEvent[]>("plugin:local-gateway|list_audit_logs", { limit });
 }
 
 export function clearGatewayAuditLog(): Promise<void> {

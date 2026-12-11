@@ -7,7 +7,7 @@ import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import { selectAndRevealSpaceNode } from "../../session/canvas/selection-actions";
+import { revealSpaceNode } from "../../session/canvas/selection-actions";
 import { projectSpreadsheetSheets } from "../spreadsheet-sheet-projection";
 import SpaceSpreadsheetAnnotationDrawer from "./SpaceSpreadsheetAnnotationDrawer.vue";
 import SpaceSpreadsheetFormulaBar from "./SpaceSpreadsheetFormulaBar.vue";
@@ -157,7 +157,7 @@ watch(selectedSheetName, () => {
       :copied="copied"
       :find-open="findOpen"
       :annotations-open="sheetAnnotations.open.value"
-      :annotation-count="sheetAnnotations.items.value.length"
+      :annotation-count="sheetAnnotations.annotations.value.length"
       @copy="void copy(grid.getTsv())"
       @highlight="void sheetAnnotations.highlightSelection($event)"
       @comment="sheetAnnotations.startCommentDraft"
@@ -186,7 +186,7 @@ watch(selectedSheetName, () => {
       />
       <SpaceSpreadsheetAnnotationDrawer
         v-if="sheetAnnotations.open.value"
-        :annotations="sheetAnnotations.items.value"
+        :annotations="sheetAnnotations.annotations.value"
         :active-annotation-id="sheetAnnotations.activeId.value"
         :draft="sheetAnnotations.commentDraft.value"
         @close="sheetAnnotations.open.value = false"
@@ -195,7 +195,7 @@ watch(selectedSheetName, () => {
         @jump="void sheetAnnotations.jump($event)"
         @save-body="sheetAnnotations.updateBody"
         @promote="sheetAnnotations.promote"
-        @reveal-promoted="selectAndRevealSpaceNode($event, 'focus')"
+        @reveal-promoted="revealSpaceNode($event, 'focus')"
         @remove="sheetAnnotations.remove"
       />
     </div>

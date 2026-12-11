@@ -5,7 +5,7 @@ import type {
   CanvasJsonImportRequest,
 } from "../../canvas-exchange/json-canvas-import-contract";
 import type { SpaceState } from "../session-state";
-import { createAndTrackSpace } from "../space-creation";
+import { createSessionSpace } from "../space-creation";
 import type { SpaceSessionContext } from "../space-session-context";
 import { openSpace } from "../workbench-navigation-actions";
 
@@ -28,7 +28,7 @@ export async function seedSampleSpace(
   state: SpaceState,
   importJsonCanvas: (request: CanvasJsonImportRequest) => Promise<CanvasImportReceipt>,
 ) {
-  const space = await createAndTrackSpace(context, i18n.global.t("spaces.space.sampleTitle"), "space");
+  const space = await createSessionSpace(context, i18n.global.t("spaces.space.sampleTitle"), "space");
   await openSpace(context, space.id);
   await importSampleCanvas(state, importJsonCanvas);
 }

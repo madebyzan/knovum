@@ -13,7 +13,7 @@ export function useSpacesWorkspace(): WorkspaceDefinition {
     sidebar: defineAsyncComponent(() => import("./workspace/presentation/SpaceSidebar.vue")),
     rightSidebar: defineAsyncComponent(() => import("./workspace/presentation/SpaceRightSidebar.vue")),
     toolbarLeading: defineAsyncComponent(() => import("./workspace/presentation/SpaceHistoryControls.vue")),
-    rightSidebarLayout: { defaultSize: 380, minSize: 300, maxSize: 480 },
+    rightSidebarLayout: { defaultWidthPx: 380, minWidthPx: 300, maxWidthPx: 480 },
     openDefaultRightSidebar: () => {},
     rightSidebarAvailable: computed(() => store.workbench.rightSidebar),
     currentScope: computed(() =>

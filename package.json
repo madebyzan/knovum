@@ -7,9 +7,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "desktop:dev": "node scripts/desktop/tauri.mjs dev",
+    "desktop:dev": "node scripts/desktop/cli.mjs dev",
     "build": "vite build",
-    "package": "node scripts/desktop/tauri.mjs build",
+    "package": "node scripts/desktop/cli.mjs build",
     "contracts:generate": "node scripts/contracts.mjs",
     "check": "node scripts/checks/run.mjs all",
     "check:fast": "node scripts/checks/run.mjs fast",
