@@ -4,7 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { cargoEnvironment, readMacosDeploymentTarget, uvEnvironment } from "../toolchain-env.mjs";
+import {
+  cargoEnvironment,
+  readMacosDeploymentTarget,
+  readRustToolchainChannel,
+  uvEnvironment,
+} from "../toolchain-env.mjs";
 
 test("macOS deployment target and Cargo env derive from tauri.conf.json", () => {
   const root = mkdtempSync(join(tmpdir(), "knovum-macos-target-"));
@@ -29,15 +34,58 @@ test("macOS deployment target and Cargo env derive from tauri.conf.json", () => 
   }
 });
 
-test("uvEnvironment selects x86_64 managed CPython only when cross-compiling on Apple Silicon", () => {
-  const cross = uvEnvironment({ targetTriple: "x86_64-apple-darwin" }, {}, "darwin", "arm64");
-  assert.equal(cross.UV_PYTHON_PREFERENCE, "only-managed");
-  assert.equal(cross.UV_PYTHON, "cpython-3.11-macos-x86_64-none");
+test("readRustToolchainChannel reads channel from rust-toolchain.toml", () => {
+  const root = mkdtempSync(join(tmpdir(), "knovum-rust-toolchain-"));
+  try {
+    writeFileSync(join(root, "rust-toolchain.toml"), '[toolchain]\nchannel = "1.100.1"\n');
+    assert.equal(readRustToolchainChannel(root), "1.100.1");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
-  const nativeArm = uvEnvironment({ targetTriple: "aarch64-apple-darwin" }, {}, "darwin", "arm64");
-  assert.equal(nativeArm.UV_PYTHON_PREFERENCE, "only-managed");
-  assert.equal(Object.hasOwn(nativeArm, "UV_PYTHON"), false);
+test("uvEnvironment pins RUSTUP_TOOLCHAIN and selects x86_64 CPython on Apple Silicon cross-builds", () => {
+  const root = mkdtempSync(join(tmpdir(), "knovum-uv-env-"));
+  try {
+    writeFileSync(join(root, "rust-toolchain.toml"), '[toolchain]\nchannel = "1.100.1"\n');
 
-  const windows = uvEnvironment({ targetTriple: "x86_64-pc-windows-msvc" }, {}, "win32", "x64");
-  assert.equal(Object.hasOwn(windows, "UV_PYTHON"), false);
+    const cross = uvEnvironment(
+      { repository: root, targetTriple: "x86_64-apple-darwin" },
+      {},
+      "darwin",
+      "arm64",
+    );
+    assert.equal(cross.UV_PYTHON_PREFERENCE, "only-managed");
+    assert.equal(cross.UV_PYTHON, "cpython-3.11-macos-x86_64-none");
+    assert.equal(cross.RUSTUP_TOOLCHAIN, "1.100.1");
+
+    const explicitToolchain = uvEnvironment(
+      { repository: root, targetTriple: "x86_64-apple-darwin" },
+      { RUSTUP_TOOLCHAIN: "nightly" },
+      "darwin",
+      "arm64",
+    );
+    assert.equal(explicitToolchain.RUSTUP_TOOLCHAIN, "nightly");
+
+    const nativeArm = uvEnvironment(
+      { repository: root, targetTriple: "aarch64-apple-darwin" },
+      {},
+      "darwin",
+      "arm64",
+    );
+    assert.equal(nativeArm.UV_PYTHON_PREFERENCE, "only-managed");
+    assert.equal(nativeArm.RUSTUP_TOOLCHAIN, "1.100.1");
+    assert.equal(Object.hasOwn(nativeArm, "UV_PYTHON"), false);
+
+    const windows = uvEnvironment(
+      { repository: root, targetTriple: "x86_64-pc-windows-msvc" },
+      {},
+      "win32",
+      "x64",
+    );
+    assert.equal(windows.RUSTUP_TOOLCHAIN, "1.100.1");
+    assert.equal(Object.hasOwn(windows, "UV_PYTHON"), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
