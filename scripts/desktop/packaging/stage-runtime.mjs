@@ -1,10 +1,10 @@
-import { execFileSync } from "node:child_process";
 import { chmodSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { buildPythonAgent, verifyPythonAgentDistribution } from "../builders/python-agent.mjs";
 import { signCompiledFiles, verifyCompiledFiles } from "./binary-inspection.mjs";
 import { copyTree, sealResourceManifest, verifyResourceManifest } from "./resource-manifest.mjs";
+import { verifyWindowsInferenceRuntime } from "./windows-qualification.mjs";
 
 function stageInferenceRuntime(repository, options, sidecars, mode) {
   const inferenceDirectory = join(repository, "src-tauri/resources/inference-runtime");
@@ -15,18 +15,7 @@ function stageInferenceRuntime(repository, options, sidecars, mode) {
   copyFileSync(sidecars.worker, join(inferenceDirectory, "bin", workerName));
   chmodSync(join(inferenceDirectory, "bin", workerName), 0o755);
   if (options.runtimePlatform === "windows-x64") {
-    const allowedSystemLibraries = join(repository, "src-tauri/build_support/windows-system-libraries.json");
-    const qualificationScript = join(repository, "scripts/desktop/packaging/windows-qualification.cmake");
-    execFileSync(
-      "cmake",
-      [
-        `-DCMAKE_INSTALL_PREFIX=${inferenceDirectory}`,
-        `-DALLOWED_SYSTEM_LIBRARIES=${allowedSystemLibraries}`,
-        "-P",
-        qualificationScript,
-      ],
-      { stdio: "inherit" },
-    );
+    verifyWindowsInferenceRuntime(repository, inferenceDirectory);
   }
   const librarySigning = signCompiledFiles(inferenceDirectory, options.runtimePlatform, mode);
   writeFileSync(join(inferenceDirectory, "build-evidence/signing.json"), JSON.stringify(librarySigning));
