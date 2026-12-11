@@ -2,8 +2,7 @@ pub const VERSION: &str = "9.0.2";
 pub const LICENSE_FILENAME: &str = "COPYING.GPLv3";
 pub const LICENSE_URL: &str =
     "https://raw.githubusercontent.com/FFmpeg/FFmpeg/n9.0.2/COPYING.GPLv3";
-pub const LICENSE_SHA256: &str =
-    "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903";
+pub const LICENSE_SHA256: &str = "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903";
 
 pub struct RemoteNotice {
     pub filename: &'static str,

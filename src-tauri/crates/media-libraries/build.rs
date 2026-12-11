@@ -9,7 +9,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 fn executable_name(windows: bool) -> &'static str {
-    if windows { "ffmpeg.exe" } else { "ffmpeg" }
+    if windows {
+        "ffmpeg.exe"
+    } else {
+        "ffmpeg"
+    }
 }
 
 fn try_restore_cache(cache_dir: &Path, root: &Path, windows: bool) -> bool {
@@ -73,8 +77,11 @@ fn install_media(out_dir: &Path, root: &Path, platform: &str, windows: bool) {
         );
     }
     for notice in spec.archive_notices {
-        fs::copy(staging.join(notice.entry), notices_dir.join(notice.filename))
-            .expect("Extracted FFmpeg notice must be copyable");
+        fs::copy(
+            staging.join(notice.entry),
+            notices_dir.join(notice.filename),
+        )
+        .expect("Extracted FFmpeg notice must be copyable");
     }
 
     qualification::verify(root, &executable, windows);
@@ -100,7 +107,9 @@ fn main() {
     let cache_dir = std::env::var_os("KNOVUM_MEDIA_CACHE_DIR")
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
-        .or_else(|| artifact_fetch::default_cache_dir("media-runtime", supplier::VERSION, platform));
+        .or_else(|| {
+            artifact_fetch::default_cache_dir("media-runtime", supplier::VERSION, platform)
+        });
     let restored = cache_dir
         .as_deref()
         .is_some_and(|dir| try_restore_cache(dir, &root, windows));

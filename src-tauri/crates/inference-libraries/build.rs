@@ -48,7 +48,9 @@ fn main() {
     let cache_dir = std::env::var_os("KNOVUM_INFERENCE_CACHE_DIR")
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
-        .or_else(|| artifact_fetch::default_cache_dir("inference-runtime", prebuilt::VERSION, platform));
+        .or_else(|| {
+            artifact_fetch::default_cache_dir("inference-runtime", prebuilt::VERSION, platform)
+        });
     let windows = target.contains("windows");
     let restored = cache_dir
         .as_deref()
