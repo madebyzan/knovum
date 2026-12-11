@@ -42,13 +42,21 @@ runs:
         make -j"$(sysctl -n hw.ncpu)" build_libs
         make install_dev
         rm -rf "$work_dir"
-    - name: Export x86_64 OpenSSL environment for openssl-sys
+    - name: Export x86_64 OpenSSL and pinned Rust toolchain environment
       shell: bash
       env:
         OPENSSL_PREFIX: ${{ steps.prefix.outputs.path }}
       run: |
+        set -euo pipefail
+        # Out-of-tree PEP 517 builds (such as uv/maturin compiling cryptography in a temp cache
+        # directory) cannot see the repository's rust-toolchain.toml. Export and default to the
+        # active pinned toolchain so rustup resolves the x86_64-apple-darwin std target reliably.
+        toolchain="$(rustup show active-toolchain | awk '{print $1}')"
+        test -n "$toolchain"
+        rustup default "$toolchain"
         {
           echo "X86_64_APPLE_DARWIN_OPENSSL_DIR=${OPENSSL_PREFIX}"
           echo "X86_64_APPLE_DARWIN_OPENSSL_STATIC=1"
           echo "OPENSSL_STATIC=1"
+          echo "RUSTUP_TOOLCHAIN=${toolchain}"
         } >> "$GITHUB_ENV"
