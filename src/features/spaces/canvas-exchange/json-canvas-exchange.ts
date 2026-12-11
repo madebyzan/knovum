@@ -25,6 +25,8 @@ import type {
 import { exportJsonCanvasDocument, type JsonCanvasExportNodeV1 } from "./json-canvas-mapping";
 
 interface JsonCanvasExchangeOptions {
+  spaceId: string;
+  currentSpaceId(): string;
   snapshot(): SpaceEditSnapshot;
   nodes(): readonly SpaceCanvasNode[];
   relations(): readonly SpaceRelation[];
@@ -33,16 +35,30 @@ interface JsonCanvasExchangeOptions {
 }
 
 export function createJsonCanvasExchangePort(options: JsonCanvasExchangeOptions): CanvasExchangePort {
+  let importTail: Promise<unknown> = Promise.resolve();
   return {
-    async importJsonCanvas(sourcePath) {
-      try {
-        await options.transaction(async () => void (await options.commitImport({ sourcePath })));
-      } catch (error) {
-        if (decodeAppError(error)?.code !== "json_canvas_import_cancelled") throw error;
-      }
+    spaceId: options.spaceId,
+    importJsonCanvas(sourcePath) {
+      const imported = importTail.then(() => importDocument(options, sourcePath));
+      importTail = imported.catch(() => undefined);
+      return imported;
     },
     exportJsonCanvas: () => exportDocument(options.snapshot(), options.nodes(), options.relations()),
   };
+}
+
+async function importDocument(options: JsonCanvasExchangeOptions, sourcePath: string) {
+  let importedIds: string[] = [];
+  try {
+    await options.transaction(async () => {
+      if (options.currentSpaceId() !== options.spaceId) throw new Error("JSON Canvas import target changed");
+      const receipt = await options.commitImport({ sourcePath });
+      importedIds = receipt.importedNodes.map(({ nodeId }) => nodeId);
+    });
+  } catch (error) {
+    if (decodeAppError(error)?.code !== "json_canvas_import_cancelled") throw error;
+  }
+  return importedIds;
 }
 
 async function exportDocument(
