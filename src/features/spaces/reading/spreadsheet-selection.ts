@@ -17,7 +17,7 @@ export interface NormalizedRange {
   c1: number;
 }
 
-export interface SelectionSummary {
+export interface SelectionMetrics {
   cellCount: number;
   nonEmptyCount: number;
   numericCount: number;
@@ -101,7 +101,7 @@ export function summarizeSelection(
   columns: readonly string[],
   rows: readonly SheetRow[],
   selection: SpreadsheetSelection | undefined,
-): SelectionSummary {
+): SelectionMetrics {
   if (!selection) return { cellCount: 0, nonEmptyCount: 0, numericCount: 0, sum: 0, average: 0 };
   const { r0, r1, c0, c1 } = normalizeSelection(selection);
   let cellCount = 0;

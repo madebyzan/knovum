@@ -1,6 +1,6 @@
 mod download;
 
-use super::{UpdateFailure, UpdateMetadata, UpdateService, UpdateSnapshot, UpdateState};
+use super::{AppUpdater, UpdateFailure, UpdateMetadata, UpdateSnapshot, UpdateState};
 
 fn release() -> UpdateMetadata {
     UpdateMetadata {
@@ -12,7 +12,7 @@ fn release() -> UpdateMetadata {
 
 #[test]
 fn disabled_builds_never_offer_update_operations() {
-    let service = UpdateService::new(false);
+    let service = AppUpdater::new(false);
     let state = service.snapshot().unwrap().state;
     assert!(!state.can_check());
     assert!(state.require_version("1.2.3", false).is_err());
@@ -60,7 +60,7 @@ fn checks_cannot_discard_pending_or_verified_updates() {
 
 #[test]
 fn update_operations_are_single_flight_and_release_the_lock_on_failure() {
-    let service = UpdateService::new(true);
+    let service = AppUpdater::new(true);
     let operation = service.operation.try_lock().unwrap();
     assert!(service.operation.try_lock().is_err());
     drop(operation);
@@ -86,7 +86,7 @@ fn progress_contract_preserves_unknown_sizes_and_camel_case_metadata() {
 
 #[test]
 fn only_replacing_application_files_blocks_an_ordinary_exit() {
-    let service = UpdateService::new(true);
+    let service = AppUpdater::new(true);
     assert!(!service.blocks_exit());
     service.lock().unwrap().snapshot.state = UpdateState::Ready { release: release() };
     assert!(!service.blocks_exit());

@@ -90,14 +90,18 @@ pub(in crate::spaces::structure) fn collapse(
     Ok(vec![structure_node_id.to_owned()])
 }
 
+pub(in crate::spaces::structure) struct SectionLayoutUpdate<'a> {
+    pub(in crate::spaces::structure) auto_layout: Option<bool>,
+    pub(in crate::spaces::structure) aspect_locked: Option<bool>,
+    pub(in crate::spaces::structure) appearance: &'a FieldUpdate<Value>,
+}
+
 /// Section layout properties, the Section counterpart of `content.update-layout`. Turning auto
 /// layout on is complete here: the write that commits it settles the Section's children.
 pub(in crate::spaces::structure) fn update_section(
     snapshot: &mut SpaceStructureSnapshot,
     structure_node_id: &str,
-    auto_layout: Option<bool>,
-    aspect_locked: Option<bool>,
-    appearance: &FieldUpdate<Value>,
+    update: SectionLayoutUpdate<'_>,
 ) -> Result<Vec<String>, String> {
     let index = Index::new(&snapshot.structure, &snapshot.layouts);
     if index
@@ -120,13 +124,13 @@ pub(in crate::spaces::structure) fn update_section(
     else {
         return Err(format!("Section layout missing: {structure_node_id}"));
     };
-    if let Some(auto_layout) = auto_layout {
+    if let Some(auto_layout) = update.auto_layout {
         *current_auto_layout = auto_layout;
     }
-    if let Some(aspect_locked) = aspect_locked {
+    if let Some(aspect_locked) = update.aspect_locked {
         *current_aspect_locked = aspect_locked;
     }
-    apply_update(current_appearance, appearance);
+    apply_update(current_appearance, update.appearance);
     Ok(vec![structure_node_id.to_owned()])
 }
 

@@ -5,8 +5,8 @@ import type { ImageExecutionTarget } from "../../../shared/contracts/generated/s
 import type { ImageOperationTargetOption } from "../../../shared/contracts/generated/spaces/ImageOperationTargetOption";
 
 /** Decode a serialized image execution target from a choice option id. */
-export function parseImageExecutionTarget(id: string): ImageExecutionTarget {
-  return JSON.parse(id) as ImageExecutionTarget;
+export function parseImageExecutionTarget(encodedTarget: string): ImageExecutionTarget {
+  return JSON.parse(encodedTarget) as ImageExecutionTarget;
 }
 
 /**

@@ -29,7 +29,7 @@ it("hides unavailable panel controls while retaining the user's requested layout
     toolbar: Empty,
     toolbarLeading: Empty,
     rightSidebarAvailable: computed(() => available.value),
-    rightSidebarLayout: { defaultSize: 380, minSize: 300, maxSize: 480 },
+    rightSidebarLayout: { defaultWidthPx: 380, minWidthPx: 300, maxWidthPx: 480 },
     openDefaultRightSidebar: () => {},
     useCommands: () => computed(() => []),
   };

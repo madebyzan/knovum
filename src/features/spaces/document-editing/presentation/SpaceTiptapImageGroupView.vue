@@ -152,7 +152,7 @@ function handleSetLayout(next: ImageGroupLayout) {
 
     <SpaceTiptapImageLightbox
       :open="lightboxOpen"
-      :items="lightboxItems"
+      :images="lightboxItems"
       :initial-index="lightboxIndex"
       @close="lightboxOpen = false"
     />

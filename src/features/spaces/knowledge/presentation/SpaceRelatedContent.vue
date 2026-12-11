@@ -8,7 +8,7 @@ import { useI18n } from "vue-i18n";
 import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import { spaceCanvasOverviewSource } from "../../assets/node-preview-source";
 import { nodeIcon } from "../../canvas/host/presentation/node-icon";
-import { selectAndRevealSpaceNode } from "../../session/canvas/selection-actions";
+import { revealSpaceNode } from "../../session/canvas/selection-actions";
 import SpaceInspectorSection from "../../session/presentation/SpaceInspectorSection.vue";
 import { useSpaceStore } from "../../session/space-store";
 import { useRelatedContent } from "../queries/use-related-content";
@@ -47,7 +47,7 @@ const pending = computed(
 watch(nodeId, () => (expanded.value = false));
 
 function reveal(relatedNodeId: string) {
-  selectAndRevealSpaceNode(relatedNodeId);
+  revealSpaceNode(relatedNodeId);
 }
 
 function retry() {

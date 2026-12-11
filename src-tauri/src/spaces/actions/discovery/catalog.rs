@@ -98,23 +98,27 @@ pub(crate) fn compact_descriptor(definition: &SpaceActionDefinition) -> Value {
     })
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum CatalogEntryFormat {
+    Compact,
+    Specification { include_agent_envelope: bool },
+}
+
 pub(crate) fn catalog_entries<'a>(
     definitions: impl IntoIterator<Item = &'a SpaceActionDefinition>,
     category_filter: Option<SpaceActionCategory>,
-    include_schemas: bool,
-    include_agent_envelope: bool,
+    format: CatalogEntryFormat,
 ) -> Vec<Value> {
     definitions
         .into_iter()
         .filter(|definition| {
             category_filter.is_none_or(|expected| category(definition.id) == expected)
         })
-        .map(|definition| {
-            if include_schemas {
-                action_specification(definition, include_agent_envelope)
-            } else {
-                compact_descriptor(definition)
-            }
+        .map(|definition| match format {
+            CatalogEntryFormat::Compact => compact_descriptor(definition),
+            CatalogEntryFormat::Specification {
+                include_agent_envelope,
+            } => action_specification(definition, include_agent_envelope),
         })
         .collect()
 }

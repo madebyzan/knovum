@@ -8,7 +8,7 @@ import { openSpaceAsset, openSpaceAssetAtLocation } from "../../assets/asset-ope
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { isSpaceManagedAssetPayload } from "../../model/nodes/capabilities";
-import { selectAndRevealSpaceNode } from "../../session/canvas/selection-actions";
+import { revealSpaceNode } from "../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../session/space-store";
 
 interface ReaderHeaderMenuOptions {
@@ -66,7 +66,7 @@ export function useReaderHeaderMenu(options: ReaderHeaderMenuOptions) {
         id: "reveal",
         label: t("spaces.canvas.revealInCanvas"),
         icon: LocateFixed,
-        onSelect: () => selectAndRevealSpaceNode(node.id),
+        onSelect: () => revealSpaceNode(node.id),
       },
       ...(isEditableDoc ? [{ id: "edit", label: t("common.edit"), icon: Pencil, onSelect: openEditor }] : []),
       ...(isAsset

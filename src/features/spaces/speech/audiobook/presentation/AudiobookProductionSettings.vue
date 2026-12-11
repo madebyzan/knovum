@@ -57,7 +57,7 @@ const coverInvalid = computed(
       v-model="draft.lexicon.entries.value"
       :valid="draft.lexicon.isValid.value"
       :disabled="disabled"
-      hide-title
+      :show-title="false"
     />
   </SpeechSettingsDisclosure>
 </template>

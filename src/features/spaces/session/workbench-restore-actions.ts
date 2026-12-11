@@ -6,7 +6,7 @@ import type { Space } from "../model/space";
 import { acceptsEditorContent } from "./editor-sessions";
 import { recordWorkbenchNavigation } from "./navigation-history";
 import { retainSpaceSession } from "./retained-space-sessions";
-import { markSpaceOpenedAndTrack } from "./space-creation";
+import { markSessionSpaceOpened } from "./space-creation";
 import { loadSpaceSessionProjection, type SpaceSessionContent } from "./space-projection";
 import { activateSpaceSession } from "./space-session-actions";
 import type { SpaceSessionContext } from "./space-session-context";
@@ -49,7 +49,7 @@ export async function restoreWorkbench(
   const candidates = (saved?.tabs ?? []).filter(({ spaceId }) => available.has(spaceId));
   const contents = await loadSpaceContents([inbox.id, ...candidates.map(({ spaceId }) => spaceId)]);
   const strip = reopenStrip(saved, candidates, contents, inbox.id);
-  await markSpaceOpenedAndTrack(context, strip.active.spaceId);
+  await markSessionSpaceOpened(context, strip.active.spaceId);
   await transitionActiveSpaceSession(context, () => applyStrip(context, strip, contents, saved));
   recordWorkbenchNavigation(context, strip.active.id);
 }

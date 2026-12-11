@@ -67,7 +67,7 @@ pub(in crate::local_gateway) struct ApprovedGrant {
 }
 
 #[derive(Clone, Debug)]
-pub(in crate::local_gateway) struct DecisionAuditInfo {
+pub(in crate::local_gateway) struct OAuthDecisionOutcome {
     pub(in crate::local_gateway) client_id: Option<String>,
     pub(in crate::local_gateway) client_name: String,
     pub(in crate::local_gateway) next_pending: Option<PendingOAuthAuthorization>,

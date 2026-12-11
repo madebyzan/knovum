@@ -172,15 +172,15 @@ export function unwrapEditorialSplit(editor: Editor, getPos: () => number | unde
 export function appendImagesIntoGroup(
   editor: Editor,
   getPos: () => number | undefined,
-  items: readonly ImageContent[],
+  images: readonly ImageContent[],
 ): boolean {
   const pos = getPos();
-  if (pos === undefined || editor.isDestroyed || !items.length) return false;
+  if (pos === undefined || editor.isDestroyed || !images.length) return false;
   const node = editor.state.doc.nodeAt(pos);
   const imageType = editor.state.schema.nodes.image;
   if (!node || node.type.name !== "imageGroup" || !imageType) return false;
   const children = extractImagesFromBlock(node);
-  const added = items.map((item) => imageType.create(item.attrs));
+  const added = images.map((image) => imageType.create(image.attrs));
   const nextGroup = node.type.create(node.attrs, [...children, ...added]);
   editor.view.dispatch(editor.state.tr.replaceWith(pos, pos + node.nodeSize, nextGroup));
   return true;
@@ -190,15 +190,15 @@ export function appendImagesIntoGroup(
 export function appendImagesBesideSingleImage(
   editor: Editor,
   getPos: () => number | undefined,
-  items: readonly ImageContent[],
+  images: readonly ImageContent[],
 ): boolean {
   const pos = getPos();
-  if (pos === undefined || editor.isDestroyed || !items.length) return false;
+  if (pos === undefined || editor.isDestroyed || !images.length) return false;
   const node = editor.state.doc.nodeAt(pos);
   const imageType = editor.state.schema.nodes.image;
   const groupType = editor.state.schema.nodes.imageGroup;
   if (!node || node.type.name !== "image" || !imageType || !groupType) return false;
-  const added = items.map((item) => imageType.create(item.attrs));
+  const added = images.map((image) => imageType.create(image.attrs));
   const nextGroup = groupType.create({ layout: "auto" }, [node, ...added]);
   editor.view.dispatch(editor.state.tr.replaceWith(pos, pos + node.nodeSize, nextGroup));
   return true;

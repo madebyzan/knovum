@@ -3,7 +3,7 @@ import type { Editor } from "@tiptap/core";
 import { search } from "fast-fuzzy";
 
 import { i18n } from "../../../foundation/i18n/instance";
-import { insertAndEditMath, type MathEditTarget } from "../rich-text/tiptap-math";
+import { insertMathNode, type MathEditTarget } from "../rich-text/tiptap-math";
 import { ContinueTextIcon, PolishTextIcon } from "./editor-icons";
 import {
   buildSlashCommands,
@@ -66,7 +66,7 @@ export function createSpaceSlashCallbacks(
     },
     openMathPrompt: (kind, range) => {
       const editor = getEditor();
-      if (editor) insertAndEditMath(editor, kind, openMath, { range });
+      if (editor) insertMathNode(editor, kind, openMath, { range });
     },
     openWikiLinkPrompt: () => {
       getEditor()?.chain().focus().insertContent("[[").run();

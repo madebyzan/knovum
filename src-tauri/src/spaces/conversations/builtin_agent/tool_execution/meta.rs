@@ -75,14 +75,19 @@ pub(super) fn list_space_actions(app: &AppHandle, arguments: Value) -> Result<Va
         .as_deref()
         .map(discovery::SpaceActionCategory::parse)
         .transpose()?;
-    let include_schemas = input.include_schemas && category_filter.is_some();
+    let format = if input.include_schemas && category_filter.is_some() {
+        discovery::CatalogEntryFormat::Specification {
+            include_agent_envelope: true,
+        }
+    } else {
+        discovery::CatalogEntryFormat::Compact
+    };
     let actions = discovery::catalog_entries(
         actions::definitions().iter().filter(|definition| {
             discovery::is_on_demand(definition, discovery::AgentSurface::Builtin, media)
         }),
         category_filter,
-        include_schemas,
-        true,
+        format,
     );
     Ok(json!({ "actions": actions }))
 }

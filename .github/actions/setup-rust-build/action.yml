@@ -1,17 +1,23 @@
 name: Setup Rust build toolchain
 description: >
   Prepare one desktop Rust build environment by composing the shared Node/pnpm and uv actions with
-  the inference suppliers' compiler tools, libclang for bindgen, and the Cargo dependency cache.
+  protoc, libclang for bindgen, the prebuilt inference runtime cache, and the Cargo dependency cache.
 
 inputs:
   cache:
-    description: Restore the Cargo and pnpm dependency caches. Disable for release builds, which compile a profile no other job shares.
+    description: Restore the Cargo, inference runtime, uv, and pnpm dependency caches.
     default: "true"
   cache-save:
     description: >
-      Publish the dependency cache. Only trunk builds may, so one authoritative cache per platform
-      serves every pull request instead of each branch evicting the others.
+      Publish the Cargo dependency cache. Only trunk and release builds may, so one authoritative
+      cache per platform serves every pull request instead of each branch evicting the others.
     default: "false"
+  target:
+    description: Optional Cargo target triple used to scope the prebuilt inference runtime cache.
+    default: ""
+  cache-key-prefix:
+    description: Optional shared-key prefix for Swatinem/rust-cache (for example to isolate release builds).
+    default: ""
 
 runs:
   using: composite
@@ -20,6 +26,17 @@ runs:
       with:
         install: "true"
         cache: ${{ inputs.cache }}
+    # Out-of-tree Cargo builds (such as uv/maturin compiling Python extensions in a temporary cache
+    # directory) cannot see rust-toolchain.toml. Align the runner default and export RUSTUP_TOOLCHAIN
+    # once so every in-tree and out-of-tree build uses the exact pinned channel and its targets.
+    - name: Align Rust toolchain with rust-toolchain.toml
+      shell: bash
+      run: |
+        set -euo pipefail
+        toolchain=$(node --input-type=module --eval 'import { readRustToolchainChannel } from "./scripts/desktop/toolchain-env.mjs"; process.stdout.write(readRustToolchainChannel(process.cwd()));')
+        rustup show active-toolchain >/dev/null
+        rustup default "$toolchain"
+        echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
     # Tauri sets MACOSX_DEPLOYMENT_TARGET from bundle.macOS.minimumSystemVersion when compiling the
     # desktop app. Exporting the same value upfront keeps sidecar builds, Cargo tests, and contract
     # checks on one deployment-target fingerprint instead of rebuilding native C/C++/Lance crates.
@@ -27,9 +44,11 @@ runs:
       if: runner.os == 'macOS'
       shell: bash
       run: |
-        target=$(node --input-type=module --eval 'import { readMacosDeploymentTarget } from "./scripts/desktop/packaging-policy.mjs"; process.stdout.write(readMacosDeploymentTarget(process.cwd()));')
+        target=$(node --input-type=module --eval 'import { readMacosDeploymentTarget } from "./scripts/desktop/toolchain-env.mjs"; process.stdout.write(readMacosDeploymentTarget(process.cwd()));')
         echo "MACOSX_DEPLOYMENT_TARGET=$target" >> "$GITHUB_ENV"
     - uses: ./.github/actions/setup-uv
+      with:
+        cache: ${{ inputs.cache }}
     - uses: arduino/setup-protoc@c65c819552d16ad3c9b72d9dfd5ba5237b9c906b # v3
       with:
         version: "32.1"
@@ -37,9 +56,6 @@ runs:
     - name: Verify Protobuf compiler
       shell: bash
       run: test "$(protoc --version)" = "libprotoc 32.1"
-    - name: Install pinned CMake
-      shell: bash
-      run: uv tool install cmake==4.3.4
     - name: Select Windows libclang
       if: runner.os == 'Windows'
       shell: pwsh
@@ -49,14 +65,45 @@ runs:
           throw 'The Rust build requires the runner LLVM libclang.dll'
         }
         "LIBCLANG_PATH=$directory" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-    # The desktop graph is 1300 crates including C/C++ suppliers (Protobuf, CMake, bindgen, the
-    # inference kernels), which costs 35-45 minutes per compile from cold. Only `Cargo.lock` changes
-    # that, so the dependency artifacts are cached per platform and a failed job still publishes
-    # them: a Windows link failure is retried against warm dependencies instead of rebuilding them.
+    # Cache the verified prebuilt inference runtime by exact version/hash so repeated CI runs avoid
+    # re-downloading from GitHub Releases.
+    - name: Configure prebuilt inference runtime cache
+      id: inference-cache
+      if: inputs.cache == 'true'
+      shell: bash
+      env:
+        TARGET_INPUT: ${{ inputs.target }}
+        RUNNER_OS_INPUT: ${{ runner.os }}
+        RUNNER_ARCH_INPUT: ${{ runner.arch }}
+      run: |
+        if [ -n "$TARGET_INPUT" ]; then
+          target_key="$TARGET_INPUT"
+        elif [ "$RUNNER_OS_INPUT" = "macOS" ] && [ "$RUNNER_ARCH_INPUT" = "ARM64" ]; then
+          target_key="aarch64-apple-darwin"
+        elif [ "$RUNNER_OS_INPUT" = "macOS" ]; then
+          target_key="x86_64-apple-darwin"
+        elif [ "$RUNNER_OS_INPUT" = "Windows" ]; then
+          target_key="x86_64-pc-windows-msvc"
+        else
+          target_key="${RUNNER_OS_INPUT}-${RUNNER_ARCH_INPUT}"
+        fi
+        cache_dir="${RUNNER_TEMP}/knovum-inference-cache/${target_key}"
+        echo "target=${target_key}" >> "$GITHUB_OUTPUT"
+        echo "path=${cache_dir}" >> "$GITHUB_OUTPUT"
+        echo "KNOVUM_INFERENCE_CACHE_DIR=${cache_dir}" >> "$GITHUB_ENV"
+    - name: Restore prebuilt inference runtime cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      if: inputs.cache == 'true'
+      with:
+        path: ${{ steps.inference-cache.outputs.path }}
+        key: inference-runtime-${{ steps.inference-cache.outputs.target }}-${{ hashFiles('src-tauri/crates/inference-libraries/build.rs', 'src-tauri/crates/inference-libraries/build_support/**', 'src-tauri/build_support/artifact_fetch.rs') }}
+    # The desktop graph is 1300 crates including C/C++ suppliers (Protobuf, bindgen, Lance), which
+    # costs 35-45 minutes per compile from cold. Only `Cargo.lock` changes that, so the dependency
+    # artifacts are cached per platform and a failed job still publishes them.
     - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       if: inputs.cache == 'true'
       with:
         workspaces: src-tauri
-        shared-key: ${{ runner.os }}-${{ runner.arch }}
+        shared-key: ${{ inputs.cache-key-prefix || format('{0}-{1}', runner.os, runner.arch) }}
         cache-on-failure: "true"
         save-if: ${{ inputs.cache-save }}

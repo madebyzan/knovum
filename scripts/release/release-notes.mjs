@@ -95,7 +95,13 @@ function collectPrBuckets({ repository, prs, maintainer }) {
   return { buckets, featuresByArea };
 }
 
-export function composeReleaseNotes({ repository, tag, previousTag = "", prs, maintainer = "madebyzan" }) {
+export function composeReleaseNotes({
+  repository,
+  tag,
+  previousTag = "",
+  prs,
+  maintainer = repository?.split("/")[0] ?? "madebyzan",
+}) {
   const { buckets, featuresByArea } = collectPrBuckets({ repository, prs, maintainer });
   const out = [];
   appendSimpleSection(out, "Breaking Changes", buckets.get("Breaking Changes"));

@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 
-import { cargoEnvironment } from "../desktop/packaging-policy.mjs";
+import { cargoEnvironment } from "../desktop/toolchain-env.mjs";
 import { createRunner } from "./stage-runner.mjs";
 
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -121,7 +121,7 @@ const e2eBuildPhases = [
       runStage("e2e native bundle", [
         [
           nodeScript(
-            "scripts/desktop/tauri.mjs",
+            "scripts/desktop/cli.mjs",
             "build",
             "--debug",
             "--no-bundle",

@@ -29,7 +29,7 @@ import { restoreConversationRuns } from "./conversations/conversation-run-observ
 import { enrichmentProjectionKey } from "./enrichment/enrichment-projection-key";
 import { useEnrichmentTaskProjection } from "./enrichment/use-enrichment-task-projection";
 import SpaceImageEditLeaveDialog from "./image-editing/presentation/SpaceImageEditLeaveDialog.vue";
-import { selectAndRevealSpaceNode } from "./session/canvas/selection-actions";
+import { revealSpaceNode } from "./session/canvas/selection-actions";
 import { SOURCE_READER_WIDTH_MAX, SOURCE_READER_WIDTH_MIN } from "./session/source-reader-target";
 import { useSpaceStore } from "./session/space-store";
 import SpaceEditorSurfaces from "./workspace/presentation/SpaceEditorSurfaces.vue";
@@ -79,7 +79,7 @@ const enrichmentJobs = useEnrichmentTaskProjection({
     if (!store.nodes.some((node) => node.id === nodeId))
       throw new Error(t("spaces.processing.nodeUnavailable"));
     await nextTick();
-    selectAndRevealSpaceNode(nodeId);
+    revealSpaceNode(nodeId);
     store.openSourceReader({ nodeId, pane: "read" });
   },
 });

@@ -38,7 +38,7 @@ impl ImageGenerationCapability for DashScopeImageAdapter {
             // A task path answers with an ID and the picture only once the task
             // succeeds, so it needs the round trip the edits already use.
             let (bytes, revised_prompt) = if submission.async_header {
-                image_operation::submit_and_collect(ctx, submission, cancellation)
+                image_operation::execute_image_submission(ctx, submission, cancellation)
                     .await
                     .map_err(provider_failure)?
             } else {

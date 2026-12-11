@@ -56,19 +56,29 @@ pub fn set_locale<R: Runtime>(
     Ok(())
 }
 
+#[derive(Clone, Copy, Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct WorkspaceMenuState {
+    pub workspace_active: bool,
+    pub can_close: bool,
+    pub can_reopen: bool,
+}
+
 #[tauri::command]
 pub fn set_workspace_menu_state<R: Runtime>(
     app: AppHandle<R>,
-    workspace_active: bool,
-    can_close: bool,
-    can_reopen: bool,
+    state: WorkspaceMenuState,
 ) -> Result<(), AppError> {
     #[cfg(target_os = "macos")]
-    menu::set_workspace_state(&app, workspace_active, can_close, can_reopen)
-        .map_err(|error| error.to_string())?;
+    menu::set_workspace_state(&app, state).map_err(|error| error.to_string())?;
 
     #[cfg(not(target_os = "macos"))]
-    let _ = (app, workspace_active, can_close, can_reopen);
+    let _ = (
+        app,
+        state.workspace_active,
+        state.can_close,
+        state.can_reopen,
+    );
 
     Ok(())
 }
@@ -151,7 +161,7 @@ pub fn handle_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) 
 pub fn handle_run_event<R: Runtime>(app: &AppHandle<R>, event: &RunEvent) {
     if let RunEvent::ExitRequested { api, code, .. } = event {
         if app
-            .try_state::<crate::desktop::updater::UpdateService>()
+            .try_state::<crate::desktop::updater::AppUpdater>()
             .is_some_and(|service| service.blocks_exit())
         {
             exit::revoke_approval();
