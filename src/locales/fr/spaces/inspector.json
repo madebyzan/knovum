@@ -74,9 +74,6 @@
     "staleReferenceHint": "La source a changé depuis la création de cette citation — vérifiez le passage.",
     "referenceUnavailableTitle": "Source indisponible",
     "referenceUnavailableDescription": "Cette source citée a été supprimée ou masquée. Votre position de lecture principale est conservée.",
-    "readingMinutes": "{minutes} min de lecture",
-    "lineageSources": "Sources",
-    "lineageDerived": "Dérivés",
-    "lineageLocateHint": "Cliquer pour ouvrir en Référence · ⌘+clic pour localiser sur le canevas"
+    "readingMinutes": "{minutes} min de lecture"
   }
 }

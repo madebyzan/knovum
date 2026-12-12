@@ -74,9 +74,6 @@
     "staleReferenceHint": "Source changed since this citation was created — verify the passage.",
     "referenceUnavailableTitle": "Source unavailable",
     "referenceUnavailableDescription": "This cited source was deleted or hidden. Your primary reading position is preserved.",
-    "readingMinutes": "{minutes} min read",
-    "lineageSources": "Sources",
-    "lineageDerived": "Derived",
-    "lineageLocateHint": "Click to open in Reference · ⌘-click to locate on canvas"
+    "readingMinutes": "{minutes} min read"
   }
 }

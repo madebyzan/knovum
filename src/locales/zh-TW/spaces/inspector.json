@@ -74,9 +74,6 @@
     "staleReferenceHint": "此引用建立後原文已變更，請核對反白段落。",
     "referenceUnavailableTitle": "來源無法使用",
     "referenceUnavailableDescription": "被引用的來源已刪除或隱藏，目前主閱讀位置已保留。",
-    "readingMinutes": "約 {minutes} 分鐘",
-    "lineageSources": "來源",
-    "lineageDerived": "衍生",
-    "lineageLocateHint": "點擊在參考面板對照 · ⌘+點擊在畫布定位"
+    "readingMinutes": "約 {minutes} 分鐘"
   }
 }

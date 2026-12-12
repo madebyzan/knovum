@@ -74,9 +74,6 @@
     "staleReferenceHint": "Источник изменился после создания ссылки — проверьте фрагмент.",
     "referenceUnavailableTitle": "Источник недоступен",
     "referenceUnavailableDescription": "Цитируемый источник удалён или скрыт. Ваша основная позиция чтения сохранена.",
-    "readingMinutes": "{minutes} мин чтения",
-    "lineageSources": "Источники",
-    "lineageDerived": "Производные",
-    "lineageLocateHint": "Клик — открыть в панели ссылок · ⌘+клик — показать на холсте"
+    "readingMinutes": "{minutes} мин чтения"
   }
 }

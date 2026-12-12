@@ -74,9 +74,6 @@
     "staleReferenceHint": "Die Quelle wurde seit Erstellung dieses Zitats geändert — Passage bitte prüfen.",
     "referenceUnavailableTitle": "Quelle nicht verfügbar",
     "referenceUnavailableDescription": "Die zitierte Quelle wurde gelöscht oder ausgeblendet. Ihre Hauptleseposition bleibt erhalten.",
-    "readingMinutes": "{minutes} Min. Lesezeit",
-    "lineageSources": "Quellen",
-    "lineageDerived": "Abgeleitet",
-    "lineageLocateHint": "Klicken zum Öffnen in Referenz · ⌘+Klick zum Finden auf der Leinwand"
+    "readingMinutes": "{minutes} Min. Lesezeit"
   }
 }

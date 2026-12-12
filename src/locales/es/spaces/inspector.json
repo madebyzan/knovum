@@ -74,9 +74,6 @@
     "staleReferenceHint": "La fuente cambió desde que se creó esta cita; verifica el pasaje.",
     "referenceUnavailableTitle": "Fuente no disponible",
     "referenceUnavailableDescription": "La fuente citada fue eliminada u ocultada. Tu posición de lectura principal se conserva.",
-    "readingMinutes": "{minutes} min de lectura",
-    "lineageSources": "Fuentes",
-    "lineageDerived": "Derivados",
-    "lineageLocateHint": "Clic para abrir en Referencia · ⌘+clic para ubicar en el lienzo"
+    "readingMinutes": "{minutes} min de lectura"
   }
 }
