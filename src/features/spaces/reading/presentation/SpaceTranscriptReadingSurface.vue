@@ -29,7 +29,7 @@ const props = withDefaults(
     autoplay?: boolean;
     visible?: boolean;
   }>(),
-  { autoplay: false, visible: true },
+  { autoplay: true, visible: true },
 );
 
 const { t } = useI18n();
