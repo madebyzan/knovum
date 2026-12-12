@@ -24,7 +24,7 @@ import { SOURCE_READER_NAVIGATE_KEY } from "./source-reader-navigation";
 
 const NARROW_VIEWPORT_WIDTH = 1120;
 
-export interface ScopedHistoryState {
+interface ScopedHistoryState {
   canBack?: boolean | undefined;
   canForward?: boolean | undefined;
 }

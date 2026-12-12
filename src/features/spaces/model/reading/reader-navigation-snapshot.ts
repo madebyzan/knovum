@@ -12,7 +12,7 @@ export type ReaderCitationState = "current" | "stale";
 
 export type ReaderPaneKind = "read" | "info";
 
-export const readerViewStateSchema = z.discriminatedUnion("kind", [
+const readerViewStateSchema = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("prose"),
@@ -131,7 +131,7 @@ function locationSignature(location: KnowledgeLocation): string {
  * Deterministic location identity distinguishing same-source visits at different positions
  * while collapsing repeated activation of the exact same `(nodeId, pane, locator, quote)`.
  */
-export function readerLocationIdentity(snapshot: ReaderLocationSnapshot): string {
+function readerLocationIdentity(snapshot: ReaderLocationSnapshot): string {
   const loc = snapshot.locator ? locationSignature(snapshot.locator.location) : "";
   const quote = (snapshot.quote ?? snapshot.locator?.quote?.exact ?? "").trim();
   return `${snapshot.nodeId}|${snapshot.pane}|${loc}|${quote}`;

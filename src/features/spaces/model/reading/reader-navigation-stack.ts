@@ -6,9 +6,11 @@ import {
   type ReaderViewState,
 } from "./reader-navigation-snapshot";
 
-export const DEFAULT_MAX_NAVIGATION_DEPTH = 40;
+const DEFAULT_MAX_NAVIGATION_DEPTH = 40;
 
-export interface ReaderNavigationStack<T extends ReaderLocationSnapshot = ReaderLocationSnapshot> {
+export interface ReaderNavigationStack<
+  T extends ReaderLocationSnapshot = ReaderLocationSnapshot,
+> {
   readonly entries: readonly T[];
   readonly index: number;
 }
@@ -51,7 +53,9 @@ export function pushNavigationEntry(
   nextEntry: ReaderLocationSnapshot,
   maxDepth = DEFAULT_MAX_NAVIGATION_DEPTH,
 ): ReaderNavigationStack {
-  const head = stack.entries.slice(0, Math.max(0, stack.index + 1)).map(cloneReaderLocationSnapshot);
+  const head = stack.entries
+    .slice(0, Math.max(0, stack.index + 1))
+    .map(cloneReaderLocationSnapshot);
   const current = head.at(-1);
   const normalized = cloneReaderLocationSnapshot(nextEntry);
 
@@ -76,7 +80,10 @@ export function pushNavigationEntry(
   };
 }
 
-export function stepNavigationStack(stack: ReaderNavigationStack, delta: -1 | 1): ReaderNavigationStack {
+export function stepNavigationStack(
+  stack: ReaderNavigationStack,
+  delta: -1 | 1,
+): ReaderNavigationStack {
   const nextIndex = stack.index + delta;
   if (nextIndex < 0 || nextIndex >= stack.entries.length) return stack;
   return { entries: stack.entries, index: nextIndex };

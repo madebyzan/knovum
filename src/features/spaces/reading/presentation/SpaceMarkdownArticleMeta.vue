@@ -4,7 +4,6 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import { isSpaceManagedAssetPayload } from "../../model/nodes/capabilities";
 import type { SpaceMarkdownPayload, SpaceNotePayload } from "../../model/nodes/node-payload";
 import SpaceInlineTagStrip from "./SpaceInlineTagStrip.vue";
 
@@ -15,14 +14,13 @@ const props = defineProps<{
   node: SpaceCanvasNode<SpaceMarkdownPayload | SpaceNotePayload>;
 }>();
 
-const { d, t } = useI18n();
+const { t } = useI18n();
 
 function estimateReadingMinutes(text: string): number | undefined {
   const trimmed = text.trim();
   if (!trimmed) return undefined;
-  const cjkCount = (
-    trimmed.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) ?? []
-  ).length;
+  const cjkCount = (trimmed.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) ?? [])
+    .length;
   const latinWords = trimmed
     .replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu, " ")
     .split(/\s+/u)
@@ -35,13 +33,8 @@ const metaSegments = computed(() => {
   const data = props.node.data;
   const rawText = data.kind === "markdown" ? data.text : data.plainText;
   const minutes = estimateReadingMinutes(rawText);
-  const modifiedLabel =
-    isSpaceManagedAssetPayload(data) && data.modifiedAt !== undefined
-      ? d(data.modifiedAt, "short")
-      : undefined;
   return compact([
     t(`spaces.nodeTypes.${camelCase(data.kind)}`),
-    modifiedLabel,
     minutes !== undefined ? t("spaces.inspector.reader.readingMinutes", { minutes }) : undefined,
   ]);
 });
