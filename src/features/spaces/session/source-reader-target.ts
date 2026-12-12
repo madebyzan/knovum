@@ -33,15 +33,23 @@ export type SourceReaderHost = "canvas" | "document";
 export const SOURCE_READER_WIDTH_DEFAULT = 44;
 export const SOURCE_READER_WIDTH_MIN = 25;
 export const SOURCE_READER_WIDTH_MAX = 68;
+
+export const SOURCE_READER_SPLIT_WIDTH_DEFAULT = 76;
+export const SOURCE_READER_SPLIT_WIDTH_MIN = 56;
 export const SOURCE_READER_SPLIT_WIDTH_MAX = 84;
 
-export const REFERENCE_PANEL_WIDTH_DEFAULT = 46;
-export const REFERENCE_PANEL_WIDTH_MIN = 30;
-export const REFERENCE_PANEL_WIDTH_MAX = 65;
+export const REFERENCE_PANEL_WIDTH_DEFAULT = 48;
+export const REFERENCE_PANEL_WIDTH_MIN = 32;
+export const REFERENCE_PANEL_WIDTH_MAX = 64;
 
-export function clampSourceReaderWidth(size: number, max = SOURCE_READER_WIDTH_MAX): number | undefined {
+export function clampSourceReaderWidth(size: number): number | undefined {
   if (!Number.isFinite(size)) return undefined;
-  return clamp(Math.round(size * 10) / 10, SOURCE_READER_WIDTH_MIN, max);
+  return clamp(Math.round(size * 10) / 10, SOURCE_READER_WIDTH_MIN, SOURCE_READER_WIDTH_MAX);
+}
+
+export function clampSplitReaderWidth(size: number): number | undefined {
+  if (!Number.isFinite(size)) return undefined;
+  return clamp(Math.round(size * 10) / 10, SOURCE_READER_SPLIT_WIDTH_MIN, SOURCE_READER_SPLIT_WIDTH_MAX);
 }
 
 export function clampReferencePanelWidth(size: number): number | undefined {
@@ -161,6 +169,7 @@ export function defaultSourceLocation(payload: SpaceNodePayload, fallbackPage = 
 export interface SavedSourceReaderState {
   readingTarget?: SavedReaderSnapshot | undefined;
   readerWidth?: number | undefined;
+  splitReaderWidth?: number | undefined;
   referenceWidth?: number | undefined;
   readerFocusMode?: boolean | undefined;
 }
@@ -174,6 +183,7 @@ export interface SourceReaderSession {
   referenceHistoryIndex: number;
   referenceLoopCue: ReferenceLoopCue | undefined;
   readerWidth: number;
+  splitReaderWidth: number;
   referenceWidth: number;
   readerFocusMode: boolean;
 }
@@ -190,6 +200,7 @@ export function defaultSourceReaderSession(): SourceReaderSession {
     referenceHistoryIndex: -1,
     referenceLoopCue: undefined,
     readerWidth: SOURCE_READER_WIDTH_DEFAULT,
+    splitReaderWidth: SOURCE_READER_SPLIT_WIDTH_DEFAULT,
     referenceWidth: REFERENCE_PANEL_WIDTH_DEFAULT,
     readerFocusMode: false,
   };
@@ -213,6 +224,7 @@ export function captureSourceReaderSession(source: SourceReaderRefs): SourceRead
     referenceHistoryIndex: source.referenceHistoryIndex.value,
     referenceLoopCue: source.referenceLoopCue.value ? { ...source.referenceLoopCue.value } : undefined,
     readerWidth: source.readerWidth.value,
+    splitReaderWidth: source.splitReaderWidth.value,
     referenceWidth: source.referenceWidth.value,
     readerFocusMode: source.readerFocusMode.value,
   };
@@ -227,6 +239,7 @@ export function applySourceReaderSession(target: SourceReaderRefs, view: SourceR
   target.referenceHistoryIndex.value = view.referenceHistoryIndex;
   target.referenceLoopCue.value = view.referenceLoopCue ? { ...view.referenceLoopCue } : undefined;
   target.readerWidth.value = view.readerWidth;
+  target.splitReaderWidth.value = view.splitReaderWidth;
   target.referenceWidth.value = view.referenceWidth;
   target.readerFocusMode.value = Boolean(view.readingTarget && view.readerFocusMode);
 }
@@ -236,12 +249,15 @@ export function restoreSavedReaderState(
   nodes: readonly SpaceCanvasNode[],
 ): SourceReaderSession {
   const readerWidth = saved.readerWidth ?? SOURCE_READER_WIDTH_DEFAULT;
+  const splitReaderWidth = saved.splitReaderWidth ?? SOURCE_READER_SPLIT_WIDTH_DEFAULT;
   const referenceWidth = saved.referenceWidth ?? REFERENCE_PANEL_WIDTH_DEFAULT;
   const target = saved.readingTarget;
   const node = target
     ? nodes.find((candidate) => candidate.id === target.nodeId && !candidate.hidden)
     : undefined;
-  if (!node || !target) return { ...defaultSourceReaderSession(), readerWidth, referenceWidth };
+  if (!node || !target) {
+    return { ...defaultSourceReaderSession(), readerWidth, splitReaderWidth, referenceWidth };
+  }
   const pane: SourceReaderPane =
     target.pane === "info" || !classifyReadableSource(node.data) ? "info" : "read";
   const snapshot: SourceReadingVisit = {
@@ -261,13 +277,17 @@ export function restoreSavedReaderState(
     readingHistory: [snapshot],
     readingHistoryIndex: 0,
     readerWidth,
+    splitReaderWidth,
     referenceWidth,
     readerFocusMode: Boolean(saved.readerFocusMode),
   };
 }
 
 export function serializeSavedReaderState(
-  view: Pick<SourceReaderSession, "readingTarget" | "readerWidth" | "referenceWidth" | "readerFocusMode">,
+  view: Pick<
+    SourceReaderSession,
+    "readingTarget" | "readerWidth" | "splitReaderWidth" | "referenceWidth" | "readerFocusMode"
+  >,
 ): SavedSourceReaderState {
   const entry: SavedSourceReaderState = {};
   if (view.readingTarget) {
@@ -280,6 +300,9 @@ export function serializeSavedReaderState(
     };
   }
   if (view.readerWidth !== SOURCE_READER_WIDTH_DEFAULT) entry.readerWidth = view.readerWidth;
+  if (view.splitReaderWidth !== SOURCE_READER_SPLIT_WIDTH_DEFAULT) {
+    entry.splitReaderWidth = view.splitReaderWidth;
+  }
   if (view.referenceWidth !== REFERENCE_PANEL_WIDTH_DEFAULT) entry.referenceWidth = view.referenceWidth;
   if (view.readingTarget && view.readerFocusMode) entry.readerFocusMode = true;
   return entry;

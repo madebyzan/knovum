@@ -27,6 +27,8 @@ import {
   restoreSavedReaderState,
   serializeSavedReaderState,
   SOURCE_READER_SPLIT_WIDTH_MAX,
+  SOURCE_READER_SPLIT_WIDTH_MIN,
+  SOURCE_READER_WIDTH_MAX,
   SOURCE_READER_WIDTH_MIN,
   type SourceReaderSession,
 } from "./source-reader-target";
@@ -40,7 +42,12 @@ export const savedSpaceViewSchema = z
     activeSceneId: nonEmptyId.optional(),
     outlineExpandedIds: z.array(nonEmptyId).optional(),
     readingTarget: savedReaderSnapshotSchema.optional(),
-    readerWidth: z.number().min(SOURCE_READER_WIDTH_MIN).max(SOURCE_READER_SPLIT_WIDTH_MAX).optional(),
+    readerWidth: z.number().min(SOURCE_READER_WIDTH_MIN).max(SOURCE_READER_WIDTH_MAX).optional(),
+    splitReaderWidth: z
+      .number()
+      .min(SOURCE_READER_SPLIT_WIDTH_MIN)
+      .max(SOURCE_READER_SPLIT_WIDTH_MAX)
+      .optional(),
     referenceWidth: z.number().min(REFERENCE_PANEL_WIDTH_MIN).max(REFERENCE_PANEL_WIDTH_MAX).optional(),
     readerFocusMode: z.boolean().optional(),
     backgroundPattern: z.enum(canvasBackgroundPatterns).optional(),
@@ -114,6 +121,7 @@ export function captureSavedSpaceView(
     outlineExpandedIds: source.outlineExpandedIds.value,
     readingTarget: source.readingTarget.value,
     readerWidth: source.readerWidth.value,
+    splitReaderWidth: source.splitReaderWidth.value,
     referenceWidth: source.referenceWidth.value,
     readerFocusMode: source.readerFocusMode.value,
     backgroundPattern: source.backgroundPattern.value,

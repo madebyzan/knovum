@@ -6,6 +6,7 @@ import { createTestSpace } from "../../__tests__/support/session-context";
 import type { Space } from "../../model/space";
 import {
   REFERENCE_PANEL_WIDTH_DEFAULT,
+  SOURCE_READER_SPLIT_WIDTH_DEFAULT,
   SOURCE_READER_WIDTH_DEFAULT,
   type SourceReadingTarget,
 } from "../../session/source-reader-target";
@@ -55,6 +56,7 @@ describe("useWorkbenchSessionPersistence", () => {
       outlineExpandedIds: shallowRef<string[]>(["inbox-sec"]),
       readingTarget: shallowRef<SourceReadingTarget | undefined>(),
       readerWidth: shallowRef(SOURCE_READER_WIDTH_DEFAULT),
+      splitReaderWidth: shallowRef(SOURCE_READER_SPLIT_WIDTH_DEFAULT),
       referenceWidth: shallowRef(REFERENCE_PANEL_WIDTH_DEFAULT),
       readerFocusMode: shallowRef(false),
       backgroundPattern: shallowRef<"dots" | "grid" | "none" | undefined>(),

@@ -32,6 +32,7 @@ import SpaceImageEditLeaveDialog from "./image-editing/presentation/SpaceImageEd
 import { revealSpaceNode } from "./session/canvas/selection-actions";
 import {
   SOURCE_READER_SPLIT_WIDTH_MAX,
+  SOURCE_READER_SPLIT_WIDTH_MIN,
   SOURCE_READER_WIDTH_MAX,
   SOURCE_READER_WIDTH_MIN,
 } from "./session/source-reader-target";
@@ -59,22 +60,44 @@ const preferences = usePreferencesStore();
 const workspaceVisible = inject(overlayScopeVisibleKey)!;
 const readerActive = computed(() => Boolean(store.readingTarget && store.workbench.canvas));
 const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
+const referenceActive = computed(() => readerActive.value && Boolean(store.referenceTarget));
+const readerMinWidth = computed(() =>
+  readerFocused.value
+    ? 100
+    : referenceActive.value
+      ? SOURCE_READER_SPLIT_WIDTH_MIN
+      : SOURCE_READER_WIDTH_MIN,
+);
 const readerMaxWidth = computed(() =>
   readerFocused.value
     ? 100
-    : store.referenceTarget
+    : referenceActive.value
       ? SOURCE_READER_SPLIT_WIDTH_MAX
       : SOURCE_READER_WIDTH_MAX,
 );
+const readerTargetWidth = computed(() =>
+  readerFocused.value
+    ? 100
+    : referenceActive.value
+      ? Math.max(store.readerWidth, store.splitReaderWidth)
+      : store.readerWidth,
+);
 const readerPanel = useTemplateRef<InstanceType<typeof SplitterPanel>>("readerPanel");
 watch(
-  readerFocused,
-  (focused) => {
+  [readerFocused, referenceActive],
+  () => {
     if (!readerActive.value) return;
-    readerPanel.value?.resize(focused ? 100 : store.readerWidth);
+    readerPanel.value?.resize(readerTargetWidth.value);
   },
   { flush: "post" },
 );
+
+function handleReaderResize(size: number) {
+  if (readerFocused.value) return;
+  if (referenceActive.value) store.setSplitReaderWidth(size);
+  else store.setReaderWidth(size);
+}
+
 const canvasVisible = computed(
   () => workspaceVisible.value && store.workbench.canvas && !readerFocused.value,
 );
@@ -137,11 +160,11 @@ onMounted(() => void initialize());
               ref="readerPanel"
               id="source-reader"
               :order="1"
-              :min-size="readerFocused ? 100 : SOURCE_READER_WIDTH_MIN"
-              :default-size="readerFocused ? 100 : store.readerWidth"
+              :min-size="readerMinWidth"
+              :default-size="readerTargetWidth"
               :max-size="readerMaxWidth"
               class="flex min-h-0 flex-col"
-              @resize="(size) => !readerFocused && store.setReaderWidth(size)"
+              @resize="handleReaderResize"
             >
               <SpaceSourceReader host="canvas" />
             </SplitterPanel>
@@ -151,7 +174,7 @@ onMounted(() => void initialize());
             v-show="!readerFocused"
             id="space-canvas"
             :order="2"
-            :min-size="readerFocused ? 0 : 32"
+            :min-size="readerFocused ? 0 : referenceActive ? 16 : 32"
             class="relative flex min-h-0 flex-col outline-none"
           >
             <SpaceCanvas :rendering-enabled="canvasVisible" />

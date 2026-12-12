@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   AlertTriangle,
+  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   CornerUpLeft,
@@ -22,13 +23,11 @@ const props = withDefaults(
   defineProps<{
     overlay?: boolean;
     primaryTitle?: string | undefined;
-    primaryLocation?: string | undefined;
   }>(),
   { overlay: false },
 );
 
 const emit = defineEmits<{
-  focusPrimary: [];
   focusPrimaryFromLoop: [];
   promoteToPrimary: [];
   close: [];
@@ -56,12 +55,28 @@ const panel = useReferencePanelState({
     "
     @keydown="panel.onKeyDown"
   >
+    <div
+      v-if="props.overlay && primaryTitle"
+      data-reader-ignore-selection
+      class="flex h-7.5 shrink-0 items-center border-b border-stroke-divider/70 bg-surface-muted/45 px-2.5 select-none"
+    >
+      <button
+        type="button"
+        class="inline-flex min-w-0 items-center gap-1.5 rounded-sm px-1 py-0.5 text-caption-sm text-fg-secondary transition-colors hover:bg-surface-control hover:text-fg-primary"
+        :aria-label="t('spaces.space.back')"
+        @click="emit('close')"
+      >
+        <ArrowLeft class="size-3 shrink-0" :stroke-width="1.75" aria-hidden="true" />
+        <span class="truncate">{{ primaryTitle }}</span>
+      </button>
+    </div>
+
     <header
       data-reader-ignore-selection
-      class="flex h-(--knovum-titlebar-height) shrink-0 items-center justify-between gap-2 border-b border-(--knovum-window-border-color) bg-surface-panel px-2.5 select-none"
+      class="flex h-(--knovum-titlebar-height) shrink-0 items-center justify-between gap-2 border-b border-(--knovum-window-border-color) bg-surface-muted/35 px-3 select-none"
     >
       <div class="flex min-w-0 flex-1 items-center gap-1.5">
-        <div class="flex shrink-0 items-center">
+        <div v-if="panel.canBack.value || panel.canForward.value" class="flex shrink-0 items-center">
           <UiIconButton
             :label="t('spaces.space.back')"
             size="sm"
@@ -82,7 +97,7 @@ const panel = useReferencePanelState({
           </UiIconButton>
         </div>
         <span
-          class="shrink-0 rounded-sm bg-surface-accent-subtle px-1.5 py-0.5 text-caption-sm font-medium text-fg-accent"
+          class="shrink-0 rounded-sm border border-stroke-divider/80 bg-surface-panel px-1.5 py-px text-[11px] font-medium text-fg-secondary"
         >
           {{ t("spaces.inspector.reader.referenceBadge") }}
         </span>
@@ -92,12 +107,16 @@ const panel = useReferencePanelState({
           class="size-3.5 shrink-0 text-fg-tertiary"
           :stroke-width="1.6"
         />
-        <h3 :title="panel.displayTitle.value" class="min-w-0 truncate text-label font-medium text-fg-primary">
+        <h3
+          :title="panel.displayTitle.value"
+          class="min-w-0 flex-1 truncate text-label font-semibold tracking-title text-fg-primary"
+        >
           {{ panel.displayTitle.value }}
         </h3>
         <span
           v-if="panel.locationChip.value"
-          class="shrink-0 rounded-sm bg-surface-control px-1.5 py-0.5 font-mono text-caption-sm text-fg-secondary tabular-nums"
+          :title="panel.locationChip.value"
+          class="max-w-28 shrink-0 truncate rounded-sm bg-surface-control px-1.5 py-0.5 font-mono text-[11px] text-fg-secondary tabular-nums"
         >
           {{ panel.locationChip.value }}
         </span>
@@ -129,12 +148,10 @@ const panel = useReferencePanelState({
     </header>
 
     <SpaceReferenceBreadcrumb
+      v-if="panel.store.referenceHistory.length > 1"
       :entries="panel.store.referenceHistory"
       :active-index="panel.store.referenceHistoryIndex"
-      :primary-title="primaryTitle"
-      :primary-location="primaryLocation"
       @jump="panel.jumpHistory"
-      @focus-primary="emit('focusPrimary')"
     />
 
     <div

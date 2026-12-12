@@ -3,6 +3,7 @@ import { shallowRef } from "vue";
 
 import {
   REFERENCE_PANEL_WIDTH_DEFAULT,
+  SOURCE_READER_SPLIT_WIDTH_DEFAULT,
   SOURCE_READER_WIDTH_DEFAULT,
   type ReferenceLoopCue,
   type SourceReadingTarget,
@@ -20,6 +21,7 @@ export function createSpaceReaderState() {
     referenceLoopCue: shallowRef<ReferenceLoopCue>(),
     readingFollowsSelection: shallowRef(false),
     readerWidth: shallowRef(SOURCE_READER_WIDTH_DEFAULT),
+    splitReaderWidth: shallowRef(SOURCE_READER_SPLIT_WIDTH_DEFAULT),
     referenceWidth: shallowRef(REFERENCE_PANEL_WIDTH_DEFAULT),
     readerFocusMode: shallowRef(false),
   };

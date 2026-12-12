@@ -9,11 +9,24 @@ import UiSplitterHandle from "../../../../shared/ui/UiSplitterHandle.vue";
 import { groundedCitationNavigationTarget } from "../../model/knowledge/grounded-citation";
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import { formatReaderSnapshotLocation, type ReaderLocationSnapshot, type ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
+import type { ReaderLocationSnapshot, ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
 import { openSpaceNode } from "../../session/canvas/selection-actions";
-import { buildSourceReaderLocator, classifyReadableSource, defaultSourceLocation, REFERENCE_PANEL_WIDTH_MAX, REFERENCE_PANEL_WIDTH_MIN, type SourceReaderHost, type SourceReaderRequest, type SourceReadingTarget } from "../../session/source-reader-target";
+import {
+  buildSourceReaderLocator,
+  classifyReadableSource,
+  defaultSourceLocation,
+  REFERENCE_PANEL_WIDTH_MAX,
+  REFERENCE_PANEL_WIDTH_MIN,
+  type SourceReaderHost,
+  type SourceReaderRequest,
+  type SourceReadingTarget,
+} from "../../session/source-reader-target";
 import { useReadingChunks } from "../use-reading-chunks";
-import { createReaderViewStateBridge, READER_CITATION_OPEN_KEY, READER_VIEW_STATE_BRIDGE_KEY } from "./reader-view-state-bridge";
+import {
+  createReaderViewStateBridge,
+  READER_CITATION_OPEN_KEY,
+  READER_VIEW_STATE_BRIDGE_KEY,
+} from "./reader-view-state-bridge";
 import { SOURCE_READER_NAVIGATE_KEY } from "./source-reader-navigation";
 import SpaceReaderInfoSurface from "./SpaceReaderInfoSurface.vue";
 import SpaceReaderSelectionBar from "./SpaceReaderSelectionBar.vue";
@@ -24,7 +37,7 @@ import SpaceSourceReaderSurface from "./SpaceSourceReaderSurface.vue";
 import { useReaderPrimaryInteractions } from "./use-reader-primary-interactions";
 import { useSourceReaderState } from "./use-source-reader-state";
 
-const REFERENCE_SPLIT_MIN_WIDTH = 760;
+const REFERENCE_SPLIT_MIN_WIDTH = 620;
 
 const props = withDefaults(
   defineProps<{
@@ -120,10 +133,6 @@ const interactions = useReaderPrimaryInteractions({
   activePane: reader.activePane,
   chunks: readingChunks.chunks,
 });
-const primaryLocationLabel = computed(() => {
-  if (reader.readerKind.value === "pdf") return `p.${interactions.currentPdfPage.value}`;
-  return reader.target.value ? formatReaderSnapshotLocation(reader.target.value) : undefined;
-});
 
 function handleStepHistory(delta: -1 | 1) {
   capturePrimaryViewState();
@@ -162,7 +171,7 @@ function closeReferenceAndFocusPrimary() {
     :class="isCanvasHost && !reader.store.readerFocusMode && 'border-r border-(--knovum-window-border-color)'"
   >
     <SplitterGroup direction="horizontal" class="relative flex min-h-0 flex-1 outline-none">
-      <SplitterPanel id="primary-reader" :order="1" :min-size="35" class="flex min-h-0 min-w-0 flex-1 flex-col">
+      <SplitterPanel id="primary-reader" :order="1" :min-size="36" class="flex min-h-0 min-w-0 flex-1 flex-col">
         <SpaceSourceReaderHeader
           v-model:menu-open="headerMenuOpen"
           :node="reader.sourceNode.value"
@@ -250,8 +259,6 @@ function closeReferenceAndFocusPrimary() {
         >
           <SpaceReferencePanel
             :primary-title="reader.sourceNode.value.data.title"
-            :primary-location="primaryLocationLabel"
-            @focus-primary="primaryBody?.focus()"
             @focus-primary-from-loop="handleFocusPrimaryFromLoop"
             @promote-to-primary="handlePromoteReference"
             @close="closeReferenceAndFocusPrimary"
@@ -264,8 +271,6 @@ function closeReferenceAndFocusPrimary() {
       <SpaceReferencePanel
         overlay
         :primary-title="reader.sourceNode.value.data.title"
-        :primary-location="primaryLocationLabel"
-        @focus-primary="closeReferenceAndFocusPrimary"
         @focus-primary-from-loop="handleFocusPrimaryFromLoop"
         @promote-to-primary="handlePromoteReference"
         @close="closeReferenceAndFocusPrimary"

@@ -126,6 +126,14 @@ describe("Space context dock and reader actions", () => {
     expect(state.referenceTarget.value?.viewState).toEqual({ kind: "prose", scrollTop: 220 });
   });
 
+  it("keeps single-pane readerWidth and dual-pane splitReaderWidth strictly isolated", () => {
+    const { state, actions } = setup();
+    actions.setReaderWidth(48);
+    actions.setSplitReaderWidth(80);
+    expect(state.readerWidth.value).toBe(48);
+    expect(state.splitReaderWidth.value).toBe(80);
+  });
+
   it("detects citation loops back to Primary Reader and jumps Primary only on explicit confirmation", () => {
     const { state, actions } = setup();
     actions.openSourceReader({ nodeId: "note-1", pane: "read" });

@@ -28,6 +28,7 @@ export function createSpaceSessionContext(
     referenceHistoryIndex: state.referenceHistoryIndex,
     referenceLoopCue: state.referenceLoopCue,
     readerWidth: state.readerWidth,
+    splitReaderWidth: state.splitReaderWidth,
     referenceWidth: state.referenceWidth,
     readerFocusMode: state.readerFocusMode,
     backgroundPattern: state.backgroundPattern,

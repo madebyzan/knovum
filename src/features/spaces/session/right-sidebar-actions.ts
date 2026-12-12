@@ -16,9 +16,8 @@ import type { SpaceState } from "./session-state";
 import {
   clampReferencePanelWidth,
   clampSourceReaderWidth,
+  clampSplitReaderWidth,
   classifyReadableSource,
-  SOURCE_READER_SPLIT_WIDTH_MAX,
-  SOURCE_READER_WIDTH_MAX,
   type SourceReaderPane,
   type SourceReaderRequest,
   type SourceReadingTarget,
@@ -291,9 +290,13 @@ export function createRightSidebarActions(
   }
 
   function setReaderWidth(size: number) {
-    const max = state.referenceTarget.value ? SOURCE_READER_SPLIT_WIDTH_MAX : SOURCE_READER_WIDTH_MAX;
-    const clamped = clampSourceReaderWidth(size, max);
+    const clamped = clampSourceReaderWidth(size);
     if (clamped !== undefined) state.readerWidth.value = clamped;
+  }
+
+  function setSplitReaderWidth(size: number) {
+    const clamped = clampSplitReaderWidth(size);
+    if (clamped !== undefined) state.splitReaderWidth.value = clamped;
   }
 
   function setReferenceWidth(size: number) {
@@ -362,6 +365,7 @@ export function createRightSidebarActions(
     closeReferencePanel,
     closeSourceReader,
     setReaderWidth,
+    setSplitReaderWidth,
     setReferenceWidth,
     toggleReaderFocusMode,
     setBackgroundPattern,
