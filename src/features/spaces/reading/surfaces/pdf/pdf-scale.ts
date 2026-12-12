@@ -7,6 +7,7 @@ const PDF_MAX_SCALE = 5;
 const PDF_MAX_AUTO_FIT_SCALE = 1;
 const PDF_AUTO_FIT_GUTTER = 24;
 const PDF_ZOOM_STEP = 1.15;
+const PDF_SCALE_EPSILON = 0.001;
 
 type PdfFitMode = "auto" | "page-width" | "page-fit";
 
@@ -16,6 +17,18 @@ interface PdfScaleViewer {
   currentScaleValue: string;
   spreadMode: number;
   getPageView(index: number): { width: number; scale: number } | undefined;
+}
+
+/**
+ * Measures the layout box rather than `clientWidth`/`clientHeight` so showing or hiding a vertical
+ * scrollbar inside the scroll container cannot feed back into auto-fit scale calculations.
+ */
+function layoutWidth(container: HTMLElement): number {
+  return container.offsetWidth || container.clientWidth;
+}
+
+function layoutHeight(container: HTMLElement): number {
+  return container.offsetHeight || container.clientHeight;
 }
 
 /**
@@ -42,8 +55,8 @@ export function createPdfScaleController(container: HTMLElement, viewer: PdfScal
   let fitMode: PdfFitMode | undefined = "auto";
   let pagesReady = false;
   let resizeFrame: number | undefined;
-  let lastWidth = container.clientWidth;
-  let lastHeight = container.clientHeight;
+  let lastWidth = layoutWidth(container);
+  let lastHeight = layoutHeight(container);
 
   function apply() {
     if (!fitMode) return;
@@ -53,17 +66,20 @@ export function createPdfScaleController(container: HTMLElement, viewer: PdfScal
     }
     const pageView = viewer.getPageView(Math.max(0, viewer.currentPageNumber - 1));
     const unitWidth = pageView && pageView.scale > 0 ? pageView.width / pageView.scale : 0;
-    viewer.currentScale = computePdfAutoFitScale({
-      containerWidth: container.clientWidth,
+    const nextScale = computePdfAutoFitScale({
+      containerWidth: layoutWidth(container),
       pageWidthAtUnitScale: unitWidth,
       spreadMode: viewer.spreadMode as PdfSpreadMode,
     });
+    if (Math.abs(nextScale - viewer.currentScale) >= PDF_SCALE_EPSILON) {
+      viewer.currentScale = nextScale;
+    }
   }
 
   function handleResize() {
     if (!pagesReady || !fitMode) return;
-    const width = container.clientWidth;
-    const height = container.clientHeight;
+    const width = layoutWidth(container);
+    const height = layoutHeight(container);
     if (width <= 0 || height <= 0) return;
     const widthChanged = Math.abs(width - lastWidth) >= 1;
     const heightChanged = fitMode === "page-fit" && Math.abs(height - lastHeight) >= 1;
@@ -78,12 +94,12 @@ export function createPdfScaleController(container: HTMLElement, viewer: PdfScal
   }
 
   const resizeObserver = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(handleResize);
-  resizeObserver?.observe(container);
+  resizeObserver?.observe(container, { box: "border-box" });
 
   function setFit(mode: PdfFitMode) {
     fitMode = mode;
-    lastWidth = container.clientWidth;
-    lastHeight = container.clientHeight;
+    lastWidth = layoutWidth(container);
+    lastHeight = layoutHeight(container);
     apply();
   }
 
