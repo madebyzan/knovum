@@ -75,7 +75,6 @@
     "referenceUnavailableTitle": "ソースを利用できません",
     "referenceUnavailableDescription": "引用先のソースは削除または非表示になりました。メインの閲覧位置は保持されています。",
     "readingMinutes": "約 {minutes} 分",
-    "contextRelated": "関連",
-    "contextLinks": "リンク"
+    "contextRelated": "関連"
   }
 }

@@ -75,7 +75,6 @@
     "referenceUnavailableTitle": "来源不可用",
     "referenceUnavailableDescription": "被引用的来源已删除或隐藏，当前主阅读位置已保留。",
     "readingMinutes": "约 {minutes} 分钟",
-    "contextRelated": "相似",
-    "contextLinks": "关系"
+    "contextRelated": "相似"
   }
 }

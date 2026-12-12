@@ -75,7 +75,6 @@
     "referenceUnavailableTitle": "Source unavailable",
     "referenceUnavailableDescription": "This cited source was deleted or hidden. Your primary reading position is preserved.",
     "readingMinutes": "{minutes} min read",
-    "contextRelated": "Related",
-    "contextLinks": "Links"
+    "contextRelated": "Related"
   }
 }

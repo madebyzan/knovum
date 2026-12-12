@@ -75,7 +75,6 @@
     "referenceUnavailableTitle": "소스를 사용할 수 없음",
     "referenceUnavailableDescription": "인용된 소스가 삭제되었거나 숨겨졌습니다. 기본 읽기 위치는 유지됩니다.",
     "readingMinutes": "약 {minutes}분",
-    "contextRelated": "유사",
-    "contextLinks": "연결"
+    "contextRelated": "유사"
   }
 }

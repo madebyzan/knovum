@@ -75,7 +75,6 @@
     "referenceUnavailableTitle": "Fuente no disponible",
     "referenceUnavailableDescription": "La fuente citada fue eliminada u ocultada. Tu posición de lectura principal se conserva.",
     "readingMinutes": "{minutes} min de lectura",
-    "contextRelated": "Similar",
-    "contextLinks": "Vínculos"
+    "contextRelated": "Similar"
   }
 }
