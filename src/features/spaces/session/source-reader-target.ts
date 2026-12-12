@@ -2,8 +2,10 @@ import { clamp } from "es-toolkit";
 import type { Ref } from "vue";
 
 import { classifyFilePresentation, fileExtension, usesDocumentPreview } from "../assets/file-presentation";
+import { groundedCitationNavigationTarget } from "../model/knowledge/grounded-citation";
 import { currentSourceRevision } from "../model/knowledge/provenance";
 import type { KnowledgeLocation, KnowledgeLocator } from "../model/knowledge/schema/chunk";
+import type { GroundedCitation } from "../model/knowledge/schema/grounded-citation";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import {
@@ -41,6 +43,7 @@ export const SOURCE_READER_SPLIT_WIDTH_MAX = 84;
 export const REFERENCE_PANEL_WIDTH_DEFAULT = 48;
 export const REFERENCE_PANEL_WIDTH_MIN = 32;
 export const REFERENCE_PANEL_WIDTH_MAX = 64;
+export const REFERENCE_SPLIT_MIN_WIDTH_PX = 620;
 
 export function clampSourceReaderWidth(size: number): number | undefined {
   if (!Number.isFinite(size)) return undefined;
@@ -164,6 +167,28 @@ export function defaultSourceLocation(payload: SpaceNodePayload, fallbackPage = 
   if (kind === "pdf") return { kind: "pdf", page: Math.max(1, fallbackPage) };
   if (kind === "media") return defaultMediaLocation(payload);
   return (kind ? STATIC_DEFAULT_LOCATIONS[kind] : undefined) ?? { kind: "node" };
+}
+
+export function buildDefaultSourceReaderRequest(node: SpaceCanvasNode): SourceReaderRequest {
+  return {
+    nodeId: node.id,
+    nodeTitle: node.data.title,
+    locator: buildSourceReaderLocator(node.data, defaultSourceLocation(node.data)),
+    pane: "read",
+  };
+}
+
+export function buildCitationReaderRequest(citation: GroundedCitation): SourceReaderRequest | undefined {
+  const resolved = groundedCitationNavigationTarget(citation);
+  if (!resolved) return undefined;
+  return {
+    nodeId: resolved.target.nodeId,
+    nodeTitle: resolved.target.nodeTitle,
+    locator: resolved.target.locator,
+    quote: resolved.target.text ?? resolved.target.locator.quote?.exact,
+    citationState: resolved.citationState,
+    pane: "read",
+  };
 }
 
 export interface SavedSourceReaderState {

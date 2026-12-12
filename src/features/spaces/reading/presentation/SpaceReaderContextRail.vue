@@ -34,7 +34,7 @@ const virtualizer = useVirtualizer<HTMLDivElement, HTMLElement>(
     return {
       count: items.length,
       getScrollElement: () => scrollerRef.value,
-      getItemKey: (index: number) => items[index]!.id,
+      getItemKey: (index: number) => items[index]?.id ?? index,
       estimateSize: (index: number) => estimateCardHeight(items[index]),
       gap: CARD_GAP,
       overscan: 4,
@@ -44,17 +44,20 @@ const virtualizer = useVirtualizer<HTMLDivElement, HTMLElement>(
   }),
 );
 
-const virtualRows = computed(() =>
-  virtualizer.value.getVirtualItems().map((virtualItem) => ({
-    virtualItem,
-    item: rail.items.value[virtualItem.index]!,
-  })),
-);
+const virtualRows = computed(() => {
+  const items = rail.items.value;
+  return virtualizer.value.getVirtualItems().flatMap((virtualItem) => {
+    const item = items[virtualItem.index];
+    return item ? [{ virtualItem, item }] : [];
+  });
+});
 
 const totalSize = computed(() => virtualizer.value.getTotalSize());
 
 function measureItem(element: Element | ComponentPublicInstance | null) {
-  virtualizer.value.measureElement(element as HTMLElement | null);
+  if (element === null || element instanceof HTMLElement) {
+    virtualizer.value.measureElement(element);
+  }
 }
 
 watch(

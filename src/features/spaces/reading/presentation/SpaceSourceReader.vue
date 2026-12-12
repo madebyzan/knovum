@@ -6,17 +6,17 @@ import { computed, provide, shallowRef, useTemplateRef } from "vue";
 
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
 import UiSplitterHandle from "../../../../shared/ui/UiSplitterHandle.vue";
-import { groundedCitationNavigationTarget } from "../../model/knowledge/grounded-citation";
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { ReaderLocationSnapshot, ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
 import { openSpaceNode } from "../../session/canvas/selection-actions";
 import {
-  buildSourceReaderLocator,
+  buildCitationReaderRequest,
+  buildDefaultSourceReaderRequest,
   classifyReadableSource,
-  defaultSourceLocation,
   REFERENCE_PANEL_WIDTH_MAX,
   REFERENCE_PANEL_WIDTH_MIN,
+  REFERENCE_SPLIT_MIN_WIDTH_PX,
   type SourceReaderHost,
   type SourceReaderRequest,
   type SourceReadingTarget,
@@ -36,8 +36,6 @@ import SpaceSourceReaderHeader from "./SpaceSourceReaderHeader.vue";
 import SpaceSourceReaderSurface from "./SpaceSourceReaderSurface.vue";
 import { useReaderPrimaryInteractions } from "./use-reader-primary-interactions";
 import { useSourceReaderState } from "./use-source-reader-state";
-
-const REFERENCE_SPLIT_MIN_WIDTH = 620;
 
 const props = withDefaults(
   defineProps<{
@@ -85,17 +83,9 @@ function capturePrimaryViewState() {
 }
 
 provide(READER_CITATION_OPEN_KEY, (citation: GroundedCitation) => {
-  const resolved = groundedCitationNavigationTarget(citation);
-  if (!resolved) return;
+  const request = buildCitationReaderRequest(citation);
+  if (!request) return;
   capturePrimaryViewState();
-  const request: SourceReaderRequest = {
-    nodeId: resolved.target.nodeId,
-    nodeTitle: resolved.target.nodeTitle,
-    locator: resolved.target.locator,
-    quote: resolved.target.text ?? resolved.target.locator.quote?.exact,
-    citationState: resolved.citationState,
-    pane: "read",
-  };
   if (isCanvasHost) reader.store.openReference(request, { resetStack: true });
   else emit("openReference", request);
 });
@@ -104,22 +94,16 @@ provide(SOURCE_READER_NAVIGATE_KEY, (targetNode: SpaceCanvasNode) => {
   capturePrimaryViewState();
   if (!isCanvasHost) return emit("navigate", targetNode.id);
   if (classifyReadableSource(targetNode.data)) {
-    reader.store.openReference(
-      {
-        nodeId: targetNode.id,
-        nodeTitle: targetNode.data.title,
-        locator: buildSourceReaderLocator(targetNode.data, defaultSourceLocation(targetNode.data)),
-        pane: "read",
-      },
-      { resetStack: true },
-    );
+    reader.store.openReference(buildDefaultSourceReaderRequest(targetNode), { resetStack: true });
     return;
   }
   void openSpaceNode(targetNode);
 });
 
 const hasReference = computed(() => isCanvasHost && Boolean(reader.store.referenceTarget));
-const isSplitWide = computed(() => props.canSplitReference ?? readerWidthPx.value >= REFERENCE_SPLIT_MIN_WIDTH);
+const isSplitWide = computed(
+  () => props.canSplitReference ?? readerWidthPx.value >= REFERENCE_SPLIT_MIN_WIDTH_PX,
+);
 const detailsSheetOpen = computed(() => Boolean(reader.readerKind.value) && reader.activePane.value === "info");
 const readingChunks = useReadingChunks(
   () => reader.store.activeSpaceId,

@@ -57,11 +57,11 @@ export function useReaderPrimaryInteractions(options: ReaderPrimaryInteractionsO
   const selection = useReaderSelection(options.body, resolveLocation);
   const capture = useReaderCapture(options.sourceNode);
   const annotations = useNodeAnnotations(options.sourceNode);
-  const canAnnotate = computed(
-    () =>
-      toValue(options.readerKind) === "pdf" ||
-      Boolean(toValue(options.sourceNode) && isSpreadsheetPayload(toValue(options.sourceNode)!.data)),
-  );
+  const canAnnotate = computed(() => {
+    if (toValue(options.readerKind) === "pdf") return true;
+    const node = toValue(options.sourceNode);
+    return Boolean(node && isSpreadsheetPayload(node.data));
+  });
   const activePassage = computed(() => surfaceSelection.value?.passage ?? selection.passage.value);
   const activeAnchor = computed(() => surfaceSelection.value?.anchor ?? selection.anchor.value);
 

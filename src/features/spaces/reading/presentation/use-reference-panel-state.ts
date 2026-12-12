@@ -1,7 +1,6 @@
 import { computed, nextTick, provide, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { groundedCitationNavigationTarget } from "../../model/knowledge/grounded-citation";
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import {
@@ -10,9 +9,9 @@ import {
 } from "../../model/reading/reader-navigation-snapshot";
 import { openSpaceNode, revealSpaceNode } from "../../session/canvas/selection-actions";
 import {
-  buildSourceReaderLocator,
+  buildCitationReaderRequest,
+  buildDefaultSourceReaderRequest,
   classifyReadableSource,
-  defaultSourceLocation,
 } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
 import { useReadingChunks } from "../use-reading-chunks";
@@ -44,37 +43,28 @@ export function useReferencePanelState(callbacks: ReferencePanelCallbacks) {
   }
 
   provide(READER_CITATION_OPEN_KEY, (citation: GroundedCitation) => {
-    const resolved = groundedCitationNavigationTarget(citation);
-    if (!resolved) return;
+    const request = buildCitationReaderRequest(citation);
+    if (!request) return;
     captureViewState();
-    store.openReference({
-      nodeId: resolved.target.nodeId,
-      nodeTitle: resolved.target.nodeTitle,
-      locator: resolved.target.locator,
-      quote: resolved.target.text ?? resolved.target.locator.quote?.exact,
-      citationState: resolved.citationState,
-      pane: "read",
-    });
+    store.openReference(request);
   });
 
   provide(SOURCE_READER_NAVIGATE_KEY, (targetNode: SpaceCanvasNode) => {
     if (classifyReadableSource(targetNode.data)) {
       captureViewState();
-      store.openReference({
-        nodeId: targetNode.id,
-        nodeTitle: targetNode.data.title,
-        locator: buildSourceReaderLocator(targetNode.data, defaultSourceLocation(targetNode.data)),
-        pane: "read",
-      });
+      store.openReference(buildDefaultSourceReaderRequest(targetNode));
       return;
     }
     void openSpaceNode(targetNode);
   });
 
   const target = computed(() => store.referenceTarget);
-  const sourceNode = computed(() =>
-    target.value ? store.nodes.find((node) => node.id === target.value?.nodeId && !node.hidden) : undefined,
-  );
+  const sourceNode = computed(() => {
+    const nodeId = target.value?.nodeId;
+    if (!nodeId) return undefined;
+    const node = store.nodeById.get(nodeId);
+    return node && !node.hidden ? node : undefined;
+  });
   const readerKind = computed(() =>
     sourceNode.value ? classifyReadableSource(sourceNode.value.data) : undefined,
   );

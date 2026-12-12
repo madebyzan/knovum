@@ -19,6 +19,8 @@ interface CanvasNavigationContext {
   viewport(): CanvasViewport;
 }
 
+type CanvasRevealMode = "ensure-visible" | "focus";
+
 export function zoomCanvasViewport(context: CanvasNavigationContext, factor: number) {
   setCanvasZoom(context, context.viewport().zoom * factor);
 }
@@ -31,35 +33,27 @@ export function setCanvasZoom(context: CanvasNavigationContext, zoom: number) {
 export function revealCanvasLayouts(
   context: CanvasNavigationContext,
   nodeIds: readonly string[],
-  mode: "ensure-visible" | "focus",
+  mode: CanvasRevealMode,
 ) {
   const layouts = intersectionBy(context.layouts(), nodeIds, layoutNodeId);
-  if (!layouts.length) return;
+  const bounds = mergeBounds(layouts.map(({ frame }) => frame));
+  if (!bounds) return;
   context.setSelection(nodeIds);
-  const bounds = layoutBounds(layouts);
-  if (mode === "focus") {
-    context.setViewport(centerBoundsViewport(bounds, context.viewport(), context.size()));
-  } else if (!isVisible(bounds, context.viewport(), context.size())) {
-    context.setViewport(ensureBoundsVisible(bounds, context.viewport(), context.size()));
-  }
+  applyRevealViewport(context, bounds, mode);
 }
 
 export function revealCanvasTargets(
   context: CanvasNavigationContext & { setStructureSelection(structureNodeIds: readonly string[]): void },
   targetIds: readonly string[],
-  mode: "ensure-visible" | "focus",
-  structureBoundsById: ReadonlyMap<string, { x: number; y: number; width: number; height: number }>,
+  mode: CanvasRevealMode,
+  structureBoundsById: ReadonlyMap<string, CanvasRect>,
 ) {
   const layouts = intersectionBy(context.layouts(), targetIds, layoutNodeId);
   if (layouts.length) return revealCanvasLayouts(context, targetIds, mode);
   const bounds = mergeBounds(compact(targetIds.map((id) => structureBoundsById.get(id))));
   if (!bounds) return;
   context.setStructureSelection(targetIds);
-  if (mode === "focus") {
-    context.setViewport(centerBoundsViewport(bounds, context.viewport(), context.size()));
-  } else if (!isVisible(bounds, context.viewport(), context.size())) {
-    context.setViewport(ensureBoundsVisible(bounds, context.viewport(), context.size()));
-  }
+  applyRevealViewport(context, bounds, mode);
 }
 
 export function fitCanvasObjects(
@@ -81,19 +75,28 @@ export function fitCanvasBounds(
     (size.height - padding * 2) / bounds.height,
     CANVAS_FIT_MAX_ZOOM,
   );
-  context.setViewport({
-    x: (size.width - bounds.width * zoom) / 2 - bounds.x * zoom,
-    y: (size.height - bounds.height * zoom) / 2 - bounds.y * zoom,
-    zoom,
-  });
+  context.setViewport(centerBoundsAtZoom(bounds, size, zoom));
 }
 
-function centerBoundsViewport(
+function applyRevealViewport(
+  context: Pick<CanvasNavigationContext, "setViewport" | "size" | "viewport">,
   bounds: CanvasRect,
-  viewport: CanvasViewport,
+  mode: CanvasRevealMode,
+) {
+  const viewport = context.viewport();
+  const size = context.size();
+  if (mode === "focus") {
+    context.setViewport(centerBoundsAtZoom(bounds, size, viewport.zoom));
+  } else if (!isVisible(bounds, viewport, size)) {
+    context.setViewport(ensureBoundsVisible(bounds, viewport, size));
+  }
+}
+
+function centerBoundsAtZoom(
+  bounds: CanvasRect,
   size: { width: number; height: number },
+  zoom: number,
 ): CanvasViewport {
-  const zoom = viewport.zoom;
   return {
     x: (size.width - bounds.width * zoom) / 2 - bounds.x * zoom,
     y: (size.height - bounds.height * zoom) / 2 - bounds.y * zoom,
@@ -101,7 +104,7 @@ function centerBoundsViewport(
   };
 }
 
-function mergeBounds(bounds: readonly { x: number; y: number; width: number; height: number }[]) {
+function mergeBounds(bounds: readonly CanvasRect[]): CanvasRect | undefined {
   if (!bounds.length) return undefined;
   const left = Math.min(...bounds.map(({ x }) => x));
   const top = Math.min(...bounds.map(({ y }) => y));
@@ -110,19 +113,7 @@ function mergeBounds(bounds: readonly { x: number; y: number; width: number; hei
   return { x: left, y: top, width: Math.max(1, right - left), height: Math.max(1, bottom - top) };
 }
 
-function layoutBounds(layouts: readonly CanvasNodeLayoutV1[]) {
-  const left = Math.min(...layouts.map(({ frame }) => frame.x));
-  const top = Math.min(...layouts.map(({ frame }) => frame.y));
-  const right = Math.max(...layouts.map(({ frame }) => frame.x + frame.width));
-  const bottom = Math.max(...layouts.map(({ frame }) => frame.y + frame.height));
-  return { x: left, y: top, width: Math.max(1, right - left), height: Math.max(1, bottom - top) };
-}
-
-function isVisible(
-  bounds: ReturnType<typeof layoutBounds>,
-  viewport: CanvasViewport,
-  size: { width: number; height: number },
-) {
+function isVisible(bounds: CanvasRect, viewport: CanvasViewport, size: { width: number; height: number }) {
   const topLeft = screenPointFromCanvas(bounds, viewport);
   const bottomRight = screenPointFromCanvas(
     { x: bounds.x + bounds.width, y: bounds.y + bounds.height },
@@ -132,7 +123,7 @@ function isVisible(
 }
 
 function ensureBoundsVisible(
-  bounds: ReturnType<typeof layoutBounds>,
+  bounds: CanvasRect,
   viewport: CanvasViewport,
   size: { width: number; height: number },
 ) {

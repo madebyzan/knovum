@@ -10,9 +10,8 @@ import { isSpaceMediaPayload, isSpaceWebsitePayload } from "../../model/nodes/ca
 import type { SpaceNodeKind, SpaceNodePayload } from "../../model/nodes/node-payload";
 import { revealSpaceNode } from "../../session/canvas/selection-actions";
 import {
-  buildSourceReaderLocator,
+  buildDefaultSourceReaderRequest,
   classifyReadableSource,
-  defaultSourceLocation,
 } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
 
@@ -64,20 +63,20 @@ function resolveDomainLabel(data: SpaceNodePayload): string | undefined {
  */
 export function useReaderContextRail(nodeId: MaybeRefOrGetter<string | undefined>) {
   const store = useSpaceStore();
-  const { activeSpaceId, nodes } = storeToRefs(store);
+  const { activeSpaceId } = storeToRefs(store);
 
   const resolvedNodeId = computed(() => toValue(nodeId));
   const collapsed = shallowRef(false);
 
   const { query } = useRelatedContent(activeSpaceId, resolvedNodeId);
-  const nodeById = computed(() => new Map(nodes.value.map((node) => [node.id, node])));
 
   const items = computed<readonly ReaderContextRailItem[]>(() => {
     const id = resolvedNodeId.value;
     if (!id) return [];
+    const nodeIndex = store.nodeById;
     return (query.data.value?.items ?? []).flatMap((entry) => {
       if (entry.nodeId === id) return [];
-      const neighbor = nodeById.value.get(entry.nodeId);
+      const neighbor = nodeIndex.get(entry.nodeId);
       if (!neighbor) return [];
       const data = neighbor.data;
       const thumbnail = spaceCanvasOverviewSource(data);
@@ -121,15 +120,7 @@ export function useReaderContextRail(nodeId: MaybeRefOrGetter<string | undefined
       return;
     }
     if (classifyReadableSource(item.node.data)) {
-      store.openReference(
-        {
-          nodeId: item.node.id,
-          nodeTitle: item.node.data.title,
-          locator: buildSourceReaderLocator(item.node.data, defaultSourceLocation(item.node.data)),
-          pane: "read",
-        },
-        { resetStack: true },
-      );
+      store.openReference(buildDefaultSourceReaderRequest(item.node), { resetStack: true });
       return;
     }
     revealSpaceNode(item.node.id);

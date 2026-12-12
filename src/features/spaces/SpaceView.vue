@@ -32,6 +32,7 @@ import { useEnrichmentTaskProjection } from "./enrichment/use-enrichment-task-pr
 import SpaceImageEditLeaveDialog from "./image-editing/presentation/SpaceImageEditLeaveDialog.vue";
 import { revealSpaceNode } from "./session/canvas/selection-actions";
 import {
+  REFERENCE_SPLIT_MIN_WIDTH_PX,
   SOURCE_READER_SPLIT_WIDTH_MAX,
   SOURCE_READER_SPLIT_WIDTH_MIN,
   SOURCE_READER_WIDTH_MAX,
@@ -40,8 +41,6 @@ import {
 import { useSpaceStore } from "./session/space-store";
 import SpaceEditorSurfaces from "./workspace/presentation/SpaceEditorSurfaces.vue";
 import { registerCanvasContributions } from "./workspace/register-canvas-contributions";
-
-const REFERENCE_SPLIT_MIN_WIDTH_PX = 620;
 
 /**
  * Surfaces that a Space shows only on demand — a reader pane, the library, the recording dock and
@@ -92,7 +91,9 @@ const readerTargetWidth = computed(() =>
 );
 /** Computed from the Space stage width so Reference Panel mounts directly in split mode without a 1-frame overlay flash. */
 const canSplitReference = computed(
-  () => stageWidthPx.value === 0 || (stageWidthPx.value * readerTargetWidth.value) / 100 >= REFERENCE_SPLIT_MIN_WIDTH_PX,
+  () =>
+    stageWidthPx.value === 0 ||
+    (stageWidthPx.value * readerTargetWidth.value) / 100 >= REFERENCE_SPLIT_MIN_WIDTH_PX,
 );
 const readerPanel = useTemplateRef<InstanceType<typeof SplitterPanel>>("readerPanel");
 watch(
