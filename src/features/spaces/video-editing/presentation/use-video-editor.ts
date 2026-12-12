@@ -1,4 +1,4 @@
-import { computed, onScopeDispose, shallowRef, watch, type Ref, type ShallowRef } from "vue";
+import { computed, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { SpaceEditorTab } from "../../session/workbench-tab";
@@ -22,7 +22,7 @@ import { useVideoSelection } from "./use-video-selection";
 export function useVideoEditor(
   tab: SpaceEditorTab,
   active: Ref<boolean>,
-  editorRoot: Readonly<ShallowRef<HTMLElement | null>>,
+  editorRoot: MaybeRefOrGetter<HTMLElement | null>,
 ) {
   const session = useVideoSessionStore().sessions.get(tab.id);
   if (!session) throw new Error("Video session is unavailable");
@@ -85,7 +85,7 @@ export function useVideoEditor(
     toggleSnapping: gestures.toggleSnap,
     pause: player.pause,
     toggle: player.toggle,
-    focusText: () => editorRoot.value?.querySelector<HTMLTextAreaElement>("#video-edit-text")?.select(),
+    focusText: () => toValue(editorRoot)?.querySelector<HTMLTextAreaElement>("#video-edit-text")?.select(),
   });
 
   const bootstrap = useVideoProjectBootstrap({

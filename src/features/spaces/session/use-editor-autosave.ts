@@ -1,5 +1,14 @@
 import { useDebounceFn } from "@vueuse/core";
-import { computed, onBeforeUnmount, shallowRef, watch, type Ref, type WatchSource } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  shallowRef,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+  type Ref,
+  type WatchSource,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -11,12 +20,12 @@ export type EditorSaveStatus = "saving" | "unsaved" | "saved";
 
 interface EditorAutosaveOptions {
   tab: SpaceEditorTab;
-  active: Readonly<Ref<boolean>>;
+  active: MaybeRefOrGetter<boolean>;
   /** Whether the session holds work its node does not store yet. */
-  dirty: Readonly<Ref<boolean>>;
+  dirty: MaybeRefOrGetter<boolean>;
   /** Owned by the session, which ignores outside changes to its node while a write is in flight. */
   saving: Ref<boolean>;
-  error: Readonly<Ref<"missing" | "conflict" | undefined>>;
+  error: MaybeRefOrGetter<"missing" | "conflict" | undefined>;
   /** Edits that schedule the next write. */
   edits: WatchSource[];
   /** Stores the session's current work once; rejects when it could not be stored. */
@@ -38,16 +47,17 @@ export function useEditorAutosave(options: EditorAutosaveOptions) {
   let pending: Promise<void> | undefined;
 
   function persist(): Promise<void> {
-    if (pending) return pending.then(() => (options.dirty.value ? persist() : undefined));
-    if (!options.dirty.value) return Promise.resolve();
-    if (options.error.value) return Promise.reject(new Error(t(`spaces.editor.tabs.${options.error.value}`)));
+    if (pending) return pending.then(() => (toValue(options.dirty) ? persist() : undefined));
+    if (!toValue(options.dirty)) return Promise.resolve();
+    const error = toValue(options.error);
+    if (error) return Promise.reject(new Error(t(`spaces.editor.tabs.${error}`)));
     options.saving.value = true;
     failed.value = false;
     pending = options
       .write()
-      .catch((error: unknown) => {
+      .catch((caught: unknown) => {
         failed.value = true;
-        throw error;
+        throw caught;
       })
       .finally(() => {
         options.saving.value = false;
@@ -60,12 +70,15 @@ export function useEditorAutosave(options: EditorAutosaveOptions) {
     void persist().catch((error: unknown) => toast.error(getErrorMessage(error)));
   }, 1000);
   watch(options.edits, () => {
-    if (options.active.value) autosave();
+    if (toValue(options.active)) autosave();
   });
-  watch(options.active, (visible) => {
-    if (!visible) autosave.cancel();
-    else if (options.dirty.value) autosave();
-  });
+  watch(
+    () => toValue(options.active),
+    (visible) => {
+      if (!visible) autosave.cancel();
+      else if (toValue(options.dirty)) autosave();
+    },
+  );
 
   const detach = registerSpaceSessionParticipant({
     editorOwner: { spaceId: options.tab.spaceId, tabId: options.tab.id },
@@ -73,7 +86,7 @@ export function useEditorAutosave(options: EditorAutosaveOptions) {
       do {
         // oxlint-disable-next-line eslint/no-await-in-loop -- Drain edits admitted during the preceding write before leaving.
         await persist();
-      } while (options.dirty.value);
+      } while (toValue(options.dirty));
     },
     suspend: () => {
       suspended.value = true;
@@ -94,7 +107,7 @@ export function useEditorAutosave(options: EditorAutosaveOptions) {
     persist,
     suspended,
     status: computed<EditorSaveStatus>(() =>
-      options.saving.value ? "saving" : options.dirty.value || failed.value ? "unsaved" : "saved",
+      options.saving.value ? "saving" : toValue(options.dirty) || failed.value ? "unsaved" : "saved",
     ),
   };
 }

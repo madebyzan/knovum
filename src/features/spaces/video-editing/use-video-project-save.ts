@@ -1,5 +1,5 @@
 import { isEqual } from "es-toolkit";
-import type { Ref } from "vue";
+import type { MaybeRefOrGetter } from "vue";
 
 import { decodeAppError } from "../../../foundation/errors/app-error";
 import { applySpaceNodeContent } from "../canvas/core/node";
@@ -21,7 +21,7 @@ function sameVideoEditBaseline(left: SpaceVideoPayload, right: SpaceVideoPayload
 }
 
 /** A video edit is the tab's work like a document's text, so it is stored the same way. */
-export function useVideoProjectSave(session: VideoSession, active: Readonly<Ref<boolean>>) {
+export function useVideoProjectSave(session: VideoSession, active: MaybeRefOrGetter<boolean>) {
   const store = useSpaceStore();
 
   function latestLocalNode(): SpaceCanvasNode<SpaceVideoPayload> {

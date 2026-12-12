@@ -1,17 +1,17 @@
-import { computed, reactive, toRef, watch, type Ref } from "vue";
+import { computed, reactive, toRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { useVoiceCandidateForm } from "../../../../../foundation/voices/use-voice-candidate-form";
 import { useVoiceReferenceEditor } from "../../../../../foundation/voices/use-voice-reference-editor";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import { speakerReferences, type SpeakerReference } from "../speaker-references";
 
-export function useCanvasVoiceClone(node: Readonly<Ref<SpaceCanvasNode>>) {
+export function useCanvasVoiceClone(node: MaybeRefOrGetter<SpaceCanvasNode>) {
   const form = reactive(useVoiceCandidateForm(() => "reference"));
   const reference = reactive(
     useVoiceReferenceEditor(
       {
         get sourceMedia() {
-          const data = node.value.data;
+          const data = toValue(node).data;
           if ((data.kind !== "audio" && data.kind !== "video") || !data.assetPath) return undefined;
           return { kind: data.kind, assetPath: data.assetPath, sourceRevision: data.sourceRevision };
         },
@@ -34,7 +34,7 @@ export function useCanvasVoiceClone(node: Readonly<Ref<SpaceCanvasNode>>) {
   );
   /** Each speaker the node's current transcript tells apart, as a selection to clone them from. */
   const speakers = computed(() => {
-    const data = node.value.data;
+    const data = toValue(node).data;
     if (data.kind !== "audio" && data.kind !== "video") return [];
     const knowledge = data.mediaKnowledge;
     if (!knowledge?.transcript || knowledge.sourceRevision !== data.sourceRevision) return [];
