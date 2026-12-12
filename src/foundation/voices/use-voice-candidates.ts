@@ -2,14 +2,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { compact, uniq } from "es-toolkit";
 import { computed, onScopeDispose, shallowRef, watch } from "vue";
 
-import type { DraftVoiceCandidateRequest } from "../../shared/contracts/generated/spaces/DraftVoiceCandidateRequest";
 import type { RunObservation } from "../../shared/contracts/generated/spaces/RunObservation";
 import type { VoiceCandidate } from "../../shared/contracts/generated/spaces/VoiceCandidate";
 import type { VoiceLibraryRevision } from "../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import { decodeAppError } from "../errors/app-error";
 import { getErrorMessage } from "../errors/error-format";
 import { cancelResourceRun } from "../runs/resource-run-observation";
-import { useVoiceCandidateSubmission } from "./use-voice-candidate-submission";
+import { useVoiceCandidateSubmission, type VoiceCandidateDraftInput } from "./use-voice-candidate-submission";
 import { getActiveVoiceCandidateRun, listVoiceCandidates } from "./voice-candidate-ipc";
 import { observeVoiceCandidateRun } from "./voice-candidate-run";
 import {
@@ -102,7 +101,7 @@ export function useVoiceCandidates() {
     return candidate;
   }
 
-  function draft(input: Omit<DraftVoiceCandidateRequest, "requestId">) {
+  function draft(input: VoiceCandidateDraftInput) {
     if (busy.value) return;
     localError.value = undefined;
     void submission

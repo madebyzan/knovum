@@ -2,6 +2,7 @@ import { keyBy, partition } from "es-toolkit";
 import { defineStore } from "pinia";
 import { computed, onScopeDispose, ref } from "vue";
 
+import type { StrictOmit } from "../../shared/contracts/strict-omit";
 import { createTaskCancellation } from "./task-cancellation";
 import { TaskExecutionHandlers } from "./task-execution-handlers";
 import { trimTaskHistory } from "./task-history";
@@ -126,7 +127,7 @@ export const useTaskStore = defineStore("tasks", () => {
   }
 
   function restoreRunning(
-    task: Omit<AppTask, "status"> & { status?: ActiveTaskStatus },
+    task: StrictOmit<AppTask, "status"> & { status?: ActiveTaskStatus },
     cancelTask?: TaskAction,
   ) {
     if (tasks.value.some(({ id }) => id === task.id)) return false;

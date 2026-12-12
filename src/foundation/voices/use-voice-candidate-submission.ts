@@ -2,17 +2,20 @@ import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { DraftVoiceCandidateRequest } from "../../shared/contracts/generated/spaces/DraftVoiceCandidateRequest";
+import type { StrictOmit } from "../../shared/contracts/strict-omit";
 import { admitAiRequirements } from "../ai/ai-readiness-admission";
 import { cancelResourceRun, observeResourceRun } from "../runs/resource-run-observation";
 import { draftVoiceCandidate } from "./voice-candidate-ipc";
 import { cancelSpeechGeneration } from "./voice-ipc";
+
+export type VoiceCandidateDraftInput = StrictOmit<DraftVoiceCandidateRequest, "requestId">;
 
 export function useVoiceCandidateSubmission() {
   const { t } = useI18n();
   const pending = shallowRef<{ id: string; cancelRequested: boolean }>();
   const jobId = computed(() => pending.value?.id);
 
-  async function start(input: Omit<DraftVoiceCandidateRequest, "requestId">) {
+  async function start(input: VoiceCandidateDraftInput) {
     const job = { id: crypto.randomUUID(), cancelRequested: false };
     pending.value = job;
     try {

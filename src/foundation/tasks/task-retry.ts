@@ -1,5 +1,6 @@
 import { ref, type Ref } from "vue";
 
+import type { StrictOmit } from "../../shared/contracts/strict-omit";
 import { getErrorMessage } from "../errors/error-format";
 import {
   isRetryableTask,
@@ -56,7 +57,7 @@ export function createTaskRetryController({
   }
 
   function restoreFailed(
-    task: Omit<AppTask, "status">,
+    task: StrictOmit<AppTask, "status">,
     retryTask: RetryTask,
     options: RestoreFailedOptions = {},
   ) {

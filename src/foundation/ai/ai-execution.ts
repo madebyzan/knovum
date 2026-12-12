@@ -2,6 +2,7 @@ import type { ExecutionCapability } from "../../shared/contracts/generated/ai/Ex
 import type { RoutingPurpose } from "../../shared/contracts/generated/ai/RoutingPurpose";
 import type { TaskTarget } from "../../shared/contracts/generated/ai/TaskTarget";
 import { routingCapabilities } from "../../shared/contracts/generated/core/contract-values";
+import type { StrictOmit } from "../../shared/contracts/strict-omit";
 import { createAppError } from "../errors/app-error";
 import { useAiSettingsStore } from "./ai-settings-store";
 import type { AiModelSettings } from "./schema/model-settings";
@@ -130,7 +131,7 @@ export function aiExecutionTargetPayload(target: ResolvedAiTaskTarget, temperatu
 export function availableModelTargets(
   settings: Pick<AiModelSettings, "connections">,
   purpose?: RoutingPurpose,
-): (Omit<ExecutionTargetOption, "target"> & { target: Extract<TaskTarget, { type: "model" }> })[] {
+): (StrictOmit<ExecutionTargetOption, "target"> & { target: Extract<TaskTarget, { type: "model" }> })[] {
   return settings.connections.flatMap((connection) =>
     connection.models
       .filter((model) => !purpose || model.capabilities.includes(routingCapabilities[purpose]))
