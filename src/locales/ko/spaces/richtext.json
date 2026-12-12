@@ -182,7 +182,23 @@
     "deleteColumn": "열 삭제",
     "toggleHeaderRow": "머리글 행 전환",
     "mergeCells": "셀 병합",
-    "splitCell": "셀 분할"
+    "splitCell": "셀 분할",
+    "rowActions": "행 작업",
+    "columnActions": "열 작업",
+    "cellActions": "선택 영역 작업",
+    "toggleHeaderColumn": "머리글 열",
+    "moveRowUp": "행 위로 이동",
+    "moveRowDown": "행 아래로 이동",
+    "moveColumnLeft": "열 왼쪽으로 이동",
+    "moveColumnRight": "열 오른쪽으로 이동",
+    "sortRowAsc": "행 오름차순 정렬",
+    "sortRowDesc": "행 내림차순 정렬",
+    "sortColumnAsc": "열 오름차순 정렬",
+    "sortColumnDesc": "열 내림차순 정렬",
+    "color": "색상",
+    "clearColor": "색상 지우기",
+    "alignment": "정렬",
+    "clearContents": "내용 지우기"
   },
   "statistics": {
     "words": "{count} 단어",
@@ -268,8 +284,15 @@
       },
       "mermaid": {
         "description": "순서도, 시퀀스 또는 아키텍처 다이어그램"
+      },
+      "emoji": {
+        "description": "이모지 삽입"
+      },
+      "toc": {
+        "description": "실시간 목차 삽입"
       }
-    }
+    },
+    "filterPlaceholder": "필터…"
   },
   "blockMenu": {
     "trigger": "드래그하여 이동하거나 클릭하여 작업 열기",
@@ -335,5 +358,13 @@
       "createNote": "노트 만들기",
       "unlink": "링크 해제"
     }
+  },
+  "emoji": {
+    "title": "이모지",
+    "empty": "일치하는 이모지가 없습니다"
+  },
+  "toc": {
+    "title": "목차",
+    "empty": "제목을 추가하면 목차가 자동으로 생성됩니다."
   }
 }

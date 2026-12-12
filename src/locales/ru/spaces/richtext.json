@@ -182,7 +182,23 @@
     "deleteColumn": "Удалить столбец",
     "toggleHeaderRow": "Переключить строку заголовка",
     "mergeCells": "Объединить ячейки",
-    "splitCell": "Разделить ячейку"
+    "splitCell": "Разделить ячейку",
+    "rowActions": "Row actions",
+    "columnActions": "Column actions",
+    "cellActions": "Selection actions",
+    "toggleHeaderColumn": "Header column",
+    "moveRowUp": "Move row up",
+    "moveRowDown": "Move row down",
+    "moveColumnLeft": "Move column left",
+    "moveColumnRight": "Move column right",
+    "sortRowAsc": "Sort row A–Z",
+    "sortRowDesc": "Sort row Z–A",
+    "sortColumnAsc": "Sort column A–Z",
+    "sortColumnDesc": "Sort column Z–A",
+    "color": "Color",
+    "clearColor": "Clear color",
+    "alignment": "Alignment",
+    "clearContents": "Clear contents"
   },
   "statistics": {
     "words": "{count} слово | {count} слова | {count} слов",
@@ -268,8 +284,15 @@
       },
       "mermaid": {
         "description": "Блок-схема, диаграмма последовательности или архитектуры"
+      },
+      "emoji": {
+        "description": "Insert an emoji"
+      },
+      "toc": {
+        "description": "Insert a live table of contents"
       }
-    }
+    },
+    "filterPlaceholder": "Filter…"
   },
   "blockMenu": {
     "trigger": "Перетащите для перемещения или нажмите для действий",
@@ -335,5 +358,13 @@
       "createNote": "Создать заметку",
       "unlink": "Удалить ссылку"
     }
+  },
+  "emoji": {
+    "title": "Emoji",
+    "empty": "No matching emojis"
+  },
+  "toc": {
+    "title": "Table of contents",
+    "empty": "Add headings to generate a table of contents."
   }
 }
