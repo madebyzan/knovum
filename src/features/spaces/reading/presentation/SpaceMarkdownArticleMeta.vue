@@ -20,8 +20,9 @@ const { d, t } = useI18n();
 function estimateReadingMinutes(text: string): number | undefined {
   const trimmed = text.trim();
   if (!trimmed) return undefined;
-  const cjkCount = (trimmed.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) ?? [])
-    .length;
+  const cjkCount = (
+    trimmed.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) ?? []
+  ).length;
   const latinWords = trimmed
     .replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu, " ")
     .split(/\s+/u)

@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-  ChevronLeft,
-  ChevronRight,
-  Info,
-  Maximize2,
-  Minimize2,
-  MoreHorizontal,
-  X,
-} from "@lucide/vue";
+import { ChevronLeft, ChevronRight, Info, Maximize2, Minimize2, MoreHorizontal, X } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";

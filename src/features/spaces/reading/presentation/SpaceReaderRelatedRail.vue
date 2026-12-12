@@ -107,7 +107,10 @@ watch(
 
       <!-- Virtualized 132px editorial gallery rail with systematic top/bottom & canvas-edge fade -->
       <div v-else key="expanded" class="relative flex min-h-0 flex-1 flex-col pt-2.5 pb-14">
-        <div aria-hidden="true" class="rail-edge-veil pointer-events-none absolute inset-y-0 left-0 w-[176px]" />
+        <div
+          aria-hidden="true"
+          class="rail-edge-veil pointer-events-none absolute inset-y-0 left-0 w-[176px]"
+        />
 
         <div class="pointer-events-auto relative z-10 ml-2.5 flex h-7 w-[132px] items-center justify-between">
           <div class="flex items-center gap-1.5 text-[11px] font-medium tracking-[-0.01em] text-fg-tertiary">
@@ -130,7 +133,7 @@ watch(
           <UiScrollEdgeFade surface="canvas" top-class="h-4" bottom-class="h-12" />
           <div
             ref="scroller"
-            class="pointer-events-auto min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            class="pointer-events-auto min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain px-2.5 [&::-webkit-scrollbar]:hidden"
             @wheel.stop
           >
             <div class="relative w-[132px] shrink-0" :style="{ height: `${totalSize}px` }">
@@ -139,7 +142,7 @@ watch(
                 :key="preview.id"
                 :ref="measurePreview"
                 :data-index="virtualItem.index"
-                class="absolute top-0 left-0 w-[132px] hover:z-20 focus-within:z-20"
+                class="absolute top-0 left-0 w-[132px] focus-within:z-20 hover:z-20"
                 :style="{ transform: `translate3d(0, ${virtualItem.start}px, 0)` }"
               >
                 <SpaceReaderRelatedPreview

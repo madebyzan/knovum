@@ -58,7 +58,7 @@ watch(
   >
     <ol
       ref="rail"
-      class="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      class="flex min-w-0 flex-1 [scrollbar-width:none] items-center gap-0.5 overflow-x-auto [&::-webkit-scrollbar]:hidden"
     >
       <li
         v-for="(entry, index) in entries"
@@ -74,7 +74,11 @@ watch(
               ? 'bg-surface-panel font-medium text-fg-primary shadow-2xs ring-1 ring-stroke-divider/75'
               : 'text-fg-secondary hover:bg-surface-control/80 hover:text-fg-primary'
           "
-          :title="entryFullLocation(entry) ? `${entryTitle(entry)} · ${entryFullLocation(entry)}` : entryTitle(entry)"
+          :title="
+            entryFullLocation(entry)
+              ? `${entryTitle(entry)} · ${entryFullLocation(entry)}`
+              : entryTitle(entry)
+          "
           @click="emit('jump', index)"
         >
           <span

@@ -69,18 +69,10 @@ const readerActive = computed(() => Boolean(store.readingTarget && store.workben
 const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
 const referenceActive = computed(() => readerActive.value && Boolean(store.referenceTarget));
 const readerMinWidth = computed(() =>
-  readerFocused.value
-    ? 100
-    : referenceActive.value
-      ? SOURCE_READER_SPLIT_WIDTH_MIN
-      : SOURCE_READER_WIDTH_MIN,
+  readerFocused.value ? 100 : referenceActive.value ? SOURCE_READER_SPLIT_WIDTH_MIN : SOURCE_READER_WIDTH_MIN,
 );
 const readerMaxWidth = computed(() =>
-  readerFocused.value
-    ? 100
-    : referenceActive.value
-      ? SOURCE_READER_SPLIT_WIDTH_MAX
-      : SOURCE_READER_WIDTH_MAX,
+  readerFocused.value ? 100 : referenceActive.value ? SOURCE_READER_SPLIT_WIDTH_MAX : SOURCE_READER_WIDTH_MAX,
 );
 const readerTargetWidth = computed(() =>
   readerFocused.value
@@ -117,10 +109,7 @@ const canvasVisible = computed(
 const { ready, surface } = storeToRefs(store);
 const relatedRailVisible = computed(
   () =>
-    readerActive.value &&
-    !readerFocused.value &&
-    !referenceActive.value &&
-    surface.value.kind !== "library",
+    readerActive.value && !readerFocused.value && !referenceActive.value && surface.value.kind !== "library",
 );
 const { t } = useI18n();
 const initializationError = shallowRef<Error>();
@@ -198,10 +187,7 @@ onMounted(() => void initialize());
             class="relative flex min-h-0 flex-col outline-none"
           >
             <SpaceCanvas :rendering-enabled="canvasVisible" />
-            <SpaceReaderRelatedRail
-              v-if="relatedRailVisible"
-              :node-id="store.readingTarget?.nodeId"
-            />
+            <SpaceReaderRelatedRail v-if="relatedRailVisible" :node-id="store.readingTarget?.nodeId" />
           </SplitterPanel>
         </SplitterGroup>
         <SpaceAudioRecordingDock

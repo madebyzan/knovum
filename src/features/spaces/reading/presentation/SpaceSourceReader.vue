@@ -104,7 +104,9 @@ const hasReference = computed(() => isCanvasHost && Boolean(reader.store.referen
 const isSplitWide = computed(
   () => props.canSplitReference ?? readerWidthPx.value >= REFERENCE_SPLIT_MIN_WIDTH_PX,
 );
-const inspectorSheetOpen = computed(() => Boolean(reader.readerKind.value) && reader.activePane.value === "info");
+const inspectorSheetOpen = computed(
+  () => Boolean(reader.readerKind.value) && reader.activePane.value === "info",
+);
 const readingChunks = useReadingChunks(
   () => reader.store.activeSpaceId,
   reader.sourceNode,
@@ -161,7 +163,12 @@ function closeInspectorSheet() {
     @keydown.escape="closeInspectorSheet"
   >
     <SplitterGroup direction="horizontal" class="relative flex min-h-0 flex-1 outline-none">
-      <SplitterPanel id="primary-reader" :order="1" :min-size="36" class="flex min-h-0 min-w-0 flex-1 flex-col">
+      <SplitterPanel
+        id="primary-reader"
+        :order="1"
+        :min-size="36"
+        class="flex min-h-0 min-w-0 flex-1 flex-col"
+      >
         <SpaceSourceReaderHeader
           v-model:menu-open="headerMenuOpen"
           :node="reader.sourceNode.value"
@@ -194,7 +201,12 @@ function closeInspectorSheet() {
           @contextmenu="interactions.selection.onContextMenu"
         >
           <SpaceReaderSelectionBar
-            v-if="isCanvasHost && reader.activePane.value === 'read' && interactions.activeAnchor.value && !interactions.drag.drag.value"
+            v-if="
+              isCanvasHost &&
+              reader.activePane.value === 'read' &&
+              interactions.activeAnchor.value &&
+              !interactions.drag.drag.value
+            "
             :anchor="interactions.activeAnchor.value"
             :container-width="bodyWidthPx"
             :can-save="interactions.capture.canSave.value"
@@ -202,14 +214,43 @@ function closeInspectorSheet() {
             :selected-append-target="interactions.capture.selectedAppendTarget.value"
             :existing-note-targets="interactions.capture.existingNoteTargets.value"
             @create-note="interactions.runAction((passage) => interactions.capture.createNote(passage))"
-            @create-evidence="interactions.runAction((passage) => interactions.capture.createEvidence(passage))"
-            @highlight="(color) => interactions.runAction((passage) => interactions.annotations.createAnnotation({ kind: 'highlight', location: passage.location, quote: passage.text, style: { color } }))"
-            @comment="(bodyText, color) => interactions.runAction((passage) => interactions.annotations.createAnnotation({ kind: 'comment', location: passage.location, quote: passage.text, body: bodyText, style: { color } }))"
-            @append="(targetId) => interactions.runAction((passage) => interactions.capture.appendToNode(passage, targetId))"
+            @create-evidence="
+              interactions.runAction((passage) => interactions.capture.createEvidence(passage))
+            "
+            @highlight="
+              (color) =>
+                interactions.runAction((passage) =>
+                  interactions.annotations.createAnnotation({
+                    kind: 'highlight',
+                    location: passage.location,
+                    quote: passage.text,
+                    style: { color },
+                  }),
+                )
+            "
+            @comment="
+              (bodyText, color) =>
+                interactions.runAction((passage) =>
+                  interactions.annotations.createAnnotation({
+                    kind: 'comment',
+                    location: passage.location,
+                    quote: passage.text,
+                    body: bodyText,
+                    style: { color },
+                  }),
+                )
+            "
+            @append="
+              (targetId) =>
+                interactions.runAction((passage) => interactions.capture.appendToNode(passage, targetId))
+            "
             @ask="interactions.runAction((passage) => interactions.capture.askAboutPassage(passage))"
             @copy="interactions.runAction((passage) => interactions.capture.copyPassage(passage))"
           />
-          <div v-if="reader.readerKind.value && reader.readMounted.value" class="absolute inset-0 isolate z-0 flex flex-col overflow-hidden">
+          <div
+            v-if="reader.readerKind.value && reader.readMounted.value"
+            class="absolute inset-0 isolate z-0 flex flex-col overflow-hidden"
+          >
             <SpaceSourceReaderSurface
               :node="reader.sourceNode.value"
               :kind="reader.readerKind.value"
@@ -227,7 +268,12 @@ function closeInspectorSheet() {
               @surface-selection="interactions.surfaceSelection.value = $event"
             />
           </div>
-          <SpaceReaderInspectorSheet :node="reader.sourceNode.value" :open="inspectorSheetOpen" :readable="Boolean(reader.readerKind.value)" @close="closeInspectorSheet" />
+          <SpaceReaderInspectorSheet
+            :node="reader.sourceNode.value"
+            :open="inspectorSheetOpen"
+            :readable="Boolean(reader.readerKind.value)"
+            @close="closeInspectorSheet"
+          />
         </div>
       </SplitterPanel>
 
@@ -242,19 +288,39 @@ function closeInspectorSheet() {
           class="flex min-h-0 min-w-0 flex-col"
           @resize="reader.store.setReferenceWidth"
         >
-          <SpaceReferenceReader :primary-title="reader.sourceNode.value.data.title" @focus-primary-from-loop="handleFocusPrimaryFromLoop" @promote-to-primary="handlePromoteReference" @close="closeReferenceAndFocusPrimary" />
+          <SpaceReferenceReader
+            :primary-title="reader.sourceNode.value.data.title"
+            @focus-primary-from-loop="handleFocusPrimaryFromLoop"
+            @promote-to-primary="handlePromoteReference"
+            @close="closeReferenceAndFocusPrimary"
+          />
         </SplitterPanel>
       </template>
     </SplitterGroup>
 
     <div v-if="hasReference && !isSplitWide" class="absolute inset-0 z-30 flex min-h-0 flex-col">
-      <SpaceReferenceReader overlay :primary-title="reader.sourceNode.value.data.title" @focus-primary-from-loop="handleFocusPrimaryFromLoop" @promote-to-primary="handlePromoteReference" @close="closeReferenceAndFocusPrimary" />
+      <SpaceReferenceReader
+        overlay
+        :primary-title="reader.sourceNode.value.data.title"
+        @focus-primary-from-loop="handleFocusPrimaryFromLoop"
+        @promote-to-primary="handlePromoteReference"
+        @close="closeReferenceAndFocusPrimary"
+      />
     </div>
 
-    <UiDragGhost v-if="interactions.drag.drag.value" :x="interactions.drag.drag.value.x" :y="interactions.drag.drag.value.y" :droppable="interactions.drag.drag.value.target !== undefined">
+    <UiDragGhost
+      v-if="interactions.drag.drag.value"
+      :x="interactions.drag.drag.value.x"
+      :y="interactions.drag.drag.value.y"
+      :droppable="interactions.drag.drag.value.target !== undefined"
+    >
       <FilePlus2 v-if="interactions.drag.drag.value.target?.kind === 'append'" class="size-3.5 shrink-0" />
       <StickyNote v-else class="size-3.5 shrink-0" />
-      <span class="truncate">{{ interactions.drag.drag.value.target?.kind === "append" ? interactions.drag.drag.value.target.title : interactions.drag.drag.value.item.text }}</span>
+      <span class="truncate">{{
+        interactions.drag.drag.value.target?.kind === "append"
+          ? interactions.drag.drag.value.target.title
+          : interactions.drag.drag.value.item.text
+      }}</span>
     </UiDragGhost>
   </aside>
 </template>

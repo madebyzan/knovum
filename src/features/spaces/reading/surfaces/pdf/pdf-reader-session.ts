@@ -128,7 +128,9 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
       scale.refit();
     },
     captureViewState(): PdfReaderViewState {
-      const spread = (viewer.spreadMode === 1 || viewer.spreadMode === 2 ? viewer.spreadMode : 0) as PdfSpreadMode;
+      const spread = (
+        viewer.spreadMode === 1 || viewer.spreadMode === 2 ? viewer.spreadMode : 0
+      ) as PdfSpreadMode;
       return {
         kind: "pdf",
         page: Math.max(1, viewer.currentPageNumber || 1),

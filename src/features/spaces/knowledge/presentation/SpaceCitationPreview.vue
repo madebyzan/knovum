@@ -49,7 +49,9 @@ function handleOpen() {
           <span
             class="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-sm px-1 text-caption-sm font-medium tabular-nums"
             :class="
-              isCurrent ? 'bg-surface-accent-subtle text-fg-accent' : 'bg-surface-warning-subtle text-fg-warning'
+              isCurrent
+                ? 'bg-surface-accent-subtle text-fg-accent'
+                : 'bg-surface-warning-subtle text-fg-warning'
             "
           >
             {{ citation.index }}

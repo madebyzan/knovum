@@ -13,13 +13,14 @@ import {
   updateCurrentEntryViewState,
   type ReaderNavigationStack,
 } from "../model/reading/reader-navigation-stack";
-import type { SourceReaderPane, SourceReaderRequest, SourceReadingTarget } from "../session/source-reader-target";
+import type {
+  SourceReaderPane,
+  SourceReaderRequest,
+  SourceReadingTarget,
+} from "../session/source-reader-target";
 import type { DocumentSession } from "./document-session-store";
 
-function toTarget(
-  snapshot: ReaderLocationSnapshot,
-  previousNonce: number | undefined,
-): SourceReadingTarget {
+function toTarget(snapshot: ReaderLocationSnapshot, previousNonce: number | undefined): SourceReadingTarget {
   return {
     nodeId: snapshot.nodeId,
     pane: snapshot.pane,

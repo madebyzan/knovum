@@ -52,10 +52,7 @@ function onInputBlur(event: FocusEvent) {
 </script>
 
 <template>
-  <div
-    data-reader-ignore-selection
-    class="flex min-w-0 flex-wrap items-center gap-1.5 select-none"
-  >
+  <div data-reader-ignore-selection class="flex min-w-0 flex-wrap items-center gap-1.5 select-none">
     <span
       v-for="tag in tagEditor.tags.value"
       :key="tag"

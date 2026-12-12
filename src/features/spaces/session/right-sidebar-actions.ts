@@ -176,11 +176,7 @@ export function createRightSidebarActions(
     if (!pane) return;
     reconcileReferenceAgainstPrimary(entry.nodeId);
     commitPrimaryStack(nextStack);
-    state.readingTarget.value = toReadingTarget(
-      { ...entry, pane },
-      state.readingTarget.value?.nonce,
-      false,
-    );
+    state.readingTarget.value = toReadingTarget({ ...entry, pane }, state.readingTarget.value?.nonce, false);
   }
 
   /**
