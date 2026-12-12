@@ -56,6 +56,7 @@ export function useCanvasNavigationCommands(rightSidebar: WorkspaceRightSidebarC
       run: () => {
         if (tools.tool !== "select") tools.resetTool();
         else if (session.directManipulation.value) session.activeEditor.value?.cancelInteraction();
+        else if (store.referenceTarget) store.closeReferencePanel();
         else if (store.readingTarget && store.readerFocusMode) store.toggleReaderFocusMode();
         else if (store.canvasFocusIds.length > 0) store.clearCanvasFocus();
         else if (!hasSelection() && store.readingTarget) store.closeSourceReader();
