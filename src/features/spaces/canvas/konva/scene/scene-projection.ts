@@ -1,5 +1,6 @@
 import { compact, sortBy } from "es-toolkit";
 
+import type { StrictOmit } from "../../../../../shared/contracts/strict-omit";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceRelation } from "../../../model/relations/relation";
 import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
@@ -32,7 +33,7 @@ export function projectCanvasScene({
     : undefined;
   const projected = sortBy(
     compact(
-      document.nodes.map((layout): Omit<CanvasSceneNode, "paintOrder"> | undefined => {
+      document.nodes.map((layout): StrictOmit<CanvasSceneNode, "paintOrder"> | undefined => {
         const node = nodeById.get(layout.nodeId);
         if (!node || node.hidden) return undefined;
         if (visibleStructureNodeIds && !visibleStructureNodeIds.has(node.id)) return undefined;
@@ -78,7 +79,7 @@ export function projectCanvasScene({
 }
 
 function contentRelationEndpoints(
-  projected: readonly Omit<CanvasSceneNode, "paintOrder">[],
+  projected: readonly StrictOmit<CanvasSceneNode, "paintOrder">[],
   sceneNodeById: ReadonlyMap<string, CanvasSceneNode>,
 ): ReadonlyMap<string, RelationEndpoint> {
   return new Map(

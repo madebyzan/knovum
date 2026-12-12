@@ -1,5 +1,6 @@
 import { groupBy } from "es-toolkit";
 
+import type { StrictOmit } from "../../../../../shared/contracts/strict-omit";
 import { isLineageRelation } from "../../../model/relations/lineage";
 import { canonicalRelationEndpoints, type SpaceRelation } from "../../../model/relations/relation";
 import type { CanvasNodeLayoutV1, CanvasRelationColor } from "../../core/schema/document";
@@ -67,7 +68,7 @@ export function projectSceneRelations(
 }
 
 function bundleRelations(placed: readonly PlacedRelation[]): RelationBundle[] {
-  const bundles = new Map<string, Omit<RelationBundle, "id">>();
+  const bundles = new Map<string, StrictOmit<RelationBundle, "id">>();
   for (const { relation, sourceStructureNodeId, targetStructureNodeId } of placed) {
     const [source, target] = canonicalRelationEndpoints(
       sourceStructureNodeId,

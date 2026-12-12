@@ -7,6 +7,7 @@ import type { PluginInspection } from "../../../shared/contracts/generated/exten
 import type { PluginInstallation } from "../../../shared/contracts/generated/extensions/PluginInstallation";
 import type { PluginPublication } from "../../../shared/contracts/generated/extensions/PluginPublication";
 import type { PluginSource } from "../../../shared/contracts/generated/extensions/PluginSource";
+import type { StrictOmit } from "../../../shared/contracts/strict-omit";
 import { confirmAction } from "../../../shared/ui/confirm-action";
 import { pluginQuery } from "../extension-queries";
 import { useExtensionChanges } from "../use-extension-changes";
@@ -25,7 +26,7 @@ export interface PluginInstallationProposal {
   publication: PluginPublication | null;
 }
 
-type PluginInspectionRequest = Omit<PluginInstallationProposal, "inspection">;
+type PluginInspectionRequest = StrictOmit<PluginInstallationProposal, "inspection">;
 
 export function usePluginInstallations() {
   const { t } = useI18n();
