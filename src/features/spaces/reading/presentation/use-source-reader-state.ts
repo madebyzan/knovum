@@ -11,6 +11,11 @@ import { useSpaceStore } from "../../session/space-store";
 
 const NARROW_VIEWPORT_WIDTH = 1120;
 
+export interface ScopedHistoryState {
+  canBack?: boolean | undefined;
+  canForward?: boolean | undefined;
+}
+
 /**
  * Coordinates the Source Reader target, lazy read-surface mounting, history navigation,
  * follow-canvas-selection mode, and narrow-viewport sidebar auto-collapse.
@@ -20,6 +25,7 @@ export function useSourceReaderState(
   host: SourceReaderHost = "canvas",
   scopedTarget?: MaybeRefOrGetter<SourceReadingTarget | undefined>,
   onClose?: () => void,
+  scopedHistory?: MaybeRefOrGetter<ScopedHistoryState | undefined>,
 ) {
   const store = useSpaceStore();
   const workspaceSidebar = inject(workspaceSidebarKey, undefined);
@@ -38,9 +44,13 @@ export function useSourceReaderState(
   });
   const readMounted = shallowRef(activePane.value === "read");
   const targetQuote = computed(() => target.value?.quote ?? target.value?.locator?.quote?.exact);
-  const canBack = computed(() => host === "canvas" && store.readingHistoryIndex > 0);
-  const canForward = computed(
-    () => host === "canvas" && store.readingHistoryIndex < store.readingHistory.length - 1,
+  const canBack = computed(() =>
+    host === "canvas" ? store.readingHistoryIndex > 0 : Boolean(toValue(scopedHistory)?.canBack),
+  );
+  const canForward = computed(() =>
+    host === "canvas"
+      ? store.readingHistoryIndex < store.readingHistory.length - 1
+      : Boolean(toValue(scopedHistory)?.canForward),
   );
 
   function close() {

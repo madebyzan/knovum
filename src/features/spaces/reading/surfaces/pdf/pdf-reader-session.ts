@@ -6,7 +6,9 @@ import {
   PDF_RESOURCES,
   type PdfReaderOpening,
   type PdfReaderSession,
+  type PdfReaderViewState,
   type PdfSearchMatches,
+  type PdfSpreadMode,
 } from "./pdf-editor-params";
 import { pdfFindAnchor } from "./pdf-find-anchor";
 import { loadPdfOutline } from "./pdf-outline";
@@ -51,6 +53,19 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
   let anchor = passage ? pdfFindAnchor(passage) : undefined;
   const scale = createPdfScaleController(opening.container, viewer);
 
+  function applyViewState(viewState: PdfReaderViewState) {
+    if (viewState.spreadMode !== undefined) viewer.spreadMode = viewState.spreadMode;
+    if (viewState.rotation !== undefined) viewer.pagesRotation = viewState.rotation;
+    if (viewState.scalePercent !== undefined) scale.setScalePercent(viewState.scalePercent);
+    viewer.currentPageNumber = clamp(viewState.page, 1, doc.numPages);
+    if (viewState.scrollTop !== undefined) {
+      const targetScrollTop = viewState.scrollTop;
+      requestAnimationFrame(() => {
+        opening.container.scrollTop = targetScrollTop;
+      });
+    }
+  }
+
   eventBus.on(
     "updatefindcontrolstate",
     ({ state, matchesCount }: { state: number; matchesCount?: PdfSearchMatches }) => {
@@ -77,10 +92,11 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     opening.onScaleChange?.(Math.round(nextScale * 100)),
   );
   eventBus.on("pagesinit", () => {
-    const page = clamp(opening.page, 1, doc.numPages);
+    const page = clamp(opening.initialViewState?.page ?? opening.page, 1, doc.numPages);
     viewer.currentPageNumber = page;
     scale.markReady();
-    opening.onPageChange(page, doc.numPages);
+    if (opening.initialViewState) applyViewState(opening.initialViewState);
+    opening.onPageChange(viewer.currentPageNumber, doc.numPages);
     opening.onScaleChange?.(Math.round(viewer.currentScale * 100));
     if (passage) dispatchPdfFind(eventBus, passage);
   });
@@ -110,6 +126,20 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     rotate: (delta) => {
       viewer.pagesRotation = (viewer.pagesRotation + delta + 360) % 360;
       scale.refit();
+    },
+    captureViewState(): PdfReaderViewState {
+      const spread = (viewer.spreadMode === 1 || viewer.spreadMode === 2 ? viewer.spreadMode : 0) as PdfSpreadMode;
+      return {
+        kind: "pdf",
+        page: Math.max(1, viewer.currentPageNumber || 1),
+        scalePercent: Math.round(viewer.currentScale * 100),
+        spreadMode: spread,
+        rotation: viewer.pagesRotation,
+        scrollTop: Math.max(0, Math.round(opening.container.scrollTop)),
+      };
+    },
+    restoreViewState(viewState) {
+      applyViewState(viewState);
     },
     find(query, direction) {
       anchor = undefined;

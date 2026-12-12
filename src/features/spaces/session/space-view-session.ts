@@ -7,6 +7,7 @@ import type { RelationKind } from "../../../shared/contracts/generated/spaces/Re
 import type { RelationStatus } from "../../../shared/contracts/generated/spaces/RelationStatus";
 import { snapshotSpaceQueryFilter } from "../model/knowledge/query-filter";
 import type { SpaceSavedViewFilter } from "../model/knowledge/saved-view-filter";
+import { savedReaderSnapshotSchema } from "../model/reading/reader-navigation-snapshot";
 import type { SpaceScene } from "../model/scenes/scene";
 import {
   applySceneProjection,
@@ -21,8 +22,12 @@ import {
   applySourceReaderSession,
   captureSourceReaderSession,
   defaultSourceReaderSession,
+  REFERENCE_PANEL_WIDTH_MAX,
+  REFERENCE_PANEL_WIDTH_MIN,
   restoreSavedReaderState,
   serializeSavedReaderState,
+  SOURCE_READER_SPLIT_WIDTH_MAX,
+  SOURCE_READER_SPLIT_WIDTH_MIN,
   SOURCE_READER_WIDTH_MAX,
   SOURCE_READER_WIDTH_MIN,
   type SourceReaderSession,
@@ -30,15 +35,20 @@ import {
 
 export const DEFAULT_RELATION_STATUS_FILTER: readonly RelationStatus[] = ["active", "contested"];
 const nonEmptyId = z.string().min(1);
-const savedReaderTargetSchema = z.object({ nodeId: nonEmptyId, pane: z.enum(["read", "info"]) }).strict();
 
 export const savedSpaceViewSchema = z
   .object({
     groupScopePath: z.array(nonEmptyId).optional(),
     activeSceneId: nonEmptyId.optional(),
     outlineExpandedIds: z.array(nonEmptyId).optional(),
-    readingTarget: savedReaderTargetSchema.optional(),
+    readingTarget: savedReaderSnapshotSchema.optional(),
     readerWidth: z.number().min(SOURCE_READER_WIDTH_MIN).max(SOURCE_READER_WIDTH_MAX).optional(),
+    splitReaderWidth: z
+      .number()
+      .min(SOURCE_READER_SPLIT_WIDTH_MIN)
+      .max(SOURCE_READER_SPLIT_WIDTH_MAX)
+      .optional(),
+    referenceWidth: z.number().min(REFERENCE_PANEL_WIDTH_MIN).max(REFERENCE_PANEL_WIDTH_MAX).optional(),
     readerFocusMode: z.boolean().optional(),
     backgroundPattern: z.enum(canvasBackgroundPatterns).optional(),
   })
@@ -111,6 +121,8 @@ export function captureSavedSpaceView(
     outlineExpandedIds: source.outlineExpandedIds.value,
     readingTarget: source.readingTarget.value,
     readerWidth: source.readerWidth.value,
+    splitReaderWidth: source.splitReaderWidth.value,
+    referenceWidth: source.referenceWidth.value,
     readerFocusMode: source.readerFocusMode.value,
     backgroundPattern: source.backgroundPattern.value,
   });

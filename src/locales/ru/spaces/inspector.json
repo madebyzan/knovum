@@ -63,6 +63,18 @@
     "addComment": "Добавить комментарий",
     "areaAnnotate": "Аннотировать область",
     "promoteToNote": "Создать заметку на холсте",
-    "noAnnotations": "Аннотаций пока нет"
+    "noAnnotations": "Аннотаций пока нет",
+    "referencePanel": "Панель ссылок",
+    "referenceBadge": "Ссылка",
+    "referenceTrail": "Путь навигации по ссылкам",
+    "openAsPrimary": "Открыть как основной",
+    "referenceLoopHint": "{title} уже открыт в основном окне чтения",
+    "jumpPrimary": "Перейти в основном",
+    "jumpPrimaryToLocation": "Перейти к {location} в основном",
+    "staleReferenceHint": "Источник изменился после создания ссылки — проверьте фрагмент.",
+    "referenceUnavailableTitle": "Источник недоступен",
+    "referenceUnavailableDescription": "Цитируемый источник удалён или скрыт. Ваша основная позиция чтения сохранена.",
+    "readingMinutes": "{minutes} мин чтения",
+    "contextRelated": "Похожие"
   }
 }

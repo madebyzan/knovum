@@ -1,20 +1,17 @@
 <script setup lang="ts">
 import {
-  BookOpen,
   ChevronLeft,
   ChevronRight,
-  LayoutList,
+  Info,
   Maximize2,
   Minimize2,
   MoreHorizontal,
   X,
 } from "@lucide/vue";
-import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
 import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
@@ -45,10 +42,6 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const paneOptions = computed(() => [
-  { value: "read" as const, title: t("spaces.inspector.reader.read"), icon: BookOpen },
-  { value: "info" as const, title: t("spaces.inspector.title"), icon: LayoutList },
-]);
 const menuItems = useReaderHeaderMenu({
   node: () => props.node,
   followsSelection: () => props.followsSelection,
@@ -100,14 +93,16 @@ const menuItems = useReaderHeaderMenu({
 
     <div class="flex shrink-0 items-center gap-1">
       <template v-if="host === 'canvas'">
-        <UiSegmentedControl
+        <UiIconButton
           v-if="readable"
-          :model-value="pane"
-          :options="paneOptions"
-          :aria-label="node.data.title"
-          icon-only
-          @update:model-value="emit('update:pane', $event)"
-        />
+          :label="t('spaces.inspector.title')"
+          :active="pane === 'info'"
+          size="sm"
+          tooltip
+          @click="emit('update:pane', pane === 'info' ? 'read' : 'info')"
+        >
+          <Info class="size-3.5" :stroke-width="1.6" />
+        </UiIconButton>
         <UiIconButton
           :label="
             t(focusMode ? 'spaces.inspector.reader.exitFocusMode' : 'spaces.inspector.reader.focusMode')

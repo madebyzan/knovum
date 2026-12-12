@@ -9,7 +9,12 @@ import type { PdfNormalizedRect } from "../../../../model/reading/pdf-rect-geome
 import { getCanvasEditorSession } from "../../../../session/canvas/editor-session";
 import { useSpaceStore } from "../../../../session/space-store";
 import { capturePdfAreaToCanvas } from "../pdf-area-capture";
-import type { PdfReaderSession, PdfSearchMatches, PdfSpreadMode } from "../pdf-editor-params";
+import type {
+  PdfReaderSession,
+  PdfReaderViewState,
+  PdfSearchMatches,
+  PdfSpreadMode,
+} from "../pdf-editor-params";
 import type { PdfBookmark } from "../pdf-outline";
 import { openPdfReader } from "../pdf-reader-session";
 
@@ -21,6 +26,7 @@ export interface PdfLifecycleOptions {
   getInitialPage: () => number | undefined;
   getLocateNonce?: () => number | undefined;
   getPassage: () => string | undefined;
+  getViewState?: () => PdfReaderViewState | undefined;
   onPageChange: (page: number) => void;
   onPageRendered: (page: number) => void;
 }
@@ -30,7 +36,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   const { t } = useI18n();
   const store = useSpaceStore();
   const session = shallowRef<PdfReaderSession>();
-  const currentPage = shallowRef(options.getInitialPage() ?? 1);
+  const currentPage = shallowRef(options.getViewState?.()?.page ?? options.getInitialPage() ?? 1);
   const pageCount = shallowRef(0);
   const scalePercent = shallowRef(100);
   const spreadMode = shallowRef<PdfSpreadMode>(0);
@@ -50,13 +56,15 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     await closeSession();
     failure.value = undefined;
     outlineBookmarks.value = [];
+    const initialViewState = options.getViewState?.();
     try {
       const opened = await openPdfReader({
         container: containerEl,
         viewer: viewerEl,
         url: convertFileSrc(path),
-        page: currentPage.value || (options.getInitialPage() ?? 1),
+        page: initialViewState?.page ?? (currentPage.value || (options.getInitialPage() ?? 1)),
         passage: options.getPassage(),
+        initialViewState,
         onPageChange(current, total) {
           if (token !== activeToken) return;
           currentPage.value = current;
@@ -78,7 +86,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
       });
       if (token === activeToken) {
         session.value = opened;
-        spreadMode.value = 0;
+        spreadMode.value = initialViewState?.spreadMode ?? 0;
       } else {
         await opened.close();
       }
@@ -116,7 +124,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     [() => toValue(options.container), () => toValue(options.viewer), options.getPath],
     ([containerEl, viewerEl, path]) => {
       if (containerEl && viewerEl && path) {
-        currentPage.value = options.getInitialPage() ?? 1;
+        currentPage.value = options.getViewState?.()?.page ?? options.getInitialPage() ?? 1;
         void start(containerEl, viewerEl, path);
       } else if (session.value) {
         void closeSession();
@@ -126,9 +134,21 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   );
 
   watch(
-    () => [options.getInitialPage(), options.getPassage(), options.getLocateNonce?.()] as const,
-    ([page, passage]) => {
-      if (page !== undefined && session.value) session.value.navigate(page, passage);
+    () =>
+      [
+        options.getInitialPage(),
+        options.getPassage(),
+        options.getViewState?.(),
+        options.getLocateNonce?.(),
+      ] as const,
+    ([page, passage, viewState]) => {
+      if (!session.value) return;
+      if (viewState) {
+        session.value.restoreViewState(viewState);
+        spreadMode.value = viewState.spreadMode ?? spreadMode.value;
+        return;
+      }
+      if (page !== undefined) session.value.navigate(page, passage);
     },
   );
 

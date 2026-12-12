@@ -1,5 +1,9 @@
 /* Knovum native styling for immutable PDF reading, non-destructive annotation overlays,
    and bidirectional provenance highlights. */
+.pdf-reader {
+  scrollbar-gutter: stable;
+}
+
 .pdf-reader.area-capture-active,
 .pdf-reader.ink-draw-active {
   cursor: crosshair;

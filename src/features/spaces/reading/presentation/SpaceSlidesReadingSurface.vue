@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, FileText, GalleryHorizontalEnd, PanelBottom, Rows2 } from "@lucide/vue";
 import { clamp } from "es-toolkit";
-import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, inject, nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
@@ -10,7 +10,9 @@ import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceFilePayload } from "../../model/nodes/node-payload";
+import type { ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
 import { projectPresentationSlides } from "../slides-deck-projection";
+import { READER_VIEW_STATE_BRIDGE_KEY } from "./reader-view-state-bridge";
 import SpaceSlidesContinuousView from "./SpaceSlidesContinuousView.vue";
 import SpaceSlidesFilmstrip from "./SpaceSlidesFilmstrip.vue";
 import SpaceSlidesStage from "./SpaceSlidesStage.vue";
@@ -23,14 +25,24 @@ const props = defineProps<{
   locator?: KnowledgeLocator | undefined;
   locateNonce?: number | undefined;
   quote?: string | undefined;
+  viewState?: ReaderViewState | undefined;
 }>();
 
 const { t } = useI18n();
+const viewStateBridge = inject(READER_VIEW_STATE_BRIDGE_KEY, undefined);
 const continuousView = useTemplateRef<InstanceType<typeof SpaceSlidesContinuousView>>("continuousView");
 const activeSlideNumber = shallowRef(1);
 const layoutMode = shallowRef<"single" | "continuous">("single");
 const showFilmstrip = shallowRef(true);
 const showNotes = shallowRef(false);
+
+const unregisterCapture = viewStateBridge?.registerCapture(() => ({
+  kind: "slides",
+  slideNumber: activeSlideNumber.value,
+  layoutMode: layoutMode.value,
+  showNotes: showNotes.value,
+}));
+onBeforeUnmount(() => unregisterCapture?.());
 
 const slides = computed(() => projectPresentationSlides(props.node.data, props.chunks, props.recognizedText));
 const totalSlides = computed(() => slides.value.length);
@@ -75,9 +87,18 @@ function onKeyDown(event: KeyboardEvent) {
 }
 
 watch(
-  () => [props.node.id, targetSlide.value, totalSlides.value, props.locateNonce] as const,
-  ([, slideNumber, count], prev) => {
+  () => [props.node.id, targetSlide.value, totalSlides.value, props.viewState, props.locateNonce] as const,
+  ([, slideNumber, count, viewState], prev) => {
     if (!count) return;
+    if (viewState?.kind === "slides") {
+      activeSlideNumber.value = viewState.slideNumber;
+      if (viewState.layoutMode) layoutMode.value = viewState.layoutMode;
+      if (viewState.showNotes !== undefined) showNotes.value = viewState.showNotes;
+      if (layoutMode.value === "continuous") {
+        void nextTick(() => continuousView.value?.scrollToSlide(viewState.slideNumber));
+      }
+      return;
+    }
     if (slideNumber !== undefined) {
       activeSlideNumber.value = slideNumber;
       showNotes.value = true;

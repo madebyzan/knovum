@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ToolbarRoot } from "reka-ui";
-import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
+import { computed, inject, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { SpaceMediaPlaybackState } from "../../../../foundation/media/playback";
@@ -11,7 +11,9 @@ import SpaceNodeTranscriptionAction from "../../media/presentation/SpaceNodeTran
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceAudioPayload, SpaceVideoPayload } from "../../model/nodes/node-payload";
+import type { ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
 import { useSpaceStore } from "../../session/space-store";
+import { READER_VIEW_STATE_BRIDGE_KEY } from "./reader-view-state-bridge";
 import SpaceTranscriptCue from "./SpaceTranscriptCue.vue";
 import SpaceTranscriptPlayer from "./SpaceTranscriptPlayer.vue";
 import SpaceTranscriptToolbar from "./SpaceTranscriptToolbar.vue";
@@ -23,13 +25,16 @@ const props = withDefaults(
     locator?: KnowledgeLocator | undefined;
     locateNonce?: number | undefined;
     quote?: string | undefined;
+    viewState?: ReaderViewState | undefined;
+    autoplay?: boolean;
     visible?: boolean;
   }>(),
-  { visible: true },
+  { autoplay: false, visible: true },
 );
 
 const { t } = useI18n();
 const store = useSpaceStore();
+const viewStateBridge = inject(READER_VIEW_STATE_BRIDGE_KEY, undefined);
 const scroller = useTemplateRef<HTMLDivElement>("scroller");
 const player = useTemplateRef<InstanceType<typeof SpaceTranscriptPlayer>>("player");
 const toolbar = useTemplateRef<InstanceType<typeof SpaceTranscriptToolbar>>("toolbar");
@@ -39,9 +44,19 @@ const reading = useTranscriptReading({
   getNode: () => props.node,
   getLocator: () => props.locator,
   getQuote: () => props.quote,
+  getViewState: () => (props.viewState?.kind === "media" ? props.viewState : undefined),
+  shouldAutoplay: () => props.autoplay,
   scroller,
   seekPlayer: (startMs, autoplay) => void player.value?.seekTo(startMs, autoplay),
 });
+
+const unregisterCapture = viewStateBridge?.registerCapture(() => ({
+  kind: "media",
+  currentMs: Math.max(0, Math.round(reading.currentMs.value)),
+  autoFollow: reading.autoFollow.value,
+}));
+onBeforeUnmount(() => unregisterCapture?.());
+
 const { copyTranscript, exportItems } = useTranscriptExport(
   () => props.node.data.title,
   reading.segments,
@@ -87,7 +102,9 @@ watch(
   },
   { flush: "post" },
 );
-watch(() => [props.locator, props.locateNonce] as const, reading.locateCurrent, { flush: "post" });
+watch(() => [props.locator, props.viewState, props.locateNonce] as const, reading.locateCurrent, {
+  flush: "post",
+});
 watch(
   () => [props.quote, reading.segments.value.length] as const,
   () => (props.locator || props.quote) && reading.scrollToHighlighted(),

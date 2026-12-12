@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { AlertTriangle } from "@lucide/vue";
+import { useElementSize } from "@vueuse/core";
 import { storeToRefs } from "pinia";
 import { SplitterGroup, SplitterPanel } from "reka-ui";
 import {
@@ -30,16 +31,26 @@ import { enrichmentProjectionKey } from "./enrichment/enrichment-projection-key"
 import { useEnrichmentTaskProjection } from "./enrichment/use-enrichment-task-projection";
 import SpaceImageEditLeaveDialog from "./image-editing/presentation/SpaceImageEditLeaveDialog.vue";
 import { revealSpaceNode } from "./session/canvas/selection-actions";
-import { SOURCE_READER_WIDTH_MAX, SOURCE_READER_WIDTH_MIN } from "./session/source-reader-target";
+import {
+  SOURCE_READER_SPLIT_WIDTH_MAX,
+  SOURCE_READER_SPLIT_WIDTH_MIN,
+  SOURCE_READER_WIDTH_MAX,
+  SOURCE_READER_WIDTH_MIN,
+} from "./session/source-reader-target";
 import { useSpaceStore } from "./session/space-store";
 import SpaceEditorSurfaces from "./workspace/presentation/SpaceEditorSurfaces.vue";
 import { registerCanvasContributions } from "./workspace/register-canvas-contributions";
+
+const REFERENCE_SPLIT_MIN_WIDTH_PX = 620;
 
 /**
  * Surfaces that a Space shows only on demand — a reader pane, the library, the recording dock and
  * two dialogs — stay out of the eager workspace chunk; each resolves on first use.
  */
 const SpaceSourceReader = defineAsyncComponent(() => import("./reading/presentation/SpaceSourceReader.vue"));
+const SpaceReaderContextRail = defineAsyncComponent(
+  () => import("./reading/presentation/SpaceReaderContextRail.vue"),
+);
 const SpaceLibrary = defineAsyncComponent(() => import("./workspace/presentation/library/SpaceLibrary.vue"));
 const SpaceAudioRecordingDock = defineAsyncComponent(
   () => import("./media/presentation/SpaceAudioRecordingDock.vue"),
@@ -53,21 +64,63 @@ registerCanvasContributions();
 const store = useSpaceStore();
 const preferences = usePreferencesStore();
 const workspaceVisible = inject(overlayScopeVisibleKey)!;
+const stageRoot = useTemplateRef<HTMLElement>("stageRoot");
+const { width: stageWidthPx } = useElementSize(stageRoot);
 const readerActive = computed(() => Boolean(store.readingTarget && store.workbench.canvas));
 const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
+const referenceActive = computed(() => readerActive.value && Boolean(store.referenceTarget));
+const readerMinWidth = computed(() =>
+  readerFocused.value
+    ? 100
+    : referenceActive.value
+      ? SOURCE_READER_SPLIT_WIDTH_MIN
+      : SOURCE_READER_WIDTH_MIN,
+);
+const readerMaxWidth = computed(() =>
+  readerFocused.value
+    ? 100
+    : referenceActive.value
+      ? SOURCE_READER_SPLIT_WIDTH_MAX
+      : SOURCE_READER_WIDTH_MAX,
+);
+const readerTargetWidth = computed(() =>
+  readerFocused.value
+    ? 100
+    : referenceActive.value
+      ? Math.max(store.readerWidth, store.splitReaderWidth)
+      : store.readerWidth,
+);
+/** Computed from the Space stage width so Reference Panel mounts directly in split mode without a 1-frame overlay flash. */
+const canSplitReference = computed(
+  () => stageWidthPx.value === 0 || (stageWidthPx.value * readerTargetWidth.value) / 100 >= REFERENCE_SPLIT_MIN_WIDTH_PX,
+);
 const readerPanel = useTemplateRef<InstanceType<typeof SplitterPanel>>("readerPanel");
 watch(
-  readerFocused,
-  (focused) => {
+  [readerFocused, referenceActive],
+  () => {
     if (!readerActive.value) return;
-    readerPanel.value?.resize(focused ? 100 : store.readerWidth);
+    readerPanel.value?.resize(readerTargetWidth.value);
   },
   { flush: "post" },
 );
+
+function handleReaderResize(size: number) {
+  if (readerFocused.value) return;
+  if (referenceActive.value) store.setSplitReaderWidth(size);
+  else store.setReaderWidth(size);
+}
+
 const canvasVisible = computed(
   () => workspaceVisible.value && store.workbench.canvas && !readerFocused.value,
 );
 const { ready, surface } = storeToRefs(store);
+const contextRailVisible = computed(
+  () =>
+    readerActive.value &&
+    !readerFocused.value &&
+    !referenceActive.value &&
+    surface.value.kind !== "library",
+);
 const { t } = useI18n();
 const initializationError = shallowRef<Error>();
 const initializing = shallowRef(false);
@@ -118,7 +171,7 @@ onMounted(() => void initialize());
       </div>
     </div>
     <div v-else-if="store.ready" class="flex min-h-0 flex-1 flex-col">
-      <div class="relative min-h-0 flex-1">
+      <div ref="stageRoot" class="relative min-h-0 flex-1">
         <SplitterGroup direction="horizontal" class="absolute inset-0 outline-none">
           <template v-if="readerActive">
             <SplitterPanel
@@ -126,13 +179,13 @@ onMounted(() => void initialize());
               ref="readerPanel"
               id="source-reader"
               :order="1"
-              :min-size="readerFocused ? 100 : SOURCE_READER_WIDTH_MIN"
-              :default-size="readerFocused ? 100 : store.readerWidth"
-              :max-size="readerFocused ? 100 : SOURCE_READER_WIDTH_MAX"
+              :min-size="readerMinWidth"
+              :default-size="readerTargetWidth"
+              :max-size="readerMaxWidth"
               class="flex min-h-0 flex-col"
-              @resize="(size) => !readerFocused && store.setReaderWidth(size)"
+              @resize="handleReaderResize"
             >
-              <SpaceSourceReader host="canvas" />
+              <SpaceSourceReader host="canvas" :can-split-reference="canSplitReference" />
             </SplitterPanel>
             <UiSplitterHandle v-if="!readerFocused" />
           </template>
@@ -140,10 +193,14 @@ onMounted(() => void initialize());
             v-show="!readerFocused"
             id="space-canvas"
             :order="2"
-            :min-size="readerFocused ? 0 : 32"
+            :min-size="readerFocused ? 0 : referenceActive ? 16 : 32"
             class="relative flex min-h-0 flex-col outline-none"
           >
             <SpaceCanvas :rendering-enabled="canvasVisible" />
+            <SpaceReaderContextRail
+              v-if="contextRailVisible"
+              :node-id="store.readingTarget?.nodeId"
+            />
           </SplitterPanel>
         </SplitterGroup>
         <SpaceAudioRecordingDock

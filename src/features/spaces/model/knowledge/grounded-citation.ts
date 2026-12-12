@@ -1,5 +1,11 @@
+import type { ReaderCitationState } from "../reading/reader-navigation-snapshot";
 import type { KnowledgePeekTarget } from "./knowledge-peek-target";
 import type { GroundedCitation } from "./schema/grounded-citation";
+
+export interface GroundedCitationNavigationTarget {
+  target: KnowledgePeekTarget;
+  citationState: ReaderCitationState;
+}
 
 export function findGroundedCitation(
   citations: readonly GroundedCitation[] | undefined,
@@ -20,5 +26,25 @@ export function groundedCitationPeekTarget(
     chunkId: citation.chunkId,
     locator: citation.locator,
     text: citation.quote,
+  };
+}
+
+/**
+ * Projects both current and stale Grounded citations for Reference Panel inspection so users
+ * can still verify changed sources alongside a stale-citation review banner.
+ */
+export function groundedCitationNavigationTarget(
+  citation: GroundedCitation | undefined,
+): GroundedCitationNavigationTarget | undefined {
+  if (!citation) return undefined;
+  return {
+    citationState: citation.state,
+    target: {
+      nodeId: citation.nodeId,
+      nodeTitle: citation.nodeTitle,
+      chunkId: citation.chunkId,
+      locator: citation.locator,
+      text: citation.quote,
+    },
   };
 }

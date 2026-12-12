@@ -63,6 +63,18 @@
     "addComment": "新增批註",
     "areaAnnotate": "框選標註",
     "promoteToNote": "轉為畫布筆記",
-    "noAnnotations": "尚無標註"
+    "noAnnotations": "尚無標註",
+    "referencePanel": "參考面板",
+    "referenceBadge": "參考",
+    "referenceTrail": "參考導覽路徑",
+    "openAsPrimary": "在主閱讀器中開啟",
+    "referenceLoopHint": "{title} 已在主閱讀器中開啟",
+    "jumpPrimary": "在主閱讀器跳轉",
+    "jumpPrimaryToLocation": "主閱讀器跳至 {location}",
+    "staleReferenceHint": "此引用建立後原文已變更，請核對反白段落。",
+    "referenceUnavailableTitle": "來源無法使用",
+    "referenceUnavailableDescription": "被引用的來源已刪除或隱藏，目前主閱讀位置已保留。",
+    "readingMinutes": "約 {minutes} 分鐘",
+    "contextRelated": "相似"
   }
 }
