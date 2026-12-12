@@ -30,7 +30,6 @@ import { restoreConversationRuns } from "./conversations/conversation-run-observ
 import { enrichmentProjectionKey } from "./enrichment/enrichment-projection-key";
 import { useEnrichmentTaskProjection } from "./enrichment/use-enrichment-task-projection";
 import SpaceImageEditLeaveDialog from "./image-editing/presentation/SpaceImageEditLeaveDialog.vue";
-import SpaceSpatialTetherOverlay from "./reading/presentation/SpaceSpatialTetherOverlay.vue";
 import { revealSpaceNode } from "./session/canvas/selection-actions";
 import {
   SOURCE_READER_SPLIT_WIDTH_MAX,
@@ -49,6 +48,9 @@ const REFERENCE_SPLIT_MIN_WIDTH_PX = 620;
  * two dialogs — stay out of the eager workspace chunk; each resolves on first use.
  */
 const SpaceSourceReader = defineAsyncComponent(() => import("./reading/presentation/SpaceSourceReader.vue"));
+const SpaceReaderContextRail = defineAsyncComponent(
+  () => import("./reading/presentation/SpaceReaderContextRail.vue"),
+);
 const SpaceLibrary = defineAsyncComponent(() => import("./workspace/presentation/library/SpaceLibrary.vue"));
 const SpaceAudioRecordingDock = defineAsyncComponent(
   () => import("./media/presentation/SpaceAudioRecordingDock.vue"),
@@ -63,7 +65,6 @@ const store = useSpaceStore();
 const preferences = usePreferencesStore();
 const workspaceVisible = inject(overlayScopeVisibleKey)!;
 const stageRoot = useTemplateRef<HTMLElement>("stageRoot");
-const canvasHostEl = useTemplateRef<HTMLElement>("canvasHostEl");
 const { width: stageWidthPx } = useElementSize(stageRoot);
 const readerActive = computed(() => Boolean(store.readingTarget && store.workbench.canvas));
 const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
@@ -113,6 +114,13 @@ const canvasVisible = computed(
   () => workspaceVisible.value && store.workbench.canvas && !readerFocused.value,
 );
 const { ready, surface } = storeToRefs(store);
+const contextRailVisible = computed(
+  () =>
+    readerActive.value &&
+    !readerFocused.value &&
+    !referenceActive.value &&
+    surface.value.kind !== "library",
+);
 const { t } = useI18n();
 const initializationError = shallowRef<Error>();
 const initializing = shallowRef(false);
@@ -188,16 +196,13 @@ onMounted(() => void initialize());
             :min-size="readerFocused ? 0 : referenceActive ? 16 : 32"
             class="relative flex min-h-0 flex-col outline-none"
           >
-            <div ref="canvasHostEl" class="relative flex min-h-0 flex-1 flex-col">
-              <SpaceCanvas :rendering-enabled="canvasVisible" />
-            </div>
+            <SpaceCanvas :rendering-enabled="canvasVisible" />
+            <SpaceReaderContextRail
+              v-if="contextRailVisible"
+              :node-id="store.readingTarget?.nodeId"
+            />
           </SplitterPanel>
         </SplitterGroup>
-        <SpaceSpatialTetherOverlay
-          :stage-root="stageRoot"
-          :canvas-host="canvasHostEl"
-          :enabled="readerActive && !readerFocused && canvasVisible"
-        />
         <SpaceAudioRecordingDock
           v-if="store.audioRecordingTarget !== undefined"
           class="pointer-events-auto absolute bottom-3 left-1/2 z-50 -translate-x-1/2"

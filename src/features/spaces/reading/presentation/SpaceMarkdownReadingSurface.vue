@@ -24,7 +24,7 @@ import { applyProseCitationHighlight } from "../citation-highlight";
 import { extractMarkdownHeadings, extractTiptapHeadings } from "../outline-headings";
 import { READER_VIEW_STATE_BRIDGE_KEY } from "./reader-view-state-bridge";
 import { SOURCE_READER_NAVIGATE_KEY } from "./source-reader-navigation";
-import SpaceEditorialFrontmatter from "./SpaceEditorialFrontmatter.vue";
+import SpaceMarkdownArticleMeta from "./SpaceMarkdownArticleMeta.vue";
 import SpaceReaderProseToolbar from "./SpaceReaderProseToolbar.vue";
 import { useDomBlockFind } from "./use-dom-block-find";
 import { useReaderActiveAnchor } from "./use-reader-active-anchor";
@@ -197,11 +197,11 @@ watch(
           <h1
             v-if="showInlineTitle"
             data-reader-ignore-selection
-            class="mb-2.5 text-[1.45rem] leading-tight font-semibold tracking-tight break-words text-fg-primary select-none"
+            class="mb-2 text-[1.45rem] leading-tight font-semibold tracking-tight break-words text-fg-primary select-none"
           >
             {{ node.data.title }}
           </h1>
-          <SpaceEditorialFrontmatter :node="node" />
+          <SpaceMarkdownArticleMeta :node="node" />
           <div
             v-if="!isEmpty"
             ref="prose"

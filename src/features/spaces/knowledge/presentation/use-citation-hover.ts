@@ -15,7 +15,6 @@ export interface CitationPreviewState {
   citation: GroundedCitation;
   placement: "top" | "bottom";
   style: CSSProperties;
-  originPoint: { readonly x: number; readonly y: number };
 }
 
 function citationTriggerFrom(target: EventTarget | null): HTMLElement | null {
@@ -64,14 +63,8 @@ export function useCitationHover(citations: Ref<readonly GroundedCitation[]>) {
     const index = findCitationTrigger(trigger)?.index;
     const citation = index !== undefined ? citations.value.find((item) => item.index === index) : undefined;
     if (!citation) return;
-    const rect = trigger.getBoundingClientRect();
-    const { placement, style } = positionAnchorRect(rect, CITATION_ANCHOR_OPTIONS);
-    active.value = {
-      citation,
-      placement,
-      style,
-      originPoint: { x: rect.right, y: rect.top + rect.height / 2 },
-    };
+    const { placement, style } = positionAnchorRect(trigger.getBoundingClientRect(), CITATION_ANCHOR_OPTIONS);
+    active.value = { citation, placement, style };
   }
 
   function scheduleOpen(trigger: HTMLElement) {

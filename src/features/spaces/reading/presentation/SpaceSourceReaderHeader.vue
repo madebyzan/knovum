@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {
-  BookOpen,
   ChevronLeft,
   ChevronRight,
+  Info,
   Maximize2,
   Minimize2,
   MoreHorizontal,
@@ -44,11 +44,8 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const menuItems = useReaderHeaderMenu({
   node: () => props.node,
-  pane: () => props.pane,
-  readable: () => props.readable,
   followsSelection: () => props.followsSelection,
   locator: () => props.locator,
-  onToggleInfoPane: () => emit("update:pane", props.pane === "info" ? "read" : "info"),
   onToggleFollow: () => emit("toggleFollow"),
 });
 </script>
@@ -97,13 +94,14 @@ const menuItems = useReaderHeaderMenu({
     <div class="flex shrink-0 items-center gap-1">
       <template v-if="host === 'canvas'">
         <UiIconButton
-          v-if="readable && pane === 'info'"
-          :label="t('spaces.inspector.reader.read')"
+          v-if="readable"
+          :label="t('spaces.inspector.title')"
+          :active="pane === 'info'"
           size="sm"
           tooltip
-          @click="emit('update:pane', 'read')"
+          @click="emit('update:pane', pane === 'info' ? 'read' : 'info')"
         >
-          <BookOpen class="size-3.5" :stroke-width="1.6" />
+          <Info class="size-3.5" :stroke-width="1.6" />
         </UiIconButton>
         <UiIconButton
           :label="

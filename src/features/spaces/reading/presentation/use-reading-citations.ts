@@ -1,4 +1,4 @@
-import { computed, inject, onBeforeUnmount, shallowRef, watch } from "vue";
+import { computed, inject, shallowRef, watch } from "vue";
 
 import type { MarkdownCitations } from "../../../../shared/rich-content/markdown-renderer";
 import { loadGroundedDocumentMetadata } from "../../derivation/derivation-metadata";
@@ -8,7 +8,6 @@ import { findGroundedCitation, groundedCitationPeekTarget } from "../../model/kn
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../session/space-store";
-import { activateSpatialTether, clearSpatialTether } from "../spatial-tether-session";
 import { READER_CITATION_OPEN_KEY } from "./reader-view-state-bridge";
 
 const EMPTY_CITATIONS: MarkdownCitations = new Map();
@@ -22,8 +21,8 @@ function citationRevisionKey(node: SpaceCanvasNode | undefined) {
 
 /**
  * Unified reading-surface citation controller for grounded Markdown, PDF, DOCX, and HTML documents.
- * Loads persisted citation metadata once and drives both hover previews (`SpaceCitationPreview`),
- * cross-seam spatial tether highlights, and click-to-navigate into the active reader host.
+ * Loads persisted citation metadata once and drives both hover previews (`SpaceCitationPreview`)
+ * and click-to-navigate into the active reader host.
  */
 export function useReadingCitations(node: () => SpaceCanvasNode | undefined) {
   const store = useSpaceStore();
@@ -31,30 +30,6 @@ export function useReadingCitations(node: () => SpaceCanvasNode | undefined) {
   const citations = shallowRef<readonly GroundedCitation[]>([]);
   const hover = useCitationHover(citations);
   let requestNonce = 0;
-  let tetheredNodeId: string | undefined;
-
-  watch(hover.active, (preview) => {
-    const sourceId = node()?.id;
-    const targetId = preview?.citation.nodeId;
-    if (!preview || !sourceId || !targetId || targetId === sourceId) {
-      if (tetheredNodeId) {
-        clearSpatialTether(tetheredNodeId);
-        tetheredNodeId = undefined;
-      }
-      return;
-    }
-    tetheredNodeId = targetId;
-    activateSpatialTether({
-      sourceNodeId: sourceId,
-      targetNodeId: targetId,
-      originClientX: preview.originPoint.x,
-      originClientY: preview.originPoint.y,
-    });
-  });
-
-  onBeforeUnmount(() => {
-    if (tetheredNodeId) clearSpatialTether(tetheredNodeId);
-  });
 
   watch(
     () => citationRevisionKey(node()),
