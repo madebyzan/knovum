@@ -1,5 +1,5 @@
 import { clamp } from "es-toolkit";
-import { onBeforeUnmount, watch, type Ref, type ShallowRef } from "vue";
+import { onBeforeUnmount, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { InkPoint } from "../../../../../../shared/contracts/generated/spaces/InkPoint";
 import type { InkStroke } from "../../../../../../shared/contracts/generated/spaces/InkStroke";
@@ -29,8 +29,8 @@ function pointsAttr(points: readonly InkPoint[]): string {
 }
 
 export interface PdfInkDrawOptions {
-  containerRef: Readonly<ShallowRef<HTMLDivElement | null>>;
-  inkMode: Readonly<Ref<boolean>>;
+  containerRef: MaybeRefOrGetter<HTMLDivElement | null>;
+  inkMode: MaybeRefOrGetter<boolean>;
   getColor: () => string;
   getStrokeWidth: () => number;
   onComplete: (pageNumber: number, strokes: InkStroke[]) => void;
@@ -71,11 +71,11 @@ export function usePdfInkDraw(options: PdfInkDrawOptions) {
   }
 
   function onMouseDown(event: MouseEvent) {
-    if (event.button !== 0 || !inkMode.value) return;
+    if (event.button !== 0 || !toValue(inkMode)) return;
     cancel();
     const target = event.target instanceof Element ? event.target : null;
     const pageElement = target?.closest<HTMLElement>(".page[data-page-number]");
-    if (!pageElement || !containerRef.value) return;
+    if (!pageElement || !toValue(containerRef)) return;
     const pageNumber = Number(pageElement.dataset.pageNumber);
     if (!Number.isInteger(pageNumber) || pageNumber <= 0) return;
     const start = normalizedPoint(event, pageElement.getBoundingClientRect());
@@ -103,9 +103,12 @@ export function usePdfInkDraw(options: PdfInkDrawOptions) {
     globalThis.addEventListener("mouseup", finishDraw);
   }
 
-  watch(inkMode, (enabled) => {
-    if (!enabled) cancel();
-  });
+  watch(
+    () => toValue(inkMode),
+    (enabled) => {
+      if (!enabled) cancel();
+    },
+  );
   onBeforeUnmount(cancel);
 
   return { onMouseDown };

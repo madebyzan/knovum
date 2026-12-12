@@ -1,4 +1,4 @@
-import { computed, watch, type ComputedRef, type Ref } from "vue";
+import { computed, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { SpaceNodeAnnotation } from "../../../../knowledge/annotations/annotation-operations";
 import {
@@ -90,14 +90,14 @@ function appendAnnotationToLayer(
 
 /** Renders persistent non-destructive Knovum annotations (highlight, comment, area, ink) onto pdf.js pages. */
 export function usePdfAnnotationOverlay(
-  viewerRef: Readonly<Ref<HTMLDivElement | null>>,
-  annotations: ComputedRef<readonly SpaceNodeAnnotation[]>,
-  activeAnnotationId: Readonly<Ref<string | undefined>>,
+  viewerRef: MaybeRefOrGetter<HTMLDivElement | null>,
+  annotations: MaybeRefOrGetter<readonly SpaceNodeAnnotation[]>,
+  activeAnnotationId: MaybeRefOrGetter<string | undefined>,
   onSelectAnnotation: (annotation: SpaceNodeAnnotation) => void,
 ) {
   const byPage = computed(() => {
     const grouped = new Map<number, SpaceNodeAnnotation[]>();
-    for (const annotation of annotations.value) {
+    for (const annotation of toValue(annotations)) {
       if (annotation.locator.location.kind !== "pdf") continue;
       const page = annotation.locator.location.page;
       const bucket = grouped.get(page);
@@ -108,7 +108,7 @@ export function usePdfAnnotationOverlay(
   });
 
   function syncPage(pageNumber: number) {
-    const viewer = viewerRef.value;
+    const viewer = toValue(viewerRef);
     if (!viewer) return;
     const pageEl = viewer.querySelector<HTMLElement>(`.page[data-page-number="${pageNumber}"]`);
     if (!pageEl) return;
@@ -120,7 +120,7 @@ export function usePdfAnnotationOverlay(
     const layer = document.createElement("div");
     layer.className = LAYER_CLASS;
     layer.dataset.readerIgnoreSelection = "";
-    const activeId = activeAnnotationId.value;
+    const activeId = toValue(activeAnnotationId);
     for (const item of pageItems) {
       appendAnnotationToLayer(layer, item, activeId, onSelectAnnotation);
     }
@@ -128,7 +128,7 @@ export function usePdfAnnotationOverlay(
   }
 
   function syncAllRenderedPages() {
-    const viewer = viewerRef.value;
+    const viewer = toValue(viewerRef);
     if (!viewer) return;
     for (const pageEl of viewer.querySelectorAll<HTMLElement>(".page[data-page-number]")) {
       const page = Number(pageEl.dataset.pageNumber);
@@ -136,7 +136,9 @@ export function usePdfAnnotationOverlay(
     }
   }
 
-  watch([annotations, activeAnnotationId], () => syncAllRenderedPages(), { flush: "post" });
+  watch([() => toValue(annotations), () => toValue(activeAnnotationId)], () => syncAllRenderedPages(), {
+    flush: "post",
+  });
 
   return { syncPage, syncAllRenderedPages };
 }

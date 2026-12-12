@@ -1,4 +1,4 @@
-import { onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
+import { onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -14,8 +14,8 @@ import type { PdfBookmark } from "../pdf-outline";
 import { openPdfReader } from "../pdf-reader-session";
 
 export interface PdfLifecycleOptions {
-  container: Readonly<Ref<HTMLDivElement | null>>;
-  viewer: Readonly<Ref<HTMLDivElement | null>>;
+  container: MaybeRefOrGetter<HTMLDivElement | null>;
+  viewer: MaybeRefOrGetter<HTMLDivElement | null>;
   getNode: () => SpaceCanvasNode | undefined;
   getPath: () => string;
   getInitialPage: () => number | undefined;
@@ -113,7 +113,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   }
 
   watch(
-    [options.container, options.viewer, options.getPath],
+    [() => toValue(options.container), () => toValue(options.viewer), options.getPath],
     ([containerEl, viewerEl, path]) => {
       if (containerEl && viewerEl && path) {
         currentPage.value = options.getInitialPage() ?? 1;

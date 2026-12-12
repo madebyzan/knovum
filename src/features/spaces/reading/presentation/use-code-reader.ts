@@ -1,5 +1,5 @@
 import { watchDebounced } from "@vueuse/core";
-import { computed, onBeforeUnmount, ref, shallowRef, watch, type ComputedRef, type Ref } from "vue";
+import { computed, onBeforeUnmount, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
 import { highlightCodeLines, normalizeCodeLanguage } from "../../../../shared/rich-content/code-highlighter";
@@ -15,10 +15,10 @@ const MAX_SHIKI_LINES = 3_000;
  * highlighted lines across preview/code mode toggles), and debounced line matching.
  */
 export function useCodeReader(options: {
-  node: ComputedRef<SpaceCanvasNode<SpaceCodePayload>>;
-  chunks: ComputedRef<readonly KnowledgeChunk[]>;
-  isDark: Ref<boolean>;
-  viewMode: Readonly<Ref<"code" | "preview">>;
+  node: MaybeRefOrGetter<SpaceCanvasNode<SpaceCodePayload>>;
+  chunks: MaybeRefOrGetter<readonly KnowledgeChunk[]>;
+  isDark: MaybeRefOrGetter<boolean>;
+  viewMode: MaybeRefOrGetter<"code" | "preview">;
 }) {
   const loadedText = shallowRef<string>();
   const loadingAsset = shallowRef(false);
@@ -34,14 +34,15 @@ export function useCodeReader(options: {
   let highlightedLang: string | undefined;
   let highlightedDark: boolean | undefined;
 
-  const language = computed(() =>
-    normalizeCodeLanguage(options.node.value.data.previewLanguage, options.node.value.data.fileName),
-  );
+  const language = computed(() => {
+    const node = toValue(options.node);
+    return normalizeCodeLanguage(node.data.previewLanguage, node.data.fileName);
+  });
   const fallbackText = computed(() => {
-    const codeChunks = options.chunks.value.filter((chunk) => chunk.kind !== "node");
+    const codeChunks = toValue(options.chunks).filter((chunk) => chunk.kind !== "node");
     return codeChunks.length
       ? codeChunks.map((chunk) => chunk.text).join("\n")
-      : (options.node.value.data.previewText ?? "");
+      : (toValue(options.node).data.previewText ?? "");
   });
   const sourceText = computed(() => loadedText.value ?? fallbackText.value);
   const rawLines = computed(() => sourceText.value.split(/\r?\n/u));
@@ -49,7 +50,7 @@ export function useCodeReader(options: {
 
   async function ensureLoaded(): Promise<string> {
     if (loadedText.value !== undefined) return loadedText.value;
-    const assetPath = options.node.value.data.assetPath;
+    const assetPath = toValue(options.node).data.assetPath;
     if (!assetPath) return fallbackText.value;
     fetchController?.abort();
     const controller = new AbortController();
@@ -125,7 +126,7 @@ export function useCodeReader(options: {
   }
 
   watch(
-    () => [options.node.value.data.assetPath, options.viewMode.value] as const,
+    () => [toValue(options.node).data.assetPath, toValue(options.viewMode)] as const,
     ([assetPath, mode], prev) => {
       if (assetPath !== prev?.[0]) {
         fetchController?.abort();
@@ -138,7 +139,7 @@ export function useCodeReader(options: {
   );
 
   watch(
-    [sourceText, language, options.isDark, options.viewMode, loadingAsset],
+    [sourceText, language, () => toValue(options.isDark), () => toValue(options.viewMode), loadingAsset],
     ([text, lang, dark, mode, isFetching]) => {
       if (mode === "code" && !isFetching) void refreshHighlight(text, lang, dark);
     },
