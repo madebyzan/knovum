@@ -3,6 +3,7 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { RelationKind } from "../../../../shared/contracts/generated/spaces/RelationKind";
+import type { StrictOmit } from "../../../../shared/contracts/strict-omit";
 import type { SpaceRelation } from "../../model/relations/relation";
 import { beginSpaceMutation } from "../../structure/history/mutation-barrier";
 import { recordSpaceHistory, type SpaceHistoryState } from "../../structure/history/stack";
@@ -29,7 +30,7 @@ export interface RelationContext {
   history: SpaceHistoryState;
 }
 
-interface CreateRelationInput extends Omit<OwnedCreateRelationInput, "spaceId"> {
+interface CreateRelationInput extends StrictOmit<OwnedCreateRelationInput, "spaceId"> {
   spaceId?: string;
 }
 

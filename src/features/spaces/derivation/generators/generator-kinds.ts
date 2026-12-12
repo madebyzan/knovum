@@ -2,6 +2,7 @@ import type { RoutingPurpose } from "../../../../shared/contracts/generated/ai/R
 import type { VideoInputMode } from "../../../../shared/contracts/generated/ai/VideoInputMode";
 import { contentFootprints } from "../../../../shared/contracts/generated/spaces/contract-values";
 import type { DocumentOutputFormat } from "../../../../shared/contracts/generated/spaces/DocumentOutputFormat";
+import type { StrictOmit } from "../../../../shared/contracts/strict-omit";
 import type { SpaceNodeKind } from "../../model/nodes/node-payload";
 
 /** What a person has asked a generator for. */
@@ -26,7 +27,7 @@ interface GeneratorKindDefinition {
    * What a freshly opened generator asks for, before the chosen model narrows it. Its frame is
    * also the one the canvas rectangle is drawn at, which is all a document's "3:4" ever is.
    */
-  openingRequest: Omit<GeneratorRequest, "prompt">;
+  openingRequest: StrictOmit<GeneratorRequest, "prompt">;
   parameters(title: string, request: GeneratorRequest): Record<string, unknown>;
 }
 

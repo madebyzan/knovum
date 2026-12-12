@@ -6,6 +6,7 @@ import { toast } from "vue-sonner";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { AnnotationKind } from "../../../shared/contracts/generated/spaces/AnnotationKind";
 import type { AnnotationStyle } from "../../../shared/contracts/generated/spaces/AnnotationStyle";
+import type { StrictOmit } from "../../../shared/contracts/strict-omit";
 import { addPassageNode } from "../ingestion/files/passage-capture";
 import { noteFromPlainText } from "../ingestion/files/text-import";
 import {
@@ -104,7 +105,7 @@ export function useNodeAnnotations(sourceNode: MaybeRefOrGetter<SpaceCanvasNode 
 
   async function updateAnnotation(
     annotationId: string,
-    patch: Omit<UpdateSpaceAnnotationInput, "spaceId" | "annotationId">,
+    patch: StrictOmit<UpdateSpaceAnnotationInput, "spaceId" | "annotationId">,
   ): Promise<SpaceNodeAnnotation | undefined> {
     const sid = spaceId.value;
     const nid = nodeId.value;

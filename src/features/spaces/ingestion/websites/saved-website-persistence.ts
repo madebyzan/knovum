@@ -2,6 +2,7 @@ import { warn as logWarn } from "@tauri-apps/plugin-log";
 import { compact } from "es-toolkit";
 
 import { formatErrorDiagnostic } from "../../../../foundation/errors/error-format";
+import type { StrictOmit } from "../../../../shared/contracts/strict-omit";
 import { removeSpaceAssets } from "../../assets/asset-operations";
 import type { SpaceWebsitePayload } from "../../model/nodes/node-payload";
 import type { NodePayloadChangeInput } from "../../structure/nodes/node-operations";
@@ -18,7 +19,7 @@ export interface SavedWebsiteBinding {
 export async function persistSavedWebsite(
   target: SavedWebsiteBinding,
   paths: readonly (string | undefined)[],
-  metadata: Partial<Omit<SpaceWebsitePayload, "kind">>,
+  metadata: Partial<StrictOmit<SpaceWebsitePayload, "kind">>,
   explicitPreviewPath?: string,
 ) {
   const cachedPaths = compact(paths);
