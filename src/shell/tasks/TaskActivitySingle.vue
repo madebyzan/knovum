@@ -32,8 +32,12 @@ const presentation = computed(() => describeTaskActivity(props.task, t));
 
 <template>
   <div
-    class="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-start gap-x-2 border-t border-stroke-divider py-2.5 pr-3"
-    :class="nested ? 'bg-surface-control/35 pl-7' : 'pl-3'"
+    class="relative grid grid-cols-[1rem_minmax(0,1fr)_auto] items-start gap-x-2 border-t border-stroke-divider py-2.5 pr-3 transition-colors duration-100 hover:bg-surface-control/40"
+    :class="
+      nested
+        ? 'bg-surface-control/20 pl-7 before:pointer-events-none before:absolute before:inset-y-0 before:left-4 before:w-px before:bg-stroke-divider'
+        : 'pl-3'
+    "
   >
     <UiSpinner v-if="task.status === 'running'" class="mt-1" size="sm" tone="accent" />
     <component
@@ -49,7 +53,7 @@ const presentation = computed(() => describeTaskActivity(props.task, t));
           v-if="task.openable"
           type="button"
           :title="task.title"
-          class="min-w-0 flex-1 truncate rounded-md text-left text-label hover:text-fg-accent focus-visible:outline-2 focus-visible:outline-stroke-focus"
+          class="min-w-0 flex-1 truncate rounded-md text-left text-label transition-colors duration-100 hover:text-fg-accent focus-visible:outline-2 focus-visible:outline-stroke-focus"
           @click="emit('open', task.id)"
         >
           {{ task.title }}
@@ -88,6 +92,7 @@ const presentation = computed(() => describeTaskActivity(props.task, t));
       <UiIconButton
         v-if="task.status === 'attention' && task.openable"
         :label="t('tasks.openSubject')"
+        tooltip
         size="sm"
         @click="emit('open', task.id)"
       >
@@ -96,6 +101,7 @@ const presentation = computed(() => describeTaskActivity(props.task, t));
       <UiIconButton
         v-if="canCancelTask(task.status) && task.cancellable"
         :label="t('tasks.cancel')"
+        tooltip
         size="sm"
         @click="emit('cancel', task.id)"
       >
@@ -104,6 +110,7 @@ const presentation = computed(() => describeTaskActivity(props.task, t));
       <UiIconButton
         v-if="(task.status === 'failed' || task.status === 'attention') && task.retryable"
         :label="t('common.retry')"
+        tooltip
         size="sm"
         @click="emit('retry', task.id)"
       >
@@ -112,6 +119,7 @@ const presentation = computed(() => describeTaskActivity(props.task, t));
       <UiIconButton
         v-if="canDismissTask(task)"
         :label="t('tasks.dismiss')"
+        tooltip
         size="sm"
         @click="emit('dismiss', task.id)"
       >

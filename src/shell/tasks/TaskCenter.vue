@@ -88,6 +88,7 @@ watch(
     <template #trigger>
       <button
         type="button"
+        :title="t('tasks.summary', { count: listed.length })"
         :aria-label="t('tasks.summary', { count: listed.length })"
         class="inline-flex h-(--knovum-control-height-md) min-w-(--knovum-control-height-md) items-center justify-center gap-1 rounded-md px-1.5 text-caption text-fg-secondary transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus motion-reduce:transition-none"
       >

@@ -215,7 +215,7 @@ describe("TaskCenter", () => {
     // Collapsed into a single group row and no aria-live on the scrollable list
     expect(wrapper.attributes("aria-live")).toBeUndefined();
     expect(wrapper.findAll("[data-index]")).toHaveLength(1);
-    expect(wrapper.text()).toContain("1569");
+    expect(wrapper.text()).toContain((1_569).toLocaleString());
     expect(wrapper.find('[aria-label="tasks.retryGroup"]').exists()).toBe(true);
     expect(wrapper.find('[aria-label="tasks.dismissGroup"]').exists()).toBe(true);
 
