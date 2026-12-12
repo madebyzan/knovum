@@ -11,8 +11,8 @@ import UiSpinner from "../../shared/ui/UiSpinner.vue";
 import {
   canCancelTask,
   canDismissTask,
+  describeTaskActivity,
   isActiveTask,
-  taskActivityRow,
   taskStatusClass,
   taskStatusIcon,
   taskStatusIconClass,
@@ -27,7 +27,7 @@ const emit = defineEmits<{
   resolve: [taskId: string];
 }>();
 const { t } = useI18n();
-const presentation = computed(() => taskActivityRow(props.task, t));
+const presentation = computed(() => describeTaskActivity(props.task, t));
 </script>
 
 <template>

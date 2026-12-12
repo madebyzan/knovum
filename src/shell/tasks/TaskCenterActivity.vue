@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useVirtualizer } from "@tanstack/vue-virtual";
-import { computed, shallowRef, useTemplateRef, type ComponentPublicInstance } from "vue";
+import { observeElementRect, useVirtualizer, type Rect, type Virtualizer } from "@tanstack/vue-virtual";
+import { computed, shallowRef, useTemplateRef, watch, type ComponentPublicInstance } from "vue";
 
 import type { AppTask } from "../../foundation/tasks/task-model";
 import { buildTaskActivities } from "./task-activity-grouping";
@@ -10,6 +10,15 @@ import TaskActivitySingle from "./TaskActivitySingle.vue";
 const ESTIMATED_ACTIVITY_HEIGHT_PX = 56;
 const VIRTUAL_OVERSCAN_COUNT = 6;
 const INITIAL_VIEWPORT_RECT = { width: 320, height: 448 };
+
+function observeNonEmptyElementRect(
+  instance: Virtualizer<HTMLDivElement, Element>,
+  cb: (rect: Rect) => void,
+) {
+  return observeElementRect(instance, (rect) => {
+    if (rect.height > 0) cb(rect);
+  });
+}
 
 const props = defineProps<{ tasks: readonly AppTask[] }>();
 const emit = defineEmits<{
@@ -27,7 +36,7 @@ const scroller = useTemplateRef<HTMLDivElement>("scroller");
 const expandedGroupKeys = shallowRef<ReadonlySet<string>>(new Set());
 const activities = computed(() => buildTaskActivities(props.tasks, expandedGroupKeys.value));
 
-const virtualizer = useVirtualizer(
+const virtualizer = useVirtualizer<HTMLDivElement, Element>(
   computed(() => ({
     count: activities.value.length,
     getScrollElement: () => scroller.value,
@@ -35,21 +44,37 @@ const virtualizer = useVirtualizer(
     estimateSize: () => ESTIMATED_ACTIVITY_HEIGHT_PX,
     overscan: VIRTUAL_OVERSCAN_COUNT,
     initialRect: INITIAL_VIEWPORT_RECT,
+    observeElementRect: observeNonEmptyElementRect,
   })),
 );
 
 const virtualActivities = computed(() =>
-  virtualizer.value.getVirtualItems().flatMap((virtualRow) => {
-    const activity = activities.value[virtualRow.index];
-    return activity ? [{ virtualRow, activity }] : [];
+  virtualizer.value.getVirtualItems().flatMap((virtualItem) => {
+    const activity = activities.value[virtualItem.index];
+    return activity ? [{ virtualItem, activity }] : [];
   }),
 );
-const totalHeight = computed(() => virtualizer.value.getTotalSize());
+const paddingTop = computed(() => virtualActivities.value[0]?.virtualItem.start ?? 0);
+const paddingBottom = computed(() => {
+  const last = virtualActivities.value.at(-1)?.virtualItem;
+  return last ? Math.max(0, virtualizer.value.getTotalSize() - last.end) : 0;
+});
 
-function measureRow(target: Element | ComponentPublicInstance | null) {
-  if (target instanceof HTMLElement) {
-    virtualizer.value.measureElement(target);
-  }
+watch(
+  [activities, scroller],
+  () => {
+    const element = scroller.value;
+    if (element && element.scrollTop === 0 && virtualizer.value.scrollOffset) {
+      virtualizer.value.scrollOffset = 0;
+    }
+    virtualizer.value.measure();
+  },
+  { flush: "post" },
+);
+
+function measureItem(target: Element | ComponentPublicInstance | null) {
+  if (!(target instanceof HTMLElement) || target.offsetHeight === 0) return;
+  virtualizer.value.measureElement(target);
 }
 
 function toggleGroup(groupKey: string) {
@@ -61,19 +86,19 @@ function toggleGroup(groupKey: string) {
 </script>
 
 <template>
-  <div
-    ref="scroller"
-    class="max-h-[min(28rem,70vh)] overflow-x-hidden overflow-y-auto overscroll-contain"
-  >
-    <div v-if="activities.length" class="relative w-full" :style="{ height: `${totalHeight}px` }">
+  <div ref="scroller" class="max-h-[min(28rem,70vh)] overflow-x-hidden overflow-y-auto overscroll-contain">
+    <div
+      v-if="activities.length"
+      class="w-full"
+      :style="{ paddingTop: `${paddingTop}px`, paddingBottom: `${paddingBottom}px` }"
+    >
       <div
-        v-for="{ virtualRow, activity } in virtualActivities"
-        :key="String(virtualRow.key)"
-        :ref="measureRow"
-        :data-index="virtualRow.index"
-        class="absolute top-0 left-0 w-full"
-        :class="virtualRow.index === 0 ? '[&>*]:border-t-0' : undefined"
-        :style="{ transform: `translateY(${virtualRow.start}px)` }"
+        v-for="{ virtualItem, activity } in virtualActivities"
+        :key="String(virtualItem.key)"
+        :ref="measureItem"
+        :data-index="virtualItem.index"
+        class="w-full"
+        :class="virtualItem.index === 0 ? '[&>*]:border-t-0' : undefined"
       >
         <TaskActivityGroup
           v-if="activity.kind === 'group'"

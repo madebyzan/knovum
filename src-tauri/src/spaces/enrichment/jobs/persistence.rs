@@ -55,9 +55,8 @@ pub(crate) async fn set_status_batch(
     let mut tx = db::begin_write(pool).await?;
     let mut updated = 0usize;
     for chunk in job_ids.chunks(SQLITE_BATCH_CHUNK_SIZE) {
-        let mut sql = sqlx::QueryBuilder::<sqlx::Sqlite>::new(
-            "UPDATE spaces_enrichment_jobs SET status=",
-        );
+        let mut sql =
+            sqlx::QueryBuilder::<sqlx::Sqlite>::new("UPDATE spaces_enrichment_jobs SET status=");
         sql.push_bind(status)
             .push(", error=")
             .push_bind(error)

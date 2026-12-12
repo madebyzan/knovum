@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { AppTask } from "../../../foundation/tasks/task-model";
-import { buildTaskActivities } from "../task-activity-grouping";
+import { buildTaskActivities, type GroupedTaskActivity } from "../task-activity-grouping";
 
 function makeTask(overrides: Partial<AppTask> & { id: string }): AppTask {
   return {
@@ -13,9 +13,23 @@ function makeTask(overrides: Partial<AppTask> & { id: string }): AppTask {
     retryable: true,
     dismissible: true,
     scope: { kind: "space", id: "space-1", label: "POSE & CHARACTER" },
-    subject: { kind: "node", id: `node-${overrides.id}`, label: `Pose ${overrides.id}`, typeLabel: "Image" },
+    subject: {
+      kind: "node",
+      id: `node-${overrides.id}`,
+      label: `Pose ${overrides.id}`,
+      typeLabel: "Image",
+    },
     ...overrides,
   };
+}
+
+function expectGroupedActivity(
+  activity: ReturnType<typeof buildTaskActivities>[number],
+): GroupedTaskActivity {
+  if (!activity || activity.kind !== "group") {
+    throw new Error("Expected a grouped task activity");
+  }
+  return activity;
 }
 
 describe("buildTaskActivities", () => {
@@ -37,23 +51,19 @@ describe("buildTaskActivities", () => {
 
     const activities = buildTaskActivities(tasks, new Set());
     expect(activities).toHaveLength(1);
-    const group = activities[0];
-    expect(group?.kind).toBe("group");
-    if (group?.kind === "group") {
-      expect(group.tasks).toHaveLength(1_569);
-      expect(group.retryableTaskIds).toHaveLength(1_569);
-      expect(group.dismissibleTaskIds).toHaveLength(1_569);
-      expect(group.statusMessage).toBe("Provider not configured");
-      expect(group.expanded).toBe(false);
-    }
+    const group = expectGroupedActivity(activities[0]!);
+    expect(group.tasks).toHaveLength(1_569);
+    expect(group.retryableTaskIds).toHaveLength(1_569);
+    expect(group.dismissibleTaskIds).toHaveLength(1_569);
+    expect(group.statusMessage).toBe("Provider not configured");
+    expect(group.expanded).toBe(false);
   });
 
   it("flattens nested children inline when a group is expanded", () => {
     const tasks = [makeTask({ id: "job-1" }), makeTask({ id: "job-2" })];
     const collapsed = buildTaskActivities(tasks, new Set());
-    const group = collapsed[0];
-    expect(group?.kind).toBe("group");
-    const rawKey = group!.key.replace(/^group:/, "");
+    const group = expectGroupedActivity(collapsed[0]!);
+    const rawKey = group.key.replace(/^group:/, "");
 
     const expanded = buildTaskActivities(tasks, new Set([rawKey]));
     expect(expanded).toHaveLength(3);

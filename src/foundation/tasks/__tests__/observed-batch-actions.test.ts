@@ -7,7 +7,11 @@ import { useTaskStore } from "../task-store";
 function makeObserved(
   id: string,
   status: "failed" | "queued",
-  singleHandlers: { retry?: () => Promise<void>; cancel?: () => Promise<void>; dismiss?: () => Promise<void> },
+  singleHandlers: {
+    retry?: () => Promise<void>;
+    cancel?: () => Promise<void>;
+    dismiss?: () => Promise<void>;
+  },
 ): ObservedTask {
   return {
     task: {
@@ -62,9 +66,7 @@ describe("observed task batch handlers", () => {
 
   it("reconciles additions and removals cleanly for large observed queues", () => {
     const store = useTaskStore();
-    const initial = Array.from({ length: 1_569 }, (_, index) =>
-      makeObserved(`job-${index}`, "failed", {}),
-    );
+    const initial = Array.from({ length: 1_569 }, (_, index) => makeObserved(`job-${index}`, "failed", {}));
     store.reconcileObserved("spaces-enrichment", initial);
     expect(store.tasks).toHaveLength(1_569);
 

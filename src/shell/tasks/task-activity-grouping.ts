@@ -30,13 +30,40 @@ export interface GroupedTaskActivity {
 export type TaskActivity = SingleTaskActivity | GroupedTaskActivity;
 
 function taskGroupKey(task: AppTask): string {
-  return [
-    task.producer ?? "",
-    task.scope?.kind ?? "",
-    task.scope?.id ?? "",
-    task.title,
-    task.status,
-  ].join("\u001f");
+  return [task.producer ?? "", task.scope?.kind ?? "", task.scope?.id ?? "", task.title, task.status].join(
+    "\u001f",
+  );
+}
+
+function isCancellableTask(task: AppTask): boolean {
+  return canCancelTask(task.status) && Boolean(task.cancellable);
+}
+
+function isRetryableTask(task: AppTask): boolean {
+  return (task.status === "failed" || task.status === "attention") && Boolean(task.retryable);
+}
+
+function isResolvableTask(task: AppTask): boolean {
+  return task.status === "attention" && Boolean(task.resolvable);
+}
+
+function firstStatusMessage(tasks: readonly AppTask[]): string | undefined {
+  for (const task of tasks) {
+    const trimmed = task.statusMessage?.trim();
+    if (trimmed) return trimmed;
+  }
+  return undefined;
+}
+
+function averageRunningProgress(tasks: readonly AppTask[]): number | undefined {
+  let sum = 0;
+  let count = 0;
+  for (const task of tasks) {
+    if (task.status !== "running" || task.progress === undefined) continue;
+    sum += task.progress;
+    count += 1;
+  }
+  return count > 0 ? sum / count : undefined;
 }
 
 function summarizeGroup(
@@ -45,49 +72,21 @@ function summarizeGroup(
   expanded: boolean,
 ): GroupedTaskActivity {
   const first = bucket[0]!;
-  const taskIds: string[] = [];
-  const cancellableTaskIds: string[] = [];
-  const retryableTaskIds: string[] = [];
-  const dismissibleTaskIds: string[] = [];
-  let resolvableTaskId: string | undefined;
-  let statusMessage: string | undefined;
-  let allCancelling = true;
-  let progressSum = 0;
-  let progressCount = 0;
-
-  for (const task of bucket) {
-    taskIds.push(task.id);
-    if (canCancelTask(task.status) && task.cancellable) cancellableTaskIds.push(task.id);
-    if ((task.status === "failed" || task.status === "attention") && task.retryable) {
-      retryableTaskIds.push(task.id);
-    }
-    if (canDismissTask(task)) dismissibleTaskIds.push(task.id);
-    if (!resolvableTaskId && task.status === "attention" && task.resolvable) {
-      resolvableTaskId = task.id;
-    }
-    if (!statusMessage && task.statusMessage?.trim()) statusMessage = task.statusMessage.trim();
-    if (!task.cancelling) allCancelling = false;
-    if (task.status === "running" && task.progress !== undefined) {
-      progressSum += task.progress;
-      progressCount += 1;
-    }
-  }
-
   return {
     kind: "group",
     key: `group:${groupKey}`,
     title: first.title,
     status: first.status,
     scope: first.scope,
-    statusMessage,
-    cancelling: allCancelling && bucket.length > 0,
-    progress: progressCount > 0 ? progressSum / progressCount : undefined,
+    statusMessage: firstStatusMessage(bucket),
+    cancelling: bucket.length > 0 && bucket.every((task) => Boolean(task.cancelling)),
+    progress: averageRunningProgress(bucket),
     tasks: bucket,
-    taskIds,
-    cancellableTaskIds,
-    retryableTaskIds,
-    dismissibleTaskIds,
-    resolvableTaskId,
+    taskIds: bucket.map((task) => task.id),
+    cancellableTaskIds: bucket.filter(isCancellableTask).map((task) => task.id),
+    retryableTaskIds: bucket.filter(isRetryableTask).map((task) => task.id),
+    dismissibleTaskIds: bucket.filter(canDismissTask).map((task) => task.id),
+    resolvableTaskId: bucket.find(isResolvableTask)?.id,
     expanded,
   };
 }

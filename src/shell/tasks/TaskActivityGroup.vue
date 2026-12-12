@@ -36,7 +36,9 @@ const statusMessage = computed(() => {
 </script>
 
 <template>
-  <div class="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-start gap-x-2 border-t border-stroke-divider px-3 py-2.5">
+  <div
+    class="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-start gap-x-2 border-t border-stroke-divider px-3 py-2.5"
+  >
     <UiSpinner v-if="group.status === 'running'" class="mt-1" size="sm" tone="accent" />
     <component
       :is="taskStatusIcon(group.status)"

@@ -18,11 +18,7 @@ export function formatTaskCountBadge(count: number): string {
   return count > MAX_TASK_COUNT_BADGE ? `${MAX_TASK_COUNT_BADGE}+` : String(count);
 }
 
-export function taskStatusBadge(
-  status: TaskStatus,
-  t: (key: string) => string,
-  progress?: number,
-): string {
+export function taskStatusBadge(status: TaskStatus, t: (key: string) => string, progress?: number): string {
   return status === "running" && progress !== undefined
     ? `${Math.round(progress)}%`
     : t(STATUS_LABEL_KEYS[status]);
@@ -42,8 +38,7 @@ export function isTerminalTask(status: TaskStatus): boolean {
 
 export function canDismissTask(task: AppTask): boolean {
   return (
-    !isActiveTask(task.status) &&
-    (!task.durable || isTerminalTask(task.status) || Boolean(task.dismissible))
+    !isActiveTask(task.status) && (!task.durable || isTerminalTask(task.status) || Boolean(task.dismissible))
   );
 }
 
@@ -120,7 +115,7 @@ export function taskStatusMessage(task: AppTask, statusBadge: string): string | 
   return message;
 }
 
-export interface TaskActivityRow {
+export interface TaskActivityPresentation {
   task: AppTask;
   badge: string;
   subtitle: string | undefined;
@@ -129,7 +124,7 @@ export interface TaskActivityRow {
   statusMessage: string | undefined;
 }
 
-export function taskActivityRow(task: AppTask, t: (key: string) => string): TaskActivityRow {
+export function describeTaskActivity(task: AppTask, t: (key: string) => string): TaskActivityPresentation {
   const badge = taskStatusBadge(task.status, t, task.progress);
   const parts = taskSubtitleParts(task);
   const subject = compact([parts.subjectType, parts.subjectLabel]).join(" · ");

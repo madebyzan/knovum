@@ -20,6 +20,22 @@ export interface ProducerBatchDispatch {
   onFinally?: (batch: readonly AppTask[]) => void;
 }
 
+function partitionObservedTasks(
+  tasks: readonly AppTask[],
+  taskIds: readonly string[],
+  select: (task: AppTask) => boolean,
+): { selected: AppTask[]; remaining: string[] } {
+  const byId = new Map(tasks.map((task) => [task.id, task]));
+  const selected: AppTask[] = [];
+  const remaining: string[] = [];
+  for (const taskId of taskIds) {
+    const task = byId.get(taskId);
+    if (task && select(task)) selected.push(task);
+    else remaining.push(taskId);
+  }
+  return { selected, remaining };
+}
+
 function groupByProducer(tasks: readonly AppTask[]): Map<string, AppTask[]> {
   const grouped = new Map<string, AppTask[]>();
   for (const task of tasks) {
@@ -29,6 +45,36 @@ function groupByProducer(tasks: readonly AppTask[]): Map<string, AppTask[]> {
     else grouped.set(task.producer, [task]);
   }
   return grouped;
+}
+
+async function runFallbackBatch(
+  batch: readonly AppTask[],
+  fallbackSingle: ((taskId: string) => Promise<void>) | undefined,
+  remaining: string[],
+): Promise<void> {
+  if (!fallbackSingle) {
+    for (const task of batch) remaining.push(task.id);
+    return;
+  }
+  for (const task of batch) {
+    // oxlint-disable-next-line eslint/no-await-in-loop -- Sequential fallback preserves order.
+    await fallbackSingle(task.id);
+  }
+}
+
+async function executeProducerBatch(
+  batch: readonly AppTask[],
+  runBatch: BatchTaskAction,
+  dispatch: ProducerBatchDispatch,
+): Promise<void> {
+  dispatch.onStart(batch);
+  try {
+    await runBatch(batch.map((task) => task.id));
+  } catch (error) {
+    dispatch.onError(batch, getErrorMessage(error));
+  } finally {
+    dispatch.onFinally?.(batch);
+  }
 }
 
 /**
@@ -41,36 +87,16 @@ export async function dispatchObservedBatch(
   taskIds: readonly string[],
   dispatch: ProducerBatchDispatch,
 ): Promise<string[]> {
-  const byId = new Map(tasks.value.map((task) => [task.id, task]));
-  const selected: AppTask[] = [];
-  const remaining: string[] = [];
-  for (const taskId of taskIds) {
-    const task = byId.get(taskId);
-    if (task && dispatch.select(task)) selected.push(task);
-    else remaining.push(taskId);
-  }
+  const { selected, remaining } = partitionObservedTasks(tasks.value, taskIds, dispatch.select);
   for (const [producer, batch] of groupByProducer(selected)) {
     const runBatch = dispatch.handlerFor(batchHandlersByProducer.get(producer));
     if (!runBatch) {
-      if (!dispatch.fallbackSingle) {
-        for (const task of batch) remaining.push(task.id);
-        continue;
-      }
-      for (const task of batch) {
-        // oxlint-disable-next-line eslint/no-await-in-loop -- Sequential fallback preserves order.
-        await dispatch.fallbackSingle(task.id);
-      }
+      // oxlint-disable-next-line eslint/no-await-in-loop -- Producers execute sequentially.
+      await runFallbackBatch(batch, dispatch.fallbackSingle, remaining);
       continue;
     }
-    dispatch.onStart(batch);
-    try {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- Producers execute one batch each.
-      await runBatch(batch.map((task) => task.id));
-    } catch (error) {
-      dispatch.onError(batch, getErrorMessage(error));
-    } finally {
-      dispatch.onFinally?.(batch);
-    }
+    // oxlint-disable-next-line eslint/no-await-in-loop -- Producers execute one batch each.
+    await executeProducerBatch(batch, runBatch, dispatch);
   }
   return remaining;
 }

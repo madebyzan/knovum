@@ -5,11 +5,7 @@ import { createTaskCancellation } from "./task-cancellation";
 import { TaskExecutionHandlers, type CancelTask, type OpenTask } from "./task-execution-handlers";
 import { trimTaskHistory } from "./task-history";
 import { isUnsettledTaskStatus, type ActiveTaskStatus, type AppTask, type TaskStatus } from "./task-model";
-import {
-  createTaskObservation,
-  type ObservedTask,
-  type ObservedTaskBatchHandlers,
-} from "./task-observation";
+import { createTaskObservation, type ObservedTask, type ObservedTaskBatchHandlers } from "./task-observation";
 import { createTaskProgress } from "./task-progress";
 import { createTaskRetryController } from "./task-retry";
 

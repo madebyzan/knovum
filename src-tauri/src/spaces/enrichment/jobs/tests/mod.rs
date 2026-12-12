@@ -56,16 +56,14 @@ async fn set_status_batch_cancels_chunked_jobs_in_one_transaction() {
 
     let total = 450usize;
     let mut ids = Vec::with_capacity(total);
-    let node_data = json!({"kind": "image"}).to_string();
     for index in 0..total {
         let id = format!("job-{index}");
         let node_id = format!("node-{index}");
         sqlx::query(
             "INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) \
-             VALUES($1,'space-1','image',0,0,$2,1,1)",
+             VALUES($1,'space-1','image',0,0,'{\"kind\":\"image\"}',1,1)",
         )
         .bind(&node_id)
-        .bind(&node_data)
         .execute(&pool)
         .await
         .expect("insert node");
@@ -94,11 +92,10 @@ async fn set_status_batch_cancels_chunked_jobs_in_one_transaction() {
     .expect("batch cancel");
     assert_eq!(updated, total);
 
-    let remaining_failed: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM spaces_enrichment_jobs WHERE status = 'failed'",
-    )
-    .fetch_one(&pool)
-    .await
-    .expect("count failed");
+    let remaining_failed: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM spaces_enrichment_jobs WHERE status = 'failed'")
+            .fetch_one(&pool)
+            .await
+            .expect("count failed");
     assert_eq!(remaining_failed, 0);
 }
