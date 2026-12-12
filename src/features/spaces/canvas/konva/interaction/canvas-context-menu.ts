@@ -1,5 +1,5 @@
 import type Konva from "konva";
-import type { Ref } from "vue";
+import { toValue, type MaybeRefOrGetter } from "vue";
 
 import { getAppCommand, runAppCommand } from "../../../../../foundation/commands/run-app-command";
 import { canRunAction } from "../../../../../shared/contracts/action-availability";
@@ -16,8 +16,8 @@ type ContextTarget =
   | { kind: "structure"; id: string };
 
 interface CanvasContextMenuOptions {
-  host: Readonly<Ref<HTMLElement | null>>;
-  stage: Readonly<Ref<Konva.Stage | undefined>>;
+  host: MaybeRefOrGetter<HTMLElement | null>;
+  stage: MaybeRefOrGetter<Konva.Stage | undefined>;
   selection: ReturnType<typeof useCanvasSelection>;
 }
 
@@ -25,8 +25,8 @@ export function createCanvasContextMenu(options: CanvasContextMenuOptions) {
   function pointer(event: MouseEvent) {
     if (prefersSystemContextMenu(event.target)) return;
     event.preventDefault();
-    options.host.value?.focus({ preventScroll: true });
-    const target = domTarget(event.target) ?? konvaTarget(event, options.stage.value);
+    toValue(options.host)?.focus({ preventScroll: true });
+    const target = domTarget(event.target) ?? konvaTarget(event, toValue(options.stage));
     selectTarget(target);
     void show({ x: event.clientX, y: event.clientY });
   }
@@ -37,7 +37,7 @@ export function createCanvasContextMenu(options: CanvasContextMenuOptions) {
     }
     event.preventDefault();
     event.stopPropagation();
-    const host = options.host.value;
+    const host = toValue(options.host);
     if (!host) return true;
     void show(selectionMenuPosition(host));
     return true;

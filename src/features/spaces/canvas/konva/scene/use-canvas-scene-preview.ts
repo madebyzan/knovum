@@ -1,4 +1,4 @@
-import { shallowReactive, watch, type Ref } from "vue";
+import { shallowReactive, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasGestureUpdate } from "../interaction/canvas-gesture-update";
@@ -10,15 +10,15 @@ import {
 } from "./scene-preview";
 
 export function useCanvasScenePreview(
-  index: Readonly<Ref<CanvasScenePreviewIndex>>,
-  gestureUpdateByNodeId: Readonly<Ref<ReadonlyMap<string, CanvasGestureUpdate>>>,
+  index: MaybeRefOrGetter<CanvasScenePreviewIndex>,
+  gestureUpdateByNodeId: MaybeRefOrGetter<ReadonlyMap<string, CanvasGestureUpdate>>,
 ): CanvasScenePreview {
   const layoutByNodeId = shallowReactive(new Map<string, CanvasNodeLayoutV1>());
   const relationById = shallowReactive(new Map<string, CanvasSceneRelation>());
   watch(
-    [index, gestureUpdateByNodeId],
-    () => {
-      const projected = projectCanvasScenePreview(index.value, gestureUpdateByNodeId.value);
+    [() => toValue(index), () => toValue(gestureUpdateByNodeId)],
+    ([currentIndex, currentUpdates]) => {
+      const projected = projectCanvasScenePreview(currentIndex, currentUpdates);
       synchronizePreviewMap(layoutByNodeId, projected.layoutByNodeId);
       synchronizePreviewMap(relationById, projected.relationById);
     },

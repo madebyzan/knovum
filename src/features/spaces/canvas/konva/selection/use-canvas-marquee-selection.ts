@@ -1,5 +1,5 @@
 import type Konva from "konva";
-import { computed, shallowRef, type Ref } from "vue";
+import { computed, shallowRef, toValue, type MaybeRefOrGetter, type Ref } from "vue";
 
 import type { CanvasRect } from "../../core/contracts/canvas-editor-port";
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
@@ -8,9 +8,9 @@ import { selectionRectIntersects } from "./selection-geometry";
 interface CanvasMarqueeSelectionOptions {
   clear(): void;
   onEmptyCommit?: (() => void) | undefined;
-  layouts: Readonly<Ref<readonly CanvasNodeLayoutV1[]>>;
+  layouts: MaybeRefOrGetter<readonly CanvasNodeLayoutV1[]>;
   nodeIds: Ref<Set<string>>;
-  sectionBounds: Readonly<Ref<ReadonlyMap<string, CanvasRect>>>;
+  sectionBounds: MaybeRefOrGetter<ReadonlyMap<string, CanvasRect>>;
   notify(): void;
   structureNodeIds: Ref<Set<string>>;
   structureSelectionForNode(nodeId: string): string | undefined;
@@ -56,10 +56,10 @@ export function useCanvasMarqueeSelection(options: CanvasMarqueeSelectionOptions
     const nextStructureNodeIds = new Set(options.structureNodeIds.value);
     // A fully enclosed section is selected as a container. Intersecting only its contents still
     // selects those contents, so framing inside a section does not unexpectedly move the section.
-    for (const [id, frame] of options.sectionBounds.value) {
+    for (const [id, frame] of toValue(options.sectionBounds)) {
       if (contains(bounds, frame)) nextStructureNodeIds.add(id);
     }
-    for (const { nodeId, frame } of options.layouts.value) {
+    for (const { nodeId, frame } of toValue(options.layouts)) {
       if (!selectionRectIntersects(frame, bounds)) continue;
       const structureNodeId = options.structureSelectionForNode(nodeId);
       if (structureNodeId) nextStructureNodeIds.add(structureNodeId);

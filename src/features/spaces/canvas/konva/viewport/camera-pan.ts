@@ -1,5 +1,5 @@
 import type Konva from "konva";
-import { computed, shallowRef, type Ref } from "vue";
+import { computed, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasPoint, CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import type { CanvasCamera } from "./canvas-camera";
@@ -9,7 +9,7 @@ interface CameraPanOptions {
   abortAnimation(): void;
   camera: CanvasCamera;
   navigationEnabled(): boolean;
-  spacePressed: Readonly<Ref<boolean>>;
+  spacePressed: MaybeRefOrGetter<boolean>;
 }
 
 interface CameraPanSession {
@@ -34,7 +34,7 @@ export function createCameraPan(options: CameraPanOptions) {
 
   function begin(event: Konva.KonvaEventObject<PointerEvent>, handTool: boolean) {
     if (!options.navigationEnabled()) return false;
-    if (!panButtonPressed(event.evt, handTool, options.spacePressed.value)) return false;
+    if (!panButtonPressed(event.evt, handTool, toValue(options.spacePressed))) return false;
     if (session.value) return true;
     const origin = event.target.getStage()?.getPointerPosition();
     if (!origin) return false;

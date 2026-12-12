@@ -1,6 +1,6 @@
 import { useEventListener } from "@vueuse/core";
 import type Konva from "konva";
-import { onScopeDispose, shallowRef, watch, type Ref } from "vue";
+import { onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { SECTION_DEFAULT_SIZE } from "../../../model/structure/section-metrics";
 import { sectionDrawFrame } from "../../../structure/section-draw-candidates";
@@ -12,10 +12,10 @@ import { createCanvasPointerCapture } from "./canvas-pointer-capture";
 
 interface PointerInteractionOptions {
   cancelActiveGesture(): boolean;
-  host: Readonly<Ref<HTMLElement | null>>;
+  host: MaybeRefOrGetter<HTMLElement | null>;
   selection: ReturnType<typeof useCanvasSelection>;
   viewport: ReturnType<typeof useStageViewport>;
-  tool: Readonly<Ref<CanvasTool>>;
+  tool: MaybeRefOrGetter<CanvasTool>;
   createTextNode(kind: "note" | "text", point: CanvasPoint): Promise<void>;
   createSection(frame: CanvasRect): Promise<void>;
   reportError(error: unknown): void;
@@ -46,7 +46,7 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     if (!pointerCapture.accepts(event.evt.pointerId)) return;
     updatePoint(event);
     pressedCanvasPoint.value = lastCanvasPoint.value;
-    options.host.value?.focus();
+    toValue(options.host)?.focus();
     pointerCapture.capture(event.evt);
     if (!beginToolInteraction(event)) options.selection.beginMarquee(event);
   }
@@ -116,7 +116,7 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     if (!pointerCapture.accepts(event.evt.pointerId)) return;
     updatePoint(event);
     pressedCanvasPoint.value = lastCanvasPoint.value;
-    options.host.value?.focus();
+    toValue(options.host)?.focus();
     pointerCapture.capture(event.evt);
     if (beginToolInteraction(event)) return;
     const additive = event.evt.metaKey || event.evt.ctrlKey || event.evt.shiftKey;
@@ -132,8 +132,8 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     select();
   }
   function beginToolInteraction(event: Konva.KonvaEventObject<PointerEvent>) {
-    if (options.viewport.beginPan(event, options.tool.value === "pan")) return true;
-    const tool = options.tool.value;
+    const tool = toValue(options.tool);
+    if (options.viewport.beginPan(event, tool === "pan")) return true;
     if (tool === "pan" || options.viewport.spacePressed.value) return true;
     if (event.evt.button !== 0 || tool === "select") return false;
     const point = lastCanvasPoint.value;

@@ -1,5 +1,5 @@
 import type Konva from "konva";
-import { computed, shallowRef, type Ref } from "vue";
+import { computed, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasHostEvents } from "../../core/contracts/canvas-editor";
 import { canvasPointFromScreen } from "../../core/viewport-math";
@@ -14,7 +14,7 @@ interface ConnectorCreationOptions {
   createRelation: CanvasHostEvents["onCreateRelation"];
   reportError(error: unknown): void;
   pointer: ReturnType<typeof usePointerInteractions>;
-  scene: Readonly<Ref<CanvasScene>>;
+  scene: MaybeRefOrGetter<CanvasScene>;
   viewport: ReturnType<typeof useStageViewport>;
 }
 
@@ -22,8 +22,8 @@ export function useConnectorCreation(options: ConnectorCreationOptions) {
   const draft = shallowRef<CanvasConnectorDraft>();
   const targetIndex = computed(() =>
     createConnectorTargetIndex(
-      options.scene.value.nodes
-        .filter(({ interaction }) => interaction.connectable)
+      toValue(options.scene)
+        .nodes.filter(({ interaction }) => interaction.connectable)
         .map(({ layout }) => layout),
     ),
   );

@@ -1,6 +1,14 @@
 import { TransitionPresets, transition, useElementSize, useTimeoutFn, useWindowSize } from "@vueuse/core";
 import type Konva from "konva";
-import { computed, onBeforeUnmount, onScopeDispose, reactive, shallowRef, watch, type Ref } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onScopeDispose,
+  reactive,
+  shallowRef,
+  watch,
+  type MaybeRefOrGetter,
+} from "vue";
 
 import { isScrollableTarget } from "../../../../../shared/dom/scrollable-target";
 import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
@@ -11,7 +19,7 @@ import { useStageSurfaceSize } from "./use-stage-surface-size";
 import { useViewportSpaceKey } from "./use-viewport-space-key";
 
 interface StageViewportOptions {
-  host: Readonly<Ref<HTMLElement | null>>;
+  host: MaybeRefOrGetter<HTMLElement | null>;
   initialViewport: CanvasViewport;
   navigationEnabled(): boolean;
   /** Receives every projected camera frame, for screen-anchored product surfaces outside the stage. */

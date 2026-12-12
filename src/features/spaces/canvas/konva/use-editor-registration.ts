@@ -1,5 +1,5 @@
 import type Konva from "konva";
-import { nextTick, onMounted, watch, type Ref } from "vue";
+import { nextTick, onMounted, toValue, watch, type MaybeRefOrGetter, type Ref } from "vue";
 import type { VueKonvaRef } from "vue-konva/core";
 
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
@@ -21,8 +21,8 @@ interface EditorRegistrationOptions {
   suspendInteraction(): void;
   events: CanvasHostEvents;
   focusNodeIds(): readonly string[];
-  host: Readonly<Ref<HTMLElement | null>>;
-  layouts: Readonly<Ref<readonly CanvasNodeLayoutV1[]>>;
+  host: MaybeRefOrGetter<HTMLElement | null>;
+  layouts: MaybeRefOrGetter<readonly CanvasNodeLayoutV1[]>;
   lockedNodeIds(): ReadonlySet<string>;
   model: CanvasDocumentModel;
   nodeById(nodeId: string): SpaceCanvasNode | undefined;
@@ -39,7 +39,7 @@ interface EditorRegistrationOptions {
   structureBoundsById(): ReadonlyMap<string, CanvasRect>;
   selection: ReturnType<typeof useCanvasSelection>;
   stage: Ref<Konva.Stage | undefined>;
-  stageComponent: Readonly<Ref<VueKonvaRef<Konva.Stage> | null>>;
+  stageComponent: MaybeRefOrGetter<VueKonvaRef<Konva.Stage> | null>;
   viewport: ReturnType<typeof useStageViewport>;
 }
 
@@ -48,15 +48,15 @@ export function useEditorRegistration(options: EditorRegistrationOptions) {
   watch(options.focusNodeIds, (ids) => editor?.reveal(ids, "focus"));
   onMounted(async () => {
     await nextTick();
-    options.stage.value = options.stageComponent.value?.getStage();
-    if (!options.host.value) throw new Error("Konva canvas host is not mounted");
+    options.stage.value = toValue(options.stageComponent)?.getStage();
+    if (!toValue(options.host)) throw new Error("Konva canvas host is not mounted");
     editor = createKonvaEditorPort({
       ...options.events,
       cancelInteraction: options.cancelInteraction,
       suspendInteraction: options.suspendInteraction,
       runFrameMutation: options.runFrameMutation,
-      host: () => options.host.value!,
-      layouts: () => options.layouts.value,
+      host: () => toValue(options.host)!,
+      layouts: () => toValue(options.layouts),
       lockedNodeIds: options.lockedNodeIds,
       model: options.model,
       nodeById: options.nodeById,

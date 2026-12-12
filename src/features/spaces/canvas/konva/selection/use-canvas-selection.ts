@@ -1,4 +1,4 @@
-import { shallowRef, watch, type Ref } from "vue";
+import { shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { StructureIndex } from "../../../model/structure/structure-index";
 import type { CanvasRect, CanvasSelectionSnapshot } from "../../core/contracts/canvas-editor-port";
@@ -7,12 +7,12 @@ import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import { normalizeCanvasSelection } from "./normalize-selection";
 import { useCanvasMarqueeSelection } from "./use-canvas-marquee-selection";
 interface CanvasSelectionOptions {
-  structureIndex: Readonly<Ref<StructureIndex>>;
-  availableStructureNodeIds: Readonly<Ref<ReadonlySet<string>>>;
-  layouts: Readonly<Ref<readonly CanvasNodeLayoutV1[]>>;
-  relationBoundsById: Readonly<Ref<ReadonlyMap<string, CanvasRect>>>;
-  structureBoundsById: Readonly<Ref<ReadonlyMap<string, CanvasRect>>>;
-  sectionBounds: Readonly<Ref<ReadonlyMap<string, CanvasRect>>>;
+  structureIndex: MaybeRefOrGetter<StructureIndex>;
+  availableStructureNodeIds: MaybeRefOrGetter<ReadonlySet<string>>;
+  layouts: MaybeRefOrGetter<readonly CanvasNodeLayoutV1[]>;
+  relationBoundsById: MaybeRefOrGetter<ReadonlyMap<string, CanvasRect>>;
+  structureBoundsById: MaybeRefOrGetter<ReadonlyMap<string, CanvasRect>>;
+  sectionBounds: MaybeRefOrGetter<ReadonlyMap<string, CanvasRect>>;
   changed(selection: CanvasSelectionSnapshot): void;
   onEmptyStageCommit?(): void;
   structureSelectionForNode(nodeId: string): string | undefined;
@@ -101,17 +101,17 @@ export function useCanvasSelection(options: CanvasSelectionOptions) {
     const normalized = normalizeCanvasSelection(
       nodeIds.value,
       structureNodeIds.value,
-      options.structureIndex.value,
+      toValue(options.structureIndex),
     );
     nodeIds.value = normalized.nodeIds;
     structureNodeIds.value = normalized.structureNodeIds;
     const snapshot = createCanvasSelectionSnapshot({
-      layouts: options.layouts.value,
+      layouts: toValue(options.layouts),
       nodeIds: nodeIds.value,
       relationIds: relationIds.value,
-      relationBoundsById: options.relationBoundsById.value,
+      relationBoundsById: toValue(options.relationBoundsById),
       structureNodeIds: structureNodeIds.value,
-      structureBoundsById: options.structureBoundsById.value,
+      structureBoundsById: toValue(options.structureBoundsById),
     });
     options.changed(snapshot);
   }
@@ -131,30 +131,42 @@ export function useCanvasSelection(options: CanvasSelectionOptions) {
     if (structureNodeIds.value.has(structureNodeId)) return;
     setStructureNodeIds([structureNodeId]);
   }
-  watch(options.layouts, (currentLayouts) => {
-    if (!nodeIds.value.size) return;
-    const visibleIds = new Set(currentLayouts.map(({ nodeId }) => nodeId));
-    const retained = new Set([...nodeIds.value].filter((id) => visibleIds.has(id)));
-    if (retained.size !== nodeIds.value.size) nodeIds.value = retained;
-    notify();
-  });
-  watch(options.relationBoundsById, (currentBounds) => {
-    if (!relationIds.value.size) return;
-    const retained = new Set([...relationIds.value].filter((id) => currentBounds.has(id)));
-    if (retained.size === relationIds.value.size) return;
-    relationIds.value = retained;
-    notify();
-  });
-  watch(options.availableStructureNodeIds, (availableIds) => {
-    if (!structureNodeIds.value.size) return;
-    const retained = new Set([...structureNodeIds.value].filter((id) => availableIds.has(id)));
-    if (retained.size === structureNodeIds.value.size) return;
-    structureNodeIds.value = retained;
-    notify();
-  });
-  watch(options.structureBoundsById, () => {
-    if (structureNodeIds.value.size) notify();
-  });
+  watch(
+    () => toValue(options.layouts),
+    (currentLayouts) => {
+      if (!nodeIds.value.size) return;
+      const visibleIds = new Set(currentLayouts.map(({ nodeId }) => nodeId));
+      const retained = new Set([...nodeIds.value].filter((id) => visibleIds.has(id)));
+      if (retained.size !== nodeIds.value.size) nodeIds.value = retained;
+      notify();
+    },
+  );
+  watch(
+    () => toValue(options.relationBoundsById),
+    (currentBounds) => {
+      if (!relationIds.value.size) return;
+      const retained = new Set([...relationIds.value].filter((id) => currentBounds.has(id)));
+      if (retained.size === relationIds.value.size) return;
+      relationIds.value = retained;
+      notify();
+    },
+  );
+  watch(
+    () => toValue(options.availableStructureNodeIds),
+    (availableIds) => {
+      if (!structureNodeIds.value.size) return;
+      const retained = new Set([...structureNodeIds.value].filter((id) => availableIds.has(id)));
+      if (retained.size === structureNodeIds.value.size) return;
+      structureNodeIds.value = retained;
+      notify();
+    },
+  );
+  watch(
+    () => toValue(options.structureBoundsById),
+    () => {
+      if (structureNodeIds.value.size) notify();
+    },
+  );
   return {
     beginMarquee: marquee.begin,
     cancelMarquee: marquee.cancel,

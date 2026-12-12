@@ -1,4 +1,4 @@
-import { computed, type Ref } from "vue";
+import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
 import { derivedOutputCounts } from "../../model/relations/lineage";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
@@ -15,11 +15,11 @@ import { projectCanvasScene } from "./scene/scene-projection";
 
 export function useCanvasSceneProjections(
   props: CanvasSurfaceProps,
-  document: Readonly<Ref<CanvasDocumentV1>>,
-  temporarilyExpandedSectionId: Readonly<Ref<string | undefined>>,
-  previewSnapshot: Readonly<Ref<SpaceEditSnapshot | undefined>>,
+  document: MaybeRefOrGetter<CanvasDocumentV1>,
+  temporarilyExpandedSectionId: MaybeRefOrGetter<string | undefined>,
+  previewSnapshot: MaybeRefOrGetter<SpaceEditSnapshot | undefined>,
 ) {
-  const snapshot = computed(() => previewSnapshot.value ?? props.sceneInput.editSnapshot);
+  const snapshot = computed(() => toValue(previewSnapshot) ?? props.sceneInput.editSnapshot);
   const structure = computed(() => snapshot.value.structure);
   const nodes = computed(() => props.sceneInput.nodes);
   const structureIndex = computed(() => createStructureIndex(structure.value));
@@ -33,27 +33,27 @@ export function useCanvasSceneProjections(
       }),
     );
   });
-  const structureScene = computed(() =>
-    projectStructureScene({
+  const structureScene = computed(() => {
+    const expandedSectionId = toValue(temporarilyExpandedSectionId);
+    return projectStructureScene({
       snapshot: snapshot.value,
       nodes: props.sceneInput.nodes,
       relations: props.sceneInput.relations,
-      temporarilyExpandedSectionIds: temporarilyExpandedSectionId.value
-        ? new Set([temporarilyExpandedSectionId.value])
-        : new Set(),
-    }),
-  );
-  const scene = computed(() =>
-    projectCanvasScene({
-      document: previewSnapshot.value
-        ? projectStructureCanvasDocument(snapshot.value, document.value.viewport)
-        : document.value,
+      temporarilyExpandedSectionIds: expandedSectionId ? new Set([expandedSectionId]) : new Set(),
+    });
+  });
+  const scene = computed(() => {
+    const currentDocument = toValue(document);
+    return projectCanvasScene({
+      document: toValue(previewSnapshot)
+        ? projectStructureCanvasDocument(snapshot.value, currentDocument.viewport)
+        : currentDocument,
       nodes: props.sceneInput.nodes,
       relations: props.sceneInput.relations,
       lockedNodeIds: lockedNodeIds.value,
       structure: structureScene.value,
-    }),
-  );
+    });
+  });
   const relationBoundsById = computed(
     () =>
       new Map(
@@ -62,26 +62,26 @@ export function useCanvasSceneProjections(
         ),
       ),
   );
-  const structureBoundsById = computed(
-    () =>
-      new Map([
-        ...structureScene.value.content.map(
-          ({ bounds, structureNode }) => [structureNode.id, canvasBounds(bounds)] as const,
-        ),
-        ...structureScene.value.groups.map(({ bounds, group }) => [group.id, canvasBounds(bounds)] as const),
-        ...structureScene.value.sections.map(
-          ({ bounds, section, layout }) =>
-            [
-              section.id,
-              canvasBounds(
-                layout.collapsed && temporarilyExpandedSectionId.value !== section.id
-                  ? { ...bounds, bottom: bounds.top + SECTION_HEADER_HEIGHT }
-                  : bounds,
-              ),
-            ] as const,
-        ),
-      ]),
-  );
+  const structureBoundsById = computed(() => {
+    const expandedSectionId = toValue(temporarilyExpandedSectionId);
+    return new Map([
+      ...structureScene.value.content.map(
+        ({ bounds, structureNode }) => [structureNode.id, canvasBounds(bounds)] as const,
+      ),
+      ...structureScene.value.groups.map(({ bounds, group }) => [group.id, canvasBounds(bounds)] as const),
+      ...structureScene.value.sections.map(
+        ({ bounds, section, layout }) =>
+          [
+            section.id,
+            canvasBounds(
+              layout.collapsed && expandedSectionId !== section.id
+                ? { ...bounds, bottom: bounds.top + SECTION_HEADER_HEIGHT }
+                : bounds,
+            ),
+          ] as const,
+      ),
+    ]);
+  });
   const groupScopeTitles = computed(() => {
     const index = structureIndex.value;
     return props.groupScopePath.map((structureNodeId) => {
