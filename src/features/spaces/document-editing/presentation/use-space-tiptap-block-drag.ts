@@ -1,6 +1,6 @@
 import type { Editor } from "@tiptap/vue-3";
 import { useRafFn } from "@vueuse/core";
-import { onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
+import { onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { moveTopLevelBlockToIndex } from "../tiptap-block-actions";
 import {
@@ -23,10 +23,10 @@ const EDGE_SCROLL_ZONE = 56;
 const EDGE_SCROLL_STEP = 10;
 
 export function useSpaceTiptapBlockDrag(options: {
-  readonly editor: Readonly<Ref<Editor>>;
-  readonly proseHost: Readonly<Ref<HTMLElement | null>>;
-  readonly scrollRoot: Readonly<Ref<HTMLElement | null>>;
-  readonly suppressed?: Readonly<Ref<boolean>>;
+  readonly editor: MaybeRefOrGetter<Editor>;
+  readonly proseHost: MaybeRefOrGetter<HTMLElement | null>;
+  readonly scrollRoot: MaybeRefOrGetter<HTMLElement | null>;
+  readonly suppressed?: MaybeRefOrGetter<boolean>;
 }) {
   const hovered = shallowRef<TopLevelBlockMetric | null>(null);
   const locked = shallowRef<TopLevelBlockMetric | null>(null);
@@ -42,30 +42,30 @@ export function useSpaceTiptapBlockDrag(options: {
   const hoverRaf = useRafFn(
     () => {
       if (isGutterSuppressed()) return hideHovered();
-      const host = options.proseHost.value;
+      const host = toValue(options.proseHost);
       if (!host) return;
       const rect = host.getBoundingClientRect();
       const yInHost = pendingHoverY - rect.top;
       hovered.value =
         yInHost < -4 || yInHost > rect.height + 4
           ? null
-          : hitTestHoveredBlock(measureTopLevelBlocks(options.editor.value, host), yInHost);
+          : hitTestHoveredBlock(measureTopLevelBlocks(toValue(options.editor), host), yInHost);
     },
     { immediate: false, once: true },
   );
 
   function updateDragTarget(clientX: number, clientY: number) {
     latestClientY = clientY;
-    const host = options.proseHost.value;
+    const host = toValue(options.proseHost);
     if (!host || !dragStart) return;
     const yInHost = clientY - host.getBoundingClientRect().top;
-    dropSlot.value = resolveBlockDropSlot(measureTopLevelBlocks(options.editor.value, host), yInHost);
+    dropSlot.value = resolveBlockDropSlot(measureTopLevelBlocks(toValue(options.editor), host), yInHost);
     ghost.value = { x: clientX + 14, y: clientY - 12, label: dragStart.block.label };
   }
 
   const autoScrollRaf = useRafFn(
     () => {
-      const root = options.scrollRoot.value;
+      const root = toValue(options.scrollRoot);
       if (!dragging.value || !root) {
         autoScrollRaf.pause();
         return;
@@ -88,7 +88,7 @@ export function useSpaceTiptapBlockDrag(options: {
     dragging.value = false;
     dropSlot.value = null;
     ghost.value = null;
-    setBlockDragSource(options.editor.value, null);
+    setBlockDragSource(toValue(options.editor), null);
   }
 
   function handleEscape(event: KeyboardEvent) {
@@ -104,7 +104,7 @@ export function useSpaceTiptapBlockDrag(options: {
     if (!dragging.value && moved >= DRAG_THRESHOLD_PX) {
       dragging.value = true;
       menuOpen.value = false;
-      setBlockDragSource(options.editor.value, dragStart.block.pos);
+      setBlockDragSource(toValue(options.editor), dragStart.block.pos);
       autoScrollRaf.resume();
     }
     if (dragging.value) updateDragTarget(event.clientX, event.clientY);
@@ -116,7 +116,7 @@ export function useSpaceTiptapBlockDrag(options: {
     if (dragging.value) {
       const slot = dropSlot.value;
       clearDrag();
-      if (slot) moveTopLevelBlockToIndex(options.editor.value, block.index, slot.targetIndex);
+      if (slot) moveTopLevelBlockToIndex(toValue(options.editor), block.index, slot.targetIndex);
       hovered.value = null;
       return;
     }
@@ -126,7 +126,7 @@ export function useSpaceTiptapBlockDrag(options: {
   }
 
   function onHandlePointerDown(event: PointerEvent) {
-    if (event.button !== 0 || !hovered.value || !options.editor.value.isEditable) return;
+    if (event.button !== 0 || !hovered.value || !toValue(options.editor).isEditable) return;
     event.preventDefault();
     hoverRaf.pause();
     dragStart = { x: event.clientX, y: event.clientY, block: hovered.value };
@@ -137,9 +137,9 @@ export function useSpaceTiptapBlockDrag(options: {
   }
 
   function isGutterSuppressed() {
-    const ed = options.editor.value;
+    const ed = toValue(options.editor);
     return Boolean(
-      options.suppressed?.value ||
+      toValue(options.suppressed) ||
       menuOpen.value ||
       dragging.value ||
       !ed.isEditable ||
@@ -159,7 +159,7 @@ export function useSpaceTiptapBlockDrag(options: {
   }
 
   watch(
-    () => options.editor.value,
+    () => toValue(options.editor),
     (instance, _prev, cleanup) => {
       const onSelection = () => {
         if (!instance.state.selection.empty) hideHovered();
@@ -170,16 +170,16 @@ export function useSpaceTiptapBlockDrag(options: {
     { immediate: true },
   );
   watch(
-    () => options.suppressed?.value,
+    () => toValue(options.suppressed),
     (suppressed) => suppressed && hideHovered(),
   );
   watch(menuOpen, (open) => {
-    setBlockMenuHighlight(options.editor.value, open ? (locked.value?.pos ?? null) : null);
+    setBlockMenuHighlight(toValue(options.editor), open ? (locked.value?.pos ?? null) : null);
     if (!open) locked.value = null;
   });
   onBeforeUnmount(() => {
     clearDrag();
-    setBlockMenuHighlight(options.editor.value, null);
+    setBlockMenuHighlight(toValue(options.editor), null);
   });
 
   return {

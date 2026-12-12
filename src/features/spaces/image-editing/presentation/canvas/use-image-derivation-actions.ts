@@ -1,4 +1,4 @@
-import { computed, shallowRef, type Ref } from "vue";
+import { computed, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 import { toast } from "vue-sonner";
 
 import { openAiSettings } from "../../../../../foundation/ai/ai-settings-navigation";
@@ -24,9 +24,9 @@ import { imageActionHelp } from "./image-action-help";
 import { useImageSourceDimensionsStore } from "./image-source-dimensions-store";
 
 interface ImageDerivationActionsInput {
-  node: Readonly<Ref<SpaceCanvasNode<SpaceImagePayload>>>;
+  node: MaybeRefOrGetter<SpaceCanvasNode<SpaceImagePayload>>;
   mode: "upscale" | "angle";
-  open: Readonly<Ref<boolean>>;
+  open: MaybeRefOrGetter<boolean>;
   close: () => void;
 }
 
@@ -34,7 +34,7 @@ export function useImageDerivationActions({ node, mode, open, close }: ImageDeri
   const imageDimensions = useImageSourceDimensionsStore();
   const nodeOperations = useNodeOperationGate();
   const capabilities = useImageOperationCapabilities(open);
-  const localModels = useLocalModelsQuery(() => mode === "upscale" && open.value);
+  const localModels = useLocalModelsQuery(() => mode === "upscale" && toValue(open));
   const busy = shallowRef(false);
   const selectedExecution = shallowRef<ImageExecutionTarget>();
   const remoteTarget = shallowRef<TaskTarget>();
@@ -60,16 +60,17 @@ export function useImageDerivationActions({ node, mode, open, close }: ImageDeri
     return execution?.type === "local" ? [{ kind: "localModel", model: execution.model }] : [];
   });
   const dimensions = computed(() => {
-    const loaded = imageDimensions.forNode(node.value.id, node.value.data.sourceRevision);
-    const width = node.value.data.intrinsicWidth ?? loaded?.width;
-    const height = node.value.data.intrinsicHeight ?? loaded?.height;
+    const currentNode = toValue(node);
+    const loaded = imageDimensions.forNode(currentNode.id, currentNode.data.sourceRevision);
+    const width = currentNode.data.intrinsicWidth ?? loaded?.width;
+    const height = currentNode.data.intrinsicHeight ?? loaded?.height;
     if (!width || !height) return undefined;
-    const edit = imageEditOf(node.value.data);
+    const edit = imageEditOf(currentNode.data);
     return rotatedImageSize(width * edit.crop.width, height * edit.crop.height, edit.rotation);
   });
   const availability = computed(() =>
     imageActionAvailability({
-      sourceReady: Boolean(node.value.data.sourceRevision),
+      sourceReady: Boolean(toValue(node).data.sourceRevision),
       editing: !nodeOperations.allows("derive"),
       capability: capabilities.isFetching.value
         ? undefined
@@ -109,7 +110,7 @@ export function useImageDerivationActions({ node, mode, open, close }: ImageDeri
     close();
     busy.value = true;
     try {
-      await deriveImage(node.value, operation, {
+      await deriveImage(toValue(node), operation, {
         execution:
           mode === "upscale"
             ? executionOption.value?.execution

@@ -1,4 +1,4 @@
-import { shallowRef, watch, type Ref } from "vue";
+import { shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { drawRemovalMask } from "../../../derivation/image-removal-preview";
 import type { ImagePixelRect } from "../../../model/media/image-edit";
@@ -14,11 +14,11 @@ interface ImageBrushSession {
 
 interface ImageRemovalStrokeInput {
   session: ImageBrushSession;
-  canvas: Readonly<Ref<HTMLCanvasElement | null>>;
-  size: Readonly<Ref<ImageCanvasSize>>;
-  rect: Readonly<Ref<ImagePixelRect | undefined>>;
-  enabled: Readonly<Ref<boolean>>;
-  frameRotation: Readonly<Ref<number>>;
+  canvas: MaybeRefOrGetter<HTMLCanvasElement | null>;
+  size: MaybeRefOrGetter<ImageCanvasSize>;
+  rect: MaybeRefOrGetter<ImagePixelRect | undefined>;
+  enabled: MaybeRefOrGetter<boolean>;
+  frameRotation: MaybeRefOrGetter<number>;
   redraw: () => void;
 }
 
@@ -30,20 +30,20 @@ export function useImageRemovalStrokes(input: ImageRemovalStrokeInput) {
 
   function position(event: PointerEvent) {
     return imageCanvasHit({
-      canvas: input.canvas.value,
-      size: input.size.value,
-      rect: input.rect.value,
-      rotation: input.frameRotation.value,
+      canvas: toValue(input.canvas),
+      size: toValue(input.size),
+      rect: toValue(input.rect),
+      rotation: toValue(input.frameRotation),
       event,
     });
   }
 
   function begin(event: PointerEvent) {
-    if (!input.enabled.value || !session.canDraw || pointerId.value !== undefined) return;
+    if (!toValue(input.enabled) || !session.canDraw || pointerId.value !== undefined) return;
     const hit = position(event);
     if (!hit) return;
     event.preventDefault();
-    input.canvas.value?.setPointerCapture(event.pointerId);
+    toValue(input.canvas)?.setPointerCapture(event.pointerId);
     pointerId.value = event.pointerId;
     draftStroke.value = hit.point;
     input.redraw();
@@ -79,14 +79,17 @@ export function useImageRemovalStrokes(input: ImageRemovalStrokeInput) {
     input.redraw();
   }
 
-  watch(input.enabled, (enabled) => {
-    if (!enabled) {
-      cursor.value = undefined;
-      draftStroke.value = undefined;
-      pointerId.value = undefined;
-    }
-    input.redraw();
-  });
+  watch(
+    () => toValue(input.enabled),
+    (enabled) => {
+      if (!enabled) {
+        cursor.value = undefined;
+        draftStroke.value = undefined;
+        pointerId.value = undefined;
+      }
+      input.redraw();
+    },
+  );
 
   function drawOverlay(
     context: CanvasRenderingContext2D,
@@ -94,7 +97,7 @@ export function useImageRemovalStrokes(input: ImageRemovalStrokeInput) {
     scale: number,
     strokes: readonly { diameter: number; points: readonly number[] }[],
   ) {
-    if (!input.enabled.value) return;
+    if (!toValue(input.enabled)) return;
     drawRemovalMask(
       context,
       rect,

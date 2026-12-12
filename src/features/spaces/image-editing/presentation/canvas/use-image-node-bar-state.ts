@@ -1,4 +1,4 @@
-import { computed, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
+import { computed, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { availableWhen, canRunAction } from "../../../../../shared/contracts/action-availability";
 import type { ImageExecutionTarget } from "../../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
@@ -25,8 +25,8 @@ type ImagePopover = "upscale";
 export type { DirectImageDerivation } from "./image-derivation-actions";
 
 export function useImageNodeBarState(
-  node: Readonly<Ref<SpaceCanvasNode<SpaceImagePayload>>>,
-  derivations: Readonly<Ref<CreationIntentDecisions>>,
+  node: MaybeRefOrGetter<SpaceCanvasNode<SpaceImagePayload>>,
+  derivations: MaybeRefOrGetter<CreationIntentDecisions>,
   invokeDerivation: (actionId: CreationIntentId, execution?: ImageExecutionTarget) => void,
 ) {
   const session = useImageEditSessionStore();
@@ -36,20 +36,21 @@ export function useImageNodeBarState(
   const nodeOperations = useNodeOperationGate();
   const comments = useImageCommentSessionStore();
   const layersChoice = useImageLayersChoice(
-    (models) => void deriveImageSet("split-image-layers", node.value, models),
+    (models) => void deriveImageSet("split-image-layers", toValue(node), models),
   );
   const openPopover = shallowRef<ImagePopover>();
   const activeTool = computed(() =>
-    session.active?.nodeId === node.value.id ? session.active.tool : undefined,
+    session.active?.nodeId === toValue(node).id ? session.active.tool : undefined,
   );
-  const commenting = computed(() => comments.activeNodeId === node.value.id);
-  const removing = computed(() => removal.active?.nodeId === node.value.id);
+  const commenting = computed(() => comments.activeNodeId === toValue(node).id);
+  const removing = computed(() => removal.active?.nodeId === toValue(node).id);
   const availabilityByDerivation = computed(() => {
     const idle = !session.active && !removal.active && !commenting.value;
+    const currentDerivations = toValue(derivations);
     return Object.fromEntries(
       DIRECT_DERIVATIONS.map((actionId) => [
         actionId,
-        canRunAction(derivations.value[actionId])
+        canRunAction(currentDerivations[actionId])
           ? availableWhen(idle, "finish_image_edit")
           : { state: "hidden" as const },
       ]),
@@ -65,15 +66,16 @@ export function useImageNodeBarState(
       ) as Record<DirectImageDerivation, string>,
   );
   const dimensionsReady = computed(() => {
-    const loaded = imageDimensions.forNode(node.value.id, node.value.data.sourceRevision);
+    const currentNode = toValue(node);
+    const loaded = imageDimensions.forNode(currentNode.id, currentNode.data.sourceRevision);
     return Boolean(
-      (node.value.data.intrinsicWidth ?? loaded?.width) &&
-      (node.value.data.intrinsicHeight ?? loaded?.height),
+      (currentNode.data.intrinsicWidth ?? loaded?.width) &&
+      (currentNode.data.intrinsicHeight ?? loaded?.height),
     );
   });
   const interactiveAvailability = (busy: boolean) =>
     imageToolAvailability({
-      sourceReady: Boolean(node.value.data.sourceRevision),
+      sourceReady: Boolean(toValue(node).data.sourceRevision),
       editing: !nodeOperations.allows("derive"),
       busy,
     });
@@ -83,8 +85,9 @@ export function useImageNodeBarState(
   const selectionReason = computed(() => imageActionHelp(selectionAvailability.value)?.label ?? "");
 
   function beginTool(tool: ImageEditTool) {
+    const currentNode = toValue(node);
     if (
-      node.value.data.imageDepth ||
+      currentNode.data.imageDepth ||
       !nodeOperations.allows("edit") ||
       session.applying ||
       (tool === "crop" && !dimensionsReady.value)
@@ -92,19 +95,19 @@ export function useImageNodeBarState(
       return;
     if (commenting.value) comments.cancel();
     openPopover.value = undefined;
-    session.begin(node.value.id, tool);
+    session.begin(currentNode.id, tool);
   }
 
   function beginRemoval() {
     if (!canRunAction(removalAvailability.value)) return;
     openPopover.value = undefined;
-    removal.begin(node.value.id);
+    removal.begin(toValue(node).id);
   }
 
   function beginSelection() {
     if (!canRunAction(selectionAvailability.value)) return;
     openPopover.value = undefined;
-    void imageSelection.begin(node.value);
+    void imageSelection.begin(toValue(node));
   }
 
   function setPopover(mode: ImagePopover, open: boolean) {
@@ -121,7 +124,7 @@ export function useImageNodeBarState(
   function beginComment() {
     if (!nodeOperations.allows("edit") || session.applying) return;
     openPopover.value = undefined;
-    comments.begin(node.value.id);
+    comments.begin(toValue(node).id);
   }
 
   function runDirectDerivation(actionId: DirectImageDerivation, execution?: ImageExecutionTarget) {
@@ -138,14 +141,14 @@ export function useImageNodeBarState(
   }
 
   watch(
-    () => node.value.id,
+    () => toValue(node).id,
     (_next, previous) => {
       openPopover.value = undefined;
       layersChoice.cancel();
       cancelNodeSessions(previous);
     },
   );
-  onBeforeUnmount(() => cancelNodeSessions(node.value.id));
+  onBeforeUnmount(() => cancelNodeSessions(toValue(node).id));
 
   return {
     openPopover,

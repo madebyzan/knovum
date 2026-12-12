@@ -1,7 +1,7 @@
 import type { Editor } from "@tiptap/core";
 import { useRafFn } from "@vueuse/core";
 import { clamp } from "es-toolkit";
-import { computed, onBeforeUnmount, shallowRef, watch, type ShallowRef } from "vue";
+import { computed, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 export const IMAGE_WIDTH_PRESETS = [
   ["50%", 0.5],
@@ -18,9 +18,9 @@ const MIN_IMAGE_WIDTH = 160;
 const SNAP_THRESHOLD_PX = 6;
 
 interface ImageResizeOptions {
-  readonly frameRef: Readonly<ShallowRef<HTMLElement | null>>;
-  readonly badgeRef: Readonly<ShallowRef<HTMLElement | null>>;
-  readonly imgRef: Readonly<ShallowRef<HTMLImageElement | null>>;
+  readonly frameRef: MaybeRefOrGetter<HTMLElement | null>;
+  readonly badgeRef: MaybeRefOrGetter<HTMLElement | null>;
+  readonly imgRef: MaybeRefOrGetter<HTMLImageElement | null>;
   readonly getEditor: () => Editor;
   readonly getWidthAttr: () => unknown;
   readonly updateSize: (width: number | null) => void;
@@ -71,7 +71,7 @@ export function useSpaceTiptapImageResize(options: ImageResizeOptions) {
   });
 
   watch(
-    [renderedWidth, options.frameRef],
+    [renderedWidth, () => toValue(options.frameRef)],
     ([width, frame]) => {
       if (!drag && frame) frame.style.width = width;
     },
@@ -79,7 +79,7 @@ export function useSpaceTiptapImageResize(options: ImageResizeOptions) {
   );
 
   function containerWidth(): number {
-    return options.frameRef.value?.parentElement?.clientWidth ?? 720;
+    return toValue(options.frameRef)?.parentElement?.clientWidth ?? 720;
   }
 
   const activePreset = computed<number>(() => {
@@ -106,9 +106,9 @@ export function useSpaceTiptapImageResize(options: ImageResizeOptions) {
     const snapped = resolveSnappedWidth(drag.startWidth + delta, drag.maxWidth);
     drag.width = snapped.width;
     drag.snappedFraction = snapped.fraction;
-    const frame = options.frameRef.value;
+    const frame = toValue(options.frameRef);
     if (frame) frame.style.width = `${snapped.width}px`;
-    const badge = options.badgeRef.value;
+    const badge = toValue(options.badgeRef);
     if (badge) {
       badge.textContent =
         snapped.fraction !== null
@@ -133,7 +133,7 @@ export function useSpaceTiptapImageResize(options: ImageResizeOptions) {
     if (current?.captureEl.hasPointerCapture?.(current.pointerId)) {
       current.captureEl.releasePointerCapture(current.pointerId);
     }
-    options.frameRef.value?.removeAttribute("data-resizing");
+    toValue(options.frameRef)?.removeAttribute("data-resizing");
     if (typeof document !== "undefined") document.body.style.cursor = "";
   }
 
@@ -141,13 +141,14 @@ export function useSpaceTiptapImageResize(options: ImageResizeOptions) {
     const current = drag;
     drag = null;
     releaseDragResources(current);
+    const frame = toValue(options.frameRef);
     if (commit && current) {
       const finalWidth = current.snappedFraction === 1 ? null : current.width;
-      if (options.frameRef.value) options.frameRef.value.style.width = finalWidth ? `${finalWidth}px` : "";
+      if (frame) frame.style.width = finalWidth ? `${finalWidth}px` : "";
       options.updateSize(finalWidth);
       options.onResizeEnd?.();
-    } else if (options.frameRef.value) {
-      options.frameRef.value.style.width = renderedWidth.value;
+    } else if (frame) {
+      frame.style.width = renderedWidth.value;
     }
   }
 
@@ -161,7 +162,7 @@ export function useSpaceTiptapImageResize(options: ImageResizeOptions) {
 
   function measureStartBounds() {
     const maxWidth = containerWidth();
-    const startWidth = Math.round(options.imgRef.value?.getBoundingClientRect().width ?? maxWidth);
+    const startWidth = Math.round(toValue(options.imgRef)?.getBoundingClientRect().width ?? maxWidth);
     return { maxWidth, startWidth };
   }
 
@@ -183,7 +184,7 @@ export function useSpaceTiptapImageResize(options: ImageResizeOptions) {
       snappedFraction: null,
     };
     captureEl.setPointerCapture?.(event.pointerId);
-    options.frameRef.value?.setAttribute("data-resizing", "true");
+    toValue(options.frameRef)?.setAttribute("data-resizing", "true");
     if (typeof document !== "undefined") document.body.style.cursor = "ew-resize";
     paintFrame();
     globalThis.addEventListener("pointermove", onPointerMove, { passive: true });

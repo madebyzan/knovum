@@ -1,5 +1,5 @@
 import { useRafFn } from "@vueuse/core";
-import { nextTick, ref, watch, type ShallowRef } from "vue";
+import { nextTick, ref, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { activeHeadingFromScroll, type spaceTiptapHeadings } from "./tiptap-outline";
 
@@ -12,19 +12,19 @@ function headingElement(
 }
 
 export function useHeadingNavigation(
-  scrollRoot: Readonly<ShallowRef<HTMLElement | null>>,
+  scrollRoot: MaybeRefOrGetter<HTMLElement | null>,
   editor: () => Parameters<typeof activeHeadingFromScroll>[0],
   headings: () => ReturnType<typeof spaceTiptapHeadings>,
 ) {
   const activeHeadingId = ref<string>();
   const syncRaf = useRafFn(
     () => {
-      activeHeadingId.value = activeHeadingFromScroll(editor(), headings(), scrollRoot.value ?? undefined);
+      activeHeadingId.value = activeHeadingFromScroll(editor(), headings(), toValue(scrollRoot) ?? undefined);
     },
     { immediate: false, once: true },
   );
   const revealHeading = (position: number) => {
-    const root = scrollRoot.value;
+    const root = toValue(scrollRoot);
     const target = headingElement(editor(), position);
     if (!root || !target) return;
     const top = root.scrollTop + target.getBoundingClientRect().top - root.getBoundingClientRect().top - 72;
