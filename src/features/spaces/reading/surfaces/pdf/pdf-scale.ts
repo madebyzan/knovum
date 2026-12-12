@@ -97,6 +97,10 @@ export function createPdfScaleController(container: HTMLElement, viewer: PdfScal
       const scale = viewer.currentScale * PDF_ZOOM_STEP ** direction;
       viewer.currentScale = clamp(scale, PDF_MIN_SCALE, PDF_MAX_SCALE);
     },
+    setScalePercent(percent: number) {
+      fitMode = undefined;
+      viewer.currentScale = clamp(percent / 100, PDF_MIN_SCALE, PDF_MAX_SCALE);
+    },
     resetFit: () => setFit("auto"),
     fitWidth: () => setFit("page-width"),
     fitPage: () => setFit("page-fit"),

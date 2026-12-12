@@ -1,4 +1,4 @@
-import { computed, shallowRef, watch } from "vue";
+import { computed, inject, shallowRef, watch } from "vue";
 
 import type { MarkdownCitations } from "../../../../shared/rich-content/markdown-renderer";
 import { loadGroundedDocumentMetadata } from "../../derivation/derivation-metadata";
@@ -8,6 +8,7 @@ import { findGroundedCitation, groundedCitationPeekTarget } from "../../model/kn
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../session/space-store";
+import { READER_CITATION_OPEN_KEY } from "./reader-view-state-bridge";
 
 const EMPTY_CITATIONS: MarkdownCitations = new Map();
 
@@ -21,10 +22,11 @@ function citationRevisionKey(node: SpaceCanvasNode | undefined) {
 /**
  * Unified reading-surface citation controller for grounded Markdown, PDF, DOCX, and HTML documents.
  * Loads persisted citation metadata once and drives both hover previews (`SpaceCitationPreview`) and
- * click-to-navigate into the Source Reader history stack.
+ * click-to-navigate into the active reader host (Reference Panel or nested Document stack).
  */
 export function useReadingCitations(node: () => SpaceCanvasNode | undefined) {
   const store = useSpaceStore();
+  const hostOpenCitation = inject(READER_CITATION_OPEN_KEY, undefined);
   const citations = shallowRef<readonly GroundedCitation[]>([]);
   const hover = useCitationHover(citations);
   let requestNonce = 0;
@@ -58,6 +60,11 @@ export function useReadingCitations(node: () => SpaceCanvasNode | undefined) {
 
   function openCitation(citation: GroundedCitation | undefined) {
     hover.dismiss();
+    if (!citation) return;
+    if (hostOpenCitation) {
+      hostOpenCitation(citation);
+      return;
+    }
     const target = groundedCitationPeekTarget(citation);
     if (target) store.openSource(target);
   }

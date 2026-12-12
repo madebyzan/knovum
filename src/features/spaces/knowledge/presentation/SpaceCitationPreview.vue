@@ -23,7 +23,7 @@ const isCurrent = computed(() => citation.value?.state === "current");
 
 function handleOpen() {
   if (globalThis.getSelection()?.toString().trim()) return;
-  if (citation.value && isCurrent.value) emit("open", citation.value);
+  if (citation.value) emit("open", citation.value);
 }
 </script>
 
@@ -40,8 +40,7 @@ function handleOpen() {
         role="tooltip"
         data-citation-preview
         :style="state.style"
-        class="fixed z-50 w-76 overflow-hidden rounded-panel border border-stroke-strong material-overlay p-2.5 shadow-popover select-none"
-        :class="isCurrent && 'cursor-pointer'"
+        class="fixed z-50 w-76 cursor-pointer overflow-hidden rounded-panel border border-stroke-strong material-overlay p-2.5 shadow-popover select-none"
         @pointerenter="emit('previewEnter')"
         @pointerleave="emit('previewLeave')"
         @click="handleOpen"
@@ -50,7 +49,7 @@ function handleOpen() {
           <span
             class="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-sm px-1 text-caption-sm font-medium tabular-nums"
             :class="
-              isCurrent ? 'bg-surface-accent-subtle text-fg-accent' : 'bg-surface-control text-fg-secondary'
+              isCurrent ? 'bg-surface-accent-subtle text-fg-accent' : 'bg-surface-warning-subtle text-fg-warning'
             "
           >
             {{ citation.index }}
@@ -59,8 +58,8 @@ function handleOpen() {
             {{ citation.nodeTitle }}
           </span>
           <ArrowUpRight
-            v-if="isCurrent"
-            class="size-3.5 shrink-0 text-fg-tertiary"
+            class="size-3.5 shrink-0"
+            :class="isCurrent ? 'text-fg-tertiary' : 'text-fg-warning'"
             :stroke-width="1.75"
             aria-hidden="true"
           />
@@ -77,7 +76,7 @@ function handleOpen() {
         >
           {{ citation.quote }}
         </p>
-        <p v-if="!isCurrent" class="mt-1.5 text-caption-sm text-fg-tertiary">
+        <p v-if="!isCurrent" class="mt-1.5 text-caption-sm text-fg-warning">
           {{ t("spaces.conversation.evidence.stale") }}
         </p>
       </div>
