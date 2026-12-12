@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import {
-  AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowDownAZ, ArrowDownZA,
-  ArrowLeft, ArrowRight, ArrowUp, Check, ChevronRight, Combine, Copy,
-  Eraser, PaintBucket, PanelLeft, PanelTop, Plus, Split, Trash2,
+  AlignCenter, AlignLeft, AlignRight, Check, ChevronRight, Eraser, PaintBucket, Trash2,
 } from "@lucide/vue";
 import type { Editor } from "@tiptap/vue-3";
 import { useElementSize, useEventListener } from "@vueuse/core";
-import { computed, shallowRef, useTemplateRef, type Component } from "vue";
+import { computed, shallowRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
@@ -19,17 +17,8 @@ import {
 import type { SelectedCellStyle } from "../table-cell-actions";
 import type { SortDirection } from "../table-operations";
 import type { TableControlGeometry } from "./table-geometry";
+import { buildTableMenuActions } from "./table-menu-actions";
 import type { TableMenuAnchor } from "./use-space-tiptap-table-controls";
-
-interface ActionItem {
-  readonly id: string;
-  readonly labelKey: string;
-  readonly icon: Component;
-  readonly active?: boolean;
-  readonly disabled?: boolean;
-  readonly dividerBefore?: boolean;
-  readonly run: () => void;
-}
 
 const props = defineProps<{
   menu: TableMenuAnchor;
@@ -43,17 +32,17 @@ const emit = defineEmits<{
   moveColumn: [delta: -1 | 1];
   duplicateRow: [];
   duplicateColumn: [];
-  sortRow: [dir: SortDirection];
-  sortColumn: [dir: SortDirection];
+  sortRow: [direction: SortDirection];
+  sortColumn: [direction: SortDirection];
   setTone: [tone: TableCellTone | null];
   setAlign: [align: TableCellAlignment];
   clearCells: [];
-  exec: [fn: (editor: Editor) => void];
+  runCommand: [command: (editor: Editor) => void];
 }>();
 
 const { t } = useI18n();
-const panelRef = useTemplateRef<HTMLElement>("panelRef");
-const { width: panelWidth, height: panelHeight } = useElementSize(panelRef);
+const menuRef = useTemplateRef<HTMLElement>("menuRef");
+const { width: menuWidth, height: menuHeight } = useElementSize(menuRef);
 const openSubmenu = shallowRef<"color" | "align" | null>(null);
 
 const TONE_SWATCH_VAR: Readonly<Record<TableCellTone, string>> = {
@@ -71,65 +60,28 @@ const ITEM_CLASS =
   "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-caption text-fg-primary transition-colors duration-100 hover:bg-surface-control-hover disabled:pointer-events-none disabled:opacity-40";
 
 const coords = computed(() => {
-  const w = panelWidth.value || 224;
-  const h = panelHeight.value || 360;
-  const left = Math.min(Math.max(8, props.menu.left), globalThis.innerWidth - w - 12);
-  const fitsBelow = props.menu.top + h <= globalThis.innerHeight - 12;
+  const width = menuWidth.value || 224;
+  const height = menuHeight.value || 360;
+  const left = Math.min(Math.max(8, props.menu.left), globalThis.innerWidth - width - 12);
+  const fitsBelow = props.menu.top + height <= globalThis.innerHeight - 12;
   const top = fitsBelow
     ? Math.max(8, props.menu.top)
-    : Math.max(8, Math.min(props.menu.anchorBottom - h, globalThis.innerHeight - h - 12));
-  const submenuLeft = left + w + 188 > globalThis.innerWidth;
+    : Math.max(8, Math.min(props.menu.anchorBottom - height, globalThis.innerHeight - height - 12));
+  const submenuLeft = left + width + 188 > globalThis.innerWidth;
   return { left, top, submenuLeft };
 });
 
-const actions = computed<readonly ActionItem[]>(() => {
-  const { kind } = props.menu;
-  const geo = props.geometry;
-  if (kind === "row") {
-    const idx = geo.row?.index ?? 0;
-    return [
-      ...(idx === 0
-        ? [
-            {
-              id: "hdr",
-              labelKey: "spaces.richtext.table.toggleHeaderRow",
-              icon: PanelTop,
-              active: Boolean(geo.row?.isHeader),
-              run: () => emit("exec", (e) => e.chain().focus().toggleHeaderRow().run()),
-            },
-          ]
-        : []),
-      { id: "up", labelKey: "spaces.richtext.table.moveRowUp", icon: ArrowUp, disabled: idx <= 0, run: () => emit("moveRow", -1) },
-      { id: "dn", labelKey: "spaces.richtext.table.moveRowDown", icon: ArrowDown, disabled: idx >= geo.rowCount - 1, run: () => emit("moveRow", 1) },
-      { id: "ab", labelKey: "spaces.richtext.table.addRowBefore", icon: Plus, dividerBefore: true, run: () => emit("exec", (e) => e.chain().focus().addRowBefore().run()) },
-      { id: "bl", labelKey: "spaces.richtext.table.addRowAfter", icon: Plus, run: () => emit("exec", (e) => e.chain().focus().addRowAfter().run()) },
-      { id: "dup", labelKey: "spaces.richtext.table.duplicateRow", icon: Copy, run: () => emit("duplicateRow") },
-      { id: "sa", labelKey: "spaces.richtext.table.sortRowAsc", icon: ArrowDownAZ, dividerBefore: true, run: () => emit("sortRow", "asc") },
-      { id: "sd", labelKey: "spaces.richtext.table.sortRowDesc", icon: ArrowDownZA, run: () => emit("sortRow", "desc") },
-    ];
-  }
-  if (kind === "col") {
-    const idx = geo.col?.index ?? 0;
-    return [
-      { id: "hdr", labelKey: "spaces.richtext.table.toggleHeaderColumn", icon: PanelLeft, active: Boolean(geo.col?.isHeader), run: () => emit("exec", (e) => e.chain().focus().toggleHeaderColumn().run()) },
-      { id: "lt", labelKey: "spaces.richtext.table.moveColumnLeft", icon: ArrowLeft, disabled: idx <= 0, run: () => emit("moveColumn", -1) },
-      { id: "rt", labelKey: "spaces.richtext.table.moveColumnRight", icon: ArrowRight, disabled: idx >= geo.colCount - 1, run: () => emit("moveColumn", 1) },
-      { id: "il", labelKey: "spaces.richtext.table.addColumnBefore", icon: Plus, dividerBefore: true, run: () => emit("exec", (e) => e.chain().focus().addColumnBefore().run()) },
-      { id: "ir", labelKey: "spaces.richtext.table.addColumnAfter", icon: Plus, run: () => emit("exec", (e) => e.chain().focus().addColumnAfter().run()) },
-      { id: "dup", labelKey: "spaces.richtext.table.duplicateColumn", icon: Copy, run: () => emit("duplicateColumn") },
-      { id: "sa", labelKey: "spaces.richtext.table.sortColumnAsc", icon: ArrowDownAZ, dividerBefore: true, run: () => emit("sortColumn", "asc") },
-      { id: "sd", labelKey: "spaces.richtext.table.sortColumnDesc", icon: ArrowDownZA, run: () => emit("sortColumn", "desc") },
-    ];
-  }
-  const items: ActionItem[] = [];
-  if (geo.cellSelection?.canMerge) {
-    items.push({ id: "merge", labelKey: "spaces.richtext.table.mergeCells", icon: Combine, run: () => emit("exec", (e) => e.chain().focus().mergeCells().run()) });
-  }
-  if (geo.cellSelection?.canSplit) {
-    items.push({ id: "split", labelKey: "spaces.richtext.table.splitCell", icon: Split, run: () => emit("exec", (e) => e.chain().focus().splitCell().run()) });
-  }
-  return items;
-});
+const actions = computed(() =>
+  buildTableMenuActions(props.menu.kind, props.geometry, {
+    moveRow: (delta) => emit("moveRow", delta),
+    moveColumn: (delta) => emit("moveColumn", delta),
+    duplicateRow: () => emit("duplicateRow"),
+    duplicateColumn: () => emit("duplicateColumn"),
+    sortRow: (dir) => emit("sortRow", dir),
+    sortColumn: (dir) => emit("sortColumn", dir),
+    runCommand: (command) => emit("runCommand", command),
+  }),
+);
 
 const clearLabelKey = computed(() =>
   props.menu.kind === "row"
@@ -148,16 +100,16 @@ const deleteLabelKey = computed(() =>
 );
 
 function handleDelete() {
-  emit("exec", (e) => {
-    if (props.menu.kind === "row") e.chain().focus().deleteRow().run();
-    else if (props.menu.kind === "col") e.chain().focus().deleteColumn().run();
-    else e.chain().focus().deleteTable().run();
+  emit("runCommand", (editor) => {
+    if (props.menu.kind === "row") editor.chain().focus().deleteRow().run();
+    else if (props.menu.kind === "col") editor.chain().focus().deleteColumn().run();
+    else editor.chain().focus().deleteTable().run();
   });
 }
 
 useEventListener(globalThis.window, "pointerdown", (event: PointerEvent) => {
   const target = event.target instanceof Element ? event.target : null;
-  if (panelRef.value?.contains(target) || target?.closest("[data-table-control]")) return;
+  if (menuRef.value?.contains(target) || target?.closest("[data-table-control]")) return;
   emit("close");
 });
 useEventListener(globalThis.window, "keydown", (event: KeyboardEvent) => {
@@ -168,25 +120,25 @@ useEventListener(globalThis.window, "keydown", (event: KeyboardEvent) => {
 <template>
   <Teleport to="body">
     <div
-      ref="panelRef"
+      ref="menuRef"
       data-table-control
       data-testid="tiptap-table-handle-menu"
       :style="{ left: `${coords.left}px`, top: `${coords.top}px` }"
       :class="[POPOVER_SURFACE_CLASSES, 'fixed z-50 w-56 p-1.5 select-none']"
       @mousedown.prevent
     >
-      <template v-for="item in actions" :key="item.id">
-        <div v-if="item.dividerBefore" class="my-1 h-px bg-stroke-divider" />
+      <template v-for="action in actions" :key="action.id">
+        <div v-if="action.dividerBefore" class="my-1 h-px bg-stroke-divider" />
         <button
           type="button"
-          :disabled="item.disabled"
+          :disabled="action.disabled"
           :class="ITEM_CLASS"
           @mouseenter="openSubmenu = null"
-          @click="item.run"
+          @click="action.run"
         >
-          <component :is="item.icon" class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
-          <span class="flex-1">{{ t(item.labelKey) }}</span>
-          <Check v-if="item.active" class="size-3.5 text-fg-accent" :stroke-width="2" />
+          <component :is="action.icon" class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
+          <span class="flex-1">{{ t(action.labelKey) }}</span>
+          <Check v-if="action.active" class="size-3.5 text-fg-accent" :stroke-width="2" />
         </button>
       </template>
 

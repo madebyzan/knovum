@@ -19,7 +19,7 @@ function updateSummary(event: Event) {
   props.updateAttributes({ summary: value });
 }
 
-function handleSummaryEnter(event: KeyboardEvent) {
+function focusBodyStart(event: KeyboardEvent) {
   event.preventDefault();
   if (!isOpen.value) props.updateAttributes({ open: true });
   const pos = props.getPos?.();
@@ -35,7 +35,7 @@ function handleSummaryEnter(event: KeyboardEvent) {
     :data-open="isOpen ? 'true' : 'false'"
     class="my-2 rounded-lg transition-colors duration-100"
   >
-    <div class="flex items-center gap-1 py-0.5">
+    <div class="-mx-1 flex items-center gap-1 rounded-md px-1 py-0.5 transition-colors duration-100 hover:bg-surface-control/45">
       <button
         type="button"
         contenteditable="false"
@@ -61,7 +61,8 @@ function handleSummaryEnter(event: KeyboardEvent) {
         data-testid="toggle-block-summary"
         class="min-w-0 flex-1 bg-transparent text-body font-medium text-fg-primary outline-none placeholder:text-fg-tertiary/70"
         @input="updateSummary"
-        @keydown.enter="handleSummaryEnter"
+        @keydown.enter="focusBodyStart"
+        @keydown.arrow-down="focusBodyStart"
       />
       <span v-else class="min-w-0 flex-1 text-body font-medium text-fg-primary">
         {{ summary || t("spaces.richtext.toggle.title") }}

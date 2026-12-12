@@ -12,7 +12,7 @@ import {
 } from "../tiptap-block-gutter";
 import { setBlockDragSource, setBlockMenuHighlight } from "../tiptap-block-highlight";
 
-export interface BlockDragGhost {
+interface BlockDragGhost {
   readonly x: number;
   readonly y: number;
   readonly label: string;
@@ -46,10 +46,12 @@ export function useSpaceTiptapBlockDrag(options: {
       if (!host) return;
       const rect = host.getBoundingClientRect();
       const yInHost = pendingHoverY - rect.top;
-      hovered.value =
+      const next =
         yInHost < -4 || yInHost > rect.height + 4
           ? null
           : hitTestHoveredBlock(measureTopLevelBlocks(toValue(options.editor), host), yInHost);
+      if (next?.pos === hovered.value?.pos && next?.handleTop === hovered.value?.handleTop) return;
+      hovered.value = next;
     },
     { immediate: false, once: true },
   );

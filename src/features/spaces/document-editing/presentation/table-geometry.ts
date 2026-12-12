@@ -24,7 +24,7 @@ interface TableColAnchor {
   readonly isHeader: boolean;
 }
 
-export interface TableCellSelectionAnchor {
+interface TableCellSelectionAnchor {
   readonly left: number;
   readonly top: number;
   readonly width: number;

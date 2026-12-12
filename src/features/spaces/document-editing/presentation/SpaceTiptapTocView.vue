@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Trash2 } from "@lucide/vue";
 import { nodeViewProps, NodeViewWrapper } from "@tiptap/vue-3";
+import { useDebounceFn } from "@vueuse/core";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -9,18 +10,25 @@ import { spaceTiptapHeadings, type SpaceTiptapHeading } from "../tiptap-outline"
 const props = defineProps(nodeViewProps);
 const { t } = useI18n();
 const headings = shallowRef<SpaceTiptapHeading[]>([]);
+let lastSignature = "";
 
 function syncHeadings() {
   if (props.editor.isDestroyed) return;
-  headings.value = spaceTiptapHeadings(props.editor);
+  const next = spaceTiptapHeadings(props.editor);
+  const signature = next.map((h) => `${h.level}:${h.position}:${h.text}`).join("\u001f");
+  if (signature === lastSignature) return;
+  lastSignature = signature;
+  headings.value = next;
 }
+
+const scheduleSyncHeadings = useDebounceFn(syncHeadings, 120);
 
 watch(
   () => props.editor,
   (editor, _prev, cleanup) => {
     syncHeadings();
-    editor.on("update", syncHeadings);
-    cleanup(() => editor.off("update", syncHeadings));
+    editor.on("update", scheduleSyncHeadings);
+    cleanup(() => editor.off("update", scheduleSyncHeadings));
   },
   { immediate: true },
 );

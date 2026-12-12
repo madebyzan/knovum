@@ -41,6 +41,14 @@ function tagAccentColor(tag: string): string {
   return TAG_ACCENT_VARS[hash % TAG_ACCENT_VARS.length]!;
 }
 
+function tagPillStyle(tag: string) {
+  const accent = tagAccentColor(tag);
+  return {
+    backgroundColor: `color-mix(in oklab, ${accent} 9%, transparent)`,
+    borderColor: `color-mix(in oklab, ${accent} 20%, transparent)`,
+  };
+}
+
 const trimmedDraft = computed(() => tagEditor.draft.value.trim().replace(/^#+/u, ""));
 const canCreateNew = computed(() => {
   const candidate = trimmedDraft.value;
@@ -51,15 +59,15 @@ const canCreateNew = computed(() => {
   return !alreadyOnNode && !inSuggestions;
 });
 
-const dropdownItems = computed(() => {
-  const items: { readonly label: string; readonly count?: number; readonly isNew?: boolean }[] =
+const tagSuggestions = computed(() => {
+  const suggestions: { readonly label: string; readonly count?: number; readonly isNew?: boolean }[] =
     tagEditor.suggestions.value.map(([label, count]) => ({ label, count }));
-  if (canCreateNew.value) items.push({ label: trimmedDraft.value, isNew: true });
-  return items;
+  if (canCreateNew.value) suggestions.push({ label: trimmedDraft.value, isNew: true });
+  return suggestions;
 });
 
 const showDropdown = computed(
-  () => focused.value && !props.disabled && tagEditor.canEdit.value && dropdownItems.value.length > 0,
+  () => focused.value && !props.disabled && tagEditor.canEdit.value && tagSuggestions.value.length > 0,
 );
 
 watch(
@@ -70,8 +78,8 @@ watch(
   },
 );
 
-watch(dropdownItems, (items) => {
-  if (activeIndex.value >= items.length) activeIndex.value = 0;
+watch(tagSuggestions, (suggestions) => {
+  if (activeIndex.value >= suggestions.length) activeIndex.value = 0;
 });
 
 async function commitTag(raw?: string) {
@@ -87,7 +95,7 @@ function handleKeydown(event: KeyboardEvent) {
   if (event.key === "ArrowDown") {
     event.preventDefault();
     if (showDropdown.value) {
-      activeIndex.value = (activeIndex.value + 1) % dropdownItems.value.length;
+      activeIndex.value = (activeIndex.value + 1) % tagSuggestions.value.length;
     } else {
       emit("enterBody");
     }
@@ -96,7 +104,7 @@ function handleKeydown(event: KeyboardEvent) {
   if (event.key === "ArrowUp") {
     if (showDropdown.value) {
       event.preventDefault();
-      const len = dropdownItems.value.length;
+      const len = tagSuggestions.value.length;
       activeIndex.value = (activeIndex.value - 1 + len) % len;
       return;
     }
@@ -108,7 +116,7 @@ function handleKeydown(event: KeyboardEvent) {
   }
   if (event.key === "Enter" || event.key === ",") {
     event.preventDefault();
-    const picked = showDropdown.value ? dropdownItems.value[activeIndex.value]?.label : undefined;
+    const picked = showDropdown.value ? tagSuggestions.value[activeIndex.value]?.label : undefined;
     const value = picked ?? trimmedDraft.value;
     if (value) void commitTag(value);
     else if (event.key === "Enter") emit("enterBody");
@@ -140,19 +148,20 @@ defineExpose({
   <div
     v-if="!disabled || tagEditor.tags.value.length > 0"
     data-testid="editor-tag-bar"
-    class="relative mt-2 flex flex-wrap items-center gap-1.5"
+    class="relative mt-2.5 flex flex-wrap items-center gap-1.5"
   >
     <span
       v-for="tag in tagEditor.tags.value"
       :key="tag"
-      class="group inline-flex h-6.5 items-center gap-1 rounded-md bg-surface-control/75 px-2 text-caption text-fg-secondary transition-colors duration-100 hover:bg-surface-control hover:text-fg-primary"
+      :style="tagPillStyle(tag)"
+      class="group inline-flex h-6.5 items-center gap-1 rounded-md border px-2 text-caption text-fg-primary/90 transition-colors duration-100 hover:text-fg-primary"
     >
       <span class="font-semibold" :style="{ color: tagAccentColor(tag) }">#</span>
       <span class="max-w-44 truncate">{{ tag }}</span>
       <button
         v-if="!disabled && tagEditor.canEdit.value"
         type="button"
-        class="-mr-0.5 grid size-3.5 place-items-center rounded-sm text-fg-tertiary opacity-65 transition-opacity duration-100 hover:bg-surface-danger-subtle hover:text-fg-danger hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus"
+        class="-mr-0.5 grid size-3.5 place-items-center rounded-sm text-fg-tertiary opacity-55 transition-opacity duration-100 group-hover:opacity-100 hover:bg-surface-danger-subtle hover:text-fg-danger focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus"
         :aria-label="t('spaces.tags.remove', { tag })"
         @click="void tagEditor.removeTag(tag)"
       >
@@ -183,8 +192,8 @@ defineExpose({
           {{ t("spaces.tags.topTags") }}
         </div>
         <button
-          v-for="(item, index) in dropdownItems"
-          :key="`${item.isNew ? 'new:' : ''}${item.label}`"
+          v-for="(suggestion, index) in tagSuggestions"
+          :key="`${suggestion.isNew ? 'new:' : ''}${suggestion.label}`"
           type="button"
           role="option"
           data-tag-option
@@ -192,13 +201,13 @@ defineExpose({
           :data-highlighted="index === activeIndex ? 'true' : undefined"
           class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-label text-fg-primary transition-colors duration-100 outline-none data-[highlighted=true]:bg-surface-control-hover"
           @mouseenter="activeIndex = index"
-          @mousedown.prevent="void commitTag(item.label)"
+          @mousedown.prevent="void commitTag(suggestion.label)"
         >
-          <Plus v-if="item.isNew" class="size-3.5 shrink-0 text-fg-accent" :stroke-width="1.8" />
-          <span v-else class="font-semibold" :style="{ color: tagAccentColor(item.label) }">#</span>
-          <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
-          <span v-if="item.count !== undefined" class="text-caption-sm text-fg-tertiary tabular-nums">
-            {{ item.count }}
+          <Plus v-if="suggestion.isNew" class="size-3.5 shrink-0 text-fg-accent" :stroke-width="1.8" />
+          <span v-else class="font-semibold" :style="{ color: tagAccentColor(suggestion.label) }">#</span>
+          <span class="min-w-0 flex-1 truncate">{{ suggestion.label }}</span>
+          <span v-if="suggestion.count !== undefined" class="text-caption-sm text-fg-tertiary tabular-nums">
+            {{ suggestion.count }}
           </span>
         </button>
       </div>

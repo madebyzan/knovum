@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Check, ChevronDown } from "@lucide/vue";
 import type { Editor } from "@tiptap/vue-3";
-import { computed } from "vue";
+import { shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
@@ -31,8 +31,28 @@ const BG_COLORS = [
   { name: "red", value: "color-mix(in oklab, var(--color-content-red) 18%, transparent)" },
 ] as const;
 
-const activeTextColor = computed(() => String(props.editor.getAttributes("textStyle").color ?? ""));
-const activeHighlight = computed(() => String(props.editor.getAttributes("highlight").color ?? ""));
+const activeTextColor = shallowRef("");
+const activeHighlight = shallowRef("");
+
+function syncActiveColors() {
+  if (props.editor.isDestroyed) return;
+  activeTextColor.value = String(props.editor.getAttributes("textStyle").color ?? "");
+  activeHighlight.value = String(props.editor.getAttributes("highlight").color ?? "");
+}
+
+watch(
+  () => props.editor,
+  (editor, _prev, cleanup) => {
+    syncActiveColors();
+    editor.on("selectionUpdate", syncActiveColors);
+    editor.on("transaction", syncActiveColors);
+    cleanup(() => {
+      editor.off("selectionUpdate", syncActiveColors);
+      editor.off("transaction", syncActiveColors);
+    });
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
@@ -67,18 +87,18 @@ const activeHighlight = computed(() => String(props.editor.getAttributes("highli
       <Check v-if="!activeTextColor" class="ml-auto size-3 text-fg-accent" />
     </UiDropdownMenuItem>
     <UiDropdownMenuItem
-      v-for="item in TEXT_COLORS"
-      :key="`text-${item.name}`"
-      @select="editor.chain().focus().setColor(item.value).run()"
+      v-for="swatch in TEXT_COLORS"
+      :key="`text-${swatch.name}`"
+      @select="editor.chain().focus().setColor(swatch.value).run()"
     >
       <span
         class="grid size-4 place-items-center rounded border border-stroke-default text-[11px] font-semibold"
-        :style="{ color: item.value }"
+        :style="{ color: swatch.value }"
       >
         A
       </span>
-      <span class="min-w-0 flex-1 truncate">{{ t(`spaces.richtext.table.tones.${item.name}`) }}</span>
-      <Check v-if="activeTextColor === item.value" class="ml-auto size-3 text-fg-accent" />
+      <span class="min-w-0 flex-1 truncate">{{ t(`spaces.richtext.table.tones.${swatch.name}`) }}</span>
+      <Check v-if="activeTextColor === swatch.value" class="ml-auto size-3 text-fg-accent" />
     </UiDropdownMenuItem>
 
     <UiSeparator class="my-1" />
@@ -91,13 +111,13 @@ const activeHighlight = computed(() => String(props.editor.getAttributes("highli
       <Check v-if="!activeHighlight" class="ml-auto size-3 text-fg-accent" />
     </UiDropdownMenuItem>
     <UiDropdownMenuItem
-      v-for="item in BG_COLORS"
-      :key="`bg-${item.name}`"
-      @select="editor.chain().focus().setHighlight({ color: item.value }).run()"
+      v-for="swatch in BG_COLORS"
+      :key="`bg-${swatch.name}`"
+      @select="editor.chain().focus().setHighlight({ color: swatch.value }).run()"
     >
-      <span class="size-4 rounded border border-stroke-default" :style="{ backgroundColor: item.value }" />
-      <span class="min-w-0 flex-1 truncate">{{ t(`spaces.richtext.table.tones.${item.name}`) }}</span>
-      <Check v-if="activeHighlight === item.value" class="ml-auto size-3 text-fg-accent" />
+      <span class="size-4 rounded border border-stroke-default" :style="{ backgroundColor: swatch.value }" />
+      <span class="min-w-0 flex-1 truncate">{{ t(`spaces.richtext.table.tones.${swatch.name}`) }}</span>
+      <Check v-if="activeHighlight === swatch.value" class="ml-auto size-3 text-fg-accent" />
     </UiDropdownMenuItem>
   </UiDropdownMenu>
 </template>

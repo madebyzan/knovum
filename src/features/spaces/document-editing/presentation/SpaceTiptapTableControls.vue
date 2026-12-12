@@ -117,7 +117,7 @@ function handleCellsClick(event: MouseEvent) {
         :class="
           controls.menu.value?.kind === 'row'
             ? 'bg-fg-accent text-white shadow-sm'
-            : 'bg-surface-control text-fg-tertiary hover:bg-fg-accent hover:text-white'
+            : 'bg-surface-control/95 text-fg-tertiary shadow-2xs hover:bg-fg-accent hover:text-white'
         "
         @mouseenter="controls.cancelHide"
         @pointerdown="controls.startRowHandle"
@@ -141,7 +141,7 @@ function handleCellsClick(event: MouseEvent) {
         :class="
           controls.menu.value?.kind === 'col'
             ? 'bg-fg-accent text-white shadow-sm'
-            : 'bg-surface-control text-fg-tertiary hover:bg-fg-accent hover:text-white'
+            : 'bg-surface-control/95 text-fg-tertiary shadow-2xs hover:bg-fg-accent hover:text-white'
         "
         @mouseenter="controls.cancelHide"
         @pointerdown="controls.startColHandle"
@@ -219,7 +219,7 @@ function handleCellsClick(event: MouseEvent) {
       @set-tone="controls.setTone"
       @set-align="controls.setAlign"
       @clear-cells="controls.clearCells"
-      @exec="controls.execCommand"
+      @run-command="controls.runCommand"
     />
   </template>
 </template>

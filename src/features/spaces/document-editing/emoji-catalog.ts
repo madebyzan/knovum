@@ -2,7 +2,7 @@ import { search } from "fast-fuzzy";
 
 type EmojiCategory = "frequent" | "people" | "nature" | "objects" | "symbols";
 
-export interface EmojiEntry {
+export interface EmojiDescriptor {
   readonly emoji: string;
   readonly shortcode: string;
   readonly category: EmojiCategory;
@@ -94,7 +94,7 @@ const RAW_EMOJIS: readonly EmojiTuple[] = [
   ["✨", "magic", "symbols", ["ai", "generate", "魔法", "生成"]],
 ];
 
-const EMOJI_CATALOG: readonly EmojiEntry[] = RAW_EMOJIS.filter(
+const EMOJI_CATALOG: readonly EmojiDescriptor[] = RAW_EMOJIS.filter(
   (entry, index, list) => list.findIndex((other) => other[1] === entry[1]) === index,
 ).map(([emoji, shortcode, category, keywords]) => ({
   emoji,
@@ -103,7 +103,7 @@ const EMOJI_CATALOG: readonly EmojiEntry[] = RAW_EMOJIS.filter(
   keywords,
 }));
 
-export function filterEmojiCatalog(query: string, limit = 36): readonly EmojiEntry[] {
+export function filterEmojiCatalog(query: string, limit = 36): readonly EmojiDescriptor[] {
   const normalized = query.trim();
   if (!normalized) return EMOJI_CATALOG.slice(0, limit);
   return search(normalized, [...EMOJI_CATALOG], {

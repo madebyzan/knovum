@@ -1,6 +1,6 @@
 import { onBeforeUnmount, shallowRef } from "vue";
 
-export interface TableReorderIndicator {
+interface TableReorderIndicator {
   readonly axis: "row" | "col";
   readonly left: number;
   readonly top: number;

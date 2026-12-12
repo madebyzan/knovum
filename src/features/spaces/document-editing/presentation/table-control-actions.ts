@@ -54,6 +54,6 @@ export function createTableControlActions(
     setTone: (tone: TableCellTone | null) => runAndSync(() => applyTableCellTone(getEditor(), tone)),
     setAlign: (align: TableCellAlignment) => runAndSync(() => applyTableCellAlignment(getEditor(), align)),
     clearCells: () => runAndSync(() => clearTableCells(getEditor())),
-    execCommand: (fn: (editor: Editor) => void) => runAndSync(() => fn(getEditor())),
+    runCommand: (fn: (editor: Editor) => void) => runAndSync(() => fn(getEditor())),
   };
 }

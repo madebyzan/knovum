@@ -3,7 +3,7 @@ import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Suggestion, type SuggestionKeyDownProps, type SuggestionProps } from "@tiptap/suggestion";
 import { shallowRef, type ShallowRef } from "vue";
 
-import { filterEmojiCatalog, type EmojiEntry } from "./emoji-catalog";
+import { filterEmojiCatalog, type EmojiDescriptor } from "./emoji-catalog";
 
 const EMOJI_PLUGIN_KEY = new PluginKey("spaceEmojiSuggestion");
 
@@ -16,7 +16,7 @@ interface EmojiMenuRect {
 interface EmojiMenuState {
   readonly open: boolean;
   readonly query: string;
-  readonly items: readonly EmojiEntry[];
+  readonly items: readonly EmojiDescriptor[];
   readonly selectedIndex: number;
   readonly rect: EmojiMenuRect | null;
 }
@@ -24,7 +24,7 @@ interface EmojiMenuState {
 export interface EmojiSuggestionController {
   readonly state: Readonly<ShallowRef<EmojiMenuState>>;
   selectIndex: (index: number) => void;
-  insertItem: (item: EmojiEntry) => void;
+  insertItem: (item: EmojiDescriptor) => void;
   refreshPosition: () => void;
   close: () => void;
   createExtension: () => Extension;
@@ -50,14 +50,14 @@ function isEmojiTriggerBoundary(before: string): boolean {
 
 export function createEmojiSuggestionController(): EmojiSuggestionController {
   const state = shallowRef<EmojiMenuState>(CLOSED_STATE);
-  let activeProps: SuggestionProps<EmojiEntry> | null = null;
+  let activeProps: SuggestionProps<EmojiDescriptor> | null = null;
 
   function close() {
     activeProps = null;
     state.value = CLOSED_STATE;
   }
 
-  function updateFromSuggestion(props: SuggestionProps<EmojiEntry>) {
+  function updateFromSuggestion(props: SuggestionProps<EmojiDescriptor>) {
     activeProps = props;
     const items = props.items;
     const nextIndex = items.length ? Math.min(state.value.selectedIndex, items.length - 1) : 0;
@@ -76,7 +76,7 @@ export function createEmojiSuggestionController(): EmojiSuggestionController {
     if (rect) state.value = { ...state.value, rect };
   }
 
-  function insertItem(item: EmojiEntry) {
+  function insertItem(item: EmojiDescriptor) {
     const current = activeProps;
     if (!current) return;
     const { editor, range } = current;
@@ -131,7 +131,7 @@ export function createEmojiSuggestionController(): EmojiSuggestionController {
               },
             },
           }),
-          Suggestion<EmojiEntry>({
+          Suggestion<EmojiDescriptor>({
             pluginKey: EMOJI_PLUGIN_KEY,
             editor: this.editor,
             char: ":",
@@ -149,7 +149,7 @@ export function createEmojiSuggestionController(): EmojiSuggestionController {
             }: {
               editor: Editor;
               range: Range;
-              props: EmojiEntry;
+              props: EmojiDescriptor;
             }) => {
               close();
               instance.chain().focus().deleteRange(range).insertContent(`${props.emoji} `).run();

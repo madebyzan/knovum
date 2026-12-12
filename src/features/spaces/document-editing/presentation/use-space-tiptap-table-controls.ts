@@ -107,7 +107,6 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
     if (tableEl !== activeTableEl) bindTableObservers(tableEl);
     activeTableEl = tableEl;
     geometry.value = measureTableGeometry(editor, host, tableEl, hoverVisible.value ? hoverCellEl : null, focusedCellEl);
-    selectedStyle.value = readSelectedCellStyle(editor);
   }
 
   function syncSelectionState() {
@@ -117,6 +116,7 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
       if (!hoverVisible.value) closeMenu();
     } else {
       focusedCellEl = resolveSelectionCell(editor);
+      selectedStyle.value = readSelectedCellStyle(editor);
     }
     remeasureActive();
   }
@@ -186,10 +186,12 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
 
   function activateTableHover(table: HTMLTableElement, cell: HTMLTableCellElement | null) {
     cancelHide();
+    const nextCell = cell ?? hoverCellEl;
+    if (hoverVisible.value && hoveredEdge.value === null && hoverTableEl === table && hoverCellEl === nextCell) return;
     hoveredEdge.value = null;
     hoverVisible.value = true;
     hoverTableEl = table;
-    if (cell) hoverCellEl = cell;
+    hoverCellEl = nextCell;
     scheduleRemeasure();
   }
 
