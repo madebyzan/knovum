@@ -1,6 +1,7 @@
 import { createGlobalState, useEventListener } from "@vueuse/core";
 import { computed, shallowRef, watch } from "vue";
 
+import type { StrictOmit } from "../../../../../../shared/contracts/strict-omit";
 import type { TiptapJsonNode } from "../../../../model/tiptap-document";
 
 interface TextMeasurementInput {
@@ -10,7 +11,7 @@ interface TextMeasurementInput {
   scale: number;
   alignment: string;
 }
-interface Measurement extends Omit<TextMeasurementInput, "content"> {
+interface Measurement extends StrictOmit<TextMeasurementInput, "content"> {
   fontEpoch: number;
   height: number;
 }
@@ -43,7 +44,7 @@ export function useCanvasTextMeasurement(input: () => TextMeasurementInput) {
   };
 }
 
-function sameMeasurementInput(a: Measurement, b: Omit<Measurement, "height">) {
+function sameMeasurementInput(a: Measurement, b: StrictOmit<Measurement, "height">) {
   return (
     a.width === b.width &&
     a.fontSize === b.fontSize &&

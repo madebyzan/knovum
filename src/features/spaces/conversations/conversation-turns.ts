@@ -1,4 +1,5 @@
 import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
+import type { StrictOmit } from "../../../shared/contracts/strict-omit";
 import type { LiveTranscript } from "./conversation-transcript";
 
 /**
@@ -73,7 +74,7 @@ export function conversationTurns({
  */
 export function applyLiveToTurns(
   baseTurns: readonly ConversationTurn[],
-  { activeRunId, live, preparing, producing = true }: Omit<ConversationTurnsInput, "messages">,
+  { activeRunId, live, preparing, producing = true }: StrictOmit<ConversationTurnsInput, "messages">,
 ): ConversationTurn[] {
   const last = baseTurns.at(-1);
   // Only the newest turn can be in flight: a question sent before its run exists has no run id to

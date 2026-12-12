@@ -2,6 +2,7 @@ import type { LocalModelId } from "../../../../shared/contracts/generated/ai/Loc
 import type { CreateSpeechProjectRequest } from "../../../../shared/contracts/generated/spaces/CreateSpeechProjectRequest";
 import type { ProjectOutputConfig } from "../../../../shared/contracts/generated/spaces/ProjectOutputConfig";
 import type { SpeechMediaSource } from "../../../../shared/contracts/generated/spaces/SpeechMediaSource";
+import type { StrictOmit } from "../../../../shared/contracts/strict-omit";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { NodeSpeechProjectType } from "./node-speech";
 
@@ -11,7 +12,9 @@ export function speechProjectInput(
   video?: SpeechMediaSource,
   separationModel?: LocalModelId,
 ):
-  | (Omit<CreateSpeechProjectRequest, "spaceId" | "sourceNodeId"> & { outputConfig: ProjectOutputConfig })
+  | (StrictOmit<CreateSpeechProjectRequest, "spaceId" | "sourceNodeId"> & {
+      outputConfig: ProjectOutputConfig;
+    })
   | undefined {
   const title = [...node.data.title.trim()].slice(0, 200).join("");
   if (projectType === "short_dubbing")

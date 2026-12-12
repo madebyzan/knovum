@@ -1,7 +1,14 @@
 import { ref, type Ref } from "vue";
 
+import type { StrictOmit } from "../../shared/contracts/strict-omit";
 import { getErrorMessage } from "../errors/error-format";
-import type { AppTask } from "./task-model";
+import {
+  isRetryableTask,
+  isRetryableTaskStatus,
+  type AppTask,
+  type NonRunningTaskStatus,
+  type RetryableTaskStatus,
+} from "./task-model";
 
 export type RetryTask = () => Promise<void>;
 export interface RestoreFailedOptions {
@@ -11,7 +18,7 @@ export interface RestoreFailedOptions {
 interface RetryDescriptor {
   run: RetryTask;
   settlement: "automatic" | "external";
-  forStatus: "failed" | "attention";
+  forStatus: RetryableTaskStatus;
 }
 
 interface TaskRetryOptions {
@@ -35,12 +42,7 @@ export function createTaskRetryController({
     if (retryingAll.value) return;
     const allowed = taskIds ? new Set(taskIds) : undefined;
     const targets = tasks.value
-      .filter(
-        (task) =>
-          (!allowed || allowed.has(task.id)) &&
-          (task.status === "failed" || task.status === "attention") &&
-          Boolean(task.retryable),
-      )
+      .filter((task) => (!allowed || allowed.has(task.id)) && isRetryableTask(task))
       .map((task) => task.id);
     if (!targets.length) return;
     retryingAll.value = true;
@@ -55,7 +57,7 @@ export function createTaskRetryController({
   }
 
   function restoreFailed(
-    task: Omit<AppTask, "status">,
+    task: StrictOmit<AppTask, "status">,
     retryTask: RetryTask,
     options: RestoreFailedOptions = {},
   ) {
@@ -72,7 +74,7 @@ export function createTaskRetryController({
 
   function setRetry(taskId: string, retryTask: RetryTask, options: RestoreFailedOptions = {}) {
     const task = tasks.value.find((candidate) => candidate.id === taskId);
-    if (!task || (task.status !== "failed" && task.status !== "attention")) return;
+    if (!task || !isRetryableTaskStatus(task.status)) return;
     retryDescriptorByTaskId.set(taskId, {
       run: retryTask,
       settlement: options.settlement ?? "automatic",
@@ -81,7 +83,7 @@ export function createTaskRetryController({
     task.retryable = true;
   }
 
-  function settle(task: AppTask, status: Exclude<AppTask["status"], "running">) {
+  function settle(task: AppTask, status: NonRunningTaskStatus) {
     observationRetryByTaskId.delete(task.id);
     if (status !== "failed") {
       retryDescriptorByTaskId.delete(task.id);
@@ -132,7 +134,7 @@ export function createTaskRetryController({
   function failRetry(
     taskId: string,
     error: unknown,
-    previousStatus: "failed" | "attention",
+    previousStatus: RetryableTaskStatus,
     settlement: "automatic" | "external",
   ) {
     const current = tasks.value.find((candidate) => candidate.id === taskId);
@@ -156,7 +158,7 @@ export function createTaskRetryController({
     if (task?.status === "attention" && observationRetryByTaskId.has(taskId))
       return retryObservation(taskId, task);
     const retryDescriptor = retryDescriptorByTaskId.get(taskId);
-    if (!task || (task.status !== "failed" && task.status !== "attention") || !retryDescriptor) return;
+    if (!task || !isRetryableTaskStatus(task.status) || !retryDescriptor) return;
     const previousStatus = task.status;
     task.status = "running";
     task.retryable = false;

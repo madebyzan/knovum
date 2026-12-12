@@ -1,4 +1,4 @@
-import { computed, shallowRef, type Ref } from "vue";
+import { computed, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
@@ -12,7 +12,7 @@ import type { LocalModelAvailability } from "../../../../shared/contracts/genera
 import type { ResourcePreparationProgress } from "../../../../shared/contracts/generated/ai/ResourcePreparationProgress";
 import { confirmAction } from "../../../../shared/ui/confirm-action";
 
-export function useLocalModelOperations(model: Readonly<Ref<LocalModelAvailability>>) {
+export function useLocalModelOperations(model: MaybeRefOrGetter<LocalModelAvailability>) {
   const { t } = useI18n();
   const preparation = shallowRef<ReturnType<typeof startResourcePreparation>>();
   const progress = shallowRef<ResourcePreparationProgress>();
@@ -26,7 +26,7 @@ export function useLocalModelOperations(model: Readonly<Ref<LocalModelAvailabili
     operation.value = "select";
     error.value = undefined;
     try {
-      await selectLocalModel(model.value.id);
+      await selectLocalModel(toValue(model).id);
       await invalidateLocalResources();
     } catch (cause) {
       error.value = getErrorMessage(cause);
@@ -40,9 +40,10 @@ export function useLocalModelOperations(model: Readonly<Ref<LocalModelAvailabili
     error.value = undefined;
     progress.value = undefined;
     try {
+      const currentModel = toValue(model);
       const handle = startResourcePreparation(
-        { kind: "model", model: model.value.id },
-        t("settings.ai.localModels.downloading", { name: model.value.name }),
+        { kind: "model", model: currentModel.id },
+        t("settings.ai.localModels.downloading", { name: currentModel.name }),
         (update) => {
           progress.value = update;
         },
@@ -74,15 +75,16 @@ export function useLocalModelOperations(model: Readonly<Ref<LocalModelAvailabili
     operation.value = "remove";
     error.value = undefined;
     try {
+      const currentModel = toValue(model);
       if (
         !(await confirmAction({
-          title: t("settings.ai.localModels.remove.title", { name: model.value.name }),
+          title: t("settings.ai.localModels.remove.title", { name: currentModel.name }),
           description: t("settings.ai.localModels.remove.description"),
           confirmLabel: t("common.remove"),
         }))
       )
         return;
-      await removeLocalModel(model.value.id);
+      await removeLocalModel(currentModel.id);
       await invalidateLocalResources();
     } catch (cause) {
       error.value = getErrorMessage(cause);

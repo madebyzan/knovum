@@ -1,5 +1,5 @@
 import { pickBy } from "es-toolkit";
-import type { Ref } from "vue";
+import { toValue, type MaybeRefOrGetter } from "vue";
 
 import { i18n } from "../../../../../../foundation/i18n/instance";
 import type { ContentFillPreset } from "../../../../model/structure/schema/content-appearance";
@@ -14,7 +14,7 @@ import type { SectionSize } from "./section-frame-size";
 type SectionLayoutSwitches = Partial<Pick<SelectedSection, "autoLayout" | "aspectLocked">>;
 
 interface CanvasStructureSelectionActionsInput {
-  state: Readonly<Ref<CanvasSelectionProductState>>;
+  state: MaybeRefOrGetter<CanvasSelectionProductState>;
   run: (operation: () => Promise<unknown>) => void;
 }
 
@@ -27,7 +27,7 @@ export function createCanvasStructureSelectionActions({ state, run }: CanvasStru
         kind: "section.wrap-selection",
         sectionId: crypto.randomUUID(),
         title: i18n.global.t("spaces.canvas.sections.untitled"),
-        rootIds: state.value.structureNodeIds,
+        rootIds: toValue(state).structureNodeIds,
       }),
     );
   }
@@ -37,24 +37,25 @@ export function createCanvasStructureSelectionActions({ state, run }: CanvasStru
       store.executeSpaceEdit({
         kind: "group.create",
         groupId: crypto.randomUUID(),
-        rootIds: state.value.structureNodeIds,
+        rootIds: toValue(state).structureNodeIds,
         title: i18n.global.t("spaces.canvas.groups.untitled"),
       }),
     );
   }
 
   function dissolveGroup() {
-    run(() => store.executeSpaceEdit({ kind: "group.dissolve", rootIds: state.value.structureNodeIds }));
+    run(() => store.executeSpaceEdit({ kind: "group.dissolve", rootIds: toValue(state).structureNodeIds }));
   }
 
   function fitSection() {
-    const section = state.value.section;
-    if (section && state.value.canFitSection)
+    const currentState = toValue(state);
+    const section = currentState.section;
+    if (section && currentState.canFitSection)
       run(() => store.executeSpaceEdit({ kind: "section.fit", structureNodeId: section.id }));
   }
 
   function toggleSectionCollapsed() {
-    const section = state.value.section;
+    const section = toValue(state).section;
     if (!section) return;
     run(() =>
       store.executeSpaceEdit({
@@ -67,7 +68,8 @@ export function createCanvasStructureSelectionActions({ state, run }: CanvasStru
 
   /** The selected Section, when the selection lets it be edited. */
   function editableSection() {
-    return state.value.canEditSection ? state.value.section : undefined;
+    const currentState = toValue(state);
+    return currentState.canEditSection ? currentState.section : undefined;
   }
 
   function dissolveSection() {

@@ -1,6 +1,6 @@
 import type { Editor } from "@tiptap/vue-3";
 import { useEventListener } from "@vueuse/core";
-import { nextTick, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
+import { nextTick, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -18,8 +18,8 @@ import { isWithinCanvasTextSurface } from "./canvas-text-surface";
 
 interface CanvasTextEditorOptions {
   id: string;
-  data: Readonly<Ref<SpaceCanvasTextPayload>>;
-  interactive: Readonly<Ref<boolean>>;
+  data: MaybeRefOrGetter<SpaceCanvasTextPayload>;
+  interactive: MaybeRefOrGetter<boolean>;
   persist: (nodeId: string, payload: SpaceCanvasTextPayload) => Promise<void>;
 }
 
@@ -32,7 +32,10 @@ export function useCanvasTextEditor(options: CanvasTextEditorOptions) {
   let detachCommit: (() => void) | undefined;
   let savePromise: Promise<void> | undefined;
 
-  watch(options.interactive, (interactive) => (interactive ? void beginEditing() : void leaveEditing()));
+  watch(
+    () => toValue(options.interactive),
+    (interactive) => (interactive ? void beginEditing() : void leaveEditing()),
+  );
   const presenceTarget = () => (editing.value && editor.value ? document : null);
   useEventListener(presenceTarget, "pointerdown", leaveWhenOutside, { capture: true });
   useEventListener(presenceTarget, "focusin", leaveWhenOutside);
@@ -45,7 +48,7 @@ export function useCanvasTextEditor(options: CanvasTextEditorOptions) {
   });
 
   async function beginEditing() {
-    if (editing.value || !options.interactive.value) return;
+    if (editing.value || !toValue(options.interactive)) return;
     editing.value = true;
     const generation = ++editGeneration;
     activateCanvasTextEditor(options.id);
@@ -53,13 +56,14 @@ export function useCanvasTextEditor(options: CanvasTextEditorOptions) {
       import("@tiptap/vue-3"),
       import("../../../../document-editing/tiptap-extensions"),
     ]);
-    if (generation !== editGeneration || !editing.value || !options.interactive.value) return;
+    if (generation !== editGeneration || !editing.value || !toValue(options.interactive)) return;
+    const currentData = toValue(options.data);
     editor.value = new Editor({
-      content: options.data.value.tiptapContent,
+      content: currentData.tiptapContent,
       editable: true,
       extensions: createCanvasTextExtensions(
-        options.data.value.kind === "note" ? t("spaces.editor.note.placeholder") : "",
-        options.data.value.kind,
+        currentData.kind === "note" ? t("spaces.editor.note.placeholder") : "",
+        currentData.kind,
       ),
       editorProps: {
         attributes: { class: "canvas-text-prose w-full outline-none", spellcheck: "true" },
@@ -125,11 +129,12 @@ export function useCanvasTextEditor(options: CanvasTextEditorOptions) {
     try {
       const plainText = instance.getText({ blockSeparator: "\n" });
       const tiptapContent = tiptapContentSchema.parse(instance.getJSON());
+      const currentData = toValue(options.data);
       const data: SpaceCanvasTextPayload = {
-        ...options.data.value,
+        ...currentData,
         title:
           truncateUtf16(plainText.trim().split(/\r?\n/u, 1)[0] ?? "", 80) ||
-          t(`spaces.editor.${options.data.value.kind}.new`),
+          t(`spaces.editor.${currentData.kind}.new`),
         plainText,
         tiptapContent,
       };

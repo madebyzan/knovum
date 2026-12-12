@@ -1,11 +1,11 @@
 import { watchDebounced } from "@vueuse/core";
-import { ref, shallowRef, type Ref } from "vue";
+import { ref, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 
 const DEFAULT_BLOCK_SELECTOR = "p, li, td, h1, h2, h3, h4, blockquote, pre";
 
 /** Shared in-document Cmd/Ctrl+F block finder for prose, Word, Website Reader, and Document views. */
 export function useDomBlockFind(
-  host: Readonly<Ref<HTMLElement | null>>,
+  host: MaybeRefOrGetter<HTMLElement | null>,
   options?: {
     enabled?: () => boolean;
     selector?: string;
@@ -37,7 +37,7 @@ export function useDomBlockFind(
   function runFind(text: string) {
     clearHighlight();
     const needle = text.trim().toLowerCase();
-    const container = host.value;
+    const container = toValue(host);
     if (!needle || !container) return;
     const hits = [...container.querySelectorAll<HTMLElement>(selector)].filter((el) =>
       el.textContent?.toLowerCase().includes(needle),

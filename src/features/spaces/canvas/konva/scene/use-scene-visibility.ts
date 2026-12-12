@@ -1,5 +1,5 @@
 import { useThrottleFn } from "@vueuse/core";
-import { computed, onScopeDispose, shallowRef, watch, type Ref } from "vue";
+import { computed, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
 import type { ProjectedSection } from "../../core/document/structure-scene";
@@ -19,15 +19,15 @@ import { createSceneVisibilityIndex, sceneOverscan, visibleSceneIds } from "./vi
 const SAMPLE_INTERVAL_MS = 80;
 
 interface SceneVisibilityOptions {
-  activeNodeId: Readonly<Ref<string | undefined>>;
+  activeNodeId: MaybeRefOrGetter<string | undefined>;
   camera: CanvasCamera;
-  nodeIds: Readonly<Ref<ReadonlySet<string>>>;
-  relationIds: Readonly<Ref<ReadonlySet<string>>>;
+  nodeIds: MaybeRefOrGetter<ReadonlySet<string>>;
+  relationIds: MaybeRefOrGetter<ReadonlySet<string>>;
   /** Lineage relations the selection explains; other lineage lines stay hidden. */
-  revealedRelationIds: Readonly<Ref<ReadonlySet<string>>>;
-  scene: Readonly<Ref<CanvasScene>>;
-  sections: Readonly<Ref<readonly ProjectedSection[]>>;
-  sectionIds: Readonly<Ref<ReadonlySet<string>>>;
+  revealedRelationIds: MaybeRefOrGetter<ReadonlySet<string>>;
+  scene: MaybeRefOrGetter<CanvasScene>;
+  sections: MaybeRefOrGetter<readonly ProjectedSection[]>;
+  sectionIds: MaybeRefOrGetter<ReadonlySet<string>>;
   /** The culled extent: the stage surface, so a moving host edge never changes what is mounted. */
   size: { width: number; height: number };
 }
@@ -47,25 +47,28 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
   const legibleNodeIds = shallowRef<ReadonlySet<string>>(new Set());
   const culledRelationIds = shallowRef<ReadonlySet<string>>(new Set());
   const selectedRelationIds = computed(() => {
-    const keyByRelationId = options.scene.value.relationKeyByRelationId;
-    return new Set([...options.relationIds.value].flatMap((id) => keyByRelationId.get(id) ?? []));
+    const keyByRelationId = toValue(options.scene).relationKeyByRelationId;
+    return new Set([...toValue(options.relationIds)].flatMap((id) => keyByRelationId.get(id) ?? []));
   });
   const hiddenLineageKeys = computed(() => {
-    const revealed = options.revealedRelationIds.value;
+    const revealed = toValue(options.revealedRelationIds);
     return new Set(
-      options.scene.value.relations
-        .filter(({ lineage, relations }) => lineage && !relations.some(({ id }) => revealed.has(id)))
+      toValue(options.scene)
+        .relations.filter(
+          ({ lineage, relations }) => lineage && !relations.some(({ id }) => revealed.has(id)),
+        )
         .map(({ key }) => key),
     );
   });
   const visibleNodeIds = computed(() => {
     const ids = new Set(culledNodeIds.value);
-    for (const id of options.nodeIds.value) ids.add(id);
+    for (const id of toValue(options.nodeIds)) ids.add(id);
     return ids;
   });
   const visibleContentNodeIds = computed(() => {
     const ids = new Set(admittedContentIds.value);
-    if (options.activeNodeId.value) ids.add(options.activeNodeId.value);
+    const activeNodeId = toValue(options.activeNodeId);
+    if (activeNodeId) ids.add(activeNodeId);
     return ids;
   });
   const visibleRelationIds = computed(() => {
@@ -74,11 +77,12 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
     return ids;
   });
 
-  const visibilityIndex = computed(() =>
-    createSceneVisibilityIndex(
-      options.scene.value.nodes,
-      options.scene.value.relations,
-      options.sections.value.map(({ section, bounds, layout, temporarilyExpanded }) => ({
+  const visibilityIndex = computed(() => {
+    const currentScene = toValue(options.scene);
+    return createSceneVisibilityIndex(
+      currentScene.nodes,
+      currentScene.relations,
+      toValue(options.sections).map(({ section, bounds, layout, temporarilyExpanded }) => ({
         key: section.id,
         bounds: {
           x: bounds.left,
@@ -88,8 +92,8 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
             layout.collapsed && !temporarilyExpanded ? SECTION_HEADER_HEIGHT : bounds.bottom - bounds.top,
         },
       })),
-    ),
-  );
+    );
+  });
 
   let sampled = options.camera.get();
   let disposed = false;
@@ -111,7 +115,12 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
   const admittedContentIds = useContentAdmission(options.camera, legibleNodeIds);
   const scheduleVisibilityUpdate = useThrottleFn(updateVisibility, SAMPLE_INTERVAL_MS, true, true);
   watch(
-    [options.scene, options.sections, () => options.size.width, () => options.size.height],
+    [
+      () => toValue(options.scene),
+      () => toValue(options.sections),
+      () => options.size.width,
+      () => options.size.height,
+    ],
     scheduleVisibilityUpdate,
   );
   const stopObserving = options.camera.observeFrames(scheduleVisibilityUpdate);
@@ -119,13 +128,12 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
     disposed = true;
     stopObserving();
   });
-  const visibleSections = computed(() =>
-    options.sections.value.filter(
+  const visibleSections = computed(() => {
+    const selectedSectionIds = toValue(options.sectionIds);
+    return toValue(options.sections).filter(
       ({ section, temporarilyExpanded }) =>
-        culledSectionIds.value.has(section.id) ||
-        options.sectionIds.value.has(section.id) ||
-        temporarilyExpanded,
-    ),
-  );
+        culledSectionIds.value.has(section.id) || selectedSectionIds.has(section.id) || temporarilyExpanded,
+    );
+  });
   return { selectedRelationIds, visibleContentNodeIds, visibleNodeIds, visibleRelationIds, visibleSections };
 }

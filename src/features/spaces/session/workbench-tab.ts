@@ -1,5 +1,6 @@
 import { uniq } from "es-toolkit";
 
+import type { StrictOmit } from "../../../shared/contracts/strict-omit";
 import type { SpaceSurface } from "./space-surface";
 
 interface WorkbenchTabIdentity {
@@ -44,7 +45,7 @@ export function findSpaceCanvasTab(tabs: readonly SpaceWorkbenchTab[], spaceId: 
   return tabs.find((tab) => tab.kind === "space" && tab.spaceId === spaceId);
 }
 
-export function findEditorTab(tabs: readonly SpaceWorkbenchTab[], target: Omit<SpaceEditorTab, "id">) {
+export function findEditorTab(tabs: readonly SpaceWorkbenchTab[], target: StrictOmit<SpaceEditorTab, "id">) {
   return tabs.find(
     (tab) =>
       isSpaceEditorTab(tab) &&

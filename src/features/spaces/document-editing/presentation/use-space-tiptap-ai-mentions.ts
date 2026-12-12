@@ -1,4 +1,13 @@
-import { computed, nextTick, shallowRef, watch, type ComputedRef, type Ref } from "vue";
+import {
+  computed,
+  nextTick,
+  shallowRef,
+  toValue,
+  watch,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  type Ref,
+} from "vue";
 
 import { findActiveMentionToken, stripMentionToken } from "../tiptap-ai-mention";
 import { filterSpaceAiReferences, type SpaceAiReferenceCandidate } from "../tiptap-space-references";
@@ -7,7 +16,7 @@ interface AiMentionOptions {
   readonly promptText: Ref<string>;
   readonly isStreaming: ComputedRef<boolean>;
   readonly references: () => readonly SpaceAiReferenceCandidate[];
-  readonly inputRef: Readonly<Ref<HTMLInputElement | null>>;
+  readonly inputRef: MaybeRefOrGetter<HTMLInputElement | null>;
   readonly attachReference: (candidate: SpaceAiReferenceCandidate) => void;
 }
 
@@ -29,7 +38,7 @@ export function useSpaceTiptapAiMentions(options: AiMentionOptions) {
   );
 
   function syncCaret() {
-    caretPos.value = options.inputRef.value?.selectionStart ?? options.promptText.value.length;
+    caretPos.value = toValue(options.inputRef)?.selectionStart ?? options.promptText.value.length;
     if (dismissedAt.value !== null && !findActiveMentionToken(options.promptText.value, caretPos.value)) {
       dismissedAt.value = null;
     }
@@ -47,8 +56,9 @@ export function useSpaceTiptapAiMentions(options: AiMentionOptions) {
     options.promptText.value = stripped.text;
     caretPos.value = stripped.caret;
     void nextTick(() => {
-      options.inputRef.value?.focus();
-      options.inputRef.value?.setSelectionRange(stripped.caret, stripped.caret);
+      const input = toValue(options.inputRef);
+      input?.focus();
+      input?.setSelectionRange(stripped.caret, stripped.caret);
     });
   }
 

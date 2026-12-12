@@ -3,6 +3,7 @@ import { useI18n } from "vue-i18n";
 
 import { availableWhen } from "../../../shared/contracts/action-availability";
 import type { AppCommand, CommandCategory } from "../../../shared/contracts/app-command";
+import type { StrictOmit } from "../../../shared/contracts/strict-omit";
 import type { WorkspaceRightSidebarController } from "../../../shared/contracts/workspace-right-sidebar";
 import { CANVAS_REFERENCE_ZOOM } from "../canvas/core/canvas-zoom";
 import { currentSelectionRoots } from "../canvas/core/selection-roots";
@@ -195,7 +196,7 @@ export function useCanvasNavigationCommands(rightSidebar: WorkspaceRightSidebarC
 function command(
   commandId: string,
   title: string,
-  input: Omit<AppCommand, "id" | "title" | "category"> & { category?: CommandCategory },
+  input: StrictOmit<AppCommand, "id" | "title" | "category"> & { category?: CommandCategory },
 ): AppCommand {
   const { category = "canvas", ...commandInput } = input;
   return { id: commandId, title, category, ...commandInput };

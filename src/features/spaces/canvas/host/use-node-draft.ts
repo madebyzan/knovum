@@ -1,9 +1,9 @@
-import { computed, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
+import { computed, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { useNodeOperationDraftsStore } from "../../session/node-operation-drafts-store";
 import { useNodeOperationGate } from "./use-node-operation-gate";
 
-export function useNodeDraft(nodeId: Readonly<Ref<string>>) {
+export function useNodeDraft(nodeId: MaybeRefOrGetter<string>) {
   const gate = useNodeOperationGate();
   const drafts = useNodeOperationDraftsStore();
   const lease = shallowRef<number>();
@@ -13,7 +13,7 @@ export function useNodeDraft(nodeId: Readonly<Ref<string>>) {
   function begin() {
     if (lease.value) return true;
     if (!available.value) return false;
-    lease.value = drafts.begin(nodeId.value);
+    lease.value = drafts.begin(toValue(nodeId));
     return lease.value !== undefined;
   }
 
@@ -22,7 +22,7 @@ export function useNodeDraft(nodeId: Readonly<Ref<string>>) {
     lease.value = undefined;
   }
 
-  watch(nodeId, end);
+  watch(() => toValue(nodeId), end);
   onBeforeUnmount(end);
   return { available, canContinue, begin, end };
 }

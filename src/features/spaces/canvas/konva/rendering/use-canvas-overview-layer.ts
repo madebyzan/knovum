@@ -1,6 +1,6 @@
 import { warn as logWarn } from "@tauri-apps/plugin-log";
 import Konva from "konva";
-import { onScopeDispose, watch, type Ref } from "vue";
+import { onScopeDispose, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
@@ -14,14 +14,14 @@ import type { CanvasSceneNode } from "../scene/canvas-scene";
 import { canvasFocusNodeOpacity } from "../scene/focus-dimming";
 
 interface CanvasOverviewLayerOptions {
-  layer: Readonly<Ref<Konva.Layer | undefined>>;
+  layer: MaybeRefOrGetter<Konva.Layer | undefined>;
   /** The visible nodes that do not show their content, in paint order. */
-  nodes: Readonly<Ref<readonly CanvasSceneNode[]>>;
+  nodes: MaybeRefOrGetter<readonly CanvasSceneNode[]>;
   layoutPreviewByNodeId: () => ReadonlyMap<string, CanvasNodeLayoutV1>;
-  palette: Readonly<Ref<CanvasPalette>>;
-  zoom: Readonly<Ref<number>>;
-  focusNodeIds: Readonly<Ref<ReadonlySet<string>>>;
-  selectedNodeIds: Readonly<Ref<ReadonlySet<string>>>;
+  palette: MaybeRefOrGetter<CanvasPalette>;
+  zoom: MaybeRefOrGetter<number>;
+  focusNodeIds: MaybeRefOrGetter<ReadonlySet<string>>;
+  selectedNodeIds: MaybeRefOrGetter<ReadonlySet<string>>;
 }
 
 interface OverviewDrawing {
@@ -84,8 +84,8 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     const drawn = layout === sceneNode.layout ? sceneNode : { ...sceneNode, layout };
     return {
       sceneNode: drawn,
-      palette: options.palette.value,
-      labelled: canvasOverviewLabelled(drawn, options.zoom.value),
+      palette: toValue(options.palette),
+      labelled: canvasOverviewLabelled(drawn, toValue(options.zoom)),
       source: canvasOverviewImageSource(sceneNode),
     } satisfies OverviewDrawing;
   }
@@ -116,10 +116,11 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
 
   function update(layer: Konva.Layer) {
     const previews = options.layoutPreviewByNodeId();
-    const focusIds = options.focusNodeIds.value;
-    const selectedIds = options.selectedNodeIds.value;
+    const focusIds = toValue(options.focusNodeIds);
+    const selectedIds = toValue(options.selectedNodeIds);
+    const nodes = toValue(options.nodes);
     const drawnIds = new Set<string>();
-    for (const sceneNode of options.nodes.value) {
+    for (const sceneNode of nodes) {
       const drawing = drawingOf(sceneNode, previews);
       const { frame } = drawing.sceneNode.layout;
       refresh(sceneNode.node.id, drawing).group.setAttrs({
@@ -138,23 +139,23 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     }
     reorder(
       layer,
-      options.nodes.value.map(({ node }) => node.id),
+      nodes.map(({ node }) => node.id),
     );
     layer.batchDraw();
   }
 
   watch(
     [
-      options.layer,
-      options.nodes,
+      () => toValue(options.layer),
+      () => toValue(options.nodes),
       () => {
         const previews = options.layoutPreviewByNodeId();
         return previews.size === 0 ? 0 : [...previews.entries()];
       },
-      options.palette,
-      options.zoom,
-      options.focusNodeIds,
-      options.selectedNodeIds,
+      () => toValue(options.palette),
+      () => toValue(options.zoom),
+      () => toValue(options.focusNodeIds),
+      () => toValue(options.selectedNodeIds),
     ],
     ([layer]) => {
       if (layer) update(layer);

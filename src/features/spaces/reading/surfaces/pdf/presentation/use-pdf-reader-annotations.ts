@@ -1,4 +1,4 @@
-import { computed, shallowRef, type ComputedRef, type Ref, type ShallowRef } from "vue";
+import { computed, shallowRef, toValue, type MaybeRefOrGetter, type Ref } from "vue";
 
 import type { InkStroke } from "../../../../../../shared/contracts/generated/spaces/InkStroke";
 import type { SpaceNodeAnnotation } from "../../../../knowledge/annotations/annotation-operations";
@@ -14,10 +14,10 @@ import { usePdfProvenanceOverlay } from "./use-pdf-provenance-overlay";
 import { usePdfSourceLinks, type PdfProvenanceLink } from "./use-pdf-source-links";
 
 export interface PdfReaderAnnotationOptions {
-  viewer: ComputedRef<HTMLDivElement | null>;
+  viewer: MaybeRefOrGetter<HTMLDivElement | null>;
   getNode: () => SpaceCanvasNode | undefined;
   getPassage: () => string | undefined;
-  session: Readonly<ShallowRef<PdfReaderSession | undefined>>;
+  session: MaybeRefOrGetter<PdfReaderSession | undefined>;
   markup: PdfMarkupState;
   sidebarOpen: Ref<boolean>;
   sidebarTab: Ref<"thumbnails" | "highlights">;
@@ -60,13 +60,13 @@ export function usePdfReaderAnnotations(options: PdfReaderAnnotationOptions) {
   }
 
   function jumpLink(link: PdfProvenanceLink) {
-    options.session.value?.navigate(link.page, link.targetKind === "image" ? undefined : link.quote);
+    toValue(options.session)?.navigate(link.page, link.targetKind === "image" ? undefined : link.quote);
   }
 
   function jumpAnnotation(item: SpaceNodeAnnotation) {
     activeAnnotationId.value = item.id;
     if (item.locator.location.kind === "pdf") {
-      options.session.value?.navigate(item.locator.location.page, item.quote || undefined);
+      toValue(options.session)?.navigate(item.locator.location.page, item.quote || undefined);
     }
   }
 

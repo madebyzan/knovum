@@ -1,5 +1,5 @@
 import { error as logError } from "@tauri-apps/plugin-log";
-import { computed, onMounted, onUnmounted, watch, watchEffect, type Ref } from "vue";
+import { computed, onMounted, onUnmounted, toValue, watch, watchEffect, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { bindCommandShortcuts, commandShortcutSignature } from "../../foundation/commands/command-shortcuts";
@@ -17,8 +17,8 @@ import { createShellCommands } from "./commands";
 
 interface ShellCommandControllerOptions {
   workspace: WorkspaceDefinition;
-  workspaceActive: Readonly<Ref<boolean>>;
-  workspaceCommands: Readonly<Ref<readonly AppCommand[]>>;
+  workspaceActive: MaybeRefOrGetter<boolean>;
+  workspaceCommands: MaybeRefOrGetter<readonly AppCommand[]>;
   openCommandPalette: () => void;
   openSettings: (pane?: string) => void;
   openShortcuts: () => void;
@@ -41,8 +41,8 @@ export function useShellCommands(options: ShellCommandControllerOptions) {
   }
 
   const commands = computed(() =>
-    createShellCommands(options.workspace, options.workspaceActive.value, {
-      workspaceCommands: options.workspaceCommands.value,
+    createShellCommands(options.workspace, toValue(options.workspaceActive), {
+      workspaceCommands: toValue(options.workspaceCommands),
       actions: {
         openCommandPalette: options.openCommandPalette,
         openSettings: () => options.openSettings(),

@@ -6,19 +6,20 @@ import type { DeleteNodeAnnotationRequest } from "../../../../shared/contracts/g
 import type { ListNodeAnnotationsRequest } from "../../../../shared/contracts/generated/spaces/ListNodeAnnotationsRequest";
 import type { NodeAnnotation } from "../../../../shared/contracts/generated/spaces/NodeAnnotation";
 import type { UpdateNodeAnnotationRequest } from "../../../../shared/contracts/generated/spaces/UpdateNodeAnnotationRequest";
+import type { StrictOmit } from "../../../../shared/contracts/strict-omit";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 
-export type SpaceNodeAnnotation = Omit<NodeAnnotation, "locator"> & {
+export type SpaceNodeAnnotation = StrictOmit<NodeAnnotation, "locator"> & {
   locator: KnowledgeLocator;
 };
 
-export interface CreateSpaceAnnotationInput extends Omit<CreateNodeAnnotationRequest, "locator"> {
+export interface CreateSpaceAnnotationInput extends StrictOmit<CreateNodeAnnotationRequest, "locator"> {
   kind: AnnotationKind;
   locator: KnowledgeLocator;
   style: AnnotationStyle;
 }
 
-export interface UpdateSpaceAnnotationInput extends Omit<
+export interface UpdateSpaceAnnotationInput extends StrictOmit<
   UpdateNodeAnnotationRequest,
   "body" | "style" | "promotedNodeId"
 > {

@@ -1,5 +1,5 @@
 import { storeToRefs } from "pinia";
-import { computed, inject, type Ref } from "vue";
+import { computed, inject, toValue, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { enrichmentProjectionKey } from "../../../../enrichment/enrichment-projection-key";
@@ -21,7 +21,10 @@ function isActionableStatus(status: string): status is ActionableEnrichmentStatu
   return status in ACTIONABLE_STATUS_RANK;
 }
 
-export function useCanvasNodeStatus(nodeId: Readonly<Ref<string>>, data: Readonly<Ref<SpaceNodePayload>>) {
+export function useCanvasNodeStatus(
+  nodeId: MaybeRefOrGetter<string>,
+  data: MaybeRefOrGetter<SpaceNodePayload>,
+) {
   const { t } = useI18n();
   const spaceStore = useSpaceStore();
   const { activeSpaceId, mediaAnalysisIds } = storeToRefs(spaceStore);
@@ -30,9 +33,10 @@ export function useCanvasNodeStatus(nodeId: Readonly<Ref<string>>, data: Readonl
   const imageEditSession = useImageEditSessionStore();
 
   const enrichment = computed(() => {
+    const currentNodeId = toValue(nodeId);
     let best: { job: (typeof enrichmentJobs.value)[number]["job"]; rank: number } | undefined;
     for (const { job } of enrichmentJobs.value) {
-      if (job.spaceId !== activeSpaceId.value || job.nodeId !== nodeId.value) continue;
+      if (job.spaceId !== activeSpaceId.value || job.nodeId !== currentNodeId) continue;
       if (!isActionableStatus(job.status)) continue;
       const rank = ACTIONABLE_STATUS_RANK[job.status];
       if (!best || rank < best.rank) best = { job, rank };
@@ -49,17 +53,21 @@ export function useCanvasNodeStatus(nodeId: Readonly<Ref<string>>, data: Readonl
       : "",
   );
 
-  const work = computed(() =>
-    canvasNodeWork(data.value, {
-      mediaAnalysis: mediaAnalysisIds.value.includes(nodeId.value) && !enrichment.value,
-      imageEditApplying: imageEditSession.applying && imageEditSession.active?.nodeId === nodeId.value,
-    }),
-  );
+  const work = computed(() => {
+    const currentNodeId = toValue(nodeId);
+    return canvasNodeWork(toValue(data), {
+      mediaAnalysis: mediaAnalysisIds.value.includes(currentNodeId) && !enrichment.value,
+      imageEditApplying: imageEditSession.applying && imageEditSession.active?.nodeId === currentNodeId,
+    });
+  });
   const workLabel = computed(() => (work.value ? t(work.value.labelKey) : ""));
 
-  const openedInEditor = computed(() =>
-    spaceStore.editorTabs.some((tab) => tab.spaceId === activeSpaceId.value && tab.nodeId === nodeId.value),
-  );
+  const openedInEditor = computed(() => {
+    const currentNodeId = toValue(nodeId);
+    return spaceStore.editorTabs.some(
+      (tab) => tab.spaceId === activeSpaceId.value && tab.nodeId === currentNodeId,
+    );
+  });
 
   return {
     enrichment,

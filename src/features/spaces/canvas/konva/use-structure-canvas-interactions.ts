@@ -1,4 +1,4 @@
-import { computed, shallowRef, type Ref } from "vue";
+import { computed, shallowRef, toValue, type MaybeRefOrGetter, type Ref } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
@@ -11,7 +11,7 @@ interface StructureCanvasInteractionOptions {
   events: CanvasHostEvents;
   clearSelection(): void;
   setStructureSelection(structureNodeIds: readonly string[]): void;
-  scene: Readonly<Ref<StructureScene>>;
+  scene: MaybeRefOrGetter<StructureScene>;
   snapshot(): SpaceEditSnapshot;
   temporarilyExpandedSectionId: Ref<string | undefined>;
 }
@@ -26,7 +26,8 @@ export function useStructureCanvasInteractions(options: StructureCanvasInteracti
   const renameTarget = computed(() => {
     const structureNodeId = renameStructureNodeId.value;
     if (!structureNodeId) return undefined;
-    const container = [...options.scene.value.sections, ...options.scene.value.groups].find(
+    const currentScene = toValue(options.scene);
+    const container = [...currentScene.sections, ...currentScene.groups].find(
       (candidate) => ("section" in candidate ? candidate.section.id : candidate.group.id) === structureNodeId,
     );
     if (!container) return undefined;

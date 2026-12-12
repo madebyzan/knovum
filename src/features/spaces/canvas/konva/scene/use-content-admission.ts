@@ -1,5 +1,5 @@
 import { useRafFn } from "@vueuse/core";
-import { onScopeDispose, shallowRef, watch, type Ref } from "vue";
+import { onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasCamera } from "../viewport/canvas-camera";
 import { admitVisibleIds, CONTENT_MOUNT_BUDGET } from "./visibility-admission";
@@ -12,12 +12,12 @@ import { admitVisibleIds, CONTENT_MOUNT_BUDGET } from "./visibility-admission";
  * camera settles the frame is free again and the remaining target is admitted at once, which is also why
  * opening a space or editing the scene mounts its content without a stagger.
  */
-export function useContentAdmission(camera: CanvasCamera, target: Readonly<Ref<ReadonlySet<string>>>) {
-  const admitted = shallowRef<ReadonlySet<string>>(target.value);
+export function useContentAdmission(camera: CanvasCamera, target: MaybeRefOrGetter<ReadonlySet<string>>) {
+  const admitted = shallowRef<ReadonlySet<string>>(toValue(target));
   let moving = false;
 
   function admit(budget: number) {
-    const next = admitVisibleIds(admitted.value, target.value, budget);
+    const next = admitVisibleIds(admitted.value, toValue(target), budget);
     if (next) admitted.value = next.ids;
     return next?.pending ?? false;
   }
@@ -29,7 +29,10 @@ export function useContentAdmission(camera: CanvasCamera, target: Readonly<Ref<R
     { immediate: false },
   );
 
-  watch(target, () => (moving ? drainRaf.resume() : void admit(target.value.size)));
+  watch(
+    () => toValue(target),
+    (currentTarget) => (moving ? drainRaf.resume() : void admit(currentTarget.size)),
+  );
   const stopFrames = camera.observeFrames(() => {
     moving = true;
     drainRaf.resume();
@@ -37,7 +40,7 @@ export function useContentAdmission(camera: CanvasCamera, target: Readonly<Ref<R
   const stopSettled = camera.observeSettled(() => {
     moving = false;
     drainRaf.pause();
-    admit(target.value.size);
+    admit(toValue(target).size);
   });
   onScopeDispose(() => {
     stopFrames();

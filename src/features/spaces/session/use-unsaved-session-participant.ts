@@ -1,10 +1,10 @@
-import { onMounted, onUnmounted, shallowRef, type Ref } from "vue";
+import { onMounted, onUnmounted, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 
 import { ApplicationLeaveCancelled } from "../../../shared/contracts/application-leave";
 import { registerSpaceSessionParticipant } from "./session-participants";
 
 interface UnsavedSessionParticipantOptions {
-  dirty: Readonly<Ref<boolean>>;
+  dirty: MaybeRefOrGetter<boolean>;
   save: () => Promise<boolean>;
   discard?: () => void;
   leaveClean?: () => void;
@@ -21,7 +21,7 @@ export function useUnsavedSessionParticipant(options: UnsavedSessionParticipantO
   async function prepareLeave() {
     deferredCleanup = undefined;
     await options.beforeLeave?.();
-    if (!options.dirty.value) {
+    if (!toValue(options.dirty)) {
       deferredCleanup = options.leaveClean;
       return;
     }

@@ -1,6 +1,6 @@
 import type Konva from "konva";
 import { Konva as konvaGlobal } from "konva/lib/Global";
-import { onScopeDispose, watch, type Ref } from "vue";
+import { onScopeDispose, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import { CanvasRenderLayer } from "../rendering/canvas-render-layer";
@@ -29,8 +29,8 @@ function applyTransform(node: Konva.Stage, value: CanvasViewport) {
  */
 export function useCameraStage(
   camera: CanvasCamera,
-  stage: Readonly<Ref<Konva.Stage | undefined>>,
-  panning: Readonly<Ref<boolean>>,
+  stage: MaybeRefOrGetter<Konva.Stage | undefined>,
+  panning: MaybeRefOrGetter<boolean>,
 ) {
   let owningRenderLoop = false;
   let hitSuspended = false;
@@ -39,7 +39,7 @@ export function useCameraStage(
     if (owningRenderLoop) return;
     owningRenderLoop = true;
     konvaGlobal.autoDrawEnabled = false;
-    if (!panning.value) return;
+    if (!toValue(panning)) return;
     hitSuspended = true;
     node.listening(false);
   }
@@ -47,16 +47,17 @@ export function useCameraStage(
   function release() {
     owningRenderLoop = false;
     konvaGlobal.autoDrawEnabled = true;
-    for (const layer of stage.value?.getLayers() ?? []) {
+    const node = toValue(stage);
+    for (const layer of node?.getLayers() ?? []) {
       if (layer instanceof CanvasRenderLayer) layer.setCameraOwned(false);
     }
     if (!hitSuspended) return;
     hitSuspended = false;
-    stage.value?.listening(true);
+    node?.listening(true);
   }
 
   function drawFrame(value: CanvasViewport) {
-    const node = stage.value;
+    const node = toValue(stage);
     if (!node) return;
     engage(node);
     for (const layer of node.getLayers()) {
@@ -71,7 +72,7 @@ export function useCameraStage(
 
   function drawSettled(value: CanvasViewport) {
     release();
-    const node = stage.value;
+    const node = toValue(stage);
     if (!node) return;
     applyTransform(node, value);
     for (const layer of node.getLayers()) layer.draw();
@@ -79,7 +80,11 @@ export function useCameraStage(
 
   const stopFrames = camera.observeFrames(drawFrame);
   const stopSettled = camera.observeSettled(drawSettled);
-  watch(stage, (node) => node && drawSettled(camera.get()), { immediate: true });
+  watch(
+    () => toValue(stage),
+    (node) => node && drawSettled(camera.get()),
+    { immediate: true },
+  );
   onScopeDispose(() => {
     stopFrames();
     stopSettled();

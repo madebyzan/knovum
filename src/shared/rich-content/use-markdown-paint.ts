@@ -1,6 +1,6 @@
 import { useMutationObserver } from "@vueuse/core";
 import type { MarkdownIt } from "markdown-it";
-import { onScopeDispose, shallowRef, watchEffect, type ShallowRef } from "vue";
+import { onScopeDispose, shallowRef, toValue, watchEffect, type MaybeRefOrGetter } from "vue";
 
 import {
   createMarkdownRenderer,
@@ -40,7 +40,7 @@ function hasUnclosedCodeFence(markdown: string): boolean {
  * whole document would place them, so the content stylesheet applies unchanged.
  */
 export function useMarkdownPaint(
-  root: Readonly<ShallowRef<HTMLElement | null>>,
+  root: MaybeRefOrGetter<HTMLElement | null>,
   source: () => MarkdownSource,
   options: MarkdownRendererOptions = {},
 ) {
@@ -63,7 +63,7 @@ export function useMarkdownPaint(
   useMutationObserver(
     () => (hasMermaid.value ? document.documentElement : null),
     () => {
-      const element = root.value;
+      const element = toValue(root);
       if (element) void hydrateRichPreviewContainer(element);
     },
     { attributes: true, attributeFilter: ["data-theme"] },
@@ -88,7 +88,7 @@ export function useMarkdownPaint(
 
   watchEffect(
     () => {
-      const element = root.value;
+      const element = toValue(root);
       const next = source();
       if (!element) return;
       // Citation and WikiLink resolution markers repaint all blocks when their lookup tables change.
@@ -104,6 +104,7 @@ export function useMarkdownPaint(
   );
 
   onScopeDispose(() => {
-    if (root.value) cleanupRichPreviewContainer(root.value);
+    const element = toValue(root);
+    if (element) cleanupRichPreviewContainer(element);
   });
 }

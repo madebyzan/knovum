@@ -1,14 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DraftVoiceCandidateRequest } from "../../../../shared/contracts/generated/spaces/DraftVoiceCandidateRequest";
 import type { RunObservation } from "../../../../shared/contracts/generated/spaces/RunObservation";
-import { useVoiceCandidateSubmission } from "../../use-voice-candidate-submission";
+import {
+  useVoiceCandidateSubmission,
+  type VoiceCandidateDraftInput,
+} from "../../use-voice-candidate-submission";
 import { runningRun, voiceHost } from "../support/voice-candidate-host";
 
 /** Submitting a candidate draft and settling its run. */
 export function submissionScenarios() {
   describe("voice candidate submission", () => {
-    const input: Omit<DraftVoiceCandidateRequest, "requestId"> = {
+    const input: VoiceCandidateDraftInput = {
       model: "voxCpm2",
       language: "en",
       text: "Example",

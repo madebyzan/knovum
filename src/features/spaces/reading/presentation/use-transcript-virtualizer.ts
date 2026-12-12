@@ -1,5 +1,5 @@
 import { observeElementRect, useVirtualizer, type Rect, type Virtualizer } from "@tanstack/vue-virtual";
-import { computed, watch, type ComponentPublicInstance, type ComputedRef, type Ref } from "vue";
+import { computed, toValue, watch, type ComponentPublicInstance, type MaybeRefOrGetter } from "vue";
 
 import type { SpaceTranscriptSegment } from "../../model/media/transcript";
 
@@ -13,19 +13,22 @@ function observeNonEmptyElementRect(
 }
 
 export function useTranscriptVirtualizer(
-  scroller: Readonly<Ref<HTMLDivElement | null>>,
-  segments: ComputedRef<readonly SpaceTranscriptSegment[]>,
+  scroller: MaybeRefOrGetter<HTMLDivElement | null>,
+  segments: MaybeRefOrGetter<readonly SpaceTranscriptSegment[]>,
 ) {
   const virtualizer = useVirtualizer<HTMLDivElement, Element>(
-    computed(() => ({
-      count: segments.value.length,
-      getScrollElement: () => scroller.value,
-      getItemKey: (index: number) => segments.value[index]?.id ?? index,
-      estimateSize: () => 52,
-      overscan: 8,
-      initialRect: { width: 600, height: 800 },
-      observeElementRect: observeNonEmptyElementRect,
-    })),
+    computed(() => {
+      const items = toValue(segments);
+      return {
+        count: items.length,
+        getScrollElement: () => toValue(scroller),
+        getItemKey: (index: number) => items[index]?.id ?? index,
+        estimateSize: () => 52,
+        overscan: 8,
+        initialRect: { width: 600, height: 800 },
+        observeElementRect: observeNonEmptyElementRect,
+      };
+    }),
   );
   const rows = computed(() => virtualizer.value.getVirtualItems());
   const totalSize = computed(() => virtualizer.value.getTotalSize());
@@ -36,7 +39,7 @@ export function useTranscriptVirtualizer(
   });
 
   function syncScrollOffset() {
-    const element = scroller.value;
+    const element = toValue(scroller);
     const instance = virtualizer.value;
     if (!element) {
       if (instance.scrollOffset) instance.scrollOffset = 0;
@@ -48,7 +51,7 @@ export function useTranscriptVirtualizer(
   }
 
   function resetScroll() {
-    const element = scroller.value;
+    const element = toValue(scroller);
     if (element) element.scrollTop = 0;
     const instance = virtualizer.value;
     instance.scrollOffset = 0;
@@ -61,7 +64,7 @@ export function useTranscriptVirtualizer(
   }
 
   watch(
-    [segments, scroller],
+    [() => toValue(segments), () => toValue(scroller)],
     () => {
       syncScrollOffset();
       virtualizer.value.measure();
@@ -76,7 +79,7 @@ export function useTranscriptVirtualizer(
   }
 
   function scrollToSegment(startMs: number, block: ScrollLogicalPosition) {
-    const index = segments.value.findIndex((segment) => segment.startMs === startMs);
+    const index = toValue(segments).findIndex((segment) => segment.startMs === startMs);
     if (index < 0) return;
     virtualizer.value.scrollToIndex(index, {
       align: block === "center" ? "center" : "start",

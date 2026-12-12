@@ -2,6 +2,7 @@ import { readonly, shallowRef } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { CreateSpeechProjectRequest } from "../../../../shared/contracts/generated/spaces/CreateSpeechProjectRequest";
+import type { StrictOmit } from "../../../../shared/contracts/strict-omit";
 import { createSpeechProject, getSpeechProject } from "./speech-project-ipc";
 
 interface ProjectCreationOwner {
@@ -20,7 +21,7 @@ export function useSpeechProjectCreation(owner: ProjectCreationOwner) {
     return operation === operationEpoch && owner.isCurrent(spaceId, epoch);
   }
 
-  async function add(input: Omit<CreateSpeechProjectRequest, "spaceId" | "sourceNodeId">) {
+  async function add(input: StrictOmit<CreateSpeechProjectRequest, "spaceId" | "sourceNodeId">) {
     if (creating.value) return;
     const operation = ++operationEpoch;
     const spaceId = owner.activeSpaceId();

@@ -8,6 +8,7 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
+import { assertNever } from "../../../../shared/contracts/exhaustive";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiProgress from "../../../../shared/ui/UiProgress.vue";
@@ -39,8 +40,11 @@ const statusLabel = computed(() => {
       return t("spaces.knowledge.index.current");
     case "unbuilt":
       return t("spaces.knowledge.index.unbuilt");
-    default:
+    case "empty":
+    case "incomplete":
       return t("spaces.knowledge.index.incomplete", { count: reading.value.pending });
+    default:
+      return assertNever(reading.value.condition, "KnowledgeIndexCondition");
   }
 });
 const actionLabel = computed(() =>

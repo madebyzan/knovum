@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/vue-query";
-import { computed, type Ref } from "vue";
+import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
 import type { ExportTarget } from "./target";
 
@@ -8,20 +8,21 @@ import type { ExportTarget } from "./target";
  * Nothing is asked of the engine while the menu stays closed.
  */
 export function useExportFormats(
-  target: Readonly<Ref<ExportTarget | undefined>>,
-  open: Readonly<Ref<boolean>>,
+  target: MaybeRefOrGetter<ExportTarget | undefined>,
+  open: MaybeRefOrGetter<boolean>,
 ) {
   return useQuery(
-    computed(() =>
-      queryOptions({
-        queryKey: ["spaces", "export-formats", target.value?.key ?? "none"] as const,
-        queryFn: () => target.value?.formats() ?? { formats: [], unavailable: null },
-        enabled: open.value && target.value !== undefined,
+    computed(() => {
+      const currentTarget = toValue(target);
+      return queryOptions({
+        queryKey: ["spaces", "export-formats", currentTarget?.key ?? "none"] as const,
+        queryFn: () => currentTarget?.formats() ?? { formats: [], unavailable: null },
+        enabled: toValue(open) && currentTarget !== undefined,
         staleTime: 0,
         retry: false,
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,
-      }),
-    ),
+      });
+    }),
   );
 }

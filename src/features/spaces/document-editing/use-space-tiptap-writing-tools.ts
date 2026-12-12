@@ -1,5 +1,5 @@
 import type { Editor } from "@tiptap/vue-3";
-import { computed, onScopeDispose, readonly, watch, type Ref } from "vue";
+import { computed, onScopeDispose, readonly, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -27,7 +27,7 @@ import {
 } from "./tiptap-writing-text";
 
 export function useSpaceTiptapWritingTools(
-  editor: Readonly<Ref<Editor | undefined>>,
+  editor: MaybeRefOrGetter<Editor | undefined>,
   options: WritingToolsOptions = {},
 ) {
   const { t } = useI18n();
@@ -39,8 +39,10 @@ export function useSpaceTiptapWritingTools(
     TRANSLATION_TARGETS.map((target) => [target, t(LABEL_KEY_BY_TRANSLATION_TARGET[target])] as const),
   );
   const onError = (description: string) => toast.error(t("spaces.richtext.ai.failed"), { description });
-  const idleEditor = () =>
-    !state.getActiveJob() && editor.value && !editor.value.isDestroyed ? editor.value : undefined;
+  const idleEditor = () => {
+    const instance = toValue(editor);
+    return !state.getActiveJob() && instance && !instance.isDestroyed ? instance : undefined;
+  };
 
   async function cancel() {
     const job = state.releaseJob(state.phase.value !== "review");
@@ -56,11 +58,11 @@ export function useSpaceTiptapWritingTools(
   };
   function discard() {
     cancelQuietly();
-    state.reset(editor.value);
+    state.reset(toValue(editor));
     lastExecution = undefined;
   }
   watch(
-    editor,
+    () => toValue(editor),
     (instance, _previous, cleanup) => {
       discard();
       if (!instance) return;
@@ -72,8 +74,8 @@ export function useSpaceTiptapWritingTools(
   onScopeDispose(cancelQuietly);
 
   function openPrompt(explicitRange?: { from: number; to: number }) {
-    if (editor.value && !editor.value.isDestroyed && editor.value.isEditable)
-      state.openPrompt(editor.value, explicitRange);
+    const instance = toValue(editor);
+    if (instance && !instance.isDestroyed && instance.isEditable) state.openPrompt(instance, explicitRange);
   }
   async function run(action: EditorTransformAction, params: RunTransformParams = {}) {
     const instance = idleEditor();
@@ -129,8 +131,9 @@ export function useSpaceTiptapWritingTools(
     });
   }
   function commitResult(apply: (instance: Editor, source: TransformSource) => boolean) {
-    if (!editor.value || !state.activeSource.value || !state.draftText.value.trim()) return;
-    if (!apply(editor.value, state.activeSource.value)) toast.error(t("spaces.richtext.ai.applyFailed"));
+    const instance = toValue(editor);
+    if (!instance || !state.activeSource.value || !state.draftText.value.trim()) return;
+    if (!apply(instance, state.activeSource.value)) toast.error(t("spaces.richtext.ai.applyFailed"));
     else discard();
   }
   return {

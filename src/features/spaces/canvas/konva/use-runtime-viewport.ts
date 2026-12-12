@@ -1,4 +1,4 @@
-import type { Ref } from "vue";
+import type { MaybeRefOrGetter } from "vue";
 
 import type { CanvasSurfaceProps } from "../core/contracts/canvas-surface";
 import type { CanvasDocumentModel } from "./document/canvas-document-model";
@@ -6,7 +6,7 @@ import { useStageViewport } from "./viewport/use-stage-viewport";
 
 export function useRuntimeViewport(
   props: CanvasSurfaceProps,
-  host: Readonly<Ref<HTMLElement | null>>,
+  host: MaybeRefOrGetter<HTMLElement | null>,
   model: CanvasDocumentModel,
 ) {
   const viewport = useStageViewport({

@@ -1,4 +1,4 @@
-import { computed, type Ref } from "vue";
+import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
 import { internalLineageRelationIds, lineageRelationIds } from "../../../model/relations/lineage";
 import type { SpaceRelation } from "../../../model/relations/relation";
@@ -8,9 +8,9 @@ import { contentNodeIdsWithin } from "../../../model/structure/structure-queries
 interface RevealedLineageOptions {
   relations: () => readonly SpaceRelation[];
   focusNodeIds: () => readonly string[];
-  nodeIds: Readonly<Ref<ReadonlySet<string>>>;
-  structureNodeIds: Readonly<Ref<ReadonlySet<string>>>;
-  structureIndex: Readonly<Ref<StructureIndex>>;
+  nodeIds: MaybeRefOrGetter<ReadonlySet<string>>;
+  structureNodeIds: MaybeRefOrGetter<ReadonlySet<string>>;
+  structureIndex: MaybeRefOrGetter<StructureIndex>;
 }
 
 /**
@@ -21,10 +21,10 @@ interface RevealedLineageOptions {
  */
 export function useRevealedLineage(options: RevealedLineageOptions) {
   return computed(() => {
-    const index = options.structureIndex.value;
+    const index = toValue(options.structureIndex);
     // The selection is reconciled with the structure after it changes, so read what still exists.
-    const roots = [...options.structureNodeIds.value].filter((id) => index.structureById.has(id));
-    const contentIds = [...options.nodeIds.value, ...contentNodeIdsWithin(roots, index)];
+    const roots = [...toValue(options.structureNodeIds)].filter((id) => index.structureById.has(id));
+    const contentIds = [...toValue(options.nodeIds), ...contentNodeIdsWithin(roots, index)];
     const relations = options.relations();
     const revealed = new Set(lineageRelationIds(relations, contentIds));
     const focusIds = options.focusNodeIds();

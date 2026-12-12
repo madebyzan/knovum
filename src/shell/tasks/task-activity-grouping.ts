@@ -1,8 +1,14 @@
 import { groupBy, mean } from "es-toolkit";
 
-import type { AppTask, TaskStatus } from "../../foundation/tasks/task-model";
+import {
+  isCancellableTask,
+  isDismissibleTask,
+  isResolvableTask,
+  isRetryableTask,
+  type AppTask,
+  type TaskStatus,
+} from "../../foundation/tasks/task-model";
 import type { TaskReference } from "../../shared/contracts/task-reference";
-import { canCancelTask, canDismissTask } from "./task-presentation";
 
 interface SingleTaskActivity {
   kind: "single";
@@ -36,18 +42,6 @@ function taskGroupKey(task: AppTask): string {
   return [task.producer ?? "", task.scope?.kind ?? "", task.scope?.id ?? "", task.title, task.status].join(
     "\u001f",
   );
-}
-
-function isCancellableTask(task: AppTask): boolean {
-  return canCancelTask(task.status) && Boolean(task.cancellable);
-}
-
-function isRetryableTask(task: AppTask): boolean {
-  return (task.status === "failed" || task.status === "attention") && Boolean(task.retryable);
-}
-
-function isResolvableTask(task: AppTask): boolean {
-  return task.status === "attention" && Boolean(task.resolvable);
 }
 
 function firstStatusMessage(tasks: readonly AppTask[]): string | undefined {
@@ -85,7 +79,7 @@ function summarizeGroup(
     taskIds: bucket.map((task) => task.id),
     cancellableTaskIds: bucket.filter(isCancellableTask).map((task) => task.id),
     retryableTaskIds: bucket.filter(isRetryableTask).map((task) => task.id),
-    dismissibleTaskIds: bucket.filter(canDismissTask).map((task) => task.id),
+    dismissibleTaskIds: bucket.filter(isDismissibleTask).map((task) => task.id),
     resolvableTaskId: bucket.find(isResolvableTask)?.id,
     expanded,
   };

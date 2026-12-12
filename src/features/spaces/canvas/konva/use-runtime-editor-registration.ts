@@ -1,5 +1,5 @@
 import type Konva from "konva";
-import type { Ref } from "vue";
+import { toValue, type MaybeRefOrGetter, type Ref } from "vue";
 import type { VueKonvaRef } from "vue-konva/core";
 
 import type { CanvasPoint } from "../core/contracts/canvas-editor-port";
@@ -21,17 +21,17 @@ interface RuntimeEditorRegistrationOptions {
   suspendInteraction(): void;
   gestures: ReturnType<typeof createCanvasGestureSession>;
   nudgeSelection(offset: CanvasPoint): Promise<void>;
-  host: Readonly<Ref<HTMLElement | null>>;
-  layouts: Readonly<Ref<readonly CanvasNodeLayoutV1[]>>;
+  host: MaybeRefOrGetter<HTMLElement | null>;
+  layouts: MaybeRefOrGetter<readonly CanvasNodeLayoutV1[]>;
   model: CanvasDocumentModel;
-  palette: Readonly<Ref<CanvasPalette>>;
+  palette: MaybeRefOrGetter<CanvasPalette>;
   pointer: ReturnType<typeof usePointerInteractions>;
   projections: ReturnType<typeof useCanvasSceneProjections>;
   props: CanvasSurfaceProps;
-  scene: Readonly<Ref<CanvasScene>>;
+  scene: MaybeRefOrGetter<CanvasScene>;
   selection: ReturnType<typeof useCanvasSelection>;
   stage: Ref<Konva.Stage | undefined>;
-  stageComponent: Readonly<Ref<VueKonvaRef<Konva.Stage> | null>>;
+  stageComponent: MaybeRefOrGetter<VueKonvaRef<Konva.Stage> | null>;
   viewport: ReturnType<typeof useStageViewport>;
 }
 
@@ -46,13 +46,13 @@ export function useRuntimeEditorRegistration(options: RuntimeEditorRegistrationO
     layouts: options.layouts,
     lockedNodeIds: () => options.projections.lockedNodeIds.value,
     model: options.model,
-    nodeById: (nodeId) => options.scene.value.nodesById.get(nodeId)?.node,
+    nodeById: (nodeId) => toValue(options.scene).nodesById.get(nodeId)?.node,
     runFrameMutation: options.gestures.runFrameMutation,
     nudgeSelection: options.nudgeSelection,
     nodes: () => props.sceneInput.nodes,
-    palette: () => options.palette.value,
+    palette: () => toValue(options.palette),
     relations: () => props.sceneInput.relations,
-    scene: () => options.scene.value,
+    scene: () => toValue(options.scene),
     relationBoundsById: () => options.projections.relationBoundsById.value,
     pastePoint: () =>
       canvasPastePoint(
@@ -63,7 +63,7 @@ export function useRuntimeEditorRegistration(options: RuntimeEditorRegistrationO
     selection: options.selection,
     snapshot: () => props.sceneInput.editSnapshot,
     structureBoundsById: () => options.projections.structureBoundsById.value,
-    selectableNodeIds: () => options.scene.value.nodes.map(({ node }) => node.id),
+    selectableNodeIds: () => toValue(options.scene).nodes.map(({ node }) => node.id),
     stage: options.stage,
     stageComponent: options.stageComponent,
     viewport: options.viewport,

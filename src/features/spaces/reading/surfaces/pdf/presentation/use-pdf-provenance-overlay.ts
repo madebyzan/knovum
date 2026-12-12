@@ -1,4 +1,4 @@
-import { computed, watch, type ComputedRef, type Ref } from "vue";
+import { computed, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { PdfProvenanceLink } from "./use-pdf-source-links";
 
@@ -34,14 +34,14 @@ function buildMarkElement(
  * Clicking any painted highlight reveals and selects the linked Knowledge Node on the Canvas.
  */
 export function usePdfProvenanceOverlay(
-  viewerRef: Readonly<Ref<HTMLDivElement | null>>,
-  links: ComputedRef<readonly PdfProvenanceLink[]>,
-  activeQuote: ComputedRef<string | undefined>,
+  viewerRef: MaybeRefOrGetter<HTMLDivElement | null>,
+  links: MaybeRefOrGetter<readonly PdfProvenanceLink[]>,
+  activeQuote: MaybeRefOrGetter<string | undefined>,
   onSelectTarget: (targetNodeId: string) => void,
 ) {
   const linksByPage = computed(() => {
     const grouped = new Map<number, PdfProvenanceLink[]>();
-    for (const link of links.value) {
+    for (const link of toValue(links)) {
       if (!link.rects.length) continue;
       const bucket = grouped.get(link.page);
       if (bucket) bucket.push(link);
@@ -51,7 +51,7 @@ export function usePdfProvenanceOverlay(
   });
 
   function syncPage(pageNumber: number) {
-    const viewer = viewerRef.value;
+    const viewer = toValue(viewerRef);
     if (!viewer) return;
     const pageEl = viewer.querySelector<HTMLElement>(`.page[data-page-number="${pageNumber}"]`);
     if (!pageEl) return;
@@ -63,7 +63,7 @@ export function usePdfProvenanceOverlay(
     const layer = document.createElement("div");
     layer.className = LAYER_CLASS;
     layer.dataset.readerIgnoreSelection = "";
-    const quote = activeQuote.value?.trim();
+    const quote = toValue(activeQuote)?.trim();
     for (const link of pageLinks) {
       for (const rect of link.rects) {
         layer.append(buildMarkElement(link, rect, quote, onSelectTarget));
@@ -73,7 +73,7 @@ export function usePdfProvenanceOverlay(
   }
 
   function syncAllRenderedPages() {
-    const viewer = viewerRef.value;
+    const viewer = toValue(viewerRef);
     if (!viewer) return;
     for (const pageEl of viewer.querySelectorAll<HTMLElement>(".page[data-page-number]")) {
       const page = Number(pageEl.dataset.pageNumber);
@@ -81,7 +81,7 @@ export function usePdfProvenanceOverlay(
     }
   }
 
-  watch([links, activeQuote], () => syncAllRenderedPages(), { flush: "post" });
+  watch([() => toValue(links), () => toValue(activeQuote)], () => syncAllRenderedPages(), { flush: "post" });
 
   return { syncPage, syncAllRenderedPages };
 }

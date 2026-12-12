@@ -1,7 +1,8 @@
 import { CircleAlert, CircleCheck, CircleStop, CircleX, Clock3 } from "@lucide/vue";
 import { compact } from "es-toolkit";
+import type { Component } from "vue";
 
-import type { AppTask, TaskStatus } from "../../foundation/tasks/task-model";
+import type { AppTask, NonRunningTaskStatus, TaskStatus } from "../../foundation/tasks/task-model";
 
 const MAX_TASK_COUNT_BADGE = 99;
 
@@ -14,6 +15,31 @@ const STATUS_LABEL_KEYS = {
   cancelled: "tasks.status.cancelled",
 } satisfies Record<TaskStatus, string>;
 
+const STATUS_CLASS_BY_STATUS = {
+  queued: "text-fg-tertiary",
+  running: "text-fg-accent",
+  attention: "text-fg-tertiary",
+  succeeded: "text-fg-success",
+  failed: "text-fg-danger",
+  cancelled: "text-fg-tertiary",
+} satisfies Record<TaskStatus, string>;
+
+const STATUS_ICON_BY_STATUS = {
+  queued: Clock3,
+  attention: CircleAlert,
+  succeeded: CircleCheck,
+  failed: CircleX,
+  cancelled: CircleStop,
+} satisfies Record<NonRunningTaskStatus, Component>;
+
+const STATUS_ICON_CLASS_BY_STATUS = {
+  queued: "text-fg-tertiary",
+  attention: "text-fg-secondary",
+  succeeded: "text-fg-success",
+  failed: "text-fg-danger",
+  cancelled: "text-fg-secondary",
+} satisfies Record<NonRunningTaskStatus, string>;
+
 export function formatTaskCountBadge(count: number): string {
   return count > MAX_TASK_COUNT_BADGE ? `${MAX_TASK_COUNT_BADGE}+` : String(count);
 }
@@ -24,60 +50,16 @@ export function taskStatusBadge(status: TaskStatus, t: (key: string) => string, 
     : t(STATUS_LABEL_KEYS[status]);
 }
 
-export function isActiveTask(status: TaskStatus): boolean {
-  return status === "queued" || status === "running";
-}
-
-export function canCancelTask(status: TaskStatus): boolean {
-  return isActiveTask(status) || status === "attention";
-}
-
-export function isTerminalTask(status: TaskStatus): boolean {
-  return status === "succeeded" || status === "cancelled";
-}
-
-export function canDismissTask(task: AppTask): boolean {
-  return (
-    !isActiveTask(task.status) && (!task.durable || isTerminalTask(task.status) || Boolean(task.dismissible))
-  );
-}
-
 export function taskStatusClass(status: TaskStatus): string {
-  if (status === "failed") return "text-fg-danger";
-  if (status === "succeeded") return "text-fg-success";
-  if (status === "running") return "text-fg-accent";
-  return "text-fg-tertiary";
+  return STATUS_CLASS_BY_STATUS[status];
 }
 
-export function taskStatusIcon(status: TaskStatus) {
-  switch (status) {
-    case "queued":
-      return Clock3;
-    case "attention":
-      return CircleAlert;
-    case "succeeded":
-      return CircleCheck;
-    case "cancelled":
-      return CircleStop;
-    case "failed":
-    default:
-      return CircleX;
-  }
+export function taskStatusIcon(status: NonRunningTaskStatus): Component {
+  return STATUS_ICON_BY_STATUS[status];
 }
 
-export function taskStatusIconClass(status: TaskStatus): string {
-  switch (status) {
-    case "succeeded":
-      return "text-fg-success";
-    case "failed":
-      return "text-fg-danger";
-    case "attention":
-    case "cancelled":
-      return "text-fg-secondary";
-    case "queued":
-    default:
-      return "text-fg-tertiary";
-  }
+export function taskStatusIconClass(status: NonRunningTaskStatus): string {
+  return STATUS_ICON_CLASS_BY_STATUS[status];
 }
 
 interface TaskSubtitleParts {
@@ -108,7 +90,10 @@ export function taskSubtitle(task: AppTask): string | undefined {
   return parts.length > 0 ? parts.join(" · ") : undefined;
 }
 
-export function taskStatusMessage(task: AppTask, statusBadge: string): string | undefined {
+export function taskStatusMessage(
+  task: { title: string; statusMessage?: string | undefined },
+  statusBadge: string,
+): string | undefined {
   const message = task.statusMessage?.trim();
   if (!message) return undefined;
   if (message === statusBadge.trim() || message === task.title.trim()) return undefined;

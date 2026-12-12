@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/vue-query";
-import { computed, type Ref } from "vue";
+import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { RecognizedTextReading } from "../../../shared/contracts/generated/spaces/RecognizedTextReading";
@@ -10,22 +10,25 @@ import type { RecognizedTextReading } from "../../../shared/contracts/generated/
  * exactly when recognition publishes one and never before it has.
  */
 export function useRecognizedText(
-  spaceId: Readonly<Ref<string | null | undefined>>,
-  nodeId: Readonly<Ref<string>>,
-  revision: Readonly<Ref<string | undefined>>,
+  spaceId: MaybeRefOrGetter<string | null | undefined>,
+  nodeId: MaybeRefOrGetter<string>,
+  revision: MaybeRefOrGetter<string | undefined>,
 ) {
   const query = useQuery(
-    computed(() =>
-      queryOptions({
-        queryKey: ["spaces", "recognized-text", spaceId.value, nodeId.value, revision.value] as const,
+    computed(() => {
+      const currentSpaceId = toValue(spaceId);
+      const currentNodeId = toValue(nodeId);
+      const currentRevision = toValue(revision);
+      return queryOptions({
+        queryKey: ["spaces", "recognized-text", currentSpaceId, currentNodeId, currentRevision] as const,
         queryFn: () =>
           invokeCommand<RecognizedTextReading[]>("plugin:spaces|list_recognized_text_readings", {
-            request: { spaceId: spaceId.value, nodeId: nodeId.value },
+            request: { spaceId: currentSpaceId, nodeId: currentNodeId },
           }),
-        enabled: Boolean(spaceId.value && revision.value),
+        enabled: Boolean(currentSpaceId && currentRevision),
         staleTime: Infinity,
-      }),
-    ),
+      });
+    }),
   );
   /** The text read from one picture: a document resource by its id, the shown picture by `null`. */
   return (resourceId: string | null) =>

@@ -1,6 +1,6 @@
 import { useVirtualizer } from "@tanstack/vue-virtual";
 import { useRafFn } from "@vueuse/core";
-import { computed, nextTick, onBeforeUnmount, shallowRef, watch, type ShallowRef } from "vue";
+import { computed, nextTick, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { createVirtualizedRowMeasurer } from "../model/media/measure-virtualized-row";
 import type { LiveTranscript } from "./conversation-transcript";
@@ -18,7 +18,7 @@ interface ConversationScrollOptions {
 const ESTIMATED_TURN_HEIGHT = 140;
 
 export function useConversationScroll(
-  scroller: Readonly<ShallowRef<HTMLDivElement | null>>,
+  scroller: MaybeRefOrGetter<HTMLDivElement | null>,
   props: ConversationScrollOptions,
   events: { loadOlder: () => void; remember: (key: string, top: number) => void },
 ) {
@@ -30,7 +30,7 @@ export function useConversationScroll(
   const virtualizer = useVirtualizer(
     computed(() => ({
       count: props.rows.length,
-      getScrollElement: () => scroller.value,
+      getScrollElement: () => toValue(scroller),
       getItemKey: (index) => props.rows[index]!.id,
       estimateSize: () => ESTIMATED_TURN_HEIGHT,
       overscan: 4,
@@ -41,7 +41,7 @@ export function useConversationScroll(
   const measureElement = createVirtualizedRowMeasurer(() => virtualizer.value);
 
   function updateScrollPosition() {
-    const element = scroller.value;
+    const element = toValue(scroller);
     if (!element) return;
     const distanceToBottom = element.scrollHeight - element.scrollTop - element.clientHeight;
     if (distanceToBottom < 48) {
@@ -61,7 +61,7 @@ export function useConversationScroll(
 
   function scrollToTail() {
     tailScroll.pause();
-    const element = scroller.value;
+    const element = toValue(scroller);
     if (element) {
       element.scrollTop = element.scrollHeight;
       lastScrollTop = element.scrollTop;
@@ -70,7 +70,7 @@ export function useConversationScroll(
   }
 
   function restoreScrollPosition() {
-    const element = scroller.value;
+    const element = toValue(scroller);
     if (!element) return;
     if (props.savedScrollTop === undefined) scrollToTail();
     else {
@@ -82,7 +82,7 @@ export function useConversationScroll(
   }
 
   function loadOlder() {
-    const element = scroller.value;
+    const element = toValue(scroller);
     if (element) {
       olderScrollHeight = element.scrollHeight;
       olderScrollTop = element.scrollTop;
@@ -105,7 +105,7 @@ export function useConversationScroll(
         const previousHeight = olderScrollHeight;
         olderScrollHeight = undefined;
         await nextTick();
-        const element = scroller.value;
+        const element = toValue(scroller);
         if (element) element.scrollTop = olderScrollTop + element.scrollHeight - previousHeight;
         return;
       }
@@ -137,7 +137,8 @@ export function useConversationScroll(
   watch(
     () => props.scrollKey,
     async (_, previousKey) => {
-      if (previousKey !== undefined && scroller.value) events.remember(previousKey, scroller.value.scrollTop);
+      const element = toValue(scroller);
+      if (previousKey !== undefined && element) events.remember(previousKey, element.scrollTop);
       restorePending = true;
       await nextTick();
       if (props.rows.length) restoreScrollPosition();
@@ -145,7 +146,8 @@ export function useConversationScroll(
     { immediate: true },
   );
   onBeforeUnmount(() => {
-    if (scroller.value) events.remember(props.scrollKey, scroller.value.scrollTop);
+    const element = toValue(scroller);
+    if (element) events.remember(props.scrollKey, element.scrollTop);
   });
 
   return { atTail, rows, totalSize, measureElement, updateScrollPosition, scrollToTail, loadOlder };

@@ -1,5 +1,4 @@
-import type { Ref } from "vue";
-import { watch } from "vue";
+import { toValue, watch, type MaybeRefOrGetter, type Ref } from "vue";
 
 interface InteractionCancellationOptions {
   cancelConnector(): void;
@@ -8,21 +7,21 @@ interface InteractionCancellationOptions {
   cancelPointer(): void;
   cancelStructurePreview(): void;
   clearSelection(): void;
-  connectorDraft: Readonly<Ref<unknown>>;
-  directManipulation: Readonly<Ref<unknown>>;
+  connectorDraft: MaybeRefOrGetter<unknown>;
+  directManipulation: MaybeRefOrGetter<unknown>;
   enterableContentId: Ref<string | undefined>;
   exitGroup(): void;
   groupScopePath(): readonly string[];
   interactionEnabled(): boolean;
-  marquee: Readonly<Ref<unknown>>;
-  panning: Readonly<Ref<boolean>>;
+  marquee: MaybeRefOrGetter<unknown>;
+  panning: MaybeRefOrGetter<boolean>;
   tool(): unknown;
   directManipulationChanged(active: boolean): void;
 }
 
 export function useCanvasInteractionCancellation(options: InteractionCancellationOptions) {
   watch(
-    () => options.directManipulation.value !== undefined || options.panning.value,
+    () => toValue(options.directManipulation) !== undefined || toValue(options.panning),
     options.directManipulationChanged,
   );
   watch(options.tool, resetTransientInteraction);
@@ -48,8 +47,8 @@ export function useCanvasInteractionCancellation(options: InteractionCancellatio
       options.enterableContentId.value = undefined;
       return;
     }
-    if (options.connectorDraft.value) return options.cancelConnector();
-    if (options.marquee.value || options.panning.value) return options.cancelPointer();
+    if (toValue(options.connectorDraft)) return options.cancelConnector();
+    if (toValue(options.marquee) || toValue(options.panning)) return options.cancelPointer();
     options.cancelNodeDrag();
     options.cancelStructurePreview();
     if (options.cancelGesture()) return options.cancelPointer();

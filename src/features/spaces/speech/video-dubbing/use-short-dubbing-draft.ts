@@ -5,12 +5,12 @@ import {
   deliveryInstructionIsValid,
   voiceSupportsDeliveryInstruction,
 } from "../../../../foundation/voices/voice-options";
-import type { SaveSpeechProjectRevisionRequest } from "../../../../shared/contracts/generated/spaces/SaveSpeechProjectRevisionRequest";
 import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import type { WavPrecision } from "../../../../shared/contracts/generated/spaces/WavPrecision";
 import { usePronunciationLexicon } from "../shared/use-pronunciation-lexicon";
 import { useSpeechDraftChanges } from "../shared/use-speech-draft-changes";
+import type { SpeechRevisionInput } from "../shared/use-speech-project-revision";
 
 export function useShortDubbingDraft(
   project: () => DeepReadonly<SpeechProjectSnapshot>,
@@ -73,7 +73,7 @@ export function useShortDubbingDraft(
     if (!supported) deliveryInstruction.value = "";
   });
 
-  function revisionInput(): Omit<SaveSpeechProjectRevisionRequest, "projectId" | "expectedRevision"> {
+  function revisionInput(): SpeechRevisionInput {
     const voice = selectedVoice.value;
     if (!voice) throw new Error("A valid voice is required");
     return {

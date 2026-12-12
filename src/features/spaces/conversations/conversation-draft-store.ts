@@ -4,6 +4,7 @@ import { defineStore } from "pinia";
 import { shallowRef } from "vue";
 
 import type { ConversationDraft } from "../../../shared/contracts/generated/spaces/ConversationDraft";
+import type { StrictOmit } from "../../../shared/contracts/strict-omit";
 import { useSpaceStore } from "../session/space-store";
 import {
   loadConversationDraft,
@@ -12,7 +13,7 @@ import {
   saveConversationDraft,
 } from "./conversation-ipc";
 
-export type ConversationComposerDraft = Omit<ConversationDraft, "spaceId" | "conversationId">;
+export type ConversationComposerDraft = StrictOmit<ConversationDraft, "spaceId" | "conversationId">;
 
 /** Composer drafts per Space; an unsaved Space keeps its drafts in memory until it is created. */
 export const useConversationDraftStore = defineStore("spaces-conversation-drafts", () => {

@@ -1,4 +1,4 @@
-import { computed, inject, shallowRef, watch, type Ref } from "vue";
+import { computed, inject, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
 import { useCanvasSelectionProjection } from "../../canvas/host/use-canvas-selection-projection";
@@ -18,14 +18,14 @@ const NARROW_VIEWPORT_WIDTH = 1120;
  */
 export function useSourceReaderState(
   host: SourceReaderHost = "canvas",
-  scopedTarget?: Readonly<Ref<SourceReadingTarget | undefined>>,
+  scopedTarget?: MaybeRefOrGetter<SourceReadingTarget | undefined>,
   onClose?: () => void,
 ) {
   const store = useSpaceStore();
   const workspaceSidebar = inject(workspaceSidebarKey, undefined);
   const { selectedNodes } = useCanvasSelectionProjection(() => store.nodes);
 
-  const target = computed(() => (host === "document" ? scopedTarget?.value : store.readingTarget));
+  const target = computed(() => (host === "document" ? toValue(scopedTarget) : store.readingTarget));
   const sourceNode = computed(() =>
     target.value ? store.nodes.find((node) => node.id === target.value?.nodeId && !node.hidden) : undefined,
   );

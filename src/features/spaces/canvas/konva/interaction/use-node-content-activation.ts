@@ -1,4 +1,4 @@
-import { computed, nextTick, onScopeDispose, shallowRef, watch, type Ref } from "vue";
+import { computed, nextTick, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasPoint } from "../../core/contracts/canvas-editor-port";
 import type { CanvasTool } from "../../core/contracts/canvas-tool";
@@ -10,7 +10,7 @@ interface NodeContentActivationOptions {
   create(kind: "note" | "text", point: CanvasPoint): Promise<string | undefined>;
   tool(): CanvasTool;
   reportError(error: unknown): void;
-  scene: Readonly<Ref<CanvasScene>>;
+  scene: MaybeRefOrGetter<CanvasScene>;
   selection: ReturnType<typeof useCanvasSelection>;
 }
 
@@ -28,7 +28,7 @@ export function useNodeContentActivation(options: NodeContentActivationOptions) 
   }
 
   function activateNode(nodeId: string) {
-    const sceneNode = options.scene.value.nodes.find(({ node }) => node.id === nodeId);
+    const sceneNode = toValue(options.scene).nodes.find(({ node }) => node.id === nodeId);
     if (!sceneNode) return;
     if (sceneNode.interaction.activationMode !== "primary") {
       options.selection.setNodeIds([nodeId]);
@@ -43,7 +43,7 @@ export function useNodeContentActivation(options: NodeContentActivationOptions) 
     (ids) => {
       const selectedId = ids.size === 1 ? ids.values().next().value : undefined;
       if (selectedId) {
-        const selected = options.scene.value.nodes.find(({ node }) => node.id === selectedId);
+        const selected = toValue(options.scene).nodes.find(({ node }) => node.id === selectedId);
         if (selected?.interaction.activationMode === "select-to-interact") {
           interactiveNodeId.value = selectedId;
         }
@@ -58,7 +58,7 @@ export function useNodeContentActivation(options: NodeContentActivationOptions) 
   const capturesCanvasInteraction = computed(() => {
     if (!interactiveNodeId.value) return false;
     return (
-      options.scene.value.nodes.find(({ node }) => node.id === interactiveNodeId.value)?.interaction
+      toValue(options.scene).nodes.find(({ node }) => node.id === interactiveNodeId.value)?.interaction
         .activationMode === "activate-to-interact"
     );
   });

@@ -1,6 +1,6 @@
 import { useEventListener } from "@vueuse/core";
 import { clamp } from "es-toolkit";
-import { computed, nextTick, shallowRef, watch, type ComputedRef, type ShallowRef } from "vue";
+import { computed, nextTick, shallowRef, toValue, watch, type ComputedRef, type MaybeRefOrGetter } from "vue";
 
 interface SuggestionMenuRect {
   readonly left: number;
@@ -9,7 +9,7 @@ interface SuggestionMenuRect {
 }
 
 interface SuggestionMenuOptions {
-  readonly listRef: Readonly<ShallowRef<HTMLElement | null>>;
+  readonly listRef: MaybeRefOrGetter<HTMLElement | null>;
   readonly open: () => boolean;
   readonly itemCount: () => number;
   readonly selectedIndex: () => number;
@@ -52,8 +52,9 @@ export function useSuggestionMenuPosition(
     async ([isOpen]) => {
       if (!isOpen) return;
       await nextTick();
-      if (options.listRef.value) {
-        measuredHeight.value = options.listRef.value.offsetHeight || options.fallbackHeight;
+      const list = toValue(options.listRef);
+      if (list) {
+        measuredHeight.value = list.offsetHeight || options.fallbackHeight;
       }
     },
     { immediate: true },
@@ -62,7 +63,7 @@ export function useSuggestionMenuPosition(
   watch(options.selectedIndex, async (index) => {
     if (!options.open()) return;
     await nextTick();
-    options.listRef.value
+    toValue(options.listRef)
       ?.querySelector<HTMLElement>(`[${options.indexAttribute}="${index}"]`)
       ?.scrollIntoView({ block: "nearest" });
   });

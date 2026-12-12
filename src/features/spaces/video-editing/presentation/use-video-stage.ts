@@ -1,6 +1,6 @@
 import { useResizeObserver } from "@vueuse/core";
 import { clamp } from "es-toolkit";
-import { computed, onScopeDispose, shallowRef, watch, type ShallowRef } from "vue";
+import { computed, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { createStageEditing, type StageTarget } from "../stage/stage-editing";
 import type { VideoEditor } from "./use-video-editor";
@@ -13,8 +13,8 @@ const ZOOM_RANGE = { min: 0.05, max: 4 };
  * the editor's selection. The scene is created once per container and reused for every frame.
  */
 interface VideoStageElements {
-  viewport: Readonly<ShallowRef<HTMLElement | null>>;
-  container: Readonly<ShallowRef<HTMLDivElement | null>>;
+  viewport: MaybeRefOrGetter<HTMLElement | null>;
+  container: MaybeRefOrGetter<HTMLDivElement | null>;
 }
 
 export function useVideoStage(editor: VideoEditor, { viewport, container }: VideoStageElements) {
@@ -45,9 +45,12 @@ export function useVideoStage(editor: VideoEditor, { viewport, container }: Vide
   useResizeObserver(viewport, ([entry]) => {
     if (entry) bounds.value = { width: entry.contentRect.width, height: entry.contentRect.height };
   });
-  watch(container, (element) => {
-    if (element) editing.attach(player.attach(element));
-  });
+  watch(
+    () => toValue(container),
+    (element) => {
+      if (element) editing.attach(player.attach(element));
+    },
+  );
   watch(
     scale,
     (value) => {

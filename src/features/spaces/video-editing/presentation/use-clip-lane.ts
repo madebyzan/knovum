@@ -1,5 +1,5 @@
 import { useResizeObserver } from "@vueuse/core";
-import { computed, shallowRef, type ShallowRef } from "vue";
+import { computed, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 
 import type { VideoAudioClip, VideoClip } from "../project";
 import { timeToPx } from "../timeline/scale";
@@ -26,7 +26,7 @@ interface LaneSurface {
 export function useClipLane(
   clip: () => VideoClip | VideoAudioClip,
   timeline: Pick<ReturnType<typeof useTimelineView>, "visible" | "pxPerSecond">,
-  canvas: Readonly<ShallowRef<HTMLCanvasElement | null>>,
+  canvas: MaybeRefOrGetter<HTMLCanvasElement | null>,
 ) {
   const height = shallowRef(0);
   useResizeObserver(canvas, ([entry]) => {
@@ -61,7 +61,7 @@ export function useClipLane(
     ),
     /** Sizes the canvas for the visible slice and clears it; nothing when nothing is visible. */
     surface(): LaneSurface | undefined {
-      const element = canvas.value;
+      const element = toValue(canvas);
       const value = slice.value;
       const cssHeight = Math.round(height.value);
       if (!element || !value || cssHeight <= 0) return undefined;

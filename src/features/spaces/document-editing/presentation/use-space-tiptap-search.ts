@@ -1,9 +1,18 @@
 import type { Editor } from "@tiptap/vue-3";
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch, type ShallowRef } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  ref,
+  shallowRef,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+} from "vue";
 
 interface SearchInputs {
-  readonly search: Readonly<ShallowRef<HTMLInputElement | null>>;
-  readonly replace: Readonly<ShallowRef<HTMLInputElement | null>>;
+  readonly search: MaybeRefOrGetter<HTMLInputElement | null>;
+  readonly replace: MaybeRefOrGetter<HTMLInputElement | null>;
 }
 
 interface FindAndReplaceStorage {
@@ -59,8 +68,9 @@ export function useSpaceTiptapSearch(getEditor: () => Editor, inputs: SearchInpu
     const editor = getEditor();
     if (value) {
       await nextTick();
-      inputs.search.value?.focus();
-      inputs.search.value?.select();
+      const searchInput = toValue(inputs.search);
+      searchInput?.focus();
+      searchInput?.select();
       return;
     }
     query.value = "";
@@ -94,7 +104,7 @@ export function useSpaceTiptapSearch(getEditor: () => Editor, inputs: SearchInpu
 
   function toggleReplace() {
     showReplace.value = !showReplace.value;
-    if (showReplace.value) void nextTick(() => inputs.replace.value?.focus());
+    if (showReplace.value) void nextTick(() => toValue(inputs.replace)?.focus());
   }
 
   function replaceMatch() {

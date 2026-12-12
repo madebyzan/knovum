@@ -2,9 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { AppTask } from "../../../foundation/tasks/task-model";
 import {
-  canCancelTask,
-  isActiveTask,
-  isTerminalTask,
+  formatTaskCountBadge,
   taskStatusClass,
   taskStatusIcon,
   taskStatusIconClass,
@@ -13,26 +11,19 @@ import {
 } from "../task-presentation";
 
 describe("task-presentation", () => {
-  it("determines active, cancellable, and terminal status flags", () => {
-    expect(isActiveTask("queued")).toBe(true);
-    expect(isActiveTask("running")).toBe(true);
-    expect(isActiveTask("failed")).toBe(false);
-
-    expect(canCancelTask("queued")).toBe(true);
-    expect(canCancelTask("running")).toBe(true);
-    expect(canCancelTask("attention")).toBe(true);
-    expect(canCancelTask("failed")).toBe(false);
-
-    expect(isTerminalTask("succeeded")).toBe(true);
-    expect(isTerminalTask("cancelled")).toBe(true);
-    expect(isTerminalTask("running")).toBe(false);
+  it("caps high task counts cleanly for badge display", () => {
+    expect(formatTaskCountBadge(0)).toBe("0");
+    expect(formatTaskCountBadge(99)).toBe("99");
+    expect(formatTaskCountBadge(100)).toBe("99+");
   });
 
-  it("assigns appropriate status classes and icons", () => {
+  it("assigns exhaustive status classes and icons", () => {
     expect(taskStatusClass("failed")).toBe("text-fg-danger");
     expect(taskStatusClass("succeeded")).toBe("text-fg-success");
     expect(taskStatusClass("running")).toBe("text-fg-accent");
     expect(taskStatusClass("queued")).toBe("text-fg-tertiary");
+    expect(taskStatusClass("attention")).toBe("text-fg-tertiary");
+    expect(taskStatusClass("cancelled")).toBe("text-fg-tertiary");
 
     expect(taskStatusIconClass("succeeded")).toBe("text-fg-success");
     expect(taskStatusIconClass("failed")).toBe("text-fg-danger");

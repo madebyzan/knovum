@@ -1,13 +1,13 @@
-import type { Ref, ShallowRef } from "vue";
+import { toValue, type MaybeRefOrGetter, type Ref } from "vue";
 
 import type { PdfAnnotationTool, PdfReaderSession } from "./pdf-editor-params";
 
 interface PdfShortcutOptions {
-  session: Readonly<ShallowRef<PdfReaderSession | undefined>>;
+  session: MaybeRefOrGetter<PdfReaderSession | undefined>;
   areaMode: Ref<boolean>;
   findOpen: Ref<boolean>;
-  markupOpen: Readonly<Ref<boolean>>;
-  markupTool: Readonly<Ref<PdfAnnotationTool>>;
+  markupOpen: MaybeRefOrGetter<boolean>;
+  markupTool: MaybeRefOrGetter<PdfAnnotationTool>;
   selectMarkupTool: (tool: PdfAnnotationTool) => void;
   toggleMarkup: () => void;
 }
@@ -18,17 +18,17 @@ export function createPdfReaderShortcutHandler(options: PdfShortcutOptions) {
     f: () => {
       options.findOpen.value = true;
     },
-    "=": () => options.session.value?.zoom(1),
-    "+": () => options.session.value?.zoom(1),
-    "-": () => options.session.value?.zoom(-1),
-    "0": () => options.session.value?.resetFit(),
+    "=": () => toValue(options.session)?.zoom(1),
+    "+": () => toValue(options.session)?.zoom(1),
+    "-": () => toValue(options.session)?.zoom(-1),
+    "0": () => toValue(options.session)?.resetFit(),
   };
 
   return function onKeyDown(event: KeyboardEvent) {
     if (event.key === "Escape") {
       if (options.areaMode.value) options.areaMode.value = false;
-      else if (options.markupOpen.value) {
-        if (options.markupTool.value !== "none") options.selectMarkupTool("none");
+      else if (toValue(options.markupOpen)) {
+        if (toValue(options.markupTool) !== "none") options.selectMarkupTool("none");
         else options.toggleMarkup();
       }
       return;

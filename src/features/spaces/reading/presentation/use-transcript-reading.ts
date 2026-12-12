@@ -1,6 +1,6 @@
 import { refDebounced } from "@vueuse/core";
 import { search } from "fast-fuzzy";
-import { computed, ref, shallowRef, type Ref } from "vue";
+import { computed, ref, shallowRef, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { formatDurationMs } from "../../../../foundation/media/format-duration";
@@ -15,7 +15,7 @@ export interface TranscriptReadingOptions {
   getNode: () => SpaceCanvasNode<SpaceVideoPayload | SpaceAudioPayload>;
   getLocator: () => KnowledgeLocator | undefined;
   getQuote: () => string | undefined;
-  scroller: Readonly<Ref<HTMLDivElement | null>>;
+  scroller: MaybeRefOrGetter<HTMLDivElement | null>;
   seekPlayer: (startMs: number, autoplay: boolean) => void;
 }
 

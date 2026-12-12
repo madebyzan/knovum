@@ -1,6 +1,15 @@
 import type { Editor } from "@tiptap/vue-3";
 import { useDebounceFn } from "@vueuse/core";
-import { computed, inject, nextTick, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
+import {
+  computed,
+  inject,
+  nextTick,
+  onBeforeUnmount,
+  shallowRef,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -44,18 +53,18 @@ function writeViewPreferences(prefs: EditorViewPreferences) {
 }
 
 interface SurfaceDocument {
-  readonly editor: Readonly<Ref<Editor | undefined>>;
-  readonly editorNode: Readonly<Ref<{ readonly id: string; readonly data: { readonly kind: string } }>>;
-  readonly title: Readonly<Ref<string>>;
-  readonly error: Readonly<Ref<unknown>>;
-  readonly suspended: Readonly<Ref<boolean>>;
-  readonly headings: Readonly<Ref<readonly unknown[]>>;
+  readonly editor: MaybeRefOrGetter<Editor | undefined>;
+  readonly editorNode: MaybeRefOrGetter<{ readonly id: string; readonly data: { readonly kind: string } }>;
+  readonly title: MaybeRefOrGetter<string>;
+  readonly error: MaybeRefOrGetter<unknown>;
+  readonly suspended: MaybeRefOrGetter<boolean>;
+  readonly headings: MaybeRefOrGetter<readonly unknown[]>;
   readonly persist: () => Promise<void>;
   readonly isGroundedMarkdownDocument: () => Promise<boolean>;
 }
 
 interface SurfaceOptions {
-  readonly active: Readonly<Ref<boolean>>;
+  readonly active: MaybeRefOrGetter<boolean>;
   readonly doc: SurfaceDocument;
   readonly writing: SpaceTiptapWritingTools;
   readonly onFind: () => void;
@@ -81,7 +90,7 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
   });
 
   function syncSourceToEditor() {
-    const instance = doc.editor.value;
+    const instance = toValue(doc.editor);
     if (!sourceMode.value || !instance || instance.isDestroyed || sourceDraft.value === sourceSnapshot)
       return;
     instance.commands.setContent(sourceDraft.value, { contentType: "markdown" });
@@ -94,12 +103,15 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
     if (sourceMode.value && sourceDraft.value !== sourceSnapshot) void syncSourceDebounced();
   });
 
-  watch(options.active, (visible) => {
-    if (visible || !sourceMode.value) return;
-    syncSourceDebounced.cancel();
-    syncSourceToEditor();
-    void doc.persist();
-  });
+  watch(
+    () => toValue(options.active),
+    (visible) => {
+      if (visible || !sourceMode.value) return;
+      syncSourceDebounced.cancel();
+      syncSourceToEditor();
+      void doc.persist();
+    },
+  );
 
   onBeforeUnmount(() => {
     syncSourceDebounced.cancel();
@@ -107,8 +119,8 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
   });
 
   function toggleSourceMode() {
-    const instance = doc.editor.value;
-    if (!instance || doc.editorNode.value.data.kind !== "markdown") return;
+    const instance = toValue(doc.editor);
+    if (!instance || toValue(doc.editorNode).data.kind !== "markdown") return;
     if (!sourceMode.value) {
       options.writing.discard();
       sourceDraft.value = cleanSerializedMarkdown(unescapeCitationMarkers(instance.getMarkdown()));
@@ -134,19 +146,19 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
     await nextTick();
     const trimmed = quote?.trim();
     dock.openAsk("selection", {
-      nodeIds: [doc.editorNode.value.id],
+      nodeIds: [toValue(doc.editorNode).id],
       ...(trimmed ? { quote: trimmed } : {}),
     });
   }
 
   async function exportMarkdown() {
-    const instance = doc.editor.value;
+    const instance = toValue(doc.editor);
     if (!instance) return;
     try {
       await persistDocument();
       const stripCitations = await doc.isGroundedMarkdownDocument();
       const markdown = cleanSerializedMarkdown(unescapeCitationMarkers(instance.getMarkdown()));
-      if (await exportSpaceMarkdown(doc.title.value, markdown, { stripCitations }))
+      if (await exportSpaceMarkdown(toValue(doc.title), markdown, { stripCitations }))
         toast.success(t("spaces.importExport.export.completed"));
     } catch (caught) {
       toast.error(getErrorMessage(caught));
@@ -154,9 +166,14 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
   }
 
   watch(
-    [doc.editor, options.active, doc.error, doc.suspended],
-    ([instance], _previous, cleanup) => {
-      if (!instance || !options.active.value || doc.error.value || doc.suspended.value) return;
+    [
+      () => toValue(doc.editor),
+      () => toValue(options.active),
+      () => toValue(doc.error),
+      () => toValue(doc.suspended),
+    ],
+    ([instance, active, error, suspended], _previous, cleanup) => {
+      if (!instance || !active || error || suspended) return;
       cleanup(
         registerDocumentEditCommands({
           canUndo: () => instance.can().undo(),
@@ -164,7 +181,7 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
           undo: () => void instance.commands.undo(),
           redo: () => void instance.commands.redo(),
           find: options.onFind,
-          hasOutline: () => doc.headings.value.length > 0 && !sourceMode.value,
+          hasOutline: () => toValue(doc.headings).length > 0 && !sourceMode.value,
           focusOutline: options.onFocusOutline,
           save: persistDocument,
         }),
@@ -173,9 +190,9 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
     { immediate: true },
   );
 
-  const readOnly = computed(() => Boolean(doc.error.value) || doc.suspended.value);
+  const readOnly = computed(() => Boolean(toValue(doc.error)) || toValue(doc.suspended));
   const titlePlaceholder = computed(() =>
-    doc.editorNode.value.data.kind === "note"
+    toValue(doc.editorNode).data.kind === "note"
       ? t("spaces.editor.note.new")
       : t("spaces.editor.markdown.untitled"),
   );

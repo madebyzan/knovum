@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/vue-query";
-import { computed, type Ref } from "vue";
+import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";
@@ -12,29 +12,33 @@ import { isDerivationComparable, prepareDerivationComparison } from "./compariso
  * selection asks again.
  */
 export function useDerivationComparison(
-  node: Readonly<Ref<SpaceCanvasNode<SpaceImagePayload>>>,
-  open: Readonly<Ref<boolean>>,
+  node: MaybeRefOrGetter<SpaceCanvasNode<SpaceImagePayload>>,
+  open: MaybeRefOrGetter<boolean>,
 ) {
-  const key = computed(() => [
-    "spaces",
-    node.value.id,
-    "derivation-comparison",
-    node.value.data.sourceRevision,
-  ]);
+  const key = computed(() => {
+    const currentNode = toValue(node);
+    return ["spaces", currentNode.id, "derivation-comparison", currentNode.data.sourceRevision];
+  });
   const comparable = useQuery(
-    computed(() => ({
-      queryKey: key.value,
-      queryFn: () => isDerivationComparable(node.value.id),
-      enabled: Boolean(node.value.data.sourceRevision),
-    })),
+    computed(() => {
+      const currentNode = toValue(node);
+      return {
+        queryKey: key.value,
+        queryFn: () => isDerivationComparable(currentNode.id),
+        enabled: Boolean(currentNode.data.sourceRevision),
+      };
+    }),
   );
   const input = useQuery(
-    computed(() => ({
-      queryKey: [...key.value, "input"],
-      queryFn: () => prepareDerivationComparison(node.value.id),
-      enabled: open.value && comparable.data.value === true,
-      retry: false,
-    })),
+    computed(() => {
+      const currentNode = toValue(node);
+      return {
+        queryKey: [...key.value, "input"],
+        queryFn: () => prepareDerivationComparison(currentNode.id),
+        enabled: toValue(open) && comparable.data.value === true,
+        retry: false,
+      };
+    }),
   );
   return {
     available: computed(() => comparable.data.value === true),

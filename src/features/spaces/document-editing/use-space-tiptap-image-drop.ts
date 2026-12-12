@@ -1,6 +1,6 @@
 import type { Editor } from "@tiptap/vue-3";
 import { clamp } from "es-toolkit";
-import { onBeforeUnmount, onMounted, shallowRef, type Ref, type ShallowRef } from "vue";
+import { onBeforeUnmount, onMounted, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -37,10 +37,10 @@ function computeDropIndicator(
 }
 
 export function useSpaceTiptapImageDrop(
-  editor: Ref<Editor | undefined>,
-  target: Readonly<ShallowRef<HTMLElement | null>>,
-  proseHost: Readonly<ShallowRef<HTMLElement | null>>,
-  visible: Ref<boolean>,
+  editor: MaybeRefOrGetter<Editor | undefined>,
+  target: MaybeRefOrGetter<HTMLElement | null>,
+  proseHost: MaybeRefOrGetter<HTMLElement | null>,
+  visible: MaybeRefOrGetter<boolean>,
 ) {
   const { t } = useI18n();
   const active = shallowRef(false);
@@ -51,24 +51,24 @@ export function useSpaceTiptapImageDrop(
     await disposer.attach(
       listenForFileDrops({
         hover: (hovering, position) => {
-          const inside = visible.value && hovering && isFileDropInside(target.value, position);
+          const inside = toValue(visible) && hovering && isFileDropInside(toValue(target), position);
           active.value = inside;
           dropIndicator.value =
-            inside && position ? computeDropIndicator(editor.value, proseHost.value, position.y) : null;
+            inside && position ? computeDropIndicator(toValue(editor), toValue(proseHost), position.y) : null;
         },
         drop: async (payload) => {
           const indicator = dropIndicator.value;
           active.value = false;
           dropIndicator.value = null;
-          const current = editor.value;
+          const current = toValue(editor);
           if (
-            !visible.value ||
+            !toValue(visible) ||
             !current ||
-            !isFileDropInside(target.value, payload.position) ||
+            !isFileDropInside(toValue(target), payload.position) ||
             !payload.paths.length
           )
             return;
-          const computed = indicator ?? computeDropIndicator(current, proseHost.value, payload.position.y);
+          const computed = indicator ?? computeDropIndicator(current, toValue(proseHost), payload.position.y);
           const position =
             computed?.insertPos ??
             current.view.posAtCoords({ left: payload.position.x, top: payload.position.y })?.pos;

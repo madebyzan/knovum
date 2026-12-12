@@ -1,11 +1,18 @@
-import { keyBy, partition } from "es-toolkit";
 import { defineStore } from "pinia";
 import { computed, onScopeDispose, ref } from "vue";
 
+import type { StrictOmit } from "../../shared/contracts/strict-omit";
+import { createTaskBatchActions } from "./task-batch-actions";
 import { createTaskCancellation } from "./task-cancellation";
-import { TaskExecutionHandlers, type CancelTask, type OpenTask } from "./task-execution-handlers";
+import { TaskExecutionHandlers } from "./task-execution-handlers";
 import { trimTaskHistory } from "./task-history";
-import { isUnsettledTaskStatus, type ActiveTaskStatus, type AppTask, type TaskStatus } from "./task-model";
+import {
+  isUnsettledTaskStatus,
+  type ActiveTaskStatus,
+  type AppTask,
+  type NonRunningTaskStatus,
+  type TaskAction,
+} from "./task-model";
 import { createTaskObservation, type ObservedTask, type ObservedTaskBatchHandlers } from "./task-observation";
 import { createTaskProgress } from "./task-progress";
 import { createTaskRetryController } from "./task-retry";
@@ -32,6 +39,13 @@ export const useTaskStore = defineStore("tasks", () => {
   });
   const observation = createTaskObservation({ tasks, handlers, externallySettledTaskIds, removeMany });
   const cancel = createTaskCancellation({ tasks, handlers, externallySettledTaskIds, finish });
+  const batchActions = createTaskBatchActions({
+    tasks,
+    observation,
+    retryController,
+    cancel,
+    removeMany,
+  });
 
   function clearTimer(taskId: string) {
     const timer = completionTimerByTaskId.get(taskId);
@@ -55,47 +69,6 @@ export const useTaskStore = defineStore("tasks", () => {
     removeMany(new Set([taskId]));
   }
 
-  function dismiss(taskId: string) {
-    if (observation.handlesDismiss(taskId)) {
-      void observation.dismiss(taskId);
-      return;
-    }
-    const task = tasks.value.find((candidate) => candidate.id === taskId);
-    if (task?.durable && task.status !== "succeeded" && task.status !== "cancelled") return;
-    remove(taskId);
-  }
-
-  function dismissLocal(taskIds: readonly string[]) {
-    if (!taskIds.length) return;
-    const byId = keyBy(tasks.value, (task) => task.id);
-    const removable = new Set<string>();
-    for (const taskId of taskIds) {
-      const task = byId[taskId];
-      if (!task) continue;
-      if (task.durable && task.status !== "succeeded" && task.status !== "cancelled") continue;
-      removable.add(taskId);
-    }
-    removeMany(removable);
-  }
-
-  async function dismissAll(taskIds: readonly string[]) {
-    if (!taskIds.length) return;
-    const [observedIds, localIds] = partition(taskIds, (taskId) => observation.handlesDismiss(taskId));
-    dismissLocal(localIds);
-    if (!observedIds.length) return;
-    const remaining = await observation.dismissBatch(observedIds);
-    dismissLocal(remaining);
-  }
-
-  async function cancelAll(taskIds: readonly string[]) {
-    if (!taskIds.length) return;
-    const remaining = await observation.cancelBatch(taskIds);
-    for (const taskId of remaining) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- Fallback cancels remaining local tasks in order.
-      await cancel(taskId);
-    }
-  }
-
   function trimHistory() {
     trimTaskHistory(tasks, remove);
   }
@@ -103,7 +76,7 @@ export const useTaskStore = defineStore("tasks", () => {
   function start(
     taskTitle: string,
     statusMessage?: string,
-    cancelTask?: CancelTask,
+    cancelTask?: TaskAction,
     taskId: string = crypto.randomUUID(),
   ) {
     const task: AppTask = { id: taskId, title: taskTitle, status: "running", startedAt: Date.now() };
@@ -118,8 +91,8 @@ export const useTaskStore = defineStore("tasks", () => {
   }
 
   function restoreRunning(
-    task: Omit<AppTask, "status"> & { status?: ActiveTaskStatus },
-    cancelTask?: CancelTask,
+    task: StrictOmit<AppTask, "status"> & { status?: ActiveTaskStatus },
+    cancelTask?: TaskAction,
   ) {
     if (tasks.value.some(({ id }) => id === task.id)) return false;
     tasks.value.unshift({
@@ -133,7 +106,7 @@ export const useTaskStore = defineStore("tasks", () => {
     return true;
   }
 
-  function finish(taskId: string, status: Exclude<TaskStatus, "running">, statusMessage?: string) {
+  function finish(taskId: string, status: NonRunningTaskStatus, statusMessage?: string) {
     const task = tasks.value.find((candidate) => candidate.id === taskId);
     if (!task || !isUnsettledTaskStatus(task.status)) return undefined;
     handlers.deleteCancellation(taskId);
@@ -147,7 +120,7 @@ export const useTaskStore = defineStore("tasks", () => {
     return task;
   }
 
-  function setCancellation(taskId: string, handler?: CancelTask) {
+  function setCancellation(taskId: string, handler?: TaskAction) {
     const task = tasks.value.find((candidate) => candidate.id === taskId);
     if (!task || !isUnsettledTaskStatus(task.status)) return;
     handlers.setCancellation(taskId, handler);
@@ -155,7 +128,7 @@ export const useTaskStore = defineStore("tasks", () => {
     task.cancelling = false;
   }
 
-  function setOpen(taskId: string, handler?: OpenTask) {
+  function setOpen(taskId: string, handler?: TaskAction) {
     const task = tasks.value.find((candidate) => candidate.id === taskId);
     if (!task) return;
     handlers.setOpen(taskId, handler);
@@ -169,7 +142,7 @@ export const useTaskStore = defineStore("tasks", () => {
     clearTimer(taskId);
     completionTimerByTaskId.set(
       taskId,
-      globalThis.setTimeout(() => dismiss(taskId), SUCCESS_DISMISS_DELAY_MS),
+      globalThis.setTimeout(() => batchActions.dismiss(taskId), SUCCESS_DISMISS_DELAY_MS),
     );
   }
 
@@ -188,35 +161,6 @@ export const useTaskStore = defineStore("tasks", () => {
   ) {
     observation.reconcile(producer, entries, batchHandlers);
     trimHistory();
-  }
-
-  async function retry(taskId: string) {
-    if (observation.handlesRetry(taskId)) await observation.retry(taskId);
-    else await retryController.retry(taskId);
-  }
-
-  async function retryAll(taskIds?: readonly string[]) {
-    if (retryController.retryingAll.value) return;
-    const allowed = taskIds ? new Set(taskIds) : undefined;
-    const targets = tasks.value
-      .filter(
-        (task) =>
-          (!allowed || allowed.has(task.id)) &&
-          (task.status === "failed" || task.status === "attention") &&
-          Boolean(task.retryable),
-      )
-      .map((task) => task.id);
-    if (!targets.length) return;
-    retryController.retryingAll.value = true;
-    try {
-      const remaining = await observation.retryBatch(targets);
-      if (remaining.length > 0) {
-        retryController.retryingAll.value = false;
-        await retryController.retryAll(retry, remaining);
-      }
-    } finally {
-      retryController.retryingAll.value = false;
-    }
   }
 
   onScopeDispose(() => {
@@ -245,7 +189,7 @@ export const useTaskStore = defineStore("tasks", () => {
     title,
     describeSubject,
     cancel,
-    cancelAll,
+    cancelAll: batchActions.cancelAll,
     setCancellation,
     setOpen,
     open: (taskId: string) => handlers.open(taskId),
@@ -257,10 +201,10 @@ export const useTaskStore = defineStore("tasks", () => {
     clearRetry: retryController.clearRetry,
     markObservationUnavailable: retryController.markObservationUnavailable,
     resumeObservation: retryController.resumeObservation,
-    retry,
-    retryAll,
-    dismiss,
-    dismissAll,
-    clearCompleted: () => void dismissAll(completed.value.map(({ id }) => id)),
+    retry: batchActions.retry,
+    retryAll: batchActions.retryAll,
+    dismiss: batchActions.dismiss,
+    dismissAll: batchActions.dismissAll,
+    clearCompleted: () => void batchActions.dismissAll(completed.value.map(({ id }) => id)),
   };
 });

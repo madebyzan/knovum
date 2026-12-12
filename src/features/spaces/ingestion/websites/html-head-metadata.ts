@@ -1,3 +1,4 @@
+import type { StrictOmit } from "../../../../shared/contracts/strict-omit";
 import { truncateUtf16 } from "../../model/text";
 import type { SpaceWebsiteMetadata } from "./metadata";
 import { websiteDefaultTitle } from "./url";
@@ -12,7 +13,7 @@ export function htmlHeadMetadata(
   document: Document,
   finalUrl: string,
   readable: ReadablePageMetadata,
-): Omit<SpaceWebsiteMetadata, "finalUrl" | "contentPreview" | "knowledgeSections"> {
+): StrictOmit<SpaceWebsiteMetadata, "finalUrl" | "contentPreview" | "knowledgeSections"> {
   return { ...headText(document, finalUrl, readable), ...headAssets(document, finalUrl) };
 }
 

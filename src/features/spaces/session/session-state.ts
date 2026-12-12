@@ -2,6 +2,7 @@ import { omit } from "es-toolkit";
 import { getActivePinia, storeToRefs } from "pinia";
 import { computed } from "vue";
 
+import type { StrictOmit } from "../../../shared/contracts/strict-omit";
 import { createSpaceHistoryState } from "../structure/history/history-state";
 import { createSpaceContentState } from "./content-state";
 import { createSpaceMediaState } from "./media/media-state";
@@ -42,6 +43,6 @@ const INTERNAL_ONLY_STATE_KEYS = [
 
 export function spaceSessionBindings(
   state: SpaceState,
-): Omit<SpaceState, (typeof INTERNAL_ONLY_STATE_KEYS)[number]> {
+): StrictOmit<SpaceState, (typeof INTERNAL_ONLY_STATE_KEYS)[number]> {
   return omit(state, INTERNAL_ONLY_STATE_KEYS);
 }

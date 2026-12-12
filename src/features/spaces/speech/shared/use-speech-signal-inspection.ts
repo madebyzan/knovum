@@ -1,12 +1,12 @@
-import { readonly, shallowRef, watch, type Ref } from "vue";
+import { readonly, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { SpeechSignalReport } from "../../../../shared/contracts/generated/spaces/SpeechSignalReport";
 import { inspectSpeechSignal } from "./signal-inspection-ipc";
 import { useSpeechJob } from "./use-speech-job";
 
 interface InspectionContext {
-  projectId: Readonly<Ref<string>>;
-  revisionId: Readonly<Ref<string>>;
+  projectId: MaybeRefOrGetter<string>;
+  revisionId: MaybeRefOrGetter<string>;
 }
 
 export function useSpeechSignalInspection(context: InspectionContext) {
@@ -20,7 +20,7 @@ export function useSpeechSignalInspection(context: InspectionContext) {
   async function inspect(): Promise<SpeechSignalReport | undefined> {
     return job.run(async (id, isCurrent) => {
       const inspection = await inspectSpeechSignal(
-        { projectId: context.projectId.value, revisionId: context.revisionId.value, jobId: id },
+        { projectId: toValue(context.projectId), revisionId: toValue(context.revisionId), jobId: id },
         (value) => {
           if (isCurrent()) scannedMs.value = value;
         },
@@ -31,7 +31,7 @@ export function useSpeechSignalInspection(context: InspectionContext) {
     });
   }
 
-  watch([context.projectId, context.revisionId], job.reset, { flush: "sync" });
+  watch([() => toValue(context.projectId), () => toValue(context.revisionId)], job.reset, { flush: "sync" });
   return {
     cancel: job.cancel,
     error: job.error,

@@ -1,5 +1,5 @@
 import { writeText } from "tauri-plugin-clipboard-api";
-import type { ShallowRef } from "vue";
+import type { MaybeRefOrGetter } from "vue";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
@@ -15,7 +15,7 @@ type AnswerPassageAction = "save" | "append" | "followUp" | "copy";
  * words onto the canvas. `quote` receives a passage to ask about.
  */
 export function useAnswerPassage(
-  body: Readonly<ShallowRef<HTMLElement | null>>,
+  body: MaybeRefOrGetter<HTMLElement | null>,
   capture: ReturnType<typeof useAnswerCapture>,
   quote: (text: string) => void,
 ) {

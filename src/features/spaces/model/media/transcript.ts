@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { MediaTranscript } from "../../../../shared/contracts/generated/spaces/MediaTranscript";
+import type { StrictOmit } from "../../../../shared/contracts/strict-omit";
 
 const boundedIdentifier = z.string().trim().min(1).max(240);
 const sha256Identifier = z.string().regex(/^[a-f0-9]{64}$/u, "Expected a lowercase SHA-256 identifier");
@@ -99,7 +100,7 @@ export const spaceMediaTranscriptSchema = z
   })
   .strict();
 
-type VerifiedMediaTranscript<T extends Omit<MediaTranscript, "alignment" | "diarization">> = T;
+type VerifiedMediaTranscript<T extends StrictOmit<MediaTranscript, "alignment" | "diarization">> = T;
 
 export type SpaceTranscriptSegment = z.infer<typeof spaceTranscriptSegmentSchema>;
 export type SpaceMediaTranscript = VerifiedMediaTranscript<z.infer<typeof spaceMediaTranscriptSchema>>;

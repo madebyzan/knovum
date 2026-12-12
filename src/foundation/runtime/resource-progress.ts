@@ -1,3 +1,4 @@
+import { assertNever } from "../../shared/contracts/exhaustive";
 import type { ResourcePreparationProgress } from "../../shared/contracts/generated/ai/ResourcePreparationProgress";
 import type { ResourcePreparationSnapshot } from "../../shared/contracts/generated/ai/ResourcePreparationSnapshot";
 import { formatBytes } from "../../shared/format/bytes";
@@ -16,17 +17,28 @@ export function formatResourceProgressMessage(progress: ResourcePreparationProgr
       return hasTotal
         ? i18n.global.t("tasks.resources.downloadSize", { size: formatBytes(total) })
         : i18n.global.t("tasks.resources.preparingInference");
-    default: {
-      const transfer = hasTotal
+    case "downloading":
+    case "ready":
+      return hasTotal
         ? `${formatBytes(progress.downloaded)} / ${formatBytes(total)}`
         : formatBytes(progress.downloaded);
-      return transfer;
-    }
+    default:
+      return assertNever(progress.stage, "ResourcePreparationStage");
   }
 }
 
 export function resolveResourcePreparationPercent(progress: ResourcePreparationProgress): number | null {
-  return ["downloading", "ready"].includes(progress.stage) ? progress.percent : null;
+  switch (progress.stage) {
+    case "downloading":
+    case "ready":
+      return progress.percent;
+    case "queued":
+    case "verifying":
+    case "installing":
+      return null;
+    default:
+      return assertNever(progress.stage, "ResourcePreparationStage");
+  }
 }
 
 export function updateTaskProgress(

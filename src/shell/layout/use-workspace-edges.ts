@@ -1,5 +1,5 @@
 import { usePreferredReducedMotion, useTransition } from "@vueuse/core";
-import { computed, type Ref } from "vue";
+import { computed, toValue, type MaybeRefOrGetter, type Ref } from "vue";
 
 /** The panel clock. `--knovum-panel-motion-*` in tokens.css carries the same values for the CSS fades. */
 export const PANEL_MOTION = {
@@ -8,11 +8,11 @@ export const PANEL_MOTION = {
 };
 
 interface WorkspaceEdgeState {
-  sidebarPinned: Readonly<Ref<boolean>>;
-  sidebarVisible: Readonly<Ref<boolean>>;
-  sidebarWidth: Readonly<Ref<number>>;
-  rightSidebarOpen: Readonly<Ref<boolean>>;
-  rightSidebarWidth: Readonly<Ref<number>>;
+  sidebarPinned: MaybeRefOrGetter<boolean>;
+  sidebarVisible: MaybeRefOrGetter<boolean>;
+  sidebarWidth: MaybeRefOrGetter<number>;
+  rightSidebarOpen: MaybeRefOrGetter<boolean>;
+  rightSidebarWidth: MaybeRefOrGetter<number>;
 }
 
 /** Workspace geometry in whole CSS pixels, measured from the window edge each sidebar belongs to. */
@@ -39,9 +39,9 @@ export function useWorkspaceEdges(state: WorkspaceEdgeState): Readonly<Ref<Works
   const reducedMotion = usePreferredReducedMotion();
   const progress = useTransition(
     [
-      () => Number(state.sidebarPinned.value),
-      () => Number(state.sidebarVisible.value),
-      () => Number(state.rightSidebarOpen.value),
+      () => Number(toValue(state.sidebarPinned)),
+      () => Number(toValue(state.sidebarVisible)),
+      () => Number(toValue(state.rightSidebarOpen)),
     ],
     {
       duration: PANEL_MOTION.durationMs,
@@ -52,9 +52,9 @@ export function useWorkspaceEdges(state: WorkspaceEdgeState): Readonly<Ref<Works
   return computed(() => {
     const [pinned, visible, rightOpen] = progress.value;
     return {
-      leading: Math.round(state.sidebarWidth.value * pinned),
-      sidebar: Math.round(state.sidebarWidth.value * visible),
-      trailing: Math.round(state.rightSidebarWidth.value * rightOpen),
+      leading: Math.round(toValue(state.sidebarWidth) * pinned),
+      sidebar: Math.round(toValue(state.sidebarWidth) * visible),
+      trailing: Math.round(toValue(state.rightSidebarWidth) * rightOpen),
     };
   });
 }

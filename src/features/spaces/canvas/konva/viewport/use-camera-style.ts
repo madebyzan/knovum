@@ -1,4 +1,4 @@
-import { onScopeDispose, watch, type Ref } from "vue";
+import { onScopeDispose, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import type { CanvasCamera } from "./canvas-camera";
@@ -22,17 +22,21 @@ export function worldTransform({ x, y, zoom }: CanvasViewport): Record<string, s
  */
 export function useCameraStyle(
   camera: CanvasCamera,
-  element: Readonly<Ref<HTMLElement | null>>,
+  element: MaybeRefOrGetter<HTMLElement | null>,
   declarations: (camera: CanvasViewport) => Record<string, string>,
 ) {
   function apply(value: CanvasViewport) {
-    const target = element.value;
+    const target = toValue(element);
     if (!target) return;
     for (const [property, declaration] of Object.entries(declarations(value)))
       target.style.setProperty(property, declaration);
   }
 
   const stop = camera.observeFrames(apply);
-  watch(element, () => apply(camera.get()), { flush: "post", immediate: true });
+  watch(
+    () => toValue(element),
+    () => apply(camera.get()),
+    { flush: "post", immediate: true },
+  );
   onScopeDispose(stop);
 }

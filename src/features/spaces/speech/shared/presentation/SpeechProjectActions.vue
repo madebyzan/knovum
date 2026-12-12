@@ -27,7 +27,7 @@ const generationLabelKey = computed(() => {
     case "video_dubbing":
       return "spaces.speech.project.actions.videoDubbing";
     default:
-      throw new Error("Unsupported speech project type");
+      throw new Error(`Unsupported speech project type: ${props.projectType}`);
   }
 });
 </script>

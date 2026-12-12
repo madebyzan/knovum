@@ -1,4 +1,4 @@
-import { onBeforeUnmount, shallowRef, watch, type Ref, type ShallowRef } from "vue";
+import { onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { normalizeBoxToPage, type PdfNormalizedRect } from "../../../../model/reading/pdf-rect-geometry";
 
@@ -21,8 +21,8 @@ const MIN_DRAG_PX = 16;
 
 /** Supports Obsidian PDF++-style rectangular area capture via Area tool mode or Alt+Drag on any PDF page. */
 export function usePdfAreaSelect(
-  containerRef: Readonly<ShallowRef<HTMLDivElement | null>>,
-  areaMode: Readonly<Ref<boolean>>,
+  containerRef: MaybeRefOrGetter<HTMLDivElement | null>,
+  areaMode: MaybeRefOrGetter<boolean>,
   onCapture: (page: number, rect: PdfNormalizedRect) => void,
 ) {
   const marquee = shallowRef<AreaMarqueeRect>();
@@ -70,11 +70,11 @@ export function usePdfAreaSelect(
   }
 
   function onMouseDown(event: MouseEvent) {
-    if (event.button !== 0 || !(areaMode.value || event.altKey)) return;
+    if (event.button !== 0 || !(toValue(areaMode) || event.altKey)) return;
     cancel();
     const target = event.target instanceof Element ? event.target : null;
     const pageElement = target?.closest<HTMLElement>(".page[data-page-number]");
-    const host = containerRef.value;
+    const host = toValue(containerRef);
     if (!pageElement || !host) return;
     const pageNumber = Number(pageElement.dataset.pageNumber);
     if (!Number.isInteger(pageNumber) || pageNumber <= 0) return;
@@ -97,9 +97,12 @@ export function usePdfAreaSelect(
     globalThis.addEventListener("mouseup", finishDrag);
   }
 
-  watch(areaMode, (enabled) => {
-    if (!enabled) cancel();
-  });
+  watch(
+    () => toValue(areaMode),
+    (enabled) => {
+      if (!enabled) cancel();
+    },
+  );
   onBeforeUnmount(cancel);
 
   return { marquee, onMouseDown };

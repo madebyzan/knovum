@@ -1,6 +1,6 @@
 import { useResizeObserver } from "@vueuse/core";
 import { clamp } from "es-toolkit";
-import { computed, nextTick, onBeforeUnmount, shallowRef, watch, type Ref, type ShallowRef } from "vue";
+import { computed, nextTick, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
@@ -17,11 +17,11 @@ async function fetchDocxWithRenderer(path: string, signal: AbortSignal) {
 
 /** Owns abortable `.docx` rendering via `docx-preview`, fit-to-width zoom, and DOM memory cleanup. */
 export function useDocxPreview(options: {
-  scroller: Readonly<ShallowRef<HTMLDivElement | null>>;
-  host: Readonly<ShallowRef<HTMLDivElement | null>>;
-  styleHost: Readonly<ShallowRef<HTMLDivElement | null>>;
+  scroller: MaybeRefOrGetter<HTMLDivElement | null>;
+  host: MaybeRefOrGetter<HTMLDivElement | null>;
+  styleHost: MaybeRefOrGetter<HTMLDivElement | null>;
   assetPath: () => string | undefined;
-  active: Readonly<Ref<boolean>>;
+  active: MaybeRefOrGetter<boolean>;
   onRendered?: (doc?: DocxOutlineDocument) => void;
 }) {
   const rendering = shallowRef(false);
@@ -35,13 +35,13 @@ export function useDocxPreview(options: {
   const zoomPercent = computed(() => Math.round(zoom.value * 100));
 
   function clearHosts() {
-    options.host.value?.replaceChildren();
-    options.styleHost.value?.replaceChildren();
+    toValue(options.host)?.replaceChildren();
+    toValue(options.styleHost)?.replaceChildren();
   }
 
   function fitToWidth() {
-    const scroller = options.scroller.value;
-    const page = options.host.value?.querySelector<HTMLElement>("section.knovum-docx");
+    const scroller = toValue(options.scroller);
+    const page = toValue(options.host)?.querySelector<HTMLElement>("section.knovum-docx");
     if (!scroller || !page) return;
     const pageWidth = page.offsetWidth;
     const available = scroller.clientWidth - 28;
@@ -86,8 +86,8 @@ export function useDocxPreview(options: {
   }
 
   async function render(path: string) {
-    const host = options.host.value;
-    const styleHost = options.styleHost.value;
+    const host = toValue(options.host);
+    const styleHost = toValue(options.styleHost);
     if (!host || !styleHost) return;
     fetchController?.abort();
     const token = ++renderToken;
@@ -106,11 +106,11 @@ export function useDocxPreview(options: {
   }
 
   useResizeObserver(options.scroller, () => {
-    if (!manualZoom.value && options.active.value) fitToWidth();
+    if (!manualZoom.value && toValue(options.active)) fitToWidth();
   });
 
   watch(
-    [options.host, options.assetPath, options.active],
+    [() => toValue(options.host), options.assetPath, () => toValue(options.active)],
     ([host, path, isActive]) => {
       if (!isActive || !host || !path) return;
       if (path === renderedPath) {

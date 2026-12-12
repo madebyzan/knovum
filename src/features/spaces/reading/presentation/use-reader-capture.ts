@@ -1,5 +1,5 @@
 import { writeText } from "tauri-plugin-clipboard-api";
-import { computed, type Ref } from "vue";
+import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -32,7 +32,7 @@ export type ReaderDropTarget =
   | { kind: "create"; point: CanvasPoint }
   | { kind: "append"; nodeId: string; title: string };
 
-export function useReaderCapture(sourceNode: Readonly<Ref<SpaceCanvasNode | undefined>>) {
+export function useReaderCapture(sourceNode: MaybeRefOrGetter<SpaceCanvasNode | undefined>) {
   const store = useSpaceStore();
   const gate = useNodeOperationGate();
   const dock = useContextDock();
@@ -40,18 +40,22 @@ export function useReaderCapture(sourceNode: Readonly<Ref<SpaceCanvasNode | unde
   const { selectedNodes } = useCanvasSelectionProjection(() => store.nodes);
   const { t } = useI18n();
 
-  const canSave = computed(() => Boolean(store.activeSpaceId && sourceNode.value) && gate.allows("create"));
-  const canAppend = computed(() => Boolean(store.activeSpaceId && sourceNode.value) && gate.allows("edit"));
+  const canSave = computed(
+    () => Boolean(store.activeSpaceId && toValue(sourceNode)) && gate.allows("create"),
+  );
+  const canAppend = computed(
+    () => Boolean(store.activeSpaceId && toValue(sourceNode)) && gate.allows("edit"),
+  );
   const selectedAppendTarget = computed<AppendNoteTarget | undefined>(() => {
     if (!canAppend.value) return undefined;
     const [node, ...others] = selectedNodes.value;
-    if (!node || others.length || node.id === sourceNode.value?.id || !acceptsPassage(node.data))
+    if (!node || others.length || node.id === toValue(sourceNode)?.id || !acceptsPassage(node.data))
       return undefined;
     return { id: node.id, title: truncateUtf16(node.data.title, TITLE_UNITS) };
   });
   const existingNoteTargets = computed<readonly AppendNoteTarget[]>(() => {
     if (!canAppend.value) return [];
-    const sourceId = sourceNode.value?.id;
+    const sourceId = toValue(sourceNode)?.id;
     const derivedIds = new Set(
       store.relations
         .filter(
@@ -94,7 +98,7 @@ export function useReaderCapture(sourceNode: Readonly<Ref<SpaceCanvasNode | unde
     selectedAppendTarget,
     existingNoteTargets,
     async createNote(passage: SourceReaderPassage, point?: CanvasPoint) {
-      const source = sourceNode.value;
+      const source = toValue(sourceNode);
       if (!canSave.value || !source) return;
       const locator = buildSourceReaderLocator(source.data, passage.location, passage.text);
       const payload = noteFromPlainText(passage.text, t("spaces.editor.note.new"));
@@ -104,7 +108,7 @@ export function useReaderCapture(sourceNode: Readonly<Ref<SpaceCanvasNode | unde
       );
     },
     async createEvidence(passage: SourceReaderPassage) {
-      const source = sourceNode.value;
+      const source = toValue(sourceNode);
       if (!canSave.value || !source) return;
       const locator = buildSourceReaderLocator(source.data, passage.location, passage.text);
       await runCapture(
@@ -122,7 +126,7 @@ export function useReaderCapture(sourceNode: Readonly<Ref<SpaceCanvasNode | unde
       );
     },
     async appendToNode(passage: SourceReaderPassage, targetId?: string) {
-      const source = sourceNode.value;
+      const source = toValue(sourceNode);
       const resolvedId = targetId ?? selectedAppendTarget.value?.id;
       if (!canAppend.value || !source || !resolvedId) return;
       const locator = buildSourceReaderLocator(source.data, passage.location, passage.text);
@@ -132,7 +136,7 @@ export function useReaderCapture(sourceNode: Readonly<Ref<SpaceCanvasNode | unde
       );
     },
     askAboutPassage(passage: SourceReaderPassage) {
-      const source = sourceNode.value;
+      const source = toValue(sourceNode);
       if (!source) return;
       dock.openAsk();
       conversationSession.addNodeAttachments([source.id]);
@@ -146,6 +150,7 @@ export function useReaderCapture(sourceNode: Readonly<Ref<SpaceCanvasNode | unde
       const point = editor?.canvasPointAt(clientPoint);
       if (!point) return undefined;
       if (canAppend.value) {
+        const sourceId = toValue(sourceNode)?.id;
         const hit = editor
           ?.getDocument()
           .nodes.toReversed()
@@ -155,7 +160,7 @@ export function useReaderCapture(sourceNode: Readonly<Ref<SpaceCanvasNode | unde
               point.x <= frame.x + frame.width &&
               point.y >= frame.y &&
               point.y <= frame.y + frame.height &&
-              nodeId !== sourceNode.value?.id,
+              nodeId !== sourceId,
           );
         const node = hit
           ? store.nodes.find((n) => n.id === hit.nodeId && !n.hidden && acceptsPassage(n.data))

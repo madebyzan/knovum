@@ -1,6 +1,6 @@
 import { useEventListener, useRafFn, useTextSelection } from "@vueuse/core";
 import { clamp } from "es-toolkit";
-import { computed, shallowRef, type ShallowRef } from "vue";
+import { computed, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 
 import type { KnowledgeLocation } from "../../model/knowledge/schema/chunk";
 import { extractReaderRangeText, rangeCoversPoint } from "../../model/reading/reader-location-resolvers";
@@ -71,7 +71,7 @@ function isEditableSelectionNode(node: Node): boolean {
 }
 
 export function useReaderSelection(
-  container: Readonly<ShallowRef<HTMLElement | null>>,
+  container: MaybeRefOrGetter<HTMLElement | null>,
   resolveLocation: (range: Range, host: HTMLElement) => KnowledgeLocation | undefined,
 ) {
   const { selection, ranges } = useTextSelection();
@@ -92,7 +92,7 @@ export function useReaderSelection(
   const range = computed(() => {
     void clearRevision.value;
     const [candidate] = ranges.value;
-    const host = container.value;
+    const host = toValue(container);
     if (!candidate || candidate.collapsed || !host) return undefined;
     if (!candidate.commonAncestorContainer.isConnected) return undefined;
     if (!host.contains(candidate.commonAncestorContainer)) return undefined;
@@ -102,7 +102,7 @@ export function useReaderSelection(
 
   const passage = computed<SourceReaderPassage | undefined>(() => {
     const activeRange = range.value;
-    const host = container.value;
+    const host = toValue(container);
     if (!activeRange || !host) return undefined;
     const text = extractReaderRangeText(activeRange);
     if (!text) return undefined;
@@ -113,7 +113,7 @@ export function useReaderSelection(
   const anchor = computed<SourceReaderSelectionAnchor | undefined>(() => {
     void scrollRevision.value;
     const activeRange = range.value;
-    const host = container.value;
+    const host = toValue(container);
     if (!activeRange || !passage.value || !host) return undefined;
     return anchorSelectionBar(activeRange.getBoundingClientRect(), host.getBoundingClientRect());
   });
