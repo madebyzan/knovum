@@ -3,6 +3,7 @@ import { shallowRef } from "vue";
 import { i18n } from "../../../foundation/i18n/instance";
 import { availableWhen } from "../../../shared/contracts/action-availability";
 import type { AppCommand } from "../../../shared/contracts/app-command";
+import type { StrictOmit } from "../../../shared/contracts/strict-omit";
 
 export interface VideoEditCommandPort {
   canUndo(): boolean;
@@ -35,7 +36,7 @@ export function registerVideoEditCommands(port: VideoEditCommandPort) {
   };
 }
 
-const editCmd = (spec: Omit<AppCommand, "category">): AppCommand => ({ category: "editing", ...spec });
+const editCmd = (spec: StrictOmit<AppCommand, "category">): AppCommand => ({ category: "editing", ...spec });
 
 export function videoEditCommands(): AppCommand[] {
   const t = i18n.global.t;

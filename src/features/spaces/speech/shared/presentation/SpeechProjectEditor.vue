@@ -3,7 +3,6 @@ import { computed, shallowRef, useTemplateRef, type CSSProperties, type DeepRead
 import { useI18n } from "vue-i18n";
 
 import SpeechMediaPlayer from "../../../../../foundation/media/SpeechMediaPlayer.vue";
-import type { SaveSpeechProjectRevisionRequest } from "../../../../../shared/contracts/generated/spaces/SaveSpeechProjectRevisionRequest";
 import type { SpeechAudioOutput } from "../../../../../shared/contracts/generated/spaces/SpeechAudioOutput";
 import type { SpeechGenerationProgress } from "../../../../../shared/contracts/generated/spaces/SpeechGenerationProgress";
 import type { SpeechProjectSnapshot } from "../../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
@@ -39,7 +38,7 @@ const props = defineProps<{
   cancelling: boolean;
   previewListening: boolean;
   /** Persists a draft as a new revision, for operations that run on a saved script. */
-  save: (input: Omit<SaveSpeechProjectRevisionRequest, "projectId" | "expectedRevision">) => Promise<boolean>;
+  save: (input: SpeechDraftRevisionInput) => Promise<boolean>;
 }>();
 const emit = defineEmits<
   SpeechEditorEmits & {

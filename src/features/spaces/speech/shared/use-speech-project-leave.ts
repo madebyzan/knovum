@@ -2,20 +2,18 @@ import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { isApplicationLeaveCancelled } from "../../../../shared/contracts/application-leave";
-import type { SaveSpeechProjectRevisionRequest } from "../../../../shared/contracts/generated/spaces/SaveSpeechProjectRevisionRequest";
 import { useUnsavedSessionParticipant } from "../../session/use-unsaved-session-participant";
-
-type RevisionInput = Omit<SaveSpeechProjectRevisionRequest, "projectId" | "expectedRevision">;
+import type { SpeechRevisionInput } from "./use-speech-project-revision";
 
 export function useSpeechProjectLeave(
-  saveRevision: (input: RevisionInput) => Promise<boolean>,
+  saveRevision: (input: SpeechRevisionInput) => Promise<boolean>,
   openProject: (projectId: string) => Promise<void>,
   discardDraft: () => void,
   settleRevisionSave: () => Promise<void>,
 ) {
   const { t } = useI18n();
   const dirty = shallowRef(false);
-  const draft = shallowRef<RevisionInput>();
+  const draft = shallowRef<SpeechRevisionInput>();
   const dialogTitle = computed(() =>
     draft.value ? t("spaces.speech.project.unsaved.title") : t("spaces.speech.project.incomplete.title"),
   );
@@ -43,7 +41,7 @@ export function useSpeechProjectLeave(
     }
     await openProject(projectId);
   }
-  function updateDraft(value: boolean, input?: RevisionInput) {
+  function updateDraft(value: boolean, input?: SpeechRevisionInput) {
     dirty.value = value;
     draft.value = input;
   }

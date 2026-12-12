@@ -47,6 +47,7 @@ test("catches vague result filenames, oversized Vue SFC, catch-all dirs, HTML5 D
       '<script setup lang="ts">\nconst ok = true;\n</script>\n<template>{{ ok }}</template>\n',
     "src/features/spaces/presentation/BigView.vue": oversizedVue,
     "src/features/spaces/leak.ts": 'export const cmd = "plugin:secrets|set";\n',
+    "src/features/spaces/raw-omit.ts": 'export type Draft = Omit<{ id: string; title: string }, "id">;\n',
   });
   try {
     const auditReport = runFrontendAudit({ root, maxVueLines: 10 });
@@ -61,6 +62,7 @@ test("catches vague result filenames, oversized Vue SFC, catch-all dirs, HTML5 D
     assert.ok(joined.includes("non-blank lines (max 10)"));
     assert.ok(joined.includes("HTML5 Drag-and-Drop is forbidden"));
     assert.ok(joined.includes("plugin:secrets|* calls are confined"));
+    assert.ok(joined.includes("raw Omit<T, K> does not validate keys"));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

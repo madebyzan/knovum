@@ -1,7 +1,8 @@
 import type { SaveSpeechProjectRevisionRequest } from "../../../../../shared/contracts/generated/spaces/SaveSpeechProjectRevisionRequest";
+import type { StrictOmit } from "../../../../../shared/contracts/strict-omit";
 
 /** The revision content an editor has staged, without the identity its parent owns. */
-export type SpeechDraftRevisionInput = Omit<
+export type SpeechDraftRevisionInput = StrictOmit<
   SaveSpeechProjectRevisionRequest,
   "projectId" | "expectedRevision"
 >;

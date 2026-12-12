@@ -15,6 +15,12 @@ const BOUNDARY_RULES = [
     message: "invokeCommand<unknown> is forbidden; specify a concrete response type",
   },
   {
+    regex: /\bOmit</u,
+    mask: true,
+    message:
+      "raw Omit<T, K> does not validate keys; use StrictOmit<T, K> from src/shared/contracts/strict-omit",
+  },
+  {
     regex: /plugin:secrets\|/u,
     excludeFiles: new Set(["src/foundation/secrets/secret-store.ts"]),
     message: "plugin:secrets|* calls are confined to src/foundation/secrets/secret-store.ts",
