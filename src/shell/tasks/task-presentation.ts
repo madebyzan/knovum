@@ -3,6 +3,8 @@ import { compact } from "es-toolkit";
 
 import type { AppTask, TaskStatus } from "../../foundation/tasks/task-model";
 
+export const MAX_TASK_COUNT_BADGE = 99;
+
 const STATUS_LABEL_KEYS = {
   queued: "tasks.status.queued",
   running: "tasks.status.running",
@@ -11,6 +13,20 @@ const STATUS_LABEL_KEYS = {
   failed: "tasks.status.failed",
   cancelled: "tasks.status.cancelled",
 } satisfies Record<TaskStatus, string>;
+
+export function formatTaskCountBadge(count: number): string {
+  return count > MAX_TASK_COUNT_BADGE ? `${MAX_TASK_COUNT_BADGE}+` : String(count);
+}
+
+export function taskStatusBadge(
+  status: TaskStatus,
+  t: (key: string) => string,
+  progress?: number,
+): string {
+  return status === "running" && progress !== undefined
+    ? `${Math.round(progress)}%`
+    : t(STATUS_LABEL_KEYS[status]);
+}
 
 export function isActiveTask(status: TaskStatus): boolean {
   return status === "queued" || status === "running";
@@ -22,6 +38,13 @@ export function canCancelTask(status: TaskStatus): boolean {
 
 export function isTerminalTask(status: TaskStatus): boolean {
   return status === "succeeded" || status === "cancelled";
+}
+
+export function canDismissTask(task: AppTask): boolean {
+  return (
+    !isActiveTask(task.status) &&
+    (!task.durable || isTerminalTask(task.status) || Boolean(task.dismissible))
+  );
 }
 
 export function taskStatusClass(status: TaskStatus): string {
@@ -107,10 +130,7 @@ export interface TaskActivityRow {
 }
 
 export function taskActivityRow(task: AppTask, t: (key: string) => string): TaskActivityRow {
-  const badge =
-    task.status === "running" && task.progress !== undefined
-      ? `${Math.round(task.progress)}%`
-      : t(STATUS_LABEL_KEYS[task.status]);
+  const badge = taskStatusBadge(task.status, t, task.progress);
   const parts = taskSubtitleParts(task);
   const subject = compact([parts.subjectType, parts.subjectLabel]).join(" · ");
   return {
