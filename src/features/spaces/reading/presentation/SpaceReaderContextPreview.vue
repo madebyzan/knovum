@@ -66,7 +66,7 @@ const { t } = useI18n();
           decoding="async"
         />
         <span
-          class="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex items-center gap-0.5 rounded-[5px] bg-black/72 px-1.5 py-0.5 text-[9.5px] font-medium text-white tabular-nums transition-opacity duration-160 group-hover:opacity-0"
+          class="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex items-center gap-0.5 rounded-[5px] bg-black/72 px-1.5 py-0.5 text-[9.5px] font-medium text-white tabular-nums transition-opacity duration-150 group-hover:opacity-0 group-focus-within:opacity-0"
         >
           <Play class="size-2 fill-current" />
           <span v-if="item.durationLabel">{{ item.durationLabel }}</span>
@@ -75,9 +75,6 @@ const { t } = useI18n();
           class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/36 to-transparent px-2 pt-6 pb-1.5 opacity-0 transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 group-focus-within:opacity-100"
         >
           <p class="truncate text-[10.5px] font-medium text-white">{{ item.title }}</p>
-          <p v-if="item.durationLabel" class="truncate text-[9.5px] text-white/75 tabular-nums">
-            {{ item.durationLabel }}
-          </p>
         </div>
       </button>
 
@@ -139,13 +136,13 @@ const { t } = useI18n();
 <style scoped>
 .rail-card {
   contain: layout style;
-  transform: translate3d(0, 0, 0) scale(1);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(0, 0, 0);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rail-card:hover,
 .rail-card:focus-within {
-  transform: translate3d(0, -1.5px, 0) scale(1.018);
+  transform: translate3d(0, -2px, 0);
 }
 
 .rail-card:active {
@@ -155,7 +152,7 @@ const { t } = useI18n();
 
 .rail-card-elevation {
   opacity: 0;
-  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rail-card:hover .rail-card-elevation,
