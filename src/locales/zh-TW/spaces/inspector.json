@@ -74,6 +74,8 @@
     "staleReferenceHint": "此引用建立後原文已變更，請核對反白段落。",
     "referenceUnavailableTitle": "來源無法使用",
     "referenceUnavailableDescription": "被引用的來源已刪除或隱藏，目前主閱讀位置已保留。",
-    "readingMinutes": "約 {minutes} 分鐘"
+    "readingMinutes": "約 {minutes} 分鐘",
+    "contextRelated": "相似",
+    "contextLinks": "關聯"
   }
 }

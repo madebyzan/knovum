@@ -74,6 +74,8 @@
     "staleReferenceHint": "La fonte è cambiata dalla creazione di questa citazione — verifica il passaggio.",
     "referenceUnavailableTitle": "Fonte non disponibile",
     "referenceUnavailableDescription": "La fonte citata è stata eliminata o nascosta. La posizione di lettura principale è preservata.",
-    "readingMinutes": "{minutes} min di lettura"
+    "readingMinutes": "{minutes} min di lettura",
+    "contextRelated": "Simili",
+    "contextLinks": "Legami"
   }
 }

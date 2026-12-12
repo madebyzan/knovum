@@ -74,6 +74,8 @@
     "staleReferenceHint": "Source changed since this citation was created — verify the passage.",
     "referenceUnavailableTitle": "Source unavailable",
     "referenceUnavailableDescription": "This cited source was deleted or hidden. Your primary reading position is preserved.",
-    "readingMinutes": "{minutes} min read"
+    "readingMinutes": "{minutes} min read",
+    "contextRelated": "Related",
+    "contextLinks": "Links"
   }
 }

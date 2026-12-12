@@ -74,6 +74,8 @@
     "staleReferenceHint": "Источник изменился после создания ссылки — проверьте фрагмент.",
     "referenceUnavailableTitle": "Источник недоступен",
     "referenceUnavailableDescription": "Цитируемый источник удалён или скрыт. Ваша основная позиция чтения сохранена.",
-    "readingMinutes": "{minutes} мин чтения"
+    "readingMinutes": "{minutes} мин чтения",
+    "contextRelated": "Похожие",
+    "contextLinks": "Связи"
   }
 }

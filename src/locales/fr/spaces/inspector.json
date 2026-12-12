@@ -74,6 +74,8 @@
     "staleReferenceHint": "La source a changé depuis la création de cette citation — vérifiez le passage.",
     "referenceUnavailableTitle": "Source indisponible",
     "referenceUnavailableDescription": "Cette source citée a été supprimée ou masquée. Votre position de lecture principale est conservée.",
-    "readingMinutes": "{minutes} min de lecture"
+    "readingMinutes": "{minutes} min de lecture",
+    "contextRelated": "Similaire",
+    "contextLinks": "Liens"
   }
 }

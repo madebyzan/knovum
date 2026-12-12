@@ -74,6 +74,8 @@
     "staleReferenceHint": "Die Quelle wurde seit Erstellung dieses Zitats geändert — Passage bitte prüfen.",
     "referenceUnavailableTitle": "Quelle nicht verfügbar",
     "referenceUnavailableDescription": "Die zitierte Quelle wurde gelöscht oder ausgeblendet. Ihre Hauptleseposition bleibt erhalten.",
-    "readingMinutes": "{minutes} Min. Lesezeit"
+    "readingMinutes": "{minutes} Min. Lesezeit",
+    "contextRelated": "Ähnlich",
+    "contextLinks": "Bezüge"
   }
 }
