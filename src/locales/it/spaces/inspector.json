@@ -73,6 +73,10 @@
     "jumpPrimaryToLocation": "Vai a {location} nel principale",
     "staleReferenceHint": "La fonte è cambiata dalla creazione di questa citazione — verifica il passaggio.",
     "referenceUnavailableTitle": "Fonte non disponibile",
-    "referenceUnavailableDescription": "La fonte citata è stata eliminata o nascosta. La posizione di lettura principale è preservata."
+    "referenceUnavailableDescription": "La fonte citata è stata eliminata o nascosta. La posizione di lettura principale è preservata.",
+    "readingMinutes": "{minutes} min di lettura",
+    "lineageSources": "Fonti",
+    "lineageDerived": "Derivati",
+    "lineageLocateHint": "Clic per aprire in Riferimento · ⌘+clic per individuare sulla tela"
   }
 }

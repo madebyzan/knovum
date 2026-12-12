@@ -73,6 +73,10 @@
     "jumpPrimaryToLocation": "Перейти к {location} в основном",
     "staleReferenceHint": "Источник изменился после создания ссылки — проверьте фрагмент.",
     "referenceUnavailableTitle": "Источник недоступен",
-    "referenceUnavailableDescription": "Цитируемый источник удалён или скрыт. Ваша основная позиция чтения сохранена."
+    "referenceUnavailableDescription": "Цитируемый источник удалён или скрыт. Ваша основная позиция чтения сохранена.",
+    "readingMinutes": "{minutes} мин чтения",
+    "lineageSources": "Источники",
+    "lineageDerived": "Производные",
+    "lineageLocateHint": "Клик — открыть в панели ссылок · ⌘+клик — показать на холсте"
   }
 }

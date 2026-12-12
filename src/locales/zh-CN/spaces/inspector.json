@@ -73,6 +73,10 @@
     "jumpPrimaryToLocation": "主阅读器跳至 {location}",
     "staleReferenceHint": "该引用创建后原文已变更，请核对高亮段落。",
     "referenceUnavailableTitle": "来源不可用",
-    "referenceUnavailableDescription": "被引用的来源已删除或隐藏，当前主阅读位置已保留。"
+    "referenceUnavailableDescription": "被引用的来源已删除或隐藏，当前主阅读位置已保留。",
+    "readingMinutes": "约 {minutes} 分钟",
+    "lineageSources": "来源",
+    "lineageDerived": "衍生",
+    "lineageLocateHint": "点击在参考面板对照 · ⌘+点击在画布定位"
   }
 }

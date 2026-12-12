@@ -1,4 +1,4 @@
-import { ArrowUpRight, LocateFixed, MousePointerClick, Pencil } from "@lucide/vue";
+import { ArrowUpRight, Info, LocateFixed, MousePointerClick, Pencil } from "@lucide/vue";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
@@ -9,12 +9,16 @@ import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { isSpaceManagedAssetPayload } from "../../model/nodes/capabilities";
 import { revealSpaceNode } from "../../session/canvas/selection-actions";
+import type { SourceReaderPane } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
 
 interface ReaderHeaderMenuOptions {
   node: MaybeRefOrGetter<SpaceCanvasNode>;
+  pane: MaybeRefOrGetter<SourceReaderPane>;
+  readable: MaybeRefOrGetter<boolean>;
   followsSelection: MaybeRefOrGetter<boolean>;
   locator: MaybeRefOrGetter<KnowledgeLocator | undefined>;
+  onToggleInfoPane: () => void;
   onToggleFollow: () => void;
 }
 
@@ -53,7 +57,19 @@ export function useReaderHeaderMenu(options: ReaderHeaderMenuOptions) {
     const payload = node.data;
     const isAsset = isSpaceManagedAssetPayload(payload);
     const isEditableDoc = payload.kind === "note" || payload.kind === "markdown";
+    const readable = toValue(options.readable);
     return [
+      ...(readable
+        ? [
+            {
+              id: "toggle-info",
+              label: t("spaces.inspector.title"),
+              icon: Info,
+              checked: toValue(options.pane) === "info",
+              onSelect: options.onToggleInfoPane,
+            },
+          ]
+        : []),
       {
         id: "follow-selection",
         label: t("spaces.inspector.reader.followSelection"),

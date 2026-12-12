@@ -8,6 +8,7 @@ import SpaceCanvasGeneratorOverlay from "../../../derivation/generators/presenta
 import SpaceCanvasGenerators from "../../../derivation/generators/presentation/SpaceCanvasGenerators.vue";
 import { useSpaceCanvasImports } from "../../../ingestion/files/presentation/use-space-canvas-imports";
 import { useSourceUpdateCounts } from "../../../knowledge/use-source-updates";
+import { activeSpatialTether } from "../../../reading/spatial-tether-session";
 import { createCanvasSelectionActions } from "../../../session/actions/canvas-selection-actions";
 import {
   currentCanvasEditor,
@@ -60,6 +61,11 @@ const sceneInput = computed<CanvasSceneInput>(() => ({
   relations: visibleRelations.value,
   sourceUpdateCounts: sourceUpdateCounts.value,
 }));
+const effectiveFocusNodeIds = computed(() => {
+  if (store.canvasFocusIds.length > 0) return store.canvasFocusIds;
+  const tether = activeSpatialTether.value;
+  return tether ? [tether.sourceNodeId, tether.targetNodeId] : [];
+});
 const hasCanvasObjects = computed(() => store.editSnapshot.structure.length > 0);
 const initialEmpty = computed(
   () => !hasCanvasObjects.value && (tools.tool === "select" || tools.tool === "pan"),
@@ -148,7 +154,7 @@ const canvasEvents = createSpaceCanvasEvents({
       :persistence="store.spacePersistence(spaceId)"
       :ensure-persisted="store.ensureActiveSpacePersisted"
       :import-json-canvas="store.importJsonCanvas"
-      :focus-node-ids="store.canvasFocusIds"
+      :focus-node-ids="effectiveFocusNodeIds"
       :group-scope-path="store.groupScopePath"
       :interaction-enabled="renderingEnabled && !editorSession.transitioning.value"
       :navigation-enabled="hasCanvasObjects"

@@ -73,6 +73,10 @@
     "jumpPrimaryToLocation": "メインで {location} へ移動",
     "staleReferenceHint": "この引用の作成後にソースが変更されました。該当箇所を確認してください。",
     "referenceUnavailableTitle": "ソースを利用できません",
-    "referenceUnavailableDescription": "引用先のソースは削除または非表示になりました。メインの閲覧位置は保持されています。"
+    "referenceUnavailableDescription": "引用先のソースは削除または非表示になりました。メインの閲覧位置は保持されています。",
+    "readingMinutes": "約 {minutes} 分",
+    "lineageSources": "ソース",
+    "lineageDerived": "派生",
+    "lineageLocateHint": "クリックで参照パネルに表示 · ⌘+クリックでキャンバス上に表示"
   }
 }
