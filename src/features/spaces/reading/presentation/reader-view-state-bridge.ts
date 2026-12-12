@@ -29,6 +29,5 @@ export const READER_VIEW_STATE_BRIDGE_KEY: InjectionKey<ReaderViewStateBridge> =
 
 export type ReaderCitationOpenHandler = (citation: GroundedCitation) => void;
 
-export const READER_CITATION_OPEN_KEY: InjectionKey<ReaderCitationOpenHandler> = Symbol(
-  "knovum.readerCitationOpen",
-);
+export const READER_CITATION_OPEN_KEY: InjectionKey<ReaderCitationOpenHandler> =
+  Symbol("knovum.readerCitationOpen");
