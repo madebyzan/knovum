@@ -1,4 +1,4 @@
-import { camelCase, clamp } from "es-toolkit";
+import { clamp } from "es-toolkit";
 import { storeToRefs } from "pinia";
 import { computed, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
@@ -19,15 +19,14 @@ import {
 import { useSpaceStore } from "../../session/space-store";
 
 export type ReaderContextRailTab = "related" | "relations";
-export type ReaderContextCardVariant = "image" | "video" | "website" | "document";
+export type ReaderContextPreviewVariant = "image" | "video" | "website" | "document";
 
 export interface ReaderContextRailItem {
   readonly id: string;
   readonly node: SpaceCanvasNode;
-  readonly variant: ReaderContextCardVariant;
+  readonly variant: ReaderContextPreviewVariant;
   readonly title: string;
   readonly kind: SpaceNodeKind;
-  readonly kindLabel: string;
   readonly thumbnail: string | undefined;
   readonly aspectRatio: number | undefined;
   readonly durationLabel: string | undefined;
@@ -37,11 +36,12 @@ export interface ReaderContextRailItem {
   readonly direction: "incoming" | "outgoing" | "symmetric" | undefined;
 }
 
-const MIN_IMAGE_ASPECT_RATIO = 0.68;
-const MAX_IMAGE_ASPECT_RATIO = 1.75;
-const EXCERPT_MAX_CHARS = 120;
+const MIN_IMAGE_ASPECT_RATIO = 0.78;
+const MAX_IMAGE_ASPECT_RATIO = 1.65;
+const EXCERPT_MAX_CHARS = 96;
+const COLLAPSED_PEEK_COUNT = 3;
 
-function resolveCardVariant(data: SpaceNodePayload, hasThumbnail: boolean): ReaderContextCardVariant {
+function resolvePreviewVariant(data: SpaceNodePayload, hasThumbnail: boolean): ReaderContextPreviewVariant {
   if (data.kind === "image" && hasThumbnail) return "image";
   if (data.kind === "video" && hasThumbnail) return "video";
   if (data.kind === "website" && hasThumbnail) return "website";
@@ -88,7 +88,7 @@ function resolveExcerpt(data: SpaceNodePayload): string | undefined {
 
 /**
  * Projects related content and knowledge relations for the active primary reading node into
- * a multimodal vertical gallery rail floating along the canvas margin.
+ * a compact, scrollable tactile deck floating along the canvas margin.
  */
 export function useReaderContextRail(nodeId: MaybeRefOrGetter<string | undefined>) {
   const { t } = useI18n();
@@ -98,7 +98,6 @@ export function useReaderContextRail(nodeId: MaybeRefOrGetter<string | undefined
   const resolvedNodeId = computed(() => toValue(nodeId));
   const activeTab = shallowRef<ReaderContextRailTab>("related");
   const collapsed = shallowRef(false);
-  const expanded = shallowRef(false);
 
   const { query } = useRelatedContent(activeSpaceId, resolvedNodeId);
   const nodeById = computed(() => new Map(nodes.value.map((node) => [node.id, node])));
@@ -111,7 +110,7 @@ export function useReaderContextRail(nodeId: MaybeRefOrGetter<string | undefined
   ): ReaderContextRailItem {
     const data = neighbor.data;
     const thumbnail = spaceCanvasOverviewSource(data);
-    const variant = resolveCardVariant(data, Boolean(thumbnail));
+    const variant = resolvePreviewVariant(data, Boolean(thumbnail));
     const durationLabel =
       isSpaceMediaPayload(data) && data.durationSeconds
         ? formatDurationMs(data.durationSeconds * 1000)
@@ -122,12 +121,11 @@ export function useReaderContextRail(nodeId: MaybeRefOrGetter<string | undefined
       variant,
       title: data.title,
       kind: data.kind,
-      kindLabel: t(`spaces.nodeTypes.${camelCase(data.kind)}`),
       thumbnail,
       aspectRatio: resolveImageAspectRatio(data),
       durationLabel,
       domainLabel: resolveDomainLabel(data),
-      excerpt: variant === "document" ? resolveExcerpt(data) : undefined,
+      excerpt: variant === "document" && !thumbnail ? resolveExcerpt(data) : undefined,
       relationLabel,
       direction,
     };
@@ -177,10 +175,7 @@ export function useReaderContextRail(nodeId: MaybeRefOrGetter<string | undefined
   const currentItems = computed(() =>
     activeTab.value === "related" ? relatedItems.value : relationItems.value,
   );
-
-  watch(resolvedNodeId, () => {
-    expanded.value = false;
-  });
+  const peekItems = computed(() => currentItems.value.slice(0, COLLAPSED_PEEK_COUNT));
 
   watch(
     [() => relatedItems.value.length, () => relationItems.value.length],
@@ -225,10 +220,10 @@ export function useReaderContextRail(nodeId: MaybeRefOrGetter<string | undefined
   return {
     activeTab,
     collapsed,
-    expanded,
     relatedItems,
     relationItems,
     currentItems,
+    peekItems,
     totalCount,
     hasAny,
     openItem,
