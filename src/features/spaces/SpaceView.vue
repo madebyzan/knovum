@@ -30,7 +30,11 @@ import { enrichmentProjectionKey } from "./enrichment/enrichment-projection-key"
 import { useEnrichmentTaskProjection } from "./enrichment/use-enrichment-task-projection";
 import SpaceImageEditLeaveDialog from "./image-editing/presentation/SpaceImageEditLeaveDialog.vue";
 import { revealSpaceNode } from "./session/canvas/selection-actions";
-import { SOURCE_READER_WIDTH_MAX, SOURCE_READER_WIDTH_MIN } from "./session/source-reader-target";
+import {
+  SOURCE_READER_SPLIT_WIDTH_MAX,
+  SOURCE_READER_WIDTH_MAX,
+  SOURCE_READER_WIDTH_MIN,
+} from "./session/source-reader-target";
 import { useSpaceStore } from "./session/space-store";
 import SpaceEditorSurfaces from "./workspace/presentation/SpaceEditorSurfaces.vue";
 import { registerCanvasContributions } from "./workspace/register-canvas-contributions";
@@ -55,6 +59,13 @@ const preferences = usePreferencesStore();
 const workspaceVisible = inject(overlayScopeVisibleKey)!;
 const readerActive = computed(() => Boolean(store.readingTarget && store.workbench.canvas));
 const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
+const readerMaxWidth = computed(() =>
+  readerFocused.value
+    ? 100
+    : store.referenceTarget
+      ? SOURCE_READER_SPLIT_WIDTH_MAX
+      : SOURCE_READER_WIDTH_MAX,
+);
 const readerPanel = useTemplateRef<InstanceType<typeof SplitterPanel>>("readerPanel");
 watch(
   readerFocused,
@@ -128,7 +139,7 @@ onMounted(() => void initialize());
               :order="1"
               :min-size="readerFocused ? 100 : SOURCE_READER_WIDTH_MIN"
               :default-size="readerFocused ? 100 : store.readerWidth"
-              :max-size="readerFocused ? 100 : SOURCE_READER_WIDTH_MAX"
+              :max-size="readerMaxWidth"
               class="flex min-h-0 flex-col"
               @resize="(size) => !readerFocused && store.setReaderWidth(size)"
             >

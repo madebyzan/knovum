@@ -108,7 +108,13 @@ export function useSpaceTiptapEditor(
     isGroundedMarkdownDocument: citations.isGroundedMarkdownDocument,
     openGroundedCitation: citations.openGroundedCitation,
     openWikiLinkSource: citations.openWikiLinkSource,
+    openNestedSource: citations.openNestedSource,
+    stepSourceHistory: citations.stepSourceHistory,
+    jumpSourceHistory: citations.jumpSourceHistory,
+    updateSourceViewState: citations.updateSourceViewState,
     sourceReadingTarget: citations.sourceReadingTarget,
+    sourceHistory: citations.sourceHistory,
+    sourceHistoryIndex: citations.sourceHistoryIndex,
     closeSourceReading: citations.closeSourceReading,
     error: session.error,
     editorLabel: computed(() =>
