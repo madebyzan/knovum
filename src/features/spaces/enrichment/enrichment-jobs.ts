@@ -6,8 +6,14 @@ import type { EnrichmentJobProjection } from "../../../shared/contracts/generate
 export function cancelEnrichmentJob(jobId: string) {
   return invokeCommand<void>("plugin:spaces|cancel_enrichment_job", { jobId });
 }
+export function cancelEnrichmentJobs(jobIds: readonly string[]) {
+  return invokeCommand<number>("plugin:spaces|cancel_enrichment_jobs", { jobIds });
+}
 export function retryEnrichmentJob(jobId: string) {
   return invokeCommand<void>("plugin:spaces|retry_enrichment_job", { jobId });
+}
+export function retryEnrichmentJobs(jobIds: readonly string[]) {
+  return invokeCommand<number>("plugin:spaces|retry_enrichment_jobs", { jobIds });
 }
 export async function requestVisualAnalysis(spaceId: string, nodeId: string, target: TaskTarget) {
   const executionTarget = await loadAiExecutionTarget("visual-understanding", target);
