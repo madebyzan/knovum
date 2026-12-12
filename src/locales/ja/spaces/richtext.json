@@ -182,7 +182,23 @@
     "deleteColumn": "列を削除",
     "toggleHeaderRow": "ヘッダー行を切替",
     "mergeCells": "セルを結合",
-    "splitCell": "セルを分割"
+    "splitCell": "セルを分割",
+    "rowActions": "行の操作",
+    "columnActions": "列の操作",
+    "cellActions": "選択範囲の操作",
+    "toggleHeaderColumn": "ヘッダー列",
+    "moveRowUp": "行を上に移動",
+    "moveRowDown": "行を下に移動",
+    "moveColumnLeft": "列を左に移動",
+    "moveColumnRight": "列を右に移動",
+    "sortRowAsc": "行を昇順で並べ替え",
+    "sortRowDesc": "行を降順で並べ替え",
+    "sortColumnAsc": "列を昇順で並べ替え",
+    "sortColumnDesc": "列を降順で並べ替え",
+    "color": "色",
+    "clearColor": "色をクリア",
+    "alignment": "配置",
+    "clearContents": "内容をクリア"
   },
   "statistics": {
     "words": "{count} 語",
@@ -268,8 +284,15 @@
       },
       "mermaid": {
         "description": "フローチャートやシーケンス図を描画"
+      },
+      "emoji": {
+        "description": "絵文字を挿入"
+      },
+      "toc": {
+        "description": "見出しから目次を自動生成"
       }
-    }
+    },
+    "filterPlaceholder": "絞り込み…"
   },
   "blockMenu": {
     "trigger": "ドラッグして移動またはクリックして操作",
@@ -335,5 +358,13 @@
       "createNote": "ノートを作成",
       "unlink": "リンク解除"
     }
+  },
+  "emoji": {
+    "title": "絵文字",
+    "empty": "一致する絵文字がありません"
+  },
+  "toc": {
+    "title": "目次",
+    "empty": "見出しを追加すると目次が自動生成されます。"
   }
 }
