@@ -154,6 +154,7 @@
 :deep(.space-tiptap-prose.resize-cursor),
 :deep(.space-tiptap-prose .resize-cursor) {
   cursor: col-resize;
+  user-select: none;
 }
 :deep(.space-tiptap-prose .column-resize-handle) {
   position: absolute;

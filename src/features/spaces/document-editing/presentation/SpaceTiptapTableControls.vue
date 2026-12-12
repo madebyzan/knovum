@@ -20,12 +20,31 @@ const controls = useSpaceTiptapTableControls(
 
 const showHoverControls = computed(() =>
   Boolean(
-    controls.hoverVisible.value ||
-      controls.menu.value?.kind === "row" ||
-      controls.menu.value?.kind === "col" ||
-      controls.dragIndicator.value,
+    !controls.resizing.value &&
+      (controls.hoverVisible.value ||
+        controls.menu.value?.kind === "row" ||
+        controls.menu.value?.kind === "col" ||
+        controls.dragIndicator.value),
   ),
 );
+
+const showAddRowEdge = computed(() => {
+  const geo = controls.geometry.value;
+  if (!showHoverControls.value || !geo || controls.dragIndicator.value) return false;
+  return (
+    controls.hoveredEdge.value === "row" ||
+    (geo.row !== null && geo.row.index === geo.rowCount - 1)
+  );
+});
+
+const showAddColEdge = computed(() => {
+  const geo = controls.geometry.value;
+  if (!showHoverControls.value || !geo || controls.dragIndicator.value) return false;
+  return (
+    controls.hoveredEdge.value === "col" ||
+    (geo.col !== null && geo.col.index === geo.colCount - 1)
+  );
+});
 
 const cellsGripExpanded = computed(() => {
   const sel = controls.geometry.value?.cellSelection;
@@ -39,7 +58,7 @@ function handleCellsClick(event: MouseEvent) {
 </script>
 
 <template>
-  <template v-if="controls.geometry.value">
+  <template v-if="controls.geometry.value && !controls.resizing.value">
     <div
       v-if="controls.geometry.value.cellSelection"
       data-testid="table-selection-frame"
@@ -60,10 +79,11 @@ function handleCellsClick(event: MouseEvent) {
       :aria-label="t('spaces.richtext.table.cellActions')"
       :title="t('spaces.richtext.table.cellActions')"
       :style="{
-        left: `${controls.geometry.value.cellSelection.right - 10}px`,
-        top: `${controls.geometry.value.cellSelection.centerY - 10}px`,
+        left: `${controls.geometry.value.cellSelection.right - (cellsGripExpanded ? 10 : 6)}px`,
+        top: `${controls.geometry.value.cellSelection.centerY - (cellsGripExpanded ? 10 : 6)}px`,
       }"
-      class="group absolute z-30 grid size-5 place-items-center rounded-full"
+      class="group absolute z-30 grid place-items-center rounded-full"
+      :class="cellsGripExpanded ? 'size-5' : 'size-3 hover:size-5 hover:-translate-x-1 hover:-translate-y-1'"
       @mouseenter="controls.cancelHide"
       @mousedown.prevent
       @click="handleCellsClick"
@@ -89,7 +109,7 @@ function handleCellsClick(event: MouseEvent) {
         :aria-label="t('spaces.richtext.table.rowActions')"
         :title="t('spaces.richtext.table.rowActions')"
         :style="{
-          left: `${controls.geometry.value.tableRect.left - 16}px`,
+          left: `${controls.geometry.value.tableRect.left - 14}px`,
           top: `${controls.geometry.value.row.top + 2}px`,
           height: `${Math.max(24, controls.geometry.value.row.height - 4)}px`,
         }"
@@ -114,7 +134,7 @@ function handleCellsClick(event: MouseEvent) {
         :title="t('spaces.richtext.table.columnActions')"
         :style="{
           left: `${controls.geometry.value.col.left + 2}px`,
-          top: `${controls.geometry.value.tableRect.top - 16}px`,
+          top: `${controls.geometry.value.tableRect.top - 14}px`,
           width: `${Math.max(28, controls.geometry.value.col.width - 4)}px`,
         }"
         class="absolute z-30 flex h-3 cursor-grab items-center justify-center rounded-full transition-colors duration-100 active:cursor-grabbing"
@@ -130,17 +150,19 @@ function handleCellsClick(event: MouseEvent) {
       </button>
 
       <button
+        v-if="showAddRowEdge"
         type="button"
         data-table-control
+        data-table-edge="row"
         data-testid="table-edge-add-row"
         :aria-label="t('spaces.richtext.table.addRow')"
         :title="t('spaces.richtext.table.addRow')"
         :style="{
           left: `${controls.geometry.value.tableRect.left}px`,
-          top: `${controls.geometry.value.tableRect.top + controls.geometry.value.tableRect.height + 5}px`,
+          top: `${controls.geometry.value.tableRect.top + controls.geometry.value.tableRect.height + 4}px`,
           width: `${controls.geometry.value.tableRect.width}px`,
         }"
-        class="absolute z-20 flex h-4 items-center justify-center rounded-md bg-surface-muted/85 text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
+        class="absolute z-20 flex h-4 items-center justify-center rounded-md bg-surface-control/75 text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
         @mouseenter="controls.cancelHide"
         @mousedown.prevent
         @click="controls.appendRow"
@@ -149,17 +171,19 @@ function handleCellsClick(event: MouseEvent) {
       </button>
 
       <button
+        v-if="showAddColEdge"
         type="button"
         data-table-control
+        data-table-edge="col"
         data-testid="table-edge-add-column"
         :aria-label="t('spaces.richtext.table.addColumn')"
         :title="t('spaces.richtext.table.addColumn')"
         :style="{
-          left: `${controls.geometry.value.tableRect.left + controls.geometry.value.tableRect.width + 5}px`,
+          left: `${controls.geometry.value.tableRect.left + controls.geometry.value.tableRect.width + 4}px`,
           top: `${controls.geometry.value.tableRect.top}px`,
           height: `${controls.geometry.value.tableRect.height}px`,
         }"
-        class="absolute z-20 flex w-4 items-center justify-center rounded-md bg-surface-muted/85 text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
+        class="absolute z-20 flex w-4 items-center justify-center rounded-md bg-surface-control/75 text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
         @mouseenter="controls.cancelHide"
         @mousedown.prevent
         @click="controls.appendColumn"

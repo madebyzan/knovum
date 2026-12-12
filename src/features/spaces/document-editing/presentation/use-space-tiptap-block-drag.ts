@@ -143,7 +143,8 @@ export function useSpaceTiptapBlockDrag(options: {
       menuOpen.value ||
       dragging.value ||
       !ed.isEditable ||
-      !ed.state.selection.empty,
+      !ed.state.selection.empty ||
+      ed.view.dom.classList.contains("resize-cursor"),
     );
   }
 
@@ -153,7 +154,7 @@ export function useSpaceTiptapBlockDrag(options: {
   }
 
   function onHostPointerMove(event: PointerEvent) {
-    if (isGutterSuppressed()) return hideHovered();
+    if (event.buttons !== 0 || isGutterSuppressed()) return hideHovered();
     pendingHoverY = event.clientY;
     hoverRaf.resume();
   }

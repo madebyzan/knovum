@@ -3,7 +3,6 @@ import type { Editor } from "@tiptap/core";
 export interface TopLevelBlockMetric {
   readonly index: number;
   readonly pos: number;
-  readonly nodeType: string;
   readonly top: number;
   readonly bottom: number;
   readonly handleTop: number;
@@ -47,7 +46,6 @@ export function measureTopLevelBlocks(editor: Editor, hostEl: HTMLElement): read
     metrics.push({
       index,
       pos: offset,
-      nodeType: node.type.name,
       top,
       bottom,
       handleTop: computeOpticalHandleTop(dom, node.type.name, top, rect.height),
