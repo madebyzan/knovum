@@ -134,7 +134,8 @@ export function useReaderPrimaryInteractions(options: ReaderPrimaryInteractionsO
         style: { color },
       }),
     );
-  const appendPassage = (targetId?: string) => runAction((passage) => capture.appendToNode(passage, targetId));
+  const appendPassage = (targetId?: string) =>
+    runAction((passage) => capture.appendToNode(passage, targetId));
   const askAboutPassage = () => runAction((passage) => capture.askAboutPassage(passage));
   const copyPassage = () => runAction((passage) => capture.copyPassage(passage));
 

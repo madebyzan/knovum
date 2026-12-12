@@ -97,9 +97,7 @@ const interactions = useReaderPrimaryInteractions({
     :data-reader-pane="reader.activePane.value"
     :data-reader-focus="isCanvasHost && reader.store.readerFocusMode ? '' : undefined"
     class="relative flex h-full min-h-0 min-w-0 flex-col bg-surface-panel"
-    :class="
-      isCanvasHost && !reader.store.readerFocusMode && 'border-r border-(--knovum-window-border-color)'
-    "
+    :class="isCanvasHost && !reader.store.readerFocusMode && 'border-r border-(--knovum-window-border-color)'"
     @keydown.escape="reader.closeInspectorSheet"
   >
     <SplitterGroup direction="horizontal" class="relative flex min-h-0 flex-1 outline-none">
@@ -212,10 +210,7 @@ const interactions = useReaderPrimaryInteractions({
       </template>
     </SplitterGroup>
 
-    <div
-      v-if="reader.hasReference.value && !isSplitWide"
-      class="absolute inset-0 z-30 flex min-h-0 flex-col"
-    >
+    <div v-if="reader.hasReference.value && !isSplitWide" class="absolute inset-0 z-30 flex min-h-0 flex-col">
       <SpaceReferenceReader
         overlay
         :primary-title="reader.sourceNode.value.data.title"

@@ -87,7 +87,9 @@ export function useReferenceReaderState(callbacks: ReferenceReaderCallbacks) {
       target.value?.nodeTitle?.trim() ||
       t("spaces.inspector.reader.referenceUnavailableTitle"),
   );
-  const locationChip = computed(() => (target.value ? formatReaderSnapshotLocation(target.value) : undefined));
+  const locationChip = computed(() =>
+    target.value ? formatReaderSnapshotLocation(target.value) : undefined,
+  );
   /** Only compact structured coordinates (e.g. p.27, #3, 01:32) sit inline in the header so prose headings never crowd the title. */
   const compactLocationChip = computed(() => {
     const label = locationChip.value;

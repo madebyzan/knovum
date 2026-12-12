@@ -110,11 +110,7 @@ export function createSourceReaderActions(state: SpaceState) {
     if (!pane) return;
     reconcileReferenceAgainstPrimary(entry.nodeId);
     commitPrimaryStack(nextStack);
-    state.readingTarget.value = toReadingTarget(
-      { ...entry, pane },
-      state.readingTarget.value?.nonce,
-      false,
-    );
+    state.readingTarget.value = toReadingTarget({ ...entry, pane }, state.readingTarget.value?.nonce, false);
   }
 
   function closeSourceReader() {

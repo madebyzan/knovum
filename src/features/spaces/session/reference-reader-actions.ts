@@ -84,7 +84,9 @@ export function createReferenceReaderActions(state: SpaceState, context: Referen
     }
     const pane = context.resolvePane(request.nodeId, request.pane) ?? request.pane ?? "read";
     const snapshot = context.buildSnapshot(request, pane);
-    const baseStack: ReaderNavigationStack = options.resetStack ? { entries: [], index: -1 } : referenceStack();
+    const baseStack: ReaderNavigationStack = options.resetStack
+      ? { entries: [], index: -1 }
+      : referenceStack();
     applyReferenceStack(pushNavigationEntry(baseStack, snapshot, MAX_REFERENCE_HISTORY), snapshot);
   }
 

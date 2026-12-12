@@ -9,10 +9,7 @@ import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { isSpaceMediaPayload, isSpaceWebsitePayload } from "../../model/nodes/capabilities";
 import type { SpaceNodeKind, SpaceNodePayload } from "../../model/nodes/node-payload";
 import { revealSpaceNode } from "../../session/canvas/selection-actions";
-import {
-  buildDefaultSourceReaderRequest,
-  classifyReadableSource,
-} from "../../session/source-reader-target";
+import { buildDefaultSourceReaderRequest, classifyReadableSource } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
 
 export type RelatedNodePreviewVariant = "image" | "video" | "website" | "document";
