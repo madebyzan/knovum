@@ -157,10 +157,10 @@
 }
 :deep(.space-tiptap-prose .column-resize-handle) {
   position: absolute;
-  top: 0;
-  right: -1px;
-  bottom: 0;
-  z-index: 20;
+  top: -1px;
+  right: -2px;
+  bottom: -2px;
+  z-index: 25;
   width: 3px;
   background: var(--color-fg-accent);
   pointer-events: none;
@@ -312,7 +312,8 @@
 :deep(.space-tiptap-prose .ui-citation + .grounded-citation-source + .ui-citation) {
   margin-inline-start: 0.0625rem;
 }
-:deep(.space-tiptap-prose .space-callout-body > * + *) {
+:deep(.space-tiptap-prose .space-callout-body > * + *),
+:deep(.space-tiptap-prose .space-toggle-body > * + *) {
   margin-top: 0.4em;
 }
 :deep(.space-tiptap-prose mark) {

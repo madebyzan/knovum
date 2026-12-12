@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Grip, MoreHorizontal, MoreVertical, Plus } from "@lucide/vue";
 import type { Editor } from "@tiptap/vue-3";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import SpaceTiptapTableHandleMenu from "./SpaceTiptapTableHandleMenu.vue";
@@ -17,15 +18,19 @@ const controls = useSpaceTiptapTableControls(
   () => props.proseHost,
 );
 
-function handleRowClick(event: MouseEvent) {
-  const el = event.currentTarget as HTMLElement | null;
-  if (el) controls.openRowMenu(el.getBoundingClientRect());
-}
+const showHoverControls = computed(() =>
+  Boolean(
+    controls.hoverVisible.value ||
+      controls.menu.value?.kind === "row" ||
+      controls.menu.value?.kind === "col" ||
+      controls.dragIndicator.value,
+  ),
+);
 
-function handleColClick(event: MouseEvent) {
-  const el = event.currentTarget as HTMLElement | null;
-  if (el) controls.openColMenu(el.getBoundingClientRect());
-}
+const cellsGripExpanded = computed(() => {
+  const sel = controls.geometry.value?.cellSelection;
+  return Boolean(sel && (sel.mode === "multi" || controls.menu.value?.kind === "cells"));
+});
 
 function handleCellsClick(event: MouseEvent) {
   const el = event.currentTarget as HTMLElement | null;
@@ -48,56 +53,6 @@ function handleCellsClick(event: MouseEvent) {
     />
 
     <button
-      v-if="controls.geometry.value.row"
-      type="button"
-      data-table-control
-      data-testid="table-row-handle"
-      :aria-label="t('spaces.richtext.table.rowActions')"
-      :title="t('spaces.richtext.table.rowActions')"
-      :style="{
-        left: `${controls.geometry.value.tableRect.left - 16}px`,
-        top: `${controls.geometry.value.row.top + 2}px`,
-        height: `${Math.max(24, controls.geometry.value.row.height - 4)}px`,
-      }"
-      class="absolute z-30 flex w-3 items-center justify-center rounded-full transition-colors duration-100"
-      :class="
-        controls.menu.value?.kind === 'row'
-          ? 'bg-fg-accent text-white shadow-sm'
-          : 'bg-surface-control text-fg-tertiary hover:bg-fg-accent hover:text-white'
-      "
-      @mouseenter="controls.cancelHide"
-      @mousedown.prevent
-      @click="handleRowClick"
-    >
-      <MoreVertical class="size-3" :stroke-width="2.1" />
-    </button>
-
-    <button
-      v-if="controls.geometry.value.col"
-      type="button"
-      data-table-control
-      data-testid="table-col-handle"
-      :aria-label="t('spaces.richtext.table.columnActions')"
-      :title="t('spaces.richtext.table.columnActions')"
-      :style="{
-        left: `${controls.geometry.value.col.left + 2}px`,
-        top: `${controls.geometry.value.tableRect.top - 16}px`,
-        width: `${Math.max(28, controls.geometry.value.col.width - 4)}px`,
-      }"
-      class="absolute z-30 flex h-3 items-center justify-center rounded-full transition-colors duration-100"
-      :class="
-        controls.menu.value?.kind === 'col'
-          ? 'bg-fg-accent text-white shadow-sm'
-          : 'bg-surface-control text-fg-tertiary hover:bg-fg-accent hover:text-white'
-      "
-      @mouseenter="controls.cancelHide"
-      @mousedown.prevent
-      @click="handleColClick"
-    >
-      <MoreHorizontal class="size-3" :stroke-width="2.1" />
-    </button>
-
-    <button
       v-if="controls.geometry.value.cellSelection"
       type="button"
       data-table-control
@@ -108,51 +63,122 @@ function handleCellsClick(event: MouseEvent) {
         left: `${controls.geometry.value.cellSelection.right - 10}px`,
         top: `${controls.geometry.value.cellSelection.centerY - 10}px`,
       }"
-      class="absolute z-30 grid size-5 place-items-center rounded-full bg-fg-accent text-white shadow-sm transition-transform duration-100 hover:scale-110"
+      class="group absolute z-30 grid size-5 place-items-center rounded-full"
       @mouseenter="controls.cancelHide"
       @mousedown.prevent
       @click="handleCellsClick"
     >
-      <Grip class="size-3" :stroke-width="2.1" />
+      <span
+        v-if="!cellsGripExpanded"
+        class="size-2 rounded-full bg-fg-accent ring-2 ring-surface-canvas transition-all duration-100 group-hover:hidden"
+      />
+      <span
+        class="size-5 place-items-center rounded-full bg-fg-accent text-white shadow-sm transition-transform duration-100 hover:scale-105"
+        :class="cellsGripExpanded ? 'grid' : 'hidden group-hover:grid'"
+      >
+        <Grip class="size-3" :stroke-width="2.1" />
+      </span>
     </button>
 
-    <button
-      type="button"
-      data-table-control
-      data-testid="table-edge-add-row"
-      :aria-label="t('spaces.richtext.table.addRow')"
-      :title="t('spaces.richtext.table.addRow')"
-      :style="{
-        left: `${controls.geometry.value.tableRect.left}px`,
-        top: `${controls.geometry.value.tableRect.top + controls.geometry.value.tableRect.height + 5}px`,
-        width: `${controls.geometry.value.tableRect.width}px`,
-      }"
-      class="absolute z-20 flex h-4 items-center justify-center rounded-md bg-surface-muted/85 text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
-      @mouseenter="controls.cancelHide"
-      @mousedown.prevent
-      @click="controls.appendRow"
-    >
-      <Plus class="size-3" :stroke-width="1.8" />
-    </button>
+    <template v-if="showHoverControls">
+      <button
+        v-if="controls.geometry.value.row"
+        type="button"
+        data-table-control
+        data-testid="table-row-handle"
+        :aria-label="t('spaces.richtext.table.rowActions')"
+        :title="t('spaces.richtext.table.rowActions')"
+        :style="{
+          left: `${controls.geometry.value.tableRect.left - 16}px`,
+          top: `${controls.geometry.value.row.top + 2}px`,
+          height: `${Math.max(24, controls.geometry.value.row.height - 4)}px`,
+        }"
+        class="absolute z-30 flex w-3 cursor-grab items-center justify-center rounded-full transition-colors duration-100 active:cursor-grabbing"
+        :class="
+          controls.menu.value?.kind === 'row'
+            ? 'bg-fg-accent text-white shadow-sm'
+            : 'bg-surface-control text-fg-tertiary hover:bg-fg-accent hover:text-white'
+        "
+        @mouseenter="controls.cancelHide"
+        @pointerdown="controls.startRowHandle"
+      >
+        <MoreVertical class="size-3" :stroke-width="2.1" />
+      </button>
 
-    <button
-      type="button"
-      data-table-control
-      data-testid="table-edge-add-column"
-      :aria-label="t('spaces.richtext.table.addColumn')"
-      :title="t('spaces.richtext.table.addColumn')"
+      <button
+        v-if="controls.geometry.value.col"
+        type="button"
+        data-table-control
+        data-testid="table-col-handle"
+        :aria-label="t('spaces.richtext.table.columnActions')"
+        :title="t('spaces.richtext.table.columnActions')"
+        :style="{
+          left: `${controls.geometry.value.col.left + 2}px`,
+          top: `${controls.geometry.value.tableRect.top - 16}px`,
+          width: `${Math.max(28, controls.geometry.value.col.width - 4)}px`,
+        }"
+        class="absolute z-30 flex h-3 cursor-grab items-center justify-center rounded-full transition-colors duration-100 active:cursor-grabbing"
+        :class="
+          controls.menu.value?.kind === 'col'
+            ? 'bg-fg-accent text-white shadow-sm'
+            : 'bg-surface-control text-fg-tertiary hover:bg-fg-accent hover:text-white'
+        "
+        @mouseenter="controls.cancelHide"
+        @pointerdown="controls.startColHandle"
+      >
+        <MoreHorizontal class="size-3" :stroke-width="2.1" />
+      </button>
+
+      <button
+        type="button"
+        data-table-control
+        data-testid="table-edge-add-row"
+        :aria-label="t('spaces.richtext.table.addRow')"
+        :title="t('spaces.richtext.table.addRow')"
+        :style="{
+          left: `${controls.geometry.value.tableRect.left}px`,
+          top: `${controls.geometry.value.tableRect.top + controls.geometry.value.tableRect.height + 5}px`,
+          width: `${controls.geometry.value.tableRect.width}px`,
+        }"
+        class="absolute z-20 flex h-4 items-center justify-center rounded-md bg-surface-muted/85 text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
+        @mouseenter="controls.cancelHide"
+        @mousedown.prevent
+        @click="controls.appendRow"
+      >
+        <Plus class="size-3" :stroke-width="1.8" />
+      </button>
+
+      <button
+        type="button"
+        data-table-control
+        data-testid="table-edge-add-column"
+        :aria-label="t('spaces.richtext.table.addColumn')"
+        :title="t('spaces.richtext.table.addColumn')"
+        :style="{
+          left: `${controls.geometry.value.tableRect.left + controls.geometry.value.tableRect.width + 5}px`,
+          top: `${controls.geometry.value.tableRect.top}px`,
+          height: `${controls.geometry.value.tableRect.height}px`,
+        }"
+        class="absolute z-20 flex w-4 items-center justify-center rounded-md bg-surface-muted/85 text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
+        @mouseenter="controls.cancelHide"
+        @mousedown.prevent
+        @click="controls.appendColumn"
+      >
+        <Plus class="size-3" :stroke-width="1.8" />
+      </button>
+    </template>
+
+    <div
+      v-if="controls.dragIndicator.value"
+      data-testid="table-reorder-drop-line"
       :style="{
-        left: `${controls.geometry.value.tableRect.left + controls.geometry.value.tableRect.width + 5}px`,
-        top: `${controls.geometry.value.tableRect.top}px`,
-        height: `${controls.geometry.value.tableRect.height}px`,
+        left: `${controls.dragIndicator.value.left}px`,
+        top: `${controls.dragIndicator.value.top}px`,
+        width: `${controls.dragIndicator.value.width}px`,
+        height: `${controls.dragIndicator.value.height}px`,
       }"
-      class="absolute z-20 flex w-4 items-center justify-center rounded-md bg-surface-muted/85 text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
-      @mouseenter="controls.cancelHide"
-      @mousedown.prevent
-      @click="controls.appendColumn"
-    >
-      <Plus class="size-3" :stroke-width="1.8" />
-    </button>
+      class="pointer-events-none absolute z-40 rounded-full bg-fg-accent"
+    />
 
     <SpaceTiptapTableHandleMenu
       v-if="controls.menu.value"

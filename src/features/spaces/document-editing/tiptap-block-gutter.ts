@@ -3,6 +3,7 @@ import type { Editor } from "@tiptap/core";
 export interface TopLevelBlockMetric {
   readonly index: number;
   readonly pos: number;
+  readonly nodeType: string;
   readonly top: number;
   readonly bottom: number;
   readonly handleTop: number;
@@ -15,7 +16,7 @@ export interface BlockDropSlot {
 }
 
 const HANDLE_HEIGHT = 22;
-const BOX_BLOCK_TYPES = new Set(["codeBlock", "callout", "table"]);
+const BOX_BLOCK_TYPES = new Set(["codeBlock", "callout", "toggleBlock", "table"]);
 const LIST_BLOCK_TYPES = new Set(["bulletList", "orderedList", "taskList"]);
 
 function computeOpticalHandleTop(dom: HTMLElement, nodeType: string, top: number, height: number): number {
@@ -46,6 +47,7 @@ export function measureTopLevelBlocks(editor: Editor, hostEl: HTMLElement): read
     metrics.push({
       index,
       pos: offset,
+      nodeType: node.type.name,
       top,
       bottom,
       handleTop: computeOpticalHandleTop(dom, node.type.name, top, rect.height),

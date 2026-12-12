@@ -76,37 +76,45 @@ export function selectTableColumn(editor: Editor, tablePos: number, colIndex: nu
   return true;
 }
 
-export function moveTableRowBy(editor: Editor, tablePos: number, rowIndex: number, delta: -1 | 1): boolean {
+export function moveTableRowTo(editor: Editor, tablePos: number, fromIndex: number, toIndex: number): boolean {
   const ctx = resolveTableContext(editor.state.doc, tablePos);
-  const targetIndex = rowIndex + delta;
   if (!ctx || !isSimpleGrid(ctx.map)) return false;
-  if (rowIndex < 0 || targetIndex < 0 || targetIndex >= ctx.node.childCount) return false;
+  if (fromIndex < 0 || fromIndex >= ctx.node.childCount) return false;
+  if (toIndex < 0 || toIndex >= ctx.node.childCount || fromIndex === toIndex) return false;
   const rows: ProseMirrorNode[] = [];
   ctx.node.forEach((row) => rows.push(row));
-  const [moved] = rows.splice(rowIndex, 1);
+  const [moved] = rows.splice(fromIndex, 1);
   if (!moved) return false;
-  rows.splice(targetIndex, 0, moved);
+  rows.splice(toIndex, 0, moved);
   replaceTableNode(editor, ctx, rows);
-  selectTableRow(editor, tablePos, targetIndex);
+  selectTableRow(editor, tablePos, toIndex);
   return true;
 }
 
-export function moveTableColumnBy(editor: Editor, tablePos: number, colIndex: number, delta: -1 | 1): boolean {
+export function moveTableColumnTo(editor: Editor, tablePos: number, fromIndex: number, toIndex: number): boolean {
   const ctx = resolveTableContext(editor.state.doc, tablePos);
-  const targetIndex = colIndex + delta;
   if (!ctx || !isSimpleGrid(ctx.map)) return false;
-  if (colIndex < 0 || targetIndex < 0 || targetIndex >= ctx.map.width) return false;
+  if (fromIndex < 0 || fromIndex >= ctx.map.width) return false;
+  if (toIndex < 0 || toIndex >= ctx.map.width || fromIndex === toIndex) return false;
   const nextRows: ProseMirrorNode[] = [];
   ctx.node.forEach((row) => {
     const cells: ProseMirrorNode[] = [];
     row.forEach((cell) => cells.push(cell));
-    const [moved] = cells.splice(colIndex, 1);
-    if (moved) cells.splice(targetIndex, 0, moved);
+    const [moved] = cells.splice(fromIndex, 1);
+    if (moved) cells.splice(toIndex, 0, moved);
     nextRows.push(row.type.create(row.attrs, cells, row.marks));
   });
   replaceTableNode(editor, ctx, nextRows);
-  selectTableColumn(editor, tablePos, targetIndex);
+  selectTableColumn(editor, tablePos, toIndex);
   return true;
+}
+
+export function moveTableRowBy(editor: Editor, tablePos: number, rowIndex: number, delta: -1 | 1): boolean {
+  return moveTableRowTo(editor, tablePos, rowIndex, rowIndex + delta);
+}
+
+export function moveTableColumnBy(editor: Editor, tablePos: number, colIndex: number, delta: -1 | 1): boolean {
+  return moveTableColumnTo(editor, tablePos, colIndex, colIndex + delta);
 }
 
 export function duplicateTableRow(editor: Editor, tablePos: number, rowIndex: number): boolean {

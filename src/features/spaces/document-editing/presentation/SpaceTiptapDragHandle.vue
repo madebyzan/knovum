@@ -39,6 +39,7 @@ const drag = useSpaceTiptapBlockDrag({
 const { hovered, locked, menuOpen, dragging, dropSlot, ghost } = drag;
 
 const activeBlock = computed(() => locked.value ?? hovered.value);
+const isTableBlock = computed(() => activeBlock.value?.nodeType === "table");
 
 const pointerHost = () => props.hoverHost ?? props.proseHost;
 useEventListener(pointerHost, "pointermove", drag.onHostPointerMove, { passive: true });
@@ -83,8 +84,8 @@ function addBlockBelow() {
     <div
       v-if="activeBlock"
       :style="{ top: `${activeBlock.handleTop}px` }"
-      class="absolute -left-13 z-10 flex items-center gap-0.5 pr-2 select-none"
-      :class="dragging && 'pointer-events-none opacity-0'"
+      class="absolute z-10 flex items-center gap-0.5 pr-2 select-none transition-[left] duration-100"
+      :class="[isTableBlock ? '-left-[70px]' : '-left-13', dragging && 'pointer-events-none opacity-0']"
     >
       <button
         type="button"
