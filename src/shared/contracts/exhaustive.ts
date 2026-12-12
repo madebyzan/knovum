@@ -5,6 +5,8 @@
  * new variant produces a compile error instead of silently falling through.
  */
 export function assertNever(value: never, context?: string): never {
-  const detail = context ? ` (${context})` : "";
-  throw new Error(`Unhandled discriminated union member${detail}: ${String(value)}`);
+  const message = context
+    ? `Unhandled discriminated union member (${context}): ${String(value)}`
+    : `Unhandled discriminated union member: ${String(value)}`;
+  throw new Error(message);
 }

@@ -3,6 +3,7 @@ import { LoaderCircle, Square } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { assertNever } from "../../../../../shared/contracts/exhaustive";
 import type { SpeechProjectOverview } from "../../../../../shared/contracts/generated/spaces/SpeechProjectOverview";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 
@@ -27,7 +28,7 @@ const generationLabelKey = computed(() => {
     case "video_dubbing":
       return "spaces.speech.project.actions.videoDubbing";
     default:
-      throw new Error("Unsupported speech project type");
+      return assertNever(props.projectType, "SpeechProjectType");
   }
 });
 </script>

@@ -25,24 +25,32 @@ interface UseMediaPlaybackOptions {
 
 const boundAudioTrackElements = new WeakSet<HTMLMediaElement>();
 
+interface AudioTrackListLike extends ArrayLike<{ enabled: boolean }> {
+  addEventListener?: (type: string, listener: () => void) => void;
+}
+
+interface MediaElementWithAudioTracks extends HTMLMediaElement {
+  readonly audioTracks?: AudioTrackListLike;
+}
+
+function audioTracksOf(element: MediaElementWithAudioTracks): AudioTrackListLike | undefined {
+  return element.audioTracks;
+}
+
 function selectPrimaryAudioTrack(element: HTMLMediaElement) {
-  const media = element as unknown as {
-    audioTracks?: ArrayLike<{ enabled: boolean }> & {
-      addEventListener?: (type: string, listener: () => void) => void;
-    };
-  };
+  const tracks = audioTracksOf(element);
   const enforce = () => {
-    if (media.audioTracks && media.audioTracks.length > 1) {
-      for (let index = 0; index < media.audioTracks.length; index++) {
-        media.audioTracks[index]!.enabled = index === 0;
+    if (tracks && tracks.length > 1) {
+      for (let index = 0; index < tracks.length; index++) {
+        tracks[index]!.enabled = index === 0;
       }
     }
   };
   enforce();
   if (boundAudioTrackElements.has(element)) return;
   boundAudioTrackElements.add(element);
-  media.audioTracks?.addEventListener?.("addtrack", enforce);
-  media.audioTracks?.addEventListener?.("change", enforce);
+  tracks?.addEventListener?.("addtrack", enforce);
+  tracks?.addEventListener?.("change", enforce);
 }
 
 export function useMediaPlayback(

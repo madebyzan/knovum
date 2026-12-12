@@ -1,5 +1,5 @@
 import { useTimeoutFn } from "@vueuse/core";
-import { computed, provide, shallowRef, type Ref } from "vue";
+import { computed, provide, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 
 import type { WorkspaceDefinition } from "../shared/contracts/workspace-definition";
 import { workspaceRightSidebarKey } from "../shared/contracts/workspace-right-sidebar";
@@ -9,7 +9,7 @@ import { useWorkbenchLayoutPreferences } from "./layout/use-workbench-layout-pre
 
 export function useShellController(
   workspace: WorkspaceDefinition,
-  workspaceActive: Readonly<Ref<boolean>>,
+  workspaceActive: MaybeRefOrGetter<boolean>,
   openSettings: (pane?: string) => void,
 ) {
   const commandOpen = shallowRef(false);
@@ -69,13 +69,13 @@ export function useShellController(
     sidebarPreview.value = false;
   }
   function toggleRightSidebar() {
-    if (!workspaceActive.value || !workspace.rightSidebarAvailable.value) return;
+    if (!toValue(workspaceActive) || !workspace.rightSidebarAvailable.value) return;
     if (!rightSidebarOpen.value) workspace.openDefaultRightSidebar();
     rightSidebarRequested.value = !rightSidebarOpen.value;
     persist();
   }
   function openRightSidebar() {
-    if (!workspaceActive.value || !workspace.rightSidebarAvailable.value) return;
+    if (!toValue(workspaceActive) || !workspace.rightSidebarAvailable.value) return;
     rightSidebarRequested.value = true;
     persist();
   }

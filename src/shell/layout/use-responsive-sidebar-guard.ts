@@ -1,13 +1,13 @@
 import { useEventListener } from "@vueuse/core";
-import { computed, shallowRef, watch, type Ref } from "vue";
+import { computed, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 const MIN_MAIN_WORKSPACE_WIDTH = 480;
 
 export interface ResponsiveSidebarGuardOptions {
-  sidebarPinned: Readonly<Ref<boolean>>;
-  sidebarWidth: Readonly<Ref<number>>;
-  rightSidebarOpen: Readonly<Ref<boolean>>;
-  rightSidebarWidth: Readonly<Ref<number>>;
+  sidebarPinned: MaybeRefOrGetter<boolean>;
+  sidebarWidth: MaybeRefOrGetter<number>;
+  rightSidebarOpen: MaybeRefOrGetter<boolean>;
+  rightSidebarWidth: MaybeRefOrGetter<number>;
   closeSidebarPreview: () => void;
   closeRightSidebar: () => void;
 }
@@ -20,18 +20,21 @@ export interface ResponsiveSidebarGuardOptions {
  */
 export function useResponsiveSidebarGuard(options: ResponsiveSidebarGuardOptions) {
   const sidebarAutoCollapsed = shallowRef(false);
-  const effectiveSidebarPinned = computed(() => options.sidebarPinned.value && !sidebarAutoCollapsed.value);
+  const effectiveSidebarPinned = computed(
+    () => toValue(options.sidebarPinned) && !sidebarAutoCollapsed.value,
+  );
 
   function isBelowMainWorkspaceBudget(): boolean {
     const viewportWidth = globalThis.innerWidth;
     if (!Number.isFinite(viewportWidth) || viewportWidth <= 0) return false;
     return (
-      viewportWidth - options.sidebarWidth.value - options.rightSidebarWidth.value < MIN_MAIN_WORKSPACE_WIDTH
+      viewportWidth - toValue(options.sidebarWidth) - toValue(options.rightSidebarWidth) <
+      MIN_MAIN_WORKSPACE_WIDTH
     );
   }
 
   function evaluateBudget() {
-    if (!options.sidebarPinned.value || !options.rightSidebarOpen.value) {
+    if (!toValue(options.sidebarPinned) || !toValue(options.rightSidebarOpen)) {
       sidebarAutoCollapsed.value = false;
       return;
     }
@@ -48,14 +51,16 @@ export function useResponsiveSidebarGuard(options: ResponsiveSidebarGuardOptions
   function reclaimLeftSidebar(): boolean {
     if (!sidebarAutoCollapsed.value) return false;
     sidebarAutoCollapsed.value = false;
-    if (options.rightSidebarOpen.value && isBelowMainWorkspaceBudget()) {
+    if (toValue(options.rightSidebarOpen) && isBelowMainWorkspaceBudget()) {
       options.closeRightSidebar();
     }
     return true;
   }
 
   useEventListener(globalThis, "resize", evaluateBudget);
-  watch([options.sidebarPinned, options.rightSidebarOpen], evaluateBudget, { immediate: true });
+  watch([() => toValue(options.sidebarPinned), () => toValue(options.rightSidebarOpen)], evaluateBudget, {
+    immediate: true,
+  });
 
   return {
     effectiveSidebarPinned,

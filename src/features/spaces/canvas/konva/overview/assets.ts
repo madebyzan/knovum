@@ -67,16 +67,12 @@ export function loadCanvasOverviewImage(source: string): Promise<ImageBitmap> {
     entriesBySource.set(source, cached);
     return retainEntry(cached);
   }
-  const entry: OverviewImageEntry = {
-    promise: Promise.resolve() as unknown as Promise<ImageBitmap>,
-    refs: 0,
-    evicted: false,
-  };
-  entry.promise = overviewDecodes(() => decodeOverviewImage(source)).then((bitmap) => {
+  const promise = overviewDecodes(() => decodeOverviewImage(source)).then((bitmap) => {
     entry.bitmap = bitmap;
     entryByBitmap.set(bitmap, entry);
     return bitmap;
   });
+  const entry: OverviewImageEntry = { promise, refs: 0, evicted: false };
   entriesBySource.set(source, entry);
   entry.promise.catch(() => {
     if (entriesBySource.get(source) === entry) entriesBySource.delete(source);
