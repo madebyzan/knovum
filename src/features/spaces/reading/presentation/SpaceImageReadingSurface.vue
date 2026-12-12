@@ -1,18 +1,15 @@
 <script setup lang="ts">
-import { ChevronRight, FileText, Maximize2, RotateCw, Sparkles, ZoomIn, ZoomOut } from "@lucide/vue";
+import { FileText, Maximize2, RotateCw, ZoomIn, ZoomOut } from "@lucide/vue";
 import { clamp } from "es-toolkit";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import SpaceTextQuote from "../../knowledge/presentation/SpaceTextQuote.vue";
 import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";
-import SpaceVisualKeywords from "../host/info/presentation/SpaceVisualKeywords.vue";
-import SpaceInlineTagStrip from "./SpaceInlineTagStrip.vue";
 
 const MIN_ZOOM = 0.25;
 const MAX_ZOOM = 4;
@@ -29,7 +26,6 @@ const zoom = shallowRef(1);
 const fitMode = shallowRef(true);
 const rotation = shallowRef(0);
 const showOcr = shallowRef(false);
-const visualTagsOpen = shallowRef(false);
 const loadedWidth = shallowRef<number>();
 
 const imageSrc = computed(() => convertFileSrc(props.node.data.assetPath));
@@ -38,8 +34,6 @@ const dimensionsLabel = computed(() => {
   const { intrinsicWidth: w, intrinsicHeight: h } = props.node.data;
   return w && h ? `${Math.round(w)} × ${Math.round(h)}` : undefined;
 });
-const visualKnowledge = computed(() => props.node.data.visualKnowledge);
-const visualTags = computed<readonly string[]>(() => visualKnowledge.value?.tags ?? []);
 const ocrPassages = computed(() => {
   const direct = props.recognizedText(props.node.id)?.trim();
   const fromChunks = props.chunks
@@ -86,7 +80,6 @@ watch(
     zoom.value = 1;
     rotation.value = 0;
     showOcr.value = false;
-    visualTagsOpen.value = false;
     loadedWidth.value = undefined;
   },
 );
@@ -177,41 +170,6 @@ watch(
       <div class="space-y-2 text-body leading-relaxed text-fg-primary">
         <SpaceTextQuote v-for="(passage, idx) in ocrPassages" :key="idx" :text="passage" :exact="quote" />
       </div>
-    </div>
-
-    <div
-      data-reader-ignore-selection
-      class="shrink-0 border-t border-stroke-divider/70 bg-surface-canvas px-3.5 py-2"
-    >
-      <SpaceInlineTagStrip :node="node">
-        <template v-if="visualTags.length" #trailing>
-          <UiPopover v-model:open="visualTagsOpen" side="top" align="end" class="w-72 p-3">
-            <template #trigger>
-              <button
-                type="button"
-                class="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-stroke-divider bg-surface-panel px-2 text-caption-sm text-fg-secondary transition-colors duration-120 hover:border-stroke-strong hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
-              >
-                <Sparkles class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
-                <span class="tabular-nums">{{ visualTags.length }}</span>
-                <span>{{ t("spaces.media.analysis.visual.keywords") }}</span>
-                <ChevronRight
-                  class="size-3 shrink-0 text-fg-tertiary transition-transform duration-120"
-                  :class="visualTagsOpen && '-rotate-90'"
-                />
-              </button>
-            </template>
-            <div class="space-y-2.5">
-              <p
-                v-if="visualKnowledge?.description"
-                class="line-clamp-3 text-caption leading-relaxed text-fg-secondary"
-              >
-                {{ visualKnowledge.description }}
-              </p>
-              <SpaceVisualKeywords :node="node" :keywords="visualTags" />
-            </div>
-          </UiPopover>
-        </template>
-      </SpaceInlineTagStrip>
     </div>
   </div>
 </template>

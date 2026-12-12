@@ -1,9 +1,17 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight } from "@lucide/vue";
+import { useVirtualizer } from "@tanstack/vue-virtual";
+import { computed, useTemplateRef, watch, type ComponentPublicInstance } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import SpaceReaderContextPreview from "./SpaceReaderContextPreview.vue";
-import { useReaderContextRail } from "./use-reader-context-rail";
+import { useReaderContextRail, type ReaderContextRailItem } from "./use-reader-context-rail";
+
+const CARD_WIDTH = 132;
+const CARD_GAP = 10;
+const WIDE_CARD_HEIGHT = Math.round((CARD_WIDTH * 10) / 16);
+const DOCUMENT_CARD_HEIGHT = 50;
 
 const props = defineProps<{
   nodeId: string | undefined;
@@ -11,6 +19,50 @@ const props = defineProps<{
 
 const { t } = useI18n();
 const rail = useReaderContextRail(() => props.nodeId);
+const scrollerRef = useTemplateRef<HTMLDivElement>("scroller");
+
+function estimateCardHeight(item: ReaderContextRailItem | undefined): number {
+  if (!item) return DOCUMENT_CARD_HEIGHT;
+  if (item.variant === "image") return Math.round(CARD_WIDTH / (item.aspectRatio ?? 1));
+  if (item.variant === "video" || item.variant === "website") return WIDE_CARD_HEIGHT;
+  return DOCUMENT_CARD_HEIGHT;
+}
+
+const virtualizer = useVirtualizer<HTMLDivElement, HTMLElement>(
+  computed(() => {
+    const items = rail.items.value;
+    return {
+      count: items.length,
+      getScrollElement: () => scrollerRef.value,
+      getItemKey: (index: number) => items[index]!.id,
+      estimateSize: (index: number) => estimateCardHeight(items[index]),
+      gap: CARD_GAP,
+      overscan: 4,
+      paddingStart: 6,
+      paddingEnd: 36,
+    };
+  }),
+);
+
+const virtualRows = computed(() =>
+  virtualizer.value.getVirtualItems().map((virtualItem) => ({
+    virtualItem,
+    item: rail.items.value[virtualItem.index]!,
+  })),
+);
+
+const totalSize = computed(() => virtualizer.value.getTotalSize());
+
+function measureItem(element: Element | ComponentPublicInstance | null) {
+  virtualizer.value.measureElement(element as HTMLElement | null);
+}
+
+watch(
+  () => props.nodeId,
+  () => {
+    scrollerRef.value?.scrollTo({ top: 0 });
+  },
+);
 </script>
 
 <template>
@@ -50,9 +102,8 @@ const rail = useReaderContextRail(() => props.nodeId);
         />
       </button>
 
-      <!-- Slim 132px editorial gallery rail with atmospheric canvas-edge fade veil -->
+      <!-- Virtualized 132px editorial gallery rail with systematic top/bottom & canvas-edge fade -->
       <div v-else key="expanded" class="relative flex min-h-0 flex-1 flex-col pt-2.5 pb-14">
-        <!-- Soft zero-cost gradient veil gently separates rail cards from canvas nodes behind them -->
         <div aria-hidden="true" class="rail-edge-veil pointer-events-none absolute inset-y-0 left-0 w-[176px]" />
 
         <div class="pointer-events-auto relative z-10 ml-2.5 flex h-7 w-[132px] items-center justify-between">
@@ -72,18 +123,30 @@ const rail = useReaderContextRail(() => props.nodeId);
           </button>
         </div>
 
-        <div
-          class="pointer-events-auto relative z-10 mt-1.5 flex min-h-0 w-[152px] flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain pt-1 pr-2.5 pb-8 pl-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          @wheel.stop
-        >
-          <SpaceReaderContextPreview
-            v-for="(item, index) in rail.items.value"
-            :key="item.id"
-            :item="item"
-            :index="index"
-            @open="rail.openItem(item, $event)"
-            @locate="rail.locateItem(item.node.id)"
-          />
+        <div class="relative z-10 mt-1 flex min-h-0 w-[152px] flex-1 flex-col">
+          <UiScrollEdgeFade surface="canvas" top-class="h-4" bottom-class="h-12" />
+          <div
+            ref="scroller"
+            class="pointer-events-auto min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            @wheel.stop
+          >
+            <div class="relative w-[132px] shrink-0" :style="{ height: `${totalSize}px` }">
+              <div
+                v-for="{ virtualItem, item } in virtualRows"
+                :key="item.id"
+                :ref="measureItem"
+                :data-index="virtualItem.index"
+                class="absolute top-0 left-0 w-[132px] hover:z-20 focus-within:z-20"
+                :style="{ transform: `translate3d(0, ${virtualItem.start}px, 0)` }"
+              >
+                <SpaceReaderContextPreview
+                  :item="item"
+                  @open="rail.openItem(item, $event)"
+                  @locate="rail.locateItem(item.node.id)"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </Transition>

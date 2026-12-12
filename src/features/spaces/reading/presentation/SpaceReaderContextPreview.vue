@@ -1,16 +1,11 @@
 <script setup lang="ts">
 import { LocateFixed, Play } from "@lucide/vue";
-import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { ReaderContextRailItem } from "./use-reader-context-rail";
 
-const MAX_STAGGER_INDEX = 5;
-const STAGGER_STEP_MS = 26;
-
-const props = defineProps<{
+defineProps<{
   item: ReaderContextRailItem;
-  index: number;
 }>();
 
 const emit = defineEmits<{
@@ -19,16 +14,11 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-
-const enterDelayStyle = computed(() => ({
-  "--enter-delay": `${Math.min(props.index, MAX_STAGGER_INDEX) * STAGGER_STEP_MS}ms`,
-}));
 </script>
 
 <template>
   <div
     class="rail-card group pointer-events-auto relative w-[132px] shrink-0 rounded-[12px] bg-surface-panel shadow-[0_1px_3px_rgba(15,23,42,0.06),0_4px_12px_-4px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.06] dark:ring-white/[0.09]"
-    :style="enterDelayStyle"
   >
     <!-- GPU-composited elevated shadow layer (animates opacity only) -->
     <span
@@ -151,12 +141,10 @@ const enterDelayStyle = computed(() => ({
   contain: layout style;
   transform: translate3d(0, 0, 0) scale(1);
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  animation: rail-card-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms) both;
 }
 
 .rail-card:hover,
 .rail-card:focus-within {
-  z-index: 10;
   transform: translate3d(0, -1.5px, 0) scale(1.018);
 }
 
@@ -200,23 +188,11 @@ const enterDelayStyle = computed(() => ({
   transform: scale(1);
 }
 
-@keyframes rail-card-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(-6px, 4px, 0) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .rail-card,
   .rail-card-elevation,
   .rail-card-media,
   .rail-locate-btn {
-    animation: none;
     transition: none;
   }
 }

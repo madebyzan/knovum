@@ -89,8 +89,8 @@ async function submitRename() {
   >
     <h2 class="truncate text-label font-semibold tracking-title text-fg-primary">{{ node.data.title }}</h2>
     <Pencil
-      v-if="nodeDraft.available.value"
-      class="size-3 shrink-0 text-fg-tertiary opacity-0 transition-opacity duration-120 group-hover/title:opacity-100"
+      class="size-3 shrink-0 text-fg-tertiary opacity-0 transition-opacity duration-120"
+      :class="nodeDraft.available.value && 'group-hover/title:opacity-100'"
     />
   </button>
 </template>
