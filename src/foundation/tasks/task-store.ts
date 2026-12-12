@@ -3,9 +3,17 @@ import { defineStore } from "pinia";
 import { computed, onScopeDispose, ref } from "vue";
 
 import { createTaskCancellation } from "./task-cancellation";
-import { TaskExecutionHandlers, type CancelTask, type OpenTask } from "./task-execution-handlers";
+import { TaskExecutionHandlers } from "./task-execution-handlers";
 import { trimTaskHistory } from "./task-history";
-import { isUnsettledTaskStatus, type ActiveTaskStatus, type AppTask, type TaskStatus } from "./task-model";
+import {
+  isRetryableTask,
+  isTerminalTaskStatus,
+  isUnsettledTaskStatus,
+  type ActiveTaskStatus,
+  type AppTask,
+  type NonRunningTaskStatus,
+  type TaskAction,
+} from "./task-model";
 import { createTaskObservation, type ObservedTask, type ObservedTaskBatchHandlers } from "./task-observation";
 import { createTaskProgress } from "./task-progress";
 import { createTaskRetryController } from "./task-retry";
@@ -61,7 +69,7 @@ export const useTaskStore = defineStore("tasks", () => {
       return;
     }
     const task = tasks.value.find((candidate) => candidate.id === taskId);
-    if (task?.durable && task.status !== "succeeded" && task.status !== "cancelled") return;
+    if (task?.durable && !isTerminalTaskStatus(task.status)) return;
     remove(taskId);
   }
 
@@ -72,7 +80,7 @@ export const useTaskStore = defineStore("tasks", () => {
     for (const taskId of taskIds) {
       const task = byId[taskId];
       if (!task) continue;
-      if (task.durable && task.status !== "succeeded" && task.status !== "cancelled") continue;
+      if (task.durable && !isTerminalTaskStatus(task.status)) continue;
       removable.add(taskId);
     }
     removeMany(removable);
@@ -103,7 +111,7 @@ export const useTaskStore = defineStore("tasks", () => {
   function start(
     taskTitle: string,
     statusMessage?: string,
-    cancelTask?: CancelTask,
+    cancelTask?: TaskAction,
     taskId: string = crypto.randomUUID(),
   ) {
     const task: AppTask = { id: taskId, title: taskTitle, status: "running", startedAt: Date.now() };
@@ -119,7 +127,7 @@ export const useTaskStore = defineStore("tasks", () => {
 
   function restoreRunning(
     task: Omit<AppTask, "status"> & { status?: ActiveTaskStatus },
-    cancelTask?: CancelTask,
+    cancelTask?: TaskAction,
   ) {
     if (tasks.value.some(({ id }) => id === task.id)) return false;
     tasks.value.unshift({
@@ -133,7 +141,7 @@ export const useTaskStore = defineStore("tasks", () => {
     return true;
   }
 
-  function finish(taskId: string, status: Exclude<TaskStatus, "running">, statusMessage?: string) {
+  function finish(taskId: string, status: NonRunningTaskStatus, statusMessage?: string) {
     const task = tasks.value.find((candidate) => candidate.id === taskId);
     if (!task || !isUnsettledTaskStatus(task.status)) return undefined;
     handlers.deleteCancellation(taskId);
@@ -147,7 +155,7 @@ export const useTaskStore = defineStore("tasks", () => {
     return task;
   }
 
-  function setCancellation(taskId: string, handler?: CancelTask) {
+  function setCancellation(taskId: string, handler?: TaskAction) {
     const task = tasks.value.find((candidate) => candidate.id === taskId);
     if (!task || !isUnsettledTaskStatus(task.status)) return;
     handlers.setCancellation(taskId, handler);
@@ -155,7 +163,7 @@ export const useTaskStore = defineStore("tasks", () => {
     task.cancelling = false;
   }
 
-  function setOpen(taskId: string, handler?: OpenTask) {
+  function setOpen(taskId: string, handler?: TaskAction) {
     const task = tasks.value.find((candidate) => candidate.id === taskId);
     if (!task) return;
     handlers.setOpen(taskId, handler);
@@ -199,12 +207,7 @@ export const useTaskStore = defineStore("tasks", () => {
     if (retryController.retryingAll.value) return;
     const allowed = taskIds ? new Set(taskIds) : undefined;
     const targets = tasks.value
-      .filter(
-        (task) =>
-          (!allowed || allowed.has(task.id)) &&
-          (task.status === "failed" || task.status === "attention") &&
-          Boolean(task.retryable),
-      )
+      .filter((task) => (!allowed || allowed.has(task.id)) && isRetryableTask(task))
       .map((task) => task.id);
     if (!targets.length) return;
     retryController.retryingAll.value = true;

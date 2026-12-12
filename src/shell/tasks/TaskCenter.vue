@@ -6,7 +6,7 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../foundation/errors/error-format";
-import type { TaskStatus } from "../../foundation/tasks/task-model";
+import { isRetryableTask, type TaskAction, type TaskStatus } from "../../foundation/tasks/task-model";
 import { useTaskStore } from "../../foundation/tasks/task-store";
 import type { TaskReference } from "../../shared/contracts/task-reference";
 import UiButton from "../../shared/ui/UiButton.vue";
@@ -53,14 +53,10 @@ const visibleTasks = computed(() => {
   if (filter.value === "all" || !scope) return listed.value;
   return listed.value.filter((task) => task.scope?.kind === scope.kind && task.scope?.id === scope.id);
 });
-const retryableVisibleTasks = computed(() =>
-  visibleTasks.value.filter(
-    (task) => (task.status === "failed" || task.status === "attention") && Boolean(task.retryable),
-  ),
-);
+const retryableVisibleTasks = computed(() => visibleTasks.value.filter(isRetryableTask));
 
 /** Opening a subject or resolving a wait both lead somewhere else, so the panel steps aside. */
-async function leaveFor(go: () => Promise<void> | void) {
+async function leaveFor(go: TaskAction) {
   try {
     await go();
     open.value = false;

@@ -1,11 +1,9 @@
-export type CancelTask = () => Promise<void> | void;
-export type OpenTask = () => Promise<void> | void;
-/** Takes the person to where what a waiting task needs can be completed. */
-export type ResolveTask = () => Promise<void> | void;
+import type { TaskAction } from "./task-model";
+
 export class TaskExecutionHandlers {
-  readonly #cancellationByTaskId = new Map<string, CancelTask>();
-  readonly #openerByTaskId = new Map<string, OpenTask>();
-  readonly #resolverByTaskId = new Map<string, ResolveTask>();
+  readonly #cancellationByTaskId = new Map<string, TaskAction>();
+  readonly #openerByTaskId = new Map<string, TaskAction>();
+  readonly #resolverByTaskId = new Map<string, TaskAction>();
 
   delete(taskId: string) {
     this.#cancellationByTaskId.delete(taskId);
@@ -13,7 +11,7 @@ export class TaskExecutionHandlers {
     this.#resolverByTaskId.delete(taskId);
   }
 
-  setCancellation(taskId: string, handler?: CancelTask) {
+  setCancellation(taskId: string, handler?: TaskAction) {
     if (handler) this.#cancellationByTaskId.set(taskId, handler);
     else this.#cancellationByTaskId.delete(taskId);
   }
@@ -26,7 +24,7 @@ export class TaskExecutionHandlers {
     this.#cancellationByTaskId.delete(taskId);
   }
 
-  setOpen(taskId: string, handler?: OpenTask) {
+  setOpen(taskId: string, handler?: TaskAction) {
     if (handler) this.#openerByTaskId.set(taskId, handler);
     else this.#openerByTaskId.delete(taskId);
   }
@@ -35,7 +33,7 @@ export class TaskExecutionHandlers {
     return this.#openerByTaskId.get(taskId)?.();
   }
 
-  setResolve(taskId: string, handler?: ResolveTask) {
+  setResolve(taskId: string, handler?: TaskAction) {
     if (handler) this.#resolverByTaskId.set(taskId, handler);
     else this.#resolverByTaskId.delete(taskId);
   }

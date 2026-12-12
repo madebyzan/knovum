@@ -1,21 +1,20 @@
 import type { Ref } from "vue";
 
 import { getErrorMessage } from "../errors/error-format";
-import type { CancelTask, OpenTask, ResolveTask, TaskExecutionHandlers } from "./task-execution-handlers";
-import type { AppTask } from "./task-model";
+import type { TaskExecutionHandlers } from "./task-execution-handlers";
+import type { AppTask, TaskAction } from "./task-model";
 import { dispatchObservedBatch, type ObservedTaskBatchHandlers } from "./task-observation-batch";
 import type { RetryTask } from "./task-retry";
 
 export type { ObservedTaskBatchHandlers } from "./task-observation-batch";
-export type DismissTask = () => Promise<void> | void;
 
 export interface ObservedTask {
   task: AppTask;
-  cancel?: CancelTask;
+  cancel?: TaskAction;
   retry?: RetryTask;
-  dismiss?: DismissTask;
-  open?: OpenTask;
-  resolve?: ResolveTask;
+  dismiss?: TaskAction;
+  open?: TaskAction;
+  resolve?: TaskAction;
 }
 
 interface TaskObservationOptions {
@@ -32,7 +31,7 @@ export function createTaskObservation({
   removeMany,
 }: TaskObservationOptions) {
   const retryByTaskId = new Map<string, RetryTask>();
-  const dismissByTaskId = new Map<string, DismissTask>();
+  const dismissByTaskId = new Map<string, TaskAction>();
   const batchHandlersByProducer = new Map<string, ObservedTaskBatchHandlers>();
   const retryingTaskIds = new Set<string>();
   const canRetry = (taskId: string, handler?: RetryTask) => Boolean(handler) && !retryingTaskIds.has(taskId);

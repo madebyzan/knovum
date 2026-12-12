@@ -3,16 +3,20 @@ import { ArrowUpRight, CircleStop, RotateCcw, Settings2, X } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { AppTask } from "../../foundation/tasks/task-model";
+import {
+  isCancellableTask,
+  isDismissibleTask,
+  isInFlightTaskStatus,
+  isResolvableTask,
+  isRetryableTask,
+  type AppTask,
+} from "../../foundation/tasks/task-model";
 import UiIconButton from "../../shared/ui/UiIconButton.vue";
 import UiProgress from "../../shared/ui/UiProgress.vue";
 import UiShimmerText from "../../shared/ui/UiShimmerText.vue";
 import UiSpinner from "../../shared/ui/UiSpinner.vue";
 import {
-  canCancelTask,
-  canDismissTask,
   describeTaskActivity,
-  isActiveTask,
   taskStatusClass,
   taskStatusIcon,
   taskStatusIconClass,
@@ -81,7 +85,7 @@ const presentation = computed(() => describeTaskActivity(props.task, t));
     </div>
     <div class="flex items-center justify-end gap-0.5">
       <UiIconButton
-        v-if="task.status === 'attention' && task.resolvable"
+        v-if="isResolvableTask(task)"
         :label="t('tasks.resolve')"
         tooltip
         size="sm"
@@ -99,7 +103,7 @@ const presentation = computed(() => describeTaskActivity(props.task, t));
         <ArrowUpRight class="size-3" />
       </UiIconButton>
       <UiIconButton
-        v-if="canCancelTask(task.status) && task.cancellable"
+        v-if="isCancellableTask(task)"
         :label="t('tasks.cancel')"
         tooltip
         size="sm"
@@ -108,7 +112,7 @@ const presentation = computed(() => describeTaskActivity(props.task, t));
         <CircleStop class="size-3" />
       </UiIconButton>
       <UiIconButton
-        v-if="(task.status === 'failed' || task.status === 'attention') && task.retryable"
+        v-if="isRetryableTask(task)"
         :label="t('common.retry')"
         tooltip
         size="sm"
@@ -117,7 +121,7 @@ const presentation = computed(() => describeTaskActivity(props.task, t));
         <RotateCcw class="size-3" />
       </UiIconButton>
       <UiIconButton
-        v-if="canDismissTask(task)"
+        v-if="isDismissibleTask(task)"
         :label="t('tasks.dismiss')"
         tooltip
         size="sm"
@@ -146,7 +150,7 @@ const presentation = computed(() => describeTaskActivity(props.task, t));
       v-else-if="presentation.statusMessage && task.status !== 'failed'"
       :title="presentation.statusMessage"
       class="col-start-2 col-end-4 mt-1 text-caption text-fg-tertiary"
-      :class="isActiveTask(task.status) ? 'truncate' : 'line-clamp-2 wrap-break-word'"
+      :class="isInFlightTaskStatus(task.status) ? 'truncate' : 'line-clamp-2 wrap-break-word'"
     >
       <UiShimmerText v-if="task.status === 'running'">{{ presentation.statusMessage }}</UiShimmerText>
       <template v-else>{{ presentation.statusMessage }}</template>

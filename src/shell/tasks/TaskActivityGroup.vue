@@ -3,17 +3,18 @@ import { ChevronRight, CircleStop, RotateCcw, Settings2, X } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { isInFlightTaskStatus } from "../../foundation/tasks/task-model";
 import UiIconButton from "../../shared/ui/UiIconButton.vue";
 import UiProgress from "../../shared/ui/UiProgress.vue";
 import UiShimmerText from "../../shared/ui/UiShimmerText.vue";
 import UiSpinner from "../../shared/ui/UiSpinner.vue";
 import type { GroupedTaskActivity } from "./task-activity-grouping";
 import {
-  isActiveTask,
   taskStatusBadge,
   taskStatusClass,
   taskStatusIcon,
   taskStatusIconClass,
+  taskStatusMessage,
 } from "./task-presentation";
 
 const props = defineProps<{ group: GroupedTaskActivity }>();
@@ -27,12 +28,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const badge = computed(() => taskStatusBadge(props.group.status, t, props.group.progress));
 const formattedCount = computed(() => props.group.tasks.length.toLocaleString());
-const statusMessage = computed(() => {
-  const message = props.group.statusMessage;
-  if (!message) return undefined;
-  if (message === badge.value.trim() || message === props.group.title.trim()) return undefined;
-  return message;
-});
+const statusMessage = computed(() => taskStatusMessage(props.group, badge.value));
 </script>
 
 <template>
@@ -131,7 +127,7 @@ const statusMessage = computed(() => {
       v-else-if="statusMessage && group.status !== 'failed'"
       :title="statusMessage"
       class="col-start-2 col-end-4 mt-1 pl-4 text-caption text-fg-tertiary"
-      :class="isActiveTask(group.status) ? 'truncate' : 'line-clamp-2 wrap-break-word'"
+      :class="isInFlightTaskStatus(group.status) ? 'truncate' : 'line-clamp-2 wrap-break-word'"
     >
       <UiShimmerText v-if="group.status === 'running'">{{ statusMessage }}</UiShimmerText>
       <template v-else>{{ statusMessage }}</template>
