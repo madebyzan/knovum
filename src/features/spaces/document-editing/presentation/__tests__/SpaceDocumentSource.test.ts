@@ -16,6 +16,9 @@ const mocks = vi.hoisted(() => ({
   store: {
     activeSpaceId: "space-1",
     nodes: [] as SpaceCanvasNode[],
+    get nodeById() {
+      return new Map(this.nodes.map((node) => [node.id, node]));
+    },
     readingTarget: undefined as SourceReadingTarget | undefined,
     readingHistory: [] as readonly unknown[],
     readingHistoryIndex: -1,
