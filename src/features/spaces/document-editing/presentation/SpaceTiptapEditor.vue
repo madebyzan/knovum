@@ -34,6 +34,7 @@ import SpaceTiptapSourceEditor from "./SpaceTiptapSourceEditor.vue";
 import SpaceTiptapTagBar from "./SpaceTiptapTagBar.vue";
 import SpaceTiptapTitle from "./SpaceTiptapTitle.vue";
 import SpaceTiptapTocView from "./SpaceTiptapTocView.vue";
+import SpaceTiptapToggleView from "./SpaceTiptapToggleView.vue";
 import SpaceTiptapViewportOverlays from "./SpaceTiptapViewportOverlays.vue";
 import SpaceTiptapWikiLinkView from "./SpaceTiptapWikiLinkView.vue";
 import { useSpaceTiptapSurface } from "./use-space-tiptap-surface";
@@ -64,6 +65,7 @@ const doc = useSpaceTiptapEditor(props.tab, isActive, scrollRoot, {
     image: SpaceTiptapImageView,
     imageGroup: SpaceTiptapImageGroupView,
     tableOfContents: SpaceTiptapTocView,
+    toggleBlock: SpaceTiptapToggleView,
     wikiLink: SpaceTiptapWikiLinkView,
   },
   slashExtension: slashController.createExtension(),

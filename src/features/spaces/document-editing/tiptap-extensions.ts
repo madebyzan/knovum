@@ -74,7 +74,7 @@ export function createSpaceTiptapExtensions(
   return [
     EditingResponder,
     ...createRichTextSchemaExtensions({
-      includeColor: false,
+      includeColor: true,
       interactiveSurface: true,
       nodeViews: extras.nodeViews,
       onEditMath: extras.onEditMath,

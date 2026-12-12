@@ -1,4 +1,5 @@
 import {
+  ChevronRight,
   Code2,
   Heading1,
   Heading2,
@@ -62,6 +63,16 @@ export const SLASH_BLOCK_SPECS: readonly SlashCommandSpec[] = [
     ["callout", "note", "tip", "alert", "warning", "提示", "高亮块", "标注"],
     CalloutBlockIcon,
     (chain) => chain.toggleCallout("note").run(),
+  ],
+  [
+    "toggle",
+    "blocks",
+    "spaces.richtext.toggle.title",
+    "spaces.richtext.slash.items.toggle.description",
+    ">>",
+    ["toggle", "collapse", "details", "accordion", "折叠", "折叠块", "展开"],
+    ChevronRight,
+    (chain) => chain.toggleToggleBlock().run(),
   ],
   [
     "blockquote",

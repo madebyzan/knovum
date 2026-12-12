@@ -11,6 +11,7 @@ import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import UiSeparator from "../../../../shared/ui/UiSeparator.vue";
 import { InlineMathIcon } from "../editor-icons";
 import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";
+import SpaceTiptapColorMenu from "./SpaceTiptapColorMenu.vue";
 import SpaceTiptapInlineMarks from "./SpaceTiptapInlineMarks.vue";
 import SpaceTiptapLinkControl from "./SpaceTiptapLinkControl.vue";
 import SpaceTiptapTextStyleMenu from "./SpaceTiptapTextStyleMenu.vue";
@@ -51,6 +52,7 @@ function sendSelectionToChat() {
       <SpaceTiptapTextStyleMenu :editor="props.editor" />
       <UiSeparator orientation="vertical" class="mx-0.5 !h-4" />
       <SpaceTiptapInlineMarks :editor="props.editor" />
+      <SpaceTiptapColorMenu :editor="props.editor" />
       <UiIconButton
         data-testid="bubble-inline-math"
         :label="t('spaces.richtext.math.convertAction')"

@@ -18,6 +18,7 @@ import { createSpaceImageExtension } from "./tiptap-images";
 import { createSpaceMathExtensions, type MathEditTarget } from "./tiptap-math";
 import { createSpaceTableExtensions } from "./tiptap-table-schema";
 import { createTableOfContentsExtension } from "./tiptap-toc";
+import { createToggleBlockExtension } from "./tiptap-toggle";
 import { createWikiLinkExtension, type WikiLinkSchemaResolvers } from "./tiptap-wikilink";
 
 export interface SpaceTiptapNodeViews {
@@ -27,6 +28,7 @@ export interface SpaceTiptapNodeViews {
   readonly image?: Component;
   readonly imageGroup?: Component;
   readonly tableOfContents?: Component;
+  readonly toggleBlock?: Component;
   readonly wikiLink?: Component;
 }
 
@@ -53,6 +55,7 @@ export function createRichTextSchemaExtensions(options: RichTextSchemaOptions) {
     }),
     createSpaceCodeBlockExtension(options.interactiveSurface, options.nodeViews?.codeBlock),
     createCalloutExtension(options.interactiveSurface, options.nodeViews?.callout),
+    createToggleBlockExtension(options.interactiveSurface, options.nodeViews?.toggleBlock),
     ...createSpaceMathExtensions(
       options.interactiveSurface ? options.onEditMath : undefined,
       options.mathPlaceholders,

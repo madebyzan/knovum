@@ -2,6 +2,7 @@
 import {
   Check,
   ChevronDown,
+  ChevronRight,
   Code2,
   Heading1,
   Heading2,
@@ -98,6 +99,13 @@ const OPTIONS: readonly TurnIntoOption[] = [
     icon: CalloutBlockIcon,
     active: (editor) => editor.isActive("callout"),
     apply: (editor) => void editor.chain().focus().toggleCallout("note").run(),
+  },
+  {
+    id: "toggle",
+    labelKey: "spaces.richtext.toggle.title",
+    icon: ChevronRight,
+    active: (editor) => editor.isActive("toggleBlock"),
+    apply: (editor) => void editor.chain().focus().toggleToggleBlock().run(),
   },
   {
     id: "code",
