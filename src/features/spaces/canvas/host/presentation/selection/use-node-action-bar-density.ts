@@ -1,12 +1,12 @@
 import { useElementSize } from "@vueuse/core";
-import { computed, shallowRef, watch, watchPostEffect, type Ref } from "vue";
+import { computed, shallowRef, toValue, watch, watchPostEffect, type MaybeRefOrGetter } from "vue";
 
 import { useSurfaceTriggerOpen } from "../use-surface-trigger-open";
 
 export function useNodeActionBarDensity(
-  bar: Readonly<Ref<HTMLElement | null>>,
-  availableWidth: Readonly<Ref<number>>,
-  contentIdentity: Readonly<Ref<string>>,
+  bar: MaybeRefOrGetter<HTMLElement | null>,
+  availableWidth: MaybeRefOrGetter<number>,
+  contentIdentity: MaybeRefOrGetter<string>,
 ) {
   const { width } = useElementSize(bar);
   const transientOpen = useSurfaceTriggerOpen(bar);
@@ -16,10 +16,11 @@ export function useNodeActionBarDensity(
   const ready = computed(() => expandedWidth.value > 0);
   const compact = computed(
     () =>
-      frozen.value?.compact ?? (expandedWidth.value > 0 && expandedWidth.value + 16 > availableWidth.value),
+      frozen.value?.compact ??
+      (expandedWidth.value > 0 && expandedWidth.value + 16 > toValue(availableWidth)),
   );
   const minimal = computed(
-    () => frozen.value?.minimal ?? (compact.value && compactWidth.value > availableWidth.value),
+    () => frozen.value?.minimal ?? (compact.value && compactWidth.value > toValue(availableWidth)),
   );
 
   watch(
@@ -31,7 +32,7 @@ export function useNodeActionBarDensity(
   );
 
   watch(
-    contentIdentity,
+    () => toValue(contentIdentity),
     () => {
       expandedWidth.value = 0;
       compactWidth.value = 0;
@@ -41,7 +42,7 @@ export function useNodeActionBarDensity(
   );
   watchPostEffect(() => {
     if (width.value <= 0) return;
-    const measured = bar.value?.firstElementChild?.scrollWidth ?? width.value;
+    const measured = toValue(bar)?.firstElementChild?.scrollWidth ?? width.value;
     if (compact.value) {
       if (!minimal.value) compactWidth.value = Math.max(compactWidth.value, measured);
     } else if (measured > 0) expandedWidth.value = Math.max(expandedWidth.value, measured);

@@ -1,4 +1,4 @@
-import { watch, type Ref } from "vue";
+import { toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import { renderMinimapCanvas } from "../minimap-renderer";
@@ -6,21 +6,21 @@ import type { MinimapScene } from "../minimap-scene";
 import { MINIMAP_DIMENSIONS, type MinimapTransform } from "../minimap-transform";
 
 export function useMinimapCanvasPaint(options: {
-  canvas: Readonly<Ref<HTMLCanvasElement | null>>;
+  canvas: MaybeRefOrGetter<HTMLCanvasElement | null>;
   showPanel: () => boolean;
-  scene: Readonly<Ref<MinimapScene | undefined>>;
-  transform: Readonly<Ref<MinimapTransform | undefined>>;
-  palette: Readonly<Ref<CanvasPalette>>;
-  pixelRatio: Readonly<Ref<number>>;
+  scene: MaybeRefOrGetter<MinimapScene | undefined>;
+  transform: MaybeRefOrGetter<MinimapTransform | undefined>;
+  palette: MaybeRefOrGetter<CanvasPalette>;
+  pixelRatio: MaybeRefOrGetter<number>;
 }) {
   watch(
     [
-      options.canvas,
+      () => toValue(options.canvas),
       options.showPanel,
-      options.scene,
-      options.transform,
-      options.palette,
-      options.pixelRatio,
+      () => toValue(options.scene),
+      () => toValue(options.transform),
+      () => toValue(options.palette),
+      () => toValue(options.pixelRatio),
     ],
     ([canvas, showPanel, currentScene, currentTransform, currentPalette, dpr]) => {
       if (!canvas || !showPanel || !currentScene || !currentTransform) return;

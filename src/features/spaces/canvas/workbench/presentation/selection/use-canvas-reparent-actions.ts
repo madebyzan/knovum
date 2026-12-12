@@ -1,4 +1,4 @@
-import { computed, type Ref } from "vue";
+import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { createStructureIndex } from "../../../../model/structure/structure-index";
@@ -7,7 +7,7 @@ import { structureParentTargets } from "../../../../structure/action-availabilit
 import type { CanvasSelectionProductState } from "../../../host/presentation/selection/selection-product-state";
 
 interface CanvasReparentActionsInput {
-  state: Readonly<Ref<CanvasSelectionProductState>>;
+  state: MaybeRefOrGetter<CanvasSelectionProductState>;
   run: (operation: () => Promise<unknown>) => void;
 }
 
@@ -17,7 +17,7 @@ export function useCanvasReparentActions({ state, run }: CanvasReparentActionsIn
   const targets = computed(() => {
     return structureParentTargets(
       store.editSnapshot,
-      state.value.structureNodeIds,
+      toValue(state).structureNodeIds,
       t("spaces.canvas.spaceRoot"),
     );
   });
@@ -27,7 +27,7 @@ export function useCanvasReparentActions({ state, run }: CanvasReparentActionsIn
     run(() =>
       store.executeSpaceEdit({
         kind: "structure.reparent",
-        rootIds: state.value.structureNodeIds,
+        rootIds: toValue(state).structureNodeIds,
         parentId,
         order: (index.childrenByParent.get(parentId) ?? []).length,
       }),

@@ -1,4 +1,4 @@
-import { onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
+import { onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { CanvasExchangePort } from "../../../canvas-exchange/canvas-exchange-port";
@@ -13,7 +13,7 @@ import type { useCanvasNavigationRequests } from "./use-canvas-navigation-reques
 interface SpaceCanvasLifecycleOptions {
   contentLayout: CanvasContentLayoutCoordinator;
   navigation: ReturnType<typeof useCanvasNavigationRequests>;
-  spaceId: Readonly<Ref<string>>;
+  spaceId: MaybeRefOrGetter<string>;
 }
 
 export function useSpaceCanvasLifecycle(options: SpaceCanvasLifecycleOptions) {
@@ -57,11 +57,14 @@ export function useSpaceCanvasLifecycle(options: SpaceCanvasLifecycleOptions) {
     detachExchange = undefined;
   }
 
-  watch(options.spaceId, () => {
-    tools.resetTool();
-    detach();
-    error.value = undefined;
-  });
+  watch(
+    () => toValue(options.spaceId),
+    () => {
+      tools.resetTool();
+      detach();
+      error.value = undefined;
+    },
+  );
   onBeforeUnmount(() => {
     tools.resetTool();
     detach();

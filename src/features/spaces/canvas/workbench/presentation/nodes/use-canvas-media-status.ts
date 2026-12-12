@@ -1,6 +1,6 @@
 import { useTimeoutFn } from "@vueuse/core";
 import { clamp } from "es-toolkit";
-import { computed, inject, ref, watch, type Ref } from "vue";
+import { computed, inject, ref, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { useTaskStore } from "../../../../../../foundation/tasks/task-store";
@@ -80,9 +80,9 @@ function workStatusView(activeWork: CanvasNodeWork, label: string): MediaStatusV
 }
 
 export function useCanvasMediaStatus(options: {
-  id: Readonly<Ref<string>>;
-  data: Readonly<Ref<SpaceNodePayload>>;
-  nodeWidth: Readonly<Ref<number>>;
+  id: MaybeRefOrGetter<string>;
+  data: MaybeRefOrGetter<SpaceNodePayload>;
+  nodeWidth: MaybeRefOrGetter<number>;
 }) {
   const { t } = useI18n();
   const tasks = useTaskStore();
@@ -175,7 +175,7 @@ export function useCanvasMediaStatus(options: {
     progress.value === undefined ? undefined : MEDIA_STATUS_RING_CIRCUMFERENCE * (1 - progress.value / 100),
   );
 
-  const screenWidth = computed(() => options.nodeWidth.value * zoom.value);
+  const screenWidth = computed(() => toValue(options.nodeWidth) * zoom.value);
   const compact = computed(() => screenWidth.value < MEDIA_STATUS_COMPACT_LABEL_MIN_PX);
   const tooSmall = computed(() => screenWidth.value < MEDIA_STATUS_INTERACTIVE_MIN_PX);
   const labelExpandedAtRest = computed(() =>

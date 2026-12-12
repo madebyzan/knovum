@@ -1,5 +1,5 @@
 import { useEventListener } from "@vueuse/core";
-import { computed, onScopeDispose, shallowRef, type Ref } from "vue";
+import { computed, onScopeDispose, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasEditorPort, CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import { normalizedWheelDelta, zoomViewportAt } from "../../core/viewport-math";
@@ -12,7 +12,7 @@ import {
 } from "../minimap-transform";
 
 interface MinimapNavigationOptions {
-  readonly surface: Readonly<Ref<HTMLElement | null>>;
+  readonly surface: MaybeRefOrGetter<HTMLElement | null>;
   readonly editor: () => CanvasEditorPort | undefined;
   readonly viewport: () => CanvasViewport | undefined;
   readonly hostSize: () => { readonly width: number; readonly height: number };
@@ -45,7 +45,7 @@ export function useMinimapNavigation(options: MinimapNavigationOptions) {
   const dragging = computed(() => session.value !== undefined);
 
   function releaseCapture(pointerId: number) {
-    const element = options.surface.value;
+    const element = toValue(options.surface);
     if (element?.hasPointerCapture?.(pointerId)) {
       element.releasePointerCapture(pointerId);
     }
@@ -58,7 +58,7 @@ export function useMinimapNavigation(options: MinimapNavigationOptions) {
   }
 
   function localPoint(clientX: number, clientY: number) {
-    const rect = options.surface.value?.getBoundingClientRect();
+    const rect = toValue(options.surface)?.getBoundingClientRect();
     if (!rect) return undefined;
     return { x: clientX - rect.left, y: clientY - rect.top };
   }
@@ -86,7 +86,7 @@ export function useMinimapNavigation(options: MinimapNavigationOptions) {
     const point = localPoint(event.clientX, event.clientY);
     if (!projection || !transform || !viewport || !point) return;
     event.preventDefault();
-    options.surface.value?.setPointerCapture?.(event.pointerId);
+    toValue(options.surface)?.setPointerCapture?.(event.pointerId);
     if (projection.intersectsMap && isPointInMinimapRect(point, projection.rect)) {
       session.value = {
         mode: "viewport-drag",
