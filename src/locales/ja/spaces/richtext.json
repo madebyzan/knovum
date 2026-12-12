@@ -198,7 +198,20 @@
     "color": "色",
     "clearColor": "色をクリア",
     "alignment": "配置",
-    "clearContents": "内容をクリア"
+    "clearContents": "内容をクリア",
+    "duplicateRow": "行を複製",
+    "duplicateColumn": "列を複製",
+    "clearRowContents": "行の内容をクリア",
+    "clearColumnContents": "列の内容をクリア",
+    "tones": {
+      "gray": "グレー",
+      "yellow": "イエロー",
+      "green": "グリーン",
+      "blue": "ブルー",
+      "purple": "パープル",
+      "pink": "ピンク",
+      "red": "レッド"
+    }
   },
   "statistics": {
     "words": "{count} 語",

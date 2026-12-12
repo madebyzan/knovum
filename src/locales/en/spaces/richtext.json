@@ -198,7 +198,20 @@
     "color": "Color",
     "clearColor": "Clear color",
     "alignment": "Alignment",
-    "clearContents": "Clear contents"
+    "clearContents": "Clear contents",
+    "duplicateRow": "Duplicate row",
+    "duplicateColumn": "Duplicate column",
+    "clearRowContents": "Clear row contents",
+    "clearColumnContents": "Clear column contents",
+    "tones": {
+      "gray": "Gray",
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "purple": "Purple",
+      "pink": "Pink",
+      "red": "Red"
+    }
   },
   "statistics": {
     "words": "{count} word | {count} words",

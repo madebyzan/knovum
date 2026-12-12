@@ -198,7 +198,20 @@
     "color": "Color",
     "clearColor": "Clear color",
     "alignment": "Alignment",
-    "clearContents": "Clear contents"
+    "clearContents": "Clear contents",
+    "duplicateRow": "Zeile duplizieren",
+    "duplicateColumn": "Spalte duplizieren",
+    "clearRowContents": "Zeileninhalt leeren",
+    "clearColumnContents": "Spalteninhalt leeren",
+    "tones": {
+      "gray": "Grau",
+      "yellow": "Gelb",
+      "green": "Grün",
+      "blue": "Blau",
+      "purple": "Lila",
+      "pink": "Rosa",
+      "red": "Rot"
+    }
   },
   "statistics": {
     "words": "{count} Wort | {count} Wörter",

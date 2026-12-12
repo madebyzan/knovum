@@ -198,7 +198,20 @@
     "color": "背景色",
     "clearColor": "清除顏色",
     "alignment": "對齊方式",
-    "clearContents": "清空內容"
+    "clearContents": "清空內容",
+    "duplicateRow": "複製列",
+    "duplicateColumn": "複製欄",
+    "clearRowContents": "清空列內容",
+    "clearColumnContents": "清空欄內容",
+    "tones": {
+      "gray": "灰色",
+      "yellow": "黃色",
+      "green": "綠色",
+      "blue": "藍色",
+      "purple": "紫色",
+      "pink": "粉色",
+      "red": "紅色"
+    }
   },
   "statistics": {
     "words": "{count} 字詞",
