@@ -7,7 +7,9 @@
  * so the i18n completeness check doesn't need a manual `dynamic-keys.ts`
  * whitelist entry for this family of keys.
  */
-export type DataMaintenanceOperation = "backup" | "restore";
+import type { MaintenanceOperation } from "../../../shared/contracts/generated/settings/MaintenanceOperation";
+
+export type DataMaintenanceOperation = MaintenanceOperation;
 
 export const LOCALE_KEYS_BY_DATA_MAINTENANCE_OPERATION: Record<
   DataMaintenanceOperation,

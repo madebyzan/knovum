@@ -1,8 +1,9 @@
 import type { Awaitable } from "@vueuse/core";
 
+import type { DesktopTaskState } from "../../shared/contracts/generated/core/DesktopTaskState";
 import type { TaskReference } from "../../shared/contracts/task-reference";
 
-export type TaskStatus = "queued" | "running" | "attention" | "succeeded" | "failed" | "cancelled";
+export type TaskStatus = DesktopTaskState;
 
 /** Statuses where work is still queued or actively executing. */
 type InFlightTaskStatus = Extract<TaskStatus, "queued" | "running">;

@@ -1,4 +1,7 @@
+import type { AlignmentEdge } from "../../../../../shared/contracts/generated/spaces/AlignmentEdge";
 import type { AutoLayoutFlow } from "../../../../../shared/contracts/generated/spaces/AutoLayoutFlow";
+import type { DistributionAxis } from "../../../../../shared/contracts/generated/spaces/DistributionAxis";
+import type { ReorderDirection } from "../../../../../shared/contracts/generated/spaces/ReorderDirection";
 import type {
   CanvasDocumentV1,
   CanvasNodeAppearance,
@@ -28,9 +31,9 @@ export interface CanvasSelectionSnapshot {
   bounds?: CanvasRect;
 }
 
-export type CanvasLayerMove = "front" | "forward" | "backward" | "back";
-export type CanvasAlignMode = "left" | "center" | "right" | "top" | "middle" | "bottom";
-export type CanvasDistributeMode = "horizontal" | "vertical";
+export type CanvasLayerMove = ReorderDirection;
+export type CanvasAlignMode = AlignmentEdge;
+export type CanvasDistributeMode = DistributionAxis;
 
 export interface CanvasRect extends CanvasPoint {
   width: number;

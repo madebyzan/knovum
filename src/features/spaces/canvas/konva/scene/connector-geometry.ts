@@ -1,7 +1,8 @@
+import type { NodeSideV1 } from "../../../../../shared/contracts/generated/spaces/NodeSideV1";
 import type { CanvasPoint } from "../../core/contracts/canvas-editor-port";
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 
-export type CanvasConnectorSide = "top" | "right" | "bottom" | "left";
+export type CanvasConnectorSide = NodeSideV1;
 
 export function connectorAnchor(frame: CanvasNodeLayoutV1["frame"], side: CanvasConnectorSide) {
   const local =
