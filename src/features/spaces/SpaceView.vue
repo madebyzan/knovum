@@ -47,8 +47,8 @@ import { registerCanvasContributions } from "./workspace/register-canvas-contrib
  * two dialogs — stay out of the eager workspace chunk; each resolves on first use.
  */
 const SpaceSourceReader = defineAsyncComponent(() => import("./reading/presentation/SpaceSourceReader.vue"));
-const SpaceReaderContextRail = defineAsyncComponent(
-  () => import("./reading/presentation/SpaceReaderContextRail.vue"),
+const SpaceReaderRelatedRail = defineAsyncComponent(
+  () => import("./reading/presentation/SpaceReaderRelatedRail.vue"),
 );
 const SpaceLibrary = defineAsyncComponent(() => import("./workspace/presentation/library/SpaceLibrary.vue"));
 const SpaceAudioRecordingDock = defineAsyncComponent(
@@ -89,7 +89,7 @@ const readerTargetWidth = computed(() =>
       ? Math.max(store.readerWidth, store.splitReaderWidth)
       : store.readerWidth,
 );
-/** Computed from the Space stage width so Reference Panel mounts directly in split mode without a 1-frame overlay flash. */
+/** Computed from the Space stage width so Reference Reader mounts directly in split mode without a 1-frame overlay flash. */
 const canSplitReference = computed(
   () =>
     stageWidthPx.value === 0 ||
@@ -115,7 +115,7 @@ const canvasVisible = computed(
   () => workspaceVisible.value && store.workbench.canvas && !readerFocused.value,
 );
 const { ready, surface } = storeToRefs(store);
-const contextRailVisible = computed(
+const relatedRailVisible = computed(
   () =>
     readerActive.value &&
     !readerFocused.value &&
@@ -198,8 +198,8 @@ onMounted(() => void initialize());
             class="relative flex min-h-0 flex-col outline-none"
           >
             <SpaceCanvas :rendering-enabled="canvasVisible" />
-            <SpaceReaderContextRail
-              v-if="contextRailVisible"
+            <SpaceReaderRelatedRail
+              v-if="relatedRailVisible"
               :node-id="store.readingTarget?.nodeId"
             />
           </SplitterPanel>

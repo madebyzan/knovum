@@ -11,7 +11,7 @@ import { createTagChanges } from "../../model/nodes/tag-changes";
 import { useSpaceStore } from "../../session/space-store";
 
 /**
- * Shared single-node tag editor state for reading surfaces (Markdown article header and media footer).
+ * Single-node inline tag editor state for reading surfaces (e.g. Markdown article header).
  * Keeps tag persistence and space-wide suggestions consistent with `SpaceTags`.
  */
 export function useNodeInlineTags(node: MaybeRefOrGetter<SpaceCanvasNode>) {

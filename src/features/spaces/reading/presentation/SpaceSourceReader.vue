@@ -28,10 +28,10 @@ import {
   READER_VIEW_STATE_BRIDGE_KEY,
 } from "./reader-view-state-bridge";
 import { SOURCE_READER_NAVIGATE_KEY } from "./source-reader-navigation";
-import SpaceReaderDetailsSheet from "./SpaceReaderDetailsSheet.vue";
+import SpaceReaderInspectorSheet from "./SpaceReaderInspectorSheet.vue";
 import SpaceReaderSelectionBar from "./SpaceReaderSelectionBar.vue";
 import SpaceReferenceBreadcrumb from "./SpaceReferenceBreadcrumb.vue";
-import SpaceReferencePanel from "./SpaceReferencePanel.vue";
+import SpaceReferenceReader from "./SpaceReferenceReader.vue";
 import SpaceSourceReaderHeader from "./SpaceSourceReaderHeader.vue";
 import SpaceSourceReaderSurface from "./SpaceSourceReaderSurface.vue";
 import { useReaderPrimaryInteractions } from "./use-reader-primary-interactions";
@@ -60,7 +60,7 @@ const isCanvasHost = props.host === "canvas";
 const readerRoot = useTemplateRef<HTMLElement>("readerRoot");
 const primaryBody = useTemplateRef<HTMLElement>("body");
 const { width: readerWidthPx } = useElementSize(readerRoot);
-const { width: bodyWidth } = useElementSize(primaryBody);
+const { width: bodyWidthPx } = useElementSize(primaryBody);
 const headerMenuOpen = shallowRef(false);
 const primaryBridge = createReaderViewStateBridge();
 provide(READER_VIEW_STATE_BRIDGE_KEY, primaryBridge);
@@ -104,7 +104,7 @@ const hasReference = computed(() => isCanvasHost && Boolean(reader.store.referen
 const isSplitWide = computed(
   () => props.canSplitReference ?? readerWidthPx.value >= REFERENCE_SPLIT_MIN_WIDTH_PX,
 );
-const detailsSheetOpen = computed(() => Boolean(reader.readerKind.value) && reader.activePane.value === "info");
+const inspectorSheetOpen = computed(() => Boolean(reader.readerKind.value) && reader.activePane.value === "info");
 const readingChunks = useReadingChunks(
   () => reader.store.activeSpaceId,
   reader.sourceNode,
@@ -141,8 +141,8 @@ function closeReferenceAndFocusPrimary() {
   reader.store.closeReferencePanel();
   primaryBody.value?.focus({ preventScroll: true });
 }
-function closeDetailsSheet() {
-  if (detailsSheetOpen.value) reader.store.setReadingPane("read");
+function closeInspectorSheet() {
+  if (inspectorSheetOpen.value) reader.store.setReadingPane("read");
 }
 </script>
 
@@ -158,7 +158,7 @@ function closeDetailsSheet() {
     :data-reader-focus="isCanvasHost && reader.store.readerFocusMode ? '' : undefined"
     class="relative flex h-full min-h-0 min-w-0 flex-col bg-surface-panel"
     :class="isCanvasHost && !reader.store.readerFocusMode && 'border-r border-(--knovum-window-border-color)'"
-    @keydown.escape="closeDetailsSheet"
+    @keydown.escape="closeInspectorSheet"
   >
     <SplitterGroup direction="horizontal" class="relative flex min-h-0 flex-1 outline-none">
       <SplitterPanel id="primary-reader" :order="1" :min-size="36" class="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -196,7 +196,7 @@ function closeDetailsSheet() {
           <SpaceReaderSelectionBar
             v-if="isCanvasHost && reader.activePane.value === 'read' && interactions.activeAnchor.value && !interactions.drag.drag.value"
             :anchor="interactions.activeAnchor.value"
-            :container-width="bodyWidth"
+            :container-width="bodyWidthPx"
             :can-save="interactions.capture.canSave.value"
             :can-annotate="interactions.canAnnotate.value"
             :selected-append-target="interactions.capture.selectedAppendTarget.value"
@@ -222,12 +222,12 @@ function closeDetailsSheet() {
               :quote="reader.targetQuote.value"
               :view-state="reader.target.value?.viewState"
               :autoplay="Boolean(reader.target.value?.autoplay)"
-              :visible="!detailsSheetOpen && !headerMenuOpen"
+              :visible="!inspectorSheetOpen && !headerMenuOpen"
               @pdf-page-change="interactions.currentPdfPage.value = $event"
               @surface-selection="interactions.surfaceSelection.value = $event"
             />
           </div>
-          <SpaceReaderDetailsSheet :node="reader.sourceNode.value" :open="detailsSheetOpen" :readable="Boolean(reader.readerKind.value)" @close="closeDetailsSheet" />
+          <SpaceReaderInspectorSheet :node="reader.sourceNode.value" :open="inspectorSheetOpen" :readable="Boolean(reader.readerKind.value)" @close="closeInspectorSheet" />
         </div>
       </SplitterPanel>
 
@@ -242,13 +242,13 @@ function closeDetailsSheet() {
           class="flex min-h-0 min-w-0 flex-col"
           @resize="reader.store.setReferenceWidth"
         >
-          <SpaceReferencePanel :primary-title="reader.sourceNode.value.data.title" @focus-primary-from-loop="handleFocusPrimaryFromLoop" @promote-to-primary="handlePromoteReference" @close="closeReferenceAndFocusPrimary" />
+          <SpaceReferenceReader :primary-title="reader.sourceNode.value.data.title" @focus-primary-from-loop="handleFocusPrimaryFromLoop" @promote-to-primary="handlePromoteReference" @close="closeReferenceAndFocusPrimary" />
         </SplitterPanel>
       </template>
     </SplitterGroup>
 
     <div v-if="hasReference && !isSplitWide" class="absolute inset-0 z-30 flex min-h-0 flex-col">
-      <SpaceReferencePanel overlay :primary-title="reader.sourceNode.value.data.title" @focus-primary-from-loop="handleFocusPrimaryFromLoop" @promote-to-primary="handlePromoteReference" @close="closeReferenceAndFocusPrimary" />
+      <SpaceReferenceReader overlay :primary-title="reader.sourceNode.value.data.title" @focus-primary-from-loop="handleFocusPrimaryFromLoop" @promote-to-primary="handlePromoteReference" @close="closeReferenceAndFocusPrimary" />
     </div>
 
     <UiDragGhost v-if="interactions.drag.drag.value" :x="interactions.drag.drag.value.x" :y="interactions.drag.drag.value.y" :droppable="interactions.drag.drag.value.target !== undefined">
