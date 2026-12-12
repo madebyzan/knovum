@@ -1,14 +1,13 @@
-import { useEventListener } from "@vueuse/core";
+import { onKeyStroke } from "@vueuse/core";
 
 import { isEditableTarget } from "../shared/dom/editable-target";
+
+const BROWSER_HISTORY_KEYS = ["Backspace", "ArrowLeft", "ArrowRight"];
 
 function isBrowserHistoryShortcut(event: KeyboardEvent): boolean {
   if (event.ctrlKey || event.metaKey) return false;
   if (event.key === "Backspace") return !event.altKey;
-  if (event.altKey && !event.shiftKey) {
-    return event.key === "ArrowLeft" || event.key === "ArrowRight";
-  }
-  return false;
+  return event.altKey && !event.shiftKey;
 }
 
 /**
@@ -23,5 +22,8 @@ function preventBrowserHistoryNavigation(event: KeyboardEvent): void {
 }
 
 export function installNavigationPolicy(): () => void {
-  return useEventListener(document, "keydown", preventBrowserHistoryNavigation);
+  return onKeyStroke(BROWSER_HISTORY_KEYS, preventBrowserHistoryNavigation, {
+    target: document,
+    dedupe: false,
+  });
 }
