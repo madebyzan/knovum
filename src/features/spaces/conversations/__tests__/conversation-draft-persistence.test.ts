@@ -4,14 +4,12 @@ import { effectScope, ref } from "vue";
 import { deferred } from "../../../../shared/__tests__/support/deferred";
 import type { AgentExtensionSelection } from "../../../../shared/contracts/generated/extensions/AgentExtensionSelection";
 import type { ConversationAttachment } from "../../../../shared/contracts/generated/spaces/ConversationAttachment";
-import type { ConversationDraft } from "../../../../shared/contracts/generated/spaces/ConversationDraft";
-
-type ComposerDraft = Omit<ConversationDraft, "spaceId" | "conversationId">;
+import type { ConversationComposerDraft } from "../conversation-draft-store";
 
 const drafts = vi.hoisted(() => ({
-  read: vi.fn<(spaceId: string, conversationId: string) => ComposerDraft | undefined>(),
-  load: vi.fn<(spaceId: string, conversationId: string) => Promise<ComposerDraft | undefined>>(),
-  save: vi.fn<(spaceId: string, conversationId: string, draft: ComposerDraft) => Promise<void>>(),
+  read: vi.fn<(spaceId: string, conversationId: string) => ConversationComposerDraft | undefined>(),
+  load: vi.fn<(spaceId: string, conversationId: string) => Promise<ConversationComposerDraft | undefined>>(),
+  save: vi.fn<(spaceId: string, conversationId: string, draft: ConversationComposerDraft) => Promise<void>>(),
   move: vi.fn<(spaceId: string, fromConversationId: string, toConversationId: string) => Promise<void>>(),
   remove: vi.fn<(spaceId: string, conversationId: string) => Promise<void>>(),
 }));
@@ -21,7 +19,7 @@ vi.mock("../conversation-draft-store", () => ({ useConversationDraftStore: () =>
 import { createConversationFilePicker } from "../conversation-file-reacquisition";
 import { useConversationDraftPersistence } from "../use-conversation-draft-persistence";
 
-function draft(reacquireFileNames: string[]): ComposerDraft {
+function draft(reacquireFileNames: string[]): ConversationComposerDraft {
   return {
     prompt: "preserved prompt",
     attachments: [],

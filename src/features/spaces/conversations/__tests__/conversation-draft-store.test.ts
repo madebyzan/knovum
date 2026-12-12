@@ -22,9 +22,7 @@ const spaces = vi.hoisted(() => ({
 vi.mock("../conversation-ipc", () => ipc);
 vi.mock("../../session/space-store", () => ({ useSpaceStore: () => spaces }));
 
-import { useConversationDraftStore } from "../conversation-draft-store";
-
-type ComposerDraft = Omit<ConversationDraft, "spaceId" | "conversationId">;
+import { useConversationDraftStore, type ConversationComposerDraft } from "../conversation-draft-store";
 
 function persisted(prompt: string, reacquireFileNames: string[]): ConversationDraft {
   return {
@@ -37,7 +35,7 @@ function persisted(prompt: string, reacquireFileNames: string[]): ConversationDr
   };
 }
 
-function composer(prompt: string): ComposerDraft {
+function composer(prompt: string): ConversationComposerDraft {
   return {
     prompt,
     attachments: [],

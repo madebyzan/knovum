@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
 import type { RunEvent } from "../../../shared/contracts/generated/spaces/RunEvent";
+import type { StrictOmit } from "../../../shared/contracts/strict-omit";
 
 export type ActivityItem = {
   id: string;
@@ -27,7 +28,7 @@ const progressPayload = z.strictObject({
   total: z.number().nullish(),
   message: z.string().nullish(),
 });
-export type ToolProgress = Omit<z.infer<typeof progressPayload>, "toolCallId">;
+export type ToolProgress = StrictOmit<z.infer<typeof progressPayload>, "toolCallId">;
 type ToolPayload = z.infer<typeof toolPayload>;
 type ToolStatus = NonNullable<ToolPayload["status"]>;
 type ToolLabels = { action: (actionId: string) => string; default: string };

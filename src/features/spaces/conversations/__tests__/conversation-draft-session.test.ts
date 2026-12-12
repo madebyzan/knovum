@@ -2,15 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 
 import { deferred } from "../../../../shared/__tests__/support/deferred";
-import type { ConversationDraft } from "../../../../shared/contracts/generated/spaces/ConversationDraft";
 import { createConversationDraftSession } from "../conversation-draft-session";
+import type { ConversationComposerDraft } from "../conversation-draft-store";
 
 const current = vi.hoisted(() => ({ drafts: undefined as unknown }));
 vi.mock("../conversation-draft-store", () => ({ useConversationDraftStore: () => current.drafts }));
 
-type ComposerDraft = Omit<ConversationDraft, "spaceId" | "conversationId">;
-
-function draft(prompt: string): ComposerDraft {
+function draft(prompt: string): ConversationComposerDraft {
   return {
     prompt,
     attachments: [],
@@ -21,16 +19,16 @@ function draft(prompt: string): ComposerDraft {
 
 describe("conversation draft session", () => {
   it("rejects a stale A restore after A-B-A navigation and remembers the admitted owner snapshot", async () => {
-    const firstA = deferred<ComposerDraft | undefined>();
-    const spaceB = deferred<ComposerDraft | undefined>();
-    const secondA = deferred<ComposerDraft | undefined>();
+    const firstA = deferred<ConversationComposerDraft | undefined>();
+    const spaceB = deferred<ConversationComposerDraft | undefined>();
+    const secondA = deferred<ConversationComposerDraft | undefined>();
     const save = vi
-      .fn<(spaceId: string, conversationId: string, draft: ComposerDraft) => Promise<void>>()
+      .fn<(spaceId: string, conversationId: string, draft: ConversationComposerDraft) => Promise<void>>()
       .mockResolvedValue(undefined);
     current.drafts = {
-      read: vi.fn<(spaceId: string, conversationId: string) => ComposerDraft | undefined>(),
+      read: vi.fn<(spaceId: string, conversationId: string) => ConversationComposerDraft | undefined>(),
       load: vi
-        .fn<(spaceId: string, conversationId: string) => Promise<ComposerDraft | undefined>>()
+        .fn<(spaceId: string, conversationId: string) => Promise<ConversationComposerDraft | undefined>>()
         .mockReturnValueOnce(firstA.promise)
         .mockReturnValueOnce(spaceB.promise)
         .mockReturnValueOnce(secondA.promise),
@@ -45,7 +43,7 @@ describe("conversation draft session", () => {
     const spaceId = ref<string | undefined>("space-a");
     const selectedConversationId = ref("conversation");
     const prompt = ref("");
-    const attachments = ref<ComposerDraft["attachments"]>([]);
+    const attachments = ref<ConversationComposerDraft["attachments"]>([]);
     const extensions = ref({ pluginIds: [], skillIds: [] as string[], connections: [] });
     const reacquireFileNames = ref<string[]>([]);
     const session = createConversationDraftSession({
