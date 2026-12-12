@@ -30,9 +30,56 @@ pub async fn cancel_enrichment_job<R: Runtime>(
     // The row is cancelled before the token is signalled so the execution being stopped cannot race
     // its own failure write in first. Failed jobs can also be cancelled to dismiss them from Tasks.
     set_status(&app, &job_id, FROM_CANCELLABLE, STATUS_CANCELLED, None).await?;
-    crate::ai::executions::cancel(&job_id)?;
-    crate::spaces::assets::transcription::cancel_transcription(&job_id)?;
+    signal_job_cancellation(&job_id)?;
     Ok(())
+}
+
+#[tauri::command]
+pub async fn cancel_enrichment_jobs<R: Runtime>(
+    app: AppHandle<R>,
+    job_ids: Vec<String>,
+) -> Result<usize, AppError> {
+    let unique_ids = normalize_job_ids(job_ids);
+    if unique_ids.is_empty() {
+        return Ok(0);
+    }
+    let now = crate::foundation::clock::unix_time_millis()?;
+    let pool = db::pool(&app).await?;
+    let cancelled = persistence::set_status_batch(
+        pool,
+        &unique_ids,
+        FROM_CANCELLABLE,
+        STATUS_CANCELLED,
+        None,
+        now,
+    )
+    .await?;
+    for job_id in &unique_ids {
+        signal_job_cancellation(job_id)?;
+    }
+    Ok(cancelled)
+}
+
+fn signal_job_cancellation(job_id: &str) -> Result<(), AppError> {
+    crate::ai::executions::cancel(job_id)?;
+    crate::spaces::assets::transcription::cancel_transcription(job_id)?;
+    Ok(())
+}
+
+pub(crate) fn normalize_job_ids(job_ids: Vec<String>) -> Vec<String> {
+    let mut seen = std::collections::HashSet::with_capacity(job_ids.len());
+    let mut normalized = Vec::with_capacity(job_ids.len());
+    for raw in job_ids {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let owned = trimmed.to_owned();
+        if seen.insert(owned.clone()) {
+            normalized.push(owned);
+        }
+    }
+    normalized
 }
 
 #[tauri::command]

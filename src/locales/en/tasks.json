@@ -30,5 +30,10 @@
     "downloadSize": "First use needs {size} of local resource downloads",
     "installing": "Installing local resources…"
   },
-  "retryAll": "Retry all"
+  "retryAll": "Retry all",
+  "expandGroup": "Expand task group",
+  "collapseGroup": "Collapse task group",
+  "cancelGroup": "Cancel all tasks in group",
+  "retryGroup": "Retry all tasks in group",
+  "dismissGroup": "Dismiss all tasks in group"
 }

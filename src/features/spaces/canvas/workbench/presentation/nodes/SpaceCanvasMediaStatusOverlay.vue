@@ -149,12 +149,12 @@ const {
         <span class="media-status-drawer" :class="labelExpandedAtRest && 'media-status-drawer--open'">
           <span class="media-status-drawer-inner flex items-center whitespace-nowrap">
             <span class="inline-flex items-center gap-1 pr-0.5 pl-1.5">
-              <UiShimmerText v-if="status.shimmer" class="max-w-28 truncate font-medium">
+              <UiShimmerText v-if="status.shimmer" class="media-status-label truncate font-medium">
                 {{ status.label }}
               </UiShimmerText>
               <span
                 v-else
-                class="max-w-28 truncate"
+                class="media-status-label truncate"
                 :class="
                   status.tone === 'failed'
                     ? 'text-fg-danger'

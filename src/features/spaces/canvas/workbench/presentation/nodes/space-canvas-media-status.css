@@ -68,6 +68,16 @@
   min-width: 0;
 }
 
+.media-status-label {
+  max-width: clamp(3.5rem, calc(var(--node-width) * var(--canvas-zoom, 1) * 1px - 2rem), 7rem);
+  transition: max-width 180ms var(--ease-standard);
+}
+
+.media-status-strip:hover .media-status-label,
+.media-status-strip:focus-within .media-status-label {
+  max-width: 7rem;
+}
+
 .media-status-dot-pulse {
   position: absolute;
   inset: -2px;

@@ -30,5 +30,10 @@
     "downloadSize": "El primer uso necesita {size} de descargas de recursos locales",
     "installing": "Instalando recursos locales…"
   },
-  "retryAll": "Reintentar todo"
+  "retryAll": "Reintentar todo",
+  "expandGroup": "Expandir grupo de tareas",
+  "collapseGroup": "Contraer grupo de tareas",
+  "cancelGroup": "Cancelar todas las tareas del grupo",
+  "retryGroup": "Reintentar todas las tareas del grupo",
+  "dismissGroup": "Descartar todas las tareas del grupo"
 }

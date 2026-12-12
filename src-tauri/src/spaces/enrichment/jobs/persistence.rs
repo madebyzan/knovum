@@ -37,6 +37,49 @@ pub(crate) async fn claim_job(
     Ok(executed.rows_affected() == 1)
 }
 
+const SQLITE_BATCH_CHUNK_SIZE: usize = 400;
+
+/// Writes a guarded status transition for many jobs inside a single transaction and announces
+/// once, avoiding O(N) commits and UI invalidations when cancelling or dismissing a large batch.
+pub(crate) async fn set_status_batch(
+    pool: &sqlx::SqlitePool,
+    job_ids: &[String],
+    from: &'static str,
+    status: &str,
+    error: Option<&str>,
+    now: i64,
+) -> Result<usize, String> {
+    if job_ids.is_empty() {
+        return Ok(0);
+    }
+    let mut tx = db::begin_write(pool).await?;
+    let mut updated = 0usize;
+    for chunk in job_ids.chunks(SQLITE_BATCH_CHUNK_SIZE) {
+        let mut sql =
+            sqlx::QueryBuilder::<sqlx::Sqlite>::new("UPDATE spaces_enrichment_jobs SET status=");
+        sql.push_bind(status)
+            .push(", error=")
+            .push_bind(error)
+            .push(", updated_at=")
+            .push_bind(now)
+            .push(" WHERE status IN (")
+            .push(from)
+            .push(") AND id IN (");
+        let mut separated = sql.separated(", ");
+        for job_id in chunk {
+            separated.push_bind(job_id);
+        }
+        separated.push_unseparated(")");
+        let executed = sql.build().execute(&mut *tx).await.map_err(db::sql_error)?;
+        updated += usize::try_from(executed.rows_affected()).unwrap_or(usize::MAX);
+    }
+    tx.commit().await.map_err(db::sql_error)?;
+    if updated > 0 {
+        crate::spaces::runs::announce_change();
+    }
+    Ok(updated)
+}
+
 /// Parks a job until its configuration is complete. A job already waiting for the same reason is
 /// left untouched: the scheduler asks again every pass, and an unchanged answer is no change.
 /// The frozen `execution_target` is preserved: an explicit choice survives a configuration wait.

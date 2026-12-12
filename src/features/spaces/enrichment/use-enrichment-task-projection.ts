@@ -5,11 +5,16 @@ import { toast } from "vue-sonner";
 import { openAiRequirementSettings } from "../../../foundation/ai/ai-readiness-admission";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { i18n } from "../../../foundation/i18n/instance";
-import type { ObservedTask } from "../../../foundation/tasks/task-observation";
+import type { ObservedTask, ObservedTaskBatchHandlers } from "../../../foundation/tasks/task-observation";
 import { useTaskStore } from "../../../foundation/tasks/task-store";
 import type { EnrichmentJobProjection } from "../../../shared/contracts/generated/spaces/EnrichmentJobProjection";
 import type { EnrichmentJobState } from "../../../shared/contracts/generated/spaces/EnrichmentJobState";
-import { cancelEnrichmentJob, retryEnrichmentJob } from "./enrichment-jobs";
+import {
+  cancelEnrichmentJob,
+  cancelEnrichmentJobs,
+  retryEnrichmentJob,
+  retryEnrichmentJobs,
+} from "./enrichment-jobs";
 import { enrichmentJobsQuery, refreshEnrichmentJobs } from "./enrichment-jobs-query";
 import { ENRICHMENT_REQUIREMENTS, ENRICHMENT_TASK_PRODUCER, enrichmentTask } from "./job-tasks";
 
@@ -17,6 +22,21 @@ interface EnrichmentTaskProjectionOptions {
   ready: Ref<boolean>;
   openNode: (spaceId: string, nodeId: string) => Promise<void>;
 }
+
+const ENRICHMENT_BATCH_HANDLERS: ObservedTaskBatchHandlers = {
+  retryBatch: async (jobIds) => {
+    await retryEnrichmentJobs(jobIds);
+    await refreshEnrichmentJobs();
+  },
+  cancelBatch: async (jobIds) => {
+    await cancelEnrichmentJobs(jobIds);
+    await refreshEnrichmentJobs();
+  },
+  dismissBatch: async (jobIds) => {
+    await cancelEnrichmentJobs(jobIds);
+    await refreshEnrichmentJobs();
+  },
+};
 
 export function useEnrichmentTaskProjection({ ready, openNode }: EnrichmentTaskProjectionOptions) {
   const tasks = useTaskStore();
@@ -30,6 +50,7 @@ export function useEnrichmentTaskProjection({ ready, openNode }: EnrichmentTaskP
       tasks.reconcileObserved(
         ENRICHMENT_TASK_PRODUCER,
         records.map((record) => observedEnrichment(record, openNode)),
+        ENRICHMENT_BATCH_HANDLERS,
       );
     },
     { immediate: true },

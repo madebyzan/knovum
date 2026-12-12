@@ -183,4 +183,52 @@ describe("TaskCenter", () => {
     expect(wrapper.text().match(/tasks\.status\.queued/g)).toHaveLength(1);
     expect(wrapper.find("p.truncate").exists()).toBe(false);
   });
+
+  it("caps the trigger badge at 99+ while keeping the exact count in aria-label", () => {
+    const store = useTaskStore();
+    for (let index = 0; index < 150; index += 1) {
+      store.tasks.push({ ...baseTask, id: `job-${index}` });
+    }
+    const wrapper = shallowMount(TaskCenter, {
+      global: {
+        stubs: {
+          UiPopover: { template: "<div><slot name='trigger' /><slot /></div>" },
+        },
+      },
+    });
+
+    expect(wrapper.get('button[aria-label="tasks.summary"]').text()).toContain("99+");
+  });
+
+  it("groups and virtualizes 1,569 tasks without mounting unbounded DOM rows", async () => {
+    const tasks = Array.from({ length: 1_569 }, (_, index) => ({
+      ...baseTask,
+      id: `job-${index}`,
+      producer: "spaces-enrichment",
+      durable: true,
+      retryable: true,
+      dismissible: true,
+      subject: { kind: "node" as const, id: `node-${index}`, label: `Pose ${index}`, typeLabel: "Image" },
+    }));
+    const wrapper = mountActivity(tasks);
+
+    // Collapsed into a single group row and no aria-live on the scrollable list
+    expect(wrapper.attributes("aria-live")).toBeUndefined();
+    expect(wrapper.findAll("[data-index]")).toHaveLength(1);
+    expect(wrapper.text()).toContain((1_569).toLocaleString());
+    expect(wrapper.find('[aria-label="tasks.retryGroup"]').exists()).toBe(true);
+    expect(wrapper.find('[aria-label="tasks.dismissGroup"]').exists()).toBe(true);
+
+    // Expanding all 1,569 items still mounts only the visible virtual window
+    await wrapper.get('[aria-label="tasks.expandGroup"]').trigger("click");
+    const mountedRows = wrapper.findAll("[data-index]").length;
+    expect(mountedRows).toBeGreaterThan(1);
+    expect(mountedRows).toBeLessThan(30);
+
+    // Group-level dismiss emits one batch event with all 1,569 IDs
+    await wrapper.get('[aria-label="tasks.dismissGroup"]').trigger("click");
+    const emitted = wrapper.emitted("dismissBatch");
+    expect(emitted).toHaveLength(1);
+    expect(emitted?.[0]?.[0]).toHaveLength(1_569);
+  });
 });

@@ -30,5 +30,10 @@
     "downloadSize": "처음 사용하려면 로컬 리소스 다운로드의 {size}가 필요합니다.",
     "installing": "로컬 리소스 설치 중..."
   },
-  "retryAll": "모두 다시 시도"
+  "retryAll": "모두 다시 시도",
+  "expandGroup": "작업 그룹 펼치기",
+  "collapseGroup": "작업 그룹 접기",
+  "cancelGroup": "그룹 내 모든 작업 취소",
+  "retryGroup": "그룹 내 모든 작업 다시 시도",
+  "dismissGroup": "그룹 내 모든 항목 닫기"
 }

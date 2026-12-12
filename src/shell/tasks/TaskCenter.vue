@@ -11,6 +11,7 @@ import { useTaskStore } from "../../foundation/tasks/task-store";
 import type { TaskReference } from "../../shared/contracts/task-reference";
 import UiButton from "../../shared/ui/UiButton.vue";
 import UiPopover from "../../shared/ui/UiPopover.vue";
+import { formatTaskCountBadge } from "./task-presentation";
 import TaskActivityIndicator, { type TaskIndicatorVariant } from "./TaskActivityIndicator.vue";
 import TaskCenterActivity from "./TaskCenterActivity.vue";
 
@@ -42,6 +43,7 @@ const attention = byStatus("attention");
 const failed = byStatus("failed");
 const completed = byStatus("succeeded");
 const activeCount = computed(() => running.value.length + queued.value.length);
+const badgeCount = computed(() => formatTaskCountBadge(listed.value.length));
 const activeProgress = computed(() => {
   const taskWithProgress = running.value.find((task) => task.progress !== undefined);
   return taskWithProgress?.progress;
@@ -86,6 +88,7 @@ watch(
     <template #trigger>
       <button
         type="button"
+        :title="t('tasks.summary', { count: listed.length })"
         :aria-label="t('tasks.summary', { count: listed.length })"
         class="inline-flex h-(--knovum-control-height-md) min-w-(--knovum-control-height-md) items-center justify-center gap-1 rounded-md px-1.5 text-caption text-fg-secondary transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus motion-reduce:transition-none"
       >
@@ -94,7 +97,7 @@ watch(
         <CircleAlert v-else-if="attention.length" class="size-3 text-fg-secondary" />
         <CircleCheck v-else-if="completed.length" class="size-3 text-fg-success" />
         <ListTodo v-else class="size-3" />
-        <span class="tabular-nums">{{ listed.length }}</span>
+        <span class="tabular-nums">{{ badgeCount }}</span>
         <CircleX v-if="activeCount && failed.length" class="size-3 text-fg-danger" />
       </button>
     </template>
@@ -145,8 +148,11 @@ watch(
     <TaskCenterActivity
       :tasks="visibleTasks"
       @cancel="store.cancel"
+      @cancel-batch="store.cancelAll"
       @dismiss="store.dismiss"
+      @dismiss-batch="store.dismissAll"
       @retry="store.retry"
+      @retry-batch="store.retryAll"
       @open="(taskId) => leaveFor(() => store.open(taskId))"
       @resolve="(taskId) => leaveFor(() => store.resolve(taskId))"
     />
