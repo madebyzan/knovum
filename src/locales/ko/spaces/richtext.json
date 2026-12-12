@@ -303,6 +303,9 @@
       },
       "toc": {
         "description": "실시간 목차 삽입"
+      },
+      "toggle": {
+        "description": "접고 펼칠 수 있는 섹션"
       }
     },
     "filterPlaceholder": "필터…"
@@ -379,5 +382,15 @@
   "toc": {
     "title": "목차",
     "empty": "제목을 추가하면 목차가 자동으로 생성됩니다."
+  },
+  "toggle": {
+    "title": "토글",
+    "placeholder": "토글 제목…"
+  },
+  "colorMenu": {
+    "title": "텍스트 및 배경 색상",
+    "text": "텍스트 색상",
+    "background": "배경색",
+    "default": "기본값"
   }
 }

@@ -303,6 +303,9 @@
       },
       "toc": {
         "description": "插入自動同步的文件目錄"
+      },
+      "toggle": {
+        "description": "可展開收合的內容區塊"
       }
     },
     "filterPlaceholder": "篩選…"
@@ -379,5 +382,15 @@
   "toc": {
     "title": "目錄",
     "empty": "新增標題後將自動產生文件目錄。"
+  },
+  "toggle": {
+    "title": "摺疊區塊",
+    "placeholder": "輸入摺疊標題…"
+  },
+  "colorMenu": {
+    "title": "文字與背景顏色",
+    "text": "文字顏色",
+    "background": "背景醒目提示",
+    "default": "預設"
   }
 }

@@ -303,6 +303,9 @@
       },
       "toc": {
         "description": "見出しから目次を自動生成"
+      },
+      "toggle": {
+        "description": "開閉できる折りたたみセクション"
       }
     },
     "filterPlaceholder": "絞り込み…"
@@ -379,5 +382,15 @@
   "toc": {
     "title": "目次",
     "empty": "見出しを追加すると目次が自動生成されます。"
+  },
+  "toggle": {
+    "title": "トグル",
+    "placeholder": "トグルの見出し…"
+  },
+  "colorMenu": {
+    "title": "文字色と背景色",
+    "text": "文字色",
+    "background": "背景色",
+    "default": "デフォルト"
   }
 }

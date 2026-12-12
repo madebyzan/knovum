@@ -303,6 +303,9 @@
       },
       "toc": {
         "description": "插入自动同步的文档目录"
+      },
+      "toggle": {
+        "description": "可展开收起的内容区块"
       }
     },
     "filterPlaceholder": "筛选…"
@@ -379,5 +382,15 @@
   "toc": {
     "title": "目录",
     "empty": "添加标题后将自动生成文档目录。"
+  },
+  "toggle": {
+    "title": "折叠块",
+    "placeholder": "输入折叠标题…"
+  },
+  "colorMenu": {
+    "title": "文字与背景颜色",
+    "text": "文字颜色",
+    "background": "背景高亮",
+    "default": "默认"
   }
 }

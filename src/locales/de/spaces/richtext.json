@@ -303,6 +303,9 @@
       },
       "toc": {
         "description": "Insert a live table of contents"
+      },
+      "toggle": {
+        "description": "Einklappbarer Abschnitt für Details"
       }
     },
     "filterPlaceholder": "Filter…"
@@ -379,5 +382,15 @@
   "toc": {
     "title": "Table of contents",
     "empty": "Add headings to generate a table of contents."
+  },
+  "toggle": {
+    "title": "Ausklappbereich",
+    "placeholder": "Titel eingeben…"
+  },
+  "colorMenu": {
+    "title": "Text- & Hintergrundfarbe",
+    "text": "Textfarbe",
+    "background": "Hintergrund",
+    "default": "Standard"
   }
 }
