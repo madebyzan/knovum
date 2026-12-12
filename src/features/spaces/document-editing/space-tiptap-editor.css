@@ -143,7 +143,7 @@
   word-break: break-word;
 }
 :deep(.space-tiptap-prose .tableWrapper) {
-  margin-block: 1.25em;
+  margin-block: 1.5em;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -218,10 +218,9 @@
 }
 :deep(.space-tiptap-prose .selectedCell::after) {
   position: absolute;
-  inset: -1px;
+  inset: 0;
   z-index: 10;
-  border: 1.5px solid color-mix(in oklab, var(--color-fg-accent) 72%, transparent);
-  background: color-mix(in oklab, var(--color-fg-accent) 12%, transparent);
+  background: color-mix(in oklab, var(--color-fg-accent) 10%, transparent);
   content: "";
   pointer-events: none;
 }

@@ -199,7 +199,12 @@ function handleScroll() {
             @enter-body="doc.editor.value?.commands.focus('start')"
             @blur="surface.persistDocument"
           />
-          <SpaceTiptapTagBar :node="doc.editorNode.value" :disabled="readOnly" />
+          <SpaceTiptapTagBar
+            :node="doc.editorNode.value"
+            :disabled="readOnly"
+            @enter-body="doc.editor.value?.commands.focus('start')"
+            @focus-title="titleField?.focusEnd()"
+          />
           <SpaceTiptapSourceEditor
             v-if="sourceMode"
             v-model="sourceDraft"
