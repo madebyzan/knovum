@@ -7,13 +7,7 @@ import { isSpaceWebsitePayload } from "../../model/nodes/capabilities";
 import { revealSpaceNode } from "../../session/canvas/selection-actions";
 import { buildDefaultSourceReaderRequest, classifyReadableSource } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
-import {
-  projectRelatedNodePreview,
-  type RelatedNodePreview,
-  type RelatedNodePreviewVariant,
-} from "./related-node-preview-projection";
-
-export type { RelatedNodePreview, RelatedNodePreviewVariant };
+import { projectRelatedNodePreview, type RelatedNodePreview } from "../related-node-preview-projection";
 
 const MAX_PEEK_THUMBNAILS = 2;
 
@@ -53,7 +47,7 @@ export function useReaderRelatedRail(nodeId: MaybeRefOrGetter<string | undefined
   const peekThumbnails = computed<readonly string[]>(() => {
     const thumbnails: string[] = [];
     for (const preview of relatedNodes.value) {
-      if (!preview.thumbnail) continue;
+      if (preview.variant === "audio" || preview.variant === "document" || !preview.thumbnail) continue;
       thumbnails.push(preview.thumbnail);
       if (thumbnails.length >= MAX_PEEK_THUMBNAILS) break;
     }

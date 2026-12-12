@@ -3,8 +3,8 @@ import { LocateFixed, Play } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { RelatedNodePreview } from "./related-node-preview-projection";
-import SpaceReaderRelatedEditorial from "./SpaceReaderRelatedEditorial.vue";
+import type { RelatedNodePreview } from "../related-node-preview-projection";
+import SpaceReaderRelatedEditorialPreview from "./SpaceReaderRelatedEditorialPreview.vue";
 
 const props = defineProps<{
   preview: RelatedNodePreview;
@@ -17,13 +17,10 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const isFullBleedMedia = computed(
-  () => props.preview.variant === "image" || props.preview.variant === "video",
-);
-
 const hasTopMedia = computed(
   () =>
-    isFullBleedMedia.value ||
+    props.preview.variant === "image" ||
+    props.preview.variant === "video" ||
     props.preview.variant === "file-cover" ||
     (props.preview.variant === "website" && Boolean(props.preview.thumbnail)),
 );
@@ -32,23 +29,23 @@ const hasTopMedia = computed(
 <template>
   <!-- Stationary outer hit-target prevents bottom-edge hover oscillation when inner surface lifts -->
   <div
-    class="rail-card group pointer-events-auto relative w-[156px] shrink-0"
+    class="rail-preview group pointer-events-auto relative w-full shrink-0"
     :data-preview-variant="preview.variant"
     :data-preview-kind="preview.kind"
   >
     <div
-      class="rail-card-surface relative rounded-[12px] bg-surface-panel shadow-[0_1px_3px_rgba(15,23,42,0.06),0_4px_12px_-4px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.06] dark:ring-white/[0.09]"
+      class="rail-preview-surface relative rounded-[12px] bg-surface-panel shadow-[0_1px_3px_rgba(15,23,42,0.06),0_4px_12px_-4px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.06] dark:ring-white/[0.09]"
     >
       <!-- GPU-composited elevated shadow layer (animates opacity only) -->
       <span
         aria-hidden="true"
-        class="rail-card-elevation pointer-events-none absolute inset-0 rounded-[12px] shadow-[0_8px_22px_-6px_rgba(15,23,42,0.18),0_2px_6px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.1] dark:ring-white/[0.16]"
+        class="rail-preview-elevation pointer-events-none absolute inset-0 rounded-[12px] shadow-[0_8px_22px_-6px_rgba(15,23,42,0.18),0_2px_6px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.1] dark:ring-white/[0.16]"
       />
 
       <div class="relative overflow-hidden rounded-[12px]">
         <!-- Full-bleed image or video preview preserving true natural proportions -->
         <button
-          v-if="isFullBleedMedia"
+          v-if="preview.variant === 'image' || preview.variant === 'video'"
           type="button"
           class="relative block w-full cursor-pointer overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-stroke-focus"
           :class="preview.variant === 'video' ? 'bg-black/90' : 'bg-surface-muted/40'"
@@ -59,8 +56,8 @@ const hasTopMedia = computed(
           <img
             :src="preview.thumbnail"
             :alt="preview.title"
-            class="rail-card-media size-full object-cover"
-            :class="preview.cropTop ? 'object-top' : 'object-center'"
+            class="size-full object-cover transition-transform duration-360 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:scale-[1.03] group-hover:scale-[1.03] motion-reduce:transition-none"
+            :class="preview.focalAnchor === 'top' ? 'object-top' : 'object-center'"
             loading="lazy"
             decoding="async"
           />
@@ -78,8 +75,8 @@ const hasTopMedia = computed(
           </div>
         </button>
 
-        <!-- Structured editorial cards for PDFs/slides, websites, audio, and documents -->
-        <SpaceReaderRelatedEditorial v-else :preview="preview" @open="emit('open', $event)" />
+        <!-- Structured editorial previews for PDFs/slides, websites, audio, and documents -->
+        <SpaceReaderRelatedEditorialPreview v-else :preview="preview" @open="emit('open', $event)" />
 
         <!-- Subtle locate-on-canvas action revealed purely via opacity (zero scale shimmer) -->
         <button
@@ -101,43 +98,33 @@ const hasTopMedia = computed(
 </template>
 
 <style scoped>
-.rail-card {
+.rail-preview {
   contain: layout style;
 }
 
-.rail-card-surface {
+.rail-preview-surface {
   transform: translate3d(0, 0, 0);
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.rail-card:hover .rail-card-surface,
-.rail-card:focus-within .rail-card-surface {
+.rail-preview:hover .rail-preview-surface,
+.rail-preview:focus-within .rail-preview-surface {
   transform: translate3d(0, -2px, 0);
 }
 
-.rail-card:active .rail-card-surface {
+.rail-preview:active .rail-preview-surface {
   transform: translate3d(0, 0, 0) scale(0.985);
   transition-duration: 100ms;
 }
 
-.rail-card-elevation {
+.rail-preview-elevation {
   opacity: 0;
   transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.rail-card:hover .rail-card-elevation,
-.rail-card:focus-within .rail-card-elevation {
+.rail-preview:hover .rail-preview-elevation,
+.rail-preview:focus-within .rail-preview-elevation {
   opacity: 1;
-}
-
-.rail-card :deep(.rail-card-media) {
-  transform: scale(1);
-  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.rail-card:hover :deep(.rail-card-media),
-.rail-card:focus-within :deep(.rail-card-media) {
-  transform: scale(1.03);
 }
 
 .rail-locate-btn {
@@ -147,15 +134,14 @@ const hasTopMedia = computed(
     background-color 150ms ease;
 }
 
-.rail-card:hover .rail-locate-btn,
-.rail-card:focus-within .rail-locate-btn {
+.rail-preview:hover .rail-locate-btn,
+.rail-preview:focus-within .rail-locate-btn {
   opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rail-card-surface,
-  .rail-card-elevation,
-  .rail-card :deep(.rail-card-media),
+  .rail-preview-surface,
+  .rail-preview-elevation,
   .rail-locate-btn {
     transition: none;
   }

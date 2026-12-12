@@ -5,7 +5,7 @@ import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import {
   estimateRelatedPreviewHeight,
   projectRelatedNodePreview,
-} from "../presentation/related-node-preview-projection";
+} from "../related-node-preview-projection";
 
 function nodeFor<T extends SpaceNodePayload>(id: string, data: T): SpaceCanvasNode<T> {
   return {
@@ -17,7 +17,7 @@ function nodeFor<T extends SpaceNodePayload>(id: string, data: T): SpaceCanvasNo
 }
 
 describe("projectRelatedNodePreview", () => {
-  it("preserves full portrait image proportions down to 9:16 and flags cropTop only when clamped", () => {
+  it("preserves full portrait image proportions down to 9:16 and anchors top only when clamped", () => {
     const portrait = nodeFor("img-portrait", {
       kind: "image",
       title: "Studio portrait",
@@ -29,8 +29,9 @@ describe("projectRelatedNodePreview", () => {
     const preview = projectRelatedNodePreview(portrait, undefined, { thumbnail: "asset://portrait" });
 
     expect(preview.variant).toBe("image");
+    if (preview.variant !== "image") throw new Error("Expected image preview");
     expect(preview.aspectRatio).toBeCloseTo(1024 / 1792, 4);
-    expect(preview.cropTop).toBe(false);
+    expect(preview.focalAnchor).toBe("center");
 
     const tallScreenshot = nodeFor("img-tall", {
       kind: "image",
@@ -44,8 +45,9 @@ describe("projectRelatedNodePreview", () => {
       thumbnail: "asset://long",
     });
 
+    if (tallPreview.variant !== "image") throw new Error("Expected image preview");
     expect(tallPreview.aspectRatio).toBe(0.56);
-    expect(tallPreview.cropTop).toBe(true);
+    expect(tallPreview.focalAnchor).toBe("top");
   });
 
   it("accounts for imageEdit crop and rotation when calculating aspect ratio", () => {
@@ -84,8 +86,9 @@ describe("projectRelatedNodePreview", () => {
     });
     const preview = projectRelatedNodePreview(rotated, undefined, { thumbnail: "asset://rotated" });
 
+    if (preview.variant !== "image") throw new Error("Expected image preview");
     expect(preview.aspectRatio).toBeCloseTo(900 / 1600, 3);
-    expect(preview.cropTop).toBe(false);
+    expect(preview.focalAnchor).toBe("center");
   });
 
   it("uses true vertical or landscape proportions for videos instead of forcing 16:10", () => {
@@ -101,8 +104,9 @@ describe("projectRelatedNodePreview", () => {
     const preview = projectRelatedNodePreview(verticalVideo, undefined, { thumbnail: "asset://reel" });
 
     expect(preview.variant).toBe("video");
+    if (preview.variant !== "video") throw new Error("Expected video preview");
     expect(preview.aspectRatio).toBeCloseTo(1080 / 1920, 4);
-    expect(preview.cropTop).toBe(false);
+    expect(preview.focalAnchor).toBe("center");
     expect(preview.durationLabel).toBe("1:19");
 
     const unknownSizeVideo = nodeFor("vid-fallback", {
@@ -114,10 +118,11 @@ describe("projectRelatedNodePreview", () => {
     const fallbackPreview = projectRelatedNodePreview(unknownSizeVideo, undefined, {
       thumbnail: "asset://clip",
     });
+    if (fallbackPreview.variant !== "video") throw new Error("Expected video preview");
     expect(fallbackPreview.aspectRatio).toBeCloseTo(16 / 10, 4);
   });
 
-  it("projects PDF and slide files with cover thumbnails into file-cover with format and page metadata", () => {
+  it("projects PDF and slide files with cover thumbnails into file-cover with format and page count", () => {
     const pdf = nodeFor("pdf-1", {
       kind: "file",
       title: "AI Video Processing Pipeline",
@@ -144,14 +149,13 @@ describe("projectRelatedNodePreview", () => {
     });
 
     expect(preview.variant).toBe("file-cover");
+    if (preview.variant !== "file-cover") throw new Error("Expected file-cover preview");
     expect(preview.aspectRatio).toBeCloseTo(1600 / 900, 4);
-    expect(preview.cropTop).toBe(true);
     expect(preview.formatLabel).toBe("PDF");
-    expect(preview.metaBadge).toBe("24p");
-    expect(preview.excerpt).toBeUndefined();
+    expect(preview.pageCount).toBe(24);
   });
 
-  it("keeps websites on the website variant with 1.91:1 OG framing and text-only excerpts when no cover exists", () => {
+  it("keeps websites on the website variant and populates excerpts when no cover exists", () => {
     const withCover = nodeFor("web-1", {
       kind: "website",
       title: "GitHub - madebyzan/knovum",
@@ -165,7 +169,7 @@ describe("projectRelatedNodePreview", () => {
     });
 
     expect(coverPreview.variant).toBe("website");
-    expect(coverPreview.aspectRatio).toBe(1.91);
+    if (coverPreview.variant !== "website") throw new Error("Expected website preview");
     expect(coverPreview.domainLabel).toBe("github.com");
     expect(coverPreview.favicon).toBe("asset://fav");
     expect(coverPreview.excerpt).toBeUndefined();
@@ -178,7 +182,7 @@ describe("projectRelatedNodePreview", () => {
     });
     const textPreview = projectRelatedNodePreview(textOnly, undefined, { favicon: "asset://fav2" });
 
-    expect(textPreview.variant).toBe("website");
+    if (textPreview.variant !== "website") throw new Error("Expected website preview");
     expect(textPreview.thumbnail).toBeUndefined();
     expect(textPreview.domainLabel).toBe("trackawesomelist.com");
     expect(textPreview.excerpt).toBe("discover new open-source repositories every morning.");
@@ -196,11 +200,12 @@ describe("projectRelatedNodePreview", () => {
     const preview = projectRelatedNodePreview(audio, undefined, {});
 
     expect(preview.variant).toBe("audio");
+    if (preview.variant !== "audio") throw new Error("Expected audio preview");
     expect(preview.durationLabel).toBe("0:32");
     expect(preview.excerpt).toBe("今天和大家分享一些关于技术和生活的想法。");
   });
 
-  it("strips markdown syntax, deduplicates title prefixes, and preserves code snippets", () => {
+  it("strips markdown syntax, deduplicates title prefixes, and marks code excerpts", () => {
     const markdown = nodeFor("md-1", {
       kind: "markdown",
       title: "中国股市研究",
@@ -209,8 +214,9 @@ describe("projectRelatedNodePreview", () => {
     const mdPreview = projectRelatedNodePreview(markdown, undefined, {});
 
     expect(mdPreview.variant).toBe("document");
+    if (mdPreview.variant !== "document") throw new Error("Expected document preview");
     expect(mdPreview.excerpt).toBe("本文从市场结构与制度演变角度梳理研究路径。");
-    expect(mdPreview.isCodeExcerpt).toBe(false);
+    expect(mdPreview.excerptKind).toBe("prose");
 
     const code = nodeFor("code-1", {
       kind: "code",
@@ -222,8 +228,9 @@ describe("projectRelatedNodePreview", () => {
     });
     const codePreview = projectRelatedNodePreview(code, undefined, {});
 
+    if (codePreview.variant !== "document") throw new Error("Expected document preview");
     expect(codePreview.formatLabel).toBe("TypeScript");
-    expect(codePreview.isCodeExcerpt).toBe(true);
+    expect(codePreview.excerptKind).toBe("code");
     expect(codePreview.excerpt).toContain("export function resolveRoute");
   });
 

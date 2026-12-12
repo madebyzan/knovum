@@ -5,7 +5,7 @@ import { computed, useTemplateRef, watch, type ComponentPublicInstance } from "v
 import { useI18n } from "vue-i18n";
 
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
-import { estimateRelatedPreviewHeight } from "./related-node-preview-projection";
+import { estimateRelatedPreviewHeight } from "../related-node-preview-projection";
 import SpaceReaderRelatedPreview from "./SpaceReaderRelatedPreview.vue";
 import { useReaderRelatedRail } from "./use-reader-related-rail";
 
@@ -79,12 +79,12 @@ watch(
       >
         <span v-if="rail.peekThumbnails.value.length" class="flex items-center -space-x-1.5">
           <img
-            v-for="(src, idx) in rail.peekThumbnails.value"
+            v-for="(src, index) in rail.peekThumbnails.value"
             :key="src"
             :src="src"
             alt=""
             class="size-4 rounded-[4px] object-cover ring-[1.5px] ring-surface-panel"
-            :class="idx === 0 ? 'z-10' : ''"
+            :class="index === 0 ? 'z-10' : ''"
             loading="lazy"
             decoding="async"
           />
