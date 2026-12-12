@@ -30,5 +30,10 @@
     "downloadSize": "初回使用には {size} のローカル リソースのダウンロードが必要です",
     "installing": "ローカル リソースをインストールしています…"
   },
-  "retryAll": "すべて再試行"
+  "retryAll": "すべて再試行",
+  "expandGroup": "タスクグループを展開",
+  "collapseGroup": "タスクグループを折りたたむ",
+  "cancelGroup": "グループ内の全タスクをキャンセル",
+  "retryGroup": "グループ内の全タスクを再試行",
+  "dismissGroup": "グループ内の全項目を消去"
 }

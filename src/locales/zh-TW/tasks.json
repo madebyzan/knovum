@@ -30,5 +30,10 @@
     "downloadSize": "首次使用需下載 {size} 本機資源",
     "installing": "正在安裝本地資源…"
   },
-  "retryAll": "一鍵重試"
+  "retryAll": "一鍵重試",
+  "expandGroup": "展開任務群組",
+  "collapseGroup": "收合任務群組",
+  "cancelGroup": "取消群組內全部任務",
+  "retryGroup": "重試群組內全部任務",
+  "dismissGroup": "移除群組內全部紀錄"
 }

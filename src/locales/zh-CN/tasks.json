@@ -30,5 +30,10 @@
     "downloadSize": "首次使用需下载 {size} 本地资源",
     "installing": "正在安装本地资源…"
   },
-  "retryAll": "一键重试"
+  "retryAll": "一键重试",
+  "expandGroup": "展开任务组",
+  "collapseGroup": "收起任务组",
+  "cancelGroup": "取消组内全部任务",
+  "retryGroup": "重试组内全部任务",
+  "dismissGroup": "移除组内全部记录"
 }

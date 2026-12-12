@@ -30,5 +30,10 @@
     "downloadSize": "La première utilisation nécessite {size} de téléchargements de ressources locales",
     "installing": "Installation des ressources locales…"
   },
-  "retryAll": "Tout réessayer"
+  "retryAll": "Tout réessayer",
+  "expandGroup": "Développer le groupe de tâches",
+  "collapseGroup": "Réduire le groupe de tâches",
+  "cancelGroup": "Annuler toutes les tâches du groupe",
+  "retryGroup": "Réessayer toutes les tâches du groupe",
+  "dismissGroup": "Ignorer toutes les tâches du groupe"
 }
