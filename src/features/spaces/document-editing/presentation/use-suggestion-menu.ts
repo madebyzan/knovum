@@ -1,14 +1,6 @@
 import { useEventListener } from "@vueuse/core";
 import { clamp } from "es-toolkit";
-import {
-  computed,
-  nextTick,
-  shallowRef,
-  toValue,
-  watch,
-  type ComputedRef,
-  type MaybeRefOrGetter,
-} from "vue";
+import { computed, nextTick, shallowRef, toValue, watch, type ComputedRef, type MaybeRefOrGetter } from "vue";
 
 interface SuggestionMenuRect {
   readonly left: number;

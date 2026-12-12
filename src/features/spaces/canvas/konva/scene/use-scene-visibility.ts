@@ -54,7 +54,9 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
     const revealed = toValue(options.revealedRelationIds);
     return new Set(
       toValue(options.scene)
-        .relations.filter(({ lineage, relations }) => lineage && !relations.some(({ id }) => revealed.has(id)))
+        .relations.filter(
+          ({ lineage, relations }) => lineage && !relations.some(({ id }) => revealed.has(id)),
+        )
         .map(({ key }) => key),
     );
   });

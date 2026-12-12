@@ -40,8 +40,12 @@ export function useReaderCapture(sourceNode: MaybeRefOrGetter<SpaceCanvasNode | 
   const { selectedNodes } = useCanvasSelectionProjection(() => store.nodes);
   const { t } = useI18n();
 
-  const canSave = computed(() => Boolean(store.activeSpaceId && toValue(sourceNode)) && gate.allows("create"));
-  const canAppend = computed(() => Boolean(store.activeSpaceId && toValue(sourceNode)) && gate.allows("edit"));
+  const canSave = computed(
+    () => Boolean(store.activeSpaceId && toValue(sourceNode)) && gate.allows("create"),
+  );
+  const canAppend = computed(
+    () => Boolean(store.activeSpaceId && toValue(sourceNode)) && gate.allows("edit"),
+  );
   const selectedAppendTarget = computed<AppendNoteTarget | undefined>(() => {
     if (!canAppend.value) return undefined;
     const [node, ...others] = selectedNodes.value;

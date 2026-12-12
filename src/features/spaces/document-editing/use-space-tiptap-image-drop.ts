@@ -54,9 +54,7 @@ export function useSpaceTiptapImageDrop(
           const inside = toValue(visible) && hovering && isFileDropInside(toValue(target), position);
           active.value = inside;
           dropIndicator.value =
-            inside && position
-              ? computeDropIndicator(toValue(editor), toValue(proseHost), position.y)
-              : null;
+            inside && position ? computeDropIndicator(toValue(editor), toValue(proseHost), position.y) : null;
         },
         drop: async (payload) => {
           const indicator = dropIndicator.value;
@@ -70,8 +68,7 @@ export function useSpaceTiptapImageDrop(
             !payload.paths.length
           )
             return;
-          const computed =
-            indicator ?? computeDropIndicator(current, toValue(proseHost), payload.position.y);
+          const computed = indicator ?? computeDropIndicator(current, toValue(proseHost), payload.position.y);
           const position =
             computed?.insertPos ??
             current.view.posAtCoords({ left: payload.position.x, top: payload.position.y })?.pos;
