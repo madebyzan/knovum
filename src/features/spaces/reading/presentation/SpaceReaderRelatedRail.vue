@@ -5,13 +5,12 @@ import { computed, useTemplateRef, watch, type ComponentPublicInstance } from "v
 import { useI18n } from "vue-i18n";
 
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
+import { estimateRelatedPreviewHeight } from "./related-node-preview-projection";
 import SpaceReaderRelatedPreview from "./SpaceReaderRelatedPreview.vue";
-import { useReaderRelatedRail, type RelatedNodePreview } from "./use-reader-related-rail";
+import { useReaderRelatedRail } from "./use-reader-related-rail";
 
-const PREVIEW_WIDTH_PX = 132;
+const PREVIEW_WIDTH_PX = 156;
 const PREVIEW_GAP_PX = 10;
-const WIDE_PREVIEW_HEIGHT_PX = Math.round((PREVIEW_WIDTH_PX * 10) / 16);
-const DOCUMENT_PREVIEW_HEIGHT_PX = 50;
 
 const props = defineProps<{
   nodeId: string | undefined;
@@ -21,13 +20,6 @@ const { t } = useI18n();
 const rail = useReaderRelatedRail(() => props.nodeId);
 const scrollerRef = useTemplateRef<HTMLDivElement>("scroller");
 
-function estimatePreviewHeight(preview: RelatedNodePreview | undefined): number {
-  if (!preview) return DOCUMENT_PREVIEW_HEIGHT_PX;
-  if (preview.variant === "image") return Math.round(PREVIEW_WIDTH_PX / (preview.aspectRatio ?? 1));
-  if (preview.variant === "video" || preview.variant === "website") return WIDE_PREVIEW_HEIGHT_PX;
-  return DOCUMENT_PREVIEW_HEIGHT_PX;
-}
-
 const virtualizer = useVirtualizer<HTMLDivElement, HTMLElement>(
   computed(() => {
     const previews = rail.relatedNodes.value;
@@ -35,7 +27,7 @@ const virtualizer = useVirtualizer<HTMLDivElement, HTMLElement>(
       count: previews.length,
       getScrollElement: () => scrollerRef.value,
       getItemKey: (index: number) => previews[index]?.id ?? index,
-      estimateSize: (index: number) => estimatePreviewHeight(previews[index]),
+      estimateSize: (index: number) => estimateRelatedPreviewHeight(previews[index], PREVIEW_WIDTH_PX),
       gap: PREVIEW_GAP_PX,
       overscan: 4,
       paddingStart: 6,
@@ -105,14 +97,14 @@ watch(
         />
       </button>
 
-      <!-- Virtualized 132px editorial gallery rail with systematic top/bottom & canvas-edge fade -->
+      <!-- Virtualized 156px editorial gallery rail with systematic top/bottom & canvas-edge fade -->
       <div v-else key="expanded" class="relative flex min-h-0 flex-1 flex-col pt-2.5 pb-14">
         <div
           aria-hidden="true"
-          class="rail-edge-veil pointer-events-none absolute inset-y-0 left-0 w-[176px]"
+          class="rail-edge-veil pointer-events-none absolute inset-y-0 left-0 w-[204px]"
         />
 
-        <div class="pointer-events-auto relative z-10 ml-2.5 flex h-7 w-[132px] items-center justify-between">
+        <div class="pointer-events-auto relative z-10 ml-2.5 flex h-7 w-[156px] items-center justify-between">
           <div class="flex items-center gap-1.5 text-[11px] font-medium tracking-[-0.01em] text-fg-tertiary">
             <span>{{ t("spaces.inspector.reader.contextRelated") }}</span>
             <span aria-hidden="true" class="opacity-45">·</span>
@@ -129,20 +121,20 @@ watch(
           </button>
         </div>
 
-        <div class="relative z-10 mt-1 flex min-h-0 w-[152px] flex-1 flex-col">
+        <div class="relative z-10 mt-1 flex min-h-0 w-[176px] flex-1 flex-col">
           <UiScrollEdgeFade surface="canvas" top-class="h-4" bottom-class="h-12" />
           <div
             ref="scroller"
             class="pointer-events-auto min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain px-2.5 [&::-webkit-scrollbar]:hidden"
             @wheel.stop
           >
-            <div class="relative w-[132px] shrink-0" :style="{ height: `${totalSize}px` }">
+            <div class="relative w-[156px] shrink-0" :style="{ height: `${totalSize}px` }">
               <div
                 v-for="{ virtualItem, preview } in virtualRows"
                 :key="preview.id"
                 :ref="measurePreview"
                 :data-index="virtualItem.index"
-                class="absolute top-0 left-0 w-[132px] focus-within:z-20 hover:z-20"
+                class="absolute top-0 left-0 w-[156px] focus-within:z-20 hover:z-20"
                 :style="{ transform: `translate3d(0, ${virtualItem.start}px, 0)` }"
               >
                 <SpaceReaderRelatedPreview
