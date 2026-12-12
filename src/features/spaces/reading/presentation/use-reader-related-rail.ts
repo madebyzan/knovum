@@ -69,7 +69,7 @@ export function useReaderRelatedRail(nodeId: MaybeRefOrGetter<string | undefined
   const resolvedNodeId = computed(() => toValue(nodeId));
   const collapsed = shallowRef(false);
 
-  const { query } = useRelatedContent(activeSpaceId, resolvedNodeId);
+  const { query } = useRelatedContent(activeSpaceId, () => resolvedNodeId.value ?? "");
 
   const relatedNodes = computed<readonly RelatedNodePreview[]>(() => {
     const id = resolvedNodeId.value;

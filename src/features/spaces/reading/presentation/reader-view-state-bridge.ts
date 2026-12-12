@@ -3,7 +3,7 @@ import type { InjectionKey } from "vue";
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 import type { ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
 
-export type ReaderViewStateCapture = () => ReaderViewState | undefined;
+type ReaderViewStateCapture = () => ReaderViewState | undefined;
 
 export interface ReaderViewStateBridge {
   registerCapture: (capture: ReaderViewStateCapture) => () => void;
@@ -29,5 +29,6 @@ export const READER_VIEW_STATE_BRIDGE_KEY: InjectionKey<ReaderViewStateBridge> =
 
 export type ReaderCitationOpenHandler = (citation: GroundedCitation) => void;
 
-export const READER_CITATION_OPEN_KEY: InjectionKey<ReaderCitationOpenHandler> =
-  Symbol("knovum.readerCitationOpen");
+export const READER_CITATION_OPEN_KEY: InjectionKey<ReaderCitationOpenHandler> = Symbol(
+  "knovum.readerCitationOpen",
+);

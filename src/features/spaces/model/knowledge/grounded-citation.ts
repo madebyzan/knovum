@@ -29,22 +29,14 @@ export function groundedCitationPeekTarget(
   };
 }
 
-/**
- * Projects both current and stale Grounded citations for Reference Panel inspection so users
- * can still verify changed sources alongside a stale-citation review banner.
- */
+/** Projects a current Grounded citation into a Reference Reader navigation target. */
 export function groundedCitationNavigationTarget(
   citation: GroundedCitation | undefined,
 ): GroundedCitationNavigationTarget | undefined {
-  if (!citation) return undefined;
+  const target = groundedCitationPeekTarget(citation);
+  if (!target) return undefined;
   return {
-    citationState: citation.state,
-    target: {
-      nodeId: citation.nodeId,
-      nodeTitle: citation.nodeTitle,
-      chunkId: citation.chunkId,
-      locator: citation.locator,
-      text: citation.quote,
-    },
+    citationState: "current",
+    target,
   };
 }
