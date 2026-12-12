@@ -10,6 +10,7 @@ import { classifyReadableSource } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
 import type { SpaceEditorTab } from "../../session/workbench-tab";
 import { createSpaceSlashCallbacks } from "../slash-commands";
+import { createEmojiSuggestionController } from "../tiptap-emoji-suggestion";
 import { createSlashCommandController } from "../tiptap-slash-command";
 import { createWikiLinkSuggestionController } from "../tiptap-wikilink-suggestion";
 import { createUntitledTitlePromoter } from "../tiptap-writing-text";
@@ -30,8 +31,9 @@ import SpaceTiptapImageGroupView from "./SpaceTiptapImageGroupView.vue";
 import SpaceTiptapImageView from "./SpaceTiptapImageView.vue";
 import SpaceTiptapOverlays from "./SpaceTiptapOverlays.vue";
 import SpaceTiptapSourceEditor from "./SpaceTiptapSourceEditor.vue";
+import SpaceTiptapTagBar from "./SpaceTiptapTagBar.vue";
 import SpaceTiptapTitle from "./SpaceTiptapTitle.vue";
-import SpaceTiptapToolbar from "./SpaceTiptapToolbar.vue";
+import SpaceTiptapTocView from "./SpaceTiptapTocView.vue";
 import SpaceTiptapViewportOverlays from "./SpaceTiptapViewportOverlays.vue";
 import SpaceTiptapWikiLinkView from "./SpaceTiptapWikiLinkView.vue";
 import { useSpaceTiptapSurface } from "./use-space-tiptap-surface";
@@ -50,6 +52,7 @@ const backlinksPanel = useTemplateRef<InstanceType<typeof SpaceDocumentBacklinks
 const scrolled = shallowRef(false);
 const mathTarget = shallowRef<MathEditTarget | null>(null);
 const slashController = createSlashCommandController();
+const emojiController = createEmojiSuggestionController();
 const wikilinkController = createWikiLinkSuggestionController();
 const openMath = (target: MathEditTarget) => (mathTarget.value = target);
 
@@ -60,9 +63,11 @@ const doc = useSpaceTiptapEditor(props.tab, isActive, scrollRoot, {
     editorialSplit: SpaceTiptapEditorialSplitView,
     image: SpaceTiptapImageView,
     imageGroup: SpaceTiptapImageGroupView,
+    tableOfContents: SpaceTiptapTocView,
     wikiLink: SpaceTiptapWikiLinkView,
   },
   slashExtension: slashController.createExtension(),
+  emojiExtension: emojiController.createExtension(),
   wikilinkExtension: wikilinkController.createExtension(),
   wikiLinkResolvers: {
     resolveLiveTitle: (nodeId) => store.nodeById.get(nodeId)?.data.title.trim() || null,
@@ -140,10 +145,9 @@ function handleScroll() {
     <SpaceTiptapHeader
       ref="header"
       :kind="doc.editorNode.value.data.kind"
-      :editor-label="doc.editorLabel.value"
-      :save-status="doc.saveStatus.value"
       :editor="doc.editor.value"
       :active="active"
+      :read-only="readOnly"
       :show-toolbar="showToolbar"
       :full-width="fullWidth"
       :source-mode="sourceMode"
@@ -164,12 +168,6 @@ function handleScroll() {
       :error="doc.error.value"
       @discard="store.discardUnavailableEditorTab(tab.id)"
     />
-    <div
-      v-if="doc.editor.value && !readOnly && showToolbar && !sourceMode"
-      class="relative z-20 border-b border-stroke-divider bg-surface-muted/65"
-    >
-      <SpaceTiptapToolbar :editor="doc.editor.value" />
-    </div>
     <SpaceDocumentSource
       :active="active"
       :target="doc.sourceReadingTarget.value"
@@ -189,7 +187,7 @@ function handleScroll() {
       >
         <article
           ref="articleHost"
-          class="relative mx-auto min-h-full w-full px-12 pt-12 pb-44 transition-[max-width] duration-200 sm:px-20"
+          class="relative mx-auto min-h-full w-full px-12 pt-10 pb-44 transition-[max-width] duration-200 sm:px-20"
           :class="fullWidth ? 'max-w-5xl' : 'max-w-[780px]'"
         >
           <SpaceTiptapTitle
@@ -201,6 +199,7 @@ function handleScroll() {
             @enter-body="doc.editor.value?.commands.focus('start')"
             @blur="surface.persistDocument"
           />
+          <SpaceTiptapTagBar :node="doc.editorNode.value" :disabled="readOnly" />
           <SpaceTiptapSourceEditor
             v-if="sourceMode"
             v-model="sourceDraft"
@@ -243,6 +242,7 @@ function handleScroll() {
         :full-width="fullWidth"
         :source-mode="sourceMode"
         :slash-controller="slashController"
+        :emoji-controller="emojiController"
         :wikilink-controller="wikilinkController"
         :citation-hover="citationHover"
         :wikilink-popover="wikilinkPopover"

@@ -10,8 +10,7 @@ import SpaceTiptapBubbleMenu from "./SpaceTiptapBubbleMenu.vue";
 import SpaceTiptapDragHandle from "./SpaceTiptapDragHandle.vue";
 import SpaceTiptapLinkMenu from "./SpaceTiptapLinkMenu.vue";
 import SpaceTiptapMathPopover from "./SpaceTiptapMathPopover.vue";
-import SpaceTiptapTableEdgeControls from "./SpaceTiptapTableEdgeControls.vue";
-import SpaceTiptapTableMenu from "./SpaceTiptapTableMenu.vue";
+import SpaceTiptapTableControls from "./SpaceTiptapTableControls.vue";
 
 defineProps<{
   editor: Editor;
@@ -53,8 +52,7 @@ const { t } = useI18n();
     @ask-in-chat="(q) => emit('askInChat', q)"
     @convert-to-math="emit('convertToMath')"
   />
-  <SpaceTiptapTableMenu :editor="editor" :writing="writing" />
-  <SpaceTiptapTableEdgeControls :editor="editor" :prose-host="proseHost" />
+  <SpaceTiptapTableControls :editor="editor" :prose-host="proseHost" />
   <SpaceTiptapLinkMenu :editor="editor" :writing="writing" />
   <SpaceTiptapDragHandle
     :editor="editor"

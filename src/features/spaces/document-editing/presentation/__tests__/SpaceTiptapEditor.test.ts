@@ -18,8 +18,11 @@ type ContentChange = { id: string; data: SpaceNodePayload };
 const mocks = vi.hoisted(() => ({
   store: {
     nodes: [] as unknown[],
+    nodeById: new Map<string, unknown>(),
+    uniqueNodeByTitleNorm: new Map<string, unknown>(),
     activeSpaceId: "space",
     openSpace: vi.fn<(spaceId: string) => Promise<void>>(),
+    updateNodeContents: vi.fn<(changes: unknown[]) => Promise<void>>(() => Promise.resolve()),
     saveNodeContentForSpace:
       vi.fn<(spaceId: string, change: { id: string; data: unknown }) => Promise<unknown>>(),
     discardUnavailableEditorTab: vi.fn<(tabId: string) => Promise<void>>(),
@@ -65,6 +68,7 @@ const tab: SpaceEditorTab = { id: "document-tab", kind: "document", nodeId: "nod
 beforeEach(() => {
   setActivePinia(createPinia());
   vi.clearAllMocks();
+  mocks.store.nodes = ref([]) as unknown as unknown[];
   mocks.store.editorLocateRequest = shallowRef();
   mocks.store.saveNodeContentForSpace.mockImplementation(async (_spaceId, change) =>
     Promise.resolve((change as ContentChange).data),
@@ -120,4 +124,10 @@ it("offers no close or back affordance inside the editor header", async () => {
 
   expect(labels).not.toContain(i18n.global.t("common.back"));
   expect(labels).not.toContain(i18n.global.t("common.close"));
+});
+
+it("renders the inline tag bar directly below the document title", async () => {
+  const { wrapper } = render();
+  await vi.waitFor(() => expect(wrapper.find(".tiptap").exists()).toBe(true));
+  expect(wrapper.find('[data-testid="editor-tag-bar"]').exists()).toBe(true);
 });

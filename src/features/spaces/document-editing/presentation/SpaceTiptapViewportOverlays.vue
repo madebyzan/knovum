@@ -11,6 +11,7 @@ import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { formatWikiLinkDisplay, type WikiLinkAttrs } from "../../rich-text/tiptap-wikilink";
 import { openSpaceNode } from "../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../session/space-store";
+import type { EmojiSuggestionController } from "../tiptap-emoji-suggestion";
 import type { SpaceTiptapHeading } from "../tiptap-outline";
 import type { SlashCommandController } from "../tiptap-slash-command";
 import { listSpaceAiReferenceCandidates } from "../tiptap-space-references";
@@ -19,6 +20,7 @@ import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools"
 import type { useWikiLinkPopover } from "../use-wikilink-popover";
 import SpaceDocumentOutline from "./SpaceDocumentOutline.vue";
 import SpaceTiptapAiComposer from "./SpaceTiptapAiComposer.vue";
+import SpaceTiptapEmojiMenu from "./SpaceTiptapEmojiMenu.vue";
 import SpaceTiptapSlashMenu from "./SpaceTiptapSlashMenu.vue";
 import SpaceTiptapWikiLinkMenu from "./SpaceTiptapWikiLinkMenu.vue";
 import SpaceWikiLinkPreview from "./SpaceWikiLinkPreview.vue";
@@ -31,6 +33,7 @@ const props = defineProps<{
   fullWidth: boolean;
   sourceMode: boolean;
   slashController: SlashCommandController;
+  emojiController: EmojiSuggestionController;
   wikilinkController: WikiLinkSuggestionController;
   citationHover: ReturnType<typeof useCitationHover>;
   wikilinkPopover: ReturnType<typeof useWikiLinkPopover>;
@@ -172,6 +175,7 @@ defineExpose({ focusOutline: () => void outline.value?.focus() });
     :full-width="fullWidth"
   />
   <SpaceTiptapSlashMenu :controller="slashController" />
+  <SpaceTiptapEmojiMenu :controller="emojiController" />
   <SpaceTiptapWikiLinkMenu :controller="wikilinkController" />
   <SpaceCitationPreview
     :state="citationHover.active.value"
