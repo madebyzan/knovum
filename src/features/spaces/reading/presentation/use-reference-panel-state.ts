@@ -1,4 +1,4 @@
-import { computed, provide } from "vue";
+import { computed, nextTick, provide, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { groundedCitationNavigationTarget } from "../../model/knowledge/grounded-citation";
@@ -23,12 +23,15 @@ import {
 } from "./reader-view-state-bridge";
 import { SOURCE_READER_NAVIGATE_KEY } from "./source-reader-navigation";
 
+const COMPACT_HEADER_LOCATION_MAX_LEN = 16;
+
 export interface ReferencePanelCallbacks {
+  panelRoot?: MaybeRefOrGetter<HTMLElement | null | undefined>;
   onPromoteToPrimary: () => void;
   onClose: () => void;
 }
 
-/** Coordinates the Reference Panel stack, view-state capture, nested citation routing, and keyboard navigation. */
+/** Coordinates the Reference Panel stack, view-state capture, nested citation routing, focus, and keyboard navigation. */
 export function useReferencePanelState(callbacks: ReferencePanelCallbacks) {
   const { t } = useI18n();
   const store = useSpaceStore();
@@ -83,6 +86,14 @@ export function useReferencePanelState(callbacks: ReferencePanelCallbacks) {
       t("spaces.inspector.reader.referenceUnavailableTitle"),
   );
   const locationChip = computed(() => (target.value ? formatReaderSnapshotLocation(target.value) : undefined));
+  /** Only compact structured coordinates (e.g. p.27, #3, 01:32) sit inline in the header so prose headings never crowd the title. */
+  const compactLocationChip = computed(() => {
+    const label = locationChip.value;
+    return label && label.length <= COMPACT_HEADER_LOCATION_MAX_LEN ? label : undefined;
+  });
+  const headerTitleTooltip = computed(() =>
+    locationChip.value ? `${displayTitle.value} · ${locationChip.value}` : displayTitle.value,
+  );
   const canBack = computed(() => store.referenceHistoryIndex > 0);
   const canForward = computed(() => store.referenceHistoryIndex < store.referenceHistory.length - 1);
   const loopLocation = computed(() =>
@@ -92,6 +103,16 @@ export function useReferencePanelState(callbacks: ReferencePanelCallbacks) {
     () => store.activeSpaceId,
     sourceNode,
     computed(() => readerKind.value),
+  );
+
+  watch(
+    () => target.value?.nonce,
+    async (nonce) => {
+      if (nonce === undefined) return;
+      await nextTick();
+      toValue(callbacks.panelRoot)?.focus({ preventScroll: true });
+    },
+    { immediate: true, flush: "post" },
   );
 
   function stepHistory(delta: -1 | 1) {
@@ -141,7 +162,8 @@ export function useReferencePanelState(callbacks: ReferencePanelCallbacks) {
     readerKind,
     targetQuote,
     displayTitle,
-    locationChip,
+    compactLocationChip,
+    headerTitleTooltip,
     canBack,
     canForward,
     loopLocation,

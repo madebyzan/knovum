@@ -9,6 +9,7 @@ import {
   PanelLeft,
   X,
 } from "@lucide/vue";
+import { useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
@@ -34,7 +35,9 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const panelRoot = useTemplateRef<HTMLElement>("panelRoot");
 const panel = useReferencePanelState({
+  panelRoot,
   onPromoteToPrimary: () => emit("promoteToPrimary"),
   onClose: () => emit("close"),
 });
@@ -43,6 +46,7 @@ const panel = useReferencePanelState({
 <template>
   <section
     v-if="panel.target.value"
+    ref="panelRoot"
     data-reference-panel
     data-bare-key-scope
     :aria-label="t('spaces.inspector.reader.referencePanel')"
@@ -62,7 +66,7 @@ const panel = useReferencePanelState({
     >
       <button
         type="button"
-        class="inline-flex min-w-0 items-center gap-1.5 rounded-sm px-1 py-0.5 text-caption-sm text-fg-secondary transition-colors hover:bg-surface-control hover:text-fg-primary"
+        class="inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-sm px-1 py-0.5 text-caption-sm text-fg-secondary transition-colors hover:bg-surface-control hover:text-fg-primary"
         :aria-label="t('spaces.space.back')"
         @click="emit('close')"
       >
@@ -73,7 +77,7 @@ const panel = useReferencePanelState({
 
     <header
       data-reader-ignore-selection
-      class="flex h-(--knovum-titlebar-height) shrink-0 items-center justify-between gap-2 border-b border-(--knovum-window-border-color) bg-surface-muted/35 px-3 select-none"
+      class="flex h-(--knovum-titlebar-height) shrink-0 items-center justify-between gap-2 border-b border-(--knovum-window-border-color) bg-surface-muted/40 px-3 select-none"
     >
       <div class="flex min-w-0 flex-1 items-center gap-1.5">
         <div v-if="panel.canBack.value || panel.canForward.value" class="flex shrink-0 items-center">
@@ -97,7 +101,7 @@ const panel = useReferencePanelState({
           </UiIconButton>
         </div>
         <span
-          class="shrink-0 rounded-sm border border-stroke-divider/80 bg-surface-panel px-1.5 py-px text-[11px] font-medium text-fg-secondary"
+          class="shrink-0 rounded-sm border border-stroke-divider/70 bg-surface-panel/90 px-1.5 py-px text-[11px] font-medium text-fg-secondary"
         >
           {{ t("spaces.inspector.reader.referenceBadge") }}
         </span>
@@ -108,17 +112,17 @@ const panel = useReferencePanelState({
           :stroke-width="1.6"
         />
         <h3
-          :title="panel.displayTitle.value"
+          :title="panel.headerTitleTooltip.value"
           class="min-w-0 flex-1 truncate text-label font-semibold tracking-title text-fg-primary"
         >
           {{ panel.displayTitle.value }}
         </h3>
         <span
-          v-if="panel.locationChip.value"
-          :title="panel.locationChip.value"
-          class="max-w-28 shrink-0 truncate rounded-sm bg-surface-control px-1.5 py-0.5 font-mono text-[11px] text-fg-secondary tabular-nums"
+          v-if="panel.compactLocationChip.value"
+          :title="panel.compactLocationChip.value"
+          class="max-w-24 shrink-0 truncate rounded-sm border border-stroke-divider/60 bg-surface-panel/80 px-1.5 py-0.5 font-mono text-[11px] text-fg-secondary tabular-nums"
         >
-          {{ panel.locationChip.value }}
+          {{ panel.compactLocationChip.value }}
         </span>
       </div>
 

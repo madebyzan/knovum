@@ -40,6 +40,11 @@ export interface OpenSourceOptions {
   reveal?: boolean;
 }
 
+export interface OpenReferenceOptions {
+  /** Starts a fresh reference chain when triggered from Primary Reader rather than from inside the Reference Panel. */
+  resetStack?: boolean;
+}
+
 function toReadingTarget(
   snapshot: ReaderLocationSnapshot,
   previousNonce: number | undefined,
@@ -122,6 +127,11 @@ export function createRightSidebarActions(
     };
   }
 
+  function reconcileReferenceAgainstPrimary(primaryNodeId: string) {
+    state.referenceLoopCue.value = undefined;
+    if (state.referenceTarget.value?.nodeId === primaryNodeId) closeReferencePanel();
+  }
+
   function updatePrimaryViewState(viewState: ReaderViewState) {
     if (!state.readingTarget.value) return;
     commitPrimaryStack(updateCurrentEntryViewState(primaryStack(), viewState));
@@ -137,6 +147,7 @@ export function createRightSidebarActions(
   function openSourceReader(request: SourceReaderRequest) {
     const pane = resolvePane(request.nodeId, request.pane);
     if (!pane) return;
+    reconcileReferenceAgainstPrimary(request.nodeId);
     const snapshot = buildSnapshot(request, pane);
     const nextStack = pushNavigationEntry(primaryStack(), snapshot, MAX_READING_HISTORY);
     commitPrimaryStack(nextStack);
@@ -163,6 +174,7 @@ export function createRightSidebarActions(
     if (!entry) return;
     const pane = resolvePane(entry.nodeId, entry.pane);
     if (!pane) return;
+    reconcileReferenceAgainstPrimary(entry.nodeId);
     commitPrimaryStack(nextStack);
     state.readingTarget.value = toReadingTarget(
       { ...entry, pane },
@@ -176,11 +188,11 @@ export function createRightSidebarActions(
    * or moving the Canvas viewport. Detects citation loops back to the Primary Reader and surfaces
    * a recoverable inline cue instead of duplicating the primary document.
    */
-  function openReference(request: SourceReaderRequest) {
+  function openReference(request: SourceReaderRequest, options: OpenReferenceOptions = {}) {
     state.referenceLoopCue.value = undefined;
     const primary = state.readingTarget.value;
     if (primary && primary.nodeId === request.nodeId) {
-      if (state.referenceTarget.value) {
+      if (state.referenceTarget.value && !options.resetStack) {
         const node = state.nodes.value.find(
           (candidate) => candidate.id === request.nodeId && !candidate.hidden,
         );
@@ -199,7 +211,10 @@ export function createRightSidebarActions(
 
     const pane = resolvePane(request.nodeId, request.pane) ?? request.pane ?? "read";
     const snapshot = buildSnapshot(request, pane);
-    const nextStack = pushNavigationEntry(referenceStack(), snapshot, MAX_READING_HISTORY);
+    const baseStack: ReaderNavigationStack = options.resetStack
+      ? { entries: [], index: -1 }
+      : referenceStack();
+    const nextStack = pushNavigationEntry(baseStack, snapshot, MAX_READING_HISTORY);
     commitReferenceStack(nextStack);
     state.referenceTarget.value = toReadingTarget(
       currentNavigationEntry(nextStack) ?? snapshot,

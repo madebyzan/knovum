@@ -9,6 +9,8 @@ import {
 } from "../../model/reading/reader-navigation-snapshot";
 import { useSpaceStore } from "../../session/space-store";
 
+const COMPACT_CRUMB_LOCATION_MAX_LEN = 14;
+
 const props = defineProps<{
   entries: readonly ReaderLocationSnapshot[];
   activeIndex: number;
@@ -27,8 +29,13 @@ function entryTitle(entry: ReaderLocationSnapshot): string {
   return liveTitle || entry.nodeTitle?.trim() || t("spaces.inspector.reader.referenceUnavailableTitle");
 }
 
-function entryLocation(entry: ReaderLocationSnapshot): string | undefined {
+function entryFullLocation(entry: ReaderLocationSnapshot): string | undefined {
   return formatReaderSnapshotLocation(entry);
+}
+
+function entryCompactLocation(entry: ReaderLocationSnapshot): string | undefined {
+  const label = entryFullLocation(entry);
+  return label && label.length <= COMPACT_CRUMB_LOCATION_MAX_LEN ? label : undefined;
 }
 
 watch(
@@ -61,13 +68,13 @@ watch(
         <button
           type="button"
           :aria-current="index === activeIndex ? 'location' : undefined"
-          class="inline-flex max-w-44 items-center gap-1 rounded-sm px-1.5 py-0.5 text-caption-sm transition-colors"
+          class="inline-flex max-w-44 cursor-pointer items-center gap-1 rounded-sm px-1.5 py-0.5 text-caption-sm transition-colors"
           :class="
             index === activeIndex
-              ? 'bg-surface-panel font-medium text-fg-primary ring-1 ring-stroke-divider/80'
-              : 'text-fg-secondary hover:bg-surface-control hover:text-fg-primary'
+              ? 'bg-surface-panel font-medium text-fg-primary shadow-2xs ring-1 ring-stroke-divider/75'
+              : 'text-fg-secondary hover:bg-surface-control/80 hover:text-fg-primary'
           "
-          :title="entryLocation(entry) ? `${entryTitle(entry)} · ${entryLocation(entry)}` : entryTitle(entry)"
+          :title="entryFullLocation(entry) ? `${entryTitle(entry)} · ${entryFullLocation(entry)}` : entryTitle(entry)"
           @click="emit('jump', index)"
         >
           <span
@@ -77,10 +84,10 @@ watch(
           />
           <span class="truncate">{{ entryTitle(entry) }}</span>
           <span
-            v-if="entryLocation(entry)"
-            class="max-w-20 shrink-0 truncate font-mono text-[10px] text-fg-tertiary tabular-nums"
+            v-if="entryCompactLocation(entry)"
+            class="shrink-0 font-mono text-[10px] text-fg-tertiary tabular-nums"
           >
-            {{ entryLocation(entry) }}
+            {{ entryCompactLocation(entry) }}
           </span>
         </button>
         <ChevronRight

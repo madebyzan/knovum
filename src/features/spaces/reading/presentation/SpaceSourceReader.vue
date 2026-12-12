@@ -45,6 +45,7 @@ const props = withDefaults(
     target?: SourceReadingTarget | undefined;
     history?: readonly ReaderLocationSnapshot[] | undefined;
     historyIndex?: number | undefined;
+    canSplitReference?: boolean | undefined;
   }>(),
   { host: "canvas" },
 );
@@ -95,7 +96,7 @@ provide(READER_CITATION_OPEN_KEY, (citation: GroundedCitation) => {
     citationState: resolved.citationState,
     pane: "read",
   };
-  if (isCanvasHost) reader.store.openReference(request);
+  if (isCanvasHost) reader.store.openReference(request, { resetStack: true });
   else emit("openReference", request);
 });
 
@@ -106,19 +107,22 @@ provide(SOURCE_READER_NAVIGATE_KEY, (targetNode: SpaceCanvasNode) => {
     return;
   }
   if (classifyReadableSource(targetNode.data)) {
-    reader.store.openReference({
-      nodeId: targetNode.id,
-      nodeTitle: targetNode.data.title,
-      locator: buildSourceReaderLocator(targetNode.data, defaultSourceLocation(targetNode.data)),
-      pane: "read",
-    });
+    reader.store.openReference(
+      {
+        nodeId: targetNode.id,
+        nodeTitle: targetNode.data.title,
+        locator: buildSourceReaderLocator(targetNode.data, defaultSourceLocation(targetNode.data)),
+        pane: "read",
+      },
+      { resetStack: true },
+    );
     return;
   }
   void openSpaceNode(targetNode);
 });
 
 const hasReference = computed(() => isCanvasHost && Boolean(reader.store.referenceTarget));
-const isSplitWide = computed(() => readerWidthPx.value >= REFERENCE_SPLIT_MIN_WIDTH);
+const isSplitWide = computed(() => props.canSplitReference ?? readerWidthPx.value >= REFERENCE_SPLIT_MIN_WIDTH);
 const readingChunks = useReadingChunks(
   () => reader.store.activeSpaceId,
   reader.sourceNode,
@@ -153,7 +157,7 @@ function handleFocusPrimaryFromLoop() {
 }
 function closeReferenceAndFocusPrimary() {
   reader.store.closeReferencePanel();
-  primaryBody.value?.focus();
+  primaryBody.value?.focus({ preventScroll: true });
 }
 </script>
 

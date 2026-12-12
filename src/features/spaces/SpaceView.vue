@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { AlertTriangle } from "@lucide/vue";
+import { useElementSize } from "@vueuse/core";
 import { storeToRefs } from "pinia";
 import { SplitterGroup, SplitterPanel } from "reka-ui";
 import {
@@ -40,6 +41,8 @@ import { useSpaceStore } from "./session/space-store";
 import SpaceEditorSurfaces from "./workspace/presentation/SpaceEditorSurfaces.vue";
 import { registerCanvasContributions } from "./workspace/register-canvas-contributions";
 
+const REFERENCE_SPLIT_MIN_WIDTH_PX = 620;
+
 /**
  * Surfaces that a Space shows only on demand — a reader pane, the library, the recording dock and
  * two dialogs — stay out of the eager workspace chunk; each resolves on first use.
@@ -58,6 +61,8 @@ registerCanvasContributions();
 const store = useSpaceStore();
 const preferences = usePreferencesStore();
 const workspaceVisible = inject(overlayScopeVisibleKey)!;
+const stageRoot = useTemplateRef<HTMLElement>("stageRoot");
+const { width: stageWidthPx } = useElementSize(stageRoot);
 const readerActive = computed(() => Boolean(store.readingTarget && store.workbench.canvas));
 const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
 const referenceActive = computed(() => readerActive.value && Boolean(store.referenceTarget));
@@ -81,6 +86,10 @@ const readerTargetWidth = computed(() =>
     : referenceActive.value
       ? Math.max(store.readerWidth, store.splitReaderWidth)
       : store.readerWidth,
+);
+/** Computed from the Space stage width so Reference Panel mounts directly in split mode without a 1-frame overlay flash. */
+const canSplitReference = computed(
+  () => stageWidthPx.value === 0 || (stageWidthPx.value * readerTargetWidth.value) / 100 >= REFERENCE_SPLIT_MIN_WIDTH_PX,
 );
 const readerPanel = useTemplateRef<InstanceType<typeof SplitterPanel>>("readerPanel");
 watch(
@@ -152,7 +161,7 @@ onMounted(() => void initialize());
       </div>
     </div>
     <div v-else-if="store.ready" class="flex min-h-0 flex-1 flex-col">
-      <div class="relative min-h-0 flex-1">
+      <div ref="stageRoot" class="relative min-h-0 flex-1">
         <SplitterGroup direction="horizontal" class="absolute inset-0 outline-none">
           <template v-if="readerActive">
             <SplitterPanel
@@ -166,7 +175,7 @@ onMounted(() => void initialize());
               class="flex min-h-0 flex-col"
               @resize="handleReaderResize"
             >
-              <SpaceSourceReader host="canvas" />
+              <SpaceSourceReader host="canvas" :can-split-reference="canSplitReference" />
             </SplitterPanel>
             <UiSplitterHandle v-if="!readerFocused" />
           </template>
