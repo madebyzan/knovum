@@ -1,3 +1,4 @@
+import { keyBy, partition } from "es-toolkit";
 import { defineStore } from "pinia";
 import { computed, onScopeDispose, ref } from "vue";
 
@@ -66,10 +67,10 @@ export const useTaskStore = defineStore("tasks", () => {
 
   function dismissLocal(taskIds: readonly string[]) {
     if (!taskIds.length) return;
-    const byId = new Map(tasks.value.map((task) => [task.id, task]));
+    const byId = keyBy(tasks.value, (task) => task.id);
     const removable = new Set<string>();
     for (const taskId of taskIds) {
-      const task = byId.get(taskId);
+      const task = byId[taskId];
       if (!task) continue;
       if (task.durable && task.status !== "succeeded" && task.status !== "cancelled") continue;
       removable.add(taskId);
@@ -79,12 +80,7 @@ export const useTaskStore = defineStore("tasks", () => {
 
   async function dismissAll(taskIds: readonly string[]) {
     if (!taskIds.length) return;
-    const observedIds: string[] = [];
-    const localIds: string[] = [];
-    for (const taskId of taskIds) {
-      if (observation.handlesDismiss(taskId)) observedIds.push(taskId);
-      else localIds.push(taskId);
-    }
+    const [observedIds, localIds] = partition(taskIds, (taskId) => observation.handlesDismiss(taskId));
     dismissLocal(localIds);
     if (!observedIds.length) return;
     const remaining = await observation.dismissBatch(observedIds);

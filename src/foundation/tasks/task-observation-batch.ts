@@ -1,3 +1,4 @@
+import { groupBy, keyBy, partition } from "es-toolkit";
 import type { Ref } from "vue";
 
 import { getErrorMessage } from "../errors/error-format";
@@ -20,31 +21,22 @@ export interface ProducerBatchDispatch {
   onFinally?: (batch: readonly AppTask[]) => void;
 }
 
+type ProducerTask = AppTask & { producer: string };
+
 function partitionObservedTasks(
   tasks: readonly AppTask[],
   taskIds: readonly string[],
   select: (task: AppTask) => boolean,
-): { selected: AppTask[]; remaining: string[] } {
-  const byId = new Map(tasks.map((task) => [task.id, task]));
-  const selected: AppTask[] = [];
-  const remaining: string[] = [];
-  for (const taskId of taskIds) {
-    const task = byId.get(taskId);
-    if (task && select(task)) selected.push(task);
-    else remaining.push(taskId);
-  }
-  return { selected, remaining };
-}
-
-function groupByProducer(tasks: readonly AppTask[]): Map<string, AppTask[]> {
-  const grouped = new Map<string, AppTask[]>();
-  for (const task of tasks) {
-    if (!task.producer) continue;
-    const bucket = grouped.get(task.producer);
-    if (bucket) bucket.push(task);
-    else grouped.set(task.producer, [task]);
-  }
-  return grouped;
+): { selected: ProducerTask[]; remaining: string[] } {
+  const byId = keyBy(tasks, (task) => task.id);
+  const [selectedIds, remaining] = partition(taskIds, (taskId) => {
+    const task = byId[taskId];
+    return Boolean(task && task.producer && select(task));
+  });
+  return {
+    selected: selectedIds.map((taskId) => byId[taskId] as ProducerTask),
+    remaining,
+  };
 }
 
 async function runFallbackBatch(
@@ -88,7 +80,7 @@ export async function dispatchObservedBatch(
   dispatch: ProducerBatchDispatch,
 ): Promise<string[]> {
   const { selected, remaining } = partitionObservedTasks(tasks.value, taskIds, dispatch.select);
-  for (const [producer, batch] of groupByProducer(selected)) {
+  for (const [producer, batch] of Object.entries(groupBy(selected, (task) => task.producer))) {
     const runBatch = dispatch.handlerFor(batchHandlersByProducer.get(producer));
     if (!runBatch) {
       // oxlint-disable-next-line eslint/no-await-in-loop -- Producers execute sequentially.

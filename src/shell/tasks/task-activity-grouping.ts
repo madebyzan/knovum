@@ -1,3 +1,5 @@
+import { groupBy, mean } from "es-toolkit";
+
 import type { AppTask, TaskStatus } from "../../foundation/tasks/task-model";
 import type { TaskReference } from "../../shared/contracts/task-reference";
 import { canCancelTask, canDismissTask } from "./task-presentation";
@@ -57,14 +59,10 @@ function firstStatusMessage(tasks: readonly AppTask[]): string | undefined {
 }
 
 function averageRunningProgress(tasks: readonly AppTask[]): number | undefined {
-  let sum = 0;
-  let count = 0;
-  for (const task of tasks) {
-    if (task.status !== "running" || task.progress === undefined) continue;
-    sum += task.progress;
-    count += 1;
-  }
-  return count > 0 ? sum / count : undefined;
+  const values = tasks
+    .filter((task) => task.status === "running" && task.progress !== undefined)
+    .map((task) => task.progress!);
+  return values.length > 0 ? mean(values) : undefined;
 }
 
 function summarizeGroup(
@@ -101,16 +99,8 @@ export function buildTaskActivities(
   tasks: readonly AppTask[],
   expandedGroupKeys: ReadonlySet<string>,
 ): TaskActivity[] {
-  const buckets = new Map<string, AppTask[]>();
-  for (const task of tasks) {
-    const key = taskGroupKey(task);
-    const bucket = buckets.get(key);
-    if (bucket) bucket.push(task);
-    else buckets.set(key, [task]);
-  }
-
   const activities: TaskActivity[] = [];
-  for (const [groupKey, bucket] of buckets) {
+  for (const [groupKey, bucket] of Object.entries(groupBy(tasks, taskGroupKey))) {
     if (bucket.length === 1) {
       const task = bucket[0]!;
       activities.push({ kind: "single", key: `task:${task.id}`, task, nested: false });
