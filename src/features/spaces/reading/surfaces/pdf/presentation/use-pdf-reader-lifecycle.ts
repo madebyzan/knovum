@@ -51,6 +51,22 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     if (active) await active.close();
   }
 
+  function resolveStartPage(initialViewState: PdfReaderViewState | undefined): number {
+    if (initialViewState?.page) return initialViewState.page;
+    return currentPage.value || (options.getInitialPage() ?? 1);
+  }
+
+  function commitOpenedSession(
+    opened: PdfReaderSession,
+    token: number,
+    initialViewState: PdfReaderViewState | undefined,
+  ): Promise<void> | undefined {
+    if (token !== activeToken) return opened.close();
+    session.value = opened;
+    spreadMode.value = initialViewState?.spreadMode ?? 0;
+    return undefined;
+  }
+
   async function start(containerEl: HTMLDivElement, viewerEl: HTMLDivElement, path: string) {
     const token = ++activeToken;
     await closeSession();
@@ -62,7 +78,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
         container: containerEl,
         viewer: viewerEl,
         url: convertFileSrc(path),
-        page: initialViewState?.page ?? (currentPage.value || (options.getInitialPage() ?? 1)),
+        page: resolveStartPage(initialViewState),
         passage: options.getPassage(),
         initialViewState,
         onPageChange(current, total) {
@@ -84,12 +100,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
           if (token === activeToken) findMatches.value = matches;
         },
       });
-      if (token === activeToken) {
-        session.value = opened;
-        spreadMode.value = initialViewState?.spreadMode ?? 0;
-      } else {
-        await opened.close();
-      }
+      await commitOpenedSession(opened, token, initialViewState);
     } catch (error) {
       if (token === activeToken) failure.value = getErrorMessage(error);
     }

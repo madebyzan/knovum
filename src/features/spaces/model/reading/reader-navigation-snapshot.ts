@@ -80,7 +80,16 @@ export interface ReaderLocationSnapshot {
   nodeTitle?: string | undefined;
 }
 
-function locationSignature(location: KnowledgeLocation): string {
+function opt(value: string | number | undefined): string {
+  return value === undefined ? "" : String(value);
+}
+
+function nonEmptyTrimmed(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+function structuredLocationSignature(location: KnowledgeLocation): string | undefined {
   switch (location.kind) {
     case "node":
       return "node";
@@ -89,20 +98,33 @@ function locationSignature(location: KnowledgeLocation): string {
     case "media":
       return `media:${location.startMs}-${location.endMs}`;
     case "slides":
-      return `slides:${location.slide}:${location.element ?? ""}`;
+      return `slides:${location.slide}:${opt(location.element)}`;
     case "sheet":
-      return `sheet:${location.sheet}:${location.range ?? ""}:${location.element ?? ""}`;
+      return `sheet:${location.sheet}:${opt(location.range)}:${opt(location.element)}`;
     case "word":
-      return `word:${location.section}:${location.element}:${location.part ?? ""}:${location.headingPath.join("/")}`;
-    case "markdown":
-      return `markdown:${location.heading ?? ""}:${location.startOffset ?? ""}-${location.endOffset ?? ""}`;
-    case "note":
-      return `note:${location.blockId ?? ""}:${location.startOffset ?? ""}-${location.endOffset ?? ""}`;
-    case "website":
-      return `website:${location.section ?? ""}:${location.startOffset ?? ""}-${location.endOffset ?? ""}`;
-    case "code":
-      return `code:${location.path ?? ""}:${location.lineStart}-${location.lineEnd}`;
+      return `word:${location.section}:${location.element}:${opt(location.part)}:${location.headingPath.join("/")}`;
+    default:
+      return undefined;
   }
+}
+
+function proseLocationSignature(location: KnowledgeLocation): string {
+  switch (location.kind) {
+    case "markdown":
+      return `markdown:${opt(location.heading)}:${opt(location.startOffset)}-${opt(location.endOffset)}`;
+    case "note":
+      return `note:${opt(location.blockId)}:${opt(location.startOffset)}-${opt(location.endOffset)}`;
+    case "website":
+      return `website:${opt(location.section)}:${opt(location.startOffset)}-${opt(location.endOffset)}`;
+    case "code":
+      return `code:${opt(location.path)}:${location.lineStart}-${location.lineEnd}`;
+    default:
+      return "node";
+  }
+}
+
+function locationSignature(location: KnowledgeLocation): string {
+  return structuredLocationSignature(location) ?? proseLocationSignature(location);
 }
 
 /**
@@ -123,36 +145,37 @@ export function sameReaderLocation(
   return readerLocationIdentity(first) === readerLocationIdentity(second);
 }
 
-/** Compact human-readable location badge for breadcrumbs and reference headers. */
-export function formatReaderSnapshotLocation(
-  snapshot: Pick<ReaderLocationSnapshot, "locator" | "viewState">,
-): string | undefined {
-  const location = snapshot.locator?.location;
-  if (location) {
-    switch (location.kind) {
-      case "pdf":
-        return `p.${location.page}`;
-      case "slides":
-        return `#${location.slide}`;
-      case "media":
-        return formatDurationMs(location.startMs);
-      case "sheet":
-        return location.range ? `${location.sheet} · ${location.range}` : location.sheet;
-      case "code":
-        return `L${location.lineStart}–${location.lineEnd}`;
-      case "markdown":
-        return location.heading?.trim() || undefined;
-      case "website":
-        return location.section?.trim() || undefined;
-      case "word":
-        return location.headingPath.at(-1) ?? `§${location.section + 1}`;
-      case "note":
-      case "node":
-        return undefined;
-    }
+function formatStructuredLocation(location: KnowledgeLocation): string | undefined {
+  switch (location.kind) {
+    case "pdf":
+      return `p.${location.page}`;
+    case "slides":
+      return `#${location.slide}`;
+    case "media":
+      return formatDurationMs(location.startMs);
+    case "sheet":
+      return location.range ? `${location.sheet} · ${location.range}` : location.sheet;
+    case "code":
+      return `L${location.lineStart}–${location.lineEnd}`;
+    default:
+      return undefined;
   }
-  const viewState = snapshot.viewState;
-  if (!viewState) return undefined;
+}
+
+function formatProseLocation(location: KnowledgeLocation): string | undefined {
+  switch (location.kind) {
+    case "markdown":
+      return nonEmptyTrimmed(location.heading);
+    case "website":
+      return nonEmptyTrimmed(location.section);
+    case "word":
+      return location.headingPath.at(-1) ?? `§${location.section + 1}`;
+    default:
+      return undefined;
+  }
+}
+
+function formatViewStateLocation(viewState: ReaderViewState): string | undefined {
   switch (viewState.kind) {
     case "pdf":
       return `p.${viewState.page}`;
@@ -165,6 +188,15 @@ export function formatReaderSnapshotLocation(
     case "prose":
       return undefined;
   }
+}
+
+/** Compact human-readable location badge for breadcrumbs and reference headers. */
+export function formatReaderSnapshotLocation(
+  snapshot: Pick<ReaderLocationSnapshot, "locator" | "viewState">,
+): string | undefined {
+  const location = snapshot.locator?.location;
+  if (location) return formatStructuredLocation(location) ?? formatProseLocation(location);
+  return snapshot.viewState ? formatViewStateLocation(snapshot.viewState) : undefined;
 }
 
 /** Full descriptive location label used in tooltips and loop banners. */

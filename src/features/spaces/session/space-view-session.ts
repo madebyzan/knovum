@@ -22,15 +22,17 @@ import {
   applySourceReaderSession,
   captureSourceReaderSession,
   defaultSourceReaderSession,
-  REFERENCE_PANEL_WIDTH_MAX,
-  REFERENCE_PANEL_WIDTH_MIN,
   restoreSavedReaderState,
   serializeSavedReaderState,
+  type SourceReaderSession,
+} from "./source-reader-session";
+import {
+  REFERENCE_PANEL_WIDTH_MAX,
+  REFERENCE_PANEL_WIDTH_MIN,
   SOURCE_READER_SPLIT_WIDTH_MAX,
   SOURCE_READER_SPLIT_WIDTH_MIN,
   SOURCE_READER_WIDTH_MAX,
   SOURCE_READER_WIDTH_MIN,
-  type SourceReaderSession,
 } from "./source-reader-target";
 
 export const DEFAULT_RELATION_STATUS_FILTER: readonly RelationStatus[] = ["active", "contested"];

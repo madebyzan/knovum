@@ -30,6 +30,18 @@ export interface ReferenceReaderCallbacks {
   onClose: () => void;
 }
 
+function resolveHistoryStepDelta(event: KeyboardEvent): -1 | 1 | 0 {
+  if (event.altKey) {
+    if (event.key === "ArrowLeft") return -1;
+    if (event.key === "ArrowRight") return 1;
+  }
+  if (event.metaKey) {
+    if (event.key === "[") return -1;
+    if (event.key === "]") return 1;
+  }
+  return 0;
+}
+
 /** Coordinates the Reference Reader stack, view-state capture, nested citation routing, focus, and keyboard navigation. */
 export function useReferenceReaderState(callbacks: ReferenceReaderCallbacks) {
   const { t } = useI18n();
@@ -75,9 +87,7 @@ export function useReferenceReaderState(callbacks: ReferenceReaderCallbacks) {
       target.value?.nodeTitle?.trim() ||
       t("spaces.inspector.reader.referenceUnavailableTitle"),
   );
-  const locationChip = computed(() =>
-    target.value ? formatReaderSnapshotLocation(target.value) : undefined,
-  );
+  const locationChip = computed(() => (target.value ? formatReaderSnapshotLocation(target.value) : undefined));
   /** Only compact structured coordinates (e.g. p.27, #3, 01:32) sit inline in the header so prose headings never crowd the title. */
   const compactLocationChip = computed(() => {
     const label = locationChip.value;
@@ -134,16 +144,11 @@ export function useReferenceReaderState(callbacks: ReferenceReaderCallbacks) {
       callbacks.onClose();
       return;
     }
-    const isBack = (event.altKey && event.key === "ArrowLeft") || (event.metaKey && event.key === "[");
-    const isForward = (event.altKey && event.key === "ArrowRight") || (event.metaKey && event.key === "]");
-    if (isBack && canBack.value) {
+    const delta = resolveHistoryStepDelta(event);
+    if ((delta === -1 && canBack.value) || (delta === 1 && canForward.value)) {
       event.preventDefault();
       event.stopPropagation();
-      stepHistory(-1);
-    } else if (isForward && canForward.value) {
-      event.preventDefault();
-      event.stopPropagation();
-      stepHistory(1);
+      stepHistory(delta);
     }
   }
 

@@ -1,13 +1,26 @@
-import { computed, inject, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
+import { computed, inject, provide, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
 import { useCanvasSelectionProjection } from "../../canvas/host/use-canvas-selection-projection";
+import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
+import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
+import type { ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
+import { openSpaceNode } from "../../session/canvas/selection-actions";
 import {
+  buildCitationReaderRequest,
+  buildDefaultSourceReaderRequest,
   classifyReadableSource,
   type SourceReaderHost,
+  type SourceReaderRequest,
   type SourceReadingTarget,
 } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
+import {
+  createReaderViewStateBridge,
+  READER_CITATION_OPEN_KEY,
+  READER_VIEW_STATE_BRIDGE_KEY,
+} from "./reader-view-state-bridge";
+import { SOURCE_READER_NAVIGATE_KEY } from "./source-reader-navigation";
 
 const NARROW_VIEWPORT_WIDTH = 1120;
 
@@ -16,46 +29,119 @@ export interface ScopedHistoryState {
   canForward?: boolean | undefined;
 }
 
+export interface SourceReaderStateOptions {
+  host: SourceReaderHost;
+  body: MaybeRefOrGetter<HTMLElement | null>;
+  scopedTarget: MaybeRefOrGetter<SourceReadingTarget | undefined>;
+  scopedHistory: MaybeRefOrGetter<ScopedHistoryState | undefined>;
+  onClose: () => void;
+  onNavigate: (nodeId: string) => void;
+  onOpenReference: (request: SourceReaderRequest) => void;
+  onStepHistory: (delta: -1 | 1) => void;
+  onJumpHistory: (index: number) => void;
+  onCaptureViewState: (viewState: ReaderViewState) => void;
+}
+
 /**
- * Coordinates the Source Reader target, lazy read-surface mounting, history navigation,
- * follow-canvas-selection mode, and narrow-viewport sidebar auto-collapse.
- * Canvas hosts read the Space's shared reading session; document hosts stay isolated to their tab target.
+ * Coordinates the Primary Source Reader target, lazy read-surface mounting, view-state bridge,
+ * nested citation routing, history navigation, follow-selection mode, and narrow-viewport collapse.
  */
-export function useSourceReaderState(
-  host: SourceReaderHost = "canvas",
-  scopedTarget?: MaybeRefOrGetter<SourceReadingTarget | undefined>,
-  onClose?: () => void,
-  scopedHistory?: MaybeRefOrGetter<ScopedHistoryState | undefined>,
-) {
+export function useSourceReaderState(options: SourceReaderStateOptions) {
+  const isCanvasHost = options.host === "canvas";
   const store = useSpaceStore();
   const workspaceSidebar = inject(workspaceSidebarKey, undefined);
   const { selectedNodes } = useCanvasSelectionProjection(() => store.nodes);
+  const viewStateBridge = createReaderViewStateBridge();
+  provide(READER_VIEW_STATE_BRIDGE_KEY, viewStateBridge);
 
-  const target = computed(() => (host === "document" ? toValue(scopedTarget) : store.readingTarget));
-  const sourceNode = computed(() =>
-    target.value ? store.nodes.find((node) => node.id === target.value?.nodeId && !node.hidden) : undefined,
-  );
+  function captureViewState() {
+    const captured = viewStateBridge.capture();
+    if (!captured) return;
+    if (isCanvasHost) store.updatePrimaryViewState(captured);
+    else options.onCaptureViewState(captured);
+  }
+
+  provide(READER_CITATION_OPEN_KEY, (citation: GroundedCitation) => {
+    const request = buildCitationReaderRequest(citation);
+    if (!request) return;
+    captureViewState();
+    if (isCanvasHost) store.openReference(request, { resetStack: true });
+    else options.onOpenReference(request);
+  });
+
+  provide(SOURCE_READER_NAVIGATE_KEY, (targetNode: SpaceCanvasNode) => {
+    captureViewState();
+    if (!isCanvasHost) {
+      options.onNavigate(targetNode.id);
+      return;
+    }
+    if (classifyReadableSource(targetNode.data)) {
+      store.openReference(buildDefaultSourceReaderRequest(targetNode), { resetStack: true });
+      return;
+    }
+    void openSpaceNode(targetNode);
+  });
+
+  const target = computed(() => (isCanvasHost ? store.readingTarget : toValue(options.scopedTarget)));
+  const sourceNode = computed(() => {
+    const nodeId = target.value?.nodeId;
+    if (!nodeId) return undefined;
+    const node = store.nodeById.get(nodeId);
+    return node && !node.hidden ? node : undefined;
+  });
   const readerKind = computed(() =>
     sourceNode.value ? classifyReadableSource(sourceNode.value.data) : undefined,
   );
   const activePane = computed(() => {
     if (!readerKind.value) return "info";
-    return host === "document" ? "read" : (target.value?.pane ?? "read");
+    return isCanvasHost ? (target.value?.pane ?? "read") : "read";
   });
   const readMounted = shallowRef(activePane.value === "read");
   const targetQuote = computed(() => target.value?.quote ?? target.value?.locator?.quote?.exact);
+  const hasReference = computed(() => isCanvasHost && Boolean(store.referenceTarget));
+  const inspectorSheetOpen = computed(() => Boolean(readerKind.value) && activePane.value === "info");
   const canBack = computed(() =>
-    host === "canvas" ? store.readingHistoryIndex > 0 : Boolean(toValue(scopedHistory)?.canBack),
+    isCanvasHost ? store.readingHistoryIndex > 0 : Boolean(toValue(options.scopedHistory)?.canBack),
   );
   const canForward = computed(() =>
-    host === "canvas"
+    isCanvasHost
       ? store.readingHistoryIndex < store.readingHistory.length - 1
-      : Boolean(toValue(scopedHistory)?.canForward),
+      : Boolean(toValue(options.scopedHistory)?.canForward),
   );
 
   function close() {
-    if (host === "document") onClose?.();
-    else store.closeSourceReader();
+    if (isCanvasHost) store.closeSourceReader();
+    else options.onClose();
+  }
+
+  function stepHistory(delta: -1 | 1) {
+    captureViewState();
+    if (isCanvasHost) store.stepReadingHistory(delta);
+    else options.onStepHistory(delta);
+  }
+
+  function jumpDocumentHistory(index: number) {
+    captureViewState();
+    options.onJumpHistory(index);
+  }
+
+  function promoteReference() {
+    captureViewState();
+    store.promoteReferenceToPrimary();
+  }
+
+  function focusPrimaryFromLoop() {
+    captureViewState();
+    store.focusPrimaryFromLoopCue();
+  }
+
+  function closeReferenceAndFocus() {
+    store.closeReferencePanel();
+    toValue(options.body)?.focus({ preventScroll: true });
+  }
+
+  function closeInspectorSheet() {
+    if (inspectorSheetOpen.value) store.setReadingPane("read");
   }
 
   watch(
@@ -73,8 +159,9 @@ export function useSourceReaderState(
         nonce !== undefined &&
         workspaceSidebar?.pinned.value &&
         globalThis.innerWidth < NARROW_VIEWPORT_WIDTH
-      )
+      ) {
         workspaceSidebar.collapse();
+      }
     },
     { immediate: true },
   );
@@ -84,7 +171,7 @@ export function useSourceReaderState(
     else if (pane === "read") readMounted.value = true;
   });
 
-  if (host === "canvas") {
+  if (isCanvasHost) {
     watch(selectedNodes, (nodes) => {
       if (!store.readingFollowsSelection || !target.value || nodes.length !== 1) return;
       const candidate = nodes[0]!;
@@ -104,8 +191,16 @@ export function useSourceReaderState(
     activePane,
     readMounted,
     targetQuote,
+    hasReference,
+    inspectorSheetOpen,
     canBack,
     canForward,
     close,
+    stepHistory,
+    jumpDocumentHistory,
+    promoteReference,
+    focusPrimaryFromLoop,
+    closeReferenceAndFocus,
+    closeInspectorSheet,
   };
 }

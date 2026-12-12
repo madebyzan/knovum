@@ -71,13 +71,26 @@ const targetSlide = computed(() => {
 const NEXT_SLIDE_KEYS = new Set(["ArrowRight", "ArrowDown", "PageDown", " "]);
 const PREV_SLIDE_KEYS = new Set(["ArrowLeft", "ArrowUp", "PageUp"]);
 
+function scrollContinuousToSlide(slideNumber: number) {
+  if (layoutMode.value === "continuous") {
+    void nextTick(() => continuousView.value?.scrollToSlide(slideNumber));
+  }
+}
+
+function applySlideViewState(viewState: Extract<ReaderViewState, { kind: "slides" }>) {
+  activeSlideNumber.value = viewState.slideNumber;
+  if (viewState.layoutMode) layoutMode.value = viewState.layoutMode;
+  if (viewState.showNotes !== undefined) showNotes.value = viewState.showNotes;
+  scrollContinuousToSlide(viewState.slideNumber);
+}
+
 function selectIndex(index: number) {
   const slide = slides.value[clamp(index, 0, slides.value.length - 1)];
   if (!slide) return;
   activeSlideNumber.value = slide.slideNumber;
-  if (layoutMode.value === "continuous")
-    void nextTick(() => continuousView.value?.scrollToSlide(slide.slideNumber));
+  scrollContinuousToSlide(slide.slideNumber);
 }
+
 function onKeyDown(event: KeyboardEvent) {
   if (layoutMode.value !== "single") return;
   const delta = NEXT_SLIDE_KEYS.has(event.key) ? 1 : PREV_SLIDE_KEYS.has(event.key) ? -1 : 0;
@@ -91,24 +104,18 @@ watch(
   ([, slideNumber, count, viewState], prev) => {
     if (!count) return;
     if (viewState?.kind === "slides") {
-      activeSlideNumber.value = viewState.slideNumber;
-      if (viewState.layoutMode) layoutMode.value = viewState.layoutMode;
-      if (viewState.showNotes !== undefined) showNotes.value = viewState.showNotes;
-      if (layoutMode.value === "continuous") {
-        void nextTick(() => continuousView.value?.scrollToSlide(viewState.slideNumber));
-      }
+      applySlideViewState(viewState);
       return;
     }
     if (slideNumber !== undefined) {
       activeSlideNumber.value = slideNumber;
       showNotes.value = true;
-      if (layoutMode.value === "continuous") {
-        void nextTick(() => continuousView.value?.scrollToSlide(slideNumber));
-      }
+      scrollContinuousToSlide(slideNumber);
       return;
     }
-    if (prev?.[0] !== props.node.id || !slides.value.some((s) => s.slideNumber === activeSlideNumber.value))
+    if (prev?.[0] !== props.node.id || !slides.value.some((s) => s.slideNumber === activeSlideNumber.value)) {
       activeSlideNumber.value = slides.value[0]!.slideNumber;
+    }
   },
   { immediate: true },
 );

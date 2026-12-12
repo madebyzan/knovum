@@ -9,7 +9,10 @@ import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { isSpaceMediaPayload, isSpaceWebsitePayload } from "../../model/nodes/capabilities";
 import type { SpaceNodeKind, SpaceNodePayload } from "../../model/nodes/node-payload";
 import { revealSpaceNode } from "../../session/canvas/selection-actions";
-import { buildDefaultSourceReaderRequest, classifyReadableSource } from "../../session/source-reader-target";
+import {
+  buildDefaultSourceReaderRequest,
+  classifyReadableSource,
+} from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
 
 export type RelatedNodePreviewVariant = "image" | "video" | "website" | "document";
@@ -52,6 +55,10 @@ function resolveDomainLabel(data: SpaceNodePayload): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+function locateRelatedNode(nodeIdToReveal: string) {
+  revealSpaceNode(nodeIdToReveal);
 }
 
 /**
@@ -121,10 +128,6 @@ export function useReaderRelatedRail(nodeId: MaybeRefOrGetter<string | undefined
       return;
     }
     revealSpaceNode(preview.node.id);
-  }
-
-  function locateRelatedNode(nodeIdToReveal: string) {
-    revealSpaceNode(nodeIdToReveal);
   }
 
   return {

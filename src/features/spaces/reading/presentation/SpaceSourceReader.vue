@@ -2,18 +2,12 @@
 import { FilePlus2, StickyNote } from "@lucide/vue";
 import { useElementSize } from "@vueuse/core";
 import { SplitterGroup, SplitterPanel } from "reka-ui";
-import { computed, provide, shallowRef, useTemplateRef } from "vue";
+import { computed, shallowRef, useTemplateRef } from "vue";
 
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
 import UiSplitterHandle from "../../../../shared/ui/UiSplitterHandle.vue";
-import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
-import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { ReaderLocationSnapshot, ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
-import { openSpaceNode } from "../../session/canvas/selection-actions";
 import {
-  buildCitationReaderRequest,
-  buildDefaultSourceReaderRequest,
-  classifyReadableSource,
   REFERENCE_PANEL_WIDTH_MAX,
   REFERENCE_PANEL_WIDTH_MIN,
   REFERENCE_SPLIT_MIN_WIDTH_PX,
@@ -22,12 +16,6 @@ import {
   type SourceReadingTarget,
 } from "../../session/source-reader-target";
 import { useReadingChunks } from "../use-reading-chunks";
-import {
-  createReaderViewStateBridge,
-  READER_CITATION_OPEN_KEY,
-  READER_VIEW_STATE_BRIDGE_KEY,
-} from "./reader-view-state-bridge";
-import { SOURCE_READER_NAVIGATE_KEY } from "./source-reader-navigation";
 import SpaceReaderInspectorSheet from "./SpaceReaderInspectorSheet.vue";
 import SpaceReaderSelectionBar from "./SpaceReaderSelectionBar.vue";
 import SpaceReferenceBreadcrumb from "./SpaceReferenceBreadcrumb.vue";
@@ -62,50 +50,25 @@ const primaryBody = useTemplateRef<HTMLElement>("body");
 const { width: readerWidthPx } = useElementSize(readerRoot);
 const { width: bodyWidthPx } = useElementSize(primaryBody);
 const headerMenuOpen = shallowRef(false);
-const primaryBridge = createReaderViewStateBridge();
-provide(READER_VIEW_STATE_BRIDGE_KEY, primaryBridge);
 
-const reader = useSourceReaderState(
-  props.host,
-  () => props.target,
-  () => emit("close"),
-  () =>
+const reader = useSourceReaderState({
+  host: props.host,
+  body: primaryBody,
+  scopedTarget: () => props.target,
+  scopedHistory: () =>
     props.history && props.historyIndex !== undefined
       ? { canBack: props.historyIndex > 0, canForward: props.historyIndex < props.history.length - 1 }
       : undefined,
-);
-
-function capturePrimaryViewState() {
-  const captured = primaryBridge.capture();
-  if (!captured) return;
-  if (isCanvasHost) reader.store.updatePrimaryViewState(captured);
-  else emit("captureViewState", captured);
-}
-
-provide(READER_CITATION_OPEN_KEY, (citation: GroundedCitation) => {
-  const request = buildCitationReaderRequest(citation);
-  if (!request) return;
-  capturePrimaryViewState();
-  if (isCanvasHost) reader.store.openReference(request, { resetStack: true });
-  else emit("openReference", request);
+  onClose: () => emit("close"),
+  onNavigate: (nodeId) => emit("navigate", nodeId),
+  onOpenReference: (request) => emit("openReference", request),
+  onStepHistory: (delta) => emit("stepHistory", delta),
+  onJumpHistory: (index) => emit("jumpHistory", index),
+  onCaptureViewState: (viewState) => emit("captureViewState", viewState),
 });
 
-provide(SOURCE_READER_NAVIGATE_KEY, (targetNode: SpaceCanvasNode) => {
-  capturePrimaryViewState();
-  if (!isCanvasHost) return emit("navigate", targetNode.id);
-  if (classifyReadableSource(targetNode.data)) {
-    reader.store.openReference(buildDefaultSourceReaderRequest(targetNode), { resetStack: true });
-    return;
-  }
-  void openSpaceNode(targetNode);
-});
-
-const hasReference = computed(() => isCanvasHost && Boolean(reader.store.referenceTarget));
 const isSplitWide = computed(
   () => props.canSplitReference ?? readerWidthPx.value >= REFERENCE_SPLIT_MIN_WIDTH_PX,
-);
-const inspectorSheetOpen = computed(
-  () => Boolean(reader.readerKind.value) && reader.activePane.value === "info",
 );
 const readingChunks = useReadingChunks(
   () => reader.store.activeSpaceId,
@@ -121,31 +84,6 @@ const interactions = useReaderPrimaryInteractions({
   activePane: reader.activePane,
   chunks: readingChunks.chunks,
 });
-
-function handleStepHistory(delta: -1 | 1) {
-  capturePrimaryViewState();
-  if (isCanvasHost) reader.store.stepReadingHistory(delta);
-  else emit("stepHistory", delta);
-}
-function handleJumpDocumentHistory(index: number) {
-  capturePrimaryViewState();
-  emit("jumpHistory", index);
-}
-function handlePromoteReference() {
-  capturePrimaryViewState();
-  reader.store.promoteReferenceToPrimary();
-}
-function handleFocusPrimaryFromLoop() {
-  capturePrimaryViewState();
-  reader.store.focusPrimaryFromLoopCue();
-}
-function closeReferenceAndFocusPrimary() {
-  reader.store.closeReferencePanel();
-  primaryBody.value?.focus({ preventScroll: true });
-}
-function closeInspectorSheet() {
-  if (inspectorSheetOpen.value) reader.store.setReadingPane("read");
-}
 </script>
 
 <template>
@@ -159,8 +97,10 @@ function closeInspectorSheet() {
     :data-reader-pane="reader.activePane.value"
     :data-reader-focus="isCanvasHost && reader.store.readerFocusMode ? '' : undefined"
     class="relative flex h-full min-h-0 min-w-0 flex-col bg-surface-panel"
-    :class="isCanvasHost && !reader.store.readerFocusMode && 'border-r border-(--knovum-window-border-color)'"
-    @keydown.escape="closeInspectorSheet"
+    :class="
+      isCanvasHost && !reader.store.readerFocusMode && 'border-r border-(--knovum-window-border-color)'
+    "
+    @keydown.escape="reader.closeInspectorSheet"
   >
     <SplitterGroup direction="horizontal" class="relative flex min-h-0 flex-1 outline-none">
       <SplitterPanel
@@ -181,7 +121,7 @@ function closeInspectorSheet() {
           :focus-mode="isCanvasHost && reader.store.readerFocusMode"
           :locator="reader.target.value?.locator"
           @update:pane="reader.store.setReadingPane"
-          @step-history="handleStepHistory"
+          @step-history="reader.stepHistory"
           @toggle-follow="reader.store.readingFollowsSelection = !reader.store.readingFollowsSelection"
           @toggle-focus-mode="reader.store.toggleReaderFocusMode()"
           @close="reader.close()"
@@ -190,7 +130,7 @@ function closeInspectorSheet() {
           v-if="!isCanvasHost && history && history.length > 1 && historyIndex !== undefined"
           :entries="history"
           :active-index="historyIndex"
-          @jump="handleJumpDocumentHistory"
+          @jump="reader.jumpDocumentHistory"
         />
         <div
           ref="body"
@@ -213,39 +153,13 @@ function closeInspectorSheet() {
             :can-annotate="interactions.canAnnotate.value"
             :selected-append-target="interactions.capture.selectedAppendTarget.value"
             :existing-note-targets="interactions.capture.existingNoteTargets.value"
-            @create-note="interactions.runAction((passage) => interactions.capture.createNote(passage))"
-            @create-evidence="
-              interactions.runAction((passage) => interactions.capture.createEvidence(passage))
-            "
-            @highlight="
-              (color) =>
-                interactions.runAction((passage) =>
-                  interactions.annotations.createAnnotation({
-                    kind: 'highlight',
-                    location: passage.location,
-                    quote: passage.text,
-                    style: { color },
-                  }),
-                )
-            "
-            @comment="
-              (bodyText, color) =>
-                interactions.runAction((passage) =>
-                  interactions.annotations.createAnnotation({
-                    kind: 'comment',
-                    location: passage.location,
-                    quote: passage.text,
-                    body: bodyText,
-                    style: { color },
-                  }),
-                )
-            "
-            @append="
-              (targetId) =>
-                interactions.runAction((passage) => interactions.capture.appendToNode(passage, targetId))
-            "
-            @ask="interactions.runAction((passage) => interactions.capture.askAboutPassage(passage))"
-            @copy="interactions.runAction((passage) => interactions.capture.copyPassage(passage))"
+            @create-note="interactions.createNotePassage"
+            @create-evidence="interactions.createEvidencePassage"
+            @highlight="interactions.highlightPassage"
+            @comment="interactions.commentPassage"
+            @append="interactions.appendPassage"
+            @ask="interactions.askAboutPassage"
+            @copy="interactions.copyPassage"
           />
           <div
             v-if="reader.readerKind.value && reader.readMounted.value"
@@ -263,21 +177,21 @@ function closeInspectorSheet() {
               :quote="reader.targetQuote.value"
               :view-state="reader.target.value?.viewState"
               :autoplay="Boolean(reader.target.value?.autoplay)"
-              :visible="!inspectorSheetOpen && !headerMenuOpen"
+              :visible="!reader.inspectorSheetOpen.value && !headerMenuOpen"
               @pdf-page-change="interactions.currentPdfPage.value = $event"
               @surface-selection="interactions.surfaceSelection.value = $event"
             />
           </div>
           <SpaceReaderInspectorSheet
             :node="reader.sourceNode.value"
-            :open="inspectorSheetOpen"
+            :open="reader.inspectorSheetOpen.value"
             :readable="Boolean(reader.readerKind.value)"
-            @close="closeInspectorSheet"
+            @close="reader.closeInspectorSheet"
           />
         </div>
       </SplitterPanel>
 
-      <template v-if="hasReference && isSplitWide">
+      <template v-if="reader.hasReference.value && isSplitWide">
         <UiSplitterHandle />
         <SplitterPanel
           id="reference-reader"
@@ -290,21 +204,24 @@ function closeInspectorSheet() {
         >
           <SpaceReferenceReader
             :primary-title="reader.sourceNode.value.data.title"
-            @focus-primary-from-loop="handleFocusPrimaryFromLoop"
-            @promote-to-primary="handlePromoteReference"
-            @close="closeReferenceAndFocusPrimary"
+            @focus-primary-from-loop="reader.focusPrimaryFromLoop"
+            @promote-to-primary="reader.promoteReference"
+            @close="reader.closeReferenceAndFocus"
           />
         </SplitterPanel>
       </template>
     </SplitterGroup>
 
-    <div v-if="hasReference && !isSplitWide" class="absolute inset-0 z-30 flex min-h-0 flex-col">
+    <div
+      v-if="reader.hasReference.value && !isSplitWide"
+      class="absolute inset-0 z-30 flex min-h-0 flex-col"
+    >
       <SpaceReferenceReader
         overlay
         :primary-title="reader.sourceNode.value.data.title"
-        @focus-primary-from-loop="handleFocusPrimaryFromLoop"
-        @promote-to-primary="handlePromoteReference"
-        @close="closeReferenceAndFocusPrimary"
+        @focus-primary-from-loop="reader.focusPrimaryFromLoop"
+        @promote-to-primary="reader.promoteReference"
+        @close="reader.closeReferenceAndFocus"
       />
     </div>
 

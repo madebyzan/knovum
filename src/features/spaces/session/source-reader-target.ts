@@ -1,5 +1,4 @@
 import { clamp } from "es-toolkit";
-import type { Ref } from "vue";
 
 import { classifyFilePresentation, fileExtension, usesDocumentPreview } from "../assets/file-presentation";
 import { groundedCitationNavigationTarget } from "../model/knowledge/grounded-citation";
@@ -8,12 +7,10 @@ import type { KnowledgeLocation, KnowledgeLocator } from "../model/knowledge/sch
 import type { GroundedCitation } from "../model/knowledge/schema/grounded-citation";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
-import {
-  cloneReaderLocationSnapshot,
-  type ReaderCitationState,
-  type ReaderLocationSnapshot,
-  type ReaderViewState,
-  type SavedReaderSnapshot,
+import type {
+  ReaderCitationState,
+  ReaderLocationSnapshot,
+  ReaderViewState,
 } from "../model/reading/reader-navigation-snapshot";
 import { truncateUtf16 } from "../model/text";
 
@@ -92,6 +89,29 @@ export interface ReferenceLoopCue {
 }
 
 export type SourceReadingVisit = ReaderLocationSnapshot;
+
+/** One nonce rule for every reader request: monotonic, so two actions in one millisecond still differ. */
+export function nextReaderNonce(previous: number | undefined): number {
+  return Math.max(Date.now(), (previous ?? 0) + 1);
+}
+
+export function toReadingTarget(
+  snapshot: ReaderLocationSnapshot,
+  previousNonce: number | undefined,
+  autoplay = false,
+): SourceReadingTarget {
+  return {
+    nodeId: snapshot.nodeId,
+    pane: snapshot.pane,
+    ...(snapshot.locator ? { locator: snapshot.locator } : {}),
+    ...(snapshot.quote !== undefined ? { quote: snapshot.quote } : {}),
+    ...(snapshot.viewState ? { viewState: { ...snapshot.viewState } } : {}),
+    ...(snapshot.citationState ? { citationState: snapshot.citationState } : {}),
+    ...(snapshot.nodeTitle !== undefined ? { nodeTitle: snapshot.nodeTitle } : {}),
+    autoplay,
+    nonce: nextReaderNonce(previousNonce),
+  };
+}
 
 function hasExtractedFileText(payload: Extract<SpaceNodePayload, { kind: "file" }>): boolean {
   return Boolean(payload.extractedText?.trim() || payload.previewText?.trim());
@@ -189,146 +209,4 @@ export function buildCitationReaderRequest(citation: GroundedCitation): SourceRe
     citationState: resolved.citationState,
     pane: "read",
   };
-}
-
-export interface SavedSourceReaderState {
-  readingTarget?: SavedReaderSnapshot | undefined;
-  readerWidth?: number | undefined;
-  splitReaderWidth?: number | undefined;
-  referenceWidth?: number | undefined;
-  readerFocusMode?: boolean | undefined;
-}
-
-export interface SourceReaderSession {
-  readingTarget: SourceReadingTarget | undefined;
-  readingHistory: readonly SourceReadingVisit[];
-  readingHistoryIndex: number;
-  referenceTarget: SourceReadingTarget | undefined;
-  referenceHistory: readonly SourceReadingVisit[];
-  referenceHistoryIndex: number;
-  referenceLoopCue: ReferenceLoopCue | undefined;
-  readerWidth: number;
-  splitReaderWidth: number;
-  referenceWidth: number;
-  readerFocusMode: boolean;
-}
-
-export type SourceReaderRefs = { [K in keyof SourceReaderSession]: Ref<SourceReaderSession[K]> };
-
-export function defaultSourceReaderSession(): SourceReaderSession {
-  return {
-    readingTarget: undefined,
-    readingHistory: [],
-    readingHistoryIndex: -1,
-    referenceTarget: undefined,
-    referenceHistory: [],
-    referenceHistoryIndex: -1,
-    referenceLoopCue: undefined,
-    readerWidth: SOURCE_READER_WIDTH_DEFAULT,
-    splitReaderWidth: SOURCE_READER_SPLIT_WIDTH_DEFAULT,
-    referenceWidth: REFERENCE_PANEL_WIDTH_DEFAULT,
-    readerFocusMode: false,
-  };
-}
-
-function cloneTarget(target: SourceReadingTarget | undefined): SourceReadingTarget | undefined {
-  if (!target) return undefined;
-  return {
-    ...target,
-    ...(target.viewState ? { viewState: { ...target.viewState } } : {}),
-  };
-}
-
-export function captureSourceReaderSession(source: SourceReaderRefs): SourceReaderSession {
-  return {
-    readingTarget: cloneTarget(source.readingTarget.value),
-    readingHistory: source.readingHistory.value.map(cloneReaderLocationSnapshot),
-    readingHistoryIndex: source.readingHistoryIndex.value,
-    referenceTarget: cloneTarget(source.referenceTarget.value),
-    referenceHistory: source.referenceHistory.value.map(cloneReaderLocationSnapshot),
-    referenceHistoryIndex: source.referenceHistoryIndex.value,
-    referenceLoopCue: source.referenceLoopCue.value ? { ...source.referenceLoopCue.value } : undefined,
-    readerWidth: source.readerWidth.value,
-    splitReaderWidth: source.splitReaderWidth.value,
-    referenceWidth: source.referenceWidth.value,
-    readerFocusMode: source.readerFocusMode.value,
-  };
-}
-
-export function applySourceReaderSession(target: SourceReaderRefs, view: SourceReaderSession): void {
-  target.readingTarget.value = cloneTarget(view.readingTarget);
-  target.readingHistory.value = view.readingHistory.map(cloneReaderLocationSnapshot);
-  target.readingHistoryIndex.value = view.readingHistoryIndex;
-  target.referenceTarget.value = cloneTarget(view.referenceTarget);
-  target.referenceHistory.value = view.referenceHistory.map(cloneReaderLocationSnapshot);
-  target.referenceHistoryIndex.value = view.referenceHistoryIndex;
-  target.referenceLoopCue.value = view.referenceLoopCue ? { ...view.referenceLoopCue } : undefined;
-  target.readerWidth.value = view.readerWidth;
-  target.splitReaderWidth.value = view.splitReaderWidth;
-  target.referenceWidth.value = view.referenceWidth;
-  target.readerFocusMode.value = Boolean(view.readingTarget && view.readerFocusMode);
-}
-
-export function restoreSavedReaderState(
-  saved: SavedSourceReaderState,
-  nodes: readonly SpaceCanvasNode[],
-): SourceReaderSession {
-  const readerWidth = saved.readerWidth ?? SOURCE_READER_WIDTH_DEFAULT;
-  const splitReaderWidth = saved.splitReaderWidth ?? SOURCE_READER_SPLIT_WIDTH_DEFAULT;
-  const referenceWidth = saved.referenceWidth ?? REFERENCE_PANEL_WIDTH_DEFAULT;
-  const target = saved.readingTarget;
-  const node = target
-    ? nodes.find((candidate) => candidate.id === target.nodeId && !candidate.hidden)
-    : undefined;
-  if (!node || !target) {
-    return { ...defaultSourceReaderSession(), readerWidth, splitReaderWidth, referenceWidth };
-  }
-  const pane: SourceReaderPane =
-    target.pane === "info" || !classifyReadableSource(node.data) ? "info" : "read";
-  const snapshot: SourceReadingVisit = {
-    nodeId: node.id,
-    pane,
-    ...(target.locator ? { locator: target.locator } : {}),
-    ...(target.quote !== undefined ? { quote: target.quote } : {}),
-    ...(target.viewState ? { viewState: { ...target.viewState } } : {}),
-  };
-  return {
-    ...defaultSourceReaderSession(),
-    readingTarget: {
-      ...snapshot,
-      autoplay: false,
-      nonce: 1,
-    },
-    readingHistory: [snapshot],
-    readingHistoryIndex: 0,
-    readerWidth,
-    splitReaderWidth,
-    referenceWidth,
-    readerFocusMode: Boolean(saved.readerFocusMode),
-  };
-}
-
-export function serializeSavedReaderState(
-  view: Pick<
-    SourceReaderSession,
-    "readingTarget" | "readerWidth" | "splitReaderWidth" | "referenceWidth" | "readerFocusMode"
-  >,
-): SavedSourceReaderState {
-  const entry: SavedSourceReaderState = {};
-  if (view.readingTarget) {
-    entry.readingTarget = {
-      nodeId: view.readingTarget.nodeId,
-      pane: view.readingTarget.pane,
-      ...(view.readingTarget.locator ? { locator: view.readingTarget.locator } : {}),
-      ...(view.readingTarget.quote !== undefined ? { quote: view.readingTarget.quote } : {}),
-      ...(view.readingTarget.viewState ? { viewState: { ...view.readingTarget.viewState } } : {}),
-    };
-  }
-  if (view.readerWidth !== SOURCE_READER_WIDTH_DEFAULT) entry.readerWidth = view.readerWidth;
-  if (view.splitReaderWidth !== SOURCE_READER_SPLIT_WIDTH_DEFAULT) {
-    entry.splitReaderWidth = view.splitReaderWidth;
-  }
-  if (view.referenceWidth !== REFERENCE_PANEL_WIDTH_DEFAULT) entry.referenceWidth = view.referenceWidth;
-  if (view.readingTarget && view.readerFocusMode) entry.readerFocusMode = true;
-  return entry;
 }
