@@ -65,7 +65,6 @@ function onInputBlur(event: FocusEvent) {
         <span class="text-fg-tertiary/70">#</span>
         <span class="max-w-40 truncate">{{ tag }}</span>
         <button
-          v-if="tagEditor.canEdit.value"
           type="button"
           class="-mr-0.5 grid size-3.5 place-items-center rounded-sm text-fg-tertiary opacity-0 transition-opacity duration-100 group-hover:opacity-100 hover:bg-surface-danger-subtle hover:text-fg-danger focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus"
           :aria-label="t('spaces.tags.remove', { tag })"
@@ -80,7 +79,7 @@ function onInputBlur(event: FocusEvent) {
           ref="inputRef"
           v-model="tagEditor.draft.value"
           type="text"
-          :disabled="!tagEditor.canEdit.value"
+          :disabled="tagEditor.saving.value"
           :placeholder="t('spaces.tags.add')"
           :aria-label="t('spaces.tags.add')"
           class="h-6 w-28 rounded-md border border-dashed border-stroke-strong bg-surface-raised px-2 text-caption-sm text-fg-primary outline-none placeholder:text-fg-tertiary/70 focus:border-stroke-focus"
@@ -107,7 +106,7 @@ function onInputBlur(event: FocusEvent) {
       </div>
 
       <button
-        v-else-if="tagEditor.canEdit.value"
+        v-else
         type="button"
         class="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-dashed border-stroke-default px-2 text-caption-sm text-fg-tertiary transition-colors duration-120 hover:border-stroke-strong hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
         @click="void openInput()"

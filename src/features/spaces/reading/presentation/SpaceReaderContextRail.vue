@@ -17,15 +17,15 @@ const rail = useReaderContextRail(() => props.nodeId);
   <aside
     v-if="rail.hasAny.value"
     data-reader-context-rail
-    class="pointer-events-none absolute top-2.5 bottom-14 left-2 z-20 flex flex-col select-none"
+    class="pointer-events-none absolute top-0 bottom-0 left-0 z-20 flex flex-col select-none"
   >
     <Transition name="rail-state" mode="out-in">
-      <!-- Quiet in-place collapsed handle anchored to the exact same top-left coordinates -->
+      <!-- Quiet in-place collapsed handle anchored to the reader seam -->
       <button
         v-if="rail.collapsed.value"
         key="collapsed"
         type="button"
-        class="rail-handle group/handle pointer-events-auto ml-1.5 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg bg-surface-panel px-2 text-[11px] font-medium text-fg-secondary shadow-[0_1px_3px_rgba(15,23,42,0.06),0_3px_10px_-3px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.06] hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus dark:ring-white/[0.1]"
+        class="rail-handle group/handle pointer-events-auto mt-2.5 ml-2.5 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg bg-surface-panel px-2 text-[11px] font-medium text-fg-secondary shadow-[0_1px_3px_rgba(15,23,42,0.06),0_3px_10px_-3px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.06] hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus dark:ring-white/[0.1]"
         :aria-label="t('spaces.knowledge.related.title')"
         :title="t('spaces.knowledge.related.title')"
         @click="rail.collapsed.value = false"
@@ -50,9 +50,12 @@ const rail = useReaderContextRail(() => props.nodeId);
         />
       </button>
 
-      <!-- Slim, calm, straight 132px editorial gallery strip -->
-      <div v-else key="expanded" class="flex min-h-0 flex-1 flex-col gap-1.5">
-        <div class="pointer-events-auto flex h-7 w-[132px] items-center justify-between ml-2.5">
+      <!-- Slim 132px editorial gallery rail with atmospheric canvas-edge fade veil -->
+      <div v-else key="expanded" class="relative flex min-h-0 flex-1 flex-col pt-2.5 pb-14">
+        <!-- Soft zero-cost gradient veil gently separates rail cards from canvas nodes behind them -->
+        <div aria-hidden="true" class="rail-edge-veil pointer-events-none absolute inset-y-0 left-0 w-[176px]" />
+
+        <div class="pointer-events-auto relative z-10 ml-2.5 flex h-7 w-[132px] items-center justify-between">
           <div class="flex items-center gap-1.5 text-[11px] font-medium tracking-[-0.01em] text-fg-tertiary">
             <span>{{ t("spaces.inspector.reader.contextRelated") }}</span>
             <span aria-hidden="true" class="opacity-45">·</span>
@@ -70,7 +73,8 @@ const rail = useReaderContextRail(() => props.nodeId);
         </div>
 
         <div
-          class="pointer-events-none flex min-h-0 w-[152px] flex-1 flex-col gap-2.5 overflow-y-auto px-2.5 pt-1 pb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          class="pointer-events-auto relative z-10 mt-1.5 flex min-h-0 w-[152px] flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain pt-1 pr-2.5 pb-8 pl-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          @wheel.stop
         >
           <SpaceReaderContextPreview
             v-for="(item, index) in rail.items.value"
@@ -87,6 +91,16 @@ const rail = useReaderContextRail(() => props.nodeId);
 </template>
 
 <style scoped>
+.rail-edge-veil {
+  background: linear-gradient(
+    to right,
+    var(--color-surface-canvas) 0%,
+    color-mix(in oklch, var(--color-surface-canvas) 95%, transparent) 72%,
+    color-mix(in oklch, var(--color-surface-canvas) 62%, transparent) 88%,
+    transparent 100%
+  );
+}
+
 .rail-handle {
   transform: translate3d(0, 0, 0);
   transition:

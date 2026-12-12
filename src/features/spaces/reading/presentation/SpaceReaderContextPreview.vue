@@ -3,7 +3,6 @@ import { LocateFixed, Play } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import type { ReaderContextRailItem } from "./use-reader-context-rail";
 
 const MAX_STAGGER_INDEX = 5;
@@ -117,19 +116,14 @@ const enterDelayStyle = computed(() => ({
         </div>
       </button>
 
-      <!-- Serene minimalist editorial card for Markdown / Note / PDF / File / Audio -->
+      <!-- Pure typographic editorial card for Markdown / Note / PDF / File / Audio -->
       <button
         v-else
         type="button"
-        class="flex w-full cursor-pointer flex-col gap-1.5 bg-surface-panel px-2.5 py-2.5 text-left transition-colors duration-160 hover:bg-surface-muted/35 focus-visible:outline-2 focus-visible:outline-stroke-focus"
+        class="block w-full cursor-pointer bg-surface-panel px-2.5 py-2 text-left transition-colors duration-160 hover:bg-surface-muted/35 focus-visible:outline-2 focus-visible:outline-stroke-focus"
         @click="emit('open', $event)"
       >
-        <component
-          :is="nodeIcon(item.kind)"
-          class="size-3.5 shrink-0 text-fg-tertiary transition-colors duration-160 group-hover:text-fg-secondary"
-          :stroke-width="1.65"
-        />
-        <span class="line-clamp-2 text-[11px] leading-[1.4] font-medium text-fg-primary">
+        <span class="line-clamp-2 text-[11px] leading-[1.42] font-medium text-fg-primary">
           {{ item.title }}
         </span>
       </button>
