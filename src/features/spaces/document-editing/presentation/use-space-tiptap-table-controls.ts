@@ -1,12 +1,18 @@
 import type { Editor } from "@tiptap/vue-3";
 import { useEventListener, useRafFn, useTimeoutFn } from "@vueuse/core";
-import { shallowRef, watch } from "vue";
+import { onBeforeUnmount, shallowRef, watch } from "vue";
 
 import type { TableCellAlignment, TableCellTone } from "../../rich-text/tiptap-table-schema";
 import {
   applyTableCellAlignment,
   applyTableCellTone,
   clearTableCells,
+  readSelectedCellStyle,
+  type SelectedCellStyle,
+} from "../table-cell-actions";
+import {
+  duplicateTableColumn,
+  duplicateTableRow,
   moveTableColumnBy,
   moveTableRowBy,
   selectTableColumn,
@@ -23,6 +29,7 @@ export interface TableMenuAnchor {
   readonly kind: TableMenuKind;
   readonly left: number;
   readonly top: number;
+  readonly anchorBottom: number;
 }
 
 const HOVER_BRIDGE_PX = 36;
@@ -51,14 +58,14 @@ function isPointerNearTable(event: PointerEvent, host: HTMLElement, geo: TableCo
   );
 }
 
-export function useSpaceTiptapTableControls(
-  getEditor: () => Editor,
-  getHost: () => HTMLElement | null,
-) {
+export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: () => HTMLElement | null) {
   const geometry = shallowRef<TableControlGeometry | null>(null);
   const menu = shallowRef<TableMenuAnchor | null>(null);
+  const selectedStyle = shallowRef<SelectedCellStyle>({ tone: null, align: null });
   let activeTableEl: HTMLTableElement | null = null;
   let activeCellEl: HTMLTableCellElement | null = null;
+  let activeWrapperEl: HTMLElement | null = null;
+  let resizeObserver: ResizeObserver | null = null;
   let pendingTask: (() => void) | undefined;
 
   const hideTimeout = useTimeoutFn(
@@ -78,85 +85,99 @@ export function useSpaceTiptapTableControls(
     { immediate: false, once: true },
   );
 
-  function scheduleRun(task: () => void) {
+  const scheduleRun = (task: () => void) => {
     pendingTask = task;
     runRaf.resume();
-  }
-
-  function cancelHide() {
-    hideTimeout.stop();
-  }
-
-  function closeMenu() {
+  };
+  const cancelHide = () => hideTimeout.stop();
+  const closeMenu = () => {
     menu.value = null;
+  };
+  const remeasureActive = () => {
+    if (activeTableEl) syncGeometry(activeTableEl, activeCellEl);
+  };
+  const onWrapperScroll = () => scheduleRun(remeasureActive);
+
+  function bindTableObservers(tableEl: HTMLTableElement | null) {
+    const wrapper = (tableEl?.closest(".tableWrapper") as HTMLElement | null) ?? null;
+    if (wrapper !== activeWrapperEl) {
+      activeWrapperEl?.removeEventListener("scroll", onWrapperScroll);
+      activeWrapperEl = wrapper;
+      activeWrapperEl?.addEventListener("scroll", onWrapperScroll, { passive: true });
+    }
+    if (typeof ResizeObserver === "undefined") return;
+    resizeObserver?.disconnect();
+    resizeObserver = tableEl ? new ResizeObserver(() => scheduleRun(remeasureActive)) : null;
+    if (tableEl) resizeObserver?.observe(tableEl);
   }
 
   function syncGeometry(tableEl: HTMLTableElement | null, cellEl: HTMLTableCellElement | null) {
     const editor = getEditor();
     const host = getHost();
     if (!host || !tableEl || !editor.isEditable || editor.isDestroyed) {
+      bindTableObservers(null);
       geometry.value = null;
       return;
     }
+    if (tableEl !== activeTableEl) bindTableObservers(tableEl);
     activeTableEl = tableEl;
     activeCellEl = cellEl;
     geometry.value = measureTableGeometry(editor, host, tableEl, cellEl);
+    selectedStyle.value = readSelectedCellStyle(editor);
   }
 
   function syncFromSelection() {
     const editor = getEditor();
     if (editor.isDestroyed || !editor.isActive("table")) return;
     const cell = resolveSelectionCell(editor);
-    const table = (cell?.closest("table") as HTMLTableElement | null) ?? activeTableEl;
-    syncGeometry(table, cell ?? activeCellEl);
+    syncGeometry((cell?.closest("table") as HTMLTableElement | null) ?? activeTableEl, cell ?? activeCellEl);
   }
 
-  const onPointerMove = (event: PointerEvent) => {
-    if (event.buttons !== 0 || menu.value) return;
-    const target = event.target instanceof Element ? event.target : null;
-    if (target?.closest("[data-table-control]")) {
-      cancelHide();
-      return;
-    }
-    const cell = target?.closest(".tableWrapper td, .tableWrapper th") as HTMLTableCellElement | null;
-    const table = (cell?.closest("table") ??
-      target?.closest(".tableWrapper table")) as HTMLTableElement | null;
-    if (table) {
-      cancelHide();
-      scheduleRun(() => syncGeometry(table, cell ?? activeCellEl));
-      return;
-    }
-    const host = getHost();
-    if (host && geometry.value && isPointerNearTable(event, host, geometry.value)) cancelHide();
-    else if (!getEditor().isActive("table") && !hideTimeout.isPending.value) hideTimeout.start();
-  };
-
-  useEventListener(getHost, "pointermove", onPointerMove, { passive: true });
+  useEventListener(
+    getHost,
+    "pointermove",
+    (event: PointerEvent) => {
+      if (event.buttons !== 0 || menu.value) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest("[data-table-control]")) {
+        cancelHide();
+        return;
+      }
+      const cell = target?.closest(".tableWrapper td, .tableWrapper th") as HTMLTableCellElement | null;
+      const table = (cell?.closest("table") ?? target?.closest(".tableWrapper table")) as HTMLTableElement | null;
+      if (table) {
+        cancelHide();
+        scheduleRun(() => syncGeometry(table, cell ?? activeCellEl));
+        return;
+      }
+      const host = getHost();
+      if (host && geometry.value && isPointerNearTable(event, host, geometry.value)) cancelHide();
+      else if (!getEditor().isActive("table") && !hideTimeout.isPending.value) hideTimeout.start();
+    },
+    { passive: true },
+  );
+  useEventListener(globalThis.window, "resize", () => scheduleRun(remeasureActive), { passive: true });
   useEventListener(
     getHost,
     "pointerleave",
     () => {
-      if (!menu.value && !getEditor().isActive("table") && !hideTimeout.isPending.value) {
-        hideTimeout.start();
-      }
+      if (!menu.value && !getEditor().isActive("table") && !hideTimeout.isPending.value) hideTimeout.start();
     },
     { passive: true },
   );
+  onBeforeUnmount(() => bindTableObservers(null));
 
   watch(
     () => getEditor(),
     (editor, _prev, cleanup) => {
-      const onTransaction = ({
-        transaction,
-      }: {
-        transaction: { docChanged: boolean; selectionSet: boolean };
-      }) => {
+      const onTransaction = ({ transaction }: { transaction: { docChanged: boolean; selectionSet: boolean } }) => {
         if (!transaction.docChanged && !transaction.selectionSet) return;
         if (editor.isActive("table")) {
           cancelHide();
           scheduleRun(syncFromSelection);
         } else {
           closeMenu();
+          bindTableObservers(null);
           geometry.value = null;
         }
       };
@@ -166,34 +187,18 @@ export function useSpaceTiptapTableControls(
     { immediate: true },
   );
 
-  function openRowMenu(anchorRect: DOMRect) {
+  function openMenu(kind: TableMenuKind, anchorRect: DOMRect) {
+    if (menu.value?.kind === kind) return closeMenu();
     const geo = geometry.value;
-    if (!geo?.row) return;
-    if (menu.value?.kind === "row") {
-      closeMenu();
-      return;
-    }
-    selectTableRow(getEditor(), geo.tablePos, geo.row.index);
-    menu.value = { kind: "row", left: anchorRect.right + 6, top: anchorRect.top };
-  }
-
-  function openColMenu(anchorRect: DOMRect) {
-    const geo = geometry.value;
-    if (!geo?.col) return;
-    if (menu.value?.kind === "col") {
-      closeMenu();
-      return;
-    }
-    selectTableColumn(getEditor(), geo.tablePos, geo.col.index);
-    menu.value = { kind: "col", left: anchorRect.left, top: anchorRect.bottom + 6 };
-  }
-
-  function openCellsMenu(anchorRect: DOMRect) {
-    if (menu.value?.kind === "cells") {
-      closeMenu();
-      return;
-    }
-    menu.value = { kind: "cells", left: anchorRect.right + 8, top: anchorRect.top };
+    if (kind === "row" && geo?.row) selectTableRow(getEditor(), geo.tablePos, geo.row.index);
+    if (kind === "col" && geo?.col) selectTableColumn(getEditor(), geo.tablePos, geo.col.index);
+    selectedStyle.value = readSelectedCellStyle(getEditor());
+    menu.value = {
+      kind,
+      left: kind === "col" ? anchorRect.left : anchorRect.right + 8,
+      top: kind === "col" ? anchorRect.bottom + 6 : anchorRect.top,
+      anchorBottom: anchorRect.top - 6,
+    };
   }
 
   function runAndSync(action: () => void) {
@@ -205,37 +210,20 @@ export function useSpaceTiptapTableControls(
   return {
     geometry,
     menu,
+    selectedStyle,
     cancelHide,
     closeMenu,
-    openRowMenu,
-    openColMenu,
-    openCellsMenu,
-    appendRow: () => {
-      const geo = geometry.value;
-      if (!geo) return;
-      runAndSync(() => getEditor().chain().focus().setTextSelection(geo.lastCellPos).addRowAfter().run());
-    },
-    appendColumn: () => {
-      const geo = geometry.value;
-      if (!geo) return;
-      runAndSync(() => getEditor().chain().focus().setTextSelection(geo.lastCellPos).addColumnAfter().run());
-    },
-    moveRow: (delta: -1 | 1) => {
-      const geo = geometry.value;
-      if (geo?.row) runAndSync(() => moveTableRowBy(getEditor(), geo.tablePos, geo.row!.index, delta));
-    },
-    moveColumn: (delta: -1 | 1) => {
-      const geo = geometry.value;
-      if (geo?.col) runAndSync(() => moveTableColumnBy(getEditor(), geo.tablePos, geo.col!.index, delta));
-    },
-    sortRow: (dir: SortDirection) => {
-      const geo = geometry.value;
-      if (geo?.row) runAndSync(() => sortTableRow(getEditor(), geo.tablePos, geo.row!.index, dir));
-    },
-    sortColumn: (dir: SortDirection) => {
-      const geo = geometry.value;
-      if (geo?.col) runAndSync(() => sortTableColumn(getEditor(), geo.tablePos, geo.col!.index, dir));
-    },
+    openRowMenu: (rect: DOMRect) => openMenu("row", rect),
+    openColMenu: (rect: DOMRect) => openMenu("col", rect),
+    openCellsMenu: (rect: DOMRect) => openMenu("cells", rect),
+    appendRow: () => geometry.value && runAndSync(() => getEditor().chain().focus().setTextSelection(geometry.value!.lastCellPos).addRowAfter().run()),
+    appendColumn: () => geometry.value && runAndSync(() => getEditor().chain().focus().setTextSelection(geometry.value!.lastCellPos).addColumnAfter().run()),
+    moveRow: (delta: -1 | 1) => geometry.value?.row && runAndSync(() => moveTableRowBy(getEditor(), geometry.value!.tablePos, geometry.value!.row!.index, delta)),
+    moveColumn: (delta: -1 | 1) => geometry.value?.col && runAndSync(() => moveTableColumnBy(getEditor(), geometry.value!.tablePos, geometry.value!.col!.index, delta)),
+    duplicateRow: () => geometry.value?.row && runAndSync(() => duplicateTableRow(getEditor(), geometry.value!.tablePos, geometry.value!.row!.index)),
+    duplicateColumn: () => geometry.value?.col && runAndSync(() => duplicateTableColumn(getEditor(), geometry.value!.tablePos, geometry.value!.col!.index)),
+    sortRow: (dir: SortDirection) => geometry.value?.row && runAndSync(() => sortTableRow(getEditor(), geometry.value!.tablePos, geometry.value!.row!.index, dir)),
+    sortColumn: (dir: SortDirection) => geometry.value?.col && runAndSync(() => sortTableColumn(getEditor(), geometry.value!.tablePos, geometry.value!.col!.index, dir)),
     setTone: (tone: TableCellTone | null) => runAndSync(() => applyTableCellTone(getEditor(), tone)),
     setAlign: (align: TableCellAlignment) => runAndSync(() => applyTableCellAlignment(getEditor(), align)),
     clearCells: () => runAndSync(() => clearTableCells(getEditor())),

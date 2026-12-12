@@ -35,6 +35,18 @@ function handleCellsClick(event: MouseEvent) {
 
 <template>
   <template v-if="controls.geometry.value">
+    <div
+      v-if="controls.geometry.value.cellSelection"
+      data-testid="table-selection-frame"
+      :style="{
+        left: `${controls.geometry.value.cellSelection.left}px`,
+        top: `${controls.geometry.value.cellSelection.top}px`,
+        width: `${controls.geometry.value.cellSelection.width}px`,
+        height: `${controls.geometry.value.cellSelection.height}px`,
+      }"
+      class="pointer-events-none absolute z-20 rounded-[2px] border-2 border-fg-accent"
+    />
+
     <button
       v-if="controls.geometry.value.row"
       type="button"
@@ -43,20 +55,21 @@ function handleCellsClick(event: MouseEvent) {
       :aria-label="t('spaces.richtext.table.rowActions')"
       :title="t('spaces.richtext.table.rowActions')"
       :style="{
-        left: `${controls.geometry.value.tableRect.left - 18}px`,
-        top: `${controls.geometry.value.row.top + Math.max(2, (controls.geometry.value.row.height - 28) / 2)}px`,
+        left: `${controls.geometry.value.tableRect.left - 16}px`,
+        top: `${controls.geometry.value.row.top + 2}px`,
+        height: `${Math.max(24, controls.geometry.value.row.height - 4)}px`,
       }"
-      class="absolute z-30 flex h-7 w-3.5 items-center justify-center rounded-full border transition-colors duration-100"
+      class="absolute z-30 flex w-3 items-center justify-center rounded-full transition-colors duration-100"
       :class="
         controls.menu.value?.kind === 'row'
-          ? 'border-fg-accent bg-fg-accent text-white shadow-sm'
-          : 'border-stroke-default bg-surface-raised text-fg-tertiary hover:border-fg-accent hover:bg-fg-accent hover:text-white'
+          ? 'bg-fg-accent text-white shadow-sm'
+          : 'bg-surface-control text-fg-tertiary hover:bg-fg-accent hover:text-white'
       "
       @mouseenter="controls.cancelHide"
       @mousedown.prevent
       @click="handleRowClick"
     >
-      <MoreVertical class="size-3" :stroke-width="2" />
+      <MoreVertical class="size-3" :stroke-width="2.1" />
     </button>
 
     <button
@@ -67,20 +80,21 @@ function handleCellsClick(event: MouseEvent) {
       :aria-label="t('spaces.richtext.table.columnActions')"
       :title="t('spaces.richtext.table.columnActions')"
       :style="{
-        left: `${controls.geometry.value.col.left + Math.max(2, (controls.geometry.value.col.width - 36) / 2)}px`,
+        left: `${controls.geometry.value.col.left + 2}px`,
         top: `${controls.geometry.value.tableRect.top - 16}px`,
+        width: `${Math.max(28, controls.geometry.value.col.width - 4)}px`,
       }"
-      class="absolute z-30 flex h-3.5 w-9 items-center justify-center rounded-full border transition-colors duration-100"
+      class="absolute z-30 flex h-3 items-center justify-center rounded-full transition-colors duration-100"
       :class="
         controls.menu.value?.kind === 'col'
-          ? 'border-fg-accent bg-fg-accent text-white shadow-sm'
-          : 'border-stroke-default bg-surface-raised text-fg-tertiary hover:border-fg-accent hover:bg-fg-accent hover:text-white'
+          ? 'bg-fg-accent text-white shadow-sm'
+          : 'bg-surface-control text-fg-tertiary hover:bg-fg-accent hover:text-white'
       "
       @mouseenter="controls.cancelHide"
       @mousedown.prevent
       @click="handleColClick"
     >
-      <MoreHorizontal class="size-3" :stroke-width="2" />
+      <MoreHorizontal class="size-3" :stroke-width="2.1" />
     </button>
 
     <button
@@ -110,10 +124,10 @@ function handleCellsClick(event: MouseEvent) {
       :title="t('spaces.richtext.table.addRow')"
       :style="{
         left: `${controls.geometry.value.tableRect.left}px`,
-        top: `${controls.geometry.value.tableRect.top + controls.geometry.value.tableRect.height + 4}px`,
+        top: `${controls.geometry.value.tableRect.top + controls.geometry.value.tableRect.height + 5}px`,
         width: `${controls.geometry.value.tableRect.width}px`,
       }"
-      class="absolute z-20 flex h-4.5 items-center justify-center rounded-md bg-surface-muted/85 text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
+      class="absolute z-20 flex h-4 items-center justify-center rounded-md bg-surface-muted/85 text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
       @mouseenter="controls.cancelHide"
       @mousedown.prevent
       @click="controls.appendRow"
@@ -128,11 +142,11 @@ function handleCellsClick(event: MouseEvent) {
       :aria-label="t('spaces.richtext.table.addColumn')"
       :title="t('spaces.richtext.table.addColumn')"
       :style="{
-        left: `${controls.geometry.value.tableRect.left + controls.geometry.value.tableRect.width + 4}px`,
+        left: `${controls.geometry.value.tableRect.left + controls.geometry.value.tableRect.width + 5}px`,
         top: `${controls.geometry.value.tableRect.top}px`,
         height: `${controls.geometry.value.tableRect.height}px`,
       }"
-      class="absolute z-20 flex w-4.5 items-center justify-center rounded-md bg-surface-muted/85 text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
+      class="absolute z-20 flex w-4 items-center justify-center rounded-md bg-surface-muted/85 text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
       @mouseenter="controls.cancelHide"
       @mousedown.prevent
       @click="controls.appendColumn"
@@ -144,9 +158,12 @@ function handleCellsClick(event: MouseEvent) {
       v-if="controls.menu.value"
       :menu="controls.menu.value"
       :geometry="controls.geometry.value"
+      :selected-style="controls.selectedStyle.value"
       @close="controls.closeMenu"
       @move-row="controls.moveRow"
       @move-column="controls.moveColumn"
+      @duplicate-row="controls.duplicateRow"
+      @duplicate-column="controls.duplicateColumn"
       @sort-row="controls.sortRow"
       @sort-column="controls.sortColumn"
       @set-tone="controls.setTone"
