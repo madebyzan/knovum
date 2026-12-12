@@ -63,6 +63,16 @@
     "addComment": "Ajouter un commentaire",
     "areaAnnotate": "Annoter une zone",
     "promoteToNote": "Promouvoir en note du canevas",
-    "noAnnotations": "Aucune annotation pour le moment"
+    "noAnnotations": "Aucune annotation pour le moment",
+    "referencePanel": "Panneau de référence",
+    "referenceBadge": "Référence",
+    "referenceTrail": "Fil de navigation des références",
+    "openAsPrimary": "Ouvrir en lecteur principal",
+    "referenceLoopHint": "{title} est déjà ouvert dans le lecteur principal",
+    "jumpPrimary": "Aller au lecteur principal",
+    "jumpPrimaryToLocation": "Aller à {location} dans le principal",
+    "staleReferenceHint": "La source a changé depuis la création de cette citation — vérifiez le passage.",
+    "referenceUnavailableTitle": "Source indisponible",
+    "referenceUnavailableDescription": "Cette source citée a été supprimée ou masquée. Votre position de lecture principale est conservée."
   }
 }

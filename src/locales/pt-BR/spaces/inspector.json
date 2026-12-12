@@ -63,6 +63,16 @@
     "addComment": "Adicionar comentário",
     "areaAnnotate": "Anotar área",
     "promoteToNote": "Promover para nota na tela",
-    "noAnnotations": "Nenhuma anotação ainda"
+    "noAnnotations": "Nenhuma anotação ainda",
+    "referencePanel": "Painel de referência",
+    "referenceBadge": "Referência",
+    "referenceTrail": "Trilha de navegação de referências",
+    "openAsPrimary": "Abrir como principal",
+    "referenceLoopHint": "{title} já está aberto no leitor principal",
+    "jumpPrimary": "Ir para o principal",
+    "jumpPrimaryToLocation": "Ir para {location} no principal",
+    "staleReferenceHint": "A fonte mudou desde que esta citação foi criada — verifique o trecho.",
+    "referenceUnavailableTitle": "Fonte indisponível",
+    "referenceUnavailableDescription": "A fonte citada foi excluída ou ocultada. Sua posição de leitura principal foi mantida."
   }
 }
