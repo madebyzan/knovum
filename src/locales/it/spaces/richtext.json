@@ -303,6 +303,9 @@
       },
       "toc": {
         "description": "Insert a live table of contents"
+      },
+      "toggle": {
+        "description": "Sezione comprimibile per dettagli"
       }
     },
     "filterPlaceholder": "Filter…"
@@ -379,5 +382,15 @@
   "toc": {
     "title": "Table of contents",
     "empty": "Add headings to generate a table of contents."
+  },
+  "toggle": {
+    "title": "Blocco comprimibile",
+    "placeholder": "Titolo blocco…"
+  },
+  "colorMenu": {
+    "title": "Colore testo e sfondo",
+    "text": "Colore testo",
+    "background": "Sfondo",
+    "default": "Predefinito"
   }
 }

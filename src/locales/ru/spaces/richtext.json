@@ -303,6 +303,9 @@
       },
       "toc": {
         "description": "Insert a live table of contents"
+      },
+      "toggle": {
+        "description": "Раскрывающийся раздел для деталей"
       }
     },
     "filterPlaceholder": "Filter…"
@@ -379,5 +382,15 @@
   "toc": {
     "title": "Table of contents",
     "empty": "Add headings to generate a table of contents."
+  },
+  "toggle": {
+    "title": "Сворачиваемый блок",
+    "placeholder": "Заголовок блока…"
+  },
+  "colorMenu": {
+    "title": "Цвет текста и фона",
+    "text": "Цвет текста",
+    "background": "Фон",
+    "default": "По умолчанию"
   }
 }

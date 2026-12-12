@@ -303,6 +303,9 @@
       },
       "toc": {
         "description": "Insert a live table of contents"
+      },
+      "toggle": {
+        "description": "Seção recolhível para detalhes"
       }
     },
     "filterPlaceholder": "Filter…"
@@ -379,5 +382,15 @@
   "toc": {
     "title": "Table of contents",
     "empty": "Add headings to generate a table of contents."
+  },
+  "toggle": {
+    "title": "Bloco recolhível",
+    "placeholder": "Título do bloco…"
+  },
+  "colorMenu": {
+    "title": "Cor do texto e fundo",
+    "text": "Cor do texto",
+    "background": "Fundo",
+    "default": "Padrão"
   }
 }
