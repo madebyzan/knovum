@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, inject, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiFindBar from "../../../../shared/ui/UiFindBar.vue";
@@ -7,8 +7,10 @@ import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
+import type { ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
 import { revealSpaceNode } from "../../session/canvas/selection-actions";
 import { projectSpreadsheetSheets } from "../spreadsheet-sheet-projection";
+import { READER_VIEW_STATE_BRIDGE_KEY } from "./reader-view-state-bridge";
 import SpaceSpreadsheetAnnotationDrawer from "./SpaceSpreadsheetAnnotationDrawer.vue";
 import SpaceSpreadsheetFormulaBar from "./SpaceSpreadsheetFormulaBar.vue";
 import SpaceSpreadsheetGrid from "./SpaceSpreadsheetGrid.vue";
@@ -24,10 +26,12 @@ const props = defineProps<{
   locator?: KnowledgeLocator | undefined;
   locateNonce?: number | undefined;
   quote?: string | undefined;
+  viewState?: ReaderViewState | undefined;
 }>();
 
 const emit = defineEmits<{ surfaceSelection: [state: SurfaceSelectionState | undefined] }>();
 const { t } = useI18n();
+const viewStateBridge = inject(READER_VIEW_STATE_BRIDGE_KEY, undefined);
 const gridView = useTemplateRef<InstanceType<typeof SpaceSpreadsheetGrid>>("gridView");
 const selectedSheetName = shallowRef<string>();
 const findOpen = shallowRef(false);
@@ -53,6 +57,16 @@ const visibleRows = computed(() => {
 });
 
 const grid = useSpreadsheetGrid(columns, visibleRows);
+
+const unregisterCapture = viewStateBridge?.registerCapture(() => ({
+  kind: "spreadsheet",
+  ...(activeSheet.value?.name ? { sheetName: activeSheet.value.name } : {}),
+  ...(grid.selection.value?.anchor
+    ? { activeRow: grid.selection.value.anchor.row, activeCol: grid.selection.value.anchor.col }
+    : {}),
+}));
+onBeforeUnmount(() => unregisterCapture?.());
+
 const sheetAnnotations = useSpreadsheetAnnotations({
   getNode: () => props.node,
   activeSheet,
@@ -117,8 +131,13 @@ function onKeyDown(event: KeyboardEvent) {
 }
 
 watch(
-  () => [props.locator, props.locateNonce, props.quote, sheets.value.length] as const,
-  ([locator]) => {
+  () => [props.locator, props.viewState, props.locateNonce, props.quote, sheets.value.length] as const,
+  ([locator, viewState]) => {
+    if (viewState?.kind === "spreadsheet") {
+      if (viewState.sheetName) selectedSheetName.value = viewState.sheetName;
+      if (viewState.activeRow !== undefined) gridView.value?.scrollToRow(viewState.activeRow);
+      return;
+    }
     if (locator?.location.kind === "sheet") selectedSheetName.value = locator.location.sheet;
     const rowIdx = visibleRows.value.findIndex((r) => r.chunkIndex === highlightedChunkIndex.value);
     if (rowIdx >= 0) gridView.value?.scrollToRow(rowIdx);

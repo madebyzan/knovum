@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, nextTick, onMounted, useTemplateRef, watch } from "vue";
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { highlightContainerCodeBlocks } from "../../../../shared/rich-content/code-highlighter";
@@ -11,6 +11,7 @@ import SpaceCitationPreview from "../../knowledge/presentation/SpaceCitationPrev
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceMarkdownPayload, SpaceNotePayload } from "../../model/nodes/node-payload";
+import type { ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
 import { canvasTextHtml } from "../../rich-text/canvas-text-html";
 import { openSpaceNode } from "../../session/canvas/selection-actions";
 import {
@@ -21,6 +22,7 @@ import {
 import { useSpaceStore } from "../../session/space-store";
 import { applyProseCitationHighlight } from "../citation-highlight";
 import { extractMarkdownHeadings, extractTiptapHeadings } from "../outline-headings";
+import { READER_VIEW_STATE_BRIDGE_KEY } from "./reader-view-state-bridge";
 import { SOURCE_READER_NAVIGATE_KEY } from "./source-reader-navigation";
 import SpaceReaderProseToolbar from "./SpaceReaderProseToolbar.vue";
 import { useDomBlockFind } from "./use-dom-block-find";
@@ -34,11 +36,13 @@ const props = defineProps<{
   locator?: KnowledgeLocator | undefined;
   locateNonce?: number | undefined;
   quote?: string | undefined;
+  viewState?: ReaderViewState | undefined;
 }>();
 
 const { t } = useI18n();
 const store = useSpaceStore();
 const navigateReader = inject(SOURCE_READER_NAVIGATE_KEY, undefined);
+const viewStateBridge = inject(READER_VIEW_STATE_BRIDGE_KEY, undefined);
 const { isDark } = useReaderTheme();
 const typography = useReaderTypography();
 const scrollerRef = useTemplateRef<HTMLDivElement>("scroller");
@@ -87,6 +91,13 @@ const outlineAnchor = useReaderActiveAnchor({
   enabled: () => outlineItems.value.length > 0,
 });
 
+const unregisterCapture = viewStateBridge?.registerCapture(() => ({
+  kind: "prose",
+  scrollTop: Math.max(0, Math.round(scrollerRef.value?.scrollTop ?? 0)),
+  ...(outlineAnchor.activeId.value ? { activeHeadingId: outlineAnchor.activeId.value } : {}),
+}));
+onBeforeUnmount(() => unregisterCapture?.());
+
 function scrollToHeading(id: string) {
   const el = proseRef.value?.querySelectorAll<HTMLElement>("h1, h2, h3, h4").item(Number(id));
   outlineAnchor.scrollTo(id, el);
@@ -131,6 +142,10 @@ function onNoteBodyKeyDown(event: KeyboardEvent) {
 }
 async function locateAndHighlight() {
   await nextTick();
+  if (props.viewState?.kind === "prose" && scrollerRef.value) {
+    scrollerRef.value.scrollTop = props.viewState.scrollTop;
+    return;
+  }
   const heading = props.locator?.location.kind === "markdown" ? props.locator.location.heading : undefined;
   applyProseCitationHighlight(proseRef.value, { heading, quote: props.quote });
 }
@@ -158,6 +173,7 @@ watch(
       props.node.id,
       props.locator,
       props.quote,
+      props.viewState,
       props.locateNonce,
       markdownText.value,
       noteHtml.value,
