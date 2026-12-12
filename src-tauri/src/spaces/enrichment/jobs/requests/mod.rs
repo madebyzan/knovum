@@ -16,18 +16,53 @@ pub async fn retry_enrichment_job(
     job_id: String,
     target: Option<TaskTargetSelection>,
 ) -> Result<(), AppError> {
-    retry_enrichment_job_impl(app, job_id, target).await
-}
-
-async fn retry_enrichment_job_impl(
-    app: AppHandle,
-    job_id: String,
-    target: Option<TaskTargetSelection>,
-) -> Result<(), AppError> {
     let pool = db::pool(&app).await?;
     let mut tx = db::begin_write(pool).await?;
+    let now = crate::foundation::clock::unix_time_millis()?;
+    retry_enrichment_job_in_tx(&mut tx, &job_id, target, now).await?;
+    tx.commit().await.map_err(db::sql_error)?;
+    crate::spaces::runs::announce_change();
+    super::scheduler::wake();
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn retry_enrichment_jobs(
+    app: AppHandle,
+    job_ids: Vec<String>,
+) -> Result<usize, AppError> {
+    let unique_ids = super::normalize_job_ids(job_ids);
+    if unique_ids.is_empty() {
+        return Ok(0);
+    }
+    let pool = db::pool(&app).await?;
+    let mut tx = db::begin_write(pool).await?;
+    let now = crate::foundation::clock::unix_time_millis()?;
+    let mut retried = 0usize;
+    for job_id in &unique_ids {
+        if retry_enrichment_job_in_tx(&mut tx, job_id, None, now)
+            .await
+            .is_ok()
+        {
+            retried += 1;
+        }
+    }
+    tx.commit().await.map_err(db::sql_error)?;
+    if retried > 0 {
+        crate::spaces::runs::announce_change();
+        super::scheduler::wake();
+    }
+    Ok(retried)
+}
+
+async fn retry_enrichment_job_in_tx(
+    tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
+    job_id: &str,
+    target: Option<TaskTargetSelection>,
+    now: i64,
+) -> Result<(), AppError> {
     let row = sqlx::query("SELECT j.space_id,j.node_id,j.job_type,j.source_revision,n.data FROM spaces_enrichment_jobs j JOIN spaces_nodes n ON n.space_id=j.space_id AND n.id=j.node_id AND n.deleted_at IS NULL WHERE j.id=$1 AND j.status IN ('failed','cancelled')")
-        .bind(&job_id).fetch_optional(&mut *tx).await.map_err(db::sql_error)?.ok_or("Only current failed or cancelled enrichment can be retried")?;
+        .bind(job_id).fetch_optional(&mut **tx).await.map_err(db::sql_error)?.ok_or("Only current failed or cancelled enrichment can be retried")?;
     let space_id: String = row.try_get("space_id").map_err(db::sql_error)?;
     let node_id: String = row.try_get("node_id").map_err(db::sql_error)?;
     let kind = EnrichmentJobType::deserialize(
@@ -44,14 +79,14 @@ async fn retry_enrichment_job_impl(
         return Err("Enrichment source revision is obsolete".into());
     }
     if kind == EnrichmentJobType::TranscribeMedia {
-        ensure_no_active_transcript_consumers(&mut tx, &space_id, &node_id).await?;
+        ensure_no_active_transcript_consumers(tx, &space_id, &node_id).await?;
     }
     if kind == EnrichmentJobType::AlignMediaTranscript {
         let expected: i64 = sqlx::query_scalar(
             "SELECT expected_transcript_revision FROM spaces_media_alignment_requests WHERE job_id=$1",
         )
-        .bind(&job_id)
-        .fetch_one(&mut *tx)
+        .bind(job_id)
+        .fetch_one(&mut **tx)
         .await
         .map_err(db::sql_error)?;
         if data["mediaKnowledge"]["transcript"]["revision"].as_u64() != u64::try_from(expected).ok()
@@ -65,7 +100,7 @@ async fn retry_enrichment_job_impl(
         let expected: i64 = sqlx::query_scalar(
             "SELECT expected_transcript_revision FROM spaces_media_diarization_requests WHERE job_id=$1",
         )
-        .bind(&job_id).fetch_one(&mut *tx).await.map_err(db::sql_error)?;
+        .bind(job_id).fetch_one(&mut **tx).await.map_err(db::sql_error)?;
         if data["mediaKnowledge"]["transcript"]["revision"].as_u64() != u64::try_from(expected).ok()
         {
             return Err("Transcript revision is obsolete; request diarization again".into());
@@ -76,13 +111,11 @@ async fn retry_enrichment_job_impl(
         _ => None,
     };
     let executed = sqlx::query("UPDATE spaces_enrichment_jobs SET status='pending',error=NULL,execution_target=$1,updated_at=$2 WHERE id=$3 AND status IN ('failed','cancelled')")
-        .bind(replacement.map(sqlx::types::Json)).bind(crate::foundation::clock::unix_time_millis()?).bind(job_id).execute(&mut *tx).await.map_err(db::sql_error)?;
+        .bind(replacement.map(sqlx::types::Json)).bind(now).bind(job_id).execute(&mut **tx).await.map_err(db::sql_error)?;
     db::require_one(
         executed,
         "Only failed or cancelled enrichment can be retried",
     )?;
-    tx.commit().await.map_err(db::sql_error)?;
-    crate::spaces::runs::announce_change();
     Ok(())
 }
 
