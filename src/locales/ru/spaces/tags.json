@@ -2,5 +2,8 @@
   "title": "Теги",
   "selectionHint": "Выберите узлы холста для управления тегами.",
   "add": "Добавить тег",
-  "remove": "Удалить тег {tag}"
+  "remove": "Удалить тег {tag}",
+  "addPlaceholder": "Add tags…",
+  "addAnother": "Add another…",
+  "topTags": "Top tags"
 }

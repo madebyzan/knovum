@@ -2,5 +2,8 @@
   "title": "Schlagworte",
   "selectionHint": "Wählen Sie Canvas-Knoten aus, um Tags zu verwalten.",
   "add": "Tag hinzufügen",
-  "remove": "Entfernen Sie das Tag {tag}"
+  "remove": "Entfernen Sie das Tag {tag}",
+  "addPlaceholder": "Add tags…",
+  "addAnother": "Add another…",
+  "topTags": "Top tags"
 }

@@ -2,5 +2,8 @@
   "title": "태그",
   "selectionHint": "태그를 관리할 캔버스 노드를 선택하세요.",
   "add": "태그 추가",
-  "remove": "{tag} 태그 제거"
+  "remove": "{tag} 태그 제거",
+  "addPlaceholder": "태그 추가…",
+  "addAnother": "태그 더 추가…",
+  "topTags": "스페이스 태그"
 }

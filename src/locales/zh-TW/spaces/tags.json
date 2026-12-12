@@ -2,5 +2,8 @@
   "title": "標籤",
   "selectionHint": "選取畫布節點以管理標籤。",
   "add": "添加標籤",
-  "remove": "移除標籤 {tag}"
+  "remove": "移除標籤 {tag}",
+  "addPlaceholder": "新增標籤…",
+  "addAnother": "繼續新增…",
+  "topTags": "空間標籤"
 }

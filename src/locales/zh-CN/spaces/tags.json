@@ -2,5 +2,8 @@
   "title": "标签",
   "selectionHint": "选中画布节点以管理标签。",
   "add": "添加标签",
-  "remove": "移除标签 {tag}"
+  "remove": "移除标签 {tag}",
+  "addPlaceholder": "添加标签…",
+  "addAnother": "继续添加…",
+  "topTags": "空间标签"
 }

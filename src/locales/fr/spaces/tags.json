@@ -2,5 +2,8 @@
   "title": "Balises",
   "selectionHint": "Sélectionnez les nœuds de canevas pour gérer les balises.",
   "add": "Ajouter une balise",
-  "remove": "Supprimer le tag {tag}"
+  "remove": "Supprimer le tag {tag}",
+  "addPlaceholder": "Add tags…",
+  "addAnother": "Add another…",
+  "topTags": "Top tags"
 }

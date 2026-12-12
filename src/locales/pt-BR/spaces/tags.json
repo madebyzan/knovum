@@ -2,5 +2,8 @@
   "title": "Etiquetas",
   "selectionHint": "Selecione nós de tela para gerenciar tags.",
   "add": "Adicionar tag",
-  "remove": "Remover etiqueta {tag}"
+  "remove": "Remover etiqueta {tag}",
+  "addPlaceholder": "Add tags…",
+  "addAnother": "Add another…",
+  "topTags": "Top tags"
 }

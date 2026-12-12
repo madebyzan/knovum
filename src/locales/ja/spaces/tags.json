@@ -2,5 +2,8 @@
   "title": "タグ",
   "selectionHint": "タグを管理するキャンバス ノードを選択します。",
   "add": "タグの追加",
-  "remove": "タグ {tag} を削除します"
+  "remove": "タグ {tag} を削除します",
+  "addPlaceholder": "タグを追加…",
+  "addAnother": "さらに追加…",
+  "topTags": "スペースのタグ"
 }
