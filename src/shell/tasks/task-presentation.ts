@@ -3,7 +3,7 @@ import { compact } from "es-toolkit";
 
 import type { AppTask, TaskStatus } from "../../foundation/tasks/task-model";
 
-export const MAX_TASK_COUNT_BADGE = 99;
+const MAX_TASK_COUNT_BADGE = 99;
 
 const STATUS_LABEL_KEYS = {
   queued: "tasks.status.queued",

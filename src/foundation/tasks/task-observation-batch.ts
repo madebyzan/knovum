@@ -3,7 +3,7 @@ import type { Ref } from "vue";
 import { getErrorMessage } from "../errors/error-format";
 import type { AppTask } from "./task-model";
 
-export type BatchTaskAction = (taskIds: readonly string[]) => Promise<void>;
+type BatchTaskAction = (taskIds: readonly string[]) => Promise<void>;
 
 export interface ObservedTaskBatchHandlers {
   retryBatch?: BatchTaskAction;

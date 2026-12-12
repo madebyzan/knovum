@@ -2,7 +2,7 @@ import type { AppTask, TaskStatus } from "../../foundation/tasks/task-model";
 import type { TaskReference } from "../../shared/contracts/task-reference";
 import { canCancelTask, canDismissTask } from "./task-presentation";
 
-export interface SingleTaskActivity {
+interface SingleTaskActivity {
   kind: "single";
   key: string;
   task: AppTask;

@@ -6,7 +6,7 @@ import type { AppTask } from "./task-model";
 import { dispatchObservedBatch, type ObservedTaskBatchHandlers } from "./task-observation-batch";
 import type { RetryTask } from "./task-retry";
 
-export type { BatchTaskAction, ObservedTaskBatchHandlers } from "./task-observation-batch";
+export type { ObservedTaskBatchHandlers } from "./task-observation-batch";
 export type DismissTask = () => Promise<void> | void;
 
 export interface ObservedTask {
