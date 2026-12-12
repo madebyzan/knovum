@@ -1,8 +1,10 @@
 import { Extension, type Editor, type Range } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
+import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { Suggestion, type SuggestionKeyDownProps, type SuggestionProps } from "@tiptap/suggestion";
 import { shallowRef, type ShallowRef } from "vue";
 
+import { i18n } from "../../../foundation/i18n/instance";
 import type { SlashCommandCallbacks, SlashCommandItem } from "./slash-command-definition";
 import { filterSlashCommands } from "./slash-commands";
 
@@ -56,6 +58,7 @@ export function createSlashCommandController(): SlashCommandController {
     summarizeWithAi: () => undefined,
     openMathPrompt: () => undefined,
     openWikiLinkPrompt: () => undefined,
+    openEmojiPrompt: () => undefined,
   };
 
   function close() {
@@ -138,6 +141,21 @@ export function createSlashCommandController(): SlashCommandController {
                 if (before !== "" && before !== "\n" && !/\s/u.test(before)) return false;
                 view.dispatch(view.state.tr.insertText("/", from, to));
                 return true;
+              },
+              decorations: (editorState) => {
+                const suggestion = SLASH_PLUGIN_KEY.getState(editorState) as
+                  | { active?: boolean; range?: Range; query?: string }
+                  | undefined;
+                if (!suggestion?.active || !suggestion.range) return DecorationSet.empty;
+                const { from, to } = suggestion.range;
+                if (from < 0 || to > editorState.doc.content.size || from >= to) return DecorationSet.empty;
+                return DecorationSet.create(editorState.doc, [
+                  Decoration.inline(from, to, {
+                    class: "space-slash-pill",
+                    "data-empty": suggestion.query ? "false" : "true",
+                    "data-placeholder": i18n.global.t("spaces.richtext.slash.filterPlaceholder"),
+                  }),
+                ]);
               },
             },
           }),

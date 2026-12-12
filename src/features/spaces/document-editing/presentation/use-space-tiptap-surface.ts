@@ -33,14 +33,14 @@ interface EditorViewPreferences {
 function readViewPreferences(): EditorViewPreferences {
   try {
     const raw = globalThis.localStorage?.getItem(VIEW_PREFS_KEY);
-    if (!raw) return { showToolbar: false, fullWidth: false };
+    if (!raw) return { showToolbar: true, fullWidth: false };
     const parsed = JSON.parse(raw) as Partial<EditorViewPreferences>;
     return {
-      showToolbar: parsed.showToolbar === true,
+      showToolbar: parsed.showToolbar !== false,
       fullWidth: parsed.fullWidth === true,
     };
   } catch {
-    return { showToolbar: false, fullWidth: false };
+    return { showToolbar: true, fullWidth: false };
   }
 }
 

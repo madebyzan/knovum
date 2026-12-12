@@ -143,7 +143,7 @@
   word-break: break-word;
 }
 :deep(.space-tiptap-prose .tableWrapper) {
-  margin-block: 0.95em;
+  margin-block: 1.25em;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -158,7 +158,7 @@
 :deep(.space-tiptap-prose .column-resize-handle) {
   position: absolute;
   top: 0;
-  right: 0;
+  right: -1px;
   bottom: 0;
   z-index: 20;
   width: 3px;
@@ -171,32 +171,71 @@
   border-collapse: collapse;
   border-style: hidden;
   table-layout: fixed;
-  font-size: 0.9rem;
+  font-size: 0.8875rem;
+  line-height: 1.55;
 }
 :deep(.space-tiptap-prose th),
 :deep(.space-tiptap-prose td) {
   position: relative;
-  min-width: 72px;
+  min-width: 80px;
   border: 1px solid var(--color-stroke-default);
-  padding: 0.48rem 0.7rem;
+  padding: 0.52rem 0.78rem;
   vertical-align: top;
   overflow-wrap: break-word;
   word-break: break-word;
+  transition: background-color 100ms ease;
 }
 :deep(.space-tiptap-prose th > p),
 :deep(.space-tiptap-prose td > p) {
   margin: 0;
 }
 :deep(.space-tiptap-prose th) {
-  background: var(--color-surface-muted);
+  background: color-mix(in oklab, var(--color-surface-muted) 80%, transparent);
   font-weight: 600;
+  color: var(--color-fg-primary);
   text-align: left;
+}
+:deep(.space-tiptap-prose [data-bg-color="gray"]) {
+  background: color-mix(in oklab, var(--color-content-gray) 14%, transparent);
+}
+:deep(.space-tiptap-prose [data-bg-color="yellow"]) {
+  background: color-mix(in oklab, var(--color-content-yellow) 16%, transparent);
+}
+:deep(.space-tiptap-prose [data-bg-color="green"]) {
+  background: color-mix(in oklab, var(--color-content-green) 14%, transparent);
+}
+:deep(.space-tiptap-prose [data-bg-color="blue"]) {
+  background: color-mix(in oklab, var(--color-content-blue) 14%, transparent);
+}
+:deep(.space-tiptap-prose [data-bg-color="purple"]) {
+  background: color-mix(in oklab, var(--color-content-purple) 14%, transparent);
+}
+:deep(.space-tiptap-prose [data-bg-color="pink"]) {
+  background: color-mix(in oklab, var(--color-content-pink) 14%, transparent);
+}
+:deep(.space-tiptap-prose [data-bg-color="red"]) {
+  background: color-mix(in oklab, var(--color-content-red) 14%, transparent);
 }
 :deep(.space-tiptap-prose .selectedCell::after) {
   position: absolute;
-  inset: 0;
-  background: var(--color-surface-selected);
+  inset: -1px;
+  z-index: 10;
+  border: 1.5px solid color-mix(in oklab, var(--color-fg-accent) 72%, transparent);
+  background: color-mix(in oklab, var(--color-fg-accent) 12%, transparent);
   content: "";
+  pointer-events: none;
+}
+:deep(.space-tiptap-prose .space-slash-pill) {
+  display: inline-flex;
+  align-items: baseline;
+  border-radius: 0.4rem;
+  background: var(--color-surface-control);
+  padding: 0.04em 0.36em;
+  box-shadow: 0 0 0 1px var(--color-stroke-divider);
+}
+:deep(.space-tiptap-prose .space-slash-pill[data-empty="true"]::after) {
+  content: attr(data-placeholder);
+  color: var(--color-fg-tertiary);
   pointer-events: none;
 }
 :deep(.space-tiptap-prose p.is-empty::before),

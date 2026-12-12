@@ -71,6 +71,9 @@ export function createSpaceSlashCallbacks(
     openWikiLinkPrompt: () => {
       getEditor()?.chain().focus().insertContent("[[").run();
     },
+    openEmojiPrompt: () => {
+      getEditor()?.chain().focus().insertContent(":").run();
+    },
   };
 }
 

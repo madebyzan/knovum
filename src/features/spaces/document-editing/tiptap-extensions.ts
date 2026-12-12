@@ -31,6 +31,7 @@ export { createCanvasTextSchema, type SpaceTiptapNodeViews };
 export interface SpaceTiptapExtensionExtras {
   readonly nodeViews?: SpaceTiptapNodeViews;
   readonly slashExtension?: Extension;
+  readonly emojiExtension?: Extension;
   readonly wikilinkExtension?: Extension;
   readonly wikiLinkResolvers?: WikiLinkSchemaResolvers;
   readonly onOpenAi?: () => void;
@@ -84,6 +85,7 @@ export function createSpaceTiptapExtensions(
     BlockMenuHighlight,
     createEditorErgonomicsExtension(extras.onOpenAi, extras.onFocusTitle),
     ...(extras.slashExtension ? [extras.slashExtension] : []),
+    ...(extras.emojiExtension ? [extras.emojiExtension] : []),
     ...(extras.wikilinkExtension ? [extras.wikilinkExtension] : []),
     FileHandler.configure({
       allowedMimeTypes: TIPTAP_IMAGE_MIME_TYPES,
