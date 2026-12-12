@@ -63,6 +63,16 @@
     "addComment": "添加批注",
     "areaAnnotate": "框选标注",
     "promoteToNote": "转为画布笔记",
-    "noAnnotations": "暂无标注"
+    "noAnnotations": "暂无标注",
+    "referencePanel": "参考面板",
+    "referenceBadge": "参考",
+    "referenceTrail": "参考导航路径",
+    "openAsPrimary": "在主阅读器中打开",
+    "referenceLoopHint": "{title} 已在主阅读器中打开",
+    "jumpPrimary": "在主阅读器跳转",
+    "jumpPrimaryToLocation": "主阅读器跳至 {location}",
+    "staleReferenceHint": "该引用创建后原文已变更，请核对高亮段落。",
+    "referenceUnavailableTitle": "来源不可用",
+    "referenceUnavailableDescription": "被引用的来源已删除或隐藏，当前主阅读位置已保留。"
   }
 }

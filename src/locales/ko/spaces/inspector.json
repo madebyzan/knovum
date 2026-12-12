@@ -63,6 +63,16 @@
     "addComment": "댓글 추가",
     "areaAnnotate": "영역 주석",
     "promoteToNote": "캔버스 노트로 승격",
-    "noAnnotations": "주석이 아직 없습니다"
+    "noAnnotations": "주석이 아직 없습니다",
+    "referencePanel": "참조 패널",
+    "referenceBadge": "참조",
+    "referenceTrail": "참조 탐색 경로",
+    "openAsPrimary": "기본 리더에서 열기",
+    "referenceLoopHint": "{title}은(는) 이미 기본 리더에 열려 있습니다",
+    "jumpPrimary": "기본 리더에서 이동",
+    "jumpPrimaryToLocation": "기본 리더에서 {location}(으)로 이동",
+    "staleReferenceHint": "인용 생성 이후 원본이 변경되었습니다. 해당 구절을 확인하세요.",
+    "referenceUnavailableTitle": "소스를 사용할 수 없음",
+    "referenceUnavailableDescription": "인용된 소스가 삭제되었거나 숨겨졌습니다. 기본 읽기 위치는 유지됩니다."
   }
 }

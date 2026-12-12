@@ -63,6 +63,16 @@
     "addComment": "コメントを追加",
     "areaAnnotate": "範囲に注釈を付ける",
     "promoteToNote": "キャンバスノートに昇格",
-    "noAnnotations": "注釈はまだありません"
+    "noAnnotations": "注釈はまだありません",
+    "referencePanel": "参照パネル",
+    "referenceBadge": "参照",
+    "referenceTrail": "参照ナビゲーション履歴",
+    "openAsPrimary": "メインリーダーで開く",
+    "referenceLoopHint": "{title} はすでにメインリーダーで開いています",
+    "jumpPrimary": "メインで移動",
+    "jumpPrimaryToLocation": "メインで {location} へ移動",
+    "staleReferenceHint": "この引用の作成後にソースが変更されました。該当箇所を確認してください。",
+    "referenceUnavailableTitle": "ソースを利用できません",
+    "referenceUnavailableDescription": "引用先のソースは削除または非表示になりました。メインの閲覧位置は保持されています。"
   }
 }
