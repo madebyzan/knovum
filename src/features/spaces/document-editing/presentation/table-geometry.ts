@@ -1,5 +1,5 @@
 import type { Editor } from "@tiptap/vue-3";
-import { CellSelection } from "@tiptap/pm/tables";
+import { CellSelection, TableMap } from "@tiptap/pm/tables";
 
 import { isTableHeaderColumn, isTableHeaderRow } from "../table-operations";
 
@@ -25,6 +25,10 @@ interface TableColAnchor {
 }
 
 interface TableCellSelectionAnchor {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
   readonly right: number;
   readonly centerY: number;
   readonly canMerge: boolean;
@@ -56,37 +60,59 @@ function findTablePos(editor: Editor, tableEl: HTMLTableElement): number | null 
   return null;
 }
 
-function findLastCellPos(editor: Editor, tableEl: HTMLTableElement): number | null {
-  const lastRow = tableEl.rows.item(tableEl.rows.length - 1);
-  const lastCell = lastRow?.cells.item(lastRow.cells.length - 1);
-  if (!lastCell) return null;
+function findCellLogicalCoords(
+  editor: Editor,
+  tablePos: number,
+  map: TableMap,
+  cellEl: HTMLTableCellElement | null,
+): { row: number; col: number } | null {
+  if (!cellEl) return null;
   try {
-    return editor.view.posAtDOM(lastCell, 0);
+    const raw = editor.view.posAtDOM(cellEl, 0);
+    const $pos = editor.state.doc.resolve(raw);
+    for (let depth = $pos.depth; depth > 0; depth -= 1) {
+      const name = $pos.node(depth).type.name;
+      if (name === "tableCell" || name === "tableHeader") {
+        const rect = map.findCell($pos.before(depth) - (tablePos + 1));
+        return { row: rect.top, col: rect.left };
+      }
+    }
   } catch {
     return null;
   }
+  return null;
 }
 
 function measureSelectionAnchor(
   editor: Editor,
   hostRect: DOMRect,
+  wrapperRect: DOMRect,
   tableEl: HTMLTableElement,
 ): TableCellSelectionAnchor | null {
   if (!(editor.state.selection instanceof CellSelection)) return null;
   const cells = tableEl.querySelectorAll<HTMLElement>("td.selectedCell, th.selectedCell");
   if (!cells.length) return null;
+  let left = Infinity;
   let right = -Infinity;
   let top = Infinity;
   let bottom = -Infinity;
   for (const cell of cells) {
     const rect = cell.getBoundingClientRect();
+    left = Math.min(left, rect.left);
     right = Math.max(right, rect.right);
     top = Math.min(top, rect.top);
     bottom = Math.max(bottom, rect.bottom);
   }
-  if (!Number.isFinite(right)) return null;
+  if (!Number.isFinite(left) || !Number.isFinite(right)) return null;
+  const clampedLeft = Math.max(left, wrapperRect.left);
+  const clampedRight = Math.min(right, wrapperRect.right);
+  if (clampedRight <= clampedLeft) return null;
   return {
-    right: Math.round(right - hostRect.left),
+    left: Math.round(clampedLeft - hostRect.left),
+    top: Math.round(top - hostRect.top),
+    width: Math.round(clampedRight - clampedLeft),
+    height: Math.round(bottom - top),
+    right: Math.round(clampedRight - hostRect.left),
     centerY: Math.round((top + bottom) / 2 - hostRect.top),
     canMerge: Boolean(editor.can().mergeCells?.()),
     canSplit: Boolean(editor.can().splitCell?.()),
@@ -96,6 +122,7 @@ function measureSelectionAnchor(
 function resolveRowAnchor(
   editor: Editor,
   tablePos: number,
+  rowIndex: number,
   hostRect: DOMRect,
   cellEl: HTMLTableCellElement | null,
 ): TableRowAnchor | null {
@@ -103,26 +130,31 @@ function resolveRowAnchor(
   if (!(rowEl instanceof HTMLTableRowElement)) return null;
   const rect = rowEl.getBoundingClientRect();
   return {
-    index: rowEl.rowIndex,
+    index: rowIndex,
     top: Math.round(rect.top - hostRect.top),
     height: Math.round(rect.height),
-    isHeader: isTableHeaderRow(editor.state.doc, tablePos, rowEl.rowIndex),
+    isHeader: isTableHeaderRow(editor.state.doc, tablePos, rowIndex),
   };
 }
 
 function resolveColAnchor(
   editor: Editor,
   tablePos: number,
+  colIndex: number,
   hostRect: DOMRect,
+  wrapperRect: DOMRect,
   cellEl: HTMLTableCellElement | null,
 ): TableColAnchor | null {
   if (!cellEl) return null;
   const rect = cellEl.getBoundingClientRect();
+  const clampedLeft = Math.max(rect.left, wrapperRect.left);
+  const clampedRight = Math.min(rect.right, wrapperRect.right);
+  if (clampedRight <= clampedLeft) return null;
   return {
-    index: cellEl.cellIndex,
-    left: Math.round(rect.left - hostRect.left),
-    width: Math.round(rect.width),
-    isHeader: isTableHeaderColumn(editor.state.doc, tablePos, cellEl.cellIndex),
+    index: colIndex,
+    left: Math.round(clampedLeft - hostRect.left),
+    width: Math.round(clampedRight - clampedLeft),
+    isHeader: isTableHeaderColumn(editor.state.doc, tablePos, colIndex),
   };
 }
 
@@ -133,25 +165,29 @@ export function measureTableGeometry(
   cellEl: HTMLTableCellElement | null,
 ): TableControlGeometry | null {
   const tablePos = findTablePos(editor, tableEl);
-  const lastCellPos = findLastCellPos(editor, tableEl);
-  if (tablePos === null || lastCellPos === null) return null;
+  if (tablePos === null) return null;
+  const tableNode = editor.state.doc.nodeAt(tablePos);
+  if (!tableNode || tableNode.type.name !== "table") return null;
+  const map = TableMap.get(tableNode);
+  const lastOffset = map.map[map.map.length - 1];
+  if (lastOffset === undefined) return null;
   const hostRect = host.getBoundingClientRect();
   const wrapper = tableEl.closest(".tableWrapper") ?? tableEl;
-  const rect = wrapper.getBoundingClientRect();
-  const firstRow = tableEl.rows.item(0);
+  const wrapperRect = wrapper.getBoundingClientRect();
+  const coords = findCellLogicalCoords(editor, tablePos, map, cellEl);
   return {
     tablePos,
     tableRect: {
-      left: Math.round(rect.left - hostRect.left),
-      top: Math.round(rect.top - hostRect.top),
-      width: Math.round(rect.width),
-      height: Math.round(rect.height),
+      left: Math.round(wrapperRect.left - hostRect.left),
+      top: Math.round(wrapperRect.top - hostRect.top),
+      width: Math.round(wrapperRect.width),
+      height: Math.round(wrapperRect.height),
     },
-    lastCellPos,
-    rowCount: tableEl.rows.length,
-    colCount: firstRow?.cells.length ?? 0,
-    row: resolveRowAnchor(editor, tablePos, hostRect, cellEl),
-    col: resolveColAnchor(editor, tablePos, hostRect, cellEl),
-    cellSelection: measureSelectionAnchor(editor, hostRect, tableEl),
+    lastCellPos: tablePos + 1 + lastOffset + 1,
+    rowCount: map.height,
+    colCount: map.width,
+    row: coords ? resolveRowAnchor(editor, tablePos, coords.row, hostRect, cellEl) : null,
+    col: coords ? resolveColAnchor(editor, tablePos, coords.col, hostRect, wrapperRect, cellEl) : null,
+    cellSelection: measureSelectionAnchor(editor, hostRect, wrapperRect, tableEl),
   };
 }

@@ -2,8 +2,6 @@ import type { Editor } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { CellSelection, TableMap } from "@tiptap/pm/tables";
 
-import type { TableCellAlignment, TableCellTone } from "../rich-text/tiptap-table-schema";
-
 export type SortDirection = "asc" | "desc";
 
 interface TableContext {
@@ -33,8 +31,7 @@ function isSimpleGrid(map: TableMap): boolean {
 
 function replaceTableNode(editor: Editor, ctx: TableContext, nextRows: readonly ProseMirrorNode[]): boolean {
   const nextTable = ctx.node.type.create(ctx.node.attrs, nextRows, ctx.node.marks);
-  const tr = editor.state.tr.replaceWith(ctx.pos, ctx.pos + ctx.node.nodeSize, nextTable);
-  editor.view.dispatch(tr.scrollIntoView());
+  editor.view.dispatch(editor.state.tr.replaceWith(ctx.pos, ctx.pos + ctx.node.nodeSize, nextTable).scrollIntoView());
   return true;
 }
 
@@ -79,12 +76,7 @@ export function selectTableColumn(editor: Editor, tablePos: number, colIndex: nu
   return true;
 }
 
-export function moveTableRowBy(
-  editor: Editor,
-  tablePos: number,
-  rowIndex: number,
-  delta: -1 | 1,
-): boolean {
+export function moveTableRowBy(editor: Editor, tablePos: number, rowIndex: number, delta: -1 | 1): boolean {
   const ctx = resolveTableContext(editor.state.doc, tablePos);
   const targetIndex = rowIndex + delta;
   if (!ctx || !isSimpleGrid(ctx.map)) return false;
@@ -99,12 +91,7 @@ export function moveTableRowBy(
   return true;
 }
 
-export function moveTableColumnBy(
-  editor: Editor,
-  tablePos: number,
-  colIndex: number,
-  delta: -1 | 1,
-): boolean {
+export function moveTableColumnBy(editor: Editor, tablePos: number, colIndex: number, delta: -1 | 1): boolean {
   const ctx = resolveTableContext(editor.state.doc, tablePos);
   const targetIndex = colIndex + delta;
   if (!ctx || !isSimpleGrid(ctx.map)) return false;
@@ -122,12 +109,36 @@ export function moveTableColumnBy(
   return true;
 }
 
-export function sortTableColumn(
-  editor: Editor,
-  tablePos: number,
-  colIndex: number,
-  direction: SortDirection,
-): boolean {
+export function duplicateTableRow(editor: Editor, tablePos: number, rowIndex: number): boolean {
+  const ctx = resolveTableContext(editor.state.doc, tablePos);
+  if (!ctx || !isSimpleGrid(ctx.map) || rowIndex < 0 || rowIndex >= ctx.node.childCount) return false;
+  const rows: ProseMirrorNode[] = [];
+  ctx.node.forEach((row) => rows.push(row));
+  const source = rows[rowIndex];
+  if (!source) return false;
+  rows.splice(rowIndex + 1, 0, source.copy(source.content));
+  replaceTableNode(editor, ctx, rows);
+  selectTableRow(editor, tablePos, rowIndex + 1);
+  return true;
+}
+
+export function duplicateTableColumn(editor: Editor, tablePos: number, colIndex: number): boolean {
+  const ctx = resolveTableContext(editor.state.doc, tablePos);
+  if (!ctx || !isSimpleGrid(ctx.map) || colIndex < 0 || colIndex >= ctx.map.width) return false;
+  const nextRows: ProseMirrorNode[] = [];
+  ctx.node.forEach((row) => {
+    const cells: ProseMirrorNode[] = [];
+    row.forEach((cell) => cells.push(cell));
+    const source = cells[colIndex];
+    if (source) cells.splice(colIndex + 1, 0, source.copy(source.content));
+    nextRows.push(row.type.create(row.attrs, cells, row.marks));
+  });
+  replaceTableNode(editor, ctx, nextRows);
+  selectTableColumn(editor, tablePos, colIndex + 1);
+  return true;
+}
+
+export function sortTableColumn(editor: Editor, tablePos: number, colIndex: number, direction: SortDirection): boolean {
   const ctx = resolveTableContext(editor.state.doc, tablePos);
   if (!ctx || !isSimpleGrid(ctx.map) || colIndex < 0 || colIndex >= ctx.map.width) return false;
   const rows: ProseMirrorNode[] = [];
@@ -137,92 +148,31 @@ export function sortTableColumn(
   const body = hasHeader ? rows.slice(1) : rows;
   if (body.length < 2) return false;
   const factor = direction === "asc" ? 1 : -1;
-  const sorted = [...body].sort((a, b) => {
-    const leftText = (a.maybeChild(colIndex)?.textContent ?? "").trim();
-    const rightText = (b.maybeChild(colIndex)?.textContent ?? "").trim();
-    return collator.compare(leftText, rightText) * factor;
-  });
-  return replaceTableNode(editor, ctx, [...head, ...sorted]);
+  const sorted = [...body].sort((a, b) =>
+    collator.compare((a.maybeChild(colIndex)?.textContent ?? "").trim(), (b.maybeChild(colIndex)?.textContent ?? "").trim()) * factor,
+  );
+  replaceTableNode(editor, ctx, [...head, ...sorted]);
+  selectTableColumn(editor, tablePos, colIndex);
+  return true;
 }
 
-export function sortTableRow(
-  editor: Editor,
-  tablePos: number,
-  rowIndex: number,
-  direction: SortDirection,
-): boolean {
+export function sortTableRow(editor: Editor, tablePos: number, rowIndex: number, direction: SortDirection): boolean {
   const ctx = resolveTableContext(editor.state.doc, tablePos);
   if (!ctx || !isSimpleGrid(ctx.map) || rowIndex < 0 || rowIndex >= ctx.node.childCount) return false;
+  const startCol = isTableHeaderColumn(editor.state.doc, tablePos, 0) ? 1 : 0;
+  if (ctx.map.width - startCol < 2) return false;
   const targetRow = ctx.node.child(rowIndex);
-  if (targetRow.childCount < 2) return false;
-  const cells: ProseMirrorNode[] = [];
-  targetRow.forEach((cell) => cells.push(cell));
   const factor = direction === "asc" ? 1 : -1;
-  const sortedCells = [...cells].sort(
-    (a, b) => collator.compare(a.textContent.trim(), b.textContent.trim()) * factor,
+  const indices = Array.from({ length: ctx.map.width - startCol }, (_, i) => i + startCol);
+  indices.sort((a, b) =>
+    collator.compare((targetRow.maybeChild(a)?.textContent ?? "").trim(), (targetRow.maybeChild(b)?.textContent ?? "").trim()) * factor,
   );
+  const order = [...Array.from({ length: startCol }, (_, i) => i), ...indices];
   const nextRows: ProseMirrorNode[] = [];
-  ctx.node.forEach((row, index) => {
-    nextRows.push(index === rowIndex ? row.type.create(row.attrs, sortedCells, row.marks) : row);
+  ctx.node.forEach((row) => {
+    nextRows.push(row.type.create(row.attrs, order.map((col) => row.child(col)), row.marks));
   });
-  return replaceTableNode(editor, ctx, nextRows);
-}
-
-function selectedCellPositions(editor: Editor): number[] {
-  const { selection } = editor.state;
-  if (selection instanceof CellSelection) {
-    const positions: number[] = [];
-    selection.forEachCell((_node, pos) => positions.push(pos));
-    return positions;
-  }
-  const { $from } = selection;
-  for (let depth = $from.depth; depth > 0; depth -= 1) {
-    const name = $from.node(depth).type.name;
-    if (name === "tableCell" || name === "tableHeader") return [$from.before(depth)];
-  }
-  return [];
-}
-
-export function clearTableCells(editor: Editor): boolean {
-  const positions = selectedCellPositions(editor);
-  const paragraph = editor.state.schema.nodes.paragraph;
-  if (!positions.length || !paragraph) return false;
-  const tr = editor.state.tr;
-  for (let i = positions.length - 1; i >= 0; i -= 1) {
-    const pos = positions[i]!;
-    const cell = tr.doc.nodeAt(pos);
-    if (!cell) continue;
-    tr.replaceWith(pos + 1, pos + cell.nodeSize - 1, paragraph.create());
-  }
-  editor.view.dispatch(tr.scrollIntoView());
-  editor.view.focus();
-  return true;
-}
-
-export function applyTableCellTone(editor: Editor, tone: TableCellTone | null): boolean {
-  const positions = selectedCellPositions(editor);
-  if (!positions.length) return false;
-  const tr = editor.state.tr;
-  for (const pos of positions) {
-    const cell = tr.doc.nodeAt(pos);
-    if (!cell) continue;
-    tr.setNodeMarkup(pos, undefined, { ...cell.attrs, backgroundColor: tone });
-  }
-  editor.view.dispatch(tr);
-  editor.view.focus();
-  return true;
-}
-
-export function applyTableCellAlignment(editor: Editor, align: TableCellAlignment): boolean {
-  const positions = selectedCellPositions(editor);
-  if (!positions.length) return false;
-  const tr = editor.state.tr;
-  for (const pos of positions) {
-    const cell = tr.doc.nodeAt(pos);
-    if (!cell) continue;
-    tr.setNodeMarkup(pos, undefined, { ...cell.attrs, textAlign: align });
-  }
-  editor.view.dispatch(tr);
-  editor.chain().focus().setTextAlign(align).run();
+  replaceTableNode(editor, ctx, nextRows);
+  selectTableRow(editor, tablePos, rowIndex);
   return true;
 }

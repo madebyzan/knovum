@@ -12,6 +12,11 @@ const props = defineProps<{
   disabled?: boolean;
 }>();
 
+const emit = defineEmits<{
+  enterBody: [];
+  focusTitle: [];
+}>();
+
 const { t } = useI18n();
 const tagEditor = useNodeInlineTags(() => props.node);
 const inputRef = useTemplateRef<HTMLInputElement>("inputRef");
@@ -79,21 +84,34 @@ async function commitTag(raw?: string) {
 
 function handleKeydown(event: KeyboardEvent) {
   if (event.isComposing) return;
-  if (event.key === "ArrowDown" && showDropdown.value) {
+  if (event.key === "ArrowDown") {
     event.preventDefault();
-    activeIndex.value = (activeIndex.value + 1) % dropdownItems.value.length;
+    if (showDropdown.value) {
+      activeIndex.value = (activeIndex.value + 1) % dropdownItems.value.length;
+    } else {
+      emit("enterBody");
+    }
     return;
   }
-  if (event.key === "ArrowUp" && showDropdown.value) {
-    event.preventDefault();
-    const len = dropdownItems.value.length;
-    activeIndex.value = (activeIndex.value - 1 + len) % len;
+  if (event.key === "ArrowUp") {
+    if (showDropdown.value) {
+      event.preventDefault();
+      const len = dropdownItems.value.length;
+      activeIndex.value = (activeIndex.value - 1 + len) % len;
+      return;
+    }
+    if (!tagEditor.draft.value) {
+      event.preventDefault();
+      emit("focusTitle");
+    }
     return;
   }
   if (event.key === "Enter" || event.key === ",") {
     event.preventDefault();
     const picked = showDropdown.value ? dropdownItems.value[activeIndex.value]?.label : undefined;
-    void commitTag(picked ?? trimmedDraft.value);
+    const value = picked ?? trimmedDraft.value;
+    if (value) void commitTag(value);
+    else if (event.key === "Enter") emit("enterBody");
     return;
   }
   if (event.key === "Backspace" && !tagEditor.draft.value && tagEditor.tags.value.length > 0) {
@@ -112,13 +130,17 @@ function handleBlur(event: FocusEvent) {
   if (next instanceof HTMLElement && next.dataset.tagOption !== undefined) return;
   focused.value = false;
 }
+
+defineExpose({
+  focus: () => inputRef.value?.focus(),
+});
 </script>
 
 <template>
   <div
     v-if="!disabled || tagEditor.tags.value.length > 0"
     data-testid="editor-tag-bar"
-    class="relative mt-2.5 flex flex-wrap items-center gap-1.5"
+    class="relative mt-2 flex flex-wrap items-center gap-1.5"
   >
     <span
       v-for="tag in tagEditor.tags.value"

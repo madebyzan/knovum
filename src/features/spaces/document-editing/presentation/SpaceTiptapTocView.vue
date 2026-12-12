@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ListTree, Trash2 } from "@lucide/vue";
+import { Trash2 } from "@lucide/vue";
 import { nodeViewProps, NodeViewWrapper } from "@tiptap/vue-3";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -48,13 +48,12 @@ function jumpToHeading(position: number) {
     data-type="table-of-contents"
     data-testid="tiptap-toc-block"
     contenteditable="false"
-    class="group relative my-4 rounded-panel border border-stroke-divider bg-surface-muted/45 px-4 py-3 select-none"
-    :class="selected && 'ring-2 ring-fg-accent/65 ring-offset-2 ring-offset-surface-canvas'"
+    class="group relative my-4 rounded-md py-1 select-none"
+    :class="selected && 'ring-2 ring-fg-accent/55 ring-offset-4 ring-offset-surface-canvas'"
   >
     <div class="mb-2 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-1.5 text-caption font-semibold text-fg-secondary">
-        <ListTree class="size-3.5 text-fg-tertiary" :stroke-width="1.7" />
-        <span>{{ t("spaces.richtext.toc.title") }}</span>
+      <div class="text-[0.9375rem] leading-[1.4] font-semibold tracking-[-0.01em] text-fg-primary">
+        {{ t("spaces.richtext.toc.title") }}
       </div>
       <button
         v-if="editor.isEditable"
@@ -69,21 +68,22 @@ function jumpToHeading(position: number) {
     </div>
 
     <ol v-if="headings.length" class="m-0 list-none space-y-0.5 p-0">
-      <li
-        v-for="heading in headings"
-        :key="heading.id"
-        :style="{ paddingLeft: `${(heading.level - minLevel) * 14}px` }"
-      >
+      <li v-for="heading in headings" :key="heading.id">
         <button
           type="button"
-          class="flex w-full items-center rounded-md px-2 py-1 text-left text-caption text-fg-secondary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+          class="group/item -mx-2 flex w-[calc(100%+1rem)] items-center rounded-md py-1.5 pr-2 text-left transition-colors duration-100 hover:bg-surface-control/80 focus-visible:outline-2 focus-visible:outline-stroke-focus"
+          :style="{ paddingLeft: `${8 + (heading.level - minLevel) * 20}px` }"
           @click="jumpToHeading(heading.position)"
         >
-          <span class="truncate">{{ heading.text }}</span>
+          <span
+            class="truncate text-[0.9375rem] leading-[1.45] text-fg-secondary underline decoration-stroke-strong decoration-1 underline-offset-[5px] transition-colors duration-100 group-hover/item:text-fg-primary group-hover/item:decoration-fg-secondary"
+          >
+            {{ heading.text }}
+          </span>
         </button>
       </li>
     </ol>
-    <p v-else class="m-0 text-caption text-fg-tertiary">
+    <p v-else class="m-0 py-1 text-caption text-fg-tertiary">
       {{ t("spaces.richtext.toc.empty") }}
     </p>
   </NodeViewWrapper>
