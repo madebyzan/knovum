@@ -1,4 +1,4 @@
-import { inject, onScopeDispose, watch, type Ref } from "vue";
+import { inject, onScopeDispose, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasPoint, CanvasViewport } from "../../../canvas/core/contracts/canvas-editor-port";
 import { canvasOverlayCameraKey } from "../../../canvas/konva/canvas-overlay-camera";
@@ -11,7 +11,7 @@ import { getCanvasEditorSession } from "../../../session/canvas/editor-session";
  * jitter when hovering interactive controls, icons, and chips inside the surface.
  */
 export function useCanvasScreenAnchor(
-  element: Readonly<Ref<HTMLElement | null>>,
+  element: MaybeRefOrGetter<HTMLElement | null>,
   anchor: () => CanvasPoint,
   offsetY: number,
 ) {
@@ -23,7 +23,7 @@ export function useCanvasScreenAnchor(
   }
 
   function apply(viewport = currentViewport()) {
-    const target = element.value;
+    const target = toValue(element);
     if (!target || !viewport) return;
     const point = anchor();
     const left = Math.round(viewport.x + point.x * viewport.zoom - target.offsetWidth / 2);
@@ -42,7 +42,7 @@ export function useCanvasScreenAnchor(
   watch(
     () => {
       const point = anchor();
-      return [element.value, point.x, point.y] as const;
+      return [toValue(element), point.x, point.y] as const;
     },
     () => apply(),
     { flush: "post", immediate: true },

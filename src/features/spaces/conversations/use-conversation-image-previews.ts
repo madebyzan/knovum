@@ -1,5 +1,5 @@
 import { readFile } from "@tauri-apps/plugin-fs";
-import { shallowRef, watch, type Ref } from "vue";
+import { shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { ConversationAttachment } from "../../../shared/contracts/generated/spaces/ConversationAttachment";
 
@@ -33,11 +33,13 @@ async function createPreview(path: string) {
   }
 }
 
-export function useConversationImagePreviews(attachments: Readonly<Ref<ConversationAttachment[]>>) {
+export function useConversationImagePreviews(
+  attachments: MaybeRefOrGetter<readonly ConversationAttachment[]>,
+) {
   const previewUrlByAttachmentKey = shallowRef(new Map<string, string>());
 
   watch(
-    attachments,
+    () => toValue(attachments),
     (items, _, onCleanup) => {
       let active = true;
       onCleanup(() => (active = false));

@@ -1,6 +1,6 @@
 import { onKeyStroke, useElementSize, useEventListener } from "@vueuse/core";
 import { clamp } from "es-toolkit";
-import { computed, shallowRef, watch, type Ref } from "vue";
+import { computed, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import {
   ComparisonFrame,
@@ -22,7 +22,7 @@ function isShortcutTargetIgnored(event: KeyboardEvent) {
 }
 
 export function useImageComparisonStage(options: {
-  readonly stage: Readonly<Ref<HTMLElement | null>>;
+  readonly stage: MaybeRefOrGetter<HTMLElement | null>;
   readonly mode: () => ComparisonMode;
   readonly holdOriginal: () => boolean;
 }) {
@@ -95,7 +95,7 @@ export function useImageComparisonStage(options: {
 
   function panePoint(event: MouseEvent) {
     const target =
-      (event.target as Element | null)?.closest("[data-comparison-pane]") ?? options.stage.value!;
+      (event.target as Element | null)?.closest("[data-comparison-pane]") ?? toValue(options.stage)!;
     const box = target.getBoundingClientRect();
     return { x: event.clientX - box.left, y: event.clientY - box.top };
   }
@@ -106,13 +106,14 @@ export function useImageComparisonStage(options: {
       options.mode() === "split" && Boolean((event.target as Element).closest("[data-comparison-divider]"));
     dragging.value = hitDivider ? "split" : "pan";
     last = { x: event.clientX, y: event.clientY };
-    options.stage.value?.setPointerCapture(event.pointerId);
+    toValue(options.stage)?.setPointerCapture(event.pointerId);
     if (hitDivider) move(event);
   }
 
   function move(event: PointerEvent) {
-    if (dragging.value === "split" && options.stage.value && width.value > 0) {
-      const box = options.stage.value.getBoundingClientRect();
+    const stageElement = toValue(options.stage);
+    if (dragging.value === "split" && stageElement && width.value > 0) {
+      const box = stageElement.getBoundingClientRect();
       split.value = clamp((event.clientX - box.left) / width.value, 0, 1);
     } else if (dragging.value === "pan" && frame.value && view.value) {
       view.value = frame.value.panned(view.value, event.clientX - last.x, event.clientY - last.y);

@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, shallowRef, type Ref } from "vue";
+import { onBeforeUnmount, onMounted, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 import { toast } from "vue-sonner";
 
 import { isFileDropInside, listenForFileDrops } from "../../../../foundation/desktop/file-drop";
@@ -16,7 +16,7 @@ interface ConversationFileDropOptions {
  * listener lives as long as the composer.
  */
 export function useConversationFileDrop(
-  zone: Readonly<Ref<HTMLElement | null>>,
+  zone: MaybeRefOrGetter<HTMLElement | null>,
   options: ConversationFileDropOptions,
 ) {
   const hovering = shallowRef(false);
@@ -26,11 +26,11 @@ export function useConversationFileDrop(
       .attach(
         listenForFileDrops({
           hover(active, position) {
-            hovering.value = active && !options.blocked() && isFileDropInside(zone.value, position);
+            hovering.value = active && !options.blocked() && isFileDropInside(toValue(zone), position);
           },
           drop({ paths, position }) {
             hovering.value = false;
-            if (paths.length && !options.blocked() && isFileDropInside(zone.value, position))
+            if (paths.length && !options.blocked() && isFileDropInside(toValue(zone), position))
               options.drop(paths);
           },
         }),

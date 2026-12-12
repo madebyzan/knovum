@@ -1,4 +1,4 @@
-import { computed, type Ref } from "vue";
+import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasSelectionProductState } from "../../canvas/host/presentation/selection/selection-product-state";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
@@ -15,20 +15,22 @@ import { useExportRun } from "../use-export-run";
  * writes the one that was chosen into a destination the person picks.
  */
 export function useCanvasSelectionExport(
-  state: Readonly<Ref<CanvasSelectionProductState>>,
-  selectedNodes: Readonly<Ref<SpaceCanvasNode[]>>,
+  state: MaybeRefOrGetter<CanvasSelectionProductState>,
+  selectedNodes: MaybeRefOrGetter<readonly SpaceCanvasNode[]>,
 ) {
   const store = useSpaceStore();
   const runExport = useExportRun();
 
   const target = computed<ExportTarget | undefined>(() => {
     const spaceId = store.activeSpaceId;
-    const sectionId = state.value.section?.id;
-    const content = [...state.value.content];
+    const currentState = toValue(state);
+    const nodes = toValue(selectedNodes);
+    const sectionId = currentState.section?.id;
+    const content = [...currentState.content];
     const batch = spaceId && content.length ? selectionExportTarget(spaceId, content) : undefined;
     if (sectionId) return sectionTarget(sectionId, batch);
-    if (content.length > 1 || selectedNodes.value.length !== 1) return batch;
-    const node = selectedNodes.value.length === 1 ? selectedNodes.value[0] : undefined;
+    if (content.length > 1 || nodes.length !== 1) return batch;
+    const node = nodes.length === 1 ? nodes[0] : undefined;
     if (!spaceId || !node) return undefined;
     return {
       key: `node:${spaceId}:${node.id}`,

@@ -1,6 +1,6 @@
 import { useTextSelection } from "@vueuse/core";
 import { uniq } from "es-toolkit";
-import { computed, type ShallowRef } from "vue";
+import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
 import type { AnswerPassage } from "../../model/conversations/answer-capture";
 import { extractReaderRangeText, rangeCoversPoint } from "../../model/reading/reader-location-resolvers";
@@ -12,20 +12,21 @@ const BAR_HALF_WIDTH = 72;
  * The passage a person selected inside one answer, and where its bar goes. Positions are relative
  * to `container`, which scrolls with the selection, so the bar stays on the text.
  */
-export function useAnswerSelection(container: Readonly<ShallowRef<HTMLElement | null>>) {
+export function useAnswerSelection(container: MaybeRefOrGetter<HTMLElement | null>) {
   const { selection, ranges } = useTextSelection();
   const range = computed(() => {
     const [candidate] = ranges.value;
-    const host = container.value;
+    const host = toValue(container);
     return candidate && !candidate.collapsed && host?.contains(candidate.commonAncestorContainer)
       ? candidate
       : undefined;
   });
-  const passage = computed(() =>
-    range.value && container.value ? rangePassage(range.value, container.value) : undefined,
-  );
+  const passage = computed(() => {
+    const host = toValue(container);
+    return range.value && host ? rangePassage(range.value, host) : undefined;
+  });
   const anchor = computed(() => {
-    const host = container.value;
+    const host = toValue(container);
     if (!range.value || !passage.value || !host) return undefined;
     const box = range.value.getBoundingClientRect();
     const frame = host.getBoundingClientRect();

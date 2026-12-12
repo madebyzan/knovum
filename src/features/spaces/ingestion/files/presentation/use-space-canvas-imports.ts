@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, shallowRef, watch, type Ref } from "vue";
+import { onBeforeUnmount, onMounted, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { isFileDropInside, listenForFileDrops } from "../../../../../foundation/desktop/file-drop";
@@ -24,7 +24,7 @@ import { importSpaceBatch, type SpaceImportBatchOutcome } from "../import-batch"
 import { spaceImportContext } from "../import-context";
 import { noteFromPlainText } from "../text-import";
 
-export function useSpaceCanvasImports(dropTarget: Readonly<Ref<HTMLElement | null>>) {
+export function useSpaceCanvasImports(dropTarget: MaybeRefOrGetter<HTMLElement | null>) {
   const store = useSpaceStore();
   const editorSession = getCanvasEditorSession();
   const { t } = useI18n();
@@ -141,12 +141,12 @@ export function useSpaceCanvasImports(dropTarget: Readonly<Ref<HTMLElement | nul
         listenForFileDrops({
           hover(active, position) {
             fileHover.value =
-              active && operations.allows("create") && isFileDropInside(dropTarget.value, position);
+              active && operations.allows("create") && isFileDropInside(toValue(dropTarget), position);
             fileHoverPosition.value = fileHover.value ? position : undefined;
           },
           async drop(payload) {
             if (!operations.allows("create")) return;
-            if (!isFileDropInside(dropTarget.value, payload.position)) return;
+            if (!isFileDropInside(toValue(dropTarget), payload.position)) return;
             const editor = editorSession.activeEditor.value;
             if (!editor) return;
             await importDroppedFiles(payload, editor.screenToCanvasPoint(payload.position)).catch(

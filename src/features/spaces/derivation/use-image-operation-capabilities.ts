@@ -1,13 +1,13 @@
 import { queryOptions, useQuery } from "@tanstack/vue-query";
-import type { Ref } from "vue";
+import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
 import { getImageOperationCapabilities } from "./image-operation";
 
-function capabilityQuery<T>(key: string, queryFn: () => Promise<T>, open: Readonly<Ref<boolean>>) {
+function capabilityQuery<T>(key: string, queryFn: () => Promise<T>, open: MaybeRefOrGetter<boolean>) {
   return queryOptions({
     queryKey: ["spaces", key] as const,
     queryFn,
-    enabled: open,
+    enabled: computed(() => toValue(open)),
     staleTime: 0,
     retry: false,
     refetchOnWindowFocus: false,
@@ -15,6 +15,6 @@ function capabilityQuery<T>(key: string, queryFn: () => Promise<T>, open: Readon
   });
 }
 
-export function useImageOperationCapabilities(open: Readonly<Ref<boolean>>) {
+export function useImageOperationCapabilities(open: MaybeRefOrGetter<boolean>) {
   return useQuery(capabilityQuery("image-operation-capabilities", getImageOperationCapabilities, open));
 }
