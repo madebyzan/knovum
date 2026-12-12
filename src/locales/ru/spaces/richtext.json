@@ -198,7 +198,20 @@
     "color": "Color",
     "clearColor": "Clear color",
     "alignment": "Alignment",
-    "clearContents": "Clear contents"
+    "clearContents": "Clear contents",
+    "duplicateRow": "Дублировать строку",
+    "duplicateColumn": "Дублировать столбец",
+    "clearRowContents": "Очистить строку",
+    "clearColumnContents": "Очистить столбец",
+    "tones": {
+      "gray": "Серый",
+      "yellow": "Жёлтый",
+      "green": "Зелёный",
+      "blue": "Синий",
+      "purple": "Фиолетовый",
+      "pink": "Розовый",
+      "red": "Красный"
+    }
   },
   "statistics": {
     "words": "{count} слово | {count} слова | {count} слов",
