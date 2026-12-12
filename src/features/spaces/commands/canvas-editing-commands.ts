@@ -103,6 +103,7 @@ export function createCanvasEditingCommands(options: CanvasEditingCommandOptions
       id: "spaces.delete-selection",
       title: options.labels.deleteSelection,
       shortcut: platform() === "macos" ? "Backspace" : "Delete",
+      keybindings: ["Backspace", "Delete"],
       category: "editing",
       availability: () => availableWhen(options.hasSelection(), "no_selection"),
       run: () => runEditorMutation(() => editor()?.deleteSelection()),

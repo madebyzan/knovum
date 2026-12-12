@@ -42,6 +42,12 @@ describe("canvas editing commands", () => {
     await copy.run();
     expect(copySelection).toHaveBeenCalledOnce();
   });
+
+  it("binds both Backspace and Delete for selection deletion while keeping platform display shortcut", () => {
+    const deleteSelection = command(createCanvasEditingCommands(options(true)), "spaces.delete-selection");
+    expect(deleteSelection.shortcut).toBe("Backspace");
+    expect(deleteSelection.keybindings).toEqual(["Backspace", "Delete"]);
+  });
 });
 
 function options(hasSelection: boolean): Parameters<typeof createCanvasEditingCommands>[0] {

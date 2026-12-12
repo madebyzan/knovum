@@ -1,6 +1,6 @@
 import { error as logError } from "@tauri-apps/plugin-log";
 import { defineAsyncComponent } from "vue";
-import { createRouter, createWebHashHistory } from "vue-router";
+import { createMemoryHistory, createRouter } from "vue-router";
 import { toast } from "vue-sonner";
 
 import { normalizeSettingsPaneQuery } from "../features/settings/settings-route";
@@ -17,7 +17,7 @@ const extensionsComponent = defineAsyncComponent(
 );
 
 export const router = createRouter({
-  history: createWebHashHistory(),
+  history: createMemoryHistory(),
   routes: [
     { path: "/", redirect: "/spaces" },
     {
