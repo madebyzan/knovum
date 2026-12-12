@@ -3,7 +3,6 @@ import { Highlight } from "@tiptap/extension-highlight";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { Subscript } from "@tiptap/extension-subscript";
 import { Superscript } from "@tiptap/extension-superscript";
-import { TableKit } from "@tiptap/extension-table";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { Color, FontSize, TextStyle } from "@tiptap/extension-text-style";
 import { Typography } from "@tiptap/extension-typography";
@@ -17,6 +16,8 @@ import { createEditorialSplitExtension } from "./tiptap-editorial-split";
 import { createImageGroupExtension } from "./tiptap-image-group";
 import { createSpaceImageExtension } from "./tiptap-images";
 import { createSpaceMathExtensions, type MathEditTarget } from "./tiptap-math";
+import { createSpaceTableExtensions } from "./tiptap-table-schema";
+import { createTableOfContentsExtension } from "./tiptap-toc";
 import { createWikiLinkExtension, type WikiLinkSchemaResolvers } from "./tiptap-wikilink";
 
 export interface SpaceTiptapNodeViews {
@@ -25,6 +26,7 @@ export interface SpaceTiptapNodeViews {
   readonly editorialSplit?: Component;
   readonly image?: Component;
   readonly imageGroup?: Component;
+  readonly tableOfContents?: Component;
   readonly wikiLink?: Component;
 }
 
@@ -61,6 +63,7 @@ export function createRichTextSchemaExtensions(options: RichTextSchemaOptions) {
     createSpaceImageExtension(options.interactiveSurface, options.nodeViews?.image),
     createEditorialSplitExtension(options.interactiveSurface, options.nodeViews?.editorialSplit),
     createImageGroupExtension(options.interactiveSurface, options.nodeViews?.imageGroup),
+    createTableOfContentsExtension(options.interactiveSurface, options.nodeViews?.tableOfContents),
     createWikiLinkExtension(
       options.interactiveSurface,
       options.nodeViews?.wikiLink,
@@ -73,11 +76,7 @@ export function createRichTextSchemaExtensions(options: RichTextSchemaOptions) {
     FontSize,
     TextAlign.configure({ types: ["heading", "paragraph"] }),
     Typography,
-    TableKit.configure(
-      options.interactiveSurface
-        ? { table: { resizable: true, lastColumnResizable: false, cellMinWidth: 72 } }
-        : {},
-    ),
+    ...createSpaceTableExtensions(options.interactiveSurface),
   ];
 }
 
