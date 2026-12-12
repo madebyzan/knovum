@@ -64,19 +64,31 @@ export const useTaskStore = defineStore("tasks", () => {
     remove(taskId);
   }
 
-  async function dismissAll(taskIds: readonly string[]) {
+  function dismissLocal(taskIds: readonly string[]) {
     if (!taskIds.length) return;
-    const remaining = await observation.dismissBatch(taskIds);
-    if (!remaining.length) return;
     const byId = new Map(tasks.value.map((task) => [task.id, task]));
     const removable = new Set<string>();
-    for (const taskId of remaining) {
+    for (const taskId of taskIds) {
       const task = byId.get(taskId);
       if (!task) continue;
       if (task.durable && task.status !== "succeeded" && task.status !== "cancelled") continue;
       removable.add(taskId);
     }
     removeMany(removable);
+  }
+
+  async function dismissAll(taskIds: readonly string[]) {
+    if (!taskIds.length) return;
+    const observedIds: string[] = [];
+    const localIds: string[] = [];
+    for (const taskId of taskIds) {
+      if (observation.handlesDismiss(taskId)) observedIds.push(taskId);
+      else localIds.push(taskId);
+    }
+    dismissLocal(localIds);
+    if (!observedIds.length) return;
+    const remaining = await observation.dismissBatch(observedIds);
+    dismissLocal(remaining);
   }
 
   async function cancelAll(taskIds: readonly string[]) {
