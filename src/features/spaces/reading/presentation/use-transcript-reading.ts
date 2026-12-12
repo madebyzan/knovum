@@ -9,12 +9,15 @@ import { buildSpeakerMap } from "../../media/speaker-display";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceAudioPayload, SpaceVideoPayload } from "../../model/nodes/node-payload";
+import type { ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
 import { useTranscriptVirtualizer } from "./use-transcript-virtualizer";
 
 export interface TranscriptReadingOptions {
   getNode: () => SpaceCanvasNode<SpaceVideoPayload | SpaceAudioPayload>;
   getLocator: () => KnowledgeLocator | undefined;
   getQuote: () => string | undefined;
+  getViewState?: () => Extract<ReaderViewState, { kind: "media" }> | undefined;
+  shouldAutoplay?: () => boolean;
   scroller: MaybeRefOrGetter<HTMLDivElement | null>;
   seekPlayer: (startMs: number, autoplay: boolean) => void;
 }
@@ -93,14 +96,22 @@ export function useTranscriptReading(options: TranscriptReadingOptions) {
   function jumpToChapter(id: string) {
     const startMs = Number(id);
     if (!Number.isFinite(startMs)) return;
-    seekTo(startMs);
+    seekTo(startMs, true);
     const target = visibleSegments.value.find((segment) => segment.endMs > startMs);
     if (target) virtualizer.scrollToSegment(target.startMs, "start");
   }
 
   function locateCurrent() {
+    const viewState = options.getViewState?.();
+    if (viewState) {
+      if (viewState.autoFollow !== undefined) autoFollow.value = viewState.autoFollow;
+      seekTo(viewState.currentMs, false);
+      return;
+    }
     const locator = options.getLocator();
-    if (locator?.location.kind === "media") seekTo(locator.location.startMs, true);
+    if (locator?.location.kind === "media") {
+      seekTo(locator.location.startMs, options.shouldAutoplay?.() ?? false);
+    }
     if (locator || options.getQuote()) scrollToHighlighted();
   }
 

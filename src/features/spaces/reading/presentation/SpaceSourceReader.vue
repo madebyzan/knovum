@@ -1,249 +1,237 @@
 <script setup lang="ts">
 import { FilePlus2, StickyNote } from "@lucide/vue";
 import { useElementSize } from "@vueuse/core";
-import { computed, provide, shallowRef, useTemplateRef, watch } from "vue";
+import { SplitterGroup, SplitterPanel } from "reka-ui";
+import { computed, shallowRef, useTemplateRef } from "vue";
 
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
-import { usePointerDrag } from "../../../../shared/ui/use-pointer-drag";
-import type { KnowledgeLocation } from "../../model/knowledge/schema/chunk";
-import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
+import UiSplitterHandle from "../../../../shared/ui/UiSplitterHandle.vue";
+import type { ReaderLocationSnapshot, ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
 import {
-  resolveChunkRangeLocation,
-  resolveMediaRangeLocation,
-  resolvePdfRangeLocation,
-  resolveProseRangeLocation,
-  resolveSlideRangeLocation,
-  resolveWebsiteRangeLocation,
-} from "../../model/reading/reader-location-resolvers";
-import { openSpaceNode } from "../../session/canvas/selection-actions";
-import {
-  buildSourceReaderLocator,
-  classifyReadableSource,
-  defaultSourceLocation,
+  REFERENCE_PANEL_WIDTH_MAX,
+  REFERENCE_PANEL_WIDTH_MIN,
+  REFERENCE_SPLIT_MIN_WIDTH_PX,
   type SourceReaderHost,
+  type SourceReaderRequest,
   type SourceReadingTarget,
 } from "../../session/source-reader-target";
-import { isSpreadsheetPayload } from "../spreadsheet-sheet-projection";
-import { useNodeAnnotations } from "../use-node-annotations";
 import { useReadingChunks } from "../use-reading-chunks";
-import { SOURCE_READER_NAVIGATE_KEY } from "./source-reader-navigation";
-import SpaceReaderInfoSurface from "./SpaceReaderInfoSurface.vue";
+import SpaceReaderInspectorSheet from "./SpaceReaderInspectorSheet.vue";
 import SpaceReaderSelectionBar from "./SpaceReaderSelectionBar.vue";
+import SpaceReferenceBreadcrumb from "./SpaceReferenceBreadcrumb.vue";
+import SpaceReferenceReader from "./SpaceReferenceReader.vue";
 import SpaceSourceReaderHeader from "./SpaceSourceReaderHeader.vue";
 import SpaceSourceReaderSurface from "./SpaceSourceReaderSurface.vue";
-import { useReaderCapture, type ReaderDropTarget } from "./use-reader-capture";
-import {
-  useReaderSelection,
-  type SourceReaderPassage,
-  type SurfaceSelectionState,
-} from "./use-reader-selection";
+import { useReaderPrimaryInteractions } from "./use-reader-primary-interactions";
 import { useSourceReaderState } from "./use-source-reader-state";
 
 const props = withDefaults(
-  defineProps<{ host?: SourceReaderHost; target?: SourceReadingTarget | undefined }>(),
+  defineProps<{
+    host?: SourceReaderHost;
+    target?: SourceReadingTarget | undefined;
+    history?: readonly ReaderLocationSnapshot[] | undefined;
+    historyIndex?: number | undefined;
+    canSplitReference?: boolean | undefined;
+  }>(),
   { host: "canvas" },
 );
-const emit = defineEmits<{ close: []; navigate: [nodeId: string] }>();
+const emit = defineEmits<{
+  close: [];
+  navigate: [nodeId: string];
+  openReference: [request: SourceReaderRequest];
+  stepHistory: [delta: -1 | 1];
+  jumpHistory: [index: number];
+  captureViewState: [viewState: ReaderViewState];
+}>();
+
 const isCanvasHost = props.host === "canvas";
-const reader = useSourceReaderState(
-  props.host,
-  computed(() => props.target),
-  () => emit("close"),
-);
-provide(SOURCE_READER_NAVIGATE_KEY, (target: SpaceCanvasNode) => {
-  if (!isCanvasHost) {
-    emit("navigate", target.id);
-    return;
-  }
-  if (classifyReadableSource(target.data)) {
-    reader.store.openSource({
-      nodeId: target.id,
-      nodeTitle: target.data.title,
-      locator: buildSourceReaderLocator(target.data, defaultSourceLocation(target.data)),
-    });
-    return;
-  }
-  void openSpaceNode(target);
-});
-const body = useTemplateRef<HTMLElement>("body");
-const { width: bodyWidth } = useElementSize(body);
-const currentPdfPage = shallowRef(1);
+const readerRoot = useTemplateRef<HTMLElement>("readerRoot");
+const primaryBody = useTemplateRef<HTMLElement>("body");
+const { width: readerWidthPx } = useElementSize(readerRoot);
+const { width: bodyWidthPx } = useElementSize(primaryBody);
 const headerMenuOpen = shallowRef(false);
-const surfaceSelection = shallowRef<SurfaceSelectionState>();
+
+const reader = useSourceReaderState({
+  host: props.host,
+  body: primaryBody,
+  scopedTarget: () => props.target,
+  scopedHistory: () =>
+    props.history && props.historyIndex !== undefined
+      ? { canBack: props.historyIndex > 0, canForward: props.historyIndex < props.history.length - 1 }
+      : undefined,
+  onClose: () => emit("close"),
+  onNavigate: (nodeId) => emit("navigate", nodeId),
+  onOpenReference: (request) => emit("openReference", request),
+  onStepHistory: (delta) => emit("stepHistory", delta),
+  onJumpHistory: (index) => emit("jumpHistory", index),
+  onCaptureViewState: (viewState) => emit("captureViewState", viewState),
+});
+
+const isSplitWide = computed(
+  () => props.canSplitReference ?? readerWidthPx.value >= REFERENCE_SPLIT_MIN_WIDTH_PX,
+);
 const readingChunks = useReadingChunks(
   () => reader.store.activeSpaceId,
   reader.sourceNode,
   computed(() => (reader.readMounted.value ? reader.readerKind.value : undefined)),
 );
-
-function resolveLocation(range: Range, host: HTMLElement): KnowledgeLocation | undefined {
-  const kind = reader.readerKind.value;
-  const node = reader.sourceNode.value;
-  if (!kind || !node) return undefined;
-  if (kind === "pdf") return resolvePdfRangeLocation(range, currentPdfPage.value);
-  if (kind === "slides") return resolveSlideRangeLocation(range);
-  if (kind === "website") return resolveWebsiteRangeLocation(range);
-  if (kind === "media") return resolveMediaRangeLocation(range, host);
-  if (kind === "markdown" || kind === "note") return resolveProseRangeLocation(range, kind);
-  return resolveChunkRangeLocation(range, readingChunks.chunks.value, defaultSourceLocation(node.data));
-}
-
-const selection = useReaderSelection(body, resolveLocation);
-const capture = useReaderCapture(reader.sourceNode);
-const annotations = useNodeAnnotations(reader.sourceNode);
-const canAnnotate = computed(
-  () =>
-    reader.readerKind.value === "pdf" ||
-    Boolean(reader.sourceNode.value && isSpreadsheetPayload(reader.sourceNode.value.data)),
-);
-const activePassage = computed(() => surfaceSelection.value?.passage ?? selection.passage.value);
-const activeAnchor = computed(() => surfaceSelection.value?.anchor ?? selection.anchor.value);
-
-function clearAllSelections() {
-  selection.clear();
-  surfaceSelection.value?.clear?.();
-  surfaceSelection.value = undefined;
-}
-
-watch([() => reader.sourceNode.value?.id, () => reader.target.value?.nonce, reader.activePane], () => {
-  clearAllSelections();
-  currentPdfPage.value = 1;
+const interactions = useReaderPrimaryInteractions({
+  isCanvasHost,
+  body: primaryBody,
+  sourceNode: reader.sourceNode,
+  readerKind: reader.readerKind,
+  target: reader.target,
+  activePane: reader.activePane,
+  chunks: readingChunks.chunks,
 });
-
-const drag = usePointerDrag<SourceReaderPassage, ReaderDropTarget>({
-  targetAt: capture.dropTargetAt,
-  tap: clearAllSelections,
-  drop: (passage, dropTarget) => {
-    clearAllSelections();
-    return dropTarget.kind === "append"
-      ? capture.appendToNode(passage, dropTarget.nodeId)
-      : capture.createNote(passage, dropTarget.point);
-  },
-});
-
-function onMouseDown(event: MouseEvent) {
-  if (!isCanvasHost) return;
-  const passage = selection.passage.value;
-  if (passage && selection.covers({ x: event.clientX, y: event.clientY })) drag.start(event, passage);
-}
-
-async function runAction(action: (passage: SourceReaderPassage) => unknown) {
-  const passage = activePassage.value;
-  clearAllSelections();
-  if (passage) await action(passage);
-}
 </script>
 
 <template>
   <aside
     v-if="reader.sourceNode.value"
+    ref="readerRoot"
     data-source-reader
     data-bare-key-scope
     :data-reader-host="host"
     :data-reader-kind="reader.readerKind.value ?? 'info'"
     :data-reader-pane="reader.activePane.value"
     :data-reader-focus="isCanvasHost && reader.store.readerFocusMode ? '' : undefined"
-    class="flex h-full min-h-0 min-w-0 flex-col bg-surface-panel"
+    class="relative flex h-full min-h-0 min-w-0 flex-col bg-surface-panel"
     :class="isCanvasHost && !reader.store.readerFocusMode && 'border-r border-(--knovum-window-border-color)'"
+    @keydown.escape="reader.closeInspectorSheet"
   >
-    <SpaceSourceReaderHeader
-      v-model:menu-open="headerMenuOpen"
-      :node="reader.sourceNode.value"
-      :host="host"
-      :pane="reader.activePane.value"
-      :readable="Boolean(reader.readerKind.value)"
-      :can-back="reader.canBack.value"
-      :can-forward="reader.canForward.value"
-      :follows-selection="reader.store.readingFollowsSelection"
-      :focus-mode="isCanvasHost && reader.store.readerFocusMode"
-      :locator="reader.target.value?.locator"
-      @update:pane="reader.store.setReadingPane"
-      @step-history="reader.store.stepReadingHistory"
-      @toggle-follow="reader.store.readingFollowsSelection = !reader.store.readingFollowsSelection"
-      @toggle-focus-mode="reader.store.toggleReaderFocusMode()"
-      @close="reader.close()"
-    />
-    <div
-      ref="body"
-      data-reader-body
-      class="relative min-h-0 flex-1 overflow-hidden select-text"
-      @mousedown="onMouseDown"
-      @contextmenu="selection.onContextMenu"
-    >
-      <SpaceReaderSelectionBar
-        v-if="isCanvasHost && reader.activePane.value === 'read' && activeAnchor && !drag.drag.value"
-        :anchor="activeAnchor"
-        :container-width="bodyWidth"
-        :can-save="capture.canSave.value"
-        :can-annotate="canAnnotate"
-        :selected-append-target="capture.selectedAppendTarget.value"
-        :existing-note-targets="capture.existingNoteTargets.value"
-        @create-note="runAction((passage) => capture.createNote(passage))"
-        @create-evidence="runAction((passage) => capture.createEvidence(passage))"
-        @highlight="
-          (color) =>
-            runAction((passage) =>
-              annotations.createAnnotation({
-                kind: 'highlight',
-                location: passage.location,
-                quote: passage.text,
-                style: { color },
-              }),
-            )
-        "
-        @comment="
-          (commentText, color) =>
-            runAction((passage) =>
-              annotations.createAnnotation({
-                kind: 'comment',
-                location: passage.location,
-                quote: passage.text,
-                body: commentText,
-                style: { color },
-              }),
-            )
-        "
-        @append="(targetId) => runAction((passage) => capture.appendToNode(passage, targetId))"
-        @ask="runAction((passage) => capture.askAboutPassage(passage))"
-        @copy="runAction((passage) => capture.copyPassage(passage))"
-      />
-      <div
-        v-if="reader.readerKind.value && reader.readMounted.value"
-        class="absolute inset-0 isolate z-0 flex flex-col overflow-hidden"
-        :class="reader.activePane.value !== 'read' && 'pointer-events-none invisible'"
-        :inert="reader.activePane.value !== 'read'"
+    <SplitterGroup direction="horizontal" class="relative flex min-h-0 flex-1 outline-none">
+      <SplitterPanel
+        id="primary-reader"
+        :order="1"
+        :min-size="36"
+        class="flex min-h-0 min-w-0 flex-1 flex-col"
       >
-        <SpaceSourceReaderSurface
+        <SpaceSourceReaderHeader
+          v-model:menu-open="headerMenuOpen"
           :node="reader.sourceNode.value"
-          :kind="reader.readerKind.value"
-          :chunks="readingChunks.chunks.value"
-          :loading="readingChunks.loading.value"
-          :recognized-pdf-pages="readingChunks.recognizedPdfPages.value"
-          :recognized-text="readingChunks.recognizedText"
+          :host="host"
+          :pane="reader.activePane.value"
+          :readable="Boolean(reader.readerKind.value)"
+          :can-back="reader.canBack.value"
+          :can-forward="reader.canForward.value"
+          :follows-selection="reader.store.readingFollowsSelection"
+          :focus-mode="isCanvasHost && reader.store.readerFocusMode"
           :locator="reader.target.value?.locator"
-          :locate-nonce="reader.target.value?.nonce"
-          :quote="reader.targetQuote.value"
-          :visible="reader.activePane.value === 'read' && !headerMenuOpen"
-          @pdf-page-change="currentPdfPage = $event"
-          @surface-selection="surfaceSelection = $event"
+          @update:pane="reader.store.setReadingPane"
+          @step-history="reader.stepHistory"
+          @toggle-follow="reader.store.readingFollowsSelection = !reader.store.readingFollowsSelection"
+          @toggle-focus-mode="reader.store.toggleReaderFocusMode()"
+          @close="reader.close()"
         />
-      </div>
-      <SpaceReaderInfoSurface
-        v-if="reader.activePane.value === 'info'"
-        class="absolute inset-0 z-10"
-        :node="reader.sourceNode.value"
+        <SpaceReferenceBreadcrumb
+          v-if="!isCanvasHost && history && history.length > 1 && historyIndex !== undefined"
+          :entries="history"
+          :active-index="historyIndex"
+          @jump="reader.jumpDocumentHistory"
+        />
+        <div
+          ref="body"
+          data-reader-body
+          tabindex="-1"
+          class="relative min-h-0 flex-1 overflow-hidden outline-none select-text"
+          @mousedown="interactions.onMouseDown"
+          @contextmenu="interactions.selection.onContextMenu"
+        >
+          <SpaceReaderSelectionBar
+            v-if="
+              isCanvasHost &&
+              reader.activePane.value === 'read' &&
+              interactions.activeAnchor.value &&
+              !interactions.drag.drag.value
+            "
+            :anchor="interactions.activeAnchor.value"
+            :container-width="bodyWidthPx"
+            :can-save="interactions.capture.canSave.value"
+            :can-annotate="interactions.canAnnotate.value"
+            :selected-append-target="interactions.capture.selectedAppendTarget.value"
+            :existing-note-targets="interactions.capture.existingNoteTargets.value"
+            @create-note="interactions.createNotePassage"
+            @create-evidence="interactions.createEvidencePassage"
+            @highlight="interactions.highlightPassage"
+            @comment="interactions.commentPassage"
+            @append="interactions.appendPassage"
+            @ask="interactions.askAboutPassage"
+            @copy="interactions.copyPassage"
+          />
+          <div
+            v-if="reader.readerKind.value && reader.readMounted.value"
+            class="absolute inset-0 isolate z-0 flex flex-col overflow-hidden"
+          >
+            <SpaceSourceReaderSurface
+              :node="reader.sourceNode.value"
+              :kind="reader.readerKind.value"
+              :chunks="readingChunks.chunks.value"
+              :loading="readingChunks.loading.value"
+              :recognized-pdf-pages="readingChunks.recognizedPdfPages.value"
+              :recognized-text="readingChunks.recognizedText"
+              :locator="reader.target.value?.locator"
+              :locate-nonce="reader.target.value?.nonce"
+              :quote="reader.targetQuote.value"
+              :view-state="reader.target.value?.viewState"
+              :autoplay="Boolean(reader.target.value?.autoplay)"
+              :visible="!reader.inspectorSheetOpen.value && !headerMenuOpen"
+              @pdf-page-change="interactions.currentPdfPage.value = $event"
+              @surface-selection="interactions.surfaceSelection.value = $event"
+            />
+          </div>
+          <SpaceReaderInspectorSheet
+            :node="reader.sourceNode.value"
+            :open="reader.inspectorSheetOpen.value"
+            :readable="Boolean(reader.readerKind.value)"
+            @close="reader.closeInspectorSheet"
+          />
+        </div>
+      </SplitterPanel>
+
+      <template v-if="reader.hasReference.value && isSplitWide">
+        <UiSplitterHandle />
+        <SplitterPanel
+          id="reference-reader"
+          :order="2"
+          :min-size="REFERENCE_PANEL_WIDTH_MIN"
+          :default-size="reader.store.referenceWidth"
+          :max-size="REFERENCE_PANEL_WIDTH_MAX"
+          class="flex min-h-0 min-w-0 flex-col"
+          @resize="reader.store.setReferenceWidth"
+        >
+          <SpaceReferenceReader
+            :primary-title="reader.sourceNode.value.data.title"
+            @focus-primary-from-loop="reader.focusPrimaryFromLoop"
+            @promote-to-primary="reader.promoteReference"
+            @close="reader.closeReferenceAndFocus"
+          />
+        </SplitterPanel>
+      </template>
+    </SplitterGroup>
+
+    <div v-if="reader.hasReference.value && !isSplitWide" class="absolute inset-0 z-30 flex min-h-0 flex-col">
+      <SpaceReferenceReader
+        overlay
+        :primary-title="reader.sourceNode.value.data.title"
+        @focus-primary-from-loop="reader.focusPrimaryFromLoop"
+        @promote-to-primary="reader.promoteReference"
+        @close="reader.closeReferenceAndFocus"
       />
     </div>
+
     <UiDragGhost
-      v-if="drag.drag.value"
-      :x="drag.drag.value.x"
-      :y="drag.drag.value.y"
-      :droppable="drag.drag.value.target !== undefined"
+      v-if="interactions.drag.drag.value"
+      :x="interactions.drag.drag.value.x"
+      :y="interactions.drag.drag.value.y"
+      :droppable="interactions.drag.drag.value.target !== undefined"
     >
-      <FilePlus2 v-if="drag.drag.value.target?.kind === 'append'" class="size-3.5 shrink-0" />
+      <FilePlus2 v-if="interactions.drag.drag.value.target?.kind === 'append'" class="size-3.5 shrink-0" />
       <StickyNote v-else class="size-3.5 shrink-0" />
       <span class="truncate">{{
-        drag.drag.value.target?.kind === "append" ? drag.drag.value.target.title : drag.drag.value.item.text
+        interactions.drag.drag.value.target?.kind === "append"
+          ? interactions.drag.drag.value.target.title
+          : interactions.drag.drag.value.item.text
       }}</span>
     </UiDragGhost>
   </aside>

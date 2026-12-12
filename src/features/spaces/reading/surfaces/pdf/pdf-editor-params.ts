@@ -1,9 +1,11 @@
 import type { PdfNormalizedRect } from "../../../model/reading/pdf-rect-geometry";
+import type { ReaderViewState } from "../../../model/reading/reader-navigation-snapshot";
 import type { PdfBookmark } from "./pdf-outline";
 import type { RenderedPdfCrop } from "./pdf-region-render";
 
 export type PdfAnnotationTool = "none" | "highlight" | "comment" | "area" | "ink";
 export type PdfSpreadMode = 0 | 1 | 2;
+export type PdfReaderViewState = Extract<ReaderViewState, { kind: "pdf" }>;
 
 export interface PdfSearchMatches {
   current: number;
@@ -16,6 +18,7 @@ export interface PdfReaderOpening {
   url: string;
   page: number;
   passage: string | undefined;
+  initialViewState?: PdfReaderViewState | undefined;
   onPageChange: (page: number, pageCount: number) => void;
   onPageRendered?: (page: number) => void;
   onScaleChange?: (percent: number) => void;
@@ -32,6 +35,8 @@ export interface PdfReaderSession {
   fitPage(): void;
   setSpreadMode(mode: PdfSpreadMode): void;
   rotate(deltaDegrees: 90 | -90): void;
+  captureViewState(): PdfReaderViewState;
+  restoreViewState(viewState: PdfReaderViewState): void;
   find(query: string, direction?: "next" | "prev"): void;
   clearFind(): void;
   renderThumbnail(pageNumber: number, canvas: HTMLCanvasElement, targetWidth: number): Promise<void>;

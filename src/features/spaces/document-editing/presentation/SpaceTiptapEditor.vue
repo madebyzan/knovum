@@ -173,8 +173,14 @@ function handleScroll() {
     <SpaceDocumentSource
       :active="active"
       :target="doc.sourceReadingTarget.value"
+      :history="doc.sourceHistory.value"
+      :history-index="doc.sourceHistoryIndex.value"
       @close="doc.closeSourceReading"
       @navigate="openWikiLinkPeek"
+      @open-reference="doc.openNestedSource"
+      @step-history="doc.stepSourceHistory"
+      @jump-history="doc.jumpSourceHistory"
+      @capture-view-state="doc.updateSourceViewState"
     >
       <div
         ref="scrollRoot"

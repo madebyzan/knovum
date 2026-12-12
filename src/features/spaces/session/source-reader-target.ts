@@ -1,11 +1,17 @@
 import { clamp } from "es-toolkit";
-import type { Ref } from "vue";
 
 import { classifyFilePresentation, fileExtension, usesDocumentPreview } from "../assets/file-presentation";
+import { groundedCitationNavigationTarget } from "../model/knowledge/grounded-citation";
 import { currentSourceRevision } from "../model/knowledge/provenance";
 import type { KnowledgeLocation, KnowledgeLocator } from "../model/knowledge/schema/chunk";
+import type { GroundedCitation } from "../model/knowledge/schema/grounded-citation";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
+import type {
+  ReaderCitationState,
+  ReaderLocationSnapshot,
+  ReaderViewState,
+} from "../model/reading/reader-navigation-snapshot";
 import { truncateUtf16 } from "../model/text";
 
 export type SourceReaderKind =
@@ -27,9 +33,28 @@ export const SOURCE_READER_WIDTH_DEFAULT = 44;
 export const SOURCE_READER_WIDTH_MIN = 25;
 export const SOURCE_READER_WIDTH_MAX = 68;
 
+export const SOURCE_READER_SPLIT_WIDTH_DEFAULT = 76;
+export const SOURCE_READER_SPLIT_WIDTH_MIN = 56;
+export const SOURCE_READER_SPLIT_WIDTH_MAX = 84;
+
+export const REFERENCE_PANEL_WIDTH_DEFAULT = 48;
+export const REFERENCE_PANEL_WIDTH_MIN = 32;
+export const REFERENCE_PANEL_WIDTH_MAX = 64;
+export const REFERENCE_SPLIT_MIN_WIDTH_PX = 620;
+
 export function clampSourceReaderWidth(size: number): number | undefined {
   if (!Number.isFinite(size)) return undefined;
   return clamp(Math.round(size * 10) / 10, SOURCE_READER_WIDTH_MIN, SOURCE_READER_WIDTH_MAX);
+}
+
+export function clampSplitReaderWidth(size: number): number | undefined {
+  if (!Number.isFinite(size)) return undefined;
+  return clamp(Math.round(size * 10) / 10, SOURCE_READER_SPLIT_WIDTH_MIN, SOURCE_READER_SPLIT_WIDTH_MAX);
+}
+
+export function clampReferencePanelWidth(size: number): number | undefined {
+  if (!Number.isFinite(size)) return undefined;
+  return clamp(Math.round(size * 10) / 10, REFERENCE_PANEL_WIDTH_MIN, REFERENCE_PANEL_WIDTH_MAX);
 }
 
 export interface SourceReadingTarget {
@@ -37,6 +62,10 @@ export interface SourceReadingTarget {
   pane: SourceReaderPane;
   locator?: KnowledgeLocator | undefined;
   quote?: string | undefined;
+  viewState?: ReaderViewState | undefined;
+  citationState?: ReaderCitationState | undefined;
+  nodeTitle?: string | undefined;
+  autoplay?: boolean | undefined;
   nonce: number;
 }
 
@@ -45,11 +74,43 @@ export interface SourceReaderRequest {
   pane?: SourceReaderPane | undefined;
   locator?: KnowledgeLocator | undefined;
   quote?: string | undefined;
+  viewState?: ReaderViewState | undefined;
+  citationState?: ReaderCitationState | undefined;
+  nodeTitle?: string | undefined;
+  autoplay?: boolean | undefined;
 }
 
-export interface SourceReadingVisit {
+export interface ReferenceLoopCue {
   nodeId: string;
-  pane: SourceReaderPane;
+  nodeTitle?: string | undefined;
+  locator?: KnowledgeLocator | undefined;
+  quote?: string | undefined;
+  nonce: number;
+}
+
+export type SourceReadingVisit = ReaderLocationSnapshot;
+
+/** One nonce rule for every reader request: monotonic, so two actions in one millisecond still differ. */
+export function nextReaderNonce(previous: number | undefined): number {
+  return Math.max(Date.now(), (previous ?? 0) + 1);
+}
+
+export function toReadingTarget(
+  snapshot: ReaderLocationSnapshot,
+  previousNonce: number | undefined,
+  autoplay = false,
+): SourceReadingTarget {
+  return {
+    nodeId: snapshot.nodeId,
+    pane: snapshot.pane,
+    ...(snapshot.locator ? { locator: snapshot.locator } : {}),
+    ...(snapshot.quote !== undefined ? { quote: snapshot.quote } : {}),
+    ...(snapshot.viewState ? { viewState: { ...snapshot.viewState } } : {}),
+    ...(snapshot.citationState ? { citationState: snapshot.citationState } : {}),
+    ...(snapshot.nodeTitle !== undefined ? { nodeTitle: snapshot.nodeTitle } : {}),
+    autoplay,
+    nonce: nextReaderNonce(previousNonce),
+  };
 }
 
 function hasExtractedFileText(payload: Extract<SpaceNodePayload, { kind: "file" }>): boolean {
@@ -128,79 +189,24 @@ export function defaultSourceLocation(payload: SpaceNodePayload, fallbackPage = 
   return (kind ? STATIC_DEFAULT_LOCATIONS[kind] : undefined) ?? { kind: "node" };
 }
 
-export interface SavedSourceReaderState {
-  readingTarget?: { nodeId: string; pane: SourceReaderPane } | undefined;
-  readerWidth?: number | undefined;
-  readerFocusMode?: boolean | undefined;
-}
-
-export interface SourceReaderSession {
-  readingTarget: SourceReadingTarget | undefined;
-  readingHistory: readonly SourceReadingVisit[];
-  readingHistoryIndex: number;
-  readerWidth: number;
-  readerFocusMode: boolean;
-}
-
-export type SourceReaderRefs = { [K in keyof SourceReaderSession]: Ref<SourceReaderSession[K]> };
-
-export function defaultSourceReaderSession(): SourceReaderSession {
+export function buildDefaultSourceReaderRequest(node: SpaceCanvasNode): SourceReaderRequest {
   return {
-    readingTarget: undefined,
-    readingHistory: [],
-    readingHistoryIndex: -1,
-    readerWidth: SOURCE_READER_WIDTH_DEFAULT,
-    readerFocusMode: false,
+    nodeId: node.id,
+    nodeTitle: node.data.title,
+    locator: buildSourceReaderLocator(node.data, defaultSourceLocation(node.data)),
+    pane: "read",
   };
 }
 
-export function captureSourceReaderSession(source: SourceReaderRefs): SourceReaderSession {
+export function buildCitationReaderRequest(citation: GroundedCitation): SourceReaderRequest | undefined {
+  const resolved = groundedCitationNavigationTarget(citation);
+  if (!resolved) return undefined;
   return {
-    readingTarget: source.readingTarget.value ? { ...source.readingTarget.value } : undefined,
-    readingHistory: source.readingHistory.value.map((entry) => ({ ...entry })),
-    readingHistoryIndex: source.readingHistoryIndex.value,
-    readerWidth: source.readerWidth.value,
-    readerFocusMode: source.readerFocusMode.value,
+    nodeId: resolved.target.nodeId,
+    nodeTitle: resolved.target.nodeTitle,
+    locator: resolved.target.locator,
+    quote: resolved.target.text ?? resolved.target.locator.quote?.exact,
+    citationState: resolved.citationState,
+    pane: "read",
   };
-}
-
-export function applySourceReaderSession(target: SourceReaderRefs, view: SourceReaderSession): void {
-  target.readingTarget.value = view.readingTarget ? { ...view.readingTarget } : undefined;
-  target.readingHistory.value = view.readingHistory.map((entry) => ({ ...entry }));
-  target.readingHistoryIndex.value = view.readingHistoryIndex;
-  target.readerWidth.value = view.readerWidth;
-  target.readerFocusMode.value = Boolean(view.readingTarget && view.readerFocusMode);
-}
-
-export function restoreSavedReaderState(
-  saved: SavedSourceReaderState,
-  nodes: readonly SpaceCanvasNode[],
-): SourceReaderSession {
-  const readerWidth = saved.readerWidth ?? SOURCE_READER_WIDTH_DEFAULT;
-  const target = saved.readingTarget;
-  const node = target
-    ? nodes.find((candidate) => candidate.id === target.nodeId && !candidate.hidden)
-    : undefined;
-  if (!node || !target) return { ...defaultSourceReaderSession(), readerWidth };
-  const pane: SourceReaderPane =
-    target.pane === "info" || !classifyReadableSource(node.data) ? "info" : "read";
-  return {
-    readingTarget: { nodeId: node.id, pane, nonce: 1 },
-    readingHistory: [{ nodeId: node.id, pane }],
-    readingHistoryIndex: 0,
-    readerWidth,
-    readerFocusMode: Boolean(saved.readerFocusMode),
-  };
-}
-
-export function serializeSavedReaderState(
-  view: Pick<SourceReaderSession, "readingTarget" | "readerWidth" | "readerFocusMode">,
-): SavedSourceReaderState {
-  const entry: SavedSourceReaderState = {};
-  if (view.readingTarget) {
-    entry.readingTarget = { nodeId: view.readingTarget.nodeId, pane: view.readingTarget.pane };
-  }
-  if (view.readerWidth !== SOURCE_READER_WIDTH_DEFAULT) entry.readerWidth = view.readerWidth;
-  if (view.readingTarget && view.readerFocusMode) entry.readerFocusMode = true;
-  return entry;
 }

@@ -39,6 +39,34 @@ export function useCanvasNavigationCommands(rightSidebar: WorkspaceRightSidebarC
     const { nodeIds, structureNodeIds, relationIds } = session.selection.value;
     return Boolean(nodeIds.length || structureNodeIds.length || relationIds.length);
   };
+  const dismissReaderOverlay = (): boolean => {
+    if (store.referenceTarget) {
+      store.closeReferencePanel();
+      return true;
+    }
+    if (store.readingTarget && store.readerFocusMode) {
+      store.toggleReaderFocusMode();
+      return true;
+    }
+    return false;
+  };
+  const cancelCanvasOrReaderInteraction = () => {
+    if (tools.tool !== "select") {
+      tools.resetTool();
+      return;
+    }
+    if (session.directManipulation.value) {
+      session.activeEditor.value?.cancelInteraction();
+      return;
+    }
+    if (dismissReaderOverlay()) return;
+    if (store.canvasFocusIds.length > 0) {
+      store.clearCanvasFocus();
+      return;
+    }
+    if (!hasSelection() && store.readingTarget) store.closeSourceReader();
+    else session.activeEditor.value?.cancelInteraction();
+  };
   return computed<readonly AppCommand[]>(() => [
     ...CANVAS_TOOL_COMMANDS.map((toolCommand) =>
       command(`spaces.tool-${toolCommand.tool}`, t(toolCommand.title), {
@@ -53,14 +81,7 @@ export function useCanvasNavigationCommands(rightSidebar: WorkspaceRightSidebarC
     ),
     command("spaces.cancel-canvas-interaction", t("spaces.canvas.cancelInteraction"), {
       shortcut: SPACE_COMMAND_SHORTCUTS.cancelInteraction,
-      run: () => {
-        if (tools.tool !== "select") tools.resetTool();
-        else if (session.directManipulation.value) session.activeEditor.value?.cancelInteraction();
-        else if (store.readingTarget && store.readerFocusMode) store.toggleReaderFocusMode();
-        else if (store.canvasFocusIds.length > 0) store.clearCanvasFocus();
-        else if (!hasSelection() && store.readingTarget) store.closeSourceReader();
-        else session.activeEditor.value?.cancelInteraction();
-      },
+      run: cancelCanvasOrReaderInteraction,
     }),
     command("spaces.zoom-in", t("spaces.canvas.zoom.in"), {
       shortcut: SPACE_COMMAND_SHORTCUTS.zoomIn,

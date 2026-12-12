@@ -12,6 +12,7 @@ import {
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
+import type { ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
 import type { SourceReaderKind } from "../../session/source-reader-target";
 import { isSpreadsheetPayload } from "../spreadsheet-sheet-projection";
 import { READING_SURFACE_COMPONENTS } from "./reading-surface-registry";
@@ -29,9 +30,11 @@ const props = withDefaults(
     locator?: KnowledgeLocator | undefined;
     locateNonce?: number | undefined;
     quote?: string | undefined;
+    viewState?: ReaderViewState | undefined;
+    autoplay?: boolean;
     visible?: boolean;
   }>(),
-  { visible: true },
+  { autoplay: false, visible: true },
 );
 
 const parentVisible = inject(overlayScopeVisibleKey, undefined);
@@ -73,6 +76,7 @@ const surfaceProps = computed<Record<string, unknown>>(() => {
       page: pdfTargetPage.value,
       locateNonce: props.locateNonce,
       passage: props.quote,
+      viewState: props.viewState,
       recognizedPages: props.recognizedPdfPages,
       onPageChange: (page: number) => emit("pdfPageChange", page),
     };
@@ -89,6 +93,7 @@ const surfaceProps = computed<Record<string, unknown>>(() => {
       locator: props.locator,
       locateNonce: props.locateNonce,
       quote: props.quote,
+      viewState: props.viewState,
     };
   }
   if (key === "markdown" || key === "website") {
@@ -97,6 +102,7 @@ const surfaceProps = computed<Record<string, unknown>>(() => {
       locator: props.locator,
       locateNonce: props.locateNonce,
       quote: props.quote,
+      viewState: props.viewState,
     };
   }
   if (key === "media") {
@@ -105,6 +111,8 @@ const surfaceProps = computed<Record<string, unknown>>(() => {
       locator: props.locator,
       locateNonce: props.locateNonce,
       quote: props.quote,
+      viewState: props.viewState,
+      autoplay: props.autoplay,
       visible: props.visible,
     };
   }
@@ -132,6 +140,7 @@ const surfaceProps = computed<Record<string, unknown>>(() => {
       locator: props.locator,
       locateNonce: props.locateNonce,
       quote: props.quote,
+      viewState: props.viewState,
       onSurfaceSelection: (state: SurfaceSelectionState | undefined) => emit("surfaceSelection", state),
     };
   }

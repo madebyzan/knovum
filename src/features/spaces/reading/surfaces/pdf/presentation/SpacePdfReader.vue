@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { watchDebounced } from "@vueuse/core";
-import { computed, ref, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, inject, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiFindBar from "../../../../../../shared/ui/UiFindBar.vue";
 import UiOutlineRail from "../../../../../../shared/ui/UiOutlineRail.vue";
 import { sanitizeCitationLinkElements } from "../../../../model/knowledge/citation-trigger";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
+import type { ReaderViewState } from "../../../../model/reading/reader-navigation-snapshot";
 import { revealSpaceNode } from "../../../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../../../session/space-store";
+import { READER_VIEW_STATE_BRIDGE_KEY } from "../../../presentation/reader-view-state-bridge";
 import { pdfBookmarksToOutlineItems, resolveActivePdfBookmarkId } from "../pdf-outline";
 import { createPdfReaderShortcutHandler } from "../pdf-reader-shortcuts";
 import SpacePdfCanvasViewport from "./SpacePdfCanvasViewport.vue";
@@ -26,12 +28,14 @@ const props = defineProps<{
   page?: number | undefined;
   locateNonce?: number | undefined;
   passage?: string | undefined;
+  viewState?: ReaderViewState | undefined;
   recognizedPages?: ReadonlyMap<number, readonly string[]> | undefined;
 }>();
 const emit = defineEmits<{ pageChange: [page: number] }>();
 
 const { t } = useI18n();
 const store = useSpaceStore();
+const viewStateBridge = inject(READER_VIEW_STATE_BRIDGE_KEY, undefined);
 const canvasViewport = useTemplateRef<InstanceType<typeof SpacePdfCanvasViewport>>("canvasViewport");
 const container = computed(() => canvasViewport.value?.container ?? null);
 const viewer = computed(() => canvasViewport.value?.viewer ?? null);
@@ -51,12 +55,17 @@ const lifecycle = usePdfReaderLifecycle({
   getInitialPage: () => props.page,
   getLocateNonce: () => props.locateNonce,
   getPassage: () => props.passage,
+  getViewState: () => (props.viewState?.kind === "pdf" ? props.viewState : undefined),
   onPageChange: (page) => emit("pageChange", page),
   onPageRendered(page) {
     pdfAnnotations.syncPage(page);
     sanitizeCitationLinkElements(viewer.value);
   },
 });
+
+const unregisterCapture = viewStateBridge?.registerCapture(() => lifecycle.session.value?.captureViewState());
+onBeforeUnmount(() => unregisterCapture?.());
+
 const pdfAnnotations = usePdfReaderAnnotations({
   viewer,
   getNode: () => props.node,

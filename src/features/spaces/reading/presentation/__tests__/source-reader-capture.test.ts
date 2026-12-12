@@ -115,7 +115,7 @@ function mountReader() {
     attachTo: document.body,
     global: { plugins: [pinia, i18n, [VueQueryPlugin, { queryClient }]] },
   });
-  const bodyEl = wrapper.get("[data-source-reader] > div.relative").element as HTMLElement;
+  const bodyEl = wrapper.get("[data-reader-body]").element as HTMLElement;
   bodyEl.getBoundingClientRect = () =>
     ({ left: 0, top: 40, right: 500, bottom: 700, width: 500, height: 660 }) as DOMRect;
   return { wrapper, store };

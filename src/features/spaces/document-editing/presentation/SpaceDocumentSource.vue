@@ -3,20 +3,31 @@ import { SplitterGroup, SplitterPanel } from "reka-ui";
 import { computed, shallowRef } from "vue";
 
 import UiSplitterHandle from "../../../../shared/ui/UiSplitterHandle.vue";
+import type { ReaderLocationSnapshot, ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
 import SpaceSourceReader from "../../reading/presentation/SpaceSourceReader.vue";
 import {
   clampSourceReaderWidth,
   SOURCE_READER_WIDTH_DEFAULT,
   SOURCE_READER_WIDTH_MAX,
   SOURCE_READER_WIDTH_MIN,
+  type SourceReaderRequest,
   type SourceReadingTarget,
 } from "../../session/source-reader-target";
 
 const props = defineProps<{
   active: boolean;
   target?: SourceReadingTarget | undefined;
+  history?: readonly ReaderLocationSnapshot[] | undefined;
+  historyIndex?: number | undefined;
 }>();
-const emit = defineEmits<{ close: []; navigate: [nodeId: string] }>();
+const emit = defineEmits<{
+  close: [];
+  navigate: [nodeId: string];
+  openReference: [request: SourceReaderRequest];
+  stepHistory: [delta: -1 | 1];
+  jumpHistory: [index: number];
+  captureViewState: [viewState: ReaderViewState];
+}>();
 const sourceVisible = computed(() => props.active && Boolean(props.target));
 const panelWidth = shallowRef(SOURCE_READER_WIDTH_DEFAULT);
 
@@ -45,8 +56,14 @@ function updatePanelWidth(size: number) {
         <SpaceSourceReader
           host="document"
           :target="target"
+          :history="history"
+          :history-index="historyIndex"
           @close="emit('close')"
           @navigate="(nodeId) => emit('navigate', nodeId)"
+          @open-reference="(request) => emit('openReference', request)"
+          @step-history="(delta) => emit('stepHistory', delta)"
+          @jump-history="(index) => emit('jumpHistory', index)"
+          @capture-view-state="(viewState) => emit('captureViewState', viewState)"
         />
       </SplitterPanel>
     </template>

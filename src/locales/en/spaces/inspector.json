@@ -63,6 +63,18 @@
     "addComment": "Add comment",
     "areaAnnotate": "Annotate area",
     "promoteToNote": "Promote to canvas note",
-    "noAnnotations": "No annotations yet"
+    "noAnnotations": "No annotations yet",
+    "referencePanel": "Reference panel",
+    "referenceBadge": "Reference",
+    "referenceTrail": "Reference navigation trail",
+    "openAsPrimary": "Open as primary",
+    "referenceLoopHint": "{title} is already open in the primary reader",
+    "jumpPrimary": "Jump in primary",
+    "jumpPrimaryToLocation": "Jump primary to {location}",
+    "staleReferenceHint": "Source changed since this citation was created — verify the passage.",
+    "referenceUnavailableTitle": "Source unavailable",
+    "referenceUnavailableDescription": "This cited source was deleted or hidden. Your primary reading position is preserved.",
+    "readingMinutes": "{minutes} min read",
+    "contextRelated": "Related"
   }
 }

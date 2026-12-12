@@ -1,5 +1,11 @@
+import type { ReaderCitationState } from "../reading/reader-navigation-snapshot";
 import type { KnowledgePeekTarget } from "./knowledge-peek-target";
 import type { GroundedCitation } from "./schema/grounded-citation";
+
+export interface GroundedCitationNavigationTarget {
+  target: KnowledgePeekTarget;
+  citationState: ReaderCitationState;
+}
 
 export function findGroundedCitation(
   citations: readonly GroundedCitation[] | undefined,
@@ -20,5 +26,17 @@ export function groundedCitationPeekTarget(
     chunkId: citation.chunkId,
     locator: citation.locator,
     text: citation.quote,
+  };
+}
+
+/** Projects a current Grounded citation into a Reference Reader navigation target. */
+export function groundedCitationNavigationTarget(
+  citation: GroundedCitation | undefined,
+): GroundedCitationNavigationTarget | undefined {
+  const target = groundedCitationPeekTarget(citation);
+  if (!target) return undefined;
+  return {
+    citationState: "current",
+    target,
   };
 }
