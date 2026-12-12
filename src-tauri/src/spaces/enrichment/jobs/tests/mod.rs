@@ -61,7 +61,7 @@ async fn set_status_batch_cancels_chunked_jobs_in_one_transaction() {
         let node_id = format!("node-{index}");
         sqlx::query(
             "INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) \
-             VALUES($1,'space-1','image',0,0,'{\"kind\":\"image\"}',1,1)",
+             VALUES($1,'space-1','image',0,0,'{\"kind\":\"image\",\"title\":\"Image\"}',1,1)",
         )
         .bind(&node_id)
         .execute(&pool)

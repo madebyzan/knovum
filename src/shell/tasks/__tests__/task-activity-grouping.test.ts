@@ -63,9 +63,8 @@ describe("buildTaskActivities", () => {
     const tasks = [makeTask({ id: "job-1" }), makeTask({ id: "job-2" })];
     const collapsed = buildTaskActivities(tasks, new Set());
     const group = expectGroupedActivity(collapsed[0]!);
-    const rawKey = group.key.replace(/^group:/, "");
 
-    const expanded = buildTaskActivities(tasks, new Set([rawKey]));
+    const expanded = buildTaskActivities(tasks, new Set([group.groupKey]));
     expect(expanded).toHaveLength(3);
     expect(expanded[0]?.kind).toBe("group");
     expect(expanded[1]).toMatchObject({ kind: "single", nested: true, task: { id: "job-1" } });

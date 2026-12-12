@@ -26,7 +26,6 @@ const emit = defineEmits<{
 }>();
 const { t } = useI18n();
 const badge = computed(() => taskStatusBadge(props.group.status, t, props.group.progress));
-const rawGroupKey = computed(() => props.group.key.replace(/^group:/, ""));
 const formattedCount = computed(() => props.group.tasks.length.toLocaleString());
 const statusMessage = computed(() => {
   const message = props.group.statusMessage;
@@ -57,7 +56,7 @@ const statusMessage = computed(() => {
           :aria-label="group.expanded ? t('tasks.collapseGroup') : t('tasks.expandGroup')"
           :title="group.title"
           class="group/toggle flex min-w-0 flex-1 items-center gap-1 rounded-md text-left text-label transition-colors duration-100 hover:text-fg-accent focus-visible:outline-2 focus-visible:outline-stroke-focus"
-          @click="emit('toggle', rawGroupKey)"
+          @click="emit('toggle', group.groupKey)"
         >
           <ChevronRight
             class="size-3 shrink-0 text-fg-tertiary transition-transform duration-150 ease-standard group-hover/toggle:text-fg-accent motion-reduce:transition-none"

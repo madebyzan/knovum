@@ -12,6 +12,7 @@ interface SingleTaskActivity {
 export interface GroupedTaskActivity {
   kind: "group";
   key: string;
+  groupKey: string;
   title: string;
   status: TaskStatus;
   scope: TaskReference | undefined;
@@ -75,6 +76,7 @@ function summarizeGroup(
   return {
     kind: "group",
     key: `group:${groupKey}`,
+    groupKey,
     title: first.title,
     status: first.status,
     scope: first.scope,
