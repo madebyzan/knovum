@@ -6,6 +6,7 @@ import { createApp } from "vue";
 
 import { installContextMenuPolicy } from "./app/context-menu-policy";
 import { installLinkPolicy } from "./app/link-policy";
+import { installNavigationPolicy } from "./app/navigation-policy";
 import { formatErrorDiagnostic } from "./foundation/errors/error-format";
 import { i18n } from "./foundation/i18n/instance";
 import { invokeCommand } from "./foundation/ipc/invoke-command";
@@ -16,6 +17,7 @@ import "./styles/app.css";
 async function start(): Promise<void> {
   installContextMenuPolicy();
   installLinkPolicy();
+  installNavigationPolicy();
   document.documentElement.dataset.platform = platform();
   if (globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches) {
     document.documentElement.dataset.theme = "dark";

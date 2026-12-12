@@ -8,6 +8,8 @@ vi.mock("@tauri-apps/plugin-os", async () => (await harness()).osPlugin);
 vi.mock("@tauri-apps/plugin-log", async () => (await harness()).logPlugin);
 
 const SPACE_PRESS = { key: " ", code: "Space" };
+const BACKSPACE_PRESS = { key: "Backspace", code: "Backspace" };
+const DELETE_PRESS = { key: "Delete", code: "Delete" };
 
 describe("application command shortcuts", () => {
   beforeEach(() => {
@@ -53,7 +55,7 @@ describe("application command shortcuts", () => {
     ]) {
       expect(press(target, SPACE_PRESS).defaultPrevented).toBe(false);
     }
-    expect(press(scopedChild, { key: "Backspace", code: "Backspace" }).defaultPrevented).toBe(false);
+    expect(press(scopedChild, BACKSPACE_PRESS).defaultPrevented).toBe(false);
     await settle();
     expect(quickLook.run).not.toHaveBeenCalled();
     expect(deleteNode.run).not.toHaveBeenCalled();
@@ -61,6 +63,38 @@ describe("application command shortcuts", () => {
     press(mounted("div"), SPACE_PRESS);
     await settle();
     expect(quickLook.run).toHaveBeenCalledTimes(1);
+    unbind();
+  });
+
+  it("runs Backspace and Delete commands on non-editable controls while yielding to overlays and editable fields", async () => {
+    const deleteNode = command("Backspace", { keybindings: ["Backspace", "Delete"] });
+    const unbind = bindCommandShortcuts([deleteNode]);
+
+    const button = mounted("button");
+    const tab = mounted("button", { role: "tab" });
+    const expandedTreeItem = mounted("button", { role: "treeitem", "aria-expanded": "true" });
+
+    expect(press(button, BACKSPACE_PRESS).defaultPrevented).toBe(true);
+    expect(press(tab, DELETE_PRESS).defaultPrevented).toBe(true);
+    expect(press(expandedTreeItem, BACKSPACE_PRESS).defaultPrevented).toBe(true);
+    await settle();
+    expect(deleteNode.run).toHaveBeenCalledTimes(3);
+
+    const editable = mounted("input");
+    const richText = mounted("div", { contenteditable: "true" });
+    expect(press(editable, BACKSPACE_PRESS).defaultPrevented).toBe(false);
+    expect(press(richText, DELETE_PRESS).defaultPrevented).toBe(false);
+
+    const dialog = mounted("div", { role: "dialog" });
+    expect(press(button, BACKSPACE_PRESS).defaultPrevented).toBe(false);
+    dialog.remove();
+
+    const menu = mounted("div", { role: "menu" });
+    expect(press(button, DELETE_PRESS).defaultPrevented).toBe(false);
+    menu.remove();
+    await settle();
+
+    expect(deleteNode.run).toHaveBeenCalledTimes(3);
     unbind();
   });
 
