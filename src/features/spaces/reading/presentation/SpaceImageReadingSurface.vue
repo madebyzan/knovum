@@ -25,7 +25,7 @@ const { t } = useI18n();
 const zoom = shallowRef(1);
 const fitMode = shallowRef(true);
 const rotation = shallowRef(0);
-const showOcr = shallowRef(true);
+const showOcr = shallowRef(false);
 const loadedWidth = shallowRef<number>();
 
 const imageSrc = computed(() => convertFileSrc(props.node.data.assetPath));
@@ -79,6 +79,7 @@ watch(
     fitMode.value = true;
     zoom.value = 1;
     rotation.value = 0;
+    showOcr.value = false;
     loadedWidth.value = undefined;
   },
 );
