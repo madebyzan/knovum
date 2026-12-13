@@ -2,7 +2,9 @@ import type { MarkdownIt, StateBlock, StateCore } from "markdown-it";
 
 import { renderImageGroupHtml } from "./image-group-html";
 import {
+  normalizeImageGroupFit,
   normalizeImageGroupLayout,
+  type ImageGroupFit,
   type ImageGroupLayout,
   type LightboxImageItem,
 } from "./image-group-layout";
@@ -43,8 +45,9 @@ function parseGalleryDirective(
   if (silent) return true;
 
   const layout = normalizeImageGroupLayout(open.attrs.layout ?? "gallery");
+  const fit = normalizeImageGroupFit(open.attrs.fit);
   const openToken = state.push("image_group_open", "div", 1);
-  openToken.meta = { layout };
+  openToken.meta = { layout, fit };
   openToken.map = [startLine, closeLine + 1];
 
   const oldParent = state.parentType;
@@ -116,11 +119,12 @@ function collectImagesInRange(tokens: StateCore["tokens"], start: number, end: n
 function makeGroupToken(
   state: StateCore,
   layout: ImageGroupLayout,
+  fit: ImageGroupFit,
   images: readonly LightboxImageItem[],
   map?: [number, number] | null,
 ) {
   const token = new state.Token("image_group_rendered", "div", 0);
-  token.meta = { layout, images };
+  token.meta = { layout, fit, images };
   if (map) token.map = map;
   return token;
 }
@@ -129,11 +133,17 @@ function consumeExplicitGroup(state: StateCore, openIndex: number, output: State
   const source = state.tokens;
   let closeIdx = openIndex + 1;
   while (closeIdx < source.length && source[closeIdx]!.type !== "image_group_close") closeIdx += 1;
-  const meta = source[openIndex]?.meta as { layout?: unknown } | undefined;
+  const meta = source[openIndex]?.meta as { layout?: unknown; fit?: unknown } | undefined;
   const images = collectImagesInRange(source, openIndex + 1, closeIdx);
   if (images.length) {
     output.push(
-      makeGroupToken(state, normalizeImageGroupLayout(meta?.layout), images, source[openIndex]?.map),
+      makeGroupToken(
+        state,
+        normalizeImageGroupLayout(meta?.layout),
+        normalizeImageGroupFit(meta?.fit),
+        images,
+        source[openIndex]?.map,
+      ),
     );
   }
   return closeIdx + 1;
@@ -164,7 +174,7 @@ function consumeParagraphRun(state: StateCore, startIndex: number, output: State
     cursor = nextPara.nextIndex;
   }
   if (grouped.length >= 2) {
-    output.push(makeGroupToken(state, "auto", grouped, mergeTokenMap(source[startIndex]?.map, lastMap)));
+    output.push(makeGroupToken(state, "auto", "cover", grouped, mergeTokenMap(source[startIndex]?.map, lastMap)));
     return cursor;
   }
   output.push(source[startIndex]!, source[startIndex + 1]!, source[startIndex + 2]!);
@@ -190,9 +200,13 @@ export function registerImageGroupMarkdownPlugin(md: MarkdownIt): void {
   md.core.ruler.after("gfm_task_lists", "auto_image_groups", transformImageGroups);
   md.renderer.rules.image_group_rendered = (tokens, index) => {
     const meta = tokens[index]?.meta as
-      | { layout?: ImageGroupLayout; images?: readonly LightboxImageItem[] }
+      | { layout?: ImageGroupLayout; fit?: ImageGroupFit; images?: readonly LightboxImageItem[] }
       | undefined;
     if (!meta?.images?.length) return "";
-    return renderImageGroupHtml(normalizeImageGroupLayout(meta.layout), meta.images);
+    return renderImageGroupHtml(
+      normalizeImageGroupLayout(meta.layout),
+      meta.images,
+      normalizeImageGroupFit(meta.fit),
+    );
   };
 }

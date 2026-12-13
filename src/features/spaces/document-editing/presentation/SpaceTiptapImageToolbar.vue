@@ -31,11 +31,11 @@ const { t } = useI18n();
 <template>
   <div
     contenteditable="false"
-    class="space-image-toolbar pointer-events-none absolute -top-9.5 left-1/2 z-20 -translate-x-1/2 pb-2 opacity-0 transition-opacity duration-150 ease-standard group-hover:pointer-events-auto group-hover:opacity-100"
+    class="space-image-toolbar pointer-events-none absolute top-2.5 right-2.5 z-20 opacity-0 transition-opacity duration-150 ease-standard group-hover:pointer-events-auto group-hover:opacity-100"
     :class="visible && 'pointer-events-auto opacity-100'"
   >
     <div
-      class="inline-flex w-max items-center gap-0.5 rounded-lg border border-stroke-strong bg-surface-overlay p-0.5 whitespace-nowrap shadow-popover"
+      class="inline-flex w-max items-center gap-0.5 rounded-lg border border-white/12 bg-neutral-950/76 p-0.5 whitespace-nowrap text-white/90 shadow-lg backdrop-blur-md"
     >
       <template v-if="isEditable">
         <button
@@ -45,8 +45,8 @@ const { t } = useI18n();
           class="h-6 shrink-0 rounded-md px-1.5 text-caption-sm font-medium whitespace-nowrap tabular-nums transition-colors"
           :class="
             activePreset === fraction
-              ? 'bg-surface-selected text-fg-primary'
-              : 'text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
+              ? 'bg-white/20 text-white'
+              : 'text-white/75 hover:bg-white/14 hover:text-white'
           "
           @mousedown.prevent.stop
           @click.stop="emit('selectPreset', fraction)"
@@ -55,13 +55,13 @@ const { t } = useI18n();
         </button>
 
         <template v-if="allowPreview">
-          <span class="mx-0.5 h-3.5 w-px shrink-0 bg-stroke-divider" />
+          <span class="mx-0.5 h-3.5 w-px shrink-0 bg-white/16" />
           <button
             type="button"
             data-testid="image-editorial-left"
             :aria-label="t('spaces.richtext.image.group.mediaLeft')"
             :title="t('spaces.richtext.image.group.mediaLeft')"
-            class="grid size-6 shrink-0 place-items-center rounded-md text-fg-secondary transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
+            class="grid size-6 shrink-0 place-items-center rounded-md text-white/80 transition-colors hover:bg-white/14 hover:text-white"
             @mousedown.prevent.stop
             @click.stop="emit('toEditorial', 'left')"
           >
@@ -72,7 +72,7 @@ const { t } = useI18n();
             data-testid="image-editorial-right"
             :aria-label="t('spaces.richtext.image.group.mediaRight')"
             :title="t('spaces.richtext.image.group.mediaRight')"
-            class="grid size-6 shrink-0 place-items-center rounded-md text-fg-secondary transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
+            class="grid size-6 shrink-0 place-items-center rounded-md text-white/80 transition-colors hover:bg-white/14 hover:text-white"
             @mousedown.prevent.stop
             @click.stop="emit('toEditorial', 'right')"
           >
@@ -84,7 +84,7 @@ const { t } = useI18n();
             data-testid="image-merge-adjacent"
             :aria-label="t('spaces.richtext.image.group.mergeAdjacent', { count: mergeCount })"
             :title="t('spaces.richtext.image.group.mergeAdjacent', { count: mergeCount })"
-            class="inline-flex h-6 shrink-0 items-center gap-1 rounded-md bg-surface-selected px-2 text-caption-sm font-medium whitespace-nowrap text-fg-accent transition-colors hover:bg-surface-control-hover"
+            class="inline-flex h-6 shrink-0 items-center gap-1 rounded-md bg-white/18 px-2 text-caption-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-white/26"
             @mousedown.prevent.stop
             @click.stop="emit('mergeAdjacent')"
           >
@@ -96,14 +96,14 @@ const { t } = useI18n();
             data-testid="image-add-beside"
             :aria-label="t('spaces.richtext.image.group.addBeside')"
             :title="t('spaces.richtext.image.group.addBeside')"
-            class="grid size-6 shrink-0 place-items-center rounded-md text-fg-secondary transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
+            class="grid size-6 shrink-0 place-items-center rounded-md text-white/80 transition-colors hover:bg-white/14 hover:text-white"
             @mousedown.prevent.stop
             @click.stop="emit('addBeside')"
           >
             <ImagePlus class="size-3.5" :stroke-width="1.65" />
           </button>
         </template>
-        <span class="mx-0.5 h-3.5 w-px shrink-0 bg-stroke-divider" />
+        <span class="mx-0.5 h-3.5 w-px shrink-0 bg-white/16" />
       </template>
 
       <button
@@ -112,7 +112,7 @@ const { t } = useI18n();
         data-testid="image-preview"
         :aria-label="t('spaces.richtext.image.preview')"
         :title="t('spaces.richtext.image.preview')"
-        class="grid size-6 shrink-0 place-items-center rounded-md text-fg-secondary transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
+        class="grid size-6 shrink-0 place-items-center rounded-md text-white/80 transition-colors hover:bg-white/14 hover:text-white"
         @mousedown.prevent.stop
         @click.stop="emit('preview')"
       >
@@ -125,7 +125,7 @@ const { t } = useI18n();
         data-testid="image-remove"
         :aria-label="t('common.delete')"
         :title="t('common.delete')"
-        class="grid size-6 shrink-0 place-items-center rounded-md text-fg-secondary transition-colors hover:bg-red-500/12 hover:text-red-600 dark:hover:text-red-400"
+        class="grid size-6 shrink-0 place-items-center rounded-md text-white/80 transition-colors hover:bg-red-500/80 hover:text-white"
         @mousedown.prevent.stop
         @click.stop="emit('remove')"
       >

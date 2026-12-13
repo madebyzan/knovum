@@ -23,8 +23,7 @@
 }
 
 .ui-image-group {
-  margin-top: 2.25rem;
-  margin-bottom: 1.5rem;
+  margin-block: 1.35rem;
 }
 
 /* Auto, Gallery & Compare overflow grid */
@@ -49,8 +48,9 @@
   min-width: 0;
   overflow: hidden;
   border-radius: var(--radius-panel);
-  border: 1px solid var(--color-stroke-divider);
+  border: 1px solid color-mix(in oklab, var(--color-fg-primary) 9%, transparent);
   background: var(--color-surface-muted);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
 }
 
 .ui-image-group[data-layout="auto"] .ui-image-group-media,
@@ -89,6 +89,16 @@
   text-align: center;
   background: var(--color-surface-canvas);
   border-top: 1px solid var(--color-stroke-divider);
+}
+
+/* Uncropped full-frame display mode (ideal for UI screenshots & diagrams) */
+.ui-image-group[data-fit="contain"] .ui-image-group-media {
+  background: var(--color-surface-canvas);
+}
+
+.ui-image-group[data-fit="contain"] .ui-image-group-media img {
+  object-fit: contain;
+  object-position: center;
 }
 
 /* Masonry (preserves original aspect ratios without cropping) */

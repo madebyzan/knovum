@@ -131,16 +131,17 @@
   border-collapse: separate;
   border-spacing: 0;
   font-size: calc(var(--reader-size) * 0.92);
-  border: 1px solid var(--color-stroke-divider);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-stroke-default);
+  border-radius: var(--radius-panel);
   overflow: hidden;
+  background: var(--color-surface-canvas);
 }
 
 .reader-prose th,
 .reader-prose td {
-  border-right: 1px solid var(--color-stroke-divider);
-  border-bottom: 1px solid var(--color-stroke-divider);
-  padding: 0.55rem 0.85rem;
+  border-right: 1px solid var(--color-stroke-default);
+  border-bottom: 1px solid var(--color-stroke-default);
+  padding: 0.52rem 0.78rem;
   text-align: left;
   vertical-align: top;
   overflow-wrap: break-word;
@@ -162,7 +163,7 @@
 }
 
 .reader-prose th {
-  background-color: var(--color-surface-control);
+  background-color: color-mix(in oklab, var(--color-surface-muted) 80%, transparent);
   font-weight: 600;
 }
 
