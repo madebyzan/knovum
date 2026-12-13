@@ -1,7 +1,10 @@
 use serde_json::{json, Map, Value};
 use sqlx::{Row, SqliteConnection};
 
-use super::chunks_outline::{query_heading_outline, query_outline};
+use super::{
+    chunks_outline::{query_heading_outline, query_outline},
+    structure::load_single_node_membership,
+};
 use crate::spaces::db;
 
 const OUTLINE_CHUNK_LIMIT: i64 = 12;
@@ -38,6 +41,7 @@ pub(crate) async fn load_node(
     let projected_payload = project_agent_payload(record.raw_payload);
     let outline = query_outline(connection, space_id, node_id, OUTLINE_CHUNK_LIMIT).await?;
     let headings = query_heading_outline(connection, space_id, node_id).await?;
+    let membership = load_single_node_membership(connection, space_id, node_id).await?;
     let annotation_count =
         crate::spaces::knowledge::annotations::count_for_node(connection, space_id, node_id)
             .await?;
@@ -59,12 +63,19 @@ pub(crate) async fn load_node(
         "knowledgeRevision": record.knowledge_revision,
         "sourceRevision": record.source_revision,
         "assetRevision": record.asset_revision,
+        "locked": membership.locked,
         "data": projected_payload,
         "totalChunks": outline.total_chunks,
         "chunks": outline.chunks,
         "createdAt": record.created_at,
         "updatedAt": record.updated_at,
     });
+    if let Some(section_id) = membership.section_id {
+        response["sectionId"] = Value::String(section_id);
+    }
+    if let Some(group_id) = membership.group_id {
+        response["groupId"] = Value::String(group_id);
+    }
     if !annotations.is_empty() {
         response["annotationCount"] = Value::from(annotation_count);
         response["annotations"] = Value::Array(

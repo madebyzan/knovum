@@ -1,4 +1,5 @@
 mod audit;
+mod bridge_capture;
 mod bridge_http;
 mod bridge_knowledge;
 mod bridge_routes;

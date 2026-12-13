@@ -48,10 +48,8 @@ pub enum CaptureContent {
         file_name: Option<String>,
     },
     Image {
-        #[serde(default, rename = "imageUrl")]
-        image_url: Option<String>,
-        #[serde(default, rename = "base64Data")]
-        base64_data: Option<String>,
+        #[serde(rename = "imageUrl")]
+        image_url: String,
         #[serde(default, rename = "fileName")]
         file_name: Option<String>,
     },
@@ -63,6 +61,9 @@ pub struct CaptureRequest {
     /// Target Space ID; defaults to Inbox when omitted.
     #[serde(default)]
     pub space_id: Option<String>,
+    /// Optional target Section ID inside the Space (grid-aware placement + auto-fit).
+    #[serde(default)]
+    pub section_id: Option<String>,
     /// Optional explicit node title override.
     #[serde(default)]
     pub title: Option<String>,
@@ -75,6 +76,17 @@ pub struct CaptureRequest {
     #[serde(default)]
     pub idempotency_key: Option<String>,
     pub content: CaptureContent,
+}
+
+#[derive(Clone, Debug)]
+pub struct BinaryCaptureRequest {
+    pub space_id: Option<String>,
+    pub section_id: Option<String>,
+    pub title: Option<String>,
+    pub file_name: Option<String>,
+    pub tags: Vec<String>,
+    pub idempotency_key: Option<String>,
+    pub content_type: String,
 }
 
 fn default_deduplicate() -> bool {
@@ -96,6 +108,8 @@ pub struct CaptureOutcome {
 #[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct KnowledgeMatchRequest {
+    #[serde(default)]
+    pub query: Option<String>,
     #[serde(default)]
     pub url: Option<String>,
     #[serde(default)]

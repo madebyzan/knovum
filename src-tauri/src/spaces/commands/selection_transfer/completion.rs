@@ -16,6 +16,7 @@ pub(super) struct TransferCompletion<'a> {
     pub target_revision: i64,
     pub moved_relation_ids: &'a [String],
     pub moved_provenance_ids: &'a [String],
+    pub actor: events::EventActor<'a>,
     pub now: i64,
 }
 
@@ -29,6 +30,7 @@ pub(super) async fn complete(
         &request.target_space_id,
         "node",
         &context.structure_plan.moved_node_ids,
+        context.actor,
         context.now,
     )
     .await?;
@@ -37,6 +39,7 @@ pub(super) async fn complete(
         &request.target_space_id,
         "relation",
         context.moved_relation_ids,
+        context.actor,
         context.now,
     )
     .await?;
@@ -45,6 +48,7 @@ pub(super) async fn complete(
         &request.target_space_id,
         "provenance",
         context.moved_provenance_ids,
+        context.actor,
         context.now,
     )
     .await?;
@@ -129,6 +133,7 @@ async fn append_events(
     space_id: &str,
     entity_kind: &str,
     entity_ids: &[String],
+    actor: events::EventActor<'_>,
     now: i64,
 ) -> Result<(), AppError> {
     let payload = serde_json::json!({});
@@ -139,7 +144,7 @@ async fn append_events(
                 space_id,
                 events::EventEntity::new(entity_kind, id),
                 "moved",
-                events::EventActor::new("human", None),
+                actor,
                 &payload,
                 now,
             ),

@@ -1,65 +1,23 @@
 mod catalog;
+mod policy;
 
+#[cfg(test)]
+pub(crate) use catalog::FALLBACK_SUMMARY;
 pub(crate) use catalog::{
-    action_specification, capability_index, catalog_entries, parameter_schema, summary,
-    CatalogEntryFormat,
+    action_specification, capability_index, catalog_entries, summary, CatalogEntryFormat,
 };
+pub(crate) use policy::{ExternalMcpAccessLevel, ExternalMcpPolicy};
 
-use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
 use tauri::AppHandle;
 
-use super::SpaceActionDefinition;
+use super::{
+    SpaceActionCategory, SpaceActionDefinition, SpaceActionImpact, SpaceActionScope,
+    SpaceActionTier,
+};
 use crate::ai::contracts::{ExecutionCapability, RoutingPurpose};
 
-/// Functional domain grouping used for progressive tool discovery across both
-/// the built-in Agent and the local MCP server.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "kebab-case")]
-pub(crate) enum SpaceActionCategory {
-    Reading,
-    Content,
-    Knowledge,
-    Structure,
-    Generation,
-    ImageEditing,
-    VideoEditing,
-    Derivation,
-}
-
-impl SpaceActionCategory {
-    pub(crate) fn parse(raw: &str) -> Result<Self, String> {
-        match raw.trim() {
-            "reading" => Ok(Self::Reading),
-            "content" => Ok(Self::Content),
-            "knowledge" => Ok(Self::Knowledge),
-            "structure" => Ok(Self::Structure),
-            "generation" => Ok(Self::Generation),
-            "image-editing" => Ok(Self::ImageEditing),
-            "video-editing" => Ok(Self::VideoEditing),
-            "derivation" => Ok(Self::Derivation),
-            other => Err(format!(
-                "action-category-invalid: unknown category '{other}'; expected one of reading, content, knowledge, structure, generation"
-            )),
-        }
-    }
-
-    pub(crate) const fn as_str(self) -> &'static str {
-        match self {
-            Self::Reading => "reading",
-            Self::Content => "content",
-            Self::Knowledge => "knowledge",
-            Self::Structure => "structure",
-            Self::Generation => "generation",
-            Self::ImageEditing => "image-editing",
-            Self::VideoEditing => "video-editing",
-            Self::Derivation => "derivation",
-        }
-    }
-}
-
 /// Which cloud media generation modalities are configured in Knovum AI settings.
-/// Shared by both the built-in Agent and the local MCP server so unconfigured
+/// Shared across Built-in Agent, Desktop ACP MCP, and External MCP so unconfigured
 /// cloud generation Actions are never advertised to mislead an Agent.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct ConfiguredMedia {
@@ -91,43 +49,96 @@ impl ConfiguredMedia {
     }
 }
 
-/// Whether an Action's contract is designed for conversational Agents (as opposed to
-/// canvas-only interactive tools such as brush-mask image transforms, local-model layer splits,
-/// video subtitling, or direct canvas text derivations).
-pub(crate) fn is_agent_capable(action: &SpaceActionDefinition) -> bool {
-    !super::is_agent_inference(action)
-        && !super::is_image_transform(action.id)
-        && !matches!(
-            action.id,
-            "split-image-layers" | "slice-sticker-sheet" | "add-video-subtitles"
-        )
+/// Conversational / MCP surface sharing declarative capability projection rules.
+/// Tier 1 direct tools and Tier 2 on-demand Actions are strictly disjoint per surface
+/// (One Canonical Way: no capability is advertised on two competing paths).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum AgentSurface<'a> {
+    /// Built-in Deep Agent operating inside a single Space conversation.
+    Builtin,
+    /// Desktop ACP Agent connected over local MCP (`multi_space` is true when unscoped).
+    DesktopMcp { multi_space: bool },
+    /// External MCP client authenticated via Local Gateway policy.
+    ExternalMcp(&'a ExternalMcpPolicy),
 }
 
-/// Whether an Action is available to conversational Agents (built-in or desktop MCP).
-/// Excludes canvas-only tools and any cloud media modality the user has not configured.
-pub(crate) fn is_agent_visible(action: &SpaceActionDefinition, media: ConfiguredMedia) -> bool {
-    if !is_agent_capable(action) {
-        return false;
+/// Whether an Action's contract is designed for conversational Agents or MCP clients.
+pub(crate) const fn is_agent_capable(action: &SpaceActionDefinition) -> bool {
+    !matches!(action.tier, SpaceActionTier::CanvasOnly)
+}
+
+/// Whether an Action's required cloud media generation modality is configured.
+pub(crate) fn is_media_ready(action: &SpaceActionDefinition, media: ConfiguredMedia) -> bool {
+    if action.category == SpaceActionCategory::Generation
+        && action.impact == SpaceActionImpact::ReadOnly
+    {
+        return media.any();
     }
-    if action.routing_purpose.is_none() && action.id != "list-ai-models" {
-        return true;
-    }
-    match (action.id, action.routing_purpose) {
-        ("list-ai-models", _) => media.any(),
-        (_, Some(RoutingPurpose::ImageGeneration)) => media.image,
-        (_, Some(RoutingPurpose::VideoGeneration)) => media.video,
-        _ => false,
+    match action.routing_purpose {
+        None => true,
+        Some(RoutingPurpose::ImageGeneration) => media.image,
+        Some(RoutingPurpose::VideoGeneration) => media.video,
+        Some(
+            RoutingPurpose::Agent
+            | RoutingPurpose::Writing
+            | RoutingPurpose::VisualUnderstanding
+            | RoutingPurpose::Translation,
+        ) => false,
     }
 }
 
-pub(crate) fn require_agent_action(
+/// Whether an Action is permitted by surface scope and client policy.
+pub(crate) fn is_policy_allowed(action: &SpaceActionDefinition, surface: AgentSurface<'_>) -> bool {
+    match surface {
+        AgentSurface::Builtin => action.scope == SpaceActionScope::SingleSpace,
+        AgentSurface::DesktopMcp { multi_space } => {
+            action.scope == SpaceActionScope::SingleSpace || multi_space
+        }
+        AgentSurface::ExternalMcp(policy) => policy.allows_action(action),
+    }
+}
+
+/// Whether an Action is visible and authorized on `surface` with current `media` settings.
+pub(crate) fn is_surface_visible(
+    action: &SpaceActionDefinition,
+    surface: AgentSurface<'_>,
+    media: ConfiguredMedia,
+) -> bool {
+    is_agent_capable(action) && is_media_ready(action, media) && is_policy_allowed(action, surface)
+}
+
+/// Whether an Action is exposed directly in Tier 1 on `surface`.
+pub(crate) const fn is_tier_one(action: &SpaceActionDefinition, surface: AgentSurface<'_>) -> bool {
+    match surface {
+        AgentSurface::Builtin => {
+            matches!(
+                action.tier,
+                SpaceActionTier::Core | SpaceActionTier::BuiltinCore
+            )
+        }
+        AgentSurface::DesktopMcp { .. } | AgentSurface::ExternalMcp(_) => {
+            matches!(action.tier, SpaceActionTier::Core)
+        }
+    }
+}
+
+/// Whether an Action belongs in the Tier 2 on-demand catalog (`list_actions` / `query_action` / `run_action`).
+pub(crate) fn is_on_demand(
+    action: &SpaceActionDefinition,
+    surface: AgentSurface<'_>,
+    media: ConfiguredMedia,
+) -> bool {
+    is_surface_visible(action, surface, media) && !is_tier_one(action, surface)
+}
+
+/// Resolves an Action targeted by Tier 2 `list_actions` / `query_action` / `run_action`,
+/// enforcing surface policy, media readiness, and strict mutual exclusion with Tier 1 direct tools.
+pub(crate) fn require_on_demand_action(
     action_id: &str,
+    surface: AgentSurface<'_>,
     media: ConfiguredMedia,
 ) -> Result<&'static SpaceActionDefinition, String> {
     let definition = super::require(action_id)?;
-    if is_agent_visible(definition, media) {
-        return Ok(definition);
-    }
     if super::is_agent_inference(definition) {
         return Err(
             "agent-inference-reentry: perform reasoning directly and publish the result; Knovum text inference Actions are reserved for direct canvas derivations".into(),
@@ -139,93 +150,103 @@ pub(crate) fn require_agent_action(
             definition.id
         ));
     }
-    Err(format!(
-        "media-model-not-configured: configure a compatible cloud generation model in Knovum AI settings to use {}",
-        definition.id
-    ))
-}
-
-/// Conversational Agent surface sharing progressive discovery rules.
-/// Tier 1 direct tools and Tier 2 on-demand Actions are strictly disjoint per surface
-/// (One Canonical Way: no capability is advertised on two competing paths).
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum AgentSurface {
-    Builtin,
-    DesktopMcp,
-}
-
-/// Core Space Actions exposed directly in Tier 1 on the given Agent surface.
-pub(crate) fn is_tier_one(action_id: &str, surface: AgentSurface) -> bool {
-    match surface {
-        AgentSurface::Builtin => matches!(
-            action_id,
-            "list-space-resources"
-                | "search-knowledge"
-                | "read-node"
-                | "read-node-chunks"
-                | "create-node"
-        ),
-        AgentSurface::DesktopMcp => matches!(
-            action_id,
-            "list-space-resources" | "search-knowledge" | "read-node" | "read-node-chunks"
-        ),
-    }
-}
-
-/// Whether an Action belongs in the Tier 2 on-demand catalog for `surface`.
-pub(crate) fn is_on_demand(
-    action: &SpaceActionDefinition,
-    surface: AgentSurface,
-    media: ConfiguredMedia,
-) -> bool {
-    is_agent_visible(action, media) && !is_tier_one(action.id, surface)
-}
-
-/// Resolves an Action targeted by Tier 2 `list_space_actions` / `query_space_action` /
-/// `invoke_space_action`, enforcing strict mutual exclusion with Tier 1 direct tools.
-pub(crate) fn require_on_demand_action(
-    action_id: &str,
-    surface: AgentSurface,
-    media: ConfiguredMedia,
-) -> Result<&'static SpaceActionDefinition, String> {
-    let definition = require_agent_action(action_id, media)?;
-    if is_tier_one(definition.id, surface) {
+    if is_tier_one(definition, surface) {
         return Err(format!(
             "use-direct-tool: {} is a direct core tool; call {} directly instead",
             definition.id,
-            definition.id.replace('-', "_")
+            wire_name(definition)
+        ));
+    }
+    if !is_policy_allowed(definition, surface) {
+        return Err(format!(
+            "permission-denied: action {} is not permitted for this session policy",
+            definition.id
+        ));
+    }
+    if !is_media_ready(definition, media) {
+        return Err(format!(
+            "media-model-not-configured: configure a compatible cloud generation model in Knovum AI settings to use {}",
+            definition.id
         ));
     }
     Ok(definition)
 }
 
-pub(crate) fn category(action_id: &str) -> SpaceActionCategory {
-    match action_id {
-        "list-space-resources" | "search-knowledge" | "read-node" | "read-node-chunks" => {
-            SpaceActionCategory::Reading
-        }
-        "create-node" | "update-node" | "delete-nodes" | "render-document" => {
-            SpaceActionCategory::Content
-        }
-        "list-object-types"
-        | "list-relations"
-        | "list-provenance"
-        | "list-node-annotations"
-        | "list-knowledge-events"
-        | "find-relation-path"
-        | "commit-knowledge-changes" => SpaceActionCategory::Knowledge,
-        "edit-space-structure" => SpaceActionCategory::Structure,
-        "list-ai-models" | "generate-image" | "generate-video" => SpaceActionCategory::Generation,
-        "add-video-subtitles" => SpaceActionCategory::VideoEditing,
-        "upscale-image"
-        | "generate-image-angle"
-        | "remove-image-object"
-        | "remove-image-background"
-        | "extract-image-selection"
-        | "generate-image-depth"
-        | "split-image-layers"
-        | "slice-sticker-sheet" => SpaceActionCategory::ImageEditing,
-        "generate-document" => SpaceActionCategory::Derivation,
-        _ => SpaceActionCategory::Structure,
+/// Resolves an on-demand read-only Action for `query_action` (CQRS query side).
+pub(crate) fn require_query_action(
+    action_id: &str,
+    surface: AgentSurface<'_>,
+    media: ConfiguredMedia,
+) -> Result<&'static SpaceActionDefinition, String> {
+    let definition = require_on_demand_action(action_id.trim(), surface, media)?;
+    if definition.impact != SpaceActionImpact::ReadOnly {
+        return Err(format!(
+            "query-action-not-read-only: {} modifies state; call run_action instead",
+            definition.id
+        ));
     }
+    Ok(definition)
+}
+
+/// Resolves an on-demand mutating or generative Action for `run_action` (CQRS command side).
+pub(crate) fn require_run_action(
+    action_id: &str,
+    surface: AgentSurface<'_>,
+    media: ConfiguredMedia,
+) -> Result<&'static SpaceActionDefinition, String> {
+    let definition = require_on_demand_action(action_id.trim(), surface, media)?;
+    if definition.impact == SpaceActionImpact::ReadOnly {
+        return Err(format!(
+            "run-action-read-only: {} is read-only; call query_action instead",
+            definition.id
+        ));
+    }
+    Ok(definition)
+}
+
+pub(crate) struct ListActionsQuery<'a> {
+    pub(crate) category: Option<&'a str>,
+    pub(crate) include_schemas: bool,
+    pub(crate) action_id: Option<&'a str>,
+    pub(crate) action_ids: Option<&'a [String]>,
+}
+
+/// Single progressive discovery implementation shared by Built-in Agent, Desktop ACP MCP,
+/// and External MCP (`list_actions`).
+pub(crate) fn list_on_demand_actions(
+    query: ListActionsQuery<'_>,
+    surface: AgentSurface<'_>,
+    media: ConfiguredMedia,
+) -> Result<serde_json::Value, String> {
+    if let Some(action_id) = query.action_id.map(str::trim).filter(|id| !id.is_empty()) {
+        let definition = require_on_demand_action(action_id, surface, media)?;
+        return Ok(action_specification(definition));
+    }
+    if let Some(action_ids) = query.action_ids.filter(|ids| !ids.is_empty()) {
+        let mut specifications = Vec::with_capacity(action_ids.len());
+        for raw_id in action_ids {
+            let definition = require_on_demand_action(raw_id.trim(), surface, media)?;
+            specifications.push(action_specification(definition));
+        }
+        return Ok(serde_json::json!({ "actions": specifications }));
+    }
+    let category_filter = query.category.map(SpaceActionCategory::parse).transpose()?;
+    let format = if query.include_schemas {
+        CatalogEntryFormat::Specification
+    } else {
+        CatalogEntryFormat::Compact
+    };
+    let actions = catalog_entries(
+        super::definitions()
+            .iter()
+            .filter(|action| is_on_demand(action, surface, media)),
+        category_filter,
+        format,
+    );
+    Ok(serde_json::json!({ "actions": actions }))
+}
+
+/// Canonical Tier 1 wire tool name (`snake_case` bijection of kebab-case Action ID).
+pub(crate) fn wire_name(definition: &SpaceActionDefinition) -> String {
+    definition.id.replace('-', "_")
 }

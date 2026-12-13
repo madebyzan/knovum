@@ -84,6 +84,10 @@ pub(super) async fn update_client(
         .transpose()
         .map_err(|error| error.to_string())?;
     let now = crate::foundation::clock::unix_time_millis()?;
+    let mut tx = pool
+        .begin_with("BEGIN IMMEDIATE")
+        .await
+        .map_err(|error| error.to_string())?;
     let result = sqlx::query(
         "UPDATE gateway_clients SET name=$1, access_level=$2, allowed_space_ids=$3, enabled=$4, updated_at=$5 \
          WHERE id=$6",
@@ -94,12 +98,25 @@ pub(super) async fn update_client(
     .bind(if request.enabled { 1i64 } else { 0i64 })
     .bind(now)
     .bind(&request.client_id)
-    .execute(pool)
+    .execute(&mut *tx)
     .await
     .map_err(|error| error.to_string())?;
     if result.rows_affected() != 1 {
         return Err("gateway-client-not-found".into());
     }
+    if !request.enabled {
+        // Permanently revoke OAuth token families on disable so re-enabling never resurrects old tokens.
+        sqlx::query(
+            "UPDATE gateway_oauth_tokens SET revoked_at=COALESCE(revoked_at, $1) \
+             WHERE gateway_client_id=$2",
+        )
+        .bind(now)
+        .bind(&request.client_id)
+        .execute(&mut *tx)
+        .await
+        .map_err(|error| error.to_string())?;
+    }
+    tx.commit().await.map_err(|error| error.to_string())?;
     load_client(pool, &request.client_id).await
 }
 

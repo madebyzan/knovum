@@ -208,7 +208,7 @@ async fn credentials_lifecycle_enforces_surface_isolation_rotation_and_audit() {
             operation: GatewayAuditOperation::McpRpc,
             space_id: Some("space-a"),
             outcome: GatewayAuditOutcome::Ok,
-            summary: Some("tools/call:search_knowledge (200)"),
+            summary: Some("tools/call:search_nodes (200)"),
         },
     )
     .await;
@@ -405,6 +405,40 @@ async fn gateway_http_enforces_preflight_origins_host_pairing_and_surface_separa
         .await
         .unwrap();
     assert_eq!(forbidden_capture.status(), reqwest::StatusCode::FORBIDDEN);
+
+    // /api/v1/matches is retired (404 Not Found); /api/v1/search & /api/v1/spaces/{id}/structure are routed.
+    let retired_matches = client
+        .post(format!("{base}/api/v1/matches"))
+        .header(header::AUTHORIZATION, format!("Bearer {bridge_token}"))
+        .json(&json!({ "query": "test" }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(retired_matches.status(), reqwest::StatusCode::NOT_FOUND);
+
+    let search_route = client
+        .post(format!("{base}/api/v1/search"))
+        .header(header::AUTHORIZATION, format!("Bearer {bridge_token}"))
+        .json(&json!({ "query": "test" }))
+        .send()
+        .await
+        .unwrap();
+    // No Tauri AppHandle in unit fixture -> 503 proves auth + JSON parsing + routing succeeded.
+    assert_eq!(
+        search_route.status(),
+        reqwest::StatusCode::SERVICE_UNAVAILABLE
+    );
+
+    let structure_route = client
+        .get(format!("{base}/api/v1/spaces/space-a/structure"))
+        .header(header::AUTHORIZATION, format!("Bearer {bridge_token}"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(
+        structure_route.status(),
+        reqwest::StatusCode::SERVICE_UNAVAILABLE
+    );
 
     let mcp_with_origin = client
         .post(format!("{base}/mcp"))

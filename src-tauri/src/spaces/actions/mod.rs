@@ -1,7 +1,10 @@
-use serde::{Serialize, Serializer};
+use std::{collections::HashMap, sync::LazyLock};
+
+use serde::{Deserialize, Serialize, Serializer};
 use serde_json::Value;
 
 use crate::ai::contracts::{ExecutionCapability, RoutingPurpose};
+use crate::ai::tasks::TaskTargetSelection;
 use crate::foundation::app_error::AppError;
 
 pub(crate) mod canvas;
@@ -20,8 +23,11 @@ mod tests;
 pub struct SpaceActionDefinition {
     pub id: &'static str,
     pub version: u16,
+    pub category: SpaceActionCategory,
     pub impact: SpaceActionImpact,
     pub execution_mode: SpaceActionExecutionMode,
+    pub scope: SpaceActionScope,
+    pub tier: SpaceActionTier,
     pub input_consistency: SpaceActionInputConsistency,
     pub execution_capability: Option<ExecutionCapability>,
     pub routing_purpose: Option<RoutingPurpose>,
@@ -36,6 +42,53 @@ pub struct SpaceActionDefinition {
     pub output_contract: SpaceActionOutputContract,
 }
 
+#[derive(
+    Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS,
+)]
+#[serde(rename_all = "kebab-case")]
+#[ts(export_to = "spaces/")]
+pub enum SpaceActionCategory {
+    Reading,
+    Content,
+    Knowledge,
+    Structure,
+    Generation,
+    ImageEditing,
+    VideoEditing,
+    Derivation,
+}
+
+impl SpaceActionCategory {
+    pub(crate) fn parse(raw: &str) -> Result<Self, String> {
+        match raw.trim() {
+            "reading" => Ok(Self::Reading),
+            "content" => Ok(Self::Content),
+            "knowledge" => Ok(Self::Knowledge),
+            "structure" => Ok(Self::Structure),
+            "generation" => Ok(Self::Generation),
+            "image-editing" => Ok(Self::ImageEditing),
+            "video-editing" => Ok(Self::VideoEditing),
+            "derivation" => Ok(Self::Derivation),
+            other => Err(format!(
+                "action-category-invalid: unknown category '{other}'; expected one of reading, content, knowledge, structure, generation, image-editing, video-editing, derivation"
+            )),
+        }
+    }
+
+    pub(crate) const fn as_str(self) -> &'static str {
+        match self {
+            Self::Reading => "reading",
+            Self::Content => "content",
+            Self::Knowledge => "knowledge",
+            Self::Structure => "structure",
+            Self::Generation => "generation",
+            Self::ImageEditing => "image-editing",
+            Self::VideoEditing => "video-editing",
+            Self::Derivation => "derivation",
+        }
+    }
+}
+
 #[derive(Clone, Copy, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export_to = "spaces/")]
@@ -45,21 +98,44 @@ pub struct SpaceActionCollectionInput {
     pub max_items: usize,
 }
 
-#[derive(Clone, Copy, Eq, PartialEq, Serialize, schemars::JsonSchema, ts_rs::TS)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
 #[ts(export_to = "spaces/")]
 pub enum SpaceActionImpact {
     ReadOnly,
     CreatesResource,
     MutatesResource,
+    DeletesResource,
 }
 
-#[derive(Clone, Copy, Serialize, schemars::JsonSchema, ts_rs::TS)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, schemars::JsonSchema, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
 #[ts(export_to = "spaces/")]
 pub enum SpaceActionExecutionMode {
     Immediate,
     Durable,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, schemars::JsonSchema, ts_rs::TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export_to = "spaces/")]
+pub enum SpaceActionScope {
+    SingleSpace,
+    CrossSpace,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, schemars::JsonSchema, ts_rs::TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export_to = "spaces/")]
+pub enum SpaceActionTier {
+    /// Direct Tier 1 core tool on Built-in Agent, Desktop ACP MCP, and External MCP.
+    Core,
+    /// Direct Tier 1 tool on Built-in Agent; progressive Tier 2 Action on Desktop/External MCP.
+    BuiltinCore,
+    /// Progressive Tier 2 on-demand Action across conversational surfaces (subject to policy & media).
+    OnDemand,
+    /// Interactive canvas-only Action (not exposed to conversational Agents or MCP).
+    CanvasOnly,
 }
 
 #[derive(Clone, Copy, Serialize, ts_rs::TS)]
@@ -89,17 +165,46 @@ pub enum SpaceActionOutputContract {
     Image,
     KnowledgeChangeReceipt,
     KnowledgeEvents,
+    KnowledgeHealth,
     KnowledgeNode,
+    NodeAnnotations,
     NodeChunks,
     ObjectTypes,
     Provenance,
+    ProvenanceReview,
     RelationPath,
     ResourceReceipt,
     SearchResults,
     SpaceEditReceipt,
-    SpaceResources,
+    SpaceNodes,
     SpaceRelations,
+    SpaceStructure,
+    SpaceTransferReceipt,
     Video,
+    WebpageCaptureReceipt,
+}
+
+/// Optional non-default model override passed by conversational Agents or MCP clients
+/// when invoking a routed media-generation Action (`run_action`).
+#[derive(Clone, Debug, Deserialize, Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RequestedModelTarget {
+    /// Connection ID from `list-ai-models`.
+    #[schemars(length(min = 1))]
+    pub connection_id: String,
+    /// Provider model ID from `list-ai-models`.
+    #[schemars(length(min = 1))]
+    pub model_id: String,
+}
+
+impl RequestedModelTarget {
+    pub fn into_task_selection(self) -> TaskTargetSelection {
+        TaskTargetSelection::Model {
+            connection_id: self.connection_id,
+            model_id: self.model_id,
+            temperature: 0.2,
+        }
+    }
 }
 
 pub fn definitions() -> &'static [SpaceActionDefinition] {
@@ -113,13 +218,30 @@ pub fn require(action_id: &str) -> Result<&'static SpaceActionDefinition, String
         .ok_or_else(|| format!("SpaceAction is not registered: {action_id}"))
 }
 
+fn compiled_validator(
+    definition: &SpaceActionDefinition,
+) -> Result<&'static jsonschema::Validator, String> {
+    static VALIDATORS: LazyLock<HashMap<&'static str, jsonschema::Validator>> =
+        LazyLock::new(|| {
+            catalog::ACTIONS
+                .iter()
+                .map(|def| {
+                    let validator = jsonschema::validator_for((def.parameters_schema)())
+                        .expect("registered SpaceAction schema must compile");
+                    (def.id, validator)
+                })
+                .collect()
+        });
+    VALIDATORS
+        .get(definition.id)
+        .ok_or_else(|| format!("SpaceAction schema is not compiled: {}", definition.id))
+}
+
 pub fn validate_parameters(
     definition: &SpaceActionDefinition,
     value: &Value,
 ) -> Result<(), String> {
-    let schema = parameter_schema(definition);
-    let validator = jsonschema::validator_for(&schema)
-        .map_err(|error| format!("SpaceAction schema is invalid: {error}"))?;
+    let validator = compiled_validator(definition)?;
     if let Err(error) = validator.validate(value) {
         return Err(format!("SpaceAction parameters are invalid: {error}"));
     }

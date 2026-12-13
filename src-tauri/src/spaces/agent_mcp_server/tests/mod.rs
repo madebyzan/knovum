@@ -18,12 +18,18 @@ fn progressive_action_meta_tools_publish_cqrs_discovery_and_dispatch_contracts()
     let tools = super::SpaceMcpServer::tool_router().list_all();
     let list_actions = tools
         .iter()
-        .find(|tool| tool.name == "list_space_actions")
-        .expect("registered list_space_actions tool");
-    for field in ["category", "include_schemas", "action_id", "action_ids"] {
+        .find(|tool| tool.name == "list_actions")
+        .expect("registered list_actions tool");
+    for field in [
+        "spaceId",
+        "category",
+        "includeSchemas",
+        "actionId",
+        "actionIds",
+    ] {
         assert!(
             list_actions.input_schema["properties"].get(field).is_some(),
-            "list_space_actions missing {field}"
+            "list_actions missing {field}"
         );
     }
     assert!(list_actions
@@ -35,70 +41,103 @@ fn progressive_action_meta_tools_publish_cqrs_discovery_and_dispatch_contracts()
 
     let query = tools
         .iter()
-        .find(|tool| tool.name == "query_space_action")
-        .expect("registered query_space_action tool");
+        .find(|tool| tool.name == "query_action")
+        .expect("registered query_action tool");
     assert!(query.annotations.as_ref().unwrap().read_only_hint.unwrap());
-    assert!(query.input_schema["properties"].get("action_id").is_some());
+    assert!(query.input_schema["properties"].get("spaceId").is_some());
+    assert!(query.input_schema["properties"].get("actionId").is_some());
     assert!(query.input_schema["properties"]
-        .get("action_version")
+        .get("actionVersion")
         .is_none());
 
-    let invoke = tools
+    let run = tools
         .iter()
-        .find(|tool| tool.name == "invoke_space_action")
-        .expect("registered invoke tool");
+        .find(|tool| tool.name == "run_action")
+        .expect("registered run_action tool");
     assert!(
-        invoke.input_schema["properties"]
-            .get("action_version")
+        run.input_schema["properties"]
+            .get("actionVersion")
             .is_none(),
-        "action_version must be resolved server-side instead of passed by the LLM"
+        "actionVersion must be resolved server-side instead of passed by the LLM"
     );
-    let required = invoke.input_schema["required"].as_array().unwrap();
+    let required = run.input_schema["required"].as_array().unwrap();
     assert!(
-        !required.iter().any(|field| field == "idempotency_key"),
-        "idempotency_key should be optional and auto-generated when omitted"
+        !required.iter().any(|field| field == "idempotencyKey"),
+        "idempotencyKey should be optional and auto-generated when omitted"
     );
-    for field in ["parameters", "input_snapshot", "expected_revisions"] {
-        assert_eq!(invoke.input_schema["properties"][field]["type"], "object");
+    for field in ["parameters", "inputSnapshot", "expectedRevisions"] {
+        assert_eq!(run.input_schema["properties"][field]["type"], "object");
     }
+    assert!(run.input_schema["properties"].get("inputNodeIds").is_some());
+    assert!(run.input_schema["properties"].get("modelTarget").is_some());
 }
 
 #[test]
 fn tier_one_mcp_tools_are_aligned_and_specialized_actions_stay_progressive() {
     let tools = super::SpaceMcpServer::tool_router().list_all();
     for name in [
-        "list_space_resources",
-        "search_knowledge",
+        "list_nodes",
+        "search_nodes",
         "read_node",
         "read_node_chunks",
+        "get_structure",
         "get_node_asset",
     ] {
         let tool = tools
             .iter()
             .find(|tool| tool.name == name)
             .unwrap_or_else(|| panic!("registered read tool {name}"));
-        assert!(tool.input_schema["properties"].get("space_id").is_some());
+        assert!(tool.input_schema["properties"].get("spaceId").is_some());
         assert!(tool.annotations.as_ref().unwrap().read_only_hint.unwrap());
         if name == "get_node_asset" {
             assert!(tool.input_schema["required"]
                 .as_array()
                 .unwrap()
                 .iter()
-                .any(|field| field == "asset_revision"));
+                .any(|field| field == "assetRevision"));
         }
+    }
+    let list_nodes = tools
+        .iter()
+        .find(|tool| tool.name == "list_nodes")
+        .expect("list_nodes");
+    for field in ["kind", "tag", "sectionId"] {
+        assert!(list_nodes.input_schema["properties"].get(field).is_some());
     }
     let search = tools
         .iter()
-        .find(|tool| tool.name == "search_knowledge")
-        .expect("search_knowledge");
-    assert!(search.input_schema["properties"].get("node_ids").is_some());
-    assert!(search.input_schema["properties"].get("roles").is_some());
+        .find(|tool| tool.name == "search_nodes")
+        .expect("search_nodes");
+    for field in [
+        "spaceId",
+        "spaceIds",
+        "query",
+        "url",
+        "nodeIds",
+        "roles",
+        "kind",
+        "tag",
+        "sectionId",
+        "mode",
+        "includeObjects",
+    ] {
+        assert!(
+            search.input_schema["properties"].get(field).is_some(),
+            "search_nodes missing {field}"
+        );
+    }
     assert!(tools.iter().any(|tool| tool.name == "get_run"));
     assert!(tools.iter().any(|tool| tool.name == "control_run"));
 
-    // Specialized knowledge-graph Actions and legacy aliases must not bloat Tier 1 top-level tools;
-    // they are discovered progressively through list_space_actions / query_space_action / invoke_space_action.
+    // Legacy / overlapping / redundant-prefix tool names must never reappear.
     for removed in [
+        "list_space_resources",
+        "list_space_actions",
+        "query_space_action",
+        "invoke_space_action",
+        "search_knowledge",
+        "match_knowledge",
+        "capture_content",
         "get_node",
         "list_object_types",
         "list_relations",
@@ -111,10 +150,19 @@ fn tier_one_mcp_tools_are_aligned_and_specialized_actions_stay_progressive() {
         "resume_run",
         "cancel_run",
         "retry_run",
+        "list_selected_skills",
+        "read_selected_skill",
     ] {
         assert!(
             !tools.iter().any(|tool| tool.name == removed),
             "{removed} should not be exposed as a flat Tier 1 MCP tool"
         );
+    }
+    for skill_tool in ["list_skills", "read_skill"] {
+        let tool = tools
+            .iter()
+            .find(|tool| tool.name == skill_tool)
+            .unwrap_or_else(|| panic!("registered skill tool {skill_tool}"));
+        assert!(tool.annotations.as_ref().unwrap().read_only_hint.unwrap());
     }
 }

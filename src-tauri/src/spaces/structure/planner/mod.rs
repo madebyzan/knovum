@@ -8,7 +8,7 @@ mod hierarchy;
 mod metadata;
 mod movement;
 mod packing;
-mod section;
+pub(super) mod section;
 pub(super) mod spatial;
 pub(super) mod tree_policy;
 

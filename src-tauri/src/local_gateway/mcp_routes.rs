@@ -23,7 +23,7 @@ use super::{
 };
 use crate::{
     foundation::local_http::{
-        check_origin, extract_bearer, read_bounded_body, validate_host, OriginPolicy,
+        check_origin, extract_bearer, read_bounded_body_parts, validate_host, OriginPolicy,
         OriginVerdict, DEFAULT_MAX_BODY_BYTES,
     },
     spaces::agent_mcp_server::SpaceMcpServer,
@@ -117,7 +117,7 @@ pub(super) async fn handle_mcp_request(
     }
     let Some(token) = extract_bearer(&request).map(str::to_owned) else {
         // Unauthenticated RFC 9728 discovery probes must not trip auth_fail_limiter or audit logs.
-        return Ok(unauthorized_with_challenge(&state, false));
+        return Ok(unauthorized_with_challenge(&state, None));
     };
     let client = match authenticate_mcp_bearer(&state, &token).await {
         Ok(client) => client,
@@ -135,11 +135,7 @@ pub(super) async fn handle_mcp_request(
 
     let method = request.method().clone();
     let (parts, body) = request.into_parts();
-    let bytes = read_bounded_body(
-        Request::from_parts(parts.clone(), body),
-        DEFAULT_MAX_BODY_BYTES,
-    )
-    .await?;
+    let bytes = read_bounded_body_parts(&parts.headers, body, DEFAULT_MAX_BODY_BYTES).await?;
     let (rpc_label, rpc_space_id) = if method == Method::POST {
         extract_rpc_metadata(&bytes)
     } else {
@@ -199,10 +195,16 @@ async fn authenticate_mcp_bearer(
 }
 
 async fn reject_mcp_auth(state: &GatewayHttpState, reason: &str) -> Response {
-    if state.auth_fail_limiter.check("mcp").is_err() {
-        let mut resp = Response::new(Body::empty());
-        *resp.status_mut() = StatusCode::TOO_MANY_REQUESTS;
-        return resp;
+    let expired = reason == "gateway-token-expired";
+    if !expired {
+        if let Err(retry_after) = state.auth_fail_limiter.check("mcp") {
+            let mut resp = Response::new(Body::empty());
+            *resp.status_mut() = StatusCode::TOO_MANY_REQUESTS;
+            if let Ok(value) = HeaderValue::from_str(&retry_after.to_string()) {
+                resp.headers_mut().insert(header::RETRY_AFTER, value);
+            }
+            return resp;
+        }
     }
     audit::record_audit(
         &state.pool,
@@ -218,17 +220,42 @@ async fn reject_mcp_auth(state: &GatewayHttpState, reason: &str) -> Response {
         },
     )
     .await;
-    unauthorized_with_challenge(state, true)
+    let description = if expired {
+        "The access token expired"
+    } else {
+        "The access token is invalid"
+    };
+    unauthorized_with_challenge(state, Some(description))
 }
 
-fn unauthorized_with_challenge(state: &GatewayHttpState, invalid_token: bool) -> Response {
+fn unauthorized_with_challenge(
+    state: &GatewayHttpState,
+    invalid_token_description: Option<&str>,
+) -> Response {
     let metadata_url = oauth::protocol::protected_resource_metadata_url(state);
-    let challenge = if invalid_token {
-        format!("Bearer error=\"invalid_token\", resource_metadata=\"{metadata_url}\"")
-    } else {
-        format!("Bearer resource_metadata=\"{metadata_url}\"")
+    let challenge = match invalid_token_description {
+        Some(description) => format!(
+            "Bearer error=\"invalid_token\", error_description=\"{description}\", resource_metadata=\"{metadata_url}\""
+        ),
+        None => format!("Bearer resource_metadata=\"{metadata_url}\""),
     };
-    let mut resp = Response::new(Body::empty());
+    let mut resp = match invalid_token_description {
+        Some(description) => {
+            let body = serde_json::json!({
+                "error": "invalid_token",
+                "error_description": description,
+            });
+            let bytes = serde_json::to_vec(&body).unwrap_or_else(|_| b"{}".to_vec());
+            let mut r = Response::new(Body::from(bytes));
+            r.headers_mut().insert(
+                header::CONTENT_TYPE,
+                HeaderValue::from_static("application/json"),
+            );
+            oauth::protocol::apply_no_store_headers(&mut r);
+            r
+        }
+        None => Response::new(Body::empty()),
+    };
     *resp.status_mut() = StatusCode::UNAUTHORIZED;
     if let Ok(value) = HeaderValue::from_str(&challenge) {
         resp.headers_mut().insert(header::WWW_AUTHENTICATE, value);
@@ -248,7 +275,7 @@ fn extract_rpc_metadata(bytes: &[u8]) -> (Option<String>, Option<String>) {
     let space_id = parsed
         .get("params")
         .and_then(|p| p.get("arguments"))
-        .and_then(|a| a.get("spaceId").or_else(|| a.get("space_id")))
+        .and_then(|a| a.get("spaceId"))
         .and_then(Value::as_str)
         .map(str::to_owned);
     let label = match (method, tool) {

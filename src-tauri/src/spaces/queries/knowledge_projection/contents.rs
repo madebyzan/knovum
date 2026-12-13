@@ -1,10 +1,22 @@
+use std::collections::HashMap;
+
 use serde::Serialize;
 use serde_json::Value;
-use sqlx::{Row, SqliteConnection};
+use sqlx::{QueryBuilder, Row, Sqlite, SqliteConnection};
 
+use super::structure_membership::{load_membership_and_section_nodes, NodeStructureMembership};
 use crate::spaces::db;
 
 const SUMMARY_MAX_CHARS: usize = 160;
+
+#[derive(Debug, Default)]
+pub(crate) struct NodeListFilter {
+    pub(crate) offset: i64,
+    pub(crate) limit: i64,
+    pub(crate) kind: Option<String>,
+    pub(crate) tag: Option<String>,
+    pub(crate) section_id: Option<String>,
+}
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -31,6 +43,11 @@ pub(crate) struct ContentNode {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub section_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub group_id: Option<String>,
+    pub locked: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub duration_seconds: Option<i64>,
     pub knowledge_revision: Option<String>,
     pub source_revision: Option<String>,
@@ -45,9 +62,26 @@ pub(crate) async fn list_contents(
     offset: i64,
     limit: i64,
 ) -> Result<ContentsPage, String> {
-    if offset < 0 || !(1..=100).contains(&limit) {
+    list_nodes(
+        connection,
+        space_id,
+        &NodeListFilter {
+            offset,
+            limit,
+            ..Default::default()
+        },
+    )
+    .await
+}
+
+pub(crate) async fn list_nodes(
+    connection: &mut SqliteConnection,
+    space_id: &str,
+    filter: &NodeListFilter,
+) -> Result<ContentsPage, String> {
+    if filter.offset < 0 || !(1..=100).contains(&filter.limit) {
         return Err(
-            "space-contents-invalid: offset must be nonnegative and limit must be 1–100".into(),
+            "list-nodes-invalid: offset must be nonnegative and limit must be 1–100".into(),
         );
     }
     let title: String =
@@ -57,15 +91,51 @@ pub(crate) async fn list_contents(
             .await
             .map_err(db::sql_error)?
             .ok_or("space-unavailable: current Space does not exist or is archived")?;
-    let total_nodes: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM spaces_nodes WHERE space_id=$1 AND deleted_at IS NULL \
-         AND kind NOT IN ('credential','portal')",
-    )
-    .bind(space_id)
-    .fetch_one(&mut *connection)
-    .await
-    .map_err(db::sql_error)?;
-    let rows = sqlx::query(
+
+    let section_filter = filter
+        .section_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|id| !id.is_empty());
+    let (membership, section_node_ids) =
+        load_membership_and_section_nodes(connection, space_id, section_filter).await?;
+    if section_node_ids.as_ref().is_some_and(Vec::is_empty) {
+        return Ok(ContentsPage {
+            space_id: space_id.to_owned(),
+            title,
+            total_nodes: 0,
+            nodes: Vec::new(),
+            next_offset: None,
+        });
+    }
+
+    let kind_filter = filter
+        .kind
+        .as_deref()
+        .map(str::trim)
+        .filter(|value| !value.is_empty());
+    let tag_filter = filter
+        .tag
+        .as_deref()
+        .map(str::trim)
+        .filter(|value| !value.is_empty());
+
+    let mut count_sql =
+        QueryBuilder::<Sqlite>::new("SELECT COUNT(*) FROM spaces_nodes n WHERE n.space_id=");
+    count_sql.push_bind(space_id.to_owned());
+    push_node_filters(
+        &mut count_sql,
+        kind_filter,
+        tag_filter,
+        section_node_ids.as_deref(),
+    );
+    let total_nodes: i64 = count_sql
+        .build_query_scalar()
+        .fetch_one(&mut *connection)
+        .await
+        .map_err(db::sql_error)?;
+
+    let mut list_sql = QueryBuilder::<Sqlite>::new(
         "SELECT n.id, n.kind, n.object_type_id, \
            COALESCE(json_extract(n.data,'$.title'), '') AS title, \
            json_extract(n.data,'$.status') AS status, \
@@ -84,22 +154,34 @@ pub(crate) async fn list_contents(
            (SELECT COUNT(*) FROM spaces_current_knowledge_chunks c \
             WHERE c.space_id=n.space_id AND c.node_id=n.id) AS chunk_count, \
            n.updated_at \
-         FROM spaces_nodes n WHERE n.space_id=$1 AND n.deleted_at IS NULL \
-         AND n.kind NOT IN ('credential','portal') ORDER BY n.id LIMIT $2 OFFSET $3",
-    )
-    .bind(space_id)
-    .bind(limit)
-    .bind(offset)
-    .fetch_all(&mut *connection)
-    .await
-    .map_err(db::sql_error)?;
+         FROM spaces_nodes n WHERE n.space_id=",
+    );
+    list_sql.push_bind(space_id.to_owned());
+    push_node_filters(
+        &mut list_sql,
+        kind_filter,
+        tag_filter,
+        section_node_ids.as_deref(),
+    );
+    list_sql
+        .push(" ORDER BY n.id LIMIT ")
+        .push_bind(filter.limit)
+        .push(" OFFSET ")
+        .push_bind(filter.offset);
+
+    let rows = list_sql
+        .build()
+        .fetch_all(&mut *connection)
+        .await
+        .map_err(db::sql_error)?;
     let nodes = rows
         .into_iter()
-        .map(decode_content_node)
+        .map(|row| decode_content_node(row, &membership))
         .collect::<Result<Vec<_>, String>>()?;
-    let end = offset
+    let end = filter
+        .offset
         .checked_add(nodes.len() as i64)
-        .ok_or("space-contents-invalid: offset overflow")?;
+        .ok_or("list-nodes-invalid: offset overflow")?;
     Ok(ContentsPage {
         space_id: space_id.to_owned(),
         title,
@@ -109,18 +191,51 @@ pub(crate) async fn list_contents(
     })
 }
 
-fn decode_content_node(row: sqlx::sqlite::SqliteRow) -> Result<ContentNode, String> {
+fn push_node_filters(
+    sql: &mut QueryBuilder<Sqlite>,
+    kind: Option<&str>,
+    tag: Option<&str>,
+    section_node_ids: Option<&[String]>,
+) {
+    sql.push(" AND n.deleted_at IS NULL AND n.kind NOT IN ('credential','portal')");
+    if let Some(kind) = kind {
+        sql.push(" AND n.kind=").push_bind(kind.to_owned());
+    }
+    if let Some(tag) = tag {
+        sql.push(
+            " AND EXISTS (SELECT 1 FROM json_each(COALESCE(json_extract(n.data,'$.tags'), '[]')) \
+               WHERE value=",
+        )
+        .push_bind(tag.to_owned())
+        .push(")");
+    }
+    if let Some(ids) = section_node_ids {
+        sql.push(" AND n.id IN (SELECT value FROM json_each(")
+            .push_bind(sqlx::types::Json(ids.to_vec()))
+            .push("))");
+    }
+}
+
+fn decode_content_node(
+    row: sqlx::sqlite::SqliteRow,
+    membership: &HashMap<String, NodeStructureMembership>,
+) -> Result<ContentNode, String> {
+    let node_id: String = row.try_get("id").map_err(db::sql_error)?;
     let chunk_count: i64 = row.try_get("chunk_count").map_err(db::sql_error)?;
     let raw_summary: Option<String> = row.try_get("raw_summary").map_err(db::sql_error)?;
     let raw_tags: Option<String> = row.try_get("raw_tags").map_err(db::sql_error)?;
+    let structure = membership.get(&node_id);
     Ok(ContentNode {
-        node_id: row.try_get("id").map_err(db::sql_error)?,
+        node_id,
         kind: row.try_get("kind").map_err(db::sql_error)?,
         title: row.try_get("title").map_err(db::sql_error)?,
         object_type_id: row.try_get("object_type_id").map_err(db::sql_error)?,
         status: row.try_get("status").map_err(db::sql_error)?,
         summary: raw_summary.and_then(|text| compact_summary(&text)),
         tags: raw_tags.and_then(|json| decode_tags(&json)),
+        section_id: structure.and_then(|m| m.section_id.clone()),
+        group_id: structure.and_then(|m| m.group_id.clone()),
+        locked: structure.is_some_and(|m| m.locked),
         duration_seconds: row.try_get("duration_seconds").map_err(db::sql_error)?,
         knowledge_revision: row.try_get("knowledge_revision").map_err(db::sql_error)?,
         source_revision: row.try_get("source_revision").map_err(db::sql_error)?,

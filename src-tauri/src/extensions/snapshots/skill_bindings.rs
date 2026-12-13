@@ -75,9 +75,9 @@ fn mcp_identity(binding: &AgentToolBinding) -> Option<(&str, &str)> {
             Some((connection_id, "prompts/get"))
         }
         AgentToolBinding::SpaceAction { .. }
-        | AgentToolBinding::ListSpaceActions
-        | AgentToolBinding::QuerySpaceAction
-        | AgentToolBinding::InvokeSpaceAction
+        | AgentToolBinding::ListActions
+        | AgentToolBinding::QueryAction
+        | AgentToolBinding::RunAction
         | AgentToolBinding::Command => None,
     }
 }

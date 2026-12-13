@@ -1,35 +1,65 @@
 use serde_json::{json, Value};
 
-use super::{category, is_on_demand, AgentSurface, ConfiguredMedia, SpaceActionCategory};
-use crate::spaces::actions::{self, SpaceActionDefinition};
+use super::{is_on_demand, AgentSurface, ConfiguredMedia};
+use crate::spaces::actions::{self, SpaceActionCategory, SpaceActionDefinition};
+
+pub(crate) const FALLBACK_SUMMARY: &str = "Execute a registered Knovum Space Action.";
 
 /// Single authoritative, model-facing summary for each Space Action, shared by
-/// built-in Agent tool definitions and MCP progressive discovery.
+/// built-in Agent tool definitions, Desktop ACP MCP, and External MCP progressive discovery.
 pub(crate) fn summary(action_id: &str) -> &'static str {
     match action_id {
-        "list-space-resources" => {
-            "List canvas resources in the Space (including unindexed images, videos, files, and notes) with metadata, truncated summaries, and chunk counts. Paginate with nextOffset."
+        "list-nodes" => {
+            "List nodes in the Space (including unindexed images, videos, files, websites, and notes) with summaries, tags, sectionId/groupId membership, lock state, and chunk counts. Supports optional kind, tag, and sectionId filters; paginate with nextOffset."
         }
-        "search-knowledge" => {
-            "Hybrid semantic and keyword search over indexed Space content. Supports '|' OR branches, optional nodeIds/roles filters, mode='nodes' for Space-wide per-node hit surveys, or default mode='passages' for excerpts with locators and cite ids."
+        "search-nodes" => {
+            "Hybrid semantic and keyword search over indexed Space nodes (single-Space or cross-Space). Supports '|' OR branches, optional kind/tag/sectionId/nodeIds/roles filters, mode='nodes' for compact per-node surveys or default mode='passages' for excerpts with locators and cite ids, optional url for canonical URL duplicate recall, and includeObjects for Knowledge Graph object recall."
         }
         "read-node" => {
-            "Read a node's compact overview: semantic metadata, structural outline (headings/sections with chunk offsets and summary/chapter chunks carrying cite ids), bounded preview for long documents, totalChunks, chunkRoles, and nextChunksOffset. Paginate body passages on demand with read_node_chunks."
+            "Read a node's compact overview: semantic metadata, sectionId/groupId/locked state, structural outline (headings/sections with chunk offsets and summary/chapter chunks carrying cite ids), bounded preview for long documents, totalChunks, chunkRoles, and nextChunksOffset. Paginate body passages on demand with read_node_chunks."
         }
         "read-node-chunks" => {
             "Read a node's indexed passages in natural reading order (time, page, slide, line, or document order), filtered by role, paginated via offset/limit, or windowed around aroundChunkId + contextChunks. Every passage returns its cite id."
         }
+        "get-structure" => {
+            "Read the Space's canvas structure overview: current editRevision, Sections (sectionId, title, collapsed, autoLayout, locked, frame geometry, member nodeIds, groupIds), Groups (groupId, title, parent, member nodeIds), and unsectionedNodeIds."
+        }
         "create-node" => {
-            "Create an editable canvas node (`kind: \"note\"` for a plain editable note, or `kind: \"markdown\"` for a rich grounded Markdown document supporting headings, tables, callouts, KaTeX, Mermaid, trailing [C1] citations from passages read in this task, and embedding Space image/video nodes via ![caption](knovum-node://<mediaNodeId>))."
+            "Create a canvas node (`kind`: `note`, `markdown`, `code`, or `image`) with optional `tags` and `sectionId` (grid-aware placement). For `markdown`, supports headings, tables, callouts, KaTeX, Mermaid, trailing `[C1]` citations from passages read in this task, media embeds via `![alt](knovum-node://<mediaNodeId>)`, and internal node links via `[label](knovum-node://<nodeId>)` or `[[Title]]` (normalized to native WikiLinks with backlinks)."
         }
         "update-node" => {
-            "Edit an existing editable canvas node (`markdown` or `note`) with optimistic concurrency (`expectedKnowledgeRevision` from read_node). Use targeted `edits` for wording/structure revisions on a grounded Markdown document (preserving existing citations), or `content` when rewriting a document with newly cited [C1] passages from this task."
+            "Update metadata (`title`, `addTags`/`removeTags`/`setTags`, `locked`) on any non-system node kind, or edit body (`content` or surgical `edits`) on editable `markdown` and `note` nodes using optimistic concurrency (`expectedKnowledgeRevision` from `read_node`). Markdown body supports `![alt](knovum-node://<mediaNodeId>)` media embeds and `[label](knovum-node://<nodeId>)` / `[[Title]]` internal node links."
         }
         "delete-nodes" => {
             "Delete one or more unlocked canvas content nodes by `nodeIds` in the current Space, preserving full canvas Undo history."
         }
-        "edit-space-structure" => {
-            "Apply an optimistic-concurrency canvas layout or structure edit command using expectedEditRevision."
+        "move-nodes-to-space" => {
+            "Move one or more unlocked nodes from the current Space into another authorized `targetSpaceId` (with optional `targetSectionId`), preserving cross-Space Undo history."
+        }
+        "capture-webpage" => {
+            "Capture a structured webpage into the Space with URL normalization, canonical URL deduplication (`deduplicate`, default true), optional `tags`, and optional `sectionId`."
+        }
+        "create-section" => {
+            "Create a canvas Section (`title`, optional `nodeIds` to wrap immediately, optional `autoLayout`). Omit `nodeIds` for an auto-placed empty Section."
+        }
+        "update-section" => {
+            "Update an existing Section's `title`, `collapsed`, `autoLayout`, `locked`, or `fit` its frame tightly around its children."
+        }
+        "dissolve-section" => {
+            "Dissolve a Section by `sectionId`, promoting all child nodes to the root canvas at their current positions (undoable)."
+        }
+        "move-nodes-to-section" => {
+            "Move domain `nodeIds` into a target `sectionId` (grid-aware placement + automatic frame fit) or pass `sectionId: null` to move nodes out to the root canvas."
+        }
+        "create-group" => {
+            "Group two or more sibling domain `nodeIds` (sharing the same parent) under a titled canvas Group."
+        }
+        "update-group" => "Update an existing Group's `title` or `locked` state.",
+        "dissolve-group" => {
+            "Dissolve a Group by `groupId`, preserving all member nodes under the Group's parent (undoable)."
+        }
+        "arrange-nodes" => {
+            "Arrange sibling `nodeIds` or all direct children of `sectionId` into a clean `grid`, `row`, or `column` layout (auto-fitting the Section frame when `sectionId` is given)."
         }
         "list-object-types" => {
             "List system and custom structured knowledge object types (Claim, Decision, Question, Evidence, Concept, Experiment), required fields, valid statuses, and relation kinds for commit-knowledge-changes."
@@ -46,6 +76,12 @@ pub(crate) fn summary(action_id: &str) -> &'static str {
         }
         "find-relation-path" => {
             "Find the shortest active or contested relation path between two nodes."
+        }
+        "list-knowledge-health" => {
+            "Inspect Knowledge Graph health issues in the Space: unsupported claims, contradicted claims, ungrounded evidence, answered open questions, and stale provenance."
+        }
+        "review-provenance" => {
+            "Review an active provenance record by `provenanceId`: `reverify` against the source node's current revision (superseding stale provenance) or `invalidate` it."
         }
         "commit-knowledge-changes" => {
             "Atomically create or update structured knowledge objects (Decision, Question, Claim, Evidence, Concept, Experiment), create or update relations, and attach provenance (prefer add-cited-provenance with citeId)."
@@ -80,7 +116,7 @@ pub(crate) fn summary(action_id: &str) -> &'static str {
         "render-document" => {
             "Deterministically render an existing Space document/note node (passed via inputNodeIds) or inline Markdown into a downloadable file asset node (pdf, docx, pptx, txt, or html) on the canvas."
         }
-        _ => "Execute a registered Knovum Space Action.",
+        _ => FALLBACK_SUMMARY,
     }
 }
 
@@ -88,9 +124,10 @@ pub(crate) fn summary(action_id: &str) -> &'static str {
 pub(crate) fn compact_descriptor(definition: &SpaceActionDefinition) -> Value {
     json!({
         "id": definition.id,
-        "category": category(definition.id),
+        "category": definition.category,
         "impact": definition.impact,
         "executionMode": definition.execution_mode,
+        "scope": definition.scope,
         "inputRoles": definition.input_roles,
         "minInputs": definition.min_inputs,
         "outputContract": definition.output_contract,
@@ -101,7 +138,7 @@ pub(crate) fn compact_descriptor(definition: &SpaceActionDefinition) -> Value {
 #[derive(Clone, Copy)]
 pub(crate) enum CatalogEntryFormat {
     Compact,
-    Specification { include_agent_envelope: bool },
+    Specification,
 }
 
 pub(crate) fn catalog_entries<'a>(
@@ -111,36 +148,34 @@ pub(crate) fn catalog_entries<'a>(
 ) -> Vec<Value> {
     definitions
         .into_iter()
-        .filter(|definition| {
-            category_filter.is_none_or(|expected| category(definition.id) == expected)
-        })
+        .filter(|definition| category_filter.is_none_or(|expected| definition.category == expected))
         .map(|definition| match format {
             CatalogEntryFormat::Compact => compact_descriptor(definition),
-            CatalogEntryFormat::Specification {
-                include_agent_envelope,
-            } => action_specification(definition, include_agent_envelope),
+            CatalogEntryFormat::Specification => action_specification(definition),
         })
         .collect()
 }
 
-/// Generates a minimal, zero-schema capability index (~45 tokens) of Tier 2 on-demand
-/// Space Actions grouped by category so Agents know exact Action IDs immediately without
-/// a blind discovery round-trip while keeping Tier 1 schemas stable for Prompt Cache hits.
-pub(crate) fn capability_index(media: ConfiguredMedia, surface: AgentSurface) -> String {
-    let categories: &[SpaceActionCategory] = match surface {
-        AgentSurface::DesktopMcp | AgentSurface::Builtin => &[
-            SpaceActionCategory::Content,
-            SpaceActionCategory::Knowledge,
-            SpaceActionCategory::Structure,
-            SpaceActionCategory::Generation,
-        ],
-    };
+/// Generates a minimal, zero-schema capability index of Tier 2 on-demand Space Actions grouped
+/// by category so Agents know exact Action IDs immediately without a blind discovery round-trip
+/// while keeping Tier 1 schemas stable for Prompt Cache hits.
+pub(crate) fn capability_index(media: ConfiguredMedia, surface: AgentSurface<'_>) -> String {
+    const CATEGORIES: &[SpaceActionCategory] = &[
+        SpaceActionCategory::Reading,
+        SpaceActionCategory::Content,
+        SpaceActionCategory::Structure,
+        SpaceActionCategory::Knowledge,
+        SpaceActionCategory::Generation,
+        SpaceActionCategory::ImageEditing,
+        SpaceActionCategory::VideoEditing,
+        SpaceActionCategory::Derivation,
+    ];
 
     let mut groups = Vec::new();
-    for &cat in categories {
+    for &cat in CATEGORIES {
         let ids: Vec<&str> = actions::definitions()
             .iter()
-            .filter(|def| is_on_demand(def, surface, media) && category(def.id) == cat)
+            .filter(|def| is_on_demand(def, surface, media) && def.category == cat)
             .map(|def| def.id)
             .collect();
         if !ids.is_empty() {
@@ -150,68 +185,10 @@ pub(crate) fn capability_index(media: ConfiguredMedia, surface: AgentSurface) ->
     groups.join("; ")
 }
 
-/// Builds the full parameter JSON Schema for one Space Action. When `include_agent_envelope`
-/// is true (built-in Agent), includes `inputNodeIds` and `modelTarget` envelope fields.
-pub(crate) fn parameter_schema(
-    definition: &SpaceActionDefinition,
-    include_agent_envelope: bool,
-) -> Value {
-    let mut schema = actions::parameter_schema(definition);
-    if !include_agent_envelope {
-        return schema;
-    }
-    let object = schema
-        .as_object_mut()
-        .expect("generated Action schema must be an object");
-    let properties = object.entry("properties").or_insert_with(|| json!({}));
-    let properties = properties
-        .as_object_mut()
-        .expect("generated Action properties must be an object");
-    if !definition.input_roles.is_empty() {
-        properties.insert(
-            "inputNodeIds".into(),
-            json!({
-                "type": "array",
-                "items": {"type": "string", "minLength": 1},
-                "minItems": definition.min_inputs,
-                "maxItems": 64,
-                "description": "Exact source resource IDs in primary-first order."
-            }),
-        );
-    }
-    if definition.routing_purpose.is_some() {
-        properties.insert(
-            "modelTarget".into(),
-            json!({
-                "type": "object",
-                "description": "Optional non-default model from list-ai-models when the task needs a specific model or input mode (e.g. first-last-frame, multi-reference, or a user-named model). Omit to use the configured default.",
-                "properties": {
-                    "connectionId": {"type": "string", "minLength": 1},
-                    "modelId": {"type": "string", "minLength": 1}
-                },
-                "required": ["connectionId", "modelId"],
-                "additionalProperties": false
-            }),
-        );
-    }
-    if definition.min_inputs > 0 {
-        object
-            .entry("required")
-            .or_insert_with(|| json!([]))
-            .as_array_mut()
-            .expect("generated required must be an array")
-            .push(Value::String("inputNodeIds".into()));
-    }
-    schema
-}
-
 /// Full on-demand Action specification returned when an Agent inspects specific Action(s).
-pub(crate) fn action_specification(
-    definition: &SpaceActionDefinition,
-    include_agent_envelope: bool,
-) -> Value {
+pub(crate) fn action_specification(definition: &SpaceActionDefinition) -> Value {
     let mut specification = compact_descriptor(definition);
-    specification["parametersSchema"] = parameter_schema(definition, include_agent_envelope);
+    specification["parametersSchema"] = actions::parameter_schema(definition);
     if let Some(collection) = definition.collection_input {
         specification["collectionInput"] = json!({
             "kind": collection.kind,

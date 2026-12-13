@@ -689,7 +689,7 @@ async fn upgrading_0_0_8_unifies_action_ids_adds_annotations_and_grounded_source
         [
             ("inv-1".into(), "generate-document".into()),
             ("inv-2".into(), "create-node".into()),
-            ("inv-3".into(), "list-space-resources".into()),
+            ("inv-3".into(), "list-nodes".into()),
         ]
     );
     let source_markdown: Option<String> = sqlx::query_scalar(
@@ -777,5 +777,76 @@ async fn upgrading_0_5_1_adds_performance_indexes_without_altering_data() {
     assert!(
         plan.iter().all(|detail| !detail.contains("TEMP B-TREE")),
         "conversation pagination should use the branch_order index without a temp B-tree: {plan:?}"
+    );
+}
+
+#[tokio::test]
+async fn upgrading_0_6_unifies_space_action_ids_v2() {
+    let pool = shipped(14).await;
+    sqlx::query(
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s','space','S',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .expect("space");
+    let digest = "b".repeat(64);
+    for (id, action_id, key) in [
+        ("inv-list", "list-space-resources", "k-list"),
+        ("inv-search", "search-knowledge", "k-search"),
+        ("inv-keep", "read-node", "k-keep"),
+    ] {
+        sqlx::query(
+            "INSERT INTO spaces_action_invocations(id,principal_kind,principal_id,space_id,action_id,action_version,idempotency_key,request_digest,outcome_kind,outcome,created_at) \
+             VALUES($1,'user','u','s',$2,1,$3,$4,'projection','{}',1)",
+        )
+        .bind(id)
+        .bind(action_id)
+        .bind(key)
+        .bind(&digest)
+        .execute(&pool)
+        .await
+        .expect("invocation");
+    }
+
+    sqlx::query(
+        "INSERT INTO spaces_authorization_grants(\
+           id,principal_kind,principal_id,scope_kind,home_space_id,read_space_ids,write_space_ids,action_ids,valid_until,created_at\
+         ) VALUES('grant-1','builtin_agent','t1','space','s','[\"s\"]','[\"s\"]', \
+           '[\"list-space-resources\",\"search-knowledge\",\"read-node\"]',999999,1)",
+    )
+    .execute(&pool)
+    .await
+    .expect("grant");
+
+    super::super::migrate(&pool).await.expect("upgrade");
+
+    assert_eq!(schema(&pool).await, schema(&super::migrated().await).await);
+    let invocations: Vec<(String, String)> =
+        sqlx::query_as("SELECT id, action_id FROM spaces_action_invocations ORDER BY id")
+            .fetch_all(&pool)
+            .await
+            .expect("invocations");
+    assert_eq!(
+        invocations,
+        [
+            ("inv-keep".into(), "read-node".into()),
+            ("inv-list".into(), "list-nodes".into()),
+            ("inv-search".into(), "search-nodes".into()),
+        ]
+    );
+    let migrated_grant: String =
+        sqlx::query_scalar("SELECT action_ids FROM spaces_authorization_grants WHERE id='grant-1'")
+            .fetch_one(&pool)
+            .await
+            .expect("grant");
+    let mut grant_actions: Vec<String> = serde_json::from_str(&migrated_grant).unwrap();
+    grant_actions.sort();
+    assert_eq!(
+        grant_actions,
+        vec![
+            "list-nodes".to_owned(),
+            "read-node".to_owned(),
+            "search-nodes".to_owned(),
+        ]
     );
 }

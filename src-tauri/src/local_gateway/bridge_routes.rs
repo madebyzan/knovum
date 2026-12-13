@@ -5,7 +5,7 @@ use axum::{
     extract::State,
     http::{Request, StatusCode},
     response::Response,
-    routing::{get, options, post},
+    routing::{get, post},
     Router,
 };
 use serde::{Deserialize, Serialize};
@@ -13,11 +13,12 @@ use serde_json::json;
 
 use super::{
     audit::{self, AuditEvent},
+    bridge_capture::captures_handler,
     bridge_http::{
         authenticate_bridge_token, error_response, extract_bridge_auth, json_response,
-        parse_json_body, rate_limited_response, verify_bridge_envelope,
+        origin_rejected_response, parse_json_body, rate_limited_response, verify_bridge_envelope,
     },
-    bridge_knowledge::{captures_handler, matches_handler},
+    bridge_knowledge::{search_handler, space_structure_handler, spaces_handler},
     contracts::{
         CreateGatewayClientRequest, GatewayAccessLevel, GatewayAuditOperation, GatewayAuditOutcome,
         GatewayClientSurface, LocalGatewayChangeKind,
@@ -25,7 +26,7 @@ use super::{
     credentials,
     server::{emit_gateway_change, GatewayHttpState},
 };
-use crate::{foundation::local_http::preflight_response, spaces::queries::knowledge_projection};
+use crate::foundation::local_http::preflight_response;
 
 const BRIDGE_PROTOCOL_VERSION: u32 = 1;
 
@@ -63,14 +64,17 @@ pub(super) fn router() -> Router<Arc<GatewayHttpState>> {
             get(spaces_handler).options(preflight_handler),
         )
         .route(
+            "/api/v1/spaces/{space_id}/structure",
+            get(space_structure_handler).options(preflight_handler),
+        )
+        .route(
             "/api/v1/captures",
             post(captures_handler).options(preflight_handler),
         )
         .route(
-            "/api/v1/matches",
-            post(matches_handler).options(preflight_handler),
+            "/api/v1/search",
+            post(search_handler).options(preflight_handler),
         )
-        .route("/api/v1/{*path}", options(preflight_handler))
 }
 
 async fn preflight_handler(
@@ -79,12 +83,7 @@ async fn preflight_handler(
 ) -> Response {
     match verify_bridge_envelope(&state, &request) {
         Ok(cors_origin) => preflight_response(cors_origin.as_deref()),
-        Err(status) => error_response(
-            status,
-            "bridge-origin-rejected",
-            "Origin or Host rejected",
-            None,
-        ),
+        Err(status) => origin_rejected_response(status),
     }
 }
 
@@ -94,14 +93,7 @@ async fn health_handler(
 ) -> Response {
     let cors = match verify_bridge_envelope(&state, &request) {
         Ok(cors) => cors,
-        Err(status) => {
-            return error_response(
-                status,
-                "bridge-origin-rejected",
-                "Origin or Host rejected",
-                None,
-            );
-        }
+        Err(status) => return origin_rejected_response(status),
     };
     json_response(
         StatusCode::OK,
@@ -121,14 +113,7 @@ async fn pair_handler(
 ) -> Response {
     let cors = match verify_bridge_envelope(&state, &request) {
         Ok(cors) => cors,
-        Err(status) => {
-            return error_response(
-                status,
-                "bridge-origin-rejected",
-                "Origin or Host rejected",
-                None,
-            );
-        }
+        Err(status) => return origin_rejected_response(status),
     };
     if let Err(retry_after) = state.pair_limiter.check("pair") {
         return rate_limited_response(
@@ -228,11 +213,8 @@ async fn status_handler(
     State(state): State<Arc<GatewayHttpState>>,
     request: Request<Body>,
 ) -> Response {
-    let (cors, token) = match extract_bridge_auth(&state, &request) {
-        Ok(pair) => pair,
-        Err(response) => return *response,
-    };
-    let (cors, client) = match authenticate_bridge_token(&state, cors, &token).await {
+    let auth = extract_bridge_auth(&state, &request);
+    let (cors, client) = match authenticate_bridge_token(&state, auth).await {
         Ok(pair) => pair,
         Err(response) => return *response,
     };
@@ -252,39 +234,4 @@ async fn status_handler(
         }),
         cors.as_deref(),
     )
-}
-
-async fn spaces_handler(
-    State(state): State<Arc<GatewayHttpState>>,
-    request: Request<Body>,
-) -> Response {
-    let (cors, token) = match extract_bridge_auth(&state, &request) {
-        Ok(pair) => pair,
-        Err(response) => return *response,
-    };
-    let (cors, client) = match authenticate_bridge_token(&state, cors, &token).await {
-        Ok(pair) => pair,
-        Err(response) => return *response,
-    };
-    let Some(app) = state.app.as_ref() else {
-        return error_response(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "bridge-runtime-unavailable",
-            "Desktop app runtime unavailable",
-            cors.as_deref(),
-        );
-    };
-    let allowed = client.allowed_space_set();
-    match knowledge_projection::list_allowed_spaces(app, allowed.as_ref()).await {
-        Ok(spaces) => json_response(StatusCode::OK, json!({ "spaces": spaces }), cors.as_deref()),
-        Err(error) => {
-            log::warn!("local_gateway list_allowed_spaces failed: {error}");
-            error_response(
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "spaces-list-failed",
-                "Unable to list authorized Spaces",
-                cors.as_deref(),
-            )
-        }
-    }
 }

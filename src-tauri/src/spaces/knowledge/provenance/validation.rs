@@ -27,6 +27,21 @@ pub(crate) fn validate_quote(value: &str) -> Result<(), String> {
     Ok(())
 }
 
+pub(super) async fn ensure_target_entity(
+    tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
+    space_id: &str,
+    target_kind: &str,
+    target_id: &str,
+) -> Result<(), String> {
+    if target_kind == "node" {
+        return semantic_nodes::require(tx, space_id, target_id, "Provenance target").await;
+    }
+    if !relations::exists(tx, space_id, target_id).await? {
+        return Err("Provenance target does not exist in this Space".to_string());
+    }
+    Ok(())
+}
+
 pub(super) async fn ensure_target(
     tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
     input: &ProvenanceInput,
@@ -38,14 +53,7 @@ pub(super) async fn ensure_target(
         "Provenance source",
     )
     .await?;
-    if input.target_kind == "node" {
-        return semantic_nodes::require(tx, &input.space_id, &input.target_id, "Provenance target")
-            .await;
-    }
-    if !relations::exists(tx, &input.space_id, &input.target_id).await? {
-        return Err("Provenance target does not exist in this Space".to_string());
-    }
-    Ok(())
+    ensure_target_entity(tx, &input.space_id, &input.target_kind, &input.target_id).await
 }
 
 pub(super) fn validate_input(input: &ProvenanceInput) -> Result<(), String> {

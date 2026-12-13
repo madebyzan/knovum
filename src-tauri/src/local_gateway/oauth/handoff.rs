@@ -23,7 +23,7 @@ use super::{
     html::{error_html, handoff_html},
     protocol::{
         apply_no_store_headers, build_redirect_url, issuer_url, json_no_store, oauth_error,
-        redirect_uri_matches_registered, resource_url, status_response, suggest_access_level,
+        redirect_uri_matches_registered, resource_matches, status_response, suggest_access_level,
         validate_pkce_challenge, verify_deny_origin_envelope, OAUTH_AUTHORIZE_PATH,
         OAUTH_AUTHORIZE_WAIT_PATH,
     },
@@ -126,11 +126,14 @@ async fn authorize_page(
             state_param,
         );
     }
-    let canonical_resource = resource_url(&state);
-    let resource = query.get("resource").cloned();
+    let resource = query
+        .get("resource")
+        .map(|value| value.trim())
+        .filter(|value| !value.is_empty())
+        .map(str::to_owned);
     if resource
         .as_deref()
-        .is_some_and(|presented| presented != canonical_resource)
+        .is_some_and(|presented| !resource_matches(presented, &state, false))
     {
         return redirect_with_error(
             redirect_uri,

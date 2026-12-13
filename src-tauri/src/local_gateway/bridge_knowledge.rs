@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use axum::{
     body::Body,
-    extract::State,
+    extract::{Path, State},
     http::{Request, StatusCode},
     response::Response,
 };
@@ -11,132 +11,23 @@ use serde_json::json;
 use super::{
     audit::{self, AuditEvent},
     bridge_http::{
-        authenticate_bridge_token, error_response, extract_bridge_auth, extract_idempotency_key,
-        json_response, map_domain_error, parse_json_body,
+        authenticate_bridge_token, error_response, extract_bridge_auth, json_response,
+        map_domain_error, parse_json_body, require_app_handle,
     },
-    contracts::{GatewayAuditOperation, GatewayAuditOutcome, GatewayClientSurface},
+    contracts::{GatewayAuditOperation, GatewayAuditOutcome, GatewayClient, GatewayClientSurface},
     server::GatewayHttpState,
 };
-use crate::{
-    foundation::local_http::DEFAULT_MAX_BODY_BYTES,
-    spaces::ingestion::{
-        capture::capture_into_space,
-        contracts::{CaptureRequest, KnowledgeMatchRequest},
-        knowledge_match::match_knowledge,
-    },
+use crate::spaces::{
+    ingestion::{contracts::KnowledgeMatchRequest, knowledge_match::match_knowledge},
+    queries::knowledge_projection,
 };
 
-pub(super) async fn captures_handler(
+pub(super) async fn search_handler(
     State(state): State<Arc<GatewayHttpState>>,
     request: Request<Body>,
 ) -> Response {
-    let (cors, token) = match extract_bridge_auth(&state, &request) {
-        Ok(pair) => pair,
-        Err(response) => return *response,
-    };
-    let header_key = extract_idempotency_key(request.headers());
-    let (cors, client) = match authenticate_bridge_token(&state, cors, &token).await {
-        Ok(pair) => pair,
-        Err(response) => return *response,
-    };
-    if !client.allows_capture() {
-        audit::record_audit(
-            &state.pool,
-            state.app.as_ref(),
-            AuditEvent {
-                client_id: Some(&client.id),
-                client_name: &client.name,
-                surface: GatewayClientSurface::LocalBridge,
-                operation: GatewayAuditOperation::Capture,
-                space_id: None,
-                outcome: GatewayAuditOutcome::Denied,
-                summary: Some("client access level is read_only"),
-            },
-        )
-        .await;
-        return error_response(
-            StatusCode::FORBIDDEN,
-            "bridge-capture-forbidden",
-            "Client access level does not allow capture",
-            cors.as_deref(),
-        );
-    }
-    let mut payload: CaptureRequest = match parse_json_body(request, DEFAULT_MAX_BODY_BYTES).await {
-        Ok(parsed) => parsed,
-        Err((status, code, message)) => {
-            return error_response(status, code, &message, cors.as_deref());
-        }
-    };
-    if payload.idempotency_key.is_none() {
-        payload.idempotency_key = header_key;
-    }
-    let Some(app) = state.app.as_ref() else {
-        return error_response(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "bridge-runtime-unavailable",
-            "Desktop app runtime unavailable",
-            cors.as_deref(),
-        );
-    };
-    let actor_id = format!("local_bridge:{}", client.id);
-    let allowed = client.allowed_space_set();
-    match capture_into_space(app, &actor_id, allowed.as_ref(), payload).await {
-        Ok(outcome) => {
-            audit::record_audit(
-                &state.pool,
-                state.app.as_ref(),
-                AuditEvent {
-                    client_id: Some(&client.id),
-                    client_name: &client.name,
-                    surface: GatewayClientSurface::LocalBridge,
-                    operation: GatewayAuditOperation::Capture,
-                    space_id: Some(&outcome.space_id),
-                    outcome: if outcome.already_exists {
-                        GatewayAuditOutcome::Deduplicated
-                    } else {
-                        GatewayAuditOutcome::Ok
-                    },
-                    summary: Some(&outcome.title),
-                },
-            )
-            .await;
-            let status = if outcome.already_exists {
-                StatusCode::OK
-            } else {
-                StatusCode::CREATED
-            };
-            json_response(status, json!(outcome), cors.as_deref())
-        }
-        Err(error) => {
-            let (status, code, public_message) = map_domain_error(&error);
-            audit::record_audit(
-                &state.pool,
-                state.app.as_ref(),
-                AuditEvent {
-                    client_id: Some(&client.id),
-                    client_name: &client.name,
-                    surface: GatewayClientSurface::LocalBridge,
-                    operation: GatewayAuditOperation::Capture,
-                    space_id: None,
-                    outcome: GatewayAuditOutcome::Error,
-                    summary: Some(&error.message),
-                },
-            )
-            .await;
-            error_response(status, code, &public_message, cors.as_deref())
-        }
-    }
-}
-
-pub(super) async fn matches_handler(
-    State(state): State<Arc<GatewayHttpState>>,
-    request: Request<Body>,
-) -> Response {
-    let (cors, token) = match extract_bridge_auth(&state, &request) {
-        Ok(pair) => pair,
-        Err(response) => return *response,
-    };
-    let (cors, client) = match authenticate_bridge_token(&state, cors, &token).await {
+    let auth = extract_bridge_auth(&state, &request);
+    let (cors, client) = match authenticate_bridge_token(&state, auth).await {
         Ok(pair) => pair,
         Err(response) => return *response,
     };
@@ -146,13 +37,9 @@ pub(super) async fn matches_handler(
             return error_response(status, code, &message, cors.as_deref());
         }
     };
-    let Some(app) = state.app.as_ref() else {
-        return error_response(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "bridge-runtime-unavailable",
-            "Desktop app runtime unavailable",
-            cors.as_deref(),
-        );
+    let app = match require_app_handle(&state, cors.as_deref()) {
+        Ok(app) => app,
+        Err(response) => return *response,
     };
     let allowed = client.allowed_space_set();
     match match_knowledge(app, allowed.as_ref(), payload).await {
@@ -163,25 +50,151 @@ pub(super) async fn matches_handler(
                 response.related.len(),
                 response.objects.len()
             );
-            audit::record_audit(
-                &state.pool,
-                state.app.as_ref(),
-                AuditEvent {
-                    client_id: Some(&client.id),
-                    client_name: &client.name,
-                    surface: GatewayClientSurface::LocalBridge,
-                    operation: GatewayAuditOperation::KnowledgeMatch,
-                    space_id: None,
-                    outcome: GatewayAuditOutcome::Ok,
-                    summary: Some(&summary),
-                },
+            record_bridge_audit(
+                &state,
+                &client,
+                GatewayAuditOperation::KnowledgeMatch,
+                None,
+                GatewayAuditOutcome::Ok,
+                Some(&summary),
             )
             .await;
             json_response(StatusCode::OK, json!(response), cors.as_deref())
         }
         Err(error) => {
             let (status, code, public_message) = map_domain_error(&error);
+            record_bridge_audit(
+                &state,
+                &client,
+                GatewayAuditOperation::KnowledgeMatch,
+                None,
+                GatewayAuditOutcome::Error,
+                Some(&error.message),
+            )
+            .await;
             error_response(status, code, &public_message, cors.as_deref())
         }
     }
+}
+
+pub(super) async fn spaces_handler(
+    State(state): State<Arc<GatewayHttpState>>,
+    request: Request<Body>,
+) -> Response {
+    let auth = extract_bridge_auth(&state, &request);
+    let (cors, client) = match authenticate_bridge_token(&state, auth).await {
+        Ok(pair) => pair,
+        Err(response) => return *response,
+    };
+    let app = match require_app_handle(&state, cors.as_deref()) {
+        Ok(app) => app,
+        Err(response) => return *response,
+    };
+    let allowed = client.allowed_space_set();
+    match knowledge_projection::list_allowed_spaces(app, allowed.as_ref()).await {
+        Ok(spaces) => json_response(StatusCode::OK, json!({ "spaces": spaces }), cors.as_deref()),
+        Err(error) => {
+            log::warn!("local_gateway list_allowed_spaces failed: {error}");
+            error_response(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "spaces-list-failed",
+                "Unable to list authorized Spaces",
+                cors.as_deref(),
+            )
+        }
+    }
+}
+
+pub(super) async fn space_structure_handler(
+    State(state): State<Arc<GatewayHttpState>>,
+    Path(space_id): Path<String>,
+    request: Request<Body>,
+) -> Response {
+    let auth = extract_bridge_auth(&state, &request);
+    let (cors, client) = match authenticate_bridge_token(&state, auth).await {
+        Ok(pair) => pair,
+        Err(response) => return *response,
+    };
+    let trimmed_space = space_id.trim();
+    if let Some(allowed) = client.allowed_space_set() {
+        if !allowed.contains(trimmed_space) {
+            record_bridge_audit(
+                &state,
+                &client,
+                GatewayAuditOperation::KnowledgeMatch,
+                Some(trimmed_space),
+                GatewayAuditOutcome::Denied,
+                Some("space outside client allowlist"),
+            )
+            .await;
+            return error_response(
+                StatusCode::FORBIDDEN,
+                "bridge-space-forbidden",
+                "Client is not authorized to read this Space",
+                cors.as_deref(),
+            );
+        }
+    }
+    let app = match require_app_handle(&state, cors.as_deref()) {
+        Ok(app) => app,
+        Err(response) => return *response,
+    };
+    let Ok(pool) = crate::spaces::db::pool(app).await else {
+        return error_response(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "bridge-runtime-unavailable",
+            "Space database unavailable",
+            cors.as_deref(),
+        );
+    };
+    let Ok(mut conn) = pool.acquire().await else {
+        return error_response(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "space-structure-failed",
+            "Unable to inspect Space structure",
+            cors.as_deref(),
+        );
+    };
+    match knowledge_projection::load_structure_overview(&mut conn, trimmed_space).await {
+        Ok(overview) => json_response(StatusCode::OK, json!(overview), cors.as_deref()),
+        Err(error) if error.starts_with("space-unavailable:") => error_response(
+            StatusCode::NOT_FOUND,
+            "space-unavailable",
+            "Space not found or archived",
+            cors.as_deref(),
+        ),
+        Err(error) => {
+            log::warn!("local_gateway space_structure failed: {error}");
+            error_response(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "space-structure-failed",
+                "Unable to inspect Space structure",
+                cors.as_deref(),
+            )
+        }
+    }
+}
+
+pub(super) async fn record_bridge_audit(
+    state: &GatewayHttpState,
+    client: &GatewayClient,
+    operation: GatewayAuditOperation,
+    space_id: Option<&str>,
+    outcome: GatewayAuditOutcome,
+    summary: Option<&str>,
+) {
+    audit::record_audit(
+        &state.pool,
+        state.app.as_ref(),
+        AuditEvent {
+            client_id: Some(&client.id),
+            client_name: &client.name,
+            surface: GatewayClientSurface::LocalBridge,
+            operation,
+            space_id,
+            outcome,
+            summary,
+        },
+    )
+    .await;
 }

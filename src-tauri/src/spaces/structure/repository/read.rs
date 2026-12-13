@@ -1,13 +1,13 @@
 use std::collections::HashSet;
 
-use sqlx::{Row, Sqlite, Transaction};
+use sqlx::{Row, Sqlite, SqliteConnection, Transaction};
 
 use super::super::contracts::StructureNode;
 use super::super::{RelationStyle, StructureLayout};
 use crate::spaces::db;
 
 pub(super) async fn structure(
-    tx: &mut Transaction<'_, Sqlite>,
+    connection: &mut SqliteConnection,
     space_id: &str,
 ) -> Result<Vec<StructureNode>, String> {
     let rows = sqlx::query(
@@ -16,14 +16,14 @@ pub(super) async fn structure(
          ORDER BY parent_id,order_index,id",
     )
     .bind(space_id)
-    .fetch_all(&mut **tx)
+    .fetch_all(&mut *connection)
     .await
     .map_err(db::sql_error)?;
     rows.into_iter().map(decode_structure_node).collect()
 }
 
 pub(super) async fn layouts(
-    tx: &mut Transaction<'_, Sqlite>,
+    connection: &mut SqliteConnection,
     space_id: &str,
 ) -> Result<Vec<StructureLayout>, String> {
     let rows = sqlx::query(
@@ -32,7 +32,7 @@ pub(super) async fn layouts(
          WHERE l.space_id=$1 AND i.deleted_at IS NULL ORDER BY i.parent_id,i.order_index,i.id",
     )
     .bind(space_id)
-    .fetch_all(&mut **tx)
+    .fetch_all(&mut *connection)
     .await
     .map_err(db::sql_error)?;
     rows.into_iter()

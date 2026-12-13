@@ -25,6 +25,17 @@ impl SpaceMcpServer {
         }
     }
 
+    pub(super) async fn authorize_write(&self, space_id: &str) -> Result<(), McpError> {
+        if let Some(policy) = self.mode.external_policy() {
+            if !policy.allows_mutating_run_tool() {
+                return Err(mcp_error(
+                    "permission-denied: MCP client does not have write access",
+                ));
+            }
+        }
+        self.authorize_read(space_id).await
+    }
+
     pub(super) fn require_space(&self, requested: &str) -> Result<(), McpError> {
         if let Some(policy) = self.mode.external_policy() {
             if !policy.allows_space(requested) {

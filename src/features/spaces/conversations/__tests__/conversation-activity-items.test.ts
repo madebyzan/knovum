@@ -101,9 +101,9 @@ describe("conversation tool activity", () => {
     expect(
       items([
         runEvent("external_agent_message", { text: "Searching the Space." }, 1),
-        runEvent("conversation_tool_started", { toolCallId: "call", title: "search_knowledge" }, 2),
+        runEvent("conversation_tool_started", { toolCallId: "call", title: "search_nodes" }, 2),
       ]).map((item) => item.title),
-    ).toEqual(["search_knowledge"]);
+    ).toEqual(["search_nodes"]);
   });
 
   it("rejects obsolete event fields instead of reading a second payload vocabulary", () => {

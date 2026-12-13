@@ -1,4 +1,4 @@
-use sqlx::{Row, Sqlite, SqlitePool, Transaction};
+use sqlx::{Row, SqlitePool};
 use uuid::Uuid;
 
 use super::{
@@ -6,17 +6,21 @@ use super::{
         contracts::{
             GatewayAccessLevel, GatewayClient, GatewayClientAuthMethod, GatewayClientSurface,
         },
-        credentials::{decode_client, hash_token, mint_prefixed_token},
+        credentials::{decode_client, hash_token},
     },
     contracts::ConsumedAuthCode,
     protocol::access_level_to_scope,
+    token_store::{
+        insert_refreshed_access_token, insert_token_pair, prune_expired_tokens,
+        prune_family_access_rows, revoke_family,
+    },
 };
 
 pub(in crate::local_gateway) const ACCESS_TOKEN_PREFIX: &str = "knv_oa_";
 pub(in crate::local_gateway) const REFRESH_TOKEN_PREFIX: &str = "knv_or_";
 
-const ACCESS_TOKEN_TTL_SECS: i64 = 3_600;
-const REFRESH_TOKEN_TTL_SECS: i64 = 30 * 24 * 3_600;
+pub(super) const ACCESS_TOKEN_TTL_SECS: i64 = 7 * 24 * 3_600;
+pub(super) const REFRESH_TOKEN_TTL_SECS: i64 = 90 * 24 * 3_600;
 
 #[derive(Clone, Debug)]
 pub(super) struct IssuedOAuthTokens {
@@ -31,10 +35,6 @@ pub(super) struct IssuedOAuthTokens {
 #[derive(Debug)]
 pub(super) enum OAuthRefreshError {
     InvalidGrant(&'static str),
-    ReuseDetected {
-        gateway_client_id: String,
-        client_name: String,
-    },
     Internal(String),
 }
 
@@ -120,7 +120,7 @@ pub(super) async fn exchange_authorization_code(
     })
 }
 
-pub(super) async fn rotate_refresh_token(
+pub(super) async fn refresh_access_token(
     pool: &SqlitePool,
     refresh_token: &str,
     presented_client_id: Option<&str>,
@@ -136,7 +136,7 @@ pub(super) async fn rotate_refresh_token(
         .map_err(|e| OAuthRefreshError::Internal(e.to_string()))?;
     let row = sqlx::query(
         "SELECT t.id AS token_id, t.family_id, t.gateway_client_id, t.refresh_expires_at, \
-         t.rotated_at, t.revoked_at, c.name, c.access_level, c.enabled, c.oauth_client_id \
+         t.revoked_at, c.name, c.access_level, c.enabled, c.oauth_client_id \
          FROM gateway_oauth_tokens t \
          JOIN gateway_clients c ON c.id = t.gateway_client_id \
          WHERE t.refresh_token_hash=$1 AND c.auth_method='oauth' AND c.surface='external_mcp'",
@@ -153,7 +153,6 @@ pub(super) async fn rotate_refresh_token(
     let gateway_client_id: String = row.try_get("gateway_client_id").map_err(map_err)?;
     let client_name: String = row.try_get("name").map_err(map_err)?;
     let refresh_expires_at: i64 = row.try_get("refresh_expires_at").map_err(map_err)?;
-    let rotated_at: Option<i64> = row.try_get("rotated_at").map_err(map_err)?;
     let revoked_at: Option<i64> = row.try_get("revoked_at").map_err(map_err)?;
     let enabled: i64 = row.try_get("enabled").map_err(map_err)?;
     let stored_oauth_id: Option<String> = row.try_get("oauth_client_id").map_err(map_err)?;
@@ -161,7 +160,10 @@ pub(super) async fn rotate_refresh_token(
     let access_level =
         GatewayAccessLevel::parse(&access_raw).map_err(OAuthRefreshError::Internal)?;
 
-    if presented_client_id.is_some_and(|cid| stored_oauth_id.as_deref() != Some(cid)) {
+    let normalized_client_id = presented_client_id
+        .map(str::trim)
+        .filter(|value| !value.is_empty());
+    if normalized_client_id.is_some_and(|cid| stored_oauth_id.as_deref() != Some(cid)) {
         return Err(OAuthRefreshError::InvalidGrant("Client mismatch"));
     }
     if enabled == 0 || revoked_at.is_some() {
@@ -171,37 +173,25 @@ pub(super) async fn rotate_refresh_token(
         return Err(OAuthRefreshError::InvalidGrant("Refresh token expired"));
     }
 
-    let updated = if rotated_at.is_some() {
-        0
-    } else {
-        sqlx::query(
-            "UPDATE gateway_oauth_tokens SET rotated_at=$1 \
-             WHERE id=$2 AND rotated_at IS NULL AND revoked_at IS NULL",
-        )
-        .bind(now)
-        .bind(&token_id)
-        .execute(&mut *tx)
-        .await
-        .map_err(|e| OAuthRefreshError::Internal(e.to_string()))?
-        .rows_affected()
-    };
-    if updated != 1 {
-        revoke_family(&mut tx, &family_id, now)
-            .await
-            .map_err(OAuthRefreshError::Internal)?;
-        tx.commit()
-            .await
-            .map_err(|e| OAuthRefreshError::Internal(e.to_string()))?;
-        return Err(OAuthRefreshError::ReuseDetected {
-            gateway_client_id,
-            client_name,
-        });
-    }
+    // Slide the refresh token's expiration forward without invalidating it so concurrent
+    // refreshes (SSE + RPC, multi-window IDEs) and clients that do not overwrite persisted
+    // refresh tokens never self-revoke their local desktop session.
+    sqlx::query(
+        "UPDATE gateway_oauth_tokens SET refresh_expires_at=$1 \
+         WHERE id=$2 AND revoked_at IS NULL",
+    )
+    .bind(now + REFRESH_TOKEN_TTL_SECS * 1_000)
+    .bind(&token_id)
+    .execute(&mut *tx)
+    .await
+    .map_err(|e| OAuthRefreshError::Internal(e.to_string()))?;
 
-    let (access_token, refresh_token) =
-        insert_token_pair(&mut tx, &family_id, &gateway_client_id, now)
-            .await
-            .map_err(OAuthRefreshError::Internal)?;
+    let access_token = insert_refreshed_access_token(&mut tx, &family_id, &gateway_client_id, now)
+        .await
+        .map_err(OAuthRefreshError::Internal)?;
+    prune_family_access_rows(&mut tx, &family_id)
+        .await
+        .map_err(OAuthRefreshError::Internal)?;
     prune_expired_tokens(&mut tx, now)
         .await
         .map_err(OAuthRefreshError::Internal)?;
@@ -213,7 +203,7 @@ pub(super) async fn rotate_refresh_token(
         gateway_client_id,
         client_name,
         access_token,
-        refresh_token,
+        refresh_token: refresh_token.to_owned(),
         expires_in: ACCESS_TOKEN_TTL_SECS,
         scope: access_level_to_scope(access_level),
     })
@@ -224,14 +214,14 @@ pub(super) async fn revoke_token(
     presented_token: &str,
     presented_client_id: Option<&str>,
     now: i64,
-) -> Result<Option<String>, String> {
+) -> Result<Option<(String, String)>, String> {
     let sql = if presented_token.starts_with(ACCESS_TOKEN_PREFIX) {
-        "SELECT t.family_id, t.gateway_client_id, c.oauth_client_id \
+        "SELECT t.family_id, t.gateway_client_id, c.name, c.oauth_client_id \
          FROM gateway_oauth_tokens t \
          JOIN gateway_clients c ON c.id = t.gateway_client_id \
          WHERE t.access_token_hash=$1"
     } else if presented_token.starts_with(REFRESH_TOKEN_PREFIX) {
-        "SELECT t.family_id, t.gateway_client_id, c.oauth_client_id \
+        "SELECT t.family_id, t.gateway_client_id, c.name, c.oauth_client_id \
          FROM gateway_oauth_tokens t \
          JOIN gateway_clients c ON c.id = t.gateway_client_id \
          WHERE t.refresh_token_hash=$1"
@@ -254,7 +244,10 @@ pub(super) async fn revoke_token(
     let stored_oauth_id: Option<String> = row
         .try_get("oauth_client_id")
         .map_err(|error| error.to_string())?;
-    if presented_client_id.is_some_and(|cid| stored_oauth_id.as_deref() != Some(cid)) {
+    let normalized_client_id = presented_client_id
+        .map(str::trim)
+        .filter(|value| !value.is_empty());
+    if normalized_client_id.is_some_and(|cid| stored_oauth_id.as_deref() != Some(cid)) {
         return Ok(None);
     }
     let family_id: String = row
@@ -263,9 +256,10 @@ pub(super) async fn revoke_token(
     let gateway_client_id: String = row
         .try_get("gateway_client_id")
         .map_err(|error| error.to_string())?;
-    revoke_family(&mut tx, &family_id, now).await?;
+    let client_name: String = row.try_get("name").map_err(|error| error.to_string())?;
+    let affected = revoke_family(&mut tx, &family_id, now).await?;
     tx.commit().await.map_err(|error| error.to_string())?;
-    Ok(Some(gateway_client_id))
+    Ok((affected > 0).then_some((gateway_client_id, client_name)))
 }
 
 pub(in crate::local_gateway) async fn authenticate_oauth_access_token(
@@ -313,59 +307,4 @@ pub(in crate::local_gateway) async fn authenticate_oauth_access_token(
         return Err("gateway-client-surface-mismatch".into());
     }
     Ok(client)
-}
-
-async fn insert_token_pair(
-    tx: &mut Transaction<'_, Sqlite>,
-    family_id: &str,
-    gateway_client_id: &str,
-    now: i64,
-) -> Result<(String, String), String> {
-    let (access_token, _, access_hash) = mint_prefixed_token(ACCESS_TOKEN_PREFIX)?;
-    let (refresh_token, _, refresh_hash) = mint_prefixed_token(REFRESH_TOKEN_PREFIX)?;
-    let token_id = Uuid::new_v4().to_string();
-    sqlx::query(
-        "INSERT INTO gateway_oauth_tokens(id, family_id, gateway_client_id, access_token_hash, \
-         access_expires_at, refresh_token_hash, refresh_expires_at, rotated_at, revoked_at, \
-         created_at) VALUES($1, $2, $3, $4, $5, $6, $7, NULL, NULL, $8)",
-    )
-    .bind(&token_id)
-    .bind(family_id)
-    .bind(gateway_client_id)
-    .bind(&access_hash)
-    .bind(now + ACCESS_TOKEN_TTL_SECS * 1_000)
-    .bind(&refresh_hash)
-    .bind(now + REFRESH_TOKEN_TTL_SECS * 1_000)
-    .bind(now)
-    .execute(&mut **tx)
-    .await
-    .map_err(|error| error.to_string())?;
-    Ok((access_token, refresh_token))
-}
-
-async fn revoke_family(
-    tx: &mut Transaction<'_, Sqlite>,
-    family_id: &str,
-    now: i64,
-) -> Result<(), String> {
-    sqlx::query(
-        "UPDATE gateway_oauth_tokens SET revoked_at=COALESCE(revoked_at, $1) WHERE family_id=$2",
-    )
-    .bind(now)
-    .bind(family_id)
-    .execute(&mut **tx)
-    .await
-    .map_err(|error| error.to_string())?;
-    Ok(())
-}
-
-async fn prune_expired_tokens(tx: &mut Transaction<'_, Sqlite>, now: i64) -> Result<(), String> {
-    sqlx::query(
-        "DELETE FROM gateway_oauth_tokens WHERE refresh_expires_at < $1 AND access_expires_at < $1",
-    )
-    .bind(now)
-    .execute(&mut **tx)
-    .await
-    .map_err(|error| error.to_string())?;
-    Ok(())
 }

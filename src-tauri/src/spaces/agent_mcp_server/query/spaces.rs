@@ -3,7 +3,7 @@ use std::collections::BTreeSet;
 use rmcp::ErrorData as McpError;
 use tauri::AppHandle;
 
-use super::super::support::{json_text, mcp_error};
+use super::super::{json_text, mcp_error};
 use crate::spaces::queries::knowledge_projection;
 
 pub(in crate::spaces::agent_mcp_server) async fn list_spaces(

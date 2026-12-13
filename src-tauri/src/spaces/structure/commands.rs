@@ -6,7 +6,7 @@ use super::edit_contract::{
 };
 use super::editor_protection::{EditorResourceProtection, SpaceEditorResource};
 use super::{history, planner, receipts, repository, validation};
-use crate::spaces::db;
+use crate::spaces::{db, knowledge::events::EventActor};
 
 #[tauri::command]
 pub(crate) async fn execute_space_edit<R: Runtime>(
@@ -26,6 +26,14 @@ pub(crate) async fn execute_space_edit<R: Runtime>(
 pub(crate) async fn execute_in_transaction(
     tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
     request: ExecuteSpaceEditRequest,
+) -> Result<SpaceEditReceipt, AppError> {
+    execute_in_transaction_with_actor(tx, request, EventActor::new("human", None)).await
+}
+
+pub(crate) async fn execute_in_transaction_with_actor(
+    tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
+    request: ExecuteSpaceEditRequest,
+    actor: EventActor<'_>,
 ) -> Result<SpaceEditReceipt, AppError> {
     validation::validate_id("Space ID", &request.space_id)?;
     validation::validate_id("Mutation ID", &request.mutation_id)?;
@@ -103,7 +111,7 @@ pub(crate) async fn execute_in_transaction(
         .await?;
     }
     if let Some(deletion) = &plan.deletion {
-        super::deletion_transaction::apply(tx, &request, &mut snapshot, deletion).await?;
+        super::deletion_transaction::apply(tx, &request, &mut snapshot, deletion, actor).await?;
     }
     let applied_at_revision = repository::save_in_transaction(
         &mut *tx,

@@ -1,7 +1,11 @@
 use sqlx::{Sqlite, Transaction};
 
 use super::ActionInvocationRequest;
-use crate::spaces::{actions::SpaceActionImpact, authorization::AuthorizationContext, db};
+use crate::spaces::{
+    actions::{SpaceActionImpact, SpaceActionScope},
+    authorization::AuthorizationContext,
+    db,
+};
 
 pub(super) async fn require_active_parent(
     tx: &mut Transaction<'_, Sqlite>,
@@ -30,9 +34,24 @@ pub(super) fn authorize(
     now: i64,
 ) -> Result<(), String> {
     match definition.impact {
-        SpaceActionImpact::ReadOnly => context.require_read(&request.space_id, now),
-        SpaceActionImpact::CreatesResource | SpaceActionImpact::MutatesResource => {
-            context.require_action(&request.space_id, &request.action_id, now)
+        SpaceActionImpact::ReadOnly => context.require_read(&request.space_id, now)?,
+        SpaceActionImpact::CreatesResource
+        | SpaceActionImpact::MutatesResource
+        | SpaceActionImpact::DeletesResource => {
+            context.require_action(&request.space_id, &request.action_id, now)?;
         }
     }
+    if definition.scope == SpaceActionScope::CrossSpace {
+        let target_space_id = request
+            .parameters
+            .get("targetSpaceId")
+            .and_then(serde_json::Value::as_str)
+            .map(str::trim)
+            .filter(|id| !id.is_empty())
+            .ok_or_else(|| {
+                "action-input-invalid: cross-Space action requires targetSpaceId".to_owned()
+            })?;
+        context.require_write_target(target_space_id, now)?;
+    }
+    Ok(())
 }

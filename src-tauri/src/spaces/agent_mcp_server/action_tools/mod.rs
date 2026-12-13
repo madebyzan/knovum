@@ -1,15 +1,19 @@
 use rmcp::{handler::server::wrapper::Parameters, tool, tool_router, ErrorData as McpError};
-use serde_json::{json, Value};
+use serde_json::{Map, Value};
 use tauri::AppHandle;
 
 use super::{
-    arguments::{InvokeActionArgs, ListActionsArgs, QueryActionArgs},
+    arguments::{ListActionsArgs, QueryActionArgs, RunActionArgs},
+    json_text, mcp_error,
     session_mode::ExternalMcpPolicy,
-    support::{json_text, mcp_error},
     SpaceMcpServer,
 };
 use crate::spaces::{
-    actions::{self, discovery, SpaceActionDefinition, SpaceActionImpact},
+    actions::{
+        self,
+        discovery::{self, AgentSurface, ListActionsQuery},
+        RequestedModelTarget, SpaceActionDefinition, SpaceActionScope,
+    },
     authorization,
 };
 mod invocation;
@@ -17,86 +21,51 @@ mod invocation;
 #[tool_router(router = action_router, vis = "pub(super)")]
 impl SpaceMcpServer {
     #[tool(
-        description = "Inspect on-demand Space Actions and load their parameter schemas. Filter by category (content, knowledge, structure, generation) with optional include_schemas=true, or pass action_id / action_ids to load exact schemas in one call.",
+        description = "Inspect on-demand Space Actions permitted in this session and load their parameter schemas. Filter by category (content, structure, knowledge, generation) with optional includeSchemas=true, or pass actionId / actionIds to load exact schemas in one call.",
         annotations(read_only_hint = true)
     )]
-    async fn list_space_actions(
+    async fn list_actions(
         &self,
         Parameters(args): Parameters<ListActionsArgs>,
     ) -> Result<String, McpError> {
         self.require_space(&args.space_id)?;
         self.authorize_read(&args.space_id).await?;
-        let external = self.mode.external_policy();
+        let surface = self.surface();
         let media = discovery::ConfiguredMedia::from_app(&self.app);
-        if let Some(action_id) = args
-            .action_id
-            .as_deref()
-            .map(str::trim)
-            .filter(|id| !id.is_empty())
-        {
-            let definition = require_visible_action(action_id, external, media)?;
-            return json_text(discovery::action_specification(definition, false));
-        }
-        if let Some(action_ids) = args.action_ids.filter(|ids| !ids.is_empty()) {
-            let mut details = Vec::with_capacity(action_ids.len());
-            for raw_id in action_ids {
-                let definition = require_visible_action(raw_id.trim(), external, media)?;
-                details.push(discovery::action_specification(definition, false));
-            }
-            return json_text(json!({ "actions": details }));
-        }
-        let category_filter = args
-            .category
-            .as_deref()
-            .map(discovery::SpaceActionCategory::parse)
-            .transpose()
-            .map_err(mcp_error)?;
-        let format = if args.include_schemas && category_filter.is_some() {
-            discovery::CatalogEntryFormat::Specification {
-                include_agent_envelope: false,
-            }
-        } else {
-            discovery::CatalogEntryFormat::Compact
-        };
-        let descriptors = discovery::catalog_entries(
-            actions::definitions().iter().filter(|action| {
-                discovery::is_on_demand(action, discovery::AgentSurface::DesktopMcp, media)
-                    && external.is_none_or(|policy| is_external_action_allowed(policy, action))
-            }),
-            category_filter,
-            format,
-        );
-        json_text(descriptors)
+        let payload = discovery::list_on_demand_actions(
+            ListActionsQuery {
+                category: args.category.as_deref(),
+                include_schemas: args.include_schemas,
+                action_id: args.action_id.as_deref(),
+                action_ids: args.action_ids.as_deref(),
+            },
+            surface,
+            media,
+        )
+        .map_err(mcp_error)?;
+        json_text(payload)
     }
 
     #[tool(
-        description = "Execute an on-demand read-only Space Action (such as list-object-types, list-relations, list-provenance, list-knowledge-events, find-relation-path, or list-ai-models).",
+        description = "Execute an on-demand read-only Space Action (such as list-object-types, list-relations, list-provenance, list-node-annotations, list-knowledge-events, find-relation-path, list-knowledge-health, or list-ai-models).",
         annotations(read_only_hint = true)
     )]
-    async fn query_space_action(
+    async fn query_action(
         &self,
         Parameters(args): Parameters<QueryActionArgs>,
     ) -> Result<String, McpError> {
         self.require_space(&args.space_id)?;
+        let surface = self.surface();
         let media = discovery::ConfiguredMedia::from_app(&self.app);
-        let definition = discovery::require_on_demand_action(
-            args.action_id.trim(),
-            discovery::AgentSurface::DesktopMcp,
-            media,
-        )
-        .map_err(mcp_error)?;
-        if definition.impact != SpaceActionImpact::ReadOnly {
-            return Err(mcp_error(format!(
-                "query-space-action-not-read-only: {} modifies state; call invoke_space_action instead",
-                definition.id
-            )));
-        }
+        let definition =
+            discovery::require_query_action(&args.action_id, surface, media).map_err(mcp_error)?;
         if let Some(policy) = self.mode.external_policy() {
             self.authorize_read(&args.space_id).await?;
             let outcome = invoke_for_external_client(
                 &self.app,
                 policy,
                 args.space_id,
+                None,
                 definition,
                 Value::Object(args.parameters),
                 Value::Object(Default::default()),
@@ -123,50 +92,62 @@ impl SpaceMcpServer {
                 expected_revisions: Value::Object(Default::default()),
                 parent_run_id: Some(turn.run_id.clone()),
             },
-            "query_space_action",
+            "query_action",
         )
         .await
         .map_err(mcp_error)?;
-        json_text(outcome)
+        render_turn_receipt(outcome)
     }
 
     #[tool(
-        description = "Execute a state-changing or generative Space Action (such as create-node, update-node, delete-nodes, render-document, commit-knowledge-changes, edit-space-structure, generate-image, or generate-video) through authorization and receipts. Inspect its schema with list_space_actions first."
+        description = "Execute a state-changing or generative Space Action (such as create-node, update-node, delete-nodes, move-nodes-to-space, capture-webpage, create-section, update-section, dissolve-section, move-nodes-to-section, create-group, update-group, dissolve-group, arrange-nodes, review-provenance, commit-knowledge-changes, render-document, generate-image, or generate-video) through authorization and receipts. Inspect its schema with list_actions first."
     )]
-    async fn invoke_space_action(
+    async fn run_action(
         &self,
-        Parameters(args): Parameters<InvokeActionArgs>,
+        Parameters(args): Parameters<RunActionArgs>,
     ) -> Result<String, McpError> {
         self.require_space(&args.space_id)?;
+        let surface = self.surface();
         let media = discovery::ConfiguredMedia::from_app(&self.app);
-        let definition = discovery::require_on_demand_action(
-            args.action_id.trim(),
-            discovery::AgentSurface::DesktopMcp,
-            media,
+        let definition =
+            discovery::require_run_action(&args.action_id, surface, media).map_err(mcp_error)?;
+        let cross_space_target = if definition.scope == SpaceActionScope::CrossSpace {
+            let target_id = args
+                .parameters
+                .get("targetSpaceId")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|id| !id.is_empty())
+                .ok_or_else(|| {
+                    mcp_error("action-input-invalid: cross-Space action requires targetSpaceId")
+                })?
+                .to_owned();
+            self.require_space(&target_id)?;
+            self.authorize_write(&target_id).await?;
+            Some(target_id)
+        } else {
+            None
+        };
+
+        let input_snapshot = merge_input_snapshot(
+            args.input_snapshot,
+            args.input_node_ids,
+            args.model_target,
+            definition.id,
         )
         .map_err(mcp_error)?;
-        if definition.impact == SpaceActionImpact::ReadOnly {
-            return Err(mcp_error(format!(
-                "invoke-space-action-read-only: {} is read-only; call query_space_action instead",
-                definition.id
-            )));
-        }
+
         if let Some(policy) = self.mode.external_policy() {
-            self.authorize_read(&args.space_id).await?;
-            if !policy.allows_write_action(definition.id) {
-                return Err(mcp_error(format!(
-                    "permission-denied: external MCP client is not authorized to invoke {}",
-                    definition.id
-                )));
-            }
-            let target_space = args.space_id.clone();
+            self.authorize_write(&args.space_id).await?;
+            let source_space = args.space_id.clone();
             let outcome = invoke_for_external_client(
                 &self.app,
                 policy,
                 args.space_id,
+                cross_space_target.as_deref(),
                 definition,
                 Value::Object(args.parameters),
-                Value::Object(args.input_snapshot),
+                Value::Object(input_snapshot),
                 Value::Object(args.expected_revisions),
                 args.idempotency_key,
             )
@@ -174,8 +155,15 @@ impl SpaceMcpServer {
             let _ = tauri::Emitter::emit(
                 &self.app,
                 crate::foundation::tauri_events::SPACES_EXTERNAL_CHANGED,
-                &target_space,
+                &source_space,
             );
+            if let Some(ref target_space) = cross_space_target {
+                let _ = tauri::Emitter::emit(
+                    &self.app,
+                    crate::foundation::tauri_events::SPACES_EXTERNAL_CHANGED,
+                    target_space,
+                );
+            }
             return json_text(outcome);
         }
         let turn = self.mode.require_turn()?;
@@ -196,38 +184,52 @@ impl SpaceMcpServer {
                 action_id: definition.id.into(),
                 action_version: definition.version,
                 parameters: Value::Object(args.parameters),
-                input_snapshot: Value::Object(args.input_snapshot),
+                input_snapshot: Value::Object(input_snapshot),
                 expected_revisions: Value::Object(args.expected_revisions),
                 parent_run_id: Some(turn.run_id.clone()),
             },
-            "invoke_space_action",
+            "run_action",
         )
         .await
         .map_err(mcp_error)?;
-        json_text(outcome)
+        render_turn_receipt(outcome)
     }
 }
 
-fn is_external_action_allowed(policy: &ExternalMcpPolicy, action: &SpaceActionDefinition) -> bool {
-    action.impact == SpaceActionImpact::ReadOnly || policy.allows_write_action(action.id)
+fn render_turn_receipt(receipt: Value) -> Result<String, McpError> {
+    if receipt.get("isError").and_then(Value::as_bool) == Some(true) {
+        let message = receipt
+            .get("content")
+            .and_then(Value::as_array)
+            .and_then(|items| items.first())
+            .and_then(|item| item.get("text"))
+            .and_then(Value::as_str)
+            .unwrap_or("Space Action execution failed");
+        return Err(mcp_error(message));
+    }
+    json_text(receipt)
 }
 
-fn require_visible_action(
+fn merge_input_snapshot(
+    mut snapshot: Map<String, Value>,
+    input_node_ids: Option<Vec<String>>,
+    model_target: Option<RequestedModelTarget>,
     action_id: &str,
-    external: Option<&ExternalMcpPolicy>,
-    media: discovery::ConfiguredMedia,
-) -> Result<&'static SpaceActionDefinition, McpError> {
-    let definition =
-        discovery::require_on_demand_action(action_id, discovery::AgentSurface::DesktopMcp, media)
-            .map_err(mcp_error)?;
-    if let Some(policy) = external {
-        if !is_external_action_allowed(policy, definition) {
-            return Err(mcp_error(format!(
-                "permission-denied: action {action_id} is not permitted for this MCP client"
-            )));
+) -> Result<Map<String, Value>, String> {
+    if let Some(ids) = input_node_ids {
+        snapshot.insert("inputNodeIds".into(), Value::from(ids));
+    }
+    if let Some(target) = model_target {
+        let selection = serde_json::to_value(target.into_task_selection())
+            .map_err(|error| format!("modelTarget serialization failed: {error}"))?;
+        let targets = snapshot
+            .entry("targets")
+            .or_insert_with(|| Value::Object(Map::new()));
+        if let Some(map) = targets.as_object_mut() {
+            map.insert(action_id.to_owned(), selection);
         }
     }
-    Ok(definition)
+    Ok(snapshot)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -235,17 +237,26 @@ async fn invoke_for_external_client(
     app: &AppHandle,
     policy: &ExternalMcpPolicy,
     space_id: String,
+    cross_space_target: Option<&str>,
     definition: &'static SpaceActionDefinition,
     parameters: Value,
     input_snapshot: Value,
     expected_revisions: Value,
     idempotency_key: Option<String>,
 ) -> Result<actions::ActionInvocationOutcome, McpError> {
+    let media = discovery::ConfiguredMedia::from_app(app);
+    let surface = AgentSurface::ExternalMcp(policy);
+    let allowed_actions: Vec<String> = actions::definitions()
+        .iter()
+        .filter(|action| discovery::is_surface_visible(action, surface, media))
+        .map(|action| action.id.to_owned())
+        .collect();
     let grant_id = authorization::ensure_external_agent_grant(
         app,
         &space_id,
+        cross_space_target,
         &policy.actor_id(),
-        vec![definition.id.to_owned()],
+        allowed_actions,
     )
     .await
     .map_err(mcp_error)?;
@@ -282,14 +293,15 @@ async fn invoke_for_external_client(
         },
     )
     .await
-    .map_err(|error| mcp_error(error.to_string()))
+    .map_err(mcp_error)
 }
 
 pub(super) fn desktop_agent_action_ids(app: &AppHandle) -> Vec<String> {
     let media = discovery::ConfiguredMedia::from_app(app);
+    let surface = AgentSurface::DesktopMcp { multi_space: false };
     actions::definitions()
         .iter()
-        .filter(|action| discovery::is_agent_visible(action, media))
+        .filter(|action| discovery::is_surface_visible(action, surface, media))
         .map(|action| action.id.to_owned())
         .collect()
 }

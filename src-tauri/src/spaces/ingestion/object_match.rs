@@ -1,17 +1,20 @@
 use std::collections::BTreeMap;
 
 use serde_json::Value;
-use sqlx::{types::Json, Row, SqlitePool};
+use sqlx::{types::Json, Executor, Row, Sqlite};
 
 use super::{contracts::KnowledgeObjectMatch, knowledge_match::AuthorizedSpace};
 use crate::{foundation::app_error::AppError, spaces::db};
 
-pub(super) async fn match_knowledge_objects(
-    pool: &SqlitePool,
+pub(crate) async fn match_knowledge_objects<'e, E>(
+    executor: E,
     spaces: &[AuthorizedSpace],
     query: &str,
     limit: usize,
-) -> Result<Vec<KnowledgeObjectMatch>, AppError> {
+) -> Result<Vec<KnowledgeObjectMatch>, AppError>
+where
+    E: Executor<'e, Database = Sqlite>,
+{
     let terms = extract_match_terms(query);
     if terms.is_empty() {
         return Ok(Vec::new());
@@ -34,7 +37,7 @@ pub(super) async fn match_knowledge_objects(
          ORDER BY updated_at DESC LIMIT 600",
     )
     .bind(Json(&space_ids))
-    .fetch_all(pool)
+    .fetch_all(executor)
     .await
     .map_err(db::sql_error)?;
 

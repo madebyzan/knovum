@@ -98,9 +98,10 @@
       "authPairing": "一次性配对码",
       "authNone": "免鉴权",
       "copyCurl": "复制 curl",
-      "capturesSummary": "写入网页、摘录、笔记、代码或图片",
-      "matchesSummary": "采集前查重与语义匹配已有知识",
+      "capturesSummary": "写入网页、摘录、笔记、代码、图片或二进制文件",
+      "searchSummary": "搜索已有知识与网页 URL 查重",
       "spacesSummary": "列出当前客户端已授权的空间",
+      "spaceStructureSummary": "查看空间的分区（Section）、分组与节点结构",
       "statusSummary": "校验令牌、权限级别与空间范围",
       "pairSummary": "提交配对码自动换取独立令牌",
       "healthSummary": "服务健康检查与协议版本"

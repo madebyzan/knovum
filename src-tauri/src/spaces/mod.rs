@@ -1,4 +1,4 @@
-mod action_execution;
+pub(crate) mod action_execution;
 pub(crate) mod actions;
 pub(crate) mod agent_artifacts;
 pub(crate) mod agent_mcp_server;

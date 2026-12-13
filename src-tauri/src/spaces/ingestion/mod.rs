@@ -1,9 +1,10 @@
 pub(crate) mod capture;
+mod capture_commit;
 pub(crate) mod contracts;
 pub(crate) mod knowledge_match;
-mod media_payload;
-mod object_match;
-mod payload;
+pub(crate) mod media_payload;
+pub(crate) mod object_match;
+pub(crate) mod payload;
 pub(crate) mod url_normalize;
 
 #[cfg(test)]

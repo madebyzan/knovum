@@ -69,12 +69,12 @@ pub(super) fn shift_local(layout: &mut StructureLayout, dx: f64, dy: f64) -> Res
 }
 /// A Section's frame clears its content by the title band above and one margin on every other
 /// side; an auto-layout Section also spaces its children by that margin.
-pub(super) const SECTION_MARGIN: f64 = 32.0;
-pub(super) const SECTION_TITLE_CLEARANCE: f64 = 56.0;
-pub(super) const SECTION_MINIMUM_WIDTH: f64 = 240.0;
-pub(super) const SECTION_MINIMUM_HEIGHT: f64 = 160.0;
+pub(in crate::spaces::structure) const SECTION_MARGIN: f64 = 32.0;
+pub(in crate::spaces::structure) const SECTION_TITLE_CLEARANCE: f64 = 56.0;
+pub(in crate::spaces::structure) const SECTION_MINIMUM_WIDTH: f64 = 240.0;
+pub(in crate::spaces::structure) const SECTION_MINIMUM_HEIGHT: f64 = 160.0;
 
-pub(super) fn frame_for_bounds(b: Bounds) -> SpaceRect {
+pub(in crate::spaces::structure) fn frame_for_bounds(b: Bounds) -> SpaceRect {
     let required_width = b.right - b.left + 2.0 * SECTION_MARGIN;
     let required_height = b.bottom - b.top + SECTION_TITLE_CLEARANCE + SECTION_MARGIN;
     let width = required_width.max(SECTION_MINIMUM_WIDTH);

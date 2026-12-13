@@ -83,6 +83,12 @@ fn collect_tiptap_inlines(nodes: &[Value], block_snippet: &str, out: &mut Vec<Ex
             }
             continue;
         }
+        if kind == "text" {
+            if let Some(link) = parse_tiptap_node_link_mark(child, block_snippet) {
+                out.push(link);
+            }
+            continue;
+        }
         if let Some(nested) = child.get("content").and_then(Value::as_array) {
             collect_tiptap_inlines(nested, block_snippet, out);
         }
@@ -113,6 +119,44 @@ fn parse_tiptap_wikilink(node: &Value, snippet: &str) -> Option<ExtractedWikiLin
         .map(str::to_owned);
     Some(ExtractedWikiLink {
         target_node_id,
+        target_title,
+        alias,
+        context_snippet: snippet.to_owned(),
+    })
+}
+
+fn parse_tiptap_node_link_mark(node: &Value, snippet: &str) -> Option<ExtractedWikiLink> {
+    const SCHEME: &str = "knovum-node://";
+    let marks = node.get("marks")?.as_array()?;
+    let href = marks.iter().find_map(|mark| {
+        if mark.get("type").and_then(Value::as_str) != Some("link") {
+            return None;
+        }
+        mark.get("attrs")
+            .and_then(|attrs| attrs.get("href"))
+            .and_then(Value::as_str)
+    })?;
+    let trimmed = href.trim();
+    if trimmed.len() <= SCHEME.len() || !trimmed[..SCHEME.len()].eq_ignore_ascii_case(SCHEME) {
+        return None;
+    }
+    let node_id = trimmed[SCHEME.len()..].trim();
+    if node_id.is_empty() || node_id.contains(char::is_whitespace) {
+        return None;
+    }
+    let label = node
+        .get("text")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .unwrap_or_default();
+    let alias = (!label.is_empty()).then(|| label.to_owned());
+    let target_title = if label.is_empty() {
+        node_id.to_owned()
+    } else {
+        label.to_owned()
+    };
+    Some(ExtractedWikiLink {
+        target_node_id: Some(node_id.to_owned()),
         target_title,
         alias,
         context_snippet: snippet.to_owned(),
@@ -185,17 +229,17 @@ pub(crate) fn extract_from_markdown(markdown: &str) -> Vec<ExtractedWikiLink> {
             fence = Some(opened);
             continue;
         }
-        if !line.contains("[[") {
+        if !line.contains("[[") && !line.to_ascii_lowercase().contains("knovum-node://") {
             continue;
         }
-        let plain_line = strip_wikilinks_on_line(line);
+        let plain_line = strip_knovum_node_links_on_line(&strip_wikilinks_on_line(line));
         let snippet = normalize_snippet(&plain_line);
-        for (target_title, alias) in scan_line_wikilinks(line) {
+        for (target_node_id, target_title, alias) in scan_line_links(line) {
             if out.len() >= MAX_WIKILINKS_PER_NODE {
                 break;
             }
             out.push(ExtractedWikiLink {
-                target_node_id: None,
+                target_node_id,
                 target_title,
                 alias,
                 context_snippet: snippet.clone(),
@@ -205,7 +249,7 @@ pub(crate) fn extract_from_markdown(markdown: &str) -> Vec<ExtractedWikiLink> {
     out
 }
 
-fn scan_line_wikilinks(line: &str) -> Vec<(String, Option<String>)> {
+fn scan_line_links(line: &str) -> Vec<(Option<String>, String, Option<String>)> {
     let bytes = line.as_bytes();
     let mut found = Vec::new();
     let mut i = 0;
@@ -221,7 +265,20 @@ fn scan_line_wikilinks(line: &str) -> Vec<(String, Option<String>)> {
         }
         if bytes[i] == b'[' && i + 1 < bytes.len() && bytes[i + 1] == b'[' {
             if let Some((end, target, alias)) = parse_wikilink_at(line, i) {
-                found.push((target, alias));
+                found.push((None, target, alias));
+                i = end;
+                continue;
+            }
+        }
+        if bytes[i] == b'[' && (i == 0 || bytes[i - 1] != b'!') {
+            if let Some((end, node_id, label)) = parse_knovum_node_link_at(line, i) {
+                let alias = (!label.is_empty()).then_some(label.clone());
+                let title = if label.is_empty() {
+                    node_id.clone()
+                } else {
+                    label
+                };
+                found.push((Some(node_id), title, alias));
                 i = end;
                 continue;
             }
@@ -229,6 +286,50 @@ fn scan_line_wikilinks(line: &str) -> Vec<(String, Option<String>)> {
         i += 1;
     }
     found
+}
+
+fn parse_knovum_node_link_at(line: &str, start: usize) -> Option<(usize, String, String)> {
+    const PREFIX: &str = "](knovum-node://";
+    let rest = &line[start + 1..];
+    let sep = rest.find("](")?;
+    if rest[..sep].contains(['[', ']', '\r', '\n']) {
+        return None;
+    }
+    let after_sep = &rest[sep..];
+    if after_sep.len() <= PREFIX.len() || !after_sep[..PREFIX.len()].eq_ignore_ascii_case(PREFIX) {
+        return None;
+    }
+    let id_rest = &after_sep[PREFIX.len()..];
+    let close = id_rest.find(')')?;
+    let node_id = id_rest[..close].trim();
+    if node_id.is_empty() || node_id.contains(char::is_whitespace) {
+        return None;
+    }
+    let label = rest[..sep].trim().to_owned();
+    let end = start + 1 + sep + PREFIX.len() + close + 1;
+    Some((end, node_id.to_owned(), label))
+}
+
+fn strip_knovum_node_links_on_line(line: &str) -> String {
+    if !line.to_ascii_lowercase().contains("knovum-node://") {
+        return line.to_owned();
+    }
+    let bytes = line.as_bytes();
+    let mut out = String::with_capacity(line.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'[' && (i == 0 || bytes[i - 1] != b'!') {
+            if let Some((end, node_id, label)) = parse_knovum_node_link_at(line, i) {
+                out.push_str(if label.is_empty() { &node_id } else { &label });
+                i = end;
+                continue;
+            }
+        }
+        let ch = line[i..].chars().next().unwrap();
+        out.push(ch);
+        i += ch.len_utf8();
+    }
+    out
 }
 
 fn normalize_snippet(raw: &str) -> String {

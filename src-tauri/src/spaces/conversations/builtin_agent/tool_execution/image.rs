@@ -8,21 +8,19 @@ pub(super) async fn read_node(
     action_id: &str,
     outcome: &Value,
 ) -> Result<Vec<crate::agent_runtime::protocol::messages::AgentContentPart>, String> {
-    if action_id != "read-node" || outcome["result"]["kind"] != "image" {
+    let node = &outcome["projection"];
+    if action_id != "read-node" || node["kind"] != "image" {
         return Ok(Vec::new());
     }
     if !target
         .capabilities
         .contains(&ExecutionCapability::VisionUnderstanding)
     {
-        return Err(
-            "builtin-agent-image-read-unavailable: the frozen model does not support images".into(),
-        );
+        return Ok(Vec::new());
     }
-    let node = &outcome["result"];
-    let revision = node["assetRevision"]
-        .as_str()
-        .ok_or("builtin-agent-image-read-unavailable: image has no asset revision")?;
+    let Some(revision) = node["assetRevision"].as_str() else {
+        return Ok(Vec::new());
+    };
     let asset = crate::spaces::assets::node_asset::resolve(app, node, revision).await?;
     let image = super::super::context::image_input_from_file(&asset.path).await?;
     Ok(vec![image])

@@ -1,16 +1,20 @@
 pub(crate) mod origin;
 pub(crate) mod rate_limit;
 
-use std::sync::LazyLock;
+use std::{
+    path::{Path, PathBuf},
+    sync::LazyLock,
+};
 
 use axum::{
     body::{to_bytes, Body},
     extract::State,
-    http::{header, Request, StatusCode},
+    http::{header, HeaderMap, Request, StatusCode},
     middleware::{self, Next},
     response::Response,
     Router,
 };
+use futures::StreamExt;
 use ring::{
     hmac,
     rand::{SecureRandom, SystemRandom},
@@ -21,6 +25,8 @@ use rmcp::{
     },
     ServerHandler,
 };
+use sha2::{Digest, Sha256};
+use tokio::io::{AsyncWriteExt, BufWriter};
 use tokio_util::sync::CancellationToken;
 
 pub(crate) use origin::{
@@ -59,12 +65,16 @@ pub(crate) fn bearer_matches(expected: &str, presented: &str) -> bool {
 }
 
 pub(crate) fn extract_bearer(request: &Request<Body>) -> Option<&str> {
-    request
+    let raw = request
         .headers()
         .get(header::AUTHORIZATION)
-        .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.strip_prefix("Bearer "))
-        .filter(|token| !token.is_empty())
+        .and_then(|value| value.to_str().ok())?;
+    let (scheme, rest) = raw.split_once(' ')?;
+    if !scheme.eq_ignore_ascii_case("bearer") {
+        return None;
+    }
+    let token = rest.trim();
+    (!token.is_empty()).then_some(token)
 }
 
 pub(crate) fn validate_host(request: &Request<Body>, expected_host: &str) -> bool {
@@ -79,8 +89,16 @@ pub(crate) async fn read_bounded_body(
     request: Request<Body>,
     max_bytes: usize,
 ) -> Result<axum::body::Bytes, StatusCode> {
-    if let Some(length) = request
-        .headers()
+    let (parts, body) = request.into_parts();
+    read_bounded_body_parts(&parts.headers, body, max_bytes).await
+}
+
+pub(crate) async fn read_bounded_body_parts(
+    headers: &HeaderMap,
+    body: Body,
+    max_bytes: usize,
+) -> Result<axum::body::Bytes, StatusCode> {
+    if let Some(length) = headers
         .get(header::CONTENT_LENGTH)
         .and_then(|value| value.to_str().ok())
         .and_then(|value| value.parse::<usize>().ok())
@@ -89,12 +107,126 @@ pub(crate) async fn read_bounded_body(
             return Err(StatusCode::PAYLOAD_TOO_LARGE);
         }
     }
-    to_bytes(request.into_body(), max_bytes)
+    to_bytes(body, max_bytes)
         .await
         .map_err(|_| StatusCode::PAYLOAD_TOO_LARGE)
 }
 
-pub(crate) async fn enforce_body_limit(
+/// RAII wrapper around a streamed temporary file on disk. Automatically removes the temporary
+/// file on drop (including early error returns or future cancellation) unless disarmed via
+/// `persist_to`.
+pub(crate) struct StreamedBodyFile {
+    temp_path: Option<PathBuf>,
+    pub(crate) sha256: String,
+    pub(crate) size: u64,
+    pub(crate) head_bytes: Vec<u8>,
+}
+
+impl StreamedBodyFile {
+    pub(crate) fn path(&self) -> &Path {
+        self.temp_path
+            .as_deref()
+            .expect("StreamedBodyFile path accessed after persist")
+    }
+
+    /// Atomically renames the temporary file to `target`, disarming the Drop cleanup on success.
+    pub(crate) fn persist_to(mut self, target: &Path) -> std::io::Result<()> {
+        let Some(temp) = self.temp_path.as_ref() else {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "temporary stream file already consumed",
+            ));
+        };
+        std::fs::rename(temp, target)?;
+        self.temp_path = None;
+        Ok(())
+    }
+}
+
+impl Drop for StreamedBodyFile {
+    fn drop(&mut self) {
+        if let Some(path) = self.temp_path.take() {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+}
+
+struct TempPathGuard(Option<PathBuf>);
+
+impl Drop for TempPathGuard {
+    fn drop(&mut self) {
+        if let Some(path) = self.0.take() {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+}
+
+/// Streams an HTTP request body directly to a temporary file inside `target_dir` in O(1) memory,
+/// computing an incremental SHA-256 digest and capturing up to 8 KiB of leading bytes for format
+/// sniffing. Automatically removes the temporary file on error, disconnect, cancellation, or overflow.
+pub(crate) async fn stream_body_to_temp_file(
+    request: Request<Body>,
+    target_dir: &Path,
+    max_bytes: u64,
+) -> Result<StreamedBodyFile, StatusCode> {
+    if let Some(length) = request
+        .headers()
+        .get(header::CONTENT_LENGTH)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.parse::<u64>().ok())
+    {
+        if length == 0 {
+            return Err(StatusCode::BAD_REQUEST);
+        }
+        if length > max_bytes {
+            return Err(StatusCode::PAYLOAD_TOO_LARGE);
+        }
+    }
+    let temp_path = target_dir.join(format!("stream-{}.part", uuid::Uuid::new_v4()));
+    let file = tokio::fs::File::create(&temp_path)
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    let mut guard = TempPathGuard(Some(temp_path));
+    let mut writer = BufWriter::with_capacity(256 * 1024, file);
+    let mut hasher = Sha256::new();
+    let mut head_bytes = Vec::with_capacity(8 * 1024);
+    let mut total: u64 = 0;
+    let mut stream = request.into_body().into_data_stream();
+
+    while let Some(chunk) = stream.next().await {
+        let bytes = chunk.map_err(|_| StatusCode::BAD_REQUEST)?;
+        total = total.saturating_add(bytes.len() as u64);
+        if total > max_bytes {
+            return Err(StatusCode::PAYLOAD_TOO_LARGE);
+        }
+        if head_bytes.len() < 8 * 1024 {
+            let take = (8 * 1024 - head_bytes.len()).min(bytes.len());
+            head_bytes.extend_from_slice(&bytes[..take]);
+        }
+        hasher.update(&bytes);
+        writer
+            .write_all(&bytes)
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    }
+    if total == 0 {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    writer
+        .flush()
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    drop(writer);
+
+    Ok(StreamedBodyFile {
+        temp_path: guard.0.take(),
+        sha256: hex::encode(hasher.finalize()),
+        size: total,
+        head_bytes,
+    })
+}
+
+async fn enforce_body_limit(
     request: Request<Body>,
     max_bytes: usize,
 ) -> Result<Request<Body>, StatusCode> {

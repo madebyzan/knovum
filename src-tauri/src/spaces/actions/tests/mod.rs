@@ -76,6 +76,13 @@ fn parameter_validation_rejects_unknown_and_blank_values() {
         })
     )
     .is_err());
+    assert!(super::validate_parameters(
+        definition,
+        &serde_json::json!({
+            "kind": "image", "base64Data": "iVBORw0KGgo=",
+        })
+    )
+    .is_err());
 }
 
 #[test]
@@ -125,8 +132,8 @@ fn every_registered_action_has_explicit_progressive_discovery_metadata() {
             "Action {} is missing an explicit discovery summary",
             definition.id
         );
-        let detail = super::discovery::action_specification(definition, true);
-        assert_eq!(detail["id"], definition.id);
-        assert!(detail["parametersSchema"].is_object());
+        let specification = super::discovery::action_specification(definition);
+        assert_eq!(specification["id"], definition.id);
+        assert!(specification["parametersSchema"].is_object());
     }
 }

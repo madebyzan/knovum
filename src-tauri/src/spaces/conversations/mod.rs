@@ -35,6 +35,8 @@ pub(crate) use repository::ConversationMessage;
 pub(crate) use repository::{
     ConversationMessageAttachment, ConversationMessageContent, ConversationMessageOutput,
 };
+#[cfg(test)]
+pub(crate) use tools::project as project_builtin_tools;
 
 pub(crate) use commands::cancel_task;
 pub(crate) mod prompt_policy;

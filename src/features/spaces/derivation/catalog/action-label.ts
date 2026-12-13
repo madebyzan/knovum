@@ -4,7 +4,7 @@ import { i18n } from "../../../../foundation/i18n/instance";
 
 /**
  * Actions that carry a human label. The Agent-only queries and mutations of the catalog
- * (`read-node`, `search-knowledge`, `edit-space-structure`, …) are deliberately absent: they name
+ * (`read-node`, `search-nodes`, `create-section`, …) are deliberately absent: they name
  * themselves in diagnostic surfaces and never appear in a creation menu.
  */
 const LABELED_ACTIONS = new Set([

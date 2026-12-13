@@ -41,6 +41,7 @@ impl AgentMcpBinding {
         let grant_id = crate::spaces::authorization::ensure_external_agent_grant(
             app,
             &self.space_id,
+            None,
             actor_id,
             super::action_tools::desktop_agent_action_ids(app),
         )

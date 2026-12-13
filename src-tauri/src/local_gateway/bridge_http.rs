@@ -5,6 +5,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use serde_json::{json, Value};
+use tauri::AppHandle;
 
 use super::{
     audit::{self, AuditEvent},
@@ -24,14 +25,8 @@ pub(super) fn extract_bridge_auth(
     state: &GatewayHttpState,
     request: &Request<Body>,
 ) -> Result<(Option<String>, String), Box<Response>> {
-    let cors = verify_bridge_envelope(state, request).map_err(|status| {
-        Box::new(error_response(
-            status,
-            "bridge-origin-rejected",
-            "Origin or Host rejected",
-            None,
-        ))
-    })?;
+    let cors = verify_bridge_envelope(state, request)
+        .map_err(|status| Box::new(origin_rejected_response(status)))?;
     let Some(token) = extract_bearer(request).map(str::to_owned) else {
         return Err(Box::new(error_response(
             StatusCode::UNAUTHORIZED,
@@ -45,9 +40,9 @@ pub(super) fn extract_bridge_auth(
 
 pub(super) async fn authenticate_bridge_token(
     state: &GatewayHttpState,
-    cors: Option<String>,
-    token: &str,
+    auth: Result<(Option<String>, String), Box<Response>>,
 ) -> Result<(Option<String>, GatewayClient), Box<Response>> {
+    let (cors, token) = auth?;
     if !token.starts_with(credentials::TOKEN_PREFIX) {
         return Err(Box::new(
             reject_unauthenticated(state, cors.as_deref(), "gateway-token-invalid").await,
@@ -55,7 +50,7 @@ pub(super) async fn authenticate_bridge_token(
     }
     let client = match credentials::authenticate_token(
         &state.pool,
-        token,
+        &token,
         GatewayClientSurface::LocalBridge,
     )
     .await
@@ -77,6 +72,29 @@ pub(super) async fn authenticate_bridge_token(
     }
     credentials::touch_last_used(&state.pool, &client.id, client.last_used_at).await;
     Ok((cors, client))
+}
+
+pub(super) fn require_app_handle<'a>(
+    state: &'a GatewayHttpState,
+    cors_origin: Option<&str>,
+) -> Result<&'a AppHandle, Box<Response>> {
+    state.app.as_ref().ok_or_else(|| {
+        Box::new(error_response(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "bridge-runtime-unavailable",
+            "Desktop app runtime unavailable",
+            cors_origin,
+        ))
+    })
+}
+
+pub(super) fn origin_rejected_response(status: StatusCode) -> Response {
+    error_response(
+        status,
+        "bridge-origin-rejected",
+        "Origin or Host rejected",
+        None,
+    )
 }
 
 async fn reject_unauthenticated(
@@ -142,14 +160,14 @@ pub(super) async fn parse_json_body<T: serde::de::DeserializeOwned>(
         .map_err(|status| {
             (
                 status,
-                "payload-too-large",
+                "bridge-payload-too-large",
                 "Request payload exceeds limit".into(),
             )
         })?;
     serde_json::from_slice(&bytes).map_err(|error| {
         (
             StatusCode::BAD_REQUEST,
-            "invalid-json-body",
+            "bridge-invalid-json",
             error.to_string(),
         )
     })
@@ -165,6 +183,13 @@ pub(super) fn extract_idempotency_key(headers: &HeaderMap) -> Option<String> {
 }
 
 pub(super) fn map_domain_error(error: &AppError) -> (StatusCode, &'static str, String) {
+    if error.message.starts_with("mutation-id-conflict:") {
+        return (
+            StatusCode::CONFLICT,
+            "bridge-idempotency-conflict",
+            error.message.clone(),
+        );
+    }
     match error.code {
         AppErrorCode::Forbidden => (
             StatusCode::FORBIDDEN,

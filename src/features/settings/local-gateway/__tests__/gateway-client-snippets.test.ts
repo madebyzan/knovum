@@ -32,10 +32,10 @@ describe("GatewayClientSnippets", () => {
 
     const reference = wrapper.get('[data-testid="gateway-bridge-api-reference"]');
     expect(reference.text()).toContain("/captures");
-    expect(reference.text()).toContain("/matches");
+    expect(reference.text()).toContain("/search");
     expect(reference.text()).toContain('"type": "webpage"');
 
-    await wrapper.get('[data-testid="gateway-bridge-endpoint-matches"]').trigger("click");
+    await wrapper.get('[data-testid="gateway-bridge-endpoint-search"]').trigger("click");
     await flushPromises();
     expect(reference.text()).toContain("Key excerpt or query");
   });

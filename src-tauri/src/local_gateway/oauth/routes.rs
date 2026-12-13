@@ -12,30 +12,27 @@ use serde_json::json;
 
 use super::{
     super::{
-        audit::{self, AuditEvent},
-        contracts::{
-            GatewayAuditOperation, GatewayAuditOutcome, GatewayClientSurface,
-            LocalGatewayChangeKind,
-        },
+        contracts::{GatewayAuditOutcome, LocalGatewayChangeKind},
         server::{emit_gateway_change, GatewayHttpState},
     },
     protocol::{
-        apply_no_store_headers, issuer_url, json_no_store, oauth_error, rate_limited_response,
-        resource_url, status_response, verify_deny_origin_envelope, verify_pkce_s256,
-        AUTH_SERVER_METADATA, MAX_OAUTH_BODY_BYTES, OAUTH_AUTHORIZE_PATH, OAUTH_REGISTER_PATH,
-        OAUTH_REVOKE_PATH, OAUTH_TOKEN_PATH, PROTECTED_RESOURCE_MCP, PROTECTED_RESOURCE_ROOT,
-        SUPPORTED_SCOPES,
+        apply_no_store_headers, clock_error, extract_basic_client_id, issuer_url, json_no_store,
+        oauth_error, parse_token_request_params, rate_limited_response, record_token_audit,
+        resource_matches, resource_url, status_response, verify_deny_origin_envelope,
+        verify_pkce_s256, AUTH_SERVER_METADATA, AUTH_SERVER_METADATA_MCP, OAUTH_AUTHORIZE_PATH,
+        OAUTH_REGISTER_PATH, OAUTH_REVOKE_PATH, OAUTH_TOKEN_PATH, PROTECTED_RESOURCE_MCP,
+        PROTECTED_RESOURCE_ROOT, SUPPORTED_SCOPES,
     },
     registrations::register_client_handler,
     tokens::{self, IssuedOAuthTokens, OAuthRefreshError},
 };
-use crate::foundation::local_http::read_bounded_body;
 
 pub(in crate::local_gateway) fn router() -> Router<Arc<GatewayHttpState>> {
     Router::new()
         .route(PROTECTED_RESOURCE_ROOT, get(protected_resource_metadata))
         .route(PROTECTED_RESOURCE_MCP, get(protected_resource_metadata))
         .route(AUTH_SERVER_METADATA, get(authorization_server_metadata))
+        .route(AUTH_SERVER_METADATA_MCP, get(authorization_server_metadata))
         .route(OAUTH_REGISTER_PATH, post(register_client_handler))
         .route(OAUTH_TOKEN_PATH, post(token_exchange))
         .route(OAUTH_REVOKE_PATH, post(revoke_token))
@@ -95,9 +92,9 @@ async fn token_exchange(
     if let Err(retry_after) = state.oauth_token_limiter.check("oauth_token") {
         return rate_limited_response(retry_after);
     }
-    let form = match parse_form_body(request).await {
+    let form = match parse_oauth_form_with_client_id(request).await {
         Ok(form) => form,
-        Err(status) => return oauth_error(status, "invalid_request", "Invalid request body"),
+        Err(response) => return *response,
     };
     match form.get("grant_type").map(String::as_str) {
         Some("authorization_code") => handle_authorization_code_grant(&state, &form).await,
@@ -113,6 +110,44 @@ async fn token_exchange(
             "Missing grant_type",
         ),
     }
+}
+
+async fn parse_oauth_form_with_client_id(
+    request: Request<Body>,
+) -> Result<HashMap<String, String>, Box<Response>> {
+    let basic_client_id = extract_basic_client_id(&request);
+    let mut form = parse_token_request_params(request)
+        .await
+        .map_err(|status| {
+            Box::new(oauth_error(
+                status,
+                "invalid_request",
+                "Invalid request body",
+            ))
+        })?;
+    let body_client_id = form
+        .get("client_id")
+        .map(|value| value.trim().to_owned())
+        .filter(|value| !value.is_empty());
+    match (basic_client_id, body_client_id) {
+        (Some(basic), Some(body)) if basic != body => {
+            return Err(Box::new(oauth_error(
+                StatusCode::BAD_REQUEST,
+                "invalid_request",
+                "Conflicting client_id in Authorization header and request body",
+            )));
+        }
+        (Some(basic), None) => {
+            form.insert("client_id".into(), basic);
+        }
+        (_, Some(body)) => {
+            form.insert("client_id".into(), body);
+        }
+        (None, None) => {
+            form.remove("client_id");
+        }
+    }
+    Ok(form)
 }
 
 async fn handle_authorization_code_grant(
@@ -141,13 +176,16 @@ async fn handle_authorization_code_grant(
             "Invalid or expired authorization code",
         );
     };
-    let canonical_resource = resource_url(state);
-    let presented_resource = form.get("resource").map(String::as_str);
-    if presented_resource.is_some_and(|presented| presented != canonical_resource)
-        || consumed
-            .resource
-            .as_deref()
-            .is_some_and(|bound| presented_resource != Some(bound))
+    let presented_resource = form
+        .get("resource")
+        .map(|value| value.trim())
+        .filter(|value| !value.is_empty());
+    if presented_resource.is_some_and(|presented| !resource_matches(presented, state, false))
+        || consumed.resource.as_deref().is_some_and(|bound| {
+            presented_resource.is_none_or(|presented| {
+                presented.trim_end_matches('/') != bound.trim().trim_end_matches('/')
+            })
+        })
     {
         return oauth_error(
             StatusCode::BAD_REQUEST,
@@ -204,8 +242,12 @@ async fn handle_refresh_token_grant(
             "Missing refresh_token",
         );
     };
-    if let Some(presented_resource) = form.get("resource") {
-        if presented_resource != &resource_url(state) {
+    if let Some(presented_resource) = form
+        .get("resource")
+        .map(|value| value.trim())
+        .filter(|value| !value.is_empty())
+    {
+        if !resource_matches(presented_resource, state, true) {
             return oauth_error(
                 StatusCode::BAD_REQUEST,
                 "invalid_grant",
@@ -217,7 +259,7 @@ async fn handle_refresh_token_grant(
         return clock_error();
     };
     let client_id = form.get("client_id").map(String::as_str);
-    match tokens::rotate_refresh_token(&state.pool, refresh_token, client_id, now).await {
+    match tokens::refresh_access_token(&state.pool, refresh_token, client_id, now).await {
         Ok(issued) => {
             record_token_audit(
                 state,
@@ -228,25 +270,6 @@ async fn handle_refresh_token_grant(
             )
             .await;
             token_success_response(issued)
-        }
-        Err(OAuthRefreshError::ReuseDetected {
-            gateway_client_id,
-            client_name,
-        }) => {
-            state.mcp_pool.evict(&gateway_client_id);
-            record_token_audit(
-                state,
-                &gateway_client_id,
-                &client_name,
-                GatewayAuditOutcome::Denied,
-                "oauth-refresh-token-reuse-detected",
-            )
-            .await;
-            oauth_error(
-                StatusCode::BAD_REQUEST,
-                "invalid_grant",
-                "Refresh token has already been used",
-            )
         }
         Err(OAuthRefreshError::InvalidGrant(reason)) => {
             oauth_error(StatusCode::BAD_REQUEST, "invalid_grant", reason)
@@ -269,9 +292,12 @@ async fn revoke_token(
     if let Err(status) = verify_deny_origin_envelope(&state, &request) {
         return status_response(status);
     }
-    let form = match parse_form_body(request).await {
+    if let Err(retry_after) = state.oauth_token_limiter.check("oauth_revoke") {
+        return rate_limited_response(retry_after);
+    }
+    let form = match parse_oauth_form_with_client_id(request).await {
         Ok(form) => form,
-        Err(status) => return oauth_error(status, "invalid_request", "Invalid request body"),
+        Err(response) => return *response,
     };
     if let Some(token) = form.get("token") {
         let Ok(now) = crate::foundation::clock::unix_time_millis() else {
@@ -279,12 +305,12 @@ async fn revoke_token(
         };
         let client_id = form.get("client_id").map(String::as_str);
         match tokens::revoke_token(&state.pool, token, client_id, now).await {
-            Ok(Some(gateway_client_id)) => {
+            Ok(Some((gateway_client_id, client_name))) => {
                 state.mcp_pool.evict(&gateway_client_id);
                 record_token_audit(
                     &state,
                     &gateway_client_id,
-                    client_id.unwrap_or("oauth-client"),
+                    &client_name,
                     GatewayAuditOutcome::Ok,
                     "revoked",
                 )
@@ -304,44 +330,6 @@ async fn revoke_token(
     let mut response = status_response(StatusCode::OK);
     apply_no_store_headers(&mut response);
     response
-}
-
-async fn parse_form_body(request: Request<Body>) -> Result<HashMap<String, String>, StatusCode> {
-    let bytes = read_bounded_body(request, MAX_OAUTH_BODY_BYTES).await?;
-    Ok(url::form_urlencoded::parse(&bytes)
-        .map(|(k, v)| (k.into_owned(), v.into_owned()))
-        .collect())
-}
-
-fn clock_error() -> Response {
-    oauth_error(
-        StatusCode::INTERNAL_SERVER_ERROR,
-        "server_error",
-        "System clock unavailable",
-    )
-}
-
-async fn record_token_audit(
-    state: &GatewayHttpState,
-    client_id: &str,
-    client_name: &str,
-    outcome: GatewayAuditOutcome,
-    summary: &str,
-) {
-    audit::record_audit(
-        &state.pool,
-        state.app.as_ref(),
-        AuditEvent {
-            client_id: Some(client_id),
-            client_name,
-            surface: GatewayClientSurface::ExternalMcp,
-            operation: GatewayAuditOperation::OAuthToken,
-            space_id: None,
-            outcome,
-            summary: Some(summary),
-        },
-    )
-    .await;
 }
 
 fn token_success_response(issued: IssuedOAuthTokens) -> Response {

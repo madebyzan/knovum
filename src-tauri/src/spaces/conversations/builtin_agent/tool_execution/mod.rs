@@ -10,7 +10,10 @@ use crate::{
     agent_runtime::protocol::tools::{AgentToolInvocation, AgentToolOutcome},
     extensions::contracts::AgentToolBinding,
     spaces::{
-        actions::{self, ActionInvocationOutcome, ActionInvocationRequest, SpaceActionDefinition},
+        actions::{
+            self, ActionInvocationOutcome, ActionInvocationRequest, RequestedModelTarget,
+            SpaceActionDefinition,
+        },
         conversations::{
             execution::gateway::{tool_key, Gateway},
             tool_operations::{self, ToolTarget},
@@ -39,43 +42,37 @@ pub(in crate::spaces::conversations) async fn invoke(
         AgentToolBinding::SpaceAction { .. } => {
             let definition = context.catalog.action(&call.name)?;
             let arguments = call.arguments.clone();
-            execute_space_action(context, call, definition, arguments).await
+            execute_space_action(context, call, definition, arguments, None, None).await
         }
-        AgentToolBinding::ListSpaceActions => {
-            let value = match meta::list_space_actions(&context.app, call.arguments) {
+        AgentToolBinding::ListActions => {
+            let value = match meta::list_actions(&context.app, call.arguments) {
                 Ok(result) => json!({ "result": result }),
-                Err(error) => {
-                    json!({ "isError": true, "content": [{ "type": "text", "text": error }] })
-                }
+                Err(error) => tool_error_value(&error),
             };
-            serde_json::to_value(AgentToolOutcome::Completed {
-                value,
-                media: Vec::new(),
-            })
-            .map_err(db::json_error)
+            completed_outcome(value)
         }
-        AgentToolBinding::QuerySpaceAction => {
+        AgentToolBinding::QueryAction => {
             match meta::resolve_query(&context.app, call.arguments.clone()) {
                 Ok((definition, arguments)) => {
-                    execute_space_action(context, call, definition, arguments).await
+                    execute_space_action(context, call, definition, arguments, None, None).await
                 }
-                Err(error) => serde_json::to_value(AgentToolOutcome::Completed {
-                    value: json!({ "isError": true, "content": [{ "type": "text", "text": error }] }),
-                    media: Vec::new(),
-                })
-                .map_err(db::json_error),
+                Err(error) => completed_outcome(tool_error_value(&error)),
             }
         }
-        AgentToolBinding::InvokeSpaceAction => {
+        AgentToolBinding::RunAction => {
             match meta::resolve_invocation(&context.app, call.arguments.clone()) {
-                Ok((definition, arguments)) => {
-                    execute_space_action(context, call, definition, arguments).await
+                Ok(resolved) => {
+                    execute_space_action(
+                        context,
+                        call,
+                        resolved.definition,
+                        resolved.parameters,
+                        resolved.input_node_ids,
+                        resolved.model_target,
+                    )
+                    .await
                 }
-                Err(error) => serde_json::to_value(AgentToolOutcome::Completed {
-                    value: json!({ "isError": true, "content": [{ "type": "text", "text": error }] }),
-                    media: Vec::new(),
-                })
-                .map_err(db::json_error),
+                Err(error) => completed_outcome(tool_error_value(&error)),
             }
         }
         AgentToolBinding::Command => {
@@ -105,11 +102,25 @@ pub(in crate::spaces::conversations) async fn invoke(
     }
 }
 
+fn tool_error_value(error: &str) -> Value {
+    json!({ "isError": true, "content": [{ "type": "text", "text": error }] })
+}
+
+fn completed_outcome(value: Value) -> Result<Value, String> {
+    serde_json::to_value(AgentToolOutcome::Completed {
+        value,
+        media: Vec::new(),
+    })
+    .map_err(db::json_error)
+}
+
 async fn execute_space_action(
     context: &Gateway,
     call: AgentToolInvocation,
     definition: &'static SpaceActionDefinition,
-    arguments: Value,
+    parameters: Value,
+    input_node_ids: Option<Vec<String>>,
+    requested_target: Option<RequestedModelTarget>,
 ) -> Result<Value, String> {
     if call.checkpoint_id.is_empty() {
         return Err("builtin-agent-tool-intent-not-durable".into());
@@ -131,9 +142,11 @@ async fn execute_space_action(
     .await
     .map_err(db::sql_error)?;
     admitted.ok_or("builtin-agent-tool-not-admitted")?;
-    let requested_target = routing::parse_requested_target(&arguments)?;
     let target_selection =
-        routing::selection(context, definition, &invocation_id, requested_target).await?;
+        match routing::selection(context, definition, &invocation_id, requested_target).await {
+            Ok(selection) => selection,
+            Err(error) => return completed_outcome(tool_error_value(&error)),
+        };
     let operation = tool_operations::local_actions::start_tool_call(
         &context.pool,
         tool_operations::local_actions::LocalActionOperationStart {
@@ -146,7 +159,7 @@ async fn execute_space_action(
             wire_name: &call.name,
             action_id: definition.id,
             invocation_id: &invocation_id,
-            arguments: &arguments,
+            arguments: &parameters,
             target_selection,
         },
     )
@@ -154,14 +167,8 @@ async fn execute_space_action(
     let value = if let Some(value) = operation.output {
         value
     } else {
-        let mut parameters = arguments;
-        if let Some(values) = parameters.as_object_mut() {
-            values.remove("modelTarget");
-        }
-        let mut input_snapshot = parameters
-            .as_object_mut()
-            .and_then(|values| values.remove("inputNodeIds"))
-            .map(|ids| json!({"inputNodeIds":ids}))
+        let mut input_snapshot = input_node_ids
+            .map(|ids| json!({"inputNodeIds": ids}))
             .unwrap_or_else(|| json!({}));
         if let Some(target) = operation.target_selection {
             input_snapshot["targets"] = json!({definition.id: target});
@@ -185,19 +192,14 @@ async fn execute_space_action(
         {
             Ok(outcome) => outcome,
             Err(error) => {
-                let value =
-                    json!({"isError":true,"content":[{"type":"text","text":error.to_string()}]});
+                let value = tool_error_value(&error.to_string());
                 tool_operations::local_actions::complete_tool_call(
                     &context.pool,
                     &operation.id,
                     &value,
                 )
                 .await?;
-                return serde_json::to_value(AgentToolOutcome::Completed {
-                    value,
-                    media: Vec::new(),
-                })
-                .map_err(db::json_error);
+                return completed_outcome(value);
             }
         };
         let value = match outcome {

@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use axum::{
     body::Body,
     http::{header, HeaderValue, Request, StatusCode},
@@ -8,9 +10,16 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use url::{Host, Url};
 
-use super::super::{contracts::GatewayAccessLevel, server::GatewayHttpState};
+use super::super::{
+    audit::{self, AuditEvent},
+    contracts::{
+        GatewayAccessLevel, GatewayAuditOperation, GatewayAuditOutcome, GatewayClientSurface,
+    },
+    server::GatewayHttpState,
+};
 use crate::foundation::local_http::{
-    bearer_matches, check_origin, validate_host, OriginPolicy, OriginVerdict, MCP_PATH,
+    bearer_matches, check_origin, read_bounded_body, validate_host, OriginPolicy, OriginVerdict,
+    MCP_PATH,
 };
 
 pub(in crate::local_gateway) const SCOPE_READ: &str = "knovum:read";
@@ -25,6 +34,8 @@ pub(in crate::local_gateway) const PROTECTED_RESOURCE_MCP: &str =
     "/.well-known/oauth-protected-resource/mcp";
 pub(in crate::local_gateway) const AUTH_SERVER_METADATA: &str =
     "/.well-known/oauth-authorization-server";
+pub(in crate::local_gateway) const AUTH_SERVER_METADATA_MCP: &str =
+    "/.well-known/oauth-authorization-server/mcp";
 pub(in crate::local_gateway) const OAUTH_REGISTER_PATH: &str = "/oauth/register";
 pub(in crate::local_gateway) const OAUTH_TOKEN_PATH: &str = "/oauth/token";
 pub(in crate::local_gateway) const OAUTH_REVOKE_PATH: &str = "/oauth/revoke";
@@ -38,6 +49,18 @@ pub(in crate::local_gateway) fn issuer_url(state: &GatewayHttpState) -> String {
 
 pub(in crate::local_gateway) fn resource_url(state: &GatewayHttpState) -> String {
     format!("http://{}{MCP_PATH}", state.expected_host)
+}
+
+pub(in crate::local_gateway) fn resource_matches(
+    presented: &str,
+    state: &GatewayHttpState,
+    allow_issuer_root: bool,
+) -> bool {
+    let trimmed = presented.trim().trim_end_matches('/');
+    if trimmed == resource_url(state) {
+        return true;
+    }
+    allow_issuer_root && trimmed == issuer_url(state)
 }
 
 pub(in crate::local_gateway) fn protected_resource_metadata_url(
@@ -226,6 +249,77 @@ pub(in crate::local_gateway) fn apply_no_store_headers(response: &mut Response) 
     response
         .headers_mut()
         .insert(header::PRAGMA, HeaderValue::from_static("no-cache"));
+}
+
+pub(in crate::local_gateway) async fn parse_token_request_params(
+    request: Request<Body>,
+) -> Result<HashMap<String, String>, StatusCode> {
+    let is_json = request
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|ct| ct.to_ascii_lowercase().starts_with("application/json"));
+    let bytes = read_bounded_body(request, MAX_OAUTH_BODY_BYTES).await?;
+    if is_json {
+        let parsed: Value = serde_json::from_slice(&bytes).map_err(|_| StatusCode::BAD_REQUEST)?;
+        let object = parsed.as_object().ok_or(StatusCode::BAD_REQUEST)?;
+        return Ok(object
+            .iter()
+            .filter_map(|(k, v)| v.as_str().map(|s| (k.clone(), s.to_owned())))
+            .collect());
+    }
+    Ok(url::form_urlencoded::parse(&bytes)
+        .map(|(k, v)| (k.into_owned(), v.into_owned()))
+        .collect())
+}
+
+pub(in crate::local_gateway) fn extract_basic_client_id(request: &Request<Body>) -> Option<String> {
+    let raw = request
+        .headers()
+        .get(header::AUTHORIZATION)
+        .and_then(|value| value.to_str().ok())?;
+    let (scheme, encoded) = raw.split_once(' ')?;
+    if !scheme.eq_ignore_ascii_case("basic") {
+        return None;
+    }
+    let decoded = base64::engine::general_purpose::STANDARD
+        .decode(encoded.trim())
+        .ok()?;
+    let text = String::from_utf8(decoded).ok()?;
+    let (user, _) = text.split_once(':')?;
+    let client_id = user.trim();
+    (!client_id.is_empty()).then(|| client_id.to_owned())
+}
+
+pub(in crate::local_gateway) fn clock_error() -> Response {
+    oauth_error(
+        StatusCode::INTERNAL_SERVER_ERROR,
+        "server_error",
+        "System clock unavailable",
+    )
+}
+
+pub(in crate::local_gateway) async fn record_token_audit(
+    state: &GatewayHttpState,
+    client_id: &str,
+    client_name: &str,
+    outcome: GatewayAuditOutcome,
+    summary: &str,
+) {
+    audit::record_audit(
+        &state.pool,
+        state.app.as_ref(),
+        AuditEvent {
+            client_id: Some(client_id),
+            client_name,
+            surface: GatewayClientSurface::ExternalMcp,
+            operation: GatewayAuditOperation::OAuthToken,
+            space_id: None,
+            outcome,
+            summary: Some(summary),
+        },
+    )
+    .await;
 }
 
 fn hosts_equal(a: Option<Host<&str>>, b: Option<Host<&str>>) -> bool {

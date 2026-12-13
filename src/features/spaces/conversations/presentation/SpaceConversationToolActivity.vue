@@ -141,14 +141,14 @@ function toggleTool(event: Event) {
             {{ $t("spaces.conversation.activity.output") }}
           </span>
           <UiCopyButton
-            v-if="item.outputName !== 'search-knowledge' && formattedOutput"
+            v-if="item.outputName !== 'search_nodes' && formattedOutput"
             :text="formattedOutput"
             :label="$t('spaces.conversation.messages.copy')"
             :copied-label="$t('common.copied')"
             :error-message="$t('spaces.conversation.messages.copyFailed')"
           />
         </div>
-        <div v-if="item.outputName === 'search-knowledge'" class="p-2">
+        <div v-if="item.outputName === 'search_nodes'" class="p-2">
           <SpaceConversationSearchMatches :value="item.output" />
         </div>
         <pre

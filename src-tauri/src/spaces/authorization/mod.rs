@@ -52,14 +52,20 @@ pub(crate) async fn require_run_control(
 pub(crate) async fn ensure_external_agent_grant(
     app: &tauri::AppHandle,
     space_id: &str,
+    extra_write_space_id: Option<&str>,
     actor_id: &str,
     action_ids: Vec<String>,
 ) -> Result<String, String> {
     let now = crate::foundation::clock::unix_time_millis()?;
-    let grant_id = format!("ext-grant:{actor_id}:{space_id}");
+    let target = extra_write_space_id.filter(|id| *id != space_id);
+    let grant_id = match target {
+        Some(target_id) => format!("ext-grant:{actor_id}:{space_id}:{target_id}"),
+        None => format!("ext-grant:{actor_id}:{space_id}"),
+    };
     let grant = external_agent_grant(
         grant_id.clone(),
         space_id.to_owned(),
+        target.map(str::to_owned),
         actor_id.to_owned(),
         action_ids,
         now,

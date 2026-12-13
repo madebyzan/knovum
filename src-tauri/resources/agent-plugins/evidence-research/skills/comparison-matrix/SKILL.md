@@ -11,7 +11,7 @@ Use this workflow when comparing 2 or more entities (vendors, research papers, t
 
 Before diving deep into individual documents, establish a strict schema so every entity is judged on identical criteria:
 
-1. **Confirm the entity list** from the user's prompt and Space inventory (`list_space_resources`, `search_knowledge` with `mode="nodes"`).
+1. **Confirm the entity list** from the user's prompt and Space inventory (`list_nodes`, `search_nodes` with `mode="nodes"`).
 2. **Define 4–8 comparable dimensions** split clearly into:
    - **Hard constraints / deal-breakers** (pass/fail criteria that can disqualify an option).
    - **Core evaluation dimensions** (quantitative metrics, architectural capabilities, methodology, cost, risk, or timeline).

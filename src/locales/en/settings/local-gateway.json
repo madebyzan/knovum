@@ -98,9 +98,10 @@
       "authPairing": "Pairing code",
       "authNone": "No auth",
       "copyCurl": "Copy curl",
-      "capturesSummary": "Capture webpage, selection, note, code, or image",
-      "matchesSummary": "Check duplicates and match existing knowledge",
+      "capturesSummary": "Capture webpage, selection, note, code, image, or binary file",
+      "searchSummary": "Search existing knowledge and check URL duplicates",
       "spacesSummary": "List active Spaces authorized for this client",
+      "spaceStructureSummary": "List Sections, Groups, and node placement in a Space",
       "statusSummary": "Inspect client token, access level, and scope",
       "pairSummary": "Exchange a one-time pairing code for a token",
       "healthSummary": "Service health and bridge protocol version"

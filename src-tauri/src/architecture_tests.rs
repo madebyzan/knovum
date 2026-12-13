@@ -1073,3 +1073,240 @@ fn rust_no_inline_tests_in_production_files() {
         "Inline tests in production Rust files are forbidden; extract to tests/<name>.rs or <name>_tests.rs via #[cfg(test)] #[path = ...] mod tests;: {violations:?}"
     );
 }
+
+#[test]
+fn space_actions_and_mcp_tools_enforce_naming_casing_schema_and_one_canonical_way() {
+    use crate::spaces::actions::{
+        self,
+        discovery::{
+            self, AgentSurface, ConfiguredMedia, ExternalMcpAccessLevel, ExternalMcpPolicy,
+        },
+        SpaceActionExecutionMode, SpaceActionImpact,
+    };
+    use crate::spaces::agent_mcp_server::SpaceMcpServer;
+
+    fn is_camel_case_key(key: &str) -> bool {
+        let mut chars = key.chars();
+        let Some(first) = chars.next() else {
+            return false;
+        };
+        first.is_ascii_lowercase() && chars.all(|ch| ch.is_ascii_alphanumeric())
+    }
+
+    fn is_typed_schema(schema: &serde_json::Value) -> bool {
+        let Some(obj) = schema.as_object() else {
+            return false;
+        };
+        obj.contains_key("type")
+            || obj.contains_key("anyOf")
+            || obj.contains_key("oneOf")
+            || obj.contains_key("allOf")
+            || obj.contains_key("$ref")
+            || obj.contains_key("enum")
+            || obj.contains_key("const")
+    }
+
+    fn check_properties_camel_and_typed(
+        owner: &str,
+        schema: &serde_json::Value,
+        allow_untyped_map_keys: &[&str],
+        violations: &mut Vec<String>,
+    ) {
+        let Some(props) = schema
+            .get("properties")
+            .and_then(serde_json::Value::as_object)
+        else {
+            return;
+        };
+        for (key, prop_schema) in props {
+            if !is_camel_case_key(key) {
+                violations.push(format!("{owner}: property '{key}' must be camelCase"));
+            }
+            if !allow_untyped_map_keys.contains(&key.as_str()) && !is_typed_schema(prop_schema) {
+                violations.push(format!(
+                    "{owner}: property '{key}' has an untyped schema (no Value black boxes)"
+                ));
+            }
+        }
+    }
+
+    let mut violations = Vec::new();
+    let mut action_ids = BTreeSet::new();
+    let both_media = ConfiguredMedia {
+        image: true,
+        video: true,
+    };
+    let ext_rw = ExternalMcpPolicy {
+        client_id: "arch-check".into(),
+        client_name: "ArchCheck".into(),
+        access_level: ExternalMcpAccessLevel::ReadWrite,
+        allow_delete: true,
+        allowed_space_ids: None,
+    };
+
+    for def in actions::definitions() {
+        if !action_ids.insert(def.id) {
+            violations.push(format!("duplicate SpaceAction id: {}", def.id));
+        }
+        if !def
+            .id
+            .chars()
+            .all(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '-')
+        {
+            violations.push(format!(
+                "SpaceAction '{}' must be lowercase kebab-case",
+                def.id
+            ));
+        }
+        if def.id.starts_with("list-space-")
+            || def.id.starts_with("query-space-")
+            || def.id.starts_with("invoke-space-")
+            || def.id.starts_with("edit-space-")
+        {
+            violations.push(format!(
+                "SpaceAction '{}' must not carry a redundant space- verb prefix",
+                def.id
+            ));
+        }
+        if discovery::summary(def.id) == discovery::FALLBACK_SUMMARY {
+            violations.push(format!(
+                "SpaceAction '{}' is missing a discovery summary",
+                def.id
+            ));
+        }
+        if def.impact == SpaceActionImpact::ReadOnly
+            && def.execution_mode != SpaceActionExecutionMode::Immediate
+        {
+            violations.push(format!(
+                "ReadOnly SpaceAction '{}' must use Immediate execution mode",
+                def.id
+            ));
+        }
+        match def.execution_mode {
+            SpaceActionExecutionMode::Immediate => {
+                if !crate::spaces::action_execution::has_immediate_handler(def.id) {
+                    violations.push(format!(
+                        "Immediate SpaceAction '{}' has no registered executor",
+                        def.id
+                    ));
+                }
+            }
+            SpaceActionExecutionMode::Durable => {
+                if !crate::spaces::derivation::action_execution::has_handler(def.id) {
+                    violations.push(format!(
+                        "Durable SpaceAction '{}' has no registered handler",
+                        def.id
+                    ));
+                }
+            }
+        }
+
+        let schema = actions::parameter_schema(def);
+        if schema.get("type").and_then(serde_json::Value::as_str) != Some("object") {
+            violations.push(format!(
+                "SpaceAction '{}' schema type must be object",
+                def.id
+            ));
+        }
+        if schema.get("additionalProperties") != Some(&serde_json::Value::Bool(false)) {
+            violations.push(format!(
+                "SpaceAction '{}' schema must set additionalProperties=false",
+                def.id
+            ));
+        }
+        check_properties_camel_and_typed(def.id, &schema, &[], &mut violations);
+    }
+
+    // One Canonical Way: verify actual projected Built-in Agent & MCP tool surfaces against Tier 1 / Tier 2.
+    let builtin_catalog =
+        crate::spaces::conversations::project_builtin_tools().expect("Built-in Agent catalog");
+    let builtin_wire_names: BTreeSet<String> = builtin_catalog
+        .tools
+        .iter()
+        .map(|tool| tool.name.clone())
+        .collect();
+    let mcp_names: BTreeSet<String> = SpaceMcpServer::tool_router()
+        .list_all()
+        .into_iter()
+        .map(|tool| tool.name.into_owned())
+        .collect();
+    for def in actions::definitions() {
+        let wire = discovery::wire_name(def);
+        if discovery::is_tier_one(def, AgentSurface::Builtin) {
+            if !builtin_wire_names.contains(&wire) {
+                violations.push(format!(
+                    "Tier 1 Built-in SpaceAction '{}' missing direct tool '{wire}'",
+                    def.id
+                ));
+            }
+        } else if builtin_wire_names.contains(&wire) {
+            violations.push(format!(
+                "Non-Tier-1 SpaceAction '{}' must not be exposed as direct Built-in tool '{wire}'",
+                def.id
+            ));
+        }
+        let mcp_surface = AgentSurface::ExternalMcp(&ext_rw);
+        if discovery::is_tier_one(def, mcp_surface) {
+            if !mcp_names.contains(&wire) {
+                violations.push(format!(
+                    "Tier 1 MCP SpaceAction '{}' missing direct tool '{wire}'",
+                    def.id
+                ));
+            }
+        } else if mcp_names.contains(&wire) {
+            violations.push(format!(
+                "Tier 2 / CanvasOnly SpaceAction '{}' must not be exposed as direct MCP tool '{wire}'",
+                def.id
+            ));
+        }
+    }
+    let _ = both_media;
+
+    // MCP tools: consistent snake_case tool names, no redundant space_ prefixes, camelCase params.
+    let mut seen_mcp_names = BTreeSet::new();
+    for tool in SpaceMcpServer::tool_router().list_all() {
+        let name = tool.name.as_ref();
+        if !seen_mcp_names.insert(name.to_owned()) {
+            violations.push(format!("duplicate MCP tool name: {name}"));
+        }
+        if !name
+            .chars()
+            .all(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '_')
+        {
+            violations.push(format!("MCP tool '{name}' must be lowercase snake_case"));
+        }
+        if name.starts_with("list_space_")
+            || name.starts_with("query_space_")
+            || name.starts_with("invoke_space_")
+        {
+            violations.push(format!(
+                "MCP tool '{name}' must not carry a redundant space_ prefix"
+            ));
+        }
+        let schema_value = serde_json::Value::Object((*tool.input_schema).clone());
+        check_properties_camel_and_typed(name, &schema_value, &[], &mut violations);
+    }
+
+    // Guard against hardcoded external allowlist drift in agent_mcp_server.
+    let mut mcp_files = Vec::new();
+    collect_rs_files(&src_root().join("spaces/agent_mcp_server"), &mut mcp_files);
+    for file in mcp_files {
+        let rel = posix_rel(&file, &src_root());
+        if rel.contains("/tests/") || rel.ends_with("tests.rs") {
+            continue;
+        }
+        let cleaned = strip_comments_and_strings(&fs::read_to_string(&file).unwrap_or_default());
+        for forbidden in ["EXTERNAL_WRITE_ACTIONS", "EXTERNAL_ONLY_TOOLS"] {
+            if cleaned.contains(forbidden) {
+                violations.push(format!(
+                    "{rel}: hardcoded allowlist '{forbidden}' is forbidden; project declaratively via AgentSurface x ExternalMcpPolicy"
+                ));
+            }
+        }
+    }
+
+    assert!(
+        violations.is_empty(),
+        "SpaceAction / MCP contract violations: {violations:?}"
+    );
+}

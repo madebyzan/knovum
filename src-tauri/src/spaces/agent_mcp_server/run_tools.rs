@@ -3,15 +3,14 @@ use serde_json::json;
 
 use super::{
     arguments::{ControlRunArgs, GetRunArgs, RunControlCommand},
-    support::{json_text, mcp_error},
-    SpaceMcpServer,
+    json_text, mcp_error, SpaceMcpServer,
 };
 use crate::spaces::{run_control, runs};
 
 #[tool_router(router = run_router, vis = "pub(super)")]
 impl SpaceMcpServer {
     #[tool(
-        description = "Read a durable Run, its Step states, and optionally its event log after after_sequence",
+        description = "Read a durable Run, its Step states, and optionally its event log after afterSequence",
         annotations(read_only_hint = true)
     )]
     async fn get_run(&self, Parameters(args): Parameters<GetRunArgs>) -> Result<String, McpError> {
@@ -31,7 +30,7 @@ impl SpaceMcpServer {
     }
 
     #[tool(
-        description = "Control a durable Run: pause, resume, cancel, or selectively retry failed step_ids"
+        description = "Control a durable Run: pause, resume, cancel, or selectively retry failed stepIds"
     )]
     async fn control_run(
         &self,
@@ -80,7 +79,16 @@ impl SpaceMcpServer {
         space_id: &str,
         run_id: &str,
     ) -> Result<runs::RunObservation, McpError> {
-        let _ = self.mode.require_turn()?;
+        if let Some(policy) = self.mode.external_policy() {
+            if !policy.allows_durable_observation() {
+                return Err(McpError::invalid_request(
+                    "get_run requires read_write access on external MCP sessions",
+                    None,
+                ));
+            }
+        } else {
+            let _ = self.mode.require_turn()?;
+        }
         self.require_space(space_id)?;
         self.authorize_read(space_id).await?;
         let run = runs::get_run(self.app.clone(), run_id.to_owned())
