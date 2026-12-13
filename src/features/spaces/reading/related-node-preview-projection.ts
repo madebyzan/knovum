@@ -85,6 +85,8 @@ interface RelatedNodePreviewSources {
   readonly favicon?: string;
 }
 
+type ImageEditConfig = NonNullable<Extract<SpaceNodePayload, { kind: "image" }>["imageEdit"]>;
+
 const MIN_MEDIA_ASPECT_RATIO = 0.56;
 const MAX_MEDIA_ASPECT_RATIO = 2.0;
 const MIN_COVER_ASPECT_RATIO = 0.7;
@@ -93,16 +95,31 @@ const DEFAULT_VIDEO_ASPECT_RATIO = 16 / 10;
 const DEFAULT_COVER_ASPECT_RATIO = 4 / 3;
 const WEBSITE_COVER_ASPECT_RATIO = 1.91;
 
-function resolveIntrinsicRatio(data: SpaceNodePayload): number | undefined {
+function isPositiveDimension(value: number | undefined): value is number {
+  return typeof value === "number" && value > 0;
+}
+
+function resolveIntrinsicDimensions(data: SpaceNodePayload): { width: number; height: number } | undefined {
   if (data.kind !== "image" && data.kind !== "video" && data.kind !== "file") return undefined;
   const { intrinsicWidth: width, intrinsicHeight: height } = data;
-  if (!width || !height || width <= 0 || height <= 0) return undefined;
+  if (!isPositiveDimension(width) || !isPositiveDimension(height)) return undefined;
+  return { width, height };
+}
+
+function resolveEditedImageRatio(width: number, height: number, edit: ImageEditConfig): number | undefined {
+  const cropWidth = edit.crop ? edit.crop.width : 1;
+  const cropHeight = edit.crop ? edit.crop.height : 1;
+  const edited = rotatedImageSize(width * cropWidth, height * cropHeight, edit.rotation ?? 0);
+  return edited.width > 0 && edited.height > 0 ? edited.width / edited.height : undefined;
+}
+
+function resolveIntrinsicRatio(data: SpaceNodePayload): number | undefined {
+  const dims = resolveIntrinsicDimensions(data);
+  if (!dims) return undefined;
   if (data.kind === "image" && data.imageEdit) {
-    const { crop, rotation } = data.imageEdit;
-    const edited = rotatedImageSize(width * (crop?.width ?? 1), height * (crop?.height ?? 1), rotation ?? 0);
-    if (edited.width > 0 && edited.height > 0) return edited.width / edited.height;
+    return resolveEditedImageRatio(dims.width, dims.height, data.imageEdit) ?? dims.width / dims.height;
   }
-  return width / height;
+  return dims.width / dims.height;
 }
 
 function resolveMediaFraming(data: SpaceNodePayload, fallbackRatio?: number) {
@@ -131,20 +148,15 @@ function resolveDurationLabel(data: SpaceNodePayload): string | undefined {
     : undefined;
 }
 
-export function projectRelatedNodePreview(
-  node: SpaceCanvasNode,
-  snippet: string | undefined,
-  sources: RelatedNodePreviewSources,
-): RelatedNodePreview {
-  const data = node.data;
-  const base: RelatedNodePreviewBase = { id: node.id, node, title: data.title, kind: data.kind };
-  const thumbnail = sources.thumbnail || undefined;
-
-  if (data.kind === "image" && thumbnail) {
-    const framing = resolveMediaFraming(data);
-    return { ...base, variant: "image", thumbnail, ...framing };
+function projectVisualPreview(
+  base: RelatedNodePreviewBase,
+  data: SpaceNodePayload,
+  thumbnail: string,
+): RelatedNodePreview | undefined {
+  if (data.kind === "image") {
+    return { ...base, variant: "image", thumbnail, ...resolveMediaFraming(data) };
   }
-  if (data.kind === "video" && thumbnail) {
+  if (data.kind === "video") {
     const framing = resolveMediaFraming(data, DEFAULT_VIDEO_ASPECT_RATIO);
     return {
       ...base,
@@ -155,7 +167,7 @@ export function projectRelatedNodePreview(
       durationLabel: resolveDurationLabel(data),
     };
   }
-  if (data.kind === "file" && thumbnail) {
+  if (data.kind === "file") {
     const rawRatio = resolveIntrinsicRatio(data);
     return {
       ...base,
@@ -168,28 +180,49 @@ export function projectRelatedNodePreview(
       pageCount: data.documentCoverage?.pageCount ?? undefined,
     };
   }
-  if (data.kind === "website") {
-    const favicon = sources.favicon || undefined;
-    const domainLabel = resolveWebsiteHost(data);
-    if (thumbnail) {
-      return {
-        ...base,
-        variant: "website-cover",
-        thumbnail,
-        aspectRatio: WEBSITE_COVER_ASPECT_RATIO,
-        focalAnchor: "center",
-        favicon,
-        domainLabel,
-      };
-    }
+  return undefined;
+}
+
+function projectWebsitePreview(
+  base: RelatedNodePreviewBase,
+  data: SpaceNodePayload,
+  snippet: string | undefined,
+  sources: RelatedNodePreviewSources,
+): WebsiteCoverRelatedNodePreview | WebsiteRelatedNodePreview {
+  const thumbnail = sources.thumbnail || undefined;
+  const favicon = sources.favicon || undefined;
+  const domainLabel = resolveWebsiteHost(data);
+  if (thumbnail) {
     return {
       ...base,
-      variant: "website",
+      variant: "website-cover",
+      thumbnail,
+      aspectRatio: WEBSITE_COVER_ASPECT_RATIO,
+      focalAnchor: "center",
       favicon,
       domainLabel,
-      excerpt: resolveRelatedNodeExcerpt(data, snippet),
     };
   }
+  return {
+    ...base,
+    variant: "website",
+    favicon,
+    domainLabel,
+    excerpt: resolveRelatedNodeExcerpt(data, snippet),
+  };
+}
+
+export function projectRelatedNodePreview(
+  node: SpaceCanvasNode,
+  snippet: string | undefined,
+  sources: RelatedNodePreviewSources,
+): RelatedNodePreview {
+  const data = node.data;
+  const base: RelatedNodePreviewBase = { id: node.id, node, title: data.title, kind: data.kind };
+  const thumbnail = sources.thumbnail || undefined;
+  const visual = thumbnail ? projectVisualPreview(base, data, thumbnail) : undefined;
+  if (visual) return visual;
+  if (data.kind === "website") return projectWebsitePreview(base, data, snippet, sources);
   if (data.kind === "audio") {
     return {
       ...base,

@@ -27,7 +27,9 @@ const { t } = useI18n();
     <!-- Text-only website preview: favicon, host, title, and excerpt -->
     <div v-if="preview.variant === 'website'" class="px-2 py-1.5">
       <div class="mb-1 flex items-center gap-1 text-[9.5px] text-fg-tertiary">
-        <span class="grid size-3.5 shrink-0 place-items-center overflow-hidden rounded-[3px] bg-surface-control">
+        <span
+          class="grid size-3.5 shrink-0 place-items-center overflow-hidden rounded-[3px] bg-surface-control"
+        >
           <img
             v-if="preview.favicon"
             :src="preview.favicon"
@@ -54,7 +56,9 @@ const { t } = useI18n();
     <div v-else-if="preview.variant === 'audio'" class="px-2 py-1.5">
       <div class="mb-1 flex items-center justify-between gap-1">
         <div class="flex min-w-0 items-center gap-1.5">
-          <span class="grid size-3.5 shrink-0 place-items-center rounded-[4px] bg-surface-control text-fg-secondary">
+          <span
+            class="grid size-3.5 shrink-0 place-items-center rounded-[4px] bg-surface-control text-fg-secondary"
+          >
             <AudioLines class="size-2.5" :stroke-width="1.8" />
           </span>
           <span aria-hidden="true" class="flex h-2.5 items-center gap-[2px]">

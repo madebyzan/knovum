@@ -38,36 +38,35 @@ function formatProseExcerpt(raw: string | undefined, title: string): string | un
     const lowerTitle = trimmedTitle.toLowerCase();
     if (lowerClean === lowerTitle) return undefined;
     if (lowerClean.startsWith(lowerTitle)) {
-      deduped = cleaned.slice(trimmedTitle.length).replace(/^[\s:：\-—|·•]+/u, "").trim();
+      deduped = cleaned
+        .slice(trimmedTitle.length)
+        .replace(/^[\s:：\-—|·•]+/u, "")
+        .trim();
     }
   }
   return deduped ? truncateUtf16(deduped, MAX_EXCERPT_CHARACTERS) : undefined;
 }
 
+function resolveAudioFallbackText(data: Extract<SpaceNodePayload, { kind: "audio" }>): string | undefined {
+  const knowledge = data.mediaKnowledge;
+  if (knowledge?.insights?.summary) return knowledge.insights.summary;
+  const firstSegment = knowledge?.transcript.segments[0];
+  return firstSegment?.text || data.previewText;
+}
+
+function resolveDocumentFallbackText(data: SpaceNodePayload): string | undefined {
+  if (data.kind === "note" || data.kind === "text") return data.plainText;
+  if (data.kind === "markdown") return data.text;
+  if (data.kind === "file") return data.previewText || data.extractedText;
+  if (data.kind === "code") return data.previewText;
+  if (data.kind === "object") return data.summary;
+  return undefined;
+}
+
 function resolveFallbackText(data: SpaceNodePayload): string | undefined {
-  switch (data.kind) {
-    case "website":
-      return data.description || data.contentPreview;
-    case "audio":
-      return (
-        data.mediaKnowledge?.insights?.summary ||
-        data.mediaKnowledge?.transcript.segments[0]?.text ||
-        data.previewText
-      );
-    case "note":
-    case "text":
-      return data.plainText;
-    case "markdown":
-      return data.text;
-    case "file":
-      return data.previewText || data.extractedText;
-    case "code":
-      return data.previewText;
-    case "object":
-      return data.summary;
-    default:
-      return undefined;
-  }
+  if (data.kind === "website") return data.description || data.contentPreview;
+  if (data.kind === "audio") return resolveAudioFallbackText(data);
+  return resolveDocumentFallbackText(data);
 }
 
 export function resolveRelatedNodeExcerpt(

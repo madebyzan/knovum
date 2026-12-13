@@ -84,7 +84,7 @@ watch(
 
         <div
           ref="scroller"
-          class="min-h-0 overflow-y-auto overscroll-contain p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          class="min-h-0 [scrollbar-width:none] overflow-y-auto overscroll-contain p-1.5 [&::-webkit-scrollbar]:hidden"
           @wheel.stop
         >
           <div class="flex flex-col gap-2">
