@@ -123,11 +123,10 @@ pub(super) fn parse_cell_meta_html(raw: &str) -> Option<CellMeta> {
         if let Some(tone_name) = strip_prefix_ignore_ascii_case(token, "bg:") {
             meta.tone = Some(CellTone::from_name(tone_name)?);
             matched_any = true;
-        } else if let Some(align_name) = strip_prefix_ignore_ascii_case(token, "align:") {
+        } else {
+            let align_name = strip_prefix_ignore_ascii_case(token, "align:")?;
             meta.alignment = Some(Alignment::from_name(align_name)?);
             matched_any = true;
-        } else {
-            return None;
         }
         rest = tail.trim();
     }

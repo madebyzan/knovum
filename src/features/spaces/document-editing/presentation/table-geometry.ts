@@ -8,7 +8,7 @@ import type {
   TableColAnchor,
   TableControlGeometry,
   TableRowAnchor,
-} from "./table-geometry-types";
+} from "./table-geometry-model";
 
 export type { MeasureTableGeometryParams, TableControlGeometry };
 

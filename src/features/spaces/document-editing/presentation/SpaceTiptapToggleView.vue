@@ -71,7 +71,7 @@ function focusBodyStart(event: KeyboardEvent) {
       </span>
     </div>
 
-    <div v-show="isOpen" class="space-toggle-body pl-7 pt-0.5">
+    <div v-show="isOpen" class="space-toggle-body pt-0.5 pl-7">
       <NodeViewContent />
     </div>
   </NodeViewWrapper>
