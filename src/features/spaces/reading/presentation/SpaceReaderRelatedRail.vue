@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight } from "@lucide/vue";
-import { useTemplateRef, watch } from "vue";
+import { nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import SpaceReaderRelatedPreview from "./SpaceReaderRelatedPreview.vue";
 import { useReaderRelatedRail } from "./use-reader-related-rail";
+
+const EDGE_FADE_THRESHOLD_PX = 4;
 
 const props = defineProps<{
   nodeId: string | undefined;
@@ -13,13 +15,59 @@ const props = defineProps<{
 const { t } = useI18n();
 const rail = useReaderRelatedRail(() => props.nodeId);
 const scrollerRef = useTemplateRef<HTMLDivElement>("scroller");
+const contentRef = useTemplateRef<HTMLDivElement>("content");
+
+const canScrollUp = shallowRef(false);
+const canScrollDown = shallowRef(false);
+
+let resizeObserver: ResizeObserver | undefined;
+
+function syncScrollEdges() {
+  const el = scrollerRef.value;
+  if (!el) {
+    canScrollUp.value = false;
+    canScrollDown.value = false;
+    return;
+  }
+  const nextUp = el.scrollTop > EDGE_FADE_THRESHOLD_PX;
+  const nextDown = el.scrollTop + el.clientHeight < el.scrollHeight - EDGE_FADE_THRESHOLD_PX;
+  if (canScrollUp.value !== nextUp) canScrollUp.value = nextUp;
+  if (canScrollDown.value !== nextDown) canScrollDown.value = nextDown;
+}
+
+function reconnectObserver() {
+  resizeObserver?.disconnect();
+  const scroller = scrollerRef.value;
+  const content = contentRef.value;
+  if (!scroller || !content) {
+    syncScrollEdges();
+    return;
+  }
+  resizeObserver = new ResizeObserver(syncScrollEdges);
+  resizeObserver.observe(scroller);
+  resizeObserver.observe(content);
+  syncScrollEdges();
+}
+
+watch(
+  [scrollerRef, contentRef],
+  () => {
+    reconnectObserver();
+  },
+  { flush: "post" },
+);
 
 watch(
   () => props.nodeId,
   () => {
     scrollerRef.value?.scrollTo({ top: 0 });
+    void nextTick(syncScrollEdges);
   },
 );
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect();
+});
 </script>
 
 <template>
@@ -59,14 +107,17 @@ watch(
         />
       </button>
 
-      <!-- Slim 140px frosted floating tray: content-fitted so empty space below stays clear for canvas -->
-      <div
-        v-else
-        key="expanded"
-        class="pointer-events-auto ml-2.5 flex min-h-0 w-[140px] flex-col overflow-hidden rounded-[14px] bg-surface-muted/88 shadow-[0_8px_24px_-8px_rgba(15,23,42,0.16),0_2px_6px_-2px_rgba(15,23,42,0.06)] ring-1 ring-black/[0.07] backdrop-blur-md dark:ring-white/[0.1]"
-      >
-        <div class="flex h-7 shrink-0 items-center justify-between border-b border-stroke-divider px-2">
-          <div class="flex items-center gap-1 text-[10.5px] font-medium tracking-[-0.01em] text-fg-tertiary">
+      <!-- Floating 132px gallery rail with content-fitted atmospheric veil and scroll-edge alpha fade -->
+      <div v-else key="expanded" class="relative flex min-h-0 flex-col">
+        <div
+          aria-hidden="true"
+          class="rail-edge-veil pointer-events-none absolute -top-2.5 -bottom-4 left-0 w-[168px]"
+        />
+
+        <div
+          class="pointer-events-auto relative z-10 ml-2.5 flex h-7 w-[132px] shrink-0 items-center justify-between"
+        >
+          <div class="flex items-center gap-1.5 text-[11px] font-medium tracking-[-0.01em] text-fg-tertiary">
             <span>{{ t("spaces.inspector.reader.contextRelated") }}</span>
             <span aria-hidden="true" class="opacity-45">·</span>
             <span class="tabular-nums">{{ rail.totalCount.value }}</span>
@@ -84,10 +135,15 @@ watch(
 
         <div
           ref="scroller"
-          class="min-h-0 [scrollbar-width:none] overflow-y-auto overscroll-contain p-1.5 [&::-webkit-scrollbar]:hidden"
+          class="rail-scroller pointer-events-auto relative z-10 mt-0.5 min-h-0 w-[152px] [scrollbar-width:none] overflow-y-auto overscroll-contain px-2.5 pt-1 pb-3 [&::-webkit-scrollbar]:hidden"
+          :class="{
+            'has-top-fade': canScrollUp,
+            'has-bottom-fade': canScrollDown,
+          }"
+          @scroll.passive="syncScrollEdges"
           @wheel.stop
         >
-          <div class="flex flex-col gap-2">
+          <div ref="content" class="flex w-[132px] flex-col gap-2.5">
             <SpaceReaderRelatedPreview
               v-for="preview in rail.relatedNodes.value"
               :key="preview.id"
@@ -103,6 +159,45 @@ watch(
 </template>
 
 <style scoped>
+.rail-edge-veil {
+  background: linear-gradient(
+    to right,
+    var(--color-surface-canvas) 0%,
+    color-mix(in oklch, var(--color-surface-canvas) 94%, transparent) 66%,
+    color-mix(in oklch, var(--color-surface-canvas) 58%, transparent) 84%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 28px), transparent 100%);
+}
+
+.rail-scroller.has-top-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 100%);
+}
+
+.rail-scroller.has-bottom-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 44px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 44px), transparent 100%);
+}
+
+.rail-scroller.has-top-fade.has-bottom-fade {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 18px,
+    #000 calc(100% - 44px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 18px,
+    #000 calc(100% - 44px),
+    transparent 100%
+  );
+}
+
 .rail-handle {
   transform: translate3d(0, 0, 0);
   transition:

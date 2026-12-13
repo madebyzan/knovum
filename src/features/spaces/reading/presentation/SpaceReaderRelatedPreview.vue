@@ -33,7 +33,7 @@ const isFullBleedVisual = computed(
     :data-preview-kind="preview.kind"
   >
     <div
-      class="rail-preview-surface relative rounded-[10px] bg-surface-panel shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-black/[0.06] transition-[box-shadow,transform] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:shadow-[0_4px_12px_-4px_rgba(15,23,42,0.14)] group-focus-within:ring-black/[0.13] group-hover:shadow-[0_4px_12px_-4px_rgba(15,23,42,0.14)] group-hover:ring-black/[0.13] active:scale-[0.99] dark:ring-white/[0.09] dark:group-focus-within:ring-white/[0.2] dark:group-hover:ring-white/[0.2]"
+      class="rail-preview-surface relative rounded-[10px] bg-surface-panel shadow-[0_1px_3px_rgba(15,23,42,0.06),0_3px_10px_-4px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.06] transition-[box-shadow,transform] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:shadow-[0_6px_16px_-6px_rgba(15,23,42,0.14),0_1px_4px_rgba(15,23,42,0.06)] group-focus-within:ring-black/[0.12] group-hover:shadow-[0_6px_16px_-6px_rgba(15,23,42,0.14),0_1px_4px_rgba(15,23,42,0.06)] group-hover:ring-black/[0.12] active:scale-[0.99] dark:ring-white/[0.09] dark:group-focus-within:ring-white/[0.18] dark:group-hover:ring-white/[0.18]"
     >
       <div class="relative overflow-hidden rounded-[10px]">
         <!-- Full-bleed image, video, document cover, or website OG cover -->
@@ -122,6 +122,10 @@ const isFullBleedVisual = computed(
 </template>
 
 <style scoped>
+.rail-preview {
+  contain: layout style;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rail-preview-surface,
   .rail-locate-btn {
