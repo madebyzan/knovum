@@ -59,12 +59,14 @@ watch(
         />
       </button>
 
-      <!-- Content-fitted 156px rail: native flex scrolling without canvas-obscuring veil -->
-      <div v-else key="expanded" class="flex min-h-0 flex-col">
-        <div
-          class="pointer-events-auto ml-2.5 flex h-7 w-[156px] shrink-0 items-center justify-between rounded-lg bg-surface-canvas/85 px-1.5 backdrop-blur-xs"
-        >
-          <div class="flex items-center gap-1.5 text-[11px] font-medium tracking-[-0.01em] text-fg-tertiary">
+      <!-- Slim 140px frosted floating tray: content-fitted so empty space below stays clear for canvas -->
+      <div
+        v-else
+        key="expanded"
+        class="pointer-events-auto ml-2.5 flex min-h-0 w-[140px] flex-col overflow-hidden rounded-[14px] bg-surface-muted/88 shadow-[0_8px_24px_-8px_rgba(15,23,42,0.16),0_2px_6px_-2px_rgba(15,23,42,0.06)] ring-1 ring-black/[0.07] backdrop-blur-md dark:ring-white/[0.1]"
+      >
+        <div class="flex h-7 shrink-0 items-center justify-between border-b border-stroke-divider px-2">
+          <div class="flex items-center gap-1 text-[10.5px] font-medium tracking-[-0.01em] text-fg-tertiary">
             <span>{{ t("spaces.inspector.reader.contextRelated") }}</span>
             <span aria-hidden="true" class="opacity-45">·</span>
             <span class="tabular-nums">{{ rail.totalCount.value }}</span>
@@ -82,10 +84,10 @@ watch(
 
         <div
           ref="scroller"
-          class="pointer-events-auto mt-1 min-h-0 w-[176px] overflow-y-auto overscroll-contain px-2.5 pt-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          class="min-h-0 overflow-y-auto overscroll-contain p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           @wheel.stop
         >
-          <div class="flex w-[156px] flex-col gap-2.5">
+          <div class="flex flex-col gap-2">
             <SpaceReaderRelatedPreview
               v-for="preview in rail.relatedNodes.value"
               :key="preview.id"

@@ -47,7 +47,9 @@ export function useReaderRelatedRail(nodeId: MaybeRefOrGetter<string | undefined
   const peekThumbnails = computed<readonly string[]>(() => {
     const thumbnails: string[] = [];
     for (const preview of relatedNodes.value) {
-      if (preview.variant === "audio" || preview.variant === "document" || !preview.thumbnail) continue;
+      if (preview.variant === "audio" || preview.variant === "document" || preview.variant === "website") {
+        continue;
+      }
       thumbnails.push(preview.thumbnail);
       if (thumbnails.length >= MAX_PEEK_THUMBNAILS) break;
     }

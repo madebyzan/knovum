@@ -40,9 +40,17 @@ interface FileCoverRelatedNodePreview extends RelatedNodePreviewBase {
   readonly pageCount: number | undefined;
 }
 
+interface WebsiteCoverRelatedNodePreview extends RelatedNodePreviewBase {
+  readonly variant: "website-cover";
+  readonly thumbnail: string;
+  readonly aspectRatio: number;
+  readonly focalAnchor: "center";
+  readonly favicon: string | undefined;
+  readonly domainLabel: string | undefined;
+}
+
 interface WebsiteRelatedNodePreview extends RelatedNodePreviewBase {
   readonly variant: "website";
-  readonly thumbnail: string | undefined;
   readonly favicon: string | undefined;
   readonly domainLabel: string | undefined;
   readonly excerpt: string | undefined;
@@ -69,6 +77,7 @@ export type RelatedNodePreview =
   | ImageRelatedNodePreview
   | VideoRelatedNodePreview
   | FileCoverRelatedNodePreview
+  | WebsiteCoverRelatedNodePreview
   | EditorialRelatedNodePreview;
 
 interface RelatedNodePreviewSources {
@@ -82,6 +91,7 @@ const MIN_COVER_ASPECT_RATIO = 0.7;
 const MAX_COVER_ASPECT_RATIO = 1.85;
 const DEFAULT_VIDEO_ASPECT_RATIO = 16 / 10;
 const DEFAULT_COVER_ASPECT_RATIO = 4 / 3;
+const WEBSITE_COVER_ASPECT_RATIO = 1.91;
 
 function resolveIntrinsicRatio(data: SpaceNodePayload): number | undefined {
   if (data.kind !== "image" && data.kind !== "video" && data.kind !== "file") return undefined;
@@ -159,13 +169,25 @@ export function projectRelatedNodePreview(
     };
   }
   if (data.kind === "website") {
+    const favicon = sources.favicon || undefined;
+    const domainLabel = resolveWebsiteHost(data);
+    if (thumbnail) {
+      return {
+        ...base,
+        variant: "website-cover",
+        thumbnail,
+        aspectRatio: WEBSITE_COVER_ASPECT_RATIO,
+        focalAnchor: "center",
+        favicon,
+        domainLabel,
+      };
+    }
     return {
       ...base,
       variant: "website",
-      thumbnail,
-      favicon: sources.favicon || undefined,
-      domainLabel: resolveWebsiteHost(data),
-      excerpt: thumbnail ? undefined : resolveRelatedNodeExcerpt(data, snippet),
+      favicon,
+      domainLabel,
+      excerpt: resolveRelatedNodeExcerpt(data, snippet),
     };
   }
   if (data.kind === "audio") {

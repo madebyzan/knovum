@@ -152,7 +152,7 @@ describe("projectRelatedNodePreview", () => {
     expect(preview.pageCount).toBe(24);
   });
 
-  it("keeps websites on the website variant and populates excerpts when no cover exists", () => {
+  it("projects websites with covers into full-bleed website-cover previews and text-only websites into editorial cards", () => {
     const withCover = nodeFor("web-1", {
       kind: "website",
       title: "GitHub - madebyzan/knovum",
@@ -165,11 +165,11 @@ describe("projectRelatedNodePreview", () => {
       favicon: "asset://fav",
     });
 
-    expect(coverPreview.variant).toBe("website");
-    if (coverPreview.variant !== "website") throw new Error("Expected website preview");
+    expect(coverPreview.variant).toBe("website-cover");
+    if (coverPreview.variant !== "website-cover") throw new Error("Expected website-cover preview");
     expect(coverPreview.domainLabel).toBe("github.com");
     expect(coverPreview.favicon).toBe("asset://fav");
-    expect(coverPreview.excerpt).toBeUndefined();
+    expect(coverPreview.aspectRatio).toBeCloseTo(1.91, 2);
 
     const textOnly = nodeFor("web-2", {
       kind: "website",
@@ -179,8 +179,8 @@ describe("projectRelatedNodePreview", () => {
     });
     const textPreview = projectRelatedNodePreview(textOnly, undefined, { favicon: "asset://fav2" });
 
+    expect(textPreview.variant).toBe("website");
     if (textPreview.variant !== "website") throw new Error("Expected website preview");
-    expect(textPreview.thumbnail).toBeUndefined();
     expect(textPreview.domainLabel).toBe("trackawesomelist.com");
     expect(textPreview.excerpt).toBe("discover new open-source repositories every morning.");
   });
