@@ -2,14 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, shallowRef, type EffectScope } from "vue";
 
 const mocks = vi.hoisted(() => ({
+  invalidateQueries: vi.fn<() => Promise<void>>(),
   prepareTextEmbedding: vi.fn<(title: string) => Promise<boolean>>(),
   scheduleSpaceKnowledgeIndex: vi.fn<(spaceId: string) => void>(),
+  statusListeners: new Map<string, Set<(status: string) => void>>(),
+  changeListeners: new Map<string, Set<() => void>>(),
+  queryData: { value: { state: "ready", items: [] } as { state: string; items: unknown[] } | undefined },
   toastError: vi.fn<(message: string) => void>(),
 }));
 
 vi.mock("@tanstack/vue-query", () => ({
-  useQueryClient: () => ({ invalidateQueries: vi.fn<() => Promise<void>>() }),
-  useQuery: () => ({}),
+  useQueryClient: () => ({ invalidateQueries: mocks.invalidateQueries }),
+  useQuery: () => ({ data: mocks.queryData }),
 }));
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 vi.mock("vue-sonner", () => ({ toast: { error: mocks.toastError } }));
@@ -18,7 +22,18 @@ vi.mock("../../indexing/prepare-text-embedding", () => ({
 }));
 vi.mock("../../../structure/indexing/index-scheduler", () => ({
   scheduleSpaceKnowledgeIndex: mocks.scheduleSpaceKnowledgeIndex,
-  subscribeKnowledgeIndexStatus: () => () => undefined,
+  subscribeKnowledgeIndexStatus: (spaceId: string, listener: (status: string) => void) => {
+    const set = mocks.statusListeners.get(spaceId) ?? new Set();
+    set.add(listener);
+    mocks.statusListeners.set(spaceId, set);
+    return () => set.delete(listener);
+  },
+  subscribeKnowledgeIndexChanges: (spaceId: string, listener: () => void) => {
+    const set = mocks.changeListeners.get(spaceId) ?? new Set();
+    set.add(listener);
+    mocks.changeListeners.set(spaceId, set);
+    return () => set.delete(listener);
+  },
 }));
 
 import { useRelatedContent } from "../use-related-content";
@@ -29,6 +44,9 @@ describe("related content resource preparation", () => {
   beforeEach(() => {
     scope = effectScope();
     vi.clearAllMocks();
+    mocks.statusListeners.clear();
+    mocks.changeListeners.clear();
+    mocks.queryData.value = { state: "ready", items: [] };
     mocks.prepareTextEmbedding.mockResolvedValue(true);
   });
   afterEach(() => scope.stop());
@@ -82,5 +100,21 @@ describe("related content resource preparation", () => {
     expect(related.preparing.value).toBe(false);
     await related.prepare();
     expect(mocks.scheduleSpaceKnowledgeIndex).toHaveBeenCalledExactlyOnceWith("space-1");
+  });
+
+  it("does not invalidate cached related results on no-op ready status transitions, only on real index changes", () => {
+    scope.run(() => useRelatedContent("space-1", "node-1"));
+    for (const listener of mocks.statusListeners.get("space-1") ?? []) listener("ready");
+    expect(mocks.invalidateQueries).not.toHaveBeenCalled();
+
+    for (const listener of mocks.changeListeners.get("space-1") ?? []) listener();
+    expect(mocks.invalidateQueries).toHaveBeenCalledOnce();
+  });
+
+  it("recovers from an unindexed result once the Space index reports ready", () => {
+    mocks.queryData.value = { state: "unindexed", items: [] };
+    scope.run(() => useRelatedContent("space-1", "node-1"));
+    for (const listener of mocks.statusListeners.get("space-1") ?? []) listener("ready");
+    expect(mocks.invalidateQueries).toHaveBeenCalledOnce();
   });
 });

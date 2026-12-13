@@ -21,8 +21,9 @@ const canScrollUp = shallowRef(false);
 const canScrollDown = shallowRef(false);
 
 let resizeObserver: ResizeObserver | undefined;
+let edgeSyncFrame: number | undefined;
 
-function syncScrollEdges() {
+function readScrollEdges() {
   const el = scrollerRef.value;
   if (!el) {
     canScrollUp.value = false;
@@ -35,18 +36,32 @@ function syncScrollEdges() {
   if (canScrollDown.value !== nextDown) canScrollDown.value = nextDown;
 }
 
+function scheduleScrollEdgeSync() {
+  if (edgeSyncFrame !== undefined) return;
+  edgeSyncFrame = requestAnimationFrame(() => {
+    edgeSyncFrame = undefined;
+    readScrollEdges();
+  });
+}
+
+function cancelPendingEdgeSync() {
+  if (edgeSyncFrame === undefined) return;
+  cancelAnimationFrame(edgeSyncFrame);
+  edgeSyncFrame = undefined;
+}
+
 function reconnectObserver() {
   resizeObserver?.disconnect();
   const scroller = scrollerRef.value;
   const content = contentRef.value;
   if (!scroller || !content) {
-    syncScrollEdges();
+    readScrollEdges();
     return;
   }
-  resizeObserver = new ResizeObserver(syncScrollEdges);
+  resizeObserver = new ResizeObserver(scheduleScrollEdgeSync);
   resizeObserver.observe(scroller);
   resizeObserver.observe(content);
-  syncScrollEdges();
+  scheduleScrollEdgeSync();
 }
 
 watch(
@@ -61,11 +76,12 @@ watch(
   () => props.nodeId,
   () => {
     scrollerRef.value?.scrollTo({ top: 0 });
-    void nextTick(syncScrollEdges);
+    void nextTick(scheduleScrollEdgeSync);
   },
 );
 
 onBeforeUnmount(() => {
+  cancelPendingEdgeSync();
   resizeObserver?.disconnect();
 });
 </script>
@@ -74,7 +90,7 @@ onBeforeUnmount(() => {
   <aside
     v-if="rail.hasRelatedNodes.value"
     data-reader-context-rail
-    class="pointer-events-none absolute top-0 left-0 z-20 flex max-h-full flex-col pt-2.5 pb-14 select-none"
+    class="rail-root pointer-events-none absolute top-0 left-0 z-20 flex max-h-full flex-col pt-2.5 pb-14 select-none"
   >
     <Transition name="rail-state" mode="out-in">
       <!-- Quiet in-place collapsed handle anchored to the reader seam -->
@@ -82,7 +98,7 @@ onBeforeUnmount(() => {
         v-if="rail.collapsed.value"
         key="collapsed"
         type="button"
-        class="rail-handle group/handle pointer-events-auto ml-2.5 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg bg-surface-panel px-2 text-[11px] font-medium text-fg-secondary shadow-[0_1px_3px_rgba(15,23,42,0.06),0_3px_10px_-3px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.06] hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus dark:ring-white/[0.1]"
+        class="rail-handle group/handle pointer-events-auto ml-2.5 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg bg-surface-panel px-2 text-[11px] font-medium text-fg-secondary shadow-[0_1px_2px_rgba(15,23,42,0.06),0_4px_12px_-4px_rgba(15,23,42,0.1)] ring-1 ring-black/[0.07] hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus dark:ring-white/[0.11]"
         :aria-label="t('spaces.knowledge.related.title')"
         :title="t('spaces.knowledge.related.title')"
         @click="rail.collapsed.value = false"
@@ -107,20 +123,23 @@ onBeforeUnmount(() => {
         />
       </button>
 
-      <!-- Floating 132px gallery rail with content-fitted atmospheric veil and scroll-edge alpha fade -->
+      <!-- Borderless floating 132px gallery rail: GPU-isolated with mask-free atmospheric veil & fades -->
       <div v-else key="expanded" class="relative flex min-h-0 flex-col">
         <div
           aria-hidden="true"
-          class="rail-edge-veil pointer-events-none absolute -top-2.5 -bottom-4 left-0 w-[168px]"
+          class="rail-edge-veil pointer-events-none absolute -top-2.5 -bottom-6 left-0 w-[176px]"
         />
 
         <div
           class="pointer-events-auto relative z-10 ml-2.5 flex h-7 w-[132px] shrink-0 items-center justify-between"
         >
-          <div class="flex items-center gap-1.5 text-[11px] font-medium tracking-[-0.01em] text-fg-tertiary">
+          <div class="flex items-center gap-1.5 text-[11px] font-medium tracking-[-0.01em] text-fg-secondary">
             <span>{{ t("spaces.inspector.reader.contextRelated") }}</span>
-            <span aria-hidden="true" class="opacity-45">·</span>
-            <span class="tabular-nums">{{ rail.totalCount.value }}</span>
+            <span
+              class="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-surface-control px-1.5 text-[10px] font-medium text-fg-tertiary tabular-nums"
+            >
+              {{ rail.totalCount.value }}
+            </span>
           </div>
           <button
             type="button"
@@ -133,25 +152,33 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <div
-          ref="scroller"
-          class="rail-scroller pointer-events-auto relative z-10 mt-0.5 min-h-0 w-[152px] [scrollbar-width:none] overflow-y-auto overscroll-contain px-2.5 pt-1 pb-3 [&::-webkit-scrollbar]:hidden"
-          :class="{
-            'has-top-fade': canScrollUp,
-            'has-bottom-fade': canScrollDown,
-          }"
-          @scroll.passive="syncScrollEdges"
-          @wheel.stop
-        >
-          <div ref="content" class="flex w-[132px] flex-col gap-2.5">
-            <SpaceReaderRelatedPreview
-              v-for="preview in rail.relatedNodes.value"
-              :key="preview.id"
-              :preview="preview"
-              @open="rail.openRelatedNode(preview, $event)"
-              @locate="rail.locateRelatedNode(preview.node.id)"
-            />
+        <div class="relative z-10 mt-0.5 flex min-h-0 w-[152px] flex-col">
+          <div
+            aria-hidden="true"
+            class="rail-scroll-fade rail-scroll-fade-top pointer-events-none absolute inset-x-0 top-0 z-20 h-5"
+            :class="canScrollUp ? 'opacity-100' : 'opacity-0'"
+          />
+          <div
+            ref="scroller"
+            class="rail-scroller pointer-events-auto min-h-0 [scrollbar-width:none] overflow-y-auto overscroll-contain px-2.5 pt-1 pb-4 [&::-webkit-scrollbar]:hidden"
+            @scroll.passive="scheduleScrollEdgeSync"
+            @wheel.stop
+          >
+            <div ref="content" class="flex w-[132px] flex-col gap-2.5">
+              <SpaceReaderRelatedPreview
+                v-for="preview in rail.relatedNodes.value"
+                :key="preview.id"
+                :preview="preview"
+                @open="rail.openRelatedNode(preview, $event)"
+                @locate="rail.locateRelatedNode(preview.node.id)"
+              />
+            </div>
           </div>
+          <div
+            aria-hidden="true"
+            class="rail-scroll-fade rail-scroll-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 z-20 h-11"
+            :class="canScrollDown ? 'opacity-100' : 'opacity-0'"
+          />
         </div>
       </div>
     </Transition>
@@ -159,41 +186,47 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* Promote the floating rail into an isolated GPU layer so 120Hz canvas pans never re-rasterize it. */
+.rail-root {
+  isolation: isolate;
+  contain: layout style;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Mask-free dual-axis atmospheric scrim: smoothly tapers along both the right seam and bottom edge. */
 .rail-edge-veil {
-  background: linear-gradient(
-    to right,
+  background: radial-gradient(
+    112% 72% at 0% 34%,
     var(--color-surface-canvas) 0%,
-    color-mix(in oklch, var(--color-surface-canvas) 94%, transparent) 66%,
-    color-mix(in oklch, var(--color-surface-canvas) 58%, transparent) 84%,
+    color-mix(in oklch, var(--color-surface-canvas) 93%, transparent) 54%,
+    color-mix(in oklch, var(--color-surface-canvas) 54%, transparent) 78%,
     transparent 100%
   );
-  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 28px), transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 28px), transparent 100%);
 }
 
-.rail-scroller.has-top-fade {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 100%);
+.rail-scroller {
+  -webkit-overflow-scrolling: touch;
 }
 
-.rail-scroller.has-bottom-fade {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 44px), transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 44px), transparent 100%);
+.rail-scroll-fade {
+  transform: translate3d(0, 0, 0);
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.rail-scroller.has-top-fade.has-bottom-fade {
-  -webkit-mask-image: linear-gradient(
+.rail-scroll-fade-top {
+  background: linear-gradient(
     to bottom,
-    transparent 0,
-    #000 18px,
-    #000 calc(100% - 44px),
+    var(--color-surface-canvas) 0%,
+    color-mix(in oklch, var(--color-surface-canvas) 74%, transparent) 52%,
     transparent 100%
   );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0,
-    #000 18px,
-    #000 calc(100% - 44px),
+}
+
+.rail-scroll-fade-bottom {
+  background: linear-gradient(
+    to top,
+    var(--color-surface-canvas) 0%,
+    color-mix(in oklch, var(--color-surface-canvas) 82%, transparent) 44%,
     transparent 100%
   );
 }
@@ -240,6 +273,7 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .rail-handle,
+  .rail-scroll-fade,
   .rail-state-enter-active,
   .rail-state-leave-active {
     transition: none;

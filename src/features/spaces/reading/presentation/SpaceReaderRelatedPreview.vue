@@ -33,9 +33,15 @@ const isFullBleedVisual = computed(
     :data-preview-kind="preview.kind"
   >
     <div
-      class="rail-preview-surface relative rounded-[10px] bg-surface-panel shadow-[0_1px_3px_rgba(15,23,42,0.06),0_3px_10px_-4px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.06] transition-[box-shadow,transform] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:shadow-[0_6px_16px_-6px_rgba(15,23,42,0.14),0_1px_4px_rgba(15,23,42,0.06)] group-focus-within:ring-black/[0.12] group-hover:shadow-[0_6px_16px_-6px_rgba(15,23,42,0.14),0_1px_4px_rgba(15,23,42,0.06)] group-hover:ring-black/[0.12] active:scale-[0.99] dark:ring-white/[0.09] dark:group-focus-within:ring-white/[0.18] dark:group-hover:ring-white/[0.18]"
+      class="rail-preview-surface relative rounded-[11px] bg-surface-panel shadow-[0_1px_2px_rgba(15,23,42,0.05),0_3px_10px_-4px_rgba(15,23,42,0.09)] ring-1 ring-black/[0.065] dark:ring-white/[0.095]"
     >
-      <div class="relative overflow-hidden rounded-[10px]">
+      <!-- Pre-rasterized elevation halo: animates opacity only (zero shadow repaint on hover) -->
+      <span
+        aria-hidden="true"
+        class="rail-preview-elevation pointer-events-none absolute inset-0 rounded-[11px] shadow-[0_8px_20px_-6px_rgba(15,23,42,0.16),0_2px_6px_-1px_rgba(15,23,42,0.07)] ring-1 ring-black/[0.13] dark:ring-white/[0.2]"
+      />
+
+      <div class="relative overflow-hidden rounded-[11px]">
         <!-- Full-bleed image, video, document cover, or website OG cover -->
         <button
           v-if="
@@ -46,7 +52,7 @@ const isFullBleedVisual = computed(
           "
           type="button"
           class="relative block w-full cursor-pointer overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-stroke-focus"
-          :class="preview.variant === 'video' ? 'bg-black/90' : 'bg-surface-muted/40'"
+          :class="preview.variant === 'video' ? 'bg-black/92' : 'bg-surface-muted/50'"
           :style="preview.aspectRatio ? { aspectRatio: String(preview.aspectRatio) } : undefined"
           :aria-label="preview.title"
           @click="emit('open', $event)"
@@ -54,27 +60,32 @@ const isFullBleedVisual = computed(
           <img
             :src="preview.thumbnail"
             :alt="preview.title"
-            class="size-full object-cover transition-transform duration-320 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:scale-[1.02] group-hover:scale-[1.02] motion-reduce:transition-none"
+            class="rail-preview-media size-full object-cover"
             :class="preview.focalAnchor === 'top' ? 'object-top' : 'object-center'"
             loading="lazy"
             decoding="async"
           />
+          <!-- Hairline inner optical rim keeps light PDF covers & white screenshots crisp -->
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 rounded-[11px] ring-1 ring-black/[0.055] ring-inset dark:ring-white/[0.08]"
+          />
           <span
             v-if="preview.variant === 'video'"
-            class="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded-[5px] bg-black/70 px-1.5 py-0.5 text-[9px] font-medium text-white tabular-nums backdrop-blur-xs transition-opacity duration-150 group-focus-within:opacity-0 group-hover:opacity-0"
+            class="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded-[5px] bg-neutral-950/78 px-1.5 py-0.5 text-[9px] font-medium text-white/95 tabular-nums shadow-[0_1px_2px_rgba(0,0,0,0.28)] ring-1 ring-white/14 transition-opacity duration-150 group-focus-within:opacity-0 group-hover:opacity-0"
           >
             <Play class="size-2 fill-current" />
             <span v-if="preview.durationLabel">{{ preview.durationLabel }}</span>
           </span>
           <span
             v-else-if="preview.variant === 'file-cover' && preview.pageCount"
-            class="pointer-events-none absolute right-1.5 bottom-1.5 rounded-[5px] bg-black/62 px-1.5 py-0.5 text-[9px] font-medium text-white tabular-nums backdrop-blur-xs transition-opacity duration-150 group-focus-within:opacity-0 group-hover:opacity-0"
+            class="pointer-events-none absolute right-1.5 bottom-1.5 rounded-[5px] bg-neutral-950/74 px-1.5 py-0.5 text-[9px] font-medium text-white/95 tabular-nums shadow-[0_1px_2px_rgba(0,0,0,0.24)] ring-1 ring-white/14 transition-opacity duration-150 group-focus-within:opacity-0 group-hover:opacity-0"
           >
             {{ preview.pageCount }}p
           </span>
           <span
             v-else-if="preview.variant === 'website-cover'"
-            class="pointer-events-none absolute bottom-1.5 left-1.5 grid size-4 place-items-center overflow-hidden rounded-[4px] bg-black/60 backdrop-blur-xs transition-opacity duration-150 group-focus-within:opacity-0 group-hover:opacity-0"
+            class="pointer-events-none absolute bottom-1.5 left-1.5 grid size-4 place-items-center overflow-hidden rounded-[4px] bg-neutral-950/74 shadow-[0_1px_2px_rgba(0,0,0,0.24)] ring-1 ring-white/14 transition-opacity duration-150 group-focus-within:opacity-0 group-hover:opacity-0"
           >
             <img
               v-if="preview.favicon"
@@ -87,15 +98,15 @@ const isFullBleedVisual = computed(
             <Globe2 v-else class="size-2.5 text-white/90" :stroke-width="1.8" />
           </span>
           <div
-            class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/82 via-black/38 to-transparent px-2 pt-6 pb-1.5 opacity-0 transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:opacity-100 group-hover:opacity-100"
+            class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/84 via-black/42 to-transparent px-2 pt-7 pb-1.5 opacity-0 transition-opacity duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:opacity-100 group-hover:opacity-100"
           >
             <p
               v-if="preview.variant === 'website-cover' && preview.domainLabel"
-              class="truncate text-[9px] leading-[1.2] text-white/75"
+              class="truncate text-[9px] leading-[1.2] text-white/78"
             >
               {{ preview.domainLabel }}
             </p>
-            <p class="truncate text-[10px] leading-[1.3] font-medium text-white">{{ preview.title }}</p>
+            <p class="truncate text-[10.5px] leading-[1.3] font-medium text-white">{{ preview.title }}</p>
           </div>
         </button>
 
@@ -105,10 +116,10 @@ const isFullBleedVisual = computed(
         <!-- Subtle locate-on-canvas action revealed purely via opacity -->
         <button
           type="button"
-          class="rail-locate-btn absolute top-1.5 right-1.5 z-10 grid size-5 cursor-pointer place-items-center rounded-full bg-black/56 text-white opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-black/78 focus-visible:outline-2 focus-visible:outline-stroke-focus"
+          class="rail-locate-btn absolute top-1.5 right-1.5 z-10 grid size-5 cursor-pointer place-items-center rounded-full bg-neutral-950/68 text-white opacity-0 shadow-[0_1px_3px_rgba(0,0,0,0.28)] ring-1 ring-white/15 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-neutral-950/86 focus-visible:outline-2 focus-visible:outline-stroke-focus"
           :class="
             !isFullBleedVisual &&
-            '!bg-surface-control !text-fg-tertiary hover:!bg-surface-control-hover hover:!text-fg-primary'
+            '!bg-surface-control !text-fg-tertiary !shadow-none !ring-black/[0.06] hover:!bg-surface-control-hover hover:!text-fg-primary dark:!ring-white/[0.1]'
           "
           :aria-label="`${t('spaces.canvas.revealInCanvas')}: ${preview.title}`"
           :title="t('spaces.canvas.revealInCanvas')"
@@ -124,10 +135,49 @@ const isFullBleedVisual = computed(
 <style scoped>
 .rail-preview {
   contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: 132px 112px;
+}
+
+.rail-preview-surface {
+  transform: translate3d(0, 0, 0);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rail-preview:hover .rail-preview-surface,
+.rail-preview:focus-within .rail-preview-surface {
+  transform: translate3d(0, -1.5px, 0);
+}
+
+.rail-preview:active .rail-preview-surface {
+  transform: translate3d(0, 0, 0) scale(0.985);
+  transition-duration: 100ms;
+}
+
+.rail-preview-elevation {
+  opacity: 0;
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rail-preview:hover .rail-preview-elevation,
+.rail-preview:focus-within .rail-preview-elevation {
+  opacity: 1;
+}
+
+.rail-preview-media {
+  transform: scale(1);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rail-preview:hover .rail-preview-media,
+.rail-preview:focus-within .rail-preview-media {
+  transform: scale(1.025);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .rail-preview-surface,
+  .rail-preview-elevation,
+  .rail-preview-media,
   .rail-locate-btn {
     transition: none;
   }

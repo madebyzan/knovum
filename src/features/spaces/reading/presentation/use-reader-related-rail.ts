@@ -3,6 +3,7 @@ import { computed, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 
 import { spaceAssetSource, spaceCanvasOverviewSource } from "../../assets/node-preview-source";
 import { useRelatedContent } from "../../knowledge/queries/use-related-content";
+import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { isSpaceWebsitePayload } from "../../model/nodes/capabilities";
 import { revealSpaceNode } from "../../session/canvas/selection-actions";
 import { buildDefaultSourceReaderRequest, classifyReadableSource } from "../../session/source-reader-target";
@@ -10,6 +11,29 @@ import { useSpaceStore } from "../../session/space-store";
 import { projectRelatedNodePreview, type RelatedNodePreview } from "../related-node-preview-projection";
 
 const MAX_PEEK_THUMBNAILS = 2;
+
+interface CachedRelatedPreview {
+  readonly node: SpaceCanvasNode;
+  readonly snippet: string | undefined;
+  readonly preview: RelatedNodePreview;
+}
+
+function buildCachedRelatedPreview(
+  neighbor: SpaceCanvasNode,
+  snippet: string | undefined,
+  cached: CachedRelatedPreview | undefined,
+): CachedRelatedPreview {
+  if (cached && cached.node === neighbor && cached.snippet === snippet) return cached;
+  const data = neighbor.data;
+  const thumbnail = spaceCanvasOverviewSource(data) || undefined;
+  const favicon =
+    isSpaceWebsitePayload(data) && data.faviconPath ? spaceAssetSource(data.faviconPath) : undefined;
+  return {
+    node: neighbor,
+    snippet,
+    preview: projectRelatedNodePreview(neighbor, snippet, { thumbnail, favicon }),
+  };
+}
 
 function locateRelatedNode(nodeIdToReveal: string) {
   revealSpaceNode(nodeIdToReveal);
@@ -27,21 +51,30 @@ export function useReaderRelatedRail(nodeId: MaybeRefOrGetter<string | undefined
   const collapsed = shallowRef(false);
 
   const { query } = useRelatedContent(activeSpaceId, () => resolvedNodeId.value ?? "");
+  let previewCache = new Map<string, CachedRelatedPreview>();
 
   const relatedNodes = computed<readonly RelatedNodePreview[]>(() => {
     const id = resolvedNodeId.value;
-    if (!id) return [];
+    const items = query.data.value?.items;
+    if (!id || !items?.length) {
+      previewCache.clear();
+      return [];
+    }
     const nodeIndex = store.nodeById;
-    return (query.data.value?.items ?? []).flatMap((entry) => {
-      if (entry.nodeId === id) return [];
+    const nextCache = new Map<string, CachedRelatedPreview>();
+    const nextPreviews: RelatedNodePreview[] = [];
+
+    for (const entry of items) {
+      if (entry.nodeId === id) continue;
       const neighbor = nodeIndex.get(entry.nodeId);
-      if (!neighbor) return [];
-      const data = neighbor.data;
-      const thumbnail = spaceCanvasOverviewSource(data) || undefined;
-      const favicon =
-        isSpaceWebsitePayload(data) && data.faviconPath ? spaceAssetSource(data.faviconPath) : undefined;
-      return [projectRelatedNodePreview(neighbor, entry.snippet, { thumbnail, favicon })];
-    });
+      if (!neighbor) continue;
+      const resolved = buildCachedRelatedPreview(neighbor, entry.snippet, previewCache.get(entry.nodeId));
+      nextCache.set(entry.nodeId, resolved);
+      nextPreviews.push(resolved.preview);
+    }
+
+    previewCache = nextCache;
+    return nextPreviews;
   });
 
   const peekThumbnails = computed<readonly string[]>(() => {

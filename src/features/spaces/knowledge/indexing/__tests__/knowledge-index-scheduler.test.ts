@@ -31,6 +31,7 @@ import {
   releaseKnowledgeIndex,
   scheduleKnowledgeIndex,
   scheduleSpaceKnowledgeIndex,
+  subscribeKnowledgeIndexChanges,
 } from "../../../structure/indexing/index-scheduler";
 
 describe("spaces knowledge index scheduler", () => {
@@ -180,5 +181,23 @@ describe("spaces knowledge index scheduler", () => {
       expect.objectContaining({ spaceId: "test-space", nodeIds: undefined }),
     );
     expect(knowledgeIndexStatus("test-space")).toBe("ready");
+  });
+
+  it("notifies index change subscribers only when chunks were actually indexed", async () => {
+    const onChange = vi.fn<() => void>();
+    const unsubscribe = subscribeKnowledgeIndexChanges("test-space", onChange);
+
+    mocks.indexKnowledgeRetrieval.mockResolvedValueOnce({ indexed: 0, staleNodeIds: [] });
+    scheduleSpaceKnowledgeIndex("test-space");
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(knowledgeIndexStatus("test-space")).toBe("ready");
+    expect(onChange).not.toHaveBeenCalled();
+
+    mocks.indexKnowledgeRetrieval.mockResolvedValueOnce({ indexed: 3, staleNodeIds: [] });
+    scheduleKnowledgeIndex("test-space", ["node-1"]);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(onChange).toHaveBeenCalledOnce();
+
+    unsubscribe();
   });
 });
