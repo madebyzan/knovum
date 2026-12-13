@@ -1,6 +1,6 @@
 import type { Editor } from "@tiptap/vue-3";
-import { useEventListener, useRafFn, useTimeoutFn } from "@vueuse/core";
-import { onBeforeUnmount, shallowRef, watch } from "vue";
+import { useEventListener, useRafFn, useResizeObserver, useTimeoutFn } from "@vueuse/core";
+import { shallowRef, watch } from "vue";
 
 import { readSelectedCellStyle, type SelectedCellStyle } from "../table-cell-actions";
 import { moveTableColumnTo, moveTableRowTo, selectTableColumn, selectTableRow } from "../table-operations";
@@ -19,9 +19,7 @@ type TableAxis = "row" | "col";
 
 export interface TableMenuAnchor {
   readonly kind: TableMenuKind;
-  readonly left: number;
-  readonly top: number;
-  readonly anchorBottom: number;
+  readonly anchorRect: DOMRect;
 }
 
 const HIDE_DELAY_MS = 160;
@@ -36,49 +34,29 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
   const selectingCells = shallowRef(false);
   const menu = shallowRef<TableMenuAnchor | null>(null);
   const selectedStyle = shallowRef<SelectedCellStyle>({ tone: null, align: null });
-  let activeTableEl: HTMLTableElement | null = null;
+  const activeTableRef = shallowRef<HTMLTableElement | null>(null);
+  const activeWrapperRef = shallowRef<HTMLElement | null>(null);
   let hoverTableEl: HTMLTableElement | null = null;
   let hoverCellEl: HTMLTableCellElement | null = null;
   let focusedCellEl: HTMLTableCellElement | null = null;
-  let activeWrapperEl: HTMLElement | null = null;
-  let resizeObserver: ResizeObserver | null = null;
   let cellDragOrigin: { readonly x: number; readonly y: number } | null = null;
-  let needsSelectionSync = false;
 
-  const runRaf = useRafFn(
+  const runRemeasure = useRafFn(
     () => {
-      if (resizing.value) return;
-      const syncSel = needsSelectionSync;
-      needsSelectionSync = false;
-      if (syncSel) syncSelectionState();
-      else remeasureActive();
+      if (!resizing.value) remeasureActive();
     },
     { immediate: false, once: true },
   );
-  const scheduleSelectionSync = () => {
-    needsSelectionSync = true;
-    runRaf.resume();
-  };
   const scheduleRemeasure = () => {
-    if (!resizing.value) runRaf.resume();
+    if (!resizing.value) runRemeasure.resume();
   };
 
-  function bindTableObservers(tableEl: HTMLTableElement | null) {
-    const wrapper = (tableEl?.closest(".tableWrapper") as HTMLElement | null) ?? null;
-    if (wrapper !== activeWrapperEl) {
-      activeWrapperEl?.removeEventListener("scroll", scheduleRemeasure);
-      activeWrapperEl = wrapper;
-      activeWrapperEl?.addEventListener("scroll", scheduleRemeasure, { passive: true });
-    }
-    if (typeof ResizeObserver === "undefined") return;
-    resizeObserver?.disconnect();
-    resizeObserver = tableEl ? new ResizeObserver(scheduleRemeasure) : null;
-    if (tableEl) resizeObserver?.observe(tableEl);
-  }
+  useResizeObserver(activeTableRef, scheduleRemeasure);
+  useEventListener(activeWrapperRef, "scroll", scheduleRemeasure, { passive: true });
 
   function clearActiveTable() {
-    activeTableEl = null;
-    bindTableObservers(null);
+    activeTableRef.value = null;
+    activeWrapperRef.value = null;
     if (geometry.value !== null) geometry.value = null;
   }
 
@@ -90,8 +68,10 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
     const host = getHost();
     const tableEl = resolveActiveTable();
     if (!host || !tableEl || !editor.isEditable || editor.isDestroyed) return clearActiveTable();
-    if (tableEl !== activeTableEl) bindTableObservers(tableEl);
-    activeTableEl = tableEl;
+    if (tableEl !== activeTableRef.value) {
+      activeTableRef.value = tableEl;
+      activeWrapperRef.value = tableEl.closest<HTMLElement>(".tableWrapper");
+    }
     const next = measureTableGeometry(editor, host, tableEl, hoverVisible.value ? hoverCellEl : null, focusedCellEl);
     if (!isSameTableGeometry(geometry.value, next)) geometry.value = next;
   }
@@ -135,18 +115,13 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
     if (kind === "row" && geo?.row) selectTableRow(getEditor(), geo.tablePos, geo.row.index);
     if (kind === "col" && geo?.col) selectTableColumn(getEditor(), geo.tablePos, geo.col.index);
     selectedStyle.value = readSelectedCellStyle(getEditor());
-    menu.value = {
-      kind,
-      left: kind === "col" ? anchorRect.left : anchorRect.right + 8,
-      top: kind === "col" ? anchorRect.bottom + 6 : anchorRect.top,
-      anchorBottom: anchorRect.top - 6,
-    };
+    menu.value = { kind, anchorRect };
   }
 
   function runAndSync(action: () => void) {
     action();
     closeMenu();
-    scheduleSelectionSync();
+    syncSelectionState();
   }
 
   const reorder = useTableReorderDrag({
@@ -171,7 +146,7 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
     if (selectingCells.value) selectingCells.value = false;
     if (!resizing.value) return;
     resizing.value = false;
-    scheduleSelectionSync();
+    syncSelectionState();
   }
 
   function handlePointerDown(event: PointerEvent) {
@@ -232,13 +207,12 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
   useEventListener(globalThis.window, "pointerup", finishPointerInteraction, { passive: true });
   useEventListener(globalThis.window, "pointercancel", finishPointerInteraction, { passive: true });
   useEventListener(globalThis.window, "resize", scheduleRemeasure, { passive: true });
-  onBeforeUnmount(() => bindTableObservers(null));
 
   watch(
     () => getEditor(),
     (editor, _prev, cleanup) => {
       const onTx = ({ transaction }: { transaction: { docChanged: boolean; selectionSet: boolean } }) => {
-        if (!resizing.value && (transaction.selectionSet || (transaction.docChanged && !focusedCellEl))) scheduleSelectionSync();
+        if (!resizing.value && (transaction.selectionSet || (transaction.docChanged && !focusedCellEl))) syncSelectionState();
       };
       const onBlur = () => {
         if (menu.value) return;
@@ -263,8 +237,8 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
       hoveredHandle.value = axis;
       if (axis) cancelHide();
     },
-    startRowHandle: (e: PointerEvent) => geometry.value?.row && reorder.start(e, "row", geometry.value.row.index, activeTableEl, getHost()),
-    startColHandle: (e: PointerEvent) => geometry.value?.col && reorder.start(e, "col", geometry.value.col.index, activeTableEl, getHost()),
+    startRowHandle: (e: PointerEvent) => geometry.value?.row && reorder.start(e, "row", geometry.value.row.index, activeTableRef.value, getHost()),
+    startColHandle: (e: PointerEvent) => geometry.value?.col && reorder.start(e, "col", geometry.value.col.index, activeTableRef.value, getHost()),
     openCellsMenu: (rect: DOMRect) => openMenu("cells", rect),
     ...createTableControlActions(getEditor, () => geometry.value, runAndSync),
   };
