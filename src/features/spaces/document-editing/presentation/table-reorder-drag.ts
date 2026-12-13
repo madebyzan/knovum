@@ -23,7 +23,11 @@ interface ReorderDropTarget {
   readonly indicator: TableReorderIndicator;
 }
 
-function computeRowDropTarget(tableEl: HTMLTableElement, hostRect: DOMRect, clientY: number): ReorderDropTarget | undefined {
+function computeRowDropTarget(
+  tableEl: HTMLTableElement,
+  hostRect: DOMRect,
+  clientY: number,
+): ReorderDropTarget | undefined {
   const rows = Array.from(tableEl.rows);
   if (!rows.length) return undefined;
   const tableRect = (tableEl.closest(".tableWrapper") ?? tableEl).getBoundingClientRect();
@@ -55,7 +59,11 @@ function computeRowDropTarget(tableEl: HTMLTableElement, hostRect: DOMRect, clie
   };
 }
 
-function computeColDropTarget(tableEl: HTMLTableElement, hostRect: DOMRect, clientX: number): ReorderDropTarget | undefined {
+function computeColDropTarget(
+  tableEl: HTMLTableElement,
+  hostRect: DOMRect,
+  clientX: number,
+): ReorderDropTarget | undefined {
   const firstRow = tableEl.rows[0];
   if (!firstRow) return undefined;
   const cells = Array.from(firstRow.cells);
@@ -136,11 +144,14 @@ export function useTableReorderDrag(callbacks: {
 
   function start(
     event: MouseEvent,
-    axis: "row" | "col",
-    fromIndex: number,
-    tableEl: HTMLTableElement | null,
-    hostEl: HTMLElement | null,
+    params: {
+      readonly axis: "row" | "col";
+      readonly fromIndex: number;
+      readonly tableEl: HTMLTableElement | null;
+      readonly hostEl: HTMLElement | null;
+    },
   ) {
+    const { axis, fromIndex, tableEl, hostEl } = params;
     if (event.button !== 0 || !tableEl || !hostEl) return;
     const el = event.currentTarget as HTMLElement | null;
     if (!el) return;

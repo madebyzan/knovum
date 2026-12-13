@@ -23,17 +23,17 @@ function focusBodyStart(event: KeyboardEvent) {
   if (!isOpen.value) props.updateAttributes({ open: true });
   const pos = props.getPos?.();
   if (typeof pos === "number") {
-    props.editor.chain().focus().setTextSelection(pos + 2).run();
+    props.editor
+      .chain()
+      .focus()
+      .setTextSelection(pos + 2)
+      .run();
   }
 }
 </script>
 
 <template>
-  <NodeViewWrapper
-    data-type="toggle-block"
-    :data-open="isOpen ? 'true' : 'false'"
-    class="my-1.5"
-  >
+  <NodeViewWrapper data-type="toggle-block" :data-open="isOpen ? 'true' : 'false'" class="my-1.5">
     <div class="flex items-start gap-1">
       <button
         type="button"

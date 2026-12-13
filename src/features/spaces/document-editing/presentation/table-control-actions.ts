@@ -21,11 +21,15 @@ export function createTableControlActions(
   return {
     appendRow: () => {
       const geo = getGeometry();
-      if (geo) runAndSync(() => getEditor().chain().focus().setTextSelection(geo.lastCellPos).addRowAfter().run());
+      if (geo)
+        runAndSync(() => getEditor().chain().focus().setTextSelection(geo.lastCellPos).addRowAfter().run());
     },
     appendColumn: () => {
       const geo = getGeometry();
-      if (geo) runAndSync(() => getEditor().chain().focus().setTextSelection(geo.lastCellPos).addColumnAfter().run());
+      if (geo)
+        runAndSync(() =>
+          getEditor().chain().focus().setTextSelection(geo.lastCellPos).addColumnAfter().run(),
+        );
     },
     moveRow: (delta: -1 | 1) => {
       const geo = getGeometry();

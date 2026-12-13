@@ -39,7 +39,10 @@ interface TableMenuActionHandlers {
   readonly runCommand: (command: (editor: Editor) => void) => void;
 }
 
-function buildRowMenuActions(geo: TableControlGeometry, handlers: TableMenuActionHandlers): readonly TableMenuAction[] {
+function buildRowMenuActions(
+  geo: TableControlGeometry,
+  handlers: TableMenuActionHandlers,
+): readonly TableMenuAction[] {
   const index = geo.row?.index ?? 0;
   return [
     ...(index === 0
@@ -53,27 +56,114 @@ function buildRowMenuActions(geo: TableControlGeometry, handlers: TableMenuActio
           },
         ]
       : []),
-    { id: "move-up", labelKey: "spaces.richtext.table.moveRowUp", icon: ArrowUp, disabled: index <= 0, run: () => handlers.moveRow(-1) },
-    { id: "move-down", labelKey: "spaces.richtext.table.moveRowDown", icon: ArrowDown, disabled: index >= geo.rowCount - 1, run: () => handlers.moveRow(1) },
-    { id: "add-before", labelKey: "spaces.richtext.table.addRowBefore", icon: Plus, dividerBefore: true, run: () => handlers.runCommand((e) => e.chain().focus().addRowBefore().run()) },
-    { id: "add-after", labelKey: "spaces.richtext.table.addRowAfter", icon: Plus, run: () => handlers.runCommand((e) => e.chain().focus().addRowAfter().run()) },
-    { id: "duplicate", labelKey: "spaces.richtext.table.duplicateRow", icon: Copy, run: handlers.duplicateRow },
-    { id: "sort-asc", labelKey: "spaces.richtext.table.sortRowAsc", icon: ArrowDownAZ, dividerBefore: true, run: () => handlers.sortRow("asc") },
-    { id: "sort-desc", labelKey: "spaces.richtext.table.sortRowDesc", icon: ArrowDownZA, run: () => handlers.sortRow("desc") },
+    {
+      id: "move-up",
+      labelKey: "spaces.richtext.table.moveRowUp",
+      icon: ArrowUp,
+      disabled: index <= 0,
+      run: () => handlers.moveRow(-1),
+    },
+    {
+      id: "move-down",
+      labelKey: "spaces.richtext.table.moveRowDown",
+      icon: ArrowDown,
+      disabled: index >= geo.rowCount - 1,
+      run: () => handlers.moveRow(1),
+    },
+    {
+      id: "add-before",
+      labelKey: "spaces.richtext.table.addRowBefore",
+      icon: Plus,
+      dividerBefore: true,
+      run: () => handlers.runCommand((e) => e.chain().focus().addRowBefore().run()),
+    },
+    {
+      id: "add-after",
+      labelKey: "spaces.richtext.table.addRowAfter",
+      icon: Plus,
+      run: () => handlers.runCommand((e) => e.chain().focus().addRowAfter().run()),
+    },
+    {
+      id: "duplicate",
+      labelKey: "spaces.richtext.table.duplicateRow",
+      icon: Copy,
+      run: handlers.duplicateRow,
+    },
+    {
+      id: "sort-asc",
+      labelKey: "spaces.richtext.table.sortRowAsc",
+      icon: ArrowDownAZ,
+      dividerBefore: true,
+      run: () => handlers.sortRow("asc"),
+    },
+    {
+      id: "sort-desc",
+      labelKey: "spaces.richtext.table.sortRowDesc",
+      icon: ArrowDownZA,
+      run: () => handlers.sortRow("desc"),
+    },
   ];
 }
 
-function buildColMenuActions(geo: TableControlGeometry, handlers: TableMenuActionHandlers): readonly TableMenuAction[] {
+function buildColMenuActions(
+  geo: TableControlGeometry,
+  handlers: TableMenuActionHandlers,
+): readonly TableMenuAction[] {
   const index = geo.col?.index ?? 0;
   return [
-    { id: "header-col", labelKey: "spaces.richtext.table.toggleHeaderColumn", icon: PanelLeft, active: Boolean(geo.col?.isHeader), run: () => handlers.runCommand((e) => e.chain().focus().toggleHeaderColumn().run()) },
-    { id: "move-left", labelKey: "spaces.richtext.table.moveColumnLeft", icon: ArrowLeft, disabled: index <= 0, run: () => handlers.moveColumn(-1) },
-    { id: "move-right", labelKey: "spaces.richtext.table.moveColumnRight", icon: ArrowRight, disabled: index >= geo.colCount - 1, run: () => handlers.moveColumn(1) },
-    { id: "add-left", labelKey: "spaces.richtext.table.addColumnBefore", icon: Plus, dividerBefore: true, run: () => handlers.runCommand((e) => e.chain().focus().addColumnBefore().run()) },
-    { id: "add-right", labelKey: "spaces.richtext.table.addColumnAfter", icon: Plus, run: () => handlers.runCommand((e) => e.chain().focus().addColumnAfter().run()) },
-    { id: "duplicate", labelKey: "spaces.richtext.table.duplicateColumn", icon: Copy, run: handlers.duplicateColumn },
-    { id: "sort-asc", labelKey: "spaces.richtext.table.sortColumnAsc", icon: ArrowDownAZ, dividerBefore: true, run: () => handlers.sortColumn("asc") },
-    { id: "sort-desc", labelKey: "spaces.richtext.table.sortColumnDesc", icon: ArrowDownZA, run: () => handlers.sortColumn("desc") },
+    {
+      id: "header-col",
+      labelKey: "spaces.richtext.table.toggleHeaderColumn",
+      icon: PanelLeft,
+      active: Boolean(geo.col?.isHeader),
+      run: () => handlers.runCommand((e) => e.chain().focus().toggleHeaderColumn().run()),
+    },
+    {
+      id: "move-left",
+      labelKey: "spaces.richtext.table.moveColumnLeft",
+      icon: ArrowLeft,
+      disabled: index <= 0,
+      run: () => handlers.moveColumn(-1),
+    },
+    {
+      id: "move-right",
+      labelKey: "spaces.richtext.table.moveColumnRight",
+      icon: ArrowRight,
+      disabled: index >= geo.colCount - 1,
+      run: () => handlers.moveColumn(1),
+    },
+    {
+      id: "add-left",
+      labelKey: "spaces.richtext.table.addColumnBefore",
+      icon: Plus,
+      dividerBefore: true,
+      run: () => handlers.runCommand((e) => e.chain().focus().addColumnBefore().run()),
+    },
+    {
+      id: "add-right",
+      labelKey: "spaces.richtext.table.addColumnAfter",
+      icon: Plus,
+      run: () => handlers.runCommand((e) => e.chain().focus().addColumnAfter().run()),
+    },
+    {
+      id: "duplicate",
+      labelKey: "spaces.richtext.table.duplicateColumn",
+      icon: Copy,
+      run: handlers.duplicateColumn,
+    },
+    {
+      id: "sort-asc",
+      labelKey: "spaces.richtext.table.sortColumnAsc",
+      icon: ArrowDownAZ,
+      dividerBefore: true,
+      run: () => handlers.sortColumn("asc"),
+    },
+    {
+      id: "sort-desc",
+      labelKey: "spaces.richtext.table.sortColumnDesc",
+      icon: ArrowDownZA,
+      run: () => handlers.sortColumn("desc"),
+    },
   ];
 }
 
@@ -86,10 +176,20 @@ export function buildTableMenuActions(
   if (kind === "col") return buildColMenuActions(geo, handlers);
   const actions: TableMenuAction[] = [];
   if (geo.cellSelection?.canMerge) {
-    actions.push({ id: "merge", labelKey: "spaces.richtext.table.mergeCells", icon: Combine, run: () => handlers.runCommand((e) => e.chain().focus().mergeCells().run()) });
+    actions.push({
+      id: "merge",
+      labelKey: "spaces.richtext.table.mergeCells",
+      icon: Combine,
+      run: () => handlers.runCommand((e) => e.chain().focus().mergeCells().run()),
+    });
   }
   if (geo.cellSelection?.canSplit) {
-    actions.push({ id: "split", labelKey: "spaces.richtext.table.splitCell", icon: Split, run: () => handlers.runCommand((e) => e.chain().focus().splitCell().run()) });
+    actions.push({
+      id: "split",
+      labelKey: "spaces.richtext.table.splitCell",
+      icon: Split,
+      run: () => handlers.runCommand((e) => e.chain().focus().splitCell().run()),
+    });
   }
   return actions;
 }

@@ -39,17 +39,19 @@ export function useSpaceTiptapBlockDrag(options: {
   let pendingHoverY = 0;
   let latestClientY = 0;
 
+  function resolveHoveredMetric(host: HTMLElement): TopLevelBlockMetric | null {
+    const rect = host.getBoundingClientRect();
+    const yInHost = pendingHoverY - rect.top;
+    if (yInHost < -4 || yInHost > rect.height + 4) return null;
+    return hitTestHoveredBlock(measureTopLevelBlocks(toValue(options.editor), host), yInHost);
+  }
+
   const hoverRaf = useRafFn(
     () => {
       if (isGutterSuppressed()) return hideHovered();
       const host = toValue(options.proseHost);
       if (!host) return;
-      const rect = host.getBoundingClientRect();
-      const yInHost = pendingHoverY - rect.top;
-      const next =
-        yInHost < -4 || yInHost > rect.height + 4
-          ? null
-          : hitTestHoveredBlock(measureTopLevelBlocks(toValue(options.editor), host), yInHost);
+      const next = resolveHoveredMetric(host);
       if (next?.pos === hovered.value?.pos && next?.handleTop === hovered.value?.handleTop) return;
       hovered.value = next;
     },
