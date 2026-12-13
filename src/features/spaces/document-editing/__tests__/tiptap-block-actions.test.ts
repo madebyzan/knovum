@@ -67,7 +67,7 @@ describe("top-level block actions, pointer drag geometry, and slash command sear
     expect(resolveBlockDropSlot(metrics, 115)).toEqual({ targetIndex: 3, lineTop: 108 });
   });
 
-  it("inserts a paragraph below with slash trigger for the Notion + button", () => {
+  it("inserts a paragraph below with slash trigger for the gutter + button", () => {
     const editor = createEditor("<p>Intro</p>");
     expect(openSlashMenuBelow(editor, 0)).toBe(true);
     expect(editor.getText()).toBe("Intro\n\n/");

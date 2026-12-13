@@ -146,7 +146,9 @@
       "alignTop": "頂部對齊",
       "alignCenter": "置中對齊",
       "replaceImage": "更換圖片",
-      "resizeSplit": "拖動調整圖文比例"
+      "resizeSplit": "拖動調整圖文比例",
+      "fitContain": "完整顯示（不裁切）",
+      "fitCover": "填滿裁切"
     }
   },
   "link": {
@@ -182,7 +184,36 @@
     "deleteColumn": "刪除目前欄",
     "toggleHeaderRow": "切換標題列",
     "mergeCells": "合併儲存格",
-    "splitCell": "分割儲存格"
+    "splitCell": "分割儲存格",
+    "rowActions": "列操作",
+    "columnActions": "欄操作",
+    "cellActions": "選區操作",
+    "toggleHeaderColumn": "標題欄",
+    "moveRowUp": "上移此列",
+    "moveRowDown": "下移此列",
+    "moveColumnLeft": "左移此欄",
+    "moveColumnRight": "右移此欄",
+    "sortRowAsc": "列排序 A–Z",
+    "sortRowDesc": "列排序 Z–A",
+    "sortColumnAsc": "欄排序 A–Z",
+    "sortColumnDesc": "欄排序 Z–A",
+    "color": "背景色",
+    "clearColor": "清除顏色",
+    "alignment": "對齊方式",
+    "clearContents": "清空內容",
+    "duplicateRow": "複製列",
+    "duplicateColumn": "複製欄",
+    "clearRowContents": "清空列內容",
+    "clearColumnContents": "清空欄內容",
+    "tones": {
+      "gray": "灰色",
+      "yellow": "黃色",
+      "green": "綠色",
+      "blue": "藍色",
+      "purple": "紫色",
+      "pink": "粉色",
+      "red": "紅色"
+    }
   },
   "statistics": {
     "words": "{count} 字詞",
@@ -268,8 +299,18 @@
       },
       "mermaid": {
         "description": "即時渲染流程圖、循序圖或架構圖"
+      },
+      "emoji": {
+        "description": "插入 Emoji 表情"
+      },
+      "toc": {
+        "description": "插入自動同步的文件目錄"
+      },
+      "toggle": {
+        "description": "可展開收合的內容區塊"
       }
-    }
+    },
+    "filterPlaceholder": "篩選…"
   },
   "blockMenu": {
     "trigger": "拖曳排序或點擊開啟區塊操作",
@@ -335,5 +376,23 @@
       "createNote": "建立筆記",
       "unlink": "取消連結"
     }
+  },
+  "emoji": {
+    "title": "表情",
+    "empty": "沒有相符的表情"
+  },
+  "toc": {
+    "title": "目錄",
+    "empty": "新增標題後將自動產生文件目錄。"
+  },
+  "toggle": {
+    "title": "摺疊區塊",
+    "placeholder": "輸入摺疊標題…"
+  },
+  "colorMenu": {
+    "title": "文字與背景顏色",
+    "text": "文字顏色",
+    "background": "背景醒目提示",
+    "default": "預設"
   }
 }

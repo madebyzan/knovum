@@ -88,14 +88,13 @@
 
 :is(.reader-prose, .ui-markdown) [data-type="callout"] {
   border: 1px solid color-mix(in oklab, var(--callout-accent) 22%, transparent);
-  border-left: 3px solid var(--callout-accent);
   border-radius: var(--radius-panel);
   background-color: color-mix(
     in oklab,
     var(--callout-accent) var(--callout-tint),
     var(--color-surface-canvas)
   );
-  padding: 0.7rem 0.95rem;
+  padding: 0.75rem 1rem;
 }
 
 :is(.reader-prose, .ui-markdown) [data-type="callout"] > p:first-child {
@@ -355,4 +354,112 @@
   :is(.reader-prose, .ui-markdown) figure.ui-md-media-pending .ui-md-media-shimmer {
     animation: none;
   }
+}
+/* Unified table cell background tones & alignment across Editor, Reading Mode, and UiMarkdown. */
+:is(.space-tiptap-prose, .reader-prose, .ui-markdown) table :is(th, td)[data-bg-color="gray"] {
+  background-color: color-mix(in oklab, var(--color-content-gray) 14%, transparent);
+}
+:is(.space-tiptap-prose, .reader-prose, .ui-markdown) table :is(th, td)[data-bg-color="yellow"] {
+  background-color: color-mix(in oklab, var(--color-content-yellow) 16%, transparent);
+}
+:is(.space-tiptap-prose, .reader-prose, .ui-markdown) table :is(th, td)[data-bg-color="green"] {
+  background-color: color-mix(in oklab, var(--color-content-green) 14%, transparent);
+}
+:is(.space-tiptap-prose, .reader-prose, .ui-markdown) table :is(th, td)[data-bg-color="blue"] {
+  background-color: color-mix(in oklab, var(--color-content-blue) 14%, transparent);
+}
+:is(.space-tiptap-prose, .reader-prose, .ui-markdown) table :is(th, td)[data-bg-color="purple"] {
+  background-color: color-mix(in oklab, var(--color-content-purple) 14%, transparent);
+}
+:is(.space-tiptap-prose, .reader-prose, .ui-markdown) table :is(th, td)[data-bg-color="pink"] {
+  background-color: color-mix(in oklab, var(--color-content-pink) 14%, transparent);
+}
+:is(.space-tiptap-prose, .reader-prose, .ui-markdown) table :is(th, td)[data-bg-color="red"] {
+  background-color: color-mix(in oklab, var(--color-content-red) 14%, transparent);
+}
+:is(.space-tiptap-prose, .reader-prose, .ui-markdown) table :is(th, td)[data-align="left"] {
+  text-align: left;
+}
+:is(.space-tiptap-prose, .reader-prose, .ui-markdown) table :is(th, td)[data-align="center"] {
+  text-align: center;
+}
+:is(.space-tiptap-prose, .reader-prose, .ui-markdown) table :is(th, td)[data-align="right"] {
+  text-align: right;
+}
+
+/* Collapsible toggle blocks (<details>) in Reading Mode & UiMarkdown. */
+:is(.reader-prose, .ui-markdown) details.ui-toggle-block {
+  margin-block: 0.375rem;
+}
+:is(.reader-prose, .ui-markdown) details.ui-toggle-block > summary.ui-toggle-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--color-fg-primary);
+  padding: 0.15rem 0;
+  border-radius: 0.375rem;
+  user-select: none;
+}
+:is(.reader-prose, .ui-markdown) details.ui-toggle-block > summary.ui-toggle-summary::-webkit-details-marker {
+  display: none;
+}
+:is(.reader-prose, .ui-markdown) details.ui-toggle-block > summary.ui-toggle-summary::before {
+  content: "";
+  width: 0;
+  height: 0;
+  margin-left: 0.3rem;
+  border-top: 4.5px solid transparent;
+  border-bottom: 4.5px solid transparent;
+  border-left: 6.5px solid var(--color-fg-secondary);
+  transition: transform 150ms ease;
+  flex-shrink: 0;
+}
+:is(.reader-prose, .ui-markdown) details.ui-toggle-block[open] > summary.ui-toggle-summary::before {
+  transform: rotate(90deg);
+}
+:is(.reader-prose, .ui-markdown) details.ui-toggle-block > .ui-toggle-body {
+  padding-left: 1.75rem;
+  padding-top: 0.2rem;
+}
+:is(.reader-prose, .ui-markdown) details.ui-toggle-block > .ui-toggle-body > :first-child {
+  margin-top: 0;
+}
+:is(.reader-prose, .ui-markdown) details.ui-toggle-block > .ui-toggle-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* Table of Contents ([TOC]) in Reading Mode & UiMarkdown. */
+:is(.reader-prose, .ui-markdown) nav.ui-toc {
+  margin-block: 1rem;
+  padding-block: 0.25rem;
+}
+:is(.reader-prose, .ui-markdown) nav.ui-toc .ui-toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+:is(.reader-prose, .ui-markdown) nav.ui-toc .ui-toc-item {
+  margin: 0;
+}
+:is(.reader-prose, .ui-markdown) nav.ui-toc .ui-toc-link {
+  display: inline-block;
+  padding: 0.2rem 0.4rem;
+  border-radius: 0.375rem;
+  color: var(--color-fg-secondary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-stroke-strong);
+  text-underline-offset: 4px;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease;
+}
+:is(.reader-prose, .ui-markdown) nav.ui-toc .ui-toc-link:hover {
+  color: var(--color-fg-primary);
+  background-color: color-mix(in oklab, var(--color-surface-control) 80%, transparent);
 }

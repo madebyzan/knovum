@@ -2,5 +2,8 @@
   "title": "Etiquetas",
   "selectionHint": "Seleccione nodos del lienzo para administrar etiquetas.",
   "add": "Agregar etiqueta",
-  "remove": "Eliminar etiqueta {tag}"
+  "remove": "Eliminar etiqueta {tag}",
+  "addPlaceholder": "Add tags…",
+  "addAnother": "Add another…",
+  "topTags": "Top tags"
 }

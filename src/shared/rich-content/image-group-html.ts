@@ -4,6 +4,7 @@ import {
   isRichCaptionLayout,
   parseImageCardCaption,
   resolveImageGroupColumns,
+  type ImageGroupFit,
   type ImageGroupLayout,
   type LightboxImageItem,
 } from "./image-group-layout";
@@ -43,7 +44,11 @@ function renderItemHtml(item: LightboxImageItem, layout: ImageGroupLayout, index
   return `<figure class="ui-image-group-item">${media}${caption}</figure>`;
 }
 
-export function renderImageGroupHtml(layout: ImageGroupLayout, images: readonly LightboxImageItem[]): string {
+export function renderImageGroupHtml(
+  layout: ImageGroupLayout,
+  images: readonly LightboxImageItem[],
+  fit: ImageGroupFit = "cover",
+): string {
   const cols = resolveImageGroupColumns(layout, images.length);
   const useCompare = layout === "compare" && images.length >= 2;
   const compareHtml = useCompare ? renderCompareHtml(images[0]!, images[1]!) : "";
@@ -53,5 +58,6 @@ export function renderImageGroupHtml(layout: ImageGroupLayout, images: readonly 
   const gridHtml = rest.length
     ? `<div class="ui-image-group-grid"${gridStyle}>${rest.map((item, idx) => renderItemHtml(item, layout, idx + offset)).join("")}</div>`
     : "";
-  return `<div class="ui-image-group" data-type="image-group" data-layout="${layout}" data-count="${images.length}" style="--image-group-cols:${cols}">${compareHtml}${gridHtml}</div>\n`;
+  const fitAttr = fit === "contain" ? ' data-fit="contain"' : "";
+  return `<div class="ui-image-group" data-type="image-group" data-layout="${layout}"${fitAttr} data-count="${images.length}" style="--image-group-cols:${cols}">${compareHtml}${gridHtml}</div>\n`;
 }

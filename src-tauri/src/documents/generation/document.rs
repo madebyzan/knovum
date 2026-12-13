@@ -3,6 +3,9 @@
 /// Standalone exports strip all citations before parsing, so this prefix never reaches exported files.
 pub(crate) const CITATION_LINK_PREFIX: &str = "https://knovum.local/cite/";
 
+/// Default highlight fill RGB (`#FEF08A`) shared across HTML, PDF, DOCX, and PPTX exports.
+pub(crate) const DEFAULT_HIGHLIGHT_RGB: [u8; 3] = [0xFE, 0xF0, 0x8A];
+
 /// Conversion-only semantic model. Space persistence and asset authorization stay in Spaces.
 #[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -78,6 +81,63 @@ impl CalloutKind {
     }
 }
 
+/// Semantic table cell background palette aligned with the editor and reader views.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum CellTone {
+    Gray,
+    Yellow,
+    Green,
+    Blue,
+    Purple,
+    Pink,
+    Red,
+}
+
+impl CellTone {
+    pub(crate) fn from_name(name: &str) -> Option<Self> {
+        match name.trim().to_ascii_lowercase().as_str() {
+            "gray" | "grey" => Some(Self::Gray),
+            "yellow" => Some(Self::Yellow),
+            "green" => Some(Self::Green),
+            "blue" => Some(Self::Blue),
+            "purple" => Some(Self::Purple),
+            "pink" => Some(Self::Pink),
+            "red" => Some(Self::Red),
+            _ => None,
+        }
+    }
+
+    pub(crate) const fn rgb(self) -> [u8; 3] {
+        match self {
+            Self::Gray => [0xF3, 0xF4, 0xF6],
+            Self::Yellow => [0xFE, 0xF9, 0xC3],
+            Self::Green => [0xDC, 0xFC, 0xE7],
+            Self::Blue => [0xDB, 0xEA, 0xFE],
+            Self::Purple => [0xF3, 0xE8, 0xFF],
+            Self::Pink => [0xFC, 0xE7, 0xF3],
+            Self::Red => [0xFE, 0xE2, 0xE2],
+        }
+    }
+
+    pub(crate) const fn hex(self) -> &'static str {
+        match self {
+            Self::Gray => "F3F4F6",
+            Self::Yellow => "FEF9C3",
+            Self::Green => "DCFCE7",
+            Self::Blue => "DBEAFE",
+            Self::Purple => "F3E8FF",
+            Self::Pink => "FCE7F3",
+            Self::Red => "FEE2E2",
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub(crate) struct TocEntry {
+    pub level: u8,
+    pub text: String,
+}
+
 #[derive(Debug, PartialEq)]
 pub(crate) enum Block {
     Paragraph(Vec<Inline>),
@@ -90,6 +150,11 @@ pub(crate) enum Block {
         kind: CalloutKind,
         blocks: Vec<Block>,
     },
+    Toggle {
+        summary: String,
+        blocks: Vec<Block>,
+    },
+    Toc(Vec<TocEntry>),
     Code {
         language: String,
         text: String,
@@ -104,17 +169,41 @@ pub(crate) enum Block {
 }
 
 #[derive(Debug, PartialEq)]
-pub(crate) struct Table {
-    pub alignments: Vec<Alignment>,
-    pub header: Vec<Vec<Inline>>,
-    pub rows: Vec<Vec<Vec<Inline>>>,
+pub(crate) struct TableCell {
+    pub content: Vec<Inline>,
+    pub tone: Option<CellTone>,
+    pub alignment: Option<Alignment>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+impl TableCell {
+    pub(crate) fn effective_alignment(&self, column: Alignment) -> Alignment {
+        self.alignment.unwrap_or(column)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub(crate) struct Table {
+    pub alignments: Vec<Alignment>,
+    pub header: Vec<TableCell>,
+    pub rows: Vec<Vec<TableCell>>,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum Alignment {
     Left,
     Center,
     Right,
+}
+
+impl Alignment {
+    pub(crate) fn from_name(name: &str) -> Option<Self> {
+        match name.trim().to_ascii_lowercase().as_str() {
+            "left" => Some(Self::Left),
+            "center" => Some(Self::Center),
+            "right" => Some(Self::Right),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, PartialEq)]
@@ -123,6 +212,17 @@ pub(crate) enum Inline {
     Strong(Vec<Inline>),
     Emphasis(Vec<Inline>),
     Strike(Vec<Inline>),
+    Underline(Vec<Inline>),
+    Highlight {
+        color: Option<[u8; 3]>,
+        content: Vec<Inline>,
+    },
+    Color {
+        rgb: [u8; 3],
+        content: Vec<Inline>,
+    },
+    Subscript(Vec<Inline>),
+    Superscript(Vec<Inline>),
     Code(String),
     Math(String),
     DisplayMath(String),

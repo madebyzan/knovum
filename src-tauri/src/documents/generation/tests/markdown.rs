@@ -1,5 +1,5 @@
 use super::super::{
-    document::{Block, Inline},
+    document::{Alignment, Block, CellTone, Inline},
     markdown, text,
 };
 use super::{fixture, source};
@@ -249,4 +249,104 @@ fn workspace_inline_citations_render_as_linked_badges_without_appending_sources_
     let txt = String::from_utf8(DocumentFormat::Text.render(&input).unwrap()).unwrap();
     assert!(txt.contains("中文结论 [1][2]，参见 [2]"));
     assert!(!txt.contains("Sources"));
+}
+
+#[test]
+fn extended_markdown_blocks_table_tones_and_inline_marks_align_across_all_formats() {
+    use super::super::DocumentFormat;
+
+    let md = concat!(
+        "# 总览\n\n",
+        "[[toc]]\n\n",
+        "## 一、行内富文本\n\n",
+        "支持 ==默认高亮==、<mark data-color=\"#bbf7d0\">绿色高亮</mark>、",
+        "<u>下划线</u>、<span style=\"color: #2563eb\">蓝色文字</span>、",
+        "H<sub>2</sub>O 与 x<sup>2</sup>，保留代码 `==不解析==`。\n\n",
+        "## 二、折叠块与分栏\n\n",
+        "<details>\n",
+        "<summary>展开细节</summary>\n\n",
+        "折叠块内的 **重点说明**。\n",
+        "</details>\n\n",
+        ":::split{ratio=\"50\"}\n",
+        "分栏内容段落。\n",
+        ":::\n\n",
+        "## 三、彩色表格\n\n",
+        "| 维度 | 结论 |\n",
+        "| --- | --- |\n",
+        "| <!-- bg:yellow --> <!-- align:center --> 收益 | <!-- bg:green --> <!-- align:right --> +12.5% |\n"
+    );
+
+    let mut input = source(md);
+    input.title = "总览".into();
+
+    // 1. AST verification
+    let doc = markdown::parse(&input).unwrap();
+    assert!(doc.leading_title_removed);
+    assert!(doc
+        .blocks
+        .iter()
+        .any(|b| matches!(b, Block::Toc(entries) if entries.len() == 3)));
+    assert!(doc.blocks.iter().any(|b| matches!(
+        b,
+        Block::Toggle { summary, blocks } if summary == "展开细节" && !blocks.is_empty()
+    )));
+    let table = doc
+        .blocks
+        .iter()
+        .find_map(|b| match b {
+            Block::Table(t) => Some(t),
+            _ => None,
+        })
+        .expect("expected parsed table");
+    assert_eq!(table.rows[0][0].tone, Some(CellTone::Yellow));
+    assert_eq!(table.rows[0][0].alignment, Some(Alignment::Center));
+    assert_eq!(table.rows[0][1].tone, Some(CellTone::Green));
+    assert_eq!(table.rows[0][1].alignment, Some(Alignment::Right));
+
+    // 2. HTML export
+    let html = String::from_utf8(DocumentFormat::Html.render(&input).unwrap()).unwrap();
+    assert!(html.contains("<nav class=\"toc\""));
+    assert!(html.contains("href=\"#heading-0\""));
+    assert!(html.contains("<mark>默认高亮</mark>"));
+    assert!(html.contains("<mark style=\"background-color: rgb(187, 247, 208)\">绿色高亮</mark>"));
+    assert!(html.contains("<u>下划线</u>"));
+    assert!(html.contains("<span style=\"color: rgb(37, 99, 235)\">蓝色文字</span>"));
+    assert!(html.contains("<sub>2</sub>") && html.contains("<sup>2</sup>"));
+    assert!(html.contains("<code>==不解析==</code>"));
+    assert!(html.contains("<details class=\"toggle-block\" open><summary>展开细节</summary>"));
+    assert!(html.contains("分栏内容段落。") && !html.contains(":::split"));
+    assert!(html.contains("background-color: #FEF9C3") && html.contains("text-align: center"));
+    assert!(html.contains("background-color: #DCFCE7") && html.contains("text-align: right"));
+    assert!(!html.contains("<!-- bg:"));
+
+    // 3. PDF (Typst source + compiled PDF bytes)
+    let pdf_source = super::super::pdf::tests::render_source(&input).unwrap();
+    assert!(pdf_source.contains("#outline(title: none, indent: auto)"));
+    assert!(pdf_source.contains("#highlight(fill: rgb(254, 240, 138))"));
+    assert!(pdf_source.contains("#highlight(fill: rgb(187, 247, 208))"));
+    assert!(pdf_source.contains("#underline["));
+    assert!(pdf_source.contains("#text(fill: rgb(37, 99, 235))"));
+    assert!(pdf_source.contains("#sub[") && pdf_source.contains("#super["));
+    assert!(pdf_source.contains("▸ 展开细节"));
+    assert!(pdf_source.contains("table.cell(align: center, fill: rgb(254, 249, 195), )"));
+    assert!(pdf_source.contains("table.cell(align: right, fill: rgb(220, 252, 231), )"));
+    assert!(!pdf_source.contains(":::split"));
+    assert!(DocumentFormat::Pdf
+        .render(&input)
+        .unwrap()
+        .starts_with(b"%PDF-"));
+
+    // 4. DOCX, PPTX, TXT
+    let docx = DocumentFormat::Docx.render(&input).unwrap();
+    assert!(docx.starts_with(b"PK"));
+
+    let pptx = DocumentFormat::Pptx.render(&input).unwrap();
+    assert!(pptx.starts_with(b"PK"));
+
+    let txt = String::from_utf8(DocumentFormat::Text.render(&input).unwrap()).unwrap();
+    assert!(txt.contains("- 一、行内富文本"));
+    assert!(txt.contains("▸ 展开细节"));
+    assert!(txt.contains("分栏内容段落。") && !txt.contains(":::split"));
+    assert!(txt.contains("收益\t+12.5%"));
+    assert!(!txt.contains("<!-- bg:"));
 }

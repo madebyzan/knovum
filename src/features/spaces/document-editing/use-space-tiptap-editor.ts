@@ -2,7 +2,7 @@ import type { EditorOptions } from "@tiptap/core";
 import { Editor, useEditor } from "@tiptap/vue-3";
 import { useDebounceFn } from "@vueuse/core";
 import { storeToRefs } from "pinia";
-import { computed, nextTick, onBeforeUnmount, shallowRef, watch, type MaybeRefOrGetter, type Ref } from "vue";
+import { nextTick, onBeforeUnmount, shallowRef, watch, type MaybeRefOrGetter, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -117,9 +117,6 @@ export function useSpaceTiptapEditor(
     sourceHistoryIndex: citations.sourceHistoryIndex,
     closeSourceReading: citations.closeSourceReading,
     error: session.error,
-    editorLabel: computed(() =>
-      t(editorNode.value.data.kind === "note" ? "spaces.nodeTypes.note" : "spaces.nodeTypes.markdown"),
-    ),
     title: session.state.title,
     characterCount: statistics.characterCount,
     wordCount: statistics.wordCount,

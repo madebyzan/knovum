@@ -5,8 +5,10 @@ import { computed, shallowRef, watch } from "vue";
 import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
 import {
   formatImagePlainCaption,
+  normalizeImageGroupFit,
   normalizeImageGroupLayout,
   resolveImageGroupColumns,
+  type ImageGroupFit,
   type ImageGroupLayout,
   type LightboxImageItem,
 } from "../../../../shared/rich-content/image-group-layout";
@@ -43,6 +45,7 @@ watch(
 );
 
 const layout = computed<ImageGroupLayout>(() => normalizeImageGroupLayout(props.node.attrs.layout));
+const fit = computed<ImageGroupFit>(() => normalizeImageGroupFit(props.node.attrs.fit));
 
 watch(layout, () => {
   editingIndex.value = null;
@@ -74,14 +77,13 @@ const useCompare = computed(() => layout.value === "compare" && images.value.len
 const gridItems = computed(() => (useCompare.value ? images.value.slice(2) : images.value));
 const gridOffset = computed(() => (useCompare.value ? 2 : 0));
 
-const { dragSourceIndex, dragTargetIndex, startDrag, consumeSuppressedClick } = useImageGroupDrag({
+const { dragSourceIndex, dragTargetIndex, startDrag } = useImageGroupDrag({
   isEditable,
   getCount: () => images.value.length,
   onReorder: (from, to) => reorderGroupImage(props.editor, props.getPos, from, to),
 });
 
 function openLightbox(index: number) {
-  if (consumeSuppressedClick()) return;
   lightboxIndex.value = index;
   lightboxOpen.value = true;
 }
@@ -100,6 +102,10 @@ function handleSetLayout(next: ImageGroupLayout) {
   }
   props.updateAttributes({ layout: next });
 }
+
+function handleToggleFit() {
+  props.updateAttributes({ fit: fit.value === "contain" ? "cover" : "contain" });
+}
 </script>
 
 <template>
@@ -108,6 +114,7 @@ function handleSetLayout(next: ImageGroupLayout) {
     data-type="image-group"
     data-testid="tiptap-image-group"
     :data-layout="layout"
+    :data-fit="fit === 'contain' ? 'contain' : undefined"
     :data-count="images.length"
     :style="{ '--image-group-cols': columns }"
     class="ui-image-group group/img-group relative rounded-xl"
@@ -116,9 +123,11 @@ function handleSetLayout(next: ImageGroupLayout) {
     <SpaceTiptapImageGroupBar
       v-if="isEditable"
       :layout="layout"
+      :fit="fit"
       :image-count="images.length"
       :visible="selected || editingIndex !== null"
       @set-layout="handleSetLayout"
+      @toggle-fit="handleToggleFit"
       @add-images="void handleAddImages()"
       @split-group="splitImageGroupIntoParagraphs(editor, getPos)"
     />

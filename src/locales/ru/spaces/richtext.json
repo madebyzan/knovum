@@ -146,7 +146,9 @@
       "alignTop": "По верхнему краю",
       "alignCenter": "По центру",
       "replaceImage": "Заменить изображение",
-      "resizeSplit": "Потяните для изменения ширины"
+      "resizeSplit": "Потяните для изменения ширины",
+      "fitContain": "Показать целиком",
+      "fitCover": "Заполнить рамку"
     }
   },
   "link": {
@@ -182,7 +184,36 @@
     "deleteColumn": "Удалить столбец",
     "toggleHeaderRow": "Переключить строку заголовка",
     "mergeCells": "Объединить ячейки",
-    "splitCell": "Разделить ячейку"
+    "splitCell": "Разделить ячейку",
+    "rowActions": "Row actions",
+    "columnActions": "Column actions",
+    "cellActions": "Selection actions",
+    "toggleHeaderColumn": "Header column",
+    "moveRowUp": "Move row up",
+    "moveRowDown": "Move row down",
+    "moveColumnLeft": "Move column left",
+    "moveColumnRight": "Move column right",
+    "sortRowAsc": "Sort row A–Z",
+    "sortRowDesc": "Sort row Z–A",
+    "sortColumnAsc": "Sort column A–Z",
+    "sortColumnDesc": "Sort column Z–A",
+    "color": "Color",
+    "clearColor": "Clear color",
+    "alignment": "Alignment",
+    "clearContents": "Clear contents",
+    "duplicateRow": "Дублировать строку",
+    "duplicateColumn": "Дублировать столбец",
+    "clearRowContents": "Очистить строку",
+    "clearColumnContents": "Очистить столбец",
+    "tones": {
+      "gray": "Серый",
+      "yellow": "Жёлтый",
+      "green": "Зелёный",
+      "blue": "Синий",
+      "purple": "Фиолетовый",
+      "pink": "Розовый",
+      "red": "Красный"
+    }
   },
   "statistics": {
     "words": "{count} слово | {count} слова | {count} слов",
@@ -268,8 +299,18 @@
       },
       "mermaid": {
         "description": "Блок-схема, диаграмма последовательности или архитектуры"
+      },
+      "emoji": {
+        "description": "Insert an emoji"
+      },
+      "toc": {
+        "description": "Insert a live table of contents"
+      },
+      "toggle": {
+        "description": "Раскрывающийся раздел для деталей"
       }
-    }
+    },
+    "filterPlaceholder": "Filter…"
   },
   "blockMenu": {
     "trigger": "Перетащите для перемещения или нажмите для действий",
@@ -335,5 +376,23 @@
       "createNote": "Создать заметку",
       "unlink": "Удалить ссылку"
     }
+  },
+  "emoji": {
+    "title": "Emoji",
+    "empty": "No matching emojis"
+  },
+  "toc": {
+    "title": "Table of contents",
+    "empty": "Add headings to generate a table of contents."
+  },
+  "toggle": {
+    "title": "Сворачиваемый блок",
+    "placeholder": "Заголовок блока…"
+  },
+  "colorMenu": {
+    "title": "Цвет текста и фона",
+    "text": "Цвет текста",
+    "background": "Фон",
+    "default": "По умолчанию"
   }
 }

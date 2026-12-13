@@ -1,5 +1,6 @@
 use super::super::document::{
-    Alignment, Block, CalloutKind, Document, Inline, Table, CITATION_LINK_PREFIX,
+    Alignment, Block, CalloutKind, Document, Inline, Table, TableCell, CITATION_LINK_PREFIX,
+    DEFAULT_HIGHLIGHT_RGB,
 };
 use super::super::images::Images;
 
@@ -42,6 +43,25 @@ fn blocks(output: &mut String, content: &[Block], images: &Images) -> Result<(),
                 ));
                 blocks(output, children, images)?;
                 output.push(']');
+            }
+            Block::Toggle {
+                summary,
+                blocks: children,
+            } => {
+                output.push_str(&format!(
+                    "#block(width: 100%, inset: (left: 11pt, rest: 9pt), radius: 4pt, fill: rgb(248, 250, 252), stroke: 0.6pt + luma(220))[\n\
+                     #text(weight: \"bold\")[#text({})]\\ \n",
+                    string(&format!("▸ {summary}"))
+                ));
+                blocks(output, children, images)?;
+                output.push(']');
+            }
+            Block::Toc(entries) => {
+                if !entries.is_empty() {
+                    output.push_str(
+                        "#block(width: 100%, inset: 10pt, radius: 4pt, fill: rgb(248, 250, 252), stroke: 0.6pt + luma(220))[#outline(title: none, indent: auto)]",
+                    );
+                }
             }
             Block::Code { language, text } => {
                 output.push_str(&format!(
@@ -119,6 +139,23 @@ fn write_inline(output: &mut String, inline: &Inline, images: &Images) -> Result
         Inline::Strong(children) => span(output, "strong", children, images)?,
         Inline::Emphasis(children) => span(output, "emph", children, images)?,
         Inline::Strike(children) => span(output, "strike", children, images)?,
+        Inline::Underline(children) => span(output, "underline", children, images)?,
+        Inline::Subscript(children) => span(output, "sub", children, images)?,
+        Inline::Superscript(children) => span(output, "super", children, images)?,
+        Inline::Highlight { color, content } => {
+            let [r, g, b] = color.unwrap_or(DEFAULT_HIGHLIGHT_RGB);
+            output.push_str(&format!("#highlight(fill: rgb({r}, {g}, {b}))["));
+            inlines(output, content, images)?;
+            output.push(']');
+        }
+        Inline::Color {
+            rgb: [r, g, b],
+            content,
+        } => {
+            output.push_str(&format!("#text(fill: rgb({r}, {g}, {b}))["));
+            inlines(output, content, images)?;
+            output.push(']');
+        }
         Inline::Link { url, content } => {
             super::super::links::validate(url)?;
             output.push_str(&format!("#link({})[", string(url)));
@@ -185,29 +222,66 @@ fn table(output: &mut String, table: &Table, images: &Images) -> Result<(), Stri
         table.alignments.len()
     ));
     for alignment in &table.alignments {
-        output.push_str(match alignment {
-            Alignment::Left => "left,",
-            Alignment::Center => "center,",
-            Alignment::Right => "right,",
-        });
+        output.push_str(typst_align(*alignment));
+        output.push(',');
     }
     output.push_str("), table.header(");
     for cell in &table.header {
-        output.push_str("[#strong[");
-        inlines(output, cell, images)?;
-        output.push_str("]],");
+        write_table_cell(output, cell, true, images)?;
     }
     output.push_str("),\n");
     for row in &table.rows {
         for cell in row {
-            output.push('[');
-            inlines(output, cell, images)?;
-            output.push_str("],");
+            write_table_cell(output, cell, false, images)?;
         }
         output.push('\n');
     }
     output.push(')');
     Ok(())
+}
+
+fn write_table_cell(
+    output: &mut String,
+    cell: &TableCell,
+    is_header: bool,
+    images: &Images,
+) -> Result<(), String> {
+    if cell.tone.is_some() || cell.alignment.is_some() {
+        output.push_str("table.cell(");
+        if let Some(align) = cell.alignment {
+            output.push_str(&format!("align: {}, ", typst_align(align)));
+        }
+        if let Some(tone) = cell.tone {
+            let [r, g, b] = tone.rgb();
+            output.push_str(&format!("fill: rgb({r}, {g}, {b}), "));
+        }
+        output.push_str(")[");
+        if is_header {
+            output.push_str("#strong[");
+            inlines(output, &cell.content, images)?;
+            output.push(']');
+        } else {
+            inlines(output, &cell.content, images)?;
+        }
+        output.push_str("],");
+    } else if is_header {
+        output.push_str("[#strong[");
+        inlines(output, &cell.content, images)?;
+        output.push_str("]],");
+    } else {
+        output.push('[');
+        inlines(output, &cell.content, images)?;
+        output.push_str("],");
+    }
+    Ok(())
+}
+
+fn typst_align(alignment: Alignment) -> &'static str {
+    match alignment {
+        Alignment::Left => "left",
+        Alignment::Center => "center",
+        Alignment::Right => "right",
+    }
 }
 
 fn callout_palette(kind: CalloutKind) -> (&'static str, &'static str) {

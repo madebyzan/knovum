@@ -11,7 +11,7 @@ import { createTagChanges } from "../../model/nodes/tag-changes";
 import { useSpaceStore } from "../../session/space-store";
 
 /**
- * Single-node inline tag editor state for reading surfaces (e.g. Markdown article header).
+ * Single-node inline tag editor state shared across reading and document-editing surfaces.
  * Keeps tag persistence and space-wide suggestions consistent with `SpaceTags`.
  */
 export function useNodeInlineTags(node: MaybeRefOrGetter<SpaceCanvasNode>) {
@@ -24,7 +24,12 @@ export function useNodeInlineTags(node: MaybeRefOrGetter<SpaceCanvasNode>) {
 
   const targetNode = computed(() => toValue(node));
   const tags = computed<readonly string[]>(() => targetNode.value.data.tags ?? []);
-  const canEdit = computed(() => !saving.value && nodeOperations.allows("edit"));
+  const canEdit = computed(() => {
+    if (saving.value) return false;
+    if (nodeOperations.allows("edit")) return true;
+    const active = nodeOperations.active.value;
+    return active?.kind === "document-edit" && active.nodeId === targetNode.value.id;
+  });
   const selectionCounts = computed(() => selectedTagCounts([targetNode.value]));
   const allTagCounts = computed(() => spaceTagCounts(nodes.value));
   const suggestions = computed(() => suggestTags(draft.value, allTagCounts.value, selectionCounts.value));

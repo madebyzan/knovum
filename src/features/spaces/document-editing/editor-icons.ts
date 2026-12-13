@@ -2,7 +2,7 @@ import { defineComponent, h, type VNode } from "vue";
 
 type SvgSpec = readonly (readonly [tag: string, attrs: Record<string, string | number>])[];
 
-export function createEditorSvgIcon(name: string, elements: SvgSpec) {
+function createEditorSvgIcon(name: string, elements: SvgSpec) {
   return defineComponent({
     name,
     props: {
@@ -65,7 +65,7 @@ export const DividerBlockIcon = createEditorSvgIcon("DividerBlockIcon", [
   ["path", { d: "M6 17.5H18", opacity: 0.45 }],
 ]);
 
-/** Featherlight 2×3 solid-dot Notion-style drag grip. */
+/** Featherlight 2×3 solid-dot block drag grip. */
 export const DragGripIcon = createEditorSvgIcon("DragGripIcon", [
   ["circle", { cx: 9.25, cy: 6.5, r: 1.35, fill: "currentColor", stroke: "none" }],
   ["circle", { cx: 14.75, cy: 6.5, r: 1.35, fill: "currentColor", stroke: "none" }],

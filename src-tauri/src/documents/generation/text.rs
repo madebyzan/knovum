@@ -26,6 +26,19 @@ pub(super) fn write_blocks(output: &mut String, blocks: &[Block], prefix: &str) 
                 output.push_str(&format!("{prefix}[{}]\n", kind.label()));
                 write_blocks(output, blocks, &format!("{prefix}> "));
             }
+            Block::Toggle { summary, blocks } => {
+                output.push_str(&format!("{prefix}▸ {summary}\n"));
+                write_blocks(output, blocks, &format!("{prefix}  "));
+            }
+            Block::Toc(entries) => {
+                if !entries.is_empty() {
+                    for entry in entries {
+                        let indent = "  ".repeat(usize::from(entry.level.saturating_sub(1)));
+                        output.push_str(&format!("{prefix}{indent}- {}\n", entry.text));
+                    }
+                    output.push('\n');
+                }
+            }
             Block::List { start, items } => {
                 for (index, item) in items.iter().enumerate() {
                     let marker =
@@ -45,7 +58,9 @@ pub(super) fn write_blocks(output: &mut String, blocks: &[Block], prefix: &str) 
                 for row in std::iter::once(&table.header).chain(&table.rows) {
                     let cells: Vec<_> = row
                         .iter()
-                        .map(|cell| inline_text(cell, true).replace(['\n', '\r', '\t'], " "))
+                        .map(|cell| {
+                            inline_text(&cell.content, true).replace(['\n', '\r', '\t'], " ")
+                        })
                         .collect();
                     write_lines(output, &cells.join("\t"), prefix);
                 }
@@ -76,7 +91,18 @@ pub(super) fn inline_text(content: &[Inline], include_urls: bool) -> String {
             Inline::Math(latex) | Inline::DisplayMath(latex) => {
                 output.push_str(&super::math::to_plain(latex));
             }
-            Inline::Strong(children) | Inline::Emphasis(children) | Inline::Strike(children) => {
+            Inline::Strong(children)
+            | Inline::Emphasis(children)
+            | Inline::Strike(children)
+            | Inline::Underline(children)
+            | Inline::Highlight {
+                content: children, ..
+            }
+            | Inline::Color {
+                content: children, ..
+            }
+            | Inline::Subscript(children)
+            | Inline::Superscript(children) => {
                 output.push_str(&inline_text(children, include_urls));
             }
             Inline::Link { url, content } => {

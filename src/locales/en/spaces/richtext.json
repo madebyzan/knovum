@@ -146,7 +146,9 @@
       "alignTop": "Align top",
       "alignCenter": "Align center",
       "replaceImage": "Replace image",
-      "resizeSplit": "Drag to resize split"
+      "resizeSplit": "Drag to resize split",
+      "fitContain": "Show full image",
+      "fitCover": "Fill frame"
     }
   },
   "link": {
@@ -182,7 +184,36 @@
     "deleteColumn": "Delete column",
     "toggleHeaderRow": "Toggle header row",
     "mergeCells": "Merge cells",
-    "splitCell": "Split cell"
+    "splitCell": "Split cell",
+    "rowActions": "Row actions",
+    "columnActions": "Column actions",
+    "cellActions": "Selection actions",
+    "toggleHeaderColumn": "Header column",
+    "moveRowUp": "Move row up",
+    "moveRowDown": "Move row down",
+    "moveColumnLeft": "Move column left",
+    "moveColumnRight": "Move column right",
+    "sortRowAsc": "Sort row A–Z",
+    "sortRowDesc": "Sort row Z–A",
+    "sortColumnAsc": "Sort column A–Z",
+    "sortColumnDesc": "Sort column Z–A",
+    "color": "Color",
+    "clearColor": "Clear color",
+    "alignment": "Alignment",
+    "clearContents": "Clear contents",
+    "duplicateRow": "Duplicate row",
+    "duplicateColumn": "Duplicate column",
+    "clearRowContents": "Clear row contents",
+    "clearColumnContents": "Clear column contents",
+    "tones": {
+      "gray": "Gray",
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "purple": "Purple",
+      "pink": "Pink",
+      "red": "Red"
+    }
   },
   "statistics": {
     "words": "{count} word | {count} words",
@@ -268,8 +299,18 @@
       },
       "mermaid": {
         "description": "Flowchart, sequence, or architecture diagram"
+      },
+      "emoji": {
+        "description": "Insert an emoji"
+      },
+      "toc": {
+        "description": "Insert a live table of contents"
+      },
+      "toggle": {
+        "description": "Collapsible section for details"
       }
-    }
+    },
+    "filterPlaceholder": "Filter…"
   },
   "blockMenu": {
     "trigger": "Drag to move or click for actions",
@@ -335,5 +376,23 @@
       "createNote": "Create note",
       "unlink": "Unlink"
     }
+  },
+  "emoji": {
+    "title": "Emoji",
+    "empty": "No matching emojis"
+  },
+  "toc": {
+    "title": "Table of contents",
+    "empty": "Add headings to generate a table of contents."
+  },
+  "toggle": {
+    "title": "Toggle",
+    "placeholder": "Toggle heading…"
+  },
+  "colorMenu": {
+    "title": "Text & background color",
+    "text": "Text color",
+    "background": "Background",
+    "default": "Default"
   }
 }

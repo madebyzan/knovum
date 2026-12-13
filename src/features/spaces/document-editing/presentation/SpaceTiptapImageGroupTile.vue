@@ -27,7 +27,7 @@ const emit = defineEmits<{
   startEdit: [];
   stopEdit: [];
   updateAlt: [value: string];
-  dragStart: [event: PointerEvent];
+  dragStart: [event: MouseEvent];
 }>();
 
 const { t } = useI18n();
@@ -53,37 +53,37 @@ function beginEdit() {
   >
     <div
       class="ui-image-group-media"
-      :class="isEditable ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'"
-      @pointerdown="(event) => emit('dragStart', event)"
+      :class="dragSource ? 'cursor-grabbing' : 'cursor-zoom-in'"
+      @mousedown="(event) => emit('dragStart', event)"
       @click.stop="emit('preview')"
     >
       <img :src="item.src" :alt="plainCaption" draggable="false" />
-      <button
+      <div
         v-if="isEditable"
-        type="button"
         data-image-group-interactive
-        :aria-label="t('common.delete')"
-        :title="t('common.delete')"
-        class="absolute top-1.5 right-1.5 grid size-5.5 place-items-center rounded-full bg-neutral-950/60 text-white/90 opacity-0 backdrop-blur-xs transition-[opacity,background-color] duration-150 group-hover/item:opacity-100 hover:bg-red-500/90 hover:text-white"
-        @pointerdown.stop
+        class="absolute right-1.5 bottom-1.5 inline-flex transform-gpu items-center gap-0.5 rounded-full bg-neutral-950/66 p-0.5 text-white/90 opacity-0 backdrop-blur-xs transition-opacity duration-150 [backface-visibility:hidden] group-hover/item:opacity-100"
         @mousedown.prevent.stop
-        @click.stop="emit('remove')"
       >
-        <X class="size-3" :stroke-width="2" />
-      </button>
-      <button
-        v-if="isEditable && !isRichCaption && !plainCaption && !editing"
-        type="button"
-        data-image-group-interactive
-        :aria-label="t('spaces.richtext.image.caption.label')"
-        :title="t('spaces.richtext.image.caption.label')"
-        class="absolute right-1.5 bottom-1.5 grid size-5.5 place-items-center rounded-full bg-neutral-950/60 text-white/90 opacity-0 backdrop-blur-xs transition-[opacity,background-color] duration-150 group-hover/item:opacity-100 hover:bg-neutral-950/85 hover:text-white"
-        @pointerdown.stop
-        @mousedown.prevent.stop
-        @click.stop="beginEdit"
-      >
-        <PenLine class="size-2.5" :stroke-width="2" />
-      </button>
+        <button
+          v-if="!isRichCaption && !plainCaption && !editing"
+          type="button"
+          :aria-label="t('spaces.richtext.image.caption.label')"
+          :title="t('spaces.richtext.image.caption.label')"
+          class="grid size-5 place-items-center rounded-full transition-colors hover:bg-white/18 hover:text-white"
+          @click.stop="beginEdit"
+        >
+          <PenLine class="pointer-events-none size-2.5" :stroke-width="2" />
+        </button>
+        <button
+          type="button"
+          :aria-label="t('common.delete')"
+          :title="t('common.delete')"
+          class="grid size-5 place-items-center rounded-full transition-colors hover:bg-red-500/90 hover:text-white"
+          @click.stop="emit('remove')"
+        >
+          <X class="pointer-events-none size-3" :stroke-width="2" />
+        </button>
+      </div>
     </div>
 
     <SpaceTiptapImageGroupCaption

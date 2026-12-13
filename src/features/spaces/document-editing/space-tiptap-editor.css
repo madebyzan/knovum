@@ -143,7 +143,7 @@
   word-break: break-word;
 }
 :deep(.space-tiptap-prose .tableWrapper) {
-  margin-block: 0.95em;
+  margin-block: 1.5em;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -154,13 +154,14 @@
 :deep(.space-tiptap-prose.resize-cursor),
 :deep(.space-tiptap-prose .resize-cursor) {
   cursor: col-resize;
+  user-select: none;
 }
 :deep(.space-tiptap-prose .column-resize-handle) {
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
+  top: -1px;
+  right: -2px;
+  bottom: -2px;
+  z-index: 25;
   width: 3px;
   background: var(--color-fg-accent);
   pointer-events: none;
@@ -171,32 +172,52 @@
   border-collapse: collapse;
   border-style: hidden;
   table-layout: fixed;
-  font-size: 0.9rem;
+  font-size: 0.8875rem;
+  line-height: 1.55;
 }
 :deep(.space-tiptap-prose th),
 :deep(.space-tiptap-prose td) {
   position: relative;
-  min-width: 72px;
+  min-width: 80px;
   border: 1px solid var(--color-stroke-default);
-  padding: 0.48rem 0.7rem;
+  padding: 0.52rem 0.78rem;
   vertical-align: top;
   overflow-wrap: break-word;
   word-break: break-word;
+  transition: background-color 100ms ease;
 }
 :deep(.space-tiptap-prose th > p),
 :deep(.space-tiptap-prose td > p) {
   margin: 0;
 }
 :deep(.space-tiptap-prose th) {
-  background: var(--color-surface-muted);
+  background: color-mix(in oklab, var(--color-surface-muted) 80%, transparent);
   font-weight: 600;
+  color: var(--color-fg-primary);
   text-align: left;
 }
 :deep(.space-tiptap-prose .selectedCell::after) {
   position: absolute;
   inset: 0;
-  background: var(--color-surface-selected);
+  z-index: 10;
+  background: color-mix(in oklab, var(--color-fg-accent) 10%, transparent);
   content: "";
+  pointer-events: none;
+}
+:deep(.space-tiptap-prose .selectedCell ::selection) {
+  background: transparent;
+}
+:deep(.space-tiptap-prose .space-slash-pill) {
+  display: inline-flex;
+  align-items: baseline;
+  border-radius: 0.4rem;
+  background: var(--color-surface-control);
+  padding: 0.04em 0.36em;
+  box-shadow: 0 0 0 1px var(--color-stroke-divider);
+}
+:deep(.space-tiptap-prose .space-slash-pill[data-empty="true"]::after) {
+  content: attr(data-placeholder);
+  color: var(--color-fg-tertiary);
   pointer-events: none;
 }
 :deep(.space-tiptap-prose p.is-empty::before),
@@ -274,7 +295,8 @@
 :deep(.space-tiptap-prose .ui-citation + .grounded-citation-source + .ui-citation) {
   margin-inline-start: 0.0625rem;
 }
-:deep(.space-tiptap-prose .space-callout-body > * + *) {
+:deep(.space-tiptap-prose .space-callout-body > * + *),
+:deep(.space-tiptap-prose .space-toggle-body > * + *) {
   margin-top: 0.4em;
 }
 :deep(.space-tiptap-prose mark) {

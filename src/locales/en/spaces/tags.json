@@ -2,5 +2,8 @@
   "title": "Tags",
   "selectionHint": "Select canvas nodes to manage tags.",
   "add": "Add tag",
-  "remove": "Remove tag {tag}"
+  "remove": "Remove tag {tag}",
+  "addPlaceholder": "Add tags…",
+  "addAnother": "Add another…",
+  "topTags": "Top tags"
 }

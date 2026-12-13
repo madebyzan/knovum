@@ -10,6 +10,8 @@ const IMAGE_GROUP_LAYOUTS = [
 ] as const;
 export type ImageGroupLayout = (typeof IMAGE_GROUP_LAYOUTS)[number];
 
+export type ImageGroupFit = "cover" | "contain";
+
 const IMAGE_GROUP_LAYOUT_SET = new Set<string>(IMAGE_GROUP_LAYOUTS);
 
 export function normalizeImageGroupLayout(value: unknown): ImageGroupLayout {
@@ -18,6 +20,14 @@ export function normalizeImageGroupLayout(value: unknown): ImageGroupLayout {
     if (IMAGE_GROUP_LAYOUT_SET.has(normalized)) return normalized as ImageGroupLayout;
   }
   return "auto";
+}
+
+export function normalizeImageGroupFit(value: unknown): ImageGroupFit {
+  return typeof value === "string" && value.trim().toLowerCase() === "contain" ? "contain" : "cover";
+}
+
+export function supportsImageGroupFit(layout: ImageGroupLayout): boolean {
+  return layout === "auto" || layout === "gallery" || layout === "cards";
 }
 
 export function isEditorialLayout(layout: ImageGroupLayout): boolean {

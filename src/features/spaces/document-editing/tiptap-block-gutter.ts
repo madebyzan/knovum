@@ -20,6 +20,7 @@ const LIST_BLOCK_TYPES = new Set(["bulletList", "orderedList", "taskList"]);
 
 function computeOpticalHandleTop(dom: HTMLElement, nodeType: string, top: number, height: number): number {
   if (nodeType === "horizontalRule") return Math.round(top + (height - HANDLE_HEIGHT) / 2);
+  if (nodeType === "toggleBlock") return Math.round(top + 2);
   if (BOX_BLOCK_TYPES.has(nodeType)) return Math.round(top + 8);
   const sample = LIST_BLOCK_TYPES.has(nodeType)
     ? (dom.querySelector<HTMLElement>("li > p, li > div, li") ?? dom)

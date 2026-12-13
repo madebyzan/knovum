@@ -1,6 +1,6 @@
 use pulldown_cmark::{Alignment as MarkdownAlignment, Event, Tag, TagEnd};
 
-use super::super::document::{Alignment, Block, Inline, Table};
+use super::super::document::{Alignment, Block, Table, TableCell};
 use super::Reader;
 
 impl Reader<'_> {
@@ -62,13 +62,13 @@ impl Reader<'_> {
         end: TagEnd,
         columns: usize,
         depth: usize,
-    ) -> Result<Vec<Vec<Inline>>, String> {
+    ) -> Result<Vec<TableCell>, String> {
         Self::check_depth(depth)?;
         let mut cells = Vec::new();
         while let Some(event) = self.next()? {
             match event {
                 Event::Start(Tag::TableCell) => {
-                    cells.push(self.inlines(TagEnd::TableCell, depth + 1)?);
+                    cells.push(self.table_cell(depth + 1)?);
                 }
                 Event::End(tag) if tag == end && cells.len() == columns => return Ok(cells),
                 _ => return Err("Invalid Markdown table row".into()),

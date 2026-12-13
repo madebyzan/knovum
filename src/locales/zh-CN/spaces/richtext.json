@@ -146,7 +146,9 @@
       "alignTop": "顶部对齐",
       "alignCenter": "居中对齐",
       "replaceImage": "更换图片",
-      "resizeSplit": "拖动调整图文比例"
+      "resizeSplit": "拖动调整图文比例",
+      "fitContain": "完整显示（不裁切）",
+      "fitCover": "填充裁切"
     }
   },
   "link": {
@@ -182,7 +184,36 @@
     "deleteColumn": "删除当前列",
     "toggleHeaderRow": "切换表头行",
     "mergeCells": "合并单元格",
-    "splitCell": "拆分单元格"
+    "splitCell": "拆分单元格",
+    "rowActions": "行操作",
+    "columnActions": "列操作",
+    "cellActions": "选区操作",
+    "toggleHeaderColumn": "表头列",
+    "moveRowUp": "上移此行",
+    "moveRowDown": "下移此行",
+    "moveColumnLeft": "左移此列",
+    "moveColumnRight": "右移此列",
+    "sortRowAsc": "行排序 A–Z",
+    "sortRowDesc": "行排序 Z–A",
+    "sortColumnAsc": "列排序 A–Z",
+    "sortColumnDesc": "列排序 Z–A",
+    "color": "背景色",
+    "clearColor": "清除颜色",
+    "alignment": "对齐方式",
+    "clearContents": "清空内容",
+    "duplicateRow": "复制行",
+    "duplicateColumn": "复制列",
+    "clearRowContents": "清空行内容",
+    "clearColumnContents": "清空列内容",
+    "tones": {
+      "gray": "灰色",
+      "yellow": "黄色",
+      "green": "绿色",
+      "blue": "蓝色",
+      "purple": "紫色",
+      "pink": "粉色",
+      "red": "红色"
+    }
   },
   "statistics": {
     "words": "{count} 字词",
@@ -268,8 +299,18 @@
       },
       "mermaid": {
         "description": "实时渲染流程图、时序图或架构图"
+      },
+      "emoji": {
+        "description": "插入 Emoji 表情"
+      },
+      "toc": {
+        "description": "插入自动同步的文档目录"
+      },
+      "toggle": {
+        "description": "可展开收起的内容区块"
       }
-    }
+    },
+    "filterPlaceholder": "筛选…"
   },
   "blockMenu": {
     "trigger": "拖拽排序或点击打开块操作",
@@ -335,5 +376,23 @@
       "createNote": "新建笔记",
       "unlink": "取消链接"
     }
+  },
+  "emoji": {
+    "title": "表情",
+    "empty": "没有匹配的表情"
+  },
+  "toc": {
+    "title": "目录",
+    "empty": "添加标题后将自动生成文档目录。"
+  },
+  "toggle": {
+    "title": "折叠块",
+    "placeholder": "输入折叠标题…"
+  },
+  "colorMenu": {
+    "title": "文字与背景颜色",
+    "text": "文字颜色",
+    "background": "背景高亮",
+    "default": "默认"
   }
 }

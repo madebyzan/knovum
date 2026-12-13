@@ -1,6 +1,7 @@
 import type { MarkdownIt, StateBlock, StateCore, StateInline } from "markdown-it";
 
 import { registerEditorialSplitMarkdownPlugin } from "./markdown-editorial-split";
+import { registerExtendedMarkdownBlocks } from "./markdown-extended-blocks";
 import { registerImageGroupMarkdownPlugin } from "./markdown-image-groups";
 import { renderMarkdownMediaHtml } from "./markdown-media";
 
@@ -146,7 +147,7 @@ function transformTaskLists(state: StateCore) {
   }
 }
 
-/** Registers KaTeX math (`$...$` / `$$...$$`), GFM callout (`> [!NOTE]`), and task lists on markdown-it. */
+/** Registers KaTeX math (`$...$` / `$$...$$`), GFM callout (`> [!NOTE]`), task lists, and extended blocks on markdown-it. */
 export function registerRichMarkdownPlugins(md: MarkdownIt): void {
   md.block.ruler.before("fence", "math_block", parseBlockMath, {
     alt: ["paragraph", "reference", "blockquote", "list"],
@@ -154,6 +155,7 @@ export function registerRichMarkdownPlugins(md: MarkdownIt): void {
   md.inline.ruler.before("escape", "math_inline", parseInlineMath);
   md.core.ruler.after("inline", "gfm_callouts", transformCallouts);
   md.core.ruler.after("gfm_callouts", "gfm_task_lists", transformTaskLists);
+  registerExtendedMarkdownBlocks(md);
   registerEditorialSplitMarkdownPlugin(md);
   registerImageGroupMarkdownPlugin(md);
 

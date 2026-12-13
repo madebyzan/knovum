@@ -83,7 +83,7 @@ function addBlockBelow() {
     <div
       v-if="activeBlock"
       :style="{ top: `${activeBlock.handleTop}px` }"
-      class="absolute -left-13 z-10 flex items-center gap-0.5 pr-2 select-none"
+      class="absolute -left-[66px] z-10 flex items-center gap-0.5 pr-2 select-none"
       :class="dragging && 'pointer-events-none opacity-0'"
     >
       <button

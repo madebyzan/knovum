@@ -3,7 +3,6 @@ import { Highlight } from "@tiptap/extension-highlight";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { Subscript } from "@tiptap/extension-subscript";
 import { Superscript } from "@tiptap/extension-superscript";
-import { TableKit } from "@tiptap/extension-table";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { Color, FontSize, TextStyle } from "@tiptap/extension-text-style";
 import { Typography } from "@tiptap/extension-typography";
@@ -17,6 +16,9 @@ import { createEditorialSplitExtension } from "./tiptap-editorial-split";
 import { createImageGroupExtension } from "./tiptap-image-group";
 import { createSpaceImageExtension } from "./tiptap-images";
 import { createSpaceMathExtensions, type MathEditTarget } from "./tiptap-math";
+import { createSpaceTableExtensions } from "./tiptap-table-schema";
+import { createTableOfContentsExtension } from "./tiptap-toc";
+import { createToggleBlockExtension } from "./tiptap-toggle";
 import { createWikiLinkExtension, type WikiLinkSchemaResolvers } from "./tiptap-wikilink";
 
 export interface SpaceTiptapNodeViews {
@@ -25,6 +27,8 @@ export interface SpaceTiptapNodeViews {
   readonly editorialSplit?: Component;
   readonly image?: Component;
   readonly imageGroup?: Component;
+  readonly tableOfContents?: Component;
+  readonly toggleBlock?: Component;
   readonly wikiLink?: Component;
 }
 
@@ -41,6 +45,20 @@ export interface RichTextSchemaOptions {
  * Shared rich-text schema across the document tab editor, canvas inline editor, and canvas HTML
  * preview renderer so content saved in any surface always round-trips through every other surface.
  */
+function createInteractiveBlockExtensions(options: RichTextSchemaOptions) {
+  const { interactiveSurface, nodeViews } = options;
+  return [
+    createSpaceCodeBlockExtension(interactiveSurface, nodeViews?.codeBlock),
+    createCalloutExtension(interactiveSurface, nodeViews?.callout),
+    createToggleBlockExtension(interactiveSurface, nodeViews?.toggleBlock),
+    createSpaceImageExtension(interactiveSurface, nodeViews?.image),
+    createEditorialSplitExtension(interactiveSurface, nodeViews?.editorialSplit),
+    createImageGroupExtension(interactiveSurface, nodeViews?.imageGroup),
+    createTableOfContentsExtension(interactiveSurface, nodeViews?.tableOfContents),
+    createWikiLinkExtension(interactiveSurface, nodeViews?.wikiLink, options.wikiLinkResolvers),
+  ];
+}
+
 export function createRichTextSchemaExtensions(options: RichTextSchemaOptions) {
   return [
     StarterKit.configure({
@@ -49,8 +67,7 @@ export function createRichTextSchemaExtensions(options: RichTextSchemaOptions) {
       heading: { levels: [1, 2, 3, 4, 5, 6] },
       link: { openOnClick: false, defaultProtocol: "https" },
     }),
-    createSpaceCodeBlockExtension(options.interactiveSurface, options.nodeViews?.codeBlock),
-    createCalloutExtension(options.interactiveSurface, options.nodeViews?.callout),
+    ...createInteractiveBlockExtensions(options),
     ...createSpaceMathExtensions(
       options.interactiveSurface ? options.onEditMath : undefined,
       options.mathPlaceholders,
@@ -58,14 +75,6 @@ export function createRichTextSchemaExtensions(options: RichTextSchemaOptions) {
     TaskList,
     TaskItem.configure({ nested: true }),
     Highlight.configure({ multicolor: true }),
-    createSpaceImageExtension(options.interactiveSurface, options.nodeViews?.image),
-    createEditorialSplitExtension(options.interactiveSurface, options.nodeViews?.editorialSplit),
-    createImageGroupExtension(options.interactiveSurface, options.nodeViews?.imageGroup),
-    createWikiLinkExtension(
-      options.interactiveSurface,
-      options.nodeViews?.wikiLink,
-      options.wikiLinkResolvers,
-    ),
     Subscript,
     Superscript,
     TextStyle,
@@ -73,11 +82,7 @@ export function createRichTextSchemaExtensions(options: RichTextSchemaOptions) {
     FontSize,
     TextAlign.configure({ types: ["heading", "paragraph"] }),
     Typography,
-    TableKit.configure(
-      options.interactiveSurface
-        ? { table: { resizable: true, lastColumnResizable: false, cellMinWidth: 72 } }
-        : {},
-    ),
+    ...createSpaceTableExtensions(options.interactiveSurface),
   ];
 }
 

@@ -4,8 +4,10 @@ import { VueNodeViewRenderer } from "@tiptap/vue-3";
 import type { Component } from "vue";
 
 import {
+  normalizeImageGroupFit,
   normalizeImageGroupLayout,
   resolveImageGroupColumns,
+  type ImageGroupFit,
   type ImageGroupLayout,
 } from "../../../shared/rich-content/image-group-layout";
 import { formatDirectiveAttrs, matchDirectiveBlock } from "../../../shared/rich-content/markdown-directives";
@@ -58,6 +60,14 @@ export function createImageGroupExtension(interactive: boolean, nodeView?: Compo
           default: "auto",
           parseHTML: (element) => normalizeImageGroupLayout(element.getAttribute("data-layout")),
           renderHTML: (attributes) => ({ "data-layout": normalizeImageGroupLayout(attributes.layout) }),
+        },
+        fit: {
+          default: "cover" as ImageGroupFit,
+          parseHTML: (element) => normalizeImageGroupFit(element.getAttribute("data-fit")),
+          renderHTML: (attributes) => {
+            const fit = normalizeImageGroupFit(attributes.fit);
+            return fit === "contain" ? { "data-fit": fit } : {};
+          },
         },
       };
     },
@@ -133,24 +143,30 @@ export function createImageGroupExtension(interactive: boolean, nodeView?: Compo
         const matched = matchDirectiveBlock(src, "gallery");
         if (!matched) return undefined;
         const layout = normalizeImageGroupLayout(matched.attrs.layout ?? "gallery");
+        const fit = normalizeImageGroupFit(matched.attrs.fit);
         const tokens = lexer.blockTokens(matched.body);
-        return { type: "imageGroup", raw: matched.raw, layout, tokens } as MarkdownToken;
+        return { type: "imageGroup", raw: matched.raw, layout, fit, tokens } as MarkdownToken;
       },
     },
 
     parseMarkdown(token, helpers) {
-      const layout = normalizeImageGroupLayout((token as MarkdownToken & { layout?: unknown }).layout);
+      const typed = token as MarkdownToken & { layout?: unknown; fit?: unknown };
+      const layout = normalizeImageGroupLayout(typed.layout);
+      const fit = normalizeImageGroupFit(typed.fit);
       const parsed = helpers.parseChildren(token.tokens ?? []);
       const images = extractImageJsonNodes(parsed);
       if (!images.length) return helpers.createNode("paragraph");
-      return helpers.createNode("imageGroup", { layout }, images);
+      return helpers.createNode("imageGroup", { layout, fit }, images);
     },
 
     renderMarkdown(node: JSONContent, helpers) {
       const layout = normalizeImageGroupLayout(node.attrs?.layout);
+      const fit = normalizeImageGroupFit(node.attrs?.fit);
       const body = helpers.renderChildren(node.content ?? [], "\n\n").trim();
-      if (layout === "auto") return body;
-      const attrSuffix = formatDirectiveAttrs({ layout });
+      if (layout === "auto" && fit === "cover") return body;
+      const attrs: Record<string, string> = { layout };
+      if (fit === "contain") attrs.fit = fit;
+      const attrSuffix = formatDirectiveAttrs(attrs);
       return `:::gallery${attrSuffix}\n${body}\n:::`;
     },
 

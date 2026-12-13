@@ -103,6 +103,18 @@ function scrollToHeading(id: string) {
   const el = proseRef.value?.querySelectorAll<HTMLElement>("h1, h2, h3, h4").item(Number(id));
   outlineAnchor.scrollTo(id, el);
 }
+function onProseClick(event: MouseEvent) {
+  const link =
+    event.target instanceof Element
+      ? event.target.closest<HTMLAnchorElement>("a.ui-toc-link[href^='#']")
+      : null;
+  if (!link || !proseRef.value) return;
+  event.preventDefault();
+  const targetId = decodeURIComponent(link.getAttribute("href")?.slice(1) ?? "");
+  const headings = proseRef.value.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6");
+  const target = Array.from(headings).find((el) => el.id === targetId);
+  target?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 function openResolvedWikiLink(target: SpaceCanvasNode | undefined) {
   if (!target) return;
   if (navigateReader) {
@@ -208,6 +220,7 @@ watch(
             data-reader-prose
             class="reader-prose select-text"
             :style="typography.proseStyle.value"
+            @click="onProseClick"
             @pointerover="readingCitations.hover.onBodyPointerOver"
             @pointerout="readingCitations.hover.onBodyPointerOut"
           >

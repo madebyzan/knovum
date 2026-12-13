@@ -1,24 +1,41 @@
 <script setup lang="ts">
-import { ArrowLeftRight, ImagePlus, SplitSquareVertical } from "@lucide/vue";
-import { computed } from "vue";
+import {
+  ArrowLeftRight,
+  Check,
+  ChevronDown,
+  ImagePlus,
+  Maximize2,
+  Minimize2,
+  SplitSquareVertical,
+} from "@lucide/vue";
+import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
+import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { isEditorialLayout, type ImageGroupLayout } from "../../../../shared/rich-content/image-group-layout";
+import {
+  isEditorialLayout,
+  supportsImageGroupFit,
+  type ImageGroupFit,
+  type ImageGroupLayout,
+} from "../../../../shared/rich-content/image-group-layout";
 import SpaceTiptapImageLayoutIcon from "./SpaceTiptapImageLayoutIcon.vue";
 
 const props = defineProps<{
   layout: ImageGroupLayout;
+  fit: ImageGroupFit;
   imageCount: number;
   visible: boolean;
 }>();
 
 const emit = defineEmits<{
   setLayout: [layout: ImageGroupLayout];
+  toggleFit: [];
   addImages: [];
   splitGroup: [];
 }>();
 
 const { t } = useI18n();
+const menuOpen = shallowRef(false);
 
 const LAYOUT_OPTIONS: ReadonlyArray<{
   readonly id: ImageGroupLayout;
@@ -35,13 +52,23 @@ const LAYOUT_OPTIONS: ReadonlyArray<{
 ];
 
 const isEditorial = computed(() => isEditorialLayout(props.layout));
+const canToggleFit = computed(() => supportsImageGroupFit(props.layout));
+const activeOption = computed(
+  () =>
+    LAYOUT_OPTIONS.find((option) =>
+      option.id === "media-left" ? isEditorial.value : option.id === props.layout,
+    ) ?? LAYOUT_OPTIONS[0]!,
+);
+const activeIconKind = computed(() =>
+  props.layout === "media-right" ? "media-right" : activeOption.value.id,
+);
 
 function isOptionActive(id: ImageGroupLayout): boolean {
-  if (id === "media-left") return isEditorial.value;
-  return props.layout === id;
+  return id === "media-left" ? isEditorial.value : props.layout === id;
 }
 
 function selectOption(id: ImageGroupLayout) {
+  menuOpen.value = false;
   if (id === "media-left" && isEditorial.value) return;
   emit("setLayout", id);
 }
@@ -56,65 +83,121 @@ function flipEditorialSide() {
     contenteditable="false"
     data-image-group-interactive
     data-testid="image-group-bar"
-    class="absolute inset-x-0 -top-9.5 z-20 flex items-center justify-between gap-2 pb-2 transition-opacity duration-150 ease-standard"
+    class="absolute top-2.5 right-2.5 z-20 transform-gpu transition-opacity duration-150 ease-standard [backface-visibility:hidden]"
     :class="
-      visible
+      visible || menuOpen
         ? 'pointer-events-auto opacity-100'
         : 'pointer-events-none opacity-0 group-hover/img-group:pointer-events-auto group-hover/img-group:opacity-100'
     "
   >
     <div
-      class="inline-flex items-center gap-0.5 rounded-lg border border-stroke-strong bg-surface-overlay p-0.5 whitespace-nowrap shadow-popover"
+      class="inline-flex transform-gpu items-center gap-0.5 rounded-lg border border-white/12 bg-neutral-950/76 p-0.5 text-white/90 shadow-lg backdrop-blur-md [backface-visibility:hidden]"
     >
-      <button
-        v-for="option in LAYOUT_OPTIONS"
-        :key="option.id"
-        type="button"
-        :data-testid="`image-group-layout-${option.id}`"
-        :disabled="Boolean(option.minImages && imageCount < option.minImages)"
-        class="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md px-2 text-caption-sm font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-40"
-        :class="
-          isOptionActive(option.id)
-            ? 'bg-surface-selected text-fg-primary'
-            : 'text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
-        "
-        @mousedown.prevent.stop
-        @click.stop="selectOption(option.id)"
-      >
-        <SpaceTiptapImageLayoutIcon
-          :kind="option.id === 'media-left' && layout === 'media-right' ? 'media-right' : option.id"
-          class="size-3.5 shrink-0"
-        />
-        <span>{{ t(option.labelKey) }}</span>
-      </button>
-    </div>
+      <PopoverRoot v-model:open="menuOpen">
+        <PopoverTrigger as-child>
+          <button
+            type="button"
+            data-testid="image-group-layout-trigger"
+            class="inline-flex h-6 items-center gap-1 rounded-md px-2 text-caption-sm font-medium whitespace-nowrap text-white/90 transition-colors hover:bg-white/14 hover:text-white"
+            @mousedown.prevent.stop
+          >
+            <SpaceTiptapImageLayoutIcon :kind="activeIconKind" class="size-3.5 shrink-0" />
+            <span>{{ t(activeOption.labelKey) }}</span>
+            <ChevronDown class="pointer-events-none size-3 shrink-0 opacity-70" :stroke-width="1.8" />
+          </button>
+        </PopoverTrigger>
+        <PopoverPortal>
+          <PopoverContent
+            side="bottom"
+            align="end"
+            :side-offset="6"
+            :collision-padding="10"
+            data-image-group-interactive
+            class="z-50 min-w-36 rounded-xl border border-stroke-strong bg-surface-overlay p-1 shadow-popover outline-none"
+            @open-auto-focus.prevent
+          >
+            <button
+              v-for="option in LAYOUT_OPTIONS"
+              :key="option.id"
+              type="button"
+              :data-testid="`image-group-layout-${option.id}`"
+              :disabled="Boolean(option.minImages && imageCount < option.minImages)"
+              class="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-caption font-medium transition-colors disabled:pointer-events-none disabled:opacity-40"
+              :class="
+                isOptionActive(option.id)
+                  ? 'bg-surface-selected text-fg-primary'
+                  : 'text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
+              "
+              @mousedown.prevent.stop
+              @click.stop="selectOption(option.id)"
+            >
+              <span class="inline-flex items-center gap-2">
+                <SpaceTiptapImageLayoutIcon
+                  :kind="option.id === 'media-left' && layout === 'media-right' ? 'media-right' : option.id"
+                  class="size-3.5 shrink-0"
+                />
+                <span>{{ t(option.labelKey) }}</span>
+              </span>
+              <Check
+                v-if="isOptionActive(option.id)"
+                class="pointer-events-none size-3.5 shrink-0 text-fg-accent"
+                :stroke-width="2"
+              />
+            </button>
+          </PopoverContent>
+        </PopoverPortal>
+      </PopoverRoot>
 
-    <div
-      class="inline-flex items-center gap-0.5 rounded-lg border border-stroke-strong bg-surface-overlay p-0.5 shadow-popover"
-    >
+      <span class="mx-0.5 h-3.5 w-px bg-white/16" />
+
+      <button
+        v-if="canToggleFit"
+        type="button"
+        data-testid="image-group-fit"
+        :title="
+          fit === 'contain'
+            ? t('spaces.richtext.image.group.fitCover')
+            : t('spaces.richtext.image.group.fitContain')
+        "
+        :aria-label="
+          fit === 'contain'
+            ? t('spaces.richtext.image.group.fitCover')
+            : t('spaces.richtext.image.group.fitContain')
+        "
+        class="grid size-6 place-items-center rounded-md transition-colors hover:bg-white/14 hover:text-white"
+        :class="fit === 'contain' ? 'bg-white/18 text-white' : 'text-white/80'"
+        @mousedown.prevent.stop
+        @click.stop="emit('toggleFit')"
+      >
+        <Maximize2 v-if="fit === 'contain'" class="pointer-events-none size-3.5" :stroke-width="1.7" />
+        <Minimize2 v-else class="pointer-events-none size-3.5" :stroke-width="1.7" />
+      </button>
+
       <button
         v-if="isEditorial"
         type="button"
         data-testid="image-group-flip"
         :title="t('spaces.richtext.image.group.flipSide')"
         :aria-label="t('spaces.richtext.image.group.flipSide')"
-        class="grid size-6 place-items-center rounded-md text-fg-secondary transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
+        class="grid size-6 place-items-center rounded-md text-white/80 transition-colors hover:bg-white/14 hover:text-white"
         @mousedown.prevent.stop
         @click.stop="flipEditorialSide"
       >
-        <ArrowLeftRight class="size-3.5" :stroke-width="1.65" />
+        <ArrowLeftRight class="pointer-events-none size-3.5" :stroke-width="1.7" />
       </button>
+
       <button
         type="button"
         data-testid="image-group-add"
         :title="t('spaces.richtext.image.group.addImage')"
         :aria-label="t('spaces.richtext.image.group.addImage')"
-        class="grid size-6 place-items-center rounded-md text-fg-secondary transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
+        class="grid size-6 place-items-center rounded-md text-white/80 transition-colors hover:bg-white/14 hover:text-white"
         @mousedown.prevent.stop
         @click.stop="emit('addImages')"
       >
-        <ImagePlus class="size-3.5" :stroke-width="1.65" />
+        <ImagePlus class="pointer-events-none size-3.5" :stroke-width="1.7" />
       </button>
+
       <button
         type="button"
         data-testid="image-group-split"
@@ -128,11 +211,11 @@ function flipEditorialSide() {
             ? t('spaces.richtext.image.group.unwrapSingle')
             : t('spaces.richtext.image.group.split')
         "
-        class="grid size-6 place-items-center rounded-md text-fg-secondary transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
+        class="grid size-6 place-items-center rounded-md text-white/80 transition-colors hover:bg-white/14 hover:text-white"
         @mousedown.prevent.stop
         @click.stop="emit('splitGroup')"
       >
-        <SplitSquareVertical class="size-3.5" :stroke-width="1.65" />
+        <SplitSquareVertical class="pointer-events-none size-3.5" :stroke-width="1.7" />
       </button>
     </div>
   </div>

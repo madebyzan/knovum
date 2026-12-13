@@ -146,7 +146,9 @@
       "alignTop": "Alinhar ao topo",
       "alignCenter": "Centralizar",
       "replaceImage": "Substituir imagem",
-      "resizeSplit": "Arraste para ajustar a largura"
+      "resizeSplit": "Arraste para ajustar a largura",
+      "fitContain": "Mostrar imagem inteira",
+      "fitCover": "Preencher quadro"
     }
   },
   "link": {
@@ -182,7 +184,36 @@
     "deleteColumn": "Excluir coluna",
     "toggleHeaderRow": "Alternar linha de cabeçalho",
     "mergeCells": "Mesclar células",
-    "splitCell": "Dividir célula"
+    "splitCell": "Dividir célula",
+    "rowActions": "Row actions",
+    "columnActions": "Column actions",
+    "cellActions": "Selection actions",
+    "toggleHeaderColumn": "Header column",
+    "moveRowUp": "Move row up",
+    "moveRowDown": "Move row down",
+    "moveColumnLeft": "Move column left",
+    "moveColumnRight": "Move column right",
+    "sortRowAsc": "Sort row A–Z",
+    "sortRowDesc": "Sort row Z–A",
+    "sortColumnAsc": "Sort column A–Z",
+    "sortColumnDesc": "Sort column Z–A",
+    "color": "Color",
+    "clearColor": "Clear color",
+    "alignment": "Alignment",
+    "clearContents": "Clear contents",
+    "duplicateRow": "Duplicar linha",
+    "duplicateColumn": "Duplicar coluna",
+    "clearRowContents": "Limpar conteúdo da linha",
+    "clearColumnContents": "Limpar conteúdo da coluna",
+    "tones": {
+      "gray": "Cinza",
+      "yellow": "Amarelo",
+      "green": "Verde",
+      "blue": "Azul",
+      "purple": "Roxo",
+      "pink": "Rosa",
+      "red": "Vermelho"
+    }
   },
   "statistics": {
     "words": "{count} palavra | {count} palavras",
@@ -268,8 +299,18 @@
       },
       "mermaid": {
         "description": "Fluxograma, sequência ou diagrama de arquitetura"
+      },
+      "emoji": {
+        "description": "Insert an emoji"
+      },
+      "toc": {
+        "description": "Insert a live table of contents"
+      },
+      "toggle": {
+        "description": "Seção recolhível para detalhes"
       }
-    }
+    },
+    "filterPlaceholder": "Filter…"
   },
   "blockMenu": {
     "trigger": "Arraste para mover ou clique para ações",
@@ -335,5 +376,23 @@
       "createNote": "Criar nota",
       "unlink": "Desvincular"
     }
+  },
+  "emoji": {
+    "title": "Emoji",
+    "empty": "No matching emojis"
+  },
+  "toc": {
+    "title": "Table of contents",
+    "empty": "Add headings to generate a table of contents."
+  },
+  "toggle": {
+    "title": "Bloco recolhível",
+    "placeholder": "Título do bloco…"
+  },
+  "colorMenu": {
+    "title": "Cor do texto e fundo",
+    "text": "Cor do texto",
+    "background": "Fundo",
+    "default": "Padrão"
   }
 }

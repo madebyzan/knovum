@@ -1,7 +1,7 @@
-use office_oxide::ir::{Element, InlineContent, TextSpan};
+use office_oxide::ir::{Element, InlineContent, TextSpan, UnderlineStyle, VerticalAlign};
 
 use super::super::{
-    document::{Inline, CITATION_LINK_PREFIX},
+    document::{Inline, CITATION_LINK_PREFIX, DEFAULT_HIGHLIGHT_RGB},
     images::Images,
 };
 
@@ -11,6 +11,52 @@ pub(super) fn text(content: &[Inline]) -> Result<Vec<InlineContent>, String> {
     Ok(output)
 }
 
+fn apply_container_mark<'a>(
+    inline: &'a Inline,
+    span: &mut TextSpan,
+) -> Result<Option<&'a [Inline]>, String> {
+    match inline {
+        Inline::Strong(children) => {
+            span.bold = true;
+            Ok(Some(children))
+        }
+        Inline::Emphasis(children) => {
+            span.italic = true;
+            Ok(Some(children))
+        }
+        Inline::Strike(children) => {
+            span.strikethrough = true;
+            Ok(Some(children))
+        }
+        Inline::Underline(children) => {
+            span.underline = Some(UnderlineStyle::Single);
+            Ok(Some(children))
+        }
+        Inline::Highlight { color, content } => {
+            span.highlight = Some(color.unwrap_or(DEFAULT_HIGHLIGHT_RGB));
+            Ok(Some(content))
+        }
+        Inline::Color { rgb, content } => {
+            span.color = Some(*rgb);
+            Ok(Some(content))
+        }
+        Inline::Subscript(children) => {
+            span.vertical_align = Some(VerticalAlign::Subscript);
+            Ok(Some(children))
+        }
+        Inline::Superscript(children) => {
+            span.vertical_align = Some(VerticalAlign::Superscript);
+            Ok(Some(children))
+        }
+        Inline::Link { url, content } => {
+            super::super::links::validate(url)?;
+            span.hyperlink = Some(url.clone());
+            Ok(Some(content))
+        }
+        _ => Ok(None),
+    }
+}
+
 fn flatten(
     content: &[Inline],
     marks: &TextSpan,
@@ -18,24 +64,11 @@ fn flatten(
 ) -> Result<(), String> {
     for inline in content {
         let mut span = marks.clone();
+        if let Some(children) = apply_container_mark(inline, &mut span)? {
+            flatten(children, &span, output)?;
+            continue;
+        }
         match inline {
-            Inline::Strong(children) => {
-                span.bold = true;
-                flatten(children, &span, output)?;
-            }
-            Inline::Emphasis(children) => {
-                span.italic = true;
-                flatten(children, &span, output)?;
-            }
-            Inline::Strike(children) => {
-                span.strikethrough = true;
-                flatten(children, &span, output)?;
-            }
-            Inline::Link { url, content } => {
-                super::super::links::validate(url)?;
-                span.hyperlink = Some(url.clone());
-                flatten(content, &span, output)?;
-            }
             Inline::HardBreak => output.push(InlineContent::LineBreak),
             Inline::Math(latex) | Inline::DisplayMath(latex) => {
                 output.extend(super::super::math::to_ir_spans(latex, &span));
@@ -95,24 +128,11 @@ fn segments(
 ) -> Result<(), String> {
     for inline in content {
         let mut span = marks.clone();
+        if let Some(children) = apply_container_mark(inline, &mut span)? {
+            segments(children, &span, images, pending, output)?;
+            continue;
+        }
         match inline {
-            Inline::Strong(children) => {
-                span.bold = true;
-                segments(children, &span, images, pending, output)?;
-            }
-            Inline::Emphasis(children) => {
-                span.italic = true;
-                segments(children, &span, images, pending, output)?;
-            }
-            Inline::Strike(children) => {
-                span.strikethrough = true;
-                segments(children, &span, images, pending, output)?;
-            }
-            Inline::Link { url, content } => {
-                super::super::links::validate(url)?;
-                span.hyperlink = Some(url.clone());
-                segments(content, &span, images, pending, output)?;
-            }
             Inline::Image { destination, alt } => {
                 if !pending.is_empty() {
                     output.push(super::ir::paragraph(std::mem::take(pending)));
@@ -145,6 +165,15 @@ pub(super) fn image_elements(content: &[Inline], images: &Images) -> Result<Vec<
             Inline::Strong(children)
             | Inline::Emphasis(children)
             | Inline::Strike(children)
+            | Inline::Underline(children)
+            | Inline::Highlight {
+                content: children, ..
+            }
+            | Inline::Color {
+                content: children, ..
+            }
+            | Inline::Subscript(children)
+            | Inline::Superscript(children)
             | Inline::Link {
                 content: children, ..
             } => elements.extend(image_elements(children, images)?),

@@ -161,24 +161,30 @@ it("provides active overlay scope visibility to child panes", async () => {
   });
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: "/settings", component: SettingsView }],
+    routes: [
+      {
+        path: "/settings",
+        component: SettingsView,
+        props: {
+          extensionsComponent: Consumer,
+          voiceLibraryComponent: Consumer,
+          returnToWorkspace: async () => {},
+        },
+      },
+    ],
   });
   await router.push("/settings?pane=extensions");
-  const archive = {
-    archivedSpaces: shallowRef([]),
-    loading: shallowRef(false),
-    reload: async () => {},
-    restoreSpace: async () => {},
-    permanentlyDeleteSpace: async () => {},
+  const archive: ArchiveSettingsContract = {
+    spaces: shallowRef([]),
+    initialize: async () => {},
+    restore: async () => {},
+    permanentlyDelete: async () => {},
+    permanentlyDeleteAll: async () => {},
   };
-  const wrapper = mount(SettingsView, {
-    props: {
-      extensionsComponent: Consumer,
-      voiceLibraryComponent: Consumer,
-      returnToWorkspace: async () => {},
-    },
+  const wrapper = mount(defineComponent({ template: "<router-view />" }), {
     global: { plugins: [createPinia(), i18n, router], provide: { [archiveSettingsKey as symbol]: archive } },
   });
   onTestFinished(() => wrapper.unmount());
+  await flushPromises();
   expect(scopeVisible?.value).toBe(true);
 });

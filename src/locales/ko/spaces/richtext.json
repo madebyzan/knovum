@@ -146,7 +146,9 @@
       "alignTop": "위쪽 정렬",
       "alignCenter": "가운데 정렬",
       "replaceImage": "이미지 교체",
-      "resizeSplit": "드래그하여 비율 조정"
+      "resizeSplit": "드래그하여 비율 조정",
+      "fitContain": "전체 표시 (자르기 없음)",
+      "fitCover": "프레임 채우기"
     }
   },
   "link": {
@@ -182,7 +184,36 @@
     "deleteColumn": "열 삭제",
     "toggleHeaderRow": "머리글 행 전환",
     "mergeCells": "셀 병합",
-    "splitCell": "셀 분할"
+    "splitCell": "셀 분할",
+    "rowActions": "행 작업",
+    "columnActions": "열 작업",
+    "cellActions": "선택 영역 작업",
+    "toggleHeaderColumn": "머리글 열",
+    "moveRowUp": "행 위로 이동",
+    "moveRowDown": "행 아래로 이동",
+    "moveColumnLeft": "열 왼쪽으로 이동",
+    "moveColumnRight": "열 오른쪽으로 이동",
+    "sortRowAsc": "행 오름차순 정렬",
+    "sortRowDesc": "행 내림차순 정렬",
+    "sortColumnAsc": "열 오름차순 정렬",
+    "sortColumnDesc": "열 내림차순 정렬",
+    "color": "색상",
+    "clearColor": "색상 지우기",
+    "alignment": "정렬",
+    "clearContents": "내용 지우기",
+    "duplicateRow": "행 복제",
+    "duplicateColumn": "열 복제",
+    "clearRowContents": "행 내용 지우기",
+    "clearColumnContents": "열 내용 지우기",
+    "tones": {
+      "gray": "회색",
+      "yellow": "노란색",
+      "green": "초록색",
+      "blue": "파란색",
+      "purple": "보라색",
+      "pink": "분홍색",
+      "red": "빨간색"
+    }
   },
   "statistics": {
     "words": "{count} 단어",
@@ -268,8 +299,18 @@
       },
       "mermaid": {
         "description": "순서도, 시퀀스 또는 아키텍처 다이어그램"
+      },
+      "emoji": {
+        "description": "이모지 삽입"
+      },
+      "toc": {
+        "description": "실시간 목차 삽입"
+      },
+      "toggle": {
+        "description": "접고 펼칠 수 있는 섹션"
       }
-    }
+    },
+    "filterPlaceholder": "필터…"
   },
   "blockMenu": {
     "trigger": "드래그하여 이동하거나 클릭하여 작업 열기",
@@ -335,5 +376,23 @@
       "createNote": "노트 만들기",
       "unlink": "링크 해제"
     }
+  },
+  "emoji": {
+    "title": "이모지",
+    "empty": "일치하는 이모지가 없습니다"
+  },
+  "toc": {
+    "title": "목차",
+    "empty": "제목을 추가하면 목차가 자동으로 생성됩니다."
+  },
+  "toggle": {
+    "title": "토글",
+    "placeholder": "토글 제목…"
+  },
+  "colorMenu": {
+    "title": "텍스트 및 배경 색상",
+    "text": "텍스트 색상",
+    "background": "배경색",
+    "default": "기본값"
   }
 }

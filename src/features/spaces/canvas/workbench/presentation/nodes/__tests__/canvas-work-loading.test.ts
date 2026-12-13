@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { createPinia, setActivePinia } from "pinia";
+import { createPinia, setActivePinia, type Pinia } from "pinia";
 import { beforeEach, describe, expect, it } from "vitest";
 import { shallowRef } from "vue";
 
@@ -42,14 +42,17 @@ function fileNode(overrides: Partial<SpaceFilePayload>): SpaceCanvasNode<SpaceFi
 }
 
 describe("canvas work and loading presentation", () => {
+  let pinia: Pinia;
+
   beforeEach(() => {
-    setActivePinia(createPinia());
+    pinia = createPinia();
+    setActivePinia(pinia);
   });
 
   it("uses quiet skeleton shimmer without a status pill while decoding or rasterizing an image", () => {
     const wrapper = mount(SpaceCanvasImageWorkOverlay, {
       props: { id: "img-1", data: imageData(), loadState: "loading", imageRect: undefined },
-      global: { plugins: [i18n] },
+      global: { plugins: [pinia, i18n] },
     });
 
     const state = wrapper.findComponent(SpaceCanvasProcessingState);
@@ -81,7 +84,7 @@ describe("canvas work and loading presentation", () => {
         loadState: "idle",
         imageRect: undefined,
       },
-      global: { plugins: [i18n] },
+      global: { plugins: [pinia, i18n] },
     });
 
     const state = wrapper.findComponent(SpaceCanvasProcessingState);
@@ -101,7 +104,7 @@ describe("canvas work and loading presentation", () => {
     const previewPolicy = canvasPreviewPolicy(100, 1);
 
     const global = {
-      plugins: [i18n],
+      plugins: [pinia, i18n],
       provide: { [enrichmentProjectionKey as symbol]: shallowRef([]) },
     };
     const pendingWrapper = mount(SpaceCanvasNodeContent, {

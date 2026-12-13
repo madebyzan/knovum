@@ -8,6 +8,7 @@ import { checkDesignTokens, loadDesignTokenIndex } from "./frontend/design-token
 import {
   checkDirectoryName,
   checkTestName,
+  checkTypeOnlyModelFile,
   checkTypeScriptName,
   checkVueName,
 } from "./frontend/module-naming.mjs";
@@ -62,6 +63,7 @@ function auditFile(ctx, siblingDirNames, full, entry) {
   if (isVue) checkVueName(entry.name, rel, ctx.violations);
 
   const source = fs.readFileSync(full, "utf8");
+  if (isTs) checkTypeOnlyModelFile(entry.name, rel, source, ctx.violations);
   if (isVue) {
     checkVueSfcSyntax(rel, source, ctx.violations);
     const nonBlank = countNonBlankLines(source);

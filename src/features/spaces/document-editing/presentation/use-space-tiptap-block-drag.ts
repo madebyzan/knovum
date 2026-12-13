@@ -12,7 +12,7 @@ import {
 } from "../tiptap-block-gutter";
 import { setBlockDragSource, setBlockMenuHighlight } from "../tiptap-block-highlight";
 
-export interface BlockDragGhost {
+interface BlockDragGhost {
   readonly x: number;
   readonly y: number;
   readonly label: string;
@@ -39,17 +39,21 @@ export function useSpaceTiptapBlockDrag(options: {
   let pendingHoverY = 0;
   let latestClientY = 0;
 
+  function resolveHoveredMetric(host: HTMLElement): TopLevelBlockMetric | null {
+    const rect = host.getBoundingClientRect();
+    const yInHost = pendingHoverY - rect.top;
+    if (yInHost < -4 || yInHost > rect.height + 4) return null;
+    return hitTestHoveredBlock(measureTopLevelBlocks(toValue(options.editor), host), yInHost);
+  }
+
   const hoverRaf = useRafFn(
     () => {
       if (isGutterSuppressed()) return hideHovered();
       const host = toValue(options.proseHost);
       if (!host) return;
-      const rect = host.getBoundingClientRect();
-      const yInHost = pendingHoverY - rect.top;
-      hovered.value =
-        yInHost < -4 || yInHost > rect.height + 4
-          ? null
-          : hitTestHoveredBlock(measureTopLevelBlocks(toValue(options.editor), host), yInHost);
+      const next = resolveHoveredMetric(host);
+      if (next?.pos === hovered.value?.pos && next?.handleTop === hovered.value?.handleTop) return;
+      hovered.value = next;
     },
     { immediate: false, once: true },
   );
@@ -143,7 +147,8 @@ export function useSpaceTiptapBlockDrag(options: {
       menuOpen.value ||
       dragging.value ||
       !ed.isEditable ||
-      !ed.state.selection.empty,
+      !ed.state.selection.empty ||
+      ed.view.dom.classList.contains("resize-cursor"),
     );
   }
 
@@ -153,7 +158,7 @@ export function useSpaceTiptapBlockDrag(options: {
   }
 
   function onHostPointerMove(event: PointerEvent) {
-    if (isGutterSuppressed()) return hideHovered();
+    if (event.buttons !== 0 || isGutterSuppressed()) return hideHovered();
     pendingHoverY = event.clientY;
     hoverRaf.resume();
   }

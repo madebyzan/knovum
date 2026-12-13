@@ -15,22 +15,46 @@ interface SuggestionMenuOptions {
   readonly selectedIndex: () => number;
   readonly rect: () => SuggestionMenuRect | null;
   readonly refreshPosition: () => void;
+  readonly onSelectIndex: (index: number) => void;
   readonly width: number;
   readonly maxHeight: number;
   readonly fallbackHeight: number;
   readonly indexAttribute: string;
 }
 
+interface SuggestionMenuBindings {
+  readonly positionStyle: ComputedRef<{ left: string; top: string } | undefined>;
+  readonly handleItemPointerMove: (event: PointerEvent, index: number) => void;
+}
+
 const VIEWPORT_PADDING = 12;
+const SCROLL_BUFFER_PX = 6;
+const POINTER_UNLOCK_PX = 2;
+
+function scrollOptionIntoView(list: HTMLElement, item: HTMLElement, index: number) {
+  if (index === 0) {
+    list.scrollTop = 0;
+    return;
+  }
+  const listRect = list.getBoundingClientRect();
+  const itemRect = item.getBoundingClientRect();
+  if (itemRect.top < listRect.top + SCROLL_BUFFER_PX) {
+    list.scrollTop += itemRect.top - listRect.top - SCROLL_BUFFER_PX;
+  } else if (itemRect.bottom > listRect.bottom - SCROLL_BUFFER_PX) {
+    list.scrollTop += itemRect.bottom - listRect.bottom + SCROLL_BUFFER_PX;
+  }
+}
 
 /**
- * Shared viewport clamping, scroll/resize tracking, and active-row scroll-into-view behavior for
- * TipTap suggestion popups (`SpaceTiptapSlashMenu` and `SpaceTiptapWikiLinkMenu`).
+ * Shared viewport clamping, scroll/resize tracking, keyboard-safe pointer hover, and
+ * container-only scroll-into-view behavior for TipTap suggestion popups.
  */
-export function useSuggestionMenuPosition(
-  options: SuggestionMenuOptions,
-): ComputedRef<{ left: string; top: string } | undefined> {
+export function useSuggestionMenuPosition(options: SuggestionMenuOptions): SuggestionMenuBindings {
   const measuredHeight = shallowRef(options.fallbackHeight);
+  let pointerLocked = true;
+  let pointerAnchorX = Number.NaN;
+  let pointerAnchorY = Number.NaN;
+  let selectingFromPointer = false;
 
   const positionStyle = computed(() => {
     const rect = options.rect();
@@ -43,14 +67,46 @@ export function useSuggestionMenuPosition(
     return { left: `${Math.round(left)}px`, top: `${Math.round(top)}px` };
   });
 
+  function lockPointerHover() {
+    pointerLocked = true;
+    pointerAnchorX = Number.NaN;
+    pointerAnchorY = Number.NaN;
+  }
+
+  function handleItemPointerMove(event: PointerEvent, index: number) {
+    if (pointerLocked) {
+      if (Number.isNaN(pointerAnchorX)) {
+        pointerAnchorX = event.clientX;
+        pointerAnchorY = event.clientY;
+        return;
+      }
+      if (Math.hypot(event.clientX - pointerAnchorX, event.clientY - pointerAnchorY) < POINTER_UNLOCK_PX) {
+        return;
+      }
+      pointerLocked = false;
+    }
+    if (options.selectedIndex() === index) return;
+    selectingFromPointer = true;
+    options.onSelectIndex(index);
+  }
+
+  function handleViewportScroll(event: Event) {
+    const list = toValue(options.listRef);
+    if (list && (event.target === list || (event.target instanceof Node && list.contains(event.target)))) {
+      return;
+    }
+    options.refreshPosition();
+  }
+
   const viewportTarget = () => (options.open() ? globalThis : null);
-  useEventListener(viewportTarget, "scroll", options.refreshPosition, { capture: true, passive: true });
+  useEventListener(viewportTarget, "scroll", handleViewportScroll, { capture: true, passive: true });
   useEventListener(viewportTarget, "resize", options.refreshPosition, { passive: true });
 
   watch(
     [options.open, options.itemCount],
     async ([isOpen]) => {
       if (!isOpen) return;
+      lockPointerHover();
       await nextTick();
       const list = toValue(options.listRef);
       if (list) {
@@ -62,11 +118,16 @@ export function useSuggestionMenuPosition(
 
   watch(options.selectedIndex, async (index) => {
     if (!options.open()) return;
+    if (selectingFromPointer) {
+      selectingFromPointer = false;
+      return;
+    }
+    lockPointerHover();
     await nextTick();
-    toValue(options.listRef)
-      ?.querySelector<HTMLElement>(`[${options.indexAttribute}="${index}"]`)
-      ?.scrollIntoView({ block: "nearest" });
+    const list = toValue(options.listRef);
+    const item = list?.querySelector<HTMLElement>(`[${options.indexAttribute}="${index}"]`);
+    if (list && item) scrollOptionIntoView(list, item, index);
   });
 
-  return positionStyle;
+  return { positionStyle, handleItemPointerMove };
 }

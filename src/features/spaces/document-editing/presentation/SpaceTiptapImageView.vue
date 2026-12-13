@@ -142,7 +142,7 @@ function onCaptionKeydown(event: KeyboardEvent) {
             @dblclick.stop="setPresetFraction(1)"
           >
             <span
-              class="h-11 w-[5px] rounded-full bg-neutral-950/55 shadow-sm ring-1 ring-white/80 transition-all duration-150 group-hover/handle:w-[6px] group-hover/handle:bg-neutral-950/75"
+              class="h-11 w-[5px] transform-gpu rounded-full bg-neutral-950/55 shadow-sm ring-1 ring-white/80 transition-[background-color,transform] duration-150 group-hover/handle:scale-x-125 group-hover/handle:bg-neutral-950/75"
             />
           </div>
           <div

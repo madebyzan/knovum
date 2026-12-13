@@ -2,5 +2,8 @@
   "title": "Tag",
   "selectionHint": "Seleziona i nodi canvas per gestire i tag.",
   "add": "Aggiungi tag",
-  "remove": "Rimuovi il tag {tag}"
+  "remove": "Rimuovi il tag {tag}",
+  "addPlaceholder": "Add tags…",
+  "addAnother": "Add another…",
+  "topTags": "Top tags"
 }

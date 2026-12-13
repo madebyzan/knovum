@@ -146,7 +146,9 @@
       "alignTop": "上揃え",
       "alignCenter": "中央揃え",
       "replaceImage": "画像を差し替え",
-      "resizeSplit": "ドラッグして幅を調整"
+      "resizeSplit": "ドラッグして幅を調整",
+      "fitContain": "全体を表示（切り抜きなし）",
+      "fitCover": "枠に合わせてトリミング"
     }
   },
   "link": {
@@ -182,7 +184,36 @@
     "deleteColumn": "列を削除",
     "toggleHeaderRow": "ヘッダー行を切替",
     "mergeCells": "セルを結合",
-    "splitCell": "セルを分割"
+    "splitCell": "セルを分割",
+    "rowActions": "行の操作",
+    "columnActions": "列の操作",
+    "cellActions": "選択範囲の操作",
+    "toggleHeaderColumn": "ヘッダー列",
+    "moveRowUp": "行を上に移動",
+    "moveRowDown": "行を下に移動",
+    "moveColumnLeft": "列を左に移動",
+    "moveColumnRight": "列を右に移動",
+    "sortRowAsc": "行を昇順で並べ替え",
+    "sortRowDesc": "行を降順で並べ替え",
+    "sortColumnAsc": "列を昇順で並べ替え",
+    "sortColumnDesc": "列を降順で並べ替え",
+    "color": "色",
+    "clearColor": "色をクリア",
+    "alignment": "配置",
+    "clearContents": "内容をクリア",
+    "duplicateRow": "行を複製",
+    "duplicateColumn": "列を複製",
+    "clearRowContents": "行の内容をクリア",
+    "clearColumnContents": "列の内容をクリア",
+    "tones": {
+      "gray": "グレー",
+      "yellow": "イエロー",
+      "green": "グリーン",
+      "blue": "ブルー",
+      "purple": "パープル",
+      "pink": "ピンク",
+      "red": "レッド"
+    }
   },
   "statistics": {
     "words": "{count} 語",
@@ -268,8 +299,18 @@
       },
       "mermaid": {
         "description": "フローチャートやシーケンス図を描画"
+      },
+      "emoji": {
+        "description": "絵文字を挿入"
+      },
+      "toc": {
+        "description": "見出しから目次を自動生成"
+      },
+      "toggle": {
+        "description": "開閉できる折りたたみセクション"
       }
-    }
+    },
+    "filterPlaceholder": "絞り込み…"
   },
   "blockMenu": {
     "trigger": "ドラッグして移動またはクリックして操作",
@@ -335,5 +376,23 @@
       "createNote": "ノートを作成",
       "unlink": "リンク解除"
     }
+  },
+  "emoji": {
+    "title": "絵文字",
+    "empty": "一致する絵文字がありません"
+  },
+  "toc": {
+    "title": "目次",
+    "empty": "見出しを追加すると目次が自動生成されます。"
+  },
+  "toggle": {
+    "title": "トグル",
+    "placeholder": "トグルの見出し…"
+  },
+  "colorMenu": {
+    "title": "文字色と背景色",
+    "text": "文字色",
+    "background": "背景色",
+    "default": "デフォルト"
   }
 }

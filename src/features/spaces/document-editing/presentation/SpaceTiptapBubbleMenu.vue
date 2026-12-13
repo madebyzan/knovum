@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { MessageSquareQuote } from "@lucide/vue";
 import type { Editor as CoreEditor } from "@tiptap/core";
+import { CellSelection } from "@tiptap/pm/tables";
 import type { Editor } from "@tiptap/vue-3";
 import { BubbleMenu } from "@tiptap/vue-3/menus";
 import { useI18n } from "vue-i18n";
@@ -11,6 +12,7 @@ import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import UiSeparator from "../../../../shared/ui/UiSeparator.vue";
 import { InlineMathIcon } from "../editor-icons";
 import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";
+import SpaceTiptapColorMenu from "./SpaceTiptapColorMenu.vue";
 import SpaceTiptapInlineMarks from "./SpaceTiptapInlineMarks.vue";
 import SpaceTiptapLinkControl from "./SpaceTiptapLinkControl.vue";
 import SpaceTiptapTextStyleMenu from "./SpaceTiptapTextStyleMenu.vue";
@@ -22,7 +24,9 @@ const { t } = useI18n();
 function shouldShowSelectionMenu({ editor }: { editor: CoreEditor }) {
   if (editor.isDestroyed || !editor.isEditable || props.writing.phase.value !== "closed" || props.mathOpen)
     return false;
-  const { from, to } = editor.state.selection;
+  const { selection } = editor.state;
+  if (selection instanceof CellSelection) return false;
+  const { from, to } = selection;
   if (from === to || editor.isActive("codeBlock") || editor.isActive("wikiLink")) return false;
   return editor.state.doc.textBetween(from, to, " ").trim().length > 0;
 }
@@ -51,6 +55,7 @@ function sendSelectionToChat() {
       <SpaceTiptapTextStyleMenu :editor="props.editor" />
       <UiSeparator orientation="vertical" class="mx-0.5 !h-4" />
       <SpaceTiptapInlineMarks :editor="props.editor" />
+      <SpaceTiptapColorMenu :editor="props.editor" />
       <UiIconButton
         data-testid="bubble-inline-math"
         :label="t('spaces.richtext.math.convertAction')"

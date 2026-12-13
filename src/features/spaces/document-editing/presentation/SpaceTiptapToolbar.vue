@@ -20,7 +20,7 @@ const ALIGNMENTS = [
 </script>
 
 <template>
-  <div class="flex min-w-0 items-center px-2 py-1.5">
+  <div class="flex min-w-0 items-center">
     <div class="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto overscroll-x-contain">
       <UiIconButton
         :label="t('common.undo')"
@@ -40,11 +40,11 @@ const ALIGNMENTS = [
       >
         <Redo2 class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
-      <UiSeparator orientation="vertical" class="mx-1 !h-5" />
+      <UiSeparator orientation="vertical" class="mx-1 !h-4" />
       <SpaceTiptapBlockControls :editor="editor" />
-      <UiSeparator orientation="vertical" class="mx-1 !h-5" />
+      <UiSeparator orientation="vertical" class="mx-1 !h-4" />
       <SpaceTiptapMarkControls :editor="editor" />
-      <UiSeparator orientation="vertical" class="mx-1 !h-5" />
+      <UiSeparator orientation="vertical" class="mx-1 !h-4" />
       <UiIconButton
         v-for="alignment in ALIGNMENTS"
         :key="alignment.value"
@@ -55,7 +55,7 @@ const ALIGNMENTS = [
       >
         <component :is="alignment.icon" class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
-      <UiSeparator orientation="vertical" class="mx-1 !h-5" />
+      <UiSeparator orientation="vertical" class="mx-1 !h-4" />
       <SpaceTiptapInsertControls :editor="editor" />
     </div>
   </div>

@@ -70,6 +70,67 @@ blockquote {
 .callout-caution .callout-title {
   color: #dc2626;
 }
+.toggle-block {
+  margin: 1rem 0;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+.toggle-block > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #111827;
+}
+.toggle-body {
+  margin-top: 0.5rem;
+}
+.toggle-body > :last-child {
+  margin-bottom: 0;
+}
+.toc {
+  margin: 1.25rem 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+.toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.toc li {
+  margin: 0.2rem 0;
+  font-size: 0.92rem;
+}
+.toc a {
+  color: #2563eb;
+  text-decoration: none;
+}
+.toc a:hover {
+  text-decoration: underline;
+}
+.toc-l2 {
+  padding-inline-start: 0.9rem;
+}
+.toc-l3 {
+  padding-inline-start: 1.8rem;
+}
+.toc-l4,
+.toc-l5,
+.toc-l6 {
+  padding-inline-start: 2.7rem;
+}
+mark {
+  background-color: #fef08a;
+  color: inherit;
+  padding: 0.05em 0.2em;
+  border-radius: 3px;
+}
+u {
+  text-underline-offset: 2px;
+}
 pre {
   overflow: auto;
   padding: 1rem;
