@@ -16,5 +16,6 @@
   "processing": "正在處理圖片…",
   "publishing": "正在儲存結果…",
   "preparingVideoEdit": "正在準備影片素材…",
-  "renderingVideoEdit": "正在算繪影片…"
+  "renderingVideoEdit": "正在算繪影片…",
+  "translating": "正在翻譯文件…"
 }

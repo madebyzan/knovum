@@ -11,5 +11,6 @@
   "extractImageSelection": "Cut out object",
   "generateImageDepth": "Relative depth",
   "generateImage": "Generate image",
-  "renderDocument": "Render document"
+  "renderDocument": "Render document",
+  "translateDocument": "Translate document"
 }

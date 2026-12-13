@@ -16,5 +16,6 @@
   "processing": "Processing image…",
   "publishing": "Saving result…",
   "preparingVideoEdit": "Preparing video edit…",
-  "renderingVideoEdit": "Rendering edited video…"
+  "renderingVideoEdit": "Rendering edited video…",
+  "translating": "Translating document…"
 }

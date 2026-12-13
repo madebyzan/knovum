@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RefreshCw } from "@lucide/vue";
+import { Languages, RefreshCw } from "@lucide/vue";
 import { computed, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -39,6 +39,7 @@ const props = defineProps<{
   minimal?: boolean;
   menuItem?: boolean;
   includePrimary?: boolean;
+  canTranslate?: boolean;
   refreshAction?: NodeWebsiteRefreshAction | undefined;
   separating: boolean;
   separationBusy: boolean;
@@ -48,6 +49,7 @@ const emit = defineEmits<{
   invokeDerivation: [actionId: CreationIntentId];
   beginSpeech: [operation: NodeSpeechOperation];
   separate: [model?: LocalModelId];
+  translate: [];
 }>();
 const { t } = useI18n();
 const { primary } = useNodePrimaryAction(toRef(props, "node"), props.actions);
@@ -63,6 +65,7 @@ const showPrimary = computed(() => (props.menuItem ? Boolean(props.includePrimar
 const hasNodeTools = computed(
   () =>
     Boolean(primary.value) ||
+    Boolean(props.canTranslate) ||
     Boolean(props.refreshAction) ||
     Boolean(credentialNode.value) ||
     isText.value ||
@@ -94,6 +97,15 @@ const hasNodeTools = computed(
       :compact="compact"
       :menu-item="menuItem"
       @invoke="primary.run"
+    />
+    <SpaceCanvasActionTrigger
+      v-if="canTranslate"
+      data-operation="translate"
+      :label="t('spaces.translation.action')"
+      :icon="Languages"
+      :compact="compact"
+      :menu-item="menuItem"
+      @invoke="emit('translate')"
     />
     <SpaceCanvasActionTrigger
       v-if="refreshAction"

@@ -193,6 +193,8 @@ macro_rules! knovum_execution_commands {
         crate::spaces::derivation::commands::read_video_edit_waveform_stream,
         crate::spaces::derivation::queries::list_video_fonts,
         crate::spaces::derivation::output_paths::allocate_video_edit_output_path,
+        crate::spaces::derivation::document_translation::preview::translate_node_preview,
+        crate::spaces::derivation::document_translation::preview::cancel_node_translation_preview,
         crate::spaces::derivation::queries::get_grounded_document_metadata,
         crate::spaces::derivation::queries::get_visualization_metadata,
         crate::spaces::derivation::queries::get_generated_video_metadata,

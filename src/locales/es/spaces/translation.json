@@ -1,0 +1,41 @@
+{
+  "action": "Traducir",
+  "title": "Traducir documento",
+  "runTitle": "Traducir {title}",
+  "preserveMixedLanguage": "Mantener texto ya en el idioma destino",
+  "source": {
+    "label": "Origen",
+    "auto": "Autodetectar",
+    "autoDetected": "Auto ({language})"
+  },
+  "target": {
+    "label": "Destino"
+  },
+  "mode": {
+    "label": "Salida",
+    "copy": "Copia traducida",
+    "replace": "Reemplazar contenido",
+    "copyAction": "Traducir"
+  },
+  "formats": {
+    "label": "Formato",
+    "markdown": "Nota Markdown",
+    "pdf": "Documento PDF",
+    "docx": "Documento Word"
+  },
+  "privacy": {
+    "local": "Local ({provider}) — permanece en este dispositivo",
+    "cloud": "Nube ({provider}) — enviado al proveedor"
+  },
+  "replace": {
+    "previewAction": "Previsualizar traducción",
+    "previewTitle": "Vista previa",
+    "confirmHint": "Revisa antes de reemplazar. Puedes deshacerlo justo después.",
+    "confirm": "Reemplazar contenido",
+    "applied": "Contenido reemplazado con la traducción"
+  },
+  "errors": {
+    "noContent": "Este elemento no tiene texto legible para traducir.",
+    "unavailable": "Configura primero un modelo de traducción en Ajustes."
+  }
+}

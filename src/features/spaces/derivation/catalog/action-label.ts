@@ -19,6 +19,7 @@ const LABELED_ACTIONS = new Set([
   "remove-image-object",
   "split-image-layers",
   "slice-sticker-sheet",
+  "translate-document",
   "upscale-image",
 ]);
 

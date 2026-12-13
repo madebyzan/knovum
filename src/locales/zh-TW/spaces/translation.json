@@ -1,0 +1,41 @@
+{
+  "action": "翻譯",
+  "title": "翻譯文件",
+  "runTitle": "翻譯 {title}",
+  "preserveMixedLanguage": "保留已是目標語言的內容",
+  "source": {
+    "label": "來源語言",
+    "auto": "自動偵測",
+    "autoDetected": "自動（{language}）"
+  },
+  "target": {
+    "label": "目標語言"
+  },
+  "mode": {
+    "label": "輸出方式",
+    "copy": "建立譯文副本",
+    "replace": "取代目前內容",
+    "copyAction": "開始翻譯"
+  },
+  "formats": {
+    "label": "輸出格式",
+    "markdown": "Markdown 筆記",
+    "pdf": "PDF 文件",
+    "docx": "Word 文件"
+  },
+  "privacy": {
+    "local": "本機（{provider}）— 僅在本裝置處理",
+    "cloud": "雲端（{provider}）— 將傳送至服務商"
+  },
+  "replace": {
+    "previewAction": "預覽譯文",
+    "previewTitle": "譯文預覽",
+    "confirmHint": "請先確認譯文再取代，套用後可立即復原。",
+    "confirm": "確認取代",
+    "applied": "已以譯文取代內容"
+  },
+  "errors": {
+    "noContent": "目前節點沒有可翻譯的文字內容。",
+    "unavailable": "請先在設定中設定翻譯模型。"
+  }
+}

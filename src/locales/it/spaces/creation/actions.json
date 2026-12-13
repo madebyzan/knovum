@@ -11,5 +11,6 @@
   "extractImageSelection": "Scontorna oggetto",
   "generateImageDepth": "Profondità relativa",
   "generateImage": "Genera immagine",
-  "renderDocument": "Renderizza documento"
+  "renderDocument": "Renderizza documento",
+  "translateDocument": "Traduci documento"
 }

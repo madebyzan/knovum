@@ -16,5 +16,6 @@
   "processing": "Обработка изображения…",
   "publishing": "Сохранение результата…",
   "preparingVideoEdit": "Подготовка видеомонтажа…",
-  "renderingVideoEdit": "Рендеринг смонтированного видео…"
+  "renderingVideoEdit": "Рендеринг смонтированного видео…",
+  "translating": "Перевод документа…"
 }

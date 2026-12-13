@@ -11,5 +11,6 @@
   "extractImageSelection": "Вырезать объект",
   "generateImageDepth": "Относительная глубина",
   "generateImage": "Создать изображение",
-  "renderDocument": "Отрендерить документ"
+  "renderDocument": "Отрендерить документ",
+  "translateDocument": "Перевести документ"
 }

@@ -125,6 +125,77 @@ pub(crate) fn validate_target(target_language: &str) -> AppResult<()> {
     protocol::language_name(target_language).map(|_| ())
 }
 
+/// Builds a faithful, structure-preserving translation prompt for a Markdown document segment.
+/// Opaque protection tokens (`⟪KNT_0⟫`, ...) carry verbatim code blocks, inline code, LaTeX math,
+/// URLs, image paths, wikilink targets, and grounded citation markers so the model cannot alter them.
+pub(crate) fn document_segment_input(
+    segment: String,
+    target_language: &str,
+    source_language: Option<&str>,
+    preserve_target_language_segments: bool,
+) -> AppResult<TaskInput> {
+    let target_name = protocol::language_name(target_language)?;
+    let source_clause = match source_language
+        .map(str::trim)
+        .filter(|value| !value.is_empty() && !value.eq_ignore_ascii_case("auto"))
+    {
+        Some(source) => format!(
+            " The source language is {}.",
+            protocol::language_name(source)?
+        ),
+        None => " Detect the source language automatically at block and span level.".to_owned(),
+    };
+    let mixed_clause = if preserve_target_language_segments {
+        format!(
+            " If a paragraph, heading, or span is already written in {target_name}, keep it unchanged."
+        )
+    } else {
+        String::new()
+    };
+    let system_prompt = format!(
+        "You are a faithful technical and editorial document translator. Translate the Markdown document segment into {target_name}.{source_clause}{mixed_clause} \
+         Rules:\n\
+         1. Translate faithfully and completely. Do NOT summarize, omit, add commentary, or rewrite tone.\n\
+         2. Preserve exact Markdown structure: heading levels, lists, task lists, blockquotes, emphasis, footnotes, page boundary comments, and Markdown table columns/pipes/alignment rows.\n\
+         3. Preserve every placeholder token matching `⟪KNT_<digits>⟫` verbatim in its exact syntactic position (never translate, rename, duplicate, or drop a token).\n\
+         4. Never mutate numeric values, units, chart/table data values, formulas, file paths, identifiers, or literal constants. Translate only human-readable prose, headings, captions, alt text, and labels.\n\
+         5. Return ONLY the translated Markdown segment with no wrapping code fences or preamble."
+    );
+    Ok(TaskInput {
+        purpose: crate::ai::usage::UsagePurpose::Translation,
+        system_prompt,
+        instruction: String::new(),
+        text: segment,
+        max_tokens: None,
+        image: None,
+    })
+}
+
+pub(crate) fn document_title_input(
+    title: String,
+    target_language: &str,
+    source_language: Option<&str>,
+) -> AppResult<TaskInput> {
+    let target_name = protocol::language_name(target_language)?;
+    let source_clause = match source_language
+        .map(str::trim)
+        .filter(|value| !value.is_empty() && !value.eq_ignore_ascii_case("auto"))
+    {
+        Some(source) => format!(" from {}", protocol::language_name(source)?),
+        None => String::new(),
+    };
+    Ok(TaskInput {
+        purpose: crate::ai::usage::UsagePurpose::Translation,
+        system_prompt: format!(
+            "Translate the document title{source_clause} into {target_name}. Preserve proper nouns, version numbers, and identifiers. Return only the single-line translated title without quotes."
+        ),
+        instruction: String::new(),
+        text: title,
+        max_tokens: Some(128),
+        image: None,
+    })
+}
+
 /// Builds the shortening round for an adaptation whose estimated spoken duration clearly exceeds
 /// its physical window. `previous_duration_ms` must exceed `duration_ms`; callers gate on
 /// [`speech_rate::requires_reduction`].

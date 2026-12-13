@@ -1,0 +1,41 @@
+{
+  "action": "Translate",
+  "title": "Translate document",
+  "runTitle": "Translate {title}",
+  "preserveMixedLanguage": "Keep text already in target language",
+  "source": {
+    "label": "From",
+    "auto": "Auto-detect",
+    "autoDetected": "Auto ({language})"
+  },
+  "target": {
+    "label": "To"
+  },
+  "mode": {
+    "label": "Output",
+    "copy": "Translated copy",
+    "replace": "Replace content",
+    "copyAction": "Translate"
+  },
+  "formats": {
+    "label": "Format",
+    "markdown": "Markdown note",
+    "pdf": "PDF document",
+    "docx": "Word document"
+  },
+  "privacy": {
+    "local": "Local ({provider}) — stays on this device",
+    "cloud": "Cloud ({provider}) — sent to provider"
+  },
+  "replace": {
+    "previewAction": "Preview translation",
+    "previewTitle": "Preview",
+    "confirmHint": "Review before replacing. You can undo right after applying.",
+    "confirm": "Replace content",
+    "applied": "Content replaced with translation"
+  },
+  "errors": {
+    "noContent": "This item has no readable text to translate.",
+    "unavailable": "Configure a translation model in Settings first."
+  }
+}

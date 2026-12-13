@@ -1,4 +1,4 @@
-import { ArrowUpRight, LocateFixed, MousePointerClick, Pencil } from "@lucide/vue";
+import { ArrowUpRight, Languages, LocateFixed, MousePointerClick, Pencil } from "@lucide/vue";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
@@ -8,8 +8,11 @@ import { openSpaceAsset, openSpaceAssetAtLocation } from "../../assets/asset-ope
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { isSpaceManagedAssetPayload } from "../../model/nodes/capabilities";
+import { getCanvasEditorSession } from "../../session/canvas/editor-session";
 import { revealSpaceNode } from "../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../session/space-store";
+import { isTranslatableNode } from "../../translation/translatable-node";
+import { useNodeTranslationSessionStore } from "../../translation/translation-session-store";
 
 interface ReaderHeaderMenuOptions {
   node: MaybeRefOrGetter<SpaceCanvasNode>;
@@ -22,6 +25,7 @@ interface ReaderHeaderMenuOptions {
 export function useReaderHeaderMenu(options: ReaderHeaderMenuOptions) {
   const { t } = useI18n();
   const store = useSpaceStore();
+  const translationSession = useNodeTranslationSessionStore();
 
   async function openExternally() {
     const payload = toValue(options.node).data;
@@ -48,11 +52,20 @@ export function useReaderHeaderMenu(options: ReaderHeaderMenuOptions) {
     void store.openEditorAtSource({ nodeId: node.id, nodeTitle: node.data.title, locator });
   }
 
+  function openTranslation() {
+    const node = toValue(options.node);
+    if (store.readerFocusMode) store.toggleReaderFocusMode();
+    getCanvasEditorSession().selectNodes([node.id]);
+    revealSpaceNode(node.id);
+    translationSession.open(node.id);
+  }
+
   return computed(() => {
     const node = toValue(options.node);
     const payload = node.data;
     const isAsset = isSpaceManagedAssetPayload(payload);
     const isEditableDoc = payload.kind === "note" || payload.kind === "markdown";
+    const canTranslate = isTranslatableNode(node);
     return [
       {
         id: "follow-selection",
@@ -69,6 +82,16 @@ export function useReaderHeaderMenu(options: ReaderHeaderMenuOptions) {
         onSelect: () => revealSpaceNode(node.id),
       },
       ...(isEditableDoc ? [{ id: "edit", label: t("common.edit"), icon: Pencil, onSelect: openEditor }] : []),
+      ...(canTranslate
+        ? [
+            {
+              id: "translate",
+              label: t("spaces.translation.action"),
+              icon: Languages,
+              onSelect: openTranslation,
+            },
+          ]
+        : []),
       ...(isAsset
         ? [
             {

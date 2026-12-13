@@ -73,7 +73,7 @@ pub async fn fail(app: &AppHandle, derivation_id: &str, message: &str) -> Result
 /// Persists the `spaces_grounded_documents` row for a completed derivation. Rendered file outputs
 /// also persist their canonical authored Markdown so external exports can produce a pure standalone
 /// document without workspace citation markers or reference lists.
-pub(super) async fn insert_grounded_row(
+pub(crate) async fn insert_grounded_row(
     tx: &mut Transaction<'_, Sqlite>,
     derivation_id: &str,
     citations: &Value,

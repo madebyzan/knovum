@@ -1,0 +1,41 @@
+{
+  "action": "Übersetzen",
+  "title": "Dokument übersetzen",
+  "runTitle": "{title} übersetzen",
+  "preserveMixedLanguage": "Text in der Zielsprache unverändert lassen",
+  "source": {
+    "label": "Quelle",
+    "auto": "Automatisch",
+    "autoDetected": "Auto ({language})"
+  },
+  "target": {
+    "label": "Ziel"
+  },
+  "mode": {
+    "label": "Ausgabe",
+    "copy": "Übersetzte Kopie",
+    "replace": "Inhalt ersetzen",
+    "copyAction": "Übersetzen"
+  },
+  "formats": {
+    "label": "Format",
+    "markdown": "Markdown-Notiz",
+    "pdf": "PDF-Dokument",
+    "docx": "Word-Dokument"
+  },
+  "privacy": {
+    "local": "Lokal ({provider}) — bleibt auf diesem Gerät",
+    "cloud": "Cloud ({provider}) — wird an den Anbieter gesendet"
+  },
+  "replace": {
+    "previewAction": "Übersetzung prüfen",
+    "previewTitle": "Vorschau",
+    "confirmHint": "Vor dem Ersetzen prüfen. Direkt danach widerrufbar.",
+    "confirm": "Inhalt ersetzen",
+    "applied": "Inhalt durch Übersetzung ersetzt"
+  },
+  "errors": {
+    "noContent": "Dieses Element enthält keinen lesbaren Text zum Übersetzen.",
+    "unavailable": "Konfigurieren Sie zuerst ein Übersetzungsmodell in den Einstellungen."
+  }
+}

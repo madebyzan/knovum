@@ -17,8 +17,8 @@ use parameters::{
     delete_nodes, dissolve_group, dissolve_section, empty, image, image_layers, image_transform,
     knowledge_changes, knowledge_events, knowledge_health, list_nodes, move_nodes_to_section,
     move_nodes_to_space, node, node_chunks, provenance, purpose, relation_path, relations,
-    render_document, review_provenance, search_nodes, subtitles, update_group, update_node,
-    update_section, video,
+    render_document, review_provenance, search_nodes, subtitles, translate_document, update_group,
+    update_node, update_section, video,
 };
 
 pub(super) const ACTIONS: &[SpaceActionDefinition] = &[
@@ -240,6 +240,18 @@ pub(super) const ACTIONS: &[SpaceActionDefinition] = &[
         render_document,
         Out::Document,
     )),
+    durable(
+        "translate-document",
+        Cat::Derivation,
+        Tier::OnDemand,
+        Some((
+            ExecutionCapability::TextGeneration,
+            RoutingPurpose::Translation,
+        )),
+        &[Input::Knowledge],
+        translate_document,
+        Out::Document,
+    ),
     optionally_grounded(durable(
         "generate-image",
         Cat::Generation,

@@ -1,0 +1,41 @@
+{
+  "action": "翻訳",
+  "title": "ドキュメントを翻訳",
+  "runTitle": "{title} を翻訳",
+  "preserveMixedLanguage": "対象言語のテキストをそのまま保持",
+  "source": {
+    "label": "翻訳元",
+    "auto": "自動検出",
+    "autoDetected": "自動（{language}）"
+  },
+  "target": {
+    "label": "翻訳先"
+  },
+  "mode": {
+    "label": "出力先",
+    "copy": "翻訳コピーを作成",
+    "replace": "内容を置き換え",
+    "copyAction": "翻訳"
+  },
+  "formats": {
+    "label": "形式",
+    "markdown": "Markdown ノート",
+    "pdf": "PDF ドキュメント",
+    "docx": "Word ドキュメント"
+  },
+  "privacy": {
+    "local": "ローカル（{provider}）— このデバイス内で処理",
+    "cloud": "クラウド（{provider}）— プロバイダーへ送信"
+  },
+  "replace": {
+    "previewAction": "翻訳をプレビュー",
+    "previewTitle": "プレビュー",
+    "confirmHint": "置き換え前に内容を確認してください。適用直後に取り消せます。",
+    "confirm": "内容を置き換え",
+    "applied": "内容を翻訳で置き換えました"
+  },
+  "errors": {
+    "noContent": "この項目には翻訳できるテキストがありません。",
+    "unavailable": "先に設定で翻訳モデルを構成してください。"
+  }
+}

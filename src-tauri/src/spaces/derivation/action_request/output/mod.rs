@@ -141,6 +141,33 @@ fn build_pending_output_content(
                 lineage: "Document rendered from selected Space content",
             }
         }
+        "translate-document" => {
+            let output_format: crate::spaces::actions::catalog::parameters::DocumentOutputFormat =
+                match parameters.get("outputFormat") {
+                    Some(value) => serde_json::from_value(value.clone())
+                        .map_err(crate::spaces::db::json_error)?,
+                    None => Default::default(),
+                };
+            match output_format.render_format() {
+                None => PendingOutputContent {
+                    kind: "markdown",
+                    data: json!({
+                        "kind":"markdown","title":title,"text":"","derivationState":"pending"
+                    }),
+                    lineage: "Document translated from source node",
+                },
+                Some(render_format) => PendingOutputContent {
+                    kind: "file",
+                    data: super::super::document_rendering::pending_file_payload(
+                        app,
+                        "translated",
+                        &title,
+                        render_format,
+                    )?,
+                    lineage: "Document translated from source node",
+                },
+            }
+        }
         "generate-image" => PendingOutputContent {
             kind: "image",
             data: generated_image_content(app, &title)?,

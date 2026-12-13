@@ -1,0 +1,41 @@
+{
+  "action": "번역",
+  "title": "문서 번역",
+  "runTitle": "{title} 번역",
+  "preserveMixedLanguage": "이미 대상 언어인 텍스트 유지",
+  "source": {
+    "label": "원본 언어",
+    "auto": "자동 감지",
+    "autoDetected": "자동 ({language})"
+  },
+  "target": {
+    "label": "대상 언어"
+  },
+  "mode": {
+    "label": "출력 방식",
+    "copy": "번역본 복사본",
+    "replace": "내용 바꾸기",
+    "copyAction": "번역"
+  },
+  "formats": {
+    "label": "형식",
+    "markdown": "Markdown 노트",
+    "pdf": "PDF 문서",
+    "docx": "Word 문서"
+  },
+  "privacy": {
+    "local": "로컬 ({provider}) — 이 기기에서만 처리",
+    "cloud": "클라우드 ({provider}) — 공급자로 전송"
+  },
+  "replace": {
+    "previewAction": "번역 미리보기",
+    "previewTitle": "미리보기",
+    "confirmHint": "바꾸기 전에 내용을 확인하세요. 적용 직후 실행 취소할 수 있습니다.",
+    "confirm": "내용 바꾸기",
+    "applied": "내용을 번역본으로 바꿨습니다"
+  },
+  "errors": {
+    "noContent": "이 항목에는 번역할 텍스트가 없습니다.",
+    "unavailable": "먼저 설정에서 번역 모델을 구성하세요."
+  }
+}

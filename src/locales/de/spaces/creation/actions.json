@@ -11,5 +11,6 @@
   "extractImageSelection": "Objekt freistellen",
   "generateImageDepth": "Relative Tiefe",
   "generateImage": "Bild generieren",
-  "renderDocument": "Dokument rendern"
+  "renderDocument": "Dokument rendern",
+  "translateDocument": "Dokument übersetzen"
 }
