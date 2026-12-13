@@ -98,7 +98,7 @@ describe("UiMarkdown links", () => {
     expect(wrapper.text()).toContain("Saved PPT摘要.md, see docs or mail.");
   });
 
-  it("keeps a local link for a surface that follows it, and reports the press instead of navigating", async () => {
+  it("keeps a local link for a surface that follows it, and reports the press instead of navigating", () => {
     const wrapper = mount(UiMarkdown, {
       props: {
         content: "Saved [PPT摘要.md](</Users/zand/PPT摘要.md>) and [docs](https://example.com).",
@@ -111,7 +111,17 @@ describe("UiMarkdown links", () => {
     const press = new MouseEvent("click", { bubbles: true, cancelable: true });
     local?.element.dispatchEvent(press);
     expect(press.defaultPrevented).toBe(true);
-    await external?.trigger("click");
+    let externalPreventedByComponent = false;
+    document.body.addEventListener(
+      "click",
+      (event) => {
+        externalPreventedByComponent = event.defaultPrevented;
+        event.preventDefault();
+      },
+      { once: true },
+    );
+    external?.element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    expect(externalPreventedByComponent).toBe(false);
     expect(wrapper.emitted("link")).toEqual([["/Users/zand/PPT%E6%91%98%E8%A6%81.md"]]);
     wrapper.unmount();
   });

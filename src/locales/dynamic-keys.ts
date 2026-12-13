@@ -50,6 +50,7 @@ export const DYNAMIC_LOCALE_KEY_PREFIXES = [
   "spaces.processing.jobStatus.",
   "spaces.richtext.align.",
   "spaces.richtext.highlightColor.",
+  "spaces.richtext.table.tones.",
   "spaces.runs.states.",
   "spaces.speech.models.descriptions.",
   "spaces.speech.signal.issues.",

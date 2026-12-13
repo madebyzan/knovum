@@ -1,7 +1,7 @@
 import type { Editor } from "@tiptap/core";
 import { EditorContent } from "@tiptap/vue-3";
 import { flushPromises, mount } from "@vue/test-utils";
-import { createPinia, setActivePinia } from "pinia";
+import { createPinia, setActivePinia, type Pinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, nextTick, shallowRef } from "vue";
 
@@ -19,7 +19,12 @@ import { useSpaceStore } from "../session/space-store";
 import { openStoreSpaceTab } from "./support/session-context";
 
 describe("Konva rich node interactions", () => {
-  beforeEach(() => setActivePinia(createPinia()));
+  let pinia: Pinia;
+
+  beforeEach(() => {
+    pinia = createPinia();
+    setActivePinia(pinia);
+  });
 
   it("persists direct note editing", async () => {
     const persist = vi.fn<(nodeId: string, data: SpaceCanvasTextPayload) => Promise<void>>(async () => {});
@@ -37,7 +42,7 @@ describe("Konva rich node interactions", () => {
         textAlign: "left",
         verticalClass: "justify-start",
       },
-      global: { plugins: [i18n] },
+      global: { plugins: [pinia, i18n] },
     });
 
     await wrapper.setProps({ interactive: true });
@@ -93,7 +98,7 @@ describe("Konva rich node interactions", () => {
     };
     const wrapper = mount(SpaceCanvasMedia, {
       props: { id: "video", data },
-      global: { plugins: [i18n], stubs: { SpaceMediaPlayer: player } },
+      global: { plugins: [pinia, i18n], stubs: { SpaceMediaPlayer: player } },
     });
     const store = useSpaceStore();
 
@@ -128,7 +133,7 @@ describe("Konva rich node interactions", () => {
           fileName: "interview.mp4",
         },
       },
-      global: { plugins: [i18n], provide: { [enrichmentProjectionKey]: shallowRef([]) } },
+      global: { plugins: [pinia, i18n], provide: { [enrichmentProjectionKey]: shallowRef([]) } },
     });
 
     expect(wrapper.get('[role="status"]').attributes("aria-label")).toBe(
@@ -162,7 +167,7 @@ describe("Konva rich node interactions", () => {
         id: "image-1",
         data: { kind: "image", title: "Cover", assetPath: "/spaces/cover.png", fileName: "cover.png" },
       },
-      global: { plugins: [i18n], provide: { [enrichmentProjectionKey]: shallowRef([record]) } },
+      global: { plugins: [pinia, i18n], provide: { [enrichmentProjectionKey]: shallowRef([record]) } },
     });
 
     expect(wrapper.get('[role="status"]').attributes("aria-label")).toContain(
@@ -200,7 +205,7 @@ describe("Konva rich node interactions", () => {
         id: "image-1",
         data: { kind: "image", title: "Cover", assetPath: "/spaces/cover.png", fileName: "cover.png" },
       },
-      global: { plugins: [i18n], provide: { [enrichmentProjectionKey]: jobs } },
+      global: { plugins: [pinia, i18n], provide: { [enrichmentProjectionKey]: jobs } },
     });
 
     expect(wrapper.find('[role="status"]').exists()).toBe(true);

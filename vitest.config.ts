@@ -15,6 +15,7 @@ export default defineConfig({
           name: "unit",
           pool: "vmThreads",
           environment: "happy-dom",
+          setupFiles: ["./vitest.setup.ts"],
           include: ["src/**/*.test.ts"],
           exclude: ["src/styles/__tests__/tokens.test.ts"],
         },

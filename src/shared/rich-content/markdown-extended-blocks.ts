@@ -194,17 +194,16 @@ function readHeadingEntry(
 }
 
 function populateTocBlocks(state: StateCore): void {
+  const tocTokens = state.tokens.filter((token) => token.type === "toc_block");
+  if (!tocTokens.length) return;
+
   const headings: TocHeadingEntry[] = [];
-  const tocTokens: StateCore["tokens"] = [];
   const slugCounts = new Map<string, number>();
 
   for (let i = 0; i < state.tokens.length; i += 1) {
-    const token = state.tokens[i]!;
-    if (token.type === "toc_block") tocTokens.push(token);
-    else if (token.type === "heading_open") {
-      const entry = readHeadingEntry(state.tokens, i, slugCounts);
-      if (entry) headings.push(entry);
-    }
+    if (state.tokens[i]!.type !== "heading_open") continue;
+    const entry = readHeadingEntry(state.tokens, i, slugCounts);
+    if (entry) headings.push(entry);
   }
 
   for (const tocToken of tocTokens) tocToken.meta = { headings };

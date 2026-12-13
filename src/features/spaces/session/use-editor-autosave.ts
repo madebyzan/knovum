@@ -1,7 +1,7 @@
 import { useDebounceFn } from "@vueuse/core";
 import {
   computed,
-  onBeforeUnmount,
+  onScopeDispose,
   shallowRef,
   toValue,
   watch,
@@ -98,7 +98,7 @@ export function useEditorAutosave(options: EditorAutosaveOptions) {
       options.resume?.();
     },
   });
-  onBeforeUnmount(() => {
+  onScopeDispose(() => {
     detach();
     autosave.cancel();
   });

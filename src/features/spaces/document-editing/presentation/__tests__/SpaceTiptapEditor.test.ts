@@ -1,5 +1,5 @@
 import { flushPromises, mount } from "@vue/test-utils";
-import { createPinia, setActivePinia } from "pinia";
+import { createPinia, setActivePinia, type Pinia } from "pinia";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { ref, shallowRef } from "vue";
 
@@ -21,6 +21,8 @@ const mocks = vi.hoisted(() => ({
     nodeById: new Map<string, unknown>(),
     uniqueNodeByTitleNorm: new Map<string, unknown>(),
     activeSpaceId: "space",
+    surface: { kind: "document", nodeId: "node" } as const,
+    workbench: { canvas: false },
     openSpace: vi.fn<(spaceId: string) => Promise<void>>(),
     updateNodeContents: vi.fn<(changes: unknown[]) => Promise<void>>(() => Promise.resolve()),
     saveNodeContentForSpace:
@@ -64,9 +66,11 @@ vi.mock("../../../../../foundation/ai/use-execution-catalog-query", () => ({
 }));
 
 const tab: SpaceEditorTab = { id: "document-tab", kind: "document", nodeId: "node", spaceId: "space" };
+let pinia: Pinia;
 
 beforeEach(() => {
-  setActivePinia(createPinia());
+  pinia = createPinia();
+  setActivePinia(pinia);
   vi.clearAllMocks();
   mocks.store.nodes = ref([]) as unknown as unknown[];
   mocks.store.editorLocateRequest = shallowRef();
@@ -85,7 +89,7 @@ function render() {
     attachTo: document.body,
     props: { tab, active: true },
     global: {
-      plugins: [i18n],
+      plugins: [pinia, i18n],
       provide: { [workspaceRightSidebarKey as symbol]: { open: () => {}, close: () => {} } },
       config: { errorHandler: (error: unknown) => errors.push(error) },
     },
