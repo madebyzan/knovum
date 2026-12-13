@@ -2,10 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
-import {
-  estimateRelatedPreviewHeight,
-  projectRelatedNodePreview,
-} from "../related-node-preview-projection";
+import { projectRelatedNodePreview } from "../related-node-preview-projection";
 
 function nodeFor<T extends SpaceNodePayload>(id: string, data: T): SpaceCanvasNode<T> {
   return {
@@ -122,7 +119,7 @@ describe("projectRelatedNodePreview", () => {
     expect(fallbackPreview.aspectRatio).toBeCloseTo(16 / 10, 4);
   });
 
-  it("projects PDF and slide files with cover thumbnails into file-cover with format and page count", () => {
+  it("projects PDF and slide files with cover thumbnails into full-bleed file-cover previews", () => {
     const pdf = nodeFor("pdf-1", {
       kind: "file",
       title: "AI Video Processing Pipeline",
@@ -151,7 +148,7 @@ describe("projectRelatedNodePreview", () => {
     expect(preview.variant).toBe("file-cover");
     if (preview.variant !== "file-cover") throw new Error("Expected file-cover preview");
     expect(preview.aspectRatio).toBeCloseTo(1600 / 900, 4);
-    expect(preview.formatLabel).toBe("PDF");
+    expect(preview.focalAnchor).toBe("top");
     expect(preview.pageCount).toBe(24);
   });
 
@@ -229,36 +226,7 @@ describe("projectRelatedNodePreview", () => {
     const codePreview = projectRelatedNodePreview(code, undefined, {});
 
     if (codePreview.variant !== "document") throw new Error("Expected document preview");
-    expect(codePreview.formatLabel).toBe("TypeScript");
     expect(codePreview.excerptKind).toBe("code");
     expect(codePreview.excerpt).toContain("export function resolveRoute");
-  });
-
-  it("estimates proportional heights across visual and editorial variants", () => {
-    const portrait = projectRelatedNodePreview(
-      nodeFor("img-1", {
-        kind: "image",
-        title: "Portrait",
-        assetPath: "/a.jpg",
-        fileName: "a.jpg",
-        intrinsicWidth: 1000,
-        intrinsicHeight: 1600,
-      }),
-      undefined,
-      { thumbnail: "asset://a" },
-    );
-    const plainDoc = projectRelatedNodePreview(
-      nodeFor("note-1", {
-        kind: "note",
-        title: "Short note",
-        tiptapContent: { type: "doc", content: [] },
-        plainText: "",
-      }),
-      undefined,
-      {},
-    );
-
-    expect(estimateRelatedPreviewHeight(portrait, 156)).toBe(250);
-    expect(estimateRelatedPreviewHeight(plainDoc, 156)).toBe(58);
   });
 });

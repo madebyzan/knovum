@@ -27,25 +27,22 @@ const hasTopMedia = computed(
 </script>
 
 <template>
-  <!-- Stationary outer hit-target prevents bottom-edge hover oscillation when inner surface lifts -->
   <div
     class="rail-preview group pointer-events-auto relative w-full shrink-0"
     :data-preview-variant="preview.variant"
     :data-preview-kind="preview.kind"
   >
     <div
-      class="rail-preview-surface relative rounded-[12px] bg-surface-panel shadow-[0_1px_3px_rgba(15,23,42,0.06),0_4px_12px_-4px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.06] dark:ring-white/[0.09]"
+      class="rail-preview-surface relative rounded-[12px] bg-surface-panel shadow-[0_1px_3px_rgba(15,23,42,0.06),0_3px_10px_-4px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.06] transition-[box-shadow,transform] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:shadow-[0_6px_16px_-6px_rgba(15,23,42,0.14),0_1px_4px_rgba(15,23,42,0.06)] group-focus-within:ring-black/[0.12] group-hover:shadow-[0_6px_16px_-6px_rgba(15,23,42,0.14),0_1px_4px_rgba(15,23,42,0.06)] group-hover:ring-black/[0.12] active:scale-[0.99] dark:ring-white/[0.09] dark:group-focus-within:ring-white/[0.18] dark:group-hover:ring-white/[0.18]"
     >
-      <!-- GPU-composited elevated shadow layer (animates opacity only) -->
-      <span
-        aria-hidden="true"
-        class="rail-preview-elevation pointer-events-none absolute inset-0 rounded-[12px] shadow-[0_8px_22px_-6px_rgba(15,23,42,0.18),0_2px_6px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.1] dark:ring-white/[0.16]"
-      />
-
       <div class="relative overflow-hidden rounded-[12px]">
-        <!-- Full-bleed image or video preview preserving true natural proportions -->
+        <!-- Full-bleed image, video, or document cover preserving true natural proportions -->
         <button
-          v-if="preview.variant === 'image' || preview.variant === 'video'"
+          v-if="
+            preview.variant === 'image' ||
+            preview.variant === 'video' ||
+            preview.variant === 'file-cover'
+          "
           type="button"
           class="relative block w-full cursor-pointer overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-stroke-focus"
           :class="preview.variant === 'video' ? 'bg-black/90' : 'bg-surface-muted/40'"
@@ -56,7 +53,7 @@ const hasTopMedia = computed(
           <img
             :src="preview.thumbnail"
             :alt="preview.title"
-            class="size-full object-cover transition-transform duration-360 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:scale-[1.03] group-hover:scale-[1.03] motion-reduce:transition-none"
+            class="size-full object-cover transition-transform duration-320 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:scale-[1.02] group-hover:scale-[1.02] motion-reduce:transition-none"
             :class="preview.focalAnchor === 'top' ? 'object-top' : 'object-center'"
             loading="lazy"
             decoding="async"
@@ -68,6 +65,12 @@ const hasTopMedia = computed(
             <Play class="size-2 fill-current" />
             <span v-if="preview.durationLabel">{{ preview.durationLabel }}</span>
           </span>
+          <span
+            v-else-if="preview.variant === 'file-cover' && preview.pageCount"
+            class="pointer-events-none absolute right-1.5 bottom-1.5 rounded-[5px] bg-black/62 px-1.5 py-0.5 text-[9.5px] font-medium text-white tabular-nums backdrop-blur-xs transition-opacity duration-150 group-focus-within:opacity-0 group-hover:opacity-0"
+          >
+            {{ preview.pageCount }}p
+          </span>
           <div
             class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/78 via-black/30 to-transparent px-2.5 pt-6 pb-2 opacity-0 transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:opacity-100 group-hover:opacity-100"
           >
@@ -75,13 +78,13 @@ const hasTopMedia = computed(
           </div>
         </button>
 
-        <!-- Structured editorial previews for PDFs/slides, websites, audio, and documents -->
+        <!-- Compact editorial previews for websites, audio, and documents -->
         <SpaceReaderRelatedEditorialPreview v-else :preview="preview" @open="emit('open', $event)" />
 
-        <!-- Subtle locate-on-canvas action revealed purely via opacity (zero scale shimmer) -->
+        <!-- Subtle locate-on-canvas action revealed purely via opacity -->
         <button
           type="button"
-          class="rail-locate-btn absolute top-1.5 right-1.5 z-10 grid size-5 cursor-pointer place-items-center rounded-full bg-black/56 text-white hover:bg-black/78 focus-visible:outline-2 focus-visible:outline-stroke-focus"
+          class="rail-locate-btn absolute top-1.5 right-1.5 z-10 grid size-5 cursor-pointer place-items-center rounded-full bg-black/56 text-white opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-black/78 focus-visible:outline-2 focus-visible:outline-stroke-focus"
           :class="
             !hasTopMedia &&
             '!bg-surface-control !text-fg-tertiary hover:!bg-surface-control-hover hover:!text-fg-primary'
@@ -98,50 +101,8 @@ const hasTopMedia = computed(
 </template>
 
 <style scoped>
-.rail-preview {
-  contain: layout style;
-}
-
-.rail-preview-surface {
-  transform: translate3d(0, 0, 0);
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.rail-preview:hover .rail-preview-surface,
-.rail-preview:focus-within .rail-preview-surface {
-  transform: translate3d(0, -2px, 0);
-}
-
-.rail-preview:active .rail-preview-surface {
-  transform: translate3d(0, 0, 0) scale(0.985);
-  transition-duration: 100ms;
-}
-
-.rail-preview-elevation {
-  opacity: 0;
-  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.rail-preview:hover .rail-preview-elevation,
-.rail-preview:focus-within .rail-preview-elevation {
-  opacity: 1;
-}
-
-.rail-locate-btn {
-  opacity: 0;
-  transition:
-    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 150ms ease;
-}
-
-.rail-preview:hover .rail-locate-btn,
-.rail-preview:focus-within .rail-locate-btn {
-  opacity: 1;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .rail-preview-surface,
-  .rail-preview-elevation,
   .rail-locate-btn {
     transition: none;
   }

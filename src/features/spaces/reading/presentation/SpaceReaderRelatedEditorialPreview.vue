@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { AudioLines, Globe2 } from "@lucide/vue";
-import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import type { EditorialRelatedNodePreview } from "../related-node-preview-projection";
 
 const AUDIO_WAVEFORM_BAR_HEIGHTS_PERCENT = [38, 66, 48, 92, 74, 100, 56, 80, 42] as const;
 
-const props = defineProps<{
+defineProps<{
   preview: EditorialRelatedNodePreview;
 }>();
 
@@ -17,49 +15,17 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-
-const kindIcon = computed(() => nodeIcon(props.preview.kind));
-const fallbackKindLabel = computed(() => t(`spaces.nodeTypes.${props.preview.kind}`));
 </script>
 
 <template>
   <button
     type="button"
-    class="block w-full cursor-pointer bg-surface-panel text-left transition-colors duration-160 hover:bg-surface-muted/35 focus-visible:outline-2 focus-visible:outline-stroke-focus"
+    class="block w-full cursor-pointer bg-surface-panel text-left focus-visible:outline-2 focus-visible:outline-stroke-focus"
     :aria-label="preview.title"
     @click="emit('open', $event)"
   >
-    <!-- Document / slide cover preview (PDF, PPTX, Office) with crisp hairline separation -->
-    <template v-if="preview.variant === 'file-cover'">
-      <div
-        class="relative w-full overflow-hidden border-b border-stroke-divider bg-surface-muted/60"
-        :style="{ aspectRatio: String(preview.aspectRatio) }"
-      >
-        <img
-          :src="preview.thumbnail"
-          :alt="preview.title"
-          class="size-full object-cover object-top transition-transform duration-360 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:scale-[1.03] group-hover:scale-[1.03] motion-reduce:transition-none"
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
-      <div class="px-2.5 py-2">
-        <div class="mb-1 flex items-center justify-between gap-1.5 text-[9.5px] font-medium text-fg-tertiary">
-          <span class="truncate tracking-[0.02em] uppercase">
-            {{ preview.formatLabel ?? fallbackKindLabel }}
-          </span>
-          <span v-if="preview.pageCount" class="shrink-0 tabular-nums opacity-80">
-            {{ preview.pageCount }}p
-          </span>
-        </div>
-        <p class="line-clamp-2 text-[11px] leading-[1.36] font-medium text-fg-primary">
-          {{ preview.title }}
-        </p>
-      </div>
-    </template>
-
     <!-- Website editorial preview: 1.91:1 OG cover above hairline + favicon, host, title, and excerpt -->
-    <template v-else-if="preview.variant === 'website'">
+    <template v-if="preview.variant === 'website'">
       <div
         v-if="preview.thumbnail"
         class="relative aspect-[1.91/1] w-full overflow-hidden border-b border-stroke-divider bg-surface-muted/50"
@@ -67,7 +33,7 @@ const fallbackKindLabel = computed(() => t(`spaces.nodeTypes.${props.preview.kin
         <img
           :src="preview.thumbnail"
           :alt="preview.title"
-          class="size-full object-cover object-center transition-transform duration-360 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:scale-[1.03] group-hover:scale-[1.03] motion-reduce:transition-none"
+          class="size-full object-cover object-center transition-transform duration-320 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:scale-[1.02] group-hover:scale-[1.02] motion-reduce:transition-none"
           loading="lazy"
           decoding="async"
         />
@@ -85,7 +51,9 @@ const fallbackKindLabel = computed(() => t(`spaces.nodeTypes.${props.preview.kin
             />
             <Globe2 v-else class="size-2.5 text-fg-tertiary" :stroke-width="1.75" />
           </span>
-          <span class="truncate font-medium">{{ preview.domainLabel ?? fallbackKindLabel }}</span>
+          <span class="truncate font-medium">
+            {{ preview.domainLabel ?? t("spaces.nodeTypes.website") }}
+          </span>
         </div>
         <p class="line-clamp-2 text-[11px] leading-[1.36] font-medium text-fg-primary">
           {{ preview.title }}
@@ -127,31 +95,9 @@ const fallbackKindLabel = computed(() => t(`spaces.nodeTypes.${props.preview.kin
       </p>
     </div>
 
-    <!-- Editorial document / note / code / file preview with type cue and matched excerpt -->
+    <!-- Compact document / note / code preview: title + matched excerpt without redundant type-label row -->
     <div v-else class="px-2.5 py-2">
-      <div class="mb-1 flex items-center justify-between gap-1.5 text-[10px] text-fg-tertiary">
-        <span class="flex min-w-0 items-center gap-1">
-          <component
-            :is="kindIcon"
-            class="size-3 shrink-0"
-            :class="preview.kind === 'note' ? 'text-content-amber' : 'text-fg-tertiary'"
-            :stroke-width="1.75"
-          />
-          <span
-            class="truncate font-medium"
-            :class="preview.excerptKind === 'code' ? 'font-mono text-[9.5px]' : ''"
-          >
-            {{ preview.formatLabel ?? fallbackKindLabel }}
-          </span>
-        </span>
-        <span
-          v-if="preview.pageCount"
-          class="shrink-0 text-[9.5px] tabular-nums opacity-80 transition-opacity duration-150 group-focus-within:opacity-0 group-hover:opacity-0"
-        >
-          {{ preview.pageCount }}p
-        </span>
-      </div>
-      <p class="line-clamp-2 text-[11px] leading-[1.36] font-medium text-fg-primary">
+      <p class="line-clamp-2 text-[11.5px] leading-[1.38] font-medium text-fg-primary">
         {{ preview.title }}
       </p>
       <p

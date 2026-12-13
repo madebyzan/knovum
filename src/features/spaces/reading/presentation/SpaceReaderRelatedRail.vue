@@ -1,16 +1,10 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight } from "@lucide/vue";
-import { useVirtualizer } from "@tanstack/vue-virtual";
-import { computed, useTemplateRef, watch, type ComponentPublicInstance } from "vue";
+import { useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
-import { estimateRelatedPreviewHeight } from "../related-node-preview-projection";
 import SpaceReaderRelatedPreview from "./SpaceReaderRelatedPreview.vue";
 import { useReaderRelatedRail } from "./use-reader-related-rail";
-
-const PREVIEW_WIDTH_PX = 156;
-const PREVIEW_GAP_PX = 10;
 
 const props = defineProps<{
   nodeId: string | undefined;
@@ -19,38 +13,6 @@ const props = defineProps<{
 const { t } = useI18n();
 const rail = useReaderRelatedRail(() => props.nodeId);
 const scrollerRef = useTemplateRef<HTMLDivElement>("scroller");
-
-const virtualizer = useVirtualizer<HTMLDivElement, HTMLElement>(
-  computed(() => {
-    const previews = rail.relatedNodes.value;
-    return {
-      count: previews.length,
-      getScrollElement: () => scrollerRef.value,
-      getItemKey: (index: number) => previews[index]?.id ?? index,
-      estimateSize: (index: number) => estimateRelatedPreviewHeight(previews[index], PREVIEW_WIDTH_PX),
-      gap: PREVIEW_GAP_PX,
-      overscan: 4,
-      paddingStart: 6,
-      paddingEnd: 36,
-    };
-  }),
-);
-
-const virtualRows = computed(() => {
-  const previews = rail.relatedNodes.value;
-  return virtualizer.value.getVirtualItems().flatMap((virtualItem) => {
-    const preview = previews[virtualItem.index];
-    return preview ? [{ virtualItem, preview }] : [];
-  });
-});
-
-const totalSize = computed(() => virtualizer.value.getTotalSize());
-
-function measurePreview(element: Element | ComponentPublicInstance | null) {
-  if (element === null || element instanceof HTMLElement) {
-    virtualizer.value.measureElement(element);
-  }
-}
 
 watch(
   () => props.nodeId,
@@ -64,7 +26,7 @@ watch(
   <aside
     v-if="rail.hasRelatedNodes.value"
     data-reader-context-rail
-    class="pointer-events-none absolute top-0 bottom-0 left-0 z-20 flex flex-col select-none"
+    class="pointer-events-none absolute top-0 left-0 z-20 flex max-h-full flex-col pt-2.5 pb-14 select-none"
   >
     <Transition name="rail-state" mode="out-in">
       <!-- Quiet in-place collapsed handle anchored to the reader seam -->
@@ -72,7 +34,7 @@ watch(
         v-if="rail.collapsed.value"
         key="collapsed"
         type="button"
-        class="rail-handle group/handle pointer-events-auto mt-2.5 ml-2.5 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg bg-surface-panel px-2 text-[11px] font-medium text-fg-secondary shadow-[0_1px_3px_rgba(15,23,42,0.06),0_3px_10px_-3px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.06] hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus dark:ring-white/[0.1]"
+        class="rail-handle group/handle pointer-events-auto ml-2.5 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg bg-surface-panel px-2 text-[11px] font-medium text-fg-secondary shadow-[0_1px_3px_rgba(15,23,42,0.06),0_3px_10px_-3px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.06] hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus dark:ring-white/[0.1]"
         :aria-label="t('spaces.knowledge.related.title')"
         :title="t('spaces.knowledge.related.title')"
         @click="rail.collapsed.value = false"
@@ -97,14 +59,11 @@ watch(
         />
       </button>
 
-      <!-- Virtualized 156px editorial gallery rail with systematic top/bottom & canvas-edge fade -->
-      <div v-else key="expanded" class="relative flex min-h-0 flex-1 flex-col pt-2.5 pb-14">
+      <!-- Content-fitted 156px rail: native flex scrolling without canvas-obscuring veil -->
+      <div v-else key="expanded" class="flex min-h-0 flex-col">
         <div
-          aria-hidden="true"
-          class="rail-edge-veil pointer-events-none absolute inset-y-0 left-0 w-[204px]"
-        />
-
-        <div class="pointer-events-auto relative z-10 ml-2.5 flex h-7 w-[156px] items-center justify-between">
+          class="pointer-events-auto ml-2.5 flex h-7 w-[156px] shrink-0 items-center justify-between rounded-lg bg-surface-canvas/85 px-1.5 backdrop-blur-xs"
+        >
           <div class="flex items-center gap-1.5 text-[11px] font-medium tracking-[-0.01em] text-fg-tertiary">
             <span>{{ t("spaces.inspector.reader.contextRelated") }}</span>
             <span aria-hidden="true" class="opacity-45">·</span>
@@ -121,29 +80,19 @@ watch(
           </button>
         </div>
 
-        <div class="relative z-10 mt-1 flex min-h-0 w-[176px] flex-1 flex-col">
-          <UiScrollEdgeFade surface="canvas" top-class="h-4" bottom-class="h-12" />
-          <div
-            ref="scroller"
-            class="pointer-events-auto min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain px-2.5 [&::-webkit-scrollbar]:hidden"
-            @wheel.stop
-          >
-            <div class="relative w-[156px] shrink-0" :style="{ height: `${totalSize}px` }">
-              <div
-                v-for="{ virtualItem, preview } in virtualRows"
-                :key="preview.id"
-                :ref="measurePreview"
-                :data-index="virtualItem.index"
-                class="absolute top-0 left-0 w-[156px] focus-within:z-20 hover:z-20"
-                :style="{ transform: `translate3d(0, ${virtualItem.start}px, 0)` }"
-              >
-                <SpaceReaderRelatedPreview
-                  :preview="preview"
-                  @open="rail.openRelatedNode(preview, $event)"
-                  @locate="rail.locateRelatedNode(preview.node.id)"
-                />
-              </div>
-            </div>
+        <div
+          ref="scroller"
+          class="pointer-events-auto mt-1 min-h-0 w-[176px] overflow-y-auto overscroll-contain px-2.5 pt-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          @wheel.stop
+        >
+          <div class="flex w-[156px] flex-col gap-2.5">
+            <SpaceReaderRelatedPreview
+              v-for="preview in rail.relatedNodes.value"
+              :key="preview.id"
+              :preview="preview"
+              @open="rail.openRelatedNode(preview, $event)"
+              @locate="rail.locateRelatedNode(preview.node.id)"
+            />
           </div>
         </div>
       </div>
@@ -152,16 +101,6 @@ watch(
 </template>
 
 <style scoped>
-.rail-edge-veil {
-  background: linear-gradient(
-    to right,
-    var(--color-surface-canvas) 0%,
-    color-mix(in oklch, var(--color-surface-canvas) 95%, transparent) 72%,
-    color-mix(in oklch, var(--color-surface-canvas) 62%, transparent) 88%,
-    transparent 100%
-  );
-}
-
 .rail-handle {
   transform: translate3d(0, 0, 0);
   transition:
@@ -181,25 +120,25 @@ watch(
 .rail-state-enter-active {
   transform-origin: top left;
   transition:
-    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rail-state-leave-active {
   transform-origin: top left;
   transition:
-    opacity 150ms cubic-bezier(0.4, 0, 1, 1),
-    transform 170ms cubic-bezier(0.4, 0, 1, 1);
+    opacity 130ms cubic-bezier(0.4, 0, 1, 1),
+    transform 150ms cubic-bezier(0.4, 0, 1, 1);
 }
 
 .rail-state-enter-from {
   opacity: 0;
-  transform: translate3d(-10px, 0, 0) scale(0.985);
+  transform: translate3d(-8px, 0, 0) scale(0.99);
 }
 
 .rail-state-leave-to {
   opacity: 0;
-  transform: translate3d(-8px, 0, 0) scale(0.985);
+  transform: translate3d(-6px, 0, 0) scale(0.99);
 }
 
 @media (prefers-reduced-motion: reduce) {
