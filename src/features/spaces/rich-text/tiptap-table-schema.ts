@@ -1,6 +1,6 @@
 import { TableCell, TableHeader, TableKit } from "@tiptap/extension-table";
 
-import { TableCellClickGuard } from "./tiptap-table-click-guard";
+import { TableCellClickGuard, TableResizeGuard } from "./tiptap-table-click-guard";
 
 export const TABLE_CELL_TONES = ["gray", "yellow", "green", "blue", "purple", "pink", "red"] as const;
 export type TableCellTone = (typeof TABLE_CELL_TONES)[number];
@@ -68,9 +68,10 @@ const SpaceTableHeader = TableHeader.extend({
 
 export function createSpaceTableExtensions(interactiveSurface: boolean) {
   return [
+    ...(interactiveSurface ? [TableResizeGuard] : []),
     TableKit.configure({
       table: interactiveSurface
-        ? { resizable: true, lastColumnResizable: true, cellMinWidth: 80 }
+        ? { resizable: true, lastColumnResizable: true, cellMinWidth: 80, handleWidth: 4 }
         : {},
       tableCell: false,
       tableHeader: false,
