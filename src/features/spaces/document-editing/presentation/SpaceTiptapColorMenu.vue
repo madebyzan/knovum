@@ -82,7 +82,10 @@ watch(
       {{ t("spaces.richtext.colorMenu.text") }}
     </div>
     <UiDropdownMenuItem @select="editor.chain().focus().unsetColor().run()">
-      <span class="grid size-4 place-items-center rounded border border-stroke-default text-[11px] font-semibold text-fg-primary">A</span>
+      <span
+        class="grid size-4 place-items-center rounded border border-stroke-default text-[11px] font-semibold text-fg-primary"
+        >A</span
+      >
       <span class="min-w-0 flex-1 truncate">{{ t("spaces.richtext.colorMenu.default") }}</span>
       <Check v-if="!activeTextColor" class="ml-auto size-3 text-fg-accent" />
     </UiDropdownMenuItem>

@@ -43,8 +43,8 @@ const search = useTemplateRef<InstanceType<typeof SpaceTiptapSearch>>("search");
 const readingMinutes = computed(() =>
   props.wordCount > 0 ? Math.max(1, Math.ceil(props.wordCount / 220)) : 0,
 );
-const showInlineToolbar = computed(
-  () => Boolean(props.editor && !props.readOnly && props.showToolbar && !props.sourceMode),
+const showInlineToolbar = computed(() =>
+  Boolean(props.editor && !props.readOnly && props.showToolbar && !props.sourceMode),
 );
 
 defineExpose({

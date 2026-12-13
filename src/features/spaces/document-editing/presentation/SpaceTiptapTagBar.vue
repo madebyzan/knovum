@@ -90,43 +90,48 @@ async function commitTag(raw?: string) {
   inputRef.value?.focus();
 }
 
+function handleArrowDown(event: KeyboardEvent) {
+  event.preventDefault();
+  if (showDropdown.value) {
+    activeIndex.value = (activeIndex.value + 1) % tagSuggestions.value.length;
+  } else {
+    emit("enterBody");
+  }
+}
+
+function handleArrowUp(event: KeyboardEvent) {
+  if (showDropdown.value) {
+    event.preventDefault();
+    const len = tagSuggestions.value.length;
+    activeIndex.value = (activeIndex.value - 1 + len) % len;
+    return;
+  }
+  if (!tagEditor.draft.value) {
+    event.preventDefault();
+    emit("focusTitle");
+  }
+}
+
+function handleCommitKey(event: KeyboardEvent) {
+  event.preventDefault();
+  const picked = showDropdown.value ? tagSuggestions.value[activeIndex.value]?.label : undefined;
+  const value = picked ?? trimmedDraft.value;
+  if (value) void commitTag(value);
+  else if (event.key === "Enter") emit("enterBody");
+}
+
+function handleEmptyBackspace() {
+  if (tagEditor.draft.value || tagEditor.tags.value.length === 0) return;
+  const last = tagEditor.tags.value[tagEditor.tags.value.length - 1];
+  if (last) void tagEditor.removeTag(last);
+}
+
 function handleKeydown(event: KeyboardEvent) {
   if (event.isComposing) return;
-  if (event.key === "ArrowDown") {
-    event.preventDefault();
-    if (showDropdown.value) {
-      activeIndex.value = (activeIndex.value + 1) % tagSuggestions.value.length;
-    } else {
-      emit("enterBody");
-    }
-    return;
-  }
-  if (event.key === "ArrowUp") {
-    if (showDropdown.value) {
-      event.preventDefault();
-      const len = tagSuggestions.value.length;
-      activeIndex.value = (activeIndex.value - 1 + len) % len;
-      return;
-    }
-    if (!tagEditor.draft.value) {
-      event.preventDefault();
-      emit("focusTitle");
-    }
-    return;
-  }
-  if (event.key === "Enter" || event.key === ",") {
-    event.preventDefault();
-    const picked = showDropdown.value ? tagSuggestions.value[activeIndex.value]?.label : undefined;
-    const value = picked ?? trimmedDraft.value;
-    if (value) void commitTag(value);
-    else if (event.key === "Enter") emit("enterBody");
-    return;
-  }
-  if (event.key === "Backspace" && !tagEditor.draft.value && tagEditor.tags.value.length > 0) {
-    const last = tagEditor.tags.value[tagEditor.tags.value.length - 1];
-    if (last) void tagEditor.removeTag(last);
-    return;
-  }
+  if (event.key === "ArrowDown") return handleArrowDown(event);
+  if (event.key === "ArrowUp") return handleArrowUp(event);
+  if (event.key === "Enter" || event.key === ",") return handleCommitKey(event);
+  if (event.key === "Backspace") return handleEmptyBackspace();
   if (event.key === "Escape") {
     focused.value = false;
     inputRef.value?.blur();
@@ -175,7 +180,9 @@ defineExpose({
         v-model="tagEditor.draft.value"
         type="text"
         :disabled="tagEditor.saving.value"
-        :placeholder="tagEditor.tags.value.length ? t('spaces.tags.addAnother') : t('spaces.tags.addPlaceholder')"
+        :placeholder="
+          tagEditor.tags.value.length ? t('spaces.tags.addAnother') : t('spaces.tags.addPlaceholder')
+        "
         :aria-label="t('spaces.tags.add')"
         class="h-6.5 w-full bg-transparent px-1 text-caption text-fg-primary outline-none placeholder:text-fg-tertiary/65"
         @focus="focused = true"
@@ -186,7 +193,10 @@ defineExpose({
         v-if="showDropdown"
         role="listbox"
         :aria-label="t('spaces.tags.topTags')"
-        :class="[POPOVER_SURFACE_CLASSES, 'absolute top-full left-0 z-40 mt-1.5 max-h-60 w-72 overflow-y-auto p-1.5']"
+        :class="[
+          POPOVER_SURFACE_CLASSES,
+          'absolute top-full left-0 z-40 mt-1.5 max-h-60 w-72 overflow-y-auto p-1.5',
+        ]"
       >
         <div class="px-2 py-1 text-caption-sm font-semibold text-fg-tertiary">
           {{ t("spaces.tags.topTags") }}

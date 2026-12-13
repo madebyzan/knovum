@@ -138,7 +138,11 @@ function flipEditorialSide() {
                 />
                 <span>{{ t(option.labelKey) }}</span>
               </span>
-              <Check v-if="isOptionActive(option.id)" class="pointer-events-none size-3.5 shrink-0 text-fg-accent" :stroke-width="2" />
+              <Check
+                v-if="isOptionActive(option.id)"
+                class="pointer-events-none size-3.5 shrink-0 text-fg-accent"
+                :stroke-width="2"
+              />
             </button>
           </PopoverContent>
         </PopoverPortal>

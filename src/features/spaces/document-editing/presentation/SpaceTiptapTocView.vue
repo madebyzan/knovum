@@ -33,9 +33,7 @@ watch(
   { immediate: true },
 );
 
-const minLevel = computed(() =>
-  headings.value.reduce((lowest, item) => Math.min(lowest, item.level), 6),
-);
+const minLevel = computed(() => headings.value.reduce((lowest, item) => Math.min(lowest, item.level), 6));
 
 function jumpToHeading(position: number) {
   const dom = props.editor.view.nodeDOM(position);

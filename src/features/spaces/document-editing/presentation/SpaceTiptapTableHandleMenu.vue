@@ -1,13 +1,24 @@
 <script setup lang="ts">
 import {
-  AlignCenter, AlignLeft, AlignRight, Check, ChevronRight, Eraser, PaintBucket, Trash2,
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  Check,
+  ChevronRight,
+  Eraser,
+  PaintBucket,
+  Trash2,
 } from "@lucide/vue";
 import type { Editor } from "@tiptap/vue-3";
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from "reka-ui";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { MENU_ITEM_BASE_CLASSES, POPOVER_SURFACE_CLASSES, POPUP_ANIMATE_CLASSES } from "../../../../shared/ui/ui-classes";
+import {
+  MENU_ITEM_BASE_CLASSES,
+  POPOVER_SURFACE_CLASSES,
+  POPUP_ANIMATE_CLASSES,
+} from "../../../../shared/ui/ui-classes";
 import UiSeparator from "../../../../shared/ui/UiSeparator.vue";
 import {
   TABLE_CELL_ALIGNMENTS,
@@ -168,7 +179,11 @@ function handleInteractOutside(event: Event) {
               :side-offset="6"
               :collision-padding="8"
               avoid-collisions
-              :class="[POPUP_ANIMATE_CLASSES, POPOVER_SURFACE_CLASSES, 'z-50 w-44 p-1 outline-none select-none']"
+              :class="[
+                POPUP_ANIMATE_CLASSES,
+                POPOVER_SURFACE_CLASSES,
+                'z-50 w-44 p-1 outline-none select-none',
+              ]"
               @open-auto-focus.prevent
               @close-auto-focus.prevent
               @mousedown.prevent
@@ -187,7 +202,9 @@ function handleInteractOutside(event: Event) {
               >
                 <span
                   class="size-4 rounded-full border border-stroke-default"
-                  :style="{ backgroundColor: `color-mix(in oklab, ${TONE_SWATCH_VAR[tone]} 28%, transparent)` }"
+                  :style="{
+                    backgroundColor: `color-mix(in oklab, ${TONE_SWATCH_VAR[tone]} 28%, transparent)`,
+                  }"
                 />
                 <span class="flex-1">{{ t(`spaces.richtext.table.tones.${tone}`) }}</span>
                 <Check v-if="selectedStyle.tone === tone" class="size-3.5 text-fg-accent" :stroke-width="2" />
@@ -217,7 +234,11 @@ function handleInteractOutside(event: Event) {
               :side-offset="6"
               :collision-padding="8"
               avoid-collisions
-              :class="[POPUP_ANIMATE_CLASSES, POPOVER_SURFACE_CLASSES, 'z-50 w-40 p-1 outline-none select-none']"
+              :class="[
+                POPUP_ANIMATE_CLASSES,
+                POPOVER_SURFACE_CLASSES,
+                'z-50 w-40 p-1 outline-none select-none',
+              ]"
               @open-auto-focus.prevent
               @close-auto-focus.prevent
               @mousedown.prevent
@@ -231,13 +252,22 @@ function handleInteractOutside(event: Event) {
               >
                 <component :is="ALIGN_ICON[align]" class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
                 <span class="flex-1">{{ t(`spaces.richtext.align.${align}`) }}</span>
-                <Check v-if="selectedStyle.align === align" class="size-3.5 text-fg-accent" :stroke-width="2" />
+                <Check
+                  v-if="selectedStyle.align === align"
+                  class="size-3.5 text-fg-accent"
+                  :stroke-width="2"
+                />
               </button>
             </PopoverContent>
           </PopoverPortal>
         </PopoverRoot>
 
-        <button type="button" :class="ITEM_CLASS" @mouseenter="openSubmenu = null" @click="emit('clearCells')">
+        <button
+          type="button"
+          :class="ITEM_CLASS"
+          @mouseenter="openSubmenu = null"
+          @click="emit('clearCells')"
+        >
           <Eraser class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
           <span class="flex-1">{{ t(clearLabelKey) }}</span>
         </button>

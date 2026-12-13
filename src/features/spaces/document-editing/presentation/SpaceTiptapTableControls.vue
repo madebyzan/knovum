@@ -21,30 +21,24 @@ const controls = useSpaceTiptapTableControls(
 const showHoverControls = computed(() =>
   Boolean(
     !controls.resizing.value &&
-      !controls.selectingCells.value &&
-      (controls.hoverVisible.value ||
-        controls.menu.value?.kind === "row" ||
-        controls.menu.value?.kind === "col" ||
-        controls.dragIndicator.value),
+    !controls.selectingCells.value &&
+    (controls.hoverVisible.value ||
+      controls.menu.value?.kind === "row" ||
+      controls.menu.value?.kind === "col" ||
+      controls.dragIndicator.value),
   ),
 );
 
 const showAddRowEdge = computed(() => {
   const geo = controls.geometry.value;
   if (!showHoverControls.value || !geo || controls.dragIndicator.value) return false;
-  return (
-    controls.hoveredEdge.value === "row" ||
-    (geo.row !== null && geo.row.index === geo.rowCount - 1)
-  );
+  return controls.hoveredEdge.value === "row" || (geo.row !== null && geo.row.index === geo.rowCount - 1);
 });
 
 const showAddColEdge = computed(() => {
   const geo = controls.geometry.value;
   if (!showHoverControls.value || !geo || controls.dragIndicator.value) return false;
-  return (
-    controls.hoveredEdge.value === "col" ||
-    (geo.col !== null && geo.col.index === geo.colCount - 1)
-  );
+  return controls.hoveredEdge.value === "col" || (geo.col !== null && geo.col.index === geo.colCount - 1);
 });
 
 const cellsGripExpanded = computed(() => {
@@ -151,7 +145,8 @@ function handleCellsClick(event: MouseEvent) {
         <span
           class="flex h-full w-3 items-center justify-center rounded-full transition-colors duration-100"
           :class="
-            controls.menu.value?.kind === 'row' && controls.menu.value.index === controls.geometry.value.row.index
+            controls.menu.value?.kind === 'row' &&
+            controls.menu.value.index === controls.geometry.value.row.index
               ? 'bg-fg-accent text-white shadow-sm'
               : 'bg-surface-control/95 text-fg-tertiary shadow-2xs group-hover/handle:bg-fg-accent group-hover/handle:text-white'
           "
@@ -180,7 +175,8 @@ function handleCellsClick(event: MouseEvent) {
         <span
           class="flex h-3 w-full items-center justify-center rounded-full transition-colors duration-100"
           :class="
-            controls.menu.value?.kind === 'col' && controls.menu.value.index === controls.geometry.value.col.index
+            controls.menu.value?.kind === 'col' &&
+            controls.menu.value.index === controls.geometry.value.col.index
               ? 'bg-fg-accent text-white shadow-sm'
               : 'bg-surface-control/95 text-fg-tertiary shadow-2xs group-hover/handle:bg-fg-accent group-hover/handle:text-white'
           "

@@ -48,9 +48,7 @@ const { t } = useI18n();
         :aria-label="t('spaces.richtext.image.group.mediaLeft')"
         class="grid size-6 shrink-0 place-items-center rounded-md transition-colors"
         :class="
-          side === 'left'
-            ? 'bg-white/20 text-white'
-            : 'text-white/75 hover:bg-white/14 hover:text-white'
+          side === 'left' ? 'bg-white/20 text-white' : 'text-white/75 hover:bg-white/14 hover:text-white'
         "
         @mousedown.prevent.stop
         @click.stop="emit('setSide', 'left')"
@@ -64,9 +62,7 @@ const { t } = useI18n();
         :aria-label="t('spaces.richtext.image.group.mediaRight')"
         class="grid size-6 shrink-0 place-items-center rounded-md transition-colors"
         :class="
-          side === 'right'
-            ? 'bg-white/20 text-white'
-            : 'text-white/75 hover:bg-white/14 hover:text-white'
+          side === 'right' ? 'bg-white/20 text-white' : 'text-white/75 hover:bg-white/14 hover:text-white'
         "
         @mousedown.prevent.stop
         @click.stop="emit('setSide', 'right')"
@@ -83,9 +79,7 @@ const { t } = useI18n();
         :aria-label="t('spaces.richtext.image.group.alignTop')"
         class="grid size-6 shrink-0 place-items-center rounded-md transition-colors"
         :class="
-          align === 'top'
-            ? 'bg-white/20 text-white'
-            : 'text-white/75 hover:bg-white/14 hover:text-white'
+          align === 'top' ? 'bg-white/20 text-white' : 'text-white/75 hover:bg-white/14 hover:text-white'
         "
         @mousedown.prevent.stop
         @click.stop="emit('setAlign', 'top')"
@@ -99,9 +93,7 @@ const { t } = useI18n();
         :aria-label="t('spaces.richtext.image.group.alignCenter')"
         class="grid size-6 shrink-0 place-items-center rounded-md transition-colors"
         :class="
-          align === 'center'
-            ? 'bg-white/20 text-white'
-            : 'text-white/75 hover:bg-white/14 hover:text-white'
+          align === 'center' ? 'bg-white/20 text-white' : 'text-white/75 hover:bg-white/14 hover:text-white'
         "
         @mousedown.prevent.stop
         @click.stop="emit('setAlign', 'center')"
