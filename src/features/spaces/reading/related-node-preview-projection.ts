@@ -81,8 +81,8 @@ export type RelatedNodePreview =
   | EditorialRelatedNodePreview;
 
 interface RelatedNodePreviewSources {
-  readonly thumbnail?: string;
-  readonly favicon?: string;
+  readonly thumbnail?: string | undefined;
+  readonly favicon?: string | undefined;
 }
 
 type ImageEditConfig = NonNullable<Extract<SpaceNodePayload, { kind: "image" }>["imageEdit"]>;

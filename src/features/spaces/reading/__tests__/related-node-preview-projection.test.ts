@@ -4,13 +4,13 @@ import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import { projectRelatedNodePreview } from "../related-node-preview-projection";
 
-function nodeFor<T extends SpaceNodePayload>(id: string, data: T): SpaceCanvasNode<T> {
+function nodeFor(id: string, data: SpaceNodePayload): SpaceCanvasNode {
   return {
     id,
     type: data.kind,
     data,
     initialPosition: { x: 0, y: 0 },
-  };
+  } as SpaceCanvasNode;
 }
 
 describe("projectRelatedNodePreview", () => {
