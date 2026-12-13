@@ -138,6 +138,9 @@ async fn search_actions_and_mcp_share_chinese_search_and_revision_aware_matches(
         limit,
         node_ids: None,
         roles: None,
+        kind: None,
+        tag: None,
+        section_id: None,
         mode: super::SearchOutputMode::Passages,
     };
     let expected = super::search_knowledge(&mut tx, "space", &search_filter("图片", 20))
@@ -156,8 +159,9 @@ async fn search_actions_and_mcp_share_chinese_search_and_revision_aware_matches(
             run_id: None,
             invocation_id: "search-action",
             space_id: "space",
-            action_id: "search-knowledge",
+            action_id: "search-nodes",
             parameters: &json!({"query":"图片","limit":20}),
+            pre_tx: Default::default(),
             now: 1,
         },
     )
@@ -191,6 +195,7 @@ async fn search_actions_and_mcp_share_chinese_search_and_revision_aware_matches(
             space_id: "space",
             action_id: "read-node",
             parameters: &json!({"nodeId":"note"}),
+            pre_tx: Default::default(),
             now: 1,
         },
     )
@@ -483,6 +488,9 @@ async fn scoped_search_and_graph_introspection_filter_by_node_role_and_relation_
             limit: 10,
             node_ids: Some(vec!["n2".into()]),
             roles: Some(vec!["segment".into()]),
+            kind: None,
+            tag: None,
+            section_id: None,
             mode: super::SearchOutputMode::Passages,
         },
     )
@@ -502,6 +510,9 @@ async fn scoped_search_and_graph_introspection_filter_by_node_role_and_relation_
             limit: 10,
             node_ids: None,
             roles: None,
+            kind: None,
+            tag: None,
+            section_id: None,
             mode: super::SearchOutputMode::Nodes,
         },
     )
@@ -543,6 +554,9 @@ async fn scoped_search_and_graph_introspection_filter_by_node_role_and_relation_
             limit: 10,
             node_ids: None,
             roles: None,
+            kind: None,
+            tag: None,
+            section_id: None,
             mode: super::SearchOutputMode::Passages,
         },
     )

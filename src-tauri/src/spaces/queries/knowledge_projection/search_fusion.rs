@@ -43,6 +43,9 @@ fn aggregate_by_node(passages: Vec<Value>, limit: usize) -> Vec<Value> {
             "topPreview": passage["preview"],
             "topLocator": passage["locator"],
         });
+        if let Some(rank) = passage.get("rank").filter(|value| value.is_number()) {
+            entry["rank"] = rank.clone();
+        }
         if let Some(role) = passage.get("role").filter(|value| !value.is_null()) {
             entry["topRole"] = role.clone();
         }

@@ -1,4 +1,4 @@
-use super::super::{support::mcp_error, SpaceMcpServer};
+use super::super::{mcp_error, SpaceMcpServer};
 use crate::spaces::{
     conversations::tool_operations::{self, ToolInvocation, ToolInvocationOutcome, ToolTarget},
     db, runs,

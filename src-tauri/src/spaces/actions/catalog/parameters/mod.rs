@@ -1,7 +1,10 @@
 #![allow(dead_code)] // These structs are the source of generated JSON Schemas.
 
 mod image_transforms;
-pub(super) use image_transforms::image_transform;
+mod knowledge;
+pub(crate) mod media;
+mod nodes;
+mod structure;
 
 use std::sync::LazyLock;
 
@@ -9,9 +12,23 @@ use schemars::{schema_for, JsonSchema};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-pub(crate) mod media;
-
+pub(super) use image_transforms::image_transform;
+pub(crate) use knowledge::{
+    AiModelsParameters, KnowledgeEventsParameters, KnowledgeHealthParameters, ProvenanceParameters,
+    ProvenanceReviewDecision, RelationPathParameters, RelationsParameters,
+    ReviewProvenanceParameters,
+};
 pub(super) use media::{image, video};
+pub(crate) use nodes::{
+    CaptureWebpageParameters, CreateNodeKind, CreateNodeParameters, DeleteNodesParameters,
+    ListNodesParameters, MoveNodesToSpaceParameters, NodeChunksParameters, NodeParameters,
+    NodeTextEdit, SearchNodesParameters, UpdateNodeParameters,
+};
+pub(crate) use structure::{
+    ArrangeNodesParameters, CreateGroupParameters, CreateSectionParameters,
+    DissolveGroupParameters, DissolveSectionParameters, MoveNodesToSectionParameters,
+    UpdateGroupParameters, UpdateSectionParameters,
+};
 
 macro_rules! schema {
     ($name:ident, $type:ty) => {
@@ -107,196 +124,6 @@ pub(crate) struct RenderDocumentParameters {
     pub(crate) markdown: Option<String>,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, JsonSchema, ts_rs::TS)]
-#[serde(rename_all = "snake_case")]
-#[ts(export_to = "spaces/")]
-pub(crate) enum CreateNodeKind {
-    Note,
-    Markdown,
-}
-
-#[derive(Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(crate) struct CreateNodeParameters {
-    pub(crate) kind: CreateNodeKind,
-    #[schemars(length(min = 1, max = 512))]
-    pub(crate) title: String,
-    #[schemars(length(min = 1, max = 4_194_304))]
-    pub(crate) content: String,
-}
-
-#[derive(Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(crate) struct NodeTextEdit {
-    /// Exact text to find in the current body.
-    #[schemars(length(min = 1))]
-    pub(crate) old_text: String,
-    /// Replacement text (may be empty to delete the matched span).
-    pub(crate) new_text: String,
-    /// When false (default), `oldText` must match uniquely; set true to replace all occurrences.
-    #[serde(default)]
-    pub(crate) replace_all: bool,
-}
-
-#[derive(Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(crate) struct UpdateNodeParameters {
-    /// Target editable `markdown` or `note` node ID in the current Space.
-    #[schemars(length(min = 1))]
-    pub(crate) node_id: String,
-    /// Exact `knowledgeRevision` from `read_node`, preventing overwrites of concurrent edits.
-    #[schemars(length(min = 1))]
-    pub(crate) expected_knowledge_revision: String,
-    /// Optional updated plain-text title. Omit to keep the current title.
-    #[serde(default)]
-    #[schemars(length(min = 1, max = 512))]
-    pub(crate) title: Option<String>,
-    /// Full replacement body (Markdown for `markdown`, plain text for `note`). Mutually exclusive with `edits`.
-    #[serde(default)]
-    #[schemars(length(min = 1, max = 4_194_304))]
-    pub(crate) content: Option<String>,
-    /// Ordered exact search-and-replace edits on the current body. Mutually exclusive with `content`.
-    #[serde(default)]
-    #[schemars(length(min = 1, max = 64))]
-    pub(crate) edits: Option<Vec<NodeTextEdit>>,
-}
-
-#[derive(Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(crate) struct DeleteNodesParameters {
-    /// Content node IDs in the current Space to remove from the canvas (undoable).
-    #[schemars(length(min = 1, max = 64))]
-    pub(crate) node_ids: Vec<String>,
-}
-
-#[derive(Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct KnowledgeChangesParameters {
-    operations: Vec<crate::spaces::knowledge::change_commit::KnowledgeChange>,
-}
-
-#[derive(Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct SpaceEditParameters {
-    expected_edit_revision: u64,
-    command: Value,
-}
-
-#[derive(Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(crate) struct SearchParameters {
-    #[schemars(length(min = 1))]
-    pub(crate) query: String,
-    #[schemars(range(min = 1, max = 100))]
-    pub(crate) limit: u8,
-    #[serde(default)]
-    pub(crate) node_ids: Option<Vec<String>>,
-    #[serde(default)]
-    pub(crate) roles: Option<Vec<String>>,
-    #[serde(default)]
-    pub(crate) mode: crate::spaces::queries::knowledge_projection::SearchOutputMode,
-}
-
-#[derive(Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(crate) struct ContentsParameters {
-    #[schemars(range(min = 0))]
-    pub(crate) offset: u32,
-    #[schemars(range(min = 1, max = 100))]
-    pub(crate) limit: u8,
-}
-
-#[derive(Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(crate) struct NodeParameters {
-    #[schemars(length(min = 1))]
-    pub(crate) node_id: String,
-}
-
-#[derive(Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(crate) struct NodeChunksParameters {
-    #[schemars(length(min = 1))]
-    pub(crate) node_id: String,
-    #[serde(default)]
-    pub(crate) role: Option<String>,
-    #[serde(default)]
-    #[schemars(range(min = 0))]
-    pub(crate) offset: u32,
-    #[serde(default = "default_chunk_limit")]
-    #[schemars(range(min = 1, max = 100))]
-    pub(crate) limit: u8,
-    #[serde(default)]
-    pub(crate) around_chunk_id: Option<String>,
-    #[serde(default)]
-    #[schemars(range(min = 0, max = 25))]
-    pub(crate) context_chunks: Option<u8>,
-}
-
-#[derive(Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(crate) struct RelationsParameters {
-    #[serde(default)]
-    pub(crate) node_id: Option<String>,
-    #[serde(default)]
-    pub(crate) kind: Option<String>,
-    #[serde(default = "default_chunk_limit")]
-    #[schemars(range(min = 1, max = 200))]
-    pub(crate) limit: u8,
-}
-
-fn default_chunk_limit() -> u8 {
-    50
-}
-
-fn default_event_limit() -> u8 {
-    30
-}
-
-fn default_path_depth() -> u8 {
-    6
-}
-
-#[derive(Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(crate) struct ProvenanceParameters {
-    #[schemars(length(min = 1))]
-    pub(crate) target_kind: String,
-    #[schemars(length(min = 1))]
-    pub(crate) target_id: String,
-}
-
-#[derive(Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(crate) struct KnowledgeEventsParameters {
-    #[serde(default)]
-    pub(crate) entity_kind: Option<String>,
-    #[serde(default)]
-    pub(crate) entity_id: Option<String>,
-    #[serde(default = "default_event_limit")]
-    #[schemars(range(min = 1, max = 200))]
-    pub(crate) limit: u8,
-}
-
-#[derive(Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(crate) struct RelationPathParameters {
-    #[schemars(length(min = 1))]
-    pub(crate) source_id: String,
-    #[schemars(length(min = 1))]
-    pub(crate) target_id: String,
-    #[serde(default = "default_path_depth")]
-    #[schemars(range(min = 1, max = 12))]
-    pub(crate) max_depth: u8,
-}
-
-#[derive(Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(crate) struct AiModelsParameters {
-    #[serde(default)]
-    pub(crate) capability: Option<crate::ai::contracts::ExecutionCapability>,
-}
-
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(super) struct EmptyParameters {}
@@ -320,16 +147,27 @@ schema!(render_document, RenderDocumentParameters);
 schema!(create_node, CreateNodeParameters);
 schema!(update_node, UpdateNodeParameters);
 schema!(delete_nodes, DeleteNodesParameters);
-schema!(knowledge_changes, KnowledgeChangesParameters);
-schema!(space_edit, SpaceEditParameters);
-schema!(contents, ContentsParameters);
-schema!(search, SearchParameters);
+schema!(move_nodes_to_space, MoveNodesToSpaceParameters);
+schema!(capture_webpage, CaptureWebpageParameters);
+schema!(create_section, CreateSectionParameters);
+schema!(update_section, UpdateSectionParameters);
+schema!(dissolve_section, DissolveSectionParameters);
+schema!(move_nodes_to_section, MoveNodesToSectionParameters);
+schema!(create_group, CreateGroupParameters);
+schema!(update_group, UpdateGroupParameters);
+schema!(dissolve_group, DissolveGroupParameters);
+schema!(arrange_nodes, ArrangeNodesParameters);
+schema!(knowledge_changes, knowledge::KnowledgeChangesParameters);
+schema!(list_nodes, ListNodesParameters);
+schema!(search_nodes, SearchNodesParameters);
 schema!(node, NodeParameters);
 schema!(node_chunks, NodeChunksParameters);
 schema!(relations, RelationsParameters);
 schema!(provenance, ProvenanceParameters);
 schema!(knowledge_events, KnowledgeEventsParameters);
 schema!(relation_path, RelationPathParameters);
+schema!(knowledge_health, KnowledgeHealthParameters);
+schema!(review_provenance, ReviewProvenanceParameters);
 schema!(ai_models, AiModelsParameters);
 schema!(empty, EmptyParameters);
 schema!(image_layers, ImageLayersParameters);

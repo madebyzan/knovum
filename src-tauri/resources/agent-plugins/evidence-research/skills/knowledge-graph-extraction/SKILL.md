@@ -11,13 +11,13 @@ Use this workflow when the user asks to extract structured knowledge onto the Kn
 
 Never invent object type IDs, field keys, or duplicate nodes blindly.
 
-1. Load exact Action schemas for `category="knowledge"` in one call via `list_space_actions` (`includeSchemas=true`).
-2. Query `list-object-types` and `list-relations` via `query_space_action` to discover all system types, custom Space types, required properties, and existing graph structure.
-3. Inspect existing knowledge objects in the Space inventory (`list_space_resources`) so you **update or link** existing objects via `update-object` / `create-relation` instead of creating duplicate cards for the same claim, concept, or decision.
+1. Load exact Action schemas for `category="knowledge"` in one call via `list_actions` (`includeSchemas=true`).
+2. Query `list-object-types` and `list-relations` via `query_action` to discover all system types, custom Space types, required properties, and existing graph structure.
+3. Inspect existing knowledge objects in the Space inventory (`list_nodes`) so you **update or link** existing objects via `update-object` / `create-relation` instead of creating duplicate cards for the same claim, concept, or decision.
 
 ## 2. Read primary passages and capture cite IDs
 
-- Read source nodes progressively (`read_node` → `read_node_chunks`, or `search_knowledge`) so every extracted `Evidence` or `Claim` has concrete `citeId` values issued in this run (e.g., `C4`, `C11`).
+- Read source nodes progressively (`read_node` → `read_node_chunks`, or `search_nodes`) so every extracted `Evidence` or `Claim` has concrete `citeId` values issued in this run (e.g., `C4`, `C11`).
 - Keep objects **atomic and reusable**:
   - One distinct observation per `Evidence` object, one falsifiable assertion per `Claim` object, one concrete choice per `Decision` object.
   - Prefer 6–15 high-signal, well-connected objects over 40 noisy fragments.

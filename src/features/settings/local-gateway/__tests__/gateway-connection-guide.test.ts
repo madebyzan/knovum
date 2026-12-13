@@ -57,8 +57,9 @@ describe("gateway-connection-guide", () => {
     const endpoints = buildLocalBridgeEndpoints(bridgeUrl, token);
     expect(endpoints.map((endpoint) => `${endpoint.method} ${endpoint.path}`)).toEqual([
       "POST /captures",
-      "POST /matches",
+      "POST /search",
       "GET /spaces",
+      "GET /spaces/{spaceId}/structure",
       "GET /status",
       "POST /pair",
       "GET /health",

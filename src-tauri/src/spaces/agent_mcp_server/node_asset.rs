@@ -1,7 +1,7 @@
 use rmcp::ErrorData as McpError;
 use serde_json::json;
 
-use super::{arguments::AssetArgs, mcp_error, support::json_text, SpaceMcpServer};
+use super::{arguments::AssetArgs, json_text, mcp_error, SpaceMcpServer};
 
 impl SpaceMcpServer {
     pub(super) async fn node_asset(&self, args: AssetArgs) -> Result<String, McpError> {

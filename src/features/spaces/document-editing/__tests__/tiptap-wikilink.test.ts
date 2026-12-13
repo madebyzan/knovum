@@ -163,4 +163,49 @@ describe("wikiLink Tiptap extension", () => {
     expect(didNodeWikiLinksChange(base, linkEdit)).toBe(true);
     expect(didNodeWikiLinksChange(base, titleEdit)).toBe(true);
   });
+
+  it("parses [label](knovum-node://<nodeId>) into a native wikiLink bound to targetNodeId", () => {
+    const editor = createEditor(
+      "Compare [Intro Note](knovum-node://node-42) and [Design](knovum-node://node-99).",
+      {
+        resolveLiveTitle: (nodeId) =>
+          nodeId === "node-42" ? "Introduction" : nodeId === "node-99" ? "Design" : null,
+      },
+    );
+    try {
+      const paragraph = editor.getJSON().content?.[0];
+      const links = (paragraph?.content ?? []).filter((node) => node.type === "wikiLink" && "attrs" in node);
+      expect(links).toHaveLength(2);
+      expect(links[0] && "attrs" in links[0] ? links[0].attrs : undefined).toEqual({
+        targetNodeId: "node-42",
+        targetTitle: "Introduction",
+        alias: "Intro Note",
+      });
+      expect(links[1] && "attrs" in links[1] ? links[1].attrs : undefined).toEqual({
+        targetNodeId: "node-99",
+        targetTitle: "Design",
+        alias: null,
+      });
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("preserves [label](knovum-node://<nodeId>) on Markdown round-trip for ambiguous or delimited titles", () => {
+    const editor = createEditor(
+      "Compare [Summary](knovum-node://node-dup-2) and [Spec v2](knovum-node://node-bracket).",
+      {
+        resolveLiveTitle: (nodeId) =>
+          nodeId === "node-dup-2" ? "Summary" : nodeId === "node-bracket" ? "Spec [v2]" : null,
+        resolveTitleToNodeId: () => null,
+      },
+    );
+    try {
+      const serialized = editor.getMarkdown();
+      expect(serialized).toContain("[Summary](knovum-node://node-dup-2)");
+      expect(serialized).toContain("[Spec v2](knovum-node://node-bracket)");
+    } finally {
+      editor.destroy();
+    }
+  });
 });

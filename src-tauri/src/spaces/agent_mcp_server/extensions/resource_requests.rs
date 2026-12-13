@@ -1,4 +1,4 @@
-use super::super::{support::mcp_error, SpaceMcpServer};
+use super::super::{mcp_error, SpaceMcpServer};
 use rmcp::{
     model::{
         GetPromptRequestParams, GetPromptResult, ReadResourceRequestParams, ReadResourceResult,

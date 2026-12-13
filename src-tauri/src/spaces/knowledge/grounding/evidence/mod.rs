@@ -28,7 +28,7 @@ pub(crate) enum Reading {
 impl Reading {
     pub(crate) fn of_action(action_id: &str) -> Option<Self> {
         match action_id {
-            "search-knowledge" => Some(Self::Search),
+            "search-nodes" => Some(Self::Search),
             "read-node" | "read-node-chunks" => Some(Self::Node),
             _ => None,
         }
@@ -102,7 +102,13 @@ pub(crate) async fn number_passages(
     result: &mut Value,
 ) -> Result<(), String> {
     let passages = match reading {
-        Reading::Search => result.as_array_mut(),
+        Reading::Search => {
+            if result.is_array() {
+                result.as_array_mut()
+            } else {
+                result.get_mut("results").and_then(Value::as_array_mut)
+            }
+        }
         Reading::Node => result.get_mut("chunks").and_then(Value::as_array_mut),
     }
     .ok_or("citation-reading-invalid: the result carries no passages")?;

@@ -9,11 +9,14 @@ import { toast } from "vue-sonner";
 
 import { openExternalUrl as openUrl } from "../../../../foundation/desktop/opener";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { parseKnovumNodeHref } from "../../../../shared/contracts/link-destination";
 import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
+import { navigateToSpaceNode } from "../../navigate-node";
+import { useSpaceStore } from "../../session/space-store";
 import { normalizeUrl } from "../url-validation";
 import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";
 
@@ -21,12 +24,24 @@ const LINK_PROTOCOLS = ["http:", "https:", "mailto:"] as const;
 
 const props = defineProps<{ editor: Editor; writing: SpaceTiptapWritingTools }>();
 const { t } = useI18n();
+const store = useSpaceStore();
 const editing = shallowRef(false);
 const draftHref = shallowRef("");
 const { copied, copy } = useClipboardCopy();
 
 const activeHref = computed(() => String(props.editor.getAttributes("link").href ?? ""));
-const normalizedHref = computed(() => normalizeUrl(draftHref.value, LINK_PROTOCOLS));
+const activeNodeId = computed(() => parseKnovumNodeHref(activeHref.value));
+const activeHrefLabel = computed(() => {
+  const nodeId = activeNodeId.value;
+  if (!nodeId) return activeHref.value;
+  const node = store.nodeById.get(nodeId);
+  return node?.data.title || activeHref.value;
+});
+const normalizedHref = computed(() => {
+  const nodeId = parseKnovumNodeHref(draftHref.value);
+  if (nodeId) return `knovum-node://${nodeId}`;
+  return normalizeUrl(draftHref.value, LINK_PROTOCOLS);
+});
 
 function shouldShowLinkMenu({ editor }: { editor: CoreEditor }) {
   const show =
@@ -55,6 +70,18 @@ async function copyHref() {
 }
 
 async function visitHref() {
+  const nodeId = activeNodeId.value;
+  if (nodeId) {
+    try {
+      const navigated = await navigateToSpaceNode(nodeId);
+      if (!navigated) {
+        toast.error(t("spaces.richtext.link.openFailed"));
+      }
+    } catch (error) {
+      toast.error(t("spaces.richtext.link.openFailed"), { description: getErrorMessage(error) });
+    }
+    return;
+  }
   const safe = normalizeUrl(activeHref.value, LINK_PROTOCOLS);
   if (!safe) return;
   try {
@@ -93,7 +120,7 @@ async function visitHref() {
           :title="activeHref"
           @click="visitHref"
         >
-          {{ activeHref }}
+          {{ activeHrefLabel }}
         </button>
         <UiIconButton :label="t('spaces.richtext.link.open')" size="sm" @click="visitHref">
           <ExternalLink class="size-3.5" :stroke-width="1.6" />

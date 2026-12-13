@@ -1,14 +1,16 @@
 use rmcp::{handler::server::wrapper::Parameters, tool, tool_router, ErrorData as McpError};
 
 use super::{
-    arguments::{AssetArgs, ContentsArgs, NodeArgs, NodeChunksArgs, SearchArgs},
+    arguments::{
+        AssetArgs, ListNodesArgs, NodeArgs, NodeChunksArgs, SearchNodesArgs, StructureArgs,
+    },
     query, SpaceMcpServer,
 };
 
 #[tool_router(router = read_router, vis = "pub(super)")]
 impl SpaceMcpServer {
     #[tool(
-        description = "List Knovum Spaces available to the local knowledge server",
+        description = "List authorized Knovum Spaces available to this session.",
         annotations(read_only_hint = true)
     )]
     async fn list_spaces(&self) -> Result<String, McpError> {
@@ -22,32 +24,30 @@ impl SpaceMcpServer {
     }
 
     #[tool(
-        description = "List current canvas resources with summaries, tags, object types, and chunk counts (including unindexed images, videos, files and notes). Start with offset=0 and limit=40; use nextOffset for further pages.",
+        description = "List canvas nodes in a Space with summaries, tags, sectionId/groupId membership, lock state, and chunk counts (including unindexed images, videos, files, websites, and notes). Supports optional kind, tag, and sectionId filters; paginate with nextOffset.",
         annotations(read_only_hint = true)
     )]
-    async fn list_space_resources(
+    async fn list_nodes(
         &self,
-        Parameters(args): Parameters<ContentsArgs>,
+        Parameters(args): Parameters<ListNodesArgs>,
     ) -> Result<String, McpError> {
         self.require_read(&args.space_id).await?;
-        query::list_space_resources(&self.app, args).await
+        query::list_nodes(&self.app, args).await
     }
 
     #[tool(
-        description = "Hybrid semantic and keyword search over indexed Space content. Supports '|' OR branches (e.g. 'pricing | revenue'), optional node_ids/roles filters, and mode='nodes' for a compact per-node hit survey before drilling into passages (default mode='passages' returns compact excerpts, locators, and cite ids).",
+        description = "Hybrid semantic and keyword search across one Space (`spaceId`), specific Spaces (`spaceIds`), or all authorized Spaces (when omitted). Supports '|' OR branches, optional kind/tag/sectionId/nodeIds/roles filters, mode='nodes' for per-node hit surveys or default mode='passages' for excerpts with locators and cite ids, optional `url` for canonical URL duplicate recall, and `includeObjects` for Knowledge Graph object recall.",
         annotations(read_only_hint = true)
     )]
-    async fn search_knowledge(
+    async fn search_nodes(
         &self,
-        Parameters(args): Parameters<SearchArgs>,
+        Parameters(args): Parameters<SearchNodesArgs>,
     ) -> Result<String, McpError> {
-        self.require_read(&args.space_id).await?;
-        let run_id = self.active_run_id()?;
-        query::search_knowledge(&self.app, run_id.as_deref(), args).await
+        query::search_nodes(self, args).await
     }
 
     #[tool(
-        description = "Read a node's compact overview: semantic metadata, structural outline (headings/sections with chunk offsets and summary/chapter chunks carrying cite ids), bounded preview for long documents, totalChunks, chunkRoles, and nextChunksOffset. Paginate or jump to body passages on demand with read_node_chunks.",
+        description = "Read a node's compact overview: semantic metadata, sectionId/groupId/locked state, structural outline (headings/sections with chunk offsets and summary/chapter chunks carrying cite ids), bounded preview for long documents, totalChunks, chunkRoles, and nextChunksOffset. Paginate or jump to body passages on demand with read_node_chunks.",
         annotations(read_only_hint = true)
     )]
     async fn read_node(&self, Parameters(args): Parameters<NodeArgs>) -> Result<String, McpError> {
@@ -57,7 +57,7 @@ impl SpaceMcpServer {
     }
 
     #[tool(
-        description = "Read a node's indexed passages in natural reading order (startMs, page, slide, line, or document order), optionally filtered by role. Paginate via offset/limit, or pass around_chunk_id (with context_chunks, default 3) to jump directly to the surrounding context of a search hit. Every passage returns its cite id.",
+        description = "Read a node's indexed passages in natural reading order (startMs, page, slide, line, or document order), optionally filtered by role. Paginate via offset/limit, or pass aroundChunkId (with contextChunks, default 3) to jump directly to the surrounding context of a search hit. Every passage returns its cite id.",
         annotations(read_only_hint = true)
     )]
     async fn read_node_chunks(
@@ -70,7 +70,19 @@ impl SpaceMcpServer {
     }
 
     #[tool(
-        description = "Resolve a canvas node at its exact asset_revision (read_node.assetRevision) to a readable local source file. For images this renders current crop/rotation/adjustments. Use the returned path with available image or file tools, then save a new result in the output workspace.",
+        description = "Read a Space's canvas structure overview: current editRevision, Sections (sectionId, title, collapsed, autoLayout, locked, frame geometry, member nodeIds, groupIds), Groups (groupId, title, parent, member nodeIds), and unsectionedNodeIds.",
+        annotations(read_only_hint = true)
+    )]
+    async fn get_structure(
+        &self,
+        Parameters(args): Parameters<StructureArgs>,
+    ) -> Result<String, McpError> {
+        self.require_read(&args.space_id).await?;
+        query::get_structure(&self.app, args).await
+    }
+
+    #[tool(
+        description = "Resolve a canvas node at its exact assetRevision (read_node.assetRevision) to a readable local source file. For images this renders current crop/rotation/adjustments. Use the returned path with available image or file tools, then save a new result in the output workspace.",
         annotations(read_only_hint = true)
     )]
     async fn get_node_asset(

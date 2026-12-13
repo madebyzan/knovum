@@ -51,7 +51,7 @@ export function recordedAgentRun() {
     runEvent("external_agent_message", { text: "it up." }, 2),
     runEvent(
       "external_agent_tool_started",
-      { toolCallId: "search", title: "search_knowledge", status: "pending" },
+      { toolCallId: "search", title: "search_nodes", status: "pending" },
       3,
     ),
     runEvent("external_agent_tool_updated", { toolCallId: "search", status: "completed" }, 4),

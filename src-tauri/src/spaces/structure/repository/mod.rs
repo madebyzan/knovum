@@ -6,7 +6,7 @@ mod write;
 
 pub(crate) use history::invalidate_for_nodes as invalidate_history_for_nodes;
 
-use sqlx::{Sqlite, Transaction};
+use sqlx::{Sqlite, SqliteConnection, Transaction};
 
 use super::{
     validate_content_coverage, validate_space_snapshot, RelationStyle, StructureLayout,
@@ -42,6 +42,15 @@ pub(crate) async fn initialize_empty_in_transaction(
         return Err("Space structure is already initialized or contains legacy data".into());
     }
     Ok(())
+}
+
+pub(crate) async fn read_structure_and_layouts(
+    connection: &mut SqliteConnection,
+    space_id: &str,
+) -> Result<(Vec<StructureNode>, Vec<StructureLayout>), String> {
+    let structure = read::structure(connection, space_id).await?;
+    let layouts = read::layouts(connection, space_id).await?;
+    Ok((structure, layouts))
 }
 
 /// Reads the Space and proves it is coherent. Every writer loads through here, and a replay that

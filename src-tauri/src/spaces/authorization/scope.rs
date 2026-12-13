@@ -127,6 +127,7 @@ pub(crate) fn local_user_grant(
 pub(crate) fn external_agent_grant(
     grant_id: String,
     space_id: String,
+    extra_write_space_id: Option<String>,
     actor_id: String,
     action_ids: Vec<String>,
     now: i64,
@@ -134,14 +135,24 @@ pub(crate) fn external_agent_grant(
     let scope = RunScope::Space {
         space_id: space_id.clone(),
     };
+    let mut read_space_ids = vec![space_id.clone()];
+    let mut write_space_ids = vec![space_id];
+    if let Some(target) = extra_write_space_id {
+        if !read_space_ids.contains(&target) {
+            read_space_ids.push(target.clone());
+        }
+        if !write_space_ids.contains(&target) {
+            write_space_ids.push(target);
+        }
+    }
     AuthorizationContext {
         principal: Principal {
             kind: PrincipalKind::ExternalAgent,
             id: actor_id,
         },
         grant_id,
-        read_space_ids: vec![space_id.clone()],
-        write_space_ids: vec![space_id],
+        read_space_ids,
+        write_space_ids,
         scope,
         action_ids,
         valid_until: now + EXTERNAL_AGENT_GRANT_TTL_MS,
@@ -185,6 +196,19 @@ impl AuthorizationContext {
             return Err("permission-denied: SpaceAction is not granted".into());
         }
         Ok(())
+    }
+
+    pub fn require_write_target(&self, target_space_id: &str, now: i64) -> Result<(), String> {
+        self.require_active(now)?;
+        if self
+            .write_space_ids
+            .iter()
+            .any(|candidate| candidate == target_space_id)
+        {
+            Ok(())
+        } else {
+            Err("permission-denied: target Space write scope is not granted".into())
+        }
     }
 
     pub fn require_application(&self, now: i64) -> Result<(), String> {

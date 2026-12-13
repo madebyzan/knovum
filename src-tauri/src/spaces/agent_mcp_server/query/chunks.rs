@@ -1,7 +1,7 @@
 use rmcp::ErrorData as McpError;
 use tauri::AppHandle;
 
-use super::super::support::{json_text, mcp_error};
+use super::super::{json_text, mcp_error};
 use super::{acquire_reader, number_if_present};
 use crate::spaces::agent_mcp_server::arguments::NodeChunksArgs;
 use crate::spaces::knowledge::grounding::Reading;

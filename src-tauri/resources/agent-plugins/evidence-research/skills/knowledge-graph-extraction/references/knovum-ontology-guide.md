@@ -34,7 +34,7 @@ Use exact kebab-case relation kinds and keep directionality consistent (`sourceI
 
 ## 3. Provenance rules (`add-cited-provenance`)
 
-- Always prefer `op: "add-cited-provenance"` with `targetKind` (`"object"` or `"relation"`), `targetId` (either a `tempId` created earlier in the same commit or an existing ID), and `citeId` (exact ID returned by `search_knowledge`, `read_node`, or `read_node_chunks` in this run).
+- Always prefer `op: "add-cited-provenance"` with `targetKind` (`"object"` or `"relation"`), `targetId` (either a `tempId` created earlier in the same commit or an existing ID), and `citeId` (exact ID returned by `search_nodes`, `read_node`, or `read_node_chunks` in this run).
 - Attach provenance to **every** newly created `Evidence` object and to every `supports` / `contradicts` relation backed by an inspected passage.
 - Never fabricate a `citeId` or guess a `sourceRevision`.
 

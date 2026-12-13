@@ -63,6 +63,7 @@ async fn creates_note_and_markdown_nodes_and_rejects_cross_space_media() {
 
     let note_receipt = create::execute(
         &mut tx,
+        None,
         &principal,
         None,
         "s1",
@@ -71,6 +72,7 @@ async fn creates_note_and_markdown_nodes_and_rejects_cross_space_media() {
             "title": "Quick note",
             "content": "Line one\nLine two"
         }),
+        None,
         2,
     )
     .await
@@ -85,6 +87,7 @@ async fn creates_note_and_markdown_nodes_and_rejects_cross_space_media() {
 
     let receipt = create::execute(
         &mut tx,
+        None,
         &principal,
         None,
         "s1",
@@ -93,6 +96,7 @@ async fn creates_note_and_markdown_nodes_and_rejects_cross_space_media() {
             "title": "补星星的小狐狸",
             "content": "# 补星星的小狐狸\n\n![小狐狸](knovum-node://img1)\n\n![片段](knovum-node://vid1)\n\n正文。"
         }),
+        None,
         3,
     )
     .await
@@ -110,6 +114,7 @@ async fn creates_note_and_markdown_nodes_and_rejects_cross_space_media() {
 
     let cross_space = create::execute(
         &mut tx,
+        None,
         &principal,
         None,
         "s1",
@@ -118,6 +123,7 @@ async fn creates_note_and_markdown_nodes_and_rejects_cross_space_media() {
             "title": "Bad",
             "content": "![Other](knovum-node://img2)"
         }),
+        None,
         4,
     )
     .await;
@@ -241,6 +247,7 @@ async fn create_node_markdown_with_run_citations_records_grounded_document_and_l
     let mut tx = db::begin_write(&pool).await.unwrap();
     let receipt = create::execute(
         &mut tx,
+        None,
         &principal,
         Some("run-1"),
         "s1",
@@ -249,6 +256,7 @@ async fn create_node_markdown_with_run_citations_records_grounded_document_and_l
             "title": "Synthesis Report [C7]",
             "content": "# Synthesis Report [C7]\n\nFirst beta [C7], then alpha [C2], ignore ghost [C99]."
         }),
+        None,
         10,
     )
     .await
@@ -454,6 +462,7 @@ async fn update_node_enforces_optimistic_lock_preserves_or_regrounds_citations_a
     let mut tx = db::begin_write(&pool).await.unwrap();
     let created = create::execute(
         &mut tx,
+        None,
         &principal,
         Some("run-1"),
         "s1",
@@ -462,6 +471,7 @@ async fn update_node_enforces_optimistic_lock_preserves_or_regrounds_citations_a
             "title": "Draft",
             "content": "Alpha claim [C1]. Beta claim [C2]."
         }),
+        None,
         10,
     )
     .await
@@ -492,7 +502,7 @@ async fn update_node_enforces_optimistic_lock_preserves_or_regrounds_citations_a
     );
     tx.rollback().await.unwrap();
 
-    // 2. Non-editable image node must be rejected.
+    // 2. Non-editable image node allows metadata updates (title/tags/locked) but rejects body edits.
     let mut tx = db::begin_write(&pool).await.unwrap();
     let img_rev: String = sqlx::query_scalar(
         "SELECT json_extract(data,'$.knowledgeRevision') FROM spaces_nodes WHERE id='img1'",
@@ -508,13 +518,13 @@ async fn update_node_enforces_optimistic_lock_preserves_or_regrounds_citations_a
         &json!({
             "nodeId": "img1",
             "expectedKnowledgeRevision": img_rev,
-            "title": "Hacked"
+            "content": "Cannot overwrite image binary with text"
         }),
         11,
     )
     .await
     .unwrap_err();
-    assert!(non_editable.message.contains("node-not-editable"));
+    assert!(non_editable.message.contains("node-content-not-editable"));
     tx.rollback().await.unwrap();
 
     // 3. Surgical `edits` on an already-grounded document must stay in its existing citation
@@ -648,20 +658,24 @@ async fn delete_nodes_removes_canvas_nodes_with_undo_history_and_rejects_missing
     let mut tx = db::begin_write(&pool).await.unwrap();
     let n1 = create::execute(
         &mut tx,
+        None,
         &principal,
         None,
         "s1",
         &json!({"kind":"note","title":"One","content":"First"}),
+        None,
         2,
     )
     .await
     .unwrap();
     let n2 = create::execute(
         &mut tx,
+        None,
         &principal,
         None,
         "s1",
         &json!({"kind":"markdown","title":"Two","content":"Second"}),
+        None,
         3,
     )
     .await
@@ -719,4 +733,516 @@ async fn delete_nodes_removes_canvas_nodes_with_undo_history_and_rejects_missing
     .await
     .unwrap_err();
     assert!(missing.message.contains("node-unavailable"));
+}
+
+#[tokio::test]
+async fn update_node_updates_metadata_tags_and_lock_across_node_kinds_and_guards_locked_nodes() {
+    let pool = sqlx::sqlite::SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect("sqlite::memory:")
+        .await
+        .unwrap();
+    db::migrate(&pool).await.unwrap();
+    sqlx::query(
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s1','space','S1',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let mut init_tx = db::begin_write(&pool).await.unwrap();
+    structure::repository::initialize_empty_in_transaction(&mut init_tx, "s1")
+        .await
+        .unwrap();
+    super::insert_source_in_transaction(
+        &mut init_tx,
+        "s1",
+        "img1",
+        "image",
+        json!({"kind":"image","title":"Photo","fileName":"p.png","assetPath":"/assets/p.png","tags":["raw"]}),
+    )
+    .await
+    .unwrap();
+    super::insert_source_in_transaction(
+        &mut init_tx,
+        "s1",
+        "cred1",
+        "credential",
+        json!({"kind":"credential","title":"Secret","credentialKind":"api-key"}),
+    )
+    .await
+    .unwrap();
+    init_tx.commit().await.unwrap();
+
+    let principal = Principal {
+        kind: PrincipalKind::BuiltinAgent,
+        id: "task-meta".into(),
+    };
+
+    // 1. Update title, tags, and lock on an image node.
+    let img_rev: String = sqlx::query_scalar(
+        "SELECT json_extract(data,'$.knowledgeRevision') FROM spaces_nodes WHERE id='img1'",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    let mut tx = db::begin_write(&pool).await.unwrap();
+    let r1 = update::execute(
+        &mut tx,
+        &principal,
+        None,
+        "s1",
+        &json!({
+            "nodeId": "img1",
+            "expectedKnowledgeRevision": img_rev,
+            "title": "Cover Art",
+            "addTags": ["hero", "featured"],
+            "removeTags": ["raw"],
+            "locked": true
+        }),
+        10,
+    )
+    .await
+    .unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(r1["locked"], true);
+    let rev2 = r1["knowledgeRevision"].as_str().unwrap().to_owned();
+    let saved: serde_json::Value = serde_json::from_str(
+        &sqlx::query_scalar::<_, String>("SELECT data FROM spaces_nodes WHERE id='img1'")
+            .fetch_one(&pool)
+            .await
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(saved["title"], "Cover Art");
+    assert_eq!(saved["tags"], json!(["hero", "featured"]));
+
+    // 2. While locked, metadata edits must be rejected.
+    let mut tx = db::begin_write(&pool).await.unwrap();
+    let locked_err = update::execute(
+        &mut tx,
+        &principal,
+        None,
+        "s1",
+        &json!({
+            "nodeId": "img1",
+            "expectedKnowledgeRevision": rev2,
+            "setTags": ["override"]
+        }),
+        11,
+    )
+    .await
+    .unwrap_err();
+    assert!(locked_err.message.contains("node-locked"));
+    tx.rollback().await.unwrap();
+
+    // 3. Unlock + setTags in one call succeeds.
+    let mut tx = db::begin_write(&pool).await.unwrap();
+    let r2 = update::execute(
+        &mut tx,
+        &principal,
+        None,
+        "s1",
+        &json!({
+            "nodeId": "img1",
+            "expectedKnowledgeRevision": rev2,
+            "setTags": ["final"],
+            "locked": false
+        }),
+        12,
+    )
+    .await
+    .unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(r2["locked"], false);
+    let saved_tags: String =
+        sqlx::query_scalar("SELECT json_extract(data,'$.tags') FROM spaces_nodes WHERE id='img1'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&saved_tags).unwrap(),
+        json!(["final"])
+    );
+
+    // 4. Protected system nodes (credential) cannot be mutated through update-node.
+    let mut tx = db::begin_write(&pool).await.unwrap();
+    let protected_err = update::execute(
+        &mut tx,
+        &principal,
+        None,
+        "s1",
+        &json!({
+            "nodeId": "cred1",
+            "locked": true
+        }),
+        13,
+    )
+    .await
+    .unwrap_err();
+    assert!(protected_err.message.contains("node-protected"));
+    tx.rollback().await.unwrap();
+}
+
+#[tokio::test]
+async fn create_node_normalizes_knovum_node_links_populates_wikilinks_and_supports_code_tags_and_section(
+) {
+    let pool = sqlx::sqlite::SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect("sqlite::memory:")
+        .await
+        .unwrap();
+    db::migrate(&pool).await.unwrap();
+    sqlx::query(
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s1','space','S1',1,1),('s2','space','S2',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let mut init_tx = db::begin_write(&pool).await.unwrap();
+    structure::repository::initialize_empty_in_transaction(&mut init_tx, "s1")
+        .await
+        .unwrap();
+    structure::repository::initialize_empty_in_transaction(&mut init_tx, "s2")
+        .await
+        .unwrap();
+    for (id, space, title) in [
+        ("alpha", "s1", "Alpha Spec"),
+        ("dup1", "s1", "Shared Name"),
+        ("dup2", "s1", "Shared Name"),
+        ("pipe1", "s1", "Pipe|Title"),
+        ("other", "s2", "Foreign"),
+    ] {
+        super::insert_source_in_transaction(
+            &mut init_tx,
+            space,
+            id,
+            "markdown",
+            json!({"kind":"markdown","title":title,"text":"body"}),
+        )
+        .await
+        .unwrap();
+    }
+    let principal = Principal {
+        kind: PrincipalKind::BuiltinAgent,
+        id: "task-links".into(),
+    };
+    let sec_receipt = structure::actions::create_section(
+        &mut init_tx,
+        &principal,
+        "s1",
+        &json!({"title": "Research"}),
+    )
+    .await
+    .unwrap();
+    let section_id = sec_receipt["sectionId"].as_str().unwrap().to_owned();
+    init_tx.commit().await.unwrap();
+
+    let mut tx = db::begin_write(&pool).await.unwrap();
+    let created = create::execute(
+        &mut tx,
+        None,
+        &principal,
+        None,
+        "s1",
+        &json!({
+            "kind": "markdown",
+            "title": "Synthesis",
+            "tags": ["research", "links"],
+            "sectionId": section_id,
+            "content": "See [the spec](knovum-node://alpha), [Alpha Spec](knovum-node://alpha), [first dup](knovum-node://dup1), [pipe](knovum-node://pipe1), and `[ignored](knovum-node://missing)`."
+        }),
+        None,
+        10,
+    )
+    .await
+    .unwrap();
+    let doc_id = created["nodeId"].as_str().unwrap().to_owned();
+
+    // Also create a code node inside the same section using a pre-prepared capture.
+    let prepared_code = crate::spaces::ingestion::payload::PreparedCapture {
+        kind: "code",
+        title: "Runner".into(),
+        data: json!({
+            "kind": "code",
+            "title": "Runner",
+            "previewLanguage": "rust",
+            "fileName": "runner.rs",
+            "assetPath": "/managed/runner.rs",
+            "previewText": "fn main() {}"
+        }),
+        width: 360.0,
+        height: 240.0,
+        created_asset_path: None,
+    };
+    let code_created = create::execute(
+        &mut tx,
+        None,
+        &principal,
+        None,
+        "s1",
+        &json!({
+            "kind": "code",
+            "title": "Runner",
+            "content": "fn main() {}",
+            "language": "rust",
+            "tags": ["code"],
+            "sectionId": section_id
+        }),
+        Some(prepared_code),
+        11,
+    )
+    .await
+    .unwrap();
+    let code_id = code_created["nodeId"].as_str().unwrap().to_owned();
+    tx.commit().await.unwrap();
+
+    let saved_text: String =
+        sqlx::query_scalar("SELECT json_extract(data,'$.text') FROM spaces_nodes WHERE id=$1")
+            .bind(&doc_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert!(
+        saved_text.contains("[[Alpha Spec|the spec]]"),
+        "{saved_text}"
+    );
+    assert!(saved_text.contains("[[Alpha Spec]]"), "{saved_text}");
+    assert!(
+        saved_text.contains("[first dup](knovum-node://dup1)"),
+        "{saved_text}"
+    );
+    assert!(
+        saved_text.contains("[pipe](knovum-node://pipe1)"),
+        "{saved_text}"
+    );
+    assert!(
+        saved_text.contains("`[ignored](knovum-node://missing)`"),
+        "{saved_text}"
+    );
+
+    let wikilink_targets: Vec<String> = sqlx::query_scalar(
+        "SELECT DISTINCT target_node_id FROM spaces_wikilinks WHERE space_id='s1' AND source_node_id=$1 ORDER BY target_node_id",
+    )
+    .bind(&doc_id)
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(wikilink_targets, vec!["alpha", "dup1", "pipe1"]);
+
+    let relation_targets: Vec<String> = sqlx::query_scalar(
+        "SELECT target_id FROM spaces_relations WHERE space_id='s1' AND source_id=$1 AND origin='wikilink' ORDER BY target_id",
+    )
+    .bind(&doc_id)
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(relation_targets, vec!["alpha", "dup1", "pipe1"]);
+
+    let code_lang: String = sqlx::query_scalar(
+        "SELECT json_extract(data,'$.previewLanguage') FROM spaces_nodes WHERE id=$1",
+    )
+    .bind(&code_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(code_lang, "rust");
+
+    let mut read_tx = pool.begin().await.unwrap();
+    let doc_view =
+        crate::spaces::queries::knowledge_projection::load_node(&mut read_tx, "s1", &doc_id)
+            .await
+            .unwrap();
+    assert_eq!(doc_view["sectionId"], section_id);
+    assert_eq!(doc_view["data"]["tags"], json!(["research", "links"]));
+    drop(read_tx);
+
+    // Cross-space knovum-node:// link must be rejected.
+    let mut err_tx = db::begin_write(&pool).await.unwrap();
+    let cross_err = create::execute(
+        &mut err_tx,
+        None,
+        &principal,
+        None,
+        "s1",
+        &json!({
+            "kind": "markdown",
+            "title": "Bad Link",
+            "content": "See [Foreign](knovum-node://other)"
+        }),
+        None,
+        12,
+    )
+    .await;
+    assert!(cross_err.is_err());
+    err_tx.rollback().await.unwrap();
+}
+
+#[tokio::test]
+async fn capture_webpage_deduplicates_normalized_urls_and_places_in_section() {
+    use crate::spaces::nodes::actions::capture_webpage;
+
+    let pool = sqlx::sqlite::SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect("sqlite::memory:")
+        .await
+        .unwrap();
+    db::migrate(&pool).await.unwrap();
+    sqlx::query(
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s1','space','S1',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let mut init_tx = db::begin_write(&pool).await.unwrap();
+    structure::repository::initialize_empty_in_transaction(&mut init_tx, "s1")
+        .await
+        .unwrap();
+    let principal = Principal {
+        kind: PrincipalKind::ExternalAgent,
+        id: "client-1".into(),
+    };
+    let sec = structure::actions::create_section(
+        &mut init_tx,
+        &principal,
+        "s1",
+        &json!({"title": "Inbox"}),
+    )
+    .await
+    .unwrap();
+    let section_id = sec["sectionId"].as_str().unwrap().to_owned();
+    init_tx.commit().await.unwrap();
+
+    let mut tx = db::begin_write(&pool).await.unwrap();
+    let first = capture_webpage::execute(
+        &mut tx,
+        &principal,
+        "s1",
+        &json!({
+            "url": "https://example.com/posts/hello?utm_source=rss#top",
+            "title": "Hello Post",
+            "description": "Summary text",
+            "tags": ["web", "reading"],
+            "sectionId": section_id
+        }),
+        10,
+    )
+    .await
+    .unwrap();
+    assert_eq!(first["alreadyExists"], false);
+    let node_id = first["nodeId"].as_str().unwrap().to_owned();
+
+    let second = capture_webpage::execute(
+        &mut tx,
+        &principal,
+        "s1",
+        &json!({
+            "url": "https://example.com/posts/hello",
+            "title": "Hello Post Duplicate"
+        }),
+        11,
+    )
+    .await
+    .unwrap();
+    assert_eq!(second["alreadyExists"], true);
+    assert_eq!(second["nodeId"], node_id);
+    tx.commit().await.unwrap();
+
+    let count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM spaces_nodes WHERE space_id='s1'")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(count, 1);
+    let mut read_tx = pool.begin().await.unwrap();
+    let view =
+        crate::spaces::queries::knowledge_projection::load_node(&mut read_tx, "s1", &node_id)
+            .await
+            .unwrap();
+    assert_eq!(view["sectionId"], section_id);
+    assert_eq!(view["data"]["tags"], json!(["web", "reading"]));
+}
+
+#[tokio::test]
+async fn move_nodes_to_space_transfers_nodes_into_target_space_and_section() {
+    use crate::spaces::nodes::actions::move_space;
+
+    let pool = sqlx::sqlite::SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect("sqlite::memory:")
+        .await
+        .unwrap();
+    db::migrate(&pool).await.unwrap();
+    sqlx::query(
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s1','space','Source',1,1),('s2','space','Target',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let mut init_tx = db::begin_write(&pool).await.unwrap();
+    structure::repository::initialize_empty_in_transaction(&mut init_tx, "s1")
+        .await
+        .unwrap();
+    structure::repository::initialize_empty_in_transaction(&mut init_tx, "s2")
+        .await
+        .unwrap();
+    let principal = Principal {
+        kind: PrincipalKind::ExternalAgent,
+        id: "client-move".into(),
+    };
+    let target_sec = structure::actions::create_section(
+        &mut init_tx,
+        &principal,
+        "s2",
+        &json!({"title": "Landed"}),
+    )
+    .await
+    .unwrap();
+    let target_section_id = target_sec["sectionId"].as_str().unwrap().to_owned();
+    init_tx.commit().await.unwrap();
+
+    let mut tx = db::begin_write(&pool).await.unwrap();
+    let n1 = create::execute(
+        &mut tx,
+        None,
+        &principal,
+        None,
+        "s1",
+        &json!({"kind": "note", "title": "Mover", "content": "Carry me"}),
+        None,
+        5,
+    )
+    .await
+    .unwrap();
+    let node_id = n1["nodeId"].as_str().unwrap().to_owned();
+    let moved = move_space::execute(
+        &mut tx,
+        &principal,
+        "inv-move-1",
+        "s1",
+        &json!({
+            "nodeIds": [&node_id],
+            "targetSpaceId": "s2",
+            "targetSectionId": target_section_id
+        }),
+        10,
+    )
+    .await
+    .unwrap();
+    tx.commit().await.unwrap();
+
+    assert_eq!(moved["sourceSpaceId"], "s1");
+    assert_eq!(moved["targetSpaceId"], "s2");
+    assert_eq!(moved["movedNodeIds"], json!([node_id]));
+
+    let space_of_node: String = sqlx::query_scalar("SELECT space_id FROM spaces_nodes WHERE id=$1")
+        .bind(&node_id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(space_of_node, "s2");
+    let mut read_tx = pool.begin().await.unwrap();
+    let view =
+        crate::spaces::queries::knowledge_projection::load_node(&mut read_tx, "s2", &node_id)
+            .await
+            .unwrap();
+    assert_eq!(view["sectionId"], target_section_id);
 }

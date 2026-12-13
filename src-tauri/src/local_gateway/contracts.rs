@@ -234,6 +234,7 @@ impl GatewayClient {
             client_id: self.id.clone(),
             client_name: self.name.clone(),
             access_level: self.access_level.to_mcp_level(),
+            allow_delete: false,
             allowed_space_ids: self.allowed_space_set(),
         }
     }

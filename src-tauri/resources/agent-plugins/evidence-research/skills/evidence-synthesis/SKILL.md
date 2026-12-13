@@ -15,7 +15,7 @@ Use this workflow when the user needs a defensible conclusion synthesized across
 
 ## 2. Sweep broadly, then inspect primary passages
 
-- Map the Space inventory first (`list_space_resources`) and run scoped hybrid retrieval (`search_knowledge` with `|` OR branches, `mode="nodes"` for Space-wide hit surveys, and role/node filters).
+- Map the Space inventory first (`list_nodes`) and run scoped hybrid retrieval (`search_nodes` with `|` OR branches, `mode="nodes"` for Space-wide hit surveys, and role/node filters).
 - For wide multi-document sweeps (5+ candidate nodes), delegate bounded read-only source reading to the `research` subagent (give it explicit sub-questions and node IDs, asking for verbatim quotes, dates, and locators) while retaining final synthesis and verification in the main turn.
 - Inspect candidate nodes via `read_node` for metadata, structural outline, and `chunkRoles`, then pull exact supporting and disconfirming passages with `read_node_chunks`. Never treat a title, summary, or search snippet as sufficient proof for a headline claim.
 - For visual or unindexed sources (slides, charts, scanned PDFs, diagrams, screenshots, videos), inspect the actual visual content or source asset instead of relying on incomplete text extraction.

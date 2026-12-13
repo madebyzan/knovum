@@ -6,7 +6,7 @@ use std::{
 };
 
 use percent_encoding::percent_decode_str;
-use pulldown_cmark::{Event, Options, Parser, Tag};
+use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
 use uuid::Uuid;
 
 mod media_store;
@@ -110,6 +110,46 @@ where
                 (range.start + local_range.start)..(range.start + local_range.end),
                 replacement,
             ));
+        }
+    }
+    if replacements.is_empty() {
+        return Ok(markdown.to_owned());
+    }
+    Ok(apply_replacements(markdown, replacements))
+}
+
+/// Rewrites non-image Markdown hyperlinks (`[label](dest)`) outside code blocks/spans using
+/// `resolve(label, dest_url)`. Returning `Ok(Some(replacement))` replaces the entire link syntax;
+/// `Ok(None)` keeps it intact.
+pub(crate) fn rewrite_markdown_links<F>(markdown: &str, mut resolve: F) -> Result<String, String>
+where
+    F: FnMut(&str, &str) -> Result<Option<String>, String>,
+{
+    let mut replacements: Vec<(Range<usize>, String)> = Vec::new();
+    let mut active_link: Option<(usize, String, String)> = None;
+    for (event, range) in Parser::new_ext(markdown, MARKDOWN_MEDIA_OPTIONS).into_offset_iter() {
+        match event {
+            Event::Start(Tag::Link { dest_url, .. }) => {
+                active_link = Some((range.start, dest_url.into_string(), String::new()));
+            }
+            Event::Text(text) | Event::Code(text) => {
+                if let Some((_, _, ref mut label)) = active_link {
+                    label.push_str(&text);
+                }
+            }
+            Event::SoftBreak | Event::HardBreak => {
+                if let Some((_, _, ref mut label)) = active_link {
+                    label.push(' ');
+                }
+            }
+            Event::End(TagEnd::Link) => {
+                if let Some((start, dest_url, label)) = active_link.take() {
+                    if let Some(replacement) = resolve(&label, &dest_url)? {
+                        replacements.push((start..range.end, replacement));
+                    }
+                }
+            }
+            _ => {}
         }
     }
     if replacements.is_empty() {

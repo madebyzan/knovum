@@ -56,7 +56,13 @@ pub(in crate::spaces::conversations) fn grant(
         write_space_ids: vec![request.space_id.clone()],
         action_ids: actions::definitions()
             .iter()
-            .filter(|definition| actions::discovery::is_agent_capable(definition))
+            .filter(|definition| {
+                actions::discovery::is_agent_capable(definition)
+                    && actions::discovery::is_policy_allowed(
+                        definition,
+                        actions::discovery::AgentSurface::Builtin,
+                    )
+            })
             .map(|definition| definition.id.to_owned())
             .collect(),
         valid_until: now + 2 * 60 * 60 * 1_000,

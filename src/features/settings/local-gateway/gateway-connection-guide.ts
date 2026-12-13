@@ -13,7 +13,7 @@ export interface GatewayConnectionParameter {
 export type LocalBridgeAuthMode = "bearer" | "pairing" | "none";
 
 export interface LocalBridgeEndpointGuide {
-  readonly id: "captures" | "matches" | "spaces" | "status" | "pair" | "health";
+  readonly id: "captures" | "search" | "spaces" | "space-structure" | "status" | "pair" | "health";
   readonly method: "GET" | "POST";
   readonly path: string;
   readonly url: string;
@@ -120,6 +120,7 @@ export function buildLocalBridgeEndpoints(
 ): readonly LocalBridgeEndpointGuide[] {
   const captureBody = {
     spaceId: null,
+    sectionId: null,
     title: "Example Article",
     tags: ["research"],
     deduplicate: true,
@@ -129,10 +130,9 @@ export function buildLocalBridgeEndpoints(
       pageTitle: "Example Article",
     },
   };
-  const matchBody = {
+  const searchBody = {
+    query: "Key excerpt or query",
     url: "https://example.com/article",
-    title: "Example Article",
-    text: "Key excerpt or query",
     limit: 5,
   };
   const pairBody = {
@@ -140,9 +140,12 @@ export function buildLocalBridgeEndpoints(
   };
 
   const captureAnnotated = [
+    "// JSON: application/json (webpage | selection | note | code | image via imageUrl)",
+    "// Binary stream: image/*, video/*, audio/*, application/pdf raw body + ?spaceId=&sectionId=&title=&fileName=&tags=",
     "// Optional header: Idempotency-Key",
     "{",
     '  "spaceId": null, // omit -> Inbox',
+    '  "sectionId": null, // optional target Section ID',
     '  "title": "Example Article",',
     '  "tags": ["research"],',
     '  "deduplicate": true,',
@@ -154,11 +157,11 @@ export function buildLocalBridgeEndpoints(
     "}",
   ].join("\n");
 
-  const matchAnnotated = [
+  const searchAnnotated = [
     "{",
-    '  "url": "https://example.com/article", // optional',
-    '  "title": "Example Article",',
-    '  "text": "Key excerpt or query",',
+    '  "query": "Key excerpt or query", // optional semantic + lexical query',
+    '  "url": "https://example.com/article", // optional URL dedup check',
+    '  "title": "Example Article", // optional page title context',
     '  "limit": 5 // optional, 1..20',
     "}",
   ].join("\n");
@@ -182,20 +185,20 @@ export function buildLocalBridgeEndpoints(
       }),
     },
     {
-      id: "matches",
+      id: "search",
       method: "POST",
-      path: "/matches",
-      url: `${bridgeUrl}/matches`,
+      path: "/search",
+      url: `${bridgeUrl}/search`,
       auth: "bearer",
-      summaryKey: "settings.localGateway.snippets.endpoints.matchesSummary",
-      sampleBody: JSON.stringify(matchBody, null, 2),
-      annotatedBody: matchAnnotated,
+      summaryKey: "settings.localGateway.snippets.endpoints.searchSummary",
+      sampleBody: JSON.stringify(searchBody, null, 2),
+      annotatedBody: searchAnnotated,
       curlCommand: buildBridgeCurl({
         method: "POST",
-        url: `${bridgeUrl}/matches`,
+        url: `${bridgeUrl}/search`,
         auth: "bearer",
         token,
-        body: matchBody,
+        body: searchBody,
       }),
     },
     {
@@ -206,6 +209,20 @@ export function buildLocalBridgeEndpoints(
       auth: "bearer",
       summaryKey: "settings.localGateway.snippets.endpoints.spacesSummary",
       curlCommand: buildBridgeCurl({ method: "GET", url: `${bridgeUrl}/spaces`, auth: "bearer", token }),
+    },
+    {
+      id: "space-structure",
+      method: "GET",
+      path: "/spaces/{spaceId}/structure",
+      url: `${bridgeUrl}/spaces/{spaceId}/structure`,
+      auth: "bearer",
+      summaryKey: "settings.localGateway.snippets.endpoints.spaceStructureSummary",
+      curlCommand: buildBridgeCurl({
+        method: "GET",
+        url: `${bridgeUrl}/spaces/{spaceId}/structure`,
+        auth: "bearer",
+        token,
+      }),
     },
     {
       id: "status",

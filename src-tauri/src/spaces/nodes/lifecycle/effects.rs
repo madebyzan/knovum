@@ -2,12 +2,16 @@ use std::collections::HashSet;
 
 use sqlx::Row;
 
-use crate::spaces::{db, knowledge::invalidation};
+use crate::spaces::{
+    db,
+    knowledge::{events::EventActor, invalidation},
+};
 
 pub(super) async fn invalidate_relations_for_nodes(
     tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
     space_id: &str,
     node_ids: &[String],
+    actor: EventActor<'_>,
     now: i64,
 ) -> Result<(), String> {
     // Two indexed lookups, one per endpoint. A single OR over both endpoints cannot use either
@@ -27,7 +31,7 @@ pub(super) async fn invalidate_relations_for_nodes(
     .await
     .map_err(db::sql_error)?;
     for id in ids {
-        invalidation::invalidate_relation(tx, &id, "human", None, now).await?;
+        invalidation::invalidate_relation(tx, &id, actor.kind(), actor.id(), now).await?;
     }
     Ok(())
 }
@@ -58,9 +62,22 @@ pub(super) async fn remove_nodes_from_scene_focus(
     node_ids: &[String],
     now: i64,
 ) -> Result<(), String> {
-    let removed_node_ids: HashSet<&str> = node_ids.iter().map(String::as_str).collect();
-    // Only the scenes that actually focus one of these nodes need rewriting, so the cost follows
-    // the deletion rather than the number of scenes in the Space.
+    let structure_ids: Vec<String> = sqlx::query_scalar(
+        "SELECT id FROM spaces_structure_nodes \
+         WHERE space_id=$1 AND kind='content' \
+           AND node_id IN (SELECT value FROM json_each($2))",
+    )
+    .bind(space_id)
+    .bind(sqlx::types::Json(node_ids))
+    .fetch_all(&mut **tx)
+    .await
+    .map_err(db::sql_error)?;
+    if structure_ids.is_empty() {
+        return Ok(());
+    }
+    let removed_structure_ids: HashSet<&str> = structure_ids.iter().map(String::as_str).collect();
+    // Only the scenes that actually focus one of these structure nodes need rewriting, so the cost
+    // follows the deletion rather than the number of scenes in the Space.
     let rows = sqlx::query(
         "SELECT id,focus_structure_node_ids FROM spaces_scenes \
          WHERE space_id=$1 AND EXISTS ( \
@@ -68,7 +85,7 @@ pub(super) async fn remove_nodes_from_scene_focus(
            WHERE value IN (SELECT value FROM json_each($2)))",
     )
     .bind(space_id)
-    .bind(sqlx::types::Json(node_ids))
+    .bind(sqlx::types::Json(&structure_ids))
     .fetch_all(&mut **tx)
     .await
     .map_err(db::sql_error)?;
@@ -79,7 +96,9 @@ pub(super) async fn remove_nodes_from_scene_focus(
             .map_err(db::sql_error)?;
         let mut focus: Vec<String> = serde_json::from_str(&raw).map_err(db::json_error)?;
         let before = focus.len();
-        focus.retain(|structure_node_id| !removed_node_ids.contains(structure_node_id.as_str()));
+        focus.retain(|structure_node_id| {
+            !removed_structure_ids.contains(structure_node_id.as_str())
+        });
         if focus.len() == before {
             continue;
         }
@@ -100,14 +119,22 @@ pub(super) async fn mark_nodes_deleted(
     tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
     space_id: &str,
     node_ids: &[String],
+    actor: EventActor<'_>,
     now: i64,
 ) -> Result<(), String> {
     super::validation::reject_live_dependents(tx, space_id, node_ids).await?;
     crate::spaces::knowledge::grounding::references::detach_nodes(tx, space_id, node_ids).await?;
     crate::spaces::knowledge::wikilinks::sync::detach_deleted_nodes(tx, space_id, node_ids).await?;
-    invalidate_relations_for_nodes(tx, space_id, node_ids, now).await?;
-    invalidation::invalidate_provenance_for_nodes(tx, space_id, node_ids, "human", None, now)
-        .await?;
+    invalidate_relations_for_nodes(tx, space_id, node_ids, actor, now).await?;
+    invalidation::invalidate_provenance_for_nodes(
+        tx,
+        space_id,
+        node_ids,
+        actor.kind(),
+        actor.id(),
+        now,
+    )
+    .await?;
     remove_nodes_from_scene_focus(tx, space_id, node_ids, now).await?;
     cancel_enrichment_jobs_for_nodes(tx, space_id, node_ids, now).await?;
     crate::spaces::derivation::pending_output::stop_runs_owing(tx, space_id, node_ids, now).await?;
@@ -127,7 +154,7 @@ pub(super) async fn mark_nodes_deleted(
                 space_id,
                 crate::spaces::knowledge::events::EventEntity::new("node", id),
                 "invalidated",
-                crate::spaces::knowledge::events::EventActor::new("human", None),
+                actor,
                 &serde_json::json!({}),
                 now,
             ),

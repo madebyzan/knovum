@@ -16,8 +16,8 @@ fn a_desktop_agent_reads_source_files_itself_and_is_never_told_to_stay_off_them(
 #[test]
 fn skill_discovery_is_asked_for_only_when_skills_are_selected() {
     let none = ConfiguredMedia::default();
-    assert!(!external_agent(false, none).contains("list_selected_skills"));
-    assert!(external_agent(true, none).contains("list_selected_skills"));
+    assert!(!external_agent(false, none).contains("list_skills"));
+    assert!(external_agent(true, none).contains("list_skills"));
 }
 
 #[test]

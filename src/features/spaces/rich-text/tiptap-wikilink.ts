@@ -15,9 +15,72 @@ export interface WikiLinkSchemaResolvers {
 
 const WIKILINK_TOKEN_RE = /^\[\[([^[\]|\r\n]+?)(?:\|([^[\]|\r\n]+?))?\]\]/;
 const WIKILINK_INPUT_RE = /\[\[([^[\]|\r\n]+?)(?:\|([^[\]|\r\n]+?))?\]\]$/;
+const KNOVUM_NODE_LINK_TOKEN_RE = /^\[([^[\]\r\n]+?)\]\(knovum-node:\/\/([^\s)]+)\)/i;
+
+function findNextWikiLinkStart(src: string): number {
+  const wikiIndex = src.indexOf("[[");
+  let nodeLinkIndex = -1;
+  let cursor = 0;
+  while (cursor < src.length) {
+    const schemeIndex = src.toLowerCase().indexOf("](knovum-node://", cursor);
+    if (schemeIndex === -1) break;
+    const openIndex = src.lastIndexOf("[", schemeIndex);
+    if (openIndex >= 0 && (openIndex === 0 || src.charAt(openIndex - 1) !== "!")) {
+      const label = src.slice(openIndex + 1, schemeIndex);
+      if (label.length > 0 && !/[\r\n[\]]/.test(label)) {
+        nodeLinkIndex = openIndex;
+        break;
+      }
+    }
+    cursor = schemeIndex + 2;
+  }
+  if (wikiIndex === -1) return nodeLinkIndex;
+  if (nodeLinkIndex === -1) return wikiIndex;
+  return Math.min(wikiIndex, nodeLinkIndex);
+}
+
+function tokenizeWikiLink(src: string): MarkdownToken | undefined {
+  const match = WIKILINK_TOKEN_RE.exec(src);
+  if (!match) return undefined;
+  const targetTitle = (match[1] ?? "").trim();
+  if (!targetTitle) return undefined;
+  return {
+    type: "wikiLink",
+    raw: match[0],
+    targetNodeId: null,
+    targetTitle,
+    alias: normalizeOptionalString(match[2]),
+  } as MarkdownToken;
+}
+
+function tokenizeKnovumNodeLink(src: string, resolvers?: WikiLinkSchemaResolvers): MarkdownToken | undefined {
+  const match = KNOVUM_NODE_LINK_TOKEN_RE.exec(src);
+  if (!match) return undefined;
+  const targetNodeId = normalizeOptionalString(match[2]);
+  if (!targetNodeId) return undefined;
+  const label = (match[1] ?? "").trim();
+  const liveTitle = normalizeOptionalString(resolvers?.resolveLiveTitle?.(targetNodeId));
+  const targetTitle = liveTitle ?? label;
+  if (!targetTitle) return undefined;
+  return {
+    type: "wikiLink",
+    raw: match[0],
+    targetNodeId,
+    targetTitle,
+    alias: label && label !== targetTitle ? label : null,
+  } as MarkdownToken;
+}
 
 function cleanTargetSegment(raw: string): string {
   return raw.replaceAll(/[[\]|\r\n]/g, "").trim();
+}
+
+function cleanNodeLinkLabel(raw: string): string {
+  return raw.replaceAll(/[[\]\r\n]/g, "").trim();
+}
+
+function hasWikiLinkDelimiters(raw: string): boolean {
+  return /[[\]|\r\n]/.test(raw);
 }
 
 function normalizeOptionalString(value: unknown): string | null {
@@ -34,11 +97,37 @@ export function formatWikiLinkDisplay(attrs: Partial<WikiLinkAttrs>, liveTitle?:
   return normalizeOptionalString(attrs.targetTitle) ?? "";
 }
 
-export function serializeWikiLinkMarkdown(attrs: Partial<WikiLinkAttrs>, liveTitle?: string | null): string {
+function formatNodeLinkFallback(input: {
+  targetNodeId: string;
+  rawTarget: string;
+  target: string;
+  alias: string | null;
+  resolveTitleToNodeId?: ((title: string) => string | null) | undefined;
+}): string | null {
+  const delimited =
+    hasWikiLinkDelimiters(input.rawTarget) || (input.alias !== null && hasWikiLinkDelimiters(input.alias));
+  const ambiguous =
+    input.resolveTitleToNodeId !== undefined &&
+    (!input.target || input.resolveTitleToNodeId(input.target) !== input.targetNodeId);
+  if (!delimited && !ambiguous) return null;
+  const label = cleanNodeLinkLabel(input.alias ?? input.rawTarget) || input.targetNodeId;
+  return `[${label}](knovum-node://${input.targetNodeId})`;
+}
+
+export function serializeWikiLinkMarkdown(
+  attrs: Partial<WikiLinkAttrs>,
+  liveTitle?: string | null,
+  resolveTitleToNodeId?: ((title: string) => string | null) | undefined,
+): string {
   const rawTarget = normalizeOptionalString(liveTitle) ?? normalizeOptionalString(attrs.targetTitle) ?? "";
-  const target = cleanTargetSegment(rawTarget);
-  if (!target) return "";
   const alias = normalizeOptionalString(attrs.alias);
+  const targetNodeId = normalizeOptionalString(attrs.targetNodeId);
+  const target = cleanTargetSegment(rawTarget);
+  if (targetNodeId) {
+    const fallback = formatNodeLinkFallback({ targetNodeId, rawTarget, target, alias, resolveTitleToNodeId });
+    if (fallback) return fallback;
+  }
+  if (!target) return "";
   const cleanAlias = alias ? cleanTargetSegment(alias) : "";
   return cleanAlias && cleanAlias !== target ? `[[${target}|${cleanAlias}]]` : `[[${target}]]`;
 }
@@ -154,35 +243,31 @@ export function createWikiLinkExtension(
       name: "wikiLink",
       level: "inline",
       start(src: string) {
-        return src.indexOf("[[");
+        return findNextWikiLinkStart(src);
       },
       tokenize(src: string) {
-        const match = WIKILINK_TOKEN_RE.exec(src);
-        if (!match) return undefined;
-        const targetTitle = (match[1] ?? "").trim();
-        if (!targetTitle) return undefined;
-        const alias = normalizeOptionalString(match[2]);
-        return {
-          type: "wikiLink",
-          raw: match[0],
-          targetTitle,
-          alias,
-        } as MarkdownToken;
+        return tokenizeWikiLink(src) ?? tokenizeKnovumNodeLink(src, resolvers);
       },
     },
 
     parseMarkdown(token, helpers) {
-      const parsed = token as MarkdownToken & { targetTitle?: unknown; alias?: unknown };
+      const parsed = token as MarkdownToken & {
+        targetNodeId?: unknown;
+        targetTitle?: unknown;
+        alias?: unknown;
+      };
+      const explicitNodeId = normalizeOptionalString(parsed.targetNodeId);
       const targetTitle = normalizeOptionalString(parsed.targetTitle) ?? "";
       const alias = normalizeOptionalString(parsed.alias);
-      const targetNodeId = targetTitle ? (resolvers?.resolveTitleToNodeId?.(targetTitle) ?? null) : null;
+      const targetNodeId =
+        explicitNodeId ?? (targetTitle ? (resolvers?.resolveTitleToNodeId?.(targetTitle) ?? null) : null);
       return helpers.createNode("wikiLink", { targetNodeId, targetTitle, alias });
     },
 
     renderMarkdown(node: JSONContent) {
       const attrs = (node.attrs ?? {}) as Partial<WikiLinkAttrs>;
       const liveTitle = attrs.targetNodeId ? resolvers?.resolveLiveTitle?.(attrs.targetNodeId) : null;
-      return serializeWikiLinkMarkdown(attrs, liveTitle);
+      return serializeWikiLinkMarkdown(attrs, liveTitle, resolvers?.resolveTitleToNodeId);
     },
 
     ...(interactive && nodeView ? { addNodeView: () => VueNodeViewRenderer(nodeView) } : {}),

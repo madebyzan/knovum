@@ -16,7 +16,16 @@ import "./styles/app.css";
 
 async function start(): Promise<void> {
   installContextMenuPolicy();
-  installLinkPolicy();
+  installLinkPolicy({
+    onNodeLink: async (nodeId) => {
+      const { navigateToSpaceNode } = await import("./features/spaces/navigate-node");
+      const navigated = await navigateToSpaceNode(nodeId);
+      if (!navigated) {
+        const { toast } = await import("vue-sonner");
+        toast.error(i18n.global.t("spaces.richtext.link.openFailed"));
+      }
+    },
+  });
   installNavigationPolicy();
   document.documentElement.dataset.platform = platform();
   if (globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches) {

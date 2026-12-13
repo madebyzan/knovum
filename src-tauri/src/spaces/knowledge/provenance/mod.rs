@@ -168,6 +168,7 @@ pub async fn revoke_provenance<R: Runtime>(
     Ok(())
 }
 
+pub(crate) mod review;
 pub(crate) mod validation;
 use validation::{ensure_target, validate_input};
 

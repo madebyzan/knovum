@@ -13,7 +13,7 @@ pub(in crate::spaces::assets) fn visual_geometry(
     }
 }
 
-fn image_geometry(source: &Path) -> Result<(u32, u32), String> {
+pub(in crate::spaces) fn image_geometry(source: &Path) -> Result<(u32, u32), String> {
     let reader = ImageReader::open(source)
         .and_then(ImageReader::with_guessed_format)
         .map_err(|error| format!("failed to open image metadata: {error}"))?;

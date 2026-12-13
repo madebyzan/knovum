@@ -3,20 +3,23 @@ use tauri::AppHandle;
 
 use super::{
     contracts::{CaptureContent, WebpageSectionInput},
-    media_payload::{persist_asset_bytes, pick_title, prepare_image, sanitize_file_name},
+    media_payload::{
+        persist_asset_bytes, pick_title, prepare_image_from_url, sanitize_file_name, truncate_utf8,
+    },
     url_normalize::normalize_url,
 };
 use crate::foundation::app_error::AppError;
 
-const MAX_CODE_BYTES: usize = 512 * 1024;
+const MAX_CODE_BYTES: usize = 4 * 1024 * 1024;
+pub(super) const MAX_CODE_PREVIEW_BYTES: usize = 512 * 1024;
 
-pub(super) struct PreparedCapture {
-    pub(super) kind: &'static str,
-    pub(super) title: String,
-    pub(super) width: f64,
-    pub(super) height: f64,
-    pub(super) data: Value,
-    pub(super) created_asset_path: Option<String>,
+pub(crate) struct PreparedCapture {
+    pub(crate) kind: &'static str,
+    pub(crate) title: String,
+    pub(crate) width: f64,
+    pub(crate) height: f64,
+    pub(crate) data: Value,
+    pub(crate) created_asset_path: Option<String>,
 }
 
 pub(super) fn extract_dedup_url(content: &CaptureContent) -> Result<Option<String>, AppError> {
@@ -76,9 +79,8 @@ pub(super) async fn prepare(
         } => prepare_code(app, title_override, code, language, file_name).await?,
         CaptureContent::Image {
             image_url,
-            base64_data,
             file_name,
-        } => prepare_image(app, title_override, image_url, base64_data, file_name).await?,
+        } => prepare_image_from_url(app, title_override, image_url, file_name).await?,
     };
     if !clean_tags.is_empty() {
         prepared.data["tags"] = json!(clean_tags);
@@ -87,7 +89,7 @@ pub(super) async fn prepare(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn prepare_webpage(
+pub(crate) fn prepare_webpage(
     title_override: Option<&str>,
     url: String,
     canonical_url: Option<String>,
@@ -236,7 +238,7 @@ fn prepare_note(
     })
 }
 
-async fn prepare_code(
+pub(crate) async fn prepare_code(
     app: &AppHandle,
     title_override: Option<&str>,
     code: String,
@@ -244,7 +246,7 @@ async fn prepare_code(
     file_name: Option<String>,
 ) -> Result<PreparedCapture, AppError> {
     if code.trim().is_empty() || code.len() > MAX_CODE_BYTES {
-        return Err("Code snippet must be between 1 byte and 512 KiB".into());
+        return Err("Code snippet must be between 1 byte and 4 MiB".into());
     }
     let lang = language.trim();
     if lang.is_empty() || lang.len() > 64 {
@@ -253,8 +255,9 @@ async fn prepare_code(
     let ext = code_extension(lang);
     let display_name = sanitize_file_name(file_name.as_deref(), &format!("snippet.{ext}"));
     let title = pick_title(title_override, Some(&display_name), &display_name);
+    let preview = truncate_utf8(&code, MAX_CODE_PREVIEW_BYTES);
     let (asset_path, source_revision, size) =
-        persist_asset_bytes(app.clone(), code.as_bytes().to_vec(), ext.to_owned()).await?;
+        persist_asset_bytes(app.clone(), code.into_bytes(), ext.to_owned()).await?;
     Ok(PreparedCapture {
         kind: "code",
         title: title.clone(),
@@ -265,7 +268,7 @@ async fn prepare_code(
             "title": title,
             "assetPath": asset_path.clone(),
             "fileName": display_name,
-            "previewText": code,
+            "previewText": preview,
             "previewLanguage": lang,
             "size": size,
             "sourceRevision": source_revision,
@@ -280,7 +283,7 @@ fn set_optional_field(object: &mut Value, key: &str, value: Option<&str>) {
     }
 }
 
-fn sanitize_tags(tags: &[String]) -> Result<Vec<String>, String> {
+pub(crate) fn sanitize_tags(tags: &[String]) -> Result<Vec<String>, String> {
     if tags.len() > 64 {
         return Err("Capture supports at most 64 tags".into());
     }

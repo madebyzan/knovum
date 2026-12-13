@@ -47,7 +47,11 @@ function withoutDeadLinks(tokens: Token[], localLinks: boolean): Token[] {
   return tokens.filter((token) => {
     if (token.type === "link_open") {
       const destination = linkDestination(String(token.attrGet("href") ?? ""));
-      dead = !(destination === "external" || (destination === "local" && localLinks));
+      dead = !(
+        destination === "external" ||
+        destination === "node" ||
+        (destination === "local" && localLinks)
+      );
     } else if (token.type !== "link_close") return true;
     const kept = !dead;
     if (token.type === "link_close") dead = false;

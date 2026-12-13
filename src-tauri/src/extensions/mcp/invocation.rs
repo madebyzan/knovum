@@ -35,9 +35,9 @@ pub(crate) async fn prepare(
         | AgentToolBinding::McpReadResource { connection_id, .. }
         | AgentToolBinding::McpGetPrompt { connection_id, .. } => connection_id,
         AgentToolBinding::SpaceAction { .. }
-        | AgentToolBinding::ListSpaceActions
-        | AgentToolBinding::QuerySpaceAction
-        | AgentToolBinding::InvokeSpaceAction
+        | AgentToolBinding::ListActions
+        | AgentToolBinding::QueryAction
+        | AgentToolBinding::RunAction
         | AgentToolBinding::Command => return Err("mcp-invocation-source-mismatch".into()),
     };
     if !arguments.is_object() {
@@ -151,9 +151,9 @@ impl PreparedInvocation {
                     Ok(serde_json::to_value(response).expect("SDK response serializes"))
                 }
                 AgentToolBinding::SpaceAction { .. }
-                | AgentToolBinding::ListSpaceActions
-                | AgentToolBinding::QuerySpaceAction
-                | AgentToolBinding::InvokeSpaceAction
+                | AgentToolBinding::ListActions
+                | AgentToolBinding::QueryAction
+                | AgentToolBinding::RunAction
                 | AgentToolBinding::Command => {
                     unreachable!("prepared MCP binding")
                 }

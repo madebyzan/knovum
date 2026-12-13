@@ -21,11 +21,11 @@ pub struct ToolCatalog {
 }
 
 /// Projects the built-in Agent's Tier 1 Core tool surface:
-/// - High-frequency progressive reading & publishing Actions (`list_space_resources`,
-///   `search_knowledge`, `read_node`, `read_node_chunks`, `create_node`)
-/// - CQRS progressive discovery & dispatch meta-tools (`list_space_actions`,
-///   `query_space_action` [read-only], `invoke_space_action` [mutating])
-/// - Local workspace command (`shell`)
+/// - High-frequency progressive reading, structure & publishing Actions (`list_nodes`,
+///   `search_nodes`, `read_node`, `read_node_chunks`, `get_structure`, `create_node`)
+/// - CQRS progressive discovery & dispatch meta-tools (`list_actions`, `query_action` [read-only],
+///   `run_action` [mutating])
+/// - Local workspace command (`run_command`)
 pub fn project() -> Result<ToolCatalog, String> {
     let mut binding_by_wire_name = HashMap::new();
     let mut names = BTreeSet::new();
@@ -33,12 +33,10 @@ pub fn project() -> Result<ToolCatalog, String> {
 
     for definition in actions::definitions()
         .iter()
-        .filter(|definition| !actions::is_agent_inference(definition))
-        .filter(|definition| {
-            discovery::is_tier_one(definition.id, discovery::AgentSurface::Builtin)
-        })
+        .filter(|definition| discovery::is_agent_capable(definition))
+        .filter(|definition| discovery::is_tier_one(definition, discovery::AgentSurface::Builtin))
     {
-        let wire_name = wire_name(definition);
+        let wire_name = discovery::wire_name(definition);
         register_tool(
             &mut names,
             &mut tools,
@@ -46,7 +44,7 @@ pub fn project() -> Result<ToolCatalog, String> {
             ModelToolDefinition {
                 name: wire_name,
                 description: discovery::summary(definition.id).into(),
-                input_schema: discovery::parameter_schema(definition, true),
+                input_schema: actions::parameter_schema(definition),
             },
             CatalogToolBinding {
                 source: AgentToolBinding::SpaceAction {
@@ -62,9 +60,9 @@ pub fn project() -> Result<ToolCatalog, String> {
         &mut names,
         &mut tools,
         &mut binding_by_wire_name,
-        list_space_actions_tool(),
+        list_actions_tool(),
         CatalogToolBinding {
-            source: AgentToolBinding::ListSpaceActions,
+            source: AgentToolBinding::ListActions,
             read_only: true,
         },
     )?;
@@ -73,9 +71,9 @@ pub fn project() -> Result<ToolCatalog, String> {
         &mut names,
         &mut tools,
         &mut binding_by_wire_name,
-        query_space_action_tool(),
+        query_action_tool(),
         CatalogToolBinding {
-            source: AgentToolBinding::QuerySpaceAction,
+            source: AgentToolBinding::QueryAction,
             read_only: true,
         },
     )?;
@@ -84,9 +82,9 @@ pub fn project() -> Result<ToolCatalog, String> {
         &mut names,
         &mut tools,
         &mut binding_by_wire_name,
-        invoke_space_action_tool(),
+        run_action_tool(),
         CatalogToolBinding {
-            source: AgentToolBinding::InvokeSpaceAction,
+            source: AgentToolBinding::RunAction,
             read_only: false,
         },
     )?;
@@ -176,28 +174,23 @@ impl ToolCatalog {
     }
 }
 
-/// Wire name aligned 1:1 with MCP tool naming (`snake_case` of SpaceAction ID).
-fn wire_name(definition: &SpaceActionDefinition) -> String {
-    definition.id.replace('-', "_")
-}
-
-fn list_space_actions_tool() -> ModelToolDefinition {
+fn list_actions_tool() -> ModelToolDefinition {
     ModelToolDefinition {
-        name: "list_space_actions".into(),
-        description: "Inspect on-demand Space Actions and load their parameter schemas. Filter by category (knowledge, content, structure, generation) with optional includeSchemas=true, or pass actionId / actionIds to load exact schemas in one call.".into(),
+        name: "list_actions".into(),
+        description: "Inspect on-demand Space Actions and load their parameter schemas. Filter by category (content, structure, knowledge, generation) with optional includeSchemas=true, or pass actionId / actionIds to load exact schemas in one call.".into(),
         input_schema: json!({
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "object",
             "properties": {
                 "category": {
                     "type": "string",
-                    "enum": ["knowledge", "content", "structure", "generation"],
+                    "enum": ["content", "structure", "knowledge", "generation"],
                     "description": "Optional domain category filter."
                 },
                 "includeSchemas": {
                     "type": "boolean",
                     "default": false,
-                    "description": "When true with a category filter, returns full parameter schemas in one round-trip."
+                    "description": "When true, returns full parameter schemas in one round-trip."
                 },
                 "actionId": {
                     "type": "string",
@@ -216,10 +209,10 @@ fn list_space_actions_tool() -> ModelToolDefinition {
     }
 }
 
-fn query_space_action_tool() -> ModelToolDefinition {
+fn query_action_tool() -> ModelToolDefinition {
     ModelToolDefinition {
-        name: "query_space_action".into(),
-        description: "Execute a read-only Space Action (such as list-object-types, list-relations, list-provenance, list-knowledge-events, find-relation-path, or list-ai-models). Safe for parallel and read-only research execution.".into(),
+        name: "query_action".into(),
+        description: "Execute a read-only Space Action (such as list-object-types, list-relations, list-provenance, list-node-annotations, list-knowledge-events, find-relation-path, list-knowledge-health, or list-ai-models). Safe for parallel and read-only research execution.".into(),
         input_schema: json!({
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "object",
@@ -227,12 +220,12 @@ fn query_space_action_tool() -> ModelToolDefinition {
                 "actionId": {
                     "type": "string",
                     "minLength": 1,
-                    "description": "Read-only Space Action ID (e.g. list-object-types, list-relations, list-ai-models)."
+                    "description": "Read-only Space Action ID (e.g. list-object-types, list-relations, list-knowledge-health, list-ai-models)."
                 },
                 "parameters": {
                     "type": "object",
                     "default": {},
-                    "description": "Action parameters conforming to the schema from list_space_actions."
+                    "description": "Action parameters conforming to the schema from list_actions."
                 }
             },
             "required": ["actionId"],
@@ -241,10 +234,10 @@ fn query_space_action_tool() -> ModelToolDefinition {
     }
 }
 
-fn invoke_space_action_tool() -> ModelToolDefinition {
+fn run_action_tool() -> ModelToolDefinition {
     ModelToolDefinition {
-        name: "invoke_space_action".into(),
-        description: "Execute a state-changing or generative Space Action (such as update-node, delete-nodes, render-document, commit-knowledge-changes, edit-space-structure, generate-image, or generate-video) through authorization and receipts. Inspect its schema with list_space_actions first.".into(),
+        name: "run_action".into(),
+        description: "Execute a state-changing or generative Space Action (such as update-node, delete-nodes, capture-webpage, create-section, update-section, dissolve-section, move-nodes-to-section, create-group, update-group, dissolve-group, arrange-nodes, review-provenance, commit-knowledge-changes, render-document, generate-image, or generate-video) through authorization and receipts. Inspect its schema with list_actions first.".into(),
         input_schema: json!({
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "object",
@@ -256,7 +249,7 @@ fn invoke_space_action_tool() -> ModelToolDefinition {
                 },
                 "parameters": {
                     "type": "object",
-                    "description": "Action parameters conforming to the schema from list_space_actions."
+                    "description": "Action parameters conforming to the schema from list_actions."
                 },
                 "inputNodeIds": {
                     "type": "array",

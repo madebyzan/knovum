@@ -1,6 +1,7 @@
 import DOMPurify from "dompurify";
 import type { Env, MarkdownIt, Token } from "markdown-it";
 
+import { ALLOWED_RICH_URI_REGEXP } from "../contracts/link-destination";
 import type { MarkdownCitations } from "./markdown-renderer";
 
 /**
@@ -15,12 +16,9 @@ export interface MarkdownFrame {
   restarted: boolean;
 }
 
-const ALLOWED_MARKDOWN_URI_REGEXP =
-  /^(?:(?:(?:f|ht)tps?|asset|mailto|tel|callto|sms|cid|xmpp):|[^a-z]|[a-z+.-]+(?:[^a-z+.:-]|$))/i;
-
 function sanitizeMarkdownHtml(html: string): string {
   return DOMPurify.sanitize(html, {
-    ALLOWED_URI_REGEXP: ALLOWED_MARKDOWN_URI_REGEXP,
+    ALLOWED_URI_REGEXP: ALLOWED_RICH_URI_REGEXP,
     ADD_ATTR: ["playsinline"],
   });
 }

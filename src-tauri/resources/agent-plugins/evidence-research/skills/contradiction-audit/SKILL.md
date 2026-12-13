@@ -19,8 +19,8 @@ Use this workflow when the user wants to verify whether a draft, claim set, or c
 
 ## 2. Run disconfirmation-first verification
 
-- For each atomic claim, search the rest of the Space (`search_knowledge` with `|` OR aliases and `mode="nodes"`) specifically for **counter-evidence, newer revisions, and original primary sources**, not just confirming snippets.
-- Inspect existing Space graph state when relevant: load `category="knowledge"` schemas via `list_space_actions` and query `list-relations` (checking existing `contradicts` and `supersedes` links) and `list-knowledge-events` (checking recent updates or status changes).
+- For each atomic claim, search the rest of the Space (`search_nodes` with `|` OR aliases and `mode="nodes"`) specifically for **counter-evidence, newer revisions, and original primary sources**, not just confirming snippets.
+- Inspect existing Space graph state when relevant: load `category="knowledge"` schemas via `list_actions` and query `list-relations` (checking existing `contradicts` and `supersedes` links), `list-knowledge-health`, and `list-knowledge-events` (checking recent updates or status changes).
 - Read exact surrounding context via `read_node_chunks` (`aroundChunkId` + `contextChunks`) so caveats, negations, or footnotes are never clipped out.
 - Inspect visual assets (charts, slides, tables in images) directly whenever a claim cites numerical or visual data that may not be fully indexed.
 
@@ -38,7 +38,7 @@ Load `templates/audit-report.md` to structure the audit ledger clearly.
 
 - **Lead with severity**: summarize total claims audited, blocking contradictions/superseded facts first, then qualifications and unsupported statements, and verified claims last (or condensed).
 - **Show side-by-side proof**: for every non-verified claim, quote or cite the target statement alongside the exact conflicting Space evidence (using `[C1]` silent trailing footnote markers in chat and Knovum Markdown, and natural prose citations in rendered non-Markdown exports).
-- **Surgical revision boundary**: do _not_ mutate canvas nodes during a read-only audit. Only when the user explicitly asks to fix the draft, apply targeted replacements via `invoke_space_action` with `update-node` (passing the exact `expectedKnowledgeRevision` from `read_node` and minimal `edits`), or record `contradicts`/`supersedes` links via `commit-knowledge-changes` when asked to persist findings to the knowledge graph.
+- **Surgical revision boundary**: do _not_ mutate canvas nodes during a read-only audit. Only when the user explicitly asks to fix the draft, apply targeted replacements via `run_action` with `update-node` (passing the exact `expectedKnowledgeRevision` from `read_node` and minimal `edits`), or record `contradicts`/`supersedes` links via `commit-knowledge-changes` when asked to persist findings to the knowledge graph.
 
 ## On-demand resources
 

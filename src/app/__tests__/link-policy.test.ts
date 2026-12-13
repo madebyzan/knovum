@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: mocks.openUrl }));
 vi.mock("vue-sonner", () => ({ toast: { error: mocks.toastError } }));
 
+import { createMarkdownRenderer } from "../../shared/rich-content/markdown-renderer";
+import { createMarkdownStream } from "../../shared/rich-content/markdown-stream";
 import { installLinkPolicy } from "../link-policy";
 
 let dispose: () => void;
@@ -74,5 +76,23 @@ describe("link policy", () => {
     click(link("https://example.com/"));
     await vi.waitFor(() => expect(mocks.toastError).toHaveBeenCalledOnce());
     expect(mocks.toastError.mock.calls[0]?.[1]).toEqual({ description: "no handler" });
+  });
+
+  it("navigates knovum-node://<nodeId> links in-app instead of opening externally", () => {
+    dispose();
+    const onNodeLink = vi.fn<(nodeId: string) => void>();
+    dispose = installLinkPolicy({ onNodeLink });
+    const event = click(link("knovum-node://node-abc-123"));
+    expect(event.defaultPrevented).toBe(true);
+    expect(onNodeLink).toHaveBeenCalledExactlyOnceWith("node-abc-123");
+    expect(mocks.openUrl).not.toHaveBeenCalled();
+  });
+
+  it("preserves knovum-node:// hrefs through Markdown rendering and DOMPurify sanitization", () => {
+    const md = createMarkdownRenderer();
+    const renderStream = createMarkdownStream(md);
+    const frame = renderStream("Read [Architecture](knovum-node://node-42) next.");
+    const html = [...frame.settled, frame.open].join("");
+    expect(html).toContain('href="knovum-node://node-42"');
   });
 });

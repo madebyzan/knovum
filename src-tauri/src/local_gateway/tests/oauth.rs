@@ -401,7 +401,7 @@ async fn dcr_and_authorize_enforce_validation_csp_open_redirect_and_same_origin_
 }
 
 #[tokio::test]
-async fn refresh_rotation_reuse_detection_reauth_and_cascade_revocation() {
+async fn sliding_refresh_reauth_and_explicit_revocation_lifecycle() {
     let fixture = OAuthServerFixture::start().await;
     let client_id = fixture
         .register_dcr("Refresh Client", "http://127.0.0.1:49200/callback")
@@ -470,6 +470,7 @@ async fn refresh_rotation_reuse_detection_reauth_and_cascade_revocation() {
     let access_1 = token_body["access_token"].as_str().unwrap().to_owned();
     let refresh_1 = token_body["refresh_token"].as_str().unwrap().to_owned();
     assert_eq!(token_body["scope"], "knovum:capture");
+    assert_eq!(token_body["expires_in"], 7 * 24 * 3_600);
 
     // Client appears unified in gateway_clients as auth_method = oauth and rejects static rotate.
     let clients = credentials::list_clients(&fixture.pool).await.unwrap();
@@ -504,6 +505,7 @@ async fn refresh_rotation_reuse_detection_reauth_and_cascade_revocation() {
                 ("grant_type", "refresh_token"),
                 ("refresh_token", refresh_1.as_str()),
                 ("client_id", client_id.as_str()),
+                ("resource", &format!("{}/mcp/", fixture.base)),
                 ("scope", "knovum:write"),
             ],
         )
@@ -514,11 +516,77 @@ async fn refresh_rotation_reuse_detection_reauth_and_cascade_revocation() {
     let access_2 = refreshed["access_token"].as_str().unwrap().to_owned();
     let refresh_2 = refreshed["refresh_token"].as_str().unwrap().to_owned();
     assert_eq!(refreshed["scope"], "knovum:read");
+    assert_eq!(refreshed["expires_in"], 7 * 24 * 3_600);
     assert_ne!(access_1, access_2);
-    assert_ne!(refresh_1, refresh_2);
+    assert_eq!(refresh_1, refresh_2);
 
-    // Replaying already-rotated refresh_1 revokes the entire token family (including access_2 & refresh_2).
-    let replay = fixture
+    // Repeated refresh via JSON body + Basic client_id header (non-rotating CLI interop) succeeds cleanly.
+    let basic_auth = base64::engine::general_purpose::STANDARD.encode(format!("{client_id}:"));
+    let second_refresh = fixture
+        .client
+        .post(format!("{}/oauth/token", fixture.base))
+        .header(header::AUTHORIZATION, format!("Basic {basic_auth}"))
+        .json(&json!({
+            "grant_type": "refresh_token",
+            "refresh_token": refresh_1,
+            "resource": fixture.base,
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(second_refresh.status(), reqwest::StatusCode::OK);
+    let second_body: Value = second_refresh.json().await.unwrap();
+    let access_2b = second_body["access_token"].as_str().unwrap().to_owned();
+    assert_ne!(access_2b, access_2);
+
+    let now_after = crate::foundation::clock::unix_time_millis().unwrap();
+    assert!(
+        oauth_store::authenticate_oauth_access_token(&fixture.pool, &access_2, now_after)
+            .await
+            .is_ok()
+    );
+    assert!(
+        oauth_store::authenticate_oauth_access_token(&fixture.pool, &access_2b, now_after)
+            .await
+            .is_ok()
+    );
+
+    // Expired access tokens on /mcp return RFC 6750 error_description and never trip auth_fail_limiter into 429.
+    sqlx::query("UPDATE gateway_oauth_tokens SET access_expires_at = $1")
+        .bind(now_after - 1_000)
+        .execute(&fixture.pool)
+        .await
+        .unwrap();
+    for _ in 0..4 {
+        let expired_resp = fixture
+            .client
+            .post(format!("{}/mcp", fixture.base))
+            .header(header::AUTHORIZATION, format!("bearer {access_2}"))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(expired_resp.status(), reqwest::StatusCode::UNAUTHORIZED);
+        let challenge = expired_resp
+            .headers()
+            .get(header::WWW_AUTHENTICATE)
+            .and_then(|v| v.to_str().ok())
+            .unwrap();
+        assert!(challenge.contains("error=\"invalid_token\""));
+        assert!(challenge.contains("error_description=\"The access token expired\""));
+    }
+
+    // Explicit revocation revokes the entire token family (all access tokens + refresh token).
+    let revoke = fixture
+        .post_form(
+            "/oauth/revoke",
+            &[
+                ("token", refresh_1.as_str()),
+                ("client_id", client_id.as_str()),
+            ],
+        )
+        .await;
+    assert_eq!(revoke.status(), reqwest::StatusCode::OK);
+    let after_revoke = fixture
         .post_form(
             "/oauth/token",
             &[
@@ -528,15 +596,9 @@ async fn refresh_rotation_reuse_detection_reauth_and_cascade_revocation() {
             ],
         )
         .await;
-    assert_eq!(replay.status(), reqwest::StatusCode::BAD_REQUEST);
-    assert_eq!(
-        replay.json::<Value>().await.unwrap()["error"],
-        "invalid_grant"
-    );
-
-    let now_after = crate::foundation::clock::unix_time_millis().unwrap();
+    assert_eq!(after_revoke.status(), reqwest::StatusCode::BAD_REQUEST);
     assert!(
-        oauth_store::authenticate_oauth_access_token(&fixture.pool, &access_2, now_after)
+        oauth_store::authenticate_oauth_access_token(&fixture.pool, &access_2b, now_after)
             .await
             .is_err()
     );
@@ -703,7 +765,7 @@ async fn rmcp_oauth_client_completes_full_discovery_dcr_pkce_and_token_exchange(
 }
 
 #[tokio::test]
-async fn concurrent_refresh_token_race_under_wal_pool_revokes_family_without_500() {
+async fn concurrent_refresh_token_under_wal_pool_succeeds_without_revoking_family() {
     let db_path = std::env::temp_dir().join(format!("knovum-oauth-wal-{}.db", Uuid::new_v4()));
     let options = SqliteConnectOptions::new()
         .filename(&db_path)
@@ -787,7 +849,7 @@ async fn concurrent_refresh_token_race_under_wal_pool_revokes_family_without_500
         .unwrap();
     let refresh_1 = token_body["refresh_token"].as_str().unwrap().to_owned();
 
-    // Race two concurrent refreshes on the same refresh_token against a 4-connection WAL pool.
+    // Two concurrent refreshes on the same refresh_token both succeed cleanly without self-revoking.
     let refresh_form = [
         ("grant_type", "refresh_token"),
         ("refresh_token", refresh_1.as_str()),
@@ -797,28 +859,23 @@ async fn concurrent_refresh_token_race_under_wal_pool_revokes_family_without_500
         fixture.post_form("/oauth/token", &refresh_form),
         fixture.post_form("/oauth/token", &refresh_form)
     );
-    let statuses = [r1.status(), r2.status()];
-    assert!(
-        statuses.contains(&reqwest::StatusCode::OK)
-            && statuses.contains(&reqwest::StatusCode::BAD_REQUEST),
-        "expected one 200 and one 400 invalid_grant, got {statuses:?}"
-    );
-    let winning_body: Value = if r1.status() == reqwest::StatusCode::OK {
-        let loser: Value = r2.json().await.unwrap();
-        assert_eq!(loser["error"], "invalid_grant");
-        r1.json().await.unwrap()
-    } else {
-        let loser: Value = r1.json().await.unwrap();
-        assert_eq!(loser["error"], "invalid_grant");
-        r2.json().await.unwrap()
-    };
-    let winning_access = winning_body["access_token"].as_str().unwrap();
+    assert_eq!(r1.status(), reqwest::StatusCode::OK);
+    assert_eq!(r2.status(), reqwest::StatusCode::OK);
+    let body1: Value = r1.json().await.unwrap();
+    let body2: Value = r2.json().await.unwrap();
+    let access_a = body1["access_token"].as_str().unwrap();
+    let access_b = body2["access_token"].as_str().unwrap();
+    assert_ne!(access_a, access_b);
     let now_after = crate::foundation::clock::unix_time_millis().unwrap();
-    // Entire family (including the winner's fresh access token) must now be revoked.
     assert!(
-        oauth_store::authenticate_oauth_access_token(&fixture.pool, winning_access, now_after)
+        oauth_store::authenticate_oauth_access_token(&fixture.pool, access_a, now_after)
             .await
-            .is_err()
+            .is_ok()
+    );
+    assert!(
+        oauth_store::authenticate_oauth_access_token(&fixture.pool, access_b, now_after)
+            .await
+            .is_ok()
     );
 
     drop(fixture);

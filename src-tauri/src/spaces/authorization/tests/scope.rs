@@ -41,6 +41,7 @@ fn external_agent_grant_preserves_the_explicit_action_set() {
     let grant = external_agent_grant(
         "grant".into(),
         "space".into(),
+        None,
         "agent".into(),
         vec!["read-node".into(), "create-node".into()],
         42,

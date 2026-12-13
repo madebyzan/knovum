@@ -27,10 +27,15 @@ pub(in crate::spaces::agent_mcp_server) fn selected_resources(
         };
         for uri in resource_uris {
             // Expanded URI templates have no static resource declaration in the catalog.
-            let mut declaration = snapshot.catalogs[connection_id]
-                .resources
-                .iter()
-                .find(|resource| &resource.uri == uri)
+            let mut declaration = snapshot
+                .catalogs
+                .get(connection_id)
+                .and_then(|catalog| {
+                    catalog
+                        .resources
+                        .iter()
+                        .find(|resource| &resource.uri == uri)
+                })
                 .cloned()
                 .unwrap_or_else(|| Resource::new(uri.clone(), uri.clone()));
             declaration.uri = format!("knovum-mcp-resource://{connection_id}/{}", digest(uri));
@@ -55,7 +60,10 @@ pub(in crate::spaces::agent_mcp_server) fn selected_prompts(
         else {
             continue;
         };
-        for value in &snapshot.catalogs[connection_id].prompts {
+        let Some(catalog) = snapshot.catalogs.get(connection_id) else {
+            continue;
+        };
+        for value in &catalog.prompts {
             if !prompt_names.contains(&value.name) {
                 continue;
             }

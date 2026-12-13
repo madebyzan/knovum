@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde_json::Value;
-use sqlx::{types::Json, Row, SqlitePool};
+use serde_json::{json, Value};
+use sqlx::{types::Json, Executor, Row, Sqlite, SqliteConnection, SqlitePool};
 use tauri::AppHandle;
 
 use super::{
@@ -19,9 +19,9 @@ use crate::{
     },
 };
 
-pub(super) struct AuthorizedSpace {
-    pub(super) id: String,
-    pub(super) title: String,
+pub(crate) struct AuthorizedSpace {
+    pub(crate) id: String,
+    pub(crate) title: String,
 }
 
 pub(crate) async fn match_knowledge(
@@ -48,7 +48,11 @@ pub(crate) async fn match_knowledge(
         Some(raw_url) => find_url_duplicates(pool, &spaces, &normalize_url(raw_url)?).await?,
         None => Vec::new(),
     };
-    let query_text = compose_query_text(request.title.as_deref(), request.text.as_deref());
+    let query_text = compose_query_text(
+        request.query.as_deref(),
+        request.title.as_deref(),
+        request.text.as_deref(),
+    );
     let (related, objects) = if let Some(query) = query_text {
         let related = search_related_nodes(app, &spaces, &query, limit).await?;
         let objects = match_knowledge_objects(pool, &spaces, &query, limit).await?;
@@ -63,7 +67,7 @@ pub(crate) async fn match_knowledge(
     })
 }
 
-async fn authorized_spaces(
+pub(crate) async fn authorized_spaces(
     pool: &SqlitePool,
     allowed_space_ids: Option<&BTreeSet<String>>,
     requested_space_ids: Option<&[String]>,
@@ -74,8 +78,12 @@ async fn authorized_spaces(
     .fetch_all(pool)
     .await
     .map_err(db::sql_error)?;
-    let requested_set: Option<BTreeSet<&str>> =
-        requested_space_ids.map(|ids| ids.iter().map(String::as_str).collect());
+    let requested_set: Option<BTreeSet<&str>> = requested_space_ids.map(|ids| {
+        ids.iter()
+            .map(|id| id.trim())
+            .filter(|id| !id.is_empty())
+            .collect()
+    });
     let mut spaces = Vec::new();
     for row in rows {
         let id: String = row.try_get("id").map_err(db::sql_error)?;
@@ -97,11 +105,14 @@ async fn authorized_spaces(
     Ok(spaces)
 }
 
-async fn find_url_duplicates(
-    pool: &SqlitePool,
+pub(crate) async fn find_url_duplicates<'e, E>(
+    executor: E,
     spaces: &[AuthorizedSpace],
     normalized_url: &str,
-) -> Result<Vec<DuplicateNodeMatch>, AppError> {
+) -> Result<Vec<DuplicateNodeMatch>, AppError>
+where
+    E: Executor<'e, Database = Sqlite>,
+{
     let space_titles: BTreeMap<&str, &str> = spaces
         .iter()
         .map(|space| (space.id.as_str(), space.title.as_str()))
@@ -118,7 +129,7 @@ async fn find_url_duplicates(
          ORDER BY updated_at DESC",
     )
     .bind(Json(&space_ids))
-    .fetch_all(pool)
+    .fetch_all(executor)
     .await
     .map_err(db::sql_error)?;
     let mut matches = Vec::new();
@@ -153,6 +164,32 @@ async fn find_url_duplicates(
     Ok(matches)
 }
 
+/// Enriches raw search `results` with optional URL duplicate detection and/or Knowledge Graph
+/// object recall, running on a single connection so Action transactions never borrow a second pool slot.
+pub(crate) async fn enrich_search_response(
+    connection: &mut SqliteConnection,
+    spaces: &[AuthorizedSpace],
+    results: Value,
+    url: Option<&str>,
+    query: Option<&str>,
+    include_objects: bool,
+    limit: usize,
+) -> Result<Value, AppError> {
+    let mut payload = json!({ "results": results });
+    if let Some(raw_url) = url {
+        let normalized = normalize_url(raw_url)?;
+        let duplicates = find_url_duplicates(&mut *connection, spaces, &normalized).await?;
+        payload["duplicates"] = serde_json::to_value(duplicates).map_err(db::json_error)?;
+    }
+    if include_objects {
+        if let Some(q) = query {
+            let objects = match_knowledge_objects(&mut *connection, spaces, q, limit).await?;
+            payload["objects"] = serde_json::to_value(objects).map_err(db::json_error)?;
+        }
+    }
+    Ok(payload)
+}
+
 async fn search_related_nodes(
     app: &AppHandle,
     spaces: &[AuthorizedSpace],
@@ -173,6 +210,9 @@ async fn search_related_nodes(
                 limit: per_space_limit,
                 node_ids: None,
                 roles: None,
+                kind: None,
+                tag: None,
+                section_id: None,
                 mode: SearchOutputMode::Passages,
             },
             shared_vector.as_deref(),
@@ -182,21 +222,21 @@ async fn search_related_nodes(
             continue;
         };
         for hit in hits {
-            let kind = hit["nodeKind"].as_str().unwrap_or("note");
+            let kind = hit["kind"].as_str().unwrap_or("note");
             if kind == "credential" {
                 continue;
             }
             let Some(node_id) = hit["nodeId"].as_str() else {
                 continue;
             };
-            let score = hit["score"].as_f64().unwrap_or(0.0);
+            let score = hit["rank"].as_f64().unwrap_or(0.0);
             let candidate = SemanticNodeMatch {
                 node_id: node_id.to_owned(),
                 space_id: space.id.clone(),
                 space_title: space.title.clone(),
                 kind: kind.to_owned(),
-                title: hit["nodeTitle"].as_str().unwrap_or_default().to_owned(),
-                excerpt: hit["text"]
+                title: hit["title"].as_str().unwrap_or_default().to_owned(),
+                excerpt: hit["preview"]
                     .as_str()
                     .unwrap_or_default()
                     .chars()
@@ -218,13 +258,16 @@ async fn search_related_nodes(
     Ok(results)
 }
 
-fn compose_query_text(title: Option<&str>, text: Option<&str>) -> Option<String> {
+fn compose_query_text(
+    query: Option<&str>,
+    title: Option<&str>,
+    text: Option<&str>,
+) -> Option<String> {
     let mut parts = Vec::new();
-    if let Some(title) = title.map(str::trim).filter(|v| !v.is_empty()) {
-        parts.push(title);
-    }
-    if let Some(text) = text.map(str::trim).filter(|v| !v.is_empty()) {
-        parts.push(text);
+    for raw in [query, title, text] {
+        if let Some(part) = raw.map(str::trim).filter(|v| !v.is_empty()) {
+            parts.push(part);
+        }
     }
     if parts.is_empty() {
         return None;

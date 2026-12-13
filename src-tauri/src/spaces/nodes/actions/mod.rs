@@ -1,9 +1,12 @@
+pub(crate) mod capture_webpage;
 pub(crate) mod create;
 pub(crate) mod delete;
 mod markdown;
+pub(crate) mod move_space;
 mod note;
 mod text_edits;
 pub(crate) mod update;
+mod update_body;
 
 pub(in crate::spaces) use note::tiptap_document;
 
