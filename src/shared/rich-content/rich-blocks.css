@@ -455,7 +455,9 @@
   text-decoration: underline;
   text-decoration-color: var(--color-stroke-strong);
   text-underline-offset: 4px;
-  transition: color 120ms ease, background-color 120ms ease;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease;
 }
 :is(.reader-prose, .ui-markdown) nav.ui-toc .ui-toc-link:hover {
   color: var(--color-fg-primary);

@@ -4,7 +4,8 @@ import { VueNodeViewRenderer } from "@tiptap/vue-3";
 import type { Component } from "vue";
 
 const DETAILS_START = /^<details(?:\s+open)?\s*>/im;
-const DETAILS_BLOCK = /^<details(\s+open)?\s*>\s*(?:<summary>([\s\S]*?)<\/summary>)?([\s\S]*?)<\/details>(?:\r?\n|$)/i;
+const DETAILS_BLOCK =
+  /^<details(\s+open)?\s*>\s*(?:<summary>([\s\S]*?)<\/summary>)?([\s\S]*?)<\/details>(?:\r?\n|$)/i;
 const TOGGLE_INPUT_RULE = /^>>\s$/;
 
 declare module "@tiptap/core" {
@@ -27,12 +28,16 @@ export function createToggleBlockExtension(interactive: boolean, nodeView?: Comp
       return {
         summary: {
           default: "",
-          parseHTML: (el) => el.getAttribute("data-summary") ?? el.querySelector(":scope > summary")?.textContent?.trim() ?? "",
+          parseHTML: (el) =>
+            el.getAttribute("data-summary") ??
+            el.querySelector(":scope > summary")?.textContent?.trim() ??
+            "",
           renderHTML: (attrs) => ({ "data-summary": String(attrs.summary ?? "") }),
         },
         open: {
           default: true,
-          parseHTML: (el) => (el.hasAttribute("data-open") ? el.getAttribute("data-open") !== "false" : el.hasAttribute("open")),
+          parseHTML: (el) =>
+            el.hasAttribute("data-open") ? el.getAttribute("data-open") !== "false" : el.hasAttribute("open"),
           renderHTML: (attrs) => ({ "data-open": attrs.open === false ? "false" : "true" }),
         },
       };
@@ -55,7 +60,9 @@ export function createToggleBlockExtension(interactive: boolean, nodeView?: Comp
         toggleToggleBlock:
           (summary = "") =>
           ({ commands, editor }) =>
-            editor.isActive(this.name) ? commands.lift(this.name) : commands.wrapIn(this.name, { summary, open: true }),
+            editor.isActive(this.name)
+              ? commands.lift(this.name)
+              : commands.wrapIn(this.name, { summary, open: true }),
       };
     },
 

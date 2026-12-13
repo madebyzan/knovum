@@ -4,7 +4,8 @@ import { escapeHtml } from "./escape-html";
 import { registerExtendedInlineMarks } from "./markdown-inline-marks";
 import { normalizeTableCellAlignment, parseTableCellMetaPrefix } from "./table-cell-meta";
 
-const DETAILS_OPEN_LINE = /^[ \t]*<details(?:\s+(open))?[ \t]*>(?:[ \t]*<summary>([\s\S]*?)<\/summary>)?[ \t]*$/i;
+const DETAILS_OPEN_LINE =
+  /^[ \t]*<details(?:\s+(open))?[ \t]*>(?:[ \t]*<summary>([\s\S]*?)<\/summary>)?[ \t]*$/i;
 const SUMMARY_LINE = /^[ \t]*<summary>([\s\S]*?)<\/summary>[ \t]*$/i;
 const DETAILS_CLOSE_LINE = /^[ \t]*<\/details>[ \t]*$/i;
 const DETAILS_NESTED_OPEN = /^[ \t]*<details(?:\s+open)?[ \t]*>/i;
@@ -49,12 +50,7 @@ function resolveDetailsSummary(
   return { summary: match[1]!.trim(), bodyStart: bodyStart + 1 };
 }
 
-function parseDetailsBlock(
-  state: StateBlock,
-  startLine: number,
-  endLine: number,
-  silent: boolean,
-): boolean {
+function parseDetailsBlock(state: StateBlock, startLine: number, endLine: number, silent: boolean): boolean {
   const openMatch = DETAILS_OPEN_LINE.exec(getLine(state, startLine));
   if (!openMatch) return false;
   const closeLine = findDetailsCloseLine(state, startLine, endLine);
@@ -96,12 +92,7 @@ function parseDetailsBlock(
   return true;
 }
 
-function parseTocBlock(
-  state: StateBlock,
-  startLine: number,
-  _endLine: number,
-  silent: boolean,
-): boolean {
+function parseTocBlock(state: StateBlock, startLine: number, _endLine: number, silent: boolean): boolean {
   if (!TOC_LINE.test(getLine(state, startLine))) return false;
   if (silent) return true;
   const token = state.push("toc_block", "nav", 0);
@@ -145,21 +136,26 @@ function stripCellMetaFromChildren(
   applyCellMeta(cellOpen, backgroundColor, textAlign);
 }
 
+function applyStyleAlignAttribute(token: StateCore["tokens"][number]): void {
+  if (token.attrGet("data-align")) return;
+  const styleMatch = STYLE_ALIGN_REGEX.exec(token.attrGet("style") ?? "");
+  const styleAlign = styleMatch ? normalizeTableCellAlignment(styleMatch[1]) : null;
+  if (styleAlign) token.attrSet("data-align", styleAlign);
+}
+
+function processTableCellToken(tokens: StateCore["tokens"], index: number): void {
+  const token = tokens[index]!;
+  if (token.type !== "td_open" && token.type !== "th_open") return;
+  applyStyleAlignAttribute(token);
+  const next = tokens[index + 1];
+  if (next?.type !== "inline" || !next.children?.length) return;
+  stripCellMetaFromChildren(next.children, token);
+  next.content = parseTableCellMetaPrefix(next.content).text;
+}
+
 function transformTableCellMeta(state: StateCore): void {
-  const { tokens } = state;
-  for (let i = 0; i < tokens.length; i += 1) {
-    const token = tokens[i]!;
-    if (token.type !== "td_open" && token.type !== "th_open") continue;
-
-    const styleMatch = STYLE_ALIGN_REGEX.exec(token.attrGet("style") ?? "");
-    const styleAlign = styleMatch ? normalizeTableCellAlignment(styleMatch[1]) : null;
-    if (styleAlign && !token.attrGet("data-align")) token.attrSet("data-align", styleAlign);
-
-    const next = tokens[i + 1];
-    if (next?.type === "inline" && next.children?.length) {
-      stripCellMetaFromChildren(next.children, token);
-      next.content = parseTableCellMetaPrefix(next.content).text;
-    }
+  for (let i = 0; i < state.tokens.length; i += 1) {
+    processTableCellToken(state.tokens, i);
   }
 }
 

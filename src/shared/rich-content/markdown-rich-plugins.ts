@@ -1,9 +1,9 @@
 import type { MarkdownIt, StateBlock, StateCore, StateInline } from "markdown-it";
 
 import { registerEditorialSplitMarkdownPlugin } from "./markdown-editorial-split";
+import { registerExtendedMarkdownBlocks } from "./markdown-extended-blocks";
 import { registerImageGroupMarkdownPlugin } from "./markdown-image-groups";
 import { renderMarkdownMediaHtml } from "./markdown-media";
-import { registerExtendedMarkdownBlocks } from "./markdown-extended-blocks";
 
 const CALLOUT_PREFIX = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:\s*\n|\s+|$)/iu;
 const TASK_PREFIX = /^\[([ xX])\]\s+/u;

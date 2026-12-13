@@ -1,6 +1,7 @@
 import type { MarkdownIt, StateInline } from "markdown-it";
 
-const SAFE_COLOR_VALUE = /^(?:#[0-9a-f]{3,8}|(?:rgb|rgba|hsl|hsla|oklab|oklch)\([^;{}<>]+\)|var\(--color-[a-z0-9-]+\)|[a-z]{3,20})$/i;
+const SAFE_COLOR_VALUE =
+  /^(?:#[0-9a-f]{3,8}|(?:rgb|rgba|hsl|hsla|oklab|oklch)\([^;{}<>]+\)|var\(--color-[a-z0-9-]+\)|[a-z]{3,20})$/i;
 const SIMPLE_TAG_OPEN = /^<(u|sub|sup)>/i;
 const MARK_OPEN = /^<mark(?:\s+[^>]*?)?>/i;
 const SPAN_COLOR_OPEN = /^<span\s+style=["']\s*color\s*:\s*([^;"'<>]+?)\s*;?\s*["']\s*>/i;
@@ -99,9 +100,7 @@ function parseSpanColorTag(state: StateInline, silent: boolean): boolean {
 function parseExtendedInlineHtml(state: StateInline, silent: boolean): boolean {
   if (state.src.charCodeAt(state.pos) !== 0x3c) return false;
   return (
-    parseMarkHtmlTag(state, silent) ||
-    parseSimpleHtmlTag(state, silent) ||
-    parseSpanColorTag(state, silent)
+    parseMarkHtmlTag(state, silent) || parseSimpleHtmlTag(state, silent) || parseSpanColorTag(state, silent)
   );
 }
 

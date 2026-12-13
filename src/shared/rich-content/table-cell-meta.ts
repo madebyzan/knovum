@@ -32,7 +32,11 @@ export function parseTableCellMetaPrefix(raw: string): ParsedTableCellMeta {
   let backgroundColor: TableCellTone | null = null;
   let textAlign: TableCellAlignment | null = null;
 
-  for (let match = LEADING_CELL_META_REGEX.exec(remaining); match; match = LEADING_CELL_META_REGEX.exec(remaining)) {
+  for (
+    let match = LEADING_CELL_META_REGEX.exec(remaining);
+    match;
+    match = LEADING_CELL_META_REGEX.exec(remaining)
+  ) {
     const key = match[1]!.toLowerCase();
     const value = match[2]!;
     if (key === "bg") {
