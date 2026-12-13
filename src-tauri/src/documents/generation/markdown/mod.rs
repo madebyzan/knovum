@@ -2,6 +2,7 @@ mod blocks;
 mod containers;
 mod extended;
 mod html;
+mod inline_html;
 mod inlines;
 pub(crate) mod ir;
 mod ir_inlines;

@@ -2,7 +2,8 @@ use pulldown_cmark::{Event, Tag, TagEnd};
 
 use super::super::document::{Block, Inline, TableCell};
 use super::{
-    extended::{self, CellMeta, InlineMark},
+    extended::{self, CellMeta},
+    inline_html::{self, InlineMark},
     Reader,
 };
 
@@ -54,12 +55,12 @@ impl<'a> Reader<'a> {
                         continue;
                     }
                 }
-                if let Some(mark) = extended::parse_inline_open_tag(raw) {
+                if let Some(mark) = inline_html::parse_inline_open_tag(raw) {
                     Self::check_depth(depth + stack.len() + 1)?;
                     stack.push((mark, Vec::new()));
                     continue;
                 }
-                if let Some(close_name) = extended::parse_inline_close_tag(raw) {
+                if let Some(close_name) = inline_html::parse_inline_close_tag(raw) {
                     close_inline_mark(&mut output, &mut stack, close_name);
                     continue;
                 }

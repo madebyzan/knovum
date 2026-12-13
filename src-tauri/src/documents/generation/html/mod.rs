@@ -13,7 +13,7 @@ pub(crate) fn render(source: &DocumentSource, metadata_title: &str) -> Result<Ve
     let document = super::markdown::parse(source)?;
     let images = Images::load(source)?;
     let mut output = String::new();
-    let mut heading_index = 0usize;
+    let mut heading_index = contains_toc(&document.blocks).then_some(0usize);
     if !document.title.is_empty() {
         output.push_str("<h1>");
         push_escaped_text(&mut output, &document.title);
@@ -37,11 +37,26 @@ pub(super) fn build_document(title: &str, body: &str) -> Vec<u8> {
     .into_bytes()
 }
 
+fn contains_toc(blocks: &[Block]) -> bool {
+    blocks.iter().any(|block| match block {
+        Block::Toc(_) => true,
+        Block::Quote(children)
+        | Block::Callout {
+            blocks: children, ..
+        }
+        | Block::Toggle {
+            blocks: children, ..
+        } => contains_toc(children),
+        Block::List { items, .. } => items.iter().any(|item| contains_toc(item)),
+        _ => false,
+    })
+}
+
 fn write_blocks(
     output: &mut String,
     blocks: &[Block],
     images: &Images,
-    heading_index: &mut usize,
+    heading_index: &mut Option<usize>,
 ) -> Result<(), String> {
     for block in blocks {
         match block {
@@ -52,9 +67,9 @@ fn write_blocks(
             }
             Block::Heading { level, content } => {
                 let has_text = !super::text::inline_text(content, false).trim().is_empty();
-                if has_text {
-                    let id = *heading_index;
-                    *heading_index += 1;
+                if let (true, Some(next_id)) = (has_text, heading_index.as_mut()) {
+                    let id = *next_id;
+                    *next_id += 1;
                     output.push_str(&format!("<h{level} id=\"heading-{id}\">"));
                 } else {
                     output.push_str(&format!("<h{level}>"));
@@ -150,7 +165,7 @@ fn write_list_item(
     output: &mut String,
     item: &[Block],
     images: &Images,
-    heading_index: &mut usize,
+    heading_index: &mut Option<usize>,
 ) -> Result<(), String> {
     if let [Block::Paragraph(content)] = item {
         write_inlines(output, content, images)?;
