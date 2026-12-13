@@ -52,6 +52,7 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
   const hoverVisible = shallowRef(false);
   const hoveredEdge = shallowRef<TableEdgeKind | null>(null);
   const resizing = shallowRef(false);
+  const selectingCells = shallowRef(false);
   const menu = shallowRef<TableMenuAnchor | null>(null);
   const selectedStyle = shallowRef<SelectedCellStyle>({ tone: null, align: null });
   let activeTableEl: HTMLTableElement | null = null;
@@ -172,16 +173,23 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
     },
   });
 
-  function finishResize() {
+  function finishPointerInteraction() {
+    if (selectingCells.value) selectingCells.value = false;
     if (!resizing.value) return;
     resizing.value = false;
     scheduleSelectionSync();
   }
 
-  function handlePointerDown() {
-    if (!getEditor().view.dom.classList.contains("resize-cursor")) return;
-    resizing.value = true;
-    closeMenu();
+  function handlePointerDown(event: PointerEvent) {
+    if (getEditor().view.dom.classList.contains("resize-cursor")) {
+      resizing.value = true;
+      closeMenu();
+      return;
+    }
+    const target = event.target instanceof Element ? event.target : null;
+    if (event.button === 0 && target?.closest(".tableWrapper td, .tableWrapper th")) {
+      selectingCells.value = true;
+    }
   }
 
   function activateTableHover(table: HTMLTableElement, cell: HTMLTableCellElement | null) {
@@ -210,15 +218,15 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
   }
 
   function handlePointerMove(event: PointerEvent) {
-    if (resizing.value || event.buttons !== 0 || menu.value || reorder.indicator.value) return;
+    if (resizing.value || selectingCells.value || event.buttons !== 0 || menu.value || reorder.indicator.value) return;
     updateHoverFromTarget(event.target instanceof Element ? event.target : null, event);
   }
 
   useEventListener(getHost, "pointerdown", handlePointerDown, { passive: true });
   useEventListener(getHost, "pointermove", handlePointerMove, { passive: true });
   useEventListener(getHost, "pointerleave", startHideIfHovering, { passive: true });
-  useEventListener(globalThis.window, "pointerup", finishResize, { passive: true });
-  useEventListener(globalThis.window, "pointercancel", finishResize, { passive: true });
+  useEventListener(globalThis.window, "pointerup", finishPointerInteraction, { passive: true });
+  useEventListener(globalThis.window, "pointercancel", finishPointerInteraction, { passive: true });
   useEventListener(globalThis.window, "resize", scheduleRemeasure, { passive: true });
   onBeforeUnmount(() => bindTableObservers(null));
 
@@ -248,6 +256,7 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
     hoverVisible,
     hoveredEdge,
     resizing,
+    selectingCells,
     menu,
     selectedStyle,
     dragIndicator: reorder.indicator,

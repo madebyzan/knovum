@@ -1,13 +1,21 @@
 import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
+import { CellSelection } from "@tiptap/pm/tables";
 import type { EditorView } from "@tiptap/pm/view";
 
 const TABLE_CELL_CLICK_GUARD_KEY = new PluginKey("spaceTableCellClickGuard");
 const INTERACTIVE_DESCENDANT_SELECTOR = "a, button, input, textarea, [contenteditable='false']";
+const DRAG_DISTANCE_THRESHOLD_PX = 4;
 
 interface CellDocRange {
   readonly start: number;
   readonly end: number;
+}
+
+interface PendingCellClick {
+  readonly cellEl: HTMLTableCellElement;
+  readonly startX: number;
+  readonly startY: number;
 }
 
 function isPlainPrimaryClick(event: MouseEvent): boolean {
@@ -98,40 +106,69 @@ function findGuardedCell(view: EditorView, target: Element | null): HTMLTableCel
   return cellEl;
 }
 
-function guardTableCellMouseDown(view: EditorView, event: MouseEvent): boolean {
-  if (!view.editable || !isPlainPrimaryClick(event) || view.dom.classList.contains("resize-cursor")) {
-    return false;
+function reconcileClickedCellSelection(view: EditorView, pending: PendingCellClick, upEvent: MouseEvent) {
+  if (view.isDestroyed || !view.editable || !view.dom.contains(pending.cellEl)) return;
+  if (view.state.selection instanceof CellSelection) return;
+  if (Math.hypot(upEvent.clientX - pending.startX, upEvent.clientY - pending.startY) >= DRAG_DISTANCE_THRESHOLD_PX) {
+    return;
   }
-  const target = event.target instanceof Element ? event.target : null;
-  const cellEl = findGuardedCell(view, target);
-  if (!cellEl) return false;
 
-  const range = resolveCellDocRange(view, cellEl);
-  if (!range) return false;
+  const range = resolveCellDocRange(view, pending.cellEl);
+  if (!range) return;
 
-  const hit = view.posAtCoords({ left: event.clientX, top: event.clientY });
-  const coordsEscapedCell = !hit || hit.pos < range.start || hit.pos > range.end;
-  if (target !== cellEl && !coordsEscapedCell) return false;
+  const { selection } = view.state;
+  if (selection.from >= range.start && selection.to <= range.end) return;
 
-  const { pos, bias } = resolveTargetPosInCell(view, cellEl, range, event.clientX, event.clientY);
-  const selection = TextSelection.near(view.state.doc.resolve(pos), bias);
-  if (selection.from < range.start || selection.to > range.end) return false;
+  const { pos, bias } = resolveTargetPosInCell(view, pending.cellEl, range, upEvent.clientX, upEvent.clientY);
+  const nextSelection = TextSelection.near(view.state.doc.resolve(pos), bias);
+  if (nextSelection.from < range.start || nextSelection.to > range.end) return;
 
-  event.preventDefault();
   view.focus();
-  view.dispatch(view.state.tr.setSelection(selection));
-  return false;
+  view.dispatch(view.state.tr.setSelection(nextSelection));
 }
 
 export const TableCellClickGuard = Extension.create({
   name: "spaceTableCellClickGuard",
   addProseMirrorPlugins() {
+    let pendingClick: PendingCellClick | null = null;
+    let activeView: EditorView | null = null;
+
+    const handleWindowMouseUp = (event: MouseEvent) => {
+      globalThis.removeEventListener("mouseup", handleWindowMouseUp);
+      const pending = pendingClick;
+      const view = activeView;
+      pendingClick = null;
+      activeView = null;
+      if (pending && view) reconcileClickedCellSelection(view, pending, event);
+    };
+
     return [
       new Plugin({
         key: TABLE_CELL_CLICK_GUARD_KEY,
+        view() {
+          return {
+            destroy() {
+              globalThis.removeEventListener("mouseup", handleWindowMouseUp);
+              pendingClick = null;
+              activeView = null;
+            },
+          };
+        },
         props: {
           handleDOMEvents: {
-            mousedown: guardTableCellMouseDown,
+            mousedown(view, event) {
+              if (!view.editable || !isPlainPrimaryClick(event) || view.dom.classList.contains("resize-cursor")) {
+                return false;
+              }
+              const target = event.target instanceof Element ? event.target : null;
+              const cellEl = findGuardedCell(view, target);
+              if (!cellEl) return false;
+              pendingClick = { cellEl, startX: event.clientX, startY: event.clientY };
+              activeView = view;
+              globalThis.removeEventListener("mouseup", handleWindowMouseUp);
+              globalThis.addEventListener("mouseup", handleWindowMouseUp, { once: true });
+              return false;
+            },
           },
         },
       }),

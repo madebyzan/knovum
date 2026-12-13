@@ -21,6 +21,7 @@ const controls = useSpaceTiptapTableControls(
 const showHoverControls = computed(() =>
   Boolean(
     !controls.resizing.value &&
+      !controls.selectingCells.value &&
       (controls.hoverVisible.value ||
         controls.menu.value?.kind === "row" ||
         controls.menu.value?.kind === "col" ||
@@ -83,7 +84,10 @@ function handleCellsClick(event: MouseEvent) {
         top: `${controls.geometry.value.cellSelection.centerY - (cellsGripExpanded ? 10 : 6)}px`,
       }"
       class="group absolute z-30 grid place-items-center rounded-full"
-      :class="cellsGripExpanded ? 'size-5' : 'size-3 hover:size-5 hover:-translate-x-1 hover:-translate-y-1'"
+      :class="[
+        cellsGripExpanded ? 'size-5' : 'size-3 hover:size-5 hover:-translate-x-1 hover:-translate-y-1',
+        controls.selectingCells.value && 'pointer-events-none opacity-0',
+      ]"
       @mouseenter="controls.cancelHide"
       @mousedown.prevent
       @click="handleCellsClick"
