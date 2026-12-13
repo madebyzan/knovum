@@ -17,13 +17,14 @@ const props = defineProps<{ controller: SlashCommandController }>();
 const { t } = useI18n();
 const listRef = useTemplateRef<HTMLElement>("listRef");
 const state = computed(() => props.controller.state.value);
-const positionStyle = useSuggestionMenuPosition({
+const { positionStyle, handleItemPointerMove } = useSuggestionMenuPosition({
   listRef,
   open: () => state.value.open,
   itemCount: () => state.value.items.length,
   selectedIndex: () => state.value.selectedIndex,
   rect: () => state.value.rect,
   refreshPosition: () => props.controller.refreshPosition(),
+  onSelectIndex: (index) => props.controller.selectIndex(index),
   width: 304,
   maxHeight: 336,
   fallbackHeight: 260,
@@ -76,7 +77,7 @@ const sections = computed<readonly GroupedSlashSection[]>(() => {
             :data-slash-index="index"
             :data-highlighted="index === state.selectedIndex ? 'true' : undefined"
             class="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors duration-100 ease-standard outline-none data-[highlighted=true]:bg-surface-control-hover"
-            @mouseenter="controller.selectIndex(index)"
+            @pointermove="handleItemPointerMove($event, index)"
             @click="controller.executeItem(item)"
           >
             <span

@@ -1,5 +1,7 @@
 import { TableCell, TableHeader, TableKit } from "@tiptap/extension-table";
 
+import { TableCellClickGuard } from "./tiptap-table-click-guard";
+
 export const TABLE_CELL_TONES = ["gray", "yellow", "green", "blue", "purple", "pink", "red"] as const;
 export type TableCellTone = (typeof TABLE_CELL_TONES)[number];
 
@@ -75,5 +77,6 @@ export function createSpaceTableExtensions(interactiveSurface: boolean) {
     }),
     SpaceTableCell,
     SpaceTableHeader,
+    ...(interactiveSurface ? [TableCellClickGuard] : []),
   ];
 }
