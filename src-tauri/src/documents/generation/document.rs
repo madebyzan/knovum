@@ -188,7 +188,7 @@ pub(crate) struct Table {
     pub rows: Vec<Vec<TableCell>>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum Alignment {
     Left,
     Center,

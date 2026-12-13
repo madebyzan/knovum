@@ -158,7 +158,10 @@ pub(super) fn parse_inline_open_tag(raw: &str) -> Option<InlineMark> {
                 .and_then(|v| parse_css_color(&v))
                 .or_else(|| {
                     extract_attr(inner, "style")
-                        .and_then(|s| extract_css_property(&s, "background-color").or_else(|| extract_css_property(&s, "background")))
+                        .and_then(|s| {
+                            extract_css_property(&s, "background-color")
+                                .or_else(|| extract_css_property(&s, "background"))
+                        })
                         .and_then(|v| parse_css_color(&v))
                 });
             Some(InlineMark::Highlight(color))

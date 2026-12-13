@@ -87,11 +87,7 @@ impl Reader<'_> {
         Ok(blocks)
     }
 
-    fn read_toggle(
-        &mut self,
-        mut summary: Option<String>,
-        depth: usize,
-    ) -> Result<Block, String> {
+    fn read_toggle(&mut self, mut summary: Option<String>, depth: usize) -> Result<Block, String> {
         let blocks = self.blocks_until(None, true, Some(&mut summary), depth)?;
         Ok(Block::Toggle {
             summary: summary.unwrap_or_else(|| "Details".into()),

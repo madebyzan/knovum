@@ -1,4 +1,4 @@
-use docx_rs::{AlignmentType, ShdType, Shading, Table, TableCell, TableRow};
+use docx_rs::{AlignmentType, Shading, ShdType, Table, TableCell, TableRow};
 
 use super::super::document::{Alignment, Table as DocumentTable};
 use super::{super::images::Images, inlines};
@@ -16,11 +16,13 @@ pub(super) fn render(table: &DocumentTable, images: &Images) -> Result<Table, St
             } else {
                 inlines::paragraph(&value.content, images)?
             };
-            let paragraph = paragraph.style("KnovumBody").align(match value.effective_alignment(*column_align) {
-                Alignment::Left => AlignmentType::Left,
-                Alignment::Center => AlignmentType::Center,
-                Alignment::Right => AlignmentType::Right,
-            });
+            let paragraph = paragraph.style("KnovumBody").align(
+                match value.effective_alignment(*column_align) {
+                    Alignment::Left => AlignmentType::Left,
+                    Alignment::Center => AlignmentType::Center,
+                    Alignment::Right => AlignmentType::Right,
+                },
+            );
             let mut cell = TableCell::new().add_paragraph(paragraph);
             if let Some(tone) = value.tone {
                 cell = cell.shading(Shading::new().shd_type(ShdType::Clear).fill(tone.hex()));

@@ -58,7 +58,9 @@ pub(super) fn write_blocks(output: &mut String, blocks: &[Block], prefix: &str) 
                 for row in std::iter::once(&table.header).chain(&table.rows) {
                     let cells: Vec<_> = row
                         .iter()
-                        .map(|cell| inline_text(&cell.content, true).replace(['\n', '\r', '\t'], " "))
+                        .map(|cell| {
+                            inline_text(&cell.content, true).replace(['\n', '\r', '\t'], " ")
+                        })
                         .collect();
                     write_lines(output, &cells.join("\t"), prefix);
                 }

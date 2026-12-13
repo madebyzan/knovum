@@ -64,10 +64,11 @@ impl<'a> Reader<'a> {
                     continue;
                 }
             }
+            let next_depth = depth + stack.len() + 1;
             let target = stack
                 .last_mut()
                 .map_or(&mut output, |(_, children)| children);
-            self.push_inline(event, depth + stack.len() + 1, target)?;
+            self.push_inline(event, next_depth, target)?;
         }
         Err("Unclosed Markdown inline element".into())
     }
