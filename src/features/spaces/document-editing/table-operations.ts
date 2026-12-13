@@ -11,6 +11,11 @@ interface TableContext {
   readonly map: TableMap;
 }
 
+interface AtomicSelectionTarget {
+  readonly axis: "row" | "col";
+  readonly index: number;
+}
+
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
 function resolveTableContext(doc: ProseMirrorNode, tablePos: number): TableContext | null {
@@ -29,9 +34,33 @@ function isSimpleGrid(map: TableMap): boolean {
   return true;
 }
 
-function replaceTableNode(editor: Editor, ctx: TableContext, nextRows: readonly ProseMirrorNode[]): boolean {
+function replaceTableNode(
+  editor: Editor,
+  ctx: TableContext,
+  nextRows: readonly ProseMirrorNode[],
+  selectionTarget?: AtomicSelectionTarget,
+): boolean {
   const nextTable = ctx.node.type.create(ctx.node.attrs, nextRows, ctx.node.marks);
-  editor.view.dispatch(editor.state.tr.replaceWith(ctx.pos, ctx.pos + ctx.node.nodeSize, nextTable).scrollIntoView());
+  const tr = editor.state.tr.replaceWith(ctx.pos, ctx.pos + ctx.node.nodeSize, nextTable);
+  if (selectionTarget) {
+    const nextCtx = resolveTableContext(tr.doc, ctx.pos);
+    if (nextCtx) {
+      const cellOffset =
+        selectionTarget.axis === "row"
+          ? nextCtx.map.map[selectionTarget.index * nextCtx.map.width]
+          : nextCtx.map.map[selectionTarget.index];
+      if (cellOffset !== undefined) {
+        const $cell = tr.doc.resolve(nextCtx.start + cellOffset);
+        tr.setSelection(
+          selectionTarget.axis === "row"
+            ? CellSelection.rowSelection($cell)
+            : CellSelection.colSelection($cell),
+        );
+      }
+    }
+  }
+  editor.view.dispatch(tr.scrollIntoView());
+  editor.view.focus();
   return true;
 }
 
@@ -86,9 +115,7 @@ export function moveTableRowTo(editor: Editor, tablePos: number, fromIndex: numb
   const [moved] = rows.splice(fromIndex, 1);
   if (!moved) return false;
   rows.splice(toIndex, 0, moved);
-  replaceTableNode(editor, ctx, rows);
-  selectTableRow(editor, tablePos, toIndex);
-  return true;
+  return replaceTableNode(editor, ctx, rows, { axis: "row", index: toIndex });
 }
 
 export function moveTableColumnTo(editor: Editor, tablePos: number, fromIndex: number, toIndex: number): boolean {
@@ -104,9 +131,7 @@ export function moveTableColumnTo(editor: Editor, tablePos: number, fromIndex: n
     if (moved) cells.splice(toIndex, 0, moved);
     nextRows.push(row.type.create(row.attrs, cells, row.marks));
   });
-  replaceTableNode(editor, ctx, nextRows);
-  selectTableColumn(editor, tablePos, toIndex);
-  return true;
+  return replaceTableNode(editor, ctx, nextRows, { axis: "col", index: toIndex });
 }
 
 export function moveTableRowBy(editor: Editor, tablePos: number, rowIndex: number, delta: -1 | 1): boolean {
@@ -125,9 +150,7 @@ export function duplicateTableRow(editor: Editor, tablePos: number, rowIndex: nu
   const source = rows[rowIndex];
   if (!source) return false;
   rows.splice(rowIndex + 1, 0, source.copy(source.content));
-  replaceTableNode(editor, ctx, rows);
-  selectTableRow(editor, tablePos, rowIndex + 1);
-  return true;
+  return replaceTableNode(editor, ctx, rows, { axis: "row", index: rowIndex + 1 });
 }
 
 export function duplicateTableColumn(editor: Editor, tablePos: number, colIndex: number): boolean {
@@ -141,9 +164,7 @@ export function duplicateTableColumn(editor: Editor, tablePos: number, colIndex:
     if (source) cells.splice(colIndex + 1, 0, source.copy(source.content));
     nextRows.push(row.type.create(row.attrs, cells, row.marks));
   });
-  replaceTableNode(editor, ctx, nextRows);
-  selectTableColumn(editor, tablePos, colIndex + 1);
-  return true;
+  return replaceTableNode(editor, ctx, nextRows, { axis: "col", index: colIndex + 1 });
 }
 
 export function sortTableColumn(editor: Editor, tablePos: number, colIndex: number, direction: SortDirection): boolean {
@@ -159,9 +180,7 @@ export function sortTableColumn(editor: Editor, tablePos: number, colIndex: numb
   const sorted = [...body].sort((a, b) =>
     collator.compare((a.maybeChild(colIndex)?.textContent ?? "").trim(), (b.maybeChild(colIndex)?.textContent ?? "").trim()) * factor,
   );
-  replaceTableNode(editor, ctx, [...head, ...sorted]);
-  selectTableColumn(editor, tablePos, colIndex);
-  return true;
+  return replaceTableNode(editor, ctx, [...head, ...sorted], { axis: "col", index: colIndex });
 }
 
 export function sortTableRow(editor: Editor, tablePos: number, rowIndex: number, direction: SortDirection): boolean {
@@ -180,7 +199,5 @@ export function sortTableRow(editor: Editor, tablePos: number, rowIndex: number,
   ctx.node.forEach((row) => {
     nextRows.push(row.type.create(row.attrs, order.map((col) => row.child(col)), row.marks));
   });
-  replaceTableNode(editor, ctx, nextRows);
-  selectTableRow(editor, tablePos, rowIndex);
-  return true;
+  return replaceTableNode(editor, ctx, nextRows, { axis: "row", index: rowIndex });
 }

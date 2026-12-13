@@ -61,6 +61,27 @@ function handleCellsClick(event: MouseEvent) {
 <template>
   <template v-if="controls.geometry.value && !controls.resizing.value">
     <div
+      v-if="showHoverControls && controls.hoveredHandle.value === 'row' && controls.geometry.value.row"
+      :style="{
+        left: `${controls.geometry.value.tableRect.left}px`,
+        top: `${controls.geometry.value.row.top}px`,
+        width: `${controls.geometry.value.tableRect.width}px`,
+        height: `${controls.geometry.value.row.height}px`,
+      }"
+      class="pointer-events-none absolute z-10 rounded-[2px] bg-fg-accent/[0.06]"
+    />
+    <div
+      v-if="showHoverControls && controls.hoveredHandle.value === 'col' && controls.geometry.value.col"
+      :style="{
+        left: `${controls.geometry.value.col.left}px`,
+        top: `${controls.geometry.value.tableRect.top}px`,
+        width: `${controls.geometry.value.col.width}px`,
+        height: `${controls.geometry.value.tableRect.height}px`,
+      }"
+      class="pointer-events-none absolute z-10 rounded-[2px] bg-fg-accent/[0.06]"
+    />
+
+    <div
       v-if="controls.geometry.value.cellSelection"
       data-testid="table-selection-frame"
       :style="{
@@ -69,7 +90,12 @@ function handleCellsClick(event: MouseEvent) {
         width: `${controls.geometry.value.cellSelection.width}px`,
         height: `${controls.geometry.value.cellSelection.height}px`,
       }"
-      class="pointer-events-none absolute z-20 rounded-[2px] border-2 border-fg-accent"
+      class="pointer-events-none absolute z-20 rounded-[2px]"
+      :class="
+        controls.geometry.value.cellSelection.mode === 'multi'
+          ? 'border-2 border-fg-accent'
+          : 'border-[1.5px] border-fg-accent/80'
+      "
     />
 
     <button
@@ -113,20 +139,25 @@ function handleCellsClick(event: MouseEvent) {
         :aria-label="t('spaces.richtext.table.rowActions')"
         :title="t('spaces.richtext.table.rowActions')"
         :style="{
-          left: `${controls.geometry.value.tableRect.left - 14}px`,
-          top: `${controls.geometry.value.row.top + 2}px`,
-          height: `${Math.max(24, controls.geometry.value.row.height - 4)}px`,
+          left: `${controls.geometry.value.tableRect.left - 18}px`,
+          top: `${controls.geometry.value.row.top}px`,
+          height: `${Math.max(24, controls.geometry.value.row.height)}px`,
         }"
-        class="absolute z-30 flex w-3 cursor-grab items-center justify-center rounded-full transition-colors duration-100 active:cursor-grabbing"
-        :class="
-          controls.menu.value?.kind === 'row'
-            ? 'bg-fg-accent text-white shadow-sm'
-            : 'bg-surface-control/95 text-fg-tertiary shadow-2xs hover:bg-fg-accent hover:text-white'
-        "
-        @mouseenter="controls.cancelHide"
+        class="group/handle absolute z-30 flex w-[18px] cursor-grab items-center justify-center py-0.5 pr-1 active:cursor-grabbing"
+        @mouseenter="controls.setHoveredHandle('row')"
+        @mouseleave="controls.setHoveredHandle(null)"
         @pointerdown="controls.startRowHandle"
       >
-        <MoreVertical class="size-3" :stroke-width="2.1" />
+        <span
+          class="flex h-full w-3 items-center justify-center rounded-full transition-colors duration-100"
+          :class="
+            controls.menu.value?.kind === 'row'
+              ? 'bg-fg-accent text-white shadow-sm'
+              : 'bg-surface-control/95 text-fg-tertiary shadow-2xs group-hover/handle:bg-fg-accent group-hover/handle:text-white'
+          "
+        >
+          <MoreVertical class="size-3" :stroke-width="2.1" />
+        </span>
       </button>
 
       <button
@@ -137,20 +168,25 @@ function handleCellsClick(event: MouseEvent) {
         :aria-label="t('spaces.richtext.table.columnActions')"
         :title="t('spaces.richtext.table.columnActions')"
         :style="{
-          left: `${controls.geometry.value.col.left + 2}px`,
-          top: `${controls.geometry.value.tableRect.top - 14}px`,
-          width: `${Math.max(28, controls.geometry.value.col.width - 4)}px`,
+          left: `${controls.geometry.value.col.left}px`,
+          top: `${controls.geometry.value.tableRect.top - 18}px`,
+          width: `${Math.max(28, controls.geometry.value.col.width)}px`,
         }"
-        class="absolute z-30 flex h-3 cursor-grab items-center justify-center rounded-full transition-colors duration-100 active:cursor-grabbing"
-        :class="
-          controls.menu.value?.kind === 'col'
-            ? 'bg-fg-accent text-white shadow-sm'
-            : 'bg-surface-control/95 text-fg-tertiary shadow-2xs hover:bg-fg-accent hover:text-white'
-        "
-        @mouseenter="controls.cancelHide"
+        class="group/handle absolute z-30 flex h-[18px] cursor-grab items-center justify-center px-0.5 pb-1 active:cursor-grabbing"
+        @mouseenter="controls.setHoveredHandle('col')"
+        @mouseleave="controls.setHoveredHandle(null)"
         @pointerdown="controls.startColHandle"
       >
-        <MoreHorizontal class="size-3" :stroke-width="2.1" />
+        <span
+          class="flex h-3 w-full items-center justify-center rounded-full transition-colors duration-100"
+          :class="
+            controls.menu.value?.kind === 'col'
+              ? 'bg-fg-accent text-white shadow-sm'
+              : 'bg-surface-control/95 text-fg-tertiary shadow-2xs group-hover/handle:bg-fg-accent group-hover/handle:text-white'
+          "
+        >
+          <MoreHorizontal class="size-3" :stroke-width="2.1" />
+        </span>
       </button>
 
       <button
@@ -163,15 +199,19 @@ function handleCellsClick(event: MouseEvent) {
         :title="t('spaces.richtext.table.addRow')"
         :style="{
           left: `${controls.geometry.value.tableRect.left}px`,
-          top: `${controls.geometry.value.tableRect.top + controls.geometry.value.tableRect.height + 4}px`,
+          top: `${controls.geometry.value.tableRect.top + controls.geometry.value.tableRect.height}px`,
           width: `${controls.geometry.value.tableRect.width}px`,
         }"
-        class="absolute z-20 flex h-4 items-center justify-center rounded-md bg-surface-control/75 text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
+        class="group/edge absolute z-20 flex pt-1"
         @mouseenter="controls.cancelHide"
         @mousedown.prevent
         @click="controls.appendRow"
       >
-        <Plus class="size-3" :stroke-width="1.8" />
+        <span
+          class="flex h-4 w-full items-center justify-center rounded-md bg-surface-control/75 text-fg-tertiary transition-colors duration-100 group-hover/edge:bg-surface-control-hover group-hover/edge:text-fg-primary"
+        >
+          <Plus class="size-3" :stroke-width="1.8" />
+        </span>
       </button>
 
       <button
@@ -183,16 +223,20 @@ function handleCellsClick(event: MouseEvent) {
         :aria-label="t('spaces.richtext.table.addColumn')"
         :title="t('spaces.richtext.table.addColumn')"
         :style="{
-          left: `${controls.geometry.value.tableRect.left + controls.geometry.value.tableRect.width + 4}px`,
+          left: `${controls.geometry.value.tableRect.left + controls.geometry.value.tableRect.width}px`,
           top: `${controls.geometry.value.tableRect.top}px`,
           height: `${controls.geometry.value.tableRect.height}px`,
         }"
-        class="absolute z-20 flex w-4 items-center justify-center rounded-md bg-surface-control/75 text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
+        class="group/edge absolute z-20 flex pl-1"
         @mouseenter="controls.cancelHide"
         @mousedown.prevent
         @click="controls.appendColumn"
       >
-        <Plus class="size-3" :stroke-width="1.8" />
+        <span
+          class="flex h-full w-4 items-center justify-center rounded-md bg-surface-control/75 text-fg-tertiary transition-colors duration-100 group-hover/edge:bg-surface-control-hover group-hover/edge:text-fg-primary"
+        >
+          <Plus class="size-3" :stroke-width="1.8" />
+        </span>
       </button>
     </template>
 

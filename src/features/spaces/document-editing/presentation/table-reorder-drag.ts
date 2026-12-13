@@ -17,7 +17,7 @@ interface ReorderSession {
   readonly tableEl: HTMLTableElement;
   readonly hostEl: HTMLElement;
   dragging: boolean;
-  targetIndex: number;
+  insertBeforeIndex: number;
 }
 
 const DRAG_THRESHOLD_PX = 4;
@@ -30,7 +30,7 @@ function computeRowDropTarget(tableEl: HTMLTableElement, hostRect: DOMRect, clie
     const rect = rows[i]!.getBoundingClientRect();
     if (clientY <= rect.top + rect.height / 2) {
       return {
-        index: i,
+        insertBeforeIndex: i,
         indicator: {
           axis: "row" as const,
           left: Math.round(tableRect.left - hostRect.left),
@@ -43,7 +43,7 @@ function computeRowDropTarget(tableEl: HTMLTableElement, hostRect: DOMRect, clie
   }
   const lastRect = rows[rows.length - 1]!.getBoundingClientRect();
   return {
-    index: rows.length - 1,
+    insertBeforeIndex: rows.length,
     indicator: {
       axis: "row" as const,
       left: Math.round(tableRect.left - hostRect.left),
@@ -64,7 +64,7 @@ function computeColDropTarget(tableEl: HTMLTableElement, hostRect: DOMRect, clie
     const rect = cells[i]!.getBoundingClientRect();
     if (clientX <= rect.left + rect.width / 2) {
       return {
-        index: i,
+        insertBeforeIndex: i,
         indicator: {
           axis: "col" as const,
           left: Math.round(rect.left - hostRect.left - 1),
@@ -77,7 +77,7 @@ function computeColDropTarget(tableEl: HTMLTableElement, hostRect: DOMRect, clie
   }
   const lastRect = cells[cells.length - 1]!.getBoundingClientRect();
   return {
-    index: cells.length - 1,
+    insertBeforeIndex: cells.length,
     indicator: {
       axis: "col" as const,
       left: Math.round(lastRect.right - hostRect.left - 1),
@@ -88,8 +88,13 @@ function computeColDropTarget(tableEl: HTMLTableElement, hostRect: DOMRect, clie
   };
 }
 
+function resolveTargetIndexAfterRemove(fromIndex: number, insertBeforeIndex: number): number {
+  return insertBeforeIndex > fromIndex ? insertBeforeIndex - 1 : insertBeforeIndex;
+}
+
 export function useTableReorderDrag(callbacks: {
   readonly onClick: (axis: "row" | "col", anchorRect: DOMRect) => void;
+  readonly onDragStart?: (axis: "row" | "col", fromIndex: number) => void;
   readonly onReorder: (axis: "row" | "col", fromIndex: number, toIndex: number) => void;
 }) {
   const indicator = shallowRef<TableReorderIndicator | null>(null);
@@ -106,7 +111,10 @@ export function useTableReorderDrag(callbacks: {
   function onPointerMove(event: PointerEvent) {
     if (!session) return;
     const moved = Math.hypot(event.clientX - session.startX, event.clientY - session.startY);
-    if (!session.dragging && moved >= DRAG_THRESHOLD_PX) session.dragging = true;
+    if (!session.dragging && moved >= DRAG_THRESHOLD_PX) {
+      session.dragging = true;
+      callbacks.onDragStart?.(session.axis, session.fromIndex);
+    }
     if (!session.dragging) return;
     const hostRect = session.hostEl.getBoundingClientRect();
     const hit =
@@ -114,7 +122,7 @@ export function useTableReorderDrag(callbacks: {
         ? computeRowDropTarget(session.tableEl, hostRect, event.clientY)
         : computeColDropTarget(session.tableEl, hostRect, event.clientX);
     if (!hit) return;
-    session.targetIndex = hit.index;
+    session.insertBeforeIndex = hit.insertBeforeIndex;
     indicator.value = hit.indicator;
   }
 
@@ -123,8 +131,9 @@ export function useTableReorderDrag(callbacks: {
     const current = session;
     cleanup();
     if (current.dragging) {
-      if (current.targetIndex !== current.fromIndex) {
-        callbacks.onReorder(current.axis, current.fromIndex, current.targetIndex);
+      const toIndex = resolveTargetIndexAfterRemove(current.fromIndex, current.insertBeforeIndex);
+      if (toIndex !== current.fromIndex) {
+        callbacks.onReorder(current.axis, current.fromIndex, toIndex);
       }
       return;
     }
@@ -152,7 +161,7 @@ export function useTableReorderDrag(callbacks: {
       tableEl,
       hostEl,
       dragging: false,
-      targetIndex: fromIndex,
+      insertBeforeIndex: fromIndex,
     };
     globalThis.addEventListener("pointermove", onPointerMove, { passive: true });
     globalThis.addEventListener("pointerup", onPointerUp);

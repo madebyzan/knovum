@@ -225,6 +225,9 @@
   content: "";
   pointer-events: none;
 }
+:deep(.space-tiptap-prose .selectedCell ::selection) {
+  background: transparent;
+}
 :deep(.space-tiptap-prose .space-slash-pill) {
   display: inline-flex;
   align-items: baseline;
