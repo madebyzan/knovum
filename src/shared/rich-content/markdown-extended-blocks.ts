@@ -113,12 +113,17 @@ function applyCellMeta(
   }
 }
 
+function readStringAttr(token: StateCore["tokens"][number], name: string): string | null {
+  const value = token.attrGet(name);
+  return value === null ? null : String(value);
+}
+
 function stripCellMetaFromChildren(
   children: NonNullable<StateCore["tokens"][number]["children"]>,
   cellOpen: StateCore["tokens"][number],
 ): void {
-  let backgroundColor = cellOpen.attrGet("data-bg-color");
-  let textAlign = cellOpen.attrGet("data-align");
+  let backgroundColor = readStringAttr(cellOpen, "data-bg-color");
+  let textAlign = readStringAttr(cellOpen, "data-align");
 
   for (const child of children) {
     if (child.type !== "text" && child.type !== "html_inline") break;
@@ -137,8 +142,8 @@ function stripCellMetaFromChildren(
 }
 
 function applyStyleAlignAttribute(token: StateCore["tokens"][number]): void {
-  if (token.attrGet("data-align")) return;
-  const styleMatch = STYLE_ALIGN_REGEX.exec(token.attrGet("style") ?? "");
+  if (readStringAttr(token, "data-align")) return;
+  const styleMatch = STYLE_ALIGN_REGEX.exec(readStringAttr(token, "style") ?? "");
   const styleAlign = styleMatch ? normalizeTableCellAlignment(styleMatch[1]) : null;
   if (styleAlign) token.attrSet("data-align", styleAlign);
 }
@@ -182,7 +187,7 @@ function readHeadingEntry(
   const text = inlineToken.content.trim();
   if (!text) return null;
   const level = Number(openToken.tag.slice(1)) || 1;
-  const existingId = openToken.attrGet("id");
+  const existingId = readStringAttr(openToken, "id");
   const id = existingId || slugifyHeading(text, slugCounts);
   if (!existingId) openToken.attrSet("id", id);
   return { level, text, id };

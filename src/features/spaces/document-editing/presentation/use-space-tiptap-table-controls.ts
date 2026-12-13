@@ -5,13 +5,11 @@ import { shallowRef, watch } from "vue";
 import { readSelectedCellStyle, type SelectedCellStyle } from "../table-cell-actions";
 import { moveTableColumnTo, moveTableRowTo, selectTableColumn, selectTableRow } from "../table-operations";
 import { createTableControlActions } from "./table-control-actions";
+import { resolveActiveTableElement, resolveHoveredTable, resolveSelectionCell } from "./table-dom-targets";
 import {
   isPointerNearTable,
   isSameTableGeometry,
   measureTableGeometry,
-  resolveActiveTableElement,
-  resolveHoveredTable,
-  resolveSelectionCell,
   type TableControlGeometry,
 } from "./table-geometry";
 import { useTableReorderDrag } from "./table-reorder-drag";

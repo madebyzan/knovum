@@ -75,3 +75,20 @@ export function checkTestName(name, rel, violations) {
     violations.push(`${rel}: test filename must be kebab-case or ComponentName.(test|spec).ts`);
   }
 }
+
+const MODEL_SUFFIX_RE = /-models?\.ts$/u;
+const RUNTIME_DECLARATION_RE =
+  /(?:^|\n)[ \t]*(?:export[ \t]+(?:default[ \t]+)?(?:async[ \t]+)?)?(?:const|let|var|function|class|enum)\b/u;
+
+function stripTsComments(source) {
+  return source.replace(/\/\*[\s\S]*?\*\//gu, "").replace(/\/\/[^\n]*/gu, "");
+}
+
+export function checkTypeOnlyModelFile(name, rel, source, violations) {
+  if (!MODEL_SUFFIX_RE.test(name) || name.endsWith(".d.ts")) return;
+  if (!RUNTIME_DECLARATION_RE.test(stripTsComments(source))) {
+    violations.push(
+      `${rel}: pure-type "*-model(s).ts" file is a disguised "*-types.ts" dump; colocate types with their owner or include domain model logic`,
+    );
+  }
+}

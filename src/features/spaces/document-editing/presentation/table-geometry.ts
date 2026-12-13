@@ -1,18 +1,58 @@
-import { CellSelection, TableMap } from "@tiptap/pm/tables";
+import { CellSelection } from "@tiptap/pm/tables";
 import type { Editor } from "@tiptap/vue-3";
 
 import { isTableHeaderColumn, isTableHeaderRow } from "../table-operations";
-import type {
-  MeasureTableGeometryParams,
-  TableCellSelectionAnchor,
-  TableColAnchor,
-  TableControlGeometry,
-  TableRowAnchor,
-} from "./table-geometry-model";
-
-export type { MeasureTableGeometryParams, TableControlGeometry };
+import { findCellLogicalCoords, findTableTarget } from "./table-dom-targets";
 
 const HOVER_BRIDGE_PX = 28;
+
+interface TableRect {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+interface TableRowAnchor {
+  readonly index: number;
+  readonly top: number;
+  readonly height: number;
+  readonly isHeader: boolean;
+}
+
+interface TableColAnchor {
+  readonly index: number;
+  readonly left: number;
+  readonly width: number;
+  readonly isHeader: boolean;
+}
+
+interface TableCellSelectionAnchor extends TableRect {
+  readonly right: number;
+  readonly centerY: number;
+  readonly mode: "single" | "multi";
+  readonly canMerge: boolean;
+  readonly canSplit: boolean;
+}
+
+export interface TableControlGeometry {
+  readonly tablePos: number;
+  readonly tableRect: TableRect;
+  readonly lastCellPos: number;
+  readonly rowCount: number;
+  readonly colCount: number;
+  readonly row: TableRowAnchor | null;
+  readonly col: TableColAnchor | null;
+  readonly cellSelection: TableCellSelectionAnchor | null;
+}
+
+interface MeasureTableGeometryParams {
+  readonly editor: Editor;
+  readonly host: HTMLElement;
+  readonly tableEl: HTMLTableElement;
+  readonly hoverCellEl: HTMLTableCellElement | null;
+  readonly focusedCellEl: HTMLTableCellElement | null;
+}
 
 interface BoxBounds {
   readonly left: number;
@@ -59,31 +99,6 @@ export function isSameTableGeometry(a: TableControlGeometry | null, b: TableCont
   );
 }
 
-export function resolveHoveredTable(target: Element | null) {
-  const cell = target?.closest(".tableWrapper td, .tableWrapper th") as HTMLTableCellElement | null;
-  const table = (cell?.closest("table") ?? target?.closest(".tableWrapper table")) as HTMLTableElement | null;
-  return { table, cell };
-}
-
-export function resolveActiveTableElement(
-  hoverTableEl: HTMLTableElement | null,
-  focusedCellEl: HTMLTableCellElement | null,
-): HTMLTableElement | null {
-  return hoverTableEl ?? focusedCellEl?.closest<HTMLTableElement>("table") ?? null;
-}
-
-export function resolveSelectionCell(editor: Editor): HTMLTableCellElement | null {
-  const { $anchor } = editor.state.selection;
-  for (let depth = $anchor.depth; depth > 0; depth -= 1) {
-    const name = $anchor.node(depth).type.name;
-    if (name === "tableCell" || name === "tableHeader") {
-      const dom = editor.view.nodeDOM($anchor.before(depth));
-      return dom instanceof HTMLTableCellElement ? dom : null;
-    }
-  }
-  return null;
-}
-
 export function isPointerNearTable(
   event: PointerEvent,
   host: HTMLElement | null,
@@ -99,51 +114,6 @@ export function isPointerNearTable(
     y >= top - HOVER_BRIDGE_PX &&
     y <= top + height + HOVER_BRIDGE_PX
   );
-}
-
-function findTablePos(editor: Editor, tableEl: HTMLTableElement): number | null {
-  try {
-    const raw = editor.view.posAtDOM(tableEl, 0);
-    const $pos = editor.state.doc.resolve(raw);
-    for (let depth = $pos.depth; depth >= 0; depth -= 1) {
-      if ($pos.node(depth).type.name === "table") return $pos.before(depth);
-    }
-    return editor.state.doc.nodeAt(raw)?.type.name === "table" ? raw : null;
-  } catch {
-    return null;
-  }
-}
-
-function findTableTarget(editor: Editor, tableEl: HTMLTableElement) {
-  const tablePos = findTablePos(editor, tableEl);
-  if (tablePos === null) return null;
-  const tableNode = editor.state.doc.nodeAt(tablePos);
-  if (!tableNode || tableNode.type.name !== "table") return null;
-  const map = TableMap.get(tableNode);
-  const lastOffset = map.map[map.map.length - 1];
-  return lastOffset === undefined ? null : { tablePos, map, lastOffset };
-}
-
-function findCellLogicalCoords(
-  editor: Editor,
-  tablePos: number,
-  map: TableMap,
-  cellEl: HTMLTableCellElement | null,
-) {
-  if (!cellEl) return null;
-  try {
-    const $pos = editor.state.doc.resolve(editor.view.posAtDOM(cellEl, 0));
-    for (let depth = $pos.depth; depth > 0; depth -= 1) {
-      const name = $pos.node(depth).type.name;
-      if (name === "tableCell" || name === "tableHeader") {
-        const rect = map.findCell($pos.before(depth) - (tablePos + 1));
-        return { row: rect.top, col: rect.left };
-      }
-    }
-  } catch {
-    return null;
-  }
-  return null;
 }
 
 function clampHorizontalSpan(left: number, right: number, rects: TableRectContext) {

@@ -15,13 +15,15 @@ export function useImageGroupDrag(options: {
   readonly getCount: () => number;
   readonly onReorder: (from: number, to: number) => void;
 }) {
+  let activeSourceIndex: number | null = null;
+
   const { drag, start } = usePointerDrag<number, number>({
-    targetAt: (point) => {
+    targetAt: (point): number | undefined => {
       const target = tileIndexAt(point);
-      const source = drag.value?.item;
-      return target !== undefined && target !== source ? target : undefined;
+      return target !== undefined && target !== activeSourceIndex ? target : undefined;
     },
     drop: (from, to) => {
+      activeSourceIndex = null;
       if (from !== to) options.onReorder(from, to);
     },
   });
@@ -35,6 +37,7 @@ export function useImageGroupDrag(options: {
 
   function startDrag(index: number, event: MouseEvent) {
     if (!options.isEditable.value || event.button !== 0 || options.getCount() < 2) return;
+    activeSourceIndex = index;
     start(event, index);
   }
 
