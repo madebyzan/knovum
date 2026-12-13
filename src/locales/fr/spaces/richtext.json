@@ -146,7 +146,9 @@
       "alignTop": "Aligner en haut",
       "alignCenter": "Centrer",
       "replaceImage": "Remplacer l’image",
-      "resizeSplit": "Glisser pour ajuster la largeur"
+      "resizeSplit": "Glisser pour ajuster la largeur",
+      "fitContain": "Afficher en entier",
+      "fitCover": "Remplir le cadre"
     }
   },
   "link": {

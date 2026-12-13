@@ -146,7 +146,9 @@
       "alignTop": "顶部对齐",
       "alignCenter": "居中对齐",
       "replaceImage": "更换图片",
-      "resizeSplit": "拖动调整图文比例"
+      "resizeSplit": "拖动调整图文比例",
+      "fitContain": "完整显示（不裁切）",
+      "fitCover": "填充裁切"
     }
   },
   "link": {

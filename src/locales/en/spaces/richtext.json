@@ -146,7 +146,9 @@
       "alignTop": "Align top",
       "alignCenter": "Align center",
       "replaceImage": "Replace image",
-      "resizeSplit": "Drag to resize split"
+      "resizeSplit": "Drag to resize split",
+      "fitContain": "Show full image",
+      "fitCover": "Fill frame"
     }
   },
   "link": {

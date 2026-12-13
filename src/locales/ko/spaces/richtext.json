@@ -146,7 +146,9 @@
       "alignTop": "위쪽 정렬",
       "alignCenter": "가운데 정렬",
       "replaceImage": "이미지 교체",
-      "resizeSplit": "드래그하여 비율 조정"
+      "resizeSplit": "드래그하여 비율 조정",
+      "fitContain": "전체 표시 (자르기 없음)",
+      "fitCover": "프레임 채우기"
     }
   },
   "link": {

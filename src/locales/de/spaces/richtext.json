@@ -146,7 +146,9 @@
       "alignTop": "Oben ausrichten",
       "alignCenter": "Mittig ausrichten",
       "replaceImage": "Bild ersetzen",
-      "resizeSplit": "Ziehen, um Breite anzupassen"
+      "resizeSplit": "Ziehen, um Breite anzupassen",
+      "fitContain": "Vollständig anzeigen",
+      "fitCover": "Rahmen füllen"
     }
   },
   "link": {

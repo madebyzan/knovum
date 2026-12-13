@@ -146,7 +146,9 @@
       "alignTop": "上揃え",
       "alignCenter": "中央揃え",
       "replaceImage": "画像を差し替え",
-      "resizeSplit": "ドラッグして幅を調整"
+      "resizeSplit": "ドラッグして幅を調整",
+      "fitContain": "全体を表示（切り抜きなし）",
+      "fitCover": "枠に合わせてトリミング"
     }
   },
   "link": {

@@ -146,7 +146,9 @@
       "alignTop": "Alinhar ao topo",
       "alignCenter": "Centralizar",
       "replaceImage": "Substituir imagem",
-      "resizeSplit": "Arraste para ajustar a largura"
+      "resizeSplit": "Arraste para ajustar a largura",
+      "fitContain": "Mostrar imagem inteira",
+      "fitCover": "Preencher quadro"
     }
   },
   "link": {

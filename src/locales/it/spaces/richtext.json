@@ -146,7 +146,9 @@
       "alignTop": "Allinea in alto",
       "alignCenter": "Centra",
       "replaceImage": "Sostituisci immagine",
-      "resizeSplit": "Trascina per ridimensionare"
+      "resizeSplit": "Trascina per ridimensionare",
+      "fitContain": "Mostra immagine intera",
+      "fitCover": "Riempi cornice"
     }
   },
   "link": {
