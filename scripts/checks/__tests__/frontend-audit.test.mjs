@@ -68,16 +68,19 @@ test("catches vague result filenames, oversized Vue SFC, catch-all dirs, HTML5 D
   }
 });
 
-test("rejects pure-type *-model.ts files while allowing *-model.ts with domain runtime logic", () => {
+test("rejects pure-type model files across naming styles while allowing domain model files with runtime logic", () => {
+  const pureTypeBody = "export interface PureShape { readonly id: string; }\n";
   const root = makeTempRepo({
-    "src/features/spaces/pure-shape-model.ts": "export interface PureShape { readonly id: string; }\n",
+    "src/features/spaces/pure-shape-model.ts": pureTypeBody,
+    "src/features/spaces/model.ts": pureTypeBody,
+    "src/features/spaces/PureShapeModel.ts": pureTypeBody,
     "src/features/spaces/domain-item-model.ts":
       "export interface DomainItem { readonly id: string; }\nexport function hasDomainItem(v: DomainItem) { return Boolean(v.id); }\n",
   });
   try {
     const auditReport = runFrontendAudit({ root });
-    assert.equal(auditReport.violations.length, 1);
-    assert.ok(auditReport.violations[0].includes('pure-type "*-model(s).ts"'));
+    const roleViolations = auditReport.violations.filter((v) => v.includes("violates role integrity"));
+    assert.equal(roleViolations.length, 3);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

@@ -11,6 +11,7 @@ const BANNED_LAYER_DIRS = new Set([
 ]);
 const ALLOWED_CORE_DIRS = new Set(["src/features/spaces/canvas/core", "src/shared/contracts/generated/core"]);
 const ALLOWED_TYPES_FILES = new Set(["object-types.ts"]);
+const MODEL_ROLE_TOKENS = new Set(["model", "models"]);
 
 const KEBAB_TS = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.(?:test|spec|d))?\.ts$/u;
 const KEBAB_OR_PASCAL_TSX = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|[A-Z][A-Za-z0-9]*)(?:\.(?:test|spec|d))?\.tsx$/u;
@@ -19,6 +20,15 @@ const TEST_TS = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|[A-Z][A-Za-z0-9]*)(?:\.(?:test|spe
 const BANNED_VUE_SUFFIX = /(?:Card|Box|Widget|Manager|Details|Detail|List|Row|Entry|Record|Result)\.vue$/u;
 const BANNED_TS_NAME =
   /(?:^|\/)(?:core-|base-|common-|native-|result\.)|-(?:database|service|native|result)\.ts$|detail/iu;
+const STEM_TOKEN_RE = /[A-Z]+(?=[A-Z][a-z]|\d|$)|[A-Z]?[a-z]+|\d+/gu;
+const RUNTIME_DECLARATION_RE =
+  /(?:^|\n)[ \t]*(?:export[ \t]+(?:default[ \t]+)?(?:async[ \t]+)?)?(?:const|let|var|function|class|enum)\b|(?:^|\n)[ \t]*export[ \t]+default[ \t]+(?!interface\b|type\b)/u;
+
+function getRoleToken(name) {
+  const stem = name.replace(/(?:\.(?:test|spec|d))?\.tsx?$/u, "");
+  const tokens = stem.match(STEM_TOKEN_RE);
+  return tokens ? tokens.at(-1).toLowerCase() : "";
+}
 
 export function checkDirectoryName(entryName, rel, violations) {
   if (JUNK_DRAWER_DIRS.has(entryName)) {
@@ -35,14 +45,15 @@ export function checkDirectoryName(entryName, rel, violations) {
 }
 
 function checkTypeScriptSuffixes(name, rel, violations) {
+  const roleToken = getRoleToken(name);
   if (BANNED_TS_NAME.test(name)) {
     violations.push(`${rel}: avoid generic TypeScript filename pattern`);
   }
-  if (name.endsWith("-types.ts") && !ALLOWED_TYPES_FILES.has(name)) {
-    violations.push(`${rel}: forbidden "*-types.ts" filename`);
+  if (roleToken === "types" && !ALLOWED_TYPES_FILES.has(name)) {
+    violations.push(`${rel}: forbidden type-dump filename "${name}"`);
   }
-  if (rel.includes("/schema/") && name.endsWith("-schema.ts")) {
-    violations.push(`${rel}: redundant "-schema.ts" suffix inside schema/`);
+  if (rel.includes("/schema/") && roleToken === "schema") {
+    violations.push(`${rel}: redundant "schema" role inside schema/`);
   }
 }
 
@@ -76,19 +87,18 @@ export function checkTestName(name, rel, violations) {
   }
 }
 
-const MODEL_SUFFIX_RE = /-models?\.ts$/u;
-const RUNTIME_DECLARATION_RE =
-  /(?:^|\n)[ \t]*(?:export[ \t]+(?:default[ \t]+)?(?:async[ \t]+)?)?(?:const|let|var|function|class|enum)\b/u;
-
 function stripTsComments(source) {
   return source.replace(/\/\*[\s\S]*?\*\//gu, "").replace(/\/\/[^\n]*/gu, "");
 }
 
 export function checkTypeOnlyModelFile(name, rel, source, violations) {
-  if (!MODEL_SUFFIX_RE.test(name) || name.endsWith(".d.ts")) return;
-  if (!RUNTIME_DECLARATION_RE.test(stripTsComments(source))) {
+  if (!/\.tsx?$/u.test(name) || name.endsWith(".d.ts")) return;
+  const roleToken = getRoleToken(name);
+  if (!MODEL_ROLE_TOKENS.has(roleToken)) return;
+  const stripped = stripTsComments(source);
+  if (stripped.trim() && !RUNTIME_DECLARATION_RE.test(stripped)) {
     violations.push(
-      `${rel}: pure-type "*-model(s).ts" file is a disguised "*-types.ts" dump; colocate types with their owner or include domain model logic`,
+      `${rel}: pure-type "${roleToken}" file violates role integrity; colocate types with their owner, split by responsibility, or include domain model logic`,
     );
   }
 }
