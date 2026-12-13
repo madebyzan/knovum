@@ -104,7 +104,10 @@ function scrollToHeading(id: string) {
   outlineAnchor.scrollTo(id, el);
 }
 function onProseClick(event: MouseEvent) {
-  const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a.ui-toc-link[href^='#']") : null;
+  const link =
+    event.target instanceof Element
+      ? event.target.closest<HTMLAnchorElement>("a.ui-toc-link[href^='#']")
+      : null;
   if (!link || !proseRef.value) return;
   event.preventDefault();
   const targetId = decodeURIComponent(link.getAttribute("href")?.slice(1) ?? "");

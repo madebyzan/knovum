@@ -145,7 +145,12 @@
   background: var(--color-surface-canvas);
 }
 
-:is(.reader-prose th, .reader-prose td, .reader-prose[data-reader-prose] .ui-markdown th, .reader-prose[data-reader-prose] .ui-markdown td) {
+:is(
+  .reader-prose th,
+  .reader-prose td,
+  .reader-prose[data-reader-prose] .ui-markdown th,
+  .reader-prose[data-reader-prose] .ui-markdown td
+) {
   border: 0;
   border-right: 1px solid var(--color-stroke-default);
   border-bottom: 1px solid var(--color-stroke-default);
@@ -156,15 +161,28 @@
   word-break: break-word;
 }
 
-:is(.reader-prose th, .reader-prose td, .reader-prose[data-reader-prose] .ui-markdown th, .reader-prose[data-reader-prose] .ui-markdown td):last-child {
+:is(
+  .reader-prose th,
+  .reader-prose td,
+  .reader-prose[data-reader-prose] .ui-markdown th,
+  .reader-prose[data-reader-prose] .ui-markdown td
+):last-child {
   border-right: 0;
 }
 
-:is(.reader-prose tbody tr:last-child td, .reader-prose[data-reader-prose] .ui-markdown tbody tr:last-child td) {
+:is(
+  .reader-prose tbody tr:last-child td,
+  .reader-prose[data-reader-prose] .ui-markdown tbody tr:last-child td
+) {
   border-bottom: 0;
 }
 
-:is(.reader-prose th, .reader-prose td, .reader-prose[data-reader-prose] .ui-markdown th, .reader-prose[data-reader-prose] .ui-markdown td):first-child {
+:is(
+  .reader-prose th,
+  .reader-prose td,
+  .reader-prose[data-reader-prose] .ui-markdown th,
+  .reader-prose[data-reader-prose] .ui-markdown td
+):first-child {
   min-width: 6.5rem;
 }
 

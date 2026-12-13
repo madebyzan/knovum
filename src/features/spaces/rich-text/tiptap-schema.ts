@@ -45,6 +45,20 @@ export interface RichTextSchemaOptions {
  * Shared rich-text schema across the document tab editor, canvas inline editor, and canvas HTML
  * preview renderer so content saved in any surface always round-trips through every other surface.
  */
+function createInteractiveBlockExtensions(options: RichTextSchemaOptions) {
+  const { interactiveSurface, nodeViews } = options;
+  return [
+    createSpaceCodeBlockExtension(interactiveSurface, nodeViews?.codeBlock),
+    createCalloutExtension(interactiveSurface, nodeViews?.callout),
+    createToggleBlockExtension(interactiveSurface, nodeViews?.toggleBlock),
+    createSpaceImageExtension(interactiveSurface, nodeViews?.image),
+    createEditorialSplitExtension(interactiveSurface, nodeViews?.editorialSplit),
+    createImageGroupExtension(interactiveSurface, nodeViews?.imageGroup),
+    createTableOfContentsExtension(interactiveSurface, nodeViews?.tableOfContents),
+    createWikiLinkExtension(interactiveSurface, nodeViews?.wikiLink, options.wikiLinkResolvers),
+  ];
+}
+
 export function createRichTextSchemaExtensions(options: RichTextSchemaOptions) {
   return [
     StarterKit.configure({
@@ -53,9 +67,7 @@ export function createRichTextSchemaExtensions(options: RichTextSchemaOptions) {
       heading: { levels: [1, 2, 3, 4, 5, 6] },
       link: { openOnClick: false, defaultProtocol: "https" },
     }),
-    createSpaceCodeBlockExtension(options.interactiveSurface, options.nodeViews?.codeBlock),
-    createCalloutExtension(options.interactiveSurface, options.nodeViews?.callout),
-    createToggleBlockExtension(options.interactiveSurface, options.nodeViews?.toggleBlock),
+    ...createInteractiveBlockExtensions(options),
     ...createSpaceMathExtensions(
       options.interactiveSurface ? options.onEditMath : undefined,
       options.mathPlaceholders,
@@ -63,15 +75,6 @@ export function createRichTextSchemaExtensions(options: RichTextSchemaOptions) {
     TaskList,
     TaskItem.configure({ nested: true }),
     Highlight.configure({ multicolor: true }),
-    createSpaceImageExtension(options.interactiveSurface, options.nodeViews?.image),
-    createEditorialSplitExtension(options.interactiveSurface, options.nodeViews?.editorialSplit),
-    createImageGroupExtension(options.interactiveSurface, options.nodeViews?.imageGroup),
-    createTableOfContentsExtension(options.interactiveSurface, options.nodeViews?.tableOfContents),
-    createWikiLinkExtension(
-      options.interactiveSurface,
-      options.nodeViews?.wikiLink,
-      options.wikiLinkResolvers,
-    ),
     Subscript,
     Superscript,
     TextStyle,

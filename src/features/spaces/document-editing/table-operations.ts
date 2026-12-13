@@ -105,7 +105,12 @@ export function selectTableColumn(editor: Editor, tablePos: number, colIndex: nu
   return true;
 }
 
-export function moveTableRowTo(editor: Editor, tablePos: number, fromIndex: number, toIndex: number): boolean {
+export function moveTableRowTo(
+  editor: Editor,
+  tablePos: number,
+  fromIndex: number,
+  toIndex: number,
+): boolean {
   const ctx = resolveTableContext(editor.state.doc, tablePos);
   if (!ctx || !isSimpleGrid(ctx.map)) return false;
   if (fromIndex < 0 || fromIndex >= ctx.node.childCount) return false;
@@ -118,7 +123,12 @@ export function moveTableRowTo(editor: Editor, tablePos: number, fromIndex: numb
   return replaceTableNode(editor, ctx, rows, { axis: "row", index: toIndex });
 }
 
-export function moveTableColumnTo(editor: Editor, tablePos: number, fromIndex: number, toIndex: number): boolean {
+export function moveTableColumnTo(
+  editor: Editor,
+  tablePos: number,
+  fromIndex: number,
+  toIndex: number,
+): boolean {
   const ctx = resolveTableContext(editor.state.doc, tablePos);
   if (!ctx || !isSimpleGrid(ctx.map)) return false;
   if (fromIndex < 0 || fromIndex >= ctx.map.width) return false;
@@ -138,7 +148,12 @@ export function moveTableRowBy(editor: Editor, tablePos: number, rowIndex: numbe
   return moveTableRowTo(editor, tablePos, rowIndex, rowIndex + delta);
 }
 
-export function moveTableColumnBy(editor: Editor, tablePos: number, colIndex: number, delta: -1 | 1): boolean {
+export function moveTableColumnBy(
+  editor: Editor,
+  tablePos: number,
+  colIndex: number,
+  delta: -1 | 1,
+): boolean {
   return moveTableColumnTo(editor, tablePos, colIndex, colIndex + delta);
 }
 
@@ -167,7 +182,12 @@ export function duplicateTableColumn(editor: Editor, tablePos: number, colIndex:
   return replaceTableNode(editor, ctx, nextRows, { axis: "col", index: colIndex + 1 });
 }
 
-export function sortTableColumn(editor: Editor, tablePos: number, colIndex: number, direction: SortDirection): boolean {
+export function sortTableColumn(
+  editor: Editor,
+  tablePos: number,
+  colIndex: number,
+  direction: SortDirection,
+): boolean {
   const ctx = resolveTableContext(editor.state.doc, tablePos);
   if (!ctx || !isSimpleGrid(ctx.map) || colIndex < 0 || colIndex >= ctx.map.width) return false;
   const rows: ProseMirrorNode[] = [];
@@ -177,13 +197,22 @@ export function sortTableColumn(editor: Editor, tablePos: number, colIndex: numb
   const body = hasHeader ? rows.slice(1) : rows;
   if (body.length < 2) return false;
   const factor = direction === "asc" ? 1 : -1;
-  const sorted = [...body].sort((a, b) =>
-    collator.compare((a.maybeChild(colIndex)?.textContent ?? "").trim(), (b.maybeChild(colIndex)?.textContent ?? "").trim()) * factor,
+  const sorted = body.toSorted(
+    (a, b) =>
+      collator.compare(
+        (a.maybeChild(colIndex)?.textContent ?? "").trim(),
+        (b.maybeChild(colIndex)?.textContent ?? "").trim(),
+      ) * factor,
   );
   return replaceTableNode(editor, ctx, [...head, ...sorted], { axis: "col", index: colIndex });
 }
 
-export function sortTableRow(editor: Editor, tablePos: number, rowIndex: number, direction: SortDirection): boolean {
+export function sortTableRow(
+  editor: Editor,
+  tablePos: number,
+  rowIndex: number,
+  direction: SortDirection,
+): boolean {
   const ctx = resolveTableContext(editor.state.doc, tablePos);
   if (!ctx || !isSimpleGrid(ctx.map) || rowIndex < 0 || rowIndex >= ctx.node.childCount) return false;
   const startCol = isTableHeaderColumn(editor.state.doc, tablePos, 0) ? 1 : 0;
@@ -191,13 +220,23 @@ export function sortTableRow(editor: Editor, tablePos: number, rowIndex: number,
   const targetRow = ctx.node.child(rowIndex);
   const factor = direction === "asc" ? 1 : -1;
   const indices = Array.from({ length: ctx.map.width - startCol }, (_, i) => i + startCol);
-  indices.sort((a, b) =>
-    collator.compare((targetRow.maybeChild(a)?.textContent ?? "").trim(), (targetRow.maybeChild(b)?.textContent ?? "").trim()) * factor,
+  indices.sort(
+    (a, b) =>
+      collator.compare(
+        (targetRow.maybeChild(a)?.textContent ?? "").trim(),
+        (targetRow.maybeChild(b)?.textContent ?? "").trim(),
+      ) * factor,
   );
   const order = [...Array.from({ length: startCol }, (_, i) => i), ...indices];
   const nextRows: ProseMirrorNode[] = [];
   ctx.node.forEach((row) => {
-    nextRows.push(row.type.create(row.attrs, order.map((col) => row.child(col)), row.marks));
+    nextRows.push(
+      row.type.create(
+        row.attrs,
+        order.map((col) => row.child(col)),
+        row.marks,
+      ),
+    );
   });
   return replaceTableNode(editor, ctx, nextRows, { axis: "row", index: rowIndex });
 }

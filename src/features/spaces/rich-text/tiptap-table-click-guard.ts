@@ -71,13 +71,26 @@ function findClosestChildRect(children: readonly HTMLElement[], clientY: number)
   return closestRect;
 }
 
+interface CellHitContext {
+  readonly view: EditorView;
+  readonly cellEl: HTMLTableCellElement;
+  readonly meta: CellDocMeta;
+}
+
+interface EmptyAreaDragParams {
+  readonly view: EditorView;
+  readonly tableEl: HTMLTableElement;
+  readonly anchorCellEl: HTMLTableCellElement;
+  readonly anchorCellPos: number;
+  readonly onCleanup: (abort: AbortController) => void;
+}
+
 function resolveTargetPosInCell(
-  view: EditorView,
-  cellEl: HTMLTableCellElement,
-  meta: CellDocMeta,
-  clientX: number,
-  clientY: number,
+  ctx: CellHitContext,
+  point: { readonly clientX: number; readonly clientY: number },
 ): { pos: number; bias: -1 | 1 } {
+  const { view, cellEl, meta } = ctx;
+  const { clientX, clientY } = point;
   const children = collectCellContentChildren(cellEl);
   if (!children.length) return { pos: meta.end, bias: -1 };
 
@@ -88,8 +101,14 @@ function resolveTargetPosInCell(
   if (clientY > lastRect.bottom) return { pos: meta.end, bias: -1 };
 
   const closestRect = findClosestChildRect(children, clientY);
-  const clampedX = Math.min(Math.max(clientX, closestRect.left + 1), Math.max(closestRect.left + 1, closestRect.right - 1));
-  const clampedY = Math.min(Math.max(clientY, closestRect.top + 1), Math.max(closestRect.top + 1, closestRect.bottom - 1));
+  const clampedX = Math.min(
+    Math.max(clientX, closestRect.left + 1),
+    Math.max(closestRect.left + 1, closestRect.right - 1),
+  );
+  const clampedY = Math.min(
+    Math.max(clientY, closestRect.top + 1),
+    Math.max(closestRect.top + 1, closestRect.bottom - 1),
+  );
   const hit = view.posAtCoords({ left: clampedX, top: clampedY });
   if (hit && hit.pos >= meta.start && hit.pos <= meta.end) return { pos: hit.pos, bias: 1 };
 
@@ -105,32 +124,25 @@ function findGuardedCell(view: EditorView, target: Element | null): HTMLTableCel
   return cellEl;
 }
 
-function isDirectTextHitInCell(
-  view: EditorView,
-  target: Element | null,
-  cellEl: HTMLTableCellElement,
-  meta: CellDocMeta,
-  event: MouseEvent,
-): boolean {
-  if (target === cellEl) return false;
-  const hit = view.posAtCoords({ left: event.clientX, top: event.clientY });
-  return Boolean(hit && hit.pos >= meta.start && hit.pos <= meta.end);
+function isDirectTextHitInCell(ctx: CellHitContext, target: Element | null, event: MouseEvent): boolean {
+  if (target === ctx.cellEl) return false;
+  const hit = ctx.view.posAtCoords({ left: event.clientX, top: event.clientY });
+  return Boolean(hit && hit.pos >= ctx.meta.start && hit.pos <= ctx.meta.end);
 }
 
-function findCellUnderPoint(tableEl: HTMLTableElement, clientX: number, clientY: number): HTMLTableCellElement | null {
+function findCellUnderPoint(
+  tableEl: HTMLTableElement,
+  clientX: number,
+  clientY: number,
+): HTMLTableCellElement | null {
   const el = document.elementFromPoint(clientX, clientY);
   const cell = el?.closest("td, th");
   if (!(cell instanceof HTMLTableCellElement) || cell.closest("table") !== tableEl) return null;
   return cell;
 }
 
-function startEmptyAreaCellDrag(
-  view: EditorView,
-  tableEl: HTMLTableElement,
-  anchorCellEl: HTMLTableCellElement,
-  anchorCellPos: number,
-  onCleanup: (abort: AbortController) => void,
-) {
+function startEmptyAreaCellDrag(params: EmptyAreaDragParams) {
+  const { view, tableEl, anchorCellEl, anchorCellPos, onCleanup } = params;
   const abort = new AbortController();
   onCleanup(abort);
   let lastHeadEl: HTMLTableCellElement = anchorCellEl;
@@ -211,17 +223,25 @@ export const TableCellClickGuard = Extension.create({
               if (!cellEl || !(tableEl instanceof HTMLTableElement)) return false;
 
               const meta = resolveCellDocMeta(view, cellEl);
-              if (!meta || isDirectTextHitInCell(view, target, cellEl, meta, event)) return false;
+              if (!meta) return false;
+              const hitCtx: CellHitContext = { view, cellEl, meta };
+              if (isDirectTextHitInCell(hitCtx, target, event)) return false;
 
-              const { pos, bias } = resolveTargetPosInCell(view, cellEl, meta, event.clientX, event.clientY);
+              const { pos, bias } = resolveTargetPosInCell(hitCtx, event);
               const nextSelection = TextSelection.near(view.state.doc.resolve(pos), bias);
               if (nextSelection.from < meta.start || nextSelection.to > meta.end) return false;
 
               event.preventDefault();
               view.focus();
               view.dispatch(view.state.tr.setSelection(nextSelection));
-              startEmptyAreaCellDrag(view, tableEl, cellEl, meta.cellPos, (abort) => {
-                activeDrag = abort;
+              startEmptyAreaCellDrag({
+                view,
+                tableEl,
+                anchorCellEl: cellEl,
+                anchorCellPos: meta.cellPos,
+                onCleanup: (abort) => {
+                  activeDrag = abort;
+                },
               });
               return true;
             },

@@ -79,7 +79,11 @@ export function readSelectedCellStyle(editor: Editor): SelectedCellStyle {
   if (!first) return { tone: null, align: null };
   const tone = (first.attrs.backgroundColor as TableCellTone | null) ?? null;
   const align = (first.attrs.textAlign as TableCellAlignment | null) ?? null;
-  const sameTone = positions.every((pos) => ((editor.state.doc.nodeAt(pos)?.attrs.backgroundColor as TableCellTone | null) ?? null) === tone);
-  const sameAlign = positions.every((pos) => ((editor.state.doc.nodeAt(pos)?.attrs.textAlign as TableCellAlignment | null) ?? null) === align);
+  const sameTone = positions.every(
+    (pos) => ((editor.state.doc.nodeAt(pos)?.attrs.backgroundColor as TableCellTone | null) ?? null) === tone,
+  );
+  const sameAlign = positions.every(
+    (pos) => ((editor.state.doc.nodeAt(pos)?.attrs.textAlign as TableCellAlignment | null) ?? null) === align,
+  );
   return { tone: sameTone ? tone : null, align: sameAlign ? align : null };
 }

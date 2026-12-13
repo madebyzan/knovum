@@ -26,6 +26,12 @@ interface MarkedTableToken extends MarkdownToken {
   readonly rows?: ReadonlyArray<readonly MarkedTableCellToken[]>;
 }
 
+interface ExtractedCellMeta {
+  backgroundColor: TableCellTone | null;
+  textAlign: TableCellAlignment | null;
+  remaining: MarkdownToken[];
+}
+
 function createTableCellAttributes() {
   return {
     backgroundColor: {
@@ -50,38 +56,58 @@ function createTableCellAttributes() {
   };
 }
 
-function extractLeadingCellMeta(tokens: readonly MarkdownToken[]): {
-  backgroundColor: TableCellTone | null;
-  textAlign: TableCellAlignment | null;
-  remaining: MarkdownToken[];
-} {
-  let backgroundColor: TableCellTone | null = null;
-  let textAlign: TableCellAlignment | null = null;
-  const remaining: MarkdownToken[] = [];
-  let scanningPrefix = true;
+function readRawTokenText(token: MarkdownToken): string {
+  return typeof token.text === "string" ? token.text : String(token.raw ?? "");
+}
 
-  for (const token of tokens) {
-    if (!scanningPrefix || (token.type !== "html" && token.type !== "text")) {
-      scanningPrefix = false;
-      remaining.push(token);
-      continue;
-    }
-    const rawText = typeof token.text === "string" ? token.text : String(token.raw ?? "");
-    const parsed = parseTableCellMetaPrefix(rawText);
-    if (!parsed.backgroundColor && !parsed.textAlign) {
-      if (rawText.trim()) scanningPrefix = false;
-      remaining.push(token);
-      continue;
-    }
-    backgroundColor = parsed.backgroundColor ?? backgroundColor;
-    textAlign = parsed.textAlign ?? textAlign;
-    if (parsed.text) {
-      remaining.push({ ...token, raw: parsed.text, text: parsed.text });
-      if (parsed.text.trim()) scanningPrefix = false;
-    }
+function consumePrefixMetaToken(token: MarkdownToken, acc: ExtractedCellMeta): boolean {
+  if (token.type !== "html" && token.type !== "text") {
+    acc.remaining.push(token);
+    return false;
   }
+  const rawText = readRawTokenText(token);
+  const parsed = parseTableCellMetaPrefix(rawText);
+  if (!parsed.backgroundColor && !parsed.textAlign) {
+    acc.remaining.push(token);
+    return !rawText.trim();
+  }
+  acc.backgroundColor = parsed.backgroundColor ?? acc.backgroundColor;
+  acc.textAlign = parsed.textAlign ?? acc.textAlign;
+  if (!parsed.text) return true;
+  acc.remaining.push({ ...token, raw: parsed.text, text: parsed.text });
+  return !parsed.text.trim();
+}
 
-  return { backgroundColor, textAlign, remaining };
+function extractLeadingCellMeta(tokens: readonly MarkdownToken[]): ExtractedCellMeta {
+  const acc: ExtractedCellMeta = { backgroundColor: null, textAlign: null, remaining: [] };
+  let scanningPrefix = true;
+  for (const token of tokens) {
+    if (!scanningPrefix) {
+      acc.remaining.push(token);
+      continue;
+    }
+    scanningPrefix = consumePrefixMetaToken(token, acc);
+  }
+  return acc;
+}
+
+function parseFallbackCellMeta(cell: MarkedTableCellToken) {
+  if (cell.tokens && cell.tokens.length > 0) return { backgroundColor: null, textAlign: null };
+  return parseTableCellMetaPrefix(cell.text ?? "");
+}
+
+function resolveMarkedCellAttrs(
+  cell: MarkedTableCellToken,
+  extracted: ExtractedCellMeta,
+  columnAlign: TableCellAlignment | null,
+): Record<string, unknown> {
+  const fallback = parseFallbackCellMeta(cell);
+  const bg = extracted.backgroundColor ?? fallback.backgroundColor;
+  const align = extracted.textAlign ?? fallback.textAlign ?? columnAlign;
+  const attrs: Record<string, unknown> = {};
+  if (bg) attrs.backgroundColor = bg;
+  if (align) attrs.textAlign = align;
+  return attrs;
 }
 
 function parseMarkedTableCell(
@@ -90,25 +116,21 @@ function parseMarkedTableCell(
   columnAlign: TableCellAlignment | null,
   helpers: MarkdownParseHelpers,
 ): JSONContent {
-  const sourceTokens = cell.tokens ?? [];
-  const { backgroundColor, textAlign, remaining } = extractLeadingCellMeta(sourceTokens);
-  const fallbackMeta = sourceTokens.length ? null : parseTableCellMetaPrefix(cell.text ?? "");
-  const finalBg = backgroundColor ?? fallbackMeta?.backgroundColor ?? null;
-  const finalAlign = textAlign ?? fallbackMeta?.textAlign ?? columnAlign;
-  const inlineNodes = remaining.length ? helpers.parseInline(remaining) : [];
-  const attrs: Record<string, unknown> = {};
-  if (finalBg) attrs.backgroundColor = finalBg;
-  if (finalAlign) attrs.textAlign = finalAlign;
+  const extracted = extractLeadingCellMeta(cell.tokens ?? []);
+  const attrs = resolveMarkedCellAttrs(cell, extracted, columnAlign);
+  const inlineNodes = extracted.remaining.length ? helpers.parseInline(extracted.remaining) : [];
   return helpers.createNode(cellType, attrs, [helpers.createNode("paragraph", undefined, inlineNodes)]);
 }
 
-function resolveColumnAlignments(rows: readonly JSONContent[], colCount: number): Array<TableCellAlignment | null> {
+function resolveColumnAlignments(
+  rows: readonly JSONContent[],
+  colCount: number,
+): Array<TableCellAlignment | null> {
   const aligns: Array<TableCellAlignment | null> = [];
   for (let col = 0; col < colCount; col += 1) {
     let shared: TableCellAlignment | null | "mixed" = null;
     for (const row of rows) {
-      const cell = row.content?.[col];
-      const align = normalizeTableCellAlignment(cell?.attrs?.textAlign);
+      const align = normalizeTableCellAlignment(row.content?.[col]?.attrs?.textAlign);
       if (!align) continue;
       if (shared === null) shared = align;
       else if (shared !== align) {
@@ -192,39 +214,27 @@ const SpaceTable = Table.extend({
     const columnAligns = resolveColumnAlignments(rows, colCount);
     const headerLine = formatMarkdownRow(rows[0], colCount, columnAligns, helpers);
     const dividerLine = `| ${columnAligns.map(formatGfmAlignDivider).join(" | ")} |`;
-    const bodyLines = rows
-      .slice(1)
-      .map((row) => formatMarkdownRow(row, colCount, columnAligns, helpers));
+    const bodyLines = rows.slice(1).map((row) => formatMarkdownRow(row, colCount, columnAligns, helpers));
     return [headerLine, dividerLine, ...bodyLines].join("\n");
   },
 });
 
 const SpaceTableCell = TableCell.extend({
   addAttributes() {
-    return {
-      ...this.parent?.(),
-      ...createTableCellAttributes(),
-    };
+    return { ...this.parent?.(), ...createTableCellAttributes() };
   },
 });
 
 const SpaceTableHeader = TableHeader.extend({
   addAttributes() {
-    return {
-      ...this.parent?.(),
-      ...createTableCellAttributes(),
-    };
+    return { ...this.parent?.(), ...createTableCellAttributes() };
   },
 });
 
 export function createSpaceTableExtensions(interactiveSurface: boolean) {
   return [
     ...(interactiveSurface ? [TableResizeGuard] : []),
-    TableKit.configure({
-      table: false,
-      tableCell: false,
-      tableHeader: false,
-    }),
+    TableKit.configure({ table: false, tableCell: false, tableHeader: false }),
     SpaceTable.configure(
       interactiveSurface
         ? { resizable: true, lastColumnResizable: true, cellMinWidth: 80, handleWidth: 4 }
