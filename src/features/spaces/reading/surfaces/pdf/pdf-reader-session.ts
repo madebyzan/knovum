@@ -162,7 +162,11 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
       opening.onMatches?.({ current: 0, total: 0 });
     },
     renderThumbnail: (page, canvas, width) => renderPdfPageThumbnail(doc, page, canvas, width),
-    renderRegionPng: (page, rect) => renderPdfRegionPng(doc, page, rect, viewer.pagesRotation),
+    renderRegionPng: (page, rect) =>
+      renderPdfRegionPng(doc, page, rect, {
+        rotation: viewer.pagesRotation,
+        viewerScale: viewer.currentScale,
+      }),
     async close() {
       scale.dispose();
       viewer.setDocument(null);

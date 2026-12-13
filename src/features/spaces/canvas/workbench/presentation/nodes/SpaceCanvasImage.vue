@@ -81,9 +81,10 @@ const removal = useImageRemovalStrokes({
   frameRotation: toRef(props, "frameRotation"),
   redraw: draw,
 });
-const quantizedPixelRatio = computed(() =>
-  clamp(Math.round(window.devicePixelRatio * zoom.value * 4) / 4, 0.25, 2),
-);
+const quantizedPixelRatio = computed(() => {
+  const maxRatio = clamp(Math.ceil((window.devicePixelRatio || 1) * 2), 4, 6);
+  return clamp(Math.round((window.devicePixelRatio || 1) * zoom.value * 4) / 4, 0.25, maxRatio);
+});
 useResizeObserver(canvas, ([entry]) => {
   const box = entry?.contentRect;
   if (!box) return;

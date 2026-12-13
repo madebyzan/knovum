@@ -19,11 +19,8 @@ use objc2_quick_look_thumbnailing::{
 };
 use tokio_util::sync::CancellationToken;
 
-use super::ensure_not_cancelled;
+use super::{ensure_not_cancelled, MACOS_REQUEST_POINT_EDGE, MACOS_REQUEST_SCALE};
 
-/// Long edge of the requested bitmap. Quick Look fits the drawing inside this box, so a portrait
-/// page keeps its own ratio instead of being stretched into a square.
-const LONG_EDGE: f64 = 1024.0;
 const POLL: Duration = Duration::from_millis(40);
 const DEADLINE: Duration = Duration::from_secs(20);
 const PNG: &str = "public.png";
@@ -63,8 +60,8 @@ fn request(source: &Path) -> Result<Retained<QLThumbnailGenerationRequest>, Stri
         QLThumbnailGenerationRequest::initWithFileAtURL_size_scale_representationTypes(
             QLThumbnailGenerationRequest::alloc(),
             &url,
-            CGSize::new(LONG_EDGE, LONG_EDGE),
-            1.0,
+            CGSize::new(MACOS_REQUEST_POINT_EDGE, MACOS_REQUEST_POINT_EDGE),
+            MACOS_REQUEST_SCALE,
             // A real render only. The low-quality stand-in is a blurred cached bitmap and the icon
             // type is a generic document glyph, and the node sizes itself from this image.
             QLThumbnailGenerationRequestRepresentationTypes::Thumbnail,

@@ -68,22 +68,30 @@ impl PdfRenderer {
     }
 
     pub(crate) fn render(&self, input: &PdfInput) -> Result<PdfRaster, String> {
-        let page = input.page();
+        self.render_region(input.page(), input.region())
+    }
+
+    pub(crate) fn render_page(&self, page: u32) -> Result<PdfRaster, String> {
+        self.render_region(page, None)
+    }
+
+    fn render_region(&self, page: u32, region: Option<PdfRegion>) -> Result<PdfRaster, String> {
         if page == 0 {
             return Err("PDF page numbers start at one".into());
         }
         #[cfg(target_os = "macos")]
         {
-            self.inner.render(page, input.region())
+            self.inner.render(page, region)
         }
         #[cfg(target_os = "windows")]
         {
             self.inner
-                .render(page, input.region())
+                .render(page, region)
                 .map_err(|error| format!("Windows PDF rendering failed: {error}"))
         }
         #[cfg(not(any(target_os = "macos", target_os = "windows")))]
         {
+            let _ = region;
             Err("Native PDF processing is not supported on this platform".into())
         }
     }
@@ -115,13 +123,19 @@ fn viewport(width: f64, height: f64, region: Option<PdfRegion>) -> Result<PdfReg
     Ok(clipped)
 }
 
+const MAX_RENDER_LONG_EDGE: f64 = 2048.0;
+const MAX_RENDER_SCALE: f64 = 3.0;
+
 fn dimensions(width: f64, height: f64) -> Result<(u32, u32), String> {
     if !width.is_finite() || !height.is_finite() || width <= 0.0 || height <= 0.0 {
         return Err("PDF page dimensions are invalid".into());
     }
-    let scale = (2048.0 / width.max(height)).min(2.0);
+    let scale = (MAX_RENDER_LONG_EDGE / width.max(height)).min(MAX_RENDER_SCALE);
     Ok((
         (width * scale).ceil().max(1.0) as u32,
         (height * scale).ceil().max(1.0) as u32,
     ))
 }
+
+#[cfg(test)]
+mod tests;
