@@ -31,11 +31,11 @@ const { t } = useI18n();
 <template>
   <div
     contenteditable="false"
-    class="space-image-toolbar pointer-events-none absolute top-2.5 right-2.5 z-20 opacity-0 transition-opacity duration-150 ease-standard group-hover:pointer-events-auto group-hover:opacity-100"
+    class="space-image-toolbar pointer-events-none absolute top-2.5 right-2.5 z-20 transform-gpu opacity-0 transition-opacity duration-150 ease-standard [backface-visibility:hidden] group-hover:pointer-events-auto group-hover:opacity-100"
     :class="visible && 'pointer-events-auto opacity-100'"
   >
     <div
-      class="inline-flex w-max items-center gap-0.5 rounded-lg border border-white/12 bg-neutral-950/76 p-0.5 whitespace-nowrap text-white/90 shadow-lg backdrop-blur-md"
+      class="inline-flex w-max transform-gpu items-center gap-0.5 rounded-lg border border-white/12 bg-neutral-950/76 p-0.5 whitespace-nowrap text-white/90 shadow-lg backdrop-blur-md [backface-visibility:hidden]"
     >
       <template v-if="isEditable">
         <button
@@ -100,7 +100,7 @@ const { t } = useI18n();
             @mousedown.prevent.stop
             @click.stop="emit('addBeside')"
           >
-            <ImagePlus class="size-3.5" :stroke-width="1.65" />
+            <ImagePlus class="pointer-events-none size-3.5" :stroke-width="1.65" />
           </button>
         </template>
         <span class="mx-0.5 h-3.5 w-px shrink-0 bg-white/16" />
@@ -116,7 +116,7 @@ const { t } = useI18n();
         @mousedown.prevent.stop
         @click.stop="emit('preview')"
       >
-        <Maximize2 class="size-3.5" :stroke-width="1.65" />
+        <Maximize2 class="pointer-events-none size-3.5" :stroke-width="1.65" />
       </button>
 
       <button
@@ -129,7 +129,7 @@ const { t } = useI18n();
         @mousedown.prevent.stop
         @click.stop="emit('remove')"
       >
-        <Trash2 class="size-3.5" :stroke-width="1.6" />
+        <Trash2 class="pointer-events-none size-3.5" :stroke-width="1.6" />
       </button>
     </div>
   </div>

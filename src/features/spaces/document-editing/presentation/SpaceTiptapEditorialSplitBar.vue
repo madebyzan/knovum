@@ -31,7 +31,7 @@ const { t } = useI18n();
     contenteditable="false"
     data-split-control
     data-testid="editorial-split-bar"
-    class="absolute inset-x-0 -top-9.5 z-20 flex items-center justify-between gap-2 pb-2 transition-opacity duration-150 ease-standard"
+    class="absolute top-2.5 right-2.5 z-20 transform-gpu transition-opacity duration-150 ease-standard [backface-visibility:hidden]"
     :class="
       visible
         ? 'pointer-events-auto opacity-100'
@@ -39,40 +39,42 @@ const { t } = useI18n();
     "
   >
     <div
-      class="inline-flex items-center gap-0.5 rounded-lg border border-stroke-strong bg-surface-overlay p-0.5 whitespace-nowrap shadow-popover"
+      class="inline-flex transform-gpu items-center gap-0.5 rounded-lg border border-white/12 bg-neutral-950/76 p-0.5 whitespace-nowrap text-white/90 shadow-lg backdrop-blur-md [backface-visibility:hidden]"
     >
       <button
         type="button"
         data-testid="editorial-split-left"
-        class="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md px-2 text-caption-sm font-medium whitespace-nowrap transition-colors"
+        :title="t('spaces.richtext.image.group.mediaLeft')"
+        :aria-label="t('spaces.richtext.image.group.mediaLeft')"
+        class="grid size-6 shrink-0 place-items-center rounded-md transition-colors"
         :class="
           side === 'left'
-            ? 'bg-surface-selected text-fg-primary'
-            : 'text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
+            ? 'bg-white/20 text-white'
+            : 'text-white/75 hover:bg-white/14 hover:text-white'
         "
         @mousedown.prevent.stop
         @click.stop="emit('setSide', 'left')"
       >
-        <SpaceTiptapImageLayoutIcon kind="media-left" class="size-3.5 shrink-0" />
-        <span>{{ t("spaces.richtext.image.group.mediaLeft") }}</span>
+        <SpaceTiptapImageLayoutIcon kind="media-left" class="size-3.5" />
       </button>
       <button
         type="button"
         data-testid="editorial-split-right"
-        class="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md px-2 text-caption-sm font-medium whitespace-nowrap transition-colors"
+        :title="t('spaces.richtext.image.group.mediaRight')"
+        :aria-label="t('spaces.richtext.image.group.mediaRight')"
+        class="grid size-6 shrink-0 place-items-center rounded-md transition-colors"
         :class="
           side === 'right'
-            ? 'bg-surface-selected text-fg-primary'
-            : 'text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
+            ? 'bg-white/20 text-white'
+            : 'text-white/75 hover:bg-white/14 hover:text-white'
         "
         @mousedown.prevent.stop
         @click.stop="emit('setSide', 'right')"
       >
-        <SpaceTiptapImageLayoutIcon kind="media-right" class="size-3.5 shrink-0" />
-        <span>{{ t("spaces.richtext.image.group.mediaRight") }}</span>
+        <SpaceTiptapImageLayoutIcon kind="media-right" class="size-3.5" />
       </button>
 
-      <span class="mx-0.5 h-3.5 w-px shrink-0 bg-stroke-divider" />
+      <span class="mx-0.5 h-3.5 w-px shrink-0 bg-white/16" />
 
       <button
         type="button"
@@ -82,8 +84,8 @@ const { t } = useI18n();
         class="grid size-6 shrink-0 place-items-center rounded-md transition-colors"
         :class="
           align === 'top'
-            ? 'bg-surface-selected text-fg-primary'
-            : 'text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
+            ? 'bg-white/20 text-white'
+            : 'text-white/75 hover:bg-white/14 hover:text-white'
         "
         @mousedown.prevent.stop
         @click.stop="emit('setAlign', 'top')"
@@ -98,62 +100,60 @@ const { t } = useI18n();
         class="grid size-6 shrink-0 place-items-center rounded-md transition-colors"
         :class="
           align === 'center'
-            ? 'bg-surface-selected text-fg-primary'
-            : 'text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
+            ? 'bg-white/20 text-white'
+            : 'text-white/75 hover:bg-white/14 hover:text-white'
         "
         @mousedown.prevent.stop
         @click.stop="emit('setAlign', 'center')"
       >
         <SpaceTiptapImageLayoutIcon kind="align-center" class="size-3.5" />
       </button>
-    </div>
 
-    <div
-      class="inline-flex items-center gap-0.5 rounded-lg border border-stroke-strong bg-surface-overlay p-0.5 whitespace-nowrap shadow-popover"
-    >
+      <span class="mx-0.5 h-3.5 w-px shrink-0 bg-white/16" />
+
       <button
         type="button"
         data-testid="editorial-split-replace"
         :title="t('spaces.richtext.image.group.replaceImage')"
         :aria-label="t('spaces.richtext.image.group.replaceImage')"
-        class="grid size-6 shrink-0 place-items-center rounded-md text-fg-secondary transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
+        class="grid size-6 shrink-0 place-items-center rounded-md text-white/80 transition-colors hover:bg-white/14 hover:text-white"
         @mousedown.prevent.stop
         @click.stop="emit('replaceImage')"
       >
-        <ImagePlus class="size-3.5" :stroke-width="1.65" />
+        <ImagePlus class="pointer-events-none size-3.5" :stroke-width="1.65" />
       </button>
       <button
         type="button"
         data-testid="editorial-split-preview"
         :title="t('spaces.richtext.image.preview')"
         :aria-label="t('spaces.richtext.image.preview')"
-        class="grid size-6 shrink-0 place-items-center rounded-md text-fg-secondary transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
+        class="grid size-6 shrink-0 place-items-center rounded-md text-white/80 transition-colors hover:bg-white/14 hover:text-white"
         @mousedown.prevent.stop
         @click.stop="emit('preview')"
       >
-        <Maximize2 class="size-3.5" :stroke-width="1.65" />
+        <Maximize2 class="pointer-events-none size-3.5" :stroke-width="1.65" />
       </button>
       <button
         type="button"
         data-testid="editorial-split-unwrap"
         :title="t('spaces.richtext.image.group.unwrapSingle')"
         :aria-label="t('spaces.richtext.image.group.unwrapSingle')"
-        class="grid size-6 shrink-0 place-items-center rounded-md text-fg-secondary transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
+        class="grid size-6 shrink-0 place-items-center rounded-md text-white/80 transition-colors hover:bg-white/14 hover:text-white"
         @mousedown.prevent.stop
         @click.stop="emit('unwrap')"
       >
-        <SplitSquareVertical class="size-3.5" :stroke-width="1.65" />
+        <SplitSquareVertical class="pointer-events-none size-3.5" :stroke-width="1.65" />
       </button>
       <button
         type="button"
         data-testid="editorial-split-remove"
         :title="t('common.delete')"
         :aria-label="t('common.delete')"
-        class="grid size-6 shrink-0 place-items-center rounded-md text-fg-secondary transition-colors hover:bg-red-500/12 hover:text-red-600 dark:hover:text-red-400"
+        class="grid size-6 shrink-0 place-items-center rounded-md text-white/80 transition-colors hover:bg-red-500/80 hover:text-white"
         @mousedown.prevent.stop
         @click.stop="emit('remove')"
       >
-        <Trash2 class="size-3.5" :stroke-width="1.6" />
+        <Trash2 class="pointer-events-none size-3.5" :stroke-width="1.6" />
       </button>
     </div>
   </div>

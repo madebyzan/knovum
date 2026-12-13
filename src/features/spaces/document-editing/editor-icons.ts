@@ -65,7 +65,7 @@ export const DividerBlockIcon = createEditorSvgIcon("DividerBlockIcon", [
   ["path", { d: "M6 17.5H18", opacity: 0.45 }],
 ]);
 
-/** Featherlight 2×3 solid-dot Notion-style drag grip. */
+/** Featherlight 2×3 solid-dot block drag grip. */
 export const DragGripIcon = createEditorSvgIcon("DragGripIcon", [
   ["circle", { cx: 9.25, cy: 6.5, r: 1.35, fill: "currentColor", stroke: "none" }],
   ["circle", { cx: 14.75, cy: 6.5, r: 1.35, fill: "currentColor", stroke: "none" }],
@@ -119,7 +119,7 @@ export const CompareDiffIcon = createEditorSvgIcon("CompareDiffIcon", [
   ["rect", { x: 3, y: 4, width: 18, height: 16, rx: 2.5 }],
   ["path", { d: "M12 4V20" }],
   ["path", { d: "M6 9H9.5", opacity: 0.55 }],
-  ["path", { d: "M6 13H9", opacity: 0.55 }],
+  ["path", { d: "M6 13H9.5", opacity: 0.55 }],
   ["path", { d: "M14.5 9H18" }],
   ["path", { d: "M14.5 13H18" }],
   ["path", { d: "M14.5 16.5H17" }],

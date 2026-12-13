@@ -19,6 +19,7 @@ type TableAxis = "row" | "col";
 
 export interface TableMenuAnchor {
   readonly kind: TableMenuKind;
+  readonly index?: number;
   readonly anchorRect: DOMRect;
 }
 
@@ -109,13 +110,13 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
     if (hoverVisible.value && !hideTimeout.isPending.value) hideTimeout.start();
   };
 
-  function openMenu(kind: TableMenuKind, anchorRect: DOMRect) {
-    if (menu.value?.kind === kind) return closeMenu();
+  function openMenu(kind: TableMenuKind, anchorRect: DOMRect, index?: number) {
+    if (menu.value?.kind === kind && menu.value.index === index) return closeMenu();
     const geo = geometry.value;
-    if (kind === "row" && geo?.row) selectTableRow(getEditor(), geo.tablePos, geo.row.index);
-    if (kind === "col" && geo?.col) selectTableColumn(getEditor(), geo.tablePos, geo.col.index);
+    if (kind === "row" && geo?.row) selectTableRow(getEditor(), geo.tablePos, index ?? geo.row.index);
+    if (kind === "col" && geo?.col) selectTableColumn(getEditor(), geo.tablePos, index ?? geo.col.index);
     selectedStyle.value = readSelectedCellStyle(getEditor());
-    menu.value = { kind, anchorRect };
+    menu.value = index === undefined ? { kind, anchorRect } : { kind, index, anchorRect };
   }
 
   function runAndSync(action: () => void) {
@@ -125,7 +126,7 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
   }
 
   const reorder = useTableReorderDrag({
-    onClick: (axis, rect) => openMenu(axis, rect),
+    onClick: (axis, index, rect) => openMenu(axis, rect, index),
     onDragStart: (axis, fromIndex) => {
       const geo = geometry.value;
       if (!geo) return;
@@ -237,8 +238,8 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
       hoveredHandle.value = axis;
       if (axis) cancelHide();
     },
-    startRowHandle: (e: PointerEvent) => geometry.value?.row && reorder.start(e, "row", geometry.value.row.index, activeTableRef.value, getHost()),
-    startColHandle: (e: PointerEvent) => geometry.value?.col && reorder.start(e, "col", geometry.value.col.index, activeTableRef.value, getHost()),
+    startRowHandle: (e: MouseEvent) => geometry.value?.row && reorder.start(e, "row", geometry.value.row.index, activeTableRef.value, getHost()),
+    startColHandle: (e: MouseEvent) => geometry.value?.col && reorder.start(e, "col", geometry.value.col.index, activeTableRef.value, getHost()),
     openCellsMenu: (rect: DOMRect) => openMenu("cells", rect),
     ...createTableControlActions(getEditor, () => geometry.value, runAndSync),
   };

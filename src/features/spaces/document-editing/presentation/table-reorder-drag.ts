@@ -94,7 +94,7 @@ function resolveTargetIndexAfterRemove(fromIndex: number, insertBeforeIndex: num
 }
 
 export function useTableReorderDrag(callbacks: {
-  readonly onClick: (axis: "row" | "col", anchorRect: DOMRect) => void;
+  readonly onClick: (axis: "row" | "col", index: number, anchorRect: DOMRect) => void;
   readonly onDragStart?: (axis: "row" | "col", fromIndex: number) => void;
   readonly onReorder: (axis: "row" | "col", fromIndex: number, toIndex: number) => void;
 }) {
@@ -111,12 +111,16 @@ export function useTableReorderDrag(callbacks: {
     drop(item, target) {
       pendingItem = null;
       const toIndex = resolveTargetIndexAfterRemove(item.fromIndex, target.insertBeforeIndex);
-      if (toIndex !== item.fromIndex) callbacks.onReorder(item.axis, item.fromIndex, toIndex);
+      if (toIndex !== item.fromIndex) {
+        callbacks.onReorder(item.axis, item.fromIndex, toIndex);
+      } else {
+        callbacks.onClick(item.axis, item.fromIndex, item.anchorRect);
+      }
     },
     tap() {
       const item = pendingItem;
       pendingItem = null;
-      if (item) callbacks.onClick(item.axis, item.anchorRect);
+      if (item) callbacks.onClick(item.axis, item.fromIndex, item.anchorRect);
     },
   });
 
@@ -131,7 +135,7 @@ export function useTableReorderDrag(callbacks: {
   const indicator = computed(() => drag.value?.target?.indicator ?? null);
 
   function start(
-    event: PointerEvent,
+    event: MouseEvent,
     axis: "row" | "col",
     fromIndex: number,
     tableEl: HTMLTableElement | null,

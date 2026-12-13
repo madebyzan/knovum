@@ -61,7 +61,7 @@ function beginEdit() {
       <div
         v-if="isEditable"
         data-image-group-interactive
-        class="absolute right-1.5 bottom-1.5 inline-flex items-center gap-0.5 rounded-full bg-neutral-950/66 p-0.5 text-white/90 opacity-0 backdrop-blur-xs transition-opacity duration-150 group-hover/item:opacity-100"
+        class="absolute right-1.5 bottom-1.5 inline-flex transform-gpu items-center gap-0.5 rounded-full bg-neutral-950/66 p-0.5 text-white/90 opacity-0 backdrop-blur-xs transition-opacity duration-150 [backface-visibility:hidden] group-hover/item:opacity-100"
         @mousedown.prevent.stop
       >
         <button
@@ -72,7 +72,7 @@ function beginEdit() {
           class="grid size-5 place-items-center rounded-full transition-colors hover:bg-white/18 hover:text-white"
           @click.stop="beginEdit"
         >
-          <PenLine class="size-2.5" :stroke-width="2" />
+          <PenLine class="pointer-events-none size-2.5" :stroke-width="2" />
         </button>
         <button
           type="button"
@@ -81,7 +81,7 @@ function beginEdit() {
           class="grid size-5 place-items-center rounded-full transition-colors hover:bg-red-500/90 hover:text-white"
           @click.stop="emit('remove')"
         >
-          <X class="size-3" :stroke-width="2" />
+          <X class="pointer-events-none size-3" :stroke-width="2" />
         </button>
       </div>
     </div>

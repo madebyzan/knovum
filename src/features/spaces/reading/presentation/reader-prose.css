@@ -17,7 +17,9 @@
 .reader-prose h1,
 .reader-prose h2,
 .reader-prose h3,
-.reader-prose h4 {
+.reader-prose h4,
+.reader-prose h5,
+.reader-prose h6 {
   color: var(--color-fg-primary);
   font-weight: 650;
   letter-spacing: -0.015em;
@@ -28,8 +30,6 @@
 .reader-prose h1 {
   font-size: calc(var(--reader-size) * 1.55);
   margin-top: 1.45em;
-  padding-bottom: 0.3em;
-  border-bottom: 1px solid var(--color-stroke-divider);
 }
 
 .reader-prose h2 {
@@ -45,6 +45,13 @@
 .reader-prose h4 {
   font-size: var(--reader-size);
   margin-top: 1em;
+}
+
+.reader-prose h5,
+.reader-prose h6 {
+  font-size: calc(var(--reader-size) * 0.94);
+  margin-top: 0.9em;
+  color: var(--color-fg-secondary);
 }
 
 .reader-prose > :first-child {
@@ -87,7 +94,7 @@
 }
 
 .reader-prose blockquote {
-  border-left: 2px solid var(--color-stroke-strong);
+  border-left: 2.5px solid var(--color-stroke-strong);
   color: var(--color-fg-secondary);
   padding: 0.15em 0 0.15em 1.05em;
 }
@@ -106,7 +113,8 @@
   font-family: var(--font-mono);
   font-size: 0.85em;
   background-color: var(--color-surface-control);
-  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in oklab, var(--color-stroke-divider) 85%, transparent);
+  border-radius: 0.3rem;
   padding: 0.12em 0.36em;
 }
 
@@ -126,7 +134,7 @@
   font-size: calc(var(--reader-size) * 0.86);
 }
 
-.reader-prose table {
+:is(.reader-prose table, .reader-prose[data-reader-prose] .ui-markdown table) {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
@@ -137,8 +145,8 @@
   background: var(--color-surface-canvas);
 }
 
-.reader-prose th,
-.reader-prose td {
+:is(.reader-prose th, .reader-prose td, .reader-prose[data-reader-prose] .ui-markdown th, .reader-prose[data-reader-prose] .ui-markdown td) {
+  border: 0;
   border-right: 1px solid var(--color-stroke-default);
   border-bottom: 1px solid var(--color-stroke-default);
   padding: 0.52rem 0.78rem;
@@ -148,21 +156,19 @@
   word-break: break-word;
 }
 
-.reader-prose th:last-child,
-.reader-prose td:last-child {
+:is(.reader-prose th, .reader-prose td, .reader-prose[data-reader-prose] .ui-markdown th, .reader-prose[data-reader-prose] .ui-markdown td):last-child {
   border-right: 0;
 }
 
-.reader-prose tbody tr:last-child td {
+:is(.reader-prose tbody tr:last-child td, .reader-prose[data-reader-prose] .ui-markdown tbody tr:last-child td) {
   border-bottom: 0;
 }
 
-.reader-prose th:first-child,
-.reader-prose td:first-child {
+:is(.reader-prose th, .reader-prose td, .reader-prose[data-reader-prose] .ui-markdown th, .reader-prose[data-reader-prose] .ui-markdown td):first-child {
   min-width: 6.5rem;
 }
 
-.reader-prose th {
+:is(.reader-prose th, .reader-prose[data-reader-prose] .ui-markdown th) {
   background-color: color-mix(in oklab, var(--color-surface-muted) 80%, transparent);
   font-weight: 600;
 }
@@ -179,12 +185,15 @@
 .reader-prose a {
   color: var(--color-fg-accent);
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in oklab, var(--color-fg-accent) 45%, transparent);
+  text-underline-offset: 3px;
 }
 
 .reader-prose mark {
-  border-radius: var(--radius-xs);
-  padding-inline: 0.15em;
+  background-color: color-mix(in oklab, var(--color-content-yellow) 28%, transparent);
+  color: inherit;
+  border-radius: 0.2rem;
+  padding: 0.04em 0.2em;
 }
 
 [data-reader-find-active] {

@@ -83,7 +83,7 @@ function flipEditorialSide() {
     contenteditable="false"
     data-image-group-interactive
     data-testid="image-group-bar"
-    class="absolute top-2.5 right-2.5 z-20 transition-opacity duration-150 ease-standard"
+    class="absolute top-2.5 right-2.5 z-20 transform-gpu transition-opacity duration-150 ease-standard [backface-visibility:hidden]"
     :class="
       visible || menuOpen
         ? 'pointer-events-auto opacity-100'
@@ -91,7 +91,7 @@ function flipEditorialSide() {
     "
   >
     <div
-      class="inline-flex items-center gap-0.5 rounded-lg border border-white/12 bg-neutral-950/76 p-0.5 text-white/90 shadow-lg backdrop-blur-md"
+      class="inline-flex transform-gpu items-center gap-0.5 rounded-lg border border-white/12 bg-neutral-950/76 p-0.5 text-white/90 shadow-lg backdrop-blur-md [backface-visibility:hidden]"
     >
       <PopoverRoot v-model:open="menuOpen">
         <PopoverTrigger as-child>
@@ -103,7 +103,7 @@ function flipEditorialSide() {
           >
             <SpaceTiptapImageLayoutIcon :kind="activeIconKind" class="size-3.5 shrink-0" />
             <span>{{ t(activeOption.labelKey) }}</span>
-            <ChevronDown class="size-3 shrink-0 opacity-70" :stroke-width="1.8" />
+            <ChevronDown class="pointer-events-none size-3 shrink-0 opacity-70" :stroke-width="1.8" />
           </button>
         </PopoverTrigger>
         <PopoverPortal>
@@ -138,7 +138,7 @@ function flipEditorialSide() {
                 />
                 <span>{{ t(option.labelKey) }}</span>
               </span>
-              <Check v-if="isOptionActive(option.id)" class="size-3.5 shrink-0 text-fg-accent" :stroke-width="2" />
+              <Check v-if="isOptionActive(option.id)" class="pointer-events-none size-3.5 shrink-0 text-fg-accent" :stroke-width="2" />
             </button>
           </PopoverContent>
         </PopoverPortal>
@@ -165,8 +165,8 @@ function flipEditorialSide() {
         @mousedown.prevent.stop
         @click.stop="emit('toggleFit')"
       >
-        <Maximize2 v-if="fit === 'contain'" class="size-3.5" :stroke-width="1.7" />
-        <Minimize2 v-else class="size-3.5" :stroke-width="1.7" />
+        <Maximize2 v-if="fit === 'contain'" class="pointer-events-none size-3.5" :stroke-width="1.7" />
+        <Minimize2 v-else class="pointer-events-none size-3.5" :stroke-width="1.7" />
       </button>
 
       <button
@@ -179,7 +179,7 @@ function flipEditorialSide() {
         @mousedown.prevent.stop
         @click.stop="flipEditorialSide"
       >
-        <ArrowLeftRight class="size-3.5" :stroke-width="1.7" />
+        <ArrowLeftRight class="pointer-events-none size-3.5" :stroke-width="1.7" />
       </button>
 
       <button
@@ -191,7 +191,7 @@ function flipEditorialSide() {
         @mousedown.prevent.stop
         @click.stop="emit('addImages')"
       >
-        <ImagePlus class="size-3.5" :stroke-width="1.7" />
+        <ImagePlus class="pointer-events-none size-3.5" :stroke-width="1.7" />
       </button>
 
       <button
@@ -211,7 +211,7 @@ function flipEditorialSide() {
         @mousedown.prevent.stop
         @click.stop="emit('splitGroup')"
       >
-        <SplitSquareVertical class="size-3.5" :stroke-width="1.7" />
+        <SplitSquareVertical class="pointer-events-none size-3.5" :stroke-width="1.7" />
       </button>
     </div>
   </div>

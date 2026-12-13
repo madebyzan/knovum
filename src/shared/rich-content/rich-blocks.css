@@ -88,14 +88,13 @@
 
 :is(.reader-prose, .ui-markdown) [data-type="callout"] {
   border: 1px solid color-mix(in oklab, var(--callout-accent) 22%, transparent);
-  border-left: 3px solid var(--callout-accent);
   border-radius: var(--radius-panel);
   background-color: color-mix(
     in oklab,
     var(--callout-accent) var(--callout-tint),
     var(--color-surface-canvas)
   );
-  padding: 0.7rem 0.95rem;
+  padding: 0.75rem 1rem;
 }
 
 :is(.reader-prose, .ui-markdown) [data-type="callout"] > p:first-child {
@@ -388,9 +387,9 @@
   text-align: right;
 }
 
-/* Notion-parity collapsible toggle blocks (<details>) in Reading Mode & UiMarkdown. */
+/* Collapsible toggle blocks (<details>) in Reading Mode & UiMarkdown. */
 :is(.reader-prose, .ui-markdown) details.ui-toggle-block {
-  margin-block: 0.75rem;
+  margin-block: 0.375rem;
 }
 :is(.reader-prose, .ui-markdown) details.ui-toggle-block > summary.ui-toggle-summary {
   display: flex;
@@ -422,7 +421,7 @@
   transform: rotate(90deg);
 }
 :is(.reader-prose, .ui-markdown) details.ui-toggle-block > .ui-toggle-body {
-  padding-left: 1.55rem;
+  padding-left: 1.75rem;
   padding-top: 0.2rem;
 }
 :is(.reader-prose, .ui-markdown) details.ui-toggle-block > .ui-toggle-body > :first-child {
@@ -432,7 +431,7 @@
   margin-bottom: 0;
 }
 
-/* Notion-parity Table of Contents ([TOC]) in Reading Mode & UiMarkdown. */
+/* Table of Contents ([TOC]) in Reading Mode & UiMarkdown. */
 :is(.reader-prose, .ui-markdown) nav.ui-toc {
   margin-block: 1rem;
   padding-block: 0.25rem;
