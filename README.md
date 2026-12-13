@@ -19,6 +19,7 @@
   </p>
 
   <p>
+    <a href="https://knovum.app"><strong>Website</strong></a> ·
     <a href="https://github.com/madebyzan/knovum/releases/latest"><strong>Download Knovum</strong></a> ·
     <a href="#what-you-can-do">What you can do</a> ·
     <a href="#local-first-by-design">Privacy</a> ·
@@ -64,13 +65,13 @@ Your library lives on your machine. There is no Knovum account or Knovum cloud. 
 
 ### Spaces: one canvas for all kinds of material
 
-Rich notes, Markdown, webpages, PDFs, Office documents, images, audio, video, code, and ordinary files share one infinite canvas. Organize content with sections, groups, tags, and Saved Views; navigate with an outline; and undo the last 100 edits. A system **Inbox** gives new material a place to land before you organize it.
+Rich notes, Markdown, webpages, PDFs, Office documents, images, audio, video, code, and ordinary files share one [infinite spatial canvas](https://knovum.app/spatial-canvas). Organize content with sections, groups, tags, and Saved Views; navigate with an outline; and undo the last 100 edits. A system **Inbox** gives new material a place to land before you organize it.
 
 Knovum supports the open **JSON Canvas** format (`.canvas`) for exchanging canvases with compatible tools. You can also move a complete Space — including its content, assets, relations, derivations, and citations — as a portable `.knovumspace` package.
 
 ### Ask questions and follow the sources
 
-Ask questions about your own material with a connected model. Answers cite the passages they rely on, and each citation keeps its location in the source: a page in a PDF, a time range in a recording, or a heading in a note.
+Ask questions about your own material with a connected model. [Verifiable AI answers](https://knovum.app/verifiable-ai) cite the passages they rely on, and each citation keeps its location in the source: a page in a PDF, a time range in a recording, or a heading in a note.
 
 Citations are tied to the source revision they quote. When a source changes, a citation can become detached instead of silently pointing to content that has moved. A PDF citation opens the original in the built-in reader at the relevant page, with the passage highlighted.
 
@@ -93,14 +94,14 @@ Turn a selection into a new resource without losing its context. Create document
 - **Editors:** Rich notes and Markdown with tables, images, find and replace, inline citations, and bidirectional `[[WikiLinks]]` with backlinks.
 - **Export:** Notes and captures to DOCX, PDF, PPTX, HTML, Markdown, and TXT; image and audio conversion.
 - **Video workbench:** An absolute-time timeline, proxy playback, and burned-in subtitles.
-- **Speech studio:** Audiobooks with roles and a pronunciation lexicon, narration, dubbing, vocal/accompaniment separation, voice cloning, and voice design.
+- **[Speech studio & offline voice](https://knovum.app/offline-voice):** Audiobooks with roles and a pronunciation lexicon, narration, dubbing, vocal/accompaniment separation, voice cloning, and voice design.
 - **System-wide dictation:** Hold a global shortcut, speak, and release. Whisper transcribes locally and inserts the text into the app currently in front.
 
 ### Connect compatible AI agents
 
 Knovum includes a Builtin Agent that can plan with todos, research your Space read-only, and make changes through validated, atomic change sets. You can also use desktop Agents already installed on your machine through the Agent Client Protocol (ACP), with their own sign-in and tools.
 
-Knovum exposes your Space to compatible desktop Agents through a loopback-only MCP server, and can connect outbound MCP servers as Agent extensions. Skills, plugins, connectors, and apps can be managed in one place.
+Knovum exposes your Space to compatible desktop Agents through a loopback-only [MCP server](https://knovum.app/mcp), and can connect outbound MCP servers as Agent extensions. Skills, plugins, connectors, and apps can be managed in one place.
 
 An MCP client reaches the same Space through the loopback gateway at `http://127.0.0.1:47821/mcp` (enable it under **Settings → Local Access**):
 

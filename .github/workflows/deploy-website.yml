@@ -1,68 +1,41 @@
-name: Deploy website to GitHub Pages
+name: Deploy website redirect to GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
       - "website/**"
-      - "public/app-icon.png"
       - ".github/workflows/deploy-website.yml"
-      - ".github/actions/setup-node-pnpm/**"
   workflow_dispatch:
 
 permissions:
   contents: read
-
-env:
-  SITE_BASE_URL: https://madebyzan.github.io/knovum
 
 concurrency:
   group: github-pages
   cancel-in-progress: false
 
 jobs:
-  build:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - name: Check out source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-node-pnpm
-      - name: Install SVG rendering tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes librsvg2-bin fonts-noto-cjk
-      - name: Build, validate, and stage website
-        env:
-          CLOUDFLARE_WEB_ANALYTICS_TOKEN: ${{ vars.CLOUDFLARE_WEB_ANALYTICS_TOKEN }}
-        run: |
-          python3 website/scripts/build_site.py \
-            --base-url "$SITE_BASE_URL" \
-            --render-social-cards \
-            --configure-analytics \
-            --stage-dir website/_site
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
-        with:
-          path: website/_site
-
   deploy:
     if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    needs: build
+    timeout-minutes: 5
     permissions:
+      contents: read
       pages: write
       id-token: write
     steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: website
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
