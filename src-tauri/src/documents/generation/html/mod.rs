@@ -2,22 +2,24 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use pulldown_cmark::{html::push_html, Event};
 
 use super::{
-    document::{Alignment, Block, DocumentSource, Inline, Table},
+    document::{Alignment, Block, DocumentSource, Inline, Table, TableCell},
     images::Images,
 };
 
 /// Renders a validated Markdown document directly from the shared `Document` AST so HTML, DOCX,
-/// PDF, PPTX, and TXT share one single parsing, callout, math, image, and Mermaid diagram contract.
+/// PDF, PPTX, and TXT share one single parsing, callout, toggle, TOC, math, image, and Mermaid
+/// diagram contract.
 pub(crate) fn render(source: &DocumentSource, metadata_title: &str) -> Result<Vec<u8>, String> {
     let document = super::markdown::parse(source)?;
     let images = Images::load(source)?;
     let mut output = String::new();
+    let mut heading_index = 0usize;
     if !document.title.is_empty() {
         output.push_str("<h1>");
         push_escaped_text(&mut output, &document.title);
         output.push_str("</h1>\n");
     }
-    write_blocks(&mut output, &document.blocks, &images)?;
+    write_blocks(&mut output, &document.blocks, &images, &mut heading_index)?;
     Ok(build_document(metadata_title.trim(), &output))
 }
 
@@ -35,7 +37,12 @@ pub(super) fn build_document(title: &str, body: &str) -> Vec<u8> {
     .into_bytes()
 }
 
-fn write_blocks(output: &mut String, blocks: &[Block], images: &Images) -> Result<(), String> {
+fn write_blocks(
+    output: &mut String,
+    blocks: &[Block],
+    images: &Images,
+    heading_index: &mut usize,
+) -> Result<(), String> {
     for block in blocks {
         match block {
             Block::Paragraph(content) => {
@@ -44,13 +51,20 @@ fn write_blocks(output: &mut String, blocks: &[Block], images: &Images) -> Resul
                 output.push_str("</p>\n");
             }
             Block::Heading { level, content } => {
-                output.push_str(&format!("<h{level}>"));
+                let has_text = !super::text::inline_text(content, false).trim().is_empty();
+                if has_text {
+                    let id = *heading_index;
+                    *heading_index += 1;
+                    output.push_str(&format!("<h{level} id=\"heading-{id}\">"));
+                } else {
+                    output.push_str(&format!("<h{level}>"));
+                }
                 write_inlines(output, content, images)?;
                 output.push_str(&format!("</h{level}>\n"));
             }
             Block::Quote(children) => {
                 output.push_str("<blockquote>\n");
-                write_blocks(output, children, images)?;
+                write_blocks(output, children, images, heading_index)?;
                 output.push_str("</blockquote>\n");
             }
             Block::Callout {
@@ -62,8 +76,32 @@ fn write_blocks(output: &mut String, blocks: &[Block], images: &Images) -> Resul
                     kind.css_name(),
                     kind.label()
                 ));
-                write_blocks(output, children, images)?;
+                write_blocks(output, children, images, heading_index)?;
                 output.push_str("</aside>\n");
+            }
+            Block::Toggle {
+                summary,
+                blocks: children,
+            } => {
+                output.push_str("<details class=\"toggle-block\" open><summary>");
+                push_escaped_text(output, summary);
+                output.push_str("</summary>\n<div class=\"toggle-body\">\n");
+                write_blocks(output, children, images, heading_index)?;
+                output.push_str("</div></details>\n");
+            }
+            Block::Toc(entries) => {
+                if !entries.is_empty() {
+                    output.push_str("<nav class=\"toc\" aria-label=\"Table of contents\"><ul>\n");
+                    for (index, entry) in entries.iter().enumerate() {
+                        output.push_str(&format!(
+                            "<li class=\"toc-l{}\"><a href=\"#heading-{index}\">",
+                            entry.level
+                        ));
+                        push_escaped_text(output, &entry.text);
+                        output.push_str("</a></li>\n");
+                    }
+                    output.push_str("</ul></nav>\n");
+                }
             }
             Block::Code { language, text } => {
                 if language.is_empty() {
@@ -88,7 +126,7 @@ fn write_blocks(output: &mut String, blocks: &[Block], images: &Images) -> Resul
                 }
                 for item in items {
                     output.push_str("<li>");
-                    write_list_item(output, item, images)?;
+                    write_list_item(output, item, images, heading_index)?;
                     output.push_str("</li>\n");
                 }
                 output.push_str(if start.is_some() {
@@ -108,27 +146,36 @@ fn write_blocks(output: &mut String, blocks: &[Block], images: &Images) -> Resul
     Ok(())
 }
 
-fn write_list_item(output: &mut String, item: &[Block], images: &Images) -> Result<(), String> {
+fn write_list_item(
+    output: &mut String,
+    item: &[Block],
+    images: &Images,
+    heading_index: &mut usize,
+) -> Result<(), String> {
     if let [Block::Paragraph(content)] = item {
         write_inlines(output, content, images)?;
         return Ok(());
     }
-    write_blocks(output, item, images)
+    write_blocks(output, item, images, heading_index)
 }
 
 fn write_table(output: &mut String, table: &Table, images: &Images) -> Result<(), String> {
     output.push_str("<table><thead><tr>");
     for (cell, align) in table.header.iter().zip(&table.alignments) {
-        output.push_str(&format!("<th{}>", align_attr(*align)));
-        write_inlines(output, cell, images)?;
+        output.push_str("<th");
+        push_cell_style_attr(output, cell, *align);
+        output.push('>');
+        write_inlines(output, &cell.content, images)?;
         output.push_str("</th>");
     }
     output.push_str("</tr></thead><tbody>\n");
     for row in &table.rows {
         output.push_str("<tr>");
         for (cell, align) in row.iter().zip(&table.alignments) {
-            output.push_str(&format!("<td{}>", align_attr(*align)));
-            write_inlines(output, cell, images)?;
+            output.push_str("<td");
+            push_cell_style_attr(output, cell, *align);
+            output.push('>');
+            write_inlines(output, &cell.content, images)?;
             output.push_str("</td>");
         }
         output.push_str("</tr>\n");
@@ -137,11 +184,27 @@ fn write_table(output: &mut String, table: &Table, images: &Images) -> Result<()
     Ok(())
 }
 
-fn align_attr(alignment: Alignment) -> &'static str {
-    match alignment {
-        Alignment::Left => "",
-        Alignment::Center => " style=\"text-align: center\"",
-        Alignment::Right => " style=\"text-align: right\"",
+fn push_cell_style_attr(output: &mut String, cell: &TableCell, column_align: Alignment) {
+    let align = cell.effective_alignment(column_align);
+    let align_css = match align {
+        Alignment::Left => None,
+        Alignment::Center => Some("text-align: center"),
+        Alignment::Right => Some("text-align: right"),
+    };
+    match (align_css, cell.tone) {
+        (None, None) => {}
+        (Some(align_css), None) => {
+            output.push_str(&format!(" style=\"{align_css}\""));
+        }
+        (None, Some(tone)) => {
+            output.push_str(&format!(" style=\"background-color: #{}\"", tone.hex()));
+        }
+        (Some(align_css), Some(tone)) => {
+            output.push_str(&format!(
+                " style=\"{align_css}; background-color: #{}\"",
+                tone.hex()
+            ));
+        }
     }
 }
 
@@ -163,6 +226,40 @@ fn write_inlines(output: &mut String, content: &[Inline], images: &Images) -> Re
                 output.push_str("<del>");
                 write_inlines(output, children, images)?;
                 output.push_str("</del>");
+            }
+            Inline::Underline(children) => {
+                output.push_str("<u>");
+                write_inlines(output, children, images)?;
+                output.push_str("</u>");
+            }
+            Inline::Highlight { color, content } => {
+                if let Some([r, g, b]) = color {
+                    output.push_str(&format!(
+                        "<mark style=\"background-color: rgb({r}, {g}, {b})\">"
+                    ));
+                } else {
+                    output.push_str("<mark>");
+                }
+                write_inlines(output, content, images)?;
+                output.push_str("</mark>");
+            }
+            Inline::Color {
+                rgb: [r, g, b],
+                content,
+            } => {
+                output.push_str(&format!("<span style=\"color: rgb({r}, {g}, {b})\">"));
+                write_inlines(output, content, images)?;
+                output.push_str("</span>");
+            }
+            Inline::Subscript(children) => {
+                output.push_str("<sub>");
+                write_inlines(output, children, images)?;
+                output.push_str("</sub>");
+            }
+            Inline::Superscript(children) => {
+                output.push_str("<sup>");
+                write_inlines(output, children, images)?;
+                output.push_str("</sup>");
             }
             Inline::Code(text) => {
                 output.push_str("<code>");

@@ -16,6 +16,9 @@ pub(super) fn held(blocks: &mut Vec<Block>, available: &BTreeSet<String>) {
             Block::Quote(children)
             | Block::Callout {
                 blocks: children, ..
+            }
+            | Block::Toggle {
+                blocks: children, ..
             } => {
                 held(children, available);
             }
@@ -34,7 +37,7 @@ pub(super) fn held(blocks: &mut Vec<Block>, available: &BTreeSet<String>) {
                     }]);
                 }
             }
-            Block::Code { .. } | Block::Math(_) | Block::Rule => {}
+            Block::Toc(_) | Block::Code { .. } | Block::Math(_) | Block::Rule => {}
         }
     }
     // A paragraph that held nothing but unavailable pictures has nothing left to say.
@@ -43,11 +46,11 @@ pub(super) fn held(blocks: &mut Vec<Block>, available: &BTreeSet<String>) {
 
 fn resolve_table(table: &mut Table, available: &BTreeSet<String>) {
     for cell in table.header.iter_mut() {
-        resolve(cell, available);
+        resolve(&mut cell.content, available);
     }
     for row in table.rows.iter_mut() {
         for cell in row.iter_mut() {
-            resolve(cell, available);
+            resolve(&mut cell.content, available);
         }
     }
 }
@@ -64,6 +67,23 @@ fn resolve(content: &mut Vec<Inline>, available: &BTreeSet<String>) {
                 output.push(Inline::Emphasis(resolved(children, available)));
             }
             Inline::Strike(children) => output.push(Inline::Strike(resolved(children, available))),
+            Inline::Underline(children) => {
+                output.push(Inline::Underline(resolved(children, available)));
+            }
+            Inline::Highlight { color, content } => output.push(Inline::Highlight {
+                color,
+                content: resolved(content, available),
+            }),
+            Inline::Color { rgb, content } => output.push(Inline::Color {
+                rgb,
+                content: resolved(content, available),
+            }),
+            Inline::Subscript(children) => {
+                output.push(Inline::Subscript(resolved(children, available)));
+            }
+            Inline::Superscript(children) => {
+                output.push(Inline::Superscript(resolved(children, available)));
+            }
             Inline::Link { url, content } => output.push(Inline::Link {
                 url,
                 content: resolved(content, available),

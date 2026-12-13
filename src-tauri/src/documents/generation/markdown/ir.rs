@@ -4,7 +4,7 @@ use office_oxide::ir::{
 };
 
 use super::super::{
-    document::{Alignment, Block, Document},
+    document::{Alignment, Block, CellTone, Document},
     images::Images,
 };
 
@@ -66,6 +66,54 @@ pub(super) fn blocks(content: &[Block], images: &Images) -> Result<Vec<Element>,
                     ..Default::default()
                 }));
             }
+            Block::Toggle {
+                summary,
+                blocks: value,
+            } => {
+                let mut content = Vec::with_capacity(value.len() + 1);
+                content.push(Element::Paragraph(Paragraph {
+                    content: vec![office_oxide::ir::InlineContent::Text(
+                        office_oxide::ir::TextSpan {
+                            text: format!("▸ {summary}"),
+                            bold: true,
+                            ..Default::default()
+                        },
+                    )],
+                    ..Default::default()
+                }));
+                content.extend(blocks(value, images)?);
+                elements.push(Element::TextBox(TextBox {
+                    content,
+                    ..Default::default()
+                }));
+            }
+            Block::Toc(entries) => {
+                if !entries.is_empty() {
+                    let items = entries
+                        .iter()
+                        .map(|entry| {
+                            let indent = "  ".repeat(usize::from(entry.level.saturating_sub(1)));
+                            ListItem {
+                                content: vec![paragraph(vec![
+                                    office_oxide::ir::InlineContent::Text(
+                                        office_oxide::ir::TextSpan::plain(format!(
+                                            "{indent}{}",
+                                            entry.text
+                                        )),
+                                    ),
+                                ])],
+                                ..Default::default()
+                            }
+                        })
+                        .collect();
+                    elements.push(Element::List(List {
+                        ordered: false,
+                        start_number: None,
+                        items,
+                        ..Default::default()
+                    }));
+                }
+            }
             Block::Rule => elements.push(Element::ThematicBreak),
             Block::List { start, items } => elements.push(Element::List(List {
                 ordered: start.is_some(),
@@ -91,16 +139,17 @@ pub(super) fn blocks(content: &[Block], images: &Images) -> Result<Vec<Element>,
                     .enumerate()
                 {
                     let mut cells = Vec::new();
-                    for (content, alignment) in row.iter().zip(&value.alignments) {
-                        let alignment = match alignment {
+                    for (cell, column_align) in row.iter().zip(&value.alignments) {
+                        let alignment = match cell.effective_alignment(*column_align) {
                             Alignment::Left => ParagraphAlignment::Left,
                             Alignment::Center => ParagraphAlignment::Center,
                             Alignment::Right => ParagraphAlignment::Right,
                         };
                         cells.push(TableCell {
-                            content: super::ir_inlines::paragraph(content, images)?,
+                            content: super::ir_inlines::paragraph(&cell.content, images)?,
                             col_span: 1,
                             row_span: 1,
+                            background_color: cell.tone.map(CellTone::rgb),
                             text_align: Some(alignment),
                             ..Default::default()
                         });

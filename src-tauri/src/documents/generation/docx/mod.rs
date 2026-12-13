@@ -82,6 +82,25 @@ impl Writer<'_> {
                     self.paragraph(header);
                     self.blocks(blocks, indent + 360)?;
                 }
+                Block::Toggle { summary, blocks } => {
+                    let header = Paragraph::new()
+                        .style("KnovumBody")
+                        .indent(Some(indent + 360), None, None, None)
+                        .keep_next(true)
+                        .add_run(inlines::text_run(&format!("▸ {summary}")).bold());
+                    self.paragraph(header);
+                    self.blocks(blocks, indent + 360)?;
+                }
+                Block::Toc(entries) => {
+                    for entry in entries {
+                        let extra = i32::from(entry.level.saturating_sub(1)) * 240;
+                        let item = Paragraph::new()
+                            .style("KnovumBody")
+                            .indent(Some(indent + extra), None, None, None)
+                            .add_run(inlines::text_run(&format!("• {}", entry.text)));
+                        self.paragraph(item);
+                    }
+                }
                 Block::List { start, items } => self.list(*start, items, indent)?,
                 Block::Table(value) => {
                     let table = tables::render(value, self.images)?;

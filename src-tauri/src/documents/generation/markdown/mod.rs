@@ -1,5 +1,6 @@
 mod blocks;
 mod containers;
+mod extended;
 mod html;
 mod inlines;
 pub(crate) mod ir;
@@ -27,6 +28,7 @@ pub(crate) fn parse(source: &DocumentSource) -> Result<Document, String> {
         events: 0,
     };
     let mut blocks = reader.blocks(None, 0)?;
+    extended::promote_highlights(&mut blocks);
     if source.inline_citations {
         inlines::promote_citations(&mut blocks);
     }
@@ -52,6 +54,7 @@ pub(crate) fn parse(source: &DocumentSource) -> Result<Document, String> {
     if leading_title_removed {
         blocks.remove(0);
     }
+    extended::populate_toc(&mut blocks);
     Ok(Document {
         title,
         blocks,

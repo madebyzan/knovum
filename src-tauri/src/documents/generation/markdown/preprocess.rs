@@ -2,15 +2,22 @@ use crate::foundation::markdown_syntax::{
     is_closing_fence, parse_opening_fence, strip_wikilinks_on_line,
 };
 
+use super::extended::{
+    is_details_close_line, is_details_open_line, is_directive_open, is_summary_line, is_toc_marker,
+};
+
 /// Preprocesses Knovum-authored Markdown before `pulldown-cmark` parsing:
 /// - Strips standalone `&nbsp;` / U+00A0 empty-paragraph placeholders outside fenced code blocks.
-/// - Unwraps `:::gallery{...}` / `:::` directive fences so gallery images export as standard
-///   images without leaking raw directive syntax into HTML, DOCX, PDF, PPTX, or TXT.
-/// - Replaces `[[Target|Alias]]` / `[[Target]]` with clean display labels outside code and math.
+/// - Unwraps `:::gallery{...}` and `:::split{...}` directive fences so inner images and blocks
+///   export cleanly without leaking raw directive syntax into HTML, DOCX, PDF, PPTX, or TXT.
+/// - Isolates `<details>`, `<summary>...</summary>`, and `</details>` boundaries with blank lines
+///   so `pulldown-cmark` parses inner Markdown blocks natively.
+/// - Preserves standalone `[TOC]` / `[[toc]]` markers (normalized to `[TOC]`) before wikilink
+///   stripping, and replaces `[[Target|Alias]]` / `[[Target]]` with clean display labels.
 pub(crate) fn clean(markdown: &str) -> String {
     let mut output = String::with_capacity(markdown.len());
     let mut fence: Option<(char, usize)> = None;
-    let mut in_gallery = false;
+    let mut directive_depth = 0usize;
     let mut first = true;
 
     for line in markdown.split('\n') {
@@ -31,12 +38,27 @@ pub(crate) fn clean(markdown: &str) -> String {
             continue;
         }
 
-        if is_gallery_open(trimmed) {
-            in_gallery = true;
+        if is_directive_open(trimmed) {
+            directive_depth += 1;
             continue;
         }
-        if in_gallery && trimmed == ":::" {
-            in_gallery = false;
+        if directive_depth > 0 && trimmed == ":::" {
+            directive_depth -= 1;
+            continue;
+        }
+
+        if is_details_open_line(trimmed)
+            || is_details_close_line(trimmed)
+            || is_summary_line(trimmed)
+        {
+            push_line(&mut output, "", &mut first);
+            push_line(&mut output, trimmed, &mut first);
+            push_line(&mut output, "", &mut first);
+            continue;
+        }
+
+        if is_toc_marker(trimmed) {
+            push_line(&mut output, "[TOC]", &mut first);
             continue;
         }
 
@@ -58,13 +80,6 @@ fn push_line(output: &mut String, line: &str, first: &mut bool) {
     }
     *first = false;
     output.push_str(line);
-}
-
-fn is_gallery_open(trimmed: &str) -> bool {
-    let Some(rest) = trimmed.strip_prefix(":::gallery") else {
-        return false;
-    };
-    rest.is_empty() || (rest.starts_with('{') && rest.ends_with('}'))
 }
 
 fn is_nbsp_only_line(trimmed: &str) -> bool {

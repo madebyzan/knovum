@@ -1,21 +1,73 @@
 use pulldown_cmark::{Event, Tag, TagEnd};
 
-use super::super::document::{Block, Inline};
-use super::Reader;
+use super::super::document::{Block, Inline, TableCell};
+use super::{
+    extended::{self, CellMeta, InlineMark},
+    Reader,
+};
 
 impl<'a> Reader<'a> {
     pub(super) fn inlines(&mut self, end: TagEnd, depth: usize) -> Result<Vec<Inline>, String> {
+        self.inlines_inner(end, depth, None)
+    }
+
+    pub(super) fn table_cell(&mut self, depth: usize) -> Result<TableCell, String> {
+        let mut meta = CellMeta::default();
+        let mut content = self.inlines_inner(TagEnd::TableCell, depth, Some(&mut meta))?;
+        if meta.tone.is_some() || meta.alignment.is_some() {
+            trim_cell_edge_whitespace(&mut content);
+        }
+        Ok(TableCell {
+            content,
+            tone: meta.tone,
+            alignment: meta.alignment,
+        })
+    }
+
+    fn inlines_inner(
+        &mut self,
+        end: TagEnd,
+        depth: usize,
+        mut cell_meta: Option<&mut CellMeta>,
+    ) -> Result<Vec<Inline>, String> {
         Self::check_depth(depth)?;
         let mut output = Vec::new();
+        let mut stack: Vec<(InlineMark, Vec<Inline>)> = Vec::new();
         while let Some(event) = self.next()? {
             if let Event::End(tag) = event {
                 return if tag == end {
+                    unwind_inline_stack(&mut output, &mut stack);
                     Ok(output)
                 } else {
                     Err("Unexpected Markdown inline boundary".into())
                 };
             }
-            self.push_inline(event, depth + 1, &mut output)?;
+            if let Event::Html(ref raw) | Event::InlineHtml(ref raw) = event {
+                if let Some(meta) = cell_meta.as_deref_mut() {
+                    if let Some(parsed) = extended::parse_cell_meta_html(raw) {
+                        if parsed.tone.is_some() {
+                            meta.tone = parsed.tone;
+                        }
+                        if parsed.alignment.is_some() {
+                            meta.alignment = parsed.alignment;
+                        }
+                        continue;
+                    }
+                }
+                if let Some(mark) = extended::parse_inline_open_tag(raw) {
+                    Self::check_depth(depth + stack.len() + 1)?;
+                    stack.push((mark, Vec::new()));
+                    continue;
+                }
+                if let Some(close_name) = extended::parse_inline_close_tag(raw) {
+                    close_inline_mark(&mut output, &mut stack, close_name);
+                    continue;
+                }
+            }
+            let target = stack
+                .last_mut()
+                .map_or(&mut output, |(_, children)| children);
+            self.push_inline(event, depth + stack.len() + 1, target)?;
         }
         Err("Unclosed Markdown inline element".into())
     }
@@ -66,6 +118,63 @@ impl<'a> Reader<'a> {
     }
 }
 
+fn close_inline_mark(
+    output: &mut Vec<Inline>,
+    stack: &mut Vec<(InlineMark, Vec<Inline>)>,
+    close_name: &str,
+) {
+    let Some(pos) = stack
+        .iter()
+        .rposition(|(mark, _)| mark.tag_name() == close_name)
+    else {
+        return;
+    };
+    while stack.len() > pos {
+        if let Some((mark, children)) = stack.pop() {
+            let parent = stack
+                .last_mut()
+                .map_or(&mut *output, |(_, parent_children)| parent_children);
+            if !children.is_empty() {
+                parent.push(mark.wrap(children));
+            }
+        }
+    }
+}
+
+fn unwind_inline_stack(output: &mut Vec<Inline>, stack: &mut Vec<(InlineMark, Vec<Inline>)>) {
+    while let Some((_, children)) = stack.pop() {
+        let parent = stack
+            .last_mut()
+            .map_or(&mut *output, |(_, parent_children)| parent_children);
+        parent.extend(children);
+    }
+}
+
+fn trim_cell_edge_whitespace(content: &mut Vec<Inline>) {
+    while let Some(Inline::Text(first)) = content.first_mut() {
+        let trimmed = first.trim_start();
+        if trimmed.is_empty() {
+            content.remove(0);
+        } else {
+            if trimmed.len() != first.len() {
+                *first = trimmed.to_owned();
+            }
+            break;
+        }
+    }
+    while let Some(Inline::Text(last)) = content.last_mut() {
+        let trimmed = last.trim_end();
+        if trimmed.is_empty() {
+            content.pop();
+        } else {
+            if trimmed.len() != last.len() {
+                *last = trimmed.to_owned();
+            }
+            break;
+        }
+    }
+}
+
 /// Walks parsed document blocks after `pulldown_cmark` text events have coalesced and promotes
 /// workspace `[Cn]` tokens inside `Inline::Text` into typed `Inline::Citation(n)` nodes.
 /// Code blocks, inline code spans, and math nodes are untouched by construction.
@@ -78,6 +187,9 @@ pub(super) fn promote_citations(blocks: &mut [Block]) {
             Block::Quote(children)
             | Block::Callout {
                 blocks: children, ..
+            }
+            | Block::Toggle {
+                blocks: children, ..
             } => {
                 promote_citations(children);
             }
@@ -88,15 +200,15 @@ pub(super) fn promote_citations(blocks: &mut [Block]) {
             }
             Block::Table(table) => {
                 for cell in &mut table.header {
-                    promote_inline_slice(cell);
+                    promote_inline_slice(&mut cell.content);
                 }
                 for row in &mut table.rows {
                     for cell in row {
-                        promote_inline_slice(cell);
+                        promote_inline_slice(&mut cell.content);
                     }
                 }
             }
-            Block::Code { .. } | Block::Math(_) | Block::Rule => {}
+            Block::Toc(_) | Block::Code { .. } | Block::Math(_) | Block::Rule => {}
         }
     }
 }
@@ -118,6 +230,26 @@ fn promote_inline_slice(inlines: &mut Vec<Inline>) {
             Inline::Strike(mut children) => {
                 promote_inline_slice(&mut children);
                 inlines.push(Inline::Strike(children));
+            }
+            Inline::Underline(mut children) => {
+                promote_inline_slice(&mut children);
+                inlines.push(Inline::Underline(children));
+            }
+            Inline::Highlight { color, mut content } => {
+                promote_inline_slice(&mut content);
+                inlines.push(Inline::Highlight { color, content });
+            }
+            Inline::Color { rgb, mut content } => {
+                promote_inline_slice(&mut content);
+                inlines.push(Inline::Color { rgb, content });
+            }
+            Inline::Subscript(mut children) => {
+                promote_inline_slice(&mut children);
+                inlines.push(Inline::Subscript(children));
+            }
+            Inline::Superscript(mut children) => {
+                promote_inline_slice(&mut children);
+                inlines.push(Inline::Superscript(children));
             }
             Inline::Link { url, mut content } => {
                 // Hyperlinks cannot nest interactive citation links; format inner `[Cn]` as plain `[n]`.
@@ -149,9 +281,18 @@ fn flatten_link_citations(inlines: &mut Vec<Inline>) {
                     *text = flattened;
                 }
             }
-            Inline::Strong(children) | Inline::Emphasis(children) | Inline::Strike(children) => {
-                flatten_link_citations(children)
+            Inline::Strong(children)
+            | Inline::Emphasis(children)
+            | Inline::Strike(children)
+            | Inline::Underline(children)
+            | Inline::Highlight {
+                content: children, ..
             }
+            | Inline::Color {
+                content: children, ..
+            }
+            | Inline::Subscript(children)
+            | Inline::Superscript(children) => flatten_link_citations(children),
             _ => {}
         }
     }

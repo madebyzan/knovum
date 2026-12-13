@@ -1,12 +1,22 @@
 use pulldown_cmark::{CodeBlockKind, Event, HeadingLevel, Tag, TagEnd};
 
 use super::super::document::{Block, CalloutKind, Inline};
-use super::Reader;
+use super::{extended, Reader};
 
 impl Reader<'_> {
     pub(super) fn blocks(
         &mut self,
         end: Option<TagEnd>,
+        depth: usize,
+    ) -> Result<Vec<Block>, String> {
+        self.blocks_until(end, false, None, depth)
+    }
+
+    fn blocks_until(
+        &mut self,
+        end: Option<TagEnd>,
+        stop_on_details_close: bool,
+        mut pending_summary: Option<&mut Option<String>>,
         depth: usize,
     ) -> Result<Vec<Block>, String> {
         Self::check_depth(depth)?;
@@ -35,10 +45,31 @@ impl Reader<'_> {
                 Event::Start(Tag::List(start)) => self.list(start, depth + 1)?,
                 Event::Start(Tag::Table(alignments)) => self.table(alignments, depth + 1)?,
                 Event::Rule => Block::Rule,
-                // Markdown hands a whole block to HTML to lay something out. The layout is not
-                // document content, but what it wraps is.
+                // Markdown hands a whole block to HTML to lay something out. Details/summary
+                // toggles become structured blocks; other HTML contributes the prose it wraps.
                 Event::Start(Tag::HtmlBlock) => {
-                    self.html_block(depth + 1, &mut loose)?;
+                    let raw = self.read_html_block(depth + 1)?;
+                    if stop_on_details_close && extended::is_details_close_block(&raw) {
+                        flush(&mut blocks, &mut loose);
+                        return Ok(blocks);
+                    }
+                    if let Some(initial_summary) = extended::parse_details_open_block(&raw) {
+                        flush(&mut blocks, &mut loose);
+                        let toggle = self.read_toggle(initial_summary, depth + 1)?;
+                        blocks.push(toggle);
+                        continue;
+                    }
+                    if blocks.is_empty() && loose.is_empty() {
+                        if let Some(slot) = pending_summary.as_deref_mut() {
+                            if slot.is_none() {
+                                if let Some(summary) = extended::extract_summary_text(&raw) {
+                                    *slot = Some(summary);
+                                    continue;
+                                }
+                            }
+                        }
+                    }
+                    super::html::read(&raw, &mut loose);
                     continue;
                 }
                 event => {
@@ -56,12 +87,28 @@ impl Reader<'_> {
         Ok(blocks)
     }
 
-    fn html_block(&mut self, depth: usize, output: &mut Vec<Inline>) -> Result<(), String> {
+    fn read_toggle(
+        &mut self,
+        mut summary: Option<String>,
+        depth: usize,
+    ) -> Result<Block, String> {
+        let blocks = self.blocks_until(None, true, Some(&mut summary), depth)?;
+        Ok(Block::Toggle {
+            summary: summary.unwrap_or_else(|| "Details".into()),
+            blocks,
+        })
+    }
+
+    fn read_html_block(&mut self, depth: usize) -> Result<String, String> {
         Self::check_depth(depth)?;
+        let mut raw = String::new();
         while let Some(event) = self.next()? {
             match event {
-                Event::End(TagEnd::HtmlBlock) => return Ok(()),
-                event => self.push_inline(event, depth, output)?,
+                Event::End(TagEnd::HtmlBlock) => return Ok(raw),
+                Event::Html(value) | Event::InlineHtml(value) | Event::Text(value) => {
+                    raw.push_str(&value);
+                }
+                _ => {}
             }
         }
         Err("Unclosed Markdown HTML block".into())
@@ -135,6 +182,11 @@ fn parse_callout_marker(text: &str) -> Option<(CalloutKind, &str)> {
 }
 
 fn paragraph_block(content: Vec<Inline>) -> Block {
+    if let [Inline::Text(text)] = content.as_slice() {
+        if extended::is_toc_marker(text.trim()) {
+            return Block::Toc(Vec::new());
+        }
+    }
     let mut display_math: Option<&str> = None;
     for inline in &content {
         match inline {

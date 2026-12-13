@@ -1,4 +1,4 @@
-use docx_rs::{AlignmentType, Table, TableCell, TableRow};
+use docx_rs::{AlignmentType, ShdType, Shading, Table, TableCell, TableRow};
 
 use super::super::document::{Alignment, Table as DocumentTable};
 use super::{super::images::Images, inlines};
@@ -10,18 +10,22 @@ pub(super) fn render(table: &DocumentTable, images: &Images) -> Result<Table, St
         .enumerate()
     {
         let mut cells = Vec::new();
-        for (content, alignment) in row.iter().zip(&table.alignments) {
+        for (value, column_align) in row.iter().zip(&table.alignments) {
             let paragraph = if index == 0 {
-                inlines::header_paragraph(content, images)?.keep_next(true)
+                inlines::header_paragraph(&value.content, images)?.keep_next(true)
             } else {
-                inlines::paragraph(content, images)?
+                inlines::paragraph(&value.content, images)?
             };
-            let paragraph = paragraph.style("KnovumBody").align(match alignment {
+            let paragraph = paragraph.style("KnovumBody").align(match value.effective_alignment(*column_align) {
                 Alignment::Left => AlignmentType::Left,
                 Alignment::Center => AlignmentType::Center,
                 Alignment::Right => AlignmentType::Right,
             });
-            cells.push(TableCell::new().add_paragraph(paragraph));
+            let mut cell = TableCell::new().add_paragraph(paragraph);
+            if let Some(tone) = value.tone {
+                cell = cell.shading(Shading::new().shd_type(ShdType::Clear).fill(tone.hex()));
+            }
+            cells.push(cell);
         }
         rows.push(TableRow::new(cells));
     }
