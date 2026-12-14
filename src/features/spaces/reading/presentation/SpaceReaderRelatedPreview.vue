@@ -136,7 +136,7 @@ const isFullBleedVisual = computed(
 .rail-preview {
   contain: layout style;
   content-visibility: auto;
-  contain-intrinsic-size: 132px 112px;
+  contain-intrinsic-size: auto 132px auto 112px;
 }
 
 .rail-preview-surface {

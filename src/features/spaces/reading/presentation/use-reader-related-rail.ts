@@ -13,7 +13,7 @@ import { projectRelatedNodePreview, type RelatedNodePreview } from "../related-n
 const MAX_PEEK_THUMBNAILS = 2;
 
 interface CachedRelatedPreview {
-  readonly node: SpaceCanvasNode;
+  readonly payload: SpaceCanvasNode["data"];
   readonly snippet: string | undefined;
   readonly preview: RelatedNodePreview;
 }
@@ -23,13 +23,15 @@ function buildCachedRelatedPreview(
   snippet: string | undefined,
   cached: CachedRelatedPreview | undefined,
 ): CachedRelatedPreview {
-  if (cached && cached.node === neighbor && cached.snippet === snippet) return cached;
-  const data = neighbor.data;
-  const thumbnail = spaceCanvasOverviewSource(data) || undefined;
+  const payload = neighbor.data;
+  if (cached && cached.payload === payload && cached.snippet === snippet) {
+    return cached;
+  }
+  const thumbnail = spaceCanvasOverviewSource(payload) || undefined;
   const favicon =
-    isSpaceWebsitePayload(data) && data.faviconPath ? spaceAssetSource(data.faviconPath) : undefined;
+    isSpaceWebsitePayload(payload) && payload.faviconPath ? spaceAssetSource(payload.faviconPath) : undefined;
   return {
-    node: neighbor,
+    payload,
     snippet,
     preview: projectRelatedNodePreview(neighbor, snippet, { thumbnail, favicon }),
   };
