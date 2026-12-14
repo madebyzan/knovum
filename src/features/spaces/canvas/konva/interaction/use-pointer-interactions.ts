@@ -37,25 +37,16 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     { flush: "sync" },
   );
   useEventListener(globalThis, "blur", () => pointerCancel());
+  const hasActivePointerInteraction = (pointerId: number) =>
+    pointerCapture.isCapturing(pointerId) ||
+    options.viewport.panning.value ||
+    sectionOrigin !== undefined ||
+    pressedSelection?.id === pointerId;
   useEventListener(globalThis, "pointerup", (event: PointerEvent) => {
-    if (
-      pointerCapture.isCapturing(event.pointerId) ||
-      options.viewport.panning.value ||
-      sectionOrigin !== undefined ||
-      pressedSelection?.id === event.pointerId
-    ) {
-      pointerUp(event);
-    }
+    if (hasActivePointerInteraction(event.pointerId)) pointerUp(event);
   });
   useEventListener(globalThis, "pointercancel", (event: PointerEvent) => {
-    if (
-      pointerCapture.isCapturing(event.pointerId) ||
-      options.viewport.panning.value ||
-      sectionOrigin !== undefined ||
-      pressedSelection?.id === event.pointerId
-    ) {
-      pointerCancel(event);
-    }
+    if (hasActivePointerInteraction(event.pointerId)) pointerCancel(event);
   });
   onScopeDispose(pointerCapture.release);
   const updatePoint = (event: Konva.KonvaEventObject<PointerEvent>) => {

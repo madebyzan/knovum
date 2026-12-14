@@ -68,17 +68,27 @@ interface DocumentRelatedNodePreview extends RelatedNodePreviewBase {
   readonly excerptKind: ExcerptKind;
 }
 
+type VisualRelatedNodePreview =
+  | ImageRelatedNodePreview
+  | VideoRelatedNodePreview
+  | FileCoverRelatedNodePreview
+  | WebsiteCoverRelatedNodePreview;
+
 export type EditorialRelatedNodePreview =
   | WebsiteRelatedNodePreview
   | AudioRelatedNodePreview
   | DocumentRelatedNodePreview;
 
-export type RelatedNodePreview =
-  | ImageRelatedNodePreview
-  | VideoRelatedNodePreview
-  | FileCoverRelatedNodePreview
-  | WebsiteCoverRelatedNodePreview
-  | EditorialRelatedNodePreview;
+export type RelatedNodePreview = VisualRelatedNodePreview | EditorialRelatedNodePreview;
+
+export function isVisualRelatedNodePreview(item: RelatedNodePreview): item is VisualRelatedNodePreview {
+  return (
+    item.variant === "image" ||
+    item.variant === "video" ||
+    item.variant === "file-cover" ||
+    item.variant === "website-cover"
+  );
+}
 
 interface RelatedNodePreviewSources {
   readonly thumbnail?: string | undefined;

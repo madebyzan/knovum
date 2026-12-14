@@ -40,8 +40,8 @@ function locateRelatedNode(nodeIdToReveal: string) {
 }
 
 /**
- * Projects semantically related nodes for the active primary reading target into a calm,
- * slim vertical gallery rail floating along the canvas margin.
+ * Projects semantically related nodes for the active primary reading target into a slim
+ * vertical gallery rail docked beside the canvas.
  */
 export function useReaderRelatedRail(nodeId: MaybeRefOrGetter<string | undefined>) {
   const store = useSpaceStore();
@@ -77,8 +77,7 @@ export function useReaderRelatedRail(nodeId: MaybeRefOrGetter<string | undefined
     return nextPreviews;
   });
 
-  const totalCount = computed(() => relatedNodes.value.length);
-  const hasRelatedNodes = computed(() => totalCount.value > 0);
+  const hasRelatedNodes = computed(() => relatedNodes.value.length > 0);
 
   function openRelatedNode(preview: RelatedNodePreview, event?: MouseEvent) {
     if (event && (event.metaKey || event.ctrlKey)) {
@@ -95,7 +94,6 @@ export function useReaderRelatedRail(nodeId: MaybeRefOrGetter<string | undefined
   return {
     collapsed,
     relatedNodes,
-    totalCount,
     hasRelatedNodes,
     openRelatedNode,
     locateRelatedNode,

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { ChevronLeft } from "@lucide/vue";
-import { nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue";
+import { onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import SpaceReaderRelatedDeckHandle from "./SpaceReaderRelatedDeckHandle.vue";
 import SpaceReaderRelatedPreview from "./SpaceReaderRelatedPreview.vue";
+import { useRailScrollEdges } from "./use-rail-scroll-edges";
 import { useReaderRelatedRail } from "./use-reader-related-rail";
 
-const EDGE_FADE_THRESHOLD_PX = 4;
 const MAX_STAGGER_INDEX = 7;
 const DEAL_WINDOW_MS = 480;
 
@@ -20,79 +20,28 @@ const { t } = useI18n();
 const rail = useReaderRelatedRail(() => props.nodeId);
 const scrollerRef = useTemplateRef<HTMLDivElement>("scroller");
 const contentRef = useTemplateRef<HTMLDivElement>("content");
+const scrollEdges = useRailScrollEdges(scrollerRef, contentRef);
 
-const canScrollUp = shallowRef(false);
-const canScrollDown = shallowRef(false);
 const isDealing = shallowRef(false);
-
-let resizeObserver: ResizeObserver | undefined;
-let edgeSyncFrame: number | undefined;
 let dealTimer: ReturnType<typeof setTimeout> | undefined;
 
-function readScrollEdges() {
-  const el = scrollerRef.value;
-  if (!el) {
-    canScrollUp.value = false;
-    canScrollDown.value = false;
-    return;
-  }
-  const nextUp = el.scrollTop > EDGE_FADE_THRESHOLD_PX;
-  const nextDown = el.scrollTop + el.clientHeight < el.scrollHeight - EDGE_FADE_THRESHOLD_PX;
-  if (canScrollUp.value !== nextUp) canScrollUp.value = nextUp;
-  if (canScrollDown.value !== nextDown) canScrollDown.value = nextDown;
+function clearDealTimer() {
+  if (dealTimer === undefined) return;
+  clearTimeout(dealTimer);
+  dealTimer = undefined;
 }
-
-function scheduleScrollEdgeSync() {
-  if (edgeSyncFrame !== undefined) return;
-  edgeSyncFrame = requestAnimationFrame(() => {
-    edgeSyncFrame = undefined;
-    readScrollEdges();
-  });
-}
-
-function cancelPendingEdgeSync() {
-  if (edgeSyncFrame === undefined) return;
-  cancelAnimationFrame(edgeSyncFrame);
-  edgeSyncFrame = undefined;
-}
-
-function reconnectObserver() {
-  resizeObserver?.disconnect();
-  const scroller = scrollerRef.value;
-  const content = contentRef.value;
-  if (!scroller || !content) {
-    readScrollEdges();
-    return;
-  }
-  resizeObserver = new ResizeObserver(scheduleScrollEdgeSync);
-  resizeObserver.observe(scroller);
-  resizeObserver.observe(content);
-  scheduleScrollEdgeSync();
-}
-
-watch(
-  [scrollerRef, contentRef],
-  () => {
-    reconnectObserver();
-  },
-  { flush: "post" },
-);
 
 watch(
   () => props.nodeId,
   () => {
-    scrollerRef.value?.scrollTo({ top: 0 });
-    void nextTick(scheduleScrollEdgeSync);
+    scrollEdges.resetToTop();
   },
 );
 
 watch(
   () => rail.collapsed.value,
   (collapsed, wasCollapsed) => {
-    if (dealTimer !== undefined) {
-      clearTimeout(dealTimer);
-      dealTimer = undefined;
-    }
+    clearDealTimer();
     if (wasCollapsed && !collapsed) {
       isDealing.value = true;
       dealTimer = setTimeout(() => {
@@ -105,14 +54,7 @@ watch(
   },
 );
 
-onBeforeUnmount(() => {
-  if (dealTimer !== undefined) {
-    clearTimeout(dealTimer);
-    dealTimer = undefined;
-  }
-  cancelPendingEdgeSync();
-  resizeObserver?.disconnect();
-});
+onBeforeUnmount(clearDealTimer);
 </script>
 
 <template>
@@ -157,15 +99,15 @@ onBeforeUnmount(() => {
           <div
             aria-hidden="true"
             class="rail-scroll-fade rail-scroll-fade-top pointer-events-none absolute inset-x-0 top-0 z-10 h-5"
-            :class="canScrollUp ? 'opacity-100' : 'opacity-0'"
+            :class="scrollEdges.canScrollUp.value ? 'opacity-100' : 'opacity-0'"
           />
           <div
             ref="scroller"
             class="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain px-2 pt-0.5 pb-6 [&::-webkit-scrollbar]:hidden"
-            @scroll.passive="scheduleScrollEdgeSync"
+            @scroll.passive="scrollEdges.scheduleSync"
             @wheel.stop
           >
-            <div ref="content" class="rail-list flex flex-col gap-2">
+            <div ref="content" class="flex flex-col gap-2">
               <div
                 v-for="(preview, index) in rail.relatedNodes.value"
                 :key="preview.id"
@@ -187,7 +129,7 @@ onBeforeUnmount(() => {
           <div
             aria-hidden="true"
             class="rail-scroll-fade rail-scroll-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 z-10 h-9"
-            :class="canScrollDown ? 'opacity-100' : 'opacity-0'"
+            :class="scrollEdges.canScrollDown.value ? 'opacity-100' : 'opacity-0'"
           />
         </div>
       </div>
@@ -209,7 +151,7 @@ onBeforeUnmount(() => {
     opacity 220ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* Staggered card-deal glide on open + instant 0ms-delay spotlight focus at rest */
+/* Staggered card-deal glide on open */
 .rail-item {
   transition:
     opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -232,17 +174,6 @@ onBeforeUnmount(() => {
   opacity: 0;
   translate: -12px 0;
   scale: 0.96;
-  transition-delay: 0ms;
-}
-
-/* Spotlight focus: hovering any card gently softens its neighbors so attention locks naturally */
-.rail-list:hover .rail-item-dealt:not(:hover) {
-  opacity: 0.64;
-  transition-delay: 0ms;
-}
-
-.rail-list:hover .rail-item-dealt:hover {
-  opacity: 1;
   transition-delay: 0ms;
 }
 

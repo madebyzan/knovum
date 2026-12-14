@@ -3,7 +3,7 @@ import { Globe2, LocateFixed, Play } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { RelatedNodePreview } from "../related-node-preview-projection";
+import { isVisualRelatedNodePreview, type RelatedNodePreview } from "../related-node-preview-projection";
 import SpaceReaderRelatedEditorialPreview from "./SpaceReaderRelatedEditorialPreview.vue";
 
 const props = defineProps<{
@@ -17,26 +17,18 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const isFullBleedVisual = computed(
-  () =>
-    props.preview.variant === "image" ||
-    props.preview.variant === "video" ||
-    props.preview.variant === "file-cover" ||
-    props.preview.variant === "website-cover",
-);
-
-const isPaperFramed = computed(() => !isFullBleedVisual.value || props.preview.variant === "file-cover");
+const isVisualPreview = computed(() => isVisualRelatedNodePreview(props.preview));
+const isPaperFramed = computed(() => !isVisualPreview.value || props.preview.variant === "file-cover");
 </script>
 
 <template>
   <div
-    class="group relative w-full shrink-0"
+    class="rail-preview group relative w-full shrink-0"
     :data-preview-variant="preview.variant"
     :data-preview-kind="preview.kind"
   >
-    <!-- Silky horizontal slide-out pull toward the canvas on hover (like sliding a card out of a stack) -->
     <div
-      class="rail-card relative overflow-hidden rounded-lg group-focus-within:translate-x-0.5 group-hover:translate-x-[3px] group-active:translate-x-0.5 group-active:scale-[0.985]"
+      class="rail-card relative overflow-hidden rounded-lg group-active:scale-[0.985]"
       :class="
         isPaperFramed
           ? 'border border-stroke-default bg-surface-document group-focus-within:border-stroke-default-hover group-hover:border-stroke-default-hover'
@@ -46,12 +38,7 @@ const isPaperFramed = computed(() => !isFullBleedVisual.value || props.preview.v
       "
     >
       <button
-        v-if="
-          preview.variant === 'image' ||
-          preview.variant === 'video' ||
-          preview.variant === 'file-cover' ||
-          preview.variant === 'website-cover'
-        "
+        v-if="isVisualRelatedNodePreview(preview)"
         type="button"
         class="relative block w-full cursor-pointer overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-stroke-focus"
         :style="preview.aspectRatio ? { aspectRatio: String(preview.aspectRatio) } : undefined"
@@ -61,20 +48,17 @@ const isPaperFramed = computed(() => !isFullBleedVisual.value || props.preview.v
         <img
           :src="preview.thumbnail"
           :alt="preview.title"
-          class="size-full object-cover"
+          class="rail-media size-full object-cover group-focus-within:scale-[1.035] group-hover:scale-[1.035]"
           :class="preview.focalAnchor === 'top' ? 'object-top' : 'object-center'"
           loading="lazy"
           decoding="async"
         />
 
-        <!-- Optical rim + gentle gallery veil -->
+        <!-- Crisp inset optical rim without dulling bright artwork -->
         <span
+          v-if="!isPaperFramed"
           aria-hidden="true"
-          class="pointer-events-none absolute inset-0 rounded-lg bg-black/0 transition-colors duration-260 ease-out group-hover:bg-black/[0.06]"
-          :class="
-            !isPaperFramed &&
-            'ring-1 ring-black/[0.07] ring-inset group-hover:ring-black/[0.16] dark:ring-white/[0.1] dark:group-hover:ring-white/[0.22]'
-          "
+          class="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-black/[0.07] ring-inset transition-shadow duration-220 ease-out group-focus-within:ring-black/[0.15] group-hover:ring-black/[0.15] dark:ring-white/[0.1] dark:group-focus-within:ring-white/[0.22] dark:group-hover:ring-white/[0.22]"
         />
 
         <span
@@ -107,7 +91,7 @@ const isPaperFramed = computed(() => !isFullBleedVisual.value || props.preview.v
 
         <!-- Fluid bottom title veil gliding upward on hover -->
         <div
-          class="rail-caption pointer-events-none absolute inset-x-0 bottom-0 translate-y-1.5 bg-gradient-to-t from-black/80 via-black/38 to-transparent px-2 pt-7 pb-1.5 opacity-0 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100"
+          class="rail-caption pointer-events-none absolute inset-x-0 bottom-0 translate-y-1 bg-gradient-to-t from-black/80 via-black/36 to-transparent px-2 pt-7 pb-1.5 opacity-0 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100"
         >
           <p
             v-if="preview.variant === 'website-cover' && preview.domainLabel"
@@ -121,12 +105,12 @@ const isPaperFramed = computed(() => !isFullBleedVisual.value || props.preview.v
 
       <SpaceReaderRelatedEditorialPreview v-else :preview="preview" @open="emit('open', $event)" />
 
-      <!-- Crisp locate button emerging with subtle spring -->
+      <!-- Quiet locate-on-canvas action revealed on hover -->
       <button
         type="button"
-        class="rail-locate absolute top-1.5 right-1.5 z-10 grid size-5 scale-85 cursor-pointer place-items-center rounded-md opacity-0 group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:scale-100 group-hover:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus"
+        class="rail-locate absolute top-1.5 right-1.5 z-10 grid size-5 scale-95 cursor-pointer place-items-center rounded-md opacity-0 group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:scale-100 group-hover:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus"
         :class="
-          isFullBleedVisual
+          isVisualPreview
             ? 'bg-black/62 text-white hover:bg-black/86'
             : 'border border-stroke-default bg-surface-document/95 text-fg-tertiary hover:border-stroke-default-hover hover:bg-surface-control-hover hover:text-fg-primary'
         "
@@ -141,23 +125,30 @@ const isPaperFramed = computed(() => !isFullBleedVisual.value || props.preview.v
 </template>
 
 <style scoped>
+.rail-preview {
+  contain: layout style;
+}
+
 .rail-card {
   transition:
-    translate 340ms cubic-bezier(0.16, 1, 0.3, 1),
-    scale 120ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 220ms ease;
+    scale 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
+}
+
+.rail-media {
+  transition: scale 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rail-caption {
   transition:
-    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    translate 300ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rail-locate {
   transition:
-    opacity 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    scale 280ms cubic-bezier(0.22, 1.18, 0.36, 1),
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 200ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 140ms ease,
     border-color 140ms ease,
     color 140ms ease;
@@ -165,6 +156,7 @@ const isPaperFramed = computed(() => !isFullBleedVisual.value || props.preview.v
 
 @media (prefers-reduced-motion: reduce) {
   .rail-card,
+  .rail-media,
   .rail-caption,
   .rail-locate {
     transition: none;

@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { RelatedNodePreview } from "../related-node-preview-projection";
+import { isVisualRelatedNodePreview, type RelatedNodePreview } from "../related-node-preview-projection";
 
 const props = defineProps<{
   previews: readonly RelatedNodePreview[];
@@ -28,18 +28,11 @@ const deckCards = computed<readonly DeckCard[]>(() => {
   const offset = 3 - top.length;
   return top
     .map((item, index) => {
-      const thumbnail =
-        item.variant === "image" ||
-        item.variant === "video" ||
-        item.variant === "file-cover" ||
-        item.variant === "website-cover"
-          ? item.thumbnail
-          : undefined;
       const slot = Math.min(2, offset + (top.length - 1 - index)) as 0 | 1 | 2;
       return {
         id: item.id,
         slot,
-        thumbnail,
+        thumbnail: isVisualRelatedNodePreview(item) ? item.thumbnail : undefined,
         isDark: item.variant === "video",
       };
     })
