@@ -27,7 +27,7 @@ export function createSpaceUiState() {
     ...navigation,
     ...reader,
     backgroundPattern: shallowRef<CanvasBackgroundPattern>(),
-    thumbnailDirty: ref(true),
+    thumbnailDirty: ref(false),
     relationKindFilter: ref<RelationKind[]>([]),
     relationStatusFilter: ref<RelationStatus[]>([...DEFAULT_RELATION_STATUS_FILTER]),
     savedQueryFilter: ref<SpaceSavedViewFilter>({}),

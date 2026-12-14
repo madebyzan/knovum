@@ -26,7 +26,7 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
   const pressedCanvasPoint = shallowRef<CanvasPoint>();
   const sectionDraft = shallowRef<CanvasRect>();
   let sectionOrigin: CanvasPoint | undefined;
-  const pointerCapture = createCanvasPointerCapture();
+  const pointerCapture = createCanvasPointerCapture(() => pointerCancel());
   let pressedSelection: { id: number; selectOnly(): void; origin: CanvasPoint; moved: boolean } | undefined;
   let creating = false;
   watch(
@@ -37,6 +37,26 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     { flush: "sync" },
   );
   useEventListener(globalThis, "blur", () => pointerCancel());
+  useEventListener(globalThis, "pointerup", (event: PointerEvent) => {
+    if (
+      pointerCapture.isCapturing(event.pointerId) ||
+      options.viewport.panning.value ||
+      sectionOrigin !== undefined ||
+      pressedSelection?.id === event.pointerId
+    ) {
+      pointerUp(event);
+    }
+  });
+  useEventListener(globalThis, "pointercancel", (event: PointerEvent) => {
+    if (
+      pointerCapture.isCapturing(event.pointerId) ||
+      options.viewport.panning.value ||
+      sectionOrigin !== undefined ||
+      pressedSelection?.id === event.pointerId
+    ) {
+      pointerCancel(event);
+    }
+  });
   onScopeDispose(pointerCapture.release);
   const updatePoint = (event: Konva.KonvaEventObject<PointerEvent>) => {
     const point = event.target.getStage()?.getRelativePointerPosition();

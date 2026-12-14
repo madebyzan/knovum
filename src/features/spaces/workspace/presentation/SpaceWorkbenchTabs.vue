@@ -21,7 +21,7 @@ import { useWorkbenchTabViews } from "./use-workbench-tab-views";
 
 const store = useSpaceStore();
 const route = useRoute();
-const { activeTabId, closedTabs, permanentTabId, surface } = storeToRefs(store);
+const { activeTabId, pendingTabId, closedTabs, permanentTabId, surface } = storeToRefs(store);
 const { locale, t } = useI18n();
 const tabViews = useWorkbenchTabViews();
 const tabsViewport = useTemplateRef<HTMLDivElement>("tabsViewport");
@@ -94,7 +94,7 @@ watchEffect(() => {
     <TabsRoot
       v-else
       activation-mode="manual"
-      :model-value="activeTabId ?? ''"
+      :model-value="pendingTabId ?? activeTabId ?? ''"
       class="flex min-w-0 flex-1 items-center gap-1"
       @update:model-value="activateTab"
     >

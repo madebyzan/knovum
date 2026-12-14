@@ -22,10 +22,12 @@ export interface SpaceSessionContext extends SpaceWorkbenchTabState, SpaceViewRe
   relations: Ref<SpaceRelation[]>;
   ready: Ref<boolean>;
   loading: Ref<boolean>;
+  thumbnailDirty?: Ref<boolean>;
   history: SpaceHistoryState;
   runtime: {
     openGeneration: number;
     pendingSpaceId?: string | undefined;
+    deferredRefreshTimer?: ReturnType<typeof setTimeout> | undefined;
     /** The sessions of open Spaces other than the active one, keyed by Space id. */
     retained: Map<string, RetainedSpaceSession>;
   };

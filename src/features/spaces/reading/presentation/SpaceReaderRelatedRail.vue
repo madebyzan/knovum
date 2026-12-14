@@ -90,15 +90,15 @@ onBeforeUnmount(() => {
   <aside
     v-if="rail.hasRelatedNodes.value"
     data-reader-context-rail
-    class="rail-root pointer-events-none absolute top-0 left-0 z-20 flex max-h-full flex-col pt-2.5 pb-14 select-none"
+    class="pointer-events-none absolute top-0 bottom-0 left-0 z-20 flex flex-col select-none"
   >
     <Transition name="rail-state" mode="out-in">
-      <!-- Quiet in-place collapsed handle anchored to the reader seam -->
+      <!-- Quiet collapsed pill anchored to the reader seam -->
       <button
         v-if="rail.collapsed.value"
         key="collapsed"
         type="button"
-        class="rail-handle group/handle pointer-events-auto ml-2.5 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg bg-surface-panel px-2 text-[11px] font-medium text-fg-secondary shadow-[0_1px_2px_rgba(15,23,42,0.06),0_4px_12px_-4px_rgba(15,23,42,0.1)] ring-1 ring-black/[0.07] hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus dark:ring-white/[0.11]"
+        class="rail-handle group/handle pointer-events-auto mt-2.5 ml-2.5 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-stroke-default bg-surface-document px-2 text-[11px] font-medium text-fg-secondary shadow-control transition-colors duration-150 hover:border-stroke-strong hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
         :aria-label="t('spaces.knowledge.related.title')"
         :title="t('spaces.knowledge.related.title')"
         @click="rail.collapsed.value = false"
@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
             :key="src"
             :src="src"
             alt=""
-            class="size-4 rounded-[4px] object-cover ring-[1.5px] ring-surface-panel"
+            class="size-4 rounded-[4px] object-cover ring-[1.5px] ring-surface-document"
             :class="index === 0 ? 'z-10' : ''"
             loading="lazy"
             decoding="async"
@@ -118,26 +118,23 @@ onBeforeUnmount(() => {
         <span v-else class="text-fg-tertiary">{{ t("spaces.inspector.reader.contextRelated") }}</span>
         <span class="text-fg-tertiary tabular-nums">{{ rail.totalCount.value }}</span>
         <ChevronRight
-          class="size-3 shrink-0 text-fg-tertiary transition-transform duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/handle:translate-x-0.5 group-hover/handle:text-fg-primary"
+          class="size-3 shrink-0 text-fg-tertiary transition-transform duration-180 ease-standard group-hover/handle:translate-x-0.5 group-hover/handle:text-fg-primary"
           :stroke-width="1.75"
         />
       </button>
 
-      <!-- Borderless floating 132px gallery rail: GPU-isolated with mask-free atmospheric veil & fades -->
-      <div v-else key="expanded" class="relative flex min-h-0 flex-col">
-        <div
-          aria-hidden="true"
-          class="rail-edge-veil pointer-events-none absolute -top-2.5 -bottom-6 left-0 w-[176px]"
-        />
-
-        <div
-          class="pointer-events-auto relative z-10 ml-2.5 flex h-7 w-[132px] shrink-0 items-center justify-between"
-        >
-          <div class="flex items-center gap-1.5 text-[11px] font-medium tracking-[-0.01em] text-fg-secondary">
-            <span>{{ t("spaces.inspector.reader.contextRelated") }}</span>
-            <span
-              class="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-surface-control px-1.5 text-[10px] font-medium text-fg-tertiary tabular-nums"
-            >
+      <!-- Architectural 164px margin rail: clean solid canvas backing + hairline edge, zero WKWebView layer traps -->
+      <div
+        v-else
+        key="expanded"
+        class="pointer-events-auto relative flex h-full min-h-0 w-[164px] flex-col border-r border-stroke-divider bg-surface-canvas pt-2.5 pb-12"
+      >
+        <div class="flex h-7 shrink-0 items-center justify-between px-3">
+          <div class="flex items-baseline gap-1.5">
+            <span class="text-[11px] font-medium tracking-[-0.01em] text-fg-secondary">
+              {{ t("spaces.inspector.reader.contextRelated") }}
+            </span>
+            <span class="text-[10.5px] font-medium text-fg-tertiary tabular-nums">
               {{ rail.totalCount.value }}
             </span>
           </div>
@@ -152,7 +149,7 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <div class="relative z-10 mt-0.5 flex min-h-0 w-[152px] flex-col">
+        <div class="relative mt-0.5 flex min-h-0 flex-1 flex-col">
           <div
             aria-hidden="true"
             class="rail-scroll-fade rail-scroll-fade-top pointer-events-none absolute inset-x-0 top-0 z-20 h-5"
@@ -160,11 +157,11 @@ onBeforeUnmount(() => {
           />
           <div
             ref="scroller"
-            class="rail-scroller pointer-events-auto min-h-0 [scrollbar-width:none] overflow-y-auto overscroll-contain px-2.5 pt-1 pb-4 [&::-webkit-scrollbar]:hidden"
+            class="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain px-3 pt-1 pb-6 [&::-webkit-scrollbar]:hidden"
             @scroll.passive="scheduleScrollEdgeSync"
             @wheel.stop
           >
-            <div ref="content" class="flex w-[132px] flex-col gap-2.5">
+            <div ref="content" class="flex flex-col gap-2.5">
               <SpaceReaderRelatedPreview
                 v-for="preview in rail.relatedNodes.value"
                 :key="preview.id"
@@ -176,7 +173,7 @@ onBeforeUnmount(() => {
           </div>
           <div
             aria-hidden="true"
-            class="rail-scroll-fade rail-scroll-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 z-20 h-11"
+            class="rail-scroll-fade rail-scroll-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 z-20 h-10"
             :class="canScrollDown ? 'opacity-100' : 'opacity-0'"
           />
         </div>
@@ -186,30 +183,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* Promote the floating rail into an isolated GPU layer so 120Hz canvas pans never re-rasterize it. */
-.rail-root {
-  isolation: isolate;
-  contain: layout style;
-  transform: translate3d(0, 0, 0);
-}
-
-/* Mask-free dual-axis atmospheric scrim: smoothly tapers along both the right seam and bottom edge. */
-.rail-edge-veil {
-  background: radial-gradient(
-    112% 72% at 0% 34%,
-    var(--color-surface-canvas) 0%,
-    color-mix(in oklch, var(--color-surface-canvas) 93%, transparent) 54%,
-    color-mix(in oklch, var(--color-surface-canvas) 54%, transparent) 78%,
-    transparent 100%
-  );
-}
-
-.rail-scroller {
-  -webkit-overflow-scrolling: touch;
-}
-
 .rail-scroll-fade {
-  transform: translate3d(0, 0, 0);
   transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -217,7 +191,7 @@ onBeforeUnmount(() => {
   background: linear-gradient(
     to bottom,
     var(--color-surface-canvas) 0%,
-    color-mix(in oklch, var(--color-surface-canvas) 74%, transparent) 52%,
+    color-mix(in oklch, var(--color-surface-canvas) 75%, transparent) 55%,
     transparent 100%
   );
 }
@@ -226,53 +200,25 @@ onBeforeUnmount(() => {
   background: linear-gradient(
     to top,
     var(--color-surface-canvas) 0%,
-    color-mix(in oklch, var(--color-surface-canvas) 82%, transparent) 44%,
+    color-mix(in oklch, var(--color-surface-canvas) 82%, transparent) 48%,
     transparent 100%
   );
 }
 
-.rail-handle {
-  transform: translate3d(0, 0, 0);
-  transition:
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 150ms ease;
-}
-
-.rail-handle:hover {
-  transform: translate3d(2px, 0, 0);
-}
-
-.rail-handle:active {
-  transform: translate3d(0, 0, 0) scale(0.97);
-  transition-duration: 100ms;
-}
-
 .rail-state-enter-active {
-  transform-origin: top left;
-  transition:
-    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rail-state-leave-active {
-  transform-origin: top left;
-  transition:
-    opacity 130ms cubic-bezier(0.4, 0, 1, 1),
-    transform 150ms cubic-bezier(0.4, 0, 1, 1);
+  transition: opacity 110ms cubic-bezier(0.4, 0, 1, 1);
 }
 
-.rail-state-enter-from {
-  opacity: 0;
-  transform: translate3d(-8px, 0, 0) scale(0.99);
-}
-
+.rail-state-enter-from,
 .rail-state-leave-to {
   opacity: 0;
-  transform: translate3d(-6px, 0, 0) scale(0.99);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rail-handle,
   .rail-scroll-fade,
   .rail-state-enter-active,
   .rail-state-leave-active {
