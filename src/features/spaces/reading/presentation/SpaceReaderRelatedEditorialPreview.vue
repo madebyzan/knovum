@@ -66,7 +66,7 @@ const { t } = useI18n();
             <span
               v-for="(barHeight, index) in AUDIO_WAVEFORM_BAR_HEIGHTS_PERCENT"
               :key="index"
-              class="w-[1.5px] rounded-full bg-fg-tertiary/45 transition-colors duration-240 ease-out group-hover:bg-fg-secondary/70"
+              class="audio-wave-bar w-[1.5px] rounded-full bg-fg-tertiary/45"
               :style="{ height: `${barHeight}%` }"
             />
           </span>
@@ -108,3 +108,33 @@ const { t } = useI18n();
     </div>
   </button>
 </template>
+
+<style scoped>
+.audio-wave-bar {
+  transform-origin: center;
+  transition:
+    scale 280ms cubic-bezier(0.22, 1.24, 0.36, 1),
+    background-color 220ms ease;
+}
+
+.group:hover .audio-wave-bar:nth-child(3n + 1) {
+  scale: 1 1.24;
+  background-color: var(--color-fg-accent);
+}
+
+.group:hover .audio-wave-bar:nth-child(3n + 2) {
+  scale: 1 0.8;
+  background-color: color-mix(in oklch, var(--color-fg-accent) 60%, transparent);
+}
+
+.group:hover .audio-wave-bar:nth-child(3n) {
+  scale: 1 1.12;
+  background-color: color-mix(in oklch, var(--color-fg-accent) 82%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audio-wave-bar {
+    transition: none;
+  }
+}
+</style>

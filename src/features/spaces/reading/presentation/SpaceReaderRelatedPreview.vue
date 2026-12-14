@@ -18,7 +18,8 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 const hasVisualMedia = computed(() => isVisualRelatedNodePreview(props.preview));
-const usesPaperFrame = computed(() => !hasVisualMedia.value || props.preview.variant === "file-cover");
+const isFileCover = computed(() => props.preview.variant === "file-cover");
+const usesPaperFrame = computed(() => !hasVisualMedia.value || isFileCover.value);
 </script>
 
 <template>
@@ -28,7 +29,7 @@ const usesPaperFrame = computed(() => !hasVisualMedia.value || props.preview.var
     :data-preview-kind="preview.kind"
   >
     <div
-      class="rail-preview-surface relative overflow-hidden rounded-lg group-active:scale-[0.985]"
+      class="rail-preview-surface relative overflow-hidden rounded-[10px] group-active:scale-[0.982]"
       :class="
         usesPaperFrame
           ? 'border border-stroke-default bg-surface-document group-focus-within:border-stroke-default-hover group-hover:border-stroke-default-hover'
@@ -37,8 +38,46 @@ const usesPaperFrame = computed(() => !hasVisualMedia.value || props.preview.var
             : 'bg-surface-muted/40'
       "
     >
+      <!-- Document / PDF cover: top-aligned sheet thumbnail + compact 1-line title/page footer so white PDFs stay distinguishable -->
       <button
-        v-if="isVisualRelatedNodePreview(preview)"
+        v-if="preview.variant === 'file-cover'"
+        type="button"
+        class="block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-stroke-focus"
+        :aria-label="preview.title"
+        @click="emit('open', $event)"
+      >
+        <div
+          class="relative w-full overflow-hidden bg-surface-document"
+          :style="preview.aspectRatio ? { aspectRatio: String(preview.aspectRatio) } : undefined"
+        >
+          <img
+            :src="preview.thumbnail"
+            :alt="preview.title"
+            class="rail-media size-full object-cover object-top group-focus-within:scale-[1.04] group-hover:scale-[1.04]"
+            loading="lazy"
+            decoding="async"
+          />
+          <span
+            aria-hidden="true"
+            class="rail-paper-fade pointer-events-none absolute inset-x-0 bottom-0 h-7"
+          />
+        </div>
+        <div class="flex items-center justify-between gap-1.5 border-t border-stroke-divider/70 px-2 py-1.5">
+          <span class="truncate text-[10px] leading-[1.3] font-medium text-fg-primary">
+            {{ preview.title }}
+          </span>
+          <span
+            v-if="preview.pageCount"
+            class="shrink-0 text-[9px] leading-none font-medium text-fg-tertiary tabular-nums"
+          >
+            {{ preview.pageCount }}p
+          </span>
+        </div>
+      </button>
+
+      <!-- Full-bleed visual media (images, videos, website OG covers) -->
+      <button
+        v-else-if="isVisualRelatedNodePreview(preview)"
         type="button"
         class="relative block w-full cursor-pointer overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-stroke-focus"
         :style="preview.aspectRatio ? { aspectRatio: String(preview.aspectRatio) } : undefined"
@@ -48,7 +87,7 @@ const usesPaperFrame = computed(() => !hasVisualMedia.value || props.preview.var
         <img
           :src="preview.thumbnail"
           :alt="preview.title"
-          class="rail-media size-full object-cover group-focus-within:scale-[1.035] group-hover:scale-[1.035]"
+          class="rail-media size-full object-cover group-focus-within:scale-[1.045] group-hover:scale-[1.045]"
           :class="preview.focalAnchor === 'top' ? 'object-top' : 'object-center'"
           loading="lazy"
           decoding="async"
@@ -56,27 +95,20 @@ const usesPaperFrame = computed(() => !hasVisualMedia.value || props.preview.var
 
         <!-- Crisp inset optical rim without dulling bright artwork -->
         <span
-          v-if="!usesPaperFrame"
           aria-hidden="true"
-          class="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-black/[0.07] ring-inset transition-shadow duration-220 ease-out group-focus-within:ring-black/[0.15] group-hover:ring-black/[0.15] dark:ring-white/[0.1] dark:group-focus-within:ring-white/[0.22] dark:group-hover:ring-white/[0.22]"
+          class="pointer-events-none absolute inset-0 rounded-[10px] ring-1 ring-black/[0.08] ring-inset transition-shadow duration-240 ease-out group-focus-within:ring-black/[0.18] group-hover:ring-black/[0.18] dark:ring-white/[0.1] dark:group-focus-within:ring-white/[0.24] dark:group-hover:ring-white/[0.24]"
         />
 
         <span
           v-if="preview.variant === 'video'"
-          class="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex items-center gap-0.5 rounded-[4px] bg-black/58 px-1.5 py-0.5 text-[8.5px] leading-none font-medium text-white/95 tabular-nums transition-opacity duration-200 ease-out group-focus-within:opacity-0 group-hover:opacity-0"
+          class="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex items-center gap-0.5 rounded-[4px] bg-black/62 px-1.5 py-0.5 text-[8.5px] leading-none font-medium text-white/95 tabular-nums transition-opacity duration-180 ease-out group-focus-within:opacity-0 group-hover:opacity-0"
         >
           <Play class="size-2 fill-current" />
           <span v-if="preview.durationLabel">{{ preview.durationLabel }}</span>
         </span>
         <span
-          v-else-if="preview.variant === 'file-cover' && preview.pageCount"
-          class="pointer-events-none absolute right-1.5 bottom-1.5 rounded-[4px] bg-black/52 px-1.5 py-0.5 text-[8.5px] leading-none font-medium text-white/95 tabular-nums transition-opacity duration-200 ease-out group-focus-within:opacity-0 group-hover:opacity-0"
-        >
-          {{ preview.pageCount }}p
-        </span>
-        <span
           v-else-if="preview.variant === 'website-cover'"
-          class="pointer-events-none absolute bottom-1.5 left-1.5 grid size-4 place-items-center overflow-hidden rounded-[4px] bg-black/56 transition-opacity duration-200 ease-out group-focus-within:opacity-0 group-hover:opacity-0"
+          class="pointer-events-none absolute bottom-1.5 left-1.5 grid size-4 place-items-center overflow-hidden rounded-[4px] bg-black/58 transition-opacity duration-180 ease-out group-focus-within:opacity-0 group-hover:opacity-0"
         >
           <img
             v-if="preview.favicon"
@@ -89,9 +121,9 @@ const usesPaperFrame = computed(() => !hasVisualMedia.value || props.preview.var
           <Globe2 v-else class="size-2.5 text-white/90" :stroke-width="1.8" />
         </span>
 
-        <!-- Fluid bottom title veil gliding upward on hover -->
+        <!-- Multi-stop velvet bottom title veil gliding upward on hover -->
         <div
-          class="rail-caption pointer-events-none absolute inset-x-0 bottom-0 translate-y-1 bg-gradient-to-t from-black/80 via-black/36 to-transparent px-2 pt-7 pb-1.5 opacity-0 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100"
+          class="rail-caption pointer-events-none absolute inset-x-0 bottom-0 translate-y-1.5 px-2 pt-7 pb-1.5 opacity-0 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100"
         >
           <p
             v-if="preview.variant === 'website-cover' && preview.domainLabel"
@@ -108,11 +140,11 @@ const usesPaperFrame = computed(() => !hasVisualMedia.value || props.preview.var
       <!-- Quiet locate-on-canvas action revealed on hover -->
       <button
         type="button"
-        class="rail-locate absolute top-1.5 right-1.5 z-10 grid size-5 scale-95 cursor-pointer place-items-center rounded-md opacity-0 group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:scale-100 group-hover:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus"
+        class="rail-locate absolute top-1.5 right-1.5 z-10 grid size-5 scale-90 cursor-pointer place-items-center rounded-md opacity-0 group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:scale-100 group-hover:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus"
         :class="
-          hasVisualMedia
-            ? 'bg-black/62 text-white hover:bg-black/86'
-            : 'border border-stroke-default bg-surface-document/95 text-fg-tertiary hover:border-stroke-default-hover hover:bg-surface-control-hover hover:text-fg-primary'
+          usesPaperFrame
+            ? 'border border-stroke-default bg-surface-document/95 text-fg-tertiary hover:border-stroke-default-hover hover:bg-surface-control-hover hover:text-fg-primary'
+            : 'bg-black/62 text-white hover:bg-black/86'
         "
         :aria-label="`${t('spaces.canvas.revealInCanvas')}: ${preview.title}`"
         :title="t('spaces.canvas.revealInCanvas')"
@@ -131,24 +163,40 @@ const usesPaperFrame = computed(() => !hasVisualMedia.value || props.preview.var
 
 .rail-preview-surface {
   transition:
-    scale 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 160ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 200ms ease;
 }
 
 .rail-media {
-  transition: scale 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: scale 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rail-paper-fade {
+  background: linear-gradient(
+    to top,
+    var(--color-surface-document) 0%,
+    color-mix(in oklch, var(--color-surface-document) 78%, transparent) 48%,
+    transparent 100%
+  );
 }
 
 .rail-caption {
+  background: linear-gradient(
+    to top,
+    rgb(10 12 16 / 0.84) 0%,
+    rgb(10 12 16 / 0.5) 48%,
+    rgb(10 12 16 / 0.14) 78%,
+    transparent 100%
+  );
   transition:
     opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    translate 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    translate 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rail-locate {
   transition:
     opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    scale 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 220ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 140ms ease,
     border-color 140ms ease,
     color 140ms ease;
