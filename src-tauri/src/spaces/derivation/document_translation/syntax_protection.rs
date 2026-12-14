@@ -164,7 +164,9 @@ fn is_natural_language_badge_code(text: &str) -> bool {
     if trimmed.is_empty() {
         return false;
     }
-    let has_non_ascii_letter = trimmed.chars().any(|ch| !ch.is_ascii() && ch.is_alphabetic());
+    let has_non_ascii_letter = trimmed
+        .chars()
+        .any(|ch| !ch.is_ascii() && ch.is_alphabetic());
     if !has_non_ascii_letter {
         return false;
     }

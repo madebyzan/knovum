@@ -21,9 +21,7 @@ const picker = useNodeTranslationPicker(() => props.node);
 </script>
 
 <template>
-  <template
-    v-if="picker.executionTargetOptions.value.length > 1 && picker.activeExecutionTargetOption.value"
-  >
+  <template v-if="picker.executionTargetOptions.value.length > 1 && picker.activeExecutionTargetOption.value">
     <DropdownMenuSub>
       <DropdownMenuSubTrigger
         class="flex h-interaction w-full cursor-default items-center gap-1.5 rounded-md px-2 text-caption text-fg-secondary outline-none data-[highlighted]:bg-surface-control-hover data-[highlighted]:text-fg-primary"

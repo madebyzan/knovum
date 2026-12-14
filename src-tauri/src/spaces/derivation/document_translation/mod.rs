@@ -25,7 +25,10 @@ use crate::{
 /// Resolves the translated output's rendered file format directly from the source node so every
 /// translation preserves its original document format (`.pdf` -> PDF, `.docx` -> DOCX, `.pptx` ->
 /// PPTX, `.txt` -> TXT, `.html` -> HTML; Markdown/note/website/other -> editable Markdown).
-pub(crate) fn output_format_for_source(kind: &str, payload: &Value) -> Option<RenderDocumentFormat> {
+pub(crate) fn output_format_for_source(
+    kind: &str,
+    payload: &Value,
+) -> Option<RenderDocumentFormat> {
     if kind != "file" {
         return None;
     }
