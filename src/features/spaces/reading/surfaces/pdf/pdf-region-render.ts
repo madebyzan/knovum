@@ -26,7 +26,7 @@ export interface PdfRegionRenderPlan {
 }
 
 /** PDF.js base coordinates are in 72pt units while CSS pixels are 96 DPI. */
-const CSS_TO_PDF_SCALE = 96 / 72;
+const PDF_TO_CSS_SCALE = 96 / 72;
 const MIN_CAPTURE_SCALE = 4.0;
 const MAX_CAPTURE_SCALE = 6.0;
 const TARGET_SMALL_CROP_LONG_EDGE_PX = 1800;
@@ -51,7 +51,7 @@ export function resolvePdfRegionRenderPlan(input: PdfRegionRenderPlanInput): Pdf
   const dpr = clamp(input.devicePixelRatio ?? 1, 1, 3);
   const viewerScale = clamp(input.viewerScale ?? 1, 0.5, 4);
 
-  const baselineScale = Math.max(MIN_CAPTURE_SCALE, viewerScale * CSS_TO_PDF_SCALE * Math.max(dpr, 2));
+  const baselineScale = Math.max(MIN_CAPTURE_SCALE, viewerScale * PDF_TO_CSS_SCALE * Math.max(dpr, 2));
   const smallCropBoost = TARGET_SMALL_CROP_LONG_EDGE_PX / Math.max(cropPdfWidth, cropPdfHeight);
   const desiredScale = clamp(Math.max(baselineScale, smallCropBoost), MIN_CAPTURE_SCALE, MAX_CAPTURE_SCALE);
 

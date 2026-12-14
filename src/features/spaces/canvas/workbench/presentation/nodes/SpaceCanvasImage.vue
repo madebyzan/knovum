@@ -49,7 +49,7 @@ const { image, naturalSize, loadState } = useCanvasImageSource(source, {
   onReady: (loaded) => {
     if (props.data.sourceRevision)
       dimensions.set(props.id, props.data.sourceRevision, loaded.naturalWidth, loaded.naturalHeight);
-    if (!useNativeImage.value) raster.update();
+    if (!rendersNativeImage.value) raster.update();
   },
   onReset: () => {
     dimensions.clear(props.id);
@@ -65,7 +65,7 @@ const removing = computed(
 const cropping = computed(
   () => props.interactive && session.active?.nodeId === props.id && session.active.tool === "crop",
 );
-const useNativeImage = computed(
+const rendersNativeImage = computed(
   () =>
     !removing.value &&
     !cropping.value &&
@@ -101,19 +101,19 @@ useResizeObserver(container, ([entry]) => {
   const box = entry?.contentRect;
   if (!box) return;
   size.value = { width: box.width, height: box.height, pixelRatio: quantizedPixelRatio.value };
-  if (!useNativeImage.value) raster.update();
+  if (!rendersNativeImage.value) raster.update();
 });
 const raster = useCanvasImageRaster({
   image,
   size: () => size.value,
   edit: () => previewEdit.value,
-  ready: () => loadState.value === "ready" && !useNativeImage.value,
+  ready: () => loadState.value === "ready" && !rendersNativeImage.value,
   active: () => session.active?.nodeId === props.id,
   paint: draw,
 });
 watch(source, () => raster.clear());
 watch(
-  useNativeImage,
+  rendersNativeImage,
   (native) => {
     if (native) raster.clear();
     else raster.update();
@@ -123,14 +123,14 @@ watch(
 watch(
   previewEdit,
   () => {
-    if (!useNativeImage.value) raster.update();
+    if (!rendersNativeImage.value) raster.update();
   },
   { deep: true },
 );
 watch(quantizedPixelRatio, (nextRatio) => {
   if (size.value.pixelRatio === nextRatio) return;
   size.value = { ...size.value, pixelRatio: nextRatio };
-  if (!useNativeImage.value) raster.update();
+  if (!rendersNativeImage.value) raster.update();
 });
 function draw() {
   const context = canvas.value?.getContext("2d");
@@ -143,7 +143,7 @@ function draw() {
 }
 watch(() => (removalSession.active?.nodeId === props.id ? removalSession.active.strokes : undefined), draw);
 const imagePainted = computed(() =>
-  useNativeImage.value
+  rendersNativeImage.value
     ? loadState.value === "ready"
     : loadState.value === "ready" && Boolean(raster.bitmap.value) && !raster.error.value,
 );
@@ -152,7 +152,7 @@ const imagePainted = computed(() =>
 <template>
   <div ref="container" class="relative min-h-0 w-full flex-1">
     <img
-      v-if="useNativeImage && source"
+      v-if="rendersNativeImage && source"
       :src="source"
       :alt="data.title"
       draggable="false"

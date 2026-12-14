@@ -24,20 +24,20 @@ pub(crate) struct PdfRenderer {
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct PdfRenderLimits {
-    pub(super) max_long_edge: f64,
+    pub(super) max_long_edge_px: f64,
     pub(super) max_scale: f64,
 }
 
 impl PdfRenderLimits {
     /// Balanced budget for multi-page OCR and embedded visual extraction.
     const EXTRACTION: Self = Self {
-        max_long_edge: 2048.0,
+        max_long_edge_px: 2048.0,
         max_scale: 2.0,
     };
 
     /// HiDPI budget for single-page PDF canvas cover thumbnails on Retina displays.
     const COVER: Self = Self {
-        max_long_edge: 3072.0,
+        max_long_edge_px: 3072.0,
         max_scale: 4.0,
     };
 }
@@ -152,7 +152,7 @@ fn dimensions(width: f64, height: f64, limits: PdfRenderLimits) -> Result<(u32, 
     if !width.is_finite() || !height.is_finite() || width <= 0.0 || height <= 0.0 {
         return Err("PDF page dimensions are invalid".into());
     }
-    let scale = (limits.max_long_edge / width.max(height)).min(limits.max_scale);
+    let scale = (limits.max_long_edge_px / width.max(height)).min(limits.max_scale);
     Ok((
         (width * scale).ceil().max(1.0) as u32,
         (height * scale).ceil().max(1.0) as u32,
