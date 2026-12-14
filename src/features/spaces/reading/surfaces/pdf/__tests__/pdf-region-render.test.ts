@@ -107,19 +107,21 @@ describe("renderPdfRegionPng", () => {
     };
 
     try {
-      const result = await renderPdfRegionPng(
+      const crop = await renderPdfRegionPng(
         fakeDoc as never,
         1,
         { x: 0.25, y: 0.25, width: 0.25, height: 0.25 },
         { rotation: 90, viewerScale: 1.5 },
       );
 
-      // Direct crop rendering allocates exactly ONE canvas (no full-page intermediate canvas).
+      // Direct crop rendering allocates exactly ONE canvas and releases its backing store afterward.
       expect(createdCanvases).toHaveLength(1);
-      expect(result.bytes).toEqual(new Uint8Array([137, 80, 78, 71]));
-      expect(result.width).toBe(createdCanvases[0]!.width);
-      expect(result.height).toBe(createdCanvases[0]!.height);
-      expect(fillRect).toHaveBeenCalledWith(0, 0, result.width, result.height);
+      expect(crop.bytes).toEqual(new Uint8Array([137, 80, 78, 71]));
+      expect(crop.width).toBeGreaterThan(0);
+      expect(crop.height).toBeGreaterThan(0);
+      expect(fillRect).toHaveBeenCalledWith(0, 0, crop.width, crop.height);
+      expect(createdCanvases[0]!.width).toBe(0);
+      expect(createdCanvases[0]!.height).toBe(0);
       expect(getViewport).toHaveBeenCalledWith({ scale: 1, rotation: 180 });
       expect(render).toHaveBeenCalledWith(
         expect.objectContaining({

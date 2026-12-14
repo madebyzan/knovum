@@ -23,7 +23,7 @@ pub(super) const MACOS_REQUEST_SCALE: f64 = 2.0;
 pub(super) const MACOS_REQUEST_POINT_EDGE: f64 =
     THUMBNAIL_LONG_EDGE_PX as f64 / MACOS_REQUEST_SCALE;
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "windows"))]
 pub(crate) fn save_owned(
     source: &Path,
     target: &Path,
@@ -37,23 +37,26 @@ pub(crate) fn save_owned(
             Err(_) => {}
         }
     }
+    save_platform(source, target, cancellation, claim_path)
+}
+
+#[cfg(target_os = "macos")]
+fn save_platform(
+    source: &Path,
+    target: &Path,
+    cancellation: &CancellationToken,
+    claim_path: &mut dyn FnMut(&Path) -> Result<(), String>,
+) -> Result<(), String> {
     macos::save(source, target, cancellation, claim_path)
 }
 
 #[cfg(target_os = "windows")]
-pub(crate) fn save_owned(
+fn save_platform(
     source: &Path,
     target: &Path,
     cancellation: &CancellationToken,
     claim_path: &mut dyn FnMut(&Path) -> Result<(), String>,
 ) -> Result<(), String> {
-    if is_pdf(source) {
-        match save_pdf_cover(source, target, cancellation, claim_path) {
-            Ok(()) => return Ok(()),
-            Err(error) if is_cancelled_error(&error) => return Err(error),
-            Err(_) => {}
-        }
-    }
     windows::save(source, target, cancellation, claim_path)
 }
 

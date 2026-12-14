@@ -121,21 +121,27 @@ export async function renderPdfRegionPng(
   const cropCanvas = document.createElement("canvas");
   cropCanvas.width = plan.width;
   cropCanvas.height = plan.height;
-  const cropCtx = cropCanvas.getContext("2d");
-  if (!cropCtx) throw new Error("Crop canvas 2D context is unavailable");
+  try {
+    const cropCtx = cropCanvas.getContext("2d");
+    if (!cropCtx) throw new Error("Crop canvas 2D context is unavailable");
 
-  // Fill white paper backing before vector painting so transparent PDF backgrounds stay crisp.
-  cropCtx.fillStyle = "#ffffff";
-  cropCtx.fillRect(0, 0, plan.width, plan.height);
+    // Fill white paper backing before vector painting so transparent PDF backgrounds stay crisp.
+    cropCtx.fillStyle = "#ffffff";
+    cropCtx.fillRect(0, 0, plan.width, plan.height);
 
-  await page.render({
-    canvasContext: cropCtx,
-    viewport,
-    transform: [1, 0, 0, 1, -plan.offsetX, -plan.offsetY],
-    canvas: cropCanvas,
-  }).promise;
+    await page.render({
+      canvasContext: cropCtx,
+      viewport,
+      transform: [1, 0, 0, 1, -plan.offsetX, -plan.offsetY],
+      canvas: cropCanvas,
+    }).promise;
 
-  const blob = await new Promise<Blob | null>((resolve) => cropCanvas.toBlob(resolve, "image/png"));
-  if (!blob) throw new Error("Failed to encode PDF region as PNG");
-  return { bytes: new Uint8Array(await blob.arrayBuffer()), width: plan.width, height: plan.height };
+    const blob = await new Promise<Blob | null>((resolve) => cropCanvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("Failed to encode PDF region as PNG");
+    return { bytes: new Uint8Array(await blob.arrayBuffer()), width: plan.width, height: plan.height };
+  } finally {
+    // Immediately release the offscreen WebView GPU backing store after PNG encoding.
+    cropCanvas.width = 0;
+    cropCanvas.height = 0;
+  }
 }
