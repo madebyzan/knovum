@@ -12,9 +12,11 @@ import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 export async function startDocumentTranslation(
   node: SpaceCanvasNode,
   targetLanguage: TranslationTarget,
-  target?: TaskTarget,
+  executionTarget?: TaskTarget,
 ) {
-  const admitted = await admitAiRequirements([{ kind: "routed", purpose: "translation", target }]);
+  const admitted = await admitAiRequirements([
+    { kind: "routed", purpose: "translation", target: executionTarget },
+  ]);
   if (!admitted) return undefined;
   const sources = creationSources([node]);
   if (!sources.length) {
@@ -27,6 +29,6 @@ export async function startDocumentTranslation(
     sources,
     parameters: { targetLanguage },
     title,
-    target,
+    target: executionTarget,
   });
 }

@@ -8,17 +8,22 @@ import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { startDocumentTranslation } from "../document-translation-actions";
 import { detectNodeSourceLanguage, suggestTargetLanguage } from "../translatable-node";
 
-/** Shared language suggestion, AI readiness, and routed-target selection for translation menus. */
+/** Shared language suggestion, AI readiness, and routed execution-target selection for translation menus. */
 export function useNodeTranslationPicker(node: MaybeRefOrGetter<SpaceCanvasNode>) {
   const { t, locale } = useI18n();
-  const { options: targetOptions, targetForId } = useRoutedTargetOptions(() => "translation");
-  const chosenTargetId = shallowRef<string>();
+  const { options: executionTargetOptions, targetForId } = useRoutedTargetOptions(() => "translation");
+  const selectedExecutionTargetId = shallowRef<string>();
 
   watch(
-    targetOptions,
+    executionTargetOptions,
     (options) => {
-      if (chosenTargetId.value && options.some((option) => option.id === chosenTargetId.value)) return;
-      chosenTargetId.value = options.find((option) => option.preferred)?.id ?? options[0]?.id;
+      if (
+        selectedExecutionTargetId.value &&
+        options.some((option) => option.id === selectedExecutionTargetId.value)
+      ) {
+        return;
+      }
+      selectedExecutionTargetId.value = options.find((option) => option.preferred)?.id ?? options[0]?.id;
     },
     { immediate: true },
   );
@@ -27,17 +32,19 @@ export function useNodeTranslationPicker(node: MaybeRefOrGetter<SpaceCanvasNode>
     suggestTargetLanguage(detectNodeSourceLanguage(toValue(node)), locale.value),
   );
 
-  const activeTargetOption = computed(
+  const activeExecutionTargetOption = computed(
     () =>
-      targetOptions.value.find((option) => option.id === chosenTargetId.value) ??
-      targetOptions.value.find((option) => option.preferred) ??
-      targetOptions.value[0],
+      executionTargetOptions.value.find((option) => option.id === selectedExecutionTargetId.value) ??
+      executionTargetOptions.value.find((option) => option.preferred) ??
+      executionTargetOptions.value[0],
   );
 
-  const activeTarget = computed(() => (chosenTargetId.value ? targetForId(chosenTargetId.value) : undefined));
+  const activeExecutionTarget = computed(() =>
+    selectedExecutionTargetId.value ? targetForId(selectedExecutionTargetId.value) : undefined,
+  );
 
-  const targetSelectOptions = computed(() =>
-    targetOptions.value.map((option) => ({
+  const executionTargetSelectOptions = computed(() =>
+    executionTargetOptions.value.map((option) => ({
       value: option.id,
       label: option.name,
       description: option.preferred
@@ -47,25 +54,25 @@ export function useNodeTranslationPicker(node: MaybeRefOrGetter<SpaceCanvasNode>
   );
 
   const readiness = useAiReadiness(() => [
-    { kind: "routed", purpose: "translation", target: activeTarget.value },
+    { kind: "routed", purpose: "translation", target: activeExecutionTarget.value },
   ]);
 
-  function selectTargetId(id: string) {
-    chosenTargetId.value = id;
+  function selectExecutionTarget(targetId: string) {
+    selectedExecutionTargetId.value = targetId;
   }
 
   function translate(targetLanguage: TranslationTarget) {
-    void startDocumentTranslation(toValue(node), targetLanguage, activeTarget.value);
+    void startDocumentTranslation(toValue(node), targetLanguage, activeExecutionTarget.value);
   }
 
   return {
     languages: TRANSLATION_TARGETS,
     recommendedLanguage,
-    targetOptions,
-    targetSelectOptions,
-    activeTargetOption,
+    executionTargetOptions,
+    executionTargetSelectOptions,
+    activeExecutionTargetOption,
     readiness,
-    selectTargetId,
+    selectExecutionTarget,
     translate,
   };
 }

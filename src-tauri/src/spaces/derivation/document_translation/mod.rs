@@ -1,7 +1,8 @@
-mod chunking;
 mod engine;
+mod language_detection;
 mod persistence;
-mod source_extract;
+mod segmentation;
+mod source_extraction;
 mod syntax_protection;
 #[cfg(test)]
 mod tests;
@@ -24,13 +25,13 @@ use crate::{
 /// Resolves the translated output's rendered file format directly from the source node so every
 /// translation preserves its original document format (`.pdf` -> PDF, `.docx` -> DOCX, `.pptx` ->
 /// PPTX, `.txt` -> TXT, `.html` -> HTML; Markdown/note/website/other -> editable Markdown).
-pub(crate) fn output_format_for_source(kind: &str, data: &Value) -> Option<RenderDocumentFormat> {
+pub(crate) fn output_format_for_source(kind: &str, payload: &Value) -> Option<RenderDocumentFormat> {
     if kind != "file" {
         return None;
     }
-    let ext = data
+    let ext = payload
         .get("fileName")
-        .or_else(|| data.get("assetPath"))
+        .or_else(|| payload.get("assetPath"))
         .and_then(Value::as_str)
         .and_then(|name| Path::new(name).extension())
         .and_then(|value| value.to_str())?
@@ -78,7 +79,7 @@ pub(super) async fn translate_for_action(
     stages: Channel<String>,
     cancellation: &CancellationToken,
 ) -> Result<TranslatedDocumentOutput, AppError> {
-    let target = settings::resolve_task(
+    let execution_target = settings::resolve_task(
         &app,
         request.target.clone(),
         ExecutionCapability::TextGeneration,
@@ -93,10 +94,10 @@ pub(super) async fn translate_for_action(
     let primary_node_id = request
         .inputs
         .first()
-        .map(|item| item.node_id.as_str())
+        .map(|input| input.node_id.as_str())
         .unwrap_or_default();
     let source =
-        match source_extract::load_node_source(pool, &request.space_id, primary_node_id).await {
+        match source_extraction::load_node_source(pool, &request.space_id, primary_node_id).await {
             Ok(source) => source,
             Err(error) => {
                 let settlement = failure::fail_message(&app, &request.id, &error.message).await;
@@ -113,7 +114,7 @@ pub(super) async fn translate_for_action(
     let run_id = request.id.clone();
     let translated = engine::translate_document(
         &app,
-        &target,
+        &execution_target,
         &source,
         &options,
         cancellation,

@@ -12,8 +12,8 @@ import {
 } from "../../canvas/host/presentation/selection/node-action-label";
 import SpaceCanvasMenuTrigger from "../../canvas/host/presentation/SpaceCanvasMenuTrigger.vue";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import SpaceNodeTranslationMenuItems from "./SpaceNodeTranslationMenuItems.vue";
 import SpaceNodeTranslationPopoverBody from "./SpaceNodeTranslationPopoverBody.vue";
+import SpaceNodeTranslationSubmenuBody from "./SpaceNodeTranslationSubmenuBody.vue";
 
 /**
  * Single-step language picker for translating a document node into a linked copy in its original
@@ -45,7 +45,7 @@ const open = shallowRef(false);
         :align-offset="-4"
         :class="[SUBMENU_CONTENT_CLASSES, 'w-76 p-1.5']"
       >
-        <SpaceNodeTranslationMenuItems :node="node" />
+        <SpaceNodeTranslationSubmenuBody :node="node" />
       </DropdownMenuSubContent>
     </DropdownMenuPortal>
   </DropdownMenuSub>

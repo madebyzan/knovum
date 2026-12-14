@@ -1,9 +1,10 @@
 use serde_json::{json, Value};
 
 use super::{
-    chunking::{detect_source_language, split_markdown_segments},
+    language_detection::detect_source_language,
     output_format_for_source,
-    source_extract::extract_from_payload,
+    segmentation::split_markdown_segments,
+    source_extraction::extract_from_payload,
     syntax_protection::{protect_markdown_segment, restore_protected_segment},
     tiptap_markdown::tiptap_doc_to_markdown,
 };
@@ -91,10 +92,10 @@ fn splits_long_documents_without_breaking_fenced_code_or_tables() {
     let table = "| Col A | Col B |\n| --- | --- |\n| 1 | 2 |\n| 3 | 4 |";
     let code = "```ts\nconst x = 1;\n\nconst y = 2;\n```";
     let doc = format!("# Section 1\n\n{para}\n\n{table}\n\n# Section 2\n\n{para}\n\n{code}");
-    let chunks = split_markdown_segments(&doc);
-    assert!(chunks.len() >= 2);
-    assert!(chunks.iter().any(|c| c.contains(table)));
-    assert!(chunks.iter().any(|c| c.contains(code)));
+    let segments = split_markdown_segments(&doc);
+    assert!(segments.len() >= 2);
+    assert!(segments.iter().any(|segment| segment.contains(table)));
+    assert!(segments.iter().any(|segment| segment.contains(code)));
 }
 
 #[test]
@@ -175,7 +176,7 @@ fn converts_rich_tiptap_document_to_markdown_preserving_tables_lists_and_links()
 
 #[test]
 fn file_extraction_integrates_recognized_ocr_and_reports_only_unrecognized_pages_and_figures() {
-    let data = json!({
+    let payload = json!({
         "title": "Scan.pdf",
         "sourceRevision": "rev-1",
         "extractedText": "Page 1 abstract.",
@@ -197,7 +198,7 @@ fn file_extraction_integrates_recognized_ocr_and_reports_only_unrecognized_pages
         resource_id: Some("res-p2".into()),
         text: "Recognized page two findings.".into(),
     }];
-    let extracted = extract_from_payload("file", &data, Value::Array(vec![]), &readings, &[])
+    let extracted = extract_from_payload("file", &payload, Value::Array(vec![]), &readings, &[])
         .expect("file should extract");
     assert!(extracted.markdown.contains("Page 1 abstract."));
     assert!(extracted.markdown.contains("Recognized page two findings."));
@@ -208,7 +209,7 @@ fn file_extraction_integrates_recognized_ocr_and_reports_only_unrecognized_pages
 
 #[test]
 fn file_extraction_falls_back_to_source_chunks_when_extracted_text_is_omitted() {
-    let data = json!({
+    let payload = json!({
         "title": "LongPaper.pdf",
         "sourceRevision": "rev-2"
     });
@@ -216,7 +217,7 @@ fn file_extraction_falls_back_to_source_chunks_when_extracted_text_is_omitted() 
         "First section text.".to_owned(),
         "Second section text.".to_owned(),
     ];
-    let extracted = extract_from_payload("file", &data, Value::Array(vec![]), &[], &chunks)
+    let extracted = extract_from_payload("file", &payload, Value::Array(vec![]), &[], &chunks)
         .expect("chunk fallback should extract");
     assert_eq!(
         extracted.markdown,

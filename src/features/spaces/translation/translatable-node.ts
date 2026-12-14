@@ -7,32 +7,32 @@ function hasNonEmptyText(value: string | undefined): boolean {
   return Boolean(value?.trim());
 }
 
-type KindCapability<K extends SpaceNodeKind> = {
+type NodeTranslationCapability<K extends SpaceNodeKind> = {
   canTranslate: (payload: Extract<SpaceNodePayload, { kind: K }>) => boolean;
-  sample: (payload: Extract<SpaceNodePayload, { kind: K }>) => string;
+  extractLanguageSample: (payload: Extract<SpaceNodePayload, { kind: K }>) => string;
 };
 
-const TRANSLATABLE_BY_KIND: { [K in SpaceNodeKind]?: KindCapability<K> } = {
+const TRANSLATABLE_BY_KIND: { [K in SpaceNodeKind]?: NodeTranslationCapability<K> } = {
   markdown: {
     canTranslate: (payload) => hasNonEmptyText(payload.text),
-    sample: (payload) => payload.text,
+    extractLanguageSample: (payload) => payload.text,
   },
   note: {
     canTranslate: (payload) =>
       hasNonEmptyText(payload.plainText) || Boolean(payload.tiptapContent?.content?.length),
-    sample: (payload) => payload.plainText,
+    extractLanguageSample: (payload) => payload.plainText,
   },
   text: {
     canTranslate: (payload) =>
       hasNonEmptyText(payload.plainText) || Boolean(payload.tiptapContent?.content?.length),
-    sample: (payload) => payload.plainText,
+    extractLanguageSample: (payload) => payload.plainText,
   },
   website: {
     canTranslate: (payload) =>
       Boolean(payload.websiteSections?.some((section) => hasNonEmptyText(section.text))) ||
       hasNonEmptyText(payload.contentPreview) ||
       hasNonEmptyText(payload.description),
-    sample: (payload) =>
+    extractLanguageSample: (payload) =>
       payload.websiteSections?.map((section) => section.text).join(" ") ||
       payload.contentPreview ||
       payload.description ||
@@ -44,16 +44,16 @@ const TRANSLATABLE_BY_KIND: { [K in SpaceNodeKind]?: KindCapability<K> } = {
       (hasNonEmptyText(payload.extractedText) ||
         hasNonEmptyText(payload.previewText) ||
         hasDerivableKnowledge(payload)),
-    sample: (payload) => payload.extractedText || payload.previewText || payload.title,
+    extractLanguageSample: (payload) => payload.extractedText || payload.previewText || payload.title,
   },
   object: {
     canTranslate: (payload) => hasNonEmptyText(payload.summary),
-    sample: (payload) => payload.summary || payload.title,
+    extractLanguageSample: (payload) => payload.summary || payload.title,
   },
 };
 
-function capabilityFor(payload: SpaceNodePayload): KindCapability<SpaceNodeKind> | undefined {
-  return TRANSLATABLE_BY_KIND[payload.kind] as KindCapability<SpaceNodeKind> | undefined;
+function capabilityFor(payload: SpaceNodePayload): NodeTranslationCapability<SpaceNodeKind> | undefined {
+  return TRANSLATABLE_BY_KIND[payload.kind] as NodeTranslationCapability<SpaceNodeKind> | undefined;
 }
 
 /** Whether `node` carries translatable document or prose content. */
@@ -67,27 +67,30 @@ function countMatches(text: string, pattern: RegExp): number {
 }
 
 const SCRIPT_RULES: readonly {
-  target: TranslationTarget;
+  language: TranslationTarget;
   pattern: RegExp;
-  min: number;
+  minMatches: number;
   latinFactor?: number;
 }[] = [
-  { target: "ja", pattern: /[\p{Script=Hiragana}\p{Script=Katakana}]/gu, min: 4 },
-  { target: "ko", pattern: /\p{Script=Hangul}/gu, min: 4 },
-  { target: "zh-CN", pattern: /\p{Script=Han}/gu, min: 6, latinFactor: 3 },
-  { target: "ru", pattern: /\p{Script=Cyrillic}/gu, min: 8, latinFactor: 1 },
-  { target: "ar", pattern: /\p{Script=Arabic}/gu, min: 8, latinFactor: 1 },
+  { language: "ja", pattern: /[\p{Script=Hiragana}\p{Script=Katakana}]/gu, minMatches: 4 },
+  { language: "ko", pattern: /\p{Script=Hangul}/gu, minMatches: 4 },
+  { language: "zh-CN", pattern: /\p{Script=Han}/gu, minMatches: 6, latinFactor: 3 },
+  { language: "ru", pattern: /\p{Script=Cyrillic}/gu, minMatches: 8, latinFactor: 1 },
+  { language: "ar", pattern: /\p{Script=Arabic}/gu, minMatches: 8, latinFactor: 1 },
 ];
 
 /** Lightweight script heuristic for prioritizing the most likely target language first. */
 export function detectNodeSourceLanguage(node: SpaceCanvasNode | undefined): TranslationTarget | undefined {
   if (!node) return undefined;
-  const sample = (capabilityFor(node.data)?.sample(node.data) ?? node.data.title).slice(0, 4000);
+  const sample = (capabilityFor(node.data)?.extractLanguageSample(node.data) ?? node.data.title).slice(
+    0,
+    4000,
+  );
   const latin = countMatches(sample, /[A-Za-z]/gu);
   for (const rule of SCRIPT_RULES) {
     const count = countMatches(sample, rule.pattern);
-    if (count >= rule.min && (!rule.latinFactor || count * rule.latinFactor >= latin)) {
-      return rule.target;
+    if (count >= rule.minMatches && (!rule.latinFactor || count * rule.latinFactor >= latin)) {
+      return rule.language;
     }
   }
   return latin >= 12 ? "en" : undefined;

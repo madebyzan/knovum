@@ -3,8 +3,9 @@ use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
 use super::{
-    chunking::{detect_source_language, split_markdown_segments},
-    source_extract::ExtractedTranslationSource,
+    language_detection::detect_source_language,
+    segmentation::split_markdown_segments,
+    source_extraction::ExtractedTranslationSource,
     syntax_protection::{protect_markdown_segment, restore_protected_segment},
 };
 use crate::{
@@ -16,7 +17,7 @@ use crate::{
     foundation::app_error::{AppError, AppErrorCode},
 };
 
-const MAX_CONCURRENT_CHUNKS: usize = 3;
+const MAX_CONCURRENT_SEGMENTS: usize = 3;
 
 #[derive(Clone, Debug)]
 pub(crate) struct TranslationOptions<'a> {
@@ -36,7 +37,7 @@ pub(crate) struct TranslatedDocument {
 
 struct SegmentExecution<'a> {
     app: &'a AppHandle,
-    target: &'a TaskExecutionTarget,
+    execution_target: &'a TaskExecutionTarget,
     options: &'a TranslationOptions<'a>,
     explicit_source: Option<&'a str>,
     cancellation: &'a CancellationToken,
@@ -53,7 +54,7 @@ struct TranslatedSegment {
 
 pub(crate) async fn translate_document<F>(
     app: &AppHandle,
-    target: &TaskExecutionTarget,
+    execution_target: &TaskExecutionTarget,
     source: &ExtractedTranslationSource,
     options: &TranslationOptions<'_>,
     cancellation: &CancellationToken,
@@ -62,13 +63,13 @@ pub(crate) async fn translate_document<F>(
 where
     F: FnMut(u8),
 {
-    translation::validate_target(options.target_language)?;
+    translation::validate_language(options.target_language)?;
     let explicit_source = options
         .source_language
         .map(str::trim)
         .filter(|value| !value.is_empty() && !value.eq_ignore_ascii_case("auto"));
     if let Some(explicit) = explicit_source {
-        translation::validate_target(explicit)?;
+        translation::validate_language(explicit)?;
     }
 
     let detected_source_language = explicit_source
@@ -84,7 +85,7 @@ where
 
     let execution = SegmentExecution {
         app,
-        target,
+        execution_target,
         options,
         explicit_source,
         cancellation,
@@ -92,10 +93,10 @@ where
     };
     let mut tasks = stream::iter(segments.into_iter().enumerate())
         .map(|(index, raw_segment)| translate_indexed_segment(&execution, index, raw_segment))
-        .buffer_unordered(MAX_CONCURRENT_CHUNKS);
+        .buffer_unordered(MAX_CONCURRENT_SEGMENTS);
 
-    while let Some(item) = tasks.next().await {
-        let segment = item?;
+    while let Some(segment_result) = tasks.next().await {
+        let segment = segment_result?;
         let index = segment.index;
         ordered_segments[index] = Some(segment);
         completed_steps += 1;
@@ -108,8 +109,8 @@ where
     let mut execution_source: Option<ExecutionSource> = None;
 
     for segment in ordered_segments.into_iter().flatten() {
-        if let Some(src) = segment.execution_source {
-            execution_source = Some(src);
+        if let Some(segment_execution_source) = segment.execution_source {
+            execution_source = Some(segment_execution_source);
         }
         accumulate_usage(&mut total_usage, segment.usage);
         if let Some(warning) = segment.warning {
@@ -130,7 +131,7 @@ where
             }
             match translate_title(
                 app,
-                target,
+                execution_target,
                 &source.title,
                 options,
                 explicit_source,
@@ -138,9 +139,9 @@ where
             )
             .await
             {
-                Ok((translated_title, src, usage)) => {
+                Ok((translated_title, title_execution_source, usage)) => {
                     if execution_source.is_none() {
-                        execution_source = Some(src);
+                        execution_source = Some(title_execution_source);
                     }
                     accumulate_usage(&mut total_usage, usage);
                     translated_title
@@ -184,7 +185,7 @@ async fn translate_indexed_segment(
             .await;
 
     match outcome {
-        Ok((restored, missing_tokens, src, usage)) => {
+        Ok((restored, missing_tokens, segment_execution_source, usage)) => {
             if !missing_tokens.is_empty() {
                 Ok(TranslatedSegment {
                     index,
@@ -194,7 +195,7 @@ async fn translate_indexed_segment(
                         index + 1,
                         missing_tokens.len()
                     )),
-                    execution_source: Some(src),
+                    execution_source: Some(segment_execution_source),
                     usage,
                 })
             } else {
@@ -202,7 +203,7 @@ async fn translate_indexed_segment(
                     index,
                     text: restored,
                     warning: None,
-                    execution_source: Some(src),
+                    execution_source: Some(segment_execution_source),
                     usage,
                 })
             }
@@ -238,7 +239,7 @@ async fn translate_segment_with_verification(
         )?;
         let completion = task_completion::complete_with_progress(
             execution.app,
-            execution.target.clone(),
+            execution.execution_target.clone(),
             input,
             execution.cancellation.clone(),
             None,
@@ -259,7 +260,7 @@ async fn translate_segment_with_verification(
 
 async fn translate_title(
     app: &AppHandle,
-    target: &TaskExecutionTarget,
+    execution_target: &TaskExecutionTarget,
     title: &str,
     options: &TranslationOptions<'_>,
     explicit_source: Option<&str>,
@@ -272,7 +273,7 @@ async fn translate_title(
     )?;
     let completion = task_completion::complete_with_progress(
         app,
-        target.clone(),
+        execution_target.clone(),
         input,
         cancellation.clone(),
         None,

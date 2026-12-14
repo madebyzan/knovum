@@ -121,8 +121,12 @@ pub(crate) fn parse_batch_output(raw_output: &str) -> Result<HashMap<usize, Stri
     Ok(map)
 }
 
+pub(crate) fn validate_language(language_code: &str) -> AppResult<()> {
+    protocol::language_name(language_code).map(|_| ())
+}
+
 pub(crate) fn validate_target(target_language: &str) -> AppResult<()> {
-    protocol::language_name(target_language).map(|_| ())
+    validate_language(target_language)
 }
 
 /// Builds a faithful, structure-preserving translation prompt for a Markdown document segment.
