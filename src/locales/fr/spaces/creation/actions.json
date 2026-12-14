@@ -11,5 +11,6 @@
   "extractImageSelection": "Détacher l’objet",
   "generateImageDepth": "Profondeur relative",
   "generateImage": "Générer une image",
-  "renderDocument": "Générer le rendu du document"
+  "renderDocument": "Générer le rendu du document",
+  "translateDocument": "Traduire le document"
 }

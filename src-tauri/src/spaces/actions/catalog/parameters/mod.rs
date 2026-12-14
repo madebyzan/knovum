@@ -125,6 +125,22 @@ pub(crate) struct RenderDocumentParameters {
 }
 
 #[derive(Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct TranslateDocumentParameters {
+    /// Target language code (`zh-CN`, `zh-TW`, `en`, `ja`, `ko`, `fr`, `de`, `es`, `pt`, `it`, `ru`, `ar`).
+    #[schemars(length(min = 2, max = 16))]
+    pub(crate) target_language: String,
+    /// Optional source language code or `auto` for automatic detection.
+    #[serde(default)]
+    #[schemars(length(min = 2, max = 16))]
+    pub(crate) source_language: Option<String>,
+    /// Optional explicit output title; when omitted, the source title is translated automatically.
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 512))]
+    pub(crate) title: Option<String>,
+}
+
+#[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(super) struct EmptyParameters {}
 
@@ -144,6 +160,7 @@ pub(super) struct SubtitleParameters {
 
 schema!(purpose, PurposeParameters);
 schema!(render_document, RenderDocumentParameters);
+schema!(translate_document, TranslateDocumentParameters);
 schema!(create_node, CreateNodeParameters);
 schema!(update_node, UpdateNodeParameters);
 schema!(delete_nodes, DeleteNodesParameters);

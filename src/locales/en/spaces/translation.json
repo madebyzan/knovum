@@ -1,0 +1,7 @@
+{
+  "action": "Translate",
+  "runTitle": "Translate {title}",
+  "errors": {
+    "noContent": "This item has no readable text to translate."
+  }
+}

@@ -16,6 +16,7 @@ import {
   type NodeSpeechOperation,
 } from "../../../../speech/shared/presentation/node-speech-operations";
 import { useNodeSeparation } from "../../../../speech/source-separation/presentation/use-node-separation";
+import { isTranslatableNode } from "../../../../translation/translatable-node";
 import { CANVAS_ACTION_BAR_CLASSES } from "../../../host/presentation/canvas-action-classes";
 import { useNodeActionBarDensity } from "../../../host/presentation/selection/use-node-action-bar-density";
 import SpaceCanvasTextFormatBar from "../SpaceCanvasTextFormatBar.vue";
@@ -48,6 +49,7 @@ const focusOperation = shallowRef<NodeSpeechOperation>();
 watch(speechOperation, (operation, previous) => {
   if (!operation && previous) focusOperation.value = previous;
 });
+const canTranslate = computed(() => Boolean(props.node && isTranslatableNode(props.node)));
 const { separation, unavailableReason, startSeparation } = useNodeSeparation(toRef(props, "node"));
 function beginSeparation(model?: LocalModelId) {
   speechOperation.value = "separate";
@@ -59,7 +61,7 @@ const hasCreationActions = computed(() => hasVisibleCreationActions(props.deriva
 const bar = useTemplateRef<HTMLElement>("bar");
 const densityIdentity = computed(
   () =>
-    `${locale.value}:${props.node?.id}:${props.node?.data.kind}:${props.node?.data.kind === "credential" ? props.node.data.credentialKind : ""}:${speechOperations.value.join(",")}:${props.actions.state.value.canAsk}:${hasCreationActions.value}:${props.actions.state.value.canOpen}:${Boolean(props.actions.selectedVideoNode.value)}:${Boolean(props.actions.state.value.section)}:${Boolean(refreshAction.value)}`,
+    `${locale.value}:${props.node?.id}:${props.node?.data.kind}:${props.node?.data.kind === "credential" ? props.node.data.credentialKind : ""}:${speechOperations.value.join(",")}:${props.actions.state.value.canAsk}:${hasCreationActions.value}:${props.actions.state.value.canOpen}:${canTranslate.value}:${Boolean(props.actions.selectedVideoNode.value)}:${Boolean(props.actions.state.value.section)}:${Boolean(refreshAction.value)}`,
 );
 const { compact, minimal, ready } = useNodeActionBarDensity(
   bar,
@@ -112,6 +114,7 @@ const textKind = computed(() => {
         :derivations="derivations"
         :node="node"
         :compact="compact"
+        :can-translate="canTranslate"
         :refresh-action="refreshAction"
         :separating="Boolean(separation.activeRunId.value)"
         :separation-busy="separation.isBusy.value"
@@ -138,6 +141,7 @@ const textKind = computed(() => {
               hasCreationActions ||
               node?.data.kind === 'credential' ||
               Boolean(primary) ||
+              canTranslate ||
               Boolean(refreshAction) ||
               Boolean(actions.selectedVideoNode.value)))
         "
@@ -149,6 +153,7 @@ const textKind = computed(() => {
             :node="node"
             menu-item
             :include-primary="minimal"
+            :can-translate="canTranslate"
             :refresh-action="refreshAction"
             :separating="Boolean(separation.activeRunId.value)"
             :separation-busy="separation.isBusy.value"

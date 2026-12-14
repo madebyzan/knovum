@@ -141,6 +141,33 @@ fn build_pending_output_content(
                 lineage: "Document rendered from selected Space content",
             }
         }
+        "translate-document" => {
+            let render_format = inputs.nodes.first().and_then(|source| {
+                super::super::document_translation::output_format_for_source(
+                    &source.kind,
+                    &source.data,
+                )
+            });
+            match render_format {
+                None => PendingOutputContent {
+                    kind: "markdown",
+                    data: json!({
+                        "kind":"markdown","title":title,"text":"","derivationState":"pending"
+                    }),
+                    lineage: "Document translated from source node",
+                },
+                Some(render_format) => PendingOutputContent {
+                    kind: "file",
+                    data: super::super::document_rendering::pending_file_payload(
+                        app,
+                        "translated",
+                        &title,
+                        render_format,
+                    )?,
+                    lineage: "Document translated from source node",
+                },
+            }
+        }
         "generate-image" => PendingOutputContent {
             kind: "image",
             data: generated_image_content(app, &title)?,

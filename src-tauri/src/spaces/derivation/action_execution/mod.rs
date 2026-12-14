@@ -5,7 +5,8 @@ use sqlx::{Executor, Sqlite};
 use tauri::{ipc::Channel, AppHandle};
 
 use super::{
-    document_rendering, grounded_document, subtitled_video, video_generation, visualization,
+    document_rendering, document_translation, grounded_document, subtitled_video, video_generation,
+    visualization,
 };
 use crate::foundation::app_error::AppError;
 
@@ -13,6 +14,7 @@ use crate::foundation::app_error::AppError;
 enum Handler {
     Text,
     DocumentRender,
+    DocumentTranslation,
     Image,
     Video,
     Subtitles,
@@ -28,6 +30,7 @@ fn handler(action_id: &str) -> Option<Handler> {
     match action_id {
         "generate-document" => Some(Handler::Text),
         "render-document" => Some(Handler::DocumentRender),
+        "translate-document" => Some(Handler::DocumentTranslation),
         "generate-image" => Some(Handler::Image),
         "generate-video" => Some(Handler::Video),
         "add-video-subtitles" => Some(Handler::Subtitles),
@@ -86,6 +89,16 @@ pub(crate) async fn execute(
         )?),
         Some(Handler::DocumentRender) => Ok(serialize(
             document_rendering::render_for_action(
+                authority.clone(),
+                app.clone(),
+                decode(request)?,
+                stages(),
+                cancellation,
+            )
+            .await?,
+        )?),
+        Some(Handler::DocumentTranslation) => Ok(serialize(
+            document_translation::translate_for_action(
                 authority.clone(),
                 app.clone(),
                 decode(request)?,
@@ -197,7 +210,7 @@ fn request_value(
         .as_object()
         .ok_or_else(|| AppError::action_input_invalid("parameters must be an object"))?;
     for (key, value) in values {
-        if key != "title" || action_id == "render-document" {
+        if key != "title" || matches!(action_id, "render-document" | "translate-document") {
             request.insert(key.clone(), value.clone());
         }
     }

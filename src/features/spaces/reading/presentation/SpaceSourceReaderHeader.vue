@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, Info, Maximize2, Minimize2, MoreHorizontal, X } from "@lucide/vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
@@ -8,6 +9,8 @@ import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SourceReaderHost, SourceReaderPane } from "../../session/source-reader-target";
+import SpaceNodeTranslationMenu from "../../translation/presentation/SpaceNodeTranslationMenu.vue";
+import { isTranslatableNode } from "../../translation/translatable-node";
 import SpaceReaderTitleInput from "./SpaceReaderTitleInput.vue";
 import { useReaderHeaderMenu } from "./use-reader-header-menu";
 
@@ -34,6 +37,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const canTranslate = computed(() => isTranslatableNode(props.node));
 const menuItems = useReaderHeaderMenu({
   node: () => props.node,
   followsSelection: () => props.followsSelection,
@@ -113,6 +117,7 @@ const menuItems = useReaderHeaderMenu({
               <MoreHorizontal class="size-3.5" :stroke-width="1.6" />
             </UiIconButton>
           </template>
+          <SpaceNodeTranslationMenu v-if="canTranslate" :node="node" submenu />
         </UiDropdownMenu>
       </template>
       <UiIconButton :label="t('common.close')" size="sm" tooltip @click="emit('close')">

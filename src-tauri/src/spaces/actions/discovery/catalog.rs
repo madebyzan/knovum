@@ -116,6 +116,9 @@ pub(crate) fn summary(action_id: &str) -> &'static str {
         "render-document" => {
             "Deterministically render an existing Space document/note node (passed via inputNodeIds) or inline Markdown into a downloadable file asset node (pdf, docx, pptx, txt, or html) on the canvas."
         }
+        "translate-document" => {
+            "Translate an existing Space document, note, webpage, or extracted file node into a target language while preserving structure, tables, code blocks, formulas, links, wikilinks, and citations, publishing a linked translated copy in the source node's format."
+        }
         _ => FALLBACK_SUMMARY,
     }
 }

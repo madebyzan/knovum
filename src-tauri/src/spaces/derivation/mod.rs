@@ -5,6 +5,7 @@ pub(crate) mod commands;
 pub(crate) mod comparison;
 mod contracts;
 pub(crate) mod document_rendering;
+pub(crate) mod document_translation;
 mod failure;
 pub(crate) mod grounded_document;
 pub(crate) mod image_layers;

@@ -18,6 +18,7 @@ import {
   type NodeSpeechOperation,
 } from "../../../../speech/shared/presentation/node-speech-operations";
 import SpaceNodeSpeechActions from "../../../../speech/shared/presentation/SpaceNodeSpeechActions.vue";
+import SpaceNodeTranslationMenu from "../../../../translation/presentation/SpaceNodeTranslationMenu.vue";
 import SpaceCanvasActionTrigger from "../../../host/presentation/SpaceCanvasActionTrigger.vue";
 import SpaceCanvasVideoActions from "../SpaceCanvasVideoActions.vue";
 import SpaceCanvasCredentialActions from "./SpaceCanvasCredentialActions.vue";
@@ -39,6 +40,7 @@ const props = defineProps<{
   minimal?: boolean;
   menuItem?: boolean;
   includePrimary?: boolean;
+  canTranslate?: boolean;
   refreshAction?: NodeWebsiteRefreshAction | undefined;
   separating: boolean;
   separationBusy: boolean;
@@ -63,6 +65,7 @@ const showPrimary = computed(() => (props.menuItem ? Boolean(props.includePrimar
 const hasNodeTools = computed(
   () =>
     Boolean(primary.value) ||
+    Boolean(props.canTranslate) ||
     Boolean(props.refreshAction) ||
     Boolean(credentialNode.value) ||
     isText.value ||
@@ -94,6 +97,12 @@ const hasNodeTools = computed(
       :compact="compact"
       :menu-item="menuItem"
       @invoke="primary.run"
+    />
+    <SpaceNodeTranslationMenu
+      v-if="canTranslate && node"
+      :node="node"
+      :compact="compact"
+      :submenu="menuItem"
     />
     <SpaceCanvasActionTrigger
       v-if="refreshAction"

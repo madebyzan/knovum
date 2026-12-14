@@ -1,0 +1,7 @@
+{
+  "action": "翻訳",
+  "runTitle": "{title} を翻訳",
+  "errors": {
+    "noContent": "この項目には翻訳できるテキストがありません。"
+  }
+}

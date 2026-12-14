@@ -1,0 +1,7 @@
+{
+  "action": "Übersetzen",
+  "runTitle": "{title} übersetzen",
+  "errors": {
+    "noContent": "Dieses Element enthält keinen lesbaren Text zum Übersetzen."
+  }
+}

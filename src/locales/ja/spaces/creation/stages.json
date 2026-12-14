@@ -16,5 +16,6 @@
   "processing": "画像を処理しています…",
   "publishing": "結果を保存しています…",
   "preparingVideoEdit": "動画素材を準備しています…",
-  "renderingVideoEdit": "編集済み動画をレンダリングしています…"
+  "renderingVideoEdit": "編集済み動画をレンダリングしています…",
+  "translating": "ドキュメントを翻訳しています…"
 }

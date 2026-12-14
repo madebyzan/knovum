@@ -1,0 +1,7 @@
+{
+  "action": "Traduci",
+  "runTitle": "Traduci {title}",
+  "errors": {
+    "noContent": "Questo elemento non contiene testo leggibile da tradurre."
+  }
+}

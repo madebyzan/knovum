@@ -1,0 +1,7 @@
+{
+  "action": "翻译",
+  "runTitle": "翻译 {title}",
+  "errors": {
+    "noContent": "当前节点没有可翻译的文本内容。"
+  }
+}
