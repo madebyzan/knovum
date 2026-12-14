@@ -24,6 +24,7 @@ use crate::{
 pub(super) struct CompletionContext<'a> {
     pub(super) app: &'a AppHandle,
     pub(super) request: &'a TranslateDocumentRequest,
+    pub(super) output_format: Option<RenderDocumentFormat>,
     pub(super) inherited_citations: &'a Value,
     pub(super) authority: &'a ExecutionAuthority,
     pub(super) stages: &'a Channel<String>,
@@ -77,7 +78,7 @@ pub(super) async fn complete_derivation(
     ctx: CompletionContext<'_>,
     translated: engine::TranslatedDocument,
 ) -> Result<TranslatedDocumentOutput, AppError> {
-    if let Some(format) = ctx.request.output_format.render_format() {
+    if let Some(format) = ctx.output_format {
         return complete_rendered(&ctx, translated, format).await;
     }
     complete_markdown(&ctx, translated).await
@@ -138,7 +139,7 @@ async fn complete_rendered(
         grounding::prompt::retain_valid_citations(&translated.markdown, ctx.inherited_citations);
     let input = DocumentInput::Markdown(DocumentSource {
         title: translated.title.clone(),
-        markdown: workspace_markdown,
+        markdown: workspace_markdown.clone(),
         inline_citations: has_citations,
         images: vec![],
         rendered_images: vec![],
@@ -166,7 +167,7 @@ async fn complete_rendered(
                 node_kind: "file",
                 payload: &payload,
                 has_citations,
-                markdown_source: Some(translated.markdown.as_str()),
+                markdown_source: Some(workspace_markdown.as_str()),
                 execution_source: &translated.execution_source,
                 now,
             },

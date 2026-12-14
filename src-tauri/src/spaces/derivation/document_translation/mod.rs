@@ -1,11 +1,13 @@
+mod chunking;
 mod engine;
 mod persistence;
-pub(crate) mod preview;
-mod segments;
 mod source_extract;
+mod syntax_protection;
 #[cfg(test)]
 mod tests;
 mod tiptap_markdown;
+
+use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -16,8 +18,32 @@ use super::{action_execution::ExecutionAuthority, failure, source_inputs::Source
 use crate::{
     ai::{contracts::ExecutionCapability, settings, tasks::TaskTargetSelection},
     foundation::app_error::AppError,
-    spaces::{actions::catalog::parameters::DocumentOutputFormat, db},
+    spaces::{actions::catalog::parameters::RenderDocumentFormat, db},
 };
+
+/// Resolves the translated output's rendered file format directly from the source node so every
+/// translation preserves its original document format (`.pdf` -> PDF, `.docx` -> DOCX, `.pptx` ->
+/// PPTX, `.txt` -> TXT, `.html` -> HTML; Markdown/note/website/other -> editable Markdown).
+pub(crate) fn output_format_for_source(kind: &str, data: &Value) -> Option<RenderDocumentFormat> {
+    if kind != "file" {
+        return None;
+    }
+    let ext = data
+        .get("fileName")
+        .or_else(|| data.get("assetPath"))
+        .and_then(Value::as_str)
+        .and_then(|name| Path::new(name).extension())
+        .and_then(|value| value.to_str())?
+        .to_ascii_lowercase();
+    match ext.as_str() {
+        "pdf" => Some(RenderDocumentFormat::Pdf),
+        "docx" => Some(RenderDocumentFormat::Docx),
+        "pptx" => Some(RenderDocumentFormat::Pptx),
+        "txt" => Some(RenderDocumentFormat::Txt),
+        "html" | "htm" => Some(RenderDocumentFormat::Html),
+        _ => None,
+    }
+}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -30,16 +56,8 @@ pub(crate) struct TranslateDocumentRequest {
     #[serde(default)]
     pub(super) source_language: Option<String>,
     #[serde(default)]
-    pub(super) output_format: DocumentOutputFormat,
-    #[serde(default = "default_preserve")]
-    pub(super) preserve_target_language_segments: bool,
-    #[serde(default)]
     pub(super) title: Option<String>,
     pub(super) target: TaskTargetSelection,
-}
-
-fn default_preserve() -> bool {
-    true
 }
 
 #[derive(Serialize)]
@@ -90,7 +108,6 @@ pub(super) async fn translate_for_action(
     let options = engine::TranslationOptions {
         target_language: &request.target_language,
         source_language: request.source_language.as_deref(),
-        preserve_target_language_segments: request.preserve_target_language_segments,
         explicit_title: request.title.as_deref(),
     };
     let run_id = request.id.clone();
@@ -122,6 +139,7 @@ pub(super) async fn translate_for_action(
                 persistence::CompletionContext {
                     app: &app,
                     request: &request,
+                    output_format: source.output_format,
                     inherited_citations: &source.inherited_citations,
                     authority: &authority,
                     stages: &stages,

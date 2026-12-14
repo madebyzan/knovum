@@ -17,7 +17,6 @@ import {
 } from "../../../../speech/shared/presentation/node-speech-operations";
 import { useNodeSeparation } from "../../../../speech/source-separation/presentation/use-node-separation";
 import { isTranslatableNode } from "../../../../translation/translatable-node";
-import { useNodeTranslationSessionStore } from "../../../../translation/translation-session-store";
 import { CANVAS_ACTION_BAR_CLASSES } from "../../../host/presentation/canvas-action-classes";
 import { useNodeActionBarDensity } from "../../../host/presentation/selection/use-node-action-bar-density";
 import SpaceCanvasTextFormatBar from "../SpaceCanvasTextFormatBar.vue";
@@ -35,9 +34,6 @@ const SpaceNodeSpeechControls = defineAsyncComponent(
 const SpaceNodeSeparationBar = defineAsyncComponent(
   () => import("../../../../speech/source-separation/presentation/SpaceNodeSeparationBar.vue"),
 );
-const SpaceNodeTranslationPopover = defineAsyncComponent(
-  () => import("../../../../translation/presentation/SpaceNodeTranslationPopover.vue"),
-);
 
 const props = defineProps<{
   actions: ReturnType<typeof useCanvasSelectionActions>;
@@ -48,31 +44,16 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ invokeDerivation: [actionId: CreationIntentId] }>();
 const { t, locale } = useI18n();
-const translationSession = useNodeTranslationSessionStore();
 const speechOperation = defineModel<NodeSpeechOperation | undefined>("speechOperation");
-const focusOperation = shallowRef<NodeSpeechOperation | "translate">();
+const focusOperation = shallowRef<NodeSpeechOperation>();
 watch(speechOperation, (operation, previous) => {
   if (!operation && previous) focusOperation.value = previous;
 });
 const canTranslate = computed(() => Boolean(props.node && isTranslatableNode(props.node)));
-const translationOpen = computed(() => Boolean(props.node && translationSession.nodeId === props.node.id));
-watch(translationOpen, (open, previous) => {
-  if (!open && previous) focusOperation.value = "translate";
-});
 const { separation, unavailableReason, startSeparation } = useNodeSeparation(toRef(props, "node"));
 function beginSeparation(model?: LocalModelId) {
-  translationSession.close();
   speechOperation.value = "separate";
   if (!separation.activeRunId.value) void startSeparation(model);
-}
-function beginSpeech(operation: NodeSpeechOperation) {
-  translationSession.close();
-  speechOperation.value = operation;
-}
-function openTranslation() {
-  if (!props.node) return;
-  speechOperation.value = undefined;
-  translationSession.open(props.node.id);
 }
 const speechOperations = computed(() => (props.node ? nodeSpeechOperationIds(props.node) : []));
 const refreshAction = useNodeWebsiteRefresh(toRef(props, "node"));
@@ -121,13 +102,6 @@ const textKind = computed(() => {
       <SpaceNodeSeparationBar :separation="separation" @retry="startSeparation" @close="close" />
     </template>
   </SpaceNodeSpeechControls>
-  <SpaceNodeTranslationPopover
-    v-else-if="translationOpen && node"
-    :node="node"
-    :available-width="availableWidth"
-    :available-height="availableHeight"
-    @close="translationSession.close()"
-  />
   <div v-else ref="bar" :class="ready ? 'visible' : 'invisible'" :style="{ maxWidth: `${availableWidth}px` }">
     <ToolbarRoot
       :class="CANVAS_ACTION_BAR_CLASSES"
@@ -146,8 +120,7 @@ const textKind = computed(() => {
         :separation-busy="separation.isBusy.value"
         :separation-unavailable-reason="unavailableReason"
         @separate="beginSeparation"
-        @begin-speech="beginSpeech"
-        @translate="openTranslation"
+        @begin-speech="speechOperation = $event"
         @invoke-derivation="emit('invokeDerivation', $event)"
       >
         <SpaceCanvasTextFormatBar
@@ -186,8 +159,7 @@ const textKind = computed(() => {
             :separation-busy="separation.isBusy.value"
             :separation-unavailable-reason="unavailableReason"
             @separate="beginSeparation"
-            @begin-speech="beginSpeech"
-            @translate="openTranslation"
+            @begin-speech="speechOperation = $event"
             @invoke-derivation="emit('invokeDerivation', $event)"
           />
         </template>

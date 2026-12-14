@@ -1,14 +1,16 @@
 use serde_json::{json, Value};
 
 use super::{
-    segments::{
-        detect_source_language, protect_markdown_segment, restore_protected_segment,
-        split_markdown_segments,
-    },
+    chunking::{detect_source_language, split_markdown_segments},
+    output_format_for_source,
     source_extract::extract_from_payload,
+    syntax_protection::{protect_markdown_segment, restore_protected_segment},
     tiptap_markdown::tiptap_doc_to_markdown,
 };
-use crate::spaces::enrichment::recognized_text::RecognizedTextReading;
+use crate::spaces::{
+    actions::catalog::parameters::RenderDocumentFormat,
+    enrichment::recognized_text::RecognizedTextReading,
+};
 
 #[test]
 fn protects_code_math_urls_images_wikilinks_and_citations_round_trip() {
@@ -221,4 +223,105 @@ fn file_extraction_falls_back_to_source_chunks_when_extracted_text_is_omitted() 
         "First section text.\n\nSecond section text."
     );
     assert!(extracted.warnings.is_empty());
+}
+
+#[test]
+fn protects_multibyte_cjk_and_emoji_markdown_without_char_boundary_panics() {
+    let source = "\
+# 规范驱动开发 (Specification-Driven Development, SDD)
+
+## 规范驱动开发核心流程
+
+参考 [[规范驱动开发]] 与 [官方文档](https://knovum.app/docs) 以及 https://example.com/spec [C1, C2] 🚀。
+
+```python
+print(\"你好世界\")
+```
+";
+    let protected = protect_markdown_segment(source);
+    assert!(protected.masked.contains("规范驱动开发"));
+    assert!(!protected.masked.contains("[[规范驱动开发]]"));
+    assert!(!protected.masked.contains("https://knovum.app/docs"));
+    assert!(!protected.masked.contains("https://example.com/spec"));
+    assert!(!protected.masked.contains("[C1, C2]"));
+    let (restored, missing) = restore_protected_segment(&protected.masked, &protected.placeholders);
+    assert!(missing.is_empty());
+    assert_eq!(restored, source);
+}
+
+#[test]
+fn preserves_source_node_format_for_rendered_files_and_markdown_documents() {
+    assert_eq!(
+        output_format_for_source("file", &json!({ "fileName": "Spec.PDF" })),
+        Some(RenderDocumentFormat::Pdf)
+    );
+    assert_eq!(
+        output_format_for_source("file", &json!({ "fileName": "Report.docx" })),
+        Some(RenderDocumentFormat::Docx)
+    );
+    assert_eq!(
+        output_format_for_source("file", &json!({ "fileName": "Deck.pptx" })),
+        Some(RenderDocumentFormat::Pptx)
+    );
+    assert_eq!(
+        output_format_for_source("file", &json!({ "assetPath": "/space/notes.txt" })),
+        Some(RenderDocumentFormat::Txt)
+    );
+    assert_eq!(
+        output_format_for_source("file", &json!({ "fileName": "Article.htm" })),
+        Some(RenderDocumentFormat::Html)
+    );
+    assert_eq!(
+        output_format_for_source("file", &json!({ "fileName": "README.md" })),
+        None
+    );
+    assert_eq!(output_format_for_source("markdown", &json!({})), None);
+    assert_eq!(output_format_for_source("note", &json!({})), None);
+    assert_eq!(output_format_for_source("website", &json!({})), None);
+}
+
+#[test]
+fn leaves_mermaid_markdown_fences_and_cjk_status_badges_translatable_while_protecting_code() {
+    let source = "\
+状态：`已完成` / `进行中` / `待评审`，保留 `A[Start] --> B[Result]` 与 `print(\"你好\")`。
+
+```mermaid
+flowchart LR
+  subgraph 质量与安全
+    A[漏洞修复] --> B[法语站点]
+  end
+```
+
+```markdown
+### N. 事项名称
+- **状态**: 已完成
+```
+
+```rust
+let status = \"已完成\";
+```
+";
+    let protected = protect_markdown_segment(source);
+    assert!(protected.masked.contains("`已完成`"));
+    assert!(protected.masked.contains("`进行中`"));
+    assert!(protected.masked.contains("`待评审`"));
+    assert!(!protected.masked.contains("A[Start] --> B[Result]"));
+    assert!(!protected.masked.contains("print(\"你好\")"));
+    assert!(protected.masked.contains("质量与安全"));
+    assert!(protected.masked.contains("漏洞修复"));
+    assert!(protected.masked.contains("### N. 事项名称"));
+    assert!(!protected.masked.contains("let status ="));
+
+    let (restored, missing) = restore_protected_segment(&protected.masked, &protected.placeholders);
+    assert!(missing.is_empty());
+    assert_eq!(restored, source);
+}
+
+#[test]
+fn restores_placeholders_in_single_pass_without_reexpanding_literal_tokens() {
+    let source = "Keep `⟪KNT_1⟫` and `second()` distinct.";
+    let protected = protect_markdown_segment(source);
+    let (restored, missing) = restore_protected_segment(&protected.masked, &protected.placeholders);
+    assert!(missing.is_empty());
+    assert_eq!(restored, source);
 }

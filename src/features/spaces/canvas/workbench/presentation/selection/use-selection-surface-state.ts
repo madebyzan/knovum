@@ -8,7 +8,6 @@ import {
   NODE_SPEECH_OPERATIONS,
   type NodeSpeechOperation,
 } from "../../../../speech/shared/presentation/node-speech-operations";
-import { useNodeTranslationSessionStore } from "../../../../translation/translation-session-store";
 import { useNodeOperationGate } from "../../../host/use-node-operation-gate";
 
 /** Keeps selection controls attached to the owning capability interaction. */
@@ -18,7 +17,6 @@ export function useSelectionSurfaceState() {
   const nodeOperations = useNodeOperationGate();
   const imageEdit = useImageEditSessionStore();
   const imageRemoval = useImageRemovalSessionStore();
-  const translationSession = useNodeTranslationSessionStore();
   const angleNodeId = shallowRef<string>();
   const speechOperation = shallowRef<NodeSpeechOperation>();
   const compactEditor = computed(() =>
@@ -35,7 +33,6 @@ export function useSelectionSurfaceState() {
   const kind = computed(() => {
     const tool = imageEdit.active?.tool;
     if (speechOperation.value) return NODE_SPEECH_OPERATIONS[speechOperation.value].surface;
-    if (translationSession.nodeId) return "inspector";
     if (["adjust", "crop"].includes(tool ?? "") || angleNodeId.value) return "inspector";
     if (compactEditor.value) return "compact-editor";
     return tool ? "compact-editor" : "actions";
@@ -54,16 +51,6 @@ export function useSelectionSurfaceState() {
     [selectionKey, () => imageEdit.active?.tool, () => imageRemoval.active?.nodeId],
     () => (angleNodeId.value = undefined),
   );
-  watch([selectionKey, () => store.activeSpaceId], ([, nextSpaceId], [, previousSpaceId]) => {
-    speechOperation.value = undefined;
-    if (nextSpaceId !== previousSpaceId) {
-      translationSession.close();
-      return;
-    }
-    const selected = editorSession.selection.value.nodeIds;
-    if (translationSession.nodeId && (selected.length !== 1 || selected[0] !== translationSession.nodeId)) {
-      translationSession.close();
-    }
-  });
+  watch([selectionKey, () => store.activeSpaceId], () => (speechOperation.value = undefined));
   return { angleNodeId, speechOperation, selectionKey, kind, showActions };
 }

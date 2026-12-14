@@ -3,10 +3,11 @@ use std::collections::HashSet;
 use serde_json::Value;
 use sqlx::{Row, SqlitePool};
 
-use super::tiptap_markdown::tiptap_doc_to_markdown;
+use super::{output_format_for_source, tiptap_markdown::tiptap_doc_to_markdown};
 use crate::{
     foundation::app_error::AppError,
     spaces::{
+        actions::catalog::parameters::RenderDocumentFormat,
         db,
         enrichment::recognized_text::{self, RecognizedTextReading, RECOGNIZED_TEXT_ROLE},
     },
@@ -16,7 +17,7 @@ use crate::{
 /// Markdown and explicit preservation warnings for non-translatable or unextracted regions.
 #[derive(Clone, Debug)]
 pub(crate) struct ExtractedTranslationSource {
-    pub kind: String,
+    pub output_format: Option<RenderDocumentFormat>,
     pub title: String,
     pub markdown: String,
     pub inherited_citations: Value,
@@ -93,7 +94,7 @@ pub(crate) fn extract_from_payload(
         ));
     }
     Ok(ExtractedTranslationSource {
-        kind: kind.to_owned(),
+        output_format: output_format_for_source(kind, payload),
         title,
         markdown,
         inherited_citations,

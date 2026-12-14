@@ -142,13 +142,13 @@ fn build_pending_output_content(
             }
         }
         "translate-document" => {
-            let output_format: crate::spaces::actions::catalog::parameters::DocumentOutputFormat =
-                match parameters.get("outputFormat") {
-                    Some(value) => serde_json::from_value(value.clone())
-                        .map_err(crate::spaces::db::json_error)?,
-                    None => Default::default(),
-                };
-            match output_format.render_format() {
+            let render_format = inputs.nodes.first().and_then(|source| {
+                super::super::document_translation::output_format_for_source(
+                    &source.kind,
+                    &source.data,
+                )
+            });
+            match render_format {
                 None => PendingOutputContent {
                     kind: "markdown",
                     data: json!({

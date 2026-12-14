@@ -132,7 +132,6 @@ pub(crate) fn document_segment_input(
     segment: String,
     target_language: &str,
     source_language: Option<&str>,
-    preserve_target_language_segments: bool,
 ) -> AppResult<TaskInput> {
     let target_name = protocol::language_name(target_language)?;
     let source_clause = match source_language
@@ -145,21 +144,16 @@ pub(crate) fn document_segment_input(
         ),
         None => " Detect the source language automatically at block and span level.".to_owned(),
     };
-    let mixed_clause = if preserve_target_language_segments {
-        format!(
-            " If a paragraph, heading, or span is already written in {target_name}, keep it unchanged."
-        )
-    } else {
-        String::new()
-    };
     let system_prompt = format!(
-        "You are a faithful technical and editorial document translator. Translate the Markdown document segment into {target_name}.{source_clause}{mixed_clause} \
+        "You are a faithful technical and editorial document translator. Translate the Markdown document segment into {target_name}.{source_clause} \
+         If a paragraph, heading, or span is already written in {target_name}, keep it unchanged. \
          Rules:\n\
          1. Translate faithfully and completely. Do NOT summarize, omit, add commentary, or rewrite tone.\n\
-         2. Preserve exact Markdown structure: heading levels, lists, task lists, blockquotes, emphasis, footnotes, page boundary comments, and Markdown table columns/pipes/alignment rows.\n\
-         3. Preserve every placeholder token matching `⟪KNT_<digits>⟫` verbatim in its exact syntactic position (never translate, rename, duplicate, or drop a token).\n\
-         4. Never mutate numeric values, units, chart/table data values, formulas, file paths, identifiers, or literal constants. Translate only human-readable prose, headings, captions, alt text, and labels.\n\
-         5. Return ONLY the translated Markdown segment with no wrapping code fences or preamble."
+         2. Preserve exact Markdown structure: heading levels, lists, task lists, blockquotes, inline backticks, emphasis, footnotes, page boundary comments, and Markdown table columns/pipes/alignment rows.\n\
+         3. Inside `mermaid` fenced blocks, keep Mermaid directives, syntax, node IDs, and arrows intact while translating human-readable node, subgraph, and edge labels. Inside `markdown` or `text` fenced blocks, translate human-readable prose and templates while keeping the fence and formatting intact.\n\
+         4. Preserve every placeholder token matching `⟪KNT_<digits>⟫` verbatim in its exact syntactic position (never translate, rename, duplicate, or drop a token).\n\
+         5. Never mutate numeric values, units, chart/table data values, formulas, file paths, identifiers, or literal constants. Translate only human-readable prose, headings, captions, alt text, and labels.\n\
+         6. Return ONLY the translated Markdown segment with no wrapping code fences or preamble."
     );
     Ok(TaskInput {
         purpose: crate::ai::usage::UsagePurpose::Translation,

@@ -1,41 +1,7 @@
 {
   "action": "Traduci",
-  "title": "Traduci documento",
   "runTitle": "Traduci {title}",
-  "preserveMixedLanguage": "Mantieni il testo già nella lingua di destinazione",
-  "source": {
-    "label": "Origine",
-    "auto": "Rileva",
-    "autoDetected": "Auto ({language})"
-  },
-  "target": {
-    "label": "Destinazione"
-  },
-  "mode": {
-    "label": "Output",
-    "copy": "Copia tradotta",
-    "replace": "Sostituisci contenuto",
-    "copyAction": "Traduci"
-  },
-  "formats": {
-    "label": "Formato",
-    "markdown": "Nota Markdown",
-    "pdf": "Documento PDF",
-    "docx": "Documento Word"
-  },
-  "privacy": {
-    "local": "Locale ({provider}) — resta su questo dispositivo",
-    "cloud": "Cloud ({provider}) — inviato al provider"
-  },
-  "replace": {
-    "previewAction": "Anteprima traduzione",
-    "previewTitle": "Anteprima",
-    "confirmHint": "Controlla prima di sostituire. Puoi annullare subito dopo.",
-    "confirm": "Sostituisci contenuto",
-    "applied": "Contenuto sostituito con la traduzione"
-  },
   "errors": {
-    "noContent": "Questo elemento non contiene testo leggibile da tradurre.",
-    "unavailable": "Configura prima un modello di traduzione nelle Impostazioni."
+    "noContent": "Questo elemento non contiene testo leggibile da tradurre."
   }
 }

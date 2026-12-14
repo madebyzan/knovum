@@ -1,41 +1,7 @@
 {
   "action": "翻译",
-  "title": "翻译文档",
   "runTitle": "翻译 {title}",
-  "preserveMixedLanguage": "保留已是目标语言的内容",
-  "source": {
-    "label": "源语言",
-    "auto": "自动检测",
-    "autoDetected": "自动（{language}）"
-  },
-  "target": {
-    "label": "目标语言"
-  },
-  "mode": {
-    "label": "输出方式",
-    "copy": "创建译文副本",
-    "replace": "替换当前内容",
-    "copyAction": "开始翻译"
-  },
-  "formats": {
-    "label": "输出格式",
-    "markdown": "Markdown 笔记",
-    "pdf": "PDF 文档",
-    "docx": "Word 文档"
-  },
-  "privacy": {
-    "local": "本地（{provider}）— 仅在本机处理",
-    "cloud": "云端（{provider}）— 将发送至服务商"
-  },
-  "replace": {
-    "previewAction": "预览译文",
-    "previewTitle": "译文预览",
-    "confirmHint": "请先核对译文再替换，应用后可立即撤销。",
-    "confirm": "确认替换",
-    "applied": "已用译文替换内容"
-  },
   "errors": {
-    "noContent": "当前节点没有可翻译的文本内容。",
-    "unavailable": "请先在设置中配置翻译模型。"
+    "noContent": "当前节点没有可翻译的文本内容。"
   }
 }

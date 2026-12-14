@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { AiModelSettings } from "../../../../foundation/ai/schema/model-settings";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import {
-  classifyTranslationTargetPrivacy,
-  detectNodeSourceLanguage,
-  isTranslatableNode,
-  suggestTargetLanguage,
-  supportsInPlaceTranslationReplace,
-} from "../translatable-node";
+import { detectNodeSourceLanguage, isTranslatableNode, suggestTargetLanguage } from "../translatable-node";
 
 function makeNode(data: SpaceCanvasNode["data"]): SpaceCanvasNode {
   return {
@@ -22,8 +15,8 @@ function makeNode(data: SpaceCanvasNode["data"]): SpaceCanvasNode {
   } as unknown as SpaceCanvasNode;
 }
 
-describe("translatable-node classification and privacy disclosure", () => {
-  it("classifies document/prose nodes as translatable and limits in-place replacement to editable text", () => {
+describe("translatable-node classification and language ordering", () => {
+  it("classifies document and prose nodes as translatable while excluding media", () => {
     const md = makeNode({ kind: "markdown", title: "Spec", text: "Hello world" });
     const note = makeNode({ kind: "note", title: "Note", plainText: "Body", tiptapContent: { type: "doc" } });
     const pdf = makeNode({
@@ -41,16 +34,12 @@ describe("translatable-node classification and privacy disclosure", () => {
     } as SpaceCanvasNode["data"]);
 
     expect(isTranslatableNode(md)).toBe(true);
-    expect(supportsInPlaceTranslationReplace(md)).toBe(true);
     expect(isTranslatableNode(note)).toBe(true);
-    expect(supportsInPlaceTranslationReplace(note)).toBe(true);
     expect(isTranslatableNode(pdf)).toBe(true);
-    expect(supportsInPlaceTranslationReplace(pdf)).toBe(false);
     expect(isTranslatableNode(image)).toBe(false);
-    expect(supportsInPlaceTranslationReplace(image)).toBe(false);
   });
 
-  it("detects script language and suggests a distinct target language", () => {
+  it("detects script language and prioritizes a distinct target language first", () => {
     const zh = makeNode({
       kind: "markdown",
       title: "中文",
@@ -67,43 +56,5 @@ describe("translatable-node classification and privacy disclosure", () => {
     expect(suggestTargetLanguage("zh-CN", "zh-CN")).toBe("en");
     expect(suggestTargetLanguage("en", "zh-CN")).toBe("zh-CN");
     expect(suggestTargetLanguage("en", "en")).toBe("zh-CN");
-  });
-
-  it("distinguishes local loopback/Ollama models from cloud API connections", () => {
-    const settings = {
-      connections: [
-        { id: "c-ollama", provider: "ollama", name: "Local Ollama", baseUrl: "http://localhost:11434" },
-        {
-          id: "c-local-compat",
-          provider: "openai-compatible",
-          name: "vLLM",
-          baseUrl: "http://127.0.0.1:8000/v1",
-        },
-        { id: "c-cloud", provider: "openai", name: "OpenAI", baseUrl: "https://api.openai.com/v1" },
-      ],
-      defaults: {},
-    } as unknown as AiModelSettings;
-
-    expect(
-      classifyTranslationTargetPrivacy(settings, {
-        type: "model",
-        connectionId: "c-ollama",
-        modelId: "qwen3",
-      }).kind,
-    ).toBe("local");
-    expect(
-      classifyTranslationTargetPrivacy(settings, {
-        type: "model",
-        connectionId: "c-local-compat",
-        modelId: "qwen3",
-      }).kind,
-    ).toBe("local");
-    expect(
-      classifyTranslationTargetPrivacy(settings, {
-        type: "model",
-        connectionId: "c-cloud",
-        modelId: "gpt-4.1",
-      }).kind,
-    ).toBe("cloud");
   });
 });

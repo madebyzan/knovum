@@ -3,11 +3,9 @@ use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
 use super::{
-    segments::{
-        detect_source_language, protect_markdown_segment, restore_protected_segment,
-        split_markdown_segments,
-    },
+    chunking::{detect_source_language, split_markdown_segments},
     source_extract::ExtractedTranslationSource,
+    syntax_protection::{protect_markdown_segment, restore_protected_segment},
 };
 use crate::{
     ai::{
@@ -24,7 +22,6 @@ const MAX_CONCURRENT_CHUNKS: usize = 3;
 pub(crate) struct TranslationOptions<'a> {
     pub target_language: &'a str,
     pub source_language: Option<&'a str>,
-    pub preserve_target_language_segments: bool,
     pub explicit_title: Option<&'a str>,
 }
 
@@ -161,15 +158,7 @@ where
         ));
     };
 
-    let mut markdown = translated_segments.join("\n\n");
-    if !warnings.is_empty() && source.kind == "file" {
-        let notice = warnings
-            .iter()
-            .map(|warning| format!("> - {warning}"))
-            .collect::<Vec<_>>()
-            .join("\n");
-        markdown = format!("> [!NOTE]\n> Translation notes:\n{notice}\n\n{markdown}");
-    }
+    let markdown = translated_segments.join("\n\n");
 
     Ok(TranslatedDocument {
         detected_source_language,
@@ -246,7 +235,6 @@ async fn translate_segment_with_verification(
             masked.to_owned(),
             execution.options.target_language,
             execution.explicit_source,
-            execution.options.preserve_target_language_segments,
         )?;
         let completion = task_completion::complete_with_progress(
             execution.app,

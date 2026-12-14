@@ -1,41 +1,7 @@
 {
   "action": "Traduire",
-  "title": "Traduire le document",
   "runTitle": "Traduire {title}",
-  "preserveMixedLanguage": "Conserver le texte déjà dans la langue cible",
-  "source": {
-    "label": "Source",
-    "auto": "Détection auto",
-    "autoDetected": "Auto ({language})"
-  },
-  "target": {
-    "label": "Cible"
-  },
-  "mode": {
-    "label": "Sortie",
-    "copy": "Copie traduite",
-    "replace": "Remplacer le contenu",
-    "copyAction": "Traduire"
-  },
-  "formats": {
-    "label": "Format",
-    "markdown": "Note Markdown",
-    "pdf": "Document PDF",
-    "docx": "Document Word"
-  },
-  "privacy": {
-    "local": "Local ({provider}) — reste sur cet appareil",
-    "cloud": "Cloud ({provider}) — envoyé au fournisseur"
-  },
-  "replace": {
-    "previewAction": "Aperçu de la traduction",
-    "previewTitle": "Aperçu",
-    "confirmHint": "Vérifiez avant de remplacer. Vous pouvez annuler juste après.",
-    "confirm": "Remplacer le contenu",
-    "applied": "Contenu remplacé par la traduction"
-  },
   "errors": {
-    "noContent": "Cet élément ne contient aucun texte lisible à traduire.",
-    "unavailable": "Configurez d'abord un modèle de traduction dans les paramètres."
+    "noContent": "Cet élément ne contient aucun texte lisible à traduire."
   }
 }

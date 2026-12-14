@@ -134,20 +134,10 @@ pub(crate) struct TranslateDocumentParameters {
     #[serde(default)]
     #[schemars(length(min = 2, max = 16))]
     pub(crate) source_language: Option<String>,
-    /// Output format: editable Markdown (default) or a rendered document asset (`pdf`, `docx`, `pptx`, `txt`).
-    #[serde(default)]
-    pub(crate) output_format: DocumentOutputFormat,
-    /// Keep segments already in the target language untouched in mixed-language documents (default `true`).
-    #[serde(default = "default_preserve_target_language_segments")]
-    pub(crate) preserve_target_language_segments: bool,
     /// Optional explicit output title; when omitted, the source title is translated automatically.
     #[serde(default)]
     #[schemars(length(min = 1, max = 512))]
     pub(crate) title: Option<String>,
-}
-
-fn default_preserve_target_language_segments() -> bool {
-    true
 }
 
 #[derive(Deserialize, JsonSchema)]

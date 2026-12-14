@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Languages, RefreshCw } from "@lucide/vue";
+import { RefreshCw } from "@lucide/vue";
 import { computed, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -18,6 +18,7 @@ import {
   type NodeSpeechOperation,
 } from "../../../../speech/shared/presentation/node-speech-operations";
 import SpaceNodeSpeechActions from "../../../../speech/shared/presentation/SpaceNodeSpeechActions.vue";
+import SpaceNodeTranslationMenu from "../../../../translation/presentation/SpaceNodeTranslationMenu.vue";
 import SpaceCanvasActionTrigger from "../../../host/presentation/SpaceCanvasActionTrigger.vue";
 import SpaceCanvasVideoActions from "../SpaceCanvasVideoActions.vue";
 import SpaceCanvasCredentialActions from "./SpaceCanvasCredentialActions.vue";
@@ -49,7 +50,6 @@ const emit = defineEmits<{
   invokeDerivation: [actionId: CreationIntentId];
   beginSpeech: [operation: NodeSpeechOperation];
   separate: [model?: LocalModelId];
-  translate: [];
 }>();
 const { t } = useI18n();
 const { primary } = useNodePrimaryAction(toRef(props, "node"), props.actions);
@@ -98,14 +98,11 @@ const hasNodeTools = computed(
       :menu-item="menuItem"
       @invoke="primary.run"
     />
-    <SpaceCanvasActionTrigger
-      v-if="canTranslate"
-      data-operation="translate"
-      :label="t('spaces.translation.action')"
-      :icon="Languages"
+    <SpaceNodeTranslationMenu
+      v-if="canTranslate && node"
+      :node="node"
       :compact="compact"
-      :menu-item="menuItem"
-      @invoke="emit('translate')"
+      :submenu="menuItem"
     />
     <SpaceCanvasActionTrigger
       v-if="refreshAction"
