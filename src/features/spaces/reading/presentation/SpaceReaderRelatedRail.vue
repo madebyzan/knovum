@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { PanelLeftClose, PanelLeftOpen } from "@lucide/vue";
+import { ChevronLeft } from "@lucide/vue";
 import { nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
+import SpaceReaderRelatedDeckHandle from "./SpaceReaderRelatedDeckHandle.vue";
 import SpaceReaderRelatedPreview from "./SpaceReaderRelatedPreview.vue";
 import { useReaderRelatedRail } from "./use-reader-related-rail";
 
 const EDGE_FADE_THRESHOLD_PX = 4;
+const MAX_STAGGER_INDEX = 7;
+const DEAL_WINDOW_MS = 480;
 
 const props = defineProps<{
   nodeId: string | undefined;
@@ -19,9 +23,11 @@ const contentRef = useTemplateRef<HTMLDivElement>("content");
 
 const canScrollUp = shallowRef(false);
 const canScrollDown = shallowRef(false);
+const isDealing = shallowRef(false);
 
 let resizeObserver: ResizeObserver | undefined;
 let edgeSyncFrame: number | undefined;
+let dealTimer: ReturnType<typeof setTimeout> | undefined;
 
 function readScrollEdges() {
   const el = scrollerRef.value;
@@ -80,7 +86,30 @@ watch(
   },
 );
 
+watch(
+  () => rail.collapsed.value,
+  (collapsed, wasCollapsed) => {
+    if (dealTimer !== undefined) {
+      clearTimeout(dealTimer);
+      dealTimer = undefined;
+    }
+    if (wasCollapsed && !collapsed) {
+      isDealing.value = true;
+      dealTimer = setTimeout(() => {
+        dealTimer = undefined;
+        isDealing.value = false;
+      }, DEAL_WINDOW_MS);
+    } else {
+      isDealing.value = false;
+    }
+  },
+);
+
 onBeforeUnmount(() => {
+  if (dealTimer !== undefined) {
+    clearTimeout(dealTimer);
+    dealTimer = undefined;
+  }
   cancelPendingEdgeSync();
   resizeObserver?.disconnect();
 });
@@ -92,42 +121,36 @@ onBeforeUnmount(() => {
     data-reader-context-rail
     class="relative flex h-full shrink-0 select-none"
   >
-    <!-- Smoothly sliding 136px editorial rail beside the canvas (fixed inner column prevents card reflow) -->
+    <!-- Slim 132px editorial drawer gliding organically from the reader seam -->
     <aside
       class="rail-drawer h-full overflow-hidden bg-surface-canvas"
       :class="
         rail.collapsed.value
           ? 'w-0 border-r-0 opacity-0'
-          : 'w-[136px] border-r border-stroke-divider opacity-100'
+          : 'w-[132px] border-r border-stroke-divider opacity-100'
       "
       :aria-hidden="rail.collapsed.value"
       :inert="rail.collapsed.value"
     >
-      <div
-        class="rail-drawer-inner flex h-full w-[136px] flex-col"
-        :class="rail.collapsed.value ? '-translate-x-3' : 'translate-x-0'"
-      >
-        <!-- Quiet editorial header aligned with canvas top-4 rhythm, zero heavy chrome bar -->
-        <div class="flex shrink-0 items-center justify-between px-2.5 pt-4 pb-2">
-          <div class="flex min-w-0 items-center gap-1.5">
-            <span class="truncate text-caption font-medium tracking-[-0.01em] text-fg-secondary">
-              {{ t("spaces.inspector.reader.contextRelated") }}
-            </span>
-            <span
-              class="inline-flex h-[17px] min-w-[17px] shrink-0 items-center justify-center rounded-full bg-surface-control px-1.5 text-[10px] font-medium text-fg-tertiary tabular-nums"
+      <div class="flex h-full w-[132px] flex-col">
+        <!-- Quiet understated top row: no count, no heavy bar; close chevron nudges left toward seam -->
+        <div class="flex h-9 shrink-0 items-center justify-between px-2.5 pt-1">
+          <span class="truncate text-[11px] font-medium tracking-[0.02em] text-fg-tertiary">
+            {{ t("spaces.inspector.reader.contextRelated") }}
+          </span>
+          <UiTooltip :text="t('common.collapse')" side="right">
+            <button
+              type="button"
+              class="group/tuck grid size-6 shrink-0 cursor-pointer place-items-center rounded-md text-fg-tertiary transition-colors duration-150 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus active:bg-surface-control-pressed"
+              :aria-label="t('common.collapse')"
+              @click="rail.collapsed.value = true"
             >
-              {{ rail.totalCount.value }}
-            </span>
-          </div>
-          <button
-            type="button"
-            class="grid size-6 shrink-0 cursor-pointer place-items-center rounded-md text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus active:bg-surface-control-pressed"
-            :aria-label="t('common.collapse')"
-            :title="t('common.collapse')"
-            @click="rail.collapsed.value = true"
-          >
-            <PanelLeftClose class="size-3.5" :stroke-width="1.6" />
-          </button>
+              <ChevronLeft
+                class="size-3.5 transition-[translate] duration-220 ease-standard group-hover/tuck:-translate-x-0.5"
+                :stroke-width="1.65"
+              />
+            </button>
+          </UiTooltip>
         </div>
 
         <div class="relative flex min-h-0 flex-1 flex-col">
@@ -138,87 +161,100 @@ onBeforeUnmount(() => {
           />
           <div
             ref="scroller"
-            class="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain px-2 pt-1 pb-5 [&::-webkit-scrollbar]:hidden"
+            class="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain px-2 pt-0.5 pb-6 [&::-webkit-scrollbar]:hidden"
             @scroll.passive="scheduleScrollEdgeSync"
             @wheel.stop
           >
-            <div ref="content" class="flex flex-col gap-2">
-              <SpaceReaderRelatedPreview
-                v-for="preview in rail.relatedNodes.value"
+            <div ref="content" class="rail-list flex flex-col gap-2">
+              <div
+                v-for="(preview, index) in rail.relatedNodes.value"
                 :key="preview.id"
-                :preview="preview"
-                @open="rail.openRelatedNode(preview, $event)"
-                @locate="rail.locateRelatedNode(preview.node.id)"
-              />
+                class="rail-item"
+                :class="[
+                  rail.collapsed.value ? 'rail-item-tucked' : 'rail-item-dealt',
+                  isDealing && 'rail-item-dealing',
+                ]"
+                :style="{ '--rail-delay': `${Math.min(index, MAX_STAGGER_INDEX) * 26}ms` }"
+              >
+                <SpaceReaderRelatedPreview
+                  :preview="preview"
+                  @open="rail.openRelatedNode(preview, $event)"
+                  @locate="rail.locateRelatedNode(preview.node.id)"
+                />
+              </div>
             </div>
           </div>
           <div
             aria-hidden="true"
-            class="rail-scroll-fade rail-scroll-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 z-10 h-8"
+            class="rail-scroll-fade rail-scroll-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 z-10 h-9"
             :class="canScrollDown ? 'opacity-100' : 'opacity-0'"
           />
         </div>
       </div>
     </aside>
 
-    <!-- Collapsed trigger matching Knovum's top-4 canvas toolbar language (exact height, concentric radius, zero heavy shadow) -->
-    <div
-      class="rail-collapsed-trigger absolute top-4 left-4 z-20 flex h-(--knovum-control-height-lg) items-center rounded-panel border border-stroke-strong bg-surface-overlay p-[3px]"
-      :class="
-        rail.collapsed.value
-          ? 'pointer-events-auto translate-x-0 scale-100 opacity-100'
-          : 'pointer-events-none -translate-x-2 scale-95 opacity-0'
-      "
-      :aria-hidden="!rail.collapsed.value"
-    >
-      <button
-        type="button"
-        class="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-md px-2 text-label font-medium text-fg-secondary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus active:bg-surface-control-pressed"
-        :tabindex="rail.collapsed.value ? 0 : -1"
-        :aria-label="t('spaces.knowledge.related.title')"
-        :title="t('spaces.knowledge.related.title')"
-        @click="rail.collapsed.value = false"
-      >
-        <PanelLeftOpen class="size-3.5 shrink-0" :stroke-width="1.6" />
-        <span class="whitespace-nowrap">{{ t("spaces.inspector.reader.contextRelated") }}</span>
-        <span
-          class="inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-surface-control px-1.5 text-[10px] font-medium text-fg-tertiary tabular-nums"
-        >
-          {{ rail.totalCount.value }}
-        </span>
-      </button>
-    </div>
+    <!-- Mid-seam fanned playing-card deck handle when collapsed -->
+    <SpaceReaderRelatedDeckHandle
+      :previews="rail.relatedNodes.value"
+      :visible="rail.collapsed.value"
+      @open="rail.collapsed.value = false"
+    />
   </div>
 </template>
 
 <style scoped>
 .rail-drawer {
   transition:
-    width 260ms var(--knovum-panel-motion-easing),
-    opacity 200ms var(--knovum-panel-motion-easing);
+    width 320ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 220ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.rail-drawer-inner {
-  transition: translate 260ms var(--knovum-panel-motion-easing);
-}
-
-.rail-collapsed-trigger {
-  transform-origin: top left;
+/* Staggered card-deal glide on open + instant 0ms-delay spotlight focus at rest */
+.rail-item {
   transition:
-    opacity 190ms var(--knovum-panel-motion-easing),
-    translate 210ms var(--knovum-panel-motion-easing),
-    scale 190ms var(--knovum-panel-motion-easing);
+    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    translate 360ms cubic-bezier(0.16, 1, 0.3, 1),
+    scale 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rail-item-dealt {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  transition-delay: 0ms;
+}
+
+.rail-item-dealt.rail-item-dealing {
+  transition-delay: var(--rail-delay, 0ms);
+}
+
+.rail-item-tucked {
+  opacity: 0;
+  translate: -12px 0;
+  scale: 0.96;
+  transition-delay: 0ms;
+}
+
+/* Spotlight focus: hovering any card gently softens its neighbors so attention locks naturally */
+.rail-list:hover .rail-item-dealt:not(:hover) {
+  opacity: 0.64;
+  transition-delay: 0ms;
+}
+
+.rail-list:hover .rail-item-dealt:hover {
+  opacity: 1;
+  transition-delay: 0ms;
 }
 
 .rail-scroll-fade {
-  transition: opacity 160ms var(--ease-standard);
+  transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .rail-scroll-fade-top {
   background: linear-gradient(
     to bottom,
     var(--color-surface-canvas) 0%,
-    color-mix(in oklch, var(--color-surface-canvas) 72%, transparent) 55%,
+    color-mix(in oklch, var(--color-surface-canvas) 74%, transparent) 52%,
     transparent 100%
   );
 }
@@ -227,15 +263,14 @@ onBeforeUnmount(() => {
   background: linear-gradient(
     to top,
     var(--color-surface-canvas) 0%,
-    color-mix(in oklch, var(--color-surface-canvas) 80%, transparent) 48%,
+    color-mix(in oklch, var(--color-surface-canvas) 84%, transparent) 46%,
     transparent 100%
   );
 }
 
 @media (prefers-reduced-motion: reduce) {
   .rail-drawer,
-  .rail-drawer-inner,
-  .rail-collapsed-trigger,
+  .rail-item,
   .rail-scroll-fade {
     transition: none;
   }
