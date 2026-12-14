@@ -27,11 +27,11 @@ export interface PdfRegionRenderPlan {
 
 /** PDF.js base coordinates are in 72pt units while CSS pixels are 96 DPI. */
 const CSS_TO_PDF_SCALE = 96 / 72;
-const MIN_CAPTURE_SCALE = 3.0;
+const MIN_CAPTURE_SCALE = 4.0;
 const MAX_CAPTURE_SCALE = 6.0;
-const TARGET_SMALL_CROP_LONG_EDGE_PX = 1200;
+const TARGET_SMALL_CROP_LONG_EDGE_PX = 1800;
 const MAX_CAPTURE_EDGE_PX = 4096;
-const MAX_CAPTURE_PIXELS = 8_000_000;
+const MAX_CAPTURE_PIXELS = 12_000_000;
 
 /**
  * Computes an adaptive HiDPI PDF.js render scale and translated pixel crop box.

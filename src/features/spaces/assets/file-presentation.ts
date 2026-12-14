@@ -33,6 +33,13 @@ export function usesDocumentPreview(presentation: SpaceFilePresentation) {
   );
 }
 
+const BROWSER_NATIVE_IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "webp", "gif", "avif", "svg", "bmp"]);
+
+/** Whether WKWebView/Chromium decodes `name` natively without needing an OS thumbnail fallback. */
+export function isBrowserNativeImage(name: string): boolean {
+  return BROWSER_NATIVE_IMAGE_EXTENSIONS.has(fileExtension(name));
+}
+
 /** The bytes the in-app reader opens, for a node that holds a PDF. */
 export function pdfDocumentPath(payload: SpaceNodePayload): string | undefined {
   return payload.kind === "file" && classifyFilePresentation(payload.fileName) === "pdf"

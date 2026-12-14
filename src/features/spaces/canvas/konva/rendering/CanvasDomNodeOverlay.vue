@@ -27,7 +27,10 @@ const style = computed(() => ({
   height: `${effectiveFrame.value.height}px`,
   zIndex: props.sceneNode.paintOrder,
   opacity: props.opacity,
-  transform: `translate(${effectiveFrame.value.x}px, ${effectiveFrame.value.y}px) rotate(${effectiveFrame.value.rotation}deg)`,
+  transform:
+    effectiveFrame.value.rotation === 0
+      ? `translate(${effectiveFrame.value.x}px, ${effectiveFrame.value.y}px)`
+      : `translate(${effectiveFrame.value.x}px, ${effectiveFrame.value.y}px) rotate(${effectiveFrame.value.rotation}deg)`,
   transformOrigin: "top left",
 }));
 </script>

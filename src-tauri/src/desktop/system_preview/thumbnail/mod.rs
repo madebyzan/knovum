@@ -81,7 +81,7 @@ fn save_pdf_cover(
 ) -> Result<(), String> {
     ensure_not_cancelled(cancellation)?;
     let renderer = PdfRenderer::open(source)?;
-    let raster = renderer.render_page(1)?;
+    let raster = renderer.render_cover_page(1)?;
     ensure_not_cancelled(cancellation)?;
     let partial = claim_output_paths(target, claim_path)?;
     let published = fs::write(&partial, &raster.bytes)

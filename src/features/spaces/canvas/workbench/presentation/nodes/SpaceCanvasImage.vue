@@ -4,6 +4,7 @@ import { clamp } from "es-toolkit";
 import { computed, inject, shallowRef, toRef, useTemplateRef, watch } from "vue";
 
 import { versionedMediaSource } from "../../../../../../foundation/media/media-element-source";
+import { isBrowserNativeImage } from "../../../../assets/file-presentation";
 import { useImageRemovalSessionStore } from "../../../../derivation/image-removal-session-store";
 import {
   displayedImageRect,
@@ -19,7 +20,7 @@ import SpaceCanvasImageSelectionOverlay from "../../../../image-editing/presenta
 import SpaceCanvasImageWorkOverlay from "../../../../image-editing/presentation/canvas/SpaceCanvasImageWorkOverlay.vue";
 import { useImageRemovalStrokes } from "../../../../image-editing/presentation/canvas/use-image-removal-strokes";
 import { useCanvasImageRaster } from "../../../../image-editing/use-canvas-image-raster";
-import { imageEditOf, type ImageEdit } from "../../../../model/media/image-edit";
+import { imageEditOf, isIdentityImageEdit, type ImageEdit } from "../../../../model/media/image-edit";
 import type { SpaceImagePayload } from "../../../../model/nodes/node-payload";
 import { useCanvasImageSource } from "../../../host/presentation/nodes/use-canvas-image-source";
 import { canvasPreviewZoomKey } from "../../../konva/viewport-zoom";
@@ -33,18 +34,22 @@ const zoom = inject(canvasPreviewZoomKey)!;
 const session = useImageEditSessionStore();
 const dimensions = useImageSourceDimensionsStore();
 const removalSession = useImageRemovalSessionStore();
+const container = useTemplateRef<HTMLElement>("container");
 const canvas = useTemplateRef<HTMLCanvasElement>("canvas");
 const size = shallowRef<ImageCanvasSize>({ width: 1, height: 1, pixelRatio: 1 });
-const source = computed(() =>
-  props.data.sourceRevision
-    ? versionedMediaSource(props.data.previewPath ?? props.data.assetPath, props.data.sourceRevision)
-    : undefined,
-);
+const source = computed(() => {
+  if (!props.data.sourceRevision) return undefined;
+  const candidate =
+    props.data.assetPath && isBrowserNativeImage(props.data.fileName ?? props.data.assetPath)
+      ? props.data.assetPath
+      : (props.data.previewPath ?? props.data.assetPath);
+  return versionedMediaSource(candidate, props.data.sourceRevision);
+});
 const { image, naturalSize, loadState } = useCanvasImageSource(source, {
   onReady: (loaded) => {
     if (props.data.sourceRevision)
       dimensions.set(props.id, props.data.sourceRevision, loaded.naturalWidth, loaded.naturalHeight);
-    raster.update();
+    if (!useNativeImage.value) raster.update();
   },
   onReset: () => {
     dimensions.clear(props.id);
@@ -59,6 +64,13 @@ const removing = computed(
 );
 const cropping = computed(
   () => props.interactive && session.active?.nodeId === props.id && session.active.tool === "crop",
+);
+const useNativeImage = computed(
+  () =>
+    !removing.value &&
+    !cropping.value &&
+    session.active?.nodeId !== props.id &&
+    isIdentityImageEdit(edit.value),
 );
 const previewEdit = computed<ImageEdit>(() =>
   cropping.value
@@ -82,29 +94,43 @@ const removal = useImageRemovalStrokes({
   redraw: draw,
 });
 const quantizedPixelRatio = computed(() => {
-  const maxRatio = clamp(Math.ceil((window.devicePixelRatio || 1) * 2), 4, 6);
+  const maxRatio = clamp(Math.ceil((window.devicePixelRatio || 1) * 3), 4, 6);
   return clamp(Math.round((window.devicePixelRatio || 1) * zoom.value * 4) / 4, 0.25, maxRatio);
 });
-useResizeObserver(canvas, ([entry]) => {
+useResizeObserver(container, ([entry]) => {
   const box = entry?.contentRect;
   if (!box) return;
   size.value = { width: box.width, height: box.height, pixelRatio: quantizedPixelRatio.value };
-  raster.update();
+  if (!useNativeImage.value) raster.update();
 });
 const raster = useCanvasImageRaster({
   image,
   size: () => size.value,
   edit: () => previewEdit.value,
-  ready: () => loadState.value === "ready",
+  ready: () => loadState.value === "ready" && !useNativeImage.value,
   active: () => session.active?.nodeId === props.id,
   paint: draw,
 });
 watch(source, () => raster.clear());
-watch(previewEdit, () => raster.update(), { deep: true });
+watch(
+  useNativeImage,
+  (native) => {
+    if (native) raster.clear();
+    else raster.update();
+  },
+  { flush: "post" },
+);
+watch(
+  previewEdit,
+  () => {
+    if (!useNativeImage.value) raster.update();
+  },
+  { deep: true },
+);
 watch(quantizedPixelRatio, (nextRatio) => {
   if (size.value.pixelRatio === nextRatio) return;
   size.value = { ...size.value, pixelRatio: nextRatio };
-  raster.update();
+  if (!useNativeImage.value) raster.update();
 });
 function draw() {
   const context = canvas.value?.getContext("2d");
@@ -116,14 +142,26 @@ function draw() {
   removal.drawOverlay(context, rect, bitmap.width / size.value.width, removalSession.active?.strokes ?? []);
 }
 watch(() => (removalSession.active?.nodeId === props.id ? removalSession.active.strokes : undefined), draw);
-const imagePainted = computed(
-  () => loadState.value === "ready" && Boolean(raster.bitmap.value) && !raster.error.value,
+const imagePainted = computed(() =>
+  useNativeImage.value
+    ? loadState.value === "ready"
+    : loadState.value === "ready" && Boolean(raster.bitmap.value) && !raster.error.value,
 );
 </script>
 
 <template>
-  <div class="relative min-h-0 w-full flex-1">
+  <div ref="container" class="relative min-h-0 w-full flex-1">
+    <img
+      v-if="useNativeImage && source"
+      :src="source"
+      :alt="data.title"
+      draggable="false"
+      decoding="async"
+      class="pointer-events-none absolute inset-0 size-full object-contain transition-opacity duration-220 ease-out motion-reduce:transition-none"
+      :class="imagePainted ? 'opacity-100' : 'opacity-0'"
+    />
     <canvas
+      v-else
       ref="canvas"
       class="absolute inset-0 size-full transition-opacity duration-220 ease-out motion-reduce:transition-none"
       :class="[
@@ -148,7 +186,7 @@ const imagePainted = computed(
       :id="id"
       :data="data"
       :load-state="loadState"
-      :raster-ready="Boolean(raster.bitmap.value)"
+      :raster-ready="imagePainted"
       :raster-error="Boolean(raster.error.value)"
       :image-rect="imageRect"
     />

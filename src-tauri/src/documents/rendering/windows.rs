@@ -76,8 +76,9 @@ impl Renderer {
         &self,
         page_number: u32,
         region: Option<crate::documents::pdf_input::PdfRegion>,
+        limits: super::PdfRenderLimits,
     ) -> Result<super::PdfRaster, Box<dyn std::error::Error>> {
-        render_document(&self.document, page_number, region)
+        render_document(&self.document, page_number, region, limits)
     }
 }
 
@@ -85,6 +86,7 @@ fn render_document(
     document: &PdfDocument,
     page_number: u32,
     region: Option<crate::documents::pdf_input::PdfRegion>,
+    limits: super::PdfRenderLimits,
 ) -> Result<super::PdfRaster, Box<dyn std::error::Error>> {
     let page = document.GetPage(page_number - 1)?;
     let _page = CloseOnDrop(page.cast()?);
@@ -93,7 +95,7 @@ fn render_document(
     const DIPS_PER_POINT: f64 = 96.0 / 72.0;
     let page_height = f64::from(size.Height) / DIPS_PER_POINT;
     let crop = super::viewport(f64::from(size.Width) / DIPS_PER_POINT, page_height, region)?;
-    let (width, height) = super::dimensions(crop.width, crop.height)?;
+    let (width, height) = super::dimensions(crop.width, crop.height, limits)?;
     let options = PdfPageRenderOptions::new()?;
     options.SetSourceRect(windows::Foundation::Rect {
         X: (crop.x * DIPS_PER_POINT) as f32,

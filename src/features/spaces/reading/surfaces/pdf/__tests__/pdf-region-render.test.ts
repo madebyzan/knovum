@@ -12,10 +12,10 @@ describe("resolvePdfRegionRenderPlan", () => {
       viewerScale: 1,
     });
 
-    expect(plan.scale).toBeGreaterThanOrEqual(3);
-    expect(plan.width).toBeGreaterThanOrEqual(1800);
-    expect(plan.height).toBeGreaterThanOrEqual(2300);
-    expect(plan.width * plan.height).toBeLessThanOrEqual(8_000_000);
+    expect(plan.scale).toBeGreaterThanOrEqual(4);
+    expect(plan.width).toBeGreaterThanOrEqual(2400);
+    expect(plan.height).toBeGreaterThanOrEqual(3100);
+    expect(plan.width * plan.height).toBeLessThanOrEqual(12_000_000);
     expect(plan.offsetX).toBe(0);
     expect(plan.offsetY).toBe(0);
   });
@@ -67,7 +67,7 @@ describe("resolvePdfRegionRenderPlan", () => {
 
     expect(plan.width).toBeLessThanOrEqual(4096);
     expect(plan.height).toBeLessThanOrEqual(4096);
-    expect(plan.width * plan.height).toBeLessThanOrEqual(8_000_000);
+    expect(plan.width * plan.height).toBeLessThanOrEqual(12_000_000);
   });
 });
 

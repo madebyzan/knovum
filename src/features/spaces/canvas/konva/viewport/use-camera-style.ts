@@ -8,7 +8,13 @@ import type { CanvasCamera } from "./canvas-camera";
  * stay screen-sized inside it.
  */
 export function worldTransform({ x, y, zoom }: CanvasViewport): Record<string, string> {
-  return { transform: `translate(${x}px, ${y}px) scale(${zoom})`, "--canvas-zoom": String(zoom) };
+  const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
+  const snappedX = Math.round(x * dpr) / dpr;
+  const snappedY = Math.round(y * dpr) / dpr;
+  return {
+    transform: `translate(${snappedX}px, ${snappedY}px) scale(${zoom})`,
+    "--canvas-zoom": String(zoom),
+  };
 }
 
 /**

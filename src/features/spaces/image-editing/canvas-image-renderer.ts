@@ -45,6 +45,8 @@ export function renderEditedImage(
     edit.rotation,
   );
   const scale = Math.min(width / rotatedWidth, height / rotatedHeight);
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = "high";
   context.translate(width / 2, height / 2);
   context.scale(edit.flipHorizontal ? -scale : scale, edit.flipVertical ? -scale : scale);
   context.rotate((edit.rotation * Math.PI) / 180);
