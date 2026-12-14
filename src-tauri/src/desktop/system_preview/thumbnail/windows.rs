@@ -14,9 +14,9 @@ use windows::{
     },
 };
 
-use super::ensure_not_cancelled;
+use super::{ensure_not_cancelled, THUMBNAIL_LONG_EDGE_PX};
 
-const LONG_EDGE: i32 = 1024;
+const LONG_EDGE: i32 = THUMBNAIL_LONG_EDGE_PX as i32;
 
 pub(super) fn save(
     source: &Path,

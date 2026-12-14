@@ -41,7 +41,7 @@ function forwardWheel(event: WheelEvent) {
     @keydown.stop
     @contextmenu.stop
   >
-    <div ref="world" class="absolute top-0 left-0 origin-top-left will-change-transform">
+    <div ref="world" class="absolute top-0 left-0 origin-top-left">
       <slot />
     </div>
     <slot name="screen" />

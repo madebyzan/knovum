@@ -22,6 +22,26 @@ pub(crate) struct PdfRenderer {
     inner: windows::Renderer,
 }
 
+#[derive(Clone, Copy, Debug)]
+pub(super) struct PdfRenderLimits {
+    pub(super) max_long_edge_px: f64,
+    pub(super) max_scale: f64,
+}
+
+impl PdfRenderLimits {
+    /// Balanced budget for multi-page OCR and embedded visual extraction.
+    const EXTRACTION: Self = Self {
+        max_long_edge_px: 2048.0,
+        max_scale: 2.0,
+    };
+
+    /// HiDPI budget for single-page PDF canvas cover thumbnails on Retina displays.
+    const COVER: Self = Self {
+        max_long_edge_px: 3072.0,
+        max_scale: 4.0,
+    };
+}
+
 impl PdfRenderer {
     pub(crate) fn open(source: &Path) -> Result<Self, String> {
         #[cfg(target_os = "macos")]
@@ -68,22 +88,35 @@ impl PdfRenderer {
     }
 
     pub(crate) fn render(&self, input: &PdfInput) -> Result<PdfRaster, String> {
-        let page = input.page();
+        self.render_region(input.page(), input.region(), PdfRenderLimits::EXTRACTION)
+    }
+
+    pub(crate) fn render_cover_page(&self, page: u32) -> Result<PdfRaster, String> {
+        self.render_region(page, None, PdfRenderLimits::COVER)
+    }
+
+    fn render_region(
+        &self,
+        page: u32,
+        region: Option<PdfRegion>,
+        limits: PdfRenderLimits,
+    ) -> Result<PdfRaster, String> {
         if page == 0 {
             return Err("PDF page numbers start at one".into());
         }
         #[cfg(target_os = "macos")]
         {
-            self.inner.render(page, input.region())
+            self.inner.render(page, region, limits)
         }
         #[cfg(target_os = "windows")]
         {
             self.inner
-                .render(page, input.region())
+                .render(page, region, limits)
                 .map_err(|error| format!("Windows PDF rendering failed: {error}"))
         }
         #[cfg(not(any(target_os = "macos", target_os = "windows")))]
         {
+            let _ = (region, limits);
             Err("Native PDF processing is not supported on this platform".into())
         }
     }
@@ -115,13 +148,16 @@ fn viewport(width: f64, height: f64, region: Option<PdfRegion>) -> Result<PdfReg
     Ok(clipped)
 }
 
-fn dimensions(width: f64, height: f64) -> Result<(u32, u32), String> {
+fn dimensions(width: f64, height: f64, limits: PdfRenderLimits) -> Result<(u32, u32), String> {
     if !width.is_finite() || !height.is_finite() || width <= 0.0 || height <= 0.0 {
         return Err("PDF page dimensions are invalid".into());
     }
-    let scale = (2048.0 / width.max(height)).min(2.0);
+    let scale = (limits.max_long_edge_px / width.max(height)).min(limits.max_scale);
     Ok((
         (width * scale).ceil().max(1.0) as u32,
         (height * scale).ceil().max(1.0) as u32,
     ))
 }
+
+#[cfg(test)]
+mod tests;

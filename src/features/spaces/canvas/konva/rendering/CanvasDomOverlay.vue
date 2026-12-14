@@ -52,8 +52,13 @@ useCameraStyle(props.camera, world, worldTransform);
     :inert="!interactionEnabled || !renderingEnabled"
     class="pointer-events-none absolute inset-0 z-[17] overflow-hidden select-none"
   >
-    <!-- The world transform is written from the camera frame, so panning never re-renders a node card. -->
-    <div ref="world" class="absolute top-0 left-0 origin-top-left will-change-transform">
+    <!--
+      The world transform is written from the camera frame so panning never re-renders a node card.
+      Deliberately omit `will-change-transform`: on macOS WKWebView, promoting a `scale(zoom)`
+      ancestor with `will-change: transform` freezes its CoreAnimation `contentsScale` at 1x and
+      bilinear-stretches high-DPI PDF covers, captured screenshots, and card text when zoomed in.
+    -->
+    <div ref="world" class="absolute top-0 left-0 origin-top-left">
       <CanvasDomNodeOverlay
         v-for="sceneNode in visibleNodes"
         :key="sceneNode.node.id"

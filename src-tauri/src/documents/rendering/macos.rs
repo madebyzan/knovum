@@ -1,7 +1,7 @@
 use objc2_core_foundation::{CFData, CFRetained, CGPoint, CGRect, CGSize, CFURL};
 use objc2_core_graphics::{
     CGBitmapContextCreate, CGColorSpace, CGContext, CGDataProvider, CGImageAlphaInfo,
-    CGImageByteOrderInfo, CGPDFBox, CGPDFDocument, CGPDFPage,
+    CGImageByteOrderInfo, CGInterpolationQuality, CGPDFBox, CGPDFDocument, CGPDFPage,
 };
 use std::{io::Cursor, path::Path};
 
@@ -37,8 +37,9 @@ impl Renderer {
         &self,
         page: u32,
         region: Option<crate::documents::pdf_input::PdfRegion>,
+        limits: super::PdfRenderLimits,
     ) -> Result<super::PdfRaster, String> {
-        render_document(&self.document, page, region)
+        render_document(&self.document, page, region, limits)
     }
 }
 
@@ -46,6 +47,7 @@ fn render_document(
     document: &CGPDFDocument,
     page: u32,
     region: Option<crate::documents::pdf_input::PdfRegion>,
+    limits: super::PdfRenderLimits,
 ) -> Result<super::PdfRaster, String> {
     let page =
         CGPDFDocument::page(Some(document), page as usize).ok_or("PDF page does not exist")?;
@@ -57,7 +59,7 @@ fn render_document(
         (bounds.size.width, bounds.size.height)
     };
     let crop = super::viewport(w, h, region)?;
-    let (width, height) = super::dimensions(crop.width, crop.height)?;
+    let (width, height) = super::dimensions(crop.width, crop.height, limits)?;
     let sx = f64::from(width) / crop.width;
     let sy = f64::from(height) / crop.height;
     let color =
@@ -80,6 +82,10 @@ fn render_document(
     // The drawing transform never scales up, so it only maps the box onto a page-sized rectangle,
     // applying the page's rotation and box origin; the raster scale is applied explicitly.
     let page_rect = CGRect::new(CGPoint::new(0.0, 0.0), CGSize::new(w, h));
+    CGContext::set_interpolation_quality(Some(&context), CGInterpolationQuality::High);
+    CGContext::set_should_antialias(Some(&context), true);
+    CGContext::set_allows_font_smoothing(Some(&context), true);
+    CGContext::set_should_smooth_fonts(Some(&context), true);
     CGContext::scale_ctm(Some(&context), sx, sy);
     CGContext::translate_ctm(Some(&context), -crop.x, -crop.y);
     CGContext::concat_ctm(

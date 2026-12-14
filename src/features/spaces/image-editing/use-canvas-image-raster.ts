@@ -7,6 +7,23 @@ import type { ImageEdit } from "../model/media/image-edit";
 import type { ImageCanvasSize } from "./canvas-image-renderer";
 import { useImageRenderWorker } from "./use-image-render-worker";
 
+const MAX_RASTER_PIXELS = 4_000_000;
+
+function nativeSourcePixelRatio(
+  image: HTMLImageElement,
+  width: number,
+  height: number,
+  edit: ImageEdit,
+): number {
+  const croppedWidth = image.naturalWidth * (edit.crop.width || 1);
+  const croppedHeight = image.naturalHeight * (edit.crop.height || 1);
+  if (croppedWidth <= 0 || croppedHeight <= 0) return Infinity;
+  const quarterTurn = Math.abs(edit.rotation) % 180 === 90;
+  const sourceWidth = quarterTurn ? croppedHeight : croppedWidth;
+  const sourceHeight = quarterTurn ? croppedWidth : croppedHeight;
+  return Math.max(sourceWidth / Math.max(1, width), sourceHeight / Math.max(1, height));
+}
+
 interface CanvasImageRasterOptions {
   image: HTMLImageElement;
   size: () => ImageCanvasSize;
@@ -45,13 +62,14 @@ export function useCanvasImageRaster(options: CanvasImageRasterOptions) {
     if (disposed || !options.ready()) return;
     const current = ++revision;
     const original = options.size();
+    const currentEdit = options.edit();
     const ratio = Math.min(
       original.pixelRatio,
-      Math.sqrt(2_000_000 / Math.max(1, original.width * original.height)),
+      Math.max(1, nativeSourcePixelRatio(options.image, original.width, original.height, currentEdit)),
+      Math.sqrt(MAX_RASTER_PIXELS / Math.max(1, original.width * original.height)),
       draft ? 512 / Math.max(original.width, original.height, 1) : Infinity,
     );
     const size = { ...original, pixelRatio: ratio };
-    const currentEdit = options.edit();
     const edit: ImageEdit = {
       ...currentEdit,
       crop: { ...currentEdit.crop },

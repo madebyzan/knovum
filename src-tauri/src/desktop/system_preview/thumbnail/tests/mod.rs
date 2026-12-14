@@ -52,6 +52,33 @@ fn formats_with_product_owned_presentations_are_skipped() {
 }
 
 #[test]
+fn pdf_detection_is_case_insensitive_and_scoped_to_pdf_extension() {
+    assert!(super::is_pdf(Path::new("/docs/paper.pdf")));
+    assert!(super::is_pdf(Path::new("/docs/SLIDES.PDF")));
+    assert!(!super::is_pdf(Path::new("/docs/report.docx")));
+    assert!(!super::is_pdf(Path::new("/docs/pdf")));
+}
+
+#[test]
+fn cancelled_pdf_cover_stops_before_claiming_output_paths() {
+    let cancellation = tokio_util::sync::CancellationToken::new();
+    cancellation.cancel();
+    let mut claimed = false;
+    let error = super::save_pdf_cover(
+        Path::new("/nonexistent/paper.pdf"),
+        Path::new("/managed/preview.png"),
+        &cancellation,
+        &mut |_| {
+            claimed = true;
+            Ok(())
+        },
+    )
+    .unwrap_err();
+    assert_eq!(error, "SYSTEM_PREVIEW_CANCELLED");
+    assert!(!claimed);
+}
+
+#[test]
 fn credentials_are_never_rendered_into_thumbnails() {
     let names = [
         ".env",

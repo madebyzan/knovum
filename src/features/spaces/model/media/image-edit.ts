@@ -45,6 +45,20 @@ export function imageEditOf(data: SpaceImagePayload): ImageEdit {
   return data.imageEdit ?? defaultImageEdit();
 }
 
+/** True when an image carries no crop, rotation, flip, or tonal adjustments and can render directly. */
+export function isIdentityImageEdit(edit: ImageEdit): boolean {
+  return (
+    edit.rotation === 0 &&
+    !edit.flipHorizontal &&
+    !edit.flipVertical &&
+    edit.crop.x === 0 &&
+    edit.crop.y === 0 &&
+    edit.crop.width === 1 &&
+    edit.crop.height === 1 &&
+    Object.values(edit.adjustments).every((value) => value === 0)
+  );
+}
+
 export function centeredCrop(sourceAspect: number, targetAspect: number): ImageCrop {
   if (sourceAspect > targetAspect) {
     const width = targetAspect / sourceAspect;
