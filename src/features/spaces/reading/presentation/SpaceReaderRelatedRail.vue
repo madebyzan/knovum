@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight } from "@lucide/vue";
+import { PanelLeftClose, PanelLeftOpen } from "@lucide/vue";
 import { nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -92,50 +92,53 @@ onBeforeUnmount(() => {
     data-reader-context-rail
     class="relative flex h-full shrink-0 select-none"
   >
-    <!-- Smoothly sliding docked 128px filmstrip drawer (fixed inner width prevents card squish) -->
+    <!-- Smoothly sliding 136px editorial rail beside the canvas (fixed inner column prevents card reflow) -->
     <aside
       class="rail-drawer h-full overflow-hidden bg-surface-canvas"
       :class="
         rail.collapsed.value
           ? 'w-0 border-r-0 opacity-0'
-          : 'w-[128px] border-r border-(--knovum-window-border-color) opacity-100'
+          : 'w-[136px] border-r border-stroke-divider opacity-100'
       "
       :aria-hidden="rail.collapsed.value"
       :inert="rail.collapsed.value"
     >
       <div
-        class="rail-drawer-inner flex h-full w-[128px] flex-col"
-        :class="rail.collapsed.value ? '-translate-x-2' : 'translate-x-0'"
+        class="rail-drawer-inner flex h-full w-[136px] flex-col"
+        :class="rail.collapsed.value ? '-translate-x-3' : 'translate-x-0'"
       >
-        <div class="flex shrink-0 items-center justify-between px-2.5 pt-2.5 pb-1">
-          <div class="flex min-w-0 items-baseline gap-1">
-            <span class="truncate text-[11px] font-medium text-fg-tertiary">
+        <!-- Quiet editorial header aligned with canvas top-4 rhythm, zero heavy chrome bar -->
+        <div class="flex shrink-0 items-center justify-between px-2.5 pt-4 pb-2">
+          <div class="flex min-w-0 items-center gap-1.5">
+            <span class="truncate text-caption font-medium tracking-[-0.01em] text-fg-secondary">
               {{ t("spaces.inspector.reader.contextRelated") }}
             </span>
-            <span class="shrink-0 text-[10px] text-fg-tertiary/80 tabular-nums">
+            <span
+              class="inline-flex h-[17px] min-w-[17px] shrink-0 items-center justify-center rounded-full bg-surface-control px-1.5 text-[10px] font-medium text-fg-tertiary tabular-nums"
+            >
               {{ rail.totalCount.value }}
             </span>
           </div>
           <button
             type="button"
-            class="grid size-5 shrink-0 cursor-pointer place-items-center rounded text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+            class="grid size-6 shrink-0 cursor-pointer place-items-center rounded-md text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus active:bg-surface-control-pressed"
             :aria-label="t('common.collapse')"
             :title="t('common.collapse')"
             @click="rail.collapsed.value = true"
           >
-            <ChevronLeft class="size-3" :stroke-width="1.75" />
+            <PanelLeftClose class="size-3.5" :stroke-width="1.6" />
           </button>
         </div>
 
         <div class="relative flex min-h-0 flex-1 flex-col">
           <div
             aria-hidden="true"
-            class="rail-scroll-fade rail-scroll-fade-top pointer-events-none absolute inset-x-0 top-0 z-10 h-4"
+            class="rail-scroll-fade rail-scroll-fade-top pointer-events-none absolute inset-x-0 top-0 z-10 h-5"
             :class="canScrollUp ? 'opacity-100' : 'opacity-0'"
           />
           <div
             ref="scroller"
-            class="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain px-2 pt-1 pb-4 [&::-webkit-scrollbar]:hidden"
+            class="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain px-2 pt-1 pb-5 [&::-webkit-scrollbar]:hidden"
             @scroll.passive="scheduleScrollEdgeSync"
             @wheel.stop
           >
@@ -151,70 +154,88 @@ onBeforeUnmount(() => {
           </div>
           <div
             aria-hidden="true"
-            class="rail-scroll-fade rail-scroll-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 z-10 h-6"
+            class="rail-scroll-fade rail-scroll-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 z-10 h-8"
             :class="canScrollDown ? 'opacity-100' : 'opacity-0'"
           />
         </div>
       </div>
     </aside>
 
-    <!-- Whisper-quiet flush seam pull-tab centered on the divider when collapsed -->
-    <button
-      type="button"
-      class="rail-seam-handle group absolute top-1/2 left-0 z-20 flex w-[22px] -translate-y-1/2 cursor-pointer flex-col items-center justify-center gap-1 rounded-r-md border border-l-0 border-stroke-default bg-surface-canvas py-2 text-fg-tertiary hover:border-stroke-strong hover:bg-surface-panel hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+    <!-- Collapsed trigger matching Knovum's top-4 canvas toolbar language (exact height, concentric radius, zero heavy shadow) -->
+    <div
+      class="rail-collapsed-trigger absolute top-4 left-4 z-20 flex h-(--knovum-control-height-lg) items-center rounded-panel border border-stroke-strong bg-surface-overlay p-[3px]"
       :class="
         rail.collapsed.value
-          ? 'pointer-events-auto translate-x-0 opacity-100'
-          : 'pointer-events-none -translate-x-1.5 opacity-0'
+          ? 'pointer-events-auto translate-x-0 scale-100 opacity-100'
+          : 'pointer-events-none -translate-x-2 scale-95 opacity-0'
       "
-      :tabindex="rail.collapsed.value ? 0 : -1"
       :aria-hidden="!rail.collapsed.value"
-      :aria-label="t('spaces.knowledge.related.title')"
-      :title="`${t('spaces.inspector.reader.contextRelated')} (${rail.totalCount.value})`"
-      @click="rail.collapsed.value = false"
     >
-      <ChevronRight class="size-3 shrink-0" :stroke-width="1.8" />
-      <span class="text-[9.5px] leading-none font-medium tabular-nums">{{ rail.totalCount.value }}</span>
-    </button>
+      <button
+        type="button"
+        class="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-md px-2 text-label font-medium text-fg-secondary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus active:bg-surface-control-pressed"
+        :tabindex="rail.collapsed.value ? 0 : -1"
+        :aria-label="t('spaces.knowledge.related.title')"
+        :title="t('spaces.knowledge.related.title')"
+        @click="rail.collapsed.value = false"
+      >
+        <PanelLeftOpen class="size-3.5 shrink-0" :stroke-width="1.6" />
+        <span class="whitespace-nowrap">{{ t("spaces.inspector.reader.contextRelated") }}</span>
+        <span
+          class="inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-surface-control px-1.5 text-[10px] font-medium text-fg-tertiary tabular-nums"
+        >
+          {{ rail.totalCount.value }}
+        </span>
+      </button>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .rail-drawer {
   transition:
-    width 240ms var(--knovum-panel-motion-easing),
-    opacity 180ms var(--knovum-panel-motion-easing);
+    width 260ms var(--knovum-panel-motion-easing),
+    opacity 200ms var(--knovum-panel-motion-easing);
 }
 
 .rail-drawer-inner {
-  transition: translate 240ms var(--knovum-panel-motion-easing);
+  transition: translate 260ms var(--knovum-panel-motion-easing);
 }
 
-.rail-seam-handle {
+.rail-collapsed-trigger {
+  transform-origin: top left;
   transition:
-    opacity 180ms var(--knovum-panel-motion-easing),
-    translate 180ms var(--knovum-panel-motion-easing),
-    background-color 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease;
+    opacity 190ms var(--knovum-panel-motion-easing),
+    translate 210ms var(--knovum-panel-motion-easing),
+    scale 190ms var(--knovum-panel-motion-easing);
 }
 
 .rail-scroll-fade {
-  transition: opacity 150ms ease;
+  transition: opacity 160ms var(--ease-standard);
 }
 
 .rail-scroll-fade-top {
-  background: linear-gradient(to bottom, var(--color-surface-canvas) 0%, transparent 100%);
+  background: linear-gradient(
+    to bottom,
+    var(--color-surface-canvas) 0%,
+    color-mix(in oklch, var(--color-surface-canvas) 72%, transparent) 55%,
+    transparent 100%
+  );
 }
 
 .rail-scroll-fade-bottom {
-  background: linear-gradient(to top, var(--color-surface-canvas) 0%, transparent 100%);
+  background: linear-gradient(
+    to top,
+    var(--color-surface-canvas) 0%,
+    color-mix(in oklch, var(--color-surface-canvas) 80%, transparent) 48%,
+    transparent 100%
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {
   .rail-drawer,
   .rail-drawer-inner,
-  .rail-seam-handle,
+  .rail-collapsed-trigger,
   .rail-scroll-fade {
     transition: none;
   }
