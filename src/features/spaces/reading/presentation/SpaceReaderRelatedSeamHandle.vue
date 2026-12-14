@@ -117,10 +117,7 @@ onBeforeUnmount(cancelMagnetFrame);
     @click="emit('toggle')"
   >
     <span class="seam-capsule inline-flex items-center justify-center overflow-hidden rounded-full">
-      <span
-        v-if="!props.collapsed"
-        class="seam-content inline-flex items-center text-fg-secondary"
-      >
+      <span v-if="!props.collapsed" class="seam-content inline-flex items-center text-fg-secondary">
         <ChevronLeft class="seam-chevron-left size-3.5" :stroke-width="2" />
       </span>
       <span

@@ -96,7 +96,7 @@ const usesPaperFrame = computed(() => !hasVisualMedia.value || isFileCover.value
         <!-- Crisp inset optical rim without dulling bright artwork -->
         <span
           aria-hidden="true"
-          class="pointer-events-none absolute inset-0 rounded-[10px] ring-1 ring-black/[0.08] ring-inset transition-shadow duration-240 ease-out group-focus-within:ring-black/[0.18] group-hover:ring-black/[0.18] dark:ring-white/[0.1] dark:group-focus-within:ring-white/[0.24] dark:group-hover:ring-white/[0.24]"
+          class="pointer-events-none absolute inset-0 rounded-[10px] ring-1 ring-black/[0.08] transition-shadow duration-240 ease-out ring-inset group-focus-within:ring-black/[0.18] group-hover:ring-black/[0.18] dark:ring-white/[0.1] dark:group-focus-within:ring-white/[0.24] dark:group-hover:ring-white/[0.24]"
         />
 
         <span

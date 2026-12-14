@@ -81,9 +81,7 @@ export type EditorialRelatedNodePreview =
 
 export type RelatedNodePreview = VisualRelatedNodePreview | EditorialRelatedNodePreview;
 
-export function isVisualRelatedNodePreview(
-  preview: RelatedNodePreview,
-): preview is VisualRelatedNodePreview {
+export function isVisualRelatedNodePreview(preview: RelatedNodePreview): preview is VisualRelatedNodePreview {
   return (
     preview.variant === "image" ||
     preview.variant === "video" ||
