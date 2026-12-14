@@ -61,14 +61,14 @@ const isFullBleedVisual = computed(
         />
         <span
           v-if="preview.variant === 'video'"
-          class="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded-[4px] bg-neutral-950/78 px-1.5 py-0.5 text-[9px] font-medium text-white/95 tabular-nums group-focus-within:opacity-0 group-hover:opacity-0"
+          class="pointer-events-none absolute right-1 bottom-1 inline-flex items-center gap-0.5 rounded-[3px] bg-black/58 px-1 py-px text-[8.5px] leading-[1.3] font-medium text-white/95 tabular-nums group-focus-within:opacity-0 group-hover:opacity-0"
         >
           <Play class="size-2 fill-current" />
           <span v-if="preview.durationLabel">{{ preview.durationLabel }}</span>
         </span>
         <span
           v-else-if="preview.variant === 'file-cover' && preview.pageCount"
-          class="pointer-events-none absolute right-1.5 bottom-1.5 rounded-[4px] bg-neutral-950/72 px-1.5 py-0.5 text-[9px] font-medium text-white/95 tabular-nums group-focus-within:opacity-0 group-hover:opacity-0"
+          class="pointer-events-none absolute right-1 bottom-1 rounded-[3px] bg-black/52 px-1 py-px text-[8.5px] leading-[1.3] font-medium text-white/95 tabular-nums group-focus-within:opacity-0 group-hover:opacity-0"
         >
           {{ preview.pageCount }}p
         </span>

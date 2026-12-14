@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, Layers2 } from "@lucide/vue";
+import { ChevronLeft, ChevronRight } from "@lucide/vue";
 import { nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import SpaceReaderRelatedPreview from "./SpaceReaderRelatedPreview.vue";
 import { useReaderRelatedRail } from "./use-reader-related-rail";
 
@@ -88,85 +87,118 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <template v-if="rail.hasRelatedNodes.value">
-    <!-- Collapsed seam tab: flush to top-left reader header datum, zero shadow, zero canvas space taken -->
-    <button
-      v-if="rail.collapsed.value"
-      type="button"
-      data-reader-context-rail
-      class="group absolute top-0 left-0 z-20 inline-flex h-(--knovum-titlebar-height) cursor-pointer items-center gap-1 rounded-br-lg border-r border-b border-(--knovum-window-border-color) bg-surface-panel px-2.5 text-caption font-medium text-fg-secondary transition-colors duration-120 select-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
-      :aria-label="t('spaces.knowledge.related.title')"
-      :title="t('spaces.knowledge.related.title')"
-      @click="rail.collapsed.value = false"
-    >
-      <Layers2 class="size-3.5 shrink-0 text-fg-tertiary group-hover:text-fg-primary" :stroke-width="1.65" />
-      <span class="tabular-nums">{{ rail.totalCount.value }}</span>
-      <ChevronRight
-        class="size-3 shrink-0 text-fg-tertiary group-hover:text-fg-primary"
-        :stroke-width="1.75"
-      />
-    </button>
-
-    <!-- Docked 132px filmstrip rail beside the canvas (never overlaps Konva <canvas>) -->
+  <div
+    v-if="rail.hasRelatedNodes.value"
+    data-reader-context-rail
+    class="relative flex h-full shrink-0 select-none"
+  >
+    <!-- Smoothly sliding docked 128px filmstrip drawer (fixed inner width prevents card squish) -->
     <aside
-      v-else
-      data-reader-context-rail
-      class="flex h-full w-[132px] shrink-0 flex-col border-r border-(--knovum-window-border-color) bg-surface-canvas select-none"
+      class="rail-drawer h-full overflow-hidden bg-surface-canvas"
+      :class="
+        rail.collapsed.value
+          ? 'w-0 border-r-0 opacity-0'
+          : 'w-[128px] border-r border-(--knovum-window-border-color) opacity-100'
+      "
+      :aria-hidden="rail.collapsed.value"
+      :inert="rail.collapsed.value"
     >
-      <header
-        class="flex h-(--knovum-titlebar-height) shrink-0 items-center justify-between gap-1 border-b border-(--knovum-window-border-color) bg-surface-panel px-2.5"
+      <div
+        class="rail-drawer-inner flex h-full w-[128px] flex-col"
+        :class="rail.collapsed.value ? '-translate-x-2' : 'translate-x-0'"
       >
-        <div class="flex min-w-0 items-baseline gap-1">
-          <span class="truncate text-caption font-medium text-fg-primary">
-            {{ t("spaces.inspector.reader.contextRelated") }}
-          </span>
-          <span class="shrink-0 text-caption-sm font-medium text-fg-tertiary tabular-nums">
-            {{ rail.totalCount.value }}
-          </span>
-        </div>
-        <UiIconButton
-          :label="t('common.collapse')"
-          size="sm"
-          class="size-6 shrink-0"
-          @click="rail.collapsed.value = true"
-        >
-          <ChevronLeft class="size-3.5" :stroke-width="1.65" />
-        </UiIconButton>
-      </header>
-
-      <div class="relative flex min-h-0 flex-1 flex-col">
-        <div
-          aria-hidden="true"
-          class="rail-scroll-fade rail-scroll-fade-top pointer-events-none absolute inset-x-0 top-0 z-10 h-4"
-          :class="canScrollUp ? 'opacity-100' : 'opacity-0'"
-        />
-        <div
-          ref="scroller"
-          class="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain px-2 py-2 [&::-webkit-scrollbar]:hidden"
-          @scroll.passive="scheduleScrollEdgeSync"
-          @wheel.stop
-        >
-          <div ref="content" class="flex flex-col gap-2">
-            <SpaceReaderRelatedPreview
-              v-for="preview in rail.relatedNodes.value"
-              :key="preview.id"
-              :preview="preview"
-              @open="rail.openRelatedNode(preview, $event)"
-              @locate="rail.locateRelatedNode(preview.node.id)"
-            />
+        <div class="flex shrink-0 items-center justify-between px-2.5 pt-2.5 pb-1">
+          <div class="flex min-w-0 items-baseline gap-1">
+            <span class="truncate text-[11px] font-medium text-fg-tertiary">
+              {{ t("spaces.inspector.reader.contextRelated") }}
+            </span>
+            <span class="shrink-0 text-[10px] text-fg-tertiary/80 tabular-nums">
+              {{ rail.totalCount.value }}
+            </span>
           </div>
+          <button
+            type="button"
+            class="grid size-5 shrink-0 cursor-pointer place-items-center rounded text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+            :aria-label="t('common.collapse')"
+            :title="t('common.collapse')"
+            @click="rail.collapsed.value = true"
+          >
+            <ChevronLeft class="size-3" :stroke-width="1.75" />
+          </button>
         </div>
-        <div
-          aria-hidden="true"
-          class="rail-scroll-fade rail-scroll-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 z-10 h-6"
-          :class="canScrollDown ? 'opacity-100' : 'opacity-0'"
-        />
+
+        <div class="relative flex min-h-0 flex-1 flex-col">
+          <div
+            aria-hidden="true"
+            class="rail-scroll-fade rail-scroll-fade-top pointer-events-none absolute inset-x-0 top-0 z-10 h-4"
+            :class="canScrollUp ? 'opacity-100' : 'opacity-0'"
+          />
+          <div
+            ref="scroller"
+            class="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain px-2 pt-1 pb-4 [&::-webkit-scrollbar]:hidden"
+            @scroll.passive="scheduleScrollEdgeSync"
+            @wheel.stop
+          >
+            <div ref="content" class="flex flex-col gap-2">
+              <SpaceReaderRelatedPreview
+                v-for="preview in rail.relatedNodes.value"
+                :key="preview.id"
+                :preview="preview"
+                @open="rail.openRelatedNode(preview, $event)"
+                @locate="rail.locateRelatedNode(preview.node.id)"
+              />
+            </div>
+          </div>
+          <div
+            aria-hidden="true"
+            class="rail-scroll-fade rail-scroll-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 z-10 h-6"
+            :class="canScrollDown ? 'opacity-100' : 'opacity-0'"
+          />
+        </div>
       </div>
     </aside>
-  </template>
+
+    <!-- Whisper-quiet flush seam pull-tab centered on the divider when collapsed -->
+    <button
+      type="button"
+      class="rail-seam-handle group absolute top-1/2 left-0 z-20 flex w-[22px] -translate-y-1/2 cursor-pointer flex-col items-center justify-center gap-1 rounded-r-md border border-l-0 border-stroke-default bg-surface-canvas py-2 text-fg-tertiary hover:border-stroke-strong hover:bg-surface-panel hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+      :class="
+        rail.collapsed.value
+          ? 'pointer-events-auto translate-x-0 opacity-100'
+          : 'pointer-events-none -translate-x-1.5 opacity-0'
+      "
+      :tabindex="rail.collapsed.value ? 0 : -1"
+      :aria-hidden="!rail.collapsed.value"
+      :aria-label="t('spaces.knowledge.related.title')"
+      :title="`${t('spaces.inspector.reader.contextRelated')} (${rail.totalCount.value})`"
+      @click="rail.collapsed.value = false"
+    >
+      <ChevronRight class="size-3 shrink-0" :stroke-width="1.8" />
+      <span class="text-[9.5px] leading-none font-medium tabular-nums">{{ rail.totalCount.value }}</span>
+    </button>
+  </div>
 </template>
 
 <style scoped>
+.rail-drawer {
+  transition:
+    width 240ms var(--knovum-panel-motion-easing),
+    opacity 180ms var(--knovum-panel-motion-easing);
+}
+
+.rail-drawer-inner {
+  transition: translate 240ms var(--knovum-panel-motion-easing);
+}
+
+.rail-seam-handle {
+  transition:
+    opacity 180ms var(--knovum-panel-motion-easing),
+    translate 180ms var(--knovum-panel-motion-easing),
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
 .rail-scroll-fade {
   transition: opacity 150ms ease;
 }
@@ -180,6 +212,9 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rail-drawer,
+  .rail-drawer-inner,
+  .rail-seam-handle,
   .rail-scroll-fade {
     transition: none;
   }

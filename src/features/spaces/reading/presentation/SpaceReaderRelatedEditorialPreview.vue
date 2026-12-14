@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AudioLines, Code2, FileText, Globe2 } from "@lucide/vue";
+import { AudioLines, Globe2 } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import type { EditorialRelatedNodePreview } from "../related-node-preview-projection";
@@ -83,13 +83,9 @@ const { t } = useI18n();
       </p>
     </div>
 
+    <!-- Pure content preview for documents, notes, and code: no redundant kind eyebrow -->
     <div v-else class="px-2 py-2">
-      <div class="mb-1 flex items-center gap-1 text-[9px] font-medium text-fg-tertiary">
-        <Code2 v-if="preview.excerptKind === 'code'" class="size-2.5 shrink-0" :stroke-width="1.8" />
-        <FileText v-else class="size-2.5 shrink-0" :stroke-width="1.75" />
-        <span class="truncate">{{ t(`spaces.nodeTypes.${preview.kind}`) }}</span>
-      </div>
-      <p class="line-clamp-2 text-[11px] leading-[1.35] font-medium tracking-[-0.01em] text-fg-primary">
+      <p class="line-clamp-2 text-[11px] leading-[1.36] font-medium tracking-[-0.01em] text-fg-primary">
         {{ preview.title }}
       </p>
       <p
@@ -98,7 +94,7 @@ const { t } = useI18n();
         :class="
           preview.excerptKind === 'code'
             ? 'rounded-[4px] border border-stroke-divider bg-surface-muted/85 px-1.5 py-1 font-mono text-[9px] leading-[1.38] text-fg-secondary'
-            : 'text-[9.5px] leading-[1.4] text-fg-secondary'
+            : 'text-[9.5px] leading-[1.42] text-fg-secondary'
         "
       >
         {{ preview.excerpt }}
