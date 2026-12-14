@@ -10,8 +10,6 @@ import { buildDefaultSourceReaderRequest, classifyReadableSource } from "../../s
 import { useSpaceStore } from "../../session/space-store";
 import { projectRelatedNodePreview, type RelatedNodePreview } from "../related-node-preview-projection";
 
-const MAX_PEEK_THUMBNAILS = 2;
-
 interface CachedRelatedPreview {
   readonly payload: SpaceCanvasNode["data"];
   readonly snippet: string | undefined;
@@ -79,18 +77,6 @@ export function useReaderRelatedRail(nodeId: MaybeRefOrGetter<string | undefined
     return nextPreviews;
   });
 
-  const peekThumbnails = computed<readonly string[]>(() => {
-    const thumbnails: string[] = [];
-    for (const preview of relatedNodes.value) {
-      if (preview.variant === "audio" || preview.variant === "document" || preview.variant === "website") {
-        continue;
-      }
-      thumbnails.push(preview.thumbnail);
-      if (thumbnails.length >= MAX_PEEK_THUMBNAILS) break;
-    }
-    return thumbnails;
-  });
-
   const totalCount = computed(() => relatedNodes.value.length);
   const hasRelatedNodes = computed(() => totalCount.value > 0);
 
@@ -109,7 +95,6 @@ export function useReaderRelatedRail(nodeId: MaybeRefOrGetter<string | undefined
   return {
     collapsed,
     relatedNodes,
-    peekThumbnails,
     totalCount,
     hasRelatedNodes,
     openRelatedNode,

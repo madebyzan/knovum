@@ -192,10 +192,12 @@ onMounted(() => void initialize());
             id="space-canvas"
             :order="2"
             :min-size="readerFocused ? 0 : referenceActive ? 16 : 32"
-            class="relative flex min-h-0 flex-col outline-none"
+            class="relative flex min-h-0 flex-row outline-none"
           >
-            <SpaceCanvas :rendering-enabled="canvasVisible" />
             <SpaceReaderRelatedRail v-if="relatedRailVisible" :node-id="store.readingTarget?.nodeId" />
+            <div class="relative flex min-h-0 min-w-0 flex-1 flex-col">
+              <SpaceCanvas :rendering-enabled="canvasVisible" />
+            </div>
             <div
               v-if="switchingSpace"
               class="absolute inset-0 z-30 grid place-items-center bg-surface-canvas/92"
