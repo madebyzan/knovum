@@ -88,6 +88,8 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         crate::spaces::actions::catalog::parameters::DocumentOutputFormat::export_all,
         crate::spaces::derivation::metadata_sources::DerivationSource::export_all,
         crate::spaces::derivation::grounded_document::metadata::GroundedDocumentMetadata::export_all,
+        crate::spaces::derivation::document_translation::preview::TranslateNodePreviewRequest::export_all,
+        crate::spaces::derivation::document_translation::preview::TranslateNodePreviewResponse::export_all,
         crate::spaces::derivation::visualization::metadata::VisualizationMetadata::export_all,
         crate::spaces::derivation::video_generation::metadata::GeneratedVideoMetadata::export_all,
         crate::spaces::knowledge::annotations::AnnotationKind::export_all,

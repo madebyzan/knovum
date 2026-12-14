@@ -21,50 +21,52 @@ function hasNonEmptyText(value: string | undefined): boolean {
 }
 
 type KindCapability<K extends SpaceNodeKind> = {
-  canTranslate: (data: Extract<SpaceNodePayload, { kind: K }>) => boolean;
-  sample: (data: Extract<SpaceNodePayload, { kind: K }>) => string;
+  canTranslate: (payload: Extract<SpaceNodePayload, { kind: K }>) => boolean;
+  sample: (payload: Extract<SpaceNodePayload, { kind: K }>) => string;
 };
 
 const TRANSLATABLE_BY_KIND: { [K in SpaceNodeKind]?: KindCapability<K> } = {
   markdown: {
-    canTranslate: (data) => hasNonEmptyText(data.text),
-    sample: (data) => data.text,
+    canTranslate: (payload) => hasNonEmptyText(payload.text),
+    sample: (payload) => payload.text,
   },
   note: {
-    canTranslate: (data) => hasNonEmptyText(data.plainText) || Boolean(data.tiptapContent?.content?.length),
-    sample: (data) => data.plainText,
+    canTranslate: (payload) =>
+      hasNonEmptyText(payload.plainText) || Boolean(payload.tiptapContent?.content?.length),
+    sample: (payload) => payload.plainText,
   },
   text: {
-    canTranslate: (data) => hasNonEmptyText(data.plainText) || Boolean(data.tiptapContent?.content?.length),
-    sample: (data) => data.plainText,
+    canTranslate: (payload) =>
+      hasNonEmptyText(payload.plainText) || Boolean(payload.tiptapContent?.content?.length),
+    sample: (payload) => payload.plainText,
   },
   website: {
-    canTranslate: (data) =>
-      Boolean(data.websiteSections?.some((section) => hasNonEmptyText(section.text))) ||
-      hasNonEmptyText(data.contentPreview) ||
-      hasNonEmptyText(data.description),
-    sample: (data) =>
-      data.websiteSections?.map((section) => section.text).join(" ") ||
-      data.contentPreview ||
-      data.description ||
-      data.title,
+    canTranslate: (payload) =>
+      Boolean(payload.websiteSections?.some((section) => hasNonEmptyText(section.text))) ||
+      hasNonEmptyText(payload.contentPreview) ||
+      hasNonEmptyText(payload.description),
+    sample: (payload) =>
+      payload.websiteSections?.map((section) => section.text).join(" ") ||
+      payload.contentPreview ||
+      payload.description ||
+      payload.title,
   },
   file: {
-    canTranslate: (data) =>
-      !data.processingState &&
-      (hasNonEmptyText(data.extractedText) ||
-        hasNonEmptyText(data.previewText) ||
-        hasDerivableKnowledge(data)),
-    sample: (data) => data.extractedText || data.previewText || data.title,
+    canTranslate: (payload) =>
+      !payload.processingState &&
+      (hasNonEmptyText(payload.extractedText) ||
+        hasNonEmptyText(payload.previewText) ||
+        hasDerivableKnowledge(payload)),
+    sample: (payload) => payload.extractedText || payload.previewText || payload.title,
   },
   object: {
-    canTranslate: (data) => hasNonEmptyText(data.summary),
-    sample: (data) => data.summary || data.title,
+    canTranslate: (payload) => hasNonEmptyText(payload.summary),
+    sample: (payload) => payload.summary || payload.title,
   },
 };
 
-function capabilityFor(data: SpaceNodePayload): KindCapability<SpaceNodeKind> | undefined {
-  return TRANSLATABLE_BY_KIND[data.kind] as KindCapability<SpaceNodeKind> | undefined;
+function capabilityFor(payload: SpaceNodePayload): KindCapability<SpaceNodeKind> | undefined {
+  return TRANSLATABLE_BY_KIND[payload.kind] as KindCapability<SpaceNodeKind> | undefined;
 }
 
 /** Whether `node` carries translatable document or prose content. */

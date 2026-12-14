@@ -236,18 +236,35 @@ fn match_wikilink(source: &str, start: usize) -> Option<usize> {
 }
 
 fn match_citation_marker(bytes: &[u8], start: usize) -> Option<usize> {
-    if bytes.get(start) != Some(&b'[') || bytes.get(start + 1) != Some(&b'C') {
+    if bytes.get(start) != Some(&b'[') {
         return None;
     }
-    let mut pos = start + 2;
-    let digits_start = pos;
-    while pos < bytes.len() && bytes[pos].is_ascii_digit() {
+    let mut pos = start + 1;
+    let mut count = 0usize;
+    loop {
+        while pos < bytes.len() && bytes[pos] == b' ' {
+            pos += 1;
+        }
+        if bytes.get(pos) != Some(&b'C') {
+            return None;
+        }
         pos += 1;
-    }
-    if pos > digits_start && bytes.get(pos) == Some(&b']') {
-        Some(pos + 1)
-    } else {
-        None
+        let digits_start = pos;
+        while pos < bytes.len() && bytes[pos].is_ascii_digit() {
+            pos += 1;
+        }
+        if pos == digits_start {
+            return None;
+        }
+        count += 1;
+        while pos < bytes.len() && bytes[pos] == b' ' {
+            pos += 1;
+        }
+        match bytes.get(pos) {
+            Some(&b',') => pos += 1,
+            Some(&b']') if count > 0 => return Some(pos + 1),
+            _ => return None,
+        }
     }
 }
 

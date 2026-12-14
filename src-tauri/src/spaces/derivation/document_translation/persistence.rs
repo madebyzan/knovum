@@ -1,11 +1,13 @@
 use std::path::PathBuf;
 
 use serde_json::Value;
+use sqlx::{Sqlite, SqliteExecutor, Transaction};
 use tauri::{ipc::Channel, AppHandle};
 use tokio_util::sync::CancellationToken;
 
 use super::{engine, TranslateDocumentRequest, TranslatedDocumentOutput};
 use crate::{
+    ai::tasks::ExecutionSource,
     documents::generation::{document::DocumentSource, input::DocumentInput},
     foundation::app_error::AppError,
     spaces::{
@@ -88,54 +90,34 @@ async fn complete_markdown(
     let pool = db::pool(ctx.app).await?;
     let mut tx = db::begin_write(pool).await?;
     ctx.authority.require_active(&mut *tx).await?;
-    let raw: String = sqlx::query_scalar(
-        "SELECT n.data FROM spaces_knowledge_derivations d \
-         JOIN spaces_nodes n ON n.id=d.output_node_id \
-         WHERE d.id=$1 AND d.status='running'",
-    )
-    .bind(&ctx.request.id)
-    .fetch_optional(&mut *tx)
-    .await
-    .map_err(db::sql_error)?
-    .ok_or("Document translation derivation is no longer running")?;
-    source_inputs::pin(&mut tx, &ctx.request.space_id, &ctx.request.inputs).await?;
-    let now = crate::foundation::clock::unix_time_millis()?;
-    let mut data: Value = serde_json::from_str(&raw).map_err(db::json_error)?;
+    let mut payload = load_running_output_payload(&mut *tx, &ctx.request.id).await?;
     let (cleaned_markdown, has_citations) = grounding::prompt::retain_valid_citations(
         translated.markdown.trim(),
         ctx.inherited_citations,
     );
-    let object = data
+    let object = payload
         .as_object_mut()
-        .ok_or("Pending Markdown data is invalid")?;
-    object.insert("title".into(), translated.title.into());
+        .ok_or("Pending Markdown payload is invalid")?;
+    object.insert("title".into(), translated.title.as_str().into());
     object.insert("text".into(), cleaned_markdown.into());
     object.remove("derivationState");
-    revision::apply(&mut data).map_err(AppError::from)?;
-    validation::validate_node(&mut tx, &ctx.request.space_id, "markdown", &data).await?;
-    persist_output_node(&mut tx, &ctx.request.output_node_id, &data, now).await?;
-    let empty_citations = Value::Array(vec![]);
-    let stored_citations = if has_citations {
-        ctx.inherited_citations
-    } else {
-        &empty_citations
-    };
-    grounded_document::persistence::insert_grounded_row(
+    revision::apply(&mut payload).map_err(AppError::from)?;
+    let now = crate::foundation::clock::unix_time_millis()?;
+    settle_grounded_output(
         &mut tx,
-        &ctx.request.id,
-        stored_citations,
-        &translated.execution_source,
-        None,
+        ctx,
+        SettledOutput {
+            node_kind: "markdown",
+            payload: &payload,
+            has_citations,
+            markdown_source: None,
+            execution_source: &translated.execution_source,
+            now,
+        },
     )
     .await?;
-    mark_completed(&mut tx, &ctx.request.id, now, ctx.cancellation).await?;
     tx.commit().await.map_err(db::sql_error)?;
-    Ok(TranslatedDocumentOutput {
-        node_id: ctx.request.output_node_id.clone(),
-        data,
-        detected_source_language: translated.detected_source_language,
-        warnings: translated.warnings,
-    })
+    Ok(build_output(ctx.request, payload, translated))
 }
 
 async fn complete_rendered(
@@ -145,17 +127,7 @@ async fn complete_rendered(
 ) -> Result<TranslatedDocumentOutput, AppError> {
     stage(ctx.stages, "rendering")?;
     let pool = db::pool(ctx.app).await?;
-    let raw: String = sqlx::query_scalar(
-        "SELECT n.data FROM spaces_knowledge_derivations d \
-         JOIN spaces_nodes n ON n.id=d.output_node_id \
-         WHERE d.id=$1 AND d.status='running'",
-    )
-    .bind(&ctx.request.id)
-    .fetch_optional(pool)
-    .await
-    .map_err(db::sql_error)?
-    .ok_or("Document translation derivation is no longer running")?;
-    let pending: Value = serde_json::from_str(&raw).map_err(db::json_error)?;
+    let pending = load_running_output_payload(pool, &ctx.request.id).await?;
     let asset_path = pending
         .get("assetPath")
         .and_then(Value::as_str)
@@ -184,39 +156,29 @@ async fn complete_rendered(
     let mut tx = db::begin_write(pool).await?;
     let settled = async {
         ctx.authority.require_active(&mut *tx).await?;
-        source_inputs::pin(&mut tx, &ctx.request.space_id, &ctx.request.inputs).await?;
         let now = crate::foundation::clock::unix_time_millis()?;
-        let mut data = pending;
-        document_rendering::apply_rendered_file(&mut data, &rendered, now)?;
-        validation::validate_node(&mut tx, &ctx.request.space_id, "file", &data).await?;
-        persist_output_node(&mut tx, &ctx.request.output_node_id, &data, now).await?;
-        let empty_citations = Value::Array(vec![]);
-        let stored_citations = if has_citations {
-            ctx.inherited_citations
-        } else {
-            &empty_citations
-        };
-        grounded_document::persistence::insert_grounded_row(
+        let mut payload = pending;
+        document_rendering::apply_rendered_file(&mut payload, &rendered, now)?;
+        settle_grounded_output(
             &mut tx,
-            &ctx.request.id,
-            stored_citations,
-            &translated.execution_source,
-            Some(translated.markdown.as_str()),
+            ctx,
+            SettledOutput {
+                node_kind: "file",
+                payload: &payload,
+                has_citations,
+                markdown_source: Some(translated.markdown.as_str()),
+                execution_source: &translated.execution_source,
+                now,
+            },
         )
         .await?;
-        mark_completed(&mut tx, &ctx.request.id, now, ctx.cancellation).await?;
         tx.commit().await.map_err(db::sql_error)?;
-        Ok::<Value, AppError>(data)
+        Ok::<Value, AppError>(payload)
     }
     .await;
 
     match settled {
-        Ok(data) => Ok(TranslatedDocumentOutput {
-            node_id: ctx.request.output_node_id.clone(),
-            data,
-            detected_source_language: translated.detected_source_language,
-            warnings: translated.warnings,
-        }),
+        Ok(payload) => Ok(build_output(ctx.request, payload, translated)),
         Err(error) => {
             let app_clone = ctx.app.clone();
             let path = rendered.asset_path.clone();
@@ -229,22 +191,92 @@ async fn complete_rendered(
     }
 }
 
-async fn mark_completed(
-    tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
+async fn load_running_output_payload<'e, E>(
+    executor: E,
     derivation_id: &str,
+) -> Result<Value, AppError>
+where
+    E: SqliteExecutor<'e>,
+{
+    let raw: String = sqlx::query_scalar(
+        "SELECT n.data FROM spaces_knowledge_derivations d \
+         JOIN spaces_nodes n ON n.id=d.output_node_id \
+         WHERE d.id=$1 AND d.status='running'",
+    )
+    .bind(derivation_id)
+    .fetch_optional(executor)
+    .await
+    .map_err(db::sql_error)?
+    .ok_or("Document translation derivation is no longer running")?;
+    serde_json::from_str(&raw).map_err(|error| db::json_error(error).into())
+}
+
+struct SettledOutput<'a> {
+    node_kind: &'a str,
+    payload: &'a Value,
+    has_citations: bool,
+    markdown_source: Option<&'a str>,
+    execution_source: &'a ExecutionSource,
     now: i64,
-    cancellation: &CancellationToken,
+}
+
+async fn settle_grounded_output(
+    tx: &mut Transaction<'_, Sqlite>,
+    ctx: &CompletionContext<'_>,
+    settled: SettledOutput<'_>,
 ) -> Result<(), AppError> {
+    source_inputs::pin(tx, &ctx.request.space_id, &ctx.request.inputs).await?;
+    validation::validate_node(
+        tx,
+        &ctx.request.space_id,
+        settled.node_kind,
+        settled.payload,
+    )
+    .await?;
+    persist_output_node(
+        tx,
+        &ctx.request.output_node_id,
+        settled.payload,
+        settled.now,
+    )
+    .await?;
+    let empty_citations = Value::Array(vec![]);
+    let stored_citations = if settled.has_citations {
+        ctx.inherited_citations
+    } else {
+        &empty_citations
+    };
+    grounded_document::persistence::insert_grounded_row(
+        tx,
+        &ctx.request.id,
+        stored_citations,
+        settled.execution_source,
+        settled.markdown_source,
+    )
+    .await?;
     sqlx::query(
         "UPDATE spaces_knowledge_derivations SET status='completed',completed_at=$1,updated_at=$1 WHERE id=$2",
     )
-    .bind(now)
-    .bind(derivation_id)
+    .bind(settled.now)
+    .bind(&ctx.request.id)
     .execute(&mut **tx)
     .await
     .map_err(db::sql_error)?;
-    if cancellation.is_cancelled() {
+    if ctx.cancellation.is_cancelled() {
         return Err(AppError::cancelled("Document translation was cancelled"));
     }
     Ok(())
+}
+
+fn build_output(
+    request: &TranslateDocumentRequest,
+    payload: Value,
+    translated: engine::TranslatedDocument,
+) -> TranslatedDocumentOutput {
+    TranslatedDocumentOutput {
+        node_id: request.output_node_id.clone(),
+        data: payload,
+        detected_source_language: translated.detected_source_language,
+        warnings: translated.warnings,
+    }
 }

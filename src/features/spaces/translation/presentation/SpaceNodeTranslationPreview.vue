@@ -3,15 +3,15 @@ import { AlertTriangle } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { TranslateNodePreviewResponse } from "../../../../shared/contracts/generated/spaces/TranslateNodePreviewResponse";
 import {
   LABEL_KEY_BY_TRANSLATION_TARGET,
   TRANSLATION_TARGETS,
   type TranslationTarget,
 } from "../../ai/translation";
-import type { TranslateNodePreviewResult } from "../document-translation-actions";
 
 const props = defineProps<{
-  preview: TranslateNodePreviewResult;
+  preview: TranslateNodePreviewResponse;
   targetLanguage: TranslationTarget;
 }>();
 

@@ -9,6 +9,7 @@ import { useAiSettingsStore } from "../../../../foundation/ai/ai-settings-store"
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import type { DocumentOutputFormat } from "../../../../shared/contracts/generated/spaces/DocumentOutputFormat";
+import type { TranslateNodePreviewResponse } from "../../../../shared/contracts/generated/spaces/TranslateNodePreviewResponse";
 import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
@@ -20,7 +21,6 @@ import {
   cancelNodeTranslationPreview,
   previewNodeTranslation,
   startTranslatedDocumentCopy,
-  type TranslateNodePreviewResult,
 } from "../document-translation-actions";
 import {
   classifyTranslationTargetPrivacy,
@@ -56,8 +56,9 @@ const selectedTarget = shallowRef<TaskTarget>();
 
 const busy = shallowRef(false);
 const activeJobId = shallowRef<string>();
+const previewProgress = shallowRef<number>();
 const errorMessage = shallowRef<string>();
-const preview = shallowRef<TranslateNodePreviewResult>();
+const preview = shallowRef<TranslateNodePreviewResponse>();
 
 watch(
   () => props.node.id,
@@ -69,6 +70,7 @@ watch(
     outputFormat.value = "markdown";
     errorMessage.value = undefined;
     preview.value = undefined;
+    previewProgress.value = undefined;
   },
 );
 
@@ -117,6 +119,7 @@ async function runPreview() {
   activeJobId.value = jobId;
   busy.value = true;
   preview.value = undefined;
+  previewProgress.value = 0;
   try {
     preview.value = await previewNodeTranslation({
       jobId,
@@ -126,11 +129,17 @@ async function runPreview() {
       sourceLanguage: sourceLanguage.value,
       preserveTargetLanguageSegments: preserveMixed.value,
       target: selectedTarget.value,
+      onProgress: (percent) => {
+        if (activeJobId.value === jobId) previewProgress.value = percent;
+      },
     });
   } catch (error) {
     if (activeJobId.value === jobId) errorMessage.value = getErrorMessage(error);
   } finally {
-    if (activeJobId.value === jobId) activeJobId.value = undefined;
+    if (activeJobId.value === jobId) {
+      activeJobId.value = undefined;
+      previewProgress.value = undefined;
+    }
     busy.value = false;
   }
 }
@@ -231,9 +240,11 @@ onBeforeUnmount(cancelActivePreview);
         <UiButton size="sm" variant="primary" :disabled="busy" @click="runTranslation">
           <Loader2 v-if="busy" class="size-3.5 animate-spin" />
           {{
-            mode === "replace"
-              ? t("spaces.translation.replace.previewAction")
-              : t("spaces.translation.mode.copyAction")
+            busy && mode === "replace" && previewProgress !== undefined
+              ? `${previewProgress}%`
+              : mode === "replace"
+                ? t("spaces.translation.replace.previewAction")
+                : t("spaces.translation.mode.copyAction")
           }}
         </UiButton>
       </template>

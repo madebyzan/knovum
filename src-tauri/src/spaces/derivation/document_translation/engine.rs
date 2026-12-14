@@ -1,3 +1,4 @@
+use futures::stream::{self, StreamExt};
 use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
@@ -17,6 +18,8 @@ use crate::{
     foundation::app_error::{AppError, AppErrorCode},
 };
 
+const MAX_CONCURRENT_CHUNKS: usize = 3;
+
 #[derive(Clone, Debug)]
 pub(crate) struct TranslationOptions<'a> {
     pub target_language: &'a str,
@@ -32,6 +35,23 @@ pub(crate) struct TranslatedDocument {
     pub warnings: Vec<String>,
     pub execution_source: ExecutionSource,
     pub usage: Option<TokenUsage>,
+}
+
+struct SegmentExecution<'a> {
+    app: &'a AppHandle,
+    target: &'a TaskExecutionTarget,
+    options: &'a TranslationOptions<'a>,
+    explicit_source: Option<&'a str>,
+    cancellation: &'a CancellationToken,
+    segment_count: usize,
+}
+
+struct TranslatedSegment {
+    index: usize,
+    text: String,
+    warning: Option<String>,
+    execution_source: Option<ExecutionSource>,
+    usage: Option<TokenUsage>,
 }
 
 pub(crate) async fn translate_document<F>(
@@ -59,59 +79,46 @@ where
         .or_else(|| detect_source_language(&source.markdown).map(str::to_owned));
 
     let segments = split_markdown_segments(&source.markdown);
-    let total_steps = segments.len() + usize::from(options.explicit_title.is_none());
+    let segment_count = segments.len();
+    let total_steps = segment_count + usize::from(options.explicit_title.is_none());
     let mut completed_steps = 0usize;
-    let mut translated_segments = Vec::with_capacity(segments.len());
+    let mut ordered_segments: Vec<Option<TranslatedSegment>> =
+        (0..segment_count).map(|_| None).collect();
+
+    let execution = SegmentExecution {
+        app,
+        target,
+        options,
+        explicit_source,
+        cancellation,
+        segment_count,
+    };
+    let mut tasks = stream::iter(segments.into_iter().enumerate())
+        .map(|(index, raw_segment)| translate_indexed_segment(&execution, index, raw_segment))
+        .buffer_unordered(MAX_CONCURRENT_CHUNKS);
+
+    while let Some(item) = tasks.next().await {
+        let segment = item?;
+        let index = segment.index;
+        ordered_segments[index] = Some(segment);
+        completed_steps += 1;
+        on_progress(((completed_steps * 100) / total_steps.max(1)).min(99) as u8);
+    }
+
+    let mut translated_segments = Vec::with_capacity(segment_count);
     let mut warnings = source.warnings.clone();
     let mut total_usage: Option<TokenUsage> = None;
     let mut execution_source: Option<ExecutionSource> = None;
 
-    for (index, raw_segment) in segments.iter().enumerate() {
-        if cancellation.is_cancelled() {
-            return Err(AppError::cancelled("Document translation was cancelled"));
+    for segment in ordered_segments.into_iter().flatten() {
+        if let Some(src) = segment.execution_source {
+            execution_source = Some(src);
         }
-        let protected = protect_markdown_segment(raw_segment);
-        let outcome = translate_segment_with_verification(
-            app,
-            target,
-            &protected.masked,
-            &protected.placeholders,
-            options,
-            explicit_source,
-            cancellation,
-        )
-        .await;
-
-        match outcome {
-            Ok((restored, missing_tokens, src, usage)) => {
-                execution_source = Some(src);
-                accumulate_usage(&mut total_usage, usage);
-                if !missing_tokens.is_empty() {
-                    warnings.push(format!(
-                        "Section {} dropped {} protected code/link token(s); preserved original section fallback.",
-                        index + 1,
-                        missing_tokens.len()
-                    ));
-                    translated_segments.push(raw_segment.clone());
-                } else {
-                    translated_segments.push(restored);
-                }
-            }
-            Err(error) if cancellation.is_cancelled() => return Err(error),
-            Err(error) => {
-                if segments.len() == 1 {
-                    return Err(error);
-                }
-                warnings.push(format!(
-                    "Section {} failed to translate ({}); kept original text for inspection.",
-                    index + 1,
-                    error.message
-                ));
-                translated_segments.push(raw_segment.clone());
-            }
+        accumulate_usage(&mut total_usage, segment.usage);
+        if let Some(warning) = segment.warning {
+            warnings.push(warning);
         }
-        completed_steps += 1;
-        on_progress(((completed_steps * 100) / total_steps.max(1)).min(99) as u8);
+        translated_segments.push(segment.text);
     }
 
     let title = match options
@@ -174,29 +181,78 @@ where
     })
 }
 
+async fn translate_indexed_segment(
+    execution: &SegmentExecution<'_>,
+    index: usize,
+    raw_segment: String,
+) -> Result<TranslatedSegment, AppError> {
+    if execution.cancellation.is_cancelled() {
+        return Err(AppError::cancelled("Document translation was cancelled"));
+    }
+    let protected = protect_markdown_segment(&raw_segment);
+    let outcome =
+        translate_segment_with_verification(execution, &protected.masked, &protected.placeholders)
+            .await;
+
+    match outcome {
+        Ok((restored, missing_tokens, src, usage)) => {
+            if !missing_tokens.is_empty() {
+                Ok(TranslatedSegment {
+                    index,
+                    text: raw_segment,
+                    warning: Some(format!(
+                        "Section {} dropped {} protected code/link token(s); preserved original section fallback.",
+                        index + 1,
+                        missing_tokens.len()
+                    )),
+                    execution_source: Some(src),
+                    usage,
+                })
+            } else {
+                Ok(TranslatedSegment {
+                    index,
+                    text: restored,
+                    warning: None,
+                    execution_source: Some(src),
+                    usage,
+                })
+            }
+        }
+        Err(error) if execution.cancellation.is_cancelled() => Err(error),
+        Err(error) if execution.segment_count == 1 => Err(error),
+        Err(error) => Ok(TranslatedSegment {
+            index,
+            text: raw_segment,
+            warning: Some(format!(
+                "Section {} failed to translate ({}); kept original text for inspection.",
+                index + 1,
+                error.message
+            )),
+            execution_source: None,
+            usage: None,
+        }),
+    }
+}
+
 async fn translate_segment_with_verification(
-    app: &AppHandle,
-    target: &TaskExecutionTarget,
+    execution: &SegmentExecution<'_>,
     masked: &str,
     placeholders: &[String],
-    options: &TranslationOptions<'_>,
-    explicit_source: Option<&str>,
-    cancellation: &CancellationToken,
 ) -> Result<(String, Vec<usize>, ExecutionSource, Option<TokenUsage>), AppError> {
     let mut attempts = 0u8;
     loop {
         attempts += 1;
         let input = translation::document_segment_input(
             masked.to_owned(),
-            options.target_language,
-            explicit_source,
-            options.preserve_target_language_segments,
+            execution.options.target_language,
+            execution.explicit_source,
+            execution.options.preserve_target_language_segments,
         )?;
         let completion = task_completion::complete_with_progress(
-            app,
-            target.clone(),
+            execution.app,
+            execution.target.clone(),
             input,
-            cancellation.clone(),
+            execution.cancellation.clone(),
             None,
         )
         .await?;

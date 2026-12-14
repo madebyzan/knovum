@@ -107,8 +107,8 @@ pub(super) async fn translate_for_action(
     .await;
 
     match translated {
-        Ok(result) => {
-            if let Some(usage) = result.usage.as_ref() {
+        Ok(translated_document) => {
+            if let Some(usage) = translated_document.usage.as_ref() {
                 crate::spaces::runs::record_usage(
                     pool,
                     &request.id,
@@ -127,7 +127,7 @@ pub(super) async fn translate_for_action(
                     stages: &stages,
                     cancellation,
                 },
-                result,
+                translated_document,
             )
             .await
         }

@@ -1,9 +1,16 @@
+use std::collections::HashSet;
+
 use serde_json::Value;
 use sqlx::{Row, SqlitePool};
 
 use super::tiptap_markdown::tiptap_doc_to_markdown;
-use crate::foundation::app_error::AppError;
-use crate::spaces::db;
+use crate::{
+    foundation::app_error::AppError,
+    spaces::{
+        db,
+        enrichment::recognized_text::{self, RecognizedTextReading, RECOGNIZED_TEXT_ROLE},
+    },
+};
 
 /// Canonical extracted representation of a translatable Space node, carrying both structured
 /// Markdown and explicit preservation warnings for non-translatable or unextracted regions.
@@ -32,18 +39,35 @@ pub(crate) async fn load_node_source(
     .ok_or_else(|| AppError::invalid("Source document node was not found in this Space"))?;
 
     let kind: String = row.try_get("kind").map_err(db::sql_error)?;
-    let raw_data: String = row.try_get("data").map_err(db::sql_error)?;
-    let data: Value = serde_json::from_str(&raw_data).map_err(db::json_error)?;
+    let raw_payload: String = row.try_get("data").map_err(db::sql_error)?;
+    let payload: Value = serde_json::from_str(&raw_payload).map_err(db::json_error)?;
     let inherited_citations = load_inherited_citations(pool, node_id).await?;
-    extract_from_payload(&kind, &data, inherited_citations)
+    let (recognized_readings, source_chunks) = if kind == "file" {
+        let readings = recognized_text::readings(pool, space_id, node_id)
+            .await
+            .map_err(AppError::from)?;
+        let chunks = load_file_source_chunks(pool, space_id, node_id).await?;
+        (readings, chunks)
+    } else {
+        (Vec::new(), Vec::new())
+    };
+    extract_from_payload(
+        &kind,
+        &payload,
+        inherited_citations,
+        &recognized_readings,
+        &source_chunks,
+    )
 }
 
 pub(crate) fn extract_from_payload(
     kind: &str,
-    data: &Value,
+    payload: &Value,
     inherited_citations: Value,
+    recognized_readings: &[RecognizedTextReading],
+    source_chunks: &[String],
 ) -> Result<ExtractedTranslationSource, AppError> {
-    let title = data
+    let title = payload
         .get("title")
         .and_then(Value::as_str)
         .map(str::trim)
@@ -52,11 +76,11 @@ pub(crate) fn extract_from_payload(
         .to_owned();
     let mut warnings = Vec::new();
     let markdown = match kind {
-        "markdown" => extract_markdown(data)?,
-        "note" | "text" => extract_tiptap_or_plain(data)?,
-        "website" => extract_website(data)?,
-        "file" => extract_file(data, &mut warnings)?,
-        "object" => extract_object(data)?,
+        "markdown" => extract_markdown(payload)?,
+        "note" | "text" => extract_tiptap_or_plain(payload)?,
+        "website" => extract_website(payload)?,
+        "file" => extract_file(payload, recognized_readings, source_chunks, &mut warnings)?,
+        "object" => extract_object(payload)?,
         other => {
             return Err(AppError::invalid(format!(
                 "Node kind `{other}` cannot be translated as a document"
@@ -95,8 +119,35 @@ async fn load_inherited_citations(pool: &SqlitePool, node_id: &str) -> Result<Va
     }
 }
 
-fn extract_markdown(data: &Value) -> Result<String, AppError> {
-    let text = data
+async fn load_file_source_chunks(
+    pool: &SqlitePool,
+    space_id: &str,
+    node_id: &str,
+) -> Result<Vec<String>, AppError> {
+    let rows: Vec<String> = sqlx::query_scalar(
+        "SELECT c.text \
+         FROM spaces_knowledge_chunks c \
+         JOIN spaces_nodes n ON n.id=c.node_id AND n.space_id=c.space_id \
+         WHERE c.space_id=$1 AND c.node_id=$2 AND n.deleted_at IS NULL AND c.origin='source' \
+           AND COALESCE(json_extract(c.metadata,'$.role'),'') <> $3 \
+           AND c.source_revision=json_extract(n.data,'$.sourceRevision') \
+         ORDER BY c.rowid",
+    )
+    .bind(space_id)
+    .bind(node_id)
+    .bind(RECOGNIZED_TEXT_ROLE)
+    .fetch_all(pool)
+    .await
+    .map_err(db::sql_error)?;
+    Ok(rows
+        .into_iter()
+        .map(|chunk| chunk.trim().to_owned())
+        .filter(|chunk| !chunk.is_empty())
+        .collect())
+}
+
+fn extract_markdown(payload: &Value) -> Result<String, AppError> {
+    let text = payload
         .get("text")
         .and_then(Value::as_str)
         .unwrap_or_default()
@@ -107,14 +158,14 @@ fn extract_markdown(data: &Value) -> Result<String, AppError> {
     Ok(text.to_owned())
 }
 
-fn extract_tiptap_or_plain(data: &Value) -> Result<String, AppError> {
-    if let Some(doc) = data.get("tiptapContent") {
+fn extract_tiptap_or_plain(payload: &Value) -> Result<String, AppError> {
+    if let Some(doc) = payload.get("tiptapContent") {
         let rendered = tiptap_doc_to_markdown(doc);
         if !rendered.trim().is_empty() {
             return Ok(rendered);
         }
     }
-    let plain = data
+    let plain = payload
         .get("plainText")
         .and_then(Value::as_str)
         .unwrap_or_default()
@@ -125,16 +176,16 @@ fn extract_tiptap_or_plain(data: &Value) -> Result<String, AppError> {
     Ok(plain.to_owned())
 }
 
-fn extract_website(data: &Value) -> Result<String, AppError> {
+fn extract_website(payload: &Value) -> Result<String, AppError> {
     let mut parts = Vec::new();
-    if let Some(url) = data
+    if let Some(url) = payload
         .get("url")
         .and_then(Value::as_str)
         .filter(|v| !v.trim().is_empty())
     {
         parts.push(format!("> Source: {url}"));
     }
-    if let Some(sections) = data.get("websiteSections").and_then(Value::as_array) {
+    if let Some(sections) = payload.get("websiteSections").and_then(Value::as_array) {
         for section in sections {
             let heading = section
                 .get("heading")
@@ -155,9 +206,9 @@ fn extract_website(data: &Value) -> Result<String, AppError> {
         }
     }
     if parts.len() <= 1 {
-        let preview = data
+        let preview = payload
             .get("contentPreview")
-            .or_else(|| data.get("description"))
+            .or_else(|| payload.get("description"))
             .and_then(Value::as_str)
             .map(str::trim)
             .unwrap_or_default();
@@ -171,71 +222,110 @@ fn extract_website(data: &Value) -> Result<String, AppError> {
     Ok(parts.join("\n\n"))
 }
 
-fn extract_file(data: &Value, warnings: &mut Vec<String>) -> Result<String, AppError> {
-    let mut body = data
+fn extract_file(
+    payload: &Value,
+    recognized_readings: &[RecognizedTextReading],
+    source_chunks: &[String],
+    warnings: &mut Vec<String>,
+) -> Result<String, AppError> {
+    let mut parts: Vec<String> = Vec::new();
+    if let Some(extracted) = payload
         .get("extractedText")
         .and_then(Value::as_str)
         .map(str::trim)
         .filter(|value| !value.is_empty())
-        .or_else(|| {
-            data.get("previewText")
-                .and_then(Value::as_str)
-                .map(str::trim)
-                .filter(|value| !value.is_empty())
-        })
-        .unwrap_or_default()
-        .to_owned();
-
-    if let Some(coverage) = data.get("documentCoverage") {
-        let missing_ocr = coverage
-            .get("pagesRequiringRecognition")
-            .and_then(Value::as_array)
-            .map(|items| items.len())
-            .unwrap_or(0);
-        let has_ocr = data
-            .get("textRecognition")
-            .and_then(|value| value.get("text"))
-            .and_then(Value::as_str)
-            .is_some_and(|value| !value.trim().is_empty());
-        if missing_ocr > 0 && !has_ocr {
-            warnings.push(format!(
-                "{missing_ocr} scanned page(s) require text recognition and were not included in extracted text."
-            ));
-        }
-        let resource_count = coverage
-            .get("resources")
-            .and_then(Value::as_array)
-            .map(|items| items.len())
-            .unwrap_or(0);
-        if resource_count > 0 {
-            warnings.push(format!(
-                "{resource_count} embedded figure/image region(s) remain in the original source document."
-            ));
-        }
+    {
+        parts.push(extracted.to_owned());
+    } else if !source_chunks.is_empty() {
+        parts.push(source_chunks.join("\n\n"));
+    } else if let Some(preview) = payload
+        .get("previewText")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+    {
+        parts.push(preview.to_owned());
     }
 
-    if body.is_empty() {
-        if let Some(ocr_text) = data
-            .get("textRecognition")
-            .and_then(|value| value.get("text"))
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|value| !value.is_empty())
-        {
-            body = ocr_text.to_owned();
-        }
+    let recognized_ids: HashSet<&str> = recognized_readings
+        .iter()
+        .filter(|reading| !reading.text.trim().is_empty())
+        .filter_map(|reading| reading.resource_id.as_deref())
+        .collect();
+
+    collect_coverage_warnings(payload, &recognized_ids, warnings);
+
+    let ocr_blocks: Vec<&str> = recognized_readings
+        .iter()
+        .map(|reading| reading.text.trim())
+        .filter(|text| !text.is_empty())
+        .collect();
+    if !ocr_blocks.is_empty() {
+        parts.push(ocr_blocks.join("\n\n"));
     }
 
-    if body.is_empty() {
+    if parts.is_empty() {
         return Err(AppError::invalid(
             "File has no extracted text yet; wait for document parsing or run OCR first",
         ));
     }
-    Ok(body)
+    Ok(parts.join("\n\n"))
 }
 
-fn extract_object(data: &Value) -> Result<String, AppError> {
-    let summary = data
+/// Inspects the canonical `documentCoverage` contract (`sourceRevision`, `occurrences`)
+/// shared with `spaces::enrichment::jobs::recognition_source` to report genuinely unrecognized
+/// scanned PDF pages and embedded non-text figures.
+fn collect_coverage_warnings(
+    payload: &Value,
+    recognized_ids: &HashSet<&str>,
+    warnings: &mut Vec<String>,
+) {
+    let Some(coverage) = payload.get("documentCoverage") else {
+        return;
+    };
+    if coverage.get("sourceRevision") != payload.get("sourceRevision") {
+        return;
+    }
+    let Some(occurrences) = coverage.get("occurrences").and_then(Value::as_array) else {
+        return;
+    };
+
+    let mut seen_pdf = HashSet::new();
+    let mut missing_pdf_pages = 0usize;
+    let mut seen_figures = HashSet::new();
+    for occurrence in occurrences {
+        let Some(resource_id) = occurrence.get("resourceId").and_then(Value::as_str) else {
+            continue;
+        };
+        let is_pdf_page = occurrence
+            .get("location")
+            .and_then(|loc| loc.get("kind"))
+            .and_then(Value::as_str)
+            == Some("pdf");
+        if is_pdf_page {
+            if seen_pdf.insert(resource_id) && !recognized_ids.contains(resource_id) {
+                missing_pdf_pages += 1;
+            }
+        } else {
+            seen_figures.insert(resource_id);
+        }
+    }
+
+    if missing_pdf_pages > 0 {
+        warnings.push(format!(
+            "{missing_pdf_pages} scanned PDF page(s) have not run text recognition yet and were not included."
+        ));
+    }
+    if !seen_figures.is_empty() {
+        warnings.push(format!(
+            "{} embedded figure/image region(s) remain in the original source document.",
+            seen_figures.len()
+        ));
+    }
+}
+
+fn extract_object(payload: &Value) -> Result<String, AppError> {
+    let summary = payload
         .get("summary")
         .and_then(Value::as_str)
         .map(str::trim)
