@@ -3,21 +3,45 @@ import { computed, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 
 import { spaceAssetSource, spaceCanvasOverviewSource } from "../../assets/node-preview-source";
 import { useRelatedContent } from "../../knowledge/queries/use-related-content";
+import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { isSpaceWebsitePayload } from "../../model/nodes/capabilities";
 import { revealSpaceNode } from "../../session/canvas/selection-actions";
 import { buildDefaultSourceReaderRequest, classifyReadableSource } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
 import { projectRelatedNodePreview, type RelatedNodePreview } from "../related-node-preview-projection";
 
-const MAX_PEEK_THUMBNAILS = 2;
+interface CachedRelatedNodePreview {
+  readonly payload: SpaceCanvasNode["data"];
+  readonly snippet: string | undefined;
+  readonly preview: RelatedNodePreview;
+}
 
-function locateRelatedNode(nodeIdToReveal: string) {
-  revealSpaceNode(nodeIdToReveal);
+function buildCachedRelatedPreview(
+  neighbor: SpaceCanvasNode,
+  snippet: string | undefined,
+  cached: CachedRelatedNodePreview | undefined,
+): CachedRelatedNodePreview {
+  const payload = neighbor.data;
+  if (cached && cached.payload === payload && cached.snippet === snippet) {
+    return cached;
+  }
+  const thumbnail = spaceCanvasOverviewSource(payload) || undefined;
+  const favicon =
+    isSpaceWebsitePayload(payload) && payload.faviconPath ? spaceAssetSource(payload.faviconPath) : undefined;
+  return {
+    payload,
+    snippet,
+    preview: projectRelatedNodePreview(neighbor, snippet, { thumbnail, favicon }),
+  };
+}
+
+function locateRelatedNode(targetNodeId: string) {
+  revealSpaceNode(targetNodeId);
 }
 
 /**
- * Projects semantically related nodes for the active primary reading target into a calm,
- * slim vertical gallery rail floating along the canvas margin.
+ * Projects semantically related nodes for the active primary reading target into a slim
+ * vertical gallery rail docked beside the canvas.
  */
 export function useReaderRelatedRail(nodeId: MaybeRefOrGetter<string | undefined>) {
   const store = useSpaceStore();
@@ -27,37 +51,33 @@ export function useReaderRelatedRail(nodeId: MaybeRefOrGetter<string | undefined
   const collapsed = shallowRef(false);
 
   const { query } = useRelatedContent(activeSpaceId, () => resolvedNodeId.value ?? "");
+  let previewCache = new Map<string, CachedRelatedNodePreview>();
 
   const relatedNodes = computed<readonly RelatedNodePreview[]>(() => {
-    const id = resolvedNodeId.value;
-    if (!id) return [];
-    const nodeIndex = store.nodeById;
-    return (query.data.value?.items ?? []).flatMap((entry) => {
-      if (entry.nodeId === id) return [];
-      const neighbor = nodeIndex.get(entry.nodeId);
-      if (!neighbor) return [];
-      const data = neighbor.data;
-      const thumbnail = spaceCanvasOverviewSource(data) || undefined;
-      const favicon =
-        isSpaceWebsitePayload(data) && data.faviconPath ? spaceAssetSource(data.faviconPath) : undefined;
-      return [projectRelatedNodePreview(neighbor, entry.snippet, { thumbnail, favicon })];
-    });
-  });
-
-  const peekThumbnails = computed<readonly string[]>(() => {
-    const thumbnails: string[] = [];
-    for (const preview of relatedNodes.value) {
-      if (preview.variant === "audio" || preview.variant === "document" || preview.variant === "website") {
-        continue;
-      }
-      thumbnails.push(preview.thumbnail);
-      if (thumbnails.length >= MAX_PEEK_THUMBNAILS) break;
+    const activeNodeId = resolvedNodeId.value;
+    const relatedMatches = query.data.value?.items;
+    if (!activeNodeId || !relatedMatches?.length) {
+      previewCache.clear();
+      return [];
     }
-    return thumbnails;
+    const nodeIndex = store.nodeById;
+    const nextCache = new Map<string, CachedRelatedNodePreview>();
+    const nextPreviews: RelatedNodePreview[] = [];
+
+    for (const match of relatedMatches) {
+      if (match.nodeId === activeNodeId) continue;
+      const neighbor = nodeIndex.get(match.nodeId);
+      if (!neighbor) continue;
+      const resolved = buildCachedRelatedPreview(neighbor, match.snippet, previewCache.get(match.nodeId));
+      nextCache.set(match.nodeId, resolved);
+      nextPreviews.push(resolved.preview);
+    }
+
+    previewCache = nextCache;
+    return nextPreviews;
   });
 
-  const totalCount = computed(() => relatedNodes.value.length);
-  const hasRelatedNodes = computed(() => totalCount.value > 0);
+  const hasRelatedNodes = computed(() => relatedNodes.value.length > 0);
 
   function openRelatedNode(preview: RelatedNodePreview, event?: MouseEvent) {
     if (event && (event.metaKey || event.ctrlKey)) {
@@ -74,8 +94,6 @@ export function useReaderRelatedRail(nodeId: MaybeRefOrGetter<string | undefined
   return {
     collapsed,
     relatedNodes,
-    peekThumbnails,
-    totalCount,
     hasRelatedNodes,
     openRelatedNode,
     locateRelatedNode,

@@ -24,6 +24,7 @@ import { registerWindowCloseCommit } from "../../foundation/lifecycle/window-clo
 import { usePreferencesStore } from "../../foundation/preferences/preferences-store";
 import { overlayScopeVisibleKey } from "../../shared/contracts/overlay-scope-visibility";
 import UiButton from "../../shared/ui/UiButton.vue";
+import UiSpinner from "../../shared/ui/UiSpinner.vue";
 import UiSplitterHandle from "../../shared/ui/UiSplitterHandle.vue";
 import SpaceCanvas from "./canvas/workbench/presentation/SpaceCanvas.vue";
 import { restoreConversationRuns } from "./conversations/conversation-run-observation";
@@ -107,9 +108,16 @@ const canvasVisible = computed(
   () => workspaceVisible.value && store.workbench.canvas && !readerFocused.value,
 );
 const { ready, surface } = storeToRefs(store);
+const switchingSpace = computed(
+  () => store.loading && Boolean(store.pendingTabId && store.pendingTabId !== store.activeTabId),
+);
 const relatedRailVisible = computed(
   () =>
-    readerActive.value && !readerFocused.value && !referenceActive.value && surface.value.kind !== "library",
+    readerActive.value &&
+    !readerFocused.value &&
+    !referenceActive.value &&
+    !switchingSpace.value &&
+    surface.value.kind !== "library",
 );
 const { t } = useI18n();
 const initializationError = shallowRef<Error>();
@@ -184,10 +192,20 @@ onMounted(() => void initialize());
             id="space-canvas"
             :order="2"
             :min-size="readerFocused ? 0 : referenceActive ? 16 : 32"
-            class="relative flex min-h-0 flex-col outline-none"
+            class="relative flex min-h-0 flex-row outline-none"
           >
-            <SpaceCanvas :rendering-enabled="canvasVisible" />
             <SpaceReaderRelatedRail v-if="relatedRailVisible" :node-id="store.readingTarget?.nodeId" />
+            <div class="relative flex min-h-0 min-w-0 flex-1 flex-col">
+              <SpaceCanvas :rendering-enabled="canvasVisible" />
+            </div>
+            <div
+              v-if="switchingSpace"
+              class="absolute inset-0 z-30 grid place-items-center bg-surface-canvas/92"
+              role="status"
+              aria-live="polite"
+            >
+              <UiSpinner :label="t('common.loading')" size="md" class="text-fg-tertiary" />
+            </div>
           </SplitterPanel>
         </SplitterGroup>
         <SpaceAudioRecordingDock

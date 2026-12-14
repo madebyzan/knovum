@@ -3,7 +3,7 @@ import { Globe2, LocateFixed, Play } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { RelatedNodePreview } from "../related-node-preview-projection";
+import { isVisualRelatedNodePreview, type RelatedNodePreview } from "../related-node-preview-projection";
 import SpaceReaderRelatedEditorialPreview from "./SpaceReaderRelatedEditorialPreview.vue";
 
 const props = defineProps<{
@@ -17,114 +17,196 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const isFullBleedVisual = computed(
-  () =>
-    props.preview.variant === "image" ||
-    props.preview.variant === "video" ||
-    props.preview.variant === "file-cover" ||
-    props.preview.variant === "website-cover",
-);
+const hasVisualMedia = computed(() => isVisualRelatedNodePreview(props.preview));
+const isFileCover = computed(() => props.preview.variant === "file-cover");
+const usesPaperFrame = computed(() => !hasVisualMedia.value || isFileCover.value);
 </script>
 
 <template>
   <div
-    class="rail-preview group pointer-events-auto relative w-full shrink-0"
+    class="rail-preview group relative w-full shrink-0"
     :data-preview-variant="preview.variant"
     :data-preview-kind="preview.kind"
   >
     <div
-      class="rail-preview-surface relative rounded-[10px] bg-surface-panel shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-1 ring-black/[0.06] transition-[box-shadow,transform] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:shadow-[0_4px_12px_-4px_rgba(15,23,42,0.14)] group-focus-within:ring-black/[0.13] group-hover:shadow-[0_4px_12px_-4px_rgba(15,23,42,0.14)] group-hover:ring-black/[0.13] active:scale-[0.99] dark:ring-white/[0.09] dark:group-focus-within:ring-white/[0.2] dark:group-hover:ring-white/[0.2]"
+      class="rail-preview-surface relative overflow-hidden rounded-[10px] group-active:scale-[0.982]"
+      :class="
+        usesPaperFrame
+          ? 'border border-stroke-default bg-surface-document group-focus-within:border-stroke-default-hover group-hover:border-stroke-default-hover'
+          : preview.variant === 'video'
+            ? 'bg-black/92'
+            : 'bg-surface-muted/40'
+      "
     >
-      <div class="relative overflow-hidden rounded-[10px]">
-        <!-- Full-bleed image, video, document cover, or website OG cover -->
-        <button
-          v-if="
-            preview.variant === 'image' ||
-            preview.variant === 'video' ||
-            preview.variant === 'file-cover' ||
-            preview.variant === 'website-cover'
-          "
-          type="button"
-          class="relative block w-full cursor-pointer overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-stroke-focus"
-          :class="preview.variant === 'video' ? 'bg-black/90' : 'bg-surface-muted/40'"
+      <!-- Document / PDF cover: top-aligned sheet thumbnail + compact 1-line title/page footer so white PDFs stay distinguishable -->
+      <button
+        v-if="preview.variant === 'file-cover'"
+        type="button"
+        class="block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-stroke-focus"
+        :aria-label="preview.title"
+        @click="emit('open', $event)"
+      >
+        <div
+          class="relative w-full overflow-hidden bg-surface-document"
           :style="preview.aspectRatio ? { aspectRatio: String(preview.aspectRatio) } : undefined"
-          :aria-label="preview.title"
-          @click="emit('open', $event)"
         >
           <img
             :src="preview.thumbnail"
             :alt="preview.title"
-            class="size-full object-cover transition-transform duration-320 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:scale-[1.02] group-hover:scale-[1.02] motion-reduce:transition-none"
-            :class="preview.focalAnchor === 'top' ? 'object-top' : 'object-center'"
+            class="rail-media size-full object-cover object-top group-focus-within:scale-[1.04] group-hover:scale-[1.04]"
             loading="lazy"
             decoding="async"
           />
           <span
-            v-if="preview.variant === 'video'"
-            class="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded-[5px] bg-black/70 px-1.5 py-0.5 text-[9px] font-medium text-white tabular-nums backdrop-blur-xs transition-opacity duration-150 group-focus-within:opacity-0 group-hover:opacity-0"
-          >
-            <Play class="size-2 fill-current" />
-            <span v-if="preview.durationLabel">{{ preview.durationLabel }}</span>
+            aria-hidden="true"
+            class="rail-paper-fade pointer-events-none absolute inset-x-0 bottom-0 h-7"
+          />
+        </div>
+        <div class="flex items-center justify-between gap-1.5 border-t border-stroke-divider/70 px-2 py-1.5">
+          <span class="truncate text-[10px] leading-[1.3] font-medium text-fg-primary">
+            {{ preview.title }}
           </span>
           <span
-            v-else-if="preview.variant === 'file-cover' && preview.pageCount"
-            class="pointer-events-none absolute right-1.5 bottom-1.5 rounded-[5px] bg-black/62 px-1.5 py-0.5 text-[9px] font-medium text-white tabular-nums backdrop-blur-xs transition-opacity duration-150 group-focus-within:opacity-0 group-hover:opacity-0"
+            v-if="preview.pageCount"
+            class="shrink-0 text-[9px] leading-none font-medium text-fg-tertiary tabular-nums"
           >
             {{ preview.pageCount }}p
           </span>
-          <span
-            v-else-if="preview.variant === 'website-cover'"
-            class="pointer-events-none absolute bottom-1.5 left-1.5 grid size-4 place-items-center overflow-hidden rounded-[4px] bg-black/60 backdrop-blur-xs transition-opacity duration-150 group-focus-within:opacity-0 group-hover:opacity-0"
-          >
-            <img
-              v-if="preview.favicon"
-              :src="preview.favicon"
-              alt=""
-              class="size-2.5 object-contain"
-              loading="lazy"
-              decoding="async"
-            />
-            <Globe2 v-else class="size-2.5 text-white/90" :stroke-width="1.8" />
-          </span>
-          <div
-            class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/82 via-black/38 to-transparent px-2 pt-6 pb-1.5 opacity-0 transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:opacity-100 group-hover:opacity-100"
-          >
-            <p
-              v-if="preview.variant === 'website-cover' && preview.domainLabel"
-              class="truncate text-[9px] leading-[1.2] text-white/75"
-            >
-              {{ preview.domainLabel }}
-            </p>
-            <p class="truncate text-[10px] leading-[1.3] font-medium text-white">{{ preview.title }}</p>
-          </div>
-        </button>
+        </div>
+      </button>
 
-        <!-- Compact text / acoustic previews for text-only websites, audio, and documents -->
-        <SpaceReaderRelatedEditorialPreview v-else :preview="preview" @open="emit('open', $event)" />
+      <!-- Full-bleed visual media (images, videos, website OG covers) -->
+      <button
+        v-else-if="isVisualRelatedNodePreview(preview)"
+        type="button"
+        class="relative block w-full cursor-pointer overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-stroke-focus"
+        :style="preview.aspectRatio ? { aspectRatio: String(preview.aspectRatio) } : undefined"
+        :aria-label="preview.title"
+        @click="emit('open', $event)"
+      >
+        <img
+          :src="preview.thumbnail"
+          :alt="preview.title"
+          class="rail-media size-full object-cover group-focus-within:scale-[1.045] group-hover:scale-[1.045]"
+          :class="preview.focalAnchor === 'top' ? 'object-top' : 'object-center'"
+          loading="lazy"
+          decoding="async"
+        />
 
-        <!-- Subtle locate-on-canvas action revealed purely via opacity -->
-        <button
-          type="button"
-          class="rail-locate-btn absolute top-1.5 right-1.5 z-10 grid size-5 cursor-pointer place-items-center rounded-full bg-black/56 text-white opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-black/78 focus-visible:outline-2 focus-visible:outline-stroke-focus"
-          :class="
-            !isFullBleedVisual &&
-            '!bg-surface-control !text-fg-tertiary hover:!bg-surface-control-hover hover:!text-fg-primary'
-          "
-          :aria-label="`${t('spaces.canvas.revealInCanvas')}: ${preview.title}`"
-          :title="t('spaces.canvas.revealInCanvas')"
-          @click.stop="emit('locate')"
+        <!-- Crisp inset optical rim without dulling bright artwork -->
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 rounded-[10px] ring-1 ring-black/[0.08] transition-shadow duration-240 ease-out ring-inset group-focus-within:ring-black/[0.18] group-hover:ring-black/[0.18] dark:ring-white/[0.1] dark:group-focus-within:ring-white/[0.24] dark:group-hover:ring-white/[0.24]"
+        />
+
+        <span
+          v-if="preview.variant === 'video'"
+          class="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex items-center gap-0.5 rounded-[4px] bg-black/62 px-1.5 py-0.5 text-[8.5px] leading-none font-medium text-white/95 tabular-nums transition-opacity duration-180 ease-out group-focus-within:opacity-0 group-hover:opacity-0"
         >
-          <LocateFixed class="size-2.5" :stroke-width="1.8" />
-        </button>
-      </div>
+          <Play class="size-2 fill-current" />
+          <span v-if="preview.durationLabel">{{ preview.durationLabel }}</span>
+        </span>
+        <span
+          v-else-if="preview.variant === 'website-cover'"
+          class="pointer-events-none absolute bottom-1.5 left-1.5 grid size-4 place-items-center overflow-hidden rounded-[4px] bg-black/58 transition-opacity duration-180 ease-out group-focus-within:opacity-0 group-hover:opacity-0"
+        >
+          <img
+            v-if="preview.favicon"
+            :src="preview.favicon"
+            alt=""
+            class="size-2.5 object-contain"
+            loading="lazy"
+            decoding="async"
+          />
+          <Globe2 v-else class="size-2.5 text-white/90" :stroke-width="1.8" />
+        </span>
+
+        <!-- Multi-stop velvet bottom title veil gliding upward on hover -->
+        <div
+          class="rail-caption pointer-events-none absolute inset-x-0 bottom-0 translate-y-1.5 px-2 pt-7 pb-1.5 opacity-0 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100"
+        >
+          <p
+            v-if="preview.variant === 'website-cover' && preview.domainLabel"
+            class="truncate text-[8.5px] leading-[1.2] text-white/78"
+          >
+            {{ preview.domainLabel }}
+          </p>
+          <p class="truncate text-[10px] leading-[1.3] font-medium text-white">{{ preview.title }}</p>
+        </div>
+      </button>
+
+      <SpaceReaderRelatedEditorialPreview v-else :preview="preview" @open="emit('open', $event)" />
+
+      <!-- Quiet locate-on-canvas action revealed on hover -->
+      <button
+        type="button"
+        class="rail-locate absolute top-1.5 right-1.5 z-10 grid size-5 scale-90 cursor-pointer place-items-center rounded-md opacity-0 group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:scale-100 group-hover:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus"
+        :class="
+          usesPaperFrame
+            ? 'border border-stroke-default bg-surface-document/95 text-fg-tertiary hover:border-stroke-default-hover hover:bg-surface-control-hover hover:text-fg-primary'
+            : 'bg-black/62 text-white hover:bg-black/86'
+        "
+        :aria-label="`${t('spaces.canvas.revealInCanvas')}: ${preview.title}`"
+        :title="t('spaces.canvas.revealInCanvas')"
+        @click.stop="emit('locate')"
+      >
+        <LocateFixed class="size-2.5" :stroke-width="1.8" />
+      </button>
     </div>
   </div>
 </template>
 
 <style scoped>
+.rail-preview {
+  contain: layout style;
+}
+
+.rail-preview-surface {
+  transition:
+    scale 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
+}
+
+.rail-media {
+  transition: scale 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rail-paper-fade {
+  background: linear-gradient(
+    to top,
+    var(--color-surface-document) 0%,
+    color-mix(in oklch, var(--color-surface-document) 78%, transparent) 48%,
+    transparent 100%
+  );
+}
+
+.rail-caption {
+  background: linear-gradient(
+    to top,
+    rgb(10 12 16 / 0.84) 0%,
+    rgb(10 12 16 / 0.5) 48%,
+    rgb(10 12 16 / 0.14) 78%,
+    transparent 100%
+  );
+  transition:
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rail-locate {
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rail-preview-surface,
-  .rail-locate-btn {
+  .rail-media,
+  .rail-caption,
+  .rail-locate {
     transition: none;
   }
 }

@@ -20,15 +20,14 @@ const { t } = useI18n();
 <template>
   <button
     type="button"
-    class="block w-full cursor-pointer bg-surface-panel text-left focus-visible:outline-2 focus-visible:outline-stroke-focus"
+    class="block w-full cursor-pointer bg-surface-document text-left transition-colors duration-240 ease-out group-hover:bg-surface-muted/75 focus-visible:outline-2 focus-visible:outline-stroke-focus active:bg-surface-control"
     :aria-label="preview.title"
     @click="emit('open', $event)"
   >
-    <!-- Text-only website preview: favicon, host, title, and excerpt -->
-    <div v-if="preview.variant === 'website'" class="px-2 py-1.5">
-      <div class="mb-1 flex items-center gap-1 text-[9.5px] text-fg-tertiary">
+    <div v-if="preview.variant === 'website'" class="px-2.5 py-2">
+      <div class="mb-1 flex items-center gap-1.5 text-[9.5px] text-fg-tertiary">
         <span
-          class="grid size-3.5 shrink-0 place-items-center overflow-hidden rounded-[3px] bg-surface-control"
+          class="grid size-3.5 shrink-0 place-items-center overflow-hidden rounded-[4px] border border-stroke-divider bg-surface-muted"
         >
           <img
             v-if="preview.favicon"
@@ -44,59 +43,64 @@ const { t } = useI18n();
           {{ preview.domainLabel ?? t("spaces.nodeTypes.website") }}
         </span>
       </div>
-      <p class="line-clamp-2 text-[10.5px] leading-[1.35] font-medium text-fg-primary">
+      <p class="line-clamp-2 text-[11px] leading-[1.36] font-medium tracking-[-0.012em] text-fg-primary">
         {{ preview.title }}
       </p>
-      <p v-if="preview.excerpt" class="mt-0.5 line-clamp-2 text-[9.5px] leading-[1.4] text-fg-secondary">
+      <p
+        v-if="preview.excerpt"
+        class="mt-1 line-clamp-2 text-[10px] leading-[1.44] text-fg-tertiary transition-colors duration-240 ease-out group-hover:text-fg-secondary"
+      >
         {{ preview.excerpt }}
       </p>
     </div>
 
-    <!-- Acoustic audio preview: icon, restrained micro-waveform, duration, title, and transcript excerpt -->
-    <div v-else-if="preview.variant === 'audio'" class="px-2 py-1.5">
-      <div class="mb-1 flex items-center justify-between gap-1">
+    <div v-else-if="preview.variant === 'audio'" class="px-2.5 py-2">
+      <div class="mb-1.5 flex items-center justify-between gap-1">
         <div class="flex min-w-0 items-center gap-1.5">
           <span
-            class="grid size-3.5 shrink-0 place-items-center rounded-[4px] bg-surface-control text-fg-secondary"
+            class="grid size-4 shrink-0 place-items-center rounded-[4px] border border-stroke-divider bg-surface-muted text-fg-secondary"
           >
             <AudioLines class="size-2.5" :stroke-width="1.8" />
           </span>
-          <span aria-hidden="true" class="flex h-2.5 items-center gap-[2px]">
+          <span aria-hidden="true" class="flex h-2.5 items-center gap-[1.5px]">
             <span
               v-for="(barHeight, index) in AUDIO_WAVEFORM_BAR_HEIGHTS_PERCENT"
               :key="index"
-              class="w-[1.5px] rounded-full bg-fg-tertiary/40"
+              class="audio-wave-bar w-[1.5px] rounded-full bg-fg-tertiary/45"
               :style="{ height: `${barHeight}%` }"
             />
           </span>
         </div>
         <span
           v-if="preview.durationLabel"
-          class="shrink-0 text-[9px] font-medium text-fg-tertiary tabular-nums transition-opacity duration-150 group-focus-within:opacity-0 group-hover:opacity-0"
+          class="shrink-0 text-[9px] font-medium text-fg-tertiary tabular-nums transition-opacity duration-200 ease-out group-focus-within:opacity-0 group-hover:opacity-0"
         >
           {{ preview.durationLabel }}
         </span>
       </div>
-      <p class="line-clamp-1 text-[10.5px] leading-[1.35] font-medium text-fg-primary">
-        {{ preview.title }}
-      </p>
-      <p v-if="preview.excerpt" class="mt-0.5 line-clamp-2 text-[9.5px] leading-[1.4] text-fg-secondary">
-        {{ preview.excerpt }}
-      </p>
-    </div>
-
-    <!-- Compact document / note / code preview: title + matched excerpt -->
-    <div v-else class="px-2 py-1.5">
-      <p class="line-clamp-2 text-[10.5px] leading-[1.36] font-medium text-fg-primary">
+      <p class="line-clamp-1 text-[11px] leading-[1.36] font-medium tracking-[-0.012em] text-fg-primary">
         {{ preview.title }}
       </p>
       <p
         v-if="preview.excerpt"
-        class="mt-0.5 line-clamp-2"
+        class="mt-1 line-clamp-2 text-[10px] leading-[1.44] text-fg-tertiary transition-colors duration-240 ease-out group-hover:text-fg-secondary"
+      >
+        {{ preview.excerpt }}
+      </p>
+    </div>
+
+    <!-- Grounded editorial paper preview: clean title/excerpt hierarchy, tactile surface warmth on hover -->
+    <div v-else class="px-2.5 py-2">
+      <p class="line-clamp-2 text-[11px] leading-[1.38] font-medium tracking-[-0.012em] text-fg-primary">
+        {{ preview.title }}
+      </p>
+      <p
+        v-if="preview.excerpt"
+        class="mt-1 line-clamp-2 transition-colors duration-240 ease-out"
         :class="
           preview.excerptKind === 'code'
-            ? 'rounded-[4px] bg-surface-muted px-1.5 py-0.5 font-mono text-[9px] leading-[1.35] text-fg-secondary'
-            : 'text-[9.5px] leading-[1.4] text-fg-secondary'
+            ? 'rounded-[4px] border border-stroke-divider bg-surface-muted/85 px-1.5 py-1 font-mono text-[9px] leading-[1.38] text-fg-secondary'
+            : 'text-[10px] leading-[1.44] text-fg-tertiary group-hover:text-fg-secondary'
         "
       >
         {{ preview.excerpt }}
@@ -104,3 +108,33 @@ const { t } = useI18n();
     </div>
   </button>
 </template>
+
+<style scoped>
+.audio-wave-bar {
+  transform-origin: center;
+  transition:
+    scale 280ms cubic-bezier(0.22, 1.24, 0.36, 1),
+    background-color 220ms ease;
+}
+
+.group:hover .audio-wave-bar:nth-child(3n + 1) {
+  scale: 1 1.24;
+  background-color: var(--color-fg-accent);
+}
+
+.group:hover .audio-wave-bar:nth-child(3n + 2) {
+  scale: 1 0.8;
+  background-color: color-mix(in oklch, var(--color-fg-accent) 60%, transparent);
+}
+
+.group:hover .audio-wave-bar:nth-child(3n) {
+  scale: 1 1.12;
+  background-color: color-mix(in oklch, var(--color-fg-accent) 82%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audio-wave-bar {
+    transition: none;
+  }
+}
+</style>

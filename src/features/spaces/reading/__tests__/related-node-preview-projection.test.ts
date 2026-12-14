@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
-import { projectRelatedNodePreview } from "../related-node-preview-projection";
+import { isVisualRelatedNodePreview, projectRelatedNodePreview } from "../related-node-preview-projection";
 
-function nodeFor(id: string, data: SpaceNodePayload): SpaceCanvasNode {
+function nodeFor(id: string, payload: SpaceNodePayload): SpaceCanvasNode {
   return {
     id,
-    type: data.kind,
-    data,
+    type: payload.kind,
+    data: payload,
     initialPosition: { x: 0, y: 0 },
   } as SpaceCanvasNode;
 }
@@ -26,6 +26,7 @@ describe("projectRelatedNodePreview", () => {
     const preview = projectRelatedNodePreview(portrait, undefined, { thumbnail: "asset://portrait" });
 
     expect(preview.variant).toBe("image");
+    expect(isVisualRelatedNodePreview(preview)).toBe(true);
     if (preview.variant !== "image") throw new Error("Expected image preview");
     expect(preview.aspectRatio).toBeCloseTo(1024 / 1792, 4);
     expect(preview.focalAnchor).toBe("center");
@@ -101,6 +102,7 @@ describe("projectRelatedNodePreview", () => {
     const preview = projectRelatedNodePreview(verticalVideo, undefined, { thumbnail: "asset://reel" });
 
     expect(preview.variant).toBe("video");
+    expect(isVisualRelatedNodePreview(preview)).toBe(true);
     if (preview.variant !== "video") throw new Error("Expected video preview");
     expect(preview.aspectRatio).toBeCloseTo(1080 / 1920, 4);
     expect(preview.focalAnchor).toBe("center");
@@ -146,13 +148,14 @@ describe("projectRelatedNodePreview", () => {
     });
 
     expect(preview.variant).toBe("file-cover");
+    expect(isVisualRelatedNodePreview(preview)).toBe(true);
     if (preview.variant !== "file-cover") throw new Error("Expected file-cover preview");
     expect(preview.aspectRatio).toBeCloseTo(1600 / 900, 4);
     expect(preview.focalAnchor).toBe("top");
     expect(preview.pageCount).toBe(24);
   });
 
-  it("projects websites with covers into full-bleed website-cover previews and text-only websites into editorial cards", () => {
+  it("projects websites with covers into full-bleed website-cover previews and text-only websites into editorial previews", () => {
     const withCover = nodeFor("web-1", {
       kind: "website",
       title: "GitHub - madebyzan/knovum",
@@ -166,6 +169,7 @@ describe("projectRelatedNodePreview", () => {
     });
 
     expect(coverPreview.variant).toBe("website-cover");
+    expect(isVisualRelatedNodePreview(coverPreview)).toBe(true);
     if (coverPreview.variant !== "website-cover") throw new Error("Expected website-cover preview");
     expect(coverPreview.domainLabel).toBe("github.com");
     expect(coverPreview.favicon).toBe("asset://fav");
@@ -180,6 +184,7 @@ describe("projectRelatedNodePreview", () => {
     const textPreview = projectRelatedNodePreview(textOnly, undefined, { favicon: "asset://fav2" });
 
     expect(textPreview.variant).toBe("website");
+    expect(isVisualRelatedNodePreview(textPreview)).toBe(false);
     if (textPreview.variant !== "website") throw new Error("Expected website preview");
     expect(textPreview.domainLabel).toBe("trackawesomelist.com");
     expect(textPreview.excerpt).toBe("discover new open-source repositories every morning.");
@@ -197,6 +202,7 @@ describe("projectRelatedNodePreview", () => {
     const preview = projectRelatedNodePreview(audio, undefined, {});
 
     expect(preview.variant).toBe("audio");
+    expect(isVisualRelatedNodePreview(preview)).toBe(false);
     if (preview.variant !== "audio") throw new Error("Expected audio preview");
     expect(preview.durationLabel).toBe("0:32");
     expect(preview.excerpt).toBe("今天和大家分享一些关于技术和生活的想法。");
@@ -211,6 +217,7 @@ describe("projectRelatedNodePreview", () => {
     const mdPreview = projectRelatedNodePreview(markdown, undefined, {});
 
     expect(mdPreview.variant).toBe("document");
+    expect(isVisualRelatedNodePreview(mdPreview)).toBe(false);
     if (mdPreview.variant !== "document") throw new Error("Expected document preview");
     expect(mdPreview.excerpt).toBe("本文从市场结构与制度演变角度梳理研究路径。");
     expect(mdPreview.excerptKind).toBe("prose");

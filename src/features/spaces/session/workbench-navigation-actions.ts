@@ -120,25 +120,42 @@ export async function enterWorkbenchTab(
   }
   const needsSession = tab.spaceId !== context.activeSpaceId.value;
   if (needsSession && context.runtime.pendingSpaceId === tab.spaceId) return false;
+  if (context.runtime.deferredRefreshTimer !== undefined) {
+    clearTimeout(context.runtime.deferredRefreshTimer);
+    context.runtime.deferredRefreshTimer = undefined;
+  }
+  context.pendingTabId.value = tab.id;
   const load = needsSession ? startSpaceSessionLoad(context, tab.spaceId) : undefined;
   let retained = false;
-  const entered = await transitionActiveSpaceSession(context, async () => {
-    if (load) {
-      const session = await load.complete();
-      if (!session) return false;
-      session.apply();
-      retained = session.retained;
-    }
-    if (insertion) {
-      if (isSpaceEditorTab(tab)) openEditorSession(context, tab);
-      insertWorkbenchTab(context, tab, insertion.index);
-    }
-    selectWorkbenchTab(context, tab.id);
-    await nextTick();
-    return true;
-  });
-  // A retained session is shown at once; what work published into it meanwhile arrives after.
-  if (retained) void refreshSpace(context).catch((error: unknown) => toast.error(getErrorMessage(error)));
+  let entered = false;
+  try {
+    entered = await transitionActiveSpaceSession(context, async () => {
+      if (load) {
+        const session = await load.complete();
+        if (!session) return false;
+        session.apply();
+        retained = session.retained;
+      }
+      if (insertion) {
+        if (isSpaceEditorTab(tab)) openEditorSession(context, tab);
+        insertWorkbenchTab(context, tab, insertion.index);
+      }
+      selectWorkbenchTab(context, tab.id);
+      await nextTick();
+      return true;
+    });
+  } finally {
+    if (context.pendingTabId.value === tab.id) context.pendingTabId.value = undefined;
+  }
+  // A retained session is shown at once; revalidate in the background after the switch paint settles.
+  if (retained && entered) {
+    const targetSpaceId = tab.spaceId;
+    context.runtime.deferredRefreshTimer = setTimeout(() => {
+      context.runtime.deferredRefreshTimer = undefined;
+      if (context.activeSpaceId.value !== targetSpaceId) return;
+      void refreshSpace(context).catch((error: unknown) => toast.error(getErrorMessage(error)));
+    }, 250);
+  }
   return entered;
 }
 

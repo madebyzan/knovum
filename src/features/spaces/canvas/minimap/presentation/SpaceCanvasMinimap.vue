@@ -148,10 +148,10 @@ function toggle() {
 <template>
   <div
     v-if="visibility.showToggle"
-    class="group pointer-events-auto relative overflow-hidden border border-stroke-strong backdrop-blur-md transition-[width,height,border-radius,background-color,box-shadow] duration-220 ease-standard select-none motion-reduce:transition-none"
+    class="group pointer-events-auto relative overflow-hidden border border-stroke-strong transition-[width,height,border-radius,background-color,box-shadow] duration-220 ease-standard select-none motion-reduce:transition-none"
     :class="
       visibility.showPanel
-        ? 'rounded-lg bg-surface-canvas/94 shadow-panel'
+        ? 'rounded-lg bg-surface-overlay shadow-panel'
         : 'rounded-md bg-surface-canvas shadow-none'
     "
     :style="shellStyle"

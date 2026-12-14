@@ -4,19 +4,31 @@ import {
   type CanvasNodePresentationContext,
 } from "../../../core/preview-policy";
 
+const projectedPreviewCache = new WeakMap<TiptapJsonNode, Map<number, TiptapJsonNode>>();
+
 export function projectTiptapPreview(
   document: TiptapJsonNode,
   context: CanvasNodePresentationContext,
 ): TiptapJsonNode {
   if (context.mode === "interactive" || !document.content) return document;
+  const limit = context.viewport.previewItemLimit;
+  let byLimit = projectedPreviewCache.get(document);
+  const cached = byLimit?.get(limit);
+  if (cached) return cached;
   const budget = {
-    nodes: context.viewport.previewItemLimit * 32,
-    characters: context.viewport.previewItemLimit * CANVAS_PREVIEW_CHARACTERS_PER_ITEM,
+    nodes: limit * 32,
+    characters: limit * CANVAS_PREVIEW_CHARACTERS_PER_ITEM,
   };
-  return {
+  const projected: TiptapJsonNode = {
     ...document,
-    content: projectChildren(sliceBlocks(document.content, context.viewport.previewItemLimit), budget),
+    content: projectChildren(sliceBlocks(document.content, limit), budget),
   };
+  if (!byLimit) {
+    byLimit = new Map();
+    projectedPreviewCache.set(document, byLimit);
+  }
+  byLimit.set(limit, projected);
+  return projected;
 }
 
 function sliceBlocks(nodes: readonly TiptapJsonNode[], limit: number): readonly TiptapJsonNode[] {

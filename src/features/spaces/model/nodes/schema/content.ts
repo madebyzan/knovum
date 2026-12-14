@@ -10,21 +10,29 @@ const MAX_TIPTAP_DEPTH = 64;
 const MAX_TIPTAP_NODES = 100_000;
 const jsonPrimitiveSchema = z.union([z.string(), z.number().finite(), z.boolean(), z.null()]);
 
+const jsonValueSchemaCache = new Map<number, z.ZodType<unknown>>();
+
 function jsonValueSchemaAt(depth: number): z.ZodType<unknown> {
-  return z.lazy(() => {
-    if (depth >= MAX_JSON_DEPTH) return jsonPrimitiveSchema;
-    const child = jsonValueSchemaAt(depth + 1);
-    return z.union([
-      jsonPrimitiveSchema,
-      z.array(child).max(MAX_JSON_CONTAINER_ENTRIES),
-      z
-        .record(z.string().max(128), child)
-        .refine(
-          (value) => Object.keys(value).length <= MAX_JSON_CONTAINER_ENTRIES,
-          "JSON object has too many fields",
-        ),
-    ]);
-  });
+  const cached = jsonValueSchemaCache.get(depth);
+  if (cached) return cached;
+  const schema: z.ZodType<unknown> =
+    depth >= MAX_JSON_DEPTH
+      ? jsonPrimitiveSchema
+      : z.lazy(() => {
+          const child = jsonValueSchemaAt(depth + 1);
+          return z.union([
+            jsonPrimitiveSchema,
+            z.array(child).max(MAX_JSON_CONTAINER_ENTRIES),
+            z
+              .record(z.string().max(128), child)
+              .refine(
+                (value) => Object.keys(value).length <= MAX_JSON_CONTAINER_ENTRIES,
+                "JSON object has too many fields",
+              ),
+          ]);
+        });
+  jsonValueSchemaCache.set(depth, schema);
+  return schema;
 }
 
 function countJsonValues(value: unknown, remaining = MAX_JSON_VALUES + 1): number {
@@ -53,8 +61,12 @@ const tiptapMarkSchema = z
   })
   .strict();
 
+const tiptapNodeSchemaCache = new Map<number, z.ZodType<unknown>>();
+
 function tiptapNodeSchemaAt(depth: number): z.ZodType<unknown> {
-  return z.lazy(() =>
+  const cached = tiptapNodeSchemaCache.get(depth);
+  if (cached) return cached;
+  const schema: z.ZodType<unknown> = z.lazy(() =>
     z
       .object({
         type: z.string().min(1).max(64),
@@ -74,6 +86,8 @@ function tiptapNodeSchemaAt(depth: number): z.ZodType<unknown> {
       })
       .strict(),
   );
+  tiptapNodeSchemaCache.set(depth, schema);
+  return schema;
 }
 
 function isTiptapObject(value: unknown): value is { content?: unknown } {

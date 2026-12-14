@@ -7,6 +7,7 @@ import { indexKnowledgeRetrieval } from "./retrieval-index";
 
 export type KnowledgeIndexStatus = "idle" | "scheduled" | "indexing" | "ready" | "unprepared" | "unavailable";
 type StatusListener = (status: KnowledgeIndexStatus) => void;
+type IndexChangeListener = () => void;
 
 interface SpaceIndexState {
   generation: number;
@@ -20,6 +21,7 @@ interface SpaceIndexState {
 const stateBySpaceId = new Map<string, SpaceIndexState>();
 const statusBySpaceId = new Map<string, KnowledgeIndexStatus>();
 const listenersBySpaceId = new Map<string, Set<StatusListener>>();
+const changeListenersBySpaceId = new Map<string, Set<IndexChangeListener>>();
 const DEBOUNCE_MS = 5_000;
 const MAX_RETRY_DELAY_MS = 60_000;
 const MAX_ATTEMPT_RETRIES = 3;
@@ -59,6 +61,17 @@ export function subscribeKnowledgeIndexStatus(spaceId: string, listener: StatusL
   return () => {
     spaceListeners.delete(listener);
     if (!spaceListeners.size) listenersBySpaceId.delete(spaceId);
+  };
+}
+
+/** Fires only when an indexing pass actually wrote new or updated chunk embeddings for `spaceId`. */
+export function subscribeKnowledgeIndexChanges(spaceId: string, listener: IndexChangeListener) {
+  const spaceListeners = changeListenersBySpaceId.get(spaceId) ?? new Set<IndexChangeListener>();
+  spaceListeners.add(listener);
+  changeListenersBySpaceId.set(spaceId, spaceListeners);
+  return () => {
+    spaceListeners.delete(listener);
+    if (!spaceListeners.size) changeListenersBySpaceId.delete(spaceId);
   };
 }
 
@@ -194,15 +207,22 @@ async function indexIfReady(
   setStatus(spaceId, "indexing");
   // Upkeep after an edit is not a task somebody started: it reports through this Space's index
   // status, which the Space already shows, instead of filling the Task Center with its own debounce.
-  await indexKnowledgeRetrieval({
+  const outcome = await indexKnowledgeRetrieval({
     spaceId,
     nodeIds,
     onProgress: () => {},
   });
+  if (outcome.indexed > 0 && stateBySpaceId.get(spaceId) === state) {
+    notifyIndexChanged(spaceId);
+  }
   return "ready";
 }
 
 function setStatus(spaceId: string, status: KnowledgeIndexStatus) {
   statusBySpaceId.set(spaceId, status);
   for (const listener of listenersBySpaceId.get(spaceId) ?? []) listener(status);
+}
+
+function notifyIndexChanged(spaceId: string) {
+  for (const listener of changeListenersBySpaceId.get(spaceId) ?? []) listener();
 }

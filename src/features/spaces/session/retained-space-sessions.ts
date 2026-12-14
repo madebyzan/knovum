@@ -60,5 +60,6 @@ export function switchSpaceSession(
   context.scenes.value = content.scenes;
   context.relations.value = content.relations;
   context.editSnapshot.value = content.editSnapshot;
+  if (context.thumbnailDirty) context.thumbnailDirty.value = false;
   applySpaceViewSession(context, initialView ?? next?.view ?? defaultSpaceViewSession());
 }

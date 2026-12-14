@@ -51,9 +51,13 @@ export const useSpaceStore = defineStore("spaces", () => {
     },
     { flush: "sync" },
   );
-  watch([state.nodes, state.relations], () => {
-    state.thumbnailDirty.value = true;
-  });
+  watch(
+    [state.nodes, state.relations],
+    () => {
+      state.thumbnailDirty.value = true;
+    },
+    { flush: "sync" },
+  );
   watch(i18n.global.locale, () => {
     if (!state.ready.value) return;
     void syncInboxTitle(state, i18n.global.t("spaces.space.inbox"));

@@ -3,6 +3,26 @@ import { truncateUtf16 } from "../model/text";
 
 const MAX_EXCERPT_CHARACTERS = 160;
 
+/** Rejects raw JSON arrays/objects (such as indexed tag arrays `["a","b"]`) from prose snippets. */
+function isSerializedMetadataArtifact(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  if (
+    (trimmed.startsWith("[") && trimmed.endsWith("]")) ||
+    (trimmed.startsWith("{") && trimmed.endsWith("}"))
+  ) {
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      if (Array.isArray(parsed) || (typeof parsed === "object" && parsed !== null)) {
+        return true;
+      }
+    } catch {
+      // Not valid JSON; treat as regular prose.
+    }
+  }
+  return false;
+}
+
 function stripMarkdownSyntax(input: string): string {
   return input
     .replace(/!\[([^\]]*)\]\([^)]+\)/gu, "$1")
@@ -28,9 +48,9 @@ function formatCodeExcerpt(raw: string | undefined): string | undefined {
 }
 
 function formatProseExcerpt(raw: string | undefined, title: string): string | undefined {
-  if (!raw) return undefined;
+  if (!raw || isSerializedMetadataArtifact(raw)) return undefined;
   const cleaned = stripMarkdownSyntax(raw);
-  if (!cleaned) return undefined;
+  if (!cleaned || isSerializedMetadataArtifact(cleaned)) return undefined;
   const trimmedTitle = title.trim();
   let deduped = cleaned;
   if (trimmedTitle.length > 0) {
@@ -47,33 +67,33 @@ function formatProseExcerpt(raw: string | undefined, title: string): string | un
   return deduped ? truncateUtf16(deduped, MAX_EXCERPT_CHARACTERS) : undefined;
 }
 
-function resolveAudioFallbackText(data: Extract<SpaceNodePayload, { kind: "audio" }>): string | undefined {
-  const knowledge = data.mediaKnowledge;
+function resolveAudioFallbackText(payload: Extract<SpaceNodePayload, { kind: "audio" }>): string | undefined {
+  const knowledge = payload.mediaKnowledge;
   if (knowledge?.insights?.summary) return knowledge.insights.summary;
   const firstSegment = knowledge?.transcript.segments[0];
-  return firstSegment?.text || data.previewText;
+  return firstSegment?.text || payload.previewText;
 }
 
-function resolveDocumentFallbackText(data: SpaceNodePayload): string | undefined {
-  if (data.kind === "note" || data.kind === "text") return data.plainText;
-  if (data.kind === "markdown") return data.text;
-  if (data.kind === "file") return data.previewText || data.extractedText;
-  if (data.kind === "code") return data.previewText;
-  if (data.kind === "object") return data.summary;
+function resolveDocumentFallbackText(payload: SpaceNodePayload): string | undefined {
+  if (payload.kind === "note" || payload.kind === "text") return payload.plainText;
+  if (payload.kind === "markdown") return payload.text;
+  if (payload.kind === "file") return payload.previewText || payload.extractedText;
+  if (payload.kind === "code") return payload.previewText;
+  if (payload.kind === "object") return payload.summary;
   return undefined;
 }
 
-function resolveFallbackText(data: SpaceNodePayload): string | undefined {
-  if (data.kind === "website") return data.description || data.contentPreview;
-  if (data.kind === "audio") return resolveAudioFallbackText(data);
-  return resolveDocumentFallbackText(data);
+function resolveFallbackText(payload: SpaceNodePayload): string | undefined {
+  if (payload.kind === "website") return payload.description || payload.contentPreview;
+  if (payload.kind === "audio") return resolveAudioFallbackText(payload);
+  return resolveDocumentFallbackText(payload);
 }
 
 export function resolveRelatedNodeExcerpt(
-  data: SpaceNodePayload,
+  payload: SpaceNodePayload,
   snippet: string | undefined,
 ): string | undefined {
-  const fallback = resolveFallbackText(data);
-  if (data.kind === "code") return formatCodeExcerpt(snippet) ?? formatCodeExcerpt(fallback);
-  return formatProseExcerpt(snippet, data.title) ?? formatProseExcerpt(fallback, data.title);
+  const fallback = resolveFallbackText(payload);
+  if (payload.kind === "code") return formatCodeExcerpt(snippet) ?? formatCodeExcerpt(fallback);
+  return formatProseExcerpt(snippet, payload.title) ?? formatProseExcerpt(fallback, payload.title);
 }

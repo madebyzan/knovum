@@ -69,10 +69,11 @@ async function loadSpaceSession(
     const content =
       source.retained ?? (await (source.pendingProjection ?? loadSpaceSessionProjection(spaceId)));
     if (generation !== context.runtime.openGeneration) return undefined;
-    await markSessionSpaceOpened(context, spaceId);
-    if (generation !== context.runtime.openGeneration) return undefined;
     return {
-      apply: () => activateSpaceSession(context, spaceId, content),
+      apply: () => {
+        activateSpaceSession(context, spaceId, content);
+        void markSessionSpaceOpened(context, spaceId).catch(() => {});
+      },
       retained: Boolean(source.retained),
     };
   } finally {
@@ -97,6 +98,11 @@ export function activateSpaceSession(
 export function cancelPendingSpaceOpen(context: SpaceSessionContext) {
   context.runtime.openGeneration += 1;
   context.runtime.pendingSpaceId = undefined;
+  if (context.runtime.deferredRefreshTimer !== undefined) {
+    clearTimeout(context.runtime.deferredRefreshTimer);
+    context.runtime.deferredRefreshTimer = undefined;
+  }
+  context.pendingTabId.value = undefined;
   context.loading.value = false;
 }
 
@@ -133,12 +139,18 @@ export async function refreshSpace(context: SpaceSessionContext) {
     projection = await loadSpaceSessionProjection(spaceId);
     if (generation !== context.runtime.openGeneration || context.activeSpaceId.value !== spaceId) return;
   } while (admitted !== spaceMutationAdmissions(context.history));
+  applyRefreshedProjection(context, projection);
+}
+
+function applyRefreshedProjection(context: SpaceSessionContext, projection: SpaceSessionContent) {
+  const wasThumbnailDirty = context.thumbnailDirty?.value ?? false;
   reconcileById(context.nodes, projection.nodes);
   reconcileById(context.scenes, projection.scenes);
   reconcileById(context.relations, projection.relations);
   if (!isEqual(context.editSnapshot.value, projection.editSnapshot)) {
     context.editSnapshot.value = projection.editSnapshot;
   }
+  if (context.thumbnailDirty && !wasThumbnailDirty) context.thumbnailDirty.value = false;
 }
 
 /**

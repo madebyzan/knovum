@@ -26,8 +26,10 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
   const pressedCanvasPoint = shallowRef<CanvasPoint>();
   const sectionDraft = shallowRef<CanvasRect>();
   let sectionOrigin: CanvasPoint | undefined;
-  const pointerCapture = createCanvasPointerCapture();
-  let pressedSelection: { id: number; selectOnly(): void; origin: CanvasPoint; moved: boolean } | undefined;
+  const pointerCapture = createCanvasPointerCapture(() => pointerCancel());
+  let pressedSelection:
+    | { pointerId: number; selectOnly(): void; origin: CanvasPoint; moved: boolean }
+    | undefined;
   let creating = false;
   watch(
     options.viewport.panning,
@@ -37,6 +39,17 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     { flush: "sync" },
   );
   useEventListener(globalThis, "blur", () => pointerCancel());
+  const hasActivePointerInteraction = (pointerId: number) =>
+    pointerCapture.isCapturing(pointerId) ||
+    options.viewport.panning.value ||
+    sectionOrigin !== undefined ||
+    pressedSelection?.pointerId === pointerId;
+  useEventListener(globalThis, "pointerup", (event: PointerEvent) => {
+    if (hasActivePointerInteraction(event.pointerId)) pointerUp(event);
+  });
+  useEventListener(globalThis, "pointercancel", (event: PointerEvent) => {
+    if (hasActivePointerInteraction(event.pointerId)) pointerCancel(event);
+  });
   onScopeDispose(pointerCapture.release);
   const updatePoint = (event: Konva.KonvaEventObject<PointerEvent>) => {
     const point = event.target.getStage()?.getRelativePointerPosition();
@@ -53,7 +66,7 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
   function pointerMove(event: Konva.KonvaEventObject<PointerEvent>) {
     if (!pointerCapture.accepts(event.evt.pointerId)) return;
     updatePoint(event);
-    if (pressedSelection?.id === event.evt.pointerId) {
+    if (pressedSelection?.pointerId === event.evt.pointerId) {
       const distance = Math.hypot(
         event.evt.clientX - pressedSelection.origin.x,
         event.evt.clientY - pressedSelection.origin.y,
@@ -70,7 +83,7 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     if (options.viewport.panning.value) options.viewport.endPan(event);
     else if (sectionOrigin) finishSection();
     else options.selection.endMarquee();
-    if (pressedSelection && (!event || pressedSelection.id === event.pointerId)) {
+    if (pressedSelection && (!event || pressedSelection.pointerId === event.pointerId)) {
       if (!pressedSelection.moved) pressedSelection.selectOnly();
       pressedSelection = undefined;
     }
@@ -123,7 +136,7 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     pressedSelection =
       !additive && selected && event.evt.button === 0
         ? {
-            id: event.evt.pointerId,
+            pointerId: event.evt.pointerId,
             selectOnly,
             origin: { x: event.evt.clientX, y: event.evt.clientY },
             moved: false,

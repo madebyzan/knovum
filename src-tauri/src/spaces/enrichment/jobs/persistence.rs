@@ -174,12 +174,18 @@ async fn query_actionable(
     archived_spaces: ArchivedSpaces,
 ) -> Result<Vec<EnrichmentJobProjection>, String> {
     let rows = sqlx::query(
-        "WITH ranked AS ( \
-           SELECT id,space_id,node_id,job_type,status,source_revision,execution_target,attempts,error,created_at,updated_at, \
-             row_number() OVER ( \
-               PARTITION BY space_id,node_id,job_type,source_revision ORDER BY updated_at DESC,id DESC \
-             ) AS position \
-           FROM spaces_enrichment_jobs WHERE ($1 IS NULL OR space_id=$1) \
+        "WITH candidates AS MATERIALIZED ( \
+           SELECT id,space_id,node_id,job_type,status,source_revision,execution_target,attempts,error,created_at,updated_at \
+           FROM spaces_enrichment_jobs WHERE status='pending' AND ($1 IS NULL OR space_id=$1) \
+           UNION ALL \
+           SELECT id,space_id,node_id,job_type,status,source_revision,execution_target,attempts,error,created_at,updated_at \
+           FROM spaces_enrichment_jobs WHERE status='running' AND ($1 IS NULL OR space_id=$1) \
+           UNION ALL \
+           SELECT id,space_id,node_id,job_type,status,source_revision,execution_target,attempts,error,created_at,updated_at \
+           FROM spaces_enrichment_jobs WHERE status='failed' AND ($1 IS NULL OR space_id=$1) \
+           UNION ALL \
+           SELECT id,space_id,node_id,job_type,status,source_revision,execution_target,attempts,error,created_at,updated_at \
+           FROM spaces_enrichment_jobs WHERE status='awaiting_configuration' AND ($1 IS NULL OR space_id=$1) \
          ) \
          SELECT r.id,r.space_id,r.node_id,r.job_type,r.status,r.source_revision,r.execution_target,r.attempts,r.error,r.created_at,r.updated_at, \
            s.title AS space_title,n.kind AS node_kind,json_extract(n.data,'$.title') AS node_title, \
@@ -193,11 +199,16 @@ async fn query_actionable(
              'imageEdit', CASE WHEN n.kind='image' AND json_extract(n.data,'$.imageEdit') IS NOT NULL \
                THEN json(json_extract(n.data,'$.imageEdit')) ELSE NULL END \
            ) AS revision_data \
-         FROM ranked r \
-         JOIN spaces s ON s.id=r.space_id \
-         JOIN spaces_nodes n ON n.space_id=r.space_id AND n.id=r.node_id AND n.deleted_at IS NULL \
-         WHERE r.position=1 AND r.status IN ('pending','running','failed','awaiting_configuration') \
-           AND ($2 OR s.archived_at IS NULL) \
+         FROM candidates r \
+         CROSS JOIN spaces s ON s.id=r.space_id \
+         CROSS JOIN spaces_nodes n ON n.space_id=r.space_id AND n.id=r.node_id AND n.deleted_at IS NULL \
+         WHERE ($2 OR s.archived_at IS NULL) \
+           AND NOT EXISTS ( \
+             SELECT 1 FROM spaces_enrichment_jobs newer \
+             WHERE newer.node_id=r.node_id AND newer.space_id=r.space_id \
+               AND newer.job_type=r.job_type AND newer.source_revision=r.source_revision \
+               AND (newer.updated_at > r.updated_at OR (newer.updated_at = r.updated_at AND newer.id > r.id)) \
+           ) \
          ORDER BY r.updated_at ASC",
     )
     .bind(space_id)
