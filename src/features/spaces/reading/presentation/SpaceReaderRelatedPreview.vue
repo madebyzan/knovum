@@ -17,8 +17,8 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const isVisualPreview = computed(() => isVisualRelatedNodePreview(props.preview));
-const isPaperFramed = computed(() => !isVisualPreview.value || props.preview.variant === "file-cover");
+const hasVisualMedia = computed(() => isVisualRelatedNodePreview(props.preview));
+const usesPaperFrame = computed(() => !hasVisualMedia.value || props.preview.variant === "file-cover");
 </script>
 
 <template>
@@ -28,9 +28,9 @@ const isPaperFramed = computed(() => !isVisualPreview.value || props.preview.var
     :data-preview-kind="preview.kind"
   >
     <div
-      class="rail-card relative overflow-hidden rounded-lg group-active:scale-[0.985]"
+      class="rail-preview-surface relative overflow-hidden rounded-lg group-active:scale-[0.985]"
       :class="
-        isPaperFramed
+        usesPaperFrame
           ? 'border border-stroke-default bg-surface-document group-focus-within:border-stroke-default-hover group-hover:border-stroke-default-hover'
           : preview.variant === 'video'
             ? 'bg-black/92'
@@ -56,7 +56,7 @@ const isPaperFramed = computed(() => !isVisualPreview.value || props.preview.var
 
         <!-- Crisp inset optical rim without dulling bright artwork -->
         <span
-          v-if="!isPaperFramed"
+          v-if="!usesPaperFrame"
           aria-hidden="true"
           class="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-black/[0.07] ring-inset transition-shadow duration-220 ease-out group-focus-within:ring-black/[0.15] group-hover:ring-black/[0.15] dark:ring-white/[0.1] dark:group-focus-within:ring-white/[0.22] dark:group-hover:ring-white/[0.22]"
         />
@@ -110,7 +110,7 @@ const isPaperFramed = computed(() => !isVisualPreview.value || props.preview.var
         type="button"
         class="rail-locate absolute top-1.5 right-1.5 z-10 grid size-5 scale-95 cursor-pointer place-items-center rounded-md opacity-0 group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:scale-100 group-hover:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus"
         :class="
-          isVisualPreview
+          hasVisualMedia
             ? 'bg-black/62 text-white hover:bg-black/86'
             : 'border border-stroke-default bg-surface-document/95 text-fg-tertiary hover:border-stroke-default-hover hover:bg-surface-control-hover hover:text-fg-primary'
         "
@@ -129,7 +129,7 @@ const isPaperFramed = computed(() => !isVisualPreview.value || props.preview.var
   contain: layout style;
 }
 
-.rail-card {
+.rail-preview-surface {
   transition:
     scale 140ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 200ms ease;
@@ -155,7 +155,7 @@ const isPaperFramed = computed(() => !isVisualPreview.value || props.preview.var
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rail-card,
+  .rail-preview-surface,
   .rail-media,
   .rail-caption,
   .rail-locate {

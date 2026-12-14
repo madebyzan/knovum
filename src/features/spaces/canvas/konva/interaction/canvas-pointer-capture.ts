@@ -3,7 +3,7 @@ export function createCanvasPointerCapture(onLostCapture?: () => void) {
   let captured:
     | {
         element: Element;
-        id: number;
+        pointerId: number;
         onLost: (event: Event) => void;
       }
     | undefined;
@@ -27,7 +27,7 @@ export function createCanvasPointerCapture(onLostCapture?: () => void) {
     const pointerId = event.pointerId;
     const onLost = (lostEvent: Event) => {
       if (lostEvent instanceof PointerEvent && lostEvent.pointerId !== pointerId) return;
-      if (!captured || captured.id !== pointerId) return;
+      if (!captured || captured.pointerId !== pointerId) return;
       clear();
       onLostCapture?.();
     };
@@ -36,16 +36,16 @@ export function createCanvasPointerCapture(onLostCapture?: () => void) {
     } catch {
       return;
     }
-    captured = { element, id: pointerId, onLost };
+    captured = { element, pointerId, onLost };
     element.addEventListener("lostpointercapture", onLost, { once: true });
   }
 
   function release() {
     const active = clear();
     if (!active) return;
-    if (active.element.hasPointerCapture(active.id)) {
+    if (active.element.hasPointerCapture(active.pointerId)) {
       try {
-        active.element.releasePointerCapture(active.id);
+        active.element.releasePointerCapture(active.pointerId);
       } catch {
         // Ignore release errors when the pointer has already left the target.
       }
@@ -56,7 +56,7 @@ export function createCanvasPointerCapture(onLostCapture?: () => void) {
     capture,
     release,
     isCapturing: (pointerId?: number) =>
-      Boolean(captured && (pointerId === undefined || captured.id === pointerId)),
-    accepts: (pointerId: number) => !captured || captured.id === pointerId,
+      Boolean(captured && (pointerId === undefined || captured.pointerId === pointerId)),
+    accepts: (pointerId: number) => !captured || captured.pointerId === pointerId,
   };
 }

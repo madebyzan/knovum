@@ -14,33 +14,34 @@ export function useRailScrollEdges(
   const canScrollDown = shallowRef(false);
 
   let resizeObserver: ResizeObserver | undefined;
-  let syncFrame: number | undefined;
+  let syncFrameId: number | undefined;
 
   function readEdges() {
-    const el = scrollerRef.value;
-    if (!el) {
+    const scroller = scrollerRef.value;
+    if (!scroller) {
       canScrollUp.value = false;
       canScrollDown.value = false;
       return;
     }
-    const nextUp = el.scrollTop > EDGE_FADE_THRESHOLD_PX;
-    const nextDown = el.scrollTop + el.clientHeight < el.scrollHeight - EDGE_FADE_THRESHOLD_PX;
-    if (canScrollUp.value !== nextUp) canScrollUp.value = nextUp;
-    if (canScrollDown.value !== nextDown) canScrollDown.value = nextDown;
+    const hasOverflowAbove = scroller.scrollTop > EDGE_FADE_THRESHOLD_PX;
+    const hasOverflowBelow =
+      scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - EDGE_FADE_THRESHOLD_PX;
+    if (canScrollUp.value !== hasOverflowAbove) canScrollUp.value = hasOverflowAbove;
+    if (canScrollDown.value !== hasOverflowBelow) canScrollDown.value = hasOverflowBelow;
   }
 
   function scheduleSync() {
-    if (syncFrame !== undefined) return;
-    syncFrame = requestAnimationFrame(() => {
-      syncFrame = undefined;
+    if (syncFrameId !== undefined) return;
+    syncFrameId = requestAnimationFrame(() => {
+      syncFrameId = undefined;
       readEdges();
     });
   }
 
   function cancelPendingSync() {
-    if (syncFrame === undefined) return;
-    cancelAnimationFrame(syncFrame);
-    syncFrame = undefined;
+    if (syncFrameId === undefined) return;
+    cancelAnimationFrame(syncFrameId);
+    syncFrameId = undefined;
   }
 
   function reconnectObserver() {

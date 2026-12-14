@@ -81,12 +81,14 @@ export type EditorialRelatedNodePreview =
 
 export type RelatedNodePreview = VisualRelatedNodePreview | EditorialRelatedNodePreview;
 
-export function isVisualRelatedNodePreview(item: RelatedNodePreview): item is VisualRelatedNodePreview {
+export function isVisualRelatedNodePreview(
+  preview: RelatedNodePreview,
+): preview is VisualRelatedNodePreview {
   return (
-    item.variant === "image" ||
-    item.variant === "video" ||
-    item.variant === "file-cover" ||
-    item.variant === "website-cover"
+    preview.variant === "image" ||
+    preview.variant === "video" ||
+    preview.variant === "file-cover" ||
+    preview.variant === "website-cover"
   );
 }
 
@@ -95,7 +97,7 @@ interface RelatedNodePreviewSources {
   readonly favicon?: string | undefined;
 }
 
-type ImageEditConfig = NonNullable<Extract<SpaceNodePayload, { kind: "image" }>["imageEdit"]>;
+type ImageEditSettings = NonNullable<Extract<SpaceNodePayload, { kind: "image" }>["imageEdit"]>;
 
 const MIN_MEDIA_ASPECT_RATIO = 0.56;
 const MAX_MEDIA_ASPECT_RATIO = 2.0;
@@ -109,31 +111,40 @@ function isPositiveDimension(value: number | undefined): value is number {
   return typeof value === "number" && value > 0;
 }
 
-function resolveIntrinsicDimensions(data: SpaceNodePayload): { width: number; height: number } | undefined {
-  if (data.kind !== "image" && data.kind !== "video" && data.kind !== "file") return undefined;
-  const { intrinsicWidth: width, intrinsicHeight: height } = data;
+function resolveIntrinsicDimensions(
+  payload: SpaceNodePayload,
+): { width: number; height: number } | undefined {
+  if (payload.kind !== "image" && payload.kind !== "video" && payload.kind !== "file") return undefined;
+  const { intrinsicWidth: width, intrinsicHeight: height } = payload;
   if (!isPositiveDimension(width) || !isPositiveDimension(height)) return undefined;
   return { width, height };
 }
 
-function resolveEditedImageRatio(width: number, height: number, edit: ImageEditConfig): number | undefined {
-  const cropWidth = edit.crop ? edit.crop.width : 1;
-  const cropHeight = edit.crop ? edit.crop.height : 1;
-  const edited = rotatedImageSize(width * cropWidth, height * cropHeight, edit.rotation ?? 0);
-  return edited.width > 0 && edited.height > 0 ? edited.width / edited.height : undefined;
+function resolveEditedImageRatio(
+  width: number,
+  height: number,
+  imageEdit: ImageEditSettings,
+): number | undefined {
+  const cropWidth = imageEdit.crop ? imageEdit.crop.width : 1;
+  const cropHeight = imageEdit.crop ? imageEdit.crop.height : 1;
+  const rotatedSize = rotatedImageSize(width * cropWidth, height * cropHeight, imageEdit.rotation ?? 0);
+  return rotatedSize.width > 0 && rotatedSize.height > 0 ? rotatedSize.width / rotatedSize.height : undefined;
 }
 
-function resolveIntrinsicRatio(data: SpaceNodePayload): number | undefined {
-  const dims = resolveIntrinsicDimensions(data);
-  if (!dims) return undefined;
-  if (data.kind === "image" && data.imageEdit) {
-    return resolveEditedImageRatio(dims.width, dims.height, data.imageEdit) ?? dims.width / dims.height;
+function resolveIntrinsicRatio(payload: SpaceNodePayload): number | undefined {
+  const dimensions = resolveIntrinsicDimensions(payload);
+  if (!dimensions) return undefined;
+  if (payload.kind === "image" && payload.imageEdit) {
+    return (
+      resolveEditedImageRatio(dimensions.width, dimensions.height, payload.imageEdit) ??
+      dimensions.width / dimensions.height
+    );
   }
-  return dims.width / dims.height;
+  return dimensions.width / dimensions.height;
 }
 
-function resolveMediaFraming(data: SpaceNodePayload, fallbackRatio?: number) {
-  const rawRatio = resolveIntrinsicRatio(data);
+function resolveMediaFraming(payload: SpaceNodePayload, fallbackRatio?: number) {
+  const rawRatio = resolveIntrinsicRatio(payload);
   if (!rawRatio) return { aspectRatio: fallbackRatio, focalAnchor: "center" as const };
   return {
     aspectRatio: clamp(rawRatio, MIN_MEDIA_ASPECT_RATIO, MAX_MEDIA_ASPECT_RATIO),
@@ -141,70 +152,70 @@ function resolveMediaFraming(data: SpaceNodePayload, fallbackRatio?: number) {
   };
 }
 
-function resolveWebsiteHost(data: SpaceNodePayload): string | undefined {
-  if (!isSpaceWebsitePayload(data)) return undefined;
+function resolveWebsiteHost(payload: SpaceNodePayload): string | undefined {
+  if (!isSpaceWebsitePayload(payload)) return undefined;
   try {
-    const host = new URL(data.url).hostname.replace(/^www\./u, "");
+    const host = new URL(payload.url).hostname.replace(/^www\./u, "");
     if (host) return host;
   } catch {
     // Fall through to saved siteName when URL parsing fails.
   }
-  return data.siteName?.trim() || undefined;
+  return payload.siteName?.trim() || undefined;
 }
 
-function resolveDurationLabel(data: SpaceNodePayload): string | undefined {
-  return isSpaceMediaPayload(data) && data.durationSeconds
-    ? formatDurationMs(data.durationSeconds * 1000)
+function resolveDurationLabel(payload: SpaceNodePayload): string | undefined {
+  return isSpaceMediaPayload(payload) && payload.durationSeconds
+    ? formatDurationMs(payload.durationSeconds * 1000)
     : undefined;
 }
 
 function projectVisualPreview(
-  base: RelatedNodePreviewBase,
-  data: SpaceNodePayload,
+  basePreview: RelatedNodePreviewBase,
+  payload: SpaceNodePayload,
   thumbnail: string,
 ): RelatedNodePreview | undefined {
-  if (data.kind === "image") {
-    return { ...base, variant: "image", thumbnail, ...resolveMediaFraming(data) };
+  if (payload.kind === "image") {
+    return { ...basePreview, variant: "image", thumbnail, ...resolveMediaFraming(payload) };
   }
-  if (data.kind === "video") {
-    const framing = resolveMediaFraming(data, DEFAULT_VIDEO_ASPECT_RATIO);
+  if (payload.kind === "video") {
+    const framing = resolveMediaFraming(payload, DEFAULT_VIDEO_ASPECT_RATIO);
     return {
-      ...base,
+      ...basePreview,
       variant: "video",
       thumbnail,
       aspectRatio: framing.aspectRatio ?? DEFAULT_VIDEO_ASPECT_RATIO,
       focalAnchor: framing.focalAnchor,
-      durationLabel: resolveDurationLabel(data),
+      durationLabel: resolveDurationLabel(payload),
     };
   }
-  if (data.kind === "file") {
-    const rawRatio = resolveIntrinsicRatio(data);
+  if (payload.kind === "file") {
+    const rawRatio = resolveIntrinsicRatio(payload);
     return {
-      ...base,
+      ...basePreview,
       variant: "file-cover",
       thumbnail,
       aspectRatio: rawRatio
         ? clamp(rawRatio, MIN_COVER_ASPECT_RATIO, MAX_COVER_ASPECT_RATIO)
         : DEFAULT_COVER_ASPECT_RATIO,
       focalAnchor: "top",
-      pageCount: data.documentCoverage?.pageCount ?? undefined,
+      pageCount: payload.documentCoverage?.pageCount ?? undefined,
     };
   }
   return undefined;
 }
 
 function projectWebsitePreview(
-  base: RelatedNodePreviewBase,
-  data: SpaceNodePayload,
+  basePreview: RelatedNodePreviewBase,
+  payload: SpaceNodePayload,
   snippet: string | undefined,
   sources: RelatedNodePreviewSources,
 ): WebsiteCoverRelatedNodePreview | WebsiteRelatedNodePreview {
   const thumbnail = sources.thumbnail || undefined;
   const favicon = sources.favicon || undefined;
-  const domainLabel = resolveWebsiteHost(data);
+  const domainLabel = resolveWebsiteHost(payload);
   if (thumbnail) {
     return {
-      ...base,
+      ...basePreview,
       variant: "website-cover",
       thumbnail,
       aspectRatio: WEBSITE_COVER_ASPECT_RATIO,
@@ -214,11 +225,11 @@ function projectWebsitePreview(
     };
   }
   return {
-    ...base,
+    ...basePreview,
     variant: "website",
     favicon,
     domainLabel,
-    excerpt: resolveRelatedNodeExcerpt(data, snippet),
+    excerpt: resolveRelatedNodeExcerpt(payload, snippet),
   };
 }
 
@@ -227,24 +238,29 @@ export function projectRelatedNodePreview(
   snippet: string | undefined,
   sources: RelatedNodePreviewSources,
 ): RelatedNodePreview {
-  const data = node.data;
-  const base: RelatedNodePreviewBase = { id: node.id, node, title: data.title, kind: data.kind };
+  const payload = node.data;
+  const basePreview: RelatedNodePreviewBase = {
+    id: node.id,
+    node,
+    title: payload.title,
+    kind: payload.kind,
+  };
   const thumbnail = sources.thumbnail || undefined;
-  const visual = thumbnail ? projectVisualPreview(base, data, thumbnail) : undefined;
-  if (visual) return visual;
-  if (data.kind === "website") return projectWebsitePreview(base, data, snippet, sources);
-  if (data.kind === "audio") {
+  const visualPreview = thumbnail ? projectVisualPreview(basePreview, payload, thumbnail) : undefined;
+  if (visualPreview) return visualPreview;
+  if (payload.kind === "website") return projectWebsitePreview(basePreview, payload, snippet, sources);
+  if (payload.kind === "audio") {
     return {
-      ...base,
+      ...basePreview,
       variant: "audio",
-      durationLabel: resolveDurationLabel(data),
-      excerpt: resolveRelatedNodeExcerpt(data, snippet),
+      durationLabel: resolveDurationLabel(payload),
+      excerpt: resolveRelatedNodeExcerpt(payload, snippet),
     };
   }
   return {
-    ...base,
+    ...basePreview,
     variant: "document",
-    excerpt: resolveRelatedNodeExcerpt(data, snippet),
-    excerptKind: data.kind === "code" ? "code" : "prose",
+    excerpt: resolveRelatedNodeExcerpt(payload, snippet),
+    excerptKind: payload.kind === "code" ? "code" : "prose",
   };
 }

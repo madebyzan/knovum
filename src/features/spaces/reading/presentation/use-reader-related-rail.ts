@@ -10,7 +10,7 @@ import { buildDefaultSourceReaderRequest, classifyReadableSource } from "../../s
 import { useSpaceStore } from "../../session/space-store";
 import { projectRelatedNodePreview, type RelatedNodePreview } from "../related-node-preview-projection";
 
-interface CachedRelatedPreview {
+interface CachedRelatedNodePreview {
   readonly payload: SpaceCanvasNode["data"];
   readonly snippet: string | undefined;
   readonly preview: RelatedNodePreview;
@@ -19,8 +19,8 @@ interface CachedRelatedPreview {
 function buildCachedRelatedPreview(
   neighbor: SpaceCanvasNode,
   snippet: string | undefined,
-  cached: CachedRelatedPreview | undefined,
-): CachedRelatedPreview {
+  cached: CachedRelatedNodePreview | undefined,
+): CachedRelatedNodePreview {
   const payload = neighbor.data;
   if (cached && cached.payload === payload && cached.snippet === snippet) {
     return cached;
@@ -35,8 +35,8 @@ function buildCachedRelatedPreview(
   };
 }
 
-function locateRelatedNode(nodeIdToReveal: string) {
-  revealSpaceNode(nodeIdToReveal);
+function locateRelatedNode(targetNodeId: string) {
+  revealSpaceNode(targetNodeId);
 }
 
 /**
@@ -51,25 +51,25 @@ export function useReaderRelatedRail(nodeId: MaybeRefOrGetter<string | undefined
   const collapsed = shallowRef(false);
 
   const { query } = useRelatedContent(activeSpaceId, () => resolvedNodeId.value ?? "");
-  let previewCache = new Map<string, CachedRelatedPreview>();
+  let previewCache = new Map<string, CachedRelatedNodePreview>();
 
   const relatedNodes = computed<readonly RelatedNodePreview[]>(() => {
-    const id = resolvedNodeId.value;
-    const items = query.data.value?.items;
-    if (!id || !items?.length) {
+    const activeNodeId = resolvedNodeId.value;
+    const relatedMatches = query.data.value?.items;
+    if (!activeNodeId || !relatedMatches?.length) {
       previewCache.clear();
       return [];
     }
     const nodeIndex = store.nodeById;
-    const nextCache = new Map<string, CachedRelatedPreview>();
+    const nextCache = new Map<string, CachedRelatedNodePreview>();
     const nextPreviews: RelatedNodePreview[] = [];
 
-    for (const entry of items) {
-      if (entry.nodeId === id) continue;
-      const neighbor = nodeIndex.get(entry.nodeId);
+    for (const match of relatedMatches) {
+      if (match.nodeId === activeNodeId) continue;
+      const neighbor = nodeIndex.get(match.nodeId);
       if (!neighbor) continue;
-      const resolved = buildCachedRelatedPreview(neighbor, entry.snippet, previewCache.get(entry.nodeId));
-      nextCache.set(entry.nodeId, resolved);
+      const resolved = buildCachedRelatedPreview(neighbor, match.snippet, previewCache.get(match.nodeId));
+      nextCache.set(match.nodeId, resolved);
       nextPreviews.push(resolved.preview);
     }
 

@@ -4,6 +4,8 @@ import { useI18n } from "vue-i18n";
 
 import { isVisualRelatedNodePreview, type RelatedNodePreview } from "../related-node-preview-projection";
 
+const MAX_DECK_PREVIEWS = 3;
+
 const props = defineProps<{
   previews: readonly RelatedNodePreview[];
   visible: boolean;
@@ -15,25 +17,25 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-interface DeckCard {
+interface DeckPreviewLayer {
   readonly id: string;
   readonly slot: 0 | 1 | 2;
   readonly thumbnail: string | undefined;
-  readonly isDark: boolean;
+  readonly darkBackdrop: boolean;
 }
 
-/** Up to 3 real related previews ordered back-to-front so the top card sits closest to the reader. */
-const deckCards = computed<readonly DeckCard[]>(() => {
-  const top = props.previews.slice(0, 3);
-  const offset = 3 - top.length;
-  return top
-    .map((item, index) => {
-      const slot = Math.min(2, offset + (top.length - 1 - index)) as 0 | 1 | 2;
+/** Up to 3 real related previews ordered back-to-front so the top layer sits closest to the reader. */
+const deckLayers = computed<readonly DeckPreviewLayer[]>(() => {
+  const visiblePreviews = props.previews.slice(0, MAX_DECK_PREVIEWS);
+  const slotOffset = MAX_DECK_PREVIEWS - visiblePreviews.length;
+  return visiblePreviews
+    .map((preview, index) => {
+      const slot = Math.min(2, slotOffset + (visiblePreviews.length - 1 - index)) as 0 | 1 | 2;
       return {
-        id: item.id,
+        id: preview.id,
         slot,
-        thumbnail: isVisualRelatedNodePreview(item) ? item.thumbnail : undefined,
-        isDark: item.variant === "video",
+        thumbnail: isVisualRelatedNodePreview(preview) ? preview.thumbnail : undefined,
+        darkBackdrop: preview.variant === "video",
       };
     })
     .toReversed();
@@ -53,32 +55,32 @@ const deckCards = computed<readonly DeckCard[]>(() => {
   >
     <span class="deck-stack relative block h-[50px] w-9">
       <span
-        v-for="card in deckCards"
-        :key="card.id"
-        class="deck-card absolute inset-0 overflow-hidden rounded-[6px] border border-stroke-default ring-1 ring-white/75 ring-inset dark:ring-white/10"
-        :class="[`deck-slot-${card.slot}`, card.isDark ? 'bg-neutral-900' : 'bg-surface-document']"
+        v-for="layer in deckLayers"
+        :key="layer.id"
+        class="deck-layer absolute inset-0 overflow-hidden rounded-[6px] border border-stroke-default ring-1 ring-white/75 ring-inset dark:ring-white/10"
+        :class="[`deck-slot-${layer.slot}`, layer.darkBackdrop ? 'bg-neutral-900' : 'bg-surface-document']"
       >
         <img
-          v-if="card.thumbnail"
-          :src="card.thumbnail"
+          v-if="layer.thumbnail"
+          :src="layer.thumbnail"
           alt=""
           class="size-full object-cover object-top"
           loading="lazy"
           decoding="async"
         />
-        <!-- Miniature tactile index card lines for text / note / document previews -->
+        <!-- Miniature tactile index lines for text / note / document previews -->
         <span v-else class="flex size-full flex-col justify-start gap-1.5 px-1.5 pt-2">
           <span class="block h-[3px] w-4/5 rounded-full bg-fg-primary/30" />
           <span class="block h-[2px] w-full rounded-full bg-fg-tertiary/30" />
           <span class="block h-[2px] w-3/4 rounded-full bg-fg-tertiary/25" />
           <span class="block h-[2px] w-2/3 rounded-full bg-fg-tertiary/20" />
         </span>
-        <!-- Subtle cardstock depth veil on rear cards that lifts as the hand fans open -->
+        <!-- Subtle depth veil on rear layers that lifts as the fan opens -->
         <span
-          v-if="card.slot < 2"
+          v-if="layer.slot < 2"
           aria-hidden="true"
           class="deck-veil pointer-events-none absolute inset-0"
-          :class="card.slot === 0 ? 'deck-veil-back' : 'deck-veil-mid'"
+          :class="layer.slot === 0 ? 'deck-veil-back' : 'deck-veil-mid'"
         />
       </span>
     </span>
@@ -122,7 +124,7 @@ const deckCards = computed<readonly DeckCard[]>(() => {
   scale: 0.94;
 }
 
-.deck-card {
+.deck-layer {
   transform-origin: bottom left;
   transition:
     translate 440ms cubic-bezier(0.22, 1.2, 0.36, 1),
@@ -149,7 +151,7 @@ const deckCards = computed<readonly DeckCard[]>(() => {
   opacity: 0;
 }
 
-/* Resting tucked deck: solid opaque cards peeking organically out of the reader seam */
+/* Resting tucked deck: solid opaque layers peeking organically out of the reader seam */
 .deck-slot-0 {
   translate: -2px -2px;
   rotate: -7deg;
@@ -165,7 +167,7 @@ const deckCards = computed<readonly DeckCard[]>(() => {
   rotate: 3deg;
 }
 
-/* Hover fan-out: cards spread effortlessly like fanning a hand of playing cards */
+/* Hover fan-out: layers spread smoothly on pointer entry */
 .deck-handle:hover .deck-slot-0,
 .deck-handle:focus-visible .deck-slot-0 {
   translate: 1px -9px;
@@ -190,7 +192,7 @@ const deckCards = computed<readonly DeckCard[]>(() => {
 @media (prefers-reduced-motion: reduce) {
   .deck-handle,
   .deck-stack,
-  .deck-card,
+  .deck-layer,
   .deck-veil {
     transition: none;
   }

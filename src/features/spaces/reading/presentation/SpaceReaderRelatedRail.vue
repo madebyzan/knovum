@@ -10,7 +10,7 @@ import { useRailScrollEdges } from "./use-rail-scroll-edges";
 import { useReaderRelatedRail } from "./use-reader-related-rail";
 
 const MAX_STAGGER_INDEX = 7;
-const DEAL_WINDOW_MS = 480;
+const REVEAL_STAGGER_WINDOW_MS = 480;
 
 const props = defineProps<{
   nodeId: string | undefined;
@@ -22,13 +22,13 @@ const scrollerRef = useTemplateRef<HTMLDivElement>("scroller");
 const contentRef = useTemplateRef<HTMLDivElement>("content");
 const scrollEdges = useRailScrollEdges(scrollerRef, contentRef);
 
-const isDealing = shallowRef(false);
-let dealTimer: ReturnType<typeof setTimeout> | undefined;
+const staggeringReveal = shallowRef(false);
+let revealStaggerTimer: ReturnType<typeof setTimeout> | undefined;
 
-function clearDealTimer() {
-  if (dealTimer === undefined) return;
-  clearTimeout(dealTimer);
-  dealTimer = undefined;
+function clearRevealStaggerTimer() {
+  if (revealStaggerTimer === undefined) return;
+  clearTimeout(revealStaggerTimer);
+  revealStaggerTimer = undefined;
 }
 
 watch(
@@ -41,20 +41,20 @@ watch(
 watch(
   () => rail.collapsed.value,
   (collapsed, wasCollapsed) => {
-    clearDealTimer();
+    clearRevealStaggerTimer();
     if (wasCollapsed && !collapsed) {
-      isDealing.value = true;
-      dealTimer = setTimeout(() => {
-        dealTimer = undefined;
-        isDealing.value = false;
-      }, DEAL_WINDOW_MS);
+      staggeringReveal.value = true;
+      revealStaggerTimer = setTimeout(() => {
+        revealStaggerTimer = undefined;
+        staggeringReveal.value = false;
+      }, REVEAL_STAGGER_WINDOW_MS);
     } else {
-      isDealing.value = false;
+      staggeringReveal.value = false;
     }
   },
 );
 
-onBeforeUnmount(clearDealTimer);
+onBeforeUnmount(clearRevealStaggerTimer);
 </script>
 
 <template>
@@ -111,10 +111,10 @@ onBeforeUnmount(clearDealTimer);
               <div
                 v-for="(preview, index) in rail.relatedNodes.value"
                 :key="preview.id"
-                class="rail-item"
+                class="rail-preview-slot"
                 :class="[
-                  rail.collapsed.value ? 'rail-item-tucked' : 'rail-item-dealt',
-                  isDealing && 'rail-item-dealing',
+                  rail.collapsed.value ? 'rail-preview-slot-collapsed' : 'rail-preview-slot-revealed',
+                  staggeringReveal && 'rail-preview-slot-staggering',
                 ]"
                 :style="{ '--rail-delay': `${Math.min(index, MAX_STAGGER_INDEX) * 26}ms` }"
               >
@@ -135,7 +135,7 @@ onBeforeUnmount(clearDealTimer);
       </div>
     </aside>
 
-    <!-- Mid-seam fanned playing-card deck handle when collapsed -->
+    <!-- Mid-seam fanned deck handle when collapsed -->
     <SpaceReaderRelatedDeckHandle
       :previews="rail.relatedNodes.value"
       :visible="rail.collapsed.value"
@@ -151,26 +151,26 @@ onBeforeUnmount(clearDealTimer);
     opacity 220ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* Staggered card-deal glide on open */
-.rail-item {
+/* Staggered preview reveal on open */
+.rail-preview-slot {
   transition:
     opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
     translate 360ms cubic-bezier(0.16, 1, 0.3, 1),
     scale 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.rail-item-dealt {
+.rail-preview-slot-revealed {
   opacity: 1;
   translate: 0 0;
   scale: 1;
   transition-delay: 0ms;
 }
 
-.rail-item-dealt.rail-item-dealing {
+.rail-preview-slot-revealed.rail-preview-slot-staggering {
   transition-delay: var(--rail-delay, 0ms);
 }
 
-.rail-item-tucked {
+.rail-preview-slot-collapsed {
   opacity: 0;
   translate: -12px 0;
   scale: 0.96;
@@ -201,7 +201,7 @@ onBeforeUnmount(clearDealTimer);
 
 @media (prefers-reduced-motion: reduce) {
   .rail-drawer,
-  .rail-item,
+  .rail-preview-slot,
   .rail-scroll-fade {
     transition: none;
   }
