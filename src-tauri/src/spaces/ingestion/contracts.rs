@@ -1,7 +1,9 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
-#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct WebpageSectionInput {
     #[serde(default)]
@@ -9,7 +11,8 @@ pub struct WebpageSectionInput {
     pub text: String,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[ts(export_to = "spaces/")]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum CaptureContent {
     Webpage {
@@ -55,7 +58,8 @@ pub enum CaptureContent {
     },
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CaptureRequest {
     /// Target Space ID; defaults to Inbox when omitted.
@@ -93,7 +97,8 @@ fn default_deduplicate() -> bool {
     true
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub struct CaptureOutcome {
     pub node_id: String,
@@ -105,7 +110,8 @@ pub struct CaptureOutcome {
     pub knowledge_revision: Option<String>,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct KnowledgeMatchRequest {
     #[serde(default)]
@@ -123,7 +129,8 @@ pub struct KnowledgeMatchRequest {
     pub limit: Option<u8>,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub struct DuplicateNodeMatch {
     pub node_id: String,
@@ -134,7 +141,8 @@ pub struct DuplicateNodeMatch {
     pub updated_at: i64,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub struct SemanticNodeMatch {
     pub node_id: String,
@@ -146,7 +154,8 @@ pub struct SemanticNodeMatch {
     pub score: f64,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub struct KnowledgeObjectMatch {
     pub node_id: String,
@@ -158,7 +167,8 @@ pub struct KnowledgeObjectMatch {
     pub summary: Option<String>,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
+#[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase")]
 pub struct KnowledgeMatchResponse {
     pub duplicates: Vec<DuplicateNodeMatch>,
