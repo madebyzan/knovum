@@ -1,4 +1,6 @@
-import { computed, shallowRef, watch, type Ref } from "vue";
+import { LazyStore } from "@tauri-apps/plugin-store";
+import { defineStore } from "pinia";
+import { computed, shallowRef, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -9,40 +11,77 @@ import { prepareTextEmbedding } from "../knowledge/indexing/prepare-text-embeddi
 import { startKnowledgeIndexing } from "../knowledge/indexing/start-indexing";
 import { useSpaceStore } from "../session/space-store";
 import { isKnowledgeIndexingCancelled } from "../structure/indexing/indexing-outcome";
+import type { SearchScope } from "./search-match";
 
-export type SemanticSearchScope = "space" | "global";
+export type SemanticEngineStatus = "ready" | "preparing" | "indexing" | "unavailable" | "disabled";
 
-export function useSemanticSearch(open: Ref<boolean>, scope: SemanticSearchScope = "space") {
+const PREFERENCE_STORE_FILE = "search-preferences.json";
+const SEMANTIC_PREFERRED_KEY = "semanticPreferred";
+
+const preferenceStore = new LazyStore(PREFERENCE_STORE_FILE);
+
+const useSemanticSearchPreferenceStore = defineStore("spaces-semantic-search-preference", () => {
+  const preferred = shallowRef(true);
+  let hydrated = false;
+
+  async function hydrate() {
+    if (hydrated) return;
+    hydrated = true;
+    try {
+      const stored = await preferenceStore.get<boolean>(SEMANTIC_PREFERRED_KEY);
+      if (typeof stored === "boolean") preferred.value = stored;
+    } catch {
+      // Non-Tauri test environments or fresh installs fall back to the default (enabled when ready).
+    }
+  }
+
+  async function setPreferred(next: boolean) {
+    preferred.value = next;
+    try {
+      await preferenceStore.set(SEMANTIC_PREFERRED_KEY, next);
+      await preferenceStore.save();
+    } catch {
+      // Preference remains active in memory for the current session.
+    }
+  }
+
+  return { preferred, hydrate, setPreferred };
+});
+
+export function useSemanticSearch(open: Ref<boolean>, scope: Ref<SearchScope>) {
   const store = useSpaceStore();
+  const preferences = useSemanticSearchPreferenceStore();
   const { t } = useI18n();
   const resources = useLocalResourcesQuery();
-  const enabled = shallowRef(false);
   const preparing = shallowRef(false);
   const indexing = shallowRef(false);
-  const available = computed(() => textEmbeddingReady(resources.data.value));
 
-  if (scope === "space") {
-    watch(
-      () => store.activeSpaceId,
-      () => {
-        enabled.value = false;
-      },
-    );
-  }
-  watch(available, (ready) => {
-    if (!ready) enabled.value = false;
+  void preferences.hydrate();
+
+  const available = computed(() => textEmbeddingReady(resources.data.value));
+  const preferred = computed(() => preferences.preferred);
+  const active = computed(() => available.value && preferred.value);
+
+  const status = computed<SemanticEngineStatus>(() => {
+    if (indexing.value) return "indexing";
+    if (preparing.value) return "preparing";
+    if (!available.value) return "unavailable";
+    if (!preferred.value) return "disabled";
+    return "ready";
   });
 
   function targetSpaceIds(): string[] {
-    if (scope === "space") return store.activeSpaceId ? [store.activeSpaceId] : [];
+    if (scope.value === "space") return store.activeSpaceId ? [store.activeSpaceId] : [];
     const draftId = store.draftSpace?.id;
     return store.spaces
       .filter((space) => space.archivedAt === null && space.id !== draftId)
       .map((space) => space.id);
   }
 
-  const isCurrentScope = (expectedSpaceId: string | undefined) =>
-    open.value && (scope !== "space" || store.activeSpaceId === expectedSpaceId);
+  const isCurrentScope = (expectedScope: SearchScope, expectedSpaceId: string | undefined) =>
+    open.value &&
+    scope.value === expectedScope &&
+    (expectedScope !== "space" || store.activeSpaceId === expectedSpaceId);
 
   async function indexSpaces(spaceIds: readonly string[], isCurrent: () => boolean): Promise<boolean> {
     if (!spaceIds.length) return true;
@@ -60,14 +99,19 @@ export function useSemanticSearch(open: Ref<boolean>, scope: SemanticSearchScope
   }
 
   async function enable() {
+    const expectedScope = scope.value;
     const spaceIds = targetSpaceIds();
-    if (preparing.value || (scope === "space" && !spaceIds.length)) return;
+    if (preparing.value || (expectedScope === "space" && !spaceIds.length)) return;
     const expectedSpaceId = store.activeSpaceId;
-    const isCurrent = () => isCurrentScope(expectedSpaceId);
+    const isCurrent = () => isCurrentScope(expectedScope, expectedSpaceId);
     preparing.value = true;
     try {
-      if (!(await prepareTextEmbedding(t("spaces.search.semantic.preparing"))) || !isCurrent()) return;
-      if (await indexSpaces(spaceIds, isCurrent)) enabled.value = true;
+      if (!available.value) {
+        if (!(await prepareTextEmbedding(t("spaces.search.semantic.preparing"))) || !isCurrent()) return;
+      }
+      if (await indexSpaces(spaceIds, isCurrent)) {
+        await preferences.setPreferred(true);
+      }
     } catch (error) {
       if (!isKnowledgeIndexingCancelled(error)) toast.error(getErrorMessage(error));
     } finally {
@@ -75,5 +119,14 @@ export function useSemanticSearch(open: Ref<boolean>, scope: SemanticSearchScope
     }
   }
 
-  return { enabled, preparing, indexing, enable };
+  return {
+    active,
+    available,
+    preferred,
+    status,
+    preparing,
+    indexing,
+    enable,
+    setPreferred: preferences.setPreferred,
+  };
 }
