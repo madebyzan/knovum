@@ -59,6 +59,10 @@ export default defineConfig({
     modulePreload: { polyfill: false },
     reportCompressedSize: false,
     rolldownOptions: {
+      input: {
+        main: "./index.html",
+        "quick-capture": "./quick-capture.html",
+      },
       output: {
         codeSplitting: {
           groups: [
@@ -171,7 +175,7 @@ export default defineConfig({
     strictPort: true,
     host: host || false,
     warmup: {
-      clientFiles: ["./index.html", "./src/features/spaces/SpaceView.vue"],
+      clientFiles: ["./index.html", "./quick-capture.html", "./src/features/spaces/SpaceView.vue"],
     },
     ...(host
       ? {
