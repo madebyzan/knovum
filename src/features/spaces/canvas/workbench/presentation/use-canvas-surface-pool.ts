@@ -37,9 +37,9 @@ interface CanvasSurfacePoolOptions {
   activeSpaceId: () => string;
   activeSpaceLoading?: () => boolean;
   /**
-   * Yields one animation frame before revealing or mounting the next Space so Frame 0 paints the
-   * clicked tab highlight immediately on WKWebView instead of blocking click feedback on canvas
-   * activation or rasterization.
+   * Yields one animation frame before mounting a cold (unmounted) Space so Frame 0 paints the
+   * clicked tab highlight immediately on WKWebView. Warm mounted slots always activate
+   * synchronously on Frame 0 with zero blank frames.
    */
   deferSwitchFrame?: boolean;
   openTabs: () => readonly SpaceWorkbenchTab[];
@@ -104,14 +104,15 @@ function stabilizeLiveSnapshot(
  *
  * `mountedIds` preserves insertion order so Vue never moves mounted `<SpaceCanvasSlot>` subtrees
  * (`KonvaStage` canvases + `<Teleport>` card trees) via `insertBefore` on WebKit, while `lruOrder`
- * tracks eviction recency separately. Returning to a warm Space reuses identical `sceneInput`,
- * `focusNodeIds`, `groupScopePath`, and `wikiLinkSnapshot` references for 0ms visual switching.
+ * tracks eviction recency separately. Warm slots activate synchronously on Frame 0 and reuse
+ * identical `sceneInput`, `focusNodeIds`, `groupScopePath`, `wikiLinkSnapshot`, and inactive slot
+ * references for 0ms visual switching.
  */
 export function useCanvasSurfacePool(options: CanvasSurfacePoolOptions) {
   const mountedIds = shallowRef<string[]>([]);
   const revealedSpaceId = shallowRef<string>();
   const lruOrder: string[] = [];
-  const frozenBySpaceId = new Map<string, FrozenCanvasSurfaceSlot>();
+  const frozenBySpaceId = new Map<string, CanvasSurfaceSlotState>();
   let currentActiveSnapshot: FrozenCanvasSurfaceSlot | undefined;
   let switchFrame: number | undefined;
 
@@ -155,7 +156,7 @@ export function useCanvasSurfacePool(options: CanvasSurfacePoolOptions) {
 
   function freezePreviousSlot(previousId: string | undefined, nextId: string) {
     if (previousId && previousId !== nextId && currentActiveSnapshot?.spaceId === previousId) {
-      frozenBySpaceId.set(previousId, currentActiveSnapshot);
+      frozenBySpaceId.set(previousId, { ...currentActiveSnapshot, active: false });
     }
   }
 
@@ -179,8 +180,10 @@ export function useCanvasSurfacePool(options: CanvasSurfacePoolOptions) {
         revealedSpaceId.value = undefined;
         return;
       }
+      const needsColdMount = !mountedIds.value.includes(nextId);
       if (
         options.deferSwitchFrame &&
+        needsColdMount &&
         mountedIds.value.length > 0 &&
         previousId !== undefined &&
         previousId !== nextId
@@ -239,7 +242,7 @@ export function useCanvasSurfacePool(options: CanvasSurfacePoolOptions) {
         continue;
       }
       const frozen = frozenBySpaceId.get(id);
-      if (frozen) mountedSlots.push({ ...frozen, active: false });
+      if (frozen) mountedSlots.push(frozen);
     }
     return mountedSlots;
   });

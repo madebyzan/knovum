@@ -166,7 +166,9 @@ const surfacePreparing = computed(
       A covered canvas keeps its layout and its mounted content and only stops painting: returning to it
       rebuilds nothing, and content that measures itself keeps measuring its real size.
     -->
-    <SpaceLoadRail v-if="surfacePreparing" class="z-20" />
+    <div v-if="surfacePreparing" class="pointer-events-none absolute inset-0 z-20 bg-surface-canvas">
+      <SpaceLoadRail />
+    </div>
     <div
       v-if="lifecycle.error.value && !editorSession.activeEditor.value"
       class="pointer-events-none absolute inset-0 z-20 grid place-items-center p-6 text-fg-secondary"

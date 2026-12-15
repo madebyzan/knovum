@@ -13,6 +13,12 @@ import { draftRelationPath } from "../scene/relation-path";
 import { KonvaCanvasLayer } from "./canvas-render-layer";
 import CanvasRelationShape from "./CanvasRelationShape.vue";
 
+const RELATIONS_LAYER_CONFIG = {
+  id: "canvas-relations-layer",
+  perfectDrawEnabled: false,
+  listening: true,
+} as const;
+
 const props = defineProps<{
   interactive: boolean;
   connectorDraft: CanvasConnectorDraft | undefined;
@@ -52,7 +58,7 @@ watch(relationsLayer, syncRelationsCanvas, { flush: "post" });
   <KonvaCanvasLayer
     v-if="relations.length || connectorDraft"
     ref="relationsLayer"
-    :config="{ id: 'canvas-relations-layer', perfectDrawEnabled: false, listening: interactive }"
+    :config="RELATIONS_LAYER_CONFIG"
   >
     <CanvasRelationShape
       v-for="relation in relations"
@@ -63,7 +69,7 @@ watch(relationsLayer, syncRelationsCanvas, { flush: "post" });
       :opacity="relationOpacity(relation)"
       :selected="selectedRelationIds.has(relation.key)"
       :zoom="zoom"
-      @pointer-down="(relationIds, event) => emit('pointerDown', relationIds, event)"
+      @pointer-down="(relationIds, event) => interactive && emit('pointerDown', relationIds, event)"
     />
     <KonvaArrow
       v-if="connectorDraft"

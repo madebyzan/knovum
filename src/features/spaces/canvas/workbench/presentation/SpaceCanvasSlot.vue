@@ -41,7 +41,8 @@ const emit = defineEmits<{
 
 const slotRenderingEnabled = computed(() => props.renderingEnabled && props.surfaceSlot.active);
 const slotInteractionEnabled = computed(() => props.interactionEnabled && props.surfaceSlot.active);
-const backgroundConfig = computed(() => ({ backgroundPattern: props.surfaceSlot.backgroundPattern }));
+const backgroundPattern = computed(() => props.surfaceSlot.backgroundPattern);
+const backgroundConfig = computed(() => ({ backgroundPattern: backgroundPattern.value }));
 
 provideCanvasSlotContext({
   spaceId: computed(() => props.surfaceSlot.spaceId),
@@ -104,9 +105,14 @@ onBeforeUnmount(() => emit("slotUnmounted", props.surfaceSlot.spaceId));
 </script>
 
 <template>
+  <!--
+    Opaque stacking (`z-10` active over `z-0` inactive) with `contain: strict` keeps inactive warm
+    slots painted and isolated under the active surface instead of toggling `visibility: hidden`,
+    which would force WKWebView to re-rasterize the entire mounted card tree on every warm return.
+  -->
   <div
-    class="absolute inset-0"
-    :class="surfaceSlot.active ? 'z-10' : 'pointer-events-none invisible z-0'"
+    class="absolute inset-0 isolate bg-surface-canvas [contain:strict]"
+    :class="surfaceSlot.active ? 'z-10' : 'pointer-events-none z-0'"
     :inert="!slotRenderingEnabled"
   >
     <CanvasSurfaceHost

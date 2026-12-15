@@ -92,9 +92,11 @@ describe("canvas surface LRU pool", () => {
       expect(pool.slots.value[0]!.focusNodeIds).toEqual(firstFocusIds);
 
       // Keep up to MAX_MOUNTED_CANVAS_SURFACES (3) slots and evict LRU space-2 when space-4 mounts.
+      const frozenSpace2 = pool.slots.value[1]!;
       live.value = makeSnapshot("space-3", "node-3");
       activeSpaceId.value = "space-3";
       expect(pool.slots.value.map((s) => s.spaceId)).toEqual(["space-1", "space-2", "space-3"]);
+      expect(pool.slots.value[1]).toBe(frozenSpace2);
 
       live.value = makeSnapshot("space-4", "node-4");
       activeSpaceId.value = "space-4";
@@ -110,7 +112,7 @@ describe("canvas surface LRU pool", () => {
     }
   });
 
-  it("yields Frame 0 for cross-Space switches so tab chrome paints before canvas activation", () => {
+  it("defers only cold unmounted mounts while activating warm mounted slots synchronously on Frame 0", () => {
     const callbacks: FrameRequestCallback[] = [];
     vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
       callbacks.push(callback);
@@ -146,13 +148,11 @@ describe("canvas surface LRU pool", () => {
         ["space-2", true],
       ]);
 
-      // Returning to warm mounted space-1 also yields Frame 0 so tab highlight paints before canvas reveal.
+      // Returning to warm mounted space-1 activates synchronously on Frame 0 with zero blank frames.
       live.value = makeSnapshot("space-1", "node-1");
       activeSpaceId.value = "space-1";
-      expect(pool.switching.value).toBe(true);
-      expect(callbacks).toHaveLength(1);
-      callbacks.shift()!(32);
       expect(pool.switching.value).toBe(false);
+      expect(callbacks).toHaveLength(0);
       expect(pool.slots.value.map((s) => [s.spaceId, s.active])).toEqual([
         ["space-1", true],
         ["space-2", false],
