@@ -4,7 +4,7 @@ import { toast } from "vue-sonner";
 import { formatErrorDiagnostic, getErrorMessage } from "../../../foundation/errors/error-format";
 import { ensureDraftSpace } from "./draft-space-actions";
 import { recordWorkbenchNavigation } from "./navigation-history";
-import { flushSpaceSessionBackground, hasBlockingSessionParticipants } from "./session-participants";
+import { flushSpaceSessionPersistence, hasBlockingSessionParticipants } from "./session-participants";
 import { createSessionSpace } from "./space-creation";
 import { listSpaces } from "./space-operations";
 import {
@@ -12,7 +12,7 @@ import {
   prepareSpaceSessionSwitch,
   refreshSpace,
   requireAvailableSpace,
-  type InstantSpaceSwitchPlan,
+  type SpaceSessionSwitchPlan,
 } from "./space-session-actions";
 import type { SpaceSessionContext } from "./space-session-context";
 import { syncInboxTitle } from "./space-title-actions";
@@ -154,7 +154,7 @@ export async function enterWorkbenchTab(
 async function executeWorkbenchTabSwitch(params: {
   context: SpaceSessionContext;
   tab: SpaceWorkbenchTab;
-  switchPlan: InstantSpaceSwitchPlan | undefined;
+  switchPlan: SpaceSessionSwitchPlan | undefined;
   generation: number;
   insertion?: TabInsertionOptions | undefined;
   onActivated?: (() => void) | undefined;
@@ -176,7 +176,7 @@ async function executeWorkbenchTabSwitch(params: {
 
 function needsDeferredEditorInsert(
   tab: SpaceWorkbenchTab,
-  switchPlan: InstantSpaceSwitchPlan | undefined,
+  switchPlan: SpaceSessionSwitchPlan | undefined,
   insertion: TabInsertionOptions | undefined,
 ): boolean {
   return Boolean(insertion && isSpaceEditorTab(tab) && switchPlan && !switchPlan.ready);
@@ -190,7 +190,7 @@ function reselectActiveTab(context: SpaceSessionContext, tab: SpaceWorkbenchTab)
 interface ActivateTabParams {
   context: SpaceSessionContext;
   tab: SpaceWorkbenchTab;
-  switchPlan: InstantSpaceSwitchPlan | undefined;
+  switchPlan: SpaceSessionSwitchPlan | undefined;
   generation: number;
   deferredEditor: boolean;
   insertion?: TabInsertionOptions | undefined;
@@ -203,15 +203,15 @@ async function activateTargetTab(params: ActivateTabParams): Promise<boolean> {
   const mustBlockOutgoing =
     context.history.pendingMutations > 0 || hasBlockingSessionParticipants(outgoingScope);
   if (!mustBlockOutgoing) {
-    void flushSpaceSessionBackground(outgoingScope).catch((error: unknown) =>
+    void flushSpaceSessionPersistence(outgoingScope).catch((error: unknown) =>
       logError(`Background Space session flush failed: ${formatErrorDiagnostic(error)}`),
     );
     context.captureOverview();
-    return activateTabNow(params);
+    return commitTabActivation(params);
   }
   context.pendingTabId.value = tab.id;
   try {
-    return await transitionActiveSpaceSession(context, async () => activateTabNow(params));
+    return await transitionActiveSpaceSession(context, async () => commitTabActivation(params));
   } finally {
     if (context.pendingTabId.value === tab.id) context.pendingTabId.value = undefined;
   }
@@ -228,10 +228,10 @@ function finishDeferredEditorInsert(
   selectWorkbenchTab(context, tab.id);
 }
 
-function activateTabNow(params: ActivateTabParams): boolean {
+function commitTabActivation(params: ActivateTabParams): boolean {
   const { context, tab, switchPlan, generation, deferredEditor, insertion, onActivated } = params;
   if (generation !== context.runtime.openGeneration) return false;
-  if (switchPlan && !switchPlan.activateNow()) return false;
+  if (switchPlan && !switchPlan.commitSwitch()) return false;
   if (deferredEditor) return true;
   if (insertion) {
     if (isSpaceEditorTab(tab)) openEditorSession(context, tab);

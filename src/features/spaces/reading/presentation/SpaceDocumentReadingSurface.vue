@@ -88,7 +88,7 @@ const activeOutlineId = computed(() => {
 const SCROLL_KEYS = new Set(["PageDown", "PageUp", "Home", "End", "ArrowDown", "ArrowUp", " "]);
 
 function handleKeyDown(event: KeyboardEvent) {
-  if (find.onKeyDown(event)) return;
+  if (find.handleKeyDown(event)) return;
   if (pinnedOutlineId.value && SCROLL_KEYS.has(event.key)) pinnedOutlineId.value = undefined;
 }
 

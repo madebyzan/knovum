@@ -59,7 +59,7 @@ export function hasBlockingSessionParticipants(scope?: SessionCommitScope): bool
  * Captures and flushes outgoing persistence participants synchronously before the active Space
  * switches so drafts/viewports read the outgoing Space context, then settles asynchronously.
  */
-export function flushSpaceSessionBackground(scope?: SessionCommitScope): Promise<void> {
+export function flushSpaceSessionPersistence(scope?: SessionCommitScope): Promise<void> {
   const selected = snapshotSpaceSessionParticipants().filter(
     (participant) => !scope || includesParticipant(participant, scope),
   );

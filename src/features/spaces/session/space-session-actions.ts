@@ -17,7 +17,7 @@ import { restoreSpaceViewSession, type SpaceViewSession } from "./space-view-ses
 import { referencedSpaceIds } from "./workbench-tab";
 import { discardSpaceWorkbenchTabs } from "./workbench-tab-state";
 
-export interface InstantSpaceSwitchPlan {
+export interface SpaceSessionSwitchPlan {
   /** Whether the target Space already has synchronous content (draft or retained). */
   ready: boolean;
   /** Whether the Space came from the retained cache and should be revalidated after paint. */
@@ -26,7 +26,7 @@ export interface InstantSpaceSwitchPlan {
    * Switches the active Space immediately on Frame 0. Returns `false` if superseded by a newer
    * switch before activation ran.
    */
-  activateNow(): boolean;
+  commitSwitch(): boolean;
   /** Resolves once the target Space's content is hydrated (`false` if superseded by a newer click). */
   complete(): Promise<boolean>;
 }
@@ -53,13 +53,13 @@ function consumeDeferredView(
 export function prepareSpaceSessionSwitch(
   context: SpaceSessionContext,
   spaceId: string,
-): InstantSpaceSwitchPlan {
+): SpaceSessionSwitchPlan {
   const generation = ++context.runtime.openGeneration;
   if (context.draftSpace.value?.id === spaceId) {
     return {
       ready: true,
       retained: false,
-      activateNow() {
+      commitSwitch() {
         if (generation !== context.runtime.openGeneration) return false;
         switchSpaceSession(context, spaceId, emptySpaceContent());
         context.runtime.pendingSpaceId = undefined;
@@ -75,7 +75,7 @@ export function prepareSpaceSessionSwitch(
     return {
       ready: true,
       retained: true,
-      activateNow() {
+      commitSwitch() {
         if (generation !== context.runtime.openGeneration) return false;
         activateSpaceSession(context, spaceId, retained);
         context.runtime.pendingSpaceId = undefined;
@@ -100,7 +100,7 @@ export function prepareSpaceSessionSwitch(
   return {
     ready: false,
     retained: false,
-    activateNow() {
+    commitSwitch() {
       if (generation !== context.runtime.openGeneration) return false;
       if (resolvedContent) {
         activateSpaceSession(

@@ -14,7 +14,7 @@ interface VirtualizedBlockFindOptions {
  */
 export function useVirtualizedBlockFind(options: VirtualizedBlockFindOptions): ReaderFindController & {
   activeMatchBlockIndex: Readonly<{ value: number | undefined }>;
-  onKeyDown(event: KeyboardEvent): boolean;
+  handleKeyDown(event: KeyboardEvent): boolean;
 } {
   const open = shallowRef(false);
   const query = ref("");
@@ -63,7 +63,7 @@ export function useVirtualizedBlockFind(options: VirtualizedBlockFindOptions): R
     else open.value = true;
   }
 
-  function onKeyDown(event: KeyboardEvent): boolean {
+  function handleKeyDown(event: KeyboardEvent): boolean {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "f") {
       event.preventDefault();
       open.value = true;
@@ -86,6 +86,6 @@ export function useVirtualizedBlockFind(options: VirtualizedBlockFindOptions): R
     next: () => focusMatch(matchIndex.value + 1),
     prev: () => focusMatch(matchIndex.value - 1),
     reset,
-    onKeyDown,
+    handleKeyDown,
   };
 }
