@@ -14,9 +14,44 @@
     "noResults": "No matching items found across all Spaces."
   },
   "failed": "Search failed; please try again.",
+  "scope": {
+    "label": "Search scope",
+    "currentSpace": "This Space",
+    "allSpaces": "All Spaces"
+  },
+  "categories": {
+    "all": "All",
+    "notes": "Notes",
+    "documents": "Documents",
+    "media": "Media",
+    "images": "Images",
+    "web": "Web",
+    "structure": "Structure"
+  },
   "semantic": {
-    "enable": "Semantic search",
     "preparing": "Preparing semantic search",
-    "indexing": "Indexing content for semantic search"
+    "indexing": "Indexing content for semantic search",
+    "ready": "Hybrid search ready",
+    "searching": "Searching by meaning…",
+    "relatedHeading": "Related by meaning",
+    "unavailable": "Keyword search only",
+    "disabled": "Semantic search paused",
+    "fallback": "Showing keyword matches",
+    "enableAction": "Enable semantic",
+    "enablePrompt": "Enable semantic search"
+  },
+  "preview": {
+    "empty": "Select a match to inspect context",
+    "semanticMatch": "Meaning",
+    "openMatch": "Open match",
+    "hitProgress": "Hit {current} / {total}",
+    "previousHit": "Previous hit in document",
+    "nextHit": "Next hit in document",
+    "relationsCount": "{count} links",
+    "memberCount": "{count} items inside"
+  },
+  "hints": {
+    "switchScope": "Scope",
+    "open": "Open"
   }
 }

@@ -14,9 +14,44 @@
     "noResults": "すべてのワークスペースで一致する項目が見つかりません。"
   },
   "failed": "検索に失敗しました。もう一度試してください。",
+  "scope": {
+    "label": "検索範囲",
+    "currentSpace": "このスペース",
+    "allSpaces": "全スペース"
+  },
+  "categories": {
+    "all": "すべて",
+    "notes": "ノート",
+    "documents": "ドキュメント",
+    "media": "メディア",
+    "images": "画像",
+    "web": "Web",
+    "structure": "構造"
+  },
   "semantic": {
-    "enable": "セマンティック検索",
     "preparing": "セマンティック検索の準備中",
-    "indexing": "セマンティック検索のためのコンテンツのインデックス作成"
+    "indexing": "セマンティック検索のためのコンテンツのインデックス作成",
+    "ready": "ハイブリッド検索準備完了",
+    "searching": "意味で検索中…",
+    "relatedHeading": "意味的に関連",
+    "unavailable": "キーワード検索のみ",
+    "disabled": "セマンティック検索は一時停止中",
+    "fallback": "キーワード一致を表示中",
+    "enableAction": "セマンティックを有効化",
+    "enablePrompt": "セマンティック検索を有効にする"
+  },
+  "preview": {
+    "empty": "一致項目を選択して前後文脈を表示",
+    "semanticMatch": "意味一致",
+    "openMatch": "開く",
+    "hitProgress": "{current} / {total} 件目",
+    "previousHit": "ドキュメント内の前の一致",
+    "nextHit": "ドキュメント内の次の一致",
+    "relationsCount": "{count} 件の関連",
+    "memberCount": "{count} 件の項目"
+  },
+  "hints": {
+    "switchScope": "範囲切替",
+    "open": "開く"
   }
 }

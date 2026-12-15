@@ -14,9 +14,44 @@
     "noResults": "In allen Arbeitsbereichen wurden keine passenden Elemente gefunden."
   },
   "failed": "Suche fehlgeschlagen; Bitte versuchen Sie es noch einmal.",
+  "scope": {
+    "label": "Suchbereich",
+    "currentSpace": "Dieser Space",
+    "allSpaces": "Alle Spaces"
+  },
+  "categories": {
+    "all": "Alle",
+    "notes": "Notizen",
+    "documents": "Dokumente",
+    "media": "Medien",
+    "images": "Bilder",
+    "web": "Web",
+    "structure": "Struktur"
+  },
   "semantic": {
-    "enable": "Semantische Suche",
     "preparing": "Semantische Suche wird vorbereitet",
-    "indexing": "Indizierung von Inhalten für die semantische Suche"
+    "indexing": "Indizierung von Inhalten für die semantische Suche",
+    "ready": "Hybride Suche bereit",
+    "searching": "Suche nach Bedeutung…",
+    "relatedHeading": "Sinngemäß verwandt",
+    "unavailable": "Nur Stichwortsuche",
+    "disabled": "Semantische Suche pausiert",
+    "fallback": "Stichworttreffer angezeigt",
+    "enableAction": "Semantik aktivieren",
+    "enablePrompt": "Semantische Suche aktivieren"
+  },
+  "preview": {
+    "empty": "Treffer auswählen, um Kontext zu prüfen",
+    "semanticMatch": "Bedeutung",
+    "openMatch": "Öffnen",
+    "hitProgress": "Treffer {current} / {total}",
+    "previousHit": "Vorheriger Treffer im Dokument",
+    "nextHit": "Nächster Treffer im Dokument",
+    "relationsCount": "{count} Verknüpfungen",
+    "memberCount": "{count} Elemente enthalten"
+  },
+  "hints": {
+    "switchScope": "Bereich",
+    "open": "Öffnen"
   }
 }

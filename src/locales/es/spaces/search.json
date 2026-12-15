@@ -14,9 +14,44 @@
     "noResults": "No se encontraron elementos coincidentes en todos los espacios de trabajo."
   },
   "failed": "La búsqueda falló; por favor inténtalo de nuevo.",
+  "scope": {
+    "label": "Ámbito de búsqueda",
+    "currentSpace": "Este espacio",
+    "allSpaces": "Todos"
+  },
+  "categories": {
+    "all": "Todo",
+    "notes": "Notas",
+    "documents": "Documentos",
+    "media": "Multimedia",
+    "images": "Imágenes",
+    "web": "Web",
+    "structure": "Estructura"
+  },
   "semantic": {
-    "enable": "Búsqueda semántica",
     "preparing": "Preparando la búsqueda semántica",
-    "indexing": "Indexación de contenidos para búsqueda semántica"
+    "indexing": "Indexación de contenidos para búsqueda semántica",
+    "ready": "Búsqueda híbrida lista",
+    "searching": "Buscando por significado…",
+    "relatedHeading": "Relacionado por significado",
+    "unavailable": "Solo búsqueda por palabras",
+    "disabled": "Búsqueda semántica pausada",
+    "fallback": "Mostrando coincidencias literales",
+    "enableAction": "Activar semántica",
+    "enablePrompt": "Activar búsqueda semántica"
+  },
+  "preview": {
+    "empty": "Selecciona un resultado para ver el contexto",
+    "semanticMatch": "Significado",
+    "openMatch": "Abrir",
+    "hitProgress": "Coincidencia {current} / {total}",
+    "previousHit": "Coincidencia anterior en el documento",
+    "nextHit": "Siguiente coincidencia en el documento",
+    "relationsCount": "{count} vínculos",
+    "memberCount": "{count} elementos dentro"
+  },
+  "hints": {
+    "switchScope": "Ámbito",
+    "open": "Abrir"
   }
 }

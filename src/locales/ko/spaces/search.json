@@ -14,9 +14,44 @@
     "noResults": "모든 작업공간에서 일치하는 항목을 찾을 수 없습니다."
   },
   "failed": "검색에 실패했습니다. 다시 시도해 주세요.",
+  "scope": {
+    "label": "검색 범위",
+    "currentSpace": "현재 스페이스",
+    "allSpaces": "전체 스페이스"
+  },
+  "categories": {
+    "all": "전체",
+    "notes": "노트",
+    "documents": "문서",
+    "media": "미디어",
+    "images": "이미지",
+    "web": "웹",
+    "structure": "구조"
+  },
   "semantic": {
-    "enable": "의미론적 검색",
     "preparing": "의미론적 검색 준비 중",
-    "indexing": "의미 검색을 위한 콘텐츠 인덱싱"
+    "indexing": "의미 검색을 위한 콘텐츠 인덱싱",
+    "ready": "하이브리드 검색 준비됨",
+    "searching": "의미 기반으로 검색 중…",
+    "relatedHeading": "의미로 연관됨",
+    "unavailable": "키워드 검색만 사용 중",
+    "disabled": "시맨틱 검색 일시 중지됨",
+    "fallback": "키워드 일치 항목 표시 중",
+    "enableAction": "시맨틱 활성화",
+    "enablePrompt": "시맨틱 검색 활성화"
+  },
+  "preview": {
+    "empty": "항목을 선택해 문맥을 미리 보세요",
+    "semanticMatch": "의미 일치",
+    "openMatch": "열기",
+    "hitProgress": "{current} / {total}번째 일치",
+    "previousHit": "문서 내 이전 일치",
+    "nextHit": "문서 내 다음 일치",
+    "relationsCount": "연결 {count}개",
+    "memberCount": "항목 {count}개 포함"
+  },
+  "hints": {
+    "switchScope": "범위 전환",
+    "open": "열기"
   }
 }
