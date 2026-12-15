@@ -135,7 +135,9 @@ export function useUnifiedSearch(open: Ref<boolean>, initialScope: SearchScope) 
   const thumbnailByNodeId = computed(() => buildNodeThumbnailMap(store.nodes));
 
   const preview = useSearchPreview({
+    hasQuery: computed(() => Boolean(query.value.trim())),
     visibleMatches,
+    defaultNodes,
     activeSpaceId: computed(() => store.activeSpaceId),
     nodeById,
     relations: computed(() => store.relations),

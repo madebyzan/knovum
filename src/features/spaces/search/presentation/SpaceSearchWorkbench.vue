@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FolderSearch, Globe2, Search } from "@lucide/vue";
+import { FolderSearch, Globe2, Search, Sparkles, X } from "@lucide/vue";
 import {
   DialogContent,
   DialogOverlay,
@@ -10,18 +10,21 @@ import {
   ListboxFilter,
   ListboxRoot,
 } from "reka-ui";
-import { computed } from "vue";
+import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import UiButton from "../../../../shared/ui/UiButton.vue";
-import UiKbd from "../../../../shared/ui/UiKbd.vue";
+import { POPUP_ANIMATE_CLASSES } from "../../../../shared/ui/ui-classes";
+import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
+import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
-import { SEARCH_CATEGORY_LABEL_KEY, SEARCH_CATEGORY_ORDER, type SearchCategory } from "../search-category";
+import { SEARCH_CATEGORY_ORDER, type SearchCategory } from "../search-category";
 import { searchMatchKey, type SearchScope } from "../search-match";
 import { useUnifiedSearch } from "../use-unified-search";
 import SpaceFindKnowledgeMatch from "./SpaceFindKnowledgeMatch.vue";
+import SpaceSearchCategoryBar from "./SpaceSearchCategoryBar.vue";
 import SpaceSearchDefaultNodes from "./SpaceSearchDefaultNodes.vue";
+import SpaceSearchEmptyState from "./SpaceSearchEmptyState.vue";
 import SpaceSearchPreviewPane from "./SpaceSearchPreviewPane.vue";
 import SpaceSearchSemanticSkeleton from "./SpaceSearchSemanticSkeleton.vue";
 import SpaceSearchStatusFooter from "./SpaceSearchStatusFooter.vue";
@@ -30,35 +33,8 @@ import SpaceSearchStructureMatch from "./SpaceSearchStructureMatch.vue";
 const props = defineProps<{ initialScope: SearchScope }>();
 const open = defineModel<boolean>("open", { required: true });
 const { t } = useI18n();
-
-const {
-  scope,
-  canToggleScope,
-  setScope,
-  toggleScope,
-  query,
-  trimmed,
-  category,
-  categoryCounts,
-  semanticSearch,
-  directMatches,
-  semanticMatches,
-  defaultNodes,
-  thumbnailByNodeId,
-  lexicalPending,
-  semanticPending,
-  lexicalFailed,
-  semanticFailed,
-  holdingEmptyForSemantic,
-  showEmptyState,
-  highlightedPreview,
-  activePreviewHitIndex,
-  highlightMatchByKey,
-  stepPreviewHit,
-  selectMatch,
-  selectDefaultNode,
-  retry,
-} = useUnifiedSearch(open, props.initialScope);
+const filterInput = useTemplateRef<{ $el?: HTMLInputElement }>("filterInput");
+const search = useUnifiedSearch(open, props.initialScope);
 
 const scopeOptions = computed(() => [
   { value: "space" as const, label: t("spaces.search.scope.currentSpace"), icon: FolderSearch },
@@ -66,27 +42,49 @@ const scopeOptions = computed(() => [
 ]);
 
 const visibleCategories = computed<readonly SearchCategory[]>(() => {
-  if (!trimmed.value) return [];
-  const counts = categoryCounts.value;
+  if (!search.trimmed.value) return [];
+  const counts = search.categoryCounts.value;
   const nonEmptyKinds = SEARCH_CATEGORY_ORDER.filter((kind) => kind !== "all" && counts[kind] > 0);
-  if (nonEmptyKinds.length < 2 && category.value === "all") return [];
+  if (nonEmptyKinds.length < 2 && search.category.value === "all") return [];
   return ["all", ...nonEmptyKinds];
 });
 
-const hasAnyMatches = computed(() => directMatches.value.length > 0 || semanticMatches.value.length > 0);
+const hasAnyMatches = computed(
+  () => search.directMatches.value.length > 0 || search.semanticMatches.value.length > 0,
+);
 const canEnableSemantic = computed(
-  () => semanticSearch.status.value === "unavailable" || semanticSearch.status.value === "disabled",
+  () =>
+    search.semanticSearch.status.value === "unavailable" || search.semanticSearch.status.value === "disabled",
 );
 
+function focusQueryInput() {
+  filterInput.value?.$el?.focus();
+}
+
+function clearQuery() {
+  search.query.value = "";
+  focusQueryInput();
+}
+
+function handleScopeChange(next: SearchScope) {
+  search.setScope(next);
+  focusQueryInput();
+}
+
 function handleHighlight(payload: { value: unknown } | undefined) {
-  if (!payload || typeof payload.value !== "string" || payload.value.startsWith("node:")) return;
-  highlightMatchByKey(payload.value);
+  if (!payload || typeof payload.value !== "string") return;
+  search.highlightMatchByKey(payload.value);
 }
 
 function handleFilterKeydown(event: KeyboardEvent) {
-  if (event.key === "Tab" && canToggleScope.value) {
+  if (event.key === "Tab" && search.canToggleScope.value) {
     event.preventDefault();
-    toggleScope();
+    search.toggleScope();
+    return;
+  }
+  if (event.altKey && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+    event.preventDefault();
+    search.stepPreviewHit(event.key === "ArrowRight" ? 1 : -1);
   }
 }
 </script>
@@ -94,182 +92,196 @@ function handleFilterKeydown(event: KeyboardEvent) {
 <template>
   <DialogRoot v-model:open="open">
     <DialogPortal>
-      <DialogOverlay class="fixed inset-0 z-40 bg-surface-scrim/60" />
+      <DialogOverlay
+        class="fixed inset-0 z-40 bg-surface-scrim duration-150 ease-standard data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0"
+      />
       <DialogContent
         data-app-command-scope=""
         :aria-describedby="undefined"
-        class="fixed top-[10%] left-1/2 z-50 w-[calc(100vw-2rem)] max-w-196 -translate-x-1/2 overflow-hidden rounded-xl border border-stroke-default bg-surface-overlay shadow-dialog outline-none"
+        :class="[
+          POPUP_ANIMATE_CLASSES,
+          'fixed top-[9%] left-1/2 z-50 w-[calc(100vw-2rem)] max-w-[820px] -translate-x-1/2 overflow-hidden rounded-xl border border-stroke-default material-overlay shadow-dialog duration-150 ease-standard outline-none',
+        ]"
       >
         <DialogTitle class="sr-only">
-          {{ scope === "space" ? t("spaces.search.find.title") : t("spaces.search.allSpaces.title") }}
+          {{
+            search.scope.value === "space"
+              ? t("spaces.search.find.title")
+              : t("spaces.search.allSpaces.title")
+          }}
         </DialogTitle>
         <ListboxRoot @highlight="handleHighlight">
-          <div class="flex h-12 items-center gap-2.5 border-b border-stroke-divider px-3.5">
-            <Search class="size-3.5 shrink-0 text-fg-tertiary" />
+          <div class="flex h-13 items-center gap-3 border-b border-stroke-divider px-4">
+            <span class="grid size-4 shrink-0 place-items-center text-fg-tertiary">
+              <UiSpinner v-if="search.lexicalPending.value" size="sm" />
+              <Search v-else class="size-4" />
+            </span>
             <ListboxFilter
-              v-model="query"
+              ref="filterInput"
+              v-model="search.query.value"
               autofocus
               maxlength="512"
               data-testid="search-query-input"
               :placeholder="
-                scope === 'space'
+                search.scope.value === 'space'
                   ? t('spaces.search.find.placeholder')
                   : t('spaces.search.allSpaces.placeholder')
               "
-              class="h-full min-w-0 flex-1 border-0 bg-transparent text-body-lg outline-none placeholder:text-fg-tertiary"
+              class="h-full min-w-0 flex-1 border-0 bg-transparent text-body-lg text-fg-primary outline-none placeholder:text-fg-tertiary"
               @keydown="handleFilterKeydown"
             />
-            <UiSpinner v-if="lexicalPending" size="sm" class="shrink-0 text-fg-tertiary" />
+            <UiIconButton
+              v-if="search.query.value.length > 0"
+              size="sm"
+              variant="ghost"
+              :label="t('common.clearSearch')"
+              data-testid="search-clear-query"
+              @mousedown.prevent
+              @click="clearQuery"
+            >
+              <X class="size-3.5" />
+            </UiIconButton>
             <UiSegmentedControl
-              v-if="canToggleScope"
+              v-if="search.canToggleScope.value"
               data-testid="search-scope-control"
-              :model-value="scope"
+              :model-value="search.scope.value"
               :options="scopeOptions"
               :aria-label="t('spaces.search.scope.label')"
-              @update:model-value="setScope"
+              @update:model-value="handleScopeChange"
             />
-            <UiKbd shortcut="esc" />
           </div>
+
+          <SpaceSearchCategoryBar
+            v-model="search.category.value"
+            :categories="visibleCategories"
+            :counts="search.categoryCounts.value"
+          />
 
           <div
-            v-if="visibleCategories.length > 0"
-            data-testid="search-category-filters"
-            class="flex items-center gap-1.5 overflow-x-auto border-b border-stroke-divider px-3.5 py-2"
+            class="grid h-[min(480px,calc(100vh-14rem))] min-h-64 grid-cols-1 divide-stroke-divider md:grid-cols-[minmax(0,1fr)_336px] md:divide-x"
           >
-            <button
-              v-for="item in visibleCategories"
-              :key="item"
-              type="button"
-              :data-testid="`search-filter-${item}`"
-              :aria-pressed="category === item"
-              class="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-caption-sm font-medium transition-colors duration-120 ease-standard"
-              :class="
-                category === item
-                  ? 'bg-surface-selected text-fg-accent'
-                  : 'bg-surface-control/70 text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
-              "
-              @click="category = item"
-            >
-              <span>{{ t(SEARCH_CATEGORY_LABEL_KEY[item]) }}</span>
-              <span class="tabular-nums opacity-75">{{ categoryCounts[item] }}</span>
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 divide-stroke-divider md:grid-cols-[minmax(0,1fr)_272px] md:divide-x">
-            <ListboxContent class="max-h-104 min-h-60 space-y-0.5 overflow-y-auto p-1.5">
-              <template v-if="!query.trim()">
+            <ListboxContent class="min-h-0 space-y-0.5 overflow-y-auto p-2">
+              <template v-if="!search.query.value.trim()">
                 <SpaceSearchDefaultNodes
-                  v-if="scope === 'space' && defaultNodes.length > 0"
-                  :nodes="defaultNodes"
-                  :thumbnail-by-node-id="thumbnailByNodeId"
-                  @select="selectDefaultNode"
+                  v-if="search.scope.value === 'space' && search.defaultNodes.value.length > 0"
+                  :nodes="search.defaultNodes.value"
+                  :thumbnail-by-node-id="search.thumbnailByNodeId.value"
+                  :highlighted-key="search.highlightedKey.value"
+                  @select="search.selectDefaultNode"
+                  @highlight="search.highlightMatchByKey"
                 />
-                <p v-else class="px-3 py-10 text-center text-caption text-fg-tertiary">
-                  {{
-                    scope === "space" ? t("spaces.search.find.emptyHint") : t("spaces.search.allSpaces.hint")
-                  }}
-                </p>
+                <SpaceSearchEmptyState v-else variant="idle" :scope="search.scope.value" />
               </template>
 
               <template v-else>
-                <template v-for="match in directMatches" :key="searchMatchKey(match)">
+                <template v-for="match in search.directMatches.value" :key="searchMatchKey(match)">
                   <SpaceSearchStructureMatch
                     v-if="match.kind === 'structure'"
                     :match="match"
-                    @select="selectMatch"
-                    @highlight="highlightMatchByKey"
+                    :active="search.highlightedKey.value === searchMatchKey(match)"
+                    @select="search.selectMatch"
+                    @highlight="search.highlightMatchByKey"
                   />
                   <SpaceFindKnowledgeMatch
                     v-else
                     :match="match"
-                    :thumbnail-src="thumbnailByNodeId.get(match.nodeId)"
-                    :show-space-title="scope === 'global'"
-                    @select="selectMatch"
-                    @highlight="highlightMatchByKey"
+                    :thumbnail-src="search.thumbnailByNodeId.value.get(match.nodeId)"
+                    :show-space-title="search.scope.value === 'global'"
+                    :active="search.highlightedKey.value === searchMatchKey(match)"
+                    @select="search.selectMatch"
+                    @highlight="search.highlightMatchByKey"
                   />
                 </template>
 
                 <SpaceSearchSemanticSkeleton
-                  v-if="holdingEmptyForSemantic"
+                  v-if="search.holdingEmptyForSemantic.value"
                   :count="3"
                   :label="t('spaces.search.semantic.searching')"
                   test-id="search-semantic-loading-empty"
                 />
 
-                <template v-else-if="semanticMatches.length > 0 || (semanticPending && hasAnyMatches)">
-                  <div class="flex items-center gap-2 px-2.5 pt-2.5 pb-1">
-                    <span
-                      class="text-caption-sm font-medium tracking-label-uppercase text-fg-tertiary uppercase"
+                <template
+                  v-else-if="
+                    search.semanticMatches.value.length > 0 || (search.semanticPending.value && hasAnyMatches)
+                  "
+                >
+                  <div
+                    class="flex items-center justify-between gap-2 px-2.5 pt-3 pb-1"
+                    :class="
+                      search.directMatches.value.length > 0 ? 'mt-1.5 border-t border-stroke-divider' : ''
+                    "
+                  >
+                    <UiShimmerText
+                      v-if="search.semanticPending.value"
+                      indicator="spark"
+                      class="text-caption-sm font-medium"
                     >
                       {{ t("spaces.search.semantic.relatedHeading") }}
+                    </UiShimmerText>
+                    <span
+                      v-else
+                      class="inline-flex items-center gap-1.5 text-caption-sm font-medium tracking-label-uppercase text-fg-tertiary uppercase"
+                    >
+                      <Sparkles class="size-3 text-fg-accent" />
+                      {{ t("spaces.search.semantic.relatedHeading") }}
                     </span>
-                    <UiSpinner v-if="semanticPending" size="sm" class="text-fg-tertiary" />
+                    <span
+                      v-if="search.semanticMatches.value.length > 0"
+                      class="text-caption-sm text-fg-tertiary tabular-nums"
+                    >
+                      {{ search.semanticMatches.value.length }}
+                    </span>
                   </div>
                   <SpaceFindKnowledgeMatch
-                    v-for="match in semanticMatches"
+                    v-for="match in search.semanticMatches.value"
                     :key="searchMatchKey(match)"
                     :match="match"
-                    :thumbnail-src="thumbnailByNodeId.get(match.nodeId)"
-                    :show-space-title="scope === 'global'"
-                    @select="selectMatch"
-                    @highlight="highlightMatchByKey"
+                    :thumbnail-src="search.thumbnailByNodeId.value.get(match.nodeId)"
+                    :show-space-title="search.scope.value === 'global'"
+                    :active="search.highlightedKey.value === searchMatchKey(match)"
+                    @select="search.selectMatch"
+                    @highlight="search.highlightMatchByKey"
                   />
                   <SpaceSearchSemanticSkeleton
-                    v-if="semanticPending && semanticMatches.length === 0"
+                    v-if="search.semanticPending.value && search.semanticMatches.value.length === 0"
                     :count="2"
                     test-id="search-semantic-loading-tail"
                   />
                 </template>
 
-                <div
-                  v-if="lexicalFailed"
-                  data-testid="search-error-state"
-                  class="grid justify-items-center gap-2 px-3 py-8"
-                >
-                  <p class="text-caption text-fg-danger">{{ t("spaces.search.failed") }}</p>
-                  <UiButton size="sm" variant="secondary" @click="retry">{{ t("common.retry") }}</UiButton>
-                </div>
-
-                <div
-                  v-else-if="showEmptyState"
-                  data-testid="search-empty-state"
-                  class="grid justify-items-center gap-2.5 px-3 py-10 text-center"
-                >
-                  <p class="text-caption text-fg-tertiary">
-                    {{
-                      scope === "space"
-                        ? t("spaces.search.find.noResults")
-                        : t("spaces.search.allSpaces.noResults")
-                    }}
-                  </p>
-                  <UiButton
-                    v-if="canEnableSemantic"
-                    size="sm"
-                    variant="secondary"
-                    data-testid="search-empty-enable-semantic"
-                    @click="semanticSearch.enable()"
-                  >
-                    {{ t("spaces.search.semantic.enablePrompt") }}
-                  </UiButton>
-                </div>
+                <SpaceSearchEmptyState
+                  v-if="search.lexicalFailed.value"
+                  variant="error"
+                  :scope="search.scope.value"
+                  @retry="search.retry"
+                />
+                <SpaceSearchEmptyState
+                  v-else-if="search.showEmptyState.value"
+                  variant="empty"
+                  :scope="search.scope.value"
+                  :can-enable-semantic="canEnableSemantic"
+                  @enable-semantic="search.semanticSearch.enable()"
+                />
               </template>
             </ListboxContent>
 
             <SpaceSearchPreviewPane
-              :preview="highlightedPreview"
-              :active-hit-index="activePreviewHitIndex"
-              :show-space-title="scope === 'global'"
-              @open="selectMatch"
-              @step-hit="stepPreviewHit"
+              :preview="search.highlightedPreview.value"
+              :default-node="search.highlightedDefaultNode.value"
+              :active-hit-index="search.activePreviewHitIndex.value"
+              :show-space-title="search.scope.value === 'global'"
+              @open="search.selectMatch"
+              @open-default-node="search.selectDefaultNode"
+              @step-hit="search.stepPreviewHit"
             />
           </div>
 
           <SpaceSearchStatusFooter
-            :semantic-status="semanticSearch.status.value"
-            :semantic-pending="semanticPending"
-            :semantic-failed="semanticFailed"
-            :can-toggle-scope="canToggleScope"
-            @enable-semantic="semanticSearch.enable()"
+            :semantic-status="search.semanticSearch.status.value"
+            :semantic-pending="search.semanticPending.value"
+            :semantic-failed="search.semanticFailed.value"
+            :can-toggle-scope="search.canToggleScope.value"
+            @enable-semantic="search.semanticSearch.enable()"
           />
         </ListboxRoot>
       </DialogContent>

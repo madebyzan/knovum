@@ -24,6 +24,11 @@ export interface SearchPreviewTarget {
   readonly spatialContext: StructureSpatialContext | null;
 }
 
+export interface DefaultNodePreviewTarget {
+  readonly node: SpaceCanvasNode;
+  readonly nodeContext: NodeVisualContext;
+}
+
 export function buildNodeThumbnailMap(nodes: readonly SpaceCanvasNode[]): ReadonlyMap<string, string> {
   const map = new Map<string, string>();
   for (const node of nodes) {

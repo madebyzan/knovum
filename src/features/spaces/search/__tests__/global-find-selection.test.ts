@@ -72,6 +72,7 @@ vi.mock("../use-unified-search", () => ({
       showEmptyState: computed(() => state.showEmptyState),
       highlightedKey: shallowRef<string | null>(null),
       highlightedPreview: computed(() => state.highlightedPreview),
+      highlightedDefaultNode: computed(() => null),
       activePreviewHitIndex: shallowRef(0),
       highlightMatchByKey: vi.fn<(key: string | null) => void>(),
       stepPreviewHit: state.stepPreviewHit,
@@ -135,11 +136,21 @@ describe("SpaceGlobalFind", () => {
     );
   });
 
-  it("toggles search scope on Tab inside the search input", async () => {
+  it("toggles search scope on Tab and steps preview hits on Alt+Arrow inside the search input", async () => {
     state.directMatches = [sampleStructureMatch];
     const mounted = mountGlobalFind();
-    await mounted.get("[data-testid='search-query-input']").trigger("keydown", { key: "Tab" });
+    const input = mounted.get("[data-testid='search-query-input']");
+    await input.trigger("keydown", { key: "Tab" });
+    await input.trigger("keydown", { key: "ArrowRight", altKey: true });
     expect(state.toggleScope).toHaveBeenCalledOnce();
+    expect(state.stepPreviewHit).toHaveBeenCalledExactlyOnceWith(1);
+  });
+
+  it("clears the query via the clear button without losing interactivity", async () => {
+    state.directMatches = [sampleStructureMatch];
+    const mounted = mountGlobalFind();
+    await mounted.get("[data-testid='search-clear-query']").trigger("click");
+    expect((mounted.get("[data-testid='search-query-input']").element as HTMLInputElement).value).toBe("");
   });
 
   it("holds a calm semantic skeleton instead of flashing an empty state while semantic search is in flight", () => {
