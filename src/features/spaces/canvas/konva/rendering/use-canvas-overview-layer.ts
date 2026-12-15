@@ -9,7 +9,7 @@ import {
   buildSceneTileIndex,
   buildVisibleSceneTileBuckets,
   OVERVIEW_TILE_NODE_THRESHOLD,
-  type TileOverviewNodeEntry,
+  type OverviewTileNode,
 } from "../overview/spatial-tile-buckets";
 import { SpatialOverviewTileCache } from "../overview/spatial-tile-cache";
 import type { CanvasScene, CanvasSceneNode } from "../scene/canvas-scene";
@@ -99,7 +99,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   function reconcileTiles(params: {
     useTiles: boolean;
     nodes: readonly CanvasSceneNode[];
-    tileEntries: readonly TileOverviewNodeEntry[];
+    tileNodes: readonly OverviewTileNode[];
     activeIds: Set<string>;
     activeGroupIds: ReadonlySet<string>;
     allowDecode: boolean;
@@ -115,7 +115,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     const maxBakes = params.allowDecode ? SETTLED_MAX_TILE_BAKES_PER_FRAME : PAN_MAX_TILE_BAKES_PER_FRAME;
     const tileIndex = sceneTileIndex.value;
     const outcome = tileIndex
-      ? tileCache.syncPrebucketed(
+      ? tileCache.syncTileBuckets(
           buildVisibleSceneTileBuckets({
             visibleNodes: params.nodes,
             tileIndex,
@@ -124,13 +124,14 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
             focusIds: toValue(options.focusNodeIds),
             selectedIds: toValue(options.selectedNodeIds),
             activeIds: params.activeIds,
-            resolveImage: (nodeId, source) => bitmaps.resolve(nodeId, source, params.allowDecode),
+            resolveImage: (nodeId, source) =>
+              bitmaps.resolve(nodeId, source, { allowDecode: params.allowDecode }),
           }),
           palette,
           zoom,
           maxBakes,
         )
-      : tileCache.sync(params.tileEntries, palette, zoom, maxBakes);
+      : tileCache.sync(params.tileNodes, palette, zoom, maxBakes);
     if (outcome.pendingBakes) scheduleBakeContinuation();
     else cancelBakeContinuation();
     return outcome.images;
@@ -146,7 +147,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     const totalSceneNodes = options.scene ? toValue(options.scene).nodes.length : nodes.length;
     const useTiles = totalSceneNodes >= OVERVIEW_TILE_NODE_THRESHOLD;
     const activeIds = new Set<string>();
-    const tileEntries: TileOverviewNodeEntry[] = [];
+    const tileNodes: OverviewTileNode[] = [];
     const dynamicGroups: Konva.Group[] = [];
     const activeGroupIds = new Set<string>();
 
@@ -159,14 +160,14 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
           activeIds.add(nodeId);
           const image = placeholder
             ? undefined
-            : bitmaps.resolve(nodeId, canvasOverviewImageSource(sceneNode), allowDecode);
-          tileEntries.push({ sceneNode, image, opacity, placeholder });
+            : bitmaps.resolve(nodeId, canvasOverviewImageSource(sceneNode), { allowDecode });
+          tileNodes.push({ sceneNode, image, opacity, placeholder });
         }
         continue;
       }
       activeIds.add(nodeId);
       const drawing = drawingOf(sceneNode, previews, placeholder);
-      const image = bitmaps.resolve(nodeId, drawing.source, allowDecode);
+      const image = bitmaps.resolve(nodeId, drawing.source, { allowDecode });
       const { frame } = drawing.sceneNode.layout;
       const group = groupPool.sync(nodeId, drawing, image);
       group.setAttrs({ x: frame.x, y: frame.y, rotation: frame.rotation, opacity });
@@ -177,7 +178,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     const tileImages = reconcileTiles({
       useTiles,
       nodes,
-      tileEntries,
+      tileNodes,
       activeIds,
       activeGroupIds,
       allowDecode,

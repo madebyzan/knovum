@@ -7,7 +7,7 @@ export const OVERVIEW_TILE_WORLD_SIZE = 1024;
 export const OVERVIEW_TILE_NODE_THRESHOLD = 64;
 const ZOOM_BUCKETS = [0.0625, 0.125, 0.25, 0.5, 1] as const;
 
-export interface TileOverviewNodeEntry {
+export interface OverviewTileNode {
   sceneNode: CanvasSceneNode;
   image: ImageBitmap | undefined;
   opacity: number;
@@ -17,7 +17,7 @@ export interface TileOverviewNodeEntry {
 export interface TileOverviewBucket {
   tileX: number;
   tileY: number;
-  entries: TileOverviewNodeEntry[];
+  nodes: OverviewTileNode[];
 }
 
 export interface WorldTileBucket {
@@ -100,31 +100,31 @@ function collectTouchedTileKeys(nodes: readonly CanvasSceneNode[]): Set<string> 
   return keys;
 }
 
-export function groupEntriesByTile(
-  entries: readonly TileOverviewNodeEntry[],
+export function groupOverviewNodesByTile(
+  nodes: readonly OverviewTileNode[],
   zoomBucket: number,
 ): Map<string, TileOverviewBucket> {
   const buckets = new Map<string, TileOverviewBucket>();
-  for (const entry of entries) {
-    const range = tileRangeForNode(entry.sceneNode);
+  for (const node of nodes) {
+    const range = tileRangeForNode(node.sceneNode);
     for (let tileY = range.minY; tileY <= range.maxY; tileY += 1) {
       for (let tileX = range.minX; tileX <= range.maxX; tileX += 1) {
         const key = tileCacheKey(zoomBucket, tileX, tileY);
         let bucket = buckets.get(key);
         if (!bucket) {
-          bucket = { tileX, tileY, entries: [] };
+          bucket = { tileX, tileY, nodes: [] };
           buckets.set(key, bucket);
         }
-        bucket.entries.push(entry);
+        bucket.nodes.push(node);
       }
     }
   }
   return buckets;
 }
 
-export function bucketSignature(entries: readonly TileOverviewNodeEntry[], paletteId: number): string {
+export function bucketSignature(nodes: readonly OverviewTileNode[], paletteId: number): string {
   let parts = `${paletteId}`;
-  for (const { sceneNode, image, opacity, placeholder } of entries) {
+  for (const { sceneNode, image, opacity, placeholder } of nodes) {
     const { frame, appearance } = sceneNode.layout;
     parts += `|${sceneNode.node.id}:${identityOf(sceneNode.node)}:${identityOf(appearance)}:${frame.x},${frame.y},${frame.width},${frame.height},${frame.rotation}:${opacity}:${placeholder ? 1 : 0}:${identityOf(image)}`;
   }
@@ -146,21 +146,21 @@ export function buildVisibleSceneTileBuckets(params: {
   for (const key of collectTouchedTileKeys(params.visibleNodes)) {
     const worldBucket = params.tileIndex.get(key);
     if (!worldBucket) continue;
-    const entries: TileOverviewNodeEntry[] = [];
+    const nodes: OverviewTileNode[] = [];
     for (const sceneNode of worldBucket.nodes) {
       const nodeId = sceneNode.node.id;
       if (params.excludedIds.has(nodeId)) continue;
       params.activeIds.add(nodeId);
       const opacity = canvasFocusNodeOpacity(nodeId, params.focusIds, params.selectedIds);
       if (params.focusIds.size > 0 && opacity === 1) continue;
-      entries.push({
+      nodes.push({
         sceneNode,
         image: placeholder ? undefined : params.resolveImage(nodeId, canvasOverviewImageSource(sceneNode)),
         opacity,
         placeholder,
       });
     }
-    if (entries.length > 0) buckets.push({ tileX: worldBucket.tileX, tileY: worldBucket.tileY, entries });
+    if (nodes.length > 0) buckets.push({ tileX: worldBucket.tileX, tileY: worldBucket.tileY, nodes });
   }
   return buckets;
 }

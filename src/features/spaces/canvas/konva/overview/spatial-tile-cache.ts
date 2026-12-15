@@ -4,20 +4,20 @@ import type { CanvasPalette } from "../../host/use-canvas-palette";
 import { canvasOverviewLabelled, createCanvasOverviewNode } from "./nodes";
 import {
   bucketSignature,
-  groupEntriesByTile,
+  groupOverviewNodesByTile,
   OVERVIEW_TILE_NODE_THRESHOLD,
   OVERVIEW_TILE_WORLD_SIZE,
   quantizeOverviewTileZoom,
   tileCacheKey,
+  type OverviewTileNode,
   type TileOverviewBucket,
-  type TileOverviewNodeEntry,
 } from "./spatial-tile-buckets";
 
 const MAX_CACHED_TILES = 48;
 const MAX_TILE_PIXEL_EDGE = 1024;
 
 export { OVERVIEW_TILE_NODE_THRESHOLD, OVERVIEW_TILE_WORLD_SIZE, quantizeOverviewTileZoom };
-export type { TileOverviewBucket, TileOverviewNodeEntry };
+export type { OverviewTileNode, TileOverviewBucket };
 
 export interface TileOverviewSyncOutcome {
   images: readonly Konva.Image[];
@@ -55,16 +55,16 @@ export class SpatialOverviewTileCache {
   private paletteGeneration = 0;
 
   sync(
-    entries: readonly TileOverviewNodeEntry[],
+    nodes: readonly OverviewTileNode[],
     palette: CanvasPalette,
     zoom: number,
     maxBakes = Number.POSITIVE_INFINITY,
   ): TileOverviewSyncOutcome {
     const zoomBucket = this.prepareZoomBucket(palette, zoom);
-    return this.syncBuckets(groupEntriesByTile(entries, zoomBucket), palette, zoomBucket, maxBakes);
+    return this.reconcileBuckets(groupOverviewNodesByTile(nodes, zoomBucket), palette, zoomBucket, maxBakes);
   }
 
-  syncPrebucketed(
+  syncTileBuckets(
     buckets: readonly TileOverviewBucket[],
     palette: CanvasPalette,
     zoom: number,
@@ -73,10 +73,10 @@ export class SpatialOverviewTileCache {
     const zoomBucket = this.prepareZoomBucket(palette, zoom);
     const keyed = new Map<string, TileOverviewBucket>();
     for (const bucket of buckets) {
-      if (bucket.entries.length === 0) continue;
+      if (bucket.nodes.length === 0) continue;
       keyed.set(tileCacheKey(zoomBucket, bucket.tileX, bucket.tileY), bucket);
     }
-    return this.syncBuckets(keyed, palette, zoomBucket, maxBakes);
+    return this.reconcileBuckets(keyed, palette, zoomBucket, maxBakes);
   }
 
   get size(): number {
@@ -99,7 +99,7 @@ export class SpatialOverviewTileCache {
     return quantizeOverviewTileZoom(zoom);
   }
 
-  private syncBuckets(
+  private reconcileBuckets(
     buckets: ReadonlyMap<string, TileOverviewBucket>,
     palette: CanvasPalette,
     zoomBucket: number,
@@ -110,7 +110,7 @@ export class SpatialOverviewTileCache {
     let pendingBakes = false;
 
     for (const [key, bucket] of buckets) {
-      const signature = bucketSignature(bucket.entries, this.paletteGeneration);
+      const signature = bucketSignature(bucket.nodes, this.paletteGeneration);
       const existing = this.tiles.get(key);
       if (existing) {
         this.tiles.delete(key);
@@ -210,7 +210,7 @@ export class SpatialOverviewTileCache {
       scaleY: scale,
       listening: false,
     });
-    for (const { sceneNode, image, opacity, placeholder } of bucket.entries) {
+    for (const { sceneNode, image, opacity, placeholder } of bucket.nodes) {
       const { frame } = sceneNode.layout;
       const nodeGroup = new Konva.Group({
         x: frame.x,

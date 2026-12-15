@@ -70,7 +70,7 @@ export function createOverviewBitmapRegistry(options: { isPanning(): boolean; on
   function resolve(
     nodeId: string,
     source: string | undefined,
-    allowDecode: boolean,
+    { allowDecode }: { allowDecode: boolean },
   ): ImageBitmap | undefined {
     if (!source) {
       release(nodeId);
