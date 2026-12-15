@@ -159,12 +159,13 @@ const surfacePreparing = computed(
     :inert="!renderingEnabled"
     ref="canvasRoot"
     class="relative h-full min-h-0 overflow-hidden bg-surface-canvas select-none"
-    :class="!renderingEnabled && 'invisible'"
+    :class="!renderingEnabled && 'pointer-events-none'"
     @pointerdown.capture="generators.release($event.target)"
   >
     <!--
-      A covered canvas keeps its layout and its mounted content and only stops painting: returning to it
-      rebuilds nothing, and content that measures itself keeps measuring its real size.
+      Library, editor, and focus surfaces cover the canvas opaquely. Keeping the canvas painted
+      (rather than toggling `visibility: hidden`) prevents WKWebView from re-rasterizing all
+      mounted pooled slots when returning to a Space from the library or sidebar.
     -->
     <div v-if="surfacePreparing" class="pointer-events-none absolute inset-0 z-20 bg-surface-canvas">
       <SpaceLoadRail />
@@ -182,7 +183,7 @@ const surfacePreparing = computed(
       :rendering-enabled="renderingEnabled"
       :interaction-enabled="renderingEnabled && !editorSession.transitioning.value"
       :can-commit-canvas-gestures="canCommitCanvasGestures"
-      :tool="tools.tool"
+      :tool="tool"
       :base-events="canvasEvents"
       :ensure-persisted="store.ensureActiveSpacePersisted"
       :import-json-canvas="store.importJsonCanvas"

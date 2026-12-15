@@ -32,6 +32,7 @@ interface CanvasOverviewLayerOptions {
   nodes: MaybeRefOrGetter<readonly CanvasSceneNode[]>;
   scene?: MaybeRefOrGetter<CanvasScene>;
   contentNodeIds?: MaybeRefOrGetter<ReadonlySet<string>>;
+  renderingEnabled?: MaybeRefOrGetter<boolean>;
   panning?: MaybeRefOrGetter<boolean>;
   layoutPreviewByNodeId: () => ReadonlyMap<string, CanvasNodeLayoutV1>;
   palette: MaybeRefOrGetter<CanvasPalette>;
@@ -54,11 +55,20 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     options.scene ? buildSceneTileIndex(toValue(options.scene).nodes) : undefined,
   );
   let disposed = false;
+  let dirtyWhilePaused = false;
   let bakeContinuationFrame: number | undefined;
+
+  function isRenderingPaused(): boolean {
+    return options.renderingEnabled !== undefined && !toValue(options.renderingEnabled);
+  }
 
   const bitmaps = createOverviewBitmapRegistry({
     isPanning: () => Boolean(toValue(options.panning)),
     onCoalescedArrival: () => {
+      if (isRenderingPaused()) {
+        dirtyWhilePaused = true;
+        return;
+      }
       const layer = toValue(options.layer);
       if (layer) update(layer);
     },
@@ -71,10 +81,14 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   }
 
   function scheduleBakeContinuation() {
-    if (disposed || bakeContinuationFrame !== undefined) return;
+    if (disposed || isRenderingPaused() || bakeContinuationFrame !== undefined) return;
     bakeContinuationFrame = requestAnimationFrame(() => {
       bakeContinuationFrame = undefined;
       if (disposed) return;
+      if (isRenderingPaused()) {
+        dirtyWhilePaused = true;
+        return;
+      }
       const layer = toValue(options.layer);
       if (layer) update(layer);
     });
@@ -138,6 +152,12 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   }
 
   function update(layer: Konva.Layer) {
+    if (isRenderingPaused()) {
+      dirtyWhilePaused = true;
+      cancelBakeContinuation();
+      return;
+    }
+    dirtyWhilePaused = false;
     const previews = options.layoutPreviewByNodeId();
     const focusIds = toValue(options.focusNodeIds);
     const selectedIds = toValue(options.selectedNodeIds);
@@ -208,6 +228,19 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     ],
     ([layer]) => layer && update(layer),
     { flush: "post", immediate: true },
+  );
+  watch(
+    () => (options.renderingEnabled === undefined ? true : toValue(options.renderingEnabled)),
+    (enabled) => {
+      if (!enabled) {
+        cancelBakeContinuation();
+        return;
+      }
+      if (!dirtyWhilePaused) return;
+      const layer = toValue(options.layer);
+      if (layer) update(layer);
+    },
+    { flush: "post" },
   );
   onScopeDispose(() => {
     disposed = true;

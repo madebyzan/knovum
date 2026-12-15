@@ -13,7 +13,6 @@ import {
   hitTestSceneNodes,
   sceneOverscan,
   selectPrioritizedContentIds,
-  visibleNodeIdsInBounds,
   visibleSceneIds,
 } from "./viewport-culling";
 
@@ -29,8 +28,6 @@ const SAMPLE_INTERVAL_MS = 80;
 interface SceneVisibilityOptions {
   activeNodeId: MaybeRefOrGetter<string | undefined>;
   camera: CanvasCamera;
-  /** Visible host container size; bounds DOM card mounting in split-screen reading without resizing stage. */
-  contentSize?: { width: number; height: number };
   nodeIds: MaybeRefOrGetter<ReadonlySet<string>>;
   relationIds: MaybeRefOrGetter<ReadonlySet<string>>;
   /** When false (focus mode / inactive retained canvas), visibility pauses until re-enabled. */
@@ -111,15 +108,6 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
   let disposed = false;
   let dirtyWhilePaused = false;
 
-  function resolveContentBounds() {
-    const host = options.contentSize;
-    if (!host || host.width <= 1 || host.height <= 1) return options.size;
-    return {
-      width: Math.min(options.size.width, host.width),
-      height: Math.min(options.size.height, host.height),
-    };
-  }
-
   function prioritizedContentIds() {
     const active = toValue(options.activeNodeId);
     const selected = toValue(options.nodeIds);
@@ -132,19 +120,13 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
   function computeLegibleNodeIds(
     camera: ReturnType<CanvasCamera["get"]>,
     visibleNodes: ReadonlySet<string>,
-    overscan: ReturnType<typeof sceneOverscan>,
   ): ReadonlySet<string> {
     if (!showsNodeContent(camera.zoom)) return new Set<string>();
-    const contentBounds = resolveContentBounds();
-    const rawLegible =
-      contentBounds.width === options.size.width && contentBounds.height === options.size.height
-        ? visibleNodes
-        : visibleNodeIdsInBounds(visibilityIndex.value, camera, contentBounds, overscan);
     return selectPrioritizedContentIds({
-      candidateIds: rawLegible,
+      candidateIds: visibleNodes,
       scene: toValue(options.scene),
       viewport: camera,
-      viewportSize: contentBounds,
+      viewportSize: options.size,
       prioritizedIds: prioritizedContentIds(),
     });
   }
@@ -162,7 +144,7 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
     const overscan = sceneOverscan(travel);
     const visible = visibleSceneIds(visibilityIndex.value, camera, options.size, overscan);
     if (!sameSet(culledNodeIds.value, visible.nodes)) culledNodeIds.value = visible.nodes;
-    const legible = computeLegibleNodeIds(camera, visible.nodes, overscan);
+    const legible = computeLegibleNodeIds(camera, visible.nodes);
     if (!sameSet(legibleNodeIds.value, legible)) legibleNodeIds.value = legible;
     if (!sameSet(culledSectionIds.value, visible.sections)) culledSectionIds.value = visible.sections;
     if (!sameSet(culledRelationIds.value, visible.relations)) culledRelationIds.value = visible.relations;
@@ -179,8 +161,6 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
       () => toValue(options.sections),
       () => options.size.width,
       () => options.size.height,
-      () => options.contentSize?.width,
-      () => options.contentSize?.height,
     ],
     scheduleVisibilityUpdate,
   );

@@ -13,6 +13,15 @@ import { canvasFocusSectionOpacity } from "../scene/focus-dimming";
 import CanvasGroupChrome from "./CanvasGroupChrome.vue";
 import CanvasSectionChrome from "./CanvasSectionChrome.vue";
 
+const SECTION_INTERACTION_LAYER_CONFIG = {
+  id: "canvas-section-interaction-layer",
+  listening: true,
+} as const;
+const GROUP_INTERACTION_LAYER_CONFIG = {
+  id: "canvas-group-interaction-layer",
+  listening: true,
+} as const;
+
 const props = defineProps<{
   groups: readonly ProjectedGroup[];
   interactive: boolean;
@@ -63,11 +72,7 @@ watch([sectionLayer, groupLayer], syncLayerOrder, { flush: "post" });
 </script>
 
 <template>
-  <KonvaLayer
-    v-if="sections.length"
-    ref="sectionLayer"
-    :config="{ id: 'canvas-section-interaction-layer', listening: interactive }"
-  >
+  <KonvaLayer v-if="sections.length" ref="sectionLayer" :config="SECTION_INTERACTION_LAYER_CONFIG">
     <CanvasSectionChrome
       v-for="section in sections"
       :key="section.section.id"
@@ -88,11 +93,7 @@ watch([sectionLayer, groupLayer], syncLayerOrder, { flush: "post" });
       @pointer-down="emit('pointerDown', section.section.id, $event)"
     />
   </KonvaLayer>
-  <KonvaLayer
-    v-if="selectedGroups.length"
-    ref="groupLayer"
-    :config="{ id: 'canvas-group-interaction-layer', listening: interactive }"
-  >
+  <KonvaLayer v-if="selectedGroups.length" ref="groupLayer" :config="GROUP_INTERACTION_LAYER_CONFIG">
     <CanvasGroupChrome
       v-for="group in selectedGroups"
       :key="group.group.id"

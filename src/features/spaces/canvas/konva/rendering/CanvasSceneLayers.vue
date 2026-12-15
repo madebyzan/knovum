@@ -29,6 +29,7 @@ function relayPointerDown(nodeId: string, event: Konva.KonvaEventObject<PointerE
 }
 const props = defineProps<{
   interactive: boolean;
+  renderingEnabled?: boolean;
   selectionChromeVisible: boolean;
   connectorDraft: CanvasConnectorDraft | undefined;
   feedback: CanvasGestureFeedback | undefined;
@@ -74,6 +75,7 @@ useCanvasOverviewLayer({
   ),
   scene: toRef(props, "scene"),
   contentNodeIds: toRef(props, "contentNodeIds"),
+  renderingEnabled: () => props.renderingEnabled ?? true,
   panning: () => Boolean(props.panning),
   layoutPreviewByNodeId: () => props.layoutPreviewByNodeId,
   palette: toRef(props, "palette"),

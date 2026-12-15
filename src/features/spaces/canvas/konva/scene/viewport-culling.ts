@@ -99,25 +99,6 @@ function worldOverscan(screenPx: number, zoom: number) {
   return Math.min(screenPx / zoom, MAX_WORLD_OVERSCAN_PX);
 }
 
-export function visibleNodeIdsInBounds(
-  index: SceneVisibilityIndex,
-  viewport: CanvasViewport,
-  size: ViewportSize,
-  overscan: SceneOverscan = sceneOverscan({ x: 0, y: 0 }),
-) {
-  const left = worldOverscan(overscan.left, viewport.zoom);
-  const top = worldOverscan(overscan.top, viewport.zoom);
-  const right = worldOverscan(overscan.right, viewport.zoom);
-  const bottom = worldOverscan(overscan.bottom, viewport.zoom);
-  const visible = bounds({
-    x: -viewport.x / viewport.zoom - left,
-    y: -viewport.y / viewport.zoom - top,
-    width: size.width / viewport.zoom + left + right,
-    height: size.height / viewport.zoom + top + bottom,
-  });
-  return new Set(index.nodes.search(visible).map(({ id }) => id));
-}
-
 export function visibleSceneIds(
   index: SceneVisibilityIndex,
   viewport: CanvasViewport,

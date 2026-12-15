@@ -79,7 +79,6 @@ export function useKonvaCanvasRuntime(
   const visibility = useSceneVisibility({
     activeNodeId: interactiveNodeId,
     camera: viewport.camera,
-    contentSize: viewport.size,
     nodeIds: selection.nodeIds,
     renderingEnabled: () => props.renderingEnabled,
     sectionIds: selection.structureNodeIds,
