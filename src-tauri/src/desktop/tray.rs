@@ -19,14 +19,14 @@ const MAX_RECENT_SPACES: usize = 3;
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct TraySpaceEntry {
+pub struct TrayRecentSpace {
     pub space_id: String,
     pub title: String,
 }
 
 struct TrayState {
     locale: LocalePreference,
-    recent_spaces: Vec<TraySpaceEntry>,
+    recent_spaces: Vec<TrayRecentSpace>,
 }
 
 static TRAY_STATE: std::sync::LazyLock<Mutex<TrayState>> = std::sync::LazyLock::new(|| {
@@ -39,7 +39,7 @@ static TRAY_STATE: std::sync::LazyLock<Mutex<TrayState>> = std::sync::LazyLock::
 fn build_menu<R: Runtime>(
     app: &AppHandle<R>,
     locale: LocalePreference,
-    recent_spaces: &[TraySpaceEntry],
+    recent_spaces: &[TrayRecentSpace],
 ) -> tauri::Result<Menu<R>> {
     let labels = labels(locale).map_err(std::io::Error::other)?.tray;
     let quick_capture_item = MenuItem::with_id(
@@ -60,9 +60,9 @@ fn build_menu<R: Runtime>(
     menu.append(&open_inbox)?;
     if !recent_spaces.is_empty() {
         let submenu = Submenu::new(app, labels.recent_spaces, true)?;
-        for entry in recent_spaces.iter().take(MAX_RECENT_SPACES) {
-            let item_id = format!("{RECENT_SPACE_PREFIX}{}", entry.space_id);
-            let item = MenuItem::with_id(app, item_id, &entry.title, true, None::<&str>)?;
+        for space in recent_spaces.iter().take(MAX_RECENT_SPACES) {
+            let item_id = format!("{RECENT_SPACE_PREFIX}{}", space.space_id);
+            let item = MenuItem::with_id(app, item_id, &space.title, true, None::<&str>)?;
             submenu.append(&item)?;
         }
         menu.append(&submenu)?;
@@ -129,7 +129,7 @@ pub fn rebuild<R: Runtime>(app: &AppHandle<R>, locale: LocalePreference) -> taur
 
 pub fn update_recent_spaces<R: Runtime>(
     app: &AppHandle<R>,
-    spaces: Vec<TraySpaceEntry>,
+    spaces: Vec<TrayRecentSpace>,
 ) -> tauri::Result<()> {
     let (locale, recent) = {
         let mut guard = TRAY_STATE.lock().unwrap_or_else(PoisonError::into_inner);

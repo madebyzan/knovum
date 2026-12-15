@@ -39,7 +39,7 @@ pub(super) fn position_on_cursor_monitor<R: Runtime>(
     app: &AppHandle<R>,
     window: &WebviewWindow<R>,
 ) {
-    let Some(monitor) = active_monitor(app) else {
+    let Some(monitor) = monitor_at_cursor(app) else {
         return;
     };
     let scale = monitor.scale_factor();
@@ -65,7 +65,7 @@ pub(super) fn position_on_cursor_monitor<R: Runtime>(
     }
 }
 
-fn active_monitor<R: Runtime>(app: &AppHandle<R>) -> Option<Monitor> {
+fn monitor_at_cursor<R: Runtime>(app: &AppHandle<R>) -> Option<Monitor> {
     if let (Ok(cursor), Ok(monitors)) = (app.cursor_position(), app.available_monitors()) {
         for monitor in monitors {
             let pos = monitor.position();

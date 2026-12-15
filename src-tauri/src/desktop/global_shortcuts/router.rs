@@ -78,7 +78,12 @@ impl GlobalShortcutRouter {
         let parsed = match Shortcut::from_str(trimmed) {
             Ok(value) => value,
             Err(error) => {
-                return self.record_failure(action, trimmed, format!("Invalid shortcut: {error}"));
+                return GlobalShortcutStatus {
+                    action,
+                    shortcut: trimmed.to_string(),
+                    registered: false,
+                    error: Some(format!("Invalid shortcut: {error}")),
+                };
             }
         };
 
@@ -95,27 +100,84 @@ impl GlobalShortcutRouter {
             };
         }
 
-        let global = app.global_shortcut();
-        if let Some(existing) = guard.get(&action) {
+        let previous = guard.get(&action).and_then(|existing| {
             if existing.status.registered {
-                let _ = global.unregister(existing.status.shortcut.as_str());
+                existing
+                    .parsed
+                    .map(|prev_parsed| (existing.status.shortcut.clone(), prev_parsed))
+            } else {
+                None
+            }
+        });
+
+        // Short-circuit when re-registering the exact same already-active shortcut.
+        if let Some((_, prev_parsed)) = &previous {
+            if *prev_parsed == parsed {
+                return guard[&action].status.clone();
             }
         }
 
-        let status = match global.register(parsed) {
+        let global = app.global_shortcut();
+        if let Some((_, prev_parsed)) = &previous {
+            let _ = global.unregister(*prev_parsed);
+        }
+
+        match global.register(parsed) {
             Ok(()) => {
                 log::info!("Registered global shortcut '{trimmed}' for {action:?}");
-                GlobalShortcutStatus {
+                let status = GlobalShortcutStatus {
                     action,
                     shortcut: trimmed.to_string(),
                     registered: true,
                     error: None,
-                }
+                };
+                guard.insert(
+                    action,
+                    BindingSlot {
+                        status: status.clone(),
+                        parsed: Some(parsed),
+                    },
+                );
+                status
             }
             Err(error) => {
                 log::warn!(
                     "Global shortcut '{trimmed}' for {action:?} could not be registered: {error}"
                 );
+                // Roll back to the previously working shortcut so the user is never left unbound.
+                if let Some((prev_shortcut, prev_parsed)) = previous {
+                    if global.register(prev_parsed).is_ok() {
+                        log::info!(
+                            "Restored previous global shortcut '{prev_shortcut}' for {action:?}"
+                        );
+                    } else {
+                        guard.insert(
+                            action,
+                            BindingSlot {
+                                status: GlobalShortcutStatus {
+                                    action,
+                                    shortcut: prev_shortcut,
+                                    registered: false,
+                                    error: Some(error.to_string()),
+                                },
+                                parsed: None,
+                            },
+                        );
+                    }
+                } else {
+                    guard.insert(
+                        action,
+                        BindingSlot {
+                            status: GlobalShortcutStatus {
+                                action,
+                                shortcut: trimmed.to_string(),
+                                registered: false,
+                                error: Some(error.to_string()),
+                            },
+                            parsed: None,
+                        },
+                    );
+                }
                 GlobalShortcutStatus {
                     action,
                     shortcut: trimmed.to_string(),
@@ -123,16 +185,7 @@ impl GlobalShortcutRouter {
                     error: Some(error.to_string()),
                 }
             }
-        };
-        let registered_parsed = status.registered.then_some(parsed);
-        guard.insert(
-            action,
-            BindingSlot {
-                status: status.clone(),
-                parsed: registered_parsed,
-            },
-        );
-        status
+        }
     }
 
     #[cfg(not(knovum_supported_desktop))]
@@ -142,32 +195,17 @@ impl GlobalShortcutRouter {
         action: GlobalShortcutAction,
         shortcut: &str,
     ) -> GlobalShortcutStatus {
-        self.record_failure(
-            action,
-            shortcut.trim(),
-            "Global shortcuts are not supported on this platform".into(),
-        )
-    }
-
-    fn record_failure(
-        &self,
-        action: GlobalShortcutAction,
-        shortcut: &str,
-        error: String,
-    ) -> GlobalShortcutStatus {
         let mut guard = self.slots.write().unwrap_or_else(PoisonError::into_inner);
         let status = GlobalShortcutStatus {
             action,
-            shortcut: shortcut.to_string(),
+            shortcut: shortcut.trim().to_string(),
             registered: false,
-            error: Some(error),
+            error: Some("Global shortcuts are not supported on this platform".into()),
         };
         guard.insert(
             action,
             BindingSlot {
                 status: status.clone(),
-                #[cfg(knovum_supported_desktop)]
-                parsed: None,
             },
         );
         status
