@@ -2,6 +2,9 @@ use crate::foundation::app_error::AppError;
 pub(crate) mod associated_app;
 mod exit;
 pub(crate) mod file_drop;
+pub(crate) mod frontmost_app;
+pub(crate) mod global_shortcuts;
+pub(crate) mod quick_capture;
 #[cfg(any(test, feature = "contract-codegen"))]
 pub(crate) use exit::AppExitRequest;
 mod analytics;
@@ -13,6 +16,7 @@ pub(crate) use editing::EditingCommand;
 mod menu;
 mod navigation;
 pub(crate) use navigation::{READER_PREVIEW_SCHEME, SOURCE_READER_WEBVIEW_LABEL};
+pub(crate) use quick_capture::QUICK_CAPTURE_WINDOW_LABEL;
 mod startup;
 pub(crate) mod system_preview;
 pub(crate) mod tasks;
@@ -27,6 +31,7 @@ use tauri::menu::{Menu, MenuEvent};
 use tauri::{plugin::TauriPlugin, AppHandle, Manager, RunEvent, Runtime, Window, WindowEvent, Wry};
 
 const MAIN_WINDOW_LABEL: &str = "main";
+
 #[cfg(target_os = "macos")]
 pub fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     menu::build(app, crate::preferences::LocalePreference::English)
@@ -83,6 +88,31 @@ pub fn set_workspace_menu_state<R: Runtime>(
     Ok(())
 }
 
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+#[derive(Clone, Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct TraySpaceEntry {
+    pub space_id: String,
+    pub title: String,
+}
+
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+use tray::TraySpaceEntry;
+
+#[tauri::command]
+pub fn set_tray_recent_spaces<R: Runtime>(
+    app: AppHandle<R>,
+    spaces: Vec<TraySpaceEntry>,
+) -> Result<(), AppError> {
+    #[cfg(any(target_os = "macos", target_os = "windows"))]
+    tray::update_recent_spaces(&app, spaces).map_err(|error| error.to_string())?;
+
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    let _ = (app, spaces);
+
+    Ok(())
+}
+
 // A synchronous command runs inline on the webview IPC callback, and revealing the hidden window
 // from there re-enters the Windows WebView2 message loop and leaves the main thread unresponsive.
 // The async runtime runs this command on a worker thread, so Tauri posts the window operations to
@@ -118,6 +148,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
         .invoke_handler(tauri::generate_handler![
             set_locale,
             set_workspace_menu_state,
+            set_tray_recent_spaces,
             open_main_window,
             analytics::send_analytics_event,
             exit::mark_exit_coordinator_ready,
@@ -135,13 +166,24 @@ pub fn plugin() -> TauriPlugin<Wry> {
             updater::check_for_update,
             updater::download::download_update,
             updater::download::cancel_update_download,
-            updater::install_update
+            updater::install_update,
+            global_shortcuts::list_global_shortcuts,
+            global_shortcuts::set_global_shortcut,
+            global_shortcuts::reset_global_shortcut,
+            quick_capture::open_quick_capture,
+            quick_capture::hide_quick_capture,
+            quick_capture::set_quick_capture_blur_guard,
+            quick_capture::open_captured_node
         ])
         .on_navigation(navigation::allows)
         .build()
 }
 
 pub fn handle_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) {
+    if window.label() == QUICK_CAPTURE_WINDOW_LABEL {
+        quick_capture::handle_window_event(window, event);
+        return;
+    }
     if window.label() != MAIN_WINDOW_LABEL {
         return;
     }
@@ -201,6 +243,8 @@ pub(crate) fn request_app_exit<R: Runtime>(app: &AppHandle<R>) {
 
 pub(crate) fn install(app: &AppHandle) {
     tasks::install(app);
+    global_shortcuts::install(app);
+    quick_capture::install(app);
     startup::begin(app);
 }
 

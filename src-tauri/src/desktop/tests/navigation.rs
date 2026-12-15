@@ -10,7 +10,9 @@ fn the_app_and_what_it_serves_stay_in_the_window() {
         "tauri://localhost",
         "tauri://localhost/",
         "tauri://localhost/index.html#/spaces/b9e3a6dc",
+        "tauri://localhost/quick-capture.html",
         "http://tauri.localhost/index.html",
+        "http://tauri.localhost/quick-capture.html",
         "https://tauri.localhost/",
         "asset://localhost/%2FUsers%2Fme%2Fpreview.html",
         "http://asset.localhost/preview.html",
@@ -68,6 +70,10 @@ fn a_development_build_serves_the_app_from_its_dev_server() {
     let dev = url("http://localhost:1420");
     assert!(serves_app(
         &url("http://localhost:1420/#/space"),
+        Some(&dev)
+    ));
+    assert!(serves_app(
+        &url("http://localhost:1420/quick-capture.html"),
         Some(&dev)
     ));
     assert!(!serves_app(
