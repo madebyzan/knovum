@@ -41,7 +41,8 @@
         "extensions",
         "local-gateway",
         "app-updater",
-        "dictation"
+        "dictation",
+        "quick-capture"
       ],
       "assetProtocol": {
         "enable": true,
