@@ -138,6 +138,8 @@ const liveSlotSnapshot = computed(() => ({
 
 const surfacePool = useCanvasSurfacePool({
   activeSpaceId: () => spaceId.value,
+  activeSpaceLoading: () => store.loading,
+  deferSwitchFrame: true,
   openTabs: () => store.tabs,
   liveSnapshot: () => liveSlotSnapshot.value,
 });
@@ -179,7 +181,13 @@ const surfacePool = useCanvasSurfacePool({
       @slot-unmounted="lifecycle.releaseSpace"
     />
     <SpaceCanvasProductLayer
-      v-if="renderingEnabled && editorSession.activeEditor.value && !editorSession.transitioning.value"
+      v-if="
+        renderingEnabled &&
+        !store.loading &&
+        editorSession.activeEditor.value &&
+        !editorSession.transitioning.value
+      "
+      v-show="!surfacePool.switching.value"
       :canvas-to-viewport-point="canvasToViewportPoint"
       :empty="initialEmpty"
       :navigation-enabled="hasCanvasObjects"

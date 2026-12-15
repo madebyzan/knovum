@@ -36,18 +36,21 @@ function handlePlayback(state: SpaceMediaPlaybackState) {
   }
 }
 
-watch([mediaToggleRequest, player], ([request]) => void consumeToggleRequest(request), {
-  immediate: true,
-  flush: "post",
-});
-watch([mediaSeekRequest, player], ([request]) => void consumeSeekRequest(request), {
-  immediate: true,
-  flush: "post",
-});
+watch(
+  [mediaToggleRequest, player, () => slotContext.active.value],
+  ([request]) => void consumeToggleRequest(request),
+  { immediate: true, flush: "post" },
+);
+watch(
+  [mediaSeekRequest, player, () => slotContext.active.value],
+  ([request]) => void consumeSeekRequest(request),
+  { immediate: true, flush: "post" },
+);
 
 async function consumeToggleRequest(request: typeof mediaToggleRequest.value) {
   if (!slotContext.active.value || !request || request.id !== props.id || !player.value) return;
   await nextTick();
+  if (!slotContext.active.value || !player.value) return;
   try {
     await player.value.togglePlayback();
   } catch (error) {
@@ -60,6 +63,7 @@ async function consumeToggleRequest(request: typeof mediaToggleRequest.value) {
 async function consumeSeekRequest(request: typeof mediaSeekRequest.value) {
   if (!slotContext.active.value || !request || request.id !== props.id || !player.value) return;
   await nextTick();
+  if (!slotContext.active.value || !player.value) return;
   try {
     await player.value.seekTo(request.positionMs);
   } catch (error) {

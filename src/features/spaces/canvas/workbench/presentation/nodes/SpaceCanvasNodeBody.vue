@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { classifyFilePresentation, usesDocumentPreview } from "../../../../assets/file-presentation";
+import SpacePreviewImage from "../../../../assets/presentation/previews/SpacePreviewImage.vue";
 import type { SpaceNodePayload } from "../../../../model/nodes/node-payload";
 import SpaceDocumentPreview from "../../../../reading/host/info/presentation/SpaceDocumentPreview.vue";
 import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
@@ -77,12 +78,12 @@ const work = computed(() => nodePayloadWork(props.data));
     v-bind="documentPreviewProps"
     fill
   />
-  <img
+  <SpacePreviewImage
     v-else-if="presentation.previewSource"
     :src="presentation.previewSource"
     :alt="presentation.title"
-    class="block min-h-0 flex-1 object-contain"
-    draggable="false"
+    fit="contain"
+    class="min-h-0 flex-1"
   />
   <SpaceCanvasMarkdown
     v-else-if="data.kind === 'markdown'"

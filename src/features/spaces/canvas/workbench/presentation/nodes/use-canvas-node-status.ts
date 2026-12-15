@@ -35,6 +35,7 @@ export function useCanvasNodeStatus(
   const imageEditSession = useImageEditSessionStore();
 
   const enrichment = computed(() => {
+    if (!slotContext.active.value) return undefined;
     const currentNodeId = toValue(nodeId);
     const owningSpaceId = slotContext.spaceId.value;
     let best: { job: (typeof enrichmentJobs.value)[number]["job"]; rank: number } | undefined;

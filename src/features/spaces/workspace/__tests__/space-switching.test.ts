@@ -73,7 +73,7 @@ describe("openSpace", () => {
     expect(state.activeSpaceId.value).toBe("inbox");
     expect(state.loading.value).toBe(false);
   });
-  it("keeps the current canvas snapshot visible until the new Space is ready", async () => {
+  it("switches immediately into the new Space loading state, retains the outgoing Space, and hydrates when ready", async () => {
     let release!: (value: Projection) => void;
     projectionRepository.load.mockReturnValue(new Promise((resolve) => (release = resolve)));
 
@@ -88,7 +88,9 @@ describe("openSpace", () => {
     ];
 
     const pending = openSpace(state, "research");
-    expect(state.nodes.value.map((node) => node.id)).toEqual(["old"]);
+    expect(state.activeSpaceId.value).toBe("research");
+    expect(state.loading.value).toBe(true);
+    expect(state.runtime.retained.get("inbox")?.content.nodes.map((node) => node.id)).toEqual(["old"]);
     await flushPromises();
 
     release(
@@ -102,25 +104,39 @@ describe("openSpace", () => {
       ]),
     );
     await pending;
+    expect(state.loading.value).toBe(false);
     expect(state.nodes.value.map((node) => node.id)).toEqual(["new"]);
   });
 
-  it("cancels a pending switch when the user returns to the active Space", async () => {
+  it("cancels a pending switch when the user returns to the previous Space and caches the late load", async () => {
     let release!: (value: Projection) => void;
     projectionRepository.load.mockReturnValue(new Promise((resolve) => (release = resolve)));
 
     const state = context("inbox");
 
     const pending = openSpace(state, "research");
+    expect(state.activeSpaceId.value).toBe("research");
     expect(state.loading.value).toBe(true);
     await flushPromises();
     await openSpace(state, "inbox");
+    expect(state.activeSpaceId.value).toBe("inbox");
     expect(state.loading.value).toBe(false);
+    expect(state.runtime.retained.has("research")).toBe(false);
 
-    release(projection());
+    release(
+      projection([
+        {
+          id: "late",
+          type: "note",
+          initialPosition: { x: 0, y: 0 },
+          data: { kind: "note", title: "Late", tiptapContent: { type: "doc" }, plainText: "" },
+        },
+      ]),
+    );
     await pending;
     expect(state.activeSpaceId.value).toBe("inbox");
     expect(state.runtime.pendingSpaceId).toBeUndefined();
+    expect(state.runtime.retained.get("research")?.content.nodes.map((node) => node.id)).toEqual(["late"]);
   });
 
   it("enters the new Space without blocking if recording its last-opened timestamp fails", async () => {

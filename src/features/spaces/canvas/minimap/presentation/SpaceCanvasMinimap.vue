@@ -43,8 +43,9 @@ const offscreenBeaconEl = useTemplateRef<HTMLElement>("offscreenBeaconEl");
 const hoveringViewport = shallowRef(false);
 let liveViewportProjection: MinimapViewportProjection | undefined;
 
+const hasCanvasContent = computed(() => store.editSnapshot.structure.length > 0);
 const scene = computed(() => {
-  if (!props.navigationEnabled) return undefined;
+  if (!props.navigationEnabled || !store.minimapOpen) return undefined;
   return projectMinimapScene({
     snapshot: store.editSnapshot,
     nodes: store.nodes,
@@ -56,14 +57,16 @@ const scene = computed(() => {
 });
 
 const transform = computed(() =>
-  scene.value?.contentBounds ? computeMinimapTransform(scene.value.contentBounds) : undefined,
+  scene.value?.contentBounds
+    ? computeMinimapTransform(scene.value.contentBounds, MINIMAP_DIMENSIONS, props.hostSize)
+    : undefined,
 );
 
 const visibility = computed(() =>
   resolveMinimapVisibility({
     open: store.minimapOpen,
     navigationEnabled: props.navigationEnabled,
-    hasContent: scene.value?.contentBounds !== undefined,
+    hasContent: store.minimapOpen ? scene.value?.contentBounds !== undefined : hasCanvasContent.value,
     hostSize: props.hostSize,
     recordingDockOpen: store.audioRecordingTarget !== undefined,
   }),
@@ -244,7 +247,7 @@ function toggle() {
         />
         <div
           ref="viewportBoxEl"
-          class="pointer-events-none absolute top-0 left-0 rounded-[3px] border-[1.5px] border-stroke-accent transition-colors duration-100 ease-standard will-change-transform"
+          class="pointer-events-none absolute top-0 left-0 rounded-[3px] border-[1.5px] border-stroke-accent will-change-transform"
           :class="navigation.dragging.value ? 'bg-surface-accent/18' : 'bg-surface-accent/10'"
           style="display: none"
           :aria-label="t('spaces.canvas.minimap.viewport')"

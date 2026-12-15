@@ -1,6 +1,7 @@
 import { clamp } from "es-toolkit";
 
 import type { WorldBounds } from "../../model/structure/world-bounds";
+import { CANVAS_REFERENCE_ZOOM } from "../core/canvas-zoom";
 import type { CanvasPoint, CanvasViewport } from "../core/contracts/canvas-editor-port";
 import { boundsCenter } from "./minimap-scene";
 
@@ -12,9 +13,16 @@ export const MINIMAP_DIMENSIONS = {
 
 const MIN_MAP_WORLD_WIDTH = 1280;
 const MIN_MAP_WORLD_HEIGHT = 800;
-const WORLD_MARGIN_RATIO = 0.12;
-const MIN_WORLD_MARGIN = 96;
-const MIN_VIEWPORT_BOX_PX = 8;
+/**
+ * Minimum minimap span relative to the 100%-display-zoom viewport. Ensures sparse canvases (1–3
+ * cards) still show a well-proportioned draggable viewport box (~55% of the map) instead of
+ * overflowing and filling the entire minimap.
+ */
+const MIN_VIEWPORT_SPAN_MULTIPLIER = 1.8;
+const WORLD_MARGIN_RATIO = 0.2;
+const MIN_WORLD_MARGIN = 160;
+const MIN_VIEWPORT_BOX_PX = 14;
+const VIEWPORT_EDGE_INSET_PX = 3;
 
 export interface MinimapDimensions {
   readonly width: number;
@@ -47,18 +55,26 @@ export interface MinimapViewportProjection {
 }
 
 /**
- * Computes a stable world-to-minimap transform anchored solely to content bounds so panning or
- * zooming the camera never rescales or jitters the minimap world.
+ * Computes a stable world-to-minimap transform anchored to content bounds plus a constant
+ * reference-viewport floor so panning or zooming never rescales or jitters the minimap world,
+ * while sparse canvases keep generous navigable runway around the viewport box.
  */
 export function computeMinimapTransform(
   contentBounds: WorldBounds,
   dimensions: MinimapDimensions = MINIMAP_DIMENSIONS,
+  hostSize?: { readonly width: number; readonly height: number },
 ): MinimapTransform {
   const rawWidth = Math.max(1, contentBounds.right - contentBounds.left);
   const rawHeight = Math.max(1, contentBounds.bottom - contentBounds.top);
   const margin = Math.max(MIN_WORLD_MARGIN, Math.max(rawWidth, rawHeight) * WORLD_MARGIN_RATIO);
-  const spanWidth = Math.max(MIN_MAP_WORLD_WIDTH, rawWidth + margin * 2);
-  const spanHeight = Math.max(MIN_MAP_WORLD_HEIGHT, rawHeight + margin * 2);
+  const minSpanWidth = hostSize
+    ? Math.max(MIN_MAP_WORLD_WIDTH, (hostSize.width / CANVAS_REFERENCE_ZOOM) * MIN_VIEWPORT_SPAN_MULTIPLIER)
+    : MIN_MAP_WORLD_WIDTH;
+  const minSpanHeight = hostSize
+    ? Math.max(MIN_MAP_WORLD_HEIGHT, (hostSize.height / CANVAS_REFERENCE_ZOOM) * MIN_VIEWPORT_SPAN_MULTIPLIER)
+    : MIN_MAP_WORLD_HEIGHT;
+  const spanWidth = Math.max(minSpanWidth, rawWidth + margin * 2);
+  const spanHeight = Math.max(minSpanHeight, rawHeight + margin * 2);
   const center = boundsCenter(contentBounds);
   const worldBounds: WorldBounds = {
     left: center.x - spanWidth / 2,
@@ -77,7 +93,10 @@ export function computeMinimapTransform(
   };
 }
 
-/** Projects the active camera viewport into minimap pixel coordinates, plus an offscreen beacon if needed. */
+/**
+ * Projects the active camera viewport into minimap pixel coordinates, clamping oversized zoomed-out
+ * frames cleanly inside the minimap border and providing an offscreen beacon when panned away.
+ */
 export function computeMinimapViewport(
   viewport: CanvasViewport,
   hostSize: { readonly width: number; readonly height: number },
@@ -94,15 +113,29 @@ export function computeMinimapViewport(
   const top = rawTop - (height - rawHeight) / 2;
   const intersectsMap =
     left + width > 0 && top + height > 0 && left < dimensions.width && top < dimensions.height;
-  const rect = { left, top, width, height };
-  if (intersectsMap) return { rect, intersectsMap };
+  if (intersectsMap) {
+    const coversEntireMap =
+      left <= VIEWPORT_EDGE_INSET_PX &&
+      top <= VIEWPORT_EDGE_INSET_PX &&
+      left + width >= dimensions.width - VIEWPORT_EDGE_INSET_PX &&
+      top + height >= dimensions.height - VIEWPORT_EDGE_INSET_PX;
+    const rect: MinimapRect = coversEntireMap
+      ? {
+          left: VIEWPORT_EDGE_INSET_PX,
+          top: VIEWPORT_EDGE_INSET_PX,
+          width: dimensions.width - VIEWPORT_EDGE_INSET_PX * 2,
+          height: dimensions.height - VIEWPORT_EDGE_INSET_PX * 2,
+        }
+      : { left, top, width, height };
+    return { rect, intersectsMap };
+  }
   const centerX = rawLeft + rawWidth / 2;
   const centerY = rawTop + rawHeight / 2;
   const pad = 7;
   const angleDeg =
     (Math.atan2(centerY - dimensions.height / 2, centerX - dimensions.width / 2) * 180) / Math.PI;
   return {
-    rect,
+    rect: { left, top, width, height },
     intersectsMap,
     offscreenIndicator: {
       x: clamp(centerX, pad, dimensions.width - pad),
@@ -112,7 +145,7 @@ export function computeMinimapViewport(
   };
 }
 
-export function isPointInMinimapRect(point: CanvasPoint, rect: MinimapRect, hitSlopPx = 2): boolean {
+export function isPointInMinimapRect(point: CanvasPoint, rect: MinimapRect, hitSlopPx = 3): boolean {
   return (
     point.x >= rect.left - hitSlopPx &&
     point.x <= rect.left + rect.width + hitSlopPx &&

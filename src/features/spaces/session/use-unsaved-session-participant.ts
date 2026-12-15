@@ -4,6 +4,8 @@ import { ApplicationLeaveCancelled } from "../../../shared/contracts/application
 import { registerSpaceSessionParticipant } from "./session-participants";
 
 interface UnsavedSessionParticipantOptions {
+  /** True while an interactive session is active even if clean, so leaving still runs `leaveClean`. */
+  active?: MaybeRefOrGetter<boolean>;
   dirty: MaybeRefOrGetter<boolean>;
   save: () => Promise<boolean>;
   discard?: () => void;
@@ -70,7 +72,12 @@ export function useUnsavedSessionParticipant(options: UnsavedSessionParticipantO
 
   let unregister: (() => void) | undefined;
   onMounted(() => {
-    unregister = registerSpaceSessionParticipant({ commit: prepareLeave, finalize: finalizeLeave });
+    unregister = registerSpaceSessionParticipant({
+      commit: prepareLeave,
+      finalize: finalizeLeave,
+      needsCommit: () =>
+        Boolean(toValue(options.dirty) || toValue(options.active) || options.beforeLeave || pending),
+    });
   });
   onUnmounted(() => {
     unregister?.();

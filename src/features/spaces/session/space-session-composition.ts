@@ -8,7 +8,7 @@ export function createSpaceSessionContext(
   editors: SpaceSessionContext["editors"],
 ): SpaceSessionContext {
   return {
-    captureOverview: () => captureActiveCanvasThumbnail(state),
+    captureOverview: (options) => captureActiveCanvasThumbnail(state, options),
     spaces: state.spaces,
     draftSpace: state.draftSpace,
     nodes: state.nodes,
@@ -52,7 +52,7 @@ export function createSpaceSessionContext(
     surface: state.surface,
     editors,
     history: state.history,
-    runtime: { openGeneration: 0, retained: new Map() },
+    runtime: { openGeneration: 0, refreshGeneration: 0, retained: new Map(), deferredViews: new Map() },
     navigationHistory: state.navigationHistory,
     navigationIndex: state.navigationIndex,
   };

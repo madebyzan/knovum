@@ -1,27 +1,38 @@
-import { warn as logWarn } from "@tauri-apps/plugin-log";
-import Konva from "konva";
-import { onScopeDispose, toValue, watch, type MaybeRefOrGetter } from "vue";
+import type Konva from "konva";
+import { computed, onScopeDispose, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
+import { canvasOverviewImageSource } from "../overview/assets";
+import { canvasOverviewLabelled } from "../overview/nodes";
 import {
-  canvasOverviewImageSource,
-  loadCanvasOverviewImage,
-  releaseCanvasOverviewImage,
-} from "../overview/assets";
-import { canvasOverviewLabelled, createCanvasOverviewNode } from "../overview/nodes";
-import {
+  buildSceneTileIndex,
+  buildVisibleSceneTileBuckets,
   OVERVIEW_TILE_NODE_THRESHOLD,
-  SpatialOverviewTileCache,
   type TileOverviewNodeEntry,
-} from "../overview/spatial-tile-cache";
-import type { CanvasSceneNode } from "../scene/canvas-scene";
+} from "../overview/spatial-tile-buckets";
+import { SpatialOverviewTileCache } from "../overview/spatial-tile-cache";
+import type { CanvasScene, CanvasSceneNode } from "../scene/canvas-scene";
+import { showsNodeContent } from "../scene/content-legibility";
 import { canvasFocusNodeOpacity } from "../scene/focus-dimming";
+import { createOverviewBitmapRegistry } from "./overview-bitmap-registry";
+import {
+  createOverviewGroupPool,
+  syncOverviewLayerChildren,
+  type OverviewDrawing,
+} from "./overview-group-pool";
+
+/** Caps synchronous offscreen tile bakes per animation frame while the user is actively panning. */
+const PAN_MAX_TILE_BAKES_PER_FRAME = 1;
+/** Caps synchronous tile bakes per frame on initial/settled renders so dense Spaces never stall frame 1. */
+const SETTLED_MAX_TILE_BAKES_PER_FRAME = 2;
 
 interface CanvasOverviewLayerOptions {
   layer: MaybeRefOrGetter<Konva.Layer | undefined>;
-  /** The visible nodes that do not show their content, in paint order. */
   nodes: MaybeRefOrGetter<readonly CanvasSceneNode[]>;
+  scene?: MaybeRefOrGetter<CanvasScene>;
+  contentNodeIds?: MaybeRefOrGetter<ReadonlySet<string>>;
+  panning?: MaybeRefOrGetter<boolean>;
   layoutPreviewByNodeId: () => ReadonlyMap<string, CanvasNodeLayoutV1>;
   palette: MaybeRefOrGetter<CanvasPalette>;
   zoom: MaybeRefOrGetter<number>;
@@ -29,150 +40,152 @@ interface CanvasOverviewLayerOptions {
   selectedNodeIds: MaybeRefOrGetter<ReadonlySet<string>>;
 }
 
-interface OverviewDrawing {
-  sceneNode: CanvasSceneNode;
-  palette: CanvasPalette;
-  labelled: boolean;
-  source: string | undefined;
-}
-
-interface DrawnOverview extends OverviewDrawing {
-  group: Konva.Group;
-  image: ImageBitmap | undefined;
-}
-
-interface RetainedBitmap {
-  source: string;
-  bitmap: ImageBitmap | undefined;
-}
-
 /**
  * Draws the visible nodes that do not mount their content as their overview, on one Konva layer.
  *
- * Small overview sets render as incrementally reordered per-node Konva groups; large overview sets
- * (`>= OVERVIEW_TILE_NODE_THRESHOLD`) bake static nodes into `SpatialOverviewTileCache` offscreen
- * tiles while live-dragged and focus-lit nodes stay on dynamic groups above the tiles.
+ * Large scenes (`>= OVERVIEW_TILE_NODE_THRESHOLD`) bake static nodes into stable `1024x1024`
+ * world-space tiles via `SpatialOverviewTileCache`, pausing new overview image decodes and
+ * time-slicing tile bakes while actively panning so moving into dense clusters never stalls.
  */
 export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
-  const drawnByNodeId = new Map<string, DrawnOverview>();
-  const bitmapsByNodeId = new Map<string, RetainedBitmap>();
+  const groupPool = createOverviewGroupPool();
   const tileCache = new SpatialOverviewTileCache();
+  const sceneTileIndex = computed(() =>
+    options.scene ? buildSceneTileIndex(toValue(options.scene).nodes) : undefined,
+  );
   let disposed = false;
+  let bakeContinuationFrame: number | undefined;
 
-  function drawGroup(drawn: DrawnOverview) {
-    drawn.group.destroyChildren();
-    drawn.group.add(
-      createCanvasOverviewNode({
-        sceneNode: drawn.sceneNode,
-        palette: drawn.palette,
-        labelled: drawn.labelled,
-        ...(drawn.image ? { image: drawn.image } : {}),
-      }),
-    );
+  const bitmaps = createOverviewBitmapRegistry({
+    isPanning: () => Boolean(toValue(options.panning)),
+    onCoalescedArrival: () => {
+      const layer = toValue(options.layer);
+      if (layer) update(layer);
+    },
+  });
+
+  function cancelBakeContinuation() {
+    if (bakeContinuationFrame === undefined) return;
+    cancelAnimationFrame(bakeContinuationFrame);
+    bakeContinuationFrame = undefined;
   }
 
-  function ensureBitmap(nodeId: string, source: string | undefined): ImageBitmap | undefined {
-    const existing = bitmapsByNodeId.get(nodeId);
-    if (!source) {
-      if (existing) {
-        releaseCanvasOverviewImage(existing.bitmap);
-        bitmapsByNodeId.delete(nodeId);
-      }
-      return undefined;
-    }
-    if (existing?.source === source) return existing.bitmap;
-    if (existing) releaseCanvasOverviewImage(existing.bitmap);
-    bitmapsByNodeId.set(nodeId, { source, bitmap: undefined });
-    void loadCanvasOverviewImage(source)
-      .then((bitmap) => {
-        const current = bitmapsByNodeId.get(nodeId);
-        if (disposed || current?.source !== source || bitmap.width === 0 || bitmap.height === 0) {
-          releaseCanvasOverviewImage(bitmap);
-          return undefined;
-        }
-        releaseCanvasOverviewImage(current.bitmap);
-        current.bitmap = bitmap;
-        const layer = toValue(options.layer);
-        if (layer) update(layer);
-        return undefined;
-      })
-      .catch(
-        (error: unknown) => void logWarn(`Canvas overview could not load a preview image: ${String(error)}`),
-      );
-    return undefined;
+  function scheduleBakeContinuation() {
+    if (disposed || bakeContinuationFrame !== undefined) return;
+    bakeContinuationFrame = requestAnimationFrame(() => {
+      bakeContinuationFrame = undefined;
+      if (disposed) return;
+      const layer = toValue(options.layer);
+      if (layer) update(layer);
+    });
   }
 
-  function drawingOf(sceneNode: CanvasSceneNode, previews: ReadonlyMap<string, CanvasNodeLayoutV1>) {
+  function drawingOf(
+    sceneNode: CanvasSceneNode,
+    previews: ReadonlyMap<string, CanvasNodeLayoutV1>,
+    placeholder: boolean,
+  ): OverviewDrawing {
     const layout = previews.get(sceneNode.node.id) ?? sceneNode.layout;
     const drawn = layout === sceneNode.layout ? sceneNode : { ...sceneNode, layout };
     return {
       sceneNode: drawn,
       palette: toValue(options.palette),
       labelled: canvasOverviewLabelled(drawn, toValue(options.zoom)),
-      source: canvasOverviewImageSource(sceneNode),
-    } satisfies OverviewDrawing;
+      placeholder,
+      source: placeholder ? undefined : canvasOverviewImageSource(sceneNode),
+    };
   }
 
-  function refreshGroup(nodeId: string, drawing: OverviewDrawing, image: ImageBitmap | undefined) {
-    const drawn = drawnByNodeId.get(nodeId);
-    if (drawn && sameDrawing(drawn, drawing) && drawn.image === image) {
-      drawn.sceneNode = drawing.sceneNode;
-      return drawn;
+  function reconcileTiles(params: {
+    useTiles: boolean;
+    nodes: readonly CanvasSceneNode[];
+    tileEntries: readonly TileOverviewNodeEntry[];
+    activeIds: Set<string>;
+    activeGroupIds: ReadonlySet<string>;
+    allowDecode: boolean;
+    placeholder: boolean;
+  }): readonly Konva.Image[] {
+    if (!params.useTiles) {
+      cancelBakeContinuation();
+      tileCache.clear();
+      return [];
     }
-    const next: DrawnOverview = drawn
-      ? Object.assign(drawn, drawing, { image })
-      : { ...drawing, group: new Konva.Group({ listening: false }), image };
-    drawnByNodeId.set(nodeId, next);
-    drawGroup(next);
-    return next;
-  }
-
-  function pruneUnusedResources(activeIds: ReadonlySet<string>, activeGroupIds: ReadonlySet<string>) {
-    for (const [nodeId, retained] of bitmapsByNodeId) {
-      if (activeIds.has(nodeId)) continue;
-      releaseCanvasOverviewImage(retained.bitmap);
-      bitmapsByNodeId.delete(nodeId);
-    }
-    for (const [nodeId, drawn] of drawnByNodeId) {
-      if (activeGroupIds.has(nodeId)) continue;
-      drawn.group.destroy();
-      drawnByNodeId.delete(nodeId);
-    }
+    const palette = toValue(options.palette);
+    const zoom = toValue(options.zoom);
+    const maxBakes = params.allowDecode ? SETTLED_MAX_TILE_BAKES_PER_FRAME : PAN_MAX_TILE_BAKES_PER_FRAME;
+    const tileIndex = sceneTileIndex.value;
+    const outcome = tileIndex
+      ? tileCache.syncPrebucketed(
+          buildVisibleSceneTileBuckets({
+            visibleNodes: params.nodes,
+            tileIndex,
+            excludedIds: new Set([...(toValue(options.contentNodeIds) ?? []), ...params.activeGroupIds]),
+            placeholder: params.placeholder,
+            focusIds: toValue(options.focusNodeIds),
+            selectedIds: toValue(options.selectedNodeIds),
+            activeIds: params.activeIds,
+            resolveImage: (nodeId, source) => bitmaps.resolve(nodeId, source, params.allowDecode),
+          }),
+          palette,
+          zoom,
+          maxBakes,
+        )
+      : tileCache.sync(params.tileEntries, palette, zoom, maxBakes);
+    if (outcome.pendingBakes) scheduleBakeContinuation();
+    else cancelBakeContinuation();
+    return outcome.images;
   }
 
   function update(layer: Konva.Layer) {
     const previews = options.layoutPreviewByNodeId();
     const focusIds = toValue(options.focusNodeIds);
     const selectedIds = toValue(options.selectedNodeIds);
-    const palette = toValue(options.palette);
-    const zoom = toValue(options.zoom);
+    const placeholder = showsNodeContent(toValue(options.zoom));
     const nodes = toValue(options.nodes);
-    const activeIds = new Set(nodes.map(({ node }) => node.id));
-    const useTiles = nodes.length >= OVERVIEW_TILE_NODE_THRESHOLD;
+    const allowDecode = !toValue(options.panning);
+    const totalSceneNodes = options.scene ? toValue(options.scene).nodes.length : nodes.length;
+    const useTiles = totalSceneNodes >= OVERVIEW_TILE_NODE_THRESHOLD;
+    const activeIds = new Set<string>();
     const tileEntries: TileOverviewNodeEntry[] = [];
     const dynamicGroups: Konva.Group[] = [];
     const activeGroupIds = new Set<string>();
 
     for (const sceneNode of nodes) {
       const nodeId = sceneNode.node.id;
-      const drawing = drawingOf(sceneNode, previews);
-      const image = ensureBitmap(nodeId, drawing.source);
       const opacity = canvasFocusNodeOpacity(nodeId, focusIds, selectedIds);
       const isDynamic = !useTiles || previews.has(nodeId) || (focusIds.size > 0 && opacity === 1);
       if (!isDynamic) {
-        tileEntries.push({ sceneNode: drawing.sceneNode, image, opacity });
+        if (!sceneTileIndex.value) {
+          activeIds.add(nodeId);
+          const image = placeholder
+            ? undefined
+            : bitmaps.resolve(nodeId, canvasOverviewImageSource(sceneNode), allowDecode);
+          tileEntries.push({ sceneNode, image, opacity, placeholder });
+        }
         continue;
       }
+      activeIds.add(nodeId);
+      const drawing = drawingOf(sceneNode, previews, placeholder);
+      const image = bitmaps.resolve(nodeId, drawing.source, allowDecode);
       const { frame } = drawing.sceneNode.layout;
-      const group = refreshGroup(nodeId, drawing, image).group;
+      const group = groupPool.sync(nodeId, drawing, image);
       group.setAttrs({ x: frame.x, y: frame.y, rotation: frame.rotation, opacity });
       dynamicGroups.push(group);
       activeGroupIds.add(nodeId);
     }
 
-    pruneUnusedResources(activeIds, activeGroupIds);
-    const tileImages = useTiles ? tileCache.sync(tileEntries, palette, zoom) : (tileCache.clear(), []);
-    syncLayerChildren(layer, [...tileImages, ...dynamicGroups]);
+    const tileImages = reconcileTiles({
+      useTiles,
+      nodes,
+      tileEntries,
+      activeIds,
+      activeGroupIds,
+      allowDecode,
+      placeholder,
+    });
+    groupPool.prune(activeGroupIds);
+    bitmaps.prune(activeIds);
+    syncOverviewLayerChildren(layer, [...tileImages, ...dynamicGroups]);
     layer.batchDraw();
   }
 
@@ -180,6 +193,9 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     [
       () => toValue(options.layer),
       () => toValue(options.nodes),
+      () => (options.scene ? toValue(options.scene) : undefined),
+      () => (options.contentNodeIds ? toValue(options.contentNodeIds) : undefined),
+      () => Boolean(toValue(options.panning)),
       () => {
         const previews = options.layoutPreviewByNodeId();
         return previews.size === 0 ? 0 : [...previews.entries()];
@@ -189,43 +205,14 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       () => toValue(options.focusNodeIds),
       () => toValue(options.selectedNodeIds),
     ],
-    ([layer]) => {
-      if (layer) update(layer);
-    },
+    ([layer]) => layer && update(layer),
     { flush: "post", immediate: true },
   );
   onScopeDispose(() => {
     disposed = true;
+    cancelBakeContinuation();
     tileCache.clear();
-    for (const drawn of drawnByNodeId.values()) drawn.group.destroy();
-    drawnByNodeId.clear();
-    for (const retained of bitmapsByNodeId.values()) releaseCanvasOverviewImage(retained.bitmap);
-    bitmapsByNodeId.clear();
+    groupPool.dispose();
+    bitmaps.dispose();
   });
-}
-
-function syncLayerChildren(layer: Konva.Layer, desired: readonly (Konva.Image | Konva.Group)[]) {
-  const desiredSet = new Set<Konva.Node>(desired);
-  for (const child of layer.getChildren().slice()) {
-    if (!desiredSet.has(child)) child.remove();
-  }
-  for (let index = 0; index < desired.length; index += 1) {
-    const node = desired[index]!;
-    if (node.getParent() !== layer) layer.add(node);
-    if (node.index !== index) node.zIndex(index);
-  }
-}
-
-function sameDrawing(current: OverviewDrawing, next: OverviewDrawing) {
-  const before = current.sceneNode.layout;
-  const after = next.sceneNode.layout;
-  return (
-    current.sceneNode.node === next.sceneNode.node &&
-    current.palette === next.palette &&
-    current.labelled === next.labelled &&
-    current.source === next.source &&
-    before.frame.width === after.frame.width &&
-    before.frame.height === after.frame.height &&
-    before.appearance === after.appearance
-  );
 }

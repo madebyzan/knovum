@@ -3,6 +3,7 @@ import { Check, Code2, Copy, Eye, Search, WrapText } from "@lucide/vue";
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { useDocumentTheme } from "../../../../shared/dom/use-document-theme";
 import UiFindBar from "../../../../shared/ui/UiFindBar.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
@@ -17,7 +18,6 @@ import { resolveCodePreviewKind } from "../code-preview";
 import SpaceCodeViewport from "./SpaceCodeViewport.vue";
 import SpaceReaderWebviewHost from "./SpaceReaderWebviewHost.vue";
 import { useCodeReader } from "./use-code-reader";
-import { useReaderTheme } from "./use-reader-theme";
 
 const props = defineProps<{
   node: SpaceCanvasNode<SpaceCodePayload>;
@@ -28,7 +28,7 @@ const props = defineProps<{
 
 const { t } = useI18n();
 const store = useSpaceStore();
-const { isDark } = useReaderTheme();
+const { isDark } = useDocumentTheme();
 const viewport = useTemplateRef<InstanceType<typeof SpaceCodeViewport>>("viewport");
 const wrapLines = shallowRef(true);
 const { copied, copy } = useClipboardCopy();

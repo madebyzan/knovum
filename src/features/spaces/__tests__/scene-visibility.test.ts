@@ -175,7 +175,7 @@ it("mounts content only where it is legible, keeping the node being edited", () 
   withVisibility(
     { scene, camera: createCanvasCamera({ x: 0, y: 0, zoom: NODE_CONTENT_MIN_ZOOM }) },
     (visibility) => {
-      expect([...visibility.visibleContentNodeIds.value]).toEqual(["first", "second"]);
+      expect(visibility.visibleContentNodeIds.value).toEqual(new Set(["first", "second"]));
     },
   );
 });

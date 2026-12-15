@@ -90,5 +90,41 @@ async fn session_projection_bundles_canvas_view_state_and_short_circuits_matchin
     tx.commit().await.expect("commit third");
     let reloaded_json = serde_json::to_value(&reloaded).expect("serialize reloaded");
     assert_eq!(reloaded_json["status"], "loaded");
-    assert_ne!(reloaded_json["projection"]["sessionRevision"], revision);
+    let reloaded_revision = reloaded_json["projection"]["sessionRevision"]
+        .as_str()
+        .expect("reloaded revision")
+        .to_owned();
+    assert_ne!(reloaded_revision, revision);
+
+    sqlx::query("UPDATE spaces_canvas_view_state SET x=240.0 WHERE space_id='space'")
+        .execute(&pool)
+        .await
+        .expect("update view state");
+    let mut tx = pool.begin().await.expect("fourth read");
+    let view_reloaded = super::session::load_session_projection_in_transaction(
+        &mut tx,
+        "space",
+        Some(&reloaded_revision),
+    )
+    .await
+    .expect("reloaded after view state change");
+    tx.commit().await.expect("commit fourth");
+    let view_reloaded_json = serde_json::to_value(&view_reloaded).expect("serialize view reloaded");
+    assert_eq!(view_reloaded_json["status"], "loaded");
+    assert_eq!(
+        view_reloaded_json["projection"]["canvasViewState"]["x"],
+        240.0
+    );
+
+    let mut tx = pool.begin().await.expect("missing space read");
+    let missing = super::session::load_session_projection_in_transaction(
+        &mut tx,
+        "missing-space",
+        Some("v2:0:0:0:0:0:0:0:0:0:0:0:0:0:none"),
+    )
+    .await;
+    assert!(
+        missing.is_err(),
+        "missing Space must fail instead of returning Unchanged"
+    );
 }

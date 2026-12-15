@@ -35,41 +35,49 @@ pub(crate) enum SpaceSessionProjectionOutcome {
 pub(crate) async fn compute_session_revision(
     tx: &mut Transaction<'_, Sqlite>,
     space_id: &str,
-) -> Result<String, String> {
-    let edit_revision: i64 = sqlx::query_scalar(
-        "SELECT COALESCE((SELECT revision FROM spaces_edit_state WHERE space_id = $1), 0)",
-    )
-    .bind(space_id)
-    .fetch_one(&mut **tx)
-    .await
-    .map_err(db::sql_error)?;
-    let (node_count, node_max, node_sum): (i64, i64, i64) = sqlx::query_as(
-        "SELECT COUNT(*), COALESCE(MAX(updated_at), 0), COALESCE(SUM(updated_at), 0) \
+) -> Result<Option<(String, Option<canvas_view_state::CanvasViewState>)>, String> {
+    let edit_revision: Option<i64> =
+        sqlx::query_scalar("SELECT revision FROM spaces_edit_state WHERE space_id = $1")
+            .bind(space_id)
+            .fetch_optional(&mut **tx)
+            .await
+            .map_err(db::sql_error)?;
+    let Some(edit_revision) = edit_revision else {
+        return Ok(None);
+    };
+    let (node_count, node_max, node_sum, node_bytes): (i64, i64, i64, i64) = sqlx::query_as(
+        "SELECT COUNT(*), COALESCE(MAX(updated_at), 0), COALESCE(SUM(updated_at), 0), COALESCE(SUM(LENGTH(data)), 0) \
          FROM spaces_nodes WHERE space_id = $1 AND deleted_at IS NULL",
     )
     .bind(space_id)
     .fetch_one(&mut **tx)
     .await
     .map_err(db::sql_error)?;
-    let (scene_count, scene_max, scene_sum): (i64, i64, i64) = sqlx::query_as(
-        "SELECT COUNT(*), COALESCE(MAX(updated_at), 0), COALESCE(SUM(updated_at), 0) \
+    let (scene_count, scene_max, scene_sum, scene_bytes): (i64, i64, i64, i64) = sqlx::query_as(
+        "SELECT COUNT(*), COALESCE(MAX(updated_at), 0), COALESCE(SUM(updated_at), 0), COALESCE(SUM(LENGTH(title) + LENGTH(query_filter)), 0) \
          FROM spaces_scenes WHERE space_id = $1",
     )
     .bind(space_id)
     .fetch_one(&mut **tx)
     .await
     .map_err(db::sql_error)?;
-    let (rel_count, rel_max, rel_sum): (i64, i64, i64) = sqlx::query_as(
-        "SELECT COUNT(*), COALESCE(MAX(updated_at), 0), COALESCE(SUM(updated_at), 0) \
+    let (rel_count, rel_max, rel_sum, rel_bytes): (i64, i64, i64, i64) = sqlx::query_as(
+        "SELECT COUNT(*), COALESCE(MAX(updated_at), 0), COALESCE(SUM(updated_at), 0), COALESCE(SUM(LENGTH(rationale) + LENGTH(status)), 0) \
          FROM spaces_relations WHERE space_id = $1 AND status <> 'invalidated'",
     )
     .bind(space_id)
     .fetch_one(&mut **tx)
     .await
     .map_err(db::sql_error)?;
-    Ok(format!(
-        "v1:{edit_revision}:{node_count}:{node_max}:{node_sum}:{scene_count}:{scene_max}:{scene_sum}:{rel_count}:{rel_max}:{rel_sum}"
-    ))
+    let view = canvas_view_state::load_with_executor(&mut **tx, space_id).await?;
+    let view_key = view.map_or_else(
+        || "none".to_owned(),
+        canvas_view_state::CanvasViewState::revision_key,
+    );
+    let revision = format!(
+        "v2:{edit_revision}:{node_count}:{node_max}:{node_sum}:{node_bytes}:{scene_count}:{scene_max}:{scene_sum}:{scene_bytes}:{rel_count}:{rel_max}:{rel_sum}:{rel_bytes}:{view_key}"
+    );
+    Ok(Some((revision, view)))
 }
 
 pub(crate) async fn load_session_projection_in_transaction(
@@ -77,7 +85,12 @@ pub(crate) async fn load_session_projection_in_transaction(
     space_id: &str,
     known_revision: Option<&str>,
 ) -> Result<SpaceSessionProjectionOutcome, String> {
-    let session_revision = compute_session_revision(tx, space_id).await?;
+    let Some((session_revision, canvas_view_state)) =
+        compute_session_revision(tx, space_id).await?
+    else {
+        let _ = structure::repository::load_in_transaction(tx, space_id).await?;
+        return Err(format!("Space edit state is unavailable: {space_id}"));
+    };
     if known_revision == Some(session_revision.as_str()) {
         return Ok(SpaceSessionProjectionOutcome::Unchanged { session_revision });
     }
@@ -86,7 +99,6 @@ pub(crate) async fn load_session_projection_in_transaction(
     let nodes = nodes::list_in_transaction(tx, space_id).await?;
     let scenes = scenes::list_in_transaction(tx, space_id).await?;
     let relations = relations::list_in_transaction(tx, space_id).await?;
-    let canvas_view_state = canvas_view_state::load_in_transaction(tx, space_id).await?;
     Ok(SpaceSessionProjectionOutcome::Loaded {
         projection: SpaceSessionProjection {
             nodes,

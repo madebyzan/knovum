@@ -85,6 +85,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
 
   function capture(structureNodeId: string, target: Konva.Node | undefined, kind: CanvasDirectManipulation) {
     if (committing) return undefined;
+    if (active) cancel();
     const captured = captureStructureGesture({
       id: structureNodeId,
       target,
@@ -97,15 +98,19 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     return captured;
   }
 
-  function beginMove(structureNodeId: string, target: Konva.Node) {
+  function beginMove(structureNodeId: string, target: Konva.Node): boolean {
     active = capture(structureNodeId, target, "drag");
+    if (!active) return false;
     const point = target.getParent()!.getRelativePointerPosition()!;
     grabOffset = { x: point.x - target.x(), y: point.y - target.y() };
+    return true;
   }
 
-  function beginPointerMove(structureNodeId: string, startWorldPoint: CanvasPoint) {
+  function beginPointerMove(structureNodeId: string, startWorldPoint: CanvasPoint): boolean {
     active = capture(structureNodeId, undefined, "drag");
+    if (!active) return false;
     grabOffset = { ...startWorldPoint };
+    return true;
   }
 
   function move() {

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useVirtualizer } from "@tanstack/vue-virtual";
 import { uniqBy } from "es-toolkit";
 import { computed, nextTick, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -15,6 +14,7 @@ import { projectDocumentBlocks, type DocumentRenderBlock } from "../document-blo
 import SpaceDocumentBlock from "./SpaceDocumentBlock.vue";
 import SpaceReaderProseToolbar from "./SpaceReaderProseToolbar.vue";
 import { useReaderTypography } from "./use-reader-typography";
+import { useVirtualListLayout } from "./use-virtual-list-layout";
 import { useVirtualizedBlockFind } from "./use-virtualized-block-find";
 
 const props = defineProps<{
@@ -39,36 +39,22 @@ const figures = computed(() =>
     : [],
 );
 
-let measureEpoch = 0;
-const virtualizer = useVirtualizer(
-  computed(() => ({
-    count: blocks.value.length,
-    getScrollElement: () => scroller.value,
-    estimateSize: () => 88,
-    overscan: 10,
-    gap: 16,
-  })),
-);
-const virtualItems = computed(() => virtualizer.value.getVirtualItems());
-const paddingTop = computed(() => virtualItems.value[0]?.start ?? 0);
-const paddingBottom = computed(() => {
-  const items = virtualItems.value;
-  if (!items.length) return 0;
-  return Math.max(0, virtualizer.value.getTotalSize() - items[items.length - 1]!.end);
+const virtualList = useVirtualListLayout({
+  count: () => blocks.value.length,
+  scroller,
+  estimateSize: () => 88,
+  getItemKey: (index) => `${props.node.id}:${blocks.value[index]?.id ?? index}`,
+  overscan: 10,
+  gap: 16,
+  remeasureKey: () => [props.node.id, typography.proseStyle.value, blocks.value.length] as const,
 });
-
-function measureBlock(el: unknown) {
-  if (!(el instanceof HTMLElement) || el.offsetHeight === 0) return;
-  const key = `${el.dataset.index}:${measureEpoch}`;
-  if (el.dataset.measured === key) return;
-  el.dataset.measured = key;
-  virtualizer.value.measureElement(el);
-}
-
-watch([() => typography.proseStyle.value, () => blocks.value.length], () => {
-  measureEpoch += 1;
-  void nextTick(() => virtualizer.value.measure());
-});
+const {
+  firstVisibleIndex,
+  measureElement: measureBlock,
+  paddingBottom,
+  paddingTop,
+  virtualItems,
+} = virtualList;
 
 function anchorLabel(block: DocumentRenderBlock): string | undefined {
   if (block.slideNumber !== undefined) return `#${block.slideNumber}`;
@@ -90,8 +76,7 @@ const pinnedOutlineId = shallowRef<string>();
 const activeOutlineId = computed(() => {
   if (pinnedOutlineId.value) return pinnedOutlineId.value;
   if (!outlineItems.value.length) return undefined;
-  const firstVisibleBlockIndex = virtualItems.value[0]?.index ?? 0;
-  const visibleChunk = blocks.value[firstVisibleBlockIndex]?.chunkIndex ?? 0;
+  const visibleChunk = blocks.value[firstVisibleIndex.value]?.chunkIndex ?? 0;
   let active = outlineItems.value[0]?.id;
   for (const item of outlineItems.value) {
     if (Number(item.id) <= visibleChunk) active = item.id;
@@ -100,14 +85,16 @@ const activeOutlineId = computed(() => {
   return active;
 });
 
-function scrollToBlockIndex(blockIndex: number, align: "start" | "center" = "center") {
-  if (blockIndex < 0 || blockIndex >= blocks.value.length) return;
-  virtualizer.value.scrollToIndex(blockIndex, { align, behavior: "smooth" });
+const SCROLL_KEYS = new Set(["PageDown", "PageUp", "Home", "End", "ArrowDown", "ArrowUp", " "]);
+
+function handleKeyDown(event: KeyboardEvent) {
+  if (find.onKeyDown(event)) return;
+  if (pinnedOutlineId.value && SCROLL_KEYS.has(event.key)) pinnedOutlineId.value = undefined;
 }
 
 const find = useVirtualizedBlockFind({
   texts: computed(() => blocks.value.map((block) => block.text)),
-  scrollToIndex: (index) => scrollToBlockIndex(index, "center"),
+  scrollToIndex: (index) => virtualList.scrollToIndex(index, "center", "smooth"),
 });
 const activeFindBlockIndex = find.activeMatchBlockIndex;
 
@@ -128,7 +115,7 @@ function scrollToChunk(chunkIndex: string | number) {
   const blockIndex = blocks.value.findIndex((block) => block.chunkIndex === numeric);
   if (blockIndex < 0) return;
   pinnedOutlineId.value = String(chunkIndex);
-  scrollToBlockIndex(blockIndex, "start");
+  virtualList.scrollToIndex(blockIndex, "start", "smooth");
 }
 
 async function locateActiveChunk() {
@@ -136,7 +123,8 @@ async function locateActiveChunk() {
   const blockIndex = blocks.value.findIndex((block) => block.chunkIndex === activeChunkIndex.value);
   if (blockIndex < 0) return;
   await nextTick();
-  scrollToBlockIndex(blockIndex, "center");
+  // Jump synchronously so the target virtualized block mounts before centering any citation mark.
+  virtualList.scrollToIndex(blockIndex, "center", "auto");
   await nextTick();
   const el = scroller.value?.querySelector<HTMLElement>(`[data-chunk-index="${activeChunkIndex.value}"]`);
   const mark = el?.querySelector<HTMLElement>("mark[data-citation-mark]");
@@ -162,7 +150,7 @@ watch(
   <div
     class="flex h-full min-h-0 flex-col bg-surface-canvas outline-none"
     tabindex="-1"
-    @keydown="find.onKeyDown"
+    @keydown="handleKeyDown"
   >
     <SpaceReaderProseToolbar :find="find" :typography="typography" />
     <div class="relative flex min-h-0 flex-1 overflow-hidden">
@@ -171,6 +159,7 @@ watch(
         class="min-h-0 flex-1 overflow-y-auto bg-surface-raised pt-7 pr-12 pb-14 pl-8"
         @wheel.passive="pinnedOutlineId = undefined"
         @pointerdown.passive="pinnedOutlineId = undefined"
+        @touchstart.passive="pinnedOutlineId = undefined"
       >
         <div
           v-if="blocks.length"

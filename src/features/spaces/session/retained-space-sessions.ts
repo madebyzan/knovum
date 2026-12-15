@@ -37,7 +37,8 @@ export function switchSpaceSession(
 ) {
   const { retained } = context.runtime;
   const currentSpaceId = context.activeSpaceId.value;
-  if (currentSpaceId) {
+  // Never cache an unloaded or failed placeholder Space into `retained` when switching away.
+  if (currentSpaceId && !context.loading.value && context.runtime.failedSpaceId !== currentSpaceId) {
     retained.set(currentSpaceId, {
       content: {
         nodes: context.nodes.value,
@@ -58,6 +59,21 @@ export function switchSpaceSession(
     context.history.undoStack = next.undoStack;
     context.history.redoStack = next.redoStack;
   } else clearSpaceHistory(context.history);
+  applySpaceContent(context, content);
+  applySpaceViewSession(context, initialView ?? next?.view ?? defaultSpaceViewSession());
+}
+
+/** Hydrates an already-active loading Space once its asynchronous projection resolves. */
+export function hydrateActiveSpaceSession(
+  context: SpaceSessionContext,
+  content: SpaceSessionContent,
+  restoredView?: SpaceViewSession,
+) {
+  applySpaceContent(context, content);
+  if (restoredView) applySpaceViewSession(context, restoredView);
+}
+
+function applySpaceContent(context: SpaceSessionContext, content: SpaceSessionContent) {
   context.nodes.value = content.nodes;
   context.scenes.value = content.scenes;
   context.relations.value = content.relations;
@@ -65,5 +81,4 @@ export function switchSpaceSession(
   context.canvasViewState.value = content.canvasViewState;
   context.sessionRevision.value = content.sessionRevision;
   if (context.thumbnailDirty) context.thumbnailDirty.value = false;
-  applySpaceViewSession(context, initialView ?? next?.view ?? defaultSpaceViewSession());
 }

@@ -24,7 +24,6 @@ import { registerWindowCloseCommit } from "../../foundation/lifecycle/window-clo
 import { usePreferencesStore } from "../../foundation/preferences/preferences-store";
 import { overlayScopeVisibleKey } from "../../shared/contracts/overlay-scope-visibility";
 import UiButton from "../../shared/ui/UiButton.vue";
-import UiSpinner from "../../shared/ui/UiSpinner.vue";
 import UiSplitterHandle from "../../shared/ui/UiSplitterHandle.vue";
 import SpaceCanvas from "./canvas/workbench/presentation/SpaceCanvas.vue";
 import { restoreConversationRuns } from "./conversations/conversation-run-observation";
@@ -108,15 +107,13 @@ const canvasVisible = computed(
   () => workspaceVisible.value && store.workbench.canvas && !readerFocused.value,
 );
 const { ready, surface } = storeToRefs(store);
-const switchingSpace = computed(
-  () => store.loading && Boolean(store.pendingTabId && store.pendingTabId !== store.activeTabId),
-);
+const loadingActiveSpace = computed(() => store.loading);
 const relatedRailVisible = computed(
   () =>
     readerActive.value &&
     !readerFocused.value &&
     !referenceActive.value &&
-    !switchingSpace.value &&
+    !loadingActiveSpace.value &&
     surface.value.kind !== "library",
 );
 const { t } = useI18n();
@@ -201,12 +198,15 @@ onMounted(() => void initialize());
           </SplitterPanel>
         </SplitterGroup>
         <div
-          v-if="switchingSpace"
-          class="absolute inset-0 z-30 grid place-items-center bg-surface-canvas"
+          v-if="loadingActiveSpace"
+          class="pointer-events-none absolute inset-0 z-30 bg-surface-canvas"
           role="status"
           aria-live="polite"
+          :aria-label="t('common.loading')"
         >
-          <UiSpinner :label="t('common.loading')" size="md" class="text-fg-tertiary" />
+          <div class="space-load-rail absolute inset-x-0 top-0 h-[2px] overflow-hidden">
+            <div class="space-load-bar h-full w-[38%] bg-fg-tertiary/45" />
+          </div>
         </div>
         <SpaceAudioRecordingDock
           v-if="store.audioRecordingTarget !== undefined"
@@ -226,3 +226,41 @@ onMounted(() => void initialize());
     </div>
   </div>
 </template>
+
+<style scoped>
+.space-load-rail {
+  opacity: 0;
+  animation: space-load-rail-reveal 160ms ease-out 140ms forwards;
+}
+
+.space-load-bar {
+  will-change: transform;
+  animation: space-load-bar-sweep 1150ms cubic-bezier(0.35, 0, 0.25, 1) 140ms infinite;
+}
+
+@keyframes space-load-rail-reveal {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes space-load-bar-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(365%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .space-load-rail {
+    opacity: 1;
+    animation: none;
+  }
+  .space-load-bar {
+    width: 100%;
+    animation: none;
+  }
+}
+</style>

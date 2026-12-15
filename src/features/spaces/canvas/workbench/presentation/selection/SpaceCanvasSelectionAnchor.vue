@@ -39,9 +39,11 @@ watch(
 );
 
 function hasMeasurableAnchor(viewport: CanvasViewport | undefined): boolean {
+  const editorReady = !editorSession.activeEditor || Boolean(editorSession.activeEditor.value);
   return Boolean(
     props.bounds &&
     viewport &&
+    editorReady &&
     hostSize.width.value &&
     hostSize.height.value &&
     contentSize.width.value &&

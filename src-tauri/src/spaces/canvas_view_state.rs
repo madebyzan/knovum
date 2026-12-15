@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use sqlx::{Row, Sqlite, Transaction};
+use sqlx::{Row, SqliteExecutor};
 use tauri::{AppHandle, Runtime};
 use ts_rs::TS;
 
@@ -26,13 +26,27 @@ pub(crate) struct SaveCanvasViewStateRequest {
     view: CanvasViewState,
 }
 
-pub(crate) async fn load_in_transaction(
-    tx: &mut Transaction<'_, Sqlite>,
+impl CanvasViewState {
+    pub(crate) fn revision_key(self) -> String {
+        format!(
+            "{}:{}:{}",
+            self.x.to_bits(),
+            self.y.to_bits(),
+            self.zoom.to_bits()
+        )
+    }
+}
+
+pub(crate) async fn load_with_executor<'e, E>(
+    executor: E,
     space_id: &str,
-) -> Result<Option<CanvasViewState>, String> {
+) -> Result<Option<CanvasViewState>, String>
+where
+    E: SqliteExecutor<'e>,
+{
     let row = sqlx::query("SELECT x,y,zoom FROM spaces_canvas_view_state WHERE space_id=$1")
         .bind(space_id)
-        .fetch_optional(&mut **tx)
+        .fetch_optional(executor)
         .await
         .map_err(db::sql_error)?;
     row.map(|row| -> Result<CanvasViewState, String> {
@@ -54,10 +68,7 @@ pub(crate) async fn load_canvas_view_state<R: Runtime>(
 ) -> Result<Option<CanvasViewState>, AppError> {
     validate_space_id(&space_id)?;
     let pool = db::pool(&app).await?;
-    let mut tx = pool.begin().await.map_err(db::sql_error)?;
-    let view = load_in_transaction(&mut tx, &space_id).await?;
-    tx.commit().await.map_err(db::sql_error)?;
-    Ok(view)
+    Ok(load_with_executor(pool, &space_id).await?)
 }
 
 #[tauri::command]

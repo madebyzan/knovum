@@ -1,12 +1,11 @@
 /**
- * Cards admitted per animation frame while the camera moves.
+ * Cards admitted per animation frame once a camera gesture settles or a dense Space opens.
  *
- * Mounting node content is the expensive half of becoming visible - a card builds DOM and renders its
- * payload - so a pan that reveals a dense region must not mount everything inside a single frame. The
- * lead overscan gives roughly two samples of runway, which is far more than the steady rate at which a
- * pan reveals content, so this budget only clips bursts.
+ * Mounting node content is the expensive half of becoming visible — websites, images, videos, and
+ * documents build DOM and start async media decodes — so admitting center-out in 3-card chunks
+ * keeps frame times well under 16ms on WKWebView while hydrating the active viewport smoothly.
  */
-export const CONTENT_MOUNT_BUDGET = 4;
+export const CONTENT_MOUNT_BUDGET = 3;
 
 export interface AdmittedVisibility {
   ids: ReadonlySet<string>;

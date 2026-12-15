@@ -135,4 +135,27 @@ describe("minimap scene projection and transforms", () => {
     expect(outOfView.offscreenIndicator?.x).toBe(MINIMAP_DIMENSIONS.width - 7);
     expect(outOfView.offscreenIndicator?.angleDeg).toBeCloseTo(0, 1);
   });
+
+  it("keeps sparse canvases proportioned around the reference viewport and insets zoomed-out frames", () => {
+    const hostSize = { width: 1440, height: 900 };
+    const sparseTransform = computeMinimapTransform(
+      { left: 0, top: 0, right: 240, bottom: 160 },
+      MINIMAP_DIMENSIONS,
+      hostSize,
+    );
+    const atReferenceZoom = viewportCenteredAtWorld({ x: 120, y: 80 }, 0.72, hostSize);
+    const sparseProjection = computeMinimapViewport(atReferenceZoom, hostSize, sparseTransform);
+    expect(sparseProjection.intersectsMap).toBe(true);
+    expect(sparseProjection.rect.width).toBeLessThan(MINIMAP_DIMENSIONS.width * 0.65);
+    expect(sparseProjection.rect.height).toBeLessThan(MINIMAP_DIMENSIONS.height * 0.65);
+
+    const zoomedWayOut = viewportCenteredAtWorld({ x: 120, y: 80 }, 0.08, hostSize);
+    const insetProjection = computeMinimapViewport(zoomedWayOut, hostSize, sparseTransform);
+    expect(insetProjection.rect).toEqual({
+      left: 3,
+      top: 3,
+      width: MINIMAP_DIMENSIONS.width - 6,
+      height: MINIMAP_DIMENSIONS.height - 6,
+    });
+  });
 });

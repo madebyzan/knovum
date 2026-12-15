@@ -15,6 +15,7 @@ import {
   drawCardSkeleton,
   drawClippedPreviewImage,
   drawDivider,
+  drawMediaSkeleton,
   drawNodeSurface,
   drawTextSkeleton,
   drawVideoPlayBadge,
@@ -25,6 +26,11 @@ interface CanvasOverviewNodeOptions {
   palette: CanvasPalette;
   /** Whether the node is large enough on screen for its label to be drawn. */
   labelled: boolean;
+  /**
+   * Draws a calm placeholder skeleton instead of approximate text/cropped imagery for cards that
+   * are about to mount as real DOM cards, avoiding double-render flash and layout jitter.
+   */
+  placeholder?: boolean;
   image?: ImageBitmap;
 }
 
@@ -40,19 +46,31 @@ export function canvasOverviewLabelled({ layout, node }: CanvasSceneNode, scale:
  * for each kind so zooming across the 50% overview/DOM boundary produces no layout jump.
  */
 export function createCanvasOverviewNode(options: CanvasOverviewNodeOptions) {
-  const { sceneNode, palette, labelled, image } = options;
+  const { sceneNode, palette, labelled, placeholder = false, image } = options;
   const { frame } = sceneNode.layout;
   const { data } = sceneNode.node;
   const group = new Konva.Group({ listening: false });
 
   if (data.kind === "text") {
-    if (labelled) drawTextNode(group, sceneNode, palette);
+    if (!placeholder && labelled) drawTextNode(group, sceneNode, palette);
     else drawTextSkeleton(group, frame.width, frame.height, palette);
     return group;
   }
 
   const cornerRadius = data.kind === "note" ? 3 : 8;
   drawNodeSurface(group, sceneNode, palette, cornerRadius);
+  if (placeholder) {
+    if (data.kind === "image" || data.kind === "video") {
+      drawMediaSkeleton(group, { width: frame.width, height: frame.height, cornerRadius }, palette);
+    } else {
+      drawCardSkeleton(
+        group,
+        { width: frame.width, height: frame.height, startY: Math.max(12, frame.height * 0.14) },
+        palette,
+      );
+    }
+    return group;
+  }
   const imageHeight = image ? drawOverviewImage(group, options, cornerRadius) : undefined;
   drawOverviewBody(group, options, imageHeight);
   return group;

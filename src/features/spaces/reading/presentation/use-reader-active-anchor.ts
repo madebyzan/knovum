@@ -90,7 +90,11 @@ export function useReaderActiveAnchor(options: ReaderActiveAnchorOptions) {
   let cacheDirty = true;
 
   function ensureAnchors(host: HTMLElement): readonly CachedAnchor[] {
-    if (cacheDirty || (cachedAnchors.length > 0 && !cachedAnchors[0]!.element.isConnected)) {
+    if (
+      cacheDirty ||
+      cachedAnchors.length === 0 ||
+      cachedAnchors.some((anchor) => !anchor.element.isConnected)
+    ) {
       cachedAnchors = collectCachedAnchors(host, validSet.value, options);
       cacheDirty = false;
     }

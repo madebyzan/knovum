@@ -20,6 +20,9 @@ import CanvasSelectionTransformer from "./CanvasSelectionTransformer.vue";
 import { useCanvasOverviewLayer } from "./use-canvas-overview-layer";
 import { sceneNodesInPaintOrder, useCanvasSceneLayerProjection } from "./use-canvas-scene-layer-projection";
 
+const OVERVIEW_LAYER_CONFIG = { id: "canvas-overview-layer", listening: false } as const;
+const DRAG_LAYER_CONFIG = { id: "canvas-drag-layer", listening: false } as const;
+
 function relayPointerDown(nodeId: string, event: Konva.KonvaEventObject<PointerEvent>) {
   emit("pointerDown", nodeId, event);
 }
@@ -42,6 +45,7 @@ const props = defineProps<{
   /** The visible nodes that mount their content; every other visible node is drawn as its overview. */
   contentNodeIds: ReadonlySet<string>;
   visibleRelationIds: ReadonlySet<string>;
+  panning?: boolean;
 }>();
 const emit = defineEmits<{
   activate: [nodeId: string];
@@ -57,6 +61,7 @@ const emit = defineEmits<{
   transformStart: [];
 }>();
 const transformingSelection = shallowRef(false);
+const nodeLayerConfig = computed(() => ({ id: "canvas-node-layer", listening: props.interactive }));
 const interactionLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("interactionLayer");
 const overviewLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("overviewLayer");
 useCanvasOverviewLayer({
@@ -67,6 +72,9 @@ useCanvasOverviewLayer({
       new Set([...props.visibleNodeIds].filter((id) => !props.contentNodeIds.has(id))),
     ),
   ),
+  scene: toRef(props, "scene"),
+  contentNodeIds: toRef(props, "contentNodeIds"),
+  panning: () => Boolean(props.panning),
   layoutPreviewByNodeId: () => props.layoutPreviewByNodeId,
   palette: toRef(props, "palette"),
   zoom: toRef(props, "zoom"),
@@ -104,8 +112,8 @@ watch(interactionLayer, syncInteractionCanvas, { flush: "post" });
 </script>
 
 <template>
-  <KonvaCanvasLayer ref="overviewLayer" :config="{ id: 'canvas-overview-layer', listening: false }" />
-  <KonvaCanvasLayer :config="{ id: 'canvas-node-layer', listening: interactive }">
+  <KonvaCanvasLayer ref="overviewLayer" :config="OVERVIEW_LAYER_CONFIG" />
+  <KonvaCanvasLayer :config="nodeLayerConfig">
     <CanvasNodeShape
       :interactive="interactive"
       v-for="sceneNode in visibleContentNodes"
@@ -119,7 +127,7 @@ watch(interactionLayer, syncInteractionCanvas, { flush: "post" });
       @pointer-down="relayPointerDown"
     />
   </KonvaCanvasLayer>
-  <KonvaCanvasLayer :config="{ id: 'canvas-drag-layer', listening: false }" />
+  <KonvaCanvasLayer :config="DRAG_LAYER_CONFIG" />
   <CanvasRelationsLayer
     :interactive="interactive"
     :connector-draft="connectorDraft"

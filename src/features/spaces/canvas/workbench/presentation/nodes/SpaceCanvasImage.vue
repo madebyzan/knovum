@@ -22,8 +22,10 @@ import { useImageRemovalStrokes } from "../../../../image-editing/presentation/c
 import { useCanvasImageRaster } from "../../../../image-editing/use-canvas-image-raster";
 import { imageEditOf, isIdentityImageEdit, type ImageEdit } from "../../../../model/media/image-edit";
 import type { SpaceImagePayload } from "../../../../model/nodes/node-payload";
+import type { CanvasImageLoadState } from "../../../host/presentation/nodes/use-canvas-image-source";
 import { useCanvasImageSource } from "../../../host/presentation/nodes/use-canvas-image-source";
 import { canvasPreviewZoomKey } from "../../../konva/viewport-zoom";
+import { useCanvasNativeImage } from "./use-canvas-native-image";
 const props = defineProps<{
   id: string;
   data: SpaceImagePayload;
@@ -35,6 +37,7 @@ const session = useImageEditSessionStore();
 const dimensions = useImageSourceDimensionsStore();
 const removalSession = useImageRemovalSessionStore();
 const container = useTemplateRef<HTMLElement>("container");
+const nativeImg = useTemplateRef<HTMLImageElement>("nativeImg");
 const canvas = useTemplateRef<HTMLCanvasElement>("canvas");
 const size = shallowRef<ImageCanvasSize>({ width: 1, height: 1, pixelRatio: 1 });
 const source = computed(() => {
@@ -44,18 +47,6 @@ const source = computed(() => {
       ? props.data.assetPath
       : (props.data.previewPath ?? props.data.assetPath);
   return versionedMediaSource(candidate, props.data.sourceRevision);
-});
-const { image, naturalSize, loadState } = useCanvasImageSource(source, {
-  onReady: (loaded) => {
-    if (props.data.sourceRevision)
-      dimensions.set(props.id, props.data.sourceRevision, loaded.naturalWidth, loaded.naturalHeight);
-    if (!rendersNativeImage.value) raster.update();
-  },
-  onReset: () => {
-    dimensions.clear(props.id);
-    const context = canvas.value?.getContext("2d");
-    if (context && canvas.value) context.clearRect(0, 0, canvas.value.width, canvas.value.height);
-  },
 });
 const edit = computed(() => session.previewFor(props.id) ?? imageEditOf(props.data));
 const removing = computed(
@@ -71,6 +62,38 @@ const rendersNativeImage = computed(
     !cropping.value &&
     session.active?.nodeId !== props.id &&
     isIdentityImageEdit(edit.value),
+);
+const nativeImage = useCanvasNativeImage({
+  source,
+  enabled: rendersNativeImage,
+  imgElement: nativeImg,
+  onLoaded: (width, height) => {
+    if (props.data.sourceRevision) dimensions.set(props.id, props.data.sourceRevision, width, height);
+  },
+  onCleared: () => dimensions.clear(props.id),
+});
+const canvasDecodeSource = computed(() => (rendersNativeImage.value ? undefined : source.value));
+const {
+  image,
+  naturalSize: canvasNaturalSize,
+  loadState: canvasLoadState,
+} = useCanvasImageSource(canvasDecodeSource, {
+  onReady: (loaded) => {
+    if (props.data.sourceRevision)
+      dimensions.set(props.id, props.data.sourceRevision, loaded.naturalWidth, loaded.naturalHeight);
+    if (!rendersNativeImage.value) raster.update();
+  },
+  onReset: () => {
+    if (!rendersNativeImage.value && !source.value) dimensions.clear(props.id);
+    const context = canvas.value?.getContext("2d");
+    if (context && canvas.value) context.clearRect(0, 0, canvas.value.width, canvas.value.height);
+  },
+});
+const naturalSize = computed(() =>
+  rendersNativeImage.value ? nativeImage.naturalSize.value : canvasNaturalSize.value,
+);
+const loadState = computed<CanvasImageLoadState>(() =>
+  rendersNativeImage.value ? nativeImage.loadState.value : canvasLoadState.value,
 );
 const previewEdit = computed<ImageEdit>(() =>
   cropping.value
@@ -128,9 +151,9 @@ watch(
   { deep: true },
 );
 watch(quantizedPixelRatio, (nextRatio) => {
-  if (size.value.pixelRatio === nextRatio) return;
+  if (rendersNativeImage.value || size.value.pixelRatio === nextRatio) return;
   size.value = { ...size.value, pixelRatio: nextRatio };
-  if (!rendersNativeImage.value) raster.update();
+  raster.update();
 });
 function draw() {
   const context = canvas.value?.getContext("2d");
@@ -153,17 +176,24 @@ const imagePainted = computed(() =>
   <div ref="container" class="relative min-h-0 w-full flex-1">
     <img
       v-if="rendersNativeImage && source"
+      ref="nativeImg"
       :src="source"
       :alt="data.title"
       draggable="false"
       decoding="async"
-      class="pointer-events-none absolute inset-0 size-full object-contain transition-opacity duration-220 ease-out motion-reduce:transition-none"
-      :class="imagePainted ? 'opacity-100' : 'opacity-0'"
+      class="pointer-events-none absolute inset-0 size-full object-contain"
+      :class="[
+        !nativeImage.instantReveal.value &&
+          'transition-opacity duration-180 ease-out motion-reduce:transition-none',
+        imagePainted ? 'opacity-100' : 'opacity-0',
+      ]"
+      @load="nativeImage.handleLoad"
+      @error="nativeImage.handleError"
     />
     <canvas
       v-else
       ref="canvas"
-      class="absolute inset-0 size-full transition-opacity duration-220 ease-out motion-reduce:transition-none"
+      class="absolute inset-0 size-full transition-opacity duration-180 ease-out motion-reduce:transition-none"
       :class="[
         removing ? 'nodrag pointer-events-auto cursor-none touch-none' : 'pointer-events-none',
         imagePainted ? 'opacity-100' : 'opacity-0',

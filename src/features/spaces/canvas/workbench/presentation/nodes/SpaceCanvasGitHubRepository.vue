@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
+import SpacePreviewImage from "../../../../assets/presentation/previews/SpacePreviewImage.vue";
 import type { SpaceWebsitePayload } from "../../../../model/nodes/node-payload";
 import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import SpaceCanvasNodeStatus from "./SpaceCanvasNodeStatus.vue";
@@ -86,16 +87,9 @@ const hasHeroPreview = computed(() =>
     </div>
 
     <!-- Layout A: Exact 2:1 Social Card Stage + Quiet Summary Footer -->
-    <template v-if="hasHeroPreview">
-      <div class="relative h-[69.2%] w-full shrink-0 overflow-hidden bg-white">
-        <img
-          :src="previewSource"
-          :alt="repositoryDescription"
-          class="size-full object-contain object-center"
-          draggable="false"
-          loading="lazy"
-          decoding="async"
-        />
+    <template v-if="hasHeroPreview && previewSource">
+      <div class="relative h-[69.2%] w-full shrink-0 overflow-hidden bg-surface-panel">
+        <SpacePreviewImage :src="previewSource" :alt="repositoryDescription" fit="contain" />
       </div>
 
       <div

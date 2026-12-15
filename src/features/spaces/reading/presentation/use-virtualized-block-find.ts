@@ -1,7 +1,7 @@
 import { watchDebounced } from "@vueuse/core";
 import { computed, ref, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 
-import type { ReaderFindController } from "./SpaceReaderProseToolbar.vue";
+import type { ReaderFindController } from "./reader-find-controller";
 
 interface VirtualizedBlockFindOptions {
   texts: MaybeRefOrGetter<readonly string[]>;
@@ -31,8 +31,8 @@ export function useVirtualizedBlockFind(options: VirtualizedBlockFindOptions): R
   }
 
   watchDebounced(
-    query,
-    (value) => {
+    [query, () => toValue(options.texts)],
+    ([value, source]) => {
       if (!open.value) return;
       const needle = value.trim().toLowerCase();
       if (!needle) {
@@ -40,7 +40,6 @@ export function useVirtualizedBlockFind(options: VirtualizedBlockFindOptions): R
         matchIndex.value = 0;
         return;
       }
-      const source = toValue(options.texts);
       const hits: number[] = [];
       for (let index = 0; index < source.length; index += 1) {
         if (source[index]!.toLowerCase().includes(needle)) hits.push(index);

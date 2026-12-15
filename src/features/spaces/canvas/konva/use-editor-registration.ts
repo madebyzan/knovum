@@ -76,6 +76,8 @@ export function useEditorRegistration(options: EditorRegistrationOptions) {
       snapshot: options.snapshot,
       structureBoundsById: options.structureBoundsById,
       animateViewport: options.viewport.animateViewport,
+      beginViewportGesture: options.viewport.beginViewportGesture,
+      panViewport: options.viewport.panViewport,
       setViewport: options.viewport.setViewport,
       size: () => options.viewport.size,
       viewport: options.viewport.getViewport,

@@ -82,15 +82,24 @@ describe("spatial overview tile cache", () => {
     const entries = nodes.map((sceneNode) => ({ sceneNode, image: undefined, opacity: 1 }));
 
     const firstPass = cache.sync(entries, palette, 0.2);
-    expect(firstPass.length).toBeGreaterThan(0);
-    expect(firstPass[0]!.width()).toBe(OVERVIEW_TILE_WORLD_SIZE);
+    expect(firstPass.images.length).toBeGreaterThan(0);
+    expect(firstPass.pendingBakes).toBe(false);
+    expect(firstPass.images[0]!.width()).toBe(OVERVIEW_TILE_WORLD_SIZE);
 
     const secondPass = cache.sync(entries, palette, 0.22);
-    expect(secondPass).toEqual(firstPass);
+    expect(secondPass.images).toEqual(firstPass.images);
+    expect(secondPass.pendingBakes).toBe(false);
 
     const nextPalette = { ...palette };
-    const afterPaletteChange = cache.sync(entries, nextPalette, 0.22);
-    expect(afterPaletteChange[0]).not.toBe(firstPass[0]);
+    const budgetedPass = cache.sync(entries, nextPalette, 0.22, 1);
+    expect(budgetedPass.images).toHaveLength(1);
+    expect(budgetedPass.images[0]).not.toBe(firstPass.images[0]);
+    expect(budgetedPass.pendingBakes).toBe(firstPass.images.length > 1);
+
+    const finishedPass = cache.sync(entries, nextPalette, 0.22);
+    expect(finishedPass.images.length).toBe(firstPass.images.length);
+    expect(finishedPass.pendingBakes).toBe(false);
+
     cache.clear();
     expect(cache.size).toBe(0);
   });

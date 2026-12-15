@@ -102,7 +102,7 @@ onBeforeUnmount(() => emit("slotUnmounted", props.slot.spaceId));
 <template>
   <div
     class="absolute inset-0"
-    :class="!slot.active && 'pointer-events-none invisible'"
+    :class="slot.active ? 'z-10' : 'pointer-events-none invisible z-0'"
     :inert="!slotRenderingEnabled"
   >
     <CanvasSurfaceHost

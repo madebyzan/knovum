@@ -19,6 +19,12 @@ interface CardSkeletonSpec {
   startY: number;
 }
 
+interface MediaSkeletonSpec {
+  width: number;
+  height: number;
+  cornerRadius: number;
+}
+
 export function drawNodeSurface(
   group: Konva.Group,
   sceneNode: CanvasSceneNode,
@@ -155,6 +161,19 @@ export function drawTextSkeleton(group: Konva.Group, width: number, height: numb
       }),
     );
   });
+}
+
+export function drawMediaSkeleton(group: Konva.Group, spec: MediaSkeletonSpec, palette: CanvasPalette) {
+  group.add(
+    new Konva.Rect({
+      width: spec.width,
+      height: spec.height,
+      fill: palette.foregroundSecondary,
+      opacity: 0.11,
+      cornerRadius: spec.cornerRadius,
+      listening: false,
+    }),
+  );
 }
 
 export function drawCardSkeleton(group: Konva.Group, spec: CardSkeletonSpec, palette: CanvasPalette) {

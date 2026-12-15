@@ -185,8 +185,9 @@ function rankCandidateIdsByViewportCenter(
 }
 
 /**
- * Bounds simultaneously mounted DOM cards in dense regions by keeping prioritized (selected/active)
- * nodes first and filling remaining budget with nodes nearest the viewport center.
+ * Orders legible DOM candidates with prioritized (selected/active) nodes first followed by nodes
+ * nearest the viewport center outward, capping simultaneous mounts at `limit`. Consistent center-out
+ * ordering ensures progressive card hydration always reveals what the user is looking at first.
  */
 export function selectPrioritizedContentIds(options: {
   candidateIds: ReadonlySet<string>;
@@ -197,7 +198,7 @@ export function selectPrioritizedContentIds(options: {
   limit?: number;
 }): ReadonlySet<string> {
   const limit = options.limit ?? MAX_ADMITTED_CONTENT_NODES;
-  if (options.candidateIds.size <= limit) return options.candidateIds;
+  if (options.candidateIds.size <= 1) return options.candidateIds;
   const selected = new Set<string>();
   for (const id of options.prioritizedIds) {
     if (options.candidateIds.has(id)) selected.add(id);

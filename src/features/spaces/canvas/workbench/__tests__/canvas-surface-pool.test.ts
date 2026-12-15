@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { effectScope, ref, shallowRef } from "vue";
 
+import type { SpaceRelation } from "../../../model/relations/relation";
 import { createSpaceNotePayload } from "../../../model/tiptap-content";
+import { createSpaceCanvasTab } from "../../../session/workbench-tab";
 import { createSpaceNode } from "../../core/node";
 import { MAX_MOUNTED_CANVAS_SURFACES, useCanvasSurfacePool } from "../presentation/use-canvas-surface-pool";
 
@@ -15,7 +17,7 @@ function makeSnapshot(spaceId: string, nodeId: string) {
       relations: [],
       sourceUpdateCounts: new Map<string, number>(),
     },
-    exchangeRelations: [],
+    exchangeRelations: [] as readonly SpaceRelation[],
     focusNodeIds: [],
     groupScopePath: [],
     backgroundPattern: "dots" as const,
@@ -34,12 +36,14 @@ describe("canvas surface LRU pool", () => {
   it("retains up to MAX_MOUNTED_CANVAS_SURFACES with frozen snapshots for inactive spaces", () => {
     const activeSpaceId = shallowRef("space-1");
     const openTabs = ref([
-      { spaceId: "space-1" },
-      { spaceId: "space-2" },
-      { spaceId: "space-3" },
-      { spaceId: "space-4" },
+      createSpaceCanvasTab("space-1"),
+      createSpaceCanvasTab("space-2"),
+      createSpaceCanvasTab("space-3"),
+      createSpaceCanvasTab("space-4"),
+      createSpaceCanvasTab("space-5"),
     ]);
     const live = shallowRef(makeSnapshot("space-1", "node-1"));
+    const firstSceneInput = live.value.sceneInput;
 
     const scope = effectScope();
     const pool = scope.run(() =>
@@ -63,20 +67,91 @@ describe("canvas surface LRU pool", () => {
       expect(pool.slots.value[0]!.sceneInput.nodes[0]!.id).toBe("node-1");
       expect(pool.slots.value[1]!.sceneInput.nodes[0]!.id).toBe("node-2");
 
-      // Switch to space-3 and space-4: evicts LRU space-1 once exceeding cap.
+      // Returning to a warm space keeps stable DOM order and reuses sceneInput/focus/scope refs
+      // even when sourceUpdateCounts and empty arrays are freshly allocated wrappers.
+      const firstFocusIds = live.value.focusNodeIds;
+      live.value = {
+        ...makeSnapshot("space-1", "node-1"),
+        sceneInput: {
+          ...firstSceneInput,
+          relations: [...firstSceneInput.relations],
+          sourceUpdateCounts: new Map(firstSceneInput.sourceUpdateCounts),
+        },
+        exchangeRelations: pool.slots.value[0]!.exchangeRelations,
+        focusNodeIds: [],
+        groupScopePath: [],
+      };
+      activeSpaceId.value = "space-1";
+      expect(pool.slots.value.map((s) => [s.spaceId, s.active])).toEqual([
+        ["space-1", true],
+        ["space-2", false],
+      ]);
+      expect(pool.slots.value[0]!.sceneInput).toBe(firstSceneInput);
+      expect(pool.slots.value[0]!.focusNodeIds).toEqual(firstFocusIds);
+
+      // Switch through space-3: evicts LRU space-2 once exceeding MAX_MOUNTED_CANVAS_SURFACES (2).
       live.value = makeSnapshot("space-3", "node-3");
       activeSpaceId.value = "space-3";
-      live.value = makeSnapshot("space-4", "node-4");
-      activeSpaceId.value = "space-4";
 
       expect(pool.slots.value).toHaveLength(MAX_MOUNTED_CANVAS_SURFACES);
-      expect(pool.slots.value.map((s) => s.spaceId)).toEqual(["space-2", "space-3", "space-4"]);
+      expect(pool.slots.value.map((s) => s.spaceId)).toEqual(["space-1", "space-3"]);
 
-      // Closing space-2's tab evicts its retained slot immediately.
-      openTabs.value = [{ spaceId: "space-3" }, { spaceId: "space-4" }];
-      expect(pool.slots.value.map((s) => s.spaceId)).toEqual(["space-3", "space-4"]);
+      // Closing space-1's tab evicts its retained slot immediately.
+      openTabs.value = [createSpaceCanvasTab("space-3")];
+      expect(pool.slots.value.map((s) => s.spaceId)).toEqual(["space-3"]);
     } finally {
       scope.stop();
+    }
+  });
+
+  it("defers cold mounts by one animation frame while switching warm pooled slots synchronously", () => {
+    const callbacks: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      callbacks.push(callback);
+      return callbacks.length;
+    });
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    const activeSpaceId = shallowRef("space-1");
+    const openTabs = ref([createSpaceCanvasTab("space-1"), createSpaceCanvasTab("space-2")]);
+    const live = shallowRef(makeSnapshot("space-1", "node-1"));
+
+    const scope = effectScope();
+    const pool = scope.run(() =>
+      useCanvasSurfacePool({
+        activeSpaceId: () => activeSpaceId.value,
+        deferSwitchFrame: true,
+        openTabs: () => openTabs.value,
+        liveSnapshot: () => live.value,
+      }),
+    )!;
+
+    try {
+      expect(pool.switching.value).toBe(false);
+
+      // Cold switch to unmounted space-2 yields 1 frame so tab chrome paints immediately.
+      live.value = makeSnapshot("space-2", "node-2");
+      activeSpaceId.value = "space-2";
+      expect(pool.switching.value).toBe(true);
+      expect(callbacks).toHaveLength(1);
+      callbacks.shift()!(16);
+      expect(pool.switching.value).toBe(false);
+      expect(pool.slots.value.map((s) => [s.spaceId, s.active])).toEqual([
+        ["space-1", false],
+        ["space-2", true],
+      ]);
+
+      // Returning to warm mounted space-1 activates synchronously with zero blank frame.
+      live.value = makeSnapshot("space-1", "node-1");
+      activeSpaceId.value = "space-1";
+      expect(pool.switching.value).toBe(false);
+      expect(callbacks).toHaveLength(0);
+      expect(pool.slots.value.map((s) => [s.spaceId, s.active])).toEqual([
+        ["space-1", true],
+        ["space-2", false],
+      ]);
+    } finally {
+      scope.stop();
+      vi.unstubAllGlobals();
     }
   });
 });

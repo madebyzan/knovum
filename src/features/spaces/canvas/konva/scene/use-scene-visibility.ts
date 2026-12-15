@@ -109,6 +109,7 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
 
   let sampled = options.camera.get();
   let disposed = false;
+  let dirtyWhilePaused = false;
 
   function resolveContentBounds() {
     const host = options.contentSize;
@@ -150,7 +151,11 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
 
   function updateVisibility() {
     if (disposed) return;
-    if (options.renderingEnabled !== undefined && !toValue(options.renderingEnabled)) return;
+    if (options.renderingEnabled !== undefined && !toValue(options.renderingEnabled)) {
+      dirtyWhilePaused = true;
+      return;
+    }
+    dirtyWhilePaused = false;
     const camera = options.camera.get();
     const travel = { x: camera.x - sampled.x, y: camera.y - sampled.y };
     sampled = camera;
@@ -164,7 +169,9 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
   }
 
   updateVisibility();
-  const admittedContentIds = useContentAdmission(options.camera, legibleNodeIds);
+  const admittedContentIds = useContentAdmission(options.camera, legibleNodeIds, {
+    progressiveInitial: true,
+  });
   const scheduleVisibilityUpdate = useThrottleFn(updateVisibility, SAMPLE_INTERVAL_MS, true, true);
   watch(
     [
@@ -174,9 +181,14 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
       () => options.size.height,
       () => options.contentSize?.width,
       () => options.contentSize?.height,
-      () => (options.renderingEnabled === undefined ? true : toValue(options.renderingEnabled)),
     ],
     scheduleVisibilityUpdate,
+  );
+  watch(
+    () => (options.renderingEnabled === undefined ? true : toValue(options.renderingEnabled)),
+    (enabled) => {
+      if (enabled && dirtyWhilePaused) updateVisibility();
+    },
   );
   const stopObserving = options.camera.observeFrames(scheduleVisibilityUpdate);
   const stopSettled = options.camera.observeSettled(updateVisibility);

@@ -30,9 +30,8 @@ export function useStructureDragAutoPan(options: StructureDragAutoPanOptions) {
   });
 
   function begin(structureNodeId: string, event: Konva.KonvaEventObject<DragEvent>) {
-    activeMode = "konva";
     options.onBegin();
-    options.gestures.beginMove(structureNodeId, event.target);
+    if (options.gestures.beginMove(structureNodeId, event.target)) activeMode = "konva";
   }
 
   function beginNode(nodeId: string, event: Konva.KonvaEventObject<DragEvent>) {
@@ -44,9 +43,8 @@ export function useStructureDragAutoPan(options: StructureDragAutoPanOptions) {
   function beginNodePointer(nodeId: string, startWorldPoint: CanvasPoint) {
     const id = createStructureIndex(options.snapshot().structure).structureNodeIdByNodeId.get(nodeId);
     if (!id) return;
-    activeMode = "pointer";
     options.onBegin();
-    options.gestures.beginPointerMove(id, startWorldPoint);
+    if (options.gestures.beginPointerMove(id, startWorldPoint)) activeMode = "pointer";
   }
 
   function move(event: Konva.KonvaEventObject<DragEvent>) {

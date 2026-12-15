@@ -1,6 +1,11 @@
 export interface SpaceSessionParticipant {
   commit(): Promise<void>;
   finalize?(): void;
+  /**
+   * Optional synchronous guard indicating whether this participant currently holds dirty or active
+   * session work that requires blocking a tab switch. Participants omitting this always block.
+   */
+  needsCommit?(): boolean;
   phase?: "content" | "layout" | "persistence";
   resume?(): void;
   suspend?(): void;
@@ -40,6 +45,30 @@ export async function prepareEditorSessionClose(scope: SessionCommitScope) {
   );
   await prepareParticipants(selected);
   return () => finalizeParticipants(selected);
+}
+
+export function hasBlockingSessionParticipants(scope?: SessionCommitScope): boolean {
+  return participantsInPhase(snapshotSpaceSessionParticipants(), "content").some(
+    (participant) =>
+      (!scope || includesParticipant(participant, scope)) &&
+      (participant.needsCommit ? participant.needsCommit() : true),
+  );
+}
+
+/**
+ * Captures and flushes outgoing persistence participants synchronously before the active Space
+ * switches so drafts/viewports read the outgoing Space context, then settles asynchronously.
+ */
+export function flushSpaceSessionBackground(scope?: SessionCommitScope): Promise<void> {
+  const selected = snapshotSpaceSessionParticipants().filter(
+    (participant) => !scope || includesParticipant(participant, scope),
+  );
+  const persistence = participantsInPhase(selected, "persistence");
+  const commits = persistence.map((participant) => participant.commit());
+  return Promise.all(commits).then(() => {
+    finalizeParticipants(persistence);
+    return undefined;
+  });
 }
 
 export async function flushSpaceSessionCommits(

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, provide, useTemplateRef, watch } from "vue";
+import { useTimeoutFn } from "@vueuse/core";
+import { computed, onScopeDispose, provide, shallowRef, useTemplateRef, watch } from "vue";
 
 import { canvasDisplayZoomPercent } from "../../core/canvas-zoom";
 import { canvasPreviewPolicy } from "../../core/preview-policy";
@@ -28,7 +29,42 @@ const props = defineProps<{
   panning?: boolean;
 }>();
 const world = useTemplateRef<HTMLElement>("world");
-const compositing = computed(() => Boolean(props.panning));
+/**
+ * Keeps the GPU compositor layer warm across rapid back-to-back drags so WKWebView does not tear
+ * down and re-rasterize `#world` on every mouse-up, then releases promotion once idle so HiDPI
+ * text and imagery settle at native `contentsScale`.
+ */
+const COMPOSITE_COOLDOWN_MS = 350;
+const compositing = shallowRef(Boolean(props.panning));
+const releaseComposite = useTimeoutFn(
+  () => {
+    if (!props.panning) compositing.value = false;
+  },
+  COMPOSITE_COOLDOWN_MS,
+  { immediate: false },
+);
+watch(
+  () => Boolean(props.panning),
+  (active) => {
+    if (active) {
+      releaseComposite.stop();
+      compositing.value = true;
+    } else {
+      releaseComposite.start();
+    }
+  },
+  { flush: "sync" },
+);
+watch(
+  () => props.zoom,
+  () => {
+    if (!props.panning) {
+      releaseComposite.stop();
+      compositing.value = false;
+    }
+  },
+);
+onScopeDispose(releaseComposite.stop);
 provide(
   canvasPreviewZoomKey,
   computed(() => props.zoom),
@@ -47,15 +83,6 @@ function nodeOpacity(nodeId: string) {
   return canvasFocusNodeOpacity(nodeId, props.focusNodeIds, highlightedNodeIds.value);
 }
 useCameraStyle(props.camera, world, (camera) => worldTransform(camera, compositing.value), compositing);
-watch(
-  [world, compositing],
-  ([target, active]) => {
-    if (!target) return;
-    if (active) target.dataset.canvasPanning = "";
-    else delete target.dataset.canvasPanning;
-  },
-  { flush: "post", immediate: true },
-);
 </script>
 
 <template>
@@ -89,9 +116,3 @@ watch(
     </div>
   </div>
 </template>
-
-<style scoped>
-[data-canvas-panning] :deep(.canvas-node-surface) {
-  box-shadow: none;
-}
-</style>

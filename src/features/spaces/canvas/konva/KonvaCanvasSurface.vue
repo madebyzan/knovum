@@ -37,6 +37,11 @@ const litSectionIds = computed(() =>
     runtime.structure.structureIndex.value,
   ),
 );
+const stageConfig = computed(() => ({
+  listening: true,
+  width: runtime.viewport.surface.width,
+  height: runtime.viewport.surface.height,
+}));
 defineExpose({ flushViewport: runtime.viewport.flushViewport });
 </script>
 
@@ -54,7 +59,8 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
     "
   >
     <CanvasGridSurface
-      v-if="renderingEnabled && background.backgroundPattern !== 'none'"
+      v-if="background.backgroundPattern !== 'none'"
+      v-show="renderingEnabled"
       :camera="runtime.viewport.camera"
       :palette="runtime.palette.value"
       :pattern="background.backgroundPattern"
@@ -64,14 +70,12 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
     <!--
     The stage transform is written by the camera, not bound here: a reactive position would re-render this
     whole subtree on every frame of a pan and leave Konva to redraw one frame later than the DOM overlay.
+    Inactive pooled slots are already `pointer-events-none invisible :inert`, so keeping `listening: true`
+    avoids forcing Konva to redraw all layers and hit graphs when returning to a warm Space tab.
     -->
     <KonvaStage
       ref="stage"
-      :config="{
-        listening: renderingEnabled,
-        width: runtime.viewport.surface.width,
-        height: runtime.viewport.surface.height,
-      }"
+      :config="stageConfig"
       @pointerdown="interactionEnabled && canCommitCanvasGestures && runtime.pointer.pointerDown($event)"
       @dblclick="interactionEnabled && canCommitCanvasGestures && runtime.pointer.doubleClick($event)"
       @pointermove="interactionEnabled && canCommitCanvasGestures && runtime.connectors.pointerMove($event)"
@@ -104,6 +108,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         :visible-node-ids="runtime.visibility.visibleNodeIds.value"
         :content-node-ids="runtime.visibility.visibleContentNodeIds.value"
         :visible-relation-ids="runtime.visibility.visibleRelationIds.value"
+        :panning="runtime.viewport.panning.value"
         @activate="runtime.activateNode"
         @connector-start="runtime.connectors.begin"
         @drag-end="runtime.finishDrag"

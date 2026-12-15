@@ -13,6 +13,8 @@ const OVERVIEW_IMAGE_EDGE = 384;
  * Evicted bitmaps close their GPU backing store as soon as no live overview node references them.
  */
 const OVERVIEW_IMAGE_CACHE_SIZE = 160;
+const MIN_OVERVIEW_IMAGE_PIXELS = 8;
+const MAX_THUMBNAIL_IMAGES = 64;
 
 interface OverviewImageEntry {
   promise: Promise<ImageBitmap>;
@@ -40,13 +42,6 @@ export function releaseCanvasOverviewImage(bitmap: ImageBitmap | undefined): voi
   maybeCloseEntry(entry);
 }
 
-/** The image a node's overview shows, if it has one. */
-export function canvasOverviewImageSource({ layout, node }: CanvasSceneNode) {
-  return layout.appearance?.background
-    ? spaceAssetSource(layout.appearance.background)
-    : spaceCanvasOverviewSource(node.data) || undefined;
-}
-
 function retainEntry(entry: OverviewImageEntry): Promise<ImageBitmap> {
   entry.refs += 1;
   return entry.promise.catch((error: unknown) => {
@@ -54,6 +49,19 @@ function retainEntry(entry: OverviewImageEntry): Promise<ImageBitmap> {
     maybeCloseEntry(entry);
     throw error;
   });
+}
+
+/**
+ * Returns an already-decoded overview bitmap synchronously without kicking off a new decode,
+ * retaining a reference for the caller until `releaseCanvasOverviewImage` is called.
+ */
+export function peekCanvasOverviewImage(source: string): ImageBitmap | undefined {
+  const cached = entriesBySource.get(source);
+  if (!cached?.bitmap || cached.bitmap.width === 0 || cached.bitmap.height === 0) return undefined;
+  entriesBySource.delete(source);
+  entriesBySource.set(source, cached);
+  cached.refs += 1;
+  return cached.bitmap;
 }
 
 /**
@@ -99,8 +107,12 @@ async function decodeOverviewImage(source: string) {
   });
 }
 
-const MIN_OVERVIEW_IMAGE_PIXELS = 8;
-const MAX_THUMBNAIL_IMAGES = 64;
+/** The image a node's overview shows, if it has one. */
+export function canvasOverviewImageSource({ layout, node }: CanvasSceneNode) {
+  return layout.appearance?.background
+    ? spaceAssetSource(layout.appearance.background)
+    : spaceCanvasOverviewSource(node.data) || undefined;
+}
 
 export async function loadCanvasOverviewImages(
   scene: CanvasScene,

@@ -23,7 +23,7 @@ export function transitionActiveSpaceSession<T>(
           : { spaceIds: context.activeSpaceId.value ? [context.activeSpaceId.value] : [] },
       );
       await nextTick();
-      context.captureOverview();
+      context.captureOverview({ immediate: purpose === "close" });
       return await transition();
     } finally {
       reopenMutations?.();

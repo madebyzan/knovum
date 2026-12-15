@@ -23,6 +23,7 @@ export function useSpaceCanvasLifecycle(options: SpaceCanvasLifecycleOptions) {
   const editorsBySpaceId = new Map<string, CanvasEditorPort>();
   const exchangesBySpaceId = new Map<string, CanvasExchangePort>();
   let activeAttachedSpaceId: string | undefined;
+  let activeExchangeSpaceId: string | undefined;
   let detachEditor: (() => void) | undefined;
   let detachOverviewObserver: (() => void) | undefined;
   let detachExchange: (() => void) | undefined;
@@ -48,8 +49,9 @@ export function useSpaceCanvasLifecycle(options: SpaceCanvasLifecycleOptions) {
     options.navigation.consumePending();
   }
 
-  function activateExchange(exchange: CanvasExchangePort) {
+  function activateExchange(spaceId: string, exchange: CanvasExchangePort) {
     detachExchange?.();
+    activeExchangeSpaceId = spaceId;
     detachExchange = registerCanvasExchangePort(exchange);
   }
 
@@ -62,23 +64,20 @@ export function useSpaceCanvasLifecycle(options: SpaceCanvasLifecycleOptions) {
     if (toValue(options.spaceId) === spaceId) activateEditor(spaceId, editor);
   }
 
-  function attachExchange(exchange: CanvasExchangePort) {
-    attachExchangeForSpace(toValue(options.spaceId), exchange);
-  }
-
   function attachExchangeForSpace(spaceId: string, exchange: CanvasExchangePort) {
     exchangesBySpaceId.set(spaceId, exchange);
-    if (toValue(options.spaceId) === spaceId) activateExchange(exchange);
+    if (toValue(options.spaceId) === spaceId) activateExchange(spaceId, exchange);
   }
 
   function releaseSpace(spaceId: string) {
     editorsBySpaceId.delete(spaceId);
     exchangesBySpaceId.delete(spaceId);
-    if (activeAttachedSpaceId === spaceId) detach();
+    if (activeAttachedSpaceId === spaceId || activeExchangeSpaceId === spaceId) detach();
   }
 
   function detach() {
     activeAttachedSpaceId = undefined;
+    activeExchangeSpaceId = undefined;
     detachOverviewObserver?.();
     detachOverviewObserver = undefined;
     detachEditor?.();
@@ -96,8 +95,9 @@ export function useSpaceCanvasLifecycle(options: SpaceCanvasLifecycleOptions) {
       const existingEditor = editorsBySpaceId.get(nextSpaceId);
       if (existingEditor) activateEditor(nextSpaceId, existingEditor);
       const existingExchange = exchangesBySpaceId.get(nextSpaceId);
-      if (existingExchange) activateExchange(existingExchange);
+      if (existingExchange) activateExchange(nextSpaceId, existingExchange);
     },
+    { flush: "sync" },
   );
   onBeforeUnmount(() => {
     tools.resetTool();
@@ -108,7 +108,6 @@ export function useSpaceCanvasLifecycle(options: SpaceCanvasLifecycleOptions) {
   return {
     attachEditor,
     attachEditorForSpace,
-    attachExchange,
     attachExchangeForSpace,
     error,
     releaseSpace,

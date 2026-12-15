@@ -15,28 +15,39 @@ function needsCapture(state: SpaceState, space: Space) {
   return state.thumbnailDirty.value || (!space.thumbnailPath && !captureBySpaceId.has(space.id));
 }
 
-export function captureActiveCanvasThumbnail(state: SpaceState) {
-  void persistActiveCanvasThumbnail(state).catch((error) =>
+export function captureActiveCanvasThumbnail(state: SpaceState, options?: { immediate?: boolean }) {
+  void persistActiveCanvasThumbnail(state, Boolean(options?.immediate)).catch((error) =>
     logError(`Failed to update Space thumbnail: ${formatErrorDiagnostic(error)}`),
   );
 }
 
+/** Keeps offscreen Konva thumbnail rendering & JPEG readback well past tab-switch paint frames on WKWebView. */
+const IDLE_CAPTURE_DELAY_MS = 350;
+
 function waitForIdleThumbnailWindow(): Promise<void> {
   return new Promise((resolve) => {
-    if (typeof globalThis.requestIdleCallback === "function") {
-      globalThis.requestIdleCallback(() => resolve(), { timeout: 250 });
-      return;
-    }
-    setTimeout(resolve, 0);
+    setTimeout(() => {
+      if (typeof globalThis.requestIdleCallback === "function") {
+        globalThis.requestIdleCallback(() => resolve(), { timeout: 250 });
+        return;
+      }
+      resolve();
+    }, IDLE_CAPTURE_DELAY_MS);
   });
 }
 
-async function persistActiveCanvasThumbnail(state: SpaceState) {
+function resolveCaptureTarget(state: SpaceState) {
   const space = state.activeSpace.value;
-  if (!space || !needsCapture(state, space)) return;
-  if (!state.spaces.value.some((candidate) => candidate.id === space.id)) return;
+  if (!space || state.loading?.value || !needsCapture(state, space)) return undefined;
+  if (!state.spaces.value.some((candidate) => candidate.id === space.id)) return undefined;
   const editor = currentCanvasEditor();
-  if (!editor) throw new Error("Space canvas is not mounted");
+  return editor ? { space, editor } : undefined;
+}
+
+async function persistActiveCanvasThumbnail(state: SpaceState, immediate: boolean) {
+  const target = resolveCaptureTarget(state);
+  if (!target) return;
+  const { space, editor } = target;
   const capture = Symbol(space.id);
   captureBySpaceId.set(space.id, capture);
   const snapshot = state.editSnapshot.value;
@@ -45,8 +56,8 @@ async function persistActiveCanvasThumbnail(state: SpaceState) {
   state.thumbnailDirty.value = false;
   let stagedPath: string | undefined;
   try {
-    // Yield off the tab-switch frame so offscreen Konva thumbnail rendering never competes with incoming paint.
-    await waitForIdleThumbnailWindow();
+    // Yield off the tab-switch frame unless closing the window, where work must run immediately.
+    if (!immediate) await waitForIdleThumbnailWindow();
     if (captureBySpaceId.get(space.id) !== capture) return;
     stagedPath = await saveCanvasThumbnailBlob(await editor.captureCanvasOverview());
     await publications(async () => {

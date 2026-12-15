@@ -9,12 +9,12 @@ import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot"
 import type { ReversibleSpaceChange, SpaceHistoryState } from "../structure/history/stack";
 import type { createEditorSessions } from "./editor-sessions";
 import type { SpaceSessionContent } from "./space-projection";
-import type { SpaceViewRefs, SpaceViewSession } from "./space-view-session";
+import type { SavedSpaceViewSession, SpaceViewRefs, SpaceViewSession } from "./space-view-session";
 import type { SpaceWorkbenchTabState } from "./workbench-tab-state";
 
 export interface SpaceSessionContext extends SpaceWorkbenchTabState, SpaceViewRefs {
   editors: ReturnType<typeof createEditorSessions>;
-  captureOverview(): void;
+  captureOverview(options?: { immediate?: boolean }): void;
   spaces: Ref<Space[]>;
   draftSpace: Ref<Space | undefined>;
   nodes: Ref<SpaceCanvasNode[]>;
@@ -29,10 +29,14 @@ export interface SpaceSessionContext extends SpaceWorkbenchTabState, SpaceViewRe
   history: SpaceHistoryState;
   runtime: {
     openGeneration: number;
+    refreshGeneration?: number;
     pendingSpaceId?: string | undefined;
+    failedSpaceId?: string | undefined;
     deferredRefreshTimer?: ReturnType<typeof setTimeout> | undefined;
     /** The sessions of open Spaces other than the active one, keyed by Space id. */
     retained: Map<string, RetainedSpaceSession>;
+    /** Saved view state for inactive tabs restored lazily on startup until first opened. */
+    deferredViews?: Map<string, SavedSpaceViewSession>;
   };
   navigationHistory: Ref<string[]>;
   navigationIndex: Ref<number>;

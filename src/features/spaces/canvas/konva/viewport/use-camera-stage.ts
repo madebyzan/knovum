@@ -11,6 +11,12 @@ function applyTransform(node: Konva.Stage, value: CanvasViewport) {
   node.scale({ x: value.zoom, y: value.zoom });
 }
 
+function layerHasChildren(layer: Konva.Layer): boolean {
+  if (typeof layer.getChildren !== "function") return true;
+  const children = layer.getChildren();
+  return children ? children.length > 0 : true;
+}
+
 /**
  * Applies the live camera to the Konva stage.
  *
@@ -34,14 +40,26 @@ export function useCameraStage(
 ) {
   let owningRenderLoop = false;
   let hitSuspended = false;
+  const paintedNonEmptyLayers = new WeakSet<Konva.Layer>();
+
+  function drawLayerIfNeeded(layer: Konva.Layer, sceneOnly: boolean) {
+    const hasChildren = layerHasChildren(layer);
+    if (sceneOnly && !hasChildren && !paintedNonEmptyLayers.has(layer)) return;
+    if (hasChildren) paintedNonEmptyLayers.add(layer);
+    else paintedNonEmptyLayers.delete(layer);
+    if (sceneOnly) layer.drawScene();
+    else layer.draw();
+  }
 
   function engage(node: Konva.Stage) {
-    if (owningRenderLoop) return;
-    owningRenderLoop = true;
-    konvaGlobal.autoDrawEnabled = false;
-    if (!toValue(panning)) return;
-    hitSuspended = true;
-    node.listening(false);
+    if (!owningRenderLoop) {
+      owningRenderLoop = true;
+      konvaGlobal.autoDrawEnabled = false;
+    }
+    if (!hitSuspended && toValue(panning)) {
+      hitSuspended = true;
+      node.listening(false);
+    }
   }
 
   function release() {
@@ -64,10 +82,7 @@ export function useCameraStage(
       if (layer instanceof CanvasRenderLayer) layer.setCameraOwned(true);
     }
     applyTransform(node, value);
-    for (const layer of node.getLayers()) {
-      if (hitSuspended) layer.drawScene();
-      else layer.draw();
-    }
+    for (const layer of node.getLayers()) drawLayerIfNeeded(layer, hitSuspended);
   }
 
   function drawSettled(value: CanvasViewport) {
@@ -75,7 +90,7 @@ export function useCameraStage(
     const node = toValue(stage);
     if (!node) return;
     applyTransform(node, value);
-    for (const layer of node.getLayers()) layer.draw();
+    for (const layer of node.getLayers()) drawLayerIfNeeded(layer, false);
   }
 
   const stopFrames = camera.observeFrames(drawFrame);

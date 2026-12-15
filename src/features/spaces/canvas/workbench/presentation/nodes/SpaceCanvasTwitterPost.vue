@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
+import SpacePreviewImage from "../../../../assets/presentation/previews/SpacePreviewImage.vue";
 import type { SpaceWebsitePayload } from "../../../../model/nodes/node-payload";
 import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import SpaceCanvasNodeStatus from "./SpaceCanvasNodeStatus.vue";
@@ -106,17 +107,10 @@ const hasImage = computed(() =>
 
     <!-- Attached Media: Fills rounded media frame cleanly and scales smoothly across resize -->
     <div
-      v-if="hasImage"
-      class="relative min-h-0 w-full flex-1 overflow-hidden rounded-lg border border-stroke-divider bg-surface-control/20"
+      v-if="hasImage && previewSource"
+      class="relative min-h-0 w-full flex-1 overflow-hidden rounded-lg border border-stroke-divider bg-surface-skeleton"
     >
-      <img
-        :src="previewSource"
-        alt=""
-        class="size-full object-cover object-center"
-        draggable="false"
-        loading="lazy"
-        decoding="async"
-      />
+      <SpacePreviewImage :src="previewSource" fit="cover" />
     </div>
 
     <!-- Footer -->

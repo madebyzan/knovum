@@ -100,6 +100,27 @@ function reopenTab(
   return { tab: createSpaceEditorTab(saved.spaceId, saved.kind, saved.nodeId), node };
 }
 
+function retainInactiveRestoredSpaces(params: {
+  context: SpaceSessionContext;
+  tabs: readonly SpaceWorkbenchTab[];
+  activeSpaceId: string;
+  contents: ReadonlyMap<string, SpaceSessionContent>;
+  saved: WorkbenchSession | undefined;
+}) {
+  const { context, tabs, activeSpaceId, contents, saved } = params;
+  context.runtime.deferredViews?.clear();
+  for (const spaceId of referencedSpaceIds(tabs)) {
+    if (spaceId === activeSpaceId) continue;
+    const content = contents.get(spaceId);
+    const savedView = saved?.spaceViews[spaceId];
+    if (!content) {
+      if (savedView) context.runtime.deferredViews?.set(spaceId, savedView);
+      continue;
+    }
+    retainSpaceSession(context, spaceId, content, restoreSpaceViewSession(savedView, content));
+  }
+}
+
 async function applyStrip(
   context: SpaceSessionContext,
   { entries, active }: ReopenedStrip,
@@ -107,17 +128,7 @@ async function applyStrip(
   saved: WorkbenchSession | undefined,
 ) {
   const tabs = entries.map(({ tab }) => tab);
-  for (const spaceId of referencedSpaceIds(tabs)) {
-    if (spaceId === active.spaceId) continue;
-    const content = contents.get(spaceId);
-    if (!content) continue;
-    retainSpaceSession(
-      context,
-      spaceId,
-      content,
-      restoreSpaceViewSession(saved?.spaceViews[spaceId], content),
-    );
-  }
+  retainInactiveRestoredSpaces({ context, tabs, activeSpaceId: active.spaceId, contents, saved });
   const activeContent = contents.get(active.spaceId)!;
   activateSpaceSession(
     context,

@@ -62,6 +62,8 @@ export function createKonvaEditorPort(options: KonvaEditorPortOptions): CanvasEd
       revealCanvasTargets(animatedNavigation, targetIds, mode, options.structureBoundsById()),
     navigateViewport: options.animateViewport,
     setViewport: options.setViewport,
+    beginViewportGesture: options.beginViewportGesture,
+    panViewport: options.panViewport,
     setRelationColor: (relationId, color) =>
       report(
         options.onExecuteSpaceEdit({

@@ -21,6 +21,7 @@ export interface WorkbenchSessionSource extends Pick<SpaceViewRefs, SavedSpaceVi
   draftSpace: Ref<Space | undefined>;
   runtime: {
     retained: ReadonlyMap<string, { view: SpaceViewSession }>;
+    deferredViews?: ReadonlyMap<string, SavedSpaceViewSession>;
   };
 }
 
@@ -37,6 +38,9 @@ export function useWorkbenchSessionPersistence(source: WorkbenchSessionSource) {
 function collectSessionInput(source: WorkbenchSessionSource): SaveWorkbenchSessionInput | undefined {
   if (!source.ready.value) return undefined;
   const spaceViews = new Map<string, SavedSpaceViewSession>();
+  for (const [spaceId, deferred] of source.runtime.deferredViews ?? []) {
+    spaceViews.set(spaceId, deferred);
+  }
   for (const [spaceId, retained] of source.runtime.retained) {
     const serialized = serializeSpaceViewSession(retained.view);
     if (serialized) spaceViews.set(spaceId, serialized);

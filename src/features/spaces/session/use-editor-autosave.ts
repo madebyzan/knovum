@@ -82,6 +82,7 @@ export function useEditorAutosave(options: EditorAutosaveOptions) {
 
   const detach = registerSpaceSessionParticipant({
     editorOwner: { spaceId: options.tab.spaceId, tabId: options.tab.id },
+    needsCommit: () => Boolean(toValue(options.dirty) || pending),
     commit: async () => {
       do {
         // oxlint-disable-next-line eslint/no-await-in-loop -- Drain edits admitted during the preceding write before leaving.

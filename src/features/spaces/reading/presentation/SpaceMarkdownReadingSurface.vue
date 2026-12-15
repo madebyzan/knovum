@@ -2,6 +2,7 @@
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { useDocumentTheme } from "../../../../shared/dom/use-document-theme";
 import { highlightContainerCodeBlocks } from "../../../../shared/rich-content/code-highlighter";
 import { hydrateRichPreviewContainer } from "../../../../shared/rich-content/rich-block-hydrator";
 import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
@@ -28,7 +29,6 @@ import SpaceMarkdownArticleMeta from "./SpaceMarkdownArticleMeta.vue";
 import SpaceReaderProseToolbar from "./SpaceReaderProseToolbar.vue";
 import { useDomBlockFind } from "./use-dom-block-find";
 import { useReaderActiveAnchor } from "./use-reader-active-anchor";
-import { useReaderTheme } from "./use-reader-theme";
 import { useReaderTypography } from "./use-reader-typography";
 import { useReadingCitations } from "./use-reading-citations";
 
@@ -44,7 +44,7 @@ const { t } = useI18n();
 const store = useSpaceStore();
 const navigateReader = inject(SOURCE_READER_NAVIGATE_KEY, undefined);
 const viewStateBridge = inject(READER_VIEW_STATE_BRIDGE_KEY, undefined);
-const { isDark } = useReaderTheme();
+const { isDark } = useDocumentTheme();
 const typography = useReaderTypography();
 const scrollerRef = useTemplateRef<HTMLDivElement>("scroller");
 const proseRef = useTemplateRef<HTMLElement>("prose");

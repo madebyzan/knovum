@@ -31,14 +31,18 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
   const pressedCanvasPoint = shallowRef<CanvasPoint>();
   const sectionDraft = shallowRef<CanvasRect>();
   let sectionOrigin: CanvasPoint | undefined;
-  const pointerCapture = createCanvasPointerCapture(() => pointerCancel());
+  const pointerCapture = createCanvasPointerCapture(() => {
+    // Active pointer pans are tracked via window-level pointer events, so a transient WKWebView
+    // `lostpointercapture` must never abort an in-flight canvas pan.
+    if (!options.viewport.pointerPanning.value) pointerCancel();
+  });
   let pressedSelection:
     | { pointerId: number; selectOnly(): void; origin: CanvasPoint; moved: boolean }
     | undefined;
   const nodeDragState = createPointerNodeDragState(options.pointerNodeDrag, options.reportError);
   let creating = false;
   watch(
-    options.viewport.panning,
+    options.viewport.pointerPanning,
     (active) => {
       if (!active) pointerCapture.release();
     },
@@ -47,7 +51,7 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
   useEventListener(globalThis, "blur", () => pointerCancel());
   const hasActivePointerInteraction = (pointerId: number) =>
     pointerCapture.isCapturing(pointerId) ||
-    options.viewport.panning.value ||
+    options.viewport.pointerPanning.value ||
     sectionOrigin !== undefined ||
     pressedSelection?.pointerId === pointerId ||
     nodeDragState.owns(pointerId);
@@ -67,7 +71,7 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
       event.button === 0 &&
       toValue(options.tool) === "select" &&
       !options.viewport.spacePressed.value &&
-      !options.viewport.panning.value &&
+      !options.viewport.pointerPanning.value &&
       Boolean(options.isNodeMovable?.(nodeId))
     );
   }
@@ -86,7 +90,10 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     return true;
   }
   function pointerDown(event: Konva.KonvaEventObject<PointerEvent>) {
-    if (!pointerCapture.accepts(event.evt.pointerId)) return;
+    if (!pointerCapture.accepts(event.evt.pointerId)) {
+      if (!event.evt.isPrimary) return;
+      pointerCapture.release();
+    }
     updatePoint(event);
     const point = lastCanvasPoint.value;
     if (event.target === event.target.getStage() && point && trySpatialNodePress(event, point)) return;
@@ -96,9 +103,9 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     if (!beginToolInteraction(event)) options.selection.beginMarquee(event);
   }
   function doubleClick(event: Konva.KonvaEventObject<MouseEvent>) {
+    if (event.target !== event.target.getStage() || toValue(options.tool) !== "select") return;
     const point = event.target.getStage()?.getRelativePointerPosition();
-    if (!point) return;
-    const hitNodeId = options.hitTestNode?.(point);
+    const hitNodeId = point && options.hitTestNode?.(point);
     if (hitNodeId) options.activateNode?.(hitNodeId);
   }
   function trackPressedSelectionMove(event: PointerEvent) {
@@ -111,28 +118,20 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
   }
   function pointerMove(event: Konva.KonvaEventObject<PointerEvent>) {
     if (!pointerCapture.accepts(event.evt.pointerId)) return;
+    if (options.viewport.pointerPanning.value) return options.viewport.movePan(event);
     updatePoint(event);
     trackPressedSelectionMove(event.evt);
     const point = lastCanvasPoint.value;
-    if (
-      point &&
-      nodeDragState.move(
-        event.evt.pointerId,
-        { x: event.evt.clientX, y: event.evt.clientY },
-        point,
-        event.target.getStage()?.getPointerPosition() ?? undefined,
-      )
-    ) {
-      return;
-    }
-    if (options.viewport.panning.value) options.viewport.movePan(event);
-    else if (sectionOrigin && point) sectionDraft.value = sectionDrawFrame(sectionOrigin, point);
+    const client = { x: event.evt.clientX, y: event.evt.clientY };
+    const screen = event.target.getStage()?.getPointerPosition() ?? undefined;
+    if (point && nodeDragState.move(event.evt.pointerId, client, point, screen)) return;
+    if (sectionOrigin && point) sectionDraft.value = sectionDrawFrame(sectionOrigin, point);
     else options.selection.moveMarquee(event);
   }
   function pointerUp(event?: PointerEvent) {
     if (event && !pointerCapture.accepts(event.pointerId)) return;
     nodeDragState.finish(event?.pointerId);
-    if (options.viewport.panning.value) options.viewport.endPan(event);
+    if (options.viewport.pointerPanning.value) options.viewport.endPan(event);
     else if (sectionOrigin) finishSection();
     else options.selection.endMarquee();
     if (pressedSelection && (!event || pressedSelection.pointerId === event.pointerId)) {

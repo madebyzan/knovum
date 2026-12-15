@@ -30,6 +30,7 @@ export function createPointerNodeDragState(
   return {
     arm(pointerId: number, nodeId: string, originClient: CanvasPoint, originWorld: CanvasPoint) {
       if (!bridge) return;
+      if (pending?.started) bridge.cancel();
       pending = {
         pointerId,
         nodeId,

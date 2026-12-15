@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { useVirtualizer } from "@tanstack/vue-virtual";
-import { computed, nextTick, useTemplateRef, watch } from "vue";
+import { useTemplateRef } from "vue";
 
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import type { PresentationSlideView } from "../slides-deck-projection";
 import SpaceSlidesNotesSection from "./SpaceSlidesNotesSection.vue";
+import { useVirtualListLayout } from "./use-virtual-list-layout";
 
 const props = defineProps<{
   slides: readonly PresentationSlideView[];
@@ -15,49 +15,29 @@ const props = defineProps<{
 
 const emit = defineEmits<{ hoverSlide: [slideNumber: number] }>();
 const scroller = useTemplateRef<HTMLDivElement>("scroller");
-let measureEpoch = 0;
 
-const virtualizer = useVirtualizer(
-  computed(() => ({
-    count: props.slides.length,
-    getScrollElement: () => scroller.value,
-    estimateSize: () => (props.showNotes ? 480 : 380),
-    overscan: 4,
-    gap: 12,
-  })),
-);
-
-const virtualItems = computed(() => virtualizer.value.getVirtualItems());
-const paddingTop = computed(() => virtualItems.value[0]?.start ?? 0);
-const paddingBottom = computed(() => {
-  const items = virtualItems.value;
-  if (!items.length) return 0;
-  return Math.max(0, virtualizer.value.getTotalSize() - items[items.length - 1]!.end);
+const virtualList = useVirtualListLayout({
+  count: () => props.slides.length,
+  scroller,
+  estimateSize: () => (props.showNotes ? 480 : 380),
+  getItemKey: (index) => {
+    const slide = props.slides[index];
+    return slide ? `${slide.slideNumber}:${slide.images[0]?.src ?? ""}` : index;
+  },
+  overscan: 4,
+  gap: 12,
+  remeasureKey: () => [props.showNotes, props.slides] as const,
 });
-
-function measureSlide(el: unknown) {
-  if (!(el instanceof HTMLElement) || el.offsetHeight === 0) return;
-  const key = `${el.dataset.index}:${measureEpoch}`;
-  if (el.dataset.measured === key) return;
-  el.dataset.measured = key;
-  virtualizer.value.measureElement(el);
-}
+const { measureElement: measureSlide, paddingBottom, paddingTop, virtualItems, virtualizer } = virtualList;
 
 function remeasureSlideElement(event: Event) {
   const section = (event.currentTarget as HTMLElement | null)?.closest<HTMLElement>("section[data-index]");
-  if (!section || section.offsetHeight === 0) return;
-  delete section.dataset.measured;
-  virtualizer.value.measureElement(section);
+  if (section) virtualizer.value.measureElement(section);
 }
-
-watch([() => props.showNotes, () => props.slides.length], () => {
-  measureEpoch += 1;
-  void nextTick(() => virtualizer.value.measure());
-});
 
 function scrollToSlide(slideNumber: number) {
   const index = props.slides.findIndex((slide) => slide.slideNumber === slideNumber);
-  if (index >= 0) virtualizer.value.scrollToIndex(index, { align: "start", behavior: "smooth" });
+  if (index >= 0) virtualList.scrollToIndex(index, "start", "smooth");
 }
 
 defineExpose({ scrollToSlide });

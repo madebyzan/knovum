@@ -59,6 +59,7 @@ export function useStageViewport(options: StageViewportOptions) {
   const zoom = shallowRef(camera.get().zoom);
   const animated = shallowRef(camera.get());
   const { pressSpaceKey, spacePressed } = useViewportSpaceKey();
+  const externalPanHolds = shallowRef(0);
   let animationGeneration = 0;
   let releaseWheelHold: (() => void) | undefined;
   const pan = createCameraPan({
@@ -106,6 +107,26 @@ export function useStageViewport(options: StageViewportOptions) {
   function flushViewport() {
     takeCameraControl();
     camera.settle();
+  }
+
+  function beginViewportGesture() {
+    animationGeneration++;
+    pan.release();
+    clearWheelHold();
+    const releaseCamera = camera.hold();
+    externalPanHolds.value += 1;
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      externalPanHolds.value = Math.max(0, externalPanHolds.value - 1);
+      releaseCamera();
+    };
+  }
+
+  function panViewport(next: CanvasViewport) {
+    animationGeneration++;
+    camera.set({ ...next });
   }
 
   function setViewport(next: CanvasViewport) {
@@ -165,13 +186,18 @@ export function useStageViewport(options: StageViewportOptions) {
   return {
     animateViewport,
     beginPan: (event: Konva.KonvaEventObject<PointerEvent>, handTool = false) => pan.begin(event, handTool),
+    beginViewportGesture,
     camera,
     endPan,
     flushViewport,
     getViewport: camera.get,
     pressSpaceKey,
     movePan: pan.move,
-    panning: computed(() => pan.panning.value || wheelHoldTimeout.isPending.value),
+    panViewport,
+    panning: computed(
+      () => pan.panning.value || wheelHoldTimeout.isPending.value || externalPanHolds.value > 0,
+    ),
+    pointerPanning: pan.panning,
     setViewport,
     size,
     surface,

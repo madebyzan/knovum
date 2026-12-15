@@ -41,6 +41,10 @@ export function useConnectorCreation(options: ConnectorCreationOptions) {
   });
 
   function pointerMove(event: Konva.KonvaEventObject<PointerEvent>) {
+    if (!controller.active) {
+      options.pointer.pointerMove(event);
+      return;
+    }
     const stage = event.target.getStage();
     const point = stage?.getRelativePointerPosition();
     const screenPoint = stage?.getPointerPosition();
