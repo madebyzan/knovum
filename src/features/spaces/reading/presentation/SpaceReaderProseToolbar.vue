@@ -1,16 +1,27 @@
 <script setup lang="ts">
 import { Search } from "@lucide/vue";
+import type { Ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiFindBar from "../../../../shared/ui/UiFindBar.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import SpaceReaderFontControls from "./SpaceReaderFontControls.vue";
-import type { useDomBlockFind } from "./use-dom-block-find";
 import type { useReaderTypography } from "./use-reader-typography";
+
+export interface ReaderFindController {
+  open: Ref<boolean>;
+  query: Ref<string>;
+  matchIndex: Ref<number>;
+  matched: Ref<readonly unknown[]>;
+  toggle(): void;
+  next(): void;
+  prev(): void;
+  reset(): void;
+}
 
 withDefaults(
   defineProps<{
-    find: ReturnType<typeof useDomBlockFind>;
+    find: ReaderFindController;
     typography: ReturnType<typeof useReaderTypography>;
     showControls?: boolean;
   }>(),

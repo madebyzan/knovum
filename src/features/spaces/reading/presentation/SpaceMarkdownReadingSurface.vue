@@ -169,10 +169,11 @@ watch(
   async ([container]) => {
     if (!container) return;
     await nextTick();
-    await Promise.all([
-      hydrateRichPreviewContainer(container, isDark.value),
-      highlightContainerCodeBlocks(container, isDark.value),
-    ]);
+    // UiMarkdown already hydrates rich blocks (Mermaid/KaTeX/image groups) via useMarkdownPaint;
+    // avoid duplicate DOM scans for Markdown while still hydrating Note HTML and Shiki code blocks.
+    const tasks: Promise<unknown>[] = [highlightContainerCodeBlocks(container, isDark.value)];
+    if (!isMarkdown.value) tasks.push(hydrateRichPreviewContainer(container, isDark.value));
+    await Promise.all(tasks);
   },
   { immediate: true, flush: "post" },
 );

@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Row;
+use sqlx::{Row, Sqlite, Transaction};
 use tauri::{AppHandle, Runtime};
+use ts_rs::TS;
 
 use crate::foundation::app_error::AppError;
 use crate::spaces::db;
@@ -9,8 +10,9 @@ const MIN_ZOOM: f64 = 0.05;
 const MAX_ZOOM: f64 = 16.0;
 const MAX_POSITION: f64 = 1_000_000_000.0;
 
-#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "spaces/")]
 pub(crate) struct CanvasViewState {
     x: f64,
     y: f64,
@@ -24,6 +26,27 @@ pub(crate) struct SaveCanvasViewStateRequest {
     view: CanvasViewState,
 }
 
+pub(crate) async fn load_in_transaction(
+    tx: &mut Transaction<'_, Sqlite>,
+    space_id: &str,
+) -> Result<Option<CanvasViewState>, String> {
+    let row = sqlx::query("SELECT x,y,zoom FROM spaces_canvas_view_state WHERE space_id=$1")
+        .bind(space_id)
+        .fetch_optional(&mut **tx)
+        .await
+        .map_err(db::sql_error)?;
+    row.map(|row| -> Result<CanvasViewState, String> {
+        let view = CanvasViewState {
+            x: row.try_get("x").map_err(db::sql_error)?,
+            y: row.try_get("y").map_err(db::sql_error)?,
+            zoom: row.try_get("zoom").map_err(db::sql_error)?,
+        };
+        validate_view(view)?;
+        Ok(view)
+    })
+    .transpose()
+}
+
 #[tauri::command]
 pub(crate) async fn load_canvas_view_state<R: Runtime>(
     app: AppHandle<R>,
@@ -31,22 +54,10 @@ pub(crate) async fn load_canvas_view_state<R: Runtime>(
 ) -> Result<Option<CanvasViewState>, AppError> {
     validate_space_id(&space_id)?;
     let pool = db::pool(&app).await?;
-    let row = sqlx::query("SELECT x,y,zoom FROM spaces_canvas_view_state WHERE space_id=$1")
-        .bind(space_id)
-        .fetch_optional(pool)
-        .await
-        .map_err(db::sql_error)?;
-    Ok((row
-        .map(|row| -> Result<CanvasViewState, String> {
-            let view = CanvasViewState {
-                x: row.try_get("x").map_err(db::sql_error)?,
-                y: row.try_get("y").map_err(db::sql_error)?,
-                zoom: row.try_get("zoom").map_err(db::sql_error)?,
-            };
-            validate_view(view)?;
-            Ok(view)
-        })
-        .transpose())?)
+    let mut tx = pool.begin().await.map_err(db::sql_error)?;
+    let view = load_in_transaction(&mut tx, &space_id).await?;
+    tx.commit().await.map_err(db::sql_error)?;
+    Ok(view)
 }
 
 #[tauri::command]

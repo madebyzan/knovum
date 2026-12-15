@@ -12,24 +12,24 @@ import { getCanvasEditorSession } from "../../../../session/canvas/editor-sessio
 import { useSpaceStore } from "../../../../session/space-store";
 import { nodePayloadWork } from "../../../host/presentation/nodes/canvas-node-work";
 import SpaceCanvasProcessingState from "../../../host/presentation/nodes/SpaceCanvasProcessingState.vue";
+import { useCanvasSlotContext } from "../canvas-slot-context";
 
 const props = withDefaults(defineProps<{ id: string; data: SpaceMediaPayload; interactive?: boolean }>(), {
   interactive: false,
 });
 const store = useSpaceStore();
+const slotContext = useCanvasSlotContext();
 const { t } = useI18n();
 const { mediaSeekRequest, mediaToggleRequest } = storeToRefs(store);
 const player = useTemplateRef<InstanceType<typeof SpaceMediaPlayer>>("player");
 const work = computed(() => nodePayloadWork(props.data));
 
-watch(
-  () => props.interactive,
-  (interactive) => {
-    if (!interactive) player.value?.unload();
-  },
-);
+watch([() => props.interactive, () => slotContext.active.value], ([interactive, active]) => {
+  if (!interactive || !active) player.value?.unload();
+});
 
 function handlePlayback(state: SpaceMediaPlaybackState) {
+  if (!slotContext.active.value) return;
   store.updateMediaPlayback(props.id, state);
   if (state.playing && !props.interactive) {
     getCanvasEditorSession().selectNodes([props.id]);
@@ -46,7 +46,7 @@ watch([mediaSeekRequest, player], ([request]) => void consumeSeekRequest(request
 });
 
 async function consumeToggleRequest(request: typeof mediaToggleRequest.value) {
-  if (!request || request.id !== props.id || !player.value) return;
+  if (!slotContext.active.value || !request || request.id !== props.id || !player.value) return;
   await nextTick();
   try {
     await player.value.togglePlayback();
@@ -58,7 +58,7 @@ async function consumeToggleRequest(request: typeof mediaToggleRequest.value) {
 }
 
 async function consumeSeekRequest(request: typeof mediaSeekRequest.value) {
-  if (!request || request.id !== props.id || !player.value) return;
+  if (!slotContext.active.value || !request || request.id !== props.id || !player.value) return;
   await nextTick();
   try {
     await player.value.seekTo(request.positionMs);

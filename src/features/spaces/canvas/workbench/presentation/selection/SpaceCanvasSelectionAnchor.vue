@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useElementSize } from "@vueuse/core";
-import { computed, shallowRef, useTemplateRef, watch } from "vue";
+import { onScopeDispose, shallowRef, useTemplateRef, watch } from "vue";
 
 import { getCanvasEditorSession } from "../../../../session/canvas/editor-session";
-import type { CanvasPoint, CanvasRect } from "../../../core/contracts/canvas-editor-port";
+import type { CanvasPoint, CanvasRect, CanvasViewport } from "../../../core/contracts/canvas-editor-port";
 import { useSurfaceTriggerOpen } from "../../../host/presentation/use-surface-trigger-open";
 import { type SurfaceRect, type SurfaceSide } from "./selection-surface-geometry";
 import { placeSelectionSurface } from "./selection-surface-placement";
@@ -24,37 +24,45 @@ const toolbar = useTemplateRef<HTMLElement>("toolbar");
 const content = useTemplateRef<HTMLElement>("content");
 const hostSize = useElementSize(host);
 const contentSize = useElementSize(content);
-const previousSide = shallowRef<SurfaceSide>();
 const transientOpen = useSurfaceTriggerOpen(toolbar);
+const availableHeight = shallowRef<number>();
+let previousSide: SurfaceSide | undefined;
+let readyEmitted = false;
 
 watch(
   () => [props.selectionKey, props.kind],
-  () => (previousSide.value = undefined),
+  () => {
+    previousSide = undefined;
+    readyEmitted = false;
+  },
   { flush: "sync" },
 );
 
-const geometry = computed(() => {
-  if (
-    !props.bounds ||
-    !editorSession.viewport.value ||
-    !hostSize.width.value ||
-    !hostSize.height.value ||
-    !contentSize.width.value ||
-    !contentSize.height.value
-  )
-    return undefined;
+function hasMeasurableAnchor(viewport: CanvasViewport | undefined): boolean {
+  return Boolean(
+    props.bounds &&
+    viewport &&
+    hostSize.width.value &&
+    hostSize.height.value &&
+    contentSize.width.value &&
+    contentSize.height.value,
+  );
+}
+
+function syncPlacement(viewport: CanvasViewport | undefined) {
+  const el = toolbar.value;
+  if (!el) return;
+  if (!hasMeasurableAnchor(viewport) || !props.bounds) {
+    el.style.visibility = "hidden";
+    delete el.dataset.side;
+    return;
+  }
   const start = props.canvasToViewportPoint(props.bounds);
   const end = props.canvasToViewportPoint({
     x: props.bounds.x + props.bounds.width,
     y: props.bounds.y + props.bounds.height,
   });
-  return { start, end };
-});
-
-const placement = computed(() => {
-  if (!geometry.value) return undefined;
-  const { start, end } = geometry.value;
-  return placeSelectionSurface({
+  const placed = placeSelectionSurface({
     selection: { left: start.x, top: start.y, right: end.x, bottom: end.y },
     reserved: props.reserved,
     viewport: { width: hostSize.width.value, height: hostSize.height.value },
@@ -66,31 +74,45 @@ const placement = computed(() => {
     kind: props.kind,
     gap: props.gap ?? 34,
     lockSide: transientOpen.value,
-    ...(previousSide.value ? { previousSide: previousSide.value } : {}),
+    ...(previousSide ? { previousSide } : {}),
   });
-});
-const position = computed(() => {
-  const placed = placement.value;
-  if (!placed) return undefined;
-  return {
-    transform: `translate3d(${Math.round(placed.left)}px, ${Math.round(placed.top)}px, 0)`,
-    maxHeight: `${placed.maxHeight}px`,
-  };
-});
+  if (!placed) {
+    el.style.visibility = "hidden";
+    delete el.dataset.side;
+    return;
+  }
+  previousSide = placed.side;
+  el.style.visibility = "visible";
+  el.style.transform = `translate3d(${Math.round(placed.left)}px, ${Math.round(placed.top)}px, 0)`;
+  el.style.maxHeight = `${placed.maxHeight}px`;
+  el.dataset.side = placed.side;
+  if (availableHeight.value !== placed.maxHeight) availableHeight.value = placed.maxHeight;
+  if (!readyEmitted) {
+    readyEmitted = true;
+    emit("ready");
+  }
+}
+
 watch(
-  placement,
-  (value) => {
-    if (value) previousSide.value = value.side;
-  },
-  { flush: "post" },
+  [
+    toolbar,
+    () => props.bounds,
+    () => props.reserved,
+    () => props.safeArea,
+    () => props.gap,
+    () => props.kind,
+    () => props.selectionKey,
+    () => hostSize.width.value,
+    () => hostSize.height.value,
+    () => contentSize.width.value,
+    () => contentSize.height.value,
+    transientOpen,
+    () => editorSession.viewport.value,
+  ],
+  () => syncPlacement(editorSession.getLiveViewport()),
+  { flush: "post", immediate: true },
 );
-watch(
-  position,
-  (value, previous) => {
-    if (value && !previous) emit("ready");
-  },
-  { flush: "post" },
-);
+onScopeDispose(editorSession.observeViewportFrames(syncPlacement));
 </script>
 
 <template>
@@ -99,17 +121,13 @@ watch(
       v-if="bounds"
       ref="toolbar"
       class="pointer-events-auto absolute top-0 left-0 w-max transition-opacity duration-100 ease-standard will-change-transform motion-reduce:transition-none"
-      :class="[
-        position ? 'visible' : 'invisible',
-        kind === 'actions' ? '' : 'overflow-x-hidden overflow-y-auto overscroll-contain',
-      ]"
-      :style="position"
-      :data-side="placement?.side"
+      :class="kind === 'actions' ? '' : 'overflow-x-hidden overflow-y-auto overscroll-contain'"
+      style="visibility: hidden"
     >
       <div ref="content" class="w-max">
         <slot
           :available-width="Math.max(0, hostSize.width.value - safeArea.left - safeArea.right)"
-          :available-height="placement?.maxHeight"
+          :available-height="availableHeight"
         />
       </div>
     </div>

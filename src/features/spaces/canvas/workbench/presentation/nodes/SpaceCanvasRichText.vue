@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useMutationObserver } from "@vueuse/core";
 import { computed, nextTick, useTemplateRef, watch } from "vue";
 
+import { useDocumentTheme } from "../../../../../../shared/dom/use-document-theme";
 import { hydrateRichPreviewContainer } from "../../../../../../shared/rich-content/rich-block-hydrator";
 import type { TiptapJsonNode } from "../../../../model/tiptap-document";
 import { canvasTextHtml, type WikiLinkHtmlResolver } from "../../../../rich-text/canvas-text-html";
@@ -14,7 +14,9 @@ const props = defineProps<{
   wikiLinkResolver?: WikiLinkHtmlResolver | undefined;
 }>();
 const root = useTemplateRef<HTMLElement>("root");
+const { theme } = useDocumentTheme();
 const html = computed(() => canvasTextHtml(props.content, props.kind, props.wikiLinkResolver));
+const containsMermaid = computed(() => html.value.includes("language-mermaid"));
 
 async function hydrate() {
   await nextTick();
@@ -23,13 +25,9 @@ async function hydrate() {
 
 watch([root, html], () => void hydrate(), { immediate: true, flush: "post" });
 
-useMutationObserver(
-  () => document.documentElement,
-  () => {
-    if (root.value?.querySelector("pre > code.language-mermaid")) void hydrate();
-  },
-  { attributes: true, attributeFilter: ["data-theme"] },
-);
+watch(theme, () => {
+  if (containsMermaid.value && root.value) void hydrate();
+});
 </script>
 
 <template>

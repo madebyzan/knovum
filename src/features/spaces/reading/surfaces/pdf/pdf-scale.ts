@@ -8,6 +8,7 @@ const PDF_MAX_AUTO_FIT_SCALE = 1;
 const PDF_AUTO_FIT_GUTTER = 24;
 const PDF_ZOOM_STEP = 1.15;
 const PDF_SCALE_EPSILON = 0.001;
+const PDF_RESIZE_DEBOUNCE_MS = 150;
 
 type PdfFitMode = "auto" | "page-width" | "page-fit";
 
@@ -54,11 +55,18 @@ export function computePdfAutoFitScale(params: {
 export function createPdfScaleController(container: HTMLElement, viewer: PdfScaleViewer) {
   let fitMode: PdfFitMode | undefined = "auto";
   let pagesReady = false;
-  let resizeFrame: number | undefined;
+  let resizeTimer: ReturnType<typeof setTimeout> | undefined;
   let lastWidth = layoutWidth(container);
   let lastHeight = layoutHeight(container);
 
+  function cancelPendingResize() {
+    if (resizeTimer === undefined) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = undefined;
+  }
+
   function apply() {
+    cancelPendingResize();
     if (!fitMode) return;
     if (fitMode !== "auto") {
       viewer.currentScaleValue = fitMode;
@@ -86,11 +94,12 @@ export function createPdfScaleController(container: HTMLElement, viewer: PdfScal
     if (!widthChanged && !heightChanged) return;
     lastWidth = width;
     lastHeight = height;
-    if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame);
-    resizeFrame = requestAnimationFrame(() => {
-      resizeFrame = undefined;
+    // Debounce splitter/window drags so pdf.js does not cancel and re-rasterize pages every frame.
+    cancelPendingResize();
+    resizeTimer = setTimeout(() => {
+      resizeTimer = undefined;
       apply();
-    });
+    }, PDF_RESIZE_DEBOUNCE_MS);
   }
 
   const resizeObserver = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(handleResize);
@@ -109,11 +118,13 @@ export function createPdfScaleController(container: HTMLElement, viewer: PdfScal
       setFit("auto");
     },
     zoom(direction: 1 | -1) {
+      cancelPendingResize();
       fitMode = undefined;
       const scale = viewer.currentScale * PDF_ZOOM_STEP ** direction;
       viewer.currentScale = clamp(scale, PDF_MIN_SCALE, PDF_MAX_SCALE);
     },
     setScalePercent(percent: number) {
+      cancelPendingResize();
       fitMode = undefined;
       viewer.currentScale = clamp(percent / 100, PDF_MIN_SCALE, PDF_MAX_SCALE);
     },
@@ -123,8 +134,7 @@ export function createPdfScaleController(container: HTMLElement, viewer: PdfScal
     refit: apply,
     dispose() {
       resizeObserver?.disconnect();
-      if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame);
-      resizeFrame = undefined;
+      cancelPendingResize();
       pagesReady = false;
     },
   };

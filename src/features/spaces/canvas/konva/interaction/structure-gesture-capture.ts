@@ -13,7 +13,7 @@ import { createTranslationSnapSession } from "./translation-snap-session";
 
 interface StructureGestureCaptureInput {
   id: string;
-  target: Konva.Node;
+  target?: Konva.Node | undefined;
   snapshot: SpaceEditSnapshot;
   selectedIds: readonly string[];
   boundsByNodeId: ReadonlyMap<string, CanvasRect>;
@@ -45,7 +45,7 @@ export function captureStructureGesture({
     snapshot,
     roots,
     target,
-    origin: target.position(),
+    origin: target ? target.position() : { x: 0, y: 0 },
     snap: createTranslationSnapSession(
       roots.map((rootId) => snapFrame(boundsByNodeId.get(rootId)!)),
       createCanvasTranslationSnapIndex(stationary.map(([, frame]) => snapFrame(frame))),

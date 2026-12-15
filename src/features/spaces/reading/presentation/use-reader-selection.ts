@@ -73,6 +73,7 @@ function isEditableSelectionNode(node: Node): boolean {
 export function useReaderSelection(
   container: MaybeRefOrGetter<HTMLElement | null>,
   resolveLocation: (range: Range, host: HTMLElement) => KnowledgeLocation | undefined,
+  enabled: MaybeRefOrGetter<boolean> = true,
 ) {
   const { selection, ranges } = useTextSelection();
   const clearRevision = shallowRef(0);
@@ -84,12 +85,15 @@ export function useReaderSelection(
     { immediate: false, once: true },
   );
   const scheduleLayoutBump = () => {
-    if (ranges.value.length) bumpRaf.resume();
+    if (!toValue(enabled)) return;
+    const [candidate] = ranges.value;
+    if (candidate && !candidate.collapsed) bumpRaf.resume();
   };
   useEventListener(container, "scroll", scheduleLayoutBump, { capture: true, passive: true });
   useEventListener("resize", scheduleLayoutBump, { passive: true });
 
   const range = computed(() => {
+    if (!toValue(enabled)) return undefined;
     void clearRevision.value;
     const [candidate] = ranges.value;
     const host = toValue(container);

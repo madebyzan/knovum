@@ -54,7 +54,7 @@ export function useReaderPrimaryInteractions(options: ReaderPrimaryInteractionsO
     return resolveChunkRangeLocation(range, toValue(options.chunks), defaultSourceLocation(node.data));
   }
 
-  const selection = useReaderSelection(options.body, resolveLocation);
+  const selection = useReaderSelection(options.body, resolveLocation, () => options.isCanvasHost);
   const capture = useReaderCapture(options.sourceNode);
   const annotations = useNodeAnnotations(options.sourceNode);
   const canAnnotate = computed(() => {

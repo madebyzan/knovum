@@ -125,21 +125,30 @@ export function requireAvailableSpace(context: SpaceSessionContext, spaceId: str
  * person using it. A read that a local edit overlapped may predate that edit, so it is read again
  * once the session is idle; only a read no edit overlapped replaces what the session shows.
  */
+function fetchSessionProjection(
+  spaceId: string,
+  knownRevision: string | undefined,
+): Promise<SpaceSessionContent | undefined> {
+  return knownRevision
+    ? loadSpaceSessionProjection(spaceId, knownRevision)
+    : loadSpaceSessionProjection(spaceId);
+}
+
 export async function refreshSpace(context: SpaceSessionContext) {
   const spaceId = context.activeSpaceId.value;
   if (!spaceId || context.runtime.pendingSpaceId) return;
   const generation = ++context.runtime.openGeneration;
   let admitted: number;
-  let projection: SpaceSessionContent;
+  let projection: SpaceSessionContent | undefined;
   do {
     // oxlint-disable-next-line eslint/no-await-in-loop -- Each read waits for the edits the previous one overlapped.
     await waitForSpaceMutations(context.history);
     admitted = spaceMutationAdmissions(context.history);
     // oxlint-disable-next-line eslint/no-await-in-loop -- Reads are sequential by design: only the last may apply.
-    projection = await loadSpaceSessionProjection(spaceId);
+    projection = await fetchSessionProjection(spaceId, context.sessionRevision.value);
     if (generation !== context.runtime.openGeneration || context.activeSpaceId.value !== spaceId) return;
   } while (admitted !== spaceMutationAdmissions(context.history));
-  applyRefreshedProjection(context, projection);
+  if (projection) applyRefreshedProjection(context, projection);
 }
 
 function applyRefreshedProjection(context: SpaceSessionContext, projection: SpaceSessionContent) {
@@ -150,6 +159,8 @@ function applyRefreshedProjection(context: SpaceSessionContext, projection: Spac
   if (!isEqual(context.editSnapshot.value, projection.editSnapshot)) {
     context.editSnapshot.value = projection.editSnapshot;
   }
+  context.canvasViewState.value = projection.canvasViewState;
+  context.sessionRevision.value = projection.sessionRevision;
   if (context.thumbnailDirty && !wasThumbnailDirty) context.thumbnailDirty.value = false;
 }
 

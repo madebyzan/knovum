@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, useTemplateRef } from "vue";
+import { computed, provide, useTemplateRef, watch } from "vue";
 
 import { canvasDisplayZoomPercent } from "../../core/canvas-zoom";
 import { canvasPreviewPolicy } from "../../core/preview-policy";
@@ -25,8 +25,10 @@ const props = defineProps<{
   derivedOutputCountByNodeId: ReadonlyMap<string, number>;
   sourceUpdateCountByNodeId: ReadonlyMap<string, number>;
   zoom: number;
+  panning?: boolean;
 }>();
 const world = useTemplateRef<HTMLElement>("world");
+const compositing = computed(() => Boolean(props.panning));
 provide(
   canvasPreviewZoomKey,
   computed(() => props.zoom),
@@ -44,7 +46,16 @@ const highlightedNodeIds = computed(() => {
 function nodeOpacity(nodeId: string) {
   return canvasFocusNodeOpacity(nodeId, props.focusNodeIds, highlightedNodeIds.value);
 }
-useCameraStyle(props.camera, world, worldTransform);
+useCameraStyle(props.camera, world, (camera) => worldTransform(camera, compositing.value), compositing);
+watch(
+  [world, compositing],
+  ([target, active]) => {
+    if (!target) return;
+    if (active) target.dataset.canvasPanning = "";
+    else delete target.dataset.canvasPanning;
+  },
+  { flush: "post", immediate: true },
+);
 </script>
 
 <template>
@@ -78,3 +89,9 @@ useCameraStyle(props.camera, world, worldTransform);
     </div>
   </div>
 </template>
+
+<style scoped>
+[data-canvas-panning] :deep(.canvas-node-surface) {
+  box-shadow: none;
+}
+</style>

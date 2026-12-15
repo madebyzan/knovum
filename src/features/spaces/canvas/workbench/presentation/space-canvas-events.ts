@@ -8,6 +8,7 @@ import {
 } from "../../../model/structure/structure-queries";
 import type { createCanvasSelectionActions } from "../../../session/actions/canvas-selection-actions";
 import {
+  emitCanvasViewportFrame,
   updateCanvasSelectionProjection,
   updateCanvasViewportProjection,
 } from "../../../session/canvas/editor-session";
@@ -96,6 +97,7 @@ export function createSpaceCanvasEvents(options: SpaceCanvasEventOptions): Canva
       );
       if (!sameGroupScopePath(store.groupScopePath, next)) store.groupScopePath = next;
     },
+    onViewportFrame: emitCanvasViewportFrame,
     onViewportChange: updateCanvasViewportProjection,
   };
 }

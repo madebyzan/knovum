@@ -112,6 +112,7 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         crate::spaces::derivation::image_layers::ImageLayersModels::export_all,
         crate::spaces::package::SpacePackageProgress::export_all,
         crate::spaces::queries::session::SpaceSessionProjection::export_all,
+        crate::spaces::queries::session::SpaceSessionProjectionOutcome::export_all,
         crate::spaces::actions::canvas::StartSpaceActionRequest::export_all,
         crate::spaces::speech_studio::project_config::AudiobookRoleBinding::export_all,
         crate::spaces::speech_studio::project_config::AudiobookOutputConfig::export_all,

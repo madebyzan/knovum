@@ -7,7 +7,7 @@ import { defineComponent, effectScope, shallowRef, useTemplateRef } from "vue";
 import { useTestAnimationFrames } from "../../__tests__/support/animation-frames";
 import { createCanvasCamera } from "../canvas-camera";
 import { useCameraStage } from "../use-camera-stage";
-import { useCameraStyle } from "../use-camera-style";
+import { useCameraStyle, worldTransform } from "../use-camera-style";
 
 /** Konva stages need a real 2D context, so the projection is verified against the stage contract. */
 function stageDouble(layerCount: number) {
@@ -127,6 +127,46 @@ describe("camera projection", () => {
     await wrapper.vm.$nextTick();
     expect(wrapper.element.getAttribute("style")).toContain("translate(-300px, 25px)");
     expect(renders).toBe(1);
+    wrapper.unmount();
+  });
+
+  it("skips unchanged CSS declarations during pan and toggles GPU compositing on pan settle", async () => {
+    const camera = createCanvasCamera({ x: 0, y: 0, zoom: 0.72 });
+    const panning = shallowRef(false);
+    const setPropertyCalls: string[] = [];
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          const world = useTemplateRef<HTMLElement>("world");
+          useCameraStyle(camera, world, (value) => worldTransform(value, panning.value), panning);
+          return {};
+        },
+        template: `<div ref="world" />`,
+      }),
+    );
+    await wrapper.vm.$nextTick();
+    const element = wrapper.element as HTMLElement;
+    const originalSetProperty = element.style.setProperty.bind(element.style);
+    vi.spyOn(element.style, "setProperty").mockImplementation((property, value) => {
+      setPropertyCalls.push(property);
+      originalSetProperty(property, value);
+    });
+
+    panning.value = true;
+    await wrapper.vm.$nextTick();
+    expect(element.style.willChange).toBe("transform");
+    expect(element.style.transform).toContain("translate3d(");
+
+    setPropertyCalls.length = 0;
+    camera.set({ x: -120, y: -40, zoom: 0.72 });
+    runFrames();
+    expect(setPropertyCalls).toEqual(["transform"]);
+
+    panning.value = false;
+    await wrapper.vm.$nextTick();
+    expect(element.style.willChange).toBe("");
+    expect(element.style.transform).toContain("translate(");
+    expect(element.style.transform).not.toContain("translate3d(");
     wrapper.unmount();
   });
 });

@@ -26,7 +26,7 @@ describe("content admission", () => {
   beforeEach(() => (frames = useTestAnimationFrames()));
   afterEach(() => vi.unstubAllGlobals());
 
-  it("spreads mounting across frames while the camera moves and flushes once it settles", async () => {
+  it("freezes DOM mounting while the camera moves and drains in budgeted frames once settled", async () => {
     const camera = createCanvasCamera({ x: 0, y: 0, zoom: 1 });
     const target = shallowRef<ReadonlySet<string>>(ids(2));
     const scope = effectScope();
@@ -36,18 +36,25 @@ describe("content admission", () => {
 
       camera.set({ x: 100, y: 0, zoom: 1 });
       frames.run();
-      target.value = ids(40);
+      target.value = ids(14);
       await nextTick();
       expect(admitted.value).toEqual(ids(2));
 
-      for (const [index, x] of [200, 300].entries()) {
+      // Moving camera continues to hold DOM mounts frozen so pan frames stay free of Vue mounts.
+      for (const x of [200, 300]) {
         camera.set({ x, y: 0, zoom: 1 });
         frames.run();
-        expect(admitted.value.size).toBe(2 + CONTENT_MOUNT_BUDGET * (index + 1));
+        expect(admitted.value).toEqual(ids(2));
       }
 
+      // Settling admits the first chunk immediately and drains the remaining backlog per frame.
       camera.settle();
-      expect(admitted.value).toEqual(ids(40));
+      expect(admitted.value.size).toBe(2 + CONTENT_MOUNT_BUDGET);
+      while (admitted.value.size < 14) {
+        frames.run();
+      }
+      expect(admitted.value).toEqual(ids(14));
+      frames.run();
       expect(frames.pending.size).toBe(0);
     } finally {
       scope.stop();

@@ -1,7 +1,7 @@
-import { useMutationObserver } from "@vueuse/core";
 import type { MarkdownIt } from "markdown-it";
-import { onScopeDispose, shallowRef, toValue, watchEffect, type MaybeRefOrGetter } from "vue";
+import { onScopeDispose, shallowRef, toValue, watch, watchEffect, type MaybeRefOrGetter } from "vue";
 
+import { useDocumentTheme } from "../dom/use-document-theme";
 import {
   createMarkdownRenderer,
   type MarkdownCitations,
@@ -60,14 +60,12 @@ export function useMarkdownPaint(
     hasMermaid.value = false;
   }
 
-  useMutationObserver(
-    () => (hasMermaid.value ? document.documentElement : null),
-    () => {
-      const element = toValue(root);
-      if (element) void hydrateRichPreviewContainer(element);
-    },
-    { attributes: true, attributeFilter: ["data-theme"] },
-  );
+  const { theme } = useDocumentTheme();
+  watch(theme, () => {
+    if (!hasMermaid.value) return;
+    const element = toValue(root);
+    if (element) void hydrateRichPreviewContainer(element);
+  });
 
   function paint(element: HTMLElement, frame: MarkdownFrame, unclosedFence: boolean) {
     if (frame.restarted) clear(element);

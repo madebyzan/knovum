@@ -20,6 +20,14 @@ const views = new Map<string, CanvasViewport | null>();
 let writes = Promise.resolve();
 
 export const canvasViewStateOperations = {
+  peek(spaceId: string): { known: true; view: CanvasViewport | null } | { known: false } {
+    if (!views.has(spaceId)) return { known: false };
+    return { known: true, view: views.get(spaceId)! };
+  },
+  seed(spaceId: string, view: CanvasViewport | null | undefined) {
+    if (view === undefined || views.has(spaceId)) return;
+    views.set(spaceId, view === null ? null : canvasViewStateSchema.parse(view));
+  },
   async load(spaceId: string): Promise<CanvasViewport | null> {
     if (views.has(spaceId)) return views.get(spaceId)!;
     const source = await invokeCommand<CanvasViewport | null>("plugin:spaces|load_canvas_view_state", {

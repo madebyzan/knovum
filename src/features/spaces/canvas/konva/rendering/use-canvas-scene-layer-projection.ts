@@ -28,7 +28,10 @@ export function useCanvasSceneLayerProjection(props: CanvasSceneLayerProjectionI
   const selectedFrames = computed(() => selectedNodes.value.map(({ layout }) => layout.frame));
   return {
     visibleRelations: canonicalVisibleRelations,
-    visibleContentNodes: computed(() => sceneNodesInPaintOrder(props.scene, props.visibleNodeIds)),
+    // Mount Konva proxy shapes only for selected nodes (required by CanvasSelectionTransformer and
+    // transform gesture capture). Unselected nodes are hit-tested directly via the RBush index,
+    // keeping Konva interaction node count O(|selected|) even with 10,000 visible nodes.
+    visibleContentNodes: selectedNodes,
     connectorNode: computed(() => {
       if (props.selectedNodeIds.size !== 1) return undefined;
       return selectedNodes.value.find(({ interaction }) => interaction.connectable);
@@ -38,11 +41,12 @@ export function useCanvasSceneLayerProjection(props: CanvasSceneLayerProjectionI
         ? props.scene.nodesById.get(props.connectorDraft.target.nodeId)
         : undefined,
     ),
-    resizeSnapFrames: computed(() =>
-      props.scene.nodes
+    resizeSnapFrames: computed(() => {
+      if (props.selectedNodeIds.size === 0) return [];
+      return props.scene.nodes
         .filter(({ node }) => !props.selectedNodeIds.has(node.id))
-        .map(({ layout }) => layout.frame),
-    ),
+        .map(({ layout }) => layout.frame);
+    }),
     selectedFrames,
   };
 }

@@ -3,6 +3,7 @@ import { shallowRef } from "vue";
 
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
 import { registerSpaceSessionParticipant } from "../../../session/session-participants";
+import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import { projectStructureCanvasDocument } from "../../core/document/structure-canvas-document";
 import type { CanvasDocumentV1 } from "../../core/schema/document";
 import { canvasViewStateOperations } from "../persistence/canvas-view-state";
@@ -13,6 +14,7 @@ interface CanvasDocumentSessionOptions {
   spaceId(): string;
   persistence(): "draft" | "persisted";
   ensurePersisted(): Promise<void>;
+  initialViewState?: () => CanvasViewport | null | undefined;
 }
 
 /** Keeps only an ephemeral Konva adapter document. Structure/Layout and camera persist separately. */
@@ -33,8 +35,16 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
     // The view store records a pending camera at once, so starting never waits for its write.
     void flushView().catch(options.reportError);
     const currentGeneration = ++generation;
-    const storedView =
-      options.persistence() === "persisted" ? await canvasViewStateOperations.load(options.spaceId()) : null;
+    const id = options.spaceId();
+    const persisted = options.persistence() === "persisted";
+    if (persisted) canvasViewStateOperations.seed(id, options.initialViewState?.());
+    const cached = persisted ? canvasViewStateOperations.peek(id) : { known: true as const, view: null };
+    if (cached.known) {
+      document.value = projectStructureCanvasDocument(options.snapshot(), cached.view ?? undefined);
+      surfaceKey.value += 1;
+      return;
+    }
+    const storedView = await canvasViewStateOperations.load(id);
     if (currentGeneration !== generation) return;
     document.value = projectStructureCanvasDocument(options.snapshot(), storedView ?? undefined);
     surfaceKey.value += 1;

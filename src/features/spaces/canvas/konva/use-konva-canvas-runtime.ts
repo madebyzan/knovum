@@ -79,7 +79,9 @@ export function useKonvaCanvasRuntime(
   const visibility = useSceneVisibility({
     activeNodeId: interactiveNodeId,
     camera: viewport.camera,
+    contentSize: viewport.size,
     nodeIds: selection.nodeIds,
+    renderingEnabled: () => props.renderingEnabled,
     sectionIds: selection.structureNodeIds,
     sections: computed(() => projections.structureScene.value.sections),
     relationIds: selection.relationIds,
@@ -87,12 +89,28 @@ export function useKonvaCanvasRuntime(
     scene: projections.scene,
     size: viewport.surface,
   });
+  let onNodeDragBegin: (() => void) | undefined;
+  const nodeDrag = useStructureDragAutoPan({
+    gestures: structureGestures,
+    viewport,
+    onBegin: () => onNodeDragBegin?.(),
+    snapshot: () => props.sceneInput.editSnapshot,
+  });
   const pointer = usePointerInteractions({
+    activateNode,
     cancelActiveGesture: () => {
       nodeDrag.cancel();
       return cancelGesture();
     },
+    hitTestNode: visibility.hitTestNode,
     host,
+    isNodeMovable: (nodeId) => Boolean(projections.scene.value.nodesById.get(nodeId)?.interaction.movable),
+    pointerNodeDrag: {
+      begin: nodeDrag.beginNodePointer,
+      move: nodeDrag.movePointer,
+      end: nodeDrag.end,
+      cancel: nodeDrag.cancel,
+    },
     selection,
     viewport,
     tool: computed(() => props.tool),
@@ -100,12 +118,12 @@ export function useKonvaCanvasRuntime(
     createTextNode,
     createSection: props.events.onCreateSection,
   });
-  const contextMenu = createCanvasContextMenu({ host, selection, stage });
-  const nodeDrag = useStructureDragAutoPan({
-    gestures: structureGestures,
-    viewport,
-    onBegin: pointer.markSelectionDragged,
-    snapshot: () => props.sceneInput.editSnapshot,
+  onNodeDragBegin = pointer.markSelectionDragged;
+  const contextMenu = createCanvasContextMenu({
+    hitTestNode: visibility.hitTestNode,
+    host,
+    selection,
+    stage,
   });
   const connectors = useConnectorCreation({
     createRelation: props.events.onCreateRelation,

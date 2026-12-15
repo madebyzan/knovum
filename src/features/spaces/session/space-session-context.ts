@@ -1,5 +1,6 @@
 import type { Ref } from "vue";
 
+import type { CanvasViewport } from "../canvas/core/contracts/canvas-editor-port";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceRelation } from "../model/relations/relation";
 import type { SpaceScene } from "../model/scenes/scene";
@@ -20,6 +21,8 @@ export interface SpaceSessionContext extends SpaceWorkbenchTabState, SpaceViewRe
   editSnapshot: Ref<SpaceEditSnapshot>;
   scenes: Ref<SpaceScene[]>;
   relations: Ref<SpaceRelation[]>;
+  canvasViewState: Ref<CanvasViewport | null | undefined>;
+  sessionRevision: Ref<string | undefined>;
   ready: Ref<boolean>;
   loading: Ref<boolean>;
   thumbnailDirty?: Ref<boolean>;

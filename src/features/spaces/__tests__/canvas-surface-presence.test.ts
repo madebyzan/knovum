@@ -43,7 +43,11 @@ it("treats a Section-only canvas as populated and suspends hidden canvas input",
   );
   const wrapper = shallowMount(SpaceCanvas, {
     props: { renderingEnabled: true },
-    global: { plugins: [pinia, i18n], provide: { [workspaceRightSidebarKey as symbol]: { open: () => {} } } },
+    global: {
+      plugins: [pinia, i18n],
+      provide: { [workspaceRightSidebarKey as symbol]: { open: () => {} } },
+      stubs: { SpaceCanvasSlot: false },
+    },
   });
   onTestFinished(() => wrapper.unmount());
   const host = wrapper.findComponent(CanvasSurfaceHost);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { provide, useTemplateRef } from "vue";
+import { computed, provide, useTemplateRef } from "vue";
 
 import { isScrollableTarget } from "../../../../../shared/dom/scrollable-target";
 import { canvasOverlayCameraKey } from "../canvas-overlay-camera";
@@ -17,9 +17,11 @@ const props = defineProps<{
   camera: CanvasCamera;
   renderingEnabled: boolean;
   stageContent: HTMLElement | undefined;
+  panning?: boolean;
 }>();
 const world = useTemplateRef<HTMLElement>("world");
-useCameraStyle(props.camera, world, worldTransform);
+const compositing = computed(() => Boolean(props.panning));
+useCameraStyle(props.camera, world, (camera) => worldTransform(camera, compositing.value), compositing);
 provide(canvasOverlayCameraKey, {
   get: () => props.camera.get(),
   observeFrames: (observer) => props.camera.observeFrames(observer),

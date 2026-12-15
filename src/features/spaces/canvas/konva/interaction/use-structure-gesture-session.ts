@@ -83,7 +83,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     }
   }
 
-  function capture(structureNodeId: string, target: Konva.Node, kind: CanvasDirectManipulation) {
+  function capture(structureNodeId: string, target: Konva.Node | undefined, kind: CanvasDirectManipulation) {
     if (committing) return undefined;
     const captured = captureStructureGesture({
       id: structureNodeId,
@@ -103,8 +103,13 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     grabOffset = { x: point.x - target.x(), y: point.y - target.y() };
   }
 
+  function beginPointerMove(structureNodeId: string, startWorldPoint: CanvasPoint) {
+    active = capture(structureNodeId, undefined, "drag");
+    grabOffset = { ...startWorldPoint };
+  }
+
   function move() {
-    if (!active) return;
+    if (!active?.target) return;
     const point = active.target.getParent()!.getRelativePointerPosition()!;
     const delta = {
       x: point.x - grabOffset!.x - active.origin.x,
@@ -112,6 +117,16 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     };
     const snapped = active.snap(delta, options.zoom());
     active.target.position({ x: active.origin.x + snapped.x, y: active.origin.y + snapped.y });
+    schedulePreview(
+      { kind: "structure.move", rootIds: active.roots, delta: { x: snapped.x, y: snapped.y } },
+      { guides: snapped.guides, dropDelta: { x: snapped.x, y: snapped.y } },
+    );
+  }
+
+  function movePointerTo(worldPoint: CanvasPoint) {
+    if (!active || !grabOffset) return;
+    const delta = { x: worldPoint.x - grabOffset.x, y: worldPoint.y - grabOffset.y };
+    const snapped = active.snap(delta, options.zoom());
     schedulePreview(
       { kind: "structure.move", rootIds: active.roots, delta: { x: snapped.x, y: snapped.y } },
       { guides: snapped.guides, dropDelta: { x: snapped.x, y: snapped.y } },
@@ -169,7 +184,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     feedback.value = undefined;
     if (!final || !structureGestureChangesLayout(finished.snapshot, final)) {
       resizing?.cancel();
-      finished.target.position(finished.origin);
+      finished.target?.position(finished.origin);
       return clear();
     }
     committing = true;
@@ -183,7 +198,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
           : final;
       await options.execute(persisted);
     } catch (error) {
-      finished.target.position(finished.origin);
+      finished.target?.position(finished.origin);
       throw error;
     } finally {
       await nextTick();
@@ -208,8 +223,8 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     active = undefined;
     resizeGesture?.cancel();
     resizeGesture = undefined;
-    cancelled.target.stopDrag();
-    cancelled.target.position(cancelled.origin);
+    cancelled.target?.stopDrag();
+    cancelled.target?.position(cancelled.origin);
     feedback.value = undefined;
     clear();
     return true;
@@ -224,6 +239,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   onScopeDispose(cancel);
   return {
     beginMove,
+    beginPointerMove,
     beginResize,
     beginTransform,
     cancel,
@@ -231,6 +247,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     feedback,
     finish,
     move,
+    movePointerTo,
     nudge,
     resize,
     transform,

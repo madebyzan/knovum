@@ -12,6 +12,7 @@ import type {
 import type { SpaceRelation } from "../../../model/relations/relation";
 import type { SpacePersistenceState } from "../../../session/persistence-state";
 import type { CanvasHostEvents } from "../../core/contracts/canvas-editor";
+import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import type { CanvasNodeContentSlotProps, CanvasSceneInput } from "../../core/contracts/canvas-surface";
 import type { CanvasTool } from "../../core/contracts/canvas-tool";
 import KonvaCanvasSurface from "../KonvaCanvasSurface.vue";
@@ -32,6 +33,7 @@ const props = defineProps<{
   tool: CanvasTool;
   sceneInput: CanvasSceneInput;
   exchangeRelations: readonly SpaceRelation[];
+  initialViewState?: CanvasViewport | null | undefined;
   spaceId: string;
 }>();
 const emit = defineEmits<{ exchangeReady: [exchange: CanvasExchangePort] }>();
@@ -44,6 +46,7 @@ const session = useCanvasDocumentSession({
   snapshot: () => props.sceneInput.editSnapshot,
   persistence: () => props.persistence,
   ensurePersisted: () => props.ensurePersisted(),
+  initialViewState: () => props.initialViewState,
   reportError: props.events.onError,
   spaceId: () => props.spaceId,
 });
@@ -51,6 +54,9 @@ const surface = useTemplateRef<InstanceType<typeof KonvaCanvasSurface>>("surface
 
 const surfaceEvents: CanvasHostEvents = {
   ...props.events,
+  onViewportFrame(viewport) {
+    props.events.onViewportFrame?.(viewport);
+  },
   onViewportChange(viewport) {
     session.viewportChanged(viewport);
     props.events.onViewportChange(viewport);

@@ -44,6 +44,8 @@ export function switchSpaceSession(
         scenes: context.scenes.value,
         relations: context.relations.value,
         editSnapshot: context.editSnapshot.value,
+        canvasViewState: context.canvasViewState.value,
+        sessionRevision: context.sessionRevision.value,
       },
       view: captureSpaceViewSession(context),
       undoStack: context.history.undoStack,
@@ -60,6 +62,8 @@ export function switchSpaceSession(
   context.scenes.value = content.scenes;
   context.relations.value = content.relations;
   context.editSnapshot.value = content.editSnapshot;
+  context.canvasViewState.value = content.canvasViewState;
+  context.sessionRevision.value = content.sessionRevision;
   if (context.thumbnailDirty) context.thumbnailDirty.value = false;
   applySpaceViewSession(context, initialView ?? next?.view ?? defaultSpaceViewSession());
 }

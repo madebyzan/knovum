@@ -47,8 +47,17 @@ export async function restoreWorkbench(
     context.spaces.value.filter(({ archivedAt }) => archivedAt === null).map(({ id }) => id),
   );
   const candidates = (saved?.tabs ?? []).filter(({ spaceId }) => available.has(spaceId));
-  const contents = await loadSpaceContents([inbox.id, ...candidates.map(({ spaceId }) => spaceId)]);
-  const strip = reopenStrip(saved, candidates, contents, inbox.id);
+  const savedActive = saved && saved.activeIndex !== null ? saved.tabs[saved.activeIndex] : undefined;
+  const eagerSpaceIds = [
+    savedActive && available.has(savedActive.spaceId) ? savedActive.spaceId : inbox.id,
+    ...candidates.filter((candidate) => candidate.kind !== "space").map(({ spaceId }) => spaceId),
+  ];
+  const contents = await loadSpaceContents(eagerSpaceIds);
+  let strip = reopenStrip(saved, candidates, contents, inbox.id);
+  if (!contents.has(strip.active.spaceId)) {
+    contents.set(strip.active.spaceId, await loadSpaceSessionProjection(strip.active.spaceId));
+    strip = reopenStrip(saved, candidates, contents, inbox.id);
+  }
   await markSessionSpaceOpened(context, strip.active.spaceId);
   await transitionActiveSpaceSession(context, () => applyStrip(context, strip, contents, saved));
   recordWorkbenchNavigation(context, strip.active.id);
@@ -68,7 +77,7 @@ function reopenStrip(
 ): ReopenedStrip {
   const reopened = new Map<SavedWorkbenchTab, ReopenedTab>();
   for (const candidate of candidates) {
-    const entry = reopenTab(candidate, contents.get(candidate.spaceId)!);
+    const entry = reopenTab(candidate, contents.get(candidate.spaceId));
     if (entry) reopened.set(candidate, entry);
   }
   const restored = [...reopened.values()];
@@ -80,8 +89,12 @@ function reopenStrip(
   return { entries, active: (savedActive && reopened.get(savedActive)?.tab) ?? inboxEntry.tab };
 }
 
-function reopenTab(saved: SavedWorkbenchTab, content: SpaceSessionContent): ReopenedTab | undefined {
+function reopenTab(
+  saved: SavedWorkbenchTab,
+  content: SpaceSessionContent | undefined,
+): ReopenedTab | undefined {
   if (saved.kind === "space") return { tab: createSpaceCanvasTab(saved.spaceId) };
+  if (!content) return undefined;
   const node = content.nodes.find(({ id }) => id === saved.nodeId);
   if (!node || !acceptsEditorContent(saved.kind, node)) return undefined;
   return { tab: createSpaceEditorTab(saved.spaceId, saved.kind, saved.nodeId), node };
@@ -96,7 +109,8 @@ async function applyStrip(
   const tabs = entries.map(({ tab }) => tab);
   for (const spaceId of referencedSpaceIds(tabs)) {
     if (spaceId === active.spaceId) continue;
-    const content = contents.get(spaceId)!;
+    const content = contents.get(spaceId);
+    if (!content) continue;
     retainSpaceSession(
       context,
       spaceId,

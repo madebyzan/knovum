@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onScopeDispose, useId, useTemplateRef, watch } from "vue";
+import { computed, onScopeDispose, useId, useTemplateRef, watch } from "vue";
 
 import type { CanvasBackgroundPattern } from "../../../../../shared/contracts/generated/core/CanvasBackgroundPattern";
 import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
@@ -18,10 +18,15 @@ const props = defineProps<{
   surface: { height: number; width: number };
   zoom: number;
 }>();
+const svgElement = useTemplateRef<SVGSVGElement>("svgElement");
 const patternNode = useTemplateRef<SVGPatternElement>("patternNode");
 const dot = useTemplateRef<SVGCircleElement>("dot");
 const gridLines = useTemplateRef<SVGPathElement>("gridLines");
 const patternId = `canvas-grid-${useId()}`;
+
+const cellSpan = computed(() => Math.ceil(GRID_SPACING * props.zoom));
+const svgWidth = computed(() => props.surface.width + cellSpan.value);
+const svgHeight = computed(() => props.surface.height + cellSpan.value);
 
 /** Phase that keeps pattern intersections on every world multiple of the spacing, for any translation sign. */
 function phase(translation: number, cell: number, mode: VisiblePattern) {
@@ -29,12 +34,17 @@ function phase(translation: number, cell: number, mode: VisiblePattern) {
   return ((offset % cell) + cell) % cell;
 }
 
-function applyPhase(node: SVGPatternElement, camera: CanvasViewport, mode: VisiblePattern) {
+/**
+ * Translates the pre-rasterized SVG layer by one wrapped cell offset using a GPU compositor
+ * `translate3d` instead of mutating `<pattern patternTransform>` on every pan frame. Because the
+ * SVG is oversized by one cell on each axis, shifting by `[phase - cell, phase)` covers the entire
+ * stage surface with subpixel precision and zero SVG re-rasterization while panning.
+ */
+function applyPhase(svg: SVGSVGElement, camera: CanvasViewport, mode: VisiblePattern) {
   const cell = GRID_SPACING * camera.zoom;
-  node.setAttribute(
-    "patternTransform",
-    `translate(${phase(camera.x, cell, mode)} ${phase(camera.y, cell, mode)})`,
-  );
+  const x = phase(camera.x, cell, mode) - cell;
+  const y = phase(camera.y, cell, mode) - cell;
+  svg.style.transform = `translate3d(${x}px, ${y}px, 0)`;
 }
 
 /** The cell follows the zoom while dot radius and line stroke stay constant in screen pixels. */
@@ -48,33 +58,31 @@ function applyCell(node: SVGPatternElement, camera: CanvasViewport, mode: Visibl
   } else if (mode === "grid" && gridLines.value) {
     gridLines.value.setAttribute("d", `M ${cell} 0 L 0 0 0 ${cell}`);
   }
-  applyPhase(node, camera, mode);
+  if (svgElement.value) applyPhase(svgElement.value, camera, mode);
 }
 
 watch(
-  [patternNode, dot, gridLines, () => props.zoom, () => props.pattern],
-  ([node]) => node && applyCell(node, props.camera.get(), props.pattern),
+  [svgElement, patternNode, dot, gridLines, () => props.zoom, () => props.pattern],
+  ([svg, node]) => {
+    if (node) applyCell(node, props.camera.get(), props.pattern);
+    else if (svg) applyPhase(svg, props.camera.get(), props.pattern);
+  },
   { flush: "post", immediate: true },
 );
-/**
- * The background pattern is an SVG pattern, written imperatively per camera frame like every other
- * camera-anchored surface. A CSS gradient cannot hold this role: the engine pixel-snaps background
- * geometry, making it jitter against subpixel-rendered nodes. A pattern transform interpolates in
- * floating point and rasterizes one tile on its own compositor layer.
- */
 onScopeDispose(
   props.camera.observeFrames(
-    (camera) => patternNode.value && applyPhase(patternNode.value, camera, props.pattern),
+    (camera) => svgElement.value && applyPhase(svgElement.value, camera, props.pattern),
   ),
 );
 </script>
 
 <template>
   <svg
+    ref="svgElement"
     aria-hidden="true"
     class="pointer-events-none absolute top-0 left-0 z-0 will-change-transform"
-    :width="surface.width"
-    :height="surface.height"
+    :width="svgWidth"
+    :height="svgHeight"
   >
     <defs>
       <pattern :id="patternId" ref="patternNode" patternUnits="userSpaceOnUse" width="25" height="25">

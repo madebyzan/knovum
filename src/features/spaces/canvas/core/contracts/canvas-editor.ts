@@ -39,5 +39,6 @@ export interface CanvasHostEvents {
   onMutationPendingChange(pending: boolean): void;
   onReady(editor: CanvasEditorPort): void;
   onSelectionChange(selection: CanvasSelectionSnapshot): void;
+  onViewportFrame?(viewport: CanvasViewport): void;
   onViewportChange(viewport: CanvasViewport): void;
 }

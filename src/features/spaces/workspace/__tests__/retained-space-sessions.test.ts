@@ -12,7 +12,7 @@ import { findSpaceCanvasTab } from "../../session/workbench-tab";
 import { beginSpaceMutation } from "../../structure/history/mutation-barrier";
 
 const repository = vi.hoisted(() => ({
-  load: vi.fn<(spaceId: string) => Promise<SpaceSessionContent>>(),
+  load: vi.fn<(spaceId: string, knownRevision?: string) => Promise<SpaceSessionContent | undefined>>(),
 }));
 vi.mock("../../session/space-projection", () => ({ loadSpaceSessionProjection: repository.load }));
 vi.mock("../../session/space-operations", () => ({
@@ -141,4 +141,27 @@ it("preserves per-Space group scope, active scene, outline expansion, and reader
   expect(context.readerWidth.value).toBe(54);
   expect(context.readerFocusMode.value).toBe(true);
   expect(context.backgroundPattern.value).toBe("grid");
+});
+
+it("short-circuits background revalidation when the backend reports an unchanged sessionRevision", async () => {
+  const context = createTestSessionContext({
+    spaces: [createTestSpace(), createTestSpace({ id: "research", kind: "space", title: "Research" })],
+  });
+  const researchContent = { ...content("research-note"), sessionRevision: "v1:rev-42" };
+  repository.load.mockResolvedValueOnce(researchContent);
+  await openSpace(context, "research");
+  repository.load.mockResolvedValueOnce(content("inbox-note"));
+  await openSpace(context, "inbox");
+  await vi.advanceTimersByTimeAsync(250);
+  await flushPromises();
+  repository.load.mockReset();
+
+  const existingNodes = context.runtime.retained.get("research")!.content.nodes;
+  repository.load.mockResolvedValueOnce(undefined);
+  await openSpace(context, "research");
+  await vi.advanceTimersByTimeAsync(250);
+  await flushPromises();
+
+  expect(repository.load).toHaveBeenCalledExactlyOnceWith("research", "v1:rev-42");
+  expect(context.nodes.value).toBe(existingNodes);
 });

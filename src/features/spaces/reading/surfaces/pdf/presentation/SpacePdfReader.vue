@@ -59,7 +59,10 @@ const lifecycle = usePdfReaderLifecycle({
   onPageChange: (page) => emit("pageChange", page),
   onPageRendered(page) {
     pdfAnnotations.syncPage(page);
-    sanitizeCitationLinkElements(viewer.value);
+  },
+  onAnnotationLayerRendered(page) {
+    const pageElement = viewer.value?.querySelector<HTMLElement>(`.page[data-page-number="${page}"]`);
+    sanitizeCitationLinkElements(pageElement ?? null);
   },
 });
 

@@ -29,6 +29,7 @@ export interface PdfLifecycleOptions {
   getViewState?: () => PdfReaderViewState | undefined;
   onPageChange: (page: number) => void;
   onPageRendered: (page: number) => void;
+  onAnnotationLayerRendered?: (page: number) => void;
 }
 
 /** Owns the pdf.js session lifecycle, area cropping, and view/outline/search state. */
@@ -89,6 +90,9 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
         },
         onPageRendered(page) {
           if (token === activeToken) options.onPageRendered(page);
+        },
+        onAnnotationLayerRendered(page) {
+          if (token === activeToken) options.onAnnotationLayerRendered?.(page);
         },
         onScaleChange(percent) {
           if (token === activeToken) scalePercent.value = percent;

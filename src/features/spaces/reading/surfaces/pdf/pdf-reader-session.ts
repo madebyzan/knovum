@@ -86,7 +86,7 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     opening.onPageRendered?.(pageNumber),
   );
   eventBus.on("annotationlayerrendered", ({ pageNumber }: { pageNumber: number }) =>
-    opening.onPageRendered?.(pageNumber),
+    opening.onAnnotationLayerRendered?.(pageNumber),
   );
   eventBus.on("scalechanging", ({ scale: nextScale }: { scale: number }) =>
     opening.onScaleChange?.(Math.round(nextScale * 100)),

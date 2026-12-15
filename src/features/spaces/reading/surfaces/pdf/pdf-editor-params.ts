@@ -21,6 +21,7 @@ export interface PdfReaderOpening {
   initialViewState?: PdfReaderViewState | undefined;
   onPageChange: (page: number, pageCount: number) => void;
   onPageRendered?: (page: number) => void;
+  onAnnotationLayerRendered?: (page: number) => void;
   onScaleChange?: (percent: number) => void;
   onOutline?: (bookmarks: readonly PdfBookmark[]) => void;
   onMatches?: (matches: PdfSearchMatches) => void;

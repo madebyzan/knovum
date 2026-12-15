@@ -4,8 +4,6 @@ import { computed, provide, useTemplateRef, watch } from "vue";
 import { usePreferencesStore } from "../../../../../foundation/preferences/preferences-store";
 import { overlayScopeVisibleKey } from "../../../../../shared/contracts/overlay-scope-visibility";
 import { useCanvasGeneratorStore } from "../../../derivation/generators/generator-store";
-import SpaceCanvasGeneratorOverlay from "../../../derivation/generators/presentation/SpaceCanvasGeneratorOverlay.vue";
-import SpaceCanvasGenerators from "../../../derivation/generators/presentation/SpaceCanvasGenerators.vue";
 import { useSpaceCanvasImports } from "../../../ingestion/files/presentation/use-space-canvas-imports";
 import { useSourceUpdateCounts } from "../../../knowledge/use-source-updates";
 import { createCanvasSelectionActions } from "../../../session/actions/canvas-selection-actions";
@@ -19,14 +17,14 @@ import { useSpaceStore } from "../../../session/space-store";
 import type { CanvasSceneInput } from "../../core/contracts/canvas-surface";
 import { useCanvasToolStore } from "../../host/canvas-tool-store";
 import { useNodeOperationGate } from "../../host/use-node-operation-gate";
-import CanvasSurfaceHost from "../../konva/host/CanvasSurfaceHost.vue";
 import { createCanvasContentLayoutCoordinator } from "./canvas-content-layout-coordinator";
 import { createCanvasNodeContentPersistence } from "./canvas-node-content-persistence";
-import SpaceCanvasNodeContent from "./nodes/SpaceCanvasNodeContent.vue";
 import { createSpaceCanvasEvents } from "./space-canvas-events";
 import SpaceCanvasProductLayer from "./SpaceCanvasProductLayer.vue";
+import SpaceCanvasSlot from "./SpaceCanvasSlot.vue";
 import { useCanvasContentLayoutSession } from "./use-canvas-content-layout-session";
 import { useCanvasNavigationRequests } from "./use-canvas-navigation-requests";
+import { useCanvasSurfacePool } from "./use-canvas-surface-pool";
 import { useCanvasTextCreation } from "./use-canvas-text-creation";
 import { useSpaceCanvasLifecycle } from "./use-space-canvas-lifecycle";
 import { useVisibleCanvasContent } from "./use-visible-canvas-content";
@@ -120,6 +118,29 @@ const canvasEvents = createSpaceCanvasEvents({
   reportError: lifecycle.reportError,
   selection,
 });
+
+const liveSlotSnapshot = computed(() => ({
+  spaceId: spaceId.value,
+  sceneInput: sceneInput.value,
+  exchangeRelations: store.relations,
+  focusNodeIds: store.canvasFocusIds,
+  groupScopePath: store.groupScopePath,
+  backgroundPattern: store.backgroundPattern ?? preferences.canvas.backgroundPattern,
+  persistence: store.spacePersistence(spaceId.value),
+  hasCanvasObjects: hasCanvasObjects.value,
+  initialViewState: store.canvasViewState,
+  wikiLinkSnapshot: {
+    nodeById: store.nodeById,
+    uniqueNodeByTitleNorm: store.uniqueNodeByTitleNorm,
+    resolvedTitleSet: store.resolvedTitleSet,
+  },
+}));
+
+const surfacePool = useCanvasSurfacePool({
+  activeSpaceId: () => spaceId.value,
+  openTabs: () => store.tabs,
+  liveSnapshot: () => liveSlotSnapshot.value,
+});
 </script>
 
 <template>
@@ -140,42 +161,23 @@ const canvasEvents = createSpaceCanvasEvents({
     >
       <p class="max-w-md text-center text-body-lg">{{ lifecycle.error.value }}</p>
     </div>
-    <CanvasSurfaceHost
-      :key="spaceId"
-      :background="{ backgroundPattern: store.backgroundPattern ?? preferences.canvas.backgroundPattern }"
+    <SpaceCanvasSlot
+      v-for="slot in surfacePool.slots.value"
+      :key="slot.spaceId"
+      :slot="slot"
       :rendering-enabled="renderingEnabled"
-      :events="canvasEvents"
-      :persistence="store.spacePersistence(spaceId)"
-      :ensure-persisted="store.ensureActiveSpacePersisted"
-      :import-json-canvas="store.importJsonCanvas"
-      :focus-node-ids="store.canvasFocusIds"
-      :group-scope-path="store.groupScopePath"
       :interaction-enabled="renderingEnabled && !editorSession.transitioning.value"
-      :navigation-enabled="hasCanvasObjects"
       :can-commit-canvas-gestures="canCommitCanvasGestures"
       :tool="tools.tool"
-      :space-id="spaceId"
-      :scene-input="sceneInput"
-      :exchange-relations="store.relations"
-      @exchange-ready="lifecycle.attachExchange"
-    >
-      <template #node-content="{ interactive, layout, node, previewPolicy }">
-        <SpaceCanvasNodeContent
-          :layout="layout"
-          :node="node"
-          :preview-policy="previewPolicy"
-          :interactive="interactive"
-          :persist="persistNodeContent"
-          :fit-content-height="contentLayout.fit"
-        />
-      </template>
-      <template #world>
-        <SpaceCanvasGenerators />
-      </template>
-      <template #world-screen>
-        <SpaceCanvasGeneratorOverlay />
-      </template>
-    </CanvasSurfaceHost>
+      :base-events="canvasEvents"
+      :ensure-persisted="store.ensureActiveSpacePersisted"
+      :import-json-canvas="store.importJsonCanvas"
+      :persist-node-content="persistNodeContent"
+      :fit-content-height="contentLayout.fit"
+      @editor-ready="lifecycle.attachEditorForSpace"
+      @exchange-ready="lifecycle.attachExchangeForSpace"
+      @slot-unmounted="lifecycle.releaseSpace"
+    />
     <SpaceCanvasProductLayer
       v-if="renderingEnabled && editorSession.activeEditor.value && !editorSession.transitioning.value"
       :canvas-to-viewport-point="canvasToViewportPoint"

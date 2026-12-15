@@ -198,16 +198,16 @@ onMounted(() => void initialize());
             <div class="relative flex min-h-0 min-w-0 flex-1 flex-col">
               <SpaceCanvas :rendering-enabled="canvasVisible" />
             </div>
-            <div
-              v-if="switchingSpace"
-              class="absolute inset-0 z-30 grid place-items-center bg-surface-canvas/92"
-              role="status"
-              aria-live="polite"
-            >
-              <UiSpinner :label="t('common.loading')" size="md" class="text-fg-tertiary" />
-            </div>
           </SplitterPanel>
         </SplitterGroup>
+        <div
+          v-if="switchingSpace"
+          class="absolute inset-0 z-30 grid place-items-center bg-surface-canvas"
+          role="status"
+          aria-live="polite"
+        >
+          <UiSpinner :label="t('common.loading')" size="md" class="text-fg-tertiary" />
+        </div>
         <SpaceAudioRecordingDock
           v-if="store.audioRecordingTarget !== undefined"
           class="pointer-events-auto absolute bottom-3 left-1/2 z-50 -translate-x-1/2"

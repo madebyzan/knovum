@@ -13,9 +13,16 @@ vi.mock("@vueuse/core", () => ({
     }),
   }),
 }));
-vi.mock("../../../../../session/canvas/editor-session", () => ({
-  getCanvasEditorSession: () => ({ viewport: shallowRef({}) }),
-}));
+vi.mock("../../../../../session/canvas/editor-session", () => {
+  const viewport = shallowRef({});
+  return {
+    getCanvasEditorSession: () => ({
+      viewport,
+      getLiveViewport: () => viewport.value,
+      observeViewportFrames: () => () => undefined,
+    }),
+  };
+});
 vi.mock("../../../../host/presentation/use-surface-trigger-open", () => ({
   useSurfaceTriggerOpen: () => shallowRef(false),
 }));

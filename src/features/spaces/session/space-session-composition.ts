@@ -34,6 +34,8 @@ export function createSpaceSessionContext(
     backgroundPattern: state.backgroundPattern,
     scenes: state.scenes,
     relations: state.relations,
+    canvasViewState: state.canvasViewState,
+    sessionRevision: state.sessionRevision,
     ready: state.ready,
     loading: state.loading,
     thumbnailDirty: state.thumbnailDirty,

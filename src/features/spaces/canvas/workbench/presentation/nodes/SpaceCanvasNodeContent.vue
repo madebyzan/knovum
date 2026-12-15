@@ -58,10 +58,10 @@ const textPresentation = computed(() =>
 <template>
   <div class="relative size-full">
     <article
-      class="flex size-full min-h-0 flex-col text-fg-primary select-none"
+      class="canvas-node-surface flex size-full min-h-0 flex-col text-fg-primary select-none"
       :class="[
         // Crop handles deliberately protrude past the frame; clipping would cut them in half.
-        !isCropping && 'overflow-hidden',
+        !isCropping && 'overflow-hidden [contain:layout_style_paint]',
         isText
           ? 'bg-transparent'
           : isNote

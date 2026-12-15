@@ -27,26 +27,29 @@ async function mountGrid(zoom: number, patternMode: "dots" | "grid" = "dots") {
 }
 
 describe("canvas grid surface", () => {
-  it("spans the stage surface on its own layer, so a moving host edge only clips it", async () => {
+  it("spans the stage surface plus one wrap cell on its own GPU compositor layer", async () => {
     const { wrapper } = await mountGrid(1);
     const svg = wrapper.get("svg");
 
-    expect(svg.attributes("width")).toBe("1536");
-    expect(svg.attributes("height")).toBe("1024");
+    expect(svg.attributes("width")).toBe("1561");
+    expect(svg.attributes("height")).toBe("1049");
     expect(svg.classes()).toContain("will-change-transform");
     expect(svg.classes()).not.toContain("inset-0");
     wrapper.unmount();
   });
 
-  it("keeps dots on world multiples of the spacing as the camera moves", async () => {
+  it("keeps dots on world multiples via GPU transform without mutating patternTransform during pan", async () => {
     const { camera, pattern, wrapper } = await mountGrid(1);
-    expect(pattern.getAttribute("patternTransform")).toBe("translate(12.5 12.5)");
+    const svg = wrapper.get("svg").element as SVGSVGElement;
+    expect(svg.style.transform).toBe("translate3d(-12.5px, -12.5px, 0)");
+    expect(pattern.getAttribute("patternTransform")).toBeNull();
 
     camera.set({ x: 30, y: -5, zoom: 1 });
     camera.settle();
 
-    // 30 - 12.5 leaves 17.5 inside a cell of 25; -5 - 12.5 is negative and wraps to 7.5.
-    expect(pattern.getAttribute("patternTransform")).toBe("translate(17.5 7.5)");
+    // 30 - 12.5 leaves 17.5 inside a cell of 25 (-7.5 offset); -5 - 12.5 wraps to 7.5 (-17.5 offset).
+    expect(svg.style.transform).toBe("translate3d(-7.5px, -17.5px, 0)");
+    expect(pattern.getAttribute("patternTransform")).toBeNull();
     wrapper.unmount();
   });
 
@@ -66,13 +69,14 @@ describe("canvas grid surface", () => {
 
   it("renders world-aligned grid lines that scale cell geometry with zoom", async () => {
     const { camera, gridLines, pattern, wrapper } = await mountGrid(1, "grid");
+    const svg = wrapper.get("svg").element as SVGSVGElement;
     expect(gridLines?.getAttribute("stroke")).toBe("#123456");
     expect(gridLines?.getAttribute("d")).toBe("M 25 0 L 0 0 0 25");
-    expect(pattern.getAttribute("patternTransform")).toBe("translate(0 0)");
+    expect(svg.style.transform).toBe("translate3d(-25px, -25px, 0)");
 
     camera.set({ x: 30, y: -5, zoom: 1 });
     camera.settle();
-    expect(pattern.getAttribute("patternTransform")).toBe("translate(5 20)");
+    expect(svg.style.transform).toBe("translate3d(-20px, -5px, 0)");
 
     await wrapper.setProps({ camera: createCanvasCamera({ x: 0, y: 0, zoom: 2 }), zoom: 2 });
     expect(pattern.getAttribute("width")).toBe("50");
@@ -81,11 +85,12 @@ describe("canvas grid surface", () => {
   });
 
   it("detaches its camera frame observer when unmounted", async () => {
-    const { camera, pattern, wrapper } = await mountGrid(1);
+    const { camera, wrapper } = await mountGrid(1);
+    const svg = wrapper.get("svg").element as SVGSVGElement;
     wrapper.unmount();
 
     camera.set({ x: 40, y: 40, zoom: 1 });
     camera.settle();
-    expect(pattern.getAttribute("patternTransform")).toBe("translate(12.5 12.5)");
+    expect(svg.style.transform).toBe("translate3d(-12.5px, -12.5px, 0)");
   });
 });

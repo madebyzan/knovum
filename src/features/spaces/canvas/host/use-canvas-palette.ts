@@ -1,4 +1,4 @@
-import { useEventListener, useMutationObserver } from "@vueuse/core";
+import { createSharedComposable, useEventListener, useMutationObserver } from "@vueuse/core";
 import { shallowRef } from "vue";
 
 import type { CanvasNodeAppearance, CanvasRelationColor } from "../core/schema/document";
@@ -21,7 +21,7 @@ export interface CanvasPalette {
   relationByColor: Record<CanvasRelationColor, string>;
 }
 
-export function useCanvasPalette() {
+export const useCanvasPalette = createSharedComposable(() => {
   const palette = shallowRef(readPalette());
   const refresh = () => {
     palette.value = readPalette();
@@ -33,7 +33,7 @@ export function useCanvasPalette() {
   });
   useEventListener(globalThis.matchMedia("(prefers-contrast: more)"), "change", refresh);
   return palette;
-}
+});
 
 function readPalette(): CanvasPalette {
   const styles = getComputedStyle(document.documentElement);

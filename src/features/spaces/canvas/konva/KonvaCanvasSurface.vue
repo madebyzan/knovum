@@ -73,6 +73,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         height: runtime.viewport.surface.height,
       }"
       @pointerdown="interactionEnabled && canCommitCanvasGestures && runtime.pointer.pointerDown($event)"
+      @dblclick="interactionEnabled && canCommitCanvasGestures && runtime.pointer.doubleClick($event)"
       @pointermove="interactionEnabled && canCommitCanvasGestures && runtime.connectors.pointerMove($event)"
       @pointercancel="runtime.pointer.pointerCancel($event.evt)"
       @pointerup="interactionEnabled && canCommitCanvasGestures && runtime.connectors.pointerUp($event)"
@@ -152,6 +153,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         :derived-output-count-by-node-id="runtime.structure.derivedOutputCountByNodeId.value"
         :source-update-count-by-node-id="sceneInput.sourceUpdateCounts"
         :zoom="runtime.viewport.zoom.value"
+        :panning="runtime.viewport.panning.value"
       >
         <template #default="content">
           <slot name="node-content" v-bind="content" />
@@ -162,6 +164,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
       :camera="runtime.viewport.camera"
       :rendering-enabled="renderingEnabled"
       :stage-content="runtime.stage.value?.getContent()"
+      :panning="runtime.viewport.panning.value"
     >
       <slot name="world" />
       <template #screen>

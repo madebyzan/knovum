@@ -1,4 +1,4 @@
-import { useResizeObserver } from "@vueuse/core";
+import { useDebounceFn, useResizeObserver } from "@vueuse/core";
 import { clamp } from "es-toolkit";
 import { computed, nextTick, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
@@ -105,9 +105,11 @@ export function useDocxPreview(options: {
     }
   }
 
-  useResizeObserver(options.scroller, () => {
+  const debouncedFitToWidth = useDebounceFn(() => {
     if (!manualZoom.value && toValue(options.active)) fitToWidth();
-  });
+  }, 150);
+
+  useResizeObserver(options.scroller, debouncedFitToWidth);
 
   watch(
     [() => toValue(options.host), options.assetPath, () => toValue(options.active)],

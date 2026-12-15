@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Map as MapIcon, Minimize2 } from "@lucide/vue";
 import { useDevicePixelRatio } from "@vueuse/core";
-import { computed, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, onScopeDispose, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
@@ -9,6 +9,7 @@ import type { SpaceRelation } from "../../../model/relations/relation";
 import { SPACE_COMMAND_SHORTCUTS } from "../../../model/space-command-shortcuts";
 import { getCanvasEditorSession } from "../../../session/canvas/editor-session";
 import { useSpaceStore } from "../../../session/space-store";
+import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import { useCanvasPalette } from "../../host/use-canvas-palette";
 import { projectMinimapScene } from "../minimap-scene";
 import {
@@ -16,6 +17,7 @@ import {
   computeMinimapViewport,
   isPointInMinimapRect,
   MINIMAP_DIMENSIONS,
+  type MinimapViewportProjection,
 } from "../minimap-transform";
 import { resolveMinimapVisibility } from "../minimap-visibility";
 import { useMinimapCanvasPaint } from "./use-minimap-canvas-paint";
@@ -36,7 +38,10 @@ const palette = useCanvasPalette();
 const { pixelRatio } = useDevicePixelRatio();
 const canvasEl = useTemplateRef<HTMLCanvasElement>("canvasEl");
 const surface = useTemplateRef<HTMLElement>("surface");
+const viewportBoxEl = useTemplateRef<HTMLElement>("viewportBoxEl");
+const offscreenBeaconEl = useTemplateRef<HTMLElement>("offscreenBeaconEl");
 const hoveringViewport = shallowRef(false);
+let liveViewportProjection: MinimapViewportProjection | undefined;
 
 const scene = computed(() => {
   if (!props.navigationEnabled) return undefined;
@@ -79,36 +84,65 @@ const shellStyle = computed(() => ({
   height: `${visibility.value.showPanel ? MINIMAP_DIMENSIONS.height : COLLAPSED_SIZE_PX}px`,
 }));
 
-const viewportProjection = computed(() => {
-  if (!visibility.value.showPanel || !editorSession.viewport.value || !transform.value) return undefined;
-  return computeMinimapViewport(editorSession.viewport.value, props.hostSize, transform.value);
-});
+function setElementHidden(element: HTMLElement | null, hidden: boolean) {
+  if (element) element.style.display = hidden ? "none" : "";
+}
 
-const viewportBoxStyle = computed(() => {
-  const rect = viewportProjection.value?.rect;
-  if (!rect) return undefined;
-  return {
-    transform: `translate3d(${rect.left}px, ${rect.top}px, 0)`,
-    width: `${rect.width}px`,
-    height: `${rect.height}px`,
-  };
-});
+function positionViewportBox(box: HTMLElement | null, rect: MinimapViewportProjection["rect"] | undefined) {
+  setElementHidden(box, !rect);
+  if (!box || !rect) return;
+  box.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0)`;
+  box.style.width = `${rect.width}px`;
+  box.style.height = `${rect.height}px`;
+}
 
-const offscreenBeaconStyle = computed(() => {
-  const indicator = viewportProjection.value?.offscreenIndicator;
-  if (!indicator) return undefined;
-  return {
-    transform: `translate3d(${indicator.x}px, ${indicator.y}px, 0) translate(-50%, -50%)`,
-  };
-});
+function positionOffscreenBeacon(
+  beacon: HTMLElement | null,
+  indicator: MinimapViewportProjection["offscreenIndicator"],
+) {
+  setElementHidden(beacon, !indicator);
+  if (!beacon || !indicator) return;
+  beacon.style.transform = `translate3d(${indicator.x}px, ${indicator.y}px, 0) translate(-50%, -50%)`;
+}
+
+function applyViewportOverlay(viewport: CanvasViewport | undefined) {
+  const box = viewportBoxEl.value;
+  const beacon = offscreenBeaconEl.value;
+  if (!visibility.value.showPanel || !viewport || !transform.value) {
+    liveViewportProjection = undefined;
+    setElementHidden(box, true);
+    setElementHidden(beacon, true);
+    return;
+  }
+  const projection = computeMinimapViewport(viewport, props.hostSize, transform.value);
+  liveViewportProjection = projection;
+  const visibleRect = projection.intersectsMap ? projection.rect : undefined;
+  positionViewportBox(box, visibleRect);
+  positionOffscreenBeacon(beacon, visibleRect ? undefined : projection.offscreenIndicator);
+}
+
+watch(
+  [
+    viewportBoxEl,
+    offscreenBeaconEl,
+    () => visibility.value.showPanel,
+    transform,
+    () => props.hostSize.width,
+    () => props.hostSize.height,
+    () => editorSession.viewport.value,
+  ],
+  () => applyViewportOverlay(editorSession.getLiveViewport()),
+  { flush: "post", immediate: true },
+);
+onScopeDispose(editorSession.observeViewportFrames(applyViewportOverlay));
 
 const navigation = useMinimapNavigation({
   surface,
   editor: () => editorSession.activeEditor.value,
-  viewport: () => editorSession.viewport.value,
+  viewport: () => editorSession.getLiveViewport(),
   hostSize: () => props.hostSize,
   transform: () => transform.value,
-  viewportProjection: () => viewportProjection.value,
+  viewportProjection: () => liveViewportProjection,
 });
 
 useMinimapCanvasPaint({
@@ -122,9 +156,9 @@ useMinimapCanvasPaint({
 
 function updateHoverCursor(event: PointerEvent) {
   if (navigation.dragging.value) return;
-  const rect = viewportProjection.value?.rect;
+  const rect = liveViewportProjection?.rect;
   const element = surface.value;
-  if (!rect || !element || !viewportProjection.value?.intersectsMap) {
+  if (!rect || !element || !liveViewportProjection?.intersectsMap) {
     hoveringViewport.value = false;
     return;
   }
@@ -209,16 +243,16 @@ function toggle() {
           class="pointer-events-none block size-full"
         />
         <div
-          v-if="viewportProjection?.intersectsMap && viewportBoxStyle"
+          ref="viewportBoxEl"
           class="pointer-events-none absolute top-0 left-0 rounded-[3px] border-[1.5px] border-stroke-accent transition-colors duration-100 ease-standard will-change-transform"
           :class="navigation.dragging.value ? 'bg-surface-accent/18' : 'bg-surface-accent/10'"
-          :style="viewportBoxStyle"
+          style="display: none"
           :aria-label="t('spaces.canvas.minimap.viewport')"
         />
         <div
-          v-else-if="offscreenBeaconStyle"
+          ref="offscreenBeaconEl"
           class="pointer-events-none absolute top-0 left-0 size-2.5 rounded-full bg-surface-accent ring-2 ring-surface-canvas"
-          :style="offscreenBeaconStyle"
+          style="display: none"
           :aria-label="t('spaces.canvas.minimap.viewport')"
         />
         <div class="absolute top-1 right-1" @pointerdown.stop @dblclick.stop>

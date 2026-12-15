@@ -21,6 +21,16 @@ export function captureActiveCanvasThumbnail(state: SpaceState) {
   );
 }
 
+function waitForIdleThumbnailWindow(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof globalThis.requestIdleCallback === "function") {
+      globalThis.requestIdleCallback(() => resolve(), { timeout: 250 });
+      return;
+    }
+    setTimeout(resolve, 0);
+  });
+}
+
 async function persistActiveCanvasThumbnail(state: SpaceState) {
   const space = state.activeSpace.value;
   if (!space || !needsCapture(state, space)) return;
@@ -35,6 +45,9 @@ async function persistActiveCanvasThumbnail(state: SpaceState) {
   state.thumbnailDirty.value = false;
   let stagedPath: string | undefined;
   try {
+    // Yield off the tab-switch frame so offscreen Konva thumbnail rendering never competes with incoming paint.
+    await waitForIdleThumbnailWindow();
+    if (captureBySpaceId.get(space.id) !== capture) return;
     stagedPath = await saveCanvasThumbnailBlob(await editor.captureCanvasOverview());
     await publications(async () => {
       const current = state.spaces.value.find((candidate) => candidate.id === space.id);
