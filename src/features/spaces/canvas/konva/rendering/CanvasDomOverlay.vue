@@ -5,6 +5,7 @@ import { computed, onScopeDispose, provide, shallowRef, useTemplateRef, watch } 
 import { canvasDisplayZoomPercent } from "../../core/canvas-zoom";
 import { canvasPreviewPolicy } from "../../core/preview-policy";
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
+import type { CanvasDragTranslation } from "../interaction/drag-translation";
 import type { CanvasScene } from "../scene/canvas-scene";
 import { canvasFocusNodeOpacity } from "../scene/focus-dimming";
 import { canvasPreviewZoomKey } from "../viewport-zoom";
@@ -19,6 +20,7 @@ const props = defineProps<{
   interactionEnabled: boolean;
   renderingEnabled: boolean;
   layoutPreviewByNodeId: ReadonlyMap<string, CanvasNodeLayoutV1>;
+  dragTranslation?: CanvasDragTranslation | undefined;
   interactiveNodeId: string | undefined;
   visibleNodeIds: ReadonlySet<string>;
   focusNodeIds: ReadonlySet<string>;
@@ -82,6 +84,10 @@ const highlightedNodeIds = computed(() => {
 function nodeOpacity(nodeId: string) {
   return canvasFocusNodeOpacity(nodeId, props.focusNodeIds, highlightedNodeIds.value);
 }
+function dragOffsetFor(nodeId: string) {
+  const drag = props.dragTranslation;
+  return drag && drag.nodeIds.has(nodeId) ? { x: drag.dx, y: drag.dy } : undefined;
+}
 useCameraStyle(
   props.camera,
   world,
@@ -109,6 +115,7 @@ useCameraStyle(
         :interactive="interactiveNodeId === sceneNode.node.id"
         :scene-node="sceneNode"
         :layout-preview-by-node-id="layoutPreviewByNodeId"
+        :drag-offset="dragOffsetFor(sceneNode.node.id)"
         :selected="selectedNodeIds.has(sceneNode.node.id)"
         :opacity="nodeOpacity(sceneNode.node.id)"
         :derived-outputs="derivedOutputCountByNodeId.get(sceneNode.node.id) ?? 0"

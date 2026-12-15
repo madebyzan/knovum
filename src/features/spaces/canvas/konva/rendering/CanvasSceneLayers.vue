@@ -7,6 +7,7 @@ import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasGestureFeedback, CanvasSnapGuide } from "../interaction/canvas-snapping";
 import type { CanvasConnectorDraft } from "../interaction/connector-gesture-controller";
+import type { CanvasDragTranslation } from "../interaction/drag-translation";
 import type { CanvasScene, CanvasSceneRelation } from "../scene/canvas-scene";
 import type { CanvasConnectorSide } from "../scene/connector-geometry";
 import type { CanvasSelectionTransformPolicy } from "../selection/selection-transform-policy";
@@ -32,6 +33,7 @@ const props = defineProps<{
   renderingEnabled?: boolean;
   selectionChromeVisible: boolean;
   connectorDraft: CanvasConnectorDraft | undefined;
+  dragTranslation?: CanvasDragTranslation | undefined;
   feedback: CanvasGestureFeedback | undefined;
   palette: CanvasPalette;
   layoutPreviewByNodeId: ReadonlyMap<string, CanvasNodeLayoutV1>;
@@ -66,8 +68,11 @@ const emit = defineEmits<{
 const transformingSelection = shallowRef(false);
 const interactionLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("interactionLayer");
 const overviewLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("overviewLayer");
+const dragLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("dragLayer");
 useCanvasOverviewLayer({
   layer: computed(() => overviewLayer.value?.getNode()),
+  dragLayer: computed(() => dragLayer.value?.getNode()),
+  dragTranslation: () => props.dragTranslation,
   nodes: computed(() =>
     sceneNodesInPaintOrder(
       props.scene,
@@ -131,10 +136,11 @@ watch(interactionLayer, syncInteractionCanvas, { flush: "post" });
       @pointer-down="relayPointerDown"
     />
   </KonvaCanvasLayer>
-  <KonvaCanvasLayer :config="DRAG_LAYER_CONFIG" />
+  <KonvaCanvasLayer ref="dragLayer" :config="DRAG_LAYER_CONFIG" />
   <CanvasRelationsLayer
     :interactive="interactive"
     :connector-draft="connectorDraft"
+    :drag-translation="dragTranslation"
     :palette="palette"
     :relations="visibleRelations"
     :relation-preview-by-id="relationPreviewById"
@@ -153,6 +159,7 @@ watch(interactionLayer, syncInteractionCanvas, { flush: "post" });
       :palette="palette"
       :selected-frames="selectedFrames"
       :snap-frames="resizeSnapFrames"
+      :drag-translation="dragTranslation"
       :zoom="zoom"
       :stage="stage"
       @transform="emit('transform', $event)"

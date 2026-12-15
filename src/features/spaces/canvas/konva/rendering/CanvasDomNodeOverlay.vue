@@ -11,6 +11,7 @@ const props = defineProps<{
   interactive: boolean;
   sceneNode: CanvasSceneNode;
   layoutPreviewByNodeId: ReadonlyMap<string, CanvasNodeLayoutV1>;
+  dragOffset?: { x: number; y: number } | undefined;
   selected: boolean;
   opacity: number;
   /** Outputs derived from this node; selecting it draws their lineage instead. */
@@ -22,17 +23,21 @@ const effectiveLayout = computed(
   () => props.layoutPreviewByNodeId.get(props.sceneNode.node.id) ?? props.sceneNode.layout,
 );
 const effectiveFrame = computed(() => effectiveLayout.value.frame);
-const style = computed(() => ({
-  width: `${effectiveFrame.value.width}px`,
-  height: `${effectiveFrame.value.height}px`,
-  zIndex: props.sceneNode.paintOrder,
-  opacity: props.opacity,
-  transform:
-    effectiveFrame.value.rotation === 0
-      ? `translate(${effectiveFrame.value.x}px, ${effectiveFrame.value.y}px)`
-      : `translate(${effectiveFrame.value.x}px, ${effectiveFrame.value.y}px) rotate(${effectiveFrame.value.rotation}deg)`,
-  transformOrigin: "top left",
-}));
+const style = computed(() => {
+  const x = effectiveFrame.value.x + (props.dragOffset?.x ?? 0);
+  const y = effectiveFrame.value.y + (props.dragOffset?.y ?? 0);
+  return {
+    width: `${effectiveFrame.value.width}px`,
+    height: `${effectiveFrame.value.height}px`,
+    zIndex: props.sceneNode.paintOrder,
+    opacity: props.opacity,
+    transform:
+      effectiveFrame.value.rotation === 0
+        ? `translate(${x}px, ${y}px)`
+        : `translate(${x}px, ${y}px) rotate(${effectiveFrame.value.rotation}deg)`,
+    transformOrigin: "top left",
+  };
+});
 </script>
 
 <template>

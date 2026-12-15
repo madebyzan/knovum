@@ -3,6 +3,7 @@ import { computed, onScopeDispose, toValue, watch, type MaybeRefOrGetter } from 
 
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
+import type { CanvasDragTranslation } from "../interaction/drag-translation";
 import { canvasOverviewImageSource, CONTENT_IMAGE_EDGE, OVERVIEW_IMAGE_EDGE } from "../overview/assets";
 import { canvasOverviewLabelled } from "../overview/nodes";
 import {
@@ -30,6 +31,8 @@ const SETTLED_MAX_TILE_BAKES_PER_FRAME = 2;
 
 interface CanvasOverviewLayerOptions {
   layer: MaybeRefOrGetter<Konva.Layer | undefined>;
+  dragLayer?: MaybeRefOrGetter<Konva.Layer | undefined>;
+  dragTranslation?: MaybeRefOrGetter<CanvasDragTranslation | undefined>;
   nodes: MaybeRefOrGetter<readonly CanvasSceneNode[]>;
   scene?: MaybeRefOrGetter<CanvasScene>;
   contentNodeIds?: MaybeRefOrGetter<ReadonlySet<string>>;
@@ -49,9 +52,14 @@ interface CanvasOverviewLayerOptions {
  * Large scenes (`>= OVERVIEW_TILE_NODE_THRESHOLD`) bake static nodes into stable `1024x1024`
  * world-space tiles via `SpatialOverviewTileCache`, pausing new overview image decodes and
  * time-slicing tile bakes while actively panning so moving into dense clusters never stalls.
+ *
+ * During a `structure.move` drag (`dragTranslation`), moving nodes are lifted once onto `dragLayer`
+ * (or, when every node in the scene moves such as Select All, `overviewLayer` itself translates)
+ * so every pointermove frame is a single O(1) GPU layer position shift with zero tile rebakes.
  */
 export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   const groupPool = createOverviewGroupPool();
+  const dragGroupPool = createOverviewGroupPool();
   const tileCache = new SpatialOverviewTileCache();
   const sceneTileIndex = computed(() =>
     options.scene ? buildSceneTileIndex(toValue(options.scene).nodes) : undefined,
@@ -118,6 +126,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     tileNodes: readonly OverviewTileNode[];
     activeIds: Set<string>;
     activeGroupIds: ReadonlySet<string>;
+    excludedDragIds: ReadonlySet<string> | undefined;
     allowDecode: boolean;
     maxEdge: number;
     placeholder: boolean;
@@ -132,12 +141,16 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     const zoom = toValue(options.zoom);
     const maxBakes = params.allowDecode ? SETTLED_MAX_TILE_BAKES_PER_FRAME : PAN_MAX_TILE_BAKES_PER_FRAME;
     const tileIndex = sceneTileIndex.value;
+    const excludedIds = new Set([...(toValue(options.contentNodeIds) ?? []), ...params.activeGroupIds]);
+    if (params.excludedDragIds) {
+      for (const id of params.excludedDragIds) excludedIds.add(id);
+    }
     const outcome = tileIndex
       ? tileCache.syncTileBuckets(
           buildVisibleSceneTileBuckets({
             visibleNodes: params.nodes,
             tileIndex,
-            excludedIds: new Set([...(toValue(options.contentNodeIds) ?? []), ...params.activeGroupIds]),
+            excludedIds,
             placeholder: params.placeholder,
             domRequiredIds: params.domRequiredIds,
             focusIds: toValue(options.focusNodeIds),
@@ -154,6 +167,30 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     if (outcome.pendingBakes) scheduleBakeContinuation();
     else cancelBakeContinuation();
     return outcome.images;
+  }
+
+  function applyDragLayerOffsets(translation: CanvasDragTranslation | undefined) {
+    const overview = toValue(options.layer);
+    const drag = options.dragLayer ? toValue(options.dragLayer) : undefined;
+    const totalSceneNodes = options.scene ? toValue(options.scene).nodes.length : toValue(options.nodes).length;
+    const wholeSceneMoving =
+      translation !== undefined && totalSceneNodes > 0 && translation.nodeIds.size >= totalSceneNodes;
+    if (overview) {
+      const targetX = wholeSceneMoving ? translation.dx : 0;
+      const targetY = wholeSceneMoving ? translation.dy : 0;
+      if (overview.x() !== targetX || overview.y() !== targetY) {
+        overview.position({ x: targetX, y: targetY });
+        overview.batchDraw();
+      }
+    }
+    if (drag) {
+      const targetX = translation && !wholeSceneMoving ? translation.dx : 0;
+      const targetY = translation && !wholeSceneMoving ? translation.dy : 0;
+      if (drag.x() !== targetX || drag.y() !== targetY) {
+        drag.position({ x: targetX, y: targetY });
+        drag.batchDraw();
+      }
+    }
   }
 
   function update(layer: Konva.Layer) {
@@ -174,15 +211,39 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     const allowDecode = !toValue(options.panning);
     const totalSceneNodes = options.scene ? toValue(options.scene).nodes.length : nodes.length;
     const useTiles = totalSceneNodes >= OVERVIEW_TILE_NODE_THRESHOLD;
+    const drag = options.dragLayer ? toValue(options.dragLayer) : undefined;
+    const translation = options.dragTranslation ? toValue(options.dragTranslation) : undefined;
+    const wholeSceneMoving =
+      translation !== undefined && totalSceneNodes > 0 && translation.nodeIds.size >= totalSceneNodes;
+    const liftedDragIds =
+      drag && translation && !wholeSceneMoving && translation.nodeIds.size > 0
+        ? translation.nodeIds
+        : undefined;
+
     const activeIds = new Set<string>();
     const tileNodes: OverviewTileNode[] = [];
     const dynamicGroups: Konva.Group[] = [];
     const activeGroupIds = new Set<string>();
+    const liftedGroups: Konva.Group[] = [];
+    const liftedGroupIds = new Set<string>();
 
     for (const sceneNode of nodes) {
       const nodeId = sceneNode.node.id;
       const opacity = canvasFocusNodeOpacity(nodeId, focusIds, selectedIds);
       const nodePlaceholder = showsContent && !isCanvasRenderedPassiveNode(sceneNode, domRequiredIds);
+
+      if (liftedDragIds?.has(nodeId)) {
+        activeIds.add(nodeId);
+        const drawing = drawingOf(sceneNode, previews, nodePlaceholder);
+        const image = bitmaps.resolve(nodeId, drawing.source, { allowDecode, maxEdge });
+        const { frame } = drawing.sceneNode.layout;
+        const group = dragGroupPool.sync(nodeId, drawing, image);
+        group.setAttrs({ x: frame.x, y: frame.y, rotation: frame.rotation, opacity });
+        liftedGroups.push(group);
+        liftedGroupIds.add(nodeId);
+        continue;
+      }
+
       const isDynamic = !useTiles || previews.has(nodeId) || (focusIds.size > 0 && opacity === 1);
       if (!isDynamic) {
         if (!sceneTileIndex.value) {
@@ -210,20 +271,30 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       tileNodes,
       activeIds,
       activeGroupIds,
+      excludedDragIds: liftedDragIds,
       allowDecode,
       maxEdge,
       placeholder: showsContent,
       domRequiredIds,
     });
     groupPool.prune(activeGroupIds);
+    dragGroupPool.prune(liftedGroupIds);
     bitmaps.prune(activeIds);
     syncOverviewLayerChildren(layer, [...tileImages, ...dynamicGroups]);
+    if (drag) {
+      syncOverviewLayerChildren(drag, liftedGroups);
+      drag.batchDraw();
+    }
+    applyDragLayerOffsets(translation);
     layer.batchDraw();
   }
 
   watch(
     [
       () => toValue(options.layer),
+      () => (options.dragLayer ? toValue(options.dragLayer) : undefined),
+      // Only re-sync lifted drag nodes when the moving ID set changes (start/end of drag), never per (dx, dy) frame.
+      () => (options.dragTranslation ? toValue(options.dragTranslation)?.nodeIds : undefined),
       () => toValue(options.nodes),
       () => (options.scene ? toValue(options.scene) : undefined),
       () => (options.contentNodeIds ? toValue(options.contentNodeIds) : undefined),
@@ -240,6 +311,11 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     ],
     ([layer]) => layer && update(layer),
     { flush: "post", immediate: true },
+  );
+  watch(
+    () => (options.dragTranslation ? toValue(options.dragTranslation) : undefined),
+    (translation) => applyDragLayerOffsets(translation),
+    { flush: "sync" },
   );
   watch(
     () => (options.renderingEnabled === undefined ? true : toValue(options.renderingEnabled)),
@@ -259,6 +335,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     cancelBakeContinuation();
     tileCache.clear();
     groupPool.dispose();
+    dragGroupPool.dispose();
     bitmaps.dispose();
   });
 }

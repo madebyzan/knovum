@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import type { SpaceImagePayload } from "../../../model/nodes/node-payload";
+import type {
+  SpaceAudioPayload,
+  SpaceFilePayload,
+  SpaceImagePayload,
+  SpaceVideoPayload,
+  SpaceWebsitePayload,
+} from "../../../model/nodes/node-payload";
 import { createSpaceTextPayload } from "../../../model/tiptap-content";
 import { createSpaceNode } from "../../core/node";
 import {
@@ -55,7 +61,55 @@ describe("content-dom-policy", () => {
     expect(requiresDomContent(passiveImage, 1, new Set(), new Set(["img-1"]))).toBe(true);
   });
 
-  it("requires DOM when image has edits, comments, work, or is a non-image node", () => {
+  it("renders passive Tier 1 video, audio, file covers, and website hero cards on canvas", () => {
+    const video: SpaceVideoPayload = {
+      kind: "video",
+      title: "Clip",
+      assetPath: "assets/clip.mp4",
+      previewPath: "previews/clip.webp",
+      fileName: "clip.mp4",
+      sourceRevision: "rev-1",
+    };
+    expect(isCanvasRenderedPassiveNode(projectSingle(createSpaceNode(video, { x: 0, y: 0 }, "vid-1")))).toBe(
+      true,
+    );
+
+    const audio: SpaceAudioPayload = {
+      kind: "audio",
+      title: "Podcast",
+      assetPath: "assets/pod.mp3",
+      fileName: "pod.mp3",
+      sourceRevision: "rev-1",
+    };
+    expect(isCanvasRenderedPassiveNode(projectSingle(createSpaceNode(audio, { x: 0, y: 0 }, "aud-1")))).toBe(
+      true,
+    );
+
+    const pdfFile: SpaceFilePayload = {
+      kind: "file",
+      title: "Spec.pdf",
+      assetPath: "assets/spec.pdf",
+      previewPath: "previews/spec.png",
+      fileName: "spec.pdf",
+      sourceRevision: "rev-1",
+    };
+    expect(
+      isCanvasRenderedPassiveNode(projectSingle(createSpaceNode(pdfFile, { x: 0, y: 0 }, "file-1"))),
+    ).toBe(true);
+
+    const website: SpaceWebsitePayload = {
+      kind: "website",
+      title: "Knovum",
+      url: "https://knovum.dev",
+      previewImagePath: "previews/hero.webp",
+      metadataState: "ready",
+    };
+    expect(
+      isCanvasRenderedPassiveNode(projectSingle(createSpaceNode(website, { x: 0, y: 0 }, "web-1"))),
+    ).toBe(true);
+  });
+
+  it("requires DOM when image has edits, comments, work, or is a rich text/archive node", () => {
     const cropped = projectSingle(
       createSpaceNode(
         imagePayload({

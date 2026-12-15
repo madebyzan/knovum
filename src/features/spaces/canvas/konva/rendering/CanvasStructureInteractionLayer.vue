@@ -7,6 +7,7 @@ import type { VueKonvaRef } from "vue-konva/core";
 import type { SectionDropPreview } from "../../../structure/section-drop-reparent";
 import type { ProjectedGroup, ProjectedSection } from "../../core/document/structure-scene";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
+import type { CanvasDragTranslation } from "../interaction/drag-translation";
 import type { GroupHandleTransform } from "../interaction/group-handle-transform";
 import type { SectionResizeCorner } from "../interaction/structure-gesture-preview";
 import { canvasFocusSectionOpacity } from "../scene/focus-dimming";
@@ -29,6 +30,7 @@ const props = defineProps<{
   groupTransformEnabled: boolean;
   palette: CanvasPalette;
   sections: readonly ProjectedSection[];
+  dragTranslation?: CanvasDragTranslation | undefined;
   focusActive: boolean;
   litSectionIds: ReadonlySet<string>;
   selectedIds: ReadonlySet<string>;
@@ -52,9 +54,38 @@ const emit = defineEmits<{
   transformStart: [structureNodeId: string, event: Konva.KonvaEventObject<DragEvent>];
   transform: [transform: GroupHandleTransform];
 }>();
-const selectedGroups = computed(() =>
-  props.groups.filter(({ group, visible }) => visible && props.selectedIds.has(group.id)),
-);
+function translateBounds<T extends { left: number; top: number; right: number; bottom: number }>(
+  bounds: T,
+  dx: number,
+  dy: number,
+): T {
+  return {
+    ...bounds,
+    left: bounds.left + dx,
+    top: bounds.top + dy,
+    right: bounds.right + dx,
+    bottom: bounds.bottom + dy,
+  };
+}
+const effectiveSections = computed(() => {
+  const drag = props.dragTranslation;
+  if (!drag || (drag.dx === 0 && drag.dy === 0)) return props.sections;
+  return props.sections.map((section) =>
+    drag.structureNodeIds.has(section.section.id)
+      ? { ...section, bounds: translateBounds(section.bounds, drag.dx, drag.dy) }
+      : section,
+  );
+});
+const selectedGroups = computed(() => {
+  const drag = props.dragTranslation;
+  const visible = props.groups.filter(({ group, visible }) => visible && props.selectedIds.has(group.id));
+  if (!drag || (drag.dx === 0 && drag.dy === 0)) return visible;
+  return visible.map((group) =>
+    drag.structureNodeIds.has(group.group.id)
+      ? { ...group, bounds: translateBounds(group.bounds, drag.dx, drag.dy) }
+      : group,
+  );
+});
 const sectionLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("sectionLayer");
 const groupLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("groupLayer");
 
@@ -72,9 +103,9 @@ watch([sectionLayer, groupLayer], syncLayerOrder, { flush: "post" });
 </script>
 
 <template>
-  <KonvaLayer v-if="sections.length" ref="sectionLayer" :config="SECTION_INTERACTION_LAYER_CONFIG">
+  <KonvaLayer v-if="effectiveSections.length" ref="sectionLayer" :config="SECTION_INTERACTION_LAYER_CONFIG">
     <CanvasSectionChrome
-      v-for="section in sections"
+      v-for="section in effectiveSections"
       :key="section.section.id"
       :interactive="interactive"
       :palette="palette"

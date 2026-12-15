@@ -10,6 +10,7 @@ import { sectionDropMoveCommand } from "../../../structure/section-drop-reparent
 import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor-port";
 import type { CanvasDirectManipulation } from "./canvas-gesture-session";
 import type { CanvasGestureFeedback } from "./canvas-snapping";
+import { collectDragTranslationSets, type CanvasDragTranslation } from "./drag-translation";
 import type { GroupHandleTransform } from "./group-handle-transform";
 import { createSectionFrameGesture } from "./section-frame-gesture";
 import { captureStructureGesture } from "./structure-gesture-capture";
@@ -31,10 +32,16 @@ interface StructureGestureOptions {
   zoom(): number;
 }
 
+type CapturedStructureGesture = NonNullable<ReturnType<typeof captureStructureGesture>> & {
+  movingStructureIds: ReadonlySet<string>;
+  movingNodeIds: ReadonlySet<string>;
+};
+
 export function useStructureGestureSession(options: StructureGestureOptions) {
   const directManipulation = shallowRef<CanvasDirectManipulation>();
   const feedback = shallowRef<CanvasGestureFeedback>();
-  let active: ReturnType<typeof capture>;
+  const dragTranslation = shallowRef<CanvasDragTranslation>();
+  let active: CapturedStructureGesture | undefined;
   let command: StructureGestureCommand | undefined;
   let committing = false;
   let grabOffset: CanvasPoint | undefined;
@@ -48,9 +55,22 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
 
   function applyPreview(next: NonNullable<typeof pendingPreview>) {
     if (!active) return;
-    options.preview.value = projectStructureGesture(active.snapshot, next.command);
+    if (next.command.kind === "structure.move") {
+      // Zero-rebuild translation path: publish only (dx, dy) so scene projections, RBush spatial
+      // indexes, and 2048px overview tiles never rebuild mid-drag.
+      dragTranslation.value = {
+        structureNodeIds: active.movingStructureIds,
+        nodeIds: active.movingNodeIds,
+        dx: next.command.delta.x,
+        dy: next.command.delta.y,
+      };
+    } else {
+      options.preview.value = projectStructureGesture(active.snapshot, next.command);
+    }
     if (next.guides !== undefined) feedback.value = { guides: next.guides };
-    if (next.dropDelta !== undefined) options.previewDrop(active.roots, next.dropDelta);
+    if (next.dropDelta !== undefined && active.hasStationaryTargets) {
+      options.previewDrop(active.roots, next.dropDelta);
+    }
   }
 
   const previewRaf = useRafFn(flushPendingPreview, { immediate: false, once: true });
@@ -83,7 +103,11 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     }
   }
 
-  function capture(structureNodeId: string, target: Konva.Node | undefined, kind: CanvasDirectManipulation) {
+  function capture(
+    structureNodeId: string,
+    target: Konva.Node | undefined,
+    kind: CanvasDirectManipulation,
+  ): CapturedStructureGesture | undefined {
     if (committing) return undefined;
     if (active) cancel();
     const captured = captureStructureGesture({
@@ -93,9 +117,15 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
       selectedIds: options.selectedRootIds(),
       boundsByNodeId: options.bounds(),
     });
-    if (captured) directManipulation.value = kind;
+    if (!captured) return undefined;
+    const moving = collectDragTranslationSets(captured.snapshot, captured.roots);
+    directManipulation.value = kind;
     command = undefined;
-    return captured;
+    return {
+      ...captured,
+      movingStructureIds: moving.structureNodeIds,
+      movingNodeIds: moving.nodeIds,
+    };
   }
 
   function beginMove(structureNodeId: string, target: Konva.Node): boolean {
@@ -217,6 +247,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     cancelPendingPreview();
     command = undefined;
     grabOffset = undefined;
+    dragTranslation.value = undefined;
     options.preview.value = undefined;
     directManipulation.value = undefined;
     options.previewDrop([], undefined);
@@ -249,6 +280,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     beginTransform,
     cancel,
     directManipulation,
+    dragTranslation,
     feedback,
     finish,
     move,

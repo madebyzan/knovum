@@ -8,7 +8,11 @@ import { versionedMediaSource } from "../../../../../foundation/media/media-elem
 import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
 import type { ProjectedSection } from "../../core/document/structure-scene";
 
-const props = defineProps<{ section: ProjectedSection; path: string }>();
+const props = defineProps<{
+  section: ProjectedSection;
+  dragOffset?: { x: number; y: number } | undefined;
+  path: string;
+}>();
 const emit = defineEmits<{ error: [error: Error] }>();
 const { t } = useI18n();
 const { state: image } = useImage(() => ({ src: versionedMediaSource(props.path)! }), {
@@ -22,8 +26,8 @@ const config = computed(() => {
   if (!source) return undefined;
   const scale = patternScale(style, width / source.naturalWidth, height / source.naturalHeight);
   return {
-    x: props.section.bounds.left,
-    y: props.section.bounds.top,
+    x: props.section.bounds.left + (props.dragOffset?.x ?? 0),
+    y: props.section.bounds.top + (props.dragOffset?.y ?? 0),
     width,
     height:
       props.section.layout.collapsed && !props.section.temporarilyExpanded ? SECTION_HEADER_HEIGHT : height,

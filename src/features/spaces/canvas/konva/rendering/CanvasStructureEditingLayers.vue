@@ -40,6 +40,7 @@ function beginGroupTransform(structureNodeId: string, event: Konva.KonvaEventObj
     :selection-chrome-visible="selectionChromeVisible"
     :palette="runtime.palette.value"
     :sections="runtime.visibility.visibleSections.value"
+    :drag-translation="runtime.structureGestures.dragTranslation.value"
     :focus-active="focusActive"
     :lit-section-ids="litSectionIds"
     :selected-ids="runtime.selection.structureNodeIds.value"

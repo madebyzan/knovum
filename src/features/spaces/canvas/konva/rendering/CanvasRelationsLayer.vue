@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import type Konva from "konva";
-import { useTemplateRef, watch } from "vue";
+import { computed, useTemplateRef, watch } from "vue";
 import { Arrow as KonvaArrow, type VueKonvaRef } from "vue-konva/core";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Arrow";
 
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasConnectorDraft } from "../interaction/connector-gesture-controller";
+import type { CanvasDragTranslation } from "../interaction/drag-translation";
 import type { CanvasSceneRelation } from "../scene/canvas-scene";
 import { canvasFocusRelationOpacity } from "../scene/focus-dimming";
-import { draftRelationPath } from "../scene/relation-path";
+import { draftRelationPath, type CanvasRelationPath } from "../scene/relation-path";
 import { KonvaCanvasLayer } from "./canvas-render-layer";
 import CanvasRelationShape from "./CanvasRelationShape.vue";
 
@@ -22,6 +23,7 @@ const RELATIONS_LAYER_CONFIG = {
 const props = defineProps<{
   interactive: boolean;
   connectorDraft: CanvasConnectorDraft | undefined;
+  dragTranslation?: CanvasDragTranslation | undefined;
   palette: CanvasPalette;
   relations: readonly CanvasSceneRelation[];
   relationPreviewById: ReadonlyMap<string, CanvasSceneRelation>;
@@ -30,6 +32,52 @@ const props = defineProps<{
   selectedRelationIds: ReadonlySet<string>;
   zoom: number;
 }>();
+
+function translateRelation(
+  relation: CanvasSceneRelation,
+  sourceMoving: boolean,
+  targetMoving: boolean,
+  dx: number,
+  dy: number,
+): CanvasSceneRelation {
+  const [x0, y0, cx0, cy0, cx1, cy1, x1, y1] = relation.points;
+  const sdx = sourceMoving ? dx : 0;
+  const sdy = sourceMoving ? dy : 0;
+  const tdx = targetMoving ? dx : 0;
+  const tdy = targetMoving ? dy : 0;
+  const points: CanvasRelationPath = [
+    x0 + sdx,
+    y0 + sdy,
+    cx0 + sdx,
+    cy0 + sdy,
+    cx1 + tdx,
+    cy1 + tdy,
+    x1 + tdx,
+    y1 + tdy,
+  ];
+  const mdx = sourceMoving && targetMoving ? dx : dx / 2;
+  const mdy = sourceMoving && targetMoving ? dy : dy / 2;
+  return {
+    ...relation,
+    points,
+    midpoint: { x: relation.midpoint.x + mdx, y: relation.midpoint.y + mdy },
+  };
+}
+
+/** Merges O(1) drag translation deltas onto only the visible relations (viewport-bounded). */
+const effectiveRelationPreviewById = computed(() => {
+  const drag = props.dragTranslation;
+  if (!drag || (drag.dx === 0 && drag.dy === 0)) return props.relationPreviewById;
+  const merged = new Map(props.relationPreviewById);
+  for (const rel of props.relations) {
+    const base = merged.get(rel.id) ?? rel;
+    const srcMoving = drag.nodeIds.has(base.sourceNodeId);
+    const tgtMoving = drag.nodeIds.has(base.targetNodeId);
+    if (!srcMoving && !tgtMoving) continue;
+    merged.set(base.id, translateRelation(base, srcMoving, tgtMoving, drag.dx, drag.dy));
+  }
+  return merged;
+});
 
 function relationOpacity(relation: CanvasSceneRelation) {
   return canvasFocusRelationOpacity(
@@ -65,7 +113,7 @@ watch(relationsLayer, syncRelationsCanvas, { flush: "post" });
       :key="relation.key"
       :source-relation="relation"
       :palette="palette"
-      :relation-preview-by-id="relationPreviewById"
+      :relation-preview-by-id="effectiveRelationPreviewById"
       :opacity="relationOpacity(relation)"
       :selected="selectedRelationIds.has(relation.key)"
       :zoom="zoom"

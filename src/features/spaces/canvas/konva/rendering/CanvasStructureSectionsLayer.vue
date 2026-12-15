@@ -4,12 +4,14 @@ import { Layer as KonvaLayer, Rect as KonvaRect } from "vue-konva/core";
 import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
 import type { ProjectedSection } from "../../core/document/structure-scene";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
+import type { CanvasDragTranslation } from "../interaction/drag-translation";
 import { canvasFocusSectionOpacity } from "../scene/focus-dimming";
 import CanvasSectionBackgroundImage from "./CanvasSectionBackgroundImage.vue";
 
 const props = defineProps<{
   palette: CanvasPalette;
   sections: readonly ProjectedSection[];
+  dragTranslation?: CanvasDragTranslation | undefined;
   focusActive: boolean;
   litSectionIds: ReadonlySet<string>;
 }>();
@@ -22,6 +24,11 @@ function fill(section: ProjectedSection) {
   if (appearance?.fill) return props.palette.contentFillByPreset[appearance.fill];
   return props.palette.panel;
 }
+
+function dragOffsetFor(sectionId: string) {
+  const drag = props.dragTranslation;
+  return drag && drag.structureNodeIds.has(sectionId) ? { x: drag.dx, y: drag.dy } : undefined;
+}
 </script>
 
 <template>
@@ -30,8 +37,8 @@ function fill(section: ProjectedSection) {
       <KonvaRect
         :config="{
           id: `canvas-section-background-${section.section.id}`,
-          x: section.bounds.left,
-          y: section.bounds.top,
+          x: section.bounds.left + (dragOffsetFor(section.section.id)?.x ?? 0),
+          y: section.bounds.top + (dragOffsetFor(section.section.id)?.y ?? 0),
           width: section.bounds.right - section.bounds.left,
           height:
             section.layout.collapsed && !section.temporarilyExpanded
@@ -47,6 +54,7 @@ function fill(section: ProjectedSection) {
       <CanvasSectionBackgroundImage
         v-if="section.layout.appearance?.background"
         :section="section"
+        :drag-offset="dragOffsetFor(section.section.id)"
         :path="section.layout.appearance.background"
         @error="emit('error', $event)"
       />

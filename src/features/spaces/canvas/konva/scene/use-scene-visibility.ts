@@ -58,6 +58,12 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
   /** The visible nodes legible at the current zoom; only these mount their content. */
   const legibleNodeIds = shallowRef<ReadonlySet<string>>(new Set());
   const culledRelationIds = shallowRef<ReadonlySet<string>>(new Set());
+  /** Single-selected node ID (undefined when empty or multi-selected so Select-All stays O(1)). */
+  const singleSelectedNodeId = computed(() => {
+    const selected = toValue(options.nodeIds);
+    if (selected.size !== 1) return undefined;
+    return selected.values().next().value;
+  });
   const selectedRelationIds = computed(() => {
     const keyByRelationId = toValue(options.scene).relationKeyByRelationId;
     return new Set([...toValue(options.relationIds)].flatMap((id) => keyByRelationId.get(id) ?? []));
@@ -72,9 +78,16 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
         .map(({ key }) => key),
     );
   });
+  /**
+   * Strict viewport culling: never union large multi-selections (e.g. Select All) into visible nodes,
+   * which would bypass spatial culling and thrash the 2048px tile cache with off-screen nodes.
+   * Only a single selected node is kept visible for single-node transform handles.
+   */
   const visibleNodeIds = computed(() => {
+    const singleId = singleSelectedNodeId.value;
+    if (!singleId || culledNodeIds.value.has(singleId)) return culledNodeIds.value;
     const ids = new Set(culledNodeIds.value);
-    for (const id of toValue(options.nodeIds)) ids.add(id);
+    ids.add(singleId);
     return ids;
   });
   const visibleContentNodeIds = computed(() => {
@@ -111,12 +124,17 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
   let disposed = false;
   let dirtyWhilePaused = false;
 
-  function prioritizedContentIds() {
+  /**
+   * Only the actively edited node and a single selected node receive DOM priority.
+   * Multi-selection must never promote hundreds of passive Canvas cards to DOM.
+   */
+  function prioritizedContentIds(): ReadonlySet<string> {
     const active = toValue(options.activeNodeId);
-    const selected = toValue(options.nodeIds);
-    if (!active) return selected;
-    const merged = new Set(selected);
-    merged.add(active);
+    const singleId = singleSelectedNodeId.value;
+    if (!active && !singleId) return new Set();
+    const merged = new Set<string>();
+    if (active) merged.add(active);
+    if (singleId) merged.add(singleId);
     return merged;
   }
 
@@ -173,6 +191,7 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
       () => toValue(options.scene),
       () => toValue(options.sections),
       () => (options.domRequiredIds ? toValue(options.domRequiredIds) : undefined),
+      singleSelectedNodeId,
       () => options.size.width,
       () => options.size.height,
     ],
@@ -195,7 +214,9 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
     const selectedSectionIds = toValue(options.sectionIds);
     return toValue(options.sections).filter(
       ({ section, temporarilyExpanded }) =>
-        culledSectionIds.value.has(section.id) || selectedSectionIds.has(section.id) || temporarilyExpanded,
+        culledSectionIds.value.has(section.id) ||
+        (selectedSectionIds.size === 1 && selectedSectionIds.has(section.id)) ||
+        temporarilyExpanded,
     );
   });
   function hitTestNode(point: CanvasPoint): string | undefined {

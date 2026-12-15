@@ -84,6 +84,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
       <CanvasStructureSectionsLayer
         :palette="runtime.palette.value"
         :sections="runtime.visibility.visibleSections.value"
+        :drag-translation="runtime.structureGestures.dragTranslation.value"
         :focus-active="focusActive"
         :lit-section-ids="litSectionIds"
         @error="events.onError"
@@ -93,6 +94,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         :rendering-enabled="renderingEnabled"
         :selection-chrome-visible="selectionChromeVisible"
         :connector-draft="runtime.connectors.draft.value"
+        :drag-translation="runtime.structureGestures.dragTranslation.value"
         :feedback="runtime.feedback.value"
         :palette="runtime.palette.value"
         :layout-preview-by-node-id="runtime.scenePreview.layoutByNodeId"
@@ -151,6 +153,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         :interaction-enabled="contentInteractionEnabled"
         :interactive-node-id="interactionEnabled ? runtime.interactiveNodeId.value : undefined"
         :layout-preview-by-node-id="runtime.scenePreview.layoutByNodeId"
+        :drag-translation="runtime.structureGestures.dragTranslation.value"
         :scene="runtime.scene.value"
         :visible-node-ids="runtime.visibility.visibleContentNodeIds.value"
         :focus-node-ids="focusNodeIdSet"
