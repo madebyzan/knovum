@@ -24,5 +24,9 @@
   "resetAll": "Tout réinitialiser par défaut",
   "saved": "Raccourci mis à jour",
   "resetSuccess": "Raccourci réinitialisé par défaut",
-  "resetAllSuccess": "Tous les raccourcis ont été réinitialisés par défaut"
+  "resetAllSuccess": "Tous les raccourcis ont été réinitialisés par défaut",
+  "quickCapture": {
+    "label": "Capture rapide",
+    "description": "Ouvrir la fenêtre flottante de capture rapide depuis n’importe quelle application."
+  }
 }

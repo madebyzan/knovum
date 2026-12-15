@@ -24,5 +24,9 @@
   "resetAll": "恢复所有默认",
   "saved": "快捷键已更新",
   "resetSuccess": "已恢复默认快捷键",
-  "resetAllSuccess": "所有快捷键已恢复默认"
+  "resetAllSuccess": "所有快捷键已恢复默认",
+  "quickCapture": {
+    "label": "快速捕获",
+    "description": "在任意应用中呼出全局快速捕获浮窗。"
+  }
 }

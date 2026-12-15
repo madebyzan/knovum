@@ -24,5 +24,9 @@
   "resetAll": "Redefinir tudo para o padrão",
   "saved": "Atalho atualizado",
   "resetSuccess": "Atalho redefinido para o padrão",
-  "resetAllSuccess": "Todos os atalhos foram redefinidos para os padrões"
+  "resetAllSuccess": "Todos os atalhos foram redefinidos para os padrões",
+  "quickCapture": {
+    "label": "Captura rápida",
+    "description": "Abre a janela flutuante de captura rápida de qualquer aplicativo."
+  }
 }

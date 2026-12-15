@@ -1,0 +1,43 @@
+{
+  "context": {
+    "fromApp": "da {app}"
+  },
+  "clipboard": {
+    "prefix": "Appunti",
+    "image": "Immagine",
+    "dismiss": "Ignora appunti"
+  },
+  "picker": {
+    "searchPlaceholder": "Vai a uno spazio o sezione…",
+    "empty": "Nessuna destinazione corrispondente"
+  },
+  "composer": {
+    "placeholder": "Scrivi una nota, un link, codice o trascina file… #tag",
+    "dropFiles": "Rilascia i file per allegarli"
+  },
+  "intelligence": {
+    "duplicateIn": "Già salvato in {space}",
+    "suggestSpace": "Suggerito: {space}"
+  },
+  "status": {
+    "savedTo": "Salvato in {destination}",
+    "alreadyExists": "Già presente in {destination}",
+    "undone": "Acquisizione annullata"
+  },
+  "kinds": {
+    "note": "Nota",
+    "webpage": "Pagina web",
+    "code": "Codice",
+    "selection": "Citazione",
+    "image": "Immagine",
+    "file": "File"
+  },
+  "actions": {
+    "attach": "Allega",
+    "save": "Salva",
+    "saving": "Salvataggio…",
+    "saveAndContinue": "Salva e nuovo",
+    "openInApp": "Apri",
+    "openExisting": "Apri"
+  }
+}

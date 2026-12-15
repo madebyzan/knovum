@@ -1,0 +1,43 @@
+{
+  "context": {
+    "fromApp": "from {app}"
+  },
+  "clipboard": {
+    "prefix": "Clipboard",
+    "image": "Image",
+    "dismiss": "Dismiss clipboard suggestion"
+  },
+  "picker": {
+    "searchPlaceholder": "Jump to Space or Section…",
+    "empty": "No matching destinations"
+  },
+  "composer": {
+    "placeholder": "Capture a note, link, code snippet, or drop files… Use #tag to organize",
+    "dropFiles": "Drop files to attach"
+  },
+  "intelligence": {
+    "duplicateIn": "Already saved in {space}",
+    "suggestSpace": "Suggested: {space}"
+  },
+  "status": {
+    "savedTo": "Saved to {destination}",
+    "alreadyExists": "Already in {destination}",
+    "undone": "Capture undone"
+  },
+  "kinds": {
+    "note": "Note",
+    "webpage": "Webpage",
+    "code": "Code",
+    "selection": "Quote",
+    "image": "Image",
+    "file": "File"
+  },
+  "actions": {
+    "attach": "Attach",
+    "save": "Save",
+    "saving": "Saving…",
+    "saveAndContinue": "Save & New",
+    "openInApp": "Open",
+    "openExisting": "Open"
+  }
+}

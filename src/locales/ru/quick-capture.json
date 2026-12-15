@@ -1,0 +1,43 @@
+{
+  "context": {
+    "fromApp": "из {app}"
+  },
+  "clipboard": {
+    "prefix": "Буфер обмена",
+    "image": "Изображение",
+    "dismiss": "Скрыть подсказку буфера"
+  },
+  "picker": {
+    "searchPlaceholder": "Перейти к пространству или разделу…",
+    "empty": "Подходящие цели не найдены"
+  },
+  "composer": {
+    "placeholder": "Запишите заметку, ссылку, код или перетащите файлы… #тег",
+    "dropFiles": "Перетащите файлы для прикрепления"
+  },
+  "intelligence": {
+    "duplicateIn": "Уже сохранено в «{space}»",
+    "suggestSpace": "Предложено: {space}"
+  },
+  "status": {
+    "savedTo": "Сохранено в {destination}",
+    "alreadyExists": "Уже есть в {destination}",
+    "undone": "Захват отменён"
+  },
+  "kinds": {
+    "note": "Заметка",
+    "webpage": "Веб-страница",
+    "code": "Код",
+    "selection": "Цитата",
+    "image": "Изображение",
+    "file": "Файл"
+  },
+  "actions": {
+    "attach": "Прикрепить",
+    "save": "Сохранить",
+    "saving": "Сохранение…",
+    "saveAndContinue": "Сохранить и ещё",
+    "openInApp": "Открыть",
+    "openExisting": "Открыть"
+  }
+}

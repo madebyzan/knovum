@@ -1,0 +1,43 @@
+{
+  "context": {
+    "fromApp": "desde {app}"
+  },
+  "clipboard": {
+    "prefix": "Portapapeles",
+    "image": "Imagen",
+    "dismiss": "Descartar portapapeles"
+  },
+  "picker": {
+    "searchPlaceholder": "Ir a un espacio o sección…",
+    "empty": "Sin destinos coincidentes"
+  },
+  "composer": {
+    "placeholder": "Escribe una nota, enlace, código o suelta archivos… #etiqueta",
+    "dropFiles": "Suelta archivos para adjuntar"
+  },
+  "intelligence": {
+    "duplicateIn": "Ya guardado en {space}",
+    "suggestSpace": "Sugerido: {space}"
+  },
+  "status": {
+    "savedTo": "Guardado en {destination}",
+    "alreadyExists": "Ya existe en {destination}",
+    "undone": "Captura deshecha"
+  },
+  "kinds": {
+    "note": "Nota",
+    "webpage": "Web",
+    "code": "Código",
+    "selection": "Cita",
+    "image": "Imagen",
+    "file": "Archivo"
+  },
+  "actions": {
+    "attach": "Adjuntar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saveAndContinue": "Guardar y nuevo",
+    "openInApp": "Abrir",
+    "openExisting": "Abrir"
+  }
+}

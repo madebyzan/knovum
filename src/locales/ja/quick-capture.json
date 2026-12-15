@@ -1,0 +1,43 @@
+{
+  "context": {
+    "fromApp": "{app} から"
+  },
+  "clipboard": {
+    "prefix": "クリップボード",
+    "image": "画像",
+    "dismiss": "クリップボード候補を閉じる"
+  },
+  "picker": {
+    "searchPlaceholder": "スペースまたはセクションを検索…",
+    "empty": "一致する保存先がありません"
+  },
+  "composer": {
+    "placeholder": "メモ、URL、コードを入力、またはファイルをドロップ… #タグ対応",
+    "dropFiles": "ファイルをドロップして添付"
+  },
+  "intelligence": {
+    "duplicateIn": "{space} に保存済み",
+    "suggestSpace": "候補: {space}"
+  },
+  "status": {
+    "savedTo": "{destination} に保存しました",
+    "alreadyExists": "{destination} に既に存在します",
+    "undone": "キャプチャを取り消しました"
+  },
+  "kinds": {
+    "note": "メモ",
+    "webpage": "ウェブ",
+    "code": "コード",
+    "selection": "引用",
+    "image": "画像",
+    "file": "ファイル"
+  },
+  "actions": {
+    "attach": "添付",
+    "save": "保存",
+    "saving": "保存中…",
+    "saveAndContinue": "保存して続ける",
+    "openInApp": "開く",
+    "openExisting": "開く"
+  }
+}
