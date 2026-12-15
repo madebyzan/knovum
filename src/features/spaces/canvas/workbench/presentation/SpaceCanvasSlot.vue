@@ -21,7 +21,7 @@ import SpaceCanvasNodeContent from "./nodes/SpaceCanvasNodeContent.vue";
 import type { CanvasSurfaceSlotState } from "./use-canvas-surface-pool";
 
 const props = defineProps<{
-  slot: CanvasSurfaceSlotState;
+  surfaceSlot: CanvasSurfaceSlotState;
   renderingEnabled: boolean;
   interactionEnabled: boolean;
   canCommitCanvasGestures: boolean;
@@ -39,90 +39,93 @@ const emit = defineEmits<{
   slotUnmounted: [spaceId: string];
 }>();
 
-const slotRenderingEnabled = computed(() => props.renderingEnabled && props.slot.active);
-const slotInteractionEnabled = computed(() => props.interactionEnabled && props.slot.active);
+const slotRenderingEnabled = computed(() => props.renderingEnabled && props.surfaceSlot.active);
+const slotInteractionEnabled = computed(() => props.interactionEnabled && props.surfaceSlot.active);
 
 provideCanvasSlotContext({
-  spaceId: computed(() => props.slot.spaceId),
-  active: computed(() => props.slot.active),
-  nodeById: computed(() => props.slot.wikiLinkSnapshot.nodeById),
-  uniqueNodeByTitleNorm: computed(() => props.slot.wikiLinkSnapshot.uniqueNodeByTitleNorm),
-  resolvedTitleSet: computed(() => props.slot.wikiLinkSnapshot.resolvedTitleSet),
+  spaceId: computed(() => props.surfaceSlot.spaceId),
+  active: computed(() => props.surfaceSlot.active),
+  nodeById: computed(() => props.surfaceSlot.wikiLinkSnapshot.nodeById),
+  uniqueNodeByTitleNorm: computed(() => props.surfaceSlot.wikiLinkSnapshot.uniqueNodeByTitleNorm),
+  resolvedTitleSet: computed(() => props.surfaceSlot.wikiLinkSnapshot.resolvedTitleSet),
 });
 
 const gatedEvents: CanvasHostEvents = {
-  onCopyNodes: (nodes) => (props.slot.active ? props.baseEvents.onCopyNodes(nodes) : Promise.resolve()),
+  onCopyNodes: (nodes) =>
+    props.surfaceSlot.active ? props.baseEvents.onCopyNodes(nodes) : Promise.resolve(),
   onDeleteRelations: (ids) =>
-    props.slot.active ? props.baseEvents.onDeleteRelations(ids) : Promise.resolve(),
+    props.surfaceSlot.active ? props.baseEvents.onDeleteRelations(ids) : Promise.resolve(),
   onCreateRelation: (sourceId, targetId) =>
-    props.slot.active ? props.baseEvents.onCreateRelation(sourceId, targetId) : Promise.resolve(),
+    props.surfaceSlot.active ? props.baseEvents.onCreateRelation(sourceId, targetId) : Promise.resolve(),
   onCreateTextNode: (kind, point) =>
-    props.slot.active ? props.baseEvents.onCreateTextNode(kind, point) : Promise.resolve(undefined),
+    props.surfaceSlot.active ? props.baseEvents.onCreateTextNode(kind, point) : Promise.resolve(undefined),
   onCreateSection: (frame) =>
-    props.slot.active ? props.baseEvents.onCreateSection(frame) : Promise.resolve(),
+    props.surfaceSlot.active ? props.baseEvents.onCreateSection(frame) : Promise.resolve(),
   onExecuteSpaceEdit: (command) =>
-    props.slot.active ? props.baseEvents.onExecuteSpaceEdit(command) : Promise.resolve(),
+    props.surfaceSlot.active ? props.baseEvents.onExecuteSpaceEdit(command) : Promise.resolve(),
   onEnterGroup: (id) => {
-    if (props.slot.active) props.baseEvents.onEnterGroup(id);
+    if (props.surfaceSlot.active) props.baseEvents.onEnterGroup(id);
   },
-  onExitGroup: () => (props.slot.active ? props.baseEvents.onExitGroup() : false),
+  onExitGroup: () => (props.surfaceSlot.active ? props.baseEvents.onExitGroup() : false),
   onClearGroupScope: () => {
-    if (props.slot.active) props.baseEvents.onClearGroupScope();
+    if (props.surfaceSlot.active) props.baseEvents.onClearGroupScope();
   },
-  onImportFiles: (files) => (props.slot.active ? props.baseEvents.onImportFiles(files) : Promise.resolve([])),
-  onNodeActivate: (id) => (props.slot.active ? props.baseEvents.onNodeActivate(id) : Promise.resolve()),
+  onImportFiles: (files) =>
+    props.surfaceSlot.active ? props.baseEvents.onImportFiles(files) : Promise.resolve([]),
+  onNodeActivate: (id) =>
+    props.surfaceSlot.active ? props.baseEvents.onNodeActivate(id) : Promise.resolve(),
   onPasteNodes: (point) =>
-    props.slot.active ? props.baseEvents.onPasteNodes(point) : Promise.resolve(false),
+    props.surfaceSlot.active ? props.baseEvents.onPasteNodes(point) : Promise.resolve(false),
   onError: (error) => {
-    if (props.slot.active) props.baseEvents.onError(error);
+    if (props.surfaceSlot.active) props.baseEvents.onError(error);
   },
   onHistoryTransaction: (action) =>
-    props.slot.active ? props.baseEvents.onHistoryTransaction(action) : Promise.resolve(),
+    props.surfaceSlot.active ? props.baseEvents.onHistoryTransaction(action) : Promise.resolve(),
   onDirectManipulationChange: (active) => {
-    if (props.slot.active) props.baseEvents.onDirectManipulationChange(active);
+    if (props.surfaceSlot.active) props.baseEvents.onDirectManipulationChange(active);
   },
   onMutationPendingChange: (pending) => {
-    if (props.slot.active) props.baseEvents.onMutationPendingChange(pending);
+    if (props.surfaceSlot.active) props.baseEvents.onMutationPendingChange(pending);
   },
-  onReady: (editor) => emit("editorReady", props.slot.spaceId, editor),
+  onReady: (editor) => emit("editorReady", props.surfaceSlot.spaceId, editor),
   onSelectionChange: (selection) => {
-    if (props.slot.active) props.baseEvents.onSelectionChange(selection);
+    if (props.surfaceSlot.active) props.baseEvents.onSelectionChange(selection);
   },
   onViewportFrame: (viewport) => {
-    if (props.slot.active) props.baseEvents.onViewportFrame?.(viewport);
+    if (props.surfaceSlot.active) props.baseEvents.onViewportFrame?.(viewport);
   },
   onViewportChange: (viewport) => {
-    if (props.slot.active) props.baseEvents.onViewportChange(viewport);
+    if (props.surfaceSlot.active) props.baseEvents.onViewportChange(viewport);
   },
 };
 
-onBeforeUnmount(() => emit("slotUnmounted", props.slot.spaceId));
+onBeforeUnmount(() => emit("slotUnmounted", props.surfaceSlot.spaceId));
 </script>
 
 <template>
   <div
     class="absolute inset-0"
-    :class="slot.active ? 'z-10' : 'pointer-events-none invisible z-0'"
+    :class="surfaceSlot.active ? 'z-10' : 'pointer-events-none invisible z-0'"
     :inert="!slotRenderingEnabled"
   >
     <CanvasSurfaceHost
-      :background="{ backgroundPattern: slot.backgroundPattern }"
+      :background="{ backgroundPattern: surfaceSlot.backgroundPattern }"
       :rendering-enabled="slotRenderingEnabled"
       :events="gatedEvents"
-      :persistence="slot.persistence"
+      :persistence="surfaceSlot.persistence"
       :ensure-persisted="ensurePersisted"
       :import-json-canvas="importJsonCanvas"
-      :focus-node-ids="slot.focusNodeIds"
-      :group-scope-path="slot.groupScopePath"
+      :focus-node-ids="surfaceSlot.focusNodeIds"
+      :group-scope-path="surfaceSlot.groupScopePath"
       :interaction-enabled="slotInteractionEnabled"
-      :navigation-enabled="slot.hasCanvasObjects"
+      :navigation-enabled="surfaceSlot.hasCanvasObjects"
       :can-commit-canvas-gestures="canCommitCanvasGestures"
       :tool="tool"
-      :space-id="slot.spaceId"
-      :scene-input="slot.sceneInput"
-      :exchange-relations="slot.exchangeRelations"
-      :initial-view-state="slot.initialViewState"
-      @exchange-ready="emit('exchangeReady', slot.spaceId, $event)"
+      :space-id="surfaceSlot.spaceId"
+      :scene-input="surfaceSlot.sceneInput"
+      :exchange-relations="surfaceSlot.exchangeRelations"
+      :initial-view-state="surfaceSlot.initialViewState"
+      @exchange-ready="emit('exchangeReady', surfaceSlot.spaceId, $event)"
     >
       <template #node-content="{ interactive, layout, node, previewPolicy }">
         <SpaceCanvasNodeContent
@@ -135,10 +138,10 @@ onBeforeUnmount(() => emit("slotUnmounted", props.slot.spaceId));
         />
       </template>
       <template #world>
-        <SpaceCanvasGenerators v-if="slot.active" />
+        <SpaceCanvasGenerators v-if="surfaceSlot.active" />
       </template>
       <template #world-screen>
-        <SpaceCanvasGeneratorOverlay v-if="slot.active" />
+        <SpaceCanvasGeneratorOverlay v-if="surfaceSlot.active" />
       </template>
     </CanvasSurfaceHost>
   </div>

@@ -164,9 +164,9 @@ const surfacePool = useCanvasSurfacePool({
       <p class="max-w-md text-center text-body-lg">{{ lifecycle.error.value }}</p>
     </div>
     <SpaceCanvasSlot
-      v-for="slot in surfacePool.slots.value"
-      :key="slot.spaceId"
-      :slot="slot"
+      v-for="surfaceSlot in surfacePool.slots.value"
+      :key="surfaceSlot.spaceId"
+      :surface-slot="surfaceSlot"
       :rendering-enabled="renderingEnabled"
       :interaction-enabled="renderingEnabled && !editorSession.transitioning.value"
       :can-commit-canvas-gestures="canCommitCanvasGestures"

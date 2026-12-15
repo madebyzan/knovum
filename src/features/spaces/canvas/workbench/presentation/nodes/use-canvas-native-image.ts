@@ -23,7 +23,7 @@ export function useCanvasNativeImage(options: NativeCanvasImageOptions) {
   const naturalSize = shallowRef({ width: 0, height: 0 });
   const instantReveal = shallowRef(false);
 
-  function syncLoaded(element: HTMLImageElement, immediate = false) {
+  function syncLoaded(element: HTMLImageElement, { immediate = false }: { immediate?: boolean } = {}) {
     if (element.naturalWidth <= 0 || element.naturalHeight <= 0) {
       loadState.value = "failed";
       return;
@@ -64,7 +64,7 @@ export function useCanvasNativeImage(options: NativeCanvasImageOptions) {
     [() => toValue(options.source), () => toValue(options.enabled), options.imgElement],
     ([nextSource, active, element]) => {
       if (!active || !nextSource || !element) return;
-      if (element.complete && element.naturalWidth > 0) syncLoaded(element, true);
+      if (element.complete && element.naturalWidth > 0) syncLoaded(element, { immediate: true });
     },
     { flush: "post", immediate: true },
   );

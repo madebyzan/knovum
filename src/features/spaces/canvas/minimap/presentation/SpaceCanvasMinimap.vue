@@ -87,12 +87,12 @@ const shellStyle = computed(() => ({
   height: `${visibility.value.showPanel ? MINIMAP_DIMENSIONS.height : COLLAPSED_SIZE_PX}px`,
 }));
 
-function setElementHidden(element: HTMLElement | null, hidden: boolean) {
-  if (element) element.style.display = hidden ? "none" : "";
+function setElementVisible(element: HTMLElement | null, visible: boolean) {
+  if (element) element.style.display = visible ? "" : "none";
 }
 
 function positionViewportBox(box: HTMLElement | null, rect: MinimapViewportProjection["rect"] | undefined) {
-  setElementHidden(box, !rect);
+  setElementVisible(box, Boolean(rect));
   if (!box || !rect) return;
   box.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0)`;
   box.style.width = `${rect.width}px`;
@@ -103,7 +103,7 @@ function positionOffscreenBeacon(
   beacon: HTMLElement | null,
   indicator: MinimapViewportProjection["offscreenIndicator"],
 ) {
-  setElementHidden(beacon, !indicator);
+  setElementVisible(beacon, Boolean(indicator));
   if (!beacon || !indicator) return;
   beacon.style.transform = `translate3d(${indicator.x}px, ${indicator.y}px, 0) translate(-50%, -50%)`;
 }
@@ -113,8 +113,8 @@ function applyViewportOverlay(viewport: CanvasViewport | undefined) {
   const beacon = offscreenBeaconEl.value;
   if (!visibility.value.showPanel || !viewport || !transform.value) {
     liveViewportProjection = undefined;
-    setElementHidden(box, true);
-    setElementHidden(beacon, true);
+    setElementVisible(box, false);
+    setElementVisible(beacon, false);
     return;
   }
   const projection = computeMinimapViewport(viewport, props.hostSize, transform.value);

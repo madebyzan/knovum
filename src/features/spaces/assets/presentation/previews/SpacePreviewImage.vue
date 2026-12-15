@@ -16,7 +16,7 @@ const loaded = shallowRef(false);
 const instantReveal = shallowRef(false);
 const failed = shallowRef(false);
 
-function markReady(element: HTMLImageElement, immediate = false) {
+function markReady(element: HTMLImageElement, { immediate = false }: { immediate?: boolean } = {}) {
   if (element.naturalWidth <= 0 || element.naturalHeight <= 0) {
     failed.value = true;
     return;
@@ -48,7 +48,7 @@ watch(
 watch(
   [() => props.src, imgElement],
   ([, element]) => {
-    if (element && element.complete && element.naturalWidth > 0) markReady(element, true);
+    if (element && element.complete && element.naturalWidth > 0) markReady(element, { immediate: true });
   },
   { flush: "post", immediate: true },
 );
