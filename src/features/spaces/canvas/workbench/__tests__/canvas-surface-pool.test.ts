@@ -89,16 +89,20 @@ describe("canvas surface LRU pool", () => {
       expect(pool.slots.value[0]!.sceneInput).toBe(firstSceneInput);
       expect(pool.slots.value[0]!.focusNodeIds).toEqual(firstFocusIds);
 
-      // Switch through space-3: evicts LRU space-2 once exceeding MAX_MOUNTED_CANVAS_SURFACES (2).
+      // Keep up to MAX_MOUNTED_CANVAS_SURFACES (3) slots and evict LRU space-2 when space-4 mounts.
       live.value = makeSnapshot("space-3", "node-3");
       activeSpaceId.value = "space-3";
+      expect(pool.slots.value.map((s) => s.spaceId)).toEqual(["space-1", "space-2", "space-3"]);
+
+      live.value = makeSnapshot("space-4", "node-4");
+      activeSpaceId.value = "space-4";
 
       expect(pool.slots.value).toHaveLength(MAX_MOUNTED_CANVAS_SURFACES);
-      expect(pool.slots.value.map((s) => s.spaceId)).toEqual(["space-1", "space-3"]);
+      expect(pool.slots.value.map((s) => s.spaceId)).toEqual(["space-1", "space-3", "space-4"]);
 
-      // Closing space-1's tab evicts its retained slot immediately.
-      openTabs.value = [createSpaceCanvasTab("space-3")];
-      expect(pool.slots.value.map((s) => s.spaceId)).toEqual(["space-3"]);
+      // Closing space-1 and space-3 tabs evicts their retained slots immediately.
+      openTabs.value = [createSpaceCanvasTab("space-4")];
+      expect(pool.slots.value.map((s) => s.spaceId)).toEqual(["space-4"]);
     } finally {
       scope.stop();
     }

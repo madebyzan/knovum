@@ -9,7 +9,7 @@ import { referencedSpaceIds, type SpaceWorkbenchTab } from "../../../session/wor
 import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import type { CanvasSceneInput } from "../../core/contracts/canvas-surface";
 
-export const MAX_MOUNTED_CANVAS_SURFACES = 2;
+export const MAX_MOUNTED_CANVAS_SURFACES = 3;
 
 interface CanvasWikiLinkSnapshot {
   nodeById: ReadonlyMap<string, SpaceCanvasNode>;

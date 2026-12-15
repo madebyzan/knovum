@@ -75,7 +75,7 @@ const projectLeave = useSpeechProjectLeave(
   saveRevision,
   openProject,
   () => (draftEpoch.value += 1),
-  settleRevisionSave,
+  { active: savingRevision, settle: settleRevisionSave },
 );
 
 async function requestClose() {

@@ -2,14 +2,17 @@ import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { isApplicationLeaveCancelled } from "../../../../shared/contracts/application-leave";
-import { useUnsavedSessionParticipant } from "../../session/use-unsaved-session-participant";
+import {
+  type UnsavedSessionPendingWrite,
+  useUnsavedSessionParticipant,
+} from "../../session/use-unsaved-session-participant";
 import type { SpeechRevisionInput } from "./use-speech-project-revision";
 
 export function useSpeechProjectLeave(
   saveRevision: (input: SpeechRevisionInput) => Promise<boolean>,
   openProject: (projectId: string) => Promise<void>,
   discardDraft: () => void,
-  settleRevisionSave: () => Promise<void>,
+  pendingRevisionSave: UnsavedSessionPendingWrite,
 ) {
   const { t } = useI18n();
   const dirty = shallowRef(false);
@@ -24,7 +27,7 @@ export function useSpeechProjectLeave(
   );
   const leave = useUnsavedSessionParticipant({
     dirty,
-    beforeLeave: settleRevisionSave,
+    pendingWrite: pendingRevisionSave,
     discard: () => {
       dirty.value = false;
       draft.value = undefined;

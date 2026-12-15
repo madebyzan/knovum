@@ -13,6 +13,7 @@ import {
   getCanvasEditorSession,
 } from "../../../session/canvas/editor-session";
 import { isSpaceNodeOpenable, openSpaceNode } from "../../../session/canvas/selection-actions";
+import SpaceLoadRail from "../../../session/presentation/SpaceLoadRail.vue";
 import { useSpaceStore } from "../../../session/space-store";
 import type { CanvasSceneInput } from "../../core/contracts/canvas-surface";
 import { useCanvasToolStore } from "../../host/canvas-tool-store";
@@ -143,6 +144,14 @@ const surfacePool = useCanvasSurfacePool({
   openTabs: () => store.tabs,
   liveSnapshot: () => liveSlotSnapshot.value,
 });
+
+const surfacePreparing = computed(
+  () =>
+    props.renderingEnabled &&
+    !store.loading &&
+    !lifecycle.error.value &&
+    (surfacePool.switching.value || !editorSession.activeEditor.value),
+);
 </script>
 
 <template>
@@ -157,6 +166,7 @@ const surfacePool = useCanvasSurfacePool({
       A covered canvas keeps its layout and its mounted content and only stops painting: returning to it
       rebuilds nothing, and content that measures itself keeps measuring its real size.
     -->
+    <SpaceLoadRail v-if="surfacePreparing" class="z-20" />
     <div
       v-if="lifecycle.error.value && !editorSession.activeEditor.value"
       class="pointer-events-none absolute inset-0 z-20 grid place-items-center p-6 text-fg-secondary"

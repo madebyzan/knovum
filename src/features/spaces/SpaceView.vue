@@ -31,6 +31,7 @@ import { enrichmentProjectionKey } from "./enrichment/enrichment-projection-key"
 import { useEnrichmentTaskProjection } from "./enrichment/use-enrichment-task-projection";
 import SpaceImageEditLeaveDialog from "./image-editing/presentation/SpaceImageEditLeaveDialog.vue";
 import { revealSpaceNode } from "./session/canvas/selection-actions";
+import SpaceLoadRail from "./session/presentation/SpaceLoadRail.vue";
 import {
   REFERENCE_SPLIT_MIN_WIDTH_PX,
   SOURCE_READER_SPLIT_WIDTH_MAX,
@@ -197,16 +198,8 @@ onMounted(() => void initialize());
             </div>
           </SplitterPanel>
         </SplitterGroup>
-        <div
-          v-if="loadingActiveSpace"
-          class="pointer-events-none absolute inset-0 z-30 bg-surface-canvas"
-          role="status"
-          aria-live="polite"
-          :aria-label="t('common.loading')"
-        >
-          <div class="space-load-rail absolute inset-x-0 top-0 h-[2px] overflow-hidden">
-            <div class="space-load-bar h-full w-[38%] bg-fg-tertiary/45" />
-          </div>
+        <div v-if="loadingActiveSpace" class="pointer-events-none absolute inset-0 z-30 bg-surface-canvas">
+          <SpaceLoadRail />
         </div>
         <SpaceAudioRecordingDock
           v-if="store.audioRecordingTarget !== undefined"
@@ -226,41 +219,3 @@ onMounted(() => void initialize());
     </div>
   </div>
 </template>
-
-<style scoped>
-.space-load-rail {
-  opacity: 0;
-  animation: space-load-rail-reveal 160ms ease-out 140ms forwards;
-}
-
-.space-load-bar {
-  will-change: transform;
-  animation: space-load-bar-sweep 1150ms cubic-bezier(0.35, 0, 0.25, 1) 140ms infinite;
-}
-
-@keyframes space-load-rail-reveal {
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes space-load-bar-sweep {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(365%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .space-load-rail {
-    opacity: 1;
-    animation: none;
-  }
-  .space-load-bar {
-    width: 100%;
-    animation: none;
-  }
-}
-</style>

@@ -11,7 +11,10 @@ const session = useImageEditSessionStore();
 const leave = useUnsavedSessionParticipant({
   active: computed(() => Boolean(session.active)),
   dirty: toRef(session, "dirty"),
-  beforeLeave: session.settleApply,
+  pendingWrite: {
+    active: toRef(session, "applying"),
+    settle: session.settleApply,
+  },
   discard: session.cancel,
   leaveClean: session.cancel,
   save: async () => {
