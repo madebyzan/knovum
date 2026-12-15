@@ -101,8 +101,10 @@ export const useShortcutsStore = defineStore("shortcuts", () => {
       shortcut: toGlobalAccelerator(chord),
     });
     applyGlobalStatus(status);
-    customShortcuts[action] = chord;
-    await persist();
+    if (status.registered) {
+      customShortcuts[action] = chord;
+      await persist();
+    }
     return status;
   }
 

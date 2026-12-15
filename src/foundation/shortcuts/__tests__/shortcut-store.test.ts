@@ -123,6 +123,22 @@ describe("useShortcutsStore", () => {
     expect(store.getEffectiveShortcut("shell.commandPalette", "$mod+K")).toBe("$mod+K");
   });
 
+  it("does not persist a global shortcut when registration fails", async () => {
+    const store = useShortcutsStore();
+    await store.load();
+    mockInvoke.mockResolvedValueOnce({
+      action: "quick-capture",
+      shortcut: "CommandOrControl+Shift+L",
+      registered: false,
+      error: "Shortcut is already assigned",
+    } satisfies GlobalShortcutStatus);
+
+    const status = await store.setGlobalShortcut("quick-capture", "$mod+Shift+L");
+    expect(status.registered).toBe(false);
+    expect(store.isCustomized("quick-capture")).toBe(false);
+    expect(mockStore.set).not.toHaveBeenCalled();
+  });
+
   it("resets all custom shortcuts including global actions", async () => {
     const store = useShortcutsStore();
     await store.load();

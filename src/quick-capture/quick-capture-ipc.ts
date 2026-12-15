@@ -25,8 +25,12 @@ export async function listDestinations(): Promise<QuickCaptureDestination[]> {
   return invokeCommand<QuickCaptureDestination[]>("plugin:spaces|list_quick_capture_destinations");
 }
 
-export async function matchKnowledge(request: KnowledgeMatchRequest): Promise<KnowledgeMatchResponse> {
-  return invokeCommand<KnowledgeMatchResponse>("plugin:spaces|match_quick_capture_knowledge", { request });
+export async function matchQuickCaptureKnowledge(
+  request: KnowledgeMatchRequest,
+): Promise<KnowledgeMatchResponse> {
+  return invokeCommand<KnowledgeMatchResponse>("plugin:spaces|match_quick_capture_knowledge", {
+    request,
+  });
 }
 
 export async function captureQuickContent(request: CaptureRequest): Promise<CaptureOutcome> {
@@ -106,7 +110,9 @@ export async function pickLocalFiles(): Promise<string[]> {
 
 export async function readPreferredAppearance(): Promise<{ theme?: string; locale?: string }> {
   try {
-    const raw = await settingsStore.get<{ value?: { theme?: string; locale?: string } }>("preferences");
+    const raw = await settingsStore.get<{ value?: { theme?: string; locale?: string } }>(
+      "preferences",
+    );
     return {
       theme: raw?.value?.theme,
       locale: raw?.value?.locale,

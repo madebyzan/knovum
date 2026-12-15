@@ -4,7 +4,7 @@ import { computed, nextTick, onMounted, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { QuickCaptureDestination } from "../shared/contracts/generated/spaces/QuickCaptureDestination";
-import type { SelectedDestination } from "./use-quick-capture-session";
+import type { SelectedDestination } from "./quick-capture-submission";
 
 interface PickerRow {
   readonly key: string;
@@ -23,7 +23,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const searchInput = shallowRef<HTMLInputElement | null>(null);
+const searchInputRef = shallowRef<HTMLInputElement | null>(null);
 const query = shallowRef("");
 const activeIndex = shallowRef(0);
 
@@ -82,6 +82,7 @@ function isRowSelected(row: PickerRow): boolean {
 }
 
 function handleKeydown(event: KeyboardEvent) {
+  if (event.isComposing || event.keyCode === 229) return;
   if (event.key === "ArrowDown") {
     event.preventDefault();
     if (rows.value.length > 0) {
@@ -103,7 +104,7 @@ function handleKeydown(event: KeyboardEvent) {
 }
 
 onMounted(() => {
-  void nextTick(() => searchInput.value?.focus());
+  void nextTick(() => searchInputRef.value?.focus());
 });
 </script>
 
@@ -111,12 +112,13 @@ onMounted(() => {
   <div
     data-testid="qc-destination-picker"
     class="absolute left-3 top-11 z-30 w-72 overflow-hidden rounded-xl border border-stroke-default bg-surface-overlay shadow-xl"
+    @mousedown.stop
     @keydown="handleKeydown"
   >
     <div class="flex items-center gap-2 border-b border-stroke-default px-3 py-2">
       <Search class="size-3.5 shrink-0 text-fg-tertiary" />
       <input
-        ref="searchInput"
+        ref="searchInputRef"
         v-model="query"
         type="text"
         :placeholder="t('quickCapture.picker.searchPlaceholder')"

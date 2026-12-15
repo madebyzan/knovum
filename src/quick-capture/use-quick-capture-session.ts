@@ -1,11 +1,10 @@
 import { computed, onMounted, onUnmounted, shallowRef, watch } from "vue";
 
-import type { CaptureOutcome } from "../shared/contracts/generated/spaces/CaptureOutcome";
 import type { DuplicateNodeMatch } from "../shared/contracts/generated/spaces/DuplicateNodeMatch";
 import type { QuickCaptureDestination } from "../shared/contracts/generated/spaces/QuickCaptureDestination";
 import type { SpaceClipboardContent } from "../shared/contracts/generated/spaces/SpaceClipboardContent";
+import { syncQuickCaptureAppearance } from "./quick-capture-appearance";
 import {
-  buildCaptureContent,
   detectCaptureKind,
   extractInlineTags,
   extractPrimaryUrl,
@@ -14,38 +13,27 @@ import {
   type AttachedImageDraft,
 } from "./quick-capture-classifier";
 import {
-  captureQuickContent,
-  captureQuickFile,
-  captureQuickImageBytes,
   hideQuickCaptureWindow,
   listDestinations,
   listenOsFileDrop,
   listenQuickCaptureOpened,
-  matchKnowledge,
+  matchQuickCaptureKnowledge,
   openCapturedNodeInMain,
   pickLocalFiles,
   readClipboardSnapshot,
-  undoQuickCapture,
 } from "./quick-capture-ipc";
-
-export interface SelectedDestination {
-  readonly spaceId: string | null;
-  readonly spaceTitle: string;
-  readonly isInbox: boolean;
-  readonly sectionId: string | null;
-  readonly sectionTitle: string | null;
-}
+import {
+  canUndoCaptureReceipt,
+  executeQuickCaptureSubmission,
+  undoQuickCaptureReceipt,
+  type CaptureReceipt,
+  type SelectedDestination,
+} from "./quick-capture-submission";
 
 export interface SuggestedDestination {
   readonly spaceId: string;
   readonly spaceTitle: string;
   readonly reasonTitle: string;
-}
-
-export interface CaptureReceipt {
-  readonly outcome: CaptureOutcome;
-  readonly destinationLabel: string;
-  readonly undone: boolean;
 }
 
 const MATCH_DEBOUNCE_MS = 220;
@@ -95,10 +83,11 @@ export function useQuickCaptureSession(focusInput: () => void) {
   const hasClipboardWhisper = computed(() => {
     if (clipboardDismissed.value || !clipboardSnapshot.value) return false;
     const snap = clipboardSnapshot.value;
-    const hasText = Boolean(snap.text && snap.text.trim().length > 0);
-    const hasImage = Boolean(snap.imageDataUrl);
-    const hasFiles = snap.files.length > 0;
-    return hasText || hasImage || hasFiles;
+    return (
+      Boolean(snap.text && snap.text.trim().length > 0) ||
+      Boolean(snap.imageDataUrl) ||
+      snap.files.length > 0
+    );
   });
 
   function clearAutoHideTimer() {
@@ -117,6 +106,17 @@ export function useQuickCaptureSession(focusInput: () => void) {
     errorMessage.value = null;
   }
 
+  function appendFilePaths(paths: readonly string[]) {
+    if (paths.length === 0) return;
+    const existing = new Set(attachedFiles.value.map((f) => f.filePath));
+    const added = paths
+      .filter((p) => !existing.has(p))
+      .map((filePath) => ({ filePath, fileName: fileNameFromPath(filePath) }));
+    if (added.length > 0) {
+      attachedFiles.value = [...attachedFiles.value, ...added];
+    }
+  }
+
   async function refreshOnOpen(nextSourceApp: string | null) {
     clearAutoHideTimer();
     sourceApp.value = nextSourceApp;
@@ -125,7 +125,8 @@ export function useQuickCaptureSession(focusInput: () => void) {
     if (receipt.value) {
       receipt.value = null;
     }
-    const [destResult, clipResult] = await Promise.allSettled([
+    const [, destResult, clipResult] = await Promise.allSettled([
+      syncQuickCaptureAppearance(),
       listDestinations(),
       readClipboardSnapshot(),
     ]);
@@ -213,13 +214,8 @@ export function useQuickCaptureSession(focusInput: () => void) {
 
   async function browseFiles() {
     const paths = await pickLocalFiles();
-    if (paths.length === 0) return;
-    const existing = new Set(attachedFiles.value.map((f) => f.filePath));
-    const added = paths
-      .filter((p) => !existing.has(p))
-      .map((filePath) => ({ filePath, fileName: fileNameFromPath(filePath) }));
-    attachedFiles.value = [...attachedFiles.value, ...added];
-    focusInput();
+    appendFilePaths(paths);
+    if (paths.length > 0) focusInput();
   }
 
   function handleImagePaste(file: File) {
@@ -240,56 +236,15 @@ export function useQuickCaptureSession(focusInput: () => void) {
     saving.value = true;
     errorMessage.value = null;
     clearAutoHideTimer();
-    const { tags, cleanedText } = extractInlineTags(inputText.value);
-    const dest = selectedDestination.value;
-    const spaceId = dest.isInbox ? null : dest.spaceId;
-    const sectionId = dest.sectionId;
-    const idempotencyKey = `qc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-
     try {
-      let outcome: CaptureOutcome;
-      if (attachedFiles.value.length > 0) {
-        let lastOutcome: CaptureOutcome | undefined;
-        for (const file of attachedFiles.value) {
-          lastOutcome = await captureQuickFile({
-            filePath: file.filePath,
-            spaceId,
-            sectionId,
-            title: cleanedText || null,
-            tags,
-            idempotencyKey: `${idempotencyKey}-${file.fileName}`,
-          });
-        }
-        outcome = lastOutcome!;
-      } else if (attachedImage.value) {
-        outcome = await captureQuickImageBytes({
-          base64Data: attachedImage.value.base64Data,
-          contentType: attachedImage.value.contentType,
-          fileName: attachedImage.value.fileName,
-          spaceId,
-          sectionId,
-          title: cleanedText || null,
-          tags,
-          idempotencyKey,
-        });
-      } else {
-        const content = buildCaptureContent(cleanedText || inputText.value.trim(), sourceApp.value ?? undefined);
-        outcome = await captureQuickContent({
-          spaceId,
-          sectionId,
-          tags,
-          deduplicate: true,
-          idempotencyKey,
-          content,
-        });
-      }
-
-      const destinationLabel = dest.sectionTitle
-        ? `${dest.spaceTitle} / ${dest.sectionTitle}`
-        : dest.spaceTitle;
-      receipt.value = { outcome, destinationLabel, undone: false };
+      receipt.value = await executeQuickCaptureSubmission({
+        inputText: inputText.value,
+        attachedImage: attachedImage.value,
+        attachedFiles: attachedFiles.value,
+        destination: selectedDestination.value,
+        sourceApp: sourceApp.value,
+      });
       clearComposer();
-
       if (!keepOpen) {
         hideTimer = setTimeout(() => {
           void hideQuickCaptureWindow(true);
@@ -306,10 +261,10 @@ export function useQuickCaptureSession(focusInput: () => void) {
 
   async function undoLastCapture() {
     const current = receipt.value;
-    if (!current || current.undone || current.outcome.editRevision === null) return;
+    if (!current || !canUndoCaptureReceipt(current)) return;
     clearAutoHideTimer();
     try {
-      await undoQuickCapture(current.outcome.spaceId, current.outcome.editRevision);
+      await undoQuickCaptureReceipt(current);
       receipt.value = { ...current, undone: true };
       focusInput();
     } catch (error) {
@@ -317,10 +272,10 @@ export function useQuickCaptureSession(focusInput: () => void) {
     }
   }
 
-  async function openInMain(spaceId?: string, nodeId?: string) {
+  async function openInMainWindow(spaceId?: string, nodeId?: string) {
     clearAutoHideTimer();
-    const targetSpace = spaceId ?? receipt.value?.outcome.spaceId;
-    const targetNode = nodeId ?? receipt.value?.outcome.nodeId;
+    const targetSpace = spaceId ?? receipt.value?.primaryOutcome.spaceId;
+    const targetNode = nodeId ?? receipt.value?.primaryOutcome.nodeId;
     if (!targetSpace) return;
     await openCapturedNodeInMain(targetSpace, targetNode);
   }
@@ -332,7 +287,6 @@ export function useQuickCaptureSession(focusInput: () => void) {
       return;
     }
     clearAutoHideTimer();
-    // Unsaved draft in inputText / attachments stays preserved in memory for the next open
     await hideQuickCaptureWindow(true);
   }
 
@@ -346,17 +300,18 @@ export function useQuickCaptureSession(focusInput: () => void) {
     }
     const gen = ++matchGeneration;
     matchTimer = setTimeout(async () => {
-      const url = extractPrimaryUrl(trimmed);
       try {
-        const res = await matchKnowledge({
-          url: url ?? null,
+        const res = await matchQuickCaptureKnowledge({
+          url: extractPrimaryUrl(trimmed) ?? null,
           query: trimmed.slice(0, 240),
           limit: 4,
         });
         if (gen !== matchGeneration) return;
         duplicateMatch.value = res.duplicates[0] ?? null;
         if (!destinationPinned.value) {
-          const topMatch = res.related.find((item) => item.spaceId !== selectedDestination.value.spaceId);
+          const topMatch = res.related.find(
+            (item) => item.spaceId !== selectedDestination.value.spaceId,
+          );
           suggestedDestination.value = topMatch
             ? {
                 spaceId: topMatch.spaceId,
@@ -383,11 +338,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
           dragHovering.value = hovering;
         },
         (paths) => {
-          const existing = new Set(attachedFiles.value.map((f) => f.filePath));
-          const added = paths
-            .filter((p) => !existing.has(p))
-            .map((filePath) => ({ filePath, fileName: fileNameFromPath(filePath) }));
-          attachedFiles.value = [...attachedFiles.value, ...added];
+          appendFilePaths(paths);
           focusInput();
         },
       ),
@@ -430,7 +381,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
     handleImagePaste,
     submit,
     undoLastCapture,
-    openInMain,
+    openInMainWindow,
     dismissPanel,
     pauseAutoHide: clearAutoHideTimer,
   };

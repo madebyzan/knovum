@@ -5,18 +5,18 @@ import {
   CornerDownLeft,
   FileText,
   Folder,
-  Hash,
   Image as ImageIcon,
   Inbox,
   Link2,
   Paperclip,
   Quote,
   StickyNote,
-  X,
 } from "@lucide/vue";
 import { nextTick, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { isMac } from "../foundation/desktop/host-platform";
+import QuickCaptureAttachments from "./QuickCaptureAttachments.vue";
 import QuickCaptureClipboardWhisper from "./QuickCaptureClipboardWhisper.vue";
 import QuickCaptureDestinationPicker from "./QuickCaptureDestinationPicker.vue";
 import QuickCaptureIntelligenceBar from "./QuickCaptureIntelligenceBar.vue";
@@ -26,6 +26,8 @@ import { useQuickCaptureSession } from "./use-quick-capture-session";
 
 const { t } = useI18n();
 const composerRef = shallowRef<HTMLTextAreaElement | null>(null);
+const pickerShortcutLabel = isMac() ? "⌘K" : "Ctrl+K";
+const saveContinueShortcutLabel = isMac() ? "⌘⇧↵" : "Ctrl+Shift+↵";
 
 function focusInput() {
   void nextTick(() => composerRef.value?.focus());
@@ -33,7 +35,14 @@ function focusInput() {
 
 const session = useQuickCaptureSession(focusInput);
 
+function closePickerIfOpen() {
+  if (!session.pickerOpen.value) return;
+  session.pickerOpen.value = false;
+  focusInput();
+}
+
 function handleKeydown(event: KeyboardEvent) {
+  if (event.isComposing || event.keyCode === 229) return;
   const mod = event.metaKey || event.ctrlKey;
   if (event.key === "Escape") {
     event.preventDefault();
@@ -46,9 +55,14 @@ function handleKeydown(event: KeyboardEvent) {
     if (!session.pickerOpen.value) focusInput();
     return;
   }
-  if (mod && event.key.toLowerCase() === "o" && session.receipt.value && !session.receipt.value.undone) {
+  if (
+    mod &&
+    event.key.toLowerCase() === "o" &&
+    session.receipt.value &&
+    !session.receipt.value.undone
+  ) {
     event.preventDefault();
-    void session.openInMain();
+    void session.openInMainWindow();
     return;
   }
   if (mod && event.key === "Enter") {
@@ -85,10 +99,10 @@ function handlePaste(event: ClipboardEvent) {
 
 <template>
   <div
-    class="relative flex h-screen w-screen flex-col overflow-hidden rounded-2xl border border-stroke-default bg-surface-panel text-fg-primary shadow-2xl"
+    class="relative flex h-screen w-screen flex-col overflow-hidden border border-stroke-default bg-surface-panel text-fg-primary"
     @keydown="handleKeydown"
+    @mousedown="closePickerIfOpen"
   >
-    <!-- Whisper-quiet draggable context header -->
     <header
       class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke-divider px-3.5 py-2.5"
       @mousedown.self="startPanelDragging"
@@ -98,6 +112,7 @@ function handlePaste(event: ClipboardEvent) {
           type="button"
           data-testid="qc-destination-trigger"
           class="inline-flex max-w-xs items-center gap-1.5 rounded-lg border border-stroke-default bg-surface-muted px-2.5 py-1 text-caption font-medium text-fg-primary transition-colors hover:border-stroke-default-hover hover:bg-surface-control-hover"
+          @mousedown.stop
           @click="session.pickerOpen.value = !session.pickerOpen.value"
         >
           <Inbox v-if="session.selectedDestination.value.isInbox" class="size-3.5 shrink-0 text-fg-tertiary" />
@@ -108,7 +123,7 @@ function handlePaste(event: ClipboardEvent) {
               / {{ session.selectedDestination.value.sectionTitle }}
             </template>
           </span>
-          <kbd class="ml-0.5 font-mono text-[10px] text-fg-tertiary">⌘K</kbd>
+          <kbd class="ml-0.5 font-mono text-[10px] text-fg-tertiary">{{ pickerShortcutLabel }}</kbd>
           <ChevronDown class="size-3 shrink-0 text-fg-tertiary" />
         </button>
 
@@ -134,7 +149,7 @@ function handlePaste(event: ClipboardEvent) {
       :destinations="session.destinations.value"
       :selected="session.selectedDestination.value"
       @select="session.selectDestination"
-      @close="session.pickerOpen.value = false; focusInput()"
+      @close="closePickerIfOpen"
     />
 
     <QuickCaptureClipboardWhisper
@@ -144,74 +159,23 @@ function handlePaste(event: ClipboardEvent) {
       @dismiss="session.dismissClipboardWhisper"
     />
 
-    <!-- Multimodal Composer -->
     <main class="relative flex min-h-0 flex-1 flex-col px-4 py-3">
       <textarea
         ref="composerRef"
         v-model="session.inputText.value"
         data-testid="qc-composer"
         :placeholder="t('quickCapture.composer.placeholder')"
-        class="min-h-0 w-full flex-1 resize-none bg-transparent text-[15px] leading-relaxed text-fg-primary outline-none placeholder:text-fg-tertiary"
+        class="min-h-[88px] w-full flex-1 resize-none bg-transparent text-[15px] leading-relaxed text-fg-primary outline-none placeholder:text-fg-tertiary"
         @paste="handlePaste"
       />
 
-      <!-- Attached Image Preview -->
-      <div
-        v-if="session.attachedImage.value"
-        class="mt-2 flex items-center gap-2.5 rounded-lg border border-stroke-default bg-surface-muted p-2"
-      >
-        <img
-          :src="session.attachedImage.value.base64Data"
-          alt=""
-          class="size-11 rounded object-cover"
-        />
-        <div class="min-w-0 flex-1">
-          <div class="truncate text-caption font-medium text-fg-primary">
-            {{ session.attachedImage.value.fileName }}
-          </div>
-          <div v-if="session.attachedImage.value.width" class="text-[11px] text-fg-tertiary">
-            {{ session.attachedImage.value.width }}×{{ session.attachedImage.value.height }}
-          </div>
-        </div>
-        <button
-          type="button"
-          class="rounded p-1 text-fg-tertiary hover:bg-surface-control-hover hover:text-fg-primary"
-          @click="session.removeAttachedImage"
-        >
-          <X class="size-3.5" />
-        </button>
-      </div>
-
-      <!-- Attached Files -->
-      <div v-if="session.attachedFiles.value.length > 0" class="mt-2 flex flex-wrap gap-1.5">
-        <span
-          v-for="file in session.attachedFiles.value"
-          :key="file.filePath"
-          class="inline-flex max-w-full items-center gap-1.5 rounded-md border border-stroke-default bg-surface-muted px-2 py-1 text-caption text-fg-secondary"
-        >
-          <FileText class="size-3 shrink-0 text-fg-tertiary" />
-          <span class="truncate">{{ file.fileName }}</span>
-          <button
-            type="button"
-            class="text-fg-tertiary hover:text-fg-primary"
-            @click="session.removeAttachedFile(file.filePath)"
-          >
-            <X class="size-3" />
-          </button>
-        </span>
-      </div>
-
-      <!-- Extracted #tag Chips -->
-      <div v-if="session.parsedTags.value.length > 0" class="mt-2 flex flex-wrap gap-1.5">
-        <span
-          v-for="tag in session.parsedTags.value"
-          :key="tag"
-          class="inline-flex items-center gap-0.5 rounded-md bg-surface-muted px-1.5 py-0.5 text-[11px] font-medium text-fg-secondary"
-        >
-          <Hash class="size-2.5 text-fg-tertiary" />
-          {{ tag }}
-        </span>
-      </div>
+      <QuickCaptureAttachments
+        :image="session.attachedImage.value"
+        :files="session.attachedFiles.value"
+        :tags="session.parsedTags.value"
+        @remove-image="session.removeAttachedImage"
+        @remove-file="session.removeAttachedFile"
+      />
 
       <div
         v-if="session.dragHovering.value"
@@ -231,7 +195,7 @@ function handlePaste(event: ClipboardEvent) {
     <QuickCaptureIntelligenceBar
       :duplicate="session.duplicateMatch.value"
       :suggestion="session.suggestedDestination.value"
-      @open-duplicate="(spaceId, nodeId) => session.openInMain(spaceId, nodeId)"
+      @open-duplicate="(spaceId, nodeId) => session.openInMainWindow(spaceId, nodeId)"
       @accept-suggestion="session.acceptSuggestion"
     />
 
@@ -239,11 +203,10 @@ function handlePaste(event: ClipboardEvent) {
       v-if="session.receipt.value"
       :receipt="session.receipt.value"
       @undo="session.undoLastCapture"
-      @open-in-main="session.openInMain()"
-      @interact="session.pauseAutoHide"
+      @open-in-main-window="session.openInMainWindow()"
+      @pause-auto-hide="session.pauseAutoHide"
     />
 
-    <!-- Footer Action Bar -->
     <footer class="flex shrink-0 items-center justify-between gap-2 border-t border-stroke-divider px-3.5 py-2.5">
       <div class="flex items-center gap-2">
         <button
@@ -275,7 +238,7 @@ function handlePaste(event: ClipboardEvent) {
           @click="session.submit(true)"
         >
           {{ t("quickCapture.actions.saveAndContinue") }}
-          <kbd class="ml-1 font-mono text-[10px] text-fg-tertiary">⌘⇧↵</kbd>
+          <kbd class="ml-1 font-mono text-[10px] text-fg-tertiary">{{ saveContinueShortcutLabel }}</kbd>
         </button>
 
         <button

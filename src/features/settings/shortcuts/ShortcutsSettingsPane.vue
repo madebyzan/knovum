@@ -48,7 +48,7 @@ function statusForGlobal(id: string) {
       <template v-for="cmd in globalCommands" :key="cmd.id">
         <div
           v-if="statusForGlobal(cmd.id) && !statusForGlobal(cmd.id)?.registered"
-          class="mb-3 flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-caption text-amber-500"
+          class="mb-3 flex items-start gap-2.5 rounded-lg border border-stroke-warning bg-surface-warning-subtle p-3 text-caption text-fg-warning"
         >
           <AlertTriangle class="size-4 shrink-0 translate-y-0.5" />
           <div class="leading-relaxed">
