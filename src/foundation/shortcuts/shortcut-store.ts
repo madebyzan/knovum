@@ -3,10 +3,11 @@ import { LazyStore } from "@tauri-apps/plugin-store";
 import { isNil } from "es-toolkit";
 import pLimit from "p-limit";
 import { defineStore } from "pinia";
-import { reactive, shallowRef } from "vue";
+import { reactive } from "vue";
 import { z } from "zod";
 
-import type { DictationShortcutStatus } from "../../shared/contracts/generated/dictation/DictationShortcutStatus";
+import type { GlobalShortcutAction } from "../../shared/contracts/generated/core/GlobalShortcutAction";
+import type { GlobalShortcutStatus } from "../../shared/contracts/generated/core/GlobalShortcutStatus";
 import { formatErrorDiagnostic } from "../errors/error-format";
 import { invokeCommand } from "../ipc/invoke-command";
 import { shortcutSettingsSchema, type ShortcutSettings } from "./schema/shortcut-settings";
@@ -15,6 +16,7 @@ import { toGlobalAccelerator } from "./shortcut-chord";
 const SETTINGS_FILE = "settings.json";
 const SETTING_KEY = "shortcuts";
 const SETTINGS_SCHEMA_VERSION = 1;
+const GLOBAL_ACTIONS: readonly GlobalShortcutAction[] = ["dictation", "quick-capture"];
 const settingsStore = new LazyStore(SETTINGS_FILE, { autoSave: false });
 const serialize = pLimit(1);
 
@@ -27,8 +29,12 @@ function decodeShortcutSettings(raw: unknown): ShortcutSettings {
 
 export const useShortcutsStore = defineStore("shortcuts", () => {
   const customShortcuts = reactive<Record<string, string>>({});
-  const dictationStatus = shallowRef<DictationShortcutStatus>();
+  const globalStatuses = reactive<Partial<Record<GlobalShortcutAction, GlobalShortcutStatus>>>({});
   let loaded = false;
+
+  function applyGlobalStatus(status: GlobalShortcutStatus) {
+    globalStatuses[status.action] = status;
+  }
 
   async function load() {
     return serialize(async () => {
@@ -43,19 +49,21 @@ export const useShortcutsStore = defineStore("shortcuts", () => {
         void logError(`Failed to load shortcut preferences: ${formatErrorDiagnostic(error)}`);
       }
       try {
-        if (customShortcuts["dictation"]) {
-          const accelerator = toGlobalAccelerator(customShortcuts["dictation"]);
-          dictationStatus.value = await invokeCommand<DictationShortcutStatus>(
-            "plugin:dictation|set_shortcut",
-            { shortcut: accelerator },
-          );
-        } else {
-          dictationStatus.value = await invokeCommand<DictationShortcutStatus>(
-            "plugin:dictation|get_shortcut",
-          );
+        const statuses = await invokeCommand<GlobalShortcutStatus[]>("plugin:desktop|list_global_shortcuts");
+        for (const status of statuses) {
+          applyGlobalStatus(status);
+        }
+        for (const action of GLOBAL_ACTIONS) {
+          const custom = customShortcuts[action];
+          if (!custom) continue;
+          const updated = await invokeCommand<GlobalShortcutStatus>("plugin:desktop|set_global_shortcut", {
+            action,
+            shortcut: toGlobalAccelerator(custom),
+          });
+          applyGlobalStatus(updated);
         }
       } catch (error) {
-        void logError(`Failed to sync dictation shortcut: ${formatErrorDiagnostic(error)}`);
+        void logError(`Failed to sync global shortcuts: ${formatErrorDiagnostic(error)}`);
       }
       loaded = true;
     });
@@ -87,44 +95,53 @@ export const useShortcutsStore = defineStore("shortcuts", () => {
     }
   }
 
-  async function setDictationShortcut(chord: string) {
-    const accelerator = toGlobalAccelerator(chord);
-    const status = await invokeCommand<DictationShortcutStatus>("plugin:dictation|set_shortcut", {
-      shortcut: accelerator,
+  async function setGlobalShortcut(action: GlobalShortcutAction, chord: string) {
+    const status = await invokeCommand<GlobalShortcutStatus>("plugin:desktop|set_global_shortcut", {
+      action,
+      shortcut: toGlobalAccelerator(chord),
     });
-    dictationStatus.value = status;
-    customShortcuts["dictation"] = chord;
+    applyGlobalStatus(status);
+    customShortcuts[action] = chord;
     await persist();
+    return status;
   }
 
-  async function resetDictationShortcut() {
-    const status = await invokeCommand<DictationShortcutStatus>("plugin:dictation|reset_shortcut");
-    dictationStatus.value = status;
-    delete customShortcuts["dictation"];
+  async function resetGlobalShortcut(action: GlobalShortcutAction) {
+    const status = await invokeCommand<GlobalShortcutStatus>("plugin:desktop|reset_global_shortcut", {
+      action,
+    });
+    applyGlobalStatus(status);
+    delete customShortcuts[action];
     await persist();
+    return status;
   }
 
   async function resetAll() {
     for (const key of Object.keys(customShortcuts)) delete customShortcuts[key];
     await persist();
-    try {
-      dictationStatus.value = await invokeCommand<DictationShortcutStatus>("plugin:dictation|reset_shortcut");
-    } catch {
-      // Best-effort reset on unsupported platforms
+    for (const action of GLOBAL_ACTIONS) {
+      try {
+        const status = await invokeCommand<GlobalShortcutStatus>("plugin:desktop|reset_global_shortcut", {
+          action,
+        });
+        applyGlobalStatus(status);
+      } catch {
+        // Best-effort reset on unsupported platforms
+      }
     }
   }
 
   return {
     customShortcuts,
-    dictationStatus,
+    globalStatuses,
     loaded: () => loaded,
     load,
     getEffectiveShortcut,
     isCustomized,
     setCustomShortcut,
     resetCustomShortcut,
-    setDictationShortcut,
-    resetDictationShortcut,
+    setGlobalShortcut,
+    resetGlobalShortcut,
     resetAll,
   };
 });

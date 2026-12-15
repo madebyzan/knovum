@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DictationShortcutStatus } from "../../../shared/contracts/generated/dictation/DictationShortcutStatus";
+import type { GlobalShortcutStatus } from "../../../shared/contracts/generated/core/GlobalShortcutStatus";
 import { useShortcutsStore } from "../shortcut-store";
 
 const mockStore = vi.hoisted(() => ({
@@ -35,11 +35,31 @@ describe("useShortcutsStore", () => {
       mockStore.stored = val;
     });
     mockStore.save.mockResolvedValue(undefined);
-    mockInvoke.mockResolvedValue({
-      shortcut: "CommandOrControl+Shift+Space",
-      registered: true,
-      error: null,
-    } satisfies DictationShortcutStatus);
+    mockInvoke.mockImplementation(async (cmd, args) => {
+      if (cmd === "plugin:desktop|list_global_shortcuts") {
+        return [
+          {
+            action: "dictation",
+            shortcut: "CommandOrControl+Shift+Space",
+            registered: true,
+            error: null,
+          },
+          {
+            action: "quick-capture",
+            shortcut: "CommandOrControl+Shift+K",
+            registered: true,
+            error: null,
+          },
+        ] satisfies GlobalShortcutStatus[];
+      }
+      const payload = (args ?? {}) as { action?: GlobalShortcutStatus["action"]; shortcut?: string };
+      return {
+        action: payload.action ?? "dictation",
+        shortcut: payload.shortcut ?? "CommandOrControl+Shift+Space",
+        registered: true,
+        error: null,
+      } satisfies GlobalShortcutStatus;
+    });
   });
 
   it("loads stored custom shortcuts", async () => {
@@ -59,12 +79,13 @@ describe("useShortcutsStore", () => {
     expect(store.isCustomized("shell.commandPalette")).toBe(true);
   });
 
-  it("synchronizes custom dictation shortcut to backend on load", async () => {
+  it("synchronizes custom global shortcuts to backend on load", async () => {
     mockStore.stored = {
       schemaVersion: 1,
       value: {
         custom: {
           dictation: "Control+Shift+Space",
+          "quick-capture": "$mod+Shift+J",
         },
       },
     };
@@ -72,8 +93,13 @@ describe("useShortcutsStore", () => {
     await store.load();
 
     expect(store.customShortcuts["dictation"]).toBe("Control+Shift+Space");
-    expect(mockInvoke).toHaveBeenCalledWith("plugin:dictation|set_shortcut", {
+    expect(mockInvoke).toHaveBeenCalledWith("plugin:desktop|set_global_shortcut", {
+      action: "dictation",
       shortcut: "Control+Shift+Space",
+    });
+    expect(mockInvoke).toHaveBeenCalledWith("plugin:desktop|set_global_shortcut", {
+      action: "quick-capture",
+      shortcut: "CommandOrControl+Shift+J",
     });
   });
 
@@ -97,14 +123,17 @@ describe("useShortcutsStore", () => {
     expect(store.getEffectiveShortcut("shell.commandPalette", "$mod+K")).toBe("$mod+K");
   });
 
-  it("resets all custom shortcuts", async () => {
+  it("resets all custom shortcuts including global actions", async () => {
     const store = useShortcutsStore();
     await store.load();
     await store.setCustomShortcut("cmd1", "$mod+1");
-    await store.setCustomShortcut("cmd2", "$mod+2");
+    await store.setGlobalShortcut("quick-capture", "$mod+Shift+J");
 
     await store.resetAll();
     expect(store.isCustomized("cmd1")).toBe(false);
-    expect(store.isCustomized("cmd2")).toBe(false);
+    expect(store.isCustomized("quick-capture")).toBe(false);
+    expect(mockInvoke).toHaveBeenCalledWith("plugin:desktop|reset_global_shortcut", {
+      action: "quick-capture",
+    });
   });
 });

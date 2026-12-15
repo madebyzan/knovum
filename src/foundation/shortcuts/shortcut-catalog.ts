@@ -35,6 +35,10 @@ const GENERAL_SHORTCUTS: readonly ShortcutItemDefinition[] = [
     isGlobal: true,
     descriptionKey: "settings.shortcuts.dictation.description",
   }),
+  withExtra(def("quick-capture", "settings.shortcuts.quickCapture.label", "$mod+Shift+K", "general"), {
+    isGlobal: true,
+    descriptionKey: "settings.shortcuts.quickCapture.description",
+  }),
 ];
 
 const NAVIGATION_SHORTCUTS: readonly ShortcutItemDefinition[] = [

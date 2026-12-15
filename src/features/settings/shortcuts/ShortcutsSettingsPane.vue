@@ -2,6 +2,7 @@
 import { AlertTriangle, RotateCcw } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
+import type { GlobalShortcutAction } from "../../../shared/contracts/generated/core/GlobalShortcutAction";
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiSearchInput from "../../../shared/ui/UiSearchInput.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
@@ -16,12 +17,17 @@ const {
   recordingTarget,
   shortcutsStore,
   allCommands,
+  globalCommands,
   groupedCommands,
   openRecorder,
   handleSaveChord,
   handleReset,
   handleResetAll,
 } = useShortcutsEditor();
+
+function statusForGlobal(id: string) {
+  return shortcutsStore.globalStatuses[id as GlobalShortcutAction];
+}
 </script>
 
 <template>
@@ -39,33 +45,37 @@ const {
       :title="t('settings.shortcuts.global.title')"
       :description="t('settings.shortcuts.global.description')"
     >
-      <div
-        v-if="shortcutsStore.dictationStatus && !shortcutsStore.dictationStatus.registered"
-        class="mb-3 flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-caption text-amber-500"
-      >
-        <AlertTriangle class="size-4 shrink-0 translate-y-0.5" />
-        <div class="leading-relaxed">{{ t("settings.shortcuts.conflictWarning") }}</div>
-      </div>
+      <template v-for="cmd in globalCommands" :key="cmd.id">
+        <div
+          v-if="statusForGlobal(cmd.id) && !statusForGlobal(cmd.id)?.registered"
+          class="mb-3 flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-caption text-amber-500"
+        >
+          <AlertTriangle class="size-4 shrink-0 translate-y-0.5" />
+          <div class="leading-relaxed">
+            {{ statusForGlobal(cmd.id)?.error ?? t("settings.shortcuts.conflictWarning") }}
+          </div>
+        </div>
 
-      <ShortcutBinding
-        id="dictation"
-        :title="t('settings.shortcuts.dictation.label')"
-        :description="t('settings.shortcuts.dictation.description')"
-        :shortcut="shortcutsStore.getEffectiveShortcut('dictation', '$mod+Shift+Space')"
-        :customized="shortcutsStore.isCustomized('dictation')"
-        :edit-label="t('settings.shortcuts.edit')"
-        :reset-label="t('settings.shortcuts.reset')"
-        :customized-label="t('settings.shortcuts.customized')"
-        @edit="
-          openRecorder(
-            'dictation',
-            t('settings.shortcuts.dictation.label'),
-            shortcutsStore.getEffectiveShortcut('dictation', '$mod+Shift+Space'),
-            true,
-          )
-        "
-        @reset="handleReset('dictation', true)"
-      />
+        <ShortcutBinding
+          :id="cmd.id"
+          :title="cmd.title"
+          :description="cmd.description"
+          :shortcut="shortcutsStore.getEffectiveShortcut(cmd.id, cmd.shortcut)"
+          :customized="shortcutsStore.isCustomized(cmd.id)"
+          :edit-label="t('settings.shortcuts.edit')"
+          :reset-label="t('settings.shortcuts.reset')"
+          :customized-label="t('settings.shortcuts.customized')"
+          @edit="
+            openRecorder(
+              cmd.id,
+              cmd.title,
+              shortcutsStore.getEffectiveShortcut(cmd.id, cmd.shortcut),
+              true,
+            )
+          "
+          @reset="handleReset(cmd.id, true)"
+        />
+      </template>
     </UiSettingsSection>
 
     <!-- In-App Shortcuts Section -->
