@@ -98,6 +98,12 @@ watch(
   { flush: "sync" },
 );
 watch(
+  () => props.initialViewState,
+  (viewState) => {
+    if (viewState !== undefined) session.seedInitialViewState(viewState);
+  },
+);
+watch(
   () => props.persistence,
   (persistence) => {
     if (persistence === "persisted") void session.persist().catch(props.events.onError);
@@ -117,13 +123,13 @@ onBeforeUnmount(() => {
 <template>
   <!--
     Single persistent KonvaCanvasSurface across all Space tabs (VS Code model-swap pattern).
-    Switching Spaces swaps `document`, `sceneInput`, and `spaceId` in-place with zero Konva stage
-    reallocation and O(1) GPU backing-store memory regardless of how many tabs are open.
+    Switching Spaces swaps `document`, `sceneInput`, and `spaceId` atomically in-place with zero
+    Konva stage reallocation and O(1) GPU backing-store memory regardless of how many tabs are open.
   -->
   <KonvaCanvasSurface
     ref="surface"
     v-if="session.document.value"
-    :space-id="spaceId"
+    :space-id="session.documentSpaceId.value"
     :background="background"
     :document="session.document.value"
     :scene-input="sceneInput"

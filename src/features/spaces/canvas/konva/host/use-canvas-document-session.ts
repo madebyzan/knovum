@@ -19,13 +19,15 @@ interface CanvasDocumentSessionOptions {
 
 /**
  * Keeps only an ephemeral Konva adapter document for the single mounted canvas stage.
- * Structure/Layout and camera persist separately; switching Spaces swaps `document` in-place
- * without tearing down or reallocating the Konva stage.
+ * Structure/Layout and camera persist separately; switching Spaces swaps `document` and
+ * `documentSpaceId` atomically in-place without tearing down or reallocating the Konva stage.
  */
 export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) {
   const document = shallowRef<CanvasDocumentV1>();
+  const documentSpaceId = shallowRef<string>(options.spaceId());
   let activeSpaceId = options.spaceId();
   let activePersisted = options.persistence() === "persisted";
+  let viewReadyForSpaceId: string | undefined;
   let pendingView:
     | { spaceId: string; viewport: CanvasDocumentV1["viewport"]; persisted: boolean }
     | undefined;
@@ -36,6 +38,12 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
     phase: "persistence",
   });
 
+  function commitDocument(id: string, viewport: CanvasViewport | null | undefined) {
+    viewReadyForSpaceId = id;
+    documentSpaceId.value = id;
+    document.value = projectStructureCanvasDocument(options.snapshot(), viewport ?? undefined);
+  }
+
   async function start() {
     // Flush the outgoing space's pending camera BEFORE switching `activeSpaceId` so any
     // viewport flushed during the Space transition is always attributed to the outgoing Space.
@@ -45,15 +53,21 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
     const persisted = options.persistence() === "persisted";
     activeSpaceId = id;
     activePersisted = persisted;
+    viewReadyForSpaceId = undefined;
     if (persisted) canvasViewStateOperations.seed(id, options.initialViewState?.());
     const cached = persisted ? canvasViewStateOperations.peek(id) : { known: true as const, view: null };
     if (cached.known) {
-      document.value = projectStructureCanvasDocument(options.snapshot(), cached.view ?? undefined);
+      commitDocument(id, cached.view);
       return;
     }
     const storedView = await canvasViewStateOperations.load(id);
     if (currentGeneration !== generation) return;
-    document.value = projectStructureCanvasDocument(options.snapshot(), storedView ?? undefined);
+    commitDocument(id, storedView);
+  }
+
+  function seedInitialViewState(viewport: CanvasViewport | null | undefined) {
+    if (!activePersisted || viewport === undefined) return;
+    canvasViewStateOperations.seed(activeSpaceId, viewport);
   }
 
   async function persist() {
@@ -63,15 +77,17 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
   }
 
   function synchronizeSnapshot(snapshot = options.snapshot()) {
-    if (!document.value) return;
+    if (!document.value || viewReadyForSpaceId !== activeSpaceId) return;
     document.value = projectStructureCanvasDocument(snapshot, document.value.viewport);
   }
 
   function documentChanged(next: CanvasDocumentV1) {
+    if (viewReadyForSpaceId !== activeSpaceId) return;
     document.value = next;
   }
 
   function viewportChanged(viewport: CanvasDocumentV1["viewport"]) {
+    if (viewReadyForSpaceId !== activeSpaceId) return;
     pendingView = {
       spaceId: activeSpaceId,
       viewport,
@@ -90,6 +106,7 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
 
   function dispose() {
     generation += 1;
+    viewReadyForSpaceId = undefined;
     detachSessionCommit();
     void flushView().catch(options.reportError);
   }
@@ -98,7 +115,9 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
     dispose,
     document,
     documentChanged,
+    documentSpaceId,
     persist,
+    seedInitialViewState,
     start,
     synchronizeSnapshot,
     viewportChanged,

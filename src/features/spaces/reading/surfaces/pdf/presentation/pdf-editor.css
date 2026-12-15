@@ -2,6 +2,7 @@
    and bidirectional provenance highlights. */
 .pdf-reader {
   scrollbar-gutter: stable;
+  contain: layout paint style;
 }
 
 .pdf-reader.area-capture-active,

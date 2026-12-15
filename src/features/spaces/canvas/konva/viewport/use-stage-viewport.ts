@@ -78,6 +78,7 @@ export function useStageViewport(options: StageViewportOptions) {
   const { pressSpaceKey, spacePressed } = useViewportSpaceKey();
   const externalPanHolds = shallowRef(0);
   let animationGeneration = 0;
+  let activeAnimationGeneration = -1;
   let releaseWheelHold: (() => void) | undefined;
   const pan = createCameraPan({
     abortAnimation: () => animationGeneration++,
@@ -109,7 +110,10 @@ export function useStageViewport(options: StageViewportOptions) {
     options.project(value);
   });
   camera.observeSettled(options.commit);
-  watch(animated, (value) => camera.set(value));
+  watch(animated, (value) => {
+    if (activeAnimationGeneration !== animationGeneration) return;
+    camera.set(value);
+  });
   onScopeDispose(() => {
     clearWheelHold();
     camera.dispose();
@@ -117,6 +121,7 @@ export function useStageViewport(options: StageViewportOptions) {
 
   function takeCameraControl() {
     animationGeneration++;
+    activeAnimationGeneration = -1;
     pan.release();
     clearWheelHold();
   }
@@ -128,6 +133,7 @@ export function useStageViewport(options: StageViewportOptions) {
 
   function beginViewportGesture() {
     animationGeneration++;
+    activeAnimationGeneration = -1;
     pan.release();
     clearWheelHold();
     const releaseCamera = camera.hold();
@@ -143,6 +149,7 @@ export function useStageViewport(options: StageViewportOptions) {
 
   function panViewport(next: CanvasViewport) {
     animationGeneration++;
+    activeAnimationGeneration = -1;
     camera.set({ ...next });
   }
 
@@ -151,9 +158,15 @@ export function useStageViewport(options: StageViewportOptions) {
     camera.set({ ...next });
   }
 
+  function resetViewport(next: CanvasViewport) {
+    takeCameraControl();
+    camera.reset({ ...next });
+  }
+
   function animateViewport(next: CanvasViewport) {
     takeCameraControl();
     const generation = animationGeneration;
+    activeAnimationGeneration = generation;
     animated.value = camera.get();
     void transition(
       animated,
@@ -181,6 +194,7 @@ export function useStageViewport(options: StageViewportOptions) {
     const current = camera.get();
     const delta = normalizedWheelDelta(event.evt, size.height);
     animationGeneration++;
+    activeAnimationGeneration = -1;
     pan.release();
     touchWheelHold();
     if (event.evt.ctrlKey || event.evt.metaKey) {
@@ -215,6 +229,7 @@ export function useStageViewport(options: StageViewportOptions) {
       () => pan.panning.value || wheelHoldTimeout.isPending.value || externalPanHolds.value > 0,
     ),
     pointerPanning: pan.panning,
+    resetViewport,
     setViewport,
     size,
     surface,

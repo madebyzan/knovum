@@ -60,7 +60,9 @@ const workspaceVisible = inject(overlayScopeVisibleKey)!;
 const stageRoot = useTemplateRef<HTMLElement>("stageRoot");
 const { width: stageWidthPx } = useElementSize(stageRoot);
 const readerInsetPx = shallowRef(0);
-const readerActive = computed(() => Boolean(store.readingTarget && store.workbench.canvas));
+/** Keep SpaceReaderDock mounted across MD/Video editor tab switches so PDF.js is never torn down & re-parsed. */
+const readerMounted = computed(() => Boolean(store.readingTarget));
+const readerActive = computed(() => readerMounted.value && store.workbench.canvas);
 const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
 const referenceActive = computed(() => readerActive.value && Boolean(store.referenceTarget));
 const readerMinWidth = computed(() =>
@@ -156,18 +158,26 @@ onMounted(() => void initialize());
       <div ref="stageRoot" class="relative min-h-0 flex-1">
         <!--
           Explicit stage stacking hierarchy:
-          - z-0 isolate: `#space-canvas` (seals all canvas layers & floating selection chrome inside)
-          - z-20: `SpaceReaderDock` (always strictly above canvas chrome)
+          - z-0 isolate: `#space-canvas` (seals all canvas layers & floating selection chrome inside;
+            marked `invisible` when covered by editors, library, or focus reader so WKWebView drops
+            hidden Konva layers from compositing without triggering layout reflow)
+          - z-20: `SpaceReaderDock` (preserved via v-show across editor tabs; strictly above canvas)
           - z-30: cold-load veil
           - z-[35]: `SpaceEditorSurfaces` (document/video editor tabs)
           - z-40: `SpaceLibrary`
           - z-50: `SpaceAudioRecordingDock`
         -->
-        <div id="space-canvas" class="absolute inset-0 z-0 isolate flex min-h-0 flex-col outline-none">
+        <div
+          id="space-canvas"
+          class="absolute inset-0 z-0 isolate flex min-h-0 flex-col outline-none"
+          :class="{ invisible: !canvasVisible }"
+        >
           <SpaceCanvas :rendering-enabled="canvasVisible" :left-inset-px="canvasLeftInsetPx" />
         </div>
         <SpaceReaderDock
-          v-if="readerActive"
+          v-if="readerMounted"
+          v-show="readerActive"
+          :inert="!readerActive"
           :active-space-id="store.activeSpaceId"
           :reading-node-id="store.readingTarget?.nodeId"
           :reader-focused="readerFocused"

@@ -67,8 +67,11 @@ export type DocumentSession = {
 };
 
 function documentContentChanged(before: SpaceEditorNode, after: SpaceEditorNode) {
+  if (before === after || before.data === after.data) return false;
   if (before.data.kind !== after.data.kind) return true;
-  if (!isEqual(before.data.tiptapContent, after.data.tiptapContent)) return true;
+  if (before.data.tiptapContent !== after.data.tiptapContent) {
+    if (!isEqual(before.data.tiptapContent, after.data.tiptapContent)) return true;
+  }
   return (
     before.data.kind === "markdown" && after.data.kind === "markdown" && before.data.text !== after.data.text
   );

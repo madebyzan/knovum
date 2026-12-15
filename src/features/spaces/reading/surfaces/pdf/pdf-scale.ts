@@ -113,9 +113,9 @@ export function createPdfScaleController(container: HTMLElement, viewer: PdfScal
   }
 
   return {
-    markReady() {
+    markReady(applyAutoFit = true) {
       pagesReady = true;
-      setFit("auto");
+      if (applyAutoFit) setFit("auto");
     },
     zoom(direction: 1 | -1) {
       cancelPendingResize();

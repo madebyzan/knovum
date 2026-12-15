@@ -68,7 +68,10 @@ export function useSpaceTiptapEditor(
   watch(
     [active, session.error, saving.suspended, editor],
     ([visible, error, suspended]) => {
-      editor.value?.setEditable(visible && !error && !suspended);
+      const nextEditable = visible && !error && !suspended;
+      if (editor.value && editor.value.isEditable !== nextEditable) {
+        editor.value.setEditable(nextEditable);
+      }
     },
     { immediate: true },
   );

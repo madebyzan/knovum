@@ -13,6 +13,11 @@ type CanvasCameraObserver = (camera: CanvasViewport) => void;
 export interface CanvasCamera {
   get(): CanvasViewport;
   set(camera: CanvasViewport): void;
+  /**
+   * Synchronously snaps the camera to a restored viewport (e.g. Space switch or persisted view load)
+   * and notifies frame observers immediately without scheduling settlement or persistence writes.
+   */
+  reset(camera: CanvasViewport): void;
   /** Projects a pending change and reports settlement immediately instead of waiting for the next frame. */
   settle(): void;
   /**
@@ -87,6 +92,16 @@ export function createCanvasCamera(initial: CanvasViewport): CanvasCamera {
       current = camera;
       cancelSettlement();
       if (projectionFrame === undefined) projectionFrame = requestAnimationFrame(project);
+    },
+    reset(camera) {
+      if (projectionFrame !== undefined) cancelAnimationFrame(projectionFrame);
+      projectionFrame = undefined;
+      cancelSettlement();
+      holders.clear();
+      movedSinceSettlement = false;
+      current = camera;
+      projected = camera;
+      for (const observer of frameObservers) observer(current);
     },
     settle() {
       if (projectionFrame !== undefined) cancelAnimationFrame(projectionFrame);

@@ -4,7 +4,7 @@ import { onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } fr
 
 import { moveTopLevelBlockToIndex } from "../tiptap-block-actions";
 import {
-  hitTestHoveredBlock,
+  measureBlockAtPoint,
   measureTopLevelBlocks,
   resolveBlockDropSlot,
   type BlockDropSlot,
@@ -36,14 +36,12 @@ export function useSpaceTiptapBlockDrag(options: {
   const ghost = shallowRef<BlockDragGhost | null>(null);
 
   let dragStart: { x: number; y: number; block: TopLevelBlockMetric } | null = null;
+  let dragMetrics: readonly TopLevelBlockMetric[] | null = null;
   let pendingHoverY = 0;
   let latestClientY = 0;
 
   function resolveHoveredMetric(host: HTMLElement): TopLevelBlockMetric | null {
-    const rect = host.getBoundingClientRect();
-    const yInHost = pendingHoverY - rect.top;
-    if (yInHost < -4 || yInHost > rect.height + 4) return null;
-    return hitTestHoveredBlock(measureTopLevelBlocks(toValue(options.editor), host), yInHost);
+    return measureBlockAtPoint(toValue(options.editor), host, pendingHoverY);
   }
 
   const hoverRaf = useRafFn(
@@ -62,8 +60,9 @@ export function useSpaceTiptapBlockDrag(options: {
     latestClientY = clientY;
     const host = toValue(options.proseHost);
     if (!host || !dragStart) return;
+    const metrics = (dragMetrics ??= measureTopLevelBlocks(toValue(options.editor), host));
     const yInHost = clientY - host.getBoundingClientRect().top;
-    dropSlot.value = resolveBlockDropSlot(measureTopLevelBlocks(toValue(options.editor), host), yInHost);
+    dropSlot.value = resolveBlockDropSlot(metrics, yInHost);
     ghost.value = { x: clientX + 14, y: clientY - 12, label: dragStart.block.label };
   }
 
@@ -89,6 +88,7 @@ export function useSpaceTiptapBlockDrag(options: {
     globalThis.removeEventListener("pointercancel", clearDrag);
     globalThis.removeEventListener("keydown", handleEscape);
     dragStart = null;
+    dragMetrics = null;
     dragging.value = false;
     dropSlot.value = null;
     ghost.value = null;
@@ -108,6 +108,8 @@ export function useSpaceTiptapBlockDrag(options: {
     if (!dragging.value && moved >= DRAG_THRESHOLD_PX) {
       dragging.value = true;
       menuOpen.value = false;
+      const host = toValue(options.proseHost);
+      dragMetrics = host ? measureTopLevelBlocks(toValue(options.editor), host) : null;
       setBlockDragSource(toValue(options.editor), dragStart.block.pos);
       autoScrollRaf.resume();
     }

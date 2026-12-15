@@ -16,6 +16,8 @@ import { renderPdfPageThumbnail, renderPdfRegionPng } from "./pdf-region-render"
 import { createPdfScaleController } from "./pdf-scale";
 
 const FIND_NOT_FOUND = 1;
+/** Caps per-page GPU canvas backing store (~2048x2048) so Retina WKWebView stays responsive on multi-page PDFs. */
+const PDF_MAX_CANVAS_PIXELS = 4_194_304;
 
 /**
  * Opens an immutable PDF in Mozilla pdf.js with text layer, find controller, bookmark outline,
@@ -34,6 +36,7 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     linkService,
     findController,
     removePageBorders: true,
+    maxCanvasPixels: PDF_MAX_CANVAS_PIXELS,
     annotationEditorMode: pdfjs.AnnotationEditorType.NONE,
   });
   linkService.setViewer(viewer);
@@ -52,6 +55,13 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
   const passage = opening.passage?.replace(/\s+/g, " ").trim();
   let anchor = passage ? pdfFindAnchor(passage) : undefined;
   const scale = createPdfScaleController(opening.container, viewer);
+  let outlineRequested = false;
+
+  function requestOutlineOnce() {
+    if (outlineRequested) return;
+    outlineRequested = true;
+    void loadPdfOutline(doc).then((entries) => opening.onOutline?.(entries));
+  }
 
   function applyViewState(viewState: PdfReaderViewState) {
     if (viewState.spreadMode !== undefined) viewer.spreadMode = viewState.spreadMode;
@@ -82,9 +92,10 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
   eventBus.on("pagechanging", ({ pageNumber }: { pageNumber: number }) =>
     opening.onPageChange(pageNumber, doc.numPages),
   );
-  eventBus.on("pagerendered", ({ pageNumber }: { pageNumber: number }) =>
-    opening.onPageRendered?.(pageNumber),
-  );
+  eventBus.on("pagerendered", ({ pageNumber }: { pageNumber: number }) => {
+    opening.onPageRendered?.(pageNumber);
+    requestOutlineOnce();
+  });
   eventBus.on("annotationlayerrendered", ({ pageNumber }: { pageNumber: number }) =>
     opening.onAnnotationLayerRendered?.(pageNumber),
   );
@@ -94,7 +105,8 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
   eventBus.on("pagesinit", () => {
     const page = clamp(opening.initialViewState?.page ?? opening.page, 1, doc.numPages);
     viewer.currentPageNumber = page;
-    scale.markReady();
+    const hasExplicitScale = opening.initialViewState?.scalePercent !== undefined;
+    scale.markReady(!hasExplicitScale);
     if (opening.initialViewState) applyViewState(opening.initialViewState);
     opening.onPageChange(viewer.currentPageNumber, doc.numPages);
     opening.onScaleChange?.(Math.round(viewer.currentScale * 100));
@@ -103,7 +115,6 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
 
   viewer.setDocument(doc);
   linkService.setDocument(doc);
-  void loadPdfOutline(doc).then((entries) => opening.onOutline?.(entries));
 
   return {
     goToPage: (page) => {

@@ -168,7 +168,7 @@ export function useKonvaCanvasRuntime(
   useCanvasDocumentSync(
     () => props.document,
     model,
-    viewport.setViewport,
+    viewport.resetViewport,
     viewport.getViewport,
     () => props.spaceId,
   );

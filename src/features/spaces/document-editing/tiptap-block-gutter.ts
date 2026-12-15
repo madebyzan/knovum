@@ -33,6 +33,90 @@ function computeOpticalHandleTop(dom: HTMLElement, nodeType: string, top: number
   return Math.round(top + paddingTop + Math.max(0, (lineHeight - HANDLE_HEIGHT) / 2));
 }
 
+function buildBlockMetric(
+  dom: HTMLElement,
+  nodeType: string,
+  nodeText: string,
+  index: number,
+  pos: number,
+  hostTop: number,
+): TopLevelBlockMetric {
+  const rect = dom.getBoundingClientRect();
+  const top = rect.top - hostTop;
+  const bottom = rect.bottom - hostTop;
+  const text = nodeText.trim().replace(/\s+/gu, " ");
+  return {
+    index,
+    pos,
+    top,
+    bottom,
+    handleTop: computeOpticalHandleTop(dom, nodeType, top, rect.height),
+    label: text.slice(0, 48),
+  };
+}
+
+function directProseChild(node: Element | null, proseDom: HTMLElement): HTMLElement | null {
+  let current: Element | null = node;
+  while (current && current.parentElement !== proseDom) {
+    current = current.parentElement;
+  }
+  return current instanceof HTMLElement && current.parentElement === proseDom ? current : null;
+}
+
+/**
+ * O(1) hover hit-test for the top-level ProseMirror block at `clientY`.
+ * Avoids walking every block in long documents on every `pointermove`, which otherwise forces
+ * hundreds of synchronous `getBoundingClientRect` + `getComputedStyle` layout thrashes per frame.
+ */
+export function measureBlockAtPoint(
+  editor: Editor,
+  hostEl: HTMLElement,
+  clientY: number,
+): TopLevelBlockMetric | null {
+  if (editor.isDestroyed) return null;
+  const hostRect = hostEl.getBoundingClientRect();
+  const yInHost = clientY - hostRect.top;
+  if (yInHost < -4 || yInHost > hostRect.height + 4) return null;
+
+  const proseDom = editor.view.dom;
+  const proseRect = proseDom.getBoundingClientRect();
+  if (proseRect.width <= 0) return null;
+  const probeX = proseRect.left + Math.min(Math.max(24, proseRect.width / 2), proseRect.width - 1);
+
+  let blockEl: HTMLElement | null = null;
+  for (const offsetY of [0, -8, 8]) {
+    const hit = document.elementFromPoint(probeX, clientY + offsetY);
+    blockEl = directProseChild(hit, proseDom);
+    if (blockEl) break;
+  }
+  if (!blockEl) return null;
+
+  try {
+    const rawPos = editor.view.posAtDOM(blockEl, 0);
+    const clampedPos = Math.min(Math.max(0, rawPos), editor.state.doc.content.size);
+    const resolved = editor.state.doc.resolve(clampedPos);
+    const childCount = editor.state.doc.childCount;
+    let index = resolved.index(0);
+    let pos = resolved.depth >= 1 ? resolved.before(1) : clampedPos;
+    if (index >= childCount) {
+      index = childCount - 1;
+      if (index < 0) return null;
+      pos = editor.state.doc.content.size - editor.state.doc.child(index).nodeSize;
+    } else if (editor.view.nodeDOM(pos) !== blockEl && index > 0) {
+      const prevNode = editor.state.doc.child(index - 1);
+      const prevPos = pos - prevNode.nodeSize;
+      if (editor.view.nodeDOM(prevPos) === blockEl) {
+        index -= 1;
+        pos = prevPos;
+      }
+    }
+    const node = editor.state.doc.child(index);
+    return buildBlockMetric(blockEl, node.type.name, node.textContent, index, pos, hostRect.top);
+  } catch {
+    return null;
+  }
+}
+
 export function measureTopLevelBlocks(editor: Editor, hostEl: HTMLElement): readonly TopLevelBlockMetric[] {
   if (editor.isDestroyed) return [];
   const hostTop = hostEl.getBoundingClientRect().top;
@@ -40,18 +124,7 @@ export function measureTopLevelBlocks(editor: Editor, hostEl: HTMLElement): read
   editor.state.doc.forEach((node, offset, index) => {
     const dom = editor.view.nodeDOM(offset);
     if (!(dom instanceof HTMLElement)) return;
-    const rect = dom.getBoundingClientRect();
-    const top = rect.top - hostTop;
-    const bottom = rect.bottom - hostTop;
-    const text = node.textContent.trim().replace(/\s+/gu, " ");
-    metrics.push({
-      index,
-      pos: offset,
-      top,
-      bottom,
-      handleTop: computeOpticalHandleTop(dom, node.type.name, top, rect.height),
-      label: text.slice(0, 48),
-    });
+    metrics.push(buildBlockMetric(dom, node.type.name, node.textContent, index, offset, hostTop));
   });
   return metrics;
 }
