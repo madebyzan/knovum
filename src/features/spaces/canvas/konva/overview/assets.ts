@@ -6,8 +6,9 @@ import { canvasFrameBounds } from "../../core/canvas-snap-geometry";
 import type { CanvasBounds } from "../../core/canvas-snap-geometry";
 import type { CanvasScene, CanvasSceneNode } from "../scene/canvas-scene";
 
-/** The longest side an overview image is kept at: overviews draw nodes small, never at full detail. */
-const OVERVIEW_IMAGE_EDGE = 384;
+/** Low-zoom overview decode edge; zoomed-in passive canvas images upgrade to `CONTENT_IMAGE_EDGE`. */
+export const OVERVIEW_IMAGE_EDGE = 384;
+export const CONTENT_IMAGE_EDGE = 1024;
 /**
  * Decoded overview images kept for reuse; the least recently used leaves the cache first.
  * Evicted bitmaps close their GPU backing store as soon as no live overview node references them.
@@ -24,8 +25,12 @@ interface OverviewImageEntry {
 }
 
 const overviewDecodes = pLimit(4);
-const entriesBySource = new Map<string, OverviewImageEntry>();
+const entriesByKey = new Map<string, OverviewImageEntry>();
 const entryByBitmap = new WeakMap<ImageBitmap, OverviewImageEntry>();
+
+function cacheKey(source: string, maxEdge: number): string {
+  return `${maxEdge}:${source}`;
+}
 
 function maybeCloseEntry(entry: OverviewImageEntry) {
   if (!entry.evicted || entry.refs > 0 || !entry.bitmap) return;
@@ -55,51 +60,53 @@ function retainEntry(entry: OverviewImageEntry): Promise<ImageBitmap> {
  * Returns an already-decoded overview bitmap synchronously without kicking off a new decode,
  * retaining a reference for the caller until `releaseCanvasOverviewImage` is called.
  */
-export function peekCanvasOverviewImage(source: string): ImageBitmap | undefined {
-  const cached = entriesBySource.get(source);
+export function peekCanvasOverviewImage(source: string, maxEdge = OVERVIEW_IMAGE_EDGE): ImageBitmap | undefined {
+  const key = cacheKey(source, maxEdge);
+  const cached = entriesByKey.get(key);
   if (!cached?.bitmap || cached.bitmap.width === 0 || cached.bitmap.height === 0) return undefined;
-  entriesBySource.delete(source);
-  entriesBySource.set(source, cached);
+  entriesByKey.delete(key);
+  entriesByKey.set(key, cached);
   cached.refs += 1;
   return cached.bitmap;
 }
 
 /**
- * Decodes an overview image once, downscaled to overview size, and returns a retained bitmap
+ * Decodes an overview image once, downscaled to `maxEdge`, and returns a retained bitmap
  * owned by the caller until `releaseCanvasOverviewImage` is called.
  */
-export function loadCanvasOverviewImage(source: string): Promise<ImageBitmap> {
-  const cached = entriesBySource.get(source);
+export function loadCanvasOverviewImage(source: string, maxEdge = OVERVIEW_IMAGE_EDGE): Promise<ImageBitmap> {
+  const key = cacheKey(source, maxEdge);
+  const cached = entriesByKey.get(key);
   if (cached) {
-    entriesBySource.delete(source);
-    entriesBySource.set(source, cached);
+    entriesByKey.delete(key);
+    entriesByKey.set(key, cached);
     return retainEntry(cached);
   }
-  const promise = overviewDecodes(() => decodeOverviewImage(source)).then((bitmap) => {
+  const promise = overviewDecodes(() => decodeOverviewImage(source, maxEdge)).then((bitmap) => {
     entry.bitmap = bitmap;
     entryByBitmap.set(bitmap, entry);
     return bitmap;
   });
   const entry: OverviewImageEntry = { promise, refs: 0, evicted: false };
-  entriesBySource.set(source, entry);
+  entriesByKey.set(key, entry);
   entry.promise.catch(() => {
-    if (entriesBySource.get(source) === entry) entriesBySource.delete(source);
+    if (entriesByKey.get(key) === entry) entriesByKey.delete(key);
   });
-  for (const [staleKey, staleEntry] of entriesBySource) {
-    if (entriesBySource.size <= OVERVIEW_IMAGE_CACHE_SIZE) break;
-    entriesBySource.delete(staleKey);
+  for (const [staleKey, staleEntry] of entriesByKey) {
+    if (entriesByKey.size <= OVERVIEW_IMAGE_CACHE_SIZE) break;
+    entriesByKey.delete(staleKey);
     staleEntry.evicted = true;
     maybeCloseEntry(staleEntry);
   }
   return retainEntry(entry);
 }
 
-async function decodeOverviewImage(source: string) {
+async function decodeOverviewImage(source: string, maxEdge: number) {
   const image = new Image();
   image.crossOrigin = "anonymous";
   image.src = source;
   await image.decode();
-  const scale = Math.min(1, OVERVIEW_IMAGE_EDGE / Math.max(image.naturalWidth, image.naturalHeight, 1));
+  const scale = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight, 1));
   return createImageBitmap(image, {
     resizeWidth: Math.max(1, Math.round(image.naturalWidth * scale)),
     resizeHeight: Math.max(1, Math.round(image.naturalHeight * scale)),

@@ -3,7 +3,7 @@ import { computed, onScopeDispose, toValue, watch, type MaybeRefOrGetter } from 
 
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
-import { canvasOverviewImageSource } from "../overview/assets";
+import { canvasOverviewImageSource, CONTENT_IMAGE_EDGE, OVERVIEW_IMAGE_EDGE } from "../overview/assets";
 import { canvasOverviewLabelled } from "../overview/nodes";
 import {
   buildSceneTileIndex,
@@ -13,6 +13,7 @@ import {
 } from "../overview/spatial-tile-buckets";
 import { SpatialOverviewTileCache } from "../overview/spatial-tile-cache";
 import type { CanvasScene, CanvasSceneNode } from "../scene/canvas-scene";
+import { isCanvasRenderedPassiveNode } from "../scene/content-dom-policy";
 import { showsNodeContent } from "../scene/content-legibility";
 import { canvasFocusNodeOpacity } from "../scene/focus-dimming";
 import { createOverviewBitmapRegistry } from "./overview-bitmap-registry";
@@ -117,6 +118,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     activeIds: Set<string>;
     activeGroupIds: ReadonlySet<string>;
     allowDecode: boolean;
+    maxEdge: number;
     placeholder: boolean;
   }): readonly Konva.Image[] {
     if (!params.useTiles) {
@@ -139,7 +141,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
             selectedIds: toValue(options.selectedNodeIds),
             activeIds: params.activeIds,
             resolveImage: (nodeId, source) =>
-              bitmaps.resolve(nodeId, source, { allowDecode: params.allowDecode }),
+              bitmaps.resolve(nodeId, source, { allowDecode: params.allowDecode, maxEdge: params.maxEdge }),
           }),
           palette,
           zoom,
@@ -161,7 +163,9 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     const previews = options.layoutPreviewByNodeId();
     const focusIds = toValue(options.focusNodeIds);
     const selectedIds = toValue(options.selectedNodeIds);
-    const placeholder = showsNodeContent(toValue(options.zoom));
+    const zoom = toValue(options.zoom);
+    const showsContent = showsNodeContent(zoom);
+    const maxEdge = showsContent ? CONTENT_IMAGE_EDGE : OVERVIEW_IMAGE_EDGE;
     const nodes = toValue(options.nodes);
     const allowDecode = !toValue(options.panning);
     const totalSceneNodes = options.scene ? toValue(options.scene).nodes.length : nodes.length;
@@ -174,20 +178,21 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     for (const sceneNode of nodes) {
       const nodeId = sceneNode.node.id;
       const opacity = canvasFocusNodeOpacity(nodeId, focusIds, selectedIds);
+      const nodePlaceholder = showsContent && !isCanvasRenderedPassiveNode(sceneNode);
       const isDynamic = !useTiles || previews.has(nodeId) || (focusIds.size > 0 && opacity === 1);
       if (!isDynamic) {
         if (!sceneTileIndex.value) {
           activeIds.add(nodeId);
-          const image = placeholder
+          const image = nodePlaceholder
             ? undefined
-            : bitmaps.resolve(nodeId, canvasOverviewImageSource(sceneNode), { allowDecode });
-          tileNodes.push({ sceneNode, image, opacity, placeholder });
+            : bitmaps.resolve(nodeId, canvasOverviewImageSource(sceneNode), { allowDecode, maxEdge });
+          tileNodes.push({ sceneNode, image, opacity, placeholder: nodePlaceholder });
         }
         continue;
       }
       activeIds.add(nodeId);
-      const drawing = drawingOf(sceneNode, previews, placeholder);
-      const image = bitmaps.resolve(nodeId, drawing.source, { allowDecode });
+      const drawing = drawingOf(sceneNode, previews, nodePlaceholder);
+      const image = bitmaps.resolve(nodeId, drawing.source, { allowDecode, maxEdge });
       const { frame } = drawing.sceneNode.layout;
       const group = groupPool.sync(nodeId, drawing, image);
       group.setAttrs({ x: frame.x, y: frame.y, rotation: frame.rotation, opacity });
@@ -202,7 +207,8 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       activeIds,
       activeGroupIds,
       allowDecode,
-      placeholder,
+      maxEdge,
+      placeholder: showsContent,
     });
     groupPool.prune(activeGroupIds);
     bitmaps.prune(activeIds);

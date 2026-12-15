@@ -13,8 +13,8 @@ import {
   type TileOverviewBucket,
 } from "./spatial-tile-buckets";
 
-const MAX_CACHED_TILES = 48;
-const MAX_TILE_PIXEL_EDGE = 1024;
+const MAX_CACHED_TILES = 24;
+const MAX_TILE_PIXEL_EDGE = 2048;
 
 export { OVERVIEW_TILE_NODE_THRESHOLD, OVERVIEW_TILE_WORLD_SIZE, quantizeOverviewTileZoom };
 export type { OverviewTileNode, TileOverviewBucket };

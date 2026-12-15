@@ -3,6 +3,7 @@ import { useThrottleFn } from "@vueuse/core";
 
 import {
   loadCanvasOverviewImage,
+  OVERVIEW_IMAGE_EDGE,
   peekCanvasOverviewImage,
   releaseCanvasOverviewImage,
 } from "../overview/assets";
@@ -12,6 +13,7 @@ const BITMAP_REFRESH_INTERVAL_MS = 64;
 
 interface RetainedOverviewBitmap {
   source: string;
+  maxEdge: number;
   bitmap: ImageBitmap | undefined;
   loading: boolean;
 }
@@ -45,12 +47,19 @@ export function createOverviewBitmapRegistry(options: { isPanning(): boolean; on
     byNodeId.delete(nodeId);
   }
 
-  function startDecode(nodeId: string, source: string) {
-    byNodeId.set(nodeId, { source, bitmap: undefined, loading: true });
-    void loadCanvasOverviewImage(source)
+  function startDecode(nodeId: string, source: string, maxEdge: number) {
+    const previous = byNodeId.get(nodeId)?.bitmap;
+    byNodeId.set(nodeId, { source, maxEdge, bitmap: previous, loading: true });
+    void loadCanvasOverviewImage(source, maxEdge)
       .then((bitmap) => {
         const current = byNodeId.get(nodeId);
-        if (disposed || current?.source !== source || bitmap.width === 0 || bitmap.height === 0) {
+        if (
+          disposed ||
+          current?.source !== source ||
+          current.maxEdge !== maxEdge ||
+          bitmap.width === 0 ||
+          bitmap.height === 0
+        ) {
           releaseCanvasOverviewImage(bitmap);
           return undefined;
         }
@@ -62,7 +71,7 @@ export function createOverviewBitmapRegistry(options: { isPanning(): boolean; on
       })
       .catch((error: unknown) => {
         const current = byNodeId.get(nodeId);
-        if (current?.source === source) current.loading = false;
+        if (current?.source === source && current.maxEdge === maxEdge) current.loading = false;
         void logWarn(`Canvas overview could not load a preview image: ${String(error)}`);
       });
   }
@@ -70,7 +79,7 @@ export function createOverviewBitmapRegistry(options: { isPanning(): boolean; on
   function resolve(
     nodeId: string,
     source: string | undefined,
-    { allowDecode }: { allowDecode: boolean },
+    { allowDecode, maxEdge = OVERVIEW_IMAGE_EDGE }: { allowDecode: boolean; maxEdge?: number },
   ): ImageBitmap | undefined {
     if (!source) {
       release(nodeId);
@@ -78,19 +87,22 @@ export function createOverviewBitmapRegistry(options: { isPanning(): boolean; on
     }
     const existing = byNodeId.get(nodeId);
     if (existing?.source === source) {
-      if (existing.bitmap) return existing.bitmap;
-      if (existing.loading || !allowDecode) return undefined;
+      if (existing.maxEdge === maxEdge) {
+        if (existing.bitmap) return existing.bitmap;
+        if (existing.loading || !allowDecode) return undefined;
+      }
     } else if (existing) {
       release(nodeId);
     }
-    const cached = peekCanvasOverviewImage(source);
+    const cached = peekCanvasOverviewImage(source, maxEdge);
     if (cached) {
-      byNodeId.set(nodeId, { source, bitmap: cached, loading: false });
+      releaseCanvasOverviewImage(existing?.bitmap);
+      byNodeId.set(nodeId, { source, maxEdge, bitmap: cached, loading: false });
       return cached;
     }
-    if (!allowDecode) return undefined;
-    startDecode(nodeId, source);
-    return undefined;
+    if (!allowDecode) return existing?.source === source ? existing.bitmap : undefined;
+    startDecode(nodeId, source, maxEdge);
+    return existing?.source === source ? existing.bitmap : undefined;
   }
 
   function prune(activeIds: ReadonlySet<string>) {

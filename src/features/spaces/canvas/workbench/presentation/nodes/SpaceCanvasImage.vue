@@ -6,11 +6,13 @@ import { computed, inject, shallowRef, toRef, useTemplateRef, watch } from "vue"
 import { versionedMediaSource } from "../../../../../../foundation/media/media-element-source";
 import { isBrowserNativeImage } from "../../../../assets/file-presentation";
 import { useImageRemovalSessionStore } from "../../../../derivation/image-removal-session-store";
+import { useImageSelectionSessionStore } from "../../../../derivation/image-selection-session-store";
 import {
   displayedImageRect,
   paintImageBitmap,
   type ImageCanvasSize,
 } from "../../../../image-editing/canvas-image-renderer";
+import { useImageCommentSessionStore } from "../../../../image-editing/comments/image-comment-session-store";
 import { useImageEditSessionStore } from "../../../../image-editing/image-edit-session-store";
 import { useImageSourceDimensionsStore } from "../../../../image-editing/presentation/canvas/image-source-dimensions-store";
 import SpaceCanvasImageComments from "../../../../image-editing/presentation/canvas/SpaceCanvasImageComments.vue";
@@ -22,6 +24,7 @@ import { useImageRemovalStrokes } from "../../../../image-editing/presentation/c
 import { useCanvasImageRaster } from "../../../../image-editing/use-canvas-image-raster";
 import { imageEditOf, isIdentityImageEdit, type ImageEdit } from "../../../../model/media/image-edit";
 import type { SpaceImagePayload } from "../../../../model/nodes/node-payload";
+import { nodePayloadWork } from "../../../host/presentation/nodes/canvas-node-work";
 import type { CanvasImageLoadState } from "../../../host/presentation/nodes/use-canvas-image-source";
 import { useCanvasImageSource } from "../../../host/presentation/nodes/use-canvas-image-source";
 import { canvasPreviewZoomKey } from "../../../konva/viewport-zoom";
@@ -34,6 +37,8 @@ const props = defineProps<{
 }>();
 const zoom = inject(canvasPreviewZoomKey)!;
 const session = useImageEditSessionStore();
+const selectionSession = useImageSelectionSessionStore();
+const commentSession = useImageCommentSessionStore();
 const dimensions = useImageSourceDimensionsStore();
 const removalSession = useImageRemovalSessionStore();
 const container = useTemplateRef<HTMLElement>("container");
@@ -174,6 +179,21 @@ const imagePainted = computed(() =>
     ? loadState.value === "ready"
     : loadState.value === "ready" && Boolean(raster.bitmap.value) && !raster.error.value,
 );
+const selectionOverlayActive = computed(() => selectionSession.active?.nodeId === props.id);
+const commentsOverlayActive = computed(
+  () =>
+    !cropping.value &&
+    !removing.value &&
+    ((props.interactive && commentSession.activeNodeId === props.id) || (props.data.comments?.length ?? 0) > 0),
+);
+const workOverlayActive = computed(
+  () =>
+    loadState.value !== "ready" ||
+    !imagePainted.value ||
+    Boolean(raster.error.value) ||
+    nodePayloadWork(props.data)?.surface === "content" ||
+    (session.applying && session.active?.nodeId === props.id),
+);
 </script>
 
 <template>
@@ -208,15 +228,19 @@ const imagePainted = computed(() =>
       @pointerenter="removal.move"
       @pointerleave="removal.leave"
       @pointerup.stop.prevent="removal.commit"
-      @pointercancel.stop="removal.cancel"
+      @pointercancel.stop="
+        removal.cancel();
+        draw();
+      "
     />
     <SpaceCanvasImageSelectionOverlay
-      v-if="imageRect"
+      v-if="imageRect && selectionOverlayActive"
       :id="id"
       :rect="imageRect"
       :frame-rotation="frameRotation"
     />
     <SpaceCanvasImageWorkOverlay
+      v-if="workOverlayActive"
       :id="id"
       :data="data"
       :load-state="loadState"
@@ -239,7 +263,7 @@ const imagePainted = computed(() =>
       @update="(crop) => session.update({ crop })"
     />
     <SpaceCanvasImageComments
-      v-if="imageRect && !cropping && !removing"
+      v-if="imageRect && commentsOverlayActive"
       :id="id"
       :data="data"
       :image-rect="imageRect"

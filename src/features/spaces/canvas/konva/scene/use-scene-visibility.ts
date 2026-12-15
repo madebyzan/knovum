@@ -6,6 +6,7 @@ import type { CanvasPoint } from "../../core/contracts/canvas-editor-port";
 import type { ProjectedSection } from "../../core/document/structure-scene";
 import type { CanvasCamera } from "../viewport/canvas-camera";
 import type { CanvasScene } from "./canvas-scene";
+import { requiresDomContent } from "./content-dom-policy";
 import { showsNodeContent } from "./content-legibility";
 import { useContentAdmission } from "./use-content-admission";
 import {
@@ -122,12 +123,21 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
     visibleNodes: ReadonlySet<string>,
   ): ReadonlySet<string> {
     if (!showsNodeContent(camera.zoom)) return new Set<string>();
+    const scene = toValue(options.scene);
+    const prioritized = prioritizedContentIds();
+    const domCandidates = new Set<string>();
+    for (const id of visibleNodes) {
+      const sceneNode = scene.nodesById.get(id);
+      if (sceneNode && requiresDomContent(sceneNode, camera.zoom, prioritized)) {
+        domCandidates.add(id);
+      }
+    }
     return selectPrioritizedContentIds({
-      candidateIds: visibleNodes,
-      scene: toValue(options.scene),
+      candidateIds: domCandidates,
+      scene,
       viewport: camera,
       viewportSize: options.size,
-      prioritizedIds: prioritizedContentIds(),
+      prioritizedIds: prioritized,
     });
   }
 

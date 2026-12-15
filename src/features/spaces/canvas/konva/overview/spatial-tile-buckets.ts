@@ -1,5 +1,6 @@
 import { canvasFrameBounds } from "../../core/canvas-snap-geometry";
 import type { CanvasSceneNode } from "../scene/canvas-scene";
+import { isCanvasRenderedPassiveNode } from "../scene/content-dom-policy";
 import { canvasFocusNodeOpacity } from "../scene/focus-dimming";
 import { canvasOverviewImageSource } from "./assets";
 
@@ -141,7 +142,7 @@ export function buildVisibleSceneTileBuckets(params: {
   activeIds: Set<string>;
   resolveImage: (nodeId: string, source: string | undefined) => ImageBitmap | undefined;
 }): TileOverviewBucket[] {
-  const placeholder = Boolean(params.placeholder);
+  const basePlaceholder = Boolean(params.placeholder);
   const buckets: TileOverviewBucket[] = [];
   for (const key of collectTouchedTileKeys(params.visibleNodes)) {
     const worldBucket = params.tileIndex.get(key);
@@ -153,11 +154,12 @@ export function buildVisibleSceneTileBuckets(params: {
       params.activeIds.add(nodeId);
       const opacity = canvasFocusNodeOpacity(nodeId, params.focusIds, params.selectedIds);
       if (params.focusIds.size > 0 && opacity === 1) continue;
+      const nodePlaceholder = basePlaceholder && !isCanvasRenderedPassiveNode(sceneNode);
       nodes.push({
         sceneNode,
-        image: placeholder ? undefined : params.resolveImage(nodeId, canvasOverviewImageSource(sceneNode)),
+        image: nodePlaceholder ? undefined : params.resolveImage(nodeId, canvasOverviewImageSource(sceneNode)),
         opacity,
-        placeholder,
+        placeholder: nodePlaceholder,
       });
     }
     if (nodes.length > 0) buckets.push({ tileX: worldBucket.tileX, tileY: worldBucket.tileY, nodes });

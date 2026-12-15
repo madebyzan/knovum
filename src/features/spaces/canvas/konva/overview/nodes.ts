@@ -88,6 +88,7 @@ function drawOverviewImage(group: Konva.Group, options: CanvasOverviewNodeOption
     radius,
     image: image!,
     alignTop: kind === "file",
+    fit: kind === "image" ? "contain" : "cover",
   });
   if (imageHeight < frame.height) drawDivider(group, frame.width, imageHeight, palette);
   return imageHeight;
