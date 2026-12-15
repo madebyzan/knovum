@@ -63,6 +63,20 @@ export function useContentAdmission(
     { immediate: false },
   );
 
+  function resetAdmission() {
+    moving = false;
+    settleDelay.stop();
+    drainRaf.pause();
+    const currentTarget = toValue(target);
+    if (options.progressiveInitial && currentTarget.size > CONTENT_MOUNT_BUDGET) {
+      const outcome = admitVisibleIds(new Set(), currentTarget, CONTENT_MOUNT_BUDGET);
+      admitted.value = outcome?.ids ?? new Set();
+      if (outcome?.pending) drainRaf.resume();
+      return;
+    }
+    admitted.value = new Set(currentTarget);
+  }
+
   watch(
     () => toValue(target),
     (currentTarget) => {
@@ -83,11 +97,13 @@ export function useContentAdmission(
     moving = false;
     settleDelay.start();
   });
+  const stopReset = camera.observeReset(resetAdmission);
   onScopeDispose(() => {
     settleDelay.stop();
     drainRaf.pause();
     stopFrames();
     stopSettled();
+    stopReset();
   });
   return admitted;
 }

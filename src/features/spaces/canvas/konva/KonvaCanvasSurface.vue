@@ -90,6 +90,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         @error="events.onError"
       />
       <CanvasSceneLayers
+        :space-id="spaceId"
         :interactive="interactive"
         :rendering-enabled="renderingEnabled"
         :selection-chrome-visible="selectionChromeVisible"

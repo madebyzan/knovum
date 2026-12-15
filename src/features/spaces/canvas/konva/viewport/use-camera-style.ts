@@ -57,11 +57,15 @@ export function useCameraStyle(
     }
   }
 
-  const stop = camera.observeFrames(apply);
+  const stopFrames = camera.observeFrames(apply);
+  const stopReset = camera.observeReset(apply);
   watch(
     reapplyTrigger ? [() => toValue(element), () => toValue(reapplyTrigger)] : () => toValue(element),
     () => apply(camera.get()),
     { flush: "post", immediate: true },
   );
-  onScopeDispose(stop);
+  onScopeDispose(() => {
+    stopFrames();
+    stopReset();
+  });
 }

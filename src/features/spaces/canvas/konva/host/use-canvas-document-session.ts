@@ -28,6 +28,7 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
   let activeSpaceId = options.spaceId();
   let activePersisted = options.persistence() === "persisted";
   let viewReadyForSpaceId: string | undefined;
+  let userMovedInActiveSpace = false;
   let pendingView:
     | { spaceId: string; viewport: CanvasDocumentV1["viewport"]; persisted: boolean }
     | undefined;
@@ -54,6 +55,7 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
     activeSpaceId = id;
     activePersisted = persisted;
     viewReadyForSpaceId = undefined;
+    userMovedInActiveSpace = false;
     if (persisted) canvasViewStateOperations.seed(id, options.initialViewState?.());
     const cached = persisted ? canvasViewStateOperations.peek(id) : { known: true as const, view: null };
     if (cached.known) {
@@ -68,6 +70,9 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
   function seedInitialViewState(viewport: CanvasViewport | null | undefined) {
     if (!activePersisted || viewport === undefined) return;
     canvasViewStateOperations.seed(activeSpaceId, viewport);
+    if (viewport && viewReadyForSpaceId === activeSpaceId && !userMovedInActiveSpace) {
+      document.value = projectStructureCanvasDocument(options.snapshot(), viewport);
+    }
   }
 
   async function persist() {
@@ -88,6 +93,7 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
 
   function viewportChanged(viewport: CanvasDocumentV1["viewport"]) {
     if (viewReadyForSpaceId !== activeSpaceId) return;
+    userMovedInActiveSpace = true;
     pendingView = {
       spaceId: activeSpaceId,
       viewport,

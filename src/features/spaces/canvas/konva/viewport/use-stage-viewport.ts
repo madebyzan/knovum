@@ -26,8 +26,10 @@ interface StageViewportOptions {
   navigationEnabled(): boolean;
   /** Receives every projected camera frame, for screen-anchored product surfaces outside the stage. */
   project(viewport: CanvasViewport): void;
-  /** Receives the camera once it stops moving, which is when the adapter document adopts it. */
+  /** Receives the camera once a user gesture stops moving, which persists the viewport. */
   commit(viewport: CanvasViewport): void;
+  /** Receives discrete programmatic camera snaps (Space switch / view restore) without persisting. */
+  onReset?(viewport: CanvasViewport): void;
 }
 
 const ANIMATION_MS = 180;
@@ -43,12 +45,6 @@ const WHEEL_HOLD_MS = 120;
  * Two extents with two jobs: `size` is the host, which is what fitting, centring and wheel normalization
  * mean by the viewport; `surface` is what is painted and culled, and it is bounded by the window so the
  * host's edges can move without the stage reacting at all.
- *
- * The camera is held in the host's own coordinate space and is never compensated for host movement. When
- * a sidebar moves the work area, the scene moves with it through layout alone, without a canvas draw.
- * Compensation would have to read the host's new origin, which cannot be known earlier than the layout
- * that created it, so it always lands one frame after the pixels it is correcting - and a one-frame
- * correction of the whole scene is exactly the jump it was meant to prevent.
  */
 export function useStageViewport(options: StageViewportOptions) {
   const measuredSize = useElementSize(options.host, { width: 1, height: 1 });
@@ -110,6 +106,11 @@ export function useStageViewport(options: StageViewportOptions) {
     options.project(value);
   });
   camera.observeSettled(options.commit);
+  camera.observeReset((value) => {
+    zoom.value = value.zoom;
+    options.project(value);
+    options.onReset?.(value);
+  });
   watch(animated, (value) => {
     if (activeAnimationGeneration !== animationGeneration) return;
     camera.set(value);
@@ -204,9 +205,6 @@ export function useStageViewport(options: StageViewportOptions) {
     camera.set({ x: current.x - delta.x, y: current.y - delta.y, zoom: current.zoom });
   }
 
-  watch(options.navigationEnabled, (enabled) => {
-    if (!enabled) flushViewport();
-  });
   onBeforeUnmount(flushViewport);
 
   /** Releasing the hold lets settlement run on the next quiet frame, keeping it out of the pointerup frame. */

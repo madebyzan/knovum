@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
+import { onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 
 import type { CanvasPreferences } from "../../../../../shared/contracts/generated/core/CanvasPreferences";
 import type { CanvasExchangePort } from "../../../canvas-exchange/canvas-exchange-port";
@@ -50,6 +50,12 @@ const session = useCanvasDocumentSession({
   reportError: props.events.onError,
   spaceId: () => props.spaceId,
 });
+/**
+ * Keeps `sceneInput` strictly aligned with `session.documentSpaceId` so `KonvaCanvasSurface`
+ * never renders a split-brain frame combining the incoming Space's `sceneInput` with the outgoing
+ * Space's `document` while an uncached Space's persisted viewport is loading asynchronously.
+ */
+const committedSceneInput = shallowRef<CanvasSceneInput>(props.sceneInput);
 const surface = useTemplateRef<InstanceType<typeof KonvaCanvasSurface>>("surface");
 let editorReady = false;
 
@@ -98,6 +104,15 @@ watch(
   { flush: "sync" },
 );
 watch(
+  [() => session.documentSpaceId.value, () => props.sceneInput],
+  ([docSpaceId, nextSceneInput]) => {
+    if (docSpaceId === props.spaceId) {
+      committedSceneInput.value = nextSceneInput;
+    }
+  },
+  { flush: "sync", immediate: true },
+);
+watch(
   () => props.initialViewState,
   (viewState) => {
     if (viewState !== undefined) session.seedInitialViewState(viewState);
@@ -123,8 +138,8 @@ onBeforeUnmount(() => {
 <template>
   <!--
     Single persistent KonvaCanvasSurface across all Space tabs (VS Code model-swap pattern).
-    Switching Spaces swaps `document`, `sceneInput`, and `spaceId` atomically in-place with zero
-    Konva stage reallocation and O(1) GPU backing-store memory regardless of how many tabs are open.
+    Switching Spaces swaps `document`, `committedSceneInput`, and `spaceId` atomically in-place
+    with zero Konva stage reallocation and O(1) GPU backing-store memory regardless of tab count.
   -->
   <KonvaCanvasSurface
     ref="surface"
@@ -132,13 +147,13 @@ onBeforeUnmount(() => {
     :space-id="session.documentSpaceId.value"
     :background="background"
     :document="session.document.value"
-    :scene-input="sceneInput"
+    :scene-input="committedSceneInput"
     :events="surfaceEvents"
     :focus-node-ids="focusNodeIds"
     :group-scope-path="groupScopePath"
     :interaction-enabled="interactionEnabled"
     :navigation-enabled="navigationEnabled"
-    :rendering-enabled="renderingEnabled"
+    :rendering-enabled="renderingEnabled && session.documentSpaceId.value === spaceId"
     :can-commit-canvas-gestures="canCommitCanvasGestures"
     :tool="tool"
     @document-change="session.documentChanged"

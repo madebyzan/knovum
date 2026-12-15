@@ -29,6 +29,7 @@ function relayPointerDown(nodeId: string, event: Konva.KonvaEventObject<PointerE
   emit("pointerDown", nodeId, event);
 }
 const props = defineProps<{
+  spaceId?: string;
   interactive: boolean;
   renderingEnabled?: boolean;
   selectionChromeVisible: boolean;
@@ -70,6 +71,7 @@ const interactionLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("interactionLa
 const overviewLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("overviewLayer");
 const dragLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("dragLayer");
 useCanvasOverviewLayer({
+  spaceId: () => props.spaceId,
   layer: computed(() => overviewLayer.value?.getNode()),
   dragLayer: computed(() => dragLayer.value?.getNode()),
   dragTranslation: () => props.dragTranslation,

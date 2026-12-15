@@ -95,6 +95,7 @@ export function useCameraStage(
 
   const stopFrames = camera.observeFrames(drawFrame);
   const stopSettled = camera.observeSettled(drawSettled);
+  const stopReset = camera.observeReset(drawSettled);
   watch(
     () => toValue(stage),
     (node) => node && drawSettled(camera.get()),
@@ -103,6 +104,7 @@ export function useCameraStage(
   onScopeDispose(() => {
     stopFrames();
     stopSettled();
+    stopReset();
     release();
   });
 }

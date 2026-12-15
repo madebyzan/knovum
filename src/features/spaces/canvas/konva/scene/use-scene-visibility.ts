@@ -29,7 +29,6 @@ const SAMPLE_INTERVAL_MS = 80;
 interface SceneVisibilityOptions {
   activeNodeId: MaybeRefOrGetter<string | undefined>;
   camera: CanvasCamera;
-  /** Nodes whose external decorations (e.g. derived-output or source-update badges) require DOM rendering. */
   domRequiredIds?: MaybeRefOrGetter<ReadonlySet<string>>;
   nodeIds: MaybeRefOrGetter<ReadonlySet<string>>;
   relationIds: MaybeRefOrGetter<ReadonlySet<string>>;
@@ -52,18 +51,25 @@ function sameSet(left: ReadonlySet<string>, right: ReadonlySet<string>): boolean
   return true;
 }
 
+/**
+ * Only returns the selected node ID when a single node is selected.
+ * Multi-selection (marquee / Select All) returns `undefined` so selecting dozens or hundreds of
+ * nodes never triggers visibility recomputation or promotes passive Canvas nodes to DOM.
+ */
+function singleSelectedId(selected: ReadonlySet<string>): string | undefined {
+  if (selected.size !== 1) return undefined;
+  return selected.values().next().value;
+}
+
 export function useSceneVisibility(options: SceneVisibilityOptions) {
   const culledSectionIds = shallowRef<ReadonlySet<string>>(new Set());
   const culledNodeIds = shallowRef<ReadonlySet<string>>(new Set());
   /** The visible nodes legible at the current zoom; only these mount their content. */
   const legibleNodeIds = shallowRef<ReadonlySet<string>>(new Set());
   const culledRelationIds = shallowRef<ReadonlySet<string>>(new Set());
-  /** Single-selected node ID (undefined when empty or multi-selected so Select-All stays O(1)). */
-  const singleSelectedNodeId = computed(() => {
-    const selected = toValue(options.nodeIds);
-    if (selected.size !== 1) return undefined;
-    return selected.values().next().value;
-  });
+
+  const singleSelectedNodeId = computed(() => singleSelectedId(toValue(options.nodeIds)));
+
   const selectedRelationIds = computed(() => {
     const keyByRelationId = toValue(options.scene).relationKeyByRelationId;
     return new Set([...toValue(options.relationIds)].flatMap((id) => keyByRelationId.get(id) ?? []));
@@ -78,23 +84,13 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
         .map(({ key }) => key),
     );
   });
-  /**
-   * Strict viewport culling: never union large multi-selections (e.g. Select All) into visible nodes,
-   * which would bypass spatial culling and thrash the 2048px tile cache with off-screen nodes.
-   * Only a single selected node is kept visible for single-node transform handles.
-   */
-  const visibleNodeIds = computed(() => {
+  const visibleNodeIds = computed<ReadonlySet<string>>(() => {
+    const culled = culledNodeIds.value;
     const singleId = singleSelectedNodeId.value;
-    if (!singleId || culledNodeIds.value.has(singleId)) return culledNodeIds.value;
-    const ids = new Set(culledNodeIds.value);
-    ids.add(singleId);
-    return ids;
-  });
-  const visibleContentNodeIds = computed(() => {
-    const ids = new Set(admittedContentIds.value);
-    const activeNodeId = toValue(options.activeNodeId);
-    if (activeNodeId) ids.add(activeNodeId);
-    return ids;
+    if (!singleId || culled.has(singleId)) return culled;
+    const merged = new Set(culled);
+    merged.add(singleId);
+    return merged;
   });
   const visibleRelationIds = computed(() => {
     const ids = new Set([...culledRelationIds.value].filter((key) => !hiddenLineageKeys.value.has(key)));
@@ -182,8 +178,30 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
   }
 
   updateVisibility();
+  // Register visibility reset BEFORE `useContentAdmission` so `legibleNodeIds` is already updated
+  // for the incoming Space when `useContentAdmission` resets and hydrates its admitted set.
+  const stopReset = options.camera.observeReset((camera) => {
+    sampled = camera;
+    if (options.renderingEnabled !== undefined && !toValue(options.renderingEnabled)) {
+      dirtyWhilePaused = true;
+      if (culledNodeIds.value.size > 0) culledNodeIds.value = new Set();
+      if (legibleNodeIds.value.size > 0) legibleNodeIds.value = new Set();
+      if (culledSectionIds.value.size > 0) culledSectionIds.value = new Set();
+      if (culledRelationIds.value.size > 0) culledRelationIds.value = new Set();
+      return;
+    }
+    updateVisibility();
+  });
   const admittedContentIds = useContentAdmission(options.camera, legibleNodeIds, {
     progressiveInitial: true,
+  });
+  const visibleContentNodeIds = computed<ReadonlySet<string>>(() => {
+    const admitted = admittedContentIds.value;
+    const active = toValue(options.activeNodeId);
+    if (!active || admitted.has(active)) return admitted;
+    const merged = new Set(admitted);
+    merged.add(active);
+    return merged;
   });
   const scheduleVisibilityUpdate = useThrottleFn(updateVisibility, SAMPLE_INTERVAL_MS, true, true);
   watch(
@@ -209,6 +227,7 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
     disposed = true;
     stopObserving();
     stopSettled();
+    stopReset();
   });
   const visibleSections = computed(() => {
     const selectedSectionIds = toValue(options.sectionIds);

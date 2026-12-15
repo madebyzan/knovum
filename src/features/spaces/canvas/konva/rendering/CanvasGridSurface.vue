@@ -69,11 +69,17 @@ watch(
   },
   { flush: "post", immediate: true },
 );
-onScopeDispose(
-  props.camera.observeFrames(
-    (camera) => svgElement.value && applyPhase(svgElement.value, camera, props.pattern),
-  ),
+const stopFrames = props.camera.observeFrames(
+  (camera) => svgElement.value && applyPhase(svgElement.value, camera, props.pattern),
 );
+const stopReset = props.camera.observeReset((camera) => {
+  if (patternNode.value) applyCell(patternNode.value, camera, props.pattern);
+  else if (svgElement.value) applyPhase(svgElement.value, camera, props.pattern);
+});
+onScopeDispose(() => {
+  stopFrames();
+  stopReset();
+});
 </script>
 
 <template>

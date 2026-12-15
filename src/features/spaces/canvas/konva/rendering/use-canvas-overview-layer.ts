@@ -30,6 +30,7 @@ const PAN_MAX_TILE_BAKES_PER_FRAME = 1;
 const SETTLED_MAX_TILE_BAKES_PER_FRAME = 2;
 
 interface CanvasOverviewLayerOptions {
+  spaceId?: MaybeRefOrGetter<string | undefined>;
   layer: MaybeRefOrGetter<Konva.Layer | undefined>;
   dragLayer?: MaybeRefOrGetter<Konva.Layer | undefined>;
   dragTranslation?: MaybeRefOrGetter<CanvasDragTranslation | undefined>;
@@ -53,9 +54,8 @@ interface CanvasOverviewLayerOptions {
  * world-space tiles via `SpatialOverviewTileCache`, pausing new overview image decodes and
  * time-slicing tile bakes while actively panning so moving into dense clusters never stalls.
  *
- * During a `structure.move` drag (`dragTranslation`), moving nodes are lifted once onto `dragLayer`
- * (or, when every node in the scene moves such as Select All, `overviewLayer` itself translates)
- * so every pointermove frame is a single O(1) GPU layer position shift with zero tile rebakes.
+ * Switching `spaceId` synchronously purges all tile caches, group pools, bitmaps, and attached
+ * Konva children so zero pixels from an outgoing Space can ever bleed into the incoming Space.
  */
 export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   const groupPool = createOverviewGroupPool();
@@ -102,6 +102,28 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       const layer = toValue(options.layer);
       if (layer) update(layer);
     });
+  }
+
+  function resetForSpaceSwitch() {
+    cancelBakeContinuation();
+    tileCache.clear();
+    const empty = new Set<string>();
+    groupPool.prune(empty);
+    dragGroupPool.prune(empty);
+    bitmaps.prune(empty);
+    const layer = toValue(options.layer);
+    if (layer) {
+      layer.position({ x: 0, y: 0 });
+      syncOverviewLayerChildren(layer, []);
+      layer.batchDraw();
+    }
+    const drag = options.dragLayer ? toValue(options.dragLayer) : undefined;
+    if (drag) {
+      drag.position({ x: 0, y: 0 });
+      syncOverviewLayerChildren(drag, []);
+      drag.batchDraw();
+    }
+    dirtyWhilePaused = isRenderingPaused();
   }
 
   function drawingOf(
@@ -289,6 +311,15 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     layer.batchDraw();
   }
 
+  if (options.spaceId !== undefined) {
+    watch(
+      () => toValue(options.spaceId),
+      (next, prev) => {
+        if (next !== prev) resetForSpaceSwitch();
+      },
+      { flush: "sync" },
+    );
+  }
   watch(
     [
       () => toValue(options.layer),

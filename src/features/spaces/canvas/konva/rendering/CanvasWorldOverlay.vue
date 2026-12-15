@@ -29,7 +29,14 @@ useCameraStyle(
 );
 provide(canvasOverlayCameraKey, {
   get: () => props.camera.get(),
-  observeFrames: (observer) => props.camera.observeFrames(observer),
+  observeFrames: (observer) => {
+    const stopFrames = props.camera.observeFrames(observer);
+    const stopReset = props.camera.observeReset(observer);
+    return () => {
+      stopFrames();
+      stopReset();
+    };
+  },
 });
 
 function forwardWheel(event: WheelEvent) {
