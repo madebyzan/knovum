@@ -37,8 +37,9 @@ interface CanvasSurfacePoolOptions {
   activeSpaceId: () => string;
   activeSpaceLoading?: () => boolean;
   /**
-   * Yields one animation frame before mounting a cold (not-yet-pooled) Space so Frame 0 paints the
-   * new tab highlight immediately on WKWebView. Warm already-mounted pool slots switch synchronously.
+   * Yields one animation frame before revealing or mounting the next Space so Frame 0 paints the
+   * clicked tab highlight immediately on WKWebView instead of blocking click feedback on canvas
+   * activation or rasterization.
    */
   deferSwitchFrame?: boolean;
   openTabs: () => readonly SpaceWorkbenchTab[];
@@ -90,7 +91,7 @@ function stabilizeLiveSnapshot(
   if (!previous || previous.spaceId !== live.spaceId) return live;
   const sceneInput = sameSceneInput(previous, live) ? previous.sceneInput : live.sceneInput;
   const wikiLinkSnapshot =
-    previous.wikiLinkSnapshot.nodeById === live.wikiLinkSnapshot.nodeById
+    previous.sceneInput.nodes === live.sceneInput.nodes
       ? previous.wikiLinkSnapshot
       : live.wikiLinkSnapshot;
   const focusNodeIds = reuseList(previous.focusNodeIds, live.focusNodeIds);
@@ -182,7 +183,7 @@ export function useCanvasSurfacePool(options: CanvasSurfacePoolOptions) {
         options.deferSwitchFrame &&
         mountedIds.value.length > 0 &&
         previousId !== undefined &&
-        !mountedIds.value.includes(nextId)
+        previousId !== nextId
       ) {
         scheduleDeferredSwitch(nextId);
         return;

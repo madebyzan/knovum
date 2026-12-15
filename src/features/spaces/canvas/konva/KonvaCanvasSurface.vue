@@ -60,7 +60,6 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
   >
     <CanvasGridSurface
       v-if="background.backgroundPattern !== 'none'"
-      v-show="renderingEnabled"
       :camera="runtime.viewport.camera"
       :palette="runtime.palette.value"
       :pattern="background.backgroundPattern"

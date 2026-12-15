@@ -41,6 +41,7 @@ const emit = defineEmits<{
 
 const slotRenderingEnabled = computed(() => props.renderingEnabled && props.surfaceSlot.active);
 const slotInteractionEnabled = computed(() => props.interactionEnabled && props.surfaceSlot.active);
+const backgroundConfig = computed(() => ({ backgroundPattern: props.surfaceSlot.backgroundPattern }));
 
 provideCanvasSlotContext({
   spaceId: computed(() => props.surfaceSlot.spaceId),
@@ -109,7 +110,7 @@ onBeforeUnmount(() => emit("slotUnmounted", props.surfaceSlot.spaceId));
     :inert="!slotRenderingEnabled"
   >
     <CanvasSurfaceHost
-      :background="{ backgroundPattern: surfaceSlot.backgroundPattern }"
+      :background="backgroundConfig"
       :rendering-enabled="slotRenderingEnabled"
       :events="gatedEvents"
       :persistence="surfaceSlot.persistence"

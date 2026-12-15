@@ -21,6 +21,7 @@ import { useCanvasOverviewLayer } from "./use-canvas-overview-layer";
 import { sceneNodesInPaintOrder, useCanvasSceneLayerProjection } from "./use-canvas-scene-layer-projection";
 
 const OVERVIEW_LAYER_CONFIG = { id: "canvas-overview-layer", listening: false } as const;
+const NODE_LAYER_CONFIG = { id: "canvas-node-layer", listening: true } as const;
 const DRAG_LAYER_CONFIG = { id: "canvas-drag-layer", listening: false } as const;
 
 function relayPointerDown(nodeId: string, event: Konva.KonvaEventObject<PointerEvent>) {
@@ -61,7 +62,6 @@ const emit = defineEmits<{
   transformStart: [];
 }>();
 const transformingSelection = shallowRef(false);
-const nodeLayerConfig = computed(() => ({ id: "canvas-node-layer", listening: props.interactive }));
 const interactionLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("interactionLayer");
 const overviewLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("overviewLayer");
 useCanvasOverviewLayer({
@@ -113,7 +113,7 @@ watch(interactionLayer, syncInteractionCanvas, { flush: "post" });
 
 <template>
   <KonvaCanvasLayer ref="overviewLayer" :config="OVERVIEW_LAYER_CONFIG" />
-  <KonvaCanvasLayer :config="nodeLayerConfig">
+  <KonvaCanvasLayer :config="NODE_LAYER_CONFIG">
     <CanvasNodeShape
       :interactive="interactive"
       v-for="sceneNode in selectedProxyNodes"

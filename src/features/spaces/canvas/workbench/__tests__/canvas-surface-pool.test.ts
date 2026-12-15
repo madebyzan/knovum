@@ -67,9 +67,10 @@ describe("canvas surface LRU pool", () => {
       expect(pool.slots.value[0]!.sceneInput.nodes[0]!.id).toBe("node-1");
       expect(pool.slots.value[1]!.sceneInput.nodes[0]!.id).toBe("node-2");
 
-      // Returning to a warm space keeps stable DOM order and reuses sceneInput/focus/scope refs
-      // even when sourceUpdateCounts and empty arrays are freshly allocated wrappers.
+      // Returning to a warm space keeps stable DOM order and reuses sceneInput/wikiLink/focus refs
+      // even when derived maps and arrays are freshly allocated wrappers.
       const firstFocusIds = live.value.focusNodeIds;
+      const firstWikiLinks = pool.slots.value[0]!.wikiLinkSnapshot;
       live.value = {
         ...makeSnapshot("space-1", "node-1"),
         sceneInput: {
@@ -87,6 +88,7 @@ describe("canvas surface LRU pool", () => {
         ["space-2", false],
       ]);
       expect(pool.slots.value[0]!.sceneInput).toBe(firstSceneInput);
+      expect(pool.slots.value[0]!.wikiLinkSnapshot).toBe(firstWikiLinks);
       expect(pool.slots.value[0]!.focusNodeIds).toEqual(firstFocusIds);
 
       // Keep up to MAX_MOUNTED_CANVAS_SURFACES (3) slots and evict LRU space-2 when space-4 mounts.
@@ -108,7 +110,7 @@ describe("canvas surface LRU pool", () => {
     }
   });
 
-  it("defers cold mounts by one animation frame while switching warm pooled slots synchronously", () => {
+  it("yields Frame 0 for cross-Space switches so tab chrome paints before canvas activation", () => {
     const callbacks: FrameRequestCallback[] = [];
     vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
       callbacks.push(callback);
@@ -144,11 +146,13 @@ describe("canvas surface LRU pool", () => {
         ["space-2", true],
       ]);
 
-      // Returning to warm mounted space-1 activates synchronously with zero blank frame.
+      // Returning to warm mounted space-1 also yields Frame 0 so tab highlight paints before canvas reveal.
       live.value = makeSnapshot("space-1", "node-1");
       activeSpaceId.value = "space-1";
+      expect(pool.switching.value).toBe(true);
+      expect(callbacks).toHaveLength(1);
+      callbacks.shift()!(32);
       expect(pool.switching.value).toBe(false);
-      expect(callbacks).toHaveLength(0);
       expect(pool.slots.value.map((s) => [s.spaceId, s.active])).toEqual([
         ["space-1", true],
         ["space-2", false],
