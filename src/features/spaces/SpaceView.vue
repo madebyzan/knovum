@@ -120,6 +120,47 @@ const relatedRailVisible = computed(
 const { t } = useI18n();
 const initializationError = shallowRef<Error>();
 const initializing = shallowRef(false);
+const tabSwitchRailSeq = shallowRef(0);
+const tabSwitchRailCompleting = shallowRef(false);
+let tabSwitchRailTimer: ReturnType<typeof setTimeout> | undefined;
+
+function clearTabSwitchRailTimer() {
+  if (tabSwitchRailTimer === undefined) return;
+  clearTimeout(tabSwitchRailTimer);
+  tabSwitchRailTimer = undefined;
+}
+
+function triggerTabSwitchCompletionRail() {
+  clearTabSwitchRailTimer();
+  tabSwitchRailSeq.value += 1;
+  tabSwitchRailCompleting.value = true;
+  tabSwitchRailTimer = setTimeout(() => {
+    tabSwitchRailTimer = undefined;
+    tabSwitchRailCompleting.value = false;
+  }, 340);
+}
+
+watch(
+  () => store.activeTabId,
+  (nextId, prevId) => {
+    if (!nextId || prevId === undefined || nextId === prevId) return;
+    if (!store.loading) triggerTabSwitchCompletionRail();
+    else {
+      clearTabSwitchRailTimer();
+      tabSwitchRailCompleting.value = false;
+    }
+  },
+  { flush: "sync" },
+);
+
+watch(
+  () => store.loading,
+  (loading, wasLoading) => {
+    if (wasLoading && !loading && store.activeTabId) triggerTabSwitchCompletionRail();
+  },
+);
+
+onBeforeUnmount(clearTabSwitchRailTimer);
 onBeforeUnmount(registerWindowCloseCommit(store.commitActiveSession));
 const enrichmentJobs = useEnrichmentTaskProjection({
   ready,
@@ -198,9 +239,13 @@ onMounted(() => void initialize());
             </div>
           </SplitterPanel>
         </SplitterGroup>
-        <div v-if="loadingActiveSpace" class="pointer-events-none absolute inset-0 z-30 bg-surface-canvas">
-          <SpaceLoadRail />
-        </div>
+        <div v-if="loadingActiveSpace" class="pointer-events-none absolute inset-0 z-30 bg-surface-canvas" />
+        <SpaceLoadRail
+          v-if="loadingActiveSpace || tabSwitchRailCompleting"
+          :key="loadingActiveSpace ? 'loading' : `complete:${tabSwitchRailSeq}`"
+          :mode="loadingActiveSpace ? 'indeterminate' : 'complete'"
+          class="z-50"
+        />
         <SpaceAudioRecordingDock
           v-if="store.audioRecordingTarget !== undefined"
           class="pointer-events-auto absolute bottom-3 left-1/2 z-50 -translate-x-1/2"

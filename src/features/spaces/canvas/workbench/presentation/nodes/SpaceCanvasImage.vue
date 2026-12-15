@@ -42,8 +42,12 @@ const canvas = useTemplateRef<HTMLCanvasElement>("canvas");
 const size = shallowRef<ImageCanvasSize>({ width: 1, height: 1, pixelRatio: 1 });
 const source = computed(() => {
   if (!props.data.sourceRevision) return undefined;
-  const candidate =
-    props.data.assetPath && isBrowserNativeImage(props.data.fileName ?? props.data.assetPath)
+  const isNative =
+    props.data.assetPath && isBrowserNativeImage(props.data.fileName ?? props.data.assetPath);
+  const usePreview = rendersNativeImage.value && Boolean(props.data.previewPath) && zoom.value <= 1.25;
+  const candidate = usePreview
+    ? props.data.previewPath
+    : isNative
       ? props.data.assetPath
       : (props.data.previewPath ?? props.data.assetPath);
   return versionedMediaSource(candidate, props.data.sourceRevision);

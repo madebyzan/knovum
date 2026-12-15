@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount } from "vue";
+import { computed, onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue";
 
 import type { CanvasExchangePort } from "../../../canvas-exchange/canvas-exchange-port";
 import type {
@@ -39,6 +39,28 @@ const emit = defineEmits<{
   slotUnmounted: [spaceId: string];
 }>();
 
+const slotEl = useTemplateRef<HTMLElement>("slotEl");
+const frozenBox = shallowRef<{ width: number; height: number }>();
+watch(
+  () => props.surfaceSlot.active,
+  (active, wasActive) => {
+    if (active) {
+      frozenBox.value = undefined;
+      return;
+    }
+    if (wasActive && slotEl.value) {
+      const width = slotEl.value.offsetWidth;
+      const height = slotEl.value.offsetHeight;
+      if (width > 0 && height > 0) frozenBox.value = { width, height };
+    }
+  },
+  { flush: "sync" },
+);
+const slotBoxStyle = computed(() =>
+  !props.surfaceSlot.active && frozenBox.value
+    ? { width: `${frozenBox.value.width}px`, height: `${frozenBox.value.height}px` }
+    : undefined,
+);
 const slotRenderingEnabled = computed(() => props.renderingEnabled && props.surfaceSlot.active);
 const slotInteractionEnabled = computed(() => props.interactionEnabled && props.surfaceSlot.active);
 const backgroundPattern = computed(() => props.surfaceSlot.backgroundPattern);
@@ -111,8 +133,16 @@ onBeforeUnmount(() => emit("slotUnmounted", props.surfaceSlot.spaceId));
     which would force WKWebView to re-rasterize the entire mounted card tree on every warm return.
   -->
   <div
-    class="absolute inset-0 isolate bg-surface-canvas [contain:strict]"
-    :class="surfaceSlot.active ? 'z-10' : 'pointer-events-none z-0'"
+    ref="slotEl"
+    class="absolute isolate bg-surface-canvas [contain:strict]"
+    :class="
+      surfaceSlot.active
+        ? 'inset-0 z-10'
+        : frozenBox
+          ? 'top-0 left-0 pointer-events-none z-0'
+          : 'inset-0 pointer-events-none z-0'
+    "
+    :style="slotBoxStyle"
     :inert="!slotRenderingEnabled"
   >
     <CanvasSurfaceHost

@@ -11,6 +11,7 @@ export function useRuntimeViewport(
 ) {
   const viewport = useStageViewport({
     host,
+    renderingEnabled: () => props.renderingEnabled,
     navigationEnabled: () => props.interactionEnabled && props.navigationEnabled,
     initialViewport: model.document.viewport,
     project: (next) => (props.events.onViewportFrame ?? props.events.onViewportChange)(next),

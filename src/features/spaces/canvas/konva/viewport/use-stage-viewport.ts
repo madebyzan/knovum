@@ -6,6 +6,7 @@ import {
   onScopeDispose,
   reactive,
   shallowRef,
+  toValue,
   watch,
   type MaybeRefOrGetter,
 } from "vue";
@@ -20,6 +21,7 @@ import { useViewportSpaceKey } from "./use-viewport-space-key";
 
 interface StageViewportOptions {
   host: MaybeRefOrGetter<HTMLElement | null>;
+  renderingEnabled?: MaybeRefOrGetter<boolean>;
   initialViewport: CanvasViewport;
   navigationEnabled(): boolean;
   /** Receives every projected camera frame, for screen-anchored product surfaces outside the stage. */
@@ -50,9 +52,24 @@ const WHEEL_HOLD_MS = 120;
  */
 export function useStageViewport(options: StageViewportOptions) {
   const measuredSize = useElementSize(options.host, { width: 1, height: 1 });
+  const activeWidth = shallowRef(Math.max(1, measuredSize.width.value));
+  const activeHeight = shallowRef(Math.max(1, measuredSize.height.value));
+  watch(
+    [
+      () => measuredSize.width.value,
+      () => measuredSize.height.value,
+      () => (options.renderingEnabled === undefined ? true : toValue(options.renderingEnabled)),
+    ],
+    ([width, height, enabled]) => {
+      if (!enabled) return;
+      activeWidth.value = Math.max(1, width);
+      activeHeight.value = Math.max(1, height);
+    },
+    { flush: "sync", immediate: true },
+  );
   const size = reactive({
-    width: computed(() => Math.max(1, measuredSize.width.value)),
-    height: computed(() => Math.max(1, measuredSize.height.value)),
+    width: computed(() => activeWidth.value),
+    height: computed(() => activeHeight.value),
   });
   const surface = useStageSurfaceSize(reactive(useWindowSize({ includeScrollbar: false })));
   const camera = createCanvasCamera({ ...options.initialViewport });
