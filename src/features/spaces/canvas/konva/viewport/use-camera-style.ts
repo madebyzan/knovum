@@ -9,7 +9,10 @@ import type { CanvasCamera } from "./canvas-camera";
  * GPU compositor layer with `translate3d` and `will-change: transform`; once settled, promotion is
  * cleared so macOS WKWebView re-rasterizes card text and images at native HiDPI `contentsScale`.
  */
-export function worldTransform({ x, y, zoom }: CanvasViewport, compositing = false): Record<string, string> {
+export function worldTransform(
+  { x, y, zoom }: CanvasViewport,
+  { compositing = false }: { compositing?: boolean } = {},
+): Record<string, string> {
   const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
   const snappedX = Math.round(x * dpr) / dpr;
   const snappedY = Math.round(y * dpr) / dpr;

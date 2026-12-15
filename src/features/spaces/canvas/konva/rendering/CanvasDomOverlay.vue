@@ -82,7 +82,12 @@ const highlightedNodeIds = computed(() => {
 function nodeOpacity(nodeId: string) {
   return canvasFocusNodeOpacity(nodeId, props.focusNodeIds, highlightedNodeIds.value);
 }
-useCameraStyle(props.camera, world, (camera) => worldTransform(camera, compositing.value), compositing);
+useCameraStyle(
+  props.camera,
+  world,
+  (camera) => worldTransform(camera, { compositing: compositing.value }),
+  compositing,
+);
 </script>
 
 <template>

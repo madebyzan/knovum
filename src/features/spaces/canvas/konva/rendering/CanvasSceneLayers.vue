@@ -86,7 +86,7 @@ const {
   connectorTargetNode,
   resizeSnapFrames,
   selectedFrames,
-  visibleContentNodes,
+  selectedProxyNodes,
   visibleRelations,
 } = useCanvasSceneLayerProjection(props);
 
@@ -116,7 +116,7 @@ watch(interactionLayer, syncInteractionCanvas, { flush: "post" });
   <KonvaCanvasLayer :config="nodeLayerConfig">
     <CanvasNodeShape
       :interactive="interactive"
-      v-for="sceneNode in visibleContentNodes"
+      v-for="sceneNode in selectedProxyNodes"
       :key="sceneNode.node.id"
       :scene-node="sceneNode"
       :palette="palette"

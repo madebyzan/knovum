@@ -31,7 +31,7 @@ export function useCanvasSceneLayerProjection(props: CanvasSceneLayerProjectionI
     // Mount Konva proxy shapes only for selected nodes (required by CanvasSelectionTransformer and
     // transform gesture capture). Unselected nodes are hit-tested directly via the RBush index,
     // keeping Konva interaction node count O(|selected|) even with 10,000 visible nodes.
-    visibleContentNodes: selectedNodes,
+    selectedProxyNodes: selectedNodes,
     connectorNode: computed(() => {
       if (props.selectedNodeIds.size !== 1) return undefined;
       return selectedNodes.value.find(({ interaction }) => interaction.connectable);

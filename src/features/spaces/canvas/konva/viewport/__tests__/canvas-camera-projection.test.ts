@@ -138,7 +138,12 @@ describe("camera projection", () => {
       defineComponent({
         setup() {
           const world = useTemplateRef<HTMLElement>("world");
-          useCameraStyle(camera, world, (value) => worldTransform(value, panning.value), panning);
+          useCameraStyle(
+            camera,
+            world,
+            (value) => worldTransform(value, { compositing: panning.value }),
+            panning,
+          );
           return {};
         },
         template: `<div ref="world" />`,

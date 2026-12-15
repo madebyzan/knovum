@@ -21,7 +21,12 @@ const props = defineProps<{
 }>();
 const world = useTemplateRef<HTMLElement>("world");
 const compositing = computed(() => Boolean(props.panning));
-useCameraStyle(props.camera, world, (camera) => worldTransform(camera, compositing.value), compositing);
+useCameraStyle(
+  props.camera,
+  world,
+  (camera) => worldTransform(camera, { compositing: compositing.value }),
+  compositing,
+);
 provide(canvasOverlayCameraKey, {
   get: () => props.camera.get(),
   observeFrames: (observer) => props.camera.observeFrames(observer),

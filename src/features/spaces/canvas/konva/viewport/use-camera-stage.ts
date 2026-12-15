@@ -42,12 +42,12 @@ export function useCameraStage(
   let hitSuspended = false;
   const paintedNonEmptyLayers = new WeakSet<Konva.Layer>();
 
-  function drawLayerIfNeeded(layer: Konva.Layer, sceneOnly: boolean) {
+  function drawLayerIfNeeded(layer: Konva.Layer, mode: "scene" | "full") {
     const hasChildren = layerHasChildren(layer);
-    if (sceneOnly && !hasChildren && !paintedNonEmptyLayers.has(layer)) return;
+    if (mode === "scene" && !hasChildren && !paintedNonEmptyLayers.has(layer)) return;
     if (hasChildren) paintedNonEmptyLayers.add(layer);
     else paintedNonEmptyLayers.delete(layer);
-    if (sceneOnly) layer.drawScene();
+    if (mode === "scene") layer.drawScene();
     else layer.draw();
   }
 
@@ -82,7 +82,7 @@ export function useCameraStage(
       if (layer instanceof CanvasRenderLayer) layer.setCameraOwned(true);
     }
     applyTransform(node, value);
-    for (const layer of node.getLayers()) drawLayerIfNeeded(layer, hitSuspended);
+    for (const layer of node.getLayers()) drawLayerIfNeeded(layer, hitSuspended ? "scene" : "full");
   }
 
   function drawSettled(value: CanvasViewport) {
@@ -90,7 +90,7 @@ export function useCameraStage(
     const node = toValue(stage);
     if (!node) return;
     applyTransform(node, value);
-    for (const layer of node.getLayers()) drawLayerIfNeeded(layer, false);
+    for (const layer of node.getLayers()) drawLayerIfNeeded(layer, "full");
   }
 
   const stopFrames = camera.observeFrames(drawFrame);
