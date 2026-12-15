@@ -51,6 +51,22 @@ const session = useCanvasDocumentSession({
   spaceId: () => props.spaceId,
 });
 const surface = useTemplateRef<InstanceType<typeof KonvaCanvasSurface>>("surface");
+let editorReady = false;
+
+function publishExchangePort() {
+  emit(
+    "exchangeReady",
+    createJsonCanvasExchangePort({
+      spaceId: props.spaceId,
+      currentSpaceId: () => props.spaceId,
+      snapshot: () => props.sceneInput.editSnapshot,
+      nodes: () => props.sceneInput.nodes,
+      relations: () => props.exchangeRelations,
+      commitImport: commitJsonCanvasImport,
+      transaction: props.events.onHistoryTransaction,
+    }),
+  );
+}
 
 const surfaceEvents: CanvasHostEvents = {
   ...props.events,
@@ -62,19 +78,9 @@ const surfaceEvents: CanvasHostEvents = {
     props.events.onViewportChange(viewport);
   },
   onReady(editor) {
+    editorReady = true;
     props.events.onReady(editor);
-    emit(
-      "exchangeReady",
-      createJsonCanvasExchangePort({
-        spaceId: props.spaceId,
-        currentSpaceId: () => props.spaceId,
-        snapshot: () => props.sceneInput.editSnapshot,
-        nodes: () => props.sceneInput.nodes,
-        relations: () => props.exchangeRelations,
-        commitImport: commitJsonCanvasImport,
-        transaction: props.events.onHistoryTransaction,
-      }),
-    );
+    publishExchangePort();
   },
 };
 
@@ -87,7 +93,9 @@ watch(
   () => {
     surface.value?.flushViewport();
     void session.start().catch(props.events.onError);
+    if (editorReady) publishExchangePort();
   },
+  { flush: "sync" },
 );
 watch(
   () => props.persistence,
@@ -107,10 +115,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <!--
+    Single persistent KonvaCanvasSurface across all Space tabs (VS Code model-swap pattern).
+    Switching Spaces swaps `document`, `sceneInput`, and `spaceId` in-place with zero Konva stage
+    reallocation and O(1) GPU backing-store memory regardless of how many tabs are open.
+  -->
   <KonvaCanvasSurface
     ref="surface"
     v-if="session.document.value"
-    :key="session.surfaceKey.value"
+    :space-id="spaceId"
     :background="background"
     :document="session.document.value"
     :scene-input="sceneInput"

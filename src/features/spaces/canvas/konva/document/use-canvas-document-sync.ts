@@ -9,16 +9,22 @@ export function useCanvasDocumentSync(
   model: CanvasDocumentModel,
   setViewport: (viewport: CanvasDocumentV1["viewport"]) => void,
   getViewport: () => CanvasDocumentV1["viewport"],
+  spaceId?: () => string,
 ) {
-  watch(source, (next, previous) => {
-    if (next === model.document) return;
-    if (!sameCanvasViewport(next.viewport, previous.viewport)) {
-      setViewport(next.viewport);
-      model.replace(next);
-      return;
-    }
-    const viewport = getViewport();
-    if (sameCanvasViewport(next.viewport, viewport)) model.replace(next);
-    else model.applyLocalDocument({ ...next, viewport: { ...viewport } });
-  });
+  watch(
+    [source, () => spaceId?.()],
+    ([next, nextSpaceId], [previous, prevSpaceId]) => {
+      const spaceChanged = spaceId !== undefined && nextSpaceId !== prevSpaceId;
+      if (!spaceChanged && next === model.document) return;
+      if (spaceChanged || !sameCanvasViewport(next.viewport, previous.viewport)) {
+        setViewport(next.viewport);
+        model.replace(next);
+        return;
+      }
+      const viewport = getViewport();
+      if (sameCanvasViewport(next.viewport, viewport)) model.replace(next);
+      else model.applyLocalDocument({ ...next, viewport: { ...viewport } });
+    },
+    { flush: "sync" },
+  );
 }

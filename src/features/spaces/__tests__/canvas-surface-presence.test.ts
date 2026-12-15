@@ -46,7 +46,6 @@ it("treats a Section-only canvas as populated and suspends hidden canvas input",
     global: {
       plugins: [pinia, i18n],
       provide: { [workspaceRightSidebarKey as symbol]: { open: () => {} } },
-      stubs: { SpaceCanvasSlot: false },
     },
   });
   onTestFinished(() => wrapper.unmount());
@@ -85,8 +84,8 @@ it("treats a Section-only canvas as populated and suspends hidden canvas input",
   await wrapper.setProps({ renderingEnabled: false });
   expect(host.props("interactionEnabled")).toBe(false);
   expect(wrapper.attributes("inert")).toBeDefined();
-  // A covered canvas stays laid out and mounted; it only stops painting.
+  // A covered canvas stays laid out and mounted; it only suspends pointer events and painting.
   expect((wrapper.element as HTMLElement).style.display).toBe("");
-  expect(wrapper.classes()).toContain("invisible");
+  expect(wrapper.classes()).toContain("pointer-events-none");
   useCanvasToolStore().resetTool();
 });

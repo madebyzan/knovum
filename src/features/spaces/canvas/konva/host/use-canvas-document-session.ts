@@ -17,10 +17,15 @@ interface CanvasDocumentSessionOptions {
   initialViewState?: () => CanvasViewport | null | undefined;
 }
 
-/** Keeps only an ephemeral Konva adapter document. Structure/Layout and camera persist separately. */
+/**
+ * Keeps only an ephemeral Konva adapter document for the single mounted canvas stage.
+ * Structure/Layout and camera persist separately; switching Spaces swaps `document` in-place
+ * without tearing down or reallocating the Konva stage.
+ */
 export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) {
   const document = shallowRef<CanvasDocumentV1>();
-  const surfaceKey = shallowRef(0);
+  let activeSpaceId = options.spaceId();
+  let activePersisted = options.persistence() === "persisted";
   let pendingView:
     | { spaceId: string; viewport: CanvasDocumentV1["viewport"]; persisted: boolean }
     | undefined;
@@ -32,26 +37,28 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
   });
 
   async function start() {
-    // The view store records a pending camera at once, so starting never waits for its write.
+    // Flush the outgoing space's pending camera BEFORE switching `activeSpaceId` so any
+    // viewport flushed during the Space transition is always attributed to the outgoing Space.
     void flushView().catch(options.reportError);
     const currentGeneration = ++generation;
     const id = options.spaceId();
     const persisted = options.persistence() === "persisted";
+    activeSpaceId = id;
+    activePersisted = persisted;
     if (persisted) canvasViewStateOperations.seed(id, options.initialViewState?.());
     const cached = persisted ? canvasViewStateOperations.peek(id) : { known: true as const, view: null };
     if (cached.known) {
       document.value = projectStructureCanvasDocument(options.snapshot(), cached.view ?? undefined);
-      surfaceKey.value += 1;
       return;
     }
     const storedView = await canvasViewStateOperations.load(id);
     if (currentGeneration !== generation) return;
     document.value = projectStructureCanvasDocument(options.snapshot(), storedView ?? undefined);
-    surfaceKey.value += 1;
   }
 
   async function persist() {
     await options.ensurePersisted();
+    activePersisted = options.persistence() === "persisted";
     synchronizeSnapshot();
   }
 
@@ -66,9 +73,9 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
 
   function viewportChanged(viewport: CanvasDocumentV1["viewport"]) {
     pendingView = {
-      spaceId: options.spaceId(),
+      spaceId: activeSpaceId,
       viewport,
-      persisted: options.persistence() === "persisted",
+      persisted: activePersisted,
     };
     void scheduleViewSave();
   }
@@ -93,7 +100,6 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
     documentChanged,
     persist,
     start,
-    surfaceKey,
     synchronizeSnapshot,
     viewportChanged,
   };

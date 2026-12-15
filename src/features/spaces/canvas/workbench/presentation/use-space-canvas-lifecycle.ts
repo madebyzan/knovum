@@ -16,14 +16,16 @@ interface SpaceCanvasLifecycleOptions {
   spaceId: MaybeRefOrGetter<string>;
 }
 
+/**
+ * Coordinates registration of the single persistent canvas editor and exchange port across Space
+ * switches without detaching or recreating the underlying Konva stage.
+ */
 export function useSpaceCanvasLifecycle(options: SpaceCanvasLifecycleOptions) {
   const store = useSpaceStore();
   const tools = useCanvasToolStore();
   const error = shallowRef<string>();
-  const editorsBySpaceId = new Map<string, CanvasEditorPort>();
-  const exchangesBySpaceId = new Map<string, CanvasExchangePort>();
-  let activeAttachedSpaceId: string | undefined;
-  let activeExchangeSpaceId: string | undefined;
+  let activeEditor: CanvasEditorPort | undefined;
+  let observedSpaceId: string | undefined;
   let detachEditor: (() => void) | undefined;
   let detachOverviewObserver: (() => void) | undefined;
   let detachExchange: (() => void) | undefined;
@@ -32,52 +34,41 @@ export function useSpaceCanvasLifecycle(options: SpaceCanvasLifecycleOptions) {
     error.value = getErrorMessage(cause);
   }
 
-  function activateEditor(spaceId: string, editor: CanvasEditorPort) {
+  function observeEditorOverview(editor: CanvasEditorPort) {
     detachOverviewObserver?.();
-    detachEditor?.();
-    activeAttachedSpaceId = spaceId;
-    detachEditor = registerCanvasEditor(editor);
+    observedSpaceId = toValue(options.spaceId);
     let previous = editor.getDocument();
     detachOverviewObserver = editor.observeDocument((document) => {
-      if (toValue(options.spaceId) !== spaceId) return;
-      if (document.nodes !== previous.nodes || document.relationStyles !== previous.relationStyles)
+      if (toValue(options.spaceId) !== observedSpaceId) {
+        observedSpaceId = toValue(options.spaceId);
+        previous = document;
+        return;
+      }
+      if (document.nodes !== previous.nodes || document.relationStyles !== previous.relationStyles) {
         store.markCanvasOverviewDirty();
+      }
       previous = document;
     });
+  }
+
+  function attachEditor(editor: CanvasEditorPort) {
+    detachEditor?.();
+    activeEditor = editor;
+    detachEditor = registerCanvasEditor(editor);
+    observeEditorOverview(editor);
     options.contentLayout.sync();
     error.value = undefined;
     options.navigation.consumePending();
   }
 
-  function activateExchange(spaceId: string, exchange: CanvasExchangePort) {
+  function attachExchange(exchange: CanvasExchangePort) {
     detachExchange?.();
-    activeExchangeSpaceId = spaceId;
     detachExchange = registerCanvasExchangePort(exchange);
   }
 
-  function attachEditor(editor: CanvasEditorPort) {
-    attachEditorForSpace(toValue(options.spaceId), editor);
-  }
-
-  function attachEditorForSpace(spaceId: string, editor: CanvasEditorPort) {
-    editorsBySpaceId.set(spaceId, editor);
-    if (toValue(options.spaceId) === spaceId) activateEditor(spaceId, editor);
-  }
-
-  function attachExchangeForSpace(spaceId: string, exchange: CanvasExchangePort) {
-    exchangesBySpaceId.set(spaceId, exchange);
-    if (toValue(options.spaceId) === spaceId) activateExchange(spaceId, exchange);
-  }
-
-  function releaseSpace(spaceId: string) {
-    editorsBySpaceId.delete(spaceId);
-    exchangesBySpaceId.delete(spaceId);
-    if (activeAttachedSpaceId === spaceId || activeExchangeSpaceId === spaceId) detach();
-  }
-
   function detach() {
-    activeAttachedSpaceId = undefined;
-    activeExchangeSpaceId = undefined;
+    activeEditor = undefined;
+    observedSpaceId = undefined;
     detachOverviewObserver?.();
     detachOverviewObserver = undefined;
     detachEditor?.();
@@ -90,27 +81,26 @@ export function useSpaceCanvasLifecycle(options: SpaceCanvasLifecycleOptions) {
     () => toValue(options.spaceId),
     (nextSpaceId) => {
       tools.resetTool();
-      detach();
       error.value = undefined;
-      const existingEditor = editorsBySpaceId.get(nextSpaceId);
-      if (existingEditor) activateEditor(nextSpaceId, existingEditor);
-      const existingExchange = exchangesBySpaceId.get(nextSpaceId);
-      if (existingExchange) activateExchange(nextSpaceId, existingExchange);
+      observedSpaceId = nextSpaceId;
+      if (activeEditor) {
+        observeEditorOverview(activeEditor);
+        options.contentLayout.sync();
+        options.navigation.consumePending();
+      }
     },
     { flush: "sync" },
   );
+
   onBeforeUnmount(() => {
     tools.resetTool();
     detach();
-    editorsBySpaceId.clear();
-    exchangesBySpaceId.clear();
   });
+
   return {
     attachEditor,
-    attachEditorForSpace,
-    attachExchangeForSpace,
+    attachExchange,
     error,
-    releaseSpace,
     reportError,
   };
 }

@@ -26,15 +26,21 @@ import SpaceCanvasFocusBadge from "./SpaceCanvasFocusBadge.vue";
 import SpaceCanvasToolbar from "./SpaceCanvasToolbar.vue";
 import SpaceCanvasViewControls from "./SpaceCanvasViewControls.vue";
 import { useCanvasChromeRects } from "./use-canvas-chrome-rects";
-defineProps<{
-  canvasToViewportPoint(point: { x: number; y: number }): { x: number; y: number };
-  empty: boolean;
-  navigationEnabled: boolean;
-  relations: readonly SpaceRelation[];
-  error?: string;
-  fileHover: boolean;
-  fileHoverPosition?: { x: number; y: number };
-}>();
+
+const props = withDefaults(
+  defineProps<{
+    canvasToViewportPoint(point: { x: number; y: number }): { x: number; y: number };
+    empty: boolean;
+    navigationEnabled: boolean;
+    relations: readonly SpaceRelation[];
+    leftInsetPx?: number;
+    error?: string;
+    fileHover: boolean;
+    fileHoverPosition?: { x: number; y: number };
+  }>(),
+  { leftInsetPx: 0 },
+);
+
 const store = useSpaceStore();
 const tools = useCanvasToolStore();
 const { t } = useI18n();
@@ -59,7 +65,21 @@ const selectedContent = computed(() =>
 const derivations = useSelectionDerivations(selectedContent);
 const generators = useCanvasGeneratorStore();
 const emit = defineEmits<{ dismissError: [] }>();
-const CANVAS_CHROME_INSETS = { top: 8, right: 16, bottom: 8, left: 16 } as const;
+const safeArea = computed(() => ({
+  top: 8,
+  right: 16,
+  bottom: 8,
+  left: 16 + Math.max(0, props.leftInsetPx),
+}));
+const topChromeStyle = computed(() =>
+  props.leftInsetPx > 0 ? { left: `calc(50% + ${Math.round(props.leftInsetPx / 2)}px)` } : undefined,
+);
+const leftChromeStyle = computed(() =>
+  props.leftInsetPx > 0 ? { left: `${Math.round(props.leftInsetPx) + 4}px` } : undefined,
+);
+const focusChromeStyle = computed(() =>
+  props.leftInsetPx > 0 ? { left: `${Math.round(props.leftInsetPx) + 16}px` } : undefined,
+);
 const { chromeRects, hostSize } = useCanvasChromeRects();
 const singleCanvasObjectSelected = computed(
   () =>
@@ -81,19 +101,25 @@ const selectionBarGap = computed(() => {
 </script>
 <template>
   <div ref="chromeRoot" class="pointer-events-none absolute inset-0 z-30 overflow-hidden">
-    <div ref="topChrome" class="pointer-events-auto absolute top-4 left-1/2 -translate-x-1/2">
+    <div
+      ref="topChrome"
+      class="pointer-events-auto absolute top-4 left-1/2 -translate-x-1/2"
+      :style="topChromeStyle"
+    >
       <SpaceCanvasToolbar :navigation-enabled="navigationEnabled" />
     </div>
     <div
       v-if="store.canvasFocusIds.length"
       ref="focusChrome"
       class="pointer-events-auto absolute top-14 left-4"
+      :style="focusChromeStyle"
     >
       <SpaceCanvasFocusBadge :count="store.canvasFocusIds.length" @exit="store.clearCanvasFocus" />
     </div>
     <div
       ref="viewChrome"
       class="pointer-events-auto absolute bottom-1 left-1 flex h-6 items-center overflow-hidden rounded-md border border-stroke-strong bg-surface-canvas"
+      :style="leftChromeStyle"
     >
       <template v-if="navigationEnabled">
         <SpaceCanvasViewControls />
@@ -145,7 +171,7 @@ const selectionBarGap = computed(() => {
       "
       :bounds="editorSession.selection.value.bounds"
       :canvas-to-viewport-point="canvasToViewportPoint"
-      :safe-area="CANVAS_CHROME_INSETS"
+      :safe-area="safeArea"
       :reserved="chromeRects"
       :selection-key="selectionKey"
       :kind="selectionSurfaceKind"

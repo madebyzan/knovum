@@ -12,6 +12,7 @@ export interface WorkbenchTabView {
   readonly spaceId: string;
   readonly title: string;
   readonly active: boolean;
+  readonly loading: boolean;
   readonly canClose: boolean;
 }
 
@@ -55,6 +56,7 @@ export function useWorkbenchTabViews() {
       spaceId: tab.spaceId,
       title: isSpaceEditorTab(tab) ? editorTitle(tab) : spaceTitle(tab.spaceId),
       active: store.activeTabId === tab.id,
+      loading: store.pendingTabId === tab.id || (store.activeTabId === tab.id && store.loading),
       canClose: tab.id !== store.permanentTabId,
     })),
   );

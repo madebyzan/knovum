@@ -1,5 +1,5 @@
 import type Konva from "konva";
-import { computed, shallowRef, useTemplateRef } from "vue";
+import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import type { VueKonvaRef } from "vue-konva/core";
 
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
@@ -154,7 +154,23 @@ export function useKonvaCanvasRuntime(
     () => props.sceneInput.editSnapshot,
     projections.structureBoundsById,
   );
-  useCanvasDocumentSync(() => props.document, model, viewport.setViewport, viewport.getViewport);
+  watch(
+    () => props.spaceId,
+    () => {
+      cancellation.cancelInteraction();
+      selection.clear();
+      temporarilyExpandedSectionId.value = undefined;
+      structurePreview.value = undefined;
+    },
+    { flush: "sync" },
+  );
+  useCanvasDocumentSync(
+    () => props.document,
+    model,
+    viewport.setViewport,
+    viewport.getViewport,
+    () => props.spaceId,
+  );
   useRuntimeEditorRegistration({
     ...cancellation,
     gestures,

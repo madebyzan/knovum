@@ -4,6 +4,8 @@ import { computed, provide, useTemplateRef, watch } from "vue";
 import { usePreferencesStore } from "../../../../../foundation/preferences/preferences-store";
 import { overlayScopeVisibleKey } from "../../../../../shared/contracts/overlay-scope-visibility";
 import { useCanvasGeneratorStore } from "../../../derivation/generators/generator-store";
+import SpaceCanvasGeneratorOverlay from "../../../derivation/generators/presentation/SpaceCanvasGeneratorOverlay.vue";
+import SpaceCanvasGenerators from "../../../derivation/generators/presentation/SpaceCanvasGenerators.vue";
 import { useSpaceCanvasImports } from "../../../ingestion/files/presentation/use-space-canvas-imports";
 import { useSourceUpdateCounts } from "../../../knowledge/use-source-updates";
 import { createCanvasSelectionActions } from "../../../session/actions/canvas-selection-actions";
@@ -13,29 +15,35 @@ import {
   getCanvasEditorSession,
 } from "../../../session/canvas/editor-session";
 import { isSpaceNodeOpenable, openSpaceNode } from "../../../session/canvas/selection-actions";
-import SpaceLoadRail from "../../../session/presentation/SpaceLoadRail.vue";
 import { useSpaceStore } from "../../../session/space-store";
 import type { CanvasSceneInput } from "../../core/contracts/canvas-surface";
 import { useCanvasToolStore } from "../../host/canvas-tool-store";
 import { useNodeOperationGate } from "../../host/use-node-operation-gate";
+import CanvasSurfaceHost from "../../konva/host/CanvasSurfaceHost.vue";
 import { createCanvasContentLayoutCoordinator } from "./canvas-content-layout-coordinator";
 import { createCanvasNodeContentPersistence } from "./canvas-node-content-persistence";
+import { provideCanvasSlotContext } from "./canvas-slot-context";
+import SpaceCanvasNodeContent from "./nodes/SpaceCanvasNodeContent.vue";
 import { createSpaceCanvasEvents } from "./space-canvas-events";
 import SpaceCanvasProductLayer from "./SpaceCanvasProductLayer.vue";
-import SpaceCanvasSlot from "./SpaceCanvasSlot.vue";
 import { useCanvasContentLayoutSession } from "./use-canvas-content-layout-session";
 import { useCanvasNavigationRequests } from "./use-canvas-navigation-requests";
-import { useCanvasSurfacePool } from "./use-canvas-surface-pool";
 import { useCanvasTextCreation } from "./use-canvas-text-creation";
 import { useSpaceCanvasLifecycle } from "./use-space-canvas-lifecycle";
 import { useVisibleCanvasContent } from "./use-visible-canvas-content";
 
-const props = defineProps<{ renderingEnabled: boolean }>();
-provide(
-  overlayScopeVisibleKey,
-  computed(() => props.renderingEnabled),
+const props = withDefaults(
+  defineProps<{
+    renderingEnabled: boolean;
+    leftInsetPx?: number;
+  }>(),
+  { leftInsetPx: 0 },
 );
+
 const store = useSpaceStore();
+const effectiveRenderingEnabled = computed(() => props.renderingEnabled && !store.loading);
+provide(overlayScopeVisibleKey, effectiveRenderingEnabled);
+
 const preferences = usePreferencesStore();
 const tools = useCanvasToolStore();
 const generators = useCanvasGeneratorStore();
@@ -71,26 +79,39 @@ const contentLayout = createCanvasContentLayoutCoordinator({
   projectMutationPending: store.setCanvasMutationPending,
 });
 useCanvasContentLayoutSession(contentLayout);
+
 function canvasToViewportPoint(point: { x: number; y: number }) {
   const editor = editorSession.activeEditor.value;
   if (!editor) throw new Error("The canvas editor must be mounted before projecting a canvas point");
   return editor.canvasToViewportPoint(point);
 }
+
 const spaceId = computed(() => {
   if (!store.activeSpaceId) throw new Error("An active space is required to mount its canvas");
   return store.activeSpaceId;
 });
+
+provideCanvasSlotContext({
+  spaceId,
+  active: effectiveRenderingEnabled,
+  nodeById: computed(() => store.nodeById),
+  uniqueNodeByTitleNorm: computed(() => store.uniqueNodeByTitleNorm),
+  resolvedTitleSet: computed(() => store.resolvedTitleSet),
+});
+
 const lifecycle = useSpaceCanvasLifecycle({
   contentLayout,
   navigation: navigationRequests,
   spaceId,
 });
+
 watch(
   () => tools.tool,
   (tool) => {
     if (tool === "section") store.groupScopePath = [];
   },
 );
+
 const imports = useSpaceCanvasImports(canvasRoot);
 const canvasError = computed(() => lifecycle.error.value ?? imports.error.value);
 
@@ -120,38 +141,10 @@ const canvasEvents = createSpaceCanvasEvents({
   selection,
 });
 
-const liveSlotSnapshot = computed(() => ({
-  spaceId: spaceId.value,
-  sceneInput: sceneInput.value,
-  exchangeRelations: store.relations,
-  focusNodeIds: store.canvasFocusIds,
-  groupScopePath: store.groupScopePath,
+const backgroundConfig = computed(() => ({
   backgroundPattern: store.backgroundPattern ?? preferences.canvas.backgroundPattern,
-  persistence: store.spacePersistence(spaceId.value),
-  hasCanvasObjects: hasCanvasObjects.value,
-  initialViewState: store.canvasViewState,
-  wikiLinkSnapshot: {
-    nodeById: store.nodeById,
-    uniqueNodeByTitleNorm: store.uniqueNodeByTitleNorm,
-    resolvedTitleSet: store.resolvedTitleSet,
-  },
 }));
-
-const surfacePool = useCanvasSurfacePool({
-  activeSpaceId: () => spaceId.value,
-  activeSpaceLoading: () => store.loading,
-  deferSwitchFrame: true,
-  openTabs: () => store.tabs,
-  liveSnapshot: () => liveSlotSnapshot.value,
-});
-
-const surfacePreparing = computed(
-  () =>
-    props.renderingEnabled &&
-    !store.loading &&
-    !lifecycle.error.value &&
-    (surfacePool.switching.value || !editorSession.activeEditor.value),
-);
+const persistence = computed(() => store.spacePersistence(spaceId.value));
 </script>
 
 <template>
@@ -162,49 +155,59 @@ const surfacePreparing = computed(
     :class="!renderingEnabled && 'pointer-events-none'"
     @pointerdown.capture="generators.release($event.target)"
   >
-    <!--
-      Library, editor, and focus surfaces cover the canvas opaquely. Keeping the canvas painted
-      (rather than toggling `visibility: hidden`) prevents WKWebView from re-rasterizing all
-      mounted pooled slots when returning to a Space from the library or sidebar.
-    -->
-    <div v-if="surfacePreparing" class="pointer-events-none absolute inset-0 z-20 bg-surface-canvas">
-      <SpaceLoadRail />
-    </div>
     <div
       v-if="lifecycle.error.value && !editorSession.activeEditor.value"
       class="pointer-events-none absolute inset-0 z-20 grid place-items-center p-6 text-fg-secondary"
     >
       <p class="max-w-md text-center text-body-lg">{{ lifecycle.error.value }}</p>
     </div>
-    <SpaceCanvasSlot
-      v-for="surfaceSlot in surfacePool.slots.value"
-      :key="surfaceSlot.spaceId"
-      :surface-slot="surfaceSlot"
-      :rendering-enabled="renderingEnabled"
-      :interaction-enabled="renderingEnabled && !editorSession.transitioning.value"
-      :can-commit-canvas-gestures="canCommitCanvasGestures"
-      :tool="tools.tool"
-      :base-events="canvasEvents"
+    <CanvasSurfaceHost
+      :background="backgroundConfig"
+      :rendering-enabled="effectiveRenderingEnabled"
+      :events="canvasEvents"
+      :persistence="persistence"
       :ensure-persisted="store.ensureActiveSpacePersisted"
       :import-json-canvas="store.importJsonCanvas"
-      :persist-node-content="persistNodeContent"
-      :fit-content-height="contentLayout.fit"
-      @editor-ready="lifecycle.attachEditorForSpace"
-      @exchange-ready="lifecycle.attachExchangeForSpace"
-      @slot-unmounted="lifecycle.releaseSpace"
-    />
+      :focus-node-ids="store.canvasFocusIds"
+      :group-scope-path="store.groupScopePath"
+      :interaction-enabled="effectiveRenderingEnabled && !editorSession.transitioning.value"
+      :navigation-enabled="hasCanvasObjects"
+      :can-commit-canvas-gestures="canCommitCanvasGestures"
+      :tool="tools.tool"
+      :space-id="spaceId"
+      :scene-input="sceneInput"
+      :exchange-relations="store.relations"
+      :initial-view-state="store.canvasViewState"
+      @exchange-ready="lifecycle.attachExchange"
+    >
+      <template #node-content="{ interactive, layout, node, previewPolicy }">
+        <SpaceCanvasNodeContent
+          :layout="layout"
+          :node="node"
+          :preview-policy="previewPolicy"
+          :interactive="interactive"
+          :persist="persistNodeContent"
+          :fit-content-height="contentLayout.fit"
+        />
+      </template>
+      <template #world>
+        <SpaceCanvasGenerators />
+      </template>
+      <template #world-screen>
+        <SpaceCanvasGeneratorOverlay />
+      </template>
+    </CanvasSurfaceHost>
     <SpaceCanvasProductLayer
       v-if="
-        renderingEnabled &&
-        !store.loading &&
+        effectiveRenderingEnabled &&
         editorSession.activeEditor.value &&
         !editorSession.transitioning.value
       "
-      v-show="!surfacePool.switching.value"
       :canvas-to-viewport-point="canvasToViewportPoint"
       :empty="initialEmpty"
       :navigation-enabled="hasCanvasObjects"
       :relations="visibleRelations"
+      :left-inset-px="leftInsetPx"
       :file-hover="imports.fileHover.value"
       v-bind="{
         ...(canvasError ? { error: canvasError } : {}),

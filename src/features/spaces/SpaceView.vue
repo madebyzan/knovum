@@ -2,7 +2,6 @@
 import { AlertTriangle } from "@lucide/vue";
 import { useElementSize } from "@vueuse/core";
 import { storeToRefs } from "pinia";
-import { SplitterGroup, SplitterPanel } from "reka-ui";
 import {
   computed,
   defineAsyncComponent,
@@ -13,7 +12,6 @@ import {
   provide,
   shallowRef,
   useTemplateRef,
-  watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
@@ -24,14 +22,13 @@ import { registerWindowCloseCommit } from "../../foundation/lifecycle/window-clo
 import { usePreferencesStore } from "../../foundation/preferences/preferences-store";
 import { overlayScopeVisibleKey } from "../../shared/contracts/overlay-scope-visibility";
 import UiButton from "../../shared/ui/UiButton.vue";
-import UiSplitterHandle from "../../shared/ui/UiSplitterHandle.vue";
 import SpaceCanvas from "./canvas/workbench/presentation/SpaceCanvas.vue";
 import { restoreConversationRuns } from "./conversations/conversation-run-observation";
 import { enrichmentProjectionKey } from "./enrichment/enrichment-projection-key";
 import { useEnrichmentTaskProjection } from "./enrichment/use-enrichment-task-projection";
 import SpaceImageEditLeaveDialog from "./image-editing/presentation/SpaceImageEditLeaveDialog.vue";
+import SpaceReaderDock from "./reading/presentation/SpaceReaderDock.vue";
 import { revealSpaceNode } from "./session/canvas/selection-actions";
-import SpaceLoadRail from "./session/presentation/SpaceLoadRail.vue";
 import {
   REFERENCE_SPLIT_MIN_WIDTH_PX,
   SOURCE_READER_SPLIT_WIDTH_MAX,
@@ -44,13 +41,9 @@ import SpaceEditorSurfaces from "./workspace/presentation/SpaceEditorSurfaces.vu
 import { registerCanvasContributions } from "./workspace/register-canvas-contributions";
 
 /**
- * Surfaces that a Space shows only on demand — a reader pane, the library, the recording dock and
- * two dialogs — stay out of the eager workspace chunk; each resolves on first use.
+ * Surfaces that a Space shows only on demand — the library, recording dock, and dialogs — stay out
+ * of the eager workspace chunk; each resolves on first use.
  */
-const SpaceSourceReader = defineAsyncComponent(() => import("./reading/presentation/SpaceSourceReader.vue"));
-const SpaceReaderRelatedRail = defineAsyncComponent(
-  () => import("./reading/presentation/SpaceReaderRelatedRail.vue"),
-);
 const SpaceLibrary = defineAsyncComponent(() => import("./workspace/presentation/library/SpaceLibrary.vue"));
 const SpaceAudioRecordingDock = defineAsyncComponent(
   () => import("./media/presentation/SpaceAudioRecordingDock.vue"),
@@ -66,6 +59,7 @@ const preferences = usePreferencesStore();
 const workspaceVisible = inject(overlayScopeVisibleKey)!;
 const stageRoot = useTemplateRef<HTMLElement>("stageRoot");
 const { width: stageWidthPx } = useElementSize(stageRoot);
+const readerInsetPx = shallowRef(0);
 const readerActive = computed(() => Boolean(store.readingTarget && store.workbench.canvas));
 const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
 const referenceActive = computed(() => readerActive.value && Boolean(store.referenceTarget));
@@ -88,15 +82,6 @@ const canSplitReference = computed(
     stageWidthPx.value === 0 ||
     (stageWidthPx.value * readerTargetWidth.value) / 100 >= REFERENCE_SPLIT_MIN_WIDTH_PX,
 );
-const readerPanel = useTemplateRef<InstanceType<typeof SplitterPanel>>("readerPanel");
-watch(
-  [readerFocused, referenceActive],
-  () => {
-    if (!readerActive.value) return;
-    readerPanel.value?.resize(readerTargetWidth.value);
-  },
-  { flush: "post" },
-);
 
 function handleReaderResize(size: number) {
   if (readerFocused.value) return;
@@ -117,50 +102,10 @@ const relatedRailVisible = computed(
     !loadingActiveSpace.value &&
     surface.value.kind !== "library",
 );
+const canvasLeftInsetPx = computed(() => (readerActive.value && !readerFocused.value ? readerInsetPx.value : 0));
 const { t } = useI18n();
 const initializationError = shallowRef<Error>();
 const initializing = shallowRef(false);
-const tabSwitchRailSeq = shallowRef(0);
-const tabSwitchRailCompleting = shallowRef(false);
-let tabSwitchRailTimer: ReturnType<typeof setTimeout> | undefined;
-
-function clearTabSwitchRailTimer() {
-  if (tabSwitchRailTimer === undefined) return;
-  clearTimeout(tabSwitchRailTimer);
-  tabSwitchRailTimer = undefined;
-}
-
-function triggerTabSwitchCompletionRail() {
-  clearTabSwitchRailTimer();
-  tabSwitchRailSeq.value += 1;
-  tabSwitchRailCompleting.value = true;
-  tabSwitchRailTimer = setTimeout(() => {
-    tabSwitchRailTimer = undefined;
-    tabSwitchRailCompleting.value = false;
-  }, 340);
-}
-
-watch(
-  () => store.activeTabId,
-  (nextId, prevId) => {
-    if (!nextId || prevId === undefined || nextId === prevId) return;
-    if (!store.loading) triggerTabSwitchCompletionRail();
-    else {
-      clearTabSwitchRailTimer();
-      tabSwitchRailCompleting.value = false;
-    }
-  },
-  { flush: "sync" },
-);
-
-watch(
-  () => store.loading,
-  (loading, wasLoading) => {
-    if (wasLoading && !loading && store.activeTabId) triggerTabSwitchCompletionRail();
-  },
-);
-
-onBeforeUnmount(clearTabSwitchRailTimer);
 onBeforeUnmount(registerWindowCloseCommit(store.commitActiveSession));
 const enrichmentJobs = useEnrichmentTaskProjection({
   ready,
@@ -209,43 +154,29 @@ onMounted(() => void initialize());
     </div>
     <div v-else-if="store.ready" class="flex min-h-0 flex-1 flex-col">
       <div ref="stageRoot" class="relative min-h-0 flex-1">
-        <SplitterGroup direction="horizontal" class="absolute inset-0 outline-none">
-          <template v-if="readerActive">
-            <SplitterPanel
-              :key="`source-reader:${store.activeSpaceId ?? ''}`"
-              ref="readerPanel"
-              id="source-reader"
-              :order="1"
-              :min-size="readerMinWidth"
-              :default-size="readerTargetWidth"
-              :max-size="readerMaxWidth"
-              class="flex min-h-0 flex-col"
-              @resize="handleReaderResize"
-            >
-              <SpaceSourceReader host="canvas" :can-split-reference="canSplitReference" />
-            </SplitterPanel>
-            <UiSplitterHandle v-if="!readerFocused" />
-          </template>
-          <SplitterPanel
-            v-show="!readerFocused"
-            id="space-canvas"
-            :order="2"
-            :min-size="readerFocused ? 0 : referenceActive ? 16 : 32"
-            class="relative flex min-h-0 flex-row outline-none"
-          >
-            <SpaceReaderRelatedRail v-if="relatedRailVisible" :node-id="store.readingTarget?.nodeId" />
-            <div class="relative flex min-h-0 min-w-0 flex-1 flex-col">
-              <SpaceCanvas :rendering-enabled="canvasVisible" />
-            </div>
-          </SplitterPanel>
-        </SplitterGroup>
-        <div v-if="loadingActiveSpace" class="pointer-events-none absolute inset-0 z-30 bg-surface-canvas" />
-        <SpaceLoadRail
-          v-if="loadingActiveSpace || tabSwitchRailCompleting"
-          :key="loadingActiveSpace ? 'loading' : `complete:${tabSwitchRailSeq}`"
-          :mode="loadingActiveSpace ? 'indeterminate' : 'complete'"
-          class="z-50"
+        <!--
+          `#space-canvas` stays permanently `inset-0` (full stage dimensions) regardless of whether
+          Reading Mode is open, closed, or being resized. Reading Mode mounts as an independent
+          docked layer above it, eliminating layout reflow and WebKit re-rasterization stalls.
+        -->
+        <div id="space-canvas" class="absolute inset-0 flex min-h-0 flex-col outline-none">
+          <SpaceCanvas :rendering-enabled="canvasVisible" :left-inset-px="canvasLeftInsetPx" />
+        </div>
+        <SpaceReaderDock
+          v-if="readerActive"
+          :active-space-id="store.activeSpaceId"
+          :reading-node-id="store.readingTarget?.nodeId"
+          :reader-focused="readerFocused"
+          :related-rail-visible="relatedRailVisible"
+          :reader-min-width="readerMinWidth"
+          :reader-max-width="readerMaxWidth"
+          :reader-target-width="readerTargetWidth"
+          :can-split-reference="canSplitReference"
+          :stage-width-px="stageWidthPx"
+          @resize="handleReaderResize"
+          @inset-change="readerInsetPx = $event"
         />
+        <div v-if="loadingActiveSpace" class="pointer-events-none absolute inset-0 z-30 bg-surface-canvas" />
         <SpaceAudioRecordingDock
           v-if="store.audioRecordingTarget !== undefined"
           class="pointer-events-auto absolute bottom-3 left-1/2 z-50 -translate-x-1/2"

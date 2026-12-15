@@ -1,14 +1,37 @@
 <script setup lang="ts">
-import { FileText, Film, LayoutDashboard, X } from "@lucide/vue";
+import { FileText, Film, LayoutDashboard, Loader2, X } from "@lucide/vue";
+import { useTimeoutFn } from "@vueuse/core";
 import { TabsTrigger } from "reka-ui";
+import { shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { WorkbenchTabView } from "./use-workbench-tab-views";
+
+const SPINNER_DELAY_MS = 80;
 
 const props = defineProps<{ view: WorkbenchTabView }>();
 const emit = defineEmits<{ close: []; contextMenu: [] }>();
 const { t } = useI18n();
 const ICONS = { space: LayoutDashboard, document: FileText, video: Film };
+
+const showLoadingSpinner = shallowRef(false);
+const revealSpinner = useTimeoutFn(
+  () => {
+    if (props.view.loading) showLoadingSpinner.value = true;
+  },
+  SPINNER_DELAY_MS,
+  { immediate: false },
+);
+
+watch(
+  () => props.view.loading,
+  (loading) => {
+    revealSpinner.stop();
+    if (loading) revealSpinner.start();
+    else showLoadingSpinner.value = false;
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
@@ -24,7 +47,12 @@ const ICONS = { space: LayoutDashboard, document: FileText, video: Film };
       :value="props.view.id"
       class="flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-md px-3 text-left outline-none focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focus"
     >
-      <component :is="ICONS[props.view.kind]" class="size-3.5 shrink-0" :stroke-width="1.6" />
+      <Loader2
+        v-if="showLoadingSpinner"
+        class="size-3.5 shrink-0 animate-spin text-fg-secondary"
+        :stroke-width="1.8"
+      />
+      <component v-else :is="ICONS[props.view.kind]" class="size-3.5 shrink-0" :stroke-width="1.6" />
       <span class="truncate">{{ props.view.title }}</span>
     </TabsTrigger>
     <!-- The close button keeps a reserved slot, so the label never re-truncates on hover. -->
