@@ -137,6 +137,7 @@ export function buildVisibleSceneTileBuckets(params: {
   tileIndex: ReadonlyMap<string, WorldTileBucket>;
   excludedIds: ReadonlySet<string>;
   placeholder?: boolean;
+  domRequiredIds?: ReadonlySet<string>;
   focusIds: ReadonlySet<string>;
   selectedIds: ReadonlySet<string>;
   activeIds: Set<string>;
@@ -154,7 +155,7 @@ export function buildVisibleSceneTileBuckets(params: {
       params.activeIds.add(nodeId);
       const opacity = canvasFocusNodeOpacity(nodeId, params.focusIds, params.selectedIds);
       if (params.focusIds.size > 0 && opacity === 1) continue;
-      const nodePlaceholder = basePlaceholder && !isCanvasRenderedPassiveNode(sceneNode);
+      const nodePlaceholder = basePlaceholder && !isCanvasRenderedPassiveNode(sceneNode, params.domRequiredIds);
       nodes.push({
         sceneNode,
         image: nodePlaceholder ? undefined : params.resolveImage(nodeId, canvasOverviewImageSource(sceneNode)),

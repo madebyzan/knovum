@@ -29,6 +29,8 @@ const SAMPLE_INTERVAL_MS = 80;
 interface SceneVisibilityOptions {
   activeNodeId: MaybeRefOrGetter<string | undefined>;
   camera: CanvasCamera;
+  /** Nodes whose external decorations (e.g. derived-output or source-update badges) require DOM rendering. */
+  domRequiredIds?: MaybeRefOrGetter<ReadonlySet<string>>;
   nodeIds: MaybeRefOrGetter<ReadonlySet<string>>;
   relationIds: MaybeRefOrGetter<ReadonlySet<string>>;
   /** When false (focus mode / inactive retained canvas), visibility pauses until re-enabled. */
@@ -125,10 +127,11 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
     if (!showsNodeContent(camera.zoom)) return new Set<string>();
     const scene = toValue(options.scene);
     const prioritized = prioritizedContentIds();
+    const domRequired = options.domRequiredIds ? toValue(options.domRequiredIds) : undefined;
     const domCandidates = new Set<string>();
     for (const id of visibleNodes) {
       const sceneNode = scene.nodesById.get(id);
-      if (sceneNode && requiresDomContent(sceneNode, camera.zoom, prioritized)) {
+      if (sceneNode && requiresDomContent(sceneNode, camera.zoom, prioritized, domRequired)) {
         domCandidates.add(id);
       }
     }
@@ -169,6 +172,7 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
     [
       () => toValue(options.scene),
       () => toValue(options.sections),
+      () => (options.domRequiredIds ? toValue(options.domRequiredIds) : undefined),
       () => options.size.width,
       () => options.size.height,
     ],

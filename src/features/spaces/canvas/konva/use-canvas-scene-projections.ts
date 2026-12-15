@@ -99,8 +99,20 @@ export function useCanvasSceneProjections(
     const scopeIndex = scopeId ? ancestors.findIndex(({ id }) => id === scopeId) : -1;
     return ancestors.slice(scopeIndex + 1).find(({ kind }) => kind === "group")?.id;
   }
+  const derivedOutputCountByNodeId = computed(() => derivedOutputCounts(props.sceneInput.relations));
+  const badgeNodeIds = computed<ReadonlySet<string>>(() => {
+    const ids = new Set<string>();
+    for (const [nodeId, count] of derivedOutputCountByNodeId.value) {
+      if (count > 0) ids.add(nodeId);
+    }
+    for (const [nodeId, count] of props.sceneInput.sourceUpdateCounts) {
+      if (count > 0) ids.add(nodeId);
+    }
+    return ids;
+  });
   return {
-    derivedOutputCountByNodeId: computed(() => derivedOutputCounts(props.sceneInput.relations)),
+    badgeNodeIds,
+    derivedOutputCountByNodeId,
     previewIndex: computed(() => createCanvasScenePreviewIndex(scene.value)),
     groupScopeTitles,
     lockedNodeIds,

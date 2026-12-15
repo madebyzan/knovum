@@ -46,7 +46,7 @@ watch(
 
 <template>
   <template v-for="tab in store.editorTabs" :key="tab.id">
-    <section v-if="isMounted(tab)" v-show="active(tab)" class="absolute inset-0 outline-none">
+    <section v-if="isMounted(tab)" v-show="active(tab)" class="absolute inset-0 z-[35] outline-none">
       <SpaceDocumentTab v-if="tab.kind === 'document'" :tab="tab" :active="active(tab)" />
       <SpaceVideoEditor v-else :tab="tab" :active="active(tab)" />
     </section>

@@ -155,11 +155,15 @@ onMounted(() => void initialize());
     <div v-else-if="store.ready" class="flex min-h-0 flex-1 flex-col">
       <div ref="stageRoot" class="relative min-h-0 flex-1">
         <!--
-          `#space-canvas` stays permanently `inset-0` (full stage dimensions) regardless of whether
-          Reading Mode is open, closed, or being resized. Reading Mode mounts as an independent
-          docked layer above it, eliminating layout reflow and WebKit re-rasterization stalls.
+          Explicit stage stacking hierarchy:
+          - z-0 isolate: `#space-canvas` (seals all canvas layers & floating selection chrome inside)
+          - z-20: `SpaceReaderDock` (always strictly above canvas chrome)
+          - z-30: cold-load veil
+          - z-[35]: `SpaceEditorSurfaces` (document/video editor tabs)
+          - z-40: `SpaceLibrary`
+          - z-50: `SpaceAudioRecordingDock`
         -->
-        <div id="space-canvas" class="absolute inset-0 flex min-h-0 flex-col outline-none">
+        <div id="space-canvas" class="absolute inset-0 z-0 isolate flex min-h-0 flex-col outline-none">
           <SpaceCanvas :rendering-enabled="canvasVisible" :left-inset-px="canvasLeftInsetPx" />
         </div>
         <SpaceReaderDock

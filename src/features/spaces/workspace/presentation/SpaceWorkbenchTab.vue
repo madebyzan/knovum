@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FileText, Film, LayoutDashboard, Loader2, X } from "@lucide/vue";
+import { FileText, Film, LayoutDashboard, X } from "@lucide/vue";
 import { useTimeoutFn } from "@vueuse/core";
 import { TabsTrigger } from "reka-ui";
 import { shallowRef, watch } from "vue";
@@ -7,28 +7,28 @@ import { useI18n } from "vue-i18n";
 
 import type { WorkbenchTabView } from "./use-workbench-tab-views";
 
-const SPINNER_DELAY_MS = 80;
+const LOADING_REVEAL_DELAY_MS = 80;
 
 const props = defineProps<{ view: WorkbenchTabView }>();
 const emit = defineEmits<{ close: []; contextMenu: [] }>();
 const { t } = useI18n();
 const ICONS = { space: LayoutDashboard, document: FileText, video: Film };
 
-const showLoadingSpinner = shallowRef(false);
-const revealSpinner = useTimeoutFn(
+const showLoadingIndicator = shallowRef(false);
+const revealLoading = useTimeoutFn(
   () => {
-    if (props.view.loading) showLoadingSpinner.value = true;
+    if (props.view.loading) showLoadingIndicator.value = true;
   },
-  SPINNER_DELAY_MS,
+  LOADING_REVEAL_DELAY_MS,
   { immediate: false },
 );
 
 watch(
   () => props.view.loading,
   (loading) => {
-    revealSpinner.stop();
-    if (loading) revealSpinner.start();
-    else showLoadingSpinner.value = false;
+    revealLoading.stop();
+    if (loading) revealLoading.start();
+    else showLoadingIndicator.value = false;
   },
   { immediate: true },
 );
@@ -38,7 +38,7 @@ watch(
   <div
     :data-tab-id="props.view.id"
     :data-active="props.view.active"
-    class="group flex h-(--knovum-control-height-sm) w-55 min-w-32 shrink items-center rounded-md bg-(--knovum-tab-bg-inactive) text-label text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary data-[active=true]:bg-surface-raised data-[active=true]:font-medium data-[active=true]:text-fg-primary data-[active=true]:shadow-control data-[active=true]:hover:bg-surface-raised"
+    class="group relative flex h-(--knovum-control-height-sm) w-55 min-w-32 shrink items-center overflow-hidden rounded-md bg-(--knovum-tab-bg-inactive) text-label text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary data-[active=true]:bg-surface-raised data-[active=true]:font-medium data-[active=true]:text-fg-primary data-[active=true]:shadow-control data-[active=true]:hover:bg-surface-raised"
     @auxclick.middle.prevent="props.view.canClose && emit('close')"
     @contextmenu.prevent="emit('contextMenu')"
     @keydown.shift.f10.prevent="emit('contextMenu')"
@@ -47,12 +47,7 @@ watch(
       :value="props.view.id"
       class="flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-md px-3 text-left outline-none focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focus"
     >
-      <Loader2
-        v-if="showLoadingSpinner"
-        class="size-3.5 shrink-0 animate-spin text-fg-secondary"
-        :stroke-width="1.8"
-      />
-      <component v-else :is="ICONS[props.view.kind]" class="size-3.5 shrink-0" :stroke-width="1.6" />
+      <component :is="ICONS[props.view.kind]" class="size-3.5 shrink-0" :stroke-width="1.6" />
       <span class="truncate">{{ props.view.title }}</span>
     </TabsTrigger>
     <!-- The close button keeps a reserved slot, so the label never re-truncates on hover. -->
@@ -67,5 +62,29 @@ watch(
         <X class="size-3" :stroke-width="1.8" />
       </button>
     </div>
+    <div
+      v-if="showLoadingIndicator"
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-2 bottom-0 h-[1.5px] overflow-hidden rounded-full bg-fg-accent/15"
+    >
+      <span
+        class="tab-load-shimmer block h-full w-1/2 rounded-full bg-fg-accent/70 motion-reduce:w-full motion-reduce:animate-none"
+      />
+    </div>
   </div>
 </template>
+
+<style scoped>
+.tab-load-shimmer {
+  animation: tab-load-shimmer 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes tab-load-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+</style>

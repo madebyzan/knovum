@@ -51,6 +51,8 @@ describe("content-dom-policy", () => {
     expect(requiresDomContent(passiveImage, CANVAS_PASSIVE_IMAGE_MAX_ZOOM, new Set())).toBe(false);
     expect(requiresDomContent(passiveImage, CANVAS_PASSIVE_IMAGE_MAX_ZOOM + 0.05, new Set())).toBe(true);
     expect(requiresDomContent(passiveImage, 1, new Set(["img-1"]))).toBe(true);
+    expect(isCanvasRenderedPassiveNode(passiveImage, new Set(["img-1"]))).toBe(false);
+    expect(requiresDomContent(passiveImage, 1, new Set(), new Set(["img-1"]))).toBe(true);
   });
 
   it("requires DOM when image has edits, comments, work, or is a non-image node", () => {

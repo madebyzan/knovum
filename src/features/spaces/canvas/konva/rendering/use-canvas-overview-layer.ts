@@ -33,6 +33,7 @@ interface CanvasOverviewLayerOptions {
   nodes: MaybeRefOrGetter<readonly CanvasSceneNode[]>;
   scene?: MaybeRefOrGetter<CanvasScene>;
   contentNodeIds?: MaybeRefOrGetter<ReadonlySet<string>>;
+  domRequiredIds?: MaybeRefOrGetter<ReadonlySet<string> | undefined>;
   renderingEnabled?: MaybeRefOrGetter<boolean>;
   panning?: MaybeRefOrGetter<boolean>;
   layoutPreviewByNodeId: () => ReadonlyMap<string, CanvasNodeLayoutV1>;
@@ -120,6 +121,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     allowDecode: boolean;
     maxEdge: number;
     placeholder: boolean;
+    domRequiredIds: ReadonlySet<string> | undefined;
   }): readonly Konva.Image[] {
     if (!params.useTiles) {
       cancelBakeContinuation();
@@ -137,6 +139,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
             tileIndex,
             excludedIds: new Set([...(toValue(options.contentNodeIds) ?? []), ...params.activeGroupIds]),
             placeholder: params.placeholder,
+            domRequiredIds: params.domRequiredIds,
             focusIds: toValue(options.focusNodeIds),
             selectedIds: toValue(options.selectedNodeIds),
             activeIds: params.activeIds,
@@ -163,6 +166,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     const previews = options.layoutPreviewByNodeId();
     const focusIds = toValue(options.focusNodeIds);
     const selectedIds = toValue(options.selectedNodeIds);
+    const domRequiredIds = options.domRequiredIds ? toValue(options.domRequiredIds) : undefined;
     const zoom = toValue(options.zoom);
     const showsContent = showsNodeContent(zoom);
     const maxEdge = showsContent ? CONTENT_IMAGE_EDGE : OVERVIEW_IMAGE_EDGE;
@@ -178,7 +182,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     for (const sceneNode of nodes) {
       const nodeId = sceneNode.node.id;
       const opacity = canvasFocusNodeOpacity(nodeId, focusIds, selectedIds);
-      const nodePlaceholder = showsContent && !isCanvasRenderedPassiveNode(sceneNode);
+      const nodePlaceholder = showsContent && !isCanvasRenderedPassiveNode(sceneNode, domRequiredIds);
       const isDynamic = !useTiles || previews.has(nodeId) || (focusIds.size > 0 && opacity === 1);
       if (!isDynamic) {
         if (!sceneTileIndex.value) {
@@ -209,6 +213,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       allowDecode,
       maxEdge,
       placeholder: showsContent,
+      domRequiredIds,
     });
     groupPool.prune(activeGroupIds);
     bitmaps.prune(activeIds);
@@ -222,6 +227,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       () => toValue(options.nodes),
       () => (options.scene ? toValue(options.scene) : undefined),
       () => (options.contentNodeIds ? toValue(options.contentNodeIds) : undefined),
+      () => (options.domRequiredIds ? toValue(options.domRequiredIds) : undefined),
       () => Boolean(toValue(options.panning)),
       () => {
         const previews = options.layoutPreviewByNodeId();

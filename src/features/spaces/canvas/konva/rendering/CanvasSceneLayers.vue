@@ -46,6 +46,7 @@ const props = defineProps<{
   visibleNodeIds: ReadonlySet<string>;
   /** The visible nodes that mount their content; every other visible node is drawn as its overview. */
   contentNodeIds: ReadonlySet<string>;
+  domRequiredIds?: ReadonlySet<string>;
   visibleRelationIds: ReadonlySet<string>;
   panning?: boolean;
 }>();
@@ -75,6 +76,7 @@ useCanvasOverviewLayer({
   ),
   scene: toRef(props, "scene"),
   contentNodeIds: toRef(props, "contentNodeIds"),
+  domRequiredIds: () => props.domRequiredIds,
   renderingEnabled: () => props.renderingEnabled ?? true,
   panning: () => Boolean(props.panning),
   layoutPreviewByNodeId: () => props.layoutPreviewByNodeId,

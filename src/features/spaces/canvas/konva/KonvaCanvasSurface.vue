@@ -69,8 +69,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
     <!--
     The stage transform is written by the camera, not bound here: a reactive position would re-render this
     whole subtree on every frame of a pan and leave Konva to redraw one frame later than the DOM overlay.
-    Inactive pooled slots are already `pointer-events-none z-0 :inert`, so keeping `listening: true`
-    avoids forcing Konva to redraw all layers and hit graphs when returning to a warm Space tab.
+    Keeping `listening: true` avoids forcing Konva to rebuild all layer hit graphs when toggling interaction.
     -->
     <KonvaStage
       ref="stage"
@@ -107,6 +106,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         v-bind="runtime.stage.value ? { stage: runtime.stage.value } : {}"
         :visible-node-ids="runtime.visibility.visibleNodeIds.value"
         :content-node-ids="runtime.visibility.visibleContentNodeIds.value"
+        :dom-required-ids="runtime.structure.badgeNodeIds.value"
         :visible-relation-ids="runtime.visibility.visibleRelationIds.value"
         :panning="runtime.viewport.panning.value"
         @activate="runtime.activateNode"
