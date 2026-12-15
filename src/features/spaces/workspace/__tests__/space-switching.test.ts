@@ -123,17 +123,18 @@ describe("openSpace", () => {
     expect(state.runtime.pendingSpaceId).toBeUndefined();
   });
 
-  it("leaves the active projection intact if recording the new Space fails", async () => {
+  it("enters the new Space without blocking if recording its last-opened timestamp fails", async () => {
     projectionRepository.load.mockResolvedValue(projection());
     lifecycleRepository.markSpaceOpened.mockRejectedValueOnce(new Error("database unavailable"));
     const state = context("inbox");
     const research = state.spaces.value.find((space) => space.id === "research")!;
     const lastOpenedAt = research.lastOpenedAt;
 
-    await expect(openSpace(state, "research")).rejects.toThrow("database unavailable");
+    await expect(openSpace(state, "research")).resolves.toBe(true);
+    await flushPromises();
 
-    expect(state.activeSpaceId.value).toBe("inbox");
-    expect(state.tabs.value.map(({ spaceId }) => spaceId)).toEqual(["inbox"]);
+    expect(state.activeSpaceId.value).toBe("research");
+    expect(state.tabs.value.map(({ spaceId }) => spaceId)).toEqual(["inbox", "research"]);
     expect(research.lastOpenedAt).toBe(lastOpenedAt);
     expect(state.loading.value).toBe(false);
   });

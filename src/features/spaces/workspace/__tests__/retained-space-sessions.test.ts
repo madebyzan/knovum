@@ -1,5 +1,5 @@
 import { flushPromises } from "@vue/test-utils";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { deferred } from "../../../../shared/__tests__/support/deferred";
 import { createTestSessionContext, createTestSpace } from "../../__tests__/support/session-context";
@@ -42,12 +42,20 @@ async function withResearchRetained() {
   await openSpace(context, "research");
   repository.load.mockResolvedValueOnce(content("inbox-note"));
   await openSpace(context, "inbox");
+  await vi.advanceTimersByTimeAsync(250);
   await flushPromises();
-  repository.load.mockClear();
+  repository.load.mockReset();
   return context;
 }
 
-beforeEach(() => repository.load.mockReset());
+beforeEach(() => {
+  vi.useFakeTimers();
+  repository.load.mockReset();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 it("shows a Space it retained at once and revalidates it in the background", async () => {
   const context = await withResearchRetained();
@@ -58,6 +66,8 @@ it("shows a Space it retained at once and revalidates it in the background", asy
 
   expect(context.activeSpaceId.value).toBe("research");
   expect(shownNodeIds(context)).toEqual(["research-note"]);
+  expect(repository.load).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(250);
   expect(repository.load).toHaveBeenCalledExactlyOnceWith("research");
   read.resolve(content("research-note", "published-meanwhile"));
   await flushPromises();
@@ -70,7 +80,8 @@ it("reads again when a local edit overlapped the revalidation", async () => {
   repository.load.mockReturnValueOnce(overlapped.promise).mockResolvedValueOnce(content("after-edit"));
 
   await openSpace(context, "research");
-  await vi.waitFor(() => expect(repository.load).toHaveBeenCalledOnce());
+  await vi.advanceTimersByTimeAsync(250);
+  expect(repository.load).toHaveBeenCalledOnce();
   beginSpaceMutation(context.history)();
   overlapped.resolve(content("before-edit"));
   await flushPromises();
@@ -95,6 +106,7 @@ it("keeps the object of every node a revalidation found unchanged", async () => 
   const [kept] = context.runtime.retained.get("research")!.content.nodes;
   repository.load.mockResolvedValueOnce(content("research-note", "published-meanwhile"));
   await openSpace(context, "research");
+  await vi.advanceTimersByTimeAsync(250);
   await flushPromises();
 
   expect(context.nodes.value[0]).toBe(kept);

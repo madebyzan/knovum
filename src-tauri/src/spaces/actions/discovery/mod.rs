@@ -75,14 +75,11 @@ pub(crate) fn is_media_ready(action: &SpaceActionDefinition, media: ConfiguredMe
         return media.any();
     }
     match action.routing_purpose {
-        None => true,
+        None | Some(RoutingPurpose::Translation) => true,
         Some(RoutingPurpose::ImageGeneration) => media.image,
         Some(RoutingPurpose::VideoGeneration) => media.video,
         Some(
-            RoutingPurpose::Agent
-            | RoutingPurpose::Writing
-            | RoutingPurpose::VisualUnderstanding
-            | RoutingPurpose::Translation,
+            RoutingPurpose::Agent | RoutingPurpose::Writing | RoutingPurpose::VisualUnderstanding,
         ) => false,
     }
 }
