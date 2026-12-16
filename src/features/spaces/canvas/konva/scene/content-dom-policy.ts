@@ -3,9 +3,11 @@ import { nodePayloadWork } from "../../host/presentation/nodes/canvas-node-work"
 import type { CanvasSceneNode } from "./canvas-scene";
 
 /**
- * Passive media & preview cards at or below 125% world zoom render directly on the Konva canvas
- * with zero DOM/Vue subtree overhead. Zooming closer, explicitly activating for playback or
- * editing (`activeNodeId`), or displaying derived/source badges promotes them to DOM.
+ * Single-engine passive rendering policy:
+ * Passive media & preview cards render on ONE path (the Konva canvas) across all zoom levels and
+ * single-click selections — eliminating Canvas<->DOM swap flashes and crop/chrome jumps on click or zoom.
+ * Only explicit activation (`forcedDomIds` = `activeNodeId`, i.e., double-click/edit/play) or
+ * nodes with live overlays (`domRequiredIds`, edits, comments, work) mount as DOM.
  *
  * Tier 1 Canvas-rendered kinds (only kinds with visual parity to their DOM card):
  * - `image`: identity-edited images with `sourceRevision` and no comments/work
@@ -13,7 +15,7 @@ import type { CanvasSceneNode } from "./canvas-scene";
  * - `file`: PDF/Office cover + title footer with `previewPath`, not importing/archive, and no work
  * - `website`: standard hero card with `previewImagePath` (excluding bespoke X/Twitter & GitHub cards)
  */
-export const CANVAS_PASSIVE_IMAGE_MAX_ZOOM = 1.25;
+export const CANVAS_PASSIVE_IMAGE_MAX_ZOOM = Number.POSITIVE_INFINITY;
 
 const BESPOKE_WEBSITE_HOST = /(?:^|\.)(?:x\.com|twitter\.com|github\.com)$/i;
 
@@ -57,11 +59,10 @@ export function isCanvasRenderedPassiveNode(
 
 export function requiresDomContent(
   sceneNode: CanvasSceneNode,
-  zoom: number,
+  _zoom: number,
   forcedDomIds: ReadonlySet<string>,
   domRequiredIds?: ReadonlySet<string>,
 ): boolean {
   if (forcedDomIds.has(sceneNode.node.id)) return true;
-  if (zoom > CANVAS_PASSIVE_IMAGE_MAX_ZOOM) return true;
   return !isCanvasRenderedPassiveNode(sceneNode, domRequiredIds);
 }

@@ -4,10 +4,13 @@
  * and a sash drag has no transition to suspend. CSS animates only what has no edge to align: elevation,
  * scrim and pane content fades, on the same duration and curve.
  */
-/* Never closer to the window than the gutter; the toolbar's leading column uses the same expression. */
 .workspace-sidebar-slot {
   flex: 0 0 auto;
-  width: max(var(--knovum-workspace-gutter), var(--workspace-leading-edge));
+  width: var(--workspace-leading-edge);
+}
+
+.workspace-column-isolated {
+  contain: layout paint;
 }
 
 .workspace-sidebar-surface {
@@ -36,6 +39,7 @@
 .workspace-right-sidebar-slot {
   position: relative;
   flex: 0 0 auto;
+  overflow: hidden;
 }
 
 /*

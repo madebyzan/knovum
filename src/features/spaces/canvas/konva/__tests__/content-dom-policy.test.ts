@@ -9,11 +9,7 @@ import type {
 } from "../../../model/nodes/node-payload";
 import { createSpaceTextPayload } from "../../../model/tiptap-content";
 import { createSpaceNode } from "../../core/node";
-import {
-  CANVAS_PASSIVE_IMAGE_MAX_ZOOM,
-  isCanvasRenderedPassiveNode,
-  requiresDomContent,
-} from "../scene/content-dom-policy";
+import { isCanvasRenderedPassiveNode, requiresDomContent } from "../scene/content-dom-policy";
 import { projectCanvasScene } from "../scene/scene-projection";
 
 function imagePayload(overrides: Partial<SpaceImagePayload> = {}): SpaceImagePayload {
@@ -50,12 +46,11 @@ function projectSingle(node: ReturnType<typeof createSpaceNode>) {
 }
 
 describe("content-dom-policy", () => {
-  it("renders passive identity-edited images on canvas up to 125% zoom", () => {
+  it("keeps passive identity-edited images on canvas across all zoom levels until explicitly activated", () => {
     const passiveImage = projectSingle(createSpaceNode(imagePayload(), { x: 0, y: 0 }, "img-1"));
     expect(isCanvasRenderedPassiveNode(passiveImage)).toBe(true);
     expect(requiresDomContent(passiveImage, 1, new Set())).toBe(false);
-    expect(requiresDomContent(passiveImage, CANVAS_PASSIVE_IMAGE_MAX_ZOOM, new Set())).toBe(false);
-    expect(requiresDomContent(passiveImage, CANVAS_PASSIVE_IMAGE_MAX_ZOOM + 0.05, new Set())).toBe(true);
+    expect(requiresDomContent(passiveImage, 2.5, new Set())).toBe(false);
     expect(requiresDomContent(passiveImage, 1, new Set(["img-1"]))).toBe(true);
     expect(isCanvasRenderedPassiveNode(passiveImage, new Set(["img-1"]))).toBe(false);
     expect(requiresDomContent(passiveImage, 1, new Set(), new Set(["img-1"]))).toBe(true);

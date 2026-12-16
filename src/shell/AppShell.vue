@@ -4,6 +4,7 @@ import { RouterView, useRoute } from "vue-router";
 
 import { overlayScopeVisibleKey } from "../shared/contracts/overlay-scope-visibility";
 import type { WorkspaceDefinition } from "../shared/contracts/workspace-definition";
+import { workspaceRightTopbarSlotKey } from "../shared/contracts/workspace-right-topbar-slot";
 import FeatureErrorBoundary from "./FeatureErrorBoundary.vue";
 import { useResponsiveSidebarGuard } from "./layout/use-responsive-sidebar-guard";
 import { useWorkspaceEdges } from "./layout/use-workspace-edges";
@@ -60,6 +61,8 @@ function handleCommitLayout() {
   evaluateBudget();
 }
 provide(overlayScopeVisibleKey, workspaceActive);
+const rightTopbarSlot = shallowRef<HTMLElement | null>(null);
+provide(workspaceRightTopbarSlotKey, rightTopbarSlot);
 const edges = useWorkspaceEdges({
   sidebarPinned: effectiveSidebarPinned,
   sidebarVisible: computed(() => effectiveSidebarPinned.value || sidebarPreview.value),
@@ -84,7 +87,7 @@ const edges = useWorkspaceEdges({
   <div
     v-if="workspaceMounted"
     data-testid="workspace"
-    class="workspace absolute inset-0 flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-surface-chrome transition-colors duration-220 ease-standard select-none"
+    class="workspace absolute inset-0 flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-surface-canvas transition-colors duration-220 ease-standard select-none"
     :class="{ 'opacity-0': !workspaceActive }"
     :aria-hidden="!workspaceActive"
     :inert="!workspaceActive"
@@ -94,6 +97,7 @@ const edges = useWorkspaceEdges({
       :sidebar-pinned="effectiveSidebarPinned"
       :right-sidebar-open="rightSidebarOpen"
       :edges="edges"
+      @right-topbar-slot="rightTopbarSlot = $event"
       @toggle-right-sidebar="toggleRightSidebar"
       @toggle-sidebar="handleToggleSidebarFromControl"
       @preview-sidebar="openSidebarPreview"

@@ -39,49 +39,33 @@ function columns(wrapper: ReturnType<typeof mountToolbar>) {
 }
 
 describe("workspace toolbar alignment", () => {
-  it("ends the leading column where a pinned sidebar ends, so the first tab meets the canvas edge", () => {
+  it("ends the leading column where a pinned sidebar ends, forming the left column topbar", () => {
     const wrapper = mountToolbar(true);
 
-    expect(columns(wrapper)).toBe(
-      "minmax(auto, max(var(--knovum-workspace-gutter), 240px)) minmax(0, 1fr) auto",
-    );
+    expect(columns(wrapper)).toBe("minmax(auto, 240px) minmax(0, 1fr) auto");
     wrapper.unmount();
   });
 
-  it("follows the work area gutter without a sidebar, never narrower than the navigation cluster", () => {
+  it("collapses leading width to navigation cluster when sidebar is unpinned", () => {
     const wrapper = mountToolbar(false);
 
-    expect(columns(wrapper)).toBe(
-      "minmax(auto, max(var(--knovum-workspace-gutter), 0px)) minmax(0, 1fr) auto",
-    );
+    expect(columns(wrapper)).toBe("minmax(auto, 0px) minmax(0, 1fr) auto");
     expect(wrapper.get(".workspace-toolbar-content > div").classes()).toContain("min-w-max");
     wrapper.unmount();
   });
 
-  it("adds no leading inset of its own in front of the tabs", () => {
-    const wrapper = mountToolbar(true);
-    const tabColumn = wrapper.getComponent({ name: "TabStrip" }).element.parentElement!;
-
-    expect([...tabColumn.classList].some((name) => /^(?:pl|px)-/.test(name))).toBe(false);
-    wrapper.unmount();
-  });
-
-  it("takes the leading column from the panel clock's frame, with no transition of its own", async () => {
+  it("takes both leading and trailing column widths from the panel clock with no transition of its own", async () => {
     const wrapper = mountToolbar(true);
     await wrapper.setProps({ edges: { leading: 117, sidebar: 117, trailing: 0 } });
 
-    expect(columns(wrapper)).toBe(
-      "minmax(auto, max(var(--knovum-workspace-gutter), 117px)) minmax(0, 1fr) auto",
-    );
+    expect(columns(wrapper)).toBe("minmax(auto, 117px) minmax(0, 1fr) auto");
     wrapper.unmount();
   });
 
-  it("keeps the full tab strip available when the right context pane opens or resizes", () => {
+  it("aligns the trailing topbar column to the right sidebar width when open", () => {
     const wrapper = mountToolbar(true, 380);
 
-    expect(columns(wrapper)).toBe(
-      "minmax(auto, max(var(--knovum-workspace-gutter), 240px)) minmax(0, 1fr) auto",
-    );
+    expect(columns(wrapper)).toBe("minmax(auto, 240px) minmax(0, 1fr) 380px");
     wrapper.unmount();
   });
 });

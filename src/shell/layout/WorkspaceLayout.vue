@@ -51,17 +51,19 @@ function schedulePreviewClose() {
     }"
   >
     <!--
-      The slot is only the layout width the sidebar reserves. The sidebar is a fixed-width surface placed by
-      transform at its own edge, so it never reflows and moves on the compositor. Both read the same frame
-      of the panel clock: pinning from a preview grows the slot under a sidebar that holds still, and closing
-      keeps the sidebar's edge on the work area's edge in every frame. One surface serves pinned and preview:
-      moving the subtree between hosts would reset its scroll and make every outline row re-measure.
+      Three full-bleed columns separated by 1px hairlines and isolated via CSS `contain: layout paint`
+      so sidebar scrolling or AI token streaming never invalidates the center Konva canvas compositor.
+      One sidebar surface serves pinned and hover-preview roles so its subtree never remounts.
     -->
     <div class="workspace-sidebar-slot" :style="{ '--workspace-leading-edge': `${edges.leading}px` }" />
     <div
       id="spaces-sidebar"
-      class="workspace-sidebar-surface"
-      :class="{ 'is-floating': sidebarFloating, 'rounded-r-xl': !sidebarPinned }"
+      class="workspace-sidebar-surface workspace-column-isolated"
+      :class="{
+        'is-floating': sidebarFloating,
+        'rounded-r-xl': !sidebarPinned,
+        'border-r border-(--knovum-window-border-color)': sidebarPinned,
+      }"
       :style="{ transform: `translate3d(${edges.sidebar - sidebarWidth}px, 0, 0)` }"
       :aria-hidden="!sidebarVisible"
       :inert="!sidebarVisible"
@@ -85,16 +87,10 @@ function schedulePreviewClose() {
       @commit="emit('commit-layout')"
     />
 
-    <main
-      class="min-h-0 min-w-0 flex-1 pr-(--knovum-workspace-gutter) pb-(--knovum-workspace-gutter) select-text"
-    >
-      <div
-        class="relative h-full min-h-0 overflow-hidden rounded-xl border border-(--knovum-window-border-color) bg-surface-canvas shadow-workspace"
-      >
-        <FeatureErrorBoundary reset-key="spaces">
-          <component :is="workspace.view" />
-        </FeatureErrorBoundary>
-      </div>
+    <main class="workspace-column-isolated relative min-h-0 min-w-0 flex-1 overflow-hidden bg-surface-canvas select-text">
+      <FeatureErrorBoundary reset-key="spaces">
+        <component :is="workspace.view" />
+      </FeatureErrorBoundary>
     </main>
 
     <WorkspaceSidebarSash
@@ -109,7 +105,8 @@ function schedulePreviewClose() {
     />
     <div
       id="spaces-right-sidebar"
-      class="workspace-right-sidebar-slot"
+      class="workspace-right-sidebar-slot workspace-column-isolated"
+      :class="{ 'border-l border-(--knovum-window-border-color)': edges.trailing > 0 }"
       :style="{ width: `${edges.trailing}px` }"
       :inert="!rightSidebarOpen"
       :aria-hidden="!rightSidebarOpen"
