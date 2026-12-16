@@ -16,10 +16,7 @@ withDefaults(
     in/out on the single panel clock without ever reflowing its inner conversation list or composer.
     When expanded to fullscreen focus mode, fills 100% of the workspace width.
   -->
-  <div
-    class="absolute inset-y-0 left-0"
-    :class="expanded ? 'w-full' : 'w-(--workspace-right-sidebar-width)'"
-  >
+  <div class="absolute inset-y-0 left-0" :class="expanded ? 'w-full' : 'w-(--workspace-right-sidebar-width)'">
     <div class="relative h-full min-h-0 w-full overflow-hidden bg-surface-panel select-none">
       <component :is="workspace.rightSidebar" />
     </div>

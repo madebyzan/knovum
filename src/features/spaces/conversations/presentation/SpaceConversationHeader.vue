@@ -84,18 +84,15 @@ watch(selectedConversation, (conversation) => {
   renaming.value = false;
 });
 
-watch(
-  [selectedConversationId, () => visibleConversationTabs.value.length],
-  async ([conversationId]) => {
-    await nextTick();
-    if (conversationId) {
-      tabsViewport.value
-        ?.querySelector<HTMLElement>(`[data-conversation-tab-id="${CSS.escape(conversationId)}"]`)
-        ?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    }
-    syncTabScrollEdges();
-  },
-);
+watch([selectedConversationId, () => visibleConversationTabs.value.length], async ([conversationId]) => {
+  await nextTick();
+  if (conversationId) {
+    tabsViewport.value
+      ?.querySelector<HTMLElement>(`[data-conversation-tab-id="${CSS.escape(conversationId)}"]`)
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  syncTabScrollEdges();
+});
 
 async function saveTitle() {
   if (!renaming.value) return;
@@ -123,7 +120,7 @@ async function saveTitle() {
             ref="tabsViewport"
             role="tablist"
             :aria-label="t('spaces.conversation.title')"
-            class="flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 scrollbar-none [&::-webkit-scrollbar]:hidden"
+            class="flex min-w-0 scrollbar-none items-center gap-1 overflow-x-auto py-0.5 [&::-webkit-scrollbar]:hidden"
             :style="tabEdgeMaskStyle"
             @scroll.passive="syncTabScrollEdges"
           >

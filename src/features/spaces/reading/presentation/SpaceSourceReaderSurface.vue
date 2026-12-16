@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { computed, inject, onActivated, onBeforeUnmount, onDeactivated, provide, shallowRef, useTemplateRef } from "vue";
+import {
+  computed,
+  inject,
+  onActivated,
+  onBeforeUnmount,
+  onDeactivated,
+  provide,
+  shallowRef,
+  useTemplateRef,
+} from "vue";
 
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import { pdfDocumentPath } from "../../assets/file-presentation";
@@ -54,9 +63,7 @@ let unregisterFromParentBridge: (() => void) | undefined;
 
 function attachParentBridge() {
   unregisterFromParentBridge?.();
-  unregisterFromParentBridge = parentViewStateBridge?.registerCapture(() =>
-    localViewStateBridge.capture(),
-  );
+  unregisterFromParentBridge = parentViewStateBridge?.registerCapture(() => localViewStateBridge.capture());
 }
 
 function detachParentBridge() {

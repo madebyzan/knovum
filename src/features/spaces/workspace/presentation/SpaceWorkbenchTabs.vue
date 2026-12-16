@@ -80,18 +80,15 @@ function reportTabFailure(error: unknown) {
   void logError(`Workbench tab action failed: ${formatErrorDiagnostic(error)}`);
 }
 
-watch(
-  [activeTabId, () => tabViews.value.length],
-  async ([tabId]) => {
-    await nextTick();
-    if (tabId) {
-      tabsViewport.value
-        ?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(tabId)}"]`)
-        ?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    }
-    syncTabScrollEdges();
-  },
-);
+watch([activeTabId, () => tabViews.value.length], async ([tabId]) => {
+  await nextTick();
+  if (tabId) {
+    tabsViewport.value
+      ?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(tabId)}"]`)
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  syncTabScrollEdges();
+});
 
 watchEffect(() => {
   void locale.value;

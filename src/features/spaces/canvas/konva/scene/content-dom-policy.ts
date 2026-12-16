@@ -48,9 +48,7 @@ export function isCanvasRenderedPassiveNode(
       return Boolean(data.previewPath) && data.processingState !== "importing" && !data.entries?.length;
     case "website":
       return (
-        Boolean(data.previewImagePath) &&
-        data.metadataState !== "loading" &&
-        !isBespokeWebsiteUrl(data.url)
+        Boolean(data.previewImagePath) && data.metadataState !== "loading" && !isBespokeWebsiteUrl(data.url)
       );
     default:
       return false;

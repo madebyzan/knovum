@@ -86,9 +86,9 @@ export function useUnsavedSessionParticipant(options: UnsavedSessionParticipantO
       needsCommit: () =>
         Boolean(
           toValue(options.dirty) ||
-            toValue(options.active) ||
-            toValue(options.pendingWrite?.active) ||
-            pending,
+          toValue(options.active) ||
+          toValue(options.pendingWrite?.active) ||
+          pending,
         ),
     });
   });

@@ -1,4 +1,12 @@
-import { onActivated, onBeforeUnmount, onDeactivated, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
+import {
+  onActivated,
+  onBeforeUnmount,
+  onDeactivated,
+  shallowRef,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 

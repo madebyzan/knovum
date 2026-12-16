@@ -5,6 +5,4 @@ import type { ComputedRef, InjectionKey } from "vue";
  * (Konva viewport culling, DOM overlay admission) defer host-width resyncs until the slide settles
  * so 50-1000+ node canvases never stutter mid-animation.
  */
-export const workspaceLayoutMotionKey: InjectionKey<ComputedRef<boolean>> = Symbol(
-  "workspace-layout-motion",
-);
+export const workspaceLayoutMotionKey: InjectionKey<ComputedRef<boolean>> = Symbol("workspace-layout-motion");

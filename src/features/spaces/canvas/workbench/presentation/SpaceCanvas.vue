@@ -199,9 +199,7 @@ const persistence = computed(() => store.spacePersistence(spaceId.value));
     </CanvasSurfaceHost>
     <SpaceCanvasProductLayer
       v-if="
-        effectiveRenderingEnabled &&
-        editorSession.activeEditor.value &&
-        !editorSession.transitioning.value
+        effectiveRenderingEnabled && editorSession.activeEditor.value && !editorSession.transitioning.value
       "
       :canvas-to-viewport-point="canvasToViewportPoint"
       :empty="initialEmpty"

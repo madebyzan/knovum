@@ -47,8 +47,7 @@ const canvas = useTemplateRef<HTMLCanvasElement>("canvas");
 const size = shallowRef<ImageCanvasSize>({ width: 1, height: 1, pixelRatio: 1 });
 const source = computed(() => {
   if (!props.data.sourceRevision) return undefined;
-  const isNative =
-    props.data.assetPath && isBrowserNativeImage(props.data.fileName ?? props.data.assetPath);
+  const isNative = props.data.assetPath && isBrowserNativeImage(props.data.fileName ?? props.data.assetPath);
   const usePreview = rendersNativeImage.value && Boolean(props.data.previewPath) && zoom.value <= 1.25;
   const candidate = usePreview
     ? props.data.previewPath
@@ -184,7 +183,8 @@ const commentsOverlayActive = computed(
   () =>
     !cropping.value &&
     !removing.value &&
-    ((props.interactive && commentSession.activeNodeId === props.id) || (props.data.comments?.length ?? 0) > 0),
+    ((props.interactive && commentSession.activeNodeId === props.id) ||
+      (props.data.comments?.length ?? 0) > 0),
 );
 const workOverlayActive = computed(
   () =>

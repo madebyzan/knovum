@@ -153,9 +153,7 @@ const rightSidebarClosedAtRest = computed(
 );
 const anySashDragging = computed(() => leadingSashDragging.value || trailingSashDragging.value);
 
-const effectiveLeading = computed(() =>
-  Math.max(0, props.edges.leading - leadingOvershoot.value.offsetPx),
-);
+const effectiveLeading = computed(() => Math.max(0, props.edges.leading - leadingOvershoot.value.offsetPx));
 const effectiveTrailing = computed(() =>
   Math.max(0, props.edges.trailing - trailingOvershoot.value.offsetPx),
 );
@@ -176,9 +174,7 @@ const windowControlsStyle = computed(() => {
 const leadingSidebarStyle = computed(() => ({
   transform: `translate3d(${props.edges.sidebar - props.sidebarWidth - leadingOvershoot.value.offsetPx}px, 0, 0)`,
   opacity:
-    leadingOvershoot.value.progress > 0
-      ? String(1 - leadingOvershoot.value.progress * 0.25)
-      : undefined,
+    leadingOvershoot.value.progress > 0 ? String(1 - leadingOvershoot.value.progress * 0.25) : undefined,
 }));
 
 const rightSidebarStyle = computed(() => {
@@ -187,9 +183,7 @@ const rightSidebarStyle = computed(() => {
     width: `${props.rightSidebarWidth}px`,
     transform: `translate3d(${props.rightSidebarWidth - props.edges.trailing + trailingOvershoot.value.offsetPx}px, 0, 0)`,
     opacity:
-      trailingOvershoot.value.progress > 0
-        ? String(1 - trailingOvershoot.value.progress * 0.25)
-        : undefined,
+      trailingOvershoot.value.progress > 0 ? String(1 - trailingOvershoot.value.progress * 0.25) : undefined,
   };
 });
 
@@ -260,10 +254,7 @@ onBeforeUnmount(() => {
       - Left sidebar, center `<main>`, and right sidebar transition in exact 1:1 lockstep on the
         same 240ms cubic-bezier(0.2, 0, 0, 1) curve with zero end-of-animation snaps or flashes.
     -->
-    <div
-      class="workspace-sidebar-slot"
-      :style="{ '--workspace-leading-edge': `${effectiveLeading}px` }"
-    />
+    <div class="workspace-sidebar-slot" :style="{ '--workspace-leading-edge': `${effectiveLeading}px` }" />
     <div
       id="spaces-sidebar"
       class="workspace-sidebar-surface workspace-column-isolated"
@@ -304,30 +295,26 @@ onBeforeUnmount(() => {
       :class="[
         leadingEdgeCurved && 'workspace-stage-curved',
         anySashDragging && 'is-sash-dragging',
-        rightSidebarExpanded && 'invisible pointer-events-none',
+        rightSidebarExpanded && 'pointer-events-none invisible',
       ]"
       :style="stageStyle"
       :aria-hidden="rightSidebarExpanded"
       :inert="rightSidebarExpanded"
     >
       <header
-        class="@container workspace-column-header relative flex h-(--knovum-titlebar-height) shrink-0 items-center border-b border-stroke-divider bg-surface-canvas [container-name:workspace-toolbar]"
+        class="workspace-column-header @container relative flex h-(--knovum-titlebar-height) shrink-0 items-center border-b border-stroke-divider bg-surface-canvas [container-name:workspace-toolbar]"
       >
         <div data-tauri-drag-region class="absolute inset-0" />
         <div
           class="workspace-header-controls workspace-stage-tabs relative z-10 flex min-w-0 flex-1 items-center pr-2"
           :class="[
             anySashDragging && 'is-sash-dragging',
-            sidebarPinned
-              ? 'pl-2'
-              : 'pl-[calc(var(--knovum-titlebar-navigation-padding-start)+6rem)]',
+            sidebarPinned ? 'pl-2' : 'pl-[calc(var(--knovum-titlebar-navigation-padding-start)+6rem)]',
           ]"
         >
           <component :is="workspace.toolbar" class="min-w-0 flex-1" />
         </div>
-        <div
-          class="workspace-header-controls relative z-10 flex shrink-0 items-center pr-2.5 pl-1"
-        >
+        <div class="workspace-header-controls relative z-10 flex shrink-0 items-center pr-2.5 pl-1">
           <div class="flex items-center gap-1">
             <WorkspaceUpdateIndicator @open-settings="emit('open-settings', 'about')" />
             <TaskCenter :current-scope="workspace.currentScope?.value" />
@@ -335,10 +322,7 @@ onBeforeUnmount(() => {
           <div
             v-if="workspace.rightSidebarAvailable.value"
             class="workspace-right-toggle-slot"
-            :class="[
-              rightSidebarOpen && 'is-collapsed',
-              anySashDragging && 'is-sash-dragging',
-            ]"
+            :class="[rightSidebarOpen && 'is-collapsed', anySashDragging && 'is-sash-dragging']"
             :aria-hidden="rightSidebarOpen"
             :inert="rightSidebarOpen"
           >

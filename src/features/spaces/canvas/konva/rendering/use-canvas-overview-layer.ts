@@ -201,7 +201,9 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   function applyDragLayerOffsets(translation: CanvasDragTranslation | undefined, draw = true) {
     const overview = toValue(options.layer);
     const drag = options.dragLayer ? toValue(options.dragLayer) : undefined;
-    const totalSceneNodes = options.scene ? toValue(options.scene).nodes.length : toValue(options.nodes).length;
+    const totalSceneNodes = options.scene
+      ? toValue(options.scene).nodes.length
+      : toValue(options.nodes).length;
     const wholeSceneMoving =
       translation !== undefined && totalSceneNodes > 0 && translation.nodeIds.size >= totalSceneNodes;
     if (overview) {
@@ -276,7 +278,10 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       if (!isDynamic) {
         if (!sceneTileIndex.value) {
           activeIds.add(nodeId);
-          const image = bitmaps.resolve(nodeId, canvasOverviewImageSource(sceneNode), { allowDecode, maxEdge });
+          const image = bitmaps.resolve(nodeId, canvasOverviewImageSource(sceneNode), {
+            allowDecode,
+            maxEdge,
+          });
           tileNodes.push({ sceneNode, image, opacity, placeholder: false });
         }
         continue;

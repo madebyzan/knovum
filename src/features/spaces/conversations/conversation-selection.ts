@@ -78,8 +78,7 @@ export function createConversationSelection(input: ConversationSelectionInput) {
     const conversationId = input.selectedId.value;
     if (!conversationId) return;
     const conversation =
-      input.conversations.value.find((item) => item.id === conversationId) ??
-      input.selectedSnapshot.value;
+      input.conversations.value.find((item) => item.id === conversationId) ?? input.selectedSnapshot.value;
     if (!conversation?.branchId) return;
     await loadSelection(conversationId, conversation.branchId);
   }

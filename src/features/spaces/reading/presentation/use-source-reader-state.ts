@@ -1,4 +1,13 @@
-import { computed, inject, onScopeDispose, provide, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
+import {
+  computed,
+  inject,
+  onScopeDispose,
+  provide,
+  shallowRef,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+} from "vue";
 
 import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
 import { useCanvasSelectionProjection } from "../../canvas/host/use-canvas-selection-projection";

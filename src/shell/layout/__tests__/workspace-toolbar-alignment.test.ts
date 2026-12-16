@@ -11,7 +11,9 @@ const workspace = {
   id: "spaces",
   view: markRaw(defineComponent({ name: "WorkspaceView", setup: () => () => h("div", "work area") })),
   sidebar: markRaw(defineComponent({ name: "WorkspaceSidebarView", setup: () => () => h("div", "sidebar") })),
-  rightSidebar: markRaw(defineComponent({ name: "WorkspaceRightSidebarView", setup: () => () => h("div", "right") })),
+  rightSidebar: markRaw(
+    defineComponent({ name: "WorkspaceRightSidebarView", setup: () => () => h("div", "right") }),
+  ),
   toolbar: markRaw(defineComponent({ name: "TabStrip", setup: () => () => h("div", "tabs") })),
   toolbarLeading: empty,
   rightSidebarAvailable: computed(() => true),
@@ -62,8 +64,12 @@ describe("workspace three-column header alignment and fullscreen focus", () => {
 
     expect(wrapper.get("main").classes()).toContain("workspace-stage-curved");
     expect(wrapper.findAllComponents({ name: "WorkspaceNavigationControls" })).toHaveLength(1);
-    expect(wrapper.get("#spaces-sidebar").findComponent({ name: "WorkspaceNavigationControls" }).exists()).toBe(false);
-    const windowNav = wrapper.get(".workspace-window-controls").getComponent({ name: "WorkspaceNavigationControls" });
+    expect(
+      wrapper.get("#spaces-sidebar").findComponent({ name: "WorkspaceNavigationControls" }).exists(),
+    ).toBe(false);
+    const windowNav = wrapper
+      .get(".workspace-window-controls")
+      .getComponent({ name: "WorkspaceNavigationControls" });
     expect(windowNav.props("previewTrigger")).toBe(false);
     wrapper.unmount();
   });
@@ -74,7 +80,9 @@ describe("workspace three-column header alignment and fullscreen focus", () => {
     expect(wrapper.get("main").classes()).not.toContain("workspace-stage-curved");
     expect(wrapper.get("#spaces-sidebar").classes()).toContain("rounded-r-xl");
     expect(wrapper.findAllComponents({ name: "WorkspaceNavigationControls" })).toHaveLength(1);
-    const windowNav = wrapper.get(".workspace-window-controls").getComponent({ name: "WorkspaceNavigationControls" });
+    const windowNav = wrapper
+      .get(".workspace-window-controls")
+      .getComponent({ name: "WorkspaceNavigationControls" });
     expect(windowNav.props("previewTrigger")).toBe(true);
     wrapper.unmount();
   });

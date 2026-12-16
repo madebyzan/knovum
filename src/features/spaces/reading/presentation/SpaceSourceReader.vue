@@ -229,7 +229,10 @@ const interactions = useReaderPrimaryInteractions({
       </template>
     </SplitterGroup>
 
-    <div v-if="reader.sourceNode.value && reader.hasReference.value && !isSplitWide" class="absolute inset-0 z-30 flex min-h-0 flex-col">
+    <div
+      v-if="reader.sourceNode.value && reader.hasReference.value && !isSplitWide"
+      class="absolute inset-0 z-30 flex min-h-0 flex-col"
+    >
       <SpaceReferenceReader
         overlay
         :active="active"

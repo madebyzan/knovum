@@ -85,7 +85,9 @@ watch(
   { flush: "sync" },
 );
 const readerMounted = computed(() => readerHostMounted.value || Boolean(store.readingTarget));
-const readerActive = computed(() => workspaceVisible.value && Boolean(store.readingTarget) && store.workbench.canvas);
+const readerActive = computed(
+  () => workspaceVisible.value && Boolean(store.readingTarget) && store.workbench.canvas,
+);
 const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
 const referenceActive = computed(() => readerActive.value && Boolean(store.referenceTarget));
 const readerMinWidth = computed(() =>
@@ -157,7 +159,9 @@ const relatedRailVisible = computed(
     !loadingActiveSpace.value &&
     surface.value.kind !== "library",
 );
-const canvasLeftInsetPx = computed(() => (readerActive.value && !readerFocused.value ? readerInsetPx.value : 0));
+const canvasLeftInsetPx = computed(() =>
+  readerActive.value && !readerFocused.value ? readerInsetPx.value : 0,
+);
 const { t } = useI18n();
 const initializationError = shallowRef<Error>();
 const initializing = shallowRef(false);
@@ -223,7 +227,7 @@ onMounted(() => void initialize());
         -->
         <div
           id="space-canvas"
-          class="absolute inset-0 z-0 isolate flex min-h-0 flex-col outline-none"
+          class="absolute inset-0 isolate z-0 flex min-h-0 flex-col outline-none"
           :class="{ invisible: !canvasVisible }"
         >
           <SpaceCanvas :rendering-enabled="canvasVisible" :left-inset-px="canvasLeftInsetPx" />
@@ -231,10 +235,7 @@ onMounted(() => void initialize());
         <SpaceReaderDock
           v-if="readerMounted"
           class="reader-dock-shell"
-          :class="[
-            readerActive ? 'is-open' : 'is-closed',
-            suppressReaderTransition && 'is-instant',
-          ]"
+          :class="[readerActive ? 'is-open' : 'is-closed', suppressReaderTransition && 'is-instant']"
           :inert="!readerActive"
           :active="readerActive"
           :active-space-id="store.activeSpaceId"

@@ -106,9 +106,7 @@ watch(
   (drag) => {
     const hasMoving = Boolean(
       drag &&
-        props.relations.some(
-          (rel) => drag.nodeIds.has(rel.sourceNodeId) || drag.nodeIds.has(rel.targetNodeId),
-        ),
+      props.relations.some((rel) => drag.nodeIds.has(rel.sourceNodeId) || drag.nodeIds.has(rel.targetNodeId)),
     );
     if (hasMoving || hadMovingRelations) {
       relationsLayer.value?.getNode().drawScene();

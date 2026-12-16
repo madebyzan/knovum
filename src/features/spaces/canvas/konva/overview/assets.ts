@@ -60,7 +60,10 @@ function retainEntry(entry: OverviewImageEntry): Promise<ImageBitmap> {
  * Returns an already-decoded overview bitmap synchronously without kicking off a new decode,
  * retaining a reference for the caller until `releaseCanvasOverviewImage` is called.
  */
-export function peekCanvasOverviewImage(source: string, maxEdge = OVERVIEW_IMAGE_EDGE): ImageBitmap | undefined {
+export function peekCanvasOverviewImage(
+  source: string,
+  maxEdge = OVERVIEW_IMAGE_EDGE,
+): ImageBitmap | undefined {
   const key = cacheKey(source, maxEdge);
   const cached = entriesByKey.get(key);
   if (!cached?.bitmap || cached.bitmap.width === 0 || cached.bitmap.height === 0) return undefined;

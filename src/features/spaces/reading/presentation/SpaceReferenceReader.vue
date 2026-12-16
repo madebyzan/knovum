@@ -222,7 +222,10 @@ const { surfaceMounted } = useReaderSurfaceSuspension({
         :active="active"
         :visible="active"
       />
-      <SpaceReaderInfoSurface v-else-if="reference.sourceNode.value && !reference.readerKind.value" :node="reference.sourceNode.value" />
+      <SpaceReaderInfoSurface
+        v-else-if="reference.sourceNode.value && !reference.readerKind.value"
+        :node="reference.sourceNode.value"
+      />
       <div
         v-else-if="!reference.sourceNode.value"
         data-reference-unavailable
