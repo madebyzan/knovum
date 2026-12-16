@@ -36,9 +36,9 @@ interface EditorAutosaveOptions {
 
 /**
  * The save model of every tab editor: work is stored by itself a moment after the last edit, and
- * leaving the tab or its Space stores what remains before the transition continues. The person
- * never decides whether to keep an edit — undo is how an edit is taken back — so explicit actions
- * in an editor only make things (an export, a render), never persist the work itself.
+ * switching away flushes remaining edits in the background while closing a tab or window awaits
+ * completion. The person never decides whether to keep an edit — undo is how an edit is taken back
+ * — so explicit actions in an editor only make things (an export, a render), never persist work.
  */
 export function useEditorAutosave(options: EditorAutosaveOptions) {
   const { t } = useI18n();
@@ -75,8 +75,14 @@ export function useEditorAutosave(options: EditorAutosaveOptions) {
   watch(
     () => toValue(options.active),
     (visible) => {
-      if (!visible) autosave.cancel();
-      else if (toValue(options.dirty)) autosave();
+      if (!visible) {
+        autosave.cancel();
+        if (toValue(options.dirty)) {
+          void persist().catch((error: unknown) => toast.error(getErrorMessage(error)));
+        }
+      } else if (toValue(options.dirty)) {
+        autosave();
+      }
     },
   );
 

@@ -23,7 +23,7 @@ import { useWorkbenchTabViews } from "./use-workbench-tab-views";
 
 const store = useSpaceStore();
 const route = useRoute();
-const { activeTabId, pendingTabId, closedTabs, permanentTabId, surface } = storeToRefs(store);
+const { activeTabId, closedTabs, permanentTabId, surface } = storeToRefs(store);
 const { locale, t } = useI18n();
 const tabViews = useWorkbenchTabViews();
 const tabsViewport = useTemplateRef<HTMLDivElement>("tabsViewport");
@@ -42,9 +42,8 @@ function createSpace() {
 }
 
 /**
- * Opening a tab loads a work surface and commits the outgoing one, so the strip activates manually:
- * focus — from the secondary button that opens the tab menu or from roving arrow keys — only moves,
- * and Enter or Space opens the focused tab.
+ * Keyboard roving focus (arrow keys or context-menu focus) stays manual so Enter/Space activates,
+ * while pointerdown on a tab switches immediately on Frame 0.
  */
 function activateTab(tabId: unknown) {
   if (!isString(tabId)) throw new TypeError("Workbench tab identifiers must be strings");
@@ -108,7 +107,7 @@ watchEffect(() => {
     <TabsRoot
       v-else
       activation-mode="manual"
-      :model-value="pendingTabId ?? activeTabId ?? ''"
+      :model-value="activeTabId ?? ''"
       class="flex min-w-0 flex-1 items-center gap-1"
       @update:model-value="activateTab"
     >
@@ -123,6 +122,7 @@ watchEffect(() => {
             v-for="view in tabViews"
             :key="view.id"
             :view="view"
+            @activate="activateTab(view.id)"
             @close="closeTabs(() => store.closeTab(view.id))"
             @context-menu="showTabMenu(view)"
           />

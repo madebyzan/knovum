@@ -83,6 +83,7 @@ export function useUnsavedSessionParticipant(options: UnsavedSessionParticipantO
     unregister = registerSpaceSessionParticipant({
       commit: prepareLeave,
       finalize: finalizeLeave,
+      interactiveLeave: true,
       needsCommit: () =>
         Boolean(
           toValue(options.dirty) ||

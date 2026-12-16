@@ -3,9 +3,15 @@ export interface SpaceSessionParticipant {
   finalize?(): void;
   /**
    * Optional synchronous guard indicating whether this participant currently holds dirty or active
-   * session work that requires blocking a tab switch. Participants omitting this always block.
+   * session work that requires blocking a destructive leave (library/close). Participants omitting
+   * this always block destructive leaves.
    */
   needsCommit?(): boolean;
+  /**
+   * True when `commit()` may present an interactive confirmation dialog (e.g., unsaved image edit).
+   * Non-blocking tab switches skip interactive dialogs so clicking a tab never stalls on a prompt.
+   */
+  interactiveLeave?: boolean;
   phase?: "content" | "layout" | "persistence";
   resume?(): void;
   suspend?(): void;
@@ -56,19 +62,27 @@ export function hasBlockingSessionParticipants(scope?: SessionCommitScope): bool
 }
 
 /**
- * Captures and flushes outgoing persistence participants synchronously before the active Space
- * switches so drafts/viewports read the outgoing Space context, then settles asynchronously.
+ * Initiates all non-interactive outgoing participants synchronously while the outgoing Space is
+ * still active (capturing camera, reader, drafts, inline text, and autosave state), then settles
+ * their async persistence in the background without blocking Frame-0 tab activation.
  */
-export function flushSpaceSessionPersistence(scope?: SessionCommitScope): Promise<void> {
+export function flushSpaceSessionBackground(scope?: SessionCommitScope): Promise<void> {
   const selected = snapshotSpaceSessionParticipants().filter(
-    (participant) => !scope || includesParticipant(participant, scope),
+    (participant) =>
+      !participant.interactiveLeave && (!scope || includesParticipant(participant, scope)),
   );
-  const persistence = participantsInPhase(selected, "persistence");
-  const commits = persistence.map((participant) => participant.commit());
-  return Promise.all(commits).then(() => {
-    finalizeParticipants(persistence);
-    return undefined;
+  const settled = selected.map((participant) => {
+    let commitPromise: Promise<void>;
+    try {
+      commitPromise = Promise.resolve(participant.commit());
+    } catch (error) {
+      commitPromise = Promise.reject(error);
+    }
+    return commitPromise.then(() => {
+      participant.finalize?.();
+    });
   });
+  return Promise.all(settled).then(() => undefined);
 }
 
 export async function flushSpaceSessionCommits(

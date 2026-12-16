@@ -1,4 +1,4 @@
-import { watch, type Ref } from "vue";
+import { getCurrentScope, onScopeDispose, watch, type Ref } from "vue";
 
 import type { Space } from "../model/space";
 import {
@@ -11,6 +11,8 @@ import {
 } from "./space-view-session";
 import { saveWorkbenchSession, type SaveWorkbenchSessionInput } from "./workbench-session";
 import type { SpaceWorkbenchTab } from "./workbench-tab";
+
+const SESSION_PERSIST_DEBOUNCE_MS = 250;
 
 /** The live workbench state persistence follows, owned by the window session. */
 export interface WorkbenchSessionSource extends Pick<SpaceViewRefs, SavedSpaceViewKey> {
@@ -25,14 +27,51 @@ export interface WorkbenchSessionSource extends Pick<SpaceViewRefs, SavedSpaceVi
   };
 }
 
-/** Saves the workbench session whenever any tracked navigation or Space view state changes once ready. */
+/**
+ * Debounces workbench session writes off Frame 0 so synchronous `localStorage.setItem` never stalls
+ * tab switches or reader drags on WKWebView, while flushing synchronously on beforeunload,
+ * pagehide, and scope disposal.
+ */
 export function useWorkbenchSessionPersistence(source: WorkbenchSessionSource) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let pendingSnapshot: SaveWorkbenchSessionInput | undefined;
+
+  function flush() {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
+    const snapshot = pendingSnapshot;
+    pendingSnapshot = undefined;
+    if (snapshot) saveWorkbenchSession(snapshot);
+  }
+
   watch(
     () => collectSessionInput(source),
     (snapshot) => {
-      if (snapshot) saveWorkbenchSession(snapshot);
+      if (!snapshot) return;
+      pendingSnapshot = snapshot;
+      if (timer !== undefined) clearTimeout(timer);
+      timer = setTimeout(flush, SESSION_PERSIST_DEBOUNCE_MS);
     },
   );
+
+  if (getCurrentScope()) {
+    const onUnload = () => flush();
+    if (typeof window !== "undefined") {
+      window.addEventListener("pagehide", onUnload);
+      window.addEventListener("beforeunload", onUnload);
+    }
+    onScopeDispose(() => {
+      if (typeof window !== "undefined") {
+        window.removeEventListener("pagehide", onUnload);
+        window.removeEventListener("beforeunload", onUnload);
+      }
+      flush();
+    });
+  }
+
+  return { flush };
 }
 
 function collectSessionInput(source: WorkbenchSessionSource): SaveWorkbenchSessionInput | undefined {

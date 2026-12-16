@@ -10,7 +10,7 @@ import type { WorkbenchTabView } from "./use-workbench-tab-views";
 const LOADING_REVEAL_DELAY_MS = 80;
 
 const props = defineProps<{ view: WorkbenchTabView }>();
-const emit = defineEmits<{ close: []; contextMenu: [] }>();
+const emit = defineEmits<{ activate: []; close: []; contextMenu: [] }>();
 const { t } = useI18n();
 const ICONS = { space: LayoutDashboard, document: FileText, video: Film };
 
@@ -32,6 +32,11 @@ watch(
   },
   { immediate: true },
 );
+
+function handlePrimaryPointerDown(event: PointerEvent) {
+  if (event.button !== 0 || event.ctrlKey || props.view.active) return;
+  emit("activate");
+}
 </script>
 
 <template>
@@ -46,6 +51,7 @@ watch(
     <TabsTrigger
       :value="props.view.id"
       class="flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-md px-3 text-left outline-none focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focus"
+      @pointerdown.left="handlePrimaryPointerDown"
     >
       <component :is="ICONS[props.view.kind]" class="size-3.5 shrink-0" :stroke-width="1.6" />
       <span class="truncate">{{ props.view.title }}</span>

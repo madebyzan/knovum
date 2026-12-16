@@ -34,6 +34,7 @@ const props = defineProps<{
   sceneInput: CanvasSceneInput;
   exchangeRelations: readonly SpaceRelation[];
   initialViewState?: CanvasViewport | null | undefined;
+  loading?: boolean | undefined;
   spaceId: string;
 }>();
 const emit = defineEmits<{ exchangeReady: [exchange: CanvasExchangePort] }>();
@@ -47,6 +48,7 @@ const session = useCanvasDocumentSession({
   persistence: () => props.persistence,
   ensurePersisted: () => props.ensurePersisted(),
   initialViewState: () => props.initialViewState,
+  loading: () => Boolean(props.loading),
   reportError: props.events.onError,
   spaceId: () => props.spaceId,
 });
@@ -116,6 +118,12 @@ watch(
   () => props.initialViewState,
   (viewState) => {
     if (viewState !== undefined) session.seedInitialViewState(viewState);
+  },
+);
+watch(
+  () => props.loading,
+  (loading) => {
+    if (!loading) void session.completeDeferredStart().catch(props.events.onError);
   },
 );
 watch(

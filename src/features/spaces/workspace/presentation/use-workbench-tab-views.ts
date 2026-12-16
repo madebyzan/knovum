@@ -56,7 +56,7 @@ export function useWorkbenchTabViews() {
       spaceId: tab.spaceId,
       title: isSpaceEditorTab(tab) ? editorTitle(tab) : spaceTitle(tab.spaceId),
       active: store.activeTabId === tab.id,
-      loading: store.pendingTabId === tab.id || (store.activeTabId === tab.id && store.loading),
+      loading: store.activeTabId === tab.id && store.loading,
       canClose: tab.id !== store.permanentTabId,
     })),
   );

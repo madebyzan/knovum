@@ -178,6 +178,7 @@ const persistence = computed(() => store.spacePersistence(spaceId.value));
       :scene-input="sceneInput"
       :exchange-relations="store.relations"
       :initial-view-state="store.canvasViewState"
+      :loading="store.loading"
       @exchange-ready="lifecycle.attachExchange"
     >
       <template #node-content="{ interactive, layout, node, previewPolicy }">

@@ -4,7 +4,7 @@ import { toast } from "vue-sonner";
 import { formatErrorDiagnostic, getErrorMessage } from "../../../foundation/errors/error-format";
 import { ensureDraftSpace } from "./draft-space-actions";
 import { recordWorkbenchNavigation } from "./navigation-history";
-import { flushSpaceSessionPersistence, hasBlockingSessionParticipants } from "./session-participants";
+import { flushSpaceSessionBackground } from "./session-participants";
 import { createSessionSpace } from "./space-creation";
 import { listSpaces } from "./space-operations";
 import {
@@ -16,7 +16,6 @@ import {
 } from "./space-session-actions";
 import type { SpaceSessionContext } from "./space-session-context";
 import { syncInboxTitle } from "./space-title-actions";
-import { transitionActiveSpaceSession } from "./space-transition";
 import { restoreWorkbench } from "./workbench-restore-actions";
 import {
   createSpaceCanvasTab,
@@ -123,11 +122,12 @@ interface TabInsertionOptions {
 }
 
 /**
- * Activates one tab immediately on Frame 0 so clicking a tab never waits for SQLite I/O.
+ * Activates one tab unconditionally on Frame 0 so clicking a tab never waits for outgoing SQLite
+ * writes, autosaves, or in-flight mutations.
  *
- * - When no outgoing blocking content commit (unsaved image edit dialog, inline canvas note edit,
- *   editor autosave, or in-flight Space mutation) is active, the tab switches synchronously while
- *   outgoing persistence captures its outgoing state synchronously and settles in the background.
+ * - Outgoing non-interactive participants (camera viewport, reader state, drafts, inline notes,
+ *   and dirty editor autosaves) capture their outgoing context synchronously and settle in the
+ *   background after the tab switches.
  * - Uncached Spaces activate immediately in their in-tab loading state and hydrate once loaded;
  *   the returned promise resolves once the target Space is hydrated (or `false` if superseded).
  */
@@ -142,11 +142,6 @@ export async function enterWorkbenchTab(
     onActivated?.();
     return true;
   }
-  const samePendingTab =
-    context.runtime.pendingSpaceId === tab.spaceId &&
-    context.loading.value &&
-    context.activeTabId.value === tab.id;
-  if (samePendingTab) return false;
   const needsSession = tab.spaceId !== context.activeSpaceId.value;
   clearDeferredRefresh(context);
   const switchPlan = needsSession ? prepareSpaceSessionSwitch(context, tab.spaceId) : undefined;
@@ -167,7 +162,7 @@ async function executeWorkbenchTabSwitch(params: {
     if (!(await switchPlan!.preload())) return false;
   }
   const activateParams: ActivateTabParams = { context, tab, switchPlan, generation, insertion, onActivated };
-  if (!(await activateTargetTab(activateParams))) return false;
+  if (!activateTargetTab(activateParams)) return false;
   if (switchPlan && !(await switchPlan.complete())) return false;
   if (switchPlan?.retained) scheduleBackgroundRevalidate(context, tab.spaceId);
   return true;
@@ -195,23 +190,13 @@ interface ActivateTabParams {
   onActivated?: (() => void) | undefined;
 }
 
-async function activateTargetTab(params: ActivateTabParams): Promise<boolean> {
-  const { context, tab } = params;
+function activateTargetTab(params: ActivateTabParams): boolean {
+  const { context } = params;
   const outgoingScope = context.activeSpaceId.value ? { spaceIds: [context.activeSpaceId.value] } : undefined;
-  const mustBlockOutgoing =
-    context.history.pendingMutations > 0 || hasBlockingSessionParticipants(outgoingScope);
-  if (!mustBlockOutgoing) {
-    void flushSpaceSessionPersistence(outgoingScope).catch((error: unknown) =>
-      logError(`Background Space session flush failed: ${formatErrorDiagnostic(error)}`),
-    );
-    return commitTabActivation(params);
-  }
-  context.pendingTabId.value = tab.id;
-  try {
-    return await transitionActiveSpaceSession(context, async () => commitTabActivation(params));
-  } finally {
-    if (context.pendingTabId.value === tab.id) context.pendingTabId.value = undefined;
-  }
+  void flushSpaceSessionBackground(outgoingScope).catch((error: unknown) =>
+    logError(`Background Space session flush failed: ${formatErrorDiagnostic(error)}`),
+  );
+  return commitTabActivation(params);
 }
 
 function commitTabActivation(params: ActivateTabParams): boolean {

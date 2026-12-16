@@ -1,12 +1,14 @@
 import { flushPromises } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { createTestSpace, createTestSessionContext } from "../../__tests__/support/session-context";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { materializeActiveSpace } from "../../session/draft-space-actions";
+import { registerSpaceSessionParticipant } from "../../session/session-participants";
 import type { loadSpaceSessionProjection } from "../../session/space-projection";
 import type { SpaceSessionContext } from "../../session/space-session-context";
 import { createSpace, openSpace } from "../../session/workbench-navigation-actions";
+import { beginSpaceMutation } from "../../structure/history/mutation-barrier";
 
 type Projection = Awaited<ReturnType<typeof loadSpaceSessionProjection>>;
 const projectionRepository = vi.hoisted(() => ({
@@ -153,6 +155,39 @@ describe("openSpace", () => {
     expect(state.tabs.value.map(({ spaceId }) => spaceId)).toEqual(["inbox", "research"]);
     expect(research.lastOpenedAt).toBe(lastOpenedAt);
     expect(state.loading.value).toBe(false);
+  });
+
+  it("switches immediately on Frame 0 even while mutations or outgoing commits are in flight", async () => {
+    let releaseLoad!: (value: Projection) => void;
+    projectionRepository.load.mockReturnValue(new Promise((resolve) => (releaseLoad = resolve)));
+    let releaseCommit!: () => void;
+    let capturedSpaceId: string | undefined;
+    const finalize = vi.fn<() => void>();
+    const state = context("inbox");
+    const releaseMutation = beginSpaceMutation(state.history);
+    onTestFinished(
+      registerSpaceSessionParticipant({
+        commit: () => {
+          capturedSpaceId = state.activeSpaceId.value;
+          return new Promise<void>((resolve) => (releaseCommit = resolve));
+        },
+        finalize,
+      }),
+    );
+
+    const switching = openSpace(state, "research");
+    expect(state.activeSpaceId.value).toBe("research");
+    expect(state.loading.value).toBe(true);
+    expect(capturedSpaceId).toBe("inbox");
+    expect(finalize).not.toHaveBeenCalled();
+
+    releaseMutation();
+    releaseCommit();
+    releaseLoad(projection());
+    await switching;
+    await flushPromises();
+    expect(state.loading.value).toBe(false);
+    expect(finalize).toHaveBeenCalledOnce();
   });
 });
 

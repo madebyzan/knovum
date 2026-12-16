@@ -22,12 +22,12 @@ export interface SpaceSessionSwitchPlan {
   ready: boolean;
   /** Whether the Space came from the retained cache and should be revalidated after paint. */
   retained: boolean;
-  /** Waits for uncached content without mutating the active Space (`false` if superseded). */
-  preload(): Promise<boolean>;
   /**
    * Switches the active Space immediately on Frame 0. Returns `false` if superseded by a newer
    * switch before activation ran.
    */
+  /** Waits for uncached content without mutating the active Space (`false` if superseded). */
+  preload(): Promise<boolean>;
   commitSwitch(): boolean;
   /** Resolves once the target Space's content is hydrated (`false` if superseded by a newer click). */
   complete(): Promise<boolean>;
@@ -180,7 +180,6 @@ export function cancelPendingSpaceOpen(context: SpaceSessionContext) {
     clearTimeout(context.runtime.deferredRefreshTimer);
     context.runtime.deferredRefreshTimer = undefined;
   }
-  context.pendingTabId.value = undefined;
   context.loading.value = false;
 }
 

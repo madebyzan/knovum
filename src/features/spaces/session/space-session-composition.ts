@@ -41,7 +41,6 @@ export function createSpaceSessionContext(
     thumbnailDirty: state.thumbnailDirty,
     tabs: state.tabs,
     activeTabId: state.activeTabId,
-    pendingTabId: state.pendingTabId,
     closedTabs: state.closedTabs,
     workspaceDestination: state.workspaceDestination,
     activeTab: state.activeTab,

@@ -15,6 +15,8 @@ interface CanvasDocumentSessionOptions {
   persistence(): "draft" | "persisted";
   ensurePersisted(): Promise<void>;
   initialViewState?: () => CanvasViewport | null | undefined;
+  /** True while the active Space projection (which bundles canvasViewState) is still loading. */
+  loading?: () => boolean;
 }
 
 /**
@@ -45,6 +47,18 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
     document.value = projectStructureCanvasDocument(options.snapshot(), viewport ?? undefined);
   }
 
+  async function resolveAndCommitView(id: string, persisted: boolean, currentGeneration: number) {
+    if (persisted) canvasViewStateOperations.seed(id, options.initialViewState?.());
+    const cached = persisted ? canvasViewStateOperations.peek(id) : { known: true as const, view: null };
+    if (cached.known) {
+      commitDocument(id, cached.view);
+      return;
+    }
+    const storedView = await canvasViewStateOperations.load(id);
+    if (currentGeneration !== generation) return;
+    commitDocument(id, storedView);
+  }
+
   async function start() {
     // Flush the outgoing space's pending camera BEFORE switching `activeSpaceId` so any
     // viewport flushed during the Space transition is always attributed to the outgoing Space.
@@ -62,14 +76,24 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
       commitDocument(id, cached.view);
       return;
     }
-    const storedView = await canvasViewStateOperations.load(id);
-    if (currentGeneration !== generation) return;
-    commitDocument(id, storedView);
+    // Skip duplicate `load_canvas_view_state` IPC while the Space projection is loading; the
+    // projection response carries `canvasViewState` and `completeDeferredStart()` commits once.
+    if (options.loading?.()) return;
+    await resolveAndCommitView(id, persisted, currentGeneration);
+  }
+
+  async function completeDeferredStart() {
+    if (viewReadyForSpaceId === activeSpaceId || options.loading?.()) return;
+    await resolveAndCommitView(activeSpaceId, activePersisted, generation);
   }
 
   function seedInitialViewState(viewport: CanvasViewport | null | undefined) {
     if (!activePersisted || viewport === undefined) return;
     canvasViewStateOperations.seed(activeSpaceId, viewport);
+    if (viewReadyForSpaceId !== activeSpaceId && !options.loading?.()) {
+      commitDocument(activeSpaceId, viewport);
+      return;
+    }
     if (viewport && viewReadyForSpaceId === activeSpaceId && !userMovedInActiveSpace) {
       document.value = projectStructureCanvasDocument(options.snapshot(), viewport);
     }
@@ -118,6 +142,7 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
   }
 
   return {
+    completeDeferredStart,
     dispose,
     document,
     documentChanged,
