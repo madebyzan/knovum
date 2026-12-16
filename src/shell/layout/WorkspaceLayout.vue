@@ -53,9 +53,8 @@ const motion = useWorkspaceLayoutMotion(
   props,
   {
     root: useTemplateRef<HTMLElement>("root"),
-    leadingSlot: useTemplateRef<HTMLElement>("leadingSlot"),
-    trailingSlot: useTemplateRef<HTMLElement>("trailingSlot"),
     sidebarSurface: useTemplateRef<HTMLElement>("sidebarSurface"),
+    rightSidebar: useTemplateRef<HTMLElement>("rightSidebar"),
   },
   {
     onMotionChange: (animating) => emit("layout-motion-change", animating),
@@ -74,7 +73,7 @@ function schedulePreviewClose() {
 <template>
   <div
     ref="root"
-    class="workspace-shell relative flex h-full min-h-0 min-w-0 flex-1 overflow-hidden bg-surface-chrome"
+    class="workspace-shell relative h-full min-h-0 min-w-0 flex-1 overflow-hidden bg-surface-chrome"
     :style="{
       '--workspace-leading-edge': `${motion.effectiveLeading.value}px`,
       '--workspace-trailing-edge': `${motion.effectiveTrailing.value}px`,
@@ -83,35 +82,27 @@ function schedulePreviewClose() {
     }"
   >
     <div
-      ref="leadingSlot"
-      class="workspace-sidebar-slot relative h-full shrink-0"
+      class="workspace-sidebar-slot"
+      :style="{ '--workspace-leading-edge': `${motion.effectiveLeading.value}px` }"
+    />
+    <div
+      id="spaces-sidebar"
+      ref="sidebarSurface"
+      class="workspace-sidebar-surface workspace-column-isolated border-r border-stroke-default"
       :class="{
+        'is-floating': motion.sidebarFloating.value,
         'is-sash-dragging': motion.leadingSashDragging.value,
+        'rounded-r-xl': !sidebarPinned,
       }"
-      :style="{
-        '--workspace-leading-edge': `${motion.effectiveLeading.value}px`,
-        width: `${motion.effectiveLeading.value}px`,
-      }"
+      :style="motion.leadingSidebarStyle.value"
+      :aria-hidden="!motion.sidebarVisible.value"
+      :inert="!motion.sidebarVisible.value"
+      @pointerenter="emit('enter-sidebar-surface')"
+      @pointerleave="emit('leave-sidebar-surface')"
     >
-      <div
-        id="spaces-sidebar"
-        ref="sidebarSurface"
-        class="workspace-sidebar-surface workspace-column-isolated"
-        :class="{
-          'is-floating': motion.sidebarFloating.value,
-          'is-sash-dragging': motion.leadingSashDragging.value,
-          'rounded-r-xl border-r border-stroke-default': !sidebarPinned,
-        }"
-        :style="motion.leadingSidebarStyle.value"
-        :aria-hidden="!motion.sidebarVisible.value"
-        :inert="!motion.sidebarVisible.value"
-        @pointerenter="emit('enter-sidebar-surface')"
-        @pointerleave="emit('leave-sidebar-surface')"
-      >
-        <div class="workspace-sidebar-elevation rounded-[inherit]" aria-hidden="true" />
-        <div class="relative h-full min-h-0 overflow-hidden rounded-[inherit]">
-          <WorkspaceSidebar :workspace="workspace" />
-        </div>
+      <div class="workspace-sidebar-elevation rounded-[inherit]" aria-hidden="true" />
+      <div class="relative h-full min-h-0 overflow-hidden rounded-[inherit]">
+        <WorkspaceSidebar :workspace="workspace" />
       </div>
     </div>
 
@@ -131,7 +122,7 @@ function schedulePreviewClose() {
     />
 
     <main
-      class="workspace-column-isolated workspace-stage-surface relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface-canvas select-text"
+      class="workspace-column-isolated workspace-stage-surface flex min-h-0 min-w-0 flex-col overflow-hidden bg-surface-canvas select-text"
       :class="[
         motion.leadingEdgeCurved.value && 'workspace-stage-curved',
         rightSidebarExpanded && 'invisible pointer-events-none',
@@ -144,18 +135,15 @@ function schedulePreviewClose() {
       >
         <div data-tauri-drag-region class="absolute inset-0" />
         <div
-          class="workspace-header-controls workspace-stage-tabs relative z-10 flex min-w-0 flex-1 items-center pr-2"
-          :class="[
-            sidebarPinned
-              ? 'pl-2'
-              : 'pl-[calc(var(--knovum-titlebar-navigation-padding-start)+6rem)]',
-            motion.leadingSashDragging.value && 'is-sash-dragging',
-          ]"
+          class="workspace-header-controls workspace-stage-tabs relative z-10 flex min-w-0 flex-1 items-center"
+          :style="motion.stageTabsStyle.value"
         >
           <component :is="workspace.toolbar" class="min-w-0 flex-1" />
         </div>
         <div
-          class="workspace-header-controls relative z-20 flex h-full shrink-0 items-center bg-surface-canvas pr-2.5 pl-1"
+          class="workspace-header-controls workspace-header-trailing absolute top-0 right-0 bottom-0 z-20 flex items-center bg-surface-canvas pr-2.5 pl-1"
+          :class="motion.trailingSashDragging.value && 'is-sash-dragging'"
+          :style="motion.headerTrailingStyle.value"
         >
           <div class="flex items-center gap-1">
             <WorkspaceUpdateIndicator @open-settings="emit('open-settings', 'about')" />
@@ -208,42 +196,32 @@ function schedulePreviewClose() {
     />
 
     <div
-      ref="trailingSlot"
-      class="workspace-trailing-slot relative h-full shrink-0"
+      id="spaces-right-sidebar"
+      ref="rightSidebar"
+      class="workspace-right-sidebar-slot workspace-column-isolated"
       :class="{
         'is-expanded': rightSidebarExpanded,
         'is-sash-dragging':
           motion.trailingSashDragging.value ||
           (rightSidebarExpanded && motion.leadingSashDragging.value),
+        'workspace-stage-curved': rightSidebarExpanded && motion.leadingEdgeCurved.value,
         'is-closed': motion.rightSidebarClosedAtRest.value,
+        'border-l border-stroke-default':
+          !rightSidebarExpanded && !motion.rightSidebarClosedAtRest.value,
       }"
-      :style="motion.trailingSlotStyle.value"
+      :style="motion.rightSidebarStyle.value"
+      :inert="!rightSidebarOpen"
+      :aria-hidden="!rightSidebarOpen"
     >
-      <div
-        id="spaces-right-sidebar"
-        class="workspace-right-sidebar-slot workspace-column-isolated"
-        :class="{
-          'is-expanded': rightSidebarExpanded,
-          'workspace-stage-curved': rightSidebarExpanded && motion.leadingEdgeCurved.value,
-          'is-closed': motion.rightSidebarClosedAtRest.value,
-          'border-l border-stroke-default':
-            !rightSidebarExpanded && !motion.rightSidebarClosedAtRest.value,
-        }"
-        :style="motion.rightSidebarStyle.value"
-        :inert="!rightSidebarOpen"
-        :aria-hidden="!rightSidebarOpen"
-      >
-        <WorkspaceRightSidebar
-          v-if="rightSidebarContentMounted"
-          :workspace="workspace"
-          :expanded="rightSidebarExpanded"
-        />
-      </div>
+      <WorkspaceRightSidebar
+        v-if="rightSidebarContentMounted"
+        :workspace="workspace"
+        :expanded="rightSidebarExpanded"
+      />
     </div>
 
     <div
       class="workspace-header-controls workspace-window-controls absolute top-0 left-0 z-45 flex h-(--knovum-titlebar-height) items-center justify-between pr-2 pl-(--knovum-titlebar-navigation-padding-start)"
-      :class="motion.leadingSashDragging.value && 'is-sash-dragging'"
       :style="motion.windowControlsStyle.value"
     >
       <WorkspaceNavigationControls

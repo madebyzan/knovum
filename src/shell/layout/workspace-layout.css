@@ -1,17 +1,24 @@
 /*
- * Native CSS Flexbox 3-column desktop shell (Codex / Linear / Notion architecture):
- * - Single layout source of truth: `.workspace-sidebar-slot`, `<main>` (`flex: 1`), and
- *   `.workspace-trailing-slot` share one native Flexbox row so their seams lock together in a
- *   single browser layout pass with zero dual-thread tearing, zero JS FLIP hacks, and zero
- *   dynamic `will-change: transform` layer allocation/destruction on `<main>`.
- * - Inner sidebar surfaces stay at fixed widths (`right: 0` / `left: 0`) so outline trees and
- *   right-panel content never reflow while sliding; `.workspace-shell` clips offscreen edges.
- * - Live sash drags disable transitions via `.is-sash-dragging` for 1:1 tracking.
+ * Stationary-Stage Pure GPU-Compositor 3-Column Shell (Figma / Apple Freeform architecture):
+ * - `<main>` stays permanently fixed at `inset: 0` with zero width/left/right animations,
+ *   zero dynamic `will-change: transform` CALayer allocation/destruction, and zero rounded
+ *   clip-mask re-rasterization over Konva/SVG layers.
+ * - `#spaces-sidebar`, `#spaces-right-sidebar`, and `.workspace-header-trailing` are permanently
+ *   composited GPU layers animating exclusively via `transform: translate3d(...)` and `opacity`
+ *   on one CSS curve (`--knovum-panel-motion-*`) — locked 60fps even on Intel Mac WKWebView.
  */
 :global(html[data-sash-dragging]),
 :global(html[data-sash-dragging] *) {
   cursor: col-resize !important;
   user-select: none !important;
+}
+
+.workspace-sidebar-slot {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: var(--workspace-leading-edge);
+  pointer-events: none;
 }
 
 .workspace-column-isolated {
@@ -22,28 +29,62 @@
   contain: strict;
 }
 
-/* Column 1: Leading sidebar slot + fixed-width inner surface */
-.workspace-sidebar-slot {
-  z-index: 40;
-  transition: width var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+.workspace-stage-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
 }
 
-.workspace-sidebar-slot.is-sash-dragging {
+.workspace-header-trailing {
+  will-change: transform;
+  transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-header-trailing.is-sash-dragging {
   transition: none;
+}
+
+.workspace-right-toggle-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 1.75rem;
+  margin-left: 0.25rem;
+  opacity: 1;
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: opacity var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-right-toggle-slot.is-collapsed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.workspace-right-toggle-slot.is-sash-dragging {
+  transition: none;
+}
+
+.workspace-header-controls {
+  pointer-events: none;
+}
+
+.workspace-header-controls :deep(button),
+.workspace-header-controls :deep(input),
+.workspace-header-controls :deep(select),
+.workspace-header-controls :deep(textarea),
+.workspace-header-controls :deep(a) {
+  pointer-events: auto;
 }
 
 .workspace-sidebar-surface {
   position: absolute;
   inset-block: 0;
-  right: 0;
+  left: 0;
+  z-index: 40;
   width: var(--workspace-sidebar-width);
-  transform: translate3d(0, 0, 0);
-  transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
-}
-
-.workspace-sidebar-surface.is-floating {
-  transform: translate3d(100%, 0, 0);
   will-change: transform;
+  transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
 }
 
 .workspace-sidebar-surface.is-sash-dragging {
@@ -64,118 +105,19 @@
   opacity: 1;
 }
 
-/* Column 2: Center stage (`flex: 1`) */
-.workspace-stage-surface {
-  z-index: 10;
-  border-radius: 0;
-}
-
-.workspace-stage-tabs {
-  transition: padding-left var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
-}
-
-.workspace-stage-tabs.is-sash-dragging {
-  transition: none;
-}
-
-.workspace-window-controls {
-  transition: width var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
-}
-
-.workspace-window-controls.is-sash-dragging {
-  transition: none;
-}
-
-.workspace-right-toggle-slot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  width: 1.75rem;
-  margin-left: 0.25rem;
-  opacity: 1;
-  overflow: hidden;
-  flex-shrink: 0;
-  transition:
-    width var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing),
-    margin-left var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing),
-    opacity var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
-}
-
-.workspace-right-toggle-slot.is-collapsed {
-  width: 0;
-  margin-left: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.workspace-right-toggle-slot.is-sash-dragging {
-  transition: none;
-}
-
-/* Precision 12px leading arc + continuous 1px hairline border along the docked stage edge */
-.workspace-stage-curved {
-  border-top-left-radius: 0.75rem;
-  border-bottom-left-radius: 0.75rem;
-}
-
-.workspace-stage-curved::after {
-  content: "";
-  position: absolute;
-  top: -1px;
-  bottom: -1px;
-  left: 0;
-  right: -1px;
-  border: 1px solid var(--color-stroke-default);
-  border-top-left-radius: 0.8125rem;
-  border-bottom-left-radius: 0.8125rem;
-  pointer-events: none;
-  z-index: 30;
-}
-
-.workspace-header-controls {
-  pointer-events: none;
-}
-
-.workspace-header-controls :deep(button),
-.workspace-header-controls :deep(input),
-.workspace-header-controls :deep(select),
-.workspace-header-controls :deep(textarea),
-.workspace-header-controls :deep(a) {
-  pointer-events: auto;
-}
-
-/* Column 3: Trailing sidebar clipping slot + fixed-width inner surface */
-.workspace-trailing-slot {
-  z-index: 25;
-  overflow: hidden;
-  transition:
-    width var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing),
-    left var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
-}
-
-.workspace-trailing-slot.is-sash-dragging {
-  transition: none;
-}
-
-.workspace-trailing-slot.is-closed {
-  pointer-events: none;
-}
-
-.workspace-trailing-slot.is-expanded {
-  position: absolute;
-  inset-block: 0;
-  left: var(--workspace-leading-edge);
-  right: 0;
-  width: auto !important;
-  overflow: visible;
-}
-
 .workspace-right-sidebar-slot {
   position: absolute;
   inset-block: 0;
-  left: 0;
+  right: 0;
+  z-index: 25;
   overflow: hidden;
   background-color: var(--color-surface-panel);
+  will-change: transform;
+  transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-right-sidebar-slot.is-sash-dragging {
+  transition: none;
 }
 
 /*
@@ -188,9 +130,12 @@
 }
 
 .workspace-right-sidebar-slot.is-expanded {
-  position: relative;
-  width: 100% !important;
-  height: 100%;
+  left: var(--workspace-leading-edge);
+  right: 0;
+  width: auto !important;
+  z-index: 25;
+  transform: none !important;
+  transition: none;
   animation: workspace-fullscreen-reveal 180ms var(--knovum-panel-motion-easing) both;
 }
 
@@ -204,13 +149,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .workspace-sidebar-slot,
   .workspace-sidebar-surface,
   .workspace-sidebar-elevation,
-  .workspace-stage-tabs,
-  .workspace-window-controls,
+  .workspace-right-sidebar-slot,
+  .workspace-header-trailing,
   .workspace-right-toggle-slot,
-  .workspace-trailing-slot,
   .workspace-right-sidebar-slot.is-expanded {
     transition: none;
     animation: none;

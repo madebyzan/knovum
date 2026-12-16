@@ -1,5 +1,7 @@
 import { useResizeObserver } from "@vueuse/core";
-import { computed, nextTick, onMounted, shallowRef, type CSSProperties, type Ref } from "vue";
+import { computed, inject, nextTick, onMounted, shallowRef, watch, type CSSProperties, type Ref } from "vue";
+
+import { workspaceLayoutMotionKey } from "../contracts/workspace-layout-motion";
 
 interface HorizontalEdgeFadeOptions {
   /** Width of the edge fade gradient in pixels. Defaults to 24px. */
@@ -10,7 +12,8 @@ interface HorizontalEdgeFadeOptions {
 
 /**
  * Single canonical horizontal scroll-edge fade mask for all tab strips and toolbars.
- * Eliminates hard character clipping at overflow edges without duplicating scoped CSS masks.
+ * Defers ResizeObserver layout reads while shell sidebars are animating so WKWebView
+ * never forces synchronous layout or WebkitMaskImage repaints mid-slide.
  */
 export function useHorizontalEdgeFade(
   container: Ref<HTMLElement | null>,
@@ -18,10 +21,17 @@ export function useHorizontalEdgeFade(
 ) {
   const fadePx = options.fadePx ?? 24;
   const thresholdPx = options.thresholdPx ?? 2;
+  const layoutAnimating = inject(workspaceLayoutMotionKey, undefined);
   const canScrollLeft = shallowRef(false);
   const canScrollRight = shallowRef(false);
+  let pendingSync = false;
 
   function sync() {
+    if (layoutAnimating?.value) {
+      pendingSync = true;
+      return;
+    }
+    pendingSync = false;
     const el = container.value;
     if (!el) {
       canScrollLeft.value = false;
@@ -33,6 +43,12 @@ export function useHorizontalEdgeFade(
   }
 
   useResizeObserver(container, sync);
+
+  if (layoutAnimating) {
+    watch(layoutAnimating, (animating) => {
+      if (!animating && pendingSync) sync();
+    });
+  }
 
   onMounted(() => {
     void nextTick(sync);

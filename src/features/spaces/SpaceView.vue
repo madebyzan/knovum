@@ -106,19 +106,22 @@ onMounted(() => void initialize());
         <UiButton class="mt-4" :disabled="initializing" @click="initialize">{{ t("common.retry") }}</UiButton>
       </div>
     </div>
-    <div v-else-if="store.ready" class="flex min-h-0 flex-1 flex-col">
-      <div ref="stageRoot" class="relative min-h-0 flex-1">
-        <div
-          id="space-canvas"
-          class="absolute inset-0 isolate z-0 flex min-h-0 flex-col outline-none"
-          :class="{ invisible: !canvasVisible }"
-          :style="dock.canvasClipStyle.value"
-        >
-          <SpaceCanvas :rendering-enabled="canvasVisible" :left-inset-px="dock.canvasLeftInsetPx.value" />
-        </div>
+    <div v-else-if="store.ready" class="relative min-h-0 flex-1">
+      <div
+        id="space-canvas"
+        class="absolute inset-0 z-0 isolate flex min-h-0 flex-col outline-none"
+        :class="{ invisible: !canvasVisible }"
+        :style="dock.canvasClipStyle.value"
+      >
+        <SpaceCanvas :rendering-enabled="canvasVisible" :left-inset-px="dock.canvasLeftInsetPx.value" />
+      </div>
+      <div
+        ref="stageRoot"
+        class="pointer-events-none absolute top-0 right-(--workspace-trailing-edge,0px) bottom-0 left-(--workspace-leading-edge,0px) z-10"
+      >
         <SpaceReaderDock
           v-if="dock.readerMounted.value"
-          class="reader-dock-shell"
+          class="reader-dock-shell pointer-events-auto"
           :class="[
             dock.readerActive.value ? 'is-open' : 'is-closed',
             dock.suppressReaderTransition.value && 'is-instant',
@@ -141,7 +144,10 @@ onMounted(() => void initialize());
           v-if="store.audioRecordingTarget !== undefined"
           class="pointer-events-auto absolute bottom-3 left-1/2 z-50 -translate-x-1/2"
         />
-        <section v-if="surface.kind === 'library'" class="absolute inset-0 z-40 bg-surface-canvas">
+        <section
+          v-if="surface.kind === 'library'"
+          class="pointer-events-auto absolute inset-0 z-40 bg-surface-canvas"
+        >
           <SpaceLibrary />
         </section>
         <SpaceEditorSurfaces />

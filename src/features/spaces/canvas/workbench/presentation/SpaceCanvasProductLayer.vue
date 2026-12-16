@@ -71,15 +71,18 @@ const safeArea = computed(() => ({
   bottom: 8,
   left: 16 + Math.max(0, props.leftInsetPx),
 }));
-const topChromeStyle = computed(() =>
-  props.leftInsetPx > 0 ? { left: `calc(50% + ${Math.round(props.leftInsetPx / 2)}px)` } : undefined,
-);
-const leftChromeStyle = computed(() =>
-  props.leftInsetPx > 0 ? { left: `${Math.round(props.leftInsetPx) + 4}px` } : undefined,
-);
-const focusChromeStyle = computed(() =>
-  props.leftInsetPx > 0 ? { left: `${Math.round(props.leftInsetPx) + 16}px` } : undefined,
-);
+const topChromeStyle = computed(() => ({
+  left: `calc(50% + (var(--workspace-leading-edge, 0px) - var(--workspace-trailing-edge, 0px)) / 2 + ${Math.round(Math.max(0, props.leftInsetPx) / 2)}px)`,
+}));
+const leftChromeStyle = computed(() => ({
+  left: `calc(var(--workspace-leading-edge, 0px) + ${Math.round(Math.max(0, props.leftInsetPx)) + 4}px)`,
+}));
+const focusChromeStyle = computed(() => ({
+  left: `calc(var(--workspace-leading-edge, 0px) + ${Math.round(Math.max(0, props.leftInsetPx)) + 16}px)`,
+}));
+const minimapChromeStyle = {
+  right: "calc(var(--workspace-trailing-edge, 0px) + 4px)",
+};
 const { chromeRects, hostSize } = useCanvasChromeRects();
 const singleCanvasObjectSelected = computed(
   () =>
@@ -103,7 +106,7 @@ const selectionBarGap = computed(() => {
   <div ref="chromeRoot" class="pointer-events-none absolute inset-0 z-30 overflow-hidden">
     <div
       ref="topChrome"
-      class="pointer-events-auto absolute top-4 left-1/2 -translate-x-1/2"
+      class="pointer-events-auto absolute top-4 -translate-x-1/2"
       :style="topChromeStyle"
     >
       <SpaceCanvasToolbar :navigation-enabled="navigationEnabled" />
@@ -111,14 +114,14 @@ const selectionBarGap = computed(() => {
     <div
       v-if="store.canvasFocusIds.length"
       ref="focusChrome"
-      class="pointer-events-auto absolute top-14 left-4"
+      class="pointer-events-auto absolute top-14"
       :style="focusChromeStyle"
     >
       <SpaceCanvasFocusBadge :count="store.canvasFocusIds.length" @exit="store.clearCanvasFocus" />
     </div>
     <div
       ref="viewChrome"
-      class="pointer-events-auto absolute bottom-1 left-1 flex h-6 items-center overflow-hidden rounded-md border border-stroke-strong bg-surface-canvas"
+      class="pointer-events-auto absolute bottom-1 flex h-6 items-center overflow-hidden rounded-md border border-stroke-strong bg-surface-canvas"
       :style="leftChromeStyle"
     >
       <template v-if="navigationEnabled">
@@ -155,7 +158,7 @@ const selectionBarGap = computed(() => {
         <SpaceCanvasBackgroundControl />
       </div>
     </div>
-    <div ref="minimapChrome" class="pointer-events-none absolute right-1 bottom-1">
+    <div ref="minimapChrome" class="pointer-events-none absolute bottom-1" :style="minimapChromeStyle">
       <SpaceCanvasMinimap
         :navigation-enabled="navigationEnabled"
         :host-size="hostSize"
