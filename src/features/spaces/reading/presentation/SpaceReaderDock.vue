@@ -10,7 +10,6 @@ const SpaceReaderRelatedRail = defineAsyncComponent(() => import("./SpaceReaderR
 const props = withDefaults(
   defineProps<{
     active?: boolean;
-    activeSpaceId: string | undefined;
     readingNodeId: string | undefined;
     readerFocused: boolean;
     relatedRailVisible: boolean;

@@ -41,6 +41,28 @@ function ensureActiveAbort(): AbortSignal {
   return activeAbort.signal;
 }
 
+function startThumbnailRender(
+  session: PdfReaderSession,
+  page: number,
+  canvas: HTMLCanvasElement,
+  signal: AbortSignal,
+) {
+  const token = generation;
+  inFlight.add(page);
+  void session
+    .renderThumbnail(page, canvas, THUMBNAIL_RENDER_WIDTH_PX, signal)
+    .then((completed) => {
+      if (completed && token === generation) rendered.add(page);
+      return undefined;
+    })
+    .catch(() => undefined)
+    .finally(() => {
+      if (token !== generation) return;
+      inFlight.delete(page);
+      if (props.active) drainRenderQueue();
+    });
+}
+
 function drainRenderQueue() {
   const session = props.session;
   if (!session || !props.active) return;
@@ -50,20 +72,7 @@ function drainRenderQueue() {
     if (rendered.has(page) || inFlight.has(page)) continue;
     const canvas = canvases.get(page);
     if (!canvas) continue;
-    const token = generation;
-    inFlight.add(page);
-    void session
-      .renderThumbnail(page, canvas, THUMBNAIL_RENDER_WIDTH_PX, signal)
-      .then((completed) => {
-        if (completed && token === generation) rendered.add(page);
-        return undefined;
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        if (token !== generation) return;
-        inFlight.delete(page);
-        if (props.active) drainRenderQueue();
-      });
+    startThumbnailRender(session, page, canvas, signal);
   }
 }
 

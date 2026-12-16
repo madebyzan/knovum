@@ -1,7 +1,5 @@
 import { clamp } from "es-toolkit";
 
-import { WORKSPACE_MEMORY_POLICY } from "../../../session/workspace-memory-policy";
-
 import { acquirePdfDocument, cachePdfOutline, releasePdfDocument } from "./pdf-document-cache";
 import {
   dispatchPdfFind,
@@ -15,6 +13,7 @@ import {
 import { pdfFindAnchor } from "./pdf-find-anchor";
 import { loadPdfOutline } from "./pdf-outline";
 import { renderPdfPageThumbnail, renderPdfRegionPng } from "./pdf-region-render";
+import { createPdfRenderScheduler, scheduleIdle } from "./pdf-render-scheduler";
 import { createPdfScaleController } from "./pdf-scale";
 
 const FIND_NOT_FOUND = 1;
@@ -23,38 +22,6 @@ const FIND_NOT_FOUND = 1;
  * rasterization in WKWebView so PDF pages never block the JS main thread with CPU software fills.
  */
 const PDF_MAX_CANVAS_PIXELS = 2_097_152;
-/** Pause intermediate page renders while the user is actively flick-scrolling a large PDF. */
-const SCROLL_IDLE_RENDER_DELAY_MS = 110;
-
-interface InternalPdfPageView {
-  id?: number;
-  renderingState?: number;
-  cancelRendering?: () => void;
-  reset?: (options?: {
-    keepZoomLayer?: boolean;
-    keepAnnotationLayer?: boolean;
-    keepAnnotationEditorLayer?: boolean;
-  }) => void;
-  pdfPage?: { cleanup?: () => void };
-}
-
-interface InternalPdfRenderingQueue {
-  renderHighestPriority?: (currentlyVisiblePages?: unknown) => boolean;
-}
-
-interface InternalPdfViewer {
-  _pages?: InternalPdfPageView[];
-  renderingQueue?: InternalPdfRenderingQueue;
-}
-
-function scheduleIdle(callback: () => void): () => void {
-  if (typeof requestIdleCallback === "function") {
-    const id = requestIdleCallback(() => callback(), { timeout: 400 });
-    return () => cancelIdleCallback(id);
-  }
-  const timer = setTimeout(callback, 120);
-  return () => clearTimeout(timer);
-}
 
 /**
  * Opens an immutable PDF in Mozilla pdf.js with scroll-idle rendering gating, active-tab render
@@ -66,10 +33,7 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
   const eventBus = new components.EventBus();
   const linkService = new components.PDFLinkService({ eventBus });
   const findController = new components.PDFFindController({ eventBus, linkService });
-
-  let sessionActive = opening.active ?? true;
-  let scrolling = false;
-  let scrollIdleTimer: ReturnType<typeof setTimeout> | undefined;
+  const initialActive = opening.active ?? true;
   let closed = false;
 
   // pdfjs-dist v6 creates its own internal PDFRenderingQueue when omitted from options;
@@ -88,77 +52,16 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
   });
   linkService.setViewer(viewer);
 
-  const internalViewer = viewer as unknown as InternalPdfViewer;
-  const renderingQueue = internalViewer.renderingQueue;
-  if (renderingQueue && typeof renderingQueue.renderHighestPriority === "function") {
-    const baseRenderHighestPriority = renderingQueue.renderHighestPriority.bind(renderingQueue);
-    renderingQueue.renderHighestPriority = (currentlyVisiblePages?: unknown) => {
-      // Yield the main thread & shared worker while inactive or during active high-speed scrolling.
-      if (closed || !sessionActive || scrolling) return false;
-      return baseRenderHighestPriority(currentlyVisiblePages);
-    };
-  }
-
-  function resumeRendering() {
-    if (closed || !sessionActive) return;
-    viewer.update();
-    renderingQueue?.renderHighestPriority?.();
-  }
-
-  function cancelPendingPageRenders() {
-    const pages = internalViewer._pages;
-    if (!pages) return;
-    for (const pageView of pages) {
-      // RenderingStates.RUNNING === 2 in pdf.js
-      if (pageView && pageView.renderingState === 2) {
-        pageView.cancelRendering?.();
-      }
-    }
-  }
-
-  /** Reclaim offscreen page canvases & page resources far from the viewport on large PDFs. */
-  function cleanupDistantPages(
-    centerPage: number,
-    radius: number = WORKSPACE_MEMORY_POLICY.pdfOffscreenPageRadius,
-  ) {
-    const pages = internalViewer._pages;
-    if (!pages || pages.length <= radius * 2 + 1) return;
-    for (let index = 0; index < pages.length; index += 1) {
-      const pageView = pages[index];
-      if (!pageView) continue;
-      const pageNumber = pageView.id ?? index + 1;
-      if (Math.abs(pageNumber - centerPage) <= radius) continue;
-      // RenderingStates.FINISHED === 3 in pdf.js
-      if (pageView.renderingState === 3) {
-        pageView.reset?.({
-          keepZoomLayer: false,
-          keepAnnotationLayer: false,
-          keepAnnotationEditorLayer: false,
-        });
-        pageView.pdfPage?.cleanup?.();
-      }
-    }
-  }
-
-  function handleContainerScroll() {
-    if (closed || !sessionActive) return;
-    scrolling = true;
-    if (scrollIdleTimer !== undefined) clearTimeout(scrollIdleTimer);
-    scrollIdleTimer = setTimeout(() => {
-      scrollIdleTimer = undefined;
-      scrolling = false;
-      cleanupDistantPages(viewer.currentPageNumber || 1);
-      resumeRendering();
-    }, SCROLL_IDLE_RENDER_DELAY_MS);
-  }
-
-  opening.container.addEventListener("scroll", handleContainerScroll, { passive: true });
-
+  const scheduler = createPdfRenderScheduler(
+    opening.container,
+    viewer as unknown as Parameters<typeof createPdfRenderScheduler>[1],
+    initialActive,
+  );
   const { doc, cachedOutline } = await acquirePdfDocument(pdfjs, opening.url);
 
   const passage = opening.passage?.replace(/\s+/g, " ").trim();
   let anchor = passage ? pdfFindAnchor(passage) : undefined;
-  const scale = createPdfScaleController(opening.container, viewer, sessionActive);
+  const scale = createPdfScaleController(opening.container, viewer, initialActive);
   const outlineAbort = new AbortController();
   let cancelIdleOutline: (() => void) | undefined;
   let outlineRequested = false;
@@ -211,14 +114,9 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
   eventBus.on("updatefindmatchescount", ({ matchesCount }: { matchesCount: PdfSearchMatches }) => {
     opening.onMatches?.(matchesCount);
   });
-  let cancelIdlePageCleanup: (() => void) | undefined;
   eventBus.on("pagechanging", ({ pageNumber }: { pageNumber: number }) => {
     opening.onPageChange(pageNumber, doc.numPages);
-    cancelIdlePageCleanup?.();
-    cancelIdlePageCleanup = scheduleIdle(() => {
-      cancelIdlePageCleanup = undefined;
-      if (!closed && sessionActive && !scrolling) cleanupDistantPages(pageNumber);
-    });
+    scheduler.schedulePageCleanup(pageNumber);
   });
   eventBus.on("pagerendered", ({ pageNumber }: { pageNumber: number }) => {
     opening.onPageRendered?.(pageNumber);
@@ -249,20 +147,8 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
 
   return {
     setActive(active) {
-      sessionActive = active;
       scale.setActive(active);
-      if (!active) {
-        if (scrollIdleTimer !== undefined) {
-          clearTimeout(scrollIdleTimer);
-          scrollIdleTimer = undefined;
-        }
-        scrolling = false;
-        cancelPendingPageRenders();
-        // Keep only current page ±1 warm for instant switch-back; free all other canvases immediately.
-        cleanupDistantPages(viewer.currentPageNumber || 1, 1);
-      } else {
-        resumeRendering();
-      }
+      scheduler.setActive(active);
     },
     goToPage: (page) => {
       viewer.currentPageNumber = clamp(page, 1, doc.numPages);
@@ -319,8 +205,8 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
       dispatchPdfFind(eventBus, "");
       opening.onMatches?.({ current: 0, total: 0 });
     },
-    renderThumbnail: (page, canvas, width, signal) =>
-      renderPdfPageThumbnail(doc, page, canvas, width, signal),
+    renderThumbnail: (pageNumber, canvas, targetWidth, signal) =>
+      renderPdfPageThumbnail(doc, { pageNumber, canvas, targetWidth }, signal),
     renderRegionPng: (page, rect) =>
       renderPdfRegionPng(doc, page, rect, {
         rotation: viewer.pagesRotation,
@@ -329,15 +215,7 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     async close() {
       if (closed) return;
       closed = true;
-      sessionActive = false;
-      if (scrollIdleTimer !== undefined) {
-        clearTimeout(scrollIdleTimer);
-        scrollIdleTimer = undefined;
-      }
-      opening.container.removeEventListener("scroll", handleContainerScroll);
-      cancelPendingPageRenders();
-      cancelIdlePageCleanup?.();
-      cancelIdlePageCleanup = undefined;
+      scheduler.dispose();
       cancelIdleOutline?.();
       cancelIdleOutline = undefined;
       outlineAbort.abort();

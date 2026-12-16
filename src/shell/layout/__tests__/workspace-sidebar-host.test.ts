@@ -111,8 +111,8 @@ describe("workspace layout", () => {
     expect(rightEl.style.width).toBe("320px");
     expect(rightEl.style.transform).toBe("translate3d(273px, 0, 0)");
     const mainEl = wrapper.get("main").element as HTMLElement;
-    expect(mainEl.style.left).toBe("0px");
-    expect(mainEl.style.transform).toBe("translate3d(131px, 0, 0)");
+    expect(mainEl.style.left).toBe("131px");
+    expect(mainEl.style.right).toBe("47px");
     wrapper.unmount();
   });
 

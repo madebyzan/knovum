@@ -46,6 +46,24 @@ function yieldToMainThread(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
+async function resolveOutlineChunk(
+  doc: PDFDocumentProxy,
+  chunk: readonly PendingOutlineNode[],
+  signal?: AbortSignal,
+): Promise<PdfBookmark[] | undefined> {
+  const pages = await Promise.all(chunk.map((item) => resolveDestPage(doc, item.dest)));
+  if (signal?.aborted) return undefined;
+  const resolved: PdfBookmark[] = [];
+  for (let i = 0; i < chunk.length; i += 1) {
+    const page = pages[i];
+    const item = chunk[i];
+    if (page !== undefined && item) {
+      resolved.push({ title: item.title, page, level: item.level });
+    }
+  }
+  return resolved;
+}
+
 /**
  * Extracts a bounded, flat TOC from a PDF's embedded bookmark tree in small chunks so resolving
  * up to 200 destinations never floods the PDF.js worker queue while visible pages are decoding.
@@ -64,18 +82,10 @@ export async function loadPdfOutline(
     for (let offset = 0; offset < pending.length; offset += OUTLINE_CHUNK_SIZE) {
       if (signal?.aborted) return [];
       const chunk = pending.slice(offset, offset + OUTLINE_CHUNK_SIZE);
-      const pages = await Promise.all(chunk.map((item) => resolveDestPage(doc, item.dest)));
-      if (signal?.aborted) return [];
-      for (let i = 0; i < chunk.length; i += 1) {
-        const page = pages[i];
-        const item = chunk[i];
-        if (page !== undefined && item) {
-          bookmarks.push({ title: item.title, page, level: item.level });
-        }
-      }
-      if (offset + OUTLINE_CHUNK_SIZE < pending.length) {
-        await yieldToMainThread();
-      }
+      const resolved = await resolveOutlineChunk(doc, chunk, signal);
+      if (!resolved) return [];
+      bookmarks.push(...resolved);
+      if (offset + OUTLINE_CHUNK_SIZE < pending.length) await yieldToMainThread();
     }
     return bookmarks;
   } catch {

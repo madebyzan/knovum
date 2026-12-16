@@ -30,6 +30,22 @@ function evictIdleOverflow() {
   }
 }
 
+async function acquireCachedDocument(
+  url: string,
+  entry: CachedPdfDocument,
+): Promise<{ doc: PDFDocumentProxy; cachedOutline?: readonly PdfBookmark[] }> {
+  entry.refCount += 1;
+  touch(url, entry);
+  try {
+    const doc = entry.doc ?? (await entry.promise);
+    return entry.outline ? { doc, cachedOutline: entry.outline } : { doc };
+  } catch (error) {
+    entry.refCount = Math.max(0, entry.refCount - 1);
+    if (cache.get(url) === entry && entry.refCount === 0) cache.delete(url);
+    throw error;
+  }
+}
+
 /**
  * Acquires a ref-counted `PDFDocumentProxy` from the module-level LRU cache.
  * Switching away from a Space tab and back hits the warm parsed document in <5ms
@@ -39,19 +55,8 @@ export async function acquirePdfDocument(
   pdfjs: typeof import("pdfjs-dist/legacy/build/pdf.mjs"),
   url: string,
 ): Promise<{ doc: PDFDocumentProxy; cachedOutline?: readonly PdfBookmark[] }> {
-  let entry = cache.get(url);
-  if (entry) {
-    entry.refCount += 1;
-    touch(url, entry);
-    try {
-      const doc = entry.doc ?? (await entry.promise);
-      return entry.outline ? { doc, cachedOutline: entry.outline } : { doc };
-    } catch (error) {
-      entry.refCount = Math.max(0, entry.refCount - 1);
-      if (cache.get(url) === entry && entry.refCount === 0) cache.delete(url);
-      throw error;
-    }
-  }
+  const existing = cache.get(url);
+  if (existing) return acquireCachedDocument(url, existing);
 
   const task = pdfjs.getDocument({
     url,
@@ -69,7 +74,7 @@ export async function acquirePdfDocument(
     maxImageSize: 4096 * 4096,
   });
 
-  entry = {
+  const entry: CachedPdfDocument = {
     url,
     task,
     promise: task.promise,

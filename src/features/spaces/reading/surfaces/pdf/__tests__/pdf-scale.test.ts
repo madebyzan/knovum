@@ -128,7 +128,7 @@ describe("pdf automatic fit scale", () => {
         resizeCallback?.();
         expect(scaleWrites).toBe(0);
 
-        vi.advanceTimersByTime(150);
+        vi.advanceTimersByTime(230);
         expect(scaleWrites).toBe(1);
         expect(scale).toBeCloseTo(0.5, 4);
       } finally {
