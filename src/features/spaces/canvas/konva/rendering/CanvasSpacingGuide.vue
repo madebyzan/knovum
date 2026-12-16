@@ -11,8 +11,8 @@ import "konva/lib/shapes/Text";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasSnapGuide } from "../interaction/canvas-snapping";
 
-const PILL_HEIGHT = 15;
-const PILL_FONT_SIZE = 9.5;
+const PILL_HEIGHT_PX = 15;
+const PILL_FONT_SIZE_PX = 9.5;
 
 const props = defineProps<{ guide: CanvasSnapGuide; zoom: number; palette: CanvasPalette }>();
 
@@ -39,9 +39,9 @@ const pill = computed(() => {
   const horizontal = y1 === y2;
   const midX = (x1 + x2) / 2;
   const midY = (y1 + y2) / 2;
-  const fitsInside = distance * props.zoom >= (horizontal ? width + 8 : PILL_HEIGHT + 8);
+  const fitsInside = distance * props.zoom >= (horizontal ? width + 8 : PILL_HEIGHT_PX + 8);
   const offsetX = fitsInside ? -width / 2 : horizontal ? -width / 2 : 6;
-  const offsetY = fitsInside ? -PILL_HEIGHT / 2 : horizontal ? -(PILL_HEIGHT + 5) : -PILL_HEIGHT / 2;
+  const offsetY = fitsInside ? -PILL_HEIGHT_PX / 2 : horizontal ? -(PILL_HEIGHT_PX + 5) : -PILL_HEIGHT_PX / 2;
   return {
     text,
     width,
@@ -100,7 +100,7 @@ const ticks = computed(() => {
       <KonvaRect
         :config="{
           width: pill.width / zoom,
-          height: PILL_HEIGHT / zoom,
+          height: PILL_HEIGHT_PX / zoom,
           fill: guideColor,
           cornerRadius: 3.5 / zoom,
         }"
@@ -110,10 +110,10 @@ const ticks = computed(() => {
           x: 0,
           y: 2.75 / zoom,
           width: pill.width / zoom,
-          height: PILL_HEIGHT / zoom,
+          height: PILL_HEIGHT_PX / zoom,
           text: pill.text,
           align: 'center',
-          fontSize: PILL_FONT_SIZE / zoom,
+          fontSize: PILL_FONT_SIZE_PX / zoom,
           fontStyle: '600',
           fontFamily: palette.typography.fontFamily,
           fill: palette.canvas,

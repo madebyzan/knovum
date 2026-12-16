@@ -44,6 +44,7 @@ type CapturedStructureGesture = NonNullable<ReturnType<typeof captureStructureGe
 
 function sameSnapGuide(left: CanvasSnapGuide, right: CanvasSnapGuide): boolean {
   if (left.kind !== right.kind) return false;
+  if (left.band?.[0] !== right.band?.[0] || left.band?.[1] !== right.band?.[1]) return false;
   if (left.points.length !== right.points.length) return false;
   return left.points.every((point, index) => point === right.points[index]);
 }
@@ -128,10 +129,10 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
 
   function resolveMoveDelta(delta: CanvasPoint) {
     if (!active) return;
-    const snapBypassed = Boolean(metaPressed.value || controlPressed.value);
-    const snapped = snapBypassed
-      ? { x: delta.x, y: delta.y, guides: [] as const, anchors: [] as const }
-      : active.snap(delta, options.zoom());
+    const snappingEnabled = !metaPressed.value && !controlPressed.value;
+    const snapped = snappingEnabled
+      ? active.snap(delta, options.zoom())
+      : { x: delta.x, y: delta.y, guides: [] as const, anchors: [] as const };
     const nextCommand: StructureGestureCommand = {
       kind: "structure.move",
       rootIds: active.roots,
