@@ -2,6 +2,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { useDocumentSessionStore } from "../../document-editing/document-session-store";
+import { isEditorTabLoading } from "../../session/editor-tab-loading";
 import { useSpaceStore } from "../../session/space-store";
 import { isSpaceEditorTab, type SpaceEditorTab, type SpaceWorkbenchTab } from "../../session/workbench-tab";
 import { useVideoSessionStore } from "../../video-editing/video-session-store";
@@ -56,7 +57,9 @@ export function useWorkbenchTabViews() {
       spaceId: tab.spaceId,
       title: isSpaceEditorTab(tab) ? editorTitle(tab) : spaceTitle(tab.spaceId),
       active: store.activeTabId === tab.id,
-      loading: store.activeTabId === tab.id && store.loading,
+      loading:
+        store.activeTabId === tab.id &&
+        (isSpaceEditorTab(tab) ? isEditorTabLoading(tab.id) || store.loading : store.loading),
       canClose: tab.id !== store.permanentTabId,
     })),
   );

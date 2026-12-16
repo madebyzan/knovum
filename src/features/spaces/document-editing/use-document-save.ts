@@ -36,8 +36,6 @@ export function useDocumentSave(
         },
       });
     },
-    suspend: () => editor.value?.setEditable(false),
-    resume: () => editor.value?.setEditable(active.value && !session.error.value),
   });
   return { persist: autosave.persist, suspended: autosave.suspended, saveStatus: autosave.status };
 }

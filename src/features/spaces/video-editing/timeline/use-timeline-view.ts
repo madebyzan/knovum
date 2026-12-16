@@ -62,7 +62,10 @@ export function useTimelineView(options: TimelineViewOptions) {
   }));
 
   useResizeObserver(viewport, ([entry]) => {
-    viewportWidth.value = entry?.contentRect.width ?? 0;
+    // Ignore 0px notifications emitted when a pooled editor tab hides via `display: none`.
+    const nextWidth = entry?.contentRect.width ?? 0;
+    if (nextWidth <= 0) return;
+    viewportWidth.value = nextWidth;
     if (!userScaled) fit();
   });
   useEventListener(viewport, "scroll", () => {

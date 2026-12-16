@@ -30,7 +30,8 @@ export function useClipLane(
 ) {
   const height = shallowRef(0);
   useResizeObserver(canvas, ([entry]) => {
-    height.value = entry?.contentRect.height ?? 0;
+    const nextHeight = entry?.contentRect.height ?? 0;
+    if (nextHeight > 0) height.value = nextHeight;
   });
 
   const slice = computed(() => {
@@ -66,8 +67,10 @@ export function useClipLane(
       const cssHeight = Math.round(height.value);
       if (!element || !value || cssHeight <= 0) return undefined;
       const ratio = Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-      element.width = value.widthPx * ratio;
-      element.height = cssHeight * ratio;
+      const pixelWidth = Math.max(1, Math.round(value.widthPx * ratio));
+      const pixelHeight = Math.max(1, Math.round(cssHeight * ratio));
+      if (element.width !== pixelWidth) element.width = pixelWidth;
+      if (element.height !== pixelHeight) element.height = pixelHeight;
       const context = element.getContext("2d");
       if (!context) return undefined;
       context.setTransform(ratio, 0, 0, ratio, 0, 0);

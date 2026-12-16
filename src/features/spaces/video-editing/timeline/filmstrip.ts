@@ -98,6 +98,20 @@ export function createFilmstripCache(options: FilmstripOptions) {
   let queue: Work[] = [];
   let working = false;
   let disposed = false;
+  let notifyFrame: number | undefined;
+
+  function scheduleRevisionBump() {
+    if (disposed) return;
+    if (typeof globalThis.requestAnimationFrame !== "function") {
+      revision.value += 1;
+      return;
+    }
+    if (notifyFrame !== undefined) return;
+    notifyFrame = globalThis.requestAnimationFrame(() => {
+      notifyFrame = undefined;
+      if (!disposed) revision.value += 1;
+    });
+  }
 
   function enqueue(work: Work) {
     const key = stepKey(work.asset, work.stepMs);
@@ -130,7 +144,7 @@ export function createFilmstripCache(options: FilmstripOptions) {
       if (disposed) return false;
       applyDecodedFrame(work, plan[decoded]!.indices, frame?.canvas);
       decoded += 1;
-      revision.value += 1;
+      scheduleRevisionBump();
       if (options.suspended()) {
         pauseRemaining(work, plan, decoded);
         return false;
@@ -187,6 +201,10 @@ export function createFilmstripCache(options: FilmstripOptions) {
     resume: start,
     dispose() {
       disposed = true;
+      if (notifyFrame !== undefined && typeof globalThis.cancelAnimationFrame === "function") {
+        globalThis.cancelAnimationFrame(notifyFrame);
+        notifyFrame = undefined;
+      }
       queue = [];
       strips.clear();
       tiles.clear();

@@ -143,7 +143,7 @@ function handleScroll() {
 </script>
 
 <template>
-  <section v-show="active" class="absolute inset-0 z-30 flex min-h-0 flex-col bg-surface-canvas">
+  <section class="absolute inset-0 z-30 flex min-h-0 flex-col bg-surface-canvas">
     <SpaceTiptapHeader
       ref="header"
       :kind="doc.editorNode.value.data.kind"

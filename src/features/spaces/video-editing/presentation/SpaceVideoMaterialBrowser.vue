@@ -94,6 +94,8 @@ function add(node: VideoMaterialNode) {
                   :src="cover(node)"
                   alt=""
                   draggable="false"
+                  loading="lazy"
+                  decoding="async"
                   class="size-full object-cover"
                 />
                 <component

@@ -55,7 +55,11 @@ watch(
 
 <template>
   <template v-for="tab in store.editorTabs" :key="tab.id">
-    <section v-if="isMounted(tab)" v-show="active(tab)" class="absolute inset-0 z-[35] outline-none">
+    <section
+      v-if="isMounted(tab)"
+      v-show="active(tab)"
+      class="pointer-events-auto absolute inset-0 z-[35] bg-surface-canvas outline-none"
+    >
       <SpaceEditorTabHost :tab="tab" :active="active(tab)" />
     </section>
   </template>

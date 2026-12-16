@@ -43,7 +43,7 @@ const drag = useClipDrag(() => props.clip, props.editor, {
       @pointercancel="gestures.cancel"
     >
       <span
-        class="sticky left-1.5 mt-1 ml-1 max-w-full truncate rounded bg-surface-scrim/80 px-1.5 py-0.5 text-caption-sm font-medium text-fg-on-image backdrop-blur-xs"
+        class="sticky left-1.5 mt-1 ml-1 max-w-full truncate rounded bg-surface-scrim/85 px-1.5 py-0.5 text-caption-sm font-medium text-fg-on-image"
         >{{ drag.title.value }}</span
       >
     </button>

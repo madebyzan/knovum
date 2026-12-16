@@ -43,7 +43,9 @@ export function useVideoStage(editor: VideoEditor, { viewport, container }: Vide
   const scale = computed(() => Math.max(ZOOM_RANGE.min / 2, fitted.value ? fitScale.value : zoom.value));
 
   useResizeObserver(viewport, ([entry]) => {
-    if (entry) bounds.value = { width: entry.contentRect.width, height: entry.contentRect.height };
+    // Ignore 0x0 notifications emitted when a pooled editor tab hides via `display: none`.
+    if (!entry || entry.contentRect.width <= 0 || entry.contentRect.height <= 0) return;
+    bounds.value = { width: entry.contentRect.width, height: entry.contentRect.height };
   });
   watch(
     () => toValue(container),
