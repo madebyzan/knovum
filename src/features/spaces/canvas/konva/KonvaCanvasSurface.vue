@@ -110,6 +110,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         v-bind="runtime.stage.value ? { stage: runtime.stage.value } : {}"
         :visible-node-ids="runtime.visibility.visibleNodeIds.value"
         :content-node-ids="runtime.visibility.visibleContentNodeIds.value"
+        :target-content-node-ids="runtime.visibility.targetContentNodeIds.value"
         :dom-required-ids="runtime.structure.badgeNodeIds.value"
         :visible-relation-ids="runtime.visibility.visibleRelationIds.value"
         :panning="runtime.viewport.panning.value"

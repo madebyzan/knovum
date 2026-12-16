@@ -19,6 +19,22 @@ it("reads a Space's camera from storage once, then from what this window knows",
   expect(ipc.invoke).toHaveBeenCalledExactlyOnceWith(LOAD, { spaceId: "read-once" });
 });
 
+it("records remembered cameras synchronously and ignores stale seeds afterwards", async () => {
+  canvasViewStateOperations.remember("remembered-space", { x: -180, y: 90, zoom: 0.36 });
+  canvasViewStateOperations.seed("remembered-space", { x: 0, y: 0, zoom: 1 });
+
+  expect(canvasViewStateOperations.peek("remembered-space")).toEqual({
+    known: true,
+    view: { x: -180, y: 90, zoom: 0.36 },
+  });
+  expect(await canvasViewStateOperations.load("remembered-space")).toEqual({
+    x: -180,
+    y: 90,
+    zoom: 0.36,
+  });
+  expect(ipc.invoke).not.toHaveBeenCalled();
+});
+
 it("returns a camera it was asked to store before that write lands", async () => {
   const write = deferred();
   ipc.invoke.mockReturnValueOnce(write.promise);

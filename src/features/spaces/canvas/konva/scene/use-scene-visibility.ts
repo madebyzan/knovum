@@ -130,7 +130,7 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
     return active ? new Set([active]) : new Set();
   }
 
-  /** Priority order among nodes that ALREADY require DOM (e.g. notes/text beyond the 48-card cap). */
+  /** Priority order among nodes that ALREADY require DOM (e.g. notes/text beyond the DOM cap). */
   function admissionPriorityIds(): ReadonlySet<string> {
     const active = toValue(options.activeNodeId);
     const singleId = singleSelectedNodeId.value;
@@ -214,7 +214,10 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
   const scheduleVisibilityUpdate = useThrottleFn(updateVisibility, SAMPLE_INTERVAL_MS, true, true);
   // Structural/document commits (e.g. drop settlement) update visibility immediately so newly
   // entered tiles/nodes never lag by up to 80ms after a drag commit.
-  watch([() => toValue(options.scene), () => toValue(options.sections)], updateVisibility);
+  watch(
+    [() => toValue(options.scene), () => toValue(options.sections)],
+    updateVisibility,
+  );
   watch(
     [
       () => (options.domRequiredIds ? toValue(options.domRequiredIds) : undefined),
@@ -253,6 +256,7 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
   return {
     hitTestNode,
     selectedRelationIds,
+    targetContentNodeIds: legibleNodeIds,
     visibleContentNodeIds,
     visibleNodeIds,
     visibleRelationIds,

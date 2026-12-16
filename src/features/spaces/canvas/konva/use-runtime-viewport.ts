@@ -21,6 +21,7 @@ export function useRuntimeViewport(
     },
     onReset: (next) => {
       model.setViewport(next);
+      props.events.onViewportReset?.(next);
     },
   });
   return viewport;

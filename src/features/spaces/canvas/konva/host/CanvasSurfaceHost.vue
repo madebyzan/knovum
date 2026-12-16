@@ -82,6 +82,9 @@ const surfaceEvents: CanvasHostEvents = {
   onViewportFrame(viewport) {
     props.events.onViewportFrame?.(viewport);
   },
+  onViewportReset(viewport) {
+    props.events.onViewportReset?.(viewport);
+  },
   onViewportChange(viewport) {
     session.viewportChanged(viewport);
     props.events.onViewportChange(viewport);
@@ -107,6 +110,7 @@ watch(
   () => props.spaceId,
   () => {
     surface.value?.flushViewport();
+    void session.flushView().catch(props.events.onError);
     // Skip rebuilding the hidden canvas when switching to an editor tab (MD/Video/future) of
     // another Space; resume immediately once the user activates a canvas tab again.
     if (!props.renderingEnabled && !props.loading) {

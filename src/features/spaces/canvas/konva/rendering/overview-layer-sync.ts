@@ -31,6 +31,7 @@ interface PartitionOverviewNodesInput {
   zoom: number;
   useTiles: boolean;
   hasSceneTileIndex: boolean;
+  placeholderIds?: ReadonlySet<string> | undefined;
   liftedDragIds: ReadonlySet<string> | undefined;
   allowDecode: boolean;
   maxEdge: number;
@@ -57,6 +58,7 @@ interface ReconcileOverviewTilesInput {
   activeIds: Set<string>;
   activeGroupIds: ReadonlySet<string>;
   contentNodeIds: ReadonlySet<string> | undefined;
+  placeholderIds?: ReadonlySet<string> | undefined;
   excludedDragIds: ReadonlySet<string> | undefined;
   domRequiredIds: ReadonlySet<string> | undefined;
   focusIds: ReadonlySet<string>;
@@ -74,6 +76,7 @@ function buildOverviewDrawing(
   previews: ReadonlyMap<string, CanvasNodeLayoutV1>,
   palette: CanvasPalette,
   zoom: number,
+  placeholder: boolean,
 ): OverviewDrawing {
   const layout = previews.get(sceneNode.node.id) ?? sceneNode.layout;
   const drawn = layout === sceneNode.layout ? sceneNode : { ...sceneNode, layout };
@@ -81,8 +84,8 @@ function buildOverviewDrawing(
     sceneNode: drawn,
     palette,
     labelled: canvasOverviewLabelled(drawn, zoom),
-    placeholder: false,
-    source: canvasOverviewImageSource(sceneNode),
+    placeholder,
+    source: placeholder ? undefined : canvasOverviewImageSource(sceneNode),
   };
 }
 
@@ -139,17 +142,20 @@ export function partitionOverviewNodes(input: PartitionOverviewNodesInput): Over
     const nodeId = sceneNode.node.id;
     const opacity = canvasFocusNodeOpacity(nodeId, input.focusIds, input.selectedIds);
     const isLifted = Boolean(input.liftedDragIds?.has(nodeId));
+    const placeholder = Boolean(input.placeholderIds?.has(nodeId));
     if (!isDynamicOverviewNode(input, nodeId, opacity, isLifted)) {
       if (!input.hasSceneTileIndex) {
         partition.activeIds.add(nodeId);
-        const image = input.bitmaps.resolve(nodeId, canvasOverviewImageSource(sceneNode), decodeOptions);
-        partition.tileNodes.push({ sceneNode, image, opacity, placeholder: false });
+        const image = placeholder
+          ? undefined
+          : input.bitmaps.resolve(nodeId, canvasOverviewImageSource(sceneNode), decodeOptions);
+        partition.tileNodes.push({ sceneNode, image, opacity, placeholder });
       }
       continue;
     }
     partition.activeIds.add(nodeId);
-    const drawing = buildOverviewDrawing(sceneNode, input.previews, input.palette, input.zoom);
-    const image = input.bitmaps.resolve(nodeId, drawing.source, decodeOptions);
+    const drawing = buildOverviewDrawing(sceneNode, input.previews, input.palette, input.zoom, placeholder);
+    const image = placeholder ? undefined : input.bitmaps.resolve(nodeId, drawing.source, decodeOptions);
     const pool = isLifted ? input.dragGroupPool : input.groupPool;
     appendPartitionedGroup(partition, nodeId, syncOverviewNodeGroup(pool, drawing, image, opacity), isLifted);
   }
@@ -172,7 +178,7 @@ export function reconcileOverviewTiles(input: ReconcileOverviewTilesInput) {
           visibleNodes: input.nodes,
           tileIndex: input.sceneTileIndex,
           excludedIds,
-          placeholder: false,
+          placeholderIds: input.placeholderIds,
           domRequiredIds: input.domRequiredIds,
           focusIds: input.focusIds,
           selectedIds: input.selectedIds,

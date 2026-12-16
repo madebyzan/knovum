@@ -26,6 +26,7 @@ interface CanvasOverviewLayerOptions extends OverviewFrameOptions {
   spaceId?: MaybeRefOrGetter<string | undefined>;
   layer: MaybeRefOrGetter<Konva.Layer | undefined>;
   contentNodeIds?: MaybeRefOrGetter<ReadonlySet<string>>;
+  targetContentNodeIds?: MaybeRefOrGetter<ReadonlySet<string> | undefined>;
   domRequiredIds?: MaybeRefOrGetter<ReadonlySet<string> | undefined>;
   renderingEnabled?: MaybeRefOrGetter<boolean>;
   layoutPreviewByNodeId: () => ReadonlyMap<string, CanvasNodeLayoutV1>;
@@ -113,6 +114,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   function resolveTileImages(
     frame: OverviewFrameContext,
     partitioned: ReturnType<typeof partitionOverviewNodes>,
+    placeholderIds: ReadonlySet<string> | undefined,
     atomicTransition: boolean,
     maxBakesOverride: number | undefined,
   ): readonly Konva.Image[] {
@@ -130,6 +132,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       activeIds: partitioned.activeIds,
       activeGroupIds: partitioned.activeGroupIds,
       contentNodeIds: options.contentNodeIds ? toValue(options.contentNodeIds) : undefined,
+      placeholderIds,
       excludedDragIds: frame.liftedDragIds,
       domRequiredIds: options.domRequiredIds ? toValue(options.domRequiredIds) : undefined,
       atomicTransition,
@@ -152,10 +155,12 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     const frame = resolveOverviewFrameContext(options);
     const previews = options.layoutPreviewByNodeId();
     const hasSceneTileIndex = Boolean(sceneTileIndex.value);
+    const placeholderIds = options.targetContentNodeIds ? toValue(options.targetContentNodeIds) : undefined;
     const partitioned = partitionOverviewNodes({
       ...frame,
       previews,
       hasSceneTileIndex,
+      placeholderIds,
       groupPool,
       dragGroupPool,
       bitmaps,
@@ -175,6 +180,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     const tileImages = resolveTileImages(
       frame,
       partitioned,
+      placeholderIds,
       dragTransition || previewTransition,
       isSpaceSwitchFrame ? PAN_MAX_TILE_BAKES_PER_FRAME : undefined,
     );
@@ -256,6 +262,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       () => toValue(options.nodes),
       () => (options.scene ? toValue(options.scene) : undefined),
       () => (options.contentNodeIds ? toValue(options.contentNodeIds) : undefined),
+      () => (options.targetContentNodeIds ? toValue(options.targetContentNodeIds) : undefined),
       () => Boolean(toValue(options.panning)),
       () => {
         const previews = options.layoutPreviewByNodeId();

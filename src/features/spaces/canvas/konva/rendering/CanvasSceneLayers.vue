@@ -51,6 +51,8 @@ const props = defineProps<{
   visibleNodeIds: ReadonlySet<string>;
   /** The visible nodes that mount their content; every other visible node is drawn as its overview. */
   contentNodeIds: ReadonlySet<string>;
+  /** Visible nodes scheduled to mount as DOM cards; rendered as calm skeletons until admitted. */
+  targetContentNodeIds?: ReadonlySet<string>;
   domRequiredIds?: ReadonlySet<string>;
   visibleRelationIds: ReadonlySet<string>;
   panning?: boolean;
@@ -83,6 +85,7 @@ useCanvasOverviewLayer({
   ),
   scene: toRef(props, "scene"),
   contentNodeIds: toRef(props, "contentNodeIds"),
+  targetContentNodeIds: () => props.targetContentNodeIds,
   domRequiredIds: () => props.domRequiredIds,
   renderingEnabled: () => props.renderingEnabled ?? true,
   panning: () => Boolean(props.panning),

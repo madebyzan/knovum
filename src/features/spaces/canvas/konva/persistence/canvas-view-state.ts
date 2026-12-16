@@ -12,9 +12,10 @@ const canvasViewStateSchema = z
   .strict();
 
 /**
- * The camera of every Space this window has shown. The window is the only writer of view state, so
- * what it last read or wrote is the stored camera: a canvas returning to a Space starts from it
- * without a round-trip, and writes reach the database in the order they were made.
+ * Single authoritative in-memory camera registry for every Space this window has shown or moved.
+ * The window is the only writer of view state, so returning to any Space immediately restores the
+ * exact last camera without a round-trip or stale projection overwrite, while IPC writes reach
+ * SQLite in order.
  */
 const views = new Map<string, CanvasViewport | null>();
 let writes = Promise.resolve();
@@ -27,6 +28,10 @@ export const canvasViewStateOperations = {
   seed(spaceId: string, view: CanvasViewport | null | undefined) {
     if (view === undefined || views.has(spaceId)) return;
     views.set(spaceId, view === null ? null : canvasViewStateSchema.parse(view));
+  },
+  /** Records the user's latest camera synchronously in memory before the debounced IPC write. */
+  remember(spaceId: string, view: CanvasViewport) {
+    views.set(spaceId, canvasViewStateSchema.parse(view));
   },
   async load(spaceId: string): Promise<CanvasViewport | null> {
     if (views.has(spaceId)) return views.get(spaceId)!;

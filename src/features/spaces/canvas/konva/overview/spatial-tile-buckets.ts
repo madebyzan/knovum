@@ -135,7 +135,7 @@ export function buildVisibleSceneTileBuckets(params: {
   visibleNodes: readonly CanvasSceneNode[];
   tileIndex: ReadonlyMap<string, WorldTileBucket>;
   excludedIds: ReadonlySet<string>;
-  placeholder?: boolean | undefined;
+  placeholderIds?: ReadonlySet<string> | undefined;
   domRequiredIds?: ReadonlySet<string> | undefined;
   focusIds: ReadonlySet<string>;
   selectedIds: ReadonlySet<string>;
@@ -153,13 +153,15 @@ export function buildVisibleSceneTileBuckets(params: {
       params.activeIds.add(nodeId);
       const opacity = canvasFocusNodeOpacity(nodeId, params.focusIds, params.selectedIds);
       if (params.focusIds.size > 0 && opacity === 1) continue;
-      // Always paint real overview card content rather than empty skeleton bars so nodes beyond
-      // the 48-card DOM cap and nodes awaiting admission remain legible at every zoom level.
+      // Cards scheduled to mount as real DOM cards on Frame 1+ render a calm surface skeleton
+      // instead of approximate Konva text, eliminating the "fake text -> real Markdown" double
+      // render on Space entry while keeping overview (<50%) and native Konva media cards crisp.
+      const placeholder = Boolean(params.placeholderIds?.has(nodeId));
       nodes.push({
         sceneNode,
-        image: params.resolveImage(nodeId, canvasOverviewImageSource(sceneNode)),
+        image: placeholder ? undefined : params.resolveImage(nodeId, canvasOverviewImageSource(sceneNode)),
         opacity,
-        placeholder: false,
+        placeholder,
       });
     }
     if (nodes.length > 0) buckets.push({ tileX: worldBucket.tileX, tileY: worldBucket.tileY, nodes });

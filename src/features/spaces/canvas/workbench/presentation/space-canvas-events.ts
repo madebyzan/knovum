@@ -98,6 +98,7 @@ export function createSpaceCanvasEvents(options: SpaceCanvasEventOptions): Canva
       if (!sameGroupScopePath(store.groupScopePath, next)) store.groupScopePath = next;
     },
     onViewportFrame: emitCanvasViewportFrame,
+    onViewportReset: updateCanvasViewportProjection,
     onViewportChange: updateCanvasViewportProjection,
   };
 }

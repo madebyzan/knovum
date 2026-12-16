@@ -23,6 +23,10 @@ interface CanvasDocumentSessionOptions {
  * Keeps only an ephemeral Konva adapter document for the single mounted canvas stage.
  * Structure/Layout and camera persist separately; switching Spaces swaps `document` and
  * `documentSpaceId` atomically in-place without tearing down or reallocating the Konva stage.
+ *
+ * `canvasViewStateOperations` is the sole authoritative source of truth for each Space's camera
+ * in this window. Stale `initialViewState` props from retained caches or background refreshes
+ * can seed an unseen Space, never overwrite an already-known or committed Space camera.
  */
 export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) {
   const document = shallowRef<CanvasDocumentV1>();
@@ -30,7 +34,6 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
   let activeSpaceId = options.spaceId();
   let activePersisted = options.persistence() === "persisted";
   let viewReadyForSpaceId: string | undefined;
-  let userMovedInActiveSpace = false;
   let pendingView:
     | { spaceId: string; viewport: CanvasDocumentV1["viewport"]; persisted: boolean }
     | undefined;
@@ -47,9 +50,15 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
     document.value = projectStructureCanvasDocument(options.snapshot(), viewport ?? undefined);
   }
 
-  async function resolveAndCommitView(id: string, persisted: boolean, currentGeneration: number) {
+  function peekKnownView(id: string, persisted: boolean) {
     if (persisted) canvasViewStateOperations.seed(id, options.initialViewState?.());
-    const cached = persisted ? canvasViewStateOperations.peek(id) : { known: true as const, view: null };
+    const cached = canvasViewStateOperations.peek(id);
+    if (cached.known) return cached;
+    return persisted ? cached : { known: true as const, view: null };
+  }
+
+  async function resolveAndCommitView(id: string, persisted: boolean, currentGeneration: number) {
+    const cached = peekKnownView(id, persisted);
     if (cached.known) {
       commitDocument(id, cached.view);
       return;
@@ -69,9 +78,7 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
     activeSpaceId = id;
     activePersisted = persisted;
     viewReadyForSpaceId = undefined;
-    userMovedInActiveSpace = false;
-    if (persisted) canvasViewStateOperations.seed(id, options.initialViewState?.());
-    const cached = persisted ? canvasViewStateOperations.peek(id) : { known: true as const, view: null };
+    const cached = peekKnownView(id, persisted);
     if (cached.known) {
       commitDocument(id, cached.view);
       return;
@@ -90,13 +97,9 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
   function seedInitialViewState(viewport: CanvasViewport | null | undefined) {
     if (!activePersisted || viewport === undefined) return;
     canvasViewStateOperations.seed(activeSpaceId, viewport);
-    if (viewReadyForSpaceId !== activeSpaceId && !options.loading?.()) {
-      commitDocument(activeSpaceId, viewport);
-      return;
-    }
-    if (viewport && viewReadyForSpaceId === activeSpaceId && !userMovedInActiveSpace) {
-      document.value = projectStructureCanvasDocument(options.snapshot(), viewport);
-    }
+    if (viewReadyForSpaceId === activeSpaceId || options.loading?.()) return;
+    const cached = canvasViewStateOperations.peek(activeSpaceId);
+    if (cached.known) commitDocument(activeSpaceId, cached.view);
   }
 
   async function persist() {
@@ -117,7 +120,7 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
 
   function viewportChanged(viewport: CanvasDocumentV1["viewport"]) {
     if (viewReadyForSpaceId !== activeSpaceId) return;
-    userMovedInActiveSpace = true;
+    canvasViewStateOperations.remember(activeSpaceId, viewport);
     pendingView = {
       spaceId: activeSpaceId,
       viewport,
@@ -147,6 +150,7 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
     document,
     documentChanged,
     documentSpaceId,
+    flushView,
     persist,
     seedInitialViewState,
     start,
