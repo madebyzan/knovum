@@ -13,7 +13,7 @@ export interface SpaceSessionParticipant {
   editorOwner?: { spaceId: string; tabId: string };
 }
 
-export interface SessionCommitScope {
+interface SessionCommitScope {
   spaceIds?: readonly string[];
   tabIds?: readonly string[];
 }

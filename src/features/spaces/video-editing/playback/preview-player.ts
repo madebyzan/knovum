@@ -127,25 +127,24 @@ export function createPreviewPlayer(options: PlayerOptions) {
     publish(true);
   };
 
-  function tick() {
-    handle = undefined;
-    if (!running) return;
-    const project = options.project();
-    if (!project || !scene) {
-      if (clock.playing.value) scheduleTick();
-      return;
-    }
+  function presentFrame(project: VideoEditProject) {
     if (clock.endReached()) {
       halt();
       seek(lastFrameMs(project));
     }
     const playing = clock.playing.value;
     if (playing) sound.pump();
-    if (playing || dirty) {
-      dirty = false;
-      render(project, playing);
-      publish(!playing);
-    }
+    if (!playing && !dirty) return;
+    dirty = false;
+    render(project, playing);
+    publish(!playing);
+  }
+
+  function tick() {
+    handle = undefined;
+    if (!running) return;
+    const project = options.project();
+    if (project && scene) presentFrame(project);
     if (clock.playing.value || dirty) scheduleTick();
   }
 

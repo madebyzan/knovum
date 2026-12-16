@@ -10,6 +10,10 @@ import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor
 import type { CanvasDirectManipulation } from "./canvas-gesture-session";
 import type { CanvasGestureFeedback } from "./canvas-snapping";
 import { collectDragTranslationSets, type CanvasDragTranslation } from "./drag-translation";
+import {
+  createGesturePreviewScheduler,
+  type PendingStructurePreview,
+} from "./gesture-preview-scheduler";
 import type { GroupHandleTransform } from "./group-handle-transform";
 import { createSectionFrameGesture } from "./section-frame-gesture";
 import { captureStructureGesture } from "./structure-gesture-capture";
@@ -44,15 +48,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   let command: StructureGestureCommand | undefined;
   let committing = false;
   let grabOffset: CanvasPoint | undefined;
-  let previewRafId: number | undefined;
-  let pendingMoveDelta: CanvasPoint | undefined;
-  let pendingPreview:
-    | {
-        command: StructureGestureCommand;
-        guides?: CanvasGestureFeedback["guides"];
-        dropDelta?: CanvasPoint;
-      }
-    | undefined;
+  let resizeGesture: ReturnType<typeof createSectionFrameGesture> | undefined;
 
   function applyFeedback(guides: CanvasGestureFeedback["guides"] | undefined) {
     if (guides === undefined) return;
@@ -63,11 +59,9 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     feedback.value = { guides };
   }
 
-  function applyPreview(next: NonNullable<typeof pendingPreview>) {
+  function applyPreview(next: PendingStructurePreview) {
     if (!active) return;
     if (next.command.kind === "structure.move") {
-      // Zero-rebuild translation path: publish only (dx, dy) so scene projections, RBush spatial
-      // indexes, and overview tiles never rebuild mid-drag.
       dragTranslation.value = {
         structureNodeIds: active.movingStructureIds,
         nodeIds: active.movingNodeIds,
@@ -99,40 +93,10 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     });
   }
 
-  function cancelPendingPreview() {
-    if (previewRafId !== undefined) {
-      cancelAnimationFrame(previewRafId);
-      previewRafId = undefined;
-    }
-    pendingMoveDelta = undefined;
-    pendingPreview = undefined;
-  }
-
-  function flushPendingPreview() {
-    if (previewRafId !== undefined) {
-      cancelAnimationFrame(previewRafId);
-      previewRafId = undefined;
-    }
-    const moveDelta = pendingMoveDelta;
-    pendingMoveDelta = undefined;
-    const next = pendingPreview;
-    pendingPreview = undefined;
-    if (moveDelta) resolveMoveDelta(moveDelta);
-    else if (next) applyPreview(next);
-  }
-
-  function ensurePreviewRaf() {
-    if (previewRafId !== undefined) return;
-    previewRafId = requestAnimationFrame(() => {
-      previewRafId = undefined;
-      const moveDelta = pendingMoveDelta;
-      pendingMoveDelta = undefined;
-      const latest = pendingPreview;
-      pendingPreview = undefined;
-      if (moveDelta) resolveMoveDelta(moveDelta);
-      else if (latest) applyPreview(latest);
-    });
-  }
+  const scheduler = createGesturePreviewScheduler({
+    onMoveDelta: resolveMoveDelta,
+    onPreview: applyPreview,
+  });
 
   function schedulePreview(
     next: StructureGestureCommand,
@@ -140,8 +104,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   ) {
     if (!active) return;
     command = next;
-    pendingPreview = { command: next, ...extras };
-    ensurePreviewRaf();
+    scheduler.schedulePreview({ command: next, ...extras });
   }
 
   function capture(
@@ -179,17 +142,13 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   function movePointerTo(worldPoint: CanvasPoint) {
     if (!active || !grabOffset) return;
     const delta = { x: worldPoint.x - grabOffset.x, y: worldPoint.y - grabOffset.y };
-    // Apply the first translation frame immediately for zero-latency takeoff, then coalesce
-    // snapping and preview updates strictly to once per VSync (single trailing-edge rAF).
-    if (dragTranslation.value === undefined && previewRafId === undefined) {
+    if (dragTranslation.value === undefined && !scheduler.isScheduled()) {
       resolveMoveDelta(delta);
       return;
     }
-    pendingMoveDelta = delta;
-    ensurePreviewRaf();
+    scheduler.scheduleMove(delta);
   }
 
-  let resizeGesture: ReturnType<typeof createSectionFrameGesture> | undefined;
   function beginResize(
     structureNodeId: string,
     corner: SectionResizeCorner,
@@ -200,7 +159,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     const layout = active?.snapshot.layouts.find(
       (candidate) => candidate.structureNodeId === structureNodeId,
     );
-    if (active)
+    if (active) {
       resizeGesture = createSectionFrameGesture({
         id: structureNodeId,
         corner,
@@ -209,6 +168,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
         origin,
         frame: options.bounds().get(structureNodeId)!,
       });
+    }
   }
 
   function resize() {
@@ -220,18 +180,19 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   }
 
   function transform(input: GroupHandleTransform) {
-    if (active)
+    if (active) {
       schedulePreview({
         kind: "structure.transform",
         rootIds: active.roots,
         ...input,
         translation: { x: 0, y: 0 },
       });
+    }
   }
 
   async function finish() {
     if (!active) return;
-    flushPendingPreview();
+    scheduler.flush();
     const finished = active;
     const final = command;
     const resizing = resizeGesture;
@@ -257,8 +218,6 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
       finished.target?.position(finished.origin);
       throw error;
     } finally {
-      // Clear dragTranslation synchronously in the same microtask as the committed snapshot so
-      // Vue renders the new positions once—never a `+2Δ` double-offset frame before settling.
       resizing?.settle(options.snapshot());
       committing = false;
       clear();
@@ -266,7 +225,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   }
 
   function clear() {
-    cancelPendingPreview();
+    scheduler.cancel();
     command = undefined;
     grabOffset = undefined;
     dragTranslation.value = undefined;

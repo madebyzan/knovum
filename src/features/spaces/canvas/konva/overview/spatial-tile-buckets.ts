@@ -20,7 +20,7 @@ export interface TileOverviewBucket {
   nodes: OverviewTileNode[];
 }
 
-export interface WorldTileBucket {
+interface WorldTileBucket {
   tileX: number;
   tileY: number;
   nodes: readonly CanvasSceneNode[];

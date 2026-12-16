@@ -21,22 +21,30 @@ export function useConversationSpaceRestoration(input: ConversationSpaceRestorat
     return generation === requested && input.spaceId.value === spaceId;
   }
 
+  async function runRestoreSteps(
+    requested: number,
+    spaceId: string | undefined,
+    restoredFromCache: boolean,
+  ) {
+    await input.restoreDraft(spaceId);
+    if (!isCurrent(requested, spaceId)) return;
+    await input.refresh();
+    if (!isCurrent(requested, spaceId)) return;
+    if (restoredFromCache && input.syncSelected) {
+      await input.syncSelected();
+      if (!isCurrent(requested, spaceId)) return;
+    }
+    if (spaceId) await input.restoreTask(spaceId);
+    if (isCurrent(requested, spaceId)) error.value = undefined;
+  }
+
   async function restoreSpace(spaceId: string | undefined) {
     const requested = ++generation;
     const restoredFromCache = Boolean(spaceId && input.restoreCachedSpace?.(spaceId));
     if (!restoredFromCache) input.reset();
     error.value = undefined;
     try {
-      await input.restoreDraft(spaceId);
-      if (!isCurrent(requested, spaceId)) return;
-      await input.refresh();
-      if (!isCurrent(requested, spaceId)) return;
-      if (restoredFromCache && input.syncSelected) {
-        await input.syncSelected();
-        if (!isCurrent(requested, spaceId)) return;
-      }
-      if (spaceId) await input.restoreTask(spaceId);
-      if (isCurrent(requested, spaceId)) error.value = undefined;
+      await runRestoreSteps(requested, spaceId, restoredFromCache);
     } catch (cause) {
       if (isCurrent(requested, spaceId)) error.value = getErrorMessage(cause);
     }

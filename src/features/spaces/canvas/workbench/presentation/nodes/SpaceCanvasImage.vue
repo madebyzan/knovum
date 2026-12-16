@@ -47,7 +47,8 @@ const canvas = useTemplateRef<HTMLCanvasElement>("canvas");
 const size = shallowRef<ImageCanvasSize>({ width: 1, height: 1, pixelRatio: 1 });
 const source = computed(() => {
   if (!props.data.sourceRevision) return undefined;
-  const isNative = props.data.assetPath && isBrowserNativeImage(props.data.fileName ?? props.data.assetPath);
+  const isNative =
+    props.data.assetPath && isBrowserNativeImage(props.data.fileName ?? props.data.assetPath);
   const usePreview = rendersNativeImage.value && Boolean(props.data.previewPath) && zoom.value <= 1.25;
   const candidate = usePreview
     ? props.data.previewPath
@@ -125,8 +126,9 @@ const removal = useImageRemovalStrokes({
   redraw: draw,
 });
 const quantizedPixelRatio = computed(() => {
-  const maxRatio = clamp(Math.ceil((window.devicePixelRatio || 1) * 3), 4, 6);
-  return clamp(Math.round((window.devicePixelRatio || 1) * zoom.value * 4) / 4, 0.25, maxRatio);
+  const dpr = globalThis.devicePixelRatio || 1;
+  const maxRatio = clamp(Math.ceil(dpr * 3), 4, 6);
+  return clamp(Math.round(dpr * zoom.value * 4) / 4, 0.25, maxRatio);
 });
 useResizeObserver(container, ([entry]) => {
   const box = entry?.contentRect;
@@ -183,8 +185,7 @@ const commentsOverlayActive = computed(
   () =>
     !cropping.value &&
     !removing.value &&
-    ((props.interactive && commentSession.activeNodeId === props.id) ||
-      (props.data.comments?.length ?? 0) > 0),
+    ((props.interactive && commentSession.activeNodeId === props.id) || (props.data.comments?.length ?? 0) > 0),
 );
 const workOverlayActive = computed(
   () =>

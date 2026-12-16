@@ -1,7 +1,6 @@
 import Konva from "konva";
 
 import type { CanvasPalette } from "../../host/use-canvas-palette";
-import { canvasOverviewLabelled, createCanvasOverviewNode } from "./nodes";
 import {
   bucketSignature,
   groupOverviewNodesByTile,
@@ -12,18 +11,18 @@ import {
   type OverviewTileNode,
   type TileOverviewBucket,
 } from "./spatial-tile-buckets";
+import {
+  prepareScratchLayer,
+  rasterizeOverviewTile,
+  resolveTilePixelEdge,
+} from "./spatial-tile-rasterizer";
 
 const MAX_CACHED_TILES = 36;
-/** 1024px edge = 4 MB RGBA max per tile (4x leaner than 2048px, still crisp at <=1.25x zoom). */
-const MAX_TILE_PIXEL_EDGE = 1024;
-const MIN_TILE_PIXEL_EDGE = 128;
-/** Hard 64 MB RGBA total backing-store budget across all visible tiles to prevent WKWebView canvas OOM. */
-const MAX_TOTAL_TILE_PIXELS = 16_777_216;
 
 export { OVERVIEW_TILE_NODE_THRESHOLD, OVERVIEW_TILE_WORLD_SIZE, quantizeOverviewTileZoom };
 export type { OverviewTileNode, TileOverviewBucket };
 
-export interface TileOverviewSyncOutcome {
+interface TileOverviewSyncOutcome {
   images: readonly Konva.Image[];
   /** True when `maxBakes` deferred one or more new/dirty tiles to a subsequent animation frame. */
   pendingBakes: boolean;
@@ -41,6 +40,14 @@ interface CachedTile {
   konvaImage: Konva.Image;
 }
 
+interface CreateTileInput {
+  bucket: TileOverviewBucket;
+  palette: CanvasPalette;
+  zoomBucket: number;
+  pixelEdge: number;
+  signature: string;
+}
+
 function coordKeyOf(tileX: number, tileY: number): string {
   return `${tileX}:${tileY}`;
 }
@@ -49,13 +56,6 @@ function releaseTile(tile: CachedTile) {
   tile.konvaImage.destroy();
   tile.canvas.width = 0;
   tile.canvas.height = 0;
-}
-
-function resolveTilePixelEdge(zoomBucket: number, visibleTileCount: number): number {
-  const dpr = typeof window === "undefined" ? 1 : Math.min(window.devicePixelRatio || 1, 2);
-  const desired = Math.round(OVERVIEW_TILE_WORLD_SIZE * zoomBucket * dpr);
-  const budgetEdge = Math.floor(Math.sqrt(MAX_TOTAL_TILE_PIXELS / Math.max(1, visibleTileCount)));
-  return Math.max(MIN_TILE_PIXEL_EDGE, Math.min(MAX_TILE_PIXEL_EDGE, desired, budgetEdge));
 }
 
 /**
@@ -124,6 +124,18 @@ export class SpatialOverviewTileCache {
     return best;
   }
 
+  private attachFallback(
+    key: string,
+    bucket: TileOverviewBucket,
+    fallbackKeys: Set<string>,
+    orderedResult: Map<string, Konva.Image>,
+  ) {
+    const fallback = this.findStaleZoomFallback(coordKeyOf(bucket.tileX, bucket.tileY));
+    if (!fallback) return;
+    fallbackKeys.add(fallback.key);
+    orderedResult.set(key, fallback.konvaImage);
+  }
+
   private reconcileBuckets(
     buckets: ReadonlyMap<string, TileOverviewBucket>,
     palette: CanvasPalette,
@@ -152,32 +164,19 @@ export class SpatialOverviewTileCache {
       }
     }
 
-    // Evict inactive tiles before allocating new ones so we stay within WKWebView's canvas budget.
     this.evictOverflow(activeKeys);
 
     let bakesUsed = 0;
     let pendingBakes = false;
 
-    // Pass 1: Prioritize uncreated visible tiles so blank regions fill in immediately and never
-    // starve behind async bitmap updates on already-visible tiles.
     for (const item of uncreated) {
-      if (bakesUsed >= maxBakes) {
-        pendingBakes = true;
-        const fallback = this.findStaleZoomFallback(coordKeyOf(item.bucket.tileX, item.bucket.tileY));
-        if (fallback) {
-          fallbackKeys.add(fallback.key);
-          orderedResult.set(item.key, fallback.konvaImage);
-        }
-        continue;
-      }
-      const created = this.createTile(item.bucket, palette, zoomBucket, pixelEdge, item.signature);
+      const created =
+        bakesUsed < maxBakes
+          ? this.createTile({ bucket: item.bucket, palette, zoomBucket, pixelEdge, signature: item.signature })
+          : undefined;
       if (!created) {
         pendingBakes = true;
-        const fallback = this.findStaleZoomFallback(coordKeyOf(item.bucket.tileX, item.bucket.tileY));
-        if (fallback) {
-          fallbackKeys.add(fallback.key);
-          orderedResult.set(item.key, fallback.konvaImage);
-        }
+        this.attachFallback(item.key, item.bucket, fallbackKeys, orderedResult);
         continue;
       }
       this.tiles.set(created.key, created);
@@ -185,13 +184,22 @@ export class SpatialOverviewTileCache {
       bakesUsed += 1;
     }
 
-    // Pass 2: Re-bake dirty existing tiles with any remaining budget.
     for (const item of dirtyExisting) {
       if (bakesUsed >= maxBakes) {
         pendingBakes = true;
         continue;
       }
-      if (this.rasterizeTile(item.tile.canvas, item.bucket, palette, zoomBucket, pixelEdge)) {
+      const scratchLayer = (this.scratchLayer = prepareScratchLayer(this.scratchLayer, pixelEdge));
+      if (
+        rasterizeOverviewTile({
+          canvas: item.tile.canvas,
+          scratchLayer,
+          bucket: item.bucket,
+          palette,
+          zoomBucket,
+          pixelEdge,
+        })
+      ) {
         item.tile.pixelEdge = pixelEdge;
         item.tile.signature = item.signature;
         bakesUsed += 1;
@@ -211,16 +219,12 @@ export class SpatialOverviewTileCache {
     return { images: activeImages, pendingBakes };
   }
 
-  private createTile(
-    bucket: TileOverviewBucket,
-    palette: CanvasPalette,
-    zoomBucket: number,
-    pixelEdge: number,
-    signature: string,
-  ): CachedTile | undefined {
+  private createTile(input: CreateTileInput): CachedTile | undefined {
+    const { bucket, palette, zoomBucket, pixelEdge, signature } = input;
     const key = tileCacheKey(zoomBucket, bucket.tileX, bucket.tileY);
     const canvas = document.createElement("canvas");
-    if (!this.rasterizeTile(canvas, bucket, palette, zoomBucket, pixelEdge)) {
+    const scratchLayer = (this.scratchLayer = prepareScratchLayer(this.scratchLayer, pixelEdge));
+    if (!rasterizeOverviewTile({ canvas, scratchLayer, bucket, palette, zoomBucket, pixelEdge })) {
       canvas.width = 0;
       canvas.height = 0;
       return undefined;
@@ -253,68 +257,5 @@ export class SpatialOverviewTileCache {
       releaseTile(tile);
       this.tiles.delete(key);
     }
-  }
-
-  private acquireScratchLayer(pixelEdge: number): Konva.Layer {
-    const layer = this.scratchLayer ?? new Konva.Layer({ listening: false });
-    this.scratchLayer = layer;
-    layer.destroyChildren();
-    const sceneCanvas = layer.getCanvas();
-    sceneCanvas.setPixelRatio(1);
-    if (sceneCanvas.width !== pixelEdge || sceneCanvas.height !== pixelEdge) {
-      sceneCanvas.setSize(pixelEdge, pixelEdge);
-    }
-    return layer;
-  }
-
-  private rasterizeTile(
-    canvas: HTMLCanvasElement,
-    bucket: TileOverviewBucket,
-    palette: CanvasPalette,
-    zoomBucket: number,
-    pixelEdge: number,
-  ): boolean {
-    const scale = pixelEdge / OVERVIEW_TILE_WORLD_SIZE;
-    if (canvas.width !== pixelEdge || canvas.height !== pixelEdge) {
-      canvas.width = pixelEdge;
-      canvas.height = pixelEdge;
-    }
-    const context = canvas.getContext("2d");
-    if (!context) return false;
-    context.clearRect(0, 0, pixelEdge, pixelEdge);
-
-    const scratchLayer = this.acquireScratchLayer(pixelEdge);
-    const group = new Konva.Group({
-      x: -bucket.tileX * OVERVIEW_TILE_WORLD_SIZE * scale,
-      y: -bucket.tileY * OVERVIEW_TILE_WORLD_SIZE * scale,
-      scaleX: scale,
-      scaleY: scale,
-      listening: false,
-    });
-    for (const { sceneNode, image, opacity, placeholder } of bucket.nodes) {
-      const { frame } = sceneNode.layout;
-      const nodeGroup = new Konva.Group({
-        x: frame.x,
-        y: frame.y,
-        rotation: frame.rotation,
-        opacity,
-        listening: false,
-      });
-      nodeGroup.add(
-        createCanvasOverviewNode({
-          sceneNode,
-          palette,
-          labelled: canvasOverviewLabelled(sceneNode, zoomBucket),
-          placeholder: Boolean(placeholder),
-          ...(image ? { image } : {}),
-        }),
-      );
-      group.add(nodeGroup);
-    }
-    scratchLayer.add(group);
-    scratchLayer.drawScene();
-    context.drawImage(scratchLayer.getNativeCanvasElement(), 0, 0);
-    scratchLayer.destroyChildren();
-    return true;
   }
 }

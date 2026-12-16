@@ -1,0 +1,83 @@
+import Konva from "konva";
+
+import type { CanvasPalette } from "../../host/use-canvas-palette";
+import { canvasOverviewLabelled, createCanvasOverviewNode } from "./nodes";
+import { OVERVIEW_TILE_WORLD_SIZE, type TileOverviewBucket } from "./spatial-tile-buckets";
+
+/** 1024px edge = 4 MB RGBA max per tile (4x leaner than 2048px, still crisp at <=1.25x zoom). */
+const MAX_TILE_PIXEL_EDGE = 1024;
+const MIN_TILE_PIXEL_EDGE = 128;
+/** Hard 64 MB RGBA total backing-store budget across all visible tiles to prevent WKWebView canvas OOM. */
+const MAX_TOTAL_TILE_PIXELS = 16_777_216;
+
+interface RasterizeTileParams {
+  canvas: HTMLCanvasElement;
+  scratchLayer: Konva.Layer;
+  bucket: TileOverviewBucket;
+  palette: CanvasPalette;
+  zoomBucket: number;
+  pixelEdge: number;
+}
+
+export function resolveTilePixelEdge(zoomBucket: number, visibleTileCount: number): number {
+  const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
+  const desired = Math.round(OVERVIEW_TILE_WORLD_SIZE * zoomBucket * dpr);
+  const budgetEdge = Math.floor(Math.sqrt(MAX_TOTAL_TILE_PIXELS / Math.max(1, visibleTileCount)));
+  return Math.max(MIN_TILE_PIXEL_EDGE, Math.min(MAX_TILE_PIXEL_EDGE, desired, budgetEdge));
+}
+
+export function prepareScratchLayer(existing: Konva.Layer | undefined, pixelEdge: number): Konva.Layer {
+  const layer = existing ?? new Konva.Layer({ listening: false });
+  layer.destroyChildren();
+  const sceneCanvas = layer.getCanvas();
+  sceneCanvas.setPixelRatio(1);
+  if (sceneCanvas.width !== pixelEdge || sceneCanvas.height !== pixelEdge) {
+    sceneCanvas.setSize(pixelEdge, pixelEdge);
+  }
+  return layer;
+}
+
+export function rasterizeOverviewTile(params: RasterizeTileParams): boolean {
+  const { canvas, scratchLayer, bucket, palette, zoomBucket, pixelEdge } = params;
+  const scale = pixelEdge / OVERVIEW_TILE_WORLD_SIZE;
+  if (canvas.width !== pixelEdge || canvas.height !== pixelEdge) {
+    canvas.width = pixelEdge;
+    canvas.height = pixelEdge;
+  }
+  const context = canvas.getContext("2d");
+  if (!context) return false;
+  context.clearRect(0, 0, pixelEdge, pixelEdge);
+
+  const group = new Konva.Group({
+    x: -bucket.tileX * OVERVIEW_TILE_WORLD_SIZE * scale,
+    y: -bucket.tileY * OVERVIEW_TILE_WORLD_SIZE * scale,
+    scaleX: scale,
+    scaleY: scale,
+    listening: false,
+  });
+  for (const { sceneNode, image, opacity, placeholder } of bucket.nodes) {
+    const { frame } = sceneNode.layout;
+    const nodeGroup = new Konva.Group({
+      x: frame.x,
+      y: frame.y,
+      rotation: frame.rotation,
+      opacity,
+      listening: false,
+    });
+    nodeGroup.add(
+      createCanvasOverviewNode({
+        sceneNode,
+        palette,
+        labelled: canvasOverviewLabelled(sceneNode, zoomBucket),
+        placeholder: Boolean(placeholder),
+        ...(image ? { image } : {}),
+      }),
+    );
+    group.add(nodeGroup);
+  }
+  scratchLayer.add(group);
+  scratchLayer.drawScene();
+  context.drawImage(scratchLayer.getNativeCanvasElement(), 0, 0);
+  scratchLayer.destroyChildren();
+  return true;
+}

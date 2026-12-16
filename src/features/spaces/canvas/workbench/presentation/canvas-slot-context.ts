@@ -3,7 +3,7 @@ import { computed, inject, provide, type ComputedRef, type InjectionKey } from "
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../../session/space-store";
 
-export interface CanvasSlotContext {
+interface CanvasSlotContext {
   spaceId: ComputedRef<string>;
   active: ComputedRef<boolean>;
   nodeById: ComputedRef<ReadonlyMap<string, SpaceCanvasNode>>;

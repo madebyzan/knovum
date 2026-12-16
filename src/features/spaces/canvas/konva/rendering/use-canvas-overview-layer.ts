@@ -4,29 +4,19 @@ import { computed, onScopeDispose, toValue, watch, type MaybeRefOrGetter } from 
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasDragTranslation } from "../interaction/drag-translation";
-import { canvasOverviewImageSource, CONTENT_IMAGE_EDGE, OVERVIEW_IMAGE_EDGE } from "../overview/assets";
-import { canvasOverviewLabelled } from "../overview/nodes";
-import {
-  buildSceneTileIndex,
-  buildVisibleSceneTileBuckets,
-  OVERVIEW_TILE_NODE_THRESHOLD,
-  type OverviewTileNode,
-} from "../overview/spatial-tile-buckets";
+import { CONTENT_IMAGE_EDGE, OVERVIEW_IMAGE_EDGE } from "../overview/assets";
+import { buildSceneTileIndex, OVERVIEW_TILE_NODE_THRESHOLD } from "../overview/spatial-tile-buckets";
 import { SpatialOverviewTileCache } from "../overview/spatial-tile-cache";
 import type { CanvasScene, CanvasSceneNode } from "../scene/canvas-scene";
 import { showsNodeContent } from "../scene/content-legibility";
-import { canvasFocusNodeOpacity } from "../scene/focus-dimming";
 import { createOverviewBitmapRegistry } from "./overview-bitmap-registry";
+import { createOverviewGroupPool, syncOverviewLayerChildren } from "./overview-group-pool";
 import {
-  createOverviewGroupPool,
-  syncOverviewLayerChildren,
-  type OverviewDrawing,
-} from "./overview-group-pool";
-
-/** Caps synchronous offscreen tile bakes per animation frame while the user is actively panning. */
-const PAN_MAX_TILE_BAKES_PER_FRAME = 2;
-/** Caps synchronous tile bakes per frame on initial/settled renders (tiles are <=1024px, fast to bake). */
-const SETTLED_MAX_TILE_BAKES_PER_FRAME = 6;
+  applyOverviewDragLayerOffsets,
+  partitionOverviewNodes,
+  reconcileOverviewTiles,
+  resetOverviewLayer,
+} from "./overview-layer-sync";
 
 interface CanvasOverviewLayerOptions {
   spaceId?: MaybeRefOrGetter<string | undefined>;
@@ -50,12 +40,9 @@ interface CanvasOverviewLayerOptions {
  * Draws the visible nodes that do not mount their content as their overview, on one Konva layer.
  *
  * Large scenes (`>= OVERVIEW_TILE_NODE_THRESHOLD`) bake static nodes into memory-budgeted
- * `1024x1024` world-space tiles via `SpatialOverviewTileCache`, pausing new overview image
- * decodes and time-slicing tile bakes while actively panning so moving into dense clusters
- * never stalls.
- *
- * Switching `spaceId` synchronously purges all tile caches, group pools, bitmaps, and attached
- * Konva children so zero pixels from an outgoing Space can ever bleed into the incoming Space.
+ * `1024x1024` world-space tiles via `SpatialOverviewTileCache`. Switching `spaceId` synchronously
+ * purges all tile caches, group pools, bitmaps, and attached Konva children so zero pixels from an
+ * outgoing Space can ever bleed into the incoming Space.
  */
 export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   const groupPool = createOverviewGroupPool();
@@ -70,9 +57,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   let lastWholeSceneMoving = false;
   let bakeContinuationFrame: number | undefined;
 
-  function isRenderingPaused(): boolean {
-    return options.renderingEnabled !== undefined && !toValue(options.renderingEnabled);
-  }
+  const isRenderingPaused = () => options.renderingEnabled !== undefined && !toValue(options.renderingEnabled);
 
   const bitmaps = createOverviewBitmapRegistry({
     isPanning: () => Boolean(toValue(options.panning)),
@@ -115,113 +100,9 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     groupPool.prune(empty);
     dragGroupPool.prune(empty);
     bitmaps.prune(empty);
-    const layer = toValue(options.layer);
-    if (layer) {
-      layer.position({ x: 0, y: 0 });
-      syncOverviewLayerChildren(layer, []);
-      layer.drawScene();
-    }
-    const drag = options.dragLayer ? toValue(options.dragLayer) : undefined;
-    if (drag) {
-      drag.position({ x: 0, y: 0 });
-      syncOverviewLayerChildren(drag, []);
-      drag.drawScene();
-    }
+    resetOverviewLayer(toValue(options.layer));
+    resetOverviewLayer(options.dragLayer ? toValue(options.dragLayer) : undefined);
     dirtyWhilePaused = isRenderingPaused();
-  }
-
-  function drawingOf(
-    sceneNode: CanvasSceneNode,
-    previews: ReadonlyMap<string, CanvasNodeLayoutV1>,
-  ): OverviewDrawing {
-    const layout = previews.get(sceneNode.node.id) ?? sceneNode.layout;
-    const drawn = layout === sceneNode.layout ? sceneNode : { ...sceneNode, layout };
-    return {
-      sceneNode: drawn,
-      palette: toValue(options.palette),
-      labelled: canvasOverviewLabelled(drawn, toValue(options.zoom)),
-      placeholder: false,
-      source: canvasOverviewImageSource(sceneNode),
-    };
-  }
-
-  function reconcileTiles(params: {
-    useTiles: boolean;
-    nodes: readonly CanvasSceneNode[];
-    tileNodes: readonly OverviewTileNode[];
-    activeIds: Set<string>;
-    activeGroupIds: ReadonlySet<string>;
-    excludedDragIds: ReadonlySet<string> | undefined;
-    allowDecode: boolean;
-    atomicTransition: boolean;
-    maxEdge: number;
-    domRequiredIds: ReadonlySet<string> | undefined;
-  }): readonly Konva.Image[] {
-    if (!params.useTiles) {
-      cancelBakeContinuation();
-      tileCache.clear();
-      return [];
-    }
-    const palette = toValue(options.palette);
-    const zoom = toValue(options.zoom);
-    const maxBakes = params.atomicTransition
-      ? Number.POSITIVE_INFINITY
-      : params.allowDecode
-        ? SETTLED_MAX_TILE_BAKES_PER_FRAME
-        : PAN_MAX_TILE_BAKES_PER_FRAME;
-    const tileIndex = sceneTileIndex.value;
-    const excludedIds = new Set([...(toValue(options.contentNodeIds) ?? []), ...params.activeGroupIds]);
-    if (params.excludedDragIds) {
-      for (const id of params.excludedDragIds) excludedIds.add(id);
-    }
-    const outcome = tileIndex
-      ? tileCache.syncTileBuckets(
-          buildVisibleSceneTileBuckets({
-            visibleNodes: params.nodes,
-            tileIndex,
-            excludedIds,
-            placeholder: false,
-            domRequiredIds: params.domRequiredIds,
-            focusIds: toValue(options.focusNodeIds),
-            selectedIds: toValue(options.selectedNodeIds),
-            activeIds: params.activeIds,
-            resolveImage: (nodeId, source) =>
-              bitmaps.resolve(nodeId, source, { allowDecode: params.allowDecode, maxEdge: params.maxEdge }),
-          }),
-          palette,
-          zoom,
-          maxBakes,
-        )
-      : tileCache.sync(params.tileNodes, palette, zoom, maxBakes);
-    if (outcome.pendingBakes) scheduleBakeContinuation();
-    else cancelBakeContinuation();
-    return outcome.images;
-  }
-
-  function applyDragLayerOffsets(translation: CanvasDragTranslation | undefined, draw = true) {
-    const overview = toValue(options.layer);
-    const drag = options.dragLayer ? toValue(options.dragLayer) : undefined;
-    const totalSceneNodes = options.scene
-      ? toValue(options.scene).nodes.length
-      : toValue(options.nodes).length;
-    const wholeSceneMoving =
-      translation !== undefined && totalSceneNodes > 0 && translation.nodeIds.size >= totalSceneNodes;
-    if (overview) {
-      const targetX = wholeSceneMoving ? translation.dx : 0;
-      const targetY = wholeSceneMoving ? translation.dy : 0;
-      if (overview.x() !== targetX || overview.y() !== targetY) {
-        overview.position({ x: targetX, y: targetY });
-        if (draw) overview.drawScene();
-      }
-    }
-    if (drag) {
-      const targetX = translation && !wholeSceneMoving ? translation.dx : 0;
-      const targetY = translation && !wholeSceneMoving ? translation.dy : 0;
-      if (drag.x() !== targetX || drag.y() !== targetY) {
-        drag.position({ x: targetX, y: targetY });
-        if (draw) drag.drawScene();
-      }
-    }
   }
 
   function update(layer: Konva.Layer, forceSceneDraw = false) {
@@ -231,13 +112,11 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       return;
     }
     dirtyWhilePaused = false;
-    const previews = options.layoutPreviewByNodeId();
     const focusIds = toValue(options.focusNodeIds);
     const selectedIds = toValue(options.selectedNodeIds);
-    const domRequiredIds = options.domRequiredIds ? toValue(options.domRequiredIds) : undefined;
+    const palette = toValue(options.palette);
     const zoom = toValue(options.zoom);
-    const showsContent = showsNodeContent(zoom);
-    const maxEdge = showsContent ? CONTENT_IMAGE_EDGE : OVERVIEW_IMAGE_EDGE;
+    const maxEdge = showsNodeContent(zoom) ? CONTENT_IMAGE_EDGE : OVERVIEW_IMAGE_EDGE;
     const nodes = toValue(options.nodes);
     const allowDecode = !toValue(options.panning);
     const totalSceneNodes = options.scene ? toValue(options.scene).nodes.length : nodes.length;
@@ -251,74 +130,62 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
         ? translation.nodeIds
         : undefined;
 
-    const activeIds = new Set<string>();
-    const tileNodes: OverviewTileNode[] = [];
-    const dynamicGroups: Konva.Group[] = [];
-    const activeGroupIds = new Set<string>();
-    const liftedGroups: Konva.Group[] = [];
-    const liftedGroupIds = new Set<string>();
+    const partitioned = partitionOverviewNodes({
+      nodes,
+      previews: options.layoutPreviewByNodeId(),
+      focusIds,
+      selectedIds,
+      palette,
+      zoom,
+      useTiles,
+      hasSceneTileIndex: Boolean(sceneTileIndex.value),
+      liftedDragIds,
+      allowDecode,
+      maxEdge,
+      groupPool,
+      dragGroupPool,
+      bitmaps,
+    });
 
-    for (const sceneNode of nodes) {
-      const nodeId = sceneNode.node.id;
-      const opacity = canvasFocusNodeOpacity(nodeId, focusIds, selectedIds);
-
-      if (liftedDragIds?.has(nodeId)) {
-        activeIds.add(nodeId);
-        const drawing = drawingOf(sceneNode, previews);
-        const image = bitmaps.resolve(nodeId, drawing.source, { allowDecode, maxEdge });
-        const { frame } = drawing.sceneNode.layout;
-        const group = dragGroupPool.sync(nodeId, drawing, image);
-        group.setAttrs({ x: frame.x, y: frame.y, rotation: frame.rotation, opacity });
-        liftedGroups.push(group);
-        liftedGroupIds.add(nodeId);
-        continue;
-      }
-
-      const isDynamic = !useTiles || previews.has(nodeId) || (focusIds.size > 0 && opacity === 1);
-      if (!isDynamic) {
-        if (!sceneTileIndex.value) {
-          activeIds.add(nodeId);
-          const image = bitmaps.resolve(nodeId, canvasOverviewImageSource(sceneNode), {
-            allowDecode,
-            maxEdge,
-          });
-          tileNodes.push({ sceneNode, image, opacity, placeholder: false });
-        }
-        continue;
-      }
-      activeIds.add(nodeId);
-      const drawing = drawingOf(sceneNode, previews);
-      const image = bitmaps.resolve(nodeId, drawing.source, { allowDecode, maxEdge });
-      const { frame } = drawing.sceneNode.layout;
-      const group = groupPool.sync(nodeId, drawing, image);
-      group.setAttrs({ x: frame.x, y: frame.y, rotation: frame.rotation, opacity });
-      dynamicGroups.push(group);
-      activeGroupIds.add(nodeId);
-    }
-
-    // Treat both lifted-subset drag transitions AND whole-scene (`Cmd+A`) drag transitions as
-    // atomic so drop settlement bakes all visible tiles synchronously before painting.
     const dragTransition = liftedDragIds !== lastLiftedDragIds || wholeSceneMoving !== lastWholeSceneMoving;
     lastLiftedDragIds = liftedDragIds;
     lastWholeSceneMoving = wholeSceneMoving;
-    const tileImages = reconcileTiles({
-      useTiles,
-      nodes,
-      tileNodes,
-      activeIds,
-      activeGroupIds,
-      excludedDragIds: liftedDragIds,
-      allowDecode,
-      atomicTransition: dragTransition,
-      maxEdge,
-      domRequiredIds,
-    });
-    groupPool.prune(activeGroupIds);
-    dragGroupPool.prune(liftedGroupIds);
-    bitmaps.prune(activeIds);
-    syncOverviewLayerChildren(layer, [...tileImages, ...dynamicGroups]);
-    if (drag) syncOverviewLayerChildren(drag, liftedGroups);
-    applyDragLayerOffsets(translation, false);
+
+    let tileImages: readonly Konva.Image[] = [];
+    if (!useTiles) {
+      cancelBakeContinuation();
+      tileCache.clear();
+    } else {
+      const outcome = reconcileOverviewTiles({
+        tileCache,
+        sceneTileIndex: sceneTileIndex.value,
+        bitmaps,
+        nodes,
+        tileNodes: partitioned.tileNodes,
+        activeIds: partitioned.activeIds,
+        activeGroupIds: partitioned.activeGroupIds,
+        contentNodeIds: options.contentNodeIds ? toValue(options.contentNodeIds) : undefined,
+        excludedDragIds: liftedDragIds,
+        domRequiredIds: options.domRequiredIds ? toValue(options.domRequiredIds) : undefined,
+        focusIds,
+        selectedIds,
+        palette,
+        zoom,
+        allowDecode,
+        atomicTransition: dragTransition,
+        maxEdge,
+      });
+      if (outcome.pendingBakes) scheduleBakeContinuation();
+      else cancelBakeContinuation();
+      tileImages = outcome.images;
+    }
+
+    groupPool.prune(partitioned.activeGroupIds);
+    dragGroupPool.prune(partitioned.liftedGroupIds);
+    bitmaps.prune(partitioned.activeIds);
+    syncOverviewLayerChildren(layer, [...tileImages, ...partitioned.dynamicGroups]);
+    if (drag) syncOverviewLayerChildren(drag, partitioned.liftedGroups);
+    applyOverviewDragLayerOffsets({ overview: layer, drag, translation, totalSceneNodes, draw: false });
     if (forceSceneDraw || dragTransition || translation !== undefined) {
       layer.drawScene();
       drag?.drawScene();
@@ -341,7 +208,6 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     [
       () => toValue(options.layer),
       () => (options.dragLayer ? toValue(options.dragLayer) : undefined),
-      // Only re-sync lifted/whole-scene drag state when the moving ID set changes (start/end of drag), never per (dx, dy) frame.
       () => (options.dragTranslation ? toValue(options.dragTranslation)?.nodeIds : undefined),
       () => toValue(options.nodes),
       () => (options.scene ? toValue(options.scene) : undefined),
@@ -355,7 +221,6 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       () => toValue(options.palette),
       () => toValue(options.zoom),
       () => toValue(options.focusNodeIds),
-      // `selectedNodeIds` only affects overview opacity while Focus Mode is active.
       () => (toValue(options.focusNodeIds).size > 0 ? toValue(options.selectedNodeIds) : undefined),
     ],
     ([layer]) => layer && update(layer),
@@ -364,10 +229,15 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   watch(
     () => (options.dragTranslation ? toValue(options.dragTranslation) : undefined),
     (translation) => {
-      // Only apply live drag offsets synchronously while moving. On drop (`undefined`), let
-      // `update(layer)` in `flush: "post"` reset layer offsets atomically with the new scene/tiles
-      // so neither overviewLayer nor dragLayer can snap back to pre-drag coordinates for 1 frame.
-      if (translation !== undefined) applyDragLayerOffsets(translation, true);
+      if (translation === undefined) return;
+      const totalSceneNodes = options.scene ? toValue(options.scene).nodes.length : toValue(options.nodes).length;
+      applyOverviewDragLayerOffsets({
+        overview: toValue(options.layer),
+        drag: options.dragLayer ? toValue(options.dragLayer) : undefined,
+        translation,
+        totalSceneNodes,
+        draw: true,
+      });
     },
     { flush: "sync" },
   );

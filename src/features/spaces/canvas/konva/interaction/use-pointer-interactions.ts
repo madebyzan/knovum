@@ -2,13 +2,12 @@ import { useEventListener } from "@vueuse/core";
 import type Konva from "konva";
 import { onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
-import { SECTION_DEFAULT_SIZE } from "../../../model/structure/section-metrics";
-import { sectionDrawFrame } from "../../../structure/section-draw-candidates";
 import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor-port";
 import type { CanvasTool } from "../../core/contracts/canvas-tool";
 import { canvasPointFromScreen } from "../../core/viewport-math";
 import type { useCanvasSelection } from "../selection/use-canvas-selection";
 import type { useStageViewport } from "../viewport/use-stage-viewport";
+import { createCanvasCreationSession } from "./canvas-creation-session";
 import { createCanvasPointerCapture } from "./canvas-pointer-capture";
 import { createPointerNodeDragState, type PointerNodeDragBridge } from "./pointer-node-drag";
 
@@ -31,19 +30,20 @@ interface PointerInteractionOptions {
 export function usePointerInteractions(options: PointerInteractionOptions) {
   const lastCanvasPoint = shallowRef<CanvasPoint>();
   const pressedCanvasPoint = shallowRef<CanvasPoint>();
-  const sectionDraft = shallowRef<CanvasRect>();
-  let sectionOrigin: CanvasPoint | undefined;
+  const creation = createCanvasCreationSession({
+    createTextNode: options.createTextNode,
+    createSection: options.createSection,
+    reportError: options.reportError,
+  });
   let lastHandledDragMoveEvent: PointerEvent | undefined;
   const pointerCapture = createCanvasPointerCapture(() => {
-    // Active pointer pans are tracked via window-level pointer events, so a transient WKWebView
-    // `lostpointercapture` must never abort an in-flight canvas pan.
     if (!options.viewport.pointerPanning.value) pointerCancel();
   });
   let pressedSelection:
     | { pointerId: number; selectOnly(): void; origin: CanvasPoint; moved: boolean }
     | undefined;
   const nodeDragState = createPointerNodeDragState(options.pointerNodeDrag, options.reportError);
-  let creating = false;
+
   watch(
     options.viewport.pointerPanning,
     (active) => {
@@ -52,15 +52,14 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     { flush: "sync" },
   );
   useEventListener(globalThis, "blur", () => pointerCancel());
+
   const hasActivePointerInteraction = (pointerId: number) =>
     pointerCapture.isCapturing(pointerId) ||
     options.viewport.pointerPanning.value ||
-    sectionOrigin !== undefined ||
+    creation.isDrawingSection() ||
     pressedSelection?.pointerId === pointerId ||
     nodeDragState.owns(pointerId);
-  // Track node drags at window level so pointer moves keep flowing smoothly at 60/120fps even
-  // when `useCameraStage` suspends `stage.listening(false)` to eliminate Konva hit-canvas
-  // `getImageData` readbacks, or when the pointer briefly leaves the canvas host bounds.
+
   useEventListener(globalThis, "pointermove", (event: PointerEvent) => {
     if (event === lastHandledDragMoveEvent) return;
     if (!nodeDragState.owns(event.pointerId) || !pointerCapture.accepts(event.pointerId)) return;
@@ -81,24 +80,31 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     if (hasActivePointerInteraction(event.pointerId)) pointerCancel(event);
   });
   onScopeDispose(pointerCapture.release);
+
   const updatePoint = (event: Konva.KonvaEventObject<PointerEvent>) => {
     const point = event.target.getStage()?.getRelativePointerPosition();
     if (point) lastCanvasPoint.value = point;
   };
-  function canArmPointerDrag(event: PointerEvent): boolean {
-    return (
-      event.button === 0 &&
-      toValue(options.tool) === "select" &&
-      !options.viewport.spacePressed.value &&
-      !options.viewport.pointerPanning.value
-    );
+
+  function armPointerDragIfAllowed(
+    event: PointerEvent,
+    target: { kind: "node" | "structure"; id: string },
+    movable: boolean,
+  ) {
+    const point = lastCanvasPoint.value;
+    if (
+      !point ||
+      !movable ||
+      event.button !== 0 ||
+      toValue(options.tool) !== "select" ||
+      options.viewport.spacePressed.value ||
+      options.viewport.pointerPanning.value
+    ) {
+      return;
+    }
+    nodeDragState.arm(event.pointerId, target, { x: event.clientX, y: event.clientY }, point);
   }
-  function trySpatialNodePress(event: Konva.KonvaEventObject<PointerEvent>, point: CanvasPoint): boolean {
-    const hitNodeId = options.hitTestNode?.(point);
-    if (!hitNodeId) return false;
-    nodePointerDown(hitNodeId, event);
-    return true;
-  }
+
   function pointerDown(event: Konva.KonvaEventObject<PointerEvent>) {
     if (!pointerCapture.accepts(event.evt.pointerId)) {
       if (!event.evt.isPrimary) return;
@@ -106,18 +112,26 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     }
     updatePoint(event);
     const point = lastCanvasPoint.value;
-    if (event.target === event.target.getStage() && point && trySpatialNodePress(event, point)) return;
+    if (event.target === event.target.getStage() && point) {
+      const hitNodeId = options.hitTestNode?.(point);
+      if (hitNodeId) {
+        nodePointerDown(hitNodeId, event);
+        return;
+      }
+    }
     pressedCanvasPoint.value = point;
     toValue(options.host)?.focus();
     pointerCapture.capture(event.evt);
     if (!beginToolInteraction(event)) options.selection.beginMarquee(event);
   }
+
   function doubleClick(event: Konva.KonvaEventObject<MouseEvent>) {
     if (event.target !== event.target.getStage() || toValue(options.tool) !== "select") return;
     const point = event.target.getStage()?.getRelativePointerPosition();
     const hitNodeId = point && options.hitTestNode?.(point);
     if (hitNodeId) options.activateNode?.(hitNodeId);
   }
+
   function trackPressedSelectionMove(event: PointerEvent) {
     if (pressedSelection?.pointerId !== event.pointerId) return;
     const distance = Math.hypot(
@@ -126,6 +140,7 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     );
     if (distance >= 3) pressedSelection.moved = true;
   }
+
   function pointerMove(event: Konva.KonvaEventObject<PointerEvent>) {
     if (!pointerCapture.accepts(event.evt.pointerId)) return;
     if (options.viewport.pointerPanning.value) return options.viewport.movePan(event);
@@ -139,15 +154,15 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
       lastHandledDragMoveEvent = event.evt;
       if (nodeDragState.move(event.evt.pointerId, client, point, screen)) return;
     }
-    if (sectionOrigin && point) sectionDraft.value = sectionDrawFrame(sectionOrigin, point);
-    else options.selection.moveMarquee(event);
+    if (!point || !creation.updateSection(point)) options.selection.moveMarquee(event);
   }
+
   function pointerUp(event?: PointerEvent) {
     if (event && !pointerCapture.accepts(event.pointerId)) return;
     lastHandledDragMoveEvent = undefined;
     nodeDragState.finish(event?.pointerId);
     if (options.viewport.pointerPanning.value) options.viewport.endPan(event);
-    else if (sectionOrigin) finishSection();
+    else if (creation.isDrawingSection()) creation.finishSection();
     else options.selection.endMarquee();
     if (pressedSelection && (!event || pressedSelection.pointerId === event.pointerId)) {
       if (!pressedSelection.moved) pressedSelection.selectOnly();
@@ -156,6 +171,7 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     pressedCanvasPoint.value = undefined;
     pointerCapture.release();
   }
+
   function pointerCancel(event?: PointerEvent) {
     if (event && !pointerCapture.accepts(event.pointerId)) return;
     lastHandledDragMoveEvent = undefined;
@@ -163,12 +179,12 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     options.cancelActiveGesture();
     options.viewport.endPan();
     options.selection.cancelMarquee();
-    sectionOrigin = undefined;
-    sectionDraft.value = undefined;
+    creation.cancelSection();
     pressedSelection = undefined;
     pressedCanvasPoint.value = undefined;
     pointerCapture.release();
   }
+
   function nodePointerDown(nodeId: string, event: Konva.KonvaEventObject<PointerEvent>) {
     const structureId = options.selection.structureSelectionForNode(nodeId);
     if (structureId) return structurePointerDown(structureId, event);
@@ -178,16 +194,9 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
       () => options.selection.selectNode(nodeId, event.evt),
       () => options.selection.setNodeIds([nodeId]),
     );
-    const point = lastCanvasPoint.value;
-    if (point && canArmPointerDrag(event.evt) && options.isNodeMovable?.(nodeId)) {
-      nodeDragState.arm(
-        event.evt.pointerId,
-        { kind: "node", id: nodeId },
-        { x: event.evt.clientX, y: event.evt.clientY },
-        point,
-      );
-    }
+    armPointerDragIfAllowed(event.evt, { kind: "node", id: nodeId }, Boolean(options.isNodeMovable?.(nodeId)));
   }
+
   function structurePointerDown(structureNodeId: string, event: Konva.KonvaEventObject<PointerEvent>) {
     targetPointerDown(
       event,
@@ -195,18 +204,14 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
       () => options.selection.selectStructureNode(structureNodeId, event.evt),
       () => options.selection.setStructureNodeIds([structureNodeId]),
     );
-    // Preserve Konva's native drag handles for group rotate/scale and section corner resize.
     if (event.target.draggable()) return;
-    const point = lastCanvasPoint.value;
-    if (point && canArmPointerDrag(event.evt) && options.isStructureMovable?.(structureNodeId)) {
-      nodeDragState.arm(
-        event.evt.pointerId,
-        { kind: "structure", id: structureNodeId },
-        { x: event.evt.clientX, y: event.evt.clientY },
-        point,
-      );
-    }
+    armPointerDragIfAllowed(
+      event.evt,
+      { kind: "structure", id: structureNodeId },
+      Boolean(options.isStructureMovable?.(structureNodeId)),
+    );
   }
+
   function targetPointerDown(
     event: Konva.KonvaEventObject<PointerEvent>,
     selected: boolean,
@@ -232,36 +237,19 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
         : undefined;
     select();
   }
+
   function beginToolInteraction(event: Konva.KonvaEventObject<PointerEvent>) {
     const tool = toValue(options.tool);
     if (options.viewport.beginPan(event, tool === "pan")) return true;
     if (tool === "pan" || options.viewport.spacePressed.value) return true;
     if (event.evt.button !== 0 || tool === "select") return false;
     const point = lastCanvasPoint.value;
-    if (!point || creating) return true;
-    if (tool === "section") beginSection(point);
-    else runCreation(() => options.createTextNode(tool, point));
+    if (!point || creation.isCreating()) return true;
+    if (tool === "section") creation.beginSection(point);
+    else creation.createTextAt(tool, point);
     return true;
   }
-  function beginSection(point: CanvasPoint) {
-    sectionOrigin = { ...point };
-    sectionDraft.value = { ...point, ...SECTION_DEFAULT_SIZE };
-  }
-  function runCreation(operation: () => Promise<void>) {
-    creating = true;
-    void operation()
-      .catch(options.reportError)
-      .finally(() => {
-        creating = false;
-      });
-  }
-  function finishSection() {
-    const frame = sectionDraft.value;
-    sectionOrigin = undefined;
-    sectionDraft.value = undefined;
-    if (!frame || creating) return;
-    runCreation(() => options.createSection(frame));
-  }
+
   return {
     doubleClick,
     lastCanvasPoint,
@@ -271,7 +259,7 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     pointerDown,
     pointerMove,
     pointerUp,
-    sectionDraft,
+    sectionDraft: creation.sectionDraft,
     structurePointerDown,
     markSelectionDragged: () => {
       if (pressedSelection) pressedSelection.moved = true;

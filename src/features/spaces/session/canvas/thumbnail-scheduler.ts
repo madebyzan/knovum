@@ -9,8 +9,19 @@ import type { SpaceState } from "../session-state";
 import { updateSpaceThumbnail } from "../space-operations";
 import { currentCanvasEditor } from "./editor-session";
 
+interface CaptureTargetSnapshot {
+  spaceId: string;
+  updatedAt: number;
+  snapshot: unknown;
+  nodes: unknown;
+  capture: symbol;
+}
+
 const publications = pLimit(1);
 const captureBySpaceId = new Map<string, symbol>();
+/** Keeps offscreen Konva thumbnail rendering & JPEG readback well past paint frames on WKWebView. */
+const IDLE_CAPTURE_DELAY_MS = 350;
+
 function needsCapture(state: SpaceState, space: Space) {
   return state.thumbnailDirty.value || (!space.thumbnailPath && !captureBySpaceId.has(space.id));
 }
@@ -20,9 +31,6 @@ export function captureActiveCanvasThumbnail(state: SpaceState, options?: { imme
     logError(`Failed to update Space thumbnail: ${formatErrorDiagnostic(error)}`),
   );
 }
-
-/** Keeps offscreen Konva thumbnail rendering & JPEG readback well past paint frames on WKWebView. */
-const IDLE_CAPTURE_DELAY_MS = 350;
 
 function waitForIdleThumbnailWindow(): Promise<void> {
   return new Promise((resolve) => {
@@ -44,78 +52,93 @@ function resolveCaptureTarget(state: SpaceState) {
   return editor ? { space, editor } : undefined;
 }
 
-/**
- * Verifies the singleton Konva canvas editor still displays the exact Space and snapshot that
- * scheduled this capture. Prevents cross-Space thumbnail corruption when switching Spaces while
- * an async capture is pending.
- */
-function isTargetStillActive(
-  state: SpaceState,
-  spaceId: string,
-  snapshot: unknown,
-  nodes: unknown,
-  capture: symbol,
-): boolean {
+function isTargetStillActive(state: SpaceState, target: CaptureTargetSnapshot): boolean {
   return (
-    captureBySpaceId.get(spaceId) === capture &&
-    state.activeSpace.value?.id === spaceId &&
+    captureBySpaceId.get(target.spaceId) === target.capture &&
+    state.activeSpace.value?.id === target.spaceId &&
     !state.loading?.value &&
-    state.editSnapshot.value === snapshot &&
-    state.nodes.value === nodes
+    state.editSnapshot.value === target.snapshot &&
+    state.nodes.value === target.nodes
   );
 }
 
+function markDirtyIfStillActiveSpace(state: SpaceState, spaceId: string) {
+  if (state.activeSpace.value?.id === spaceId) state.thumbnailDirty.value = true;
+}
+
+async function captureVerifiedOverviewBlob(
+  state: SpaceState,
+  editor: NonNullable<ReturnType<typeof currentCanvasEditor>>,
+  target: CaptureTargetSnapshot,
+  immediate: boolean,
+): Promise<Blob | undefined> {
+  if (!immediate) await waitForIdleThumbnailWindow();
+  if (!isTargetStillActive(state, target)) {
+    markDirtyIfStillActiveSpace(state, target.spaceId);
+    return undefined;
+  }
+  const blob = await editor.captureCanvasOverview();
+  if (!isTargetStillActive(state, target)) {
+    markDirtyIfStillActiveSpace(state, target.spaceId);
+    return undefined;
+  }
+  return blob;
+}
+
+async function publishStagedThumbnail(
+  state: SpaceState,
+  target: CaptureTargetSnapshot,
+  stagedPath: string,
+): Promise<boolean> {
+  const current = state.spaces.value.find((candidate) => candidate.id === target.spaceId);
+  const changed =
+    state.activeSpace.value?.id === target.spaceId &&
+    (state.editSnapshot.value !== target.snapshot || state.nodes.value !== target.nodes);
+  if (changed) state.thumbnailDirty.value = true;
+  if (
+    !current ||
+    changed ||
+    current.updatedAt !== target.updatedAt ||
+    captureBySpaceId.get(target.spaceId) !== target.capture
+  ) {
+    await removeSpaceAsset(stagedPath);
+    return false;
+  }
+  const obsoletePaths = await updateSpaceThumbnail(target.spaceId, stagedPath);
+  current.thumbnailPath = stagedPath;
+  await cleanupDeletedSpaceAssets(obsoletePaths);
+  return true;
+}
+
 async function persistActiveCanvasThumbnail(state: SpaceState, immediate: boolean) {
-  const target = resolveCaptureTarget(state);
-  if (!target) return;
-  const { space, editor } = target;
-  const capture = Symbol(space.id);
-  captureBySpaceId.set(space.id, capture);
-  const snapshot = state.editSnapshot.value;
-  const nodes = state.nodes.value;
-  const updatedAt = space.updatedAt;
+  const resolved = resolveCaptureTarget(state);
+  if (!resolved) return;
+  const { space, editor } = resolved;
+  const target: CaptureTargetSnapshot = {
+    spaceId: space.id,
+    updatedAt: space.updatedAt,
+    snapshot: state.editSnapshot.value,
+    nodes: state.nodes.value,
+    capture: Symbol(space.id),
+  };
+  captureBySpaceId.set(space.id, target.capture);
   state.thumbnailDirty.value = false;
   let stagedPath: string | undefined;
   try {
-    if (!immediate) await waitForIdleThumbnailWindow();
-    if (!isTargetStillActive(state, space.id, snapshot, nodes, capture)) {
-      if (state.activeSpace.value?.id === space.id) state.thumbnailDirty.value = true;
-      return;
-    }
-    const blob = await editor.captureCanvasOverview();
-    // Re-check immediately after async canvas readback: if Space switched mid-capture, discard.
-    if (!isTargetStillActive(state, space.id, snapshot, nodes, capture)) {
-      if (state.activeSpace.value?.id === space.id) state.thumbnailDirty.value = true;
-      return;
-    }
+    const blob = await captureVerifiedOverviewBlob(state, editor, target, immediate);
+    if (!blob) return;
     stagedPath = await saveCanvasThumbnailBlob(blob);
+    const pathToPublish = stagedPath;
     await publications(async () => {
-      const current = state.spaces.value.find((candidate) => candidate.id === space.id);
-      const changed =
-        state.activeSpace.value?.id === space.id &&
-        (state.editSnapshot.value !== snapshot || state.nodes.value !== nodes);
-      if (changed) state.thumbnailDirty.value = true;
-      if (
-        !current ||
-        changed ||
-        current.updatedAt !== updatedAt ||
-        captureBySpaceId.get(space.id) !== capture
-      ) {
-        await removeSpaceAsset(stagedPath!);
-        stagedPath = undefined;
-        return;
-      }
-      const obsoletePaths = await updateSpaceThumbnail(space.id, stagedPath!);
-      current.thumbnailPath = stagedPath!;
+      await publishStagedThumbnail(state, target, pathToPublish);
       stagedPath = undefined;
-      await cleanupDeletedSpaceAssets(obsoletePaths);
     });
   } catch (error) {
-    if (state.activeSpace.value?.id === space.id) state.thumbnailDirty.value = true;
+    markDirtyIfStillActiveSpace(state, space.id);
     await removeFailedThumbnail(stagedPath, error);
     throw error;
   } finally {
-    if (captureBySpaceId.get(space.id) === capture) captureBySpaceId.delete(space.id);
+    if (captureBySpaceId.get(space.id) === target.capture) captureBySpaceId.delete(space.id);
   }
 }
 

@@ -153,7 +153,7 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
     const domCandidates = new Set<string>();
     for (const id of visibleNodes) {
       const sceneNode = scene.nodesById.get(id);
-      if (sceneNode && requiresDomContent(sceneNode, camera.zoom, forced, domRequired)) {
+      if (sceneNode && requiresDomContent(sceneNode, forced, domRequired)) {
         domCandidates.add(id);
       }
     }
@@ -214,7 +214,10 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
   const scheduleVisibilityUpdate = useThrottleFn(updateVisibility, SAMPLE_INTERVAL_MS, true, true);
   // Structural/document commits (e.g. drop settlement) update visibility immediately so newly
   // entered tiles/nodes never lag by up to 80ms after a drag commit.
-  watch([() => toValue(options.scene), () => toValue(options.sections)], updateVisibility);
+  watch(
+    [() => toValue(options.scene), () => toValue(options.sections)],
+    updateVisibility,
+  );
   watch(
     [
       () => (options.domRequiredIds ? toValue(options.domRequiredIds) : undefined),

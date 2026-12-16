@@ -13,7 +13,7 @@ export function worldTransform(
   { x, y, zoom }: CanvasViewport,
   { compositing = false }: { compositing?: boolean } = {},
 ): Record<string, string> {
-  const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
+  const dpr = globalThis.devicePixelRatio || 1;
   const snappedX = Math.round(x * dpr) / dpr;
   const snappedY = Math.round(y * dpr) / dpr;
   return {

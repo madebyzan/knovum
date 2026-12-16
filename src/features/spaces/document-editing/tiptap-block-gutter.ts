@@ -14,6 +14,15 @@ export interface BlockDropSlot {
   readonly lineTop: number;
 }
 
+interface BlockMetricInput {
+  dom: HTMLElement;
+  nodeType: string;
+  nodeText: string;
+  index: number;
+  pos: number;
+  hostTop: number;
+}
+
 const HANDLE_HEIGHT = 22;
 const BOX_BLOCK_TYPES = new Set(["codeBlock", "callout", "table"]);
 const LIST_BLOCK_TYPES = new Set(["bulletList", "orderedList", "taskList"]);
@@ -33,24 +42,17 @@ function computeOpticalHandleTop(dom: HTMLElement, nodeType: string, top: number
   return Math.round(top + paddingTop + Math.max(0, (lineHeight - HANDLE_HEIGHT) / 2));
 }
 
-function buildBlockMetric(
-  dom: HTMLElement,
-  nodeType: string,
-  nodeText: string,
-  index: number,
-  pos: number,
-  hostTop: number,
-): TopLevelBlockMetric {
-  const rect = dom.getBoundingClientRect();
-  const top = rect.top - hostTop;
-  const bottom = rect.bottom - hostTop;
-  const text = nodeText.trim().replace(/\s+/gu, " ");
+function buildBlockMetric(input: BlockMetricInput): TopLevelBlockMetric {
+  const rect = input.dom.getBoundingClientRect();
+  const top = rect.top - input.hostTop;
+  const bottom = rect.bottom - input.hostTop;
+  const text = input.nodeText.trim().replace(/\s+/gu, " ");
   return {
-    index,
-    pos,
+    index: input.index,
+    pos: input.pos,
     top,
     bottom,
-    handleTop: computeOpticalHandleTop(dom, nodeType, top, rect.height),
+    handleTop: computeOpticalHandleTop(input.dom, input.nodeType, top, rect.height),
     label: text.slice(0, 48),
   };
 }
@@ -61,6 +63,41 @@ function directProseChild(node: Element | null, proseDom: HTMLElement): HTMLElem
     current = current.parentElement;
   }
   return current instanceof HTMLElement && current.parentElement === proseDom ? current : null;
+}
+
+function probeBlockElement(proseDom: HTMLElement, clientY: number): HTMLElement | null {
+  const proseRect = proseDom.getBoundingClientRect();
+  if (proseRect.width <= 0) return null;
+  const probeX = proseRect.left + Math.min(Math.max(24, proseRect.width / 2), proseRect.width - 1);
+  for (const offsetY of [0, -8, 8]) {
+    const blockEl = directProseChild(document.elementFromPoint(probeX, clientY + offsetY), proseDom);
+    if (blockEl) return blockEl;
+  }
+  return null;
+}
+
+function resolveTopLevelBlock(
+  editor: Editor,
+  blockEl: HTMLElement,
+): { index: number; pos: number } | null {
+  const doc = editor.state.doc;
+  const rawPos = editor.view.posAtDOM(blockEl, 0);
+  const clampedPos = Math.min(Math.max(0, rawPos), doc.content.size);
+  const resolved = doc.resolve(clampedPos);
+  const childCount = doc.childCount;
+  if (childCount <= 0) return null;
+  let index = resolved.index(0);
+  let pos = resolved.depth >= 1 ? resolved.before(1) : clampedPos;
+  if (index >= childCount) {
+    index = childCount - 1;
+    pos = doc.content.size - doc.child(index).nodeSize;
+    return { index, pos };
+  }
+  if (editor.view.nodeDOM(pos) !== blockEl && index > 0) {
+    const prevPos = pos - doc.child(index - 1).nodeSize;
+    if (editor.view.nodeDOM(prevPos) === blockEl) return { index: index - 1, pos: prevPos };
+  }
+  return { index, pos };
 }
 
 /**
@@ -77,41 +114,20 @@ export function measureBlockAtPoint(
   const hostRect = hostEl.getBoundingClientRect();
   const yInHost = clientY - hostRect.top;
   if (yInHost < -4 || yInHost > hostRect.height + 4) return null;
-
-  const proseDom = editor.view.dom;
-  const proseRect = proseDom.getBoundingClientRect();
-  if (proseRect.width <= 0) return null;
-  const probeX = proseRect.left + Math.min(Math.max(24, proseRect.width / 2), proseRect.width - 1);
-
-  let blockEl: HTMLElement | null = null;
-  for (const offsetY of [0, -8, 8]) {
-    const hit = document.elementFromPoint(probeX, clientY + offsetY);
-    blockEl = directProseChild(hit, proseDom);
-    if (blockEl) break;
-  }
+  const blockEl = probeBlockElement(editor.view.dom, clientY);
   if (!blockEl) return null;
-
   try {
-    const rawPos = editor.view.posAtDOM(blockEl, 0);
-    const clampedPos = Math.min(Math.max(0, rawPos), editor.state.doc.content.size);
-    const resolved = editor.state.doc.resolve(clampedPos);
-    const childCount = editor.state.doc.childCount;
-    let index = resolved.index(0);
-    let pos = resolved.depth >= 1 ? resolved.before(1) : clampedPos;
-    if (index >= childCount) {
-      index = childCount - 1;
-      if (index < 0) return null;
-      pos = editor.state.doc.content.size - editor.state.doc.child(index).nodeSize;
-    } else if (editor.view.nodeDOM(pos) !== blockEl && index > 0) {
-      const prevNode = editor.state.doc.child(index - 1);
-      const prevPos = pos - prevNode.nodeSize;
-      if (editor.view.nodeDOM(prevPos) === blockEl) {
-        index -= 1;
-        pos = prevPos;
-      }
-    }
-    const node = editor.state.doc.child(index);
-    return buildBlockMetric(blockEl, node.type.name, node.textContent, index, pos, hostRect.top);
+    const located = resolveTopLevelBlock(editor, blockEl);
+    if (!located) return null;
+    const node = editor.state.doc.child(located.index);
+    return buildBlockMetric({
+      dom: blockEl,
+      nodeType: node.type.name,
+      nodeText: node.textContent,
+      index: located.index,
+      pos: located.pos,
+      hostTop: hostRect.top,
+    });
   } catch {
     return null;
   }
@@ -124,7 +140,16 @@ export function measureTopLevelBlocks(editor: Editor, hostEl: HTMLElement): read
   editor.state.doc.forEach((node, offset, index) => {
     const dom = editor.view.nodeDOM(offset);
     if (!(dom instanceof HTMLElement)) return;
-    metrics.push(buildBlockMetric(dom, node.type.name, node.textContent, index, offset, hostTop));
+    metrics.push(
+      buildBlockMetric({
+        dom,
+        nodeType: node.type.name,
+        nodeText: node.textContent,
+        index,
+        pos: offset,
+        hostTop,
+      }),
+    );
   });
   return metrics;
 }

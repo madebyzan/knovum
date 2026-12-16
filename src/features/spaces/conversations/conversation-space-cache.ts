@@ -2,7 +2,7 @@ import type { Conversation } from "../../../shared/contracts/generated/spaces/Co
 import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
 import { WORKSPACE_MEMORY_POLICY } from "../session/workspace-memory-policy";
 
-export interface ConversationSpaceSnapshot {
+interface ConversationSpaceSnapshot {
   conversations: Conversation[];
   selectedConversationId: string;
   selectedSnapshot: Conversation | undefined;

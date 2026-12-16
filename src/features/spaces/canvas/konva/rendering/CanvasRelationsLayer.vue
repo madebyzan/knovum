@@ -35,16 +35,14 @@ const props = defineProps<{
 
 function translateRelation(
   relation: CanvasSceneRelation,
-  sourceMoving: boolean,
-  targetMoving: boolean,
-  dx: number,
-  dy: number,
+  moving: { source: boolean; target: boolean },
+  delta: { dx: number; dy: number },
 ): CanvasSceneRelation {
   const [x0, y0, cx0, cy0, cx1, cy1, x1, y1] = relation.points;
-  const sdx = sourceMoving ? dx : 0;
-  const sdy = sourceMoving ? dy : 0;
-  const tdx = targetMoving ? dx : 0;
-  const tdy = targetMoving ? dy : 0;
+  const sdx = moving.source ? delta.dx : 0;
+  const sdy = moving.source ? delta.dy : 0;
+  const tdx = moving.target ? delta.dx : 0;
+  const tdy = moving.target ? delta.dy : 0;
   const points: CanvasRelationPath = [
     x0 + sdx,
     y0 + sdy,
@@ -55,8 +53,8 @@ function translateRelation(
     x1 + tdx,
     y1 + tdy,
   ];
-  const mdx = sourceMoving && targetMoving ? dx : dx / 2;
-  const mdy = sourceMoving && targetMoving ? dy : dy / 2;
+  const mdx = moving.source && moving.target ? delta.dx : delta.dx / 2;
+  const mdy = moving.source && moving.target ? delta.dy : delta.dy / 2;
   return {
     ...relation,
     points,
@@ -71,10 +69,10 @@ const effectiveRelationPreviewById = computed(() => {
   const merged = new Map(props.relationPreviewById);
   for (const rel of props.relations) {
     const base = merged.get(rel.id) ?? rel;
-    const srcMoving = drag.nodeIds.has(base.sourceNodeId);
-    const tgtMoving = drag.nodeIds.has(base.targetNodeId);
-    if (!srcMoving && !tgtMoving) continue;
-    merged.set(base.id, translateRelation(base, srcMoving, tgtMoving, drag.dx, drag.dy));
+    const source = drag.nodeIds.has(base.sourceNodeId);
+    const target = drag.nodeIds.has(base.targetNodeId);
+    if (!source && !target) continue;
+    merged.set(base.id, translateRelation(base, { source, target }, drag));
   }
   return merged;
 });
@@ -106,7 +104,9 @@ watch(
   (drag) => {
     const hasMoving = Boolean(
       drag &&
-      props.relations.some((rel) => drag.nodeIds.has(rel.sourceNodeId) || drag.nodeIds.has(rel.targetNodeId)),
+        props.relations.some(
+          (rel) => drag.nodeIds.has(rel.sourceNodeId) || drag.nodeIds.has(rel.targetNodeId),
+        ),
     );
     if (hasMoving || hadMovingRelations) {
       relationsLayer.value?.getNode().drawScene();

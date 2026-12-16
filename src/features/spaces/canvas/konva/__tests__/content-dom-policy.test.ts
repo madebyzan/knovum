@@ -49,11 +49,10 @@ describe("content-dom-policy", () => {
   it("keeps passive identity-edited images on canvas across all zoom levels until explicitly activated", () => {
     const passiveImage = projectSingle(createSpaceNode(imagePayload(), { x: 0, y: 0 }, "img-1"));
     expect(isCanvasRenderedPassiveNode(passiveImage)).toBe(true);
-    expect(requiresDomContent(passiveImage, 1, new Set())).toBe(false);
-    expect(requiresDomContent(passiveImage, 2.5, new Set())).toBe(false);
-    expect(requiresDomContent(passiveImage, 1, new Set(["img-1"]))).toBe(true);
+    expect(requiresDomContent(passiveImage, new Set())).toBe(false);
+    expect(requiresDomContent(passiveImage, new Set(["img-1"]))).toBe(true);
     expect(isCanvasRenderedPassiveNode(passiveImage, new Set(["img-1"]))).toBe(false);
-    expect(requiresDomContent(passiveImage, 1, new Set(), new Set(["img-1"]))).toBe(true);
+    expect(requiresDomContent(passiveImage, new Set(), new Set(["img-1"]))).toBe(true);
   });
 
   it("renders passive Tier 1 video, file covers, and generic website hero cards on canvas", () => {
@@ -144,7 +143,7 @@ describe("content-dom-policy", () => {
       ),
     );
     expect(isCanvasRenderedPassiveNode(cropped)).toBe(false);
-    expect(requiresDomContent(cropped, 1, new Set())).toBe(true);
+    expect(requiresDomContent(cropped, new Set())).toBe(true);
 
     const commented = projectSingle(
       createSpaceNode(
@@ -165,10 +164,8 @@ describe("content-dom-policy", () => {
     );
     expect(isCanvasRenderedPassiveNode(commented)).toBe(false);
 
-    const textNode = projectSingle(
-      createSpaceNode(createSpaceTextPayload("Hello"), { x: 0, y: 0 }, "text-1"),
-    );
+    const textNode = projectSingle(createSpaceNode(createSpaceTextPayload("Hello"), { x: 0, y: 0 }, "text-1"));
     expect(isCanvasRenderedPassiveNode(textNode)).toBe(false);
-    expect(requiresDomContent(textNode, 1, new Set())).toBe(true);
+    expect(requiresDomContent(textNode, new Set())).toBe(true);
   });
 });

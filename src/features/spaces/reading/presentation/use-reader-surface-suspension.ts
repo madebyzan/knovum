@@ -9,7 +9,7 @@ import { onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } fro
  */
 const INACTIVE_SUSPEND_DELAY_MS = 150;
 
-export interface ReaderSurfaceSuspensionOptions {
+interface ReaderSurfaceSuspensionOptions {
   active: MaybeRefOrGetter<boolean>;
   onBeforeSuspend: () => void;
 }

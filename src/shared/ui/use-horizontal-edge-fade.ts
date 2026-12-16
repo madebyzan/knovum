@@ -1,7 +1,7 @@
 import { useResizeObserver } from "@vueuse/core";
 import { computed, nextTick, onMounted, shallowRef, type CSSProperties, type Ref } from "vue";
 
-export interface HorizontalEdgeFadeOptions {
+interface HorizontalEdgeFadeOptions {
   /** Width of the edge fade gradient in pixels. Defaults to 24px. */
   fadePx?: number;
   /** Minimum pixel overflow required before applying an edge fade. Defaults to 2px. */

@@ -1,4 +1,10 @@
 import { imageEditOf, isIdentityImageEdit } from "../../../model/media/image-edit";
+import type {
+  SpaceFilePayload,
+  SpaceImagePayload,
+  SpaceVideoPayload,
+  SpaceWebsitePayload,
+} from "../../../model/nodes/node-payload";
 import { nodePayloadWork } from "../../host/presentation/nodes/canvas-node-work";
 import type { CanvasSceneNode } from "./canvas-scene";
 
@@ -8,15 +14,7 @@ import type { CanvasSceneNode } from "./canvas-scene";
  * single-click selections — eliminating Canvas<->DOM swap flashes and crop/chrome jumps on click or zoom.
  * Only explicit activation (`forcedDomIds` = `activeNodeId`, i.e., double-click/edit/play) or
  * nodes with live overlays (`domRequiredIds`, edits, comments, work) mount as DOM.
- *
- * Tier 1 Canvas-rendered kinds (only kinds with visual parity to their DOM card):
- * - `image`: identity-edited images with `sourceRevision` and no comments/work
- * - `video`: poster preview with `previewPath` & `sourceRevision` and no work
- * - `file`: PDF/Office cover + title footer with `previewPath`, not importing/archive, and no work
- * - `website`: standard hero card with `previewImagePath` (excluding bespoke X/Twitter & GitHub cards)
  */
-export const CANVAS_PASSIVE_IMAGE_MAX_ZOOM = Number.POSITIVE_INFINITY;
-
 const BESPOKE_WEBSITE_HOST = /(?:^|\.)(?:x\.com|twitter\.com|github\.com)$/i;
 
 function isBespokeWebsiteUrl(url: string | undefined): boolean {
@@ -28,6 +26,30 @@ function isBespokeWebsiteUrl(url: string | undefined): boolean {
   }
 }
 
+function isPassiveImage(data: SpaceImagePayload): boolean {
+  return (
+    Boolean(data.sourceRevision) &&
+    (data.comments?.length ?? 0) === 0 &&
+    isIdentityImageEdit(imageEditOf(data))
+  );
+}
+
+function isPassiveVideo(data: SpaceVideoPayload): boolean {
+  return Boolean(data.previewPath && data.sourceRevision);
+}
+
+function isPassiveFile(data: SpaceFilePayload): boolean {
+  return Boolean(data.previewPath) && data.processingState !== "importing" && !data.entries?.length;
+}
+
+function isPassiveWebsite(data: SpaceWebsitePayload): boolean {
+  return (
+    Boolean(data.previewImagePath) &&
+    data.metadataState !== "loading" &&
+    !isBespokeWebsiteUrl(data.url)
+  );
+}
+
 export function isCanvasRenderedPassiveNode(
   sceneNode: CanvasSceneNode,
   domRequiredIds?: ReadonlySet<string>,
@@ -37,19 +59,13 @@ export function isCanvasRenderedPassiveNode(
   if (nodePayloadWork(data) !== undefined) return false;
   switch (data.kind) {
     case "image":
-      return (
-        Boolean(data.sourceRevision) &&
-        (data.comments?.length ?? 0) === 0 &&
-        isIdentityImageEdit(imageEditOf(data))
-      );
+      return isPassiveImage(data);
     case "video":
-      return Boolean(data.previewPath && data.sourceRevision);
+      return isPassiveVideo(data);
     case "file":
-      return Boolean(data.previewPath) && data.processingState !== "importing" && !data.entries?.length;
+      return isPassiveFile(data);
     case "website":
-      return (
-        Boolean(data.previewImagePath) && data.metadataState !== "loading" && !isBespokeWebsiteUrl(data.url)
-      );
+      return isPassiveWebsite(data);
     default:
       return false;
   }
@@ -57,7 +73,6 @@ export function isCanvasRenderedPassiveNode(
 
 export function requiresDomContent(
   sceneNode: CanvasSceneNode,
-  _zoom: number,
   forcedDomIds: ReadonlySet<string>,
   domRequiredIds?: ReadonlySet<string>,
 ): boolean {
