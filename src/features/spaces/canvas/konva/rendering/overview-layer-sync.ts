@@ -71,13 +71,14 @@ interface ReconcileOverviewTilesInput {
   maxEdge: number;
 }
 
-function buildOverviewDrawing(
-  sceneNode: CanvasSceneNode,
-  previews: ReadonlyMap<string, CanvasNodeLayoutV1>,
-  palette: CanvasPalette,
-  zoom: number,
-  placeholder: boolean,
-): OverviewDrawing {
+function buildOverviewDrawing(input: {
+  sceneNode: CanvasSceneNode;
+  previews: ReadonlyMap<string, CanvasNodeLayoutV1>;
+  palette: CanvasPalette;
+  zoom: number;
+  placeholder: boolean;
+}): OverviewDrawing {
+  const { sceneNode, previews, palette, zoom, placeholder } = input;
   const layout = previews.get(sceneNode.node.id) ?? sceneNode.layout;
   const drawn = layout === sceneNode.layout ? sceneNode : { ...sceneNode, layout };
   return {
@@ -154,7 +155,13 @@ export function partitionOverviewNodes(input: PartitionOverviewNodesInput): Over
       continue;
     }
     partition.activeIds.add(nodeId);
-    const drawing = buildOverviewDrawing(sceneNode, input.previews, input.palette, input.zoom, placeholder);
+    const drawing = buildOverviewDrawing({
+      sceneNode,
+      previews: input.previews,
+      palette: input.palette,
+      zoom: input.zoom,
+      placeholder,
+    });
     const image = placeholder ? undefined : input.bitmaps.resolve(nodeId, drawing.source, decodeOptions);
     const pool = isLifted ? input.dragGroupPool : input.groupPool;
     appendPartitionedGroup(partition, nodeId, syncOverviewNodeGroup(pool, drawing, image, opacity), isLifted);

@@ -68,7 +68,8 @@ export function hasBlockingSessionParticipants(scope?: SessionCommitScope): bool
  */
 export function flushSpaceSessionBackground(scope?: SessionCommitScope): Promise<void> {
   const selected = snapshotSpaceSessionParticipants().filter(
-    (participant) => !participant.interactiveLeave && (!scope || includesParticipant(participant, scope)),
+    (participant) =>
+      !participant.interactiveLeave && (!scope || includesParticipant(participant, scope)),
   );
   const settled = selected.map((participant) => {
     let commitPromise: Promise<void>;
@@ -79,6 +80,7 @@ export function flushSpaceSessionBackground(scope?: SessionCommitScope): Promise
     }
     return commitPromise.then(() => {
       participant.finalize?.();
+      return undefined;
     });
   });
   return Promise.all(settled).then(() => undefined);

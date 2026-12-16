@@ -52,11 +52,7 @@ export function useShellController(
   const pointerInTrigger = shallowRef(false);
   let sidebarPreviewSuppressUntil = 0;
 
-  /**
-   * Keep the right sidebar subtree warm once opened (while the workspace supports it) so
-   * closing slides the live surface out cleanly and reopening never stalls the slide animation
-   * with a cold Vue/Pinia mount.
-   */
+  /** Keep the right sidebar subtree warm once opened so reopen never stalls slide motion. */
   const rightSidebarEverOpened = shallowRef(rightSidebarOpen.value);
   watch(
     [rightSidebarOpen, () => workspace.rightSidebarAvailable.value],
@@ -90,9 +86,7 @@ export function useShellController(
   );
   const { start: startSidebarPreviewClose, stop: cancelSidebarPreviewClose } = useTimeoutFn(
     () => {
-      if (!pointerInSidebar.value && !pointerInTrigger.value) {
-        sidebarPreview.value = false;
-      }
+      if (!pointerInSidebar.value && !pointerInTrigger.value) sidebarPreview.value = false;
     },
     PREVIEW_CLOSE_DELAY_MS,
     { immediate: false },
@@ -120,10 +114,7 @@ export function useShellController(
   }
   function toggleSidebarFromControl() {
     cancelSidebarPreviewOpen();
-    if (sidebarPinned.value) {
-      collapseSidebarWithCooldown();
-      return;
-    }
+    if (sidebarPinned.value) return collapseSidebarWithCooldown();
     setSidebarPinned(true);
   }
   function setSidebarPinned(value: boolean) {
@@ -134,23 +125,18 @@ export function useShellController(
     if (value) sidebarPreviewSuppressUntil = 0;
     persist();
   }
-  function setSidebarWidth(value: number) {
-    sidebarWidth.value = Math.round(value);
-  }
+  const setSidebarWidth = (value: number) => (sidebarWidth.value = Math.round(value));
   function openSidebarPreview() {
     pointerInTrigger.value = true;
     if (effectiveSidebarPinned.value || Date.now() < sidebarPreviewSuppressUntil) return;
     cancelSidebarPreviewClose();
-    if (sidebarPreview.value) return;
-    startSidebarPreviewOpen();
+    if (!sidebarPreview.value) startSidebarPreviewOpen();
   }
   function enterSidebarSurface() {
     pointerInTrigger.value = false;
     pointerInSidebar.value = true;
     cancelSidebarPreviewOpen();
-    if (!effectiveSidebarPinned.value && sidebarPreview.value) {
-      cancelSidebarPreviewClose();
-    }
+    if (!effectiveSidebarPinned.value && sidebarPreview.value) cancelSidebarPreviewClose();
   }
   function leaveSidebarSurface() {
     pointerInSidebar.value = false;
@@ -164,12 +150,12 @@ export function useShellController(
   }
   function scheduleSidebarPreviewClose() {
     cancelSidebarPreviewOpen();
-    if (
+    const canClose =
       !effectiveSidebarPinned.value &&
       !pointerInSidebar.value &&
       !pointerInTrigger.value &&
-      sidebarPreview.value
-    ) {
+      sidebarPreview.value;
+    if (canClose) {
       cancelSidebarPreviewClose();
       startSidebarPreviewClose();
     }
@@ -210,9 +196,7 @@ export function useShellController(
     }
     rightSidebarExpanded.value = !rightSidebarExpanded.value;
   }
-  function exitRightSidebarExpanded() {
-    rightSidebarExpanded.value = false;
-  }
+  const exitRightSidebarExpanded = () => (rightSidebarExpanded.value = false);
   const rightSidebar = {
     open: openRightSidebar,
     close: closeRightSidebar,

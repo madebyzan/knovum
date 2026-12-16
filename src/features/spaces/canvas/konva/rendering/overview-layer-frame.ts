@@ -1,10 +1,11 @@
 import type Konva from "konva";
 import { toValue, type MaybeRefOrGetter } from "vue";
 
+import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasDragChannel, CanvasDragTranslation } from "../interaction/drag-translation";
 import { CONTENT_IMAGE_MAX_EDGE_PX, OVERVIEW_IMAGE_MAX_EDGE_PX } from "../overview/assets";
-import { OVERVIEW_TILE_NODE_THRESHOLD } from "../overview/spatial-tile-buckets";
+import { OVERVIEW_TILE_NODE_THRESHOLD, quantizeOverviewTileZoom } from "../overview/spatial-tile-buckets";
 import type { CanvasScene, CanvasSceneNode } from "../scene/canvas-scene";
 import { showsNodeContent } from "../scene/content-legibility";
 import { syncOverviewLayerChildren } from "./overview-group-pool";
@@ -21,6 +22,13 @@ export interface OverviewFrameOptions {
   selectedNodeIds: MaybeRefOrGetter<ReadonlySet<string>>;
 }
 
+export interface OverviewLayerWatchOptions extends OverviewFrameOptions {
+  layer: MaybeRefOrGetter<Konva.Layer | undefined>;
+  contentNodeIds?: MaybeRefOrGetter<ReadonlySet<string>>;
+  targetContentNodeIds?: MaybeRefOrGetter<ReadonlySet<string> | undefined>;
+  layoutPreviewByNodeId: () => ReadonlyMap<string, CanvasNodeLayoutV1>;
+}
+
 export interface OverviewFrameContext {
   nodes: readonly CanvasSceneNode[];
   zoom: number;
@@ -35,6 +43,68 @@ export interface OverviewFrameContext {
   allowDecode: boolean;
   useTiles: boolean;
   maxEdge: number;
+}
+
+export function createOverviewTransitionTracker() {
+  let lastLiftedDragIds: ReadonlySet<string> | undefined;
+  let lastWholeSceneMoving = false;
+  let lastContentNodeIds: ReadonlySet<string> | undefined;
+  let lastPreviewCount = 0;
+
+  return {
+    isWholeSceneMoving: () => lastWholeSceneMoving,
+    reset() {
+      lastLiftedDragIds = undefined;
+      lastWholeSceneMoving = false;
+      lastContentNodeIds = undefined;
+      lastPreviewCount = 0;
+    },
+    evaluate(
+      frame: OverviewFrameContext,
+      contentNodeIds: ReadonlySet<string> | undefined,
+      previewCount: number,
+    ) {
+      const dragTransition =
+        frame.liftedDragIds !== lastLiftedDragIds || frame.wholeSceneMoving !== lastWholeSceneMoving;
+      const contentTransition =
+        lastContentNodeIds !== undefined && contentNodeIds !== lastContentNodeIds;
+      const previewTransition = (previewCount > 0) !== (lastPreviewCount > 0);
+      lastLiftedDragIds = frame.liftedDragIds;
+      lastWholeSceneMoving = frame.wholeSceneMoving;
+      lastContentNodeIds = contentNodeIds;
+      lastPreviewCount = previewCount;
+      return {
+        atomicTransition: dragTransition || previewTransition,
+        requiresImmediateDraw:
+          dragTransition ||
+          contentTransition ||
+          previewTransition ||
+          previewCount > 0 ||
+          frame.translation !== undefined,
+      };
+    },
+  };
+}
+
+export function createOverviewWatchSources(options: OverviewLayerWatchOptions) {
+  return [
+    () => toValue(options.layer),
+    () => (options.dragLayer ? toValue(options.dragLayer) : undefined),
+    () => toValue(options.nodes),
+    () => (options.scene ? toValue(options.scene) : undefined),
+    () => (options.contentNodeIds ? toValue(options.contentNodeIds) : undefined),
+    () => (options.targetContentNodeIds ? toValue(options.targetContentNodeIds) : undefined),
+    () => Boolean(toValue(options.panning)),
+    () => {
+      const previews = options.layoutPreviewByNodeId();
+      return previews.size === 0 ? 0 : [...previews.entries()];
+    },
+    () => toValue(options.palette),
+    () => quantizeOverviewTileZoom(toValue(options.zoom)),
+    () => showsNodeContent(toValue(options.zoom)),
+    () => toValue(options.focusNodeIds),
+    () => (toValue(options.focusNodeIds).size > 0 ? toValue(options.selectedNodeIds) : undefined),
+  ] as const;
 }
 
 function resolveDragMoveState(

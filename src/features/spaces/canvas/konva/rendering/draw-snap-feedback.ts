@@ -7,6 +7,13 @@ const PILL_HEIGHT_PX = 15;
 const PILL_FONT_SIZE_PX = 9.5;
 const PILL_RADIUS_PX = 3.5;
 
+interface RectBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 /**
  * Imperatively paints all alignment hairlines, spacing corridors/rulers/pills, and `×` intersection
  * anchors onto a single Konva Shape's Canvas2D context — zero vue-konva VNode churn on drag frames.
@@ -27,11 +34,22 @@ export function drawCanvasSnapFeedback(
   ctx.save();
   drawSpacingCorridors(ctx, guides, guideColor);
   drawAlignmentHairlines(ctx, guides, guideColor, safeZoom);
-  drawSpacingRulers(ctx, guides, guideColor, palette, safeZoom);
+  drawSpacingRulers({ ctx, guides, guideColor, palette, zoom: safeZoom });
   if (anchors && anchors.length > 0) {
     drawAnchorCrosses(ctx, anchors, guideColor, safeZoom);
   }
   ctx.restore();
+}
+
+function spacingCorridorRect(guide: CanvasSnapGuide): RectBox | undefined {
+  if (guide.kind !== "spacing" || !guide.band) return undefined;
+  const [x1, y1, x2, y2] = guide.points;
+  const horizontal = y1 === y2;
+  const x = horizontal ? Math.min(x1, x2) : guide.band[0];
+  const y = horizontal ? guide.band[0] : Math.min(y1, y2);
+  const width = horizontal ? Math.abs(x2 - x1) : guide.band[1] - guide.band[0];
+  const height = horizontal ? guide.band[1] - guide.band[0] : Math.abs(y2 - y1);
+  return width > 0 && height > 0 ? { x, y, width, height } : undefined;
 }
 
 function drawSpacingCorridors(
@@ -41,20 +59,14 @@ function drawSpacingCorridors(
 ) {
   let began = false;
   for (const guide of guides) {
-    if (guide.kind !== "spacing" || !guide.band) continue;
-    const [x1, y1, x2, y2] = guide.points;
-    const horizontal = y1 === y2;
-    const x = horizontal ? Math.min(x1, x2) : guide.band[0];
-    const y = horizontal ? guide.band[0] : Math.min(y1, y2);
-    const width = horizontal ? Math.abs(x2 - x1) : guide.band[1] - guide.band[0];
-    const height = horizontal ? guide.band[1] - guide.band[0] : Math.abs(y2 - y1);
-    if (width <= 0 || height <= 0) continue;
+    const rect = spacingCorridorRect(guide);
+    if (!rect) continue;
     if (!began) {
       ctx.fillStyle = guideColor;
       ctx.globalAlpha = 0.075;
       began = true;
     }
-    ctx.fillRect(x, y, width, height);
+    ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
   }
 }
 
@@ -80,16 +92,14 @@ function drawAlignmentHairlines(
   ctx.stroke();
 }
 
-function drawSpacingRulers(
+function strokeSpacingRulerLines(
   ctx: CanvasRenderingContext2D,
   guides: readonly CanvasSnapGuide[],
   guideColor: string,
-  palette: CanvasPalette,
   zoom: number,
-) {
+): boolean {
   const tickHalf = TICK_HALF_PX / zoom;
   let hasSpacing = false;
-
   ctx.beginPath();
   for (const guide of guides) {
     if (guide.kind !== "spacing") continue;
@@ -109,15 +119,45 @@ function drawSpacingRulers(
       ctx.lineTo(x2 + tickHalf, y2);
     }
   }
-  if (!hasSpacing) return;
-
+  if (!hasSpacing) return false;
   ctx.strokeStyle = guideColor;
   ctx.lineWidth = 1 / zoom;
   ctx.globalAlpha = 0.9;
   ctx.stroke();
+  return true;
+}
+
+function resolveSpacingPill(guide: CanvasSnapGuide, zoom: number): { rect: RectBox; text: string } {
+  const [x1, y1, x2, y2] = guide.points;
+  const distance = Math.hypot(x2 - x1, y2 - y1);
+  const text = String(Math.round(distance));
+  const widthPx = Math.max(19, text.length * 6 + 9);
+  const horizontal = y1 === y2;
+  const fitsInside = distance * zoom >= (horizontal ? widthPx + 8 : PILL_HEIGHT_PX + 8);
+  const offsetX = !fitsInside && !horizontal ? 6 : -widthPx / 2;
+  const offsetY = !fitsInside && horizontal ? -(PILL_HEIGHT_PX + 5) : -PILL_HEIGHT_PX / 2;
+  return {
+    text,
+    rect: {
+      x: (x1 + x2) / 2 + offsetX / zoom,
+      y: (y1 + y2) / 2 + offsetY / zoom,
+      width: widthPx / zoom,
+      height: PILL_HEIGHT_PX / zoom,
+    },
+  };
+}
+
+function drawSpacingRulers(input: {
+  ctx: CanvasRenderingContext2D;
+  guides: readonly CanvasSnapGuide[];
+  guideColor: string;
+  palette: CanvasPalette;
+  zoom: number;
+}) {
+  const { ctx, guides, guideColor, palette, zoom } = input;
+  if (!strokeSpacingRulerLines(ctx, guides, guideColor, zoom)) return;
 
   // Draw distance pills in a second pass so pills always sit cleanly on top of lines.
-  const pillHeight = PILL_HEIGHT_PX / zoom;
   const pillRadius = PILL_RADIUS_PX / zoom;
   ctx.globalAlpha = 1;
   ctx.font = `600 ${PILL_FONT_SIZE_PX / zoom}px ${palette.typography.fontFamily}`;
@@ -126,28 +166,11 @@ function drawSpacingRulers(
 
   for (const guide of guides) {
     if (guide.kind !== "spacing") continue;
-    const [x1, y1, x2, y2] = guide.points;
-    const distance = Math.hypot(x2 - x1, y2 - y1);
-    const text = String(Math.round(distance));
-    const widthPx = Math.max(19, text.length * 6 + 9);
-    const horizontal = y1 === y2;
-    const midX = (x1 + x2) / 2;
-    const midY = (y1 + y2) / 2;
-    const fitsInside = distance * zoom >= (horizontal ? widthPx + 8 : PILL_HEIGHT_PX + 8);
-    const offsetX = fitsInside ? -widthPx / 2 : horizontal ? -widthPx / 2 : 6;
-    const offsetY = fitsInside
-      ? -PILL_HEIGHT_PX / 2
-      : horizontal
-        ? -(PILL_HEIGHT_PX + 5)
-        : -PILL_HEIGHT_PX / 2;
-    const pillX = midX + offsetX / zoom;
-    const pillY = midY + offsetY / zoom;
-    const pillW = widthPx / zoom;
-
+    const { rect, text } = resolveSpacingPill(guide, zoom);
     ctx.fillStyle = guideColor;
-    fillRoundedRect(ctx, pillX, pillY, pillW, pillHeight, pillRadius);
+    fillRoundedRect(ctx, rect, pillRadius);
     ctx.fillStyle = palette.canvas;
-    ctx.fillText(text, pillX + pillW / 2, pillY + pillHeight / 2 + 0.35 / zoom);
+    ctx.fillText(text, rect.x + rect.width / 2, rect.y + rect.height / 2 + 0.35 / zoom);
   }
 }
 
@@ -179,14 +202,8 @@ function drawAnchorCrosses(
   ctx.stroke();
 }
 
-function fillRoundedRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number,
-) {
+function fillRoundedRect(ctx: CanvasRenderingContext2D, rect: RectBox, radius: number) {
+  const { x, y, width, height } = rect;
   const r = Math.min(radius, width / 2, height / 2);
   ctx.beginPath();
   ctx.moveTo(x + r, y);

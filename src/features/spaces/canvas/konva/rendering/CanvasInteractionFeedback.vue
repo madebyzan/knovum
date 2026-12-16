@@ -45,7 +45,7 @@ onMounted(() => {
     perfectDrawEnabled: false,
     sceneFunc: (context) => {
       drawCanvasSnapFeedback(
-        context._context as CanvasRenderingContext2D,
+        Reflect.get(context, "_context") as CanvasRenderingContext2D,
         props.feedback,
         props.palette,
         props.zoom,

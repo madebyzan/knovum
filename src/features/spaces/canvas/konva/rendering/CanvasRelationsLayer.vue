@@ -90,14 +90,19 @@ function syncRelationsCanvas() {
   canvas.style.pointerEvents = "none";
 }
 
+function resolveRelationDragEndpoints(base: CanvasSceneRelation, drag: CanvasDragTranslation | undefined) {
+  if (!drag || (drag.dx === 0 && drag.dy === 0)) return { source: false, target: false, active: false };
+  const source = drag.nodeIds.has(base.sourceNodeId);
+  const target = drag.nodeIds.has(base.targetNodeId);
+  return { source, target, active: source || target };
+}
+
 function applyDragToRelation(
   base: CanvasSceneRelation,
   nodes: RelationNodes | undefined,
   drag: CanvasDragTranslation | undefined,
 ): boolean {
-  const source = Boolean(drag && drag.nodeIds.has(base.sourceNodeId));
-  const target = Boolean(drag && drag.nodeIds.has(base.targetNodeId));
-  const active = Boolean(drag && (source || target) && (drag.dx !== 0 || drag.dy !== 0));
+  const { source, target, active } = resolveRelationDragEndpoints(base, drag);
   if (!active && !offsetRelationIds.has(base.id)) return false;
   if (active) offsetRelationIds.add(base.id);
   else offsetRelationIds.delete(base.id);

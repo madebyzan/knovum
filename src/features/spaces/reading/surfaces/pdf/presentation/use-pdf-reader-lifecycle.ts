@@ -180,6 +180,19 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     restoreScrollFrame = undefined;
   }
 
+  function restoreDeactivatedScroll(containerEl: HTMLDivElement | null) {
+    const targetScrollTop = deactivatedScrollTop;
+    if (!containerEl || targetScrollTop === undefined || targetScrollTop <= 0) return;
+    if (options.getLocateNonce?.() !== deactivatedLocateNonce) return;
+    if (!isEqual(options.getViewState?.(), deactivatedViewState)) return;
+    containerEl.scrollTop = targetScrollTop;
+    cancelRestoreScrollFrame();
+    restoreScrollFrame = requestAnimationFrame(() => {
+      restoreScrollFrame = undefined;
+      if (containerEl.isConnected) containerEl.scrollTop = targetScrollTop;
+    });
+  }
+
   onDeactivated(() => {
     cancelRestoreScrollFrame();
     const containerEl = toValue(options.container);
@@ -189,19 +202,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     session.value?.setActive(false);
   });
   onActivated(() => {
-    const containerEl = toValue(options.container);
-    const targetUnchanged =
-      options.getLocateNonce?.() === deactivatedLocateNonce &&
-      isEqual(options.getViewState?.(), deactivatedViewState);
-    if (targetUnchanged && containerEl && deactivatedScrollTop !== undefined && deactivatedScrollTop > 0) {
-      const targetScrollTop = deactivatedScrollTop;
-      containerEl.scrollTop = targetScrollTop;
-      cancelRestoreScrollFrame();
-      restoreScrollFrame = requestAnimationFrame(() => {
-        restoreScrollFrame = undefined;
-        if (containerEl.isConnected) containerEl.scrollTop = targetScrollTop;
-      });
-    }
+    restoreDeactivatedScroll(toValue(options.container));
     if (options.getActive?.() ?? true) session.value?.setActive(true);
   });
 

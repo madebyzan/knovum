@@ -120,6 +120,22 @@ function applyDragFrame(drag: CanvasDragTranslation | undefined) {
   for (const el of draggedElements.values()) el.style.transform = transform;
 }
 
+function pruneDisconnectedDraggedElements() {
+  for (const [nodeId, el] of draggedElements) {
+    if (!el.isConnected) draggedElements.delete(nodeId);
+  }
+}
+
+function ensureDraggedElement(worldEl: HTMLElement, nodeId: string): HTMLElement | undefined {
+  const existing = draggedElements.get(nodeId);
+  if (existing) return existing;
+  const el = worldEl.querySelector<HTMLElement>(`[data-canvas-drag-node-id="${CSS.escape(nodeId)}"]`);
+  if (!el) return undefined;
+  el.style.willChange = "transform";
+  draggedElements.set(nodeId, el);
+  return el;
+}
+
 let stopObservingDrag: (() => void) | undefined;
 watch(
   () => props.spaceId,
@@ -146,22 +162,12 @@ watch(
     const drag = props.dragChannel?.get();
     const worldEl = world.value;
     if (!drag || drag.nodeIds.size === 0 || !worldEl) return;
-    for (const [nodeId, el] of draggedElements) {
-      if (!el.isConnected) draggedElements.delete(nodeId);
-    }
+    pruneDisconnectedDraggedElements();
     const transform = `translate3d(${drag.dx}px, ${drag.dy}px, 0)`;
     for (const nodeId of drag.nodeIds) {
       if (!props.visibleNodeIds.has(nodeId)) continue;
-      let el = draggedElements.get(nodeId);
-      if (!el) {
-        el =
-          worldEl.querySelector<HTMLElement>(`[data-canvas-drag-node-id="${CSS.escape(nodeId)}"]`) ??
-          undefined;
-        if (!el) continue;
-        el.style.willChange = "transform";
-        draggedElements.set(nodeId, el);
-      }
-      el.style.transform = transform;
+      const el = ensureDraggedElement(worldEl, nodeId);
+      if (el) el.style.transform = transform;
     }
   },
   { flush: "post" },
