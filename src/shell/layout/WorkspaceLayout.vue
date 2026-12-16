@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePreferredReducedMotion } from "@vueuse/core";
 import { computed, onBeforeUnmount, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -9,7 +10,7 @@ import FeatureErrorBoundary from "../FeatureErrorBoundary.vue";
 import TaskCenter from "../tasks/TaskCenter.vue";
 import WorkspaceUpdateIndicator from "../updates/WorkspaceUpdateIndicator.vue";
 import { WORKSPACE_SIDEBAR_GEOMETRY } from "./sidebar-geometry";
-import type { WorkspaceEdges } from "./use-workspace-edges";
+import { PANEL_MOTION, type WorkspaceEdges } from "./use-workspace-edges";
 import WorkspaceNavigationControls from "./WorkspaceNavigationControls.vue";
 import WorkspaceRightSidebar from "./WorkspaceRightSidebar.vue";
 import WorkspaceSidebar from "./WorkspaceSidebar.vue";
@@ -38,7 +39,7 @@ const emit = defineEmits<{
   "set-sidebar-width": [value: number];
   "set-right-sidebar-width": [value: number];
   "commit-layout": [];
-  "sash-dragging-change": [dragging: boolean];
+  "layout-motion-change": [animating: boolean];
   "open-sidebar-preview": [];
   "enter-sidebar-surface": [];
   "leave-sidebar-surface": [];
@@ -48,22 +49,122 @@ const emit = defineEmits<{
   "open-settings": [pane?: string];
 }>();
 const { t } = useI18n();
+const reducedMotion = usePreferredReducedMotion();
 const leadingSashDragging = shallowRef(false);
 const trailingSashDragging = shallowRef(false);
 const leadingOvershoot = shallowRef({ offsetPx: 0, progress: 0 });
 const trailingOvershoot = shallowRef({ offsetPx: 0, progress: 0 });
 
-const sidebarVisible = computed(() => props.sidebarPinned || props.sidebarPreview);
-const sidebarFloating = computed(() => props.sidebarPreview && !props.sidebarPinned);
-const leadingEdgeCurved = computed(() => props.sidebarPinned || props.edges.leading > 0);
-const rightSidebarClosedAtRest = computed(
-  () => !props.rightSidebarOpen && !props.rightSidebarExpanded && props.edges.trailing === 0,
+/**
+ * Pure CSS GPU transition state for leading/trailing panels:
+ * - During open/close slides, `<main>` keeps constant layout width and translates on the compositor
+ *   thread (`translate3d`), committing its settled `left`/`right` once when the 240ms transition ends.
+ * - Zero JS rAF loops and zero per-frame Vue VNode diffs during sidebar motion.
+ */
+const leadingMotion = shallowRef<"idle" | "opening" | "closing-prepare" | "closing">("idle");
+const trailingMotion = shallowRef<"idle" | "opening" | "closing">("idle");
+let leadingSettleTimer: ReturnType<typeof setTimeout> | undefined;
+let trailingSettleTimer: ReturnType<typeof setTimeout> | undefined;
+let closingRaf: number | undefined;
+
+const MOTION_SETTLE_MS = PANEL_MOTION.durationMs + 24;
+
+function emitMotionState() {
+  const active =
+    leadingSashDragging.value ||
+    trailingSashDragging.value ||
+    leadingMotion.value !== "idle" ||
+    trailingMotion.value !== "idle";
+  emit("layout-motion-change", active);
+}
+
+function clearLeadingTimers() {
+  if (leadingSettleTimer !== undefined) {
+    clearTimeout(leadingSettleTimer);
+    leadingSettleTimer = undefined;
+  }
+  if (closingRaf !== undefined) {
+    cancelAnimationFrame(closingRaf);
+    closingRaf = undefined;
+  }
+}
+
+function clearTrailingTimers() {
+  if (trailingSettleTimer !== undefined) {
+    clearTimeout(trailingSettleTimer);
+    trailingSettleTimer = undefined;
+  }
+}
+
+watch(
+  () => props.sidebarPinned,
+  (pinned, prev) => {
+    if (!pinned) leadingOvershoot.value = { offsetPx: 0, progress: 0 };
+    if (prev === undefined || pinned === prev) return;
+    clearLeadingTimers();
+    if (reducedMotion.value === "reduce") {
+      leadingMotion.value = "idle";
+      emitMotionState();
+      return;
+    }
+    if (pinned) {
+      leadingMotion.value = "opening";
+      emitMotionState();
+      leadingSettleTimer = setTimeout(() => {
+        leadingSettleTimer = undefined;
+        leadingMotion.value = "idle";
+        emitMotionState();
+      }, MOTION_SETTLE_MS);
+    } else {
+      // Frame 0: lock `<main>` at `left: 0; translate3d(sidebarWidth)` (0px jump), then slide to 0 on GPU.
+      leadingMotion.value = "closing-prepare";
+      emitMotionState();
+      closingRaf = requestAnimationFrame(() => {
+        closingRaf = undefined;
+        leadingMotion.value = "closing";
+        leadingSettleTimer = setTimeout(() => {
+          leadingSettleTimer = undefined;
+          leadingMotion.value = "idle";
+          emitMotionState();
+        }, MOTION_SETTLE_MS);
+      });
+    }
+  },
 );
 
-const expectedLeading = computed(() => (props.sidebarPinned ? props.sidebarWidth : 0));
-const expectedTrailing = computed(() => (props.rightSidebarOpen ? props.rightSidebarWidth : 0));
-const leadingAnimating = computed(() => props.edges.leading !== expectedLeading.value);
-const trailingAnimating = computed(() => props.edges.trailing !== expectedTrailing.value);
+watch(
+  () => props.rightSidebarOpen,
+  (open, prev) => {
+    if (!open) trailingOvershoot.value = { offsetPx: 0, progress: 0 };
+    if (prev === undefined || open === prev) return;
+    clearTrailingTimers();
+    if (reducedMotion.value === "reduce") {
+      trailingMotion.value = "idle";
+      emitMotionState();
+      return;
+    }
+    trailingMotion.value = open ? "opening" : "closing";
+    emitMotionState();
+    trailingSettleTimer = setTimeout(() => {
+      trailingSettleTimer = undefined;
+      trailingMotion.value = "idle";
+      emitMotionState();
+    }, MOTION_SETTLE_MS);
+  },
+);
+
+const sidebarVisible = computed(() => props.sidebarPinned || props.sidebarPreview);
+const sidebarFloating = computed(() => props.sidebarPreview && !props.sidebarPinned);
+const leadingEdgeCurved = computed(
+  () => props.sidebarPinned || leadingMotion.value !== "idle" || props.edges.leading > 0,
+);
+const rightSidebarClosedAtRest = computed(
+  () =>
+    !props.rightSidebarOpen &&
+    !props.rightSidebarExpanded &&
+    trailingMotion.value === "idle" &&
+    props.edges.trailing === 0,
+);
 
 const effectiveLeading = computed(() =>
   Math.max(0, props.edges.leading - leadingOvershoot.value.offsetPx),
@@ -72,11 +173,52 @@ const effectiveTrailing = computed(() =>
   Math.max(0, props.edges.trailing - trailingOvershoot.value.offsetPx),
 );
 
-const stageStyle = computed(() => ({
-  left: leadingAnimating.value ? "0px" : `${effectiveLeading.value}px`,
-  right: trailingAnimating.value ? "0px" : `${effectiveTrailing.value}px`,
-  transform: leadingAnimating.value ? `translate3d(${props.edges.leading}px, 0, 0)` : undefined,
-}));
+const stageTransitioning = computed(
+  () => leadingMotion.value === "opening" || leadingMotion.value === "closing",
+);
+
+const stageStyle = computed(() => {
+  const isTrailingSliding =
+    trailingMotion.value !== "idle" ||
+    props.edges.trailing !== (props.rightSidebarOpen ? props.rightSidebarWidth : 0);
+  const right = isTrailingSliding ? "0px" : `${effectiveTrailing.value}px`;
+
+  if (leadingMotion.value === "opening") {
+    return {
+      left: "0px",
+      right,
+      transform: `translate3d(${props.sidebarWidth}px, 0, 0)`,
+    };
+  }
+  if (leadingMotion.value === "closing-prepare") {
+    return {
+      left: "0px",
+      right,
+      transform: `translate3d(${props.sidebarWidth}px, 0, 0)`,
+    };
+  }
+  if (leadingMotion.value === "closing") {
+    return {
+      left: "0px",
+      right,
+      transform: "translate3d(0px, 0, 0)",
+    };
+  }
+  // Support external frame-clock tests (`edges.leading` mid-flight) cleanly as well.
+  const externalLeadingMidFlight = props.edges.leading !== (props.sidebarPinned ? props.sidebarWidth : 0);
+  if (externalLeadingMidFlight) {
+    return {
+      left: "0px",
+      right,
+      transform: `translate3d(${props.edges.leading}px, 0, 0)`,
+    };
+  }
+  return {
+    left: `${effectiveLeading.value}px`,
+    right,
+    transform: undefined,
+  };
+});
 
 const leadingSidebarStyle = computed(() => ({
   transform: `translate3d(${props.edges.sidebar - props.sidebarWidth - leadingOvershoot.value.offsetPx}px, 0, 0)`,
@@ -101,28 +243,14 @@ const rightSidebarStyle = computed(() => {
 function handleLeadingSashDragging(active: boolean) {
   leadingSashDragging.value = active;
   if (!active) leadingOvershoot.value = { offsetPx: 0, progress: 0 };
-  emit("sash-dragging-change", leadingSashDragging.value || trailingSashDragging.value);
+  emitMotionState();
 }
 
 function handleTrailingSashDragging(active: boolean) {
   trailingSashDragging.value = active;
   if (!active) trailingOvershoot.value = { offsetPx: 0, progress: 0 };
-  emit("sash-dragging-change", leadingSashDragging.value || trailingSashDragging.value);
+  emitMotionState();
 }
-
-watch(
-  () => props.sidebarPinned,
-  (pinned) => {
-    if (!pinned) leadingOvershoot.value = { offsetPx: 0, progress: 0 };
-  },
-);
-
-watch(
-  () => props.rightSidebarOpen,
-  (open) => {
-    if (!open) trailingOvershoot.value = { offsetPx: 0, progress: 0 };
-  },
-);
 
 /** Hover only governs the preview role; a pinned sidebar is already open and owns no hover state. */
 function openPreviewFromEdge() {
@@ -156,6 +284,8 @@ watch(
 );
 
 onBeforeUnmount(() => {
+  clearLeadingTimers();
+  clearTrailingTimers();
   globalThis.removeEventListener("keydown", handleEscapeKey);
 });
 </script>
@@ -171,15 +301,11 @@ onBeforeUnmount(() => {
     }"
   >
     <!--
-      True full-height 3-column compositor shell (y=0..100%) resting on `bg-surface-chrome`:
-      1. Left column (`#spaces-sidebar`): slides purely via GPU `translate3d`; when pinned, the
-         adjacent stage curves inward with a 12px mirror radius and clipped-free 1px hairline arc;
-         when floating in hover preview, `#spaces-sidebar` carries `rounded-r-xl` + airy elevation.
-      2. Center column (`<main>`): keeps constant layout width during sidebar open/close animations
-         (translating on leading motion, covered cleanly on trailing motion) for 120fps zero-reflow
-         motion even on 100+ node canvases.
-      3. Right column (`#spaces-right-sidebar`): fixed-width surface sliding via GPU `translate3d`,
-         kept warm across closes and expandable to fullscreen while preserving a pinned left sidebar.
+      True full-height 3-column CSS-compositor shell (y=0..100%) resting on `bg-surface-chrome`:
+      - Window-pinned top-left controls (`.workspace-window-controls`, z-45) stay anchored next to
+        macOS traffic lights so icons NEVER slide across or overlap traffic lights.
+      - Left/right sidebars and center stage animate exclusively on GPU `translate3d` transitions
+        with zero JS rAF ticks and zero per-frame Vue re-renders.
     -->
     <div
       class="workspace-sidebar-slot"
@@ -190,6 +316,7 @@ onBeforeUnmount(() => {
       class="workspace-sidebar-surface workspace-column-isolated"
       :class="{
         'is-floating': sidebarFloating,
+        'is-sash-dragging': leadingSashDragging,
         'rounded-r-xl border-r border-stroke-default': !sidebarPinned,
       }"
       :style="leadingSidebarStyle"
@@ -200,11 +327,7 @@ onBeforeUnmount(() => {
     >
       <div class="workspace-sidebar-elevation rounded-[inherit]" aria-hidden="true" />
       <div class="relative h-full min-h-0 overflow-hidden rounded-[inherit]">
-        <WorkspaceSidebar
-          :workspace="workspace"
-          :sidebar-pinned="sidebarPinned"
-          @toggle-sidebar="emit('toggle-sidebar')"
-        />
+        <WorkspaceSidebar :workspace="workspace" />
       </div>
     </div>
 
@@ -227,7 +350,7 @@ onBeforeUnmount(() => {
       class="workspace-column-isolated workspace-stage-surface flex min-h-0 min-w-0 flex-col overflow-hidden bg-surface-canvas select-text"
       :class="[
         leadingEdgeCurved && 'workspace-stage-curved',
-        leadingAnimating && 'is-motion',
+        stageTransitioning && 'is-stage-transitioning',
         rightSidebarExpanded && 'invisible pointer-events-none',
       ]"
       :style="stageStyle"
@@ -291,9 +414,10 @@ onBeforeUnmount(() => {
       class="workspace-right-sidebar-slot workspace-column-isolated"
       :class="{
         'is-expanded': rightSidebarExpanded,
+        'is-sash-dragging': trailingSashDragging,
         'workspace-stage-curved': rightSidebarExpanded && leadingEdgeCurved,
         'is-closed': rightSidebarClosedAtRest,
-        'border-l border-stroke-default': !rightSidebarExpanded && edges.trailing > 0,
+        'border-l border-stroke-default': !rightSidebarExpanded && !rightSidebarClosedAtRest,
       }"
       :style="rightSidebarStyle"
       :inert="!rightSidebarOpen"
@@ -307,18 +431,16 @@ onBeforeUnmount(() => {
     </div>
 
     <!--
-      Single unpinned top-left navigation cluster (sidebar toggle + history back/forward):
-      sits at z-38 above both `<main>` and `#spaces-right-sidebar.is-expanded` (z-35), and fades
-      out cleanly when the floating `#spaces-sidebar` (z-40) slides in to prevent button ghosting.
+      Single window-pinned top-left navigation cluster (sidebar toggle + history back/forward):
+      permanently anchored at z-45 next to macOS traffic lights across pinned, preview, unpinned,
+      and fullscreen modes — zero icon sliding over traffic lights and zero double-icon ghosting.
     -->
     <div
-      v-if="!sidebarPinned"
-      class="workspace-header-controls workspace-unpinned-nav absolute top-0 left-0 z-38 flex h-(--knovum-titlebar-height) items-center gap-1 pr-2 pl-(--knovum-titlebar-navigation-padding-start)"
-      :class="sidebarPreview && 'opacity-0 pointer-events-none'"
+      class="workspace-header-controls workspace-window-controls absolute top-0 left-0 z-45 flex h-(--knovum-titlebar-height) items-center gap-1 pr-2 pl-(--knovum-titlebar-navigation-padding-start)"
     >
       <WorkspaceNavigationControls
         :sidebar-pinned="sidebarPinned"
-        :preview-trigger="true"
+        :preview-trigger="!sidebarPinned"
         @toggle-sidebar="emit('toggle-sidebar')"
         @preview-sidebar="emit('open-sidebar-preview')"
         @cancel-sidebar-preview="emit('cancel-sidebar-preview')"

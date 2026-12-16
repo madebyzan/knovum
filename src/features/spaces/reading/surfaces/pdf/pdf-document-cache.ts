@@ -62,6 +62,7 @@ export async function acquirePdfDocument(
     wasmUrl: `${PDF_RESOURCES}/wasm/`,
     iccUrl: `${PDF_RESOURCES}/iccs/`,
     enableXfa: false,
+    isEvalSupported: false,
     disableAutoFetch: true,
     disableStream: false,
     rangeChunkSize: 65536,

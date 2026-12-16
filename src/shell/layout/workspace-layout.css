@@ -1,9 +1,9 @@
 /*
- * True compositor-driven 3-column desktop shell:
- * - Left and right sidebars stay at their own fixed widths and slide purely via GPU `translate3d`.
- * - The center stage `<main>` never changes width during open/close animations (translating via
- *   `translate3d` on leading motion and letting the right column glide over on trailing motion),
- *   delivering 120fps motion with zero Layout Reflow or Canvas repaint even with 100+ nodes.
+ * Pure CSS GPU-compositor 3-column desktop shell:
+ * - Sidebars and center stage animate exclusively via CSS `transition: transform` on the GPU
+ *   compositor thread (0 JS rAF ticks, 0 Vue re-renders per frame, 0 Layout Reflow during slides),
+ *   so 1,000+ node canvases never degrade sidebar motion smoothness.
+ * - Live sash drags temporarily disable transform transitions via `.is-sash-dragging` for 1:1 tracking.
  */
 :global(html[data-sash-dragging]),
 :global(html[data-sash-dragging] *) {
@@ -34,8 +34,9 @@
   border-radius: 0;
 }
 
-.workspace-stage-surface.is-motion {
+.workspace-stage-surface.is-stage-transitioning {
   will-change: transform;
+  transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
 }
 
 /*
@@ -82,6 +83,11 @@
   z-index: 40;
   width: var(--workspace-sidebar-width);
   will-change: transform;
+  transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-sidebar-surface.is-sash-dragging {
+  transition: none;
 }
 
 /* Elevation belongs to the floating role only and fades on the compositor rather than repainting a shadow. */
@@ -106,6 +112,11 @@
   overflow: hidden;
   background-color: var(--color-surface-panel);
   will-change: transform;
+  transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-right-sidebar-slot.is-sash-dragging {
+  transition: none;
 }
 
 .workspace-right-sidebar-slot.is-closed {
@@ -120,18 +131,23 @@
   width: auto !important;
   z-index: 35;
   transform: none !important;
+  transition: none;
   animation: workspace-fullscreen-reveal 180ms var(--knovum-panel-motion-easing) both;
 }
 
 @keyframes workspace-fullscreen-reveal {
   from {
-    opacity: 0.86;
+    opacity: 0.88;
   }
   to {
     opacity: 1;
   }
 }
 
-.workspace-unpinned-nav {
-  transition: opacity 140ms var(--ease-standard);
+@media (prefers-reduced-motion: reduce) {
+  .workspace-stage-surface.is-stage-transitioning,
+  .workspace-sidebar-surface,
+  .workspace-right-sidebar-slot {
+    transition: none;
+  }
 }

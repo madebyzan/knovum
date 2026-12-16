@@ -57,25 +57,25 @@ function mountLayout(options: {
 }
 
 describe("workspace three-column header alignment and fullscreen focus", () => {
-  it("curves the main stage leading edge with continuous ring seam when left sidebar is pinned", () => {
+  it("curves the main stage leading edge and pins a single window-level nav cluster above the sidebar", () => {
     const wrapper = mountLayout({ sidebarPinned: true });
 
     expect(wrapper.get("main").classes()).toContain("workspace-stage-curved");
     expect(wrapper.findAllComponents({ name: "WorkspaceNavigationControls" })).toHaveLength(1);
-    expect(wrapper.get("#spaces-sidebar").findComponent({ name: "WorkspaceNavigationControls" }).exists()).toBe(true);
-    expect(wrapper.find(".workspace-unpinned-nav").exists()).toBe(false);
+    expect(wrapper.get("#spaces-sidebar").findComponent({ name: "WorkspaceNavigationControls" }).exists()).toBe(false);
+    const windowNav = wrapper.get(".workspace-window-controls").getComponent({ name: "WorkspaceNavigationControls" });
+    expect(windowNav.props("previewTrigger")).toBe(false);
     wrapper.unmount();
   });
 
-  it("renders a single lifted unpinned navigation cluster with previewTrigger above both normal and fullscreen views", () => {
+  it("enables previewTrigger on the single window-pinned nav cluster when unpinned, even in fullscreen", () => {
     const wrapper = mountLayout({ sidebarPinned: false, rightSidebarOpen: true, rightSidebarExpanded: true });
 
     expect(wrapper.get("main").classes()).not.toContain("workspace-stage-curved");
     expect(wrapper.get("#spaces-sidebar").classes()).toContain("rounded-r-xl");
-    const unpinnedNav = wrapper.get(".workspace-unpinned-nav").getComponent({ name: "WorkspaceNavigationControls" });
-    expect(unpinnedNav.props("previewTrigger")).toBe(true);
-    const sidebarNav = wrapper.get("#spaces-sidebar").getComponent({ name: "WorkspaceNavigationControls" });
-    expect(sidebarNav.props("previewTrigger")).toBe(false);
+    expect(wrapper.findAllComponents({ name: "WorkspaceNavigationControls" })).toHaveLength(1);
+    const windowNav = wrapper.get(".workspace-window-controls").getComponent({ name: "WorkspaceNavigationControls" });
+    expect(windowNav.props("previewTrigger")).toBe(true);
     wrapper.unmount();
   });
 

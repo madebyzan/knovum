@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Plus } from "@lucide/vue";
+import { ChevronDown, Plus } from "@lucide/vue";
+import { useResizeObserver } from "@vueuse/core";
 import { isString } from "es-toolkit";
 import { storeToRefs } from "pinia";
 import { TabsList, TabsRoot } from "reka-ui";
-import { nextTick, useTemplateRef, watch, watchEffect } from "vue";
+import { computed, nextTick, onMounted, shallowRef, useTemplateRef, watch, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { toast } from "vue-sonner";
@@ -12,6 +13,7 @@ import { logDesktopError as logError } from "../../../../foundation/desktop/logg
 import { syncWorkspaceMenuState } from "../../../../foundation/desktop/workspace-menu";
 import { formatErrorDiagnostic, getErrorMessage } from "../../../../foundation/errors/error-format";
 import { isApplicationLeaveCancelled } from "../../../../shared/contracts/application-leave";
+import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import { useSpaceStore } from "../../session/space-store";
 import SpaceLibraryToolbar from "./library/SpaceLibraryToolbar.vue";
@@ -25,6 +27,40 @@ const { activeTabId, pendingTabId, closedTabs, permanentTabId, surface } = store
 const { locale, t } = useI18n();
 const tabViews = useWorkbenchTabViews();
 const tabsViewport = useTemplateRef<HTMLDivElement>("tabsViewport");
+const canScrollLeft = shallowRef(false);
+const canScrollRight = shallowRef(false);
+
+function syncTabScrollEdges() {
+  const el = tabsViewport.value;
+  if (!el) {
+    canScrollLeft.value = false;
+    canScrollRight.value = false;
+    return;
+  }
+  canScrollLeft.value = el.scrollLeft > 2;
+  canScrollRight.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+}
+
+useResizeObserver(tabsViewport, syncTabScrollEdges);
+
+onMounted(() => {
+  void nextTick(syncTabScrollEdges);
+});
+
+const tabEdgeMaskClass = computed(() => {
+  if (canScrollLeft.value && canScrollRight.value) return "tabs-fade-both";
+  if (canScrollLeft.value) return "tabs-fade-left";
+  if (canScrollRight.value) return "tabs-fade-right";
+  return "";
+});
+
+const overflowTabItems = computed(() =>
+  tabViews.value.map((view) => ({
+    label: view.title,
+    checked: view.active,
+    onSelect: () => activateTab(view.id),
+  })),
+);
 
 function createSpace() {
   void store.createSpace(t("spaces.space.untitled")).catch(reportTabFailure);
@@ -53,6 +89,7 @@ async function closeTabs(operation: () => Promise<void>) {
     await operation();
     await nextTick();
     focusActiveTab();
+    syncTabScrollEdges();
   } catch (error) {
     reportTabFailure(error);
   }
@@ -68,13 +105,18 @@ function reportTabFailure(error: unknown) {
   void logError(`Workbench tab action failed: ${formatErrorDiagnostic(error)}`);
 }
 
-watch(activeTabId, async (tabId) => {
-  if (!tabId) return;
-  await nextTick();
-  tabsViewport.value
-    ?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(tabId)}"]`)
-    ?.scrollIntoView({ block: "nearest", inline: "nearest" });
-});
+watch(
+  [activeTabId, () => tabViews.value.length],
+  async ([tabId]) => {
+    await nextTick();
+    if (tabId) {
+      tabsViewport.value
+        ?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(tabId)}"]`)
+        ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+    syncTabScrollEdges();
+  },
+);
 
 watchEffect(() => {
   void locale.value;
@@ -101,6 +143,8 @@ watchEffect(() => {
       <div
         ref="tabsViewport"
         class="flex max-w-full min-w-0 scrollbar-none items-center overflow-x-auto py-1 [&::-webkit-scrollbar]:hidden"
+        :class="tabEdgeMaskClass"
+        @scroll.passive="syncTabScrollEdges"
       >
         <TabsList :aria-label="t('spaces.space.tabs.label')" class="flex min-w-0 items-center gap-1">
           <SpaceWorkbenchTab
@@ -112,11 +156,47 @@ watchEffect(() => {
           />
         </TabsList>
       </div>
-      <span class="shrink-0">
+      <div class="flex shrink-0 items-center gap-0.5">
         <UiIconButton :label="t('spaces.space.new')" shortcut="$mod+T" size="sm" @click="createSpace">
           <Plus class="size-3.5" :stroke-width="1.6" />
         </UiIconButton>
-      </span>
+        <UiDropdownMenu v-if="tabViews.length > 1" :items="overflowTabItems" align="end">
+          <template #trigger>
+            <UiIconButton :label="t('spaces.space.tabs.label')" size="sm">
+              <ChevronDown class="size-3.5" :stroke-width="1.6" />
+            </UiIconButton>
+          </template>
+        </UiDropdownMenu>
+      </div>
     </TabsRoot>
   </div>
 </template>
+
+<style scoped>
+.tabs-fade-left {
+  mask-image: linear-gradient(to right, transparent 0, black 24px, black 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 24px, black 100%);
+}
+
+.tabs-fade-right {
+  mask-image: linear-gradient(to right, black 0, black calc(100% - 24px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 0, black calc(100% - 24px), transparent 100%);
+}
+
+.tabs-fade-both {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 24px,
+    black calc(100% - 24px),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 24px,
+    black calc(100% - 24px),
+    transparent 100%
+  );
+}
+</style>

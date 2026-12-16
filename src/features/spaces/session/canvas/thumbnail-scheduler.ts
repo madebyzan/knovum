@@ -21,7 +21,7 @@ export function captureActiveCanvasThumbnail(state: SpaceState, options?: { imme
   );
 }
 
-/** Keeps offscreen Konva thumbnail rendering & JPEG readback well past tab-switch paint frames on WKWebView. */
+/** Keeps offscreen Konva thumbnail rendering & JPEG readback well past paint frames on WKWebView. */
 const IDLE_CAPTURE_DELAY_MS = 350;
 
 function waitForIdleThumbnailWindow(): Promise<void> {
@@ -44,6 +44,27 @@ function resolveCaptureTarget(state: SpaceState) {
   return editor ? { space, editor } : undefined;
 }
 
+/**
+ * Verifies the singleton Konva canvas editor still displays the exact Space and snapshot that
+ * scheduled this capture. Prevents cross-Space thumbnail corruption when switching Spaces while
+ * an async capture is pending.
+ */
+function isTargetStillActive(
+  state: SpaceState,
+  spaceId: string,
+  snapshot: unknown,
+  nodes: unknown,
+  capture: symbol,
+): boolean {
+  return (
+    captureBySpaceId.get(spaceId) === capture &&
+    state.activeSpace.value?.id === spaceId &&
+    !state.loading?.value &&
+    state.editSnapshot.value === snapshot &&
+    state.nodes.value === nodes
+  );
+}
+
 async function persistActiveCanvasThumbnail(state: SpaceState, immediate: boolean) {
   const target = resolveCaptureTarget(state);
   if (!target) return;
@@ -56,10 +77,18 @@ async function persistActiveCanvasThumbnail(state: SpaceState, immediate: boolea
   state.thumbnailDirty.value = false;
   let stagedPath: string | undefined;
   try {
-    // Yield off the tab-switch frame unless closing the window, where work must run immediately.
     if (!immediate) await waitForIdleThumbnailWindow();
-    if (captureBySpaceId.get(space.id) !== capture) return;
-    stagedPath = await saveCanvasThumbnailBlob(await editor.captureCanvasOverview());
+    if (!isTargetStillActive(state, space.id, snapshot, nodes, capture)) {
+      if (state.activeSpace.value?.id === space.id) state.thumbnailDirty.value = true;
+      return;
+    }
+    const blob = await editor.captureCanvasOverview();
+    // Re-check immediately after async canvas readback: if Space switched mid-capture, discard.
+    if (!isTargetStillActive(state, space.id, snapshot, nodes, capture)) {
+      if (state.activeSpace.value?.id === space.id) state.thumbnailDirty.value = true;
+      return;
+    }
+    stagedPath = await saveCanvasThumbnailBlob(blob);
     await publications(async () => {
       const current = state.spaces.value.find((candidate) => candidate.id === space.id);
       const changed =

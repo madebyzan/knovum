@@ -17,10 +17,17 @@ import { createPdfScaleController } from "./pdf-scale";
 
 const FIND_NOT_FOUND = 1;
 /**
- * Caps per-page canvas backing store (~1600x1600, ~10 MB RGBA) and disables Metal HWA backing
- * stores in WKWebView so multi-page PDFs never starve the Konva stage or tab-bar compositor.
+ * Caps per-page canvas backing store (~8 MB RGBA) and disables Metal HWA backing stores in
+ * WKWebView so large multi-page PDFs never starve the Konva stage or tab-bar compositor.
  */
-const PDF_MAX_CANVAS_PIXELS = 2_621_440;
+const PDF_MAX_CANVAS_PIXELS = 2_097_152;
+/** Pause intermediate page renders while the user is actively flick-scrolling a large PDF. */
+const SCROLL_IDLE_RENDER_DELAY_MS = 110;
+
+interface InternalPdfPageView {
+  renderingState?: number;
+  cancelRendering?: () => void;
+}
 
 function scheduleIdle(callback: () => void): () => void {
   if (typeof requestIdleCallback === "function") {
@@ -32,37 +39,80 @@ function scheduleIdle(callback: () => void): () => void {
 }
 
 /**
- * Opens an immutable PDF in Mozilla pdf.js with text layer, find controller, bookmark outline,
- * thumbnail & crop renderers, and spread/rotation controls. Annotations live in Knovum's SQLite
- * overlay rather than mutating the PDF binary on disk.
+ * Opens an immutable PDF in Mozilla pdf.js with scroll-idle rendering gating, active-tab render
+ * cancellation, text layer, find controller, bookmark outline, thumbnail & crop renderers, and
+ * spread/rotation controls.
  */
 export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReaderSession> {
   const { pdfjs, viewer: components } = await loadPdfJs();
   const eventBus = new components.EventBus();
   const linkService = new components.PDFLinkService({ eventBus });
   const findController = new components.PDFFindController({ eventBus, linkService });
+  const renderingQueue = new components.PDFRenderingQueue();
+
+  let sessionActive = opening.active ?? true;
+  let scrolling = false;
+  let scrollIdleTimer: ReturnType<typeof setTimeout> | undefined;
+  let closed = false;
+
+  const baseRenderHighestPriority = renderingQueue.renderHighestPriority.bind(renderingQueue);
+  renderingQueue.renderHighestPriority = (currentlyVisiblePages?: unknown) => {
+    // Yield the main thread & shared worker while inactive or during active high-speed scrolling.
+    if (closed || !sessionActive || scrolling) return false;
+    return baseRenderHighestPriority(currentlyVisiblePages);
+  };
+
   const viewer = new components.PDFViewer({
     container: opening.container,
     viewer: opening.viewer,
     eventBus,
     linkService,
     findController,
+    renderingQueue,
     removePageBorders: true,
     maxCanvasPixels: PDF_MAX_CANVAS_PIXELS,
     enableHWA: false,
+    annotationMode: pdfjs.AnnotationMode.ENABLE,
     annotationEditorMode: pdfjs.AnnotationEditorType.NONE,
   });
+  renderingQueue.setViewer(viewer);
   linkService.setViewer(viewer);
+
+  function cancelPendingPageRenders() {
+    const pages = (viewer as unknown as { _pages?: InternalPdfPageView[] })._pages;
+    if (!pages) return;
+    for (const pageView of pages) {
+      // RenderingStates.RUNNING === 2 in pdf.js
+      if (pageView && pageView.renderingState === 2) {
+        pageView.cancelRendering?.();
+      }
+    }
+  }
+
+  function handleContainerScroll() {
+    if (closed || !sessionActive) return;
+    scrolling = true;
+    if (scrollIdleTimer !== undefined) clearTimeout(scrollIdleTimer);
+    scrollIdleTimer = setTimeout(() => {
+      scrollIdleTimer = undefined;
+      scrolling = false;
+      if (!closed && sessionActive) {
+        viewer.update();
+        renderingQueue.renderHighestPriority();
+      }
+    }, SCROLL_IDLE_RENDER_DELAY_MS);
+  }
+
+  opening.container.addEventListener("scroll", handleContainerScroll, { passive: true });
 
   const { doc, cachedOutline } = await acquirePdfDocument(pdfjs, opening.url);
 
   const passage = opening.passage?.replace(/\s+/g, " ").trim();
   let anchor = passage ? pdfFindAnchor(passage) : undefined;
-  const scale = createPdfScaleController(opening.container, viewer, opening.active ?? true);
+  const scale = createPdfScaleController(opening.container, viewer, sessionActive);
   const outlineAbort = new AbortController();
   let cancelIdleOutline: (() => void) | undefined;
   let outlineRequested = false;
-  let closed = false;
 
   function requestOutlineOnce() {
     if (outlineRequested || closed) return;
@@ -143,7 +193,21 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
   linkService.setDocument(doc);
 
   return {
-    setActive: (active) => scale.setActive(active),
+    setActive(active) {
+      sessionActive = active;
+      scale.setActive(active);
+      if (!active) {
+        if (scrollIdleTimer !== undefined) {
+          clearTimeout(scrollIdleTimer);
+          scrollIdleTimer = undefined;
+        }
+        scrolling = false;
+        cancelPendingPageRenders();
+      } else if (!closed) {
+        viewer.update();
+        renderingQueue.renderHighestPriority();
+      }
+    },
     goToPage: (page) => {
       viewer.currentPageNumber = clamp(page, 1, doc.numPages);
     },
@@ -209,6 +273,13 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     async close() {
       if (closed) return;
       closed = true;
+      sessionActive = false;
+      if (scrollIdleTimer !== undefined) {
+        clearTimeout(scrollIdleTimer);
+        scrollIdleTimer = undefined;
+      }
+      opening.container.removeEventListener("scroll", handleContainerScroll);
+      cancelPendingPageRenders();
       cancelIdleOutline?.();
       cancelIdleOutline = undefined;
       outlineAbort.abort();

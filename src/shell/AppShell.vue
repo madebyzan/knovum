@@ -7,7 +7,7 @@ import type { WorkspaceDefinition } from "../shared/contracts/workspace-definiti
 import { workspaceLayoutMotionKey } from "../shared/contracts/workspace-layout-motion";
 import FeatureErrorBoundary from "./FeatureErrorBoundary.vue";
 import { useResponsiveSidebarGuard } from "./layout/use-responsive-sidebar-guard";
-import { useWorkspaceEdges } from "./layout/use-workspace-edges";
+import type { WorkspaceEdges } from "./layout/use-workspace-edges";
 import WorkspaceLayout from "./layout/WorkspaceLayout.vue";
 import { useShellController } from "./use-shell-controller";
 
@@ -19,7 +19,7 @@ const emit = defineEmits<{ openSettings: [pane?: string] }>();
 const route = useRoute();
 const workspaceActive = toRef(props, "workspaceActive");
 const workspaceMounted = shallowRef(props.workspaceActive);
-const sashDragging = shallowRef(false);
+const layoutMotionActive = shallowRef(false);
 watch(workspaceActive, (active) => {
   if (active) workspaceMounted.value = true;
 });
@@ -70,23 +70,20 @@ provide(
   overlayScopeVisibleKey,
   computed(() => workspaceActive.value && !rightSidebarExpanded.value),
 );
-const edges = useWorkspaceEdges({
-  sidebarPinned: effectiveSidebarPinned,
-  sidebarVisible: computed(() => effectiveSidebarPinned.value || sidebarPreview.value),
-  sidebarWidth,
-  rightSidebarOpen,
-  rightSidebarWidth,
-});
-const layoutAnimating = computed(() => {
-  const expectedLeading = effectiveSidebarPinned.value ? sidebarWidth.value : 0;
-  const expectedTrailing = rightSidebarOpen.value ? rightSidebarWidth.value : 0;
-  return (
-    sashDragging.value ||
-    edges.value.leading !== expectedLeading ||
-    edges.value.trailing !== expectedTrailing
-  );
-});
-provide(workspaceLayoutMotionKey, layoutAnimating);
+/**
+ * Target geometry published once per state change (not 60fps via JS rAF):
+ * WorkspaceLayout animates the actual slides exclusively on the GPU compositor via CSS transitions,
+ * eliminating per-frame AppShell/WorkspaceLayout VNode diffs on heavy 100-1000+ node canvases.
+ */
+const edges = computed<WorkspaceEdges>(() => ({
+  leading: effectiveSidebarPinned.value ? sidebarWidth.value : 0,
+  sidebar: effectiveSidebarPinned.value || sidebarPreview.value ? sidebarWidth.value : 0,
+  trailing: rightSidebarOpen.value ? rightSidebarWidth.value : 0,
+}));
+provide(
+  workspaceLayoutMotionKey,
+  computed(() => layoutMotionActive.value),
+);
 </script>
 
 <template>
@@ -127,7 +124,7 @@ provide(workspaceLayoutMotionKey, layoutAnimating);
       @set-sidebar-width="setSidebarWidth"
       @set-right-sidebar-width="setRightSidebarWidth"
       @commit-layout="handleCommitLayout"
-      @sash-dragging-change="sashDragging = $event"
+      @layout-motion-change="layoutMotionActive = $event"
       @open-sidebar-preview="openSidebarPreview"
       @enter-sidebar-surface="enterSidebarSurface"
       @leave-sidebar-surface="leaveSidebarSurface"
