@@ -89,7 +89,7 @@ async function publishStagedThumbnail(
   state: SpaceState,
   target: CaptureTargetSnapshot,
   stagedPath: string,
-): Promise<boolean> {
+): Promise<string[] | undefined> {
   const current = state.spaces.value.find((candidate) => candidate.id === target.spaceId);
   const changed =
     state.activeSpace.value?.id === target.spaceId &&
@@ -102,12 +102,11 @@ async function publishStagedThumbnail(
     captureBySpaceId.get(target.spaceId) !== target.capture
   ) {
     await removeSpaceAsset(stagedPath);
-    return false;
+    return undefined;
   }
   const obsoletePaths = await updateSpaceThumbnail(target.spaceId, stagedPath);
   current.thumbnailPath = stagedPath;
-  await cleanupDeletedSpaceAssets(obsoletePaths);
-  return true;
+  return obsoletePaths;
 }
 
 async function persistActiveCanvasThumbnail(state: SpaceState, immediate: boolean) {
@@ -129,10 +128,12 @@ async function persistActiveCanvasThumbnail(state: SpaceState, immediate: boolea
     if (!blob) return;
     stagedPath = await saveCanvasThumbnailBlob(blob);
     const pathToPublish = stagedPath;
+    let obsoletePaths: string[] | undefined;
     await publications(async () => {
-      await publishStagedThumbnail(state, target, pathToPublish);
+      obsoletePaths = await publishStagedThumbnail(state, target, pathToPublish);
       stagedPath = undefined;
     });
+    if (obsoletePaths?.length) await cleanupDeletedSpaceAssets(obsoletePaths);
   } catch (error) {
     markDirtyIfStillActiveSpace(state, space.id);
     await removeFailedThumbnail(stagedPath, error);

@@ -42,8 +42,8 @@ const { maskStyle: tabEdgeMaskStyle, sync: syncTabScrollEdges } = useHorizontalE
  */
 const visibleConversationTabs = computed(() => {
   const list = conversations.value;
-  if (!list.length) return [];
   const active = selectedConversation.value;
+  if (!list.length) return active ? [active] : [];
   const recent = list.slice(0, MAX_VISIBLE_TABS);
   if (!active || recent.some((item) => item.id === active.id)) return recent;
   return [active, ...list.filter((item) => item.id !== active.id).slice(0, MAX_VISIBLE_TABS - 1)];

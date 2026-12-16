@@ -160,16 +160,12 @@ async function executeWorkbenchTabSwitch(params: {
   onActivated?: (() => void) | undefined;
 }): Promise<boolean> {
   const { context, tab, switchPlan, generation, insertion, onActivated } = params;
-  const deferredEditor = needsDeferredEditorInsert(tab, switchPlan, insertion);
-  const activateParams: ActivateTabParams = deferredEditor
-    ? { context, tab, switchPlan, generation, deferredEditor: true }
-    : { context, tab, switchPlan, generation, deferredEditor: false, insertion, onActivated };
+  if (needsDeferredEditorInsert(tab, switchPlan, insertion)) {
+    if (!(await switchPlan!.preload())) return false;
+  }
+  const activateParams: ActivateTabParams = { context, tab, switchPlan, generation, insertion, onActivated };
   if (!(await activateTargetTab(activateParams))) return false;
   if (switchPlan && !(await switchPlan.complete())) return false;
-  if (deferredEditor) {
-    finishDeferredEditorInsert(context, tab as SpaceEditorTab, insertion!);
-    onActivated?.();
-  }
   if (switchPlan?.retained) scheduleBackgroundRevalidate(context, tab.spaceId);
   return true;
 }
@@ -192,7 +188,6 @@ interface ActivateTabParams {
   tab: SpaceWorkbenchTab;
   switchPlan: SpaceSessionSwitchPlan | undefined;
   generation: number;
-  deferredEditor: boolean;
   insertion?: TabInsertionOptions | undefined;
   onActivated?: (() => void) | undefined;
 }
@@ -216,22 +211,10 @@ async function activateTargetTab(params: ActivateTabParams): Promise<boolean> {
   }
 }
 
-function finishDeferredEditorInsert(
-  context: SpaceSessionContext,
-  tab: SpaceEditorTab,
-  insertion: TabInsertionOptions,
-) {
-  openEditorSession(context, tab);
-  insertWorkbenchTab(context, tab, insertion.index);
-  insertion.onInserted?.();
-  selectWorkbenchTab(context, tab.id);
-}
-
 function commitTabActivation(params: ActivateTabParams): boolean {
-  const { context, tab, switchPlan, generation, deferredEditor, insertion, onActivated } = params;
+  const { context, tab, switchPlan, generation, insertion, onActivated } = params;
   if (generation !== context.runtime.openGeneration) return false;
   if (switchPlan && !switchPlan.commitSwitch()) return false;
-  if (deferredEditor) return true;
   if (insertion) {
     if (isSpaceEditorTab(tab)) openEditorSession(context, tab);
     insertWorkbenchTab(context, tab, insertion.index);

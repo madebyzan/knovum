@@ -22,6 +22,8 @@ export interface SpaceSessionSwitchPlan {
   ready: boolean;
   /** Whether the Space came from the retained cache and should be revalidated after paint. */
   retained: boolean;
+  /** Waits for uncached content without mutating the active Space (`false` if superseded). */
+  preload(): Promise<boolean>;
   /**
    * Switches the active Space immediately on Frame 0. Returns `false` if superseded by a newer
    * switch before activation ran.
@@ -59,6 +61,7 @@ export function prepareSpaceSessionSwitch(
     return {
       ready: true,
       retained: false,
+      preload: async () => generation === context.runtime.openGeneration,
       commitSwitch() {
         if (generation !== context.runtime.openGeneration) return false;
         switchSpaceSession(context, spaceId, emptySpaceContent());
@@ -75,6 +78,7 @@ export function prepareSpaceSessionSwitch(
     return {
       ready: true,
       retained: true,
+      preload: async () => generation === context.runtime.openGeneration,
       commitSwitch() {
         if (generation !== context.runtime.openGeneration) return false;
         activateSpaceSession(context, spaceId, retained);
@@ -100,6 +104,10 @@ export function prepareSpaceSessionSwitch(
   return {
     ready: false,
     retained: false,
+    preload: async () => {
+      await pendingProjection;
+      return generation === context.runtime.openGeneration;
+    },
     commitSwitch() {
       if (generation !== context.runtime.openGeneration) return false;
       if (resolvedContent) {
@@ -117,8 +125,8 @@ export function prepareSpaceSessionSwitch(
         return true;
       }
       context.runtime.pendingSpaceId = spaceId;
-      context.runtime.failedSpaceId = undefined;
       switchSpaceSession(context, spaceId, emptySpaceContent());
+      context.runtime.failedSpaceId = undefined;
       context.loading.value = true;
       return true;
     },
