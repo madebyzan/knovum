@@ -4,12 +4,10 @@ import { RouterView, useRoute } from "vue-router";
 
 import { overlayScopeVisibleKey } from "../shared/contracts/overlay-scope-visibility";
 import type { WorkspaceDefinition } from "../shared/contracts/workspace-definition";
-import { workspaceRightTopbarSlotKey } from "../shared/contracts/workspace-right-topbar-slot";
 import FeatureErrorBoundary from "./FeatureErrorBoundary.vue";
 import { useResponsiveSidebarGuard } from "./layout/use-responsive-sidebar-guard";
 import { useWorkspaceEdges } from "./layout/use-workspace-edges";
 import WorkspaceLayout from "./layout/WorkspaceLayout.vue";
-import WorkspaceToolbar from "./layout/WorkspaceToolbar.vue";
 import { useShellController } from "./use-shell-controller";
 
 const CommandPalette = defineAsyncComponent(() => import("./commands/CommandPalette.vue"));
@@ -30,12 +28,14 @@ const {
   sidebarWidth,
   sidebarPreview,
   rightSidebarOpen,
+  rightSidebarExpanded,
   rightSidebarContentMounted,
   rightSidebarWidth,
   commands,
   toggleSidebarFromControl,
   toggleRightSidebar,
   closeRightSidebar,
+  exitRightSidebarExpanded,
   setSidebarWidth,
   setRightSidebarWidth,
   persistLayout,
@@ -60,9 +60,11 @@ function handleCommitLayout() {
   persistLayout();
   evaluateBudget();
 }
-provide(overlayScopeVisibleKey, workspaceActive);
-const rightTopbarSlot = shallowRef<HTMLElement | null>(null);
-provide(workspaceRightTopbarSlotKey, rightTopbarSlot);
+// When the right column is expanded to fullscreen, pause the center canvas & reading surfaces.
+provide(
+  overlayScopeVisibleKey,
+  computed(() => workspaceActive.value && !rightSidebarExpanded.value),
+);
 const edges = useWorkspaceEdges({
   sidebarPinned: effectiveSidebarPinned,
   sidebarVisible: computed(() => effectiveSidebarPinned.value || sidebarPreview.value),
@@ -87,38 +89,32 @@ const edges = useWorkspaceEdges({
   <div
     v-if="workspaceMounted"
     data-testid="workspace"
-    class="workspace absolute inset-0 flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-surface-canvas transition-colors duration-220 ease-standard select-none"
+    class="workspace absolute inset-0 flex h-full min-h-0 w-full min-w-0 overflow-hidden bg-surface-canvas transition-colors duration-220 ease-standard select-none"
     :class="{ 'opacity-0': !workspaceActive }"
     :aria-hidden="!workspaceActive"
     :inert="!workspaceActive"
   >
-    <WorkspaceToolbar
-      :workspace="workspace"
-      :sidebar-pinned="effectiveSidebarPinned"
-      :right-sidebar-open="rightSidebarOpen"
-      :edges="edges"
-      @right-topbar-slot="rightTopbarSlot = $event"
-      @toggle-right-sidebar="toggleRightSidebar"
-      @toggle-sidebar="handleToggleSidebarFromControl"
-      @preview-sidebar="openSidebarPreview"
-      @cancel-sidebar-preview="armSidebarPreview"
-      @open-settings="(pane) => emit('openSettings', pane)"
-    />
     <WorkspaceLayout
       :workspace="workspace"
       :sidebar-pinned="effectiveSidebarPinned"
       :sidebar-width="sidebarWidth"
       :sidebar-preview="sidebarPreview"
       :right-sidebar-open="rightSidebarOpen"
+      :right-sidebar-expanded="rightSidebarExpanded"
       :right-sidebar-content-mounted="rightSidebarContentMounted"
       :right-sidebar-width="rightSidebarWidth"
       :edges="edges"
+      @toggle-sidebar="handleToggleSidebarFromControl"
+      @toggle-right-sidebar="toggleRightSidebar"
+      @exit-right-sidebar-expanded="exitRightSidebarExpanded"
       @set-sidebar-width="setSidebarWidth"
       @set-right-sidebar-width="setRightSidebarWidth"
       @commit-layout="handleCommitLayout"
       @open-sidebar-preview="openSidebarPreview"
+      @cancel-sidebar-preview="armSidebarPreview"
       @schedule-sidebar-close="scheduleSidebarPreviewClose"
       @close-sidebar-preview="closeSidebarPreview"
+      @open-settings="(pane) => emit('openSettings', pane)"
     />
   </div>
   <CommandPalette v-if="commandOpen" v-model:open="commandOpen" :commands="commands" />

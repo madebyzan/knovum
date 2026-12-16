@@ -18,7 +18,9 @@
     "toggleSidebar": "Alternar barra lateral",
     "resizeSidebar": "Redimensionar a barra lateral",
     "resizeRightSidebar": "Redimensionar a barra lateral direita",
-    "saveFailed": "Não foi possível salvar o layout do ambiente de trabalho"
+    "saveFailed": "Não foi possível salvar o layout do ambiente de trabalho",
+    "expandRightSidebar": "Expandir para visualização completa",
+    "exitRightSidebarFullscreen": "Sair da visualização completa"
   },
   "shortcuts": {
     "title": "Atalhos de teclado",

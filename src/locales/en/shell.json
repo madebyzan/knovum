@@ -18,7 +18,9 @@
     "toggleSidebar": "Toggle sidebar",
     "resizeSidebar": "Resize sidebar",
     "resizeRightSidebar": "Resize right sidebar",
-    "saveFailed": "Workbench layout could not be saved"
+    "saveFailed": "Workbench layout could not be saved",
+    "expandRightSidebar": "Expand to full view",
+    "exitRightSidebarFullscreen": "Exit full view"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",

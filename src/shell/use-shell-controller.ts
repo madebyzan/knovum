@@ -1,5 +1,5 @@
 import { useTimeoutFn } from "@vueuse/core";
-import { computed, provide, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
+import { computed, provide, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { WorkspaceDefinition } from "../shared/contracts/workspace-definition";
 import { workspaceRightSidebarKey } from "../shared/contracts/workspace-right-sidebar";
@@ -24,9 +24,33 @@ export function useShellController(
   const rightSidebarOpen = computed(
     () => rightSidebarRequested.value && workspace.rightSidebarAvailable.value,
   );
+  const rightSidebarExpanded = shallowRef(false);
   const sidebarPreview = shallowRef(false);
   const sidebarPreviewArmed = shallowRef(true);
-  const rightSidebarContentMounted = computed(() => rightSidebarOpen.value);
+  /**
+   * Keep the right sidebar subtree warm once opened (while the workspace supports it) so
+   * closing slides the live surface out cleanly and reopening never stalls the slide animation
+   * with a cold Vue/Pinia mount.
+   */
+  const rightSidebarEverOpened = shallowRef(rightSidebarOpen.value);
+  watch(
+    [rightSidebarOpen, () => workspace.rightSidebarAvailable.value],
+    ([open, available]) => {
+      if (open) rightSidebarEverOpened.value = true;
+      if (!open || !available) rightSidebarExpanded.value = false;
+      if (!available) rightSidebarEverOpened.value = false;
+    },
+    { flush: "sync" },
+  );
+  watch(
+    () => toValue(workspaceActive),
+    (active) => {
+      if (!active) rightSidebarExpanded.value = false;
+    },
+  );
+  const rightSidebarContentMounted = computed(
+    () => workspace.rightSidebarAvailable.value && (rightSidebarOpen.value || rightSidebarEverOpened.value),
+  );
   const { start: startSidebarPreviewClose, stop: cancelSidebarPreviewClose } = useTimeoutFn(
     () => (sidebarPreview.value = false),
     160,
@@ -72,6 +96,7 @@ export function useShellController(
     if (!toValue(workspaceActive) || !workspace.rightSidebarAvailable.value) return;
     if (!rightSidebarOpen.value) workspace.openDefaultRightSidebar();
     rightSidebarRequested.value = !rightSidebarOpen.value;
+    if (!rightSidebarRequested.value) rightSidebarExpanded.value = false;
     persist();
   }
   function openRightSidebar() {
@@ -81,11 +106,29 @@ export function useShellController(
   }
   const setRightSidebarWidth = (value: number) => (rightSidebarWidth.value = Math.round(value));
   function closeRightSidebar() {
+    rightSidebarExpanded.value = false;
     rightSidebarRequested.value = false;
     persist();
     document.getElementById("workspace-right-sidebar-toggle")?.focus();
   }
-  const rightSidebar = { open: openRightSidebar, close: closeRightSidebar };
+  function toggleRightSidebarExpanded() {
+    if (!rightSidebarOpen.value) {
+      openRightSidebar();
+      rightSidebarExpanded.value = true;
+      return;
+    }
+    rightSidebarExpanded.value = !rightSidebarExpanded.value;
+  }
+  function exitRightSidebarExpanded() {
+    rightSidebarExpanded.value = false;
+  }
+  const rightSidebar = {
+    open: openRightSidebar,
+    close: closeRightSidebar,
+    expanded: computed(() => rightSidebarExpanded.value),
+    toggleExpand: toggleRightSidebarExpanded,
+    exitExpand: exitRightSidebarExpanded,
+  };
   const sidebar = {
     pinned: computed(() => sidebarPinned.value),
     reveal: () => setSidebarPinned(true),
@@ -111,6 +154,7 @@ export function useShellController(
     sidebarWidth,
     sidebarPreview,
     rightSidebarOpen,
+    rightSidebarExpanded,
     rightSidebarContentMounted,
     rightSidebarWidth,
     commands,
@@ -125,5 +169,7 @@ export function useShellController(
     closeSidebarPreview,
     toggleRightSidebar,
     closeRightSidebar,
+    toggleRightSidebarExpanded,
+    exitRightSidebarExpanded,
   };
 }

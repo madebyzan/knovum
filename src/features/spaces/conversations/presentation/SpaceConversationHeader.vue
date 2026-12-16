@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GitBranch, MoreHorizontal, Pencil, Plus } from "@lucide/vue";
+import { GitBranch, MoreHorizontal, Plus } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -14,6 +14,8 @@ import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import SpaceContextHeader from "../../session/presentation/SpaceContextHeader.vue";
 import { useConversationSessionStore } from "../conversation-session-store";
 import SpaceConversationHistory from "./SpaceConversationHistory.vue";
+
+const MAX_VISIBLE_TABS = 3;
 
 const { t } = useI18n();
 const session = useConversationSessionStore();
@@ -30,6 +32,19 @@ const historyOpen = shallowRef(false);
 const renaming = shallowRef(false);
 const titleDraft = shallowRef("");
 const titleInput = useTemplateRef<InstanceType<typeof UiInput>>("titleInput");
+
+/**
+ * Lightweight conversation tabs shown inline in Column 3's topbar:
+ * always includes the active conversation plus up to 2 most recent threads for 1-click switching.
+ */
+const visibleConversationTabs = computed(() => {
+  const list = conversations.value;
+  if (!list.length) return [];
+  const active = selectedConversation.value;
+  const recent = list.slice(0, MAX_VISIBLE_TABS);
+  if (!active || recent.some((item) => item.id === active.id)) return recent;
+  return [active, ...list.filter((item) => item.id !== active.id).slice(0, MAX_VISIBLE_TABS - 1)];
+});
 
 async function beginRename() {
   if (!selectedConversation.value) return;
@@ -76,8 +91,7 @@ async function saveTitle() {
 <template>
   <SpaceContextHeader>
     <template #leading>
-      <div class="flex min-w-0 flex-1 items-center gap-1.5">
-        <UiKnovumAiIcon class="size-4 shrink-0 text-fg-secondary" />
+      <div class="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
         <UiInput
           v-if="renaming"
           ref="titleInput"
@@ -88,23 +102,52 @@ async function saveTitle() {
           @commit.prevent="saveTitle"
           @cancel.prevent="renaming = false"
         />
-        <button
-          v-else-if="selectedConversation"
-          type="button"
-          class="group/title flex min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-left transition-colors hover:bg-surface-control-hover"
-          :title="selectedConversation.title"
-          @click="beginRename"
-        >
+        <template v-else-if="visibleConversationTabs.length">
+          <div
+            role="tablist"
+            :aria-label="t('spaces.conversation.title')"
+            class="flex min-w-0 items-center gap-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden"
+          >
+            <button
+              v-for="tab in visibleConversationTabs"
+              :key="tab.id"
+              type="button"
+              role="tab"
+              :aria-selected="tab.id === selectedConversationId"
+              :title="tab.title"
+              class="flex h-7 max-w-36 shrink-0 items-center gap-1.5 rounded-md px-2 text-caption transition-colors duration-100"
+              :class="
+                tab.id === selectedConversationId
+                  ? 'bg-surface-control font-medium text-fg-primary'
+                  : 'text-fg-secondary hover:bg-surface-control-hover/70 hover:text-fg-primary'
+              "
+              @click="tab.id !== selectedConversationId && session.selectConversation(tab.id)"
+              @dblclick="tab.id === selectedConversationId && beginRename()"
+            >
+              <UiKnovumAiIcon
+                v-if="tab.id === selectedConversationId"
+                class="size-3.5 shrink-0 text-fg-secondary"
+              />
+              <span class="truncate">{{ tab.title }}</span>
+            </button>
+          </div>
+          <UiIconButton
+            :label="t('spaces.conversation.conversations.create')"
+            size="sm"
+            tooltip
+            :disabled="loading"
+            class="shrink-0"
+            @click="session.selectConversation('')"
+          >
+            <Plus class="size-3.5" :stroke-width="1.6" />
+          </UiIconButton>
+        </template>
+        <div v-else class="flex min-w-0 items-center gap-1.5 px-1">
+          <UiKnovumAiIcon class="size-4 shrink-0 text-fg-secondary" />
           <h2 class="truncate text-label font-semibold tracking-title text-fg-primary">
-            {{ selectedConversation.title }}
+            {{ t("spaces.conversation.title") }}
           </h2>
-          <Pencil
-            class="size-3 shrink-0 text-fg-tertiary opacity-0 transition-opacity duration-120 group-hover/title:opacity-100"
-          />
-        </button>
-        <h2 v-else class="truncate text-label font-semibold tracking-title text-fg-primary">
-          {{ t("spaces.conversation.title") }}
-        </h2>
+        </div>
       </div>
     </template>
     <template #actions>
@@ -129,15 +172,6 @@ async function saveTitle() {
         @select="session.selectConversation"
         @refresh="session.refreshConversations"
       />
-      <UiIconButton
-        :label="t('spaces.conversation.conversations.create')"
-        size="sm"
-        tooltip
-        :disabled="loading"
-        @click="session.selectConversation('')"
-      >
-        <Plus class="size-3.5" :stroke-width="1.6" />
-      </UiIconButton>
       <UiDropdownMenu v-if="selectedConversation" :items="actions">
         <template #trigger>
           <UiIconButton

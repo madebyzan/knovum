@@ -1,61 +1,104 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onBeforeUnmount, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { WorkspaceDefinition } from "../../shared/contracts/workspace-definition";
+import UiIconButton from "../../shared/ui/UiIconButton.vue";
+import UiPanelToggleIcon from "../../shared/ui/UiPanelToggleIcon.vue";
 import FeatureErrorBoundary from "../FeatureErrorBoundary.vue";
+import TaskCenter from "../tasks/TaskCenter.vue";
+import WorkspaceUpdateIndicator from "../updates/WorkspaceUpdateIndicator.vue";
 import { WORKSPACE_SIDEBAR_GEOMETRY } from "./sidebar-geometry";
 import type { WorkspaceEdges } from "./use-workspace-edges";
+import WorkspaceNavigationControls from "./WorkspaceNavigationControls.vue";
 import WorkspaceRightSidebar from "./WorkspaceRightSidebar.vue";
 import WorkspaceSidebar from "./WorkspaceSidebar.vue";
 import WorkspaceSidebarSash from "./WorkspaceSidebarSash.vue";
 
-const props = defineProps<{
-  workspace: WorkspaceDefinition;
-  sidebarPinned: boolean;
-  sidebarWidth: number;
-  sidebarPreview: boolean;
-  rightSidebarOpen: boolean;
-  rightSidebarContentMounted: boolean;
-  rightSidebarWidth: number;
-  edges: WorkspaceEdges;
-}>();
+const props = withDefaults(
+  defineProps<{
+    workspace: WorkspaceDefinition;
+    sidebarPinned: boolean;
+    sidebarWidth: number;
+    sidebarPreview: boolean;
+    rightSidebarOpen: boolean;
+    rightSidebarExpanded?: boolean;
+    rightSidebarContentMounted: boolean;
+    rightSidebarWidth: number;
+    edges: WorkspaceEdges;
+  }>(),
+  { rightSidebarExpanded: false },
+);
 const emit = defineEmits<{
+  "toggle-sidebar": [];
+  "toggle-right-sidebar": [];
+  "exit-right-sidebar-expanded": [];
   "set-sidebar-width": [value: number];
   "set-right-sidebar-width": [value: number];
   "commit-layout": [];
   "open-sidebar-preview": [];
+  "cancel-sidebar-preview": [];
   "schedule-sidebar-close": [];
   "close-sidebar-preview": [];
+  "open-settings": [pane?: string];
 }>();
 const { t } = useI18n();
 const sidebarVisible = computed(() => props.sidebarPinned || props.sidebarPreview);
 const sidebarFloating = computed(() => props.sidebarPreview && !props.sidebarPinned);
+const rightSidebarClosedAtRest = computed(
+  () => !props.rightSidebarOpen && !props.rightSidebarExpanded && props.edges.trailing === 0,
+);
 /** Hover only governs the preview role; a pinned sidebar is already open and owns no hover state. */
 function openPreview() {
-  if (props.sidebarPinned) return;
+  if (props.sidebarPinned || props.rightSidebarExpanded) return;
   emit("open-sidebar-preview");
 }
 function schedulePreviewClose() {
   if (props.sidebarPinned) return;
   emit("schedule-sidebar-close");
 }
+
+function handleEscapeKey(event: KeyboardEvent) {
+  if (event.key !== "Escape" || !props.rightSidebarExpanded) return;
+  event.preventDefault();
+  emit("exit-right-sidebar-expanded");
+}
+
+watch(
+  () => props.rightSidebarExpanded,
+  (expanded) => {
+    if (expanded) globalThis.addEventListener("keydown", handleEscapeKey);
+    else globalThis.removeEventListener("keydown", handleEscapeKey);
+  },
+  { immediate: true },
+);
+
+onBeforeUnmount(() => {
+  globalThis.removeEventListener("keydown", handleEscapeKey);
+});
 </script>
 
 <template>
   <div
-    class="relative flex min-h-0 min-w-0 flex-1 overflow-hidden"
+    class="relative flex h-full min-h-0 min-w-0 flex-1 overflow-hidden"
     :style="{
       '--workspace-sidebar-width': `${sidebarWidth}px`,
       '--workspace-right-sidebar-width': `${rightSidebarWidth}px`,
     }"
   >
     <!--
-      Three full-bleed columns separated by 1px hairlines and isolated via CSS `contain: layout paint`
-      so sidebar scrolling or AI token streaming never invalidates the center Konva canvas compositor.
-      One sidebar surface serves pinned and hover-preview roles so its subtree never remounts.
+      True full-height 3-column shell (y=0..100%). Each column owns its own native 40px topbar with
+      `data-tauri-drag-region` and is isolated via `contain: layout paint`:
+      1. Left column (`#spaces-sidebar`): continuous full-height navigation surface; hover preview
+         slides out at full window height with integrated traffic-light padding (zero 40px seam).
+      2. Center column (`<main>`): workspace tabs topbar + full-bleed canvas/editor stage.
+      3. Right column (`#spaces-right-sidebar`): native conversation tabs topbar + panel body,
+         kept warm across open/close slides and expandable to fullscreen focus mode.
     -->
-    <div class="workspace-sidebar-slot" :style="{ '--workspace-leading-edge': `${edges.leading}px` }" />
+    <div
+      class="workspace-sidebar-slot"
+      :style="{ '--workspace-leading-edge': `${edges.leading}px` }"
+    />
     <div
       id="spaces-sidebar"
       class="workspace-sidebar-surface workspace-column-isolated"
@@ -65,19 +108,25 @@ function schedulePreviewClose() {
         'border-r border-(--knovum-window-border-color)': sidebarPinned,
       }"
       :style="{ transform: `translate3d(${edges.sidebar - sidebarWidth}px, 0, 0)` }"
-      :aria-hidden="!sidebarVisible"
-      :inert="!sidebarVisible"
+      :aria-hidden="!sidebarVisible || rightSidebarExpanded"
+      :inert="!sidebarVisible || rightSidebarExpanded"
       @pointerenter="openPreview"
       @pointerleave="schedulePreviewClose"
     >
       <div class="workspace-sidebar-elevation rounded-[inherit]" aria-hidden="true" />
       <div class="relative h-full min-h-0 overflow-hidden rounded-[inherit]">
-        <WorkspaceSidebar :workspace="workspace" />
+        <WorkspaceSidebar
+          :workspace="workspace"
+          :sidebar-pinned="sidebarPinned"
+          @toggle-sidebar="emit('toggle-sidebar')"
+          @preview-sidebar="emit('open-sidebar-preview')"
+          @cancel-sidebar-preview="emit('cancel-sidebar-preview')"
+        />
       </div>
     </div>
 
     <WorkspaceSidebarSash
-      v-if="sidebarPinned"
+      v-if="sidebarPinned && !rightSidebarExpanded"
       edge="leading"
       controls="spaces-sidebar"
       :label="t('shell.layout.resizeSidebar')"
@@ -87,14 +136,60 @@ function schedulePreviewClose() {
       @commit="emit('commit-layout')"
     />
 
-    <main class="workspace-column-isolated relative min-h-0 min-w-0 flex-1 overflow-hidden bg-surface-canvas select-text">
-      <FeatureErrorBoundary reset-key="spaces">
-        <component :is="workspace.view" />
-      </FeatureErrorBoundary>
+    <main
+      class="workspace-column-isolated relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface-canvas select-text"
+      :class="rightSidebarExpanded && 'invisible pointer-events-none'"
+      :aria-hidden="rightSidebarExpanded"
+      :inert="rightSidebarExpanded"
+    >
+      <header
+        class="@container workspace-column-header relative flex h-(--knovum-titlebar-height) shrink-0 items-center border-b border-(--knovum-window-border-color) bg-surface-canvas [container-name:workspace-toolbar]"
+      >
+        <div data-tauri-drag-region class="absolute inset-0" />
+        <div
+          v-if="!sidebarPinned"
+          class="workspace-header-controls relative z-10 flex shrink-0 items-center gap-1 pr-2 pl-(--knovum-titlebar-navigation-padding-start)"
+        >
+          <WorkspaceNavigationControls
+            :sidebar-pinned="sidebarPinned"
+            @toggle-sidebar="emit('toggle-sidebar')"
+            @preview-sidebar="emit('open-sidebar-preview')"
+            @cancel-sidebar-preview="emit('cancel-sidebar-preview')"
+          />
+          <component :is="workspace.toolbarLeading" class="shrink-0" />
+        </div>
+        <div
+          class="workspace-header-controls relative z-10 flex min-w-0 flex-1 items-center pr-2"
+          :class="sidebarPinned ? 'pl-2' : 'pl-0'"
+        >
+          <component :is="workspace.toolbar" class="min-w-0 flex-1" />
+        </div>
+        <div class="workspace-header-controls relative z-10 flex shrink-0 items-center gap-1 pr-2.5 pl-1">
+          <WorkspaceUpdateIndicator @open-settings="emit('open-settings', 'about')" />
+          <TaskCenter :current-scope="workspace.currentScope?.value" />
+          <UiIconButton
+            v-if="workspace.rightSidebarAvailable.value && !rightSidebarOpen"
+            id="workspace-right-sidebar-toggle"
+            :label="t('shell.layout.toggleRightSidebar')"
+            aria-controls="spaces-right-sidebar"
+            :aria-expanded="rightSidebarOpen"
+            shortcut="$mod+Shift+B"
+            size="md"
+            @click="emit('toggle-right-sidebar')"
+          >
+            <UiPanelToggleIcon class="size-4.5" side="right" :open="rightSidebarOpen" />
+          </UiIconButton>
+        </div>
+      </header>
+      <div class="relative min-h-0 flex-1 overflow-hidden">
+        <FeatureErrorBoundary reset-key="spaces">
+          <component :is="workspace.view" />
+        </FeatureErrorBoundary>
+      </div>
     </main>
 
     <WorkspaceSidebarSash
-      v-if="rightSidebarOpen"
+      v-if="rightSidebarOpen && !rightSidebarExpanded"
       edge="trailing"
       controls="spaces-right-sidebar"
       :label="t('shell.layout.resizeRightSidebar')"
@@ -106,26 +201,32 @@ function schedulePreviewClose() {
     <div
       id="spaces-right-sidebar"
       class="workspace-right-sidebar-slot workspace-column-isolated"
-      :class="{ 'border-l border-(--knovum-window-border-color)': edges.trailing > 0 }"
-      :style="{ width: `${edges.trailing}px` }"
+      :class="{
+        'is-expanded': rightSidebarExpanded,
+        'is-closed': rightSidebarClosedAtRest,
+        'border-l border-(--knovum-window-border-color)': !rightSidebarExpanded && edges.trailing > 0,
+      }"
+      :style="rightSidebarExpanded ? undefined : { width: `${edges.trailing}px` }"
       :inert="!rightSidebarOpen"
       :aria-hidden="!rightSidebarOpen"
     >
-      <Transition name="workspace-pane-content">
-        <WorkspaceRightSidebar v-if="rightSidebarContentMounted" :workspace="workspace" />
-      </Transition>
+      <WorkspaceRightSidebar
+        v-if="rightSidebarContentMounted"
+        :workspace="workspace"
+        :expanded="rightSidebarExpanded"
+      />
     </div>
 
     <div
-      v-if="!sidebarVisible"
-      class="absolute top-0 bottom-14 left-0 z-40 w-1.5"
+      v-if="!sidebarVisible && !rightSidebarExpanded"
+      class="absolute inset-y-0 left-0 z-40 w-1.5"
       @pointerenter="openPreview"
       @pointermove="openPreview"
       @pointerleave="schedulePreviewClose"
     />
     <Transition name="workspace-scrim">
       <button
-        v-if="sidebarPreview"
+        v-if="sidebarPreview && !rightSidebarExpanded"
         type="button"
         class="absolute inset-0 z-30 bg-surface-scrim"
         :aria-label="t('shell.layout.toggleSidebar')"

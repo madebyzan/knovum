@@ -18,7 +18,9 @@
     "toggleSidebar": "Alternar barra lateral",
     "resizeSidebar": "Ajustar el ancho de la barra lateral",
     "resizeRightSidebar": "Ajustar el ancho de la barra lateral derecha",
-    "saveFailed": "No se pudo guardar el diseño del banco de trabajo"
+    "saveFailed": "No se pudo guardar el diseño del banco de trabajo",
+    "expandRightSidebar": "Expandir a vista completa",
+    "exitRightSidebarFullscreen": "Salir de vista completa"
   },
   "shortcuts": {
     "title": "Atajos de teclado",

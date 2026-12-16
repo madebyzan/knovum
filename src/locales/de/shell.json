@@ -18,7 +18,9 @@
     "toggleSidebar": "Seitenleiste umschalten",
     "resizeSidebar": "Seitenleistenbreite anpassen",
     "resizeRightSidebar": "Breite der rechten Seitenleiste anpassen",
-    "saveFailed": "Das Workbench-Layout konnte nicht gespeichert werden"
+    "saveFailed": "Das Workbench-Layout konnte nicht gespeichert werden",
+    "expandRightSidebar": "Vollbildansicht öffnen",
+    "exitRightSidebarFullscreen": "Vollbildansicht beenden"
   },
   "shortcuts": {
     "title": "Tastaturkürzel",

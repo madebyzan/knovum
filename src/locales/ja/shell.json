@@ -18,7 +18,9 @@
     "toggleSidebar": "サイドバーの切り替え",
     "resizeSidebar": "サイドバーの幅を調整",
     "resizeRightSidebar": "右サイドバーの幅を調整",
-    "saveFailed": "ワークベンチのレイアウトを保存できませんでした"
+    "saveFailed": "ワークベンチのレイアウトを保存できませんでした",
+    "expandRightSidebar": "全画面表示に展開",
+    "exitRightSidebarFullscreen": "全画面表示を終了"
   },
   "shortcuts": {
     "title": "キーボード ショートカット",

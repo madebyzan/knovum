@@ -8,7 +8,7 @@
     "nothingToUndo": "沒有可撤銷的操作",
     "nothingToRedo": "沒有可重做的操作",
     "noSelection": "請先選擇內容",
-    "notEnoughScenes": "目前沒有其他場景",
+    "notEnoughScenes": "當前沒有其他場景",
     "selectionNotEligible": "當前選擇不支援此操作",
     "checking": "正在檢查可用性",
     "busy": "操作正在進行中"
@@ -18,7 +18,9 @@
     "toggleSidebar": "切換側邊欄",
     "resizeSidebar": "調整側邊欄寬度",
     "resizeRightSidebar": "調整右側欄寬度",
-    "saveFailed": "無法儲存工作台佈局"
+    "saveFailed": "無法儲存工作台佈局",
+    "expandRightSidebar": "展開全螢幕檢視",
+    "exitRightSidebarFullscreen": "退出全螢幕檢視"
   },
   "shortcuts": {
     "title": "快速鍵",

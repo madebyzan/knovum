@@ -18,7 +18,9 @@
     "toggleSidebar": "Basculer la barre latérale",
     "resizeSidebar": "Redimensionner la barre latérale",
     "resizeRightSidebar": "Redimensionner la barre latérale droite",
-    "saveFailed": "La disposition de l'atelier n'a pas pu être enregistrée"
+    "saveFailed": "La disposition de l'atelier n'a pas pu être enregistrée",
+    "expandRightSidebar": "Afficher en plein écran",
+    "exitRightSidebarFullscreen": "Quitter le plein écran"
   },
   "shortcuts": {
     "title": "Raccourcis clavier",

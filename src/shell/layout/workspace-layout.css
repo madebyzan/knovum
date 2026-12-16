@@ -1,8 +1,7 @@
 /*
  * Geometry here is static: the panel clock (use-workspace-edges.ts) writes every frame of panel motion as
- * whole-pixel inline values, so the slots, the sidebar surface and the toolbar columns cannot drift apart
- * and a sash drag has no transition to suspend. CSS animates only what has no edge to align: elevation,
- * scrim and pane content fades, on the same duration and curve.
+ * whole-pixel inline values, so the slots and sidebar surfaces move on one clock without sub-pixel drift
+ * and a sash drag has no transition to suspend. CSS animates only elevation and scrim fades.
  */
 .workspace-sidebar-slot {
   flex: 0 0 auto;
@@ -11,6 +10,18 @@
 
 .workspace-column-isolated {
   contain: layout paint;
+}
+
+.workspace-header-controls {
+  pointer-events: none;
+}
+
+.workspace-header-controls :deep(button),
+.workspace-header-controls :deep(input),
+.workspace-header-controls :deep(select),
+.workspace-header-controls :deep(textarea),
+.workspace-header-controls :deep(a) {
+  pointer-events: auto;
 }
 
 .workspace-sidebar-surface {
@@ -40,23 +51,18 @@
   position: relative;
   flex: 0 0 auto;
   overflow: hidden;
+  background-color: var(--color-surface-panel);
 }
 
-/*
- * The pane slides with its slot; mounting and unmounting only fades. It arrives quickly so it never reads
- * as a ghost riding in, and leaves on the slide's own clock so it stays mounted until the slot has closed.
- */
-.workspace-pane-content-enter-active {
-  transition: opacity 160ms var(--ease-decelerate);
+.workspace-right-sidebar-slot.is-closed {
+  content-visibility: hidden;
 }
 
-.workspace-pane-content-leave-active {
-  transition: opacity var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
-}
-
-.workspace-pane-content-enter-from,
-.workspace-pane-content-leave-to {
-  opacity: 0;
+.workspace-right-sidebar-slot.is-expanded {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
 }
 
 .workspace-scrim-enter-active,

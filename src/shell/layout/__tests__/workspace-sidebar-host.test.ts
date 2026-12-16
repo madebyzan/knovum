@@ -1,15 +1,19 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import { defineComponent, h, markRaw } from "vue";
+import { computed, defineComponent, h, markRaw } from "vue";
 
 import { i18n } from "../../../foundation/i18n/instance";
 import type { WorkspaceDefinition } from "../../../shared/contracts/workspace-definition";
 import WorkspaceLayout from "../WorkspaceLayout.vue";
 
+const empty = markRaw(defineComponent({ setup: () => () => h("div") }));
 const workspace = {
   id: "spaces",
   view: markRaw(defineComponent({ name: "WorkspaceView", setup: () => () => h("div", "work area") })),
   sidebar: markRaw(defineComponent({ name: "WorkspaceSidebarView", setup: () => () => h("div", "sidebar") })),
+  toolbar: empty,
+  toolbarLeading: empty,
+  rightSidebarAvailable: computed(() => true),
   rightSidebarLayout: { minWidthPx: 240, maxWidthPx: 480 },
 } as unknown as WorkspaceDefinition;
 
@@ -39,7 +43,15 @@ function mountLayout(props: {
         props.rightSidebarOpen ?? false,
       ),
     },
-    global: { plugins: [i18n] },
+    global: {
+      plugins: [i18n],
+      stubs: {
+        TaskCenter: true,
+        WorkspaceUpdateIndicator: true,
+        WorkspaceNavigationControls: true,
+        UiIconButton: true,
+      },
+    },
   });
 }
 
