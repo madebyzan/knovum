@@ -15,6 +15,7 @@ import {
   type SourceReaderRequest,
   type SourceReadingTarget,
 } from "../../session/source-reader-target";
+import { WORKSPACE_MEMORY_POLICY } from "../../session/workspace-memory-policy";
 import { useReadingChunks } from "../use-reading-chunks";
 import SpaceReaderInspectorSheet from "./SpaceReaderInspectorSheet.vue";
 import SpaceReaderSelectionBar from "./SpaceReaderSelectionBar.vue";
@@ -95,7 +96,8 @@ const interactions = useReaderPrimaryInteractions({
 
 <template>
   <aside
-    v-if="reader.sourceNode.value"
+    v-if="isCanvasHost || reader.sourceNode.value"
+    v-show="Boolean(reader.sourceNode.value)"
     ref="readerRoot"
     data-source-reader
     data-bare-key-scope
@@ -115,6 +117,7 @@ const interactions = useReaderPrimaryInteractions({
         class="flex min-h-0 min-w-0 flex-1 flex-col"
       >
         <SpaceSourceReaderHeader
+          v-if="reader.sourceNode.value"
           v-model:menu-open="headerMenuOpen"
           :node="reader.sourceNode.value"
           :host="host"
@@ -166,29 +169,36 @@ const interactions = useReaderPrimaryInteractions({
             @ask="interactions.askAboutPassage"
             @copy="interactions.copyPassage"
           />
-          <div
-            v-if="reader.readerKind.value && reader.readMounted.value && surfaceMounted"
-            class="absolute inset-0 isolate z-0 flex flex-col overflow-hidden"
-          >
-            <SpaceSourceReaderSurface
-              :node="reader.sourceNode.value"
-              :kind="reader.readerKind.value"
-              :chunks="readingChunks.chunks.value"
-              :loading="readingChunks.loading.value"
-              :recognized-pdf-pages="readingChunks.recognizedPdfPages.value"
-              :recognized-text="readingChunks.recognizedText"
-              :locator="reader.target.value?.locator"
-              :locate-nonce="reader.target.value?.nonce"
-              :quote="reader.targetQuote.value"
-              :view-state="reader.target.value?.viewState"
-              :autoplay="Boolean(reader.target.value?.autoplay)"
-              :active="active"
-              :visible="active && !reader.inspectorSheetOpen.value && !headerMenuOpen"
-              @pdf-page-change="interactions.currentPdfPage.value = $event"
-              @surface-selection="interactions.surfaceSelection.value = $event"
-            />
+          <div class="absolute inset-0 isolate z-0 flex flex-col overflow-hidden">
+            <KeepAlive :max="WORKSPACE_MEMORY_POLICY.maxKeptAliveReaderSurfaces">
+              <SpaceSourceReaderSurface
+                v-if="
+                  reader.sourceNode.value &&
+                  reader.readerKind.value &&
+                  reader.readMounted.value &&
+                  (isCanvasHost || surfaceMounted)
+                "
+                :key="`${reader.store.activeSpaceId ?? ''}:${reader.sourceNode.value.id}`"
+                :node="reader.sourceNode.value"
+                :kind="reader.readerKind.value"
+                :chunks="readingChunks.chunks.value"
+                :loading="readingChunks.loading.value"
+                :recognized-pdf-pages="readingChunks.recognizedPdfPages.value"
+                :recognized-text="readingChunks.recognizedText"
+                :locator="reader.target.value?.locator"
+                :locate-nonce="reader.target.value?.nonce"
+                :quote="reader.targetQuote.value"
+                :view-state="reader.target.value?.viewState"
+                :autoplay="Boolean(reader.target.value?.autoplay)"
+                :active="active"
+                :visible="active && !reader.inspectorSheetOpen.value && !headerMenuOpen"
+                @pdf-page-change="interactions.currentPdfPage.value = $event"
+                @surface-selection="interactions.surfaceSelection.value = $event"
+              />
+            </KeepAlive>
           </div>
           <SpaceReaderInspectorSheet
+            v-if="reader.sourceNode.value"
             :node="reader.sourceNode.value"
             :open="reader.inspectorSheetOpen.value"
             :readable="Boolean(reader.readerKind.value)"
@@ -197,7 +207,7 @@ const interactions = useReaderPrimaryInteractions({
         </div>
       </SplitterPanel>
 
-      <template v-if="reader.hasReference.value && isSplitWide">
+      <template v-if="reader.sourceNode.value && reader.hasReference.value && isSplitWide">
         <UiSplitterHandle />
         <SplitterPanel
           id="reference-reader"
@@ -219,7 +229,7 @@ const interactions = useReaderPrimaryInteractions({
       </template>
     </SplitterGroup>
 
-    <div v-if="reader.hasReference.value && !isSplitWide" class="absolute inset-0 z-30 flex min-h-0 flex-col">
+    <div v-if="reader.sourceNode.value && reader.hasReference.value && !isSplitWide" class="absolute inset-0 z-30 flex min-h-0 flex-col">
       <SpaceReferenceReader
         overlay
         :active="active"

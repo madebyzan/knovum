@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, provide } from "vue";
+import { computed, inject, onActivated, onDeactivated, provide, shallowRef, useTemplateRef } from "vue";
 
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import { pdfDocumentPath } from "../../assets/file-presentation";
@@ -38,10 +38,22 @@ const props = withDefaults(
   { autoplay: false, active: true, visible: true },
 );
 
+const surfaceActivated = shallowRef(true);
+const surfaceRoot = useTemplateRef<HTMLElement>("surfaceRoot");
+onDeactivated(() => {
+  surfaceActivated.value = false;
+  surfaceRoot.value?.querySelectorAll<HTMLMediaElement>("video, audio").forEach((media) => {
+    if (!media.paused) media.pause();
+  });
+});
+onActivated(() => {
+  surfaceActivated.value = true;
+});
+
 const parentVisible = inject(overlayScopeVisibleKey, undefined);
 provide(
   overlayScopeVisibleKey,
-  computed(() => (parentVisible?.value ?? true) && props.visible),
+  computed(() => (parentVisible?.value ?? true) && props.visible && surfaceActivated.value),
 );
 
 const emit = defineEmits<{
@@ -79,7 +91,7 @@ const surfaceProps = computed<Record<string, unknown>>(() => {
       passage: props.quote,
       viewState: props.viewState,
       recognizedPages: props.recognizedPdfPages,
-      active: props.active,
+      active: props.active && surfaceActivated.value,
       onPageChange: (page: number) => emit("pdfPageChange", page),
     };
   }
@@ -115,7 +127,7 @@ const surfaceProps = computed<Record<string, unknown>>(() => {
       quote: props.quote,
       viewState: props.viewState,
       autoplay: props.autoplay,
-      visible: props.visible,
+      visible: props.visible && surfaceActivated.value,
     };
   }
   if (key === "image") {
@@ -170,18 +182,20 @@ function onSurfaceClickCapture(event: MouseEvent) {
 </script>
 
 <template>
-  <component
-    :is="surfaceComponent"
-    :key="surfaceKey === 'media' ? node.id : surfaceKey"
-    v-bind="surfaceProps"
-    @pointerover="onSurfacePointerOver"
-    @pointerout="onSurfacePointerOut"
-    @click.capture="onSurfaceClickCapture"
-  />
-  <SpaceCitationPreview
-    :state="fileReadingCitations.hover.active.value"
-    @open="fileReadingCitations.openCitation"
-    @preview-enter="fileReadingCitations.hover.onPreviewPointerEnter"
-    @preview-leave="fileReadingCitations.hover.onPreviewPointerLeave"
-  />
+  <div ref="surfaceRoot" class="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+    <component
+      :is="surfaceComponent"
+      :key="surfaceKey === 'media' ? node.id : surfaceKey"
+      v-bind="surfaceProps"
+      @pointerover="onSurfacePointerOver"
+      @pointerout="onSurfacePointerOut"
+      @click.capture="onSurfaceClickCapture"
+    />
+    <SpaceCitationPreview
+      :state="fileReadingCitations.hover.active.value"
+      @open="fileReadingCitations.openCitation"
+      @preview-enter="fileReadingCitations.hover.onPreviewPointerEnter"
+      @preview-leave="fileReadingCitations.hover.onPreviewPointerLeave"
+    />
+  </div>
 </template>

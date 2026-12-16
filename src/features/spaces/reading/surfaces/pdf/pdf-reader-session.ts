@@ -1,5 +1,6 @@
 import { clamp } from "es-toolkit";
 
+import { WORKSPACE_MEMORY_POLICY } from "../../../session/workspace-memory-policy";
 import { acquirePdfDocument, cachePdfOutline, releasePdfDocument } from "./pdf-document-cache";
 import {
   dispatchPdfFind,
@@ -25,8 +26,15 @@ const PDF_MAX_CANVAS_PIXELS = 2_097_152;
 const SCROLL_IDLE_RENDER_DELAY_MS = 110;
 
 interface InternalPdfPageView {
+  id?: number;
   renderingState?: number;
   cancelRendering?: () => void;
+  reset?: (options?: {
+    keepZoomLayer?: boolean;
+    keepAnnotationLayer?: boolean;
+    keepAnnotationEditorLayer?: boolean;
+  }) => void;
+  pdfPage?: { cleanup?: () => void };
 }
 
 interface InternalPdfRenderingQueue {
@@ -49,8 +57,8 @@ function scheduleIdle(callback: () => void): () => void {
 
 /**
  * Opens an immutable PDF in Mozilla pdf.js with scroll-idle rendering gating, active-tab render
- * cancellation, text layer, find controller, bookmark outline, thumbnail & crop renderers, and
- * spread/rotation controls.
+ * cancellation, offscreen page canvas cleanup, text layer, find controller, bookmark outline,
+ * thumbnail & crop renderers, and spread/rotation controls.
  */
 export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReaderSession> {
   const { pdfjs, viewer: components } = await loadPdfJs();
@@ -107,6 +115,28 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     }
   }
 
+  /** Reclaim offscreen page canvases & page resources far from the viewport on large PDFs. */
+  function cleanupDistantPages(centerPage: number) {
+    const pages = internalViewer._pages;
+    if (!pages || pages.length <= WORKSPACE_MEMORY_POLICY.pdfOffscreenPageRadius * 2 + 1) return;
+    const radius = WORKSPACE_MEMORY_POLICY.pdfOffscreenPageRadius;
+    for (let index = 0; index < pages.length; index += 1) {
+      const pageView = pages[index];
+      if (!pageView) continue;
+      const pageNumber = pageView.id ?? index + 1;
+      if (Math.abs(pageNumber - centerPage) <= radius) continue;
+      // RenderingStates.FINISHED === 3 in pdf.js
+      if (pageView.renderingState === 3) {
+        pageView.reset?.({
+          keepZoomLayer: false,
+          keepAnnotationLayer: false,
+          keepAnnotationEditorLayer: false,
+        });
+        pageView.pdfPage?.cleanup?.();
+      }
+    }
+  }
+
   function handleContainerScroll() {
     if (closed || !sessionActive) return;
     scrolling = true;
@@ -114,6 +144,7 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     scrollIdleTimer = setTimeout(() => {
       scrollIdleTimer = undefined;
       scrolling = false;
+      cleanupDistantPages(viewer.currentPageNumber || 1);
       resumeRendering();
     }, SCROLL_IDLE_RENDER_DELAY_MS);
   }

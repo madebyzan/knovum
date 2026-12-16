@@ -71,9 +71,21 @@ watch(
   { flush: "sync", immediate: true },
 );
 const readerInsetPx = shallowRef(0);
-/** Keep SpaceReaderDock mounted across MD/Video editor tab switches so PDF.js is never torn down & re-parsed. */
-const readerMounted = computed(() => Boolean(store.readingTarget));
-const readerActive = computed(() => workspaceVisible.value && readerMounted.value && store.workbench.canvas);
+/**
+ * Keep SpaceReaderDock mounted once a reading surface has opened in this session so its internal
+ * bounded LRU `<KeepAlive>` pool survives Space A -> Space B -> Space A switches without tearing
+ * down and re-parsing PDF.js / document viewers.
+ */
+const readerHostMounted = shallowRef(Boolean(store.readingTarget));
+watch(
+  () => store.readingTarget,
+  (target) => {
+    if (target) readerHostMounted.value = true;
+  },
+  { flush: "sync" },
+);
+const readerMounted = computed(() => readerHostMounted.value || Boolean(store.readingTarget));
+const readerActive = computed(() => workspaceVisible.value && Boolean(store.readingTarget) && store.workbench.canvas);
 const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
 const referenceActive = computed(() => readerActive.value && Boolean(store.referenceTarget));
 const readerMinWidth = computed(() =>
@@ -139,7 +151,7 @@ const loadingActiveSpace = computed(() => store.loading);
 // with SpaceReaderDock instead of unmounting/remounting on every tab switch.
 const relatedRailVisible = computed(
   () =>
-    readerMounted.value &&
+    Boolean(store.readingTarget) &&
     !store.readerFocusMode &&
     !store.referenceTarget &&
     !loadingActiveSpace.value &&

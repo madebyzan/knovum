@@ -1,4 +1,4 @@
-import { onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
+import { onActivated, onBeforeUnmount, onDeactivated, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -40,8 +40,8 @@ function nextPaintFrame(): Promise<void> {
 
 /**
  * Owns the pdf.js session lifecycle, area cropping, and view/outline/search state.
- * Inactive tab teardown is handled uniformly for all reading surfaces by `useReaderSurfaceSuspension`
- * in `SpaceSourceReader` / `SpaceReferenceReader`, while `pdf-document-cache` preserves parsed documents.
+ * Works seamlessly inside the bounded LRU `<KeepAlive>` reader pool via `onDeactivated`/`onActivated`
+ * while `pdf-document-cache` preserves parsed documents across evictions.
  */
 export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   const { t } = useI18n();
@@ -159,6 +159,12 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     },
     { flush: "sync" },
   );
+  onDeactivated(() => {
+    session.value?.setActive(false);
+  });
+  onActivated(() => {
+    if (options.getActive?.() ?? true) session.value?.setActive(true);
+  });
 
   watch(
     [() => toValue(options.container), () => toValue(options.viewer), options.getPath],
