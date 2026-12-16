@@ -100,6 +100,13 @@ function syncRelationsCanvas() {
 }
 
 watch(relationsLayer, syncRelationsCanvas, { flush: "post" });
+watch(
+  () => props.dragTranslation,
+  () => {
+    relationsLayer.value?.getNode().drawScene();
+  },
+  { flush: "post" },
+);
 </script>
 
 <template>

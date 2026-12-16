@@ -1,7 +1,9 @@
 import type { CanvasPoint } from "../../core/contracts/canvas-editor-port";
 
+export type PointerDragTarget = { kind: "node"; id: string } | { kind: "structure"; id: string };
+
 export interface PointerNodeDragBridge {
-  begin(nodeId: string, startWorldPoint: CanvasPoint): void;
+  begin(target: PointerDragTarget, startWorldPoint: CanvasPoint): void;
   move(worldPoint: CanvasPoint, screenPoint?: CanvasPoint): void;
   end(): Promise<void>;
   cancel(): void;
@@ -11,15 +13,16 @@ const DRAG_THRESHOLD_PX = 3;
 
 interface PendingDrag {
   pointerId: number;
-  nodeId: string;
+  target: PointerDragTarget;
   originClient: CanvasPoint;
   originWorld: CanvasPoint;
   started: boolean;
 }
 
 /**
- * Tracks a press-and-drag gesture initiated on a spatially hit-tested canvas node without
- * requiring a pre-mounted Konva draggable proxy shape.
+ * Unified press-and-drag state machine for content nodes, groups, and sections.
+ * Replaces Konva's native `draggable` move path so single-node, multi-node, group, and
+ * section drags all execute through one deterministic pointer-driven pipeline.
  */
 export function createPointerNodeDragState(
   bridge: PointerNodeDragBridge | undefined,
@@ -28,12 +31,17 @@ export function createPointerNodeDragState(
   let pending: PendingDrag | undefined;
 
   return {
-    arm(pointerId: number, nodeId: string, originClient: CanvasPoint, originWorld: CanvasPoint) {
+    arm(
+      pointerId: number,
+      target: PointerDragTarget,
+      originClient: CanvasPoint,
+      originWorld: CanvasPoint,
+    ) {
       if (!bridge) return;
       if (pending?.started) bridge.cancel();
       pending = {
         pointerId,
-        nodeId,
+        target,
         originClient,
         originWorld: { ...originWorld },
         started: false,
@@ -56,7 +64,7 @@ export function createPointerNodeDragState(
         );
         if (distance < DRAG_THRESHOLD_PX) return false;
         pending.started = true;
-        bridge.begin(pending.nodeId, pending.originWorld);
+        bridge.begin(pending.target, pending.originWorld);
       }
       bridge.move(worldPoint, screenPoint);
       return true;

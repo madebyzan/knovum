@@ -66,6 +66,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   );
   let disposed = false;
   let dirtyWhilePaused = false;
+  let lastLiftedDragIds: ReadonlySet<string> | undefined;
   let bakeContinuationFrame: number | undefined;
 
   function isRenderingPaused(): boolean {
@@ -105,6 +106,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   }
 
   function resetForSpaceSwitch() {
+    lastLiftedDragIds = undefined;
     cancelBakeContinuation();
     tileCache.clear();
     const empty = new Set<string>();
@@ -150,6 +152,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     activeGroupIds: ReadonlySet<string>;
     excludedDragIds: ReadonlySet<string> | undefined;
     allowDecode: boolean;
+    atomicTransition: boolean;
     maxEdge: number;
     placeholder: boolean;
     domRequiredIds: ReadonlySet<string> | undefined;
@@ -161,7 +164,11 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     }
     const palette = toValue(options.palette);
     const zoom = toValue(options.zoom);
-    const maxBakes = params.allowDecode ? SETTLED_MAX_TILE_BAKES_PER_FRAME : PAN_MAX_TILE_BAKES_PER_FRAME;
+    const maxBakes = params.atomicTransition
+      ? Number.POSITIVE_INFINITY
+      : params.allowDecode
+        ? SETTLED_MAX_TILE_BAKES_PER_FRAME
+        : PAN_MAX_TILE_BAKES_PER_FRAME;
     const tileIndex = sceneTileIndex.value;
     const excludedIds = new Set([...(toValue(options.contentNodeIds) ?? []), ...params.activeGroupIds]);
     if (params.excludedDragIds) {
@@ -191,7 +198,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     return outcome.images;
   }
 
-  function applyDragLayerOffsets(translation: CanvasDragTranslation | undefined) {
+  function applyDragLayerOffsets(translation: CanvasDragTranslation | undefined, draw = true) {
     const overview = toValue(options.layer);
     const drag = options.dragLayer ? toValue(options.dragLayer) : undefined;
     const totalSceneNodes = options.scene ? toValue(options.scene).nodes.length : toValue(options.nodes).length;
@@ -202,7 +209,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       const targetY = wholeSceneMoving ? translation.dy : 0;
       if (overview.x() !== targetX || overview.y() !== targetY) {
         overview.position({ x: targetX, y: targetY });
-        overview.batchDraw();
+        if (draw) overview.drawScene();
       }
     }
     if (drag) {
@@ -210,7 +217,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       const targetY = translation && !wholeSceneMoving ? translation.dy : 0;
       if (drag.x() !== targetX || drag.y() !== targetY) {
         drag.position({ x: targetX, y: targetY });
-        drag.batchDraw();
+        if (draw) drag.drawScene();
       }
     }
   }
@@ -287,6 +294,8 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       activeGroupIds.add(nodeId);
     }
 
+    const dragTransition = liftedDragIds !== lastLiftedDragIds;
+    lastLiftedDragIds = liftedDragIds;
     const tileImages = reconcileTiles({
       useTiles,
       nodes,
@@ -295,6 +304,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       activeGroupIds,
       excludedDragIds: liftedDragIds,
       allowDecode,
+      atomicTransition: dragTransition,
       maxEdge,
       placeholder: showsContent,
       domRequiredIds,
@@ -303,12 +313,15 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     dragGroupPool.prune(liftedGroupIds);
     bitmaps.prune(activeIds);
     syncOverviewLayerChildren(layer, [...tileImages, ...dynamicGroups]);
-    if (drag) {
-      syncOverviewLayerChildren(drag, liftedGroups);
-      drag.batchDraw();
+    if (drag) syncOverviewLayerChildren(drag, liftedGroups);
+    applyDragLayerOffsets(translation, false);
+    if (dragTransition || translation !== undefined) {
+      layer.drawScene();
+      drag?.drawScene();
+    } else {
+      layer.batchDraw();
+      drag?.batchDraw();
     }
-    applyDragLayerOffsets(translation);
-    layer.batchDraw();
   }
 
   if (options.spaceId !== undefined) {

@@ -40,8 +40,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   collapse: [structureNodeId: string, collapsed: boolean];
   enterGroup: [structureNodeId: string];
-  dragStart: [structureNodeId: string, event: Konva.KonvaEventObject<DragEvent>];
-  dragMove: [structureNodeId: string, event: Konva.KonvaEventObject<DragEvent>];
   gestureEnd: [];
   rename: [structureNodeId: string];
   resizeStart: [
@@ -100,6 +98,14 @@ function syncLayerOrder() {
 }
 
 watch([sectionLayer, groupLayer], syncLayerOrder, { flush: "post" });
+watch(
+  () => props.dragTranslation,
+  () => {
+    sectionLayer.value?.getNode().drawScene();
+    groupLayer.value?.getNode().drawScene();
+  },
+  { flush: "post" },
+);
 </script>
 
 <template>
@@ -115,8 +121,6 @@ watch([sectionLayer, groupLayer], syncLayerOrder, { flush: "post" });
       :drop-action="dropPreview?.sectionId === section.section.id ? dropPreview.kind : undefined"
       :zoom="zoom"
       @collapse="emit('collapse', section.section.id, $event)"
-      @drag-start="emit('dragStart', section.section.id, $event)"
-      @drag-move="emit('dragMove', section.section.id, $event)"
       @gesture-end="emit('gestureEnd')"
       @rename="emit('rename', section.section.id)"
       @resize-start="(corner, event) => emit('resizeStart', section.section.id, corner, event)"
@@ -134,8 +138,6 @@ watch([sectionLayer, groupLayer], syncLayerOrder, { flush: "post" });
       :palette="palette"
       :zoom="zoom"
       @enter="emit('enterGroup', group.group.id)"
-      @drag-start="emit('dragStart', group.group.id, $event)"
-      @drag-move="emit('dragMove', group.group.id, $event)"
       @gesture-end="emit('gestureEnd')"
       @rename="emit('rename', group.group.id)"
       @pointer-down="emit('pointerDown', group.group.id, $event)"

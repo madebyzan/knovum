@@ -24,17 +24,20 @@ const effectiveLayout = computed(
 );
 const effectiveFrame = computed(() => effectiveLayout.value.frame);
 const style = computed(() => {
+  const dragging = props.dragOffset !== undefined;
   const x = effectiveFrame.value.x + (props.dragOffset?.x ?? 0);
   const y = effectiveFrame.value.y + (props.dragOffset?.y ?? 0);
+  const translate = dragging ? `translate3d(${x}px, ${y}px, 0)` : `translate(${x}px, ${y}px)`;
   return {
     width: `${effectiveFrame.value.width}px`,
     height: `${effectiveFrame.value.height}px`,
     zIndex: props.sceneNode.paintOrder,
     opacity: props.opacity,
+    willChange: dragging ? "transform" : undefined,
     transform:
       effectiveFrame.value.rotation === 0
-        ? `translate(${x}px, ${y}px)`
-        : `translate(${x}px, ${y}px) rotate(${effectiveFrame.value.rotation}deg)`,
+        ? translate
+        : `${translate} rotate(${effectiveFrame.value.rotation}deg)`,
     transformOrigin: "top left",
   };
 });

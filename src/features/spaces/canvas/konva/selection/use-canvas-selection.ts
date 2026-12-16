@@ -91,6 +91,12 @@ export function useCanvasSelection(options: CanvasSelectionOptions) {
     relationIds.value = new Set();
     notify();
   }
+  function setSelection(next: { nodeIds?: readonly string[]; structureNodeIds?: readonly string[] }) {
+    nodeIds.value = new Set(next.nodeIds ?? []);
+    structureNodeIds.value = new Set(next.structureNodeIds ?? []);
+    relationIds.value = new Set();
+    notify();
+  }
   function clear() {
     nodeIds.value = new Set();
     structureNodeIds.value = new Set();
@@ -183,6 +189,7 @@ export function useCanvasSelection(options: CanvasSelectionOptions) {
     selectStructureNode,
     selectStructureNodeForContextMenu,
     setNodeIds,
+    setSelection,
     setStructureNodeIds,
     structureNodeIds,
     structureSelectionForNode: options.structureSelectionForNode,

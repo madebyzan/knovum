@@ -94,7 +94,6 @@ export class SpatialOverviewTileCache {
     if (this.lastPalette !== palette) {
       this.lastPalette = palette;
       this.paletteGeneration += 1;
-      this.clear();
     }
     return quantizeOverviewTileZoom(zoom);
   }

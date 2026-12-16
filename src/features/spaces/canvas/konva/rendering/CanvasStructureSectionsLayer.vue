@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { Layer as KonvaLayer, Rect as KonvaRect } from "vue-konva/core";
+import type Konva from "konva";
+import { useTemplateRef, watch } from "vue";
+import { Layer as KonvaLayer, Rect as KonvaRect, type VueKonvaRef } from "vue-konva/core";
 
 import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
 import type { ProjectedSection } from "../../core/document/structure-scene";
@@ -25,6 +27,15 @@ function fill(section: ProjectedSection) {
   return props.palette.panel;
 }
 
+const sectionBackgroundLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("sectionBackgroundLayer");
+watch(
+  () => props.dragTranslation,
+  () => {
+    sectionBackgroundLayer.value?.getNode().drawScene();
+  },
+  { flush: "post" },
+);
+
 function dragOffsetFor(sectionId: string) {
   const drag = props.dragTranslation;
   return drag && drag.structureNodeIds.has(sectionId) ? { x: drag.dx, y: drag.dy } : undefined;
@@ -32,7 +43,11 @@ function dragOffsetFor(sectionId: string) {
 </script>
 
 <template>
-  <KonvaLayer v-if="sections.length" :config="{ id: 'canvas-section-background-layer', listening: false }">
+  <KonvaLayer
+    v-if="sections.length"
+    ref="sectionBackgroundLayer"
+    :config="{ id: 'canvas-section-background-layer', listening: false }"
+  >
     <template v-for="section in sections" :key="section.section.id">
       <KonvaRect
         :config="{

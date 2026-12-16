@@ -24,16 +24,50 @@ export interface CanvasPalette {
 export const useCanvasPalette = createSharedComposable(() => {
   const palette = shallowRef(readPalette());
   const refresh = () => {
-    palette.value = readPalette();
+    const next = readPalette();
+    if (!sameCanvasPalette(palette.value, next)) {
+      palette.value = next;
+    }
   };
 
+  // Deliberately omit `data-window-active`: OS window focus/blur dims shell chrome only and
+  // must never invalidate canvas palettes or re-rasterize document tiles.
   useMutationObserver(document.documentElement, refresh, {
     attributes: true,
-    attributeFilter: ["data-theme", "data-window-active", "data-density", "data-text-size"],
+    attributeFilter: ["data-theme", "data-density", "data-text-size"],
   });
   useEventListener(globalThis.matchMedia("(prefers-contrast: more)"), "change", refresh);
   return palette;
 });
+
+function sameCanvasPalette(a: CanvasPalette, b: CanvasPalette): boolean {
+  return (
+    a.typography.fontFamily === b.typography.fontFamily &&
+    a.typography.labelSize === b.typography.labelSize &&
+    a.typography.captionSize === b.typography.captionSize &&
+    a.accent === b.accent &&
+    a.border === b.border &&
+    a.borderStrong === b.borderStrong &&
+    a.canvas === b.canvas &&
+    a.foreground === b.foreground &&
+    a.foregroundSecondary === b.foregroundSecondary &&
+    a.grid === b.grid &&
+    a.gridLine === b.gridLine &&
+    a.measurement === b.measurement &&
+    a.panel === b.panel &&
+    a.contentFillByPreset.yellow === b.contentFillByPreset.yellow &&
+    a.contentFillByPreset.green === b.contentFillByPreset.green &&
+    a.contentFillByPreset.blue === b.contentFillByPreset.blue &&
+    a.contentFillByPreset.pink === b.contentFillByPreset.pink &&
+    a.contentFillByPreset.gray === b.contentFillByPreset.gray &&
+    a.relationByColor.neutral === b.relationByColor.neutral &&
+    a.relationByColor.blue === b.relationByColor.blue &&
+    a.relationByColor.green === b.relationByColor.green &&
+    a.relationByColor.amber === b.relationByColor.amber &&
+    a.relationByColor.red === b.relationByColor.red &&
+    a.relationByColor.purple === b.relationByColor.purple
+  );
+}
 
 function readPalette(): CanvasPalette {
   const styles = getComputedStyle(document.documentElement);

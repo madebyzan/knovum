@@ -48,8 +48,6 @@ function beginGroupTransform(structureNodeId: string, event: Konva.KonvaEventObj
     :zoom="runtime.viewport.zoom.value"
     @collapse="runtime.structureInteractions.collapse"
     @enter-group="runtime.structureInteractions.enterGroup"
-    @drag-start="runtime.nodeDrag.begin"
-    @drag-move="(_id, event) => runtime.nodeDrag.move(event)"
     @gesture-end="runtime.finishDrag"
     @rename="runtime.structureInteractions.beginRename"
     @resize-start="beginSectionResize"

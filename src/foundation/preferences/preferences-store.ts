@@ -70,12 +70,13 @@ async function syncSystemLocale(locale: LocalePreference): Promise<void> {
 
 function applyPreferences(state: Preferences): void {
   const root = document.documentElement;
+  const theme = activeTheme(state.theme);
   const locale = activeLocale(state.locale);
-  root.dataset.theme = activeTheme(state.theme);
-  root.dataset.density = state.density;
-  root.dataset.textSize = state.textSize;
-  root.lang = locale;
-  i18n.global.locale.value = locale;
+  if (root.dataset.theme !== theme) root.dataset.theme = theme;
+  if (root.dataset.density !== state.density) root.dataset.density = state.density;
+  if (root.dataset.textSize !== state.textSize) root.dataset.textSize = state.textSize;
+  if (root.lang !== locale) root.lang = locale;
+  if (i18n.global.locale.value !== locale) i18n.global.locale.value = locale;
 }
 
 export const usePreferencesStore = defineStore("preferences", () => {

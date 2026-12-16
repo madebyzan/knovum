@@ -56,9 +56,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   activate: [nodeId: string];
   connectorStart: [nodeId: string, side: CanvasConnectorSide];
-  dragEnd: [nodeId: string];
-  dragMove: [nodeId: string, event: Konva.KonvaEventObject<DragEvent>];
-  dragStart: [nodeId: string, event: Konva.KonvaEventObject<DragEvent>];
   pointerDown: [nodeId: string, event: Konva.KonvaEventObject<PointerEvent>];
   relationPointerDown: [relationIds: readonly string[], event: PointerEvent];
   resizeSnap: [guides: readonly CanvasSnapGuide[]];
@@ -68,8 +65,13 @@ const emit = defineEmits<{
 }>();
 const transformingSelection = shallowRef(false);
 const interactionLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("interactionLayer");
+const nodeLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("nodeLayer");
 const overviewLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("overviewLayer");
 const dragLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("dragLayer");
+function dragOffsetFor(nodeId: string) {
+  const drag = props.dragTranslation;
+  return drag && drag.nodeIds.has(nodeId) ? { x: drag.dx, y: drag.dy } : undefined;
+}
 useCanvasOverviewLayer({
   spaceId: () => props.spaceId,
   layer: computed(() => overviewLayer.value?.getNode()),
@@ -120,21 +122,27 @@ function syncInteractionCanvas() {
 }
 
 watch(interactionLayer, syncInteractionCanvas, { flush: "post" });
+watch(
+  () => props.dragTranslation,
+  () => {
+    nodeLayer.value?.getNode().drawScene();
+    interactionLayer.value?.getNode().drawScene();
+  },
+  { flush: "post" },
+);
 </script>
 
 <template>
   <KonvaCanvasLayer ref="overviewLayer" :config="OVERVIEW_LAYER_CONFIG" />
-  <KonvaCanvasLayer :config="NODE_LAYER_CONFIG">
+  <KonvaCanvasLayer ref="nodeLayer" :config="NODE_LAYER_CONFIG">
     <CanvasNodeShape
       :interactive="interactive"
       v-for="sceneNode in selectedProxyNodes"
       :key="sceneNode.node.id"
       :scene-node="sceneNode"
+      :drag-offset="dragOffsetFor(sceneNode.node.id)"
       :palette="palette"
       @activate="emit('activate', $event)"
-      @drag-end="emit('dragEnd', $event)"
-      @drag-move="(nodeId, event) => emit('dragMove', nodeId, event)"
-      @drag-start="(id, event) => emit('dragStart', id, event)"
       @pointer-down="relayPointerDown"
     />
   </KonvaCanvasLayer>

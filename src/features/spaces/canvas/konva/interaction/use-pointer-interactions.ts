@@ -17,6 +17,7 @@ interface PointerInteractionOptions {
   hitTestNode?: (point: CanvasPoint) => string | undefined;
   host: MaybeRefOrGetter<HTMLElement | null>;
   isNodeMovable?: (nodeId: string) => boolean;
+  isStructureMovable?: (structureNodeId: string) => boolean;
   pointerNodeDrag?: PointerNodeDragBridge;
   selection: ReturnType<typeof useCanvasSelection>;
   viewport: ReturnType<typeof useStageViewport>;
@@ -66,27 +67,18 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     const point = event.target.getStage()?.getRelativePointerPosition();
     if (point) lastCanvasPoint.value = point;
   };
-  function canArmSpatialDrag(event: PointerEvent, nodeId: string): boolean {
+  function canArmPointerDrag(event: PointerEvent): boolean {
     return (
       event.button === 0 &&
       toValue(options.tool) === "select" &&
       !options.viewport.spacePressed.value &&
-      !options.viewport.pointerPanning.value &&
-      Boolean(options.isNodeMovable?.(nodeId))
+      !options.viewport.pointerPanning.value
     );
   }
   function trySpatialNodePress(event: Konva.KonvaEventObject<PointerEvent>, point: CanvasPoint): boolean {
     const hitNodeId = options.hitTestNode?.(point);
     if (!hitNodeId) return false;
     nodePointerDown(hitNodeId, event);
-    if (canArmSpatialDrag(event.evt, hitNodeId)) {
-      nodeDragState.arm(
-        event.evt.pointerId,
-        hitNodeId,
-        { x: event.evt.clientX, y: event.evt.clientY },
-        point,
-      );
-    }
     return true;
   }
   function pointerDown(event: Konva.KonvaEventObject<PointerEvent>) {
@@ -162,6 +154,15 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
       () => options.selection.selectNode(nodeId, event.evt),
       () => options.selection.setNodeIds([nodeId]),
     );
+    const point = lastCanvasPoint.value;
+    if (point && canArmPointerDrag(event.evt) && options.isNodeMovable?.(nodeId)) {
+      nodeDragState.arm(
+        event.evt.pointerId,
+        { kind: "node", id: nodeId },
+        { x: event.evt.clientX, y: event.evt.clientY },
+        point,
+      );
+    }
   }
   function structurePointerDown(structureNodeId: string, event: Konva.KonvaEventObject<PointerEvent>) {
     targetPointerDown(
@@ -170,6 +171,17 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
       () => options.selection.selectStructureNode(structureNodeId, event.evt),
       () => options.selection.setStructureNodeIds([structureNodeId]),
     );
+    // Preserve Konva's native drag handles for group rotate/scale and section corner resize.
+    if (event.target.draggable()) return;
+    const point = lastCanvasPoint.value;
+    if (point && canArmPointerDrag(event.evt) && options.isStructureMovable?.(structureNodeId)) {
+      nodeDragState.arm(
+        event.evt.pointerId,
+        { kind: "structure", id: structureNodeId },
+        { x: event.evt.clientX, y: event.evt.clientY },
+        point,
+      );
+    }
   }
   function targetPointerDown(
     event: Konva.KonvaEventObject<PointerEvent>,

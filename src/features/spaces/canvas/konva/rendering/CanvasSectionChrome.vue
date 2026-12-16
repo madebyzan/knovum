@@ -24,8 +24,6 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   collapse: [collapsed: boolean];
-  dragStart: [event: Konva.KonvaEventObject<DragEvent>];
-  dragMove: [event: Konva.KonvaEventObject<DragEvent>];
   gestureEnd: [];
   pointerDown: [event: Konva.KonvaEventObject<PointerEvent>];
   rename: [];
@@ -60,10 +58,7 @@ const chromeConfig = computed(() => ({
   x: props.section.bounds.left,
   y: props.section.bounds.top,
   opacity: props.opacity,
-  draggable: props.interactive && !props.section.locked,
-  onDragstart: (event: Konva.KonvaEventObject<DragEvent>) => emit("dragStart", event),
-  onDragmove: (event: Konva.KonvaEventObject<DragEvent>) => emit("dragMove", event),
-  onDragend: () => emit("gestureEnd"),
+  draggable: false,
   onPointerenter: () => (hovered.value = true),
   onPointerleave: () => (hovered.value = false),
   onPointerdown: (event: Konva.KonvaEventObject<PointerEvent>) => emit("pointerDown", event),

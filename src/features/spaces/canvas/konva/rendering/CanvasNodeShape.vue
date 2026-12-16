@@ -11,13 +11,11 @@ import type { CanvasSceneNode } from "../scene/canvas-scene";
 const props = defineProps<{
   interactive: boolean;
   sceneNode: CanvasSceneNode;
+  dragOffset?: { x: number; y: number } | undefined;
   palette: CanvasPalette;
 }>();
 const emit = defineEmits<{
   activate: [nodeId: string];
-  dragEnd: [nodeId: string];
-  dragMove: [nodeId: string, event: Konva.KonvaEventObject<DragEvent>];
-  dragStart: [nodeId: string, event: Konva.KonvaEventObject<DragEvent>];
   pointerDown: [nodeId: string, event: Konva.KonvaEventObject<PointerEvent>];
 }>();
 
@@ -26,38 +24,16 @@ const groupConfig = computed(() => ({
   id: `canvas-node-${props.sceneNode.node.id}`,
   name: "canvas-node",
   nodeId: props.sceneNode.node.id,
-  x: frame.value.x,
-  y: frame.value.y,
+  x: frame.value.x + (props.dragOffset?.x ?? 0),
+  y: frame.value.y + (props.dragOffset?.y ?? 0),
   rotation: frame.value.rotation,
-  draggable: props.interactive && props.sceneNode.interaction.movable,
+  draggable: false,
   onDblclick: activate,
-  onDragstart: beginDrag,
-  onDragmove: previewDrag,
-  onDragend: finishDrag,
   onPointerdown: pressNode,
 }));
 
-function moveToLayer(event: Konva.KonvaEventObject<DragEvent>, layerId: string) {
-  const layer = event.target.getStage()?.findOne<Konva.Layer>(`#${layerId}`);
-  if (layer) event.target.moveTo(layer);
-}
-
 function activate() {
   if (props.interactive) emit("activate", props.sceneNode.node.id);
-}
-
-function beginDrag(event: Konva.KonvaEventObject<DragEvent>) {
-  moveToLayer(event, "canvas-drag-layer");
-  emit("dragStart", props.sceneNode.node.id, event);
-}
-
-function previewDrag(event: Konva.KonvaEventObject<DragEvent>) {
-  emit("dragMove", props.sceneNode.node.id, event);
-}
-
-function finishDrag(event: Konva.KonvaEventObject<DragEvent>) {
-  moveToLayer(event, "canvas-node-layer");
-  emit("dragEnd", props.sceneNode.node.id);
 }
 
 function pressNode(event: Konva.KonvaEventObject<PointerEvent>) {

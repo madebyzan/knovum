@@ -1,6 +1,5 @@
-import { useRafFn } from "@vueuse/core";
 import type Konva from "konva";
-import { nextTick, onScopeDispose, shallowRef, type Ref } from "vue";
+import { onScopeDispose, shallowRef, type Ref } from "vue";
 
 import type { SpaceEditCommand } from "../../../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
@@ -45,6 +44,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   let command: StructureGestureCommand | undefined;
   let committing = false;
   let grabOffset: CanvasPoint | undefined;
+  let previewRafId: number | undefined;
   let pendingPreview:
     | {
         command: StructureGestureCommand;
@@ -73,15 +73,19 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     }
   }
 
-  const previewRaf = useRafFn(flushPendingPreview, { immediate: false, once: true });
-
   function cancelPendingPreview() {
-    previewRaf.pause();
+    if (previewRafId !== undefined) {
+      cancelAnimationFrame(previewRafId);
+      previewRafId = undefined;
+    }
     pendingPreview = undefined;
   }
 
   function flushPendingPreview() {
-    previewRaf.pause();
+    if (previewRafId !== undefined) {
+      cancelAnimationFrame(previewRafId);
+      previewRafId = undefined;
+    }
     const next = pendingPreview;
     pendingPreview = undefined;
     if (next) applyPreview(next);
@@ -94,12 +98,20 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     if (!active) return;
     command = next;
     const entry = { command: next, ...extras };
-    // Leading-edge apply keeps the first move instantaneous, then coalesces burst moves to 1/frame.
-    if (!previewRaf.isActive.value) {
+    // Apply the first translation frame immediately for zero-latency takeoff, then coalesce
+    // every subsequent move strictly to once per VSync (single trailing-edge rAF).
+    if (next.kind === "structure.move" && dragTranslation.value === undefined && previewRafId === undefined) {
       applyPreview(entry);
-      previewRaf.resume();
-    } else {
-      pendingPreview = entry;
+      return;
+    }
+    pendingPreview = entry;
+    if (previewRafId === undefined) {
+      previewRafId = requestAnimationFrame(() => {
+        previewRafId = undefined;
+        const latest = pendingPreview;
+        pendingPreview = undefined;
+        if (latest) applyPreview(latest);
+      });
     }
   }
 
@@ -128,34 +140,11 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     };
   }
 
-  function beginMove(structureNodeId: string, target: Konva.Node): boolean {
-    active = capture(structureNodeId, target, "drag");
-    if (!active) return false;
-    const point = target.getParent()!.getRelativePointerPosition()!;
-    grabOffset = { x: point.x - target.x(), y: point.y - target.y() };
-    return true;
-  }
-
   function beginPointerMove(structureNodeId: string, startWorldPoint: CanvasPoint): boolean {
     active = capture(structureNodeId, undefined, "drag");
     if (!active) return false;
     grabOffset = { ...startWorldPoint };
     return true;
-  }
-
-  function move() {
-    if (!active?.target) return;
-    const point = active.target.getParent()!.getRelativePointerPosition()!;
-    const delta = {
-      x: point.x - grabOffset!.x - active.origin.x,
-      y: point.y - grabOffset!.y - active.origin.y,
-    };
-    const snapped = active.snap(delta, options.zoom());
-    active.target.position({ x: active.origin.x + snapped.x, y: active.origin.y + snapped.y });
-    schedulePreview(
-      { kind: "structure.move", rootIds: active.roots, delta: { x: snapped.x, y: snapped.y } },
-      { guides: snapped.guides, dropDelta: { x: snapped.x, y: snapped.y } },
-    );
   }
 
   function movePointerTo(worldPoint: CanvasPoint) {
@@ -236,7 +225,8 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
       finished.target?.position(finished.origin);
       throw error;
     } finally {
-      await nextTick();
+      // Clear dragTranslation synchronously in the same microtask as the committed snapshot so
+      // Vue renders the new positions once—never a `+2Δ` double-offset frame before settling.
       resizing?.settle(options.snapshot());
       committing = false;
       clear();
@@ -274,7 +264,6 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
 
   onScopeDispose(cancel);
   return {
-    beginMove,
     beginPointerMove,
     beginResize,
     beginTransform,
@@ -283,7 +272,6 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     dragTranslation,
     feedback,
     finish,
-    move,
     movePointerTo,
     nudge,
     resize,

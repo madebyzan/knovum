@@ -3,6 +3,7 @@ import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import type { VueKonvaRef } from "vue-konva/core";
 
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
+import { isStructureNodeEffectivelyLocked } from "../../model/structure/structure-queries";
 import type { CanvasSurfaceProps } from "../core/contracts/canvas-surface";
 import type { CanvasDocumentV1 } from "../core/schema/document";
 import { useCanvasPalette } from "../host/use-canvas-palette";
@@ -105,8 +106,13 @@ export function useKonvaCanvasRuntime(
     hitTestNode: visibility.hitTestNode,
     host,
     isNodeMovable: (nodeId) => Boolean(projections.scene.value.nodesById.get(nodeId)?.interaction.movable),
+    isStructureMovable: (structureNodeId) =>
+      !isStructureNodeEffectivelyLocked(structureNodeId, projections.structureIndex.value),
     pointerNodeDrag: {
-      begin: nodeDrag.beginNodePointer,
+      begin: (target, startWorldPoint) => {
+        if (target.kind === "structure") nodeDrag.beginStructurePointer(target.id, startWorldPoint);
+        else nodeDrag.beginNodePointer(target.id, startWorldPoint);
+      },
       move: nodeDrag.movePointer,
       end: nodeDrag.end,
       cancel: nodeDrag.cancel,

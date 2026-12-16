@@ -33,7 +33,7 @@ interface EditorRegistrationOptions {
   relations(): readonly SpaceRelation[];
   relationBoundsById(): ReadonlyMap<string, CanvasRect>;
   pastePoint(): CanvasPoint;
-  selectableNodeIds(): readonly string[];
+  selectAll(): void;
   scene(): CanvasScene;
   snapshot(): SpaceEditSnapshot;
   structureBoundsById(): ReadonlyMap<string, CanvasRect>;
@@ -68,7 +68,7 @@ export function useEditorRegistration(options: EditorRegistrationOptions) {
       relationBoundsById: options.relationBoundsById,
       relations: options.relations,
       scene: options.scene,
-      selectableNodeIds: options.selectableNodeIds,
+      selectAll: options.selectAll,
       selectedNodeIds: () => options.selection.nodeIds.value,
       selectedStructureNodeIds: () => options.selection.structureNodeIds.value,
       setSelection: options.selection.setNodeIds,
