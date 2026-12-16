@@ -1,20 +1,19 @@
 <script setup lang="ts">
 import { useResizeObserver } from "@vueuse/core";
 import { clamp } from "es-toolkit";
-import { computed, shallowRef, toRef, useTemplateRef, watch } from "vue";
+import { computed, inject, shallowRef, toRef, useTemplateRef, watch } from "vue";
 
-import { isBrowserNativeImage } from "../../../../assets/browser-native-image";
-import { versionedMediaSource } from "../../../../assets/media-source-url";
+import { versionedMediaSource } from "../../../../../../foundation/media/media-element-source";
+import { isBrowserNativeImage } from "../../../../assets/file-presentation";
+import { useImageRemovalSessionStore } from "../../../../derivation/image-removal-session-store";
+import { useImageSelectionSessionStore } from "../../../../derivation/image-selection-session-store";
 import {
   displayedImageRect,
-  imageEditOf,
-  isIdentityImageEdit,
-  type ImageEdit,
-} from "../../../../image-editing/image-edit";
-import { useImageCommentSessionStore } from "../../../../image-editing/presentation/canvas/image-comment-session-store";
-import { useImageEditSessionStore } from "../../../../image-editing/presentation/canvas/image-edit-session-store";
-import { useImageRemovalSessionStore } from "../../../../image-editing/presentation/canvas/image-removal-session-store";
-import { useImageSelectionSessionStore } from "../../../../image-editing/presentation/canvas/image-selection-session-store";
+  paintImageBitmap,
+  type ImageCanvasSize,
+} from "../../../../image-editing/canvas-image-renderer";
+import { useImageCommentSessionStore } from "../../../../image-editing/comments/image-comment-session-store";
+import { useImageEditSessionStore } from "../../../../image-editing/image-edit-session-store";
 import { useImageSourceDimensionsStore } from "../../../../image-editing/presentation/canvas/image-source-dimensions-store";
 import SpaceCanvasImageComments from "../../../../image-editing/presentation/canvas/SpaceCanvasImageComments.vue";
 import SpaceCanvasImageCropOverlay from "../../../../image-editing/presentation/canvas/SpaceCanvasImageCropOverlay.vue";
@@ -22,24 +21,22 @@ import SpaceCanvasImageRemovalCursor from "../../../../image-editing/presentatio
 import SpaceCanvasImageSelectionOverlay from "../../../../image-editing/presentation/canvas/SpaceCanvasImageSelectionOverlay.vue";
 import SpaceCanvasImageWorkOverlay from "../../../../image-editing/presentation/canvas/SpaceCanvasImageWorkOverlay.vue";
 import { useImageRemovalStrokes } from "../../../../image-editing/presentation/canvas/use-image-removal-strokes";
-import {
-  paintImageBitmap,
-  useCanvasImageRaster,
-  type ImageCanvasSize,
-} from "../../../../image-editing/presentation/canvas/use-canvas-image-raster";
-import { useCanvasImageSource } from "../../../../image-editing/presentation/canvas/use-canvas-image-source";
-import type { CanvasImageNodeData } from "../../../core/node";
-import { useCanvasPreviewZoom } from "../../../host/presentation/nodes/use-canvas-image-source";
+import { useCanvasImageRaster } from "../../../../image-editing/use-canvas-image-raster";
+import { imageEditOf, isIdentityImageEdit, type ImageEdit } from "../../../../model/media/image-edit";
+import type { SpaceImagePayload } from "../../../../model/nodes/node-payload";
 import { nodePayloadWork } from "../../../host/presentation/nodes/canvas-node-work";
-import { useCanvasImageElement, type CanvasImageLoadState } from "./use-canvas-image-element";
+import type { CanvasImageLoadState } from "../../../host/presentation/nodes/use-canvas-image-source";
+import { useCanvasImageSource } from "../../../host/presentation/nodes/use-canvas-image-source";
+import { canvasPreviewZoomKey } from "../../../konva/viewport-zoom";
+import { useCanvasImageElement } from "./use-canvas-image-element";
 
 const props = defineProps<{
   id: string;
-  data: CanvasImageNodeData;
+  data: SpaceImagePayload;
   interactive: boolean;
-  frameRotation?: number;
+  frameRotation: number;
 }>();
-const zoom = useCanvasPreviewZoom();
+const zoom = inject(canvasPreviewZoomKey)!;
 const session = useImageEditSessionStore();
 const selectionSession = useImageSelectionSessionStore();
 const commentSession = useImageCommentSessionStore();
