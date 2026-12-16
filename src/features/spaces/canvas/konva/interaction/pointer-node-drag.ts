@@ -31,12 +31,7 @@ export function createPointerNodeDragState(
   let pending: PendingDrag | undefined;
 
   return {
-    arm(
-      pointerId: number,
-      target: PointerDragTarget,
-      originClient: CanvasPoint,
-      originWorld: CanvasPoint,
-    ) {
+    arm(pointerId: number, target: PointerDragTarget, originClient: CanvasPoint, originWorld: CanvasPoint) {
       if (!bridge) return;
       if (pending?.started) bridge.cancel();
       pending = {

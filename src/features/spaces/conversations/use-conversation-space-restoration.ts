@@ -21,11 +21,7 @@ export function useConversationSpaceRestoration(input: ConversationSpaceRestorat
     return generation === requested && input.spaceId.value === spaceId;
   }
 
-  async function runRestoreSteps(
-    requested: number,
-    spaceId: string | undefined,
-    restoredFromCache: boolean,
-  ) {
+  async function runRestoreSteps(requested: number, spaceId: string | undefined, restoredFromCache: boolean) {
     await input.restoreDraft(spaceId);
     if (!isCurrent(requested, spaceId)) return;
     await input.refresh();

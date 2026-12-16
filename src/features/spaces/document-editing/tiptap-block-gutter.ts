@@ -76,10 +76,7 @@ function probeBlockElement(proseDom: HTMLElement, clientY: number): HTMLElement 
   return null;
 }
 
-function resolveTopLevelBlock(
-  editor: Editor,
-  blockEl: HTMLElement,
-): { index: number; pos: number } | null {
+function resolveTopLevelBlock(editor: Editor, blockEl: HTMLElement): { index: number; pos: number } | null {
   const doc = editor.state.doc;
   const rawPos = editor.view.posAtDOM(blockEl, 0);
   const clampedPos = Math.min(Math.max(0, rawPos), doc.content.size);

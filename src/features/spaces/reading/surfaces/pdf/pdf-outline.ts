@@ -75,10 +75,7 @@ interface OutlineBatchState {
   bookmarks: PdfBookmark[];
 }
 
-async function resolveOutlineFrom(
-  state: OutlineBatchState,
-  offset: number,
-): Promise<readonly PdfBookmark[]> {
+async function resolveOutlineFrom(state: OutlineBatchState, offset: number): Promise<readonly PdfBookmark[]> {
   if (offset >= state.pending.length) return state.bookmarks;
   if (state.signal?.aborted) return [];
   const chunk = state.pending.slice(offset, offset + OUTLINE_CHUNK_SIZE);

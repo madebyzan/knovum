@@ -115,23 +115,21 @@ function schedulePreviewClose() {
       :class="[
         motion.leadingEdgeCurved.value && 'workspace-stage-curved',
         motion.anySashDragging.value && 'is-sash-dragging',
-        rightSidebarExpanded && 'invisible pointer-events-none',
+        rightSidebarExpanded && 'pointer-events-none invisible',
       ]"
       :style="motion.stageStyle.value"
       :aria-hidden="rightSidebarExpanded"
       :inert="rightSidebarExpanded"
     >
       <header
-        class="@container workspace-column-header relative flex h-(--knovum-titlebar-height) shrink-0 items-center border-b border-stroke-divider bg-surface-canvas [container-name:workspace-toolbar]"
+        class="workspace-column-header @container relative flex h-(--knovum-titlebar-height) shrink-0 items-center border-b border-stroke-divider bg-surface-canvas [container-name:workspace-toolbar]"
       >
         <div data-tauri-drag-region class="absolute inset-0" />
         <div
           class="workspace-header-controls workspace-stage-tabs relative z-10 flex min-w-0 flex-1 items-center pr-2"
           :class="[
             motion.anySashDragging.value && 'is-sash-dragging',
-            sidebarPinned
-              ? 'pl-2'
-              : 'pl-[calc(var(--knovum-titlebar-navigation-padding-start)+6rem)]',
+            sidebarPinned ? 'pl-2' : 'pl-[calc(var(--knovum-titlebar-navigation-padding-start)+6rem)]',
           ]"
         >
           <component :is="workspace.toolbar" class="min-w-0 flex-1" />
@@ -144,10 +142,7 @@ function schedulePreviewClose() {
           <div
             v-if="workspace.rightSidebarAvailable.value"
             class="workspace-right-toggle-slot"
-            :class="[
-              rightSidebarOpen && 'is-collapsed',
-              motion.anySashDragging.value && 'is-sash-dragging',
-            ]"
+            :class="[rightSidebarOpen && 'is-collapsed', motion.anySashDragging.value && 'is-sash-dragging']"
             :aria-hidden="rightSidebarOpen"
             :inert="rightSidebarOpen"
           >

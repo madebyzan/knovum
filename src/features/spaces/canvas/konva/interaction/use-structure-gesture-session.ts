@@ -10,10 +10,7 @@ import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor
 import type { CanvasDirectManipulation } from "./canvas-gesture-session";
 import type { CanvasGestureFeedback } from "./canvas-snapping";
 import { collectDragTranslationSets, type CanvasDragTranslation } from "./drag-translation";
-import {
-  createGesturePreviewScheduler,
-  type PendingStructurePreview,
-} from "./gesture-preview-scheduler";
+import { createGesturePreviewScheduler, type PendingStructurePreview } from "./gesture-preview-scheduler";
 import type { GroupHandleTransform } from "./group-handle-transform";
 import { createSectionFrameGesture } from "./section-frame-gesture";
 import { captureStructureGesture } from "./structure-gesture-capture";

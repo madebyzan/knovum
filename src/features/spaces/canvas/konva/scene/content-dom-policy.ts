@@ -43,11 +43,7 @@ function isPassiveFile(data: SpaceFilePayload): boolean {
 }
 
 function isPassiveWebsite(data: SpaceWebsitePayload): boolean {
-  return (
-    Boolean(data.previewImagePath) &&
-    data.metadataState !== "loading" &&
-    !isBespokeWebsiteUrl(data.url)
-  );
+  return Boolean(data.previewImagePath) && data.metadataState !== "loading" && !isBespokeWebsiteUrl(data.url);
 }
 
 export function isCanvasRenderedPassiveNode(
