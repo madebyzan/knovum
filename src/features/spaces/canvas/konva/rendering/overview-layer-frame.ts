@@ -37,18 +37,27 @@ export interface OverviewFrameContext {
   maxEdge: number;
 }
 
-export function resolveOverviewFrameContext(options: OverviewFrameOptions): OverviewFrameContext {
-  const nodes = toValue(options.nodes);
-  const zoom = toValue(options.zoom);
-  const totalSceneNodes = options.scene ? toValue(options.scene).nodes.length : nodes.length;
-  const drag = options.dragLayer ? toValue(options.dragLayer) : undefined;
-  const translation = options.dragTranslation ? toValue(options.dragTranslation) : undefined;
+function resolveDragMoveState(
+  drag: Konva.Layer | undefined,
+  translation: CanvasDragTranslation | undefined,
+  totalSceneNodes: number,
+) {
   const wholeSceneMoving =
     translation !== undefined && totalSceneNodes > 0 && translation.nodeIds.size >= totalSceneNodes;
   const liftedDragIds =
     drag && translation && !wholeSceneMoving && translation.nodeIds.size > 0
       ? translation.nodeIds
       : undefined;
+  return { wholeSceneMoving, liftedDragIds };
+}
+
+export function resolveOverviewFrameContext(options: OverviewFrameOptions): OverviewFrameContext {
+  const nodes = toValue(options.nodes);
+  const zoom = toValue(options.zoom);
+  const totalSceneNodes = options.scene ? toValue(options.scene).nodes.length : nodes.length;
+  const drag = options.dragLayer ? toValue(options.dragLayer) : undefined;
+  const translation = options.dragTranslation ? toValue(options.dragTranslation) : undefined;
+  const { wholeSceneMoving, liftedDragIds } = resolveDragMoveState(drag, translation, totalSceneNodes);
   return {
     nodes,
     zoom,

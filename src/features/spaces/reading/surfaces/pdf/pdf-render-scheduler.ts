@@ -40,6 +40,22 @@ export function scheduleIdle(callback: () => void): () => void {
   return () => clearTimeout(timer);
 }
 
+function reclaimOffscreenPageView(
+  pageView: SchedulablePdfPageView | undefined,
+  fallbackPageNumber: number,
+  centerPage: number,
+  radius: number,
+) {
+  if (!pageView || pageView.renderingState !== PDF_RENDERING_FINISHED) return;
+  if (Math.abs((pageView.id ?? fallbackPageNumber) - centerPage) <= radius) return;
+  pageView.reset?.({
+    keepZoomLayer: false,
+    keepAnnotationLayer: false,
+    keepAnnotationEditorLayer: false,
+  });
+  pageView.pdfPage?.cleanup?.();
+}
+
 /**
  * Coordinates scroll-idle rendering gating, active-tab render cancellation, and offscreen page
  * canvas reclamation using `PDFViewer`'s public page-view API.
@@ -84,22 +100,6 @@ export function createPdfRenderScheduler(
         pageView.cancelRendering?.();
       }
     }
-  }
-
-  function reclaimOffscreenPageView(
-    pageView: SchedulablePdfPageView | undefined,
-    fallbackPageNumber: number,
-    centerPage: number,
-    radius: number,
-  ) {
-    if (!pageView || pageView.renderingState !== PDF_RENDERING_FINISHED) return;
-    if (Math.abs((pageView.id ?? fallbackPageNumber) - centerPage) <= radius) return;
-    pageView.reset?.({
-      keepZoomLayer: false,
-      keepAnnotationLayer: false,
-      keepAnnotationEditorLayer: false,
-    });
-    pageView.pdfPage?.cleanup?.();
   }
 
   function cleanupDistantPages(

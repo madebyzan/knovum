@@ -17,6 +17,12 @@ function layerHasChildren(layer: Konva.Layer): boolean {
   return children ? children.length > 0 : true;
 }
 
+function refreshStageHitGraphs(node: Konva.Stage) {
+  for (const layer of node.getLayers()) {
+    if (layer.listening() && layerHasChildren(layer)) layer.drawHit();
+  }
+}
+
 /**
  * Applies the live camera to the Konva stage and coordinates stage-wide render/hit suspension
  * across both camera motion (pan/zoom) and direct node drag gestures.
@@ -47,12 +53,6 @@ export function useCameraStage(
     else paintedNonEmptyLayers.delete(layer);
     if (mode === "scene") layer.drawScene();
     else layer.draw();
-  }
-
-  function refreshStageHitGraphs(node: Konva.Stage) {
-    for (const layer of node.getLayers()) {
-      if (layer.listening() && layerHasChildren(layer)) layer.drawHit();
-    }
   }
 
   function syncSuspension(node: Konva.Stage | undefined, refreshHitOnRestore: boolean) {
