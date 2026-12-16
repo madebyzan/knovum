@@ -228,25 +228,27 @@ onMounted(() => void initialize());
         >
           <SpaceCanvas :rendering-enabled="canvasVisible" :left-inset-px="canvasLeftInsetPx" />
         </div>
-        <Transition :name="suppressReaderTransition ? undefined : 'reader-dock'" :css="!suppressReaderTransition">
-          <SpaceReaderDock
-            v-if="readerMounted"
-            :class="!readerActive && 'invisible pointer-events-none'"
-            :inert="!readerActive"
-            :active="readerActive"
-            :active-space-id="store.activeSpaceId"
-            :reading-node-id="store.readingTarget?.nodeId"
-            :reader-focused="readerFocused"
-            :related-rail-visible="relatedRailVisible"
-            :reader-min-width="readerMinWidth"
-            :reader-max-width="readerMaxWidth"
-            :reader-target-width="readerTargetWidth"
-            :can-split-reference="canSplitReference"
-            :stage-width-px="stageWidthPx"
-            @resize="handleReaderResize"
-            @inset-change="readerInsetPx = $event"
-          />
-        </Transition>
+        <SpaceReaderDock
+          v-if="readerMounted"
+          class="reader-dock-shell"
+          :class="[
+            readerActive ? 'is-open' : 'is-closed',
+            suppressReaderTransition && 'is-instant',
+          ]"
+          :inert="!readerActive"
+          :active="readerActive"
+          :active-space-id="store.activeSpaceId"
+          :reading-node-id="store.readingTarget?.nodeId"
+          :reader-focused="readerFocused"
+          :related-rail-visible="relatedRailVisible"
+          :reader-min-width="readerMinWidth"
+          :reader-max-width="readerMaxWidth"
+          :reader-target-width="readerTargetWidth"
+          :can-split-reference="canSplitReference"
+          :stage-width-px="stageWidthPx"
+          @resize="handleReaderResize"
+          @inset-change="readerInsetPx = $event"
+        />
         <div v-if="loadingActiveSpace" class="pointer-events-none absolute inset-0 z-30 bg-surface-canvas" />
         <SpaceAudioRecordingDock
           v-if="store.audioRecordingTarget !== undefined"
@@ -268,29 +270,38 @@ onMounted(() => void initialize());
 </template>
 
 <style scoped>
-.reader-dock-enter-active {
+.reader-dock-shell {
+  will-change: transform, opacity;
+}
+
+.reader-dock-shell.is-open {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
   transition:
     transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 160ms ease-out;
-  will-change: transform, opacity;
+    opacity 160ms ease-out,
+    visibility 0s linear 0s;
 }
 
-.reader-dock-leave-active {
-  transition:
-    transform 150ms cubic-bezier(0.4, 0, 1, 1),
-    opacity 130ms ease-in;
-  will-change: transform, opacity;
-}
-
-.reader-dock-enter-from,
-.reader-dock-leave-to {
+.reader-dock-shell.is-closed {
   opacity: 0;
   transform: translate3d(-20px, 0, 0);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 150ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 130ms ease-in,
+    visibility 0s linear 150ms;
+}
+
+.reader-dock-shell.is-instant {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reader-dock-enter-active,
-  .reader-dock-leave-active {
+  .reader-dock-shell.is-open,
+  .reader-dock-shell.is-closed {
     transition: none;
   }
 }

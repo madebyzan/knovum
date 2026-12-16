@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onActivated, onDeactivated, provide, shallowRef, useTemplateRef } from "vue";
+import { computed, inject, onActivated, onBeforeUnmount, onDeactivated, provide, shallowRef, useTemplateRef } from "vue";
 
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import { pdfDocumentPath } from "../../assets/file-presentation";
@@ -15,6 +15,7 @@ import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
 import type { SourceReaderKind } from "../../session/source-reader-target";
 import { isSpreadsheetPayload } from "../spreadsheet-sheet-projection";
+import { createReaderViewStateBridge, READER_VIEW_STATE_BRIDGE_KEY } from "./reader-view-state-bridge";
 import { READING_SURFACE_COMPONENTS } from "./reading-surface-registry";
 import type { SurfaceSelectionState } from "./use-reader-selection";
 import { useReadingCitations } from "./use-reading-citations";
@@ -40,14 +41,97 @@ const props = withDefaults(
 
 const surfaceActivated = shallowRef(true);
 const surfaceRoot = useTemplateRef<HTMLElement>("surfaceRoot");
+
+/**
+ * Each kept-alive reading surface owns a private view-state bridge and forwards to the host
+ * bridge only while activated, so cached surfaces in `<KeepAlive>` never overwrite each other's
+ * capture handler when switching between Spaces.
+ */
+const parentViewStateBridge = inject(READER_VIEW_STATE_BRIDGE_KEY, undefined);
+const localViewStateBridge = createReaderViewStateBridge();
+provide(READER_VIEW_STATE_BRIDGE_KEY, localViewStateBridge);
+let unregisterFromParentBridge: (() => void) | undefined;
+
+function attachParentBridge() {
+  unregisterFromParentBridge?.();
+  unregisterFromParentBridge = parentViewStateBridge?.registerCapture(() =>
+    localViewStateBridge.capture(),
+  );
+}
+
+function detachParentBridge() {
+  unregisterFromParentBridge?.();
+  unregisterFromParentBridge = undefined;
+}
+
+attachParentBridge();
+
+/**
+ * WebKit resets `scrollTop`/`scrollLeft` to 0 whenever Vue `<KeepAlive>` detaches a subtree from
+ * the DOM. Snapshot all non-zero scrollable descendants before deactivation and restore on reactivation.
+ */
+let savedScrollPositions: Array<{ el: HTMLElement; top: number; left: number }> = [];
+let restoreScrollFrame: number | undefined;
+
+function captureDescendantScrolls() {
+  const root = surfaceRoot.value;
+  if (!root) return;
+  const snapshots: Array<{ el: HTMLElement; top: number; left: number }> = [];
+  if (root.scrollTop > 0 || root.scrollLeft > 0) {
+    snapshots.push({ el: root, top: root.scrollTop, left: root.scrollLeft });
+  }
+  root.querySelectorAll<HTMLElement>("*").forEach((el) => {
+    if (el.scrollTop > 0 || el.scrollLeft > 0) {
+      snapshots.push({ el, top: el.scrollTop, left: el.scrollLeft });
+    }
+  });
+  savedScrollPositions = snapshots;
+}
+
+function restoreDescendantScrolls() {
+  if (!savedScrollPositions.length) return;
+  const apply = () => {
+    for (const { el, top, left } of savedScrollPositions) {
+      if (el.isConnected) {
+        el.scrollTop = top;
+        el.scrollLeft = left;
+      }
+    }
+  };
+  apply();
+  if (restoreScrollFrame !== undefined) cancelAnimationFrame(restoreScrollFrame);
+  restoreScrollFrame = requestAnimationFrame(() => {
+    restoreScrollFrame = undefined;
+    apply();
+  });
+}
+
 onDeactivated(() => {
+  captureDescendantScrolls();
+  detachParentBridge();
   surfaceActivated.value = false;
+  if (restoreScrollFrame !== undefined) {
+    cancelAnimationFrame(restoreScrollFrame);
+    restoreScrollFrame = undefined;
+  }
   surfaceRoot.value?.querySelectorAll<HTMLMediaElement>("video, audio").forEach((media) => {
     if (!media.paused) media.pause();
   });
 });
+
 onActivated(() => {
+  attachParentBridge();
   surfaceActivated.value = true;
+  restoreDescendantScrolls();
+});
+
+onBeforeUnmount(() => {
+  detachParentBridge();
+  if (restoreScrollFrame !== undefined) {
+    cancelAnimationFrame(restoreScrollFrame);
+    restoreScrollFrame = undefined;
+  }
+  savedScrollPositions = [];
 });
 
 const parentVisible = inject(overlayScopeVisibleKey, undefined);

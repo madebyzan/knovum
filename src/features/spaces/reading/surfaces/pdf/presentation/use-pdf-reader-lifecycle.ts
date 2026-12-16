@@ -159,10 +159,17 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     },
     { flush: "sync" },
   );
+  let deactivatedScrollTop: number | undefined;
   onDeactivated(() => {
+    const containerEl = toValue(options.container);
+    deactivatedScrollTop = containerEl ? containerEl.scrollTop : undefined;
     session.value?.setActive(false);
   });
   onActivated(() => {
+    const containerEl = toValue(options.container);
+    if (containerEl && deactivatedScrollTop !== undefined && deactivatedScrollTop > 0) {
+      containerEl.scrollTop = deactivatedScrollTop;
+    }
     if (options.getActive?.() ?? true) session.value?.setActive(true);
   });
 
