@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useKeyModifier } from "@vueuse/core";
 import type Konva from "konva";
 import { computed, nextTick, useTemplateRef, watch } from "vue";
 import { Rect as KonvaRect, Transformer as KonvaTransformer } from "vue-konva/core";
@@ -43,6 +44,8 @@ const emit = defineEmits<{
 }>();
 const transformer = useTemplateRef<VueKonvaRef<Konva.Transformer>>("transformer");
 const metrics = computed(() => canvasChromeMetrics(props.zoom).transformer);
+const metaPressed = useKeyModifier("Meta");
+const controlPressed = useKeyModifier("Control");
 let activeResizeAnchor: string | undefined;
 let resizeSnapIndex: CanvasResizeSnapIndex | undefined;
 const isMultiSelection = computed(() => props.selectedFrames.length > 1);
@@ -133,9 +136,31 @@ const constrainResize: NonNullable<Konva.TransformerConfig["boundBoxFunc"]> = (c
   });
 };
 
+function activeMovingBounds() {
+  const node = transformer.value?.getNode()?.nodes()[0];
+  if (!node) return undefined;
+  const rect = node.getClientRect({ relativeTo: props.stage });
+  return {
+    left: rect.x,
+    top: rect.y,
+    right: rect.x + rect.width,
+    bottom: rect.y + rect.height,
+    centerX: rect.x + rect.width / 2,
+    centerY: rect.y + rect.height / 2,
+    width: rect.width,
+    height: rect.height,
+  };
+}
+
 const snapAnchor: NonNullable<Konva.TransformerConfig["anchorDragBoundFunc"]> = (_, next) => {
   const activeAnchor = transformer.value?.getNode()?.getActiveAnchor();
   if (!activeAnchor || !resizeSnapIndex) return next;
+  if (metaPressed.value || controlPressed.value) {
+    delete resizeSnapIndex.lock.x;
+    delete resizeSnapIndex.lock.y;
+    emit("resizeSnap", []);
+    return next;
+  }
   const transform = props.stage.getAbsoluteTransform();
   const x = resizeSnapCoordinate({
     activeAnchor,
@@ -150,7 +175,16 @@ const snapAnchor: NonNullable<Konva.TransformerConfig["anchorDragBoundFunc"]> = 
     value: next.y,
   });
   const snapped = { x: x ?? next.x, y: y ?? next.y };
-  emit("resizeSnap", resizeSnapGuides({ index: resizeSnapIndex, snapped, transform, x, y }));
+  const result = resizeSnapGuides({
+    index: resizeSnapIndex,
+    snapped,
+    transform,
+    x,
+    y,
+    movingBounds: activeMovingBounds(),
+    zoom: props.zoom,
+  });
+  emit("resizeSnap", result.guides);
   return snapped;
 };
 

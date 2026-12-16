@@ -11,27 +11,28 @@ defineProps<{
 </script>
 
 <template>
-  <!-- Pressing a badge presses the node beneath, whose selection shows what the badge stands for. -->
+  <!-- Floats cleanly above the top-right edge of the node (Figma frame-label plane) so card titles
+       and artwork are never occluded. Pointer-events pass through to the node beneath. -->
   <div
     v-if="sourceUpdates || derivedOutputs"
     aria-hidden="true"
-    class="node-badges pointer-events-none absolute top-0 right-0 z-20 flex gap-1 text-caption tabular-nums"
+    class="node-badges pointer-events-none absolute right-0 bottom-full z-20 flex items-center gap-1.5 text-[11px] leading-none font-medium tabular-nums"
     :style="{ '--node-width': nodeWidth }"
   >
     <span
       v-if="sourceUpdates"
       data-badge="source-updates"
-      class="flex h-5 items-center gap-1 rounded-full border border-stroke-warning bg-surface-warning-subtle px-1.5 text-fg-warning shadow-sm ring-1 ring-black/6 dark:ring-white/10"
+      class="flex h-[18px] items-center gap-1 rounded-full bg-surface-warning-subtle/95 px-1.5 text-fg-warning"
     >
-      <FileClock class="size-3" :stroke-width="1.7" />
+      <FileClock class="size-2.5" :stroke-width="1.9" />
       {{ sourceUpdates }}
     </span>
     <span
       v-if="derivedOutputs"
       data-badge="derived-outputs"
-      class="flex h-5 items-center gap-1 rounded-full border border-stroke-strong bg-surface-canvas px-1.5 text-fg-secondary shadow-sm ring-1 ring-black/8 dark:ring-white/12"
+      class="flex h-[18px] items-center gap-0.5 px-0.5 text-fg-tertiary/85"
     >
-      <GitFork class="size-3" :stroke-width="1.7" />
+      <GitFork class="size-2.5" :stroke-width="1.8" />
       {{ derivedOutputs }}
     </span>
   </div>
@@ -39,12 +40,11 @@ defineProps<{
 
 <style scoped>
 .node-badges {
-  /* Screen-sized at every zoom and set in from the corner. Uses a crisp binary visibility threshold
-     at 52px screen width so portrait images never linger at half-transparent gray over dark artwork.
-     `--canvas-zoom` is published by the camera on the world element. */
-  transform-origin: top right;
-  transform: scale(calc(1 / var(--canvas-zoom))) translate(-6px, 6px);
-  opacity: clamp(0, calc((var(--node-width) * var(--canvas-zoom) - 52) * 1000), 1);
+  /* Screen-sized at every zoom, seated 4px above the node's top-right edge.
+     Crisp binary visibility threshold at 56px screen width keeps zoomed-out overviews clean. */
+  transform-origin: bottom right;
+  transform: scale(calc(1 / var(--canvas-zoom))) translateY(-4px);
+  opacity: clamp(0, calc((var(--node-width) * var(--canvas-zoom) - 56) * 1000), 1);
   transition: opacity 120ms ease-out;
 }
 </style>

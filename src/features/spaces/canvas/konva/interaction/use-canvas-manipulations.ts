@@ -53,6 +53,15 @@ export function useCanvasManipulations(options: CanvasManipulationOptions) {
     preview: options.structurePreview,
     previewDrop: options.structureInteractions.previewDrop,
     expandedSectionId: () => options.temporarilyExpandedSectionId.value,
+    viewportRect: () => {
+      const current = viewport.getViewport();
+      return {
+        x: -current.x / current.zoom,
+        y: -current.y / current.zoom,
+        width: viewport.size.width / current.zoom,
+        height: viewport.size.height / current.zoom,
+      };
+    },
     zoom: () => viewport.getViewport().zoom,
   });
   return {

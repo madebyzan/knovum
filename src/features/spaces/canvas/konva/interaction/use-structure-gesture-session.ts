@@ -1,3 +1,4 @@
+import { useKeyModifier } from "@vueuse/core";
 import type Konva from "konva";
 import { onScopeDispose, shallowRef, watch, type Ref } from "vue";
 
@@ -32,6 +33,7 @@ interface StructureGestureOptions {
   preview: Ref<SpaceEditSnapshot | undefined>;
   previewDrop(rootIds: readonly string[], delta: CanvasPoint | undefined): void;
   expandedSectionId(): string | undefined;
+  viewportRect?: () => CanvasRect;
   zoom(): number;
 }
 
@@ -54,6 +56,16 @@ function sameSnapGuides(
   return left.every((guide, index) => sameSnapGuide(guide, right[index]!));
 }
 
+function sameSnapAnchors(
+  left: CanvasGestureFeedback["anchors"],
+  right: CanvasGestureFeedback["anchors"],
+): boolean {
+  const a = left ?? [];
+  const b = right ?? [];
+  if (a.length !== b.length) return false;
+  return a.every((anchor, index) => anchor.x === b[index]!.x && anchor.y === b[index]!.y);
+}
+
 function settleResizingSafely(
   resizing: ReturnType<typeof createSectionFrameGesture> | undefined,
   snapshot: SpaceEditSnapshot,
@@ -69,6 +81,8 @@ function settleResizingSafely(
 export function useStructureGestureSession(options: StructureGestureOptions) {
   const directManipulation = shallowRef<CanvasDirectManipulation>();
   const feedback = shallowRef<CanvasGestureFeedback>();
+  const metaPressed = useKeyModifier("Meta");
+  const controlPressed = useKeyModifier("Control");
   const dragChannel = createCanvasDragChannel();
   let active: CapturedStructureGesture | undefined;
   let command: StructureGestureCommand | undefined;
@@ -79,14 +93,19 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   let grabOffset: CanvasPoint | undefined;
   let resizeGesture: ReturnType<typeof createSectionFrameGesture> | undefined;
 
-  function applyFeedback(guides: CanvasGestureFeedback["guides"] | undefined) {
+  function applyFeedback(
+    guides: CanvasGestureFeedback["guides"] | undefined,
+    anchors?: CanvasGestureFeedback["anchors"],
+  ) {
     if (guides === undefined) return;
-    if (guides.length === 0) {
+    if (guides.length === 0 && !(anchors && anchors.length > 0)) {
       if (feedback.value !== undefined) feedback.value = undefined;
       return;
     }
-    if (sameSnapGuides(feedback.value?.guides, guides)) return;
-    feedback.value = { guides };
+    if (sameSnapGuides(feedback.value?.guides, guides) && sameSnapAnchors(feedback.value?.anchors, anchors)) {
+      return;
+    }
+    feedback.value = anchors && anchors.length > 0 ? { guides, anchors } : { guides };
   }
 
   function applyPreview(next: PendingStructurePreview) {
@@ -101,7 +120,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     } else {
       options.preview.value = projectStructureGesture(active.snapshot, next.command);
     }
-    applyFeedback(next.guides);
+    applyFeedback(next.guides, next.anchors);
     if (next.dropDelta !== undefined && active.hasStationaryTargets) {
       options.previewDrop(active.roots, next.dropDelta);
     }
@@ -109,7 +128,10 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
 
   function resolveMoveDelta(delta: CanvasPoint) {
     if (!active) return;
-    const snapped = active.snap(delta, options.zoom());
+    const snapBypassed = Boolean(metaPressed.value || controlPressed.value);
+    const snapped = snapBypassed
+      ? { x: delta.x, y: delta.y, guides: [] as const, anchors: [] as const }
+      : active.snap(delta, options.zoom());
     const nextCommand: StructureGestureCommand = {
       kind: "structure.move",
       rootIds: active.roots,
@@ -119,6 +141,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     applyPreview({
       command: nextCommand,
       guides: snapped.guides,
+      anchors: snapped.anchors,
       dropDelta: { x: snapped.x, y: snapped.y },
     });
   }
@@ -150,6 +173,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
       snapshot: options.snapshot(),
       selectedIds: options.selectedRootIds(),
       boundsByNodeId: options.bounds(),
+      viewportRect: options.viewportRect?.(),
     });
     if (!captured) return undefined;
     const moving = collectDragTranslationSets(captured.snapshot, captured.roots);

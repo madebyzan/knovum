@@ -1,27 +1,58 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Group as KonvaGroup, Line as KonvaLine, Text as KonvaText } from "vue-konva/core";
+import { Group as KonvaGroup, Line as KonvaLine, Rect as KonvaRect, Text as KonvaText } from "vue-konva/core";
+// oxlint-disable-next-line import/no-unassigned-import
+import "konva/lib/shapes/Line";
+// oxlint-disable-next-line import/no-unassigned-import
+import "konva/lib/shapes/Rect";
+// oxlint-disable-next-line import/no-unassigned-import
+import "konva/lib/shapes/Text";
 
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasSnapGuide } from "../interaction/canvas-snapping";
 
+const PILL_HEIGHT = 16;
+const PILL_FONT_SIZE = 10;
+
 const props = defineProps<{ guide: CanvasSnapGuide; zoom: number; palette: CanvasPalette }>();
-const measurement = computed(() => {
+
+const guideColor = computed(() => props.palette.guide ?? props.palette.relationByColor.red);
+
+const corridor = computed(() => {
+  const band = props.guide.band;
+  if (!band) return undefined;
   const [x1, y1, x2, y2] = props.guide.points;
   const horizontal = y1 === y2;
-  const text = String(Math.round(Math.hypot(x2 - x1, y2 - y1) * 10) / 10);
-  const width = Math.max(16, text.length * 7);
-  // Dimension text always sits outside its line. No badge, opaque mask, or placement-mode flip near a threshold.
+  const x = horizontal ? Math.min(x1, x2) : band[0];
+  const y = horizontal ? band[0] : Math.min(y1, y2);
+  const width = horizontal ? Math.abs(x2 - x1) : band[1] - band[0];
+  const height = horizontal ? band[1] - band[0] : Math.abs(y2 - y1);
+  if (width <= 0 || height <= 0) return undefined;
+  return { x, y, width, height };
+});
+
+const pill = computed(() => {
+  const [x1, y1, x2, y2] = props.guide.points;
+  const distance = Math.hypot(x2 - x1, y2 - y1);
+  const text = String(Math.round(distance));
+  const width = Math.max(20, text.length * 6.5 + 10);
+  const horizontal = y1 === y2;
+  const midX = (x1 + x2) / 2;
+  const midY = (y1 + y2) / 2;
+  const fitsInside = distance * props.zoom >= (horizontal ? width + 8 : PILL_HEIGHT + 8);
+  const offsetX = fitsInside ? -width / 2 : horizontal ? -width / 2 : 6;
+  const offsetY = fitsInside ? -PILL_HEIGHT / 2 : horizontal ? -(PILL_HEIGHT + 5) : -PILL_HEIGHT / 2;
   return {
     text,
     width,
-    x: (x1 + x2) / 2 + (horizontal ? -width / 2 : 6) / props.zoom,
-    y: (y1 + y2) / 2 - (horizontal ? 17 : 6) / props.zoom,
+    x: midX + offsetX / props.zoom,
+    y: midY + offsetY / props.zoom,
   };
 });
+
 const ticks = computed(() => {
   const [x1, y1, x2, y2] = props.guide.points;
-  const half = 3 / props.zoom;
+  const half = 4 / props.zoom;
   return y1 === y2
     ? [
         [x1, y1 - half, x1, y1 + half],
@@ -36,24 +67,58 @@ const ticks = computed(() => {
 
 <template>
   <KonvaGroup :config="{ listening: false, perfectDrawEnabled: false }">
-    <KonvaLine :config="{ points: [...guide.points], stroke: palette.accent, strokeWidth: 1 / zoom }" />
+    <KonvaRect
+      v-if="corridor"
+      :config="{
+        x: corridor.x,
+        y: corridor.y,
+        width: corridor.width,
+        height: corridor.height,
+        fill: guideColor,
+        opacity: 0.08,
+      }"
+    />
+    <KonvaLine
+      :config="{
+        points: [...guide.points],
+        stroke: guideColor,
+        strokeWidth: 1 / zoom,
+        opacity: 0.92,
+      }"
+    />
     <KonvaLine
       v-for="(points, index) in ticks"
       :key="index"
-      :config="{ points, stroke: palette.accent, strokeWidth: 1 / zoom }"
-    />
-    <KonvaText
       :config="{
-        x: measurement.x,
-        y: measurement.y,
-        width: measurement.width / zoom,
-        height: 12 / zoom,
-        text: measurement.text,
-        align: 'center',
-        fontSize: 11 / zoom,
-        fontFamily: palette.typography.fontFamily,
-        fill: palette.accent,
+        points,
+        stroke: guideColor,
+        strokeWidth: 1 / zoom,
+        opacity: 0.92,
       }"
     />
+    <KonvaGroup :config="{ x: pill.x, y: pill.y }">
+      <KonvaRect
+        :config="{
+          width: pill.width / zoom,
+          height: PILL_HEIGHT / zoom,
+          fill: guideColor,
+          cornerRadius: 4 / zoom,
+        }"
+      />
+      <KonvaText
+        :config="{
+          x: 0,
+          y: 3 / zoom,
+          width: pill.width / zoom,
+          height: PILL_HEIGHT / zoom,
+          text: pill.text,
+          align: 'center',
+          fontSize: PILL_FONT_SIZE / zoom,
+          fontStyle: '600',
+          fontFamily: palette.typography.fontFamily,
+          fill: palette.canvas,
+        }"
+      />
+    </KonvaGroup>
   </KonvaGroup>
 </template>

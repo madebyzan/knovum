@@ -16,6 +16,8 @@ import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasGestureFeedback } from "../interaction/canvas-snapping";
 import CanvasSpacingGuide from "./CanvasSpacingGuide.vue";
 
+const ANCHOR_HALF_PX = 3.25;
+
 const props = defineProps<{
   feedback: CanvasGestureFeedback | undefined;
   palette: CanvasPalette;
@@ -27,17 +29,25 @@ const resizeBadgeGroup = useTemplateRef<VueKonvaRef<Konva.Group>>("resizeBadgeGr
 let resizeFade: Konva.Tween | undefined;
 let fadeGeneration = 0;
 
+const guideColor = computed(() => props.palette.guide ?? props.palette.relationByColor.red);
 const spacingGuides = computed(
   () => props.feedback?.guides.filter((guide) => guide.kind === "spacing") ?? [],
 );
 const alignmentGuides = computed(
   () => props.feedback?.guides.filter((guide) => guide.kind === "alignment") ?? [],
 );
+const anchorCrosses = computed(() => {
+  const half = ANCHOR_HALF_PX / props.zoom;
+  return (props.feedback?.anchors ?? []).flatMap(({ x, y }) => [
+    [x - half, y - half, x + half, y + half] as const,
+    [x - half, y + half, x + half, y - half] as const,
+  ]);
+});
 const badge = computed(() => {
   const resize = displayedResize.value?.resize;
   if (!resize) return undefined;
-  const text = `W ${Math.round(resize.width)}   H ${Math.round(resize.height)}`;
-  const width = Math.max(76, text.length * 7 + 16);
+  const text = `${Math.round(resize.width)} × ${Math.round(resize.height)}`;
+  const width = Math.max(66, text.length * 6.8 + 16);
   return { ...resize, text, width };
 });
 
@@ -63,7 +73,7 @@ watch(
     resizeFade = new Konva.Tween({
       node: group,
       opacity: 0,
-      duration: 0.18,
+      duration: 0.16,
       easing: Konva.Easings.EaseOut,
       onFinish: () => {
         resizeFade?.destroy();
@@ -100,11 +110,20 @@ function resizeFeedback(feedback: CanvasGestureFeedback | undefined) {
       :key="`alignment:${index}`"
       :config="{
         points: [...guide.points],
-        stroke: palette.accent,
+        stroke: guideColor,
         strokeWidth: 1 / zoom,
-        dash: [5 / zoom, 4 / zoom],
+        opacity: 0.9,
+      }"
+    />
+    <KonvaLine
+      v-for="(points, index) in anchorCrosses"
+      :key="`anchor:${index}`"
+      :config="{
+        points: [...points],
+        stroke: guideColor,
+        strokeWidth: 1.25 / zoom,
         lineCap: 'round',
-        opacity: 0.72,
+        opacity: 0.95,
       }"
     />
     <KonvaGroup v-if="badge" ref="resizeBadgeGroup">
@@ -113,8 +132,8 @@ function resizeFeedback(feedback: CanvasGestureFeedback | undefined) {
         :config="{
           points: [...displayedResize.measurement.points],
           stroke: palette.measurement,
-          strokeWidth: 1.5 / zoom,
-          dash: [3 / zoom, 5 / zoom],
+          strokeWidth: 1.25 / zoom,
+          dash: [3 / zoom, 4 / zoom],
           lineCap: 'round',
           opacity: 0.92,
         }"
@@ -128,19 +147,21 @@ function resizeFeedback(feedback: CanvasGestureFeedback | undefined) {
         <KonvaRect
           :config="{
             width: badge.width / zoom,
-            height: 24 / zoom,
+            height: 22 / zoom,
             fill: palette.foreground,
             cornerRadius: 6 / zoom,
           }"
         />
         <KonvaText
           :config="{
-            x: 8 / zoom,
+            x: 0,
             y: 5 / zoom,
-            width: (badge.width - 16) / zoom,
+            width: badge.width / zoom,
             text: badge.text,
             align: 'center',
-            fontSize: 12 / zoom,
+            fontSize: 11 / zoom,
+            fontStyle: '500',
+            fontFamily: palette.typography.fontFamily,
             fill: palette.canvas,
           }"
         />

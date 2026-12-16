@@ -5,7 +5,7 @@ import {
   type CanvasBounds,
 } from "../../core/canvas-snap-geometry";
 import type { CanvasNodeFrame } from "../../core/schema/document";
-import type { CanvasSnapGuide } from "./canvas-snapping";
+import type { CanvasSnapAnchor, CanvasSnapGuide } from "./canvas-snapping";
 import type { CanvasTranslationSnapIndex } from "./canvas-translation-snap-index";
 import { axisSnap } from "./canvas-translation-snapping";
 
@@ -13,6 +13,7 @@ type Axis = "x" | "y";
 interface Lock {
   position: number;
   guides: CanvasSnapGuide[];
+  anchors: CanvasSnapAnchor[];
 }
 
 /** A gesture owns its magnetic targets. Acquire at 6 screen pixels, release at 10, never re-elect while held. */
@@ -22,6 +23,7 @@ export function createTranslationSnapSession(
 ) {
   const original = unionCanvasBounds(frames.map(canvasFrameBounds));
   const lockByAxis: Partial<Record<Axis, Lock>> = {};
+
   function resolve(moving: CanvasBounds, proposed: { x: number; y: number }, axis: Axis, zoom: number) {
     const held = lockByAxis[axis];
     if (
@@ -29,28 +31,36 @@ export function createTranslationSnapSession(
       Math.abs(held.position - proposed[axis]) <= 10 / zoom &&
       intersectsCross(moving, held, axis)
     ) {
-      return { position: held.position, guides: held.guides };
+      return held;
     }
     const match = axisSnap(moving, index, axis, 6 / zoom);
-    const lock = match ? { position: proposed[axis] + match.offset, guides: match.guides } : undefined;
+    const lock: Lock | undefined = match
+      ? { position: proposed[axis] + match.offset, guides: match.guides, anchors: match.anchors }
+      : undefined;
     if (lock) lockByAxis[axis] = lock;
     else delete lockByAxis[axis];
-    return lock ?? { position: proposed[axis], guides: [] };
+    return lock ?? { position: proposed[axis], guides: [], anchors: [] };
   }
+
   return (proposed: { x: number; y: number }, zoom: number) => {
     const moving = translateCanvasBounds(original, proposed);
-    const previous = { ...lockByAxis };
     const x = resolve(moving, proposed, "x", zoom);
     const y = resolve(moving, proposed, "y", zoom);
     const placed = translateCanvasBounds(original, { x: x.position, y: y.position });
+    // Recompute locked guides & intersection anchors from `placed` every frame so dragging along
+    // the orthogonal axis keeps alignment guide spans and `×` markers attached to the moving card.
     for (const axis of ["x", "y"] as const) {
       const lock = lockByAxis[axis];
-      if (lock && lock !== previous[axis]) lock.guides = axisSnap(placed, index, axis, 1e-7)?.guides ?? [];
+      if (!lock) continue;
+      const refreshed = axisSnap(placed, index, axis, 1e-4);
+      lock.guides = refreshed?.guides ?? [];
+      lock.anchors = refreshed?.anchors ?? [];
     }
     return {
       x: x.position,
       y: y.position,
       guides: [...(lockByAxis.x?.guides ?? []), ...(lockByAxis.y?.guides ?? [])],
+      anchors: [...(lockByAxis.x?.anchors ?? []), ...(lockByAxis.y?.anchors ?? [])],
     };
   };
 }

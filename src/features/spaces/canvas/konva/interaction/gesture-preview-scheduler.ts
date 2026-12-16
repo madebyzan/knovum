@@ -5,6 +5,7 @@ import type { StructureGestureCommand } from "./structure-gesture-preview";
 export interface PendingStructurePreview {
   command: StructureGestureCommand;
   guides?: CanvasGestureFeedback["guides"];
+  anchors?: CanvasGestureFeedback["anchors"];
   dropDelta?: CanvasPoint;
 }
 

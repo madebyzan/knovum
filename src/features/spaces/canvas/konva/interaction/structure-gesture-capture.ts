@@ -8,6 +8,7 @@ import {
 } from "../../../model/structure/structure-index";
 import { isStructureNodeEffectivelyLocked } from "../../../model/structure/structure-queries";
 import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor-port";
+import type { CanvasSnapAnchor, CanvasSnapGuide } from "./canvas-snapping";
 import { createCanvasTranslationSnapIndex } from "./canvas-translation-snap-index";
 import { createTranslationSnapSession } from "./translation-snap-session";
 
@@ -17,6 +18,8 @@ interface StructureGestureCaptureInput {
   snapshot: SpaceEditSnapshot;
   selectedIds: readonly string[];
   boundsByNodeId: ReadonlyMap<string, CanvasRect>;
+  /** Current viewport bounds in world coordinates; filters out off-screen ghost snap targets. */
+  viewportRect?: CanvasRect;
 }
 
 function unionRect(rects: readonly CanvasRect[]): CanvasRect {
@@ -33,12 +36,28 @@ function unionRect(rects: readonly CanvasRect[]): CanvasRect {
   return { x: minX, y: minY, width: Math.max(0, maxX - minX), height: Math.max(0, maxY - minY) };
 }
 
+function rectsIntersect(a: CanvasRect, b: CanvasRect): boolean {
+  return a.x <= b.x + b.width && a.x + a.width >= b.x && a.y <= b.y + b.height && a.y + a.height >= b.y;
+}
+
+function expandRect(rect: CanvasRect, factor: number): CanvasRect {
+  const padX = rect.width * factor;
+  const padY = rect.height * factor;
+  return {
+    x: rect.x - padX,
+    y: rect.y - padY,
+    width: rect.width + padX * 2,
+    height: rect.height + padY * 2,
+  };
+}
+
 export function captureStructureGesture({
   id,
   target,
   snapshot,
   selectedIds,
   boundsByNodeId,
+  viewportRect,
 }: StructureGestureCaptureInput) {
   const index = createStructureIndex(snapshot.structure);
   const selectedAncestor = ancestorsOf(id, index).some((ancestor) => selectedIds.includes(ancestor.id));
@@ -50,19 +69,33 @@ export function captureStructureGesture({
     .map(({ id: rootId }) => rootId);
   if (!roots.length) return undefined;
   const moving = new Set(roots);
-  const stationary = [...boundsByNodeId].filter(
-    ([rootId]) =>
-      !moving.has(rootId) && !ancestorsOf(rootId, index).some((ancestor) => moving.has(ancestor.id)),
-  );
   const movingRects = roots.flatMap((rootId) => {
     const rect = boundsByNodeId.get(rootId);
     return rect ? [rect] : [];
   });
+  const snapScope = viewportRect
+    ? expandRect(
+        movingRects.length ? unionRect([viewportRect, unionRect(movingRects)]) : viewportRect,
+        0.5,
+      )
+    : undefined;
+  const stationary = [...boundsByNodeId].filter(
+    ([rootId, rect]) =>
+      !moving.has(rootId) &&
+      !ancestorsOf(rootId, index).some((ancestor) => moving.has(ancestor.id)) &&
+      (!snapScope || rectsIntersect(rect, snapScope)),
+  );
   // Multi-selection snaps its combined union bounding box (O(1) per frame like Figma) instead of
   // snapping hundreds of individual node edges; when nothing is stationary (Select All), skip snapping.
+  const emptySnap = (delta: CanvasPoint) => ({
+    x: delta.x,
+    y: delta.y,
+    guides: [] as readonly CanvasSnapGuide[],
+    anchors: [] as readonly CanvasSnapAnchor[],
+  });
   const snap =
     stationary.length === 0 || movingRects.length === 0
-      ? (delta: CanvasPoint) => ({ x: delta.x, y: delta.y, guides: [] as const })
+      ? emptySnap
       : createTranslationSnapSession(
           movingRects.length > 1 ? [snapFrame(unionRect(movingRects))] : [snapFrame(movingRects[0]!)],
           createCanvasTranslationSnapIndex(stationary.map(([, frame]) => snapFrame(frame))),
