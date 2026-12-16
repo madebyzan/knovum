@@ -2,6 +2,7 @@ import type Konva from "konva";
 import { computed, onScopeDispose, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
+import type { CanvasDragTranslation } from "../interaction/drag-translation";
 import { buildSceneTileIndex } from "../overview/spatial-tile-buckets";
 import { SpatialOverviewTileCache } from "../overview/spatial-tile-cache";
 import { createOverviewBitmapRegistry } from "./overview-bitmap-registry";
@@ -29,9 +30,9 @@ interface CanvasOverviewLayerOptions extends OverviewFrameOptions {
  * Draws the visible nodes that do not mount their content as their overview, on one Konva layer.
  *
  * Large scenes (`>= OVERVIEW_TILE_NODE_THRESHOLD`) bake static nodes into memory-budgeted
- * `1024x1024` world-space tiles via `SpatialOverviewTileCache`. Switching `spaceId` synchronously
- * purges all tile caches, group pools, bitmaps, and attached Konva children so zero pixels from an
- * outgoing Space can ever bleed into the incoming Space.
+ * `1024x1024` world-space tiles via `SpatialOverviewTileCache`. Drag translations subscribe
+ * imperatively to `dragChannel`: frame 1 lifts moving nodes atomically onto `dragLayer` and
+ * subsequent pointermove frames translate `dragLayer` in O(1) without re-running Vue watchers.
  */
 export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   const groupPool = createOverviewGroupPool();
@@ -43,8 +44,10 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   let disposed = false;
   let dirtyWhilePaused = false;
   let lastLiftedDragIds: ReadonlySet<string> | undefined;
+  let lastDragNodeIds: ReadonlySet<string> | undefined;
   let lastWholeSceneMoving = false;
   let bakeContinuationFrame: number | undefined;
+  let stopObservingDrag: (() => void) | undefined;
 
   const isRenderingPaused = () =>
     options.renderingEnabled !== undefined && !toValue(options.renderingEnabled);
@@ -83,6 +86,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
 
   function resetForSpaceSwitch() {
     lastLiftedDragIds = undefined;
+    lastDragNodeIds = undefined;
     lastWholeSceneMoving = false;
     cancelBakeContinuation();
     tileCache.clear();
@@ -162,6 +166,32 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     drawOverviewLayers(layer, frame.drag, immediate);
   }
 
+  function handleDragFrame(translation: CanvasDragTranslation | undefined) {
+    const layer = toValue(options.layer);
+    if (!layer) return;
+    if (translation === undefined) {
+      const wasDragging = lastDragNodeIds !== undefined || lastWholeSceneMoving;
+      lastDragNodeIds = undefined;
+      if (wasDragging) update(layer, true);
+      return;
+    }
+    if (translation.nodeIds !== lastDragNodeIds) {
+      lastDragNodeIds = translation.nodeIds;
+      update(layer, true);
+      return;
+    }
+    const totalSceneNodes = options.scene
+      ? toValue(options.scene).nodes.length
+      : toValue(options.nodes).length;
+    applyOverviewDragLayerOffsets({
+      overview: layer,
+      drag: options.dragLayer ? toValue(options.dragLayer) : undefined,
+      translation,
+      totalSceneNodes,
+      draw: true,
+    });
+  }
+
   if (options.spaceId !== undefined) {
     watch(
       () => toValue(options.spaceId),
@@ -172,10 +202,22 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     );
   }
   watch(
+    () => (options.dragChannel ? toValue(options.dragChannel) : undefined),
+    (channel) => {
+      stopObservingDrag?.();
+      stopObservingDrag = undefined;
+      lastDragNodeIds = undefined;
+      if (!channel) return;
+      stopObservingDrag = channel.observe(handleDragFrame);
+      const current = channel.get();
+      if (current) handleDragFrame(current);
+    },
+    { flush: "sync", immediate: true },
+  );
+  watch(
     [
       () => toValue(options.layer),
       () => (options.dragLayer ? toValue(options.dragLayer) : undefined),
-      () => (options.dragTranslation ? toValue(options.dragTranslation)?.nodeIds : undefined),
       () => toValue(options.nodes),
       () => (options.scene ? toValue(options.scene) : undefined),
       () => (options.contentNodeIds ? toValue(options.contentNodeIds) : undefined),
@@ -194,23 +236,6 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     { flush: "post", immediate: true },
   );
   watch(
-    () => (options.dragTranslation ? toValue(options.dragTranslation) : undefined),
-    (translation) => {
-      if (translation === undefined) return;
-      const totalSceneNodes = options.scene
-        ? toValue(options.scene).nodes.length
-        : toValue(options.nodes).length;
-      applyOverviewDragLayerOffsets({
-        overview: toValue(options.layer),
-        drag: options.dragLayer ? toValue(options.dragLayer) : undefined,
-        translation,
-        totalSceneNodes,
-        draw: true,
-      });
-    },
-    { flush: "sync" },
-  );
-  watch(
     () => (options.renderingEnabled === undefined ? true : toValue(options.renderingEnabled)),
     (enabled) => {
       if (!enabled) {
@@ -226,6 +251,8 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   );
   onScopeDispose(() => {
     disposed = true;
+    stopObservingDrag?.();
+    stopObservingDrag = undefined;
     cancelBakeContinuation();
     tileCache.clear();
     groupPool.dispose();

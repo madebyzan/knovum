@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type Konva from "konva";
-import { computed, useTemplateRef, watch } from "vue";
+import { computed, onScopeDispose, shallowRef, useTemplateRef, watch } from "vue";
 import { Arrow as KonvaArrow, type VueKonvaRef } from "vue-konva/core";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Arrow";
 
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasConnectorDraft } from "../interaction/connector-gesture-controller";
-import type { CanvasDragTranslation } from "../interaction/drag-translation";
+import type { CanvasDragChannel, CanvasDragTranslation } from "../interaction/drag-translation";
 import type { CanvasSceneRelation } from "../scene/canvas-scene";
 import { canvasFocusRelationOpacity } from "../scene/focus-dimming";
 import { draftRelationPath, type CanvasRelationPath } from "../scene/relation-path";
@@ -23,7 +23,7 @@ const RELATIONS_LAYER_CONFIG = {
 const props = defineProps<{
   interactive: boolean;
   connectorDraft: CanvasConnectorDraft | undefined;
-  dragTranslation?: CanvasDragTranslation | undefined;
+  dragChannel?: CanvasDragChannel | undefined;
   palette: CanvasPalette;
   relations: readonly CanvasSceneRelation[];
   relationPreviewById: ReadonlyMap<string, CanvasSceneRelation>;
@@ -62,9 +62,18 @@ function translateRelation(
   };
 }
 
+function hasConnectedRelation(
+  relations: readonly CanvasSceneRelation[],
+  nodeIds: ReadonlySet<string>,
+): boolean {
+  return relations.some((rel) => nodeIds.has(rel.sourceNodeId) || nodeIds.has(rel.targetNodeId));
+}
+
+const activeDrag = shallowRef<CanvasDragTranslation>();
+
 /** Merges O(1) drag translation deltas onto only the visible relations (viewport-bounded). */
 const effectiveRelationPreviewById = computed(() => {
-  const drag = props.dragTranslation;
+  const drag = activeDrag.value;
   if (!drag || (drag.dx === 0 && drag.dy === 0)) return props.relationPreviewById;
   const merged = new Map(props.relationPreviewById);
   for (const rel of props.relations) {
@@ -97,22 +106,40 @@ function syncRelationsCanvas() {
   canvas.style.pointerEvents = "none";
 }
 
-let hadMovingRelations = false;
+function applyDragFrame(drag: CanvasDragTranslation | undefined) {
+  if (!drag || !hasConnectedRelation(props.relations, drag.nodeIds)) {
+    if (activeDrag.value !== undefined) activeDrag.value = undefined;
+    return;
+  }
+  activeDrag.value = drag;
+}
+
+let stopObservingDrag: (() => void) | undefined;
 watch(relationsLayer, syncRelationsCanvas, { flush: "post" });
 watch(
-  () => props.dragTranslation,
-  (drag) => {
-    const hasMoving = Boolean(
-      drag &&
-      props.relations.some((rel) => drag.nodeIds.has(rel.sourceNodeId) || drag.nodeIds.has(rel.targetNodeId)),
-    );
-    if (hasMoving || hadMovingRelations) {
-      relationsLayer.value?.getNode().drawScene();
-    }
-    hadMovingRelations = hasMoving;
+  () => props.dragChannel,
+  (channel) => {
+    stopObservingDrag?.();
+    stopObservingDrag = undefined;
+    if (activeDrag.value !== undefined) activeDrag.value = undefined;
+    if (!channel) return;
+    stopObservingDrag = channel.observe(applyDragFrame);
+    const current = channel.get();
+    if (current) applyDragFrame(current);
+  },
+  { immediate: true, flush: "post" },
+);
+watch(
+  activeDrag,
+  () => {
+    relationsLayer.value?.getNode().drawScene();
   },
   { flush: "post" },
 );
+onScopeDispose(() => {
+  stopObservingDrag?.();
+  stopObservingDrag = undefined;
+});
 </script>
 
 <template>

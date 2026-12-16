@@ -6,6 +6,7 @@ import { createSpaceNotePayload, createSpaceTextPayload } from "../../../model/t
 import { createSpaceNode } from "../../core/node";
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
+import { createCanvasDragChannel, type CanvasDragChannel } from "../interaction/drag-translation";
 import { createCanvasOverviewNode } from "../overview/nodes";
 import { useCanvasOverviewLayer } from "../rendering/use-canvas-overview-layer";
 import type { CanvasSceneNode } from "../scene/canvas-scene";
@@ -64,8 +65,10 @@ function drawOverview(
   zoom = 0.2,
   focusNodeIds = shallowRef<ReadonlySet<string>>(new Set()),
   selectedNodeIds = shallowRef<ReadonlySet<string>>(new Set()),
+  dragChannel?: CanvasDragChannel,
 ) {
   const layer = new Konva.Layer();
+  const dragLayer = dragChannel ? new Konva.Layer() : undefined;
   const nodes = shallowRef<readonly CanvasSceneNode[]>(initial);
   const previews = shallowRef<ReadonlyMap<string, CanvasNodeLayoutV1>>(new Map());
   const scale = shallowRef(zoom);
@@ -73,6 +76,8 @@ function drawOverview(
   scope.run(() =>
     useCanvasOverviewLayer({
       layer: shallowRef(layer),
+      ...(dragLayer ? { dragLayer: shallowRef(dragLayer) } : {}),
+      ...(dragChannel ? { dragChannel } : {}),
       nodes,
       layoutPreviewByNodeId: () => previews.value,
       palette: shallowRef(palette),
@@ -84,9 +89,10 @@ function drawOverview(
   onTestFinished(() => {
     scope.stop();
     layer.destroy();
+    dragLayer?.destroy();
   });
   const drawing = (index: number) => (layer.getChildren()[index] as Konva.Group).getChildren()[0];
-  return { layer, nodes, previews, scale, focusNodeIds, selectedNodeIds, drawing };
+  return { layer, dragLayer, nodes, previews, scale, focusNodeIds, selectedNodeIds, drawing };
 }
 
 it("draws each overview node at its frame in paint order", async () => {
@@ -185,4 +191,36 @@ it("dims unfocused overview groups without rebuilding their drawings", async () 
   expect(layer.getChildren()[1]!.opacity()).toBeLessThan(0.5);
   expect(drawing(0)).toBe(focusedDrawing);
   expect(drawing(1)).toBe(dimmedDrawing);
+});
+
+it("lifts dragged overview nodes atomically onto dragLayer on frame 1 and translates in O(1)", async () => {
+  const dragChannel = createCanvasDragChannel();
+  const { layer, dragLayer } = drawOverview(
+    notes("first", "second"),
+    0.2,
+    shallowRef<ReadonlySet<string>>(new Set()),
+    shallowRef<ReadonlySet<string>>(new Set()),
+    dragChannel,
+  );
+  await nextTick();
+  expect(layer.getChildren()).toHaveLength(2);
+  expect(dragLayer!.getChildren()).toHaveLength(0);
+
+  const nodeIds = new Set(["first"]);
+  const structureNodeIds = new Set(["s-first"]);
+  dragChannel.update({ structureNodeIds, nodeIds, dx: 24, dy: 12 });
+
+  expect(layer.getChildren()).toHaveLength(1);
+  expect(dragLayer!.getChildren()).toHaveLength(1);
+  expect(dragLayer!.position()).toEqual({ x: 24, y: 12 });
+
+  const liftedGroup = dragLayer!.getChildren()[0];
+  dragChannel.update({ structureNodeIds, nodeIds, dx: 90, dy: -30 });
+  expect(dragLayer!.getChildren()[0]).toBe(liftedGroup);
+  expect(dragLayer!.position()).toEqual({ x: 90, y: -30 });
+
+  dragChannel.clear();
+  expect(dragLayer!.position()).toEqual({ x: 0, y: 0 });
+  expect(dragLayer!.getChildren()).toHaveLength(0);
+  expect(layer.getChildren()).toHaveLength(2);
 });

@@ -10,7 +10,6 @@ import type { ProjectedSection } from "../../core/document/structure-scene";
 
 const props = defineProps<{
   section: ProjectedSection;
-  dragOffset?: { x: number; y: number } | undefined;
   path: string;
 }>();
 const emit = defineEmits<{ error: [error: Error] }>();
@@ -42,8 +41,8 @@ const config = computed(() => {
   const style = props.section.layout.appearance?.backgroundStyle ?? "cover";
   const collapsed = props.section.layout.collapsed && !props.section.temporarilyExpanded;
   return {
-    x: props.section.bounds.left + (props.dragOffset?.x ?? 0),
-    y: props.section.bounds.top + (props.dragOffset?.y ?? 0),
+    x: props.section.bounds.left,
+    y: props.section.bounds.top,
     width,
     height: collapsed ? SECTION_HEADER_HEIGHT : height,
     ...buildPatternFill(source, style, width, height),

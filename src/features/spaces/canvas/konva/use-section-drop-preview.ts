@@ -13,6 +13,18 @@ interface SectionDropPreviewOptions {
   temporarilyExpandedSectionId: Ref<string | undefined>;
 }
 
+function sameDropPreview(
+  left: SectionDropPreview | undefined,
+  right: SectionDropPreview | undefined,
+): boolean {
+  return left?.sectionId === right?.sectionId && left?.kind === right?.kind;
+}
+
+function isCollapsedSection(snapshot: SpaceEditSnapshot, sectionId: string): boolean {
+  const layout = sectionDropIndex(snapshot).layouts.get(sectionId);
+  return layout?.kind === "section" && layout.collapsed;
+}
+
 export function useSectionDropPreview(options: SectionDropPreviewOptions) {
   const state = shallowRef<SectionDropPreview>();
   let pendingExpansionId: string | undefined;
@@ -25,11 +37,21 @@ export function useSectionDropPreview(options: SectionDropPreviewOptions) {
     { immediate: false },
   );
 
-  function clear() {
+  function resetExpansion() {
     expansion.stop();
     pendingExpansionId = undefined;
-    state.value = undefined;
-    options.temporarilyExpandedSectionId.value = undefined;
+    if (options.temporarilyExpandedSectionId.value !== undefined) {
+      options.temporarilyExpandedSectionId.value = undefined;
+    }
+  }
+
+  function setPreviewState(next: SectionDropPreview | undefined) {
+    if (!sameDropPreview(state.value, next)) state.value = next;
+  }
+
+  function clear() {
+    resetExpansion();
+    setPreviewState(undefined);
   }
 
   function update(rootIds: readonly string[], delta: { x: number; y: number } | undefined) {
@@ -41,23 +63,15 @@ export function useSectionDropPreview(options: SectionDropPreviewOptions) {
       expandedId ? { allowCollapsedSectionId: expandedId } : {},
     );
     if (!preview) return clear();
-    const candidate = preview.sectionId;
-    const layout = sectionDropIndex(snapshot).layouts.get(candidate);
-    const collapsed = layout?.kind === "section" && layout.collapsed;
-    if (!collapsed || preview.kind === "leave") {
-      clear();
-      state.value = preview;
+    setPreviewState(preview);
+    if (preview.kind === "leave" || !isCollapsedSection(snapshot, preview.sectionId)) {
+      resetExpansion();
       return;
     }
-    state.value = preview;
-    if (expandedId === candidate) {
-      return;
-    }
-    if (pendingExpansionId === candidate) return;
-    clear();
-    state.value = preview;
-    pendingExpansionId = candidate;
-    expansion.start(candidate);
+    if (expandedId === preview.sectionId || pendingExpansionId === preview.sectionId) return;
+    resetExpansion();
+    pendingExpansionId = preview.sectionId;
+    expansion.start(preview.sectionId);
   }
 
   onScopeDispose(clear);

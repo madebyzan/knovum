@@ -11,7 +11,6 @@ import type { CanvasSceneNode } from "../scene/canvas-scene";
 const props = defineProps<{
   interactive: boolean;
   sceneNode: CanvasSceneNode;
-  dragOffset?: { x: number; y: number } | undefined;
   palette: CanvasPalette;
 }>();
 const emit = defineEmits<{
@@ -24,8 +23,8 @@ const groupConfig = computed(() => ({
   id: `canvas-node-${props.sceneNode.node.id}`,
   name: "canvas-node",
   nodeId: props.sceneNode.node.id,
-  x: frame.value.x + (props.dragOffset?.x ?? 0),
-  y: frame.value.y + (props.dragOffset?.y ?? 0),
+  x: frame.value.x,
+  y: frame.value.y,
   rotation: frame.value.rotation,
   draggable: false,
   onDblclick: activate,

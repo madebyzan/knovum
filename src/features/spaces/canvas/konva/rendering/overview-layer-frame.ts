@@ -2,7 +2,7 @@ import type Konva from "konva";
 import { toValue, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasPalette } from "../../host/use-canvas-palette";
-import type { CanvasDragTranslation } from "../interaction/drag-translation";
+import type { CanvasDragChannel, CanvasDragTranslation } from "../interaction/drag-translation";
 import { CONTENT_IMAGE_MAX_EDGE_PX, OVERVIEW_IMAGE_MAX_EDGE_PX } from "../overview/assets";
 import { OVERVIEW_TILE_NODE_THRESHOLD } from "../overview/spatial-tile-buckets";
 import type { CanvasScene, CanvasSceneNode } from "../scene/canvas-scene";
@@ -11,7 +11,7 @@ import { syncOverviewLayerChildren } from "./overview-group-pool";
 
 export interface OverviewFrameOptions {
   dragLayer?: MaybeRefOrGetter<Konva.Layer | undefined>;
-  dragTranslation?: MaybeRefOrGetter<CanvasDragTranslation | undefined>;
+  dragChannel?: MaybeRefOrGetter<CanvasDragChannel | undefined>;
   nodes: MaybeRefOrGetter<readonly CanvasSceneNode[]>;
   scene?: MaybeRefOrGetter<CanvasScene>;
   panning?: MaybeRefOrGetter<boolean>;
@@ -56,7 +56,7 @@ export function resolveOverviewFrameContext(options: OverviewFrameOptions): Over
   const zoom = toValue(options.zoom);
   const totalSceneNodes = options.scene ? toValue(options.scene).nodes.length : nodes.length;
   const drag = options.dragLayer ? toValue(options.dragLayer) : undefined;
-  const translation = options.dragTranslation ? toValue(options.dragTranslation) : undefined;
+  const translation = options.dragChannel ? toValue(options.dragChannel)?.get() : undefined;
   const { wholeSceneMoving, liftedDragIds } = resolveDragMoveState(drag, translation, totalSceneNodes);
   return {
     nodes,

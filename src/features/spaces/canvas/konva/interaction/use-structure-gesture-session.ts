@@ -1,5 +1,5 @@
 import type Konva from "konva";
-import { onScopeDispose, shallowRef, type Ref } from "vue";
+import { nextTick, onScopeDispose, shallowRef, type Ref } from "vue";
 
 import type { SpaceEditCommand } from "../../../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
@@ -8,9 +8,12 @@ import { isStructureNodeEffectivelyLocked } from "../../../model/structure/struc
 import { sectionDropMoveCommand } from "../../../structure/section-drop-reparent";
 import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor-port";
 import type { CanvasDirectManipulation } from "./canvas-gesture-session";
-import type { CanvasGestureFeedback } from "./canvas-snapping";
-import { collectDragTranslationSets, type CanvasDragTranslation } from "./drag-translation";
-import { createGesturePreviewScheduler, type PendingStructurePreview } from "./gesture-preview-scheduler";
+import type { CanvasGestureFeedback, CanvasSnapGuide } from "./canvas-snapping";
+import { collectDragTranslationSets, createCanvasDragChannel } from "./drag-translation";
+import {
+  createGesturePreviewScheduler,
+  type PendingStructurePreview,
+} from "./gesture-preview-scheduler";
 import type { GroupHandleTransform } from "./group-handle-transform";
 import { createSectionFrameGesture } from "./section-frame-gesture";
 import { captureStructureGesture } from "./structure-gesture-capture";
@@ -37,10 +40,24 @@ type CapturedStructureGesture = NonNullable<ReturnType<typeof captureStructureGe
   movingNodeIds: ReadonlySet<string>;
 };
 
+function sameSnapGuide(left: CanvasSnapGuide, right: CanvasSnapGuide): boolean {
+  if (left.kind !== right.kind || left.label !== right.label) return false;
+  if (left.points.length !== right.points.length) return false;
+  return left.points.every((point, index) => point === right.points[index]);
+}
+
+function sameSnapGuides(
+  left: readonly CanvasSnapGuide[] | undefined,
+  right: readonly CanvasSnapGuide[],
+): boolean {
+  if (!left || left.length !== right.length) return false;
+  return left.every((guide, index) => sameSnapGuide(guide, right[index]!));
+}
+
 export function useStructureGestureSession(options: StructureGestureOptions) {
   const directManipulation = shallowRef<CanvasDirectManipulation>();
   const feedback = shallowRef<CanvasGestureFeedback>();
-  const dragTranslation = shallowRef<CanvasDragTranslation>();
+  const dragChannel = createCanvasDragChannel();
   let active: CapturedStructureGesture | undefined;
   let command: StructureGestureCommand | undefined;
   let committing = false;
@@ -53,18 +70,19 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
       if (feedback.value !== undefined) feedback.value = undefined;
       return;
     }
+    if (sameSnapGuides(feedback.value?.guides, guides)) return;
     feedback.value = { guides };
   }
 
   function applyPreview(next: PendingStructurePreview) {
     if (!active) return;
     if (next.command.kind === "structure.move") {
-      dragTranslation.value = {
+      dragChannel.update({
         structureNodeIds: active.movingStructureIds,
         nodeIds: active.movingNodeIds,
         dx: next.command.delta.x,
         dy: next.command.delta.y,
-      };
+      });
     } else {
       options.preview.value = projectStructureGesture(active.snapshot, next.command);
     }
@@ -139,7 +157,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   function movePointerTo(worldPoint: CanvasPoint) {
     if (!active || !grabOffset) return;
     const delta = { x: worldPoint.x - grabOffset.x, y: worldPoint.y - grabOffset.y };
-    if (dragTranslation.value === undefined && !scheduler.isScheduled()) {
+    if (dragChannel.get() === undefined && !scheduler.isScheduled()) {
       resolveMoveDelta(delta);
       return;
     }
@@ -216,6 +234,9 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
       throw error;
     } finally {
       resizing?.settle(options.snapshot());
+      // Wait for Vue to commit the persisted layout onto DOM cards before clearing the
+      // drag wrapper's imperative translate3d offset so drop settlement never flashes.
+      await nextTick();
       committing = false;
       clear();
     }
@@ -225,7 +246,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     scheduler.cancel();
     command = undefined;
     grabOffset = undefined;
-    dragTranslation.value = undefined;
+    dragChannel.clear();
     options.preview.value = undefined;
     directManipulation.value = undefined;
     options.previewDrop([], undefined);
@@ -250,14 +271,17 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     if (rootIds.length) await options.execute({ kind: "structure.move", rootIds, delta });
   }
 
-  onScopeDispose(cancel);
+  onScopeDispose(() => {
+    cancel();
+    dragChannel.dispose();
+  });
   return {
     beginPointerMove,
     beginResize,
     beginTransform,
     cancel,
     directManipulation,
-    dragTranslation,
+    dragChannel,
     feedback,
     finish,
     movePointerTo,

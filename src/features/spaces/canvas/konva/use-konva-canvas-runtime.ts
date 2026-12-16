@@ -66,7 +66,7 @@ export function useKonvaCanvasRuntime(
   });
   const { preview, gestures, structureGestures, directManipulation, cancelGesture } = manipulations;
   useCameraStage(viewport.camera, stage, viewport.panning, () =>
-    Boolean(structureGestures.dragTranslation.value),
+    Boolean(structureGestures.dragChannel.activeSession.value),
   );
   const scenePreview = useCanvasScenePreview(projections.previewIndex, preview.gestureUpdateByNodeId);
   const { activateNode, capturesCanvasInteraction, createTextNode, interactiveNodeId } =

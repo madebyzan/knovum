@@ -67,8 +67,9 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
       :zoom="runtime.viewport.zoom.value"
     />
     <!--
-    The stage transform is written by the camera, not bound here: a reactive position would re-render this
-    whole subtree on every frame of a pan and leave Konva to redraw one frame later than the DOM overlay.
+    The stage transform and drag translation are written imperatively via `camera` and `dragChannel`,
+    never bound reactively here: per-frame reactive props would re-render this whole subtree on every
+    pan or drag frame and cause Vue to overwrite GPU-composited transforms on DOM cards.
     Keeping `listening: true` avoids forcing Konva to rebuild all layer hit graphs when toggling interaction.
     -->
     <KonvaStage
@@ -84,7 +85,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
       <CanvasStructureSectionsLayer
         :palette="runtime.palette.value"
         :sections="runtime.visibility.visibleSections.value"
-        :drag-translation="runtime.structureGestures.dragTranslation.value"
+        :drag-channel="runtime.structureGestures.dragChannel"
         :focus-active="focusActive"
         :lit-section-ids="litSectionIds"
         @error="events.onError"
@@ -95,7 +96,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         :rendering-enabled="renderingEnabled"
         :selection-chrome-visible="selectionChromeVisible"
         :connector-draft="runtime.connectors.draft.value"
-        :drag-translation="runtime.structureGestures.dragTranslation.value"
+        :drag-channel="runtime.structureGestures.dragChannel"
         :feedback="runtime.feedback.value"
         :palette="runtime.palette.value"
         :layout-preview-by-node-id="runtime.scenePreview.layoutByNodeId"
@@ -151,7 +152,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         :interaction-enabled="contentInteractionEnabled"
         :interactive-node-id="interactionEnabled ? runtime.interactiveNodeId.value : undefined"
         :layout-preview-by-node-id="runtime.scenePreview.layoutByNodeId"
-        :drag-translation="runtime.structureGestures.dragTranslation.value"
+        :drag-channel="runtime.structureGestures.dragChannel"
         :scene="runtime.scene.value"
         :visible-node-ids="runtime.visibility.visibleContentNodeIds.value"
         :focus-node-ids="focusNodeIdSet"

@@ -4,6 +4,7 @@ import { h } from "vue";
 
 import { createSpaceNotePayload } from "../../../model/tiptap-content";
 import { createSpaceNode } from "../../core/node";
+import { createCanvasDragChannel } from "../interaction/drag-translation";
 import CanvasDomOverlay from "../rendering/CanvasDomOverlay.vue";
 import { projectCanvasScene } from "../scene/scene-projection";
 import { createCanvasCamera } from "../viewport/canvas-camera";
@@ -78,5 +79,53 @@ it("dims unfocused cards while keeping focused and selected cards at full opacit
 
   await wrapper.setProps({ focusNodeIds: new Set(["other"]), selectedNodeIds: new Set(["note"]) });
   expect(nodeEl.attributes("data-focus-dimmed")).toBeUndefined();
+  wrapper.unmount();
+});
+
+it("translates dragged DOM nodes imperatively without slot re-renders or style clobbering", async () => {
+  const dragChannel = createCanvasDragChannel();
+  let slotRenders = 0;
+  const wrapper = mount(CanvasDomOverlay, {
+    props: {
+      camera: createCanvasCamera({ x: 0, y: 0, zoom: 1 }),
+      scene,
+      interactionEnabled: true,
+      renderingEnabled: true,
+      layoutPreviewByNodeId: new Map(),
+      dragChannel,
+      interactiveNodeId: undefined,
+      visibleNodeIds: new Set(["note"]),
+      focusNodeIds: new Set(["other"]),
+      selectedNodeIds: new Set<string>(),
+      derivedOutputCountByNodeId: new Map(),
+      sourceUpdateCountByNodeId: new Map(),
+      zoom: 1,
+    },
+    slots: {
+      default: ({ node }: { node: { id: string } }) => {
+        slotRenders += 1;
+        return h("p", { "data-card": node.id });
+      },
+    },
+  });
+  const dragWrap = wrapper.get("[data-canvas-drag-node-id='note']").element as HTMLElement;
+  const rendersBeforeDrag = slotRenders;
+  const nodeIds = new Set(["note"]);
+  const structureNodeIds = new Set(["s-note"]);
+
+  dragChannel.update({ structureNodeIds, nodeIds, dx: 45, dy: -20 });
+  dragChannel.update({ structureNodeIds, nodeIds, dx: 120, dy: 60 });
+
+  expect(slotRenders).toBe(rendersBeforeDrag);
+  expect(dragWrap.style.transform).toBe("translate3d(120px, 60px, 0)");
+  expect(dragWrap.style.willChange).toBe("transform");
+
+  // Reactive style patches on the inner card must never overwrite the outer drag transform.
+  await wrapper.setProps({ selectedNodeIds: new Set(["note"]) });
+  expect(dragWrap.style.transform).toBe("translate3d(120px, 60px, 0)");
+
+  dragChannel.clear();
+  expect(dragWrap.style.transform).toBe("");
+  expect(dragWrap.style.willChange).toBe("");
   wrapper.unmount();
 });

@@ -7,7 +7,7 @@ import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasGestureFeedback, CanvasSnapGuide } from "../interaction/canvas-snapping";
 import type { CanvasConnectorDraft } from "../interaction/connector-gesture-controller";
-import type { CanvasDragTranslation } from "../interaction/drag-translation";
+import type { CanvasDragChannel } from "../interaction/drag-translation";
 import type { CanvasScene, CanvasSceneRelation } from "../scene/canvas-scene";
 import type { CanvasConnectorSide } from "../scene/connector-geometry";
 import type { CanvasSelectionTransformPolicy } from "../selection/selection-transform-policy";
@@ -34,7 +34,7 @@ const props = defineProps<{
   renderingEnabled?: boolean;
   selectionChromeVisible: boolean;
   connectorDraft: CanvasConnectorDraft | undefined;
-  dragTranslation?: CanvasDragTranslation | undefined;
+  dragChannel?: CanvasDragChannel | undefined;
   feedback: CanvasGestureFeedback | undefined;
   palette: CanvasPalette;
   layoutPreviewByNodeId: ReadonlyMap<string, CanvasNodeLayoutV1>;
@@ -68,15 +68,11 @@ const interactionLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("interactionLa
 const nodeLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("nodeLayer");
 const overviewLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("overviewLayer");
 const dragLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("dragLayer");
-function dragOffsetFor(nodeId: string) {
-  const drag = props.dragTranslation;
-  return drag && drag.nodeIds.has(nodeId) ? { x: drag.dx, y: drag.dy } : undefined;
-}
 useCanvasOverviewLayer({
   spaceId: () => props.spaceId,
   layer: computed(() => overviewLayer.value?.getNode()),
   dragLayer: computed(() => dragLayer.value?.getNode()),
-  dragTranslation: () => props.dragTranslation,
+  dragChannel: () => props.dragChannel,
   nodes: computed(() =>
     sceneNodesInPaintOrder(
       props.scene,
@@ -132,14 +128,6 @@ function syncDragCanvas() {
 
 watch(interactionLayer, syncInteractionCanvas, { flush: "post" });
 watch(dragLayer, syncDragCanvas, { flush: "post", immediate: true });
-watch(
-  () => props.dragTranslation,
-  () => {
-    if (selectedProxyNodes.value.length > 0) nodeLayer.value?.getNode().drawScene();
-    interactionLayer.value?.getNode().drawScene();
-  },
-  { flush: "post" },
-);
 </script>
 
 <template>
@@ -150,7 +138,6 @@ watch(
       v-for="sceneNode in selectedProxyNodes"
       :key="sceneNode.node.id"
       :scene-node="sceneNode"
-      :drag-offset="dragOffsetFor(sceneNode.node.id)"
       :palette="palette"
       @activate="emit('activate', $event)"
       @pointer-down="relayPointerDown"
@@ -160,7 +147,7 @@ watch(
   <CanvasRelationsLayer
     :interactive="interactive"
     :connector-draft="connectorDraft"
-    :drag-translation="dragTranslation"
+    :drag-channel="dragChannel"
     :palette="palette"
     :relations="visibleRelations"
     :relation-preview-by-id="relationPreviewById"
@@ -179,7 +166,6 @@ watch(
       :palette="palette"
       :selected-frames="selectedFrames"
       :snap-frames="resizeSnapFrames"
-      :drag-translation="dragTranslation"
       :zoom="zoom"
       :stage="stage"
       @transform="emit('transform', $event)"

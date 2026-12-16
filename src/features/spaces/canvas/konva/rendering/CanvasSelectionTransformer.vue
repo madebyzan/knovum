@@ -14,7 +14,6 @@ import type { CanvasNodeFrame } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import { captureCanvasNodeRefs } from "../interaction/canvas-node-access";
 import type { CanvasSnapGuide } from "../interaction/canvas-snapping";
-import type { CanvasDragTranslation } from "../interaction/drag-translation";
 import {
   createCanvasResizeSnapIndex,
   resizeSnapCoordinate,
@@ -32,7 +31,6 @@ const props = defineProps<{
   policy: CanvasSelectionTransformPolicy;
   selectedFrames: readonly CanvasNodeFrame[];
   snapFrames: readonly CanvasNodeFrame[];
-  dragTranslation?: CanvasDragTranslation | undefined;
   stage: Konva.Stage;
   visible: boolean;
   zoom: number;
@@ -87,17 +85,7 @@ function unionFrameBounds(frames: readonly CanvasNodeFrame[]) {
 
 const multiSelectionBox = computed(() => {
   if (!isMultiSelection.value) return undefined;
-  const drag = props.dragTranslation;
-  const frames =
-    drag && (drag.dx !== 0 || drag.dy !== 0)
-      ? props.selectedFrames.map((frame, index) => {
-          const nodeId = props.policy.nodeIds[index];
-          return nodeId && drag.nodeIds.has(nodeId)
-            ? { ...frame, x: frame.x + drag.dx, y: frame.y + drag.dy }
-            : frame;
-        })
-      : props.selectedFrames;
-  const bounds = unionFrameBounds(frames);
+  const bounds = unionFrameBounds(props.selectedFrames);
   return {
     x: bounds.left,
     y: bounds.top,

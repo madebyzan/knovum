@@ -28,7 +28,6 @@ const style = computed(() => {
   return {
     width: `${width}px`,
     height: `${height}px`,
-    zIndex: props.sceneNode.paintOrder,
     opacity: props.opacity,
     transform: rotation === 0 ? translate : `${translate} rotate(${rotation}deg)`,
     transformOrigin: "top left",
@@ -37,24 +36,35 @@ const style = computed(() => {
 </script>
 
 <template>
+  <!--
+    Outer wrapper owns only stacking order + imperative GPU drag `translate3d(dx, dy, 0)` written by
+    `CanvasDomOverlay`. Keeping it separate from the inner card's Vue-bound `:style` guarantees Vue's
+    `patchStyle` can never overwrite an active drag transform if opacity, selection, or badges change.
+  -->
   <div
-    class="pointer-events-none absolute top-0 left-0 overflow-visible transition-opacity duration-200 ease-standard [contain:layout_style] motion-reduce:transition-none"
-    :data-canvas-node-id="sceneNode.node.id"
-    :data-focus-dimmed="opacity < 1 ? '' : undefined"
-    :style="style"
+    class="pointer-events-none absolute top-0 left-0 overflow-visible"
+    :data-canvas-drag-node-id="sceneNode.node.id"
+    :style="{ zIndex: sceneNode.paintOrder }"
   >
-    <slot
-      :layout="effectiveLayout"
-      :node="sceneNode.node"
-      :preview-policy="previewPolicy"
-      :interactive="interactive"
-      :selected="selected"
-    />
-    <CanvasNodeBadges
-      v-if="!interactive"
-      :node-width="effectiveFrame.width"
-      :source-updates="sourceUpdates"
-      :derived-outputs="selected ? 0 : derivedOutputs"
-    />
+    <div
+      class="pointer-events-none absolute top-0 left-0 overflow-visible transition-opacity duration-200 ease-standard [contain:layout_style] motion-reduce:transition-none"
+      :data-canvas-node-id="sceneNode.node.id"
+      :data-focus-dimmed="opacity < 1 ? '' : undefined"
+      :style="style"
+    >
+      <slot
+        :layout="effectiveLayout"
+        :node="sceneNode.node"
+        :preview-policy="previewPolicy"
+        :interactive="interactive"
+        :selected="selected"
+      />
+      <CanvasNodeBadges
+        v-if="!interactive"
+        :node-width="effectiveFrame.width"
+        :source-updates="sourceUpdates"
+        :derived-outputs="selected ? 0 : derivedOutputs"
+      />
+    </div>
   </div>
 </template>
