@@ -7,10 +7,12 @@ import {
 import type { CanvasNodeFrame } from "../../core/schema/document";
 import type { CanvasSnapAnchor, CanvasSnapGuide } from "./canvas-snapping";
 import type { CanvasTranslationSnapIndex } from "./canvas-translation-snap-index";
-import { axisSnap } from "./canvas-translation-snapping";
+import { axisSnap, refreshAlignmentSnap } from "./canvas-translation-snapping";
+import { spacingSnap } from "./spacing-snap";
 
 type Axis = "x" | "y";
 interface Lock {
+  kind: "alignment" | "spacing";
   position: number;
   guides: CanvasSnapGuide[];
   anchors: CanvasSnapAnchor[];
@@ -47,11 +49,16 @@ export function createTranslationSnapSession(
     }
     const match = axisSnap(moving, index, axis, 6 / zoom);
     const lock: Lock | undefined = match
-      ? { position: proposed[axis] + match.offset, guides: match.guides, anchors: match.anchors }
+      ? {
+          kind: match.kind,
+          position: proposed[axis] + match.offset,
+          guides: match.guides,
+          anchors: match.anchors,
+        }
       : undefined;
     if (lock) lockByAxis[axis] = lock;
     else delete lockByAxis[axis];
-    return lock ?? { position: proposed[axis], guides: [], anchors: [] };
+    return lock ?? { kind: "alignment" as const, position: proposed[axis], guides: [], anchors: [] };
   }
 
   const snap = (proposed: { x: number; y: number }, zoom: number): TranslationSnapResult => {
@@ -59,12 +66,15 @@ export function createTranslationSnapSession(
     const x = resolve(moving, proposed, "x", zoom);
     const y = resolve(moving, proposed, "y", zoom);
     const placed = translateCanvasBounds(original, { x: x.position, y: y.position });
-    // Recompute locked guides & intersection anchors from `placed` every frame so dragging along
-    // the orthogonal axis keeps alignment guide spans and `×` markers attached to the moving card.
+    // Recompute locked guides & intersection anchors from `placed` using only the locked snap kind,
+    // keeping alignment spans & `×` markers attached to the moving card without double-scanning.
     for (const axis of ["x", "y"] as const) {
       const lock = lockByAxis[axis];
       if (!lock) continue;
-      const refreshed = axisSnap(placed, index, axis, 1e-4);
+      const refreshed =
+        lock.kind === "alignment"
+          ? refreshAlignmentSnap(placed, index, axis)
+          : spacingSnap(placed, index, axis, 1e-4);
       lock.guides = refreshed?.guides ?? [];
       lock.anchors = refreshed?.anchors ?? [];
     }

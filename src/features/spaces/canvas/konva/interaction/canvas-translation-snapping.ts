@@ -7,6 +7,7 @@ const COINCIDENT_EPSILON = 1e-4;
 const MAX_ALIGNMENT_TARGETS = 6;
 
 export interface AxisSnapMatch {
+  kind: "alignment" | "spacing";
   offset: number;
   guides: CanvasSnapGuide[];
   anchors: CanvasSnapAnchor[];
@@ -23,6 +24,16 @@ export function axisSnap(
   if (!spacing) return alignment;
   if (!alignment) return spacing;
   return Math.abs(alignment.offset) < Math.abs(spacing.offset) ? alignment : spacing;
+}
+
+/** Fast locked-axis refresh for alignment snaps: avoids re-running spacingSnap on every locked drag frame. */
+export function refreshAlignmentSnap(
+  placed: CanvasBounds,
+  index: CanvasTranslationSnapIndex,
+  axis: "x" | "y",
+): Pick<AxisSnapMatch, "guides" | "anchors"> {
+  const { guides, anchors } = collectCoincidentAlignments(placed, index, axis, 0);
+  return { guides, anchors };
 }
 
 function alignmentSnap(
@@ -65,16 +76,20 @@ function collectCoincidentAlignments(
     });
     appendAlignmentAnchors(anchors, moved, boxes, target, axis);
   }
-  return { offset, guides, anchors };
+  return { kind: "alignment", offset, guides, anchors };
 }
 
 function nearestAlignment(points: readonly number[], targets: readonly number[], tolerance: number) {
-  return points.reduce<{ offset: number; value: number } | undefined>((nearest, point) => {
+  let nearest: { offset: number; value: number } | undefined;
+  for (const point of points) {
     const target = nearestSortedCanvasSnap(point, targets, tolerance);
-    if (target === undefined) return nearest;
-    const candidate = { offset: target - point, value: target };
-    return !nearest || Math.abs(candidate.offset) < Math.abs(nearest.offset) ? candidate : nearest;
-  }, undefined);
+    if (target === undefined) continue;
+    const offset = target - point;
+    if (!nearest || Math.abs(offset) < Math.abs(nearest.offset)) {
+      nearest = { offset, value: target };
+    }
+  }
+  return nearest;
 }
 
 function crossDistance(a: CanvasBounds, b: CanvasBounds, axis: "x" | "y"): number {

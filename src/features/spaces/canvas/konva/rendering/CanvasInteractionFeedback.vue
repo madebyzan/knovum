@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Konva from "konva";
-import { computed, nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import { Group as KonvaGroup, Line as KonvaLine, Rect as KonvaRect, Text as KonvaText } from "vue-konva/core";
 import type { VueKonvaRef } from "vue-konva/core";
 // oxlint-disable-next-line import/no-unassigned-import
@@ -14,9 +14,7 @@ import "konva/lib/shapes/Text";
 
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasGestureFeedback } from "../interaction/canvas-snapping";
-import CanvasSpacingGuide from "./CanvasSpacingGuide.vue";
-
-const ANCHOR_HALF_PX = 3;
+import { drawCanvasSnapFeedback } from "./draw-snap-feedback";
 
 const props = defineProps<{
   feedback: CanvasGestureFeedback | undefined;
@@ -24,33 +22,13 @@ const props = defineProps<{
   zoom: number;
 }>();
 
-const displayedResize = shallowRef(resizeFeedback(props.feedback));
+const feedbackRoot = useTemplateRef<VueKonvaRef<Konva.Group>>("feedbackRoot");
 const resizeBadgeGroup = useTemplateRef<VueKonvaRef<Konva.Group>>("resizeBadgeGroup");
+const displayedResize = shallowRef(resizeFeedback(props.feedback));
+let guideShape: Konva.Shape | undefined;
 let resizeFade: Konva.Tween | undefined;
 let fadeGeneration = 0;
 
-const guideColor = computed(() => props.palette.guide ?? props.palette.measurement);
-const spacingGuides = computed(
-  () => props.feedback?.guides.filter((guide) => guide.kind === "spacing") ?? [],
-);
-const alignmentGuides = computed(
-  () => props.feedback?.guides.filter((guide) => guide.kind === "alignment") ?? [],
-);
-const anchorCrosses = computed(() => {
-  const half = ANCHOR_HALF_PX / props.zoom;
-  const seen = new Set<string>();
-  const segments: (readonly [number, number, number, number])[] = [];
-  for (const { x, y } of props.feedback?.anchors ?? []) {
-    const key = `${Math.round(x * 2)},${Math.round(y * 2)}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    segments.push(
-      [x - half, y - half, x + half, y + half],
-      [x - half, y + half, x + half, y - half],
-    );
-  }
-  return segments;
-});
 const badge = computed(() => {
   const resize = displayedResize.value?.resize;
   if (!resize) return undefined;
@@ -59,11 +37,32 @@ const badge = computed(() => {
   return { ...resize, text, width };
 });
 
+onMounted(() => {
+  const root = feedbackRoot.value?.getNode();
+  if (!root) return;
+  guideShape = new Konva.Shape({
+    listening: false,
+    perfectDrawEnabled: false,
+    sceneFunc: (context) => {
+      drawCanvasSnapFeedback(
+        context._context as CanvasRenderingContext2D,
+        props.feedback,
+        props.palette,
+        props.zoom,
+      );
+    },
+  });
+  root.add(guideShape);
+  guideShape.moveToBottom();
+  root.getLayer()?.batchDraw();
+});
+
+// Only observe `feedback?.resize` so high-frequency drag snap updates never schedule an async resize-fade watcher.
 watch(
-  () => props.feedback,
-  async (feedback) => {
+  () => props.feedback?.resize,
+  async () => {
     const generation = ++fadeGeneration;
-    const resize = resizeFeedback(feedback);
+    const resize = resizeFeedback(props.feedback);
     resizeFade?.destroy();
     resizeFade = undefined;
     if (resize) {
@@ -93,7 +92,11 @@ watch(
   },
 );
 
-onBeforeUnmount(() => resizeFade?.destroy());
+onBeforeUnmount(() => {
+  resizeFade?.destroy();
+  guideShape?.destroy();
+  guideShape = undefined;
+});
 
 function resizeFeedback(feedback: CanvasGestureFeedback | undefined) {
   if (!feedback?.resize) return undefined;
@@ -105,35 +108,7 @@ function resizeFeedback(feedback: CanvasGestureFeedback | undefined) {
 </script>
 
 <template>
-  <KonvaGroup :config="{ listening: false, perfectDrawEnabled: false }">
-    <CanvasSpacingGuide
-      v-for="(guide, index) in spacingGuides"
-      :key="`spacing:${guide.points[0] === guide.points[2] ? 'v' : 'h'}:${index}`"
-      :guide="guide"
-      :palette="palette"
-      :zoom="zoom"
-    />
-    <KonvaLine
-      v-for="(guide, index) in alignmentGuides"
-      :key="`alignment:${index}`"
-      :config="{
-        points: [...guide.points],
-        stroke: guideColor,
-        strokeWidth: 1 / zoom,
-        opacity: 0.9,
-      }"
-    />
-    <KonvaLine
-      v-for="(points, index) in anchorCrosses"
-      :key="`anchor:${index}`"
-      :config="{
-        points: [...points],
-        stroke: guideColor,
-        strokeWidth: 1.15 / zoom,
-        lineCap: 'round',
-        opacity: 0.94,
-      }"
-    />
+  <KonvaGroup ref="feedbackRoot" :config="{ listening: false, perfectDrawEnabled: false }">
     <KonvaGroup v-if="badge" ref="resizeBadgeGroup">
       <KonvaLine
         v-if="displayedResize?.measurement"

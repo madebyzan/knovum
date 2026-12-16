@@ -13,15 +13,22 @@ type Axis = "x" | "y";
 const CHAIN_GAP_TOLERANCE = 1;
 const MAX_CHAIN_LINKS = 6;
 
-interface SpacingMatch {
+export interface SpacingMatch {
+  kind: "spacing";
   offset: number;
   guides: CanvasSnapGuide[];
   anchors: CanvasSnapAnchor[];
 }
 
 function overlapSpan(bounds: readonly CanvasBounds[], axis: Axis): readonly [number, number] | undefined {
-  const start = Math.max(...bounds.map((box) => (axis === "x" ? box.top : box.left)));
-  const end = Math.min(...bounds.map((box) => (axis === "x" ? box.bottom : box.right)));
+  let start = Number.NEGATIVE_INFINITY;
+  let end = Number.POSITIVE_INFINITY;
+  for (const box of bounds) {
+    const s = axis === "x" ? box.top : box.left;
+    const e = axis === "x" ? box.bottom : box.right;
+    if (s > start) start = s;
+    if (e < end) end = e;
+  }
   return start < end ? [start, end] : undefined;
 }
 
@@ -72,18 +79,16 @@ export function spacingSnap(
 ): SpacingMatch | undefined {
   const before = nearestSpacingNeighbor(index, moving, axis, "before");
   const after = nearestSpacingNeighbor(index, moving, axis, "after");
-  const candidates: SpacingMatch[] = [];
-  const centered = centeredSpacing({ moving, before, after, axis }, index);
-  if (centered) candidates.push(centered);
+  let best = centeredSpacing({ moving, before, after, axis, tolerance }, index);
   for (const side of ["before", "after"] as const) {
     const neighbor = side === "before" ? before : after;
     if (!neighbor) continue;
-    const continuation = continueSpacing({ moving, neighbor, axis, side }, index);
-    if (continuation) candidates.push(continuation);
+    const candidate = continueSpacing({ moving, neighbor, axis, side, tolerance }, index);
+    if (candidate && (!best || Math.abs(candidate.offset) < Math.abs(best.offset))) {
+      best = candidate;
+    }
   }
-  return candidates
-    .filter(({ offset }) => Math.abs(offset) <= tolerance)
-    .toSorted((left, right) => Math.abs(left.offset) - Math.abs(right.offset))[0];
+  return best;
 }
 
 function centeredSpacing(
@@ -92,29 +97,38 @@ function centeredSpacing(
     before: CanvasBounds | undefined;
     after: CanvasBounds | undefined;
     axis: Axis;
+    tolerance: number;
   },
   index: CanvasTranslationSnapIndex,
 ): SpacingMatch | undefined {
-  const { moving, before, after, axis } = input;
+  const { moving, before, after, axis, tolerance } = input;
   if (!before || !after) return undefined;
-  const span = overlapSpan([before, moving, after], axis);
   const gap = (boundsStart(after, axis) - boundsEnd(before, axis) - boundsSize(moving, axis)) / 2;
-  if (!span || gap <= 0) return undefined;
+  if (gap <= 0) return undefined;
   const offset = boundsEnd(before, axis) + gap - boundsStart(moving, axis);
+  if (Math.abs(offset) > tolerance) return undefined;
+  const span = overlapSpan([before, moving, after], axis);
+  if (!span) return undefined;
   const guides: CanvasSnapGuide[] = [
     spacingGuide(boundsEnd(before, axis), boundsStart(moving, axis) + offset, span, axis),
     spacingGuide(boundsEnd(moving, axis) + offset, boundsStart(after, axis), span, axis),
   ];
   extendSpacingChain(before, gap, axis, "before", index, guides);
   extendSpacingChain(after, gap, axis, "after", index, guides);
-  return { offset, guides, anchors: [] };
+  return { kind: "spacing", offset, guides, anchors: [] };
 }
 
 function continueSpacing(
-  input: { moving: CanvasBounds; neighbor: CanvasBounds; axis: Axis; side: "before" | "after" },
+  input: {
+    moving: CanvasBounds;
+    neighbor: CanvasBounds;
+    axis: Axis;
+    side: "before" | "after";
+    tolerance: number;
+  },
   index: CanvasTranslationSnapIndex,
 ): SpacingMatch | undefined {
-  const { moving, neighbor, axis, side } = input;
+  const { moving, neighbor, axis, side, tolerance } = input;
   const outer = nearestSpacingNeighbor(index, neighbor, axis, side);
   if (!outer) return undefined;
   const earlier = side === "before" ? outer : neighbor;
@@ -125,6 +139,7 @@ function continueSpacing(
     side === "before"
       ? boundsEnd(neighbor, axis) + gap - boundsStart(moving, axis)
       : boundsStart(neighbor, axis) - gap - boundsEnd(moving, axis);
+  if (Math.abs(offset) > tolerance) return undefined;
   const moved = translateCanvasBounds(moving, axis === "x" ? { x: offset, y: 0 } : { x: 0, y: offset });
   const span = overlapSpan([earlier, later, moved], axis);
   if (!span) return undefined;
@@ -138,5 +153,5 @@ function continueSpacing(
     ),
   ];
   extendSpacingChain(outer, gap, axis, side, index, guides);
-  return { offset, guides, anchors: [] };
+  return { kind: "spacing", offset, guides, anchors: [] };
 }

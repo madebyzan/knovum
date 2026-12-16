@@ -79,11 +79,22 @@ interface ResizeSnapCoordinateOptions {
   movingBounds?: CanvasBounds | undefined;
   proportional?: boolean | undefined;
   transform?: Konva.Transform | undefined;
+  inverseTransform?: Konva.Transform | undefined;
   zoom?: number | undefined;
 }
 
 export function resizeSnapCoordinate(options: ResizeSnapCoordinateOptions) {
-  const { activeAnchor, axis, index, value, movingBounds, proportional = false, transform, zoom = 1 } = options;
+  const {
+    activeAnchor,
+    axis,
+    index,
+    value,
+    movingBounds,
+    proportional = false,
+    transform,
+    inverseTransform,
+    zoom = 1,
+  } = options;
   const isEnd = axis === "x" ? activeAnchor.includes("right") : activeAnchor.includes("bottom");
   const isStart = axis === "x" ? activeAnchor.includes("left") : activeAnchor.includes("top");
   if (!isEnd && !isStart) {
@@ -112,6 +123,7 @@ export function resizeSnapCoordinate(options: ResizeSnapCoordinateOptions) {
           index,
           sign: isEnd ? 1 : -1,
           transform,
+          inverseTransform: inverseTransform ?? transform.copy().invert(),
           value,
           zoom,
         })
@@ -128,14 +140,12 @@ function magneticSameSizeSnap(input: {
   index: CanvasResizeSnapIndex;
   sign: 1 | -1;
   transform: Konva.Transform;
+  inverseTransform: Konva.Transform;
   value: number;
   zoom: number;
 }): number | undefined {
-  const { axis, fixedEdgeWorld, index, sign, transform, value, zoom } = input;
-  const worldCoord = transform
-    .copy()
-    .invert()
-    .point(axis === "x" ? { x: value, y: 0 } : { x: 0, y: value })[axis];
+  const { axis, fixedEdgeWorld, index, sign, transform, inverseTransform, value, zoom } = input;
+  const worldCoord = inverseTransform.point(axis === "x" ? { x: value, y: 0 } : { x: 0, y: value })[axis];
   const candidateSize = sign * (worldCoord - fixedEdgeWorld);
   if (candidateSize <= 0) return undefined;
   const sizes = axis === "x" ? index.widths : index.heights;
@@ -158,6 +168,7 @@ interface ResizeSnapGuideOptions {
   index: CanvasResizeSnapIndex;
   snapped: { x: number; y: number };
   transform: Konva.Transform;
+  inverseTransform?: Konva.Transform | undefined;
   x: number | undefined;
   y: number | undefined;
   activeAnchor?: string | undefined;
@@ -167,9 +178,19 @@ interface ResizeSnapGuideOptions {
 }
 
 export function resizeSnapGuides(options: ResizeSnapGuideOptions): CanvasResizeSnapFeedback {
-  const { index, snapped, transform, x, y, activeAnchor, movingBounds, proportional = false, zoom = 1 } =
-    options;
-  const point = transform.copy().invert().point(snapped);
+  const {
+    index,
+    snapped,
+    transform,
+    inverseTransform,
+    x,
+    y,
+    activeAnchor,
+    movingBounds,
+    proportional = false,
+    zoom = 1,
+  } = options;
+  const point = (inverseTransform ?? transform.copy().invert()).point(snapped);
   const effectiveBounds =
     movingBounds && activeAnchor ? projectResizedBounds(movingBounds, activeAnchor, point) : movingBounds;
   const guides: CanvasSnapGuide[] = [];

@@ -2,7 +2,6 @@ import type Konva from "konva";
 import { computed, type Ref } from "vue";
 
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
-import { createStructureIndex } from "../../../model/structure/structure-index";
 import type { CanvasSurfaceProps } from "../../core/contracts/canvas-surface";
 import { currentSelectionRoots } from "../../core/selection-roots";
 import type { CanvasDocumentModel } from "../document/canvas-document-model";
@@ -46,7 +45,7 @@ export function useCanvasManipulations(options: CanvasManipulationOptions) {
       currentSelectionRoots(
         selection.nodeIds.value,
         selection.structureNodeIds.value,
-        createStructureIndex(props.sceneInput.editSnapshot.structure),
+        options.projections.structureIndex.value,
       ).map(({ id }) => id),
     bounds: () => options.projections.structureBoundsById.value,
     execute: gestures.executeCommand,

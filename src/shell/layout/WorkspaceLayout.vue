@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { WorkspaceDefinition } from "../../shared/contracts/workspace-definition";
@@ -48,10 +49,23 @@ const emit = defineEmits<{
   "open-settings": [pane?: string];
 }>();
 const { t } = useI18n();
-const motion = useWorkspaceLayoutMotion(props, {
-  onMotionChange: (animating) => emit("layout-motion-change", animating),
-  onExitRightSidebarExpanded: () => emit("exit-right-sidebar-expanded"),
-});
+const motion = useWorkspaceLayoutMotion(
+  props,
+  {
+    root: useTemplateRef<HTMLElement>("root"),
+    sidebarSlot: useTemplateRef<HTMLElement>("sidebarSlot"),
+    sidebarSurface: useTemplateRef<HTMLElement>("sidebarSurface"),
+    stage: useTemplateRef<HTMLElement>("stage"),
+    stageTabs: useTemplateRef<HTMLElement>("stageTabs"),
+    rightToggleSlot: useTemplateRef<HTMLElement>("rightToggleSlot"),
+    rightSidebar: useTemplateRef<HTMLElement>("rightSidebar"),
+    windowControls: useTemplateRef<HTMLElement>("windowControls"),
+  },
+  {
+    onMotionChange: (animating) => emit("layout-motion-change", animating),
+    onExitRightSidebarExpanded: () => emit("exit-right-sidebar-expanded"),
+  },
+);
 
 function openPreviewFromEdge() {
   if (!props.sidebarPinned) emit("open-sidebar-preview");
@@ -63,6 +77,7 @@ function schedulePreviewClose() {
 
 <template>
   <div
+    ref="root"
     class="relative h-full min-h-0 min-w-0 flex-1 overflow-hidden bg-surface-chrome"
     :style="{
       '--workspace-leading-edge': `${motion.effectiveLeading.value}px`,
@@ -72,11 +87,13 @@ function schedulePreviewClose() {
     }"
   >
     <div
+      ref="sidebarSlot"
       class="workspace-sidebar-slot"
       :style="{ '--workspace-leading-edge': `${motion.effectiveLeading.value}px` }"
     />
     <div
       id="spaces-sidebar"
+      ref="sidebarSurface"
       class="workspace-sidebar-surface workspace-column-isolated"
       :class="{
         'is-floating': motion.sidebarFloating.value,
@@ -111,6 +128,7 @@ function schedulePreviewClose() {
     />
 
     <main
+      ref="stage"
       class="workspace-column-isolated workspace-stage-surface flex min-h-0 min-w-0 flex-col overflow-hidden bg-surface-canvas select-text"
       :class="[
         motion.leadingEdgeCurved.value && 'workspace-stage-curved',
@@ -126,6 +144,7 @@ function schedulePreviewClose() {
       >
         <div data-tauri-drag-region class="absolute inset-0" />
         <div
+          ref="stageTabs"
           class="workspace-header-controls workspace-stage-tabs relative z-10 flex min-w-0 flex-1 items-center pr-2"
           :class="[
             motion.anySashDragging.value && 'is-sash-dragging',
@@ -143,6 +162,7 @@ function schedulePreviewClose() {
           </div>
           <div
             v-if="workspace.rightSidebarAvailable.value"
+            ref="rightToggleSlot"
             class="workspace-right-toggle-slot"
             :class="[
               rightSidebarOpen && 'is-collapsed',
@@ -189,6 +209,7 @@ function schedulePreviewClose() {
     />
     <div
       id="spaces-right-sidebar"
+      ref="rightSidebar"
       class="workspace-right-sidebar-slot workspace-column-isolated"
       :class="{
         'is-expanded': rightSidebarExpanded,
@@ -211,6 +232,7 @@ function schedulePreviewClose() {
     </div>
 
     <div
+      ref="windowControls"
       class="workspace-header-controls workspace-window-controls absolute top-0 left-0 z-45 flex h-(--knovum-titlebar-height) items-center justify-between pr-2 pl-(--knovum-titlebar-navigation-padding-start)"
       :class="motion.leadingSashDragging.value && 'is-sash-dragging'"
       :style="motion.windowControlsStyle.value"
