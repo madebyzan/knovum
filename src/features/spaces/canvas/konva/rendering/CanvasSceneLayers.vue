@@ -5,7 +5,8 @@ import type { VueKonvaRef } from "vue-konva/core";
 
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
-import type { CanvasGestureFeedback, CanvasSnapGuide } from "../interaction/canvas-snapping";
+import type { CanvasGestureFeedback } from "../interaction/canvas-snapping";
+import type { CanvasResizeSnapFeedback } from "../interaction/resize-snap-guides";
 import type { CanvasConnectorDraft } from "../interaction/connector-gesture-controller";
 import type { CanvasDragChannel } from "../interaction/drag-translation";
 import type { CanvasScene, CanvasSceneRelation } from "../scene/canvas-scene";
@@ -59,7 +60,7 @@ const emit = defineEmits<{
   connectorStart: [nodeId: string, side: CanvasConnectorSide];
   pointerDown: [nodeId: string, event: Konva.KonvaEventObject<PointerEvent>];
   relationPointerDown: [relationIds: readonly string[], event: PointerEvent];
-  resizeSnap: [guides: readonly CanvasSnapGuide[]];
+  resizeSnap: [feedback: CanvasResizeSnapFeedback];
   transform: [proportionalAnchor?: string];
   transformEnd: [];
   transformStart: [];

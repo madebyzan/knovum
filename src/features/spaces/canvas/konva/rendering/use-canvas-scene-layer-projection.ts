@@ -42,11 +42,16 @@ export function useCanvasSceneLayerProjection(props: CanvasSceneLayerProjectionI
         : undefined,
     ),
     resizeSnapFrames: computed(() => {
-      // Multi-selection cannot resize (resizeMode: "fixed"), so skip scanning all scene nodes.
+      // Multi-selection cannot resize (resizeMode: "fixed"), so skip scanning scene nodes.
+      // Scope resize snap targets to visible peers so off-screen cards never cause ghost snaps.
       if (props.selectedNodeIds.size !== 1) return [];
-      return props.scene.nodes
-        .filter(({ node }) => !props.selectedNodeIds.has(node.id))
-        .map(({ layout }) => layout.frame);
+      const frames = [];
+      for (const id of props.visibleNodeIds) {
+        if (props.selectedNodeIds.has(id)) continue;
+        const sceneNode = props.scene.nodesById.get(id);
+        if (sceneNode) frames.push(sceneNode.layout.frame);
+      }
+      return frames;
     }),
     selectedFrames,
   };

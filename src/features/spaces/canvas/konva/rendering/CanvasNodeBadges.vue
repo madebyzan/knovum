@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { FileClock, GitFork } from "@lucide/vue";
-
 defineProps<{
   nodeWidth: number;
   /** Sources changed since the node was kept; the inspector lists them. */
@@ -11,28 +9,57 @@ defineProps<{
 </script>
 
 <template>
-  <!-- Floats cleanly above the top-right edge of the node (Figma frame-label plane) so card titles
-       and artwork are never occluded. Pointer-events pass through to the node beneath. -->
+  <!-- Seated as an editorial colophon beneath the bottom-right corner so the top edge stays
+       exclusively reserved for live media status strips, scan filaments, and selection toolbars. -->
   <div
     v-if="sourceUpdates || derivedOutputs"
     aria-hidden="true"
-    class="node-badges pointer-events-none absolute right-0 bottom-full z-20 flex items-center gap-1.5 text-[11px] leading-none font-medium tabular-nums"
+    class="node-badges pointer-events-none absolute top-full right-0 z-20 flex items-center gap-1 text-[10.5px] leading-none font-medium tracking-[-0.01em] tabular-nums"
     :style="{ '--node-width': nodeWidth }"
   >
     <span
       v-if="sourceUpdates"
       data-badge="source-updates"
-      class="flex h-[18px] items-center gap-1 rounded-full bg-surface-warning-subtle/95 px-1.5 text-fg-warning"
+      class="flex h-[18px] items-center gap-[3px] rounded-full bg-surface-warning-subtle/95 px-1.5 text-fg-warning ring-1 ring-stroke-warning/20 ring-inset"
     >
-      <FileClock class="size-2.5" :stroke-width="1.9" />
+      <svg class="size-[11px] shrink-0" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path
+          d="M9.6 6a3.6 3.6 0 1 1-1.05-2.55"
+          stroke="currentColor"
+          stroke-width="1.35"
+          stroke-linecap="round"
+        />
+        <path
+          d="M8.75 1.85v1.85H6.9"
+          stroke="currentColor"
+          stroke-width="1.35"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
       {{ sourceUpdates }}
     </span>
     <span
       v-if="derivedOutputs"
       data-badge="derived-outputs"
-      class="flex h-[18px] items-center gap-0.5 px-0.5 text-fg-tertiary/85"
+      class="flex h-[18px] items-center gap-[3px] rounded-full bg-surface-canvas/80 px-1.5 text-fg-tertiary/85"
     >
-      <GitFork class="size-2.5" :stroke-width="1.8" />
+      <svg class="size-[11px] shrink-0" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <circle cx="2.75" cy="2.75" r="1.2" fill="currentColor" />
+        <path
+          d="M2.75 4.35v1.9A2.25 2.25 0 0 0 5 8.5h4.25"
+          stroke="currentColor"
+          stroke-width="1.3"
+          stroke-linecap="round"
+        />
+        <path
+          d="M7.35 6.6 9.35 8.5l-2 1.9"
+          stroke="currentColor"
+          stroke-width="1.3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
       {{ derivedOutputs }}
     </span>
   </div>
@@ -40,10 +67,10 @@ defineProps<{
 
 <style scoped>
 .node-badges {
-  /* Screen-sized at every zoom, seated 4px above the node's top-right edge.
+  /* Screen-sized at every zoom, seated 5px below the bottom-right corner.
      Crisp binary visibility threshold at 56px screen width keeps zoomed-out overviews clean. */
-  transform-origin: bottom right;
-  transform: scale(calc(1 / var(--canvas-zoom))) translateY(-4px);
+  transform-origin: top right;
+  transform: scale(calc(1 / var(--canvas-zoom))) translateY(5px);
   opacity: clamp(0, calc((var(--node-width) * var(--canvas-zoom) - 56) * 1000), 1);
   transition: opacity 120ms ease-out;
 }

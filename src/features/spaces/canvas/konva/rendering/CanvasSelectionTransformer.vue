@@ -14,17 +14,19 @@ import { canvasFrameBounds } from "../../core/canvas-snap-geometry";
 import type { CanvasNodeFrame } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import { captureCanvasNodeRefs } from "../interaction/canvas-node-access";
-import type { CanvasSnapGuide } from "../interaction/canvas-snapping";
 import {
   createCanvasResizeSnapIndex,
   resizeSnapCoordinate,
   resizeSnapGuides,
+  type CanvasResizeSnapFeedback,
   type CanvasResizeSnapIndex,
 } from "../interaction/resize-snap-guides";
 import { showsNodeContent } from "../scene/content-legibility";
 import { canvasResizeAnchors, isProportionalResizeAnchor } from "../selection/canvas-resize-anchors";
 import { constrainSelectionTransform } from "../selection/selection-transform-geometry";
 import type { CanvasSelectionTransformPolicy } from "../selection/selection-transform-policy";
+
+const EMPTY_RESIZE_SNAP: CanvasResizeSnapFeedback = { guides: [], anchors: [] };
 
 const props = defineProps<{
   interactive: boolean;
@@ -37,7 +39,7 @@ const props = defineProps<{
   zoom: number;
 }>();
 const emit = defineEmits<{
-  resizeSnap: [guides: readonly CanvasSnapGuide[]];
+  resizeSnap: [feedback: CanvasResizeSnapFeedback];
   transform: [proportionalAnchor?: string];
   transformEnd: [];
   transformStart: [];
@@ -158,22 +160,14 @@ const snapAnchor: NonNullable<Konva.TransformerConfig["anchorDragBoundFunc"]> = 
   if (metaPressed.value || controlPressed.value) {
     delete resizeSnapIndex.lock.x;
     delete resizeSnapIndex.lock.y;
-    emit("resizeSnap", []);
+    emit("resizeSnap", EMPTY_RESIZE_SNAP);
     return next;
   }
   const transform = props.stage.getAbsoluteTransform();
-  const x = resizeSnapCoordinate({
-    activeAnchor,
-    axis: "x",
-    index: resizeSnapIndex,
-    value: next.x,
-  });
-  const y = resizeSnapCoordinate({
-    activeAnchor,
-    axis: "y",
-    index: resizeSnapIndex,
-    value: next.y,
-  });
+  const movingBounds = activeMovingBounds();
+  const shared = { activeAnchor, index: resizeSnapIndex, movingBounds, transform, zoom: props.zoom };
+  const x = resizeSnapCoordinate({ ...shared, axis: "x", value: next.x });
+  const y = resizeSnapCoordinate({ ...shared, axis: "y", value: next.y });
   const snapped = { x: x ?? next.x, y: y ?? next.y };
   const result = resizeSnapGuides({
     index: resizeSnapIndex,
@@ -181,10 +175,11 @@ const snapAnchor: NonNullable<Konva.TransformerConfig["anchorDragBoundFunc"]> = 
     transform,
     x,
     y,
-    movingBounds: activeMovingBounds(),
+    activeAnchor,
+    movingBounds,
     zoom: props.zoom,
   });
-  emit("resizeSnap", result.guides);
+  emit("resizeSnap", result);
   return snapped;
 };
 
@@ -225,7 +220,7 @@ function finishTransform() {
   activeResizeAnchor = undefined;
   resizeSnapIndex = undefined;
   applyResizeAnchorVisibility();
-  emit("resizeSnap", []);
+  emit("resizeSnap", EMPTY_RESIZE_SNAP);
   emit("transformEnd");
 }
 </script>

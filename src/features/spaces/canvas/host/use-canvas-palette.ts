@@ -16,7 +16,7 @@ export interface CanvasPalette {
   foregroundSecondary: string;
   grid: string;
   gridLine: string;
-  /** Distinct hue for smart alignment and spacing guides, separated from selection accent blue. */
+  /** Architectural drafting hue for smart alignment and spacing guides, distinct from selection blue. */
   guide?: string;
   measurement: string;
   contentFillByPreset: Record<CanvasFillPreset, string>;
@@ -59,7 +59,7 @@ function readPalette(): CanvasPalette {
     foregroundSecondary: value(styles, "--color-fg-secondary"),
     grid: value(styles, "--knovum-space-grid-color"),
     gridLine: value(styles, "--knovum-space-grid-line-color"),
-    guide: value(styles, "--color-content-pink"),
+    guide: value(styles, "--knovum-space-guide-color"),
     measurement: value(styles, "--color-content-amber"),
     contentFillByPreset: {
       yellow: value(styles, "--color-content-yellow-subtle"),

@@ -16,7 +16,7 @@ import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasGestureFeedback } from "../interaction/canvas-snapping";
 import CanvasSpacingGuide from "./CanvasSpacingGuide.vue";
 
-const ANCHOR_HALF_PX = 3.25;
+const ANCHOR_HALF_PX = 3;
 
 const props = defineProps<{
   feedback: CanvasGestureFeedback | undefined;
@@ -29,7 +29,7 @@ const resizeBadgeGroup = useTemplateRef<VueKonvaRef<Konva.Group>>("resizeBadgeGr
 let resizeFade: Konva.Tween | undefined;
 let fadeGeneration = 0;
 
-const guideColor = computed(() => props.palette.guide ?? props.palette.relationByColor.red);
+const guideColor = computed(() => props.palette.guide ?? props.palette.measurement);
 const spacingGuides = computed(
   () => props.feedback?.guides.filter((guide) => guide.kind === "spacing") ?? [],
 );
@@ -38,10 +38,18 @@ const alignmentGuides = computed(
 );
 const anchorCrosses = computed(() => {
   const half = ANCHOR_HALF_PX / props.zoom;
-  return (props.feedback?.anchors ?? []).flatMap(({ x, y }) => [
-    [x - half, y - half, x + half, y + half] as const,
-    [x - half, y + half, x + half, y - half] as const,
-  ]);
+  const seen = new Set<string>();
+  const segments: (readonly [number, number, number, number])[] = [];
+  for (const { x, y } of props.feedback?.anchors ?? []) {
+    const key = `${Math.round(x * 2)},${Math.round(y * 2)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    segments.push(
+      [x - half, y - half, x + half, y + half],
+      [x - half, y + half, x + half, y - half],
+    );
+  }
+  return segments;
 });
 const badge = computed(() => {
   const resize = displayedResize.value?.resize;
@@ -121,9 +129,9 @@ function resizeFeedback(feedback: CanvasGestureFeedback | undefined) {
       :config="{
         points: [...points],
         stroke: guideColor,
-        strokeWidth: 1.25 / zoom,
+        strokeWidth: 1.15 / zoom,
         lineCap: 'round',
-        opacity: 0.95,
+        opacity: 0.94,
       }"
     />
     <KonvaGroup v-if="badge" ref="resizeBadgeGroup">

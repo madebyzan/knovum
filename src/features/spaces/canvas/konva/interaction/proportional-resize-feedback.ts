@@ -1,5 +1,5 @@
 import type { CanvasNodeFrame } from "../../core/schema/document";
-import type { CanvasGestureFeedback, CanvasSnapGuide } from "./canvas-snapping";
+import type { CanvasGestureFeedback, CanvasSnapAnchor, CanvasSnapGuide } from "./canvas-snapping";
 
 const MEASUREMENT_EXTENSION_PX = 120;
 const BADGE_OFFSET_PX = 12;
@@ -7,6 +7,7 @@ const BADGE_OFFSET_PX = 12;
 interface ResizeFeedbackInput {
   frame: CanvasNodeFrame;
   snapGuides: readonly CanvasSnapGuide[];
+  snapAnchors?: readonly CanvasSnapAnchor[] | undefined;
   zoom: number;
   proportionalAnchor?: string | undefined;
 }
@@ -14,6 +15,7 @@ interface ResizeFeedbackInput {
 export function projectResizeFeedback({
   frame,
   snapGuides,
+  snapAnchors,
   zoom,
   proportionalAnchor,
 }: ResizeFeedbackInput): CanvasGestureFeedback {
@@ -22,6 +24,7 @@ export function projectResizeFeedback({
     : undefined;
   return {
     guides: [...snapGuides, ...(measurement ? [measurement.guide] : [])],
+    ...(snapAnchors?.length ? { anchors: snapAnchors } : {}),
     resize: {
       width: frame.width,
       height: frame.height,

@@ -4,9 +4,10 @@ import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { CanvasNodeFrameUpdate, CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasGestureUpdate } from "./canvas-gesture-update";
 import { captureCanvasNodeRefs, restoreCanvasNodeFrames } from "./canvas-node-access";
-import type { CanvasGestureFeedback, CanvasSnapGuide } from "./canvas-snapping";
+import type { CanvasGestureFeedback, CanvasSnapAnchor, CanvasSnapGuide } from "./canvas-snapping";
 import { captureCanvasTransformTargets, projectCanvasTransformUpdates } from "./canvas-transform-projection";
 import { projectResizeFeedback } from "./proportional-resize-feedback";
+import type { CanvasResizeSnapFeedback } from "./resize-snap-guides";
 
 interface NodeGestureControllerOptions {
   layouts(): readonly CanvasNodeLayoutV1[];
@@ -25,6 +26,8 @@ export class NodeGestureController {
     const updates = this.transformedLayouts();
     this.transforming = false;
     this.proportionalAnchor = undefined;
+    this.resizeGuides = [];
+    this.resizeAnchors = [];
     this.options.previewFrames(updates);
     this.options.updateFeedback(undefined);
     return updates;
@@ -45,6 +48,7 @@ export class NodeGestureController {
         ? projectResizeFeedback({
             frame,
             snapGuides: this.resizeGuides,
+            snapAnchors: this.resizeAnchors,
             zoom: this.options.zoom(),
             proportionalAnchor,
           })
@@ -61,8 +65,15 @@ export class NodeGestureController {
     });
   }
 
-  readonly updateResizeGuides = (guides: readonly CanvasSnapGuide[]) => {
-    this.resizeGuides = guides;
+  readonly updateResizeGuides = (feedback: CanvasResizeSnapFeedback | readonly CanvasSnapGuide[]) => {
+    if (Array.isArray(feedback)) {
+      this.resizeGuides = feedback;
+      this.resizeAnchors = [];
+      return;
+    }
+    const structured = feedback as CanvasResizeSnapFeedback;
+    this.resizeGuides = structured.guides;
+    this.resizeAnchors = structured.anchors;
   };
 
   cancelActiveGesture() {
@@ -77,6 +88,7 @@ export class NodeGestureController {
     this.transforming = false;
     this.proportionalAnchor = undefined;
     this.resizeGuides = [];
+    this.resizeAnchors = [];
     this.restoreFrames(frameUpdates, gestureNodeById);
     this.transformTargets = [];
     this.options.previewFrames([]);
@@ -102,6 +114,7 @@ export class NodeGestureController {
   }
 
   private resizeGuides: readonly CanvasSnapGuide[] = [];
+  private resizeAnchors: readonly CanvasSnapAnchor[] = [];
   private transforming = false;
   private proportionalAnchor: string | undefined;
   private transformTargets: ReturnType<typeof captureCanvasTransformTargets> = [];

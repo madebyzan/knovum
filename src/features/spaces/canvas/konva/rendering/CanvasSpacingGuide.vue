@@ -11,12 +11,12 @@ import "konva/lib/shapes/Text";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasSnapGuide } from "../interaction/canvas-snapping";
 
-const PILL_HEIGHT = 16;
-const PILL_FONT_SIZE = 10;
+const PILL_HEIGHT = 15;
+const PILL_FONT_SIZE = 9.5;
 
 const props = defineProps<{ guide: CanvasSnapGuide; zoom: number; palette: CanvasPalette }>();
 
-const guideColor = computed(() => props.palette.guide ?? props.palette.relationByColor.red);
+const guideColor = computed(() => props.palette.guide ?? props.palette.measurement);
 
 const corridor = computed(() => {
   const band = props.guide.band;
@@ -35,7 +35,7 @@ const pill = computed(() => {
   const [x1, y1, x2, y2] = props.guide.points;
   const distance = Math.hypot(x2 - x1, y2 - y1);
   const text = String(Math.round(distance));
-  const width = Math.max(20, text.length * 6.5 + 10);
+  const width = Math.max(19, text.length * 6 + 9);
   const horizontal = y1 === y2;
   const midX = (x1 + x2) / 2;
   const midY = (y1 + y2) / 2;
@@ -52,7 +52,7 @@ const pill = computed(() => {
 
 const ticks = computed(() => {
   const [x1, y1, x2, y2] = props.guide.points;
-  const half = 4 / props.zoom;
+  const half = 3.5 / props.zoom;
   return y1 === y2
     ? [
         [x1, y1 - half, x1, y1 + half],
@@ -75,7 +75,7 @@ const ticks = computed(() => {
         width: corridor.width,
         height: corridor.height,
         fill: guideColor,
-        opacity: 0.08,
+        opacity: 0.075,
       }"
     />
     <KonvaLine
@@ -83,7 +83,7 @@ const ticks = computed(() => {
         points: [...guide.points],
         stroke: guideColor,
         strokeWidth: 1 / zoom,
-        opacity: 0.92,
+        opacity: 0.9,
       }"
     />
     <KonvaLine
@@ -93,7 +93,7 @@ const ticks = computed(() => {
         points,
         stroke: guideColor,
         strokeWidth: 1 / zoom,
-        opacity: 0.92,
+        opacity: 0.88,
       }"
     />
     <KonvaGroup :config="{ x: pill.x, y: pill.y }">
@@ -102,13 +102,13 @@ const ticks = computed(() => {
           width: pill.width / zoom,
           height: PILL_HEIGHT / zoom,
           fill: guideColor,
-          cornerRadius: 4 / zoom,
+          cornerRadius: 3.5 / zoom,
         }"
       />
       <KonvaText
         :config="{
           x: 0,
-          y: 3 / zoom,
+          y: 2.75 / zoom,
           width: pill.width / zoom,
           height: PILL_HEIGHT / zoom,
           text: pill.text,

@@ -8,6 +8,11 @@ const RESIZE_ACQUIRE_PX = 6;
 const RESIZE_RELEASE_PX = 10;
 const SIZE_MATCH_OFFSET_PX = 12;
 
+export interface CanvasResizeSnapFeedback {
+  guides: readonly CanvasSnapGuide[];
+  anchors: readonly CanvasSnapAnchor[];
+}
+
 export interface CanvasResizeSnapIndex {
   bounds: readonly CanvasBounds[];
   boxesByX: ReadonlyMap<number, readonly CanvasBounds[]>;
@@ -71,25 +76,80 @@ interface ResizeSnapCoordinateOptions {
   axis: "x" | "y";
   index: CanvasResizeSnapIndex;
   value: number;
+  movingBounds?: CanvasBounds | undefined;
+  transform?: Konva.Transform | undefined;
+  zoom?: number | undefined;
 }
 
 export function resizeSnapCoordinate(options: ResizeSnapCoordinateOptions) {
-  const { activeAnchor, axis, index, value } = options;
-  const enabled =
-    axis === "x"
-      ? activeAnchor.includes("left") || activeAnchor.includes("right")
-      : activeAnchor.includes("top") || activeAnchor.includes("bottom");
-  if (!enabled) {
+  const { activeAnchor, axis, index, value, movingBounds, transform, zoom = 1 } = options;
+  const isEnd = axis === "x" ? activeAnchor.includes("right") : activeAnchor.includes("bottom");
+  const isStart = axis === "x" ? activeAnchor.includes("left") : activeAnchor.includes("top");
+  if (!isEnd && !isStart) {
     delete index.lock[axis];
     return undefined;
   }
   const held = index.lock[axis];
   if (held !== undefined && Math.abs(held - value) <= RESIZE_RELEASE_PX) return held;
   const targets = axis === "x" ? index.screenX : index.screenY;
-  const snapped = nearestSortedCanvasSnap(value, targets, RESIZE_ACQUIRE_PX);
+  const edgeSnap = nearestSortedCanvasSnap(value, targets, RESIZE_ACQUIRE_PX);
+  const fixedEdgeWorld = movingBounds
+    ? axis === "x"
+      ? isEnd
+        ? movingBounds.left
+        : movingBounds.right
+      : isEnd
+        ? movingBounds.top
+        : movingBounds.bottom
+    : undefined;
+  const sizeSnap =
+    fixedEdgeWorld !== undefined && transform
+      ? magneticSameSizeSnap({
+          axis,
+          fixedEdgeWorld,
+          index,
+          sign: isEnd ? 1 : -1,
+          transform,
+          value,
+          zoom,
+        })
+      : undefined;
+  const snapped = pickCloserCandidate(value, edgeSnap, sizeSnap);
   if (snapped !== undefined) index.lock[axis] = snapped;
   else delete index.lock[axis];
   return snapped;
+}
+
+function magneticSameSizeSnap(input: {
+  axis: "x" | "y";
+  fixedEdgeWorld: number;
+  index: CanvasResizeSnapIndex;
+  sign: 1 | -1;
+  transform: Konva.Transform;
+  value: number;
+  zoom: number;
+}): number | undefined {
+  const { axis, fixedEdgeWorld, index, sign, transform, value, zoom } = input;
+  const worldCoord = transform
+    .copy()
+    .invert()
+    .point(axis === "x" ? { x: value, y: 0 } : { x: 0, y: value })[axis];
+  const candidateSize = sign * (worldCoord - fixedEdgeWorld);
+  if (candidateSize <= 0) return undefined;
+  const sizes = axis === "x" ? index.widths : index.heights;
+  const matchedSize = nearestSortedCanvasSnap(candidateSize, sizes, RESIZE_ACQUIRE_PX / Math.max(zoom, 0.05));
+  if (matchedSize === undefined) return undefined;
+  const targetWorld = fixedEdgeWorld + sign * matchedSize;
+  const targetScreen = transform.point(
+    axis === "x" ? { x: targetWorld, y: 0 } : { x: 0, y: targetWorld },
+  )[axis];
+  return Math.abs(targetScreen - value) <= RESIZE_ACQUIRE_PX ? targetScreen : undefined;
+}
+
+function pickCloserCandidate(value: number, a: number | undefined, b: number | undefined): number | undefined {
+  if (a === undefined) return b;
+  if (b === undefined) return a;
+  return Math.abs(a - value) <= Math.abs(b - value) ? a : b;
 }
 
 interface ResizeSnapGuideOptions {
@@ -98,28 +158,49 @@ interface ResizeSnapGuideOptions {
   transform: Konva.Transform;
   x: number | undefined;
   y: number | undefined;
-  movingBounds?: CanvasBounds;
-  zoom?: number;
+  activeAnchor?: string | undefined;
+  movingBounds?: CanvasBounds | undefined;
+  zoom?: number | undefined;
 }
 
-export function resizeSnapGuides(options: ResizeSnapGuideOptions): {
-  guides: CanvasSnapGuide[];
-  anchors: CanvasSnapAnchor[];
-} {
-  const { index, snapped, transform, x, y, movingBounds, zoom = 1 } = options;
+export function resizeSnapGuides(options: ResizeSnapGuideOptions): CanvasResizeSnapFeedback {
+  const { index, snapped, transform, x, y, activeAnchor, movingBounds, zoom = 1 } = options;
   const point = transform.copy().invert().point(snapped);
+  const effectiveBounds =
+    movingBounds && activeAnchor ? projectResizedBounds(movingBounds, activeAnchor, point) : movingBounds;
   const guides: CanvasSnapGuide[] = [];
   const anchors: CanvasSnapAnchor[] = [];
   if (x !== undefined) {
-    appendAxisResizeGuide(point.x, "x", index, movingBounds, guides, anchors);
+    appendAxisResizeGuide(point.x, "x", index, effectiveBounds, guides, anchors);
   }
   if (y !== undefined) {
-    appendAxisResizeGuide(point.y, "y", index, movingBounds, guides, anchors);
+    appendAxisResizeGuide(point.y, "y", index, effectiveBounds, guides, anchors);
   }
-  if (movingBounds) {
-    appendSameSizeGuides(movingBounds, index, zoom, guides);
+  if (effectiveBounds) {
+    appendSameSizeGuides(effectiveBounds, index, zoom, guides);
   }
   return { guides, anchors };
+}
+
+function projectResizedBounds(
+  base: CanvasBounds,
+  activeAnchor: string,
+  point: { x: number; y: number },
+): CanvasBounds {
+  const left = activeAnchor.includes("left") ? Math.min(point.x, base.right) : base.left;
+  const right = activeAnchor.includes("right") ? Math.max(point.x, base.left) : base.right;
+  const top = activeAnchor.includes("top") ? Math.min(point.y, base.bottom) : base.top;
+  const bottom = activeAnchor.includes("bottom") ? Math.max(point.y, base.top) : base.bottom;
+  return {
+    left,
+    top,
+    right,
+    bottom,
+    centerX: (left + right) / 2,
+    centerY: (top + bottom) / 2,
+    width: right - left,
+    height: bottom - top,
+  };
 }
 
 function appendAxisResizeGuide(
@@ -134,7 +215,7 @@ function appendAxisResizeGuide(
   const boxesByCoord = axis === "x" ? index.boxesByX : index.boxesByY;
   const matched = nearestSortedCanvasSnap(worldCoord, coords, 1);
   const boxes = matched !== undefined ? (boxesByCoord.get(matched) ?? []) : [];
-  if (!boxes.length && !movingBounds) return;
+  if (!boxes.length) return;
   let min = movingBounds ? (axis === "x" ? movingBounds.top : movingBounds.left) : Number.POSITIVE_INFINITY;
   let max = movingBounds ? (axis === "x" ? movingBounds.bottom : movingBounds.right) : Number.NEGATIVE_INFINITY;
   for (const box of boxes) {
@@ -159,6 +240,23 @@ function appendAxisResizeGuide(
   }
 }
 
+function nearestPeerBox(moving: CanvasBounds, peers: readonly CanvasBounds[] | undefined): CanvasBounds | undefined {
+  if (!peers?.length) return undefined;
+  let best = peers[0]!;
+  let bestDist =
+    (best.centerX - moving.centerX) ** 2 + (best.centerY - moving.centerY) ** 2;
+  for (let i = 1; i < peers.length; i += 1) {
+    const candidate = peers[i]!;
+    const dist =
+      (candidate.centerX - moving.centerX) ** 2 + (candidate.centerY - moving.centerY) ** 2;
+    if (dist < bestDist) {
+      best = candidate;
+      bestDist = dist;
+    }
+  }
+  return best;
+}
+
 function appendSameSizeGuides(
   moving: CanvasBounds,
   index: CanvasResizeSnapIndex,
@@ -168,7 +266,7 @@ function appendSameSizeGuides(
   const offset = SIZE_MATCH_OFFSET_PX / zoom;
   const matchedWidth = nearestSortedCanvasSnap(Math.round(moving.width), index.widths, 1);
   if (matchedWidth !== undefined) {
-    const peer = index.boxesByWidth.get(matchedWidth)?.[0];
+    const peer = nearestPeerBox(moving, index.boxesByWidth.get(matchedWidth));
     if (peer) {
       guides.push(
         { kind: "spacing", points: [moving.left, moving.bottom + offset, moving.right, moving.bottom + offset] },
@@ -178,7 +276,7 @@ function appendSameSizeGuides(
   }
   const matchedHeight = nearestSortedCanvasSnap(Math.round(moving.height), index.heights, 1);
   if (matchedHeight !== undefined) {
-    const peer = index.boxesByHeight.get(matchedHeight)?.[0];
+    const peer = nearestPeerBox(moving, index.boxesByHeight.get(matchedHeight));
     if (peer) {
       guides.push(
         { kind: "spacing", points: [moving.right + offset, moving.top, moving.right + offset, moving.bottom] },
