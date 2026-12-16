@@ -6,7 +6,6 @@ import { computed, ref, shallowRef, watch, type Ref } from "vue";
 import { revealContentNode, revealStructureNode } from "../canvas/host/structure-navigation";
 import { useContextDock } from "../canvas/host/use-context-dock";
 import type { KnowledgeSearchResponse } from "../model/knowledge/schema/search-response";
-import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { useSpaceStore } from "../session/space-store";
 import { searchGlobalKnowledge, searchGlobalStructure } from "./global-search";
 import { countSearchCategories, filterSearchMatches, type SearchCategory } from "./search-category";
@@ -16,12 +15,14 @@ import type {
   StructureSearchMatch,
   UnifiedSearchMatch,
 } from "./search-match";
-import { buildNodeThumbnailMap } from "./search-preview-context";
 import { mergeTwoPhaseMatches } from "./two-phase-merge";
 import { useSearchPreview } from "./use-search-preview";
+import { useSearchSpaceContext } from "./use-search-space-context";
 import { useSemanticSearch } from "./use-semantic-search";
 
-const SEARCH_DEBOUNCE_MS = 140;
+const LEXICAL_DEBOUNCE_MS = 50;
+const SEMANTIC_DEBOUNCE_MS = 180;
+const QUERY_STALE_MS = 30_000;
 
 export function useUnifiedSearch(open: Ref<boolean>, initialScope: SearchScope) {
   const store = useSpaceStore();
@@ -35,9 +36,12 @@ export function useUnifiedSearch(open: Ref<boolean>, initialScope: SearchScope) 
 
   const query = ref("");
   const category = shallowRef<SearchCategory>("all");
-  const debouncedQuery = refDebounced(query, SEARCH_DEBOUNCE_MS);
-  const trimmed = computed(() => debouncedQuery.value.trim());
-  const pendingDebounce = computed(() => query.value.trim() !== trimmed.value);
+  const lexicalDebounced = refDebounced(query, LEXICAL_DEBOUNCE_MS);
+  const semanticDebounced = refDebounced(query, SEMANTIC_DEBOUNCE_MS);
+  const trimmed = computed(() => lexicalDebounced.value.trim());
+  const semanticTrimmed = computed(() => semanticDebounced.value.trim());
+  const pendingLexicalDebounce = computed(() => query.value.trim() !== trimmed.value);
+  const pendingSemanticDebounce = computed(() => query.value.trim() !== semanticTrimmed.value);
 
   const lexicalQuery = useQuery(
     computed(() => ({
@@ -52,7 +56,7 @@ export function useUnifiedSearch(open: Ref<boolean>, initialScope: SearchScope) 
           ? store.search(trimmed.value, false, signal)
           : searchGlobalKnowledge(trimmed.value, { semantic: false, signal }),
       enabled: open.value && Boolean(trimmed.value),
-      staleTime: 30_000,
+      staleTime: QUERY_STALE_MS,
     })),
   );
 
@@ -61,7 +65,7 @@ export function useUnifiedSearch(open: Ref<boolean>, initialScope: SearchScope) 
       queryKey: ["spaces", "global", "search-structure", trimmed.value],
       queryFn: () => searchGlobalStructure(trimmed.value),
       enabled: open.value && scope.value === "global" && Boolean(trimmed.value),
-      staleTime: 30_000,
+      staleTime: QUERY_STALE_MS,
     })),
   );
 
@@ -71,14 +75,14 @@ export function useUnifiedSearch(open: Ref<boolean>, initialScope: SearchScope) 
         "spaces",
         scope.value === "space" ? store.activeSpaceId : "global",
         "search-hybrid",
-        trimmed.value,
+        semanticTrimmed.value,
       ],
       queryFn: ({ signal }: { signal: AbortSignal }): Promise<KnowledgeSearchResponse> =>
         scope.value === "space"
-          ? store.search(trimmed.value, true, signal)
-          : searchGlobalKnowledge(trimmed.value, { semantic: true, signal }),
-      enabled: open.value && Boolean(trimmed.value) && semanticSearch.active.value,
-      staleTime: 30_000,
+          ? store.search(semanticTrimmed.value, true, signal)
+          : searchGlobalKnowledge(semanticTrimmed.value, { semantic: true, signal }),
+      enabled: open.value && Boolean(semanticTrimmed.value) && semanticSearch.active.value,
+      staleTime: QUERY_STALE_MS,
     })),
   );
 
@@ -105,7 +109,8 @@ export function useUnifiedSearch(open: Ref<boolean>, initialScope: SearchScope) 
   const mergedKnowledge = computed(() => {
     if (!trimmed.value) return { directMatches: [], semanticMatches: [] };
     const lexical = lexicalQuery.data.value?.matches ?? [];
-    const hybrid = semanticSearch.active.value ? hybridQuery.data.value?.matches : undefined;
+    const hybridReadyForTerm = semanticSearch.active.value && semanticTrimmed.value === trimmed.value;
+    const hybrid = hybridReadyForTerm ? hybridQuery.data.value?.matches : undefined;
     return mergeTwoPhaseMatches(lexical, hybrid);
   });
 
@@ -127,21 +132,22 @@ export function useUnifiedSearch(open: Ref<boolean>, initialScope: SearchScope) 
   ]);
 
   const defaultNodes = computed(() => (scope.value === "space" ? take(store.nodes, 10) : []));
-  const nodeById = computed(() => {
-    const map = new Map<string, SpaceCanvasNode>();
-    for (const node of store.nodes) map.set(node.id, node);
-    return map;
+
+  const spaceContext = useSearchSpaceContext({
+    open,
+    activeSpaceId: computed(() => store.activeSpaceId),
+    activeNodes: computed(() => store.nodes),
+    activeRelations: computed(() => store.relations),
+    activeStructure: computed(() => store.editSnapshot.structure),
+    visibleMatches,
   });
-  const thumbnailByNodeId = computed(() => buildNodeThumbnailMap(store.nodes));
 
   const preview = useSearchPreview({
     hasQuery: computed(() => Boolean(query.value.trim())),
     visibleMatches,
     defaultNodes,
-    activeSpaceId: computed(() => store.activeSpaceId),
-    nodeById,
-    relations: computed(() => store.relations),
-    structure: computed(() => store.editSnapshot.structure),
+    activeSnapshot: spaceContext.activeSnapshot,
+    resolveSnapshot: spaceContext.resolveSnapshot,
   });
 
   watch(open, (isOpen) => {
@@ -170,7 +176,7 @@ export function useUnifiedSearch(open: Ref<boolean>, initialScope: SearchScope) 
   const lexicalPending = computed(
     () =>
       Boolean(query.value.trim()) &&
-      (pendingDebounce.value ||
+      (pendingLexicalDebounce.value ||
         lexicalQuery.isFetching.value ||
         (scope.value === "global" && globalStructureQuery.isFetching.value)),
   );
@@ -178,7 +184,7 @@ export function useUnifiedSearch(open: Ref<boolean>, initialScope: SearchScope) 
     () =>
       Boolean(query.value.trim()) &&
       semanticSearch.active.value &&
-      (pendingDebounce.value || hybridQuery.isFetching.value),
+      (pendingSemanticDebounce.value || hybridQuery.isFetching.value),
   );
   const lexicalFailed = computed(() => Boolean(trimmed.value) && lexicalQuery.isError.value);
   const semanticFailed = computed(
@@ -228,10 +234,9 @@ export function useUnifiedSearch(open: Ref<boolean>, initialScope: SearchScope) 
   }
 
   async function selectDefaultNode(nodeId: string) {
-    const node = nodeById.value.get(nodeId);
-    if (!node) return;
+    if (!spaceContext.activeSnapshot.value.nodeById.has(nodeId)) return;
     open.value = false;
-    await revealContentNode(node.id);
+    await revealContentNode(nodeId);
   }
 
   function retry() {
@@ -253,7 +258,7 @@ export function useUnifiedSearch(open: Ref<boolean>, initialScope: SearchScope) 
     directMatches,
     semanticMatches,
     defaultNodes,
-    thumbnailByNodeId,
+    resolveThumbnail: spaceContext.resolveThumbnail,
     lexicalPending,
     semanticPending,
     lexicalFailed,

@@ -21,13 +21,13 @@ import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import { SEARCH_CATEGORY_ORDER, type SearchCategory } from "../search-category";
 import { searchMatchKey, type SearchScope } from "../search-match";
 import { useUnifiedSearch } from "../use-unified-search";
-import SpaceFindKnowledgeMatch from "./SpaceFindKnowledgeMatch.vue";
-import SpaceSearchCategoryBar from "./SpaceSearchCategoryBar.vue";
+import SpaceSearchCategoryFilter from "./SpaceSearchCategoryFilter.vue";
 import SpaceSearchDefaultNodes from "./SpaceSearchDefaultNodes.vue";
 import SpaceSearchEmptyState from "./SpaceSearchEmptyState.vue";
-import SpaceSearchPreviewPane from "./SpaceSearchPreviewPane.vue";
+import SpaceSearchKnowledgeMatch from "./SpaceSearchKnowledgeMatch.vue";
+import SpaceSearchPreview from "./SpaceSearchPreview.vue";
 import SpaceSearchSemanticSkeleton from "./SpaceSearchSemanticSkeleton.vue";
-import SpaceSearchStatusFooter from "./SpaceSearchStatusFooter.vue";
+import SpaceSearchStatus from "./SpaceSearchStatus.vue";
 import SpaceSearchStructureMatch from "./SpaceSearchStructureMatch.vue";
 
 const props = defineProps<{ initialScope: SearchScope }>();
@@ -51,6 +51,9 @@ const visibleCategories = computed<readonly SearchCategory[]>(() => {
 
 const hasAnyMatches = computed(
   () => search.directMatches.value.length > 0 || search.semanticMatches.value.length > 0,
+);
+const hasPreviewableTarget = computed(() =>
+  Boolean(search.highlightedPreview.value || search.highlightedDefaultNode.value),
 );
 const canEnableSemantic = computed(
   () =>
@@ -151,21 +154,26 @@ function handleFilterKeydown(event: KeyboardEvent) {
             />
           </div>
 
-          <SpaceSearchCategoryBar
+          <SpaceSearchCategoryFilter
             v-model="search.category.value"
             :categories="visibleCategories"
             :counts="search.categoryCounts.value"
           />
 
           <div
-            class="grid h-[min(480px,calc(100vh-14rem))] min-h-64 grid-cols-1 divide-stroke-divider md:grid-cols-[minmax(0,1fr)_336px] md:divide-x"
+            class="grid h-[min(480px,calc(100vh-14rem))] min-h-64 grid-cols-1"
+            :class="
+              hasPreviewableTarget
+                ? 'divide-stroke-divider md:grid-cols-[minmax(0,1fr)_348px] md:divide-x'
+                : ''
+            "
           >
-            <ListboxContent class="min-h-0 space-y-0.5 overflow-y-auto p-2">
+            <ListboxContent class="min-h-0 space-y-0.5 overflow-x-hidden overflow-y-auto p-2">
               <template v-if="!search.query.value.trim()">
                 <SpaceSearchDefaultNodes
                   v-if="search.scope.value === 'space' && search.defaultNodes.value.length > 0"
                   :nodes="search.defaultNodes.value"
-                  :thumbnail-by-node-id="search.thumbnailByNodeId.value"
+                  :resolve-thumbnail="search.resolveThumbnail"
                   :highlighted-key="search.highlightedKey.value"
                   @select="search.selectDefaultNode"
                   @highlight="search.highlightMatchByKey"
@@ -182,10 +190,10 @@ function handleFilterKeydown(event: KeyboardEvent) {
                     @select="search.selectMatch"
                     @highlight="search.highlightMatchByKey"
                   />
-                  <SpaceFindKnowledgeMatch
+                  <SpaceSearchKnowledgeMatch
                     v-else
                     :match="match"
-                    :thumbnail-src="search.thumbnailByNodeId.value.get(match.nodeId)"
+                    :thumbnail-src="search.resolveThumbnail(match.spaceId, match.nodeId)"
                     :show-space-title="search.scope.value === 'global'"
                     :active="search.highlightedKey.value === searchMatchKey(match)"
                     @select="search.selectMatch"
@@ -232,11 +240,11 @@ function handleFilterKeydown(event: KeyboardEvent) {
                       {{ search.semanticMatches.value.length }}
                     </span>
                   </div>
-                  <SpaceFindKnowledgeMatch
+                  <SpaceSearchKnowledgeMatch
                     v-for="match in search.semanticMatches.value"
                     :key="searchMatchKey(match)"
                     :match="match"
-                    :thumbnail-src="search.thumbnailByNodeId.value.get(match.nodeId)"
+                    :thumbnail-src="search.resolveThumbnail(match.spaceId, match.nodeId)"
                     :show-space-title="search.scope.value === 'global'"
                     :active="search.highlightedKey.value === searchMatchKey(match)"
                     @select="search.selectMatch"
@@ -265,7 +273,8 @@ function handleFilterKeydown(event: KeyboardEvent) {
               </template>
             </ListboxContent>
 
-            <SpaceSearchPreviewPane
+            <SpaceSearchPreview
+              v-if="hasPreviewableTarget"
               :preview="search.highlightedPreview.value"
               :default-node="search.highlightedDefaultNode.value"
               :active-hit-index="search.activePreviewHitIndex.value"
@@ -276,7 +285,7 @@ function handleFilterKeydown(event: KeyboardEvent) {
             />
           </div>
 
-          <SpaceSearchStatusFooter
+          <SpaceSearchStatus
             :semantic-status="search.semanticSearch.status.value"
             :semantic-pending="search.semanticPending.value"
             :semantic-failed="search.semanticFailed.value"

@@ -32,9 +32,9 @@ const textValue = computed(() =>
     :text-value="textValue"
     :data-active="active || undefined"
     data-testid="search-structure-match"
-    class="group flex min-h-(--knovum-command-palette-item-height) w-full cursor-default items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors duration-100 ease-standard outline-none data-highlighted:bg-(--knovum-sidebar-item-bg-selected) data-[active=true]:bg-(--knovum-sidebar-item-bg-selected)"
+    class="group flex min-h-(--knovum-command-palette-item-height) w-full min-w-0 cursor-default items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors duration-100 ease-standard outline-none data-highlighted:bg-(--knovum-sidebar-item-bg-selected) data-[active=true]:bg-(--knovum-sidebar-item-bg-selected)"
     @select="emit('select', match)"
-    @pointermove="emit('highlight', itemKey)"
+    @pointerenter="emit('highlight', itemKey)"
   >
     <span
       class="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-control/80 text-fg-secondary ring-1 ring-stroke-divider ring-inset"

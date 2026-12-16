@@ -63,7 +63,7 @@ vi.mock("../use-unified-search", () => ({
       directMatches: computed(() => state.directMatches),
       semanticMatches: computed(() => state.semanticMatches),
       defaultNodes: computed(() => []),
-      thumbnailByNodeId: computed(() => new Map<string, string>()),
+      resolveThumbnail: () => undefined,
       lexicalPending: computed(() => false),
       semanticPending: computed(() => state.semanticPending),
       lexicalFailed: computed(() => false),
@@ -160,9 +160,17 @@ describe("SpaceGlobalFind", () => {
 
     expect(mounted.find("[data-testid='search-semantic-loading-empty']").exists()).toBe(true);
     expect(mounted.find("[data-testid='search-empty-state']").exists()).toBe(false);
+    expect(mounted.find("[data-testid='search-preview']").exists()).toBe(false);
   });
 
-  it("surfaces contextual enable-semantic triggers in footer and empty state when unavailable", async () => {
+  it("omits the split preview panel when there is no previewable target", () => {
+    state.showEmptyState = true;
+    const mounted = mountGlobalFind();
+
+    expect(mounted.find("[data-testid='search-preview']").exists()).toBe(false);
+  });
+
+  it("surfaces contextual enable-semantic triggers in status bar and empty state when unavailable", async () => {
     state.semanticStatus = "unavailable";
     state.showEmptyState = true;
     const mounted = mountGlobalFind();
@@ -172,7 +180,7 @@ describe("SpaceGlobalFind", () => {
     expect(state.enableSemantic).toHaveBeenCalledTimes(2);
   });
 
-  it("renders multi-hit stepping controls in the preview pane for repeated hits in one document", async () => {
+  it("renders multi-hit stepping controls in the preview for repeated hits in one document", async () => {
     const hitA: KnowledgeSearchItem = {
       kind: "content",
       matchOrigin: "lexical",
@@ -198,8 +206,8 @@ describe("SpaceGlobalFind", () => {
     state.highlightedPreview = {
       match: hitA,
       siblingHits: [hitA, hitB],
-      nodeContext: null,
-      spatialContext: null,
+      nodePreview: null,
+      structurePreview: null,
     };
 
     const mounted = mountGlobalFind();

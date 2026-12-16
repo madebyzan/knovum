@@ -1,34 +1,52 @@
 import { computed, shallowRef, watch, type ComputedRef } from "vue";
 
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
-import type { SpaceRelation } from "../model/relations/relation";
-import type { StructureNode } from "../model/structure/schema/structure";
-import { searchMatchKey, type UnifiedSearchMatch } from "./search-match";
+import { searchMatchKey, type KnowledgeSearchItem, type UnifiedSearchMatch } from "./search-match";
 import {
-  collectSiblingNodeHits,
-  resolveNodeVisualContext,
-  resolveStructureSpatialContext,
-  type DefaultNodePreviewTarget,
+  resolveSearchNodePreview,
+  resolveSearchStructurePreview,
+  type SearchDefaultNodePreview,
   type SearchPreviewTarget,
+  type SearchSpaceSnapshot,
 } from "./search-preview-context";
 
 interface SearchPreviewOptions {
   hasQuery: ComputedRef<boolean>;
   visibleMatches: ComputedRef<readonly UnifiedSearchMatch[]>;
   defaultNodes: ComputedRef<readonly SpaceCanvasNode[]>;
-  activeSpaceId: ComputedRef<string | undefined>;
-  nodeById: ComputedRef<ReadonlyMap<string, SpaceCanvasNode>>;
-  relations: ComputedRef<readonly SpaceRelation[]>;
-  structure: ComputedRef<readonly StructureNode[]>;
+  activeSnapshot: ComputedRef<SearchSpaceSnapshot>;
+  resolveSnapshot: (spaceId: string | undefined) => SearchSpaceSnapshot | undefined;
+}
+
+function siblingNodeKey(spaceId: string | undefined, nodeId: string): string {
+  return `${spaceId ?? ""}:${nodeId}`;
 }
 
 /**
- * Tracks the active preview highlight without stealing focus when Phase 2 semantic recalls arrive,
- * supports default canvas node previewing before a query is entered, and steps through repeated hits.
+ * Tracks active preview selection with O(1) lookup maps, supports default canvas node previewing,
+ * and preserves user focus stability when Phase 2 semantic recalls arrive.
  */
 export function useSearchPreview(options: SearchPreviewOptions) {
   const highlightedKey = shallowRef<string | null>(null);
   const activePreviewHitIndex = shallowRef(0);
+
+  const matchByKey = computed<ReadonlyMap<string, UnifiedSearchMatch>>(() => {
+    const map = new Map<string, UnifiedSearchMatch>();
+    for (const item of options.visibleMatches.value) map.set(searchMatchKey(item), item);
+    return map;
+  });
+
+  const siblingHitsByNodeKey = computed<ReadonlyMap<string, readonly KnowledgeSearchItem[]>>(() => {
+    const grouped = new Map<string, KnowledgeSearchItem[]>();
+    for (const item of options.visibleMatches.value) {
+      if (item.kind !== "content") continue;
+      const key = siblingNodeKey(item.spaceId, item.nodeId);
+      const list = grouped.get(key);
+      if (list) list.push(item);
+      else grouped.set(key, [item]);
+    }
+    return grouped;
+  });
 
   watch(
     [options.hasQuery, options.visibleMatches, options.defaultNodes],
@@ -38,10 +56,7 @@ export function useSearchPreview(options: SearchPreviewOptions) {
           highlightedKey.value = null;
           return;
         }
-        const stillPresent =
-          highlightedKey.value !== null &&
-          items.some((item) => searchMatchKey(item) === highlightedKey.value);
-        if (!stillPresent) {
+        if (highlightedKey.value === null || !matchByKey.value.has(highlightedKey.value)) {
           highlightedKey.value = searchMatchKey(items[0]!);
           activePreviewHitIndex.value = 0;
         }
@@ -75,38 +90,39 @@ export function useSearchPreview(options: SearchPreviewOptions) {
   const highlightedPreview = computed<SearchPreviewTarget | null>(() => {
     const key = highlightedKey.value;
     if (!key || key.startsWith("node:")) return null;
-    const match = options.visibleMatches.value.find((item) => searchMatchKey(item) === key);
+    const match = matchByKey.value.get(key);
     if (!match) return null;
-    const belongsToActiveSpace = !match.spaceId || match.spaceId === options.activeSpaceId.value;
+    const snapshot = options.resolveSnapshot(match.spaceId);
     if (match.kind === "structure") {
       return {
         match,
         siblingHits: [],
-        nodeContext: null,
-        spatialContext: belongsToActiveSpace
-          ? resolveStructureSpatialContext(match, options.structure.value, options.nodeById.value)
-          : null,
+        nodePreview: null,
+        structurePreview: resolveSearchStructurePreview(match, snapshot),
       };
     }
-    const siblingHits = collectSiblingNodeHits(match, options.visibleMatches.value);
+    const siblingHits = siblingHitsByNodeKey.value.get(siblingNodeKey(match.spaceId, match.nodeId)) ?? [
+      match,
+    ];
     const activeHit = siblingHits[activePreviewHitIndex.value] ?? match;
+    const node = snapshot?.nodeById.get(match.nodeId);
+    const relationCount = snapshot?.relationCountByNodeId.get(match.nodeId) ?? 0;
     return {
       match: activeHit,
       siblingHits,
-      nodeContext: belongsToActiveSpace
-        ? resolveNodeVisualContext(options.nodeById.value.get(match.nodeId), options.relations.value)
-        : null,
-      spatialContext: null,
+      nodePreview: resolveSearchNodePreview(node, relationCount),
+      structurePreview: null,
     };
   });
 
-  const highlightedDefaultNode = computed<DefaultNodePreviewTarget | null>(() => {
+  const highlightedDefaultNode = computed<SearchDefaultNodePreview | null>(() => {
     const key = highlightedKey.value;
     if (!key?.startsWith("node:")) return null;
-    const node = options.nodeById.value.get(key.slice(5));
-    if (!node) return null;
-    const nodeContext = resolveNodeVisualContext(node, options.relations.value);
-    return nodeContext ? { node, nodeContext } : null;
+    const nodeId = key.slice(5);
+    const snapshot = options.activeSnapshot.value;
+    const node = snapshot.nodeById.get(nodeId);
+    const nodePreview = resolveSearchNodePreview(node, snapshot.relationCountByNodeId.get(nodeId) ?? 0);
+    return node && nodePreview ? { node, nodePreview } : null;
   });
 
   function stepPreviewHit(delta: -1 | 1) {
