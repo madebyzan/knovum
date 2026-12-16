@@ -162,6 +162,7 @@ onScopeDispose(() => {
         :zoom="zoom"
         @enter="emit('enterGroup', group.group.id)"
         @gesture-end="emit('gestureEnd')"
+        @rename="emit('rename', group.group.id)"
         @pointer-down="emit('pointerDown', group.group.id, $event)"
         @transform-start="emit('transformStart', group.group.id, $event)"
         @transform="emit('transform', $event)"

@@ -1,12 +1,12 @@
+import type Konva from "konva";
 import { nextTick, shallowRef } from "vue";
 
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
-import type { SpaceEditCommand } from "../../../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
-import type { CanvasSurfaceEvents } from "../../core/contracts/canvas-surface";
+import type { CanvasHostEvents } from "../../core/contracts/canvas-editor";
+import { commandForCanvasGesture } from "../../core/document/structure-gesture-command";
 import type { CanvasNodeFrameUpdate, CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasDocumentModel } from "../document/canvas-document-model";
-import { commandForCanvasGesture } from "../../core/document/structure-gesture-command";
 import {
   applyCanvasGestureUpdates,
   captureCanvasGestureLayouts,
@@ -14,13 +14,10 @@ import {
 import type { CanvasGestureUpdate } from "./canvas-gesture-update";
 import type { CanvasGestureFeedback } from "./canvas-snapping";
 import { NodeGestureController } from "./node-gesture-controller";
-import type Konva from "konva";
-
-export type CanvasDirectManipulation = "drag" | "transform";
 
 interface CanvasGestureSessionOptions {
   document: CanvasDocumentModel;
-  events: CanvasSurfaceEvents;
+  events: CanvasHostEvents;
   layouts(): readonly CanvasNodeLayoutV1[];
   nodes(): readonly SpaceCanvasNode[];
   previewFrames(updates: readonly CanvasGestureUpdate[]): void;
@@ -30,19 +27,20 @@ interface CanvasGestureSessionOptions {
   zoom(): number;
 }
 
+export type CanvasDirectManipulation = "drag" | "transform";
 export function createCanvasGestureSession(options: CanvasGestureSessionOptions) {
+  let mutationTail = Promise.resolve();
+  let pendingMutations = 0;
+  const busy = shallowRef(false);
   const directManipulation = shallowRef<CanvasDirectManipulation>();
   const feedback = shallowRef<CanvasGestureFeedback>();
-  let mutationTail = Promise.resolve();
   const controller = new NodeGestureController({
     layouts: options.layouts,
     nodes: options.nodes,
     previewFrames: options.previewFrames,
     selectedNodeIds: options.selectedNodeIds,
     stage: options.stage,
-    updateFeedback: (next) => {
-      feedback.value = next;
-    },
+    updateFeedback: (next) => (feedback.value = next),
     zoom: options.zoom,
   });
 
@@ -104,25 +102,32 @@ export function createCanvasGestureSession(options: CanvasGestureSessionOptions)
     return cancelled;
   }
 
-  function enqueue<Result>(task: () => Promise<Result>) {
-    const run = mutationTail.then(task);
-    mutationTail = run.then(
+  function enqueue<T>(mutation: () => Promise<T>) {
+    pendingMutations += 1;
+    busy.value = true;
+    if (pendingMutations === 1) options.events.onMutationPendingChange(true);
+    const gestureCommit = mutationTail.then(mutation);
+    mutationTail = gestureCommit.then(
       () => undefined,
       () => undefined,
     );
-    return run;
+    return gestureCommit.finally(() => {
+      pendingMutations -= 1;
+      busy.value = pendingMutations > 0;
+      if (pendingMutations === 0) options.events.onMutationPendingChange(false);
+    });
   }
 
   return {
+    busy,
     beginTransform,
-    cancelActiveGesture,
+    controller,
     directManipulation,
-    executeCommand: (command: SpaceEditCommand) => enqueue(() => options.events.onExecuteSpaceEdit(command)),
     feedback,
     finishTransform,
-    previewTransform: controller.previewTransform,
-    restoreFrames: (updates: readonly CanvasNodeFrameUpdate[]) => controller.restoreFrames(updates),
     runFrameMutation,
-    updateResizeGuides: controller.updateResizeGuides,
+    executeCommand: (command: Parameters<CanvasHostEvents["onExecuteSpaceEdit"]>[0]) =>
+      enqueue(() => options.events.onExecuteSpaceEdit(command)),
+    cancelActiveGesture,
   };
 }

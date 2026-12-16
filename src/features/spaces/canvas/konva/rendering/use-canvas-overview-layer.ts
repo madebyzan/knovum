@@ -151,12 +151,13 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     });
     const dragTransition =
       frame.liftedDragIds !== lastLiftedDragIds || frame.wholeSceneMoving !== lastWholeSceneMoving;
+    const contentNodeIds = options.contentNodeIds ? toValue(options.contentNodeIds) : undefined;
     const contentTransition =
-      lastContentNodeIds !== undefined && frame.contentNodeIds !== lastContentNodeIds;
+      lastContentNodeIds !== undefined && contentNodeIds !== lastContentNodeIds;
     const previewTransition = (previews.size > 0) !== (lastPreviewCount > 0);
     lastLiftedDragIds = frame.liftedDragIds;
     lastWholeSceneMoving = frame.wholeSceneMoving;
-    lastContentNodeIds = frame.contentNodeIds;
+    lastContentNodeIds = contentNodeIds;
     lastPreviewCount = previews.size;
     const tileImages = resolveTileImages(frame, partitioned, dragTransition || previewTransition);
     groupPool.prune(partitioned.activeGroupIds);
@@ -263,19 +264,14 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     },
     { flush: "post" },
   );
-
   onScopeDispose(() => {
     disposed = true;
     stopObservingDrag?.();
     stopObservingDrag = undefined;
     cancelBakeContinuation();
     tileCache.clear();
-    groupPool.clear();
-    dragGroupPool.clear();
-    bitmaps.clear();
+    groupPool.dispose();
+    dragGroupPool.dispose();
+    bitmaps.dispose();
   });
-
-  return {
-    resetForSpaceSwitch,
-  };
 }

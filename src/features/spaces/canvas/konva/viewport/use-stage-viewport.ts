@@ -1,68 +1,75 @@
-import { useEventListener, useTimeoutFn, useWindowSize } from "@vueuse/core";
+import { useElementSize, useTimeoutFn, useWindowSize } from "@vueuse/core";
 import type Konva from "konva";
-import { computed, onBeforeUnmount, onScopeDispose, reactive, shallowRef, watch } from "vue";
+import {
+  computed,
+  inject,
+  onBeforeUnmount,
+  onScopeDispose,
+  reactive,
+  shallowRef,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+} from "vue";
 
+import { workspaceLayoutMotionKey } from "../../../../../shared/contracts/workspace-layout-motion";
+import { isScrollableTarget } from "../../../../../shared/dom/scrollable-target";
 import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
-import { zoomViewportAt } from "../../core/viewport-math";
+import { normalizedWheelDelta, zoomViewportAt } from "../../core/viewport-math";
 import { createCameraPan } from "./camera-pan";
 import { createCanvasCamera } from "./canvas-camera";
 import { useStageSurfaceSize } from "./use-stage-surface-size";
 import { useViewportSpaceKey } from "./use-viewport-space-key";
 
-const ANIMATION_MS = 240;
-const WHEEL_HOLD_MS = 120;
-const WHEEL_PIXEL_PER_LINE = 28;
-const WHEEL_LINE_HEIGHT_FALLBACK = 800;
-
 interface StageViewportOptions {
-  height: () => number;
-  width: () => number;
+  host: MaybeRefOrGetter<HTMLElement | null>;
+  renderingEnabled?: MaybeRefOrGetter<boolean>;
   initialViewport: CanvasViewport;
-  navigationEnabled: () => boolean;
-  onReset?: (viewport: CanvasViewport) => void;
+  navigationEnabled(): boolean;
+  /** Receives every projected camera frame, for screen-anchored product surfaces outside the stage. */
   project(viewport: CanvasViewport): void;
+  /** Receives the camera once a user gesture stops moving, which persists the viewport. */
   commit(viewport: CanvasViewport): void;
+  /** Receives discrete programmatic camera snaps (Space switch / view restore) without persisting. */
+  onReset?(viewport: CanvasViewport): void;
 }
+
+const ANIMATION_MS = 180;
+const WHEEL_HOLD_MS = 120;
 
 function easeOutCubic(t: number): number {
   return 1 - (1 - t) ** 3;
 }
 
-function isScrollableTarget(target: EventTarget | null) {
-  let node = target instanceof Element ? target : null;
-  while (node && node !== document.body) {
-    const style = globalThis.getComputedStyle(node);
-    const overflowY = style.overflowY;
-    const overflowX = style.overflowX;
-    if (
-      ((overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight + 1) ||
-      ((overflowX === "auto" || overflowX === "scroll") && node.scrollWidth > node.clientWidth + 1)
-    ) {
-      return true;
-    }
-    node = node.parentElement;
-  }
-  return false;
-}
-
-function normalizedWheelDelta(event: WheelEvent, pageHeight: number) {
-  const multiplier =
-    event.deltaMode === WheelEvent.DOM_DELTA_LINE
-      ? WHEEL_PIXEL_PER_LINE
-      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
-        ? pageHeight || WHEEL_LINE_HEIGHT_FALLBACK
-        : 1;
-  return { x: event.deltaX * multiplier, y: event.deltaY * multiplier };
-}
-
+/**
+ * Camera ownership for one mounted stage.
+ *
+ * Gestures write the live camera, which projects itself imperatively once per frame. The only reactive
+ * camera value published to the scene tree is the zoom, because zoom changes screen-space chrome metrics;
+ * position never re-renders a component.
+ *
+ * Two extents with two jobs: `size` is the host, which is what fitting, centring and wheel normalization
+ * mean by the viewport; `surface` is what is painted and culled, and it is bounded by the window so the
+ * host's edges can move without the stage reacting at all.
+ */
 export function useStageViewport(options: StageViewportOptions) {
-  const activeWidth = shallowRef(Math.max(1, options.width()));
-  const activeHeight = shallowRef(Math.max(1, options.height()));
+  const layoutAnimating = inject(workspaceLayoutMotionKey, undefined);
+  const measuredSize = useElementSize(options.host, { width: 1, height: 1 });
+  const activeWidth = shallowRef(Math.max(1, measuredSize.width.value));
+  const activeHeight = shallowRef(Math.max(1, measuredSize.height.value));
   watch(
-    [options.width, options.height],
-    ([width, height]) => {
-      if (width > 0) activeWidth.value = width;
-      if (height > 0) activeHeight.value = height;
+    [
+      () => measuredSize.width.value,
+      () => measuredSize.height.value,
+      () => (options.renderingEnabled === undefined ? true : toValue(options.renderingEnabled)),
+      () => layoutAnimating?.value ?? false,
+    ],
+    ([width, height, enabled, animating]) => {
+      // Defer host-size resync while shell sidebars are mid-slide so Konva/DOM visibility culling
+      // does not re-run 30 times across 100+ nodes during a 280ms sidebar animation.
+      if (!enabled || animating) return;
+      activeWidth.value = Math.max(1, width);
+      activeHeight.value = Math.max(1, height);
     },
     { flush: "sync", immediate: true },
   );

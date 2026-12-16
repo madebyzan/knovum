@@ -119,7 +119,7 @@ onScopeDispose(() => {
           ref="gridLines"
           d="M 25 0 L 0 0 0 25"
           fill="none"
-          :stroke="palette.grid"
+          :stroke="palette.gridLine"
           stroke-width="1"
         />
       </pattern>
