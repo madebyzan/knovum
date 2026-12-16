@@ -1,29 +1,17 @@
 /*
- * Unified 3-column desktop shell (100% GPU-compositor FLIP motion):
- * - All open/close animations animate ONLY `transform` and `opacity` via `.is-gpu-transitioning`
- *   on one CSS curve (`--knovum-panel-motion-*`), eliminating per-frame main-thread layout reflow,
- *   `@container` thrashing, ResizeObserver storms, and GPU-vs-main-thread seam tearing.
- * - Live sash drags update layout 1:1 with zero transition lag.
+ * Native CSS Flexbox 3-column desktop shell (Codex / Linear / Notion architecture):
+ * - Single layout source of truth: `.workspace-sidebar-slot`, `<main>` (`flex: 1`), and
+ *   `.workspace-trailing-slot` share one native Flexbox row so their seams lock together in a
+ *   single browser layout pass with zero dual-thread tearing, zero JS FLIP hacks, and zero
+ *   dynamic `will-change: transform` layer allocation/destruction on `<main>`.
+ * - Inner sidebar surfaces stay at fixed widths (`right: 0` / `left: 0`) so outline trees and
+ *   right-panel content never reflow while sliding; `.workspace-shell` clips offscreen edges.
+ * - Live sash drags disable transitions via `.is-sash-dragging` for 1:1 tracking.
  */
 :global(html[data-sash-dragging]),
 :global(html[data-sash-dragging] *) {
   cursor: col-resize !important;
   user-select: none !important;
-}
-
-.is-gpu-transitioning {
-  transition:
-    transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing),
-    opacity var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
-  will-change: transform, opacity;
-}
-
-.workspace-sidebar-slot {
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: var(--workspace-leading-edge);
-  pointer-events: none;
 }
 
 .workspace-column-isolated {
@@ -34,11 +22,68 @@
   contain: strict;
 }
 
-.workspace-stage-surface {
+/* Column 1: Leading sidebar slot + fixed-width inner surface */
+.workspace-sidebar-slot {
+  z-index: 40;
+  transition: width var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-sidebar-slot.is-sash-dragging {
+  transition: none;
+}
+
+.workspace-sidebar-surface {
   position: absolute;
   inset-block: 0;
+  right: 0;
+  width: var(--workspace-sidebar-width);
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-sidebar-surface.is-floating {
+  transform: translate3d(100%, 0, 0);
+  will-change: transform;
+}
+
+.workspace-sidebar-surface.is-sash-dragging {
+  transition: none;
+}
+
+/* Elevation belongs to the floating role only and fades on the compositor rather than repainting a shadow. */
+.workspace-sidebar-elevation {
+  position: absolute;
+  inset: 0;
+  box-shadow: var(--shadow-sidebar-floating);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-sidebar-surface.is-floating > .workspace-sidebar-elevation {
+  opacity: 1;
+}
+
+/* Column 2: Center stage (`flex: 1`) */
+.workspace-stage-surface {
   z-index: 10;
   border-radius: 0;
+}
+
+.workspace-stage-tabs {
+  transition: padding-left var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-stage-tabs.is-sash-dragging {
+  transition: none;
+}
+
+.workspace-window-controls {
+  transition: width var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-window-controls.is-sash-dragging {
+  transition: none;
 }
 
 .workspace-right-toggle-slot {
@@ -50,6 +95,10 @@
   opacity: 1;
   overflow: hidden;
   flex-shrink: 0;
+  transition:
+    width var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing),
+    margin-left var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing),
+    opacity var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
 }
 
 .workspace-right-toggle-slot.is-collapsed {
@@ -59,11 +108,11 @@
   pointer-events: none;
 }
 
-/*
- * Precision 12px leading arc + continuous 1px hairline border:
- * Static border-radius avoids per-frame clip-mask re-rasterization while the hairline seam
- * sits cleanly along the stage's leading edge.
- */
+.workspace-right-toggle-slot.is-sash-dragging {
+  transition: none;
+}
+
+/* Precision 12px leading arc + continuous 1px hairline border along the docked stage edge */
 .workspace-stage-curved {
   border-top-left-radius: 0.75rem;
   border-bottom-left-radius: 0.75rem;
@@ -95,37 +144,38 @@
   pointer-events: auto;
 }
 
-.workspace-sidebar-surface {
+/* Column 3: Trailing sidebar clipping slot + fixed-width inner surface */
+.workspace-trailing-slot {
+  z-index: 25;
+  overflow: hidden;
+  transition:
+    width var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing),
+    left var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-trailing-slot.is-sash-dragging {
+  transition: none;
+}
+
+.workspace-trailing-slot.is-closed {
+  pointer-events: none;
+}
+
+.workspace-trailing-slot.is-expanded {
   position: absolute;
   inset-block: 0;
-  left: 0;
-  z-index: 40;
-  width: var(--workspace-sidebar-width);
-  will-change: transform;
-}
-
-/* Elevation belongs to the floating role only and fades on the compositor rather than repainting a shadow. */
-.workspace-sidebar-elevation {
-  position: absolute;
-  inset: 0;
-  box-shadow: var(--shadow-sidebar-floating);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
-}
-
-.workspace-sidebar-surface.is-floating > .workspace-sidebar-elevation {
-  opacity: 1;
+  left: var(--workspace-leading-edge);
+  right: 0;
+  width: auto !important;
+  overflow: visible;
 }
 
 .workspace-right-sidebar-slot {
   position: absolute;
   inset-block: 0;
-  right: 0;
-  z-index: 25;
+  left: 0;
   overflow: hidden;
   background-color: var(--color-surface-panel);
-  will-change: transform;
 }
 
 /*
@@ -138,10 +188,9 @@
 }
 
 .workspace-right-sidebar-slot.is-expanded {
-  left: var(--workspace-leading-edge);
-  right: 0;
-  width: auto !important;
-  z-index: 25;
+  position: relative;
+  width: 100% !important;
+  height: 100%;
   animation: workspace-fullscreen-reveal 180ms var(--knovum-panel-motion-easing) both;
 }
 
@@ -155,8 +204,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-gpu-transitioning,
+  .workspace-sidebar-slot,
+  .workspace-sidebar-surface,
   .workspace-sidebar-elevation,
+  .workspace-stage-tabs,
+  .workspace-window-controls,
+  .workspace-right-toggle-slot,
+  .workspace-trailing-slot,
   .workspace-right-sidebar-slot.is-expanded {
     transition: none;
     animation: none;

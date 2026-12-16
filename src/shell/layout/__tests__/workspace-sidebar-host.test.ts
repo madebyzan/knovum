@@ -72,11 +72,10 @@ describe("workspace layout", () => {
 
   it("reserves width when pinned and floats over the work area when previewing", async () => {
     const wrapper = mountLayout({ sidebarPinned: true });
-    const slot = () => wrapper.get(".workspace-sidebar-slot").attributes("style");
+    const slot = () => wrapper.get(".workspace-sidebar-slot");
     const surface = wrapper.get(".workspace-sidebar-surface");
-    const offset = () => (surface.element as HTMLElement).style.transform;
-    expect(slot()).toBe("--workspace-leading-edge: 280px;");
-    expect(offset()).toBe("translate3d(0px, 0, 0)");
+    expect(slot().attributes("style")).toContain("--workspace-leading-edge: 280px;");
+    expect((slot().element as HTMLElement).style.width).toBe("280px");
     expect(surface.classes()).not.toContain("is-floating");
     expect(surface.attributes("aria-hidden")).toBe("false");
 
@@ -85,34 +84,31 @@ describe("workspace layout", () => {
       sidebarPreview: true,
       edges: restingEdges(false, true, false),
     });
-    expect(slot()).toBe("--workspace-leading-edge: 0px;");
-    expect(offset()).toBe("translate3d(0px, 0, 0)");
+    expect(slot().attributes("style")).toContain("--workspace-leading-edge: 0px;");
+    expect((slot().element as HTMLElement).style.width).toBe("0px");
     expect(surface.classes()).toContain("is-floating");
     expect(surface.attributes("aria-hidden")).toBe("false");
 
     await wrapper.setProps({ sidebarPreview: false, edges: restingEdges(false, false, false) });
-    expect(offset()).toBe("translate3d(-280px, 0, 0)");
+    expect((slot().element as HTMLElement).style.width).toBe("0px");
     expect(surface.classes()).not.toContain("is-floating");
     expect(surface.attributes("aria-hidden")).toBe("true");
     wrapper.unmount();
   });
 
-  it("places the slot, the sidebar and the trailing pane from one frame of the panel clock", async () => {
+  it("places the leading slot, center stage and trailing slot from one flex layout frame", async () => {
     const wrapper = mountLayout({ sidebarPinned: true, rightSidebarOpen: true });
     await wrapper.setProps({ edges: { leading: 131, sidebar: 131, trailing: 47 } });
 
-    expect(wrapper.get(".workspace-sidebar-slot").attributes("style")).toBe(
-      "--workspace-leading-edge: 131px;",
-    );
-    expect((wrapper.get("#spaces-sidebar").element as HTMLElement).style.transform).toBe(
-      "translate3d(-149px, 0, 0)",
-    );
+    const leadingSlot = wrapper.get(".workspace-sidebar-slot");
+    expect(leadingSlot.attributes("style")).toContain("--workspace-leading-edge: 131px;");
+    expect((leadingSlot.element as HTMLElement).style.width).toBe("131px");
+
+    const trailingSlot = wrapper.get(".workspace-trailing-slot").element as HTMLElement;
+    expect(trailingSlot.style.width).toBe("47px");
+
     const rightEl = wrapper.get("#spaces-right-sidebar").element as HTMLElement;
     expect(rightEl.style.width).toBe("320px");
-    expect(rightEl.style.transform).toBe("translate3d(273px, 0, 0)");
-    const mainEl = wrapper.get("main").element as HTMLElement;
-    expect(mainEl.style.left).toBe("131px");
-    expect(mainEl.style.right).toBe("47px");
     wrapper.unmount();
   });
 
