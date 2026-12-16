@@ -5,7 +5,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 // declared or they lose every conflict against a real `text-<colour>` utility.
 const TEXT_SIZES = ["caption-sm", "caption", "label", "body", "body-lg", "title-sm", "title", "display"];
 const RADII = ["panel", "section-inner"];
-const SHADOWS = ["control", "panel", "workspace", "popover", "dialog"];
+const SHADOWS = ["control", "panel", "workspace", "popover", "dialog", "sidebar-floating"];
 
 const twMerge = extendTailwindMerge({
   extend: {

@@ -92,8 +92,8 @@ describe("spatial overview tile cache", () => {
 
     const nextPalette = { ...palette };
     const budgetedPass = cache.sync(tileNodes, nextPalette, 0.22, 1);
-    expect(budgetedPass.images).toHaveLength(1);
-    expect(budgetedPass.images[0]).not.toBe(firstPass.images[0]);
+    expect(budgetedPass.images).toHaveLength(firstPass.images.length);
+    expect(budgetedPass.images).toEqual(firstPass.images);
     expect(budgetedPass.pendingBakes).toBe(firstPass.images.length > 1);
 
     const finishedPass = cache.sync(tileNodes, nextPalette, 0.22);

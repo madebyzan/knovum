@@ -23,7 +23,7 @@ const rightSidebar = inject(workspaceRightSidebarKey, undefined);
 const leftSidebar = inject(workspaceSidebarKey, undefined);
 const expanded = computed(() => rightSidebar?.expanded?.value ?? false);
 const leftSidebarPinned = computed(() => leftSidebar?.pinned.value ?? false);
-const activeSpaceTitle = computed(() => spaceStore.activeSpace?.title || t("spaces.sidebar.title"));
+const activeSpaceTitle = computed(() => spaceStore.activeSpace?.title || t("spaces.space.title"));
 </script>
 
 <template>

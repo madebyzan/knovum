@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { registerSpaceSessionParticipant } from "../session/session-participants";
-import { transitionActiveSpaceSession } from "../session/space-transition";
+import { commitActiveSpaceSession, transitionActiveSpaceSession } from "../session/space-transition";
 import { createSpaceHistoryState } from "../structure/history/history-state";
 import { beginSpaceMutation } from "../structure/history/mutation-barrier";
 import { createTestSessionContext } from "./support/session-context";
@@ -33,9 +33,29 @@ describe("space transition", () => {
     releaseMutation();
     await transition;
 
-    expect(calls).toEqual(["content", "layout", "persistence", "capture", "transition"]);
+    expect(calls).toEqual(["content", "layout", "persistence", "transition"]);
     detachContent();
     detachPersistence();
     detachLayout();
+  });
+
+  it("captures an immediate overview when committing on close", async () => {
+    const calls: string[] = [];
+    const { history } = createSpaceHistoryState();
+    const detachContent = registerSpaceSessionParticipant({
+      commit: async () => void calls.push("content"),
+    });
+    const detachPersistence = registerSpaceSessionParticipant({
+      commit: async () => void calls.push("persistence"),
+      phase: "persistence",
+    });
+
+    await commitActiveSpaceSession(
+      createTestSessionContext({ history, captureOverview: () => void calls.push("capture") }),
+    );
+
+    expect(calls).toEqual(["content", "persistence", "capture"]);
+    detachContent();
+    detachPersistence();
   });
 });

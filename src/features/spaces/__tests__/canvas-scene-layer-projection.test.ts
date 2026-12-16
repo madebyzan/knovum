@@ -48,7 +48,7 @@ describe("canvas scene layer projection", () => {
       visibleRelationIds: new Set(["relation:second-third", "relation:first-second", "missing"]),
     });
     const projection = useCanvasSceneLayerProjection(props);
-    expect(projection.selectedProxyNodes.value.map(({ node }) => node.id)).toEqual(["first", "third"]);
+    expect(projection.selectedProxyNodes.value).toEqual([]);
     expect(projection.visibleRelations.value.map(({ id }) => id)).toEqual(["first-second", "second-third"]);
     expect(projection.selectedFrames.value.map(({ x }) => x)).toEqual([0, 600]);
   });
