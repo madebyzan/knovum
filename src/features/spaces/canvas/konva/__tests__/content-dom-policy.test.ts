@@ -162,7 +162,9 @@ describe("content-dom-policy", () => {
     );
     expect(isCanvasRenderedPassiveNode(commented)).toBe(false);
 
-    const textNode = projectSingle(createSpaceNode(createSpaceTextPayload("Hello"), { x: 0, y: 0 }, "text-1"));
+    const textNode = projectSingle(
+      createSpaceNode(createSpaceTextPayload("Hello"), { x: 0, y: 0 }, "text-1"),
+    );
     expect(isCanvasRenderedPassiveNode(textNode)).toBe(false);
     expect(requiresDomContent(textNode, new Set())).toBe(true);
   });
