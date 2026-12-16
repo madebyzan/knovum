@@ -120,7 +120,7 @@ async function saveTitle() {
             ref="tabsViewport"
             role="tablist"
             :aria-label="t('spaces.conversation.title')"
-            class="flex min-w-0 scrollbar-none items-center gap-1 overflow-x-auto py-0.5 [&::-webkit-scrollbar]:hidden"
+            class="flex min-w-0 scrollbar-none items-center gap-1 overflow-x-auto py-1 [&::-webkit-scrollbar]:hidden"
             :style="tabEdgeMaskStyle"
             @scroll.passive="syncTabScrollEdges"
           >
@@ -128,16 +128,12 @@ async function saveTitle() {
               v-for="tab in visibleConversationTabs"
               :key="tab.id"
               :data-conversation-tab-id="tab.id"
+              :data-active="tab.id === selectedConversationId"
               type="button"
               role="tab"
               :aria-selected="tab.id === selectedConversationId"
               :title="tab.title"
-              class="flex h-7 max-w-36 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-caption transition-colors duration-150"
-              :class="
-                tab.id === selectedConversationId
-                  ? 'bg-surface-raised font-medium text-fg-primary shadow-2xs ring-1 ring-stroke-default'
-                  : 'text-fg-secondary hover:bg-surface-control-hover/70 hover:text-fg-primary'
-              "
+              class="flex h-(--knovum-control-height-sm) max-w-36 shrink-0 items-center gap-1.5 rounded-md bg-(--knovum-tab-bg-inactive) px-2.5 text-label text-fg-secondary outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focus data-[active=true]:bg-surface-raised data-[active=true]:font-medium data-[active=true]:text-fg-primary data-[active=true]:shadow-control data-[active=true]:hover:bg-surface-raised"
               @click="tab.id !== selectedConversationId && session.selectConversation(tab.id)"
               @dblclick="tab.id === selectedConversationId && beginRename()"
             >
