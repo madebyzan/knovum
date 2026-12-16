@@ -6,12 +6,12 @@ import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-sna
 import type { CanvasSurfaceEvents } from "../../core/contracts/canvas-surface";
 import type { CanvasNodeFrameUpdate, CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasDocumentModel } from "../document/canvas-document-model";
+import { commandForCanvasGesture } from "../../core/document/structure-gesture-command";
 import {
   applyCanvasGestureUpdates,
   captureCanvasGestureLayouts,
-  commandForCanvasGesture,
-  type CanvasGestureUpdate,
-} from "./canvas-gesture-update";
+} from "../document/canvas-document-mutations";
+import type { CanvasGestureUpdate } from "./canvas-gesture-update";
 import type { CanvasGestureFeedback } from "./canvas-snapping";
 import { NodeGestureController } from "./node-gesture-controller";
 import type Konva from "konva";
