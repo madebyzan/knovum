@@ -1,21 +1,18 @@
 <script setup lang="ts">
-import {
-  ChevronLeft,
-  ChevronRight,
-  CornerDownLeft,
-  Group,
-  LayoutPanelTop,
-  Link2,
-  Sparkles,
-} from "@lucide/vue";
-import { computed, shallowRef, watch } from "vue";
+import { ChevronLeft, ChevronRight, CornerDownLeft, Group, LayoutPanelTop, Link2 } from "@lucide/vue";
+import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import { highlightedSnippet } from "../highlighted-snippet";
-import type { KnowledgeSearchItem, StructureSearchMatch, UnifiedSearchMatch } from "../search-match";
+import {
+  searchMatchKey,
+  type KnowledgeSearchItem,
+  type StructureSearchMatch,
+  type UnifiedSearchMatch,
+} from "../search-match";
 import {
   localizeSearchLocationLabel,
   type SearchDefaultNodePreview,
@@ -36,6 +33,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const scrollContainer = useTemplateRef<HTMLElement>("scrollContainer");
 const imageFailed = shallowRef(false);
 
 const contentMatch = computed<KnowledgeSearchItem | null>(() =>
@@ -48,10 +46,23 @@ const activeNodePreview = computed(
   () => props.preview?.nodePreview ?? props.defaultNode?.nodePreview ?? null,
 );
 const activeImageSrc = computed(() => activeNodePreview.value?.previewImageSrc ?? "");
+const hasMultipleHits = computed(() => (props.preview?.siblingHits.length ?? 0) > 1);
+const scrollResetKey = computed(() => {
+  const match = props.preview?.match;
+  if (match) return `${searchMatchKey(match)}:${props.activeHitIndex}`;
+  return props.defaultNode ? `node:${props.defaultNode.node.id}` : "";
+});
 
 watch(activeImageSrc, () => {
   imageFailed.value = false;
 });
+watch(
+  scrollResetKey,
+  () => {
+    if (scrollContainer.value) scrollContainer.value.scrollTop = 0;
+  },
+  { flush: "post" },
+);
 
 const headerInfo = computed(() => {
   if (contentMatch.value) {
@@ -88,7 +99,10 @@ const snippetSegments = computed(() =>
 const showSnippetBlock = computed(() => {
   const match = contentMatch.value;
   if (!match || snippetSegments.value.length === 0) return false;
-  const plain = match.snippet.replaceAll(/[‹›]/g, "").trim();
+  const plain = snippetSegments.value
+    .map((segment) => segment.text)
+    .join("")
+    .trim();
   return plain.length > 0 && plain !== match.nodeTitle.trim();
 });
 const showExcerptBlock = computed(() => {
@@ -99,17 +113,37 @@ const showExcerptBlock = computed(() => {
 });
 const footerMeta = computed(() => {
   const nodeMeta = activeNodePreview.value;
-  if (nodeMeta?.dimensionsLabel) return nodeMeta.dimensionsLabel;
-  if (nodeMeta?.durationLabel) return nodeMeta.durationLabel;
-  if (nodeMeta?.subtitle) return nodeMeta.subtitle;
-  if (props.showSpaceTitle && props.preview?.match.spaceTitle) return props.preview.match.spaceTitle;
-  return "";
+  return (
+    nodeMeta?.dimensionsLabel ||
+    nodeMeta?.durationLabel ||
+    nodeMeta?.subtitle ||
+    (props.showSpaceTitle ? props.preview?.match.spaceTitle : "") ||
+    ""
+  );
 });
+const hitProgressLabel = computed(() =>
+  props.preview
+    ? t("spaces.search.preview.hitProgress", {
+        current: props.activeHitIndex + 1,
+        total: props.preview.siblingHits.length,
+      })
+    : "",
+);
+
+function handleOpen() {
+  if (props.preview) emit("open", props.preview.match);
+  else if (props.defaultNode) emit("openDefaultNode", props.defaultNode.node.id);
+}
 </script>
 
 <template>
   <aside data-testid="search-preview" class="hidden min-h-0 min-w-0 flex-col bg-surface-muted/25 md:flex">
-    <div v-if="headerInfo" class="min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto p-4">
+    <div
+      v-if="headerInfo"
+      ref="scrollContainer"
+      data-testid="search-preview-scroll"
+      class="min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto p-4"
+    >
       <div
         v-if="activeImageSrc && !imageFailed"
         data-testid="search-preview-image-frame"
@@ -145,9 +179,8 @@ const footerMeta = computed(() => {
         </span>
         <span
           v-if="contentMatch?.matchOrigin === 'semantic'"
-          class="inline-flex items-center gap-1 rounded-md bg-surface-accent-subtle px-2 py-0.5 text-caption-sm font-medium text-fg-accent"
+          class="inline-flex items-center rounded-md bg-surface-accent-subtle px-2 py-0.5 text-caption-sm font-medium text-fg-accent"
         >
-          <Sparkles class="size-3" />
           {{ t("spaces.search.preview.semanticMatch") }}
         </span>
         <span
@@ -212,43 +245,6 @@ const footerMeta = computed(() => {
           {{ title }}
         </li>
       </ul>
-
-      <div
-        v-if="preview && preview.siblingHits.length > 1"
-        data-testid="search-preview-hit-stepper"
-        class="flex items-center justify-between rounded-lg border border-stroke-divider bg-surface-document px-2.5 py-1.5"
-      >
-        <span class="text-caption-sm text-fg-secondary tabular-nums">
-          {{
-            t("spaces.search.preview.hitProgress", {
-              current: activeHitIndex + 1,
-              total: preview.siblingHits.length,
-            })
-          }}
-        </span>
-        <div class="flex items-center gap-0.5">
-          <UiIconButton
-            size="sm"
-            variant="ghost"
-            :label="t('spaces.search.preview.previousHit')"
-            data-testid="search-preview-prev-hit"
-            @mousedown.prevent
-            @click="emit('stepHit', -1)"
-          >
-            <ChevronLeft class="size-3.5" />
-          </UiIconButton>
-          <UiIconButton
-            size="sm"
-            variant="ghost"
-            :label="t('spaces.search.preview.nextHit')"
-            data-testid="search-preview-next-hit"
-            @mousedown.prevent
-            @click="emit('stepHit', 1)"
-          >
-            <ChevronRight class="size-3.5" />
-          </UiIconButton>
-        </div>
-      </div>
     </div>
 
     <div v-else class="grid flex-1 place-items-center p-4 text-center text-caption text-fg-tertiary">
@@ -257,17 +253,43 @@ const footerMeta = computed(() => {
 
     <div
       v-if="headerInfo"
+      data-testid="search-preview-action-bar"
       class="flex items-center justify-between gap-2 border-t border-stroke-divider px-4 py-2.5"
     >
-      <span class="min-w-0 flex-1 truncate text-caption-sm text-fg-tertiary">{{ footerMeta }}</span>
-      <UiButton
-        size="sm"
-        variant="primary"
-        @mousedown.prevent
-        @click="
-          preview ? emit('open', preview.match) : defaultNode && emit('openDefaultNode', defaultNode.node.id)
-        "
+      <div
+        v-if="hasMultipleHits && preview"
+        data-testid="search-preview-hit-stepper"
+        :aria-label="hitProgressLabel"
+        :title="hitProgressLabel"
+        class="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-stroke-divider bg-surface-document p-0.5"
       >
+        <UiIconButton
+          size="sm"
+          variant="ghost"
+          :label="t('spaces.search.preview.previousHit')"
+          data-testid="search-preview-prev-hit"
+          @mousedown.prevent
+          @click="emit('stepHit', -1)"
+        >
+          <ChevronLeft class="size-3.5" />
+        </UiIconButton>
+        <span class="px-1.5 text-caption-sm font-medium text-fg-secondary tabular-nums">
+          {{ activeHitIndex + 1 }} / {{ preview.siblingHits.length }}
+        </span>
+        <UiIconButton
+          size="sm"
+          variant="ghost"
+          :label="t('spaces.search.preview.nextHit')"
+          data-testid="search-preview-next-hit"
+          @mousedown.prevent
+          @click="emit('stepHit', 1)"
+        >
+          <ChevronRight class="size-3.5" />
+        </UiIconButton>
+      </div>
+      <span v-else class="min-w-0 flex-1 truncate text-caption-sm text-fg-tertiary">{{ footerMeta }}</span>
+
+      <UiButton size="sm" variant="primary" @mousedown.prevent @click="handleOpen">
         <span>{{ t("spaces.search.preview.openMatch") }}</span>
         <CornerDownLeft class="size-3.5" />
       </UiButton>

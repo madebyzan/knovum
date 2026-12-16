@@ -31,12 +31,12 @@
   "semantic": {
     "preparing": "正在准备语义搜索",
     "indexing": "正在建立内容索引",
-    "ready": "混合检索已就绪",
+    "ready": "语义检索就绪",
     "searching": "正在按语义召回…",
     "relatedHeading": "语义相关",
-    "unavailable": "当前仅关键词检索",
+    "unavailable": "仅关键词检索",
     "disabled": "语义检索已暂停",
-    "fallback": "已显示关键词匹配结果",
+    "fallback": "已显示关键词结果",
     "enableAction": "开启语义检索",
     "enablePrompt": "开启语义检索以按含义召回"
   },

@@ -16,10 +16,7 @@ const props = defineProps<{
   active?: boolean | undefined;
 }>();
 
-const emit = defineEmits<{
-  select: [match: KnowledgeSearchItem];
-  highlight: [key: string];
-}>();
+const emit = defineEmits<{ select: [match: KnowledgeSearchItem] }>();
 
 const { t } = useI18n();
 const imageFailed = shallowRef(false);
@@ -48,9 +45,8 @@ const textValue = computed(() =>
     :text-value="textValue"
     :data-active="active || undefined"
     data-testid="search-knowledge-match"
-    class="group flex min-h-(--knovum-command-palette-item-height) w-full min-w-0 cursor-default items-start gap-3 rounded-lg px-2.5 py-2 text-left transition-colors duration-100 ease-standard outline-none data-highlighted:bg-(--knovum-sidebar-item-bg-selected) data-[active=true]:bg-(--knovum-sidebar-item-bg-selected)"
+    class="group flex min-h-(--knovum-command-palette-item-height) w-full min-w-0 cursor-default items-start gap-3 rounded-lg px-2.5 py-2 text-left transition-colors duration-100 ease-standard outline-none data-[active=true]:bg-(--knovum-sidebar-item-bg-selected)"
     @select="emit('select', match)"
-    @pointerenter="emit('highlight', itemKey)"
   >
     <span
       class="mt-0.5 grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg text-fg-secondary"
@@ -103,7 +99,7 @@ const textValue = computed(() =>
     </span>
 
     <CornerDownLeft
-      class="mt-1 size-3.5 shrink-0 text-fg-tertiary opacity-0 transition-opacity duration-100 ease-standard group-data-highlighted:opacity-75 group-data-[active=true]:opacity-75"
+      class="mt-1 size-3.5 shrink-0 text-fg-tertiary opacity-0 transition-opacity duration-100 ease-standard group-data-[active=true]:opacity-75"
     />
   </ListboxItem>
 </template>

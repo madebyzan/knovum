@@ -6,6 +6,7 @@ import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import type { SpaceRelation } from "../model/relations/relation";
 import type { StructureNode } from "../model/structure/schema/structure";
+import { sanitizeSearchText } from "./highlighted-snippet";
 import type { KnowledgeSearchItem, StructureSearchMatch, UnifiedSearchMatch } from "./search-match";
 
 const MAX_EXCERPT_CHARS = 520;
@@ -66,9 +67,9 @@ export function buildSearchSpaceSnapshot(
   return { nodeById, thumbnailByNodeId, relationCountByNodeId, structure };
 }
 
-function trimExcerpt(raw: string | undefined): string | null {
+function trimExcerpt(raw: string | undefined, preserveRaw = false): string | null {
   if (!raw) return null;
-  const cleaned = raw.trim();
+  const cleaned = preserveRaw ? raw.trim() : sanitizeSearchText(raw, { preserveNewlines: true });
   if (!cleaned) return null;
   return cleaned.length > MAX_EXCERPT_CHARS ? `${cleaned.slice(0, MAX_EXCERPT_CHARS).trimEnd()}…` : cleaned;
 }
@@ -88,7 +89,7 @@ function resolveVisualExcerpt(data: SpaceNodePayload): string | null {
 function resolveDocumentExcerpt(data: SpaceNodePayload): string | null {
   if (data.kind === "website") return trimExcerpt(data.description || data.contentPreview);
   if (data.kind === "file") return trimExcerpt(data.previewText || data.extractedText);
-  if (data.kind === "code") return trimExcerpt(data.previewText);
+  if (data.kind === "code") return trimExcerpt(data.previewText, true);
   if (data.kind === "object") return trimExcerpt(data.summary);
   return null;
 }
@@ -151,13 +152,11 @@ export function resolveSearchStructurePreview(
 
 type SearchTranslate = (key: string, params?: Record<string, string>) => string;
 
-export function localizeSearchLocationLabel(
-  match: KnowledgeSearchItem,
-  translate: SearchTranslate,
-): string {
+export function localizeSearchLocationLabel(match: KnowledgeSearchItem, translate: SearchTranslate): string {
   const resolved = matchLocatorFor(match);
   if (resolved.kind === "node") return translate("spaces.search.find.defaultContentLabel");
-  if (resolved.kind === "image-description") return translate("spaces.processing.matchBadge.imageDescription");
+  if (resolved.kind === "image-description")
+    return translate("spaces.processing.matchBadge.imageDescription");
   if (resolved.kind === "video-cover") return translate("spaces.processing.matchBadge.videoCover");
   if (resolved.kind === "media-time-range") {
     return translate("spaces.processing.matchBadge.mediaTimeRange", {

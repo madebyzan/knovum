@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Sparkles } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -43,7 +42,7 @@ const statusText = computed(() => {
         <span
           v-else
           class="size-1.5 shrink-0 rounded-full"
-          :class="semanticFailed || showEnableTrigger ? 'bg-fg-tertiary/60' : 'bg-status-success'"
+          :class="semanticFailed || showEnableTrigger ? 'bg-fg-tertiary/60' : 'bg-fg-success'"
         />
         <span class="truncate">{{ statusText }}</span>
       </span>
@@ -51,12 +50,11 @@ const statusText = computed(() => {
         v-if="showEnableTrigger"
         type="button"
         data-testid="search-footer-enable-semantic"
-        class="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-caption-sm font-medium text-fg-accent transition-colors duration-100 ease-standard hover:bg-surface-accent-subtle"
+        class="inline-flex shrink-0 items-center rounded-md px-1.5 py-0.5 text-caption-sm font-medium text-fg-accent transition-colors duration-100 ease-standard hover:bg-surface-accent-subtle"
         @mousedown.prevent
         @click="emit('enableSemantic')"
       >
-        <Sparkles class="size-3 shrink-0" />
-        <span>{{ t("spaces.search.semantic.enableAction") }}</span>
+        {{ t("spaces.search.semantic.enableAction") }}
       </button>
     </div>
 

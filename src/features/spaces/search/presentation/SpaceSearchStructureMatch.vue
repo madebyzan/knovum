@@ -11,10 +11,7 @@ const props = defineProps<{
   active?: boolean | undefined;
 }>();
 
-const emit = defineEmits<{
-  select: [match: StructureSearchMatch];
-  highlight: [key: string];
-}>();
+const emit = defineEmits<{ select: [match: StructureSearchMatch] }>();
 
 const { t } = useI18n();
 const itemKey = computed(() => searchMatchKey(props.match));
@@ -32,9 +29,8 @@ const textValue = computed(() =>
     :text-value="textValue"
     :data-active="active || undefined"
     data-testid="search-structure-match"
-    class="group flex min-h-(--knovum-command-palette-item-height) w-full min-w-0 cursor-default items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors duration-100 ease-standard outline-none data-highlighted:bg-(--knovum-sidebar-item-bg-selected) data-[active=true]:bg-(--knovum-sidebar-item-bg-selected)"
+    class="group flex min-h-(--knovum-command-palette-item-height) w-full min-w-0 cursor-default items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors duration-100 ease-standard outline-none data-[active=true]:bg-(--knovum-sidebar-item-bg-selected)"
     @select="emit('select', match)"
-    @pointerenter="emit('highlight', itemKey)"
   >
     <span
       class="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-control/80 text-fg-secondary ring-1 ring-stroke-divider ring-inset"
@@ -54,7 +50,7 @@ const textValue = computed(() =>
       </span>
     </span>
     <CornerDownLeft
-      class="size-3.5 shrink-0 text-fg-tertiary opacity-0 transition-opacity duration-100 ease-standard group-data-highlighted:opacity-75 group-data-[active=true]:opacity-75"
+      class="size-3.5 shrink-0 text-fg-tertiary opacity-0 transition-opacity duration-100 ease-standard group-data-[active=true]:opacity-75"
     />
   </ListboxItem>
 </template>

@@ -13,10 +13,7 @@ const props = defineProps<{
   highlightedKey?: string | null | undefined;
 }>();
 
-const emit = defineEmits<{
-  select: [nodeId: string];
-  highlight: [key: string];
-}>();
+const emit = defineEmits<{ select: [nodeId: string] }>();
 
 const { t } = useI18n();
 const failedImageIds = shallowRef<ReadonlySet<string>>(new Set());
@@ -53,9 +50,8 @@ function markImageFailed(nodeId: string) {
     :value="`node:${node.id}`"
     :text-value="node.data.title"
     :data-active="highlightedKey === `node:${node.id}` || undefined"
-    class="group flex min-h-(--knovum-command-palette-item-height) w-full min-w-0 cursor-default items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors duration-100 ease-standard outline-none data-highlighted:bg-(--knovum-sidebar-item-bg-selected) data-[active=true]:bg-(--knovum-sidebar-item-bg-selected)"
+    class="group flex min-h-(--knovum-command-palette-item-height) w-full min-w-0 cursor-default items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors duration-100 ease-standard outline-none data-[active=true]:bg-(--knovum-sidebar-item-bg-selected)"
     @select="emit('select', node.id)"
-    @pointerenter="emit('highlight', `node:${node.id}`)"
   >
     <span
       class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg text-fg-secondary"
@@ -86,7 +82,7 @@ function markImageFailed(nodeId: string) {
       </span>
     </span>
     <CornerDownLeft
-      class="size-3.5 shrink-0 text-fg-tertiary opacity-0 transition-opacity duration-100 ease-standard group-data-highlighted:opacity-75 group-data-[active=true]:opacity-75"
+      class="size-3.5 shrink-0 text-fg-tertiary opacity-0 transition-opacity duration-100 ease-standard group-data-[active=true]:opacity-75"
     />
   </ListboxItem>
 </template>

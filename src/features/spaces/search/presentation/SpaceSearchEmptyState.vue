@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, Globe2, Search } from "@lucide/vue";
+import { AlertCircle, Search } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
@@ -24,19 +24,18 @@ const { t } = useI18n();
     :data-testid="
       variant === 'error' ? 'search-error-state' : variant === 'empty' ? 'search-empty-state' : undefined
     "
-    class="flex h-full flex-col items-center justify-center gap-2.5 px-6 text-center"
+    class="flex h-full flex-col items-center justify-center gap-3 px-6 text-center"
   >
     <span
-      class="grid size-10 place-items-center rounded-full"
+      class="grid size-9 place-items-center rounded-xl border"
       :class="
         variant === 'error'
-          ? 'bg-surface-danger-subtle text-fg-danger'
-          : 'bg-surface-control/70 text-fg-tertiary'
+          ? 'border-stroke-danger/30 bg-surface-danger-subtle text-fg-danger'
+          : 'border-stroke-divider bg-surface-document text-fg-tertiary'
       "
     >
-      <AlertCircle v-if="variant === 'error'" class="size-4" />
-      <Globe2 v-else-if="variant === 'idle' && scope === 'global'" class="size-4" />
-      <Search v-else class="size-4" />
+      <AlertCircle v-if="variant === 'error'" class="size-4" :stroke-width="1.5" />
+      <Search v-else class="size-4" :stroke-width="1.5" />
     </span>
     <p class="max-w-60 text-caption" :class="variant === 'error' ? 'text-fg-danger' : 'text-fg-tertiary'">
       <template v-if="variant === 'error'">{{ t("spaces.search.failed") }}</template>

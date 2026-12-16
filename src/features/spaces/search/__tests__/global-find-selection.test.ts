@@ -1,11 +1,17 @@
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { computed, ref, shallowRef } from "vue";
+import { computed, nextTick, ref, shallowRef } from "vue";
 
 import { i18n } from "../../../../foundation/i18n/instance";
+import { highlightedSnippet, sanitizeSearchText } from "../highlighted-snippet";
 import SpaceGlobalFind from "../presentation/SpaceGlobalFind.vue";
 import type { SearchCategory } from "../search-category";
-import type { KnowledgeSearchItem, SearchScope, UnifiedSearchMatch } from "../search-match";
+import {
+  searchMatchKey,
+  type KnowledgeSearchItem,
+  type SearchScope,
+  type UnifiedSearchMatch,
+} from "../search-match";
 import type { SearchPreviewTarget } from "../search-preview-context";
 import type { SemanticEngineStatus } from "../use-semantic-search";
 
@@ -21,8 +27,12 @@ const state = vi.hoisted(() => ({
   semanticStatus: "ready" as SemanticEngineStatus,
   directMatches: [] as UnifiedSearchMatch[],
   semanticMatches: [] as KnowledgeSearchItem[],
+  highlightedKey: null as string | null,
   highlightedPreview: null as SearchPreviewTarget | null,
 }));
+
+const reactiveHighlightedPreview = shallowRef<SearchPreviewTarget | null>(null);
+const reactiveHighlightedKey = shallowRef<string | null>(null);
 
 vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
 
@@ -70,11 +80,13 @@ vi.mock("../use-unified-search", () => ({
       semanticFailed: computed(() => false),
       holdingEmptyForSemantic: computed(() => state.holdingEmptyForSemantic),
       showEmptyState: computed(() => state.showEmptyState),
-      highlightedKey: shallowRef<string | null>(null),
-      highlightedPreview: computed(() => state.highlightedPreview),
+      highlightedKey: reactiveHighlightedKey,
+      highlightedPreview: computed(() => reactiveHighlightedPreview.value ?? state.highlightedPreview),
       highlightedDefaultNode: computed(() => null),
       activePreviewHitIndex: shallowRef(0),
-      highlightMatchByKey: vi.fn<(key: string | null) => void>(),
+      highlightMatchByKey: (key: string | null) => {
+        reactiveHighlightedKey.value = key;
+      },
       stepPreviewHit: state.stepPreviewHit,
       selectMatch: state.selectMatch,
       selectDefaultNode: vi.fn<(nodeId: string) => void>(),
@@ -93,6 +105,25 @@ const sampleStructureMatch: UnifiedSearchMatch = {
   spaceId: "space-id",
   spaceTitle: "Space",
 };
+
+function makeHit(chunkId: string, nodeId: string, page: number): KnowledgeSearchItem {
+  return {
+    kind: "content",
+    matchOrigin: "lexical",
+    chunkId,
+    nodeId,
+    nodeKind: "file",
+    nodeTitle: `Spec-${nodeId}.pdf`,
+    chunkKind: "page",
+    sourceRevision: "rev-1",
+    locator: { sourceRevision: "rev-1", location: { kind: "pdf", page } },
+    snippet: `Match ‹${chunkId}›`,
+    text: `Match ${chunkId}`,
+    score: 1,
+    spaceId: "space-id",
+    spaceTitle: "Space",
+  };
+}
 
 function mountGlobalFind() {
   wrapper = mount(SpaceGlobalFind, {
@@ -116,7 +147,10 @@ afterEach(() => {
   state.semanticStatus = "ready";
   state.directMatches = [];
   state.semanticMatches = [];
+  state.highlightedKey = null;
   state.highlightedPreview = null;
+  reactiveHighlightedKey.value = null;
+  reactiveHighlightedPreview.value = null;
 });
 
 describe("SpaceGlobalFind", () => {
@@ -180,30 +214,13 @@ describe("SpaceGlobalFind", () => {
     expect(state.enableSemantic).toHaveBeenCalledTimes(2);
   });
 
-  it("renders multi-hit stepping controls in the preview for repeated hits in one document", async () => {
-    const hitA: KnowledgeSearchItem = {
-      kind: "content",
-      matchOrigin: "lexical",
-      chunkId: "chunk-1",
-      nodeId: "pdf-1",
-      nodeKind: "file",
-      nodeTitle: "Spec.pdf",
-      chunkKind: "page",
-      sourceRevision: "rev-1",
-      locator: { sourceRevision: "rev-1", location: { kind: "pdf", page: 2 } },
-      snippet: "First ‹match›",
-      text: "First match",
-      score: 1,
-      spaceId: "space-id",
-      spaceTitle: "Space",
-    };
-    const hitB: KnowledgeSearchItem = {
-      ...hitA,
-      chunkId: "chunk-2",
-      locator: { sourceRevision: "rev-1", location: { kind: "pdf", page: 7 } },
-    };
-    state.directMatches = [hitA, hitB];
-    state.highlightedPreview = {
+  it("pins multi-hit stepping controls in the fixed preview action bar and resets scroll when switching targets", async () => {
+    const hitA = makeHit("chunk-1", "pdf-1", 2);
+    const hitB = makeHit("chunk-2", "pdf-1", 7);
+    const hitOther = makeHit("chunk-3", "pdf-2", 1);
+    state.directMatches = [hitA, hitB, hitOther];
+    reactiveHighlightedKey.value = searchMatchKey(hitA);
+    reactiveHighlightedPreview.value = {
       match: hitA,
       siblingHits: [hitA, hitB],
       nodePreview: null,
@@ -211,8 +228,42 @@ describe("SpaceGlobalFind", () => {
     };
 
     const mounted = mountGlobalFind();
-    expect(mounted.find("[data-testid='search-preview-hit-stepper']").exists()).toBe(true);
+    const actionBar = mounted.get("[data-testid='search-preview-action-bar']");
+    const scrollBox = mounted.get("[data-testid='search-preview-scroll']");
+    expect(actionBar.find("[data-testid='search-preview-hit-stepper']").exists()).toBe(true);
+    expect(scrollBox.find("[data-testid='search-preview-hit-stepper']").exists()).toBe(false);
+
     await mounted.get("[data-testid='search-preview-next-hit']").trigger("click");
     expect(state.stepPreviewHit).toHaveBeenCalledExactlyOnceWith(1);
+
+    scrollBox.element.scrollTop = 180;
+    reactiveHighlightedPreview.value = {
+      match: hitOther,
+      siblingHits: [hitOther],
+      nodePreview: null,
+      structurePreview: null,
+    };
+    await nextTick();
+    expect(scrollBox.element.scrollTop).toBe(0);
+  });
+
+  it("keeps strictly one active row highlighted across item transitions", async () => {
+    const hitA = makeHit("chunk-1", "pdf-1", 1);
+    const hitB = makeHit("chunk-2", "pdf-2", 1);
+    state.directMatches = [hitA, hitB];
+    reactiveHighlightedKey.value = searchMatchKey(hitA);
+
+    const mounted = mountGlobalFind();
+    expect(mounted.findAll("[data-active='true']")).toHaveLength(1);
+    reactiveHighlightedKey.value = searchMatchKey(hitB);
+    await nextTick();
+    expect(mounted.findAll("[data-active='true']")).toHaveLength(1);
+  });
+
+  it("strips raw markdown asset URLs, heading hashes, and table dividers while keeping highlight spans", () => {
+    const raw =
+      "## 二、云朵棉花糖 ![月亮小船](asset://localhost/%2FUsers%2Fzand%2Fimg.png) | 段落 | 怎么读 | | --- | --- | ‹船›刚离开";
+    expect(sanitizeSearchText(raw)).toBe("二、云朵棉花糖 月亮小船 · 段落 · 怎么读 · ‹船›刚离开");
+    expect(highlightedSnippet(raw).some((part) => part.match && part.text === "船")).toBe(true);
   });
 });
