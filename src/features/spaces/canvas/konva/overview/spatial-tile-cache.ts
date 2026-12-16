@@ -10,7 +10,11 @@ import {
   type OverviewTileNode,
   type TileOverviewBucket,
 } from "./spatial-tile-buckets";
-import { prepareScratchLayer, rasterizeOverviewTile, resolveTilePixelEdge } from "./spatial-tile-rasterizer";
+import {
+  prepareScratchLayer,
+  rasterizeOverviewTile,
+  resolveTilePixelEdge,
+} from "./spatial-tile-rasterizer";
 
 const MAX_CACHED_TILES = 36;
 
@@ -186,7 +190,6 @@ export class SpatialOverviewTileCache {
     const activeKeys = new Set(buckets.keys());
     const fallbackKeys = new Set<string>();
     const { uncreated, dirtyExisting, orderedResult } = this.classifyBuckets(buckets, pixelEdge);
-    this.evictOverflow(activeKeys);
 
     const budget = { used: 0, max: maxBakes, pending: false };
     for (const item of uncreated) {

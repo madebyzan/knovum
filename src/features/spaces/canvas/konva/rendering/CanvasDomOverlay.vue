@@ -152,6 +152,29 @@ watch(
   { flush: "sync" },
 );
 
+watch(
+  visibleNodes,
+  () => {
+    const drag = props.dragTranslation;
+    const worldEl = world.value;
+    if (!drag || drag.nodeIds.size === 0 || !worldEl) return;
+    for (const [nodeId, el] of draggedElements) {
+      if (!el.isConnected) draggedElements.delete(nodeId);
+    }
+    for (const nodeId of drag.nodeIds) {
+      let el = draggedElements.get(nodeId);
+      if (!el) {
+        el = worldEl.querySelector<HTMLElement>(`[data-canvas-node-id="${CSS.escape(nodeId)}"]`) ?? undefined;
+        if (!el) continue;
+        el.style.willChange = "transform";
+        draggedElements.set(nodeId, el);
+      }
+      applyDraggedTransform(nodeId, el, drag.dx, drag.dy);
+    }
+  },
+  { flush: "post" },
+);
+
 onScopeDispose(clearDraggedElements);
 
 useCameraStyle(

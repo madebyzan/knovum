@@ -52,6 +52,7 @@ export function useStructureDragAutoPan(options: StructureDragAutoPanOptions) {
   function cancel() {
     autoPan.stop();
     active = false;
+    options.gestures.cancel();
   }
 
   return { beginNodePointer, beginStructurePointer, cancel, end, movePointer };

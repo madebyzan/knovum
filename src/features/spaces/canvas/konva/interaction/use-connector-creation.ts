@@ -1,5 +1,5 @@
 import type Konva from "konva";
-import { computed, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
+import { computed, onScopeDispose, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasHostEvents } from "../../core/contracts/canvas-editor";
 import { canvasPointFromScreen } from "../../core/viewport-math";
@@ -61,12 +61,26 @@ export function useConnectorCreation(options: ConnectorCreationOptions) {
     options.pointer.pointerUp(event.evt);
   }
 
+  function detachGlobalRelease() {
+    globalThis.removeEventListener("pointerup", cancel);
+    globalThis.removeEventListener("pointercancel", cancel);
+    globalThis.removeEventListener("blur", cancel);
+  }
+
+  function attachGlobalRelease() {
+    globalThis.addEventListener("pointerup", cancel);
+    globalThis.addEventListener("pointercancel", cancel);
+    globalThis.addEventListener("blur", cancel);
+  }
+
   function cancel() {
+    detachGlobalRelease();
     autoPan.stop();
     controller.cancel();
   }
 
   function finish(point: { x: number; y: number }) {
+    detachGlobalRelease();
     autoPan.stop();
     const connector = controller.finish(point);
     if (connector) {
@@ -74,9 +88,13 @@ export function useConnectorCreation(options: ConnectorCreationOptions) {
     }
   }
 
+  onScopeDispose(detachGlobalRelease);
+
   return {
-    begin: (nodeId: string, side: Parameters<ConnectorGestureController["begin"]>[1]) =>
-      controller.begin(nodeId, side),
+    begin: (nodeId: string, side: Parameters<ConnectorGestureController["begin"]>[1]) => {
+      controller.begin(nodeId, side);
+      attachGlobalRelease();
+    },
     cancel,
     draft,
     pointerMove,

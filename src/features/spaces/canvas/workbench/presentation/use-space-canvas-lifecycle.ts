@@ -1,4 +1,4 @@
-import { onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
+import { nextTick, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { CanvasExchangePort } from "../../../canvas-exchange/canvas-exchange-port";
@@ -82,12 +82,11 @@ export function useSpaceCanvasLifecycle(options: SpaceCanvasLifecycleOptions) {
     (nextSpaceId) => {
       tools.resetTool();
       error.value = undefined;
-      observedSpaceId = nextSpaceId;
-      if (activeEditor) {
-        observeEditorOverview(activeEditor);
+      void nextTick(() => {
+        if (!activeEditor || toValue(options.spaceId) !== nextSpaceId) return;
         options.contentLayout.sync();
         options.navigation.consumePending();
-      }
+      });
     },
     { flush: "sync" },
   );

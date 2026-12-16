@@ -87,12 +87,20 @@ function unionFrameBounds(frames: readonly CanvasNodeFrame[]) {
 
 const multiSelectionBox = computed(() => {
   if (!isMultiSelection.value) return undefined;
-  const bounds = unionFrameBounds(props.selectedFrames);
-  const dx = props.dragTranslation?.dx ?? 0;
-  const dy = props.dragTranslation?.dy ?? 0;
+  const drag = props.dragTranslation;
+  const frames =
+    drag && (drag.dx !== 0 || drag.dy !== 0)
+      ? props.selectedFrames.map((frame, index) => {
+          const nodeId = props.policy.nodeIds[index];
+          return nodeId && drag.nodeIds.has(nodeId)
+            ? { ...frame, x: frame.x + drag.dx, y: frame.y + drag.dy }
+            : frame;
+        })
+      : props.selectedFrames;
+  const bounds = unionFrameBounds(frames);
   return {
-    x: bounds.left + dx,
-    y: bounds.top + dy,
+    x: bounds.left,
+    y: bounds.top,
     width: Math.max(0, bounds.right - bounds.left),
     height: Math.max(0, bounds.bottom - bounds.top),
   };
