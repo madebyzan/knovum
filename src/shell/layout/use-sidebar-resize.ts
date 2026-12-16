@@ -24,13 +24,13 @@ interface SidebarResizeOptions {
   /** A leading sidebar grows as the pointer moves right, a trailing one as it moves left. */
   edge: "leading" | "trailing";
   geometry: SidebarResizeGeometry;
-  defaultWidthPx?: number;
+  defaultWidthPx?: number | undefined;
   width(): number;
   onResize(value: number): void;
   onCommit(): void;
-  onCollapse?(): void;
-  onDraggingChange?(dragging: boolean): void;
-  onOvershootChange?(offsetPx: number, progress: number): void;
+  onCollapse?: (() => void) | undefined;
+  onDraggingChange?: ((dragging: boolean) => void) | undefined;
+  onOvershootChange?: ((offsetPx: number, progress: number) => void) | undefined;
 }
 
 const KEYBOARD_STEP = 16;

@@ -87,7 +87,7 @@ export function getSharedPdfWorker(
   pdfjs: LoadedPdfJs["pdfjs"],
 ): InstanceType<LoadedPdfJs["pdfjs"]["PDFWorker"]> {
   if (!sharedWorker || sharedWorker.destroyed) {
-    sharedWorker = new pdfjs.PDFWorker({ name: "knovum-pdf-worker" });
+    sharedWorker = new pdfjs.PDFWorker();
   }
   return sharedWorker;
 }

@@ -46,7 +46,6 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     findController,
     removePageBorders: true,
     maxCanvasPixels: PDF_MAX_CANVAS_PIXELS,
-    enableHWA: true,
     annotationMode: pdfjs.AnnotationMode.ENABLE,
     annotationEditorMode: pdfjs.AnnotationEditorType.NONE,
   });

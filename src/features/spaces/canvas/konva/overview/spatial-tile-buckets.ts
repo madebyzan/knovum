@@ -135,8 +135,8 @@ export function buildVisibleSceneTileBuckets(params: {
   visibleNodes: readonly CanvasSceneNode[];
   tileIndex: ReadonlyMap<string, WorldTileBucket>;
   excludedIds: ReadonlySet<string>;
-  placeholder?: boolean;
-  domRequiredIds?: ReadonlySet<string>;
+  placeholder?: boolean | undefined;
+  domRequiredIds?: ReadonlySet<string> | undefined;
   focusIds: ReadonlySet<string>;
   selectedIds: ReadonlySet<string>;
   activeIds: Set<string>;

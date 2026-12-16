@@ -2,10 +2,10 @@ import { imageEditOf, isIdentityImageEdit } from "../../../model/media/image-edi
 import type {
   SpaceFilePayload,
   SpaceImagePayload,
+  SpaceNodePayload,
   SpaceVideoPayload,
   SpaceWebsitePayload,
 } from "../../../model/nodes/node-payload";
-import { nodePayloadWork } from "../../host/presentation/nodes/canvas-node-work";
 import type { CanvasSceneNode } from "./canvas-scene";
 
 /**
@@ -43,7 +43,17 @@ function isPassiveFile(data: SpaceFilePayload): boolean {
 }
 
 function isPassiveWebsite(data: SpaceWebsitePayload): boolean {
-  return Boolean(data.previewImagePath) && data.metadataState !== "loading" && !isBespokeWebsiteUrl(data.url);
+  return (
+    Boolean(data.previewImagePath) &&
+    data.metadataState !== "loading" &&
+    !isBespokeWebsiteUrl(data.url)
+  );
+}
+
+function hasPayloadWork(data: SpaceNodePayload): boolean {
+  if ("processingState" in data) return Boolean(data.processingState);
+  if (data.kind === "website") return data.metadataState === "loading" || data.metadataState === "failed";
+  return false;
 }
 
 export function isCanvasRenderedPassiveNode(
@@ -52,7 +62,7 @@ export function isCanvasRenderedPassiveNode(
 ): boolean {
   if (domRequiredIds?.has(sceneNode.node.id)) return false;
   const { data } = sceneNode.node;
-  if (nodePayloadWork(data) !== undefined) return false;
+  if (hasPayloadWork(data)) return false;
   switch (data.kind) {
     case "image":
       return isPassiveImage(data);

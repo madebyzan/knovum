@@ -235,7 +235,7 @@ const surfacePropBuilders: Record<ReadingSurfaceKey, () => Record<string, unknow
     viewState: props.viewState,
     onSurfaceSelection: (state: SurfaceSelectionState | undefined) => emit("surfaceSelection", state),
   }),
-  text: () => ({
+  document: () => ({
     node: props.node,
     chunks: props.chunks,
     loading: props.loading,

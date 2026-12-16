@@ -80,7 +80,7 @@ export function createOverviewBitmapRegistry(options: { isPanning(): boolean; on
     nodeId: string,
     source: string,
     maxEdge: number,
-  ): { entry?: RetainedOverviewBitmap; settled: boolean; bitmap?: ImageBitmap } {
+  ): { entry?: RetainedOverviewBitmap | undefined; settled: boolean; bitmap?: ImageBitmap | undefined } {
     const existing = byNodeId.get(nodeId);
     if (!existing) return { settled: false };
     if (existing.source !== source) {

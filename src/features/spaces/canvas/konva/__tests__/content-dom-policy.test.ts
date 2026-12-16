@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { defaultImageEdit } from "../../../model/media/image-edit";
 import type {
   SpaceAudioPayload,
   SpaceFilePayload,
@@ -19,7 +20,6 @@ function imagePayload(overrides: Partial<SpaceImagePayload> = {}): SpaceImagePay
     assetPath: "assets/poster.png",
     previewPath: "previews/poster.webp",
     fileName: "poster.png",
-    mimeType: "image/png",
     byteSize: 1024,
     sourceRevision: "rev-1",
     ...overrides,
@@ -131,11 +131,9 @@ describe("content-dom-policy", () => {
     const cropped = projectSingle(
       createSpaceNode(
         imagePayload({
-          edit: {
+          imageEdit: {
+            ...defaultImageEdit(),
             crop: { x: 0.1, y: 0, width: 0.8, height: 1 },
-            rotation: 0,
-            flipHorizontal: false,
-            flipVertical: false,
           },
         }),
         { x: 0, y: 0 },
@@ -151,10 +149,10 @@ describe("content-dom-policy", () => {
           comments: [
             {
               id: "c1",
+              x: 0.5,
+              y: 0.5,
               text: "Note",
               createdAt: 1,
-              updatedAt: 1,
-              mark: { kind: "point", x: 0.5, y: 0.5 },
             },
           ],
         }),
@@ -164,9 +162,7 @@ describe("content-dom-policy", () => {
     );
     expect(isCanvasRenderedPassiveNode(commented)).toBe(false);
 
-    const textNode = projectSingle(
-      createSpaceNode(createSpaceTextPayload("Hello"), { x: 0, y: 0 }, "text-1"),
-    );
+    const textNode = projectSingle(createSpaceNode(createSpaceTextPayload("Hello"), { x: 0, y: 0 }, "text-1"));
     expect(isCanvasRenderedPassiveNode(textNode)).toBe(false);
     expect(requiresDomContent(textNode, new Set())).toBe(true);
   });

@@ -88,7 +88,7 @@ function buildOverviewDrawing(
 function syncOverviewNodeGroup(
   pool: OverviewGroupPool,
   drawing: OverviewDrawing,
-  image: HTMLImageElement | undefined,
+  image: ImageBitmap | undefined,
   opacity: number,
 ): Konva.Group {
   const { frame } = drawing.sceneNode.layout;

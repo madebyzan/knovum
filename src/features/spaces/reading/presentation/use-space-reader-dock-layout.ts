@@ -1,5 +1,14 @@
 import { useElementSize } from "@vueuse/core";
-import { computed, inject, onScopeDispose, shallowRef, type MaybeRefOrGetter, type Ref, watch } from "vue";
+import {
+  computed,
+  inject,
+  onScopeDispose,
+  shallowRef,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+  type Ref,
+} from "vue";
 
 import { workspaceLayoutMotionKey } from "../../../../shared/contracts/workspace-layout-motion";
 import {
@@ -46,29 +55,15 @@ export function useSpaceReaderDockLayout(options: SpaceReaderDockLayoutOptions) 
   const readerMounted = computed(() => readerHostMounted.value || Boolean(store.readingTarget));
   const readerActive = computed(
     () =>
-      Boolean(
-        typeof options.workspaceVisible === "function"
-          ? options.workspaceVisible()
-          : options.workspaceVisible.value,
-      ) &&
-      Boolean(store.readingTarget) &&
-      store.workbench.canvas,
+      Boolean(toValue(options.workspaceVisible)) && Boolean(store.readingTarget) && store.workbench.canvas,
   );
   const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
   const referenceActive = computed(() => readerActive.value && Boolean(store.referenceTarget));
   const readerMinWidth = computed(() =>
-    readerFocused.value
-      ? 100
-      : referenceActive.value
-        ? SOURCE_READER_SPLIT_WIDTH_MIN
-        : SOURCE_READER_WIDTH_MIN,
+    readerFocused.value ? 100 : referenceActive.value ? SOURCE_READER_SPLIT_WIDTH_MIN : SOURCE_READER_WIDTH_MIN,
   );
   const readerMaxWidth = computed(() =>
-    readerFocused.value
-      ? 100
-      : referenceActive.value
-        ? SOURCE_READER_SPLIT_WIDTH_MAX
-        : SOURCE_READER_WIDTH_MAX,
+    readerFocused.value ? 100 : referenceActive.value ? SOURCE_READER_SPLIT_WIDTH_MAX : SOURCE_READER_WIDTH_MAX,
   );
   const readerTargetWidth = computed(() =>
     readerFocused.value
@@ -118,9 +113,7 @@ export function useSpaceReaderDockLayout(options: SpaceReaderDockLayoutOptions) 
       !store.loading &&
       store.surface.kind !== "library",
   );
-  const canvasLeftInsetPx = computed(() =>
-    readerActive.value && !readerFocused.value ? readerInsetPx.value : 0,
-  );
+  const canvasLeftInsetPx = computed(() => (readerActive.value && !readerFocused.value ? readerInsetPx.value : 0));
   const canvasClipStyle = computed(() => {
     const inset = canvasLeftInsetPx.value;
     if (inset <= 24) return undefined;
