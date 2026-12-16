@@ -23,6 +23,7 @@ import SpaceReferenceReader from "./SpaceReferenceReader.vue";
 import SpaceSourceReaderHeader from "./SpaceSourceReaderHeader.vue";
 import SpaceSourceReaderSurface from "./SpaceSourceReaderSurface.vue";
 import { useReaderPrimaryInteractions } from "./use-reader-primary-interactions";
+import { useReaderSurfaceSuspension } from "./use-reader-surface-suspension";
 import { useSourceReaderState } from "./use-source-reader-state";
 
 const props = withDefaults(
@@ -66,6 +67,11 @@ const reader = useSourceReaderState({
   onStepHistory: (delta) => emit("stepHistory", delta),
   onJumpHistory: (index) => emit("jumpHistory", index),
   onCaptureViewState: (viewState) => emit("captureViewState", viewState),
+});
+
+const { surfaceMounted } = useReaderSurfaceSuspension({
+  active: () => props.active,
+  onBeforeSuspend: () => reader.captureViewState(),
 });
 
 const isSplitWide = computed(
@@ -161,7 +167,7 @@ const interactions = useReaderPrimaryInteractions({
             @copy="interactions.copyPassage"
           />
           <div
-            v-if="reader.readerKind.value && reader.readMounted.value"
+            v-if="reader.readerKind.value && reader.readMounted.value && surfaceMounted"
             class="absolute inset-0 isolate z-0 flex flex-col overflow-hidden"
           >
             <SpaceSourceReaderSurface
@@ -203,6 +209,7 @@ const interactions = useReaderPrimaryInteractions({
           @resize="reader.store.setReferenceWidth"
         >
           <SpaceReferenceReader
+            :active="active"
             :primary-title="reader.sourceNode.value.data.title"
             @focus-primary-from-loop="reader.focusPrimaryFromLoop"
             @promote-to-primary="reader.promoteReference"
@@ -215,6 +222,7 @@ const interactions = useReaderPrimaryInteractions({
     <div v-if="reader.hasReference.value && !isSplitWide" class="absolute inset-0 z-30 flex min-h-0 flex-col">
       <SpaceReferenceReader
         overlay
+        :active="active"
         :primary-title="reader.sourceNode.value.data.title"
         @focus-primary-from-loop="reader.focusPrimaryFromLoop"
         @promote-to-primary="reader.promoteReference"

@@ -18,14 +18,16 @@ import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import SpaceReaderInfoSurface from "./SpaceReaderInfoSurface.vue";
 import SpaceReferenceBreadcrumb from "./SpaceReferenceBreadcrumb.vue";
 import SpaceSourceReaderSurface from "./SpaceSourceReaderSurface.vue";
+import { useReaderSurfaceSuspension } from "./use-reader-surface-suspension";
 import { useReferenceReaderState } from "./use-reference-reader-state";
 
 const props = withDefaults(
   defineProps<{
+    active?: boolean;
     overlay?: boolean;
     primaryTitle?: string | undefined;
   }>(),
-  { overlay: false },
+  { active: true, overlay: false },
 );
 
 const emit = defineEmits<{
@@ -40,6 +42,11 @@ const reference = useReferenceReaderState({
   readerRoot,
   onPromoteToPrimary: () => emit("promoteToPrimary"),
   onClose: () => emit("close"),
+});
+
+const { surfaceMounted } = useReaderSurfaceSuspension({
+  active: () => props.active,
+  onBeforeSuspend: () => reference.captureViewState(),
 });
 </script>
 
@@ -200,7 +207,7 @@ const reference = useReferenceReaderState({
 
     <div class="relative min-h-0 flex-1 overflow-hidden select-text">
       <SpaceSourceReaderSurface
-        v-if="reference.sourceNode.value && reference.readerKind.value"
+        v-if="reference.sourceNode.value && reference.readerKind.value && surfaceMounted"
         :node="reference.sourceNode.value"
         :kind="reference.readerKind.value"
         :chunks="reference.readingChunks.chunks.value"
@@ -212,11 +219,12 @@ const reference = useReferenceReaderState({
         :quote="reference.targetQuote.value"
         :view-state="reference.target.value.viewState"
         :autoplay="false"
-        :visible="true"
+        :active="active"
+        :visible="active"
       />
-      <SpaceReaderInfoSurface v-else-if="reference.sourceNode.value" :node="reference.sourceNode.value" />
+      <SpaceReaderInfoSurface v-else-if="reference.sourceNode.value && !reference.readerKind.value" :node="reference.sourceNode.value" />
       <div
-        v-else
+        v-else-if="!reference.sourceNode.value"
         data-reference-unavailable
         class="flex h-full flex-col items-center justify-center gap-3 px-6 text-center select-none"
       >

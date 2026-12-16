@@ -33,19 +33,16 @@ export interface PdfLifecycleOptions {
   onAnnotationLayerRendered?: (page: number) => void;
 }
 
-/**
- * Grace window before releasing PDFViewer Canvas2D bitmaps when a tab becomes inactive.
- * Brief tab flips reuse the live viewer; sustained tab switches release 100% of WKWebView
- * PDF Canvas memory while `pdf-document-cache` retains the parsed `PDFDocumentProxy` for <5ms restore.
- */
-const INACTIVE_VIEWER_TEARDOWN_MS = 150;
-
 function nextPaintFrame(): Promise<void> {
   if (typeof requestAnimationFrame !== "function") return Promise.resolve();
   return new Promise((resolve) => requestAnimationFrame(() => resolve()));
 }
 
-/** Owns the pdf.js session lifecycle, area cropping, and view/outline/search state. */
+/**
+ * Owns the pdf.js session lifecycle, area cropping, and view/outline/search state.
+ * Inactive tab teardown is handled uniformly for all reading surfaces by `useReaderSurfaceSuspension`
+ * in `SpaceSourceReader` / `SpaceReferenceReader`, while `pdf-document-cache` preserves parsed documents.
+ */
 export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   const { t } = useI18n();
   const store = useSpaceStore();
@@ -58,19 +55,8 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   const outlineBookmarks = shallowRef<readonly PdfBookmark[]>([]);
   const findMatches = shallowRef<PdfSearchMatches>({ current: 0, total: 0 });
   let activeToken = 0;
-  let inactiveTeardownTimer: ReturnType<typeof setTimeout> | undefined;
-  let savedInactiveViewState: PdfReaderViewState | undefined;
-  let suspendedForInactive = false;
-
-  function cancelInactiveTeardown() {
-    if (inactiveTeardownTimer !== undefined) {
-      clearTimeout(inactiveTeardownTimer);
-      inactiveTeardownTimer = undefined;
-    }
-  }
 
   async function closeSession() {
-    cancelInactiveTeardown();
     const active = session.value;
     session.value = undefined;
     if (active) await active.close();
@@ -93,32 +79,17 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     return undefined;
   }
 
-  async function start(
-    containerEl: HTMLDivElement,
-    viewerEl: HTMLDivElement,
-    path: string,
-    overrideViewState?: PdfReaderViewState,
-  ) {
-    cancelInactiveTeardown();
-    suspendedForInactive = false;
+  async function start(containerEl: HTMLDivElement, viewerEl: HTMLDivElement, path: string) {
     const token = ++activeToken;
     await closeSession();
     if (token !== activeToken) return;
-    if (!(options.getActive?.() ?? true)) {
-      suspendedForInactive = true;
-      return;
-    }
     pageCount.value = 0;
     failure.value = undefined;
     outlineBookmarks.value = [];
     // Yield one frame so the Reader Dock slide-in transition and skeleton paint immediately at 60/120fps.
     await nextPaintFrame();
     if (token !== activeToken) return;
-    if (!(options.getActive?.() ?? true)) {
-      suspendedForInactive = true;
-      return;
-    }
-    const initialViewState = overrideViewState ?? options.getViewState?.();
+    const initialViewState = options.getViewState?.();
     try {
       const opened = await openPdfReader({
         container: containerEl,
@@ -184,36 +155,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   watch(
     () => options.getActive?.() ?? true,
     (active) => {
-      if (!active) {
-        session.value?.setActive(false);
-        const captured = session.value?.captureViewState();
-        if (captured) savedInactiveViewState = captured;
-        cancelInactiveTeardown();
-        inactiveTeardownTimer = setTimeout(() => {
-          inactiveTeardownTimer = undefined;
-          if (options.getActive?.() ?? true) return;
-          if (!session.value) return;
-          savedInactiveViewState = session.value.captureViewState() ?? savedInactiveViewState;
-          suspendedForInactive = true;
-          activeToken += 1;
-          void closeSession();
-        }, INACTIVE_VIEWER_TEARDOWN_MS);
-        return;
-      }
-
-      cancelInactiveTeardown();
-      if (session.value) {
-        session.value.setActive(true);
-        return;
-      }
-      const containerEl = toValue(options.container);
-      const viewerEl = toValue(options.viewer);
-      const path = options.getPath();
-      if (containerEl && viewerEl && path && suspendedForInactive) {
-        const restoreState = savedInactiveViewState;
-        savedInactiveViewState = undefined;
-        void start(containerEl, viewerEl, path, restoreState);
-      }
+      session.value?.setActive(active);
     },
     { flush: "sync" },
   );
@@ -221,13 +163,8 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   watch(
     [() => toValue(options.container), () => toValue(options.viewer), options.getPath],
     ([containerEl, viewerEl, path]) => {
-      savedInactiveViewState = undefined;
       if (containerEl && viewerEl && path) {
         currentPage.value = options.getViewState?.()?.page ?? options.getInitialPage() ?? 1;
-        if (!(options.getActive?.() ?? true)) {
-          suspendedForInactive = true;
-          return;
-        }
         void start(containerEl, viewerEl, path);
       } else if (session.value) {
         void closeSession();
@@ -256,7 +193,6 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   );
 
   onBeforeUnmount(() => {
-    cancelInactiveTeardown();
     activeToken += 1;
     void closeSession();
   });

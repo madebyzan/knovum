@@ -195,6 +195,7 @@ export function useSourceReaderState(options: SourceReaderStateOptions) {
     inspectorSheetOpen,
     canBack,
     canForward,
+    captureViewState,
     close,
     stepHistory,
     jumpDocumentHistory,

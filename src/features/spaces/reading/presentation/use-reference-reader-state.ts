@@ -167,6 +167,7 @@ export function useReferenceReaderState(callbacks: ReferenceReaderCallbacks) {
     canForward,
     loopLocation,
     readingChunks,
+    captureViewState,
     stepHistory,
     jumpHistory,
     promoteToPrimary,
