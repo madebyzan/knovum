@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { ChevronDown, Plus } from "@lucide/vue";
-import { useResizeObserver } from "@vueuse/core";
 import { isString } from "es-toolkit";
 import { storeToRefs } from "pinia";
 import { TabsList, TabsRoot } from "reka-ui";
-import { computed, nextTick, onMounted, shallowRef, useTemplateRef, watch, watchEffect } from "vue";
+import { computed, nextTick, useTemplateRef, watch, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { toast } from "vue-sonner";
@@ -15,6 +14,7 @@ import { formatErrorDiagnostic, getErrorMessage } from "../../../../foundation/e
 import { isApplicationLeaveCancelled } from "../../../../shared/contracts/application-leave";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
+import { useHorizontalEdgeFade } from "../../../../shared/ui/use-horizontal-edge-fade";
 import { useSpaceStore } from "../../session/space-store";
 import SpaceLibraryToolbar from "./library/SpaceLibraryToolbar.vue";
 import SpaceWorkbenchTab from "./SpaceWorkbenchTab.vue";
@@ -27,32 +27,7 @@ const { activeTabId, pendingTabId, closedTabs, permanentTabId, surface } = store
 const { locale, t } = useI18n();
 const tabViews = useWorkbenchTabViews();
 const tabsViewport = useTemplateRef<HTMLDivElement>("tabsViewport");
-const canScrollLeft = shallowRef(false);
-const canScrollRight = shallowRef(false);
-
-function syncTabScrollEdges() {
-  const el = tabsViewport.value;
-  if (!el) {
-    canScrollLeft.value = false;
-    canScrollRight.value = false;
-    return;
-  }
-  canScrollLeft.value = el.scrollLeft > 2;
-  canScrollRight.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
-}
-
-useResizeObserver(tabsViewport, syncTabScrollEdges);
-
-onMounted(() => {
-  void nextTick(syncTabScrollEdges);
-});
-
-const tabEdgeMaskClass = computed(() => {
-  if (canScrollLeft.value && canScrollRight.value) return "tabs-fade-both";
-  if (canScrollLeft.value) return "tabs-fade-left";
-  if (canScrollRight.value) return "tabs-fade-right";
-  return "";
-});
+const { maskStyle: tabEdgeMaskStyle, sync: syncTabScrollEdges } = useHorizontalEdgeFade(tabsViewport);
 
 const overflowTabItems = computed(() =>
   tabViews.value.map((view) => ({
@@ -143,7 +118,7 @@ watchEffect(() => {
       <div
         ref="tabsViewport"
         class="flex max-w-full min-w-0 scrollbar-none items-center overflow-x-auto py-1 [&::-webkit-scrollbar]:hidden"
-        :class="tabEdgeMaskClass"
+        :style="tabEdgeMaskStyle"
         @scroll.passive="syncTabScrollEdges"
       >
         <TabsList :aria-label="t('spaces.space.tabs.label')" class="flex min-w-0 items-center gap-1">
@@ -171,32 +146,3 @@ watchEffect(() => {
     </TabsRoot>
   </div>
 </template>
-
-<style scoped>
-.tabs-fade-left {
-  mask-image: linear-gradient(to right, transparent 0, black 24px, black 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0, black 24px, black 100%);
-}
-
-.tabs-fade-right {
-  mask-image: linear-gradient(to right, black 0, black calc(100% - 24px), transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, black 0, black calc(100% - 24px), transparent 100%);
-}
-
-.tabs-fade-both {
-  mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    black 24px,
-    black calc(100% - 24px),
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    black 24px,
-    black calc(100% - 24px),
-    transparent 100%
-  );
-}
-</style>

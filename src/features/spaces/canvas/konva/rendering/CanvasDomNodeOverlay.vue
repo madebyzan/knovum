@@ -11,7 +11,6 @@ const props = defineProps<{
   interactive: boolean;
   sceneNode: CanvasSceneNode;
   layoutPreviewByNodeId: ReadonlyMap<string, CanvasNodeLayoutV1>;
-  dragOffset?: { x: number; y: number } | undefined;
   selected: boolean;
   opacity: number;
   /** Outputs derived from this node; selecting it draws their lineage instead. */
@@ -24,18 +23,14 @@ const effectiveLayout = computed(
 );
 const effectiveFrame = computed(() => effectiveLayout.value.frame);
 const style = computed(() => {
-  const x = effectiveFrame.value.x + (props.dragOffset?.x ?? 0);
-  const y = effectiveFrame.value.y + (props.dragOffset?.y ?? 0);
+  const { x, y, width, height, rotation } = effectiveFrame.value;
   const translate = `translate(${x}px, ${y}px)`;
   return {
-    width: `${effectiveFrame.value.width}px`,
-    height: `${effectiveFrame.value.height}px`,
+    width: `${width}px`,
+    height: `${height}px`,
     zIndex: props.sceneNode.paintOrder,
     opacity: props.opacity,
-    transform:
-      effectiveFrame.value.rotation === 0
-        ? translate
-        : `${translate} rotate(${effectiveFrame.value.rotation}deg)`,
+    transform: rotation === 0 ? translate : `${translate} rotate(${rotation}deg)`,
     transformOrigin: "top left",
   };
 });

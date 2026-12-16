@@ -29,6 +29,15 @@ interface InternalPdfPageView {
   cancelRendering?: () => void;
 }
 
+interface InternalPdfRenderingQueue {
+  renderHighestPriority?: (currentlyVisiblePages?: unknown) => boolean;
+}
+
+interface InternalPdfViewer {
+  _pages?: InternalPdfPageView[];
+  renderingQueue?: InternalPdfRenderingQueue;
+}
+
 function scheduleIdle(callback: () => void): () => void {
   if (typeof requestIdleCallback === "function") {
     const id = requestIdleCallback(() => callback(), { timeout: 400 });
@@ -48,38 +57,47 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
   const eventBus = new components.EventBus();
   const linkService = new components.PDFLinkService({ eventBus });
   const findController = new components.PDFFindController({ eventBus, linkService });
-  const renderingQueue = new components.PDFRenderingQueue();
 
   let sessionActive = opening.active ?? true;
   let scrolling = false;
   let scrollIdleTimer: ReturnType<typeof setTimeout> | undefined;
   let closed = false;
 
-  const baseRenderHighestPriority = renderingQueue.renderHighestPriority.bind(renderingQueue);
-  renderingQueue.renderHighestPriority = (currentlyVisiblePages?: unknown) => {
-    // Yield the main thread & shared worker while inactive or during active high-speed scrolling.
-    if (closed || !sessionActive || scrolling) return false;
-    return baseRenderHighestPriority(currentlyVisiblePages);
-  };
-
+  // pdfjs-dist v6 creates its own internal PDFRenderingQueue when omitted from options;
+  // do not construct `components.PDFRenderingQueue` directly as it is not exported in v6.
   const viewer = new components.PDFViewer({
     container: opening.container,
     viewer: opening.viewer,
     eventBus,
     linkService,
     findController,
-    renderingQueue,
     removePageBorders: true,
     maxCanvasPixels: PDF_MAX_CANVAS_PIXELS,
     enableHWA: false,
     annotationMode: pdfjs.AnnotationMode.ENABLE,
     annotationEditorMode: pdfjs.AnnotationEditorType.NONE,
   });
-  renderingQueue.setViewer(viewer);
   linkService.setViewer(viewer);
 
+  const internalViewer = viewer as unknown as InternalPdfViewer;
+  const renderingQueue = internalViewer.renderingQueue;
+  if (renderingQueue && typeof renderingQueue.renderHighestPriority === "function") {
+    const baseRenderHighestPriority = renderingQueue.renderHighestPriority.bind(renderingQueue);
+    renderingQueue.renderHighestPriority = (currentlyVisiblePages?: unknown) => {
+      // Yield the main thread & shared worker while inactive or during active high-speed scrolling.
+      if (closed || !sessionActive || scrolling) return false;
+      return baseRenderHighestPriority(currentlyVisiblePages);
+    };
+  }
+
+  function resumeRendering() {
+    if (closed || !sessionActive) return;
+    viewer.update();
+    renderingQueue?.renderHighestPriority?.();
+  }
+
   function cancelPendingPageRenders() {
-    const pages = (viewer as unknown as { _pages?: InternalPdfPageView[] })._pages;
+    const pages = internalViewer._pages;
     if (!pages) return;
     for (const pageView of pages) {
       // RenderingStates.RUNNING === 2 in pdf.js
@@ -96,10 +114,7 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     scrollIdleTimer = setTimeout(() => {
       scrollIdleTimer = undefined;
       scrolling = false;
-      if (!closed && sessionActive) {
-        viewer.update();
-        renderingQueue.renderHighestPriority();
-      }
+      resumeRendering();
     }, SCROLL_IDLE_RENDER_DELAY_MS);
   }
 
@@ -203,9 +218,8 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
         }
         scrolling = false;
         cancelPendingPageRenders();
-      } else if (!closed) {
-        viewer.update();
-        renderingQueue.renderHighestPriority();
+      } else {
+        resumeRendering();
       }
     },
     goToPage: (page) => {

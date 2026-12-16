@@ -206,7 +206,6 @@ async function activateTargetTab(params: ActivateTabParams): Promise<boolean> {
     void flushSpaceSessionPersistence(outgoingScope).catch((error: unknown) =>
       logError(`Background Space session flush failed: ${formatErrorDiagnostic(error)}`),
     );
-    context.captureOverview();
     return commitTabActivation(params);
   }
   context.pendingTabId.value = tab.id;

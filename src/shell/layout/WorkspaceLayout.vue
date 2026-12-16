@@ -16,6 +16,8 @@ import WorkspaceRightSidebar from "./WorkspaceRightSidebar.vue";
 import WorkspaceSidebar from "./WorkspaceSidebar.vue";
 import WorkspaceSidebarSash from "./WorkspaceSidebarSash.vue";
 
+type PanelMotionPhase = "idle" | "opening" | "closing-prepare" | "closing";
+
 const props = withDefaults(
   defineProps<{
     workspace: WorkspaceDefinition;
@@ -56,16 +58,21 @@ const leadingOvershoot = shallowRef({ offsetPx: 0, progress: 0 });
 const trailingOvershoot = shallowRef({ offsetPx: 0, progress: 0 });
 
 /**
- * Pure CSS GPU transition state for leading/trailing panels:
- * - During open/close slides, `<main>` keeps constant layout width and translates on the compositor
- *   thread (`translate3d`), committing its settled `left`/`right` once when the 240ms transition ends.
- * - Zero JS rAF loops and zero per-frame Vue VNode diffs during sidebar motion.
+ * Symmetrical pure CSS GPU transition state machine for BOTH leading and trailing panels:
+ * - Opening/closing uses the exact same 4-phase lifecycle (`idle | opening | closing-prepare | closing`)
+ *   on the identical 240ms cubic-bezier(0.2, 0, 0, 1) curve with zero JS rAF ticks and zero per-frame
+ *   Vue re-renders.
+ * - `<main>` keeps constant layout width during slides so heavy Konva canvases never reflow;
+ *   on the left, `<main>` translates in lockstep with `#spaces-sidebar`; on the right, `<main>`'s
+ *   trailing header controls and tab strip clip translate in 1:1 lockstep with `#spaces-right-sidebar`
+ *   so neither side ever snaps or jumps at frame 0 or frame N.
  */
-const leadingMotion = shallowRef<"idle" | "opening" | "closing-prepare" | "closing">("idle");
-const trailingMotion = shallowRef<"idle" | "opening" | "closing">("idle");
+const leadingMotion = shallowRef<PanelMotionPhase>("idle");
+const trailingMotion = shallowRef<PanelMotionPhase>("idle");
 let leadingSettleTimer: ReturnType<typeof setTimeout> | undefined;
 let trailingSettleTimer: ReturnType<typeof setTimeout> | undefined;
-let closingRaf: number | undefined;
+let leadingClosingRaf: number | undefined;
+let trailingClosingRaf: number | undefined;
 
 const MOTION_SETTLE_MS = PANEL_MOTION.durationMs + 24;
 
@@ -83,9 +90,9 @@ function clearLeadingTimers() {
     clearTimeout(leadingSettleTimer);
     leadingSettleTimer = undefined;
   }
-  if (closingRaf !== undefined) {
-    cancelAnimationFrame(closingRaf);
-    closingRaf = undefined;
+  if (leadingClosingRaf !== undefined) {
+    cancelAnimationFrame(leadingClosingRaf);
+    leadingClosingRaf = undefined;
   }
 }
 
@@ -94,6 +101,53 @@ function clearTrailingTimers() {
     clearTimeout(trailingSettleTimer);
     trailingSettleTimer = undefined;
   }
+  if (trailingClosingRaf !== undefined) {
+    cancelAnimationFrame(trailingClosingRaf);
+    trailingClosingRaf = undefined;
+  }
+}
+
+function runPanelTransition(
+  open: boolean,
+  phase: typeof leadingMotion,
+  clearTimers: () => void,
+  setSettleTimer: (timer: ReturnType<typeof setTimeout> | undefined) => void,
+  setClosingRaf: (frame: number | undefined) => void,
+) {
+  clearTimers();
+  if (reducedMotion.value === "reduce") {
+    phase.value = "idle";
+    emitMotionState();
+    return;
+  }
+  if (open) {
+    phase.value = "opening";
+    emitMotionState();
+    setSettleTimer(
+      setTimeout(() => {
+        setSettleTimer(undefined);
+        phase.value = "idle";
+        emitMotionState();
+      }, MOTION_SETTLE_MS),
+    );
+    return;
+  }
+  // Frame 0: lock GPU offset at the outgoing docked width (0px visual jump), then glide to 0 on GPU.
+  phase.value = "closing-prepare";
+  emitMotionState();
+  setClosingRaf(
+    requestAnimationFrame(() => {
+      setClosingRaf(undefined);
+      phase.value = "closing";
+      setSettleTimer(
+        setTimeout(() => {
+          setSettleTimer(undefined);
+          phase.value = "idle";
+          emitMotionState();
+        }, MOTION_SETTLE_MS),
+      );
+    }),
+  );
 }
 
 watch(
@@ -101,34 +155,17 @@ watch(
   (pinned, prev) => {
     if (!pinned) leadingOvershoot.value = { offsetPx: 0, progress: 0 };
     if (prev === undefined || pinned === prev) return;
-    clearLeadingTimers();
-    if (reducedMotion.value === "reduce") {
-      leadingMotion.value = "idle";
-      emitMotionState();
-      return;
-    }
-    if (pinned) {
-      leadingMotion.value = "opening";
-      emitMotionState();
-      leadingSettleTimer = setTimeout(() => {
-        leadingSettleTimer = undefined;
-        leadingMotion.value = "idle";
-        emitMotionState();
-      }, MOTION_SETTLE_MS);
-    } else {
-      // Frame 0: lock `<main>` at `left: 0; translate3d(sidebarWidth)` (0px jump), then slide to 0 on GPU.
-      leadingMotion.value = "closing-prepare";
-      emitMotionState();
-      closingRaf = requestAnimationFrame(() => {
-        closingRaf = undefined;
-        leadingMotion.value = "closing";
-        leadingSettleTimer = setTimeout(() => {
-          leadingSettleTimer = undefined;
-          leadingMotion.value = "idle";
-          emitMotionState();
-        }, MOTION_SETTLE_MS);
-      });
-    }
+    runPanelTransition(
+      pinned,
+      leadingMotion,
+      clearLeadingTimers,
+      (timer) => {
+        leadingSettleTimer = timer;
+      },
+      (frame) => {
+        leadingClosingRaf = frame;
+      },
+    );
   },
 );
 
@@ -137,19 +174,17 @@ watch(
   (open, prev) => {
     if (!open) trailingOvershoot.value = { offsetPx: 0, progress: 0 };
     if (prev === undefined || open === prev) return;
-    clearTrailingTimers();
-    if (reducedMotion.value === "reduce") {
-      trailingMotion.value = "idle";
-      emitMotionState();
-      return;
-    }
-    trailingMotion.value = open ? "opening" : "closing";
-    emitMotionState();
-    trailingSettleTimer = setTimeout(() => {
-      trailingSettleTimer = undefined;
-      trailingMotion.value = "idle";
-      emitMotionState();
-    }, MOTION_SETTLE_MS);
+    runPanelTransition(
+      open,
+      trailingMotion,
+      clearTrailingTimers,
+      (timer) => {
+        trailingSettleTimer = timer;
+      },
+      (frame) => {
+        trailingClosingRaf = frame;
+      },
+    );
   },
 );
 
@@ -176,6 +211,9 @@ const effectiveTrailing = computed(() =>
 const stageTransitioning = computed(
   () => leadingMotion.value === "opening" || leadingMotion.value === "closing",
 );
+const trailingHeaderTransitioning = computed(
+  () => trailingMotion.value === "opening" || trailingMotion.value === "closing",
+);
 
 const stageStyle = computed(() => {
   const isTrailingSliding =
@@ -183,14 +221,7 @@ const stageStyle = computed(() => {
     props.edges.trailing !== (props.rightSidebarOpen ? props.rightSidebarWidth : 0);
   const right = isTrailingSliding ? "0px" : `${effectiveTrailing.value}px`;
 
-  if (leadingMotion.value === "opening") {
-    return {
-      left: "0px",
-      right,
-      transform: `translate3d(${props.sidebarWidth}px, 0, 0)`,
-    };
-  }
-  if (leadingMotion.value === "closing-prepare") {
+  if (leadingMotion.value === "opening" || leadingMotion.value === "closing-prepare") {
     return {
       left: "0px",
       right,
@@ -204,7 +235,6 @@ const stageStyle = computed(() => {
       transform: "translate3d(0px, 0, 0)",
     };
   }
-  // Support external frame-clock tests (`edges.leading` mid-flight) cleanly as well.
   const externalLeadingMidFlight = props.edges.leading !== (props.sidebarPinned ? props.sidebarWidth : 0);
   if (externalLeadingMidFlight) {
     return {
@@ -218,6 +248,30 @@ const stageStyle = computed(() => {
     right,
     transform: undefined,
   };
+});
+
+/**
+ * Keeps `<main>`'s trailing header controls and tab-strip right edge locked 1:1 to `#spaces-right-sidebar`
+ * throughout the 240ms slide without reflowing `<main>`'s Konva canvas body.
+ */
+const trailingHeaderControlsStyle = computed(() => {
+  if (trailingMotion.value === "opening" || trailingMotion.value === "closing-prepare") {
+    return { transform: `translate3d(${-props.rightSidebarWidth}px, 0, 0)` };
+  }
+  if (trailingMotion.value === "closing") {
+    return { transform: "translate3d(0px, 0, 0)" };
+  }
+  return undefined;
+});
+
+const trailingTabsClipStyle = computed(() => {
+  if (trailingMotion.value === "opening" || trailingMotion.value === "closing-prepare") {
+    return { clipPath: `inset(0 ${props.rightSidebarWidth}px 0 0)` };
+  }
+  if (trailingMotion.value === "closing") {
+    return { clipPath: "inset(0 0px 0 0)" };
+  }
+  return undefined;
 });
 
 const leadingSidebarStyle = computed(() => ({
@@ -304,7 +358,7 @@ onBeforeUnmount(() => {
       True full-height 3-column CSS-compositor shell (y=0..100%) resting on `bg-surface-chrome`:
       - Window-pinned top-left controls (`.workspace-window-controls`, z-45) stay anchored next to
         macOS traffic lights so icons NEVER slide across or overlap traffic lights.
-      - Left/right sidebars and center stage animate exclusively on GPU `translate3d` transitions
+      - Left/right sidebars and center stage animate symmetrically on GPU `translate3d` transitions
         with zero JS rAF ticks and zero per-frame Vue re-renders.
     -->
     <div
@@ -362,16 +416,22 @@ onBeforeUnmount(() => {
       >
         <div data-tauri-drag-region class="absolute inset-0" />
         <div
-          class="workspace-header-controls relative z-10 flex min-w-0 flex-1 items-center pr-2"
-          :class="
+          class="workspace-header-controls workspace-tabs-clip relative z-10 flex min-w-0 flex-1 items-center pr-2"
+          :class="[
+            trailingHeaderTransitioning && 'is-trailing-transitioning',
             sidebarPinned
               ? 'pl-2'
-              : 'pl-[calc(var(--knovum-titlebar-navigation-padding-start)+6.5rem)]'
-          "
+              : 'pl-[calc(var(--knovum-titlebar-navigation-padding-start)+6.5rem)]',
+          ]"
+          :style="trailingTabsClipStyle"
         >
           <component :is="workspace.toolbar" class="min-w-0 flex-1" />
         </div>
-        <div class="workspace-header-controls relative z-10 flex shrink-0 items-center gap-1 pr-2.5 pl-1">
+        <div
+          class="workspace-header-controls workspace-trailing-controls relative z-10 flex shrink-0 items-center gap-1 pr-2.5 pl-1"
+          :class="trailingHeaderTransitioning && 'is-trailing-transitioning'"
+          :style="trailingHeaderControlsStyle"
+        >
           <WorkspaceUpdateIndicator @open-settings="emit('open-settings', 'about')" />
           <TaskCenter :current-scope="workspace.currentScope?.value" />
           <UiIconButton

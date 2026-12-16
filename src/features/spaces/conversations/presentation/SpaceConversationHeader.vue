@@ -11,6 +11,7 @@ import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
+import { useHorizontalEdgeFade } from "../../../../shared/ui/use-horizontal-edge-fade";
 import SpaceContextHeader from "../../session/presentation/SpaceContextHeader.vue";
 import { useConversationSessionStore } from "../conversation-session-store";
 import SpaceConversationHistory from "./SpaceConversationHistory.vue";
@@ -32,6 +33,8 @@ const historyOpen = shallowRef(false);
 const renaming = shallowRef(false);
 const titleDraft = shallowRef("");
 const titleInput = useTemplateRef<InstanceType<typeof UiInput>>("titleInput");
+const tabsViewport = useTemplateRef<HTMLDivElement>("tabsViewport");
+const { maskStyle: tabEdgeMaskStyle, sync: syncTabScrollEdges } = useHorizontalEdgeFade(tabsViewport);
 
 /**
  * Lightweight conversation tabs shown inline in Column 3's topbar:
@@ -81,6 +84,19 @@ watch(selectedConversation, (conversation) => {
   renaming.value = false;
 });
 
+watch(
+  [selectedConversationId, () => visibleConversationTabs.value.length],
+  async ([conversationId]) => {
+    await nextTick();
+    if (conversationId) {
+      tabsViewport.value
+        ?.querySelector<HTMLElement>(`[data-conversation-tab-id="${CSS.escape(conversationId)}"]`)
+        ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+    syncTabScrollEdges();
+  },
+);
+
 async function saveTitle() {
   if (!renaming.value) return;
   await session.renameSelected(titleDraft.value);
@@ -104,18 +120,22 @@ async function saveTitle() {
         />
         <template v-else-if="visibleConversationTabs.length">
           <div
+            ref="tabsViewport"
             role="tablist"
             :aria-label="t('spaces.conversation.title')"
             class="flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 scrollbar-none [&::-webkit-scrollbar]:hidden"
+            :style="tabEdgeMaskStyle"
+            @scroll.passive="syncTabScrollEdges"
           >
             <button
               v-for="tab in visibleConversationTabs"
               :key="tab.id"
+              :data-conversation-tab-id="tab.id"
               type="button"
               role="tab"
               :aria-selected="tab.id === selectedConversationId"
               :title="tab.title"
-              class="flex h-7 max-w-40 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-caption transition-colors duration-150"
+              class="flex h-7 max-w-36 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-caption transition-colors duration-150"
               :class="
                 tab.id === selectedConversationId
                   ? 'bg-surface-raised font-medium text-fg-primary shadow-2xs ring-1 ring-stroke-default'

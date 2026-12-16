@@ -75,6 +75,11 @@ const previewPolicy = computed(() =>
   canvasPreviewPolicy(canvasDisplayZoomPercent(props.zoom), props.scene.nodes.length),
 );
 const visibleNodes = computed(() => sceneNodesInPaintOrder(props.scene, props.visibleNodeIds));
+const sceneNodeById = computed(() => {
+  const map = new Map<string, CanvasScene["nodes"][number]>();
+  for (const sceneNode of props.scene.nodes) map.set(sceneNode.node.id, sceneNode);
+  return map;
+});
 const highlightedNodeIds = computed(() => {
   if (!props.interactiveNodeId) return props.selectedNodeIds;
   const ids = new Set(props.selectedNodeIds);
@@ -84,10 +89,68 @@ const highlightedNodeIds = computed(() => {
 function nodeOpacity(nodeId: string) {
   return canvasFocusNodeOpacity(nodeId, props.focusNodeIds, highlightedNodeIds.value);
 }
-function dragOffsetFor(nodeId: string) {
-  const drag = props.dragTranslation;
-  return drag && drag.nodeIds.has(nodeId) ? { x: drag.dx, y: drag.dy } : undefined;
+
+/**
+ * Imperative GPU-composited drag translation for DOM nodes (websites, documents, notes, audio, video):
+ * writes `translate3d` + `will-change: transform` directly onto the actively dragged `[data-canvas-node-id]`
+ * elements in a sync watcher instead of binding `dragTranslation` into the `v-for` template.
+ * Guarantees 0 Vue VNode diffs and 0 slot/card re-renders per pointermove frame, matching Konva's
+ * image-drag fluidity while releasing GPU promotion on drop so HiDPI text stays crisp at rest.
+ */
+const draggedElements = new Map<string, HTMLElement>();
+let activeDragNodeIds: ReadonlySet<string> | undefined;
+
+function baseTransformFor(nodeId: string): string | undefined {
+  const layout = props.layoutPreviewByNodeId.get(nodeId) ?? sceneNodeById.value.get(nodeId)?.layout;
+  if (!layout) return undefined;
+  const { x, y, rotation } = layout.frame;
+  const translate = `translate(${x}px, ${y}px)`;
+  return rotation === 0 ? translate : `${translate} rotate(${rotation}deg)`;
 }
+
+function clearDraggedElements() {
+  for (const [nodeId, el] of draggedElements) {
+    const base = baseTransformFor(nodeId);
+    if (base !== undefined) el.style.transform = base;
+    el.style.removeProperty("will-change");
+  }
+  draggedElements.clear();
+  activeDragNodeIds = undefined;
+}
+
+watch(
+  () => props.dragTranslation,
+  (drag) => {
+    if (!drag || drag.nodeIds.size === 0) {
+      if (draggedElements.size > 0) clearDraggedElements();
+      return;
+    }
+    const worldEl = world.value;
+    if (!worldEl) return;
+    if (activeDragNodeIds !== drag.nodeIds) {
+      if (draggedElements.size > 0) clearDraggedElements();
+      activeDragNodeIds = drag.nodeIds;
+      for (const nodeId of drag.nodeIds) {
+        const el = worldEl.querySelector<HTMLElement>(`[data-canvas-node-id="${CSS.escape(nodeId)}"]`);
+        if (el) {
+          el.style.willChange = "transform";
+          draggedElements.set(nodeId, el);
+        }
+      }
+    }
+    for (const [nodeId, el] of draggedElements) {
+      const layout = props.layoutPreviewByNodeId.get(nodeId) ?? sceneNodeById.value.get(nodeId)?.layout;
+      if (!layout) continue;
+      const { x, y, rotation } = layout.frame;
+      const translate = `translate3d(${x + drag.dx}px, ${y + drag.dy}px, 0)`;
+      el.style.transform = rotation === 0 ? translate : `${translate} rotate(${rotation}deg)`;
+    }
+  },
+  { flush: "sync" },
+);
+
+onScopeDispose(clearDraggedElements);
+
 useCameraStyle(
   props.camera,
   world,
@@ -115,7 +178,6 @@ useCameraStyle(
         :interactive="interactiveNodeId === sceneNode.node.id"
         :scene-node="sceneNode"
         :layout-preview-by-node-id="layoutPreviewByNodeId"
-        :drag-offset="dragOffsetFor(sceneNode.node.id)"
         :selected="selectedNodeIds.has(sceneNode.node.id)"
         :opacity="nodeOpacity(sceneNode.node.id)"
         :derived-outputs="derivedOutputCountByNodeId.get(sceneNode.node.id) ?? 0"

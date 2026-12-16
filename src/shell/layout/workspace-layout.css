@@ -1,8 +1,8 @@
 /*
  * Pure CSS GPU-compositor 3-column desktop shell:
- * - Sidebars and center stage animate exclusively via CSS `transition: transform` on the GPU
- *   compositor thread (0 JS rAF ticks, 0 Vue re-renders per frame, 0 Layout Reflow during slides),
- *   so 1,000+ node canvases never degrade sidebar motion smoothness.
+ * - Both leading and trailing sidebars animate symmetrically via CSS `transition: transform` on
+ *   the GPU compositor thread (0 JS rAF ticks, 0 Vue re-renders per frame, 0 Layout Reflow during
+ *   slides), so 1,000+ node canvases never degrade sidebar motion smoothness.
  * - Live sash drags temporarily disable transform transitions via `.is-sash-dragging` for 1:1 tracking.
  */
 :global(html[data-sash-dragging]),
@@ -37,6 +37,16 @@
 .workspace-stage-surface.is-stage-transitioning {
   will-change: transform;
   transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-trailing-controls.is-trailing-transitioning {
+  will-change: transform;
+  transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-tabs-clip.is-trailing-transitioning {
+  will-change: clip-path;
+  transition: clip-path var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
 }
 
 /*
@@ -146,6 +156,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .workspace-stage-surface.is-stage-transitioning,
+  .workspace-trailing-controls.is-trailing-transitioning,
+  .workspace-tabs-clip.is-trailing-transitioning,
   .workspace-sidebar-surface,
   .workspace-right-sidebar-slot {
     transition: none;
