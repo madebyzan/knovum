@@ -161,21 +161,12 @@ onBeforeUnmount(() => {
       >
         <div data-tauri-drag-region class="absolute inset-0" />
         <div
-          v-if="!sidebarPinned"
-          class="workspace-header-controls relative z-10 flex shrink-0 items-center gap-1 pr-2 pl-(--knovum-titlebar-navigation-padding-start)"
-        >
-          <WorkspaceNavigationControls
-            :sidebar-pinned="sidebarPinned"
-            :preview-trigger="true"
-            @toggle-sidebar="emit('toggle-sidebar')"
-            @preview-sidebar="emit('open-sidebar-preview')"
-            @cancel-sidebar-preview="emit('cancel-sidebar-preview')"
-          />
-          <component :is="workspace.toolbarLeading" class="shrink-0" />
-        </div>
-        <div
           class="workspace-header-controls relative z-10 flex min-w-0 flex-1 items-center pr-2"
-          :class="sidebarPinned ? 'pl-2' : 'pl-0'"
+          :class="
+            sidebarPinned
+              ? 'pl-2'
+              : 'pl-[calc(var(--knovum-titlebar-navigation-padding-start)+6.5rem)]'
+          "
         >
           <component :is="workspace.toolbar" class="min-w-0 flex-1" />
         </div>
@@ -196,7 +187,7 @@ onBeforeUnmount(() => {
           </UiIconButton>
         </div>
       </header>
-      <div class="relative min-h-0 flex-1 overflow-hidden">
+      <div class="workspace-stage-body relative min-h-0 flex-1 overflow-hidden">
         <FeatureErrorBoundary reset-key="spaces">
           <component :is="workspace.view" />
         </FeatureErrorBoundary>
@@ -233,6 +224,25 @@ onBeforeUnmount(() => {
         :workspace="workspace"
         :expanded="rightSidebarExpanded"
       />
+    </div>
+
+    <!--
+      Single unpinned top-left navigation cluster (sidebar toggle + history back/forward):
+      sits at z-38 above both `<main>` and `#spaces-right-sidebar.is-expanded` (z-35), and below
+      the floating hover-preview `#spaces-sidebar` (z-40), so it never vanishes in fullscreen mode.
+    -->
+    <div
+      v-if="!sidebarPinned"
+      class="workspace-header-controls workspace-unpinned-nav absolute top-0 left-0 z-38 flex h-(--knovum-titlebar-height) items-center gap-1 pr-2 pl-(--knovum-titlebar-navigation-padding-start)"
+    >
+      <WorkspaceNavigationControls
+        :sidebar-pinned="sidebarPinned"
+        :preview-trigger="true"
+        @toggle-sidebar="emit('toggle-sidebar')"
+        @preview-sidebar="emit('open-sidebar-preview')"
+        @cancel-sidebar-preview="emit('cancel-sidebar-preview')"
+      />
+      <component :is="workspace.toolbarLeading" class="shrink-0" />
     </div>
 
     <div

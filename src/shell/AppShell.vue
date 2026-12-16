@@ -4,6 +4,7 @@ import { RouterView, useRoute } from "vue-router";
 
 import { overlayScopeVisibleKey } from "../shared/contracts/overlay-scope-visibility";
 import type { WorkspaceDefinition } from "../shared/contracts/workspace-definition";
+import { workspaceLayoutMotionKey } from "../shared/contracts/workspace-layout-motion";
 import FeatureErrorBoundary from "./FeatureErrorBoundary.vue";
 import { useResponsiveSidebarGuard } from "./layout/use-responsive-sidebar-guard";
 import { useWorkspaceEdges } from "./layout/use-workspace-edges";
@@ -75,6 +76,12 @@ const edges = useWorkspaceEdges({
   rightSidebarOpen,
   rightSidebarWidth,
 });
+const layoutAnimating = computed(() => {
+  const expectedLeading = effectiveSidebarPinned.value ? sidebarWidth.value : 0;
+  const expectedTrailing = rightSidebarOpen.value ? rightSidebarWidth.value : 0;
+  return edges.value.leading !== expectedLeading || edges.value.trailing !== expectedTrailing;
+});
+provide(workspaceLayoutMotionKey, layoutAnimating);
 </script>
 
 <template>

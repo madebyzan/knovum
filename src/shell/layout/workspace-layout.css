@@ -18,6 +18,10 @@
   contain: layout paint;
 }
 
+.workspace-stage-body {
+  contain: strict;
+}
+
 .workspace-stage-surface {
   border-radius: 0;
   transition: border-radius var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);

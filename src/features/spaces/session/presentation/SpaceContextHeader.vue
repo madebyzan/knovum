@@ -29,10 +29,14 @@ const activeSpaceTitle = computed(() => spaceStore.activeSpace?.title || t("spac
 <template>
   <header
     class="workspace-context-header relative flex h-(--knovum-titlebar-height) shrink-0 items-center gap-1.5 border-b border-stroke-divider bg-surface-panel pr-2.5 select-none"
-    :class="expanded && !leftSidebarPinned ? 'pl-(--knovum-titlebar-navigation-padding-start)' : 'pl-2.5'"
+    :class="
+      expanded && !leftSidebarPinned
+        ? 'pl-[calc(var(--knovum-titlebar-navigation-padding-start)+6.5rem)]'
+        : 'pl-2.5'
+    "
   >
     <div data-tauri-drag-region class="absolute inset-0" />
-    <div class="workspace-context-header-controls relative z-10 flex min-w-0 flex-1 items-center gap-1.5">
+    <div class="workspace-context-header-controls relative z-10 flex min-w-0 flex-1 items-center gap-1">
       <template v-if="expanded && rightSidebar?.exitExpand">
         <button
           type="button"
@@ -43,7 +47,15 @@ const activeSpaceTitle = computed(() => spaceStore.activeSpace?.title || t("spac
           <LayoutGrid class="size-3.5 shrink-0" :stroke-width="1.6" />
           <span class="truncate">{{ activeSpaceTitle }}</span>
         </button>
-        <ChevronRight class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" aria-hidden="true" />
+        <UiIconButton
+          :label="t('shell.layout.exitRightSidebarFullscreen')"
+          size="sm"
+          tooltip
+          class="shrink-0 text-fg-tertiary hover:text-fg-primary"
+          @click="rightSidebar.exitExpand()"
+        >
+          <ChevronRight class="size-3.5" :stroke-width="1.6" />
+        </UiIconButton>
       </template>
       <UiIconButton v-if="back" :label="t('common.back')" size="sm" @click="emit('back')">
         <ArrowLeft class="size-3.5" :stroke-width="1.55" />

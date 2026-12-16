@@ -2,6 +2,7 @@ import { TransitionPresets, transition, useElementSize, useTimeoutFn, useWindowS
 import type Konva from "konva";
 import {
   computed,
+  inject,
   onBeforeUnmount,
   onScopeDispose,
   reactive,
@@ -11,6 +12,7 @@ import {
   type MaybeRefOrGetter,
 } from "vue";
 
+import { workspaceLayoutMotionKey } from "../../../../../shared/contracts/workspace-layout-motion";
 import { isScrollableTarget } from "../../../../../shared/dom/scrollable-target";
 import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import { normalizedWheelDelta, zoomViewportAt } from "../../core/viewport-math";
@@ -47,6 +49,7 @@ const WHEEL_HOLD_MS = 120;
  * host's edges can move without the stage reacting at all.
  */
 export function useStageViewport(options: StageViewportOptions) {
+  const layoutAnimating = inject(workspaceLayoutMotionKey, undefined);
   const measuredSize = useElementSize(options.host, { width: 1, height: 1 });
   const activeWidth = shallowRef(Math.max(1, measuredSize.width.value));
   const activeHeight = shallowRef(Math.max(1, measuredSize.height.value));
@@ -55,9 +58,12 @@ export function useStageViewport(options: StageViewportOptions) {
       () => measuredSize.width.value,
       () => measuredSize.height.value,
       () => (options.renderingEnabled === undefined ? true : toValue(options.renderingEnabled)),
+      () => layoutAnimating?.value ?? false,
     ],
-    ([width, height, enabled]) => {
-      if (!enabled) return;
+    ([width, height, enabled, animating]) => {
+      // Defer host-size resync while shell sidebars are mid-slide so Konva/DOM visibility culling
+      // does not re-run 30 times across 100+ nodes during a 280ms sidebar animation.
+      if (!enabled || animating) return;
       activeWidth.value = Math.max(1, width);
       activeHeight.value = Math.max(1, height);
     },

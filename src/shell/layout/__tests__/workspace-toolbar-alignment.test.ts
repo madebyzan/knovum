@@ -63,17 +63,17 @@ describe("workspace three-column header alignment and fullscreen focus", () => {
     expect(wrapper.get("main").classes()).toContain("workspace-stage-curved");
     expect(wrapper.findAllComponents({ name: "WorkspaceNavigationControls" })).toHaveLength(1);
     expect(wrapper.get("#spaces-sidebar").findComponent({ name: "WorkspaceNavigationControls" }).exists()).toBe(true);
-    expect(wrapper.get("main header").findComponent({ name: "WorkspaceNavigationControls" }).exists()).toBe(false);
+    expect(wrapper.find(".workspace-unpinned-nav").exists()).toBe(false);
     wrapper.unmount();
   });
 
-  it("shows navigation controls with previewTrigger in center header when left sidebar is unpinned", () => {
-    const wrapper = mountLayout({ sidebarPinned: false });
+  it("renders a single lifted unpinned navigation cluster with previewTrigger above both normal and fullscreen views", () => {
+    const wrapper = mountLayout({ sidebarPinned: false, rightSidebarOpen: true, rightSidebarExpanded: true });
 
     expect(wrapper.get("main").classes()).not.toContain("workspace-stage-curved");
     expect(wrapper.get("#spaces-sidebar").classes()).toContain("rounded-r-xl");
-    const centerNav = wrapper.get("main header").getComponent({ name: "WorkspaceNavigationControls" });
-    expect(centerNav.props("previewTrigger")).toBe(true);
+    const unpinnedNav = wrapper.get(".workspace-unpinned-nav").getComponent({ name: "WorkspaceNavigationControls" });
+    expect(unpinnedNav.props("previewTrigger")).toBe(true);
     const sidebarNav = wrapper.get("#spaces-sidebar").getComponent({ name: "WorkspaceNavigationControls" });
     expect(sidebarNav.props("previewTrigger")).toBe(false);
     wrapper.unmount();
