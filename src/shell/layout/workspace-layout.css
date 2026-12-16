@@ -1,7 +1,7 @@
 /*
  * Geometry here is static: the panel clock (use-workspace-edges.ts) writes every frame of panel motion as
  * whole-pixel inline values, so the slots and sidebar surfaces move on one clock without sub-pixel drift
- * and a sash drag has no transition to suspend. CSS animates only elevation and scrim fades.
+ * and a sash drag has no transition to suspend. CSS animates only elevation and stage corner radius.
  */
 :global(html[data-sash-dragging]),
 :global(html[data-sash-dragging] *) {
@@ -16,6 +16,21 @@
 
 .workspace-column-isolated {
   contain: layout paint;
+}
+
+.workspace-stage-surface {
+  border-radius: 0;
+  transition: border-radius var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+/*
+ * Continuous 1px ring around the curved leading edge so the delicate hairline traces the full 12px
+ * top-left and bottom-left arcs instead of tapering to a square corner like `border-left` alone.
+ */
+.workspace-stage-curved {
+  border-top-left-radius: 0.75rem;
+  border-bottom-left-radius: 0.75rem;
+  box-shadow: 0 0 0 1px var(--color-stroke-default);
 }
 
 .workspace-header-controls {
@@ -66,17 +81,9 @@
 
 .workspace-right-sidebar-slot.is-expanded {
   position: absolute;
-  inset: 0;
-  z-index: 40;
-  width: 100%;
-}
-
-.workspace-scrim-enter-active,
-.workspace-scrim-leave-active {
-  transition: opacity var(--knovum-panel-motion-duration) var(--ease-decelerate);
-}
-
-.workspace-scrim-enter-from,
-.workspace-scrim-leave-to {
-  opacity: 0;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: var(--workspace-leading-edge);
+  z-index: 35;
 }

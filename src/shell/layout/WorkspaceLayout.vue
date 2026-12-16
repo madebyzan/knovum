@@ -49,17 +49,16 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const sidebarVisible = computed(() => props.sidebarPinned || props.sidebarPreview);
 const sidebarFloating = computed(() => props.sidebarPreview && !props.sidebarPinned);
-const mainLeadingCurved = computed(() => props.edges.leading > 0 && !props.rightSidebarExpanded);
+const leadingEdgeCurved = computed(() => props.sidebarPinned || props.edges.leading > 0);
 const rightSidebarClosedAtRest = computed(
   () => !props.rightSidebarOpen && !props.rightSidebarExpanded && props.edges.trailing === 0,
 );
 /** Hover only governs the preview role; a pinned sidebar is already open and owns no hover state. */
 function openPreviewFromEdge() {
-  if (props.sidebarPinned || props.rightSidebarExpanded) return;
+  if (props.sidebarPinned) return;
   emit("open-sidebar-preview");
 }
 function handleSidebarPointerEnter() {
-  if (props.rightSidebarExpanded) return;
   emit("enter-sidebar-surface");
 }
 function handleSidebarPointerLeave() {
@@ -94,18 +93,19 @@ onBeforeUnmount(() => {
   <div
     class="relative flex h-full min-h-0 min-w-0 flex-1 overflow-hidden bg-surface-chrome"
     :style="{
+      '--workspace-leading-edge': `${edges.leading}px`,
       '--workspace-sidebar-width': `${sidebarWidth}px`,
       '--workspace-right-sidebar-width': `${rightSidebarWidth}px`,
     }"
   >
     <!--
       True full-height 3-column shell (y=0..100%) resting on `bg-surface-chrome`:
-      1. Left column (`#spaces-sidebar`): continuous navigation surface; when pinned, `<main>` curves
-         inward with a matching `rounded-l-xl` mirror radius and whisper-soft hairline instead of a
-         heavy border; when floating in hover preview, `#spaces-sidebar` carries `rounded-r-xl`.
+      1. Left column (`#spaces-sidebar`): continuous navigation surface; when pinned, the adjacent
+         stage curves inward with a matching 12px mirror radius + continuous 1px ring seam; when
+         floating in hover preview, `#spaces-sidebar` carries `rounded-r-xl` without dimming the canvas.
       2. Center column (`<main>`): workspace tabs topbar + full-bleed canvas/editor stage.
       3. Right column (`#spaces-right-sidebar`): native conversation tabs topbar + panel body,
-         kept warm across open/close slides and expandable to fullscreen focus mode.
+         kept warm across open/close slides and expandable across the stage (preserving left sidebar).
     -->
     <div
       class="workspace-sidebar-slot"
@@ -116,11 +116,11 @@ onBeforeUnmount(() => {
       class="workspace-sidebar-surface workspace-column-isolated"
       :class="{
         'is-floating': sidebarFloating,
-        'rounded-r-xl': !sidebarPinned,
+        'rounded-r-xl border-r border-stroke-default': !sidebarPinned,
       }"
       :style="{ transform: `translate3d(${edges.sidebar - sidebarWidth}px, 0, 0)` }"
-      :aria-hidden="!sidebarVisible || rightSidebarExpanded"
-      :inert="!sidebarVisible || rightSidebarExpanded"
+      :aria-hidden="!sidebarVisible"
+      :inert="!sidebarVisible"
       @pointerenter="handleSidebarPointerEnter"
       @pointerleave="handleSidebarPointerLeave"
     >
@@ -135,7 +135,7 @@ onBeforeUnmount(() => {
     </div>
 
     <WorkspaceSidebarSash
-      v-if="sidebarPinned && !rightSidebarExpanded"
+      v-if="sidebarPinned"
       edge="leading"
       controls="spaces-sidebar"
       :label="t('shell.layout.resizeSidebar')"
@@ -148,9 +148,9 @@ onBeforeUnmount(() => {
     />
 
     <main
-      class="workspace-column-isolated relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface-canvas select-text"
+      class="workspace-column-isolated workspace-stage-surface relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface-canvas select-text"
       :class="[
-        mainLeadingCurved && 'rounded-l-xl border-l border-stroke-divider',
+        leadingEdgeCurved && 'workspace-stage-curved',
         rightSidebarExpanded && 'invisible pointer-events-none',
       ]"
       :aria-hidden="rightSidebarExpanded"
@@ -220,8 +220,9 @@ onBeforeUnmount(() => {
       class="workspace-right-sidebar-slot workspace-column-isolated"
       :class="{
         'is-expanded': rightSidebarExpanded,
+        'workspace-stage-curved': rightSidebarExpanded && leadingEdgeCurved,
         'is-closed': rightSidebarClosedAtRest,
-        'border-l border-stroke-divider': !rightSidebarExpanded && edges.trailing > 0,
+        'border-l border-stroke-default': !rightSidebarExpanded && edges.trailing > 0,
       }"
       :style="rightSidebarExpanded ? undefined : { width: `${edges.trailing}px` }"
       :inert="!rightSidebarOpen"
@@ -235,20 +236,18 @@ onBeforeUnmount(() => {
     </div>
 
     <div
-      v-if="!sidebarVisible && !rightSidebarExpanded"
-      class="absolute inset-y-0 left-0 z-40 w-1.5"
+      v-if="!sidebarVisible"
+      class="absolute inset-y-0 left-0 z-40 w-2"
       @pointerenter="openPreviewFromEdge"
       @pointerleave="schedulePreviewClose"
     />
-    <Transition name="workspace-scrim">
-      <button
-        v-if="sidebarPreview && !rightSidebarExpanded"
-        type="button"
-        class="absolute inset-0 z-30 bg-surface-scrim"
-        :aria-label="t('shell.layout.toggleSidebar')"
-        @click="emit('close-sidebar-preview')"
-      />
-    </Transition>
+    <button
+      v-if="sidebarPreview"
+      type="button"
+      class="absolute inset-0 z-30 bg-transparent"
+      :aria-label="t('shell.layout.toggleSidebar')"
+      @click="emit('close-sidebar-preview')"
+    />
   </div>
 </template>
 

@@ -83,19 +83,21 @@ describe("sidebar sash gesture", () => {
     expect(state.width).toBe(geometry.maxWidthPx);
   });
 
-  it("arms and triggers collapse on release when dragged past the overshoot threshold, restoring prior width", () => {
+  it("immediately snaps closed on crossing the overshoot threshold and restores pre-drag width", () => {
     const { sash, state } = createSash("leading", 260, { withCollapse: true });
     sash.begin(pointer(500).event);
 
-    // Drag just past minWidthPx - COLLAPSE_DRAG_OVERSHOOT_PX (200 - 56 = 144 -> delta = -116)
-    sash.move(pointer(500 - (260 - (geometry.minWidthPx - COLLAPSE_DRAG_OVERSHOOT_PX))).event);
+    // Pull slightly past minWidthPx -> arms collapse cue without closing yet
+    sash.move(pointer(500 - 70).event);
     expect(sash.collapseArmed.value).toBe(true);
-    expect(state.width).toBe(geometry.minWidthPx);
+    expect(state.collapses).toBe(0);
 
-    sash.end();
+    // Cross minWidthPx - COLLAPSE_DRAG_OVERSHOOT_PX -> snaps shut immediately
+    sash.move(pointer(500 - (260 - (geometry.minWidthPx - COLLAPSE_DRAG_OVERSHOOT_PX))).event);
     expect(state.collapses).toBe(1);
     expect(state.commits).toBe(0);
     expect(state.width).toBe(260);
+    expect(sash.dragging.value).toBe(false);
     expect(sash.collapseArmed.value).toBe(false);
   });
 

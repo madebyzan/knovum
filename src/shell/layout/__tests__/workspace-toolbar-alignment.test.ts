@@ -57,10 +57,10 @@ function mountLayout(options: {
 }
 
 describe("workspace three-column header alignment and fullscreen focus", () => {
-  it("curves the main stage leading edge with mirror radius when left sidebar is pinned", () => {
+  it("curves the main stage leading edge with continuous ring seam when left sidebar is pinned", () => {
     const wrapper = mountLayout({ sidebarPinned: true });
 
-    expect(wrapper.get("main").classes()).toContain("rounded-l-xl");
+    expect(wrapper.get("main").classes()).toContain("workspace-stage-curved");
     expect(wrapper.findAllComponents({ name: "WorkspaceNavigationControls" })).toHaveLength(1);
     expect(wrapper.get("#spaces-sidebar").findComponent({ name: "WorkspaceNavigationControls" }).exists()).toBe(true);
     expect(wrapper.get("main header").findComponent({ name: "WorkspaceNavigationControls" }).exists()).toBe(false);
@@ -70,7 +70,7 @@ describe("workspace three-column header alignment and fullscreen focus", () => {
   it("shows navigation controls with previewTrigger in center header when left sidebar is unpinned", () => {
     const wrapper = mountLayout({ sidebarPinned: false });
 
-    expect(wrapper.get("main").classes()).not.toContain("rounded-l-xl");
+    expect(wrapper.get("main").classes()).not.toContain("workspace-stage-curved");
     expect(wrapper.get("#spaces-sidebar").classes()).toContain("rounded-r-xl");
     const centerNav = wrapper.get("main header").getComponent({ name: "WorkspaceNavigationControls" });
     expect(centerNav.props("previewTrigger")).toBe(true);
@@ -88,7 +88,7 @@ describe("workspace three-column header alignment and fullscreen focus", () => {
     wrapper.unmount();
   });
 
-  it("expands the right column to fullscreen focus mode and exits on Escape", async () => {
+  it("expands the right column over the stage while preserving left sidebar and exits on Escape", async () => {
     const wrapper = mountLayout({
       sidebarPinned: true,
       rightSidebarOpen: true,
@@ -97,9 +97,12 @@ describe("workspace three-column header alignment and fullscreen focus", () => {
     });
 
     expect(wrapper.get("#spaces-right-sidebar").classes()).toContain("is-expanded");
+    expect(wrapper.get("#spaces-right-sidebar").classes()).toContain("workspace-stage-curved");
+    expect(wrapper.get("#spaces-sidebar").attributes("aria-hidden")).toBe("false");
     expect(wrapper.get("main").attributes("aria-hidden")).toBe("true");
     expect(wrapper.get("main").attributes("inert")).toBeDefined();
-    expect(wrapper.findAllComponents({ name: "WorkspaceSidebarSash" })).toHaveLength(0);
+    // Leading sash stays available while trailing sash hides in expanded mode.
+    expect(wrapper.findAllComponents({ name: "WorkspaceSidebarSash" })).toHaveLength(1);
 
     globalThis.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     await wrapper.vm.$nextTick();

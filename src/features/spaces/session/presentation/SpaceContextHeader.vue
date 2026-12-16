@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { ArrowLeft, Maximize2, Minimize2, X } from "@lucide/vue";
+import { ArrowLeft, ChevronRight, LayoutGrid, Maximize2, Minimize2, X } from "@lucide/vue";
 import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
+import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiPanelToggleIcon from "../../../../shared/ui/UiPanelToggleIcon.vue";
+import { useSpaceStore } from "../space-store";
 
 defineProps<{
   title?: string | undefined;
@@ -16,17 +18,33 @@ defineProps<{
 }>();
 const emit = defineEmits<{ back: []; close: [] }>();
 const { t } = useI18n();
+const spaceStore = useSpaceStore();
 const rightSidebar = inject(workspaceRightSidebarKey, undefined);
+const leftSidebar = inject(workspaceSidebarKey, undefined);
 const expanded = computed(() => rightSidebar?.expanded?.value ?? false);
+const leftSidebarPinned = computed(() => leftSidebar?.pinned.value ?? false);
+const activeSpaceTitle = computed(() => spaceStore.activeSpace?.title || t("spaces.sidebar.title"));
 </script>
 
 <template>
   <header
     class="workspace-context-header relative flex h-(--knovum-titlebar-height) shrink-0 items-center gap-1.5 border-b border-stroke-divider bg-surface-panel pr-2.5 select-none"
-    :class="expanded ? 'pl-(--knovum-titlebar-navigation-padding-start)' : 'pl-2.5'"
+    :class="expanded && !leftSidebarPinned ? 'pl-(--knovum-titlebar-navigation-padding-start)' : 'pl-2.5'"
   >
     <div data-tauri-drag-region class="absolute inset-0" />
     <div class="workspace-context-header-controls relative z-10 flex min-w-0 flex-1 items-center gap-1.5">
+      <template v-if="expanded && rightSidebar?.exitExpand">
+        <button
+          type="button"
+          class="flex h-7 max-w-44 shrink-0 items-center gap-1.5 rounded-md px-2 text-caption font-medium text-fg-secondary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
+          :title="t('shell.layout.exitRightSidebarFullscreen')"
+          @click="rightSidebar.exitExpand()"
+        >
+          <LayoutGrid class="size-3.5 shrink-0" :stroke-width="1.6" />
+          <span class="truncate">{{ activeSpaceTitle }}</span>
+        </button>
+        <ChevronRight class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" aria-hidden="true" />
+      </template>
       <UiIconButton v-if="back" :label="t('common.back')" size="sm" @click="emit('back')">
         <ArrowLeft class="size-3.5" :stroke-width="1.55" />
       </UiIconButton>

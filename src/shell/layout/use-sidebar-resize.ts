@@ -6,11 +6,12 @@ import { shallowRef } from "vue";
  * One sash: the divider between a sidebar and the work area.
  *
  * The gesture owns the pointer through pointer capture, so it ends on this element no matter where the
- * pointer travels, and it writes the width the caller already owns. Pulling sufficiently past `minWidthPx`
- * arms a clean snap-to-collapse on release while restoring the pre-drag width for the next open.
+ * pointer travels, and it writes the width the caller already owns. Pulling past `minWidthPx` by
+ * `COLLAPSE_DRAG_OVERSHOOT_PX` immediately snaps the sidebar shut smoothly under the pointer while
+ * restoring the pre-drag width for the next open.
  */
 
-export const COLLAPSE_DRAG_OVERSHOOT_PX = 56;
+export const COLLAPSE_DRAG_OVERSHOOT_PX = 48;
 
 interface SidebarResizeGeometry {
   minWidthPx: number;
@@ -70,26 +71,23 @@ export function useSidebarResize(options: SidebarResizeOptions) {
     if (!dragging.value) return;
     const rawWidth = originWidth + (event.clientX - originX) * grow;
     if (options.onCollapse && rawWidth <= options.geometry.minWidthPx - COLLAPSE_DRAG_OVERSHOOT_PX) {
-      collapseArmed.value = true;
-      options.onResize(options.geometry.minWidthPx);
+      // Snap shut immediately on threshold crossing rather than freezing at minWidth until mouseup.
+      dragging.value = false;
+      collapseArmed.value = false;
+      setDocumentDragging(false);
+      options.onResize(clampWidth(originWidth, options.geometry));
+      options.onCollapse();
       return;
     }
-    collapseArmed.value = false;
+    collapseArmed.value = Boolean(options.onCollapse && rawWidth < options.geometry.minWidthPx);
     options.onResize(clampWidth(rawWidth, options.geometry));
   }
 
   function end() {
     if (!dragging.value) return;
-    const shouldCollapse = collapseArmed.value && Boolean(options.onCollapse);
     dragging.value = false;
     collapseArmed.value = false;
     setDocumentDragging(false);
-    if (shouldCollapse) {
-      // Restore the pre-drag width so reopening the sidebar does not leave it stuck at minWidthPx.
-      options.onResize(clampWidth(originWidth, options.geometry));
-      options.onCollapse?.();
-      return;
-    }
     options.onCommit();
   }
 
