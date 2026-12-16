@@ -1,4 +1,4 @@
-import { computed, inject, provide, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
+import { computed, inject, onScopeDispose, provide, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
 import { useCanvasSelectionProjection } from "../../canvas/host/use-canvas-selection-projection";
@@ -6,6 +6,7 @@ import type { GroundedCitation } from "../../model/knowledge/schema/grounded-cit
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
 import { openSpaceNode } from "../../session/canvas/selection-actions";
+import { registerSpaceSessionParticipant } from "../../session/session-participants";
 import {
   buildCitationReaderRequest,
   buildDefaultSourceReaderRequest,
@@ -144,9 +145,21 @@ export function useSourceReaderState(options: SourceReaderStateOptions) {
     if (inspectorSheetOpen.value) store.setReadingPane("read");
   }
 
+  if (isCanvasHost) {
+    const unregisterPersistence = registerSpaceSessionParticipant({
+      phase: "persistence",
+      commit: () => {
+        captureViewState();
+        return Promise.resolve();
+      },
+    });
+    onScopeDispose(unregisterPersistence);
+  }
+
   watch(
     [target, sourceNode],
     ([currentTarget, currentNode]) => {
+      if (isCanvasHost && store.loading) return;
       if (currentTarget && !currentNode) close();
     },
     { flush: "post" },
