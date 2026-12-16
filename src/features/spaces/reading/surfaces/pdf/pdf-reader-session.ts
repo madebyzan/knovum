@@ -58,7 +58,7 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
 
   const passage = opening.passage?.replace(/\s+/g, " ").trim();
   let anchor = passage ? pdfFindAnchor(passage) : undefined;
-  const scale = createPdfScaleController(opening.container, viewer);
+  const scale = createPdfScaleController(opening.container, viewer, opening.active ?? true);
   const outlineAbort = new AbortController();
   let cancelIdleOutline: (() => void) | undefined;
   let outlineRequested = false;
@@ -143,6 +143,7 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
   linkService.setDocument(doc);
 
   return {
+    setActive: (active) => scale.setActive(active),
     goToPage: (page) => {
       viewer.currentPageNumber = clamp(page, 1, doc.numPages);
     },
@@ -198,7 +199,8 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
       dispatchPdfFind(eventBus, "");
       opening.onMatches?.({ current: 0, total: 0 });
     },
-    renderThumbnail: (page, canvas, width) => renderPdfPageThumbnail(doc, page, canvas, width),
+    renderThumbnail: (page, canvas, width, signal) =>
+      renderPdfPageThumbnail(doc, page, canvas, width, signal),
     renderRegionPng: (page, rect) =>
       renderPdfRegionPng(doc, page, rect, {
         rotation: viewer.pagesRotation,

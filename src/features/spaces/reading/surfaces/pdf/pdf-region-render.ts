@@ -69,14 +69,21 @@ export function resolvePdfRegionRenderPlan(input: PdfRegionRenderPlanInput): Pdf
   return { scale, offsetX, offsetY, width, height };
 }
 
-/** Renders a single PDF page thumbnail onto a target canvas at crisp device pixel density. */
+/**
+ * Renders a single PDF page thumbnail onto a target canvas at crisp device pixel density.
+ * Supports AbortSignal cancellation so hiding the reader or switching tabs immediately cancels
+ * in-flight pdf.js RenderTasks instead of contending with the active tab.
+ */
 export async function renderPdfPageThumbnail(
   doc: PDFDocumentProxy,
   pageNumber: number,
   canvas: HTMLCanvasElement,
   targetWidth: number,
-): Promise<void> {
+  signal?: AbortSignal,
+): Promise<boolean> {
+  if (signal?.aborted) return false;
   const page = await doc.getPage(pageNumber);
+  if (signal?.aborted) return false;
   const base = page.getViewport({ scale: 1 });
   const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
   const scale = (targetWidth / base.width) * dpr;
@@ -84,8 +91,21 @@ export async function renderPdfPageThumbnail(
   canvas.width = Math.max(1, Math.round(viewport.width));
   canvas.height = Math.max(1, Math.round(viewport.height));
   const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+  if (!ctx || signal?.aborted) return false;
+  const renderTask = page.render({ canvasContext: ctx, viewport, canvas });
+  const onAbort = () => renderTask.cancel();
+  signal?.addEventListener("abort", onAbort, { once: true });
+  try {
+    await renderTask.promise;
+    return !signal?.aborted;
+  } catch (error) {
+    if (signal?.aborted || (error instanceof Error && error.name === "RenderingCancelledException")) {
+      return false;
+    }
+    throw error;
+  } finally {
+    signal?.removeEventListener("abort", onAbort);
+  }
 }
 
 export interface RenderPdfRegionOptions {

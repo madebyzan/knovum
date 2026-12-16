@@ -52,9 +52,15 @@ export function computePdfAutoFitScale(params: {
 }
 
 /** Owns PDF scale transitions and resize-driven re-fitting without exceeding 100% automatically. */
-export function createPdfScaleController(container: HTMLElement, viewer: PdfScaleViewer) {
+export function createPdfScaleController(
+  container: HTMLElement,
+  viewer: PdfScaleViewer,
+  initialActive = true,
+) {
   let fitMode: PdfFitMode | undefined = "auto";
   let pagesReady = false;
+  let active = initialActive;
+  let pendingRefitOnActivate = false;
   let resizeTimer: ReturnType<typeof setTimeout> | undefined;
   let lastWidth = layoutWidth(container);
   let lastHeight = layoutHeight(container);
@@ -86,6 +92,11 @@ export function createPdfScaleController(container: HTMLElement, viewer: PdfScal
 
   function handleResize() {
     if (!pagesReady || !fitMode) return;
+    if (!active) {
+      cancelPendingResize();
+      pendingRefitOnActivate = true;
+      return;
+    }
     const width = layoutWidth(container);
     const height = layoutHeight(container);
     if (width <= 0 || height <= 0) return;
@@ -98,7 +109,8 @@ export function createPdfScaleController(container: HTMLElement, viewer: PdfScal
     cancelPendingResize();
     resizeTimer = setTimeout(() => {
       resizeTimer = undefined;
-      apply();
+      if (active) apply();
+      else pendingRefitOnActivate = true;
     }, PDF_RESIZE_DEBOUNCE_MS);
   }
 
@@ -113,6 +125,18 @@ export function createPdfScaleController(container: HTMLElement, viewer: PdfScal
   }
 
   return {
+    setActive(nextActive: boolean) {
+      if (active === nextActive) return;
+      active = nextActive;
+      if (!active) {
+        cancelPendingResize();
+        return;
+      }
+      if (pendingRefitOnActivate) {
+        pendingRefitOnActivate = false;
+        handleResize();
+      }
+    },
     markReady(applyAutoFit = true) {
       pagesReady = true;
       if (applyAutoFit) setFit("auto");
@@ -136,6 +160,7 @@ export function createPdfScaleController(container: HTMLElement, viewer: PdfScal
       resizeObserver?.disconnect();
       cancelPendingResize();
       pagesReady = false;
+      pendingRefitOnActivate = false;
     },
   };
 }

@@ -21,6 +21,7 @@ import { openPdfReader } from "../pdf-reader-session";
 export interface PdfLifecycleOptions {
   container: MaybeRefOrGetter<HTMLDivElement | null>;
   viewer: MaybeRefOrGetter<HTMLDivElement | null>;
+  getActive?: () => boolean;
   getNode: () => SpaceCanvasNode | undefined;
   getPath: () => string;
   getInitialPage: () => number | undefined;
@@ -68,6 +69,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     initialViewState: PdfReaderViewState | undefined,
   ): Promise<void> | undefined {
     if (token !== activeToken) return opened.close();
+    opened.setActive(options.getActive?.() ?? true);
     session.value = opened;
     spreadMode.value = initialViewState?.spreadMode ?? 0;
     return undefined;
@@ -91,6 +93,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
         url: convertFileSrc(path),
         page: resolveStartPage(initialViewState),
         passage: options.getPassage(),
+        active: options.getActive?.() ?? true,
         initialViewState,
         onPageChange(current, total) {
           if (token !== activeToken) return;
@@ -144,6 +147,14 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     spreadMode.value = mode;
     session.value?.setSpreadMode(mode);
   }
+
+  watch(
+    () => options.getActive?.() ?? true,
+    (active) => {
+      session.value?.setActive(active);
+    },
+    { flush: "sync" },
+  );
 
   watch(
     [() => toValue(options.container), () => toValue(options.viewer), options.getPath],

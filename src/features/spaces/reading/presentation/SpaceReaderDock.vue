@@ -7,17 +7,21 @@ import SpaceSourceReader from "./SpaceSourceReader.vue";
 
 const SpaceReaderRelatedRail = defineAsyncComponent(() => import("./SpaceReaderRelatedRail.vue"));
 
-const props = defineProps<{
-  activeSpaceId: string | undefined;
-  readingNodeId: string | undefined;
-  readerFocused: boolean;
-  relatedRailVisible: boolean;
-  readerMinWidth: number;
-  readerMaxWidth: number;
-  readerTargetWidth: number;
-  canSplitReference: boolean;
-  stageWidthPx: number;
-}>();
+const props = withDefaults(
+  defineProps<{
+    active?: boolean;
+    activeSpaceId: string | undefined;
+    readingNodeId: string | undefined;
+    readerFocused: boolean;
+    relatedRailVisible: boolean;
+    readerMinWidth: number;
+    readerMaxWidth: number;
+    readerTargetWidth: number;
+    canSplitReference: boolean;
+    stageWidthPx: number;
+  }>(),
+  { active: true },
+);
 
 const emit = defineEmits<{
   resize: [percent: number];
@@ -39,8 +43,9 @@ const readerPaneStyle = computed(() => {
 });
 
 watch(
-  [dockWidthPx, () => props.readerFocused],
-  ([width, focused]) => {
+  [dockWidthPx, () => props.readerFocused, () => props.active],
+  ([width, focused, active]) => {
+    if (!active) return;
     emit("insetChange", focused ? 0 : Math.round(width));
   },
   { immediate: true },
@@ -120,7 +125,7 @@ onBeforeUnmount(() => {
       class="pointer-events-auto relative flex h-full min-h-0 shrink-0 flex-col bg-surface-panel"
       :style="readerPaneStyle"
     >
-      <SpaceSourceReader host="canvas" :can-split-reference="canSplitReference" />
+      <SpaceSourceReader host="canvas" :active="active" :can-split-reference="canSplitReference" />
     </div>
     <div
       v-if="!readerFocused"

@@ -28,7 +28,9 @@ const emit = defineEmits<{
   jumpHistory: [index: number];
   captureViewState: [viewState: ReaderViewState];
 }>();
-const sourceVisible = computed(() => props.active && Boolean(props.target));
+// Keep mounted whenever a source target is open so switching document/canvas tabs pauses the
+// reader via `:active` instead of destroying and recreating PDFViewer on every tab switch.
+const sourceMounted = computed(() => Boolean(props.target));
 const panelWidth = shallowRef(SOURCE_READER_WIDTH_DEFAULT);
 
 function updatePanelWidth(size: number) {
@@ -42,7 +44,7 @@ function updatePanelWidth(size: number) {
     <SplitterPanel id="document-editor" :order="1" :min-size="32" class="relative flex min-h-0 flex-1">
       <slot />
     </SplitterPanel>
-    <template v-if="sourceVisible">
+    <template v-if="sourceMounted">
       <UiSplitterHandle />
       <SplitterPanel
         id="document-source-reader"
@@ -55,6 +57,7 @@ function updatePanelWidth(size: number) {
       >
         <SpaceSourceReader
           host="document"
+          :active="active"
           :target="target"
           :history="history"
           :history-index="historyIndex"

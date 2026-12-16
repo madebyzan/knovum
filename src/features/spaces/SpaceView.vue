@@ -12,6 +12,7 @@ import {
   provide,
   shallowRef,
   useTemplateRef,
+  watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
@@ -62,7 +63,7 @@ const { width: stageWidthPx } = useElementSize(stageRoot);
 const readerInsetPx = shallowRef(0);
 /** Keep SpaceReaderDock mounted across MD/Video editor tab switches so PDF.js is never torn down & re-parsed. */
 const readerMounted = computed(() => Boolean(store.readingTarget));
-const readerActive = computed(() => readerMounted.value && store.workbench.canvas);
+const readerActive = computed(() => workspaceVisible.value && readerMounted.value && store.workbench.canvas);
 const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
 const referenceActive = computed(() => readerActive.value && Boolean(store.referenceTarget));
 const readerMinWidth = computed(() =>
@@ -85,6 +86,34 @@ const canSplitReference = computed(
     (stageWidthPx.value * readerTargetWidth.value) / 100 >= REFERENCE_SPLIT_MIN_WIDTH_PX,
 );
 
+/**
+ * Suppresses the Reader Dock enter/leave slide transition during Space or workbench tab switches
+ * so switching tabs never flashes or replays the open/close animation, while preserving the
+ * transition for explicit in-Space open/close actions.
+ */
+const suppressReaderTransition = shallowRef(false);
+let restoreTransitionFrame: number | undefined;
+
+watch(
+  [() => store.activeSpaceId, () => store.workbench.canvas],
+  () => {
+    suppressReaderTransition.value = true;
+    if (restoreTransitionFrame !== undefined) cancelAnimationFrame(restoreTransitionFrame);
+    restoreTransitionFrame = requestAnimationFrame(() => {
+      restoreTransitionFrame = undefined;
+      suppressReaderTransition.value = false;
+    });
+  },
+  { flush: "sync" },
+);
+
+onBeforeUnmount(() => {
+  if (restoreTransitionFrame !== undefined) {
+    cancelAnimationFrame(restoreTransitionFrame);
+    restoreTransitionFrame = undefined;
+  }
+});
+
 function handleReaderResize(size: number) {
   if (readerFocused.value) return;
   if (referenceActive.value) store.setSplitReaderWidth(size);
@@ -96,11 +125,13 @@ const canvasVisible = computed(
 );
 const { ready, surface } = storeToRefs(store);
 const loadingActiveSpace = computed(() => store.loading);
+// Keep SpaceReaderRelatedRail mounted across same-Space editor tab switches so it hides atomically
+// with SpaceReaderDock instead of unmounting/remounting on every tab switch.
 const relatedRailVisible = computed(
   () =>
-    readerActive.value &&
-    !readerFocused.value &&
-    !referenceActive.value &&
+    readerMounted.value &&
+    !store.readerFocusMode &&
+    !store.referenceTarget &&
     !loadingActiveSpace.value &&
     surface.value.kind !== "library",
 );
@@ -175,11 +206,12 @@ onMounted(() => void initialize());
         >
           <SpaceCanvas :rendering-enabled="canvasVisible" :left-inset-px="canvasLeftInsetPx" />
         </div>
-        <Transition name="reader-dock">
+        <Transition :name="suppressReaderTransition ? undefined : 'reader-dock'" :css="!suppressReaderTransition">
           <SpaceReaderDock
             v-if="readerMounted"
             :class="!readerActive && 'invisible pointer-events-none'"
             :inert="!readerActive"
+            :active="readerActive"
             :active-space-id="store.activeSpaceId"
             :reading-node-id="store.readingTarget?.nodeId"
             :reader-focused="readerFocused"

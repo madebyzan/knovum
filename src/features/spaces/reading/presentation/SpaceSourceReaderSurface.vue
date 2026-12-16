@@ -32,9 +32,10 @@ const props = withDefaults(
     quote?: string | undefined;
     viewState?: ReaderViewState | undefined;
     autoplay?: boolean;
+    active?: boolean;
     visible?: boolean;
   }>(),
-  { autoplay: false, visible: true },
+  { autoplay: false, active: true, visible: true },
 );
 
 const parentVisible = inject(overlayScopeVisibleKey, undefined);
@@ -78,6 +79,7 @@ const surfaceProps = computed<Record<string, unknown>>(() => {
       passage: props.quote,
       viewState: props.viewState,
       recognizedPages: props.recognizedPdfPages,
+      active: props.active,
       onPageChange: (page: number) => emit("pdfPageChange", page),
     };
   }

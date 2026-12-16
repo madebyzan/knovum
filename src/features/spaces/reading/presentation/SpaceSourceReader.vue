@@ -28,12 +28,13 @@ import { useSourceReaderState } from "./use-source-reader-state";
 const props = withDefaults(
   defineProps<{
     host?: SourceReaderHost;
+    active?: boolean;
     target?: SourceReadingTarget | undefined;
     history?: readonly ReaderLocationSnapshot[] | undefined;
     historyIndex?: number | undefined;
     canSplitReference?: boolean | undefined;
   }>(),
-  { host: "canvas" },
+  { host: "canvas", active: true },
 );
 const emit = defineEmits<{
   close: [];
@@ -175,7 +176,8 @@ const interactions = useReaderPrimaryInteractions({
               :quote="reader.targetQuote.value"
               :view-state="reader.target.value?.viewState"
               :autoplay="Boolean(reader.target.value?.autoplay)"
-              :visible="!reader.inspectorSheetOpen.value && !headerMenuOpen"
+              :active="active"
+              :visible="active && !reader.inspectorSheetOpen.value && !headerMenuOpen"
               @pdf-page-change="interactions.currentPdfPage.value = $event"
               @surface-selection="interactions.surfaceSelection.value = $event"
             />

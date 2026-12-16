@@ -18,6 +18,7 @@ export interface PdfReaderOpening {
   url: string;
   page: number;
   passage: string | undefined;
+  active?: boolean | undefined;
   initialViewState?: PdfReaderViewState | undefined;
   onPageChange: (page: number, pageCount: number) => void;
   onPageRendered?: (page: number) => void;
@@ -28,6 +29,7 @@ export interface PdfReaderOpening {
 }
 
 export interface PdfReaderSession {
+  setActive(active: boolean): void;
   goToPage(page: number): void;
   navigate(page: number, passage?: string | undefined): void;
   zoom(direction: 1 | -1): void;
@@ -40,7 +42,12 @@ export interface PdfReaderSession {
   restoreViewState(viewState: PdfReaderViewState): void;
   find(query: string, direction?: "next" | "prev"): void;
   clearFind(): void;
-  renderThumbnail(pageNumber: number, canvas: HTMLCanvasElement, targetWidth: number): Promise<void>;
+  renderThumbnail(
+    pageNumber: number,
+    canvas: HTMLCanvasElement,
+    targetWidth: number,
+    signal?: AbortSignal,
+  ): Promise<boolean>;
   renderRegionPng(pageNumber: number, rect: PdfNormalizedRect): Promise<RenderedPdfCrop>;
   close(): Promise<void>;
 }

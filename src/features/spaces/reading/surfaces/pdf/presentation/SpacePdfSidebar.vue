@@ -14,15 +14,19 @@ const DEFAULT_SIDEBAR_WIDTH = 176;
 const MIN_SIDEBAR_WIDTH = 140;
 const MAX_SIDEBAR_WIDTH = 280;
 
-const props = defineProps<{
-  session?: PdfReaderSession | undefined;
-  pageCount: number;
-  currentPage: number;
-  annotations: readonly SpaceNodeAnnotation[];
-  activeAnnotationId?: string | undefined;
-  links: readonly PdfProvenanceLink[];
-  highlightedPages: ReadonlySet<number>;
-}>();
+const props = withDefaults(
+  defineProps<{
+    active?: boolean;
+    session?: PdfReaderSession | undefined;
+    pageCount: number;
+    currentPage: number;
+    annotations: readonly SpaceNodeAnnotation[];
+    activeAnnotationId?: string | undefined;
+    links: readonly PdfProvenanceLink[];
+    highlightedPages: ReadonlySet<number>;
+  }>(),
+  { active: true },
+);
 
 const activeTab = defineModel<"thumbnails" | "highlights">("activeTab", {
   default: "thumbnails",
@@ -110,6 +114,7 @@ function endResize(event: PointerEvent) {
     <div class="min-h-0 flex-1 overflow-y-auto">
       <SpacePdfThumbnails
         v-if="activeTab === 'thumbnails'"
+        :active="active"
         :session="session"
         :page-count="pageCount"
         :current-page="currentPage"

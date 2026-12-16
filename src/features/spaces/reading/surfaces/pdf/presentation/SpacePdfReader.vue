@@ -22,15 +22,19 @@ import { usePdfMarkup } from "./use-pdf-markup";
 import { usePdfReaderAnnotations } from "./use-pdf-reader-annotations";
 import { usePdfReaderLifecycle } from "./use-pdf-reader-lifecycle";
 
-const props = defineProps<{
-  node?: SpaceCanvasNode | undefined;
-  path: string;
-  page?: number | undefined;
-  locateNonce?: number | undefined;
-  passage?: string | undefined;
-  viewState?: ReaderViewState | undefined;
-  recognizedPages?: ReadonlyMap<number, readonly string[]> | undefined;
-}>();
+const props = withDefaults(
+  defineProps<{
+    node?: SpaceCanvasNode | undefined;
+    path: string;
+    page?: number | undefined;
+    locateNonce?: number | undefined;
+    passage?: string | undefined;
+    viewState?: ReaderViewState | undefined;
+    recognizedPages?: ReadonlyMap<number, readonly string[]> | undefined;
+    active?: boolean;
+  }>(),
+  { active: true },
+);
 const emit = defineEmits<{ pageChange: [page: number] }>();
 
 const { t } = useI18n();
@@ -51,6 +55,7 @@ const firstPageReady = shallowRef(false);
 const lifecycle = usePdfReaderLifecycle({
   container,
   viewer,
+  getActive: () => props.active,
   getNode: () => props.node,
   getPath: () => props.path,
   getInitialPage: () => props.page,
@@ -185,6 +190,7 @@ watchDebounced(findQuery, (q) => findOpen.value && lifecycle.session.value?.find
         <SpacePdfSidebar
           v-if="sidebarOpen && lifecycle.pageCount.value"
           v-model:active-tab="sidebarTab"
+          :active="active"
           :session="lifecycle.session.value"
           :page-count="lifecycle.pageCount.value"
           :current-page="lifecycle.currentPage.value"
