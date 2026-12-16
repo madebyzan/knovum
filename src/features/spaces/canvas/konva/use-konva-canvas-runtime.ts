@@ -111,10 +111,10 @@ export function useKonvaCanvasRuntime(
     isStructureMovable: (structureNodeId) =>
       !isStructureNodeEffectivelyLocked(structureNodeId, projections.structureIndex.value),
     pointerNodeDrag: {
-      begin: (target, startWorldPoint) => {
-        if (target.kind === "structure") nodeDrag.beginStructurePointer(target.id, startWorldPoint);
-        else nodeDrag.beginNodePointer(target.id, startWorldPoint);
-      },
+      begin: (target, startWorldPoint) =>
+        target.kind === "structure"
+          ? nodeDrag.beginStructurePointer(target.id, startWorldPoint)
+          : nodeDrag.beginNodePointer(target.id, startWorldPoint),
       move: nodeDrag.movePointer,
       end: nodeDrag.end,
       cancel: nodeDrag.cancel,

@@ -3,7 +3,7 @@ import type { CanvasPoint } from "../../core/contracts/canvas-editor-port";
 type PointerDragTarget = { kind: "node"; id: string } | { kind: "structure"; id: string };
 
 export interface PointerNodeDragBridge {
-  begin(target: PointerDragTarget, startWorldPoint: CanvasPoint): void;
+  begin(target: PointerDragTarget, startWorldPoint: CanvasPoint): boolean;
   move(worldPoint: CanvasPoint, screenPoint?: CanvasPoint): void;
   end(): Promise<void>;
   cancel(): void;
@@ -31,7 +31,12 @@ export function createPointerNodeDragState(
   let pending: PendingDrag | undefined;
 
   return {
-    arm(pointerId: number, target: PointerDragTarget, originClient: CanvasPoint, originWorld: CanvasPoint) {
+    arm(
+      pointerId: number,
+      target: PointerDragTarget,
+      originClient: CanvasPoint,
+      originWorld: CanvasPoint,
+    ) {
       if (!bridge) return;
       if (pending?.started) bridge.cancel();
       pending = {
@@ -58,8 +63,11 @@ export function createPointerNodeDragState(
           clientPoint.y - pending.originClient.y,
         );
         if (distance < DRAG_THRESHOLD_PX) return false;
+        if (!bridge.begin(pending.target, pending.originWorld)) {
+          pending = undefined;
+          return false;
+        }
         pending.started = true;
-        bridge.begin(pending.target, pending.originWorld);
       }
       bridge.move(worldPoint, screenPoint);
       return true;

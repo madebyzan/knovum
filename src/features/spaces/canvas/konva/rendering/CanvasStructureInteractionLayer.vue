@@ -108,10 +108,13 @@ watch(
   { immediate: true, flush: "post" },
 );
 watch(
-  [() => props.sections, selectedGroups],
+  [() => props.sections, selectedGroups, () => props.dropPreview],
   () => {
     const current = props.dragChannel?.get();
     if (current) applyDragFrame(current);
+    // Explicitly flush sectionLayer because `konvaGlobal.autoDrawEnabled` is false during drag
+    // and stationary sections still need `dropPreview` accent highlights and badges to paint.
+    sectionLayer.value?.getNode().drawScene();
   },
   { flush: "post" },
 );
@@ -159,7 +162,6 @@ onScopeDispose(() => {
         :zoom="zoom"
         @enter="emit('enterGroup', group.group.id)"
         @gesture-end="emit('gestureEnd')"
-        @rename="emit('rename', group.group.id)"
         @pointer-down="emit('pointerDown', group.group.id, $event)"
         @transform-start="emit('transformStart', group.group.id, $event)"
         @transform="emit('transform', $event)"

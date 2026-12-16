@@ -25,6 +25,14 @@ const props = defineProps<{
 const displayedResize = shallowRef(resizeFeedback(props.feedback));
 const resizeBadgeGroup = useTemplateRef<VueKonvaRef<Konva.Group>>("resizeBadgeGroup");
 let resizeFade: Konva.Tween | undefined;
+let fadeGeneration = 0;
+
+const spacingGuides = computed(
+  () => props.feedback?.guides.filter((guide) => guide.kind === "spacing") ?? [],
+);
+const alignmentGuides = computed(
+  () => props.feedback?.guides.filter((guide) => guide.kind === "alignment") ?? [],
+);
 const badge = computed(() => {
   const resize = displayedResize.value?.resize;
   if (!resize) return undefined;
@@ -36,13 +44,18 @@ const badge = computed(() => {
 watch(
   () => props.feedback,
   async (feedback) => {
+    const generation = ++fadeGeneration;
     const resize = resizeFeedback(feedback);
-    if (resize) displayedResize.value = resize;
-    await nextTick();
-    const group = resizeBadgeGroup.value?.getNode();
-    if (!group) return;
     resizeFade?.destroy();
     resizeFade = undefined;
+    if (resize) {
+      displayedResize.value = resize;
+      resizeBadgeGroup.value?.getNode()?.opacity(1);
+    }
+    await nextTick();
+    if (generation !== fadeGeneration) return;
+    const group = resizeBadgeGroup.value?.getNode();
+    if (!group) return;
     if (resize) {
       group.opacity(1);
       return;
@@ -55,7 +68,7 @@ watch(
       onFinish: () => {
         resizeFade?.destroy();
         resizeFade = undefined;
-        displayedResize.value = undefined;
+        if (generation === fadeGeneration) displayedResize.value = undefined;
       },
     });
     resizeFade.play();
@@ -76,15 +89,15 @@ function resizeFeedback(feedback: CanvasGestureFeedback | undefined) {
 <template>
   <KonvaGroup :config="{ listening: false, perfectDrawEnabled: false }">
     <CanvasSpacingGuide
-      v-for="(guide, index) in feedback?.guides.filter(({ kind }) => kind === 'spacing') ?? []"
-      :key="`spacing:${index}`"
+      v-for="(guide, index) in spacingGuides"
+      :key="`spacing:${guide.points[0] === guide.points[2] ? 'v' : 'h'}:${index}`"
       :guide="guide"
       :palette="palette"
       :zoom="zoom"
     />
     <KonvaLine
-      v-for="(guide, index) in feedback?.guides.filter(({ kind }) => kind === 'alignment') ?? []"
-      :key="`${guide.kind}:${index}`"
+      v-for="(guide, index) in alignmentGuides"
+      :key="`alignment:${index}`"
       :config="{
         points: [...guide.points],
         stroke: palette.accent,

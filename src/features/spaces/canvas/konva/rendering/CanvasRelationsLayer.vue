@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type Konva from "konva";
-import { computed, onScopeDispose, shallowRef, useTemplateRef, watch } from "vue";
+import { onScopeDispose, useTemplateRef, watch } from "vue";
 import { Arrow as KonvaArrow, type VueKonvaRef } from "vue-konva/core";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Arrow";
@@ -33,58 +33,41 @@ const props = defineProps<{
   zoom: number;
 }>();
 
-function translateRelation(
+interface RelationNodes {
+  arrow?: Konva.Arrow;
+  label?: Konva.Group;
+}
+
+function translateRelationGeometry(
   relation: CanvasSceneRelation,
   moving: { source: boolean; target: boolean },
   delta: { dx: number; dy: number },
-): CanvasSceneRelation {
+): { points: CanvasRelationPath; midpoint: { x: number; y: number } } {
   const [x0, y0, cx0, cy0, cx1, cy1, x1, y1] = relation.points;
   const sdx = moving.source ? delta.dx : 0;
   const sdy = moving.source ? delta.dy : 0;
   const tdx = moving.target ? delta.dx : 0;
   const tdy = moving.target ? delta.dy : 0;
-  const points: CanvasRelationPath = [
-    x0 + sdx,
-    y0 + sdy,
-    cx0 + sdx,
-    cy0 + sdy,
-    cx1 + tdx,
-    cy1 + tdy,
-    x1 + tdx,
-    y1 + tdy,
-  ];
   const mdx = moving.source && moving.target ? delta.dx : delta.dx / 2;
   const mdy = moving.source && moving.target ? delta.dy : delta.dy / 2;
   return {
-    ...relation,
-    points,
+    points: [x0 + sdx, y0 + sdy, cx0 + sdx, cy0 + sdy, cx1 + tdx, cy1 + tdy, x1 + tdx, y1 + tdy],
     midpoint: { x: relation.midpoint.x + mdx, y: relation.midpoint.y + mdy },
   };
 }
 
-function hasConnectedRelation(
-  relations: readonly CanvasSceneRelation[],
-  nodeIds: ReadonlySet<string>,
-): boolean {
-  return relations.some((rel) => nodeIds.has(rel.sourceNodeId) || nodeIds.has(rel.targetNodeId));
-}
-
-const activeDrag = shallowRef<CanvasDragTranslation>();
-
-/** Merges O(1) drag translation deltas onto only the visible relations (viewport-bounded). */
-const effectiveRelationPreviewById = computed(() => {
-  const drag = activeDrag.value;
-  if (!drag || (drag.dx === 0 && drag.dy === 0)) return props.relationPreviewById;
-  const merged = new Map(props.relationPreviewById);
-  for (const rel of props.relations) {
-    const base = merged.get(rel.id) ?? rel;
-    const source = drag.nodeIds.has(base.sourceNodeId);
-    const target = drag.nodeIds.has(base.targetNodeId);
-    if (!source && !target) continue;
-    merged.set(base.id, translateRelation(base, { source, target }, drag));
+function collectRelationNodes(layer: Konva.Layer): Map<string, RelationNodes> {
+  const map = new Map<string, RelationNodes>();
+  for (const child of layer.getChildren()) {
+    const id = child.getAttr("relationId") as string | undefined;
+    if (!id) continue;
+    const entry = map.get(id) ?? {};
+    if (child.name() === "canvas-relation-arrow") entry.arrow = child as Konva.Arrow;
+    else if (child.name() === "canvas-relation-label") entry.label = child as Konva.Group;
+    map.set(id, entry);
   }
-  return merged;
-});
+  return map;
+}
 
 function relationOpacity(relation: CanvasSceneRelation) {
   return canvasFocusRelationOpacity(
@@ -96,6 +79,7 @@ function relationOpacity(relation: CanvasSceneRelation) {
 }
 const emit = defineEmits<{ pointerDown: [relationIds: readonly string[], event: PointerEvent] }>();
 const relationsLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("relationsLayer");
+const offsetRelationIds = new Set<string>();
 
 function syncRelationsCanvas() {
   const canvas = relationsLayer.value?.getNode().getNativeCanvasElement();
@@ -106,22 +90,46 @@ function syncRelationsCanvas() {
   canvas.style.pointerEvents = "none";
 }
 
+function applyDragToRelation(
+  base: CanvasSceneRelation,
+  nodes: RelationNodes | undefined,
+  drag: CanvasDragTranslation | undefined,
+): boolean {
+  const source = Boolean(drag && drag.nodeIds.has(base.sourceNodeId));
+  const target = Boolean(drag && drag.nodeIds.has(base.targetNodeId));
+  const active = Boolean(drag && (source || target) && (drag.dx !== 0 || drag.dy !== 0));
+  if (!active && !offsetRelationIds.has(base.id)) return false;
+  if (active) offsetRelationIds.add(base.id);
+  else offsetRelationIds.delete(base.id);
+  if (!nodes) return false;
+  const next = active
+    ? translateRelationGeometry(base, { source, target }, drag!)
+    : { points: base.points, midpoint: base.midpoint };
+  nodes.arrow?.points([...next.points]);
+  nodes.label?.position(next.midpoint);
+  return true;
+}
+
 function applyDragFrame(drag: CanvasDragTranslation | undefined) {
-  if (!drag || !hasConnectedRelation(props.relations, drag.nodeIds)) {
-    if (activeDrag.value !== undefined) activeDrag.value = undefined;
-    return;
+  const layer = relationsLayer.value?.getNode();
+  if (!layer) return;
+  const nodesById = collectRelationNodes(layer);
+  let dirty = false;
+  for (const rel of props.relations) {
+    const base = props.relationPreviewById.get(rel.id) ?? rel;
+    if (applyDragToRelation(base, nodesById.get(base.id), drag)) dirty = true;
   }
-  activeDrag.value = drag;
+  if (dirty) layer.drawScene();
 }
 
 let stopObservingDrag: (() => void) | undefined;
-watch(relationsLayer, syncRelationsCanvas, { flush: "post" });
+watch(relationsLayer, syncRelationsCanvas, { flush: "post", immediate: true });
 watch(
   () => props.dragChannel,
   (channel) => {
     stopObservingDrag?.();
     stopObservingDrag = undefined;
-    if (activeDrag.value !== undefined) activeDrag.value = undefined;
+    applyDragFrame(undefined);
     if (!channel) return;
     stopObservingDrag = channel.observe(applyDragFrame);
     const current = channel.get();
@@ -130,8 +138,10 @@ watch(
   { immediate: true, flush: "post" },
 );
 watch(
-  activeDrag,
+  [() => props.relations, () => props.relationPreviewById, () => props.connectorDraft],
   () => {
+    const current = props.dragChannel?.get();
+    if (current) applyDragFrame(current);
     relationsLayer.value?.getNode().drawScene();
   },
   { flush: "post" },
@@ -143,17 +153,13 @@ onScopeDispose(() => {
 </script>
 
 <template>
-  <KonvaCanvasLayer
-    v-if="relations.length || connectorDraft"
-    ref="relationsLayer"
-    :config="RELATIONS_LAYER_CONFIG"
-  >
+  <KonvaCanvasLayer ref="relationsLayer" :config="RELATIONS_LAYER_CONFIG">
     <CanvasRelationShape
       v-for="relation in relations"
       :key="relation.key"
       :source-relation="relation"
       :palette="palette"
-      :relation-preview-by-id="effectiveRelationPreviewById"
+      :relation-preview-by-id="relationPreviewById"
       :opacity="relationOpacity(relation)"
       :selected="selectedRelationIds.has(relation.key)"
       :zoom="zoom"

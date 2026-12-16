@@ -5,15 +5,37 @@ import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapsh
 import { sectionDrawCandidateIds } from "../../structure/section-draw-candidates";
 import type { CanvasRect } from "../core/contracts/canvas-editor-port";
 
+const EMPTY_BOUNDS: readonly CanvasRect[] = [];
+
 export function useSectionDrawCandidateBounds(
   draft: MaybeRefOrGetter<CanvasRect | undefined>,
   snapshot: () => SpaceEditSnapshot,
   structureBoundsById: MaybeRefOrGetter<ReadonlyMap<string, CanvasRect>>,
 ) {
+  let previousIds: readonly string[] = [];
+  let previousBoundsById: ReadonlyMap<string, CanvasRect> | undefined;
+  let previousResult: readonly CanvasRect[] = EMPTY_BOUNDS;
+
   return computed(() => {
     const frame = toValue(draft);
-    if (!frame) return [];
+    if (!frame) {
+      previousIds = [];
+      previousBoundsById = undefined;
+      previousResult = EMPTY_BOUNDS;
+      return EMPTY_BOUNDS;
+    }
     const boundsById = toValue(structureBoundsById);
-    return compact(sectionDrawCandidateIds(snapshot(), frame).map((id) => boundsById.get(id)));
+    const nextIds = sectionDrawCandidateIds(snapshot(), frame);
+    if (
+      boundsById === previousBoundsById &&
+      nextIds.length === previousIds.length &&
+      nextIds.every((id, index) => id === previousIds[index])
+    ) {
+      return previousResult;
+    }
+    previousIds = nextIds;
+    previousBoundsById = boundsById;
+    previousResult = nextIds.length ? compact(nextIds.map((id) => boundsById.get(id))) : EMPTY_BOUNDS;
+    return previousResult;
   });
 }

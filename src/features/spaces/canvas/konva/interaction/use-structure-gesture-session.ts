@@ -1,5 +1,5 @@
 import type Konva from "konva";
-import { nextTick, onScopeDispose, shallowRef, type Ref } from "vue";
+import { onScopeDispose, shallowRef, watch, type Ref } from "vue";
 
 import type { SpaceEditCommand } from "../../../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
@@ -41,7 +41,7 @@ type CapturedStructureGesture = NonNullable<ReturnType<typeof captureStructureGe
 };
 
 function sameSnapGuide(left: CanvasSnapGuide, right: CanvasSnapGuide): boolean {
-  if (left.kind !== right.kind || left.label !== right.label) return false;
+  if (left.kind !== right.kind) return false;
   if (left.points.length !== right.points.length) return false;
   return left.points.every((point, index) => point === right.points[index]);
 }
@@ -54,6 +54,18 @@ function sameSnapGuides(
   return left.every((guide, index) => sameSnapGuide(guide, right[index]!));
 }
 
+function settleResizingSafely(
+  resizing: ReturnType<typeof createSectionFrameGesture> | undefined,
+  snapshot: SpaceEditSnapshot,
+) {
+  if (!resizing) return;
+  try {
+    resizing.settle(snapshot);
+  } catch {
+    resizing.cancel();
+  }
+}
+
 export function useStructureGestureSession(options: StructureGestureOptions) {
   const directManipulation = shallowRef<CanvasDirectManipulation>();
   const feedback = shallowRef<CanvasGestureFeedback>();
@@ -61,6 +73,9 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   let active: CapturedStructureGesture | undefined;
   let command: StructureGestureCommand | undefined;
   let committing = false;
+  let commitGeneration = 0;
+  let commitSnapshot: SpaceEditSnapshot | undefined;
+  let commitResizing: ReturnType<typeof createSectionFrameGesture> | undefined;
   let grabOffset: CanvasPoint | undefined;
   let resizeGesture: ReturnType<typeof createSectionFrameGesture> | undefined;
 
@@ -164,6 +179,12 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     scheduler.scheduleMove(delta);
   }
 
+  function movePointerImmediate(worldPoint: CanvasPoint) {
+    if (!active || !grabOffset) return;
+    scheduler.cancel();
+    resolveMoveDelta({ x: worldPoint.x - grabOffset.x, y: worldPoint.y - grabOffset.y });
+  }
+
   function beginResize(
     structureNodeId: string,
     corner: SectionResizeCorner,
@@ -205,6 +226,26 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     }
   }
 
+  function completeCommitSettlement(snapshot: SpaceEditSnapshot) {
+    settleResizingSafely(commitResizing, snapshot);
+    commitResizing = undefined;
+    commitSnapshot = undefined;
+    committing = false;
+    clear();
+  }
+
+  // Clear imperative drag offsets and preview synchronously in the exact microtask the store
+  // commits the new `SpaceEditSnapshot`, before Vue's post-flush watchers paint — preventing
+  // any 2x translation overshoot or 1-frame snap-back on drop.
+  watch(
+    () => options.snapshot(),
+    (next) => {
+      if (!committing || next === commitSnapshot) return;
+      completeCommitSettlement(next);
+    },
+    { flush: "sync" },
+  );
+
   async function finish() {
     if (!active) return;
     scheduler.flush();
@@ -219,7 +260,10 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
       finished.target?.position(finished.origin);
       return clear();
     }
+    const generation = ++commitGeneration;
     committing = true;
+    commitSnapshot = finished.snapshot;
+    commitResizing = resizing;
     try {
       const persisted =
         final.kind === "structure.move"
@@ -230,15 +274,12 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
           : final;
       await options.execute(persisted);
     } catch (error) {
-      finished.target?.position(finished.origin);
+      if (generation === commitGeneration) finished.target?.position(finished.origin);
       throw error;
     } finally {
-      resizing?.settle(options.snapshot());
-      // Wait for Vue to commit the persisted layout onto DOM cards before clearing the
-      // drag wrapper's imperative translate3d offset so drop settlement never flashes.
-      await nextTick();
-      committing = false;
-      clear();
+      if (generation === commitGeneration && committing) {
+        completeCommitSettlement(options.snapshot());
+      }
     }
   }
 
@@ -253,13 +294,20 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   }
 
   function cancel() {
-    if (!active) return false;
+    if (!active && !committing) return false;
     const cancelled = active;
     active = undefined;
+    if (committing) {
+      commitGeneration += 1;
+      committing = false;
+      commitSnapshot = undefined;
+      commitResizing?.cancel();
+      commitResizing = undefined;
+    }
     resizeGesture?.cancel();
     resizeGesture = undefined;
-    cancelled.target?.stopDrag();
-    cancelled.target?.position(cancelled.origin);
+    cancelled?.target?.stopDrag();
+    if (cancelled) cancelled.target?.position(cancelled.origin);
     feedback.value = undefined;
     clear();
     return true;
@@ -275,6 +323,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     cancel();
     dragChannel.dispose();
   });
+
   return {
     beginPointerMove,
     beginResize,
@@ -284,6 +333,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     dragChannel,
     feedback,
     finish,
+    movePointerImmediate,
     movePointerTo,
     nudge,
     resize,

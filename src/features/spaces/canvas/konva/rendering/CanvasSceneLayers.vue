@@ -24,6 +24,7 @@ import { sceneNodesInPaintOrder, useCanvasSceneLayerProjection } from "./use-can
 const OVERVIEW_LAYER_CONFIG = { id: "canvas-overview-layer", listening: false } as const;
 const NODE_LAYER_CONFIG = { id: "canvas-node-layer", listening: true } as const;
 const DRAG_LAYER_CONFIG = { id: "canvas-drag-layer", listening: false } as const;
+const INTERACTION_LAYER_CONFIG = { id: "canvas-interaction-layer", listening: true } as const;
 
 function relayPointerDown(nodeId: string, event: Konva.KonvaEventObject<PointerEvent>) {
   emit("pointerDown", nodeId, event);
@@ -126,8 +127,17 @@ function syncDragCanvas() {
   canvas.style.pointerEvents = "none";
 }
 
-watch(interactionLayer, syncInteractionCanvas, { flush: "post" });
+watch(interactionLayer, syncInteractionCanvas, { flush: "post", immediate: true });
 watch(dragLayer, syncDragCanvas, { flush: "post", immediate: true });
+// During drag, `konvaGlobal.autoDrawEnabled` is false so vue-konva prop updates do not trigger
+// Konva `batchDraw()`. Explicitly flush `interactionLayer` whenever feedback or connectorDraft updates.
+watch(
+  () => [props.feedback, props.connectorDraft, props.selectionChromeVisible] as const,
+  () => {
+    interactionLayer.value?.getNode().drawScene();
+  },
+  { flush: "post" },
+);
 </script>
 
 <template>
@@ -157,9 +167,9 @@ watch(dragLayer, syncDragCanvas, { flush: "post", immediate: true });
     :zoom="zoom"
     @pointer-down="(relationIds, event) => emit('relationPointerDown', relationIds, event)"
   />
-  <KonvaCanvasLayer v-if="selectedFrames.length || connectorDraft || feedback" ref="interactionLayer">
+  <KonvaCanvasLayer ref="interactionLayer" :config="INTERACTION_LAYER_CONFIG">
     <CanvasSelectionTransformer
-      v-if="stage && !connectorDraft"
+      v-if="stage && !connectorDraft && selectedFrames.length"
       :interactive="interactive"
       :visible="selectionChromeVisible"
       :policy="transformPolicy"
