@@ -3,6 +3,12 @@
  * whole-pixel inline values, so the slots and sidebar surfaces move on one clock without sub-pixel drift
  * and a sash drag has no transition to suspend. CSS animates only elevation and scrim fades.
  */
+:global(html[data-sash-dragging]),
+:global(html[data-sash-dragging] *) {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
 .workspace-sidebar-slot {
   flex: 0 0 auto;
   width: var(--workspace-leading-edge);

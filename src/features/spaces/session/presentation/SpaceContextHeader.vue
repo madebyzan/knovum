@@ -22,7 +22,7 @@ const expanded = computed(() => rightSidebar?.expanded?.value ?? false);
 
 <template>
   <header
-    class="workspace-context-header relative flex h-(--knovum-titlebar-height) shrink-0 items-center gap-1.5 border-b border-(--knovum-window-border-color) bg-surface-panel pr-2.5 select-none"
+    class="workspace-context-header relative flex h-(--knovum-titlebar-height) shrink-0 items-center gap-1.5 border-b border-stroke-divider bg-surface-panel pr-2.5 select-none"
     :class="expanded ? 'pl-(--knovum-titlebar-navigation-padding-start)' : 'pl-2.5'"
   >
     <div data-tauri-drag-region class="absolute inset-0" />

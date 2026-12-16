@@ -11,8 +11,6 @@ withDefaults(
 );
 const emit = defineEmits<{
   "toggle-sidebar": [];
-  "preview-sidebar": [];
-  "cancel-sidebar-preview": [];
 }>();
 </script>
 
@@ -25,9 +23,8 @@ const emit = defineEmits<{
       <div class="workspace-header-controls relative z-10 flex min-w-0 flex-1 items-center gap-1">
         <WorkspaceNavigationControls
           :sidebar-pinned="sidebarPinned"
+          :preview-trigger="false"
           @toggle-sidebar="emit('toggle-sidebar')"
-          @preview-sidebar="emit('preview-sidebar')"
-          @cancel-sidebar-preview="emit('cancel-sidebar-preview')"
         />
         <component :is="workspace.toolbarLeading" class="ml-auto shrink-0" />
       </div>

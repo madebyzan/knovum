@@ -6,11 +6,11 @@ import { shallowRef } from "vue";
  * One sash: the divider between a sidebar and the work area.
  *
  * The gesture owns the pointer through pointer capture, so it ends on this element no matter where the
- * pointer travels, and it writes the width the caller already owns. Nothing is registered globally and no
- * constraint solver converts the width to another unit and back, which is why the handle cannot drift out
- * of the layout it is dragging. Dragging clamps at the geometry instead of collapsing the sidebar: hiding
- * is the toggle's job, so a gesture never removes the element it is being performed on.
+ * pointer travels, and it writes the width the caller already owns. Pulling sufficiently past `minWidthPx`
+ * arms a clean snap-to-collapse on release while restoring the pre-drag width for the next open.
  */
+
+export const COLLAPSE_DRAG_OVERSHOOT_PX = 56;
 
 interface SidebarResizeGeometry {
   minWidthPx: number;
@@ -21,9 +21,11 @@ interface SidebarResizeOptions {
   /** A leading sidebar grows as the pointer moves right, a trailing one as it moves left. */
   edge: "leading" | "trailing";
   geometry: SidebarResizeGeometry;
+  defaultWidthPx?: number;
   width(): number;
   onResize(value: number): void;
   onCommit(): void;
+  onCollapse?(): void;
 }
 
 const KEYBOARD_STEP = 16;
@@ -48,6 +50,7 @@ function keyboardWidth(key: string, width: number, geometry: SidebarResizeGeomet
 
 export function useSidebarResize(options: SidebarResizeOptions) {
   const dragging = shallowRef(false);
+  const collapseArmed = shallowRef(false);
   const grow = options.edge === "leading" ? 1 : -1;
   let originX = 0;
   let originWidth = 0;
@@ -58,19 +61,41 @@ export function useSidebarResize(options: SidebarResizeOptions) {
     event.currentTarget.setPointerCapture(event.pointerId);
     originX = event.clientX;
     originWidth = options.width();
+    collapseArmed.value = false;
     dragging.value = true;
     setDocumentDragging(true);
   }
 
   function move(event: PointerEvent) {
     if (!dragging.value) return;
-    options.onResize(clampWidth(originWidth + (event.clientX - originX) * grow, options.geometry));
+    const rawWidth = originWidth + (event.clientX - originX) * grow;
+    if (options.onCollapse && rawWidth <= options.geometry.minWidthPx - COLLAPSE_DRAG_OVERSHOOT_PX) {
+      collapseArmed.value = true;
+      options.onResize(options.geometry.minWidthPx);
+      return;
+    }
+    collapseArmed.value = false;
+    options.onResize(clampWidth(rawWidth, options.geometry));
   }
 
   function end() {
     if (!dragging.value) return;
+    const shouldCollapse = collapseArmed.value && Boolean(options.onCollapse);
     dragging.value = false;
+    collapseArmed.value = false;
     setDocumentDragging(false);
+    if (shouldCollapse) {
+      // Restore the pre-drag width so reopening the sidebar does not leave it stuck at minWidthPx.
+      options.onResize(clampWidth(originWidth, options.geometry));
+      options.onCollapse?.();
+      return;
+    }
+    options.onCommit();
+  }
+
+  function reset() {
+    if (options.defaultWidthPx === undefined) return;
+    options.onResize(clampWidth(options.defaultWidthPx, options.geometry));
     options.onCommit();
   }
 
@@ -86,5 +111,5 @@ export function useSidebarResize(options: SidebarResizeOptions) {
     options.onCommit();
   }
 
-  return { begin, dragging, end, keydown, move };
+  return { begin, collapseArmed, dragging, end, keydown, move, reset };
 }

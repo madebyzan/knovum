@@ -31,12 +31,16 @@ const props = withDefaults(
 );
 const emit = defineEmits<{
   "toggle-sidebar": [];
+  "collapse-sidebar": [];
   "toggle-right-sidebar": [];
+  "collapse-right-sidebar": [];
   "exit-right-sidebar-expanded": [];
   "set-sidebar-width": [value: number];
   "set-right-sidebar-width": [value: number];
   "commit-layout": [];
   "open-sidebar-preview": [];
+  "enter-sidebar-surface": [];
+  "leave-sidebar-surface": [];
   "cancel-sidebar-preview": [];
   "schedule-sidebar-close": [];
   "close-sidebar-preview": [];
@@ -45,13 +49,21 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const sidebarVisible = computed(() => props.sidebarPinned || props.sidebarPreview);
 const sidebarFloating = computed(() => props.sidebarPreview && !props.sidebarPinned);
+const mainLeadingCurved = computed(() => props.edges.leading > 0 && !props.rightSidebarExpanded);
 const rightSidebarClosedAtRest = computed(
   () => !props.rightSidebarOpen && !props.rightSidebarExpanded && props.edges.trailing === 0,
 );
 /** Hover only governs the preview role; a pinned sidebar is already open and owns no hover state. */
-function openPreview() {
+function openPreviewFromEdge() {
   if (props.sidebarPinned || props.rightSidebarExpanded) return;
   emit("open-sidebar-preview");
+}
+function handleSidebarPointerEnter() {
+  if (props.rightSidebarExpanded) return;
+  emit("enter-sidebar-surface");
+}
+function handleSidebarPointerLeave() {
+  emit("leave-sidebar-surface");
 }
 function schedulePreviewClose() {
   if (props.sidebarPinned) return;
@@ -80,17 +92,17 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="relative flex h-full min-h-0 min-w-0 flex-1 overflow-hidden"
+    class="relative flex h-full min-h-0 min-w-0 flex-1 overflow-hidden bg-surface-chrome"
     :style="{
       '--workspace-sidebar-width': `${sidebarWidth}px`,
       '--workspace-right-sidebar-width': `${rightSidebarWidth}px`,
     }"
   >
     <!--
-      True full-height 3-column shell (y=0..100%). Each column owns its own native 40px topbar with
-      `data-tauri-drag-region` and is isolated via `contain: layout paint`:
-      1. Left column (`#spaces-sidebar`): continuous full-height navigation surface; hover preview
-         slides out at full window height with integrated traffic-light padding (zero 40px seam).
+      True full-height 3-column shell (y=0..100%) resting on `bg-surface-chrome`:
+      1. Left column (`#spaces-sidebar`): continuous navigation surface; when pinned, `<main>` curves
+         inward with a matching `rounded-l-xl` mirror radius and whisper-soft hairline instead of a
+         heavy border; when floating in hover preview, `#spaces-sidebar` carries `rounded-r-xl`.
       2. Center column (`<main>`): workspace tabs topbar + full-bleed canvas/editor stage.
       3. Right column (`#spaces-right-sidebar`): native conversation tabs topbar + panel body,
          kept warm across open/close slides and expandable to fullscreen focus mode.
@@ -105,13 +117,12 @@ onBeforeUnmount(() => {
       :class="{
         'is-floating': sidebarFloating,
         'rounded-r-xl': !sidebarPinned,
-        'border-r border-(--knovum-window-border-color)': sidebarPinned,
       }"
       :style="{ transform: `translate3d(${edges.sidebar - sidebarWidth}px, 0, 0)` }"
       :aria-hidden="!sidebarVisible || rightSidebarExpanded"
       :inert="!sidebarVisible || rightSidebarExpanded"
-      @pointerenter="openPreview"
-      @pointerleave="schedulePreviewClose"
+      @pointerenter="handleSidebarPointerEnter"
+      @pointerleave="handleSidebarPointerLeave"
     >
       <div class="workspace-sidebar-elevation rounded-[inherit]" aria-hidden="true" />
       <div class="relative h-full min-h-0 overflow-hidden rounded-[inherit]">
@@ -119,8 +130,6 @@ onBeforeUnmount(() => {
           :workspace="workspace"
           :sidebar-pinned="sidebarPinned"
           @toggle-sidebar="emit('toggle-sidebar')"
-          @preview-sidebar="emit('open-sidebar-preview')"
-          @cancel-sidebar-preview="emit('cancel-sidebar-preview')"
         />
       </div>
     </div>
@@ -131,19 +140,24 @@ onBeforeUnmount(() => {
       controls="spaces-sidebar"
       :label="t('shell.layout.resizeSidebar')"
       :width="sidebarWidth"
+      :default-width="WORKSPACE_SIDEBAR_GEOMETRY.defaultWidthPx"
       :geometry="WORKSPACE_SIDEBAR_GEOMETRY"
       @resize="emit('set-sidebar-width', $event)"
       @commit="emit('commit-layout')"
+      @collapse="emit('collapse-sidebar')"
     />
 
     <main
       class="workspace-column-isolated relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface-canvas select-text"
-      :class="rightSidebarExpanded && 'invisible pointer-events-none'"
+      :class="[
+        mainLeadingCurved && 'rounded-l-xl border-l border-stroke-divider',
+        rightSidebarExpanded && 'invisible pointer-events-none',
+      ]"
       :aria-hidden="rightSidebarExpanded"
       :inert="rightSidebarExpanded"
     >
       <header
-        class="@container workspace-column-header relative flex h-(--knovum-titlebar-height) shrink-0 items-center border-b border-(--knovum-window-border-color) bg-surface-canvas [container-name:workspace-toolbar]"
+        class="@container workspace-column-header relative flex h-(--knovum-titlebar-height) shrink-0 items-center border-b border-stroke-divider bg-surface-canvas [container-name:workspace-toolbar]"
       >
         <div data-tauri-drag-region class="absolute inset-0" />
         <div
@@ -152,6 +166,7 @@ onBeforeUnmount(() => {
         >
           <WorkspaceNavigationControls
             :sidebar-pinned="sidebarPinned"
+            :preview-trigger="true"
             @toggle-sidebar="emit('toggle-sidebar')"
             @preview-sidebar="emit('open-sidebar-preview')"
             @cancel-sidebar-preview="emit('cancel-sidebar-preview')"
@@ -194,9 +209,11 @@ onBeforeUnmount(() => {
       controls="spaces-right-sidebar"
       :label="t('shell.layout.resizeRightSidebar')"
       :width="rightSidebarWidth"
+      :default-width="workspace.rightSidebarLayout.defaultWidthPx"
       :geometry="workspace.rightSidebarLayout"
       @resize="emit('set-right-sidebar-width', $event)"
       @commit="emit('commit-layout')"
+      @collapse="emit('collapse-right-sidebar')"
     />
     <div
       id="spaces-right-sidebar"
@@ -204,7 +221,7 @@ onBeforeUnmount(() => {
       :class="{
         'is-expanded': rightSidebarExpanded,
         'is-closed': rightSidebarClosedAtRest,
-        'border-l border-(--knovum-window-border-color)': !rightSidebarExpanded && edges.trailing > 0,
+        'border-l border-stroke-divider': !rightSidebarExpanded && edges.trailing > 0,
       }"
       :style="rightSidebarExpanded ? undefined : { width: `${edges.trailing}px` }"
       :inert="!rightSidebarOpen"
@@ -220,8 +237,7 @@ onBeforeUnmount(() => {
     <div
       v-if="!sidebarVisible && !rightSidebarExpanded"
       class="absolute inset-y-0 left-0 z-40 w-1.5"
-      @pointerenter="openPreview"
-      @pointermove="openPreview"
+      @pointerenter="openPreviewFromEdge"
       @pointerleave="schedulePreviewClose"
     />
     <Transition name="workspace-scrim">

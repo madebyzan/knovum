@@ -1,11 +1,16 @@
 import { useTimeoutFn } from "@vueuse/core";
+import { clamp } from "es-toolkit";
 import { computed, provide, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
+import { preferenceDefaults } from "../shared/contracts/generated/core/contract-values";
 import type { WorkspaceDefinition } from "../shared/contracts/workspace-definition";
 import { workspaceRightSidebarKey } from "../shared/contracts/workspace-right-sidebar";
 import { workspaceSidebarKey } from "../shared/contracts/workspace-sidebar";
 import { useShellCommands } from "./commands/use-shell-commands";
 import { useWorkbenchLayoutPreferences } from "./layout/use-workbench-layout-preferences";
+
+/** Slightly longer than PANEL_MOTION.durationMs (280ms) so a collapsing sidebar cannot re-arm hover preview mid-slide. */
+const SIDEBAR_COLLAPSE_COOLDOWN_MS = 360;
 
 export function useShellController(
   workspace: WorkspaceDefinition,
@@ -21,12 +26,23 @@ export function useShellController(
     rightSidebarWidth,
     persist,
   } = useWorkbenchLayoutPreferences();
+  const initialRightWidth =
+    rightSidebarWidth.value === preferenceDefaults.workbench.rightSidebarWidth
+      ? workspace.rightSidebarLayout.defaultWidthPx
+      : rightSidebarWidth.value;
+  rightSidebarWidth.value = clamp(
+    Math.round(initialRightWidth),
+    workspace.rightSidebarLayout.minWidthPx,
+    workspace.rightSidebarLayout.maxWidthPx,
+  );
   const rightSidebarOpen = computed(
     () => rightSidebarRequested.value && workspace.rightSidebarAvailable.value,
   );
   const rightSidebarExpanded = shallowRef(false);
   const sidebarPreview = shallowRef(false);
   const sidebarPreviewArmed = shallowRef(true);
+  const pointerInSidebar = shallowRef(false);
+  let sidebarPreviewSuppressUntil = 0;
   /**
    * Keep the right sidebar subtree warm once opened (while the workspace supports it) so
    * closing slides the live surface out cleanly and reopening never stalls the slide animation
@@ -52,21 +68,35 @@ export function useShellController(
     () => workspace.rightSidebarAvailable.value && (rightSidebarOpen.value || rightSidebarEverOpened.value),
   );
   const { start: startSidebarPreviewClose, stop: cancelSidebarPreviewClose } = useTimeoutFn(
-    () => (sidebarPreview.value = false),
-    160,
+    () => {
+      if (!pointerInSidebar.value) sidebarPreview.value = false;
+    },
+    180,
     { immediate: false },
   );
   function toggleSidebar() {
     setSidebarPinned(!sidebarPinned.value);
   }
+  function collapseSidebarWithCooldown() {
+    sidebarPreviewArmed.value = false;
+    pointerInSidebar.value = false;
+    sidebarPreviewSuppressUntil = Date.now() + SIDEBAR_COLLAPSE_COOLDOWN_MS;
+    setSidebarPinned(false);
+  }
   function toggleSidebarFromControl() {
-    if (sidebarPinned.value) sidebarPreviewArmed.value = false;
-    toggleSidebar();
+    if (sidebarPinned.value) {
+      collapseSidebarWithCooldown();
+      return;
+    }
+    setSidebarPinned(true);
   }
   function setSidebarPinned(value: boolean) {
     sidebarPinned.value = value;
     sidebarPreview.value = false;
-    if (value) sidebarPreviewArmed.value = true;
+    if (value) {
+      sidebarPreviewArmed.value = true;
+      sidebarPreviewSuppressUntil = 0;
+    }
     cancelSidebarPreviewClose();
     persist();
   }
@@ -74,21 +104,33 @@ export function useShellController(
     sidebarWidth.value = Math.round(value);
   }
   function openSidebarPreview() {
-    if (sidebarPinned.value || !sidebarPreviewArmed.value) return;
+    if (sidebarPinned.value || !sidebarPreviewArmed.value || Date.now() < sidebarPreviewSuppressUntil) return;
     cancelSidebarPreviewClose();
     sidebarPreview.value = true;
   }
-  function armSidebarPreview() {
-    sidebarPreviewArmed.value = true;
+  function enterSidebarSurface() {
+    pointerInSidebar.value = true;
+    if (!sidebarPinned.value && sidebarPreview.value) {
+      cancelSidebarPreviewClose();
+    }
+  }
+  function leaveSidebarSurface() {
+    pointerInSidebar.value = false;
     scheduleSidebarPreviewClose();
   }
+  function armSidebarPreview() {
+    if (Date.now() < sidebarPreviewSuppressUntil) return;
+    sidebarPreviewArmed.value = true;
+    if (!pointerInSidebar.value) scheduleSidebarPreviewClose();
+  }
   function scheduleSidebarPreviewClose() {
-    if (!sidebarPinned.value) {
+    if (!sidebarPinned.value && !pointerInSidebar.value) {
       cancelSidebarPreviewClose();
       startSidebarPreviewClose();
     }
   }
   function closeSidebarPreview() {
+    pointerInSidebar.value = false;
     cancelSidebarPreviewClose();
     sidebarPreview.value = false;
   }
@@ -159,11 +201,14 @@ export function useShellController(
     rightSidebarWidth,
     commands,
     toggleSidebarFromControl,
+    collapseSidebarFromSash: collapseSidebarWithCooldown,
     setSidebarPinned,
     setSidebarWidth,
     setRightSidebarWidth,
     persistLayout: persist,
     openSidebarPreview,
+    enterSidebarSurface,
+    leaveSidebarSurface,
     armSidebarPreview,
     scheduleSidebarPreviewClose,
     closeSidebarPreview,

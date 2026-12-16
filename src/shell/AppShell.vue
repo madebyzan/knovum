@@ -33,6 +33,7 @@ const {
   rightSidebarWidth,
   commands,
   toggleSidebarFromControl,
+  collapseSidebarFromSash,
   toggleRightSidebar,
   closeRightSidebar,
   exitRightSidebarExpanded,
@@ -40,6 +41,8 @@ const {
   setRightSidebarWidth,
   persistLayout,
   openSidebarPreview,
+  enterSidebarSurface,
+  leaveSidebarSurface,
   armSidebarPreview,
   scheduleSidebarPreviewClose,
   closeSidebarPreview,
@@ -89,7 +92,7 @@ const edges = useWorkspaceEdges({
   <div
     v-if="workspaceMounted"
     data-testid="workspace"
-    class="workspace absolute inset-0 flex h-full min-h-0 w-full min-w-0 overflow-hidden bg-surface-canvas transition-colors duration-220 ease-standard select-none"
+    class="workspace absolute inset-0 flex h-full min-h-0 w-full min-w-0 overflow-hidden bg-surface-chrome transition-colors duration-220 ease-standard select-none"
     :class="{ 'opacity-0': !workspaceActive }"
     :aria-hidden="!workspaceActive"
     :inert="!workspaceActive"
@@ -105,12 +108,16 @@ const edges = useWorkspaceEdges({
       :right-sidebar-width="rightSidebarWidth"
       :edges="edges"
       @toggle-sidebar="handleToggleSidebarFromControl"
+      @collapse-sidebar="collapseSidebarFromSash"
       @toggle-right-sidebar="toggleRightSidebar"
+      @collapse-right-sidebar="closeRightSidebar"
       @exit-right-sidebar-expanded="exitRightSidebarExpanded"
       @set-sidebar-width="setSidebarWidth"
       @set-right-sidebar-width="setRightSidebarWidth"
       @commit-layout="handleCommitLayout"
       @open-sidebar-preview="openSidebarPreview"
+      @enter-sidebar-surface="enterSidebarSurface"
+      @leave-sidebar-surface="leaveSidebarSurface"
       @cancel-sidebar-preview="armSidebarPreview"
       @schedule-sidebar-close="scheduleSidebarPreviewClose"
       @close-sidebar-preview="closeSidebarPreview"
