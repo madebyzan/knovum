@@ -43,10 +43,12 @@ defineSlots<{
   world(): unknown;
   "world-screen"(): unknown;
 }>();
+const surface = useTemplateRef<InstanceType<typeof KonvaCanvasSurface>>("surface");
 const session = useCanvasDocumentSession({
   snapshot: () => props.sceneInput.editSnapshot,
   persistence: () => props.persistence,
   ensurePersisted: () => props.ensurePersisted(),
+  flushLiveViewport: () => surface.value?.flushViewport(),
   initialViewState: () => props.initialViewState,
   loading: () => Boolean(props.loading),
   reportError: props.events.onError,
@@ -58,7 +60,6 @@ const session = useCanvasDocumentSession({
  * Space's `document` while an uncached Space's persisted viewport is loading asynchronously.
  */
 const committedSceneInput = shallowRef<CanvasSceneInput>(props.sceneInput);
-const surface = useTemplateRef<InstanceType<typeof KonvaCanvasSurface>>("surface");
 let editorReady = false;
 let pendingSpaceStart = false;
 
@@ -106,10 +107,14 @@ function startActiveSpaceSession() {
   if (editorReady) publishExchangePort();
 }
 
+// All prop watchers intentionally use Vue's default `flush: "pre"` phase so they run AFTER
+// `updateProps` finishes patching every sibling prop (`spaceId`, `sceneInput`, `initialViewState`,
+// `loading`, `renderingEnabled`, `persistence`) atomically, and BEFORE `<KonvaCanvasSurface>`
+// re-renders. Using `flush: "sync"` here would fire mid-`updateProps` and read outgoing Space props
+// under the incoming `spaceId`, poisoning the incoming Space's cached viewport.
 watch(
   () => props.spaceId,
   () => {
-    surface.value?.flushViewport();
     void session.flushView().catch(props.events.onError);
     // Skip rebuilding the hidden canvas when switching to an editor tab (MD/Video/future) of
     // another Space; resume immediately once the user activates a canvas tab again.
@@ -119,14 +124,12 @@ watch(
     }
     startActiveSpaceSession();
   },
-  { flush: "sync" },
 );
 watch(
   () => props.renderingEnabled,
   (enabled) => {
     if (enabled && pendingSpaceStart) startActiveSpaceSession();
   },
-  { flush: "sync" },
 );
 watch(
   [() => session.documentSpaceId.value, () => props.sceneInput],
@@ -135,12 +138,14 @@ watch(
       committedSceneInput.value = nextSceneInput;
     }
   },
-  { flush: "sync", immediate: true },
+  { immediate: true },
 );
 watch(
   () => props.initialViewState,
   (viewState) => {
-    if (viewState !== undefined) session.seedInitialViewState(viewState);
+    if (!pendingSpaceStart && viewState !== undefined) {
+      session.seedInitialViewState(props.spaceId, viewState);
+    }
   },
 );
 watch(
@@ -162,19 +167,14 @@ watch(
     if (persistence === "persisted") void session.persist().catch(props.events.onError);
   },
 );
-// Flush synchronously so committed gesture snapshots propagate into `session.document` and
-// `useCanvasDocumentSync` before `finish()` clears `dragTranslation`, eliminating any 1-frame
-// snap-back or drift flash when dropping single or all-selected nodes.
 watch(
   () => props.sceneInput.editSnapshot,
-  () => session.synchronizeSnapshot(),
-  { flush: "sync" },
+  () => {
+    if (!pendingSpaceStart) session.synchronizeSnapshot();
+  },
 );
 onMounted(() => startActiveSpaceSession());
-onBeforeUnmount(() => {
-  surface.value?.flushViewport();
-  session.dispose();
-});
+onBeforeUnmount(() => session.dispose());
 </script>
 
 <template>

@@ -104,6 +104,27 @@ describe("spatial overview tile cache", () => {
     expect(cache.size).toBe(0);
   });
 
+  it("isolates tiles per Space scope and reuses warm tiles with 0 bakes on return", () => {
+    const cache = new SpatialOverviewTileCache();
+    const spaceANodes = buildDenseNodes(10).map((sceneNode) => ({ sceneNode, image: undefined, opacity: 1 }));
+    const spaceBNodes = buildDenseNodes(4).map((sceneNode) => ({ sceneNode, image: undefined, opacity: 1 }));
+
+    cache.setScope("space-a");
+    const passA = cache.sync(spaceANodes, palette, 0.2);
+    expect(passA.images.length).toBeGreaterThan(0);
+
+    cache.setScope("space-b");
+    const passB = cache.sync(spaceBNodes, palette, 0.2);
+    expect(passB.images).not.toEqual(passA.images);
+
+    cache.setScope("space-a");
+    const returnA = cache.sync(spaceANodes, palette, 0.2, 0);
+    expect(returnA.images).toEqual(passA.images);
+    expect(returnA.pendingBakes).toBe(false);
+
+    cache.clear();
+  });
+
   it("switches large overview sets to spatial tiles while keeping dragged nodes dynamic", async () => {
     const layer = new Konva.Layer();
     const nodes = shallowRef(buildDenseNodes(OVERVIEW_TILE_NODE_THRESHOLD + 8));

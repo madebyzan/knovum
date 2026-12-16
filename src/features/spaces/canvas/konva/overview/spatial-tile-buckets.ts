@@ -50,8 +50,8 @@ function worldTileCoordKey(tileX: number, tileY: number): string {
   return `${tileX}:${tileY}`;
 }
 
-export function tileCacheKey(zoomBucket: number, tileX: number, tileY: number): string {
-  return `${zoomBucket}:${tileX}:${tileY}`;
+export function tileCacheKey(zoomBucket: number, tileX: number, tileY: number, scope = ""): string {
+  return scope ? `${scope}:${zoomBucket}:${tileX}:${tileY}` : `${zoomBucket}:${tileX}:${tileY}`;
 }
 
 function tileRangeForNode(sceneNode: CanvasSceneNode) {
@@ -103,13 +103,14 @@ function collectTouchedTileKeys(nodes: readonly CanvasSceneNode[]): Set<string> 
 export function groupOverviewNodesByTile(
   nodes: readonly OverviewTileNode[],
   zoomBucket: number,
+  scope = "",
 ): Map<string, TileOverviewBucket> {
   const buckets = new Map<string, TileOverviewBucket>();
   for (const node of nodes) {
     const range = tileRangeForNode(node.sceneNode);
     for (let tileY = range.minY; tileY <= range.maxY; tileY += 1) {
       for (let tileX = range.minX; tileX <= range.maxX; tileX += 1) {
-        const key = tileCacheKey(zoomBucket, tileX, tileY);
+        const key = tileCacheKey(zoomBucket, tileX, tileY, scope);
         let bucket = buckets.get(key);
         if (!bucket) {
           bucket = { tileX, tileY, nodes: [] };

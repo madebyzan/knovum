@@ -26,6 +26,7 @@ interface TileOverviewSyncOutcome {
 
 interface CachedTile {
   key: string;
+  scope: string;
   coordKey: string;
   tileX: number;
   tileY: number;
@@ -44,8 +45,8 @@ interface CreateTileInput {
   signature: string;
 }
 
-function coordKeyOf(tileX: number, tileY: number): string {
-  return `${tileX}:${tileY}`;
+function coordKeyOf(scope: string, tileX: number, tileY: number): string {
+  return scope ? `${scope}:${tileX}:${tileY}` : `${tileX}:${tileY}`;
 }
 
 function releaseTile(tile: CachedTile) {
@@ -61,13 +62,21 @@ function releaseTile(tile: CachedTile) {
  * memory-budgeted offscreen canvases and one reusable scratch Konva layer, turning O(N)
  * per-frame scene traversal into O(visible tiles) blits with uncreated-first bake priority
  * and stale-zoom fallback so dense Spaces never go blank or blow WKWebView's canvas memory cap.
+ *
+ * Tiles are namespaced by `scope` (`spaceId`), so switching Spaces keeps recently visited
+ * Spaces' baked tiles warm within the single bounded 36-tile LRU for instant 0ms return blits.
  */
 export class SpatialOverviewTileCache {
   private readonly tiles = new Map<string, CachedTile>();
+  private scope = "";
   private scratchLayer: Konva.Layer | undefined;
   private lastPalette: CanvasPalette | undefined;
   private paletteGeneration = 0;
   private lastPixelEdge: number | undefined;
+
+  setScope(scope: string) {
+    this.scope = scope;
+  }
 
   sync(
     nodes: readonly OverviewTileNode[],
@@ -76,7 +85,12 @@ export class SpatialOverviewTileCache {
     maxBakes = Number.POSITIVE_INFINITY,
   ): TileOverviewSyncOutcome {
     const zoomBucket = this.prepareZoomBucket(palette, zoom);
-    return this.reconcileBuckets(groupOverviewNodesByTile(nodes, zoomBucket), palette, zoomBucket, maxBakes);
+    return this.reconcileBuckets(
+      groupOverviewNodesByTile(nodes, zoomBucket, this.scope),
+      palette,
+      zoomBucket,
+      maxBakes,
+    );
   }
 
   syncTileBuckets(
@@ -89,13 +103,21 @@ export class SpatialOverviewTileCache {
     const keyed = new Map<string, TileOverviewBucket>();
     for (const bucket of buckets) {
       if (bucket.nodes.length === 0) continue;
-      keyed.set(tileCacheKey(zoomBucket, bucket.tileX, bucket.tileY), bucket);
+      keyed.set(tileCacheKey(zoomBucket, bucket.tileX, bucket.tileY, this.scope), bucket);
     }
     return this.reconcileBuckets(keyed, palette, zoomBucket, maxBakes);
   }
 
   get size(): number {
     return this.tiles.size;
+  }
+
+  clearCurrentScope() {
+    for (const [key, tile] of this.tiles) {
+      if (tile.scope !== this.scope) continue;
+      releaseTile(tile);
+      this.tiles.delete(key);
+    }
   }
 
   clear() {
@@ -133,7 +155,7 @@ export class SpatialOverviewTileCache {
     fallbackKeys: Set<string>,
     orderedResult: Map<string, Konva.Image>,
   ) {
-    const fallback = this.findStaleZoomFallback(coordKeyOf(bucket.tileX, bucket.tileY));
+    const fallback = this.findStaleZoomFallback(coordKeyOf(this.scope, bucket.tileX, bucket.tileY));
     if (!fallback) return;
     fallbackKeys.add(fallback.key);
     orderedResult.set(key, fallback.konvaImage);
@@ -235,7 +257,7 @@ export class SpatialOverviewTileCache {
 
   private createTile(input: CreateTileInput): CachedTile | undefined {
     const { bucket, palette, zoomBucket, pixelEdge, signature } = input;
-    const key = tileCacheKey(zoomBucket, bucket.tileX, bucket.tileY);
+    const key = tileCacheKey(zoomBucket, bucket.tileX, bucket.tileY, this.scope);
     const canvas = document.createElement("canvas");
     const scratchLayer = (this.scratchLayer = prepareScratchLayer(this.scratchLayer, pixelEdge));
     if (!rasterizeOverviewTile({ canvas, scratchLayer, bucket, palette, zoomBucket, pixelEdge })) {
@@ -253,7 +275,8 @@ export class SpatialOverviewTileCache {
     });
     return {
       key,
-      coordKey: coordKeyOf(bucket.tileX, bucket.tileY),
+      scope: this.scope,
+      coordKey: coordKeyOf(this.scope, bucket.tileX, bucket.tileY),
       tileX: bucket.tileX,
       tileY: bucket.tileY,
       zoomBucket,

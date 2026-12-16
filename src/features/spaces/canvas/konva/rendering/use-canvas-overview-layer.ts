@@ -44,6 +44,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   const groupPool = createOverviewGroupPool();
   const dragGroupPool = createOverviewGroupPool();
   const tileCache = new SpatialOverviewTileCache();
+  if (options.spaceId !== undefined) tileCache.setScope(toValue(options.spaceId) ?? "");
   const sceneTileIndex = computed(() =>
     options.scene ? buildSceneTileIndex(toValue(options.scene).nodes) : undefined,
   );
@@ -93,7 +94,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     });
   }
 
-  function resetForSpaceSwitch() {
+  function resetForSpaceSwitch(nextSpaceId: string | undefined) {
     lastLiftedDragIds = undefined;
     lastDragNodeIds = undefined;
     lastWholeSceneMoving = false;
@@ -101,7 +102,9 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     lastPreviewCount = 0;
     spaceSwitchPendingDraw = true;
     cancelBakeContinuation();
-    tileCache.clear();
+    // Switch tile namespace without discarding warm offscreen canvases so returning to a visited
+    // dense Space hits cached tiles on Frame 0 with 0ms rasterization.
+    tileCache.setScope(nextSpaceId ?? "");
     const empty = new Set<string>();
     groupPool.prune(empty);
     dragGroupPool.prune(empty);
@@ -120,7 +123,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   ): readonly Konva.Image[] {
     if (!frame.useTiles) {
       cancelBakeContinuation();
-      tileCache.clear();
+      tileCache.clearCurrentScope();
       return [];
     }
     const outcome = reconcileOverviewTiles({
@@ -237,7 +240,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     watch(
       () => toValue(options.spaceId),
       (next, prev) => {
-        if (next !== prev) resetForSpaceSwitch();
+        if (next !== prev) resetForSpaceSwitch(next);
       },
       { flush: "sync" },
     );

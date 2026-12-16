@@ -12,6 +12,13 @@ interface CanvasDocumentSyncOptions {
   spaceId?: () => string;
 }
 
+/**
+ * Synchronizes incoming document and Space switches into the Konva `CanvasDocumentModel`.
+ *
+ * Uses Vue's default `flush: "pre"` so both `source` (`props.document`) and `spaceId` finish
+ * patching atomically before this watcher runs—preventing a split-brain mid-`updateProps` run
+ * that would replace the model and reset the viewport twice on every Space switch.
+ */
 export function useCanvasDocumentSync(options: CanvasDocumentSyncOptions) {
   watch(
     [options.source, () => options.spaceId?.()],
@@ -30,6 +37,5 @@ export function useCanvasDocumentSync(options: CanvasDocumentSyncOptions) {
       if (sameCanvasViewport(next.viewport, viewport)) options.model.replace(next);
       else options.model.applyLocalDocument({ ...next, viewport: { ...viewport } });
     },
-    { flush: "sync" },
   );
 }

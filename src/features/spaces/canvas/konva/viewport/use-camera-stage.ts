@@ -109,10 +109,13 @@ export function useCameraStage(
     const node = toValue(stage);
     if (!node) return;
     applyTransform(node, value);
+    // Coalesce layer paints via `batchDraw()` so Space switches let child layers swap to the
+    // incoming Space before painting once, instead of synchronously painting outgoing Space pixels.
     for (const layer of node.getLayers()) {
       if (layerHasChildren(layer)) paintedNonEmptyLayers.add(layer);
       else paintedNonEmptyLayers.delete(layer);
-      layer.draw();
+      if (typeof layer.batchDraw === "function") layer.batchDraw();
+      else layer.draw();
     }
   }
 

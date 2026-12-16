@@ -8,6 +8,19 @@ import type { CanvasDocumentV1, CanvasNodeLayoutV1 } from "../schema/document";
 const DEFAULT_VIEWPORT: CanvasViewport = { x: 0, y: 0, zoom: CANVAS_REFERENCE_ZOOM };
 const DEFAULT_VIEWPORT_REACH = { minX: -200, maxX: 1400, minY: -200, maxY: 900 } as const;
 
+interface ProjectedStructureContent {
+  nodes: CanvasNodeLayoutV1[];
+  relationStyles?: CanvasDocumentV1["relationStyles"];
+  defaultViewport: CanvasViewport;
+}
+
+/**
+ * Pure WeakMap cache keyed by immutable `SpaceEditSnapshot` identity.
+ * Retained Spaces preserve their `editSnapshot` object across tab switches, so returning to a
+ * visited Space skips `createStructureIndex`, tree traversal, and world-transform projection in O(1).
+ */
+const projectedContentCache = new WeakMap<SpaceEditSnapshot, ProjectedStructureContent>();
+
 function resolveDefaultViewport(nodes: readonly CanvasNodeLayoutV1[]): CanvasViewport {
   if (nodes.length === 0) return DEFAULT_VIEWPORT;
   for (const { frame } of nodes) {
@@ -28,11 +41,10 @@ function resolveDefaultViewport(nodes: readonly CanvasNodeLayoutV1[]): CanvasVie
   };
 }
 
-/** Konva adapter document projected from committed Structure/Layout; never persisted. */
-export function projectStructureCanvasDocument(
-  snapshot: SpaceEditSnapshot,
-  viewport?: CanvasViewport,
-): CanvasDocumentV1 {
+function projectStructureContent(snapshot: SpaceEditSnapshot): ProjectedStructureContent {
+  const cached = projectedContentCache.get(snapshot);
+  if (cached) return cached;
+
   const index = createStructureIndex(snapshot.structure);
   const layoutByStructureNodeId = new Map(snapshot.layouts.map((layout) => [layout.structureNodeId, layout]));
   const orderedContentIds: string[] = [];
@@ -73,10 +85,25 @@ export function projectStructureCanvasDocument(
     );
   });
 
-  return {
-    version: 1,
-    viewport: { ...(viewport ?? resolveDefaultViewport(nodes)) },
+  const projected: ProjectedStructureContent = {
     nodes,
     ...(snapshot.relationStyles.length ? { relationStyles: snapshot.relationStyles } : {}),
+    defaultViewport: resolveDefaultViewport(nodes),
+  };
+  projectedContentCache.set(snapshot, projected);
+  return projected;
+}
+
+/** Konva adapter document projected from committed Structure/Layout; never persisted. */
+export function projectStructureCanvasDocument(
+  snapshot: SpaceEditSnapshot,
+  viewport?: CanvasViewport,
+): CanvasDocumentV1 {
+  const projected = projectStructureContent(snapshot);
+  return {
+    version: 1,
+    viewport: { ...(viewport ?? projected.defaultViewport) },
+    nodes: projected.nodes,
+    ...(projected.relationStyles ? { relationStyles: projected.relationStyles } : {}),
   };
 }

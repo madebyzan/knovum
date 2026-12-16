@@ -171,7 +171,6 @@ export function useKonvaCanvasRuntime(
       temporarilyExpandedSectionId.value = undefined;
       structurePreview.value = undefined;
     },
-    { flush: "sync" },
   );
   useCanvasDocumentSync({
     source: () => props.document,

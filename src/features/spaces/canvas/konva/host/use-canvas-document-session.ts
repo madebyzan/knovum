@@ -14,6 +14,8 @@ interface CanvasDocumentSessionOptions {
   spaceId(): string;
   persistence(): "draft" | "persisted";
   ensurePersisted(): Promise<void>;
+  /** Settles any in-flight live camera gesture into `viewportChanged` before persisting. */
+  flushLiveViewport?: () => void;
   initialViewState?: () => CanvasViewport | null | undefined;
   /** True while the active Space projection (which bundles canvasViewState) is still loading. */
   loading?: () => boolean;
@@ -34,6 +36,7 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
   let activeSpaceId = options.spaceId();
   let activePersisted = options.persistence() === "persisted";
   let viewReadyForSpaceId: string | undefined;
+  let committedSnapshot: SpaceEditSnapshot | undefined;
   let pendingView:
     | { spaceId: string; viewport: CanvasDocumentV1["viewport"]; persisted: boolean }
     | undefined;
@@ -45,9 +48,11 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
   });
 
   function commitDocument(id: string, viewport: CanvasViewport | null | undefined) {
+    const snapshot = options.snapshot();
+    committedSnapshot = snapshot;
     viewReadyForSpaceId = id;
     documentSpaceId.value = id;
-    document.value = projectStructureCanvasDocument(options.snapshot(), viewport ?? undefined);
+    document.value = projectStructureCanvasDocument(snapshot, viewport ?? undefined);
   }
 
   function peekKnownView(id: string, persisted: boolean) {
@@ -69,7 +74,7 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
   }
 
   async function start() {
-    // Flush the outgoing space's pending camera BEFORE switching `activeSpaceId` so any
+    // Flush the outgoing Space's live + pending camera BEFORE switching `activeSpaceId` so any
     // viewport flushed during the Space transition is always attributed to the outgoing Space.
     void flushView().catch(options.reportError);
     const currentGeneration = ++generation;
@@ -78,6 +83,7 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
     activeSpaceId = id;
     activePersisted = persisted;
     viewReadyForSpaceId = undefined;
+    committedSnapshot = undefined;
     const cached = peekKnownView(id, persisted);
     if (cached.known) {
       commitDocument(id, cached.view);
@@ -94,8 +100,8 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
     await resolveAndCommitView(activeSpaceId, activePersisted, generation);
   }
 
-  function seedInitialViewState(viewport: CanvasViewport | null | undefined) {
-    if (!activePersisted || viewport === undefined) return;
+  function seedInitialViewState(spaceId: string, viewport: CanvasViewport | null | undefined) {
+    if (spaceId !== activeSpaceId || !activePersisted || viewport === undefined) return;
     canvasViewStateOperations.seed(activeSpaceId, viewport);
     if (viewReadyForSpaceId === activeSpaceId || options.loading?.()) return;
     const cached = canvasViewStateOperations.peek(activeSpaceId);
@@ -109,7 +115,8 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
   }
 
   function synchronizeSnapshot(snapshot = options.snapshot()) {
-    if (!document.value || viewReadyForSpaceId !== activeSpaceId) return;
+    if (!document.value || viewReadyForSpaceId !== activeSpaceId || snapshot === committedSnapshot) return;
+    committedSnapshot = snapshot;
     document.value = projectStructureCanvasDocument(snapshot, document.value.viewport);
   }
 
@@ -130,6 +137,9 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
   }
 
   async function flushView() {
+    // Settle any active pan/wheel/animation gesture first so quitting the app or switching Spaces
+    // mid-gesture never drops the user's latest zoom or position.
+    if (viewReadyForSpaceId === activeSpaceId) options.flushLiveViewport?.();
     scheduleViewSave.cancel();
     const pending = pendingView;
     pendingView = undefined;
@@ -139,9 +149,10 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
 
   function dispose() {
     generation += 1;
-    viewReadyForSpaceId = undefined;
     detachSessionCommit();
     void flushView().catch(options.reportError);
+    viewReadyForSpaceId = undefined;
+    committedSnapshot = undefined;
   }
 
   return {
