@@ -8,7 +8,7 @@ const PDF_MAX_AUTO_FIT_SCALE = 1;
 const PDF_AUTO_FIT_GUTTER = 24;
 const PDF_ZOOM_STEP = 1.15;
 const PDF_SCALE_EPSILON = 0.001;
-const PDF_RESIZE_DEBOUNCE_MS = 150;
+const PDF_RESIZE_DEBOUNCE_MS = 220;
 
 type PdfFitMode = "auto" | "page-width" | "page-fit";
 
@@ -100,8 +100,8 @@ export function createPdfScaleController(
     const width = layoutWidth(container);
     const height = layoutHeight(container);
     if (width <= 0 || height <= 0) return;
-    const widthChanged = Math.abs(width - lastWidth) >= 1;
-    const heightChanged = fitMode === "page-fit" && Math.abs(height - lastHeight) >= 1;
+    const widthChanged = Math.abs(width - lastWidth) >= 4;
+    const heightChanged = fitMode === "page-fit" && Math.abs(height - lastHeight) >= 4;
     if (!widthChanged && !heightChanged) return;
     lastWidth = width;
     lastHeight = height;

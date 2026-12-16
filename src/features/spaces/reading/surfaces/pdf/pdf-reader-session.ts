@@ -1,6 +1,7 @@
 import { clamp } from "es-toolkit";
 
 import { WORKSPACE_MEMORY_POLICY } from "../../../session/workspace-memory-policy";
+
 import { acquirePdfDocument, cachePdfOutline, releasePdfDocument } from "./pdf-document-cache";
 import {
   dispatchPdfFind,
@@ -18,8 +19,8 @@ import { createPdfScaleController } from "./pdf-scale";
 
 const FIND_NOT_FOUND = 1;
 /**
- * Caps per-page canvas backing store (~8 MB RGBA) and disables Metal HWA backing stores in
- * WKWebView so large multi-page PDFs never starve the Konva stage or tab-bar compositor.
+ * Caps per-page canvas backing store (~8 MB RGBA) while enabling hardware-accelerated Metal/GPU
+ * rasterization in WKWebView so PDF pages never block the JS main thread with CPU software fills.
  */
 const PDF_MAX_CANVAS_PIXELS = 2_097_152;
 /** Pause intermediate page renders while the user is actively flick-scrolling a large PDF. */
@@ -57,8 +58,8 @@ function scheduleIdle(callback: () => void): () => void {
 
 /**
  * Opens an immutable PDF in Mozilla pdf.js with scroll-idle rendering gating, active-tab render
- * cancellation, offscreen page canvas cleanup, text layer, find controller, bookmark outline,
- * thumbnail & crop renderers, and spread/rotation controls.
+ * cancellation, text layer, find controller, bookmark outline, thumbnail & crop renderers, and
+ * spread/rotation controls.
  */
 export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReaderSession> {
   const { pdfjs, viewer: components } = await loadPdfJs();
@@ -81,7 +82,7 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     findController,
     removePageBorders: true,
     maxCanvasPixels: PDF_MAX_CANVAS_PIXELS,
-    enableHWA: false,
+    enableHWA: true,
     annotationMode: pdfjs.AnnotationMode.ENABLE,
     annotationEditorMode: pdfjs.AnnotationEditorType.NONE,
   });
@@ -116,10 +117,12 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
   }
 
   /** Reclaim offscreen page canvases & page resources far from the viewport on large PDFs. */
-  function cleanupDistantPages(centerPage: number) {
+  function cleanupDistantPages(
+    centerPage: number,
+    radius: number = WORKSPACE_MEMORY_POLICY.pdfOffscreenPageRadius,
+  ) {
     const pages = internalViewer._pages;
-    if (!pages || pages.length <= WORKSPACE_MEMORY_POLICY.pdfOffscreenPageRadius * 2 + 1) return;
-    const radius = WORKSPACE_MEMORY_POLICY.pdfOffscreenPageRadius;
+    if (!pages || pages.length <= radius * 2 + 1) return;
     for (let index = 0; index < pages.length; index += 1) {
       const pageView = pages[index];
       if (!pageView) continue;
@@ -208,9 +211,15 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
   eventBus.on("updatefindmatchescount", ({ matchesCount }: { matchesCount: PdfSearchMatches }) => {
     opening.onMatches?.(matchesCount);
   });
-  eventBus.on("pagechanging", ({ pageNumber }: { pageNumber: number }) =>
-    opening.onPageChange(pageNumber, doc.numPages),
-  );
+  let cancelIdlePageCleanup: (() => void) | undefined;
+  eventBus.on("pagechanging", ({ pageNumber }: { pageNumber: number }) => {
+    opening.onPageChange(pageNumber, doc.numPages);
+    cancelIdlePageCleanup?.();
+    cancelIdlePageCleanup = scheduleIdle(() => {
+      cancelIdlePageCleanup = undefined;
+      if (!closed && sessionActive && !scrolling) cleanupDistantPages(pageNumber);
+    });
+  });
   eventBus.on("pagerendered", ({ pageNumber }: { pageNumber: number }) => {
     opening.onPageRendered?.(pageNumber);
     requestOutlineOnce();
@@ -249,6 +258,8 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
         }
         scrolling = false;
         cancelPendingPageRenders();
+        // Keep only current page ±1 warm for instant switch-back; free all other canvases immediately.
+        cleanupDistantPages(viewer.currentPageNumber || 1, 1);
       } else {
         resumeRendering();
       }
@@ -325,6 +336,8 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
       }
       opening.container.removeEventListener("scroll", handleContainerScroll);
       cancelPendingPageRenders();
+      cancelIdlePageCleanup?.();
+      cancelIdlePageCleanup = undefined;
       cancelIdleOutline?.();
       cancelIdleOutline = undefined;
       outlineAbort.abort();

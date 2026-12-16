@@ -85,9 +85,7 @@ watch(
   { flush: "sync" },
 );
 const readerMounted = computed(() => readerHostMounted.value || Boolean(store.readingTarget));
-const readerActive = computed(
-  () => workspaceVisible.value && Boolean(store.readingTarget) && store.workbench.canvas,
-);
+const readerActive = computed(() => workspaceVisible.value && Boolean(store.readingTarget) && store.workbench.canvas);
 const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
 const referenceActive = computed(() => readerActive.value && Boolean(store.referenceTarget));
 const readerMinWidth = computed(() =>
@@ -159,9 +157,17 @@ const relatedRailVisible = computed(
     !loadingActiveSpace.value &&
     surface.value.kind !== "library",
 );
-const canvasLeftInsetPx = computed(() =>
-  readerActive.value && !readerFocused.value ? readerInsetPx.value : 0,
-);
+const canvasLeftInsetPx = computed(() => (readerActive.value && !readerFocused.value ? readerInsetPx.value : 0));
+/**
+ * Clips the occluded Konva region behind the opaque split Reader Dock without changing canvas
+ * layout geometry, eliminating WKWebView double-compositing of Konva + PDF canvases.
+ * Keeps a 24px margin so the 20px dock slide-in/out never exposes an unclipped seam.
+ */
+const canvasClipStyle = computed(() => {
+  const inset = canvasLeftInsetPx.value;
+  if (inset <= 24) return undefined;
+  return { clipPath: `inset(0 0 0 ${inset - 24}px)` };
+});
 const { t } = useI18n();
 const initializationError = shallowRef<Error>();
 const initializing = shallowRef(false);
@@ -227,15 +233,19 @@ onMounted(() => void initialize());
         -->
         <div
           id="space-canvas"
-          class="absolute inset-0 isolate z-0 flex min-h-0 flex-col outline-none"
+          class="absolute inset-0 z-0 isolate flex min-h-0 flex-col outline-none"
           :class="{ invisible: !canvasVisible }"
+          :style="canvasClipStyle"
         >
           <SpaceCanvas :rendering-enabled="canvasVisible" :left-inset-px="canvasLeftInsetPx" />
         </div>
         <SpaceReaderDock
           v-if="readerMounted"
           class="reader-dock-shell"
-          :class="[readerActive ? 'is-open' : 'is-closed', suppressReaderTransition && 'is-instant']"
+          :class="[
+            readerActive ? 'is-open' : 'is-closed',
+            suppressReaderTransition && 'is-instant',
+          ]"
           :inert="!readerActive"
           :active="readerActive"
           :active-space-id="store.activeSpaceId"
@@ -271,10 +281,6 @@ onMounted(() => void initialize());
 </template>
 
 <style scoped>
-.reader-dock-shell {
-  will-change: transform, opacity;
-}
-
 .reader-dock-shell.is-open {
   opacity: 1;
   transform: translate3d(0, 0, 0);

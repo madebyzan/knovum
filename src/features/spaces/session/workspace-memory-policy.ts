@@ -14,5 +14,5 @@ export const WORKSPACE_MEMORY_POLICY = {
   /** Max mounted document/video editor tabs kept alive in the LRU pool (Tier 2). */
   maxKeptAliveEditorTabs: 6,
   /** Max pages kept hydrated on either side of the current PDF page before offscreen cleanup. */
-  pdfOffscreenPageRadius: 4,
+  pdfOffscreenPageRadius: 2,
 } as const;

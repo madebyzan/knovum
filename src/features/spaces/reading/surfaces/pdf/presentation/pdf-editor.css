@@ -19,8 +19,6 @@
   margin: 0.5rem auto 0.75rem;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
   contain: layout style paint;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 900px;
 }
 
 .pdf-reader :deep(.annotationLayer .linkAnnotation a[href^="https://knovum.local/cite/"]) {

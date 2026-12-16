@@ -36,8 +36,39 @@ let activeHandle: HTMLElement | undefined;
 let pendingResizePercent: number | undefined;
 let resizeFrame: number | undefined;
 
+const lockedWidthPx = shallowRef<number>();
+
+watch(
+  () => props.readerTargetWidth,
+  (targetPercent) => {
+    if (props.stageWidthPx > 0) {
+      lockedWidthPx.value = Math.round((props.stageWidthPx * targetPercent) / 100);
+    }
+  },
+);
+
+watch(
+  () => props.stageWidthPx,
+  (stageWidth) => {
+    if (stageWidth <= 0) return;
+    const minPx = Math.round((stageWidth * props.readerMinWidth) / 100);
+    const maxPx = Math.round((stageWidth * props.readerMaxWidth) / 100);
+    if (lockedWidthPx.value === undefined) {
+      lockedWidthPx.value = clamp(Math.round((stageWidth * props.readerTargetWidth) / 100), minPx, maxPx);
+    } else {
+      // Keep split-pane pixel width stable across left/right sidebar toggles whenever it still fits
+      // inside [min, max], preventing PDF.js from canceling and re-rasterizing every visible page.
+      lockedWidthPx.value = clamp(lockedWidthPx.value, minPx, maxPx);
+    }
+  },
+  { immediate: true },
+);
+
 const readerPaneStyle = computed(() => {
   if (props.readerFocused) return { width: "100%" };
+  if (lockedWidthPx.value && lockedWidthPx.value > 0) {
+    return { width: `${lockedWidthPx.value}px` };
+  }
   const px = props.stageWidthPx > 0 ? Math.round((props.stageWidthPx * props.readerTargetWidth) / 100) : 0;
   return px > 0 ? { width: `${px}px` } : { width: `${props.readerTargetWidth}%` };
 });
