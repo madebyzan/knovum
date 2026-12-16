@@ -46,6 +46,7 @@ const areaMode = shallowRef(false);
 const findOpen = shallowRef(false);
 const findQuery = ref("");
 const markup = usePdfMarkup();
+const firstPageReady = shallowRef(false);
 
 const lifecycle = usePdfReaderLifecycle({
   container,
@@ -58,6 +59,7 @@ const lifecycle = usePdfReaderLifecycle({
   getViewState: () => (props.viewState?.kind === "pdf" ? props.viewState : undefined),
   onPageChange: (page) => emit("pageChange", page),
   onPageRendered(page) {
+    firstPageReady.value = true;
     pdfAnnotations.syncPage(page);
   },
   onAnnotationLayerRendered(page) {
@@ -65,6 +67,17 @@ const lifecycle = usePdfReaderLifecycle({
     sanitizeCitationLinkElements(pageElement ?? null);
   },
 });
+
+const showLoadingSkeleton = computed(
+  () => !lifecycle.failure.value && !firstPageReady.value && lifecycle.pageCount.value === 0,
+);
+
+watch(
+  () => props.path,
+  () => {
+    firstPageReady.value = false;
+  },
+);
 
 const unregisterCapture = viewStateBridge?.registerCapture(() => lifecycle.session.value?.captureViewState());
 onBeforeUnmount(() => unregisterCapture?.());
@@ -190,6 +203,8 @@ watchDebounced(findQuery, (q) => findOpen.value && lifecycle.session.value?.find
         <div class="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <SpacePdfCanvasViewport
             ref="canvasViewport"
+            class="transition-opacity duration-180 ease-out"
+            :class="showLoadingSkeleton ? 'opacity-0' : 'opacity-100'"
             :area-mode="areaMode"
             :markup-open="markup.open.value"
             :markup-tool="markup.tool.value"
@@ -201,6 +216,26 @@ watchDebounced(findQuery, (q) => findOpen.value && lifecycle.session.value?.find
             @ink-complete="pdfAnnotations.handleInkComplete"
             @text-annotate="(loc, quote) => void pdfAnnotations.handleTextAnnotate(loc, quote)"
           />
+          <Transition name="pdf-skeleton">
+            <div
+              v-if="showLoadingSkeleton"
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 flex justify-center overflow-hidden px-6 pt-3"
+            >
+              <div
+                class="flex h-[min(86%,760px)] w-full max-w-[680px] flex-col gap-3 rounded-xs bg-surface-raised p-8 shadow-xs ring-1 ring-stroke-divider/60"
+              >
+                <div class="h-5 w-2/5 animate-pulse rounded bg-surface-muted" />
+                <div class="mt-2 h-3 w-full animate-pulse rounded bg-surface-muted/80" />
+                <div class="h-3 w-11/12 animate-pulse rounded bg-surface-muted/80" />
+                <div class="h-3 w-4/5 animate-pulse rounded bg-surface-muted/80" />
+                <div class="mt-4 h-3 w-full animate-pulse rounded bg-surface-muted/70" />
+                <div class="h-3 w-5/6 animate-pulse rounded bg-surface-muted/70" />
+                <div class="h-3 w-3/4 animate-pulse rounded bg-surface-muted/70" />
+                <div class="mt-5 h-36 w-full animate-pulse rounded bg-surface-muted/50" />
+              </div>
+            </div>
+          </Transition>
           <UiOutlineRail
             :items="outlineItems"
             :active-id="activeOutlineId"
@@ -217,3 +252,19 @@ watchDebounced(findQuery, (q) => findOpen.value && lifecycle.session.value?.find
     </div>
   </div>
 </template>
+
+<style scoped>
+.pdf-skeleton-leave-active {
+  transition: opacity 160ms ease-out;
+}
+
+.pdf-skeleton-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdf-skeleton-leave-active {
+    transition: none;
+  }
+}
+</style>

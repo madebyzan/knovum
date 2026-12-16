@@ -32,6 +32,11 @@ export interface PdfLifecycleOptions {
   onAnnotationLayerRendered?: (page: number) => void;
 }
 
+function nextPaintFrame(): Promise<void> {
+  if (typeof requestAnimationFrame !== "function") return Promise.resolve();
+  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+}
+
 /** Owns the pdf.js session lifecycle, area cropping, and view/outline/search state. */
 export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   const { t } = useI18n();
@@ -71,8 +76,13 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   async function start(containerEl: HTMLDivElement, viewerEl: HTMLDivElement, path: string) {
     const token = ++activeToken;
     await closeSession();
+    if (token !== activeToken) return;
+    pageCount.value = 0;
     failure.value = undefined;
     outlineBookmarks.value = [];
+    // Yield one frame so the Reader Dock slide-in transition and skeleton paint immediately at 60/120fps.
+    await nextPaintFrame();
+    if (token !== activeToken) return;
     const initialViewState = options.getViewState?.();
     try {
       const opened = await openPdfReader({

@@ -1,9 +1,9 @@
 import { clamp } from "es-toolkit";
 
+import { acquirePdfDocument, cachePdfOutline, releasePdfDocument } from "./pdf-document-cache";
 import {
   dispatchPdfFind,
   loadPdfJs,
-  PDF_RESOURCES,
   type PdfReaderOpening,
   type PdfReaderSession,
   type PdfReaderViewState,
@@ -16,8 +16,20 @@ import { renderPdfPageThumbnail, renderPdfRegionPng } from "./pdf-region-render"
 import { createPdfScaleController } from "./pdf-scale";
 
 const FIND_NOT_FOUND = 1;
-/** Caps per-page GPU canvas backing store (~2048x2048) so Retina WKWebView stays responsive on multi-page PDFs. */
-const PDF_MAX_CANVAS_PIXELS = 4_194_304;
+/**
+ * Caps per-page canvas backing store (~1600x1600, ~10 MB RGBA) and disables Metal HWA backing
+ * stores in WKWebView so multi-page PDFs never starve the Konva stage or tab-bar compositor.
+ */
+const PDF_MAX_CANVAS_PIXELS = 2_621_440;
+
+function scheduleIdle(callback: () => void): () => void {
+  if (typeof requestIdleCallback === "function") {
+    const id = requestIdleCallback(() => callback(), { timeout: 400 });
+    return () => cancelIdleCallback(id);
+  }
+  const timer = setTimeout(callback, 120);
+  return () => clearTimeout(timer);
+}
 
 /**
  * Opens an immutable PDF in Mozilla pdf.js with text layer, find controller, bookmark outline,
@@ -37,41 +49,52 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     findController,
     removePageBorders: true,
     maxCanvasPixels: PDF_MAX_CANVAS_PIXELS,
+    enableHWA: false,
     annotationEditorMode: pdfjs.AnnotationEditorType.NONE,
   });
   linkService.setViewer(viewer);
 
-  const task = pdfjs.getDocument({
-    url: opening.url,
-    cMapUrl: `${PDF_RESOURCES}/cmaps/`,
-    cMapPacked: true,
-    standardFontDataUrl: `${PDF_RESOURCES}/standard_fonts/`,
-    wasmUrl: `${PDF_RESOURCES}/wasm/`,
-    iccUrl: `${PDF_RESOURCES}/iccs/`,
-    enableXfa: false,
-  });
-  const doc = await task.promise;
+  const { doc, cachedOutline } = await acquirePdfDocument(pdfjs, opening.url);
 
   const passage = opening.passage?.replace(/\s+/g, " ").trim();
   let anchor = passage ? pdfFindAnchor(passage) : undefined;
   const scale = createPdfScaleController(opening.container, viewer);
+  const outlineAbort = new AbortController();
+  let cancelIdleOutline: (() => void) | undefined;
   let outlineRequested = false;
+  let closed = false;
 
   function requestOutlineOnce() {
-    if (outlineRequested) return;
+    if (outlineRequested || closed) return;
     outlineRequested = true;
-    void loadPdfOutline(doc).then((entries) => opening.onOutline?.(entries));
+    if (cachedOutline) {
+      opening.onOutline?.(cachedOutline);
+      return;
+    }
+    cancelIdleOutline = scheduleIdle(() => {
+      cancelIdleOutline = undefined;
+      if (closed || outlineAbort.signal.aborted) return;
+      void loadPdfOutline(doc, outlineAbort.signal).then((entries) => {
+        if (closed || outlineAbort.signal.aborted) return;
+        cachePdfOutline(opening.url, entries);
+        opening.onOutline?.(entries);
+      });
+    });
   }
 
   function applyViewState(viewState: PdfReaderViewState) {
-    if (viewState.spreadMode !== undefined) viewer.spreadMode = viewState.spreadMode;
-    if (viewState.rotation !== undefined) viewer.pagesRotation = viewState.rotation;
+    if (viewState.spreadMode !== undefined && viewer.spreadMode !== viewState.spreadMode) {
+      viewer.spreadMode = viewState.spreadMode;
+    }
+    if (viewState.rotation !== undefined && viewer.pagesRotation !== viewState.rotation) {
+      viewer.pagesRotation = viewState.rotation;
+    }
     if (viewState.scalePercent !== undefined) scale.setScalePercent(viewState.scalePercent);
     viewer.currentPageNumber = clamp(viewState.page, 1, doc.numPages);
     if (viewState.scrollTop !== undefined) {
       const targetScrollTop = viewState.scrollTop;
       requestAnimationFrame(() => {
-        opening.container.scrollTop = targetScrollTop;
+        if (!closed) opening.container.scrollTop = targetScrollTop;
       });
     }
   }
@@ -103,11 +126,14 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     opening.onScaleChange?.(Math.round(nextScale * 100)),
   );
   eventBus.on("pagesinit", () => {
-    const page = clamp(opening.initialViewState?.page ?? opening.page, 1, doc.numPages);
-    viewer.currentPageNumber = page;
-    const hasExplicitScale = opening.initialViewState?.scalePercent !== undefined;
-    scale.markReady(!hasExplicitScale);
-    if (opening.initialViewState) applyViewState(opening.initialViewState);
+    if (closed) return;
+    if (opening.initialViewState) {
+      scale.markReady(opening.initialViewState.scalePercent === undefined);
+      applyViewState(opening.initialViewState);
+    } else {
+      viewer.currentPageNumber = clamp(opening.page, 1, doc.numPages);
+      scale.markReady(true);
+    }
     opening.onPageChange(viewer.currentPageNumber, doc.numPages);
     opening.onScaleChange?.(Math.round(viewer.currentScale * 100));
     if (passage) dispatchPdfFind(eventBus, passage);
@@ -179,10 +205,16 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
         viewerScale: viewer.currentScale,
       }),
     async close() {
+      if (closed) return;
+      closed = true;
+      cancelIdleOutline?.();
+      cancelIdleOutline = undefined;
+      outlineAbort.abort();
       scale.dispose();
+      viewer.cleanup();
       viewer.setDocument(null);
       linkService.setDocument(null);
-      await task.destroy();
+      releasePdfDocument(opening.url);
     },
   };
 }

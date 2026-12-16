@@ -3,7 +3,9 @@ import { onBeforeUnmount, watch } from "vue";
 
 import type { PdfReaderSession } from "../pdf-editor-params";
 
-const MAX_CONCURRENT_RENDERS = 2;
+/** Serialize thumbnail renders (1 at a time) at 144 CSS px so sidebar thumbs never contend with main pages. */
+const MAX_CONCURRENT_RENDERS = 1;
+const THUMBNAIL_RENDER_WIDTH_PX = 144;
 
 const props = defineProps<{
   session?: PdfReaderSession | undefined;
@@ -32,7 +34,7 @@ function drainRenderQueue() {
     const token = generation;
     inFlight.add(page);
     void session
-      .renderThumbnail(page, canvas, 240)
+      .renderThumbnail(page, canvas, THUMBNAIL_RENDER_WIDTH_PX)
       .then(() => {
         if (token === generation) rendered.add(page);
         return undefined;

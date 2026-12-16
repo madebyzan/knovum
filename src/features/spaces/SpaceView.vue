@@ -161,7 +161,8 @@ onMounted(() => void initialize());
           - z-0 isolate: `#space-canvas` (seals all canvas layers & floating selection chrome inside;
             marked `invisible` when covered by editors, library, or focus reader so WKWebView drops
             hidden Konva layers from compositing without triggering layout reflow)
-          - z-20: `SpaceReaderDock` (preserved via v-show across editor tabs; strictly above canvas)
+          - z-20: `SpaceReaderDock` (GPU slide+fade transition; hidden via `invisible` across editor
+            tabs instead of `display: none` so WKWebView retains layout box and avoids PDF re-layout)
           - z-30: cold-load veil
           - z-[35]: `SpaceEditorSurfaces` (document/video editor tabs)
           - z-40: `SpaceLibrary`
@@ -174,22 +175,24 @@ onMounted(() => void initialize());
         >
           <SpaceCanvas :rendering-enabled="canvasVisible" :left-inset-px="canvasLeftInsetPx" />
         </div>
-        <SpaceReaderDock
-          v-if="readerMounted"
-          v-show="readerActive"
-          :inert="!readerActive"
-          :active-space-id="store.activeSpaceId"
-          :reading-node-id="store.readingTarget?.nodeId"
-          :reader-focused="readerFocused"
-          :related-rail-visible="relatedRailVisible"
-          :reader-min-width="readerMinWidth"
-          :reader-max-width="readerMaxWidth"
-          :reader-target-width="readerTargetWidth"
-          :can-split-reference="canSplitReference"
-          :stage-width-px="stageWidthPx"
-          @resize="handleReaderResize"
-          @inset-change="readerInsetPx = $event"
-        />
+        <Transition name="reader-dock">
+          <SpaceReaderDock
+            v-if="readerMounted"
+            :class="!readerActive && 'invisible pointer-events-none'"
+            :inert="!readerActive"
+            :active-space-id="store.activeSpaceId"
+            :reading-node-id="store.readingTarget?.nodeId"
+            :reader-focused="readerFocused"
+            :related-rail-visible="relatedRailVisible"
+            :reader-min-width="readerMinWidth"
+            :reader-max-width="readerMaxWidth"
+            :reader-target-width="readerTargetWidth"
+            :can-split-reference="canSplitReference"
+            :stage-width-px="stageWidthPx"
+            @resize="handleReaderResize"
+            @inset-change="readerInsetPx = $event"
+          />
+        </Transition>
         <div v-if="loadingActiveSpace" class="pointer-events-none absolute inset-0 z-30 bg-surface-canvas" />
         <SpaceAudioRecordingDock
           v-if="store.audioRecordingTarget !== undefined"
@@ -209,3 +212,32 @@ onMounted(() => void initialize());
     </div>
   </div>
 </template>
+
+<style scoped>
+.reader-dock-enter-active {
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease-out;
+  will-change: transform, opacity;
+}
+
+.reader-dock-leave-active {
+  transition:
+    transform 150ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 130ms ease-in;
+  will-change: transform, opacity;
+}
+
+.reader-dock-enter-from,
+.reader-dock-leave-to {
+  opacity: 0;
+  transform: translate3d(-20px, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-dock-enter-active,
+  .reader-dock-leave-active {
+    transition: none;
+  }
+}
+</style>

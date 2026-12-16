@@ -3,7 +3,8 @@ import { useElementSize } from "@vueuse/core";
 import { clamp } from "es-toolkit";
 import { computed, defineAsyncComponent, onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue";
 
-const SpaceSourceReader = defineAsyncComponent(() => import("./SpaceSourceReader.vue"));
+import SpaceSourceReader from "./SpaceSourceReader.vue";
+
 const SpaceReaderRelatedRail = defineAsyncComponent(() => import("./SpaceReaderRelatedRail.vue"));
 
 const props = defineProps<{
@@ -28,6 +29,8 @@ const { width: dockWidthPx } = useElementSize(dockRoot);
 const dragging = shallowRef(false);
 let activePointerId: number | undefined;
 let activeHandle: HTMLElement | undefined;
+let pendingResizePercent: number | undefined;
+let resizeFrame: number | undefined;
 
 const readerPaneStyle = computed(() => {
   if (props.readerFocused) return { width: "100%" };
@@ -42,6 +45,17 @@ watch(
   },
   { immediate: true },
 );
+
+function flushPendingResize() {
+  if (resizeFrame !== undefined) {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = undefined;
+  }
+  if (pendingResizePercent === undefined) return;
+  const percent = pendingResizePercent;
+  pendingResizePercent = undefined;
+  emit("resize", percent);
+}
 
 function onHandlePointerDown(event: PointerEvent) {
   if (props.readerFocused || props.stageWidthPx <= 0) return;
@@ -58,15 +72,20 @@ function onHandlePointerMove(event: PointerEvent) {
   if (!dragging.value || event.pointerId !== activePointerId || props.stageWidthPx <= 0) return;
   const rect = dockRoot.value?.parentElement?.getBoundingClientRect();
   if (!rect || rect.width <= 0) return;
-  const percent = clamp(
+  pendingResizePercent = clamp(
     ((event.clientX - rect.left) / rect.width) * 100,
     props.readerMinWidth,
     props.readerMaxWidth,
   );
-  emit("resize", percent);
+  if (resizeFrame !== undefined) return;
+  resizeFrame = requestAnimationFrame(() => {
+    resizeFrame = undefined;
+    flushPendingResize();
+  });
 }
 
 function releaseHandle() {
+  flushPendingResize();
   if (activeHandle && activePointerId !== undefined) {
     try {
       activeHandle.releasePointerCapture(activePointerId);
@@ -98,7 +117,6 @@ onBeforeUnmount(() => {
     :class="readerFocused ? 'inset-x-0' : ''"
   >
     <div
-      :key="`source-reader:${activeSpaceId ?? ''}`"
       class="pointer-events-auto relative flex h-full min-h-0 shrink-0 flex-col bg-surface-panel"
       :style="readerPaneStyle"
     >

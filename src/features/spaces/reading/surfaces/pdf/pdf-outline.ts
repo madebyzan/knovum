@@ -1,7 +1,8 @@
-import { compact } from "es-toolkit";
 import type { PDFDocumentProxy } from "pdfjs-dist/types/src/display/api";
 
 import type { UiOutlineItem } from "../../../../../shared/ui/UiOutlineRail.vue";
+
+const OUTLINE_CHUNK_SIZE = 8;
 
 export interface PdfBookmark {
   title: string;
@@ -41,20 +42,42 @@ async function resolveDestPage(
   }
 }
 
-/** Extracts a bounded, flat TOC from a PDF's embedded bookmark tree. */
-export async function loadPdfOutline(doc: PDFDocumentProxy): Promise<readonly PdfBookmark[]> {
+function yieldToMainThread(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+/**
+ * Extracts a bounded, flat TOC from a PDF's embedded bookmark tree in small chunks so resolving
+ * up to 200 destinations never floods the PDF.js worker queue while visible pages are decoding.
+ */
+export async function loadPdfOutline(
+  doc: PDFDocumentProxy,
+  signal?: AbortSignal,
+): Promise<readonly PdfBookmark[]> {
   try {
+    if (signal?.aborted) return [];
     const outline = await doc.getOutline();
-    if (!outline?.length) return [];
+    if (!outline?.length || signal?.aborted) return [];
     const pending: PendingOutlineNode[] = [];
     collectNodes(outline, 0, pending);
-    const resolved = await Promise.all(
-      pending.map(async (item) => {
-        const page = await resolveDestPage(doc, item.dest);
-        return page === undefined ? undefined : { title: item.title, page, level: item.level };
-      }),
-    );
-    return compact(resolved);
+    const bookmarks: PdfBookmark[] = [];
+    for (let offset = 0; offset < pending.length; offset += OUTLINE_CHUNK_SIZE) {
+      if (signal?.aborted) return [];
+      const chunk = pending.slice(offset, offset + OUTLINE_CHUNK_SIZE);
+      const pages = await Promise.all(chunk.map((item) => resolveDestPage(doc, item.dest)));
+      if (signal?.aborted) return [];
+      for (let i = 0; i < chunk.length; i += 1) {
+        const page = pages[i];
+        const item = chunk[i];
+        if (page !== undefined && item) {
+          bookmarks.push({ title: item.title, page, level: item.level });
+        }
+      }
+      if (offset + OUTLINE_CHUNK_SIZE < pending.length) {
+        await yieldToMainThread();
+      }
+    }
+    return bookmarks;
   } catch {
     return [];
   }

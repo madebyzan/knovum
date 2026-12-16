@@ -50,16 +50,14 @@ export function usePdfProvenanceOverlay(
     return grouped;
   });
 
-  function syncPage(pageNumber: number) {
-    const viewer = toValue(viewerRef);
-    if (!viewer) return;
-    const pageEl = viewer.querySelector<HTMLElement>(`.page[data-page-number="${pageNumber}"]`);
-    if (!pageEl) return;
-    pageEl.querySelector(`.${LAYER_CLASS}`)?.remove();
-
+  function syncPageElement(pageEl: HTMLElement, pageNumber: number) {
+    const existing = pageEl.querySelector(`.${LAYER_CLASS}`);
     const pageLinks = linksByPage.value.get(pageNumber);
-    if (!pageLinks?.length) return;
-
+    if (!pageLinks?.length) {
+      existing?.remove();
+      return;
+    }
+    existing?.remove();
     const layer = document.createElement("div");
     layer.className = LAYER_CLASS;
     layer.dataset.readerIgnoreSelection = "";
@@ -72,12 +70,20 @@ export function usePdfProvenanceOverlay(
     pageEl.append(layer);
   }
 
+  function syncPage(pageNumber: number) {
+    const viewer = toValue(viewerRef);
+    if (!viewer) return;
+    const pageEl = viewer.querySelector<HTMLElement>(`.page[data-page-number="${pageNumber}"]`);
+    if (!pageEl) return;
+    syncPageElement(pageEl, pageNumber);
+  }
+
   function syncAllRenderedPages() {
     const viewer = toValue(viewerRef);
     if (!viewer) return;
     for (const pageEl of viewer.querySelectorAll<HTMLElement>(".page[data-page-number]")) {
       const page = Number(pageEl.dataset.pageNumber);
-      if (Number.isInteger(page) && page > 0) syncPage(page);
+      if (Number.isInteger(page) && page > 0) syncPageElement(pageEl, page);
     }
   }
 

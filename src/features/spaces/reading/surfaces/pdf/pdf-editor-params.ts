@@ -47,13 +47,39 @@ export interface PdfReaderSession {
 
 export const PDF_RESOURCES = "/pdfjs";
 
-export async function loadPdfJs() {
-  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-  Object.assign(globalThis, { pdfjsLib: pdfjs });
-  pdfjs.GlobalWorkerOptions.workerSrc = `${PDF_RESOURCES}/pdf.worker.min.mjs`;
-  const viewer = await import("pdfjs-dist/legacy/web/pdf_viewer.mjs");
-  await import("pdfjs-dist/legacy/web/pdf_viewer.css");
-  return { pdfjs, viewer };
+type LoadedPdfJs = {
+  pdfjs: typeof import("pdfjs-dist/legacy/build/pdf.mjs");
+  viewer: typeof import("pdfjs-dist/legacy/web/pdf_viewer.mjs");
+};
+
+let pdfJsPromise: Promise<LoadedPdfJs> | undefined;
+let sharedWorker: InstanceType<LoadedPdfJs["pdfjs"]["PDFWorker"]> | undefined;
+
+export function loadPdfJs(): Promise<LoadedPdfJs> {
+  if (!pdfJsPromise) {
+    pdfJsPromise = (async () => {
+      const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+      Object.assign(globalThis, { pdfjsLib: pdfjs });
+      pdfjs.GlobalWorkerOptions.workerSrc = `${PDF_RESOURCES}/pdf.worker.min.mjs`;
+      const viewer = await import("pdfjs-dist/legacy/web/pdf_viewer.mjs");
+      await import("pdfjs-dist/legacy/web/pdf_viewer.css");
+      return { pdfjs, viewer };
+    })();
+  }
+  return pdfJsPromise;
+}
+
+/**
+ * Returns one long-lived shared `PDFWorker` across all opened PDFs so opening or switching
+ * documents never pays worker thread creation/teardown overhead.
+ */
+export function getSharedPdfWorker(
+  pdfjs: LoadedPdfJs["pdfjs"],
+): InstanceType<LoadedPdfJs["pdfjs"]["PDFWorker"]> {
+  if (!sharedWorker || sharedWorker.destroyed) {
+    sharedWorker = new pdfjs.PDFWorker({ name: "knovum-pdf-worker" });
+  }
+  return sharedWorker;
 }
 
 export function dispatchPdfFind(
