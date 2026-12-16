@@ -53,13 +53,13 @@ const motion = useWorkspaceLayoutMotion(
   props,
   {
     root: useTemplateRef<HTMLElement>("root"),
-    sidebarSlot: useTemplateRef<HTMLElement>("sidebarSlot"),
     sidebarSurface: useTemplateRef<HTMLElement>("sidebarSurface"),
     stage: useTemplateRef<HTMLElement>("stage"),
     stageTabs: useTemplateRef<HTMLElement>("stageTabs"),
+    headerTrailing: useTemplateRef<HTMLElement>("headerTrailing"),
     rightToggleSlot: useTemplateRef<HTMLElement>("rightToggleSlot"),
     rightSidebar: useTemplateRef<HTMLElement>("rightSidebar"),
-    windowControls: useTemplateRef<HTMLElement>("windowControls"),
+    toolbarLeading: useTemplateRef<HTMLElement>("toolbarLeading"),
   },
   {
     onMotionChange: (animating) => emit("layout-motion-change", animating),
@@ -87,7 +87,6 @@ function schedulePreviewClose() {
     }"
   >
     <div
-      ref="sidebarSlot"
       class="workspace-sidebar-slot"
       :style="{ '--workspace-leading-edge': `${motion.effectiveLeading.value}px` }"
     />
@@ -147,15 +146,17 @@ function schedulePreviewClose() {
           ref="stageTabs"
           class="workspace-header-controls workspace-stage-tabs relative z-10 flex min-w-0 flex-1 items-center pr-2"
           :class="[
-            motion.anySashDragging.value && 'is-sash-dragging',
-            sidebarPinned
+            motion.committedTabsPinned.value
               ? 'pl-2'
               : 'pl-[calc(var(--knovum-titlebar-navigation-padding-start)+6rem)]',
           ]"
         >
           <component :is="workspace.toolbar" class="min-w-0 flex-1" />
         </div>
-        <div class="workspace-header-controls relative z-10 flex shrink-0 items-center pr-2.5 pl-1">
+        <div
+          ref="headerTrailing"
+          class="workspace-header-controls workspace-header-trailing relative z-20 flex h-full shrink-0 items-center bg-surface-canvas pr-2.5 pl-1"
+        >
           <div class="flex items-center gap-1">
             <WorkspaceUpdateIndicator @open-settings="emit('open-settings', 'about')" />
             <TaskCenter :current-scope="workspace.currentScope?.value" />
@@ -164,15 +165,12 @@ function schedulePreviewClose() {
             v-if="workspace.rightSidebarAvailable.value"
             ref="rightToggleSlot"
             class="workspace-right-toggle-slot"
-            :class="[
-              rightSidebarOpen && 'is-collapsed',
-              motion.anySashDragging.value && 'is-sash-dragging',
-            ]"
+            :class="motion.committedRightCollapsed.value && 'is-collapsed'"
             :aria-hidden="rightSidebarOpen"
             :inert="rightSidebarOpen"
           >
             <UiIconButton
-              v-if="!rightSidebarOpen || motion.trailingAnimating.value"
+              v-if="!motion.committedRightCollapsed.value || motion.trailingAnimating.value"
               :id="!rightSidebarOpen ? 'workspace-right-sidebar-toggle' : undefined"
               :label="t('shell.layout.toggleRightSidebar')"
               aria-controls="spaces-right-sidebar"
@@ -232,9 +230,7 @@ function schedulePreviewClose() {
     </div>
 
     <div
-      ref="windowControls"
       class="workspace-header-controls workspace-window-controls absolute top-0 left-0 z-45 flex h-(--knovum-titlebar-height) items-center justify-between pr-2 pl-(--knovum-titlebar-navigation-padding-start)"
-      :class="motion.leadingSashDragging.value && 'is-sash-dragging'"
       :style="motion.windowControlsStyle.value"
     >
       <WorkspaceNavigationControls
@@ -244,7 +240,9 @@ function schedulePreviewClose() {
         @preview-sidebar="emit('open-sidebar-preview')"
         @cancel-sidebar-preview="emit('cancel-sidebar-preview')"
       />
-      <component :is="workspace.toolbarLeading" class="shrink-0" />
+      <div ref="toolbarLeading" class="workspace-toolbar-leading shrink-0">
+        <component :is="workspace.toolbarLeading" />
+      </div>
     </div>
 
     <div

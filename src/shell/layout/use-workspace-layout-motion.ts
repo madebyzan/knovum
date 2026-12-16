@@ -1,8 +1,7 @@
 import { usePreferredReducedMotion } from "@vueuse/core";
-import { computed, onScopeDispose, onUpdated, shallowRef, watch, type Ref } from "vue";
+import { computed, nextTick, onScopeDispose, shallowRef, watch, type Ref } from "vue";
 
-import { createPanelMotionClock, type PanelMotionSnapshot } from "./panel-motion-clock";
-import type { WorkspaceEdges } from "./use-workspace-edges";
+import { PANEL_MOTION, type WorkspaceEdges } from "./use-workspace-edges";
 
 interface WorkspaceLayoutMotionProps {
   sidebarPinned: boolean;
@@ -17,13 +16,13 @@ interface WorkspaceLayoutMotionProps {
 
 interface WorkspaceLayoutMotionElements {
   root: Ref<HTMLElement | null>;
-  sidebarSlot: Ref<HTMLElement | null>;
   sidebarSurface: Ref<HTMLElement | null>;
   stage: Ref<HTMLElement | null>;
   stageTabs: Ref<HTMLElement | null>;
+  headerTrailing: Ref<HTMLElement | null>;
   rightToggleSlot: Ref<HTMLElement | null>;
   rightSidebar: Ref<HTMLElement | null>;
-  windowControls: Ref<HTMLElement | null>;
+  toolbarLeading: Ref<HTMLElement | null>;
 }
 
 interface WorkspaceLayoutMotionCallbacks {
@@ -33,13 +32,15 @@ interface WorkspaceLayoutMotionCallbacks {
 
 const DEFAULT_COLLAPSED_CONTROLS_PX = 174;
 const PINNED_TABS_PADDING_PX = 8;
-const RIGHT_TOGGLE_WIDTH_PX = 28;
-const RIGHT_TOGGLE_MARGIN_PX = 4;
+const RIGHT_TOGGLE_SLOT_PX = 32; // 1.75rem width + 0.25rem margin-left
+const TRANSITION_SAFETY_MS = PANEL_MOTION.durationMs + 80;
 const COLLAPSED_CONTROLS_WIDTH_CSS = "calc(var(--knovum-titlebar-navigation-padding-start) + 6rem)";
 
 /**
- * Owns synchronized single-clock 3-column panel motion, sash dragging/overshoot state,
- * resting inline geometry styles, and Escape-key exit for WorkspaceLayout.
+ * Pure GPU-compositor FLIP motion controller for the 3-column workspace shell.
+ * Every animated surface (`sidebarSurface`, `rightSidebar`, `stage`, `stageTabs`, `headerTrailing`,
+ * `rightToggleSlot`, `toolbarLeading`) moves exclusively via GPU `transform` and `opacity` on one
+ * CSS timing curve — zero per-frame layout reflow, zero JS rAF ticks, and zero icon jitter.
  */
 export function useWorkspaceLayoutMotion(
   props: WorkspaceLayoutMotionProps,
@@ -54,6 +55,14 @@ export function useWorkspaceLayoutMotion(
   const leadingAnimating = shallowRef(false);
   const trailingAnimating = shallowRef(false);
   const previewAnimating = shallowRef(false);
+
+  // Committed layout geometry: held steady during GPU open slides and flipped once on frame 0 of close slides.
+  const committedLeading = shallowRef(props.edges.leading);
+  const committedTrailing = shallowRef(props.edges.trailing);
+  const committedTabsPinned = shallowRef(props.sidebarPinned);
+  const committedRightCollapsed = shallowRef(props.rightSidebarOpen);
+  const committedControlsVisible = shallowRef(props.sidebarPinned || props.sidebarPreview);
+  const committedControlsPinned = shallowRef(props.sidebarPinned);
 
   const anyAnimating = computed(
     () => leadingAnimating.value || trailingAnimating.value || previewAnimating.value,
@@ -72,11 +81,16 @@ export function useWorkspaceLayoutMotion(
       props.edges.trailing === 0,
   );
   const effectiveLeading = computed(() =>
-    Math.max(0, props.edges.leading - leadingOvershoot.value.offsetPx),
+    Math.max(0, committedLeading.value - leadingOvershoot.value.offsetPx),
   );
   const effectiveTrailing = computed(() =>
-    Math.max(0, props.edges.trailing - trailingOvershoot.value.offsetPx),
+    Math.max(0, committedTrailing.value - trailingOvershoot.value.offsetPx),
   );
+
+  let motionGeneration = 0;
+  let warmFrameId: number | undefined;
+  let settleTimer: ReturnType<typeof setTimeout> | undefined;
+  let removeTransitionListener: (() => void) | undefined;
 
   function emitMotionState() {
     callbacks.onMotionChange(
@@ -87,149 +101,296 @@ export function useWorkspaceLayoutMotion(
     );
   }
 
+  function clearPendingMotionHandles() {
+    if (warmFrameId !== undefined) {
+      cancelAnimationFrame(warmFrameId);
+      warmFrameId = undefined;
+    }
+    if (settleTimer !== undefined) {
+      clearTimeout(settleTimer);
+      settleTimer = undefined;
+    }
+    removeTransitionListener?.();
+    removeTransitionListener = undefined;
+  }
+
   function measureCollapsedControlsPx(): number {
     const root = elements.root.value;
     if (!root || typeof getComputedStyle !== "function") return DEFAULT_COLLAPSED_CONTROLS_PX;
-    const raw = getComputedStyle(root).getPropertyValue("--knovum-titlebar-navigation-padding-start").trim();
+    const raw = getComputedStyle(root)
+      .getPropertyValue("--knovum-titlebar-navigation-padding-start")
+      .trim();
     const startPx = Number.parseFloat(raw);
     const rootFontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     if (Number.isFinite(startPx)) return Math.round(startPx + 6 * rootFontSize);
     return DEFAULT_COLLAPSED_CONTROLS_PX;
   }
 
-  function buildTargetSnapshot(): PanelMotionSnapshot {
-    const collapsedPx = measureCollapsedControlsPx();
-    const visible = props.sidebarPinned || props.sidebarPreview;
-    const controlsWidth = visible
-      ? Math.max(props.sidebarPinned ? effectiveLeading.value : props.sidebarWidth, 160)
-      : collapsedPx;
-    return {
-      leading: effectiveLeading.value,
-      sidebar: Math.max(0, props.edges.sidebar - leadingOvershoot.value.offsetPx),
-      trailing: effectiveTrailing.value,
-      curve: props.sidebarPinned || props.edges.leading > 0 ? 1 : 0,
-      rightToggle: props.rightSidebarOpen ? 0 : 1,
-      controlsWidth,
-    };
+  function animatedElements(): (HTMLElement | null)[] {
+    return [
+      elements.sidebarSurface.value,
+      elements.stage.value,
+      elements.stageTabs.value,
+      elements.headerTrailing.value,
+      elements.rightToggleSlot.value,
+      elements.rightSidebar.value,
+      elements.toolbarLeading.value,
+    ];
   }
 
-  function applyImperativeFrame(frame: PanelMotionSnapshot) {
-    const collapsedPx = measureCollapsedControlsPx();
-    const sidebarSlot = elements.sidebarSlot.value;
-    const sidebarSurface = elements.sidebarSurface.value;
+  function clearAllInlineMotionStyles() {
     const stage = elements.stage.value;
     const stageTabs = elements.stageTabs.value;
+    const headerTrailing = elements.headerTrailing.value;
     const rightToggleSlot = elements.rightToggleSlot.value;
+    const toolbarLeading = elements.toolbarLeading.value;
+    const sidebarSurface = elements.sidebarSurface.value;
     const rightSidebar = elements.rightSidebar.value;
-    const windowControls = elements.windowControls.value;
 
-    if (sidebarSlot) {
-      sidebarSlot.style.setProperty("--workspace-leading-edge", `${frame.leading}px`);
-    }
-    if (sidebarSurface) {
-      sidebarSurface.style.transform = `translate3d(${frame.sidebar - props.sidebarWidth}px, 0, 0)`;
+    for (const el of animatedElements()) {
+      if (el) el.classList.remove("is-gpu-transitioning");
     }
     if (stage) {
-      stage.style.left = `${frame.leading}px`;
-      stage.style.right = `${frame.trailing}px`;
-      stage.style.setProperty("--stage-curve-progress", String(frame.curve));
+      stage.style.transform = "";
+      stage.style.left = `${props.edges.leading}px`;
+      stage.style.right = `${props.edges.trailing}px`;
     }
-    if (stageTabs) {
-      const leadRatio = props.sidebarWidth > 0 ? Math.min(1, Math.max(0, frame.leading / props.sidebarWidth)) : 0;
-      const padLeft = Math.round(collapsedPx + (PINNED_TABS_PADDING_PX - collapsedPx) * leadRatio);
-      stageTabs.style.paddingLeft = `${padLeft}px`;
-    }
-    if (windowControls) {
-      windowControls.style.width = `${frame.controlsWidth}px`;
-    }
-    if (rightToggleSlot) {
-      rightToggleSlot.style.width = `${Math.round(RIGHT_TOGGLE_WIDTH_PX * frame.rightToggle)}px`;
-      rightToggleSlot.style.marginLeft = `${Math.round(RIGHT_TOGGLE_MARGIN_PX * frame.rightToggle)}px`;
-      rightToggleSlot.style.opacity = String(frame.rightToggle);
+    if (stageTabs) stageTabs.style.transform = "";
+    if (headerTrailing) headerTrailing.style.transform = "";
+    if (rightToggleSlot) rightToggleSlot.style.opacity = "";
+    if (toolbarLeading) toolbarLeading.style.transform = "";
+    if (sidebarSurface) {
+      sidebarSurface.style.transform = `translate3d(${props.edges.sidebar - props.sidebarWidth}px, 0, 0)`;
     }
     if (rightSidebar) {
-      if (props.rightSidebarExpanded) {
-        rightSidebar.style.left = `${frame.leading}px`;
-        rightSidebar.style.setProperty("--stage-curve-progress", String(frame.curve));
-      } else {
-        rightSidebar.style.transform = `translate3d(${props.rightSidebarWidth - frame.trailing}px, 0, 0)`;
-      }
+      rightSidebar.style.transform = props.rightSidebarExpanded
+        ? ""
+        : `translate3d(${props.rightSidebarWidth - props.edges.trailing}px, 0, 0)`;
     }
   }
 
-  function clearImperativeOverrides() {
-    const stageTabs = elements.stageTabs.value;
-    const rightToggleSlot = elements.rightToggleSlot.value;
-    const stage = elements.stage.value;
-    const rightSidebar = elements.rightSidebar.value;
-    const windowControls = elements.windowControls.value;
-    if (stageTabs) stageTabs.style.paddingLeft = "";
-    if (rightToggleSlot) {
-      rightToggleSlot.style.width = "";
-      rightToggleSlot.style.marginLeft = "";
-      rightToggleSlot.style.opacity = "";
-    }
-    if (stage) stage.style.removeProperty("--stage-curve-progress");
-    if (rightSidebar) {
-      rightSidebar.style.removeProperty("--stage-curve-progress");
-      if (props.rightSidebarExpanded) rightSidebar.style.left = "";
-    }
-    if (windowControls && !sidebarVisible.value) {
-      windowControls.style.width = COLLAPSED_CONTROLS_WIDTH_CSS;
-    }
+  function commitRestingLayout() {
+    committedLeading.value = props.edges.leading;
+    committedTrailing.value = props.edges.trailing;
+    committedTabsPinned.value = props.sidebarPinned;
+    committedRightCollapsed.value = props.rightSidebarOpen;
+    committedControlsVisible.value = props.sidebarPinned || props.sidebarPreview;
+    committedControlsPinned.value = props.sidebarPinned;
   }
 
-  const clock = createPanelMotionClock({
-    onFrame: applyImperativeFrame,
-    onComplete: (settled) => {
-      applyImperativeFrame(settled);
-      clearImperativeOverrides();
-      leadingAnimating.value = false;
-      trailingAnimating.value = false;
-      previewAnimating.value = false;
-      emitMotionState();
-    },
-  });
+  function settleMotion() {
+    motionGeneration += 1;
+    clearPendingMotionHandles();
+    commitRestingLayout();
+    clearAllInlineMotionStyles();
+    leadingAnimating.value = false;
+    trailingAnimating.value = false;
+    previewAnimating.value = false;
+    emitMotionState();
+  }
 
-  function canRunVisualClock(): boolean {
-    if (reducedMotion.value === "reduce") return false;
-    if (anySashDragging.value) return false;
+  function canAnimate(): boolean {
+    if (reducedMotion.value === "reduce" || anySashDragging.value) return false;
     const root = elements.root.value;
-    // Skip rAF interception in headless/jsdom environments where layout dimensions are 0.
     return Boolean(root && root.clientWidth > 0);
   }
 
-  let lastCommitted = buildTargetSnapshot();
-  clock.sync(lastCommitted);
-
-  function triggerClockTransition(
-    tracks: { leading?: boolean; trailing?: boolean; preview?: boolean },
+  function runGpuTransition(
+    driverEl: HTMLElement | null,
+    setupStart: () => void,
+    applyTarget: () => void,
     deferOneFrame = false,
   ) {
-    const nextTarget = buildTargetSnapshot();
-    if (!canRunVisualClock()) {
-      clock.sync(nextTarget);
-      lastCommitted = nextTarget;
-      leadingAnimating.value = false;
-      trailingAnimating.value = false;
-      previewAnimating.value = false;
-      emitMotionState();
+    const generation = ++motionGeneration;
+    clearPendingMotionHandles();
+
+    for (const el of animatedElements()) {
+      if (el) el.classList.remove("is-gpu-transitioning");
+    }
+    setupStart();
+
+    const startSlide = () => {
+      warmFrameId = undefined;
+      if (generation !== motionGeneration) return;
+      const root = elements.root.value;
+      // Single synchronous reflow to commit start transforms before enabling GPU compositor transitions.
+      if (root) void root.offsetWidth;
+
+      for (const el of animatedElements()) {
+        if (el) el.classList.add("is-gpu-transitioning");
+      }
+      applyTarget();
+
+      const onEnd = (event: TransitionEvent) => {
+        if (event.target !== driverEl || event.propertyName !== "transform") return;
+        if (generation === motionGeneration) settleMotion();
+      };
+      if (driverEl) {
+        driverEl.addEventListener("transitionend", onEnd);
+        removeTransitionListener = () => driverEl.removeEventListener("transitionend", onEnd);
+      }
+      settleTimer = setTimeout(() => {
+        if (generation === motionGeneration) settleMotion();
+      }, TRANSITION_SAFETY_MS);
+    };
+
+    if (deferOneFrame) {
+      warmFrameId = requestAnimationFrame(startSlide);
+    } else {
+      startSlide();
+    }
+  }
+
+  async function animateLeadingToggle(opening: boolean, fromPreview: boolean) {
+    const width = props.sidebarWidth;
+    const collapsedPx = measureCollapsedControlsPx();
+    const tabsCounterDelta = collapsedPx - PINNED_TABS_PADDING_PX;
+    const toolbarDelta =
+      (opening && fromPreview) || (!opening && props.sidebarPreview)
+        ? 0
+        : Math.max(width, 160) - collapsedPx;
+    const sidebarSurface = elements.sidebarSurface.value;
+    const primaryStage = props.rightSidebarExpanded ? elements.rightSidebar.value : elements.stage.value;
+    const stageTabs = elements.stageTabs.value;
+    const headerTrailing = elements.headerTrailing.value;
+    const toolbarLeading = elements.toolbarLeading.value;
+    const driverEl = opening && fromPreview ? primaryStage : sidebarSurface;
+
+    leadingAnimating.value = true;
+    emitMotionState();
+
+    if (opening) {
+      // Keep `<main>` (or expanded right sidebar) at its pre-open width; push on GPU and commit on transitionend.
+      const sidebarStartX = fromPreview ? 0 : -width;
+      runGpuTransition(
+        driverEl,
+        () => {
+          if (sidebarSurface) sidebarSurface.style.transform = `translate3d(${sidebarStartX}px, 0, 0)`;
+          if (primaryStage) primaryStage.style.transform = "translate3d(0px, 0, 0)";
+          if (!props.rightSidebarExpanded && stageTabs) stageTabs.style.transform = "translate3d(0px, 0, 0)";
+          if (!props.rightSidebarExpanded && headerTrailing) {
+            headerTrailing.style.transform = "translate3d(0px, 0, 0)";
+          }
+          if (toolbarLeading && toolbarDelta !== 0) {
+            toolbarLeading.style.transform = "translate3d(0px, 0, 0)";
+          }
+        },
+        () => {
+          if (sidebarSurface) sidebarSurface.style.transform = "translate3d(0px, 0, 0)";
+          if (primaryStage) primaryStage.style.transform = `translate3d(${width}px, 0, 0)`;
+          if (!props.rightSidebarExpanded && stageTabs) {
+            stageTabs.style.transform = `translate3d(${-tabsCounterDelta}px, 0, 0)`;
+          }
+          if (!props.rightSidebarExpanded && headerTrailing) {
+            headerTrailing.style.transform = `translate3d(${-width}px, 0, 0)`;
+          }
+          if (toolbarLeading && toolbarDelta !== 0) {
+            toolbarLeading.style.transform = `translate3d(${toolbarDelta}px, 0, 0)`;
+          }
+        },
+      );
       return;
     }
-    const origin = clock.isRunning() ? clock.current() : lastCommitted;
-    if (tracks.leading) leadingAnimating.value = true;
-    if (tracks.trailing) trailingAnimating.value = true;
-    if (tracks.preview) previewAnimating.value = true;
 
-    const started = clock.animateTo(nextTarget, origin, deferOneFrame);
-    lastCommitted = nextTarget;
-    if (!started) {
-      clearImperativeOverrides();
-      leadingAnimating.value = false;
-      trailingAnimating.value = false;
-      previewAnimating.value = false;
-    }
+    // Closing: commit full-width `<main>` once up front, FLIP to pre-close GPU coordinates, then glide to 0.
+    commitRestingLayout();
+    await nextTick();
+    runGpuTransition(
+      sidebarSurface,
+      () => {
+        if (sidebarSurface) sidebarSurface.style.transform = "translate3d(0px, 0, 0)";
+        if (primaryStage) primaryStage.style.transform = `translate3d(${width}px, 0, 0)`;
+        if (!props.rightSidebarExpanded && stageTabs) {
+          stageTabs.style.transform = `translate3d(${-tabsCounterDelta}px, 0, 0)`;
+        }
+        if (!props.rightSidebarExpanded && headerTrailing) {
+          headerTrailing.style.transform = `translate3d(${-width}px, 0, 0)`;
+        }
+        if (toolbarLeading && toolbarDelta !== 0) {
+          toolbarLeading.style.transform = `translate3d(${toolbarDelta}px, 0, 0)`;
+        }
+      },
+      () => {
+        if (sidebarSurface) sidebarSurface.style.transform = `translate3d(${-width}px, 0, 0)`;
+        if (primaryStage) primaryStage.style.transform = "translate3d(0px, 0, 0)";
+        if (!props.rightSidebarExpanded && stageTabs) stageTabs.style.transform = "translate3d(0px, 0, 0)";
+        if (!props.rightSidebarExpanded && headerTrailing) {
+          headerTrailing.style.transform = "translate3d(0px, 0, 0)";
+        }
+        if (toolbarLeading && toolbarDelta !== 0) {
+          toolbarLeading.style.transform = "translate3d(0px, 0, 0)";
+        }
+      },
+    );
+  }
+
+  async function animateTrailingToggle(opening: boolean, coldMount: boolean) {
+    const width = props.rightSidebarWidth;
+    const trailingShift = Math.max(0, width - RIGHT_TOGGLE_SLOT_PX);
+    const rightSidebar = elements.rightSidebar.value;
+    const headerTrailing = elements.headerTrailing.value;
+    const rightToggleSlot = elements.rightToggleSlot.value;
+
+    trailingAnimating.value = true;
     emitMotionState();
+
+    if (opening) {
+      // Keep `<main>` at full width while the right sidebar glides over on GPU; `headerTrailing`
+      // tracks smoothly left in one monotonic vector with zero width-squish jitter.
+      runGpuTransition(
+        rightSidebar,
+        () => {
+          if (rightSidebar) rightSidebar.style.transform = `translate3d(${width}px, 0, 0)`;
+          if (headerTrailing) headerTrailing.style.transform = "translate3d(0px, 0, 0)";
+          if (rightToggleSlot) rightToggleSlot.style.opacity = "1";
+        },
+        () => {
+          if (rightSidebar) rightSidebar.style.transform = "translate3d(0px, 0, 0)";
+          if (headerTrailing) headerTrailing.style.transform = `translate3d(${-trailingShift}px, 0, 0)`;
+          if (rightToggleSlot) rightToggleSlot.style.opacity = "0";
+        },
+        coldMount,
+      );
+      return;
+    }
+
+    // Closing: commit full-width `<main>` + uncollapsed toggle slot once up front, FLIP `headerTrailing`
+    // to its exact pre-close pixel, then glide right in GPU lockstep with the retreating right sidebar.
+    commitRestingLayout();
+    await nextTick();
+    runGpuTransition(
+      rightSidebar,
+      () => {
+        if (rightSidebar) rightSidebar.style.transform = "translate3d(0px, 0, 0)";
+        if (headerTrailing) headerTrailing.style.transform = `translate3d(${-trailingShift}px, 0, 0)`;
+        if (rightToggleSlot) rightToggleSlot.style.opacity = "0";
+      },
+      () => {
+        if (rightSidebar) rightSidebar.style.transform = `translate3d(${width}px, 0, 0)`;
+        if (headerTrailing) headerTrailing.style.transform = "translate3d(0px, 0, 0)";
+        if (rightToggleSlot) rightToggleSlot.style.opacity = "1";
+      },
+    );
+  }
+
+  function animatePreviewToggle(opening: boolean) {
+    const width = props.sidebarWidth;
+    const sidebarSurface = elements.sidebarSurface.value;
+    previewAnimating.value = true;
+    commitRestingLayout();
+    runGpuTransition(
+      sidebarSurface,
+      () => {
+        if (sidebarSurface) {
+          sidebarSurface.style.transform = `translate3d(${opening ? -width : 0}px, 0, 0)`;
+        }
+      },
+      () => {
+        if (sidebarSurface) {
+          sidebarSurface.style.transform = `translate3d(${opening ? 0 : -width}px, 0, 0)`;
+        }
+      },
+    );
   }
 
   let prevPinned = props.sidebarPinned;
@@ -237,8 +398,6 @@ export function useWorkspaceLayoutMotion(
   let prevRightOpen = props.rightSidebarOpen;
   let prevRightMounted = props.rightSidebarContentMounted;
 
-  // Single post-flush watcher guarantees transitions start synchronously before browser paint
-  // (after Vue's DOM patch) with zero watcher-order races or 1-frame target flashes.
   watch(
     [
       () => props.sidebarPinned,
@@ -253,6 +412,7 @@ export function useWorkspaceLayoutMotion(
       if (!pinned && prevPinned) leadingOvershoot.value = { offsetPx: 0, progress: 0 };
       if (!rightOpen && prevRightOpen) trailingOvershoot.value = { offsetPx: 0, progress: 0 };
 
+      const wasPreview = prevPreview;
       const pinnedChanged = pinned !== prevPinned;
       const rightOpenChanged = rightOpen !== prevRightOpen;
       const previewChanged = preview !== prevPreview && !pinned;
@@ -263,25 +423,32 @@ export function useWorkspaceLayoutMotion(
       prevRightOpen = rightOpen;
       prevRightMounted = rightMounted;
 
-      if (pinnedChanged || rightOpenChanged || previewChanged) {
-        triggerClockTransition(
-          { leading: pinnedChanged, trailing: rightOpenChanged, preview: previewChanged },
-          rightOpenChanged && coldRightMount,
-        );
-      } else if (!clock.isRunning()) {
-        lastCommitted = buildTargetSnapshot();
-        clock.sync(lastCommitted);
+      if (!canAnimate()) {
+        settleMotion();
+        return;
+      }
+
+      // If both panels toggle simultaneously (e.g. responsive guard), settle cleanly without fighting transforms.
+      if (pinnedChanged && rightOpenChanged) {
+        settleMotion();
+        return;
+      }
+
+      if (pinnedChanged) {
+        if (anyAnimating.value) settleMotion();
+        void animateLeadingToggle(pinned, wasPreview);
+      } else if (rightOpenChanged) {
+        if (anyAnimating.value) settleMotion();
+        void animateTrailingToggle(rightOpen, coldRightMount);
+      } else if (previewChanged) {
+        if (anyAnimating.value) settleMotion();
+        animatePreviewToggle(preview);
+      } else if (!anyAnimating.value) {
+        commitRestingLayout();
       }
     },
     { flush: "post" },
   );
-
-  // If Vue re-renders WorkspaceLayout mid-flight (e.g., class/toggle slot update), keep the
-  // imperative clock frame pinned synchronously before paint so inline styles never flash.
-  onUpdated(() => {
-    const active = clock.isRunning() ? clock.current() : undefined;
-    if (active) applyImperativeFrame(active);
-  });
 
   const stageStyle = computed(() => ({
     left: `${effectiveLeading.value}px`,
@@ -289,10 +456,12 @@ export function useWorkspaceLayoutMotion(
   }));
 
   const windowControlsStyle = computed(() => {
-    if (!sidebarVisible.value) {
+    if (!committedControlsVisible.value) {
       return { width: COLLAPSED_CONTROLS_WIDTH_CSS };
     }
-    const widthPx = props.sidebarPinned ? Math.max(effectiveLeading.value, 160) : props.sidebarWidth;
+    const widthPx = committedControlsPinned.value
+      ? Math.max(effectiveLeading.value, 160)
+      : props.sidebarWidth;
     return { width: `${widthPx}px` };
   });
 
@@ -317,23 +486,14 @@ export function useWorkspaceLayoutMotion(
   });
 
   function handleLeadingSashDragging(active: boolean) {
-    if (active) {
-      clock.stop();
-      clearImperativeOverrides();
-      leadingAnimating.value = false;
-      previewAnimating.value = false;
-    }
+    if (active && anyAnimating.value) settleMotion();
     leadingSashDragging.value = active;
     if (!active) leadingOvershoot.value = { offsetPx: 0, progress: 0 };
     emitMotionState();
   }
 
   function handleTrailingSashDragging(active: boolean) {
-    if (active) {
-      clock.stop();
-      clearImperativeOverrides();
-      trailingAnimating.value = false;
-    }
+    if (active && anyAnimating.value) settleMotion();
     trailingSashDragging.value = active;
     if (!active) trailingOvershoot.value = { offsetPx: 0, progress: 0 };
     emitMotionState();
@@ -362,7 +522,7 @@ export function useWorkspaceLayoutMotion(
   );
 
   onScopeDispose(() => {
-    clock.stop();
+    clearPendingMotionHandles();
     globalThis.removeEventListener("keydown", handleEscapeKey);
   });
 
@@ -373,6 +533,8 @@ export function useWorkspaceLayoutMotion(
     trailingOvershoot,
     anyAnimating,
     trailingAnimating,
+    committedTabsPinned,
+    committedRightCollapsed,
     sidebarVisible,
     sidebarFloating,
     leadingEdgeCurved,
