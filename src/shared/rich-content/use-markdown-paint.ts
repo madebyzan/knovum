@@ -13,7 +13,7 @@ import { cleanupRichPreviewContainer, hydrateRichPreviewContainer } from "./rich
 const rendererPool = new Map<string, MarkdownIt>();
 
 function sharedMarkdownRenderer(options: MarkdownRendererOptions): MarkdownIt {
-  const key = `${options.localLinks ? 1 : 0}:${options.wikiLinks ? 1 : 0}`;
+  const key = `${options.localLinks ? 1 : 0}:${String(options.wikiLinks ?? false)}`;
   let renderer = rendererPool.get(key);
   if (!renderer) {
     renderer = createMarkdownRenderer(options);

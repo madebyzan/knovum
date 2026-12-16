@@ -1,12 +1,13 @@
 import { useTimeoutFn } from "@vueuse/core";
 import { clamp } from "es-toolkit";
-import { computed, provide, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
+import { computed, nextTick, provide, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { preferenceDefaults } from "../shared/contracts/generated/core/contract-values";
 import type { WorkspaceDefinition } from "../shared/contracts/workspace-definition";
 import { workspaceRightSidebarKey } from "../shared/contracts/workspace-right-sidebar";
 import { workspaceSidebarKey } from "../shared/contracts/workspace-sidebar";
 import { useShellCommands } from "./commands/use-shell-commands";
+import { useResponsiveSidebarGuard } from "./layout/use-responsive-sidebar-guard";
 import { useWorkbenchLayoutPreferences } from "./layout/use-workbench-layout-preferences";
 
 /**
@@ -78,8 +79,9 @@ export function useShellController(
 
   const { start: startSidebarPreviewOpen, stop: cancelSidebarPreviewOpen } = useTimeoutFn(
     () => {
-      if (sidebarPinned.value || Date.now() < sidebarPreviewSuppressUntil) return;
+      if (effectiveSidebarPinned.value || Date.now() < sidebarPreviewSuppressUntil) return;
       if (pointerInTrigger.value || pointerInSidebar.value) {
+        pointerInTrigger.value = false;
         sidebarPreview.value = true;
       }
     },
@@ -96,8 +98,18 @@ export function useShellController(
     { immediate: false },
   );
 
+  const { effectiveSidebarPinned, evaluateBudget, reclaimLeftSidebar } = useResponsiveSidebarGuard({
+    sidebarPinned,
+    sidebarWidth,
+    rightSidebarOpen,
+    rightSidebarWidth,
+    closeSidebarPreview,
+    closeRightSidebar,
+  });
+
   function toggleSidebar() {
-    setSidebarPinned(!sidebarPinned.value);
+    if (reclaimLeftSidebar()) return;
+    setSidebarPinned(!effectiveSidebarPinned.value);
   }
   function collapseSidebarWithCooldown() {
     pointerInSidebar.value = false;
@@ -127,15 +139,16 @@ export function useShellController(
   }
   function openSidebarPreview() {
     pointerInTrigger.value = true;
-    if (sidebarPinned.value || Date.now() < sidebarPreviewSuppressUntil) return;
+    if (effectiveSidebarPinned.value || Date.now() < sidebarPreviewSuppressUntil) return;
     cancelSidebarPreviewClose();
     if (sidebarPreview.value) return;
     startSidebarPreviewOpen();
   }
   function enterSidebarSurface() {
+    pointerInTrigger.value = false;
     pointerInSidebar.value = true;
     cancelSidebarPreviewOpen();
-    if (!sidebarPinned.value && sidebarPreview.value) {
+    if (!effectiveSidebarPinned.value && sidebarPreview.value) {
       cancelSidebarPreviewClose();
     }
   }
@@ -151,7 +164,12 @@ export function useShellController(
   }
   function scheduleSidebarPreviewClose() {
     cancelSidebarPreviewOpen();
-    if (!sidebarPinned.value && !pointerInSidebar.value && !pointerInTrigger.value && sidebarPreview.value) {
+    if (
+      !effectiveSidebarPinned.value &&
+      !pointerInSidebar.value &&
+      !pointerInTrigger.value &&
+      sidebarPreview.value
+    ) {
       cancelSidebarPreviewClose();
       startSidebarPreviewClose();
     }
@@ -180,10 +198,12 @@ export function useShellController(
     rightSidebarExpanded.value = false;
     rightSidebarRequested.value = false;
     persist();
-    document.getElementById("workspace-right-sidebar-toggle")?.focus();
+    void nextTick(() => document.getElementById("workspace-right-sidebar-toggle")?.focus());
   }
   function toggleRightSidebarExpanded() {
+    if (!toValue(workspaceActive) || !workspace.rightSidebarAvailable.value) return;
     if (!rightSidebarOpen.value) {
+      workspace.openDefaultRightSidebar();
       openRightSidebar();
       rightSidebarExpanded.value = true;
       return;
@@ -201,7 +221,7 @@ export function useShellController(
     exitExpand: exitRightSidebarExpanded,
   };
   const sidebar = {
-    pinned: computed(() => sidebarPinned.value),
+    pinned: effectiveSidebarPinned,
     reveal: () => setSidebarPinned(true),
     collapse: () => setSidebarPinned(false),
   };
@@ -222,6 +242,9 @@ export function useShellController(
     commandOpen,
     shortcutsOpen,
     sidebarPinned,
+    effectiveSidebarPinned,
+    evaluateBudget,
+    reclaimLeftSidebar,
     sidebarWidth,
     sidebarPreview,
     rightSidebarOpen,

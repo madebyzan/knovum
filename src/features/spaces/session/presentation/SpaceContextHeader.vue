@@ -92,7 +92,6 @@ const activeSpaceTitle = computed(() => spaceStore.activeSpace?.title || t("spac
       </template>
       <UiIconButton
         v-if="rightSidebar && !expanded"
-        id="workspace-right-sidebar-toggle"
         :label="t('shell.layout.toggleRightSidebar')"
         aria-controls="spaces-right-sidebar"
         aria-expanded="true"

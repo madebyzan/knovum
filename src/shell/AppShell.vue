@@ -6,7 +6,6 @@ import { overlayScopeVisibleKey } from "../shared/contracts/overlay-scope-visibi
 import type { WorkspaceDefinition } from "../shared/contracts/workspace-definition";
 import { workspaceLayoutMotionKey } from "../shared/contracts/workspace-layout-motion";
 import FeatureErrorBoundary from "./FeatureErrorBoundary.vue";
-import { useResponsiveSidebarGuard } from "./layout/use-responsive-sidebar-guard";
 import type { WorkspaceEdges } from "./layout/use-workspace-edges";
 import WorkspaceLayout from "./layout/WorkspaceLayout.vue";
 import { useShellController } from "./use-shell-controller";
@@ -26,7 +25,9 @@ watch(workspaceActive, (active) => {
 const {
   commandOpen,
   shortcutsOpen,
-  sidebarPinned,
+  effectiveSidebarPinned,
+  evaluateBudget,
+  reclaimLeftSidebar,
   sidebarWidth,
   sidebarPreview,
   rightSidebarOpen,
@@ -49,14 +50,6 @@ const {
   scheduleSidebarPreviewClose,
   closeSidebarPreview,
 } = useShellController(props.workspace, workspaceActive, (pane) => emit("openSettings", pane));
-const { effectiveSidebarPinned, evaluateBudget, reclaimLeftSidebar } = useResponsiveSidebarGuard({
-  sidebarPinned,
-  sidebarWidth,
-  rightSidebarOpen,
-  rightSidebarWidth,
-  closeSidebarPreview,
-  closeRightSidebar,
-});
 function handleToggleSidebarFromControl() {
   if (reclaimLeftSidebar()) return;
   toggleSidebarFromControl();

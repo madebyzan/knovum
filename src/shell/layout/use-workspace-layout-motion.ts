@@ -20,7 +20,10 @@ interface WorkspaceLayoutMotionCallbacks {
 
 const MOTION_SETTLE_MS = PANEL_MOTION.durationMs + 24;
 
-function createPanelAnimationTimer(reducedMotion: () => boolean, onChange: () => void) {
+function createPanelAnimationTimer(
+  reducedMotion: () => boolean,
+  onChange: () => void,
+) {
   const active = shallowRef(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -105,7 +108,9 @@ export function useWorkspaceLayoutMotion(
       props.edges.trailing === 0,
   );
   const anySashDragging = computed(() => leadingSashDragging.value || trailingSashDragging.value);
-  const effectiveLeading = computed(() => Math.max(0, props.edges.leading - leadingOvershoot.value.offsetPx));
+  const effectiveLeading = computed(() =>
+    Math.max(0, props.edges.leading - leadingOvershoot.value.offsetPx),
+  );
   const effectiveTrailing = computed(() =>
     Math.max(0, props.edges.trailing - trailingOvershoot.value.offsetPx),
   );
@@ -126,7 +131,9 @@ export function useWorkspaceLayoutMotion(
   const leadingSidebarStyle = computed(() => ({
     transform: `translate3d(${props.edges.sidebar - props.sidebarWidth - leadingOvershoot.value.offsetPx}px, 0, 0)`,
     opacity:
-      leadingOvershoot.value.progress > 0 ? String(1 - leadingOvershoot.value.progress * 0.25) : undefined,
+      leadingOvershoot.value.progress > 0
+        ? String(1 - leadingOvershoot.value.progress * 0.25)
+        : undefined,
   }));
 
   const rightSidebarStyle = computed(() => {
@@ -154,7 +161,14 @@ export function useWorkspaceLayoutMotion(
   }
 
   function handleEscapeKey(event: KeyboardEvent) {
-    if (event.key !== "Escape" || !props.rightSidebarExpanded) return;
+    if (
+      event.key !== "Escape" ||
+      event.defaultPrevented ||
+      event.isComposing ||
+      !props.rightSidebarExpanded
+    ) {
+      return;
+    }
     event.preventDefault();
     callbacks.onExitRightSidebarExpanded();
   }
