@@ -60,6 +60,7 @@ const session = useCanvasDocumentSession({
 const committedSceneInput = shallowRef<CanvasSceneInput>(props.sceneInput);
 const surface = useTemplateRef<InstanceType<typeof KonvaCanvasSurface>>("surface");
 let editorReady = false;
+let pendingSpaceStart = false;
 
 function publishExchangePort() {
   emit(
@@ -96,12 +97,30 @@ function commitJsonCanvasImport(request: CanvasJsonImportDraft) {
   return props.importJsonCanvas({ ...request, baseRevision: props.sceneInput.editSnapshot.editRevision });
 }
 
+function startActiveSpaceSession() {
+  pendingSpaceStart = false;
+  void session.start().catch(props.events.onError);
+  if (editorReady) publishExchangePort();
+}
+
 watch(
   () => props.spaceId,
   () => {
     surface.value?.flushViewport();
-    void session.start().catch(props.events.onError);
-    if (editorReady) publishExchangePort();
+    // Skip rebuilding the hidden canvas when switching to an editor tab (MD/Video/future) of
+    // another Space; resume immediately once the user activates a canvas tab again.
+    if (!props.renderingEnabled && !props.loading) {
+      pendingSpaceStart = true;
+      return;
+    }
+    startActiveSpaceSession();
+  },
+  { flush: "sync" },
+);
+watch(
+  () => props.renderingEnabled,
+  (enabled) => {
+    if (enabled && pendingSpaceStart) startActiveSpaceSession();
   },
   { flush: "sync" },
 );
@@ -123,7 +142,14 @@ watch(
 watch(
   () => props.loading,
   (loading) => {
-    if (!loading) void session.completeDeferredStart().catch(props.events.onError);
+    if (!loading) {
+      if (!props.renderingEnabled) {
+        pendingSpaceStart = true;
+        return;
+      }
+      if (pendingSpaceStart) startActiveSpaceSession();
+      else void session.completeDeferredStart().catch(props.events.onError);
+    }
   },
 );
 watch(
@@ -140,7 +166,7 @@ watch(
   () => session.synchronizeSnapshot(),
   { flush: "sync" },
 );
-onMounted(() => void session.start().catch(props.events.onError));
+onMounted(() => startActiveSpaceSession());
 onBeforeUnmount(() => {
   surface.value?.flushViewport();
   session.dispose();

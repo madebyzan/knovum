@@ -42,8 +42,12 @@ const MAX_LEAD_PX = 960;
  */
 const MAX_WORLD_OVERSCAN_PX = 1200;
 
-/** Upper bound on simultaneously mounted DOM cards in dense clusters; outer cards render on overview. */
-const MAX_ADMITTED_CONTENT_NODES = 48;
+/**
+ * Upper bound on simultaneously mounted DOM cards in dense clusters; outer cards render on overview.
+ * Sized to cover full 50–80 card grids at 50% display zoom so panning never flips edge cards back
+ * and forth between Konva overview and mounted DOM previews.
+ */
+const MAX_ADMITTED_CONTENT_NODES = 80;
 
 function lead(screenDelta: number) {
   return clamp(screenDelta * LEAD_SAMPLES, 0, MAX_LEAD_PX);

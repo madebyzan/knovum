@@ -15,6 +15,7 @@ import CanvasDomNodeOverlay from "./CanvasDomNodeOverlay.vue";
 import { sceneNodesInPaintOrder } from "./use-canvas-scene-layer-projection";
 
 const props = defineProps<{
+  spaceId?: string;
   camera: CanvasCamera;
   scene: CanvasScene;
   interactionEnabled: boolean;
@@ -121,6 +122,11 @@ function applyDragFrame(drag: CanvasDragTranslation | undefined) {
 
 let stopObservingDrag: (() => void) | undefined;
 watch(
+  () => props.spaceId,
+  () => clearDraggedElements(),
+  { flush: "sync" },
+);
+watch(
   () => props.dragChannel,
   (channel) => {
     stopObservingDrag?.();
@@ -181,12 +187,11 @@ useCameraStyle(
     class="pointer-events-none absolute inset-0 z-[17] overflow-hidden select-none"
   >
     <!--
-      The world transform is written from the camera frame so panning never re-renders a node card.
-      Deliberately omit `will-change-transform`: on macOS WKWebView, promoting a `scale(zoom)`
-      ancestor with `will-change: transform` freezes its CoreAnimation `contentsScale` at 1x and
-      bilinear-stretches high-DPI PDF covers, captured screenshots, and card text when zoomed in.
+      Keyed by `spaceId` so switching Spaces atomically detaches the outgoing world container and
+      destroys its WebKit CoreAnimation RenderLayer tile grid, preventing stale cross-Space DOM
+      pixels from lingering over Konva canvases until the next pan frame.
     -->
-    <div ref="world" class="absolute top-0 left-0 origin-top-left">
+    <div ref="world" :key="spaceId" class="absolute top-0 left-0 origin-top-left">
       <CanvasDomNodeOverlay
         v-for="sceneNode in visibleNodes"
         :key="sceneNode.node.id"

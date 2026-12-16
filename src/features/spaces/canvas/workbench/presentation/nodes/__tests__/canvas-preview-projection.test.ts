@@ -24,10 +24,10 @@ describe("canvas preview projection", () => {
     expect(projectPreviewItems(items, contexts.interactive)).toEqual(items);
   });
 
-  it("keeps website hero images across mounted tiers while quieting excerpts in compact mode", () => {
+  it("keeps website hero images and summary excerpts stable across all mounted tiers", () => {
     expect(showsWebsitePreviewImage(contexts.compact)).toBe(true);
     expect(showsWebsitePreviewImage(contexts.standard)).toBe(true);
-    expect(showsWebsiteSummary(contexts.compact)).toBe(false);
+    expect(showsWebsiteSummary(contexts.compact)).toBe(true);
     expect(showsWebsiteSummary(contexts.standard)).toBe(true);
     expect(showsWebsiteSummary(contexts.interactive)).toBe(true);
   });

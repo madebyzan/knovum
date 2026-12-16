@@ -41,7 +41,6 @@ const isNote = computed(() => props.node.data.kind === "note");
 const presentationContext = computed(() =>
   canvasNodePresentationContext(props.previewPolicy, props.interactive),
 );
-const showsSecondaryChrome = computed(() => props.interactive || props.previewPolicy.level !== "compact");
 const interactiveMedia = computed(
   () => props.interactive && (props.node.data.kind === "audio" || props.node.data.kind === "video"),
 );
@@ -129,7 +128,7 @@ const textPresentation = computed(() =>
           <span class="min-w-0 flex-1">
             <strong class="block truncate text-label font-medium">{{ presentation.title }}</strong>
             <span
-              v-if="showsSecondaryChrome && presentation.subtitle"
+              v-if="presentation.subtitle"
               class="block truncate text-caption-sm text-fg-tertiary"
               >{{ presentation.subtitle }}</span
             >

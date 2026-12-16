@@ -104,9 +104,21 @@ export function useCameraStage(
     for (const layer of node.getLayers()) drawLayerIfNeeded(layer, hitSuspended ? "scene" : "full");
   }
 
+  function drawReset(value: CanvasViewport) {
+    releaseAll();
+    const node = toValue(stage);
+    if (!node) return;
+    applyTransform(node, value);
+    for (const layer of node.getLayers()) {
+      if (layerHasChildren(layer)) paintedNonEmptyLayers.add(layer);
+      else paintedNonEmptyLayers.delete(layer);
+      layer.draw();
+    }
+  }
+
   const stopFrames = camera.observeFrames(drawFrame);
   const stopSettled = camera.observeSettled(drawSettled);
-  const stopReset = camera.observeReset(drawSettled);
+  const stopReset = camera.observeReset(drawReset);
   if (dragging !== undefined) {
     watch(
       () => Boolean(toValue(dragging)),

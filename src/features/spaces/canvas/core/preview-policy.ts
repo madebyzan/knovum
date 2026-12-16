@@ -22,18 +22,15 @@ export const PREVIEW_POLICY_BY_LEVEL: Readonly<Record<CanvasPreviewLevel, Canvas
 };
 
 /**
- * Resolves the mounted DOM node detail tier from display zoom and canvas density.
+ * Single zoom-invariant preview policy for mounted DOM cards (`>= 50%` display zoom).
  *
- * Below 50% display zoom cards render on the Konva overview layer; once mounted at >= 50%,
- * detail increases monotonically across `compact` -> `standard` -> `full` without ever dropping
- * primary visual identity (like hero images) that was already visible in overview mode.
+ * Below 50% display zoom cards render on the Konva overview layer (`showsNodeContent`). Once
+ * mounted as DOM, keeping the preview budget constant eliminates content-count mutations,
+ * subtitle/font-size jumps, and main-thread Markdown/Tiptap re-parses when zooming across
+ * intermediate zoom thresholds.
  */
-export function canvasPreviewPolicy(zoomPercent: number, nodeCount: number): CanvasPreviewPolicy {
-  const full = richPreviewZoomThreshold(nodeCount);
-  const standard = Math.max(65, full - 20);
-  if (zoomPercent >= full) return PREVIEW_POLICY_BY_LEVEL.full;
-  if (zoomPercent >= standard) return PREVIEW_POLICY_BY_LEVEL.standard;
-  return PREVIEW_POLICY_BY_LEVEL.compact;
+export function canvasPreviewPolicy(_zoomPercent: number, _nodeCount: number): CanvasPreviewPolicy {
+  return PREVIEW_POLICY_BY_LEVEL.full;
 }
 
 export function canvasNodePresentationContext(

@@ -19,7 +19,7 @@ type OverviewGroupPool = ReturnType<typeof createOverviewGroupPool>;
 type OverviewBitmapRegistry = ReturnType<typeof createOverviewBitmapRegistry>;
 type SceneTileIndex = ReturnType<typeof buildSceneTileIndex>;
 
-const PAN_MAX_TILE_BAKES_PER_FRAME = 2;
+export const PAN_MAX_TILE_BAKES_PER_FRAME = 2;
 const SETTLED_MAX_TILE_BAKES_PER_FRAME = 6;
 
 interface PartitionOverviewNodesInput {
@@ -65,6 +65,7 @@ interface ReconcileOverviewTilesInput {
   zoom: number;
   allowDecode: boolean;
   atomicTransition: boolean;
+  maxBakesOverride?: number | undefined;
   maxEdge: number;
 }
 
@@ -159,9 +160,8 @@ export function partitionOverviewNodes(input: PartitionOverviewNodesInput): Over
 export function reconcileOverviewTiles(input: ReconcileOverviewTilesInput) {
   const maxBakes = input.atomicTransition
     ? Number.POSITIVE_INFINITY
-    : input.allowDecode
-      ? SETTLED_MAX_TILE_BAKES_PER_FRAME
-      : PAN_MAX_TILE_BAKES_PER_FRAME;
+    : (input.maxBakesOverride ??
+      (input.allowDecode ? SETTLED_MAX_TILE_BAKES_PER_FRAME : PAN_MAX_TILE_BAKES_PER_FRAME));
   const excludedIds = new Set([...(input.contentNodeIds ?? []), ...input.activeGroupIds]);
   if (input.excludedDragIds) {
     for (const id of input.excludedDragIds) excludedIds.add(id);

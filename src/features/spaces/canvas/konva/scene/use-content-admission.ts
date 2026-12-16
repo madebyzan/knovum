@@ -21,8 +21,8 @@ interface ContentAdmissionOptions {
  * While panning or zooming, newly revealed cards render seamlessly on the Konva overview layer so
  * zero Vue/DOM subtrees mount or unmount mid-gesture. Once the camera rests past
  * `CONTENT_SETTLE_ADMISSION_DELAY_MS`, newly visible cards upgrade smoothly in frame-budgeted
- * chunks. Dense initial mounts also hydrate progressively so entering a 100+ node Space never
- * locks the click frame.
+ * chunks. On Space switches (`camera.observeReset`), Frame 0 admits 0 DOM cards so clicking ANY
+ * Space tab paints immediately regardless of card count, and Frame 1+ hydrates center-out.
  */
 export function useContentAdmission(
   camera: CanvasCamera,
@@ -68,10 +68,11 @@ export function useContentAdmission(
     settleDelay.stop();
     drainRaf.pause();
     const currentTarget = toValue(target);
-    if (options.progressiveInitial && currentTarget.size > CONTENT_MOUNT_BUDGET) {
-      const outcome = admitVisibleIds(new Set(), currentTarget, CONTENT_MOUNT_BUDGET);
-      admitted.value = outcome?.ids ?? new Set();
-      if (outcome?.pending) drainRaf.resume();
+    // Defer all incoming Space DOM mounts past Frame 0 so clicking a 100-card Markdown Space
+    // paints the tab switch at the exact same <4ms latency as an empty or image-only Space.
+    if (options.progressiveInitial) {
+      admitted.value = new Set();
+      if (currentTarget.size > 0) drainRaf.resume();
       return;
     }
     admitted.value = new Set(currentTarget);

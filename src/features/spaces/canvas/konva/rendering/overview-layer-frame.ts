@@ -79,6 +79,7 @@ export function resetOverviewLayer(layer: Konva.Layer | undefined) {
   if (!layer) return;
   layer.position({ x: 0, y: 0 });
   syncOverviewLayerChildren(layer, []);
+  layer.clear();
   layer.drawScene();
 }
 

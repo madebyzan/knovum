@@ -1,11 +1,11 @@
 /**
- * Cards admitted per animation frame once a camera gesture settles or a dense Space opens.
+ * Cards admitted per animation frame once a camera gesture settles or a Space switches.
  *
- * Mounting node content is the expensive half of becoming visible — websites, images, videos, and
- * documents build DOM and start async media decodes — so admitting center-out in 3-card chunks
- * keeps frame times well under 16ms on WKWebView while hydrating the active viewport smoothly.
+ * Mounting node content is the expensive half of becoming visible — websites, markdown, notes, and
+ * code cards build Vue DOM subtrees — so admitting center-out in 6-card chunks keeps frame times
+ * within 16ms on Intel Mac WKWebView while hydrating dense Spaces smoothly in ~8 frames.
  */
-export const CONTENT_MOUNT_BUDGET = 3;
+export const CONTENT_MOUNT_BUDGET = 6;
 
 export interface AdmittedVisibility {
   ids: ReadonlySet<string>;

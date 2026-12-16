@@ -112,4 +112,25 @@ describe("content admission", () => {
       scope.stop();
     }
   });
+
+  it("defers Space-switch DOM mounts past Frame 0 on camera reset and hydrates from Frame 1", () => {
+    const camera = createCanvasCamera({ x: 0, y: 0, zoom: 1 });
+    const target = shallowRef<ReadonlySet<string>>(ids(3));
+    const scope = effectScope();
+    const admitted = scope.run(() => useContentAdmission(camera, target, { progressiveInitial: true }))!;
+    try {
+      expect(admitted.value).toEqual(ids(3));
+
+      target.value = ids(CONTENT_MOUNT_BUDGET + 2, 100);
+      camera.reset({ x: 20, y: 40, zoom: 0.72 });
+      expect(admitted.value.size).toBe(0);
+
+      frames.run();
+      expect(admitted.value.size).toBe(CONTENT_MOUNT_BUDGET);
+      frames.run();
+      expect(admitted.value).toEqual(target.value);
+    } finally {
+      scope.stop();
+    }
+  });
 });

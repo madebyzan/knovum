@@ -1,17 +1,14 @@
 <script setup lang="ts">
-import { defineAsyncComponent, inject, shallowRef, watch } from "vue";
+import { inject, shallowRef, watch } from "vue";
 
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
-import SpaceDocumentTab from "../../document-editing/presentation/SpaceDocumentTab.vue";
 import { useSpaceStore } from "../../session/space-store";
 import type { SpaceEditorTab } from "../../session/workbench-tab";
 import { WORKSPACE_MEMORY_POLICY } from "../../session/workspace-memory-policy";
+import SpaceEditorTabHost from "./SpaceEditorTabHost.vue";
 
 const store = useSpaceStore();
 const visible = inject(overlayScopeVisibleKey)!;
-const SpaceVideoEditor = defineAsyncComponent(
-  () => import("../../video-editing/presentation/SpaceVideoEditor.vue"),
-);
 /** Ordered LRU list of mounted editor tab IDs (most-recently-used at the tail), capped by policy. */
 const mountedTabOrder = shallowRef<readonly string[]>([]);
 
@@ -59,8 +56,7 @@ watch(
 <template>
   <template v-for="tab in store.editorTabs" :key="tab.id">
     <section v-if="isMounted(tab)" v-show="active(tab)" class="absolute inset-0 z-[35] outline-none">
-      <SpaceDocumentTab v-if="tab.kind === 'document'" :tab="tab" :active="active(tab)" />
-      <SpaceVideoEditor v-else :tab="tab" :active="active(tab)" />
+      <SpaceEditorTabHost :tab="tab" :active="active(tab)" />
     </section>
   </template>
 </template>

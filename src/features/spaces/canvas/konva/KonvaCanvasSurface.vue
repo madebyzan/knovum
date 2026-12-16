@@ -147,6 +147,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
     </KonvaStage>
     <Teleport v-if="runtime.stage.value" :to="runtime.stage.value.getContent()">
       <CanvasDomOverlay
+        :space-id="spaceId"
         :camera="runtime.viewport.camera"
         :rendering-enabled="renderingEnabled"
         :interaction-enabled="contentInteractionEnabled"

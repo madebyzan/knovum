@@ -70,11 +70,7 @@ const work = computed(() => nodePayloadWork(props.data));
     :presentation-context="presentationContext"
   />
   <SpaceDocumentPreview
-    v-else-if="
-      documentPreviewProps &&
-      presentationContext.viewport.level === 'full' &&
-      (documentPreviewProps.previewPath || documentPreviewProps.previewText)
-    "
+    v-else-if="documentPreviewProps && (documentPreviewProps.previewPath || documentPreviewProps.previewText)"
     v-bind="documentPreviewProps"
     fill
   />
@@ -105,11 +101,8 @@ const work = computed(() => nodePayloadWork(props.data));
   />
   <div v-else class="min-h-0 flex-1 overflow-hidden px-3 py-2.5">
     <p
-      class="leading-relaxed whitespace-pre-wrap text-fg-secondary"
-      :class="[
-        presentation.mono && 'font-mono',
-        presentationContext.viewport.level === 'compact' ? 'text-caption' : 'text-body',
-      ]"
+      class="text-caption leading-relaxed whitespace-pre-wrap text-fg-secondary"
+      :class="presentation.mono && 'font-mono'"
     >
       {{ text }}
     </p>
