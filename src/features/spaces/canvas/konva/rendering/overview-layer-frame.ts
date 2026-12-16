@@ -66,9 +66,8 @@ export function createOverviewTransitionTracker() {
     ) {
       const dragTransition =
         frame.liftedDragIds !== lastLiftedDragIds || frame.wholeSceneMoving !== lastWholeSceneMoving;
-      const contentTransition =
-        lastContentNodeIds !== undefined && contentNodeIds !== lastContentNodeIds;
-      const previewTransition = (previewCount > 0) !== (lastPreviewCount > 0);
+      const contentTransition = lastContentNodeIds !== undefined && contentNodeIds !== lastContentNodeIds;
+      const previewTransition = previewCount > 0 !== lastPreviewCount > 0;
       lastLiftedDragIds = frame.liftedDragIds;
       lastWholeSceneMoving = frame.wholeSceneMoving;
       lastContentNodeIds = contentNodeIds;

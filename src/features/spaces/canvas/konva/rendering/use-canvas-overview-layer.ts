@@ -211,9 +211,13 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   }
 
   if (options.spaceId !== undefined) {
-    watch(() => toValue(options.spaceId), (next, prev) => next !== prev && resetForSpaceSwitch(next), {
-      flush: "sync",
-    });
+    watch(
+      () => toValue(options.spaceId),
+      (next, prev) => next !== prev && resetForSpaceSwitch(next),
+      {
+        flush: "sync",
+      },
+    );
   }
   watch(
     () => (options.dragChannel ? toValue(options.dragChannel) : undefined),

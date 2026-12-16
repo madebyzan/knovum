@@ -61,7 +61,14 @@ describe("useRevealedLineage", () => {
       { kind: "group", id: "group-solo", title: "Solo", parentId: null, order: 1, locked: false },
       { kind: "content", id: "c-photo", nodeId: "photo", parentId: "group-multi", order: 0, locked: false },
       { kind: "content", id: "c-cutout", nodeId: "cutout", parentId: "group-multi", order: 1, locked: false },
-      { kind: "content", id: "c-variant", nodeId: "variant", parentId: "group-solo", order: 0, locked: false },
+      {
+        kind: "content",
+        id: "c-variant",
+        nodeId: "variant",
+        parentId: "group-solo",
+        order: 0,
+        locked: false,
+      },
     ]);
 
     const revealed = useRevealedLineage({
