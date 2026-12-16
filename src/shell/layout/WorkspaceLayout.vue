@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watch } from "vue";
+import { computed, onBeforeUnmount, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { WorkspaceDefinition } from "../../shared/contracts/workspace-definition";
@@ -38,6 +38,7 @@ const emit = defineEmits<{
   "set-sidebar-width": [value: number];
   "set-right-sidebar-width": [value: number];
   "commit-layout": [];
+  "sash-dragging-change": [dragging: boolean];
   "open-sidebar-preview": [];
   "enter-sidebar-surface": [];
   "leave-sidebar-surface": [];
@@ -47,12 +48,82 @@ const emit = defineEmits<{
   "open-settings": [pane?: string];
 }>();
 const { t } = useI18n();
+const leadingSashDragging = shallowRef(false);
+const trailingSashDragging = shallowRef(false);
+const leadingOvershoot = shallowRef({ offsetPx: 0, progress: 0 });
+const trailingOvershoot = shallowRef({ offsetPx: 0, progress: 0 });
+
 const sidebarVisible = computed(() => props.sidebarPinned || props.sidebarPreview);
 const sidebarFloating = computed(() => props.sidebarPreview && !props.sidebarPinned);
 const leadingEdgeCurved = computed(() => props.sidebarPinned || props.edges.leading > 0);
 const rightSidebarClosedAtRest = computed(
   () => !props.rightSidebarOpen && !props.rightSidebarExpanded && props.edges.trailing === 0,
 );
+
+const expectedLeading = computed(() => (props.sidebarPinned ? props.sidebarWidth : 0));
+const expectedTrailing = computed(() => (props.rightSidebarOpen ? props.rightSidebarWidth : 0));
+const leadingAnimating = computed(() => props.edges.leading !== expectedLeading.value);
+const trailingAnimating = computed(() => props.edges.trailing !== expectedTrailing.value);
+
+const effectiveLeading = computed(() =>
+  Math.max(0, props.edges.leading - leadingOvershoot.value.offsetPx),
+);
+const effectiveTrailing = computed(() =>
+  Math.max(0, props.edges.trailing - trailingOvershoot.value.offsetPx),
+);
+
+const stageStyle = computed(() => ({
+  left: leadingAnimating.value ? "0px" : `${effectiveLeading.value}px`,
+  right: trailingAnimating.value ? "0px" : `${effectiveTrailing.value}px`,
+  transform: leadingAnimating.value ? `translate3d(${props.edges.leading}px, 0, 0)` : undefined,
+}));
+
+const leadingSidebarStyle = computed(() => ({
+  transform: `translate3d(${props.edges.sidebar - props.sidebarWidth - leadingOvershoot.value.offsetPx}px, 0, 0)`,
+  opacity:
+    leadingOvershoot.value.progress > 0
+      ? String(1 - leadingOvershoot.value.progress * 0.25)
+      : undefined,
+}));
+
+const rightSidebarStyle = computed(() => {
+  if (props.rightSidebarExpanded) return undefined;
+  return {
+    width: `${props.rightSidebarWidth}px`,
+    transform: `translate3d(${props.rightSidebarWidth - props.edges.trailing + trailingOvershoot.value.offsetPx}px, 0, 0)`,
+    opacity:
+      trailingOvershoot.value.progress > 0
+        ? String(1 - trailingOvershoot.value.progress * 0.25)
+        : undefined,
+  };
+});
+
+function handleLeadingSashDragging(active: boolean) {
+  leadingSashDragging.value = active;
+  if (!active) leadingOvershoot.value = { offsetPx: 0, progress: 0 };
+  emit("sash-dragging-change", leadingSashDragging.value || trailingSashDragging.value);
+}
+
+function handleTrailingSashDragging(active: boolean) {
+  trailingSashDragging.value = active;
+  if (!active) trailingOvershoot.value = { offsetPx: 0, progress: 0 };
+  emit("sash-dragging-change", leadingSashDragging.value || trailingSashDragging.value);
+}
+
+watch(
+  () => props.sidebarPinned,
+  (pinned) => {
+    if (!pinned) leadingOvershoot.value = { offsetPx: 0, progress: 0 };
+  },
+);
+
+watch(
+  () => props.rightSidebarOpen,
+  (open) => {
+    if (!open) trailingOvershoot.value = { offsetPx: 0, progress: 0 };
+  },
+);
+
 /** Hover only governs the preview role; a pinned sidebar is already open and owns no hover state. */
 function openPreviewFromEdge() {
   if (props.sidebarPinned) return;
@@ -91,25 +162,28 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="relative flex h-full min-h-0 min-w-0 flex-1 overflow-hidden bg-surface-chrome"
+    class="relative h-full min-h-0 min-w-0 flex-1 overflow-hidden bg-surface-chrome"
     :style="{
-      '--workspace-leading-edge': `${edges.leading}px`,
+      '--workspace-leading-edge': `${effectiveLeading}px`,
+      '--workspace-trailing-edge': `${effectiveTrailing}px`,
       '--workspace-sidebar-width': `${sidebarWidth}px`,
       '--workspace-right-sidebar-width': `${rightSidebarWidth}px`,
     }"
   >
     <!--
-      True full-height 3-column shell (y=0..100%) resting on `bg-surface-chrome`:
-      1. Left column (`#spaces-sidebar`): continuous navigation surface; when pinned, the adjacent
-         stage curves inward with a matching 12px mirror radius + continuous 1px ring seam; when
-         floating in hover preview, `#spaces-sidebar` carries `rounded-r-xl` without dimming the canvas.
-      2. Center column (`<main>`): workspace tabs topbar + full-bleed canvas/editor stage.
-      3. Right column (`#spaces-right-sidebar`): native conversation tabs topbar + panel body,
-         kept warm across open/close slides and expandable across the stage (preserving left sidebar).
+      True full-height 3-column compositor shell (y=0..100%) resting on `bg-surface-chrome`:
+      1. Left column (`#spaces-sidebar`): slides purely via GPU `translate3d`; when pinned, the
+         adjacent stage curves inward with a 12px mirror radius and clipped-free 1px hairline arc;
+         when floating in hover preview, `#spaces-sidebar` carries `rounded-r-xl` + airy elevation.
+      2. Center column (`<main>`): keeps constant layout width during sidebar open/close animations
+         (translating on leading motion, covered cleanly on trailing motion) for 120fps zero-reflow
+         motion even on 100+ node canvases.
+      3. Right column (`#spaces-right-sidebar`): fixed-width surface sliding via GPU `translate3d`,
+         kept warm across closes and expandable to fullscreen while preserving a pinned left sidebar.
     -->
     <div
       class="workspace-sidebar-slot"
-      :style="{ '--workspace-leading-edge': `${edges.leading}px` }"
+      :style="{ '--workspace-leading-edge': `${effectiveLeading}px` }"
     />
     <div
       id="spaces-sidebar"
@@ -118,7 +192,7 @@ onBeforeUnmount(() => {
         'is-floating': sidebarFloating,
         'rounded-r-xl border-r border-stroke-default': !sidebarPinned,
       }"
-      :style="{ transform: `translate3d(${edges.sidebar - sidebarWidth}px, 0, 0)` }"
+      :style="leadingSidebarStyle"
       :aria-hidden="!sidebarVisible"
       :inert="!sidebarVisible"
       @pointerenter="handleSidebarPointerEnter"
@@ -145,14 +219,18 @@ onBeforeUnmount(() => {
       @resize="emit('set-sidebar-width', $event)"
       @commit="emit('commit-layout')"
       @collapse="emit('collapse-sidebar')"
+      @dragging-change="handleLeadingSashDragging"
+      @overshoot="leadingOvershoot = $event"
     />
 
     <main
-      class="workspace-column-isolated workspace-stage-surface relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface-canvas select-text"
+      class="workspace-column-isolated workspace-stage-surface flex min-h-0 min-w-0 flex-col overflow-hidden bg-surface-canvas select-text"
       :class="[
         leadingEdgeCurved && 'workspace-stage-curved',
+        leadingAnimating && 'is-motion',
         rightSidebarExpanded && 'invisible pointer-events-none',
       ]"
+      :style="stageStyle"
       :aria-hidden="rightSidebarExpanded"
       :inert="rightSidebarExpanded"
     >
@@ -205,6 +283,8 @@ onBeforeUnmount(() => {
       @resize="emit('set-right-sidebar-width', $event)"
       @commit="emit('commit-layout')"
       @collapse="emit('collapse-right-sidebar')"
+      @dragging-change="handleTrailingSashDragging"
+      @overshoot="trailingOvershoot = $event"
     />
     <div
       id="spaces-right-sidebar"
@@ -215,7 +295,7 @@ onBeforeUnmount(() => {
         'is-closed': rightSidebarClosedAtRest,
         'border-l border-stroke-default': !rightSidebarExpanded && edges.trailing > 0,
       }"
-      :style="rightSidebarExpanded ? undefined : { width: `${edges.trailing}px` }"
+      :style="rightSidebarStyle"
       :inert="!rightSidebarOpen"
       :aria-hidden="!rightSidebarOpen"
     >
@@ -228,12 +308,13 @@ onBeforeUnmount(() => {
 
     <!--
       Single unpinned top-left navigation cluster (sidebar toggle + history back/forward):
-      sits at z-38 above both `<main>` and `#spaces-right-sidebar.is-expanded` (z-35), and below
-      the floating hover-preview `#spaces-sidebar` (z-40), so it never vanishes in fullscreen mode.
+      sits at z-38 above both `<main>` and `#spaces-right-sidebar.is-expanded` (z-35), and fades
+      out cleanly when the floating `#spaces-sidebar` (z-40) slides in to prevent button ghosting.
     -->
     <div
       v-if="!sidebarPinned"
       class="workspace-header-controls workspace-unpinned-nav absolute top-0 left-0 z-38 flex h-(--knovum-titlebar-height) items-center gap-1 pr-2 pl-(--knovum-titlebar-navigation-padding-start)"
+      :class="sidebarPreview && 'opacity-0 pointer-events-none'"
     >
       <WorkspaceNavigationControls
         :sidebar-pinned="sidebarPinned"
@@ -245,9 +326,10 @@ onBeforeUnmount(() => {
       <component :is="workspace.toolbarLeading" class="shrink-0" />
     </div>
 
+    <!-- Left-edge hover trigger starts below the 40px titlebar so it never interferes with traffic lights. -->
     <div
       v-if="!sidebarVisible"
-      class="absolute inset-y-0 left-0 z-40 w-2"
+      class="absolute top-(--knovum-titlebar-height) bottom-0 left-0 z-40 w-2.5"
       @pointerenter="openPreviewFromEdge"
       @pointerleave="schedulePreviewClose"
     />

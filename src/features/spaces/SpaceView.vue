@@ -22,6 +22,7 @@ import { getErrorMessage } from "../../foundation/errors/error-format";
 import { registerWindowCloseCommit } from "../../foundation/lifecycle/window-close-coordinator";
 import { usePreferencesStore } from "../../foundation/preferences/preferences-store";
 import { overlayScopeVisibleKey } from "../../shared/contracts/overlay-scope-visibility";
+import { workspaceLayoutMotionKey } from "../../shared/contracts/workspace-layout-motion";
 import UiButton from "../../shared/ui/UiButton.vue";
 import SpaceCanvas from "./canvas/workbench/presentation/SpaceCanvas.vue";
 import { restoreConversationRuns } from "./conversations/conversation-run-observation";
@@ -59,7 +60,16 @@ const store = useSpaceStore();
 const preferences = usePreferencesStore();
 const workspaceVisible = inject(overlayScopeVisibleKey)!;
 const stageRoot = useTemplateRef<HTMLElement>("stageRoot");
-const { width: stageWidthPx } = useElementSize(stageRoot);
+const layoutAnimating = inject(workspaceLayoutMotionKey, undefined);
+const { width: measuredStageWidthPx } = useElementSize(stageRoot);
+const stageWidthPx = shallowRef(measuredStageWidthPx.value);
+watch(
+  [measuredStageWidthPx, () => layoutAnimating?.value ?? false],
+  ([width, animating]) => {
+    if (!animating) stageWidthPx.value = width;
+  },
+  { flush: "sync", immediate: true },
+);
 const readerInsetPx = shallowRef(0);
 /** Keep SpaceReaderDock mounted across MD/Video editor tab switches so PDF.js is never torn down & re-parsed. */
 const readerMounted = computed(() => Boolean(store.readingTarget));

@@ -107,7 +107,12 @@ describe("workspace layout", () => {
     expect((wrapper.get("#spaces-sidebar").element as HTMLElement).style.transform).toBe(
       "translate3d(-149px, 0, 0)",
     );
-    expect((wrapper.get("#spaces-right-sidebar").element as HTMLElement).style.width).toBe("47px");
+    const rightEl = wrapper.get("#spaces-right-sidebar").element as HTMLElement;
+    expect(rightEl.style.width).toBe("320px");
+    expect(rightEl.style.transform).toBe("translate3d(273px, 0, 0)");
+    const mainEl = wrapper.get("main").element as HTMLElement;
+    expect(mainEl.style.left).toBe("0px");
+    expect(mainEl.style.transform).toBe("translate3d(131px, 0, 0)");
     wrapper.unmount();
   });
 

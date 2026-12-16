@@ -9,7 +9,13 @@ const props = defineProps<{
   defaultWidth?: number;
   geometry: { minWidthPx: number; maxWidthPx: number };
 }>();
-const emit = defineEmits<{ resize: [value: number]; commit: []; collapse: [] }>();
+const emit = defineEmits<{
+  resize: [value: number];
+  commit: [];
+  collapse: [];
+  "dragging-change": [dragging: boolean];
+  overshoot: [payload: { offsetPx: number; progress: number }];
+}>();
 const { begin, collapseArmed, dragging, end, keydown, move, reset } = useSidebarResize({
   edge: props.edge,
   geometry: props.geometry,
@@ -18,16 +24,20 @@ const { begin, collapseArmed, dragging, end, keydown, move, reset } = useSidebar
   onResize: (value) => emit("resize", value),
   onCommit: () => emit("commit"),
   onCollapse: () => emit("collapse"),
+  onDraggingChange: (active) => emit("dragging-change", active),
+  onOvershootChange: (offsetPx, progress) => emit("overshoot", { offsetPx, progress }),
 });
 </script>
 
 <template>
   <!--
-    The divider takes no layout width: it sits directly on the column seam and reaches out for its
-    hit area, stacking above the adjacent sidebar slot it resizes.
+    The divider sits directly on the column seam with zero layout width and reaches out for its
+    pointer hit area. On the leading edge it clears the 12px top/bottom stage curve so hover
+    highlighting never breaks the arc geometry.
   -->
   <div
-    class="workspace-sash relative z-50 w-0 shrink-0 self-stretch outline-none"
+    class="workspace-sash absolute inset-y-0 z-50 w-0 outline-none"
+    :class="edge === 'leading' ? 'workspace-sash-leading' : 'workspace-sash-trailing'"
     role="separator"
     aria-orientation="vertical"
     :aria-controls="controls"
@@ -41,7 +51,8 @@ const { begin, collapseArmed, dragging, end, keydown, move, reset } = useSidebar
     @keydown="keydown"
   >
     <span
-      class="absolute inset-y-0 -left-1.5 flex w-3 cursor-col-resize touch-none justify-center"
+      class="absolute -left-1.5 flex w-3 cursor-col-resize touch-none justify-center"
+      :class="edge === 'leading' ? 'inset-y-3' : 'inset-y-0'"
       @pointerdown="begin"
       @pointermove="move"
       @pointerup="end"
@@ -49,15 +60,27 @@ const { begin, collapseArmed, dragging, end, keydown, move, reset } = useSidebar
       @lostpointercapture="end"
       @dblclick="reset"
     >
-      <span class="workspace-sash-line absolute inset-y-0 w-0.5 rounded-full" />
+      <span class="workspace-sash-line absolute inset-y-0 rounded-full" />
     </span>
   </div>
 </template>
 
 <style scoped>
+.workspace-sash-leading {
+  left: var(--workspace-leading-edge);
+}
+
+.workspace-sash-trailing {
+  right: var(--workspace-trailing-edge);
+}
+
 .workspace-sash-line {
+  width: 1px;
   background-color: transparent;
-  transition: background-color 120ms var(--ease-standard), opacity 120ms var(--ease-standard);
+  transition:
+    background-color 140ms var(--ease-standard) 80ms,
+    width 140ms var(--ease-standard) 80ms,
+    opacity 140ms var(--ease-standard) 80ms;
 }
 
 .workspace-sash:hover .workspace-sash-line,
@@ -66,11 +89,15 @@ const { begin, collapseArmed, dragging, end, keydown, move, reset } = useSidebar
 }
 
 .workspace-sash[data-dragging] .workspace-sash-line {
+  width: 2px;
   background-color: var(--color-surface-accent);
+  transition-delay: 0ms;
 }
 
 .workspace-sash[data-collapse-armed] .workspace-sash-line {
+  width: 2px;
   background-color: var(--color-fg-tertiary);
-  opacity: 0.7;
+  opacity: 0.72;
+  transition-delay: 0ms;
 }
 </style>

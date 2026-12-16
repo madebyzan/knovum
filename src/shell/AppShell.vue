@@ -19,6 +19,7 @@ const emit = defineEmits<{ openSettings: [pane?: string] }>();
 const route = useRoute();
 const workspaceActive = toRef(props, "workspaceActive");
 const workspaceMounted = shallowRef(props.workspaceActive);
+const sashDragging = shallowRef(false);
 watch(workspaceActive, (active) => {
   if (active) workspaceMounted.value = true;
 });
@@ -79,7 +80,11 @@ const edges = useWorkspaceEdges({
 const layoutAnimating = computed(() => {
   const expectedLeading = effectiveSidebarPinned.value ? sidebarWidth.value : 0;
   const expectedTrailing = rightSidebarOpen.value ? rightSidebarWidth.value : 0;
-  return edges.value.leading !== expectedLeading || edges.value.trailing !== expectedTrailing;
+  return (
+    sashDragging.value ||
+    edges.value.leading !== expectedLeading ||
+    edges.value.trailing !== expectedTrailing
+  );
 });
 provide(workspaceLayoutMotionKey, layoutAnimating);
 </script>
@@ -122,6 +127,7 @@ provide(workspaceLayoutMotionKey, layoutAnimating);
       @set-sidebar-width="setSidebarWidth"
       @set-right-sidebar-width="setRightSidebarWidth"
       @commit-layout="handleCommitLayout"
+      @sash-dragging-change="sashDragging = $event"
       @open-sidebar-preview="openSidebarPreview"
       @enter-sidebar-surface="enterSidebarSurface"
       @leave-sidebar-surface="leaveSidebarSurface"

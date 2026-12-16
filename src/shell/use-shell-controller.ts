@@ -9,8 +9,15 @@ import { workspaceSidebarKey } from "../shared/contracts/workspace-sidebar";
 import { useShellCommands } from "./commands/use-shell-commands";
 import { useWorkbenchLayoutPreferences } from "./layout/use-workbench-layout-preferences";
 
-/** Slightly longer than PANEL_MOTION.durationMs (280ms) so a collapsing sidebar cannot re-arm hover preview mid-slide. */
-const SIDEBAR_COLLAPSE_COOLDOWN_MS = 360;
+/**
+ * Hover-intent timings tuned for macOS desktop fluidity:
+ * - Open delay (120ms) prevents accidental preview flashes when quickly passing across the edge or clicking pin.
+ * - Close delay (220ms) lets the pointer traverse naturally between the sidebar and top-left controls.
+ * - Collapse cooldown (320ms > 240ms PANEL_MOTION) prevents a collapsing sidebar from re-arming mid-slide.
+ */
+const PREVIEW_OPEN_DELAY_MS = 120;
+const PREVIEW_CLOSE_DELAY_MS = 220;
+const SIDEBAR_COLLAPSE_COOLDOWN_MS = 320;
 
 export function useShellController(
   workspace: WorkspaceDefinition,
@@ -67,11 +74,19 @@ export function useShellController(
   const rightSidebarContentMounted = computed(
     () => workspace.rightSidebarAvailable.value && (rightSidebarOpen.value || rightSidebarEverOpened.value),
   );
+  const { start: startSidebarPreviewOpen, stop: cancelSidebarPreviewOpen } = useTimeoutFn(
+    () => {
+      if (sidebarPinned.value || !sidebarPreviewArmed.value || Date.now() < sidebarPreviewSuppressUntil) return;
+      sidebarPreview.value = true;
+    },
+    PREVIEW_OPEN_DELAY_MS,
+    { immediate: false },
+  );
   const { start: startSidebarPreviewClose, stop: cancelSidebarPreviewClose } = useTimeoutFn(
     () => {
       if (!pointerInSidebar.value) sidebarPreview.value = false;
     },
-    180,
+    PREVIEW_CLOSE_DELAY_MS,
     { immediate: false },
   );
   function toggleSidebar() {
@@ -81,9 +96,11 @@ export function useShellController(
     sidebarPreviewArmed.value = false;
     pointerInSidebar.value = false;
     sidebarPreviewSuppressUntil = Date.now() + SIDEBAR_COLLAPSE_COOLDOWN_MS;
+    cancelSidebarPreviewOpen();
     setSidebarPinned(false);
   }
   function toggleSidebarFromControl() {
+    cancelSidebarPreviewOpen();
     if (sidebarPinned.value) {
       collapseSidebarWithCooldown();
       return;
@@ -91,13 +108,14 @@ export function useShellController(
     setSidebarPinned(true);
   }
   function setSidebarPinned(value: boolean) {
+    cancelSidebarPreviewOpen();
+    cancelSidebarPreviewClose();
     sidebarPinned.value = value;
     sidebarPreview.value = false;
     if (value) {
       sidebarPreviewArmed.value = true;
       sidebarPreviewSuppressUntil = 0;
     }
-    cancelSidebarPreviewClose();
     persist();
   }
   function setSidebarWidth(value: number) {
@@ -106,31 +124,37 @@ export function useShellController(
   function openSidebarPreview() {
     if (sidebarPinned.value || !sidebarPreviewArmed.value || Date.now() < sidebarPreviewSuppressUntil) return;
     cancelSidebarPreviewClose();
-    sidebarPreview.value = true;
+    if (sidebarPreview.value) return;
+    startSidebarPreviewOpen();
   }
   function enterSidebarSurface() {
     pointerInSidebar.value = true;
+    cancelSidebarPreviewOpen();
     if (!sidebarPinned.value && sidebarPreview.value) {
       cancelSidebarPreviewClose();
     }
   }
   function leaveSidebarSurface() {
     pointerInSidebar.value = false;
+    cancelSidebarPreviewOpen();
     scheduleSidebarPreviewClose();
   }
   function armSidebarPreview() {
+    cancelSidebarPreviewOpen();
     if (Date.now() < sidebarPreviewSuppressUntil) return;
     sidebarPreviewArmed.value = true;
     if (!pointerInSidebar.value) scheduleSidebarPreviewClose();
   }
   function scheduleSidebarPreviewClose() {
-    if (!sidebarPinned.value && !pointerInSidebar.value) {
+    cancelSidebarPreviewOpen();
+    if (!sidebarPinned.value && !pointerInSidebar.value && sidebarPreview.value) {
       cancelSidebarPreviewClose();
       startSidebarPreviewClose();
     }
   }
   function closeSidebarPreview() {
     pointerInSidebar.value = false;
+    cancelSidebarPreviewOpen();
     cancelSidebarPreviewClose();
     sidebarPreview.value = false;
   }

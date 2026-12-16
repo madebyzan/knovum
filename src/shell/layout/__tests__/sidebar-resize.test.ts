@@ -87,9 +87,12 @@ describe("sidebar sash gesture", () => {
     const { sash, state } = createSash("leading", 260, { withCollapse: true });
     sash.begin(pointer(500).event);
 
-    // Pull slightly past minWidthPx -> arms collapse cue without closing yet
+    // Pull slightly past minWidthPx -> arms collapse cue with damped overshoot offset without closing yet
     sash.move(pointer(500 - 70).event);
     expect(sash.collapseArmed.value).toBe(true);
+    expect(sash.collapseOffsetPx.value).toBeGreaterThan(0);
+    expect(sash.collapseProgress.value).toBeGreaterThan(0);
+    expect(sash.collapseProgress.value).toBeLessThan(1);
     expect(state.collapses).toBe(0);
 
     // Cross minWidthPx - COLLAPSE_DRAG_OVERSHOOT_PX -> snaps shut immediately

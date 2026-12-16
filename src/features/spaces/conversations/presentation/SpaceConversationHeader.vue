@@ -106,7 +106,7 @@ async function saveTitle() {
           <div
             role="tablist"
             :aria-label="t('spaces.conversation.title')"
-            class="flex min-w-0 items-center gap-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden"
+            class="flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 scrollbar-none [&::-webkit-scrollbar]:hidden"
           >
             <button
               v-for="tab in visibleConversationTabs"
@@ -115,10 +115,10 @@ async function saveTitle() {
               role="tab"
               :aria-selected="tab.id === selectedConversationId"
               :title="tab.title"
-              class="flex h-7 max-w-36 shrink-0 items-center gap-1.5 rounded-md px-2 text-caption transition-colors duration-100"
+              class="flex h-7 max-w-40 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-caption transition-colors duration-150"
               :class="
                 tab.id === selectedConversationId
-                  ? 'bg-surface-control font-medium text-fg-primary'
+                  ? 'bg-surface-raised font-medium text-fg-primary shadow-2xs ring-1 ring-stroke-default'
                   : 'text-fg-secondary hover:bg-surface-control-hover/70 hover:text-fg-primary'
               "
               @click="tab.id !== selectedConversationId && session.selectConversation(tab.id)"

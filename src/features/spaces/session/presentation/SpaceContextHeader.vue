@@ -28,34 +28,35 @@ const activeSpaceTitle = computed(() => spaceStore.activeSpace?.title || t("spac
 
 <template>
   <header
-    class="workspace-context-header relative flex h-(--knovum-titlebar-height) shrink-0 items-center gap-1.5 border-b border-stroke-divider bg-surface-panel pr-2.5 select-none"
-    :class="
+    class="workspace-context-header relative flex h-(--knovum-titlebar-height) shrink-0 items-center gap-1.5 border-b bg-surface-panel pr-2.5 select-none"
+    :class="[
+      expanded ? 'border-stroke-divider/70' : 'border-stroke-divider',
       expanded && !leftSidebarPinned
         ? 'pl-[calc(var(--knovum-titlebar-navigation-padding-start)+6.5rem)]'
-        : 'pl-2.5'
-    "
+        : 'pl-2.5',
+    ]"
   >
     <div data-tauri-drag-region class="absolute inset-0" />
-    <div class="workspace-context-header-controls relative z-10 flex min-w-0 flex-1 items-center gap-1">
+    <div class="workspace-context-header-controls relative z-10 flex min-w-0 flex-1 items-center gap-0.5">
       <template v-if="expanded && rightSidebar?.exitExpand">
         <button
           type="button"
-          class="flex h-7 max-w-44 shrink-0 items-center gap-1.5 rounded-md px-2 text-caption font-medium text-fg-secondary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
+          class="flex h-7 max-w-44 shrink-0 items-center gap-1.5 rounded-md px-2 text-caption font-medium text-fg-secondary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
           :title="t('shell.layout.exitRightSidebarFullscreen')"
           @click="rightSidebar.exitExpand()"
         >
           <LayoutGrid class="size-3.5 shrink-0" :stroke-width="1.6" />
           <span class="truncate">{{ activeSpaceTitle }}</span>
         </button>
-        <UiIconButton
-          :label="t('shell.layout.exitRightSidebarFullscreen')"
-          size="sm"
-          tooltip
-          class="shrink-0 text-fg-tertiary hover:text-fg-primary"
+        <button
+          type="button"
+          class="flex size-6 shrink-0 items-center justify-center rounded-md text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+          :aria-label="t('shell.layout.exitRightSidebarFullscreen')"
+          :title="t('shell.layout.exitRightSidebarFullscreen')"
           @click="rightSidebar.exitExpand()"
         >
-          <ChevronRight class="size-3.5" :stroke-width="1.6" />
-        </UiIconButton>
+          <ChevronRight class="size-3.5" :stroke-width="1.7" />
+        </button>
       </template>
       <UiIconButton v-if="back" :label="t('common.back')" size="sm" @click="emit('back')">
         <ArrowLeft class="size-3.5" :stroke-width="1.55" />
