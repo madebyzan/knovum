@@ -51,12 +51,12 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
   });
   linkService.setViewer(viewer);
 
+  const { doc, cachedOutline } = await acquirePdfDocument(pdfjs, opening.url);
   const scheduler = createPdfRenderScheduler(
     opening.container,
     viewer as unknown as Parameters<typeof createPdfRenderScheduler>[1],
     initialActive,
   );
-  const { doc, cachedOutline } = await acquirePdfDocument(pdfjs, opening.url);
 
   const passage = opening.passage?.replace(/\s+/g, " ").trim();
   let anchor = passage ? pdfFindAnchor(passage) : undefined;
@@ -91,7 +91,12 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     if (viewState.rotation !== undefined && viewer.pagesRotation !== viewState.rotation) {
       viewer.pagesRotation = viewState.rotation;
     }
-    if (viewState.scalePercent !== undefined) scale.setScalePercent(viewState.scalePercent);
+    if (
+      viewState.scalePercent !== undefined &&
+      Math.abs(viewState.scalePercent / 100 - viewer.currentScale) >= 0.01
+    ) {
+      scale.setScalePercent(viewState.scalePercent);
+    }
     viewer.currentPageNumber = clamp(viewState.page, 1, doc.numPages);
     if (viewState.scrollTop !== undefined) {
       const targetScrollTop = viewState.scrollTop;

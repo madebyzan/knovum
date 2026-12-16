@@ -24,6 +24,7 @@ const canvases = new Map<number, HTMLCanvasElement>();
 const visiblePages = new Set<number>();
 const rendered = new Set<number>();
 const inFlight = new Set<number>();
+const failed = new Set<number>();
 let observer: IntersectionObserver | undefined;
 let activeAbort: AbortController | undefined;
 let generation = 0;
@@ -52,10 +53,15 @@ function startThumbnailRender(
   void session
     .renderThumbnail(page, canvas, THUMBNAIL_RENDER_WIDTH_PX, signal)
     .then((completed) => {
-      if (completed && token === generation) rendered.add(page);
+      if (token !== generation) return undefined;
+      if (completed) rendered.add(page);
+      else if (!signal.aborted) failed.add(page);
       return undefined;
     })
-    .catch(() => undefined)
+    .catch(() => {
+      if (token === generation && !signal.aborted) failed.add(page);
+      return undefined;
+    })
     .finally(() => {
       if (token !== generation) return;
       inFlight.delete(page);
@@ -69,7 +75,7 @@ function drainRenderQueue() {
   const signal = ensureActiveAbort();
   for (const page of visiblePages) {
     if (inFlight.size >= MAX_CONCURRENT_RENDERS) return;
-    if (rendered.has(page) || inFlight.has(page)) continue;
+    if (rendered.has(page) || inFlight.has(page) || failed.has(page)) continue;
     const canvas = canvases.get(page);
     if (!canvas) continue;
     startThumbnailRender(session, page, canvas, signal);
@@ -140,6 +146,7 @@ watch(
   () => {
     generation += 1;
     rendered.clear();
+    failed.clear();
     abortActiveRenders();
     pauseObserver();
     if (!props.session || !props.active) return;
@@ -158,6 +165,7 @@ onBeforeUnmount(() => {
   canvases.clear();
   visiblePages.clear();
   rendered.clear();
+  failed.clear();
 });
 </script>
 

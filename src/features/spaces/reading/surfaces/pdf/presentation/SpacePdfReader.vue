@@ -138,6 +138,8 @@ function toggleFind() {
 watch(lifecycle.session, () => {
   markup.reset();
   areaMode.value = false;
+  findOpen.value = false;
+  findQuery.value = "";
   pdfAnnotations.activeAnnotationId.value = undefined;
   selectedOutlineId.value = undefined;
 });

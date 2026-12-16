@@ -113,8 +113,13 @@ function restoreDescendantScrolls() {
   });
 }
 
+let deactivatedLocateNonce: number | undefined;
+let deactivatedViewState: ReaderViewState | undefined;
+
 onDeactivated(() => {
   captureDescendantScrolls();
+  deactivatedLocateNonce = props.locateNonce;
+  deactivatedViewState = props.viewState;
   detachParentBridge();
   surfaceActivated.value = false;
   if (restoreScrollFrame !== undefined) {
@@ -129,7 +134,9 @@ onDeactivated(() => {
 onActivated(() => {
   attachParentBridge();
   surfaceActivated.value = true;
-  restoreDescendantScrolls();
+  if (props.locateNonce === deactivatedLocateNonce && props.viewState === deactivatedViewState) {
+    restoreDescendantScrolls();
+  }
 });
 
 onBeforeUnmount(() => {

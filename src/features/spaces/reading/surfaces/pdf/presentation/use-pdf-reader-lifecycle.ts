@@ -94,6 +94,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     pageCount.value = 0;
     failure.value = undefined;
     outlineBookmarks.value = [];
+    findMatches.value = { current: 0, total: 0 };
     // Yield one frame so the Reader Dock slide-in transition and skeleton paint immediately at 60/120fps.
     await nextPaintFrame();
     if (token !== activeToken) return;
@@ -168,14 +169,21 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     { flush: "sync" },
   );
   let deactivatedScrollTop: number | undefined;
+  let deactivatedLocateNonce: number | undefined;
+  let deactivatedViewState: PdfReaderViewState | undefined;
   onDeactivated(() => {
     const containerEl = toValue(options.container);
     deactivatedScrollTop = containerEl ? containerEl.scrollTop : undefined;
+    deactivatedLocateNonce = options.getLocateNonce?.();
+    deactivatedViewState = options.getViewState?.();
     session.value?.setActive(false);
   });
   onActivated(() => {
     const containerEl = toValue(options.container);
-    if (containerEl && deactivatedScrollTop !== undefined && deactivatedScrollTop > 0) {
+    const targetUnchanged =
+      options.getLocateNonce?.() === deactivatedLocateNonce &&
+      options.getViewState?.() === deactivatedViewState;
+    if (targetUnchanged && containerEl && deactivatedScrollTop !== undefined && deactivatedScrollTop > 0) {
       containerEl.scrollTop = deactivatedScrollTop;
     }
     if (options.getActive?.() ?? true) session.value?.setActive(true);
@@ -202,14 +210,19 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
         options.getViewState?.(),
         options.getLocateNonce?.(),
       ] as const,
-    ([page, passage, viewState]) => {
+    ([page, passage, viewState, locateNonce], [, , previousViewState, previousLocateNonce]) => {
       if (!session.value) return;
-      if (viewState) {
+      const locateChanged = locateNonce !== previousLocateNonce;
+      if (locateChanged && page !== undefined) {
+        session.value.navigate(page, passage);
+        return;
+      }
+      if (viewState && viewState !== previousViewState && locateChanged) {
         session.value.restoreViewState(viewState);
         spreadMode.value = viewState.spreadMode ?? spreadMode.value;
         return;
       }
-      if (page !== undefined) session.value.navigate(page, passage);
+      if (!viewState && page !== undefined) session.value.navigate(page, passage);
     },
   );
 

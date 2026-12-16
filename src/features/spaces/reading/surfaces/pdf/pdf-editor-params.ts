@@ -74,7 +74,10 @@ export function loadPdfJs(): Promise<LoadedPdfJs> {
       const viewer = await import("pdfjs-dist/legacy/web/pdf_viewer.mjs");
       await import("pdfjs-dist/legacy/web/pdf_viewer.css");
       return { pdfjs, viewer };
-    })();
+    })().catch((error: unknown) => {
+      pdfJsPromise = undefined;
+      throw error;
+    });
   }
   return pdfJsPromise;
 }
