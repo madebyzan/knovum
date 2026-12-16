@@ -26,6 +26,7 @@ export function useCanvasEdgeAutoPan(options: EdgeAutoPanOptions) {
       previousTime = timestamp;
       if (velocity.x === 0 && velocity.y === 0) {
         autoPanRaf.pause();
+        previousTime = undefined;
         return;
       }
       const screenDelta = { x: velocity.x * elapsedSeconds, y: velocity.y * elapsedSeconds };
@@ -41,6 +42,12 @@ export function useCanvasEdgeAutoPan(options: EdgeAutoPanOptions) {
 
   function update(next: CanvasPoint) {
     pointer = next;
+    const velocity = edgeAutoPanVelocity(next, options.size);
+    if (velocity.x === 0 && velocity.y === 0) {
+      autoPanRaf.pause();
+      previousTime = undefined;
+      return;
+    }
     autoPanRaf.resume();
   }
 

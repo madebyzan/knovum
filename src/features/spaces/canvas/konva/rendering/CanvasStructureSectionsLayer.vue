@@ -28,10 +28,17 @@ function fill(section: ProjectedSection) {
 }
 
 const sectionBackgroundLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("sectionBackgroundLayer");
+let hadMovingSections = false;
 watch(
   () => props.dragTranslation,
-  () => {
-    sectionBackgroundLayer.value?.getNode().drawScene();
+  (drag) => {
+    const hasMoving = Boolean(
+      drag && props.sections.some((section) => drag.structureNodeIds.has(section.section.id)),
+    );
+    if (hasMoving || hadMovingSections) {
+      sectionBackgroundLayer.value?.getNode().drawScene();
+    }
+    hadMovingSections = hasMoving;
   },
   { flush: "post" },
 );

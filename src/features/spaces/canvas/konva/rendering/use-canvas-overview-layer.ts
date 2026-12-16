@@ -14,7 +14,6 @@ import {
 } from "../overview/spatial-tile-buckets";
 import { SpatialOverviewTileCache } from "../overview/spatial-tile-cache";
 import type { CanvasScene, CanvasSceneNode } from "../scene/canvas-scene";
-import { isCanvasRenderedPassiveNode } from "../scene/content-dom-policy";
 import { showsNodeContent } from "../scene/content-legibility";
 import { canvasFocusNodeOpacity } from "../scene/focus-dimming";
 import { createOverviewBitmapRegistry } from "./overview-bitmap-registry";
@@ -25,9 +24,9 @@ import {
 } from "./overview-group-pool";
 
 /** Caps synchronous offscreen tile bakes per animation frame while the user is actively panning. */
-const PAN_MAX_TILE_BAKES_PER_FRAME = 1;
-/** Caps synchronous tile bakes per frame on initial/settled renders so dense Spaces never stall frame 1. */
-const SETTLED_MAX_TILE_BAKES_PER_FRAME = 2;
+const PAN_MAX_TILE_BAKES_PER_FRAME = 2;
+/** Caps synchronous tile bakes per frame on initial/settled renders (tiles are <=1024px, fast to bake). */
+const SETTLED_MAX_TILE_BAKES_PER_FRAME = 6;
 
 interface CanvasOverviewLayerOptions {
   spaceId?: MaybeRefOrGetter<string | undefined>;
@@ -50,9 +49,10 @@ interface CanvasOverviewLayerOptions {
 /**
  * Draws the visible nodes that do not mount their content as their overview, on one Konva layer.
  *
- * Large scenes (`>= OVERVIEW_TILE_NODE_THRESHOLD`) bake static nodes into stable `1024x1024`
- * world-space tiles via `SpatialOverviewTileCache`, pausing new overview image decodes and
- * time-slicing tile bakes while actively panning so moving into dense clusters never stalls.
+ * Large scenes (`>= OVERVIEW_TILE_NODE_THRESHOLD`) bake static nodes into memory-budgeted
+ * `1024x1024` world-space tiles via `SpatialOverviewTileCache`, pausing new overview image
+ * decodes and time-slicing tile bakes while actively panning so moving into dense clusters
+ * never stalls.
  *
  * Switching `spaceId` synchronously purges all tile caches, group pools, bitmaps, and attached
  * Konva children so zero pixels from an outgoing Space can ever bleed into the incoming Space.
@@ -67,6 +67,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   let disposed = false;
   let dirtyWhilePaused = false;
   let lastLiftedDragIds: ReadonlySet<string> | undefined;
+  let lastWholeSceneMoving = false;
   let bakeContinuationFrame: number | undefined;
 
   function isRenderingPaused(): boolean {
@@ -101,12 +102,13 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
         return;
       }
       const layer = toValue(options.layer);
-      if (layer) update(layer);
+      if (layer) update(layer, true);
     });
   }
 
   function resetForSpaceSwitch() {
     lastLiftedDragIds = undefined;
+    lastWholeSceneMoving = false;
     cancelBakeContinuation();
     tileCache.clear();
     const empty = new Set<string>();
@@ -117,13 +119,13 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     if (layer) {
       layer.position({ x: 0, y: 0 });
       syncOverviewLayerChildren(layer, []);
-      layer.batchDraw();
+      layer.drawScene();
     }
     const drag = options.dragLayer ? toValue(options.dragLayer) : undefined;
     if (drag) {
       drag.position({ x: 0, y: 0 });
       syncOverviewLayerChildren(drag, []);
-      drag.batchDraw();
+      drag.drawScene();
     }
     dirtyWhilePaused = isRenderingPaused();
   }
@@ -131,7 +133,6 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   function drawingOf(
     sceneNode: CanvasSceneNode,
     previews: ReadonlyMap<string, CanvasNodeLayoutV1>,
-    placeholder: boolean,
   ): OverviewDrawing {
     const layout = previews.get(sceneNode.node.id) ?? sceneNode.layout;
     const drawn = layout === sceneNode.layout ? sceneNode : { ...sceneNode, layout };
@@ -139,8 +140,8 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       sceneNode: drawn,
       palette: toValue(options.palette),
       labelled: canvasOverviewLabelled(drawn, toValue(options.zoom)),
-      placeholder,
-      source: placeholder ? undefined : canvasOverviewImageSource(sceneNode),
+      placeholder: false,
+      source: canvasOverviewImageSource(sceneNode),
     };
   }
 
@@ -154,7 +155,6 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     allowDecode: boolean;
     atomicTransition: boolean;
     maxEdge: number;
-    placeholder: boolean;
     domRequiredIds: ReadonlySet<string> | undefined;
   }): readonly Konva.Image[] {
     if (!params.useTiles) {
@@ -180,7 +180,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
             visibleNodes: params.nodes,
             tileIndex,
             excludedIds,
-            placeholder: params.placeholder,
+            placeholder: false,
             domRequiredIds: params.domRequiredIds,
             focusIds: toValue(options.focusNodeIds),
             selectedIds: toValue(options.selectedNodeIds),
@@ -222,7 +222,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     }
   }
 
-  function update(layer: Konva.Layer) {
+  function update(layer: Konva.Layer, forceSceneDraw = false) {
     if (isRenderingPaused()) {
       dirtyWhilePaused = true;
       cancelBakeContinuation();
@@ -259,11 +259,10 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     for (const sceneNode of nodes) {
       const nodeId = sceneNode.node.id;
       const opacity = canvasFocusNodeOpacity(nodeId, focusIds, selectedIds);
-      const nodePlaceholder = showsContent && !isCanvasRenderedPassiveNode(sceneNode, domRequiredIds);
 
       if (liftedDragIds?.has(nodeId)) {
         activeIds.add(nodeId);
-        const drawing = drawingOf(sceneNode, previews, nodePlaceholder);
+        const drawing = drawingOf(sceneNode, previews);
         const image = bitmaps.resolve(nodeId, drawing.source, { allowDecode, maxEdge });
         const { frame } = drawing.sceneNode.layout;
         const group = dragGroupPool.sync(nodeId, drawing, image);
@@ -277,15 +276,13 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       if (!isDynamic) {
         if (!sceneTileIndex.value) {
           activeIds.add(nodeId);
-          const image = nodePlaceholder
-            ? undefined
-            : bitmaps.resolve(nodeId, canvasOverviewImageSource(sceneNode), { allowDecode, maxEdge });
-          tileNodes.push({ sceneNode, image, opacity, placeholder: nodePlaceholder });
+          const image = bitmaps.resolve(nodeId, canvasOverviewImageSource(sceneNode), { allowDecode, maxEdge });
+          tileNodes.push({ sceneNode, image, opacity, placeholder: false });
         }
         continue;
       }
       activeIds.add(nodeId);
-      const drawing = drawingOf(sceneNode, previews, nodePlaceholder);
+      const drawing = drawingOf(sceneNode, previews);
       const image = bitmaps.resolve(nodeId, drawing.source, { allowDecode, maxEdge });
       const { frame } = drawing.sceneNode.layout;
       const group = groupPool.sync(nodeId, drawing, image);
@@ -294,8 +291,11 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       activeGroupIds.add(nodeId);
     }
 
-    const dragTransition = liftedDragIds !== lastLiftedDragIds;
+    // Treat both lifted-subset drag transitions AND whole-scene (`Cmd+A`) drag transitions as
+    // atomic so drop settlement bakes all visible tiles synchronously before painting.
+    const dragTransition = liftedDragIds !== lastLiftedDragIds || wholeSceneMoving !== lastWholeSceneMoving;
     lastLiftedDragIds = liftedDragIds;
+    lastWholeSceneMoving = wholeSceneMoving;
     const tileImages = reconcileTiles({
       useTiles,
       nodes,
@@ -306,7 +306,6 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       allowDecode,
       atomicTransition: dragTransition,
       maxEdge,
-      placeholder: showsContent,
       domRequiredIds,
     });
     groupPool.prune(activeGroupIds);
@@ -315,7 +314,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     syncOverviewLayerChildren(layer, [...tileImages, ...dynamicGroups]);
     if (drag) syncOverviewLayerChildren(drag, liftedGroups);
     applyDragLayerOffsets(translation, false);
-    if (dragTransition || translation !== undefined) {
+    if (forceSceneDraw || dragTransition || translation !== undefined) {
       layer.drawScene();
       drag?.drawScene();
     } else {
@@ -337,7 +336,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     [
       () => toValue(options.layer),
       () => (options.dragLayer ? toValue(options.dragLayer) : undefined),
-      // Only re-sync lifted drag nodes when the moving ID set changes (start/end of drag), never per (dx, dy) frame.
+      // Only re-sync lifted/whole-scene drag state when the moving ID set changes (start/end of drag), never per (dx, dy) frame.
       () => (options.dragTranslation ? toValue(options.dragTranslation)?.nodeIds : undefined),
       () => toValue(options.nodes),
       () => (options.scene ? toValue(options.scene) : undefined),
@@ -351,26 +350,33 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       () => toValue(options.palette),
       () => toValue(options.zoom),
       () => toValue(options.focusNodeIds),
-      () => toValue(options.selectedNodeIds),
+      // `selectedNodeIds` only affects overview opacity while Focus Mode is active.
+      () => (toValue(options.focusNodeIds).size > 0 ? toValue(options.selectedNodeIds) : undefined),
     ],
     ([layer]) => layer && update(layer),
     { flush: "post", immediate: true },
   );
   watch(
     () => (options.dragTranslation ? toValue(options.dragTranslation) : undefined),
-    (translation) => applyDragLayerOffsets(translation),
+    (translation) => {
+      // Only apply live drag offsets synchronously while moving. On drop (`undefined`), let
+      // `update(layer)` in `flush: "post"` reset layer offsets atomically with the new scene/tiles
+      // so neither overviewLayer nor dragLayer can snap back to pre-drag coordinates for 1 frame.
+      if (translation !== undefined) applyDragLayerOffsets(translation, true);
+    },
     { flush: "sync" },
   );
   watch(
     () => (options.renderingEnabled === undefined ? true : toValue(options.renderingEnabled)),
     (enabled) => {
       if (!enabled) {
+        if (bakeContinuationFrame !== undefined) dirtyWhilePaused = true;
         cancelBakeContinuation();
         return;
       }
       if (!dirtyWhilePaused) return;
       const layer = toValue(options.layer);
-      if (layer) update(layer);
+      if (layer) update(layer, true);
     },
     { flush: "post" },
   );

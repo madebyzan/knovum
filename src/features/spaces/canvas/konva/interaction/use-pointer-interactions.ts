@@ -6,6 +6,7 @@ import { SECTION_DEFAULT_SIZE } from "../../../model/structure/section-metrics";
 import { sectionDrawFrame } from "../../../structure/section-draw-candidates";
 import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor-port";
 import type { CanvasTool } from "../../core/contracts/canvas-tool";
+import { canvasPointFromScreen } from "../../core/viewport-math";
 import type { useCanvasSelection } from "../selection/use-canvas-selection";
 import type { useStageViewport } from "../viewport/use-stage-viewport";
 import { createCanvasPointerCapture } from "./canvas-pointer-capture";
@@ -32,6 +33,7 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
   const pressedCanvasPoint = shallowRef<CanvasPoint>();
   const sectionDraft = shallowRef<CanvasRect>();
   let sectionOrigin: CanvasPoint | undefined;
+  let lastHandledDragMoveEvent: PointerEvent | undefined;
   const pointerCapture = createCanvasPointerCapture(() => {
     // Active pointer pans are tracked via window-level pointer events, so a transient WKWebView
     // `lostpointercapture` must never abort an in-flight canvas pan.
@@ -56,6 +58,22 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     sectionOrigin !== undefined ||
     pressedSelection?.pointerId === pointerId ||
     nodeDragState.owns(pointerId);
+  // Track node drags at window level so pointer moves keep flowing smoothly at 60/120fps even
+  // when `useCameraStage` suspends `stage.listening(false)` to eliminate Konva hit-canvas
+  // `getImageData` readbacks, or when the pointer briefly leaves the canvas host bounds.
+  useEventListener(globalThis, "pointermove", (event: PointerEvent) => {
+    if (event === lastHandledDragMoveEvent) return;
+    if (!nodeDragState.owns(event.pointerId) || !pointerCapture.accepts(event.pointerId)) return;
+    if (options.viewport.pointerPanning.value) return;
+    const rect = toValue(options.host)?.getBoundingClientRect();
+    if (!rect) return;
+    lastHandledDragMoveEvent = event;
+    const screen = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    const point = canvasPointFromScreen(screen, options.viewport.getViewport());
+    lastCanvasPoint.value = point;
+    trackPressedSelectionMove(event);
+    nodeDragState.move(event.pointerId, { x: event.clientX, y: event.clientY }, point, screen);
+  });
   useEventListener(globalThis, "pointerup", (event: PointerEvent) => {
     if (hasActivePointerInteraction(event.pointerId)) pointerUp(event);
   });
@@ -111,17 +129,22 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
   function pointerMove(event: Konva.KonvaEventObject<PointerEvent>) {
     if (!pointerCapture.accepts(event.evt.pointerId)) return;
     if (options.viewport.pointerPanning.value) return options.viewport.movePan(event);
+    if (event.evt === lastHandledDragMoveEvent) return;
     updatePoint(event);
     trackPressedSelectionMove(event.evt);
     const point = lastCanvasPoint.value;
     const client = { x: event.evt.clientX, y: event.evt.clientY };
     const screen = event.target.getStage()?.getPointerPosition() ?? undefined;
-    if (point && nodeDragState.move(event.evt.pointerId, client, point, screen)) return;
+    if (point && nodeDragState.owns(event.evt.pointerId)) {
+      lastHandledDragMoveEvent = event.evt;
+      if (nodeDragState.move(event.evt.pointerId, client, point, screen)) return;
+    }
     if (sectionOrigin && point) sectionDraft.value = sectionDrawFrame(sectionOrigin, point);
     else options.selection.moveMarquee(event);
   }
   function pointerUp(event?: PointerEvent) {
     if (event && !pointerCapture.accepts(event.pointerId)) return;
+    lastHandledDragMoveEvent = undefined;
     nodeDragState.finish(event?.pointerId);
     if (options.viewport.pointerPanning.value) options.viewport.endPan(event);
     else if (sectionOrigin) finishSection();
@@ -135,6 +158,7 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
   }
   function pointerCancel(event?: PointerEvent) {
     if (event && !pointerCapture.accepts(event.pointerId)) return;
+    lastHandledDragMoveEvent = undefined;
     nodeDragState.cancel();
     options.cancelActiveGesture();
     options.viewport.endPan();

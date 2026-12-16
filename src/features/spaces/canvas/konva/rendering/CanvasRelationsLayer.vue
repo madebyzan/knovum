@@ -93,17 +93,27 @@ const relationsLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("relationsLayer"
 function syncRelationsCanvas() {
   const canvas = relationsLayer.value?.getNode().getNativeCanvasElement();
   if (!canvas) return;
-  // Sits above DOM node cards (z-17) so curves are never occluded, while staying below
-  // Konva selection/connector handles (z-20) and world overlays (sibling z-25).
-  canvas.style.zIndex = "18";
+  // Sits above DOM node cards (z-17) and dragLayer (z-18) so curves are never occluded, while
+  // staying below Konva selection/connector handles (z-20) and world overlays (sibling z-25).
+  canvas.style.zIndex = "19";
   canvas.style.pointerEvents = "none";
 }
 
+let hadMovingRelations = false;
 watch(relationsLayer, syncRelationsCanvas, { flush: "post" });
 watch(
   () => props.dragTranslation,
-  () => {
-    relationsLayer.value?.getNode().drawScene();
+  (drag) => {
+    const hasMoving = Boolean(
+      drag &&
+        props.relations.some(
+          (rel) => drag.nodeIds.has(rel.sourceNodeId) || drag.nodeIds.has(rel.targetNodeId),
+        ),
+    );
+    if (hasMoving || hadMovingRelations) {
+      relationsLayer.value?.getNode().drawScene();
+    }
+    hadMovingRelations = hasMoving;
   },
   { flush: "post" },
 );

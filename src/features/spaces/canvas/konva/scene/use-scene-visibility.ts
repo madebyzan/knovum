@@ -54,7 +54,7 @@ function sameSet(left: ReadonlySet<string>, right: ReadonlySet<string>): boolean
 /**
  * Only returns the selected node ID when a single node is selected.
  * Multi-selection (marquee / Select All) returns `undefined` so selecting dozens or hundreds of
- * nodes never triggers visibility recomputation or promotes passive Canvas nodes to DOM.
+ * nodes never triggers visibility recomputation.
  */
 function singleSelectedId(selected: ReadonlySet<string>): string | undefined {
   if (selected.size !== 1) return undefined;
@@ -121,10 +121,17 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
   let dirtyWhilePaused = false;
 
   /**
-   * Only the actively edited node and a single selected node receive DOM priority.
-   * Multi-selection must never promote hundreds of passive Canvas cards to DOM.
+   * Only the actively edited/playing node (`activeNodeId`) forces a passive Canvas node to mount
+   * as DOM. Selecting a node with a single click keeps passive Canvas nodes on Konva so clicking
+   * never flashes, changes card chrome/crop, or triggers tile re-bakes.
    */
-  function prioritizedContentIds(): ReadonlySet<string> {
+  function forcedDomIds(): ReadonlySet<string> {
+    const active = toValue(options.activeNodeId);
+    return active ? new Set([active]) : new Set();
+  }
+
+  /** Priority order among nodes that ALREADY require DOM (e.g. notes/text beyond the 48-card cap). */
+  function admissionPriorityIds(): ReadonlySet<string> {
     const active = toValue(options.activeNodeId);
     const singleId = singleSelectedNodeId.value;
     if (!active && !singleId) return new Set();
@@ -140,12 +147,13 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
   ): ReadonlySet<string> {
     if (!showsNodeContent(camera.zoom)) return new Set<string>();
     const scene = toValue(options.scene);
-    const prioritized = prioritizedContentIds();
+    const forced = forcedDomIds();
+    const prioritized = admissionPriorityIds();
     const domRequired = options.domRequiredIds ? toValue(options.domRequiredIds) : undefined;
     const domCandidates = new Set<string>();
     for (const id of visibleNodes) {
       const sceneNode = scene.nodesById.get(id);
-      if (sceneNode && requiresDomContent(sceneNode, camera.zoom, prioritized, domRequired)) {
+      if (sceneNode && requiresDomContent(sceneNode, camera.zoom, forced, domRequired)) {
         domCandidates.add(id);
       }
     }
@@ -204,12 +212,16 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
     return merged;
   });
   const scheduleVisibilityUpdate = useThrottleFn(updateVisibility, SAMPLE_INTERVAL_MS, true, true);
+  // Structural/document commits (e.g. drop settlement) update visibility immediately so newly
+  // entered tiles/nodes never lag by up to 80ms after a drag commit.
+  watch(
+    [() => toValue(options.scene), () => toValue(options.sections)],
+    updateVisibility,
+  );
   watch(
     [
-      () => toValue(options.scene),
-      () => toValue(options.sections),
       () => (options.domRequiredIds ? toValue(options.domRequiredIds) : undefined),
-      singleSelectedNodeId,
+      () => toValue(options.activeNodeId),
       () => options.size.width,
       () => options.size.height,
     ],

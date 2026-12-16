@@ -45,6 +45,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   let committing = false;
   let grabOffset: CanvasPoint | undefined;
   let previewRafId: number | undefined;
+  let pendingMoveDelta: CanvasPoint | undefined;
   let pendingPreview:
     | {
         command: StructureGestureCommand;
@@ -53,11 +54,20 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
       }
     | undefined;
 
+  function applyFeedback(guides: CanvasGestureFeedback["guides"] | undefined) {
+    if (guides === undefined) return;
+    if (guides.length === 0) {
+      if (feedback.value !== undefined) feedback.value = undefined;
+      return;
+    }
+    feedback.value = { guides };
+  }
+
   function applyPreview(next: NonNullable<typeof pendingPreview>) {
     if (!active) return;
     if (next.command.kind === "structure.move") {
       // Zero-rebuild translation path: publish only (dx, dy) so scene projections, RBush spatial
-      // indexes, and 2048px overview tiles never rebuild mid-drag.
+      // indexes, and overview tiles never rebuild mid-drag.
       dragTranslation.value = {
         structureNodeIds: active.movingStructureIds,
         nodeIds: active.movingNodeIds,
@@ -67,10 +77,26 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     } else {
       options.preview.value = projectStructureGesture(active.snapshot, next.command);
     }
-    if (next.guides !== undefined) feedback.value = { guides: next.guides };
+    applyFeedback(next.guides);
     if (next.dropDelta !== undefined && active.hasStationaryTargets) {
       options.previewDrop(active.roots, next.dropDelta);
     }
+  }
+
+  function resolveMoveDelta(delta: CanvasPoint) {
+    if (!active) return;
+    const snapped = active.snap(delta, options.zoom());
+    const nextCommand: StructureGestureCommand = {
+      kind: "structure.move",
+      rootIds: active.roots,
+      delta: { x: snapped.x, y: snapped.y },
+    };
+    command = nextCommand;
+    applyPreview({
+      command: nextCommand,
+      guides: snapped.guides,
+      dropDelta: { x: snapped.x, y: snapped.y },
+    });
   }
 
   function cancelPendingPreview() {
@@ -78,6 +104,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
       cancelAnimationFrame(previewRafId);
       previewRafId = undefined;
     }
+    pendingMoveDelta = undefined;
     pendingPreview = undefined;
   }
 
@@ -86,9 +113,25 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
       cancelAnimationFrame(previewRafId);
       previewRafId = undefined;
     }
+    const moveDelta = pendingMoveDelta;
+    pendingMoveDelta = undefined;
     const next = pendingPreview;
     pendingPreview = undefined;
-    if (next) applyPreview(next);
+    if (moveDelta) resolveMoveDelta(moveDelta);
+    else if (next) applyPreview(next);
+  }
+
+  function ensurePreviewRaf() {
+    if (previewRafId !== undefined) return;
+    previewRafId = requestAnimationFrame(() => {
+      previewRafId = undefined;
+      const moveDelta = pendingMoveDelta;
+      pendingMoveDelta = undefined;
+      const latest = pendingPreview;
+      pendingPreview = undefined;
+      if (moveDelta) resolveMoveDelta(moveDelta);
+      else if (latest) applyPreview(latest);
+    });
   }
 
   function schedulePreview(
@@ -97,22 +140,8 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   ) {
     if (!active) return;
     command = next;
-    const entry = { command: next, ...extras };
-    // Apply the first translation frame immediately for zero-latency takeoff, then coalesce
-    // every subsequent move strictly to once per VSync (single trailing-edge rAF).
-    if (next.kind === "structure.move" && dragTranslation.value === undefined && previewRafId === undefined) {
-      applyPreview(entry);
-      return;
-    }
-    pendingPreview = entry;
-    if (previewRafId === undefined) {
-      previewRafId = requestAnimationFrame(() => {
-        previewRafId = undefined;
-        const latest = pendingPreview;
-        pendingPreview = undefined;
-        if (latest) applyPreview(latest);
-      });
-    }
+    pendingPreview = { command: next, ...extras };
+    ensurePreviewRaf();
   }
 
   function capture(
@@ -150,11 +179,14 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   function movePointerTo(worldPoint: CanvasPoint) {
     if (!active || !grabOffset) return;
     const delta = { x: worldPoint.x - grabOffset.x, y: worldPoint.y - grabOffset.y };
-    const snapped = active.snap(delta, options.zoom());
-    schedulePreview(
-      { kind: "structure.move", rootIds: active.roots, delta: { x: snapped.x, y: snapped.y } },
-      { guides: snapped.guides, dropDelta: { x: snapped.x, y: snapped.y } },
-    );
+    // Apply the first translation frame immediately for zero-latency takeoff, then coalesce
+    // snapping and preview updates strictly to once per VSync (single trailing-edge rAF).
+    if (dragTranslation.value === undefined && previewRafId === undefined) {
+      resolveMoveDelta(delta);
+      return;
+    }
+    pendingMoveDelta = delta;
+    ensurePreviewRaf();
   }
 
   let resizeGesture: ReturnType<typeof createSectionFrameGesture> | undefined;

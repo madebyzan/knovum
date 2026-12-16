@@ -36,7 +36,6 @@ export function useKonvaCanvasRuntime(
   const model = new CanvasDocumentModel(props.document, { documentChanged });
   const layouts = computed(() => model.sceneDocumentState.value.nodes);
   const viewport = useRuntimeViewport(props, host, model);
-  useCameraStage(viewport.camera, stage, viewport.panning);
   const temporarilyExpandedSectionId = shallowRef<string>();
   const structurePreview = shallowRef<SpaceEditSnapshot>();
   const projections = useCanvasSceneProjections(
@@ -66,6 +65,12 @@ export function useKonvaCanvasRuntime(
     temporarilyExpandedSectionId,
   });
   const { preview, gestures, structureGestures, directManipulation, cancelGesture } = manipulations;
+  useCameraStage(
+    viewport.camera,
+    stage,
+    viewport.panning,
+    () => Boolean(structureGestures.dragTranslation.value),
+  );
   const scenePreview = useCanvasScenePreview(projections.previewIndex, preview.gestureUpdateByNodeId);
   const { activateNode, capturesCanvasInteraction, createTextNode, interactiveNodeId } =
     useNodeContentActivation({

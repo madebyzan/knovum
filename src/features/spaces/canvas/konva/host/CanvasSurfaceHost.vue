@@ -124,9 +124,13 @@ watch(
     if (persistence === "persisted") void session.persist().catch(props.events.onError);
   },
 );
+// Flush synchronously so committed gesture snapshots propagate into `session.document` and
+// `useCanvasDocumentSync` before `finish()` clears `dragTranslation`, eliminating any 1-frame
+// snap-back or drift flash when dropping single or all-selected nodes.
 watch(
   () => props.sceneInput.editSnapshot,
   () => session.synchronizeSnapshot(),
+  { flush: "sync" },
 );
 onMounted(() => void session.start().catch(props.events.onError));
 onBeforeUnmount(() => {

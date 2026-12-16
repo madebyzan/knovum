@@ -121,11 +121,21 @@ function syncInteractionCanvas() {
   canvas.dataset.thumbnailExclude = "";
 }
 
+function syncDragCanvas() {
+  const canvas = dragLayer.value?.getNode().getNativeCanvasElement();
+  if (!canvas) return;
+  // Sits above sections (15), groups (16), and DOM cards (17) so dragged overview nodes
+  // never slide under stationary surfaces, while staying below relations (19) and selection chrome (20).
+  canvas.style.zIndex = "18";
+  canvas.style.pointerEvents = "none";
+}
+
 watch(interactionLayer, syncInteractionCanvas, { flush: "post" });
+watch(dragLayer, syncDragCanvas, { flush: "post", immediate: true });
 watch(
   () => props.dragTranslation,
   () => {
-    nodeLayer.value?.getNode().drawScene();
+    if (selectedProxyNodes.value.length > 0) nodeLayer.value?.getNode().drawScene();
     interactionLayer.value?.getNode().drawScene();
   },
   { flush: "post" },

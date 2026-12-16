@@ -97,12 +97,27 @@ function syncLayerOrder() {
   }
 }
 
+let hadMovingSections = false;
+let hadMovingGroups = false;
 watch([sectionLayer, groupLayer], syncLayerOrder, { flush: "post" });
 watch(
   () => props.dragTranslation,
-  () => {
-    sectionLayer.value?.getNode().drawScene();
-    groupLayer.value?.getNode().drawScene();
+  (drag) => {
+    const hasMovingSections = Boolean(
+      drag && props.sections.some((section) => drag.structureNodeIds.has(section.section.id)),
+    );
+    if (hasMovingSections || hadMovingSections) {
+      sectionLayer.value?.getNode().drawScene();
+    }
+    hadMovingSections = hasMovingSections;
+
+    const hasMovingGroups = Boolean(
+      drag && selectedGroups.value.some((group) => drag.structureNodeIds.has(group.group.id)),
+    );
+    if (hasMovingGroups || hadMovingGroups) {
+      groupLayer.value?.getNode().drawScene();
+    }
+    hadMovingGroups = hasMovingGroups;
   },
   { flush: "post" },
 );

@@ -61,7 +61,7 @@ describe("content-dom-policy", () => {
     expect(requiresDomContent(passiveImage, 1, new Set(), new Set(["img-1"]))).toBe(true);
   });
 
-  it("renders passive Tier 1 video, audio, file covers, and website hero cards on canvas", () => {
+  it("renders passive Tier 1 video, file covers, and generic website hero cards on canvas", () => {
     const video: SpaceVideoPayload = {
       kind: "video",
       title: "Clip",
@@ -71,17 +71,6 @@ describe("content-dom-policy", () => {
       sourceRevision: "rev-1",
     };
     expect(isCanvasRenderedPassiveNode(projectSingle(createSpaceNode(video, { x: 0, y: 0 }, "vid-1")))).toBe(
-      true,
-    );
-
-    const audio: SpaceAudioPayload = {
-      kind: "audio",
-      title: "Podcast",
-      assetPath: "assets/pod.mp3",
-      fileName: "pod.mp3",
-      sourceRevision: "rev-1",
-    };
-    expect(isCanvasRenderedPassiveNode(projectSingle(createSpaceNode(audio, { x: 0, y: 0 }, "aud-1")))).toBe(
       true,
     );
 
@@ -107,6 +96,41 @@ describe("content-dom-policy", () => {
     expect(
       isCanvasRenderedPassiveNode(projectSingle(createSpaceNode(website, { x: 0, y: 0 }, "web-1"))),
     ).toBe(true);
+  });
+
+  it("keeps bespoke audio, X/Twitter, and GitHub cards in DOM so their layout never swaps", () => {
+    const audio: SpaceAudioPayload = {
+      kind: "audio",
+      title: "Podcast",
+      assetPath: "assets/pod.mp3",
+      fileName: "pod.mp3",
+      sourceRevision: "rev-1",
+    };
+    expect(isCanvasRenderedPassiveNode(projectSingle(createSpaceNode(audio, { x: 0, y: 0 }, "aud-1")))).toBe(
+      false,
+    );
+
+    const tweet: SpaceWebsitePayload = {
+      kind: "website",
+      title: "Post",
+      url: "https://x.com/knovum/status/123",
+      previewImagePath: "previews/tweet.webp",
+      metadataState: "ready",
+    };
+    expect(isCanvasRenderedPassiveNode(projectSingle(createSpaceNode(tweet, { x: 0, y: 0 }, "x-1")))).toBe(
+      false,
+    );
+
+    const repo: SpaceWebsitePayload = {
+      kind: "website",
+      title: "madebyzan/knovum",
+      url: "https://github.com/madebyzan/knovum",
+      previewImagePath: "previews/repo.webp",
+      metadataState: "ready",
+    };
+    expect(isCanvasRenderedPassiveNode(projectSingle(createSpaceNode(repo, { x: 0, y: 0 }, "gh-1")))).toBe(
+      false,
+    );
   });
 
   it("requires DOM when image has edits, comments, work, or is a rich text/archive node", () => {

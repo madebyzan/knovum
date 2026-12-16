@@ -1,6 +1,5 @@
 import { canvasFrameBounds } from "../../core/canvas-snap-geometry";
 import type { CanvasSceneNode } from "../scene/canvas-scene";
-import { isCanvasRenderedPassiveNode } from "../scene/content-dom-policy";
 import { canvasFocusNodeOpacity } from "../scene/focus-dimming";
 import { canvasOverviewImageSource } from "./assets";
 
@@ -143,7 +142,6 @@ export function buildVisibleSceneTileBuckets(params: {
   activeIds: Set<string>;
   resolveImage: (nodeId: string, source: string | undefined) => ImageBitmap | undefined;
 }): TileOverviewBucket[] {
-  const basePlaceholder = Boolean(params.placeholder);
   const buckets: TileOverviewBucket[] = [];
   for (const key of collectTouchedTileKeys(params.visibleNodes)) {
     const worldBucket = params.tileIndex.get(key);
@@ -155,12 +153,13 @@ export function buildVisibleSceneTileBuckets(params: {
       params.activeIds.add(nodeId);
       const opacity = canvasFocusNodeOpacity(nodeId, params.focusIds, params.selectedIds);
       if (params.focusIds.size > 0 && opacity === 1) continue;
-      const nodePlaceholder = basePlaceholder && !isCanvasRenderedPassiveNode(sceneNode, params.domRequiredIds);
+      // Always paint real overview card content rather than empty skeleton bars so nodes beyond
+      // the 48-card DOM cap and nodes awaiting admission remain legible at every zoom level.
       nodes.push({
         sceneNode,
-        image: nodePlaceholder ? undefined : params.resolveImage(nodeId, canvasOverviewImageSource(sceneNode)),
+        image: params.resolveImage(nodeId, canvasOverviewImageSource(sceneNode)),
         opacity,
-        placeholder: nodePlaceholder,
+        placeholder: false,
       });
     }
     if (nodes.length > 0) buckets.push({ tileX: worldBucket.tileX, tileY: worldBucket.tileY, nodes });

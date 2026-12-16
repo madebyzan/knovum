@@ -18,27 +18,25 @@ function layerHasChildren(layer: Konva.Layer): boolean {
 }
 
 /**
- * Applies the live camera to the Konva stage.
+ * Applies the live camera to the Konva stage and coordinates stage-wide render/hit suspension
+ * across both camera motion (pan/zoom) and direct node drag gestures.
  *
- * Konva redraws every layer when a stage attribute changes, one frame after the change. The DOM content
- * overlay follows the camera in the same frame, so a batched redraw would leave the canvases a frame behind
- * the cards. While the camera moves this composable therefore owns the render loop: `autoDrawEnabled`
- * suppresses Konva's own scheduling and each frame draws the layers synchronously, right after the stage
- * transform is written.
+ * While either the camera is moving or a node drag is active:
+ * - `konvaGlobal.autoDrawEnabled = false` prevents Konva from scheduling redundant async
+ *   `batchDraw()` passes on top of our explicit synchronous `drawScene()` frames.
+ * - During pan or node drag, `stage.listening(false)` short-circuits Konva's per-pointermove
+ *   hit-canvas `getImageData` pixel readbacks and spurious hover event dispatches.
  *
- * A pan gesture additionally takes the stage out of hit testing. Konva resolves a hit by reading pixels back
- * from each listening layer's hit canvas on every pointer move, then dispatches enter and leave events that
- * reach product state - work that is pure waste while the pointer is dragging the canvas itself, and that
- * also makes the frame pay a second draw per layer for the hit graph. A non-listening stage short-circuits
- * all of it, while the stage still receives the pointer events the gesture itself needs. Hit graphs are
- * restored and redrawn on settlement, which the gesture holds open until it ends.
+ * Hit graphs are restored cleanly as soon as both gestures settle.
  */
 export function useCameraStage(
   camera: CanvasCamera,
   stage: MaybeRefOrGetter<Konva.Stage | undefined>,
   panning: MaybeRefOrGetter<boolean>,
+  dragging?: MaybeRefOrGetter<boolean>,
 ) {
-  let owningRenderLoop = false;
+  let cameraOwningRenderLoop = false;
+  let dragSuspended = false;
   let hitSuspended = false;
   const paintedNonEmptyLayers = new WeakSet<Konva.Layer>();
 
@@ -51,33 +49,45 @@ export function useCameraStage(
     else layer.draw();
   }
 
-  function engage(node: Konva.Stage) {
-    if (!owningRenderLoop) {
-      owningRenderLoop = true;
-      konvaGlobal.autoDrawEnabled = false;
-    }
-    if (!hitSuspended && toValue(panning)) {
-      hitSuspended = true;
-      node.listening(false);
+  function syncSuspension(node: Konva.Stage | undefined, refreshHitOnRestore: boolean) {
+    const shouldSuspendAutoDraw = cameraOwningRenderLoop || dragSuspended;
+    konvaGlobal.autoDrawEnabled = !shouldSuspendAutoDraw;
+    const shouldSuspendHit = (cameraOwningRenderLoop && Boolean(toValue(panning))) || dragSuspended;
+    if (shouldSuspendHit === hitSuspended) return;
+    hitSuspended = shouldSuspendHit;
+    if (!node) return;
+    node.listening(!shouldSuspendHit);
+    if (!shouldSuspendHit && refreshHitOnRestore) {
+      for (const layer of node.getLayers()) {
+        if (layer.listening() && layerHasChildren(layer)) layer.drawHit();
+      }
     }
   }
 
-  function release() {
-    owningRenderLoop = false;
-    konvaGlobal.autoDrawEnabled = true;
+  function releaseCamera() {
+    cameraOwningRenderLoop = false;
     const node = toValue(stage);
     for (const layer of node?.getLayers() ?? []) {
       if (layer instanceof CanvasRenderLayer) layer.setCameraOwned(false);
     }
-    if (!hitSuspended) return;
-    hitSuspended = false;
-    node?.listening(true);
+    syncSuspension(node, false);
+  }
+
+  function releaseAll() {
+    cameraOwningRenderLoop = false;
+    dragSuspended = false;
+    const node = toValue(stage);
+    for (const layer of node?.getLayers() ?? []) {
+      if (layer instanceof CanvasRenderLayer) layer.setCameraOwned(false);
+    }
+    syncSuspension(node, false);
   }
 
   function drawFrame(value: CanvasViewport) {
     const node = toValue(stage);
     if (!node) return;
-    engage(node);
+    cameraOwningRenderLoop = true;
+    syncSuspension(node, false);
     for (const layer of node.getLayers()) {
       if (layer instanceof CanvasRenderLayer) layer.setCameraOwned(true);
     }
@@ -86,16 +96,26 @@ export function useCameraStage(
   }
 
   function drawSettled(value: CanvasViewport) {
-    release();
+    releaseCamera();
     const node = toValue(stage);
     if (!node) return;
     applyTransform(node, value);
-    for (const layer of node.getLayers()) drawLayerIfNeeded(layer, "full");
+    for (const layer of node.getLayers()) drawLayerIfNeeded(layer, hitSuspended ? "scene" : "full");
   }
 
   const stopFrames = camera.observeFrames(drawFrame);
   const stopSettled = camera.observeSettled(drawSettled);
   const stopReset = camera.observeReset(drawSettled);
+  if (dragging !== undefined) {
+    watch(
+      () => Boolean(toValue(dragging)),
+      (active) => {
+        dragSuspended = active;
+        syncSuspension(toValue(stage), true);
+      },
+      { flush: "sync" },
+    );
+  }
   watch(
     () => toValue(stage),
     (node) => node && drawSettled(camera.get()),
@@ -105,6 +125,6 @@ export function useCameraStage(
     stopFrames();
     stopSettled();
     stopReset();
-    release();
+    releaseAll();
   });
 }
