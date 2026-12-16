@@ -10,6 +10,7 @@ import {
   computeMinimapViewport,
   MINIMAP_DIMENSIONS,
   minimapPointToWorld,
+  resolveMinimapNavigationTarget,
   viewportCenteredAtWorld,
 } from "../minimap-transform";
 
@@ -157,5 +158,39 @@ describe("minimap scene projection and transforms", () => {
       width: MINIMAP_DIMENSIONS.width - 6,
       height: MINIMAP_DIMENSIONS.height - 6,
     });
+  });
+
+  it("snaps minimap clicks on thin node strips onto content while keeping empty-space clicks free", () => {
+    const hostSize = { width: 1000, height: 700 };
+    const stripBounds = { left: 0, top: 0, right: 350_000, bottom: 320 };
+    const transform = computeMinimapTransform(stripBounds, MINIMAP_DIMENSIONS, hostSize);
+    const targets = [
+      { left: 0, top: 0, right: 240, bottom: 320 },
+      { left: 75_000, top: 0, right: 75_240, bottom: 320 },
+      { left: 349_760, top: 0, right: 350_000, bottom: 320 },
+    ];
+    const targetMapX = 75_120 * transform.scale + transform.offsetX;
+    const stripMapY = 160 * transform.scale + transform.offsetY;
+
+    // Clicking 1px below the 2.5px-rendered strip would otherwise land ~3,000 world px below the nodes.
+    const snapped = resolveMinimapNavigationTarget({
+      point: { x: targetMapX, y: stripMapY + 1 },
+      transform,
+      zoom: 0.72,
+      hostSize,
+      targets,
+    });
+    expect(snapped).toEqual({ x: 75_120, y: 160 });
+
+    // Clicking far from any node (> 8px away) still navigates freely to empty space.
+    const emptyClick = { x: targetMapX, y: stripMapY + 25 };
+    const unsnapped = resolveMinimapNavigationTarget({
+      point: emptyClick,
+      transform,
+      zoom: 0.72,
+      hostSize,
+      targets,
+    });
+    expect(unsnapped).toEqual(minimapPointToWorld(emptyClick, transform));
   });
 });

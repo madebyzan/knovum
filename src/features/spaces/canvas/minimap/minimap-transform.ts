@@ -23,6 +23,7 @@ const WORLD_MARGIN_RATIO = 0.2;
 const MIN_WORLD_MARGIN = 160;
 const MIN_VIEWPORT_BOX_PX = 14;
 const VIEWPORT_EDGE_INSET_PX = 3;
+const MINIMAP_SNAP_RADIUS_PX = 8;
 
 export interface MinimapDimensions {
   readonly width: number;
@@ -159,6 +160,66 @@ export function minimapPointToWorld(point: CanvasPoint, transform: MinimapTransf
     x: (point.x - transform.offsetX) / transform.scale,
     y: (point.y - transform.offsetY) / transform.scale,
   };
+}
+
+function viewportIntersectsBounds(
+  center: CanvasPoint,
+  halfWidth: number,
+  halfHeight: number,
+  bounds: WorldBounds,
+): boolean {
+  return (
+    bounds.right >= center.x - halfWidth &&
+    bounds.left <= center.x + halfWidth &&
+    bounds.bottom >= center.y - halfHeight &&
+    bounds.top <= center.y + halfHeight
+  );
+}
+
+function minimapDistanceToBoundsSq(
+  point: CanvasPoint,
+  bounds: WorldBounds,
+  transform: MinimapTransform,
+): number {
+  const left = bounds.left * transform.scale + transform.offsetX;
+  const right = bounds.right * transform.scale + transform.offsetX;
+  const top = bounds.top * transform.scale + transform.offsetY;
+  const bottom = bounds.bottom * transform.scale + transform.offsetY;
+  const dx = point.x < left ? left - point.x : point.x > right ? point.x - right : 0;
+  const dy = point.y < top ? top - point.y : point.y > bottom ? point.y - bottom : 0;
+  return dx * dx + dy * dy;
+}
+
+/**
+ * Resolves a minimap click/scrub point to a world target. When the raw world viewport would miss
+ * all content (common on extreme-aspect-ratio 1000+ node bands where 1 minimap px spans thousands
+ * of world units), snaps to the nearest node or section rendered within `MINIMAP_SNAP_RADIUS_PX`.
+ */
+export function resolveMinimapNavigationTarget(options: {
+  readonly point: CanvasPoint;
+  readonly transform: MinimapTransform;
+  readonly zoom: number;
+  readonly hostSize: { readonly width: number; readonly height: number };
+  readonly targets: readonly WorldBounds[];
+}): CanvasPoint {
+  const rawWorld = minimapPointToWorld(options.point, options.transform);
+  if (options.targets.length === 0) return rawWorld;
+  const halfWidth = options.hostSize.width / (2 * options.zoom);
+  const halfHeight = options.hostSize.height / (2 * options.zoom);
+  for (const bounds of options.targets) {
+    if (viewportIntersectsBounds(rawWorld, halfWidth, halfHeight, bounds)) return rawWorld;
+  }
+  const maxDistSq = MINIMAP_SNAP_RADIUS_PX * MINIMAP_SNAP_RADIUS_PX;
+  let best: WorldBounds | undefined;
+  let bestDistSq = maxDistSq;
+  for (const bounds of options.targets) {
+    const distSq = minimapDistanceToBoundsSq(options.point, bounds, options.transform);
+    if (distSq <= bestDistSq) {
+      bestDistSq = distSq;
+      best = bounds;
+    }
+  }
+  return best ? boundsCenter(best) : rawWorld;
 }
 
 export function viewportCenteredAtWorld(

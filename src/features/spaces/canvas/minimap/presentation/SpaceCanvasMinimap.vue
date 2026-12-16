@@ -7,6 +7,7 @@ import { useI18n } from "vue-i18n";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import type { SpaceRelation } from "../../../model/relations/relation";
 import { SPACE_COMMAND_SHORTCUTS } from "../../../model/space-command-shortcuts";
+import type { WorldBounds } from "../../../model/structure/world-bounds";
 import { getCanvasEditorSession } from "../../../session/canvas/editor-session";
 import { useSpaceStore } from "../../../session/space-store";
 import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
@@ -61,6 +62,18 @@ const transform = computed(() =>
     ? computeMinimapTransform(scene.value.contentBounds, MINIMAP_DIMENSIONS, props.hostSize)
     : undefined,
 );
+const navigationTargets = computed<readonly WorldBounds[]>(() => {
+  if (!scene.value) return [];
+  return [
+    ...scene.value.nodes.map((node) => ({
+      left: node.x,
+      top: node.y,
+      right: node.x + node.width,
+      bottom: node.y + node.height,
+    })),
+    ...scene.value.sections.map((section) => section.bounds),
+  ];
+});
 
 const visibility = computed(() =>
   resolveMinimapVisibility({
@@ -146,6 +159,7 @@ const navigation = useMinimapNavigation({
   hostSize: () => props.hostSize,
   transform: () => transform.value,
   viewportProjection: () => liveViewportProjection,
+  targets: () => navigationTargets.value,
 });
 
 useMinimapCanvasPaint({

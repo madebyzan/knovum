@@ -1,11 +1,13 @@
 import { useEventListener, useTimeoutFn } from "@vueuse/core";
 import { computed, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
+import type { WorldBounds } from "../../../model/structure/world-bounds";
 import type { CanvasEditorPort, CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import { normalizedWheelDelta, zoomViewportAt } from "../../core/viewport-math";
 import {
   isPointInMinimapRect,
   minimapPointToWorld,
+  resolveMinimapNavigationTarget,
   viewportCenteredAtWorld,
   type MinimapTransform,
   type MinimapViewportProjection,
@@ -18,6 +20,7 @@ interface MinimapNavigationOptions {
   readonly hostSize: () => { readonly width: number; readonly height: number };
   readonly transform: () => MinimapTransform | undefined;
   readonly viewportProjection: () => MinimapViewportProjection | undefined;
+  readonly targets?: () => readonly WorldBounds[];
 }
 
 interface SurfaceOrigin {
@@ -127,11 +130,13 @@ export function useMinimapNavigation(options: MinimapNavigationOptions) {
     const viewport = options.viewport();
     const transform = options.transform();
     if (!editor || !viewport || !transform) return;
-    const next = viewportCenteredAtWorld(
-      minimapPointToWorld({ x: clientX - origin.left, y: clientY - origin.top }, transform),
-      viewport.zoom,
-      options.hostSize(),
-    );
+    const hostSize = options.hostSize();
+    const point = { x: clientX - origin.left, y: clientY - origin.top };
+    const targets = options.targets?.();
+    const worldPoint = targets
+      ? resolveMinimapNavigationTarget({ point, transform, zoom: viewport.zoom, hostSize, targets })
+      : minimapPointToWorld(point, transform);
+    const next = viewportCenteredAtWorld(worldPoint, viewport.zoom, hostSize);
     if (mode === "animate") editor.navigateViewport(next);
     else editor.panViewport(next);
   }
