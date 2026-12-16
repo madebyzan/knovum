@@ -16,8 +16,6 @@ import WorkspaceRightSidebar from "./WorkspaceRightSidebar.vue";
 import WorkspaceSidebar from "./WorkspaceSidebar.vue";
 import WorkspaceSidebarSash from "./WorkspaceSidebarSash.vue";
 
-type PanelMotionPhase = "idle" | "opening" | "closing-prepare" | "closing";
-
 const props = withDefaults(
   defineProps<{
     workspace: WorkspaceDefinition;
@@ -58,21 +56,19 @@ const leadingOvershoot = shallowRef({ offsetPx: 0, progress: 0 });
 const trailingOvershoot = shallowRef({ offsetPx: 0, progress: 0 });
 
 /**
- * Symmetrical pure CSS GPU transition state machine for BOTH leading and trailing panels:
- * - Opening/closing uses the exact same 4-phase lifecycle (`idle | opening | closing-prepare | closing`)
- *   on the identical 240ms cubic-bezier(0.2, 0, 0, 1) curve with zero JS rAF ticks and zero per-frame
- *   Vue re-renders.
- * - `<main>` keeps constant layout width during slides so heavy Konva canvases never reflow;
- *   on the left, `<main>` translates in lockstep with `#spaces-sidebar`; on the right, `<main>`'s
- *   trailing header controls and tab strip clip translate in 1:1 lockstep with `#spaces-right-sidebar`
- *   so neither side ever snaps or jumps at frame 0 or frame N.
+ * Unified, symmetrical CSS transition shell for BOTH leading and trailing sidebars:
+ * - `<main>` transitions `left` and `right` continuously on the exact same `240ms cubic-bezier(0.2, 0, 0, 1)`
+ *   curve as `#spaces-sidebar` and `#spaces-right-sidebar`, so every centered or edge-anchored child
+ *   (floating canvas toolbar, bottom-right minimap, tab strip `+`/`v`, TaskCenter, `< >` nav) glides
+ *   frame-by-frame with ZERO frame-0 or end-of-transition snaps/flashes.
+ * - `layout-motion-change` gates expensive Konva/DOM culling (`useStageViewport`) and `SpaceView`
+ *   reader width resync for the 240ms window while `useStageSurfaceSize` stays window-bound (0 Konva
+ *   stage reallocations).
  */
-const leadingMotion = shallowRef<PanelMotionPhase>("idle");
-const trailingMotion = shallowRef<PanelMotionPhase>("idle");
+const leadingAnimating = shallowRef(false);
+const trailingAnimating = shallowRef(false);
 let leadingSettleTimer: ReturnType<typeof setTimeout> | undefined;
 let trailingSettleTimer: ReturnType<typeof setTimeout> | undefined;
-let leadingClosingRaf: number | undefined;
-let trailingClosingRaf: number | undefined;
 
 const MOTION_SETTLE_MS = PANEL_MOTION.durationMs + 24;
 
@@ -80,73 +76,44 @@ function emitMotionState() {
   const active =
     leadingSashDragging.value ||
     trailingSashDragging.value ||
-    leadingMotion.value !== "idle" ||
-    trailingMotion.value !== "idle";
+    leadingAnimating.value ||
+    trailingAnimating.value;
   emit("layout-motion-change", active);
 }
 
-function clearLeadingTimers() {
+function clearLeadingTimer() {
   if (leadingSettleTimer !== undefined) {
     clearTimeout(leadingSettleTimer);
     leadingSettleTimer = undefined;
   }
-  if (leadingClosingRaf !== undefined) {
-    cancelAnimationFrame(leadingClosingRaf);
-    leadingClosingRaf = undefined;
-  }
 }
 
-function clearTrailingTimers() {
+function clearTrailingTimer() {
   if (trailingSettleTimer !== undefined) {
     clearTimeout(trailingSettleTimer);
     trailingSettleTimer = undefined;
   }
-  if (trailingClosingRaf !== undefined) {
-    cancelAnimationFrame(trailingClosingRaf);
-    trailingClosingRaf = undefined;
-  }
 }
 
-function runPanelTransition(
-  open: boolean,
-  phase: typeof leadingMotion,
-  clearTimers: () => void,
-  setSettleTimer: (timer: ReturnType<typeof setTimeout> | undefined) => void,
-  setClosingRaf: (frame: number | undefined) => void,
+function markPanelAnimating(
+  flag: typeof leadingAnimating,
+  clearTimer: () => void,
+  setTimer: (timer: ReturnType<typeof setTimeout> | undefined) => void,
 ) {
-  clearTimers();
+  clearTimer();
   if (reducedMotion.value === "reduce") {
-    phase.value = "idle";
+    flag.value = false;
     emitMotionState();
     return;
   }
-  if (open) {
-    phase.value = "opening";
-    emitMotionState();
-    setSettleTimer(
-      setTimeout(() => {
-        setSettleTimer(undefined);
-        phase.value = "idle";
-        emitMotionState();
-      }, MOTION_SETTLE_MS),
-    );
-    return;
-  }
-  // Frame 0: lock GPU offset at the outgoing docked width (0px visual jump), then glide to 0 on GPU.
-  phase.value = "closing-prepare";
+  flag.value = true;
   emitMotionState();
-  setClosingRaf(
-    requestAnimationFrame(() => {
-      setClosingRaf(undefined);
-      phase.value = "closing";
-      setSettleTimer(
-        setTimeout(() => {
-          setSettleTimer(undefined);
-          phase.value = "idle";
-          emitMotionState();
-        }, MOTION_SETTLE_MS),
-      );
-    }),
+  setTimer(
+    setTimeout(() => {
+      setTimer(undefined);
+      flag.value = false;
+      emitMotionState();
+    }, MOTION_SETTLE_MS),
   );
 }
 
@@ -155,17 +122,9 @@ watch(
   (pinned, prev) => {
     if (!pinned) leadingOvershoot.value = { offsetPx: 0, progress: 0 };
     if (prev === undefined || pinned === prev) return;
-    runPanelTransition(
-      pinned,
-      leadingMotion,
-      clearLeadingTimers,
-      (timer) => {
-        leadingSettleTimer = timer;
-      },
-      (frame) => {
-        leadingClosingRaf = frame;
-      },
-    );
+    markPanelAnimating(leadingAnimating, clearLeadingTimer, (timer) => {
+      leadingSettleTimer = timer;
+    });
   },
 );
 
@@ -174,32 +133,25 @@ watch(
   (open, prev) => {
     if (!open) trailingOvershoot.value = { offsetPx: 0, progress: 0 };
     if (prev === undefined || open === prev) return;
-    runPanelTransition(
-      open,
-      trailingMotion,
-      clearTrailingTimers,
-      (timer) => {
-        trailingSettleTimer = timer;
-      },
-      (frame) => {
-        trailingClosingRaf = frame;
-      },
-    );
+    markPanelAnimating(trailingAnimating, clearTrailingTimer, (timer) => {
+      trailingSettleTimer = timer;
+    });
   },
 );
 
 const sidebarVisible = computed(() => props.sidebarPinned || props.sidebarPreview);
 const sidebarFloating = computed(() => props.sidebarPreview && !props.sidebarPinned);
 const leadingEdgeCurved = computed(
-  () => props.sidebarPinned || leadingMotion.value !== "idle" || props.edges.leading > 0,
+  () => props.sidebarPinned || leadingAnimating.value || props.edges.leading > 0,
 );
 const rightSidebarClosedAtRest = computed(
   () =>
     !props.rightSidebarOpen &&
     !props.rightSidebarExpanded &&
-    trailingMotion.value === "idle" &&
+    !trailingAnimating.value &&
     props.edges.trailing === 0,
 );
+const anySashDragging = computed(() => leadingSashDragging.value || trailingSashDragging.value);
 
 const effectiveLeading = computed(() =>
   Math.max(0, props.edges.leading - leadingOvershoot.value.offsetPx),
@@ -208,74 +160,15 @@ const effectiveTrailing = computed(() =>
   Math.max(0, props.edges.trailing - trailingOvershoot.value.offsetPx),
 );
 
-const stageTransitioning = computed(
-  () => leadingMotion.value === "opening" || leadingMotion.value === "closing",
-);
-const trailingHeaderTransitioning = computed(
-  () => trailingMotion.value === "opening" || trailingMotion.value === "closing",
-);
-
-const stageStyle = computed(() => {
-  const isTrailingSliding =
-    trailingMotion.value !== "idle" ||
-    props.edges.trailing !== (props.rightSidebarOpen ? props.rightSidebarWidth : 0);
-  const right = isTrailingSliding ? "0px" : `${effectiveTrailing.value}px`;
-
-  if (leadingMotion.value === "opening" || leadingMotion.value === "closing-prepare") {
-    return {
-      left: "0px",
-      right,
-      transform: `translate3d(${props.sidebarWidth}px, 0, 0)`,
-    };
-  }
-  if (leadingMotion.value === "closing") {
-    return {
-      left: "0px",
-      right,
-      transform: "translate3d(0px, 0, 0)",
-    };
-  }
-  const externalLeadingMidFlight = props.edges.leading !== (props.sidebarPinned ? props.sidebarWidth : 0);
-  if (externalLeadingMidFlight) {
-    return {
-      left: "0px",
-      right,
-      transform: `translate3d(${props.edges.leading}px, 0, 0)`,
-    };
-  }
-  return {
-    left: `${effectiveLeading.value}px`,
-    right,
-    transform: undefined,
-  };
-});
-
-/**
- * Keeps `<main>`'s trailing header controls and tab-strip right edge locked 1:1 to `#spaces-right-sidebar`
- * throughout the 240ms slide without reflowing `<main>`'s Konva canvas body.
- */
-const trailingHeaderControlsStyle = computed(() => {
-  if (trailingMotion.value === "opening" || trailingMotion.value === "closing-prepare") {
-    return { transform: `translate3d(${-props.rightSidebarWidth}px, 0, 0)` };
-  }
-  if (trailingMotion.value === "closing") {
-    return { transform: "translate3d(0px, 0, 0)" };
-  }
-  return undefined;
-});
-
-const trailingTabsClipStyle = computed(() => {
-  if (trailingMotion.value === "opening" || trailingMotion.value === "closing-prepare") {
-    return { clipPath: `inset(0 ${props.rightSidebarWidth}px 0 0)` };
-  }
-  if (trailingMotion.value === "closing") {
-    return { clipPath: "inset(0 0px 0 0)" };
-  }
-  return undefined;
-});
+const stageStyle = computed(() => ({
+  left: `${effectiveLeading.value}px`,
+  right: `${effectiveTrailing.value}px`,
+}));
 
 const windowControlsStyle = computed(() => {
-  if (!sidebarVisible.value) return undefined;
+  if (!sidebarVisible.value) {
+    return { width: "calc(var(--knovum-titlebar-navigation-padding-start) + 6rem)" };
+  }
   const widthPx = props.sidebarPinned ? Math.max(effectiveLeading.value, 160) : props.sidebarWidth;
   return { width: `${widthPx}px` };
 });
@@ -344,8 +237,8 @@ watch(
 );
 
 onBeforeUnmount(() => {
-  clearLeadingTimers();
-  clearTrailingTimers();
+  clearLeadingTimer();
+  clearTrailingTimer();
   globalThis.removeEventListener("keydown", handleEscapeKey);
 });
 </script>
@@ -361,11 +254,11 @@ onBeforeUnmount(() => {
     }"
   >
     <!--
-      True full-height 3-column CSS-compositor shell (y=0..100%) resting on `bg-surface-chrome`:
+      True full-height 3-column shell (y=0..100%) resting on `bg-surface-chrome`:
       - Window-pinned top-left controls (`.workspace-window-controls`, z-45) stay anchored next to
         macOS traffic lights so icons NEVER slide across or overlap traffic lights.
-      - Left/right sidebars and center stage animate symmetrically on GPU `translate3d` transitions
-        with zero JS rAF ticks and zero per-frame Vue re-renders.
+      - Left sidebar, center `<main>`, and right sidebar transition in exact 1:1 lockstep on the
+        same 240ms cubic-bezier(0.2, 0, 0, 1) curve with zero end-of-animation snaps or flashes.
     -->
     <div
       class="workspace-sidebar-slot"
@@ -410,7 +303,7 @@ onBeforeUnmount(() => {
       class="workspace-column-isolated workspace-stage-surface flex min-h-0 min-w-0 flex-col overflow-hidden bg-surface-canvas select-text"
       :class="[
         leadingEdgeCurved && 'workspace-stage-curved',
-        stageTransitioning && 'is-stage-transitioning',
+        anySashDragging && 'is-sash-dragging',
         rightSidebarExpanded && 'invisible pointer-events-none',
       ]"
       :style="stageStyle"
@@ -422,36 +315,46 @@ onBeforeUnmount(() => {
       >
         <div data-tauri-drag-region class="absolute inset-0" />
         <div
-          class="workspace-header-controls workspace-tabs-clip relative z-10 flex min-w-0 flex-1 items-center pr-2"
+          class="workspace-header-controls workspace-stage-tabs relative z-10 flex min-w-0 flex-1 items-center pr-2"
           :class="[
-            trailingHeaderTransitioning && 'is-trailing-transitioning',
+            anySashDragging && 'is-sash-dragging',
             sidebarPinned
               ? 'pl-2'
               : 'pl-[calc(var(--knovum-titlebar-navigation-padding-start)+6rem)]',
           ]"
-          :style="trailingTabsClipStyle"
         >
           <component :is="workspace.toolbar" class="min-w-0 flex-1" />
         </div>
         <div
-          class="workspace-header-controls workspace-trailing-controls relative z-10 flex shrink-0 items-center gap-1 pr-2.5 pl-1"
-          :class="trailingHeaderTransitioning && 'is-trailing-transitioning'"
-          :style="trailingHeaderControlsStyle"
+          class="workspace-header-controls relative z-10 flex shrink-0 items-center pr-2.5 pl-1"
         >
-          <WorkspaceUpdateIndicator @open-settings="emit('open-settings', 'about')" />
-          <TaskCenter :current-scope="workspace.currentScope?.value" />
-          <UiIconButton
-            v-if="workspace.rightSidebarAvailable.value && !rightSidebarOpen"
-            id="workspace-right-sidebar-toggle"
-            :label="t('shell.layout.toggleRightSidebar')"
-            aria-controls="spaces-right-sidebar"
-            :aria-expanded="rightSidebarOpen"
-            shortcut="$mod+Shift+B"
-            size="sm"
-            @click="emit('toggle-right-sidebar')"
+          <div class="flex items-center gap-1">
+            <WorkspaceUpdateIndicator @open-settings="emit('open-settings', 'about')" />
+            <TaskCenter :current-scope="workspace.currentScope?.value" />
+          </div>
+          <div
+            v-if="workspace.rightSidebarAvailable.value"
+            class="workspace-right-toggle-slot"
+            :class="[
+              rightSidebarOpen && 'is-collapsed',
+              anySashDragging && 'is-sash-dragging',
+            ]"
+            :aria-hidden="rightSidebarOpen"
+            :inert="rightSidebarOpen"
           >
-            <UiPanelToggleIcon class="size-4" side="right" :open="rightSidebarOpen" />
-          </UiIconButton>
+            <UiIconButton
+              v-if="!rightSidebarOpen || trailingAnimating"
+              :id="!rightSidebarOpen ? 'workspace-right-sidebar-toggle' : undefined"
+              :label="t('shell.layout.toggleRightSidebar')"
+              aria-controls="spaces-right-sidebar"
+              :aria-expanded="rightSidebarOpen"
+              shortcut="$mod+Shift+B"
+              size="sm"
+              @click="emit('toggle-right-sidebar')"
+            >
+              <UiPanelToggleIcon class="size-4" side="right" :open="rightSidebarOpen" />
+            </UiIconButton>
+          </div>
         </div>
       </header>
       <div class="workspace-stage-body relative min-h-0 flex-1 overflow-hidden">
@@ -499,11 +402,11 @@ onBeforeUnmount(() => {
     <!--
       Single window-pinned top-left navigation cluster (sidebar toggle + history back/forward):
       permanently anchored at z-45 next to macOS traffic lights across pinned, preview, unpinned,
-      and fullscreen modes — zero icon sliding over traffic lights and zero double-icon ghosting.
+      and fullscreen modes — zero icon sliding over traffic lights and smooth width transition.
     -->
     <div
-      class="workspace-header-controls workspace-window-controls absolute top-0 left-0 z-45 flex h-(--knovum-titlebar-height) items-center pr-2 pl-(--knovum-titlebar-navigation-padding-start)"
-      :class="sidebarVisible ? 'justify-between' : 'gap-1'"
+      class="workspace-header-controls workspace-window-controls absolute top-0 left-0 z-45 flex h-(--knovum-titlebar-height) items-center justify-between pr-2 pl-(--knovum-titlebar-navigation-padding-start)"
+      :class="leadingSashDragging && 'is-sash-dragging'"
       :style="windowControlsStyle"
     >
       <WorkspaceNavigationControls

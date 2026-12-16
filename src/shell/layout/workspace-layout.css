@@ -1,9 +1,9 @@
 /*
- * Pure CSS GPU-compositor 3-column desktop shell:
- * - Both leading and trailing sidebars animate symmetrically via CSS `transition: transform` on
- *   the GPU compositor thread (0 JS rAF ticks, 0 Vue re-renders per frame, 0 Layout Reflow during
- *   slides), so 1,000+ node canvases never degrade sidebar motion smoothness.
- * - Live sash drags temporarily disable transform transitions via `.is-sash-dragging` for 1:1 tracking.
+ * Unified 3-column desktop shell:
+ * - Left sidebar, center `<main>`, right sidebar, and top-left navigation cluster transition
+ *   continuously on the identical 240ms cubic-bezier(0.2, 0, 0, 1) curve with zero JS rAF ticks,
+ *   zero per-frame Vue re-renders, and zero end-of-animation snaps on centered/edge-anchored overlays.
+ * - Live sash drags temporarily disable transitions via `.is-sash-dragging` for 1:1 tracking.
  */
 :global(html[data-sash-dragging]),
 :global(html[data-sash-dragging] *) {
@@ -32,21 +32,55 @@
   inset-block: 0;
   z-index: 10;
   border-radius: 0;
+  transition:
+    left var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing),
+    right var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
 }
 
-.workspace-stage-surface.is-stage-transitioning {
-  will-change: transform;
-  transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+.workspace-stage-surface.is-sash-dragging {
+  transition: none;
 }
 
-.workspace-trailing-controls.is-trailing-transitioning {
-  will-change: transform;
-  transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+.workspace-stage-tabs {
+  transition: padding-left var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
 }
 
-.workspace-tabs-clip.is-trailing-transitioning {
-  will-change: clip-path;
-  transition: clip-path var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+.workspace-stage-tabs.is-sash-dragging {
+  transition: none;
+}
+
+.workspace-window-controls {
+  transition: width var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-window-controls.is-sash-dragging {
+  transition: none;
+}
+
+.workspace-right-toggle-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 1.75rem;
+  margin-left: 0.25rem;
+  opacity: 1;
+  overflow: hidden;
+  flex-shrink: 0;
+  transition:
+    width var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing),
+    margin-left var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing),
+    opacity var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-right-toggle-slot.is-collapsed {
+  width: 0;
+  margin-left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.workspace-right-toggle-slot.is-sash-dragging {
+  transition: none;
 }
 
 /*
@@ -155,9 +189,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .workspace-stage-surface.is-stage-transitioning,
-  .workspace-trailing-controls.is-trailing-transitioning,
-  .workspace-tabs-clip.is-trailing-transitioning,
+  .workspace-stage-surface,
+  .workspace-stage-tabs,
+  .workspace-window-controls,
+  .workspace-right-toggle-slot,
   .workspace-sidebar-surface,
   .workspace-right-sidebar-slot {
     transition: none;
