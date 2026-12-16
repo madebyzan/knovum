@@ -2,38 +2,27 @@ import type Konva from "konva";
 import { computed, onScopeDispose, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
-import type { CanvasPalette } from "../../host/use-canvas-palette";
-import type { CanvasDragTranslation } from "../interaction/drag-translation";
-import { CONTENT_IMAGE_MAX_EDGE_PX, OVERVIEW_IMAGE_MAX_EDGE_PX } from "../overview/assets";
-import { buildSceneTileIndex, OVERVIEW_TILE_NODE_THRESHOLD } from "../overview/spatial-tile-buckets";
+import { buildSceneTileIndex } from "../overview/spatial-tile-buckets";
 import { SpatialOverviewTileCache } from "../overview/spatial-tile-cache";
-import type { CanvasScene, CanvasSceneNode } from "../scene/canvas-scene";
-import { showsNodeContent } from "../scene/content-legibility";
 import { createOverviewBitmapRegistry } from "./overview-bitmap-registry";
 import { createOverviewGroupPool, syncOverviewLayerChildren } from "./overview-group-pool";
 import {
   applyOverviewDragLayerOffsets,
-  partitionOverviewNodes,
-  reconcileOverviewTiles,
+  drawOverviewLayers,
   resetOverviewLayer,
-} from "./overview-layer-sync";
+  resolveOverviewFrameContext,
+  type OverviewFrameContext,
+  type OverviewFrameOptions,
+} from "./overview-layer-frame";
+import { partitionOverviewNodes, reconcileOverviewTiles } from "./overview-layer-sync";
 
-interface CanvasOverviewLayerOptions {
+interface CanvasOverviewLayerOptions extends OverviewFrameOptions {
   spaceId?: MaybeRefOrGetter<string | undefined>;
   layer: MaybeRefOrGetter<Konva.Layer | undefined>;
-  dragLayer?: MaybeRefOrGetter<Konva.Layer | undefined>;
-  dragTranslation?: MaybeRefOrGetter<CanvasDragTranslation | undefined>;
-  nodes: MaybeRefOrGetter<readonly CanvasSceneNode[]>;
-  scene?: MaybeRefOrGetter<CanvasScene>;
   contentNodeIds?: MaybeRefOrGetter<ReadonlySet<string>>;
   domRequiredIds?: MaybeRefOrGetter<ReadonlySet<string> | undefined>;
   renderingEnabled?: MaybeRefOrGetter<boolean>;
-  panning?: MaybeRefOrGetter<boolean>;
   layoutPreviewByNodeId: () => ReadonlyMap<string, CanvasNodeLayoutV1>;
-  palette: MaybeRefOrGetter<CanvasPalette>;
-  zoom: MaybeRefOrGetter<number>;
-  focusNodeIds: MaybeRefOrGetter<ReadonlySet<string>>;
-  selectedNodeIds: MaybeRefOrGetter<ReadonlySet<string>>;
 }
 
 /**
@@ -57,7 +46,8 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   let lastWholeSceneMoving = false;
   let bakeContinuationFrame: number | undefined;
 
-  const isRenderingPaused = () => options.renderingEnabled !== undefined && !toValue(options.renderingEnabled);
+  const isRenderingPaused = () =>
+    options.renderingEnabled !== undefined && !toValue(options.renderingEnabled);
 
   const bitmaps = createOverviewBitmapRegistry({
     isPanning: () => Boolean(toValue(options.panning)),
@@ -105,6 +95,34 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     dirtyWhilePaused = isRenderingPaused();
   }
 
+  function resolveTileImages(
+    frame: OverviewFrameContext,
+    partitioned: ReturnType<typeof partitionOverviewNodes>,
+    atomicTransition: boolean,
+  ): readonly Konva.Image[] {
+    if (!frame.useTiles) {
+      cancelBakeContinuation();
+      tileCache.clear();
+      return [];
+    }
+    const outcome = reconcileOverviewTiles({
+      ...frame,
+      tileCache,
+      sceneTileIndex: sceneTileIndex.value,
+      bitmaps,
+      tileNodes: partitioned.tileNodes,
+      activeIds: partitioned.activeIds,
+      activeGroupIds: partitioned.activeGroupIds,
+      contentNodeIds: options.contentNodeIds ? toValue(options.contentNodeIds) : undefined,
+      excludedDragIds: frame.liftedDragIds,
+      domRequiredIds: options.domRequiredIds ? toValue(options.domRequiredIds) : undefined,
+      atomicTransition,
+    });
+    if (outcome.pendingBakes) scheduleBakeContinuation();
+    else cancelBakeContinuation();
+    return outcome.images;
+  }
+
   function update(layer: Konva.Layer, forceSceneDraw = false) {
     if (isRenderingPaused()) {
       dirtyWhilePaused = true;
@@ -112,87 +130,36 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       return;
     }
     dirtyWhilePaused = false;
-    const focusIds = toValue(options.focusNodeIds);
-    const selectedIds = toValue(options.selectedNodeIds);
-    const palette = toValue(options.palette);
-    const zoom = toValue(options.zoom);
-    const maxEdge = showsNodeContent(zoom) ? CONTENT_IMAGE_MAX_EDGE_PX : OVERVIEW_IMAGE_MAX_EDGE_PX;
-    const nodes = toValue(options.nodes);
-    const allowDecode = !toValue(options.panning);
-    const totalSceneNodes = options.scene ? toValue(options.scene).nodes.length : nodes.length;
-    const useTiles = totalSceneNodes >= OVERVIEW_TILE_NODE_THRESHOLD;
-    const drag = options.dragLayer ? toValue(options.dragLayer) : undefined;
-    const translation = options.dragTranslation ? toValue(options.dragTranslation) : undefined;
-    const wholeSceneMoving =
-      translation !== undefined && totalSceneNodes > 0 && translation.nodeIds.size >= totalSceneNodes;
-    const liftedDragIds =
-      drag && translation && !wholeSceneMoving && translation.nodeIds.size > 0
-        ? translation.nodeIds
-        : undefined;
-
+    const frame = resolveOverviewFrameContext(options);
+    const previews = options.layoutPreviewByNodeId();
+    const hasSceneTileIndex = Boolean(sceneTileIndex.value);
     const partitioned = partitionOverviewNodes({
-      nodes,
-      previews: options.layoutPreviewByNodeId(),
-      focusIds,
-      selectedIds,
-      palette,
-      zoom,
-      useTiles,
-      hasSceneTileIndex: Boolean(sceneTileIndex.value),
-      liftedDragIds,
-      allowDecode,
-      maxEdge,
+      ...frame,
+      previews,
+      hasSceneTileIndex,
       groupPool,
       dragGroupPool,
       bitmaps,
     });
-
-    const dragTransition = liftedDragIds !== lastLiftedDragIds || wholeSceneMoving !== lastWholeSceneMoving;
-    lastLiftedDragIds = liftedDragIds;
-    lastWholeSceneMoving = wholeSceneMoving;
-
-    let tileImages: readonly Konva.Image[] = [];
-    if (!useTiles) {
-      cancelBakeContinuation();
-      tileCache.clear();
-    } else {
-      const outcome = reconcileOverviewTiles({
-        tileCache,
-        sceneTileIndex: sceneTileIndex.value,
-        bitmaps,
-        nodes,
-        tileNodes: partitioned.tileNodes,
-        activeIds: partitioned.activeIds,
-        activeGroupIds: partitioned.activeGroupIds,
-        contentNodeIds: options.contentNodeIds ? toValue(options.contentNodeIds) : undefined,
-        excludedDragIds: liftedDragIds,
-        domRequiredIds: options.domRequiredIds ? toValue(options.domRequiredIds) : undefined,
-        focusIds,
-        selectedIds,
-        palette,
-        zoom,
-        allowDecode,
-        atomicTransition: dragTransition,
-        maxEdge,
-      });
-      if (outcome.pendingBakes) scheduleBakeContinuation();
-      else cancelBakeContinuation();
-      tileImages = outcome.images;
-    }
-
+    const dragTransition =
+      frame.liftedDragIds !== lastLiftedDragIds || frame.wholeSceneMoving !== lastWholeSceneMoving;
+    lastLiftedDragIds = frame.liftedDragIds;
+    lastWholeSceneMoving = frame.wholeSceneMoving;
+    const tileImages = resolveTileImages(frame, partitioned, dragTransition);
     groupPool.prune(partitioned.activeGroupIds);
     dragGroupPool.prune(partitioned.liftedGroupIds);
     bitmaps.prune(partitioned.activeIds);
     syncOverviewLayerChildren(layer, [...tileImages, ...partitioned.dynamicGroups]);
-    if (drag) syncOverviewLayerChildren(drag, partitioned.liftedGroups);
-    applyOverviewDragLayerOffsets({ overview: layer, drag, translation, totalSceneNodes, draw: false });
-    if (forceSceneDraw || dragTransition || translation !== undefined) {
-      layer.drawScene();
-      drag?.drawScene();
-    } else {
-      layer.batchDraw();
-      drag?.batchDraw();
-    }
+    if (frame.drag) syncOverviewLayerChildren(frame.drag, partitioned.liftedGroups);
+    applyOverviewDragLayerOffsets({
+      overview: layer,
+      drag: frame.drag,
+      translation: frame.translation,
+      totalSceneNodes: frame.totalSceneNodes,
+      draw: false,
+    });
+    const immediate = forceSceneDraw || dragTransition || frame.translation !== undefined;
+    drawOverviewLayers(layer, frame.drag, immediate);
   }
 
   if (options.spaceId !== undefined) {
@@ -230,7 +197,9 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     () => (options.dragTranslation ? toValue(options.dragTranslation) : undefined),
     (translation) => {
       if (translation === undefined) return;
-      const totalSceneNodes = options.scene ? toValue(options.scene).nodes.length : toValue(options.nodes).length;
+      const totalSceneNodes = options.scene
+        ? toValue(options.scene).nodes.length
+        : toValue(options.nodes).length;
       applyOverviewDragLayerOffsets({
         overview: toValue(options.layer),
         drag: options.dragLayer ? toValue(options.dragLayer) : undefined,

@@ -84,6 +84,23 @@ function isRenderCancelled(error: unknown, signal?: AbortSignal): boolean {
  * Supports AbortSignal cancellation so hiding the reader or switching tabs immediately cancels
  * in-flight pdf.js RenderTasks instead of contending with the active tab.
  */
+async function runCancellableRender(
+  renderTask: { promise: Promise<void>; cancel(): void },
+  signal?: AbortSignal,
+): Promise<boolean> {
+  const onAbort = () => renderTask.cancel();
+  signal?.addEventListener("abort", onAbort, { once: true });
+  try {
+    await renderTask.promise;
+    return !signal?.aborted;
+  } catch (error) {
+    if (isRenderCancelled(error, signal)) return false;
+    throw error;
+  } finally {
+    signal?.removeEventListener("abort", onAbort);
+  }
+}
+
 export async function renderPdfPageThumbnail(
   doc: PDFDocumentProxy,
   target: PdfThumbnailRenderTarget,
@@ -99,18 +116,7 @@ export async function renderPdfPageThumbnail(
   target.canvas.height = Math.max(1, Math.round(viewport.height));
   const ctx = target.canvas.getContext("2d");
   if (!ctx || signal?.aborted) return false;
-  const renderTask = page.render({ canvasContext: ctx, viewport, canvas: target.canvas });
-  const onAbort = () => renderTask.cancel();
-  signal?.addEventListener("abort", onAbort, { once: true });
-  try {
-    await renderTask.promise;
-    return !signal?.aborted;
-  } catch (error) {
-    if (isRenderCancelled(error, signal)) return false;
-    throw error;
-  } finally {
-    signal?.removeEventListener("abort", onAbort);
-  }
+  return runCancellableRender(page.render({ canvasContext: ctx, viewport, canvas: target.canvas }), signal);
 }
 
 export interface RenderPdfRegionOptions {

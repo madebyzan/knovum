@@ -68,21 +68,29 @@ function translateBounds<T extends { left: number; top: number; right: number; b
 const effectiveSections = computed(() => {
   const drag = props.dragTranslation;
   if (!drag || (drag.dx === 0 && drag.dy === 0)) return props.sections;
-  return props.sections.map((section) =>
-    drag.structureNodeIds.has(section.section.id)
-      ? { ...section, bounds: translateBounds(section.bounds, drag.dx, drag.dy) }
-      : section,
-  );
+  const translated: ProjectedSection[] = [];
+  for (const section of props.sections) {
+    translated.push(
+      drag.structureNodeIds.has(section.section.id)
+        ? { ...section, bounds: translateBounds(section.bounds, drag.dx, drag.dy) }
+        : section,
+    );
+  }
+  return translated;
 });
 const selectedGroups = computed(() => {
   const drag = props.dragTranslation;
-  const visible = props.groups.filter(({ group, visible }) => visible && props.selectedIds.has(group.id));
-  if (!drag || (drag.dx === 0 && drag.dy === 0)) return visible;
-  return visible.map((group) =>
-    drag.structureNodeIds.has(group.group.id)
-      ? { ...group, bounds: translateBounds(group.bounds, drag.dx, drag.dy) }
-      : group,
-  );
+  const matching = props.groups.filter((entry) => entry.visible && props.selectedIds.has(entry.group.id));
+  if (!drag || (drag.dx === 0 && drag.dy === 0)) return matching;
+  const translated: ProjectedGroup[] = [];
+  for (const entry of matching) {
+    translated.push(
+      drag.structureNodeIds.has(entry.group.id)
+        ? { ...entry, bounds: translateBounds(entry.bounds, drag.dx, drag.dy) }
+        : entry,
+    );
+  }
+  return translated;
 });
 const sectionLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("sectionLayer");
 const groupLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("groupLayer");

@@ -70,26 +70,31 @@ const singleFrameGeometry = computed(() => {
  * O(1) union bounding box for multi-selection (Figma pattern): renders a single Konva.Rect
  * instead of mounting N Vue proxy nodes and attaching all N to Konva.Transformer.
  */
-const multiSelectionBox = computed(() => {
-  if (!isMultiSelection.value) return undefined;
+function unionFrameBounds(frames: readonly CanvasNodeFrame[]) {
   let left = Number.POSITIVE_INFINITY;
   let top = Number.POSITIVE_INFINITY;
   let right = Number.NEGATIVE_INFINITY;
   let bottom = Number.NEGATIVE_INFINITY;
-  for (const frame of props.selectedFrames) {
+  for (const frame of frames) {
     const b = canvasFrameBounds(frame);
-    if (b.left < left) left = b.left;
-    if (b.top < top) top = b.top;
-    if (b.right > right) right = b.right;
-    if (b.bottom > bottom) bottom = b.bottom;
+    left = Math.min(left, b.left);
+    top = Math.min(top, b.top);
+    right = Math.max(right, b.right);
+    bottom = Math.max(bottom, b.bottom);
   }
+  return { left, top, right, bottom };
+}
+
+const multiSelectionBox = computed(() => {
+  if (!isMultiSelection.value) return undefined;
+  const bounds = unionFrameBounds(props.selectedFrames);
   const dx = props.dragTranslation?.dx ?? 0;
   const dy = props.dragTranslation?.dy ?? 0;
   return {
-    x: left + dx,
-    y: top + dy,
-    width: Math.max(0, right - left),
-    height: Math.max(0, bottom - top),
+    x: bounds.left + dx,
+    y: bounds.top + dy,
+    width: Math.max(0, bounds.right - bounds.left),
+    height: Math.max(0, bounds.bottom - bounds.top),
   };
 });
 

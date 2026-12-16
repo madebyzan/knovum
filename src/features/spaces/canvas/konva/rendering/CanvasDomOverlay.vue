@@ -118,6 +118,25 @@ function clearDraggedElements() {
   activeDragNodeIds = undefined;
 }
 
+function collectDraggedElements(worldEl: HTMLElement, nodeIds: ReadonlySet<string>) {
+  if (draggedElements.size > 0) clearDraggedElements();
+  activeDragNodeIds = nodeIds;
+  for (const nodeId of nodeIds) {
+    const el = worldEl.querySelector<HTMLElement>(`[data-canvas-node-id="${CSS.escape(nodeId)}"]`);
+    if (!el) continue;
+    el.style.willChange = "transform";
+    draggedElements.set(nodeId, el);
+  }
+}
+
+function applyDraggedTransform(nodeId: string, el: HTMLElement, dx: number, dy: number) {
+  const layout = props.layoutPreviewByNodeId.get(nodeId) ?? sceneNodeById.value.get(nodeId)?.layout;
+  if (!layout) return;
+  const { x, y, rotation } = layout.frame;
+  const translate = `translate3d(${x + dx}px, ${y + dy}px, 0)`;
+  el.style.transform = rotation === 0 ? translate : `${translate} rotate(${rotation}deg)`;
+}
+
 watch(
   () => props.dragTranslation,
   (drag) => {
@@ -127,24 +146,8 @@ watch(
     }
     const worldEl = world.value;
     if (!worldEl) return;
-    if (activeDragNodeIds !== drag.nodeIds) {
-      if (draggedElements.size > 0) clearDraggedElements();
-      activeDragNodeIds = drag.nodeIds;
-      for (const nodeId of drag.nodeIds) {
-        const el = worldEl.querySelector<HTMLElement>(`[data-canvas-node-id="${CSS.escape(nodeId)}"]`);
-        if (el) {
-          el.style.willChange = "transform";
-          draggedElements.set(nodeId, el);
-        }
-      }
-    }
-    for (const [nodeId, el] of draggedElements) {
-      const layout = props.layoutPreviewByNodeId.get(nodeId) ?? sceneNodeById.value.get(nodeId)?.layout;
-      if (!layout) continue;
-      const { x, y, rotation } = layout.frame;
-      const translate = `translate3d(${x + drag.dx}px, ${y + drag.dy}px, 0)`;
-      el.style.transform = rotation === 0 ? translate : `${translate} rotate(${rotation}deg)`;
-    }
+    if (activeDragNodeIds !== drag.nodeIds) collectDraggedElements(worldEl, drag.nodeIds);
+    for (const [nodeId, el] of draggedElements) applyDraggedTransform(nodeId, el, drag.dx, drag.dy);
   },
   { flush: "sync" },
 );

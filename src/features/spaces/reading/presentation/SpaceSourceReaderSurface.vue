@@ -171,93 +171,81 @@ const surfaceKey = computed<ReadingSurfaceKey>(() =>
 const surfaceComponent = computed(() => READING_SURFACE_COMPONENTS[surfaceKey.value]);
 const supportsCitations = computed(() => CONTENT_KIND_DESCRIPTORS[surfaceKey.value].supportsCitations);
 
-const surfaceProps = computed<Record<string, unknown>>(() => {
-  const key = surfaceKey.value;
-  if (key === "pdf") {
-    return {
-      node: props.node,
-      path: pdfPath.value,
-      page: pdfTargetPage.value,
-      locateNonce: props.locateNonce,
-      passage: props.quote,
-      viewState: props.viewState,
-      recognizedPages: props.recognizedPdfPages,
-      active: props.active && surfaceActivated.value,
-      onPageChange: (page: number) => emit("pdfPageChange", page),
-    };
-  }
-  if (key === "word") {
-    return { node: props.node, quote: props.quote, locateNonce: props.locateNonce };
-  }
-  if (key === "slides") {
-    return {
-      node: props.node,
-      chunks: props.chunks,
-      loading: props.loading,
-      recognizedText: props.recognizedText,
-      locator: props.locator,
-      locateNonce: props.locateNonce,
-      quote: props.quote,
-      viewState: props.viewState,
-    };
-  }
-  if (key === "markdown" || key === "website") {
-    return {
-      node: props.node,
-      locator: props.locator,
-      locateNonce: props.locateNonce,
-      quote: props.quote,
-      viewState: props.viewState,
-    };
-  }
-  if (key === "media") {
-    return {
-      node: props.node,
-      locator: props.locator,
-      locateNonce: props.locateNonce,
-      quote: props.quote,
-      viewState: props.viewState,
-      autoplay: props.autoplay,
-      visible: props.visible && surfaceActivated.value,
-    };
-  }
-  if (key === "image") {
-    return {
-      node: props.node,
-      chunks: props.chunks,
-      recognizedText: props.recognizedText,
-      quote: props.quote,
-    };
-  }
-  if (key === "code") {
-    return {
-      node: props.node,
-      chunks: props.chunks,
-      locator: props.locator,
-      locateNonce: props.locateNonce,
-    };
-  }
-  if (key === "spreadsheet") {
-    return {
-      node: props.node,
-      chunks: props.chunks,
-      loading: props.loading,
-      locator: props.locator,
-      locateNonce: props.locateNonce,
-      quote: props.quote,
-      viewState: props.viewState,
-      onSurfaceSelection: (state: SurfaceSelectionState | undefined) => emit("surfaceSelection", state),
-    };
-  }
-  return {
+const buildLocatorViewProps = () => ({
+  node: props.node,
+  locator: props.locator,
+  locateNonce: props.locateNonce,
+  quote: props.quote,
+  viewState: props.viewState,
+});
+
+const surfacePropBuilders: Record<ReadingSurfaceKey, () => Record<string, unknown>> = {
+  pdf: () => ({
+    node: props.node,
+    path: pdfPath.value,
+    page: pdfTargetPage.value,
+    locateNonce: props.locateNonce,
+    passage: props.quote,
+    viewState: props.viewState,
+    recognizedPages: props.recognizedPdfPages,
+    active: props.active && surfaceActivated.value,
+    onPageChange: (page: number) => emit("pdfPageChange", page),
+  }),
+  word: () => ({ node: props.node, quote: props.quote, locateNonce: props.locateNonce }),
+  slides: () => ({
+    node: props.node,
+    chunks: props.chunks,
+    loading: props.loading,
+    recognizedText: props.recognizedText,
+    locator: props.locator,
+    locateNonce: props.locateNonce,
+    quote: props.quote,
+    viewState: props.viewState,
+  }),
+  markdown: buildLocatorViewProps,
+  website: buildLocatorViewProps,
+  media: () => ({
+    node: props.node,
+    locator: props.locator,
+    locateNonce: props.locateNonce,
+    quote: props.quote,
+    viewState: props.viewState,
+    autoplay: props.autoplay,
+    visible: props.visible && surfaceActivated.value,
+  }),
+  image: () => ({
+    node: props.node,
+    chunks: props.chunks,
+    recognizedText: props.recognizedText,
+    quote: props.quote,
+  }),
+  code: () => ({
+    node: props.node,
+    chunks: props.chunks,
+    locator: props.locator,
+    locateNonce: props.locateNonce,
+  }),
+  spreadsheet: () => ({
     node: props.node,
     chunks: props.chunks,
     loading: props.loading,
     locator: props.locator,
     locateNonce: props.locateNonce,
     quote: props.quote,
-  };
-});
+    viewState: props.viewState,
+    onSurfaceSelection: (state: SurfaceSelectionState | undefined) => emit("surfaceSelection", state),
+  }),
+  text: () => ({
+    node: props.node,
+    chunks: props.chunks,
+    loading: props.loading,
+    locator: props.locator,
+    locateNonce: props.locateNonce,
+    quote: props.quote,
+  }),
+};
+
+const surfaceProps = computed<Record<string, unknown>>(() => surfacePropBuilders[surfaceKey.value]());
 
 function onSurfacePointerOver(event: PointerEvent) {
   if (supportsCitations.value) fileReadingCitations.hover.onBodyPointerOver(event);

@@ -76,6 +76,23 @@ export function createOverviewBitmapRegistry(options: { isPanning(): boolean; on
       });
   }
 
+  function matchRetainedEntry(
+    nodeId: string,
+    source: string,
+    maxEdge: number,
+  ): { entry?: RetainedOverviewBitmap; settled: boolean; bitmap?: ImageBitmap } {
+    const existing = byNodeId.get(nodeId);
+    if (!existing) return { settled: false };
+    if (existing.source !== source) {
+      release(nodeId);
+      return { settled: false };
+    }
+    if (existing.maxEdge === maxEdge && (existing.bitmap || existing.loading)) {
+      return { entry: existing, settled: true, bitmap: existing.bitmap };
+    }
+    return { entry: existing, settled: false };
+  }
+
   function resolve(
     nodeId: string,
     source: string | undefined,
@@ -85,24 +102,16 @@ export function createOverviewBitmapRegistry(options: { isPanning(): boolean; on
       release(nodeId);
       return undefined;
     }
-    const existing = byNodeId.get(nodeId);
-    if (existing?.source === source) {
-      if (existing.maxEdge === maxEdge) {
-        if (existing.bitmap) return existing.bitmap;
-        if (existing.loading || !allowDecode) return undefined;
-      }
-    } else if (existing) {
-      release(nodeId);
-    }
+    const retained = matchRetainedEntry(nodeId, source, maxEdge);
+    if (retained.settled) return retained.bitmap;
     const cached = peekCanvasOverviewImage(source, maxEdge);
     if (cached) {
-      releaseCanvasOverviewImage(existing?.bitmap);
+      releaseCanvasOverviewImage(retained.entry?.bitmap);
       byNodeId.set(nodeId, { source, maxEdge, bitmap: cached, loading: false });
       return cached;
     }
-    if (!allowDecode) return existing?.source === source ? existing.bitmap : undefined;
-    startDecode(nodeId, source, maxEdge);
-    return existing?.source === source ? existing.bitmap : undefined;
+    if (allowDecode) startDecode(nodeId, source, maxEdge);
+    return retained.entry?.bitmap;
   }
 
   function prune(activeIds: ReadonlySet<string>) {

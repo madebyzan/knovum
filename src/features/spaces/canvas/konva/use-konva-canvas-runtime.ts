@@ -173,13 +173,13 @@ export function useKonvaCanvasRuntime(
     },
     { flush: "sync" },
   );
-  useCanvasDocumentSync(
-    () => props.document,
+  useCanvasDocumentSync({
+    source: () => props.document,
     model,
-    viewport.resetViewport,
-    viewport.getViewport,
-    () => props.spaceId,
-  );
+    resetViewport: viewport.resetViewport,
+    getViewport: viewport.getViewport,
+    spaceId: () => props.spaceId,
+  });
   useRuntimeEditorRegistration({
     ...cancellation,
     gestures,

@@ -77,9 +77,10 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
       cancelIdleOutline = undefined;
       if (closed || outlineAbort.signal.aborted) return;
       void loadPdfOutline(doc, outlineAbort.signal).then((entries) => {
-        if (closed || outlineAbort.signal.aborted) return;
+        if (closed || outlineAbort.signal.aborted) return undefined;
         cachePdfOutline(opening.url, entries);
         opening.onOutline?.(entries);
+        return undefined;
       });
     });
   }

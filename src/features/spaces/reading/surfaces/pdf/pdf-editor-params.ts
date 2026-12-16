@@ -1,3 +1,6 @@
+import type * as PdfJsModule from "pdfjs-dist/legacy/build/pdf.mjs";
+import type * as PdfViewerModule from "pdfjs-dist/legacy/web/pdf_viewer.mjs";
+
 import type { PdfNormalizedRect } from "../../../model/reading/pdf-rect-geometry";
 import type { ReaderViewState } from "../../../model/reading/reader-navigation-snapshot";
 import type { PdfBookmark } from "./pdf-outline";
@@ -55,8 +58,8 @@ export interface PdfReaderSession {
 export const PDF_RESOURCES = "/pdfjs";
 
 type LoadedPdfJs = {
-  pdfjs: typeof import("pdfjs-dist/legacy/build/pdf.mjs");
-  viewer: typeof import("pdfjs-dist/legacy/web/pdf_viewer.mjs");
+  pdfjs: typeof PdfJsModule;
+  viewer: typeof PdfViewerModule;
 };
 
 let pdfJsPromise: Promise<LoadedPdfJs> | undefined;

@@ -2,7 +2,6 @@ import type Konva from "konva";
 
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
-import type { CanvasDragTranslation } from "../interaction/drag-translation";
 import { canvasOverviewImageSource } from "../overview/assets";
 import { canvasOverviewLabelled } from "../overview/nodes";
 import {
@@ -14,11 +13,7 @@ import type { SpatialOverviewTileCache } from "../overview/spatial-tile-cache";
 import type { CanvasSceneNode } from "../scene/canvas-scene";
 import { canvasFocusNodeOpacity } from "../scene/focus-dimming";
 import type { createOverviewBitmapRegistry } from "./overview-bitmap-registry";
-import {
-  syncOverviewLayerChildren,
-  type OverviewDrawing,
-  type createOverviewGroupPool,
-} from "./overview-group-pool";
+import type { OverviewDrawing, createOverviewGroupPool } from "./overview-group-pool";
 
 type OverviewGroupPool = ReturnType<typeof createOverviewGroupPool>;
 type OverviewBitmapRegistry = ReturnType<typeof createOverviewBitmapRegistry>;
@@ -102,48 +97,63 @@ function syncOverviewNodeGroup(
   return group;
 }
 
+function isDynamicOverviewNode(
+  input: PartitionOverviewNodesInput,
+  nodeId: string,
+  opacity: number,
+  isLifted: boolean,
+): boolean {
+  return (
+    isLifted || !input.useTiles || input.previews.has(nodeId) || (input.focusIds.size > 0 && opacity === 1)
+  );
+}
+
+function appendPartitionedGroup(
+  partition: OverviewNodePartition,
+  nodeId: string,
+  group: Konva.Group,
+  isLifted: boolean,
+) {
+  if (isLifted) {
+    partition.liftedGroups.push(group);
+    partition.liftedGroupIds.add(nodeId);
+    return;
+  }
+  partition.dynamicGroups.push(group);
+  partition.activeGroupIds.add(nodeId);
+}
+
 export function partitionOverviewNodes(input: PartitionOverviewNodesInput): OverviewNodePartition {
-  const activeIds = new Set<string>();
-  const tileNodes: OverviewTileNode[] = [];
-  const dynamicGroups: Konva.Group[] = [];
-  const activeGroupIds = new Set<string>();
-  const liftedGroups: Konva.Group[] = [];
-  const liftedGroupIds = new Set<string>();
+  const partition: OverviewNodePartition = {
+    activeIds: new Set<string>(),
+    tileNodes: [],
+    dynamicGroups: [],
+    activeGroupIds: new Set<string>(),
+    liftedGroups: [],
+    liftedGroupIds: new Set<string>(),
+  };
   const decodeOptions = { allowDecode: input.allowDecode, maxEdge: input.maxEdge };
 
   for (const sceneNode of input.nodes) {
     const nodeId = sceneNode.node.id;
     const opacity = canvasFocusNodeOpacity(nodeId, input.focusIds, input.selectedIds);
     const isLifted = Boolean(input.liftedDragIds?.has(nodeId));
-    const isDynamic =
-      isLifted || !input.useTiles || input.previews.has(nodeId) || (input.focusIds.size > 0 && opacity === 1);
-    if (!isDynamic) {
+    if (!isDynamicOverviewNode(input, nodeId, opacity, isLifted)) {
       if (!input.hasSceneTileIndex) {
-        activeIds.add(nodeId);
+        partition.activeIds.add(nodeId);
         const image = input.bitmaps.resolve(nodeId, canvasOverviewImageSource(sceneNode), decodeOptions);
-        tileNodes.push({ sceneNode, image, opacity, placeholder: false });
+        partition.tileNodes.push({ sceneNode, image, opacity, placeholder: false });
       }
       continue;
     }
-    activeIds.add(nodeId);
+    partition.activeIds.add(nodeId);
     const drawing = buildOverviewDrawing(sceneNode, input.previews, input.palette, input.zoom);
     const image = input.bitmaps.resolve(nodeId, drawing.source, decodeOptions);
-    const group = syncOverviewNodeGroup(
-      isLifted ? input.dragGroupPool : input.groupPool,
-      drawing,
-      image,
-      opacity,
-    );
-    if (isLifted) {
-      liftedGroups.push(group);
-      liftedGroupIds.add(nodeId);
-    } else {
-      dynamicGroups.push(group);
-      activeGroupIds.add(nodeId);
-    }
+    const pool = isLifted ? input.dragGroupPool : input.groupPool;
+    appendPartitionedGroup(partition, nodeId, syncOverviewNodeGroup(pool, drawing, image, opacity), isLifted);
   }
 
-  return { activeIds, tileNodes, dynamicGroups, activeGroupIds, liftedGroups, liftedGroupIds };
+  return partition;
 }
 
 export function reconcileOverviewTiles(input: ReconcileOverviewTilesInput) {
@@ -178,41 +188,4 @@ export function reconcileOverviewTiles(input: ReconcileOverviewTilesInput) {
         maxBakes,
       )
     : input.tileCache.sync(input.tileNodes, input.palette, input.zoom, maxBakes);
-}
-
-export function resetOverviewLayer(layer: Konva.Layer | undefined) {
-  if (!layer) return;
-  layer.position({ x: 0, y: 0 });
-  syncOverviewLayerChildren(layer, []);
-  layer.drawScene();
-}
-
-function setLayerOffset(layer: Konva.Layer | undefined, x: number, y: number, draw: boolean) {
-  if (!layer || (layer.x() === x && layer.y() === y)) return;
-  layer.position({ x, y });
-  if (draw) layer.drawScene();
-}
-
-export function applyOverviewDragLayerOffsets(params: {
-  overview: Konva.Layer | undefined;
-  drag: Konva.Layer | undefined;
-  translation: CanvasDragTranslation | undefined;
-  totalSceneNodes: number;
-  draw: boolean;
-}) {
-  const { overview, drag, translation, totalSceneNodes, draw } = params;
-  const wholeSceneMoving =
-    translation !== undefined && totalSceneNodes > 0 && translation.nodeIds.size >= totalSceneNodes;
-  setLayerOffset(
-    overview,
-    wholeSceneMoving ? translation.dx : 0,
-    wholeSceneMoving ? translation.dy : 0,
-    draw,
-  );
-  setLayerOffset(
-    drag,
-    translation && !wholeSceneMoving ? translation.dx : 0,
-    translation && !wholeSceneMoving ? translation.dy : 0,
-    draw,
-  );
 }

@@ -86,6 +86,22 @@ export function createPdfRenderScheduler(
     }
   }
 
+  function reclaimOffscreenPageView(
+    pageView: SchedulablePdfPageView | undefined,
+    fallbackPageNumber: number,
+    centerPage: number,
+    radius: number,
+  ) {
+    if (!pageView || pageView.renderingState !== PDF_RENDERING_FINISHED) return;
+    if (Math.abs((pageView.id ?? fallbackPageNumber) - centerPage) <= radius) return;
+    pageView.reset?.({
+      keepZoomLayer: false,
+      keepAnnotationLayer: false,
+      keepAnnotationEditorLayer: false,
+    });
+    pageView.pdfPage?.cleanup?.();
+  }
+
   function cleanupDistantPages(
     centerPage: number,
     radius: number = WORKSPACE_MEMORY_POLICY.pdfOffscreenPageRadius,
@@ -93,16 +109,7 @@ export function createPdfRenderScheduler(
     const count = viewer.pagesCount || 0;
     if (count <= radius * 2 + 1) return;
     for (let index = 0; index < count; index += 1) {
-      const pageView = viewer.getPageView(index);
-      if (!pageView || pageView.renderingState !== PDF_RENDERING_FINISHED) continue;
-      const pageNumber = pageView.id ?? index + 1;
-      if (Math.abs(pageNumber - centerPage) <= radius) continue;
-      pageView.reset?.({
-        keepZoomLayer: false,
-        keepAnnotationLayer: false,
-        keepAnnotationEditorLayer: false,
-      });
-      pageView.pdfPage?.cleanup?.();
+      reclaimOffscreenPageView(viewer.getPageView(index), index + 1, centerPage, radius);
     }
   }
 

@@ -49,19 +49,20 @@ export function useCameraStage(
     else layer.draw();
   }
 
+  function refreshStageHitGraphs(node: Konva.Stage) {
+    for (const layer of node.getLayers()) {
+      if (layer.listening() && layerHasChildren(layer)) layer.drawHit();
+    }
+  }
+
   function syncSuspension(node: Konva.Stage | undefined, refreshHitOnRestore: boolean) {
-    const shouldSuspendAutoDraw = cameraOwningRenderLoop || dragSuspended;
-    konvaGlobal.autoDrawEnabled = !shouldSuspendAutoDraw;
+    konvaGlobal.autoDrawEnabled = !(cameraOwningRenderLoop || dragSuspended);
     const shouldSuspendHit = (cameraOwningRenderLoop && Boolean(toValue(panning))) || dragSuspended;
     if (shouldSuspendHit === hitSuspended) return;
     hitSuspended = shouldSuspendHit;
     if (!node) return;
     node.listening(!shouldSuspendHit);
-    if (!shouldSuspendHit && refreshHitOnRestore) {
-      for (const layer of node.getLayers()) {
-        if (layer.listening() && layerHasChildren(layer)) layer.drawHit();
-      }
-    }
+    if (!shouldSuspendHit && refreshHitOnRestore) refreshStageHitGraphs(node);
   }
 
   function releaseCamera() {

@@ -1,3 +1,4 @@
+import type * as PdfJsModule from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist/types/src/display/api";
 
 import { getSharedPdfWorker, PDF_RESOURCES } from "./pdf-editor-params";
@@ -52,7 +53,7 @@ async function acquireCachedDocument(
  * with zero worker restart or full-file re-parse.
  */
 export async function acquirePdfDocument(
-  pdfjs: typeof import("pdfjs-dist/legacy/build/pdf.mjs"),
+  pdfjs: typeof PdfJsModule,
   url: string,
 ): Promise<{ doc: PDFDocumentProxy; cachedOutline?: readonly PdfBookmark[] }> {
   const existing = cache.get(url);

@@ -132,6 +132,54 @@ export class SpatialOverviewTileCache {
     orderedResult.set(key, fallback.konvaImage);
   }
 
+  private classifyBuckets(buckets: ReadonlyMap<string, TileOverviewBucket>, pixelEdge: number) {
+    const uncreated: Array<{ key: string; bucket: TileOverviewBucket; signature: string }> = [];
+    const dirtyExisting: Array<{ tile: CachedTile; bucket: TileOverviewBucket; signature: string }> = [];
+    const orderedResult = new Map<string, Konva.Image>();
+    for (const [key, bucket] of buckets) {
+      const signature = `${pixelEdge}:${bucketSignature(bucket.nodes, this.paletteGeneration)}`;
+      const existing = this.tiles.get(key);
+      if (existing) {
+        this.tiles.delete(key);
+        this.tiles.set(key, existing);
+        orderedResult.set(key, existing.konvaImage);
+        if (existing.signature !== signature) dirtyExisting.push({ tile: existing, bucket, signature });
+      } else {
+        uncreated.push({ key, bucket, signature });
+      }
+    }
+    return { uncreated, dirtyExisting, orderedResult };
+  }
+
+  private rebakeDirtyTiles(
+    dirtyExisting: ReadonlyArray<{ tile: CachedTile; bucket: TileOverviewBucket; signature: string }>,
+    budget: { used: number; max: number; pending: boolean },
+    context: { palette: CanvasPalette; zoomBucket: number; pixelEdge: number },
+  ) {
+    for (const item of dirtyExisting) {
+      if (budget.used >= budget.max) {
+        budget.pending = true;
+        continue;
+      }
+      const scratchLayer = (this.scratchLayer = prepareScratchLayer(this.scratchLayer, context.pixelEdge));
+      const baked = rasterizeOverviewTile({
+        canvas: item.tile.canvas,
+        scratchLayer,
+        bucket: item.bucket,
+        palette: context.palette,
+        zoomBucket: context.zoomBucket,
+        pixelEdge: context.pixelEdge,
+      });
+      if (baked) {
+        item.tile.pixelEdge = context.pixelEdge;
+        item.tile.signature = item.signature;
+        budget.used += 1;
+      } else {
+        budget.pending = true;
+      }
+    }
+  }
+
   private reconcileBuckets(
     buckets: ReadonlyMap<string, TileOverviewBucket>,
     palette: CanvasPalette,
@@ -141,69 +189,32 @@ export class SpatialOverviewTileCache {
     const pixelEdge = resolveTilePixelEdge(zoomBucket, buckets.size);
     const activeKeys = new Set(buckets.keys());
     const fallbackKeys = new Set<string>();
-    const uncreated: Array<{ key: string; bucket: TileOverviewBucket; signature: string }> = [];
-    const dirtyExisting: Array<{ tile: CachedTile; bucket: TileOverviewBucket; signature: string }> = [];
-    const orderedResult = new Map<string, Konva.Image>();
-
-    for (const [key, bucket] of buckets) {
-      const signature = `${pixelEdge}:${bucketSignature(bucket.nodes, this.paletteGeneration)}`;
-      const existing = this.tiles.get(key);
-      if (existing) {
-        this.tiles.delete(key);
-        this.tiles.set(key, existing);
-        orderedResult.set(key, existing.konvaImage);
-        if (existing.signature !== signature) {
-          dirtyExisting.push({ tile: existing, bucket, signature });
-        }
-      } else {
-        uncreated.push({ key, bucket, signature });
-      }
-    }
-
+    const { uncreated, dirtyExisting, orderedResult } = this.classifyBuckets(buckets, pixelEdge);
     this.evictOverflow(activeKeys);
 
-    let bakesUsed = 0;
-    let pendingBakes = false;
-
+    const budget = { used: 0, max: maxBakes, pending: false };
     for (const item of uncreated) {
       const created =
-        bakesUsed < maxBakes
-          ? this.createTile({ bucket: item.bucket, palette, zoomBucket, pixelEdge, signature: item.signature })
+        budget.used < budget.max
+          ? this.createTile({
+              bucket: item.bucket,
+              palette,
+              zoomBucket,
+              pixelEdge,
+              signature: item.signature,
+            })
           : undefined;
       if (!created) {
-        pendingBakes = true;
+        budget.pending = true;
         this.attachFallback(item.key, item.bucket, fallbackKeys, orderedResult);
         continue;
       }
       this.tiles.set(created.key, created);
       orderedResult.set(item.key, created.konvaImage);
-      bakesUsed += 1;
+      budget.used += 1;
     }
 
-    for (const item of dirtyExisting) {
-      if (bakesUsed >= maxBakes) {
-        pendingBakes = true;
-        continue;
-      }
-      const scratchLayer = (this.scratchLayer = prepareScratchLayer(this.scratchLayer, pixelEdge));
-      if (
-        rasterizeOverviewTile({
-          canvas: item.tile.canvas,
-          scratchLayer,
-          bucket: item.bucket,
-          palette,
-          zoomBucket,
-          pixelEdge,
-        })
-      ) {
-        item.tile.pixelEdge = pixelEdge;
-        item.tile.signature = item.signature;
-        bakesUsed += 1;
-      } else {
-        pendingBakes = true;
-      }
-    }
-
+    this.rebakeDirtyTiles(dirtyExisting, budget, { palette, zoomBucket, pixelEdge });
     const protectedKeys = fallbackKeys.size ? new Set([...activeKeys, ...fallbackKeys]) : activeKeys;
     this.evictOverflow(protectedKeys);
 
@@ -212,7 +223,7 @@ export class SpatialOverviewTileCache {
       const image = orderedResult.get(key);
       if (image) activeImages.push(image);
     }
-    return { images: activeImages, pendingBakes };
+    return { images: activeImages, pendingBakes: budget.pending };
   }
 
   private createTile(input: CreateTileInput): CachedTile | undefined {
