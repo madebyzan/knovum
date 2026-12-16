@@ -10,6 +10,43 @@ const MIN_TILE_PIXEL_EDGE = 128;
 /** Hard 64 MB RGBA total backing-store budget across all visible tiles to prevent WKWebView canvas OOM. */
 const MAX_TOTAL_TILE_PIXELS = 16_777_216;
 
+export interface TileOverviewSyncOutcome {
+  images: readonly Konva.Image[];
+  /** True when `maxBakes` deferred one or more new/dirty tiles to a subsequent animation frame. */
+  pendingBakes: boolean;
+}
+
+export interface CachedTile {
+  key: string;
+  scope: string;
+  coordKey: string;
+  tileX: number;
+  tileY: number;
+  zoomBucket: number;
+  pixelEdge: number;
+  signature: string;
+  canvas: HTMLCanvasElement;
+  konvaImage: Konva.Image;
+}
+
+export interface CreateTileInput {
+  bucket: TileOverviewBucket;
+  palette: CanvasPalette;
+  zoomBucket: number;
+  pixelEdge: number;
+  signature: string;
+}
+
+export function tileCoordKey(scope: string, tileX: number, tileY: number): string {
+  return scope ? `${scope}:${tileX}:${tileY}` : `${tileX}:${tileY}`;
+}
+
+export function releaseCachedTile(tile: CachedTile) {
+  tile.konvaImage.destroy();
+  tile.canvas.width = 0;
+  tile.canvas.height = 0;
+}
+
 interface RasterizeTileParams {
   canvas: HTMLCanvasElement;
   scratchLayer: Konva.Layer;

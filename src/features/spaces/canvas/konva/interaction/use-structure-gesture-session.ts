@@ -1,80 +1,31 @@
 import { useKeyModifier } from "@vueuse/core";
 import type Konva from "konva";
-import { onScopeDispose, shallowRef, watch, type Ref } from "vue";
+import { onScopeDispose, shallowRef, watch } from "vue";
 
-import type { SpaceEditCommand } from "../../../../../shared/contracts/generated/spaces/SpaceEditCommand";
-import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
-import { createStructureIndex } from "../../../model/structure/structure-index";
-import { isStructureNodeEffectivelyLocked } from "../../../model/structure/structure-queries";
-import { sectionDropMoveCommand } from "../../../structure/section-drop-reparent";
-import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor-port";
+import type { CanvasPoint } from "../../core/contracts/canvas-editor-port";
 import type { CanvasDirectManipulation } from "./canvas-gesture-session";
-import type { CanvasGestureFeedback, CanvasSnapGuide } from "./canvas-snapping";
-import { collectDragTranslationSets, createCanvasDragChannel } from "./drag-translation";
-import { createGesturePreviewScheduler, type PendingStructurePreview } from "./gesture-preview-scheduler";
+import type { CanvasGestureFeedback } from "./canvas-snapping";
+import { createCanvasDragChannel } from "./drag-translation";
+import {
+  createGesturePreviewScheduler,
+  type PendingStructurePreview,
+} from "./gesture-preview-scheduler";
 import type { GroupHandleTransform } from "./group-handle-transform";
 import { createSectionFrameGesture } from "./section-frame-gesture";
-import { captureStructureGesture } from "./structure-gesture-capture";
+import {
+  captureStructureGestureWithSets,
+  createStructureGestureCommitter,
+  resolveNextSnapFeedback,
+  resolveUnlockedNudgeCommand,
+  type CapturedStructureGesture,
+  type StructureGestureOptions,
+} from "./structure-gesture-helpers";
 import {
   projectStructureGesture,
   structureGestureChangesLayout,
   type SectionResizeCorner,
   type StructureGestureCommand,
 } from "./structure-gesture-preview";
-
-interface StructureGestureOptions {
-  snapshot(): SpaceEditSnapshot;
-  selectedRootIds(): readonly string[];
-  bounds(): ReadonlyMap<string, CanvasRect>;
-  execute(command: SpaceEditCommand): Promise<unknown>;
-  preview: Ref<SpaceEditSnapshot | undefined>;
-  previewDrop(rootIds: readonly string[], delta: CanvasPoint | undefined): void;
-  expandedSectionId(): string | undefined;
-  viewportRect?: () => CanvasRect;
-  zoom(): number;
-}
-
-type CapturedStructureGesture = NonNullable<ReturnType<typeof captureStructureGesture>> & {
-  movingStructureIds: ReadonlySet<string>;
-  movingNodeIds: ReadonlySet<string>;
-};
-
-function sameSnapGuide(left: CanvasSnapGuide, right: CanvasSnapGuide): boolean {
-  if (left.kind !== right.kind) return false;
-  if (left.band?.[0] !== right.band?.[0] || left.band?.[1] !== right.band?.[1]) return false;
-  if (left.points.length !== right.points.length) return false;
-  return left.points.every((point, index) => point === right.points[index]);
-}
-
-function sameSnapGuides(
-  left: readonly CanvasSnapGuide[] | undefined,
-  right: readonly CanvasSnapGuide[],
-): boolean {
-  if (!left || left.length !== right.length) return false;
-  return left.every((guide, index) => sameSnapGuide(guide, right[index]!));
-}
-
-function sameSnapAnchors(
-  left: CanvasGestureFeedback["anchors"],
-  right: CanvasGestureFeedback["anchors"],
-): boolean {
-  const a = left ?? [];
-  const b = right ?? [];
-  if (a.length !== b.length) return false;
-  return a.every((anchor, index) => anchor.x === b[index]!.x && anchor.y === b[index]!.y);
-}
-
-function settleResizingSafely(
-  resizing: ReturnType<typeof createSectionFrameGesture> | undefined,
-  snapshot: SpaceEditSnapshot,
-) {
-  if (!resizing) return;
-  try {
-    resizing.settle(snapshot);
-  } catch {
-    resizing.cancel();
-  }
-}
 
 export function useStructureGestureSession(options: StructureGestureOptions) {
   const directManipulation = shallowRef<CanvasDirectManipulation>();
@@ -84,27 +35,23 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   const dragChannel = createCanvasDragChannel();
   let active: CapturedStructureGesture | undefined;
   let command: StructureGestureCommand | undefined;
-  let committing = false;
-  let commitGeneration = 0;
-  let commitSnapshot: SpaceEditSnapshot | undefined;
-  let commitResizing: ReturnType<typeof createSectionFrameGesture> | undefined;
   let grabOffset: CanvasPoint | undefined;
   let lastRawDelta: CanvasPoint | undefined;
   let resizeGesture: ReturnType<typeof createSectionFrameGesture> | undefined;
+
+  const committer = createStructureGestureCommitter({
+    snapshot: options.snapshot,
+    expandedSectionId: options.expandedSectionId,
+    execute: options.execute,
+    onSettled: clear,
+  });
 
   function applyFeedback(
     guides: CanvasGestureFeedback["guides"] | undefined,
     anchors?: CanvasGestureFeedback["anchors"],
   ) {
-    if (guides === undefined) return;
-    if (guides.length === 0 && !(anchors && anchors.length > 0)) {
-      if (feedback.value !== undefined) feedback.value = undefined;
-      return;
-    }
-    if (sameSnapGuides(feedback.value?.guides, guides) && sameSnapAnchors(feedback.value?.anchors, anchors)) {
-      return;
-    }
-    feedback.value = anchors && anchors.length > 0 ? { guides, anchors } : { guides };
+    const next = resolveNextSnapFeedback(feedback.value, guides, anchors);
+    if (next.changed) feedback.value = next.value;
   }
 
   function applyPreview(next: PendingStructurePreview) {
@@ -147,7 +94,6 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     });
   }
 
-  // Pressing or releasing Cmd/Ctrl mid-drag immediately updates snap feedback without waiting for pointer movement.
   watch([metaPressed, controlPressed], () => {
     if (!active || !lastRawDelta) return;
     active.resetSnap();
@@ -173,9 +119,9 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     target: Konva.Node | undefined,
     kind: CanvasDirectManipulation,
   ): CapturedStructureGesture | undefined {
-    if (committing) return undefined;
+    if (committer.isCommitting()) return undefined;
     if (active) cancel();
-    const captured = captureStructureGesture({
+    const captured = captureStructureGestureWithSets({
       id: structureNodeId,
       target,
       snapshot: options.snapshot(),
@@ -184,14 +130,9 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
       viewportRect: options.viewportRect?.(),
     });
     if (!captured) return undefined;
-    const moving = collectDragTranslationSets(captured.snapshot, captured.roots);
     directManipulation.value = kind;
     command = undefined;
-    return {
-      ...captured,
-      movingStructureIds: moving.structureNodeIds,
-      movingNodeIds: moving.nodeIds,
-    };
+    return captured;
   }
 
   function beginPointerMove(structureNodeId: string, startWorldPoint: CanvasPoint): boolean {
@@ -205,10 +146,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   function movePointerTo(worldPoint: CanvasPoint) {
     if (!active || !grabOffset) return;
     const delta = { x: worldPoint.x - grabOffset.x, y: worldPoint.y - grabOffset.y };
-    if (dragChannel.get() === undefined && !scheduler.isScheduled()) {
-      resolveMoveDelta(delta);
-      return;
-    }
+    if (dragChannel.get() === undefined && !scheduler.isScheduled()) return resolveMoveDelta(delta);
     scheduler.scheduleMove(delta);
   }
 
@@ -225,59 +163,33 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     origin: CanvasPoint,
   ) {
     active = capture(structureNodeId, target, "transform");
-    const layout = active?.snapshot.layouts.find(
-      (candidate) => candidate.structureNodeId === structureNodeId,
-    );
-    if (active) {
-      resizeGesture = createSectionFrameGesture({
-        id: structureNodeId,
-        corner,
-        aspectLocked: layout?.kind === "section" && Boolean(layout.aspectLocked),
-        target,
-        origin,
-        frame: options.bounds().get(structureNodeId)!,
-      });
-    }
+    const layout = active?.snapshot.layouts.find((item) => item.structureNodeId === structureNodeId);
+    if (!active) return;
+    resizeGesture = createSectionFrameGesture({
+      id: structureNodeId,
+      corner,
+      aspectLocked: layout?.kind === "section" && Boolean(layout.aspectLocked),
+      target,
+      origin,
+      frame: options.bounds().get(structureNodeId)!,
+    });
   }
 
-  function resize() {
-    if (active && resizeGesture) schedulePreview(resizeGesture.command());
-  }
+  const resize = () => active && resizeGesture && schedulePreview(resizeGesture.command());
+  const beginTransform = (id: string, target: Konva.Node) => {
+    active = capture(id, target, "transform");
+  };
+  const transform = (input: GroupHandleTransform) => {
+    if (!active) return;
+    schedulePreview({
+      kind: "structure.transform",
+      rootIds: active.roots,
+      ...input,
+      translation: { x: 0, y: 0 },
+    });
+  };
 
-  function beginTransform(structureNodeId: string, target: Konva.Node) {
-    active = capture(structureNodeId, target, "transform");
-  }
-
-  function transform(input: GroupHandleTransform) {
-    if (active) {
-      schedulePreview({
-        kind: "structure.transform",
-        rootIds: active.roots,
-        ...input,
-        translation: { x: 0, y: 0 },
-      });
-    }
-  }
-
-  function completeCommitSettlement(snapshot: SpaceEditSnapshot) {
-    settleResizingSafely(commitResizing, snapshot);
-    commitResizing = undefined;
-    commitSnapshot = undefined;
-    committing = false;
-    clear();
-  }
-
-  // Clear imperative drag offsets and preview synchronously in the exact microtask the store
-  // commits the new `SpaceEditSnapshot`, before Vue's post-flush watchers paint — preventing
-  // any 2x translation overshoot or 1-frame snap-back on drop.
-  watch(
-    () => options.snapshot(),
-    (next) => {
-      if (!committing || next === commitSnapshot) return;
-      completeCommitSettlement(next);
-    },
-    { flush: "sync" },
-  );
+  watch(options.snapshot, committer.onSnapshotChanged, { flush: "sync" });
 
   async function finish() {
     if (!active) return;
@@ -293,27 +205,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
       finished.target?.position(finished.origin);
       return clear();
     }
-    const generation = ++commitGeneration;
-    committing = true;
-    commitSnapshot = finished.snapshot;
-    commitResizing = resizing;
-    try {
-      const persisted =
-        final.kind === "structure.move"
-          ? sectionDropMoveCommand(
-              { snapshot: finished.snapshot, rootIds: final.rootIds, delta: final.delta },
-              options.expandedSectionId(),
-            )
-          : final;
-      await options.execute(persisted);
-    } catch (error) {
-      if (generation === commitGeneration) finished.target?.position(finished.origin);
-      throw error;
-    } finally {
-      if (generation === commitGeneration && committing) {
-        completeCommitSettlement(options.snapshot());
-      }
-    }
+    await committer.commit(finished, final, resizing);
   }
 
   function clear() {
@@ -328,16 +220,10 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   }
 
   function cancel() {
-    if (!active && !committing) return false;
+    if (!active && !committer.isCommitting()) return false;
     const cancelled = active;
     active = undefined;
-    if (committing) {
-      commitGeneration += 1;
-      committing = false;
-      commitSnapshot = undefined;
-      commitResizing?.cancel();
-      commitResizing = undefined;
-    }
+    committer.cancel();
     resizeGesture?.cancel();
     resizeGesture = undefined;
     cancelled?.target?.stopDrag();
@@ -348,9 +234,8 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   }
 
   async function nudge(delta: CanvasPoint) {
-    const index = createStructureIndex(options.snapshot().structure);
-    const rootIds = options.selectedRootIds().filter((id) => !isStructureNodeEffectivelyLocked(id, index));
-    if (rootIds.length) await options.execute({ kind: "structure.move", rootIds, delta });
+    const cmd = resolveUnlockedNudgeCommand(options.snapshot(), options.selectedRootIds(), delta);
+    if (cmd) await options.execute(cmd);
   }
 
   onScopeDispose(() => {

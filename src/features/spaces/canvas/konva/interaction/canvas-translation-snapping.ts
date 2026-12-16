@@ -74,7 +74,7 @@ function collectCoincidentAlignments(
       kind: "alignment",
       points: alignmentGuidePoints(moved, boxes, target, axis),
     });
-    appendAlignmentAnchors(anchors, moved, boxes, target, axis);
+    appendAlignmentAnchors({ anchors, moved, targets: boxes, value: target, axis });
   }
   return { kind: "alignment", offset, guides, anchors };
 }
@@ -130,13 +130,14 @@ function alignmentGuidePoints(
   return axis === "x" ? [value, min, value, max] : [min, value, max, value];
 }
 
-function appendAlignmentAnchors(
-  anchors: CanvasSnapAnchor[],
-  moved: CanvasBounds,
-  targets: readonly CanvasBounds[],
-  value: number,
-  axis: "x" | "y",
-) {
+function appendAlignmentAnchors(input: {
+  anchors: CanvasSnapAnchor[];
+  moved: CanvasBounds;
+  targets: readonly CanvasBounds[];
+  value: number;
+  axis: "x" | "y";
+}) {
+  const { anchors, moved, targets, value, axis } = input;
   const addBoxAnchor = (box: CanvasBounds) => {
     const center = axis === "x" ? box.centerY : box.centerX;
     anchors.push(axis === "x" ? { x: value, y: center } : { x: center, y: value });

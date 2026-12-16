@@ -47,14 +47,15 @@ function spacingGuide(
 }
 
 /** Collects additional equal-gap links beyond the anchor pair so 3+ card rows light up together. */
-function extendSpacingChain(
-  anchor: CanvasBounds,
-  gap: number,
-  axis: Axis,
-  side: "before" | "after",
-  index: CanvasTranslationSnapIndex,
-  guides: CanvasSnapGuide[],
-) {
+function extendSpacingChain(input: {
+  anchor: CanvasBounds;
+  gap: number;
+  axis: Axis;
+  side: "before" | "after";
+  index: CanvasTranslationSnapIndex;
+  guides: CanvasSnapGuide[];
+}) {
+  const { anchor, gap, axis, side, index, guides } = input;
   let current = anchor;
   for (let step = 0; step < MAX_CHAIN_LINKS; step += 1) {
     const next = nearestSpacingNeighbor(index, current, axis, side);
@@ -113,9 +114,28 @@ function centeredSpacing(
     spacingGuide(boundsEnd(before, axis), boundsStart(moving, axis) + offset, span, axis),
     spacingGuide(boundsEnd(moving, axis) + offset, boundsStart(after, axis), span, axis),
   ];
-  extendSpacingChain(before, gap, axis, "before", index, guides);
-  extendSpacingChain(after, gap, axis, "after", index, guides);
+  extendSpacingChain({ anchor: before, gap, axis, side: "before", index, guides });
+  extendSpacingChain({ anchor: after, gap, axis, side: "after", index, guides });
   return { kind: "spacing", offset, guides, anchors: [] };
+}
+
+function resolveContinueOffset(input: {
+  moving: CanvasBounds;
+  neighbor: CanvasBounds;
+  outer: CanvasBounds;
+  axis: Axis;
+  side: "before" | "after";
+}) {
+  const { moving, neighbor, outer, axis, side } = input;
+  const earlier = side === "before" ? outer : neighbor;
+  const later = side === "before" ? neighbor : outer;
+  const gap = boundsStart(later, axis) - boundsEnd(earlier, axis);
+  if (gap <= 0) return undefined;
+  const offset =
+    side === "before"
+      ? boundsEnd(neighbor, axis) + gap - boundsStart(moving, axis)
+      : boundsStart(neighbor, axis) - gap - boundsEnd(moving, axis);
+  return { earlier, later, gap, offset };
 }
 
 function continueSpacing(
@@ -131,27 +151,18 @@ function continueSpacing(
   const { moving, neighbor, axis, side, tolerance } = input;
   const outer = nearestSpacingNeighbor(index, neighbor, axis, side);
   if (!outer) return undefined;
-  const earlier = side === "before" ? outer : neighbor;
-  const later = side === "before" ? neighbor : outer;
-  const gap = boundsStart(later, axis) - boundsEnd(earlier, axis);
-  if (gap <= 0) return undefined;
-  const offset =
-    side === "before"
-      ? boundsEnd(neighbor, axis) + gap - boundsStart(moving, axis)
-      : boundsStart(neighbor, axis) - gap - boundsEnd(moving, axis);
-  if (Math.abs(offset) > tolerance) return undefined;
+  const metrics = resolveContinueOffset({ moving, neighbor, outer, axis, side });
+  if (!metrics || Math.abs(metrics.offset) > tolerance) return undefined;
+  const { earlier, later, gap, offset } = metrics;
   const moved = translateCanvasBounds(moving, axis === "x" ? { x: offset, y: 0 } : { x: 0, y: offset });
   const span = overlapSpan([earlier, later, moved], axis);
   if (!span) return undefined;
+  const movedFrom = side === "before" ? boundsEnd(neighbor, axis) : boundsEnd(moved, axis);
+  const movedTo = side === "before" ? boundsStart(moved, axis) : boundsStart(neighbor, axis);
   const guides: CanvasSnapGuide[] = [
     spacingGuide(boundsEnd(earlier, axis), boundsStart(later, axis), span, axis),
-    spacingGuide(
-      side === "before" ? boundsEnd(neighbor, axis) : boundsEnd(moved, axis),
-      side === "before" ? boundsStart(moved, axis) : boundsStart(neighbor, axis),
-      span,
-      axis,
-    ),
+    spacingGuide(movedFrom, movedTo, span, axis),
   ];
-  extendSpacingChain(outer, gap, axis, side, index, guides);
+  extendSpacingChain({ anchor: outer, gap, axis, side, index, guides });
   return { kind: "spacing", offset, guides, anchors: [] };
 }

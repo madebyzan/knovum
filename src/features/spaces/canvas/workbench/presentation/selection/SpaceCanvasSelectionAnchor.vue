@@ -52,28 +52,25 @@ function hasMeasurableAnchor(viewport: CanvasViewport | undefined): boolean {
   );
 }
 
+function hideToolbar(el: HTMLElement) {
+  el.style.visibility = "hidden";
+  delete el.dataset.side;
+}
+
+function projectSelectionRect(bounds: CanvasRect, viewport: CanvasViewport | undefined): SurfaceRect {
+  const endPoint = { x: bounds.x + bounds.width, y: bounds.y + bounds.height };
+  const start = viewport ? screenPointFromCanvas(bounds, viewport) : props.canvasToViewportPoint(bounds);
+  const end = viewport ? screenPointFromCanvas(endPoint, viewport) : props.canvasToViewportPoint(endPoint);
+  return { left: start.x, top: start.y, right: end.x, bottom: end.y };
+}
+
 function syncPlacement(viewport: CanvasViewport | undefined) {
   const el = toolbar.value;
   if (!el) return;
-  if (!hasMeasurableAnchor(viewport) || !props.bounds) {
-    el.style.visibility = "hidden";
-    delete el.dataset.side;
-    return;
-  }
-  const start = viewport
-    ? screenPointFromCanvas(props.bounds, viewport)
-    : props.canvasToViewportPoint(props.bounds);
-  const end = viewport
-    ? screenPointFromCanvas(
-        { x: props.bounds.x + props.bounds.width, y: props.bounds.y + props.bounds.height },
-        viewport,
-      )
-    : props.canvasToViewportPoint({
-        x: props.bounds.x + props.bounds.width,
-        y: props.bounds.y + props.bounds.height,
-      });
+  const bounds = props.bounds;
+  if (!hasMeasurableAnchor(viewport) || !bounds) return hideToolbar(el);
   const placed = placeSelectionSurface({
-    selection: { left: start.x, top: start.y, right: end.x, bottom: end.y },
+    selection: projectSelectionRect(bounds, viewport),
     reserved: props.reserved,
     viewport: { width: hostSize.width.value, height: hostSize.height.value },
     insets: props.safeArea,
@@ -86,11 +83,7 @@ function syncPlacement(viewport: CanvasViewport | undefined) {
     lockSide: transientOpen.value,
     ...(previousSide ? { previousSide } : {}),
   });
-  if (!placed) {
-    el.style.visibility = "hidden";
-    delete el.dataset.side;
-    return;
-  }
+  if (!placed) return hideToolbar(el);
   previousSide = placed.side;
   el.style.visibility = "visible";
   el.style.transform = `translate3d(${Math.round(placed.left)}px, ${Math.round(placed.top)}px, 0)`;

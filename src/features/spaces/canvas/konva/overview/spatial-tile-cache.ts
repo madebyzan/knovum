@@ -10,46 +10,18 @@ import {
   type OverviewTileNode,
   type TileOverviewBucket,
 } from "./spatial-tile-buckets";
-import { prepareScratchLayer, rasterizeOverviewTile, resolveTilePixelEdge } from "./spatial-tile-rasterizer";
+import {
+  prepareScratchLayer,
+  rasterizeOverviewTile,
+  releaseCachedTile,
+  resolveTilePixelEdge,
+  tileCoordKey,
+  type CachedTile,
+  type CreateTileInput,
+  type TileOverviewSyncOutcome,
+} from "./spatial-tile-rasterizer";
 
 const MAX_CACHED_TILES = 36;
-
-interface TileOverviewSyncOutcome {
-  images: readonly Konva.Image[];
-  /** True when `maxBakes` deferred one or more new/dirty tiles to a subsequent animation frame. */
-  pendingBakes: boolean;
-}
-
-interface CachedTile {
-  key: string;
-  scope: string;
-  coordKey: string;
-  tileX: number;
-  tileY: number;
-  zoomBucket: number;
-  pixelEdge: number;
-  signature: string;
-  canvas: HTMLCanvasElement;
-  konvaImage: Konva.Image;
-}
-
-interface CreateTileInput {
-  bucket: TileOverviewBucket;
-  palette: CanvasPalette;
-  zoomBucket: number;
-  pixelEdge: number;
-  signature: string;
-}
-
-function coordKeyOf(scope: string, tileX: number, tileY: number): string {
-  return scope ? `${scope}:${tileX}:${tileY}` : `${tileX}:${tileY}`;
-}
-
-function releaseTile(tile: CachedTile) {
-  tile.konvaImage.destroy();
-  tile.canvas.width = 0;
-  tile.canvas.height = 0;
-}
 
 /**
  * Spatial world-space tile cache for large overview layers (hundreds to 10,000+ nodes).
@@ -111,13 +83,13 @@ export class SpatialOverviewTileCache {
   clearCurrentScope() {
     for (const [key, tile] of this.tiles) {
       if (tile.scope !== this.scope) continue;
-      releaseTile(tile);
+      releaseCachedTile(tile);
       this.tiles.delete(key);
     }
   }
 
   clear() {
-    for (const tile of this.tiles.values()) releaseTile(tile);
+    for (const tile of this.tiles.values()) releaseCachedTile(tile);
     this.tiles.clear();
     if (this.scratchLayer) {
       const nativeCanvas = this.scratchLayer.getNativeCanvasElement();
@@ -151,7 +123,7 @@ export class SpatialOverviewTileCache {
     fallbackKeys: Set<string>,
     orderedResult: Map<string, Konva.Image>,
   ) {
-    const fallback = this.findStaleZoomFallback(coordKeyOf(this.scope, bucket.tileX, bucket.tileY));
+    const fallback = this.findStaleZoomFallback(tileCoordKey(this.scope, bucket.tileX, bucket.tileY));
     if (!fallback) return;
     fallbackKeys.add(fallback.key);
     orderedResult.set(key, fallback.konvaImage);
@@ -191,9 +163,7 @@ export class SpatialOverviewTileCache {
         canvas: item.tile.canvas,
         scratchLayer,
         bucket: item.bucket,
-        palette: context.palette,
-        zoomBucket: context.zoomBucket,
-        pixelEdge: context.pixelEdge,
+        ...context,
       });
       if (baked) {
         item.tile.pixelEdge = context.pixelEdge;
@@ -216,7 +186,6 @@ export class SpatialOverviewTileCache {
     const activeKeys = new Set(buckets.keys());
     const fallbackKeys = new Set<string>();
     const { uncreated, dirtyExisting, orderedResult } = this.classifyBuckets(buckets, pixelEdge);
-
     const budget = { used: 0, max: maxBakes, pending: false };
     for (const item of uncreated) {
       const created =
@@ -238,11 +207,9 @@ export class SpatialOverviewTileCache {
       orderedResult.set(item.key, created.konvaImage);
       budget.used += 1;
     }
-
     this.rebakeDirtyTiles(dirtyExisting, budget, { palette, zoomBucket, pixelEdge });
     const protectedKeys = fallbackKeys.size ? new Set([...activeKeys, ...fallbackKeys]) : activeKeys;
     this.evictOverflow(protectedKeys);
-
     const activeImages: Konva.Image[] = [];
     for (const key of buckets.keys()) {
       const image = orderedResult.get(key);
@@ -272,7 +239,7 @@ export class SpatialOverviewTileCache {
     return {
       key,
       scope: this.scope,
-      coordKey: coordKeyOf(this.scope, bucket.tileX, bucket.tileY),
+      coordKey: tileCoordKey(this.scope, bucket.tileX, bucket.tileY),
       tileX: bucket.tileX,
       tileY: bucket.tileY,
       zoomBucket,
@@ -287,7 +254,7 @@ export class SpatialOverviewTileCache {
     for (const [key, tile] of this.tiles) {
       if (this.tiles.size <= MAX_CACHED_TILES) break;
       if (activeKeys.has(key)) continue;
-      releaseTile(tile);
+      releaseCachedTile(tile);
       this.tiles.delete(key);
     }
   }

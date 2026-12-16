@@ -61,6 +61,24 @@ export function createTranslationSnapSession(
     return lock ?? { kind: "alignment" as const, position: proposed[axis], guides: [], anchors: [] };
   }
 
+  function refreshLockedAxis(placed: CanvasBounds, axis: Axis) {
+    const lock = lockByAxis[axis];
+    if (!lock) return;
+    const refreshed =
+      lock.kind === "alignment"
+        ? refreshAlignmentSnap(placed, index, axis)
+        : spacingSnap(placed, index, axis, 1e-4);
+    if (lock.kind === "spacing" && !refreshed) {
+      delete lockByAxis[axis];
+      return;
+    }
+    lock.guides = refreshed?.guides ?? [];
+    lock.anchors = refreshed?.anchors ?? [];
+  }
+
+  const axisGuides = (axis: Axis) => lockByAxis[axis]?.guides ?? [];
+  const axisAnchors = (axis: Axis) => lockByAxis[axis]?.anchors ?? [];
+
   const snap = (proposed: { x: number; y: number }, zoom: number): TranslationSnapResult => {
     const moving = translateCanvasBounds(original, proposed);
     const x = resolve(moving, proposed, "x", zoom);
@@ -68,25 +86,13 @@ export function createTranslationSnapSession(
     const placed = translateCanvasBounds(original, { x: x.position, y: y.position });
     // Recompute locked guides & intersection anchors from `placed` using only the locked snap kind,
     // keeping alignment spans & `×` markers attached to the moving card without double-scanning.
-    for (const axis of ["x", "y"] as const) {
-      const lock = lockByAxis[axis];
-      if (!lock) continue;
-      const refreshed =
-        lock.kind === "alignment"
-          ? refreshAlignmentSnap(placed, index, axis)
-          : spacingSnap(placed, index, axis, 1e-4);
-      if (lock.kind === "spacing" && !refreshed) {
-        delete lockByAxis[axis];
-        continue;
-      }
-      lock.guides = refreshed?.guides ?? [];
-      lock.anchors = refreshed?.anchors ?? [];
-    }
+    refreshLockedAxis(placed, "x");
+    refreshLockedAxis(placed, "y");
     return {
       x: x.position,
       y: y.position,
-      guides: [...(lockByAxis.x?.guides ?? []), ...(lockByAxis.y?.guides ?? [])],
-      anchors: [...(lockByAxis.x?.anchors ?? []), ...(lockByAxis.y?.anchors ?? [])],
+      guides: [...axisGuides("x"), ...axisGuides("y")],
+      anchors: [...axisAnchors("x"), ...axisAnchors("y")],
     };
   };
 

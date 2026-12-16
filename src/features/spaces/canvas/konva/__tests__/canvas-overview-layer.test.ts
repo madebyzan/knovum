@@ -1,6 +1,6 @@
 import Konva from "konva";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
-import { effectScope, nextTick, shallowRef } from "vue";
+import { effectScope, nextTick, shallowRef, type ShallowRef } from "vue";
 
 import { createSpaceNotePayload, createSpaceTextPayload } from "../../../model/tiptap-content";
 import { createSpaceNode } from "../../core/node";
@@ -60,13 +60,20 @@ function notes(...nodeIds: string[]): readonly CanvasSceneNode[] {
   }).nodes;
 }
 
-function drawOverview(
-  initial: readonly CanvasSceneNode[],
-  zoom = 0.2,
-  focusNodeIds = shallowRef<ReadonlySet<string>>(new Set()),
-  selectedNodeIds = shallowRef<ReadonlySet<string>>(new Set()),
-  dragChannel?: CanvasDragChannel,
-) {
+interface DrawOverviewOptions {
+  zoom?: number;
+  focusNodeIds?: ShallowRef<ReadonlySet<string>>;
+  selectedNodeIds?: ShallowRef<ReadonlySet<string>>;
+  dragChannel?: CanvasDragChannel;
+}
+
+function drawOverview(initial: readonly CanvasSceneNode[], options: DrawOverviewOptions = {}) {
+  const {
+    zoom = 0.2,
+    focusNodeIds = shallowRef<ReadonlySet<string>>(new Set()),
+    selectedNodeIds = shallowRef<ReadonlySet<string>>(new Set()),
+    dragChannel,
+  } = options;
   const layer = new Konva.Layer();
   const dragLayer = dragChannel ? new Konva.Layer() : undefined;
   const nodes = shallowRef<readonly CanvasSceneNode[]>(initial);
@@ -195,13 +202,7 @@ it("dims unfocused overview groups without rebuilding their drawings", async () 
 
 it("lifts dragged overview nodes atomically onto dragLayer on frame 1 and translates in O(1)", async () => {
   const dragChannel = createCanvasDragChannel();
-  const { layer, dragLayer } = drawOverview(
-    notes("first", "second"),
-    0.2,
-    shallowRef<ReadonlySet<string>>(new Set()),
-    shallowRef<ReadonlySet<string>>(new Set()),
-    dragChannel,
-  );
+  const { layer, dragLayer } = drawOverview(notes("first", "second"), { zoom: 0.2, dragChannel });
   await nextTick();
   expect(layer.getChildren()).toHaveLength(2);
   expect(dragLayer!.getChildren()).toHaveLength(0);
