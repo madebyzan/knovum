@@ -1,7 +1,8 @@
 import { WORKSPACE_MEMORY_POLICY } from "../../../session/workspace-memory-policy";
 
-/** Pause intermediate page renders while the user is actively flick-scrolling a large PDF. */
+/** Pause intermediate page renders only while the user is fast-flicking a large PDF (>1200 px/s). */
 const SCROLL_IDLE_RENDER_DELAY_MS = 110;
+const FAST_SCROLL_VELOCITY_PX_PER_SEC = 1200;
 /** RenderingStates.RUNNING in pdf.js */
 const PDF_RENDERING_RUNNING = 2;
 /** RenderingStates.FINISHED in pdf.js */
@@ -57,7 +58,7 @@ function reclaimOffscreenPageView(
 }
 
 /**
- * Coordinates scroll-idle rendering gating, active-tab render cancellation, and offscreen page
+ * Coordinates fast-flick rendering gating, active-tab render cancellation, and offscreen page
  * canvas reclamation using `PDFViewer`'s public page-view API.
  */
 export function createPdfRenderScheduler(
@@ -66,17 +67,23 @@ export function createPdfRenderScheduler(
   initialActive: boolean,
 ) {
   let active = initialActive;
-  let scrolling = false;
+  let fastScrolling = false;
   let disposed = false;
+  let lastScrollTop = container.scrollTop;
+  let lastScrollTime = 0;
   let scrollIdleTimer: ReturnType<typeof setTimeout> | undefined;
   let cancelIdlePageCleanup: (() => void) | undefined;
 
   const renderingQueue = viewer.renderingQueue;
-  if (renderingQueue && typeof renderingQueue.renderHighestPriority === "function") {
-    const baseRenderHighestPriority = renderingQueue.renderHighestPriority.bind(renderingQueue);
+  const originalRenderHighestPriority =
+    renderingQueue && typeof renderingQueue.renderHighestPriority === "function"
+      ? renderingQueue.renderHighestPriority
+      : undefined;
+  if (renderingQueue && originalRenderHighestPriority) {
+    const boundRenderHighestPriority = originalRenderHighestPriority.bind(renderingQueue);
     renderingQueue.renderHighestPriority = (currentlyVisiblePages?: unknown) => {
-      if (disposed || !active || scrolling) return false;
-      return baseRenderHighestPriority(currentlyVisiblePages);
+      if (disposed || !active || fastScrolling) return false;
+      return boundRenderHighestPriority(currentlyVisiblePages);
     };
   }
 
@@ -115,13 +122,22 @@ export function createPdfRenderScheduler(
 
   function handleContainerScroll() {
     if (disposed || !active) return;
-    scrolling = true;
+    const now = performance.now();
+    const top = container.scrollTop;
+    const dt = now - lastScrollTime;
+    const velocity = dt > 0 && dt < 250 ? (Math.abs(top - lastScrollTop) / dt) * 1000 : 0;
+    lastScrollTop = top;
+    lastScrollTime = now;
+    if (velocity >= FAST_SCROLL_VELOCITY_PX_PER_SEC) {
+      fastScrolling = true;
+    }
     clearScrollTimer();
     scrollIdleTimer = setTimeout(() => {
       scrollIdleTimer = undefined;
-      scrolling = false;
+      const wasFastScrolling = fastScrolling;
+      fastScrolling = false;
       cleanupDistantPages(viewer.currentPageNumber || 1);
-      resumeRendering();
+      if (wasFastScrolling) resumeRendering();
     }, SCROLL_IDLE_RENDER_DELAY_MS);
   }
 
@@ -132,7 +148,7 @@ export function createPdfRenderScheduler(
       active = nextActive;
       if (!nextActive) {
         clearScrollTimer();
-        scrolling = false;
+        fastScrolling = false;
         cancelPendingPageRenders();
         // Keep only current page ±1 warm for instant switch-back; free all other canvases immediately.
         cleanupDistantPages(viewer.currentPageNumber || 1, 1);
@@ -144,7 +160,7 @@ export function createPdfRenderScheduler(
       cancelIdlePageCleanup?.();
       cancelIdlePageCleanup = scheduleIdle(() => {
         cancelIdlePageCleanup = undefined;
-        if (!disposed && active && !scrolling) cleanupDistantPages(pageNumber);
+        if (!disposed && active && !fastScrolling) cleanupDistantPages(pageNumber);
       });
     },
     dispose() {
@@ -152,6 +168,9 @@ export function createPdfRenderScheduler(
       active = false;
       clearScrollTimer();
       container.removeEventListener("scroll", handleContainerScroll);
+      if (renderingQueue && originalRenderHighestPriority) {
+        renderingQueue.renderHighestPriority = originalRenderHighestPriority;
+      }
       cancelPendingPageRenders();
       cancelIdlePageCleanup?.();
       cancelIdlePageCleanup = undefined;

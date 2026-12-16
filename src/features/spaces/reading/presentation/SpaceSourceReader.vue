@@ -71,8 +71,10 @@ const reader = useSourceReaderState({
 });
 
 const { surfaceMounted } = useReaderSurfaceSuspension({
-  active: () => props.active,
-  onBeforeSuspend: () => reader.captureViewState(),
+  active: () => isCanvasHost || props.active,
+  onBeforeSuspend: () => {
+    if (!isCanvasHost) reader.captureViewState();
+  },
 });
 
 const isSplitWide = computed(
@@ -176,7 +178,7 @@ const interactions = useReaderPrimaryInteractions({
                   reader.sourceNode.value &&
                   reader.readerKind.value &&
                   reader.readMounted.value &&
-                  (isCanvasHost || surfaceMounted)
+                  surfaceMounted
                 "
                 :key="`${reader.store.activeSpaceId ?? ''}:${reader.sourceNode.value.id}`"
                 :node="reader.sourceNode.value"

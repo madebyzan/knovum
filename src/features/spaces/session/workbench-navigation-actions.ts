@@ -142,8 +142,11 @@ export async function enterWorkbenchTab(
     onActivated?.();
     return true;
   }
-  const samePendingSpace = context.runtime.pendingSpaceId === tab.spaceId && context.loading.value;
-  if (samePendingSpace) return false;
+  const samePendingTab =
+    context.runtime.pendingSpaceId === tab.spaceId &&
+    context.loading.value &&
+    context.activeTabId.value === tab.id;
+  if (samePendingTab) return false;
   const needsSession = tab.spaceId !== context.activeSpaceId.value;
   clearDeferredRefresh(context);
   const switchPlan = needsSession ? prepareSpaceSessionSwitch(context, tab.spaceId) : undefined;

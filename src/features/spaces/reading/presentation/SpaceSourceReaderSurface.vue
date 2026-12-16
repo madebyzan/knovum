@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isEqual } from "es-toolkit";
 import {
   computed,
   inject,
@@ -73,25 +74,58 @@ function detachParentBridge() {
 
 attachParentBridge();
 
+const emit = defineEmits<{
+  pdfPageChange: [page: number];
+  surfaceSelection: [state: SurfaceSelectionState | undefined];
+}>();
+
+const pdfPath = computed(() => pdfDocumentPath(props.node.data));
+const pdfTargetPage = computed(() =>
+  props.locator?.location.kind === "pdf" ? props.locator.location.page : undefined,
+);
+const isSpreadsheet = computed(() => isSpreadsheetPayload(props.node.data));
+const fileReadingCitations = useReadingCitations(() =>
+  props.node.data.kind === "file" ? props.node : undefined,
+);
+
+const surfaceKey = computed<ReadingSurfaceKey>(() =>
+  resolveReadingSurfaceKey(props.kind, props.node.data.kind, {
+    hasPdfPath: Boolean(pdfPath.value),
+    isSpreadsheet: isSpreadsheet.value,
+  }),
+);
+
 /**
  * WebKit resets `scrollTop`/`scrollLeft` to 0 whenever Vue `<KeepAlive>` detaches a subtree from
- * the DOM. Snapshot all non-zero scrollable descendants before deactivation and restore on reactivation.
+ * the DOM. Snapshot non-zero scrollable containers via bounded container traversal (skipping
+ * heavy text/annotation/SVG subtrees and PDF surfaces, which manage their own viewport scroll).
  */
+const MAX_SCROLL_SCAN_DEPTH = 6;
+const SKIP_SCROLL_SCAN_TAGS = new Set(["SVG", "CANVAS", "IMG", "VIDEO", "AUDIO", "SPAN", "P", "A", "CODE"]);
 let savedScrollPositions: Array<{ el: HTMLElement; top: number; left: number }> = [];
 let restoreScrollFrame: number | undefined;
 
 function captureDescendantScrolls() {
+  if (surfaceKey.value === "pdf") {
+    savedScrollPositions = [];
+    return;
+  }
   const root = surfaceRoot.value;
   if (!root) return;
   const snapshots: Array<{ el: HTMLElement; top: number; left: number }> = [];
-  if (root.scrollTop > 0 || root.scrollLeft > 0) {
-    snapshots.push({ el: root, top: root.scrollTop, left: root.scrollLeft });
-  }
-  root.querySelectorAll<HTMLElement>("*").forEach((el) => {
+  const stack: Array<{ el: HTMLElement; depth: number }> = [{ el: root, depth: 0 }];
+  while (stack.length > 0) {
+    const { el, depth } = stack.pop()!;
     if (el.scrollTop > 0 || el.scrollLeft > 0) {
       snapshots.push({ el, top: el.scrollTop, left: el.scrollLeft });
     }
-  });
+    if (depth >= MAX_SCROLL_SCAN_DEPTH) continue;
+    for (let child = el.firstElementChild; child; child = child.nextElementSibling) {
+      if (!(child instanceof HTMLElement)) continue;
+      if (SKIP_SCROLL_SCAN_TAGS.has(child.tagName)) continue;
+      stack.push({ el: child, depth: depth + 1 });
+    }
+  }
   savedScrollPositions = snapshots;
 }
 
@@ -134,7 +168,7 @@ onDeactivated(() => {
 onActivated(() => {
   attachParentBridge();
   surfaceActivated.value = true;
-  if (props.locateNonce === deactivatedLocateNonce && props.viewState === deactivatedViewState) {
+  if (props.locateNonce === deactivatedLocateNonce && isEqual(props.viewState, deactivatedViewState)) {
     restoreDescendantScrolls();
   }
 });
@@ -152,27 +186,6 @@ const parentVisible = inject(overlayScopeVisibleKey, undefined);
 provide(
   overlayScopeVisibleKey,
   computed(() => (parentVisible?.value ?? true) && props.visible && surfaceActivated.value),
-);
-
-const emit = defineEmits<{
-  pdfPageChange: [page: number];
-  surfaceSelection: [state: SurfaceSelectionState | undefined];
-}>();
-
-const pdfPath = computed(() => pdfDocumentPath(props.node.data));
-const pdfTargetPage = computed(() =>
-  props.locator?.location.kind === "pdf" ? props.locator.location.page : undefined,
-);
-const isSpreadsheet = computed(() => isSpreadsheetPayload(props.node.data));
-const fileReadingCitations = useReadingCitations(() =>
-  props.node.data.kind === "file" ? props.node : undefined,
-);
-
-const surfaceKey = computed<ReadingSurfaceKey>(() =>
-  resolveReadingSurfaceKey(props.kind, props.node.data.kind, {
-    hasPdfPath: Boolean(pdfPath.value),
-    isSpreadsheet: isSpreadsheet.value,
-  }),
 );
 
 const surfaceComponent = computed(() => READING_SURFACE_COMPONENTS[surfaceKey.value]);

@@ -35,7 +35,7 @@ pub(crate) enum SpaceSessionProjectionOutcome {
 pub(crate) async fn compute_session_revision(
     tx: &mut Transaction<'_, Sqlite>,
     space_id: &str,
-) -> Result<Option<(String, Option<canvas_view_state::CanvasViewState>)>, String> {
+) -> Result<Option<String>, String> {
     let edit_revision: Option<i64> =
         sqlx::query_scalar("SELECT revision FROM spaces_edit_state WHERE space_id = $1")
             .bind(space_id)
@@ -69,15 +69,12 @@ pub(crate) async fn compute_session_revision(
     .fetch_one(&mut **tx)
     .await
     .map_err(db::sql_error)?;
-    let view = canvas_view_state::load_with_executor(&mut **tx, space_id).await?;
-    let view_key = view.map_or_else(
-        || "none".to_owned(),
-        canvas_view_state::CanvasViewState::revision_key,
-    );
+    // Deliberately exclude ephemeral `canvas_view_state` from `session_revision` so panning/zooming
+    // never busts background revalidation or overwrites a live viewport with a stale DB snapshot.
     let revision = format!(
-        "v2:{edit_revision}:{node_count}:{node_max}:{node_sum}:{node_bytes}:{scene_count}:{scene_max}:{scene_sum}:{scene_bytes}:{rel_count}:{rel_max}:{rel_sum}:{rel_bytes}:{view_key}"
+        "v3:{edit_revision}:{node_count}:{node_max}:{node_sum}:{node_bytes}:{scene_count}:{scene_max}:{scene_sum}:{scene_bytes}:{rel_count}:{rel_max}:{rel_sum}:{rel_bytes}"
     );
-    Ok(Some((revision, view)))
+    Ok(Some(revision))
 }
 
 pub(crate) async fn load_session_projection_in_transaction(
@@ -85,9 +82,7 @@ pub(crate) async fn load_session_projection_in_transaction(
     space_id: &str,
     known_revision: Option<&str>,
 ) -> Result<SpaceSessionProjectionOutcome, String> {
-    let Some((session_revision, canvas_view_state)) =
-        compute_session_revision(tx, space_id).await?
-    else {
+    let Some(session_revision) = compute_session_revision(tx, space_id).await? else {
         let _ = structure::repository::load_in_transaction(tx, space_id).await?;
         return Err(format!("Space edit state is unavailable: {space_id}"));
     };
@@ -99,6 +94,7 @@ pub(crate) async fn load_session_projection_in_transaction(
     let nodes = nodes::list_in_transaction(tx, space_id).await?;
     let scenes = scenes::list_in_transaction(tx, space_id).await?;
     let relations = relations::list_in_transaction(tx, space_id).await?;
+    let canvas_view_state = canvas_view_state::load_with_executor(&mut **tx, space_id).await?;
     Ok(SpaceSessionProjectionOutcome::Loaded {
         projection: SpaceSessionProjection {
             nodes,
@@ -122,6 +118,7 @@ pub(crate) async fn load_space_session_projection<R: Runtime>(
     space_id: String,
     known_revision: Option<String>,
 ) -> Result<SpaceSessionProjectionOutcome, AppError> {
+    canvas_view_state::validate_space_id(&space_id)?;
     let pool = db::pool(&app).await?;
     let mut tx = pool.begin().await.map_err(db::sql_error)?;
     let outcome =

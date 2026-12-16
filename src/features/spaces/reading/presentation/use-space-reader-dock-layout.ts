@@ -60,25 +60,13 @@ export function useSpaceReaderDockLayout(options: SpaceReaderDockLayoutOptions) 
   const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
   const referenceActive = computed(() => readerActive.value && Boolean(store.referenceTarget));
   const readerMinWidth = computed(() =>
-    readerFocused.value
-      ? 100
-      : referenceActive.value
-        ? SOURCE_READER_SPLIT_WIDTH_MIN
-        : SOURCE_READER_WIDTH_MIN,
+    readerFocused.value ? 100 : referenceActive.value ? SOURCE_READER_SPLIT_WIDTH_MIN : SOURCE_READER_WIDTH_MIN,
   );
   const readerMaxWidth = computed(() =>
-    readerFocused.value
-      ? 100
-      : referenceActive.value
-        ? SOURCE_READER_SPLIT_WIDTH_MAX
-        : SOURCE_READER_WIDTH_MAX,
+    readerFocused.value ? 100 : referenceActive.value ? SOURCE_READER_SPLIT_WIDTH_MAX : SOURCE_READER_WIDTH_MAX,
   );
   const readerTargetWidth = computed(() =>
-    readerFocused.value
-      ? 100
-      : referenceActive.value
-        ? Math.max(store.readerWidth, store.splitReaderWidth)
-        : store.readerWidth,
+    readerFocused.value ? 100 : referenceActive.value ? store.splitReaderWidth : store.readerWidth,
   );
   const canSplitReference = computed(
     () =>
@@ -87,25 +75,37 @@ export function useSpaceReaderDockLayout(options: SpaceReaderDockLayoutOptions) 
   );
 
   const suppressReaderTransition = shallowRef(false);
-  let restoreTransitionFrame: number | undefined;
+  let restoreTransitionFrameA: number | undefined;
+  let restoreTransitionFrameB: number | undefined;
+
+  function cancelTransitionRestore() {
+    if (restoreTransitionFrameA !== undefined) {
+      cancelAnimationFrame(restoreTransitionFrameA);
+      restoreTransitionFrameA = undefined;
+    }
+    if (restoreTransitionFrameB !== undefined) {
+      cancelAnimationFrame(restoreTransitionFrameB);
+      restoreTransitionFrameB = undefined;
+    }
+  }
+
   watch(
-    [() => store.activeSpaceId, () => store.workbench.canvas],
+    [() => store.activeSpaceId, () => store.workbench.canvas, () => Boolean(toValue(options.workspaceVisible))],
     () => {
       suppressReaderTransition.value = true;
-      if (restoreTransitionFrame !== undefined) cancelAnimationFrame(restoreTransitionFrame);
-      restoreTransitionFrame = requestAnimationFrame(() => {
-        restoreTransitionFrame = undefined;
-        suppressReaderTransition.value = false;
+      cancelTransitionRestore();
+      // Double-rAF guarantees WebKit commits one painted frame with transitions disabled before re-enabling.
+      restoreTransitionFrameA = requestAnimationFrame(() => {
+        restoreTransitionFrameA = undefined;
+        restoreTransitionFrameB = requestAnimationFrame(() => {
+          restoreTransitionFrameB = undefined;
+          suppressReaderTransition.value = false;
+        });
       });
     },
     { flush: "sync" },
   );
-  onScopeDispose(() => {
-    if (restoreTransitionFrame !== undefined) {
-      cancelAnimationFrame(restoreTransitionFrame);
-      restoreTransitionFrame = undefined;
-    }
-  });
+  onScopeDispose(cancelTransitionRestore);
 
   function handleReaderResize(size: number) {
     if (readerFocused.value) return;
@@ -121,13 +121,12 @@ export function useSpaceReaderDockLayout(options: SpaceReaderDockLayoutOptions) 
       !store.loading &&
       store.surface.kind !== "library",
   );
-  const canvasLeftInsetPx = computed(() =>
-    readerActive.value && !readerFocused.value ? readerInsetPx.value : 0,
-  );
+  const canvasLeftInsetPx = computed(() => (readerActive.value && !readerFocused.value ? readerInsetPx.value : 0));
   const canvasClipStyle = computed(() => {
+    if (suppressReaderTransition.value || layoutAnimating?.value) return undefined;
     const inset = canvasLeftInsetPx.value;
     if (inset <= 24) return undefined;
-    return { clipPath: `inset(0 0 0 ${inset - 24}px)` };
+    return { clipPath: `inset(0 0 0 calc(var(--workspace-leading-edge, 0px) + ${inset - 24}px))` };
   });
 
   return {

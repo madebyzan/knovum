@@ -73,9 +73,7 @@ const lifecycle = usePdfReaderLifecycle({
   },
 });
 
-const showLoadingSkeleton = computed(
-  () => !lifecycle.failure.value && !firstPageReady.value && lifecycle.pageCount.value === 0,
-);
+const showLoadingSkeleton = computed(() => !lifecycle.failure.value && !firstPageReady.value);
 
 watch(
   () => props.path,

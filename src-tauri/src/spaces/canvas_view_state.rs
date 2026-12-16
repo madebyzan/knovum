@@ -26,17 +26,6 @@ pub(crate) struct SaveCanvasViewStateRequest {
     view: CanvasViewState,
 }
 
-impl CanvasViewState {
-    pub(crate) fn revision_key(self) -> String {
-        format!(
-            "{}:{}:{}",
-            self.x.to_bits(),
-            self.y.to_bits(),
-            self.zoom.to_bits()
-        )
-    }
-}
-
 pub(crate) async fn load_with_executor<'e, E>(
     executor: E,
     space_id: &str,
@@ -102,7 +91,7 @@ pub(crate) async fn save_canvas_view_state<R: Runtime>(
     Ok(())
 }
 
-fn validate_space_id(space_id: &str) -> Result<(), String> {
+pub(crate) fn validate_space_id(space_id: &str) -> Result<(), String> {
     if space_id.is_empty() || space_id.encode_utf16().count() > 128 {
         return Err("Space ID must contain 1 to 128 characters".into());
     }

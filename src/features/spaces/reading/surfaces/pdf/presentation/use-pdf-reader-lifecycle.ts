@@ -1,3 +1,4 @@
+import { isEqual } from "es-toolkit";
 import {
   onActivated,
   onBeforeUnmount,
@@ -171,7 +172,16 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   let deactivatedScrollTop: number | undefined;
   let deactivatedLocateNonce: number | undefined;
   let deactivatedViewState: PdfReaderViewState | undefined;
+  let restoreScrollFrame: number | undefined;
+
+  function cancelRestoreScrollFrame() {
+    if (restoreScrollFrame === undefined) return;
+    cancelAnimationFrame(restoreScrollFrame);
+    restoreScrollFrame = undefined;
+  }
+
   onDeactivated(() => {
+    cancelRestoreScrollFrame();
     const containerEl = toValue(options.container);
     deactivatedScrollTop = containerEl ? containerEl.scrollTop : undefined;
     deactivatedLocateNonce = options.getLocateNonce?.();
@@ -182,9 +192,15 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     const containerEl = toValue(options.container);
     const targetUnchanged =
       options.getLocateNonce?.() === deactivatedLocateNonce &&
-      options.getViewState?.() === deactivatedViewState;
+      isEqual(options.getViewState?.(), deactivatedViewState);
     if (targetUnchanged && containerEl && deactivatedScrollTop !== undefined && deactivatedScrollTop > 0) {
-      containerEl.scrollTop = deactivatedScrollTop;
+      const targetScrollTop = deactivatedScrollTop;
+      containerEl.scrollTop = targetScrollTop;
+      cancelRestoreScrollFrame();
+      restoreScrollFrame = requestAnimationFrame(() => {
+        restoreScrollFrame = undefined;
+        if (containerEl.isConnected) containerEl.scrollTop = targetScrollTop;
+      });
     }
     if (options.getActive?.() ?? true) session.value?.setActive(true);
   });
@@ -217,7 +233,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
         session.value.navigate(page, passage);
         return;
       }
-      if (viewState && viewState !== previousViewState && locateChanged) {
+      if (viewState && !isEqual(viewState, previousViewState) && locateChanged) {
         session.value.restoreViewState(viewState);
         spreadMode.value = viewState.spreadMode ?? spreadMode.value;
         return;
@@ -227,6 +243,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   );
 
   onBeforeUnmount(() => {
+    cancelRestoreScrollFrame();
     activeToken += 1;
     void closeSession();
   });
