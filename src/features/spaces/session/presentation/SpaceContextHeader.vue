@@ -32,7 +32,7 @@ const activeSpaceTitle = computed(() => spaceStore.activeSpace?.title || t("spac
     :class="[
       expanded ? 'border-stroke-divider/70' : 'border-stroke-divider',
       expanded && !leftSidebarPinned
-        ? 'pl-[calc(var(--knovum-titlebar-navigation-padding-start)+6.5rem)]'
+        ? 'pl-[calc(var(--knovum-titlebar-navigation-padding-start)+6rem)]'
         : 'pl-2.5',
     ]"
   >

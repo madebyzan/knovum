@@ -37,10 +37,10 @@ function handlePointerLeave() {
       aria-controls="spaces-sidebar"
       :aria-expanded="sidebarPinned"
       shortcut="$mod+B"
-      size="md"
+      size="sm"
       @click="emit('toggle-sidebar')"
     >
-      <UiPanelToggleIcon class="size-4.5" side="left" :open="sidebarPinned" />
+      <UiPanelToggleIcon class="size-4" side="left" :open="sidebarPinned" />
     </UiIconButton>
   </div>
 </template>

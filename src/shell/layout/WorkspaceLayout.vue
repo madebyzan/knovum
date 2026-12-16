@@ -274,6 +274,12 @@ const trailingTabsClipStyle = computed(() => {
   return undefined;
 });
 
+const windowControlsStyle = computed(() => {
+  if (!sidebarVisible.value) return undefined;
+  const widthPx = props.sidebarPinned ? Math.max(effectiveLeading.value, 160) : props.sidebarWidth;
+  return { width: `${widthPx}px` };
+});
+
 const leadingSidebarStyle = computed(() => ({
   transform: `translate3d(${props.edges.sidebar - props.sidebarWidth - leadingOvershoot.value.offsetPx}px, 0, 0)`,
   opacity:
@@ -421,7 +427,7 @@ onBeforeUnmount(() => {
             trailingHeaderTransitioning && 'is-trailing-transitioning',
             sidebarPinned
               ? 'pl-2'
-              : 'pl-[calc(var(--knovum-titlebar-navigation-padding-start)+6.5rem)]',
+              : 'pl-[calc(var(--knovum-titlebar-navigation-padding-start)+6rem)]',
           ]"
           :style="trailingTabsClipStyle"
         >
@@ -441,10 +447,10 @@ onBeforeUnmount(() => {
             aria-controls="spaces-right-sidebar"
             :aria-expanded="rightSidebarOpen"
             shortcut="$mod+Shift+B"
-            size="md"
+            size="sm"
             @click="emit('toggle-right-sidebar')"
           >
-            <UiPanelToggleIcon class="size-4.5" side="right" :open="rightSidebarOpen" />
+            <UiPanelToggleIcon class="size-4" side="right" :open="rightSidebarOpen" />
           </UiIconButton>
         </div>
       </header>
@@ -496,7 +502,9 @@ onBeforeUnmount(() => {
       and fullscreen modes — zero icon sliding over traffic lights and zero double-icon ghosting.
     -->
     <div
-      class="workspace-header-controls workspace-window-controls absolute top-0 left-0 z-45 flex h-(--knovum-titlebar-height) items-center gap-1 pr-2 pl-(--knovum-titlebar-navigation-padding-start)"
+      class="workspace-header-controls workspace-window-controls absolute top-0 left-0 z-45 flex h-(--knovum-titlebar-height) items-center pr-2 pl-(--knovum-titlebar-navigation-padding-start)"
+      :class="sidebarVisible ? 'justify-between' : 'gap-1'"
+      :style="windowControlsStyle"
     >
       <WorkspaceNavigationControls
         :sidebar-pinned="sidebarPinned"
