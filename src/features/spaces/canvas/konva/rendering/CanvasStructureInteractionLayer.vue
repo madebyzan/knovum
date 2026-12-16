@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import type Konva from "konva";
 import { computed, onScopeDispose, useTemplateRef, watch } from "vue";
-import { Group as KonvaGroup, Layer as KonvaLayer } from "vue-konva/core";
-import type { VueKonvaRef } from "vue-konva/core";
+import { Group as KonvaGroup, type VueKonvaRef } from "vue-konva/core";
 
 import type { SectionDropPreview } from "../../../structure/section-drop-reparent";
 import type { ProjectedGroup, ProjectedSection } from "../../core/document/structure-scene";
@@ -11,6 +10,7 @@ import type { CanvasDragChannel, CanvasDragTranslation } from "../interaction/dr
 import type { GroupHandleTransform } from "../interaction/group-handle-transform";
 import type { SectionResizeCorner } from "../interaction/structure-gesture-preview";
 import { canvasFocusSectionOpacity } from "../scene/focus-dimming";
+import { KonvaCanvasLayer } from "./canvas-render-layer";
 import CanvasGroupChrome from "./CanvasGroupChrome.vue";
 import CanvasSectionChrome from "./CanvasSectionChrome.vue";
 
@@ -125,7 +125,7 @@ onScopeDispose(() => {
 </script>
 
 <template>
-  <KonvaLayer v-if="sections.length" ref="sectionLayer" :config="SECTION_INTERACTION_LAYER_CONFIG">
+  <KonvaCanvasLayer v-if="sections.length" ref="sectionLayer" :config="SECTION_INTERACTION_LAYER_CONFIG">
     <KonvaGroup
       v-for="section in sections"
       :key="section.section.id"
@@ -147,8 +147,8 @@ onScopeDispose(() => {
         @pointer-down="emit('pointerDown', section.section.id, $event)"
       />
     </KonvaGroup>
-  </KonvaLayer>
-  <KonvaLayer v-if="selectedGroups.length" ref="groupLayer" :config="GROUP_INTERACTION_LAYER_CONFIG">
+  </KonvaCanvasLayer>
+  <KonvaCanvasLayer v-if="selectedGroups.length" ref="groupLayer" :config="GROUP_INTERACTION_LAYER_CONFIG">
     <KonvaGroup
       v-for="group in selectedGroups"
       :key="group.group.id"
@@ -168,5 +168,5 @@ onScopeDispose(() => {
         @transform="emit('transform', $event)"
       />
     </KonvaGroup>
-  </KonvaLayer>
+  </KonvaCanvasLayer>
 </template>

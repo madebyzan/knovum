@@ -114,7 +114,7 @@ async function renderCanvasThumbnail(
       );
     }
     layer.draw();
-    return stage.toBlob({ mimeType: "image/jpeg", quality: 0.86, pixelRatio: 2 });
+    return await stage.toBlob({ mimeType: "image/jpeg", quality: 0.86, pixelRatio: 2 });
   } finally {
     stage.destroy();
     host.remove();

@@ -3,8 +3,9 @@ import { computed, onScopeDispose, toValue, watch, type MaybeRefOrGetter } from 
 
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasDragTranslation } from "../interaction/drag-translation";
-import { buildSceneTileIndex } from "../overview/spatial-tile-buckets";
+import { buildSceneTileIndex, quantizeOverviewTileZoom } from "../overview/spatial-tile-buckets";
 import { SpatialOverviewTileCache } from "../overview/spatial-tile-cache";
+import { showsNodeContent } from "../scene/content-legibility";
 import { createOverviewBitmapRegistry } from "./overview-bitmap-registry";
 import { createOverviewGroupPool, syncOverviewLayerChildren } from "./overview-group-pool";
 import {
@@ -243,7 +244,8 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
         return previews.size === 0 ? 0 : [...previews.entries()];
       },
       () => toValue(options.palette),
-      () => toValue(options.zoom),
+      () => quantizeOverviewTileZoom(toValue(options.zoom)),
+      () => showsNodeContent(toValue(options.zoom)),
       () => toValue(options.focusNodeIds),
       () => (toValue(options.focusNodeIds).size > 0 ? toValue(options.selectedNodeIds) : undefined),
     ],

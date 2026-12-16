@@ -46,14 +46,19 @@ const container = useTemplateRef<HTMLElement>("container");
 const imageElement = useTemplateRef<HTMLImageElement>("imageElement");
 const canvas = useTemplateRef<HTMLCanvasElement>("canvas");
 const size = shallowRef<ImageCanvasSize>({ width: 1, height: 1, pixelRatio: 1 });
-let preferFullAssetAtZoom = zoom.value > 1.25;
+const preferFullAssetAtZoom = shallowRef(zoom.value > 1.25);
+watch(
+  zoom,
+  (nextZoom) => {
+    if (nextZoom > 1.35) preferFullAssetAtZoom.value = true;
+    else if (nextZoom < 1.1) preferFullAssetAtZoom.value = false;
+  },
+  { flush: "sync" },
+);
 const source = computed(() => {
   if (!props.data.sourceRevision) return undefined;
-  if (zoom.value > 1.35) preferFullAssetAtZoom = true;
-  else if (zoom.value < 1.1) preferFullAssetAtZoom = false;
-  const isNative =
-    props.data.assetPath && isBrowserNativeImage(props.data.fileName ?? props.data.assetPath);
-  const usePreview = rendersImageElement.value && Boolean(props.data.previewPath) && !preferFullAssetAtZoom;
+  const isNative = props.data.assetPath && isBrowserNativeImage(props.data.fileName ?? props.data.assetPath);
+  const usePreview = rendersImageElement.value && Boolean(props.data.previewPath) && !preferFullAssetAtZoom.value;
   const candidate = usePreview
     ? props.data.previewPath
     : isNative
@@ -63,21 +68,17 @@ const source = computed(() => {
 });
 const edit = computed(() => session.previewFor(props.id) ?? imageEditOf(props.data));
 const removing = computed(
-  () =>
-    props.interactive && removalSession.active?.nodeId === props.id && removalSession.active.mode === "mask",
+  () => props.interactive && removalSession.active?.nodeId === props.id && removalSession.active.mode === "mask",
 );
 const cropping = computed(
   () => props.interactive && session.active?.nodeId === props.id && session.active.tool === "crop",
 );
 const rendersImageElement = computed(
-  () =>
-    !removing.value &&
-    !cropping.value &&
-    session.active?.nodeId !== props.id &&
-    isIdentityImageEdit(edit.value),
+  () => !removing.value && !cropping.value && session.active?.nodeId !== props.id && isIdentityImageEdit(edit.value),
 );
 const imageElementState = useCanvasImageElement({
   source,
+  revision: () => props.data.sourceRevision,
   enabled: rendersImageElement,
   imgElement: imageElement,
   onLoaded: (width, height) => {
@@ -86,22 +87,21 @@ const imageElementState = useCanvasImageElement({
   onCleared: () => dimensions.clear(props.id),
 });
 const canvasDecodeSource = computed(() => (rendersImageElement.value ? undefined : source.value));
-const {
-  image,
-  naturalSize: canvasNaturalSize,
-  loadState: canvasLoadState,
-} = useCanvasImageSource(canvasDecodeSource, {
-  onReady: (loaded) => {
-    if (props.data.sourceRevision)
-      dimensions.set(props.id, props.data.sourceRevision, loaded.naturalWidth, loaded.naturalHeight);
-    if (!rendersImageElement.value) raster.update();
+const { image, naturalSize: canvasNaturalSize, loadState: canvasLoadState } = useCanvasImageSource(
+  canvasDecodeSource,
+  {
+    onReady: (loaded) => {
+      if (props.data.sourceRevision)
+        dimensions.set(props.id, props.data.sourceRevision, loaded.naturalWidth, loaded.naturalHeight);
+      if (!rendersImageElement.value) raster.update();
+    },
+    onReset: () => {
+      if (!rendersImageElement.value && !source.value) dimensions.clear(props.id);
+      const context = canvas.value?.getContext("2d");
+      if (context && canvas.value) context.clearRect(0, 0, canvas.value.width, canvas.value.height);
+    },
   },
-  onReset: () => {
-    if (!rendersImageElement.value && !source.value) dimensions.clear(props.id);
-    const context = canvas.value?.getContext("2d");
-    if (context && canvas.value) context.clearRect(0, 0, canvas.value.width, canvas.value.height);
-  },
-});
+);
 const naturalSize = computed(() =>
   rendersImageElement.value ? imageElementState.naturalSize.value : canvasNaturalSize.value,
 );
@@ -110,13 +110,7 @@ const loadState = computed<CanvasImageLoadState>(() =>
 );
 const previewEdit = computed<ImageEdit>(() =>
   cropping.value
-    ? {
-        ...edit.value,
-        crop: { x: 0, y: 0, width: 1, height: 1 },
-        rotation: 0,
-        flipHorizontal: false,
-        flipVertical: false,
-      }
+    ? { ...edit.value, crop: { x: 0, y: 0, width: 1, height: 1 }, rotation: 0, flipHorizontal: false, flipVertical: false }
     : edit.value,
 );
 const imageRect = computed(() => displayedImageRect(size.value, naturalSize.value, previewEdit.value));
@@ -130,8 +124,8 @@ const removal = useImageRemovalStrokes({
   redraw: draw,
 });
 const quantizedPixelRatio = computed(() => {
-  const dpr = globalThis.devicePixelRatio || 1;
-  const maxRatio = clamp(Math.ceil(dpr * 3), 4, 6);
+  const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
+  const maxRatio = clamp(Math.ceil(dpr * 2), 2, 4);
   return clamp(Math.round(dpr * zoom.value * 4) / 4, 0.25, maxRatio);
 });
 useResizeObserver(container, ([entry]) => {
@@ -151,19 +145,10 @@ const raster = useCanvasImageRaster({
 watch(source, () => raster.clear());
 watch(
   rendersImageElement,
-  (usesElement) => {
-    if (usesElement) raster.clear();
-    else raster.update();
-  },
+  (usesElement) => (usesElement ? raster.clear() : raster.update()),
   { flush: "post" },
 );
-watch(
-  previewEdit,
-  () => {
-    if (!rendersImageElement.value) raster.update();
-  },
-  { deep: true },
-);
+watch(previewEdit, () => !rendersImageElement.value && raster.update(), { deep: true });
 watch(quantizedPixelRatio, (nextRatio) => {
   if (rendersImageElement.value || size.value.pixelRatio === nextRatio) return;
   size.value = { ...size.value, pixelRatio: nextRatio };

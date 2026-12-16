@@ -39,6 +39,7 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
   const pressedCanvasPoint = shallowRef<CanvasPoint>();
   const creation = createCanvasCreationSession(options);
   let lastHandledDragMoveEvent: PointerEvent | undefined;
+  let dragHostOrigin: { left: number; top: number } | undefined;
   const pointerCapture = createCanvasPointerCapture(() => {
     if (!options.viewport.pointerPanning.value) pointerCancel();
   });
@@ -65,10 +66,17 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     if (event === lastHandledDragMoveEvent) return;
     if (!nodeDragState.owns(event.pointerId) || !pointerCapture.accepts(event.pointerId)) return;
     if (options.viewport.pointerPanning.value) return;
-    const rect = toValue(options.host)?.getBoundingClientRect();
-    if (!rect) return;
+    const origin =
+      dragHostOrigin ??
+      (() => {
+        const rect = toValue(options.host)?.getBoundingClientRect();
+        if (!rect) return undefined;
+        dragHostOrigin = { left: rect.left, top: rect.top };
+        return dragHostOrigin;
+      })();
+    if (!origin) return;
     lastHandledDragMoveEvent = event;
-    const screen = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    const screen = { x: event.clientX - origin.left, y: event.clientY - origin.top };
     const point = canvasPointFromScreen(screen, options.viewport.getViewport());
     lastCanvasPoint.value = point;
     trackPressedSelectionMove(event);
@@ -95,6 +103,8 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
     const point = lastCanvasPoint.value;
     if (!point || !movable || event.button !== 0 || toValue(options.tool) !== "select") return;
     if (options.viewport.spacePressed.value || options.viewport.pointerPanning.value) return;
+    const rect = toValue(options.host)?.getBoundingClientRect();
+    dragHostOrigin = rect ? { left: rect.left, top: rect.top } : undefined;
     nodeDragState.arm(event.pointerId, target, { x: event.clientX, y: event.clientY }, point);
   }
 
@@ -150,6 +160,7 @@ export function usePointerInteractions(options: PointerInteractionOptions) {
 
   function finishPointerSession() {
     lastHandledDragMoveEvent = undefined;
+    dragHostOrigin = undefined;
     pressedCanvasPoint.value = undefined;
     pointerCapture.release();
   }

@@ -83,7 +83,7 @@ export function useStageViewport(options: StageViewportOptions) {
   const { pressSpaceKey, spacePressed } = useViewportSpaceKey();
   const externalPanHolds = shallowRef(0);
   const animating = shallowRef(false);
-  const wheelPanning = shallowRef(false);
+  const wheelNavigating = shallowRef(false);
   let animationFrameId: number | undefined;
   let releaseAnimationHold: (() => void) | undefined;
   let releaseWheelHold: (() => void) | undefined;
@@ -107,7 +107,7 @@ export function useStageViewport(options: StageViewportOptions) {
   });
 
   function endWheelHold() {
-    wheelPanning.value = false;
+    wheelNavigating.value = false;
     const release = releaseWheelHold;
     releaseWheelHold = undefined;
     release?.();
@@ -120,9 +120,9 @@ export function useStageViewport(options: StageViewportOptions) {
     endWheelHold();
   }
 
-  function touchWheelHold(isZoom: boolean) {
+  function touchWheelHold() {
     releaseWheelHold ??= camera.hold();
-    wheelPanning.value = !isZoom;
+    wheelNavigating.value = true;
     wheelHoldTimeout.start();
   }
 
@@ -221,7 +221,7 @@ export function useStageViewport(options: StageViewportOptions) {
     const isZoom = event.evt.ctrlKey || event.evt.metaKey;
     stopAnimation();
     pan.release();
-    touchWheelHold(isZoom);
+    touchWheelHold();
     if (isZoom) {
       camera.set(zoomViewportAt(current, pointer, current.zoom * Math.exp(-delta.y * 0.002)));
       return;
@@ -248,7 +248,7 @@ export function useStageViewport(options: StageViewportOptions) {
     movePan: pan.move,
     panViewport,
     panning: computed(
-      () => pan.panning.value || wheelPanning.value || externalPanHolds.value > 0 || animating.value,
+      () => pan.panning.value || wheelNavigating.value || externalPanHolds.value > 0 || animating.value,
     ),
     pointerPanning: pan.panning,
     resetViewport,

@@ -26,13 +26,25 @@ function quantizePowerOfTwoEdge(edge: number): number {
   return MIN_TILE_PIXEL_EDGE;
 }
 
-export function resolveTilePixelEdge(zoomBucket: number, visibleTileCount: number): number {
+export function resolveTilePixelEdge(
+  zoomBucket: number,
+  visibleTileCount: number,
+  previousEdge?: number,
+): number {
   const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
   const desired = Math.round(OVERVIEW_TILE_WORLD_SIZE * zoomBucket * dpr);
-  const budgetEdge = quantizePowerOfTwoEdge(
-    Math.floor(Math.sqrt(MAX_TOTAL_TILE_PIXELS / Math.max(1, visibleTileCount))),
-  );
-  return Math.max(MIN_TILE_PIXEL_EDGE, Math.min(MAX_TILE_PIXEL_EDGE, desired, budgetEdge));
+  const count = Math.max(1, visibleTileCount);
+  const budgetEdge = quantizePowerOfTwoEdge(Math.floor(Math.sqrt(MAX_TOTAL_TILE_PIXELS / count)));
+  const target = Math.max(MIN_TILE_PIXEL_EDGE, Math.min(MAX_TILE_PIXEL_EDGE, desired, budgetEdge));
+  // Hysteresis band prevents oscillating between 512px and 1024px (invalidating every visible tile)
+  // when panning back and forth across a power-of-two visible-tile boundary (e.g. 16 <-> 17 tiles).
+  if (previousEdge !== undefined && target > previousEdge) {
+    const capacityAtTarget = Math.floor(MAX_TOTAL_TILE_PIXELS / (target * target));
+    if (count > Math.floor(capacityAtTarget * 0.75)) {
+      return Math.min(previousEdge, desired);
+    }
+  }
+  return target;
 }
 
 export function prepareScratchLayer(existing: Konva.Layer | undefined, pixelEdge: number): Konva.Layer {

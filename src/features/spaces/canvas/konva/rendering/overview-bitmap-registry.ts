@@ -48,8 +48,10 @@ export function createOverviewBitmapRegistry(options: { isPanning(): boolean; on
   }
 
   function startDecode(nodeId: string, source: string, maxEdge: number) {
-    const previous = byNodeId.get(nodeId)?.bitmap;
-    byNodeId.set(nodeId, { source, maxEdge, bitmap: previous, loading: true });
+    const previous = byNodeId.get(nodeId);
+    const previousBitmap = previous?.bitmap;
+    const previousMaxEdge = previous?.source === source && previousBitmap ? previous.maxEdge : undefined;
+    byNodeId.set(nodeId, { source, maxEdge, bitmap: previousBitmap, loading: true });
     void loadCanvasOverviewImage(source, maxEdge)
       .then((bitmap) => {
         const current = byNodeId.get(nodeId);
@@ -71,7 +73,11 @@ export function createOverviewBitmapRegistry(options: { isPanning(): boolean; on
       })
       .catch((error: unknown) => {
         const current = byNodeId.get(nodeId);
-        if (current?.source === source && current.maxEdge === maxEdge) current.loading = false;
+        if (current?.source === source && current.maxEdge === maxEdge) {
+          current.loading = false;
+          if (previousMaxEdge !== undefined) current.maxEdge = previousMaxEdge;
+          else if (!current.bitmap) byNodeId.delete(nodeId);
+        }
         void logWarn(`Canvas overview could not load a preview image: ${String(error)}`);
       });
   }

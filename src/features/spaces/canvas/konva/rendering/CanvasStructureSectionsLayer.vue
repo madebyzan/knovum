@@ -1,18 +1,14 @@
 <script setup lang="ts">
 import type Konva from "konva";
 import { onScopeDispose, useTemplateRef, watch } from "vue";
-import {
-  Group as KonvaGroup,
-  Layer as KonvaLayer,
-  Rect as KonvaRect,
-  type VueKonvaRef,
-} from "vue-konva/core";
+import { Group as KonvaGroup, Rect as KonvaRect, type VueKonvaRef } from "vue-konva/core";
 
 import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
 import type { ProjectedSection } from "../../core/document/structure-scene";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasDragChannel, CanvasDragTranslation } from "../interaction/drag-translation";
 import { canvasFocusSectionOpacity } from "../scene/focus-dimming";
+import { KonvaCanvasLayer } from "./canvas-render-layer";
 import CanvasSectionBackgroundImage from "./CanvasSectionBackgroundImage.vue";
 
 const props = defineProps<{
@@ -85,7 +81,7 @@ onScopeDispose(() => {
 </script>
 
 <template>
-  <KonvaLayer
+  <KonvaCanvasLayer
     v-if="sections.length"
     ref="sectionBackgroundLayer"
     :config="{ id: 'canvas-section-background-layer', listening: false }"
@@ -119,5 +115,5 @@ onScopeDispose(() => {
         @error="emit('error', $event)"
       />
     </KonvaGroup>
-  </KonvaLayer>
+  </KonvaCanvasLayer>
 </template>

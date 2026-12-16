@@ -32,9 +32,9 @@ const props = defineProps<{
 }>();
 const world = useTemplateRef<HTMLElement>("world");
 /**
- * Keeps the GPU compositor layer warm across rapid back-to-back drags so WKWebView does not tear
- * down and re-rasterize `#world` on every mouse-up, then releases promotion once idle so HiDPI
- * text and imagery settle at native `contentsScale`.
+ * Keeps the GPU compositor layer warm across rapid pan/zoom gestures so WKWebView does not tear
+ * down and re-rasterize `#world` mid-gesture, then releases promotion once idle so HiDPI text
+ * and imagery settle at native `contentsScale`.
  */
 const COMPOSITE_COOLDOWN_MS = 350;
 const compositing = shallowRef(Boolean(props.panning));
@@ -56,15 +56,6 @@ watch(
     }
   },
   { flush: "sync" },
-);
-watch(
-  () => props.zoom,
-  () => {
-    if (!props.panning) {
-      releaseComposite.stop();
-      compositing.value = false;
-    }
-  },
 );
 onScopeDispose(releaseComposite.stop);
 provide(
@@ -108,6 +99,7 @@ function collectDraggedElements(worldEl: HTMLElement, nodeIds: ReadonlySet<strin
   if (draggedElements.size > 0) clearDraggedElements();
   activeDragNodeIds = nodeIds;
   for (const nodeId of nodeIds) {
+    if (!props.visibleNodeIds.has(nodeId)) continue;
     const el = worldEl.querySelector<HTMLElement>(`[data-canvas-drag-node-id="${CSS.escape(nodeId)}"]`);
     if (!el) continue;
     el.style.willChange = "transform";
@@ -153,6 +145,7 @@ watch(
     }
     const transform = `translate3d(${drag.dx}px, ${drag.dy}px, 0)`;
     for (const nodeId of drag.nodeIds) {
+      if (!props.visibleNodeIds.has(nodeId)) continue;
       let el = draggedElements.get(nodeId);
       if (!el) {
         el =

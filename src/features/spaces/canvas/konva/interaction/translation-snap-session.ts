@@ -75,6 +75,10 @@ export function createTranslationSnapSession(
         lock.kind === "alignment"
           ? refreshAlignmentSnap(placed, index, axis)
           : spacingSnap(placed, index, axis, 1e-4);
+      if (lock.kind === "spacing" && !refreshed) {
+        delete lockByAxis[axis];
+        continue;
+      }
       lock.guides = refreshed?.guides ?? [];
       lock.anchors = refreshed?.anchors ?? [];
     }
@@ -95,6 +99,7 @@ export function createTranslationSnapSession(
 }
 
 function intersectsCross(moving: CanvasBounds, lock: Lock, axis: Axis) {
+  if (lock.kind === "spacing" && lock.guides.length === 0) return false;
   const start = axis === "x" ? moving.top : moving.left;
   const end = axis === "x" ? moving.bottom : moving.right;
   return lock.guides.every(({ points, kind }) => {

@@ -7,6 +7,7 @@ import { nearestSortedCanvasSnap, type CanvasSnapAnchor, type CanvasSnapGuide } 
 const RESIZE_ACQUIRE_PX = 6;
 const RESIZE_RELEASE_PX = 10;
 const SIZE_MATCH_OFFSET_PX = 12;
+const COINCIDENT_EPSILON = 1e-4;
 
 export interface CanvasResizeSnapFeedback {
   guides: readonly CanvasSnapGuide[];
@@ -238,9 +239,9 @@ function appendAxisResizeGuide(
 ) {
   const coords = axis === "x" ? index.x : index.y;
   const boxesByCoord = axis === "x" ? index.boxesByX : index.boxesByY;
-  const matched = nearestSortedCanvasSnap(worldCoord, coords, 1);
+  const matched = nearestSortedCanvasSnap(worldCoord, coords, COINCIDENT_EPSILON);
   const boxes = matched !== undefined ? (boxesByCoord.get(matched) ?? []) : [];
-  if (!boxes.length) return;
+  if (matched === undefined || !boxes.length) return;
   let min = movingBounds ? (axis === "x" ? movingBounds.top : movingBounds.left) : Number.POSITIVE_INFINITY;
   let max = movingBounds ? (axis === "x" ? movingBounds.bottom : movingBounds.right) : Number.NEGATIVE_INFINITY;
   for (const box of boxes) {
@@ -248,19 +249,17 @@ function appendAxisResizeGuide(
     const end = axis === "x" ? box.bottom : box.right;
     if (start < min) min = start;
     if (end > max) max = end;
-    anchors.push(
-      axis === "x" ? { x: worldCoord, y: box.centerY } : { x: box.centerX, y: worldCoord },
-    );
+    anchors.push(axis === "x" ? { x: matched, y: box.centerY } : { x: box.centerX, y: matched });
   }
   if (movingBounds) {
     anchors.push(
-      axis === "x" ? { x: worldCoord, y: movingBounds.centerY } : { x: movingBounds.centerX, y: worldCoord },
+      axis === "x" ? { x: matched, y: movingBounds.centerY } : { x: movingBounds.centerX, y: matched },
     );
   }
   if (min <= max) {
     guides.push({
       kind: "alignment",
-      points: axis === "x" ? [worldCoord, min, worldCoord, max] : [min, worldCoord, max, worldCoord],
+      points: axis === "x" ? [matched, min, matched, max] : [min, matched, max, matched],
     });
   }
 }

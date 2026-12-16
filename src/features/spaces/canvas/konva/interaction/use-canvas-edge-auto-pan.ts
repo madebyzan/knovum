@@ -1,5 +1,5 @@
 import { useRafFn } from "@vueuse/core";
-import type { Reactive } from "vue";
+import { onScopeDispose, type Reactive } from "vue";
 
 import type { CanvasPoint, CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import { edgeAutoPanVelocity } from "./edge-auto-pan";
@@ -72,6 +72,8 @@ export function useCanvasEdgeAutoPan(options: EdgeAutoPanOptions) {
     autoPanRaf.pause();
     endGesture();
   }
+
+  onScopeDispose(stop);
 
   return { stop, update };
 }

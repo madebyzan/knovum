@@ -67,6 +67,7 @@ export class SpatialOverviewTileCache {
   private scratchLayer: Konva.Layer | undefined;
   private lastPalette: CanvasPalette | undefined;
   private paletteGeneration = 0;
+  private lastPixelEdge: number | undefined;
 
   sync(
     nodes: readonly OverviewTileNode[],
@@ -100,8 +101,14 @@ export class SpatialOverviewTileCache {
   clear() {
     for (const tile of this.tiles.values()) releaseTile(tile);
     this.tiles.clear();
-    this.scratchLayer?.destroy();
-    this.scratchLayer = undefined;
+    if (this.scratchLayer) {
+      const nativeCanvas = this.scratchLayer.getNativeCanvasElement();
+      nativeCanvas.width = 0;
+      nativeCanvas.height = 0;
+      this.scratchLayer.destroy();
+      this.scratchLayer = undefined;
+    }
+    this.lastPixelEdge = undefined;
   }
 
   private prepareZoomBucket(palette: CanvasPalette, zoom: number): number {
@@ -186,7 +193,8 @@ export class SpatialOverviewTileCache {
     zoomBucket: number,
     maxBakes: number,
   ): TileOverviewSyncOutcome {
-    const pixelEdge = resolveTilePixelEdge(zoomBucket, buckets.size);
+    const pixelEdge = resolveTilePixelEdge(zoomBucket, buckets.size, this.lastPixelEdge);
+    this.lastPixelEdge = pixelEdge;
     const activeKeys = new Set(buckets.keys());
     const fallbackKeys = new Set<string>();
     const { uncreated, dirtyExisting, orderedResult } = this.classifyBuckets(buckets, pixelEdge);
