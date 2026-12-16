@@ -1,4 +1,5 @@
 import { error as logError } from "@tauri-apps/plugin-log";
+import { debounce } from "es-toolkit";
 import { onScopeDispose, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
@@ -22,13 +23,8 @@ export function useWorkbenchLayoutPreferences() {
     restore ? preferences.workbench.rightSidebarVisible : preferenceDefaults.workbench.rightSidebarVisible,
   );
   const rightSidebarWidth = shallowRef(preferences.workbench.rightSidebarWidth);
-  let persistTimer: ReturnType<typeof setTimeout> | undefined;
 
   function commitPersist() {
-    if (persistTimer !== undefined) {
-      clearTimeout(persistTimer);
-      persistTimer = undefined;
-    }
     void preferences
       .setWorkbenchLayout({
         sidebarVisible: sidebarPinned.value,
@@ -43,14 +39,10 @@ export function useWorkbenchLayoutPreferences() {
   }
 
   /** Defer Tauri settings.json IPC until after the 240ms sidebar slide settles so frame 0 stays unobstructed. */
-  function persist() {
-    if (persistTimer !== undefined) clearTimeout(persistTimer);
-    persistTimer = setTimeout(commitPersist, PERSIST_DEBOUNCE_MS);
-  }
+  const schedulePersist = debounce(commitPersist, PERSIST_DEBOUNCE_MS);
+  const persist = () => schedulePersist();
 
-  onScopeDispose(() => {
-    if (persistTimer !== undefined) commitPersist();
-  });
+  onScopeDispose(() => schedulePersist.flush());
 
   return { sidebarPinned, sidebarWidth, rightSidebarOpen, rightSidebarWidth, persist };
 }

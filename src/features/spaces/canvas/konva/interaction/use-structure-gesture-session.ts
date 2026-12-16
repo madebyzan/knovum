@@ -6,7 +6,10 @@ import type { CanvasPoint } from "../../core/contracts/canvas-editor-port";
 import type { CanvasDirectManipulation } from "./canvas-gesture-session";
 import type { CanvasGestureFeedback } from "./canvas-snapping";
 import { createCanvasDragChannel } from "./drag-translation";
-import { createGesturePreviewScheduler, type PendingStructurePreview } from "./gesture-preview-scheduler";
+import {
+  createGesturePreviewScheduler,
+  type PendingStructurePreview,
+} from "./gesture-preview-scheduler";
 import type { GroupHandleTransform } from "./group-handle-transform";
 import { createSectionFrameGesture } from "./section-frame-gesture";
 import {
@@ -16,7 +19,7 @@ import {
   resolveUnlockedNudgeCommand,
   type CapturedStructureGesture,
   type StructureGestureOptions,
-} from "./structure-gesture-helpers";
+} from "./structure-gesture-lifecycle";
 import {
   projectStructureGesture,
   structureGestureChangesLayout,

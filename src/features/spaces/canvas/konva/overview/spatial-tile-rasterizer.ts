@@ -1,3 +1,4 @@
+import { clamp } from "es-toolkit";
 import Konva from "konva";
 
 import type { CanvasPalette } from "../../host/use-canvas-palette";
@@ -72,7 +73,7 @@ export function resolveTilePixelEdge(
   const desired = Math.round(OVERVIEW_TILE_WORLD_SIZE * zoomBucket * dpr);
   const count = Math.max(1, visibleTileCount);
   const budgetEdge = quantizePowerOfTwoEdge(Math.floor(Math.sqrt(MAX_TOTAL_TILE_PIXELS / count)));
-  const target = Math.max(MIN_TILE_PIXEL_EDGE, Math.min(MAX_TILE_PIXEL_EDGE, desired, budgetEdge));
+  const target = clamp(Math.min(desired, budgetEdge), MIN_TILE_PIXEL_EDGE, MAX_TILE_PIXEL_EDGE);
   // Hysteresis band prevents oscillating between 512px and 1024px (invalidating every visible tile)
   // when panning back and forth across a power-of-two visible-tile boundary (e.g. 16 <-> 17 tiles).
   if (previousEdge !== undefined && target > previousEdge) {

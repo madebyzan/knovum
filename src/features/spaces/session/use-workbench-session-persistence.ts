@@ -1,3 +1,5 @@
+import { useEventListener } from "@vueuse/core";
+import { debounce } from "es-toolkit";
 import { getCurrentScope, onScopeDispose, watch, type Ref } from "vue";
 
 import type { Space } from "../model/space";
@@ -33,42 +35,22 @@ export interface WorkbenchSessionSource extends Pick<SpaceViewRefs, SavedSpaceVi
  * pagehide, and scope disposal.
  */
 export function useWorkbenchSessionPersistence(source: WorkbenchSessionSource) {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let pendingSnapshot: SaveWorkbenchSessionInput | undefined;
+  const schedulePersist = debounce((snapshot: SaveWorkbenchSessionInput) => {
+    saveWorkbenchSession(snapshot);
+  }, SESSION_PERSIST_DEBOUNCE_MS);
 
-  function flush() {
-    if (timer !== undefined) {
-      clearTimeout(timer);
-      timer = undefined;
-    }
-    const snapshot = pendingSnapshot;
-    pendingSnapshot = undefined;
-    if (snapshot) saveWorkbenchSession(snapshot);
-  }
+  const flush = () => schedulePersist.flush();
 
   watch(
     () => collectSessionInput(source),
     (snapshot) => {
-      if (!snapshot) return;
-      pendingSnapshot = snapshot;
-      if (timer !== undefined) clearTimeout(timer);
-      timer = setTimeout(flush, SESSION_PERSIST_DEBOUNCE_MS);
+      if (snapshot) schedulePersist(snapshot);
     },
   );
 
   if (getCurrentScope()) {
-    const onUnload = () => flush();
-    if (typeof window !== "undefined") {
-      window.addEventListener("pagehide", onUnload);
-      window.addEventListener("beforeunload", onUnload);
-    }
-    onScopeDispose(() => {
-      if (typeof window !== "undefined") {
-        window.removeEventListener("pagehide", onUnload);
-        window.removeEventListener("beforeunload", onUnload);
-      }
-      flush();
-    });
+    useEventListener(typeof window === "undefined" ? undefined : window, ["pagehide", "beforeunload"], flush);
+    onScopeDispose(flush);
   }
 
   return { flush };

@@ -1,4 +1,5 @@
-import { onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
+import { useTimeoutFn } from "@vueuse/core";
+import { shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 /**
  * Grace window before suspending an inactive reading surface.
@@ -16,14 +17,15 @@ interface ReaderSurfaceSuspensionOptions {
 
 export function useReaderSurfaceSuspension(options: ReaderSurfaceSuspensionOptions) {
   const surfaceMounted = shallowRef(toValue(options.active));
-  let suspendTimer: ReturnType<typeof setTimeout> | undefined;
-
-  function cancelPendingSuspend() {
-    if (suspendTimer !== undefined) {
-      clearTimeout(suspendTimer);
-      suspendTimer = undefined;
-    }
-  }
+  const { start: scheduleSuspend, stop: cancelPendingSuspend } = useTimeoutFn(
+    () => {
+      if (toValue(options.active)) return;
+      options.onBeforeSuspend();
+      surfaceMounted.value = false;
+    },
+    INACTIVE_SUSPEND_DELAY_MS,
+    { immediate: false },
+  );
 
   watch(
     () => toValue(options.active),
@@ -35,17 +37,10 @@ export function useReaderSurfaceSuspension(options: ReaderSurfaceSuspensionOptio
       }
       if (!surfaceMounted.value) return;
       options.onBeforeSuspend();
-      suspendTimer = setTimeout(() => {
-        suspendTimer = undefined;
-        if (toValue(options.active)) return;
-        options.onBeforeSuspend();
-        surfaceMounted.value = false;
-      }, INACTIVE_SUSPEND_DELAY_MS);
+      scheduleSuspend();
     },
     { flush: "sync" },
   );
-
-  onScopeDispose(cancelPendingSuspend);
 
   return { surfaceMounted };
 }
