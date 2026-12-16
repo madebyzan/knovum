@@ -14,7 +14,7 @@ defineProps<{
   <div
     v-if="sourceUpdates || derivedOutputs"
     aria-hidden="true"
-    class="node-badges pointer-events-none absolute top-full right-0 z-20 flex items-center gap-1 text-[10.5px] leading-none font-medium tracking-[-0.01em] tabular-nums"
+    class="node-badges pointer-events-none absolute top-full right-0 z-20 flex items-center gap-1.5 text-[10.5px] leading-none font-medium tracking-[-0.01em] tabular-nums"
     :style="{ '--node-width': nodeWidth }"
   >
     <span
@@ -42,7 +42,7 @@ defineProps<{
     <span
       v-if="derivedOutputs"
       data-badge="derived-outputs"
-      class="flex h-[18px] items-center gap-[3px] rounded-full bg-surface-canvas/80 px-1.5 text-fg-tertiary/85"
+      class="flex h-[18px] items-center gap-[3px] px-0.5 text-fg-tertiary/85"
     >
       <svg class="size-[11px] shrink-0" viewBox="0 0 12 12" fill="none" aria-hidden="true">
         <circle cx="2.75" cy="2.75" r="1.2" fill="currentColor" />
@@ -70,8 +70,8 @@ defineProps<{
   /* Screen-sized at every zoom, seated 5px below the bottom-right corner.
      Crisp binary visibility threshold at 56px screen width keeps zoomed-out overviews clean. */
   transform-origin: top right;
-  transform: scale(calc(1 / var(--canvas-zoom))) translateY(5px);
-  opacity: clamp(0, calc((var(--node-width) * var(--canvas-zoom) - 56) * 1000), 1);
+  transform: scale(calc(1 / var(--canvas-zoom, 1))) translateY(5px);
+  opacity: clamp(0, calc((var(--node-width) * var(--canvas-zoom, 1) - 56) * 1000), 1);
   transition: opacity 120ms ease-out;
 }
 </style>

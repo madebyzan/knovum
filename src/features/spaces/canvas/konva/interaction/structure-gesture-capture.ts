@@ -10,7 +10,7 @@ import { isStructureNodeEffectivelyLocked } from "../../../model/structure/struc
 import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor-port";
 import type { CanvasSnapAnchor, CanvasSnapGuide } from "./canvas-snapping";
 import { createCanvasTranslationSnapIndex } from "./canvas-translation-snap-index";
-import { createTranslationSnapSession } from "./translation-snap-session";
+import { createTranslationSnapSession, type TranslationSnapSession } from "./translation-snap-session";
 
 interface StructureGestureCaptureInput {
   id: string;
@@ -38,6 +38,15 @@ function unionRect(rects: readonly CanvasRect[]): CanvasRect {
 
 function rectsIntersect(a: CanvasRect, b: CanvasRect): boolean {
   return a.x <= b.x + b.width && a.x + a.width >= b.x && a.y <= b.y + b.height && a.y + a.height >= b.y;
+}
+
+function rectContains(outer: CanvasRect, inner: CanvasRect): boolean {
+  return (
+    inner.x >= outer.x &&
+    inner.y >= outer.y &&
+    inner.x + inner.width <= outer.x + outer.width &&
+    inner.y + inner.height <= outer.y + outer.height
+  );
 }
 
 function expandRect(rect: CanvasRect, factor: number): CanvasRect {
@@ -73,41 +82,73 @@ export function captureStructureGesture({
     const rect = boundsByNodeId.get(rootId);
     return rect ? [rect] : [];
   });
-  const snapScope = viewportRect
-    ? expandRect(
-        movingRects.length ? unionRect([viewportRect, unionRect(movingRects)]) : viewportRect,
-        0.5,
-      )
-    : undefined;
-  const stationary = [...boundsByNodeId].filter(
-    ([rootId, rect]) =>
-      !moving.has(rootId) &&
-      !ancestorsOf(rootId, index).some((ancestor) => moving.has(ancestor.id)) &&
-      (!snapScope || rectsIntersect(rect, snapScope)),
+  const allStationary = [...boundsByNodeId].filter(
+    ([rootId]) => !moving.has(rootId) && !ancestorsOf(rootId, index).some((ancestor) => moving.has(ancestor.id)),
   );
   // Multi-selection snaps its combined union bounding box (O(1) per frame like Figma) instead of
   // snapping hundreds of individual node edges; when nothing is stationary (Select All), skip snapping.
-  const emptySnap = (delta: CanvasPoint) => ({
-    x: delta.x,
-    y: delta.y,
-    guides: [] as readonly CanvasSnapGuide[],
-    anchors: [] as readonly CanvasSnapAnchor[],
-  });
-  const snap =
-    stationary.length === 0 || movingRects.length === 0
-      ? emptySnap
-      : createTranslationSnapSession(
-          movingRects.length > 1 ? [snapFrame(unionRect(movingRects))] : [snapFrame(movingRects[0]!)],
-          createCanvasTranslationSnapIndex(stationary.map(([, frame]) => snapFrame(frame))),
-        );
+  const movingFrames =
+    movingRects.length === 0
+      ? []
+      : movingRects.length > 1
+        ? [snapFrame(unionRect(movingRects))]
+        : [snapFrame(movingRects[0]!)];
+
+  let snapScope: CanvasRect | undefined;
+  let activeSession: TranslationSnapSession | undefined;
+
+  function buildSessionForViewport(currentViewport: CanvasRect | undefined) {
+    if (allStationary.length === 0 || movingFrames.length === 0) {
+      snapScope = undefined;
+      activeSession = undefined;
+      return;
+    }
+    snapScope = currentViewport
+      ? expandRect(
+          movingRects.length ? unionRect([currentViewport, unionRect(movingRects)]) : currentViewport,
+          0.5,
+        )
+      : undefined;
+    const scopedStationary = snapScope
+      ? allStationary.filter(([, rect]) => rectsIntersect(rect, snapScope!))
+      : allStationary;
+    activeSession =
+      scopedStationary.length === 0
+        ? undefined
+        : createTranslationSnapSession(
+            movingFrames,
+            createCanvasTranslationSnapIndex(scopedStationary.map(([, frame]) => snapFrame(frame))),
+          );
+  }
+
+  buildSessionForViewport(viewportRect);
+
+  const snap = (delta: CanvasPoint, zoom: number, currentViewport?: CanvasRect) => {
+    if (currentViewport && snapScope && !rectContains(snapScope, currentViewport)) {
+      buildSessionForViewport(currentViewport);
+    }
+    if (!activeSession) {
+      return {
+        x: delta.x,
+        y: delta.y,
+        guides: [] as readonly CanvasSnapGuide[],
+        anchors: [] as readonly CanvasSnapAnchor[],
+      };
+    }
+    return activeSession(delta, zoom);
+  };
+
   return {
     id,
     snapshot,
     roots,
-    hasStationaryTargets: stationary.length > 0,
+    hasStationaryTargets: allStationary.length > 0,
     target,
     origin: target ? target.position() : { x: 0, y: 0 },
     snap,
+    resetSnap() {
+      activeSession?.reset();
+    },
   };
 }
 

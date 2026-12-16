@@ -92,6 +92,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   let commitSnapshot: SpaceEditSnapshot | undefined;
   let commitResizing: ReturnType<typeof createSectionFrameGesture> | undefined;
   let grabOffset: CanvasPoint | undefined;
+  let lastRawDelta: CanvasPoint | undefined;
   let resizeGesture: ReturnType<typeof createSectionFrameGesture> | undefined;
 
   function applyFeedback(
@@ -129,9 +130,11 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
 
   function resolveMoveDelta(delta: CanvasPoint) {
     if (!active) return;
+    lastRawDelta = delta;
     const snappingEnabled = !metaPressed.value && !controlPressed.value;
+    if (!snappingEnabled) active.resetSnap();
     const snapped = snappingEnabled
-      ? active.snap(delta, options.zoom())
+      ? active.snap(delta, options.zoom(), options.viewportRect?.())
       : { x: delta.x, y: delta.y, guides: [] as const, anchors: [] as const };
     const nextCommand: StructureGestureCommand = {
       kind: "structure.move",
@@ -146,6 +149,13 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
       dropDelta: { x: snapped.x, y: snapped.y },
     });
   }
+
+  // Pressing or releasing Cmd/Ctrl mid-drag immediately updates snap feedback without waiting for pointer movement.
+  watch([metaPressed, controlPressed], () => {
+    if (!active || !lastRawDelta) return;
+    active.resetSnap();
+    resolveMoveDelta(lastRawDelta);
+  });
 
   const scheduler = createGesturePreviewScheduler({
     onMoveDelta: resolveMoveDelta,
@@ -191,6 +201,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     active = capture(structureNodeId, undefined, "drag");
     if (!active) return false;
     grabOffset = { ...startWorldPoint };
+    lastRawDelta = undefined;
     return true;
   }
 
@@ -312,6 +323,7 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     scheduler.cancel();
     command = undefined;
     grabOffset = undefined;
+    lastRawDelta = undefined;
     dragChannel.clear();
     options.preview.value = undefined;
     directManipulation.value = undefined;

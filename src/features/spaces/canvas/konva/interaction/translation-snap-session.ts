@@ -16,11 +16,23 @@ interface Lock {
   anchors: CanvasSnapAnchor[];
 }
 
+export interface TranslationSnapResult {
+  x: number;
+  y: number;
+  guides: CanvasSnapGuide[];
+  anchors: CanvasSnapAnchor[];
+}
+
+export interface TranslationSnapSession {
+  (proposed: { x: number; y: number }, zoom: number): TranslationSnapResult;
+  reset(): void;
+}
+
 /** A gesture owns its magnetic targets. Acquire at 6 screen pixels, release at 10, never re-elect while held. */
 export function createTranslationSnapSession(
   frames: readonly CanvasNodeFrame[],
   index: CanvasTranslationSnapIndex,
-) {
+): TranslationSnapSession {
   const original = unionCanvasBounds(frames.map(canvasFrameBounds));
   const lockByAxis: Partial<Record<Axis, Lock>> = {};
 
@@ -42,7 +54,7 @@ export function createTranslationSnapSession(
     return lock ?? { position: proposed[axis], guides: [], anchors: [] };
   }
 
-  return (proposed: { x: number; y: number }, zoom: number) => {
+  const snap = (proposed: { x: number; y: number }, zoom: number): TranslationSnapResult => {
     const moving = translateCanvasBounds(original, proposed);
     const x = resolve(moving, proposed, "x", zoom);
     const y = resolve(moving, proposed, "y", zoom);
@@ -63,6 +75,13 @@ export function createTranslationSnapSession(
       anchors: [...(lockByAxis.x?.anchors ?? []), ...(lockByAxis.y?.anchors ?? [])],
     };
   };
+
+  return Object.assign(snap, {
+    reset() {
+      delete lockByAxis.x;
+      delete lockByAxis.y;
+    },
+  });
 }
 
 function intersectsCross(moving: CanvasBounds, lock: Lock, axis: Axis) {

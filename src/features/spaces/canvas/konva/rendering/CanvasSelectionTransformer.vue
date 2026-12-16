@@ -165,20 +165,12 @@ const snapAnchor: NonNullable<Konva.TransformerConfig["anchorDragBoundFunc"]> = 
   }
   const transform = props.stage.getAbsoluteTransform();
   const movingBounds = activeMovingBounds();
-  const shared = { activeAnchor, index: resizeSnapIndex, movingBounds, transform, zoom: props.zoom };
+  const proportional = isProportionalResizeAnchor(props.policy.resizeMode, activeAnchor);
+  const shared = { activeAnchor, index: resizeSnapIndex, movingBounds, proportional, transform, zoom: props.zoom };
   const x = resizeSnapCoordinate({ ...shared, axis: "x", value: next.x });
   const y = resizeSnapCoordinate({ ...shared, axis: "y", value: next.y });
   const snapped = { x: x ?? next.x, y: y ?? next.y };
-  const result = resizeSnapGuides({
-    index: resizeSnapIndex,
-    snapped,
-    transform,
-    x,
-    y,
-    activeAnchor,
-    movingBounds,
-    zoom: props.zoom,
-  });
+  const result = resizeSnapGuides({ ...shared, snapped, x, y });
   emit("resizeSnap", result);
   return snapped;
 };
