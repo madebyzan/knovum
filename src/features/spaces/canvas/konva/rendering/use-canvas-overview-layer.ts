@@ -46,6 +46,8 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   let lastLiftedDragIds: ReadonlySet<string> | undefined;
   let lastDragNodeIds: ReadonlySet<string> | undefined;
   let lastWholeSceneMoving = false;
+  let lastContentNodeIds: ReadonlySet<string> | undefined;
+  let lastPreviewCount = 0;
   let bakeContinuationFrame: number | undefined;
   let stopObservingDrag: (() => void) | undefined;
 
@@ -88,6 +90,8 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     lastLiftedDragIds = undefined;
     lastDragNodeIds = undefined;
     lastWholeSceneMoving = false;
+    lastContentNodeIds = undefined;
+    lastPreviewCount = 0;
     cancelBakeContinuation();
     tileCache.clear();
     const empty = new Set<string>();
@@ -147,9 +151,14 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     });
     const dragTransition =
       frame.liftedDragIds !== lastLiftedDragIds || frame.wholeSceneMoving !== lastWholeSceneMoving;
+    const contentTransition =
+      lastContentNodeIds !== undefined && frame.contentNodeIds !== lastContentNodeIds;
+    const previewTransition = (previews.size > 0) !== (lastPreviewCount > 0);
     lastLiftedDragIds = frame.liftedDragIds;
     lastWholeSceneMoving = frame.wholeSceneMoving;
-    const tileImages = resolveTileImages(frame, partitioned, dragTransition);
+    lastContentNodeIds = frame.contentNodeIds;
+    lastPreviewCount = previews.size;
+    const tileImages = resolveTileImages(frame, partitioned, dragTransition || previewTransition);
     groupPool.prune(partitioned.activeGroupIds);
     dragGroupPool.prune(partitioned.liftedGroupIds);
     bitmaps.prune(partitioned.activeIds);
@@ -162,7 +171,13 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       totalSceneNodes: frame.totalSceneNodes,
       draw: false,
     });
-    const immediate = forceSceneDraw || dragTransition || frame.translation !== undefined;
+    const immediate =
+      forceSceneDraw ||
+      dragTransition ||
+      contentTransition ||
+      previewTransition ||
+      previews.size > 0 ||
+      frame.translation !== undefined;
     drawOverviewLayers(layer, frame.drag, immediate);
   }
 
@@ -221,7 +236,6 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       () => toValue(options.nodes),
       () => (options.scene ? toValue(options.scene) : undefined),
       () => (options.contentNodeIds ? toValue(options.contentNodeIds) : undefined),
-      () => (options.domRequiredIds ? toValue(options.domRequiredIds) : undefined),
       () => Boolean(toValue(options.panning)),
       () => {
         const previews = options.layoutPreviewByNodeId();
@@ -249,14 +263,19 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     },
     { flush: "post" },
   );
+
   onScopeDispose(() => {
     disposed = true;
     stopObservingDrag?.();
     stopObservingDrag = undefined;
     cancelBakeContinuation();
     tileCache.clear();
-    groupPool.dispose();
-    dragGroupPool.dispose();
-    bitmaps.dispose();
+    groupPool.clear();
+    dragGroupPool.clear();
+    bitmaps.clear();
   });
+
+  return {
+    resetForSpaceSwitch,
+  };
 }

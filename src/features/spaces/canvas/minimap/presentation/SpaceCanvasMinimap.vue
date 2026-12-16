@@ -104,12 +104,22 @@ function setElementVisible(element: HTMLElement | null, visible: boolean) {
   if (element) element.style.display = visible ? "" : "none";
 }
 
+let lastBoxWidth = "";
+let lastBoxHeight = "";
 function positionViewportBox(box: HTMLElement | null, rect: MinimapViewportProjection["rect"] | undefined) {
   setElementVisible(box, Boolean(rect));
   if (!box || !rect) return;
   box.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0)`;
-  box.style.width = `${rect.width}px`;
-  box.style.height = `${rect.height}px`;
+  const width = `${rect.width}px`;
+  const height = `${rect.height}px`;
+  if (width !== lastBoxWidth) {
+    lastBoxWidth = width;
+    box.style.width = width;
+  }
+  if (height !== lastBoxHeight) {
+    lastBoxHeight = height;
+    box.style.height = height;
+  }
 }
 
 function positionOffscreenBeacon(
@@ -145,7 +155,6 @@ watch(
     transform,
     () => props.hostSize.width,
     () => props.hostSize.height,
-    () => editorSession.viewport.value,
   ],
   () => applyViewportOverlay(editorSession.getLiveViewport()),
   { flush: "post", immediate: true },

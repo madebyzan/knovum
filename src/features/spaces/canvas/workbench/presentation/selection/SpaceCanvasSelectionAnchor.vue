@@ -4,6 +4,7 @@ import { onScopeDispose, shallowRef, useTemplateRef, watch } from "vue";
 
 import { getCanvasEditorSession } from "../../../../session/canvas/editor-session";
 import type { CanvasPoint, CanvasRect, CanvasViewport } from "../../../core/contracts/canvas-editor-port";
+import { screenPointFromCanvas } from "../../../core/viewport-math";
 import { useSurfaceTriggerOpen } from "../../../host/presentation/use-surface-trigger-open";
 import { type SurfaceRect, type SurfaceSide } from "./selection-surface-geometry";
 import { placeSelectionSurface } from "./selection-surface-placement";
@@ -59,11 +60,18 @@ function syncPlacement(viewport: CanvasViewport | undefined) {
     delete el.dataset.side;
     return;
   }
-  const start = props.canvasToViewportPoint(props.bounds);
-  const end = props.canvasToViewportPoint({
-    x: props.bounds.x + props.bounds.width,
-    y: props.bounds.y + props.bounds.height,
-  });
+  const start = viewport
+    ? screenPointFromCanvas(props.bounds, viewport)
+    : props.canvasToViewportPoint(props.bounds);
+  const end = viewport
+    ? screenPointFromCanvas(
+        { x: props.bounds.x + props.bounds.width, y: props.bounds.y + props.bounds.height },
+        viewport,
+      )
+    : props.canvasToViewportPoint({
+        x: props.bounds.x + props.bounds.width,
+        y: props.bounds.y + props.bounds.height,
+      });
   const placed = placeSelectionSurface({
     selection: { left: start.x, top: start.y, right: end.x, bottom: end.y },
     reserved: props.reserved,
@@ -109,7 +117,6 @@ watch(
     () => contentSize.width.value,
     () => contentSize.height.value,
     transientOpen,
-    () => editorSession.viewport.value,
   ],
   () => syncPlacement(editorSession.getLiveViewport()),
   { flush: "post", immediate: true },
@@ -122,7 +129,7 @@ onScopeDispose(editorSession.observeViewportFrames(syncPlacement));
     <div
       v-if="bounds"
       ref="toolbar"
-      class="pointer-events-auto absolute top-0 left-0 w-max transition-opacity duration-100 ease-standard will-change-transform motion-reduce:transition-none"
+      class="pointer-events-auto absolute top-0 left-0 w-max will-change-transform motion-reduce:transition-none"
       :class="kind === 'actions' ? '' : 'overflow-x-hidden overflow-y-auto overscroll-contain'"
       style="visibility: hidden"
     >

@@ -33,9 +33,11 @@ export function useConnectorCreation(options: ConnectorCreationOptions) {
     () => options.viewport.getViewport().zoom,
   );
   const autoPan = useCanvasEdgeAutoPan({
+    beginGesture: options.viewport.beginViewportGesture,
+    flushViewport: options.viewport.camera.flush,
     onPan: ({ screenPoint }) =>
       controller.move(canvasPointFromScreen(screenPoint, options.viewport.getViewport())),
-    setViewport: options.viewport.setViewport,
+    setViewport: options.viewport.panViewport,
     size: options.viewport.size,
     viewport: options.viewport.getViewport,
   });

@@ -16,25 +16,31 @@ interface StructureDragAutoPanOptions {
 export function useStructureDragAutoPan(options: StructureDragAutoPanOptions) {
   let active = false;
   const autoPan = useCanvasEdgeAutoPan({
+    beginGesture: options.viewport.beginViewportGesture,
+    flushViewport: options.viewport.camera.flush,
     onPan: ({ screenPoint }) => {
       if (active) {
-        options.gestures.movePointerTo(canvasPointFromScreen(screenPoint, options.viewport.getViewport()));
+        options.gestures.movePointerImmediate(
+          canvasPointFromScreen(screenPoint, options.viewport.getViewport()),
+        );
       }
     },
-    setViewport: options.viewport.setViewport,
+    setViewport: options.viewport.panViewport,
     size: options.viewport.size,
     viewport: options.viewport.getViewport,
   });
 
-  function beginStructurePointer(structureNodeId: string, startWorldPoint: CanvasPoint) {
+  function beginStructurePointer(structureNodeId: string, startWorldPoint: CanvasPoint): boolean {
     options.onBegin();
-    if (options.gestures.beginPointerMove(structureNodeId, startWorldPoint)) active = true;
+    if (!options.gestures.beginPointerMove(structureNodeId, startWorldPoint)) return false;
+    active = true;
+    return true;
   }
 
-  function beginNodePointer(nodeId: string, startWorldPoint: CanvasPoint) {
+  function beginNodePointer(nodeId: string, startWorldPoint: CanvasPoint): boolean {
     const id = createStructureIndex(options.snapshot().structure).structureNodeIdByNodeId.get(nodeId);
-    if (!id) return;
-    beginStructurePointer(id, startWorldPoint);
+    if (!id) return false;
+    return beginStructurePointer(id, startWorldPoint);
   }
 
   function movePointer(worldPoint: CanvasPoint, screenPoint?: CanvasPoint) {

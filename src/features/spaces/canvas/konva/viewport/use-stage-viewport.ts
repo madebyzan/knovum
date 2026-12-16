@@ -1,71 +1,68 @@
-import { TransitionPresets, transition, useElementSize, useTimeoutFn, useWindowSize } from "@vueuse/core";
+import { useEventListener, useTimeoutFn, useWindowSize } from "@vueuse/core";
 import type Konva from "konva";
-import {
-  computed,
-  inject,
-  onBeforeUnmount,
-  onScopeDispose,
-  reactive,
-  shallowRef,
-  toValue,
-  watch,
-  type MaybeRefOrGetter,
-} from "vue";
+import { computed, onBeforeUnmount, onScopeDispose, reactive, shallowRef, watch } from "vue";
 
-import { workspaceLayoutMotionKey } from "../../../../../shared/contracts/workspace-layout-motion";
-import { isScrollableTarget } from "../../../../../shared/dom/scrollable-target";
 import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
-import { normalizedWheelDelta, zoomViewportAt } from "../../core/viewport-math";
+import { zoomViewportAt } from "../../core/viewport-math";
 import { createCameraPan } from "./camera-pan";
 import { createCanvasCamera } from "./canvas-camera";
 import { useStageSurfaceSize } from "./use-stage-surface-size";
 import { useViewportSpaceKey } from "./use-viewport-space-key";
 
+const ANIMATION_MS = 240;
+const WHEEL_HOLD_MS = 120;
+const WHEEL_PIXEL_PER_LINE = 28;
+const WHEEL_LINE_HEIGHT_FALLBACK = 800;
+
 interface StageViewportOptions {
-  host: MaybeRefOrGetter<HTMLElement | null>;
-  renderingEnabled?: MaybeRefOrGetter<boolean>;
+  height: () => number;
+  width: () => number;
   initialViewport: CanvasViewport;
-  navigationEnabled(): boolean;
-  /** Receives every projected camera frame, for screen-anchored product surfaces outside the stage. */
+  navigationEnabled: () => boolean;
+  onReset?: (viewport: CanvasViewport) => void;
   project(viewport: CanvasViewport): void;
-  /** Receives the camera once a user gesture stops moving, which persists the viewport. */
   commit(viewport: CanvasViewport): void;
-  /** Receives discrete programmatic camera snaps (Space switch / view restore) without persisting. */
-  onReset?(viewport: CanvasViewport): void;
 }
 
-const ANIMATION_MS = 180;
-const WHEEL_HOLD_MS = 120;
+function easeOutCubic(t: number): number {
+  return 1 - (1 - t) ** 3;
+}
 
-/**
- * Camera ownership for one mounted stage.
- *
- * Gestures write the live camera, which projects itself imperatively once per frame. The only reactive
- * camera value published to the scene tree is the zoom, because zoom changes screen-space chrome metrics;
- * position never re-renders a component.
- *
- * Two extents with two jobs: `size` is the host, which is what fitting, centring and wheel normalization
- * mean by the viewport; `surface` is what is painted and culled, and it is bounded by the window so the
- * host's edges can move without the stage reacting at all.
- */
+function isScrollableTarget(target: EventTarget | null) {
+  let node = target instanceof Element ? target : null;
+  while (node && node !== document.body) {
+    const style = globalThis.getComputedStyle(node);
+    const overflowY = style.overflowY;
+    const overflowX = style.overflowX;
+    if (
+      ((overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight + 1) ||
+      ((overflowX === "auto" || overflowX === "scroll") && node.scrollWidth > node.clientWidth + 1)
+    ) {
+      return true;
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
+
+function normalizedWheelDelta(event: WheelEvent, pageHeight: number) {
+  const multiplier =
+    event.deltaMode === WheelEvent.DOM_DELTA_LINE
+      ? WHEEL_PIXEL_PER_LINE
+      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+        ? pageHeight || WHEEL_LINE_HEIGHT_FALLBACK
+        : 1;
+  return { x: event.deltaX * multiplier, y: event.deltaY * multiplier };
+}
+
 export function useStageViewport(options: StageViewportOptions) {
-  const layoutAnimating = inject(workspaceLayoutMotionKey, undefined);
-  const measuredSize = useElementSize(options.host, { width: 1, height: 1 });
-  const activeWidth = shallowRef(Math.max(1, measuredSize.width.value));
-  const activeHeight = shallowRef(Math.max(1, measuredSize.height.value));
+  const activeWidth = shallowRef(Math.max(1, options.width()));
+  const activeHeight = shallowRef(Math.max(1, options.height()));
   watch(
-    [
-      () => measuredSize.width.value,
-      () => measuredSize.height.value,
-      () => (options.renderingEnabled === undefined ? true : toValue(options.renderingEnabled)),
-      () => layoutAnimating?.value ?? false,
-    ],
-    ([width, height, enabled, animating]) => {
-      // Defer host-size resync while shell sidebars are mid-slide so Konva/DOM visibility culling
-      // does not re-run 30 times across 100+ nodes during a 280ms sidebar animation.
-      if (!enabled || animating) return;
-      activeWidth.value = Math.max(1, width);
-      activeHeight.value = Math.max(1, height);
+    [options.width, options.height],
+    ([width, height]) => {
+      if (width > 0) activeWidth.value = width;
+      if (height > 0) activeHeight.value = height;
     },
     { flush: "sync", immediate: true },
   );
@@ -76,20 +73,34 @@ export function useStageViewport(options: StageViewportOptions) {
   const surface = useStageSurfaceSize(reactive(useWindowSize({ includeScrollbar: false })));
   const camera = createCanvasCamera({ ...options.initialViewport });
   const zoom = shallowRef(camera.get().zoom);
-  const animated = shallowRef(camera.get());
   const { pressSpaceKey, spacePressed } = useViewportSpaceKey();
   const externalPanHolds = shallowRef(0);
-  let animationGeneration = 0;
-  let activeAnimationGeneration = -1;
+  const animating = shallowRef(false);
+  const wheelPanning = shallowRef(false);
+  let animationFrameId: number | undefined;
+  let releaseAnimationHold: (() => void) | undefined;
   let releaseWheelHold: (() => void) | undefined;
+
+  function stopAnimation() {
+    if (animationFrameId !== undefined) {
+      cancelAnimationFrame(animationFrameId);
+      animationFrameId = undefined;
+    }
+    animating.value = false;
+    const release = releaseAnimationHold;
+    releaseAnimationHold = undefined;
+    release?.();
+  }
+
   const pan = createCameraPan({
-    abortAnimation: () => animationGeneration++,
+    abortAnimation: stopAnimation,
     camera,
     navigationEnabled: options.navigationEnabled,
     spacePressed,
   });
 
   function endWheelHold() {
+    wheelPanning.value = false;
     const release = releaseWheelHold;
     releaseWheelHold = undefined;
     release?.();
@@ -102,8 +113,9 @@ export function useStageViewport(options: StageViewportOptions) {
     endWheelHold();
   }
 
-  function touchWheelHold() {
+  function touchWheelHold(isZoom: boolean) {
     releaseWheelHold ??= camera.hold();
+    wheelPanning.value = !isZoom;
     wheelHoldTimeout.start();
   }
 
@@ -117,18 +129,14 @@ export function useStageViewport(options: StageViewportOptions) {
     options.project(value);
     options.onReset?.(value);
   });
-  watch(animated, (value) => {
-    if (activeAnimationGeneration !== animationGeneration) return;
-    camera.set(value);
-  });
   onScopeDispose(() => {
+    stopAnimation();
     clearWheelHold();
     camera.dispose();
   });
 
   function takeCameraControl() {
-    animationGeneration++;
-    activeAnimationGeneration = -1;
+    stopAnimation();
     pan.release();
     clearWheelHold();
   }
@@ -139,8 +147,7 @@ export function useStageViewport(options: StageViewportOptions) {
   }
 
   function beginViewportGesture() {
-    animationGeneration++;
-    activeAnimationGeneration = -1;
+    stopAnimation();
     pan.release();
     clearWheelHold();
     const releaseCamera = camera.hold();
@@ -155,8 +162,7 @@ export function useStageViewport(options: StageViewportOptions) {
   }
 
   function panViewport(next: CanvasViewport) {
-    animationGeneration++;
-    activeAnimationGeneration = -1;
+    stopAnimation();
     camera.set({ ...next });
   }
 
@@ -172,24 +178,29 @@ export function useStageViewport(options: StageViewportOptions) {
 
   function animateViewport(next: CanvasViewport) {
     takeCameraControl();
-    const generation = animationGeneration;
-    activeAnimationGeneration = generation;
-    animated.value = camera.get();
-    void transition(
-      animated,
-      { ...animated.value },
-      { ...next },
-      {
-        duration: ANIMATION_MS,
-        easing: TransitionPresets.easeOutCubic,
-        abort: () => generation !== animationGeneration,
-        interpolation: (from, to, progress) => ({
-          x: from.x + (to.x - from.x) * progress,
-          y: from.y + (to.y - from.y) * progress,
-          zoom: from.zoom + (to.zoom - from.zoom) * progress,
-        }),
-      },
-    );
+    const from = { ...camera.get() };
+    const to = { ...next };
+    const startTime = performance.now();
+    animating.value = true;
+    releaseAnimationHold = camera.hold();
+
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - startTime) / ANIMATION_MS);
+      const eased = easeOutCubic(progress);
+      camera.set({
+        x: from.x + (to.x - from.x) * eased,
+        y: from.y + (to.y - from.y) * eased,
+        zoom: from.zoom + (to.zoom - from.zoom) * eased,
+      });
+      camera.flush();
+      if (progress < 1) {
+        animationFrameId = requestAnimationFrame(step);
+        return;
+      }
+      stopAnimation();
+    };
+
+    animationFrameId = requestAnimationFrame(step);
   }
 
   function wheel(event: Konva.KonvaEventObject<WheelEvent>) {
@@ -200,11 +211,11 @@ export function useStageViewport(options: StageViewportOptions) {
     if (!pointer) return;
     const current = camera.get();
     const delta = normalizedWheelDelta(event.evt, size.height);
-    animationGeneration++;
-    activeAnimationGeneration = -1;
+    const isZoom = event.evt.ctrlKey || event.evt.metaKey;
+    stopAnimation();
     pan.release();
-    touchWheelHold();
-    if (event.evt.ctrlKey || event.evt.metaKey) {
+    touchWheelHold(isZoom);
+    if (isZoom) {
       camera.set(zoomViewportAt(current, pointer, current.zoom * Math.exp(-delta.y * 0.002)));
       return;
     }
@@ -230,7 +241,7 @@ export function useStageViewport(options: StageViewportOptions) {
     movePan: pan.move,
     panViewport,
     panning: computed(
-      () => pan.panning.value || wheelHoldTimeout.isPending.value || externalPanHolds.value > 0,
+      () => pan.panning.value || wheelPanning.value || externalPanHolds.value > 0 || animating.value,
     ),
     pointerPanning: pan.panning,
     resetViewport,

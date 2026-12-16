@@ -3,11 +3,13 @@ import { computed, onScopeDispose, useId, useTemplateRef, watch } from "vue";
 
 import type { CanvasBackgroundPattern } from "../../../../../shared/contracts/generated/core/CanvasBackgroundPattern";
 import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
+import { CANVAS_MAX_ZOOM } from "../../core/canvas-zoom";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasCamera } from "../viewport/canvas-camera";
 
 const GRID_SPACING = 25;
 const DOT_RADIUS = 1.1;
+const MAX_CELL_SPAN = Math.ceil(GRID_SPACING * CANVAS_MAX_ZOOM);
 
 type VisiblePattern = Exclude<CanvasBackgroundPattern, "none">;
 
@@ -24,9 +26,10 @@ const dot = useTemplateRef<SVGCircleElement>("dot");
 const gridLines = useTemplateRef<SVGPathElement>("gridLines");
 const patternId = `canvas-grid-${useId()}`;
 
-const cellSpan = computed(() => Math.ceil(GRID_SPACING * props.zoom));
-const svgWidth = computed(() => props.surface.width + cellSpan.value);
-const svgHeight = computed(() => props.surface.height + cellSpan.value);
+const svgWidth = computed(() => props.surface.width + MAX_CELL_SPAN);
+const svgHeight = computed(() => props.surface.height + MAX_CELL_SPAN);
+let lastAppliedZoom: number | undefined;
+let lastAppliedPattern: VisiblePattern | undefined;
 
 /** Phase that keeps pattern intersections on every world multiple of the spacing, for any translation sign. */
 function phase(translation: number, cell: number, mode: VisiblePattern) {
@@ -37,8 +40,8 @@ function phase(translation: number, cell: number, mode: VisiblePattern) {
 /**
  * Translates the pre-rasterized SVG layer by one wrapped cell offset using a GPU compositor
  * `translate3d` instead of mutating `<pattern patternTransform>` on every pan frame. Because the
- * SVG is oversized by one cell on each axis, shifting by `[phase - cell, phase)` covers the entire
- * stage surface with subpixel precision and zero SVG re-rasterization while panning.
+ * SVG is oversized by one max cell on each axis, shifting by `[phase - cell, phase)` covers the
+ * entire stage surface with subpixel precision and zero SVG re-rasterization while panning.
  */
 function applyPhase(svg: SVGSVGElement, camera: CanvasViewport, mode: VisiblePattern) {
   const cell = GRID_SPACING * camera.zoom;
@@ -50,6 +53,8 @@ function applyPhase(svg: SVGSVGElement, camera: CanvasViewport, mode: VisiblePat
 /** The cell follows the zoom while dot radius and line stroke stay constant in screen pixels. */
 function applyCell(node: SVGPatternElement, camera: CanvasViewport, mode: VisiblePattern) {
   const cell = GRID_SPACING * camera.zoom;
+  lastAppliedZoom = camera.zoom;
+  lastAppliedPattern = mode;
   node.setAttribute("width", String(cell));
   node.setAttribute("height", String(cell));
   if (mode === "dots" && dot.value) {
@@ -61,17 +66,26 @@ function applyCell(node: SVGPatternElement, camera: CanvasViewport, mode: Visibl
   if (svgElement.value) applyPhase(svgElement.value, camera, mode);
 }
 
+function syncCameraFrame(camera: CanvasViewport) {
+  const svg = svgElement.value;
+  if (!svg) return;
+  const node = patternNode.value;
+  if (node && (camera.zoom !== lastAppliedZoom || props.pattern !== lastAppliedPattern)) {
+    applyCell(node, camera, props.pattern);
+    return;
+  }
+  applyPhase(svg, camera, props.pattern);
+}
+
 watch(
-  [svgElement, patternNode, dot, gridLines, () => props.zoom, () => props.pattern],
+  [svgElement, patternNode, dot, gridLines, () => props.pattern],
   ([svg, node]) => {
     if (node) applyCell(node, props.camera.get(), props.pattern);
     else if (svg) applyPhase(svg, props.camera.get(), props.pattern);
   },
   { flush: "post", immediate: true },
 );
-const stopFrames = props.camera.observeFrames(
-  (camera) => svgElement.value && applyPhase(svgElement.value, camera, props.pattern),
-);
+const stopFrames = props.camera.observeFrames(syncCameraFrame);
 const stopReset = props.camera.observeReset((camera) => {
   if (patternNode.value) applyCell(patternNode.value, camera, props.pattern);
   else if (svgElement.value) applyPhase(svgElement.value, camera, props.pattern);
@@ -105,7 +119,7 @@ onScopeDispose(() => {
           ref="gridLines"
           d="M 25 0 L 0 0 0 25"
           fill="none"
-          :stroke="palette.gridLine"
+          :stroke="palette.grid"
           stroke-width="1"
         />
       </pattern>

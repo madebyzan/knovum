@@ -19,10 +19,19 @@ interface RasterizeTileParams {
   pixelEdge: number;
 }
 
+function quantizePowerOfTwoEdge(edge: number): number {
+  if (edge >= MAX_TILE_PIXEL_EDGE) return MAX_TILE_PIXEL_EDGE;
+  if (edge >= 512) return 512;
+  if (edge >= 256) return 256;
+  return MIN_TILE_PIXEL_EDGE;
+}
+
 export function resolveTilePixelEdge(zoomBucket: number, visibleTileCount: number): number {
   const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
   const desired = Math.round(OVERVIEW_TILE_WORLD_SIZE * zoomBucket * dpr);
-  const budgetEdge = Math.floor(Math.sqrt(MAX_TOTAL_TILE_PIXELS / Math.max(1, visibleTileCount)));
+  const budgetEdge = quantizePowerOfTwoEdge(
+    Math.floor(Math.sqrt(MAX_TOTAL_TILE_PIXELS / Math.max(1, visibleTileCount))),
+  );
   return Math.max(MIN_TILE_PIXEL_EDGE, Math.min(MAX_TILE_PIXEL_EDGE, desired, budgetEdge));
 }
 

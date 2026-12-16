@@ -23,13 +23,15 @@ export class NodeGestureController {
 
   async endTransform() {
     const updates = this.transformedLayouts();
-    for (const { node } of this.transformTargets) node.scale({ x: 1, y: 1 });
     this.transforming = false;
     this.proportionalAnchor = undefined;
-    this.transformTargets = [];
     this.options.previewFrames(updates);
     this.options.updateFeedback(undefined);
     return updates;
+  }
+
+  releaseTransformTargets() {
+    this.transformTargets = [];
   }
 
   readonly previewTransform = (proportionalAnchor?: string) => {
