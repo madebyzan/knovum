@@ -103,7 +103,12 @@ export function useVideoEditor(
   useEditorTabLoading(
     () => tab.id,
     "bootstrap",
-    () => active.value && !project.value && !session.obsolete.value && !session.error.value && !bootstrap.error.value,
+    () =>
+      active.value &&
+      !project.value &&
+      !session.obsolete.value &&
+      !session.error.value &&
+      !bootstrap.error.value,
   );
 
   watch(

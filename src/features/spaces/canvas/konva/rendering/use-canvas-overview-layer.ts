@@ -171,9 +171,8 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     const dragTransition =
       frame.liftedDragIds !== lastLiftedDragIds || frame.wholeSceneMoving !== lastWholeSceneMoving;
     const contentNodeIds = options.contentNodeIds ? toValue(options.contentNodeIds) : undefined;
-    const contentTransition =
-      lastContentNodeIds !== undefined && contentNodeIds !== lastContentNodeIds;
-    const previewTransition = (previews.size > 0) !== (lastPreviewCount > 0);
+    const contentTransition = lastContentNodeIds !== undefined && contentNodeIds !== lastContentNodeIds;
+    const previewTransition = previews.size > 0 !== lastPreviewCount > 0;
     lastLiftedDragIds = frame.liftedDragIds;
     lastWholeSceneMoving = frame.wholeSceneMoving;
     lastContentNodeIds = contentNodeIds;

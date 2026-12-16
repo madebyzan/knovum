@@ -153,13 +153,17 @@ function magneticSameSizeSnap(input: {
   const matchedSize = nearestSortedCanvasSnap(candidateSize, sizes, RESIZE_ACQUIRE_PX / Math.max(zoom, 0.05));
   if (matchedSize === undefined) return undefined;
   const targetWorld = fixedEdgeWorld + sign * matchedSize;
-  const targetScreen = transform.point(
-    axis === "x" ? { x: targetWorld, y: 0 } : { x: 0, y: targetWorld },
-  )[axis];
+  const targetScreen = transform.point(axis === "x" ? { x: targetWorld, y: 0 } : { x: 0, y: targetWorld })[
+    axis
+  ];
   return Math.abs(targetScreen - value) <= RESIZE_ACQUIRE_PX ? targetScreen : undefined;
 }
 
-function pickCloserCandidate(value: number, a: number | undefined, b: number | undefined): number | undefined {
+function pickCloserCandidate(
+  value: number,
+  a: number | undefined,
+  b: number | undefined,
+): number | undefined {
   if (a === undefined) return b;
   if (b === undefined) return a;
   return Math.abs(a - value) <= Math.abs(b - value) ? a : b;
@@ -243,7 +247,11 @@ function appendAxisResizeGuide(
   const boxes = matched !== undefined ? (boxesByCoord.get(matched) ?? []) : [];
   if (matched === undefined || !boxes.length) return;
   let min = movingBounds ? (axis === "x" ? movingBounds.top : movingBounds.left) : Number.POSITIVE_INFINITY;
-  let max = movingBounds ? (axis === "x" ? movingBounds.bottom : movingBounds.right) : Number.NEGATIVE_INFINITY;
+  let max = movingBounds
+    ? axis === "x"
+      ? movingBounds.bottom
+      : movingBounds.right
+    : Number.NEGATIVE_INFINITY;
   for (const box of boxes) {
     const start = axis === "x" ? box.top : box.left;
     const end = axis === "x" ? box.bottom : box.right;
@@ -264,15 +272,16 @@ function appendAxisResizeGuide(
   }
 }
 
-function nearestPeerBox(moving: CanvasBounds, peers: readonly CanvasBounds[] | undefined): CanvasBounds | undefined {
+function nearestPeerBox(
+  moving: CanvasBounds,
+  peers: readonly CanvasBounds[] | undefined,
+): CanvasBounds | undefined {
   if (!peers?.length) return undefined;
   let best = peers[0]!;
-  let bestDist =
-    (best.centerX - moving.centerX) ** 2 + (best.centerY - moving.centerY) ** 2;
+  let bestDist = (best.centerX - moving.centerX) ** 2 + (best.centerY - moving.centerY) ** 2;
   for (let i = 1; i < peers.length; i += 1) {
     const candidate = peers[i]!;
-    const dist =
-      (candidate.centerX - moving.centerX) ** 2 + (candidate.centerY - moving.centerY) ** 2;
+    const dist = (candidate.centerX - moving.centerX) ** 2 + (candidate.centerY - moving.centerY) ** 2;
     if (dist < bestDist) {
       best = candidate;
       bestDist = dist;
@@ -305,7 +314,10 @@ function appendSameSizeGuides(
     const peer = nearestPeerBox(moving, index.boxesByHeight.get(matchedHeight));
     if (peer) {
       guides.push(
-        { kind: "spacing", points: [moving.right + offset, moving.top, moving.right + offset, moving.bottom] },
+        {
+          kind: "spacing",
+          points: [moving.right + offset, moving.top, moving.right + offset, moving.bottom],
+        },
         { kind: "spacing", points: [peer.right + offset, peer.top, peer.right + offset, peer.bottom] },
       );
     }

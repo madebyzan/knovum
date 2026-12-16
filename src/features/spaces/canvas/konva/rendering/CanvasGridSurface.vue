@@ -2,8 +2,8 @@
 import { computed, onScopeDispose, useId, useTemplateRef, watch } from "vue";
 
 import type { CanvasBackgroundPattern } from "../../../../../shared/contracts/generated/core/CanvasBackgroundPattern";
-import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import { CANVAS_MAX_ZOOM } from "../../core/canvas-zoom";
+import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasCamera } from "../viewport/canvas-camera";
 

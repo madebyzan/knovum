@@ -109,7 +109,7 @@ onMounted(() => void initialize());
     <div v-else-if="store.ready" class="relative min-h-0 flex-1">
       <div
         id="space-canvas"
-        class="absolute inset-0 z-0 isolate flex min-h-0 flex-col outline-none"
+        class="absolute inset-0 isolate z-0 flex min-h-0 flex-col outline-none"
         :class="{ invisible: !canvasVisible }"
         :style="dock.canvasClipStyle.value"
       >

@@ -10,11 +10,7 @@ import {
   type OverviewTileNode,
   type TileOverviewBucket,
 } from "./spatial-tile-buckets";
-import {
-  prepareScratchLayer,
-  rasterizeOverviewTile,
-  resolveTilePixelEdge,
-} from "./spatial-tile-rasterizer";
+import { prepareScratchLayer, rasterizeOverviewTile, resolveTilePixelEdge } from "./spatial-tile-rasterizer";
 
 const MAX_CACHED_TILES = 36;
 

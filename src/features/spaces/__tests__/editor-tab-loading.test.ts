@@ -1,5 +1,5 @@
-import { effectScope, shallowRef } from "vue";
 import { describe, expect, it } from "vitest";
+import { effectScope, shallowRef } from "vue";
 
 import { isEditorTabLoading, useEditorTabLoading } from "../session/editor-tab-loading";
 

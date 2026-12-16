@@ -64,9 +64,7 @@ export function useWorkspaceLayoutMotion(
       !trailingAnimating.value &&
       props.edges.trailing === 0,
   );
-  const effectiveLeading = computed(() =>
-    Math.max(0, props.edges.leading - leadingOvershoot.value.offsetPx),
-  );
+  const effectiveLeading = computed(() => Math.max(0, props.edges.leading - leadingOvershoot.value.offsetPx));
   const effectiveTrailing = computed(() =>
     Math.max(0, props.edges.trailing - trailingOvershoot.value.offsetPx),
   );
@@ -140,21 +138,18 @@ export function useWorkspaceLayoutMotion(
 
   const windowControlsStyle = computed(() => {
     if (!sidebarVisible.value) return { width: COLLAPSED_CONTROLS_WIDTH_CSS };
-    const widthPx = props.sidebarPinned
-      ? Math.max(effectiveLeading.value, 160)
-      : props.sidebarWidth;
+    const widthPx = props.sidebarPinned ? Math.max(effectiveLeading.value, 160) : props.sidebarWidth;
     return { width: `${widthPx}px` };
   });
 
   const stageTabsStyle = computed(() => ({
-    paddingLeft: props.sidebarPinned
-      ? `${effectiveLeading.value + 8}px`
-      : COLLAPSED_CONTROLS_WIDTH_CSS,
+    paddingLeft: props.sidebarPinned ? `${effectiveLeading.value + 8}px` : COLLAPSED_CONTROLS_WIDTH_CSS,
     paddingRight: `${Math.max(8, effectiveTrailing.value)}px`,
   }));
 
   const headerTrailingStyle = computed(() => {
-    const shift = effectiveTrailing.value > 0 ? Math.max(0, effectiveTrailing.value - RIGHT_TOGGLE_SLOT_PX) : 0;
+    const shift =
+      effectiveTrailing.value > 0 ? Math.max(0, effectiveTrailing.value - RIGHT_TOGGLE_SLOT_PX) : 0;
     return {
       transform: `translate3d(${-shift}px, 0, 0)`,
     };
@@ -163,9 +158,7 @@ export function useWorkspaceLayoutMotion(
   const leadingSidebarStyle = computed(() => ({
     transform: `translate3d(${props.edges.sidebar - props.sidebarWidth - leadingOvershoot.value.offsetPx}px, 0, 0)`,
     opacity:
-      leadingOvershoot.value.progress > 0
-        ? String(1 - leadingOvershoot.value.progress * 0.25)
-        : undefined,
+      leadingOvershoot.value.progress > 0 ? String(1 - leadingOvershoot.value.progress * 0.25) : undefined,
   }));
 
   const rightSidebarStyle = computed(() => {

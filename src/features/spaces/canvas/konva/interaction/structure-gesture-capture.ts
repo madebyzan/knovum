@@ -83,7 +83,8 @@ export function captureStructureGesture({
     return rect ? [rect] : [];
   });
   const allStationary = [...boundsByNodeId].filter(
-    ([rootId]) => !moving.has(rootId) && !ancestorsOf(rootId, index).some((ancestor) => moving.has(ancestor.id)),
+    ([rootId]) =>
+      !moving.has(rootId) && !ancestorsOf(rootId, index).some((ancestor) => moving.has(ancestor.id)),
   );
   // Multi-selection snaps its combined union bounding box (O(1) per frame like Figma) instead of
   // snapping hundreds of individual node edges; when nothing is stationary (Select All), skip snapping.

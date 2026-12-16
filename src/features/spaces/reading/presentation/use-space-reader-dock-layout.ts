@@ -60,10 +60,18 @@ export function useSpaceReaderDockLayout(options: SpaceReaderDockLayoutOptions) 
   const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
   const referenceActive = computed(() => readerActive.value && Boolean(store.referenceTarget));
   const readerMinWidth = computed(() =>
-    readerFocused.value ? 100 : referenceActive.value ? SOURCE_READER_SPLIT_WIDTH_MIN : SOURCE_READER_WIDTH_MIN,
+    readerFocused.value
+      ? 100
+      : referenceActive.value
+        ? SOURCE_READER_SPLIT_WIDTH_MIN
+        : SOURCE_READER_WIDTH_MIN,
   );
   const readerMaxWidth = computed(() =>
-    readerFocused.value ? 100 : referenceActive.value ? SOURCE_READER_SPLIT_WIDTH_MAX : SOURCE_READER_WIDTH_MAX,
+    readerFocused.value
+      ? 100
+      : referenceActive.value
+        ? SOURCE_READER_SPLIT_WIDTH_MAX
+        : SOURCE_READER_WIDTH_MAX,
   );
   const readerTargetWidth = computed(() =>
     readerFocused.value ? 100 : referenceActive.value ? store.splitReaderWidth : store.readerWidth,
@@ -90,7 +98,11 @@ export function useSpaceReaderDockLayout(options: SpaceReaderDockLayoutOptions) 
   }
 
   watch(
-    [() => store.activeSpaceId, () => store.workbench.canvas, () => Boolean(toValue(options.workspaceVisible))],
+    [
+      () => store.activeSpaceId,
+      () => store.workbench.canvas,
+      () => Boolean(toValue(options.workspaceVisible)),
+    ],
     () => {
       suppressReaderTransition.value = true;
       cancelTransitionRestore();
@@ -121,7 +133,9 @@ export function useSpaceReaderDockLayout(options: SpaceReaderDockLayoutOptions) 
       !store.loading &&
       store.surface.kind !== "library",
   );
-  const canvasLeftInsetPx = computed(() => (readerActive.value && !readerFocused.value ? readerInsetPx.value : 0));
+  const canvasLeftInsetPx = computed(() =>
+    readerActive.value && !readerFocused.value ? readerInsetPx.value : 0,
+  );
   const canvasClipStyle = computed(() => {
     if (suppressReaderTransition.value || layoutAnimating?.value) return undefined;
     const inset = canvasLeftInsetPx.value;

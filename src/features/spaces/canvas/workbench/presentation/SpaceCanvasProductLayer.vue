@@ -104,11 +104,7 @@ const selectionBarGap = computed(() => {
 </script>
 <template>
   <div ref="chromeRoot" class="pointer-events-none absolute inset-0 z-30 overflow-hidden">
-    <div
-      ref="topChrome"
-      class="pointer-events-auto absolute top-4 -translate-x-1/2"
-      :style="topChromeStyle"
-    >
+    <div ref="topChrome" class="pointer-events-auto absolute top-4 -translate-x-1/2" :style="topChromeStyle">
       <SpaceCanvasToolbar :navigation-enabled="navigationEnabled" />
     </div>
     <div

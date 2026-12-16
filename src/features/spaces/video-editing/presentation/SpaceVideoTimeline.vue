@@ -101,12 +101,7 @@ function onEmptyTrackClick(event: MouseEvent) {
           :style="{ top: `${rows.lane(laneIndex)}px`, height: `${TIMELINE_ROWS.audio}px` }"
           @click="onEmptyTrackClick"
         >
-          <SpaceVideoTimelineAudio
-            v-for="clip in laneClips"
-            :key="clip.id"
-            :clip="clip"
-            :editor="editor"
-          />
+          <SpaceVideoTimelineAudio v-for="clip in laneClips" :key="clip.id" :clip="clip" :editor="editor" />
         </div>
         <div
           v-if="endX < timeline.contentWidth.value"

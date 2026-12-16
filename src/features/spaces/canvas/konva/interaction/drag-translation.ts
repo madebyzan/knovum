@@ -54,16 +54,11 @@ export interface CanvasDragChannel {
 
 function sameSession(left: CanvasDragSession | undefined, right: CanvasDragSession): boolean {
   return (
-    left !== undefined &&
-    left.nodeIds === right.nodeIds &&
-    left.structureNodeIds === right.structureNodeIds
+    left !== undefined && left.nodeIds === right.nodeIds && left.structureNodeIds === right.structureNodeIds
   );
 }
 
-function sameTranslation(
-  left: CanvasDragTranslation | undefined,
-  right: CanvasDragTranslation,
-): boolean {
+function sameTranslation(left: CanvasDragTranslation | undefined, right: CanvasDragTranslation): boolean {
   return sameSession(left, right) && left!.dx === right.dx && left!.dy === right.dy;
 }
 
