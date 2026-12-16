@@ -12,24 +12,24 @@ import { getCanvasEditorSession } from "../../../../session/canvas/editor-sessio
 import { useSpaceStore } from "../../../../session/space-store";
 import { nodePayloadWork } from "../../../host/presentation/nodes/canvas-node-work";
 import SpaceCanvasProcessingState from "../../../host/presentation/nodes/SpaceCanvasProcessingState.vue";
-import { useCanvasSlotContext } from "../canvas-slot-context";
+import { useCanvasSpaceContext } from "../canvas-space-context";
 
 const props = withDefaults(defineProps<{ id: string; data: SpaceMediaPayload; interactive?: boolean }>(), {
   interactive: false,
 });
 const store = useSpaceStore();
-const slotContext = useCanvasSlotContext();
+const canvasSpace = useCanvasSpaceContext();
 const { t } = useI18n();
 const { mediaSeekRequest, mediaToggleRequest } = storeToRefs(store);
 const player = useTemplateRef<InstanceType<typeof SpaceMediaPlayer>>("player");
 const work = computed(() => nodePayloadWork(props.data));
 
-watch([() => props.interactive, () => slotContext.active.value], ([interactive, active]) => {
+watch([() => props.interactive, () => canvasSpace.active.value], ([interactive, active]) => {
   if (!interactive || !active) player.value?.unload();
 });
 
 function handlePlayback(state: SpaceMediaPlaybackState) {
-  if (!slotContext.active.value) return;
+  if (!canvasSpace.active.value) return;
   store.updateMediaPlayback(props.id, state);
   if (state.playing && !props.interactive) {
     getCanvasEditorSession().selectNodes([props.id]);
@@ -37,20 +37,20 @@ function handlePlayback(state: SpaceMediaPlaybackState) {
 }
 
 watch(
-  [mediaToggleRequest, player, () => slotContext.active.value],
+  [mediaToggleRequest, player, () => canvasSpace.active.value],
   ([request]) => void consumeToggleRequest(request),
   { immediate: true, flush: "post" },
 );
 watch(
-  [mediaSeekRequest, player, () => slotContext.active.value],
+  [mediaSeekRequest, player, () => canvasSpace.active.value],
   ([request]) => void consumeSeekRequest(request),
   { immediate: true, flush: "post" },
 );
 
 async function consumeToggleRequest(request: typeof mediaToggleRequest.value) {
-  if (!slotContext.active.value || !request || request.id !== props.id || !player.value) return;
+  if (!canvasSpace.active.value || !request || request.id !== props.id || !player.value) return;
   await nextTick();
-  if (!slotContext.active.value || !player.value) return;
+  if (!canvasSpace.active.value || !player.value) return;
   try {
     await player.value.togglePlayback();
   } catch (error) {
@@ -61,9 +61,9 @@ async function consumeToggleRequest(request: typeof mediaToggleRequest.value) {
 }
 
 async function consumeSeekRequest(request: typeof mediaSeekRequest.value) {
-  if (!slotContext.active.value || !request || request.id !== props.id || !player.value) return;
+  if (!canvasSpace.active.value || !request || request.id !== props.id || !player.value) return;
   await nextTick();
-  if (!slotContext.active.value || !player.value) return;
+  if (!canvasSpace.active.value || !player.value) return;
   try {
     await player.value.seekTo(request.positionMs);
   } catch (error) {

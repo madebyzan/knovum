@@ -6,7 +6,7 @@ import type { SpaceCanvasTextPayload } from "../../../../model/nodes/capabilitie
 import type { SpaceNotePayload } from "../../../../model/nodes/node-payload";
 import type { WikiLinkHtmlResolver } from "../../../../rich-text/canvas-text-html";
 import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
-import { useCanvasSlotContext } from "../canvas-slot-context";
+import { useCanvasSpaceContext } from "../canvas-space-context";
 import { CANVAS_TEXT_SURFACE_ATTRIBUTE } from "./canvas-text-surface";
 import SpaceCanvasEditorIndicator from "./SpaceCanvasEditorIndicator.vue";
 import SpaceCanvasRichText from "./SpaceCanvasRichText.vue";
@@ -29,10 +29,10 @@ const props = defineProps<{
   persist: (nodeId: string, payload: SpaceCanvasTextPayload) => Promise<void>;
 }>();
 const { t } = useI18n();
-const slotContext = useCanvasSlotContext();
+const canvasSpace = useCanvasSpaceContext();
 const wikiLinkResolver: WikiLinkHtmlResolver = {
-  resolveById: (id) => slotContext.nodeById.value.get(id)?.data,
-  resolveByTitle: (title) => slotContext.uniqueNodeByTitleNorm.value.get(title.trim().toLowerCase())?.data,
+  resolveById: (id) => canvasSpace.nodeById.value.get(id)?.data,
+  resolveByTitle: (title) => canvasSpace.uniqueNodeByTitleNorm.value.get(title.trim().toLowerCase())?.data,
 };
 const placeholder = computed(() => t("spaces.editor.note.placeholder"));
 const previewContent = computed(() =>

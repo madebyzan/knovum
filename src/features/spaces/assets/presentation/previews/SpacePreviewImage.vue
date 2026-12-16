@@ -12,18 +12,16 @@ const props = withDefaults(
 );
 
 const imgElement = useTemplateRef<HTMLImageElement>("imgElement");
-const loaded = shallowRef(false);
+const loadState = shallowRef<"loading" | "loaded" | "failed">("loading");
 const instantReveal = shallowRef(false);
-const failed = shallowRef(false);
 
 function markReady(element: HTMLImageElement, { immediate = false }: { immediate?: boolean } = {}) {
   if (element.naturalWidth <= 0 || element.naturalHeight <= 0) {
-    failed.value = true;
+    loadState.value = "failed";
     return;
   }
   if (immediate) instantReveal.value = true;
-  loaded.value = true;
-  failed.value = false;
+  loadState.value = "loaded";
 }
 
 function handleLoad(event: Event) {
@@ -31,16 +29,14 @@ function handleLoad(event: Event) {
 }
 
 function handleError() {
-  loaded.value = false;
-  failed.value = true;
+  loadState.value = "failed";
 }
 
 watch(
   () => props.src,
   () => {
     instantReveal.value = false;
-    loaded.value = false;
-    failed.value = false;
+    loadState.value = "loading";
   },
   { flush: "sync" },
 );
@@ -57,14 +53,20 @@ watch(
 <template>
   <div
     class="relative size-full overflow-hidden"
-    :class="loaded ? (loadedSurface === 'canvas' ? 'bg-surface-canvas' : undefined) : 'bg-surface-skeleton'"
+    :class="
+      loadState === 'loaded'
+        ? loadedSurface === 'canvas'
+          ? 'bg-surface-canvas'
+          : undefined
+        : 'bg-surface-skeleton'
+    "
   >
     <Transition
       leave-active-class="transition-opacity duration-180 ease-out motion-reduce:transition-none"
       leave-to-class="opacity-0"
     >
       <span
-        v-if="!loaded && !failed"
+        v-if="loadState === 'loading'"
         class="pointer-events-none absolute inset-0 overflow-hidden"
         aria-hidden="true"
       >
@@ -81,7 +83,7 @@ watch(
       :class="[
         fit === 'cover' ? 'object-cover' : 'object-contain',
         !instantReveal && 'transition-opacity duration-180 ease-out motion-reduce:transition-none',
-        loaded ? 'opacity-100' : 'opacity-0',
+        loadState === 'loaded' ? 'opacity-100' : 'opacity-0',
       ]"
       @load="handleLoad"
       @error="handleError"

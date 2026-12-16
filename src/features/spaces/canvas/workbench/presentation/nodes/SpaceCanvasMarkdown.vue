@@ -7,7 +7,7 @@ import type { SpaceMarkdownPayload } from "../../../../model/nodes/node-payload"
 import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import { nodePayloadWork } from "../../../host/presentation/nodes/canvas-node-work";
 import SpaceCanvasProcessingState from "../../../host/presentation/nodes/SpaceCanvasProcessingState.vue";
-import { useCanvasSlotContext } from "../canvas-slot-context";
+import { useCanvasSpaceContext } from "../canvas-space-context";
 import { projectMarkdownPreview } from "./markdown-preview-projection";
 
 const props = defineProps<{
@@ -16,7 +16,7 @@ const props = defineProps<{
   presentationContext: CanvasNodePresentationContext;
 }>();
 const { t } = useI18n();
-const slotContext = useCanvasSlotContext();
+const canvasSpace = useCanvasSpaceContext();
 const work = computed(() => nodePayloadWork(props.data));
 const projection = computed(() =>
   props.presentationContext.mode === "interactive"
@@ -30,7 +30,7 @@ const projection = computed(() =>
     <UiMarkdown
       v-if="work?.surface !== 'content' && data.text"
       :content="projection.projectedSource"
-      :resolved-wiki-links="slotContext.resolvedTitleSet.value"
+      :resolved-wiki-links="canvasSpace.resolvedTitleSet.value"
       citations="preview"
       wiki-links="preview"
       class="canvas-markdown-preview min-h-0 flex-1 overflow-hidden px-3 py-2.5 text-caption leading-relaxed text-fg-secondary"

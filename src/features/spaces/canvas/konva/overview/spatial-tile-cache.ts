@@ -4,7 +4,6 @@ import type { CanvasPalette } from "../../host/use-canvas-palette";
 import {
   bucketSignature,
   groupOverviewNodesByTile,
-  OVERVIEW_TILE_NODE_THRESHOLD,
   OVERVIEW_TILE_WORLD_SIZE,
   quantizeOverviewTileZoom,
   tileCacheKey,
@@ -18,9 +17,6 @@ import {
 } from "./spatial-tile-rasterizer";
 
 const MAX_CACHED_TILES = 36;
-
-export { OVERVIEW_TILE_NODE_THRESHOLD, OVERVIEW_TILE_WORLD_SIZE, quantizeOverviewTileZoom };
-export type { OverviewTileNode, TileOverviewBucket };
 
 interface TileOverviewSyncOutcome {
   images: readonly Konva.Image[];

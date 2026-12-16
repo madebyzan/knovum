@@ -8,7 +8,7 @@ import { useImageEditSessionStore } from "../../../../image-editing/image-edit-s
 import type { SpaceNodePayload } from "../../../../model/nodes/node-payload";
 import { useSpaceStore } from "../../../../session/space-store";
 import { canvasNodeWork } from "../../../host/presentation/nodes/canvas-node-work";
-import { useCanvasSlotContext } from "../canvas-slot-context";
+import { useCanvasSpaceContext } from "../canvas-space-context";
 
 const ACTIONABLE_STATUS_RANK = {
   failed: 0,
@@ -29,15 +29,15 @@ export function useCanvasNodeStatus(
   const { t } = useI18n();
   const spaceStore = useSpaceStore();
   const { mediaAnalysisIds } = storeToRefs(spaceStore);
-  const slotContext = useCanvasSlotContext();
+  const canvasSpace = useCanvasSpaceContext();
   const enrichmentJobs = inject(enrichmentProjectionKey);
   if (!enrichmentJobs) throw new Error("Canvas enrichment projection is unavailable");
   const imageEditSession = useImageEditSessionStore();
 
   const enrichment = computed(() => {
-    if (!slotContext.active.value) return undefined;
+    if (!canvasSpace.active.value) return undefined;
     const currentNodeId = toValue(nodeId);
-    const owningSpaceId = slotContext.spaceId.value;
+    const owningSpaceId = canvasSpace.spaceId.value;
     let best: { job: (typeof enrichmentJobs.value)[number]["job"]; rank: number } | undefined;
     for (const { job } of enrichmentJobs.value) {
       if (job.spaceId !== owningSpaceId || job.nodeId !== currentNodeId) continue;
@@ -68,7 +68,7 @@ export function useCanvasNodeStatus(
 
   const openedInEditor = computed(() => {
     const currentNodeId = toValue(nodeId);
-    const owningSpaceId = slotContext.spaceId.value;
+    const owningSpaceId = canvasSpace.spaceId.value;
     return spaceStore.editorTabs.some((tab) => tab.spaceId === owningSpaceId && tab.nodeId === currentNodeId);
   });
 

@@ -6,9 +6,9 @@ import { canvasFrameBounds } from "../../core/canvas-snap-geometry";
 import type { CanvasBounds } from "../../core/canvas-snap-geometry";
 import type { CanvasScene, CanvasSceneNode } from "../scene/canvas-scene";
 
-/** Low-zoom overview decode edge; zoomed-in passive canvas images upgrade to `CONTENT_IMAGE_EDGE`. */
-export const OVERVIEW_IMAGE_EDGE = 384;
-export const CONTENT_IMAGE_EDGE = 1024;
+/** Low-zoom overview decode edge; zoomed-in passive canvas images upgrade to `CONTENT_IMAGE_MAX_EDGE_PX`. */
+export const OVERVIEW_IMAGE_MAX_EDGE_PX = 384;
+export const CONTENT_IMAGE_MAX_EDGE_PX = 1024;
 /**
  * Decoded overview images kept for reuse; the least recently used leaves the cache first.
  * Evicted bitmaps close their GPU backing store as soon as no live overview node references them.
@@ -62,7 +62,7 @@ function retainEntry(entry: OverviewImageEntry): Promise<ImageBitmap> {
  */
 export function peekCanvasOverviewImage(
   source: string,
-  maxEdge = OVERVIEW_IMAGE_EDGE,
+  maxEdge = OVERVIEW_IMAGE_MAX_EDGE_PX,
 ): ImageBitmap | undefined {
   const key = cacheKey(source, maxEdge);
   const cached = entriesByKey.get(key);
@@ -77,7 +77,10 @@ export function peekCanvasOverviewImage(
  * Decodes an overview image once, downscaled to `maxEdge`, and returns a retained bitmap
  * owned by the caller until `releaseCanvasOverviewImage` is called.
  */
-export function loadCanvasOverviewImage(source: string, maxEdge = OVERVIEW_IMAGE_EDGE): Promise<ImageBitmap> {
+export function loadCanvasOverviewImage(
+  source: string,
+  maxEdge = OVERVIEW_IMAGE_MAX_EDGE_PX,
+): Promise<ImageBitmap> {
   const key = cacheKey(source, maxEdge);
   const cached = entriesByKey.get(key);
   if (cached) {

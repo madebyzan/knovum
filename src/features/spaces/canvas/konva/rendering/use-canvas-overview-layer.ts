@@ -4,7 +4,7 @@ import { computed, onScopeDispose, toValue, watch, type MaybeRefOrGetter } from 
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasDragTranslation } from "../interaction/drag-translation";
-import { CONTENT_IMAGE_EDGE, OVERVIEW_IMAGE_EDGE } from "../overview/assets";
+import { CONTENT_IMAGE_MAX_EDGE_PX, OVERVIEW_IMAGE_MAX_EDGE_PX } from "../overview/assets";
 import { buildSceneTileIndex, OVERVIEW_TILE_NODE_THRESHOLD } from "../overview/spatial-tile-buckets";
 import { SpatialOverviewTileCache } from "../overview/spatial-tile-cache";
 import type { CanvasScene, CanvasSceneNode } from "../scene/canvas-scene";
@@ -116,7 +116,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     const selectedIds = toValue(options.selectedNodeIds);
     const palette = toValue(options.palette);
     const zoom = toValue(options.zoom);
-    const maxEdge = showsNodeContent(zoom) ? CONTENT_IMAGE_EDGE : OVERVIEW_IMAGE_EDGE;
+    const maxEdge = showsNodeContent(zoom) ? CONTENT_IMAGE_MAX_EDGE_PX : OVERVIEW_IMAGE_MAX_EDGE_PX;
     const nodes = toValue(options.nodes);
     const allowDecode = !toValue(options.panning);
     const totalSceneNodes = options.scene ? toValue(options.scene).nodes.length : nodes.length;

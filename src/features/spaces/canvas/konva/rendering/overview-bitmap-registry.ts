@@ -3,7 +3,7 @@ import { useThrottleFn } from "@vueuse/core";
 
 import {
   loadCanvasOverviewImage,
-  OVERVIEW_IMAGE_EDGE,
+  OVERVIEW_IMAGE_MAX_EDGE_PX,
   peekCanvasOverviewImage,
   releaseCanvasOverviewImage,
 } from "../overview/assets";
@@ -79,7 +79,7 @@ export function createOverviewBitmapRegistry(options: { isPanning(): boolean; on
   function resolve(
     nodeId: string,
     source: string | undefined,
-    { allowDecode, maxEdge = OVERVIEW_IMAGE_EDGE }: { allowDecode: boolean; maxEdge?: number },
+    { allowDecode, maxEdge = OVERVIEW_IMAGE_MAX_EDGE_PX }: { allowDecode: boolean; maxEdge?: number },
   ): ImageBitmap | undefined {
     if (!source) {
       release(nodeId);

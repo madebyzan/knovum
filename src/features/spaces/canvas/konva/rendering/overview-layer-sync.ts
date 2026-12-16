@@ -44,7 +44,7 @@ interface PartitionOverviewNodesInput {
   bitmaps: OverviewBitmapRegistry;
 }
 
-interface PartitionOverviewNodesResult {
+interface OverviewNodePartition {
   activeIds: Set<string>;
   tileNodes: OverviewTileNode[];
   dynamicGroups: Konva.Group[];
@@ -102,7 +102,7 @@ function syncOverviewNodeGroup(
   return group;
 }
 
-export function partitionOverviewNodes(input: PartitionOverviewNodesInput): PartitionOverviewNodesResult {
+export function partitionOverviewNodes(input: PartitionOverviewNodesInput): OverviewNodePartition {
   const activeIds = new Set<string>();
   const tileNodes: OverviewTileNode[] = [];
   const dynamicGroups: Konva.Group[] = [];

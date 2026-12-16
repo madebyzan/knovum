@@ -28,7 +28,8 @@ import { nodePayloadWork } from "../../../host/presentation/nodes/canvas-node-wo
 import type { CanvasImageLoadState } from "../../../host/presentation/nodes/use-canvas-image-source";
 import { useCanvasImageSource } from "../../../host/presentation/nodes/use-canvas-image-source";
 import { canvasPreviewZoomKey } from "../../../konva/viewport-zoom";
-import { useCanvasNativeImage } from "./use-canvas-native-image";
+import { useCanvasImageElement } from "./use-canvas-image-element";
+
 const props = defineProps<{
   id: string;
   data: SpaceImagePayload;
@@ -42,14 +43,14 @@ const commentSession = useImageCommentSessionStore();
 const dimensions = useImageSourceDimensionsStore();
 const removalSession = useImageRemovalSessionStore();
 const container = useTemplateRef<HTMLElement>("container");
-const nativeImg = useTemplateRef<HTMLImageElement>("nativeImg");
+const imageElement = useTemplateRef<HTMLImageElement>("imageElement");
 const canvas = useTemplateRef<HTMLCanvasElement>("canvas");
 const size = shallowRef<ImageCanvasSize>({ width: 1, height: 1, pixelRatio: 1 });
 const source = computed(() => {
   if (!props.data.sourceRevision) return undefined;
   const isNative =
     props.data.assetPath && isBrowserNativeImage(props.data.fileName ?? props.data.assetPath);
-  const usePreview = rendersNativeImage.value && Boolean(props.data.previewPath) && zoom.value <= 1.25;
+  const usePreview = rendersImageElement.value && Boolean(props.data.previewPath) && zoom.value <= 1.25;
   const candidate = usePreview
     ? props.data.previewPath
     : isNative
@@ -65,23 +66,23 @@ const removing = computed(
 const cropping = computed(
   () => props.interactive && session.active?.nodeId === props.id && session.active.tool === "crop",
 );
-const rendersNativeImage = computed(
+const rendersImageElement = computed(
   () =>
     !removing.value &&
     !cropping.value &&
     session.active?.nodeId !== props.id &&
     isIdentityImageEdit(edit.value),
 );
-const nativeImage = useCanvasNativeImage({
+const imageElementState = useCanvasImageElement({
   source,
-  enabled: rendersNativeImage,
-  imgElement: nativeImg,
+  enabled: rendersImageElement,
+  imgElement: imageElement,
   onLoaded: (width, height) => {
     if (props.data.sourceRevision) dimensions.set(props.id, props.data.sourceRevision, width, height);
   },
   onCleared: () => dimensions.clear(props.id),
 });
-const canvasDecodeSource = computed(() => (rendersNativeImage.value ? undefined : source.value));
+const canvasDecodeSource = computed(() => (rendersImageElement.value ? undefined : source.value));
 const {
   image,
   naturalSize: canvasNaturalSize,
@@ -90,19 +91,19 @@ const {
   onReady: (loaded) => {
     if (props.data.sourceRevision)
       dimensions.set(props.id, props.data.sourceRevision, loaded.naturalWidth, loaded.naturalHeight);
-    if (!rendersNativeImage.value) raster.update();
+    if (!rendersImageElement.value) raster.update();
   },
   onReset: () => {
-    if (!rendersNativeImage.value && !source.value) dimensions.clear(props.id);
+    if (!rendersImageElement.value && !source.value) dimensions.clear(props.id);
     const context = canvas.value?.getContext("2d");
     if (context && canvas.value) context.clearRect(0, 0, canvas.value.width, canvas.value.height);
   },
 });
 const naturalSize = computed(() =>
-  rendersNativeImage.value ? nativeImage.naturalSize.value : canvasNaturalSize.value,
+  rendersImageElement.value ? imageElementState.naturalSize.value : canvasNaturalSize.value,
 );
 const loadState = computed<CanvasImageLoadState>(() =>
-  rendersNativeImage.value ? nativeImage.loadState.value : canvasLoadState.value,
+  rendersImageElement.value ? imageElementState.loadState.value : canvasLoadState.value,
 );
 const previewEdit = computed<ImageEdit>(() =>
   cropping.value
@@ -134,21 +135,21 @@ useResizeObserver(container, ([entry]) => {
   const box = entry?.contentRect;
   if (!box) return;
   size.value = { width: box.width, height: box.height, pixelRatio: quantizedPixelRatio.value };
-  if (!rendersNativeImage.value) raster.update();
+  if (!rendersImageElement.value) raster.update();
 });
 const raster = useCanvasImageRaster({
   image,
   size: () => size.value,
   edit: () => previewEdit.value,
-  ready: () => loadState.value === "ready" && !rendersNativeImage.value,
+  ready: () => loadState.value === "ready" && !rendersImageElement.value,
   active: () => session.active?.nodeId === props.id,
   paint: draw,
 });
 watch(source, () => raster.clear());
 watch(
-  rendersNativeImage,
-  (native) => {
-    if (native) raster.clear();
+  rendersImageElement,
+  (usesElement) => {
+    if (usesElement) raster.clear();
     else raster.update();
   },
   { flush: "post" },
@@ -156,12 +157,12 @@ watch(
 watch(
   previewEdit,
   () => {
-    if (!rendersNativeImage.value) raster.update();
+    if (!rendersImageElement.value) raster.update();
   },
   { deep: true },
 );
 watch(quantizedPixelRatio, (nextRatio) => {
-  if (rendersNativeImage.value || size.value.pixelRatio === nextRatio) return;
+  if (rendersImageElement.value || size.value.pixelRatio === nextRatio) return;
   size.value = { ...size.value, pixelRatio: nextRatio };
   raster.update();
 });
@@ -176,7 +177,7 @@ function draw() {
 }
 watch(() => (removalSession.active?.nodeId === props.id ? removalSession.active.strokes : undefined), draw);
 const imagePainted = computed(() =>
-  rendersNativeImage.value
+  rendersImageElement.value
     ? loadState.value === "ready"
     : loadState.value === "ready" && Boolean(raster.bitmap.value) && !raster.error.value,
 );
@@ -200,20 +201,20 @@ const workOverlayActive = computed(
 <template>
   <div ref="container" class="relative min-h-0 w-full flex-1">
     <img
-      v-if="rendersNativeImage && source"
-      ref="nativeImg"
+      v-if="rendersImageElement && source"
+      ref="imageElement"
       :src="source"
       :alt="data.title"
       draggable="false"
       decoding="async"
       class="pointer-events-none absolute inset-0 size-full object-contain"
       :class="[
-        !nativeImage.instantReveal.value &&
+        !imageElementState.instantReveal.value &&
           'transition-opacity duration-180 ease-out motion-reduce:transition-none',
         imagePainted ? 'opacity-100' : 'opacity-0',
       ]"
-      @load="nativeImage.handleLoad"
-      @error="nativeImage.handleError"
+      @load="imageElementState.handleLoad"
+      @error="imageElementState.handleError"
     />
     <canvas
       v-else

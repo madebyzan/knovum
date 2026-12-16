@@ -10,8 +10,8 @@ import {
   OVERVIEW_TILE_NODE_THRESHOLD,
   OVERVIEW_TILE_WORLD_SIZE,
   quantizeOverviewTileZoom,
-  SpatialOverviewTileCache,
-} from "../overview/spatial-tile-cache";
+} from "../overview/spatial-tile-buckets";
+import { SpatialOverviewTileCache } from "../overview/spatial-tile-cache";
 import { useCanvasOverviewLayer } from "../rendering/use-canvas-overview-layer";
 import { projectCanvasScene } from "../scene/scene-projection";
 

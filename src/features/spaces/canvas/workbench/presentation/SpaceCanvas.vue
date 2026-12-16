@@ -11,8 +11,8 @@ import { useSourceUpdateCounts } from "../../../knowledge/use-source-updates";
 import { createCanvasSelectionActions } from "../../../session/actions/canvas-selection-actions";
 import {
   currentCanvasEditor,
-  updateCanvasDirectManipulationProjection,
   getCanvasEditorSession,
+  updateCanvasDirectManipulationProjection,
 } from "../../../session/canvas/editor-session";
 import { isSpaceNodeOpenable, openSpaceNode } from "../../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../../session/space-store";
@@ -22,7 +22,7 @@ import { useNodeOperationGate } from "../../host/use-node-operation-gate";
 import CanvasSurfaceHost from "../../konva/host/CanvasSurfaceHost.vue";
 import { createCanvasContentLayoutCoordinator } from "./canvas-content-layout-coordinator";
 import { createCanvasNodeContentPersistence } from "./canvas-node-content-persistence";
-import { provideCanvasSlotContext } from "./canvas-slot-context";
+import { provideCanvasSpaceContext } from "./canvas-space-context";
 import SpaceCanvasNodeContent from "./nodes/SpaceCanvasNodeContent.vue";
 import { createSpaceCanvasEvents } from "./space-canvas-events";
 import SpaceCanvasProductLayer from "./SpaceCanvasProductLayer.vue";
@@ -91,7 +91,7 @@ const spaceId = computed(() => {
   return store.activeSpaceId;
 });
 
-provideCanvasSlotContext({
+provideCanvasSpaceContext({
   spaceId,
   active: effectiveRenderingEnabled,
   nodeById: computed(() => store.nodeById),

@@ -4,14 +4,14 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { useSpaceStore } from "../../../../session/space-store";
-import { useCanvasSlotContext } from "../canvas-slot-context";
+import { useCanvasSpaceContext } from "../canvas-space-context";
 
 const props = defineProps<{ nodeId: string }>();
 const store = useSpaceStore();
-const slotContext = useCanvasSlotContext();
+const canvasSpace = useCanvasSpaceContext();
 const { t } = useI18n();
 const opened = computed(() =>
-  store.editorTabs.some((tab) => tab.spaceId === slotContext.spaceId.value && tab.nodeId === props.nodeId),
+  store.editorTabs.some((tab) => tab.spaceId === canvasSpace.spaceId.value && tab.nodeId === props.nodeId),
 );
 </script>
 
