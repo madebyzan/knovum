@@ -3,7 +3,11 @@ import type Konva from "konva";
 import { canvasFrameBounds, type CanvasBounds } from "../../core/canvas-snap-geometry";
 import type { CanvasNodeFrame } from "../../core/schema/document";
 import { nearestSortedCanvasSnap, type CanvasSnapAnchor, type CanvasSnapGuide } from "./canvas-snapping";
-import { appendAxisResizeGuide, appendSameSizeGuides, projectResizedBounds } from "./resize-snap-geometry";
+import {
+  appendAxisResizeGuide,
+  appendSameSizeGuides,
+  projectResizedBounds,
+} from "./resize-snap-geometry";
 
 const RESIZE_ACQUIRE_PX = 6;
 const RESIZE_RELEASE_PX = 10;
@@ -102,9 +106,8 @@ function resolveFixedEdgeWorld(
   return sign === 1 ? movingBounds.top : movingBounds.bottom;
 }
 
-export function resizeSnapCoordinate(options: ResizeSnapCoordinateOptions) {
+function resolveSameSizeSnap(options: ResizeSnapCoordinateOptions, sign: 1 | -1): number | undefined {
   const {
-    activeAnchor,
     axis,
     index,
     value,
@@ -114,33 +117,36 @@ export function resizeSnapCoordinate(options: ResizeSnapCoordinateOptions) {
     inverseTransform,
     zoom = 1,
   } = options;
+  const fixedEdgeWorld = resolveFixedEdgeWorld(axis, sign, movingBounds, proportional);
+  if (fixedEdgeWorld === undefined || !transform) return undefined;
+  return magneticSameSizeSnap({
+    axis,
+    fixedEdgeWorld,
+    index,
+    sign,
+    transform,
+    inverseTransform: inverseTransform ?? transform.copy().invert(),
+    value,
+    zoom,
+  });
+}
+
+function commitAxisLock(index: CanvasResizeSnapIndex, axis: "x" | "y", snapped: number | undefined) {
+  if (snapped !== undefined) index.lock[axis] = snapped;
+  else delete index.lock[axis];
+  return snapped;
+}
+
+export function resizeSnapCoordinate(options: ResizeSnapCoordinateOptions) {
+  const { activeAnchor, axis, index, value } = options;
   const sign = resolveAnchorSign(axis, activeAnchor);
-  if (sign === 0) {
-    delete index.lock[axis];
-    return undefined;
-  }
+  if (sign === 0) return commitAxisLock(index, axis, undefined);
   const held = index.lock[axis];
   if (held !== undefined && Math.abs(held - value) <= RESIZE_RELEASE_PX) return held;
   const targets = axis === "x" ? index.screenX : index.screenY;
   const edgeSnap = nearestSortedCanvasSnap(value, targets, RESIZE_ACQUIRE_PX);
-  const fixedEdgeWorld = resolveFixedEdgeWorld(axis, sign, movingBounds, proportional);
-  const sizeSnap =
-    fixedEdgeWorld !== undefined && transform
-      ? magneticSameSizeSnap({
-          axis,
-          fixedEdgeWorld,
-          index,
-          sign,
-          transform,
-          inverseTransform: inverseTransform ?? transform.copy().invert(),
-          value,
-          zoom,
-        })
-      : undefined;
-  const snapped = pickCloserCandidate(value, edgeSnap, sizeSnap);
-  if (snapped !== undefined) index.lock[axis] = snapped;
-  else delete index.lock[axis];
-  return snapped;
+  const sizeSnap = resolveSameSizeSnap(options, sign);
+  return commitAxisLock(index, axis, pickCloserCandidate(value, edgeSnap, sizeSnap));
 }
 
 function magneticSameSizeSnap(input: {
@@ -161,9 +167,9 @@ function magneticSameSizeSnap(input: {
   const matchedSize = nearestSortedCanvasSnap(candidateSize, sizes, RESIZE_ACQUIRE_PX / Math.max(zoom, 0.05));
   if (matchedSize === undefined) return undefined;
   const targetWorld = fixedEdgeWorld + sign * matchedSize;
-  const targetScreen = transform.point(axis === "x" ? { x: targetWorld, y: 0 } : { x: 0, y: targetWorld })[
-    axis
-  ];
+  const targetScreen = transform.point(
+    axis === "x" ? { x: targetWorld, y: 0 } : { x: 0, y: targetWorld },
+  )[axis];
   return Math.abs(targetScreen - value) <= RESIZE_ACQUIRE_PX ? targetScreen : undefined;
 }
 

@@ -34,6 +34,40 @@ function anchorPointOf(box: CanvasBounds, matched: number, axis: "x" | "y"): Can
   return axis === "x" ? { x: matched, y: box.centerY } : { x: box.centerX, y: matched };
 }
 
+function findMatchedAxisBoxes(
+  worldCoord: number,
+  axis: "x" | "y",
+  index: CanvasResizeSnapIndex,
+): { matched: number; boxes: readonly CanvasBounds[] } | undefined {
+  const coords = axis === "x" ? index.x : index.y;
+  const boxesByCoord = axis === "x" ? index.boxesByX : index.boxesByY;
+  const matched = nearestSortedCanvasSnap(worldCoord, coords, COINCIDENT_EPSILON);
+  if (matched === undefined) return undefined;
+  const boxes = boxesByCoord.get(matched);
+  return boxes?.length ? { matched, boxes } : undefined;
+}
+
+function collectAxisGuideSpan(input: {
+  boxes: readonly CanvasBounds[];
+  movingBounds: CanvasBounds | undefined;
+  matched: number;
+  axis: "x" | "y";
+  anchors: CanvasSnapAnchor[];
+}): readonly [number, number] {
+  const { boxes, movingBounds, matched, axis, anchors } = input;
+  let [min, max] = movingBounds
+    ? crossSpanOf(movingBounds, axis)
+    : ([Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY] as const);
+  for (const box of boxes) {
+    const [start, end] = crossSpanOf(box, axis);
+    min = Math.min(min, start);
+    max = Math.max(max, end);
+    anchors.push(anchorPointOf(box, matched, axis));
+  }
+  if (movingBounds) anchors.push(anchorPointOf(movingBounds, matched, axis));
+  return [min, max];
+}
+
 export function appendAxisResizeGuide(input: {
   worldCoord: number;
   axis: "x" | "y";
@@ -43,28 +77,15 @@ export function appendAxisResizeGuide(input: {
   anchors: CanvasSnapAnchor[];
 }) {
   const { worldCoord, axis, index, movingBounds, guides, anchors } = input;
-  const coords = axis === "x" ? index.x : index.y;
-  const boxesByCoord = axis === "x" ? index.boxesByX : index.boxesByY;
-  const matched = nearestSortedCanvasSnap(worldCoord, coords, COINCIDENT_EPSILON);
-  const boxes = matched === undefined ? [] : (boxesByCoord.get(matched) ?? []);
-  if (matched === undefined || boxes.length === 0) return;
-
-  let [min, max] = movingBounds
-    ? crossSpanOf(movingBounds, axis)
-    : ([Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY] as const);
-  for (const box of boxes) {
-    const [start, end] = crossSpanOf(box, axis);
-    if (start < min) min = start;
-    if (end > max) max = end;
-    anchors.push(anchorPointOf(box, matched, axis));
-  }
-  if (movingBounds) anchors.push(anchorPointOf(movingBounds, matched, axis));
-  if (min <= max) {
-    guides.push({
-      kind: "alignment",
-      points: axis === "x" ? [matched, min, matched, max] : [min, matched, max, matched],
-    });
-  }
+  const match = findMatchedAxisBoxes(worldCoord, axis, index);
+  if (!match) return;
+  const { matched, boxes } = match;
+  const [min, max] = collectAxisGuideSpan({ boxes, movingBounds, matched, axis, anchors });
+  if (min > max) return;
+  guides.push({
+    kind: "alignment",
+    points: axis === "x" ? [matched, min, matched, max] : [min, matched, max, matched],
+  });
 }
 
 function nearestPeerBox(
@@ -108,7 +129,9 @@ export function appendSameSizeGuides(
   }
   const matchedHeight = nearestSortedCanvasSnap(Math.round(moving.height), index.heights, 1);
   const heightPeer =
-    matchedHeight === undefined ? undefined : nearestPeerBox(moving, index.boxesByHeight.get(matchedHeight));
+    matchedHeight === undefined
+      ? undefined
+      : nearestPeerBox(moving, index.boxesByHeight.get(matchedHeight));
   if (heightPeer) {
     guides.push(
       {

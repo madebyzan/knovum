@@ -49,7 +49,7 @@ export function useWorkbenchSessionPersistence(source: WorkbenchSessionSource) {
   );
 
   if (getCurrentScope()) {
-    useEventListener(typeof window === "undefined" ? undefined : window, ["pagehide", "beforeunload"], flush);
+    useEventListener(globalThis, ["pagehide", "beforeunload"], flush);
     onScopeDispose(flush);
   }
 
