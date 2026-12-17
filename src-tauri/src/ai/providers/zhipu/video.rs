@@ -117,7 +117,7 @@ impl VideoGenerationCapability for ZhipuVideoAdapter {
         stage: VideoGenerationStageCallback<'a>,
     ) -> BoxFuture<'a, AppResult<GeneratedVideo>> {
         Box::pin(async move {
-            crate::ai::capabilities::video::materialize(self, ctx, req, cancellation, stage).await
+            crate::ai::providers::video_materialize::materialize(self, ctx, req, cancellation, stage).await
         })
     }
 }

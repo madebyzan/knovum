@@ -1,5 +1,7 @@
 pub(crate) mod resources;
 mod task_projection;
+#[cfg(any(test, feature = "contract-codegen"))]
+pub(crate) mod tauri_commands;
 
 use tauri::{AppHandle, Builder, Manager, Wry};
 
