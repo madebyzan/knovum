@@ -36,7 +36,7 @@ struct ResourceNode<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     preview_language: Option<&'a str>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    size: Option<u64>,
+    size_bytes: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     modified_at: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -94,7 +94,7 @@ fn resource_node(asset: &PreparedAsset) -> Result<ResourceNode<'_>, String> {
         preview_path: asset.preview_path.as_deref(),
         preview_text: asset.preview_text.as_deref(),
         preview_language,
-        size: asset.size,
+        size_bytes: asset.size,
         modified_at: asset.modified_at,
         processing_state: asset.processing_state,
         intrinsic_width: asset.intrinsic_width,

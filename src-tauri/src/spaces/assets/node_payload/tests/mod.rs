@@ -67,7 +67,7 @@ fn an_imported_resource_node_omits_what_the_file_does_not_have() {
         from_import(asset).unwrap(),
         serde_json::json!({
             "kind":"file", "title":"deck.pptx", "fileName":"deck.pptx",
-            "assetPath":"/assets/import-1/deck.pptx", "size":42,
+            "assetPath":"/assets/import-1/deck.pptx", "sizeBytes":42,
         })
     );
 }

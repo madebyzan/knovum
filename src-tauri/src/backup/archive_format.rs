@@ -57,7 +57,7 @@ pub fn write(
         let digest = files::copy_hashed(
             &mut File::open(source).map_err(|error| error.to_string())?,
             &mut writer,
-            entry.size,
+            entry.size_bytes,
         )?;
         if digest != entry.sha256 {
             return Err(format!("Managed backup source changed: {}", entry.path));
@@ -106,7 +106,7 @@ pub fn validate_manifest(paths: &AppPaths, manifest: &Manifest) -> Result<(), St
     let total = manifest
         .files
         .iter()
-        .try_fold(0u64, |total, file| total.checked_add(file.size))
+        .try_fold(0u64, |total, file| total.checked_add(file.size_bytes))
         .ok_or("Backup manifest size overflow")?;
     if manifest.files.len() > MAX_FILES || total > MAX_TOTAL_BYTES {
         return Err("Backup manifest exceeds safety limits".into());
@@ -118,7 +118,7 @@ pub fn validate_manifest(paths: &AppPaths, manifest: &Manifest) -> Result<(), St
             file.sha256.len() == 64 && file.sha256.bytes().all(|byte| byte.is_ascii_hexdigit());
         if file.path == MANIFEST_PATH
             || !identities.insert(file.path.to_lowercase())
-            || file.size > MAX_FILE_BYTES
+            || file.size_bytes > MAX_FILE_BYTES
             || !digest_valid
         {
             return Err("Backup file manifest is invalid".into());

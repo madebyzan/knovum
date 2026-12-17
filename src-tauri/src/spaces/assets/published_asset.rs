@@ -35,7 +35,7 @@ impl PublishedAsset<'_> {
         fields.insert("fileName".into(), file_name.into());
         fields.insert("sourceRevision".into(), self.revision.clone().into());
         if let Some(size) = self.size {
-            fields.insert("size".into(), size.into());
+            fields.insert("sizeBytes".into(), size.into());
         }
         fields.insert("modifiedAt".into(), now.into());
         fields.remove("processingState");

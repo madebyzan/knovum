@@ -21,7 +21,8 @@ pub const MAX_TOTAL_BYTES: u64 = 64 * 1024 * 1024 * 1024;
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ArchiveFile {
     pub path: String,
-    pub size: u64,
+    #[serde(alias = "size")]
+    pub size_bytes: u64,
     pub sha256: String,
 }
 

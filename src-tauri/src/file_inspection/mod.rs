@@ -17,9 +17,9 @@ pub use text_preview::{modified_millis, read_html_preview, read_text_preview};
 pub struct ArchiveMember {
     pub path: String,
     pub kind: ArchiveMemberKind,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(alias = "size", skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub size: Option<u64>,
+    pub size_bytes: Option<u64>,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, ts_rs::TS)]

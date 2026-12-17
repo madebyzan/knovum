@@ -44,7 +44,7 @@ fn zip_entries(path: &Path) -> Result<Vec<ArchiveMember>, String> {
             } else {
                 ArchiveMemberKind::File
             },
-            size: (!entry.is_dir()).then_some(entry.size()),
+            size_bytes: (!entry.is_dir()).then_some(entry.size()),
         });
     }
     Ok(entries)
@@ -87,7 +87,7 @@ fn tar_entries(reader: impl Read) -> Result<Vec<ArchiveMember>, String> {
             } else {
                 ArchiveMemberKind::File
             },
-            size: entry_type.is_file().then_some(entry.size()),
+            size_bytes: entry_type.is_file().then_some(entry.size()),
         });
     }
     Ok(entries)
