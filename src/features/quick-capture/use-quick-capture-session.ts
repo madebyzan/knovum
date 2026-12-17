@@ -1,0 +1,261 @@
+import { useTimeoutFn } from "@vueuse/core";
+import { computed, onMounted, onUnmounted, shallowRef, watch } from "vue";
+
+import type { QuickCaptureDestination } from "../../shared/contracts/generated/spaces/QuickCaptureDestination";
+import { syncQuickCaptureAppearance } from "./quick-capture-appearance";
+import { detectCaptureKind, extractInlineTags } from "./quick-capture-classifier";
+import {
+  hideQuickCaptureWindow,
+  listDestinations,
+  listenOsFileDrop,
+  listenQuickCaptureOpened,
+  openCapturedNodeInMain,
+  startPanelDragging,
+} from "./quick-capture-ipc";
+import {
+  canUndoCaptureReceipt,
+  executeQuickCaptureSubmission,
+  undoQuickCaptureReceipt,
+  type CaptureReceipt,
+  type SelectedDestination,
+} from "./quick-capture-submission";
+import { useQuickCaptureAttachments } from "./use-quick-capture-attachments";
+import { useQuickCaptureIntelligence } from "./use-quick-capture-intelligence";
+
+const AUTO_HIDE_DELAY_MS = 1650;
+
+function destinationFromInbox(inbox: QuickCaptureDestination): SelectedDestination {
+  return {
+    spaceId: inbox.spaceId,
+    spaceTitle: inbox.title,
+    isInbox: true,
+    sectionId: null,
+    sectionTitle: null,
+  };
+}
+
+export function useQuickCaptureSession(focusInput: () => void) {
+  const inputText = shallowRef("");
+  const sourceApp = shallowRef<string | null>(null);
+  const destinations = shallowRef<QuickCaptureDestination[]>([]);
+  const selectedDestination = shallowRef<SelectedDestination>({
+    spaceId: null,
+    spaceTitle: "Inbox",
+    isInbox: true,
+    sectionId: null,
+    sectionTitle: null,
+  });
+  const destinationPinned = shallowRef(false);
+  const pickerOpen = shallowRef(false);
+  const dragHovering = shallowRef(false);
+  const saving = shallowRef(false);
+  const errorMessage = shallowRef<string | null>(null);
+  const receipt = shallowRef<CaptureReceipt | null>(null);
+
+  let lastSubmittedText = "";
+  const unlisteners: Array<() => void> = [];
+
+  const attachments = useQuickCaptureAttachments({ inputText, focusInput });
+  const { duplicateMatch, suggestedDestination, clearIntelligence } = useQuickCaptureIntelligence({
+    inputText,
+    selectedDestination,
+    destinationPinned,
+  });
+
+  const autoHide = useTimeoutFn(
+    () => {
+      void hideQuickCaptureWindow(true);
+    },
+    AUTO_HIDE_DELAY_MS,
+    { immediate: false },
+  );
+
+  const parsedTags = computed(() => extractInlineTags(inputText.value).tags);
+  const detectedKind = computed(() =>
+    detectCaptureKind(
+      inputText.value,
+      attachments.attachedImage.value,
+      attachments.attachedFiles.value,
+    ),
+  );
+  const canSubmit = computed(
+    () =>
+      !saving.value &&
+      (inputText.value.trim().length > 0 ||
+        attachments.attachedImage.value !== undefined ||
+        attachments.attachedFiles.value.length > 0),
+  );
+
+  watch(inputText, (value) => {
+    if (!saving.value && receipt.value && value.length > 0) {
+      receipt.value = null;
+    }
+  });
+
+  function clearComposer() {
+    inputText.value = "";
+    attachments.clearAttachments();
+    errorMessage.value = null;
+    clearIntelligence();
+  }
+
+  async function refreshOnOpen(nextSourceApp: string | null) {
+    autoHide.stop();
+    sourceApp.value = nextSourceApp;
+    pickerOpen.value = false;
+    errorMessage.value = null;
+    receipt.value = null;
+
+    const [, destResult] = await Promise.allSettled([
+      syncQuickCaptureAppearance(),
+      listDestinations(),
+      attachments.refreshClipboard(),
+    ]);
+    if (destResult.status === "fulfilled") {
+      destinations.value = destResult.value;
+      const inbox = destResult.value.find((item) => item.kind === "inbox");
+      if (!destinationPinned.value && inbox) {
+        selectedDestination.value = destinationFromInbox(inbox);
+      }
+    }
+    focusInput();
+  }
+
+  function selectDestination(next: SelectedDestination) {
+    selectedDestination.value = next;
+    destinationPinned.value = true;
+    pickerOpen.value = false;
+    suggestedDestination.value = null;
+    focusInput();
+  }
+
+  function acceptSuggestion() {
+    const suggestion = suggestedDestination.value;
+    if (!suggestion) return;
+    const matched = destinations.value.find((item) => item.spaceId === suggestion.spaceId);
+    selectDestination({
+      spaceId: suggestion.spaceId,
+      spaceTitle: suggestion.spaceTitle,
+      isInbox: matched?.kind === "inbox",
+      sectionId: null,
+      sectionTitle: null,
+    });
+  }
+
+  async function submit(keepOpen = false) {
+    if (!canSubmit.value) return;
+    saving.value = true;
+    errorMessage.value = null;
+    autoHide.stop();
+    const submittedText = inputText.value;
+    try {
+      receipt.value = await executeQuickCaptureSubmission({
+        inputText: submittedText,
+        attachedImage: attachments.attachedImage.value,
+        attachedFiles: attachments.attachedFiles.value,
+        destination: selectedDestination.value,
+        sourceApp: sourceApp.value,
+      });
+      lastSubmittedText = submittedText;
+      clearComposer();
+      if (keepOpen) focusInput();
+      else autoHide.start();
+    } catch (error) {
+      errorMessage.value = error instanceof Error ? error.message : String(error);
+    } finally {
+      saving.value = false;
+    }
+  }
+
+  async function undoLastCapture() {
+    const current = receipt.value;
+    if (!current || !canUndoCaptureReceipt(current)) return;
+    autoHide.stop();
+    try {
+      await undoQuickCaptureReceipt(current);
+      receipt.value = { ...current, undone: true };
+      if (!inputText.value && lastSubmittedText) {
+        inputText.value = lastSubmittedText;
+      }
+      focusInput();
+    } catch (error) {
+      errorMessage.value = error instanceof Error ? error.message : String(error);
+    }
+  }
+
+  async function openInMainWindow(spaceId?: string, nodeId?: string) {
+    autoHide.stop();
+    const targetSpace = spaceId ?? receipt.value?.primaryOutcome.spaceId;
+    const targetNode = nodeId ?? receipt.value?.primaryOutcome.nodeId;
+    if (!targetSpace) return;
+    await openCapturedNodeInMain(targetSpace, targetNode);
+  }
+
+  async function dismissPanel() {
+    if (pickerOpen.value) {
+      pickerOpen.value = false;
+      focusInput();
+      return;
+    }
+    autoHide.stop();
+    await hideQuickCaptureWindow(true);
+  }
+
+  onMounted(async () => {
+    unlisteners.push(
+      await listenQuickCaptureOpened((payload) => {
+        void refreshOnOpen(payload.sourceApp);
+      }),
+      await listenOsFileDrop(
+        (hovering) => {
+          dragHovering.value = hovering;
+        },
+        (paths) => {
+          attachments.appendFilePaths(paths);
+          focusInput();
+        },
+      ),
+    );
+    void refreshOnOpen(null);
+  });
+
+  onUnmounted(() => {
+    autoHide.stop();
+    for (const unlisten of unlisteners) unlisten();
+  });
+
+  return {
+    inputText,
+    attachedImage: attachments.attachedImage,
+    attachedFiles: attachments.attachedFiles,
+    sourceApp,
+    destinations,
+    selectedDestination,
+    pickerOpen,
+    dragHovering,
+    saving,
+    errorMessage,
+    clipboardSnapshot: attachments.clipboardSnapshot,
+    hasClipboardWhisper: attachments.hasClipboardWhisper,
+    duplicateMatch,
+    suggestedDestination,
+    receipt,
+    parsedTags,
+    detectedKind,
+    canSubmit,
+    insertClipboardContent: attachments.insertClipboardContent,
+    dismissClipboardWhisper: attachments.dismissClipboardWhisper,
+    selectDestination,
+    acceptSuggestion,
+    removeAttachedImage: attachments.removeAttachedImage,
+    removeAttachedFile: attachments.removeAttachedFile,
+    browseFiles: attachments.browseFiles,
+    handleImagePaste: attachments.handleImagePaste,
+    submit,
+    undoLastCapture,
+    openInMainWindow,
+    dismissPanel,
+    pauseAutoHide: autoHide.stop,
+    startDragging: startPanelDragging,
+  };
+}

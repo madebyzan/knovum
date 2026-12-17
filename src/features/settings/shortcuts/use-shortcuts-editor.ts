@@ -60,7 +60,7 @@ export function useShortcutsEditor() {
       .map((item) => ({
         id: item.id,
         title: t(item.titleKey),
-        description: item.descriptionKey ? t(item.descriptionKey) : undefined,
+        ...(item.descriptionKey ? { description: t(item.descriptionKey) } : {}),
         shortcut: item.defaultShortcut,
         category: item.category,
         isGlobal: true,

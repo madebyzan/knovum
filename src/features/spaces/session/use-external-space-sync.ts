@@ -34,6 +34,7 @@ export function useExternalSpaceSync(context: SpaceSessionContext) {
     void handleQuickCaptureNavigate(context, payload);
   });
 
+  let lastTraySignature = "";
   watch(
     () =>
       context.spaces.value
@@ -42,11 +43,14 @@ export function useExternalSpaceSync(context: SpaceSessionContext) {
         .slice(0, MAX_TRAY_RECENT_SPACES)
         .map((space) => ({ spaceId: space.id, title: space.title })),
     (recentSpaces) => {
+      const signature = recentSpaces.map((space) => `${space.spaceId}:${space.title}`).join("\u0000");
+      if (signature === lastTraySignature) return;
+      lastTraySignature = signature;
       void invokeCommand("plugin:desktop|set_tray_recent_spaces", { spaces: recentSpaces }).catch(
         () => undefined,
       );
     },
-    { immediate: true, deep: true },
+    { immediate: true },
   );
 
   void externalSync.then((unlisten) => (disposed ? unlisten() : undefined)).catch(() => undefined);

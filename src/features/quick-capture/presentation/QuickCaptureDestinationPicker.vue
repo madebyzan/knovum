@@ -1,0 +1,190 @@
+<script setup lang="ts">
+import { Check, Folder, Inbox, Layers, Search } from "@lucide/vue";
+import { computed, nextTick, onMounted, shallowRef, watch } from "vue";
+import { useI18n } from "vue-i18n";
+
+import type { QuickCaptureDestination } from "../../../shared/contracts/generated/spaces/QuickCaptureDestination";
+import type { SelectedDestination } from "../quick-capture-submission";
+
+interface PickerRow {
+  readonly key: string;
+  readonly destination: SelectedDestination;
+  readonly subtitle?: string;
+}
+
+const props = defineProps<{
+  destinations: readonly QuickCaptureDestination[];
+  selected: SelectedDestination;
+}>();
+
+const emit = defineEmits<{
+  select: [destination: SelectedDestination];
+  close: [];
+}>();
+
+const { t } = useI18n();
+const searchInputRef = shallowRef<HTMLInputElement | null>(null);
+const listRef = shallowRef<HTMLDivElement | null>(null);
+const query = shallowRef("");
+const activeIndex = shallowRef(0);
+
+function appendSpaceRows(list: PickerRow[], space: QuickCaptureDestination, needle: string) {
+  const isInbox = space.kind === "inbox";
+  const spaceMatches = !needle || space.title.toLowerCase().includes(needle);
+  if (spaceMatches) {
+    list.push({
+      key: `space:${space.spaceId}`,
+      destination: {
+        spaceId: space.spaceId,
+        spaceTitle: space.title,
+        isInbox,
+        sectionId: null,
+        sectionTitle: null,
+      },
+    });
+  }
+  for (const section of space.sections) {
+    if (!spaceMatches && !section.title.toLowerCase().includes(needle)) continue;
+    list.push({
+      key: `section:${space.spaceId}:${section.sectionId}`,
+      destination: {
+        spaceId: space.spaceId,
+        spaceTitle: space.title,
+        isInbox,
+        sectionId: section.sectionId,
+        sectionTitle: section.title,
+      },
+      subtitle: space.title,
+    });
+  }
+}
+
+const rows = computed<PickerRow[]>(() => {
+  const needle = query.value.trim().toLowerCase();
+  const list: PickerRow[] = [];
+  for (const space of props.destinations) {
+    appendSpaceRows(list, space, needle);
+  }
+  return list;
+});
+
+function isRowSelected(row: PickerRow): boolean {
+  return (
+    row.destination.spaceId === props.selected.spaceId &&
+    row.destination.sectionId === props.selected.sectionId
+  );
+}
+
+function scrollActiveIntoView() {
+  void nextTick(() => {
+    const activeEl = listRef.value?.querySelector<HTMLElement>(
+      `[data-picker-index="${activeIndex.value}"]`,
+    );
+    activeEl?.scrollIntoView({ block: "nearest" });
+  });
+}
+
+watch(rows, (next) => {
+  if (activeIndex.value >= next.length) {
+    activeIndex.value = Math.max(0, next.length - 1);
+  }
+});
+
+watch(activeIndex, scrollActiveIntoView);
+
+function moveSelection(delta: number) {
+  const count = rows.value.length;
+  if (count === 0) return;
+  activeIndex.value = (activeIndex.value + delta + count) % count;
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.isComposing || event.keyCode === 229) return;
+  if (event.key === "ArrowDown") {
+    event.preventDefault();
+    moveSelection(1);
+    return;
+  }
+  if (event.key === "ArrowUp") {
+    event.preventDefault();
+    moveSelection(-1);
+    return;
+  }
+  if (event.key === "Enter") {
+    event.preventDefault();
+    event.stopPropagation();
+    const target = rows.value[activeIndex.value];
+    if (target) emit("select", target.destination);
+    return;
+  }
+  if (event.key === "Escape") {
+    event.preventDefault();
+    event.stopPropagation();
+    emit("close");
+  }
+}
+
+onMounted(() => {
+  const currentIdx = rows.value.findIndex(isRowSelected);
+  if (currentIdx >= 0) activeIndex.value = currentIdx;
+  void nextTick(() => {
+    searchInputRef.value?.focus();
+    scrollActiveIntoView();
+  });
+});
+</script>
+
+<template>
+  <div
+    data-testid="qc-destination-picker"
+    class="absolute left-3 top-11 z-30 w-72 overflow-hidden rounded-xl border border-stroke-default bg-surface-overlay shadow-xl"
+    @mousedown.stop
+    @keydown="handleKeydown"
+  >
+    <div class="flex items-center gap-2 border-b border-stroke-default px-3 py-2">
+      <Search class="size-3.5 shrink-0 text-fg-tertiary" />
+      <input
+        ref="searchInputRef"
+        v-model="query"
+        type="text"
+        :placeholder="t('quickCapture.picker.searchPlaceholder')"
+        class="w-full bg-transparent text-caption text-fg-primary outline-none placeholder:text-fg-tertiary"
+      />
+    </div>
+    <div ref="listRef" class="max-h-56 overflow-y-auto p-1">
+      <div
+        v-if="rows.length === 0"
+        class="px-3 py-4 text-center text-caption text-fg-tertiary"
+      >
+        {{ t("quickCapture.picker.empty") }}
+      </div>
+      <button
+        v-for="(row, index) in rows"
+        :key="row.key"
+        :data-picker-index="index"
+        type="button"
+        class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-caption transition-colors"
+        :class="
+          index === activeIndex
+            ? 'bg-surface-control-hover text-fg-primary'
+            : 'text-fg-secondary hover:bg-surface-control-hover'
+        "
+        @mouseenter="activeIndex = index"
+        @click="emit('select', row.destination)"
+      >
+        <span class="flex min-w-0 items-center gap-2">
+          <Inbox v-if="row.destination.isInbox && !row.destination.sectionId" class="size-3.5 shrink-0 text-fg-tertiary" />
+          <Layers v-else-if="row.destination.sectionId" class="size-3.5 shrink-0 text-fg-tertiary" />
+          <Folder v-else class="size-3.5 shrink-0 text-fg-tertiary" />
+          <span class="truncate font-medium">
+            {{ row.destination.sectionTitle ?? row.destination.spaceTitle }}
+          </span>
+          <span v-if="row.subtitle" class="truncate text-[11px] text-fg-tertiary">
+            {{ row.subtitle }}
+          </span>
+        </span>
+        <Check v-if="isRowSelected(row)" class="size-3.5 shrink-0 text-fg-accent" />
+      </button>
+    </div>
+  </div>
+</template>
