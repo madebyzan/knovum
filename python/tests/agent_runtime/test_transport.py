@@ -15,7 +15,7 @@ from pydantic import BaseModel
 from knovum_agent_runtime.contracts.generated.control import AgentInitialize
 from knovum_agent_runtime.contracts.values import GRAPH_VERSION, PROTOCOL_VERSION
 from knovum_agent_runtime.server import Server
-from knovum_agent_runtime.transport import HostRejected, Peer, ProtocolClosed
+from knovum_agent_runtime.transport import HostRejectedError, Peer, ProtocolClosedError
 
 
 @pytest.mark.parametrize("obsolete", ["protocol", "previous_protocol", "graph", "previous_graph"])
@@ -32,7 +32,7 @@ def test_obsolete_runtime_is_rejected_before_opening_checkpoint(tmp_path: Path, 
                 }.get(obsolete, GRAPH_VERSION),
                 checkpoint_path=str(checkpoint),
             )
-            with pytest.raises(HostRejected, match="version-unsupported"):
+            with pytest.raises(HostRejectedError, match="version-unsupported"):
                 await server.initialize(request)
             assert not checkpoint.exists()
 
@@ -149,7 +149,7 @@ def test_disconnected_peer_rejects_new_work() -> None:
     async def run() -> None:
         peer = Peer(io.BytesIO(), io.BytesIO())
         peer.close()
-        with pytest.raises(ProtocolClosed):
+        with pytest.raises(ProtocolClosedError):
             await peer.request("execute", Parameters(number=1))
 
     asyncio.run(run())

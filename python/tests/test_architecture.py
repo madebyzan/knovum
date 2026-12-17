@@ -155,7 +155,7 @@ import asyncio
 import io
 from contextlib import AsyncExitStack
 from knovum_agent_runtime.server import Server, AgentInitialize, GRAPH_VERSION, PROTOCOL_VERSION
-from knovum_agent_runtime.transport import Peer, HostRejected
+from knovum_agent_runtime.transport import Peer, HostRejectedError
 async def run():
     async with AsyncExitStack() as lifetime:
         server = Server(Peer(io.BytesIO(), io.BytesIO()), lifetime)
@@ -163,7 +163,7 @@ async def run():
             graph_version=GRAPH_VERSION, checkpoint_path=sys.argv[1]))
         try:
             await server.dispatch('agentRuntime.execute', {})
-        except HostRejected as error:
+        except HostRejectedError as error:
             assert error.code == -32602
         else:
             raise AssertionError('Malformed execution request was accepted')

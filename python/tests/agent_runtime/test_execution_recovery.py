@@ -17,7 +17,7 @@ from knovum_agent_runtime.budget import ModelBudget
 from knovum_agent_runtime.contracts.generated.control import AgentExecute
 from knovum_agent_runtime.execution import Execution
 from knovum_agent_runtime.model_binding import model_profile
-from knovum_agent_runtime.transport import HostRejected
+from knovum_agent_runtime.transport import HostRejectedError
 
 
 @pytest.mark.parametrize("summary", [False, True])
@@ -55,13 +55,13 @@ def test_unknown_provider_failure_prevents_hidden_sdk_retries(tmp_path: Path, mo
             host = LedgerHost()
             async with AsyncSqliteSaver.from_conn_string(str(tmp_path / "checkpoint.sqlite")) as saver:
                 execution = Execution(AgentExecute.model_validate_json(json.dumps(value)), saver, host)
-                with pytest.raises((HostRejected, InternalServerError)):
+                with pytest.raises((HostRejectedError, InternalServerError)):
                     await execution.run()
                 assert len(requests) == 1
                 assert set(host.states.values()) == {"unknown"}
                 admissions = [params for method, params in host.calls if method == "agentRuntime.admitModel"]
                 assert admissions[0]["purpose"] == ("context_summary" if summary else "main")
-                with pytest.raises(HostRejected, match="model-outcome-unknown"):
+                with pytest.raises(HostRejectedError, match="model-outcome-unknown"):
                     await Execution(AgentExecute.model_validate_json(json.dumps(value)), saver, host).run()
                 assert len(requests) == 1
 
@@ -76,7 +76,7 @@ def test_lost_projection_ack_recovers_accepted_input_without_another_model_call(
             response = await super().request(method, params)
             if method == "agentRuntime.commitProjection" and self.calls[-1][1]["messages"] and not self.lost:
                 self.lost = True
-                raise HostRejected(-32000, "projection-ack-lost")
+                raise HostRejectedError(-32000, "projection-ack-lost")
             return response
 
     async def run() -> None:
@@ -91,7 +91,7 @@ def test_lost_projection_ack_recovers_accepted_input_without_another_model_call(
         host = LostAckHost()
         value = request_value(tmp_path)
         async with AsyncSqliteSaver.from_conn_string(str(tmp_path / "checkpoint.sqlite")) as saver:
-            with pytest.raises(HostRejected, match="projection-ack-lost"):
+            with pytest.raises(HostRejectedError, match="projection-ack-lost"):
                 await Execution(AgentExecute.model_validate_json(json.dumps(value)), saver, host).run()
             first_model = models["main"]
             observation = await Execution(AgentExecute.model_validate_json(json.dumps(value)), saver, host).run()
