@@ -38,7 +38,7 @@ const emit = defineEmits<{
         class="rounded-md p-1 text-fg-tertiary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary"
         @click="emit('removeImage')"
       >
-        <X class="size-3.5" />
+        <X :stroke-width="1.75" class="size-3.5" />
       </button>
     </div>
 
@@ -48,14 +48,14 @@ const emit = defineEmits<{
         :key="file.filePath"
         class="inline-flex max-w-full items-center gap-1.5 rounded-md bg-surface-muted px-2 py-0.5 text-caption text-fg-secondary"
       >
-        <FileText class="size-3 shrink-0 text-fg-tertiary" />
+        <FileText :stroke-width="1.65" class="size-3 shrink-0 text-fg-tertiary" />
         <span class="truncate">{{ file.fileName }}</span>
         <button
           type="button"
           class="text-fg-tertiary transition-colors hover:text-fg-primary"
           @click="emit('removeFile', file.filePath)"
         >
-          <X class="size-3" />
+          <X :stroke-width="1.75" class="size-3" />
         </button>
       </span>
     </div>
@@ -66,7 +66,7 @@ const emit = defineEmits<{
         :key="tag"
         class="inline-flex items-center gap-0.5 rounded-full bg-surface-accent-subtle px-2 py-0.5 text-caption-sm font-medium text-fg-accent"
       >
-        <Hash class="size-2.5 opacity-80" />
+        <Hash :stroke-width="1.75" class="size-2.5 opacity-80" />
         {{ tag }}
       </span>
     </div>

@@ -48,7 +48,7 @@ const summary = computed(() => {
 <template>
   <div class="px-4 pb-2.5">
     <div
-      class="group flex h-8 items-center gap-1.5 rounded-md border border-stroke-default bg-surface-muted/80 pl-2.5 pr-1.5 text-caption transition-colors duration-150 ease-standard hover:border-stroke-default-hover hover:bg-surface-control-hover"
+      class="group flex h-8 items-center gap-1.5 rounded-md bg-surface-muted/75 pl-2.5 pr-1.5 text-caption ring-1 ring-inset ring-stroke-default/70 transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:ring-stroke-default-hover"
     >
       <button
         type="button"
@@ -62,9 +62,9 @@ const summary = computed(() => {
           alt=""
           class="size-5 shrink-0 rounded object-cover ring-1 ring-stroke-default"
         />
-        <Link2 v-else-if="summary.kind === 'url'" class="size-3.5 shrink-0 text-fg-accent" />
-        <FileText v-else-if="summary.kind === 'file'" class="size-3.5 shrink-0 text-fg-tertiary" />
-        <Clipboard v-else class="size-3.5 shrink-0 text-fg-tertiary" />
+        <Link2 v-else-if="summary.kind === 'url'" :stroke-width="1.65" class="size-3.5 shrink-0 text-fg-accent" />
+        <FileText v-else-if="summary.kind === 'file'" :stroke-width="1.65" class="size-3.5 shrink-0 text-fg-tertiary" />
+        <Clipboard v-else :stroke-width="1.65" class="size-3.5 shrink-0 text-fg-tertiary" />
 
         <span class="shrink-0 text-caption-sm text-fg-tertiary">
           {{ t("quickCapture.clipboard.prefix") }}
@@ -73,7 +73,7 @@ const summary = computed(() => {
       </button>
 
       <kbd
-        class="pointer-events-none shrink-0 rounded border border-stroke-default bg-surface-raised px-1.5 py-[2px] font-mono text-[10px] leading-none text-fg-tertiary opacity-75 transition-opacity duration-150 group-hover:opacity-100"
+        class="pointer-events-none shrink-0 font-mono text-[10px] leading-none text-fg-tertiary/70 transition-opacity duration-150 group-hover:text-fg-secondary"
       >
         Tab
       </kbd>
@@ -81,10 +81,10 @@ const summary = computed(() => {
       <button
         type="button"
         :aria-label="t('quickCapture.clipboard.dismiss')"
-        class="inline-flex size-5 shrink-0 items-center justify-center rounded text-fg-tertiary opacity-60 transition-all duration-150 ease-standard hover:bg-surface-control-pressed hover:text-fg-primary group-hover:opacity-100"
+        class="inline-flex size-5 shrink-0 items-center justify-center rounded text-fg-tertiary/65 transition-colors duration-150 ease-standard hover:bg-surface-control-pressed hover:text-fg-primary"
         @click.stop="emit('dismiss')"
       >
-        <X class="size-3" />
+        <X :stroke-width="1.75" class="size-3" />
       </button>
     </div>
   </div>

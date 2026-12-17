@@ -7,8 +7,8 @@ import { isMac } from "../../foundation/desktop/host-platform";
 import QuickCaptureAttachments from "./presentation/QuickCaptureAttachments.vue";
 import QuickCaptureClipboardWhisper from "./presentation/QuickCaptureClipboardWhisper.vue";
 import QuickCaptureDestinationPicker from "./presentation/QuickCaptureDestinationPicker.vue";
+import QuickCaptureDuplicateNotice from "./presentation/QuickCaptureDuplicateNotice.vue";
 import QuickCaptureHeader from "./presentation/QuickCaptureHeader.vue";
-import QuickCaptureIntelligenceBar from "./presentation/QuickCaptureIntelligenceBar.vue";
 import QuickCaptureStatusToast from "./presentation/QuickCaptureStatusToast.vue";
 import { useQuickCaptureSession } from "./use-quick-capture-session";
 
@@ -89,7 +89,7 @@ function handleModShortcut(event: KeyboardEvent): boolean {
   }
   if (event.key === "Enter" && !session.pickerOpen.value) {
     event.preventDefault();
-    void session.submit(event.shiftKey);
+    void session.submit({ keepOpen: event.shiftKey });
     return true;
   }
   return false;
@@ -180,6 +180,8 @@ function handlePaste(event: ClipboardEvent) {
           data-testid="qc-composer"
           :placeholder="t('quickCapture.composer.placeholder')"
           class="min-h-[58px] max-h-[200px] w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-[1.58] text-fg-primary outline-none placeholder:text-fg-tertiary/80 focus-visible:outline-none"
+          @compositionstart="session.isComposing.value = true"
+          @compositionend="session.isComposing.value = false"
           @paste="handlePaste"
         />
 
@@ -206,7 +208,7 @@ function handlePaste(event: ClipboardEvent) {
         {{ session.errorMessage.value }}
       </div>
 
-      <QuickCaptureIntelligenceBar
+      <QuickCaptureDuplicateNotice
         :duplicate="session.duplicateMatch.value"
         @open-duplicate="(spaceId, nodeId) => session.openInMainWindow(spaceId, nodeId)"
       />
@@ -238,7 +240,7 @@ function handlePaste(event: ClipboardEvent) {
             v-if="session.canSubmit.value"
             type="button"
             class="inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2 text-caption text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
-            @click="session.submit(true)"
+            @click="session.submit({ keepOpen: true })"
           >
             <span>{{ t("quickCapture.actions.saveAndContinue") }}</span>
             <kbd class="font-mono text-[10px] text-fg-tertiary/65">{{ saveContinueShortcutLabel }}</kbd>
@@ -254,7 +256,7 @@ function handlePaste(event: ClipboardEvent) {
                 ? 'bg-surface-inverse text-fg-inverse shadow-control hover:bg-surface-inverse-hover active:opacity-85'
                 : 'bg-surface-control text-fg-tertiary/80'
             "
-            @click="session.submit(false)"
+            @click="session.submit()"
           >
             <span>
               {{ session.saving.value ? t("quickCapture.actions.saving") : t("quickCapture.actions.save") }}

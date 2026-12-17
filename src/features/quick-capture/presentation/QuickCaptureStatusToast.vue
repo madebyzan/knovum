@@ -29,7 +29,7 @@ const savedCountSuffix = computed(() =>
     @mouseenter="emit('pauseAutoHide')"
   >
     <span class="flex min-w-0 items-center gap-2 text-fg-primary">
-      <CheckCircle2 class="size-3.5 shrink-0 text-fg-success" />
+      <CheckCircle2 :stroke-width="1.75" class="size-3.5 shrink-0 text-fg-success" />
       <span class="truncate">
         {{
           receipt.undone
@@ -48,7 +48,7 @@ const savedCountSuffix = computed(() =>
         class="inline-flex h-6 items-center gap-1 rounded-md px-2 text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary"
         @click="emit('undo')"
       >
-        <RotateCcw class="size-3" />
+        <RotateCcw :stroke-width="1.75" class="size-3" />
         {{ t("common.undo") }}
       </button>
       <button
@@ -58,7 +58,7 @@ const savedCountSuffix = computed(() =>
         @click="emit('openInMainWindow')"
       >
         {{ t("quickCapture.actions.openInApp") }}
-        <ArrowUpRight class="size-3" />
+        <ArrowUpRight :stroke-width="1.75" class="size-3" />
       </button>
     </span>
   </div>

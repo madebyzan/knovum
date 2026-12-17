@@ -149,7 +149,7 @@ onMounted(() => {
       class="flex h-11 shrink-0 items-center gap-2.5 border-b border-stroke-divider px-4"
       @mousedown.self="emit('dragStart')"
     >
-      <Search class="size-3.5 shrink-0 text-fg-tertiary" />
+      <Search :stroke-width="1.65" class="size-3.5 shrink-0 text-fg-tertiary" />
       <input
         ref="searchInputRef"
         v-model="query"
@@ -159,7 +159,7 @@ onMounted(() => {
       />
       <button
         type="button"
-        class="inline-flex h-5 items-center rounded border border-stroke-default bg-surface-panel px-1.5 font-mono text-[10px] leading-none text-fg-tertiary transition-colors duration-150 ease-standard hover:border-stroke-default-hover hover:bg-surface-control-hover hover:text-fg-secondary"
+        class="inline-flex h-5 items-center rounded px-1.5 font-mono text-[10px] leading-none text-fg-tertiary/70 transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-secondary active:bg-surface-control-pressed"
         @click="emit('close')"
       >
         Esc
@@ -191,13 +191,15 @@ onMounted(() => {
         <span class="flex min-w-0 items-center gap-2">
           <Inbox
             v-if="row.destination.isInbox && !row.destination.sectionId"
+            :stroke-width="1.65"
             class="size-3.5 shrink-0 text-fg-tertiary"
           />
           <Layers
             v-else-if="row.destination.sectionId"
+            :stroke-width="1.65"
             class="size-3.5 shrink-0 text-fg-tertiary"
           />
-          <Folder v-else class="size-3.5 shrink-0 text-fg-tertiary" />
+          <Folder v-else :stroke-width="1.65" class="size-3.5 shrink-0 text-fg-tertiary" />
           <span class="truncate font-medium">
             {{ row.destination.sectionTitle ?? row.destination.spaceTitle }}
           </span>
@@ -205,7 +207,7 @@ onMounted(() => {
             {{ row.subtitle }}
           </span>
         </span>
-        <Check v-if="isRowSelected(row)" class="size-3.5 shrink-0 text-fg-accent" />
+        <Check v-if="isRowSelected(row)" :stroke-width="1.8" class="size-3.5 shrink-0 text-fg-accent" />
       </button>
     </div>
 

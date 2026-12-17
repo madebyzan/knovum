@@ -35,14 +35,16 @@ export function useQuickCaptureAttachments(options: {
 
   let lastClipboardSignature = "";
 
-  const hasClipboardWhisper = computed(() => {
-    const snap = clipboardSnapshot.value;
-    if (clipboardDismissed.value || !snap) return false;
-    const composerOccupied =
+  const hasComposerContent = computed(
+    () =>
       options.inputText.value.trim().length > 0 ||
       attachedImage.value !== undefined ||
-      attachedFiles.value.length > 0;
-    if (composerOccupied) return false;
+      attachedFiles.value.length > 0,
+  );
+
+  const hasClipboardWhisper = computed(() => {
+    const snap = clipboardSnapshot.value;
+    if (clipboardDismissed.value || !snap || hasComposerContent.value) return false;
     return Boolean(snap.text?.trim() || snap.imageDataUrl || snap.files.length > 0);
   });
 
@@ -110,8 +112,8 @@ export function useQuickCaptureAttachments(options: {
     attachedImage,
     attachedFiles,
     clipboardSnapshot,
+    hasComposerContent,
     hasClipboardWhisper,
-    appendFilePaths,
     refreshClipboard,
     insertClipboardContent,
     dismissClipboardWhisper: () => {

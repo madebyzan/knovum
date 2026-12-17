@@ -1,4 +1,3 @@
-import { debounce } from "es-toolkit";
 import { computed, onScopeDispose, shallowRef, watch, type Ref } from "vue";
 
 import type { DuplicateNodeMatch } from "../../shared/contracts/generated/spaces/DuplicateNodeMatch";
@@ -14,11 +13,27 @@ export interface SuggestedDestination {
   readonly reasonTitle: string;
 }
 
-const MATCH_DEBOUNCE_MS = 180;
+const PASTE_MATCH_DELAY_MS = 80;
+const BOUNDARY_MATCH_DELAY_MS = 240;
+const TYPING_MATCH_DELAY_MS = 420;
+const INDICATOR_DELAY_MS = 120;
+const BULK_INSERT_MIN_DELTA = 12;
 const CJK_PATTERN = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+const PHRASE_BOUNDARY_PATTERN = /[\s.,!?;:。，！？；：、]$/;
 
 function hasEnoughQueryChars(trimmed: string): boolean {
   return trimmed.length >= (CJK_PATTERN.test(trimmed) ? 2 : 3);
+}
+
+function resolveMatchDelayMs(rawValue: string, trimmed: string, prevTrimmedLength: number): number {
+  const delta = Math.abs(trimmed.length - prevTrimmedLength);
+  if (delta >= BULK_INSERT_MIN_DELTA || extractPrimaryUrl(trimmed) !== null) {
+    return PASTE_MATCH_DELAY_MS;
+  }
+  if (PHRASE_BOUNDARY_PATTERN.test(rawValue)) {
+    return BOUNDARY_MATCH_DELAY_MS;
+  }
+  return TYPING_MATCH_DELAY_MS;
 }
 
 function extractCandidateDestinations(
@@ -53,6 +68,7 @@ function extractCandidateDestinations(
 
 export function useQuickCaptureIntelligence(options: {
   inputText: Ref<string>;
+  isComposing: Ref<boolean>;
   destinations: Ref<QuickCaptureDestination[]>;
   selectedDestination: Ref<SelectedDestination>;
   destinationPinned: Ref<boolean>;
@@ -61,7 +77,11 @@ export function useQuickCaptureIntelligence(options: {
   const candidates = shallowRef<SuggestedDestination[]>([]);
   const dismissedSpaceIds = shallowRef<ReadonlySet<string>>(new Set());
   const isMatching = shallowRef(false);
+
   let generation = 0;
+  let lastQueriedNormalized = "";
+  let matchTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
+  let indicatorTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
 
   const suggestedDestination = computed<SuggestedDestination | null>(() => {
     if (options.destinationPinned.value) return null;
@@ -74,9 +94,21 @@ export function useQuickCaptureIntelligence(options: {
     );
   });
 
+  function clearTimers() {
+    if (matchTimer !== null) {
+      globalThis.clearTimeout(matchTimer);
+      matchTimer = null;
+    }
+    if (indicatorTimer !== null) {
+      globalThis.clearTimeout(indicatorTimer);
+      indicatorTimer = null;
+    }
+  }
+
   function clearIntelligence() {
     generation += 1;
-    scheduleMatch.cancel();
+    clearTimers();
+    lastQueriedNormalized = "";
     isMatching.value = false;
     duplicateMatch.value = null;
     candidates.value = [];
@@ -91,7 +123,13 @@ export function useQuickCaptureIntelligence(options: {
     dismissedSpaceIds.value = next;
   }
 
-  async function runMatch(trimmed: string, currentGen: number) {
+  async function runMatch(trimmed: string, normalized: string, currentGen: number) {
+    lastQueriedNormalized = normalized;
+    if (!options.destinationPinned.value) {
+      indicatorTimer = globalThis.setTimeout(() => {
+        if (currentGen === generation) isMatching.value = true;
+      }, INDICATOR_DELAY_MS);
+    }
     try {
       const response = await matchQuickCaptureKnowledge({
         url: extractPrimaryUrl(trimmed) ?? null,
@@ -112,26 +150,44 @@ export function useQuickCaptureIntelligence(options: {
       // Non-blocking intelligence hint
     } finally {
       if (currentGen === generation) {
+        if (indicatorTimer !== null) {
+          globalThis.clearTimeout(indicatorTimer);
+          indicatorTimer = null;
+        }
         isMatching.value = false;
       }
     }
   }
 
-  const scheduleMatch = debounce((trimmed: string, currentGen: number) => {
-    void runMatch(trimmed, currentGen);
-  }, MATCH_DEBOUNCE_MS);
-
-  watch(options.inputText, (value) => {
-    const trimmed = value.trim();
+  function scheduleFromInput(rawValue: string, prevTrimmedLength: number) {
+    if (options.isComposing.value) return;
+    const trimmed = rawValue.trim();
     if (!hasEnoughQueryChars(trimmed)) {
       clearIntelligence();
       return;
     }
+    const normalized = trimmed.replace(/\s+/g, " ");
+    if (normalized === lastQueriedNormalized) return;
+
     generation += 1;
-    if (!options.destinationPinned.value) {
-      isMatching.value = true;
+    clearTimers();
+    isMatching.value = false;
+    const currentGen = generation;
+    const delayMs = resolveMatchDelayMs(rawValue, trimmed, prevTrimmedLength);
+    matchTimer = globalThis.setTimeout(() => {
+      matchTimer = null;
+      void runMatch(trimmed, normalized, currentGen);
+    }, delayMs);
+  }
+
+  watch(options.inputText, (value, prevValue) => {
+    scheduleFromInput(value, prevValue.trim().length);
+  });
+
+  watch(options.isComposing, (composing) => {
+    if (!composing) {
+      scheduleFromInput(options.inputText.value, 0);
     }
-    scheduleMatch(trimmed, generation);
   });
 
   onScopeDispose(clearIntelligence);

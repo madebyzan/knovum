@@ -63,8 +63,10 @@ export async function undoQuickCapture(spaceId: string, expectedEditRevision: nu
   });
 }
 
-export async function hideQuickCaptureWindow(restoreFocus = true): Promise<void> {
-  await invokeCommand("plugin:desktop|hide_quick_capture", { restoreFocus });
+export async function hideQuickCaptureWindow(options?: { restoreFocus?: boolean }): Promise<void> {
+  await invokeCommand("plugin:desktop|hide_quick_capture", {
+    restoreFocus: options?.restoreFocus ?? true,
+  });
 }
 
 export async function resizeQuickCaptureWindow(height: number): Promise<void> {

@@ -34,6 +34,7 @@ function destinationFromInbox(inbox: QuickCaptureDestination): SelectedDestinati
 
 export function useQuickCaptureSession(focusInput: () => void) {
   const inputText = shallowRef("");
+  const isComposing = shallowRef(false);
   const sourceApp = shallowRef<string | null>(null);
   const destinations = shallowRef<QuickCaptureDestination[]>([]);
   const selectedDestination = shallowRef<SelectedDestination>({
@@ -56,27 +57,26 @@ export function useQuickCaptureSession(focusInput: () => void) {
   const attachments = useQuickCaptureAttachments({ inputText, focusInput });
   const intelligence = useQuickCaptureIntelligence({
     inputText,
+    isComposing,
     destinations,
     selectedDestination,
     destinationPinned,
   });
-  const autoHide = useTimeoutFn(() => void hideQuickCaptureWindow(true), AUTO_HIDE_DELAY_MS, { immediate: false });
-  const clearDestFlash = useTimeoutFn(() => (destinationHighlighted.value = false), DESTINATION_FLASH_MS, { immediate: false });
+  const autoHide = useTimeoutFn(() => void hideQuickCaptureWindow({ restoreFocus: true }), AUTO_HIDE_DELAY_MS, {
+    immediate: false,
+  });
+  const clearDestFlash = useTimeoutFn(() => (destinationHighlighted.value = false), DESTINATION_FLASH_MS, {
+    immediate: false,
+  });
 
   const parsedTags = computed(() => extractInlineTags(inputText.value).tags);
   const detectedKind = computed(() =>
     detectCaptureKind(inputText.value, attachments.attachedImage.value, attachments.attachedFiles.value),
   );
-  const hasComposerContent = computed(
-    () =>
-      inputText.value.trim().length > 0 ||
-      attachments.attachedImage.value !== undefined ||
-      attachments.attachedFiles.value.length > 0,
-  );
   const hasClipboardWhisper = computed(
     () => receipt.value === null && attachments.hasClipboardWhisper.value,
   );
-  const canSubmit = computed(() => !saving.value && hasComposerContent.value);
+  const canSubmit = computed(() => !saving.value && attachments.hasComposerContent.value);
 
   watch(inputText, (value, prevValue) => {
     if (!saving.value && receipt.value && value.length > 0) receipt.value = null;
@@ -96,7 +96,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
     pickerOpen.value = false;
     errorMessage.value = null;
     receipt.value = null;
-    if (!hasComposerContent.value) destinationPinned.value = false;
+    if (!attachments.hasComposerContent.value) destinationPinned.value = false;
     focusInput();
 
     void syncQuickCaptureAppearance().catch(() => undefined);
@@ -130,23 +130,30 @@ export function useQuickCaptureSession(focusInput: () => void) {
     void executeQuickCaptureEditingCommand(editingCommand);
   }
 
-  function selectDestination(next: SelectedDestination, pin = true) {
+  function applyDestination(next: SelectedDestination, options: { pinned: boolean }) {
     selectedDestination.value = next;
-    destinationPinned.value = pin;
+    destinationPinned.value = options.pinned;
     pickerOpen.value = false;
     focusInput();
+  }
+
+  function selectDestination(next: SelectedDestination) {
+    applyDestination(next, { pinned: true });
   }
 
   function acceptSuggestion() {
     const suggestion = intelligence.suggestedDestination.value;
     if (!suggestion) return;
     const isInbox = destinations.value.some((item) => item.spaceId === suggestion.spaceId && item.kind === "inbox");
-    selectDestination({ spaceId: suggestion.spaceId, spaceTitle: suggestion.spaceTitle, isInbox, sectionId: null, sectionTitle: null }, false);
+    applyDestination(
+      { spaceId: suggestion.spaceId, spaceTitle: suggestion.spaceTitle, isInbox, sectionId: null, sectionTitle: null },
+      { pinned: false },
+    );
     destinationHighlighted.value = true;
     clearDestFlash.start();
   }
 
-  async function submit(keepOpen = false) {
+  async function submit(options?: { keepOpen?: boolean }) {
     if (!canSubmit.value) return;
     saving.value = true;
     errorMessage.value = null;
@@ -162,7 +169,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
       });
       lastSubmittedText = submittedText;
       clearComposer();
-      if (keepOpen) focusInput();
+      if (options?.keepOpen) focusInput();
       else autoHide.start();
     } catch (error) {
       errorMessage.value = error instanceof Error ? error.message : String(error);
@@ -200,7 +207,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
       return;
     }
     autoHide.stop();
-    await hideQuickCaptureWindow(true);
+    await hideQuickCaptureWindow({ restoreFocus: true });
   }
 
   onMounted(async () => {
@@ -219,6 +226,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
 
   return {
     inputText,
+    isComposing,
     sourceApp,
     destinations,
     selectedDestination,
