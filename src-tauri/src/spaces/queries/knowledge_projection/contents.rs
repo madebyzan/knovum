@@ -4,7 +4,9 @@ use serde::Serialize;
 use serde_json::Value;
 use sqlx::{QueryBuilder, Row, Sqlite, SqliteConnection};
 
-use super::structure_membership::{load_membership_and_section_nodes, NodeStructureMembership};
+use super::structure_membership::{
+    load_section_membership_projection, NodeStructureMembership, SectionMembershipProjection,
+};
 use crate::spaces::db;
 
 const SUMMARY_MAX_CHARS: usize = 160;
@@ -97,8 +99,10 @@ pub(crate) async fn list_nodes(
         .as_deref()
         .map(str::trim)
         .filter(|id| !id.is_empty());
-    let (membership, section_node_ids) =
-        load_membership_and_section_nodes(connection, space_id, section_filter).await?;
+    let SectionMembershipProjection {
+        membership,
+        section_node_ids,
+    } = load_section_membership_projection(connection, space_id, section_filter).await?;
     if section_node_ids.as_ref().is_some_and(Vec::is_empty) {
         return Ok(ContentsPage {
             space_id: space_id.to_owned(),

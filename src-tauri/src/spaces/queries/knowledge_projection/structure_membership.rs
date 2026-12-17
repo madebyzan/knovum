@@ -19,20 +19,19 @@ struct LightStructureRow {
     locked: bool,
 }
 
+pub(crate) struct SectionMembershipProjection {
+    pub(crate) membership: HashMap<String, NodeStructureMembership>,
+    pub(crate) section_node_ids: Option<Vec<String>>,
+}
+
 /// Loads `section_id`, `group_id`, and effective `locked` (own OR any locked ancestor) for every
 /// active content node in `space_id`, and when `section_filter` is `Some(sec_id)`, validates the
 /// Section and returns its descendant domain node IDs in the same single scan.
-pub(crate) async fn load_membership_and_section_nodes(
+pub(crate) async fn load_section_membership_projection(
     connection: &mut SqliteConnection,
     space_id: &str,
     section_filter: Option<&str>,
-) -> Result<
-    (
-        HashMap<String, NodeStructureMembership>,
-        Option<Vec<String>>,
-    ),
-    String,
-> {
+) -> Result<SectionMembershipProjection, String> {
     let rows = load_light_rows(connection, space_id).await?;
     if let Some(section_id) = section_filter {
         let is_section = rows
@@ -71,7 +70,10 @@ pub(crate) async fn load_membership_and_section_nodes(
             },
         );
     }
-    Ok((membership, section_nodes))
+    Ok(SectionMembershipProjection {
+        membership,
+        section_node_ids: section_nodes,
+    })
 }
 
 /// Loads `section_id`, `group_id`, and effective `locked` (own OR locked ancestor) for a single
@@ -126,9 +128,9 @@ pub(crate) async fn section_descendant_node_ids(
     space_id: &str,
     section_id: &str,
 ) -> Result<Vec<String>, String> {
-    let (_, nodes) =
-        load_membership_and_section_nodes(connection, space_id, Some(section_id)).await?;
-    Ok(nodes.unwrap_or_default())
+    let projection =
+        load_section_membership_projection(connection, space_id, Some(section_id)).await?;
+    Ok(projection.section_node_ids.unwrap_or_default())
 }
 
 async fn load_light_rows(

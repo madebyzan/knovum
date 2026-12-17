@@ -44,13 +44,18 @@ pub(crate) async fn initialize_empty_in_transaction(
     Ok(())
 }
 
-pub(crate) async fn read_structure_and_layouts(
+pub(crate) struct StructureGraph {
+    pub(crate) nodes: Vec<StructureNode>,
+    pub(crate) layouts: Vec<StructureLayout>,
+}
+
+pub(crate) async fn read_structure_graph(
     connection: &mut SqliteConnection,
     space_id: &str,
-) -> Result<(Vec<StructureNode>, Vec<StructureLayout>), String> {
-    let structure = read::structure(connection, space_id).await?;
+) -> Result<StructureGraph, String> {
+    let nodes = read::structure(connection, space_id).await?;
     let layouts = read::layouts(connection, space_id).await?;
-    Ok((structure, layouts))
+    Ok(StructureGraph { nodes, layouts })
 }
 
 /// Reads the Space and proves it is coherent. Every writer loads through here, and a replay that

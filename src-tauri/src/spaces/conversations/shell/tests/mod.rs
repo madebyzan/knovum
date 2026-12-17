@@ -40,20 +40,26 @@ fn text(response: &Value) -> &str {
         .expect("text content")
 }
 
-async fn run(scratch: &Scratch, command: &str, timeout: u64) -> Value {
-    run_with_boundaries(scratch, SandboxBoundaries::default(), command, timeout).await
+async fn run(scratch: &Scratch, command: &str, timeout_seconds: u64) -> Value {
+    run_with_boundaries(
+        scratch,
+        SandboxBoundaries::default(),
+        command,
+        timeout_seconds,
+    )
+    .await
 }
 
 async fn run_with_boundaries(
     scratch: &Scratch,
     boundaries: SandboxBoundaries,
     command: &str,
-    timeout: u64,
+    timeout_seconds: u64,
 ) -> Value {
     prepare(
         scratch.workspace(),
         boundaries,
-        json!({"command": command, "timeout": timeout}),
+        json!({"command": command, "timeout_seconds": timeout_seconds}),
     )
     .expect("valid command")
     .execute(Duration::from_secs(600))
@@ -71,8 +77,8 @@ fn a_command_needs_a_command_line_and_a_bounded_timeout() {
     for arguments in [
         json!({}),
         json!({"command": ""}),
-        json!({"command": "ls", "timeout": 0}),
-        json!({"command": "ls", "timeout": 601}),
+        json!({"command": "ls", "timeout_seconds": 0}),
+        json!({"command": "ls", "timeout_seconds": 601}),
         json!({"command": "ls", "cwd": "/"}),
     ] {
         assert!(
@@ -231,7 +237,7 @@ async fn a_confined_command_cannot_read_app_config_or_sibling_app_data() {
     let read_own = prepare(
         workspace.clone(),
         boundaries.clone(),
-        json!({"command": "cat input.txt", "timeout": 60}),
+        json!({"command": "cat input.txt", "timeout_seconds": 60}),
     )
     .unwrap()
     .execute(Duration::from_secs(60))
@@ -242,7 +248,7 @@ async fn a_confined_command_cannot_read_app_config_or_sibling_app_data() {
     let read_secrets = prepare(
         workspace.clone(),
         boundaries.clone(),
-        json!({"command": format!("cat '{}'", secrets.display()), "timeout": 60}),
+        json!({"command": format!("cat '{}'", secrets.display()), "timeout_seconds": 60}),
     )
     .unwrap()
     .execute(Duration::from_secs(60))
@@ -256,7 +262,7 @@ async fn a_confined_command_cannot_read_app_config_or_sibling_app_data() {
     let read_sibling = prepare(
         workspace,
         boundaries,
-        json!({"command": format!("cat '{}'", sibling.display()), "timeout": 60}),
+        json!({"command": format!("cat '{}'", sibling.display()), "timeout_seconds": 60}),
     )
     .unwrap()
     .execute(Duration::from_secs(60))

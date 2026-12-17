@@ -9,7 +9,8 @@ pub(crate) use super::structure_membership::{
 use crate::spaces::{
     db,
     structure::{
-        repository::read_structure_and_layouts, Point, Size, StructureLayout, StructureNode,
+        repository::{read_structure_graph, StructureGraph},
+        Point, Size, StructureLayout, StructureNode,
     },
 };
 
@@ -95,7 +96,7 @@ pub(crate) async fn load_structure_overview(
     .into_iter()
     .collect();
 
-    let (nodes, layouts) = read_structure_and_layouts(connection, space_id).await?;
+    let StructureGraph { nodes, layouts } = read_structure_graph(connection, space_id).await?;
     let layouts_by_id: HashMap<String, StructureLayout> = layouts
         .into_iter()
         .map(|layout| (layout.structure_node_id().to_owned(), layout))
