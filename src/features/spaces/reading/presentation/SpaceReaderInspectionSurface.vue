@@ -47,7 +47,7 @@ function visualDimensions(data: SpaceCanvasNode["data"]): string | undefined {
 function managedAssetBits(data: SpaceCanvasNode["data"]): (string | undefined)[] {
   if (!isSpaceManagedAssetPayload(data)) return [];
   return [
-    data.size === undefined ? undefined : formatBytes(data.size),
+    data.sizeBytes === undefined ? undefined : formatBytes(data.sizeBytes),
     data.modifiedAt !== undefined ? d(data.modifiedAt, "short") : undefined,
   ];
 }

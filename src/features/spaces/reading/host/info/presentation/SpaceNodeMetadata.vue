@@ -44,7 +44,7 @@ const fields = computed(() => {
     },
     {
       label: t("spaces.inspector.fields.size"),
-      value: optionalByteSize(asset?.size),
+      value: optionalByteSize(asset?.sizeBytes),
       tabular: true,
     },
     {

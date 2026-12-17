@@ -97,7 +97,7 @@ describe("subtitle codec & caption studio bridge", () => {
     );
     expect(count).toBe(1);
     // Source 3000..5000 shifted by -2000 -> timeline 1000..3000
-    expect(project.textTrack.items[0]).toMatchObject({
+    expect(project.textTrack.overlays[0]).toMatchObject({
       startMs: 1_000,
       endMs: 3_000,
       text: "Kept inside clip",
@@ -117,23 +117,23 @@ describe("subtitle codec & caption studio bridge", () => {
     );
     expect(imported.count).toBe(2);
 
-    const firstId = imported.project.textTrack.items[0]!.id;
+    const firstId = imported.project.textTrack.overlays[0]!.id;
     const restyled = updateTextStyle(updateTextOverlay(imported.project, firstId, { y: 0.14 }), firstId, {
       color: "#FFCC00",
     });
     const synced = applyTextStyleToAll(restyled, firstId);
-    expect(synced.textTrack.items.every((item) => item.y === 0.14 && item.style.color === "#FFCC00")).toBe(
+    expect(synced.textTrack.overlays.every((item) => item.y === 0.14 && item.style.color === "#FFCC00")).toBe(
       true,
     );
 
     const split = splitTextOverlayAt(synced, firstId, 2_000);
-    expect(split.textTrack.items).toHaveLength(3);
-    expect(split.textTrack.items[0]!.endMs).toBe(2_000);
-    expect(split.textTrack.items[1]!.startMs).toBe(2_000);
+    expect(split.textTrack.overlays).toHaveLength(3);
+    expect(split.textTrack.overlays[0]!.endMs).toBe(2_000);
+    expect(split.textTrack.overlays[1]!.startMs).toBe(2_000);
 
     const merged = mergeTextOverlayWithNext(split, firstId);
-    expect(merged.textTrack.items).toHaveLength(2);
-    expect(merged.textTrack.items[0]!.endMs).toBe(4_000);
+    expect(merged.textTrack.overlays).toHaveLength(2);
+    expect(merged.textTrack.overlays[0]!.endMs).toBe(4_000);
   });
 
   it("splits selected audio clips and dispatches multi-track splitTargetAt cleanly", () => {

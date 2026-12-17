@@ -61,7 +61,7 @@ describe("selection rules", () => {
     expect(selectionSpan(project, { kind: "audio", id: audio.id })).toMatchObject({
       startMs: 1_000,
     });
-    const text = project.textTrack.items[0]!;
+    const text = project.textTrack.overlays[0]!;
     expect(selectionSpan(project, { kind: "text", id: text.id })).toEqual({
       startMs: text.startMs,
       endMs: text.endMs,
@@ -81,12 +81,12 @@ describe("selection rules", () => {
     const { scope, controller, seek, pause, playheadMs } = runSelection(project);
     try {
       playheadMs.value = 500;
-      controller.select({ kind: "text", id: project.textTrack.items[0]!.id });
+      controller.select({ kind: "text", id: project.textTrack.overlays[0]!.id });
       expect(pause).toHaveBeenCalledOnce();
-      expect(seek).toHaveBeenCalledWith(project.textTrack.items[0]!.startMs);
+      expect(seek).toHaveBeenCalledWith(project.textTrack.overlays[0]!.startMs);
       seek.mockClear();
       playheadMs.value = 2_500;
-      controller.select({ kind: "text", id: project.textTrack.items[0]!.id });
+      controller.select({ kind: "text", id: project.textTrack.overlays[0]!.id });
       expect(seek).not.toHaveBeenCalled();
     } finally {
       scope.stop();
@@ -100,9 +100,9 @@ describe("selection rules", () => {
       controller.select({ kind: "clip", id: project.videoTrack.clips[0]!.id }, { reveal: false });
       expect(controller.canDelete.value).toBe(false);
       expect(controller.removeSelected()).toBeUndefined();
-      controller.select({ kind: "text", id: project.textTrack.items[0]!.id }, { reveal: false });
+      controller.select({ kind: "text", id: project.textTrack.overlays[0]!.id }, { reveal: false });
       expect(controller.canDelete.value).toBe(true);
-      expect(controller.removeSelected()?.textTrack.items).toEqual([]);
+      expect(controller.removeSelected()?.textTrack.overlays).toEqual([]);
     } finally {
       scope.stop();
     }
@@ -125,7 +125,7 @@ describe("edit history", () => {
           pause: vi.fn<() => void>(),
           playheadMs: () => 0,
         });
-        controller.select({ kind: "text", id: initial.textTrack.items[0]!.id }, { reveal: false });
+        controller.select({ kind: "text", id: initial.textTrack.overlays[0]!.id }, { reveal: false });
         const next = controller.removeSelected()!;
         expect(project.value).toBe(initial);
         history.commit(next);
