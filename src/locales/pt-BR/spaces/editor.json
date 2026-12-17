@@ -12,10 +12,6 @@
     "title": "Título Markdown",
     "empty": "Remarcação vazia"
   },
-  "loading": {
-    "message": "Preparando editor…",
-    "hint": "Documentos grandes podem demorar um pouco para serem abertos."
-  },
   "placeholder": "Comece a escrever…",
   "tabs": {
     "missing": "Este recurso não está mais disponível. O rascunho foi preservado. Descarte-o explicitamente para fechar.",
