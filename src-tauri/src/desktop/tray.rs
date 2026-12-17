@@ -1,6 +1,5 @@
 use std::sync::{Mutex, PoisonError};
 
-use serde::Deserialize;
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem, Submenu},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -10,19 +9,13 @@ use tauri::{
 use super::{
     locale::labels,
     quick_capture::{self, QuickCaptureNavigatePayload},
+    TrayRecentSpace,
 };
 use crate::preferences::LocalePreference;
 
 const TRAY_ID: &str = "knovum-main-tray";
 const RECENT_SPACE_PREFIX: &str = "recent-space:";
 const MAX_RECENT_SPACES: usize = 3;
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct TrayRecentSpace {
-    pub space_id: String,
-    pub title: String,
-}
 
 struct TrayState {
     locale: LocalePreference,

@@ -35,13 +35,18 @@ pub(crate) fn toggle<R: Runtime>(app: &AppHandle<R>) {
 }
 
 pub(crate) fn show<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
-    let captured = frontmost_app::capture_external();
-    let source_app_name = captured.as_ref().map(|item| item.display_name().to_string());
-    if let Some(qc_state) = app.try_state::<QuickCaptureState>() {
-        qc_state.set_source_app(captured);
-    }
-
     let win = window::ensure_window(app)?;
+    let was_visible = win.is_visible().unwrap_or(false);
+    let captured = frontmost_app::capture_external();
+    let source_app_name = if let Some(qc_state) = app.try_state::<QuickCaptureState>() {
+        if !was_visible || captured.is_some() {
+            qc_state.set_source_app(captured);
+        }
+        qc_state.source_app_name()
+    } else {
+        captured.map(|item| item.display_name().to_string())
+    };
+
     window::position_on_cursor_monitor(app, &win);
     win.show().map_err(|error| error.to_string())?;
     win.set_focus().map_err(|error| error.to_string())?;

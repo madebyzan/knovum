@@ -1,7 +1,11 @@
+use std::path::Path;
+
 use base64::{engine::general_purpose::STANDARD as BASE64_STANDARD, Engine};
 use clipboard_rs::{
     common::RustImage, Clipboard, ClipboardContent, ClipboardContext, ContentFormat,
 };
+use tauri::Webview;
+use tauri_plugin_fs::FsExt;
 
 use crate::foundation::app_error::AppError;
 
@@ -20,8 +24,30 @@ pub(crate) struct SpaceClipboardContent {
 }
 
 #[tauri::command]
-pub(crate) async fn read_space_clipboard_content() -> Result<SpaceClipboardContent, AppError> {
-    Ok((crate::foundation::blocking::run(read_content).await)?)
+pub(crate) async fn read_space_clipboard_content(
+    webview: Webview,
+) -> Result<SpaceClipboardContent, AppError> {
+    let content = crate::foundation::blocking::run(read_content).await?;
+    authorize_clipboard_files(&webview, &content.files);
+    Ok(content)
+}
+
+fn authorize_clipboard_files(webview: &Webview, files: &[String]) {
+    if files.is_empty() {
+        return;
+    }
+    let scope = webview.fs_scope();
+    for raw_path in files {
+        let path = Path::new(raw_path);
+        if path.is_file() {
+            if let Err(error) = scope.allow_file(path) {
+                log::warn!(
+                    "failed to authorize clipboard file {}: {error}",
+                    path.display()
+                );
+            }
+        }
+    }
 }
 
 fn read_content() -> Result<SpaceClipboardContent, String> {

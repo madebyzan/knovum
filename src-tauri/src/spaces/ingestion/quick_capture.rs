@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use base64::{engine::general_purpose::STANDARD as BASE64_STANDARD, Engine};
 use serde::{Deserialize, Serialize};
 use sqlx::Row;
-use tauri::{AppHandle, Emitter, Manager, Webview};
+use tauri::{AppHandle, Emitter, Webview};
 use tauri_plugin_fs::FsExt;
 use ts_rs::TS;
 
@@ -19,10 +19,12 @@ use super::{
 use crate::{
     foundation::{
         app_error::{AppError, AppErrorCode, AppResult},
+        blocking,
         local_http::StreamedBodyFile,
         tauri_events::SPACES_EXTERNAL_CHANGED,
     },
     spaces::{
+        assets::asset_directory,
         db,
         structure::{commands::undo_space_edit, edit_contract::SpaceEditHistoryRequest},
     },
@@ -109,29 +111,7 @@ pub(crate) async fn capture_quick_file(
             "Selected file is not authorized for Quick Capture",
         ));
     }
-    let temp_dir = app
-        .path()
-        .app_cache_dir()
-        .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))?;
-    let file_name = source_path
-        .file_name()
-        .and_then(|name| name.to_str())
-        .map(str::to_string);
-    let content_type = mime_guess::from_path(&source_path)
-        .first_or_octet_stream()
-        .essence_str()
-        .to_string();
-    let streamed = StreamedBodyFile::from_local_file(&temp_dir, &source_path, MAX_QUICK_FILE_BYTES)
-        .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))?;
-    let binary_request = BinaryCaptureRequest {
-        space_id: request.space_id,
-        section_id: request.section_id,
-        title: request.title,
-        file_name,
-        tags: request.tags,
-        idempotency_key: request.idempotency_key,
-        content_type,
-    };
+    let (binary_request, streamed) = prepare_local_file_capture(&app, source_path, request).await?;
     capture_binary_into_space(&app, QUICK_CAPTURE_ACTOR, None, binary_request, streamed).await
 }
 
@@ -140,31 +120,7 @@ pub(crate) async fn capture_quick_image_bytes(
     app: AppHandle,
     request: QuickImageBytesCaptureRequest,
 ) -> AppResult<CaptureOutcome> {
-    let raw_b64 = request
-        .base64_data
-        .split_once(',')
-        .map_or(request.base64_data.as_str(), |(_, data)| data);
-    let bytes = BASE64_STANDARD
-        .decode(raw_b64.trim())
-        .map_err(|error| AppError::invalid(format!("Invalid image payload: {error}")))?;
-    if bytes.is_empty() || bytes.len() > MAX_QUICK_IMAGE_BYTES {
-        return Err(AppError::invalid("Image payload exceeds supported size"));
-    }
-    let temp_dir = app
-        .path()
-        .app_cache_dir()
-        .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))?;
-    let streamed = StreamedBodyFile::from_bytes(&temp_dir, &bytes)
-        .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))?;
-    let binary_request = BinaryCaptureRequest {
-        space_id: request.space_id,
-        section_id: request.section_id,
-        title: request.title,
-        file_name: request.file_name,
-        tags: request.tags,
-        idempotency_key: request.idempotency_key,
-        content_type: request.content_type,
-    };
+    let (binary_request, streamed) = prepare_image_bytes_capture(&app, request).await?;
     capture_binary_into_space(&app, QUICK_CAPTURE_ACTOR, None, binary_request, streamed).await
 }
 
@@ -181,6 +137,85 @@ pub(crate) async fn list_quick_capture_destinations(
     app: AppHandle,
 ) -> AppResult<Vec<QuickCaptureDestination>> {
     query_destinations(&app).await
+}
+
+#[tauri::command]
+pub(crate) async fn undo_quick_capture(
+    app: AppHandle,
+    space_id: String,
+    expected_edit_revision: i64,
+) -> AppResult<()> {
+    let request = SpaceEditHistoryRequest {
+        space_id: space_id.clone(),
+        expected_edit_revision,
+    };
+    undo_space_edit(app.clone(), request, Vec::new()).await?;
+    let _ = app.emit(SPACES_EXTERNAL_CHANGED, &space_id);
+    Ok(())
+}
+
+async fn prepare_local_file_capture(
+    app: &AppHandle,
+    source_path: PathBuf,
+    request: QuickFileCaptureRequest,
+) -> AppResult<(BinaryCaptureRequest, StreamedBodyFile)> {
+    let file_name = source_path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .map(str::to_string);
+    let content_type = mime_guess::from_path(&source_path)
+        .first_or_octet_stream()
+        .essence_str()
+        .to_string();
+    let app_handle = app.clone();
+    let streamed = blocking::run(move || {
+        let target_dir = asset_directory(&app_handle)?;
+        StreamedBodyFile::from_local_file(&target_dir, &source_path, MAX_QUICK_FILE_BYTES)
+            .map_err(|error| error.to_string())
+    })
+    .await?;
+    let binary_request = BinaryCaptureRequest {
+        space_id: request.space_id,
+        section_id: request.section_id,
+        title: request.title,
+        file_name,
+        tags: request.tags,
+        idempotency_key: request.idempotency_key,
+        content_type,
+    };
+    Ok((binary_request, streamed))
+}
+
+async fn prepare_image_bytes_capture(
+    app: &AppHandle,
+    request: QuickImageBytesCaptureRequest,
+) -> AppResult<(BinaryCaptureRequest, StreamedBodyFile)> {
+    let raw_b64 = request
+        .base64_data
+        .split_once(',')
+        .map_or(request.base64_data.as_str(), |(_, data)| data);
+    let bytes = BASE64_STANDARD
+        .decode(raw_b64.trim())
+        .map_err(|error| AppError::invalid(format!("Invalid image payload: {error}")))?;
+    if bytes.is_empty() || bytes.len() > MAX_QUICK_IMAGE_BYTES {
+        return Err(AppError::invalid("Image payload exceeds supported size"));
+    }
+    let app_handle = app.clone();
+    let streamed = blocking::run(move || {
+        let target_dir = asset_directory(&app_handle)?;
+        StreamedBodyFile::from_bytes(&target_dir, &bytes).map_err(|error| error.to_string())
+    })
+    .await?;
+    let binary_request = BinaryCaptureRequest {
+        space_id: request.space_id,
+        section_id: request.section_id,
+        title: request.title,
+        file_name: request.file_name,
+        tags: request.tags,
+        idempotency_key: request.idempotency_key,
+        content_type: request.content_type,
+    };
+    Ok((binary_request, streamed))
 }
 
 async fn query_destinations(app: &AppHandle) -> AppResult<Vec<QuickCaptureDestination>> {
@@ -233,19 +268,4 @@ async fn query_destinations(app: &AppHandle) -> AppResult<Vec<QuickCaptureDestin
         });
     }
     Ok(destinations)
-}
-
-#[tauri::command]
-pub(crate) async fn undo_quick_capture(
-    app: AppHandle,
-    space_id: String,
-    expected_edit_revision: i64,
-) -> AppResult<()> {
-    let request = SpaceEditHistoryRequest {
-        space_id: space_id.clone(),
-        expected_edit_revision,
-    };
-    undo_space_edit(app.clone(), request, Vec::new()).await?;
-    let _ = app.emit(SPACES_EXTERNAL_CHANGED, &space_id);
-    Ok(())
 }

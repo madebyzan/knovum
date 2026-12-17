@@ -88,16 +88,12 @@ pub fn set_workspace_menu_state<R: Runtime>(
     Ok(())
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 #[derive(Clone, Debug, serde::Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TrayRecentSpace {
     pub space_id: String,
     pub title: String,
 }
-
-#[cfg(any(target_os = "macos", target_os = "windows"))]
-use tray::TrayRecentSpace;
 
 #[tauri::command]
 pub fn set_tray_recent_spaces<R: Runtime>(

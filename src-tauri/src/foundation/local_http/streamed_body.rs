@@ -11,6 +11,9 @@ use futures::StreamExt;
 use sha2::{Digest, Sha256};
 use tokio::io::{AsyncWriteExt, BufWriter};
 
+const HEAD_SNIFF_BYTES: usize = 8 * 1024;
+const COPY_BUFFER_BYTES: usize = 64 * 1024;
+
 /// RAII wrapper around a streamed temporary file on disk. Automatically removes the temporary
 /// file on drop (including early error returns or future cancellation) unless disarmed via
 /// `persist_to`.
@@ -41,15 +44,16 @@ impl StreamedBodyFile {
         Ok(())
     }
 
-    pub(crate) fn from_bytes(temp_dir: &Path, bytes: &[u8]) -> std::io::Result<Self> {
-        std::fs::create_dir_all(temp_dir)?;
-        let temp_path = temp_dir.join(format!("qc-stream-{}.tmp", uuid::Uuid::new_v4()));
+    pub(crate) fn from_bytes(target_dir: &Path, bytes: &[u8]) -> std::io::Result<Self> {
+        std::fs::create_dir_all(target_dir)?;
+        let temp_path = target_dir.join(format!("stream-{}.part", uuid::Uuid::new_v4()));
+        let mut guard = TempPathGuard(Some(temp_path.clone()));
         std::fs::write(&temp_path, bytes)?;
         let mut hasher = Sha256::new();
         hasher.update(bytes);
-        let head_len = bytes.len().min(64);
+        let head_len = bytes.len().min(HEAD_SNIFF_BYTES);
         Ok(Self {
-            temp_path: Some(temp_path),
+            temp_path: guard.0.take(),
             sha256: hex::encode(hasher.finalize()),
             size: bytes.len() as u64,
             head_bytes: bytes[..head_len].to_vec(),
@@ -57,7 +61,7 @@ impl StreamedBodyFile {
     }
 
     pub(crate) fn from_local_file(
-        temp_dir: &Path,
+        target_dir: &Path,
         source: &Path,
         max_bytes: u64,
     ) -> std::io::Result<Self> {
@@ -74,21 +78,21 @@ impl StreamedBodyFile {
                 "File exceeds maximum allowed capture size",
             ));
         }
-        std::fs::create_dir_all(temp_dir)?;
-        let temp_path = temp_dir.join(format!("qc-stream-{}.tmp", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(target_dir)?;
+        let temp_path = target_dir.join(format!("stream-{}.part", uuid::Uuid::new_v4()));
         let mut guard = TempPathGuard(Some(temp_path.clone()));
         let mut reader = std::fs::File::open(source)?;
         let mut writer = std::fs::File::create(&temp_path)?;
         let mut hasher = Sha256::new();
-        let mut head_bytes = Vec::with_capacity(64);
+        let mut head_bytes = Vec::with_capacity(HEAD_SNIFF_BYTES.min(meta.len() as usize));
         let mut total = 0_u64;
-        let mut buf = [0_u8; 64 * 1024];
+        let mut buf = [0_u8; COPY_BUFFER_BYTES];
         loop {
             let read = reader.read(&mut buf)?;
             if read == 0 {
                 break;
             }
-            total += read as u64;
+            total = total.saturating_add(read as u64);
             if total > max_bytes {
                 return Err(std::io::Error::new(
                     std::io::ErrorKind::InvalidData,
@@ -97,8 +101,8 @@ impl StreamedBodyFile {
             }
             writer.write_all(&buf[..read])?;
             hasher.update(&buf[..read]);
-            if head_bytes.len() < 64 {
-                let take = (64 - head_bytes.len()).min(read);
+            if head_bytes.len() < HEAD_SNIFF_BYTES {
+                let take = (HEAD_SNIFF_BYTES - head_bytes.len()).min(read);
                 head_bytes.extend_from_slice(&buf[..take]);
             }
         }
@@ -158,7 +162,7 @@ pub(crate) async fn stream_body_to_temp_file(
     let mut guard = TempPathGuard(Some(temp_path));
     let mut writer = BufWriter::with_capacity(256 * 1024, file);
     let mut hasher = Sha256::new();
-    let mut head_bytes = Vec::with_capacity(8 * 1024);
+    let mut head_bytes = Vec::with_capacity(HEAD_SNIFF_BYTES);
     let mut total: u64 = 0;
     let mut stream = request.into_body().into_data_stream();
 
@@ -168,8 +172,8 @@ pub(crate) async fn stream_body_to_temp_file(
         if total > max_bytes {
             return Err(StatusCode::PAYLOAD_TOO_LARGE);
         }
-        if head_bytes.len() < 8 * 1024 {
-            let take = (8 * 1024 - head_bytes.len()).min(bytes.len());
+        if head_bytes.len() < HEAD_SNIFF_BYTES {
+            let take = (HEAD_SNIFF_BYTES - head_bytes.len()).min(bytes.len());
             head_bytes.extend_from_slice(&bytes[..take]);
         }
         hasher.update(&bytes);

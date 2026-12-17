@@ -25,6 +25,14 @@ impl QuickCaptureState {
         guard.blur_guarded = false;
     }
 
+    pub(crate) fn source_app_name(&self) -> Option<String> {
+        let guard = self.session.lock().unwrap_or_else(PoisonError::into_inner);
+        guard
+            .source_app
+            .as_ref()
+            .map(|item| item.display_name().to_string())
+    }
+
     pub(crate) fn take_source_app(&self) -> Option<FrontmostApp> {
         let mut guard = self.session.lock().unwrap_or_else(PoisonError::into_inner);
         guard.blur_guarded = false;

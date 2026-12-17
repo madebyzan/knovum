@@ -211,3 +211,7 @@ impl GlobalShortcutRouter {
         status
     }
 }
+
+#[cfg(test)]
+#[path = "../tests/global_shortcuts.rs"]
+mod tests;
