@@ -20,7 +20,10 @@ function makeMatch(overrides: Partial<KnowledgeSearchMatch> & { chunkId: string 
 
 describe("mergeTwoPhaseMatches", () => {
   it("returns lexical hits directly when Phase 2 hybrid hits have not arrived", () => {
-    const lexical = [makeMatch({ chunkId: "c1", lexicalScore: 10 }), makeMatch({ chunkId: "c2", lexicalScore: 8 })];
+    const lexical = [
+      makeMatch({ chunkId: "c1", lexicalScore: 10 }),
+      makeMatch({ chunkId: "c2", lexicalScore: 8 }),
+    ];
     const merged = mergeTwoPhaseMatches(lexical, undefined);
 
     expect(merged.directMatches.map((item) => item.chunkId)).toEqual(["c1", "c2"]);

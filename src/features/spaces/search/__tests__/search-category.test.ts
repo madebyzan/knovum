@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  classifySearchMatchCategory,
-  countSearchCategories,
-  filterSearchMatches,
-} from "../search-category";
+import { classifySearchMatchCategory, countSearchCategories, filterSearchMatches } from "../search-category";
 
 describe("search-category", () => {
   const sample = [
