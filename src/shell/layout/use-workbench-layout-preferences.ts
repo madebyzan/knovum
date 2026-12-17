@@ -7,7 +7,7 @@ import { logDesktopError } from "../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../foundation/errors/error-format";
 import { usePreferencesStore } from "../../foundation/preferences/preferences-store";
 import { preferenceDefaults } from "../../shared/contracts/generated/core/contract-values";
-import { PANEL_MOTION } from "./use-workspace-edges";
+import { PANEL_MOTION } from "./workspace-edges";
 
 const PERSIST_DEBOUNCE_MS = PANEL_MOTION.durationMs + 60;
 

@@ -1,7 +1,7 @@
 import { usePreferredReducedMotion } from "@vueuse/core";
 import { computed, onScopeDispose, shallowRef, watch, type Ref } from "vue";
 
-import { PANEL_MOTION, type WorkspaceEdges } from "./use-workspace-edges";
+import { PANEL_MOTION, type WorkspaceEdges } from "./workspace-edges";
 
 interface WorkspaceLayoutMotionProps {
   sidebarPinned: boolean;

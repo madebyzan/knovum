@@ -3,7 +3,7 @@ import { computed, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue
 
 const MIN_MAIN_WORKSPACE_WIDTH = 480;
 
-export interface ResponsiveSidebarGuardOptions {
+interface ResponsiveSidebarGuardOptions {
   sidebarPinned: MaybeRefOrGetter<boolean>;
   sidebarWidth: MaybeRefOrGetter<number>;
   rightSidebarOpen: MaybeRefOrGetter<boolean>;

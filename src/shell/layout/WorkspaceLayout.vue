@@ -4,12 +4,12 @@ import { useI18n } from "vue-i18n";
 
 import type { WorkspaceDefinition } from "../../shared/contracts/workspace-definition";
 import UiIconButton from "../../shared/ui/UiIconButton.vue";
-import UiPanelToggleIcon from "../../shared/ui/UiPanelToggleIcon.vue";
+import UiSidebarToggleIcon from "../../shared/ui/UiSidebarToggleIcon.vue";
 import FeatureErrorBoundary from "../FeatureErrorBoundary.vue";
 import TaskCenter from "../tasks/TaskCenter.vue";
 import WorkspaceUpdateIndicator from "../updates/WorkspaceUpdateIndicator.vue";
 import { WORKSPACE_SIDEBAR_GEOMETRY } from "./sidebar-geometry";
-import type { WorkspaceEdges } from "./use-workspace-edges";
+import type { WorkspaceEdges } from "./workspace-edges";
 import { useWorkspaceLayoutMotion } from "./use-workspace-layout-motion";
 import WorkspaceNavigationControls from "./WorkspaceNavigationControls.vue";
 import WorkspaceRightSidebar from "./WorkspaceRightSidebar.vue";
@@ -168,7 +168,7 @@ function schedulePreviewClose() {
               size="sm"
               @click="emit('toggle-right-sidebar')"
             >
-              <UiPanelToggleIcon class="size-4" side="right" :open="rightSidebarOpen" />
+              <UiSidebarToggleIcon class="size-4" side="right" :open="rightSidebarOpen" />
             </UiIconButton>
           </div>
         </div>
