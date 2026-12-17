@@ -16,7 +16,7 @@ const featureIsolationRules = featureNames.map((featureName) => ({
 
 const spacesPresentation = "^src/features/spaces/.+/presentation(?:/|$)";
 const spacesL3 =
-  "commands|conversations|derivation|document-editing|export|image-editing|ingestion|knowledge|media|outline|package|reading|scenes|search|speech|video-editing";
+  "commands|conversations|derivation|document-editing|export|image-editing|ingestion|knowledge|media|outline|package|reading|scenes|search|speech|translation|video-editing";
 const spacesPersistence =
   "^src/features/spaces/(?:canvas/konva/persistence|structure/(?:space-edit-operations|structure-transfer-operations|nodes/node-operations|relations/relation-operations)|credentials/credential-storage|knowledge/persistence|session/(?:scenes/scene-operations|space-operations)|search/global-search)(?:/|$|\\.ts$)";
 

@@ -27,6 +27,6 @@ export function writeDesktopClipboardText(text: string): Promise<void> {
   return writeText(text);
 }
 
-export function writeDesktopClipboardHtmlAndText(html: string, text: string): Promise<void> {
+export function writeDesktopClipboardHtml(html: string, text: string): Promise<void> {
   return writeHtmlAndText(html, text);
 }
