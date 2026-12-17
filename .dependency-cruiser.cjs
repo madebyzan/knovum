@@ -49,6 +49,17 @@ module.exports = {
       },
     },
     {
+      name: "tauri-is-confined-to-foundation-facade",
+      comment: "Tauri SDK and plugin packages may only be imported inside src/foundation/desktop or src/foundation/ipc.",
+      from: {
+        path: "^src/(?!foundation/(?:desktop|ipc)(?:/|$))",
+        pathNot: "(?:^|/)__tests__/",
+      },
+      to: {
+        path: "node_modules/(?:@tauri-apps|tauri-plugin-)",
+      },
+    },
+    {
       name: "shared-is-leaf",
       comment: "Shared contracts and UI cannot depend on application, shell, foundation, or feature code.",
       from: { path: "^src/shared(?:/|$)" },

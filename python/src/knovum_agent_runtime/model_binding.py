@@ -18,12 +18,12 @@ MAX_TIMEOUT_SECONDS = 3600
 _SHARED_HTTP_CLIENTS: dict[int, httpx.AsyncClient] = {}
 
 
-def _shared_async_client(timeout: int) -> httpx.AsyncClient:
+def _shared_http_client(timeout_seconds: int) -> httpx.AsyncClient:
     """Reuses keep-alive TCP/TLS connection pools across turns for the same timeout bucket."""
-    client = _SHARED_HTTP_CLIENTS.get(timeout)
+    client = _SHARED_HTTP_CLIENTS.get(timeout_seconds)
     if client is None or client.is_closed:
-        client = httpx.AsyncClient(timeout=timeout)
-        _SHARED_HTTP_CLIENTS[timeout] = client
+        client = httpx.AsyncClient(timeout=timeout_seconds)
+        _SHARED_HTTP_CLIENTS[timeout_seconds] = client
     return client
 
 
@@ -108,7 +108,7 @@ def create_model(binding: AgentModelBinding, purpose: AgentModelPurpose) -> Base
             parameters["max_retries"] = 1
             parameters["vertexai"] = False
         else:
-            parameters["http_async_client"] = _shared_async_client(timeout)
+            parameters["http_async_client"] = _shared_http_client(timeout)
             parameters["max_retries"] = 0
             if binding.protocol in (ChatModelProtocol.open_ai_chat, ChatModelProtocol.open_ai_responses):
                 responses = binding.protocol == ChatModelProtocol.open_ai_responses

@@ -22,7 +22,7 @@ from knovum_agent_runtime.contracts.generated.control import (
 from knovum_agent_runtime.contracts.generated.messages import AgentProjectionRequest
 from knovum_agent_runtime.contracts.values import GRAPH_VERSION, PROTOCOL_VERSION, RPC_METHODS
 from knovum_agent_runtime.retention import prune_checkpoints
-from knovum_agent_runtime.transport import HostRejected, Peer
+from knovum_agent_runtime.transport import HostRejectedError, Peer
 
 if TYPE_CHECKING:
     from knovum_agent_runtime.execution import Execution
@@ -30,14 +30,14 @@ if TYPE_CHECKING:
 Model = TypeVar("Model", bound=BaseModel)
 
 
-def parameters(model: type[Model], value: Any) -> Model:
+def parse_parameters(model: type[Model], value: Any) -> Model:
     # The wire value arrives as plain Python objects, but the generated contract is validated in
     # JSON mode: StrEnum members and other JSON coercions are only defined there, so the value is
     # serialized once to enter that mode. transport.reject_nonfinite has already bounded it.
     try:
         return model.model_validate_json(json.dumps(value, allow_nan=False))
     except (ValidationError, ValueError):
-        raise HostRejected(-32602, "agent-runtime-invalid-parameters") from None
+        raise HostRejectedError(-32602, "agent-runtime-invalid-parameters") from None
 
 
 class Server:
@@ -51,11 +51,11 @@ class Server:
     async def dispatch(self, method: str, value: Any) -> Any:
         match method:
             case "agentRuntime.initialize":
-                return await self.initialize(parameters(AgentInitialize, value))
+                return await self.initialize(parse_parameters(AgentInitialize, value))
             case "agentRuntime.execute":
                 if self.saver is None or (self.execution is not None and self.execution.task is not None):
-                    raise HostRejected(-32000, "agent-runtime-not-ready")
-                request = parameters(AgentExecute, value)
+                    raise HostRejectedError(-32000, "agent-runtime-not-ready")
+                request = parse_parameters(AgentExecute, value)
                 from knovum_agent_runtime.execution import Execution, close_execution_resources
 
                 if not self._execution_cleanup_registered:
@@ -68,27 +68,27 @@ class Server:
                     self.execution = None
                 return observation
             case "agentRuntime.control":
-                control = parameters(AgentControl, value)
+                control = parse_parameters(AgentControl, value)
                 if self.execution is None or control.identity != self.execution.request.identity:
-                    raise HostRejected(-32000, "agent-runtime-execution-identity-mismatch")
+                    raise HostRejectedError(-32000, "agent-runtime-execution-identity-mismatch")
                 if control.operation == AgentControlOperation.cancel:
                     self.execution.cancel()
                 else:
                     self.execution.context.paused = True
                 return None
             case "agentRuntime.projection":
-                projection = parameters(AgentProjectionRequest, value)
+                projection = parse_parameters(AgentProjectionRequest, value)
                 if self.execution is None or projection.thread_id != self.execution.request.identity.thread_id:
-                    raise HostRejected(-32000, "agent-runtime-thread-unbound")
+                    raise HostRejectedError(-32000, "agent-runtime-thread-unbound")
                 from knovum_agent_runtime.projection import export_projection
 
                 return await export_projection(
                     self.execution.graph, self.execution.saver, projection.thread_id, projection.after_checkpoint_id
                 )
             case "agentRuntime.pruneThreads":
-                prune = parameters(AgentPruneThreads, value)
+                prune = parse_parameters(AgentPruneThreads, value)
                 if self.saver is None or (self.execution is not None and self.execution.task is not None):
-                    raise HostRejected(-32000, "agent-runtime-not-idle")
+                    raise HostRejectedError(-32000, "agent-runtime-not-idle")
                 await prune_checkpoints(self.saver, prune)
                 return None
             case "agentRuntime.shutdown":
@@ -96,16 +96,16 @@ class Server:
                     self.execution.cancel()
                 self.peer.request_shutdown()
                 return None
-        raise HostRejected(-32601, "agent-runtime-method-not-found")
+        raise HostRejectedError(-32601, "agent-runtime-method-not-found")
 
     async def initialize(self, request: AgentInitialize) -> AgentReady:
         if self.saver is not None:
-            raise HostRejected(-32000, "agent-runtime-already-initialized")
+            raise HostRejectedError(-32000, "agent-runtime-already-initialized")
         if request.protocol_version != PROTOCOL_VERSION or request.graph_version != GRAPH_VERSION:
-            raise HostRejected(-32000, "agent-runtime-version-unsupported")
+            raise HostRejectedError(-32000, "agent-runtime-version-unsupported")
         path = Path(request.checkpoint_path)
         if not path.is_absolute():
-            raise HostRejected(-32602, "agent-runtime-checkpoint-path-invalid")
+            raise HostRejectedError(-32602, "agent-runtime-checkpoint-path-invalid")
         path.parent.mkdir(parents=True, exist_ok=True)
         self.saver = await self.lifetime.enter_async_context(AsyncSqliteSaver.from_conn_string(str(path)))
         await self.saver.setup()

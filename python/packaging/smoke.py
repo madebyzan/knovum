@@ -21,7 +21,7 @@ from knovum_agent_runtime.contracts.generated.messages import (
 )
 from knovum_agent_runtime.contracts.generated.models import AgentModelBinding, ChatModelProtocol
 from knovum_agent_runtime.contracts.values import GRAPH_VERSION, PROTOCOL_VERSION
-from knovum_agent_runtime.transport import HostRejected, Peer
+from knovum_agent_runtime.transport import HostRejectedError, Peer
 
 
 def execution_request(workspace: Path) -> AgentExecute:
@@ -63,7 +63,7 @@ async def qualify(process: subprocess.Popen[bytes], checkpoint: Path, workspace:
         nonlocal recovered
         assert method == "agentRuntime.requireRecovery", method
         recovered = True
-        raise HostRejected(-32000, "packaging-smoke-denied")
+        raise HostRejectedError(-32000, "packaging-smoke-denied")
 
     listener = asyncio.create_task(peer.run(deny_execution))
     try:
@@ -84,7 +84,7 @@ async def qualify(process: subprocess.Popen[bytes], checkpoint: Path, workspace:
         # separately, and deny the first host admission before any model/provider call.
         try:
             await asyncio.wait_for(peer.request("agentRuntime.execute", execution_request(workspace)), 60)
-        except HostRejected as error:
+        except HostRejectedError as error:
             assert recovered and error.code == -32000 and str(error) == "packaging-smoke-denied", error
         else:
             raise AssertionError("Execution passed the denied host admission")
