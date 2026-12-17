@@ -3,6 +3,7 @@ import { computed, onScopeDispose, shallowRef, watch, type Ref } from "vue";
 
 import type { DuplicateNodeMatch } from "../../shared/contracts/generated/spaces/DuplicateNodeMatch";
 import type { KnowledgeMatchResponse } from "../../shared/contracts/generated/spaces/KnowledgeMatchResponse";
+import type { QuickCaptureDestination } from "../../shared/contracts/generated/spaces/QuickCaptureDestination";
 import { extractPrimaryUrl } from "./quick-capture-classifier";
 import { matchQuickCaptureKnowledge } from "./quick-capture-ipc";
 import type { SelectedDestination } from "./quick-capture-submission";
@@ -14,10 +15,16 @@ export interface SuggestedDestination {
 }
 
 const MATCH_DEBOUNCE_MS = 180;
-const MIN_MATCH_CHARS = 4;
+const CJK_PATTERN = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+
+function hasEnoughQueryChars(trimmed: string): boolean {
+  return trimmed.length >= (CJK_PATTERN.test(trimmed) ? 2 : 3);
+}
 
 function extractCandidateDestinations(
   response: KnowledgeMatchResponse,
+  destinations: QuickCaptureDestination[],
+  trimmed: string,
   currentSpaceId: string | null,
 ): SuggestedDestination[] {
   const seen = new Set<string>();
@@ -33,11 +40,20 @@ function extractCandidateDestinations(
   for (const item of response.objects) {
     pushCandidate(item.spaceId, item.spaceTitle, item.title);
   }
+  const needle = trimmed.toLowerCase();
+  for (const dest of destinations) {
+    if (dest.kind === "inbox") continue;
+    const title = dest.title.trim().toLowerCase();
+    if (title.length >= 2 && (needle.includes(title) || title.includes(needle))) {
+      pushCandidate(dest.spaceId, dest.title, "");
+    }
+  }
   return results;
 }
 
 export function useQuickCaptureIntelligence(options: {
   inputText: Ref<string>;
+  destinations: Ref<QuickCaptureDestination[]>;
   selectedDestination: Ref<SelectedDestination>;
   destinationPinned: Ref<boolean>;
 }) {
@@ -86,7 +102,12 @@ export function useQuickCaptureIntelligence(options: {
       duplicateMatch.value = response.duplicates[0] ?? null;
       candidates.value = options.destinationPinned.value
         ? []
-        : extractCandidateDestinations(response, options.selectedDestination.value.spaceId);
+        : extractCandidateDestinations(
+            response,
+            options.destinations.value,
+            trimmed,
+            options.selectedDestination.value.spaceId,
+          );
     } catch {
       // Non-blocking intelligence hint
     } finally {
@@ -102,7 +123,7 @@ export function useQuickCaptureIntelligence(options: {
 
   watch(options.inputText, (value) => {
     const trimmed = value.trim();
-    if (trimmed.length < MIN_MATCH_CHARS) {
+    if (!hasEnoughQueryChars(trimmed)) {
       clearIntelligence();
       return;
     }

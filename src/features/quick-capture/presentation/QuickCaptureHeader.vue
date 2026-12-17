@@ -9,7 +9,6 @@ import {
   Inbox,
   Link2,
   Quote,
-  Sparkles,
   X,
 } from "@lucide/vue";
 import { computed } from "vue";
@@ -64,10 +63,12 @@ const suggestionTooltip = computed(() => {
       >
         <Inbox
           v-if="destination.isInbox"
+          :stroke-width="1.65"
           class="size-3.5 shrink-0 text-fg-tertiary transition-colors group-hover:text-fg-secondary"
         />
         <Folder
           v-else
+          :stroke-width="1.65"
           class="size-3.5 shrink-0 text-fg-tertiary transition-colors group-hover:text-fg-secondary"
         />
         <span class="truncate">
@@ -78,19 +79,24 @@ const suggestionTooltip = computed(() => {
           </template>
         </span>
         <ChevronDown
-          class="size-3 shrink-0 text-fg-tertiary opacity-60 transition-opacity duration-150 group-hover:opacity-100"
+          :stroke-width="1.75"
+          class="size-3 shrink-0 text-fg-tertiary opacity-55 transition-opacity duration-150 group-hover:opacity-100"
         />
         <kbd
-          class="ml-0.5 hidden rounded border border-stroke-default bg-surface-panel px-1 py-px font-mono text-[9px] leading-none text-fg-tertiary group-hover:inline-block"
+          class="ml-0.5 hidden rounded bg-surface-muted px-1 py-px font-mono text-[9px] leading-none text-fg-tertiary group-hover:inline-block"
         >
           {{ pickerShortcutLabel }}
         </kbd>
       </button>
 
       <template v-if="suggestion">
-        <ArrowRight class="size-3 shrink-0 text-fg-tertiary/55" aria-hidden="true" />
+        <ArrowRight
+          :stroke-width="1.75"
+          class="size-3 shrink-0 text-fg-tertiary/50"
+          aria-hidden="true"
+        />
         <div
-          class="qc-suggest-enter group inline-flex h-6 min-w-0 max-w-full items-center gap-1 rounded-md bg-surface-accent-subtle/80 pl-2 pr-1 text-caption ring-1 ring-inset ring-stroke-accent/20 transition-colors duration-150 ease-standard hover:bg-surface-accent-subtle hover:ring-stroke-accent/35"
+          class="qc-suggest-enter group inline-flex h-6 min-w-0 max-w-full items-center gap-1 rounded-md bg-surface-accent-subtle/75 pl-2 pr-1 text-caption ring-1 ring-inset ring-stroke-accent/20 transition-colors duration-150 ease-standard hover:bg-surface-accent-subtle hover:ring-stroke-accent/35"
         >
           <button
             type="button"
@@ -99,9 +105,10 @@ const suggestionTooltip = computed(() => {
             class="flex min-w-0 items-center gap-1.5 text-left focus-visible:outline-none"
             @click="emit('acceptSuggestion')"
           >
-            <Sparkles
-              class="size-3 shrink-0 text-fg-accent"
+            <span
+              class="size-1.5 shrink-0 rounded-full bg-fg-accent"
               :class="matching ? 'animate-pulse' : ''"
+              aria-hidden="true"
             />
             <span class="shrink-0 font-medium text-fg-primary">
               {{ suggestion.spaceTitle }}
@@ -113,7 +120,7 @@ const suggestionTooltip = computed(() => {
               · {{ suggestion.reasonTitle }}
             </span>
             <kbd
-              class="ml-0.5 shrink-0 font-mono text-[10px] leading-none text-fg-accent/75"
+              class="ml-0.5 shrink-0 font-mono text-[10px] leading-none text-fg-accent/70"
             >
               Tab
             </kbd>
@@ -122,10 +129,10 @@ const suggestionTooltip = computed(() => {
           <button
             type="button"
             :aria-label="t('quickCapture.intelligence.dismissSuggestion')"
-            class="inline-flex size-4 shrink-0 items-center justify-center rounded text-fg-tertiary/70 transition-colors duration-150 hover:bg-surface-control-pressed hover:text-fg-primary"
+            class="inline-flex size-4 shrink-0 items-center justify-center rounded text-fg-tertiary/65 transition-colors duration-150 hover:bg-surface-control-pressed hover:text-fg-primary"
             @click.stop="emit('dismissSuggestion')"
           >
-            <X class="size-2.5" />
+            <X :stroke-width="1.8" class="size-2.5" />
           </button>
         </div>
       </template>
@@ -137,7 +144,10 @@ const suggestionTooltip = computed(() => {
           class="qc-suggest-enter inline-flex min-w-0 items-center gap-1.5 text-caption"
           @mousedown="emit('dragStart')"
         >
-          <Sparkles class="size-3 shrink-0 animate-pulse text-fg-accent/75" />
+          <span
+            class="size-1.5 shrink-0 animate-pulse rounded-full bg-fg-accent/75"
+            aria-hidden="true"
+          />
           <span class="qc-text-shimmer truncate">
             {{ t("quickCapture.intelligence.matching") }}
           </span>
@@ -160,17 +170,17 @@ const suggestionTooltip = computed(() => {
         v-if="detectedKind !== 'note'"
         class="inline-flex h-5 items-center gap-1 rounded-full bg-surface-accent-subtle px-2 text-caption-sm font-medium text-fg-accent"
       >
-        <Link2 v-if="detectedKind === 'webpage'" class="size-3" />
-        <Code2 v-else-if="detectedKind === 'code'" class="size-3" />
-        <Quote v-else-if="detectedKind === 'selection'" class="size-3" />
-        <ImageIcon v-else-if="detectedKind === 'image'" class="size-3" />
-        <FileText v-else class="size-3" />
+        <Link2 v-if="detectedKind === 'webpage'" :stroke-width="1.75" class="size-3" />
+        <Code2 v-else-if="detectedKind === 'code'" :stroke-width="1.75" class="size-3" />
+        <Quote v-else-if="detectedKind === 'selection'" :stroke-width="1.75" class="size-3" />
+        <ImageIcon v-else-if="detectedKind === 'image'" :stroke-width="1.75" class="size-3" />
+        <FileText v-else :stroke-width="1.75" class="size-3" />
         {{ t(`quickCapture.kinds.${detectedKind}`) }}
       </span>
 
       <button
         type="button"
-        class="inline-flex h-5 items-center rounded border border-stroke-default bg-surface-panel px-1.5 font-mono text-[10px] leading-none text-fg-tertiary transition-colors duration-150 ease-standard hover:border-stroke-default-hover hover:bg-surface-control-hover hover:text-fg-secondary active:bg-surface-control-pressed"
+        class="inline-flex h-5 items-center rounded px-1.5 font-mono text-[10px] leading-none text-fg-tertiary/70 transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-secondary active:bg-surface-control-pressed"
         @click="emit('dismiss')"
       >
         Esc

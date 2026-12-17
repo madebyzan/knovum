@@ -56,19 +56,12 @@ export function useQuickCaptureSession(focusInput: () => void) {
   const attachments = useQuickCaptureAttachments({ inputText, focusInput });
   const intelligence = useQuickCaptureIntelligence({
     inputText,
+    destinations,
     selectedDestination,
     destinationPinned,
   });
-  const autoHide = useTimeoutFn(() => void hideQuickCaptureWindow(true), AUTO_HIDE_DELAY_MS, {
-    immediate: false,
-  });
-  const clearDestFlash = useTimeoutFn(
-    () => {
-      destinationHighlighted.value = false;
-    },
-    DESTINATION_FLASH_MS,
-    { immediate: false },
-  );
+  const autoHide = useTimeoutFn(() => void hideQuickCaptureWindow(true), AUTO_HIDE_DELAY_MS, { immediate: false });
+  const clearDestFlash = useTimeoutFn(() => (destinationHighlighted.value = false), DESTINATION_FLASH_MS, { immediate: false });
 
   const parsedTags = computed(() => extractInlineTags(inputText.value).tags);
   const detectedKind = computed(() =>
@@ -85,8 +78,9 @@ export function useQuickCaptureSession(focusInput: () => void) {
   );
   const canSubmit = computed(() => !saving.value && hasComposerContent.value);
 
-  watch(inputText, (value) => {
+  watch(inputText, (value, prevValue) => {
     if (!saving.value && receipt.value && value.length > 0) receipt.value = null;
+    if (prevValue.trim().length > 0 && value.trim().length === 0) destinationPinned.value = false;
   });
 
   function clearComposer() {
@@ -136,9 +130,9 @@ export function useQuickCaptureSession(focusInput: () => void) {
     void executeQuickCaptureEditingCommand(editingCommand);
   }
 
-  function selectDestination(next: SelectedDestination) {
+  function selectDestination(next: SelectedDestination, pin = true) {
     selectedDestination.value = next;
-    destinationPinned.value = true;
+    destinationPinned.value = pin;
     pickerOpen.value = false;
     focusInput();
   }
@@ -146,14 +140,8 @@ export function useQuickCaptureSession(focusInput: () => void) {
   function acceptSuggestion() {
     const suggestion = intelligence.suggestedDestination.value;
     if (!suggestion) return;
-    const matched = destinations.value.find((item) => item.spaceId === suggestion.spaceId);
-    selectDestination({
-      spaceId: suggestion.spaceId,
-      spaceTitle: suggestion.spaceTitle,
-      isInbox: matched?.kind === "inbox",
-      sectionId: null,
-      sectionTitle: null,
-    });
+    const isInbox = destinations.value.some((item) => item.spaceId === suggestion.spaceId && item.kind === "inbox");
+    selectDestination({ spaceId: suggestion.spaceId, spaceTitle: suggestion.spaceTitle, isInbox, sectionId: null, sectionTitle: null }, false);
     destinationHighlighted.value = true;
     clearDestFlash.start();
   }

@@ -145,7 +145,7 @@ function handlePaste(event: ClipboardEvent) {
 <template>
   <div
     ref="panelRef"
-    class="relative flex w-full flex-col overflow-hidden rounded-[14px] border border-stroke-strong bg-surface-raised text-fg-primary"
+    class="relative flex w-full flex-col overflow-hidden rounded-[14px] border border-stroke-default/90 bg-surface-raised text-fg-primary"
     @keydown="handleKeydown"
   >
     <QuickCaptureDestinationPicker
@@ -220,16 +220,16 @@ function handlePaste(event: ClipboardEvent) {
       />
 
       <footer
-        class="flex h-10 shrink-0 items-center justify-between gap-2 border-t border-stroke-divider bg-surface-panel px-3.5"
+        class="flex h-10 shrink-0 items-center justify-between gap-2 border-t border-stroke-divider bg-surface-panel/70 px-3.5"
         @mousedown.self="session.startDragging"
       >
         <button
           type="button"
           data-testid="qc-attach-file"
-          class="-ml-1 inline-flex h-[26px] items-center gap-1.5 rounded-md px-2 text-caption text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
+          class="-ml-1 inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2 text-caption text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
           @click="session.browseFiles"
         >
-          <Paperclip class="size-3.5 text-fg-tertiary" />
+          <Paperclip :stroke-width="1.65" class="size-3.5 text-fg-tertiary" />
           <span>{{ t("quickCapture.actions.attach") }}</span>
         </button>
 
@@ -237,18 +237,18 @@ function handlePaste(event: ClipboardEvent) {
           <button
             v-if="session.canSubmit.value"
             type="button"
-            class="inline-flex h-[26px] items-center gap-1 rounded-md px-2 text-caption text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
+            class="inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2 text-caption text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
             @click="session.submit(true)"
           >
             <span>{{ t("quickCapture.actions.saveAndContinue") }}</span>
-            <kbd class="font-mono text-[10px] text-fg-tertiary">{{ saveContinueShortcutLabel }}</kbd>
+            <kbd class="font-mono text-[10px] text-fg-tertiary/65">{{ saveContinueShortcutLabel }}</kbd>
           </button>
 
           <button
             type="button"
             data-testid="qc-submit"
             :disabled="!session.canSubmit.value"
-            class="inline-flex h-[26px] items-center gap-1.5 rounded-md px-2.5 text-caption font-medium transition-all duration-150 ease-standard"
+            class="inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-caption font-medium transition-all duration-150 ease-standard"
             :class="
               session.canSubmit.value
                 ? 'bg-surface-inverse text-fg-inverse shadow-control hover:bg-surface-inverse-hover active:opacity-85'
@@ -259,7 +259,7 @@ function handlePaste(event: ClipboardEvent) {
             <span>
               {{ session.saving.value ? t("quickCapture.actions.saving") : t("quickCapture.actions.save") }}
             </span>
-            <kbd class="font-mono text-[10px] opacity-75">{{ saveShortcutLabel }}</kbd>
+            <kbd class="font-mono text-[10px] opacity-60">{{ saveShortcutLabel }}</kbd>
           </button>
         </div>
       </footer>
