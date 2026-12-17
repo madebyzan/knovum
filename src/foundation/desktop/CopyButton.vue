@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Check, Copy } from "@lucide/vue";
-import { type HTMLAttributes } from "vue";
+import type { HTMLAttributes } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../shared/ui/UiIconButton.vue";

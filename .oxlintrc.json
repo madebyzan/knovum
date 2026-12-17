@@ -133,7 +133,7 @@
             "patterns": [
               {
                 "group": ["@tauri-apps/*", "@tauri-apps/*/*", "tauri-plugin-*"],
-                "message": "Application, shell, shared, feature, and non-facade foundation modules must use src/foundation/desktop/* or src/foundation/ipc/* instead of importing Tauri SDK or plugin packages directly."
+                "message": "Application, shell, feature, and non-facade foundation modules must use src/foundation/desktop/* or src/foundation/ipc/* instead of importing Tauri SDK or plugin packages directly."
               }
             ]
           }

@@ -1,11 +1,15 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import UiKbd from "../UiKbd.vue";
 
-vi.mock("@tauri-apps/plugin-os", () => ({
-  platform: () => "macos",
-}));
+beforeEach(() => {
+  document.documentElement.dataset.platform = "macos";
+});
+
+afterEach(() => {
+  delete document.documentElement.dataset.platform;
+});
 
 describe("UiKbd", () => {
   it("renders subtle text shortcut by default", () => {
