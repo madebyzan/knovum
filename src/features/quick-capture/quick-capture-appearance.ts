@@ -1,10 +1,10 @@
-import { hostLocale, hostPlatform } from "../../foundation/desktop/host-platform";
-import { createDesktopStore } from "../../foundation/desktop/key-value-store";
 import {
   listenCurrentWindowThemeChanged,
   setCurrentWindowTheme,
   type DesktopWindowTheme,
-} from "../../foundation/desktop/window-controls";
+} from "../../foundation/desktop/current-window";
+import { hostLocale, hostPlatform } from "../../foundation/desktop/host-platform";
+import { createDesktopStore } from "../../foundation/desktop/key-value-store";
 import { ensureLocaleLoaded, i18n, systemLocale, type AppLocale } from "../../foundation/i18n/instance";
 import { decodePreferences, type Preferences } from "../../foundation/preferences/schema/preferences";
 import { preferenceDefaults } from "../../shared/contracts/generated/core/contract-values";

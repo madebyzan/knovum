@@ -1,5 +1,5 @@
+import { startCurrentWindowDragging } from "../../foundation/desktop/current-window";
 import { openDesktopFileDialog } from "../../foundation/desktop/dialogs";
-import { startCurrentWindowDragging } from "../../foundation/desktop/window-controls";
 import { invokeCommand } from "../../foundation/ipc/invoke-command";
 import { listenEvent } from "../../foundation/ipc/listen-event";
 import type { EditingCommand } from "../../shared/contracts/generated/core/EditingCommand";

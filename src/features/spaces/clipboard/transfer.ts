@@ -1,7 +1,7 @@
 import { compact } from "es-toolkit";
-import { writeHtmlAndText } from "tauri-plugin-clipboard-api";
 import { z } from "zod";
 
+import { writeDesktopClipboardHtmlAndText } from "../../../foundation/desktop/clipboard";
 import { validateSpaceNodePayload } from "../model/nodes/node-validation";
 import { toSpaceRelation } from "../model/relations/schema/relation";
 import {
@@ -34,7 +34,7 @@ const clipboardEnvelopeSchema = z
 
 export async function writeSpaceClipboardDirect(payload: SpaceClipboardPayload) {
   if (!payload.structure.length) return false;
-  await writeHtmlAndText(clipboardHtml(payload), clipboardText(payload));
+  await writeDesktopClipboardHtmlAndText(clipboardHtml(payload), clipboardText(payload));
   return true;
 }
 

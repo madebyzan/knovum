@@ -1,5 +1,4 @@
-import { hasFiles, readFiles } from "tauri-plugin-clipboard-api";
-
+import { hasDesktopClipboardFiles, readDesktopClipboardFiles } from "../../../foundation/desktop/clipboard";
 import { logDesktopInfo, logDesktopWarn } from "../../../foundation/desktop/logger";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { PreparedAsset as ImportedSpaceAsset } from "../../../shared/contracts/generated/spaces/PreparedAsset";
@@ -47,8 +46,8 @@ export async function pasteSpaceClipboard(handlers: SpaceClipboardPasteHandlers)
 }
 
 async function pasteClipboardFiles(handlers: SpaceClipboardPasteHandlers, setStage: (stage: string) => void) {
-  if (!(await hasFiles())) return false;
-  const paths = await readFiles();
+  if (!(await hasDesktopClipboardFiles())) return false;
+  const paths = await readDesktopClipboardFiles();
   await logDesktopInfo(`[spaces.paste] clipboard files detected; count=${paths.length}`);
   if (!paths.length) return false;
   setStage("import-files");

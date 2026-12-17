@@ -1,5 +1,7 @@
-import { hasImage, readImageBinary } from "tauri-plugin-clipboard-api";
-
+import {
+  hasDesktopClipboardImage,
+  readDesktopClipboardImageBinary,
+} from "../../../foundation/desktop/clipboard";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { PreparedAsset as ImportedSpaceAsset } from "../../../shared/contracts/generated/spaces/PreparedAsset";
 
@@ -13,8 +15,8 @@ interface PersistedClipboardImage {
 // An empty or file-only clipboard is a normal paste outcome, so "nothing to import" is reported as
 // `undefined` rather than thrown; only a real import failure raises.
 export async function importSpaceClipboardImage(name: string): Promise<ImportedSpaceAsset | undefined> {
-  if (!(await hasImage())) return undefined;
-  const bytes = (await readImageBinary("Uint8Array")) as Uint8Array;
+  if (!(await hasDesktopClipboardImage())) return undefined;
+  const bytes = await readDesktopClipboardImageBinary();
   if (!bytes.byteLength) return undefined;
   if (bytes.byteLength > MAX_PNG_BYTES) throw new Error("Clipboard image exceeds the 16 MiB asset limit");
   const persisted = await invokeCommand<PersistedClipboardImage>("plugin:spaces|save_clipboard_image", {

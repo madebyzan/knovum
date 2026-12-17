@@ -1,7 +1,7 @@
-import { writeText } from "tauri-plugin-clipboard-api";
 import type { MaybeRefOrGetter } from "vue";
 import { toast } from "vue-sonner";
 
+import { writeDesktopClipboardText } from "../../../../foundation/desktop/clipboard";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { usePointerDrag } from "../../../../shared/ui/use-pointer-drag";
 import type { AnswerPassage } from "../../model/conversations/answer-capture";
@@ -29,7 +29,11 @@ export function useAnswerPassage(
     if (action === "save") await capture.saveSelection(passage);
     else if (action === "append") await capture.appendSelection(passage);
     else if (action === "followUp") quote(passage.text);
-    else await writeText(passage.text).catch((error: unknown) => toast.error(getErrorMessage(error)));
+    else {
+      await writeDesktopClipboardText(passage.text).catch((error: unknown) =>
+        toast.error(getErrorMessage(error)),
+      );
+    }
   }
 
   const drag = usePointerDrag({

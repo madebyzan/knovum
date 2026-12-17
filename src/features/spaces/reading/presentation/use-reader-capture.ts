@@ -1,8 +1,8 @@
-import { writeText } from "tauri-plugin-clipboard-api";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { writeDesktopClipboardText } from "../../../../foundation/desktop/clipboard";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { CanvasPoint } from "../../canvas/core/contracts/canvas-editor-port";
 import { useCanvasSelectionProjection } from "../../canvas/host/use-canvas-selection-projection";
@@ -143,7 +143,9 @@ export function useReaderCapture(sourceNode: MaybeRefOrGetter<SpaceCanvasNode | 
       conversationSession.prompt = quotedFollowUp(passage.text, conversationSession.prompt);
     },
     async copyPassage(passage: SourceReaderPassage) {
-      await writeText(passage.text).catch((error: unknown) => toast.error(getErrorMessage(error)));
+      await writeDesktopClipboardText(passage.text).catch((error: unknown) =>
+        toast.error(getErrorMessage(error)),
+      );
     },
     dropTargetAt(clientPoint: CanvasPoint): ReaderDropTarget | undefined {
       const editor = currentCanvasEditor();
