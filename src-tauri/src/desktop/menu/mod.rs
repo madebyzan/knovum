@@ -55,7 +55,7 @@ fn build_for_locale<R: Runtime>(
     app: &AppHandle<R>,
     locale: LocalePreference,
 ) -> tauri::Result<Menu<R>> {
-    let labels = labels(locale).map_err(std::io::Error::other)?;
+    let labels = &labels(locale).map_err(std::io::Error::other)?.menu;
     let menu = Menu::default(app)?;
     let check_for_updates = MenuItem::with_id(
         app,
@@ -115,7 +115,7 @@ fn build_for_locale<R: Runtime>(
     menu.insert(&file_submenu, 1)?;
     remove_window_close_item(&menu)?;
 
-    let edit = edit_submenu(app, &labels)?;
+    let edit = edit_submenu(app, labels)?;
     menu.remove_at(2)?;
     menu.insert(&edit, 2)?;
 
