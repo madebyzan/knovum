@@ -40,7 +40,7 @@ pub(crate) async fn encode_embedding<R: Runtime>(
         priority,
         WorkerSpecification {
             capability: RuntimeCapability::Embedding,
-            capability_spec_id: crate::ai::capabilities::embedding::EMBEDDING_SPEC_ID.into(),
+            capability_spec_id: crate::ai::contracts::embedding_wire::EMBEDDING_SPEC_ID.into(),
             device_profile: super::device_profiles::embedding::profile()?,
             model: RuntimeModel::Snapshot {
                 path: model_directory.to_string_lossy().into_owned(),
@@ -57,11 +57,11 @@ pub(crate) async fn encode_embedding<R: Runtime>(
         attempt_id: identity.attempt_id.clone(),
         attempt_epoch: identity.attempt_epoch,
         input_revision: identity.input_revision.clone(),
-        model_spec_id: crate::ai::capabilities::embedding::EMBEDDING_SPEC_ID.into(),
+        model_spec_id: crate::ai::contracts::embedding_wire::EMBEDDING_SPEC_ID.into(),
         budget_ms: identity.budget_ms,
         role,
         texts,
-        embedding_spec_id: crate::ai::capabilities::embedding::EMBEDDING_SPEC_ID.into(),
+        embedding_spec_id: crate::ai::contracts::embedding_wire::EMBEDDING_SPEC_ID.into(),
     };
     let output: EmbeddingEncoding = lease
         .request(
