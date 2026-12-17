@@ -12,8 +12,7 @@
     "empty": "Nenhum destino correspondente"
   },
   "composer": {
-    "placeholder": "Capture uma nota, link, código ou solte arquivos… #tag",
-    "dropFiles": "Solte arquivos para anexar"
+    "placeholder": "Capture uma nota, link ou código… #tag"
   },
   "intelligence": {
     "duplicateIn": "Já salvo em {space}",
@@ -28,7 +27,6 @@
     "undone": "Captura desfeita"
   },
   "kinds": {
-    "note": "Nota",
     "webpage": "Página",
     "code": "Código",
     "selection": "Citação",

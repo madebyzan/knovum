@@ -12,8 +12,7 @@
     "empty": "Keine passenden Ziele"
   },
   "composer": {
-    "placeholder": "Notiz, Link oder Code eingeben oder Dateien ablegen… #Tag",
-    "dropFiles": "Dateien zum Anhängen ablegen"
+    "placeholder": "Notiz, Link oder Code eingeben… #Tag"
   },
   "intelligence": {
     "duplicateIn": "Bereits in {space} gespeichert",
@@ -28,7 +27,6 @@
     "undone": "Erfassung rückgängig gemacht"
   },
   "kinds": {
-    "note": "Notiz",
     "webpage": "Webseite",
     "code": "Code",
     "selection": "Zitat",

@@ -12,8 +12,7 @@
     "empty": "Nessuna destinazione corrispondente"
   },
   "composer": {
-    "placeholder": "Scrivi una nota, un link, codice o trascina file… #tag",
-    "dropFiles": "Rilascia i file per allegarli"
+    "placeholder": "Scrivi una nota, un link o del codice… #tag"
   },
   "intelligence": {
     "duplicateIn": "Già salvato in {space}",
@@ -28,7 +27,6 @@
     "undone": "Acquisizione annullata"
   },
   "kinds": {
-    "note": "Nota",
     "webpage": "Pagina web",
     "code": "Codice",
     "selection": "Citazione",

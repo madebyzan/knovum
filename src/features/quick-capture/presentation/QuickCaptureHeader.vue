@@ -39,6 +39,14 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const pickerShortcutLabel = isMac() ? "⌘K" : "Ctrl+K";
 
+const KIND_LABEL_KEYS: Readonly<Record<Exclude<DetectedCaptureKind, "note">, string>> = {
+  webpage: "quickCapture.kinds.webpage",
+  code: "quickCapture.kinds.code",
+  selection: "quickCapture.kinds.selection",
+  image: "quickCapture.kinds.image",
+  file: "quickCapture.kinds.file",
+};
+
 const suggestionTooltip = computed(() => {
   const item = props.suggestion;
   if (!item) return undefined;
@@ -95,9 +103,13 @@ const suggestionTooltip = computed(() => {
           :key="`suggest:${suggestion.spaceId}`"
           class="flex min-w-0 items-center gap-1.5"
         >
-          <ArrowRight :stroke-width="1.75" class="size-3 shrink-0 text-fg-tertiary/50" aria-hidden="true" />
+          <ArrowRight
+            :stroke-width="1.75"
+            class="size-3 shrink-0 text-fg-tertiary/50"
+            aria-hidden="true"
+          />
           <div
-            class="group inline-flex h-6 max-w-full min-w-0 items-center gap-1 rounded-md bg-surface-accent-subtle/75 pr-1 pl-2 text-caption ring-1 ring-stroke-accent/20 transition-colors duration-150 ease-standard ring-inset hover:bg-surface-accent-subtle hover:ring-stroke-accent/35"
+            class="group inline-flex h-6 min-w-0 max-w-full items-center gap-1 rounded-md bg-surface-accent-subtle/75 pl-2 pr-1 text-caption ring-1 ring-inset ring-stroke-accent/20 transition-colors duration-150 ease-standard hover:bg-surface-accent-subtle hover:ring-stroke-accent/35"
           >
             <button
               type="button"
@@ -114,16 +126,23 @@ const suggestionTooltip = computed(() => {
               <span class="shrink-0 font-medium text-fg-primary">
                 {{ suggestion.spaceTitle }}
               </span>
-              <span v-if="suggestion.reasonTitle" class="truncate text-caption-sm text-fg-tertiary">
+              <span
+                v-if="suggestion.reasonTitle"
+                class="truncate text-caption-sm text-fg-tertiary"
+              >
                 · {{ suggestion.reasonTitle }}
               </span>
-              <kbd class="ml-0.5 shrink-0 font-mono text-[10px] leading-none text-fg-accent/70"> Tab </kbd>
+              <kbd
+                class="ml-0.5 shrink-0 font-mono text-[10px] leading-none text-fg-accent/70"
+              >
+                Tab
+              </kbd>
             </button>
 
             <button
               type="button"
               :aria-label="t('quickCapture.intelligence.dismissSuggestion')"
-              class="inline-flex size-4 shrink-0 items-center justify-center rounded text-fg-tertiary/65 transition-colors duration-150 hover:bg-surface-control-pressed hover:text-fg-primary"
+              class="inline-flex size-4 shrink-0 items-center justify-center rounded text-fg-tertiary/65 transition-colors duration-150 hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
               @click.stop="emit('dismissSuggestion')"
             >
               <X :stroke-width="1.8" class="size-2.5" />
@@ -139,7 +158,10 @@ const suggestionTooltip = computed(() => {
           @mousedown="emit('dragStart')"
         >
           <span class="h-3 w-px shrink-0 bg-stroke-default" aria-hidden="true" />
-          <span class="size-1.5 shrink-0 animate-pulse rounded-full bg-fg-accent/75" aria-hidden="true" />
+          <span
+            class="size-1.5 shrink-0 animate-pulse rounded-full bg-fg-accent/75"
+            aria-hidden="true"
+          />
           <span class="qc-text-shimmer truncate">
             {{ t("quickCapture.intelligence.matching") }}
           </span>
@@ -169,7 +191,7 @@ const suggestionTooltip = computed(() => {
         <Quote v-else-if="detectedKind === 'selection'" :stroke-width="1.75" class="size-3" />
         <ImageIcon v-else-if="detectedKind === 'image'" :stroke-width="1.75" class="size-3" />
         <FileText v-else :stroke-width="1.75" class="size-3" />
-        {{ t(`quickCapture.kinds.${detectedKind}`) }}
+        {{ t(KIND_LABEL_KEYS[detectedKind]) }}
       </span>
 
       <button

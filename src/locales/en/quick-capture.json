@@ -12,8 +12,7 @@
     "empty": "No matching destinations"
   },
   "composer": {
-    "placeholder": "Capture a note, link, or code snippet… Use #tag to organize",
-    "dropFiles": "Drop files to attach"
+    "placeholder": "Capture a note, link, or code snippet… Use #tag to organize"
   },
   "intelligence": {
     "duplicateIn": "Already saved in {space}",
@@ -28,7 +27,6 @@
     "undone": "Capture undone"
   },
   "kinds": {
-    "note": "Note",
     "webpage": "Webpage",
     "code": "Code",
     "selection": "Quote",

@@ -12,8 +12,7 @@
     "empty": "Sin destinos coincidentes"
   },
   "composer": {
-    "placeholder": "Escribe una nota, enlace, código o suelta archivos… #etiqueta",
-    "dropFiles": "Suelta archivos para adjuntar"
+    "placeholder": "Escribe una nota, enlace o código… #etiqueta"
   },
   "intelligence": {
     "duplicateIn": "Ya guardado en {space}",
@@ -28,7 +27,6 @@
     "undone": "Captura deshecha"
   },
   "kinds": {
-    "note": "Nota",
     "webpage": "Web",
     "code": "Código",
     "selection": "Cita",

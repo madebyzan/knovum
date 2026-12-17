@@ -12,8 +12,7 @@
     "empty": "Aucune destination correspondante"
   },
   "composer": {
-    "placeholder": "Saisissez une note, un lien, du code ou déposez des fichiers… #tag",
-    "dropFiles": "Déposez les fichiers à joindre"
+    "placeholder": "Saisissez une note, un lien ou du code… #tag"
   },
   "intelligence": {
     "duplicateIn": "Déjà enregistré dans {space}",
@@ -28,7 +27,6 @@
     "undone": "Capture annulée"
   },
   "kinds": {
-    "note": "Note",
     "webpage": "Page web",
     "code": "Code",
     "selection": "Citation",

@@ -12,8 +12,7 @@
     "empty": "一致する保存先がありません"
   },
   "composer": {
-    "placeholder": "メモ、URL、コードを入力、またはファイルをドロップ… #タグ対応",
-    "dropFiles": "ファイルをドロップして添付"
+    "placeholder": "メモ、URL、コードを入力… #タグ対応"
   },
   "intelligence": {
     "duplicateIn": "{space} に保存済み",
@@ -28,7 +27,6 @@
     "undone": "キャプチャを取り消しました"
   },
   "kinds": {
-    "note": "メモ",
     "webpage": "ウェブ",
     "code": "コード",
     "selection": "引用",

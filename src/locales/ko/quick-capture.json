@@ -12,8 +12,7 @@
     "empty": "일치하는 대상이 없습니다"
   },
   "composer": {
-    "placeholder": "메모, 링크, 코드를 입력하거나 파일을 놓으세요… #태그 지원",
-    "dropFiles": "파일을 놓아 첨부"
+    "placeholder": "메모, 링크 또는 코드를 입력하세요… #태그 지원"
   },
   "intelligence": {
     "duplicateIn": "{space}에 이미 저장됨",
@@ -28,7 +27,6 @@
     "undone": "캡처가 취소되었습니다"
   },
   "kinds": {
-    "note": "메모",
     "webpage": "웹페이지",
     "code": "코드",
     "selection": "인용",

@@ -12,8 +12,7 @@
     "empty": "沒有相符的目標"
   },
   "composer": {
-    "placeholder": "記錄想法、貼上連結或程式碼，或拖入檔案… 支援 #標籤",
-    "dropFiles": "放開以附加檔案"
+    "placeholder": "記錄想法、貼上連結或程式碼… 支援 #標籤"
   },
   "intelligence": {
     "duplicateIn": "已儲存在「{space}」",
@@ -28,7 +27,6 @@
     "undone": "已還原此次擷取"
   },
   "kinds": {
-    "note": "筆記",
     "webpage": "網頁",
     "code": "程式碼",
     "selection": "摘錄",
