@@ -850,3 +850,45 @@ async fn upgrading_0_6_unifies_space_action_ids_v2() {
         ]
     );
 }
+
+#[tokio::test]
+async fn upgrading_0_6_1_cleans_node_tag_chunks() {
+    let pool = shipped(15).await;
+    for statement in [
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s','space','S',1,1)",
+        r#"INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at)
+           VALUES('n1','s','markdown',0,0,'{"kind":"markdown","title":"Pose Guide","tags":["pose","POSE-ATLAS"]}',1,1)"#,
+    ] {
+        sqlx::query(statement)
+            .execute(&pool)
+            .await
+            .expect("fixture");
+    }
+
+    super::super::migrate(&pool).await.expect("upgrade");
+
+    assert_eq!(schema(&pool).await, schema(&super::migrated().await).await);
+    let cleaned: String =
+        sqlx::query_scalar("SELECT text FROM spaces_knowledge_chunks WHERE id = 'node:n1'")
+            .fetch_one(&pool)
+            .await
+            .expect("migrated chunk");
+    assert!(cleaned.contains("Pose Guide"), "{cleaned}");
+    assert!(cleaned.contains("pose POSE-ATLAS"), "{cleaned}");
+    assert!(!cleaned.contains("[\""), "{cleaned}");
+
+    sqlx::query(
+        r#"INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at)
+           VALUES('n2','s','markdown',0,0,'{"kind":"markdown","title":"Fresh","tags":["alpha","beta"]}',2,2)"#,
+    )
+    .execute(&pool)
+    .await
+    .expect("post-upgrade insert");
+    let inserted: String =
+        sqlx::query_scalar("SELECT text FROM spaces_knowledge_chunks WHERE id = 'node:n2'")
+            .fetch_one(&pool)
+            .await
+            .expect("inserted chunk");
+    assert!(inserted.contains("alpha beta"), "{inserted}");
+    assert!(!inserted.contains("[\""), "{inserted}");
+}

@@ -101,14 +101,25 @@ async fn session_projection_bundles_canvas_view_state_and_short_circuits_matchin
         .await
         .expect("update view state");
     let mut tx = pool.begin().await.expect("fourth read");
-    let view_reloaded = super::session::load_session_projection_in_transaction(
+    let view_unchanged = super::session::load_session_projection_in_transaction(
         &mut tx,
         "space",
         Some(&reloaded_revision),
     )
     .await
-    .expect("reloaded after view state change");
+    .expect("view state update does not bust session revision");
     tx.commit().await.expect("commit fourth");
+    let view_unchanged_json =
+        serde_json::to_value(&view_unchanged).expect("serialize view unchanged");
+    assert_eq!(view_unchanged_json["status"], "unchanged");
+    assert_eq!(view_unchanged_json["sessionRevision"], reloaded_revision);
+
+    let mut tx = pool.begin().await.expect("fifth read");
+    let view_reloaded =
+        super::session::load_session_projection_in_transaction(&mut tx, "space", None)
+            .await
+            .expect("fresh load returns updated view state");
+    tx.commit().await.expect("commit fifth");
     let view_reloaded_json = serde_json::to_value(&view_reloaded).expect("serialize view reloaded");
     assert_eq!(view_reloaded_json["status"], "loaded");
     assert_eq!(
@@ -120,7 +131,7 @@ async fn session_projection_bundles_canvas_view_state_and_short_circuits_matchin
     let missing = super::session::load_session_projection_in_transaction(
         &mut tx,
         "missing-space",
-        Some("v2:0:0:0:0:0:0:0:0:0:0:0:0:0:none"),
+        Some("v3:0:0:0:0:0:0:0:0:0:0:0:0:0"),
     )
     .await;
     assert!(
