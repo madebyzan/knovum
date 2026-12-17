@@ -9,6 +9,8 @@ import { preferenceDefaults } from "../../shared/contracts/generated/core/contra
 const settingsStore = new LazyStore("settings.json", { autoSave: false });
 let currentSystemTheme: Theme = "light";
 let currentPreferences: Preferences = preferenceDefaults;
+let cachedOsLocale: string | null | undefined;
+let lastAppliedWindowTheme: Theme | null | undefined;
 let themeListenerBound = false;
 
 function resolveTheme(theme: Preferences["theme"]): Theme {
@@ -39,6 +41,13 @@ async function readPreferences(): Promise<Preferences> {
   }
 }
 
+async function resolveOsLocaleCached(): Promise<string | null> {
+  if (cachedOsLocale === undefined) {
+    cachedOsLocale = await getOsLocale().catch(() => null);
+  }
+  return cachedOsLocale;
+}
+
 /**
  * Initializes platform dataset attributes, OS theme listener, and persisted appearance.
  */
@@ -63,23 +72,22 @@ export async function installQuickCaptureAppearance(): Promise<void> {
 
 /**
  * Synchronizes Quick Capture's theme, density, text size, and locale with persisted preferences.
- * Called on initial mount and every time the pre-warmed window is shown.
+ * Caches OS locale and window theme to avoid redundant IPC round-trips on repeat opens.
  */
 export async function syncQuickCaptureAppearance(): Promise<void> {
   const win = getCurrentWindow();
-  const [windowTheme, osLocale, preferences] = await Promise.all([
-    win.theme().catch(() => null),
-    getOsLocale().catch(() => null),
-    readPreferences(),
-  ]);
+  const [osLocale, preferences] = await Promise.all([resolveOsLocaleCached(), readPreferences()]);
   const mediaDark = globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
-  currentSystemTheme = windowTheme ?? (mediaDark ? "dark" : "light");
+  currentSystemTheme = mediaDark ? "dark" : "light";
   currentPreferences = preferences;
 
+  const targetWindowTheme = preferences.theme === "system" ? null : preferences.theme;
   const resolvedLocale = resolveLocale(preferences.locale, osLocale);
-  await Promise.all([
-    win.setTheme(preferences.theme === "system" ? null : preferences.theme).catch(() => undefined),
-    ensureLocaleLoaded(resolvedLocale),
-  ]);
+  const tasks: Promise<unknown>[] = [ensureLocaleLoaded(resolvedLocale)];
+  if (lastAppliedWindowTheme !== targetWindowTheme) {
+    lastAppliedWindowTheme = targetWindowTheme;
+    tasks.push(win.setTheme(targetWindowTheme).catch(() => undefined));
+  }
+  await Promise.all(tasks);
   applyDocumentAppearance(preferences, resolvedLocale);
 }

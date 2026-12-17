@@ -5,12 +5,14 @@ import type { QuickCaptureDestination } from "../../shared/contracts/generated/s
 import { syncQuickCaptureAppearance } from "./quick-capture-appearance";
 import { detectCaptureKind, extractInlineTags } from "./quick-capture-classifier";
 import {
+  executeQuickCaptureEditingCommand,
   hideQuickCaptureWindow,
   listDestinations,
-  listenOsFileDrop,
+  listenQuickCaptureMenuCommand,
   listenQuickCaptureOpened,
   openCapturedNodeInMain,
   resizeQuickCaptureWindow,
+  resolveEditingMenuCommand,
   startPanelDragging,
 } from "./quick-capture-ipc";
 import {
@@ -48,7 +50,6 @@ export function useQuickCaptureSession(focusInput: () => void) {
   });
   const destinationPinned = shallowRef(false);
   const pickerOpen = shallowRef(false);
-  const dragHovering = shallowRef(false);
   const saving = shallowRef(false);
   const errorMessage = shallowRef<string | null>(null);
   const receipt = shallowRef<CaptureReceipt | null>(null);
@@ -62,14 +63,9 @@ export function useQuickCaptureSession(focusInput: () => void) {
     selectedDestination,
     destinationPinned,
   });
-
-  const autoHide = useTimeoutFn(
-    () => {
-      void hideQuickCaptureWindow(true);
-    },
-    AUTO_HIDE_DELAY_MS,
-    { immediate: false },
-  );
+  const autoHide = useTimeoutFn(() => void hideQuickCaptureWindow(true), AUTO_HIDE_DELAY_MS, {
+    immediate: false,
+  });
 
   const parsedTags = computed(() => extractInlineTags(inputText.value).tags);
   const detectedKind = computed(() =>
@@ -78,6 +74,9 @@ export function useQuickCaptureSession(focusInput: () => void) {
       attachments.attachedImage.value,
       attachments.attachedFiles.value,
     ),
+  );
+  const hasClipboardWhisper = computed(
+    () => receipt.value === null && attachments.hasClipboardWhisper.value,
   );
   const canSubmit = computed(
     () =>
@@ -88,9 +87,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
   );
 
   watch(inputText, (value) => {
-    if (!saving.value && receipt.value && value.length > 0) {
-      receipt.value = null;
-    }
+    if (!saving.value && receipt.value && value.length > 0) receipt.value = null;
   });
 
   function clearComposer() {
@@ -100,26 +97,43 @@ export function useQuickCaptureSession(focusInput: () => void) {
     clearIntelligence();
   }
 
-  async function refreshOnOpen(nextSourceApp: string | null) {
+  function refreshOnOpen(nextSourceApp: string | null) {
     autoHide.stop();
     sourceApp.value = nextSourceApp;
     pickerOpen.value = false;
     errorMessage.value = null;
     receipt.value = null;
-
-    const [, destResult] = await Promise.allSettled([
-      syncQuickCaptureAppearance(),
-      listDestinations(),
-      attachments.refreshClipboard(),
-    ]);
-    if (destResult.status === "fulfilled") {
-      destinations.value = destResult.value;
-      const inbox = destResult.value.find((item) => item.kind === "inbox");
-      if (!destinationPinned.value && inbox) {
-        selectedDestination.value = destinationFromInbox(inbox);
-      }
-    }
     focusInput();
+
+    void syncQuickCaptureAppearance().catch(() => undefined);
+    void attachments.refreshClipboard().catch(() => undefined);
+    void listDestinations()
+      .then((list) => {
+        destinations.value = list;
+        const inbox = list.find((item) => item.kind === "inbox");
+        if (!destinationPinned.value && inbox) selectedDestination.value = destinationFromInbox(inbox);
+      })
+      .catch(() => undefined);
+  }
+
+  function togglePicker() {
+    pickerOpen.value = !pickerOpen.value;
+    if (!pickerOpen.value) focusInput();
+  }
+
+  function handleMenuCommand(commandId: string) {
+    if (commandId === "shell.command-palette") {
+      togglePicker();
+      return;
+    }
+    const editingCommand = resolveEditingMenuCommand(commandId);
+    if (!editingCommand) return;
+    const snap = attachments.clipboardSnapshot.value;
+    if (editingCommand === "paste" && !pickerOpen.value && hasClipboardWhisper.value && snap?.files.length) {
+      attachments.insertClipboardContent();
+      return;
+    }
+    void executeQuickCaptureEditingCommand(editingCommand);
   }
 
   function selectDestination(next: SelectedDestination) {
@@ -175,9 +189,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
     try {
       await undoQuickCaptureReceipt(current);
       receipt.value = { ...current, undone: true };
-      if (!inputText.value && lastSubmittedText) {
-        inputText.value = lastSubmittedText;
-      }
+      if (!inputText.value && lastSubmittedText) inputText.value = lastSubmittedText;
       focusInput();
     } catch (error) {
       errorMessage.value = error instanceof Error ? error.message : String(error);
@@ -204,20 +216,10 @@ export function useQuickCaptureSession(focusInput: () => void) {
 
   onMounted(async () => {
     unlisteners.push(
-      await listenQuickCaptureOpened((payload) => {
-        void refreshOnOpen(payload.sourceApp);
-      }),
-      await listenOsFileDrop(
-        (hovering) => {
-          dragHovering.value = hovering;
-        },
-        (paths) => {
-          attachments.appendFilePaths(paths);
-          focusInput();
-        },
-      ),
+      await listenQuickCaptureOpened((payload) => refreshOnOpen(payload.sourceApp)),
+      await listenQuickCaptureMenuCommand(handleMenuCommand),
     );
-    void refreshOnOpen(null);
+    refreshOnOpen(null);
   });
 
   onUnmounted(() => {
@@ -233,17 +235,17 @@ export function useQuickCaptureSession(focusInput: () => void) {
     destinations,
     selectedDestination,
     pickerOpen,
-    dragHovering,
     saving,
     errorMessage,
     clipboardSnapshot: attachments.clipboardSnapshot,
-    hasClipboardWhisper: attachments.hasClipboardWhisper,
+    hasClipboardWhisper,
     duplicateMatch,
     suggestedDestination,
     receipt,
     parsedTags,
     detectedKind,
     canSubmit,
+    togglePicker,
     insertClipboardContent: attachments.insertClipboardContent,
     dismissClipboardWhisper: attachments.dismissClipboardWhisper,
     selectDestination,

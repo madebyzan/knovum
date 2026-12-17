@@ -11,6 +11,7 @@
     "store:default",
     "os:default",
     "dialog:allow-open",
+    "desktop:allow-execute-editing-command",
     "desktop:allow-hide-quick-capture",
     "desktop:allow-set-quick-capture-blur-guard",
     "desktop:allow-resize-quick-capture",

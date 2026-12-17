@@ -6,8 +6,8 @@ use tauri::{
 pub(crate) const QUICK_CAPTURE_WINDOW_LABEL: &str = "quick-capture";
 
 const PANEL_WIDTH: f64 = 580.0;
-const PANEL_DEFAULT_HEIGHT: f64 = 204.0;
-const PANEL_MIN_HEIGHT: f64 = 164.0;
+const PANEL_DEFAULT_HEIGHT: f64 = 156.0;
+const PANEL_MIN_HEIGHT: f64 = 120.0;
 const PANEL_MAX_HEIGHT: f64 = 440.0;
 const TOP_OFFSET_RATIO: f64 = 0.20;
 const SCREEN_MARGIN_PX: i32 = 24;

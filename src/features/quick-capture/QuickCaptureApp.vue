@@ -12,7 +12,7 @@ import QuickCaptureIntelligenceBar from "./presentation/QuickCaptureIntelligence
 import QuickCaptureStatusToast from "./presentation/QuickCaptureStatusToast.vue";
 import { useQuickCaptureSession } from "./use-quick-capture-session";
 
-const COMPOSER_MIN_HEIGHT = 62;
+const COMPOSER_MIN_HEIGHT = 58;
 const COMPOSER_MAX_HEIGHT = 200;
 
 const { t } = useI18n();
@@ -79,8 +79,7 @@ function handleModShortcut(event: KeyboardEvent): boolean {
   const key = event.key.toLowerCase();
   if (key === "k") {
     event.preventDefault();
-    session.pickerOpen.value = !session.pickerOpen.value;
-    if (!session.pickerOpen.value) focusInput();
+    session.togglePicker();
     return true;
   }
   if (key === "o" && session.receipt.value && !session.receipt.value.undone) {
@@ -146,11 +145,12 @@ function handlePaste(event: ClipboardEvent) {
 <template>
   <div
     ref="panelRef"
-    class="relative flex w-full flex-col overflow-hidden rounded-[14px] border border-stroke-strong/75 bg-surface-raised text-fg-primary"
+    class="relative flex w-full flex-col overflow-hidden rounded-[14px] border border-stroke-strong bg-surface-raised text-fg-primary"
     @keydown="handleKeydown"
   >
     <QuickCaptureDestinationPicker
       v-if="session.pickerOpen.value"
+      class="qc-view-enter"
       :destinations="session.destinations.value"
       :selected="session.selectedDestination.value"
       @select="session.selectDestination"
@@ -158,7 +158,7 @@ function handlePaste(event: ClipboardEvent) {
       @drag-start="session.startDragging"
     />
 
-    <template v-else>
+    <div v-else class="qc-view-enter flex w-full flex-col">
       <QuickCaptureHeader
         :destination="session.selectedDestination.value"
         :source-app="session.sourceApp.value"
@@ -174,7 +174,7 @@ function handlePaste(event: ClipboardEvent) {
           v-model="session.inputText.value"
           data-testid="qc-composer"
           :placeholder="t('quickCapture.composer.placeholder')"
-          class="min-h-[62px] max-h-[200px] w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-[1.6] text-fg-primary outline-none placeholder:text-fg-tertiary/80 focus-visible:outline-none"
+          class="min-h-[58px] max-h-[200px] w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-[1.58] text-fg-primary outline-none placeholder:text-fg-tertiary/80 focus-visible:outline-none"
           @paste="handlePaste"
         />
 
@@ -185,13 +185,6 @@ function handlePaste(event: ClipboardEvent) {
           @remove-image="session.removeAttachedImage"
           @remove-file="session.removeAttachedFile"
         />
-
-        <div
-          v-if="session.dragHovering.value"
-          class="pointer-events-none absolute inset-2 flex items-center justify-center rounded-panel border border-dashed border-stroke-accent bg-surface-accent-subtle/90 text-caption font-medium text-fg-accent"
-        >
-          {{ t("quickCapture.composer.dropFiles") }}
-        </div>
       </main>
 
       <QuickCaptureClipboardWhisper
@@ -224,7 +217,7 @@ function handlePaste(event: ClipboardEvent) {
       />
 
       <footer
-        class="flex h-10 shrink-0 items-center justify-between gap-2 border-t border-stroke-divider bg-surface-panel/70 px-3.5"
+        class="flex h-10 shrink-0 items-center justify-between gap-2 border-t border-stroke-divider bg-surface-panel px-3.5"
         @mousedown.self="session.startDragging"
       >
         <button
@@ -256,7 +249,7 @@ function handlePaste(event: ClipboardEvent) {
             :class="
               session.canSubmit.value
                 ? 'bg-surface-inverse text-fg-inverse shadow-control hover:bg-surface-inverse-hover active:opacity-85'
-                : 'border border-stroke-default bg-surface-raised/60 text-fg-tertiary/75'
+                : 'bg-surface-control text-fg-tertiary/80'
             "
             @click="session.submit(false)"
           >
@@ -267,6 +260,6 @@ function handlePaste(event: ClipboardEvent) {
           </button>
         </div>
       </footer>
-    </template>
+    </div>
   </div>
 </template>

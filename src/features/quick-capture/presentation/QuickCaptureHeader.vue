@@ -36,15 +36,21 @@ const pickerShortcutLabel = isMac() ? "⌘K" : "Ctrl+K";
     class="flex shrink-0 items-center justify-between gap-2 px-4 pt-3 pb-1.5"
     @mousedown.self="emit('dragStart')"
   >
-    <div class="flex min-w-0 items-center gap-1.5" @mousedown.self="emit('dragStart')">
+    <div class="flex h-6 min-w-0 items-center gap-2" @mousedown.self="emit('dragStart')">
       <button
         type="button"
         data-testid="qc-destination-trigger"
-        class="group -ml-1.5 inline-flex h-6 max-w-[320px] items-center gap-1.5 rounded-md px-1.5 text-caption font-medium text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
+        class="group -ml-1.5 inline-flex h-6 max-w-[300px] items-center gap-1.5 rounded-md px-1.5 text-caption font-medium text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
         @click="emit('openPicker')"
       >
-        <Inbox v-if="destination.isInbox" class="size-3.5 shrink-0 text-fg-tertiary group-hover:text-fg-secondary" />
-        <Folder v-else class="size-3.5 shrink-0 text-fg-tertiary group-hover:text-fg-secondary" />
+        <Inbox
+          v-if="destination.isInbox"
+          class="size-3.5 shrink-0 text-fg-tertiary transition-colors group-hover:text-fg-secondary"
+        />
+        <Folder
+          v-else
+          class="size-3.5 shrink-0 text-fg-tertiary transition-colors group-hover:text-fg-secondary"
+        />
         <span class="truncate">
           {{ destination.spaceTitle }}
           <template v-if="destination.sectionTitle">
@@ -52,7 +58,9 @@ const pickerShortcutLabel = isMac() ? "⌘K" : "Ctrl+K";
             {{ destination.sectionTitle }}
           </template>
         </span>
-        <ChevronDown class="size-3 shrink-0 text-fg-tertiary opacity-65 transition-transform duration-150 group-hover:opacity-100" />
+        <ChevronDown
+          class="size-3 shrink-0 text-fg-tertiary opacity-60 transition-opacity duration-150 group-hover:opacity-100"
+        />
         <kbd
           class="ml-0.5 hidden rounded border border-stroke-default bg-surface-panel px-1 py-px font-mono text-[9px] leading-none text-fg-tertiary group-hover:inline-block"
         >
@@ -60,13 +68,15 @@ const pickerShortcutLabel = isMac() ? "⌘K" : "Ctrl+K";
         </kbd>
       </button>
 
-      <span
-        v-if="sourceApp"
-        class="truncate text-caption-sm text-fg-tertiary/80"
-        @mousedown="emit('dragStart')"
-      >
-        · {{ t("quickCapture.context.fromApp", { app: sourceApp }) }}
-      </span>
+      <template v-if="sourceApp">
+        <span class="h-3 w-px shrink-0 bg-stroke-default" aria-hidden="true" />
+        <span
+          class="truncate text-caption text-fg-tertiary"
+          @mousedown="emit('dragStart')"
+        >
+          {{ t("quickCapture.context.fromApp", { app: sourceApp }) }}
+        </span>
+      </template>
     </div>
 
     <div class="flex shrink-0 items-center gap-1.5">

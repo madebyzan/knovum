@@ -3,6 +3,7 @@ import { open as openFileDialog } from "@tauri-apps/plugin-dialog";
 
 import { invokeCommand } from "../../foundation/ipc/invoke-command";
 import { listenEvent } from "../../foundation/ipc/listen-event";
+import type { EditingCommand } from "../../shared/contracts/generated/core/EditingCommand";
 import type { QuickCaptureOpenedPayload } from "../../shared/contracts/generated/core/QuickCaptureOpenedPayload";
 import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
 import type { CaptureOutcome } from "../../shared/contracts/generated/spaces/CaptureOutcome";
@@ -13,6 +14,15 @@ import type { QuickCaptureDestination } from "../../shared/contracts/generated/s
 import type { QuickFileCaptureRequest } from "../../shared/contracts/generated/spaces/QuickFileCaptureRequest";
 import type { QuickImageBytesCaptureRequest } from "../../shared/contracts/generated/spaces/QuickImageBytesCaptureRequest";
 import type { SpaceClipboardContent } from "../../shared/contracts/generated/spaces/SpaceClipboardContent";
+
+const EDITING_MENU_COMMANDS: Readonly<Record<string, EditingCommand>> = {
+  "editing.undo": "undo",
+  "editing.redo": "redo",
+  "editing.cut": "cut",
+  "editing.copy": "copy",
+  "editing.paste": "paste",
+  "editing.select-all": "select-all",
+};
 
 let lastRequestedHeight = 0;
 
@@ -66,6 +76,14 @@ export async function resizeQuickCaptureWindow(height: number): Promise<void> {
   );
 }
 
+export function resolveEditingMenuCommand(commandId: string): EditingCommand | undefined {
+  return EDITING_MENU_COMMANDS[commandId];
+}
+
+export async function executeQuickCaptureEditingCommand(command: EditingCommand): Promise<void> {
+  await invokeCommand("plugin:desktop|execute_editing_command", { command }).catch(() => undefined);
+}
+
 export async function setQuickCaptureBlurGuard(active: boolean): Promise<void> {
   await invokeCommand("plugin:desktop|set_quick_capture_blur_guard", { active });
 }
@@ -87,22 +105,10 @@ export function listenQuickCaptureOpened(
   return listenEvent(tauriEvents.quickCaptureOpened, handler);
 }
 
-export function listenOsFileDrop(
-  onHover: (hovering: boolean) => void,
-  onDrop: (paths: string[]) => void,
+export function listenQuickCaptureMenuCommand(
+  handler: (commandId: string) => void,
 ): Promise<() => void> {
-  return getCurrentWindow().onDragDropEvent((event) => {
-    if (event.payload.type === "over" || event.payload.type === "enter") {
-      onHover(true);
-    } else if (event.payload.type === "leave") {
-      onHover(false);
-    } else if (event.payload.type === "drop") {
-      onHover(false);
-      if (event.payload.paths.length > 0) {
-        onDrop(event.payload.paths);
-      }
-    }
-  });
+  return listenEvent(tauriEvents.commandsRun, handler);
 }
 
 export async function pickLocalFiles(): Promise<string[]> {

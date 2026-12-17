@@ -12,7 +12,7 @@
     "empty": "No matching destinations"
   },
   "composer": {
-    "placeholder": "Capture a note, link, code snippet, or drop files… Use #tag to organize",
+    "placeholder": "Capture a note, link, or code snippet… Use #tag to organize",
     "dropFiles": "Drop files to attach"
   },
   "intelligence": {

@@ -12,7 +12,7 @@
     "empty": "没有匹配的目标"
   },
   "composer": {
-    "placeholder": "记录想法、粘贴链接或代码，或拖入文件… 支持 #标签",
+    "placeholder": "记录想法、粘贴链接或代码… 支持 #标签",
     "dropFiles": "松开以附加文件"
   },
   "intelligence": {

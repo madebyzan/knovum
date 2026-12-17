@@ -86,3 +86,18 @@
     background: var(--color-stroke-strong);
   }
 }
+
+@keyframes qc-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.qc-view-enter {
+  animation: qc-view-in 130ms cubic-bezier(0.2, 0, 0, 1) both;
+}
