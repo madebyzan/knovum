@@ -100,7 +100,7 @@ pub(crate) fn apply_rendered_file(
     object.insert("fileName".into(), rendered.file_name.clone().into());
     object.insert("assetPath".into(), asset_path.into());
     object.insert("sourceRevision".into(), source_revision.into());
-    insert_optional_u64(object, "size", rendered.prepared.size);
+    insert_optional_u64(object, "sizeBytes", rendered.prepared.size);
     object.insert(
         "modifiedAt".into(),
         rendered

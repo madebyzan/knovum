@@ -78,7 +78,7 @@ fn published() -> serde_json::Value {
     json!({
         "kind":"image","title":"Upscaled","fileName":"upscaled.png",
         "assetPath":"/managed/upscaled.png","sourceRevision":"sha256:upscaled",
-        "size":1024,"modifiedAt":3,"intrinsicWidth":2,"intrinsicHeight":2,
+        "sizeBytes":1024,"modifiedAt":3,"intrinsicWidth":2,"intrinsicHeight":2,
         "knowledgeRevision":"r1"
     })
 }

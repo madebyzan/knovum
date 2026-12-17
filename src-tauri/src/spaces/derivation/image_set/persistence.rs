@@ -197,7 +197,7 @@ fn apply_member_content(
         member.path.to_string_lossy().into_owned().into(),
     );
     object.insert("sourceRevision".into(), member.digest.clone().into());
-    object.insert("size".into(), (member.size as u64).into());
+    object.insert("sizeBytes".into(), (member.size as u64).into());
     object.insert("modifiedAt".into(), now.into());
     object.insert("intrinsicWidth".into(), member.width.into());
     object.insert("intrinsicHeight".into(), member.height.into());

@@ -44,7 +44,8 @@ pub struct VideoClip {
 #[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TextTrack {
-    pub items: Vec<TextOverlay>,
+    #[serde(alias = "items")]
+    pub overlays: Vec<TextOverlay>,
 }
 
 #[derive(Clone, PartialEq, Deserialize, Serialize, ts_rs::TS)]
@@ -67,7 +68,8 @@ pub struct TextStyle {
     pub family: String,
     pub weight: u16,
     pub italic: bool,
-    pub size: u16,
+    #[serde(alias = "size")]
+    pub font_size_px: u16,
     pub color: String,
     pub align: TextAlign,
     pub decoration: TextDecoration,

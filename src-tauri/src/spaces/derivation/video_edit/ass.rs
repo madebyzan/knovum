@@ -15,11 +15,11 @@ pub(super) fn render(project: &VideoEditProject) -> String {
     let mut output = format!(
         "[Script Info]\nScriptType: v4.00+\nPlayResX: {script_width}\nPlayResY: {SCRIPT_HEIGHT}\nScaledBorderAndShadow: yes\nWrapStyle: 0\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
     );
-    for (index, item) in project.text_track.items.iter().enumerate() {
+    for (index, item) in project.text_track.overlays.iter().enumerate() {
         output.push_str(&style_line(index, item, margin_x));
     }
     output.push_str("\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n");
-    for (index, item) in project.text_track.items.iter().enumerate() {
+    for (index, item) in project.text_track.overlays.iter().enumerate() {
         let x = (item.x * script_width as f64).round() as i64;
         let y = (item.y * SCRIPT_HEIGHT as f64).round() as i64;
         output.push_str(&format!(
@@ -61,7 +61,7 @@ fn style_line(index: usize, item: &TextOverlay, margin_x: u64) -> String {
     format!(
         "Style: Text{index},{family},{size},{primary},{primary},{outline_color},{back_color},{weight},{italic},0,0,100,100,0,0,{border_style},{outline},{shadow},{anchor},{margin_x},{margin_x},0,1\n",
         family = style.family,
-        size = style.size,
+        size = style.font_size_px,
         weight = style.weight,
         italic = i32::from(style.italic),
         anchor = anchor(style.align)
