@@ -25,7 +25,7 @@ it("refreshes the connection state after a failed authorization", async () => {
   };
   mocks.invoke.mockImplementation(async (command: string) => {
     if (command === "plugin:extensions|list_connector_accounts") return [{ ...account }];
-    if (command === "plugin:extensions|connect_connector") {
+    if (command === "plugin:extensions|connect_account") {
       account = { ...account, enabled: false, cleanupPending: true };
       throw new Error("credential-write-failed");
     }

@@ -24,8 +24,11 @@ export async function returnToWorkspace(router: Router): Promise<void> {
   await router.push(path && router.resolve(path).name === "spaces" ? path : "/spaces");
 }
 
-export async function restoreWorkspaceSession(router: Router, enabled = true): Promise<void> {
-  if (!enabled) {
+export async function restoreWorkspaceSession(
+  router: Router,
+  options?: { restorePrevious?: boolean },
+): Promise<void> {
+  if (options?.restorePrevious === false) {
     globalThis.localStorage.removeItem(LAST_ROUTE_KEY);
     return;
   }

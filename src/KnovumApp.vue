@@ -17,7 +17,7 @@ import { registerSpacesRunHost } from "./features/spaces/space-startup";
 import { useSpaceArchiveSettings } from "./features/spaces/use-space-archive-settings";
 import { useSpacesWorkspace } from "./features/spaces/use-spaces-workspace";
 import { useBootstrapStore } from "./foundation/desktop/bootstrap-store";
-import { hostArch as arch, hostPlatform as platform } from "./foundation/desktop/host-platform";
+import { getHostArch as arch, getHostPlatform as platform } from "./foundation/desktop/host-platform";
 import { getErrorMessage } from "./foundation/errors/error-format";
 import { usePreferencesStore } from "./foundation/preferences/preferences-store";
 import {

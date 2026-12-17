@@ -6,7 +6,7 @@ import { getErrorMessage } from "../foundation/errors/error-format";
 import { i18n } from "../foundation/i18n/instance";
 import { linkDestination, parseKnovumNodeHref } from "../shared/contracts/link-destination";
 
-export interface LinkPolicyOptions {
+interface LinkPolicyOptions {
   /** Handles internal `knovum-node://<nodeId>` links in-app instead of dropping clicks. */
   readonly onNodeLink?: ((nodeId: string) => void | Promise<void>) | undefined;
 }

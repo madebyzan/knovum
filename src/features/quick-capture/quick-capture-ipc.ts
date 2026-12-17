@@ -94,7 +94,7 @@ export async function openCapturedNodeInMain(spaceId: string, nodeId?: string): 
   });
 }
 
-export function startPanelDragging(): void {
+export function startQuickCaptureWindowDragging(): void {
   void startCurrentWindowDragging().catch(() => undefined);
 }
 

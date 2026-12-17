@@ -13,7 +13,7 @@ import {
   openCapturedNodeInMain,
   resizeQuickCaptureWindow,
   resolveEditingMenuCommand,
-  startPanelDragging,
+  startQuickCaptureWindowDragging,
 } from "./quick-capture-ipc";
 import {
   canUndoCaptureReceipt,
@@ -255,6 +255,6 @@ export function useQuickCaptureSession(focusInput: () => void) {
     dismissPanel,
     pauseAutoHide: autoHide.stop,
     resizeWindow: resizeQuickCaptureWindow,
-    startDragging: startPanelDragging,
+    startDragging: startQuickCaptureWindowDragging,
   };
 }

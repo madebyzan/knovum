@@ -3,7 +3,7 @@ import {
   setCurrentWindowTheme,
   type DesktopWindowTheme,
 } from "../../foundation/desktop/current-window";
-import { hostLocale, hostPlatform } from "../../foundation/desktop/host-platform";
+import { getHostLocale, getHostPlatform } from "../../foundation/desktop/host-platform";
 import { createDesktopStore } from "../../foundation/desktop/key-value-store";
 import { ensureLocaleLoaded, i18n, systemLocale, type AppLocale } from "../../foundation/i18n/instance";
 import { decodePreferences, type Preferences } from "../../foundation/preferences/schema/preferences";
@@ -46,7 +46,7 @@ async function readPreferences(): Promise<Preferences> {
 
 async function resolveOsLocaleCached(): Promise<string | null> {
   if (cachedOsLocale === undefined) {
-    cachedOsLocale = await hostLocale().catch(() => null);
+    cachedOsLocale = await getHostLocale().catch(() => null);
   }
   return cachedOsLocale;
 }
@@ -55,7 +55,7 @@ async function resolveOsLocaleCached(): Promise<string | null> {
  * Initializes platform dataset attributes, OS theme listener, and persisted appearance.
  */
 export async function installQuickCaptureAppearance(): Promise<void> {
-  document.documentElement.dataset.platform = hostPlatform();
+  document.documentElement.dataset.platform = getHostPlatform();
   if (!themeListenerBound) {
     themeListenerBound = true;
     void listenCurrentWindowThemeChanged((theme) => {

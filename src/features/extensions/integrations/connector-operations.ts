@@ -26,7 +26,7 @@ export function listConnectorAccounts() {
 }
 /** Connects a service, or renews the authorization of one that is already connected. */
 export function connectConnector(connectorId: string, secretFields: Record<string, string>) {
-  return invokeCommand<ConnectorAccount>("plugin:extensions|connect_connector", {
+  return invokeCommand<ConnectorAccount>("plugin:extensions|connect_account", {
     connectorId,
     secretFields,
   });
@@ -35,7 +35,7 @@ export function cancelConnectorAuthorization(connectorId: string) {
   return invokeCommand<void>("plugin:extensions|cancel_connector_authorization", { connectorId });
 }
 export function disconnectConnector(connectorId: string) {
-  return invokeCommand<void>("plugin:extensions|disconnect_connector", { connectorId });
+  return invokeCommand<void>("plugin:extensions|disconnect_account", { connectorId });
 }
 
 export function configurePluginConnector(
