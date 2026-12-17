@@ -1,7 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
-    "src/features/quick-capture/main.ts",
     "tests/e2e/**/*.e2e.ts",
     "src/foundation/secrets/secret-store.ts",
     "src/**/*.css",

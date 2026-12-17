@@ -38,6 +38,7 @@ const tauriCommands = [
   "plugin:desktop|open_main_window",
   "plugin:desktop|open_quick_capture",
   "plugin:desktop|reset_global_shortcut",
+  "plugin:desktop|resize_quick_capture",
   "plugin:desktop|send_analytics_event",
   "plugin:desktop|set_global_shortcut",
   "plugin:desktop|set_locale",

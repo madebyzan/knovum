@@ -12,14 +12,13 @@ function clipboardSignature(snapshot: SpaceClipboardContent): string {
 
 function buildClipboardImageDraft(snapshot: SpaceClipboardContent): AttachedImageDraft | undefined {
   if (!snapshot.imageDataUrl) return undefined;
-  const draft: AttachedImageDraft = {
+  return {
     base64Data: snapshot.imageDataUrl,
     contentType: "image/png",
     fileName: `clipboard-${Date.now()}.png`,
+    width: typeof snapshot.imageWidth === "number" ? snapshot.imageWidth : undefined,
+    height: typeof snapshot.imageHeight === "number" ? snapshot.imageHeight : undefined,
   };
-  if (typeof snapshot.imageWidth === "number") draft.width = snapshot.imageWidth;
-  if (typeof snapshot.imageHeight === "number") draft.height = snapshot.imageHeight;
-  return draft;
 }
 
 export function useQuickCaptureAttachments(options: {

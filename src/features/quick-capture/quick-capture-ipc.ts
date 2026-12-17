@@ -73,7 +73,9 @@ export async function resizeQuickCaptureWindow(height: number): Promise<void> {
   const rounded = Math.ceil(height);
   if (!Number.isFinite(rounded) || rounded <= 0 || rounded === lastRequestedHeight) return;
   lastRequestedHeight = rounded;
-  await invokeCommand("plugin:desktop|resize_quick_capture", { height: rounded }).catch(() => undefined);
+  await invokeCommand("plugin:desktop|resize_quick_capture", { height: rounded }).catch(
+    () => undefined,
+  );
 }
 
 export function resolveEditingMenuCommand(commandId: string): EditingCommand | undefined {
@@ -84,7 +86,7 @@ export async function executeQuickCaptureEditingCommand(command: EditingCommand)
   await invokeCommand("plugin:desktop|execute_editing_command", { command }).catch(() => undefined);
 }
 
-export async function setQuickCaptureBlurGuard(active: boolean): Promise<void> {
+async function setQuickCaptureBlurGuard(active: boolean): Promise<void> {
   await invokeCommand("plugin:desktop|set_quick_capture_blur_guard", { active });
 }
 
@@ -96,9 +98,7 @@ export async function openCapturedNodeInMain(spaceId: string, nodeId?: string): 
 }
 
 export function startPanelDragging(): void {
-  void getCurrentWindow()
-    .startDragging()
-    .catch(() => undefined);
+  void getCurrentWindow().startDragging().catch(() => undefined);
 }
 
 export function listenQuickCaptureOpened(
@@ -107,7 +107,9 @@ export function listenQuickCaptureOpened(
   return listenEvent(tauriEvents.quickCaptureOpened, handler);
 }
 
-export function listenQuickCaptureMenuCommand(handler: (commandId: string) => void): Promise<() => void> {
+export function listenQuickCaptureMenuCommand(
+  handler: (commandId: string) => void,
+): Promise<() => void> {
   return listenEvent(tauriEvents.commandsRun, handler);
 }
 
