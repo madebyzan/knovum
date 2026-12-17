@@ -66,12 +66,7 @@ function statusForGlobal(id: string) {
           :reset-label="t('settings.shortcuts.reset')"
           :customized-label="t('settings.shortcuts.customized')"
           @edit="
-            openRecorder(
-              cmd.id,
-              cmd.title,
-              shortcutsStore.getEffectiveShortcut(cmd.id, cmd.shortcut),
-              true,
-            )
+            openRecorder(cmd.id, cmd.title, shortcutsStore.getEffectiveShortcut(cmd.id, cmd.shortcut), true)
           "
           @reset="handleReset(cmd.id, true)"
         />

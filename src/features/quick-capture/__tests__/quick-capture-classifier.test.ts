@@ -22,9 +22,7 @@ describe("quick-capture-classifier", () => {
       type: "webpage",
       url: "https://example.com/article",
     });
-    expect(extractPrimaryUrl("Check https://example.com/a?x=1 later")).toBe(
-      "https://example.com/a?x=1",
-    );
+    expect(extractPrimaryUrl("Check https://example.com/a?x=1 later")).toBe("https://example.com/a?x=1");
   });
 
   it("classifies fenced and multi-line code snippets with language detection", () => {
@@ -48,9 +46,9 @@ describe("quick-capture-classifier", () => {
   });
 
   it("prioritizes attached files and images over text classification", () => {
-    expect(
-      detectCaptureKind("caption", undefined, [{ filePath: "/tmp/a.pdf", fileName: "a.pdf" }]),
-    ).toBe("file");
+    expect(detectCaptureKind("caption", undefined, [{ filePath: "/tmp/a.pdf", fileName: "a.pdf" }])).toBe(
+      "file",
+    );
     expect(
       detectCaptureKind(
         "caption",

@@ -16,14 +16,8 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div
-    v-if="image || files.length > 0 || tags.length > 0"
-    class="mt-2 max-h-32 space-y-1.5 overflow-y-auto"
-  >
-    <div
-      v-if="image"
-      class="flex items-center gap-2.5 rounded-md bg-surface-muted p-1.5"
-    >
+  <div v-if="image || files.length > 0 || tags.length > 0" class="mt-2 max-h-32 space-y-1.5 overflow-y-auto">
+    <div v-if="image" class="flex items-center gap-2.5 rounded-md bg-surface-muted p-1.5">
       <img :src="image.base64Data" alt="" class="size-9 rounded-md object-cover" />
       <div class="min-w-0 flex-1">
         <div class="truncate text-caption font-medium text-fg-primary">

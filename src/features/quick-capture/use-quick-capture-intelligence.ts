@@ -86,8 +86,7 @@ export function useQuickCaptureIntelligence(options: {
     const currentSpaceId = options.selectedDestination.value.spaceId;
     return (
       candidates.value.find(
-        (item) =>
-          item.spaceId !== currentSpaceId && !dismissedSpaceIds.value.has(item.spaceId),
+        (item) => item.spaceId !== currentSpaceId && !dismissedSpaceIds.value.has(item.spaceId),
       ) ?? null
     );
   });

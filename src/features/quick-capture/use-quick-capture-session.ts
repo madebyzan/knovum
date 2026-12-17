@@ -29,7 +29,13 @@ const AUTO_HIDE_DELAY_MS = 1650;
 const DESTINATION_FLASH_MS = 560;
 
 function destinationFromInbox(inbox: QuickCaptureDestination): SelectedDestination {
-  return { spaceId: inbox.spaceId, spaceTitle: inbox.title, isInbox: true, sectionId: null, sectionTitle: null };
+  return {
+    spaceId: inbox.spaceId,
+    spaceTitle: inbox.title,
+    isInbox: true,
+    sectionId: null,
+    sectionTitle: null,
+  };
 }
 
 export function useQuickCaptureSession(focusInput: () => void) {
@@ -62,9 +68,13 @@ export function useQuickCaptureSession(focusInput: () => void) {
     selectedDestination,
     destinationPinned,
   });
-  const autoHide = useTimeoutFn(() => void hideQuickCaptureWindow({ restoreFocus: true }), AUTO_HIDE_DELAY_MS, {
-    immediate: false,
-  });
+  const autoHide = useTimeoutFn(
+    () => void hideQuickCaptureWindow({ restoreFocus: true }),
+    AUTO_HIDE_DELAY_MS,
+    {
+      immediate: false,
+    },
+  );
   const clearDestFlash = useTimeoutFn(() => (destinationHighlighted.value = false), DESTINATION_FLASH_MS, {
     immediate: false,
   });
@@ -73,9 +83,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
   const detectedKind = computed(() =>
     detectCaptureKind(inputText.value, attachments.attachedImage.value, attachments.attachedFiles.value),
   );
-  const hasClipboardWhisper = computed(
-    () => receipt.value === null && attachments.hasClipboardWhisper.value,
-  );
+  const hasClipboardWhisper = computed(() => receipt.value === null && attachments.hasClipboardWhisper.value);
   const canSubmit = computed(() => !saving.value && attachments.hasComposerContent.value);
 
   watch(inputText, (value, prevValue) => {
@@ -144,9 +152,17 @@ export function useQuickCaptureSession(focusInput: () => void) {
   function acceptSuggestion() {
     const suggestion = intelligence.suggestedDestination.value;
     if (!suggestion) return;
-    const isInbox = destinations.value.some((item) => item.spaceId === suggestion.spaceId && item.kind === "inbox");
+    const isInbox = destinations.value.some(
+      (item) => item.spaceId === suggestion.spaceId && item.kind === "inbox",
+    );
     applyDestination(
-      { spaceId: suggestion.spaceId, spaceTitle: suggestion.spaceTitle, isInbox, sectionId: null, sectionTitle: null },
+      {
+        spaceId: suggestion.spaceId,
+        spaceTitle: suggestion.spaceTitle,
+        isInbox,
+        sectionId: null,
+        sectionTitle: null,
+      },
       { pinned: false },
     );
     destinationHighlighted.value = true;

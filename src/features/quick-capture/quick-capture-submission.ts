@@ -77,10 +77,7 @@ export async function executeQuickCaptureSubmission(
       }),
     );
   } else {
-    const content = buildCaptureContent(
-      cleanedText || input.inputText.trim(),
-      input.sourceApp ?? undefined,
-    );
+    const content = buildCaptureContent(cleanedText || input.inputText.trim(), input.sourceApp ?? undefined);
     outcomes.push(
       await captureQuickContent({
         spaceId,
@@ -103,9 +100,7 @@ export async function executeQuickCaptureSubmission(
 
 export function canUndoCaptureReceipt(receipt: CaptureReceipt): boolean {
   if (receipt.undone) return false;
-  return receipt.outcomes.some(
-    (outcome) => outcome.editRevision !== null && !outcome.alreadyExists,
-  );
+  return receipt.outcomes.some((outcome) => outcome.editRevision !== null && !outcome.alreadyExists);
 }
 
 export async function undoQuickCaptureReceipt(receipt: CaptureReceipt): Promise<void> {

@@ -7,8 +7,8 @@ import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { getProductShortcuts } from "../../../foundation/shortcuts/shortcut-catalog";
 import { useShortcutsStore } from "../../../foundation/shortcuts/shortcut-store";
 import type { CommandCategory } from "../../../shared/contracts/app-command";
-import type { GlobalShortcutAction } from "../../../shared/contracts/generated/core/GlobalShortcutAction";
 import { fuzzySearchThreshold } from "../../../shared/contracts/fuzzy-search-threshold";
+import type { GlobalShortcutAction } from "../../../shared/contracts/generated/core/GlobalShortcutAction";
 
 const CATEGORIES: readonly CommandCategory[] = ["general", "navigation", "canvas", "editing"];
 

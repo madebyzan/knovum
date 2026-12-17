@@ -95,13 +95,9 @@ const suggestionTooltip = computed(() => {
           :key="`suggest:${suggestion.spaceId}`"
           class="flex min-w-0 items-center gap-1.5"
         >
-          <ArrowRight
-            :stroke-width="1.75"
-            class="size-3 shrink-0 text-fg-tertiary/50"
-            aria-hidden="true"
-          />
+          <ArrowRight :stroke-width="1.75" class="size-3 shrink-0 text-fg-tertiary/50" aria-hidden="true" />
           <div
-            class="group inline-flex h-6 min-w-0 max-w-full items-center gap-1 rounded-md bg-surface-accent-subtle/75 pl-2 pr-1 text-caption ring-1 ring-inset ring-stroke-accent/20 transition-colors duration-150 ease-standard hover:bg-surface-accent-subtle hover:ring-stroke-accent/35"
+            class="group inline-flex h-6 max-w-full min-w-0 items-center gap-1 rounded-md bg-surface-accent-subtle/75 pr-1 pl-2 text-caption ring-1 ring-stroke-accent/20 transition-colors duration-150 ease-standard ring-inset hover:bg-surface-accent-subtle hover:ring-stroke-accent/35"
           >
             <button
               type="button"
@@ -118,17 +114,10 @@ const suggestionTooltip = computed(() => {
               <span class="shrink-0 font-medium text-fg-primary">
                 {{ suggestion.spaceTitle }}
               </span>
-              <span
-                v-if="suggestion.reasonTitle"
-                class="truncate text-caption-sm text-fg-tertiary"
-              >
+              <span v-if="suggestion.reasonTitle" class="truncate text-caption-sm text-fg-tertiary">
                 · {{ suggestion.reasonTitle }}
               </span>
-              <kbd
-                class="ml-0.5 shrink-0 font-mono text-[10px] leading-none text-fg-accent/70"
-              >
-                Tab
-              </kbd>
+              <kbd class="ml-0.5 shrink-0 font-mono text-[10px] leading-none text-fg-accent/70"> Tab </kbd>
             </button>
 
             <button
@@ -150,10 +139,7 @@ const suggestionTooltip = computed(() => {
           @mousedown="emit('dragStart')"
         >
           <span class="h-3 w-px shrink-0 bg-stroke-default" aria-hidden="true" />
-          <span
-            class="size-1.5 shrink-0 animate-pulse rounded-full bg-fg-accent/75"
-            aria-hidden="true"
-          />
+          <span class="size-1.5 shrink-0 animate-pulse rounded-full bg-fg-accent/75" aria-hidden="true" />
           <span class="qc-text-shimmer truncate">
             {{ t("quickCapture.intelligence.matching") }}
           </span>
