@@ -18,24 +18,24 @@ const emit = defineEmits<{
 <template>
   <div
     v-if="image || files.length > 0 || tags.length > 0"
-    class="mt-2 max-h-36 space-y-2 overflow-y-auto"
+    class="mt-2 max-h-32 space-y-1.5 overflow-y-auto"
   >
     <div
       v-if="image"
-      class="flex items-center gap-2.5 rounded-lg border border-stroke-default bg-surface-muted p-2"
+      class="flex items-center gap-2.5 rounded-md bg-surface-muted p-1.5"
     >
-      <img :src="image.base64Data" alt="" class="size-11 rounded object-cover" />
+      <img :src="image.base64Data" alt="" class="size-9 rounded-md object-cover" />
       <div class="min-w-0 flex-1">
         <div class="truncate text-caption font-medium text-fg-primary">
           {{ image.fileName }}
         </div>
-        <div v-if="image.width" class="text-[11px] text-fg-tertiary">
+        <div v-if="image.width" class="text-caption-sm text-fg-tertiary">
           {{ image.width }}×{{ image.height }}
         </div>
       </div>
       <button
         type="button"
-        class="rounded p-1 text-fg-tertiary hover:bg-surface-control-hover hover:text-fg-primary"
+        class="rounded-md p-1 text-fg-tertiary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary"
         @click="emit('removeImage')"
       >
         <X class="size-3.5" />
@@ -46,13 +46,13 @@ const emit = defineEmits<{
       <span
         v-for="file in files"
         :key="file.filePath"
-        class="inline-flex max-w-full items-center gap-1.5 rounded-md border border-stroke-default bg-surface-muted px-2 py-1 text-caption text-fg-secondary"
+        class="inline-flex max-w-full items-center gap-1.5 rounded-md bg-surface-muted px-2 py-0.5 text-caption text-fg-secondary"
       >
         <FileText class="size-3 shrink-0 text-fg-tertiary" />
         <span class="truncate">{{ file.fileName }}</span>
         <button
           type="button"
-          class="text-fg-tertiary hover:text-fg-primary"
+          class="text-fg-tertiary transition-colors hover:text-fg-primary"
           @click="emit('removeFile', file.filePath)"
         >
           <X class="size-3" />
@@ -64,9 +64,9 @@ const emit = defineEmits<{
       <span
         v-for="tag in tags"
         :key="tag"
-        class="inline-flex items-center gap-0.5 rounded-md bg-surface-muted px-1.5 py-0.5 text-[11px] font-medium text-fg-secondary"
+        class="inline-flex items-center gap-0.5 rounded-full bg-surface-accent-subtle px-2 py-0.5 text-caption-sm font-medium text-fg-accent"
       >
-        <Hash class="size-2.5 text-fg-tertiary" />
+        <Hash class="size-2.5 opacity-80" />
         {{ tag }}
       </span>
     </div>

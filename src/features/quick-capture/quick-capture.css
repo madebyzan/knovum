@@ -7,22 +7,30 @@
 
 @layer base {
   html,
-  body,
-  #quick-capture-app {
+  body {
     width: 100%;
-    height: 100%;
     min-width: 0;
-    min-height: 0;
+    margin: 0;
     overflow: hidden;
   }
 
+  #quick-capture-app {
+    width: 100%;
+    min-width: 0;
+  }
+
   body {
-    @apply m-0 bg-surface-panel font-sans text-body text-fg-primary;
+    @apply bg-surface-raised font-sans text-body text-fg-primary;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  :root[data-platform="macos"],
+  :root[data-platform="macos"] body {
+    background: transparent;
   }
 
   button,
@@ -58,5 +66,23 @@
   :focus-visible {
     outline: 1px solid var(--color-stroke-focus);
     outline-offset: -2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: var(--color-stroke-default);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-stroke-strong);
   }
 }

@@ -38,6 +38,11 @@ export function useQuickCaptureAttachments(options: {
   const hasClipboardWhisper = computed(() => {
     const snap = clipboardSnapshot.value;
     if (clipboardDismissed.value || !snap) return false;
+    const composerOccupied =
+      options.inputText.value.trim().length > 0 ||
+      attachedImage.value !== undefined ||
+      attachedFiles.value.length > 0;
+    if (composerOccupied) return false;
     return Boolean(snap.text?.trim() || snap.imageDataUrl || snap.files.length > 0);
   });
 

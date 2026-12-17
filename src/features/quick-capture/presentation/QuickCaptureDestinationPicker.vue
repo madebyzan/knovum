@@ -20,6 +20,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   select: [destination: SelectedDestination];
   close: [];
+  dragStart: [];
 }>();
 
 const { t } = useI18n();
@@ -137,49 +138,66 @@ onMounted(() => {
 <template>
   <div
     data-testid="qc-destination-picker"
-    class="absolute left-3 top-11 z-30 w-72 overflow-hidden rounded-xl border border-stroke-default bg-surface-overlay shadow-xl"
-    @mousedown.stop
+    class="flex w-full flex-col bg-surface-raised"
     @keydown="handleKeydown"
   >
-    <div class="flex items-center gap-2 border-b border-stroke-default px-3 py-2">
-      <Search class="size-3.5 shrink-0 text-fg-tertiary" />
+    <div
+      class="flex h-11 shrink-0 items-center gap-2.5 border-b border-stroke-divider px-4"
+      @mousedown.self="emit('dragStart')"
+    >
+      <Search class="size-4 shrink-0 text-fg-tertiary" />
       <input
         ref="searchInputRef"
         v-model="query"
         type="text"
         :placeholder="t('quickCapture.picker.searchPlaceholder')"
-        class="w-full bg-transparent text-caption text-fg-primary outline-none placeholder:text-fg-tertiary"
+        class="min-w-0 flex-1 bg-transparent text-body text-fg-primary outline-none placeholder:text-fg-tertiary"
       />
+      <button
+        type="button"
+        class="rounded-md px-1.5 py-0.5 font-mono text-[10px] text-fg-tertiary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-secondary"
+        @click="emit('close')"
+      >
+        Esc
+      </button>
     </div>
-    <div ref="listRef" class="max-h-56 overflow-y-auto p-1">
+
+    <div ref="listRef" class="max-h-[260px] overflow-y-auto p-1.5">
       <div
         v-if="rows.length === 0"
-        class="px-3 py-4 text-center text-caption text-fg-tertiary"
+        class="px-3 py-6 text-center text-caption text-fg-tertiary"
       >
         {{ t("quickCapture.picker.empty") }}
       </div>
+
       <button
         v-for="(row, index) in rows"
         :key="row.key"
         :data-picker-index="index"
         type="button"
-        class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-caption transition-colors"
+        class="flex h-8 w-full items-center justify-between gap-2 rounded-md px-2.5 text-left text-caption transition-colors duration-150 ease-standard"
         :class="
           index === activeIndex
-            ? 'bg-surface-control-hover text-fg-primary'
-            : 'text-fg-secondary hover:bg-surface-control-hover'
+            ? 'bg-surface-selected text-fg-primary'
+            : 'text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
         "
         @mouseenter="activeIndex = index"
         @click="emit('select', row.destination)"
       >
         <span class="flex min-w-0 items-center gap-2">
-          <Inbox v-if="row.destination.isInbox && !row.destination.sectionId" class="size-3.5 shrink-0 text-fg-tertiary" />
-          <Layers v-else-if="row.destination.sectionId" class="size-3.5 shrink-0 text-fg-tertiary" />
+          <Inbox
+            v-if="row.destination.isInbox && !row.destination.sectionId"
+            class="size-3.5 shrink-0 text-fg-tertiary"
+          />
+          <Layers
+            v-else-if="row.destination.sectionId"
+            class="size-3.5 shrink-0 text-fg-tertiary"
+          />
           <Folder v-else class="size-3.5 shrink-0 text-fg-tertiary" />
           <span class="truncate font-medium">
             {{ row.destination.sectionTitle ?? row.destination.spaceTitle }}
           </span>
-          <span v-if="row.subtitle" class="truncate text-[11px] text-fg-tertiary">
+          <span v-if="row.subtitle" class="truncate text-caption-sm text-fg-tertiary">
             {{ row.subtitle }}
           </span>
         </span>

@@ -14,6 +14,8 @@ import type { QuickFileCaptureRequest } from "../../shared/contracts/generated/s
 import type { QuickImageBytesCaptureRequest } from "../../shared/contracts/generated/spaces/QuickImageBytesCaptureRequest";
 import type { SpaceClipboardContent } from "../../shared/contracts/generated/spaces/SpaceClipboardContent";
 
+let lastRequestedHeight = 0;
+
 export async function readClipboardSnapshot(): Promise<SpaceClipboardContent> {
   return invokeCommand<SpaceClipboardContent>("plugin:spaces|read_space_clipboard_content");
 }
@@ -53,6 +55,15 @@ export async function undoQuickCapture(spaceId: string, expectedEditRevision: nu
 
 export async function hideQuickCaptureWindow(restoreFocus = true): Promise<void> {
   await invokeCommand("plugin:desktop|hide_quick_capture", { restoreFocus });
+}
+
+export async function resizeQuickCaptureWindow(height: number): Promise<void> {
+  const rounded = Math.ceil(height);
+  if (!Number.isFinite(rounded) || rounded <= 0 || rounded === lastRequestedHeight) return;
+  lastRequestedHeight = rounded;
+  await invokeCommand("plugin:desktop|resize_quick_capture", { height: rounded }).catch(
+    () => undefined,
+  );
 }
 
 export async function setQuickCaptureBlurGuard(active: boolean): Promise<void> {

@@ -10,6 +10,7 @@ import {
   listenOsFileDrop,
   listenQuickCaptureOpened,
   openCapturedNodeInMain,
+  resizeQuickCaptureWindow,
   startPanelDragging,
 } from "./quick-capture-ipc";
 import {
@@ -256,6 +257,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
     openInMainWindow,
     dismissPanel,
     pauseAutoHide: autoHide.stop,
+    resizeWindow: resizeQuickCaptureWindow,
     startDragging: startPanelDragging,
   };
 }

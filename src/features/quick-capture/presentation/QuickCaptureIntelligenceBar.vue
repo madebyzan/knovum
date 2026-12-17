@@ -19,11 +19,11 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <div v-if="duplicate || suggestion" class="flex flex-wrap items-center gap-2 px-4 pb-2">
+  <div v-if="duplicate || suggestion" class="flex flex-wrap items-center gap-2 px-4 pb-2.5">
     <div
       v-if="duplicate"
       data-testid="qc-duplicate-banner"
-      class="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-stroke-default bg-surface-warning-subtle px-2.5 py-1.5 text-caption text-fg-warning"
+      class="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-md bg-surface-warning-subtle px-2.5 py-1.5 text-caption text-fg-warning"
     >
       <span class="flex min-w-0 items-center gap-1.5">
         <AlertCircle class="size-3.5 shrink-0" />
@@ -45,14 +45,14 @@ const { t } = useI18n();
       v-if="suggestion && !duplicate"
       type="button"
       data-testid="qc-suggestion-pill"
-      class="flex min-w-0 items-center gap-1.5 rounded-lg border border-stroke-default bg-surface-muted px-2.5 py-1.5 text-caption text-fg-secondary transition-colors hover:border-stroke-default-hover hover:text-fg-primary"
+      class="flex min-w-0 items-center gap-1.5 rounded-md bg-surface-accent-subtle px-2.5 py-1.5 text-caption text-fg-primary transition-colors duration-150 ease-standard hover:bg-surface-control-hover"
       @click="emit('acceptSuggestion')"
     >
       <Sparkles class="size-3.5 shrink-0 text-fg-accent" />
       <span class="truncate">
         {{ t("quickCapture.intelligence.suggestSpace", { space: suggestion.spaceTitle }) }}
       </span>
-      <kbd class="ml-1 rounded border border-stroke-default bg-surface-panel px-1 py-0.5 font-mono text-[10px] text-fg-tertiary">
+      <kbd class="ml-1 rounded-md bg-surface-raised px-1.5 py-0.5 font-mono text-[10px] text-fg-tertiary">
         Tab
       </kbd>
     </button>

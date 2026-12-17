@@ -43,38 +43,41 @@ const summary = computed(() => {
   const isUrl = /^https?:\/\/\S+$/i.test(text);
   return {
     kind: isUrl ? ("url" as const) : ("text" as const),
-    label: text.length > 52 ? `${text.slice(0, 52)}…` : text,
-    previewText: text.slice(0, 280),
+    label: text.length > 56 ? `${text.slice(0, 56)}…` : text,
+    previewText: text.slice(0, 240),
   };
 });
 </script>
 
 <template>
   <div
-    class="relative px-4 pt-2"
+    class="relative px-4 pb-2.5"
     @mouseenter="hovering = true"
     @mouseleave="hovering = false"
   >
     <div
-      class="group flex items-center justify-between gap-2 rounded-lg border border-stroke-default bg-surface-muted px-2.5 py-1.5 text-caption transition-colors hover:border-stroke-default-hover hover:bg-surface-control-hover"
+      class="flex h-8 items-center justify-between gap-2 rounded-md bg-surface-muted px-2.5 text-caption transition-colors duration-150 ease-standard hover:bg-surface-control-hover"
     >
       <button
         type="button"
         data-testid="qc-clipboard-insert"
-        class="flex min-w-0 flex-1 items-center gap-2 text-left text-fg-secondary hover:text-fg-primary"
+        class="flex min-w-0 flex-1 items-center gap-2 text-left text-fg-secondary transition-colors hover:text-fg-primary"
         @click="emit('insert')"
       >
         <ImageIcon v-if="summary.kind === 'image'" class="size-3.5 shrink-0 text-fg-tertiary" />
-        <Link2 v-else-if="summary.kind === 'url'" class="size-3.5 shrink-0 text-fg-tertiary" />
+        <Link2 v-else-if="summary.kind === 'url'" class="size-3.5 shrink-0 text-fg-accent" />
         <FileText v-else-if="summary.kind === 'file'" class="size-3.5 shrink-0 text-fg-tertiary" />
         <Clipboard v-else class="size-3.5 shrink-0 text-fg-tertiary" />
-        <span class="shrink-0 font-medium text-fg-tertiary">{{ t("quickCapture.clipboard.prefix") }}</span>
+        <span class="shrink-0 text-caption-sm text-fg-tertiary">
+          {{ t("quickCapture.clipboard.prefix") }}
+        </span>
         <span class="truncate text-fg-primary">{{ summary.label }}</span>
       </button>
+
       <button
         type="button"
         :aria-label="t('quickCapture.clipboard.dismiss')"
-        class="rounded p-0.5 text-fg-tertiary transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
+        class="rounded-md p-0.5 text-fg-tertiary transition-colors duration-150 ease-standard hover:bg-surface-control hover:text-fg-primary"
         @click.stop="emit('dismiss')"
       >
         <X class="size-3" />
@@ -83,17 +86,17 @@ const summary = computed(() => {
 
     <div
       v-if="hovering"
-      class="pointer-events-none absolute left-4 right-4 top-full z-20 mt-1.5 rounded-lg border border-stroke-default bg-surface-overlay p-2.5 shadow-lg"
+      class="pointer-events-none absolute bottom-full left-4 right-4 z-20 mb-1.5 rounded-panel border border-stroke-default bg-surface-overlay p-2.5 shadow-popover"
     >
       <img
         v-if="snapshot.imageDataUrl"
         :src="snapshot.imageDataUrl"
         alt=""
-        class="max-h-36 w-auto rounded object-contain"
+        class="max-h-28 w-auto rounded-md object-contain"
       />
       <p
         v-else
-        class="line-clamp-4 whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-fg-secondary"
+        class="line-clamp-3 whitespace-pre-wrap break-words font-mono text-caption-sm leading-relaxed text-fg-secondary"
       >
         {{ summary.previewText }}
       </p>

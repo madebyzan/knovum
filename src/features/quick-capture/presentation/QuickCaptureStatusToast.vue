@@ -25,7 +25,7 @@ const savedCountSuffix = computed(() =>
 <template>
   <div
     data-testid="qc-status-toast"
-    class="mx-4 mb-2 flex items-center justify-between gap-3 rounded-lg border border-stroke-default bg-surface-muted px-3 py-2 text-caption"
+    class="mx-4 mb-2.5 flex items-center justify-between gap-3 rounded-md bg-surface-muted px-2.5 py-1.5 text-caption"
     @mouseenter="emit('pauseAutoHide')"
   >
     <span class="flex min-w-0 items-center gap-2 text-fg-primary">
@@ -40,12 +40,12 @@ const savedCountSuffix = computed(() =>
         }}
       </span>
     </span>
-    <span v-if="!receipt.undone" class="flex shrink-0 items-center gap-2">
+    <span v-if="!receipt.undone" class="flex shrink-0 items-center gap-1.5">
       <button
         v-if="undoAvailable"
         type="button"
         data-testid="qc-undo-button"
-        class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-fg-secondary transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
+        class="inline-flex h-6 items-center gap-1 rounded-md px-2 text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary"
         @click="emit('undo')"
       >
         <RotateCcw class="size-3" />
@@ -54,7 +54,7 @@ const savedCountSuffix = computed(() =>
       <button
         type="button"
         data-testid="qc-open-button"
-        class="inline-flex items-center gap-1 rounded bg-surface-panel px-1.5 py-0.5 font-medium text-fg-primary shadow-2xs transition-colors hover:bg-surface-control-hover"
+        class="inline-flex h-6 items-center gap-1 rounded-md bg-surface-raised px-2 font-medium text-fg-primary shadow-control transition-colors duration-150 ease-standard hover:bg-surface-control-hover"
         @click="emit('openInMainWindow')"
       >
         {{ t("quickCapture.actions.openInApp") }}
