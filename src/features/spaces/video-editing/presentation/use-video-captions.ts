@@ -45,7 +45,7 @@ export function useVideoCaptions(editor: VideoEditor) {
       return;
     }
     commit(result.project);
-    const first = result.project.textTrack.items[0];
+    const first = result.project.textTrack.overlays[0];
     if (first) selection.select({ kind: "text", id: first.id }, { reveal: false });
     toast.success(t("spaces.media.videoEditor.captions.fromTranscriptDone", { count: result.count }));
   }
@@ -65,7 +65,7 @@ export function useVideoCaptions(editor: VideoEditor) {
       const result = importSubtitlesIntoProject(current, cues, style);
       if (!result.count) return;
       commit(result.project);
-      const first = result.project.textTrack.items[0];
+      const first = result.project.textTrack.overlays[0];
       if (first) selection.select({ kind: "text", id: first.id }, { reveal: false });
       toast.success(t("spaces.media.videoEditor.captions.importDone", { count: result.count }));
     } catch (error) {
@@ -74,7 +74,7 @@ export function useVideoCaptions(editor: VideoEditor) {
   }
 
   async function exportSubtitles(format: "srt" | "vtt") {
-    const items = project.value?.textTrack.items ?? [];
+    const items = project.value?.textTrack.overlays ?? [];
     if (!items.length) return;
     const sorted = sortBy(items, [(item) => item.startMs, (item) => item.endMs]);
     const cues = sorted.map((item) => ({ startMs: item.startMs, endMs: item.endMs, text: item.text }));

@@ -20,6 +20,6 @@ export function duplicateSelectedItem(
   }
   const next = duplicateTextOverlay(project, selection.id);
   if (next === project) return { project };
-  const added = next.textTrack.items.at(-1);
+  const added = next.textTrack.overlays.at(-1);
   return { project: next, ...(added ? { nextSelection: { kind: "text", id: added.id } } : {}) };
 }
