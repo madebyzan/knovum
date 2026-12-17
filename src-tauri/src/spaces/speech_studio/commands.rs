@@ -20,14 +20,14 @@ fn required(value: &str, field: &str, max: usize) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub async fn list_voice_revisions(
+pub async fn list_revisions(
     app: tauri::AppHandle,
 ) -> Result<Vec<VoiceLibraryRevision>, AppError> {
     Ok(repository::list_voices(db::pool(&app).await?).await?)
 }
 
 #[tauri::command]
-pub async fn create_preset_voice(
+pub async fn create_preset(
     app: tauri::AppHandle,
     request: CreatePresetVoiceRequest,
 ) -> Result<VoiceLibraryRevision, AppError> {

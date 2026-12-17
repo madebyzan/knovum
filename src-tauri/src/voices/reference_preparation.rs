@@ -38,7 +38,7 @@ pub struct PreparedVoiceReference {
 }
 
 #[tauri::command]
-pub async fn prepare_voice_reference(
+pub async fn prepare_reference(
     app: AppHandle,
     request: PrepareVoiceReferenceRequest,
 ) -> Result<PreparedVoiceReference, AppError> {
@@ -145,7 +145,7 @@ async fn prepare_voice_reference_impl(
 }
 
 #[tauri::command]
-pub async fn authorize_voice_reference_source(
+pub async fn authorize_reference_source(
     app: AppHandle,
     source_path: String,
 ) -> Result<String, AppError> {

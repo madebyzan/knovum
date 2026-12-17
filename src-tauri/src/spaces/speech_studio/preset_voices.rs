@@ -25,6 +25,6 @@ pub(crate) fn require(speaker_id: &str, language: &str) -> Result<PresetVoice, S
 }
 
 #[tauri::command]
-pub fn list_preset_voices() -> Vec<PresetVoice> {
+pub fn list_presets() -> Vec<PresetVoice> {
     catalog()
 }

@@ -35,7 +35,7 @@ pub(crate) const MOSS_NANO_MODEL_SPEC_ID: &str = "moss-tts-nano-100m-onnx-bundle
 const PREVIEW_AUDIO_PACKET_BYTES: usize = 128 * 1024;
 
 #[tauri::command]
-pub async fn preview_voice(
+pub async fn preview(
     app: tauri::AppHandle,
     request: PreviewVoiceRequest,
     on_progress: Channel<SpeechGenerationProgress>,
@@ -217,7 +217,7 @@ pub async fn cancel_speech_generation(
 }
 
 #[tauri::command]
-pub async fn discard_voice_preview(app: tauri::AppHandle, path: String) -> Result<(), AppError> {
+pub async fn discard_preview(app: tauri::AppHandle, path: String) -> Result<(), AppError> {
     Ok(crate::foundation::blocking::run(move || publication::discard_preview(&app, &path)).await?)
 }
 

@@ -20,14 +20,14 @@ pub(super) fn validate_name(name: &str) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub async fn list_voice_profiles(
+pub async fn list_profiles(
     app: tauri::AppHandle,
 ) -> Result<Vec<VoiceProfileHistory>, AppError> {
     Ok(repository::list(db::pool(&app).await?).await?)
 }
 
 #[tauri::command]
-pub async fn rename_voice_profile(
+pub async fn rename_profile(
     app: tauri::AppHandle,
     request: RenameVoiceProfileRequest,
 ) -> Result<(), AppError> {
@@ -47,7 +47,7 @@ pub async fn rename_voice_profile(
 }
 
 #[tauri::command]
-pub async fn revise_voice_profile(
+pub async fn revise_profile(
     app: tauri::AppHandle,
     request: ReviseVoiceProfileRequest,
 ) -> Result<(), AppError> {
@@ -102,7 +102,7 @@ async fn revise_voice_profile_impl(
 }
 
 #[tauri::command]
-pub async fn archive_voice_profile(
+pub async fn archive_profile(
     app: tauri::AppHandle,
     request: ArchiveVoiceProfileRequest,
 ) -> Result<(), AppError> {
@@ -117,7 +117,7 @@ pub async fn archive_voice_profile(
 }
 
 #[tauri::command]
-pub async fn unarchive_voice_profile(
+pub async fn unarchive_profile(
     app: tauri::AppHandle,
     request: UnarchiveVoiceProfileRequest,
 ) -> Result<(), AppError> {
@@ -132,7 +132,7 @@ pub async fn unarchive_voice_profile(
 }
 
 #[tauri::command]
-pub async fn delete_voice_profile(
+pub async fn delete_profile(
     app: tauri::AppHandle,
     request: DeleteVoiceProfileRequest,
 ) -> Result<(), AppError> {
