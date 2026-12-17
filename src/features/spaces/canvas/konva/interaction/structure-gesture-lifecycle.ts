@@ -55,20 +55,27 @@ function sameSnapAnchors(
   return a.every((anchor, index) => anchor.x === b[index]!.x && anchor.y === b[index]!.y);
 }
 
+function buildSnapFeedback(
+  guides: readonly CanvasSnapGuide[],
+  anchors: CanvasGestureFeedback["anchors"],
+): CanvasGestureFeedback | undefined {
+  const nextAnchors = anchors?.length ? anchors : undefined;
+  if (guides.length === 0 && !nextAnchors) return undefined;
+  return nextAnchors ? { guides, anchors: nextAnchors } : { guides };
+}
+
 export function resolveNextSnapFeedback(
   current: CanvasGestureFeedback | undefined,
   guides: CanvasGestureFeedback["guides"] | undefined,
   anchors?: CanvasGestureFeedback["anchors"],
 ): { changed: boolean; value: CanvasGestureFeedback | undefined } {
   if (guides === undefined) return { changed: false, value: current };
-  const nextAnchors = anchors?.length ? anchors : undefined;
-  if (guides.length === 0 && !nextAnchors) {
-    return { changed: current !== undefined, value: undefined };
-  }
-  if (sameSnapGuides(current?.guides, guides) && sameSnapAnchors(current?.anchors, nextAnchors)) {
+  const next = buildSnapFeedback(guides, anchors);
+  if (!next) return { changed: current !== undefined, value: undefined };
+  if (sameSnapGuides(current?.guides, next.guides) && sameSnapAnchors(current?.anchors, next.anchors)) {
     return { changed: false, value: current };
   }
-  return { changed: true, value: nextAnchors ? { guides, anchors: nextAnchors } : { guides } };
+  return { changed: true, value: next };
 }
 
 function settleResizingSafely(
