@@ -12,7 +12,7 @@ import {
 } from "../../../canvas/host/presentation/selection/node-action-label";
 import SpaceCanvasMenuTrigger from "../../../canvas/host/presentation/SpaceCanvasMenuTrigger.vue";
 import type { CreationIntentDecisions, CreationIntentId } from "../../catalog/creation-intent-definitions";
-import SpaceDerivationMenuItems from "../SpaceDerivationMenuItems.vue";
+import SpaceDerivationMenuOptions from "../SpaceDerivationMenuOptions.vue";
 import { hasVisibleCreationActions } from "../visible-derivation-actions";
 import SpaceCanvasCreateIcon from "./SpaceCanvasCreateIcon.vue";
 
@@ -41,7 +41,7 @@ const hasActions = computed(() => hasVisibleCreationActions(props.derivations));
     </DropdownMenuSubTrigger>
     <DropdownMenuPortal>
       <DropdownMenuSubContent :side-offset="4" :align-offset="-4" :class="SUBMENU_CONTENT_CLASSES">
-        <SpaceDerivationMenuItems :derivations="derivations" @invoke="emit('invoke', $event)" />
+        <SpaceDerivationMenuOptions :derivations="derivations" @invoke="emit('invoke', $event)" />
       </DropdownMenuSubContent>
     </DropdownMenuPortal>
   </DropdownMenuSub>
@@ -54,6 +54,6 @@ const hasActions = computed(() => hasVisibleCreationActions(props.derivations));
         }}</span>
       </SpaceCanvasMenuTrigger>
     </template>
-    <SpaceDerivationMenuItems :derivations="derivations" @invoke="emit('invoke', $event)" />
+    <SpaceDerivationMenuOptions :derivations="derivations" @invoke="emit('invoke', $event)" />
   </UiDropdownMenu>
 </template>

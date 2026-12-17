@@ -8,7 +8,7 @@ import {
   formatImagePlainCaption,
   isEditorialLayout,
   isRichCaptionLayout,
-  parseImageCardCaption,
+  parseImageGroupCaption,
   type ImageGroupLayout,
 } from "../../../../shared/rich-content/image-group-layout";
 
@@ -31,7 +31,7 @@ const descRef = useTemplateRef<HTMLTextAreaElement>("descRef");
 
 const isRich = computed(() => isRichCaptionLayout(props.layout));
 const isEditorial = computed(() => isEditorialLayout(props.layout));
-const parsed = computed(() => parseImageCardCaption(props.caption));
+const parsed = computed(() => parseImageGroupCaption(props.caption));
 const plain = computed(() => formatImagePlainCaption(props.caption));
 
 const focused = shallowRef(false);

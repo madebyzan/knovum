@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, shallowRef } from "vue";
 
 import type { AiReadiness } from "../../../../../foundation/ai/ai-readiness";
-import type { isFileDropInside, listenForFileDrops } from "../../../../../foundation/desktop/file-drop";
+import type { isFileDropInside, listenFileDrops } from "../../../../../foundation/desktop/file-drop";
 import type { TaskTarget } from "../../../../../shared/contracts/generated/ai/TaskTarget";
 import SpaceConversationComposer from "../SpaceConversationComposer.vue";
 
@@ -16,7 +16,7 @@ vi.mock("../../../../../foundation/ai/use-ai-readiness", () => ({
   useAiReadiness: () => shallowRef(readinessState.value),
 }));
 vi.mock("../../../../../foundation/desktop/file-drop", () => ({
-  listenForFileDrops: vi.fn<typeof listenForFileDrops>(async () => () => {}),
+  listenFileDrops: vi.fn<typeof listenFileDrops>(async () => () => {}),
   isFileDropInside: vi.fn<typeof isFileDropInside>(() => false),
 }));
 

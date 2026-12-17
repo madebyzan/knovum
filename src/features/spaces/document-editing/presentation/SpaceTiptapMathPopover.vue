@@ -87,7 +87,7 @@ watch(latex, async (nextValue) => {
   if (!current || committed) return;
   const pos = resolveMathNodePos(props.editor, current);
   if (pos === null) return;
-  applyMathNodeMarkup(props.editor, pos, nextValue, false);
+  applyMathNodeMarkup(props.editor, pos, nextValue, { recordHistory: false });
   await nextTick();
   position.value = measureMathPopoverPosition(props.editor, current);
 });

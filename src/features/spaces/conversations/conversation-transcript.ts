@@ -56,7 +56,7 @@ export function recordLiveUpdate(transcript: LiveTranscript, update: Conversatio
       return last?.kind === "text" && last.text.trim() ? [...settled, { kind: "text", text: "" }] : settled;
     }
     case "tool_started":
-      return appendTool(finishPendingThinking(transcript), update.tool_call_id);
+      return appendTool(finishPendingThinking(transcript), update.toolCallId);
     case "finished":
       return finishPendingThinking(transcript);
   }

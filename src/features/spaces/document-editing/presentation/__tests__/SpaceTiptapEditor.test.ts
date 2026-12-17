@@ -42,7 +42,7 @@ vi.mock("../../tiptap-text-statistics", () => ({
 }));
 vi.mock("../../../../../foundation/desktop/file-drop", () => ({
   isFileDropInside: () => false,
-  listenForFileDrops: vi.fn<() => Promise<() => void>>(() => Promise.resolve(() => {})),
+  listenFileDrops: vi.fn<() => Promise<() => void>>(() => Promise.resolve(() => {})),
 }));
 vi.mock("../../tiptap-extensions", async (importOriginal) => {
   const actual = await importOriginal<typeof TiptapExtensions>();

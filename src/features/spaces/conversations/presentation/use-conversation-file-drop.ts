@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 import { toast } from "vue-sonner";
 
-import { isFileDropInside, listenForFileDrops } from "../../../../foundation/desktop/file-drop";
+import { isFileDropInside, listenFileDrops } from "../../../../foundation/desktop/file-drop";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { createAsyncDisposer } from "../../../../foundation/lifecycle/async-disposer";
 
@@ -24,7 +24,7 @@ export function useConversationFileDrop(
   onMounted(() => {
     void listener
       .attach(
-        listenForFileDrops({
+        listenFileDrops({
           hover(active, position) {
             hovering.value = active && !options.blocked() && isFileDropInside(toValue(zone), position);
           },
