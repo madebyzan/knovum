@@ -1,5 +1,3 @@
-import { Channel } from "@tauri-apps/api/core";
-
 import type { ArchiveVoiceProfileRequest } from "../../shared/contracts/generated/spaces/ArchiveVoiceProfileRequest";
 import type { CreatePresetVoiceRequest } from "../../shared/contracts/generated/spaces/CreatePresetVoiceRequest";
 import type { DeleteVoiceProfileRequest } from "../../shared/contracts/generated/spaces/DeleteVoiceProfileRequest";
@@ -13,6 +11,7 @@ import type { SpeechPreviewAudioChunk } from "../../shared/contracts/generated/s
 import type { UnarchiveVoiceProfileRequest } from "../../shared/contracts/generated/spaces/UnarchiveVoiceProfileRequest";
 import type { VoiceLibraryRevision } from "../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import type { VoiceProfileHistory } from "../../shared/contracts/generated/spaces/VoiceProfileHistory";
+import { createIpcChannel } from "../ipc/channel";
 import { invokeCommand } from "../ipc/invoke-command";
 
 export function listVoiceRevisions() {
@@ -43,25 +42,15 @@ export function deleteVoiceProfile(request: DeleteVoiceProfileRequest) {
   return invokeCommand<void>("plugin:voices|delete_voice_profile", { request });
 }
 
-function progressChannel(progress: (value: SpeechGenerationProgress) => void) {
-  const channel = new Channel<SpeechGenerationProgress>();
-  // oxlint-disable-next-line unicorn/prefer-add-event-listener -- Tauri Channels use onmessage.
-  channel.onmessage = progress;
-  return channel;
-}
-
 export function previewVoice(
   request: PreviewVoiceRequest,
   progress: (value: SpeechGenerationProgress) => void,
   audioChunk: (value: SpeechPreviewAudioChunk) => void,
 ) {
-  const onAudioChunk = new Channel<SpeechPreviewAudioChunk>();
-  // oxlint-disable-next-line unicorn/prefer-add-event-listener -- Tauri Channels use onmessage.
-  onAudioChunk.onmessage = audioChunk;
   return invokeCommand<SpeechAudioOutput>("plugin:voices|preview_voice", {
     request,
-    onProgress: progressChannel(progress),
-    onAudioChunk,
+    onProgress: createIpcChannel<SpeechGenerationProgress>(progress),
+    onAudioChunk: createIpcChannel<SpeechPreviewAudioChunk>(audioChunk),
   });
 }
 

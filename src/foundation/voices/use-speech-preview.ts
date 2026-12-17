@@ -1,11 +1,11 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
-import { error as logError } from "@tauri-apps/plugin-log";
 import { readonly, shallowRef } from "vue";
 
 import type { SpeechAudioOutput } from "../../shared/contracts/generated/spaces/SpeechAudioOutput";
 import type { SpeechGenerationProgress } from "../../shared/contracts/generated/spaces/SpeechGenerationProgress";
 import type { SpeechPreviewAudioChunk } from "../../shared/contracts/generated/spaces/SpeechPreviewAudioChunk";
 import type { VoicePreviewSource } from "../../shared/contracts/generated/spaces/VoicePreviewSource";
+import { toDesktopAssetUrl } from "../desktop/asset-url";
+import { logDesktopError } from "../desktop/logger";
 import { decodeAppError } from "../errors/app-error";
 import { formatErrorDiagnostic, getErrorMessage } from "../errors/error-format";
 import { PreviewAudioQueue } from "./preview-audio-queue";
@@ -45,7 +45,7 @@ export function useSpeechPreview() {
       if (reportFailure && expectedEpoch === errorEpoch && !error.value) {
         error.value = getErrorMessage(cause);
       } else {
-        void logError(`Speech preview cleanup failed: ${formatErrorDiagnostic(cause)}`);
+        void logDesktopError(`Speech preview cleanup failed: ${formatErrorDiagnostic(cause)}`);
       }
     });
   }
@@ -63,7 +63,7 @@ export function useSpeechPreview() {
     const active = jobId.value;
     if (active)
       void cancelSpeechGeneration(active).catch((cause) => {
-        void logError(`Speech preview reset cancellation failed: ${formatErrorDiagnostic(cause)}`);
+        void logDesktopError(`Speech preview reset cancellation failed: ${formatErrorDiagnostic(cause)}`);
       });
     jobId.value = undefined;
     error.value = undefined;
@@ -86,7 +86,9 @@ export function useSpeechPreview() {
       void cancelSpeechGeneration(job).catch((cancelCause) => {
         if (expectedEpoch === errorEpoch && !error.value) error.value = getErrorMessage(cancelCause);
         else
-          void logError(`Speech preview failure cancellation failed: ${formatErrorDiagnostic(cancelCause)}`);
+          void logDesktopError(
+            `Speech preview failure cancellation failed: ${formatErrorDiagnostic(cancelCause)}`,
+          );
       });
     }
   }
@@ -100,7 +102,7 @@ export function useSpeechPreview() {
       discard(output.path, false);
       return;
     }
-    preview.value = { ...output, source: convertFileSrc(output.path) };
+    preview.value = { ...output, source: toDesktopAssetUrl(output.path) };
     if (previousPath) discard(previousPath);
     error.value = undefined;
   }
@@ -152,7 +154,7 @@ export function useSpeechPreview() {
     await cancelSpeechGeneration(active).catch((cause) => {
       if (jobId.value === active && epoch === errorEpoch && !error.value)
         error.value = getErrorMessage(cause);
-      else void logError(`Speech preview cancellation failed: ${formatErrorDiagnostic(cause)}`);
+      else void logDesktopError(`Speech preview cancellation failed: ${formatErrorDiagnostic(cause)}`);
     });
   }
 

@@ -1,5 +1,3 @@
-import { error as logError } from "@tauri-apps/plugin-log";
-import { LazyStore } from "@tauri-apps/plugin-store";
 import { isNil } from "es-toolkit";
 import pLimit from "p-limit";
 import { defineStore } from "pinia";
@@ -8,6 +6,8 @@ import { z } from "zod";
 
 import type { GlobalShortcutAction } from "../../shared/contracts/generated/core/GlobalShortcutAction";
 import type { GlobalShortcutStatus } from "../../shared/contracts/generated/core/GlobalShortcutStatus";
+import { createDesktopStore } from "../desktop/key-value-store";
+import { logDesktopError } from "../desktop/logger";
 import { formatErrorDiagnostic } from "../errors/error-format";
 import { invokeCommand } from "../ipc/invoke-command";
 import { shortcutSettingsSchema, type ShortcutSettings } from "./schema/shortcut-settings";
@@ -17,7 +17,7 @@ const SETTINGS_FILE = "settings.json";
 const SETTING_KEY = "shortcuts";
 const SETTINGS_SCHEMA_VERSION = 1;
 const GLOBAL_ACTIONS: readonly GlobalShortcutAction[] = ["dictation", "quick-capture"];
-const settingsStore = new LazyStore(SETTINGS_FILE, { autoSave: false });
+const settingsStore = createDesktopStore(SETTINGS_FILE, { autoSave: false });
 const serialize = pLimit(1);
 
 function decodeShortcutSettings(raw: unknown): ShortcutSettings {
@@ -46,7 +46,7 @@ export const useShortcutsStore = defineStore("shortcuts", () => {
           Object.assign(customShortcuts, decoded.custom);
         }
       } catch (error) {
-        void logError(`Failed to load shortcut preferences: ${formatErrorDiagnostic(error)}`);
+        void logDesktopError(`Failed to load shortcut preferences: ${formatErrorDiagnostic(error)}`);
       }
       try {
         const statuses = await invokeCommand<GlobalShortcutStatus[]>("plugin:desktop|list_global_shortcuts");
@@ -67,7 +67,7 @@ export const useShortcutsStore = defineStore("shortcuts", () => {
         );
         for (const status of synced) applyGlobalStatus(status);
       } catch (error) {
-        void logError(`Failed to sync global shortcuts: ${formatErrorDiagnostic(error)}`);
+        void logDesktopError(`Failed to sync global shortcuts: ${formatErrorDiagnostic(error)}`);
       }
       loaded = true;
     });

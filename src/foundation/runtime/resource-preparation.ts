@@ -1,9 +1,9 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import type { Pinia } from "pinia";
 
 import type { ResourcePreparationProgress } from "../../shared/contracts/generated/ai/ResourcePreparationProgress";
 import type { ResourcePreparationSnapshot } from "../../shared/contracts/generated/ai/ResourcePreparationSnapshot";
 import type { ResourcePreparationTarget } from "../../shared/contracts/generated/ai/ResourcePreparationTarget";
+import { logDesktopError } from "../desktop/logger";
 import { createAppError, decodeAppError } from "../errors/app-error";
 import { formatErrorDiagnostic, getErrorMessage } from "../errors/error-format";
 import { useTaskStore } from "../tasks/task-store";
@@ -113,7 +113,7 @@ async function invalidateResourceProjection(jobId: string): Promise<void> {
     await invalidateLocalResources();
   } catch (error) {
     await Promise.resolve(
-      logError(`Unable to refresh local resources after ${jobId}: ${formatErrorDiagnostic(error)}`),
+      logDesktopError(`Unable to refresh local resources after ${jobId}: ${formatErrorDiagnostic(error)}`),
     ).catch(() => undefined);
   }
 }

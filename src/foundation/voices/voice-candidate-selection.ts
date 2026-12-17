@@ -1,7 +1,6 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
-
 import type { VoiceCandidate } from "../../shared/contracts/generated/spaces/VoiceCandidate";
 import type { VoiceLibraryRevision } from "../../shared/contracts/generated/spaces/VoiceLibraryRevision";
+import { toDesktopAssetUrl } from "../desktop/asset-url";
 import {
   createCandidateVoice,
   discardVoiceCandidate,
@@ -11,7 +10,7 @@ import {
 export type PlayableVoiceCandidate = VoiceCandidate & { source: string };
 
 export function presentVoiceCandidate(candidate: VoiceCandidate): PlayableVoiceCandidate {
-  return { ...candidate, source: convertFileSrc(candidate.audio.path) };
+  return { ...candidate, source: toDesktopAssetUrl(candidate.audio.path) };
 }
 
 export async function auditionVoiceCandidate(candidate: VoiceCandidate) {

@@ -1,11 +1,10 @@
-import { Channel } from "@tauri-apps/api/core";
-
 import type { LocalModelAvailability } from "../../shared/contracts/generated/ai/LocalModelAvailability";
 import type { LocalModelId } from "../../shared/contracts/generated/ai/LocalModelId";
 import type { LocalResourcesStatus } from "../../shared/contracts/generated/ai/LocalResourcesStatus";
 import type { ResourcePreparationProgress } from "../../shared/contracts/generated/ai/ResourcePreparationProgress";
 import type { ResourcePreparationSnapshot } from "../../shared/contracts/generated/ai/ResourcePreparationSnapshot";
 import type { ResourcePreparationTarget } from "../../shared/contracts/generated/ai/ResourcePreparationTarget";
+import { createIpcChannel } from "../ipc/channel";
 import { invokeCommand } from "../ipc/invoke-command";
 
 export function getLocalResourcesStatus(): Promise<LocalResourcesStatus> {
@@ -20,10 +19,7 @@ interface ResourcePreparationInput {
 }
 
 export function prepareResources({ target, jobId, title, onProgress }: ResourcePreparationInput) {
-  const channel = new Channel<ResourcePreparationProgress>();
-  // Tauri Channel exposes one IPC receiver rather than a DOM EventTarget.
-  // oxlint-disable-next-line unicorn/prefer-add-event-listener
-  channel.onmessage = onProgress;
+  const channel = createIpcChannel<ResourcePreparationProgress>(onProgress);
   return invokeCommand<void>("plugin:local-resources|prepare_resources", {
     target,
     jobId,

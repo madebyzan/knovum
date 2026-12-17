@@ -1,13 +1,12 @@
-import type { UnlistenFn } from "@tauri-apps/api/event";
-import { error as logError } from "@tauri-apps/plugin-log";
 import { defineStore } from "pinia";
 import { computed, onScopeDispose, shallowRef } from "vue";
 
 import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
 import type { UpdateSnapshot } from "../../shared/contracts/generated/core/UpdateSnapshot";
+import { logDesktopError } from "../desktop/logger";
 import { formatErrorDiagnostic } from "../errors/error-format";
 import { invokeCommand } from "../ipc/invoke-command";
-import { listenEvent } from "../ipc/listen-event";
+import { listenEvent, type UnlistenFn } from "../ipc/listen-event";
 import { runApplicationTransition } from "../lifecycle/application-transition";
 import { flushWindowCloseCommits } from "../lifecycle/window-close-coordinator";
 import { useTaskStore } from "../tasks/task-store";
@@ -46,7 +45,7 @@ export const useUpdateStore = defineStore("application-update", () => {
       try {
         accept(payload);
       } catch (error) {
-        void logError(`Invalid updater event: ${formatErrorDiagnostic(error)}`);
+        void logDesktopError(`Invalid updater event: ${formatErrorDiagnostic(error)}`);
       }
     });
     try {
