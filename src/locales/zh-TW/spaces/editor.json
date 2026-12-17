@@ -12,10 +12,6 @@
     "title": "Markdown 標題",
     "empty": "空 Markdown"
   },
-  "loading": {
-    "message": "正在準備編輯器…",
-    "hint": "大型文件需要一些時間才能開啟。"
-  },
   "placeholder": "開始寫作…",
   "tabs": {
     "missing": "此資源已無法使用。草稿已保留，請明確捨棄草稿後關閉。",

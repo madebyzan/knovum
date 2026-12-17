@@ -8,30 +8,44 @@ import { versionedMediaSource } from "../../../../../foundation/media/media-elem
 import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
 import type { ProjectedSection } from "../../core/document/structure-scene";
 
-const props = defineProps<{ section: ProjectedSection; path: string }>();
+const props = defineProps<{
+  section: ProjectedSection;
+  path: string;
+}>();
 const emit = defineEmits<{ error: [error: Error] }>();
 const { t } = useI18n();
 const { state: image } = useImage(() => ({ src: versionedMediaSource(props.path)! }), {
   onError: () => emit("error", new Error(t("spaces.canvas.sections.backgroundFailed"))),
 });
+function buildPatternFill(
+  source: HTMLImageElement,
+  style: "cover" | "ratio" | "repeat",
+  width: number,
+  height: number,
+) {
+  const scale = patternScale(style, width / source.naturalWidth, height / source.naturalHeight);
+  const repeating = style === "repeat";
+  return {
+    fillPatternImage: source,
+    fillPatternScale: { x: scale, y: scale },
+    fillPatternX: repeating ? 0 : (width - source.naturalWidth * scale) / 2,
+    fillPatternY: repeating ? 0 : (height - source.naturalHeight * scale) / 2,
+    fillPatternRepeat: repeating ? "repeat" : "no-repeat",
+  };
+}
+
 const config = computed(() => {
-  const width = props.section.layout.size.width;
-  const height = props.section.layout.size.height;
-  const style = props.section.layout.appearance?.backgroundStyle ?? "cover";
   const source = image.value;
   if (!source) return undefined;
-  const scale = patternScale(style, width / source.naturalWidth, height / source.naturalHeight);
+  const { width, height } = props.section.layout.size;
+  const style = props.section.layout.appearance?.backgroundStyle ?? "cover";
+  const collapsed = props.section.layout.collapsed && !props.section.temporarilyExpanded;
   return {
     x: props.section.bounds.left,
     y: props.section.bounds.top,
     width,
-    height:
-      props.section.layout.collapsed && !props.section.temporarilyExpanded ? SECTION_HEADER_HEIGHT : height,
-    fillPatternImage: source,
-    fillPatternScale: { x: scale, y: scale },
-    fillPatternX: style === "repeat" ? 0 : (width - source.naturalWidth * scale) / 2,
-    fillPatternY: style === "repeat" ? 0 : (height - source.naturalHeight * scale) / 2,
-    fillPatternRepeat: style === "repeat" ? "repeat" : "no-repeat",
+    height: collapsed ? SECTION_HEADER_HEIGHT : height,
+    ...buildPatternFill(source, style, width, height),
     opacity: 0.26,
     cornerRadius: 12,
     listening: false,

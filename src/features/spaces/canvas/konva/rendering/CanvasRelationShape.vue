@@ -69,6 +69,14 @@ function setHovered(next: boolean, event?: Konva.KonvaEventObject<PointerEvent>)
   }
 }
 
+function handlePointerEnter(event: Konva.KonvaEventObject<PointerEvent>) {
+  setHovered(true, event);
+}
+
+function handlePointerLeave(event: Konva.KonvaEventObject<PointerEvent>) {
+  setHovered(false, event);
+}
+
 onScopeDispose(() => {
   if (hovered.value && stageContainer) stageContainer.style.cursor = "";
 });
@@ -82,6 +90,8 @@ function select(event: Konva.KonvaEventObject<PointerEvent>) {
 <template>
   <KonvaArrow
     :config="{
+      name: 'canvas-relation-arrow',
+      relationId: sourceRelation.id,
       points: relation.points,
       relationIds,
       bezier: true,
@@ -96,14 +106,16 @@ function select(event: Konva.KonvaEventObject<PointerEvent>) {
       pointerAtEnding: canvasRelationArrowheads(relation).target,
       hitStrokeWidth: metrics.hitStrokeWidth,
       opacity: hovered ? 1 : opacity,
-      onPointerenter: (event: Konva.KonvaEventObject<PointerEvent>) => setHovered(true, event),
-      onPointerleave: (event: Konva.KonvaEventObject<PointerEvent>) => setHovered(false, event),
+      onPointerenter: handlePointerEnter,
+      onPointerleave: handlePointerLeave,
       onPointerdown: select,
     }"
   />
   <KonvaGroup
     v-if="labelVisible"
     :config="{
+      name: 'canvas-relation-label',
+      relationId: sourceRelation.id,
       ...relation.midpoint,
       opacity: hovered ? 1 : opacity,
       listening: false,

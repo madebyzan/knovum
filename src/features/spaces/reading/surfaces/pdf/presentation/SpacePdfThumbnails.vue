@@ -3,14 +3,20 @@ import { onBeforeUnmount, watch } from "vue";
 
 import type { PdfReaderSession } from "../pdf-editor-params";
 
-const MAX_CONCURRENT_RENDERS = 2;
+/** Serialize thumbnail renders (1 at a time) at 144 CSS px so sidebar thumbs never contend with main pages. */
+const MAX_CONCURRENT_RENDERS = 1;
+const THUMBNAIL_RENDER_WIDTH_PX = 144;
 
-const props = defineProps<{
-  session?: PdfReaderSession | undefined;
-  pageCount: number;
-  currentPage: number;
-  highlightedPages: ReadonlySet<number>;
-}>();
+const props = withDefaults(
+  defineProps<{
+    active?: boolean;
+    session?: PdfReaderSession | undefined;
+    pageCount: number;
+    currentPage: number;
+    highlightedPages: ReadonlySet<number>;
+  }>(),
+  { active: true },
+);
 
 const emit = defineEmits<{ select: [page: number] }>();
 
@@ -18,31 +24,61 @@ const canvases = new Map<number, HTMLCanvasElement>();
 const visiblePages = new Set<number>();
 const rendered = new Set<number>();
 const inFlight = new Set<number>();
+const failed = new Set<number>();
 let observer: IntersectionObserver | undefined;
+let activeAbort: AbortController | undefined;
 let generation = 0;
+
+function abortActiveRenders() {
+  activeAbort?.abort();
+  activeAbort = undefined;
+  inFlight.clear();
+}
+
+function ensureActiveAbort(): AbortSignal {
+  if (!activeAbort || activeAbort.signal.aborted) {
+    activeAbort = new AbortController();
+  }
+  return activeAbort.signal;
+}
+
+function startThumbnailRender(
+  session: PdfReaderSession,
+  page: number,
+  canvas: HTMLCanvasElement,
+  signal: AbortSignal,
+) {
+  const token = generation;
+  inFlight.add(page);
+  void session
+    .renderThumbnail(page, canvas, THUMBNAIL_RENDER_WIDTH_PX, signal)
+    .then((completed) => {
+      if (token !== generation) return undefined;
+      if (completed) rendered.add(page);
+      else if (!signal.aborted) failed.add(page);
+      return undefined;
+    })
+    .catch(() => {
+      if (token === generation && !signal.aborted) failed.add(page);
+      return undefined;
+    })
+    .finally(() => {
+      if (token !== generation) return;
+      inFlight.delete(page);
+      if (props.active) drainRenderQueue();
+    });
+}
 
 function drainRenderQueue() {
   const session = props.session;
-  if (!session) return;
+  if (!session || !props.active) return;
+  const signal = ensureActiveAbort();
   for (const page of visiblePages) {
     if (inFlight.size >= MAX_CONCURRENT_RENDERS) return;
-    if (rendered.has(page) || inFlight.has(page)) continue;
+    if (rendered.has(page) || inFlight.has(page) || failed.has(page)) continue;
     const canvas = canvases.get(page);
     if (!canvas) continue;
-    const token = generation;
-    inFlight.add(page);
-    void session
-      .renderThumbnail(page, canvas, 240)
-      .then(() => {
-        if (token === generation) rendered.add(page);
-        return undefined;
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        if (token !== generation) return;
-        inFlight.delete(page);
-        drainRenderQueue();
-      });
+    startThumbnailRender(session, page, canvas, signal);
   }
 }
 
@@ -56,10 +92,24 @@ function ensureObserver() {
         if (entry.isIntersecting) visiblePages.add(page);
         else visiblePages.delete(page);
       }
-      drainRenderQueue();
+      if (props.active) drainRenderQueue();
     },
     { rootMargin: "180px" },
   );
+}
+
+function pauseObserver() {
+  observer?.disconnect();
+  observer = undefined;
+}
+
+function resumeObserver() {
+  if (!props.active || !props.session) return;
+  ensureObserver();
+  for (const canvas of canvases.values()) {
+    observer?.observe(canvas);
+  }
+  drainRenderQueue();
 }
 
 function registerCanvas(page: number, el: unknown) {
@@ -67,8 +117,10 @@ function registerCanvas(page: number, el: unknown) {
   if (prev && observer) observer.unobserve(prev);
   if (el instanceof HTMLCanvasElement) {
     canvases.set(page, el);
-    ensureObserver();
-    observer?.observe(el);
+    if (props.active) {
+      ensureObserver();
+      observer?.observe(el);
+    }
   } else {
     canvases.delete(page);
     visiblePages.delete(page);
@@ -76,24 +128,36 @@ function registerCanvas(page: number, el: unknown) {
 }
 
 watch(
+  () => props.active,
+  (active) => {
+    if (!active) {
+      generation += 1;
+      abortActiveRenders();
+      pauseObserver();
+      return;
+    }
+    resumeObserver();
+  },
+  { flush: "sync" },
+);
+
+watch(
   () => props.session,
   () => {
     generation += 1;
     rendered.clear();
-    inFlight.clear();
-    if (!props.session) return;
-    ensureObserver();
-    for (const canvas of canvases.values()) {
-      observer?.unobserve(canvas);
-      observer?.observe(canvas);
-    }
+    failed.clear();
+    abortActiveRenders();
+    pauseObserver();
+    if (!props.session || !props.active) return;
+    resumeObserver();
   },
 );
 
 onBeforeUnmount(() => {
   generation += 1;
-  observer?.disconnect();
-  observer = undefined;
+  abortActiveRenders();
+  pauseObserver();
   for (const canvas of canvases.values()) {
     canvas.width = 0;
     canvas.height = 0;
@@ -101,7 +165,7 @@ onBeforeUnmount(() => {
   canvases.clear();
   visiblePages.clear();
   rendered.clear();
-  inFlight.clear();
+  failed.clear();
 });
 </script>
 

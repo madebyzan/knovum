@@ -12,10 +12,6 @@
     "title": "Titolo Markdown",
     "empty": "Vuoto Markdown"
   },
-  "loading": {
-    "message": "Preparazione editor…",
-    "hint": "L'apertura di documenti di grandi dimensioni potrebbe richiedere alcuni minuti."
-  },
   "placeholder": "Inizia a scrivere…",
   "tabs": {
     "missing": "Questa risorsa non è più disponibile. La bozza è conservata. Scartala esplicitamente per chiudere.",

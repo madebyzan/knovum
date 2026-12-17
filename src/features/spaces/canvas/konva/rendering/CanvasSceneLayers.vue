@@ -5,8 +5,10 @@ import type { VueKonvaRef } from "vue-konva/core";
 
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
-import type { CanvasGestureFeedback, CanvasSnapGuide } from "../interaction/canvas-snapping";
+import type { CanvasGestureFeedback } from "../interaction/canvas-snapping";
 import type { CanvasConnectorDraft } from "../interaction/connector-gesture-controller";
+import type { CanvasDragChannel } from "../interaction/drag-translation";
+import type { CanvasResizeSnapFeedback } from "../interaction/resize-snap-guides";
 import type { CanvasScene, CanvasSceneRelation } from "../scene/canvas-scene";
 import type { CanvasConnectorSide } from "../scene/connector-geometry";
 import type { CanvasSelectionTransformPolicy } from "../selection/selection-transform-policy";
@@ -20,13 +22,21 @@ import CanvasSelectionTransformer from "./CanvasSelectionTransformer.vue";
 import { useCanvasOverviewLayer } from "./use-canvas-overview-layer";
 import { sceneNodesInPaintOrder, useCanvasSceneLayerProjection } from "./use-canvas-scene-layer-projection";
 
+const OVERVIEW_LAYER_CONFIG = { id: "canvas-overview-layer", listening: false } as const;
+const NODE_LAYER_CONFIG = { id: "canvas-node-layer", listening: true } as const;
+const DRAG_LAYER_CONFIG = { id: "canvas-drag-layer", listening: false } as const;
+const INTERACTION_LAYER_CONFIG = { id: "canvas-interaction-layer", listening: true } as const;
+
 function relayPointerDown(nodeId: string, event: Konva.KonvaEventObject<PointerEvent>) {
   emit("pointerDown", nodeId, event);
 }
 const props = defineProps<{
+  spaceId?: string;
   interactive: boolean;
+  renderingEnabled?: boolean;
   selectionChromeVisible: boolean;
   connectorDraft: CanvasConnectorDraft | undefined;
+  dragChannel?: CanvasDragChannel | undefined;
   feedback: CanvasGestureFeedback | undefined;
   palette: CanvasPalette;
   layoutPreviewByNodeId: ReadonlyMap<string, CanvasNodeLayoutV1>;
@@ -41,17 +51,18 @@ const props = defineProps<{
   visibleNodeIds: ReadonlySet<string>;
   /** The visible nodes that mount their content; every other visible node is drawn as its overview. */
   contentNodeIds: ReadonlySet<string>;
+  /** Visible nodes scheduled to mount as DOM cards; rendered as calm skeletons until admitted. */
+  targetContentNodeIds?: ReadonlySet<string>;
+  domRequiredIds?: ReadonlySet<string>;
   visibleRelationIds: ReadonlySet<string>;
+  panning?: boolean;
 }>();
 const emit = defineEmits<{
   activate: [nodeId: string];
   connectorStart: [nodeId: string, side: CanvasConnectorSide];
-  dragEnd: [nodeId: string];
-  dragMove: [nodeId: string, event: Konva.KonvaEventObject<DragEvent>];
-  dragStart: [nodeId: string, event: Konva.KonvaEventObject<DragEvent>];
   pointerDown: [nodeId: string, event: Konva.KonvaEventObject<PointerEvent>];
   relationPointerDown: [relationIds: readonly string[], event: PointerEvent];
-  resizeSnap: [guides: readonly CanvasSnapGuide[]];
+  resizeSnap: [feedback: CanvasResizeSnapFeedback];
   transform: [proportionalAnchor?: string];
   transformEnd: [];
   transformStart: [];
@@ -59,14 +70,24 @@ const emit = defineEmits<{
 const transformingSelection = shallowRef(false);
 const interactionLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("interactionLayer");
 const overviewLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("overviewLayer");
+const dragLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("dragLayer");
 useCanvasOverviewLayer({
+  spaceId: () => props.spaceId,
   layer: computed(() => overviewLayer.value?.getNode()),
+  dragLayer: computed(() => dragLayer.value?.getNode()),
+  dragChannel: () => props.dragChannel,
   nodes: computed(() =>
     sceneNodesInPaintOrder(
       props.scene,
       new Set([...props.visibleNodeIds].filter((id) => !props.contentNodeIds.has(id))),
     ),
   ),
+  scene: toRef(props, "scene"),
+  contentNodeIds: toRef(props, "contentNodeIds"),
+  targetContentNodeIds: () => props.targetContentNodeIds,
+  domRequiredIds: () => props.domRequiredIds,
+  renderingEnabled: () => props.renderingEnabled ?? true,
+  panning: () => Boolean(props.panning),
   layoutPreviewByNodeId: () => props.layoutPreviewByNodeId,
   palette: toRef(props, "palette"),
   zoom: toRef(props, "zoom"),
@@ -78,7 +99,7 @@ const {
   connectorTargetNode,
   resizeSnapFrames,
   selectedFrames,
-  visibleContentNodes,
+  selectedProxyNodes,
   visibleRelations,
 } = useCanvasSceneLayerProjection(props);
 
@@ -100,29 +121,46 @@ function syncInteractionCanvas() {
   canvas.dataset.thumbnailExclude = "";
 }
 
-watch(interactionLayer, syncInteractionCanvas, { flush: "post" });
+function syncDragCanvas() {
+  const canvas = dragLayer.value?.getNode().getNativeCanvasElement();
+  if (!canvas) return;
+  // Sits above sections (15), groups (16), and DOM cards (17) so dragged overview nodes
+  // never slide under stationary surfaces, while staying below relations (19) and selection chrome (20).
+  canvas.style.zIndex = "18";
+  canvas.style.pointerEvents = "none";
+}
+
+watch(interactionLayer, syncInteractionCanvas, { flush: "post", immediate: true });
+watch(dragLayer, syncDragCanvas, { flush: "post", immediate: true });
+// During drag, `konvaGlobal.autoDrawEnabled` is false so vue-konva prop updates do not trigger
+// Konva `batchDraw()`. Explicitly flush `interactionLayer` whenever feedback or connectorDraft updates.
+watch(
+  () => [props.feedback, props.connectorDraft, props.selectionChromeVisible] as const,
+  () => {
+    interactionLayer.value?.getNode().drawScene();
+  },
+  { flush: "post" },
+);
 </script>
 
 <template>
-  <KonvaCanvasLayer ref="overviewLayer" :config="{ id: 'canvas-overview-layer', listening: false }" />
-  <KonvaCanvasLayer :config="{ id: 'canvas-node-layer', listening: interactive }">
+  <KonvaCanvasLayer ref="overviewLayer" :config="OVERVIEW_LAYER_CONFIG" />
+  <KonvaCanvasLayer ref="nodeLayer" :config="NODE_LAYER_CONFIG">
     <CanvasNodeShape
       :interactive="interactive"
-      v-for="sceneNode in visibleContentNodes"
+      v-for="sceneNode in selectedProxyNodes"
       :key="sceneNode.node.id"
       :scene-node="sceneNode"
       :palette="palette"
       @activate="emit('activate', $event)"
-      @drag-end="emit('dragEnd', $event)"
-      @drag-move="(nodeId, event) => emit('dragMove', nodeId, event)"
-      @drag-start="(id, event) => emit('dragStart', id, event)"
       @pointer-down="relayPointerDown"
     />
   </KonvaCanvasLayer>
-  <KonvaCanvasLayer :config="{ id: 'canvas-drag-layer', listening: false }" />
+  <KonvaCanvasLayer ref="dragLayer" :config="DRAG_LAYER_CONFIG" />
   <CanvasRelationsLayer
     :interactive="interactive"
     :connector-draft="connectorDraft"
+    :drag-channel="dragChannel"
     :palette="palette"
     :relations="visibleRelations"
     :relation-preview-by-id="relationPreviewById"
@@ -132,9 +170,9 @@ watch(interactionLayer, syncInteractionCanvas, { flush: "post" });
     :zoom="zoom"
     @pointer-down="(relationIds, event) => emit('relationPointerDown', relationIds, event)"
   />
-  <KonvaCanvasLayer v-if="selectedFrames.length || connectorDraft || feedback" ref="interactionLayer">
+  <KonvaCanvasLayer ref="interactionLayer" :config="INTERACTION_LAYER_CONFIG">
     <CanvasSelectionTransformer
-      v-if="stage && !connectorDraft"
+      v-if="stage && !connectorDraft && selectedFrames.length"
       :interactive="interactive"
       :visible="selectionChromeVisible"
       :policy="transformPolicy"

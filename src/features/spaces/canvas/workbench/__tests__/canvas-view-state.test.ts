@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { deferred } from "../../../../../shared/__tests__/support/deferred";
+import { useCanvasDocumentSession } from "../../konva/host/use-canvas-document-session";
 import { canvasViewStateOperations } from "../../konva/persistence/canvas-view-state";
 
 const ipc = vi.hoisted(() => ({ invoke: vi.fn<(command: string, args: unknown) => Promise<unknown>>() }));
@@ -8,6 +9,7 @@ vi.mock("../../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: 
 
 const LOAD = "plugin:spaces|load_canvas_view_state";
 const SAVE = "plugin:spaces|save_canvas_view_state";
+const EMPTY_SNAPSHOT = { editRevision: 0, structure: [], layouts: [], relationStyles: [] };
 
 beforeEach(() => ipc.invoke.mockReset());
 
@@ -17,6 +19,22 @@ it("reads a Space's camera from storage once, then from what this window knows",
   expect(await canvasViewStateOperations.load("read-once")).toEqual({ x: 1, y: 2, zoom: 1 });
   expect(await canvasViewStateOperations.load("read-once")).toEqual({ x: 1, y: 2, zoom: 1 });
   expect(ipc.invoke).toHaveBeenCalledExactlyOnceWith(LOAD, { spaceId: "read-once" });
+});
+
+it("records remembered cameras synchronously and ignores stale seeds afterwards", async () => {
+  canvasViewStateOperations.remember("remembered-space", { x: -180, y: 90, zoom: 0.36 });
+  canvasViewStateOperations.seed("remembered-space", { x: 0, y: 0, zoom: 1 });
+
+  expect(canvasViewStateOperations.peek("remembered-space")).toEqual({
+    known: true,
+    view: { x: -180, y: 90, zoom: 0.36 },
+  });
+  expect(await canvasViewStateOperations.load("remembered-space")).toEqual({
+    x: -180,
+    y: 90,
+    zoom: 0.36,
+  });
+  expect(ipc.invoke).not.toHaveBeenCalled();
 });
 
 it("returns a camera it was asked to store before that write lands", async () => {
@@ -49,4 +67,34 @@ it("writes in the order made, and a failed write holds back none after it", asyn
     request: { spaceId: "ordered", view: { x: 2, y: 2, zoom: 1 } },
   });
   await canvasViewStateOperations.settled();
+});
+
+it("settles live viewport on flushView and ignores mismatched spaceId seeds", async () => {
+  ipc.invoke.mockResolvedValue(undefined);
+  let activeSpaceId = "space-flush-a";
+  let liveViewport = { x: -420, y: 180, zoom: 0.5 };
+  let session!: ReturnType<typeof useCanvasDocumentSession>;
+  session = useCanvasDocumentSession({
+    snapshot: () => EMPTY_SNAPSHOT,
+    reportError: vi.fn<() => void>(),
+    spaceId: () => activeSpaceId,
+    persistence: () => "persisted",
+    ensurePersisted: async () => undefined,
+    flushLiveViewport: () => session.viewportChanged(liveViewport),
+    initialViewState: () => ({ x: 0, y: 0, zoom: 0.72 }),
+    loading: () => false,
+  });
+
+  await session.start();
+  session.seedInitialViewState("space-flush-b", { x: 999, y: 999, zoom: 0.25 });
+  expect(canvasViewStateOperations.peek("space-flush-b")).toEqual({ known: false });
+
+  liveViewport = { x: -640, y: -320, zoom: 0.36 };
+  await session.flushView();
+
+  expect(ipc.invoke).toHaveBeenCalledWith(SAVE, {
+    request: { spaceId: "space-flush-a", view: { x: -640, y: -320, zoom: 0.36 } },
+  });
+  activeSpaceId = "space-flush-b";
+  session.dispose();
 });

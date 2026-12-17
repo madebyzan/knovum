@@ -12,42 +12,45 @@ import { getCanvasEditorSession } from "../../../../session/canvas/editor-sessio
 import { useSpaceStore } from "../../../../session/space-store";
 import { nodePayloadWork } from "../../../host/presentation/nodes/canvas-node-work";
 import SpaceCanvasProcessingState from "../../../host/presentation/nodes/SpaceCanvasProcessingState.vue";
+import { useCanvasSpaceContext } from "../canvas-space-context";
 
 const props = withDefaults(defineProps<{ id: string; data: SpaceMediaPayload; interactive?: boolean }>(), {
   interactive: false,
 });
 const store = useSpaceStore();
+const canvasSpace = useCanvasSpaceContext();
 const { t } = useI18n();
 const { mediaSeekRequest, mediaToggleRequest } = storeToRefs(store);
 const player = useTemplateRef<InstanceType<typeof SpaceMediaPlayer>>("player");
 const work = computed(() => nodePayloadWork(props.data));
 
-watch(
-  () => props.interactive,
-  (interactive) => {
-    if (!interactive) player.value?.unload();
-  },
-);
+watch([() => props.interactive, () => canvasSpace.active.value], ([interactive, active]) => {
+  if (!interactive || !active) player.value?.unload();
+});
 
 function handlePlayback(state: SpaceMediaPlaybackState) {
+  if (!canvasSpace.active.value) return;
   store.updateMediaPlayback(props.id, state);
   if (state.playing && !props.interactive) {
     getCanvasEditorSession().selectNodes([props.id]);
   }
 }
 
-watch([mediaToggleRequest, player], ([request]) => void consumeToggleRequest(request), {
-  immediate: true,
-  flush: "post",
-});
-watch([mediaSeekRequest, player], ([request]) => void consumeSeekRequest(request), {
-  immediate: true,
-  flush: "post",
-});
+watch(
+  [mediaToggleRequest, player, () => canvasSpace.active.value],
+  ([request]) => void consumeToggleRequest(request),
+  { immediate: true, flush: "post" },
+);
+watch(
+  [mediaSeekRequest, player, () => canvasSpace.active.value],
+  ([request]) => void consumeSeekRequest(request),
+  { immediate: true, flush: "post" },
+);
 
 async function consumeToggleRequest(request: typeof mediaToggleRequest.value) {
-  if (!request || request.id !== props.id || !player.value) return;
+  if (!canvasSpace.active.value || !request || request.id !== props.id || !player.value) return;
   await nextTick();
+  if (!canvasSpace.active.value || !player.value) return;
   try {
     await player.value.togglePlayback();
   } catch (error) {
@@ -58,8 +61,9 @@ async function consumeToggleRequest(request: typeof mediaToggleRequest.value) {
 }
 
 async function consumeSeekRequest(request: typeof mediaSeekRequest.value) {
-  if (!request || request.id !== props.id || !player.value) return;
+  if (!canvasSpace.active.value || !request || request.id !== props.id || !player.value) return;
   await nextTick();
+  if (!canvasSpace.active.value || !player.value) return;
   try {
     await player.value.seekTo(request.positionMs);
   } catch (error) {

@@ -1,9 +1,16 @@
 import { canvasFrameBounds } from "../../core/canvas-snap-geometry";
 import type { CanvasNodeFrame } from "../../core/schema/document";
 
+export interface CanvasSnapAnchor {
+  x: number;
+  y: number;
+}
+
 export interface CanvasSnapGuide {
   kind: "alignment" | "measurement" | "spacing";
   points: readonly [number, number, number, number];
+  /** Perpendicular corridor span [start, end] for spacing guides, used for subtle translucent fill. */
+  band?: readonly [number, number];
 }
 
 interface CanvasResizeBadge {
@@ -15,6 +22,7 @@ interface CanvasResizeBadge {
 
 export interface CanvasGestureFeedback {
   guides: readonly CanvasSnapGuide[];
+  anchors?: readonly CanvasSnapAnchor[];
   resize?: CanvasResizeBadge;
 }
 

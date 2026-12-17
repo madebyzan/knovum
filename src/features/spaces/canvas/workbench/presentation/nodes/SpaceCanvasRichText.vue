@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { useMutationObserver } from "@vueuse/core";
-import { computed, nextTick, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onScopeDispose, useTemplateRef, watch } from "vue";
 
-import { hydrateRichPreviewContainer } from "../../../../../../shared/rich-content/rich-block-hydrator";
+import { useDocumentTheme } from "../../../../../../shared/dom/use-document-theme";
+import {
+  cleanupRichPreviewContainer,
+  hydrateRichPreviewContainer,
+} from "../../../../../../shared/rich-content/rich-block-hydrator";
 import type { TiptapJsonNode } from "../../../../model/tiptap-document";
 import { canvasTextHtml, type WikiLinkHtmlResolver } from "../../../../rich-text/canvas-text-html";
 
@@ -14,22 +17,30 @@ const props = defineProps<{
   wikiLinkResolver?: WikiLinkHtmlResolver | undefined;
 }>();
 const root = useTemplateRef<HTMLElement>("root");
-const html = computed(() => canvasTextHtml(props.content, props.kind, props.wikiLinkResolver));
+const { theme } = useDocumentTheme();
+const html = computed(() =>
+  props.empty ? "" : canvasTextHtml(props.content, props.kind, props.wikiLinkResolver),
+);
+const containsMermaid = computed(() => !props.empty && html.value.includes("language-mermaid"));
 
 async function hydrate() {
+  if (props.empty) return;
   await nextTick();
-  if (root.value) void hydrateRichPreviewContainer(root.value);
+  const element = root.value;
+  if (!element || props.empty) return;
+  cleanupRichPreviewContainer(element);
+  void hydrateRichPreviewContainer(element);
 }
 
-watch([root, html], () => void hydrate(), { immediate: true, flush: "post" });
+watch([root, html, () => props.empty], () => void hydrate(), { immediate: true, flush: "post" });
 
-useMutationObserver(
-  () => document.documentElement,
-  () => {
-    if (root.value?.querySelector("pre > code.language-mermaid")) void hydrate();
-  },
-  { attributes: true, attributeFilter: ["data-theme"] },
-);
+watch(theme, () => {
+  if (containsMermaid.value && root.value) void hydrate();
+});
+
+onScopeDispose(() => {
+  if (root.value) cleanupRichPreviewContainer(root.value);
+});
 </script>
 
 <template>

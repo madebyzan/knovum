@@ -1,6 +1,6 @@
 import { flushPromises } from "@vue/test-utils";
-import { afterEach, describe, expect, it } from "vitest";
-import { nextTick, ref, shallowRef } from "vue";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { effectScope, nextTick, ref, shallowRef } from "vue";
 
 import { createTestSpace } from "../../__tests__/support/session-context";
 import type { Space } from "../../model/space";
@@ -21,9 +21,13 @@ import {
 const SESSION_KEY = "knovum.workspace.workbench";
 
 describe("useWorkbenchSessionPersistence", () => {
-  afterEach(() => localStorage.clear());
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    localStorage.clear();
+  });
 
-  it("saves the workbench session once ready and omits draft Spaces", async () => {
+  it("debounces workbench session writes once ready, omits draft Spaces, and flushes on scope dispose", async () => {
     const draft = createTestSpace({ id: "draft", kind: "space", title: "Draft" });
     const canvas = createSpaceCanvasTab("inbox");
     const research = createSpaceCanvasTab("research");
@@ -62,7 +66,8 @@ describe("useWorkbenchSessionPersistence", () => {
       backgroundPattern: shallowRef<"dots" | "grid" | "none" | undefined>(),
       runtime: { retained },
     };
-    useWorkbenchSessionPersistence(source);
+    const scope = effectScope();
+    scope.run(() => useWorkbenchSessionPersistence(source));
 
     source.activeTabId.value = canvas.id;
     await nextTick();
@@ -70,6 +75,9 @@ describe("useWorkbenchSessionPersistence", () => {
 
     source.ready.value = true;
     await flushPromises();
+    expect(localStorage.getItem(SESSION_KEY)).toBeNull();
+
+    vi.advanceTimersByTime(250);
     expect(JSON.parse(localStorage.getItem(SESSION_KEY)!)).toEqual({
       tabs: [
         { kind: "space", spaceId: "inbox" },
@@ -90,5 +98,10 @@ describe("useWorkbenchSessionPersistence", () => {
         },
       },
     });
+
+    source.activeTabId.value = research.id;
+    await nextTick();
+    scope.stop();
+    expect(JSON.parse(localStorage.getItem(SESSION_KEY)!).activeIndex).toBe(1);
   });
 });

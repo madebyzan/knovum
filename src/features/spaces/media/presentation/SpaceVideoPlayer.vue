@@ -76,7 +76,7 @@ defineExpose({ seekTo: playback.seekTo, togglePlayback: playback.togglePlayback,
       </span>
       <button
         type="button"
-        class="nodrag pointer-events-auto absolute top-1/2 left-1/2 grid size-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/60 text-white shadow-dialog backdrop-blur-sm transition-transform duration-150 ease-standard hover:scale-105 active:scale-95"
+        class="nodrag pointer-events-auto absolute top-1/2 left-1/2 grid size-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/68 text-white shadow-dialog transition-transform duration-150 ease-standard hover:scale-105 active:scale-95"
         :aria-label="t('spaces.media.player.load', { title: data.title })"
         @click.stop="requestPlayback"
       >
@@ -105,7 +105,7 @@ defineExpose({ seekTo: playback.seekTo, togglePlayback: playback.togglePlayback,
       >
         <div
           v-if="flashFeedback"
-          class="pointer-events-none absolute top-1/2 left-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white shadow-dialog backdrop-blur-sm"
+          class="pointer-events-none absolute top-1/2 left-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/68 text-white shadow-dialog"
         >
           <Pause v-if="flashFeedback === 'pause'" class="size-6" fill="currentColor" />
           <Play v-else class="ml-0.5 size-6" fill="currentColor" />

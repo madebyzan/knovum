@@ -37,7 +37,7 @@ describe("Konva node event bindings", () => {
     expect(warnings).toEqual([]);
     expect(wrapper.getComponent(KonvaGroup).vm.$.vnode.props).not.toHaveProperty("onDblclick");
     expect(typeof config["onDblclick"]).toBe("function");
-    expect(typeof config["onDragstart"]).toBe("function");
+    expect(typeof config["onPointerdown"]).toBe("function");
     wrapper.unmount();
   });
 
@@ -65,7 +65,7 @@ describe("Konva node event bindings", () => {
     await wrapper.setProps({ interactive: false });
     const after = group.props("config") as Record<string, unknown>;
 
-    expect(after["onDragstart"]).toBe(before["onDragstart"]);
+    expect(after["onPointerdown"]).toBe(before["onPointerdown"]);
     wrapper.unmount();
   });
 });

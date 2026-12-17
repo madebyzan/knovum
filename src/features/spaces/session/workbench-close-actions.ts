@@ -78,9 +78,13 @@ async function closeTabs(
   const successor = closingSuccessor(context, closing, activateTabId);
   const finalizeClose = await prepareEditorSessionClose({ tabIds: editors.map(({ id }) => id) });
   if (successor && successor.spaceId !== context.activeSpaceId.value) {
-    // Leaving the active Space: its session switch owns the transition and loads the next Space.
-    if (!(await enterWorkbenchTab(context, successor))) return;
-    await removeClosedTabs(context, closing, finalizeClose);
+    // Leaving the active Space: finalize closing tabs as soon as Frame-0 activation commits so
+    // an interrupted or failed successor load cannot drop the close or leak editor cleanup.
+    let removal: Promise<void> | undefined;
+    await enterWorkbenchTab(context, successor, undefined, () => {
+      removal = removeClosedTabs(context, closing, finalizeClose);
+    });
+    if (removal) await removal;
     return;
   }
   // Staying inside the active Space: the save decisions above already covered the closing editors,

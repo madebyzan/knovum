@@ -47,7 +47,7 @@ const zoomItems = computed(() => [
       />
       <div
         v-if="stage.output.value"
-        class="pointer-events-none absolute bottom-2.5 left-3 z-10 rounded-md bg-black/55 px-2 py-0.5 font-mono text-caption-sm text-white/75 tabular-nums backdrop-blur-xs"
+        class="pointer-events-none absolute bottom-2.5 left-3 z-10 rounded-md bg-black/70 px-2 py-0.5 font-mono text-caption-sm text-white/80 tabular-nums"
       >
         {{ stage.output.value.width }} × {{ stage.output.value.height }}
       </div>
@@ -56,7 +56,7 @@ const zoomItems = computed(() => [
           <template #trigger>
             <button
               type="button"
-              class="rounded-md bg-black/55 px-2 py-0.5 font-mono text-caption-sm text-white/85 tabular-nums backdrop-blur-xs transition-colors hover:bg-black/75 hover:text-white focus-visible:outline-2 focus-visible:outline-stroke-focus"
+              class="rounded-md bg-black/70 px-2 py-0.5 font-mono text-caption-sm text-white/90 tabular-nums transition-colors hover:bg-black/85 hover:text-white focus-visible:outline-2 focus-visible:outline-stroke-focus"
               :aria-label="t('spaces.media.videoEditor.preview.fit')"
             >
               {{ zoomLabel }}

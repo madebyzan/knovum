@@ -25,7 +25,7 @@
    * travel a long way, so the curve starts gently and settles long: a front-loaded curve covers most of the
    * distance in the first two frames and reads as a snap rather than as motion.
    */
-  --knovum-panel-motion-duration: 280ms;
+  --knovum-panel-motion-duration: 240ms;
   --knovum-panel-motion-easing: cubic-bezier(0.2, 0, 0, 1);
   --knovum-workspace-gutter: 0.5rem;
   --knovum-command-palette-item-height: 2.75rem;
@@ -81,8 +81,8 @@
   --color-surface-accent-hover: var(--color-blue-600);
   --color-surface-accent-pressed: var(--color-blue-600);
   --color-surface-accent-subtle: color-mix(in oklch, var(--color-blue-500) 9%, transparent);
-  --color-surface-canvas: rgb(250 250 251);
-  --color-surface-chrome: rgb(239 239 240);
+  --color-surface-canvas: rgb(252 252 253);
+  --color-surface-chrome: rgb(243 243 245);
   --color-surface-control: oklch(0.18 0.006 264 / 0.055);
   --color-surface-control-hover: oklch(0.18 0.006 264 / 0.08);
   --color-surface-control-pressed: oklch(0.18 0.006 264 / 0.11);
@@ -101,7 +101,7 @@
   --color-surface-stage: oklch(0.21 0.006 264);
   --color-surface-muted: oklch(0.974 0.002 255);
   --color-surface-success-subtle: color-mix(in oklch, var(--color-green-500) 10%, transparent);
-  --color-surface-panel: oklch(0.986 0.0015 255);
+  --color-surface-panel: oklch(0.992 0.001 255);
   --color-surface-warning-subtle-hover: color-mix(in oklch, var(--color-amber-500) 16%, transparent);
   --color-surface-warning-subtle: color-mix(in oklch, var(--color-amber-500) 10%, transparent);
   --color-stroke-accent: var(--color-blue-500);
@@ -144,6 +144,7 @@
     0 5px 10px -7px rgb(15 23 42 / 0.2);
   --shadow-popover: 0 6px 18px rgb(15 23 42 / 0.075), 0 1px 3px rgb(15 23 42 / 0.055);
   --shadow-dialog: 0 24px 64px rgb(0 0 0 / 0.22), 0 3px 12px rgb(0 0 0 / 0.09);
+  --shadow-sidebar-floating: 0 12px 32px rgb(15 23 42 / 0.085), 0 2px 8px rgb(15 23 42 / 0.045);
   --default-transition-timing-function: var(--ease-standard);
 }
 
@@ -223,6 +224,7 @@
   --color-surface-raised: oklch(0.255 0.006 264 / 0.98);
   --color-surface-overlay: oklch(0.245 0.006 264 / 0.98);
   --color-surface-scrim: oklch(0 0 0 / 0.42);
+  --shadow-sidebar-floating: 0 16px 40px rgb(0 0 0 / 0.44), 0 2px 10px rgb(0 0 0 / 0.24);
   --color-fg-primary: oklch(0.94 0.004 264);
   --color-fg-secondary: oklch(0.72 0.008 264);
   --color-fg-tertiary: oklch(0.62 0.008 264);

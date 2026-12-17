@@ -42,6 +42,7 @@ const { d, t } = useI18n();
         v-if="space.thumbnailPath"
         :src="spaceAssetSource(space.thumbnailPath)"
         alt=""
+        decoding="async"
         class="size-full object-cover"
       />
       <div v-else class="grid size-full place-items-center text-fg-tertiary/40">

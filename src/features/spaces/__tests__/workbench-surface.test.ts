@@ -1,5 +1,5 @@
 import { flushPromises } from "@vue/test-utils";
-import { expect, it, onTestFinished } from "vitest";
+import { expect, it, onTestFinished, vi } from "vitest";
 
 import { ApplicationLeaveCancelled } from "../../../shared/contracts/application-leave";
 import { createSpaceNode } from "../canvas/core/node";
@@ -62,28 +62,34 @@ it("keeps a video editor and its library filter after a failed save", async () =
   expect(state.libraryScope.value).toBe("favorites");
 });
 
-it.each(["retained", "removed"])("saves before replacing a document whose target is %s", async (target) => {
+it("switches to the target document tab immediately on Frame 0 and flushes outgoing work in the background", async () => {
   const { state, context } = setup();
   activateTestEditor(context, "document", "first");
   state.nodes.value = ["first", "second"].map((id) =>
     createSpaceNode(createSpaceNotePayload(id), { x: 0, y: 0 }, id),
   );
   let accept!: () => void;
+  const finalize = vi.fn<() => void>();
   onTestFinished(
-    registerSpaceSessionParticipant({ commit: () => new Promise<void>((resolve) => (accept = resolve)) }),
+    registerSpaceSessionParticipant({
+      commit: () => new Promise<void>((resolve) => (accept = resolve)),
+      finalize,
+    }),
   );
-  const switching = openEditorTab(context, "document", "second");
-  await flushPromises();
-  expect(state.surface.value).toEqual({ kind: "document", nodeId: "first" });
-  if (target === "removed") state.nodes.value = state.nodes.value.filter(({ id }) => id === "first");
+  await openEditorTab(context, "document", "second");
+  expect(state.surface.value).toEqual({ kind: "document", nodeId: "second" });
+  expect(finalize).not.toHaveBeenCalled();
   accept();
-  const outcome = await switching.then(
-    () => undefined,
-    (error: unknown) => error,
+  await flushPromises();
+  expect(finalize).toHaveBeenCalledOnce();
+});
+
+it("keeps the current surface when opening an editor tab whose target node is unavailable", async () => {
+  const { state, context } = setup();
+  activateTestEditor(context, "document", "first");
+  state.nodes.value = [createSpaceNode(createSpaceNotePayload("first"), { x: 0, y: 0 }, "first")];
+  await expect(openEditorTab(context, "document", "removed")).rejects.toThrow(
+    "Editor content is unavailable",
   );
-  expect(outcome).toEqual(target === "removed" ? new Error("Editor content is unavailable") : undefined);
-  expect(state.surface.value).toEqual({
-    kind: "document",
-    nodeId: target === "removed" ? "first" : "second",
-  });
+  expect(state.surface.value).toEqual({ kind: "document", nodeId: "first" });
 });

@@ -66,6 +66,7 @@ export function createCanvasGestureSession(options: CanvasGestureSessionOptions)
 
   async function commit(updates: readonly CanvasGestureUpdate[], manipulation?: CanvasDirectManipulation) {
     if (!updates.length) {
+      controller.releaseTransformTargets();
       options.previewFrames([]);
       finishDirectManipulation(manipulation);
       return;
@@ -77,13 +78,15 @@ export function createCanvasGestureSession(options: CanvasGestureSessionOptions)
     try {
       const command = commandForCanvasGesture(options.snapshot(), before, after);
       if (command) await options.events.onExecuteSpaceEdit(command);
+      await nextTick();
       controller.restoreFrames(captureCanvasGestureLayouts(after, updates));
     } catch (error) {
       options.document.applyLocalDocument(before);
+      await nextTick();
       controller.restoreFrames(beforeFrames);
       throw error;
     } finally {
-      await nextTick();
+      controller.releaseTransformTargets();
       options.previewFrames([]);
       finishDirectManipulation(manipulation);
     }

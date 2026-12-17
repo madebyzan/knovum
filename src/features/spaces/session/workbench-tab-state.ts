@@ -27,7 +27,6 @@ interface WorkbenchSpaceSource {
 export function createSpaceWorkbenchTabs(source: WorkbenchSpaceSource) {
   const tabs = shallowRef<readonly SpaceWorkbenchTab[]>([]);
   const activeTabId = shallowRef<string>();
-  const pendingTabId = shallowRef<string>();
   const closedTabs = shallowRef<readonly ClosedWorkbenchTab[]>([]);
   const workspaceDestination = shallowRef<"workbench" | "library">("workbench");
   const activeTab = computed(() => tabs.value.find(({ id }) => id === activeTabId.value));
@@ -50,7 +49,6 @@ export function createSpaceWorkbenchTabs(source: WorkbenchSpaceSource) {
   return {
     tabs,
     activeTabId,
-    pendingTabId,
     closedTabs,
     workspaceDestination,
     activeTab,

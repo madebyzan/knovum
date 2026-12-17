@@ -2,6 +2,7 @@
 import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { VideoAudioClip } from "../project";
 import { timeToTimelineX } from "../timeline/scale";
 import { rowOffsets, TIMELINE_ROWS } from "../timeline/track-geometry";
 import SpaceVideoPlayhead from "./SpaceVideoPlayhead.vue";
@@ -20,6 +21,11 @@ const { timeline, gestures, visibleProject, selection, player } = editor;
 const headerScroller = useTemplateRef<HTMLElement>("headerScroller");
 const project = computed(() => visibleProject.value!);
 const rows = computed(() => rowOffsets(project.value));
+const audioClipsByLane = computed(() => {
+  const lanes = Array.from({ length: rows.value.lanes }, () => [] as VideoAudioClip[]);
+  for (const clip of project.value.audioTrack.clips) lanes[clip.lane]?.push(clip);
+  return lanes;
+});
 const px = (timeMs: number) => timeToTimelineX(timeMs, timeline.pxPerSecond.value);
 const endX = computed(() => px(timeline.durationMs.value));
 
@@ -45,7 +51,7 @@ function onEmptyTrackClick(event: MouseEvent) {
       :ref="(value) => (timeline.viewport.value = value as HTMLElement | null)"
       class="relative min-w-0 flex-1 overflow-x-auto overflow-y-auto"
       @wheel="timeline.onWheel"
-      @scroll="syncVerticalScroll"
+      @scroll.passive="syncVerticalScroll"
     >
       <div
         :ref="(value) => (timeline.surface.value = value as HTMLElement | null)"
@@ -89,18 +95,13 @@ function onEmptyTrackClick(event: MouseEvent) {
           />
         </div>
         <div
-          v-for="lane in rows.lanes"
-          :key="lane"
+          v-for="(laneClips, laneIndex) in audioClipsByLane"
+          :key="laneIndex"
           class="absolute inset-x-0 border-b border-stroke-divider bg-surface-panel/35"
-          :style="{ top: `${rows.lane(lane - 1)}px`, height: `${TIMELINE_ROWS.audio}px` }"
+          :style="{ top: `${rows.lane(laneIndex)}px`, height: `${TIMELINE_ROWS.audio}px` }"
           @click="onEmptyTrackClick"
         >
-          <SpaceVideoTimelineAudio
-            v-for="clip in project.audioTrack.clips.filter((entry) => entry.lane === lane - 1)"
-            :key="clip.id"
-            :clip="clip"
-            :editor="editor"
-          />
+          <SpaceVideoTimelineAudio v-for="clip in laneClips" :key="clip.id" :clip="clip" :editor="editor" />
         </div>
         <div
           v-if="endX < timeline.contentWidth.value"

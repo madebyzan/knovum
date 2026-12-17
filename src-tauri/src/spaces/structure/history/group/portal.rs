@@ -41,8 +41,10 @@ pub(super) async fn update_targets(
             });
         let Some(owner) = owner else { continue };
         data["targetSpaceId"] = serde_json::Value::String((*owner).to_owned());
-        sqlx::query("UPDATE spaces_nodes SET data=$1 WHERE id=$2")
+        let now = crate::foundation::clock::unix_time_millis()?;
+        sqlx::query("UPDATE spaces_nodes SET data=$1, updated_at=$2 WHERE id=$3")
             .bind(sqlx::types::Json(&data))
+            .bind(now)
             .bind(id)
             .execute(&mut **tx)
             .await

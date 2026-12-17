@@ -8,6 +8,7 @@ const PDF_MAX_AUTO_FIT_SCALE = 1;
 const PDF_AUTO_FIT_GUTTER = 24;
 const PDF_ZOOM_STEP = 1.15;
 const PDF_SCALE_EPSILON = 0.001;
+const PDF_RESIZE_DEBOUNCE_MS = 220;
 
 type PdfFitMode = "auto" | "page-width" | "page-fit";
 
@@ -51,14 +52,27 @@ export function computePdfAutoFitScale(params: {
 }
 
 /** Owns PDF scale transitions and resize-driven re-fitting without exceeding 100% automatically. */
-export function createPdfScaleController(container: HTMLElement, viewer: PdfScaleViewer) {
+export function createPdfScaleController(
+  container: HTMLElement,
+  viewer: PdfScaleViewer,
+  initialActive = true,
+) {
   let fitMode: PdfFitMode | undefined = "auto";
   let pagesReady = false;
-  let resizeFrame: number | undefined;
+  let active = initialActive;
+  let pendingRefitOnActivate = false;
+  let resizeTimer: ReturnType<typeof setTimeout> | undefined;
   let lastWidth = layoutWidth(container);
   let lastHeight = layoutHeight(container);
 
+  function cancelPendingResize() {
+    if (resizeTimer === undefined) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = undefined;
+  }
+
   function apply() {
+    cancelPendingResize();
     if (!fitMode) return;
     if (fitMode !== "auto") {
       viewer.currentScaleValue = fitMode;
@@ -78,19 +92,26 @@ export function createPdfScaleController(container: HTMLElement, viewer: PdfScal
 
   function handleResize() {
     if (!pagesReady || !fitMode) return;
+    if (!active) {
+      cancelPendingResize();
+      pendingRefitOnActivate = true;
+      return;
+    }
     const width = layoutWidth(container);
     const height = layoutHeight(container);
     if (width <= 0 || height <= 0) return;
-    const widthChanged = Math.abs(width - lastWidth) >= 1;
-    const heightChanged = fitMode === "page-fit" && Math.abs(height - lastHeight) >= 1;
+    const widthChanged = Math.abs(width - lastWidth) >= 4;
+    const heightChanged = fitMode === "page-fit" && Math.abs(height - lastHeight) >= 4;
     if (!widthChanged && !heightChanged) return;
     lastWidth = width;
     lastHeight = height;
-    if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame);
-    resizeFrame = requestAnimationFrame(() => {
-      resizeFrame = undefined;
-      apply();
-    });
+    // Debounce splitter/window drags so pdf.js does not cancel and re-rasterize pages every frame.
+    cancelPendingResize();
+    resizeTimer = setTimeout(() => {
+      resizeTimer = undefined;
+      if (active) apply();
+      else pendingRefitOnActivate = true;
+    }, PDF_RESIZE_DEBOUNCE_MS);
   }
 
   const resizeObserver = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(handleResize);
@@ -104,16 +125,30 @@ export function createPdfScaleController(container: HTMLElement, viewer: PdfScal
   }
 
   return {
-    markReady() {
+    setActive(nextActive: boolean) {
+      if (active === nextActive) return;
+      active = nextActive;
+      if (!active) {
+        cancelPendingResize();
+        return;
+      }
+      if (pendingRefitOnActivate) {
+        pendingRefitOnActivate = false;
+        handleResize();
+      }
+    },
+    markReady(applyAutoFit = true) {
       pagesReady = true;
-      setFit("auto");
+      if (applyAutoFit) setFit("auto");
     },
     zoom(direction: 1 | -1) {
+      cancelPendingResize();
       fitMode = undefined;
       const scale = viewer.currentScale * PDF_ZOOM_STEP ** direction;
       viewer.currentScale = clamp(scale, PDF_MIN_SCALE, PDF_MAX_SCALE);
     },
     setScalePercent(percent: number) {
+      cancelPendingResize();
       fitMode = undefined;
       viewer.currentScale = clamp(percent / 100, PDF_MIN_SCALE, PDF_MAX_SCALE);
     },
@@ -123,9 +158,9 @@ export function createPdfScaleController(container: HTMLElement, viewer: PdfScal
     refit: apply,
     dispose() {
       resizeObserver?.disconnect();
-      if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame);
-      resizeFrame = undefined;
+      cancelPendingResize();
       pagesReady = false;
+      pendingRefitOnActivate = false;
     },
   };
 }

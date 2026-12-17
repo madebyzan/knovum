@@ -16,6 +16,7 @@ export interface CanvasSceneInput {
 }
 
 export interface CanvasSurfaceProps {
+  spaceId: string;
   background: CanvasPreferences;
   document: CanvasDocumentV1;
   events: CanvasHostEvents;

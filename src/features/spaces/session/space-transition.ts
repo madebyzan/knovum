@@ -23,7 +23,11 @@ export function transitionActiveSpaceSession<T>(
           : { spaceIds: context.activeSpaceId.value ? [context.activeSpaceId.value] : [] },
       );
       await nextTick();
-      context.captureOverview();
+      // Only capture immediately on window close; during tab/Space switches the singleton Konva
+      // stage immediately swaps to the next Space, and idle captures run safely while settled.
+      if (purpose === "close") {
+        context.captureOverview({ immediate: true });
+      }
       return await transition();
     } finally {
       reopenMutations?.();

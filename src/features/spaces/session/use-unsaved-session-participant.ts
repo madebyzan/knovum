@@ -3,12 +3,22 @@ import { onMounted, onUnmounted, shallowRef, toValue, type MaybeRefOrGetter } fr
 import { ApplicationLeaveCancelled } from "../../../shared/contracts/application-leave";
 import { registerSpaceSessionParticipant } from "./session-participants";
 
+export interface UnsavedSessionPendingWrite {
+  /** True while an in-flight write must settle before leave protection evaluates `dirty`. */
+  active: MaybeRefOrGetter<boolean>;
+  /** Waits for the in-flight write to finish. */
+  settle: () => Promise<void>;
+}
+
 interface UnsavedSessionParticipantOptions {
+  /** True while an interactive session is active even if clean, so leaving still runs `leaveClean`. */
+  active?: MaybeRefOrGetter<boolean>;
   dirty: MaybeRefOrGetter<boolean>;
+  /** An in-flight write that must settle before leaving, paired with its reactive active signal. */
+  pendingWrite?: UnsavedSessionPendingWrite;
   save: () => Promise<boolean>;
   discard?: () => void;
   leaveClean?: () => void;
-  beforeLeave?: () => Promise<void>;
 }
 
 export function useUnsavedSessionParticipant(options: UnsavedSessionParticipantOptions) {
@@ -20,7 +30,7 @@ export function useUnsavedSessionParticipant(options: UnsavedSessionParticipantO
 
   async function prepareLeave() {
     deferredCleanup = undefined;
-    await options.beforeLeave?.();
+    await options.pendingWrite?.settle();
     if (!toValue(options.dirty)) {
       deferredCleanup = options.leaveClean;
       return;
@@ -70,7 +80,18 @@ export function useUnsavedSessionParticipant(options: UnsavedSessionParticipantO
 
   let unregister: (() => void) | undefined;
   onMounted(() => {
-    unregister = registerSpaceSessionParticipant({ commit: prepareLeave, finalize: finalizeLeave });
+    unregister = registerSpaceSessionParticipant({
+      commit: prepareLeave,
+      finalize: finalizeLeave,
+      interactiveLeave: true,
+      needsCommit: () =>
+        Boolean(
+          toValue(options.dirty) ||
+          toValue(options.active) ||
+          toValue(options.pendingWrite?.active) ||
+          pending,
+        ),
+    });
   });
   onUnmounted(() => {
     unregister?.();

@@ -8,7 +8,7 @@ export function createSpaceSessionContext(
   editors: SpaceSessionContext["editors"],
 ): SpaceSessionContext {
   return {
-    captureOverview: () => captureActiveCanvasThumbnail(state),
+    captureOverview: (options) => captureActiveCanvasThumbnail(state, options),
     spaces: state.spaces,
     draftSpace: state.draftSpace,
     nodes: state.nodes,
@@ -34,12 +34,13 @@ export function createSpaceSessionContext(
     backgroundPattern: state.backgroundPattern,
     scenes: state.scenes,
     relations: state.relations,
+    canvasViewState: state.canvasViewState,
+    sessionRevision: state.sessionRevision,
     ready: state.ready,
     loading: state.loading,
     thumbnailDirty: state.thumbnailDirty,
     tabs: state.tabs,
     activeTabId: state.activeTabId,
-    pendingTabId: state.pendingTabId,
     closedTabs: state.closedTabs,
     workspaceDestination: state.workspaceDestination,
     activeTab: state.activeTab,
@@ -50,7 +51,7 @@ export function createSpaceSessionContext(
     surface: state.surface,
     editors,
     history: state.history,
-    runtime: { openGeneration: 0, retained: new Map() },
+    runtime: { openGeneration: 0, refreshGeneration: 0, retained: new Map(), deferredViews: new Map() },
     navigationHistory: state.navigationHistory,
     navigationIndex: state.navigationIndex,
   };

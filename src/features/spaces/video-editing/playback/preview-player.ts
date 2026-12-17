@@ -32,8 +32,8 @@ type FrameListener = (timeMs: number, playing: boolean) => void;
 
 /**
  * Composition root of the preview. The audio timeline is the clock, and every animation frame
- * presents the newest decoded picture for the clock's position. Nothing drives a media element, so
- * playback runs continuously and a slow decode repeats a frame instead of stalling the transport.
+ * presents the newest decoded picture for the clock's position. When paused, rendering is
+ * strictly demand-driven so the main thread stays completely idle between edits/seeks.
  */
 export function createPreviewPlayer(options: PlayerOptions) {
   const controller = new AbortController();
@@ -48,11 +48,21 @@ export function createPreviewPlayer(options: PlayerOptions) {
   });
   let scene: StageScene | undefined;
   let handle: number | undefined;
+  let running = false;
   let dirty = true,
     publishedAt = 0,
     viewScale = 1;
   const durationMs = () => (options.project() ? projectDurationMs(options.project()!) : 0);
-  const invalidate = () => (dirty = true);
+
+  function scheduleTick() {
+    if (!running || handle !== undefined) return;
+    handle = requestAnimationFrame(tick);
+  }
+
+  const invalidate = () => {
+    dirty = true;
+    scheduleTick();
+  };
   const sources = createFrameSources({ videos, images, onChanged: invalidate, onFailed: options.onFailed });
   const clock = createPlaybackClock({ context: audioContext, durationMs });
   const sound = createSoundTrack({ project: options.project, chunks, clock });
@@ -117,10 +127,7 @@ export function createPreviewPlayer(options: PlayerOptions) {
     publish(true);
   };
 
-  function tick() {
-    handle = requestAnimationFrame(tick);
-    const project = options.project();
-    if (!project || !scene) return;
+  function presentFrame(project: VideoEditProject) {
     if (clock.endReached()) {
       halt();
       seek(lastFrameMs(project));
@@ -133,7 +140,16 @@ export function createPreviewPlayer(options: PlayerOptions) {
     publish(!playing);
   }
 
+  function tick() {
+    handle = undefined;
+    if (!running) return;
+    const project = options.project();
+    if (project && scene) presentFrame(project);
+    if (clock.playing.value || dirty) scheduleTick();
+  }
+
   function stop() {
+    running = false;
     if (handle !== undefined) cancelAnimationFrame(handle);
     handle = undefined;
     halt();
@@ -182,8 +198,9 @@ export function createPreviewPlayer(options: PlayerOptions) {
       invalidate();
     },
     start() {
+      running = true;
       sound.pump();
-      handle ??= requestAnimationFrame(tick);
+      if (clock.playing.value || dirty) scheduleTick();
     },
     stop,
     dispose() {

@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { classifyFilePresentation, usesDocumentPreview } from "../../../../assets/file-presentation";
+import SpacePreviewImage from "../../../../assets/presentation/previews/SpacePreviewImage.vue";
 import type { SpaceNodePayload } from "../../../../model/nodes/node-payload";
 import SpaceDocumentPreview from "../../../../reading/host/info/presentation/SpaceDocumentPreview.vue";
 import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
@@ -69,20 +70,16 @@ const work = computed(() => nodePayloadWork(props.data));
     :presentation-context="presentationContext"
   />
   <SpaceDocumentPreview
-    v-else-if="
-      documentPreviewProps &&
-      presentationContext.viewport.level === 'full' &&
-      (documentPreviewProps.previewPath || documentPreviewProps.previewText)
-    "
+    v-else-if="documentPreviewProps && (documentPreviewProps.previewPath || documentPreviewProps.previewText)"
     v-bind="documentPreviewProps"
     fill
   />
-  <img
+  <SpacePreviewImage
     v-else-if="presentation.previewSource"
     :src="presentation.previewSource"
     :alt="presentation.title"
-    class="block min-h-0 flex-1 object-contain"
-    draggable="false"
+    fit="contain"
+    class="min-h-0 flex-1"
   />
   <SpaceCanvasMarkdown
     v-else-if="data.kind === 'markdown'"
@@ -104,11 +101,8 @@ const work = computed(() => nodePayloadWork(props.data));
   />
   <div v-else class="min-h-0 flex-1 overflow-hidden px-3 py-2.5">
     <p
-      class="leading-relaxed whitespace-pre-wrap text-fg-secondary"
-      :class="[
-        presentation.mono && 'font-mono',
-        presentationContext.viewport.level === 'compact' ? 'text-caption' : 'text-body',
-      ]"
+      class="text-caption leading-relaxed whitespace-pre-wrap text-fg-secondary"
+      :class="presentation.mono && 'font-mono'"
     >
       {{ text }}
     </p>

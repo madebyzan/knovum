@@ -126,7 +126,9 @@ describe("restoreWorkbench", () => {
     expect(context.readerWidth.value).toBe(50);
     expect(context.readerFocusMode.value).toBe(true);
     expect(context.backgroundPattern.value).toBe("none");
-    expect([...context.runtime.retained.keys()]).toEqual(["inbox"]);
+    // Inactive pure Space tabs stay lazy until first visited instead of eagerly preloading on startup.
+    expect([...context.runtime.retained.keys()]).toEqual([]);
+    expect(repository.load).toHaveBeenCalledExactlyOnceWith("research");
     expect(opened).toEqual(["document:brief"]);
   });
 

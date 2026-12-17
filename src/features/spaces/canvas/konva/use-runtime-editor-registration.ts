@@ -63,7 +63,24 @@ export function useRuntimeEditorRegistration(options: RuntimeEditorRegistrationO
     selection: options.selection,
     snapshot: () => props.sceneInput.editSnapshot,
     structureBoundsById: () => options.projections.structureBoundsById.value,
-    selectableNodeIds: () => toValue(options.scene).nodes.map(({ node }) => node.id),
+    selectAll: () => {
+      const index = options.projections.structureIndex.value;
+      const scopeParentId = props.groupScopePath.at(-1) ?? null;
+      const directChildren = index.childrenByParent.get(scopeParentId) ?? [];
+      const visibleContentIds = new Set(
+        props.sceneInput.nodes.filter((node) => !node.hidden).map((node) => node.id),
+      );
+      const nodeIds: string[] = [];
+      const structureNodeIds: string[] = [];
+      for (const child of directChildren) {
+        if (child.kind === "content") {
+          if (visibleContentIds.has(child.nodeId)) nodeIds.push(child.nodeId);
+        } else {
+          structureNodeIds.push(child.id);
+        }
+      }
+      options.selection.setSelection({ nodeIds, structureNodeIds });
+    },
     stage: options.stage,
     stageComponent: options.stageComponent,
     viewport: options.viewport,

@@ -1,6 +1,7 @@
 import { computed, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { useEditorTabLoading } from "../../session/editor-tab-loading";
 import type { SpaceEditorTab } from "../../session/workbench-tab";
 import { isVideoMaterial } from "../material";
 import { createPreviewPlayer } from "../playback/preview-player";
@@ -44,7 +45,7 @@ export function useVideoEditor(
   });
   const filmstrips = createFilmstripCache({
     videos: player.videos,
-    suspended: () => player.playing.value,
+    suspended: () => !active.value || player.playing.value,
   });
   const waveforms = createWaveformCache({ spaceId: tab.spaceId, audible: player.media.audible });
   const selection = useVideoSelection({
@@ -99,20 +100,35 @@ export function useVideoEditor(
     },
   });
 
+  useEditorTabLoading(
+    () => tab.id,
+    "bootstrap",
+    () =>
+      active.value &&
+      !project.value &&
+      !session.obsolete.value &&
+      !session.error.value &&
+      !bootstrap.error.value,
+  );
+
   watch(
     active,
     (isActive) => {
       if (isActive) {
-        player.seek(session.timelineMs.value);
+        if (player.positionMs() !== session.timelineMs.value) player.seek(session.timelineMs.value);
         player.start();
-      } else player.stop();
+        if (!player.playing.value) filmstrips.resume();
+      } else {
+        session.timelineMs.value = player.positionMs();
+        player.stop();
+      }
     },
     { immediate: true },
   );
   watch(player.playing, (playing) => {
     if (playing) return;
     session.timelineMs.value = player.positionMs();
-    filmstrips.resume();
+    if (active.value) filmstrips.resume();
   });
   watch([project, materials.available], () => player.revise());
   watch(

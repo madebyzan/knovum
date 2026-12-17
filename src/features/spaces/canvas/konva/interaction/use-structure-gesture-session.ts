@@ -1,18 +1,22 @@
-import { useRafFn } from "@vueuse/core";
+import { useKeyModifier } from "@vueuse/core";
 import type Konva from "konva";
-import { nextTick, onScopeDispose, shallowRef, type Ref } from "vue";
+import { onScopeDispose, shallowRef, watch } from "vue";
 
-import type { SpaceEditCommand } from "../../../../../shared/contracts/generated/spaces/SpaceEditCommand";
-import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
-import { createStructureIndex } from "../../../model/structure/structure-index";
-import { isStructureNodeEffectivelyLocked } from "../../../model/structure/structure-queries";
-import { sectionDropMoveCommand } from "../../../structure/section-drop-reparent";
-import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor-port";
+import type { CanvasPoint } from "../../core/contracts/canvas-editor-port";
 import type { CanvasDirectManipulation } from "./canvas-gesture-session";
 import type { CanvasGestureFeedback } from "./canvas-snapping";
+import { createCanvasDragChannel } from "./drag-translation";
+import { createGesturePreviewScheduler, type PendingStructurePreview } from "./gesture-preview-scheduler";
 import type { GroupHandleTransform } from "./group-handle-transform";
 import { createSectionFrameGesture } from "./section-frame-gesture";
-import { captureStructureGesture } from "./structure-gesture-capture";
+import {
+  captureStructureGestureWithSets,
+  createStructureGestureCommitter,
+  resolveNextSnapFeedback,
+  resolveUnlockedNudgeCommand,
+  type CapturedStructureGesture,
+  type StructureGestureOptions,
+} from "./structure-gesture-lifecycle";
 import {
   projectStructureGesture,
   structureGestureChangesLayout,
@@ -20,52 +24,83 @@ import {
   type StructureGestureCommand,
 } from "./structure-gesture-preview";
 
-interface StructureGestureOptions {
-  snapshot(): SpaceEditSnapshot;
-  selectedRootIds(): readonly string[];
-  bounds(): ReadonlyMap<string, CanvasRect>;
-  execute(command: SpaceEditCommand): Promise<unknown>;
-  preview: Ref<SpaceEditSnapshot | undefined>;
-  previewDrop(rootIds: readonly string[], delta: CanvasPoint | undefined): void;
-  expandedSectionId(): string | undefined;
-  zoom(): number;
-}
-
 export function useStructureGestureSession(options: StructureGestureOptions) {
   const directManipulation = shallowRef<CanvasDirectManipulation>();
   const feedback = shallowRef<CanvasGestureFeedback>();
-  let active: ReturnType<typeof capture>;
+  const metaPressed = useKeyModifier("Meta");
+  const controlPressed = useKeyModifier("Control");
+  const dragChannel = createCanvasDragChannel();
+  let active: CapturedStructureGesture | undefined;
   let command: StructureGestureCommand | undefined;
-  let committing = false;
   let grabOffset: CanvasPoint | undefined;
-  let pendingPreview:
-    | {
-        command: StructureGestureCommand;
-        guides?: CanvasGestureFeedback["guides"];
-        dropDelta?: CanvasPoint;
-      }
-    | undefined;
+  let lastRawDelta: CanvasPoint | undefined;
+  let resizeGesture: ReturnType<typeof createSectionFrameGesture> | undefined;
 
-  function applyPreview(next: NonNullable<typeof pendingPreview>) {
+  const committer = createStructureGestureCommitter({
+    snapshot: options.snapshot,
+    expandedSectionId: options.expandedSectionId,
+    execute: options.execute,
+    onSettled: clear,
+  });
+
+  function applyFeedback(
+    guides: CanvasGestureFeedback["guides"] | undefined,
+    anchors?: CanvasGestureFeedback["anchors"],
+  ) {
+    const next = resolveNextSnapFeedback(feedback.value, guides, anchors);
+    if (next.changed) feedback.value = next.value;
+  }
+
+  function applyPreview(next: PendingStructurePreview) {
     if (!active) return;
-    options.preview.value = projectStructureGesture(active.snapshot, next.command);
-    if (next.guides !== undefined) feedback.value = { guides: next.guides };
-    if (next.dropDelta !== undefined) options.previewDrop(active.roots, next.dropDelta);
+    if (next.command.kind === "structure.move") {
+      dragChannel.update({
+        structureNodeIds: active.movingStructureIds,
+        nodeIds: active.movingNodeIds,
+        dx: next.command.delta.x,
+        dy: next.command.delta.y,
+      });
+    } else {
+      options.preview.value = projectStructureGesture(active.snapshot, next.command);
+    }
+    applyFeedback(next.guides, next.anchors);
+    if (next.dropDelta !== undefined && active.hasStationaryTargets) {
+      options.previewDrop(active.roots, next.dropDelta);
+    }
   }
 
-  const previewRaf = useRafFn(flushPendingPreview, { immediate: false, once: true });
-
-  function cancelPendingPreview() {
-    previewRaf.pause();
-    pendingPreview = undefined;
+  function resolveMoveDelta(delta: CanvasPoint) {
+    if (!active) return;
+    lastRawDelta = delta;
+    const snappingEnabled = !metaPressed.value && !controlPressed.value;
+    if (!snappingEnabled) active.resetSnap();
+    const snapped = snappingEnabled
+      ? active.snap(delta, options.zoom(), options.viewportRect?.())
+      : { x: delta.x, y: delta.y, guides: [] as const, anchors: [] as const };
+    const nextCommand: StructureGestureCommand = {
+      kind: "structure.move",
+      rootIds: active.roots,
+      delta: { x: snapped.x, y: snapped.y },
+    };
+    command = nextCommand;
+    applyPreview({
+      command: nextCommand,
+      guides: snapped.guides,
+      anchors: snapped.anchors,
+      dropDelta: { x: snapped.x, y: snapped.y },
+    });
   }
 
-  function flushPendingPreview() {
-    previewRaf.pause();
-    const next = pendingPreview;
-    pendingPreview = undefined;
-    if (next) applyPreview(next);
-  }
+  watch([metaPressed, controlPressed], () => {
+    if (!active || !lastRawDelta) return;
+    active.resetSnap();
+    resolveMoveDelta(lastRawDelta);
+  });
+
+  const scheduler = createGesturePreviewScheduler({
+    onMoveDelta: resolveMoveDelta,
+    onPreview: applyPreview,
+  });
 
   function schedulePreview(
     next: StructureGestureCommand,
@@ -73,52 +108,51 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
   ) {
     if (!active) return;
     command = next;
-    const entry = { command: next, ...extras };
-    // Leading-edge apply keeps the first move instantaneous, then coalesces burst moves to 1/frame.
-    if (!previewRaf.isActive.value) {
-      applyPreview(entry);
-      previewRaf.resume();
-    } else {
-      pendingPreview = entry;
-    }
+    scheduler.schedulePreview({ command: next, ...extras });
   }
 
-  function capture(structureNodeId: string, target: Konva.Node, kind: CanvasDirectManipulation) {
-    if (committing) return undefined;
-    const captured = captureStructureGesture({
+  function capture(
+    structureNodeId: string,
+    target: Konva.Node | undefined,
+    kind: CanvasDirectManipulation,
+  ): CapturedStructureGesture | undefined {
+    if (committer.isCommitting()) return undefined;
+    if (active) cancel();
+    const captured = captureStructureGestureWithSets({
       id: structureNodeId,
       target,
       snapshot: options.snapshot(),
       selectedIds: options.selectedRootIds(),
       boundsByNodeId: options.bounds(),
+      viewportRect: options.viewportRect?.(),
     });
-    if (captured) directManipulation.value = kind;
+    if (!captured) return undefined;
+    directManipulation.value = kind;
     command = undefined;
     return captured;
   }
 
-  function beginMove(structureNodeId: string, target: Konva.Node) {
-    active = capture(structureNodeId, target, "drag");
-    const point = target.getParent()!.getRelativePointerPosition()!;
-    grabOffset = { x: point.x - target.x(), y: point.y - target.y() };
+  function beginPointerMove(structureNodeId: string, startWorldPoint: CanvasPoint): boolean {
+    active = capture(structureNodeId, undefined, "drag");
+    if (!active) return false;
+    grabOffset = { ...startWorldPoint };
+    lastRawDelta = undefined;
+    return true;
   }
 
-  function move() {
-    if (!active) return;
-    const point = active.target.getParent()!.getRelativePointerPosition()!;
-    const delta = {
-      x: point.x - grabOffset!.x - active.origin.x,
-      y: point.y - grabOffset!.y - active.origin.y,
-    };
-    const snapped = active.snap(delta, options.zoom());
-    active.target.position({ x: active.origin.x + snapped.x, y: active.origin.y + snapped.y });
-    schedulePreview(
-      { kind: "structure.move", rootIds: active.roots, delta: { x: snapped.x, y: snapped.y } },
-      { guides: snapped.guides, dropDelta: { x: snapped.x, y: snapped.y } },
-    );
+  function movePointerTo(worldPoint: CanvasPoint) {
+    if (!active || !grabOffset) return;
+    const delta = { x: worldPoint.x - grabOffset.x, y: worldPoint.y - grabOffset.y };
+    if (dragChannel.get() === undefined && !scheduler.isScheduled()) return resolveMoveDelta(delta);
+    scheduler.scheduleMove(delta);
   }
 
-  let resizeGesture: ReturnType<typeof createSectionFrameGesture> | undefined;
+  function movePointerImmediate(worldPoint: CanvasPoint) {
+    if (!active || !grabOffset) return;
+    scheduler.cancel();
+    resolveMoveDelta({ x: worldPoint.x - grabOffset.x, y: worldPoint.y - grabOffset.y });
+  }
+
   function beginResize(
     structureNodeId: string,
     corner: SectionResizeCorner,
@@ -126,41 +160,37 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     origin: CanvasPoint,
   ) {
     active = capture(structureNodeId, target, "transform");
-    const layout = active?.snapshot.layouts.find(
-      (candidate) => candidate.structureNodeId === structureNodeId,
-    );
-    if (active)
-      resizeGesture = createSectionFrameGesture({
-        id: structureNodeId,
-        corner,
-        aspectLocked: layout?.kind === "section" && Boolean(layout.aspectLocked),
-        target,
-        origin,
-        frame: options.bounds().get(structureNodeId)!,
-      });
+    const layout = active?.snapshot.layouts.find((item) => item.structureNodeId === structureNodeId);
+    if (!active) return;
+    resizeGesture = createSectionFrameGesture({
+      id: structureNodeId,
+      corner,
+      aspectLocked: layout?.kind === "section" && Boolean(layout.aspectLocked),
+      target,
+      origin,
+      frame: options.bounds().get(structureNodeId)!,
+    });
   }
 
-  function resize() {
-    if (active && resizeGesture) schedulePreview(resizeGesture.command());
-  }
+  const resize = () => active && resizeGesture && schedulePreview(resizeGesture.command());
+  const beginTransform = (id: string, target: Konva.Node) => {
+    active = capture(id, target, "transform");
+  };
+  const transform = (input: GroupHandleTransform) => {
+    if (!active) return;
+    schedulePreview({
+      kind: "structure.transform",
+      rootIds: active.roots,
+      ...input,
+      translation: { x: 0, y: 0 },
+    });
+  };
 
-  function beginTransform(structureNodeId: string, target: Konva.Node) {
-    active = capture(structureNodeId, target, "transform");
-  }
-
-  function transform(input: GroupHandleTransform) {
-    if (active)
-      schedulePreview({
-        kind: "structure.transform",
-        rootIds: active.roots,
-        ...input,
-        translation: { x: 0, y: 0 },
-      });
-  }
+  watch(options.snapshot, committer.onSnapshotChanged, { flush: "sync" });
 
   async function finish() {
     if (!active) return;
-    flushPendingPreview();
+    scheduler.flush();
     const finished = active;
     const final = command;
     const resizing = resizeGesture;
@@ -169,68 +199,58 @@ export function useStructureGestureSession(options: StructureGestureOptions) {
     feedback.value = undefined;
     if (!final || !structureGestureChangesLayout(finished.snapshot, final)) {
       resizing?.cancel();
-      finished.target.position(finished.origin);
+      finished.target?.position(finished.origin);
       return clear();
     }
-    committing = true;
-    try {
-      const persisted =
-        final.kind === "structure.move"
-          ? sectionDropMoveCommand(
-              { snapshot: finished.snapshot, rootIds: final.rootIds, delta: final.delta },
-              options.expandedSectionId(),
-            )
-          : final;
-      await options.execute(persisted);
-    } catch (error) {
-      finished.target.position(finished.origin);
-      throw error;
-    } finally {
-      await nextTick();
-      resizing?.settle(options.snapshot());
-      committing = false;
-      clear();
-    }
+    await committer.commit(finished, final, resizing);
   }
 
   function clear() {
-    cancelPendingPreview();
+    scheduler.cancel();
     command = undefined;
     grabOffset = undefined;
+    lastRawDelta = undefined;
+    dragChannel.clear();
     options.preview.value = undefined;
     directManipulation.value = undefined;
     options.previewDrop([], undefined);
   }
 
   function cancel() {
-    if (!active) return false;
+    if (!active && !committer.isCommitting()) return false;
     const cancelled = active;
     active = undefined;
+    committer.cancel();
     resizeGesture?.cancel();
     resizeGesture = undefined;
-    cancelled.target.stopDrag();
-    cancelled.target.position(cancelled.origin);
+    cancelled?.target?.stopDrag();
+    if (cancelled) cancelled.target?.position(cancelled.origin);
     feedback.value = undefined;
     clear();
     return true;
   }
 
   async function nudge(delta: CanvasPoint) {
-    const index = createStructureIndex(options.snapshot().structure);
-    const rootIds = options.selectedRootIds().filter((id) => !isStructureNodeEffectivelyLocked(id, index));
-    if (rootIds.length) await options.execute({ kind: "structure.move", rootIds, delta });
+    const cmd = resolveUnlockedNudgeCommand(options.snapshot(), options.selectedRootIds(), delta);
+    if (cmd) await options.execute(cmd);
   }
 
-  onScopeDispose(cancel);
+  onScopeDispose(() => {
+    cancel();
+    dragChannel.dispose();
+  });
+
   return {
-    beginMove,
+    beginPointerMove,
     beginResize,
     beginTransform,
     cancel,
     directManipulation,
+    dragChannel,
     feedback,
     finish,
-    move,
+    movePointerImmediate,
+    movePointerTo,
     nudge,
     resize,
     transform,

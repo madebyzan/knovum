@@ -8,6 +8,7 @@ import { useImageEditSessionStore } from "../../../../image-editing/image-edit-s
 import type { SpaceNodePayload } from "../../../../model/nodes/node-payload";
 import { useSpaceStore } from "../../../../session/space-store";
 import { canvasNodeWork } from "../../../host/presentation/nodes/canvas-node-work";
+import { useCanvasSpaceContext } from "../canvas-space-context";
 
 const ACTIONABLE_STATUS_RANK = {
   failed: 0,
@@ -27,16 +28,19 @@ export function useCanvasNodeStatus(
 ) {
   const { t } = useI18n();
   const spaceStore = useSpaceStore();
-  const { activeSpaceId, mediaAnalysisIds } = storeToRefs(spaceStore);
+  const { mediaAnalysisIds } = storeToRefs(spaceStore);
+  const canvasSpace = useCanvasSpaceContext();
   const enrichmentJobs = inject(enrichmentProjectionKey);
   if (!enrichmentJobs) throw new Error("Canvas enrichment projection is unavailable");
   const imageEditSession = useImageEditSessionStore();
 
   const enrichment = computed(() => {
+    if (!canvasSpace.active.value) return undefined;
     const currentNodeId = toValue(nodeId);
+    const owningSpaceId = canvasSpace.spaceId.value;
     let best: { job: (typeof enrichmentJobs.value)[number]["job"]; rank: number } | undefined;
     for (const { job } of enrichmentJobs.value) {
-      if (job.spaceId !== activeSpaceId.value || job.nodeId !== currentNodeId) continue;
+      if (job.spaceId !== owningSpaceId || job.nodeId !== currentNodeId) continue;
       if (!isActionableStatus(job.status)) continue;
       const rank = ACTIONABLE_STATUS_RANK[job.status];
       if (!best || rank < best.rank) best = { job, rank };
@@ -64,9 +68,8 @@ export function useCanvasNodeStatus(
 
   const openedInEditor = computed(() => {
     const currentNodeId = toValue(nodeId);
-    return spaceStore.editorTabs.some(
-      (tab) => tab.spaceId === activeSpaceId.value && tab.nodeId === currentNodeId,
-    );
+    const owningSpaceId = canvasSpace.spaceId.value;
+    return spaceStore.editorTabs.some((tab) => tab.spaceId === owningSpaceId && tab.nodeId === currentNodeId);
   });
 
   return {

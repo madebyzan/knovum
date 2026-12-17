@@ -41,7 +41,8 @@ const ringOffset = computed(() =>
 
 <template>
   <div
-    class="work-state-enter @container relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-surface-muted"
+    class="@container relative flex min-h-0 flex-1 items-center justify-center overflow-hidden"
+    :class="appearance === 'loading' ? 'bg-surface-skeleton' : 'work-state-enter bg-surface-muted'"
     role="status"
     aria-live="polite"
     :aria-label="message"

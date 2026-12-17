@@ -71,12 +71,10 @@ watch(
   { immediate: true },
 );
 const draftEpoch = shallowRef(0);
-const projectLeave = useSpeechProjectLeave(
-  saveRevision,
-  openProject,
-  () => (draftEpoch.value += 1),
-  settleRevisionSave,
-);
+const projectLeave = useSpeechProjectLeave(saveRevision, openProject, () => (draftEpoch.value += 1), {
+  active: savingRevision,
+  settle: settleRevisionSave,
+});
 
 async function requestClose() {
   try {

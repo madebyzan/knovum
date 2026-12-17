@@ -14,19 +14,20 @@ interface RevealedLineageOptions {
 }
 
 /**
- * The direct lineage relations for the selection, plus lineage edges linking nodes inside an
- * active focus set. Lineage lines stay hidden at rest and selecting content reveals its immediate
- * sources and outputs; a selected group or section reveals direct lineage for the content inside
- * it, since pressing grouped content selects its group.
+ * Direct lineage relations for a single selected content node, plus internal lineage edges linking
+ * nodes inside an active multi-node focus set. Lineage lines stay hidden at rest and during
+ * multi-selection (marquee or multi-node groups/sections), where bulk layout and organization take
+ * precedence over per-node lineage inspection.
  */
 export function useRevealedLineage(options: RevealedLineageOptions) {
   return computed(() => {
     const index = toValue(options.structureIndex);
     // The selection is reconciled with the structure after it changes, so read what still exists.
     const roots = [...toValue(options.structureNodeIds)].filter((id) => index.structureById.has(id));
-    const contentIds = [...toValue(options.nodeIds), ...contentNodeIdsWithin(roots, index)];
+    const contentIds = new Set([...toValue(options.nodeIds), ...contentNodeIdsWithin(roots, index)]);
     const relations = options.relations();
-    const revealed = new Set(lineageRelationIds(relations, contentIds));
+    const revealed =
+      contentIds.size === 1 ? new Set(lineageRelationIds(relations, [...contentIds])) : new Set<string>();
     const focusIds = options.focusNodeIds();
     if (focusIds.length > 1) {
       for (const id of internalLineageRelationIds(relations, focusIds)) revealed.add(id);

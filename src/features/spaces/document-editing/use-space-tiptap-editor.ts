@@ -43,7 +43,7 @@ export function useSpaceTiptapEditor(
     headings.value = spaceTiptapHeadings(instance);
   }, 200);
   const editorOptions: Partial<EditorOptions> = {
-    editable: active.value && !session.error.value,
+    editable: !session.error.value,
     extensions: createSpaceTiptapExtensions(
       t("spaces.editor.placeholder"),
       (error) =>
@@ -66,12 +66,19 @@ export function useSpaceTiptapEditor(
   const editor = useEditor(editorOptions);
   const saving = useDocumentSave(session, editor, active);
   watch(
-    [active, session.error, saving.suspended, editor],
-    ([visible, error, suspended]) => {
-      editor.value?.setEditable(visible && !error && !suspended);
+    [session.error, saving.suspended, editor],
+    ([error, suspended]) => {
+      const nextEditable = !error && !suspended;
+      if (editor.value && editor.value.isEditable !== nextEditable) {
+        editor.value.setEditable(nextEditable);
+      }
     },
     { immediate: true },
   );
+  // Release focus in O(1) when hidden without toggling `setEditable`, which re-walks every ProseMirror NodeView.
+  watch(active, (visible) => {
+    if (!visible && editor.value?.isFocused) editor.value.commands.blur();
+  });
   watch(session.contentVersion, () => {
     const previous = editor.value;
     editor.value = new Editor({ ...editorOptions, ...editorContent(editorNode.value.data) });

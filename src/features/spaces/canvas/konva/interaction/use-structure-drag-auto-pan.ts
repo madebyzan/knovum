@@ -1,7 +1,7 @@
-import type Konva from "konva";
-
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
 import { createStructureIndex } from "../../../model/structure/structure-index";
+import type { CanvasPoint } from "../../core/contracts/canvas-editor-port";
+import { canvasPointFromScreen } from "../../core/viewport-math";
 import type { useStageViewport } from "../viewport/use-stage-viewport";
 import { useCanvasEdgeAutoPan } from "./use-canvas-edge-auto-pan";
 import type { useStructureGestureSession } from "./use-structure-gesture-session";
@@ -16,32 +16,37 @@ interface StructureDragAutoPanOptions {
 export function useStructureDragAutoPan(options: StructureDragAutoPanOptions) {
   let active = false;
   const autoPan = useCanvasEdgeAutoPan({
-    onPan: () => {
-      if (!active) return;
-      options.gestures.move();
+    beginGesture: options.viewport.beginViewportGesture,
+    flushViewport: options.viewport.camera.flush,
+    onPan: ({ screenPoint }) => {
+      if (active) {
+        options.gestures.movePointerImmediate(
+          canvasPointFromScreen(screenPoint, options.viewport.getViewport()),
+        );
+      }
     },
-    setViewport: options.viewport.setViewport,
+    setViewport: options.viewport.panViewport,
     size: options.viewport.size,
     viewport: options.viewport.getViewport,
   });
 
-  function begin(structureNodeId: string, event: Konva.KonvaEventObject<DragEvent>) {
-    active = true;
+  function beginStructurePointer(structureNodeId: string, startWorldPoint: CanvasPoint): boolean {
     options.onBegin();
-    options.gestures.beginMove(structureNodeId, event.target);
+    if (!options.gestures.beginPointerMove(structureNodeId, startWorldPoint)) return false;
+    active = true;
+    return true;
   }
 
-  function beginNode(nodeId: string, event: Konva.KonvaEventObject<DragEvent>) {
+  function beginNodePointer(nodeId: string, startWorldPoint: CanvasPoint): boolean {
     const id = createStructureIndex(options.snapshot().structure).structureNodeIdByNodeId.get(nodeId);
-    if (!id) throw new Error(`Content structure is unavailable: ${nodeId}`);
-    begin(id, event);
+    if (!id) return false;
+    return beginStructurePointer(id, startWorldPoint);
   }
 
-  function move(event: Konva.KonvaEventObject<DragEvent>) {
+  function movePointer(worldPoint: CanvasPoint, screenPoint?: CanvasPoint) {
     if (!active) return;
-    options.gestures.move();
-    const point = event.target.getStage()?.getPointerPosition();
-    if (point) autoPan.update(point);
+    options.gestures.movePointerTo(worldPoint);
+    if (screenPoint) autoPan.update(screenPoint);
   }
 
   async function end() {
@@ -53,7 +58,8 @@ export function useStructureDragAutoPan(options: StructureDragAutoPanOptions) {
   function cancel() {
     autoPan.stop();
     active = false;
+    options.gestures.cancel();
   }
 
-  return { begin, beginNode, cancel, end, move };
+  return { beginNodePointer, beginStructurePointer, cancel, end, movePointer };
 }

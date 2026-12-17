@@ -4,13 +4,13 @@ import { useI18n } from "vue-i18n";
 
 import UiFindBar from "../../../../shared/ui/UiFindBar.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
+import type { ReaderFindController } from "./reader-find-controller";
 import SpaceReaderFontControls from "./SpaceReaderFontControls.vue";
-import type { useDomBlockFind } from "./use-dom-block-find";
 import type { useReaderTypography } from "./use-reader-typography";
 
 withDefaults(
   defineProps<{
-    find: ReturnType<typeof useDomBlockFind>;
+    find: ReaderFindController;
     typography: ReturnType<typeof useReaderTypography>;
     showControls?: boolean;
   }>(),

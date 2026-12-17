@@ -21,7 +21,7 @@ defineProps<{ placement: "field" | "skeleton" | "inline" | "selection" }>();
 
 <style scoped>
 .work-surface--skeleton {
-  background-color: var(--color-surface-muted);
+  background-color: var(--color-surface-skeleton);
 }
 
 .work-surface--field {
@@ -69,6 +69,11 @@ defineProps<{ placement: "field" | "skeleton" | "inline" | "selection" }>();
   transform: translateX(-50%);
   animation: work-sheen-sweep 1.95s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   will-change: transform;
+}
+
+.work-surface--skeleton .work-sheen {
+  animation-duration: 1.5s;
+  animation-delay: -0.25s;
 }
 
 .work-surface--field .work-sheen {

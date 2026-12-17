@@ -25,6 +25,12 @@ export interface PdfRegionRenderPlan {
   readonly height: number;
 }
 
+interface PdfThumbnailRenderTarget {
+  readonly pageNumber: number;
+  readonly canvas: HTMLCanvasElement;
+  readonly targetWidth: number;
+}
+
 /** PDF.js base coordinates are in 72pt units while CSS pixels are 96 DPI. */
 const PDF_TO_CSS_SCALE = 96 / 72;
 const MIN_CAPTURE_SCALE = 4.0;
@@ -69,23 +75,48 @@ export function resolvePdfRegionRenderPlan(input: PdfRegionRenderPlanInput): Pdf
   return { scale, offsetX, offsetY, width, height };
 }
 
-/** Renders a single PDF page thumbnail onto a target canvas at crisp device pixel density. */
+function isRenderCancelled(error: unknown, signal?: AbortSignal): boolean {
+  return Boolean(signal?.aborted || (error instanceof Error && error.name === "RenderingCancelledException"));
+}
+
+/**
+ * Renders a single PDF page thumbnail onto a target canvas at crisp device pixel density.
+ * Supports AbortSignal cancellation so hiding the reader or switching tabs immediately cancels
+ * in-flight pdf.js RenderTasks instead of contending with the active tab.
+ */
+async function runCancellableRender(
+  renderTask: { promise: Promise<void>; cancel(): void },
+  signal?: AbortSignal,
+): Promise<boolean> {
+  const onAbort = () => renderTask.cancel();
+  signal?.addEventListener("abort", onAbort, { once: true });
+  try {
+    await renderTask.promise;
+    return !signal?.aborted;
+  } catch (error) {
+    if (isRenderCancelled(error, signal)) return false;
+    throw error;
+  } finally {
+    signal?.removeEventListener("abort", onAbort);
+  }
+}
+
 export async function renderPdfPageThumbnail(
   doc: PDFDocumentProxy,
-  pageNumber: number,
-  canvas: HTMLCanvasElement,
-  targetWidth: number,
-): Promise<void> {
-  const page = await doc.getPage(pageNumber);
+  target: PdfThumbnailRenderTarget,
+  signal?: AbortSignal,
+): Promise<boolean> {
+  if (signal?.aborted) return false;
+  const page = await doc.getPage(target.pageNumber);
+  if (signal?.aborted) return false;
   const base = page.getViewport({ scale: 1 });
   const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
-  const scale = (targetWidth / base.width) * dpr;
-  const viewport = page.getViewport({ scale });
-  canvas.width = Math.max(1, Math.round(viewport.width));
-  canvas.height = Math.max(1, Math.round(viewport.height));
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+  const viewport = page.getViewport({ scale: (target.targetWidth / base.width) * dpr });
+  target.canvas.width = Math.max(1, Math.round(viewport.width));
+  target.canvas.height = Math.max(1, Math.round(viewport.height));
+  const ctx = target.canvas.getContext("2d");
+  if (!ctx || signal?.aborted) return false;
+  return runCancellableRender(page.render({ canvasContext: ctx, viewport, canvas: target.canvas }), signal);
 }
 
 export interface RenderPdfRegionOptions {

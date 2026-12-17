@@ -3,7 +3,7 @@ import { computed, toValue, type MaybeRefOrGetter, type Ref } from "vue";
 
 /** The panel clock. `--knovum-panel-motion-*` in tokens.css carries the same values for the CSS fades. */
 export const PANEL_MOTION = {
-  durationMs: 280,
+  durationMs: 240,
   easing: [0.2, 0, 0, 1] as [number, number, number, number],
 };
 

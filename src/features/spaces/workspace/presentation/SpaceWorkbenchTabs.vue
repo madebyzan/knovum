@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Plus } from "@lucide/vue";
+import { ChevronDown, Plus } from "@lucide/vue";
 import { isString } from "es-toolkit";
 import { storeToRefs } from "pinia";
 import { TabsList, TabsRoot } from "reka-ui";
-import { nextTick, useTemplateRef, watch, watchEffect } from "vue";
+import { computed, nextTick, useTemplateRef, watch, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { toast } from "vue-sonner";
@@ -12,7 +12,9 @@ import { logDesktopError as logError } from "../../../../foundation/desktop/logg
 import { syncWorkspaceMenuState } from "../../../../foundation/desktop/workspace-menu";
 import { formatErrorDiagnostic, getErrorMessage } from "../../../../foundation/errors/error-format";
 import { isApplicationLeaveCancelled } from "../../../../shared/contracts/application-leave";
+import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
+import { useHorizontalEdgeFade } from "../../../../shared/ui/use-horizontal-edge-fade";
 import { useSpaceStore } from "../../session/space-store";
 import SpaceLibraryToolbar from "./library/SpaceLibraryToolbar.vue";
 import SpaceWorkbenchTab from "./SpaceWorkbenchTab.vue";
@@ -21,19 +23,27 @@ import { useWorkbenchTabViews } from "./use-workbench-tab-views";
 
 const store = useSpaceStore();
 const route = useRoute();
-const { activeTabId, pendingTabId, closedTabs, permanentTabId, surface } = storeToRefs(store);
+const { activeTabId, closedTabs, permanentTabId, surface } = storeToRefs(store);
 const { locale, t } = useI18n();
 const tabViews = useWorkbenchTabViews();
 const tabsViewport = useTemplateRef<HTMLDivElement>("tabsViewport");
+const { maskStyle: tabEdgeMaskStyle, sync: syncTabScrollEdges } = useHorizontalEdgeFade(tabsViewport);
+
+const overflowTabItems = computed(() =>
+  tabViews.value.map((view) => ({
+    label: view.title,
+    checked: view.active,
+    onSelect: () => activateTab(view.id),
+  })),
+);
 
 function createSpace() {
   void store.createSpace(t("spaces.space.untitled")).catch(reportTabFailure);
 }
 
 /**
- * Opening a tab loads a work surface and commits the outgoing one, so the strip activates manually:
- * focus — from the secondary button that opens the tab menu or from roving arrow keys — only moves,
- * and Enter or Space opens the focused tab.
+ * Keyboard roving focus (arrow keys or context-menu focus) stays manual so Enter/Space activates,
+ * while pointerdown on a tab switches immediately on Frame 0.
  */
 function activateTab(tabId: unknown) {
   if (!isString(tabId)) throw new TypeError("Workbench tab identifiers must be strings");
@@ -53,6 +63,7 @@ async function closeTabs(operation: () => Promise<void>) {
     await operation();
     await nextTick();
     focusActiveTab();
+    syncTabScrollEdges();
   } catch (error) {
     reportTabFailure(error);
   }
@@ -68,12 +79,14 @@ function reportTabFailure(error: unknown) {
   void logError(`Workbench tab action failed: ${formatErrorDiagnostic(error)}`);
 }
 
-watch(activeTabId, async (tabId) => {
-  if (!tabId) return;
+watch([activeTabId, () => tabViews.value.length], async ([tabId]) => {
   await nextTick();
-  tabsViewport.value
-    ?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(tabId)}"]`)
-    ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (tabId) {
+    tabsViewport.value
+      ?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(tabId)}"]`)
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  syncTabScrollEdges();
 });
 
 watchEffect(() => {
@@ -94,29 +107,39 @@ watchEffect(() => {
     <TabsRoot
       v-else
       activation-mode="manual"
-      :model-value="pendingTabId ?? activeTabId ?? ''"
+      :model-value="activeTabId ?? ''"
       class="flex min-w-0 flex-1 items-center gap-1"
       @update:model-value="activateTab"
     >
       <div
         ref="tabsViewport"
         class="flex max-w-full min-w-0 scrollbar-none items-center overflow-x-auto py-1 [&::-webkit-scrollbar]:hidden"
+        :style="tabEdgeMaskStyle"
+        @scroll.passive="syncTabScrollEdges"
       >
         <TabsList :aria-label="t('spaces.space.tabs.label')" class="flex min-w-0 items-center gap-1">
           <SpaceWorkbenchTab
             v-for="view in tabViews"
             :key="view.id"
             :view="view"
+            @activate="activateTab(view.id)"
             @close="closeTabs(() => store.closeTab(view.id))"
             @context-menu="showTabMenu(view)"
           />
         </TabsList>
       </div>
-      <span class="shrink-0">
+      <div class="flex shrink-0 items-center gap-0.5">
         <UiIconButton :label="t('spaces.space.new')" shortcut="$mod+T" size="sm" @click="createSpace">
           <Plus class="size-3.5" :stroke-width="1.6" />
         </UiIconButton>
-      </span>
+        <UiDropdownMenu v-if="tabViews.length > 1" :items="overflowTabItems" align="end">
+          <template #trigger>
+            <UiIconButton :label="t('spaces.space.tabs.label')" size="sm">
+              <ChevronDown class="size-3.5" :stroke-width="1.6" />
+            </UiIconButton>
+          </template>
+        </UiDropdownMenu>
+      </div>
     </TabsRoot>
   </div>
 </template>

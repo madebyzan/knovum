@@ -1,9 +1,9 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { defineComponent, nextTick } from "vue";
+import { defineComponent, nextTick, shallowRef } from "vue";
 
 import { ApplicationLeaveCancelled } from "../../../shared/contracts/application-leave";
-import { flushSpaceSessionContent } from "../session/session-participants";
+import { flushSpaceSessionContent, hasBlockingSessionParticipants } from "../session/session-participants";
 import { useSpeechProjectLeave } from "../speech/shared/use-speech-project-leave";
 
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
@@ -18,7 +18,7 @@ describe("editor leave protection", () => {
           vi.fn<() => Promise<boolean>>().mockResolvedValue(true),
           openProject,
           vi.fn<() => void>(),
-          vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
+          { active: false, settle: vi.fn<() => Promise<void>>().mockResolvedValue(undefined) },
         );
         speech.updateDraft(true, {
           sourceRevision: "revision",
@@ -47,6 +47,7 @@ describe("editor leave protection", () => {
       let finishSave!: () => void;
       const admittedSave = new Promise<void>((resolve) => (finishSave = resolve));
       const discard = vi.fn<() => void>();
+      const saving = shallowRef(false);
       let speech!: ReturnType<typeof useSpeechProjectLeave>;
       const wrapper = mount(
         defineComponent({
@@ -55,7 +56,7 @@ describe("editor leave protection", () => {
               vi.fn<() => Promise<boolean>>().mockResolvedValue(true),
               vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
               discard,
-              () => admittedSave,
+              { active: saving, settle: () => admittedSave },
             );
             speech.updateDraft(true, {
               sourceRevision: "revision",
@@ -68,10 +69,13 @@ describe("editor leave protection", () => {
         }),
       );
       onTestFinished(() => wrapper.unmount());
+      saving.value = true;
+      expect(hasBlockingSessionParticipants()).toBe(true);
       const leaving = flushSpaceSessionContent();
       await nextTick();
       expect(speech.leave.dialogOpen.value).toBe(false);
       if (succeeded) speech.updateDraft(false);
+      saving.value = false;
       finishSave();
       await vi.waitFor(() => expect(speech.leave.dialogOpen.value).toBe(!succeeded));
       if (!succeeded) speech.leave.cancel();

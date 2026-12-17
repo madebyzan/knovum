@@ -28,9 +28,9 @@ export function websitePreviewSource(data: SpaceWebsitePayload): string | undefi
   return data.previewImagePath ? spaceAssetSource(data.previewImagePath) : undefined;
 }
 
-/** Excerpt text appears in `standard` / `full` (and interactive), staying quiet in `compact`. */
-export function showsWebsiteSummary(context: CanvasNodePresentationContext): boolean {
-  return context.mode === "interactive" || context.viewport.level !== "compact";
+/** Excerpt text stays visible across all mounted DOM tiers so zooming never pops summaries in/out. */
+export function showsWebsiteSummary(_context: CanvasNodePresentationContext): boolean {
+  return true;
 }
 
 /** Hero preview images are primary visual identity and stay visible across all mounted DOM tiers. */

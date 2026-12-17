@@ -2,6 +2,7 @@ import { useCached } from "@vueuse/core";
 import { isEqual } from "es-toolkit";
 import { computed, ref, shallowRef } from "vue";
 
+import type { CanvasViewport } from "../canvas/core/contracts/canvas-editor-port";
 import { buildUniqueWikiLinkTitleIndex } from "../model/knowledge/wikilink-target";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceRelation } from "../model/relations/relation";
@@ -29,6 +30,8 @@ export function createSpaceContentState() {
   const groupScopePath = shallowRef<string[]>([]);
   const scenes = shallowRef<SpaceScene[]>([]);
   const relations = shallowRef<SpaceRelation[]>([]);
+  const canvasViewState = shallowRef<CanvasViewport | null | undefined>();
+  const sessionRevision = shallowRef<string | undefined>();
   const ready = ref(false);
   const loading = ref(false);
   const libraryScope = ref<SpaceLibraryScope>("all");
@@ -47,6 +50,8 @@ export function createSpaceContentState() {
     groupScopePath,
     scenes,
     relations,
+    canvasViewState,
+    sessionRevision,
     ready,
     loading,
     libraryScope,

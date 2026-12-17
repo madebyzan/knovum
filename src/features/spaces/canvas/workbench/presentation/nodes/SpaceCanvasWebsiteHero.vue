@@ -3,6 +3,7 @@ import { Globe2 } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import SpacePreviewImage from "../../../../assets/presentation/previews/SpacePreviewImage.vue";
 import type { SpaceWebsitePayload } from "../../../../model/nodes/node-payload";
 import type { CanvasNodePresentationContext } from "../../../core/preview-policy";
 import SpaceCanvasNodeStatus from "./SpaceCanvasNodeStatus.vue";
@@ -40,16 +41,9 @@ const emptyMessage = computed(() =>
 <template>
   <div class="flex size-full min-h-0 flex-col overflow-hidden bg-surface-panel select-none">
     <div
-      class="relative h-[54%] w-full shrink-0 overflow-hidden border-b border-stroke-divider bg-surface-control/20"
+      class="relative h-[54%] w-full shrink-0 overflow-hidden border-b border-stroke-divider bg-surface-skeleton"
     >
-      <img
-        :src="previewSource"
-        alt=""
-        class="size-full object-cover object-center"
-        draggable="false"
-        loading="lazy"
-        decoding="async"
-      />
+      <SpacePreviewImage v-if="previewSource" :src="previewSource" fit="cover" />
     </div>
 
     <div class="flex min-h-0 flex-1 flex-col justify-start gap-1 overflow-hidden bg-surface-panel px-3 py-2">

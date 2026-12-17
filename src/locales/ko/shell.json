@@ -18,7 +18,9 @@
     "toggleSidebar": "사이드바 전환",
     "resizeSidebar": "사이드바 너비 조절",
     "resizeRightSidebar": "오른쪽 사이드바 너비 조절",
-    "saveFailed": "워크벤치 레이아웃을 저장할 수 없습니다."
+    "saveFailed": "워크벤치 레이아웃을 저장할 수 없습니다.",
+    "expandRightSidebar": "전체 보기로 확장",
+    "exitRightSidebarFullscreen": "전체 보기 종료"
   },
   "shortcuts": {
     "title": "키보드 단축키",

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { toRef } from "vue";
+import { computed, toRef } from "vue";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
@@ -9,8 +9,12 @@ import { useImageEditSessionStore } from "../image-edit-session-store";
 
 const session = useImageEditSessionStore();
 const leave = useUnsavedSessionParticipant({
+  active: computed(() => Boolean(session.active)),
   dirty: toRef(session, "dirty"),
-  beforeLeave: session.settleApply,
+  pendingWrite: {
+    active: toRef(session, "applying"),
+    settle: session.settleApply,
+  },
   discard: session.cancel,
   leaveClean: session.cancel,
   save: async () => {

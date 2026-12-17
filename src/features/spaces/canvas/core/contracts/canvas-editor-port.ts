@@ -69,6 +69,10 @@ export interface CanvasEditorPort {
   reveal(nodeIds: readonly string[], mode: "ensure-visible" | "focus"): void;
   navigateViewport(viewport: CanvasViewport): void;
   setViewport(viewport: CanvasViewport): void;
+  /** Holds camera settlement and enables pan-grade GPU compositing for external navigators (e.g. minimap). */
+  beginViewportGesture(): () => void;
+  /** Updates the live camera during an active external viewport gesture without settling or releasing holds. */
+  panViewport(viewport: CanvasViewport): void;
   setRelationColor(relationId: string, color: CanvasRelationColor): void;
   setNodeAppearance(nodeId: string, patch: Partial<CanvasNodeAppearance>): void;
   fitNodeContentHeight(nodeId: string, measurement: CanvasContentHeightMeasurement): void;

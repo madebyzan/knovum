@@ -54,7 +54,7 @@ export function createKonvaEditorPort(options: KonvaEditorPortOptions): CanvasEd
     alignSelection: (edge) => executeForSelection({ kind: "structure.align", edge }),
     autoLayoutSelection: (flow) => executeForSelection({ kind: "structure.auto-layout", flow, gap: 32 }),
     distributeSelection: (axis) => executeForSelection({ kind: "structure.distribute", axis }),
-    selectAll: () => options.setSelection(options.selectableNodeIds()),
+    selectAll: () => options.selectAll(),
     zoomIn: () => zoomCanvasViewport(animatedNavigation, 1.2),
     zoomOut: () => zoomCanvasViewport(animatedNavigation, 1 / 1.2),
     setZoom: (zoom) => setCanvasZoom(animatedNavigation, zoom),
@@ -62,6 +62,8 @@ export function createKonvaEditorPort(options: KonvaEditorPortOptions): CanvasEd
       revealCanvasTargets(animatedNavigation, targetIds, mode, options.structureBoundsById()),
     navigateViewport: options.animateViewport,
     setViewport: options.setViewport,
+    beginViewportGesture: options.beginViewportGesture,
+    panViewport: options.panViewport,
     setRelationColor: (relationId, color) =>
       report(
         options.onExecuteSpaceEdit({

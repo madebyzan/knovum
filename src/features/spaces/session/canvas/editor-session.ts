@@ -12,6 +12,8 @@ import { snapshotSpaceSessionParticipants } from "../session-participants";
 const activeEditor = shallowRef<CanvasEditorPort>();
 const viewport = shallowRef<CanvasViewport>();
 const viewportZoom = shallowRef<number>();
+let liveViewport: CanvasViewport | undefined;
+const viewportFrameListeners = new Set<(value: CanvasViewport) => void>();
 const EMPTY_SELECTION: CanvasSelectionSnapshot = {
   nodeIds: [],
   structureNodeIds: [],
@@ -35,6 +37,13 @@ const editorSession = {
   selection: readonly(selection),
   viewport,
   zoom: readonly(viewportZoom),
+  getLiveViewport: () => liveViewport ?? viewport.value,
+  observeViewportFrames(listener: (value: CanvasViewport) => void) {
+    viewportFrameListeners.add(listener);
+    return () => {
+      viewportFrameListeners.delete(listener);
+    };
+  },
   clearSelection: () => activeEditor.value?.clearSelection(),
   reveal: (nodeIds: readonly string[], mode: "ensure-visible" | "focus") =>
     activeEditor.value?.reveal(nodeIds, mode),
@@ -51,16 +60,24 @@ export function currentCanvasEditor() {
   return activeEditor.value ?? suspendedEditor;
 }
 
+function notifyViewportFrame(value: CanvasViewport) {
+  for (const listener of viewportFrameListeners) listener(value);
+}
+
 export function registerCanvasEditor(editor: CanvasEditorPort) {
   if (transitioning.value) suspendedEditor = editor;
   else activeEditor.value = editor;
-  viewport.value = editor.getViewport();
-  viewportZoom.value = viewport.value?.zoom;
+  const initial = editor.getViewport();
+  liveViewport = initial;
+  viewport.value = initial;
+  viewportZoom.value = initial?.zoom;
+  if (initial) notifyViewportFrame(initial);
   selection.value = editor.getSelectionSnapshot();
   return () => {
     if (suspendedEditor === editor) suspendedEditor = undefined;
     if (activeEditor.value !== editor) return;
     activeEditor.value = undefined;
+    liveViewport = undefined;
     viewport.value = undefined;
     viewportZoom.value = undefined;
     selection.value = EMPTY_SELECTION;
@@ -73,9 +90,17 @@ export function updateCanvasSelectionProjection(value: CanvasSelectionSnapshot) 
   selection.value = value;
 }
 
+export function emitCanvasViewportFrame(value: CanvasViewport) {
+  liveViewport = value;
+  if (viewportZoom.value !== value.zoom) viewportZoom.value = value.zoom;
+  notifyViewportFrame(value);
+}
+
 export function updateCanvasViewportProjection(value: CanvasViewport) {
+  liveViewport = value;
   viewport.value = value;
   if (viewportZoom.value !== value.zoom) viewportZoom.value = value.zoom;
+  notifyViewportFrame(value);
 }
 
 export function updateCanvasDirectManipulationProjection(active: boolean) {

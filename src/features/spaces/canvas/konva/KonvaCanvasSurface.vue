@@ -37,6 +37,11 @@ const litSectionIds = computed(() =>
     runtime.structure.structureIndex.value,
   ),
 );
+const stageConfig = computed(() => ({
+  listening: true,
+  width: runtime.viewport.surface.width,
+  height: runtime.viewport.surface.height,
+}));
 defineExpose({ flushViewport: runtime.viewport.flushViewport });
 </script>
 
@@ -54,7 +59,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
     "
   >
     <CanvasGridSurface
-      v-if="renderingEnabled && background.backgroundPattern !== 'none'"
+      v-if="background.backgroundPattern !== 'none'"
       :camera="runtime.viewport.camera"
       :palette="runtime.palette.value"
       :pattern="background.backgroundPattern"
@@ -62,17 +67,16 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
       :zoom="runtime.viewport.zoom.value"
     />
     <!--
-    The stage transform is written by the camera, not bound here: a reactive position would re-render this
-    whole subtree on every frame of a pan and leave Konva to redraw one frame later than the DOM overlay.
+    The stage transform and drag translation are written imperatively via `camera` and `dragChannel`,
+    never bound reactively here: per-frame reactive props would re-render this whole subtree on every
+    pan or drag frame and cause Vue to overwrite GPU-composited transforms on DOM cards.
+    Keeping `listening: true` avoids forcing Konva to rebuild all layer hit graphs when toggling interaction.
     -->
     <KonvaStage
       ref="stage"
-      :config="{
-        listening: renderingEnabled,
-        width: runtime.viewport.surface.width,
-        height: runtime.viewport.surface.height,
-      }"
+      :config="stageConfig"
       @pointerdown="interactionEnabled && canCommitCanvasGestures && runtime.pointer.pointerDown($event)"
+      @dblclick="interactionEnabled && canCommitCanvasGestures && runtime.pointer.doubleClick($event)"
       @pointermove="interactionEnabled && canCommitCanvasGestures && runtime.connectors.pointerMove($event)"
       @pointercancel="runtime.pointer.pointerCancel($event.evt)"
       @pointerup="interactionEnabled && canCommitCanvasGestures && runtime.connectors.pointerUp($event)"
@@ -81,14 +85,18 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
       <CanvasStructureSectionsLayer
         :palette="runtime.palette.value"
         :sections="runtime.visibility.visibleSections.value"
+        :drag-channel="runtime.structureGestures.dragChannel"
         :focus-active="focusActive"
         :lit-section-ids="litSectionIds"
         @error="events.onError"
       />
       <CanvasSceneLayers
+        :space-id="spaceId"
         :interactive="interactive"
+        :rendering-enabled="renderingEnabled"
         :selection-chrome-visible="selectionChromeVisible"
         :connector-draft="runtime.connectors.draft.value"
+        :drag-channel="runtime.structureGestures.dragChannel"
         :feedback="runtime.feedback.value"
         :palette="runtime.palette.value"
         :layout-preview-by-node-id="runtime.scenePreview.layoutByNodeId"
@@ -102,12 +110,12 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         v-bind="runtime.stage.value ? { stage: runtime.stage.value } : {}"
         :visible-node-ids="runtime.visibility.visibleNodeIds.value"
         :content-node-ids="runtime.visibility.visibleContentNodeIds.value"
+        :target-content-node-ids="runtime.visibility.targetContentNodeIds.value"
+        :dom-required-ids="runtime.structure.badgeNodeIds.value"
         :visible-relation-ids="runtime.visibility.visibleRelationIds.value"
+        :panning="runtime.viewport.panning.value"
         @activate="runtime.activateNode"
         @connector-start="runtime.connectors.begin"
-        @drag-end="runtime.finishDrag"
-        @drag-move="(_id, event) => runtime.nodeDrag.move(event)"
-        @drag-start="runtime.nodeDrag.beginNode"
         @pointer-down="runtime.pointer.nodePointerDown"
         @relation-pointer-down="runtime.selection.selectRelation"
         @resize-snap="runtime.gestures.controller.updateResizeGuides"
@@ -140,11 +148,13 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
     </KonvaStage>
     <Teleport v-if="runtime.stage.value" :to="runtime.stage.value.getContent()">
       <CanvasDomOverlay
+        :space-id="spaceId"
         :camera="runtime.viewport.camera"
         :rendering-enabled="renderingEnabled"
         :interaction-enabled="contentInteractionEnabled"
         :interactive-node-id="interactionEnabled ? runtime.interactiveNodeId.value : undefined"
         :layout-preview-by-node-id="runtime.scenePreview.layoutByNodeId"
+        :drag-channel="runtime.structureGestures.dragChannel"
         :scene="runtime.scene.value"
         :visible-node-ids="runtime.visibility.visibleContentNodeIds.value"
         :focus-node-ids="focusNodeIdSet"
@@ -152,6 +162,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         :derived-output-count-by-node-id="runtime.structure.derivedOutputCountByNodeId.value"
         :source-update-count-by-node-id="sceneInput.sourceUpdateCounts"
         :zoom="runtime.viewport.zoom.value"
+        :panning="runtime.viewport.panning.value"
       >
         <template #default="content">
           <slot name="node-content" v-bind="content" />
@@ -162,6 +173,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
       :camera="runtime.viewport.camera"
       :rendering-enabled="renderingEnabled"
       :stage-content="runtime.stage.value?.getContent()"
+      :panning="runtime.viewport.panning.value"
     >
       <slot name="world" />
       <template #screen>

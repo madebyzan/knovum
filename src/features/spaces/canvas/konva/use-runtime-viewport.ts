@@ -11,10 +11,18 @@ export function useRuntimeViewport(
 ) {
   const viewport = useStageViewport({
     host,
+    renderingEnabled: () => props.renderingEnabled,
     navigationEnabled: () => props.interactionEnabled && props.navigationEnabled,
     initialViewport: model.document.viewport,
-    project: props.events.onViewportChange,
-    commit: (next) => model.setViewport(next),
+    project: (next) => (props.events.onViewportFrame ?? props.events.onViewportChange)(next),
+    commit: (next) => {
+      model.setViewport(next);
+      props.events.onViewportChange(next);
+    },
+    onReset: (next) => {
+      model.setViewport(next);
+      props.events.onViewportReset?.(next);
+    },
   });
   return viewport;
 }

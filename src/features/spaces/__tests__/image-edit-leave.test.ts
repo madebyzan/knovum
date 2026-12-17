@@ -12,6 +12,7 @@ import SpaceUnsavedChangesDialog from "../session/presentation/SpaceUnsavedChang
 import {
   flushSpaceSessionCommits,
   flushSpaceSessionContent,
+  hasBlockingSessionParticipants,
   registerSpaceSessionParticipant,
 } from "../session/session-participants";
 
@@ -46,6 +47,22 @@ beforeEach(() => {
 });
 
 describe("image edit leave protection", () => {
+  it("does not block tab switches while idle and blocks only while editing or applying", () => {
+    const edits = useImageEditSessionStore();
+    const wrapper = shallowMount(SpaceImageEditLeaveDialog, {
+      global: { mocks: { $t: (key: string) => key } },
+    });
+    onTestFinished(() => wrapper.unmount());
+
+    expect(hasBlockingSessionParticipants()).toBe(false);
+
+    edits.begin("image", "transform");
+    expect(hasBlockingSessionParticipants()).toBe(true);
+
+    edits.cancel();
+    expect(hasBlockingSessionParticipants()).toBe(false);
+  });
+
   it("holds Space leave behind an admitted Apply and keeps the dirty edit when Apply fails", async () => {
     let rejectApply: ((reason: Error) => void) | undefined;
     const update = new Promise<void>((_resolve, reject) => {

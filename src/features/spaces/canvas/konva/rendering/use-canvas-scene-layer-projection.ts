@@ -28,7 +28,10 @@ export function useCanvasSceneLayerProjection(props: CanvasSceneLayerProjectionI
   const selectedFrames = computed(() => selectedNodes.value.map(({ layout }) => layout.frame));
   return {
     visibleRelations: canonicalVisibleRelations,
-    visibleContentNodes: computed(() => sceneNodesInPaintOrder(props.scene, props.visibleNodeIds)),
+    // Mount a Konva proxy shape ONLY for single selection (required for Konva.Transformer resize
+    // handles). Multi-selection (e.g. marquee or Select All) uses a single union bounding-box rect
+    // and RBush spatial hit-testing + pointer drag, keeping Konva proxy count strictly O(1).
+    selectedProxyNodes: computed(() => (props.selectedNodeIds.size === 1 ? selectedNodes.value : [])),
     connectorNode: computed(() => {
       if (props.selectedNodeIds.size !== 1) return undefined;
       return selectedNodes.value.find(({ interaction }) => interaction.connectable);
@@ -38,11 +41,18 @@ export function useCanvasSceneLayerProjection(props: CanvasSceneLayerProjectionI
         ? props.scene.nodesById.get(props.connectorDraft.target.nodeId)
         : undefined,
     ),
-    resizeSnapFrames: computed(() =>
-      props.scene.nodes
-        .filter(({ node }) => !props.selectedNodeIds.has(node.id))
-        .map(({ layout }) => layout.frame),
-    ),
+    resizeSnapFrames: computed(() => {
+      // Multi-selection cannot resize (resizeMode: "fixed"), so skip scanning scene nodes.
+      // Scope resize snap targets to visible peers so off-screen cards never cause ghost snaps.
+      if (props.selectedNodeIds.size !== 1) return [];
+      const frames = [];
+      for (const id of props.visibleNodeIds) {
+        if (props.selectedNodeIds.has(id)) continue;
+        const sceneNode = props.scene.nodesById.get(id);
+        if (sceneNode) frames.push(sceneNode.layout.frame);
+      }
+      return frames;
+    }),
     selectedFrames,
   };
 }

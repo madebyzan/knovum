@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { CANVAS_FIT_MAX_ZOOM } from "../../../core/canvas-zoom";
+import { CANVAS_FIT_MAX_ZOOM, CANVAS_MIN_ZOOM } from "../../../core/canvas-zoom";
 import { fitCanvasBounds, revealCanvasLayouts } from "../canvas-editor-navigation";
 
 describe("canvas editor navigation", () => {
@@ -27,6 +27,13 @@ describe("canvas editor navigation", () => {
     fitCanvasBounds(navigationContext(0.75, setViewport), { x: 900, y: 700, width: 300, height: 220 });
 
     expect(setViewport).toHaveBeenCalledWith(expect.objectContaining({ zoom: CANVAS_FIT_MAX_ZOOM }));
+  });
+
+  it("clamps fit-to-bounds zoom to CANVAS_MIN_ZOOM for extreme-span canvases", () => {
+    const setViewport = vi.fn<(viewport: { x: number; y: number; zoom: number }) => void>();
+    fitCanvasBounds(navigationContext(0.72, setViewport), { x: 0, y: 0, width: 350_000, height: 400 });
+
+    expect(setViewport).toHaveBeenCalledWith(expect.objectContaining({ zoom: CANVAS_MIN_ZOOM }));
   });
 });
 

@@ -18,7 +18,9 @@
     "toggleSidebar": "Attiva/disattiva la barra laterale",
     "resizeSidebar": "Ridimensiona la barra laterale",
     "resizeRightSidebar": "Ridimensiona la barra laterale destra",
-    "saveFailed": "Impossibile salvare il layout del workbench"
+    "saveFailed": "Impossibile salvare il layout del workbench",
+    "expandRightSidebar": "Espandi a vista completa",
+    "exitRightSidebarFullscreen": "Esci dalla vista completa"
   },
   "shortcuts": {
     "title": "Scorciatoie da tastiera",

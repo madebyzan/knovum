@@ -59,17 +59,24 @@ describe("canvas token projection", () => {
     expect(palette.value.typography).toEqual({ fontFamily: "system-ui", labelSize: 13, captionSize: 12 });
   });
 
-  it.each(["data-theme", "data-window-active"])(
-    "refreshes canvas paint when %s changes",
-    async (attribute) => {
-      const palette = mountPalette();
-      await nextTick();
-      styles.setProperty("--color-fg-secondary", "rgb(4, 5, 6)");
-      document.documentElement.setAttribute(attribute, attribute === "data-theme" ? "dark" : "false");
-      await vi.waitFor(() => expect(palette.value.foregroundSecondary).toBe("rgb(4, 5, 6)"));
-      expect(palette.value.relationByColor.neutral).toBe("rgb(4, 5, 6)");
-    },
-  );
+  it("refreshes canvas paint when data-theme changes", async () => {
+    const palette = mountPalette();
+    await nextTick();
+    styles.setProperty("--color-fg-secondary", "rgb(4, 5, 6)");
+    document.documentElement.setAttribute("data-theme", "dark");
+    await vi.waitFor(() => expect(palette.value.foregroundSecondary).toBe("rgb(4, 5, 6)"));
+    expect(palette.value.relationByColor.neutral).toBe("rgb(4, 5, 6)");
+  });
+
+  it("ignores data-window-active changes so focus transitions do not invalidate canvas paint", async () => {
+    const palette = mountPalette();
+    await nextTick();
+    styles.setProperty("--color-fg-secondary", "rgb(4, 5, 6)");
+    document.documentElement.setAttribute("data-window-active", "false");
+    await nextTick();
+    await Promise.resolve();
+    expect(palette.value.foregroundSecondary).toBe("rgb(1, 2, 3)");
+  });
 
   it("refreshes container typography when the text-size preference changes", async () => {
     const palette = mountPalette();

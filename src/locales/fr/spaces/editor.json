@@ -12,10 +12,6 @@
     "title": "Titre Markdown",
     "empty": "Démarquage vide"
   },
-  "loading": {
-    "message": "Préparation de l'éditeur…",
-    "hint": "Les documents volumineux peuvent prendre un certain temps à s'ouvrir."
-  },
   "placeholder": "Commencer à écrire…",
   "tabs": {
     "missing": "Cette ressource n’est plus disponible. Votre brouillon est conservé. Abandonnez-le explicitement pour fermer.",

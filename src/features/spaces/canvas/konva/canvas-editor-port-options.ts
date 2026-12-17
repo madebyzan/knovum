@@ -14,6 +14,8 @@ export type CanvasFrameMutation = () =>
 
 export interface KonvaEditorPortOptions extends CanvasHostEvents {
   animateViewport(viewport: CanvasViewport): void;
+  beginViewportGesture(): () => void;
+  panViewport(viewport: CanvasViewport): void;
   cancelInteraction(): void;
   suspendInteraction(): void;
   runFrameMutation(mutation: CanvasFrameMutation): Promise<void>;
@@ -29,7 +31,7 @@ export interface KonvaEditorPortOptions extends CanvasHostEvents {
   relationIds(): ReadonlySet<string>;
   relationBoundsById(): ReadonlyMap<string, CanvasRect>;
   relations(): readonly SpaceRelation[];
-  selectableNodeIds(): readonly string[];
+  selectAll(): void;
   selectedNodeIds(): ReadonlySet<string>;
   selectedStructureNodeIds(): ReadonlySet<string>;
   scene(): CanvasScene;

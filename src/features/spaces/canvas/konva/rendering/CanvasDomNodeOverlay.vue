@@ -22,38 +22,49 @@ const effectiveLayout = computed(
   () => props.layoutPreviewByNodeId.get(props.sceneNode.node.id) ?? props.sceneNode.layout,
 );
 const effectiveFrame = computed(() => effectiveLayout.value.frame);
-const style = computed(() => ({
-  width: `${effectiveFrame.value.width}px`,
-  height: `${effectiveFrame.value.height}px`,
-  zIndex: props.sceneNode.paintOrder,
-  opacity: props.opacity,
-  transform:
-    effectiveFrame.value.rotation === 0
-      ? `translate(${effectiveFrame.value.x}px, ${effectiveFrame.value.y}px)`
-      : `translate(${effectiveFrame.value.x}px, ${effectiveFrame.value.y}px) rotate(${effectiveFrame.value.rotation}deg)`,
-  transformOrigin: "top left",
-}));
+const style = computed(() => {
+  const { x, y, width, height, rotation } = effectiveFrame.value;
+  const translate = `translate(${x}px, ${y}px)`;
+  return {
+    width: `${width}px`,
+    height: `${height}px`,
+    opacity: props.opacity,
+    transform: rotation === 0 ? translate : `${translate} rotate(${rotation}deg)`,
+    transformOrigin: "top left",
+  };
+});
 </script>
 
 <template>
+  <!--
+    Outer wrapper owns only stacking order + imperative GPU drag `translate3d(dx, dy, 0)` written by
+    `CanvasDomOverlay`. Keeping it separate from the inner card's Vue-bound `:style` guarantees Vue's
+    `patchStyle` can never overwrite an active drag transform if opacity, selection, or badges change.
+  -->
   <div
-    class="pointer-events-none absolute top-0 left-0 overflow-visible transition-opacity duration-200 ease-standard motion-reduce:transition-none"
-    :data-canvas-node-id="sceneNode.node.id"
-    :data-focus-dimmed="opacity < 1 ? '' : undefined"
-    :style="style"
+    class="pointer-events-none absolute top-0 left-0 overflow-visible"
+    :data-canvas-drag-node-id="sceneNode.node.id"
+    :style="{ zIndex: sceneNode.paintOrder }"
   >
-    <slot
-      :layout="effectiveLayout"
-      :node="sceneNode.node"
-      :preview-policy="previewPolicy"
-      :interactive="interactive"
-      :selected="selected"
-    />
-    <CanvasNodeBadges
-      v-if="!interactive"
-      :node-width="effectiveFrame.width"
-      :source-updates="sourceUpdates"
-      :derived-outputs="selected ? 0 : derivedOutputs"
-    />
+    <div
+      class="pointer-events-none absolute top-0 left-0 overflow-visible transition-opacity duration-200 ease-standard [contain:layout_style] motion-reduce:transition-none"
+      :data-canvas-node-id="sceneNode.node.id"
+      :data-focus-dimmed="opacity < 1 ? '' : undefined"
+      :style="style"
+    >
+      <slot
+        :layout="effectiveLayout"
+        :node="sceneNode.node"
+        :preview-policy="previewPolicy"
+        :interactive="interactive"
+        :selected="selected"
+      />
+      <CanvasNodeBadges
+        v-if="!interactive"
+        :node-width="effectiveFrame.width"
+        :source-updates="sourceUpdates"
+        :derived-outputs="selected ? 0 : derivedOutputs"
+      />
+    </div>
   </div>
 </template>

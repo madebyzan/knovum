@@ -4,84 +4,162 @@ import type { Ref } from "vue";
 import type { Space } from "../model/space";
 import { spaceMutationAdmissions, waitForSpaceMutations } from "../structure/history/mutation-barrier";
 import { releaseKnowledgeIndex, scheduleSpaceKnowledgeIndex } from "../structure/indexing/index-scheduler";
-import { emptySpaceContent, switchSpaceSession } from "./retained-space-sessions";
+import {
+  emptySpaceContent,
+  hydrateActiveSpaceSession,
+  retainSpaceSession,
+  switchSpaceSession,
+} from "./retained-space-sessions";
 import { markSessionSpaceOpened } from "./space-creation";
 import { loadSpaceSessionProjection, type SpaceSessionContent } from "./space-projection";
 import type { SpaceSessionContext } from "./space-session-context";
-import type { SpaceViewSession } from "./space-view-session";
+import { restoreSpaceViewSession, type SpaceViewSession } from "./space-view-session";
 import { referencedSpaceIds } from "./workbench-tab";
 import { discardSpaceWorkbenchTabs } from "./workbench-tab-state";
 
-interface SpaceSessionSwitch {
-  /** Applies the next Space session synchronously, so no render observes a mixed projection. */
-  apply(): void;
-  /** Whether the session shows content it retained, which work may have changed since. */
+export interface SpaceSessionSwitchPlan {
+  /** Whether the target Space already has synchronous content (draft or retained). */
+  ready: boolean;
+  /** Whether the Space came from the retained cache and should be revalidated after paint. */
   retained: boolean;
+  /**
+   * Switches the active Space immediately on Frame 0. Returns `false` if superseded by a newer
+   * switch before activation ran.
+   */
+  /** Waits for uncached content without mutating the active Space (`false` if superseded). */
+  preload(): Promise<boolean>;
+  commitSwitch(): boolean;
+  /** Resolves once the target Space's content is hydrated (`false` if superseded by a newer click). */
+  complete(): Promise<boolean>;
 }
 
-export interface SpaceSessionLoad {
-  complete(): Promise<SpaceSessionSwitch | undefined>;
+function consumeDeferredView(
+  context: SpaceSessionContext,
+  spaceId: string,
+  content: SpaceSessionContent,
+): SpaceViewSession | undefined {
+  const saved = context.runtime.deferredViews?.get(spaceId);
+  if (!saved) return undefined;
+  context.runtime.deferredViews?.delete(spaceId);
+  return restoreSpaceViewSession(saved, content);
 }
 
 /**
- * Claims the Space switch immediately, so repeated activations coalesce and the workbench can
- * show its loading state, then prepares the next session without activating it. A Space that is
- * open in another tab already holds its session, so only its opening is recorded; any other Space
- * loads its projection first. The caller applies the result together with its tab activation
- * inside a single transition.
+ * Prepares a Frame-0 switch to `spaceId` without waiting for SQLite IPC before activating the tab.
+ *
+ * - Draft and retained Spaces switch 100% synchronously on Frame 0.
+ * - Uncached Spaces start fetching their projection immediately, enter the target tab in its
+ *   loading state on Frame 0, and hydrate in place once the projection resolves. If the user
+ *   clicks away to another tab mid-load, the resolved projection is retained for 0ms return later.
  */
-export function startSpaceSessionLoad(context: SpaceSessionContext, spaceId: string): SpaceSessionLoad {
-  const generation = ++context.runtime.openGeneration;
-  if (context.draftSpace.value?.id === spaceId) {
-    context.runtime.pendingSpaceId = undefined;
-    context.loading.value = false;
-    const draft: SpaceSessionSwitch = {
-      // A draft has no persisted projection, so its session starts from empty content.
-      apply: () => {
-        cancelPendingSpaceOpen(context);
-        switchSpaceSession(context, spaceId, emptySpaceContent());
-      },
-      retained: false,
-    };
-    return { complete: async () => (generation === context.runtime.openGeneration ? draft : undefined) };
-  }
-  context.runtime.pendingSpaceId = spaceId;
-  const retained = context.runtime.retained.get(spaceId)?.content;
-  if (!retained) context.loading.value = true;
-  // Begin fetching the target Space projection immediately so it overlaps with active-session flush.
-  const pendingProjection = retained ? undefined : loadSpaceSessionProjection(spaceId);
-  pendingProjection?.then(undefined, () => undefined);
-  return {
-    complete: () => loadSpaceSession(context, spaceId, generation, { retained, pendingProjection }),
-  };
-}
-
-async function loadSpaceSession(
+export function prepareSpaceSessionSwitch(
   context: SpaceSessionContext,
   spaceId: string,
-  generation: number,
-  source: {
-    retained: SpaceSessionContent | undefined;
-    pendingProjection: Promise<SpaceSessionContent> | undefined;
-  },
-): Promise<SpaceSessionSwitch | undefined> {
-  try {
-    const content =
-      source.retained ?? (await (source.pendingProjection ?? loadSpaceSessionProjection(spaceId)));
-    if (generation !== context.runtime.openGeneration) return undefined;
+): SpaceSessionSwitchPlan {
+  const generation = ++context.runtime.openGeneration;
+  if (context.draftSpace.value?.id === spaceId) {
     return {
-      apply: () => {
-        activateSpaceSession(context, spaceId, content);
-        void markSessionSpaceOpened(context, spaceId).catch(() => {});
+      ready: true,
+      retained: false,
+      preload: async () => generation === context.runtime.openGeneration,
+      commitSwitch() {
+        if (generation !== context.runtime.openGeneration) return false;
+        switchSpaceSession(context, spaceId, emptySpaceContent());
+        context.runtime.pendingSpaceId = undefined;
+        context.runtime.failedSpaceId = undefined;
+        context.loading.value = false;
+        return true;
       },
-      retained: Boolean(source.retained),
+      complete: async () => generation === context.runtime.openGeneration,
     };
-  } finally {
-    if (generation === context.runtime.openGeneration) {
-      context.runtime.pendingSpaceId = undefined;
-      context.loading.value = false;
-    }
   }
+  const retained = context.runtime.retained.get(spaceId)?.content;
+  if (retained) {
+    return {
+      ready: true,
+      retained: true,
+      preload: async () => generation === context.runtime.openGeneration,
+      commitSwitch() {
+        if (generation !== context.runtime.openGeneration) return false;
+        activateSpaceSession(context, spaceId, retained);
+        context.runtime.pendingSpaceId = undefined;
+        context.runtime.failedSpaceId = undefined;
+        context.loading.value = false;
+        void markSessionSpaceOpened(context, spaceId).catch(() => {});
+        return true;
+      },
+      complete: async () => generation === context.runtime.openGeneration,
+    };
+  }
+  const pendingProjection = loadSpaceSessionProjection(spaceId);
+  let resolvedContent: SpaceSessionContent | undefined;
+  let hydrated = false;
+  void pendingProjection.then(
+    (content) => {
+      resolvedContent = content;
+      return content;
+    },
+    () => undefined,
+  );
+  return {
+    ready: false,
+    retained: false,
+    preload: async () => {
+      await pendingProjection;
+      return generation === context.runtime.openGeneration;
+    },
+    commitSwitch() {
+      if (generation !== context.runtime.openGeneration) return false;
+      if (resolvedContent) {
+        activateSpaceSession(
+          context,
+          spaceId,
+          resolvedContent,
+          consumeDeferredView(context, spaceId, resolvedContent),
+        );
+        context.runtime.pendingSpaceId = undefined;
+        context.runtime.failedSpaceId = undefined;
+        context.loading.value = false;
+        void markSessionSpaceOpened(context, spaceId).catch(() => {});
+        hydrated = true;
+        return true;
+      }
+      context.runtime.pendingSpaceId = spaceId;
+      switchSpaceSession(context, spaceId, emptySpaceContent());
+      context.runtime.failedSpaceId = undefined;
+      context.loading.value = true;
+      return true;
+    },
+    complete: async () => {
+      if (hydrated) return generation === context.runtime.openGeneration;
+      try {
+        const content = await pendingProjection;
+        if (generation !== context.runtime.openGeneration) {
+          if (
+            referencedSpaceIds(context.tabs.value).includes(spaceId) &&
+            context.activeSpaceId.value !== spaceId &&
+            !context.runtime.retained.has(spaceId)
+          ) {
+            retainSpaceSession(context, spaceId, content, consumeDeferredView(context, spaceId, content));
+          }
+          return false;
+        }
+        context.runtime.failedSpaceId = undefined;
+        hydrateActiveSpaceSession(context, content, consumeDeferredView(context, spaceId, content));
+        scheduleSpaceKnowledgeIndex(spaceId);
+        void markSessionSpaceOpened(context, spaceId).catch(() => {});
+        return true;
+      } catch (error) {
+        if (generation === context.runtime.openGeneration) context.runtime.failedSpaceId = spaceId;
+        throw error;
+      } finally {
+        if (generation === context.runtime.openGeneration) {
+          context.runtime.pendingSpaceId = undefined;
+          context.loading.value = false;
+        }
+      }
+    },
+  };
 }
 
 /** Makes `content` the active session of a persisted Space and keeps its knowledge index current. */
@@ -102,7 +180,6 @@ export function cancelPendingSpaceOpen(context: SpaceSessionContext) {
     clearTimeout(context.runtime.deferredRefreshTimer);
     context.runtime.deferredRefreshTimer = undefined;
   }
-  context.pendingTabId.value = undefined;
   context.loading.value = false;
 }
 
@@ -116,30 +193,40 @@ export function requireAvailableSpace(context: SpaceSessionContext, spaceId: str
   return space;
 }
 
+function fetchSessionProjection(
+  spaceId: string,
+  knownRevision: string | undefined,
+): Promise<SpaceSessionContent | undefined> {
+  return knownRevision
+    ? loadSpaceSessionProjection(spaceId, knownRevision)
+    : loadSpaceSessionProjection(spaceId);
+}
+
 /**
- * Reloads the projection of the Space that is already open.
- *
- * A reload is not a navigation: the canvas session stays mounted, edits stay admitted, and the
- * view changes only where the content changed. Work that publishes into an open Space can
- * therefore report itself as often as it likes without the session flickering underneath the
- * person using it. A read that a local edit overlapped may predate that edit, so it is read again
- * once the session is idle; only a read no edit overlapped replaces what the session shows.
+ * Reloads the projection of the Space that is already open without disturbing in-flight switches.
  */
 export async function refreshSpace(context: SpaceSessionContext) {
   const spaceId = context.activeSpaceId.value;
   if (!spaceId || context.runtime.pendingSpaceId) return;
-  const generation = ++context.runtime.openGeneration;
+  const openGeneration = context.runtime.openGeneration;
+  const refreshGeneration = (context.runtime.refreshGeneration ?? 0) + 1;
+  context.runtime.refreshGeneration = refreshGeneration;
   let admitted: number;
-  let projection: SpaceSessionContent;
+  let projection: SpaceSessionContent | undefined;
   do {
     // oxlint-disable-next-line eslint/no-await-in-loop -- Each read waits for the edits the previous one overlapped.
     await waitForSpaceMutations(context.history);
     admitted = spaceMutationAdmissions(context.history);
     // oxlint-disable-next-line eslint/no-await-in-loop -- Reads are sequential by design: only the last may apply.
-    projection = await loadSpaceSessionProjection(spaceId);
-    if (generation !== context.runtime.openGeneration || context.activeSpaceId.value !== spaceId) return;
+    projection = await fetchSessionProjection(spaceId, context.sessionRevision.value);
+    if (
+      openGeneration !== context.runtime.openGeneration ||
+      refreshGeneration !== context.runtime.refreshGeneration ||
+      context.activeSpaceId.value !== spaceId
+    )
+      return;
   } while (admitted !== spaceMutationAdmissions(context.history));
-  applyRefreshedProjection(context, projection);
+  if (projection) applyRefreshedProjection(context, projection);
 }
 
 function applyRefreshedProjection(context: SpaceSessionContext, projection: SpaceSessionContent) {
@@ -150,6 +237,10 @@ function applyRefreshedProjection(context: SpaceSessionContext, projection: Spac
   if (!isEqual(context.editSnapshot.value, projection.editSnapshot)) {
     context.editSnapshot.value = projection.editSnapshot;
   }
+  if (!isEqual(context.canvasViewState.value, projection.canvasViewState)) {
+    context.canvasViewState.value = projection.canvasViewState;
+  }
+  context.sessionRevision.value = projection.sessionRevision;
   if (context.thumbnailDirty && !wasThumbnailDirty) context.thumbnailDirty.value = false;
 }
 
@@ -175,6 +266,7 @@ export function releaseUnreferencedSpaces(context: SpaceSessionContext, previous
   for (const spaceId of previous) {
     if (referenced.has(spaceId)) continue;
     context.runtime.retained.delete(spaceId);
+    context.runtime.deferredViews?.delete(spaceId);
     releaseKnowledgeIndex(spaceId);
     if (context.draftSpace.value?.id !== spaceId) continue;
     context.draftSpace.value = undefined;

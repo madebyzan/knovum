@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick, shallowRef } from "vue";
 
-import { useContentAdmission } from "../scene/use-content-admission";
+import { CONTENT_SETTLE_ADMISSION_DELAY_MS, useContentAdmission } from "../scene/use-content-admission";
 import { admitVisibleIds, CONTENT_MOUNT_BUDGET } from "../scene/visibility-admission";
 import { createCanvasCamera } from "../viewport/canvas-camera";
 import { useTestAnimationFrames } from "./support/animation-frames";
@@ -23,10 +23,16 @@ describe("visibility admission", () => {
 describe("content admission", () => {
   let frames: ReturnType<typeof useTestAnimationFrames>;
 
-  beforeEach(() => (frames = useTestAnimationFrames()));
-  afterEach(() => vi.unstubAllGlobals());
+  beforeEach(() => {
+    vi.useFakeTimers();
+    frames = useTestAnimationFrames();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
-  it("spreads mounting across frames while the camera moves and flushes once it settles", async () => {
+  it("freezes DOM mounting while the camera moves and drains in budgeted frames after resting", async () => {
     const camera = createCanvasCamera({ x: 0, y: 0, zoom: 1 });
     const target = shallowRef<ReadonlySet<string>>(ids(2));
     const scope = effectScope();
@@ -36,18 +42,35 @@ describe("content admission", () => {
 
       camera.set({ x: 100, y: 0, zoom: 1 });
       frames.run();
-      target.value = ids(40);
+      target.value = ids(14);
       await nextTick();
       expect(admitted.value).toEqual(ids(2));
 
-      for (const [index, x] of [200, 300].entries()) {
+      // Moving camera continues to hold DOM mounts frozen so pan frames stay free of Vue mounts.
+      for (const x of [200, 300]) {
         camera.set({ x, y: 0, zoom: 1 });
         frames.run();
-        expect(admitted.value.size).toBe(2 + CONTENT_MOUNT_BUDGET * (index + 1));
+        expect(admitted.value).toEqual(ids(2));
       }
 
+      // Brief settle followed by another swipe cancels pending DOM mounts so rapid drags stay smooth.
       camera.settle();
-      expect(admitted.value).toEqual(ids(40));
+      vi.advanceTimersByTime(CONTENT_SETTLE_ADMISSION_DELAY_MS - 10);
+      expect(admitted.value).toEqual(ids(2));
+      camera.set({ x: 350, y: 0, zoom: 1 });
+      frames.run();
+      vi.advanceTimersByTime(CONTENT_SETTLE_ADMISSION_DELAY_MS * 2);
+      expect(admitted.value).toEqual(ids(2));
+
+      // Resting past the settle delay admits the first chunk and drains the rest per frame.
+      camera.settle();
+      vi.advanceTimersByTime(CONTENT_SETTLE_ADMISSION_DELAY_MS);
+      expect(admitted.value.size).toBe(2 + CONTENT_MOUNT_BUDGET);
+      while (admitted.value.size < 14) {
+        frames.run();
+      }
+      expect(admitted.value).toEqual(ids(14));
+      frames.run();
       expect(frames.pending.size).toBe(0);
     } finally {
       scope.stop();
@@ -72,5 +95,42 @@ describe("content admission", () => {
     scope.stop();
     frames.run();
     expect(admitted.value).toEqual(ids(40));
+  });
+
+  it("hydrates dense initial scenes uniformly from Frame 1 in budgeted chunks", () => {
+    const camera = createCanvasCamera({ x: 0, y: 0, zoom: 1 });
+    const target = shallowRef<ReadonlySet<string>>(ids(CONTENT_MOUNT_BUDGET * 2 + 2));
+    const scope = effectScope();
+    const admitted = scope.run(() => useContentAdmission(camera, target, { progressiveInitial: true }))!;
+    try {
+      expect(admitted.value.size).toBe(CONTENT_MOUNT_BUDGET);
+      frames.run();
+      expect(admitted.value.size).toBe(CONTENT_MOUNT_BUDGET * 2);
+      frames.run();
+      expect(admitted.value).toEqual(target.value);
+    } finally {
+      scope.stop();
+    }
+  });
+
+  it("defers Space-switch DOM mounts past Frame 0 on camera reset and hydrates from Frame 1", () => {
+    const camera = createCanvasCamera({ x: 0, y: 0, zoom: 1 });
+    const target = shallowRef<ReadonlySet<string>>(ids(3));
+    const scope = effectScope();
+    const admitted = scope.run(() => useContentAdmission(camera, target, { progressiveInitial: true }))!;
+    try {
+      expect(admitted.value).toEqual(ids(3));
+
+      target.value = ids(CONTENT_MOUNT_BUDGET + 2, 100);
+      camera.reset({ x: 20, y: 40, zoom: 0.72 });
+      expect(admitted.value.size).toBe(0);
+
+      frames.run();
+      expect(admitted.value.size).toBe(CONTENT_MOUNT_BUDGET);
+      frames.run();
+      expect(admitted.value).toEqual(target.value);
+    } finally {
+      scope.stop();
+    }
   });
 });

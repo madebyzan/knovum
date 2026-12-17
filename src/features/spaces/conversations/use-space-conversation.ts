@@ -8,6 +8,7 @@ import { createConversationActions } from "./conversation-actions";
 import { createConversationFilePicker } from "./conversation-file-reacquisition";
 import { prepareBuiltinAgentRuntime } from "./conversation-ipc";
 import { createConversationSelection } from "./conversation-selection";
+import { createConversationSpaceCache } from "./conversation-space-cache";
 import { useConversationAttachments } from "./use-conversation-attachments";
 import { useConversationBranches } from "./use-conversation-branches";
 import { useConversationDraftPersistence } from "./use-conversation-draft-persistence";
@@ -56,7 +57,7 @@ export function useSpaceConversation(spaceId: Ref<string | undefined>) {
     reacquireFileNames,
     choose: attachmentSession.chooseFiles,
   });
-  const { refreshConversations, selectConversation } = createConversationSelection({
+  const { refreshConversations, selectConversation, syncSelectedConversation } = createConversationSelection({
     spaceId,
     query: conversationQuery,
     showingArchived,
@@ -98,16 +99,47 @@ export function useSpaceConversation(spaceId: Ref<string | undefined>) {
     clearDraft: draft.clearSubmitted,
     restoreDraft: draft.restoreSubmitted,
   });
+  const spaceCache = createConversationSpaceCache();
   const { error: restorationError } = useConversationSpaceRestoration({
     spaceId,
+    captureSpace: (outgoingSpaceId) => {
+      spaceCache.capture(outgoingSpaceId, {
+        conversations: conversations.value,
+        selectedConversationId: selectedConversationId.value,
+        selectedSnapshot: selectedSnapshot.value,
+        messages: messages.value,
+        hasOlder: pages.hasOlder.value,
+        branches: branchSession.branches.value,
+        conversationQuery: conversationQuery.value,
+        showingArchived: showingArchived.value,
+      });
+    },
+    restoreCachedSpace: (incomingSpaceId) => {
+      const cached = spaceCache.restore(incomingSpaceId);
+      if (!cached) return false;
+      conversations.value = [...cached.conversations];
+      selectedConversationId.value = cached.selectedConversationId;
+      selectedSnapshot.value = cached.selectedSnapshot;
+      messages.value = [...cached.messages];
+      pages.hasOlder.value = cached.hasOlder;
+      branchSession.branches.value = [...cached.branches];
+      conversationQuery.value = cached.conversationQuery;
+      showingArchived.value = cached.showingArchived;
+      return true;
+    },
     reset: () => {
+      conversations.value = [];
       selectedConversationId.value = "";
       selectedSnapshot.value = undefined;
       messages.value = [];
+      pages.hasOlder.value = false;
       branchSession.branches.value = [];
+      conversationQuery.value = "";
+      showingArchived.value = false;
     },
-    restoreDraft: (requestedSpace) => draft.restore("", requestedSpace),
+    restoreDraft: (requestedSpace) => draft.restore(selectedConversationId.value, requestedSpace),
     refresh: refreshConversations,
+    syncSelected: syncSelectedConversation,
     restoreTask: task.restoreForSpace,
   });
   watch(

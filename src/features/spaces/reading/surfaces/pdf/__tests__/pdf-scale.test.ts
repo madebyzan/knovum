@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { computePdfAutoFitScale, createPdfScaleController } from "../pdf-scale";
 
@@ -69,6 +69,74 @@ describe("pdf automatic fit scale", () => {
       expect(viewer.currentScale).toBe(1);
     } finally {
       controller.dispose();
+    }
+  });
+
+  it("debounces continuous container resize events so splitter drags do not re-rasterize every frame", () => {
+    vi.useFakeTimers();
+    let resizeCallback: (() => void) | undefined;
+    const originalResizeObserver = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      constructor(cb: ResizeObserverCallback) {
+        resizeCallback = () => cb([], this as unknown as ResizeObserver);
+      }
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    } as unknown as typeof ResizeObserver;
+
+    try {
+      let width = 824;
+      const container = {
+        get offsetWidth() {
+          return width;
+        },
+        offsetHeight: 700,
+        get clientWidth() {
+          return width;
+        },
+        clientHeight: 700,
+      } as unknown as HTMLElement;
+      let scaleWrites = 0;
+      let scale = 1;
+      const viewer = {
+        currentPageNumber: 1,
+        get currentScale() {
+          return scale;
+        },
+        set currentScale(next: number) {
+          scale = next;
+          scaleWrites += 1;
+        },
+        currentScaleValue: "1",
+        spreadMode: 0,
+        getPageView: () => ({ width: 800 * scale, scale }),
+      };
+
+      const controller = createPdfScaleController(container, viewer);
+      try {
+        controller.markReady();
+        scaleWrites = 0;
+
+        width = 700;
+        resizeCallback?.();
+        vi.advanceTimersByTime(50);
+        width = 600;
+        resizeCallback?.();
+        vi.advanceTimersByTime(50);
+        width = 424;
+        resizeCallback?.();
+        expect(scaleWrites).toBe(0);
+
+        vi.advanceTimersByTime(230);
+        expect(scaleWrites).toBe(1);
+        expect(scale).toBeCloseTo(0.5, 4);
+      } finally {
+        controller.dispose();
+      }
+    } finally {
+      globalThis.ResizeObserver = originalResizeObserver;
+      vi.useRealTimers();
     }
   });
 });

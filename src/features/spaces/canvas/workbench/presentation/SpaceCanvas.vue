@@ -11,8 +11,8 @@ import { useSourceUpdateCounts } from "../../../knowledge/use-source-updates";
 import { createCanvasSelectionActions } from "../../../session/actions/canvas-selection-actions";
 import {
   currentCanvasEditor,
-  updateCanvasDirectManipulationProjection,
   getCanvasEditorSession,
+  updateCanvasDirectManipulationProjection,
 } from "../../../session/canvas/editor-session";
 import { isSpaceNodeOpenable, openSpaceNode } from "../../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../../session/space-store";
@@ -22,6 +22,7 @@ import { useNodeOperationGate } from "../../host/use-node-operation-gate";
 import CanvasSurfaceHost from "../../konva/host/CanvasSurfaceHost.vue";
 import { createCanvasContentLayoutCoordinator } from "./canvas-content-layout-coordinator";
 import { createCanvasNodeContentPersistence } from "./canvas-node-content-persistence";
+import { provideCanvasSpaceContext } from "./canvas-space-context";
 import SpaceCanvasNodeContent from "./nodes/SpaceCanvasNodeContent.vue";
 import { createSpaceCanvasEvents } from "./space-canvas-events";
 import SpaceCanvasProductLayer from "./SpaceCanvasProductLayer.vue";
@@ -31,12 +32,18 @@ import { useCanvasTextCreation } from "./use-canvas-text-creation";
 import { useSpaceCanvasLifecycle } from "./use-space-canvas-lifecycle";
 import { useVisibleCanvasContent } from "./use-visible-canvas-content";
 
-const props = defineProps<{ renderingEnabled: boolean }>();
-provide(
-  overlayScopeVisibleKey,
-  computed(() => props.renderingEnabled),
+const props = withDefaults(
+  defineProps<{
+    renderingEnabled: boolean;
+    leftInsetPx?: number;
+  }>(),
+  { leftInsetPx: 0 },
 );
+
 const store = useSpaceStore();
+const effectiveRenderingEnabled = computed(() => props.renderingEnabled && !store.loading);
+provide(overlayScopeVisibleKey, effectiveRenderingEnabled);
+
 const preferences = usePreferencesStore();
 const tools = useCanvasToolStore();
 const generators = useCanvasGeneratorStore();
@@ -72,26 +79,39 @@ const contentLayout = createCanvasContentLayoutCoordinator({
   projectMutationPending: store.setCanvasMutationPending,
 });
 useCanvasContentLayoutSession(contentLayout);
+
 function canvasToViewportPoint(point: { x: number; y: number }) {
   const editor = editorSession.activeEditor.value;
   if (!editor) throw new Error("The canvas editor must be mounted before projecting a canvas point");
   return editor.canvasToViewportPoint(point);
 }
+
 const spaceId = computed(() => {
   if (!store.activeSpaceId) throw new Error("An active space is required to mount its canvas");
   return store.activeSpaceId;
 });
+
+provideCanvasSpaceContext({
+  spaceId,
+  active: effectiveRenderingEnabled,
+  nodeById: computed(() => store.nodeById),
+  uniqueNodeByTitleNorm: computed(() => store.uniqueNodeByTitleNorm),
+  resolvedTitleSet: computed(() => store.resolvedTitleSet),
+});
+
 const lifecycle = useSpaceCanvasLifecycle({
   contentLayout,
   navigation: navigationRequests,
   spaceId,
 });
+
 watch(
   () => tools.tool,
   (tool) => {
     if (tool === "section") store.groupScopePath = [];
   },
 );
+
 const imports = useSpaceCanvasImports(canvasRoot);
 const canvasError = computed(() => lifecycle.error.value ?? imports.error.value);
 
@@ -120,6 +140,11 @@ const canvasEvents = createSpaceCanvasEvents({
   reportError: lifecycle.reportError,
   selection,
 });
+
+const backgroundConfig = computed(() => ({
+  backgroundPattern: store.backgroundPattern ?? preferences.canvas.backgroundPattern,
+}));
+const persistence = computed(() => store.spacePersistence(spaceId.value));
 </script>
 
 <template>
@@ -127,13 +152,9 @@ const canvasEvents = createSpaceCanvasEvents({
     :inert="!renderingEnabled"
     ref="canvasRoot"
     class="relative h-full min-h-0 overflow-hidden bg-surface-canvas select-none"
-    :class="!renderingEnabled && 'invisible'"
+    :class="!renderingEnabled && 'pointer-events-none'"
     @pointerdown.capture="generators.release($event.target)"
   >
-    <!--
-      A covered canvas keeps its layout and its mounted content and only stops painting: returning to it
-      rebuilds nothing, and content that measures itself keeps measuring its real size.
-    -->
     <div
       v-if="lifecycle.error.value && !editorSession.activeEditor.value"
       class="pointer-events-none absolute inset-0 z-20 grid place-items-center p-6 text-fg-secondary"
@@ -141,22 +162,23 @@ const canvasEvents = createSpaceCanvasEvents({
       <p class="max-w-md text-center text-body-lg">{{ lifecycle.error.value }}</p>
     </div>
     <CanvasSurfaceHost
-      :key="spaceId"
-      :background="{ backgroundPattern: store.backgroundPattern ?? preferences.canvas.backgroundPattern }"
-      :rendering-enabled="renderingEnabled"
+      :background="backgroundConfig"
+      :rendering-enabled="effectiveRenderingEnabled"
       :events="canvasEvents"
-      :persistence="store.spacePersistence(spaceId)"
+      :persistence="persistence"
       :ensure-persisted="store.ensureActiveSpacePersisted"
       :import-json-canvas="store.importJsonCanvas"
       :focus-node-ids="store.canvasFocusIds"
       :group-scope-path="store.groupScopePath"
-      :interaction-enabled="renderingEnabled && !editorSession.transitioning.value"
+      :interaction-enabled="effectiveRenderingEnabled && !editorSession.transitioning.value"
       :navigation-enabled="hasCanvasObjects"
       :can-commit-canvas-gestures="canCommitCanvasGestures"
       :tool="tools.tool"
       :space-id="spaceId"
       :scene-input="sceneInput"
       :exchange-relations="store.relations"
+      :initial-view-state="store.canvasViewState"
+      :loading="store.loading"
       @exchange-ready="lifecycle.attachExchange"
     >
       <template #node-content="{ interactive, layout, node, previewPolicy }">
@@ -177,11 +199,14 @@ const canvasEvents = createSpaceCanvasEvents({
       </template>
     </CanvasSurfaceHost>
     <SpaceCanvasProductLayer
-      v-if="renderingEnabled && editorSession.activeEditor.value && !editorSession.transitioning.value"
+      v-if="
+        effectiveRenderingEnabled && editorSession.activeEditor.value && !editorSession.transitioning.value
+      "
       :canvas-to-viewport-point="canvasToViewportPoint"
       :empty="initialEmpty"
       :navigation-enabled="hasCanvasObjects"
       :relations="visibleRelations"
+      :left-inset-px="leftInsetPx"
       :file-hover="imports.fileHover.value"
       v-bind="{
         ...(canvasError ? { error: canvasError } : {}),

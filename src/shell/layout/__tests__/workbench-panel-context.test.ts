@@ -6,7 +6,7 @@ import { computed, defineComponent, h, nextTick, shallowRef } from "vue";
 import { i18n } from "../../../foundation/i18n/instance";
 import type { WorkspaceDefinition } from "../../../shared/contracts/workspace-definition";
 import { useShellController } from "../../use-shell-controller";
-import WorkspaceToolbar from "../WorkspaceToolbar.vue";
+import WorkspaceLayout from "../WorkspaceLayout.vue";
 
 vi.mock("@tauri-apps/api/event", () => ({ listen: async () => () => {} }));
 vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
@@ -39,10 +39,15 @@ it("hides unavailable panel controls while retaining the user's requested layout
       setup() {
         controller = useShellController(workspace, shallowRef(true), () => {});
         return () =>
-          h(WorkspaceToolbar, {
+          h(WorkspaceLayout, {
             workspace,
             sidebarPinned: true,
+            sidebarWidth: 260,
+            sidebarPreview: false,
             rightSidebarOpen: controller.rightSidebarOpen.value,
+            rightSidebarExpanded: controller.rightSidebarExpanded.value,
+            rightSidebarContentMounted: controller.rightSidebarContentMounted.value,
+            rightSidebarWidth: 380,
             edges: { leading: 260, sidebar: 260, trailing: controller.rightSidebarOpen.value ? 380 : 0 },
           });
       },
@@ -60,14 +65,28 @@ it("hides unavailable panel controls while retaining the user's requested layout
     },
   );
   onTestFinished(() => wrapper.unmount());
+
   expect(controller.rightSidebarOpen.value).toBe(true);
+  // While the right column is docked open, its collapse toggle lives inside its own Column 3 header.
+  expect(wrapper.find("#workspace-right-sidebar-toggle").exists()).toBe(false);
+
+  // Closing the right column surfaces the reopen toggle in the center topbar when available.
+  controller.toggleRightSidebar();
+  await nextTick();
+  expect(controller.rightSidebarOpen.value).toBe(false);
   expect(wrapper.find("#workspace-right-sidebar-toggle").exists()).toBe(true);
+
+  // Reopen, then make the right column unavailable: open state collapses and reopen toggle hides.
+  controller.toggleRightSidebar();
+  await nextTick();
+  expect(controller.rightSidebarOpen.value).toBe(true);
   available.value = false;
   await nextTick();
   expect(controller.rightSidebarOpen.value).toBe(false);
   expect(wrapper.find("#workspace-right-sidebar-toggle").exists()).toBe(false);
+
+  // Becoming available again restores the user's requested open layout.
   available.value = true;
   await nextTick();
   expect(controller.rightSidebarOpen.value).toBe(true);
-  expect(wrapper.find("#workspace-right-sidebar-toggle").exists()).toBe(true);
 });

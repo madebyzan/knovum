@@ -8,6 +8,7 @@ import { isEditableTarget } from "../../../../../shared/dom/editable-target";
 import { prefersSystemContextMenu } from "../../../../../shared/dom/text-selection";
 import { currentCanvasEditor } from "../../../session/canvas/editor-session";
 import { popupSpaceContextMenu, spaceMenuItem } from "../../../session/space-menu";
+import type { CanvasPoint } from "../../core/contracts/canvas-editor-port";
 import type { useCanvasSelection } from "../selection/use-canvas-selection";
 
 type ContextTarget =
@@ -16,6 +17,7 @@ type ContextTarget =
   | { kind: "structure"; id: string };
 
 interface CanvasContextMenuOptions {
+  hitTestNode?: (point: CanvasPoint) => string | undefined;
   host: MaybeRefOrGetter<HTMLElement | null>;
   stage: MaybeRefOrGetter<Konva.Stage | undefined>;
   selection: ReturnType<typeof useCanvasSelection>;
@@ -26,7 +28,7 @@ export function createCanvasContextMenu(options: CanvasContextMenuOptions) {
     if (prefersSystemContextMenu(event.target)) return;
     event.preventDefault();
     toValue(options.host)?.focus({ preventScroll: true });
-    const target = domTarget(event.target) ?? konvaTarget(event, toValue(options.stage));
+    const target = domTarget(event.target) ?? konvaTarget(event, toValue(options.stage), options.hitTestNode);
     selectTarget(target);
     void show({ x: event.clientX, y: event.clientY });
   }
@@ -103,18 +105,29 @@ function domTarget(target: EventTarget | null): ContextTarget | undefined {
   return nodeId ? { kind: "node", id: nodeId } : undefined;
 }
 
-function konvaTarget(event: MouseEvent, stage: Konva.Stage | undefined): ContextTarget | undefined {
+function resolveKonvaNodeTarget(node: Konva.Node): ContextTarget | undefined {
+  const nodeId = node.getAttr("nodeId") as string | undefined;
+  if (nodeId) return { kind: "node", id: nodeId };
+  const relationIds = node.getAttr("relationIds") as readonly string[] | undefined;
+  if (relationIds) return { kind: "relation", ids: relationIds };
+  const structureId = node.getAttr("structureNodeId") as string | undefined;
+  return structureId ? { kind: "structure", id: structureId } : undefined;
+}
+
+function konvaTarget(
+  event: MouseEvent,
+  stage: Konva.Stage | undefined,
+  hitTestNode?: (point: CanvasPoint) => string | undefined,
+): ContextTarget | undefined {
   if (!stage) return undefined;
   stage.setPointersPositions(event);
   let target: Konva.Node | null = stage.getIntersection(stage.getPointerPosition() ?? { x: 0, y: 0 });
   while (target && target !== stage) {
-    const nodeId = target.getAttr("nodeId") as string | undefined;
-    if (nodeId) return { kind: "node", id: nodeId };
-    const relationIds = target.getAttr("relationIds") as readonly string[] | undefined;
-    if (relationIds) return { kind: "relation", ids: relationIds };
-    const structureId = target.getAttr("structureNodeId") as string | undefined;
-    if (structureId) return { kind: "structure", id: structureId };
+    const resolved = resolveKonvaNodeTarget(target);
+    if (resolved) return resolved;
     target = target.getParent();
   }
-  return undefined;
+  const worldPoint = stage.getRelativePointerPosition();
+  const spatialNodeId = worldPoint ? hitTestNode?.(worldPoint) : undefined;
+  return spatialNodeId ? { kind: "node", id: spatialNodeId } : undefined;
 }

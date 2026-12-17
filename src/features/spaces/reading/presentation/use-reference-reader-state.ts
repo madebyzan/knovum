@@ -1,4 +1,4 @@
-import { computed, nextTick, provide, toValue, watch, type MaybeRefOrGetter } from "vue";
+import { computed, nextTick, onScopeDispose, provide, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
@@ -8,6 +8,7 @@ import {
   formatReaderSnapshotLocation,
 } from "../../model/reading/reader-navigation-snapshot";
 import { openSpaceNode, revealSpaceNode } from "../../session/canvas/selection-actions";
+import { registerSpaceSessionParticipant } from "../../session/session-participants";
 import {
   buildCitationReaderRequest,
   buildDefaultSourceReaderRequest,
@@ -53,6 +54,15 @@ export function useReferenceReaderState(callbacks: ReferenceReaderCallbacks) {
     const captured = viewStateBridge.capture();
     if (captured) store.updateReferenceViewState(captured);
   }
+
+  const unregisterPersistence = registerSpaceSessionParticipant({
+    phase: "persistence",
+    commit: () => {
+      captureViewState();
+      return Promise.resolve();
+    },
+  });
+  onScopeDispose(unregisterPersistence);
 
   provide(READER_CITATION_OPEN_KEY, (citation: GroundedCitation) => {
     const request = buildCitationReaderRequest(citation);
@@ -167,6 +177,7 @@ export function useReferenceReaderState(callbacks: ReferenceReaderCallbacks) {
     canForward,
     loopLocation,
     readingChunks,
+    captureViewState,
     stepHistory,
     jumpHistory,
     promoteToPrimary,

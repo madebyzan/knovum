@@ -47,11 +47,10 @@ it("retains the editor, title, cursor and undo history while its tab is inactive
   editor.commands.setTextSelection(3);
   active.value = false;
   await nextTick();
-  expect(editor.isEditable).toBe(false);
+  expect(editor.isEditable).toBe(true);
   expect(document.editor.value).toBe(editor);
   expect(editor.state.selection.from).toBe(3);
   expect(document.title.value).toBe("Draft title");
-  expect(mocks.store.saveNodeContentForSpace).not.toHaveBeenCalled();
   active.value = true;
   await nextTick();
   expect(editor.isEditable).toBe(true);
@@ -115,7 +114,7 @@ it("saves Markdown text and its rich document together for reopening", async () 
   expect(session.dirty.value).toBe(false);
 });
 
-it("pauses autosave while hidden and resumes saving to the owning Space", async () => {
+it("flushes dirty edits in the background on hide and resumes autosaving to the owning Space", async () => {
   const { document, active } = await openDocument();
   vi.useFakeTimers();
   onTestFinished(() => {
@@ -124,13 +123,14 @@ it("pauses autosave while hidden and resumes saving to the owning Space", async 
   document.editor.value!.commands.insertContent("Draft");
   active.value = false;
   await nextTick();
-  await vi.advanceTimersByTimeAsync(1500);
-  expect(mocks.store.saveNodeContentForSpace).not.toHaveBeenCalled();
+  await vi.waitFor(() => expect(mocks.store.saveNodeContentForSpace).toHaveBeenCalledOnce());
+  expect(mocks.store.saveNodeContentForSpace.mock.calls[0]![0]).toBe("origin");
   active.value = true;
   await nextTick();
+  document.editor.value!.commands.insertContent(" more");
   await vi.advanceTimersByTimeAsync(1000);
-  expect(mocks.store.saveNodeContentForSpace).toHaveBeenCalledOnce();
-  expect(mocks.store.saveNodeContentForSpace.mock.calls[0]![0]).toBe("origin");
+  expect(mocks.store.saveNodeContentForSpace).toHaveBeenCalledTimes(2);
+  expect(mocks.store.saveNodeContentForSpace.mock.calls[1]![0]).toBe("origin");
 });
 
 it("drains edits made during an admitted save before accepting a close", async () => {

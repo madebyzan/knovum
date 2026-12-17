@@ -74,5 +74,14 @@ export function createConversationSelection(input: ConversationSelectionInput) {
     if (branchId) await loadSelection(conversationId, branchId);
   }
 
-  return { refreshConversations, selectConversation };
+  async function syncSelectedConversation() {
+    const conversationId = input.selectedId.value;
+    if (!conversationId) return;
+    const conversation =
+      input.conversations.value.find((item) => item.id === conversationId) ?? input.selectedSnapshot.value;
+    if (!conversation?.branchId) return;
+    await loadSelection(conversationId, conversation.branchId);
+  }
+
+  return { refreshConversations, selectConversation, syncSelectedConversation };
 }

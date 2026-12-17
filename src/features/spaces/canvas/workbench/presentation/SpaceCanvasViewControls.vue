@@ -19,7 +19,7 @@ import {
 
 const { t } = useI18n();
 const session = getCanvasEditorSession();
-const zoom = computed(() => canvasDisplayZoomPercent(session.viewport.value?.zoom ?? CANVAS_REFERENCE_ZOOM));
+const zoom = computed(() => canvasDisplayZoomPercent(session.zoom.value ?? CANVAS_REFERENCE_ZOOM));
 const hasSelection = computed(() => Boolean(session.selection.value.nodeIds.length));
 const ZOOM_PRESETS = [25, 50, 75, 100, 125, 200] as const;
 

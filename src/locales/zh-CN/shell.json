@@ -18,7 +18,9 @@
     "toggleSidebar": "切换侧边栏",
     "resizeSidebar": "调整侧边栏宽度",
     "resizeRightSidebar": "调整右侧栏宽度",
-    "saveFailed": "无法保存工作台布局"
+    "saveFailed": "无法保存工作台布局",
+    "expandRightSidebar": "展开全屏视图",
+    "exitRightSidebarFullscreen": "退出全屏视图"
   },
   "shortcuts": {
     "title": "快捷键",

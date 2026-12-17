@@ -1,26 +1,32 @@
 <script setup lang="ts">
+import { useKeyModifier } from "@vueuse/core";
 import type Konva from "konva";
 import { computed, nextTick, useTemplateRef, watch } from "vue";
-import { Transformer as KonvaTransformer } from "vue-konva/core";
+import { Rect as KonvaRect, Transformer as KonvaTransformer } from "vue-konva/core";
 import type { VueKonvaRef } from "vue-konva/core";
+// oxlint-disable-next-line import/no-unassigned-import
+import "konva/lib/shapes/Rect";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Transformer";
 
 import { canvasChromeMetrics, showsSelectionResizeHandles } from "../../core/canvas-chrome-metrics";
+import { canvasFrameBounds } from "../../core/canvas-snap-geometry";
 import type { CanvasNodeFrame } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import { captureCanvasNodeRefs } from "../interaction/canvas-node-access";
-import type { CanvasSnapGuide } from "../interaction/canvas-snapping";
+import type { CanvasResizeSnapIndex } from "../interaction/resize-snap-geometry";
 import {
   createCanvasResizeSnapIndex,
   resizeSnapCoordinate,
   resizeSnapGuides,
-  type CanvasResizeSnapIndex,
+  type CanvasResizeSnapFeedback,
 } from "../interaction/resize-snap-guides";
 import { showsNodeContent } from "../scene/content-legibility";
 import { canvasResizeAnchors, isProportionalResizeAnchor } from "../selection/canvas-resize-anchors";
 import { constrainSelectionTransform } from "../selection/selection-transform-geometry";
 import type { CanvasSelectionTransformPolicy } from "../selection/selection-transform-policy";
+
+const EMPTY_RESIZE_SNAP: CanvasResizeSnapFeedback = { guides: [], anchors: [] };
 
 const props = defineProps<{
   interactive: boolean;
@@ -33,35 +39,72 @@ const props = defineProps<{
   zoom: number;
 }>();
 const emit = defineEmits<{
-  resizeSnap: [guides: readonly CanvasSnapGuide[]];
+  resizeSnap: [feedback: CanvasResizeSnapFeedback];
   transform: [proportionalAnchor?: string];
   transformEnd: [];
   transformStart: [];
 }>();
 const transformer = useTemplateRef<VueKonvaRef<Konva.Transformer>>("transformer");
 const metrics = computed(() => canvasChromeMetrics(props.zoom).transformer);
+const metaPressed = useKeyModifier("Meta");
+const controlPressed = useKeyModifier("Control");
 let activeResizeAnchor: string | undefined;
 let resizeSnapIndex: CanvasResizeSnapIndex | undefined;
-const resizeHandlesVisible = computed(() => showsSelectionResizeHandles(props.selectedFrames, props.zoom));
+const isMultiSelection = computed(() => props.selectedFrames.length > 1);
+const resizeHandlesVisible = computed(
+  () => !isMultiSelection.value && showsSelectionResizeHandles(props.selectedFrames, props.zoom),
+);
 const enabledResizeAnchors = computed(() => {
   return props.interactive && resizeHandlesVisible.value ? canvasResizeAnchors(props.policy.resizeMode) : [];
 });
 const borderEnabled = computed(
   () =>
-    props.policy.nodeIds.length > 1 ||
-    props.policy.resizeMode === "width-and-proportional" ||
-    !showsNodeContent(props.zoom) ||
-    !resizeHandlesVisible.value,
+    !isMultiSelection.value &&
+    (props.policy.resizeMode === "width-and-proportional" ||
+      !showsNodeContent(props.zoom) ||
+      !resizeHandlesVisible.value),
 );
-const selectedFrameGeometry = computed(() =>
-  props.selectedFrames.flatMap(({ x, y, width, height, rotation }) => [x, y, width, height, rotation]),
-);
+const singleFrameGeometry = computed(() => {
+  if (props.selectedFrames.length !== 1) return "";
+  const { x, y, width, height, rotation } = props.selectedFrames[0]!;
+  return `${x},${y},${width},${height},${rotation}`;
+});
+/**
+ * O(1) union bounding box for multi-selection (Figma pattern): renders a single Konva.Rect
+ * instead of mounting N Vue proxy nodes and attaching all N to Konva.Transformer.
+ */
+function unionFrameBounds(frames: readonly CanvasNodeFrame[]) {
+  let left = Number.POSITIVE_INFINITY;
+  let top = Number.POSITIVE_INFINITY;
+  let right = Number.NEGATIVE_INFINITY;
+  let bottom = Number.NEGATIVE_INFINITY;
+  for (const frame of frames) {
+    const b = canvasFrameBounds(frame);
+    left = Math.min(left, b.left);
+    top = Math.min(top, b.top);
+    right = Math.max(right, b.right);
+    bottom = Math.max(bottom, b.bottom);
+  }
+  return { left, top, right, bottom };
+}
+
+const multiSelectionBox = computed(() => {
+  if (!isMultiSelection.value) return undefined;
+  const bounds = unionFrameBounds(props.selectedFrames);
+  return {
+    x: bounds.left,
+    y: bounds.top,
+    width: Math.max(0, bounds.right - bounds.left),
+    height: Math.max(0, bounds.bottom - bounds.top),
+  };
+});
 
 watch(
   [
-    () => props.policy.nodeIds.join("\u0000"),
+    () => (isMultiSelection.value ? "" : (props.policy.nodeIds[0] ?? "")),
+    isMultiSelection,
     () => props.stage,
-    selectedFrameGeometry,
+    singleFrameGeometry,
     () => enabledResizeAnchors.value.join("\u0000"),
     () => props.policy.resizeMode,
   ],
@@ -69,6 +112,13 @@ watch(
     await nextTick();
     const instance = transformer.value?.getNode();
     if (!instance) return;
+    if (isMultiSelection.value || props.policy.nodeIds.length !== 1) {
+      instance.nodes([]);
+      instance.resizeEnabled(false);
+      instance.enabledAnchors([]);
+      instance.forceUpdate();
+      return;
+    }
     instance.nodes([...captureCanvasNodeRefs(props.stage, props.policy.nodeIds).values()]);
     instance.resizeEnabled(
       props.interactive && resizeHandlesVisible.value && props.policy.resizeMode !== "fixed",
@@ -88,24 +138,49 @@ const constrainResize: NonNullable<Konva.TransformerConfig["boundBoxFunc"]> = (c
   });
 };
 
+function activeMovingBounds() {
+  const node = transformer.value?.getNode()?.nodes()[0];
+  if (!node) return undefined;
+  const rect = node.getClientRect({ relativeTo: props.stage });
+  return {
+    left: rect.x,
+    top: rect.y,
+    right: rect.x + rect.width,
+    bottom: rect.y + rect.height,
+    centerX: rect.x + rect.width / 2,
+    centerY: rect.y + rect.height / 2,
+    width: rect.width,
+    height: rect.height,
+  };
+}
+
 const snapAnchor: NonNullable<Konva.TransformerConfig["anchorDragBoundFunc"]> = (_, next) => {
   const activeAnchor = transformer.value?.getNode()?.getActiveAnchor();
   if (!activeAnchor || !resizeSnapIndex) return next;
+  if (metaPressed.value || controlPressed.value) {
+    delete resizeSnapIndex.lock.x;
+    delete resizeSnapIndex.lock.y;
+    emit("resizeSnap", EMPTY_RESIZE_SNAP);
+    return next;
+  }
   const transform = props.stage.getAbsoluteTransform();
-  const x = resizeSnapCoordinate({
+  const inverseTransform = transform.copy().invert();
+  const movingBounds = activeMovingBounds();
+  const proportional = isProportionalResizeAnchor(props.policy.resizeMode, activeAnchor);
+  const shared = {
     activeAnchor,
-    axis: "x",
     index: resizeSnapIndex,
-    value: next.x,
-  });
-  const y = resizeSnapCoordinate({
-    activeAnchor,
-    axis: "y",
-    index: resizeSnapIndex,
-    value: next.y,
-  });
+    inverseTransform,
+    movingBounds,
+    proportional,
+    transform,
+    zoom: props.zoom,
+  };
+  const x = resizeSnapCoordinate({ ...shared, axis: "x", value: next.x });
+  const y = resizeSnapCoordinate({ ...shared, axis: "y", value: next.y });
   const snapped = { x: x ?? next.x, y: y ?? next.y };
-  emit("resizeSnap", resizeSnapGuides({ index: resizeSnapIndex, snapped, transform, x, y }));
+  const result = resizeSnapGuides({ ...shared, snapped, x, y });
+  emit("resizeSnap", result);
   return snapped;
 };
 
@@ -136,28 +211,46 @@ function beginTransform() {
 
 function updateTransform() {
   activeResizeAnchor ??= transformer.value?.getNode()?.getActiveAnchor() ?? undefined;
-  const proportionalAnchor = isProportionalResizeAnchor(props.policy.resizeMode, activeResizeAnchor)
+  const proportionalAnchor = isProportionalResizeAnchor(props.policy.resizeMode, activeAnchorOrUndefined())
     ? activeResizeAnchor
     : undefined;
   emit("transform", proportionalAnchor);
+}
+
+function activeAnchorOrUndefined() {
+  return activeResizeAnchor;
 }
 
 function finishTransform() {
   activeResizeAnchor = undefined;
   resizeSnapIndex = undefined;
   applyResizeAnchorVisibility();
-  emit("resizeSnap", []);
+  emit("resizeSnap", EMPTY_RESIZE_SNAP);
   emit("transformEnd");
 }
 </script>
 
 <template>
+  <KonvaRect
+    v-if="multiSelectionBox && visible"
+    :config="{
+      x: multiSelectionBox.x,
+      y: multiSelectionBox.y,
+      width: multiSelectionBox.width,
+      height: multiSelectionBox.height,
+      stroke: palette.accent,
+      strokeWidth: metrics.borderStrokeWidth,
+      strokeScaleEnabled: false,
+      listening: false,
+      perfectDrawEnabled: false,
+    }"
+  />
   <KonvaTransformer
     ref="transformer"
     :config="{
       rotateEnabled: false,
-      visible,
-      listening: interactive && visible,
+      visible: visible && !isMultiSelection,
+      listening: interactive && visible && !isMultiSelection,
       flipEnabled: false,
       borderEnabled,
       borderStroke: palette.accent,

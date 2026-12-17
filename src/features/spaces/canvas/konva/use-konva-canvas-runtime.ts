@@ -1,8 +1,9 @@
 import type Konva from "konva";
-import { computed, shallowRef, useTemplateRef } from "vue";
+import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import type { VueKonvaRef } from "vue-konva/core";
 
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
+import { isStructureNodeEffectivelyLocked } from "../../model/structure/structure-queries";
 import type { CanvasSurfaceProps } from "../core/contracts/canvas-surface";
 import type { CanvasDocumentV1 } from "../core/schema/document";
 import { useCanvasPalette } from "../host/use-canvas-palette";
@@ -35,7 +36,6 @@ export function useKonvaCanvasRuntime(
   const model = new CanvasDocumentModel(props.document, { documentChanged });
   const layouts = computed(() => model.sceneDocumentState.value.nodes);
   const viewport = useRuntimeViewport(props, host, model);
-  useCameraStage(viewport.camera, stage, viewport.panning);
   const temporarilyExpandedSectionId = shallowRef<string>();
   const structurePreview = shallowRef<SpaceEditSnapshot>();
   const projections = useCanvasSceneProjections(
@@ -65,6 +65,9 @@ export function useKonvaCanvasRuntime(
     temporarilyExpandedSectionId,
   });
   const { preview, gestures, structureGestures, directManipulation, cancelGesture } = manipulations;
+  useCameraStage(viewport.camera, stage, viewport.panning, () =>
+    Boolean(structureGestures.dragChannel.activeSession.value),
+  );
   const scenePreview = useCanvasScenePreview(projections.previewIndex, preview.gestureUpdateByNodeId);
   const { activateNode, capturesCanvasInteraction, createTextNode, interactiveNodeId } =
     useNodeContentActivation({
@@ -79,7 +82,9 @@ export function useKonvaCanvasRuntime(
   const visibility = useSceneVisibility({
     activeNodeId: interactiveNodeId,
     camera: viewport.camera,
+    domRequiredIds: projections.badgeNodeIds,
     nodeIds: selection.nodeIds,
+    renderingEnabled: () => props.renderingEnabled,
     sectionIds: selection.structureNodeIds,
     sections: computed(() => projections.structureScene.value.sections),
     relationIds: selection.relationIds,
@@ -87,12 +92,33 @@ export function useKonvaCanvasRuntime(
     scene: projections.scene,
     size: viewport.surface,
   });
+  let onNodeDragBegin: (() => void) | undefined;
+  const nodeDrag = useStructureDragAutoPan({
+    gestures: structureGestures,
+    viewport,
+    onBegin: () => onNodeDragBegin?.(),
+    snapshot: () => props.sceneInput.editSnapshot,
+  });
   const pointer = usePointerInteractions({
+    activateNode,
     cancelActiveGesture: () => {
       nodeDrag.cancel();
       return cancelGesture();
     },
+    hitTestNode: visibility.hitTestNode,
     host,
+    isNodeMovable: (nodeId) => Boolean(projections.scene.value.nodesById.get(nodeId)?.interaction.movable),
+    isStructureMovable: (structureNodeId) =>
+      !isStructureNodeEffectivelyLocked(structureNodeId, projections.structureIndex.value),
+    pointerNodeDrag: {
+      begin: (target, startWorldPoint) =>
+        target.kind === "structure"
+          ? nodeDrag.beginStructurePointer(target.id, startWorldPoint)
+          : nodeDrag.beginNodePointer(target.id, startWorldPoint),
+      move: nodeDrag.movePointer,
+      end: nodeDrag.end,
+      cancel: nodeDrag.cancel,
+    },
     selection,
     viewport,
     tool: computed(() => props.tool),
@@ -100,12 +126,12 @@ export function useKonvaCanvasRuntime(
     createTextNode,
     createSection: props.events.onCreateSection,
   });
-  const contextMenu = createCanvasContextMenu({ host, selection, stage });
-  const nodeDrag = useStructureDragAutoPan({
-    gestures: structureGestures,
-    viewport,
-    onBegin: pointer.markSelectionDragged,
-    snapshot: () => props.sceneInput.editSnapshot,
+  onNodeDragBegin = pointer.markSelectionDragged;
+  const contextMenu = createCanvasContextMenu({
+    hitTestNode: visibility.hitTestNode,
+    host,
+    selection,
+    stage,
   });
   const connectors = useConnectorCreation({
     createRelation: props.events.onCreateRelation,
@@ -137,7 +163,22 @@ export function useKonvaCanvasRuntime(
     () => props.sceneInput.editSnapshot,
     projections.structureBoundsById,
   );
-  useCanvasDocumentSync(() => props.document, model, viewport.setViewport, viewport.getViewport);
+  watch(
+    () => props.spaceId,
+    () => {
+      cancellation.cancelInteraction();
+      selection.clear();
+      temporarilyExpandedSectionId.value = undefined;
+      structurePreview.value = undefined;
+    },
+  );
+  useCanvasDocumentSync({
+    source: () => props.document,
+    model,
+    resetViewport: viewport.resetViewport,
+    getViewport: viewport.getViewport,
+    spaceId: () => props.spaceId,
+  });
   useRuntimeEditorRegistration({
     ...cancellation,
     gestures,

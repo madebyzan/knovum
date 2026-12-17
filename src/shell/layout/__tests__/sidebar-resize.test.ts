@@ -1,18 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { effectScope } from "vue";
 
-import { useSidebarResize } from "../use-sidebar-resize";
+import { COLLAPSE_DRAG_OVERSHOOT_PX, useSidebarResize } from "../use-sidebar-resize";
 
 const geometry = { minWidthPx: 200, maxWidthPx: 320 };
 
-function createSash(edge: "leading" | "trailing", startWidth = 240) {
-  const state = { commits: 0, width: startWidth };
+function createSash(
+  edge: "leading" | "trailing",
+  startWidth = 240,
+  options?: { withCollapse?: boolean; defaultWidthPx?: number },
+) {
+  const state = { commits: 0, collapses: 0, width: startWidth };
   const sash = useSidebarResize({
     edge,
     geometry,
+    defaultWidthPx: options?.defaultWidthPx,
     width: () => state.width,
     onResize: (value) => (state.width = value),
     onCommit: () => state.commits++,
+    onCollapse: options?.withCollapse ? () => state.collapses++ : undefined,
   });
   return { sash, state };
 }
@@ -66,7 +72,7 @@ describe("sidebar sash gesture", () => {
     expect(state.width).toBe(280);
   });
 
-  it("clamps at the geometry instead of collapsing, so a drag never removes the handle", () => {
+  it("clamps at the geometry when no collapse handler is attached", () => {
     const { sash, state } = createSash("leading", 240);
     sash.begin(pointer(500).event);
 
@@ -75,6 +81,35 @@ describe("sidebar sash gesture", () => {
 
     sash.move(pointer(5000).event);
     expect(state.width).toBe(geometry.maxWidthPx);
+  });
+
+  it("immediately snaps closed on crossing the overshoot threshold and restores pre-drag width", () => {
+    const { sash, state } = createSash("leading", 260, { withCollapse: true });
+    sash.begin(pointer(500).event);
+
+    // Pull slightly past minWidthPx -> arms collapse cue with damped overshoot offset without closing yet
+    sash.move(pointer(500 - 70).event);
+    expect(sash.collapseArmed.value).toBe(true);
+    expect(sash.collapseOffsetPx.value).toBeGreaterThan(0);
+    expect(sash.collapseProgress.value).toBeGreaterThan(0);
+    expect(sash.collapseProgress.value).toBeLessThan(1);
+    expect(state.collapses).toBe(0);
+
+    // Cross minWidthPx - COLLAPSE_DRAG_OVERSHOOT_PX -> snaps shut immediately
+    sash.move(pointer(500 - (260 - (geometry.minWidthPx - COLLAPSE_DRAG_OVERSHOOT_PX))).event);
+    expect(state.collapses).toBe(1);
+    expect(state.commits).toBe(0);
+    expect(state.width).toBe(260);
+    expect(sash.dragging.value).toBe(false);
+    expect(sash.collapseArmed.value).toBe(false);
+  });
+
+  it("resets width to defaultWidthPx on double-click reset", () => {
+    const { sash, state } = createSash("trailing", 300, { defaultWidthPx: 240 });
+
+    sash.reset();
+    expect(state.width).toBe(240);
+    expect(state.commits).toBe(1);
   });
 
   it("commits once the pointer is released, and ignores a release it never owned", () => {

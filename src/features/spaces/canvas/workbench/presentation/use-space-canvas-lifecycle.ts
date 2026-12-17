@@ -1,4 +1,4 @@
-import { onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
+import { nextTick, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { CanvasExchangePort } from "../../../canvas-exchange/canvas-exchange-port";
@@ -16,10 +16,16 @@ interface SpaceCanvasLifecycleOptions {
   spaceId: MaybeRefOrGetter<string>;
 }
 
+/**
+ * Coordinates registration of the single persistent canvas editor and exchange port across Space
+ * switches without detaching or recreating the underlying Konva stage.
+ */
 export function useSpaceCanvasLifecycle(options: SpaceCanvasLifecycleOptions) {
   const store = useSpaceStore();
   const tools = useCanvasToolStore();
   const error = shallowRef<string>();
+  let activeEditor: CanvasEditorPort | undefined;
+  let observedSpaceId: string | undefined;
   let detachEditor: (() => void) | undefined;
   let detachOverviewObserver: (() => void) | undefined;
   let detachExchange: (() => void) | undefined;
@@ -28,16 +34,28 @@ export function useSpaceCanvasLifecycle(options: SpaceCanvasLifecycleOptions) {
     error.value = getErrorMessage(cause);
   }
 
-  function attachEditor(editor: CanvasEditorPort) {
+  function observeEditorOverview(editor: CanvasEditorPort) {
     detachOverviewObserver?.();
-    detachEditor?.();
-    detachEditor = registerCanvasEditor(editor);
+    observedSpaceId = toValue(options.spaceId);
     let previous = editor.getDocument();
     detachOverviewObserver = editor.observeDocument((document) => {
-      if (document.nodes !== previous.nodes || document.relationStyles !== previous.relationStyles)
+      if (toValue(options.spaceId) !== observedSpaceId) {
+        observedSpaceId = toValue(options.spaceId);
+        previous = document;
+        return;
+      }
+      if (document.nodes !== previous.nodes || document.relationStyles !== previous.relationStyles) {
         store.markCanvasOverviewDirty();
+      }
       previous = document;
     });
+  }
+
+  function attachEditor(editor: CanvasEditorPort) {
+    detachEditor?.();
+    activeEditor = editor;
+    detachEditor = registerCanvasEditor(editor);
+    observeEditorOverview(editor);
     options.contentLayout.sync();
     error.value = undefined;
     options.navigation.consumePending();
@@ -49,6 +67,8 @@ export function useSpaceCanvasLifecycle(options: SpaceCanvasLifecycleOptions) {
   }
 
   function detach() {
+    activeEditor = undefined;
+    observedSpaceId = undefined;
     detachOverviewObserver?.();
     detachOverviewObserver = undefined;
     detachEditor?.();
@@ -59,15 +79,27 @@ export function useSpaceCanvasLifecycle(options: SpaceCanvasLifecycleOptions) {
 
   watch(
     () => toValue(options.spaceId),
-    () => {
+    (nextSpaceId) => {
       tools.resetTool();
-      detach();
       error.value = undefined;
+      void nextTick(() => {
+        if (!activeEditor || toValue(options.spaceId) !== nextSpaceId) return;
+        options.contentLayout.sync();
+        options.navigation.consumePending();
+      });
     },
+    { flush: "sync" },
   );
+
   onBeforeUnmount(() => {
     tools.resetTool();
     detach();
   });
-  return { attachEditor, attachExchange, error, reportError };
+
+  return {
+    attachEditor,
+    attachExchange,
+    error,
+    reportError,
+  };
 }

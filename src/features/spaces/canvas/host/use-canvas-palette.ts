@@ -1,4 +1,5 @@
-import { useEventListener, useMutationObserver } from "@vueuse/core";
+import { createSharedComposable, useEventListener, useMutationObserver } from "@vueuse/core";
+import { isEqual } from "es-toolkit";
 import { shallowRef } from "vue";
 
 import type { CanvasNodeAppearance, CanvasRelationColor } from "../core/schema/document";
@@ -15,25 +16,32 @@ export interface CanvasPalette {
   foregroundSecondary: string;
   grid: string;
   gridLine: string;
+  /** Architectural drafting hue for smart alignment and spacing guides, distinct from selection blue. */
+  guide?: string;
   measurement: string;
   contentFillByPreset: Record<CanvasFillPreset, string>;
   panel: string;
   relationByColor: Record<CanvasRelationColor, string>;
 }
 
-export function useCanvasPalette() {
+export const useCanvasPalette = createSharedComposable(() => {
   const palette = shallowRef(readPalette());
   const refresh = () => {
-    palette.value = readPalette();
+    const next = readPalette();
+    if (!isEqual(palette.value, next)) {
+      palette.value = next;
+    }
   };
 
+  // Deliberately omit `data-window-active`: OS window focus/blur dims shell chrome only and
+  // must never invalidate canvas palettes or re-rasterize document tiles.
   useMutationObserver(document.documentElement, refresh, {
     attributes: true,
-    attributeFilter: ["data-theme", "data-window-active", "data-density", "data-text-size"],
+    attributeFilter: ["data-theme", "data-density", "data-text-size"],
   });
   useEventListener(globalThis.matchMedia("(prefers-contrast: more)"), "change", refresh);
   return palette;
-}
+});
 
 function readPalette(): CanvasPalette {
   const styles = getComputedStyle(document.documentElement);
@@ -51,6 +59,7 @@ function readPalette(): CanvasPalette {
     foregroundSecondary: value(styles, "--color-fg-secondary"),
     grid: value(styles, "--knovum-space-grid-color"),
     gridLine: value(styles, "--knovum-space-grid-line-color"),
+    guide: value(styles, "--knovum-space-guide-color"),
     measurement: value(styles, "--color-content-amber"),
     contentFillByPreset: {
       yellow: value(styles, "--color-content-yellow-subtle"),

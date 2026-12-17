@@ -12,10 +12,6 @@
     "title": "Markdown 标题",
     "empty": "空 Markdown"
   },
-  "loading": {
-    "message": "正在准备编辑器…",
-    "hint": "大型文档需要一些时间才能打开。"
-  },
   "placeholder": "开始写作…",
   "tabs": {
     "missing": "此资源已不可用。草稿已保留，请明确放弃草稿后关闭。",

@@ -12,10 +12,6 @@
     "title": "Markdown title",
     "empty": "Empty Markdown"
   },
-  "loading": {
-    "message": "Preparing editor…",
-    "hint": "Large documents may take a moment to open."
-  },
   "placeholder": "Start writing…",
   "tabs": {
     "missing": "This resource is no longer available. Your draft is retained; discard it explicitly to close.",

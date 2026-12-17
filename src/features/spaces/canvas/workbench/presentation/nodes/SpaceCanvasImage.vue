@@ -6,11 +6,13 @@ import { computed, inject, shallowRef, toRef, useTemplateRef, watch } from "vue"
 import { versionedMediaSource } from "../../../../../../foundation/media/media-element-source";
 import { isBrowserNativeImage } from "../../../../assets/file-presentation";
 import { useImageRemovalSessionStore } from "../../../../derivation/image-removal-session-store";
+import { useImageSelectionSessionStore } from "../../../../derivation/image-selection-session-store";
 import {
   displayedImageRect,
   paintImageBitmap,
   type ImageCanvasSize,
 } from "../../../../image-editing/canvas-image-renderer";
+import { useImageCommentSessionStore } from "../../../../image-editing/comments/image-comment-session-store";
 import { useImageEditSessionStore } from "../../../../image-editing/image-edit-session-store";
 import { useImageSourceDimensionsStore } from "../../../../image-editing/presentation/canvas/image-source-dimensions-store";
 import SpaceCanvasImageComments from "../../../../image-editing/presentation/canvas/SpaceCanvasImageComments.vue";
@@ -22,8 +24,12 @@ import { useImageRemovalStrokes } from "../../../../image-editing/presentation/c
 import { useCanvasImageRaster } from "../../../../image-editing/use-canvas-image-raster";
 import { imageEditOf, isIdentityImageEdit, type ImageEdit } from "../../../../model/media/image-edit";
 import type { SpaceImagePayload } from "../../../../model/nodes/node-payload";
+import { nodePayloadWork } from "../../../host/presentation/nodes/canvas-node-work";
+import type { CanvasImageLoadState } from "../../../host/presentation/nodes/use-canvas-image-source";
 import { useCanvasImageSource } from "../../../host/presentation/nodes/use-canvas-image-source";
 import { canvasPreviewZoomKey } from "../../../konva/viewport-zoom";
+import { useCanvasImageElement } from "./use-canvas-image-element";
+
 const props = defineProps<{
   id: string;
   data: SpaceImagePayload;
@@ -32,30 +38,34 @@ const props = defineProps<{
 }>();
 const zoom = inject(canvasPreviewZoomKey)!;
 const session = useImageEditSessionStore();
+const selectionSession = useImageSelectionSessionStore();
+const commentSession = useImageCommentSessionStore();
 const dimensions = useImageSourceDimensionsStore();
 const removalSession = useImageRemovalSessionStore();
 const container = useTemplateRef<HTMLElement>("container");
+const imageElement = useTemplateRef<HTMLImageElement>("imageElement");
 const canvas = useTemplateRef<HTMLCanvasElement>("canvas");
 const size = shallowRef<ImageCanvasSize>({ width: 1, height: 1, pixelRatio: 1 });
+const preferFullAssetAtZoom = shallowRef(zoom.value > 1.25);
+watch(
+  zoom,
+  (nextZoom) => {
+    if (nextZoom > 1.35) preferFullAssetAtZoom.value = true;
+    else if (nextZoom < 1.1) preferFullAssetAtZoom.value = false;
+  },
+  { flush: "sync" },
+);
 const source = computed(() => {
   if (!props.data.sourceRevision) return undefined;
-  const candidate =
-    props.data.assetPath && isBrowserNativeImage(props.data.fileName ?? props.data.assetPath)
+  const isNative = props.data.assetPath && isBrowserNativeImage(props.data.fileName ?? props.data.assetPath);
+  const usePreview =
+    rendersImageElement.value && Boolean(props.data.previewPath) && !preferFullAssetAtZoom.value;
+  const candidate = usePreview
+    ? props.data.previewPath
+    : isNative
       ? props.data.assetPath
       : (props.data.previewPath ?? props.data.assetPath);
   return versionedMediaSource(candidate, props.data.sourceRevision);
-});
-const { image, naturalSize, loadState } = useCanvasImageSource(source, {
-  onReady: (loaded) => {
-    if (props.data.sourceRevision)
-      dimensions.set(props.id, props.data.sourceRevision, loaded.naturalWidth, loaded.naturalHeight);
-    if (!rendersNativeImage.value) raster.update();
-  },
-  onReset: () => {
-    dimensions.clear(props.id);
-    const context = canvas.value?.getContext("2d");
-    if (context && canvas.value) context.clearRect(0, 0, canvas.value.width, canvas.value.height);
-  },
 });
 const edit = computed(() => session.previewFor(props.id) ?? imageEditOf(props.data));
 const removing = computed(
@@ -65,12 +75,45 @@ const removing = computed(
 const cropping = computed(
   () => props.interactive && session.active?.nodeId === props.id && session.active.tool === "crop",
 );
-const rendersNativeImage = computed(
+const rendersImageElement = computed(
   () =>
     !removing.value &&
     !cropping.value &&
     session.active?.nodeId !== props.id &&
     isIdentityImageEdit(edit.value),
+);
+const imageElementState = useCanvasImageElement({
+  source,
+  revision: () => props.data.sourceRevision,
+  enabled: rendersImageElement,
+  imgElement: imageElement,
+  onLoaded: (width, height) => {
+    if (props.data.sourceRevision) dimensions.set(props.id, props.data.sourceRevision, width, height);
+  },
+  onCleared: () => dimensions.clear(props.id),
+});
+const canvasDecodeSource = computed(() => (rendersImageElement.value ? undefined : source.value));
+const {
+  image,
+  naturalSize: canvasNaturalSize,
+  loadState: canvasLoadState,
+} = useCanvasImageSource(canvasDecodeSource, {
+  onReady: (loaded) => {
+    if (props.data.sourceRevision)
+      dimensions.set(props.id, props.data.sourceRevision, loaded.naturalWidth, loaded.naturalHeight);
+    if (!rendersImageElement.value) raster.update();
+  },
+  onReset: () => {
+    if (!rendersImageElement.value && !source.value) dimensions.clear(props.id);
+    const context = canvas.value?.getContext("2d");
+    if (context && canvas.value) context.clearRect(0, 0, canvas.value.width, canvas.value.height);
+  },
+});
+const naturalSize = computed(() =>
+  rendersImageElement.value ? imageElementState.naturalSize.value : canvasNaturalSize.value,
+);
+const loadState = computed<CanvasImageLoadState>(() =>
+  rendersImageElement.value ? imageElementState.loadState.value : canvasLoadState.value,
 );
 const previewEdit = computed<ImageEdit>(() =>
   cropping.value
@@ -94,43 +137,33 @@ const removal = useImageRemovalStrokes({
   redraw: draw,
 });
 const quantizedPixelRatio = computed(() => {
-  const maxRatio = clamp(Math.ceil((window.devicePixelRatio || 1) * 3), 4, 6);
-  return clamp(Math.round((window.devicePixelRatio || 1) * zoom.value * 4) / 4, 0.25, maxRatio);
+  const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
+  const maxRatio = clamp(Math.ceil(dpr * 2), 2, 4);
+  return clamp(Math.round(dpr * zoom.value * 4) / 4, 0.25, maxRatio);
 });
 useResizeObserver(container, ([entry]) => {
   const box = entry?.contentRect;
   if (!box) return;
   size.value = { width: box.width, height: box.height, pixelRatio: quantizedPixelRatio.value };
-  if (!rendersNativeImage.value) raster.update();
+  if (!rendersImageElement.value) raster.update();
 });
 const raster = useCanvasImageRaster({
   image,
   size: () => size.value,
   edit: () => previewEdit.value,
-  ready: () => loadState.value === "ready" && !rendersNativeImage.value,
+  ready: () => loadState.value === "ready" && !rendersImageElement.value,
   active: () => session.active?.nodeId === props.id,
   paint: draw,
 });
 watch(source, () => raster.clear());
-watch(
-  rendersNativeImage,
-  (native) => {
-    if (native) raster.clear();
-    else raster.update();
-  },
-  { flush: "post" },
-);
-watch(
-  previewEdit,
-  () => {
-    if (!rendersNativeImage.value) raster.update();
-  },
-  { deep: true },
-);
+watch(rendersImageElement, (usesElement) => (usesElement ? raster.clear() : raster.update()), {
+  flush: "post",
+});
+watch(previewEdit, () => !rendersImageElement.value && raster.update(), { deep: true });
 watch(quantizedPixelRatio, (nextRatio) => {
-  if (size.value.pixelRatio === nextRatio) return;
+  if (rendersImageElement.value || size.value.pixelRatio === nextRatio) return;
   size.value = { ...size.value, pixelRatio: nextRatio };
-  if (!rendersNativeImage.value) raster.update();
+  raster.update();
 });
 function draw() {
   const context = canvas.value?.getContext("2d");
@@ -143,27 +176,50 @@ function draw() {
 }
 watch(() => (removalSession.active?.nodeId === props.id ? removalSession.active.strokes : undefined), draw);
 const imagePainted = computed(() =>
-  rendersNativeImage.value
+  rendersImageElement.value
     ? loadState.value === "ready"
     : loadState.value === "ready" && Boolean(raster.bitmap.value) && !raster.error.value,
+);
+const selectionOverlayActive = computed(() => selectionSession.active?.nodeId === props.id);
+const commentsOverlayActive = computed(
+  () =>
+    !cropping.value &&
+    !removing.value &&
+    ((props.interactive && commentSession.activeNodeId === props.id) ||
+      (props.data.comments?.length ?? 0) > 0),
+);
+const workOverlayActive = computed(
+  () =>
+    loadState.value !== "ready" ||
+    !imagePainted.value ||
+    Boolean(raster.error.value) ||
+    nodePayloadWork(props.data)?.surface === "content" ||
+    (session.applying && session.active?.nodeId === props.id),
 );
 </script>
 
 <template>
   <div ref="container" class="relative min-h-0 w-full flex-1">
     <img
-      v-if="rendersNativeImage && source"
+      v-if="rendersImageElement && source"
+      ref="imageElement"
       :src="source"
       :alt="data.title"
       draggable="false"
       decoding="async"
-      class="pointer-events-none absolute inset-0 size-full object-contain transition-opacity duration-220 ease-out motion-reduce:transition-none"
-      :class="imagePainted ? 'opacity-100' : 'opacity-0'"
+      class="pointer-events-none absolute inset-0 size-full object-contain"
+      :class="[
+        !imageElementState.instantReveal.value &&
+          'transition-opacity duration-180 ease-out motion-reduce:transition-none',
+        imagePainted ? 'opacity-100' : 'opacity-0',
+      ]"
+      @load="imageElementState.handleLoad"
+      @error="imageElementState.handleError"
     />
     <canvas
       v-else
       ref="canvas"
-      class="absolute inset-0 size-full transition-opacity duration-220 ease-out motion-reduce:transition-none"
+      class="absolute inset-0 size-full transition-opacity duration-180 ease-out motion-reduce:transition-none"
       :class="[
         removing ? 'nodrag pointer-events-auto cursor-none touch-none' : 'pointer-events-none',
         imagePainted ? 'opacity-100' : 'opacity-0',
@@ -174,15 +230,19 @@ const imagePainted = computed(() =>
       @pointerenter="removal.move"
       @pointerleave="removal.leave"
       @pointerup.stop.prevent="removal.commit"
-      @pointercancel.stop="removal.cancel"
+      @pointercancel.stop="
+        removal.cancel($event);
+        draw();
+      "
     />
     <SpaceCanvasImageSelectionOverlay
-      v-if="imageRect"
+      v-if="imageRect && selectionOverlayActive"
       :id="id"
       :rect="imageRect"
       :frame-rotation="frameRotation"
     />
     <SpaceCanvasImageWorkOverlay
+      v-if="workOverlayActive"
       :id="id"
       :data="data"
       :load-state="loadState"
@@ -205,7 +265,7 @@ const imagePainted = computed(() =>
       @update="(crop) => session.update({ crop })"
     />
     <SpaceCanvasImageComments
-      v-if="imageRect && !cropping && !removing"
+      v-if="imageRect && commentsOverlayActive"
       :id="id"
       :data="data"
       :image-rect="imageRect"

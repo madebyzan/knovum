@@ -9,10 +9,19 @@ type CanvasCameraObserver = (camera: CanvasViewport) => void;
  * The camera is deliberately outside Vue reactivity: a pan or zoom gesture changes it many times per
  * second, and every consumer that must follow it at that rate paints imperatively from `observeFrames`.
  * Reactive consumers use the settled value instead, so moving the camera never re-renders the scene tree.
+ *
+ * Discrete programmatic snaps (such as switching Spaces or loading a persisted viewport) use `reset()`
+ * and notify `observeReset` rather than `observeFrames`, so gesture-only locks (`cameraOwned`,
+ * `autoDrawEnabled = false`, `useContentAdmission` moving freeze) are released rather than engaged.
  */
 export interface CanvasCamera {
   get(): CanvasViewport;
   set(camera: CanvasViewport): void;
+  /**
+   * Synchronously snaps the camera to a restored viewport (e.g. Space switch or persisted view load)
+   * and notifies reset observers immediately without engaging gesture locks or triggering persistence.
+   */
+  reset(camera: CanvasViewport): void;
   /** Projects a pending change and reports settlement immediately instead of waiting for the next frame. */
   settle(): void;
   /**
@@ -31,16 +40,19 @@ export interface CanvasCamera {
    * back on the next move. A gesture therefore holds the camera from start to release.
    */
   hold(): () => void;
-  /** Called once per animation frame while the camera moves. Subscribers apply the current value themselves. */
+  /** Called once per animation frame while the camera moves during a gesture or animation. */
   observeFrames(observer: CanvasCameraObserver): () => void;
-  /** Called on the first frame after the camera stops moving. */
+  /** Called on the first frame after a gesture or animation stops moving. */
   observeSettled(observer: CanvasCameraObserver): () => void;
+  /** Called synchronously when `reset()` snaps the camera to a new Space or restored viewport. */
+  observeReset(observer: CanvasCameraObserver): () => void;
   dispose(): void;
 }
 
 export function createCanvasCamera(initial: CanvasViewport): CanvasCamera {
   const frameObservers = new Set<CanvasCameraObserver>();
   const settledObservers = new Set<CanvasCameraObserver>();
+  const resetObservers = new Set<CanvasCameraObserver>();
   const holders = new Set<symbol>();
   let current = initial;
   let projected = initial;
@@ -88,6 +100,16 @@ export function createCanvasCamera(initial: CanvasViewport): CanvasCamera {
       cancelSettlement();
       if (projectionFrame === undefined) projectionFrame = requestAnimationFrame(project);
     },
+    reset(camera) {
+      if (projectionFrame !== undefined) cancelAnimationFrame(projectionFrame);
+      projectionFrame = undefined;
+      cancelSettlement();
+      holders.clear();
+      movedSinceSettlement = false;
+      current = camera;
+      projected = camera;
+      for (const observer of resetObservers) observer(current);
+    },
     settle() {
       if (projectionFrame !== undefined) cancelAnimationFrame(projectionFrame);
       projectionFrame = undefined;
@@ -117,6 +139,10 @@ export function createCanvasCamera(initial: CanvasViewport): CanvasCamera {
       settledObservers.add(observer);
       return () => settledObservers.delete(observer);
     },
+    observeReset(observer) {
+      resetObservers.add(observer);
+      return () => resetObservers.delete(observer);
+    },
     dispose() {
       if (projectionFrame !== undefined) cancelAnimationFrame(projectionFrame);
       projectionFrame = undefined;
@@ -124,6 +150,7 @@ export function createCanvasCamera(initial: CanvasViewport): CanvasCamera {
       holders.clear();
       frameObservers.clear();
       settledObservers.clear();
+      resetObservers.clear();
     },
   };
 }

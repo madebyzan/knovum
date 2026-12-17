@@ -10,16 +10,11 @@ describe("spaces preview policy", () => {
     expect(richPreviewZoomThreshold(1_500)).toBe(115);
   });
 
-  it("keeps large zoomed-out canvases lightweight", () => {
-    expect(canvasPreviewPolicy(101, 900).level).toBe("standard");
-    expect(canvasPreviewPolicy(102, 900).level).toBe("full");
-  });
-
-  it("assigns distinct reachable tiers across mounted zoom levels", () => {
-    expect(canvasPreviewPolicy(55, 100)).toEqual(PREVIEW_POLICY_BY_LEVEL.compact);
-    expect(canvasPreviewPolicy(70, 100)).toEqual(PREVIEW_POLICY_BY_LEVEL.standard);
+  it("keeps mounted DOM card previews zoom-invariant across all zoom levels and densities", () => {
+    expect(canvasPreviewPolicy(50, 100)).toEqual(PREVIEW_POLICY_BY_LEVEL.full);
+    expect(canvasPreviewPolicy(65, 100)).toEqual(PREVIEW_POLICY_BY_LEVEL.full);
     expect(canvasPreviewPolicy(85, 100)).toEqual(PREVIEW_POLICY_BY_LEVEL.full);
-    expect(canvasPreviewPolicy(75, 900)).toEqual(PREVIEW_POLICY_BY_LEVEL.compact);
-    expect(canvasPreviewPolicy(85, 900)).toEqual(PREVIEW_POLICY_BY_LEVEL.standard);
+    expect(canvasPreviewPolicy(101, 900)).toEqual(PREVIEW_POLICY_BY_LEVEL.full);
+    expect(canvasPreviewPolicy(200, 1_500)).toEqual(PREVIEW_POLICY_BY_LEVEL.full);
   });
 });

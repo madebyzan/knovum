@@ -1,7 +1,6 @@
 {
   "edit": "비디오 편집",
   "title": "비디오 편집기",
-  "loading": "비디오 편집기 로드 중…",
   "closeInspector": "편집 패널 닫기",
   "preview": {
     "retry": "미리보기 준비 재시도",

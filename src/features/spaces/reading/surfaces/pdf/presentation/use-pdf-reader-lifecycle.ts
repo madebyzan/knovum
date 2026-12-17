@@ -1,4 +1,13 @@
-import { onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
+import { isEqual } from "es-toolkit";
+import {
+  onActivated,
+  onBeforeUnmount,
+  onDeactivated,
+  shallowRef,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -21,6 +30,7 @@ import { openPdfReader } from "../pdf-reader-session";
 export interface PdfLifecycleOptions {
   container: MaybeRefOrGetter<HTMLDivElement | null>;
   viewer: MaybeRefOrGetter<HTMLDivElement | null>;
+  getActive?: () => boolean;
   getNode: () => SpaceCanvasNode | undefined;
   getPath: () => string;
   getInitialPage: () => number | undefined;
@@ -29,9 +39,19 @@ export interface PdfLifecycleOptions {
   getViewState?: () => PdfReaderViewState | undefined;
   onPageChange: (page: number) => void;
   onPageRendered: (page: number) => void;
+  onAnnotationLayerRendered?: (page: number) => void;
 }
 
-/** Owns the pdf.js session lifecycle, area cropping, and view/outline/search state. */
+function nextPaintFrame(): Promise<void> {
+  if (typeof requestAnimationFrame !== "function") return Promise.resolve();
+  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+}
+
+/**
+ * Owns the pdf.js session lifecycle, area cropping, and view/outline/search state.
+ * Works seamlessly inside the bounded LRU `<KeepAlive>` reader pool via `onDeactivated`/`onActivated`
+ * while `pdf-document-cache` preserves parsed documents across evictions.
+ */
 export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   const { t } = useI18n();
   const store = useSpaceStore();
@@ -62,6 +82,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
     initialViewState: PdfReaderViewState | undefined,
   ): Promise<void> | undefined {
     if (token !== activeToken) return opened.close();
+    opened.setActive(options.getActive?.() ?? true);
     session.value = opened;
     spreadMode.value = initialViewState?.spreadMode ?? 0;
     return undefined;
@@ -70,8 +91,14 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   async function start(containerEl: HTMLDivElement, viewerEl: HTMLDivElement, path: string) {
     const token = ++activeToken;
     await closeSession();
+    if (token !== activeToken) return;
+    pageCount.value = 0;
     failure.value = undefined;
     outlineBookmarks.value = [];
+    findMatches.value = { current: 0, total: 0 };
+    // Yield one frame so the Reader Dock slide-in transition and skeleton paint immediately at 60/120fps.
+    await nextPaintFrame();
+    if (token !== activeToken) return;
     const initialViewState = options.getViewState?.();
     try {
       const opened = await openPdfReader({
@@ -80,6 +107,7 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
         url: convertFileSrc(path),
         page: resolveStartPage(initialViewState),
         passage: options.getPassage(),
+        active: options.getActive?.() ?? true,
         initialViewState,
         onPageChange(current, total) {
           if (token !== activeToken) return;
@@ -89,6 +117,9 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
         },
         onPageRendered(page) {
           if (token === activeToken) options.onPageRendered(page);
+        },
+        onAnnotationLayerRendered(page) {
+          if (token === activeToken) options.onAnnotationLayerRendered?.(page);
         },
         onScaleChange(percent) {
           if (token === activeToken) scalePercent.value = percent;
@@ -132,6 +163,50 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
   }
 
   watch(
+    () => options.getActive?.() ?? true,
+    (active) => {
+      session.value?.setActive(active);
+    },
+    { flush: "sync" },
+  );
+  let deactivatedScrollTop: number | undefined;
+  let deactivatedLocateNonce: number | undefined;
+  let deactivatedViewState: PdfReaderViewState | undefined;
+  let restoreScrollFrame: number | undefined;
+
+  function cancelRestoreScrollFrame() {
+    if (restoreScrollFrame === undefined) return;
+    cancelAnimationFrame(restoreScrollFrame);
+    restoreScrollFrame = undefined;
+  }
+
+  function restoreDeactivatedScroll(containerEl: HTMLDivElement | null) {
+    const targetScrollTop = deactivatedScrollTop;
+    if (!containerEl || targetScrollTop === undefined || targetScrollTop <= 0) return;
+    if (options.getLocateNonce?.() !== deactivatedLocateNonce) return;
+    if (!isEqual(options.getViewState?.(), deactivatedViewState)) return;
+    containerEl.scrollTop = targetScrollTop;
+    cancelRestoreScrollFrame();
+    restoreScrollFrame = requestAnimationFrame(() => {
+      restoreScrollFrame = undefined;
+      if (containerEl.isConnected) containerEl.scrollTop = targetScrollTop;
+    });
+  }
+
+  onDeactivated(() => {
+    cancelRestoreScrollFrame();
+    const containerEl = toValue(options.container);
+    deactivatedScrollTop = containerEl ? containerEl.scrollTop : undefined;
+    deactivatedLocateNonce = options.getLocateNonce?.();
+    deactivatedViewState = options.getViewState?.();
+    session.value?.setActive(false);
+  });
+  onActivated(() => {
+    restoreDeactivatedScroll(toValue(options.container));
+    if (options.getActive?.() ?? true) session.value?.setActive(true);
+  });
+
+  watch(
     [() => toValue(options.container), () => toValue(options.viewer), options.getPath],
     ([containerEl, viewerEl, path]) => {
       if (containerEl && viewerEl && path) {
@@ -152,18 +227,24 @@ export function usePdfReaderLifecycle(options: PdfLifecycleOptions) {
         options.getViewState?.(),
         options.getLocateNonce?.(),
       ] as const,
-    ([page, passage, viewState]) => {
+    ([page, passage, viewState, locateNonce], [, , previousViewState, previousLocateNonce]) => {
       if (!session.value) return;
-      if (viewState) {
+      const locateChanged = locateNonce !== previousLocateNonce;
+      if (locateChanged && page !== undefined) {
+        session.value.navigate(page, passage);
+        return;
+      }
+      if (viewState && !isEqual(viewState, previousViewState) && locateChanged) {
         session.value.restoreViewState(viewState);
         spreadMode.value = viewState.spreadMode ?? spreadMode.value;
         return;
       }
-      if (page !== undefined) session.value.navigate(page, passage);
+      if (!viewState && page !== undefined) session.value.navigate(page, passage);
     },
   );
 
   onBeforeUnmount(() => {
+    cancelRestoreScrollFrame();
     activeToken += 1;
     void closeSession();
   });

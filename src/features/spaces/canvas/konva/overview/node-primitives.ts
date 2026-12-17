@@ -11,12 +11,19 @@ interface ClippedImageSpec {
   radius: number;
   image: ImageBitmap;
   alignTop?: boolean;
+  fit?: "cover" | "contain";
 }
 
 interface CardSkeletonSpec {
   width: number;
   height: number;
   startY: number;
+}
+
+interface MediaSkeletonSpec {
+  width: number;
+  height: number;
+  cornerRadius: number;
 }
 
 export function drawNodeSurface(
@@ -44,7 +51,7 @@ export function drawNodeSurface(
 }
 
 export function drawClippedPreviewImage(group: Konva.Group, spec: ClippedImageSpec) {
-  const { width, cardHeight, imageHeight, radius, image, alignTop = false } = spec;
+  const { width, cardHeight, imageHeight, radius, image, alignTop = false, fit = "cover" } = spec;
   const bottomRadius = imageHeight >= cardHeight ? radius : 0;
   const clipped = new Konva.Group({
     listening: false,
@@ -62,15 +69,31 @@ export function drawClippedPreviewImage(group: Konva.Group, spec: ClippedImageSp
       ctx.closePath();
     },
   });
-  clipped.add(
-    new Konva.Image({
-      image,
-      width,
-      height: imageHeight,
-      crop: coverCrop(image, width, imageHeight, alignTop),
-      listening: false,
-    }),
-  );
+  if (fit === "contain") {
+    const scale = Math.min(width / Math.max(image.width, 1), imageHeight / Math.max(image.height, 1));
+    const drawWidth = image.width * scale;
+    const drawHeight = image.height * scale;
+    clipped.add(
+      new Konva.Image({
+        image,
+        x: (width - drawWidth) / 2,
+        y: (imageHeight - drawHeight) / 2,
+        width: drawWidth,
+        height: drawHeight,
+        listening: false,
+      }),
+    );
+  } else {
+    clipped.add(
+      new Konva.Image({
+        image,
+        width,
+        height: imageHeight,
+        crop: coverCrop(image, width, imageHeight, alignTop),
+        listening: false,
+      }),
+    );
+  }
   group.add(clipped);
 }
 
@@ -155,6 +178,19 @@ export function drawTextSkeleton(group: Konva.Group, width: number, height: numb
       }),
     );
   });
+}
+
+export function drawMediaSkeleton(group: Konva.Group, spec: MediaSkeletonSpec, palette: CanvasPalette) {
+  group.add(
+    new Konva.Rect({
+      width: spec.width,
+      height: spec.height,
+      fill: palette.foregroundSecondary,
+      opacity: 0.11,
+      cornerRadius: spec.cornerRadius,
+      listening: false,
+    }),
+  );
 }
 
 export function drawCardSkeleton(group: Konva.Group, spec: CardSkeletonSpec, palette: CanvasPalette) {

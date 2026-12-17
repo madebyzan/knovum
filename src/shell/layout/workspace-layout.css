@@ -1,13 +1,80 @@
 /*
- * Geometry here is static: the panel clock (use-workspace-edges.ts) writes every frame of panel motion as
- * whole-pixel inline values, so the slots, the sidebar surface and the toolbar columns cannot drift apart
- * and a sash drag has no transition to suspend. CSS animates only what has no edge to align: elevation,
- * scrim and pane content fades, on the same duration and curve.
+ * Stationary-Stage Pure GPU-Compositor 3-Column Shell (Figma / Apple Freeform architecture):
+ * - `<main>` stays permanently fixed at `inset: 0` with zero width/left/right animations,
+ *   zero dynamic `will-change: transform` CALayer allocation/destruction, and zero rounded
+ *   clip-mask re-rasterization over Konva/SVG layers.
+ * - `#spaces-sidebar`, `#spaces-right-sidebar`, and `.workspace-header-trailing` are permanently
+ *   composited GPU layers animating exclusively via `transform: translate3d(...)` and `opacity`
+ *   on one CSS curve (`--knovum-panel-motion-*`) — locked 60fps even on Intel Mac WKWebView.
  */
-/* Never closer to the window than the gutter; the toolbar's leading column uses the same expression. */
+:global(html[data-sash-dragging]),
+:global(html[data-sash-dragging] *) {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
 .workspace-sidebar-slot {
-  flex: 0 0 auto;
-  width: max(var(--knovum-workspace-gutter), var(--workspace-leading-edge));
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: var(--workspace-leading-edge);
+  pointer-events: none;
+}
+
+.workspace-column-isolated {
+  contain: layout paint;
+}
+
+.workspace-stage-body {
+  contain: strict;
+}
+
+.workspace-stage-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+
+.workspace-header-trailing {
+  will-change: transform;
+  transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-header-trailing.is-sash-dragging {
+  transition: none;
+}
+
+.workspace-right-toggle-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 1.75rem;
+  margin-left: 0.25rem;
+  opacity: 1;
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: opacity var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-right-toggle-slot.is-collapsed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.workspace-right-toggle-slot.is-sash-dragging {
+  transition: none;
+}
+
+.workspace-header-controls {
+  pointer-events: none;
+}
+
+.workspace-header-controls :deep(button),
+.workspace-header-controls :deep(input),
+.workspace-header-controls :deep(select),
+.workspace-header-controls :deep(textarea),
+.workspace-header-controls :deep(a) {
+  pointer-events: auto;
 }
 
 .workspace-sidebar-surface {
@@ -17,13 +84,18 @@
   z-index: 40;
   width: var(--workspace-sidebar-width);
   will-change: transform;
+  transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-sidebar-surface.is-sash-dragging {
+  transition: none;
 }
 
 /* Elevation belongs to the floating role only and fades on the compositor rather than repainting a shadow. */
 .workspace-sidebar-elevation {
   position: absolute;
   inset: 0;
-  box-shadow: var(--shadow-dialog);
+  box-shadow: var(--shadow-sidebar-floating);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
@@ -34,33 +106,56 @@
 }
 
 .workspace-right-sidebar-slot {
-  position: relative;
-  flex: 0 0 auto;
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  z-index: 25;
+  overflow: hidden;
+  background-color: var(--color-surface-panel);
+  will-change: transform;
+  transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-right-sidebar-slot.is-sash-dragging {
+  transition: none;
 }
 
 /*
- * The pane slides with its slot; mounting and unmounting only fades. It arrives quickly so it never reads
- * as a ghost riding in, and leaves on the slide's own clock so it stays mounted until the slot has closed.
+ * Keep the warm right-sidebar layout box intact (`visibility: hidden`, without `content-visibility: hidden`)
+ * so reopening starts sliding on frame 1 instead of stalling WebKit on a synchronous cold subtree layout.
  */
-.workspace-pane-content-enter-active {
-  transition: opacity 160ms var(--ease-decelerate);
+.workspace-right-sidebar-slot.is-closed {
+  visibility: hidden;
+  pointer-events: none;
 }
 
-.workspace-pane-content-leave-active {
-  transition: opacity var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+.workspace-right-sidebar-slot.is-expanded {
+  left: var(--workspace-leading-edge);
+  right: 0;
+  width: auto !important;
+  z-index: 25;
+  transform: none !important;
+  transition: none;
+  animation: workspace-fullscreen-reveal 180ms var(--knovum-panel-motion-easing) both;
 }
 
-.workspace-pane-content-enter-from,
-.workspace-pane-content-leave-to {
-  opacity: 0;
+@keyframes workspace-fullscreen-reveal {
+  from {
+    opacity: 0.88;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-.workspace-scrim-enter-active,
-.workspace-scrim-leave-active {
-  transition: opacity var(--knovum-panel-motion-duration) var(--ease-decelerate);
-}
-
-.workspace-scrim-enter-from,
-.workspace-scrim-leave-to {
-  opacity: 0;
+@media (prefers-reduced-motion: reduce) {
+  .workspace-sidebar-surface,
+  .workspace-sidebar-elevation,
+  .workspace-right-sidebar-slot,
+  .workspace-header-trailing,
+  .workspace-right-toggle-slot,
+  .workspace-right-sidebar-slot.is-expanded {
+    transition: none;
+    animation: none;
+  }
 }

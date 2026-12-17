@@ -107,6 +107,9 @@ describe("SpaceCanvasMinimap", () => {
       updateCanvasViewportProjection(next),
     );
     const setViewport = vi.fn<(next: CanvasViewport) => void>((next) => updateCanvasViewportProjection(next));
+    const panViewport = vi.fn<(next: CanvasViewport) => void>((next) => updateCanvasViewportProjection(next));
+    const releaseGesture = vi.fn<() => void>();
+    const beginViewportGesture = vi.fn<() => () => void>(() => releaseGesture);
     const zoomToFit = vi.fn<() => void>();
     detachEditor = registerCanvasEditor({
       getViewport: () => ({ x: 0, y: 0, zoom: 1 }),
@@ -116,7 +119,9 @@ describe("SpaceCanvasMinimap", () => {
         relationIds: [],
         nodePlacements: [],
       }),
+      beginViewportGesture,
       navigateViewport,
+      panViewport,
       setViewport,
       zoomToFit,
     } as unknown as CanvasEditorPort);
@@ -128,7 +133,16 @@ describe("SpaceCanvasMinimap", () => {
       },
       global: { plugins: [pinia, i18n] },
     });
-    return { store, navigateViewport, setViewport, zoomToFit, wrapper };
+    return {
+      store,
+      beginViewportGesture,
+      navigateViewport,
+      panViewport,
+      releaseGesture,
+      setViewport,
+      zoomToFit,
+      wrapper,
+    };
   }
 
   it("starts collapsed by default and expands smoothly on toggle click", async () => {
@@ -141,8 +155,16 @@ describe("SpaceCanvasMinimap", () => {
     expect(mounted.find('[role="region"]').exists()).toBe(true);
   });
 
-  it("supports click navigation, scrub, wheel pan, double-click fit, and collapse when open", async () => {
-    const { store, navigateViewport, setViewport, zoomToFit, wrapper: mounted } = setup({ open: true });
+  it("supports click navigation, 60fps gesture scrub, wheel pan, double-click fit, and collapse when open", async () => {
+    const {
+      store,
+      beginViewportGesture,
+      navigateViewport,
+      panViewport,
+      releaseGesture,
+      zoomToFit,
+      wrapper: mounted,
+    } = setup({ open: true });
     const surface = mounted.find('[role="region"]');
     expect(surface.exists()).toBe(true);
     vi.spyOn(surface.element, "getBoundingClientRect").mockReturnValue({
@@ -159,10 +181,12 @@ describe("SpaceCanvasMinimap", () => {
     await surface.trigger("pointerdown", { button: 0, pointerId: 1, clientX: 160, clientY: 60 });
     expect(navigateViewport).toHaveBeenCalledTimes(1);
     await surface.trigger("pointermove", { button: 0, pointerId: 1, clientX: 170, clientY: 70 });
-    expect(setViewport).toHaveBeenCalled();
+    expect(beginViewportGesture).toHaveBeenCalledTimes(1);
+    expect(panViewport).toHaveBeenCalled();
     await surface.trigger("pointerup", { button: 0, pointerId: 1, clientX: 170, clientY: 70 });
+    expect(releaseGesture).toHaveBeenCalledTimes(1);
     await surface.trigger("wheel", { deltaX: 20, deltaY: 10, deltaMode: 0 });
-    expect(setViewport).toHaveBeenCalled();
+    expect(panViewport).toHaveBeenCalledTimes(2);
     await surface.trigger("dblclick");
     expect(zoomToFit).toHaveBeenCalledTimes(1);
     await mounted.findAll("button").at(-1)!.trigger("click");

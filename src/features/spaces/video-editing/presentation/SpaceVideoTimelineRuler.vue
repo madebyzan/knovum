@@ -45,7 +45,7 @@ function step(direction: -1 | 1) {
     role="slider"
     data-video-timeline-seek
     tabindex="0"
-    class="sticky top-0 z-20 w-full cursor-col-resize touch-none border-b border-stroke-divider bg-surface-panel/95 backdrop-blur-xs select-none focus-visible:outline-2 focus-visible:outline-stroke-focus"
+    class="sticky top-0 z-20 w-full cursor-col-resize touch-none border-b border-stroke-divider bg-surface-panel select-none focus-visible:outline-2 focus-visible:outline-stroke-focus"
     :style="{ height: `${TIMELINE_ROWS.ruler}px` }"
     :aria-label="t('spaces.media.videoEditor.timeline.seek')"
     aria-valuemin="0"
