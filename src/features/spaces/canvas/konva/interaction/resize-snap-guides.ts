@@ -93,8 +93,16 @@ function resolveFixedEdgeWorld(
 }
 
 function resolveSameSizeSnap(options: ResizeSnapCoordinateOptions, sign: 1 | -1): number | undefined {
-  const { axis, index, value, movingBounds, proportional = false, transform, inverseTransform, zoom = 1 } =
-    options;
+  const {
+    axis,
+    index,
+    value,
+    movingBounds,
+    proportional = false,
+    transform,
+    inverseTransform,
+    zoom = 1,
+  } = options;
   const fixedEdgeWorld = resolveFixedEdgeWorld(axis, sign, movingBounds, proportional);
   if (fixedEdgeWorld === undefined || !transform) return undefined;
   return magneticSameSizeSnap({
@@ -145,9 +153,9 @@ function magneticSameSizeSnap(input: {
   const matchedSize = nearestSortedCanvasSnap(candidateSize, sizes, RESIZE_ACQUIRE_PX / Math.max(zoom, 0.05));
   if (matchedSize === undefined) return undefined;
   const targetWorld = fixedEdgeWorld + sign * matchedSize;
-  const targetScreen = transform.point(
-    axis === "x" ? { x: targetWorld, y: 0 } : { x: 0, y: targetWorld },
-  )[axis];
+  const targetScreen = transform.point(axis === "x" ? { x: targetWorld, y: 0 } : { x: 0, y: targetWorld })[
+    axis
+  ];
   return Math.abs(targetScreen - value) <= RESIZE_ACQUIRE_PX ? targetScreen : undefined;
 }
 

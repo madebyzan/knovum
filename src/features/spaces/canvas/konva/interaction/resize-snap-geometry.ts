@@ -149,9 +149,7 @@ export function appendSameSizeGuides(
   }
   const matchedHeight = nearestSortedCanvasSnap(Math.round(moving.height), index.heights, 1);
   const heightPeer =
-    matchedHeight === undefined
-      ? undefined
-      : nearestPeerBox(moving, index.boxesByHeight.get(matchedHeight));
+    matchedHeight === undefined ? undefined : nearestPeerBox(moving, index.boxesByHeight.get(matchedHeight));
   if (heightPeer) {
     guides.push(
       {
