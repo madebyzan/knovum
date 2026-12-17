@@ -6,23 +6,23 @@ import type { VoiceLibraryRevision } from "../../shared/contracts/generated/spac
 import { invokeCommand } from "../ipc/invoke-command";
 
 export function draftVoiceCandidate(request: DraftVoiceCandidateRequest) {
-  return invokeCommand<RunObservation>("plugin:voices|draft_voice_candidate", { request });
+  return invokeCommand<RunObservation>("plugin:voices|draft_candidate", { request });
 }
 export function getVoiceCandidate(candidateId: string) {
-  return invokeCommand<VoiceCandidate>("plugin:voices|get_voice_candidate", { candidateId });
+  return invokeCommand<VoiceCandidate>("plugin:voices|get_candidate", { candidateId });
 }
 export function listVoiceCandidates() {
-  return invokeCommand<VoiceCandidate[]>("plugin:voices|list_voice_candidates");
+  return invokeCommand<VoiceCandidate[]>("plugin:voices|list_candidates");
 }
 export function getActiveVoiceCandidateRun() {
-  return invokeCommand<RunObservation | null>("plugin:voices|get_active_voice_candidate_run");
+  return invokeCommand<RunObservation | null>("plugin:voices|get_active_candidate_run");
 }
 export function markVoiceCandidateAuditioned(candidateId: string) {
-  return invokeCommand<VoiceCandidate>("plugin:voices|mark_voice_candidate_auditioned", { candidateId });
+  return invokeCommand<VoiceCandidate>("plugin:voices|mark_candidate_auditioned", { candidateId });
 }
 export function discardVoiceCandidate(candidateId: string) {
-  return invokeCommand<void>("plugin:voices|discard_voice_candidate", { candidateId });
+  return invokeCommand<void>("plugin:voices|discard_candidate", { candidateId });
 }
 export function createCandidateVoice(request: CreateCandidateVoiceRequest) {
-  return invokeCommand<VoiceLibraryRevision>("plugin:voices|create_candidate_voice", { request });
+  return invokeCommand<VoiceLibraryRevision>("plugin:voices|create_from_candidate", { request });
 }
