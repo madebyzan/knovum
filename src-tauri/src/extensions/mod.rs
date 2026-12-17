@@ -93,9 +93,9 @@ pub(crate) fn plugin() -> TauriPlugin<Wry> {
             connectors::definition_commands::update_connector_definition,
             connectors::definition_commands::delete_connector_definition,
             connectors::plugin_configuration::configure_plugin_connector,
-            connectors::commands::connect_connector,
+            connectors::commands::connect_account,
             connectors::commands::cancel_connector_authorization,
-            connectors::commands::disconnect_connector,
+            connectors::commands::disconnect_account,
             availability::get_availability,
         ])
         .build()

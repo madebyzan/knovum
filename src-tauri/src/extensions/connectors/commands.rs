@@ -20,7 +20,7 @@ pub async fn list_connector_accounts(app: AppHandle) -> AppResult<Vec<ConnectorA
 /// account it writes belongs to the connector and is created on first connect. Reconnecting
 /// renews that same account rather than adding a second one.
 #[tauri::command]
-pub async fn connect_connector(
+pub async fn connect_account(
     app: AppHandle,
     connector_id: String,
     secret_fields: BTreeMap<String, String>,
@@ -127,7 +127,7 @@ pub async fn cancel_connector_authorization(app: AppHandle, connector_id: String
 
 /// Disconnects a service: the authorization stops, sessions are revoked and the credentials go.
 #[tauri::command]
-pub async fn disconnect_connector(app: AppHandle, connector_id: String) -> AppResult<()> {
+pub async fn disconnect_account(app: AppHandle, connector_id: String) -> AppResult<()> {
     cancel_connector_authorization(app.clone(), connector_id.clone()).await?;
     let pool = database::pool(&app).await?;
     accounts::disable_account(&pool, &connector_id).await?;

@@ -38,7 +38,7 @@ struct PairExchangeRequest {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-struct BridgeClientSummary<'a> {
+struct BridgeClientSnapshot<'a> {
     id: &'a str,
     name: &'a str,
     access_level: GatewayAccessLevel,
@@ -218,7 +218,7 @@ async fn status_handler(
         Ok(pair) => pair,
         Err(response) => return *response,
     };
-    let summary = BridgeClientSummary {
+    let summary = BridgeClientSnapshot {
         id: &client.id,
         name: &client.name,
         access_level: client.access_level,

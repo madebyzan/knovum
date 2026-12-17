@@ -146,7 +146,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
             set_workspace_menu_state,
             set_tray_recent_spaces,
             open_main_window,
-            analytics::send_analytics_event,
+            analytics::track_app_started,
             exit::mark_exit_coordinator_ready,
             exit::acknowledge_app_exit_request,
             exit::decide_app_exit_request,
