@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  ArrowRight,
   ChevronDown,
   Code2,
   FileText,
@@ -8,28 +9,44 @@ import {
   Inbox,
   Link2,
   Quote,
+  Sparkles,
+  X,
 } from "@lucide/vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { isMac } from "../../../foundation/desktop/host-platform";
 import type { DetectedCaptureKind } from "../quick-capture-classifier";
 import type { SelectedDestination } from "../quick-capture-submission";
+import type { SuggestedDestination } from "../use-quick-capture-intelligence";
 
-defineProps<{
+const props = defineProps<{
   destination: SelectedDestination;
   sourceApp: string | null;
   detectedKind: DetectedCaptureKind;
   highlighted?: boolean;
+  suggestion: SuggestedDestination | null;
+  matching: boolean;
 }>();
 
 const emit = defineEmits<{
   openPicker: [];
+  acceptSuggestion: [];
+  dismissSuggestion: [];
   dismiss: [];
   dragStart: [];
 }>();
 
 const { t } = useI18n();
 const pickerShortcutLabel = isMac() ? "⌘K" : "Ctrl+K";
+
+const suggestionTooltip = computed(() => {
+  const item = props.suggestion;
+  if (!item) return undefined;
+  const base = t("quickCapture.intelligence.suggestSpace", { space: item.spaceTitle });
+  if (!item.reasonTitle) return base;
+  return `${base} · ${t("quickCapture.intelligence.matchedReason", { title: item.reasonTitle })}`;
+});
 </script>
 
 <template>
@@ -37,11 +54,11 @@ const pickerShortcutLabel = isMac() ? "⌘K" : "Ctrl+K";
     class="flex shrink-0 items-center justify-between gap-2 px-4 pt-3 pb-1.5"
     @mousedown.self="emit('dragStart')"
   >
-    <div class="flex h-6 min-w-0 items-center gap-2" @mousedown.self="emit('dragStart')">
+    <div class="flex h-6 min-w-0 flex-1 items-center gap-1.5" @mousedown.self="emit('dragStart')">
       <button
         type="button"
         data-testid="qc-destination-trigger"
-        class="group -ml-1.5 inline-flex h-6 max-w-[300px] items-center gap-1.5 rounded-md px-1.5 text-caption font-medium text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
+        class="group -ml-1.5 inline-flex h-6 max-w-[180px] shrink-0 items-center gap-1.5 rounded-md px-1.5 text-caption font-medium text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
         :class="highlighted ? 'qc-dest-pulse' : ''"
         @click="emit('openPicker')"
       >
@@ -70,7 +87,64 @@ const pickerShortcutLabel = isMac() ? "⌘K" : "Ctrl+K";
         </kbd>
       </button>
 
-      <template v-if="sourceApp">
+      <template v-if="suggestion">
+        <ArrowRight class="size-3 shrink-0 text-fg-tertiary/55" aria-hidden="true" />
+        <div
+          class="qc-suggest-enter group inline-flex h-6 min-w-0 max-w-full items-center gap-1 rounded-md bg-surface-accent-subtle/80 pl-2 pr-1 text-caption ring-1 ring-inset ring-stroke-accent/20 transition-colors duration-150 ease-standard hover:bg-surface-accent-subtle hover:ring-stroke-accent/35"
+        >
+          <button
+            type="button"
+            data-testid="qc-suggestion-pill"
+            :title="suggestionTooltip"
+            class="flex min-w-0 items-center gap-1.5 text-left focus-visible:outline-none"
+            @click="emit('acceptSuggestion')"
+          >
+            <Sparkles
+              class="size-3 shrink-0 text-fg-accent"
+              :class="matching ? 'animate-pulse' : ''"
+            />
+            <span class="shrink-0 font-medium text-fg-primary">
+              {{ suggestion.spaceTitle }}
+            </span>
+            <span
+              v-if="suggestion.reasonTitle"
+              class="truncate text-caption-sm text-fg-tertiary"
+            >
+              · {{ suggestion.reasonTitle }}
+            </span>
+            <kbd
+              class="ml-0.5 shrink-0 font-mono text-[10px] leading-none text-fg-accent/75"
+            >
+              Tab
+            </kbd>
+          </button>
+
+          <button
+            type="button"
+            :aria-label="t('quickCapture.intelligence.dismissSuggestion')"
+            class="inline-flex size-4 shrink-0 items-center justify-center rounded text-fg-tertiary/70 transition-colors duration-150 hover:bg-surface-control-pressed hover:text-fg-primary"
+            @click.stop="emit('dismissSuggestion')"
+          >
+            <X class="size-2.5" />
+          </button>
+        </div>
+      </template>
+
+      <template v-else-if="matching">
+        <span class="h-3 w-px shrink-0 bg-stroke-default" aria-hidden="true" />
+        <span
+          data-testid="qc-matching-indicator"
+          class="qc-suggest-enter inline-flex min-w-0 items-center gap-1.5 text-caption"
+          @mousedown="emit('dragStart')"
+        >
+          <Sparkles class="size-3 shrink-0 animate-pulse text-fg-accent/75" />
+          <span class="qc-text-shimmer truncate">
+            {{ t("quickCapture.intelligence.matching") }}
+          </span>
+        </span>
+      </template>
+
+      <template v-else-if="sourceApp">
         <span class="h-3 w-px shrink-0 bg-stroke-default" aria-hidden="true" />
         <span
           class="truncate text-caption text-fg-tertiary"

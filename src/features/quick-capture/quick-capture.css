@@ -98,12 +98,23 @@
   }
 }
 
-@keyframes qc-shimmer-sweep {
+@keyframes qc-suggest-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes qc-text-shimmer {
   0% {
-    transform: translateX(-100%);
+    background-position: 100% 0;
   }
   100% {
-    transform: translateX(260%);
+    background-position: -100% 0;
   }
 }
 
@@ -121,6 +132,10 @@
   animation: qc-view-in 130ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
+.qc-suggest-enter {
+  animation: qc-suggest-in 160ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
 .qc-collapse {
   display: grid;
   transition:
@@ -128,10 +143,20 @@
     opacity 160ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.qc-shimmer-line {
-  width: 40%;
-  background: linear-gradient(90deg, transparent, var(--color-fg-accent), transparent);
-  animation: qc-shimmer-sweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+.qc-text-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--color-fg-tertiary) 0%,
+    var(--color-fg-tertiary) 35%,
+    var(--color-fg-primary) 50%,
+    var(--color-fg-tertiary) 65%,
+    var(--color-fg-tertiary) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: qc-text-shimmer 1.6s linear infinite;
 }
 
 .qc-dest-pulse {
