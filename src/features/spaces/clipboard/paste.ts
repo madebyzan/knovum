@@ -1,6 +1,6 @@
-import { info as logInfo, warn as logWarn } from "@tauri-apps/plugin-log";
 import { hasFiles, readFiles } from "tauri-plugin-clipboard-api";
 
+import { logDesktopInfo, logDesktopWarn } from "../../../foundation/desktop/logger";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { PreparedAsset as ImportedSpaceAsset } from "../../../shared/contracts/generated/spaces/PreparedAsset";
 import { importSpaceClipboardImage } from "./image-import";
@@ -16,16 +16,16 @@ interface SpaceClipboardPasteHandlers {
 export async function pasteSpaceClipboard(handlers: SpaceClipboardPasteHandlers) {
   let stage = "read-content";
   try {
-    await logInfo("[spaces.paste] reading clipboard content");
+    await logDesktopInfo("[spaces.paste] reading clipboard content");
     const content = await invokeCommand<{ html: string | null; text: string | null }>(
       "plugin:spaces|read_space_clipboard_content",
     );
-    await logInfo(
+    await logDesktopInfo(
       `[spaces.paste] content read; htmlLength=${content.html?.length ?? 0}; textLength=${content.text?.length ?? 0}`,
     );
     stage = "paste-nodes";
     if (await handlers.pasteNodes(content.html)) {
-      await logInfo("[spaces.paste] imported canvas nodes");
+      await logDesktopInfo("[spaces.paste] imported canvas nodes");
       return true;
     }
     stage = "read-files";
@@ -39,7 +39,7 @@ export async function pasteSpaceClipboard(handlers: SpaceClipboardPasteHandlers)
       stage = current;
     });
   } catch (error) {
-    await logWarn(
+    await logDesktopWarn(
       `[spaces.paste] failed at ${stage}; errorType=${error instanceof Error ? error.name : typeof error}`,
     );
     throw error;
@@ -49,11 +49,11 @@ export async function pasteSpaceClipboard(handlers: SpaceClipboardPasteHandlers)
 async function pasteClipboardFiles(handlers: SpaceClipboardPasteHandlers, setStage: (stage: string) => void) {
   if (!(await hasFiles())) return false;
   const paths = await readFiles();
-  await logInfo(`[spaces.paste] clipboard files detected; count=${paths.length}`);
+  await logDesktopInfo(`[spaces.paste] clipboard files detected; count=${paths.length}`);
   if (!paths.length) return false;
   setStage("import-files");
   await handlers.importFiles(paths);
-  await logInfo("[spaces.paste] imported clipboard files");
+  await logDesktopInfo("[spaces.paste] imported clipboard files");
   return true;
 }
 
@@ -67,16 +67,16 @@ async function pasteImageOrText(
   if (image) {
     setStage("add-image");
     await handlers.addImage(image);
-    await logInfo("[spaces.paste] imported clipboard image");
+    await logDesktopInfo("[spaces.paste] imported clipboard image");
     return true;
   }
   if (!text?.trim()) {
-    await logInfo("[spaces.paste] no supported clipboard content");
+    await logDesktopInfo("[spaces.paste] no supported clipboard content");
     return false;
   }
   setStage("insert-text");
-  await logInfo(`[spaces.paste] inserting clipboard text; length=${text.length}`);
+  await logDesktopInfo(`[spaces.paste] inserting clipboard text; length=${text.length}`);
   await handlers.insertText(text);
-  await logInfo("[spaces.paste] clipboard text inserted");
+  await logDesktopInfo("[spaces.paste] clipboard text inserted");
   return true;
 }

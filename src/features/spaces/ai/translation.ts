@@ -1,6 +1,5 @@
-import { Channel } from "@tauri-apps/api/core";
-
 import { aiExecutionTargetPayload, loadAiExecutionTarget } from "../../../foundation/ai/ai-execution";
+import { createIpcChannel } from "../../../foundation/ipc/channel";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { TaskCompletionOutput } from "../../../shared/contracts/generated/ai/TaskCompletionOutput";
 import type { TaskStreamEvent } from "../../../shared/contracts/generated/ai/TaskStreamEvent";
@@ -55,9 +54,7 @@ export async function translateTextStream(
   if (!request.text.trim()) return "";
   const executionTarget = await loadAiExecutionTarget("translation", request.executionTarget);
   signal.throwIfAborted();
-  const channel = new Channel<TaskStreamEvent>();
-  // oxlint-disable-next-line unicorn/prefer-add-event-listener -- Tauri Channel exposes events through onmessage.
-  channel.onmessage = onEvent;
+  const channel = createIpcChannel<TaskStreamEvent>(onEvent);
   const completion = await invokeCommand<TaskCompletionOutput>("plugin:ai|translate_text_stream", {
     request: {
       executionTarget: aiExecutionTargetPayload(executionTarget),

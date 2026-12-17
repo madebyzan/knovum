@@ -1,5 +1,4 @@
-import { Channel } from "@tauri-apps/api/core";
-
+import { createIpcChannel } from "../../../foundation/ipc/channel";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { JsonCanvasImportReceipt } from "../../../shared/contracts/generated/spaces/JsonCanvasImportReceipt";
 import { invokeConfirmedMutation } from "../structure/confirmed-mutation";
@@ -23,9 +22,7 @@ export function importJsonCanvas(
   input: CanvasJsonImportInput,
   onProgress: (progress: JsonCanvasImportProgress) => void,
 ) {
-  const channel = new Channel<JsonCanvasImportProgress>();
-  // oxlint-disable-next-line unicorn/prefer-add-event-listener -- Tauri Channel exposes onmessage rather than EventTarget.
-  channel.onmessage = onProgress;
+  const channel = createIpcChannel<JsonCanvasImportProgress>(onProgress);
   return invokeConfirmedMutation<JsonCanvasImportReceipt>(
     "plugin:spaces|import_json_canvas_file",
     { request: input, onProgress: channel },

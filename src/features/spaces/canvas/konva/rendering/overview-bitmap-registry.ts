@@ -1,6 +1,6 @@
-import { warn as logWarn } from "@tauri-apps/plugin-log";
 import { useThrottleFn } from "@vueuse/core";
 
+import { logDesktopWarn } from "../../../../../foundation/desktop/logger";
 import {
   loadCanvasOverviewImage,
   OVERVIEW_IMAGE_MAX_EDGE_PX,
@@ -78,7 +78,7 @@ export function createOverviewBitmapRegistry(options: { isPanning(): boolean; on
           if (previousMaxEdge !== undefined) current.maxEdge = previousMaxEdge;
           else if (!current.bitmap) byNodeId.delete(nodeId);
         }
-        void logWarn(`Canvas overview could not load a preview image: ${String(error)}`);
+        void logDesktopWarn(`Canvas overview could not load a preview image: ${String(error)}`);
       });
   }
 

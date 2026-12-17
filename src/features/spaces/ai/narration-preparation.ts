@@ -1,6 +1,5 @@
-import { Channel } from "@tauri-apps/api/core";
-
 import { aiExecutionTargetPayload, loadAiExecutionTarget } from "../../../foundation/ai/ai-execution";
+import { createIpcChannel } from "../../../foundation/ipc/channel";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { NarrationPreparationCommandRequest } from "../../../shared/contracts/generated/ai/NarrationPreparationCommandRequest";
 import type { NarrationPreparationMode } from "../../../shared/contracts/generated/ai/NarrationPreparationMode";
@@ -28,9 +27,7 @@ export async function prepareNarrationScriptStream({
   signal.throwIfAborted();
   const resolved = await loadAiExecutionTarget("writing", target);
   signal.throwIfAborted();
-  const channel = new Channel<TaskStreamEvent>();
-  // oxlint-disable-next-line unicorn/prefer-add-event-listener -- Tauri Channel exposes events through onmessage.
-  channel.onmessage = onEvent;
+  const channel = createIpcChannel<TaskStreamEvent>(onEvent);
   const request: NarrationPreparationCommandRequest = {
     target: aiExecutionTargetPayload(resolved),
     mode,
