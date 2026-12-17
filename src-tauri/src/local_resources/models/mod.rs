@@ -6,7 +6,7 @@ pub mod catalog;
 mod direct_download;
 mod download;
 pub(crate) mod installation;
-pub(crate) mod model_archive;
+pub(crate) mod archive;
 pub(crate) mod snapshots;
 pub(crate) mod sources;
 #[cfg(test)]

@@ -122,7 +122,7 @@ pub(super) fn cancel_pairing_challenge(app: AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub(super) async fn list_audit_logs(
+pub(super) async fn list_audit_events(
     app: AppHandle,
     limit: Option<u32>,
 ) -> Result<Vec<GatewayAuditEvent>, String> {

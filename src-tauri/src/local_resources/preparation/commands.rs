@@ -11,7 +11,7 @@ use super::{
 use crate::foundation::app_error::AppError;
 
 #[tauri::command]
-pub async fn prepare_resources(
+pub async fn prepare(
     app: AppHandle,
     target: ResourcePreparationTarget,
     job_id: String,
@@ -100,13 +100,13 @@ async fn prepare_resources_impl(
 }
 
 #[tauri::command]
-pub fn cancel_resource_preparation(job_id: String) -> Result<(), AppError> {
+pub fn cancel_preparation(job_id: String) -> Result<(), AppError> {
     requests::cancel(&job_id)?;
     Ok(())
 }
 
 #[tauri::command]
-pub fn list_resource_preparations() -> Result<Vec<ResourcePreparationSnapshot>, AppError> {
+pub fn list_preparations() -> Result<Vec<ResourcePreparationSnapshot>, AppError> {
     Ok(requests::list()?)
 }
 

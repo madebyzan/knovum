@@ -24,7 +24,7 @@ const MAX_PENDING_AUTHORIZATIONS: usize = 8;
 const MAX_ACTIVE_AUTH_CODES: usize = 32;
 const AUTH_CODE_PREFIX: &str = "knv_ocde_";
 
-struct PendingRecord {
+struct PendingAuthorization {
     request_id: String,
     wait_token: String,
     input: EnqueueAuthorizationInput,
@@ -44,7 +44,7 @@ struct IssuedAuthCode {
 
 #[derive(Default)]
 struct OAuthFlowInner {
-    pending: VecDeque<PendingRecord>,
+    pending: VecDeque<PendingAuthorization>,
     outcomes: HashMap<String, TerminalOutcome>,
     codes: HashMap<String, IssuedAuthCode>,
 }
@@ -71,7 +71,7 @@ impl OAuthFlowStore {
         let request_id = Uuid::new_v4().to_string();
         let (wait_token, _, _) =
             mint_prefixed_token("knv_ow_").map_err(|_| "gateway-random-unavailable")?;
-        guard.pending.push_back(PendingRecord {
+        guard.pending.push_back(PendingAuthorization {
             request_id: request_id.clone(),
             wait_token: wait_token.clone(),
             input,
@@ -309,7 +309,7 @@ impl OAuthFlowInner {
 
     fn store_error_outcome(
         &mut self,
-        record: PendingRecord,
+        record: PendingAuthorization,
         error: &str,
         description: &str,
         now: i64,
@@ -345,7 +345,7 @@ impl OAuthFlowInner {
         expired_pending
     }
 
-    fn take_pending(&mut self, request_id: &str) -> Option<PendingRecord> {
+    fn take_pending(&mut self, request_id: &str) -> Option<PendingAuthorization> {
         let index = self
             .pending
             .iter()

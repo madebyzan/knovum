@@ -1,6 +1,6 @@
 use super::{ImageModelFile as F, ImageModelPart, ImageModelVariant as V};
 use crate::local_resources::models::{
-    model_archive::ModelArchive, sources::huggingface_resolve_url,
+    archive::ModelArchive, sources::huggingface_resolve_url,
 };
 
 const DEPTH_REPO: (&str, &str) = (
