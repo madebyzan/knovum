@@ -78,22 +78,37 @@ function syncCameraFrame(camera: CanvasViewport) {
 }
 
 watch(
-  [svgElement, patternNode, dot, gridLines, () => props.pattern],
-  ([svg, node]) => {
-    if (node) applyCell(node, props.camera.get(), props.pattern);
-    else if (svg) applyPhase(svg, props.camera.get(), props.pattern);
+  [svgElement, patternNode, dot, gridLines, () => props.pattern, () => props.camera],
+  ([svg, node, , , , camera]) => {
+    if (node) applyCell(node, camera.get(), props.pattern);
+    else if (svg) applyPhase(svg, camera.get(), props.pattern);
   },
   { flush: "post", immediate: true },
 );
-const stopFrames = props.camera.observeFrames(syncCameraFrame);
-const stopReset = props.camera.observeReset((camera) => {
-  if (patternNode.value) applyCell(patternNode.value, camera, props.pattern);
-  else if (svgElement.value) applyPhase(svgElement.value, camera, props.pattern);
-});
-onScopeDispose(() => {
-  stopFrames();
-  stopReset();
-});
+
+let stopFrames: (() => void) | undefined;
+let stopReset: (() => void) | undefined;
+
+function detachCameraObservers() {
+  stopFrames?.();
+  stopReset?.();
+  stopFrames = undefined;
+  stopReset = undefined;
+}
+
+watch(
+  () => props.camera,
+  (camera) => {
+    detachCameraObservers();
+    stopFrames = camera.observeFrames(syncCameraFrame);
+    stopReset = camera.observeReset((next) => {
+      if (patternNode.value) applyCell(patternNode.value, next, props.pattern);
+      else if (svgElement.value) applyPhase(svgElement.value, next, props.pattern);
+    });
+  },
+  { immediate: true },
+);
+onScopeDispose(detachCameraObservers);
 </script>
 
 <template>

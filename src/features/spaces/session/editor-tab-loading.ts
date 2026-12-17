@@ -55,7 +55,7 @@ export function useEditorTabLoading(
         release();
       }
     },
-    { immediate: true },
+    { immediate: true, flush: "sync" },
   );
 
   onScopeDispose(release);

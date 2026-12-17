@@ -57,10 +57,21 @@ function hideToolbar(el: HTMLElement) {
   delete el.dataset.side;
 }
 
+function hasFiniteViewport(viewport: CanvasViewport | undefined): viewport is CanvasViewport {
+  return Boolean(
+    viewport &&
+    Number.isFinite(viewport.x) &&
+    Number.isFinite(viewport.y) &&
+    Number.isFinite(viewport.zoom) &&
+    viewport.zoom > 0,
+  );
+}
+
 function projectSelectionRect(bounds: CanvasRect, viewport: CanvasViewport | undefined): SurfaceRect {
   const endPoint = { x: bounds.x + bounds.width, y: bounds.y + bounds.height };
-  const start = viewport ? screenPointFromCanvas(bounds, viewport) : props.canvasToViewportPoint(bounds);
-  const end = viewport ? screenPointFromCanvas(endPoint, viewport) : props.canvasToViewportPoint(endPoint);
+  const live = hasFiniteViewport(viewport);
+  const start = live ? screenPointFromCanvas(bounds, viewport) : props.canvasToViewportPoint(bounds);
+  const end = live ? screenPointFromCanvas(endPoint, viewport) : props.canvasToViewportPoint(endPoint);
   return { left: start.x, top: start.y, right: end.x, bottom: end.y };
 }
 

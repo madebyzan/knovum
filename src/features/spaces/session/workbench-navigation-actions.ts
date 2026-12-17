@@ -193,9 +193,9 @@ interface ActivateTabParams {
 function activateTargetTab(params: ActivateTabParams): boolean {
   const { context } = params;
   const outgoingScope = context.activeSpaceId.value ? { spaceIds: [context.activeSpaceId.value] } : undefined;
-  void flushSpaceSessionBackground(outgoingScope).catch((error: unknown) =>
-    logError(`Background Space session flush failed: ${formatErrorDiagnostic(error)}`),
-  );
+  void flushSpaceSessionBackground(outgoingScope).catch((error: unknown) => {
+    void logError(`Background Space session flush failed: ${formatErrorDiagnostic(error)}`).catch(() => {});
+  });
   return commitTabActivation(params);
 }
 

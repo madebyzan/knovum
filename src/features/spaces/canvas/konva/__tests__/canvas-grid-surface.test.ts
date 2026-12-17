@@ -27,12 +27,12 @@ async function mountGrid(zoom: number, patternMode: "dots" | "grid" = "dots") {
 }
 
 describe("canvas grid surface", () => {
-  it("spans the stage surface plus one wrap cell on its own GPU compositor layer", async () => {
+  it("spans the stage surface plus one max wrap cell on its own GPU compositor layer", async () => {
     const { wrapper } = await mountGrid(1);
     const svg = wrapper.get("svg");
 
-    expect(svg.attributes("width")).toBe("1561");
-    expect(svg.attributes("height")).toBe("1049");
+    expect(svg.attributes("width")).toBe("1611");
+    expect(svg.attributes("height")).toBe("1099");
     expect(svg.classes()).toContain("will-change-transform");
     expect(svg.classes()).not.toContain("inset-0");
     wrapper.unmount();
