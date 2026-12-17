@@ -20,9 +20,7 @@ pub(super) fn validate_name(name: &str) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub async fn list_profiles(
-    app: tauri::AppHandle,
-) -> Result<Vec<VoiceProfileHistory>, AppError> {
+pub async fn list_profiles(app: tauri::AppHandle) -> Result<Vec<VoiceProfileHistory>, AppError> {
     Ok(repository::list(db::pool(&app).await?).await?)
 }
 

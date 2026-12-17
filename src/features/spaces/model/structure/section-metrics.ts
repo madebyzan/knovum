@@ -16,10 +16,7 @@ export function sectionMinimumScale(size: SectionSize) {
  * `size` held to the Section minimum. With `keepRatio` it grows uniformly, so a locked aspect ratio
  * survives the clamp; otherwise each axis is clamped on its own.
  */
-export function atLeastSectionMinimum(
-  size: SectionSize,
-  options: { lockAspectRatio: boolean },
-): SectionSize {
+export function atLeastSectionMinimum(size: SectionSize, options: { lockAspectRatio: boolean }): SectionSize {
   const keepRatio = options.lockAspectRatio;
   if (!keepRatio)
     return {

@@ -2,11 +2,11 @@ use std::{fs, path::PathBuf};
 
 use tauri::{AppHandle, Manager, Runtime};
 
+pub(crate) mod archive;
 pub mod catalog;
 mod direct_download;
 mod download;
 pub(crate) mod installation;
-pub(crate) mod archive;
 pub(crate) mod snapshots;
 pub(crate) mod sources;
 #[cfg(test)]

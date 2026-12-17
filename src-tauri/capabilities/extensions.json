@@ -2,9 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "extensions",
   "description": "Typed Agent extension lifecycle and connector authorization commands.",
-  "webviews": [
-    "main"
-  ],
+  "webviews": ["main"],
   "permissions": [
     "extensions:allow-inspect-plugin-source",
     "extensions:allow-cancel-plugin-operation",

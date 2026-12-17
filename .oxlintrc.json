@@ -1,14 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "import",
-    "vue",
-    "vitest",
-    "unicorn",
-    "promise",
-    "oxc"
-  ],
+  "plugins": ["typescript", "import", "vue", "vitest", "unicorn", "promise", "oxc"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -33,19 +25,12 @@
     "no-underscore-dangle": [
       "error",
       {
-        "allow": [
-          "__knovumE2eBridge",
-          "__knovumReleaseSmoke",
-          "__TAURI__"
-        ]
+        "allow": ["__knovumE2eBridge", "__knovumReleaseSmoke", "__TAURI__"]
       }
     ],
     "unicorn/prefer-global-this": "error",
     "unicorn/prefer-query-selector": "off",
-    "complexity": [
-      "error",
-      10
-    ],
+    "complexity": ["error", 10],
     "max-lines": [
       "error",
       {
@@ -54,18 +39,11 @@
         "skipComments": true
       }
     ],
-    "max-params": [
-      "error",
-      4
-    ],
+    "max-params": ["error", 4],
     "no-warning-comments": [
       "error",
       {
-        "terms": [
-          "todo",
-          "fixme",
-          "hack"
-        ],
+        "terms": ["todo", "fixme", "hack"],
         "location": "anywhere"
       }
     ],
@@ -80,25 +58,15 @@
   ],
   "overrides": [
     {
-      "files": [
-        "src/**/*.{ts,vue}"
-      ],
-      "excludeFiles": [
-        "src/**/__tests__/**"
-      ],
+      "files": ["src/**/*.{ts,vue}"],
+      "excludeFiles": ["src/**/__tests__/**"],
       "rules": {
         "no-console": "error"
       }
     },
     {
-      "files": [
-        "src/**/*.{ts,vue}"
-      ],
-      "excludeFiles": [
-        "src/foundation/desktop/**",
-        "src/foundation/ipc/**",
-        "src/**/__tests__/**"
-      ],
+      "files": ["src/**/*.{ts,vue}"],
+      "excludeFiles": ["src/foundation/desktop/**", "src/foundation/ipc/**", "src/**/__tests__/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -126,11 +94,7 @@
             ],
             "patterns": [
               {
-                "group": [
-                  "@tauri-apps/*",
-                  "@tauri-apps/*/*",
-                  "tauri-plugin-*"
-                ],
+                "group": ["@tauri-apps/*", "@tauri-apps/*/*", "tauri-plugin-*"],
                 "message": "Application, shell, feature, and non-facade foundation modules must use src/foundation/desktop/* or src/foundation/ipc/* instead of importing Tauri SDK or plugin packages directly."
               }
             ]
@@ -139,10 +103,7 @@
       }
     },
     {
-      "files": [
-        "src/foundation/desktop/**/*.{ts,vue}",
-        "src/foundation/ipc/**/*.{ts,vue}"
-      ],
+      "files": ["src/foundation/desktop/**/*.{ts,vue}", "src/foundation/ipc/**/*.{ts,vue}"],
       "excludeFiles": [
         "src/foundation/ipc/invoke-command.ts",
         "src/foundation/ipc/listen-event.ts",
@@ -174,17 +135,12 @@
               },
               {
                 "name": "@tauri-apps/api/core",
-                "importNames": [
-                  "invoke"
-                ],
+                "importNames": ["invoke"],
                 "message": "Application commands must use foundation/ipc/invoke-command to preserve the error contract."
               },
               {
                 "name": "@tauri-apps/api/event",
-                "importNames": [
-                  "listen",
-                  "emit"
-                ],
+                "importNames": ["listen", "emit"],
                 "message": "Use foundation/ipc/listen-event to preserve the typed TauriEventMap contract."
               }
             ]
@@ -193,9 +149,7 @@
       }
     },
     {
-      "files": [
-        "src/foundation/ipc/invoke-command.ts"
-      ],
+      "files": ["src/foundation/ipc/invoke-command.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -222,10 +176,7 @@
               },
               {
                 "name": "@tauri-apps/api/event",
-                "importNames": [
-                  "listen",
-                  "emit"
-                ],
+                "importNames": ["listen", "emit"],
                 "message": "Use foundation/ipc/listen-event to preserve the typed TauriEventMap contract."
               }
             ]
@@ -234,9 +185,7 @@
       }
     },
     {
-      "files": [
-        "src/foundation/ipc/listen-event.ts"
-      ],
+      "files": ["src/foundation/ipc/listen-event.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -263,9 +212,7 @@
               },
               {
                 "name": "@tauri-apps/api/core",
-                "importNames": [
-                  "invoke"
-                ],
+                "importNames": ["invoke"],
                 "message": "Application commands must use foundation/ipc/invoke-command to preserve the error contract."
               }
             ]

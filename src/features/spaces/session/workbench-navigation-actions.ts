@@ -194,9 +194,9 @@ function activateTargetTab(params: ActivateTabParams): boolean {
   const { context } = params;
   const outgoingScope = context.activeSpaceId.value ? { spaceIds: [context.activeSpaceId.value] } : undefined;
   void flushSpaceSessionBackground(outgoingScope).catch((error: unknown) => {
-    void logDesktopError(
-      `Background Space session flush failed: ${formatErrorDiagnostic(error)}`,
-    ).catch(() => {});
+    void logDesktopError(`Background Space session flush failed: ${formatErrorDiagnostic(error)}`).catch(
+      () => {},
+    );
   });
   return commitTabActivation(params);
 }

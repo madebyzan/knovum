@@ -50,7 +50,8 @@ module.exports = {
     },
     {
       name: "tauri-is-confined-to-foundation-facade",
-      comment: "Tauri SDK and plugin packages may only be imported inside src/foundation/desktop or src/foundation/ipc.",
+      comment:
+        "Tauri SDK and plugin packages may only be imported inside src/foundation/desktop or src/foundation/ipc.",
       from: {
         path: "^src/(?!foundation/(?:desktop|ipc)(?:/|$))",
         pathNot: "(?:^|/)__tests__/",

@@ -150,7 +150,9 @@ fn normalize_legacy_node_fields(data: &mut Value) {
         for entry in entries {
             if let Some(entry_obj) = entry.as_object_mut() {
                 if let Some(legacy_size) = entry_obj.remove("size") {
-                    entry_obj.entry("sizeBytes".to_owned()).or_insert(legacy_size);
+                    entry_obj
+                        .entry("sizeBytes".to_owned())
+                        .or_insert(legacy_size);
                 }
             }
         }
@@ -161,7 +163,9 @@ fn normalize_legacy_node_fields(data: &mut Value) {
         .and_then(Value::as_object_mut)
     {
         if let Some(legacy_items) = text_track.remove("items") {
-            text_track.entry("overlays".to_owned()).or_insert(legacy_items);
+            text_track
+                .entry("overlays".to_owned())
+                .or_insert(legacy_items);
         }
         if let Some(overlays) = text_track.get_mut("overlays").and_then(Value::as_array_mut) {
             for overlay in overlays {

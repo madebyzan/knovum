@@ -40,6 +40,8 @@ export function editedSectionSize(
     edit.width === undefined
       ? { width: requested.height * ratio, height: requested.height }
       : { width: requested.width, height: requested.width / ratio };
-  const { width, height } = atLeastSectionMinimum(lockRatio ? proportional : requested, { lockAspectRatio: lockRatio });
+  const { width, height } = atLeastSectionMinimum(lockRatio ? proportional : requested, {
+    lockAspectRatio: lockRatio,
+  });
   return { width: Math.round(width), height: Math.round(height) };
 }

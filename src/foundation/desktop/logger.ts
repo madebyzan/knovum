@@ -1,8 +1,4 @@
-import {
-  error as tauriLogError,
-  info as tauriLogInfo,
-  warn as tauriLogWarn,
-} from "@tauri-apps/plugin-log";
+import { error as tauriLogError, info as tauriLogInfo, warn as tauriLogWarn } from "@tauri-apps/plugin-log";
 
 export function logDesktopInfo(message: string): Promise<void> {
   return tauriLogInfo(message);

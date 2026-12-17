@@ -54,7 +54,11 @@ export function clampSplitReaderWidth(size: number): number | undefined {
 
 export function clampReferenceReaderWidth(size: number): number | undefined {
   if (!Number.isFinite(size)) return undefined;
-  return clamp(Math.round(size * 10) / 10, REFERENCE_READER_WIDTH_MIN_PERCENT, REFERENCE_READER_WIDTH_MAX_PERCENT);
+  return clamp(
+    Math.round(size * 10) / 10,
+    REFERENCE_READER_WIDTH_MIN_PERCENT,
+    REFERENCE_READER_WIDTH_MAX_PERCENT,
+  );
 }
 
 export interface SourceReadingTarget {

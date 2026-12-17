@@ -159,7 +159,8 @@ export function serializeSavedReaderState(
   if (view.splitReaderWidth !== SOURCE_READER_SPLIT_WIDTH_DEFAULT) {
     entry.splitReaderWidth = view.splitReaderWidth;
   }
-  if (view.referenceWidth !== REFERENCE_READER_WIDTH_DEFAULT_PERCENT) entry.referenceWidth = view.referenceWidth;
+  if (view.referenceWidth !== REFERENCE_READER_WIDTH_DEFAULT_PERCENT)
+    entry.referenceWidth = view.referenceWidth;
   if (view.readingTarget && view.readerFocusMode) entry.readerFocusMode = true;
   return entry;
 }

@@ -40,7 +40,9 @@ export function updateTextOverlay(
   return commitProject({
     ...project,
     textTrack: {
-      overlays: project.textTrack.overlays.map((candidate) => (candidate.id === overlayId ? next : candidate)),
+      overlays: project.textTrack.overlays.map((candidate) =>
+        candidate.id === overlayId ? next : candidate,
+      ),
     },
   });
 }

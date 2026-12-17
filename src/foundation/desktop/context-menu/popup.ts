@@ -8,6 +8,7 @@ import type {
   SubmenuOptions,
 } from "@tauri-apps/api/menu";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+
 import { formatErrorDiagnostic } from "../../errors/error-format";
 import { logDesktopError } from "../logger";
 import { createMenuResources } from "./menu-resources";

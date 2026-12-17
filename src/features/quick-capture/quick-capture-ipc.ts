@@ -104,9 +104,7 @@ export function listenQuickCaptureOpened(
   return listenEvent(tauriEvents.quickCaptureOpened, handler);
 }
 
-export function listenQuickCaptureMenuCommand(
-  handler: (commandId: string) => void,
-): Promise<() => void> {
+export function listenQuickCaptureMenuCommand(handler: (commandId: string) => void): Promise<() => void> {
   return listenEvent(tauriEvents.commandsRun, handler);
 }
 

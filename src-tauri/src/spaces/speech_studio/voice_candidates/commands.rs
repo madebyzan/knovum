@@ -19,7 +19,9 @@ pub(crate) async fn get_candidate(
     Ok(load_candidate(db::pool(&app).await?, &candidate_id).await?)
 }
 
-pub(crate) async fn list_candidates(app: tauri::AppHandle) -> Result<Vec<VoiceCandidate>, AppError> {
+pub(crate) async fn list_candidates(
+    app: tauri::AppHandle,
+) -> Result<Vec<VoiceCandidate>, AppError> {
     Ok(list_ready(db::pool(&app).await?).await?)
 }
 

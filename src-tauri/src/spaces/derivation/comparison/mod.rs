@@ -39,7 +39,10 @@ struct Comparable {
 
 /// Whether a derived picture can be laid over what it was made from.
 #[tauri::command]
-pub async fn check_derivation_comparable(app: AppHandle, node_id: String) -> Result<bool, AppError> {
+pub async fn check_derivation_comparable(
+    app: AppHandle,
+    node_id: String,
+) -> Result<bool, AppError> {
     let pool = db::pool(&app).await?;
     Ok(resolve(pool, &node_id).await?.is_some())
 }

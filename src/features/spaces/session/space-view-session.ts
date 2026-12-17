@@ -50,7 +50,11 @@ export const savedSpaceViewSchema = z
       .min(SOURCE_READER_SPLIT_WIDTH_MIN)
       .max(SOURCE_READER_SPLIT_WIDTH_MAX)
       .optional(),
-    referenceWidth: z.number().min(REFERENCE_READER_WIDTH_MIN_PERCENT).max(REFERENCE_READER_WIDTH_MAX_PERCENT).optional(),
+    referenceWidth: z
+      .number()
+      .min(REFERENCE_READER_WIDTH_MIN_PERCENT)
+      .max(REFERENCE_READER_WIDTH_MAX_PERCENT)
+      .optional(),
     readerFocusMode: z.boolean().optional(),
     backgroundPattern: z.enum(canvasBackgroundPatterns).optional(),
   })

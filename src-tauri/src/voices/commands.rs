@@ -6,9 +6,7 @@ use crate::spaces::speech_studio::{
 };
 
 #[tauri::command]
-pub async fn list_revisions(
-    app: tauri::AppHandle,
-) -> Result<Vec<VoiceLibraryRevision>, AppError> {
+pub async fn list_revisions(app: tauri::AppHandle) -> Result<Vec<VoiceLibraryRevision>, AppError> {
     speech_commands::list_revisions(app).await
 }
 

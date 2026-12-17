@@ -2,9 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "voices",
   "description": "Permissions for global Voice Library profiles, cloning, design, and audition.",
-  "webviews": [
-    "main"
-  ],
+  "webviews": ["main"],
   "permissions": [
     "voices:allow-list-revisions",
     "voices:allow-create-preset",

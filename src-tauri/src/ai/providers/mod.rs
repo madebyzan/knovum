@@ -15,10 +15,10 @@ pub mod openrouter;
 mod presets;
 pub mod qianwenai;
 pub mod reference_delivery;
-pub mod video_materialize;
 pub mod registry;
 pub mod siliconflow;
 pub mod together;
+pub mod video_materialize;
 pub mod zhipu;
 
 use dashscope::DashScopeProvider;

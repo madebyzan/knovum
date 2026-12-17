@@ -107,7 +107,11 @@ pub struct ConversationTaskAccepted {
 
 #[derive(Clone, Debug, Serialize, TS)]
 #[ts(export_to = "spaces/ConversationTaskUpdate.ts")]
-#[serde(tag = "type", rename_all = "snake_case", rename_all_fields = "camelCase")]
+#[serde(
+    tag = "type",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase"
+)]
 pub enum ConversationTaskUpdate {
     ThinkingDelta {
         task_id: String,

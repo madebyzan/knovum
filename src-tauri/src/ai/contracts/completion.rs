@@ -52,7 +52,11 @@ pub struct CompletionOutput {
 
 #[derive(Debug, Serialize, Deserialize, ts_rs::TS)]
 #[ts(export_to = "ai/")]
-#[serde(tag = "event", rename_all = "snake_case", rename_all_fields = "camelCase")]
+#[serde(
+    tag = "event",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase"
+)]
 pub enum CompletionStreamEvent {
     Started {
         provider: String,

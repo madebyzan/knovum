@@ -26,10 +26,7 @@ impl Images {
         Self::from_parts(&source.images, &source.rendered_images)
     }
 
-    pub fn from_parts(
-        sources: &[ImageSource],
-        rendered: &[RenderedImage],
-    ) -> Result<Self, String> {
+    pub fn from_parts(sources: &[ImageSource], rendered: &[RenderedImage]) -> Result<Self, String> {
         if sources.len().saturating_add(rendered.len()) > 2_000 {
             return Err("Document exceeds 2000 image resources".into());
         }

@@ -12,7 +12,6 @@ use crate::ai::{
 };
 use crate::foundation::app_error::{AppError, AppResult};
 
-
 #[derive(Debug)]
 pub struct VideoGenerationRequest {
     pub target: ModelExecutionTarget,

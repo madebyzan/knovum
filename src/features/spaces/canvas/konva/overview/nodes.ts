@@ -144,7 +144,11 @@ function drawPicturedFooter(group: Konva.Group, options: CanvasOverviewNodeOptio
   const { frame } = sceneNode.layout;
   const { data } = sceneNode.node;
   if (!labelled) {
-    drawNodeTextSkeleton(group, { width: frame.width, height: frame.height, startY: imageHeight + 8 }, palette);
+    drawNodeTextSkeleton(
+      group,
+      { width: frame.width, height: frame.height, startY: imageHeight + 8 },
+      palette,
+    );
     return;
   }
   if (data.kind === "website") {

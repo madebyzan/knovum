@@ -18,8 +18,7 @@ pub(crate) async fn collect(app: &AppHandle) -> Result<(), String> {
         })
     {
         let cleanup = async {
-            super::commands::disconnect_account(app.clone(), account.connector_id.clone())
-                .await?;
+            super::commands::disconnect_account(app.clone(), account.connector_id.clone()).await?;
             if !retained.contains(&account.connector_id) {
                 sqlx::query("DELETE FROM connector_accounts WHERE connector_id=$1")
                     .bind(&account.connector_id)
