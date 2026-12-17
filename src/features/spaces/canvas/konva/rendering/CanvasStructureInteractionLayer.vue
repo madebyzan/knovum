@@ -76,7 +76,7 @@ function syncStructureLayerDragOffsets(
   if (!layer) return;
   let dirty = false;
   for (const child of layer.getChildren()) {
-    const id = child.getAttr("structureId") as string | undefined;
+    const id = (child as Konva.Node).getAttr("structureId") as string | undefined;
     const moving = Boolean(drag && id && drag.structureNodeIds.has(id));
     const x = moving ? drag!.dx : 0;
     const y = moving ? drag!.dy : 0;

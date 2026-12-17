@@ -6,9 +6,9 @@ import type { VueKonvaRef } from "vue-konva/core";
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasGestureFeedback } from "../interaction/canvas-snapping";
+import type { CanvasResizeSnapFeedback } from "../interaction/resize-snap-guides";
 import type { CanvasConnectorDraft } from "../interaction/connector-gesture-controller";
 import type { CanvasDragChannel } from "../interaction/drag-translation";
-import type { CanvasResizeSnapFeedback } from "../interaction/resize-snap-guides";
 import type { CanvasScene, CanvasSceneRelation } from "../scene/canvas-scene";
 import type { CanvasConnectorSide } from "../scene/connector-geometry";
 import type { CanvasSelectionTransformPolicy } from "../selection/selection-transform-policy";
@@ -69,7 +69,6 @@ const emit = defineEmits<{
 }>();
 const transformingSelection = shallowRef(false);
 const interactionLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("interactionLayer");
-const nodeLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("nodeLayer");
 const overviewLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("overviewLayer");
 const dragLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("dragLayer");
 useCanvasOverviewLayer({

@@ -18,7 +18,7 @@ interface Lock {
   anchors: CanvasSnapAnchor[];
 }
 
-export interface TranslationSnapResult {
+interface TranslationSnapResult {
   x: number;
   y: number;
   guides: CanvasSnapGuide[];

@@ -3,7 +3,12 @@ import type Konva from "konva";
 import { canvasFrameBounds, type CanvasBounds } from "../../core/canvas-snap-geometry";
 import type { CanvasNodeFrame } from "../../core/schema/document";
 import { nearestSortedCanvasSnap, type CanvasSnapAnchor, type CanvasSnapGuide } from "./canvas-snapping";
-import { appendAxisResizeGuide, appendSameSizeGuides, projectResizedBounds } from "./resize-snap-geometry";
+import {
+  appendAxisResizeGuide,
+  appendSameSizeGuides,
+  projectResizedBounds,
+  type CanvasResizeSnapIndex,
+} from "./resize-snap-geometry";
 
 const RESIZE_ACQUIRE_PX = 6;
 const RESIZE_RELEASE_PX = 10;
@@ -11,21 +16,6 @@ const RESIZE_RELEASE_PX = 10;
 export interface CanvasResizeSnapFeedback {
   guides: readonly CanvasSnapGuide[];
   anchors: readonly CanvasSnapAnchor[];
-}
-
-export interface CanvasResizeSnapIndex {
-  bounds: readonly CanvasBounds[];
-  boxesByX: ReadonlyMap<number, readonly CanvasBounds[]>;
-  boxesByY: ReadonlyMap<number, readonly CanvasBounds[]>;
-  boxesByWidth: ReadonlyMap<number, readonly CanvasBounds[]>;
-  boxesByHeight: ReadonlyMap<number, readonly CanvasBounds[]>;
-  x: readonly number[];
-  y: readonly number[];
-  widths: readonly number[];
-  heights: readonly number[];
-  screenX: readonly number[];
-  screenY: readonly number[];
-  lock: { x?: number; y?: number };
 }
 
 function addToBucket(map: Map<number, CanvasBounds[]>, key: number, box: CanvasBounds) {
@@ -103,16 +93,8 @@ function resolveFixedEdgeWorld(
 }
 
 function resolveSameSizeSnap(options: ResizeSnapCoordinateOptions, sign: 1 | -1): number | undefined {
-  const {
-    axis,
-    index,
-    value,
-    movingBounds,
-    proportional = false,
-    transform,
-    inverseTransform,
-    zoom = 1,
-  } = options;
+  const { axis, index, value, movingBounds, proportional = false, transform, inverseTransform, zoom = 1 } =
+    options;
   const fixedEdgeWorld = resolveFixedEdgeWorld(axis, sign, movingBounds, proportional);
   if (fixedEdgeWorld === undefined || !transform) return undefined;
   return magneticSameSizeSnap({
@@ -163,9 +145,9 @@ function magneticSameSizeSnap(input: {
   const matchedSize = nearestSortedCanvasSnap(candidateSize, sizes, RESIZE_ACQUIRE_PX / Math.max(zoom, 0.05));
   if (matchedSize === undefined) return undefined;
   const targetWorld = fixedEdgeWorld + sign * matchedSize;
-  const targetScreen = transform.point(axis === "x" ? { x: targetWorld, y: 0 } : { x: 0, y: targetWorld })[
-    axis
-  ];
+  const targetScreen = transform.point(
+    axis === "x" ? { x: targetWorld, y: 0 } : { x: 0, y: targetWorld },
+  )[axis];
   return Math.abs(targetScreen - value) <= RESIZE_ACQUIRE_PX ? targetScreen : undefined;
 }
 

@@ -59,7 +59,7 @@ function translateRelationGeometry(
 function collectRelationNodes(layer: Konva.Layer): Map<string, RelationNodes> {
   const map = new Map<string, RelationNodes>();
   for (const child of layer.getChildren()) {
-    const id = child.getAttr("relationId") as string | undefined;
+    const id = (child as Konva.Node).getAttr("relationId") as string | undefined;
     if (!id) continue;
     const entry = map.get(id) ?? {};
     if (child.name() === "canvas-relation-arrow") entry.arrow = child as Konva.Arrow;

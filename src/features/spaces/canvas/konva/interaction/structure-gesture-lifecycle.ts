@@ -61,14 +61,14 @@ export function resolveNextSnapFeedback(
   anchors?: CanvasGestureFeedback["anchors"],
 ): { changed: boolean; value: CanvasGestureFeedback | undefined } {
   if (guides === undefined) return { changed: false, value: current };
-  const hasAnchors = Boolean(anchors?.length);
-  if (guides.length === 0 && !hasAnchors) {
+  const nextAnchors = anchors?.length ? anchors : undefined;
+  if (guides.length === 0 && !nextAnchors) {
     return { changed: current !== undefined, value: undefined };
   }
-  if (sameSnapGuides(current?.guides, guides) && sameSnapAnchors(current?.anchors, anchors)) {
+  if (sameSnapGuides(current?.guides, guides) && sameSnapAnchors(current?.anchors, nextAnchors)) {
     return { changed: false, value: current };
   }
-  return { changed: true, value: hasAnchors ? { guides, anchors } : { guides } };
+  return { changed: true, value: nextAnchors ? { guides, anchors: nextAnchors } : { guides } };
 }
 
 function settleResizingSafely(
@@ -91,7 +91,8 @@ export function captureStructureGestureWithSets(input: {
   boundsByNodeId: ReadonlyMap<string, CanvasRect>;
   viewportRect?: CanvasRect | undefined;
 }): CapturedStructureGesture | undefined {
-  const captured = captureStructureGesture(input);
+  const { viewportRect, ...rest } = input;
+  const captured = captureStructureGesture(viewportRect ? { ...rest, viewportRect } : rest);
   if (!captured) return undefined;
   const moving = collectDragTranslationSets(captured.snapshot, captured.roots);
   return {

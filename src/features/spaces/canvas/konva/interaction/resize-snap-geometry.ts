@@ -1,6 +1,20 @@
 import type { CanvasBounds } from "../../core/canvas-snap-geometry";
 import { nearestSortedCanvasSnap, type CanvasSnapAnchor, type CanvasSnapGuide } from "./canvas-snapping";
-import type { CanvasResizeSnapIndex } from "./resize-snap-guides";
+
+export interface CanvasResizeSnapIndex {
+  bounds: readonly CanvasBounds[];
+  boxesByX: ReadonlyMap<number, readonly CanvasBounds[]>;
+  boxesByY: ReadonlyMap<number, readonly CanvasBounds[]>;
+  boxesByWidth: ReadonlyMap<number, readonly CanvasBounds[]>;
+  boxesByHeight: ReadonlyMap<number, readonly CanvasBounds[]>;
+  x: readonly number[];
+  y: readonly number[];
+  widths: readonly number[];
+  heights: readonly number[];
+  screenX: readonly number[];
+  screenY: readonly number[];
+  lock: { x?: number; y?: number };
+}
 
 const SIZE_MATCH_OFFSET_PX = 12;
 const COINCIDENT_EPSILON = 1e-4;
@@ -80,7 +94,13 @@ export function appendAxisResizeGuide(input: {
   const match = findMatchedAxisBoxes(worldCoord, axis, index);
   if (!match) return;
   const { matched, boxes } = match;
-  const [min, max] = collectAxisGuideSpan({ boxes, movingBounds, matched, axis, anchors });
+  const [min, max] = collectAxisGuideSpan({
+    boxes,
+    movingBounds,
+    matched,
+    axis,
+    anchors,
+  });
   if (min > max) return;
   guides.push({
     kind: "alignment",
@@ -129,7 +149,9 @@ export function appendSameSizeGuides(
   }
   const matchedHeight = nearestSortedCanvasSnap(Math.round(moving.height), index.heights, 1);
   const heightPeer =
-    matchedHeight === undefined ? undefined : nearestPeerBox(moving, index.boxesByHeight.get(matchedHeight));
+    matchedHeight === undefined
+      ? undefined
+      : nearestPeerBox(moving, index.boxesByHeight.get(matchedHeight));
   if (heightPeer) {
     guides.push(
       {

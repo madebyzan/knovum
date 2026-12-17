@@ -14,12 +14,12 @@ import { canvasFrameBounds } from "../../core/canvas-snap-geometry";
 import type { CanvasNodeFrame } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import { captureCanvasNodeRefs } from "../interaction/canvas-node-access";
+import type { CanvasResizeSnapIndex } from "../interaction/resize-snap-geometry";
 import {
   createCanvasResizeSnapIndex,
   resizeSnapCoordinate,
   resizeSnapGuides,
   type CanvasResizeSnapFeedback,
-  type CanvasResizeSnapIndex,
 } from "../interaction/resize-snap-guides";
 import { showsNodeContent } from "../scene/content-legibility";
 import { canvasResizeAnchors, isProportionalResizeAnchor } from "../selection/canvas-resize-anchors";
@@ -211,10 +211,14 @@ function beginTransform() {
 
 function updateTransform() {
   activeResizeAnchor ??= transformer.value?.getNode()?.getActiveAnchor() ?? undefined;
-  const proportionalAnchor = isProportionalResizeAnchor(props.policy.resizeMode, activeResizeAnchor)
+  const proportionalAnchor = isProportionalResizeAnchor(props.policy.resizeMode, activeAnchorOrUndefined())
     ? activeResizeAnchor
     : undefined;
   emit("transform", proportionalAnchor);
+}
+
+function activeAnchorOrUndefined() {
+  return activeResizeAnchor;
 }
 
 function finishTransform() {
