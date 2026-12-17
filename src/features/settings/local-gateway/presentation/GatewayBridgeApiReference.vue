@@ -4,10 +4,10 @@ import { useTimeoutFn } from "@vueuse/core";
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 
+import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
+import { useClipboardCopy } from "../../../../foundation/desktop/use-clipboard-copy";
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
-import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
 import type { LocalBridgeAuthMode, LocalBridgeEndpointGuide } from "../gateway-connection-guide";
 
 defineProps<{
@@ -109,7 +109,7 @@ async function copyCurl(endpoint: LocalBridgeEndpointGuide) {
           v-if="endpoint.sampleBody"
           class="relative overflow-hidden rounded-md border border-stroke-default bg-surface-muted/70"
         >
-          <UiCopyButton :text="endpoint.sampleBody" class="absolute top-1.5 right-1.5" />
+          <CopyButton :text="endpoint.sampleBody" class="absolute top-1.5 right-1.5" />
           <pre
             class="max-h-60 overflow-auto py-2 pr-10 pl-2.5 font-mono text-caption-sm leading-relaxed text-fg-primary select-all"
           ><code>{{ endpoint.annotatedBody ?? endpoint.sampleBody }}</code></pre>

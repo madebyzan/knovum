@@ -3,6 +3,7 @@ import { Check, Code2, Compass, Copy } from "@lucide/vue";
 import { useMutation } from "@tanstack/vue-query";
 import { computed, ref, shallowRef } from "vue";
 
+import { useClipboardCopy } from "../../../../foundation/desktop/use-clipboard-copy";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { promptArguments, resourceParameters } from "../../../../foundation/extensions/catalog-input";
 import { getMcpPrompt, readMcpResource } from "../../../../foundation/extensions/connection-operations";
@@ -13,7 +14,6 @@ import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
-import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
 
 const props = defineProps<{ connection: McpConnection; catalog: McpConnectionCatalog }>();
 const { copied, copy } = useClipboardCopy();

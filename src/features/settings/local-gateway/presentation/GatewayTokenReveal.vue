@@ -2,8 +2,8 @@
 import { Info } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
+import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
 import type { IssuedGatewayClient } from "../../../../shared/contracts/generated/settings/IssuedGatewayClient";
-import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
 import GatewayClientSnippets from "./GatewayClientSnippets.vue";
 
 defineProps<{
@@ -38,7 +38,7 @@ const { t } = useI18n();
         >
           {{ issued.token }}
         </code>
-        <UiCopyButton :text="issued.token" />
+        <CopyButton :text="issued.token" />
       </div>
     </div>
 

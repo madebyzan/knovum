@@ -4,11 +4,11 @@ import { useIntervalFn } from "@vueuse/core";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
 import type { CreatePairingChallengeRequest } from "../../../../shared/contracts/generated/settings/CreatePairingChallengeRequest";
 import type { GatewayAccessLevel } from "../../../../shared/contracts/generated/settings/GatewayAccessLevel";
 import type { PairingChallenge } from "../../../../shared/contracts/generated/settings/PairingChallenge";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
 import UiDialog from "../../../../shared/ui/UiDialog.vue";
 import type { GatewaySpaceOption } from "../local-gateway-operations";
 import { validateClientName, validateSpaceScope } from "../local-gateway-validation";
@@ -159,7 +159,7 @@ function generate() {
           >
             {{ activeChallenge.code }}
           </span>
-          <UiCopyButton :text="activeChallenge.code" />
+          <CopyButton :text="activeChallenge.code" />
         </div>
         <div
           class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-surface-control px-2.5 py-0.5 text-caption-sm text-fg-secondary tabular-nums"

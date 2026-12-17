@@ -17,7 +17,7 @@ describe("GatewayClientSnippets", () => {
       global: {
         plugins: [i18n],
         stubs: {
-          UiCopyButton: { template: '<button data-testid="copy-stub" />' },
+          CopyButton: { template: '<button data-testid="copy-stub" />' },
         },
       },
     });

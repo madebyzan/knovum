@@ -95,7 +95,7 @@ function mountPane() {
     global: {
       plugins: [i18n, [VueQueryPlugin, { queryClient }]],
       stubs: {
-        UiCopyButton: { template: '<button data-testid="copy-stub" />' },
+        CopyButton: { template: '<button data-testid="copy-stub" />' },
         UiSettingsHeaderActions: { template: '<div data-testid="header-actions-stub"><slot /></div>' },
       },
     },

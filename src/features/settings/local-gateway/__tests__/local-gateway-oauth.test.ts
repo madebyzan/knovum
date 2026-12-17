@@ -213,7 +213,7 @@ describe("LocalGatewayOAuthHost", () => {
       global: {
         plugins: [i18n, [VueQueryPlugin, { queryClient }]],
         stubs: {
-          UiCopyButton: { template: '<button data-testid="copy-stub" />' },
+          CopyButton: { template: '<button data-testid="copy-stub" />' },
           UiSettingsHeaderActions: { template: "<div><slot /></div>" },
         },
       },
