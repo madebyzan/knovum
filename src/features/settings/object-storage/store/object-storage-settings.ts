@@ -1,7 +1,7 @@
-import { LazyStore } from "@tauri-apps/plugin-store";
 import { isNil } from "es-toolkit";
 import { z } from "zod";
 
+import { createDesktopStore } from "../../../../foundation/desktop/key-value-store";
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
 import type { ObjectStorageSettings } from "../../../../shared/contracts/generated/settings/ObjectStorageSettings";
 import { objectStorageSettingsSchema } from "./schema/object-storage-settings";
@@ -13,7 +13,7 @@ const SETTINGS_SCHEMA_VERSION = 1;
 export const OBJECT_STORAGE_ACCESS_KEY_ID = "integrations.storage.object-storage.access-key-id";
 export const OBJECT_STORAGE_SECRET_ACCESS_KEY = "integrations.storage.object-storage.secret-access-key";
 
-const settingsStore = new LazyStore(SETTINGS_FILE, { autoSave: false });
+const settingsStore = createDesktopStore(SETTINGS_FILE, { autoSave: false });
 
 export async function loadObjectStorageSettings(): Promise<ObjectStorageSettings | null> {
   const raw = await settingsStore.get<unknown>(SETTINGS_KEY);

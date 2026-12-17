@@ -1,6 +1,5 @@
-import { getCurrentWindow } from "@tauri-apps/api/window";
-import { open as openFileDialog } from "@tauri-apps/plugin-dialog";
-
+import { openDesktopFileDialog } from "../../foundation/desktop/dialogs";
+import { startCurrentWindowDragging } from "../../foundation/desktop/window-controls";
 import { invokeCommand } from "../../foundation/ipc/invoke-command";
 import { listenEvent } from "../../foundation/ipc/listen-event";
 import type { EditingCommand } from "../../shared/contracts/generated/core/EditingCommand";
@@ -96,9 +95,7 @@ export async function openCapturedNodeInMain(spaceId: string, nodeId?: string): 
 }
 
 export function startPanelDragging(): void {
-  void getCurrentWindow()
-    .startDragging()
-    .catch(() => undefined);
+  void startCurrentWindowDragging().catch(() => undefined);
 }
 
 export function listenQuickCaptureOpened(
@@ -107,14 +104,16 @@ export function listenQuickCaptureOpened(
   return listenEvent(tauriEvents.quickCaptureOpened, handler);
 }
 
-export function listenQuickCaptureMenuCommand(handler: (commandId: string) => void): Promise<() => void> {
+export function listenQuickCaptureMenuCommand(
+  handler: (commandId: string) => void,
+): Promise<() => void> {
   return listenEvent(tauriEvents.commandsRun, handler);
 }
 
 export async function pickLocalFiles(): Promise<string[]> {
   await setQuickCaptureBlurGuard(true);
   try {
-    const selected = await openFileDialog({ multiple: true, directory: false });
+    const selected = await openDesktopFileDialog({ multiple: true, directory: false });
     if (!selected) return [];
     return Array.isArray(selected) ? selected : [selected];
   } finally {

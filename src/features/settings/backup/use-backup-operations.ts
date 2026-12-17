@@ -1,7 +1,7 @@
-import { open, save } from "@tauri-apps/plugin-dialog";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { openDesktopFileDialog, saveDesktopFileDialog } from "../../../foundation/desktop/dialogs";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import { runApplicationTransition } from "../../../foundation/lifecycle/application-transition";
 import { flushWindowCloseCommits } from "../../../foundation/lifecycle/window-close-coordinator";
@@ -18,13 +18,16 @@ export function useBackupOperations() {
   const blockedByTasks = computed(() => tasks.running.length > 0);
 
   async function backup() {
-    const destination = await save({ defaultPath: "Knovum Backup.knovum-backup", filters: FILTER });
+    const destination = await saveDesktopFileDialog({
+      defaultPath: "Knovum Backup.knovum-backup",
+      filters: FILTER,
+    });
     if (!destination || !(await confirm("backup"))) return;
     await restartFor("backup", destination);
   }
 
   async function restore() {
-    const source = await open({ multiple: false, directory: false, filters: FILTER });
+    const source = await openDesktopFileDialog({ multiple: false, directory: false, filters: FILTER });
     if (typeof source !== "string" || !(await confirm("restore"))) return;
     await restartFor("restore", source);
   }

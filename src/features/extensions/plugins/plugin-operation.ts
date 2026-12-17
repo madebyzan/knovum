@@ -1,8 +1,7 @@
-import { Channel } from "@tauri-apps/api/core";
-
 import { decodeAppError } from "../../../foundation/errors/app-error";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { i18n } from "../../../foundation/i18n/instance";
+import { createIpcChannel } from "../../../foundation/ipc/channel";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import { useTaskStore } from "../../../foundation/tasks/task-store";
 import type { TauriCommandName } from "../../../shared/contracts/generated/core/tauri-commands";
@@ -28,7 +27,7 @@ export async function runPluginOperation<T>(
   const jobId = crypto.randomUUID();
   const cancel = () => invokeCommand<void>("plugin:extensions|cancel_plugin_operation", { jobId });
   tasks.restoreRunning({ id: jobId, title: i18n.global.t(titleKey), startedAt: Date.now() }, cancel);
-  const onStage = new Channel<PluginOperationStage>((stage) => {
+  const onStage = createIpcChannel<PluginOperationStage>((stage) => {
     tasks.indeterminate(jobId, i18n.global.t(MESSAGE_KEY_BY_STAGE[stage]));
     if (stage === "committing") tasks.setCancellation(jobId);
   });
