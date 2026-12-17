@@ -79,7 +79,7 @@ export function useVideoEditActions(options: ActionOptions) {
       t("spaces.media.videoEditor.text.default"),
     );
     options.commit(next);
-    const added = next.textTrack.items.at(-1);
+    const added = next.textTrack.overlays.at(-1);
     if (added) selection.select({ kind: "text", id: added.id }, { reveal: false });
     await nextTick();
     options.focusText();

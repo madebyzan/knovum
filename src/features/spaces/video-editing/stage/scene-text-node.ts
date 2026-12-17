@@ -22,7 +22,7 @@ export function createTextNode(itemId: string): TextNode {
 
 function textLayoutKey(item: VideoTextOverlay, output: VideoOutput): string {
   const s = item.style;
-  return `${output.width}x${output.height}|${item.x}|${item.y}|${item.text}|${s.family}|${s.weight}|${s.italic}|${s.size}|${s.color}|${s.align}|${s.decoration}|${s.decorationStrength}|${s.decorationColor}`;
+  return `${output.width}x${output.height}|${item.x}|${item.y}|${item.text}|${s.family}|${s.weight}|${s.italic}|${s.fontSizePx}|${s.color}|${s.align}|${s.decoration}|${s.decorationStrength}|${s.decorationColor}`;
 }
 
 /**

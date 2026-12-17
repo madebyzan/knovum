@@ -9,7 +9,7 @@ export type VideoAudioClip = VideoEditProject["audioTrack"]["clips"][number];
 export type VideoTransition = VideoEditProject["transitions"][number];
 export type VideoTransitionKind = VideoTransition["kind"];
 export type VideoTransform = VideoClip["transform"];
-export type VideoTextOverlay = VideoEditProject["textTrack"]["items"][number];
+export type VideoTextOverlay = VideoEditProject["textTrack"]["overlays"][number];
 export type VideoTextStyle = VideoTextOverlay["style"];
 
 const DEFAULT_BACKGROUND = "#000000";
@@ -83,7 +83,7 @@ export function createVideoEditProject(source: VideoEditProjectSource): VideoEdi
     },
     transitions: [],
     audioTrack: { clips: [] },
-    textTrack: { items: [] },
+    textTrack: { overlays: [] },
   };
 }
 
@@ -92,7 +92,7 @@ export function defaultTextStyle(family: string): VideoTextStyle {
     family,
     weight: 600,
     italic: false,
-    size: 48,
+    fontSizePx: 48,
     color: "#FFFFFF",
     align: "center",
     decoration: "outline",
