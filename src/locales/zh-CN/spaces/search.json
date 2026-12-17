@@ -14,9 +14,44 @@
     "noResults": "所有空间中均未找到匹配项。"
   },
   "failed": "检索失败，请重试。",
+  "scope": {
+    "label": "搜索范围",
+    "currentSpace": "当前空间",
+    "allSpaces": "全部空间"
+  },
+  "categories": {
+    "all": "全部",
+    "notes": "笔记",
+    "documents": "文档",
+    "media": "音视频",
+    "images": "图片",
+    "web": "网页",
+    "structure": "结构"
+  },
   "semantic": {
-    "enable": "语义搜索",
     "preparing": "正在准备语义搜索",
-    "indexing": "正在建立内容索引"
+    "indexing": "正在建立内容索引",
+    "ready": "语义检索就绪",
+    "searching": "正在按语义召回…",
+    "relatedHeading": "语义相关",
+    "unavailable": "仅关键词检索",
+    "disabled": "语义检索已暂停",
+    "fallback": "已显示关键词结果",
+    "enableAction": "开启语义检索",
+    "enablePrompt": "开启语义检索以按含义召回"
+  },
+  "preview": {
+    "empty": "选择一条匹配项以预览上下文",
+    "semanticMatch": "语义召回",
+    "openMatch": "打开定位",
+    "hitProgress": "第 {current} / {total} 处命中",
+    "previousHit": "文档内上一处命中",
+    "nextHit": "文档内下一处命中",
+    "relationsCount": "{count} 条关联",
+    "memberCount": "包含 {count} 项内容"
+  },
+  "hints": {
+    "switchScope": "切换范围",
+    "open": "打开"
   }
 }

@@ -14,9 +14,44 @@
     "noResults": "Nenhum item correspondente encontrado em todos os espaços de trabalho."
   },
   "failed": "A pesquisa falhou; por favor tente novamente.",
+  "scope": {
+    "label": "Escopo da busca",
+    "currentSpace": "Este espaço",
+    "allSpaces": "Todos"
+  },
+  "categories": {
+    "all": "Tudo",
+    "notes": "Notas",
+    "documents": "Documentos",
+    "media": "Mídia",
+    "images": "Imagens",
+    "web": "Web",
+    "structure": "Estrutura"
+  },
   "semantic": {
-    "enable": "Pesquisa semântica",
     "preparing": "Preparando pesquisa semântica",
-    "indexing": "Indexação de conteúdo para pesquisa semântica"
+    "indexing": "Indexação de conteúdo para pesquisa semântica",
+    "ready": "Busca híbrida pronta",
+    "searching": "Buscando por significado…",
+    "relatedHeading": "Relacionado por significado",
+    "unavailable": "Apenas busca por palavras-chave",
+    "disabled": "Busca semântica pausada",
+    "fallback": "Exibindo resultados por palavras-chave",
+    "enableAction": "Ativar semântica",
+    "enablePrompt": "Ativar busca semântica"
+  },
+  "preview": {
+    "empty": "Selecione um resultado para ver o contexto",
+    "semanticMatch": "Significado",
+    "openMatch": "Abrir",
+    "hitProgress": "Ocorrência {current} / {total}",
+    "previousHit": "Ocorrência anterior no documento",
+    "nextHit": "Próxima ocorrência no documento",
+    "relationsCount": "{count} conexões",
+    "memberCount": "{count} itens internos"
+  },
+  "hints": {
+    "switchScope": "Escopo",
+    "open": "Abrir"
   }
 }

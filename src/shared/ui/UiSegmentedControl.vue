@@ -6,7 +6,7 @@ interface SegmentedOption<V extends string = string> {
   value: V;
   label?: string | undefined;
   title?: string | undefined;
-  icon: Component;
+  icon?: Component | undefined;
 }
 
 defineProps<{
@@ -39,13 +39,18 @@ function handleUpdate(value: unknown) {
       :aria-label="option.title ?? option.label"
       class="inline-flex items-center gap-1 rounded-[5px] text-caption-sm font-medium transition-[background-color,color,box-shadow] duration-120 ease-standard"
       :class="[
-        iconOnly ? 'px-1.5 py-1' : 'px-2 py-0.5',
+        iconOnly ? 'px-1.5 py-1' : option.icon ? 'px-2 py-0.5' : 'px-2.5 py-0.5',
         modelValue === option.value
           ? 'bg-surface-raised text-fg-primary shadow-control'
           : 'text-fg-secondary hover:text-fg-primary',
       ]"
     >
-      <component :is="option.icon" :class="iconOnly ? 'size-3.5' : 'size-3'" :stroke-width="1.65" />
+      <component
+        :is="option.icon"
+        v-if="option.icon"
+        :class="iconOnly ? 'size-3.5' : 'size-3'"
+        :stroke-width="1.65"
+      />
       <span v-if="!iconOnly && option.label">{{ option.label }}</span>
     </ToggleGroupItem>
   </ToggleGroupRoot>

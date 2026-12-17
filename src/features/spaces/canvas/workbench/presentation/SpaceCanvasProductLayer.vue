@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Star } from "@lucide/vue";
-import { computed, shallowRef } from "vue";
+import { computed, defineAsyncComponent, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
@@ -8,7 +8,6 @@ import { useCanvasGeneratorStore } from "../../../derivation/generators/generato
 import { useSelectionDerivations } from "../../../derivation/selection/use-selection-derivations";
 import type { SpaceRelation } from "../../../model/relations/relation";
 import SpaceCanvasSceneControls from "../../../scenes/presentation/SpaceCanvasSceneControls.vue";
-import SpaceFind from "../../../search/presentation/SpaceFind.vue";
 import { getCanvasEditorSession } from "../../../session/canvas/editor-session";
 import { useSpaceStore } from "../../../session/space-store";
 import { useCanvasToolStore } from "../../host/canvas-tool-store";
@@ -37,6 +36,10 @@ defineProps<{
 }>();
 const store = useSpaceStore();
 const tools = useCanvasToolStore();
+const SpaceSearchWorkbench = defineAsyncComponent(
+  () => import("../../../search/presentation/SpaceSearchWorkbench.vue"),
+);
+
 const { t } = useI18n();
 const editorSession = getCanvasEditorSession();
 const {
@@ -180,6 +183,6 @@ const selectionBarGap = computed(() => {
       :file-hover-position="fileHoverPosition"
       @dismiss-error="emit('dismissError')"
     />
-    <SpaceFind v-model:open="store.findOpen" />
+    <SpaceSearchWorkbench v-if="store.findOpen" v-model:open="store.findOpen" initial-scope="space" />
   </div>
 </template>

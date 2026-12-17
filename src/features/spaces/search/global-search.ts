@@ -2,8 +2,9 @@ import { z } from "zod";
 
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import { knowledgeSearchMatchSchema } from "../model/knowledge/schema/search-match";
+import type { KnowledgeSearchResponse } from "../model/knowledge/schema/search-response";
 import { searchSpaceKnowledgeHybrid } from "../structure/indexing/hybrid-search";
-import type { GlobalSearchMatch } from "./search-match";
+import type { GlobalKnowledgeSearchMatch, GlobalStructureSearchMatch } from "./search-match";
 import { markSpaceSubstring, searchTerms } from "./search-snippet";
 
 const globalKnowledgeSearchMatchSchema = knowledgeSearchMatchSchema.extend({
@@ -26,33 +27,41 @@ export interface GlobalSearchOptions {
   signal?: AbortSignal;
 }
 
-export async function searchAcrossSpaces(
+export interface GlobalKnowledgeSearchOutcome {
+  matches: GlobalKnowledgeSearchMatch[];
+  semantic: KnowledgeSearchResponse["semantic"];
+}
+
+export async function searchGlobalKnowledge(
   value: string,
   { semantic = false, signal }: GlobalSearchOptions = {},
-): Promise<GlobalSearchMatch[]> {
-  if (!value.trim()) return [];
-  const [knowledgeResponse, structureSource] = await Promise.all([
-    searchSpaceKnowledgeHybrid(null, value, {
-      semantic,
-      ...(signal ? { signal } : {}),
-    }),
-    invokeCommand<z.infer<typeof globalStructureSearchMatchSchema>[]>(
-      "plugin:spaces|search_structure_global",
-      {
-        request: { query: value },
-      },
-    ),
-  ]);
-  const knowledge = z.array(globalKnowledgeSearchMatchSchema).parse(knowledgeResponse.matches);
-  const structure = z.array(globalStructureSearchMatchSchema).parse(structureSource);
+): Promise<GlobalKnowledgeSearchOutcome> {
+  if (!value.trim()) return { matches: [], semantic: "empty" };
+  const response = await searchSpaceKnowledgeHybrid(null, value, {
+    semantic,
+    ...(signal ? { signal } : {}),
+  });
+  const knowledge = z.array(globalKnowledgeSearchMatchSchema).parse(response.matches);
   const terms = searchTerms(value);
-  return [
-    ...structure.map((row) => Object.assign({}, row, { kind: "structure" as const })),
-    ...knowledge.map((row) =>
+  return {
+    matches: knowledge.map((row) =>
       Object.assign({}, row, {
         kind: "content" as const,
         snippet: row.snippet === row.text ? markSpaceSubstring(row.text, terms) : row.snippet,
       }),
     ),
-  ];
+    semantic: response.semantic,
+  };
+}
+
+export async function searchGlobalStructure(value: string): Promise<GlobalStructureSearchMatch[]> {
+  if (!value.trim()) return [];
+  const structureSource = await invokeCommand<z.infer<typeof globalStructureSearchMatchSchema>[]>(
+    "plugin:spaces|search_structure_global",
+    {
+      request: { query: value },
+    },
+  );
+  const structure = z.array(globalStructureSearchMatchSchema).parse(structureSource);
+  return structure.map((row) => Object.assign({}, row, { kind: "structure" as const }));
 }

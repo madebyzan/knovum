@@ -14,9 +14,44 @@
     "noResults": "所有空間中均未找到匹配項。"
   },
   "failed": "檢索失敗，請重試。",
+  "scope": {
+    "label": "搜尋範圍",
+    "currentSpace": "目前空間",
+    "allSpaces": "全部空間"
+  },
+  "categories": {
+    "all": "全部",
+    "notes": "筆記",
+    "documents": "文件",
+    "media": "影音",
+    "images": "圖片",
+    "web": "網頁",
+    "structure": "結構"
+  },
   "semantic": {
-    "enable": "語意搜尋",
     "preparing": "正在準備語義搜索",
-    "indexing": "正在建立內容索引"
+    "indexing": "正在建立內容索引",
+    "ready": "混合檢索已就緒",
+    "searching": "正在依語意召回…",
+    "relatedHeading": "語意相關",
+    "unavailable": "目前僅關鍵字檢索",
+    "disabled": "語意檢索已暫停",
+    "fallback": "已顯示關鍵字相符項目",
+    "enableAction": "啟用語意檢索",
+    "enablePrompt": "啟用語意檢索以依含義召回"
+  },
+  "preview": {
+    "empty": "選擇一筆相符項目以預覽上下文",
+    "semanticMatch": "語意召回",
+    "openMatch": "開啟定位",
+    "hitProgress": "第 {current} / {total} 處命中",
+    "previousHit": "文件內上一處命中",
+    "nextHit": "文件內下一處命中",
+    "relationsCount": "{count} 條關聯",
+    "memberCount": "包含 {count} 項內容"
+  },
+  "hints": {
+    "switchScope": "切換範圍",
+    "open": "開啟"
   }
 }

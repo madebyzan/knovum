@@ -1,12 +1,32 @@
 import type { KnowledgeSearchMatch } from "../model/knowledge/schema/search-match";
 
-type GlobalKnowledgeSearchMatch = KnowledgeSearchMatch & {
+export type SearchScope = "space" | "global";
+
+type SearchMatchOrigin = "lexical" | "hybrid" | "semantic";
+
+export interface StructureSearchMatch {
+  kind: "structure";
+  structureNodeId: string;
+  nodeKind: "group" | "section";
+  title: string;
+  spaceId?: string | undefined;
+  spaceTitle?: string | undefined;
+}
+
+export type ContentSearchMatch = KnowledgeSearchMatch & {
+  kind: "content";
+  matchOrigin: SearchMatchOrigin;
+};
+
+export type UnifiedSearchMatch = StructureSearchMatch | ContentSearchMatch;
+
+export type GlobalKnowledgeSearchMatch = KnowledgeSearchMatch & {
   kind: "content";
   spaceId: string;
   spaceTitle: string;
 };
 
-interface GlobalStructureSearchMatch {
+export interface GlobalStructureSearchMatch {
   kind: "structure";
   structureNodeId: string;
   nodeKind: "group" | "section";
@@ -15,4 +35,13 @@ interface GlobalStructureSearchMatch {
   spaceTitle: string;
 }
 
-export type GlobalSearchMatch = GlobalKnowledgeSearchMatch | GlobalStructureSearchMatch;
+export function searchMatchKey(match: UnifiedSearchMatch): string {
+  const scopePrefix = match.spaceId ? `${match.spaceId}:` : "";
+  return match.kind === "structure"
+    ? `${scopePrefix}structure:${match.structureNodeId}`
+    : `${scopePrefix}content:${match.chunkId}`;
+}
+
+export function knowledgeChunkKey(match: Pick<KnowledgeSearchMatch, "chunkId" | "spaceId">): string {
+  return match.spaceId ? `${match.spaceId}:${match.chunkId}` : match.chunkId;
+}
