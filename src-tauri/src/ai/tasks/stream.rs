@@ -14,7 +14,7 @@ use crate::foundation::app_error::AppResult;
 
 #[derive(Debug, Serialize, ts_rs::TS)]
 #[ts(export_to = "ai/")]
-#[serde(tag = "event", rename_all = "snake_case")]
+#[serde(tag = "event", rename_all = "snake_case", rename_all_fields = "camelCase")]
 pub enum TaskStreamEvent {
     Started {
         execution_source: ExecutionSource,

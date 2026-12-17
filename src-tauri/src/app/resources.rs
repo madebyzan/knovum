@@ -30,9 +30,9 @@ pub fn plugin() -> TauriPlugin<Wry> {
             list_models,
             crate::local_resources::model_commands::remove_model,
             select_model,
-            crate::local_resources::preparation::commands::prepare_resources,
-            crate::local_resources::preparation::commands::cancel_resource_preparation,
-            crate::local_resources::preparation::commands::list_resource_preparations,
+            crate::local_resources::preparation::commands::prepare,
+            crate::local_resources::preparation::commands::cancel_preparation,
+            crate::local_resources::preparation::commands::list_preparations,
         ])
         .build()
 }

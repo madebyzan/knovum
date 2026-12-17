@@ -458,7 +458,9 @@ fn rust_non_test_file_size_within_limit() {
     let roots = [
         manifest_dir.join("src"),
         manifest_dir.join("crates/inference-contracts/src"),
+        manifest_dir.join("crates/inference-libraries/src"),
         manifest_dir.join("crates/inference-worker/src"),
+        manifest_dir.join("crates/media-libraries/src"),
     ];
     let mut violations = Vec::new();
     for root in roots {
@@ -677,10 +679,15 @@ const WINDOW_MUTATING_CALLS: &[&str] = &[
     ".show()",
     ".hide()",
     ".set_focus()",
+    ".set_size(",
     "webview.close()",
     "webview.eval(",
     "focus_main(",
     "open_or_navigate_child_webview(",
+    "show(&app)",
+    "hide(&app",
+    "navigate_main(",
+    "window::resize(",
 ];
 
 fn extract_tauri_command_fn_name(sig: &str) -> Option<&str> {
@@ -1035,7 +1042,9 @@ fn rust_no_inline_tests_in_production_files() {
     let roots = [
         manifest_dir.join("src"),
         manifest_dir.join("crates/inference-contracts/src"),
+        manifest_dir.join("crates/inference-libraries/src"),
         manifest_dir.join("crates/inference-worker/src"),
+        manifest_dir.join("crates/media-libraries/src"),
     ];
     let mut violations = Vec::new();
     for root in roots {
