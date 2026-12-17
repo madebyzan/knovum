@@ -26,7 +26,7 @@ pub fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
             management::delete_profile,
             reference_preparation::prepare_reference,
             reference_preparation::authorize_reference_source,
-            creation::create_from_candidate,
+            creation::create_profile_from_candidate,
         ])
         .build()
 }

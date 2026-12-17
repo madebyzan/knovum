@@ -18,7 +18,7 @@ const UI_ONLY_FIELDS: &[&str] = &[
     "waveformPeaks",
 ];
 
-struct LoadedNodeRecord {
+struct LoadedNodeRow {
     id: String,
     kind: String,
     raw_payload: Value,
@@ -130,7 +130,7 @@ async fn fetch_record(
     connection: &mut SqliteConnection,
     space_id: &str,
     node_id: &str,
-) -> Result<LoadedNodeRecord, String> {
+) -> Result<LoadedNodeRow, String> {
     let row = sqlx::query(
         "SELECT id,kind,data,created_at,updated_at FROM spaces_nodes \
          WHERE space_id=$1 AND id=$2 AND deleted_at IS NULL AND kind NOT IN ('credential','portal')",
@@ -145,7 +145,7 @@ async fn fetch_record(
     let asset_revision = asset_revision(&raw_payload)?;
     let knowledge_revision = raw_payload.get("knowledgeRevision").cloned();
     let source_revision = raw_payload.get("sourceRevision").cloned();
-    Ok(LoadedNodeRecord {
+    Ok(LoadedNodeRow {
         id: row.try_get("id").map_err(db::sql_error)?,
         kind: row.try_get("kind").map_err(db::sql_error)?,
         raw_payload,

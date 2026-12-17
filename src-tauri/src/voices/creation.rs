@@ -9,7 +9,7 @@ use crate::spaces::speech_studio::{
 };
 
 #[tauri::command]
-pub async fn create_from_candidate(
+pub async fn create_profile_from_candidate(
     app: tauri::AppHandle,
     request: CreateCandidateVoiceRequest,
 ) -> Result<VoiceLibraryRevision, AppError> {

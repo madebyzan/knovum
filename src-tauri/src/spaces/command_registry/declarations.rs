@@ -141,7 +141,7 @@ macro_rules! knovum_knowledge_commands {
             crate::spaces::knowledge::annotations::update_node_annotation,
             crate::spaces::knowledge::annotations::delete_node_annotation,
             crate::spaces::knowledge::wikilinks::queries::get_node_wikilinks,
-            crate::spaces::knowledge::provenance::list_provenance_records,
+            crate::spaces::knowledge::provenance::list_provenance,
             crate::spaces::knowledge::provenance::create_provenance,
             crate::spaces::knowledge::provenance::revoke_provenance,
             crate::spaces::knowledge::provenance::list_knowledge_events,
@@ -203,7 +203,7 @@ macro_rules! knovum_execution_commands {
         crate::spaces::derivation::queries::get_visualization_metadata,
         crate::spaces::derivation::queries::get_generated_video_metadata,
         crate::spaces::derivation::queries::get_derivation_failure,
-        crate::spaces::derivation::comparison::is_derivation_comparable,
+        crate::spaces::derivation::comparison::check_derivation_comparable,
         crate::spaces::derivation::comparison::prepare_derivation_comparison,
 
         )
