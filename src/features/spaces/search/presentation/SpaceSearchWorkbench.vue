@@ -101,6 +101,11 @@ function handleScopeChange(next: SearchScope) {
   focusQueryInput();
 }
 
+function handleTagSearch(tag: string) {
+  search.query.value = tag;
+  focusQueryInput();
+}
+
 function handleHighlight(payload: { value: unknown } | undefined) {
   if (payload && typeof payload.value === "string") search.highlightTarget(payload.value);
 }
@@ -255,6 +260,7 @@ function handleFilterKeydown(event: KeyboardEvent) {
               @open="search.selectMatch"
               @open-default-node="search.selectDefaultNode"
               @step-hit="search.stepPreviewHit"
+              @search-tag="handleTagSearch"
             />
           </div>
 

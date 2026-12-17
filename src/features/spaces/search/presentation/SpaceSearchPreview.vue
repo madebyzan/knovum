@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, CornerDownLeft, Group, LayoutPanelTop, Link2 } from "@lucide/vue";
+import { take } from "es-toolkit";
 import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -7,18 +8,16 @@ import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import { highlightedSnippet, sanitizeSearchText } from "../highlighted-snippet";
+import { searchMatchKey, type ContentSearchMatch, type UnifiedSearchMatch } from "../search-match";
 import {
-  searchMatchKey,
-  type ContentSearchMatch,
-  type StructureSearchMatch,
-  type UnifiedSearchMatch,
-} from "../search-match";
-import {
-  localizeSearchLocationLabel,
+  resolvePreviewBadges,
+  resolvePreviewHeader,
   type SearchDefaultNodePreview,
   type SearchPreviewTarget,
 } from "../search-preview-context";
 import SpaceSearchSnippet from "./SpaceSearchSnippet.vue";
+
+const MAX_PREVIEW_TAGS = 8;
 
 const props = defineProps<{
   preview: SearchPreviewTarget | null;
@@ -31,6 +30,7 @@ const emit = defineEmits<{
   open: [match: UnifiedSearchMatch];
   openDefaultNode: [nodeId: string];
   stepHit: [delta: -1 | 1];
+  searchTag: [tag: string];
 }>();
 
 const { t } = useI18n();
@@ -40,13 +40,14 @@ const imageFailed = shallowRef(false);
 const contentMatch = computed<ContentSearchMatch | null>(() =>
   props.preview?.match.kind === "content" ? props.preview.match : null,
 );
-const structureMatch = computed<StructureSearchMatch | null>(() =>
-  props.preview?.match.kind === "structure" ? props.preview.match : null,
-);
 const activeNodePreview = computed(
   () => props.preview?.nodePreview ?? props.defaultNode?.nodePreview ?? null,
 );
 const activeImageSrc = computed(() => activeNodePreview.value?.previewImageSrc ?? "");
+const visibleTags = computed(() => take(activeNodePreview.value?.tags ?? [], MAX_PREVIEW_TAGS));
+const hiddenTagCount = computed(() =>
+  Math.max(0, (activeNodePreview.value?.tags.length ?? 0) - visibleTags.value.length),
+);
 const hasMultipleHits = computed(() => (props.preview?.siblingHits.length ?? 0) > 1);
 const scrollResetKey = computed(() => {
   const match = props.preview?.match;
@@ -65,35 +66,17 @@ watch(
   { flush: "post" },
 );
 
-const previewHeader = computed(() => {
-  if (contentMatch.value) {
-    return {
-      icon: nodeIcon(contentMatch.value.nodeKind),
-      title: contentMatch.value.nodeTitle,
-      subtitle: props.showSpaceTitle ? (contentMatch.value.spaceTitle ?? null) : null,
-      primaryBadge: localizeSearchLocationLabel(contentMatch.value, t),
-    };
-  }
-  if (structureMatch.value) {
-    const isSection = structureMatch.value.nodeKind === "section";
-    return {
-      icon: isSection ? LayoutPanelTop : Group,
-      title: structureMatch.value.title,
-      subtitle: props.showSpaceTitle ? (structureMatch.value.spaceTitle ?? null) : null,
-      primaryBadge: isSection ? t("spaces.canvas.kinds.section") : t("spaces.canvas.kinds.group"),
-    };
-  }
-  if (props.defaultNode) {
-    return {
-      icon: nodeIcon(props.defaultNode.node.data.kind),
-      title: props.defaultNode.node.data.title,
-      subtitle: props.defaultNode.nodePreview.subtitle,
-      primaryBadge: t("spaces.search.find.defaultContentLabel"),
-    };
-  }
-  return null;
+const previewHeader = computed(() =>
+  resolvePreviewHeader(props.preview, props.defaultNode, Boolean(props.showSpaceTitle), t),
+);
+const previewHeaderIcon = computed(() => {
+  const kind = previewHeader.value?.iconKind;
+  if (!kind) return null;
+  return kind === "section" ? LayoutPanelTop : kind === "group" ? Group : nodeIcon(kind);
 });
-
+const neutralBadges = computed(() =>
+  resolvePreviewBadges(previewHeader.value, props.preview, activeNodePreview.value, t),
+);
 const snippetSegments = computed(() =>
   contentMatch.value ? highlightedSnippet(contentMatch.value.snippet) : [],
 );
@@ -109,11 +92,9 @@ const showSnippetBlock = computed(() => {
 const showExcerptBlock = computed(() => {
   const excerpt = activeNodePreview.value?.excerpt;
   if (!excerpt) return false;
-  if (!contentMatch.value) return true;
-  if (!showSnippetBlock.value) return true;
-  const normalizedMatchText = sanitizeSearchText(contentMatch.value.text);
-  const normalizedExcerptHead = sanitizeSearchText(excerpt).slice(0, 60);
-  return !normalizedExcerptHead || !normalizedMatchText.includes(normalizedExcerptHead);
+  if (!contentMatch.value || !showSnippetBlock.value) return true;
+  const normalizedHead = sanitizeSearchText(excerpt).slice(0, 60);
+  return !normalizedHead || !sanitizeSearchText(contentMatch.value.text).includes(normalizedHead);
 });
 const footerMeta = computed(() => {
   const nodeMeta = activeNodePreview.value;
@@ -165,7 +146,7 @@ function handleOpen() {
         <span
           class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-surface-control text-fg-secondary ring-1 ring-stroke-divider ring-inset"
         >
-          <component :is="previewHeader.icon" class="size-4" />
+          <component :is="previewHeaderIcon" class="size-4" />
         </span>
         <div class="min-w-0 flex-1">
           <h3 class="text-label font-medium break-words text-fg-primary">{{ previewHeader.title }}</h3>
@@ -177,9 +158,12 @@ function handleOpen() {
 
       <div class="flex flex-wrap items-center gap-1.5">
         <span
-          class="inline-flex items-center rounded-md bg-surface-control px-2 py-0.5 text-caption-sm text-fg-secondary"
+          v-for="badge in neutralBadges"
+          :key="badge.label"
+          class="inline-flex items-center rounded-md bg-surface-control px-2 py-0.5 text-caption-sm text-fg-secondary tabular-nums"
+          :class="badge.mono ? 'font-mono' : ''"
         >
-          {{ previewHeader.primaryBadge }}
+          {{ badge.label }}
         </span>
         <span
           v-if="contentMatch?.matchOrigin === 'semantic'"
@@ -188,29 +172,32 @@ function handleOpen() {
           {{ t("spaces.search.preview.semanticMatch") }}
         </span>
         <span
-          v-if="preview?.structurePreview"
-          class="inline-flex items-center rounded-md bg-surface-control px-2 py-0.5 text-caption-sm text-fg-secondary tabular-nums"
-        >
-          {{ t("spaces.search.preview.memberCount", { count: preview.structurePreview.memberCount }) }}
-        </span>
-        <span
-          v-if="activeNodePreview?.languageLabel"
-          class="inline-flex items-center rounded-md bg-surface-control px-2 py-0.5 font-mono text-caption-sm text-fg-secondary"
-        >
-          {{ activeNodePreview.languageLabel }}
-        </span>
-        <span
-          v-if="activeNodePreview?.objectTypeLabel"
-          class="inline-flex items-center rounded-md bg-surface-control px-2 py-0.5 text-caption-sm text-fg-secondary"
-        >
-          {{ activeNodePreview.objectTypeLabel }}
-        </span>
-        <span
           v-if="activeNodePreview && activeNodePreview.relationCount > 0"
           class="inline-flex items-center gap-1 rounded-md bg-surface-control px-2 py-0.5 text-caption-sm text-fg-secondary"
         >
           <Link2 class="size-3 text-fg-tertiary" />
           {{ t("spaces.search.preview.relationsCount", { count: activeNodePreview.relationCount }) }}
+        </span>
+      </div>
+
+      <div v-if="visibleTags.length > 0" data-testid="search-preview-tags" class="flex flex-wrap gap-1.5">
+        <button
+          v-for="tag in visibleTags"
+          :key="tag"
+          type="button"
+          data-testid="search-preview-tag"
+          class="inline-flex max-w-full items-center truncate rounded-md bg-surface-control px-2 py-0.5 text-caption-sm text-fg-secondary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+          @mousedown.prevent
+          @click="emit('searchTag', tag)"
+        >
+          {{ tag }}
+        </button>
+        <span
+          v-if="hiddenTagCount > 0"
+          data-testid="search-preview-tags-overflow"
+          class="inline-flex items-center rounded-md px-1.5 py-0.5 text-caption-sm text-fg-tertiary tabular-nums"
+        >
+          +{{ hiddenTagCount }}
         </span>
       </div>
 

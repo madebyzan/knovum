@@ -29,6 +29,7 @@ export interface SearchNodePreview {
   readonly languageLabel: string | null;
   readonly relationCount: number;
   readonly objectTypeLabel: string | null;
+  readonly tags: readonly string[];
 }
 
 export interface SearchStructurePreview {
@@ -46,6 +47,18 @@ export interface SearchPreviewTarget {
 export interface SearchDefaultNodePreview {
   readonly node: SpaceCanvasNode;
   readonly nodePreview: SearchNodePreview;
+}
+
+export interface SearchPreviewHeader {
+  readonly iconKind: string;
+  readonly title: string;
+  readonly subtitle: string | null;
+  readonly primaryBadge: string;
+}
+
+export interface SearchPreviewBadge {
+  readonly label: string;
+  readonly mono?: boolean;
 }
 
 export function buildSearchSpaceSnapshot(
@@ -126,6 +139,7 @@ export function resolveSearchNodePreview(
     languageLabel: node.data.kind === "code" ? node.data.previewLanguage : null,
     relationCount,
     objectTypeLabel: node.data.kind === "object" ? node.data.objectTypeId : null,
+    tags: node.data.tags ?? [],
   };
 }
 
@@ -150,7 +164,7 @@ export function resolveSearchStructurePreview(
   return { memberCount: directChildren.length, sampleTitles };
 }
 
-type SearchTranslate = (key: string, params?: Record<string, string>) => string;
+type SearchTranslate = (key: string, params?: Record<string, string | number>) => string;
 
 export function localizeSearchLocationLabel(match: ContentSearchMatch, translate: SearchTranslate): string {
   const resolved = matchLocatorFor(match);
@@ -168,4 +182,63 @@ export function localizeSearchLocationLabel(match: ContentSearchMatch, translate
   if (raw === "Space content") return translate("spaces.search.find.defaultContentLabel");
   if (raw === "Note") return translate("spaces.search.categories.notes");
   return raw;
+}
+
+function resolveMatchHeader(
+  match: UnifiedSearchMatch,
+  showSpaceTitle: boolean,
+  translate: SearchTranslate,
+): SearchPreviewHeader {
+  const subtitle = showSpaceTitle ? (match.spaceTitle ?? null) : null;
+  if (match.kind === "content") {
+    return {
+      iconKind: match.nodeKind,
+      title: match.nodeTitle,
+      subtitle,
+      primaryBadge: localizeSearchLocationLabel(match, translate),
+    };
+  }
+  return {
+    iconKind: match.nodeKind,
+    title: match.title,
+    subtitle,
+    primaryBadge:
+      match.nodeKind === "section"
+        ? translate("spaces.canvas.kinds.section")
+        : translate("spaces.canvas.kinds.group"),
+  };
+}
+
+export function resolvePreviewHeader(
+  preview: SearchPreviewTarget | null,
+  defaultNode: SearchDefaultNodePreview | null,
+  showSpaceTitle: boolean,
+  translate: SearchTranslate,
+): SearchPreviewHeader | null {
+  if (preview) return resolveMatchHeader(preview.match, showSpaceTitle, translate);
+  if (!defaultNode) return null;
+  return {
+    iconKind: defaultNode.node.data.kind,
+    title: defaultNode.node.data.title,
+    subtitle: defaultNode.nodePreview.subtitle,
+    primaryBadge: translate("spaces.search.find.defaultContentLabel"),
+  };
+}
+
+export function resolvePreviewBadges(
+  header: SearchPreviewHeader | null,
+  preview: SearchPreviewTarget | null,
+  nodePreview: SearchNodePreview | null,
+  translate: SearchTranslate,
+): SearchPreviewBadge[] {
+  const badges: SearchPreviewBadge[] = [];
+  if (header) badges.push({ label: header.primaryBadge });
+  if (preview?.structurePreview) {
+    badges.push({
+      label: translate("spaces.search.preview.memberCount", { count: preview.structurePreview.memberCount }),
+    });
+  }
+  if (nodePreview?.languageLabel) badges.push({ label: nodePreview.languageLabel, mono: true });
+  if (nodePreview?.objectTypeLabel) badges.push({ label: nodePreview.objectTypeLabel });
+  return badges;
 }

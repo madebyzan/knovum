@@ -1,9 +1,12 @@
+import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { computed } from "vue";
 
+import { i18n } from "../../../../foundation/i18n/instance";
 import { highlightedSnippet, sanitizeSearchText } from "../highlighted-snippet";
+import SpaceSearchPreview from "../presentation/SpaceSearchPreview.vue";
 import { searchMatchKey, type ContentSearchMatch } from "../search-match";
-import type { SearchSpaceSnapshot } from "../search-preview-context";
+import { resolveSearchNodePreview, type SearchSpaceSnapshot } from "../search-preview-context";
 import { useSearchPreview } from "../use-search-preview";
 
 function makeHit(chunkId: string, nodeId: string, page: number): ContentSearchMatch {
@@ -62,5 +65,42 @@ describe("useSearchPreview & snippet sanitization", () => {
       "## 二、云朵棉花糖 ![月亮小船](asset://localhost/%2FUsers%2Fzand%2Fimg.png) | 段落 | 怎么读 | | --- | --- | ‹船›刚离开";
     expect(sanitizeSearchText(raw)).toBe("二、云朵棉花糖 月亮小船 · 段落 · 怎么读 · ‹船›刚离开");
     expect(highlightedSnippet(raw).some((part) => part.match && part.text === "船")).toBe(true);
+  });
+
+  it("renders up to 8 clickable tags with overflow indicator and emits searchTag on click", async () => {
+    const tags = Array.from({ length: 10 }, (_, index) => `tag-${index + 1}`);
+    const nodePreview = resolveSearchNodePreview(
+      {
+        id: "note-1",
+        type: "note",
+        initialPosition: { x: 0, y: 0 },
+        data: {
+          kind: "note",
+          title: "Tagged Note",
+          plainText: "Body",
+          tiptapContent: { type: "doc", content: [] },
+          tags,
+        },
+      },
+      0,
+    );
+    expect(nodePreview?.tags).toEqual(tags);
+
+    const hit = makeHit("chunk-tag", "note-1", 1);
+    const mounted = mount(SpaceSearchPreview, {
+      props: {
+        preview: { match: hit, siblingHits: [hit], nodePreview, structurePreview: null },
+        defaultNode: null,
+        activeHitIndex: 0,
+      },
+      global: { plugins: [i18n] },
+    });
+
+    const renderedTags = mounted.findAll("[data-testid='search-preview-tag']");
+    expect(renderedTags).toHaveLength(8);
+    expect(mounted.get("[data-testid='search-preview-tags-overflow']").text()).toBe("+2");
+
+    await renderedTags[0]!.trigger("click");
+    expect(mounted.emitted("searchTag")).toEqual([["tag-1"]]);
   });
 });
