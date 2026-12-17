@@ -60,10 +60,12 @@ describe("useSearchPreview & snippet sanitization", () => {
     expect(preview.highlightedPreview.value?.match).toEqual(hit1);
   });
 
-  it("strips raw markdown asset URLs, heading hashes, and table dividers while keeping highlight spans", () => {
+  it("strips markdown syntax, asset URLs, and internal citation anchors while keeping highlight spans", () => {
     const raw =
-      "## 二、云朵棉花糖 ![月亮小船](asset://localhost/%2FUsers%2Fzand%2Fimg.png) | 段落 | 怎么读 | | --- | --- | ‹船›刚离开";
-    expect(sanitizeSearchText(raw)).toBe("二、云朵棉花糖 月亮小船 · 段落 · 怎么读 · ‹船›刚离开");
+      "## 二、云朵棉花糖 ![月亮小船](asset://localhost/%2FUsers%2Fzand%2Fimg.png) | 段落 | 怎么读 | | --- | --- | ‹船›刚离开 [C27][C28]. Keep `[C3]` literal.";
+    expect(sanitizeSearchText(raw)).toBe(
+      "二、云朵棉花糖 月亮小船 · 段落 · 怎么读 · ‹船›刚离开. Keep `[C3]` literal.",
+    );
     expect(highlightedSnippet(raw).some((part) => part.match && part.text === "船")).toBe(true);
   });
 

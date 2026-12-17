@@ -1,3 +1,5 @@
+import { stripCitationMarkers } from "../model/knowledge/citation-markers";
+
 export interface SanitizeSearchTextOptions {
   readonly preserveNewlines?: boolean;
 }
@@ -9,7 +11,7 @@ const TABLE_SEPARATOR_PATTERN = /(?:^|\|)\s*:?-{3,}:?\s*(?=\||$)/g;
 const HEADING_PREFIX_PATTERN = /(^|\n|\s)#{1,6}\s+/g;
 
 export function sanitizeSearchText(raw: string, options: SanitizeSearchTextOptions = {}): string {
-  const cleaned = raw
+  const cleaned = stripCitationMarkers(raw)
     .replace(MARKDOWN_IMAGE_PATTERN, (_, alt: string) => alt.trim())
     .replace(MARKDOWN_LINK_PATTERN, (_, label: string) => label.trim())
     .replace(RAW_ASSET_URL_PATTERN, "")
