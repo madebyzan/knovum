@@ -516,11 +516,12 @@ fn all_registered_tauri_commands_granted_in_capabilities() {
         }
     }
     let mut missing = Vec::new();
-    for plugin in crate::foundation::tauri_commands::NON_SPACES_PLUGINS {
+    for plugin in crate::app::tauri_commands::NON_SPACES_PLUGINS {
         let default_perm = format!("{}:default", plugin.name);
-        if plugin.allow_all_default && granted.contains(&default_perm) {
-            continue;
-        }
+        assert!(
+            !granted.contains(&default_perm),
+            "First-party plugin must not use wildcard default capability: {default_perm}"
+        );
         for cmd in plugin.commands {
             let allow_perm = format!("{}:allow-{}", plugin.name, cmd.replace('_', "-"));
             if !granted.contains(&allow_perm) {
@@ -528,12 +529,14 @@ fn all_registered_tauri_commands_granted_in_capabilities() {
             }
         }
     }
-    if !granted.contains("spaces:default") {
-        for cmd in crate::spaces::command_registry::all_command_names() {
-            let allow_perm = format!("spaces:allow-{}", cmd.replace('_', "-"));
-            if !granted.contains(&allow_perm) {
-                missing.push(format!("plugin:spaces|{cmd} (need {allow_perm})"));
-            }
+    assert!(
+        !granted.contains("spaces:default"),
+        "First-party plugin must not use wildcard default capability: spaces:default"
+    );
+    for cmd in crate::spaces::command_registry::all_command_names() {
+        let allow_perm = format!("spaces:allow-{}", cmd.replace('_', "-"));
+        if !granted.contains(&allow_perm) {
+            missing.push(format!("plugin:spaces|{cmd} (need {allow_perm})"));
         }
     }
     assert!(
@@ -703,7 +706,7 @@ fn extract_tauri_command_fn_name(sig: &str) -> Option<&str> {
 fn tauri_command_names_and_params_follow_hygiene() {
     let mut violations = Vec::new();
     let mut registered_names: BTreeSet<&str> = BTreeSet::new();
-    for plugin in crate::foundation::tauri_commands::NON_SPACES_PLUGINS {
+    for plugin in crate::app::tauri_commands::NON_SPACES_PLUGINS {
         let prefix = format!("{}_", plugin.name);
         for cmd in plugin.commands {
             registered_names.insert(cmd);
