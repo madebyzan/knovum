@@ -1,4 +1,4 @@
-import { arch, platform } from "@tauri-apps/plugin-os";
+import { arch, locale, platform } from "@tauri-apps/plugin-os";
 
 /** Whether the app runs on macOS, where Cmd is the primary modifier instead of Ctrl. */
 export function isMac(): boolean {
@@ -11,4 +11,8 @@ export function hostPlatform(): ReturnType<typeof platform> {
 
 export function hostArch(): ReturnType<typeof arch> {
   return arch();
+}
+
+export function hostLocale(): Promise<string | null> {
+  return locale();
 }

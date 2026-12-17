@@ -120,7 +120,7 @@
       }
     },
     {
-      "files": ["src/**/*.vue", "src/**/presentation/**/*.ts"],
+      "files": ["src/**/*.vue", "src/**/presentation/**/*.ts", "src/features/**/*.{ts,vue}"],
       "excludeFiles": ["src/**/__tests__/**"],
       "rules": {
         "no-restricted-imports": [
@@ -129,7 +129,7 @@
             "patterns": [
               {
                 "group": ["@tauri-apps/*", "@tauri-apps/*/*"],
-                "message": "Vue components and presentation modules must use src/foundation/desktop/* or src/foundation/ipc/* instead of importing @tauri-apps/* directly."
+                "message": "Feature modules, Vue components, and presentation modules must use src/foundation/desktop/* or src/foundation/ipc/* instead of importing @tauri-apps/* directly."
               }
             ]
           }
