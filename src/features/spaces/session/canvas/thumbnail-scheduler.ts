@@ -1,6 +1,6 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import pLimit from "p-limit";
 
+import { logDesktopError } from "../../../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../../../foundation/errors/error-format";
 import { cleanupDeletedSpaceAssets, removeSpaceAsset } from "../../assets/asset-operations";
 import { saveCanvasThumbnailBlob } from "../../assets/canvas-thumbnail-file";
@@ -28,7 +28,7 @@ function needsCapture(state: SpaceState, space: Space) {
 
 export function captureActiveCanvasThumbnail(state: SpaceState, options?: { immediate?: boolean }) {
   void persistActiveCanvasThumbnail(state, Boolean(options?.immediate)).catch((error) =>
-    logError(`Failed to update Space thumbnail: ${formatErrorDiagnostic(error)}`),
+    logDesktopError(`Failed to update Space thumbnail: ${formatErrorDiagnostic(error)}`),
   );
 }
 

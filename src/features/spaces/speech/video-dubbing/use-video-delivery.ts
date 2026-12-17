@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/vue-query";
-import { save } from "@tauri-apps/plugin-dialog";
 import { computed, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
+import { saveDesktopFileDialog } from "../../../../foundation/desktop/dialogs";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { cancelSpeechGeneration } from "../../../../foundation/voices/voice-ipc";
 import type { ExportVideoAudioTracksRequest } from "../../../../shared/contracts/generated/spaces/ExportVideoAudioTracksRequest";
@@ -62,7 +62,7 @@ export function useVideoDelivery(project: () => { projectId: string; revisionId:
     const job = crypto.randomUUID();
     error.value = undefined;
     try {
-      const destinationPath = await save({
+      const destinationPath = await saveDesktopFileDialog({
         defaultPath: `${safeExportFileName(project().title)}-${suffix}.${extension}`,
         filters: [exportFilter(extension)],
       });

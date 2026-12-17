@@ -1,5 +1,4 @@
-import { error as logError } from "@tauri-apps/plugin-log";
-
+import { logDesktopError } from "../../../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../../../foundation/errors/error-format";
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
 import {
@@ -22,7 +21,7 @@ export async function searchSpaceKnowledgeHybrid(
   const jobId = crypto.randomUUID();
   const cancel = () => {
     void invokeCommand<void>("plugin:spaces|cancel_knowledge_search", { jobId }).catch((error) => {
-      void logError(`Knowledge search cancellation failed: ${formatErrorDiagnostic(error)}`);
+      void logDesktopError(`Knowledge search cancellation failed: ${formatErrorDiagnostic(error)}`);
     });
   };
   signal?.addEventListener("abort", cancel, { once: true });

@@ -1,6 +1,6 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import { nextTick } from "vue";
 
+import { logDesktopError } from "../../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../../foundation/errors/error-format";
 import type { SpaceLibraryScope } from "../model/space";
 import { flushSpaceSessionBackground, hasBlockingSessionParticipants } from "./session-participants";
@@ -22,7 +22,7 @@ export async function showSpaceLibrary(
   const outgoingScope = { spaceIds: [space.id] };
   if (!hasBlockingSessionParticipants(outgoingScope)) {
     void flushSpaceSessionBackground(outgoingScope).catch((error: unknown) =>
-      logError(`Background Space session flush failed: ${formatErrorDiagnostic(error)}`),
+      logDesktopError(`Background Space session flush failed: ${formatErrorDiagnostic(error)}`),
     );
     context.captureOverview();
     state.libraryScope.value = scope;

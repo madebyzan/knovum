@@ -1,5 +1,4 @@
-import { Channel } from "@tauri-apps/api/core";
-
+import { createIpcChannel } from "../../../../foundation/ipc/channel";
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
 import type { KnowledgeIndexingProgress } from "../../../../shared/contracts/generated/spaces/KnowledgeIndexingProgress";
 import type { KnowledgeIndexState } from "../../../../shared/contracts/generated/spaces/KnowledgeIndexState";
@@ -20,10 +19,7 @@ export function indexKnowledgeRetrieval({
   nodeIds,
   onProgress,
 }: KnowledgeIndexingInput): Promise<{ indexed: number }> {
-  const channel = new Channel<KnowledgeIndexingProgress>();
-  // Tauri Channel exposes one IPC receiver rather than a DOM EventTarget.
-  // oxlint-disable-next-line unicorn/prefer-add-event-listener
-  channel.onmessage = onProgress;
+  const channel = createIpcChannel<KnowledgeIndexingProgress>(onProgress);
   return invokeCommand("plugin:spaces|index_knowledge", {
     spaceId,
     nodeIds: nodeIds === undefined ? null : [...nodeIds],

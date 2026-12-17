@@ -1,9 +1,9 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { mergeAttributes, Node } from "@tiptap/core";
 import { TextSelection } from "@tiptap/pm/state";
 import { VueNodeViewRenderer } from "@tiptap/vue-3";
 import type { Component } from "vue";
 
+import { toDesktopAssetUrl } from "../../../foundation/desktop/asset-url";
 import {
   DEFAULT_SPLIT_RATIO,
   normalizeSplitAlign,
@@ -56,7 +56,7 @@ export function createEditorialSplitExtension(interactive: boolean, nodeView?: C
       const ratio = normalizeSplitRatio(node.attrs.ratio);
       const align = normalizeSplitAlign(node.attrs.align);
       const src = node.attrs.assetPath
-        ? convertFileSrc(String(node.attrs.assetPath))
+        ? toDesktopAssetUrl(String(node.attrs.assetPath))
         : String(node.attrs.src ?? "");
       const img = ["img", { src, alt: String(node.attrs.alt ?? "") }];
       return [

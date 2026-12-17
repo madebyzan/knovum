@@ -1,6 +1,6 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import { computed, onScopeDispose, readonly, shallowRef, type ComputedRef, type Ref } from "vue";
 
+import { logDesktopError } from "../../../../foundation/desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../../../../foundation/errors/error-format";
 import { cancelSpeechGeneration } from "../../../../foundation/voices/voice-ipc";
 
@@ -31,7 +31,7 @@ export function useSpeechJob(subject: string, clearOutput: () => void): SpeechJo
       await cancelSpeechGeneration(job);
     } catch (cause) {
       if (reportFailure && !disposed && epoch === expectedEpoch) error.value = getErrorMessage(cause);
-      else void logError(`${subject} cancellation failed: ${formatErrorDiagnostic(cause)}`);
+      else void logDesktopError(`${subject} cancellation failed: ${formatErrorDiagnostic(cause)}`);
     }
   }
 

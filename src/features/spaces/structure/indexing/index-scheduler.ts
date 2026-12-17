@@ -1,5 +1,4 @@
-import { error as logError } from "@tauri-apps/plugin-log";
-
+import { logDesktopError } from "../../../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../../../foundation/errors/error-format";
 import { getLocalResourcesStatus, textEmbeddingReady } from "../../../../foundation/runtime/local-resources";
 import { isKnowledgeIndexingBusy } from "./indexing-outcome";
@@ -142,7 +141,9 @@ async function runPending(spaceId: string, state: SpaceIndexState) {
     deferred = isKnowledgeIndexingBusy(error);
     failed = !deferred;
     returnPendingScope(state, claimed);
-    if (!deferred) void logError(`Knowledge semantic indexing failed: ${formatErrorDiagnostic(error)}`);
+    if (!deferred) {
+      void logDesktopError(`Knowledge semantic indexing failed: ${formatErrorDiagnostic(error)}`);
+    }
   } finally {
     state.running = false;
   }

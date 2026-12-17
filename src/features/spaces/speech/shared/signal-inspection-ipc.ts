@@ -1,5 +1,4 @@
-import { Channel } from "@tauri-apps/api/core";
-
+import { createIpcChannel } from "../../../../foundation/ipc/channel";
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
 import type { SpeechSignalReport } from "../../../../shared/contracts/generated/spaces/SpeechSignalReport";
 
@@ -9,6 +8,6 @@ export function inspectSpeechSignal(
 ) {
   return invokeCommand<SpeechSignalReport>("plugin:voices|inspect_audio_signal", {
     ...request,
-    onProgress: new Channel<number>(progress),
+    onProgress: createIpcChannel<number>(progress),
   });
 }

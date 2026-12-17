@@ -1,5 +1,4 @@
-import { openUrl } from "@tauri-apps/plugin-opener";
-
+import { openExternalUrl } from "../../../../foundation/desktop/opener";
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
 import { previewSpaceAsset } from "../../assets/asset-preview";
 import type { SpaceClipboardPayload } from "../../clipboard/clipboard-envelope";
@@ -58,7 +57,7 @@ const OPEN_HANDLER_BY_NODE_KIND: Partial<Record<SpaceNodeKind, OpenHandler>> = {
   note: openEditorNode,
   markdown: openEditorNode,
   website: (node) => {
-    if (node.data.kind === "website" && node.data.url) return openUrl(node.data.url);
+    if (node.data.kind === "website" && node.data.url) return openExternalUrl(node.data.url);
   },
   portal: (node) => {
     if (node.data.kind !== "portal") return;

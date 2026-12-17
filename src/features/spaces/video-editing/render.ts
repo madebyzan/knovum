@@ -1,12 +1,12 @@
-import { Channel } from "@tauri-apps/api/core";
-import { error as logError } from "@tauri-apps/plugin-log";
 import { parse } from "pathe";
 import { toast } from "vue-sonner";
 import { z } from "zod";
 
+import { logDesktopError } from "../../../foundation/desktop/logger";
 import { decodeAppError } from "../../../foundation/errors/app-error";
 import { formatErrorDiagnostic, getErrorMessage } from "../../../foundation/errors/error-format";
 import { i18n } from "../../../foundation/i18n/instance";
+import { createIpcChannel } from "../../../foundation/ipc/channel";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import { useTaskStore } from "../../../foundation/tasks/task-store";
 import type { CompletedDerivationOutput } from "../../../shared/contracts/generated/spaces/CompletedDerivationOutput";
@@ -52,7 +52,7 @@ export async function renderVideoEdit(
     cancel,
   );
   tasks.describeSubject(taskId, nodeTaskSubject(pending.id, "video", pendingContent.title));
-  const progress = new Channel<VideoEditProgress>((event) => {
+  const progress = createIpcChannel<VideoEditProgress>((event) => {
     const { stage, progress: value } = videoEditProgressSchema.parse(event);
     tasks.progress(taskId, value, i18n.global.t(`spaces.media.videoEditor.render.stages.${stage}`));
   });
@@ -99,7 +99,7 @@ export async function renderVideoEdit(
     try {
       await store.refreshActiveSpace();
     } catch (error) {
-      void logError(`Video edit Space refresh failed: ${formatErrorDiagnostic(error)}`);
+      void logDesktopError(`Video edit Space refresh failed: ${formatErrorDiagnostic(error)}`);
     }
   }
 }

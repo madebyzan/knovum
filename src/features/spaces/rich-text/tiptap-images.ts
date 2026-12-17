@@ -1,9 +1,9 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
-import { open } from "@tauri-apps/plugin-dialog";
 import { Image } from "@tiptap/extension-image";
 import { VueNodeViewRenderer, type Editor } from "@tiptap/vue-3";
 import type { Component } from "vue";
 
+import { toDesktopAssetUrl } from "../../../foundation/desktop/asset-url";
+import { openDesktopFileDialog } from "../../../foundation/desktop/dialogs";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import { removeSpaceAssets } from "../assets/asset-operations";
 
@@ -24,7 +24,7 @@ export function createSpaceImageExtension(interactive: boolean, nodeView?: Compo
         src: {
           default: null,
           renderHTML: (attributes) => ({
-            src: attributes.assetPath ? convertFileSrc(attributes.assetPath) : attributes.src,
+            src: attributes.assetPath ? toDesktopAssetUrl(attributes.assetPath) : attributes.src,
           }),
         },
       };
@@ -62,7 +62,7 @@ export async function chooseSpaceTiptapImages(
   editor: SpaceTiptapImageEditor,
   commit?: (items: readonly ImageContent[]) => boolean,
 ): Promise<boolean> {
-  const selected = await open({
+  const selected = await openDesktopFileDialog({
     multiple: true,
     directory: false,
     filters: [{ name: "Images", extensions: TIPTAP_IMAGE_DIALOG_EXTENSIONS }],
@@ -95,7 +95,7 @@ async function importAndCommitImages(
       assertEditorAlive(editor);
       content.push({
         type: "image",
-        attrs: { src: convertFileSrc(imported), alt: "", assetPath: imported },
+        attrs: { src: toDesktopAssetUrl(imported), alt: "", assetPath: imported },
       });
     }
     assertEditorAlive(editor);
@@ -165,7 +165,7 @@ async function saveSpaceTiptapImage(file: File) {
     bytes: Array.from(new Uint8Array(await file.arrayBuffer())),
     mimeType: file.type,
   });
-  return { assetPath, src: convertFileSrc(assetPath) };
+  return { assetPath, src: toDesktopAssetUrl(assetPath) };
 }
 
 function insertImages(editor: SpaceTiptapImageEditor, content: ImageContent[], position?: number) {
