@@ -31,7 +31,7 @@ describe("Space media import contracts", () => {
         },
         assetPath: "/spaces/assets/video.mp4",
         fileName: "video.mp4",
-        size: 1024,
+        sizeBytes: 1024,
         modifiedAt: 1,
         sourceRevision: "asset1",
       }),

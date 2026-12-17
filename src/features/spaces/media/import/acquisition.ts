@@ -81,7 +81,7 @@ function mediaPayloadFromImport(imported: ImportedMedia): SpaceMediaPayload {
     title: imported.title,
     assetPath: imported.assetPath,
     fileName: imported.fileName,
-    size: imported.size,
+    sizeBytes: imported.size,
     modifiedAt: imported.modifiedAt,
     sourceRevision: imported.sourceRevision,
     origin: imported.origin,

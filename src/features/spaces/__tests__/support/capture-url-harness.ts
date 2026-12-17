@@ -76,7 +76,7 @@ export function importedVideo(): SpaceMediaPayload {
     durationSeconds: 12,
     assetPath: RESERVED_ASSET,
     fileName: "import-1.mp4",
-    size: 1024,
+    sizeBytes: 1024,
     modifiedAt: 1,
     sourceRevision: "asset1",
     origin: { kind: "web", url: URL, provider: "Generic", externalId: "42" },

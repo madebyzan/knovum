@@ -39,7 +39,7 @@ function importedAssetCommon(asset: ImportedSpaceAsset) {
     ...(asset.sourceRevision !== undefined && { sourceRevision: asset.sourceRevision }),
     ...(asset.previewPath !== undefined && { previewPath: asset.previewPath }),
     ...(asset.previewText !== undefined && { previewText: asset.previewText }),
-    ...(asset.size !== undefined && { size: asset.size }),
+    ...(asset.size !== undefined && { sizeBytes: asset.size }),
     ...(asset.modifiedAt !== undefined && { modifiedAt: asset.modifiedAt }),
     ...(asset.processingState !== undefined && { processingState: asset.processingState }),
   };
