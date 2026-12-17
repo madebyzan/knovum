@@ -1,4 +1,3 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import type { Pinia } from "pinia";
 import { nextTick } from "vue";
 import type { Router } from "vue-router";
@@ -6,6 +5,7 @@ import type { Router } from "vue-router";
 import { installAiSettingsNavigation } from "../foundation/ai/ai-settings-navigation";
 import { useAnalyticsPreferencesStore } from "../foundation/analytics/analytics-preferences";
 import { useBootstrapStore } from "../foundation/desktop/bootstrap-store";
+import { logDesktopError } from "../foundation/desktop/logger";
 import { installWindowActivityState } from "../foundation/desktop/window-activity";
 import { formatErrorDiagnostic } from "../foundation/errors/error-format";
 import { invokeCommand } from "../foundation/ipc/invoke-command";
@@ -30,7 +30,7 @@ export async function bootstrap(pinia: Pinia, router: Router): Promise<void> {
     installRuntimeDiagnostics();
     installSessionTaskProjection(pinia);
     void restoreResourcePreparationTasks(pinia).catch((reason) =>
-      logError(`Failed to restore resource preparation tasks: ${formatErrorDiagnostic(reason)}`),
+      logDesktopError(`Failed to restore resource preparation tasks: ${formatErrorDiagnostic(reason)}`),
     );
     const preferences = usePreferencesStore(pinia);
     const analytics = useAnalyticsPreferencesStore(pinia);
@@ -45,7 +45,7 @@ export async function bootstrap(pinia: Pinia, router: Router): Promise<void> {
     void analytics
       .load()
       .then(() => analytics.recordAppStarted())
-      .catch((reason) => logError(`Failed to initialize analytics: ${formatErrorDiagnostic(reason)}`));
+      .catch((reason) => logDesktopError(`Failed to initialize analytics: ${formatErrorDiagnostic(reason)}`));
     await restoreWorkspaceSession(router, preferences.restorePreviousWorkspace);
     await router.isReady();
     installWorkspaceSessionPersistence(router);
@@ -53,12 +53,12 @@ export async function bootstrap(pinia: Pinia, router: Router): Promise<void> {
     await nextTick();
   } catch (reason) {
     state.fail(reason);
-    await logError(formatErrorDiagnostic(reason));
+    await logDesktopError(formatErrorDiagnostic(reason));
   } finally {
     try {
       await invokeCommand("plugin:desktop|open_main_window");
     } catch (reason) {
-      await logError(`Failed to reveal main window: ${formatErrorDiagnostic(reason)}`);
+      await logDesktopError(`Failed to reveal main window: ${formatErrorDiagnostic(reason)}`);
     }
   }
 }

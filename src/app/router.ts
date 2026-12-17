@@ -1,10 +1,10 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import { defineAsyncComponent } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { toast } from "vue-sonner";
 
 import { normalizeSettingsPaneQuery } from "../features/settings/settings-route";
 import { commitSpacesNavigation } from "../features/spaces/space-startup";
+import { logDesktopError } from "../foundation/desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../foundation/errors/error-format";
 import { isApplicationLeaveCancelled } from "../shared/contracts/application-leave";
 import { returnToWorkspace } from "./workspace-session";
@@ -50,7 +50,7 @@ router.beforeEach(async (to, from) => {
     return true;
   } catch (error) {
     if (!isApplicationLeaveCancelled(error)) {
-      void logError(`Space commit prevented navigation: ${formatErrorDiagnostic(error)}`);
+      void logDesktopError(`Space commit prevented navigation: ${formatErrorDiagnostic(error)}`);
       toast.error(getErrorMessage(error));
     }
     return false;

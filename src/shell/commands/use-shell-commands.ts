@@ -1,9 +1,9 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import { computed, onMounted, onUnmounted, toValue, watch, watchEffect, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { bindCommandShortcuts, commandShortcutSignature } from "../../foundation/commands/command-shortcuts";
 import { registerAppCommands, runAppCommandById } from "../../foundation/commands/run-app-command";
+import { logDesktopError } from "../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../foundation/errors/error-format";
 import { listenEvent } from "../../foundation/ipc/listen-event";
 import { createAsyncDisposer } from "../../foundation/lifecycle/async-disposer";
@@ -35,7 +35,7 @@ export function useShellCommands(options: ShellCommandControllerOptions) {
     options.openSettings("about");
     if (canCheckForUpdate(updateStore.state) && !updateStore.requestPending) {
       void updateStore.check().catch((error) => {
-        void logError(`Application update check failed: ${formatErrorDiagnostic(error)}`);
+        void logDesktopError(`Application update check failed: ${formatErrorDiagnostic(error)}`);
       });
     }
   }
@@ -85,7 +85,8 @@ export function useShellCommands(options: ShellCommandControllerOptions) {
     void menuCommandListener
       .attach(listenEvent(tauriEvents.commandsRun, (commandId) => runAppCommandById(commandId)))
       .catch(
-        (error) => void logError(`Failed to register menu command listener: ${formatErrorDiagnostic(error)}`),
+        (error) =>
+          void logDesktopError(`Failed to register menu command listener: ${formatErrorDiagnostic(error)}`),
       );
   });
   onUnmounted(menuCommandListener.dispose);

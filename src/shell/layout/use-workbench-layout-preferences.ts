@@ -1,9 +1,9 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import { debounce } from "es-toolkit";
 import { onScopeDispose, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { logDesktopError } from "../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../foundation/errors/error-format";
 import { usePreferencesStore } from "../../foundation/preferences/preferences-store";
 import { preferenceDefaults } from "../../shared/contracts/generated/core/contract-values";
@@ -34,7 +34,7 @@ export function useWorkbenchLayoutPreferences() {
       })
       .catch((error) => {
         toast.error(t("shell.layout.saveFailed"), { id: "workbench-layout-save-failed" });
-        return logError(`Failed to save workbench layout: ${formatErrorDiagnostic(error)}`);
+        return logDesktopError(`Failed to save workbench layout: ${formatErrorDiagnostic(error)}`);
       });
   }
 
