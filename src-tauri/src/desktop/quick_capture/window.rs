@@ -1,12 +1,14 @@
 use tauri::{
-    AppHandle, Manager, Monitor, PhysicalPosition, Runtime, WebviewUrl, WebviewWindow,
+    AppHandle, LogicalSize, Manager, Monitor, PhysicalPosition, Runtime, WebviewUrl, WebviewWindow,
     WebviewWindowBuilder,
 };
 
 pub(crate) const QUICK_CAPTURE_WINDOW_LABEL: &str = "quick-capture";
 
-const PANEL_WIDTH: f64 = 640.0;
-const PANEL_HEIGHT: f64 = 440.0;
+const PANEL_WIDTH: f64 = 580.0;
+const PANEL_DEFAULT_HEIGHT: f64 = 204.0;
+const PANEL_MIN_HEIGHT: f64 = 164.0;
+const PANEL_MAX_HEIGHT: f64 = 440.0;
 const TOP_OFFSET_RATIO: f64 = 0.20;
 const SCREEN_MARGIN_PX: i32 = 24;
 
@@ -20,7 +22,7 @@ pub(super) fn ensure_window<R: Runtime>(app: &AppHandle<R>) -> Result<WebviewWin
         WebviewUrl::App("quick-capture.html".into()),
     )
     .title("Quick Capture")
-    .inner_size(PANEL_WIDTH, PANEL_HEIGHT)
+    .inner_size(PANEL_WIDTH, PANEL_DEFAULT_HEIGHT)
     .resizable(false)
     .decorations(false)
     .always_on_top(true)
@@ -35,6 +37,18 @@ pub(super) fn ensure_window<R: Runtime>(app: &AppHandle<R>) -> Result<WebviewWin
     Ok(window)
 }
 
+pub(super) fn resize<R: Runtime>(window: &WebviewWindow<R>, height: f64) -> Result<(), String> {
+    if !height.is_finite() {
+        return Ok(());
+    }
+    let clamped = height.round().clamp(PANEL_MIN_HEIGHT, PANEL_MAX_HEIGHT);
+    window
+        .set_size(LogicalSize::new(PANEL_WIDTH, clamped))
+        .map_err(|error| error.to_string())?;
+    invalidate_platform_shadow(window);
+    Ok(())
+}
+
 pub(super) fn position_on_cursor_monitor<R: Runtime>(
     app: &AppHandle<R>,
     window: &WebviewWindow<R>,
@@ -47,7 +61,7 @@ pub(super) fn position_on_cursor_monitor<R: Runtime>(
     let panel_height = window
         .outer_size()
         .map(|size| size.height as i32)
-        .unwrap_or_else(|_| (PANEL_HEIGHT * scale).round() as i32);
+        .unwrap_or_else(|_| (PANEL_DEFAULT_HEIGHT * scale).round() as i32);
 
     let area = monitor.work_area();
     let area_x = area.position.x;
@@ -82,19 +96,39 @@ fn monitor_at_cursor<R: Runtime>(app: &AppHandle<R>) -> Option<Monitor> {
 
 #[cfg(target_os = "macos")]
 fn configure_platform_window<R: Runtime>(window: &WebviewWindow<R>) {
-    use objc2::{msg_send, runtime::AnyObject};
+    use objc2::{
+        class, msg_send,
+        runtime::{AnyObject, Bool},
+    };
 
     // NSWindowCollectionBehaviorCanJoinAllSpaces (1 << 0) | FullScreenAuxiliary (1 << 8)
     // Allows Quick Capture to appear over fullscreen apps without switching macOS Spaces.
     const JOIN_ALL_SPACES_AND_FULLSCREEN_AUXILIARY: usize = (1 << 0) | (1 << 8);
+    const PANEL_CORNER_RADIUS: f64 = 14.0;
+
     if let Ok(raw_window) = window.ns_window() {
         let ns_window = raw_window.cast::<AnyObject>();
         if !ns_window.is_null() {
             unsafe {
+                let clear: *mut AnyObject = msg_send![class!(NSColor), clearColor];
                 let _: () = msg_send![
                     ns_window,
                     setCollectionBehavior: JOIN_ALL_SPACES_AND_FULLSCREEN_AUXILIARY
                 ];
+                let _: () = msg_send![ns_window, setOpaque: Bool::NO];
+                let _: () = msg_send![ns_window, setBackgroundColor: clear];
+                let _: () = msg_send![ns_window, setHasShadow: Bool::YES];
+
+                let content_view: *mut AnyObject = msg_send![ns_window, contentView];
+                if !content_view.is_null() {
+                    let _: () = msg_send![content_view, setWantsLayer: Bool::YES];
+                    let layer: *mut AnyObject = msg_send![content_view, layer];
+                    if !layer.is_null() {
+                        let _: () = msg_send![layer, setCornerRadius: PANEL_CORNER_RADIUS];
+                        let _: () = msg_send![layer, setMasksToBounds: Bool::YES];
+                    }
+                }
+                let _: () = msg_send![ns_window, invalidateShadow];
             }
         }
     }
@@ -102,3 +136,20 @@ fn configure_platform_window<R: Runtime>(window: &WebviewWindow<R>) {
 
 #[cfg(not(target_os = "macos"))]
 fn configure_platform_window<R: Runtime>(_window: &WebviewWindow<R>) {}
+
+#[cfg(target_os = "macos")]
+fn invalidate_platform_shadow<R: Runtime>(window: &WebviewWindow<R>) {
+    use objc2::{msg_send, runtime::AnyObject};
+
+    if let Ok(raw_window) = window.ns_window() {
+        let ns_window = raw_window.cast::<AnyObject>();
+        if !ns_window.is_null() {
+            unsafe {
+                let _: () = msg_send![ns_window, invalidateShadow];
+            }
+        }
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn invalidate_platform_shadow<R: Runtime>(_window: &WebviewWindow<R>) {}

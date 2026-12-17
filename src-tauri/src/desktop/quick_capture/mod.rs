@@ -128,6 +128,15 @@ pub(crate) fn set_quick_capture_blur_guard(
 }
 
 #[tauri::command]
+pub(crate) fn resize_quick_capture<R: Runtime>(app: AppHandle<R>, height: f64) -> AppResult<()> {
+    if let Some(win) = app.get_webview_window(QUICK_CAPTURE_WINDOW_LABEL) {
+        window::resize(&win, height)
+            .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error))?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
 pub(crate) async fn open_captured_node<R: Runtime>(
     app: AppHandle<R>,
     space_id: String,

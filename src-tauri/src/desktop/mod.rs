@@ -169,6 +169,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
             quick_capture::open_quick_capture,
             quick_capture::hide_quick_capture,
             quick_capture::set_quick_capture_blur_guard,
+            quick_capture::resize_quick_capture,
             quick_capture::open_captured_node
         ])
         .on_navigation(navigation::allows)

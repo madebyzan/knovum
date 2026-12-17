@@ -13,6 +13,7 @@
     "dialog:allow-open",
     "desktop:allow-hide-quick-capture",
     "desktop:allow-set-quick-capture-blur-guard",
+    "desktop:allow-resize-quick-capture",
     "desktop:allow-open-captured-node",
     "spaces:allow-read-space-clipboard-content",
     "spaces:allow-capture-quick-content",

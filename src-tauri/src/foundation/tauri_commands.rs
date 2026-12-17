@@ -35,6 +35,7 @@ pub(crate) const NON_SPACES_PLUGINS: &[PluginCommandSpec] = &[
             "open_quick_capture",
             "hide_quick_capture",
             "set_quick_capture_blur_guard",
+            "resize_quick_capture",
             "open_captured_node",
         ],
         allow_all_default: false,
