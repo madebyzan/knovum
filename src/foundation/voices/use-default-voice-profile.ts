@@ -40,12 +40,15 @@ export async function loadDefaultVoiceProfileId(): Promise<string | null> {
   });
 }
 
-export async function saveDefaultVoiceProfileId(id: string | null): Promise<void> {
+export async function saveDefaultVoiceProfileId(voiceProfileId: string | null): Promise<void> {
   return serialize(async () => {
     try {
-      await settingsStore.set(SETTING_KEY, { schemaVersion: SETTINGS_SCHEMA_VERSION, value: id });
+      await settingsStore.set(SETTING_KEY, {
+        schemaVersion: SETTINGS_SCHEMA_VERSION,
+        value: voiceProfileId,
+      });
       await settingsStore.save();
-      defaultVoiceProfileId.value = id;
+      defaultVoiceProfileId.value = voiceProfileId;
     } catch (error) {
       void logDesktopError(
         `Speech default voice preference mutation failed: ${formatErrorDiagnostic(error)}`,

@@ -3,13 +3,10 @@ import { shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { getErrorMessage } from "../errors/error-format";
 import { writeDesktopClipboardText } from "./clipboard";
 
 const COPY_FLASH_MS = 1500;
-
-function describeFailure(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
 
 /**
  * Owns the one clipboard path the product has: `navigator.clipboard` is not reachable from the
@@ -32,7 +29,7 @@ export function useClipboardCopy() {
       return true;
     } catch (error) {
       copied.value = false;
-      toast.error(failureTitle ?? t("common.copy"), { description: describeFailure(error) });
+      toast.error(failureTitle ?? t("common.copy"), { description: getErrorMessage(error) });
       return false;
     }
   }

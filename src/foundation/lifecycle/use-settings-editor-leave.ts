@@ -2,7 +2,7 @@ import { onScopeDispose } from "vue";
 
 import { useSettingsLeaveContext } from "./use-settings-leave-context";
 
-export interface SettingsEditorLeaveOptions {
+interface SettingsEditorLeaveOptions {
   pending: () => Promise<boolean> | undefined;
   dirty: () => boolean;
   confirmDiscard: () => Promise<boolean>;

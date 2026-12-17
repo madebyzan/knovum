@@ -1,7 +1,7 @@
-import { hostPlatform } from "../desktop/host-platform";
+import { getHostPlatform } from "../desktop/host-platform";
 
 export function systemSansFamily(): string {
-  switch (hostPlatform()) {
+  switch (getHostPlatform()) {
     case "macos":
       return "PingFang SC";
     case "windows":

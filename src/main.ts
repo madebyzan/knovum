@@ -5,7 +5,7 @@ import { createApp } from "vue";
 import { installContextMenuPolicy } from "./app/context-menu-policy";
 import { installLinkPolicy } from "./app/link-policy";
 import { installNavigationPolicy } from "./app/navigation-policy";
-import { hostPlatform } from "./foundation/desktop/host-platform";
+import { getHostPlatform } from "./foundation/desktop/host-platform";
 import { logDesktopError } from "./foundation/desktop/logger";
 import { formatErrorDiagnostic } from "./foundation/errors/error-format";
 import { i18n } from "./foundation/i18n/instance";
@@ -27,7 +27,7 @@ async function start(): Promise<void> {
     },
   });
   installNavigationPolicy();
-  document.documentElement.dataset.platform = hostPlatform();
+  document.documentElement.dataset.platform = getHostPlatform();
   if (globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches) {
     document.documentElement.dataset.theme = "dark";
   }

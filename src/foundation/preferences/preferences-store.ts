@@ -13,7 +13,7 @@ import {
   setCurrentWindowTheme,
   type DesktopWindowTheme,
 } from "../desktop/current-window";
-import { hostLocale } from "../desktop/host-platform";
+import { getHostLocale } from "../desktop/host-platform";
 import { loadDesktopStore } from "../desktop/key-value-store";
 import { ensureLocaleLoaded, i18n, systemLocale, type AppLocale } from "../i18n/instance";
 import { invokeCommand } from "../ipc/invoke-command";
@@ -91,7 +91,7 @@ export const usePreferencesStore = defineStore("preferences", () => {
       const store = await loadDesktopStore(SETTINGS_FILE, { autoSave: false });
       const [theme, locale, raw] = await Promise.all([
         getCurrentWindowTheme(),
-        hostLocale(),
+        getHostLocale(),
         store.get<unknown>(SETTINGS_KEY),
       ]);
 

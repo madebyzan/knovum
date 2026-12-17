@@ -20,7 +20,7 @@ interface ResourcePreparationInput {
 
 export function prepareResources({ target, jobId, title, onProgress }: ResourcePreparationInput) {
   const channel = createIpcChannel<ResourcePreparationProgress>(onProgress);
-  return invokeCommand<void>("plugin:local-resources|prepare_resources", {
+  return invokeCommand<void>("plugin:local-resources|prepare", {
     target,
     jobId,
     title,
@@ -29,10 +29,10 @@ export function prepareResources({ target, jobId, title, onProgress }: ResourceP
 }
 
 export function cancelResourcePreparation(jobId: string): Promise<void> {
-  return invokeCommand("plugin:local-resources|cancel_resource_preparation", { jobId });
+  return invokeCommand("plugin:local-resources|cancel_preparation", { jobId });
 }
 export function listResourcePreparations(): Promise<ResourcePreparationSnapshot[]> {
-  return invokeCommand("plugin:local-resources|list_resource_preparations");
+  return invokeCommand("plugin:local-resources|list_preparations");
 }
 export function textEmbeddingReady(status?: LocalResourcesStatus) {
   if (status?.hasBundledInference !== true) return false;

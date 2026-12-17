@@ -6,7 +6,7 @@
  *   conversation resolves its Agent's paths to what they became;
  * - `undefined`: nowhere — an in-page anchor, another scheme.
  */
-export type LinkDestination = "external" | "local" | "node";
+type LinkDestination = "external" | "local" | "node";
 
 const KNOVUM_NODE_PROTOCOL = "knovum-node://";
 

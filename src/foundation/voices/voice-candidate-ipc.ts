@@ -24,5 +24,5 @@ export function discardVoiceCandidate(candidateId: string) {
   return invokeCommand<void>("plugin:voices|discard_candidate", { candidateId });
 }
 export function createCandidateVoice(request: CreateCandidateVoiceRequest) {
-  return invokeCommand<VoiceLibraryRevision>("plugin:voices|create_from_candidate", { request });
+  return invokeCommand<VoiceLibraryRevision>("plugin:voices|create_profile_from_candidate", { request });
 }
