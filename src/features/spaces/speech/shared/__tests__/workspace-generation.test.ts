@@ -13,7 +13,7 @@ const ipc = vi.hoisted(() => ({
 }));
 vi.mock("../speech-project-ipc", () => ({
   listSpeechProjects: ipc.list,
-  getSpeechProject: ipc.get,
+  loadSpeechProject: ipc.get,
   saveSpeechProjectRevision: ipc.save,
 }));
 vi.mock("../../../session/space-store", () => ({ useSpaceStore: () => ({ activeSpaceId: "space" }) }));

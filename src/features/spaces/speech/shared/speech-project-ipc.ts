@@ -12,7 +12,7 @@ export function generateSpeechProject(request: GenerateSpeechProjectRequest) {
   return invokeCommand<RunObservation>("plugin:spaces|generate_speech_project", { request });
 }
 
-export function getSpeechProject(projectId: string) {
+export function loadSpeechProject(projectId: string) {
   return invokeCommand<SpeechProjectSnapshot>("plugin:spaces|get_speech_project", { projectId });
 }
 

@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 
 import { normalizeError } from "../errors/app-error";
 
-export type BootstrapStatus = "starting" | "ready" | "failed";
+type BootstrapStatus = "starting" | "ready" | "failed";
 
 export const useBootstrapStore = defineStore("bootstrap", {
   state: () => ({

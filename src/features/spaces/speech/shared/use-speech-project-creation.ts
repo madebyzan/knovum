@@ -3,7 +3,7 @@ import { readonly, shallowRef } from "vue";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { CreateSpeechProjectRequest } from "../../../../shared/contracts/generated/spaces/CreateSpeechProjectRequest";
 import type { StrictOmit } from "../../../../shared/contracts/strict-omit";
-import { createSpeechProject, getSpeechProject } from "./speech-project-ipc";
+import { createSpeechProject, loadSpeechProject } from "./speech-project-ipc";
 
 interface ProjectCreationOwner {
   activeSpaceId: () => string | undefined;
@@ -32,7 +32,7 @@ export function useSpeechProjectCreation(owner: ProjectCreationOwner) {
       if (!spaceId) throw new Error("A persisted Space is required");
       const sourceNodeId = owner.sourceNodeId();
       const project = await createSpeechProject({ ...input, spaceId, sourceNodeId });
-      const snapshot = await getSpeechProject(project.id);
+      const snapshot = await loadSpeechProject(project.id);
       if (
         !isCurrentOperation(operation, spaceId, epoch) ||
         snapshot.project.spaceId !== spaceId ||

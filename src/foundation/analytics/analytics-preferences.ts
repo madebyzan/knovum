@@ -93,7 +93,7 @@ export const useAnalyticsPreferencesStore = defineStore("analytics-preferences",
     attemptedThisRun = true;
 
     try {
-      const result = await invokeCommand<AnalyticsDeliveryResult>("plugin:desktop|send_analytics_event", {
+      const result = await invokeCommand<AnalyticsDeliveryResult>("plugin:desktop|track_app_started", {
         installationId,
       });
       if (result === "sent") {

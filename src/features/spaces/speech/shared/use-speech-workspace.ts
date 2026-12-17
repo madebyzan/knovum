@@ -6,7 +6,7 @@ import { useSpeechVoices } from "../../../../foundation/voices/use-speech-voices
 import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import { useSpaceStore } from "../../session/space-store";
 import type { NodeSpeechProjectType } from "./node-speech";
-import { getSpeechProject, listSpeechProjects } from "./speech-project-ipc";
+import { loadSpeechProject, listSpeechProjects } from "./speech-project-ipc";
 import { useSpeechGeneration } from "./use-speech-generation";
 import { useSpeechProjectCreation } from "./use-speech-project-creation";
 import { useSpeechProjectRevision, type SpeechRevisionInput } from "./use-speech-project-revision";
@@ -103,7 +103,7 @@ export function useSpeechWorkspace(sourceNodeId: () => string, projectType: () =
     const epoch = refreshEpoch;
     try {
       if (!spaceId) return;
-      const project = await getSpeechProject(projectId);
+      const project = await loadSpeechProject(projectId);
       if (selection !== selectionEpoch || !isCurrentSpace(spaceId, epoch) || !belongsToNode(project, spaceId))
         return;
       selectRevision(project);

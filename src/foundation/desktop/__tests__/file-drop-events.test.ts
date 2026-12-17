@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { listenForFileDrops } from "../file-drop";
+import { listenFileDrops } from "../file-drop";
 
 type DragPayload =
   | { type: "enter"; paths: string[]; position: { x: number; y: number } }
@@ -30,11 +30,11 @@ beforeEach(() => {
   mocks.emit = undefined;
 });
 
-describe("listenForFileDrops", () => {
+describe("listenFileDrops", () => {
   it("ignores internal WebView drags that carry no OS file paths", async () => {
     const hover = vi.fn<(...args: unknown[]) => void>();
     const drop = vi.fn<(...args: unknown[]) => void>();
-    const dispose = await listenForFileDrops({ hover, drop });
+    const dispose = await listenFileDrops({ hover, drop });
 
     mocks.emit?.({ payload: { type: "enter", paths: [], position: { x: 10, y: 20 } } });
     mocks.emit?.({ payload: { type: "over", position: { x: 15, y: 25 } } });
